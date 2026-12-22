@@ -99,7 +99,7 @@ from ..antworten import (PersonContacts, PersonStatementAnswer, SitemapPeople, D
 from ..clients import client_kind
 from ..election import answer_context as election_answer
 from ..election import elected as elected_mod
-from .. import fehlersammler
+from .. import fehlersammler, person_preview
 from ..deps import (get_cities_store, get_council_store, get_store, kein_fremder_aufruf,
                     optional_user, require_active, require_permission)
 from ..ratelimit import (
@@ -5015,34 +5015,7 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
         }
 
     if kind == "person":
-        p = store.member_detail(key)
-        if not p:
-            # An office in the administration has a page too (`_person`); it
-            # fell back to the generic title until 12/2026.
-            v = store.verwaltung_detail(key)
-            if not v:
-                raise HTTPException(status.HTTP_404_NOT_FOUND, "Person nicht gefunden.")
-            card = f"{v['name']} ({v['role']})" if v.get("role") else v["name"]
-            return {
-                "title": card,
-                "page_title": f"{card} · Stadt Oldenburg | Ratslotse",
-                "description": f"{v.get('role') or 'Verwaltung'} der Stadt Oldenburg. Wortbeiträge aus den Ratsprotokollen im Ratslotse.",
-            }
-        party = p.get("party")
-        committees = len(p.get("committees") or [])
-        card = f"{p['name']} ({party})" if party else p["name"]
-        # Until 12/2026 this said "Ratsmitglied" for advisory committee members
-        # too, and counted `sessions` — a key the profile does not have (always 0).
-        rolle = "Ratsmitglied" if p.get("kind") == "council" else "Beratendes Ausschussmitglied"
-        return {
-            "title": card,
-            "page_title": f"{card} · {rolle} in Oldenburg | Ratslotse",
-            "description": (
-                f"{rolle} in Oldenburg · {p.get('n_sessions', 0)} Sitzungen"
-                + (f" · {committees} Gremien" if committees else "")
-                + ". Gremien, Sitzungen und Wortbeiträge aus den Ratsprotokollen im Ratslotse."
-            ),
-        }
+        return _person_preview(store, key)
 
     if kind == "ort":
         place = places.resolve(key)
@@ -5159,11 +5132,10 @@ def sitemap_topics(store: CouncilStore = Depends(get_council_store)) -> SitemapT
 
 @router.get("/sitemap/people")
 def sitemap_people(store: CouncilStore = Depends(get_council_store)) -> SitemapPeople:
-    """Person pages of everyone who held a council mandate (``art`` council in
-    the member directory). Advisory committee members — associations,
-    advisory boards, experts — are left out; their pages say ``noindex``."""
-    return {"people": [{"slug": m["slug"], "lastmod": str(m["last"])[:10]}
-                       for m in _list_members(store) if m.get("art") == "council" and m.get("last")]}
+    """Person pages of everyone who held a council mandate or an office in the
+    administration (``CouncilStore.public_people``)."""
+    return cast(SitemapPeople, response_cache.cached(
+        "council.sitemap_people", [store], lambda: {"people": store.sitemap_people()}))
 
 
 @router.get("/sitemap/{year}")
@@ -5559,6 +5531,26 @@ def _elected(store: CouncilStore) -> ElectedCouncil | None:
 def _elected_build(store: CouncilStore) -> ElectedCouncil | None:
     known = {m["slug"]: m.get("art") or "council" for m in _list_members(store)}
     return elected_mod.council(store.person_slug, store.council_history, known)
+
+
+def _person_preview(store: CouncilStore, slug: str) -> SharePreview:
+    canon, elected = _elected_lookup(store)
+    seat = elected.get(canon.get(slug, slug))
+    try:
+        p: dict | None = dict(_person(store, slug))
+    except HTTPException:
+        # Elected and in no protocol yet: the page exists, so does its title.
+        if not seat:
+            raise
+        p = None
+    if p and p["type"] == "administration":
+        return person_preview.administration_preview(p)
+    if p and p["kind"] != "council" and not seat:
+        return person_preview.advisory_preview(p)
+    council = _elected(store)
+    return person_preview.council_preview(
+        (p or seat or {})["name"], person=p, seat=seat,
+        term_start=person_preview.in_force(council["term_start"] if council else None))
 
 
 def _elected_lookup(store: CouncilStore) -> tuple[dict[str, str], dict[str, ElectedMember]]:

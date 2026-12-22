@@ -10,6 +10,7 @@
  *   event — a reference by `@id`, not a second, thinner copy of it — and
  *   `isBasedOn` the entry in the council information system;
  * - a topic is a `CollectionPage` (all decisions about one thing);
+ * - a person is a `ProfilePage`, their offices with the dates;
  * - session, decision and agenda item carry their way down the archive as a
  *   `BreadcrumbList` (Ratsarchiv › committee › year › session › …), which
  *   Google shows in place of the bare address with its `?id=`.
@@ -278,18 +279,72 @@ export function memberDirectoryJsonLd(name: string, members: { slug: string; nam
   };
 }
 
-/** A person in a public function: a council member (`memberOf` the council,
- *  `affiliation` the party or group) or an office in the administration
- *  (`jobTitle`). Nothing beyond what the page shows. */
-export function personJsonLd(p: { slug: string; name: string; party?: string | null; role?: string | null }): Json {
+type Office = { committee: string; role: string | null; valid_from: string | null; valid_until: string | null };
+
+/** One office with its time: schema.org puts a `Role` between the person and
+ *  the body, and only there can it say from when to when. */
+function officeRole(m: Office): Json {
+  return {
+    "@type": "OrganizationRole",
+    roleName: m.role ?? "Mitglied",
+    ...(m.valid_from ? { startDate: m.valid_from } : {}),
+    ...(m.valid_until ? { endDate: m.valid_until } : {}),
+    memberOf: {
+      "@type": "GovernmentOrganization",
+      name: m.committee === "Rat" ? "Rat der Stadt Oldenburg" : `${m.committee} der Stadt Oldenburg`,
+    },
+  };
+}
+
+/** The page of a person in a public function: a `ProfilePage` about somebody
+ *  in the council (`memberOf`, each office with its dates) or with an office
+ *  in the administration (`jobTitle`, only while they hold it). `sameAs` is
+ *  their entry in the council information system, so two people of one name
+ *  stay two. Nothing beyond what the page shows: no occupation, no age. */
+export function personJsonLd(p: {
+  slug: string; name: string;
+  /** Sits in the council now. */
+  inCouncil: boolean;
+  /** The list or party — `null` for whoever left theirs or left the council. */
+  party?: string | null;
+  /** Office in the administration they hold now. */
+  role?: string | null;
+  offices?: Office[];
+  /** First and last council session attended, for whom the council
+   *  information system no longer lists. */
+  attended?: { first: string; last: string } | null;
+  source?: string | null;
+}): Json {
+  const url = SITE + personHref(p.slug);
+  const offices = p.offices?.length ? p.offices
+    // The protocols start in 2006: whoever sat in the council then may have
+    // been there before.
+    : p.attended ? [{ committee: "Rat", role: "Ratsmitglied",
+      valid_from: p.attended.first.startsWith("2006") ? null : p.attended.first,
+      valid_until: p.inCouncil ? null : p.attended.last }]
+    : p.inCouncil ? [{ committee: "Rat", role: "Ratsmitglied", valid_from: null, valid_until: null }] : [];
+  const jobTitle = p.role ?? (p.inCouncil ? "Ratsmitglied" : null);
   return {
     "@context": "https://schema.org",
-    "@type": "Person",
+    "@type": "ProfilePage",
     name: p.name,
-    url: SITE + personHref(p.slug),
-    ...(p.role ? { jobTitle: p.role, worksFor: { "@type": "GovernmentOrganization", name: "Stadt Oldenburg" } }
-      : { memberOf: { "@type": "GovernmentOrganization", name: "Rat der Stadt Oldenburg" } }),
-    ...(p.party ? { affiliation: { "@type": "Organization", name: p.party } } : {}),
+    url,
+    inLanguage: "de",
+    isPartOf: WEBSITE,
+    breadcrumb: breadcrumbList([
+      { name: "Ratsmitglieder", url: ratsmitgliederHref }, { name: p.name, url: personHref(p.slug) },
+    ]),
+    mainEntity: {
+      "@type": "Person",
+      "@id": `${url}#person`,
+      name: p.name,
+      url,
+      ...(jobTitle ? { jobTitle } : {}),
+      ...(p.role ? { worksFor: { "@type": "GovernmentOrganization", name: "Stadt Oldenburg" } } : {}),
+      ...(p.party ? { affiliation: { "@type": "Organization", name: p.party } } : {}),
+      ...(offices.length ? { memberOf: offices.map(officeRole) } : {}),
+      ...(p.source ? { sameAs: p.source } : {}),
+    },
   };
 }
 

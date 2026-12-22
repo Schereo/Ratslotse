@@ -639,8 +639,9 @@ class PersonenMixin(StoreBasis):
         """Wer von ``people`` (Vorname, Nachname) schon im Rat saß, und in
         welchen Wahlperioden — vor dem Stichtag ``before`` (ISO-Datum).
 
-        Je Person ``{"slug": …, "terms": [2016, 2021]}``; ``slug`` ist der
-        des Profils aus den Anwesenheitslisten oder ``None``.
+        Je Person ``{"slug": …, "terms": [2016, 2021], "years": […]}``;
+        ``slug`` ist der des Profils aus den Anwesenheitslisten oder ``None``,
+        ``years`` die Zeit im Rat (:meth:`_council_years`).
 
         **Warum nicht über den Slug.** Der Stimmzettel schreibt „Drügemöller,
         Ruth", das Ratsinformationssystem und die Protokolle „Ruth Regina
@@ -694,15 +695,16 @@ class PersonenMixin(StoreBasis):
         for first, last in people:
             f, l = toks(first), toks(last)
             if not f or not l:
-                out.append({"slug": None, "terms": []})
+                out.append({"slug": None, "terms": [], "years": []})
                 continue
             hit_forms = [n for n in forms if matches(toks(n), f, l)]
             slugs = {self.person_slug(n) for n in hit_forms}
             hit_ris = [k for k, (n, _) in ris.items() if matches(toks(n), f, l)]
             if len(slugs) > 1 or len(hit_ris) > 1:
-                out.append({"slug": None, "terms": []})
+                out.append({"slug": None, "terms": [], "years": []})
                 continue
             terms: set[int] = set()
+            mandates: list[tuple[str, str]] = []
             for n in hit_forms:
                 terms |= {t for d in plenum.get(n, ()) if (t := self._term_of(d)) is not None}
             for k in hit_ris:
@@ -710,12 +712,37 @@ class PersonenMixin(StoreBasis):
                     if not von or von[:10] >= stop:
                         continue
                     ende = min(bis[:10], cap) if bis else cap
+                    mandates.append((von[:10], ende))
                     a, b = self._term_of(von), self._term_of(ende)
                     if a is None or b is None:
                         continue
                     terms |= {t for t in self.TERM_STARTS if a <= t <= b}
-            out.append({"slug": next(iter(slugs), None), "terms": sorted(terms)})
+            out.append({"slug": next(iter(slugs), None), "terms": sorted(terms),
+                        "years": self._council_years(terms, mandates, cap)})
         return out
+
+    @staticmethod
+    def _council_years(terms: set[int], mandates: list[tuple[str, str]], cap: str) -> list[dict]:
+        """The unbroken times in the council, oldest first: ``{"first": 2011,
+        "last": 2013}``, ``last`` is ``None`` for whoever sat there up to
+        ``cap``, the day before the new term.
+
+        The mandates of the council information system have real dates; only a
+        term without one counts as a whole. Counted by terms alone, somebody
+        who moved up in 2025 was in the council "since 2021" (9 of the 52
+        members, 22.12.2026)."""
+        from datetime import date
+        spans = mandates + [
+            (f"{t}-11-01", f"{t + 5}-10-31") for t in terms
+            if not any(a <= f"{t + 5}-10-31" and b >= f"{t}-11-01" for a, b in mandates)]
+        merged: list[list[str]] = []
+        for a, b in sorted(spans):
+            # One term ends on 31 October, the next starts in early November.
+            if merged and (date.fromisoformat(a) - date.fromisoformat(merged[-1][1])).days < 40:
+                merged[-1][1] = max(merged[-1][1], b)
+            else:
+                merged.append([a, b])
+        return [{"first": int(a[:4]), "last": None if b >= cap else int(b[:4])} for a, b in merged]
 
     def personen_kanon(self) -> dict[str, str]:
         """``{Namensform → kanonische Form}`` für die geführten Gruppen.
@@ -756,6 +783,49 @@ class PersonenMixin(StoreBasis):
         Sitzungen und kein Badge in den KI-Antworten."""
         sl = self._person_slug(name)
         return self.personen_kanon().get(sl, sl)
+
+    def person_changes(self) -> dict[str, str]:
+        """Per person (canonical slug) the time their page last changed: when
+        the newest protocol naming them was read. Everybody in the attendance
+        lists, whatever their role — who has a public page is not decided
+        here."""
+        out: dict[str, str] = {}
+        for r in self._conn.execute(
+            """SELECT a.name AS name, MAX(p.extracted_at) AS at
+               FROM council_attendance a
+               JOIN council_protocols p ON p.ksinr = a.ksinr AND p.status = 'ok'
+               WHERE TRIM(COALESCE(a.name, '')) <> '' AND p.extracted_at IS NOT NULL
+               GROUP BY a.name"""):
+            slug = self.person_slug(r["name"])
+            out[slug] = max(out.get(slug, ""), r["at"])
+        return out
+
+    def public_people(self) -> list[str]:
+        """Slugs of everyone whose page is meant for search engines: whoever
+        held a council mandate, and the administration with an office.
+        Advisory committee members — associations, advisory boards, experts —
+        are left out; their pages say ``noindex``."""
+        council = [m["slug"] for m in self.list_members() if m.get("art") == "council" and m.get("last")]
+        offices = [p["slug"] for p in self.personen_lexikon() if p.get("art") == "city" and p.get("role")]
+        return list(dict.fromkeys(council + offices))
+
+    def sitemap_people(self) -> list[dict]:
+        """The person pages, each with the day it last changed: a protocol was
+        read, or an office began or ended. Until 12/2026 this was the date of
+        the last session attended — weeks before its protocol appeared, so a
+        crawler that had been there in between saw no reason to come back."""
+        offices: dict[str, str] = {}
+        for r in self._conn.execute(
+            """SELECT p.name AS name, MAX(d.day) AS day FROM council_persons p JOIN (
+                   SELECT kpenr, valid_from AS day FROM council_memberships
+                   UNION ALL SELECT kpenr, valid_until FROM council_memberships) d ON d.kpenr = p.kpenr
+               WHERE d.day <= date('now') GROUP BY p.name"""):
+            slug = self.person_slug(r["name"])
+            offices[slug] = max(offices.get(slug, ""), r["day"])
+        read = self.person_changes()
+        out = [{"slug": s, "lastmod": max(read.get(s, "")[:10], offices.get(s, "")[:10])}
+               for s in self.public_people()]
+        return [p for p in out if p["lastmod"]]
 
     def personen_namensformen(self, slug: str) -> list[str]:
         """Die belegten Schreibweisen einer Person, die der kanonischen Form

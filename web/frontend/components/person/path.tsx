@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { ChevronDown, Gavel } from "lucide-react";
 import { Aufklapp } from "@/components/aufklapp";
 import { committeeExplains, committeeIcon, committeeImage, shortCommittee } from "@/lib/committees";
-import { committeePath, pathScale, type PathRow, type PathSpan, type Scale } from "@/lib/person-page";
+import { committeePath, pathScale, rowYears, type PathRow, type Scale } from "@/lib/person-page";
 import type { MemberDetail } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Abschnitt } from "./bausteine";
@@ -16,21 +16,14 @@ const FRUEHER_OFFEN = 4;
  *  transparent — otherwise the line behind the bar shines through. */
 const BEENDET = "bg-[color-mix(in_srgb,hsl(var(--primary))_50%,hsl(var(--card)))]";
 
-const spanne = (s: PathSpan) => {
-  const [a, b] = [s.from.slice(0, 4), s.to?.slice(0, 4)];
-  return !b ? `seit ${a}` : a === b ? a : `${a}–${b}`;
-};
-const zeitraum = (r: PathRow) => {
-  const first = r.spans[0].from.slice(0, 4), last = r.spans[r.spans.length - 1].to?.slice(0, 4);
-  return !last ? `seit ${first}` : first === last ? first : `${first}–${last}`;
-};
-
 function RollenZeichen({ note }: { note: string | null }) {
   if (!note) return null;
   const vorsitz = /vorsitz/i.test(note);
   return (
-    <span className={cn("inline-flex items-center gap-1 whitespace-nowrap text-xs", vorsitz ? "font-medium text-signal-ink" : "text-muted-foreground")}>
-      {vorsitz && <Gavel aria-hidden className="h-3 w-3" />}{note}
+    <span className={cn("inline-flex items-center gap-1 text-xs sm:whitespace-nowrap", vorsitz ? "font-medium text-signal-ink" : "text-muted-foreground")}>
+      {vorsitz && <Gavel aria-hidden className="h-3 w-3 shrink-0" />}
+      {/* May break on a phone, but not inside the years ("2021–2026"). */}
+      <span>{note.split(" ").map((word, i) => <Fragment key={i}>{i > 0 && " "}<span className="whitespace-nowrap">{word}</span></Fragment>)}</span>
     </span>
   );
 }
@@ -39,6 +32,7 @@ function RollenZeichen({ note }: { note: string | null }) {
  *  altogether gets full bars — there is nothing to tell apart. */
 function Zeile({ row, scale, blass }: { row: PathRow; scale: Scale; blass: boolean }) {
   const Icon = committeeIcon(row.committee);
+  const jahre = rowYears(row);
   return (
     <li className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 py-2 sm:grid-cols-[17rem_1fr_4.5rem]">
       <div className="flex min-w-0 items-start gap-2.5">
@@ -50,11 +44,18 @@ function Zeile({ row, scale, blass }: { row: PathRow; scale: Scale; blass: boole
           </p>
         </div>
       </div>
-      {/* Narrow: the years stand beside the name, the bar runs below. */}
-      <p className="text-right text-xs tabular-nums text-muted-foreground sm:hidden">
-        {zeitraum(row)}{row.sessions !== null && <><br />{row.sessions} {row.sessions === 1 ? "Sitzung" : "Sitzungen"}</>}
+      {/* Narrow: the years stand beside the name, the bar runs below. Wide:
+          only the number, behind the bar. One element for both — crawlers read
+          the DOM, not the layout, and got every row twice. */}
+      <p className="text-right text-xs tabular-nums text-muted-foreground sm:order-last sm:text-sm">
+        <span className="sm:sr-only">
+          {jahre.map((j, i) => <span key={j} className="block whitespace-nowrap">{j}{i < jahre.length - 1 && ", "}</span>)}
+        </span>{" "}
+        {row.sessions === null ? <span aria-hidden className="hidden sm:inline">–</span> : (
+          <span className="block sm:inline">{row.sessions}<span className="sm:sr-only"> {row.sessions === 1 ? "Sitzung" : "Sitzungen"}</span></span>
+        )}
       </p>
-      <div className="relative col-span-2 h-2.5 sm:col-span-1 sm:h-3.5" title={row.spans.map(spanne).join(", ")}>
+      <div className="relative col-span-2 h-2.5 sm:col-span-1 sm:h-3.5" title={jahre.join(", ")}>
         <span aria-hidden className="absolute inset-x-0 top-1/2 h-px bg-border" />
         {row.spans.map((s) => {
           const left = scale.pct(s.from), right = s.to ? scale.pct(s.to) : 100;
@@ -70,9 +71,7 @@ function Zeile({ row, scale, blass }: { row: PathRow; scale: Scale; blass: boole
         {scale.terms.filter((t) => t.pct > 0 && t.pct < 97).map((t) => (
           <span key={t.year} aria-hidden className="absolute -inset-y-1 w-[2px] -translate-x-1/2 bg-card" style={{ left: `${t.pct}%` }} />
         ))}
-        <span className="sr-only">{row.spans.map(spanne).join(", ")}</span>
       </div>
-      <p className="hidden text-right text-sm tabular-nums text-muted-foreground sm:block">{row.sessions ?? "–"}</p>
     </li>
   );
 }

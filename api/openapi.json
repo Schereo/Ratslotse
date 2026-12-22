@@ -14310,6 +14310,28 @@
         "title": "CouncilWeekPreview",
         "type": "object"
       },
+      "CouncilYears": {
+        "description": "An unbroken time in the council; ``last`` is ``None`` for whoever sat\nthere until the elected council took over.",
+        "properties": {
+          "first": {
+            "title": "First",
+            "type": "integer"
+          },
+          "last": {
+            "title": "Last",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "first",
+          "last"
+        ],
+        "title": "CouncilYears",
+        "type": "object"
+      },
       "CourseCell": {
         "description": "Eine Boje im Kurs. Meist ein Punkt; die Formalien am Anfang teilen sich\neine („Ö 1–3\"), der nichtöffentliche Teil ist eine Schloss-Boje ohne\nPunkte (sein Bereich steht in ``label``).",
         "properties": {
@@ -18231,6 +18253,13 @@
             "title": "Council Terms",
             "type": "array"
           },
+          "council_years": {
+            "items": {
+              "$ref": "#/components/schemas/CouncilYears"
+            },
+            "title": "Council Years",
+            "type": "array"
+          },
           "has_profile": {
             "title": "Has Profile",
             "type": "boolean"
@@ -18302,6 +18331,7 @@
           "has_profile",
           "council_status",
           "council_terms",
+          "council_years",
           "affiliation"
         ],
         "title": "ElectedMember",
@@ -59173,7 +59203,7 @@
     },
     "/api/council/sitemap/people": {
       "get": {
-        "description": "Person pages of everyone who held a council mandate (``art`` council in\nthe member directory). Advisory committee members — associations,\nadvisory boards, experts — are left out; their pages say ``noindex``.",
+        "description": "Person pages of everyone who held a council mandate or an office in the\nadministration (``CouncilStore.public_people``).",
         "operationId": "sitemap_people_api_council_sitemap_people_get",
         "responses": {
           "200": {

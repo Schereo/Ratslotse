@@ -7310,6 +7310,13 @@ class MemberDirectory(TypedDict):
     administration: list[DirectoryOfficial]
 
 
+class CouncilYears(TypedDict):
+    """An unbroken time in the council; ``last`` is ``None`` for whoever sat
+    there until the elected council took over."""
+    first: int
+    last: int | None
+
+
 class ElectedMember(TypedDict):
     """Eine Person mit Sitz im gewählten Rat (``app.election.elected``).
 
@@ -7343,6 +7350,9 @@ class ElectedMember(TypedDict):
     #: Wahlperioden im Rat (Anfangsjahr, z. B. 2016 für 2016–2021). Vor 2018
     #: nur für Personen, die das Ratsinformationssystem noch führt.
     council_terms: list[int]
+    #: The same as real years, by the dates of the council information system:
+    #: whoever moved up during a term was not there from its start.
+    council_years: list[CouncilYears]
     #: Abweichende Zugehörigkeit im neuen Rat — ``None``: die der Liste.
     affiliation: ElectedAffiliation | None
 
