@@ -13,7 +13,7 @@
         4
       ],
       "anzahl": 20,
-      "kilobyte": 167
+      "kilobyte": 201
     },
     "zustaende": {
       "blatt": "lotti-zustaende.webp",
@@ -26,7 +26,7 @@
         10
       ],
       "anzahl": 97,
-      "kilobyte": 929
+      "kilobyte": 1105
     },
     "haltung": {
       "blatt": "lotti-haltung.webp",
@@ -39,7 +39,7 @@
         10
       ],
       "anzahl": 99,
-      "kilobyte": 909
+      "kilobyte": 1112
     },
     "gesten": {
       "blatt": "lotti-gesten.webp",
@@ -52,7 +52,7 @@
         10
       ],
       "anzahl": 92,
-      "kilobyte": 876
+      "kilobyte": 1023
     },
     "zeigen": {
       "blatt": "lotti-zeigen.webp",
@@ -65,7 +65,7 @@
         7
       ],
       "anzahl": 48,
-      "kilobyte": 371
+      "kilobyte": 423
     },
     "symbole": {
       "blatt": "lotti-symbole.webp",
@@ -78,7 +78,7 @@
         5
       ],
       "anzahl": 30,
-      "kilobyte": 283
+      "kilobyte": 323
     },
     "werkzeug": {
       "blatt": "lotti-werkzeug.webp",
@@ -91,7 +91,7 @@
         7
       ],
       "anzahl": 56,
-      "kilobyte": 535
+      "kilobyte": 614
     }
   },
   "regungen": {

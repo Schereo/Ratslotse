@@ -99,7 +99,7 @@ export function AuthShell({
             ))}
           </ul>
         </div>
-        <SeasonalFamily className="h-24 self-start" />
+        <SeasonalFamily className="h-44 self-start" />
       </aside>
 
       {/* Formular-Hälfte: Karte oben, Pflicht-Fuß unten am Spaltenende. */}

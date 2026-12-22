@@ -49,6 +49,19 @@ function schnabelForm(THREE, laenge, breite, dicke) {
   return g;
 }
 
+/** Beide Familien-Schnäbel teilen Proportionen, Neigung und Scharnier. */
+function familienSchnabel(THREE, faktor = 1, versatz = [0, 0, 0]) {
+  const oben = schnabelForm(THREE, 0.0720, 0.0238, 0.0118);
+  oben.rotateX(0.13); oben.translate(0, 0.1332, 0.0488);
+  const unten = schnabelForm(THREE, 0.0620, 0.0196, 0.0076);
+  unten.rotateX(0.15); unten.translate(0, 0.1246, 0.0494);
+  for (const geo of [oben, unten]) {
+    geo.scale(faktor, faktor, faktor); geo.translate(...versatz);
+  }
+  const gelenk = new THREE.Vector3(0, 0.1268, 0.0600).multiplyScalar(faktor).add(new THREE.Vector3(...versatz));
+  return { oben, unten, gelenk };
+}
+
 /**
  * Ein Schnabelprofil VON HINTEN NACH VORN AUFKEILEN.
  *
@@ -123,7 +136,7 @@ function verjuengen(geo, anteil, nachUnten = true) {
  * `fingerabdruck()`) und verrät auch die Änderung, die jemand hier zu
  * stempeln vergisst.
  */
-export const MODELL_VERSION = '2026-08-28';
+export const MODELL_VERSION = '2026-09-04';
 
 export const MASSE = {
   /**
@@ -548,10 +561,10 @@ export const OPTIONEN = {
      um einen Millimeter öffnet, ist auf 192 px unsichtbar; zwei schräge
      Striche über den Augen liest man sofort. Ohne sie kann kein Blick
      „traurig" heißen — er kann nur wegschauen (Tims Wunsch 29.08.26). */
-  brauen: { werte: [undefined, 'traurig', 'boese', 'hoch', 'sorge', 'flach'],
+  brauen: { werte: [undefined, 'traurig', 'boese', 'hoch', 'sorge', 'flach', 'bogen'],
     vorgabe: undefined,
     was: 'Form der Augenbrauen. Ohne Angabe hat Lotti keine — die neutrale '
-      + 'Figur bleibt damit genau die, die sie war.' },
+      + 'Figur bleibt damit genau die, die sie war. bogen = gewölbt, Freude.' },
   traene: { werte: [undefined, 'links', 'rechts', 'beide'], vorgabe: undefined,
     was: 'Comic-Träne unter dem äußeren Augenwinkel.' },
   schweiss: { werte: [undefined, 'links', 'rechts'], vorgabe: undefined,
@@ -564,6 +577,13 @@ export const OPTIONEN = {
     was: 'Teilt die Flügelspitze dieser Seite in Handfläche und drei Finger.' },
   spreizung: { bereich: [0, 40], vorgabe: 0,
     was: 'Fächerung der Finger in Grad, 0 = geschlossen (braucht hand).' },
+  /* Für Ansichten in Echtzeit (Startseite von Ratslotse). Beim Rendern in
+     Blender rundet `portraet.py` dieselben Teile nach; im Browser gibt es
+     diesen Schritt nicht, dort muss die Geometrie selbst rund sein. Lage,
+     Maße und Knochen bleiben gleich, die Vorgabe auch — der Fingerabdruck
+     der gerenderten Figur ändert sich nicht. */
+  fein: { werte: [undefined, true], vorgabe: undefined,
+    was: 'Feinere Geometrie: runder Umriss, Möwenfüße mit Schwimmhaut.' },
   ton: { werte: [undefined, 'hell', 'dunkel'], vorgabe: undefined,
     was: 'Nur beim Küken: Gefieder-Abstufung.' },
 };
@@ -602,12 +622,80 @@ export function optionenPruefen(opt = {}, erlaubt = OPTIONEN) {
 
 const GRAD_HAND = Math.PI / 180;
 
+/** Die Punkte eines Umrisses als glatte Kurve, durch dieselben Punkte. */
+function umrissGlatt(THREE, punkte, fein, je = 6) {
+  if (!fein) return punkte;
+  return new THREE.SplineCurve(punkte).getPoints((punkte.length - 1) * je)
+    .map((p) => new THREE.Vector2(Math.max(0, p.x), Math.max(punkte[0].y, p.y)));
+}
+
+/**
+ * Möwenfuß: drei Zehen mit Schwimmhaut, flache Sohle, runder Rand.
+ *
+ * Derselbe Fuß, den `fuss_formen()` in blender/portraet.py aus Kugeln
+ * formt. Hier als Fläche in Polarkoordinaten um den Ballen: `weit` gibt je
+ * Richtung den Rand, `ruecken` die Wölbung der Zehen darauf. Koordinaten wie
+ * beim alten Fuß: +z nach vorn, Boden bei y = 0.
+ */
+function moewenfuss(THREE) {
+  const RUND = 120, RINGE = 16, HOCH = 0.0098, SOHLE = 0.0006;
+  const ZEHEN = [-0.66, 0, 0.66];
+  const glocke = (a, b) => ZEHEN.reduce((n, z) => n + Math.exp(-(((a - z) / b) ** 2)), 0);
+  const stufe = (von, bis, x) => {
+    const t = Math.min(1, Math.max(0, (x - von) / (bis - von)));
+    return t * t * (3 - 2 * t);
+  };
+  const punkte = [], index = [];
+  const punkt = (a, s, y) => {
+    const vorn = 1 - stufe(0.80, 1.75, Math.abs(a));
+    const weit = 0.0150 + 0.0105 * vorn + 0.0062 * glocke(a, 0.20);
+    punkte.push(Math.sin(a) * weit * s, y, Math.cos(a) * weit * s + 0.0040);
+  };
+  const oben = (a, s) => {
+    const zehe = Math.min(1, glocke(a, 0.24));
+    const ruecken = 1 - 0.42 * stufe(0.25, 0.85, s) * (1 - zehe) * (1 - stufe(0.95, 1.6, Math.abs(a)));
+    return 0.0030 + (HOCH - 0.0030) * Math.sqrt(1 - Math.min(1, s) ** 2.8) * ruecken;
+  };
+  const winkel = (j) => -Math.PI + (j / RUND) * Math.PI * 2;
+  punkte.push(0, HOCH, 0.0040);
+  const reihen = [];
+  const reihe = (s, hoehe) => {
+    reihen.push(punkte.length / 3);
+    for (let j = 0; j < RUND; j++) punkt(winkel(j), s, hoehe(winkel(j)));
+  };
+  // Zum Rand hin dichter, dort liegt die Krümmung.
+  for (let i = 1; i <= RINGE; i++) {
+    const s = Math.sin((i / RINGE) * Math.PI / 2);
+    reihe(s, (a) => oben(a, s));
+  }
+  reihe(0.985, () => 0.0017);
+  reihe(0.94, () => SOHLE);
+  const mitteUnten = punkte.length / 3;
+  punkte.push(0, SOHLE, 0.0040);
+  for (let j = 0; j < RUND; j++) {
+    const k = (j + 1) % RUND;
+    index.push(0, reihen[0] + j, reihen[0] + k);
+    for (let i = 0; i + 1 < reihen.length; i++) {
+      const [a, b, c, d] = [reihen[i] + j, reihen[i] + k, reihen[i + 1] + j, reihen[i + 1] + k];
+      index.push(a, c, b, b, c, d);
+    }
+    const letzte = reihen[reihen.length - 1];
+    index.push(mitteUnten, letzte + k, letzte + j);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(punkte, 3));
+  geo.setIndex(index);
+  geo.computeVertexNormals();
+  return geo;
+}
+
 export function baueLotti(THREE, opt = {}) {
   optionenPruefen(opt);
   const augenArt = opt.augen;                   // zu | freude | weit | schmal
   const augenZu = augenArt === 'zu' || augenArt === 'freude';
   const winkt   = opt.pose === 'winkt';         // rechter Flügel erhoben
   const schnabelAuf = opt.schnabel ?? 0;        // Öffnung, siehe Rachen unten
+  const fein = opt.fein === true;
   const S = 0.0018;                       // SVG-Einheit (200×200) → Meter
   // Höhe des Kopf-Drehpunkts: unter dem Schnabel (y ≈ 0.123), wo bei einem
   // Vogel der Hals ansitzt. Weiter oben sähe die Neigung aus, als rutschte
@@ -703,12 +791,12 @@ export function baueLotti(THREE, opt = {}) {
   };
 
   /* ── Rumpf: Ei-Silhouette aus der Zeichnung, unten für sicheren Stand abgeflacht ── */
-  const koerperGeo = new THREE.LatheGeometry([
+  const koerperGeo = new THREE.LatheGeometry(umrissGlatt(THREE, [
     V2(0, 0), V2(0.026, 0), V2(0.042, 0.005), V2(0.056, 0.012), V2(0.0684, 0.027),
     V2(0.0782, 0.045), V2(0.0855, 0.072), V2(0.0880, 0.1008), V2(0.0847, 0.126),
     V2(0.0774, 0.1512), V2(0.0652, 0.1764), V2(0.0456, 0.198), V2(0.0277, 0.2106),
     V2(0.0136, 0.2178), V2(0, 0.2196),
-  ], 64);
+  ], fein), fein ? 128 : 64);
   koerperGeo.scale(1, 1, TIEFE);
   haut('koerper', koerperGeo, M.koerper, HAUT.lottiRumpf);
 
@@ -906,13 +994,13 @@ export function baueLotti(THREE, opt = {}) {
   fussForm.quadraticCurveTo(0, 0.0362, -0.0238, 0.0280);
   fussForm.quadraticCurveTo(-0.0262, 0.0045, -0.0085, -0.0125);
   [['links', 1], ['rechts', -1]].forEach(([seite, v]) => {
-    const fuss = new THREE.ExtrudeGeometry(fussForm, {
+    const fuss = fein ? moewenfuss(THREE) : new THREE.ExtrudeGeometry(fussForm, {
       depth: 0.0062, curveSegments: 22, bevelEnabled: true,
       bevelThickness: 0.0024, bevelSize: 0.0026, bevelSegments: 3,
     });
-    fuss.rotateX(Math.PI / 2);
+    if (!fein) fuss.rotateX(Math.PI / 2);
     fuss.rotateY(v * 0.30);
-    fuss.translate(v * 0.0305, 0.0092, 0.0405);
+    fuss.translate(v * 0.0305, fein ? 0 : 0.0092, 0.0405);
     teil('fuss-' + seite, fuss, M.schnabelD, 'fuss-gelenk-' + seite);
   });
 
@@ -1014,6 +1102,14 @@ export function baueLotti(THREE, opt = {}) {
     // Hoch und fast waagerecht: Überraschung, Nachfrage.
     hoch:    { winkel:  -6, hoch: 0.0019, laenge: 0.92 },
     flach:   { winkel:   0, hoch: 0.0006, laenge: 1.00 },
+    // Gewölbt wie ein auf den Kopf gestelltes Hufeisen — das Comic-Zeichen
+    // für Freude, das ein gerader Strich nie wird: Jeder Strich über dem
+    // Auge kippt aus der Hero-Kamera in Richtung Sorge (Tims Befund
+    // 06.09.26, „Lotti sieht da immer so traurig aus"). `biegung` ist der
+    // Stich des Bogens in Metern, die Sehne bleibt die Brauenlänge.
+    // Gemessen mit 3,5 und 5,5 mm Stich: Der flache Bogen war unter der
+    // Krempe kaum von `hoch` zu unterscheiden, der kräftige ist das Zeichen.
+    bogen:   { winkel: 0, hoch: 0.0016, laenge: 0.92, biegung: 0.0055 },
   };
 
   const brauenArt = BRAUEN[opt.brauen];
@@ -1033,7 +1129,21 @@ export function baueLotti(THREE, opt = {}) {
     const ax = v * 0.0332, ay = 0.1478, az = 0.0650;
     const gelenk = 'auge-gelenk-' + seite;
 
-    if (brauenArt) {
+    if (brauenArt && brauenArt.biegung) {
+      /* Der Bogen: ein Stück Torus, Scheitel oben, Öffnung nach unten.
+         Sehne = Brauenlänge, Stich = `biegung`; daraus Radius und
+         Öffnungswinkel. Der Bogen liegt mittig auf der Brauenhöhe — der
+         Scheitel steigt um den halben Stich, die Enden sinken um ihn. */
+      const halb = 0.0232 * brauenArt.laenge / 2;
+      const stich = brauenArt.biegung;
+      const r = (stich * stich + halb * halb) / (2 * stich);
+      const halbwinkel = Math.asin(halb / r);
+      const b = new THREE.TorusGeometry(r, 0.0027, 6, 24, 2 * halbwinkel);
+      b.rotateZ(Math.PI / 2 - halbwinkel);          // Scheitel nach oben
+      b.scale(1, 1, 0.55);                          // flach auf dem Gesicht
+      b.translate(ax, ay + 0.0186 + brauenArt.hoch - r + stich / 2, az + 0.0092);
+      teil('braue-' + seite, b, M.braue, gelenk);
+    } else if (brauenArt) {
       const b = new THREE.CapsuleGeometry(0.0027, 0.0232 * brauenArt.laenge, 6, 12);
       b.rotateZ(Math.PI / 2);                       // liegend statt stehend
       b.scale(1, 1, 0.55);                          // flach auf dem Gesicht
@@ -1084,17 +1194,12 @@ export function baueLotti(THREE, opt = {}) {
   // Oberschnabel, an der Spitze leicht nach unten geneigt — der Haken, den
   // jede Möwe hat. Die Drehung läuft um die Schnabelwurzel, weil die
   // Geometrie hier noch im Ursprung sitzt.
-  const oben = schnabelForm(THREE, 0.0720, 0.0238, 0.0118);
-  oben.rotateX(0.13);
-  oben.translate(0, 0.1332, 0.0488);
+  const { oben, unten } = familienSchnabel(THREE);
   teil('schnabel-oben', oben, M.schnabel, 'kopf');
 
   // Unterschnabel: kürzer, schmaler und flacher, damit der Oberschnabel
   // vorn überhängt. Vorher stand er als dunkler Lappen darunter hervor und
   // las sich als herausgestreckte Zunge.
-  const unten = schnabelForm(THREE, 0.0620, 0.0196, 0.0076);
-  unten.rotateX(0.15);
-  unten.translate(0, 0.1246, 0.0494);
   teil('schnabel-unten', unten, M.schnabelD, 'schnabel-gelenk');
 
   /* ── Schnabel-Scharnier ───────────────────────────────────────────────
@@ -1180,15 +1285,15 @@ export function baueLotti(THREE, opt = {}) {
   };
 
   muetzenTeil('muetzen-krone', new THREE.LatheGeometry([
-    V2(0, 0.1795), V2(0.0745, 0.1800), V2(0.0768, 0.1880), V2(0.0755, 0.1962),
-    V2(0.0702, 0.2062), V2(0.0602, 0.2158), V2(0.0432, 0.2248), V2(0.0242, 0.2300), V2(0, 0.2322),
-  ], 64), M.navy);
+    V2(0, 0.1795), ...umrissGlatt(THREE, [V2(0.0745, 0.1800), V2(0.0768, 0.1880), V2(0.0755, 0.1962),
+      V2(0.0702, 0.2062), V2(0.0602, 0.2158), V2(0.0432, 0.2248), V2(0.0242, 0.2300), V2(0, 0.2322)], fein),
+  ], fein ? 128 : 64), M.navy);
 
   // geschlossener Zylinder: ein offener hätte von unten und an den Kanten Löcher gezeigt
-  muetzenTeil('muetzen-bund', new THREE.CylinderGeometry(0.0772, 0.0764, 0.0145, 64)
+  muetzenTeil('muetzen-bund', new THREE.CylinderGeometry(0.0772, 0.0764, 0.0145, fein ? 128 : 64)
     .translate(0, 0.1855, 0), M.navyTief);
 
-  muetzenTeil('muetzen-litze', new THREE.TorusGeometry(0.0776, 0.0021, 12, 72)
+  muetzenTeil('muetzen-litze', new THREE.TorusGeometry(0.0776, 0.0021, 12, fein ? 144 : 72)
     .rotateX(Math.PI / 2).translate(0, 0.1938, 0), M.gold);
 
   // Schirm als geschlossener Halbring-Körper statt als aufgeschnittener Rotationskörper
@@ -1196,14 +1301,14 @@ export function baueLotti(THREE, opt = {}) {
   schirmForm.absarc(0, 0, 0.107, 0.15, Math.PI - 0.15, false);
   schirmForm.absarc(0, 0, 0.048, Math.PI - 0.15, 0.15, true);
   const schirm = new THREE.ExtrudeGeometry(schirmForm, {
-    depth: 0.0075, curveSegments: 44, bevelEnabled: true,
-    bevelThickness: 0.0026, bevelSize: 0.0030, bevelSegments: 3,
+    depth: 0.0075, curveSegments: fein ? 110 : 44, bevelEnabled: true,
+    bevelThickness: 0.0026, bevelSize: 0.0030, bevelSegments: fein ? 8 : 3,
   });
   schirm.rotateX(Math.PI / 2 + 0.14);
   schirm.translate(0, 0.1878, 0.0025);
   muetzenTeil('muetzen-schirm', schirm, M.navyTief);
 
-  const emblem = new THREE.CylinderGeometry(0.0152, 0.0152, 0.0052, 40);
+  const emblem = new THREE.CylinderGeometry(0.0152, 0.0152, 0.0052, fein ? 80 : 40);
   emblem.rotateX(Math.PI / 2 - 0.34);
   emblem.translate(0, 0.2046, 0.0710);
   muetzenTeil('muetzen-emblem', emblem, M.gold);
@@ -1285,6 +1390,7 @@ export function baueKueken(THREE, opt = {}) {
     pupille:  new THREE.MeshStandardMaterial({ name:'kueken-pupille', color:'#0A1520', roughness:0.14, metalness:0.05 }),
     glanz:    new THREE.MeshStandardMaterial({ name:'kueken-glanz',   color:'#FFFFFF', roughness:0.10, metalness:0.00, emissive:'#FFFFFF', emissiveIntensity:0.30 }),
     schnabel: new THREE.MeshStandardMaterial({ name:'kueken-schnabel',color: gold ? '#F2B441' : '#F66623', roughness:0.44, metalness:0.03 }),
+    schnabelD: new THREE.MeshStandardMaterial({ name:'kueken-schnabel-dunkel',color: gold ? '#D99A1F' : '#D9531E', roughness:0.46, metalness:0.03 }),
     fuss:     new THREE.MeshStandardMaterial({ name:'kueken-fuss',    color: gold ? '#D99A1F' : '#D9531E', roughness:0.48, metalness:0.03 }),
     wange:    new THREE.MeshStandardMaterial({ name:'kueken-wange',   color:'#FFAD85', roughness:0.85, metalness:0.00 }),
   };
@@ -1336,6 +1442,15 @@ export function baueKueken(THREE, opt = {}) {
          glied(knochen, ['kueken-schulter-' + seite, 'kueken-ellbogen-' + seite],
                [HAUT.kuekenBeuge]));
 
+    if (opt.hand === 'beide' || opt.hand === seite) {
+      for (let i = 0; i < 3; i++) {
+        const finger = new THREE.SphereGeometry(0.0036, 12, 10);
+        finger.scale(0.65, 1.5, 0.7);
+        finger.translate(v * (0.0338 + (i - 1) * 0.004), 0.022, 0.004);
+        teil(`kueken-finger-${seite}-${i}`, finger, M.gefieder, `kueken-ellbogen-${seite}`);
+      }
+    }
+
     const gelenk = 'kueken-auge-gelenk-' + seite;
     const ax = v * 0.0128, ay = 0.0478, az = 0.0292;
 
@@ -1363,12 +1478,29 @@ export function baueKueken(THREE, opt = {}) {
     f.scale(0.86, 0.34, 1.30);
     f.translate(v * 0.0128, 0.0032, 0.0128);
     teil('kueken-fuss-' + seite, f, M.fuss, 'fuss-gelenk-' + seite);
+    if (opt.beine) {
+      // Oben im Bauch und unten im Fuß verankert; beide Enden folgen
+      // ihren Gelenken, auch wenn der Fuß während eines Schritts steht.
+      const bein = new THREE.CapsuleGeometry(0.0034, 0.017, 5, 16);
+      bein.translate(v * 0.0128, 0.0140, 0.0096);
+      haut('kueken-bein-' + seite, bein, M.fuss, {
+        knochen: 'fuss-gelenk-' + seite, ursprung: 'wurzel', achse: [0, 1, 0],
+        uebergaenge: [{ zu: 'becken', bei: 0.008, breite: 0.010 }],
+      });
+    }
   });
 
-  const schnabel = schnabelForm(THREE, 0.0300, 0.0100, 0.0052);
-  schnabel.rotateX(0.14);
-  schnabel.translate(0, 0.0370, 0.0206);
+  const { oben: schnabel, unten, gelenk: scharnier } = familienSchnabel(THREE, .42, [0, -.018944, .000104]);
   teil('kueken-schnabel', schnabel, M.schnabel, 'kopf');
+  {
+    const gelenk = new THREE.Group(); gelenk.name = 'kueken-schnabel-gelenk';
+    gelenk.position.copy(scharnier).sub(knochen.get('kopf').absolut);
+    knochen.get('kopf').bone.add(gelenk);
+    unten.translate(-scharnier.x, -scharnier.y, -scharnier.z);
+    const m = new THREE.Mesh(unten, M.schnabelD); m.name = 'kueken-schnabel-unten';
+    m.castShadow = m.receiveShadow = true; gelenk.add(m);
+  }
+
 
   const bueschel = new THREE.SphereGeometry(0.0062, 18, 14);
   bueschel.scale(0.55, 1.75, 0.55);
@@ -1381,6 +1513,8 @@ export function baueKueken(THREE, opt = {}) {
   bueschel2.rotateZ(0.30);
   bueschel2.translate(-0.0044, 0.0822, -0.0022);
   teil('kueken-bueschel-2', bueschel2, M.gefieder, 'kopf');
+  if (opt.merkmal === 'gold') { M.gefieder.color.set('#D2B46D'); }
+  if (opt.merkmal === 'blau') { M.gefieder.color.set('#8CAFC4'); }
 
   /* ── Kopf und Füße wie bei Lotti ──────────────────────────────────────
      Ein Küken ist im Grunde eine Kugel; einen Hals hat es nicht. Der

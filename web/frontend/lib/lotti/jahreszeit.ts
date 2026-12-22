@@ -106,21 +106,23 @@ export function lottiAnziehen(THREE: TH, lotti: THREE_NS.Group, theme: MascotThe
        1,02). Die Mittellinie des Rings liegt AUSSEN darauf (0,092), sodass
        der Wulst sichtbar aufliegt und nur seine Innenkante im Gefieder
        steckt — bei 0,0855 war er zur Hälfte im Körper versunken (Tims
-       Befund 24.08.). */
-    const ring = new THREE.TorusGeometry(0.092, 0.013, 14, 48);
-    ring.rotateX(Math.PI / 2);
-    ring.scale(1, 1, 1.02);
+       Befund 24.08.). Vorn hängt er gut einen Zentimeter tiefer als im
+       Nacken: Waagerecht lag er genau auf Schnabelhöhe und verdeckte den
+       Unterschnabel. */
+    const ring = new THREE.TorusGeometry(0.092, 0.013, 20, 144);
+    ring.rotateX(Math.PI / 2 + 0.16);
+    ring.scale(1, 1, 1.03);
     ring.translate(0, 0.118, 0);
     part(THREE, lotti, "schal", ring, wolle);
     /* Das hängende Ende liegt AUF der Brust: Die Körperfront steht bei
-       y ≈ 0,082 auf z ≈ 0,088 — die Kapsel sitzt mit ihrer Innenfläche
+       y ≈ 0,07 auf z ≈ 0,088 — die Kapsel sitzt mit ihrer Innenfläche
        knapp darin und ragt nach vorn heraus. Bei z = 0,079 hing sie
        komplett IM Rumpf und war unsichtbar (Tims Befund 24.08.). */
-    const ende = new THREE.CapsuleGeometry(0.0115, 0.040, 6, 14);
+    const ende = new THREE.CapsuleGeometry(0.0115, 0.040, 12, 28);
     ende.scale(1, 1, 0.55);
     ende.rotateZ(0.16);
     ende.rotateX(-0.10);
-    ende.translate(0.036, 0.080, 0.0915);
+    ende.translate(0.036, 0.069, 0.0915);
     part(THREE, lotti, "schal-ende", ende, wolle);
   }
 
@@ -212,7 +214,7 @@ export function lottiAnziehen(THREE: TH, lotti: THREE_NS.Group, theme: MascotThe
  *  Startseite und Sprites dieselbe Mütze tragen. */
 function zipfel(
   THREE: TH, kurve: THREE_NS.Curve<THREE_NS.Vector3>, radius: (t: number) => number,
-  laengs = 40, rund = 40,
+  laengs = 96, rund = 80,
 ): THREE_NS.BufferGeometry {
   const rahmen = kurve.computeFrenetFrames(laengs, false);
   const punkte: number[] = [];
@@ -278,7 +280,7 @@ function weihnachtsmuetze(THREE: TH, muetze: THREE_NS.Object3D): void {
   koerper.scale(1, 1, 1.04);
   part(THREE, muetze, "weihnachtsmuetze", koerper, rot);
 
-  const krempe = new THREE.TorusGeometry(0.0778, 0.0118, 18, 72);
+  const krempe = new THREE.TorusGeometry(0.0778, 0.0118, 24, 144);
   krempe.rotateX(Math.PI / 2);
   krempe.scale(1, 1.05, 1.04);
   krempe.translate(0, 0.1860, 0);
@@ -295,9 +297,9 @@ export function kuekenAnziehen(THREE: TH, kueken: THREE_NS.Group, theme: MascotT
   if (theme.season !== "winter") return;
   /* Küken-Körper (Kugel r 0,0357, gestaucht) hat bei y ≈ 0,0335 den
      Radius ~0,0344 — Mittellinie außen darauf, wie bei Lotti. */
-  const ring = new THREE.TorusGeometry(0.0375, 0.0072, 12, 36);
-  ring.rotateX(Math.PI / 2);
-  ring.translate(0, 0.0335, 0);
+  const ring = new THREE.TorusGeometry(0.0375, 0.0072, 18, 96);
+  ring.rotateX(Math.PI / 2 + 0.28);
+  ring.translate(0, 0.0322, 0);
   part(THREE, kueken, "kueken-schal", ring,
        stoff(THREE, theme.holiday === "christmas" ? FARBE.santa : FARBE.scarfCool));
 }

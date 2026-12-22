@@ -7,7 +7,10 @@ Damit „am Modell drehen" nicht heißt „das Frontend altert still", ist die
 Übernahme EIN Befehl, der beide Kopien zugleich zieht:
 
   assets/lotti/*          → web/frontend/public/lotti/     (Sprite-Bündel:
-                            Blätter, Verzeichnis, Abspieler, Standbilder)
+                            Blätter, Verzeichnis, Abspieler, Standbilder,
+                            je Jahreszeit die Familie der Startseite)
+                            dazu `kopf.png` für den Lotti-Knopf, hier aus dem
+                            Standbild der Ruhe-Pose geschnitten
   studio/lotti-modell.js  → web/frontend/lib/lotti/modell.js   (3D-Figur)
   studio/skelett.js       → web/frontend/lib/lotti/skelett.js  (Knochenbau)
 
@@ -37,8 +40,14 @@ import shutil
 import sys
 from pathlib import Path
 
+from PIL import Image
+
 HIER = Path(__file__).resolve().parent.parent
 FRONTEND = HIER / "web" / "frontend"
+
+#: Kopf im Standbild der Ruhe-Pose (768 px): links, oben, rechts, unten.
+KOPF = (164, 124, 584, 544)
+KOPF_PX = 192
 
 QUELLE_VORGABE = Path.home() / "Documents" / "ratslotse-social"
 
@@ -65,6 +74,9 @@ def main() -> dict:
     if ziel.exists():
         shutil.rmtree(ziel)
     shutil.copytree(buendel, ziel)
+    with Image.open(ziel / "standbild-ruht.png") as still:
+        kopf = still.convert("RGBA").crop(KOPF).resize((KOPF_PX, KOPF_PX), Image.Resampling.LANCZOS)
+    kopf.save(ziel / "kopf.png", optimize=True)
     dateien = sorted(p.name for p in ziel.iterdir())
 
     # ── Modell-Dateien: wörtlich kopieren.
@@ -89,7 +101,8 @@ def main() -> dict:
         print("PASST NICHT!")
         print(
             "  Am Modell wurde gedreht, ohne die Blätter neu zu backen.\n"
-            "  Im Social-Repo:  node studio/sprites.mjs --nach assets/lotti --standbilder\n"
+            "  Im Social-Repo:  node studio/sprites-blender.mjs\n"
+            "                   node studio/sprites.mjs --bilder studio/build/blaetter --nach assets/lotti --standbilder\n"
             "                   node studio/jahreszeiten-backen.mjs\n"
             "  Danach dieses Skript noch einmal."
         )
