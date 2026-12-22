@@ -103,5 +103,8 @@ export function datenEindeutschen(text: string): string {
       ? `${t}.${m}.${j}` : ganz);
 }
 
+export const fmtDatum = (d?: string | null) =>
+  d ? new Date(d).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }) : "";
+
 export const fmtDatumKurz = (d?: string | null) =>
   d ? new Date(d).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "2-digit" }) : "";

@@ -401,6 +401,13 @@ entity route `/council/thema?slug=<page_slug>` without introducing a new URL.
   standalone question, terms, kind, `eng`, and whether the question means the
   topic at all (measured 21.12.2026 on nine questions across the four pages:
   first word after 2.3 s instead of 4.6 s median; 2.0–4.9 s against 3.1–7.6 s).
+  `eng` (answer in two or three sentences) is meant for a question after one
+  date, one number, one name or a yes/no. Until 22.12.2026 its wording let
+  almost every “Was wurde gefunden?” through; against the general analysis on
+  95 questions, 13 answers were cut short that the question page gives in
+  full, with the present wording 2. The “Zuletzt” sentence is only appended
+  there when the question asks for the state or the course (`typ` =
+  `history`): the page shows both right above the field.
   Both steps produce a valid decisions-only plan; press releases and speeches
   come from the dossier. If both steps fail, the general analysis takes over. A
   question about another subject — judged by the model, or matching
