@@ -937,6 +937,17 @@ iOS-Schrift.
   Bühne. Ausnahmen: das Labor (Werkzeug, keine Lektüre) und der
   Bereichs-Steckbrief (trägt seit 24.08. die Anzeigetafel).
 
+- **Ausschuss-Seite** (`/council/archiv?gremium=…`, `components/committee/`,
+  seit 12/2026). Schwester der Personen-Seite, gleiche Bühne.
+  - **Halbkreis um das Gremienbild**: ein Punkt je Stimme, alle in ihrer
+    Parteifarbe, der Vorsitz mit Ring, darunter die Legende mit Zahlen. Wer
+    ohne Ratsmandat abstimmt, ist grau. Der Halbkreis zeigt Mengen, keine
+    Sitzordnung.
+  - **Mitglieder nach Fraktion**: bis fünf je Fraktion nebeneinander, darüber
+    (nur der Rat) je Fraktion eine Zeile mit den Namen quer, sonst entstehen
+    Löcher. Vorsitz mit Hammer in Signal, wie auf der Personen-Seite.
+  - Es steht nur da, was belegt ist: kein Satz „Vorsitz unbekannt“.
+
 ## 6. Interaktions-Grammatik
 
 ### Kopf einer einzelnen Sitzung

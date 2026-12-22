@@ -58,7 +58,7 @@ from kern.store import Store
 
 from .. import deepresearch, response_cache
 from ..config import get_settings
-from ..antworten import (SitemapPeople, DecisionFeed, FeedDecision, MemberDirectory, DirectoryPerson, DirectoryOfficial, ArchiveIndex, ArchiveSessions, PublicSearch, PublicSearchDecision, PublicSearchTopic, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
+from ..antworten import (CommitteeProfile, SitemapPeople, DecisionFeed, FeedDecision, MemberDirectory, DirectoryPerson, DirectoryOfficial, ArchiveIndex, ArchiveSessions, PublicSearch, PublicSearchDecision, PublicSearchTopic, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
                          BudgetBalanceSheet, BudgetComparison, BudgetDataState, BudgetDebt, BudgetLiquidity, BudgetLoans,
                          BudgetDispute, BudgetDocuments, BudgetExecution, BudgetGrants, GrantRow, GrantTotal, BudgetGrantsReceived, BudgetFederalComparison, BudgetDebtComparison, CityDebt, CityDebtYear, FederalCity, FederalGroup, FederalIndicator, FederalStats, FederalYear, GrantReceivedList, GrantReceivedRow, GrantReceivedTotal, GrantTemplate, BudgetSourceStats, Provenance,
                          BudgetNote, BudgetNotes, BudgetPrefaceFigures, PrefaceFigure, PrefacePlan, BudgetMeasure, BudgetMeasureReport, BudgetMeasures,
@@ -91,7 +91,7 @@ from ..antworten import (SitemapPeople, DecisionFeed, FeedDecision, MemberDirect
 from ..clients import client_kind
 from ..election import answer_context as election_answer
 from ..election import elected as elected_mod
-from .. import fehlersammler
+from .. import committee_page, fehlersammler
 from ..deps import (get_cities_store, get_council_store, get_store,
                     optional_user, require_active)
 from ..ratelimit import (
@@ -5145,8 +5145,27 @@ def archive_index(store: CouncilStore = Depends(get_council_store)) -> ArchiveIn
     """Every committee and every year with sessions — public."""
     return cast(ArchiveIndex, response_cache.cached(
         "council.archive", [store],
-        lambda: {"committees": store.archive_committees(), "years": store.archive_years()},
+        lambda: {"committees": store.archive_committees(), "years": store.archive_years(),
+                 "closed": committee_page.closed_committees(store),
+                 "renamed": sorted(committee_page.RENAMED)},
         per_day=False))
+
+
+@router.get("/committee")
+def committee_detail(
+    name: str = Query(..., min_length=1, max_length=200),
+    store: CouncilStore = Depends(get_council_store),
+) -> CommitteeProfile:
+    """Who sits in a committee, what it decided lately and when it meets next —
+    public (page `/council/archiv?gremium=…`)."""
+    key = name.strip()
+
+    def build() -> CommitteeProfile:
+        detail = committee_page.committee_detail(store, key, date.today())
+        if detail is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Gremium nicht gefunden.")
+        return detail
+    return response_cache.cached("council.committee", [store], build, key=(key,), maxsize=64)
 
 
 @router.get("/feed")

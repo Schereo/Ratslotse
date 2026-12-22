@@ -6621,6 +6621,10 @@ class ArchiveIndex(TypedDict):
     with sessions (council/store_sitemap.py, page `/council/archiv`)."""
     committees: list[ArchiveCommittee]
     years: list[ArchiveYear]
+    #: Committees that sit behind closed doors: members, but no session here.
+    closed: list[str]
+    #: Committees that go on under a new name.
+    renamed: list[str]
 
 
 class FeedDecision(TypedDict):
@@ -6643,6 +6647,82 @@ class DecisionFeed(TypedDict):
     """The newest decisions, all committees or one (council/store_sitemap.py)."""
     committee: str | None
     entries: list[FeedDecision]
+
+
+class CommitteePerson(TypedDict):
+    #: The person page (`/council/person?slug=`).
+    slug: str
+    name: str
+    role: Literal["chair", "deputy"] | None
+
+
+class CommitteeGroup(TypedDict):
+    """The seats of one faction or group — or of the mayor (``mayor``) and of
+    those without a council mandate (``external``), who have no page."""
+    key: str
+    name: str
+    color: str
+    color_dark: str
+    seats: int
+    members: list[CommitteePerson]
+
+
+class CommitteeAdvisor(TypedDict):
+    """A council member who sits in the committee without a vote."""
+    slug: str
+    name: str
+    faction: str | None
+
+
+class CommitteeOthers(TypedDict):
+    label: str
+    seats: int
+
+
+class CommitteeSession(TypedDict):
+    #: ``None`` while the session is only a date in the calendar.
+    ksinr: int | None
+    session_date: str
+    session_time: str | None
+    location: str | None
+
+
+class CommitteeDecision(TypedDict):
+    id: int
+    title: str
+    outcome: str
+    session_date: str
+
+
+class CommitteeTopic(TypedDict):
+    slug: str
+    name: str
+    sessions: int
+
+
+class CommitteeProfile(TypedDict):
+    """One committee (page `/council/archiv?gremium=`): who sits in it, what it
+    decided, when it meets next (app/committee_page.py). A committee of the
+    past has no ``groups``."""
+    name: str
+    #: Votes in the committee, and how many of them council members hold.
+    votes: int
+    council_seats: int
+    groups: list[CommitteeGroup]
+    advisory: list[CommitteeAdvisor]
+    #: Who votes besides the council members (parents, teachers, staff …).
+    others: list[CommitteeOthers]
+    #: Who votes only in some matters, as a sentence.
+    note: str | None
+    next_session: CommitteeSession | None
+    decisions: list[CommitteeDecision]
+    topics: list[CommitteeTopic]
+    #: The same committee under its earlier and its later name.
+    former_name: str | None
+    later_name: str | None
+    #: The members in the council information system, and when we read them.
+    source_url: str | None
+    as_of: str | None
 
 
 class ArchiveSession(TypedDict):

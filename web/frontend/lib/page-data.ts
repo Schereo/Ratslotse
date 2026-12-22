@@ -27,6 +27,7 @@ export type TopicData = ApiAntwort<"/council/entity/{slug}">;
 export type TopicDossierData = ApiAntwort<"/council/themenakte/{key}">;
 export type PersonData = ApiAntwort<"/council/person/{slug}">;
 export type ElectedData = ApiAntwort<"/council/elected/{slug}">;
+export type CommitteeProfile = ApiAntwort<"/council/committee">;
 export type ArchiveIndex = ApiAntwort<"/council/archive">;
 export type ArchiveSessions = ApiAntwort<"/council/archive/sessions">;
 export type MemberDirectory = ApiAntwort<"/council/member-directory">;
@@ -92,6 +93,11 @@ export const loadArchive = cache(() => load<ArchiveIndex>("/council/archive", FR
  *  `/council/person` without a slug). */
 export const loadMemberDirectory = cache(() =>
   load<MemberDirectory>("/council/member-directory", FRESH.archive));
+
+/** One committee: members, decisions, next session (page
+ *  `/council/archiv?gremium=`). */
+export const loadCommittee = cache((name: string) =>
+  load<CommitteeProfile>(`/council/committee?name=${encodeURIComponent(name)}`, FRESH.archive));
 
 export const loadArchiveSessions = cache((committee: string | null, year: number | null) => {
   const q = new URLSearchParams();
