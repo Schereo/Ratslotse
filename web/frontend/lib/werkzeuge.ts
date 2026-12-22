@@ -50,6 +50,10 @@ export function auswahlQuery(a: Auswahl): string {
   return q.toString();
 }
 
+/** The calculator, set to one committee (`key` from the backend). */
+export const calculatorHref = (key: string) =>
+  `/werkzeuge/mehrheiten?${auswahlQuery({ gremium: key, dabei: [], ohne: [] })}`;
+
 /** Der Wert, den ein Block gerade hat. */
 export function wahlVon(a: Auswahl, key: string): Wahl | null {
   if (a.dabei.includes(key)) return "dabei";
