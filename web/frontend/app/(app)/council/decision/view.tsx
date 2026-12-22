@@ -13,7 +13,7 @@ import { DecisionDetail, CouncilDecision } from "@/lib/types";
 import { Card, DetailSkeleton, formatDate } from "@/components/ui";
 import { MeineNotiz } from "@/components/notiz/meine-notiz";
 import { useFeature } from "@/lib/features";
-import { OutcomeDot, OUTCOME_META, voteLabel, VoteBar, FieldBadge, PartyBadge, DecisionLinkCard, ImportanceMeter, formatEuro, normalizeParty, PartyAttendanceBadge } from "@/components/decision-ui";
+import { OutcomeDot, OUTCOME_META, voteLabel, VoteBar, isUnanimous, voteRecorded, FieldBadge, PartyBadge, DecisionLinkCard, ImportanceMeter, formatEuro, normalizeParty, PartyAttendanceBadge } from "@/components/decision-ui";
 import { decisionHref, fragenHref, themaHref, sitzungHref } from "@/lib/routes";
 import { FragDenRatChat } from "@/components/frag-den-rat-chat";
 import { ThemenakteVerweis } from "@/components/themenakte";
@@ -253,7 +253,13 @@ function GlanceCard({
       <GlanceRow label="Abstimmung">
         {hasVote ? (
           <div className="mt-1.5">
-            <VoteBar d={d} presentCount={present || undefined} />
+            {voteRecorded(d) ? (
+              <VoteBar d={d} presentCount={present || undefined} />
+            ) : (
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Das Stimmenverhältnis ist nicht erfasst.
+              </p>
+            )}
             {unanimous && data.present_parties.length > 0 && (
               <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                 <span className="w-full text-xs text-muted-foreground">Einstimmig — dafür stimmten:</span>
@@ -721,8 +727,8 @@ function DecisionDetailInner({ initial }: { initial?: Initial<DecisionDetail> })
   }
 
   const d = data.decision;
-  const unanimous = d.outcome === "accepted"
-    && (d.vote === "unanimous" || ((d.no_votes ?? 0) === 0 && (d.abstentions ?? 0) === 0));
+  // Whoever abstained did not vote for it, and the record rarely says who.
+  const unanimous = d.outcome === "accepted" && isUnanimous(d) && !d.abstentions;
   const present = presentMembers(data.attendance);
   const byParty: Record<string, number> = {};
   for (const a of data.attendance) {
