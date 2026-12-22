@@ -77,16 +77,17 @@ export function StationsHint({ count, span }: { count: number; span: string }) {
   return <>{counted(count, "Station", "Stationen")}{span && <> <span className="whitespace-nowrap">· {span}</span></>}</>;
 }
 
-/** Without a word from the backend (older server, research report). */
-const FALLBACK: LeadBlock[] = ["agenda", "timeline", "chart", "money", "outlook", "parties", "map"];
+/** Without a word from the backend (older server, research report). Parties
+ *  and map are missing on purpose, as in `council/answer_blocks.py`. */
+const FALLBACK: LeadBlock[] = ["agenda", "timeline", "chart", "money", "outlook"];
 
 /** Splits the blocks into the open one and the rest of the list. `null` from
  *  the backend means none fits the question; `undefined` that it said nothing. */
 export function splitBlocks(blocks: AnswerBlock[], lead: string | null | undefined): {
   open: AnswerBlock | null; rest: AnswerBlock[];
 } {
-  const open = lead === null ? null : blocks.find((b) => b.key === lead)
-    ?? FALLBACK.map((k) => blocks.find((b) => b.key === k)).find(Boolean) ?? null;
+  const wanted: (string | null)[] = lead === undefined ? FALLBACK : [lead];
+  const open = wanted.map((k) => blocks.find((b) => b.key === k)).find(Boolean) ?? null;
   return { open, rest: blocks.filter((b) => b !== open) };
 }
 

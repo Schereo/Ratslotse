@@ -723,7 +723,9 @@ Stadionneubau?“ am Handy rund 5.400 Pixel, jetzt rund 2.500.
 Den offenen Baustein wählt `council/answer_blocks.py` nach festen Regeln, ohne
 Modellaufruf: Wer fragt, wer dafür oder dagegen war, bekommt die Positionen
 der Parteien, eine Kostenfrage die Beträge, eine Frage nach einem Vorgang mit
-mindestens drei Stationen den Verlauf. Passt keiner, bleibt nur die Liste. Das
+mindestens drei Stationen den Verlauf. Parteien und Karte öffnen nur, wenn die
+Frage danach fragt, denn fast jedes Thema wurde einmal debattiert und liegt
+irgendwo. Passt kein Baustein, bleibt nur die Liste. Das
 Ergebnis steht als `lead_block` im Ereignis `done` des Antwort-Stroms, im
 gespeicherten Gespräch und in der geteilten Antwort. Gerechnet wird es beim
 Ausliefern, deshalb gilt es auch für ältere Gespräche. Fehlt das Feld, nimmt
