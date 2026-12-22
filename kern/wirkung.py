@@ -292,6 +292,20 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ),
     ),
     Messung(
+        key="trends-seite",
+        titel="Trends: was zunimmt, ein Wort durch die Jahre",
+        frage=("Schauen Leute genauer hin, was im Rat gerade häufiger wird, und "
+               "zählen sie eigene Wörter nach?"),
+        ziel=("Mindestens zehn Konten öffnen die Seite in 30 Tagen, und mindestens "
+              "die Hälfte wählt ein anderes Thema oder Wort als das vorgegebene. "
+              "Einen Zähler für die alte Seite gab es nicht."),
+        pruefen_am="2027-03-01",
+        trichter=(
+            Trichter("Was gerade zunimmt", ("trends", "trend_topic_opened")),
+            Trichter("Ein Wort durch die Jahre", ("trends", "trend_word_counted")),
+        ),
+    ),
+    Messung(
         key="themen-fragen",
         titel="Frag den Rat: Fragen zu den eigenen Themen",
         frage=("Fragen Konten mit eigenen Themen eher etwas, wenn die leere "

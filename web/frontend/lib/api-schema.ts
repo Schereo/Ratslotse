@@ -5866,6 +5866,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/trends/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Trends Overview
+         * @description What comes up more and less often, what stays, where the council is
+         *     divided, how long it sits (``app/trends_page.py``).
+         */
+        get: operations["trends_overview_api_council_trends_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/council/trends/word": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Trend Word
+         * @description One word year by year: on the agendas and in the debates.
+         */
+        get: operations["trend_word_api_council_trends_word_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/council/trends/word/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Trend Word Items
+         * @description The agenda items behind one bar of the word search.
+         */
+        get: operations["trend_word_items_api_council_trends_word_items_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/week-preview": {
         parameters: {
             query?: never;
@@ -29102,6 +29163,217 @@ export interface components {
             /** Quarters */
             quarters: string[];
         };
+        /** TrendDebate */
+        TrendDebate: {
+            /** Committee */
+            committee: string;
+            /** Contributions */
+            contributions: number;
+            /** Date */
+            date: string;
+            /** Field */
+            field: string | null;
+            /** Item Number */
+            item_number: string | null;
+            /** Ksinr */
+            ksinr: number;
+            /** Speakers */
+            speakers: number;
+            /** Title */
+            title: string;
+        };
+        /** TrendEvening */
+        TrendEvening: {
+            longest: components["schemas"]["TrendLongestEvening"];
+            /** Minutes */
+            minutes: number;
+            /** Sessions */
+            sessions: number;
+            /** Year */
+            year: number;
+        };
+        /** TrendField */
+        TrendField: {
+            /** Divided */
+            divided: number;
+            /** Field */
+            field: string;
+            /** Label */
+            label: string;
+            /** Votes */
+            votes: number;
+        };
+        /**
+         * TrendItem
+         * @description An agenda item, shortened to its subject.
+         */
+        TrendItem: {
+            /** Committee */
+            committee: string;
+            /** Date */
+            date: string;
+            /** Item Number */
+            item_number: string | null;
+            /** Ksinr */
+            ksinr: number;
+            /** Title */
+            title: string;
+        };
+        /** TrendLayer */
+        TrendLayer: {
+            /** Counts */
+            counts: number[];
+            /** Field */
+            field: string | null;
+        };
+        /** TrendLongestEvening */
+        TrendLongestEvening: {
+            /** Date */
+            date: string;
+            /** Ksinr */
+            ksinr: number;
+            /** Minutes */
+            minutes: number;
+        };
+        /** TrendNewWord */
+        TrendNewWord: {
+            /** Field */
+            field: string;
+            /** Word */
+            word: string;
+            /** Year */
+            year: number;
+        };
+        /**
+         * TrendSubject
+         * @description A place or project and what was decided or reported on it, year by year.
+         */
+        TrendSubject: {
+            /** Layers */
+            layers: components["schemas"]["TrendLayer"][];
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /** Total */
+            total: number;
+            /** Years */
+            years: number;
+        };
+        /** TrendSuggestion */
+        TrendSuggestion: {
+            /** Field */
+            field: string | null;
+            /** Word */
+            word: string;
+        };
+        /** TrendTopic */
+        TrendTopic: {
+            /** Counts */
+            counts: number[];
+            /** Field */
+            field: string;
+            /** Items */
+            items: components["schemas"]["TrendItem"][];
+            /** Label */
+            label: string;
+            /** Now */
+            now: number;
+            /** Year Ago */
+            year_ago: number;
+        };
+        /** TrendVote */
+        TrendVote: {
+            /** Date */
+            date: string;
+            /** Decision Id */
+            decision_id: number;
+            /** No Votes */
+            no_votes: number;
+            /** Title */
+            title: string;
+        };
+        /** TrendWord */
+        TrendWord: {
+            /** Agenda */
+            agenda: number[];
+            /** Debate */
+            debate: number[];
+            /** Field */
+            field: string | null;
+            /** First Year */
+            first_year: number;
+            /** Forms */
+            forms: string[];
+            /** Minutes Until */
+            minutes_until: string | null;
+            /** Word */
+            word: string;
+        };
+        /** TrendWordItem */
+        TrendWordItem: {
+            /** Committee */
+            committee: string;
+            /** Contributions */
+            contributions: number | null;
+            /** Date */
+            date: string;
+            /** Item Number */
+            item_number: string | null;
+            /** Ksinr */
+            ksinr: number;
+            /** Title */
+            title: string;
+        };
+        /** TrendWordItems */
+        TrendWordItems: {
+            /** Items */
+            items: components["schemas"]["TrendWordItem"][];
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "agenda" | "debate";
+            /** Word */
+            word: string;
+            /** Year */
+            year: number;
+        };
+        /** TrendsOverview */
+        TrendsOverview: {
+            /** Contested */
+            contested: components["schemas"]["TrendVote"][];
+            /** Curve Ends */
+            curve_ends: string[];
+            /** Debates */
+            debates: components["schemas"]["TrendDebate"][];
+            /** Divided */
+            divided: number;
+            /** Evenings */
+            evenings: components["schemas"]["TrendEvening"][];
+            /** Falling */
+            falling: components["schemas"]["TrendTopic"][];
+            /** Fields */
+            fields: components["schemas"]["TrendField"][];
+            /** First Year */
+            first_year: number;
+            /** Last Year */
+            last_year: number;
+            /** New Words */
+            new_words: components["schemas"]["TrendNewWord"][];
+            /** Rising */
+            rising: components["schemas"]["TrendTopic"][];
+            /** Since */
+            since: string;
+            /** Subjects */
+            subjects: components["schemas"]["TrendSubject"][];
+            /** Suggestions */
+            suggestions: components["schemas"]["TrendSuggestion"][];
+            /** Votes */
+            votes: number;
+            /** Votes Since */
+            votes_since: string;
+        };
         /** UnreadTopicHits */
         UnreadTopicHits: {
             /** Total */
@@ -36390,6 +36662,90 @@ export interface operations {
             };
         };
     };
+    trends_overview_api_council_trends_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendsOverview"];
+                };
+            };
+        };
+    };
+    trend_word_api_council_trends_word_get: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendWord"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    trend_word_items_api_council_trends_word_items_get: {
+        parameters: {
+            query: {
+                year: number;
+                q: string;
+                source?: "agenda" | "debate";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendWordItems"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     wochenvorschau_api_council_week_preview_get: {
         parameters: {
             query?: never;
@@ -41016,4 +41372,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 1e73ab704190c40ffa95809a90c7dd14dff74beb871bb92e0976d17e13eb90c9
+// vertrag-sha256: 8da308d10a501d4c1558acd0401a30db96d346befba713663f8933e553c22fff

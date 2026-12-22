@@ -55,6 +55,7 @@ from council import sitzungspause as pause_mod
 from council import vorlagen as vorlagen_mod
 from council import places
 from council import topic_page
+from council.trends import Word, parse_word
 
 from kern.store import Store
 from kern.traffic import is_automated
@@ -92,11 +93,11 @@ from ..antworten import (CommitteeProfile, PersonContacts, PersonStatementAnswer
                          SSE_ERKLAERUNG, SSE_FRAGE, SSE_PARTEIEN, SSE_RECHERCHE,
                          TemplateFollowed, TemplateFollows, TemplateUnfollowed, ThemenakteDetail,
                          ThemenakteGrundlageListen, ThemenakteStimmen, ThemenakteWortlaut, ThemenakteWortlaute,
-                         ThisWeek, TodayBriefing, TrendData)
+                         ThisWeek, TodayBriefing, TrendData, TrendsOverview, TrendWord, TrendWordItems)
 from ..clients import client_kind
 from ..election import answer_context as election_answer
 from ..election import elected as elected_mod
-from .. import committee_page, faction_overview, fehlersammler, person_preview
+from .. import committee_page, faction_overview, fehlersammler, person_preview, trends_page
 from ..deps import (get_cities_store, get_council_store, get_store, kein_fremder_aufruf,
                     optional_user, require_active)
 from ..ratelimit import (
@@ -108,6 +109,7 @@ from ..ratelimit import (
     assistant_limiter,
     partei_meinungen_limiter,
     debatten_limiter,
+    trend_word_limiter,
     qa_feedback_limiter,
     page_questions_limiter,
     qa_limiter,
@@ -4813,6 +4815,54 @@ def trends(_user: dict = Depends(require_active), store: CouncilStore = Depends(
     data = store.activity_trends()
     data["field_labels"] = {k: POLICY_FIELDS[k][0] for k in data["fields"]}
     return data
+
+
+@router.get("/trends/overview", response_model=TrendsOverview)
+def trends_overview(request: Request, user: dict = Depends(require_active),
+                    store: CouncilStore = Depends(get_council_store),
+                    ratslotse: Store = Depends(get_store)) -> Response:
+    """What comes up more and less often, what stays, where the council is
+    divided, how long it sits (``app/trends_page.py``)."""
+    ratslotse.record_activity(user["id"], "trends", client_kind(request))
+    return response_cache.cached_json("council.trends_overview", [store], TrendsOverview,
+                                      lambda: trends_page.build(store))
+
+
+def _trend_word(q: str) -> Word:
+    word = parse_word(q)
+    if word is None:
+        raise HTTPException(422, "Gib ein Wort ein, das für ein Thema steht, zum Beispiel „Stadion“.")
+    return word
+
+
+@router.get("/trends/word", response_model=TrendWord)
+def trend_word(request: Request, q: str = Query(max_length=80), user: dict = Depends(require_active),
+               store: CouncilStore = Depends(get_council_store)) -> Response:
+    """One word year by year: on the agendas and in the debates."""
+    word = _trend_word(q)
+    trend_word_limiter.check(request, subject=user["id"])
+    try:
+        return response_cache.cached_json("council.trend_word", [store], TrendWord,
+                                          lambda: trends_page.word_history(store, word),
+                                          key=word.text.lower(), maxsize=64)
+    except trends_page.TooCommon:
+        raise HTTPException(422, "Dieses Wort steht fast überall. Nimm ein genaueres.") from None
+
+
+@router.get("/trends/word/items", response_model=TrendWordItems)
+def trend_word_items(request: Request, year: int, q: str = Query(max_length=80),
+                     source: Literal["agenda", "debate"] = "agenda",
+                     user: dict = Depends(require_active),
+                     store: CouncilStore = Depends(get_council_store)) -> Response:
+    """The agenda items behind one bar of the word search."""
+    word = _trend_word(q)
+    trend_word_limiter.check(request, subject=user["id"])
+    try:
+        return response_cache.cached_json("council.trend_word_items", [store], TrendWordItems,
+                                          lambda: trends_page.word_items(store, word, source, year),
+                                          key=(word.text.lower(), source, year), maxsize=64)
+    except trends_page.TooCommon:
+        raise HTTPException(422, "Dieses Wort steht fast überall. Nimm ein genaueres.") from None
 
 
 @router.get("/field-recaps")

@@ -74,6 +74,24 @@
     --sys-fe: 152 68% 32%;
     --sys-cron: 262 55% 48%;
     --sys-dev: 182 72% 32%;
+    /* One colour per policy field (Analyse → Trends). White text on each of them
+       holds 5 : 1; always together with the field's sign or name. The keys are
+       those of `council/topics.py: POLICY_FIELDS`. */
+    --field-verkehr: 205 92% 34%;
+    --field-klima_umwelt: 152 68% 28%;
+    --field-bauen_wohnen: 34 95% 32%;
+    --field-soziales_gesundheit: 346 84% 34%;
+    --field-bildung: 258 60% 48%;
+    --field-finanzen: 186 95% 24%;
+    --field-kultur_sport: 328 80% 44%;
+    --field-wirtschaft: 215 24% 42%;
+    --field-sicherheit_ordnung: 232 56% 54%;
+    --field-verwaltung_digital: 66 75% 28%;
+    --field-migration_integration: 12 64% 42%;
+    /* The length of an evening, from dusk to night. */
+    --evening-0: 38 92% 58%;
+    --evening-1: 340 52% 52%;
+    --evening-2: 236 48% 34%;
     /* Starke Easing-Kurven (animations.dev): die CSS-Standardkurven sind zu
        schwach. out = Eintritte/Feedback, in-out = Bewegung auf dem Screen,
        drawer = iOS-artige Sheet-Kurve (Ionic), back-out = kurzes Überschwingen
@@ -154,6 +172,20 @@
     --sys-fe: 152 65% 55%;
     --sys-cron: 262 75% 72%;
     --sys-dev: 182 70% 56%;
+    --field-verkehr: 202 90% 60%;
+    --field-klima_umwelt: 152 52% 52%;
+    --field-bauen_wohnen: 40 88% 58%;
+    --field-soziales_gesundheit: 350 90% 64%;
+    --field-bildung: 256 85% 80%;
+    --field-finanzen: 180 65% 42%;
+    --field-kultur_sport: 330 85% 66%;
+    --field-wirtschaft: 213 28% 68%;
+    --field-sicherheit_ordnung: 230 85% 75%;
+    --field-verwaltung_digital: 66 60% 60%;
+    --field-migration_integration: 18 62% 66%;
+    --evening-0: 40 90% 66%;
+    --evening-1: 340 62% 64%;
+    --evening-2: 234 66% 66%;
   }
 }
 
@@ -848,6 +880,31 @@ lotti-placeholder {
   transform-origin: 0 50%;
   animation: gb-balken-auf 560ms var(--ease-out-strong) backwards;
 }
+/* Something is pushed out from behind an edge (its parent cuts it off): ends
+   stay round, which a scaled bar loses. `--from-x`/`--from-y` is where it
+   starts; it ends where the element's own `transform` puts it. */
+@keyframes gb-schub {
+  from { transform: translate(var(--from-x, 0), var(--from-y, 0)); }
+}
+.gb-schub { animation: gb-schub 700ms var(--ease-out-strong) backwards; }
+/* A curtain that opens from left to right at an even pace, for what runs along
+   a time axis: the box moves in, its content moves against it and so stands
+   still. Both layers need the same duration. */
+@keyframes gb-vorhang { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes gb-vorhang-gegen { from { transform: translateX(100%); } to { transform: none; } }
+.gb-vorhang { overflow: hidden; animation: gb-vorhang var(--vorhang, 1100ms) linear var(--vorhang-ab, 0ms) backwards; }
+.gb-vorhang > * { animation: gb-vorhang-gegen var(--vorhang, 1100ms) linear var(--vorhang-ab, 0ms) backwards; }
+/* A small thing appears with a slight overshoot — up to about 40 px. */
+@keyframes gb-tupfen { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: none; } }
+.gb-tupfen { animation: gb-tupfen 340ms var(--ease-back-out) backwards; }
+/* Three dots before a speech bubble opens, as while somebody is typing. */
+@keyframes gb-tippen {
+  0%, 100% { opacity: 0; transform: none; }
+  15%, 85% { opacity: 1; }
+  35% { transform: translateY(-3px); }
+  55% { transform: none; }
+}
+.gb-tippen { opacity: 0; animation: gb-tippen 620ms ease-in-out; }
 
 /* Honour users who prefer fewer animations. */
 @media (prefers-reduced-motion: reduce) {
@@ -856,6 +913,11 @@ lotti-placeholder {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+  /* A staggered part would otherwise stay invisible until its turn. */
+  [class*="gb-"], .gb-vorhang > * {
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
   }
 }
 
@@ -1171,6 +1233,18 @@ lotti-placeholder {
   --hh-aus-6: hsl(211 22% 37%); --hh-aus-7: hsl(212 24% 33%);
   --hh-aus-8: hsl(212 26% 29%); --hh-aus-9: hsl(213 28% 26%);
   --hh-seg-text: hsl(213 48% 9%);
+}
+
+/* The stage of Analyse → Trends (together with `.hh-tafel`, whose tokens it
+   keeps): its ground takes the colour of the chosen topic's policy field. */
+.trend-stage {
+  background-color: color-mix(in srgb, hsl(var(--field)) 11%, hsl(204 45% 98%));
+  border-color: color-mix(in srgb, hsl(var(--field)) 24%, hsl(204 45% 96%));
+  transition: background-color var(--takt-buehne) ease-out, border-color var(--takt-buehne) ease-out;
+}
+.dark .trend-stage {
+  background-color: color-mix(in srgb, hsl(var(--field)) 12%, hsl(212 44% 10%));
+  border-color: color-mix(in srgb, hsl(var(--field)) 26%, hsl(212 44% 12%));
 }
 
 /* ── Seitenbühne: der Kopf-Blickfang der Schritt-Seiten (Design H5-02/H5-09) ─

@@ -36,7 +36,8 @@ Gratis dabei (Abhängigkeiten, offiziell nutzbar): `d3-interpolate`
 - **`d3-format` / `d3-time-format`** — deutsche Zahlen macht `Intl`
   besser: `components/grafik/format.ts` benutzen, sonst nichts.
 - **`d3-scale-chromatic`** — fremde Farbrampen; unsere zwei Rampen +
-  Signal-Orange sind Gesetz.
+  Signal-Orange sind Gesetz. (Analyse → Trends färbt nach Themenfeld mit den
+  Tokens `--field-*`, Designsprache § 2; im Haushalt gilt das nicht.)
 
 Merksatz: **Rechner (Skalen, Formen, Hierarchien, Suche, Interpolation)
 nehmen, Renderer und Regisseure (selection, transition, zoom, force)
@@ -110,7 +111,11 @@ verallgemeinert). Der globale `prefers-reduced-motion`-Block legt alles still.
 1. **Einmalige Staffel beim Aufbau** (H5-07: keine Schleife). `gb-auf`
    (einblenden + leicht wachsen), `gb-einblenden`, `gb-zeichnen` (Linie von
    links nach rechts, braucht `pathLength={1}` am Pfad), `gb-saeule-auf`
-   (von unten), `gb-balken-auf` (von links). Versatz je Element über
+   (von unten), `gb-balken-auf` (von links), `gb-schub` (schiebt sich hinter
+   einer Kante hervor, runde Enden bleiben rund), `gb-vorhang` (öffnet sich
+   gleichmäßig entlang einer Zeitachse; statt `gb-zeichnen`, wo eine Linie
+   `non-scaling-stroke` trägt), `gb-tupfen` (Kleinteile bis 40 px). Zahlen, die
+   zusammen wandern, führt `lib/use-glide.ts`. Versatz je Element über
    `animationDelay`. Immer `backwards`, nie `both` — `both` hielte
    `transform: none` fest und schlüge jeden Hover-Übergang tot.
 2. **Spotlight unter dem Zeiger.** `gb-spot` + `data-schwebt` hebt ein

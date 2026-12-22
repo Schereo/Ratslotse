@@ -1,0 +1,24 @@
+"use client";
+
+import Link from "next/link";
+import { useFeature } from "@/lib/features";
+import { punktHref, sitzungHref } from "@/lib/routes";
+import { formatDate } from "@/lib/utils";
+
+type Item = { title: string; date: string; committee: string; ksinr: number; item_number: string | null };
+
+/** An agenda item in a list: its subject, below it when and where. Leads to the
+ *  item, or to the session where the item has no page. */
+export function ItemLink({ item, extra, extraClass }: { item: Item; extra?: string; extraClass?: string }) {
+  const itemPage = useFeature("punkt-seite");
+  const nr = item.item_number;
+  const href = nr && itemPage ? punktHref(item.ksinr, nr) : sitzungHref(item.ksinr, nr ? [nr] : undefined);
+  return (
+    <Link href={href} prefetch={false} className="group/item block py-2">
+      <span className="block text-sm leading-snug text-foreground group-hover/item:text-primary group-hover/item:underline">{item.title}</span>
+      <span className="mt-0.5 block text-meta text-muted-foreground">
+        {formatDate(item.date)} · {item.committee}{extra && <span className={extraClass}> · {extra}</span>}
+      </span>
+    </Link>
+  );
+}

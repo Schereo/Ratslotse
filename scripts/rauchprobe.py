@@ -121,6 +121,7 @@ MIT_KONTO: tuple[str, ...] = (
     "/api/council/finance",
     "/api/council/goals",
     "/api/council/trends",
+    "/api/council/trends/overview",
     "/api/council/analysis",
     "/api/council/factions",
     "/api/council/field-recaps",
