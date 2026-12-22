@@ -433,7 +433,8 @@ def test_unwritable_transcript_never_stops_the_recording(tmp_path, caplog):
     assert "nicht schreibbar" in caplog.text
 
 
-def test_streaming_hands_each_utterance_to_the_transcript(monkeypatch):
+def test_streaming_hands_each_utterance_to_every_listener(monkeypatch):
+    """Transcript and fact check hear the same; if one fails, the other still gets it."""
     seen = {}
     monkeypatch.setattr(record_council_livestream.stream_stt, "configured", lambda: True)
 
@@ -442,9 +443,12 @@ def test_streaming_hands_each_utterance_to_the_transcript(monkeypatch):
         return [(1.0, "x")]
 
     monkeypatch.setattr(record_council_livestream.stream_stt, "record_and_transcribe", streaming)
-    transcript = mock.Mock()
-    assert record_council_livestream._record(4709, None, transcript) == ([(1.0, "x")], "gladia")
-    assert seen["on_segment"] is transcript.add
+    transcript, tracker = mock.Mock(), mock.Mock(people=[])
+    transcript.add.side_effect = OSError("disk full")
+    assert record_council_livestream._record(4709, tracker, transcript) == ([(1.0, "x")], "gladia")
+    seen["on_segment"](1.0, 2.0, "x")
+    transcript.add.assert_called_once_with(1.0, 2.0, "x")
+    tracker.on_segment.assert_called_once_with(1.0, 2.0, "x")
 
 
 def _sitzung(ksinr: int, anlagen: list[dict]):

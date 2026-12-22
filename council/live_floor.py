@@ -40,6 +40,10 @@ OPENING_SECONDS = 25.0
 #: How long after "die nächste Einwohnerfrage" the next call means a resident —
 #: on 21.12.2026 it took 41 seconds until somebody had come down to the lectern.
 GUEST_DUE_SECONDS = 90.0
+#: A window for the fact check closes with the first complete sentence after this many
+#: characters (about ten seconds of speech), at the latest after ``WINDOW_MAX_CHARS``.
+WINDOW_CHARS = 160
+WINDOW_MAX_CHARS = 700
 #: How long after a closing sign the chair is assumed to be speaking.
 CHAIR_SECONDS = 25.0
 #: Similarity (0–1) from which a heard surname counts as a person …
@@ -272,6 +276,37 @@ class Passage:
 
     def turn_at(self, offset: int = 0) -> Turn | None:
         return next((turn for pos, turn in reversed(self.turns) if pos <= offset), None)
+
+
+class SentenceWindows:
+    """Groups utterances into windows that end where a sentence ends.
+
+    The live card works in fixed windows of 15 seconds and waits another six for
+    stragglers: too slow for a correction, and a sentence across the border was
+    lost to both sides. Here a window closes as soon as enough has been said and
+    the last sentence is complete.
+    """
+
+    def __init__(self) -> None:
+        self._pending: list[Passage] = []
+
+    def add(self, passage: Passage) -> list[Passage]:
+        """Take one utterance; returns the window it completes, else nothing."""
+        if passage.text.strip():
+            self._pending.append(passage)
+        chars = sum(len(p.text) for p in self._pending)
+        text = passage.text.rstrip()
+        # "…" is how the recognition marks a sentence that goes on.
+        ends = text[-1:] in tuple(".?!") and not text.endswith("..")
+        return self._take() if chars >= WINDOW_MAX_CHARS or (ends and chars >= WINDOW_CHARS) else []
+
+    def flush(self, before: float) -> list[Passage]:
+        """What still waits, if nothing was said since ``before``: the speaker has paused."""
+        return self._take() if self._pending and self._pending[-1].seconds < before else []
+
+    def _take(self) -> list[Passage]:
+        taken, self._pending = self._pending, []
+        return taken
 
 
 @dataclass

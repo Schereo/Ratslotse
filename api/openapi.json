@@ -21991,6 +21991,622 @@
         "title": "ExplainRefs",
         "type": "object"
       },
+      "FactCheckClaim": {
+        "description": "``guard`` names the rule that turned the model's verdict down\n(``council/claim_check.py``); ``seconds`` is the time from the end of the\nsentence window to the verdict.",
+        "properties": {
+          "guard": {
+            "title": "Guard",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "title": "Note",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "party": {
+            "title": "Party",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "quote_marks": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "title": "Quote Marks",
+            "type": "array"
+          },
+          "review": {
+            "enum": [
+              "ok",
+              "false_alarm"
+            ],
+            "title": "Review",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "said_at": {
+            "title": "Said At",
+            "type": "string"
+          },
+          "seconds": {
+            "title": "Seconds",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "source": {
+            "description": "``marks`` are ``[start, end]`` in ``passage``: the figures that decide the verdict.",
+            "properties": {
+              "document_id": {
+                "title": "Document Id",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "label": {
+                "title": "Label",
+                "type": "string"
+              },
+              "marks": {
+                "items": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "title": "Marks",
+                "type": "array"
+              },
+              "page": {
+                "title": "Page",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "passage": {
+                "title": "Passage",
+                "type": "string"
+              },
+              "url": {
+                "title": "Url",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "document_id",
+              "label",
+              "url",
+              "page",
+              "passage",
+              "marks"
+            ],
+            "title": "FactCheckSource",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "speaker": {
+            "title": "Speaker",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "statement": {
+            "title": "Statement",
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "matches",
+              "partly",
+              "differs",
+              "not_found"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "said_at",
+          "item_number",
+          "speaker",
+          "party",
+          "quote",
+          "quote_marks",
+          "statement",
+          "verdict",
+          "guard",
+          "note",
+          "source",
+          "seconds",
+          "review"
+        ],
+        "title": "FactCheckClaim",
+        "type": "object"
+      },
+      "FactCheckDocument": {
+        "description": "``own``: belongs to the item itself, not to a neighbour or an earlier paper.",
+        "properties": {
+          "document_id": {
+            "title": "Document Id",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "own": {
+            "title": "Own",
+            "type": "boolean"
+          },
+          "pages": {
+            "title": "Pages",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "url": {
+            "title": "Url",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "document_id",
+          "label",
+          "url",
+          "pages",
+          "own"
+        ],
+        "title": "FactCheckDocument",
+        "type": "object"
+      },
+      "FactCheckDocuments": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FactCheckItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ksinr",
+          "items"
+        ],
+        "title": "FactCheckDocuments",
+        "type": "object"
+      },
+      "FactCheckItem": {
+        "properties": {
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/FactCheckDocument"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "title",
+          "documents",
+          "missing"
+        ],
+        "title": "FactCheckItem",
+        "type": "object"
+      },
+      "FactCheckReview": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "review": {
+            "enum": [
+              "ok",
+              "false_alarm"
+            ],
+            "title": "Review",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "review"
+        ],
+        "title": "FactCheckReview",
+        "type": "object"
+      },
+      "FactCheckRun": {
+        "description": "``silent``: nothing heard for 20 minutes on the day of the session.\n``capped``: the cost limit of the session is reached, nothing is checked any more.",
+        "properties": {
+          "capped": {
+            "title": "Capped",
+            "type": "boolean"
+          },
+          "heard_at": {
+            "title": "Heard At",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "enum": [
+              "upcoming",
+              "running",
+              "silent",
+              "finished"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "heard_at",
+          "capped"
+        ],
+        "title": "FactCheckRun",
+        "type": "object"
+      },
+      "FactCheckSessionRow": {
+        "properties": {
+          "claims": {
+            "title": "Claims",
+            "type": "integer"
+          },
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "corrections": {
+            "title": "Corrections",
+            "type": "integer"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "session_time": {
+            "title": "Session Time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "enum": [
+              "upcoming",
+              "running",
+              "silent",
+              "finished"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ksinr",
+          "committee",
+          "session_date",
+          "session_time",
+          "state",
+          "claims",
+          "corrections",
+          "open"
+        ],
+        "title": "FactCheckSessionRow",
+        "type": "object"
+      },
+      "FactCheckSessions": {
+        "description": "``default_ksinr`` is the session to open first: running, today's, else the last checked.",
+        "properties": {
+          "default_ksinr": {
+            "title": "Default Ksinr",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "next_date": {
+            "title": "Next Date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "next_time": {
+            "title": "Next Time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/FactCheckSessionRow"
+            },
+            "title": "Sessions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sessions",
+          "default_ksinr",
+          "next_date",
+          "next_time"
+        ],
+        "title": "FactCheckSessions",
+        "type": "object"
+      },
+      "FactCheckSource": {
+        "description": "``marks`` are ``[start, end]`` in ``passage``: the figures that decide the verdict.",
+        "properties": {
+          "document_id": {
+            "title": "Document Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "marks": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "title": "Marks",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "passage": {
+            "title": "Passage",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "document_id",
+          "label",
+          "url",
+          "page",
+          "passage",
+          "marks"
+        ],
+        "title": "FactCheckSource",
+        "type": "object"
+      },
+      "FactCheckView": {
+        "properties": {
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/FactCheckClaim"
+            },
+            "title": "Claims",
+            "type": "array"
+          },
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "false_alarms": {
+            "title": "False Alarms",
+            "type": "integer"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "live": {
+            "description": "Was in der laufenden Ratssitzung GERADE passiert — aus dem Transkript\ndes O1-Streams (``council/livetracker.py``), alle 30 Sekunden neu.\n\n``as_of`` ist der Audio-Stand, den die Zeile abbildet (ISO mit Zeitzone);\nder Client rechnet daraus „vor N Min.\" und sagt dazu, dass es aus der\nÜbertragung stammt — mit unter einer Minute Verzug. ``block_start`` ist\ngesetzt, wenn im letzten Fenster mehrere Punkte durchgelaufen sind\n(Formalien im Block): Die Karte zeigt dann „TOP 9.4–9.8\". Nach der\nSchlussformel steht ``finished``; der Stand bleibt zur Ansicht stehen.",
+            "properties": {
+              "as_of": {
+                "title": "As Of",
+                "type": "string"
+              },
+              "block_start": {
+                "title": "Block Start",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "finished": {
+                "title": "Finished",
+                "type": "boolean"
+              },
+              "item_number": {
+                "title": "Item Number",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "item_title": {
+                "title": "Item Title",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "party": {
+                "title": "Party",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "phase": {
+                "title": "Phase",
+                "type": "string"
+              },
+              "since": {
+                "title": "Since",
+                "type": "string"
+              },
+              "speaker": {
+                "title": "Speaker",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "updated_at": {
+                "title": "Updated At",
+                "type": "string"
+              }
+            },
+            "required": [
+              "item_number",
+              "item_title",
+              "block_start",
+              "phase",
+              "speaker",
+              "party",
+              "since",
+              "as_of",
+              "updated_at",
+              "finished"
+            ],
+            "title": "LiveState",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "run": {
+            "$ref": "#/components/schemas/FactCheckRun"
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "session_time": {
+            "title": "Session Time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "titles": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Titles",
+            "type": "object"
+          }
+        },
+        "required": [
+          "ksinr",
+          "committee",
+          "session_date",
+          "session_time",
+          "run",
+          "live",
+          "titles",
+          "claims",
+          "counts",
+          "false_alarms"
+        ],
+        "title": "FactCheckView",
+        "type": "object"
+      },
       "FactionDispute": {
         "properties": {
           "key": {
@@ -26020,509 +26636,6 @@
           "max"
         ],
         "title": "LiquidityWindow",
-        "type": "object"
-      },
-      "LiveBriefDocument": {
-        "properties": {
-          "characters": {
-            "title": "Characters",
-            "type": "integer"
-          },
-          "document_id": {
-            "title": "Document Id",
-            "type": "integer"
-          },
-          "label": {
-            "title": "Label",
-            "type": "string"
-          },
-          "pages": {
-            "title": "Pages",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "template_number": {
-            "title": "Template Number",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "url": {
-            "title": "Url",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "document_id",
-          "label",
-          "url",
-          "pages",
-          "characters",
-          "template_number"
-        ],
-        "title": "LiveBriefDocument",
-        "type": "object"
-      },
-      "LiveBriefItem": {
-        "properties": {
-          "documents": {
-            "$ref": "#/components/schemas/LiveBriefScopes"
-          },
-          "missing": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Missing",
-            "type": "array"
-          },
-          "number": {
-            "title": "Number",
-            "type": "string"
-          },
-          "numbers_count": {
-            "title": "Numbers Count",
-            "type": "integer"
-          },
-          "template_number": {
-            "title": "Template Number",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          }
-        },
-        "required": [
-          "number",
-          "title",
-          "template_number",
-          "documents",
-          "missing",
-          "numbers_count"
-        ],
-        "title": "LiveBriefItem",
-        "type": "object"
-      },
-      "LiveBriefScopes": {
-        "properties": {
-          "item": {
-            "items": {
-              "$ref": "#/components/schemas/LiveBriefDocument"
-            },
-            "title": "Item",
-            "type": "array"
-          },
-          "predecessor": {
-            "items": {
-              "$ref": "#/components/schemas/LiveBriefDocument"
-            },
-            "title": "Predecessor",
-            "type": "array"
-          },
-          "referenced": {
-            "items": {
-              "$ref": "#/components/schemas/LiveBriefDocument"
-            },
-            "title": "Referenced",
-            "type": "array"
-          },
-          "sibling": {
-            "items": {
-              "$ref": "#/components/schemas/LiveBriefDocument"
-            },
-            "title": "Sibling",
-            "type": "array"
-          }
-        },
-        "required": [
-          "item",
-          "sibling",
-          "referenced",
-          "predecessor"
-        ],
-        "title": "LiveBriefScopes",
-        "type": "object"
-      },
-      "LiveBriefsResponse": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/LiveBriefItem"
-            },
-            "title": "Items",
-            "type": "array"
-          },
-          "ksinr": {
-            "title": "Ksinr",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "ksinr",
-          "items"
-        ],
-        "title": "LiveBriefsResponse",
-        "type": "object"
-      },
-      "LiveClaimReviewIn": {
-        "properties": {
-          "review": {
-            "enum": [
-              "ok",
-              "false_alarm"
-            ],
-            "title": "Review",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "title": "LiveClaimReviewIn",
-        "type": "object"
-      },
-      "LiveClaimReviewResponse": {
-        "properties": {
-          "id": {
-            "title": "Id",
-            "type": "integer"
-          },
-          "review": {
-            "enum": [
-              "ok",
-              "false_alarm"
-            ],
-            "title": "Review",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "review"
-        ],
-        "title": "LiveClaimReviewResponse",
-        "type": "object"
-      },
-      "LiveClaimRow": {
-        "properties": {
-          "at_seconds": {
-            "title": "At Seconds",
-            "type": "integer"
-          },
-          "created_at": {
-            "title": "Created At",
-            "type": "string"
-          },
-          "guard": {
-            "title": "Guard",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "id": {
-            "title": "Id",
-            "type": "integer"
-          },
-          "item_number": {
-            "title": "Item Number",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "kind": {
-            "title": "Kind",
-            "type": "string"
-          },
-          "ksinr": {
-            "title": "Ksinr",
-            "type": "integer"
-          },
-          "model": {
-            "title": "Model",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "note": {
-            "title": "Note",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "party": {
-            "title": "Party",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "quote": {
-            "title": "Quote",
-            "type": "string"
-          },
-          "review": {
-            "enum": [
-              "ok",
-              "false_alarm"
-            ],
-            "title": "Review",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "reviewed_at": {
-            "title": "Reviewed At",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "source": {
-            "properties": {
-              "document_id": {
-                "title": "Document Id",
-                "type": [
-                  "integer",
-                  "null"
-                ]
-              },
-              "label": {
-                "title": "Label",
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "page": {
-                "title": "Page",
-                "type": [
-                  "integer",
-                  "null"
-                ]
-              },
-              "quote": {
-                "title": "Quote",
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "scope": {
-                "title": "Scope",
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "url": {
-                "title": "Url",
-                "type": [
-                  "string",
-                  "null"
-                ]
-              }
-            },
-            "required": [
-              "document_id",
-              "label",
-              "url",
-              "page",
-              "quote",
-              "scope"
-            ],
-            "title": "LiveClaimSource",
-            "type": [
-              "object",
-              "null"
-            ]
-          },
-          "speaker": {
-            "title": "Speaker",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "statement": {
-            "title": "Statement",
-            "type": "string"
-          },
-          "verdict": {
-            "enum": [
-              "matches",
-              "partly",
-              "differs",
-              "not_found"
-            ],
-            "title": "Verdict",
-            "type": "string"
-          },
-          "verdict_ms": {
-            "title": "Verdict Ms",
-            "type": [
-              "integer",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "ksinr",
-          "at_seconds",
-          "item_number",
-          "speaker",
-          "party",
-          "quote",
-          "statement",
-          "kind",
-          "verdict",
-          "guard",
-          "note",
-          "source",
-          "verdict_ms",
-          "model",
-          "created_at",
-          "review",
-          "reviewed_at"
-        ],
-        "title": "LiveClaimRow",
-        "type": "object"
-      },
-      "LiveClaimSource": {
-        "properties": {
-          "document_id": {
-            "title": "Document Id",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "label": {
-            "title": "Label",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "page": {
-            "title": "Page",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "quote": {
-            "title": "Quote",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "scope": {
-            "title": "Scope",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "url": {
-            "title": "Url",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "document_id",
-          "label",
-          "url",
-          "page",
-          "quote",
-          "scope"
-        ],
-        "title": "LiveClaimSource",
-        "type": "object"
-      },
-      "LiveClaimsResponse": {
-        "properties": {
-          "claims": {
-            "items": {
-              "$ref": "#/components/schemas/LiveClaimRow"
-            },
-            "title": "Claims",
-            "type": "array"
-          },
-          "ksinr": {
-            "title": "Ksinr",
-            "type": "integer"
-          },
-          "summary": {
-            "$ref": "#/components/schemas/LiveClaimsSummary"
-          }
-        },
-        "required": [
-          "ksinr",
-          "claims",
-          "summary"
-        ],
-        "title": "LiveClaimsResponse",
-        "type": "object"
-      },
-      "LiveClaimsSummary": {
-        "properties": {
-          "false_alarms": {
-            "title": "False Alarms",
-            "type": "integer"
-          },
-          "median_verdict_ms": {
-            "title": "Median Verdict Ms",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "reviewed": {
-            "title": "Reviewed",
-            "type": "integer"
-          },
-          "total": {
-            "title": "Total",
-            "type": "integer"
-          },
-          "verdicts": {
-            "additionalProperties": {
-              "type": "integer"
-            },
-            "title": "Verdicts",
-            "type": "object"
-          }
-        },
-        "required": [
-          "total",
-          "verdicts",
-          "reviewed",
-          "false_alarms",
-          "median_verdict_ms"
-        ],
-        "title": "LiveClaimsSummary",
         "type": "object"
       },
       "LiveState": {
@@ -41690,6 +41803,23 @@
         "title": "ResetPasswordRequest",
         "type": "object"
       },
+      "ReviewIn": {
+        "properties": {
+          "review": {
+            "enum": [
+              "ok",
+              "false_alarm"
+            ],
+            "title": "Review",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "title": "ReviewIn",
+        "type": "object"
+      },
       "RoleInfo": {
         "description": "Ein Eintrag des Rollen-Katalogs — die Auswahl im Admin-Panel baut sich\ndaraus, statt Rollennamen und Beschriftungen abzuschreiben.",
         "properties": {
@@ -52631,6 +52761,167 @@
         ]
       }
     },
+    "/api/admin/fact-check/claims/{claim_id}/review": {
+      "post": {
+        "description": "Record or clear what an admin thinks of a verdict (``ok`` | ``false_alarm`` | null).",
+        "operationId": "review_api_admin_fact_check_claims__claim_id__review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "claim_id",
+            "required": true,
+            "schema": {
+              "title": "Claim Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactCheckReview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Review",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/fact-check/sessions": {
+      "get": {
+        "description": "The next council session and every session that has been checked, latest first.",
+        "operationId": "sessions_api_admin_fact_check_sessions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactCheckSessions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Sessions",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/fact-check/{ksinr}": {
+      "get": {
+        "description": "Everything checked in one session, newest first, and how the check is doing.",
+        "operationId": "view_api_admin_fact_check__ksinr__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ksinr",
+            "required": true,
+            "schema": {
+              "title": "Ksinr",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactCheckView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "View",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/fact-check/{ksinr}/documents": {
+      "get": {
+        "description": "What lies ready per agenda item before anybody speaks — names only, no text.",
+        "operationId": "documents_api_admin_fact_check__ksinr__documents_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ksinr",
+            "required": true,
+            "schema": {
+              "title": "Ksinr",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactCheckDocuments"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Documents",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/admin/feedback": {
       "get": {
         "description": "Eingegangenes Nutzer-Feedback, neueste zuerst — plus die Zahl der\noffenen Einträge für das Zeichen in der Navigation.",
@@ -57298,59 +57589,6 @@
         ]
       }
     },
-    "/api/council/claims/{claim_id}/review": {
-      "post": {
-        "description": "Record or clear an admin review (`ok` | `false_alarm` | null) on a live claim.",
-        "operationId": "review_live_claim_api_council_claims__claim_id__review_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "claim_id",
-            "required": true,
-            "schema": {
-              "title": "Claim Id",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LiveClaimReviewIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LiveClaimReviewResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Review Live Claim",
-        "tags": [
-          "council"
-        ]
-      }
-    },
     "/api/council/committee": {
       "get": {
         "description": "Who sits in a committee, what it decided lately and when it meets next —\npublic (page `/council/archiv?gremium=…`).",
@@ -60174,92 +60412,6 @@
           }
         },
         "summary": "Session Detail",
-        "tags": [
-          "council"
-        ]
-      }
-    },
-    "/api/council/session/{ksinr}/briefs": {
-      "get": {
-        "description": "Prepared fact-check briefs per public agenda item (metadata only, no document text).",
-        "operationId": "session_live_briefs_api_council_session__ksinr__briefs_get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "ksinr",
-            "required": true,
-            "schema": {
-              "title": "Ksinr",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LiveBriefsResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Session Live Briefs",
-        "tags": [
-          "council"
-        ]
-      }
-    },
-    "/api/council/session/{ksinr}/claims": {
-      "get": {
-        "description": "Checked live fact-check claims of a council session (newest first) with summary.",
-        "operationId": "session_live_claims_api_council_session__ksinr__claims_get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "ksinr",
-            "required": true,
-            "schema": {
-              "title": "Ksinr",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LiveClaimsResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Session Live Claims",
         "tags": [
           "council"
         ]

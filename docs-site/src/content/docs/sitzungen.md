@@ -576,7 +576,19 @@ von Hand, ohne ihn zu speichern; `--mail <datei>` legt die Mail als Datei ab,
 Während eine Ratssitzung über oldenburg eins läuft, prüft der Live-Faktencheck
 (Schalter `live-faktencheck`, nur für Admins sichtbar) Tatsachenbehauptungen
 aus den Redebeiträgen binnen Sekunden gegen die Unterlagen des laufenden
-Tagesordnungspunkts. Die geprüften Aussagen landen in `council_live_claims`.
+Tagesordnungspunkts. Die geprüften Aussagen landen in `council_live_claims`,
+der Stand des Laufs (gehörte Fenster, Fehler, Kosten, zu Ende oder nicht) in
+`council_live_claim_runs`.
+
+**Die Seite** steht unter Admin → Inhalte → Faktencheck (`/admin/faktencheck`,
+Endpunkte `/api/admin/fact-check/*` in `routers/fact_check.py`). Oben der Stand:
+laufender Punkt, wer spricht, wie viele Widersprüche, Hinweise, Bestätigungen
+und Aussagen ohne Fund. Jeder Widerspruch ist eine Karte mit dem Gesagten und
+der Stelle in den Unterlagen, die entscheidenden Zahlen sind markiert
+(`claim_check.figure_marks`). „Richtig erkannt“ und „Fehlalarm“ speichern die
+Bewertung, aus der die Wirkungsmessung zählt. Daneben liegen die Unterlagen je
+Punkt schon vor dem Aufruf bereit. Während der Sitzung fragt die Seite alle drei
+Sekunden nach.
 
 **Vorbereitung je Punkt.** `council/item_brief.py` stellt für jeden
 öffentlichen Punkt eine Mappe aus vier Quellenkreisen zusammen: die eigenen
@@ -588,8 +600,11 @@ unter einer Sekunde im Speicher und werden bei neuen Punkten (etwa
 Dringlichkeitsanträgen) sowie höchstens alle zehn Minuten nachgebaut.
 
 **Vier Schritte je Transkript-Fenster** (`council/claim_check.py`, im
-Hintergrund-Faden `council/live_claims.py::ClaimWatch`, angestoßen aus
-`LiveTracker.on_window`):
+Hintergrund-Faden `council/live_claims.py::ClaimWatch`). Ein Fenster endet mit
+dem Satz, sobald genug gesagt ist, oder wenn der Redner eine Pause macht
+(`live_floor.SentenceWindows`, gefüttert aus `LiveTracker.on_segment`). Ein Satz
+über zwei Fenster wird mitgenommen. Was die Sitzungsleitung sagt, etwa
+vorgelesene Titel und Mehrheiten, wird nicht geprüft:
 
 1. **Vorfilter (`live_claim_gate`):** Jedes Fenster mit mindestens 40 Zeichen
    Text geht direkt an die Decisions-API (`COUNCIL_CLAIM_GATE_MODEL`), die
@@ -624,27 +639,43 @@ Hintergrund-Faden `council/live_claims.py::ClaimWatch`, angestoßen aus
   (`guard="quote"`).
 - Bei numerischen Aussagen prüft ein mechanischer Zahlenabgleich über die
   gefundenen Belegstellen (inklusive Spannen und „über/unter“-Schranken), ob
-  die Zahlen tatsächlich passen oder abweichen.
-- Verneint die Zweitprüfung bei `differs` dieselbe Größe, fällt das Urteil auf
-  `not_found` (`guard="not_same_fact"`). Antwortet sie gar nicht, heißt die
-  Sperre `confirm_failed` und steht als Warnung im Log.
+  die Zahlen tatsächlich passen oder abweichen. Ein `matches`, dessen eigene
+  Notiz „steht dort aber nicht“ sagt, wird zu `not_found` (`note_denies`).
+- **Nur eine falsche Zahl ist ein Widerspruch.** Ein `differs` wird zum Hinweis
+  (`partly`), wenn die Aussage keine Zahl und kein Jahr trägt (`no_figure`:
+  Rechtsansichten, verhörte Namen), wenn die Zahl stimmt und nur etwas drum
+  herum nicht (`numbers_agree`), wenn der Redner eine fremde Zahl selbst
+  zurückweist (`speaker_disputes`: „die 700 waren völlig überzogen“) oder wenn
+  die Fundstelle nur sagt, wie viele das Gesetz höchstens zulässt, nicht wie
+  viele es gab (`legal_limit`).
+- Verneint die Zweitprüfung bei `differs` dieselbe Größe (`not_same_fact`) oder
+  antwortet sie gar nicht (`confirm_failed`, mit Warnung im Log), bleibt
+  ebenfalls nur ein Hinweis mit Quelle.
 
-Ein zweiter Anlauf der Prüfung folgt nur, wenn die Belegstelle nirgends steht
-oder eine Zahl als „nicht belegt“ durchfällt. Beides wechselt von Lauf zu Lauf.
+Ein zweiter Anlauf der Prüfung folgt nur, wenn die Belegstelle nirgends steht,
+eine Zahl als „nicht belegt“ durchfällt oder die Prüfung nichts gefunden haben
+will, obwohl die Zahl in der Mappe steht. Der Anlauf bekommt diese Stelle dann
+genannt.
 
-**Treffsicherheit** (22.12.2026). Zehn Aussagen mit eingebautem Fehler, fünf
-Läufe: 49 von 50 erkannt. Acht verfälschte Zahlen in einer echten Debatte: 6
-gefunden. In rund zweieinhalb Stunden unveränderter Debatte meldete der
-Faktencheck drei Abweichungen: eine zu Recht („Erhöhung um 10 Prozent“, in der
-Vorlage stehen 10 Cent, also 2,2 %) und zwei Fehlalarme. Deshalb bleibt er
+**Treffsicherheit** (22.12.2026). Zehn Aussagen mit eingebautem Fehler, drei
+Läufe: 30 von 30 erkannt. Acht verfälschte Zahlen in einer echten Debatte: 6
+gefunden. Zwei Stunden unveränderte Debatte, aus denen keine der Regeln stammt:
+62 Aussagen, kein Widerspruch gemeldet, also auch kein falscher; zu 58 davon
+stand nichts in der Mappe, vor allem in der aktuellen Stunde und bei Personalien.
+In hundert weiteren Minuten, aus denen die letzten Regeln stammen, blieb ein
+Widerspruch: „über 3,5 Millionen“, in der Vorlage 3.389.100 €. Vom letzten Wort
+eines Fensters bis zum Urteil vergehen im Mittel ein bis zwei Sekunden, in jedem
+zehnten Fenster mehr als zwei bis neun. Dazu kommt die Spracherkennung. In einer
+laufenden Sitzung ist das noch nicht gemessen, deshalb bleibt der Faktencheck
 intern.
 
 **Kostengrenze und Entkopplung.** `ClaimWatch` arbeitet in einem eigenen
 Daemon-Faden mit eigener Datenbankverbindung und einer Warteschlange von
 höchstens 40 Fenstern (bei Rückstau fällt das älteste weg); Fehler dort
-stören weder Aufnahme noch Live-Verfolgung. Sobald die Modellkosten seit
-Start der Sitzung `COUNCIL_CLAIM_MAX_USD` erreichen (Vorgabe `3` USD), stoppt
-die Wache weitere Modellaufrufe und protokolliert eine Warnung. Doppelte
+stören weder Aufnahme noch Live-Verfolgung. Sobald die Modellkosten der
+Sitzung `COUNCIL_CLAIM_MAX_USD` erreichen (Vorgabe `3` USD), stoppt die Wache
+weitere Modellaufrufe; die Seite sagt es, das Log auch. Die Grenze gilt für die
+Sitzung, auch wenn die Aufnahme zwischendurch neu startet. Doppelte
 Zitate derselben Sitzung (`UNIQUE (ksinr, quote_key)`) werden vor der Prüfung
 übersprungen.
 

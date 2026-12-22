@@ -773,6 +773,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/fact-check/claims/{claim_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review
+         * @description Record or clear what an admin thinks of a verdict (``ok`` | ``false_alarm`` | null).
+         */
+        post: operations["review_api_admin_fact_check_claims__claim_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/fact-check/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sessions
+         * @description The next council session and every session that has been checked, latest first.
+         */
+        get: operations["sessions_api_admin_fact_check_sessions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/fact-check/{ksinr}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * View
+         * @description Everything checked in one session, newest first, and how the check is doing.
+         */
+        get: operations["view_api_admin_fact_check__ksinr__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/fact-check/{ksinr}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Documents
+         * @description What lies ready per agenda item before anybody speaks — names only, no text.
+         */
+        get: operations["documents_api_admin_fact_check__ksinr__documents_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/feedback": {
         parameters: {
             query?: never;
@@ -3964,26 +4044,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/council/claims/{claim_id}/review": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Review Live Claim
-         * @description Record or clear an admin review (`ok` | `false_alarm` | null) on a live claim.
-         */
-        post: operations["review_live_claim_api_council_claims__claim_id__review_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/council/committee": {
         parameters: {
             query?: never;
@@ -5471,46 +5531,6 @@ export interface paths {
         };
         /** Session Detail */
         get: operations["session_detail_api_council_session__ksinr__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/council/session/{ksinr}/briefs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Session Live Briefs
-         * @description Prepared fact-check briefs per public agenda item (metadata only, no document text).
-         */
-        get: operations["session_live_briefs_api_council_session__ksinr__briefs_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/council/session/{ksinr}/claims": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Session Live Claims
-         * @description Checked live fact-check claims of a council session (newest first) with summary.
-         */
-        get: operations["session_live_claims_api_council_session__ksinr__claims_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -17332,6 +17352,236 @@ export interface components {
             /** Year */
             year?: number | null;
         };
+        /**
+         * FactCheckClaim
+         * @description ``guard`` names the rule that turned the model's verdict down
+         *     (``council/claim_check.py``); ``seconds`` is the time from the end of the
+         *     sentence window to the verdict.
+         */
+        FactCheckClaim: {
+            /** Guard */
+            guard: string | null;
+            /** Id */
+            id: number;
+            /** Item Number */
+            item_number: string | null;
+            /** Note */
+            note: string | null;
+            /** Party */
+            party: string | null;
+            /** Quote */
+            quote: string;
+            /** Quote Marks */
+            quote_marks: number[][];
+            /**
+             * Review
+             * @enum {string|null}
+             */
+            review: "ok" | "false_alarm" | null;
+            /** Said At */
+            said_at: string;
+            /** Seconds */
+            seconds: number | null;
+            /**
+             * FactCheckSource
+             * @description ``marks`` are ``[start, end]`` in ``passage``: the figures that decide the verdict.
+             */
+            source: {
+                /** Document Id */
+                document_id: number | null;
+                /** Label */
+                label: string;
+                /** Marks */
+                marks: number[][];
+                /** Page */
+                page: number | null;
+                /** Passage */
+                passage: string;
+                /** Url */
+                url: string | null;
+            } | null;
+            /** Speaker */
+            speaker: string | null;
+            /** Statement */
+            statement: string;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "matches" | "partly" | "differs" | "not_found";
+        };
+        /**
+         * FactCheckDocument
+         * @description ``own``: belongs to the item itself, not to a neighbour or an earlier paper.
+         */
+        FactCheckDocument: {
+            /** Document Id */
+            document_id: number;
+            /** Label */
+            label: string;
+            /** Own */
+            own: boolean;
+            /** Pages */
+            pages: number | null;
+            /** Url */
+            url: string | null;
+        };
+        /** FactCheckDocuments */
+        FactCheckDocuments: {
+            /** Items */
+            items: components["schemas"]["FactCheckItem"][];
+            /** Ksinr */
+            ksinr: number;
+        };
+        /** FactCheckItem */
+        FactCheckItem: {
+            /** Documents */
+            documents: components["schemas"]["FactCheckDocument"][];
+            /** Missing */
+            missing: string[];
+            /** Number */
+            number: string;
+            /** Title */
+            title: string;
+        };
+        /** FactCheckReview */
+        FactCheckReview: {
+            /** Id */
+            id: number;
+            /**
+             * Review
+             * @enum {string|null}
+             */
+            review: "ok" | "false_alarm" | null;
+        };
+        /**
+         * FactCheckRun
+         * @description ``silent``: nothing heard for 20 minutes on the day of the session.
+         *     ``capped``: the cost limit of the session is reached, nothing is checked any more.
+         */
+        FactCheckRun: {
+            /** Capped */
+            capped: boolean;
+            /** Heard At */
+            heard_at: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "upcoming" | "running" | "silent" | "finished";
+        };
+        /** FactCheckSessionRow */
+        FactCheckSessionRow: {
+            /** Claims */
+            claims: number;
+            /** Committee */
+            committee: string;
+            /** Corrections */
+            corrections: number;
+            /** Ksinr */
+            ksinr: number;
+            /** Open */
+            open: number;
+            /** Session Date */
+            session_date: string;
+            /** Session Time */
+            session_time: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "upcoming" | "running" | "silent" | "finished";
+        };
+        /**
+         * FactCheckSessions
+         * @description ``default_ksinr`` is the session to open first: running, today's, else the last checked.
+         */
+        FactCheckSessions: {
+            /** Default Ksinr */
+            default_ksinr: number | null;
+            /** Next Date */
+            next_date: string | null;
+            /** Next Time */
+            next_time: string | null;
+            /** Sessions */
+            sessions: components["schemas"]["FactCheckSessionRow"][];
+        };
+        /**
+         * FactCheckSource
+         * @description ``marks`` are ``[start, end]`` in ``passage``: the figures that decide the verdict.
+         */
+        FactCheckSource: {
+            /** Document Id */
+            document_id: number | null;
+            /** Label */
+            label: string;
+            /** Marks */
+            marks: number[][];
+            /** Page */
+            page: number | null;
+            /** Passage */
+            passage: string;
+            /** Url */
+            url: string | null;
+        };
+        /** FactCheckView */
+        FactCheckView: {
+            /** Claims */
+            claims: components["schemas"]["FactCheckClaim"][];
+            /** Committee */
+            committee: string;
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** False Alarms */
+            false_alarms: number;
+            /** Ksinr */
+            ksinr: number;
+            /**
+             * LiveState
+             * @description Was in der laufenden Ratssitzung GERADE passiert — aus dem Transkript
+             *     des O1-Streams (``council/livetracker.py``), alle 30 Sekunden neu.
+             *
+             *     ``as_of`` ist der Audio-Stand, den die Zeile abbildet (ISO mit Zeitzone);
+             *     der Client rechnet daraus „vor N Min." und sagt dazu, dass es aus der
+             *     Übertragung stammt — mit unter einer Minute Verzug. ``block_start`` ist
+             *     gesetzt, wenn im letzten Fenster mehrere Punkte durchgelaufen sind
+             *     (Formalien im Block): Die Karte zeigt dann „TOP 9.4–9.8". Nach der
+             *     Schlussformel steht ``finished``; der Stand bleibt zur Ansicht stehen.
+             */
+            live: {
+                /** As Of */
+                as_of: string;
+                /** Block Start */
+                block_start: string | null;
+                /** Finished */
+                finished: boolean;
+                /** Item Number */
+                item_number: string | null;
+                /** Item Title */
+                item_title: string | null;
+                /** Party */
+                party: string | null;
+                /** Phase */
+                phase: string;
+                /** Since */
+                since: string;
+                /** Speaker */
+                speaker: string | null;
+                /** Updated At */
+                updated_at: string;
+            } | null;
+            run: components["schemas"]["FactCheckRun"];
+            /** Session Date */
+            session_date: string;
+            /** Session Time */
+            session_time: string | null;
+            /** Titles */
+            titles: {
+                [key: string]: string;
+            };
+        };
         /** FactionDispute */
         FactionDispute: {
             /** Key */
@@ -18944,167 +19194,6 @@ export interface components {
             } | null;
             /** Months */
             months: number;
-        };
-        /** LiveBriefDocument */
-        LiveBriefDocument: {
-            /** Characters */
-            characters: number;
-            /** Document Id */
-            document_id: number;
-            /** Label */
-            label: string;
-            /** Pages */
-            pages: number | null;
-            /** Template Number */
-            template_number: string | null;
-            /** Url */
-            url: string | null;
-        };
-        /** LiveBriefItem */
-        LiveBriefItem: {
-            documents: components["schemas"]["LiveBriefScopes"];
-            /** Missing */
-            missing: string[];
-            /** Number */
-            number: string;
-            /** Numbers Count */
-            numbers_count: number;
-            /** Template Number */
-            template_number: string | null;
-            /** Title */
-            title: string;
-        };
-        /** LiveBriefScopes */
-        LiveBriefScopes: {
-            /** Item */
-            item: components["schemas"]["LiveBriefDocument"][];
-            /** Predecessor */
-            predecessor: components["schemas"]["LiveBriefDocument"][];
-            /** Referenced */
-            referenced: components["schemas"]["LiveBriefDocument"][];
-            /** Sibling */
-            sibling: components["schemas"]["LiveBriefDocument"][];
-        };
-        /** LiveBriefsResponse */
-        LiveBriefsResponse: {
-            /** Items */
-            items: components["schemas"]["LiveBriefItem"][];
-            /** Ksinr */
-            ksinr: number;
-        };
-        /** LiveClaimReviewIn */
-        LiveClaimReviewIn: {
-            /**
-             * Review
-             * @enum {string|null}
-             */
-            review?: "ok" | "false_alarm" | null;
-        };
-        /** LiveClaimReviewResponse */
-        LiveClaimReviewResponse: {
-            /** Id */
-            id: number;
-            /**
-             * Review
-             * @enum {string|null}
-             */
-            review: "ok" | "false_alarm" | null;
-        };
-        /** LiveClaimRow */
-        LiveClaimRow: {
-            /** At Seconds */
-            at_seconds: number;
-            /** Created At */
-            created_at: string;
-            /** Guard */
-            guard: string | null;
-            /** Id */
-            id: number;
-            /** Item Number */
-            item_number: string | null;
-            /** Kind */
-            kind: string;
-            /** Ksinr */
-            ksinr: number;
-            /** Model */
-            model: string | null;
-            /** Note */
-            note: string | null;
-            /** Party */
-            party: string | null;
-            /** Quote */
-            quote: string;
-            /**
-             * Review
-             * @enum {string|null}
-             */
-            review: "ok" | "false_alarm" | null;
-            /** Reviewed At */
-            reviewed_at: string | null;
-            /** LiveClaimSource */
-            source: {
-                /** Document Id */
-                document_id: number | null;
-                /** Label */
-                label: string | null;
-                /** Page */
-                page: number | null;
-                /** Quote */
-                quote: string | null;
-                /** Scope */
-                scope: string | null;
-                /** Url */
-                url: string | null;
-            } | null;
-            /** Speaker */
-            speaker: string | null;
-            /** Statement */
-            statement: string;
-            /**
-             * Verdict
-             * @enum {string}
-             */
-            verdict: "matches" | "partly" | "differs" | "not_found";
-            /** Verdict Ms */
-            verdict_ms: number | null;
-        };
-        /** LiveClaimSource */
-        LiveClaimSource: {
-            /** Document Id */
-            document_id: number | null;
-            /** Label */
-            label: string | null;
-            /** Page */
-            page: number | null;
-            /** Quote */
-            quote: string | null;
-            /** Scope */
-            scope: string | null;
-            /** Url */
-            url: string | null;
-        };
-        /** LiveClaimsResponse */
-        LiveClaimsResponse: {
-            /** Claims */
-            claims: components["schemas"]["LiveClaimRow"][];
-            /** Ksinr */
-            ksinr: number;
-            summary: components["schemas"]["LiveClaimsSummary"];
-        };
-        /** LiveClaimsSummary */
-        LiveClaimsSummary: {
-            /** False Alarms */
-            false_alarms: number;
-            /** Median Verdict Ms */
-            median_verdict_ms: number | null;
-            /** Reviewed */
-            reviewed: number;
-            /** Total */
-            total: number;
-            /** Verdicts */
-            verdicts: {
-                [key: string]: number;
-            };
         };
         /**
          * LiveState
@@ -25172,6 +25261,14 @@ export interface components {
             /** Token */
             token: string;
         };
+        /** ReviewIn */
+        ReviewIn: {
+            /**
+             * Review
+             * @enum {string|null}
+             */
+            review?: "ok" | "false_alarm" | null;
+        };
         /**
          * RoleInfo
          * @description Ein Eintrag des Rollen-Katalogs — die Auswahl im Admin-Panel baut sich
@@ -30188,6 +30285,123 @@ export interface operations {
             };
         };
     };
+    review_api_admin_fact_check_claims__claim_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                claim_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FactCheckReview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sessions_api_admin_fact_check_sessions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FactCheckSessions"];
+                };
+            };
+        };
+    };
+    view_api_admin_fact_check__ksinr__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ksinr: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FactCheckView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    documents_api_admin_fact_check__ksinr__documents_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ksinr: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FactCheckDocuments"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_feedback_api_admin_feedback_get: {
         parameters: {
             query?: {
@@ -33457,41 +33671,6 @@ export interface operations {
             };
         };
     };
-    review_live_claim_api_council_claims__claim_id__review_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                claim_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LiveClaimReviewIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LiveClaimReviewResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     committee_detail_api_council_committee_get: {
         parameters: {
             query: {
@@ -35475,68 +35654,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SessionDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    session_live_briefs_api_council_session__ksinr__briefs_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ksinr: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LiveBriefsResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    session_live_claims_api_council_session__ksinr__claims_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ksinr: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LiveClaimsResponse"];
                 };
             };
             /** @description Validation Error */
@@ -40546,4 +40663,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 6d33092b36ad6aa92035030b4a55a19e4efacb783f30a3f47ce5f7caac126306
+// vertrag-sha256: a83bcc238dd77431e2a9b689d0c29cbe8ffcbbd397bde8c8f368a7f7e3cd5c4b

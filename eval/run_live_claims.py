@@ -16,11 +16,12 @@ from __future__ import annotations
 
 import argparse
 import collections
+import contextlib
 import json
 import math
 import os
 import re
-import shutil
+import sqlite3
 import sys
 import tempfile
 import time
@@ -44,6 +45,8 @@ CASES_FILE = ROOT / "eval" / "cases_live_claims.json"
 PLANTED_CASES_FILE = ROOT / "eval" / "cases_live_planted.json"
 DETECTION_CASES_FILE = ROOT / "eval" / "cases_live_detection.json"
 CONFIRM_CASES_FILE = ROOT / "eval" / "cases_live_confirm.json"
+#: A gap between two utterances after which the live path hands over what is waiting.
+PAUSE_SECONDS = 20
 GATE_MEASURE_THRESHOLDS: tuple[float, ...] = (0.1, 0.3, 0.5, 0.7)
 VERDICT_ORDER: tuple[str, ...] = ("matches", "partly", "differs", "not_found")
 SUBSTANTIVE_VERDICTS: frozenset[str] = frozenset({"matches", "partly", "differs"})
@@ -123,18 +126,35 @@ def parse_transcript(path: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     return meta, entries
 
 
-def build_windows(entries: list[dict[str, Any]], window_seconds: int) -> list[dict[str, Any]]:
-    """Group consecutive transcript lines into windows of about ``window_seconds``."""
-    windows: list[dict[str, Any]] = []
-    i = 0
+def _window_ends(entries: list[dict[str, Any]], window_seconds: int) -> list[int]:
+    """Where each window ends: after ``window_seconds``, or with 0 as the live path cuts them."""
     n = len(entries)
+    ends: list[int] = []
+    if window_seconds <= 0:
+        cutter = live_floor.SentenceWindows()
+        for i, e in enumerate(entries):
+            passage = live_floor.Passage(float(e["at_seconds"]), e["text"])
+            paused = i + 1 < n and entries[i + 1]["at_seconds"] - e["at_seconds"] >= PAUSE_SECONDS
+            if cutter.add(passage) or (paused and cutter.flush(e["at_seconds"] + 1)) or i + 1 == n:
+                ends.append(i + 1)
+        return ends
+    i = 0
     while i < n:
         start_t = entries[i]["at_seconds"]
-        j = i + 1
-        while j < n and entries[j]["at_seconds"] - start_t < window_seconds:
-            j += 1
+        i += 1
+        while i < n and entries[i]["at_seconds"] - start_t < window_seconds:
+            i += 1
+        ends.append(i)
+    return ends
+
+
+def build_windows(entries: list[dict[str, Any]], window_seconds: int) -> list[dict[str, Any]]:
+    """Group consecutive transcript lines into windows (see ``_window_ends``)."""
+    windows: list[dict[str, Any]] = []
+    i = 0
+    for j in _window_ends(entries, window_seconds):
         chunk = entries[i:j]
-        ctx = entries[max(0, i - 2):i]
+        ctx = entries[max(0, i - live_claims.CONTEXT_UTTERANCES):i]
         windows.append({
             "clock": chunk[0]["clock"],
             "clock_s": chunk[0]["clock_s"],
@@ -762,13 +782,14 @@ def _format_clock(seconds_since_midnight: int) -> str:
 
 
 def _copy_db(src: Path, dst_dir: Path) -> Path:
-    """Copy a SQLite database (plus WAL/SHM sidecars if present) into ``dst_dir``."""
+    """Copy a database that another run may be writing to at the same moment.
+
+    Copying the files one after the other gave a torn copy ("database disk image is
+    malformed") when several stretches were started together.
+    """
     dst = dst_dir / src.name
-    shutil.copy2(src, dst)
-    for suffix in ("-wal", "-shm"):
-        sidecar = Path(f"{src}{suffix}")
-        if sidecar.exists():
-            shutil.copy2(sidecar, dst_dir / sidecar.name)
+    with contextlib.closing(sqlite3.connect(src)) as a, contextlib.closing(sqlite3.connect(dst)) as b:
+        a.backup(b)
     return dst
 
 
@@ -1104,7 +1125,7 @@ def _run_detection(args: argparse.Namespace) -> int:
     if to_s is not None and to_s < start_s:
         to_s += 86400
 
-    all_windows = build_windows(entries, max(1, args.window))
+    all_windows = build_windows(entries, args.window)
     windows = [
         w for w in all_windows
         if (from_s is None or w["clock_s"] >= from_s)
@@ -1178,19 +1199,19 @@ def _run_detection(args: argparse.Namespace) -> int:
     with ThreadPoolExecutor(max_workers=CHECK_WORKERS) as pool:
         det_results = list(pool.map(_detect_one, passed_windows))
 
-    detected: list[tuple[str, int, dict[str, str]]] = []
+    detected: list[tuple[str, tuple[int, int], dict[str, str]]] = []
     for w, claims, ms in det_results:
         detect_latencies.append(ms)
         for c in claims:
-            detected.append((w["clock"], w["clock_s"], c))
+            detected.append((w["clock"], (w["clock_s"], w["clock_s"] + w["t_to"] - w["t_from"]), c))
 
     hit_indices: set[int] = set()
     extras: list[tuple[str, str]] = []
-    for clock, clock_s, c in detected:
+    for clock, (win_from, win_to), c in detected:
         combined = f"{c.get('quote', '')} {c.get('statement', '')}"
         matched = [
             i for i, (t_lbl, rx, _) in enumerate(labelled)
-            if -35 <= t_lbl - clock_s <= 35 and rx.search(combined)
+            if win_from - 35 <= t_lbl <= win_to + 35 and rx.search(combined)
         ]
         hit_indices.update(matched)
         if not matched:
@@ -1222,7 +1243,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--from", dest="time_from", help="Start clock time (HH:MM or HH:MM:SS)")
     parser.add_argument("--to", dest="time_to", help="End clock time (HH:MM or HH:MM:SS)")
     parser.add_argument("--limit", type=int, default=20, help="Max windows sent to detect (default: 20)")
-    parser.add_argument("--window", type=int, default=30, help="Target window size in seconds (default: 30)")
+    parser.add_argument("--window", type=int, default=0, help="Fixed window size in seconds (default: 0 = by sentence, as live)")
     parser.add_argument("--dry", action="store_true", help="Report windows, candidates, items and briefs without model calls")
     parser.add_argument("--through-watch", action="store_true", help="Feed windows through ClaimWatch into a temp copy of the database")
     parser.add_argument("--planted", action="store_true", help="Run the 10 planted-error cases through check and report differs count")
@@ -1287,7 +1308,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Error applying --falsify: {exc}", file=sys.stderr)
             return 2
 
-    all_windows = build_windows(entries, max(1, args.window))
+    all_windows = build_windows(entries, args.window)
     windows = [
         w for w in all_windows
         if (from_s is None or w["clock_s"] >= from_s)
