@@ -512,6 +512,19 @@ FEATURES: dict[str, Feature] = {
                     "Dann ist die Regel der Normalweg.",
         docs="frag-den-rat#tabellen-in-der-antwort",
     ),
+    "sitzungsbericht": Feature(
+        key="sitzungsbericht",
+        description="Bericht vom Abend einer Ratssitzung: Nach dem Mitschnitt schreibt "
+                    "`council/session_highlight.py` aus dem Live-Transkript je behandeltem "
+                    "Tagesordnungspunkt einen geprüften Kurztext und wählt daraus das Wichtigste; "
+                    "wer den Rat abonniert hat, bekommt beides als Meldung (`n9_session_report`), "
+                    "und „Heute“ zeigt es fünf Tage lang als Karte. "
+                    "Ohne den Schalter wird weder geschrieben noch gemeldet noch gezeigt.",
+        fertig_wenn="Tim hat die Berichte zu drei Ratssitzungen gegen das Transkript gelesen und "
+                    "ohne sachlichen Fehler gefunden, und die Messung `sitzungsbericht` ist am "
+                    "Prüfdatum entschieden. Dann läuft der Bericht nach jeder Sitzung ohne Schalter.",
+        docs="sitzungen#bericht-vom-abend",
+    ),
 }
 
 

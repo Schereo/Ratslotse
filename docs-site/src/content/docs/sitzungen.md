@@ -467,3 +467,80 @@ Die Ergebnisse aus dem Livestream tragen noch keinen Sprung ins Video. Tags
 darauf steht die Aufzeichnung online; `scripts/check_council_videos.py` liest
 sie mit demselben Verfahren und ersetzt die Zeilen samt echten Zeitmarken.
 Kommt später das Protokoll, ersetzt sein Ergebnis beides.
+
+## Bericht vom Abend
+
+Hinter dem Schalter `sitzungsbericht`. Nach dem Mitschnitt schreibt
+`council/session_highlight.py` aus dem Transkript je behandeltem
+Tagesordnungspunkt einen Kurztext (die Langfassung) und wählt daraus zwei bis
+vier für die Kurzfassung mit Überschrift. Beides steht in
+`council_session_reports`, eine Zeile je Sitzung. Wer den Rat abonniert hat,
+bekommt den Bericht als Meldung (`n9_session_report`,
+`council/session_highlight_mail.py`): bei einem Sitzungsende vor 21 Uhr am
+selben Abend, sonst am Morgen danach. Die erste Berichtsmail eines Kontos
+trägt oben einen Kasten „Neu“: was die Mail ist, warum sie kommt und wo sie
+sich abschalten lässt. Ob es die erste ist, sagt dieselbe Marke, die das
+doppelte Einreihen verhindert (`evening_notices_sent`).
+
+Auf „Heute“ steht derselbe Bericht als Karte „Aus dem Rat“
+(`GET /council/session-report`, `components/sitzungsbericht-widget.tsx`),
+solange die Sitzung höchstens fünf Tage zurückliegt: oben die Kurzfassung,
+hinter „Weitere Punkte“ die Langfassung und was an dem Abend von der
+Tagesordnung genommen wurde. Mail und Karte lesen dieselbe Aufteilung
+(`council/session_report.py`), auch die Stellen, an denen im Text ein
+Parteiname steht. Die Ergebnisse tragen auf der Karte den gestrichelten Chip
+der Sitzungsseite, die Überschrift den KI-Stern. Beim allerersten Bericht
+(`first`: keine frühere Sitzung hat einen) steht „Neu“ im Kopf und ein Satz,
+was die Karte ist.
+
+Vier Stufen, alle auf `COUNCIL_SESSION_HIGHLIGHT_MODEL`:
+
+1. **Entwurf.** Ein Aufruf liest den ganzen Abend: Tagesordnung, vorläufige
+   Ergebnisse, live gehörte Änderungen, das Verzeichnis von Rat und
+   Verwaltung und das Transkript mit den Punkt-Marken der Live-Verfolgung.
+   Er schreibt je Punkt ein Stichwort und ein bis zwei Sätze. Zu
+   Mitteilungen und Einwohnerfragestunde bis zu drei Texte, je Thema einer.
+2. **Faktencheck.** Ein zweiter Aufruf mit frischem Kontext zerlegt jeden
+   Text in Einzelaussagen (Zahl, Name, Fraktion, Ausgang, Frist) und belegt
+   jede wörtlich aus dem Material. Er darf korrigieren oder streichen. Die
+   Texte gehen in Paketen zu acht hinein, jedes mit dem ganzen Material.
+3. **Gegenprobe.** Was korrigiert wurde oder dessen Beleg der Code nicht
+   fand, geht noch einmal durch den Faktencheck. Jetzt wird nichts mehr
+   korrigiert; was nicht besteht, entfällt.
+4. **Auswahl.** Ein letzter Aufruf sieht nur die bestandenen Texte, wählt die
+   wichtigsten und schreibt die Überschrift. Die Kurzfassung ist eine Auswahl
+   aus der Langfassung und sagt deshalb nichts, was der Faktencheck nicht
+   gesehen hat.
+
+Was der Code prüft und kein Modell: Jeder Beleg muss im Transkript oder als
+Zeile im Material stehen. Ein Text entfällt, wenn sein Punkt nicht auf der
+öffentlichen Tagesordnung steht, wenn er eine Zahl trägt, die weder im
+Transkript noch in den Ergebnissen vorkommt, oder wenn er einen Ausgang
+formuliert, den die vorläufigen Ergebnisse nicht tragen (abgelehnt als
+beschlossen, „einstimmig“ bei gezählten Gegenstimmen, ein Ergebnis ohne
+erfasstes Ergebnis). Die Überschrift fällt auf die Stichwörter der ersten
+beiden Punkte zurück, wenn sie eine Zahl oder einen Beschluss nennt, den die
+gewählten Texte nicht haben.
+
+Die Spracherkennung läuft mit einem Wortschatz aus Namen und Fraktionen und
+setzt sie an falsche Stellen („2,73 Rohr im Monat“ für Euro). Beide Prompts
+nennen das Muster. Wer gewählt, benannt oder bestätigt wird, steht deshalb nie
+mit Namen im Text: Solche Namen fallen nur einmal, und in der Sitzung vom
+30.11.2026 stand an genau so einer Stelle ein Ratsmitglied einer anderen
+Fraktion.
+
+Gemessen an der Ratssitzung vom 30.11.2026 (drei Stunden Transkript): 17
+Texte, davon 5 im Faktencheck korrigiert und in der Gegenprobe bestanden,
+0,31 $ und 92 Sekunden im Flex-Tarif. Von acht absichtlich eingebauten Fehlern
+(falscher Ausgang, erfundener Betrag, Prüfauftrag als Umsetzung, falsche
+Fraktion) fand der Faktencheck acht und beanstandete keinen der acht
+unveränderten Texte zu Unrecht.
+
+Die Mail trägt beide Fassungen: oben „Das Wichtigste“, darunter die übrigen
+Punkte in der Reihenfolge der Tagesordnung, am Ende die abgesetzten, vertagten
+und zurückgezogenen. Jeder Punkt mit vorläufigem Ergebnis zeigt es als Marke
+in den Farben der Sitzungsseite, Fraktionen tragen ihren Farbpunkt, und vor dem
+ersten Punkt steht der Vorbehalt: vorläufig, aus der Übertragung, das Protokoll
+folgt. `python scripts/sitzungs_highlight.py --ksinr <nr>` schreibt den Bericht
+von Hand, ohne ihn zu speichern; `--mail <datei>` legt die Mail als Datei ab,
+`--speichern` und `--melden` holen einen ausgefallenen Lauf nach.

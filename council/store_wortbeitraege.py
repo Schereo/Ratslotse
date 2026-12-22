@@ -208,6 +208,42 @@ class WortbeitraegeMixin(StoreBasis):
             (ksinr,)).fetchall()
         return [dict(r) for r in rows]
 
+    def save_session_report(self, ksinr: int, headline: str | None, items: list[dict],
+                            version: int, model: str) -> None:
+        """Replace the evening report of one session
+        (``council/session_highlight.py``)."""
+        now = datetime.now().isoformat(timespec="seconds")
+        with self.transaktion():
+            self._conn.execute(
+                "INSERT OR REPLACE INTO council_session_reports "
+                "(ksinr, headline, items, version, model, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                (ksinr, headline, json.dumps(items, ensure_ascii=False), version, model, now))
+
+    def get_session_report(self, ksinr: int) -> dict | None:
+        """The stored evening report: ``headline``, ``items`` (parsed),
+        ``version``, ``model``, ``created_at`` — or ``None``."""
+        row = self._conn.execute(
+            "SELECT * FROM council_session_reports WHERE ksinr = ?", (ksinr,)).fetchone()
+        if not row:
+            return None
+        return {**dict(row), "items": json.loads(row["items"])}
+
+    def latest_session_report(self, since: str) -> dict | None:
+        """The evening report of the latest session held on or after ``since``
+        (ISO date), with ``committee`` and ``session_date`` — or ``None``.
+        ``first`` says that no earlier session has a report: the very first
+        one may introduce itself."""
+        row = self._conn.execute(
+            "SELECT r.*, s.committee, s.session_date FROM council_session_reports r "
+            "JOIN council_sessions s ON s.ksinr = r.ksinr WHERE s.session_date >= ? "
+            "ORDER BY s.session_date DESC, r.ksinr DESC LIMIT 1", (since,)).fetchone()
+        if not row:
+            return None
+        earlier = self._conn.execute(
+            "SELECT 1 FROM council_session_reports r JOIN council_sessions s ON s.ksinr = r.ksinr "
+            "WHERE s.session_date < ? LIMIT 1", (row["session_date"],)).fetchone()
+        return {**dict(row), "items": json.loads(row["items"]), "first": earlier is None}
+
     def live_events(self, ksinr: int) -> list[dict]:
         rows = self._conn.execute(
             "SELECT * FROM council_live_events WHERE ksinr = ? ORDER BY at_seconds, id",

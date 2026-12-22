@@ -733,6 +733,7 @@ Der Zustellkanal sagt **wo**, die Anlässe sagen **wofür**. Beides steht in
 | `n4_vorgang` | eine verfolgte Vorlage bewegt sich | an | `scripts/check_vorlage_follows.py` |
 | `n5_vorabend` | morgen tagt ein Gremium, das dich betrifft | **aus** | `scripts/abendmeldungen.py` (18 Uhr) |
 | `n6_woche` | Wochenüberblick | an | dasselbe Skript, nur sonntags |
+| `n9_session_report` | Bericht nach der Ratssitzung, für alle mit Abo auf den Rat (Schalter `sitzungsbericht`) | an | `scripts/record_council_livestream.py` am Ende des Mitschnitts |
 
 **Nicht jede Mail ist eine Benachrichtigung.** Die sechs Anlässe oben laufen
 über `kern.notify.einreihen` und hängen damit an Aus-Schalter, Nachtruhe und
