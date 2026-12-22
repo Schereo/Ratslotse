@@ -95,7 +95,7 @@ def _fields(shares: list[dict]) -> list[TrendField]:
 
 
 def _debates(store: CouncilStore, since: str) -> list[TrendDebate]:
-    rows = store.longest_debates(since, 5)
+    rows = store.longest_debates(since, 6)
     numbers = _agenda_numbers(store, {r["ksinr"] for r in rows}, since)
     out: list[TrendDebate] = []
     for r in rows:
@@ -133,6 +133,7 @@ def _evenings(store: CouncilStore) -> list[TrendEvening]:
     for year, rows in sorted(by_year.items()):
         longest = max(rows)
         out.append({"year": year, "minutes": round(median(n for n, _, _ in rows)), "sessions": len(rows),
+                    "each": [n for n, _, _ in sorted(rows, key=lambda r: r[1])],
                     "longest": {"minutes": longest[0], "date": longest[1], "ksinr": longest[2]}})
     return out
 
@@ -153,7 +154,7 @@ def build(store: CouncilStore, today: date | None = None) -> TrendsOverview:
         for r in store.contested_decisions(a_year, 3)]
     return {
         "since": (date.fromisoformat(windows(today)[-1][0]) + timedelta(days=1)).isoformat(),
-        "curve_from": int(windows(today)[0][1][:4]),
+        "curve_ends": [until for _, until in windows(today)],
         "first_year": FIRST_YEAR,
         "last_year": today.year,
         "rising": rising,

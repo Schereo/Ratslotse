@@ -467,15 +467,25 @@ iOS-Schrift.
   oder Amt; ohne Antrag führt sie zur Person statt aufzuklappen.
 - **Trends** (Analyse, `components/trends/`, seit 12/2026): gezählt aus
   Tagesordnungen und Protokollen, nur der letzte Block (Rückblick je
-  Themenfeld, mit KI-Stern) stammt aus einem Sprachmodell. Alle Balken sind
-  `primary`; der gewählte oder aktuelle ist voll, die übrigen `primary/30`.
-  **Jahresbalken** (`year-bars.tsx`): Jeder Balken ist über die ganze Höhe
-  anfassbar, die Zahl steht nur über dem gewählten, Pfeiltasten wechseln das
-  Jahr. Kurven, die untereinander stehen, teilen sich eine Skala.
-  **Jahresstreifen** („Was immer wiederkommt“): eine Zelle je Jahr, vier Stufen
-  einer Farbe mit Legende. „Worüber der Rat uneins ist“ zeigt den **Anteil** nicht
-  einstimmiger Beschlüsse je Themenfeld mit der Marke für alle Beschlüsse —
-  nie, wer wie gestimmt hat.
+  Themenfeld, mit KI-Stern) stammt aus einem Sprachmodell. Jede Frage hat ihre
+  eigene Form, sonst wird die Seite eine Wand gleicher Balken; alles ist
+  `primary`, Signal-Orange trägt nur Marker und Pfeile (Deltas ohne Wertung).
+  - **Bühne** auf `.hh-tafel`: je Thema eine Kachel mit Zahl, Pfeil und kleiner
+    Kurve (auf dem Handy eine Scroll-Zeile), darunter das gewählte Thema groß
+    mit Kurve je Halbjahr und den neuesten Punkten. Zahlen stehen an drei
+    Stellen: heute, Vorjahr, Höchststand.
+  - **Jahresspalten** (`year-columns.tsx`): Jede Spalte ist über die ganze Höhe
+    anfassbar, eine ist gewählt, Pfeiltasten wechseln das Jahr. Darin Balken
+    (ein Wort durch die Jahre) oder Punkte mit Strich (jede Ratssitzung, das
+    Mittel des Jahres).
+  - **Neue Wörter** abwechselnd über und unter einer Linie, schmal in zwei
+    Spalten.
+  - **Uneins:** je Themenfeld ein Strich vom Schnitt aller Beschlüsse zum
+    eigenen Anteil. Gezeigt wird der **Anteil** nicht einstimmiger Beschlüsse,
+    nie, wer wie gestimmt hat.
+  - **Debatten:** ein Kreis je Wortbeitrag. **Was immer wiederkommt:** eine
+    Linie je Ort, ein Kreis je Jahr, die Fläche ist die Zahl der Sitzungen; die
+    Legende hat dieselben Maße.
 - **Zeitstrahl** (RG-03): 16-px-Rail, Punkte 10 ⌀, letzte Station = gefüllter
   Punkt mit Halo + primary/6-Box „AKTUELLER STAND".
 - **Zeitband** (Pläne der Stadt, `components/plans/time-band.tsx`): ein Plan

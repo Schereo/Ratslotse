@@ -29180,6 +29180,8 @@ export interface components {
         };
         /** TrendEvening */
         TrendEvening: {
+            /** Each */
+            each: number[];
             longest: components["schemas"]["TrendLongestEvening"];
             /** Minutes */
             minutes: number;
@@ -29319,8 +29321,8 @@ export interface components {
         TrendsOverview: {
             /** Contested */
             contested: components["schemas"]["TrendVote"][];
-            /** Curve From */
-            curve_from: number;
+            /** Curve Ends */
+            curve_ends: string[];
             /** Debates */
             debates: components["schemas"]["TrendDebate"][];
             /** Divided */
@@ -41348,4 +41350,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 243b6866a23b15d200a94e8a16f7406e4d90f86aa0e9381380a805134bb87f2c
+// vertrag-sha256: fb2404595f42a326c1b4c1983a953b9bc644dd12f3d347170f40b17056f041f5

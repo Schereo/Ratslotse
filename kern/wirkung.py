@@ -297,8 +297,8 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         frage=("Schauen Leute genauer hin, was im Rat gerade häufiger wird, und "
                "zählen sie eigene Wörter nach?"),
         ziel=("Mindestens zehn Konten öffnen die Seite in 30 Tagen, und mindestens "
-              "die Hälfte klappt ein Thema auf oder zählt ein anderes Wort als das "
-              "vorgegebene. Einen Zähler für die alte Seite gab es nicht."),
+              "die Hälfte wählt ein anderes Thema oder Wort als das vorgegebene. "
+              "Einen Zähler für die alte Seite gab es nicht."),
         pruefen_am="2027-03-01",
         trichter=(
             Trichter("Was gerade zunimmt", ("trends", "trend_topic_opened")),

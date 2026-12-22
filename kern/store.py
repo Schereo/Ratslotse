@@ -6342,7 +6342,7 @@ class Store:
         # Seit 12/2026: die neue Trends-Seite (Messung ``trends-seite``). Ein
         # eigener Zähler statt ``analysis``, der sonst die Parteien mitzählte.
         ("trends", "Trends geöffnet"),
-        ("trend_topic_opened", "Trends: Punkte zu einem Thema aufgeklappt"),
+        ("trend_topic_opened", "Trends: anderes Thema gewählt"),
         ("trend_word_counted", "Trends: anderes Wort gezählt"),
         ("bookmark", "Lesezeichen gesetzt"),
         ("template_follow", "Vorgängen gefolgt"),

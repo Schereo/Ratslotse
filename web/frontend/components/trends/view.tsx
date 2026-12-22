@@ -27,13 +27,11 @@ export function TrendsView() {
       </div>
       <Movements data={data} />
       <WordHistory data={data} />
-      <div className="grid items-start gap-4 @4xl:grid-cols-2">
+      <div className="grid gap-4 @4xl:grid-cols-2">
         <Divided data={data} />
-        <div className="space-y-4">
-          <LongestDebates data={data} />
-          <Evenings data={data} />
-        </div>
+        <LongestDebates data={data} />
       </div>
+      <Evenings data={data} />
       <Subjects data={data} />
       <Recaps />
     </div>

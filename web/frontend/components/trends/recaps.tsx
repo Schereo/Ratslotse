@@ -10,6 +10,7 @@ import { Card } from "@/components/ui";
 import type { FieldRecap } from "@/lib/types";
 import { useFetch } from "@/lib/use-fetch";
 import { cn } from "@/lib/utils";
+import { FieldIcon } from "./field-icon";
 
 const FIRST = 4;
 const BULLET = /^[-–•]\s+/;
@@ -44,13 +45,15 @@ function Recap({ r, open, onToggle }: { r: FieldRecap; open: boolean; onToggle: 
   return (
     <li>
       <button type="button" aria-expanded={open} onClick={onToggle}
-        className="group grid w-full grid-cols-[minmax(0,1fr)_1rem] items-center gap-x-4 gap-y-0.5 py-3 text-left text-sm @2xl:grid-cols-[11rem_minmax(0,1fr)_1rem]">
-        <span className="font-semibold text-foreground group-hover:text-primary">{POLICY_FIELD_LABELS[r.policy_field] ?? r.field_label}</span>
-        <span className={cn("col-span-2 row-start-2 leading-snug text-muted-foreground @2xl:col-span-1 @2xl:row-start-auto", !open && "line-clamp-2")}>{lead}</span>
+        className="group grid w-full grid-cols-[minmax(0,1fr)_1rem] items-center gap-x-4 gap-y-0.5 py-3 text-left text-sm @2xl:grid-cols-[13rem_minmax(0,1fr)_1rem]">
+        <span className="flex items-center gap-3 font-semibold text-foreground group-hover:text-primary">
+          <FieldIcon field={r.policy_field} />{POLICY_FIELD_LABELS[r.policy_field] ?? r.field_label}
+        </span>
+        <span className={cn("col-span-2 row-start-2 pl-10 leading-snug text-muted-foreground @2xl:col-span-1 @2xl:row-start-auto @2xl:pl-0", !open && "line-clamp-2")}>{lead}</span>
         <ChevronDown aria-hidden className={cn("col-start-2 row-start-1 h-4 w-4 text-muted-foreground transition-transform duration-fluss @2xl:col-start-3", open && "rotate-180")} />
       </button>
       <Aufklapp offen={open}>
-        <div className="pb-4 @2xl:pl-48">
+        <div className="pb-4 pl-10 @2xl:pl-56">
           <ul className="space-y-2 text-sm leading-relaxed text-foreground">
             {points.map((p) => {
               const subject = subjectOf(p);
@@ -89,7 +92,7 @@ export function Recaps() {
   if (recaps.length === 0) return null;
   const shown = all ? recaps : recaps.slice(0, FIRST);
   return (
-    <Card className="px-4 pb-1.5 pt-4 sm:px-5 sm:pt-5">
+    <Card className="px-4 pb-1.5 pt-4 sm:px-6 sm:pt-6">
       <h3 className="flex items-center gap-1.5 font-display text-base font-semibold text-foreground">
         Zuletzt beschlossen, je Themenfeld <KiStern />
       </h3>

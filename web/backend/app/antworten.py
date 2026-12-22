@@ -7321,13 +7321,16 @@ class TrendEvening(TypedDict):
     #: Median length of the council's sessions of that year.
     minutes: int
     sessions: int
+    #: Every session of the year in minutes, oldest first.
+    each: list[int]
     longest: TrendLongestEvening
 
 
 class TrendsOverview(TypedDict):
     #: First day of the running half-year.
     since: str
-    curve_from: int
+    #: Last day of each half-year of the curves (``TrendTopic.counts``).
+    curve_ends: list[str]
     first_year: int
     last_year: int
     rising: list[TrendTopic]

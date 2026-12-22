@@ -51017,6 +51017,13 @@
       },
       "TrendEvening": {
         "properties": {
+          "each": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Each",
+            "type": "array"
+          },
           "longest": {
             "$ref": "#/components/schemas/TrendLongestEvening"
           },
@@ -51037,6 +51044,7 @@
           "year",
           "minutes",
           "sessions",
+          "each",
           "longest"
         ],
         "title": "TrendEvening",
@@ -51390,9 +51398,12 @@
             "title": "Contested",
             "type": "array"
           },
-          "curve_from": {
-            "title": "Curve From",
-            "type": "integer"
+          "curve_ends": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Curve Ends",
+            "type": "array"
           },
           "debates": {
             "items": {
@@ -51477,7 +51488,7 @@
         },
         "required": [
           "since",
-          "curve_from",
+          "curve_ends",
           "first_year",
           "last_year",
           "rising",
