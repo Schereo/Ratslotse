@@ -1576,6 +1576,44 @@ geltenden Fassung), 4 mit Jahr. `python eval/anlagen_stellen.py miss-alle
 - Offen: Fassungen unter ganz anderem Titel (Stadtarchiv: Sammelvorlage 25/0726
   gegen 26/0088) erkennt die Regel nicht.
 
+### Antworten auf frische Fragen, mit Nachfassen (22.12.2026)
+
+`python scripts/eval_anlagen_antworten.py --satz frisch --nachfassen`: der
+ganze Produktweg mit Schalter und Nachfass-Schleife gegen dasselbe Material mit
+dem heutigen Anlagen-Kanal. 24 der 28 frischen Fragen (dann war die
+Kostengrenze erreicht, 0,33 $). Richter Gemini Neon (High) über das Abo; an 50
+Berichten des Laufs vom 21.12. urteilt er 44-mal wie Opus 5.5, die sechs
+Abweichungen gehen in beide Richtungen.
+
+| 24 frische Fragen | heute | Index |
+|---|---:|---:|
+| Fakt im Bericht | 4 | **14** |
+| teilweise | 1 | 4 |
+| falsch | 2 | 0 |
+| fehlt | 17 | 6 |
+| Anlagen-Zeichen im Prompt | 1.663 | 8.968 |
+
+- Zehn Fragen neu beantwortet, keine verloren. Der Unterschied ist damit
+  belegt — für Fragen, deren Antwort tief in einer Anlage steht. Für normale
+  Fragen gilt weiter die Gegenprobe oben: kein Schaden, kein belegter Gewinn.
+- Das Nachfassen hängt bei 22 von 24 Fragen Stellen an (90 zusammen), die
+  Goldstelle selbst nur bei zwei. Den Gewinn bringt die erste Suche.
+
+### Bau und Laufzeit auf dev (22.12.2026)
+
+- **Bau:** knapp 8 Minuten für 13.005 Anlagen (11.839 Texte, 303.311 Stellen);
+  höchstens 1,85 GB im Bauprozess; `council.sqlite` wächst von 1,5 auf 2,0 GB.
+- **Suche:** 8 bis 18 s je Frage (heutiger Kanal 1 bis 2 s), fast nur
+  Cross-Encoder im gemeinsamen ML-Dienst (80 bis 100 Paare); der Volltext
+  braucht 0,01 s. Der Dienst rechnet auch für die schnelle Frage: Sie kann in
+  dieser Zeit warten müssen.
+- **Speicher:** der suchende Prozess blieb bei 196 MB.
+- **Eine ganze Recherche** (Entschädigung der Ratsmitglieder, mit Nachfassen):
+  68 s, davon 13 s Stellensuche. Sie stützt sich jetzt auf die Satzung von
+  2026, nannte den Monatsbetrag aber nicht: Der Absatz mit den 400 Euro kam
+  bei vier Zerlegungen derselben Frage zweimal unter die ersten acht, beim
+  heutigen Kanal keinmal.
+
 ## Agenten-Test: nachschlagen vor der Antwort (21.12.2026)
 
 Die Frage vor dem Bau: Würde „Frag den Rat“ besser, wenn das Modell vor der
