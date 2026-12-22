@@ -841,8 +841,8 @@ class ThemenMixin(StoreBasis):
         """Upsert merges. ``rows`` = (slug, canonical_slug, source, reason, created_at).
 
         Manual decisions win: an automatic run never overwrites source='manuell'.
-        Rows not named here stay: a run cannot find earlier merges again (see
-        ``council.aliases``).
+        Rows not named here stay: a merged pair is one topic already, no later run
+        would find it again.
         """
         with self._conn:
             self._conn.executemany(
@@ -854,20 +854,41 @@ class ThemenMixin(StoreBasis):
                 "WHERE council_entity_aliases.source <> 'manuell'", rows)
         return len(rows)
 
-    def add_curated_aliases(self) -> int:
-        """Enter the fixed merges (``council.aliases.CURATED``) that are missing and
-        whose topic exists. Takes effect with the next ``rebuild_entities_from_obs``."""
-        from datetime import datetime
-
-        from council.aliases import CURATED
+    def checked_alias_changes(self) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+        """(to add, to undo) so that the merges match the checked pairs in
+        ``council.aliases``. Entries made by hand win: they are neither undone nor
+        turned into a circle, which would bring both pages back."""
+        from council.aliases import APART, CURATED, resolve_chains
         topics = self.known_entity_slugs()
+        raw, undo = {}, []
+        for r in self._conn.execute("SELECT slug, canonical_slug, source FROM council_entity_aliases"):
+            if r["source"] == "llm" and frozenset((r["slug"], r["canonical_slug"])) in APART:
+                undo.append((r["slug"], r["canonical_slug"]))
+            else:
+                raw[r["slug"]] = r["canonical_slug"]
+        add = []
+        for alias, topic in CURATED.items():
+            if alias in raw or topic not in topics:
+                continue
+            if alias in resolve_chains({**raw, alias: topic}):
+                raw[alias] = topic
+                add.append((alias, topic))
+        return add, undo
+
+    def apply_checked_aliases(self) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+        """Save :meth:`checked_alias_changes`. Takes effect with the next
+        ``rebuild_entities_from_obs``."""
+        from datetime import datetime
+        add, undo = self.checked_alias_changes()
         now = datetime.now().isoformat(timespec="seconds")
-        rows = [(alias, topic, "glossar", "fest hinterlegt, kommt nach dem Trennen wieder", now)
-                for alias, topic in CURATED.items() if topic in topics]
         with self._conn:
-            return self._conn.executemany(
-                "INSERT OR IGNORE INTO council_entity_aliases "
-                "(slug, canonical_slug, source, reason, created_at) VALUES (?,?,?,?,?)", rows).rowcount
+            self._conn.executemany(
+                "DELETE FROM council_entity_aliases WHERE slug = ? AND canonical_slug = ?", undo)
+            self._conn.executemany(
+                "INSERT INTO council_entity_aliases "
+                "(slug, canonical_slug, source, reason, created_at) VALUES (?,?,'glossar',?,?)",
+                [(a, t, "geprüft und fest hinterlegt, kommt nach dem Trennen wieder", now) for a, t in add])
+        return add, undo
 
     def delete_entity_alias(self, slug: str) -> bool:
         """Undo one merge. The entity reappears on the next rebuild from observations."""

@@ -220,28 +220,31 @@ mehrere Themen-Seiten für denselben Gegenstand — gemessen am Bestand vom
 drei für die Gebäudewirtschaft. Beschlüsse und aufsummierte Beträge verteilen
 sich dann auf mehrere Seiten.
 
-`scripts/merge_entity_aliases.py` führt Dubletten zusammen. Typisch sind
+`scripts/merge_entity_aliases.py` sucht Dubletten. Typisch sind
 **hohe inhaltliche Ähnlichkeit und keine gemeinsamen Beschlüsse**. Die
 Extraktion verwendet pro Beschluss nur eine Benennung, etwa „Bäderbetrieb
 Oldenburg" oder „Bäderbetrieb der Stadt Oldenburg".
 
-Der Lauf sammelt Kandidaten über Namensnormalisierung (Rechtsform, Ortszusatz,
-vorangestellte Gattung, Abkürzung, Teilstring) und legt **jedes Paar einzeln dem
-LLM vor** — mit Beschlusstiteln als Beleg. Nötig, weil Namensähnlichkeit allein
-nicht reicht: „IBIS"/„IBIS e.V." ist eine Sache, „Fliegerhorst"/„Grundschule
-Fliegerhorst" sind zwei. Bei Abkürzungen erzwingt der Code die Langform als
-Hauptnamen; wer „VWG" sucht, landet über die Zuordnung trotzdem richtig.
+Mit `--dry-run` sammelt das Skript Kandidaten über Namensnormalisierung
+(Rechtsform, Ortszusatz, vorangestellte Gattung, Abkürzung, Teilstring) und legt
+**jedes Paar einzeln dem LLM vor** — mit Beschlusstiteln als Beleg. Nötig, weil
+Namensähnlichkeit allein nicht reicht: „IBIS"/„IBIS e.V." ist eine Sache,
+„Fliegerhorst"/„Grundschule Fliegerhorst" sind zwei.
+
+**Das Modell schlägt nur vor.** Gespeichert werden die geprüften Paare aus
+`council/aliases.py`: `CURATED` führt zusammen, `APART` hält auseinander, was nur
+ähnlich heißt („Eversten" und die Grundschule dort, „Schloss" und „Schlossplatz").
+Wer einen Vorschlag übernimmt, liest vorher die Beschlüsse hinter beiden Namen.
+Von 42 Vorschlägen am 22.12.2026 waren drei falsch, und sieben machten den
+schlechteren Namen zum Hauptnamen. Ohne Schalter speichert das Skript die
+fehlenden Paare; der wöchentliche Entitäten-Schritt tut dasselbe.
 
 Die Zusammenführung ist **umkehrbar**: Geschrieben wird nur die Zuordnungstabelle
 `council_entity_aliases`. Die Roh-Beobachtungen bleiben unangetastet, und die
-Themen werden bei jedem Lauf neu daraus abgeleitet — eine Zuordnung löschen
-(Admin-Panel → Inhalte → „Zusammengeführte Themen") stellt den vorherigen Stand her. Von Hand
-gesetzte Zuordnungen überschreibt ein automatischer Lauf nie, frühere
-Zusammenführungen bleiben stehen.
-
-Einige Zuordnungen stehen fest im Code (`CURATED` in `council/aliases.py`):
-Kurzformen wie „Cäci" oder „HBF" und die VWG. Der Entitäten-Schritt trägt
-fehlende jede Woche nach, auch wenn sie im Admin-Panel getrennt wurden.
+Themen werden bei jedem Lauf neu daraus abgeleitet. Von Hand gesetzte Zuordnungen
+(Admin-Panel → Inhalte → „Zusammengeführte Themen") überschreibt kein Lauf. Wer
+dort ein geprüftes Paar trennt, sieht es in der nächsten Woche wieder vereint;
+auf Dauer trennt nur ein Eintrag in `APART`.
 
 ## Quiz-Fragen
 
