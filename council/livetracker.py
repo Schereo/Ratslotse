@@ -368,6 +368,10 @@ class LiveTracker:
             self.floor = live_floor.ChairFloor(live_floor.directory(store, self.people))
         except Exception:  # noqa: BLE001 — without it the model names the speaker as before
             log.exception("Session %s: the floor is not followed", ksinr)
+        #: Utterances arrive one by one (``on_segment``) instead of in windows only.
+        self._by_segment = False
+        self._segment_lock = threading.Lock()
+        self._sentences = live_floor.SentenceWindows()
         #: Speaker as last written to ``council_live_events``, per turn since its start.
         self._floor_written: dict[float, str | None] = {}
         self.since: datetime = self.started_at
@@ -407,7 +411,7 @@ class LiveTracker:
             if db_path and str(db_path) != ":memory:":
                 from council.live_claims import ClaimWatch  # noqa: PLC0415 — ring livetracker ↔ live_claims
                 try:
-                    self.claim_watch = ClaimWatch(db_path, ksinr)
+                    self.claim_watch = ClaimWatch(db_path, ksinr, started_at=self.started_at)
                 except Exception:  # noqa: BLE001
                     log.exception("Session %s: live fact check could not be started", ksinr)
                     self.claim_watch = None
@@ -420,13 +424,26 @@ class LiveTracker:
         """Haken für den Stück-Weg: Stück ``idx`` deckt feste Sekunden ab."""
         self.on_window(idx * self.chunk_seconds, (idx + 1) * self.chunk_seconds, segments, closing)
 
+    def on_segment(self, start: float, _end: float, text: str) -> None:
+        """Hook for one finished utterance (``stream_stt``, reading thread).
+
+        No model call here: who has the floor is read at once, and every window
+        that ends with a sentence goes straight to the fact check."""
+        with self._segment_lock:
+            self._by_segment = True
+            for passage in self._follow_floor([(start, text)]):
+                self._watch_claims(self._sentences.add(passage))
+
     def on_window(self, t_from: float, t_to: float, segments: list[tuple[float, str]],
                   closing: bool) -> None:
         """Haken für den Streaming-Weg (``stream_stt.Windower``): ein Fenster
         beliebiger Länge — auch ein kurzes, wenn gerade ein Punkt aufgerufen
         oder das Wort erteilt wurde."""
         self.segments.extend(segments)
-        passages = self._follow_floor(segments)
+        # Streaming hands over every utterance at once (``on_segment``); only the
+        # pause at the end of a speech is left to do here.
+        with self._segment_lock:
+            passages = self._sentences.flush(t_to) if self._by_segment else self._follow_floor(segments)
         window = [s for s in self.segments if t_from - OVERLAP_SECONDS <= s[0] < t_to]
         if not window:
             self._watch_agenda(t_from, t_to, segments, closing, "unklar")
@@ -434,6 +451,10 @@ class LiveTracker:
                 self.finish(int(t_to))
             return
         text = format_window(window)
+        # The fact check needs the item, not the tracker's next answer: with an
+        # item running it starts before the model call, and an outage of the
+        # tracker does not silence it.
+        claims_sent = self._watch_claims(passages)
         try:
             res = track_window(self._agenda_text, self._roster_text, self.state,
                                text, int(t_from), int(t_to), self.model)
@@ -442,33 +463,37 @@ class LiveTracker:
             # soll trotzdem ankommen.
             self._watch_agenda(t_from, t_to, segments, closing, "unklar")
             raise
-        before_top = self.state.get("top")
         self.apply(res, int(t_from), int(t_to), closing, window_text=text)
         self._watch_agenda(t_from, t_to, segments, closing, res.get("broadcast"))
-        self._watch_claims(t_from, t_to, passages, before_top)
+        if not claims_sent:
+            self._watch_claims(passages)
 
     def _follow_floor(self, segments: list[tuple[float, str]]) -> list[live_floor.Passage]:
         if self.floor is not None:
             try:
-                return self.floor.feed(segments)
+                passages = self.floor.feed(segments)
+                if self.floor.heard:
+                    return passages
             except Exception:  # noqa: BLE001 — a name is an addition, the session is not
                 log.exception("Session %s: the floor is no longer followed", self.ksinr)
                 self.floor = None
         return [live_floor.Passage(float(t), body) for t, body in segments]
 
-    def _watch_claims(self, t_from: float, t_to: float, passages: list[live_floor.Passage],
-                      before_top: str | None) -> None:
-        if self.claim_watch is None or not self.on_air:
-            return
-        # A window in which the item changes still belongs to the item before.
-        item = before_top or self.state.get("top")
-        if not item:
-            return
-        try:
-            self.claim_watch.on_window(t_from, t_to, passages, item)
-        except Exception:  # noqa: BLE001 — addition to an addition
-            log.exception("Session %s: live fact check failed for window %.0f–%.0f s",
-                          self.ksinr, t_from, t_to)
+    def _watch_claims(self, passages: list[live_floor.Passage]) -> bool:
+        """Hand a window to the fact check. Returns whether there was anybody to take it.
+
+        It goes with the item running so far: a window in which the item changes
+        belongs to the item before."""
+        item = self.state.get("top")
+        if self.claim_watch is None or not self.on_air or not item:
+            return False
+        if passages:
+            try:
+                self.claim_watch.on_window(passages[0].seconds, passages[-1].seconds, passages, item)
+            except Exception:  # noqa: BLE001 — addition to an addition
+                log.exception("Session %s: live fact check failed for the window at %.0f s",
+                              self.ksinr, passages[0].seconds)
+        return True
 
     def _watch_agenda(self, t_from: float, t_to: float, segments: list[tuple[float, str]],
                       closing: bool, broadcast) -> None:

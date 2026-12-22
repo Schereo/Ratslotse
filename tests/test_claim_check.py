@@ -52,7 +52,7 @@ def test_apply_guards_rejects_differs_when_quote_missing_from_document():
     assert out["source"] is None
 
 
-def test_apply_guards_rejects_differs_when_rounded_numbers_agree():
+def test_differs_becomes_a_note_when_rounded_numbers_agree():
     brief = _sample_brief()
     claim = {
         "quote": "Es geht um rund 2,4 Millionen Euro.",
@@ -66,9 +66,8 @@ def test_apply_guards_rejects_differs_when_rounded_numbers_agree():
         "note": "In der Anlage stehen 2.412.000 €.",
     }
     out = claim_check.apply_guards(claim, answer, brief)
-    assert out["verdict"] == "not_found"
-    assert out["guard"] == "numbers_agree"
-    assert out["source"] is None
+    assert (out["verdict"], out["guard"]) == ("partly", "numbers_agree")
+    assert out["source"]["document_id"] == 316035
 
 
 def test_apply_guards_passes_real_differs_with_source_and_page():
@@ -511,7 +510,7 @@ def test_cent_amounts_match_euro_in_number_guards():
     assert res2["verdict"] == "matches"
     assert res2["guard"] is None
 
-    # Saying `differs` when 10 Cent actually agrees with 0,10 € must be blocked.
+    # Saying `differs` when 10 Cent actually agrees with 0,10 € is no correction.
     ans_agree = {
         "verdict": "differs",
         "document_id": 99001,
@@ -519,8 +518,44 @@ def test_cent_amounts_match_euro_in_number_guards():
         "note": "Stimmt eigentlich überein.",
     }
     res_agree = claim_check.apply_guards(claim1, ans_agree, brief)
-    assert res_agree["verdict"] == "not_found"
-    assert res_agree["guard"] == "numbers_agree"
+    assert (res_agree["verdict"], res_agree["guard"]) == ("partly", "numbers_agree")
+
+
+@pytest.mark.parametrize(("statement", "kind", "said", "quote", "expected"), [
+    # Real cases of 02.11., 30.11. and 21.12.2026.
+    ("Die Entschädigung beträgt 30 Euro pro Sitzung.", "amount", "differs",
+     "ein Sitzungsgeld nach § 2 Abs. 6 in Höhe von 35,00 Euro pro Sitzung", ("differs", None)),
+    ("Es gab sieben beratende Mitglieder.", "count", "differs",
+     "höchstens 6 beratende Mitglieder entsprachen § 71 Abs. 7 NKomVG", ("partly", "legal_limit")),
+    ("Das Gesetz erlaubt sieben beratende Mitglieder.", "count", "differs",
+     "höchstens 6 beratende Mitglieder entsprachen § 71 Abs. 7 NKomVG", ("differs", None)),
+    ("Die Vertretung ist Sina Behrens.", "other", "differs",
+     "Stellvertreterin: Sina Berends", ("partly", "no_figure")),
+    ("Beschlossen wurde das am 27. November 2025.", "date", "differs",
+     "Betriebsausschuss 27. November 2025", ("partly", "numbers_agree")),
+    ("Die genannten Zahlen von über 700 Obdachlosen waren völlig überzogen.", "count", "differs",
+     "die Zahl der obdachlosen Menschen wird auf etwa 100 Personen geschätzt", ("partly", "speaker_disputes")),
+    ("Der Preis steigt um 10 Cent.", "amount", "matches",
+     "bisher 0,70 Euro, künftig 0,80 Euro", ("matches", None)),
+    ("Ein Verein trägt 19 Prozent der Kosten.", "share", "matches",
+     "Eigenanteil 1,00 Euro bei einem Entgelt von 21,40 Euro", ("not_found", "numbers_missing")),
+])
+def test_only_a_wrong_figure_is_a_correction(statement, kind, said, quote, expected):
+    brief = {"documents": [{"document_id": 1, "scope": "item", "text": quote}]}
+    out = claim_check.apply_guards(
+        {"statement": statement, "kind": kind},
+        {"verdict": said, "document_id": 1, "quotes": [quote], "note": "x"}, brief)
+    assert (out["verdict"], out["guard"]) == expected
+
+
+def test_matches_with_a_note_that_denies_it_is_not_found():
+    text = "Die Vorlage regelt die Zahl der beratenden Mitglieder."
+    out = claim_check.apply_guards(
+        {"statement": "Beratende Mitglieder wurden zurückgezogen.", "kind": "other"},
+        {"verdict": "matches", "document_id": 1, "quotes": [text],
+         "note": "Die Vorlage sagt aber nicht, dass Mitglieder zurückgezogen wurden."},
+        {"documents": [{"document_id": 1, "scope": "item", "text": text}]})
+    assert (out["verdict"], out["guard"]) == ("not_found", "note_denies")
 
 
 def test_a_quote_counts_for_the_document_it_really_stands_in():
@@ -561,5 +596,5 @@ def test_differs_needs_the_majority_and_an_outage_is_visible(monkeypatch):
 
     assert run([yes, yes, no])["verdict"] == "differs"
     assert run([yes, no, no])["guard"] == "not_same_fact"
-    assert run([yes, None, None])["verdict"] == "not_found"
+    assert run([yes, None, None])["verdict"] == "partly"
     assert run([None, None, None])["guard"] == "confirm_failed"
