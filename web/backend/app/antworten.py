@@ -7327,6 +7327,32 @@ class TrendDebate(TrendItem):
     outcome: str | None
 
 
+class TrendTopicLink(TypedDict):
+    slug: str
+    name: str
+
+
+class TrendSheet(TrendDecision):
+    committee: str
+    outcome: Literal["accepted", "rejected"]
+    vote: str | None
+    #: ``None`` where the minutes only say "mehrheitlich".
+    no_votes: int | None
+    #: The first sentence of the short version, written by a language model.
+    text: str
+    #: The sentence that says what it still depends on.
+    condition: str | None
+    #: The place or project in its title, where the council dealt with it more often.
+    topic: TrendTopicLink | None
+
+
+class TrendPile(TypedDict):
+    """The latest decisions of one policy field that weigh most, the heaviest first."""
+    field: str
+    label: str
+    sheets: list[TrendSheet]
+
+
 class TrendLayer(TypedDict):
     #: ``None``: all other fields together.
     field: str | None
@@ -7379,6 +7405,7 @@ class TrendsOverview(TypedDict):
     debates: list[TrendDebate]
     subjects: list[TrendSubject]
     evenings: list[TrendEvening]
+    piles: list[TrendPile]
 
 
 class TrendWord(TypedDict):

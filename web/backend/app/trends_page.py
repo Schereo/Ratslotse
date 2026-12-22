@@ -3,10 +3,12 @@ and again — and how a single word fared since 2007.
 
 The counting rules live in ``council/trends.py``, the queries in
 ``council/store_trends.py``; this module puts them into the shapes the page
-reads. Nothing here is written by a language model.
+reads. Everything is counted; only the short texts of the piles come from a
+language model, stored with their decision.
 """
 from __future__ import annotations
 
+import re
 from collections import Counter, defaultdict
 from collections.abc import Iterable
 from datetime import date, timedelta
@@ -18,12 +20,12 @@ from council.store import CouncilStore
 from council.store_trends import WORD_ROW_LIMIT
 from council.topics import POLICY_FIELDS
 from council.trends import (FIRST_YEAR, MIN_EVENING, NEW_WORDS, SUGGESTIONS, TOPICS, Word, field_of,
-                            is_formal, main_subjects, minutes_between, months_back, movement, other_forms,
-                            parse_word, short_title, subject_key, topics_of, windows)
+                            is_formal, lead_and_condition, main_subjects, minutes_between, months_back, movement, other_forms,
+                            parse_word, piles, short_title, subject_key, topics_of, windows)
 
 from .antworten import (TrendDebate, TrendDecision, TrendEvening, TrendField, TrendItem, TrendNewWord,
-                        TrendsOverview, TrendSubject, TrendTopic, TrendVote, TrendWord, TrendWordItem,
-                        TrendWordItems)
+                        TrendPile, TrendSheet, TrendsOverview, TrendSubject, TrendTopic, TrendTopicLink,
+                        TrendVote, TrendWord, TrendWordItem, TrendWordItems)
 from .faction_overview import PREVIOUS_BEGIN
 from .majorities import short_committee
 
@@ -37,6 +39,9 @@ _MIN_VOTES = 30
 _MAX_LAYERS, _MIN_LAYER = 3, 0.1
 #: Subjects named for one point of a curve, decisions listed for one field.
 _NAMED, _LATEST_DIVIDED = 2, 3
+#: From so many decisions on the page of a place or project tells more than the
+#: decision that leads there.
+_TOPIC_FROM = 5
 
 Source = Literal["agenda", "debate"]
 
@@ -193,6 +198,25 @@ def _subjects(store: CouncilStore, last_year: int) -> list[TrendSubject]:
     return out
 
 
+def _piles(store: CouncilStore, since: str) -> list[TrendPile]:
+    rows = store.voted_decisions(since)
+    chosen = piles(rows, store.matter_by_decision([r["id"] for r in rows]))
+    titles = {d["id"]: d["title"].lower() for pile in chosen.values() for d in pile}
+    topics: dict[int, TrendTopicLink] = {}
+    for t in store.subjects_of(titles, _TOPIC_FROM):
+        # A street that is only on the map of the matter leads astray.
+        if all(w in titles[t["decision_id"]] for w in re.findall(r"\w{4,}", t["name"].lower())):
+            topics.setdefault(t["decision_id"], {"slug": t["slug"], "name": t["name"]})
+
+    def sheet(d: dict) -> TrendSheet:
+        text, condition = lead_and_condition(d["simple_summary"])
+        return {"decision_id": d["id"], "title": short_title(d["title"]), "date": d["session_date"],
+                "committee": short_committee(d["committee"]), "outcome": d["outcome"], "vote": d["vote"], "no_votes": d["no_votes"],
+                "text": text, "condition": condition, "topic": topics.get(d["id"])}
+    return [{"field": field, "label": POLICY_FIELDS[field][0], "sheets": [sheet(d) for d in pile]}
+            for field, pile in chosen.items() if field in POLICY_FIELDS]
+
+
 def build(store: CouncilStore, today: date | None = None) -> TrendsOverview:
     today = today or date.today()
     rising, falling = _movements(store, today)
@@ -218,6 +242,7 @@ def build(store: CouncilStore, today: date | None = None) -> TrendsOverview:
         "debates": _debates(store, a_year),
         "subjects": _subjects(store, today.year),
         "evenings": _evenings(store),
+        "piles": _piles(store, a_year),
     }
 
 

@@ -51285,6 +51285,121 @@
         "title": "TrendNewWord",
         "type": "object"
       },
+      "TrendPile": {
+        "description": "The latest decisions of one policy field that weigh most, the heaviest first.",
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "sheets": {
+            "items": {
+              "$ref": "#/components/schemas/TrendSheet"
+            },
+            "title": "Sheets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "field",
+          "label",
+          "sheets"
+        ],
+        "title": "TrendPile",
+        "type": "object"
+      },
+      "TrendSheet": {
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "condition": {
+            "title": "Condition",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": "integer"
+          },
+          "no_votes": {
+            "title": "No Votes",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "accepted",
+              "rejected"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topic": {
+            "properties": {
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "slug": {
+                "title": "Slug",
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug",
+              "name"
+            ],
+            "title": "TrendTopicLink",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "vote": {
+            "title": "Vote",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "decision_id",
+          "title",
+          "date",
+          "committee",
+          "outcome",
+          "vote",
+          "no_votes",
+          "text",
+          "condition",
+          "topic"
+        ],
+        "title": "TrendSheet",
+        "type": "object"
+      },
       "TrendSubject": {
         "description": "A place or project and what was decided or reported on it, year by year.",
         "properties": {
@@ -51407,6 +51522,24 @@
           "items"
         ],
         "title": "TrendTopic",
+        "type": "object"
+      },
+      "TrendTopicLink": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name"
+        ],
+        "title": "TrendTopicLink",
         "type": "object"
       },
       "TrendVote": {
@@ -51659,6 +51792,13 @@
             "title": "New Words",
             "type": "array"
           },
+          "piles": {
+            "items": {
+              "$ref": "#/components/schemas/TrendPile"
+            },
+            "title": "Piles",
+            "type": "array"
+          },
           "rising": {
             "items": {
               "$ref": "#/components/schemas/TrendTopic"
@@ -51709,7 +51849,8 @@
           "contested",
           "debates",
           "subjects",
-          "evenings"
+          "evenings",
+          "piles"
         ],
         "title": "TrendsOverview",
         "type": "object"

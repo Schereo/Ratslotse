@@ -81,12 +81,15 @@ export function useReading<T extends HTMLElement>({ count, at, onRead, label, na
  *  never leaves its box: at `x` percent of the width it hangs at `x` percent of
  *  its own, and it changes sides where the window ends. An extra for the eye —
  *  what it says also has to be in the name of the thing it belongs to. */
-export function ReadCard({ x, top, below, head, note, example, className }: {
+export function ReadCard({ x, top, below, tall = 0, head, note, example, className }: {
   /** In percent of the box. */
   x: number;
   /** In percent of the box; the card stands above it or `below`. */
   top: number;
   below?: boolean;
+  /** How tall the thing is that ends at `top`: a card that has to turn stands
+   *  above all of it instead of covering it. */
+  tall?: number;
   head: ReactNode;
   note?: ReactNode;
   /** Titles of what is behind the number. */
@@ -102,7 +105,7 @@ export function ReadCard({ x, top, below, head, note, example, className }: {
   const under = turned ? !below : below;
   return (
     <span ref={card} aria-hidden className={cn("pointer-events-none absolute z-30 block w-max max-w-[min(18rem,100%)] transition-[left,top,transform] duration-tipp ease-out-strong", className)}
-      style={{ left: `${x}%`, top: `${top}%`, transform: `translate(-${x}%, ${under ? "0.875rem" : "calc(-100% - 0.875rem)"})` }}>
+      style={{ left: `${x}%`, top: `${turned && below ? top - tall : top}%`, transform: `translate(-${x}%, ${under ? "0.875rem" : "calc(-100% - 0.875rem)"})` }}>
       <span className="gb-einblenden block rounded-xl border [animation-duration:160ms] border-border bg-popover px-3 py-2 text-left shadow-lg">
         <span className="block text-sm font-semibold tabular-nums text-popover-foreground">{head}</span>
         {note && <span className="block text-xs text-muted-foreground">{note}</span>}

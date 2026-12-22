@@ -21,12 +21,14 @@ from __future__ import annotations
 import math
 import re
 from collections import Counter
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
+from typing import Any
 
 from council.course import strip_applicant, strip_result
 from council.faction_motions import read_title
+from council.topic_page import HIGHLIGHT_MIN_SCORE, is_routine, matters, score, split_sentences, subject_area
 
 #: 2006 holds 70 sessions, every later year around 100 and more: the Ratsinfo
 #: began in the middle of it. A curve would start with a rise that never was.
@@ -228,6 +230,70 @@ def main_subjects(titles: Iterable[str], limit: int = 1) -> list[str]:
         seen[subject_key(short)] += 1
         written.setdefault(subject_key(short), short)
     return [written[key] for key, _ in seen.most_common(limit)]
+
+
+# --- What was decided last ----------------------------------------------------
+
+#: The newest matters of a field that are looked at, and how many of them a
+#: pile on the page holds.
+_RECENT, PILE = 12, 4
+#: A bequest carries the name of a private person in its title.
+_PRIVATE = re.compile(r"vermächtnis|erbschaft", re.IGNORECASE)
+
+
+_CONDITION = re.compile(r"\berst(?:,| dann,)? (?:wenn|sobald)\b|\bnur\b[^.]{0,12}\bwenn\b|\bvorbehalt", re.IGNORECASE)
+
+
+def lead_and_condition(summary: str) -> tuple[str, str | None]:
+    """The first sentence of a short version, and the one that says it only
+    holds if something else happens ("Die Bürgschaft gilt erst, wenn die EU
+    zustimmt"): without it the first would promise too much."""
+    lead, rest = split_sentences(summary, 1)
+    while rest:
+        sentence, rest = split_sentences(rest, 1)
+        if _CONDITION.search(sentence):
+            return lead, sentence
+    return lead, None
+
+
+def topic_labels(d: dict[str, Any]) -> set[str]:
+    return {t.label for t in topics_of(d["title"])}
+
+
+def piles(decisions: list[dict[str, Any]], matter_of: Mapping[int, int]) -> dict[str, list[dict[str, Any]]]:
+    """``policy field ->`` the decisions of its latest matters that weigh most,
+    the heaviest first; the field with the heaviest one first.
+
+    A matter counts once and in one field, with its last decision: the council's,
+    not the committee's. Three extensions of the same kind of ban or two
+    decisions on the hospital would fill a pile with one story: of every kind
+    and topic only one, and no two piles with the same topic on top. Only what
+    has a short version, the page is made of its sentences."""
+    by_id = {d["id"]: d for d in decisions}
+    recent: dict[str, list[dict[str, Any]]] = {}
+    for m in matters(decisions, matter_of):
+        d = by_id[m["decision_ids"][-1]]
+        pile = recent.setdefault(m["field"] or "sonstiges", [])
+        if (len(pile) < _RECENT and d["simple_summary"]
+                and not (is_formal(d["title"]) or is_routine(d["title"]) or _PRIVATE.search(d["title"]))):
+            pile.append(d)
+    out: dict[str, list[dict[str, Any]]] = {}
+    for field, rows in recent.items():
+        seen: set[str] = set()
+        chosen: list[dict[str, Any]] = []
+        for d in sorted(rows, key=lambda d: (score(d), d["session_date"]), reverse=True):
+            title = short_title(d["title"])
+            told = {subject_area(title), re.split(r"\d", title, maxsplit=1)[0].lower(), *topic_labels(d)}
+            if score(d) >= HIGHLIGHT_MIN_SCORE and not told & seen and len(chosen) < PILE:
+                seen |= told
+                chosen.append(d)
+        if chosen and field != "sonstiges":
+            out[field] = chosen
+    on_top: set[str] = set()
+    for field in sorted(out, key=lambda f: -score(out[f][0])):
+        out[field].sort(key=lambda d: bool(topic_labels(d) & on_top))
+        on_top |= topic_labels(out[field][0])
+    return dict(sorted(out.items(), key=lambda p: -score(p[1][0])))
 
 
 # --- One word over twenty years ------------------------------------------------

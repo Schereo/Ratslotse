@@ -449,16 +449,6 @@ export type CommitteeDetail = S["CommitteeDetail"];
 
 export type TopicDecision = S["TopicDecision"];
 
-export interface FieldRecap {
-  policy_field: string;
-  field_label: string;
-  summary: string;
-  n_decisions: number;
-  period_from: string;
-  period_to: string;
-  generated_at: string;
-}
-
 export type WebUser = S["WebUserOut"];
 
 export interface AdminStats {

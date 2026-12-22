@@ -477,8 +477,9 @@ iOS-Schrift.
   angehört, hat unter „Ohne Fraktion“ eine eigene Zeile: Name, darunter Partei
   oder Amt; ohne Antrag führt sie zur Person statt aufzuklappen.
 - **Trends** (Analyse, `components/trends/`, seit 12/2026): gezählt aus
-  Tagesordnungen und Protokollen, nur der letzte Block (Rückblick je
-  Themenfeld, mit KI-Stern) stammt aus einem Sprachmodell. Jede Frage hat ihre
+  Tagesordnungen und Protokollen, nur die Kurztexte im letzten Block
+  („Zuletzt entschieden“, mit KI-Stern) stammen aus einem Sprachmodell. Jede
+  Frage hat ihre
   eigene Form und ihre eigene Bewegung, sonst wird die Seite eine Wand gleicher
   Balken. Wo die Farbe wechselt, heißt sie das Themenfeld (§ 2); sonst ist
   alles Hafenblau. Pfeile zeigen die Richtung, sie werten nicht.
@@ -494,6 +495,16 @@ iOS-Schrift.
     Scroll-Zeile), darunter das Thema groß mit Kurve je Halbjahr und den
     neuesten Punkten. Zahlen stehen an drei Stellen: heute, Vorjahr,
     Höchststand. Beim Wechsel biegt sich die Kurve in die neue.
+  - **Beschluss-Stapel** (`piles.tsx`, letzter Block): je Themenfeld ein
+    Stapel aus bis zu vier Blättern, sechs Stapel offen, auf dem Handy eine
+    Scroll-Zeile. Obenauf liegt der wichtigste Beschluss: ein Satz in klaren
+    Worten, darunter der amtliche Titel, das Ergebnis als Stempel mit den
+    Gegenstimmen. Hängt der Beschluss noch an etwas („gilt erst, wenn die EU
+    zustimmt“), steht dieser Satz statt des Titels da. Das nächste Blatt
+    schaut mit seinem Titel hervor und kommt mit einem Klick nach oben, das
+    alte wandert nach unten. Das Blatt führt zum Beschluss, der Kopf zu allen
+    Beschlüssen des Felds, ein Ort im Titel zu seiner Themenseite. Der Stempel
+    gehört nur hierher.
   - **Jahresspalten** (`year-columns.tsx`): Jede Spalte ist über die ganze Höhe
     anfassbar, eine ist gewählt, Pfeiltasten wechseln das Jahr. Die Maus liest
     im Vorbeifahren, ein Klick hält das Jahr fest. Ein neues Wort lässt die

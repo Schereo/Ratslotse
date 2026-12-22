@@ -6,15 +6,15 @@ import { useFetch } from "@/lib/use-fetch";
 import type { ApiAntwort } from "@/lib/vertrag";
 import { Divided, Evenings, LongestDebates } from "./council-voices";
 import { Movements } from "./movements";
-import { Recaps } from "./recaps";
+import { Piles } from "./piles";
 import { Subjects } from "./subjects";
 import { WordHistory } from "./word-history";
 
 export type Overview = ApiAntwort<"/council/trends/overview">;
 
 /** Analyse → Trends: what the council deals with more often, less often and
- *  again and again. Counted in `app/trends_page.py`; only the recaps at the end
- *  are written by a language model. */
+ *  again and again. Counted in `app/trends_page.py`; only the short texts on the
+ *  piles at the end are written by a language model. */
 export function TrendsView() {
   const { data, loading, error, refetch } = useFetch<Overview>("/council/trends/overview");
   if (loading) return <CardListSkeleton rows={4} />;
@@ -33,7 +33,7 @@ export function TrendsView() {
       </div>
       <Evenings data={data} />
       <Subjects data={data} />
-      <Recaps />
+      <Piles data={data} />
     </div>
   );
 }

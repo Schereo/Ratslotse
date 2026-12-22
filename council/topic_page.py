@@ -78,6 +78,10 @@ def split_sentences(text: str | None, n: int) -> tuple[str, str]:
     return clean, ""
 
 
+def is_routine(title: str | None) -> bool:
+    return bool(_ROUTINE_RE.search(title or ""))
+
+
 def _station_key(d: dict[str, Any]) -> tuple[str, bool, int]:
     # On a day when a committee and the council both met, the council was last.
     return (d.get("session_date") or "", d.get("committee") == "Rat", d["id"])
@@ -125,7 +129,7 @@ def matters(decisions: list[dict[str, Any]], matter_of: Mapping[int, int]) -> li
     return [m for _, m in out]
 
 
-def _subject(title: str) -> str:
+def subject_area(title: str) -> str:
     """What two decisions share when they are about the same thing: the area in
     brackets ("Bebauungsplan 74 (Nadorster Straße/Hochheider Weg)" and the
     change of the land-use plan for it), otherwise the title."""
@@ -133,7 +137,7 @@ def _subject(title: str) -> str:
     return (area.group(1) if area else title).lower()
 
 
-def _score(d: dict[str, Any]) -> int:
+def score(d: dict[str, Any]) -> int:
     return (d.get("importance") or 0) + (d.get("interest") or 0)
 
 
@@ -142,7 +146,7 @@ def _weight(d: dict[str, Any], words: list[str]) -> tuple[bool, bool, int, str]:
     before one that only touches it, then what the holdings rate it."""
     title = (d.get("title") or "").lower()
     return (d.get("committee") == "Rat", all(w in title for w in words),
-            _score(d), d.get("session_date") or "")
+            score(d), d.get("session_date") or "")
 
 
 def highlights(decisions: list[dict[str, Any]], groups: list[dict[str, Any]], name: str,
@@ -160,8 +164,8 @@ def highlights(decisions: list[dict[str, Any]], groups: list[dict[str, Any]], na
     for m in groups:
         voted = [by_id[i] for i in m["decision_ids"]
                  if by_id[i].get("outcome") in _VOTED and (by_id[i].get("simple_summary") or "").strip()
-                 and _score(by_id[i]) >= HIGHLIGHT_MIN_SCORE
-                 and not _ROUTINE_RE.search(by_id[i].get("title") or "")]
+                 and score(by_id[i]) >= HIGHLIGHT_MIN_SCORE
+                 and not is_routine(by_id[i].get("title"))]
         if voted:
             best.append(max(voted, key=lambda d: _weight(d, words)))
     since: int | None = today.year - HIGHLIGHT_YEARS
@@ -175,9 +179,9 @@ def highlights(decisions: list[dict[str, Any]], groups: list[dict[str, Any]], na
     subjects: set[str] = set()
     for d in recent:
         title = display_title(d.get("title"))
-        if _subject(title) in subjects:
+        if subject_area(title) in subjects:
             continue
-        subjects.add(_subject(title))
+        subjects.add(subject_area(title))
         text = split_sentences(d["simple_summary"], 2)[0]
         if len(text) > HIGHLIGHT_TEXT_MAX:
             text = split_sentences(text, 1)[0]
