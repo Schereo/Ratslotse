@@ -185,7 +185,10 @@ export function Ueberblick({ akte, karte }: { akte: Themenakte; karte?: React.Re
       </div>
       {kennzahlen.length > 0 && (
         <ul aria-label="In Zahlen" className={cn("mt-10 grid gap-x-14 gap-y-10 border-t border-border pt-8 @4xl/thema:mt-12 @4xl/thema:pt-9",
-          kennzahlen.length > 1 && "@3xl/thema:grid-cols-2", kennzahlen.length > 2 && "@5xl/thema:grid-cols-3 @5xl/thema:gap-x-12")}>
+          kennzahlen.length > 1 && "@3xl/thema:grid-cols-2",
+          // Four figures fill one row or two pairs; three columns would leave a hole.
+          kennzahlen.length === 4 ? "@5xl/thema:grid-cols-4 @5xl/thema:gap-x-10"
+            : kennzahlen.length > 2 && "@5xl/thema:grid-cols-3 @5xl/thema:gap-x-12")}>
           {kennzahlen.map((k) => <Zahl key={k.label} k={k} zitat={zitat} quellen={quellen} breit={kennzahlen.length < 3} />)}
         </ul>
       )}
