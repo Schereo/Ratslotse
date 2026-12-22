@@ -9,6 +9,7 @@ import {
   AnlagenBlock, AntwortText, DebattenBlock, PresseBlock,
   type AnlagenHinweis, type DebattenHinweis, type PresseHinweis,
 } from "@/components/qa-bausteine";
+import { BelegeSpalte, useBleibtStehen } from "@/components/belege-spalte";
 import { QuellenBlock } from "@/components/quellen-block";
 import { KiStern } from "@/components/ki-stern";
 import { StromText } from "@/components/strom-text";
@@ -122,11 +123,21 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
   useEffect(() => {
     const box = boxRef.current;
     const ziel = letzteRef.current;
-    if (!rollen || !folgen.current || !box || !ziel) return;
-    // Gemessen, nicht aus offsetTop gerechnet: das hängt am nächsten positionierten Vorfahren.
-    const abstand = ziel.getBoundingClientRect().top - box.getBoundingClientRect().top;
-    box.scrollTop += abstand - 12;
-  }, [rollen, runden]);
+    if (!rollen || !box || !ziel) return;
+    const folge = () => {
+      if (!folgen.current) return;
+      // Gemessen, nicht aus offsetTop gerechnet: das hängt am nächsten positionierten Vorfahren.
+      const abstand = ziel.getBoundingClientRect().top - box.getBoundingClientRect().top;
+      // Die erste Frage steht schon richtig; ab der zweiten liegt bei `gross` die
+      // Trennlinie gerade über der Kante.
+      box.scrollTop = runden.length === 1 ? 0 : box.scrollTop + abstand + (gross ? 1 : -12);
+    };
+    folge();
+    // Der Text deckt sich noch auf, wenn der Strom schon zu Ende ist.
+    const beobachter = new ResizeObserver(folge);
+    beobachter.observe(ziel);
+    return () => beobachter.disconnect();
+  }, [rollen, gross, runden]);
   useEffect(() => () => abbruch.current?.abort(), []);
   // Ein Verweis aus der Notiz („Im Chat fragen“): Er bleibt als Bezug stehen,
   // bis man ihn wegnimmt — auch Nachfragen meinen dann diese Stelle.
@@ -278,6 +289,13 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
 
   const letzte = runden[runden.length - 1];
   const chips = (runden.length === 0 ? vorschlaege : (!laedt && letzte?.followups.length ? letzte.followups : [])).map(vorschlag);
+  const weiterlesen = gespraechId != null && einstellung === 1 && !laedt && (
+    <Link href="/fragen" prefetch={false} onClick={() => {
+      try { sessionStorage.setItem(GESPRAECH_KEY, String(gespraechId)); } catch { /* privat */ }
+    }} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary hover:underline">
+      Auf der Fragen-Seite weiterlesen <ArrowRight className="h-4 w-4" aria-hidden />
+    </Link>
+  );
   return (
     <>
       {runden.length > 0 && (
@@ -285,13 +303,14 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
           // Ein rollender Bereich muss auch ohne Maus erreichbar sein.
           ? { role: "log", "aria-label": "Gespräch", tabIndex: 0,
               onWheel: () => { folgen.current = false; }, onTouchMove: () => { folgen.current = false; },
-              onKeyDown: () => { folgen.current = false; } }
+              onKeyDown: () => { folgen.current = false; }, onPointerDown: () => { folgen.current = false; } }
           : { "aria-live": "polite" as const })}
-          className={cn("space-y-4", gross ? GROSS_RAND : "px-4 pt-4", rollen
-            && "max-h-[min(32rem,65svh)] overflow-y-auto overscroll-contain border-b border-border pb-0 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
+          className={cn(gross ? GROSS_RAND : "space-y-4 px-4 pt-4", rollen
+            && "max-h-[min(32rem,65svh)] overflow-y-auto overscroll-contain [scrollbar-color:hsl(var(--border))_transparent] [scrollbar-width:thin] border-b border-border pb-0 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
             kompakt && "mb-3 rounded-2xl border bg-card shadow-sm")}>
           {runden.map((r, i) => (
-            <div key={r.key} ref={i === runden.length - 1 ? letzteRef : undefined}>
+            <div key={r.key} ref={i === runden.length - 1 ? letzteRef : undefined}
+              className={cn(gross && (i === runden.length - 1 ? "pb-4" : "pb-8"), gross && i > 0 && "border-t border-border pt-6")}>
               <RundeAnsicht r={r} gross={gross} stern={rollen} woanders={fallbackHref}
                 nochmal={() => { setRunden((rs) => rs.filter((x) => x.key !== r.key)); void fragen(r.question, false); }} />
             </div>
@@ -300,7 +319,7 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
           {/* The text fades out where the box goes on: on a phone the evidence
               starts below its edge, and nothing said so. As the last child it
               lies below the text once the end is reached, and covers nothing. */}
-          {rollen && <div aria-hidden className={cn("pointer-events-none sticky bottom-0 !-mt-4 h-8 bg-gradient-to-t from-card to-transparent",
+          {rollen && <div aria-hidden className={cn("pointer-events-none sticky bottom-0 !-mt-4 mb-px h-8 bg-gradient-to-t from-card to-transparent",
             kompakt && "rounded-b-2xl")} />}
         </div>
       )}
@@ -349,22 +368,19 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
         {neben}
       </form>
       {gross && (
-        <Pillen fuss={fuss} umbruch={runden.length > 0}>
+        <Pillen fuss={runden.length === 0 ? fuss : undefined} umbruch={runden.length > 0}>
           {chips.map((v) => (
             <button key={v.frage} type="button" onClick={() => void fragen(v.frage, true)} disabled={laedt}
               title={v.label === v.frage ? undefined : v.frage} className={cn(PILLE, "disabled:opacity-60")}>{v.label}</button>
           ))}
         </Pillen>
       )}
-      {gespraechId != null && einstellung === 1 && !laedt && (
-        <p className={cn("text-sm", gross ? "px-3.5 pb-3 ab-tablet:px-6" : !kompakt && "-mt-2 px-4 pb-3")}>
-          <Link href="/fragen" prefetch={false} onClick={() => {
-            try { sessionStorage.setItem(GESPRAECH_KEY, String(gespraechId)); } catch { /* privat */ }
-          }} className="inline-flex min-h-11 items-center gap-1 font-medium text-primary hover:underline">
-            Auf der Fragen-Seite weiterlesen <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
-        </p>
-      )}
+      {gross && runden.length > 0 ? (weiterlesen || fuss) && (
+        <div className="-mt-1 flex flex-wrap items-center gap-x-6 px-3.5 pb-3 ab-tablet:-mt-3 ab-tablet:px-6">
+          {weiterlesen}
+          {fuss}
+        </div>
+      ) : weiterlesen && <p className={cn(!kompakt && "-mt-2 px-4 pb-3")}>{weiterlesen}</p>}
     </>
   );
 
@@ -391,8 +407,11 @@ function RundeAnsicht({ r, gross, stern, nochmal, woanders }: {
   }, [idToNum, r.sources]);
   const [offen, setOffen] = useState<ReadonlySet<AnswerBlockKey>>(new Set());
   const [alleBeschluesse, setAlleBeschluesse] = useState(false);
-  // The text uncovers a little behind the stream; what stands beside it waits.
+  // The text uncovers a little behind the stream; the list of evidence waits.
   const [schreibt, setSchreibt] = useState(false);
+  // Beside the text an entry appears together with its mark, not ahead of it.
+  const [belegtBis, setBelegtBis] = useState(0);
+  const amText = schreibt || r.schritt ? r.answer.slice(0, belegtBis) : r.answer;
   const klappe = (key: AnswerBlockKey, auf: boolean) => setOffen((alt) => {
     const neu = new Set(alt);
     if (auf) neu.add(key); else neu.delete(key);
@@ -421,35 +440,48 @@ function RundeAnsicht({ r, gross, stern, nochmal, woanders }: {
   }
   if (press.length > 0) belege.push({ key: "press", hint: `${press.length} · extern`, render: () => <PresseBlock press_releases={press} /> });
   const mitBelegen = belege.length > 0 && Boolean(r.answer) && !r.schritt && !schreibt && !r.anderesThema && !r.fehler;
-  // Beside the text there is room: what the answer cites stands open there, as
-  // in the evidence column of the question page. Below the text it stays
-  // folded, else every answer looks twice as long (Tim, 21.12.2026).
+  // With room the evidence stands beside the text in a form of its own
+  // (`BelegeSpalte`), below it stays folded, else every answer looks twice as
+  // long (Tim, 21.12.2026). The container query decides, this only reads it.
   const rundeRef = useRef<HTMLDivElement | null>(null);
-  const zitiertBeschluss = zitierte.length > 0;
-  const zitiertAnlage = buchstaben.size > 0;
+  const [neben, setNeben] = useState(false);
   useLayoutEffect(() => {
-    if (!mitBelegen || !rundeRef.current || getComputedStyle(rundeRef.current).display !== "grid") return;
-    const auf: AnswerBlockKey[] = [];
-    if (zitiertBeschluss) auf.push("sources");
-    if (zitiertAnlage) auf.push("attachments");
-    setOffen(new Set(auf));
-  }, [mitBelegen, zitiertBeschluss, zitiertAnlage]);
+    const el = rundeRef.current;
+    if (!gross || !el) return;
+    const messe = () => setNeben(getComputedStyle(el).display === "grid");
+    messe();
+    const beobachter = new ResizeObserver(messe);
+    beobachter.observe(el);
+    return () => beobachter.disconnect();
+  }, [gross]);
+  const textRef = useBleibtStehen<HTMLDivElement>(neben);
+  // The number under the pointer, or the one just tapped: its entry lights up.
+  const [zeigt, setZeigt] = useState<string | null>(null);
+  const spalte = `frage-${r.key}-beleg`;
+  const zumBeleg = (marke: string) => {
+    setZeigt(marke);
+    document.getElementById(`${spalte}-${marke}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+  const marke = (e: React.SyntheticEvent) =>
+    neben && setZeigt((e.target as Element).closest<HTMLElement>("[data-beleg]")?.dataset.beleg ?? null);
   return (
     <div ref={rundeRef} className={cn(gross && "@4xl/thema:grid @4xl/thema:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] @4xl/thema:items-start @4xl/thema:gap-x-10")}>
-      <div className="min-w-0">
+      <div ref={textRef} className={cn("min-w-0", gross && "@4xl/thema:sticky")}
+        onMouseOver={marke} onMouseLeave={() => setZeigt(null)} onFocus={marke} onBlur={() => setZeigt(null)}>
         {r.bezug && <p className="mb-1 flex justify-end"><BezugChip r={r.bezug} /></p>}
         <p className={cn("ml-auto w-fit max-w-[92%] text-foreground", gross
-          ? "rounded-[18px] rounded-br-[6px] border border-primary/[0.18] bg-primary/[0.07] px-3.5 py-2.5 text-[14.5px] leading-[1.55]"
-          : "rounded-2xl rounded-br-md bg-primary/[0.08] px-3 py-2 text-sm")}>
+          ? "rounded-[18px] rounded-br-[6px] border border-primary/[0.18] bg-primary/[0.07] px-4 py-2.5 text-lese"
+          : "rounded-2xl rounded-br-md bg-primary/[0.08] px-3 py-2 text-[14.5px] leading-relaxed")}>
           {r.question}
         </p>
-        <div className={cn("relative text-foreground", gross ? "mt-3 text-lese" : "mt-2 text-[14.5px] leading-relaxed")}>
+        <div className={cn("relative text-foreground", gross ? "mt-4 text-lese" : "mt-2 text-[14.5px] leading-relaxed")}>
           {r.answer ? (
-            <StromText text={r.answer} live laeuft={r.schritt != null} sofort={Boolean(r.abgebrochen || r.fehler)} onSchreibt={setSchreibt}>
+            <StromText text={r.answer} live laeuft={r.schritt != null} sofort={Boolean(r.abgebrochen || r.fehler)} onSchreibt={setSchreibt} onBelegt={setBelegtBis}>
               {(sichtbar, schreibmarke) => (
                 <AntwortText text={schreibmarke ? sichtbar : sichtbar.trimEnd()} idToNum={idToNum} tabellenHilfen={r.tabellenHilfen}
                   ende={schreibmarke ?? (stern && !r.schritt && !r.anderesThema ? STERN_AM_ENDE : null)}
-                  anlBuchstaben={buchstaben} onAnlage={zurAnlage} quelleHref={(n) => {
+                  anlBuchstaben={buchstaben} onAnlage={neben ? (nr) => zumBeleg(buchstaben.get(nr) ?? "") : zurAnlage}
+                  onJump={neben ? (id) => zumBeleg(String(idToNum.get(id))) : undefined} quelleHref={(n) => {
                     const id = [...idToNum.entries()].find(([, nr]) => nr === n)?.[0];
                     return id != null ? decisionHref(id) : "#";
                   }} />
@@ -483,13 +515,12 @@ function RundeAnsicht({ r, gross, stern, nochmal, woanders }: {
           )}
         </div>
       </div>
-      {mitBelegen && (
-        <div className={cn("mt-3 min-w-0 motion-safe:animate-in motion-safe:fade-in-0", gross
-          // It stays beside the text while the conversation rolls, and rolls
-          // by itself once unfolded: never taller than the box.
-          && "@4xl/thema:sticky @4xl/thema:top-0 @4xl/thema:mt-0 @4xl/thema:max-h-[calc(min(32rem,65svh)-3.5rem)] @4xl/thema:overflow-y-auto")}>
+      {neben ? r.answer && !r.anderesThema && !r.fehler && (
+        <BelegeSpalte text={amText} sources={r.sources} attachments={attachments}
+          debates={debates} press={press} fertig={mitBelegen} zeigt={zeigt} ankerPrefix={spalte} />
+      ) : mitBelegen && (
+        <div className="mt-3 min-w-0 motion-safe:animate-in motion-safe:fade-in-0">
           <AnswerBlocks blocks={belege} open={offen} onToggle={klappe} />
-          {gross && <div aria-hidden className="pointer-events-none sticky bottom-0 hidden h-8 bg-gradient-to-t from-card to-transparent @4xl/thema:block" />}
         </div>
       )}
     </div>
@@ -515,9 +546,10 @@ const GROSS_FELD = "mx-3.5 mt-3.5 flex h-[3.375rem] items-center gap-1 rounded-2
 // arrow pointed at it (Tim). It marks the text, so it ends the text. The box
 // scrolls and would cut a card centred on the star: the card opens above the
 // line, at the left edge — beside the evidence column at the star itself.
+// The word joiner keeps it on the line of the last word.
 const STERN_AM_ENDE = (
-  <KiStern text="Automatische Antwort aus dem Ratsarchiv. Kann unvollständig sein — Quellen prüfen."
-    className="static ml-1 [&_[role=tooltip]]:bottom-auto [&_[role=tooltip]]:left-0 [&_[role=tooltip]]:mb-0 [&_[role=tooltip]]:-translate-y-full [&_[role=tooltip]]:translate-x-0 @4xl/thema:[&_[role=tooltip]]:left-auto" />
+  <span className="whitespace-nowrap">{"\u2060"}<KiStern text="Automatische Antwort aus dem Ratsarchiv. Kann unvollständig sein — Quellen prüfen."
+    className="static ml-1 [&_[role=tooltip]]:bottom-auto [&_[role=tooltip]]:left-0 [&_[role=tooltip]]:mb-0 [&_[role=tooltip]]:-translate-y-full [&_[role=tooltip]]:translate-x-0 @4xl/thema:[&_[role=tooltip]]:left-auto" /></span>
 );
 const GROSS_RAND = "px-3.5 pt-3.5 ab-tablet:px-6 ab-tablet:pt-6";
 const PILLE = "inline-flex min-h-9 items-center whitespace-nowrap rounded-full bg-primary/[0.09] px-4 text-sm font-medium text-primary transition-colors hover:bg-primary/[0.16]";

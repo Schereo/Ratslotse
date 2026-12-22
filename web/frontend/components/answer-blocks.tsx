@@ -53,6 +53,8 @@ const ROWS: Record<AnswerBlockKey, { icon: LucideIcon; label: string }> = {
 
 export type AnswerBlock = {
   key: AnswerBlockKey;
+  /** Instead of the usual name („Weitere Beschlüsse“ under the cited ones). */
+  label?: string;
   /** Right in the row: how much there is („64 Stationen“, „114“). */
   hint?: ReactNode;
   /** Still loading — the row carries the spinner. */
@@ -148,7 +150,7 @@ export function AnswerBlocks({ blocks, open, onToggle, action }: {
                 aria-expanded={isOpen} aria-controls={`${id}-${b.key}`}
                 className={cn(ROW_CLASS, "print:hidden")}>
                 <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-                <span className="shrink-0 font-medium">{label}</span>
+                <span className="shrink-0 font-medium">{b.label ?? label}</span>
                 {/* One line high: a part that does not fit drops out whole. */}
                 <span className="h-[1.5em] min-w-0 flex-1 overflow-hidden text-right text-[12px] leading-[1.5] tabular-nums text-muted-foreground">
                   {b.loading

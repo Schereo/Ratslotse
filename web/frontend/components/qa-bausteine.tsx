@@ -609,13 +609,13 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
         return onAnlage ? (
           <button key={`${keyBase}-${i}`} type="button" onClick={() => onAnlage(nr)}
             title="Zur Anlage springen (Gutachten, Konzept, Stellungnahme)"
-            aria-label={`Anlage ${b} anzeigen`} className={anlClass}>
+            aria-label={`Anlage ${b} anzeigen`} data-beleg={b} className={anlClass}>
             {b}
           </button>
         ) : (
           <a key={`${keyBase}-${i}`} href={`#anlage-${nr}`}
             title="Zur Anlage springen (Gutachten, Konzept, Stellungnahme)"
-            aria-label={`Anlage ${b} anzeigen`} className={anlClass}>
+            aria-label={`Anlage ${b} anzeigen`} data-beleg={b} className={anlClass}>
             {b}
           </a>
         );
@@ -631,13 +631,13 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
               return onJump ? (
                 <button key={id} type="button" onClick={() => onJump(id)}
                   title="Zur zitierten Quelle springen" aria-label={`Quelle ${nummer} anzeigen`}
-                  className={chipClass}>
+                  data-beleg={nummer} className={chipClass}>
                   {nummer}
                 </button>
               ) : (
                 <a key={id} href={quelleHref ? quelleHref(nummer) : `#source-${nummer}`}
                   title="Zur zitierten Quelle springen" aria-label={`Quelle ${nummer} anzeigen`}
-                  className={chipClass}>
+                  data-beleg={nummer} className={chipClass}>
                   {nummer}
                 </a>
               );
@@ -908,6 +908,42 @@ export function MehrKnopf({ offen, anzahl, onClick, einheit }: {
   );
 }
 
+/** One attachment, set like a cited decision (`quellen-block.tsx`): mark,
+ *  title, one line of data. Until 22.12.2026 the title stood two sizes larger
+ *  than that of a decision, with the number in a column of its own. */
+export function AnlageZeile({ a, buchstabe, id, hervor = false }: {
+  a: AnlagenHinweis; buchstabe?: string; id?: string;
+  /** The reader points at this attachment in the text. */
+  hervor?: boolean;
+}) {
+  return (
+    <a id={id} href={nurHttps(a.url)} target="_blank" rel="noopener noreferrer"
+      className={cn("group flex w-full scroll-mt-16 items-start gap-2.5 rounded-lg px-1.5 py-1.5 text-left transition-colors hover:bg-muted",
+        hervor && "bg-primary/10 ring-1 ring-primary/40")}>
+      {buchstabe && (
+        <span aria-hidden className="mt-px flex h-5 min-w-5 shrink-0 items-center justify-center rounded-md border border-primary/40 px-1 text-[11px] font-bold text-primary">
+          {buchstabe}
+        </span>
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="block break-words text-sm font-medium leading-snug">{a.label || "Anlage"}</span>
+        {a.template_number && (
+          <span className="mt-0.5 block break-words font-mono text-[11.5px] text-muted-foreground">Vorlage {a.template_number}</span>
+        )}
+        {a.template_title && (
+          <span className="mt-0.5 block break-words text-[13px] leading-snug text-muted-foreground">zu: {a.template_title}</span>
+        )}
+        {a.excerpt && (
+          <span className="mt-0.5 block break-words text-[13px] leading-snug text-muted-foreground">
+            {a.excerpt}{a.excerpt.length >= 220 ? "…" : ""}
+          </span>
+        )}
+      </span>
+      <ExternalLink className="mt-1 h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
+    </a>
+  );
+}
+
 /** So viele Anlagen stehen da, solange keine belegt ist. */
 const ANLAGEN_SICHTBAR = 3;
 
@@ -926,37 +962,12 @@ export function AnlagenBlock({ attachments, ankerPrefix, buchstaben }: {
   const rest = nummeriert.filter((x) => !vorn.includes(x));
   return (
     <QuellenAbschnitt icon={FileText} titel="Anlagen" zusatz={attachments.length}>
-      <ul className="space-y-2">
-        {(alle ? [...vorn, ...rest] : vorn).map(({ a, nr }) => {
-          const b = buchstaben.get(nr);
-          return (
-          <li key={nr} id={`${ankerPrefix}-${nr}`}
-            className="scroll-mt-16 text-hinweis">
-            <a href={nurHttps(a.url)} target="_blank" rel="noopener noreferrer"
-              className="group flex flex-wrap items-baseline gap-2">
-              {b && (
-                <span aria-hidden
-                  className="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded border border-primary/25 px-1 text-[10px] font-semibold leading-none text-primary/90">
-                  {b}
-                </span>
-              )}
-              <span className="min-w-0 flex-1 break-words text-quelle font-medium group-hover:underline">
-                {a.label || "Anlage"}
-              </span>
-              {a.template_number && (
-                <span className="font-mono text-meta text-muted-foreground">{a.template_number}</span>
-              )}
-              <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
-            </a>
-            {a.template_title && (
-              <p className="mt-1 break-words text-meta text-muted-foreground">zu: {a.template_title}</p>
-            )}
-            {a.excerpt && (
-              <p className="mt-0.5 text-muted-foreground">{a.excerpt}{a.excerpt.length >= 220 ? "…" : ""}</p>
-            )}
+      <ul className="-mx-1.5 flex flex-col">
+        {(alle ? [...vorn, ...rest] : vorn).map(({ a, nr }) => (
+          <li key={nr}>
+            <AnlageZeile a={a} buchstabe={buchstaben.get(nr)} id={`${ankerPrefix}-${nr}`} />
           </li>
-          );
-        })}
+        ))}
       </ul>
       {rest.length > 0 && (
         <MehrKnopf offen={alle} anzahl={rest.length} onClick={() => setAlle((v) => !v)}
