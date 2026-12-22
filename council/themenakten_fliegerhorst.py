@@ -241,7 +241,8 @@ _KAPITEL = (
                 "Rund 150 Einwendungen von Privatleuten und Verbänden gingen ein.[[satzung]] Am "
                 "13.04.2026 beschloss der Rat ihn bei 23 Gegenstimmen. Ein Antrag der Grünen, die "
                 "Straße aus dem Plan zu nehmen, scheiterte,[[rat2026:12]] ebenso ein neuer "
-                "Baustopp.[[rat2026:13]] Westlich des Fliegerhorsts soll außerdem das Gewerbegebiet "
+                "Baustopp.[[rat2026:13]] Den umstrittenen Abschnitt zur Ammerländer Heerstraße will die Stadt "
+                "frühestens 2028 oder 2029 beginnen.[[rat0326:5]] Westlich des Fliegerhorsts soll außerdem das Gewerbegebiet "
                 "Brokhausen entstehen; die ersten Beschlüsse dazu vertagte der Ausschuss im August "
                 "2026 erneut.[[brokhausen:19]]"
             )),
@@ -251,6 +252,7 @@ _KAPITEL = (
             ChapterSource("rat2020", ksinr=3489, title="Bebauungsplan N-777 G, erster Beschluss"),
             ChapterSource("rat2022", ksinr=3869, title="Baumoratorium, Beschluss"),
             _Q_SATZUNG,
+            ChapterSource("rat0326", ksinr=4628, title="Einwohnerfragestunde"),
             ChapterSource("brokhausen", ksinr=4607, title="Gewerbegebiet Brokhausen, vertagt"),
         ),
     ),
@@ -456,9 +458,10 @@ _KAPITEL = (
                 "Halle ist seit März 2026 beschlossen.[[planung:6]]"
             )),
             ChapterPart("Kitas und Busse", (
-                "Drei Kitas mit zusammen zwölf Gruppen sind in Betrieb.[[jahr2024]] Seit dem 15.12.2024 "
+                "Drei Kitas mit zusammen zwölf Gruppen sind in Betrieb,[[jahr2024]] im Herbst 2025 waren es rund "
+                "275 Kinder.[[sport2025:62]] Seit dem 15.12.2024 "
                 "halten die Linien 310 und 322 im Stadtteil,[[bus]] zusammen alle 15 Minuten."
-                "[[jahr2024]]"
+                "[[jahr2024]] Auch eine Station für Carsharing ist vergeben.[[verkehr2026:55]]"
             )),
         ),
         sources=(
@@ -470,6 +473,8 @@ _KAPITEL = (
             ChapterSource("halle", _M_HALLE),
             ChapterSource("planung", ksinr=4657, title="Grundschule und Sporthalle, Planungsbeschluss"),
             _Q_JAHR2024,
+            ChapterSource("sport2025", ksinr=4389, title="Bedarf an Sporthallen, Präsentation"),
+            ChapterSource("verkehr2026", ksinr=4650, title="Stand des Mobilitätsplans, Präsentation"),
             ChapterSource("bus", url=_PM_BUS, label="Stadt Oldenburg · 12.12.2024",
                           title="VWG steuert ab 15. Dezember den Fliegerhorst an"),
         ),
@@ -563,7 +568,8 @@ _KAPITEL = (
             ChapterPart("Das Sanierungsgebiet", (
                 "Seit 2019 ist der Kern des Geländes Sanierungsgebiet, rund 78 Hektar.[[sanierung]] Damit "
                 "zahlen Bund und Land einen Teil der Kosten.[[frist]] Der Rat verlängerte die Frist im September 2024 "
-                "einstimmig[[rat0924:22]] von 2027 auf Ende 2032.[[frist]] Wer dort ein Grundstück hat, "
+                "einstimmig[[rat0924:22]] von 2027 auf Ende 2032.[[frist]] Bis Ende 2024 waren rund "
+                "14,5 Mio. € ausgegeben und 6,55 Mio. € Fördergeld abgerufen.[[stand2025:59]] Wer dort ein Grundstück hat, "
                 "zahlt der Stadt einen Ausgleich, wenn der Boden durch die Sanierung wertvoller wird. "
                 "Neubauten und die Suche nach Munition werden nicht gefördert.[[sachstand]]"
             )),
@@ -586,6 +592,7 @@ _KAPITEL = (
             ChapterSource("sanierung", _M_SANIERUNG),
             ChapterSource("rat0924", ksinr=4297, title="Verlängerung der Sanierungsfrist, Beschluss"),
             ChapterSource("frist", _M_FRIST),
+            ChapterSource("stand2025", ksinr=4477, title="Stand der Sanierungsgebiete, Präsentation"),
             _Q_SACHSTAND,
             ChapterSource("kofi", _M_KOFI, document_id=_D_GEBAEUDE, title="Zustand der alten Gebäude"),
             ChapterSource("posten", _M_KOFI, document_id=_D_KOFI,

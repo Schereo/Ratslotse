@@ -326,20 +326,22 @@ _KAPITEL = (
             ChapterPart("Was der Titel ändert", (
                 "Mehr Geld bringt der Titel nicht, aber Ansehen und Vorteile bei der Suche nach "
                 "Fachkräften.[[uni]] Die Universität bekommt mehr Einfluss: Dekanin oder Dekan der Medizin "
-                "gehören dann zum Vorstand,[[satzung:6]] Präsidentin oder Präsident der Universität zum "
+                "gehören dann zum Vorstand[[satzung:6]] und können Beschlüsse verhindern, die Forschung und Lehre "
+                "wesentlich betreffen.[[satzung:7]] Präsidentin oder Präsident der Universität kommen in den "
                 "Verwaltungsrat.[[satzung:8]] Es bleibt ein Krankenhaus der Stadt. Über eine Übernahme durch "
                 "das Land gab es bisher keine konkreten Gespräche.[[antworten:10]]"
             )),
             ChapterPart("Stand des Antrags", (
                 "Der Rat stimmte am 30.06.2025 einstimmig zu.[[rat2025:26]] Der Antrag ging im Mai 2026 an das "
                 "Land. Fachleute haben ihn bewertet, am 25.11.2026 bereitete das Ministerium den Bescheid "
-                "vor.[[antworten:10]] Forschung und Lehre machte das Klinikum lange ohne Bezahlung,[[uni]] "
-                "2026 zahlt das Land dafür 6,3 Mio. €.[[antworten:9]]"
+                "vor.[[antworten:10]] Forschung und Lehre machte das Klinikum lange ohne Bezahlung.[[uni]] "
+                "2024 bekam es einmalig 3,1 Mio. €,[[afb2025:29]] 2026 zahlt das Land dafür 6,3 Mio. €.[[antworten:9]]"
             )),
         ),
         sources=(
             _Q_UNI, _Q_ANTWORTEN, _Q_SATZUNG,
             ChapterSource("rat2025", ksinr=4499, title="Entwicklung der Universitätsmedizin, Beschluss"),
+            ChapterSource("afb2025", ksinr=4552, title="Entwicklung der Universitätsmedizin, Präsentation"),
         ),
     ),
     Chapter(

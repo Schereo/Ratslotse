@@ -6103,6 +6103,28 @@
    "gliederung": []
   },
   {
+   "document_id": 287464,
+   "titel": "Lageplan Ersatzpflanzungen (Baufeld Fliegerhorst)",
+   "art": "Lageplan",
+   "urheber": "Stadt Oldenburg",
+   "stand": "2025",
+   "seiten": 1,
+   "gelesen": 1,
+   "doppelt": 0,
+   "vorlagen": [
+    "25/0030"
+   ],
+   "worum": "Lageplan (Maßstab 1:3.000, 22.01.2025) mit drei markierten Flächen für Ersatzpflanzungen südlich und südwestlich der Hallensichel.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Lageplan Ersatzpflanzungen (defekt kodierte Textschicht)",
+     "inhalt": "Lageplan (Maßstab 1:3.000, 22.01.2025) mit drei markierten Flächen für Ersatzpflanzungen südlich und südwestlich der Hallensichel."
+    }
+   ]
+  },
+  {
    "document_id": 289277,
    "titel": "Anfrage - Heuschreckengutachten zum Bebauungsplan N-777 G",
    "art": "Anfrage",
@@ -6183,6 +6205,28 @@
    ],
    "worum": "Anlage zur Berichtsvorlage 25/0449/1 (Weiteres Vorgehen Fliegerhorst, Ratssitzung vom 25.08.2025). Laut Titel handelt es sich um einen Lageplan der ehemaligen Schießbahn auf dem Fliegerhorst.",
    "gliederung": []
+  },
+  {
+   "document_id": 295047,
+   "titel": "Lageplan Los 14 (Bebauungsplan N-777 E)",
+   "art": "Lageplan",
+   "urheber": "Stadt Oldenburg, Amt für Wirtschaftsförderung",
+   "stand": "2025",
+   "seiten": 1,
+   "gelesen": 1,
+   "doppelt": 0,
+   "vorlagen": [
+    "25/0506"
+   ],
+   "worum": "Lageplan (Maßstab 1:1.000, 05.08.2025): Los 14 ist das Flurstück 114/30 an der Anna-Schwarz-Straße.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Lageplan Los 14 (defekt kodierte Textschicht)",
+     "inhalt": "Lageplan (Maßstab 1:1.000, 05.08.2025): Los 14 ist das Flurstück 114/30 an der Anna-Schwarz-Straße."
+    }
+   ]
   },
   {
    "document_id": 298403,
@@ -6456,6 +6500,40 @@
    "ergebnis": "einstimmig beschlossen (CDU-Änderungsantrag zurückgezogen)"
   },
   {
+   "ksinr": 4651,
+   "top": "4",
+   "punkt": "Ö 4",
+   "seite": 4,
+   "datum": "2026-05-11",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Einwohnerfragestunde: Geplantes Logistikzentrum und Verkehr im autoarmen Quartier Helleheide",
+   "beitraege": 16,
+   "worum": "Im Fliegerhorst-Teil der Einwohnerfragestunde im Verkehrsausschuss fragte ein Einwohner, ob ein geplantes Logistikzentrum und dessen Verkehr dem Konzept des autoarmen Quartiers Helleheide widersprechen.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Verwies zunächst auf nichtöffentliche Beratungen, betonte dann die planungsrechtliche Prüfung nach Bebauungsplan, ging von Zulässigkeit aus und stellte klar, Helleheide sei ein autoarmes, kein autofreies Quartier."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Teilten Sorgen nach Presseberichten, stuften ein Logistikzentrum persönlich als störendes Gewerbe im eingeschränkten Gewerbegebiet ein und verwiesen auf den Schutz des Schulbetriebs im Bebauungsplan."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Erinnerte an Aussagen aus dem Wirtschaftsausschuss, wonach die Entlastungsstraße auch das Gewerbegebiet erschließen solle, und forderte, den verkehrsberuhigten Charakter dennoch zu berücksichtigen."
+    },
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Betonte, öffentlich in der Presse Berichtetes dürfe im Ausschuss angesprochen werden, und wies darauf hin, dass der Verkehr zum Logistikzentrum ohne Entlastungsstraße direkt an der Grundschule vorbeiführe."
+    },
+    {
+     "fraktion": "VCD Regionalverband Oldenburg e.V.",
+     "satz": "Kritisierte die nichtöffentliche Behandlung des Immobilienverkaufs für das Paketverteilzentrum gegenüber der Grundschule und verwies auf die nötige Beteiligung der Straßenverkehrsbehörde beim Bauantrag."
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
    "ksinr": 4687,
    "top": "6.3",
    "punkt": "Ö 6.3",
@@ -6534,6 +6612,40 @@
     }
    ],
    "ergebnis": "Änderungsantrag Grüne abgelehnt (6 Gegenstimmen); Satzungsbeschluss B-Plan N-777 G mehrheitlich bei 5 Gegenstimmen empfohlen"
+  },
+  {
+   "ksinr": 4628,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 4,
+   "datum": "2026-03-16",
+   "gremium": "Rat",
+   "titel": "Einwohnerfragestunde: Kosten, Zeitplan und Landschaftsschutz zur Fliegerhorststraße",
+   "beitraege": 20,
+   "worum": "Im Fliegerhorst-Teil der Einwohnerfragestunde im Rat beantworteten Verwaltung und Fraktionen Fragen zu Kosten, Fördermitteln, Bauzeitplan von N-777 G sowie zum Landschaftsschutzgebiet Heidbrook.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Nannte Kosten von 15,5 Mio. Euro (9,3 Mio. Euro förderfähig, Rückzahlungsrisiko bei Verzicht) und Baubeginn frühestens 2028/2029; sah keinen Widerspruch zum Landschaftsschutzgebiet Heidbrook und sprach von einem Kompromiss."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Kritisierten Biotopschäden und Kostenrisiken, kündigten ein Votum für ein Baummoratorium an, wollten ein einheitliches Naturschutzgebiet und schlugen statt der Straße die Anpassung der Kreuzung Alexanderstraße/Brookweg vor."
+    },
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Lehnte die Entlastungsstraße wegen veralteter Verkehrszahlen, der Haushaltslage, unsicherer Kostenentwicklung und fehlenden Gewerbes ab und betonte, ein Landschaftsschutzgebiet räume das Baurecht nicht aus."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Verwies auf den politischen Mehrheitsbeschluss von 2019 für die Straße und erklärte, es werde nur ein Verfahrensfehler geheilt, sodass keine neue Grundsatzdebatte nötig sei."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Wies die Vorstellung zurück, die Straße werde irgendwo in der Landschaft geplant, und betonte, sie solle die Menschen in Oldenburg entlasten."
+    }
+   ],
+   "ergebnis": "beantwortet"
   },
   {
    "ksinr": 4657,
@@ -6802,6 +6914,48 @@
    "ergebnis": "zur Kenntnis genommen"
   },
   {
+   "ksinr": 4389,
+   "top": "7",
+   "punkt": "Ö 7",
+   "seite": 8,
+   "datum": "2025-11-12",
+   "gremium": "Sportausschuss",
+   "titel": "Sporthallenbedarfe: Dreifeldhalle auf dem Fliegerhorst im Vergleich zum Stadtwesten",
+   "beitraege": 27,
+   "worum": "Der Stadtsportbund stellte im Sportausschuss die Vereinsbedarfe für Sporthallen vor und unterstützte eine Dreifeldhalle auf dem Fliegerhorst; die Verwaltung stellte dem den hohen Schulsportbedarf im Stadtwesten gegenüber.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Sah sich bestätigt, forderte eine Dreifeldhalle auf dem Fliegerhorst statt einer zu teuren Erweiterungs-Einfeldhalle und erwartete noch in der Wahlperiode einen konkreten Vorschlag für Eversten und Fliegerhorst."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Erinnerte an ihren Antrag für eine Dreifeldhalle auf dem Fliegerhorst, lehnte eine für Handball ungeeignete Zweifeldhalle ab, bat um Darstellung der Schulbedarfe und regte einen Strategieplan an."
+    },
+    {
+     "fraktion": "BSW",
+     "satz": "Konnte Argumente für eine Dreifeldhalle nachvollziehen, regte aber auch die Prüfung einer Zweifeldhalle auf dem Fliegerhorst an und bat um Offenlegung verwaltungsinterner Hallenüberlegungen."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Befürworteten eindeutig eine Dreifeldhalle statt einer für Handball ungeeigneten Zweifeldhalle, regten die Prüfung der EWE-Fläche am Hauptbahnhof an und wollten vereinseigene Hallenbauten unterstützen."
+    },
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Unterstützte den Bau einer Dreifeldhalle auf dem Fliegerhorst ausdrücklich und forderte Mittel im Haushalt 2026 für zwei neue Hallen und die Sanierung einer bestehenden Halle."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Fragte angesichts der breiten Zustimmung zu einer Dreifeldhalle nach dem weiteren Vorgehen und dem Start konkreter Planungen."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Bezifferte das Schulsportdefizit im Stadtwesten auf rund 40 Wochenstunden gegenüber einer Grundschul-Einfeldhalle auf dem Fliegerhorst, verneinte Förderfähigkeit eines Fliegerhorst-Neubaus und kündigte für das Folgejahr ein Konzept an."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
    "ksinr": 4469,
    "top": "7",
    "punkt": "Ö 7",
@@ -6827,6 +6981,78 @@
     {
      "fraktion": "CDU",
      "satz": "Sie mahnte zur Vorsicht vor Fehlablagerungen und äußerte die Hoffnung auf saubere Behälterstandorte."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4388,
+   "top": "4",
+   "punkt": "Ö 4",
+   "seite": 3,
+   "datum": "2025-09-10",
+   "gremium": "Sportausschuss",
+   "titel": "Einwohnerfragestunde: Sporthallenplanung Brandsweg und Dreifeldhalle auf dem Fliegerhorst",
+   "beitraege": 27,
+   "worum": "Im Fliegerhorst-Teil der Einwohnerfragestunde des Sportausschusses berieten Fraktionen, Verwaltung und Stadtsportbund über den Bedarf an einer Dreifeldhalle auf dem Fliegerhorst neben der Halle am Brandsweg.",
+   "positionen": [
+    {
+     "fraktion": "FDP",
+     "satz": "Fragte, ob die Sanierungsplanungen am Brandsweg parallel zum möglichen Neubau einer Dreifeldhalle am Schulzentrum Eversten weiterlaufen, und bat um ein konkretes Zeitfenster."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Verwies auf die schriftliche Antwort, nannte 2029 als Förderfrist, betonte den hohen Hallenbedarf im Stadtwesten und hielt eine spätere Aufstockung sowie Ertüchtigung am Brandsweg für denkbar."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Erwog trotz schulpolitisch ausreichender Einfeldhalle eine Dreifeldhalle auf dem Fliegerhorst wegen des wachsenden Stadtteils und der höheren Wirtschaftlichkeit eines größeren Neubaus."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Sprachen sich angesichts des eindeutig nachgewiesenen Bedarfs für eine weitere Dreifeldhalle auf dem ehemaligen Fliegerhorst aus und fragten nach der Finanzierung der Brandsweghalle."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Forderte dringend eine Dreifeldhalle auf dem Fliegerhorst und lehnte eine zunächst nur einfache Einfeldhalle mit späterer Erweiterung als zu langwierig ab."
+    },
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Begrüßte die Aussagen zur Dreifeldhalle auf dem Fliegerhorst, forderte ihre Betrachtung unabhängig vom Schulbau und verlangte deutlich kürzere Sanierungszeiten."
+    },
+    {
+     "fraktion": "BSW",
+     "satz": "Sah den zusätzlichen Bedarf an Hallenzeiten als unstrittig an und bat die Verwaltung um eine transparente Übersicht verschiedener Standortalternativen."
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
+   "ksinr": 4400,
+   "top": "6",
+   "punkt": "Ö 6",
+   "seite": 3,
+   "datum": "2025-09-04",
+   "gremium": "Betriebsausschuss Eigenbetrieb Gebäudewirtschaft und Hochbau",
+   "titel": "Finanz- und Leistungsbericht EGH: Einfeld- oder Dreifeldsporthalle auf dem Fliegerhorst",
+   "beitraege": 21,
+   "worum": "Im Fliegerhorst-Teil des Finanz- und Leistungsberichts des Eigenbetriebs Gebäudewirtschaft und Hochbau debattierten Ausschuss und Verwaltung über den Bau einer Einfeld- oder Dreifeldsporthalle auf dem Fliegerhorst.",
+   "positionen": [
+    {
+     "fraktion": "CDU",
+     "satz": "Betonte die politische Präferenz für eine Dreifeldhalle auf dem Fliegerhorst, bat um einen Sachstand und unterstrich den absehbaren Bevölkerungszuwachs vor Ort."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Schlug zunächst eine modular erweiterbare Einfeldhalle vor, verwies auf geringeren Schulsport vor Ort und Alternativen im Stadtwesten und verwies die Bedarfsdefinition an den Sportausschuss."
+    },
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Verwies auf den ständigen Bedarf an Hallenzeiten, regte den möglicherweise kostengünstigeren Direktbau einer Dreifeldhalle an und bat, dies im Sportausschuss aufzugreifen."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Baten darum, für die Bedarfsbemessung die Abfrageergebnisse der Sportvereine abzuwarten, und hielten eine Dreifeldhalle auf dem Fliegerhorst ebenfalls für sinnvoll."
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -7050,6 +7276,24 @@
    "ergebnis": "zur Kenntnis genommen"
   },
   {
+   "ksinr": 4417,
+   "top": "",
+   "punkt": "",
+   "seite": 8,
+   "datum": "2025-06-23",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Aktualisierung des Verkehrsgutachtens für den Bereich Fliegerhorst (SHP Ingenieure)",
+   "beitraege": 1,
+   "worum": "Der Verkehrsgutachter von SHP Ingenieure stellte im Verkehrsausschuss die aktualisierte Untersuchung für den Bereich Fliegerhorst mit rund 1.100 Wohneinheiten und etwa 7.700 täglichen Kfz-Fahrten vor.",
+   "positionen": [
+    {
+     "fraktion": "SHP Ingenieure",
+     "satz": "Prognostizierte etwa 7.700 tägliche Kfz-Fahrten bei überwiegend Qualitätsstufe D, sah keine veränderte Bewertung der Varianten 4, 5 und 5a und betonte die Entschärfung durch beidseitige Anbindungen."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
    "ksinr": 4439,
    "top": "5",
    "punkt": "Ö 5",
@@ -7118,6 +7362,52 @@
    "ergebnis": "zur Kenntnis genommen"
   },
   {
+   "ksinr": 4496,
+   "top": "13.5",
+   "punkt": "Ö 13.5",
+   "seite": 12,
+   "datum": "2025-05-26",
+   "gremium": "Rat",
+   "titel": "Sondermüll- und Korruptionsverdacht am ehemaligen Schießstand auf dem Fliegerhorst",
+   "beitraege": 12,
+   "worum": "Der Rat debattierte über die Rolle der Verwaltung, die Kommunikation mit den Gremien und den Umgang mit dem Verdacht auf illegale Abfallentsorgung und Korruption am ehemaligen Schießstand auf dem Fliegerhorst.",
+   "positionen": [
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Forderte gesetzlichen Hinweisgeberschutz, eine umfassende Revision mit Fehlerkultur sowie die Herausgabe der Grundwassergutachten an die Ratsmitglieder."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Nannten den Verdacht auf illegale Entsorgung und Korruption einen Skandal, forderten Hinweisgeberschutz und Aufklärung, verwiesen auf frühere Probegrabungs-Anträge und kritisierten die Kommunikation des Oberbürgermeisters."
+    },
+    {
+     "fraktion": "BSW",
+     "satz": "Kritisierte die Behauptung der Verwaltung trotz selbstbelastender Zeugenaussagen, belasteter Boden sei zur Kostensenkung mit unbelastetem Material vermischt worden, und forderte dringende Aufarbeitung."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Forderte Aufklärung, Transparenz, das Gutachten der Staatsanwaltschaft sowie weitere Beratungen in den Fachausschüssen und verständliche Information der Öffentlichkeit."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Wies Vorwürfe zum Hinweisgeberschutz zurück, erläuterte das mit Bodenschutzbehörden abgestimmte Sicherungsbauwerk am Schießstand, meldete vier unauffällige Grundwasserproben und verwies auf das ausstehende Gutachten."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Wollte das Gutachten der Staatsanwaltschaft abwarten, forderte danach nötige Maßnahmen sowie Transparenz für die Öffentlichkeit und stimmte den Anträgen zu."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Verwies auf eine gute Präsentation der Bodenschutzbehörde, wollte die Ergebnisse der Staatsanwaltschaft abwarten und kritisierte die mangelhafte Krisenkommunikation."
+    },
+    {
+     "fraktion": "Volt",
+     "satz": "Kritisierte fehlerhafte Auskünfte an Ratsmitglieder im September 2024 sowie weitere Aufträge an verdächtige Unternehmen und forderte besseren Hinweisgeberschutz."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
    "ksinr": 4494,
    "top": "8.2",
    "punkt": "Ö 8.2",
@@ -7142,6 +7432,24 @@
     }
    ],
    "ergebnis": "als behandelt gelten lassen"
+  },
+  {
+   "ksinr": 4468,
+   "top": "11",
+   "punkt": "Ö 11",
+   "seite": 4,
+   "datum": "2025-05-22",
+   "gremium": "Betriebsausschuss Abfallwirtschaftsbetrieb",
+   "titel": "Vorstellung des Unterflurbehältersystems im Quartier Helleheide am Fliegerhorst",
+   "beitraege": 1,
+   "worum": "Unter Anfragen und Anregungen stellte der Abfallwirtschaftsbetrieb im Betriebsausschuss das Unterflursystem im Quartier Helleheide am Fliegerhorst anhand einer Präsentation vor.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Stellte das Unterflursystem im Quartier Helleheide am Fliegerhorst anhand einer Präsentation vor und kündigte weitere Berichte dazu an."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
   },
   {
    "ksinr": 4415,
@@ -7204,6 +7512,28 @@
    "ergebnis": "zur Kenntnis genommen"
   },
   {
+   "ksinr": 4409,
+   "top": "17",
+   "punkt": "Ö 17",
+   "seite": 15,
+   "datum": "2025-03-24",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Anregung zur Vorstellung des Gutachtens zur Entlastungsstraße Fliegerhorst",
+   "beitraege": 2,
+   "worum": "Unter Anfragen und Anregungen regte der VCD im Verkehrsausschuss an, auch dort das Gutachten zur Entlastungsstraße Fliegerhorst vorzustellen; die CDU verwies auf den reinen Auslegungsbeschluss.",
+   "positionen": [
+    {
+     "fraktion": "VCD",
+     "satz": "Regte an, das Gutachten zur Entlastungsstraße Fliegerhorst auch im Verkehrsausschuss vorzustellen."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Erklärte, im Finanzausschuss sei nur über den Auslegungsbeschluss beraten worden, der zunächst keine verkehrlichen Belange betreffe."
+    }
+   ],
+   "ergebnis": "beraten, kein Beschluss"
+  },
+  {
    "ksinr": 4473,
    "top": "7",
    "punkt": "Ö 7",
@@ -7248,6 +7578,28 @@
     }
    ],
    "ergebnis": "Änderungsantrag Grüne mehrheitlich abgelehnt (6 Gegenstimmen, 1 Enthaltung); erneute Veröffentlichung B-Plan N-777 G mehrheitlich beschlossen bei 5 Gegenstimmen"
+  },
+  {
+   "ksinr": 4473,
+   "top": "12",
+   "punkt": "Ö 12",
+   "seite": 21,
+   "datum": "2025-03-20",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "Leerstand und Sanierung der Englischen Siedlung auf dem Fliegerhorst",
+   "beitraege": 3,
+   "worum": "Nach einem Hinweis von Bündnis 90/Die Grünen auf Leerstände in der Englischen Siedlung auf dem Fliegerhorst berichtete die Verwaltung über das Sanierungskonzept der BImA für 13 Wohnungen.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Berichteten im Stadtplanungsausschuss über den Leerstand in der Englischen Siedlung auf dem Fliegerhorst-Gelände."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Verwies auf das Sanierungskonzept der BImA und teilte per Protokollnotiz mit, dass 13 leerstehende Wohnungen bis Herbst 2026 innen umfassend saniert und erst danach wieder vermietet werden."
+    }
+   ],
+   "ergebnis": "beantwortet"
   },
   {
    "ksinr": 4473,
@@ -7324,6 +7676,46 @@
    "ergebnis": "zur Kenntnis genommen"
   },
   {
+   "ksinr": 4452,
+   "top": "9",
+   "punkt": "Ö 9",
+   "seite": 8,
+   "datum": "2025-03-03",
+   "gremium": "Ausschuss für Wirtschaftsförderung, Digitalisierung und internationale Zusammenarbeit",
+   "titel": "Ermittlungsverfahren nach Hausdurchsuchung am Fliegerhorst und Grundwassermonitoring",
+   "beitraege": 1,
+   "worum": "Auf Nachfrage von Bündnis 90/Die Grünen informierte die Verwaltung im Wirtschaftsausschuss über das Ermittlungsverfahren am Fliegerhorst und kündigte ein Grundwassermonitoring für das Frühjahr an.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Fragten nach dem Ergebnis der Untersuchung zur Hausdurchsuchung am Fliegerhorst und danach, welche Schlüsse die Verwaltung daraus ziehe."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Stellte klar, die Ermittlungen richteten sich gegen drei Personen und nicht gegen die Stadt, erwartete ein Ergebnis in rund 14 Tagen und kündigte ein Grundwassermonitoring für das Frühjahr an."
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
+   "ksinr": 4403,
+   "top": "10",
+   "punkt": "Ö 10",
+   "seite": 16,
+   "datum": "2025-02-17",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Termin zur erneuten Veröffentlichung von Bebauungsplan N-777 G (Fliegerhorststraße)",
+   "beitraege": 1,
+   "worum": "Per Protokollnotiz im Verkehrsausschuss nannte die Verwaltung den Zeitplan für die erneute Veröffentlichung des Bebauungsplanentwurfs N-777 G zur Entlastungsstraße Fliegerhorst.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Kündigte per Protokollnotiz die Beratung über die erneute Veröffentlichung von Bebauungsplan N-777 G für den 20. März 2025 im Stadtplanungsausschuss und den Beschluss im Verwaltungsausschuss am 24. März an."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
    "ksinr": 4434,
    "top": "10.1",
    "punkt": "Ö 10.1",
@@ -7361,6 +7753,58 @@
     {
      "fraktion": "Verwaltung",
      "satz": "Sie begründete die Fällung von 87 Bäumen mit 250-kg-Blindgängern in vier bis fünf Metern Tiefe, benannte Ausgleichsflächen (5.000 m² Schießbahn, 1,15 ha Ökokonto) und kündigte einen Masterplan Fliegerhorst 2.0 an; interne Fledermausgutachten würden nicht veröffentlicht."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4481,
+   "top": "9",
+   "punkt": "Ö 9",
+   "seite": 5,
+   "datum": "2025-01-20",
+   "gremium": "Ausschuss für Allgemeine Angelegenheiten",
+   "titel": "Kündigung von Sheltern und Weideflächen einer Schäferei auf dem Fliegerhorst",
+   "beitraege": 1,
+   "worum": "Unter Anfragen und Anregungen bat Bündnis 90/Die Grünen im Allgemeinen Ausschuss um Auskunft zur Kündigung von Sheltern und Weideflächen einer Schäferei auf dem Fliegerhorst.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Berichteten über die städtische Kündigung von fünf Sheltern und Weideflächen auf dem Fliegerhorstgelände und baten um weitere Informationen."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Erklärte, Pachtverträge des Schäfers auf dem Fliegerhorst seien zum 31. Dezember ausgelaufen und weitere Flächen aus Naturschutzgründen gekündigt worden."
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
+   "ksinr": 4329,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 5,
+   "datum": "2024-12-11",
+   "gremium": "Sportausschuss",
+   "titel": "Skatehalle Oldenburg: Erweiterungspläne von Backyard e.V. und Synergien am Fliegerhorst",
+   "beitraege": 14,
+   "worum": "Der Verein Backyard e.V. stellte im Sportausschuss Pläne für eine 9,9 Mio. Euro teure Erweiterung der Skatehalle vor und regte Synergien mit der geplanten Sporthalle und Grundschule auf dem Fliegerhorst an.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Würdigte die Vereinsarbeit und erklärte, die Erweiterungspläne sowie mögliche Synergien mit den Sportstätten auf dem Fliegerhorst müssten nun in den Fraktionen beraten werden."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Fragten nach Schulkooperationen, Grundschul-Synergien auf dem Fliegerhorst, Zeitplan und Folgen für Standort und Baugenehmigung, verwiesen auf 30 Prozent Förderquote und forderten rasche Gespräche."
+    },
+    {
+     "fraktion": "BSW",
+     "satz": "Lobte die Entwicklung des Vereins und fragte, ob der Kostenschätzung von 9,9 Mio. Euro konkrete Berechnungen von Architekten zugrunde liegen."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Erläuterte, dass auf Basis einer Schätzung von 2,5 Mio. Euro (2020) ein Zuschuss von 750.000 Euro vorgesehen war und für 2026 erneut als Verpflichtungsermächtigung angemeldet sei."
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -7542,6 +7986,40 @@
     }
    ],
    "ergebnis": "als behandelt gelten lassen"
+  },
+  {
+   "ksinr": 4297,
+   "top": "15.7",
+   "punkt": "Ö 15.7",
+   "seite": 27,
+   "datum": "2024-09-30",
+   "gremium": "Rat",
+   "titel": "Antrag auf Probebohrungen am ehemaligen Schießstand auf dem Fliegerhorst",
+   "beitraege": 5,
+   "worum": "Der Rat debattierte über einen Antrag von Bündnis 90/Die Grünen für Probebohrungen auf dem ehemaligen Schießstand auf dem Fliegerhorst; abgestimmt wurde nicht, weil der Verwaltungsausschuss den Punkt verwiesen hatte.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Forderten Probebohrungen am ehemaligen Schießstand wegen des Verdachts auf Giftstoffe und nicht erfasste Abfälle und kritisierten, dass die Verwaltung eine im April angekündigte Probegrabung verworfen hatte."
+    },
+    {
+     "fraktion": "Fraktion Bündnis Vernunft und Gerechtigkeit Oldenburg",
+     "satz": "Kritisierte die kurzfristig vorgelegte Tischvorlage der Verwaltung und hielt eine Beschlussfassung an diesem Tag deshalb nicht für sinnvoll."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Unterstützte die Verweisung in die Fachausschüsse, warnte vor Panik im Stadtteil und verwies darauf, dass der Kampfmittelräumdienst Bohrungen dort für sehr risikoreich halte."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Hielt die Diskussion im Rat nach der Verweisung durch den Verwaltungsausschuss für nicht förderlich und verunsichernd und plädierte dafür, die Fachausschüsse abzuwarten."
+    },
+    {
+     "fraktion": "Parteilos",
+     "satz": "Widersprach der Darstellung eines sicheren Geländes mit Verweis auf einen ungeschützten Granatenfund und konnte die Einwände gegen bereits vorbereitete Probebohrungen nicht nachvollziehen."
+    }
+   ],
+   "ergebnis": "in Fachausschüsse (ASUK und AWiFö) verwiesen"
   },
   {
    "ksinr": 4233,
@@ -7812,6 +8290,44 @@
    "ergebnis": "zur Kenntnis genommen"
   },
   {
+   "ksinr": 4230,
+   "top": "12",
+   "punkt": "Ö 12",
+   "seite": 9,
+   "datum": "2024-05-16",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "OVG-Urteil zu N-777 G, Übergangslösung Quartiersgarage und Flächenverkauf Fliegerhorst",
+   "beitraege": 6,
+   "worum": "Unter Anfragen und Anregungen erläuterte die Verwaltung im Stadtplanungsausschuss das OVG-Urteil zur Unwirksamkeit des Bebauungsplans N-777 G, eine Übergangslösung für Stellplätze sowie Fragen zum Flächenverkauf.",
+   "positionen": [
+    {
+     "fraktion": "Fraktion Bündnis Vernunft und Gerechtigkeit Oldenburg",
+     "satz": "Fragte nach einer Übergangslösung zum Parken für Anwohnende bis zur Fertigstellung der Quartiersgarage auf dem Fliegerhorst."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Betonte, dass den betroffenen Familien schnellstmöglich eine Übergangslösung für das Parken in Aussicht gestellt werden müsse."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Berichtete vom Urteil des OVG Lüneburg zur formellen Unwirksamkeit von N-777 G und fragte nach Plänen der Verwaltung zur Heilung der Fehler."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Fragten nach näheren Angaben zu den einzelnen vom Oberverwaltungsgericht gerügten Fehlern im Bebauungsplan N-777 G."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Fragte, ob der Verkauf der Flächen des ehemaligen Fliegerhorsts wie geplant verlaufe, und äußerte den Eindruck großer Zurückhaltung bei Bauherren und Investoren."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Bestätigte drei formelle Fehler laut OVG-Urteil (GFZ 2,4, Einzelhandel, Betriebsgröße), kündigte Überarbeitung und erneute Auslegung nach den Sommerferien sowie eine Stellplatz-Übergangslösung an."
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
    "ksinr": 4237,
    "top": "7",
    "punkt": "Ö 7",
@@ -7922,6 +8438,32 @@
    "ergebnis": "zur Kenntnis genommen"
   },
   {
+   "ksinr": 4227,
+   "top": "19",
+   "punkt": "Ö 19",
+   "seite": 20,
+   "datum": "2024-04-22",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Zusage zur Behandlung der Chronologie zur Fliegerhorststraße in der nächsten Sitzung",
+   "beitraege": 4,
+   "worum": "Im Verkehrsausschuss sagten Verwaltung und Ausschussmitglieder ab, dass die Chronologie zur Fliegerhorststraße und offene Fraktionsfragen in der nächsten Sitzung behandelt werden.",
+   "positionen": [
+    {
+     "fraktion": "Grundmandat",
+     "satz": "Fragte nach, wann die Chronologie zur Fliegerhorststraße auf die Tagesordnung des Verkehrsausschusses aufgenommen wird."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Baten darum, in der nächsten Sitzung auch die vorab eingereichten Fragen ihrer Fraktion zur Fliegerhorststraße zu beantworten."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Sagte zu, die Chronologie zur Fliegerhorststraße in der nächsten Sitzung zu behandeln und die per Fraktionsschreiben beantworteten Fragen der Grünen dort ergänzend nochmals aufzugreifen."
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
    "ksinr": 4293,
    "top": "16.2",
    "punkt": "Ö 16.2",
@@ -7972,6 +8514,28 @@
     }
    ],
    "ergebnis": "einstimmig beschlossen"
+  },
+  {
+   "ksinr": 4335,
+   "top": "7",
+   "punkt": "Ö 7",
+   "seite": 11,
+   "datum": "2024-04-03",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Nachfrage zum Termin der Chronologie zur Entlastungsstraße Fliegerhorst",
+   "beitraege": 2,
+   "worum": "Unter Anfragen und Anregungen fragte ein Ausschussmitglied im Verkehrsausschuss nach dem Termin für die angekündigte Chronologie zur Entlastungsstraße Fliegerhorst.",
+   "positionen": [
+    {
+     "fraktion": "Grundmandat",
+     "satz": "Erkundigte sich, ob die Chronologie zur Entlastungsstraße Fliegerhorst in der nächsten Sitzung des Verkehrsausschusses vorgestellt wird."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Antwortete, sie könne die Vorstellung der Chronologie zur Entlastungsstraße Fliegerhorst in der nächsten Sitzung noch nicht final zusagen."
+    }
+   ],
+   "ergebnis": "beantwortet"
   },
   {
    "ksinr": 4196,
@@ -8072,6 +8636,82 @@
    "ergebnis": "einstimmig beschlossen"
   },
   {
+   "ksinr": 4226,
+   "top": "10.4",
+   "punkt": "Ö 10.4",
+   "seite": 14,
+   "datum": "2024-02-19",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Positionierung zur Leistungsfähigkeitsuntersuchung Alexanderstraße und Nullvariante",
+   "beitraege": 11,
+   "worum": "Im Verkehrsausschuss stritten VCD, Fraktionen und Verwaltung über die Bewertung der Nullvariante ohne Entlastungsstraße Fliegerhorst, Verkehrsqualitäten und mögliche Folgen eines Verzichts.",
+   "positionen": [
+    {
+     "fraktion": "VCD-Kreisverband Oldenburg Stadt und Land e.V.",
+     "satz": "Sah starke Indizien für die Machbarkeit der Nullvariante ohne Entlastungsstraße und schlug eine Rechtsabbiegespur mit Ampelsteuerung am Brookweg vor."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Betonte den Bedarf weitergehender Untersuchungen zur Nullvariante, bot an, Folgen eines Verzichts auf die Straße darzustellen, und erwartete drei bis fünf Monate nach dem 15. Mai ein Gerichtsergebnis."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Forderten genauere Prüfungen wegen veränderter Rahmenbedingungen sowie der Finanz-, Klima- und Naturfolgen und sahen die Chance, bei gleicher Verkehrsqualität auf die Straße zu verzichten."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Wandte gegen die Alternative ein, eine Abbiegespur am Brookweg greife ebenfalls in die Umwelt ein und füge dem Wald erheblichen Schaden zu."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Fragte beim Gutachter nach, ob die Qualitätsstufen E und F völligen Verkehrsstillstand oder etwa zweiminütige Staus bedeuteten."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Widersprach veränderten Rahmenbedingungen mit Verweis auf das bereits zuvor bestehende Klimaziel 2035 und erklärte, Menschen im Stadtnorden befürworteten die Fliegerhorststraße aus Sorge."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4226,
+   "top": "10.3",
+   "punkt": "Ö 10.3",
+   "seite": 4,
+   "datum": "2024-02-19",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Leistungsfähigkeitsuntersuchung Alexanderstraße und Gutachten zur Nullvariante Fliegerhorst",
+   "beitraege": 37,
+   "worum": "Im Verkehrsausschuss stellte das Büro SHP Ingenieure die Leistungsfähigkeitsuntersuchung Alexanderstraße von Februar 2022 vor; diskutiert wurden Verkehrsqualitäten, das im Mediationsverfahren erstellte Gutachten zur Nullvariante und offene Fragen.",
+   "positionen": [
+    {
+     "fraktion": "VCD-Kreisverband Oldenburg Stadt und Land e.V.",
+     "satz": "Brachte den Berichtsantrag ein, hielt Qualitätsstufe E bei sich auflösenden Staus für vertretbar, regte Ampelkoordinierung an und kritisierte die fehlende Makrosimulation sowie veraltete Modal-Split-Ansätze."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Fragte, ob der Umbau kritischer Knotenpunkte untersucht worden sei und warum kein positiver Einfluss durch den Wegfall des Bahnübergangs angenommen wurde."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Fragte nach dem Planungsstand des Bauabschnitts N-777 H sowie der Basis für Beschäftigtenzahlen im Gewerbe und betonte, der Beschluss sehe die Straße für das Gewerbegebiet vor."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Fragten nach Ausbaustufen und dem 2022 doch erstellten Gutachten zur Nullvariante, beklagten Ungereimtheiten sowie mangelnde Information durch die Verwaltung und kritisierten den Umgang mit Zweifeln."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Wünschte Antworten auf die offenen Einwohnerfragen, hinterfragte die politische Darstellung der Qualitätsstufen E und F und befürwortete die angekündigte Verfahrenschronologie."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Stellte per Protokollnotiz klar, N-777 H folge erst nach Entscheidung zu N-777 G und eine Beschäftigtenprognose sei nicht bekannt; sagte schriftliche Antworten zu und schlug eine Verfahrenschronologie vor."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
    "ksinr": 4228,
    "top": "16",
    "punkt": "Ö 16",
@@ -8150,6 +8790,24 @@
    "ergebnis": "einstimmig beschlossen"
   },
   {
+   "ksinr": 4194,
+   "top": "12",
+   "punkt": "Ö 12",
+   "seite": 14,
+   "datum": "2024-02-08",
+   "gremium": "Ausschuss für Stadtgrün, Umwelt und Klima",
+   "titel": "Kritik an der Verwaltungskommunikation zu Gutachten zur Fliegerhorststraße",
+   "beitraege": 1,
+   "worum": "Im Umweltausschuss wurde die Kommunikation der Verwaltung zu Gutachten zur Fliegerhorststraße kritisiert; die Verwaltung entschuldigte sich und nannte den 15. Mai als Anhörungstermin im Normenkontrollverfahren.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Entschuldigte sich für die missglückte Kommunikation, erklärte interne Irritationen zum im Normenkontrollverfahren erstellten Gutachten und nannte den 15. Mai als Termin der mündlichen Anhörung."
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
    "ksinr": 4301,
    "top": "13",
    "punkt": "Ö 13",
@@ -8223,6 +8881,24 @@
   },
   {
    "ksinr": 4026,
+   "top": "18",
+   "punkt": "Ö 18",
+   "seite": 0,
+   "datum": "2023-12-14",
+   "gremium": "Ausschuss für Stadtgrün, Umwelt und Klima",
+   "titel": "Absage des Anhörungstermins zur Entlastungsstraße Fliegerhorst im März 2024",
+   "beitraege": 1,
+   "worum": "Unter Anfragen und Anregungen informierte die Verwaltung im Umweltausschuss, dass die für den 7. März 2024 geplante Anhörung zur Entlastungsstraße Fliegerhorst abgesagt wurde.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Informierte über die Absage der für den 7. März 2024 geplanten Anhörung zur Entlastungsstraße wegen Abwesenheit der Gegenseite außerhalb Europas und das Warten auf einen neuen Termin."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4026,
    "top": "17.1",
    "punkt": "Ö 17.1",
    "seite": 12,
@@ -8292,6 +8968,24 @@
     }
    ],
    "ergebnis": "einstimmig vertagt"
+  },
+  {
+   "ksinr": 4138,
+   "top": "19",
+   "punkt": "",
+   "seite": 19,
+   "datum": "2023-12-12",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "Absage des Termins zur Entlastungsstraße Fliegerhorst im März 2024",
+   "beitraege": 1,
+   "worum": "Unter Verschiedenes teilte die Verwaltung im Stadtplanungsausschuss mit, dass der für den 7. März 2024 angesetzte Termin zur Entlastungsstraße wegen Abwesenheit der Gegenseite nicht stattfinden kann.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Informierte, dass der für den 7. März 2024 angesetzte Termin zur Entlastungsstraße wegen Abwesenheit der Gegenseite entfalle und über das weitere Verfahren später informiert werde."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
   },
   {
    "ksinr": 4066,
@@ -8390,6 +9084,28 @@
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4065,
+   "top": "12",
+   "punkt": "Ö 12",
+   "seite": 30,
+   "datum": "2023-11-20",
+   "gremium": "Verkehrsausschuss",
+   "titel": "ÖPNV-Anbindung des Fliegerhorst-Areals nach abgelehntem Förderantrag",
+   "beitraege": 1,
+   "worum": "Unter Anfragen und Anregungen erkundigte sich der VCD im Verkehrsausschuss, ob die ÖPNV-Anbindung des Fliegerhorst-Areals nach einem abgelehnten Förderantrag gefährdet sei.",
+   "positionen": [
+    {
+     "fraktion": "VCD-Kreisverband Oldenburg Stadt und Land e.V.",
+     "satz": "Fragte, ob die ÖPNV-Anbindung des Fliegerhorst-Areals durch die Ablehnung des gemeinsamen Förderantrags von Stadt und VWG gefährdet ist."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Erklärte, die ÖPNV-Anbindung des Fliegerhorsts sei nicht gefährdet und werde wie geplant umgesetzt, nun allein finanziert aus städtischen Mitteln."
+    }
+   ],
+   "ergebnis": "beantwortet"
   },
   {
    "ksinr": 4025,
@@ -8668,6 +9384,24 @@
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4019,
+   "top": "",
+   "punkt": "",
+   "seite": 4,
+   "datum": "2023-02-09",
+   "gremium": "Ausschuss für Stadtgrün, Umwelt und Klima",
+   "titel": "Einwohnerfragestunde: Baumfällungen, Kompensation und Baubegleitung auf dem Fliegerhorst",
+   "beitraege": 3,
+   "worum": "Eine Einwohnerin stellte im Umweltausschuss schriftliche Fragen und zwei Zusatzfragen zu Kompensationsmaßnahmen, Baumfällungen auch 100-jähriger Eichen und einer umweltfachlichen Baubegleitung auf dem Fliegerhorst.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Sagte sowohl für die schriftlich eingebrachten Einwohnerfragen als auch für die beiden Zusatzfragen zum Fliegerhorst eine schriftliche Beantwortung zu."
+    }
+   ],
+   "ergebnis": "schriftliche Beantwortung zugesagt"
   },
   {
    "ksinr": 4106,
@@ -9152,6 +9886,54 @@
    "ergebnis": "zur Kenntnis genommen"
   },
   {
+   "ksinr": 3697,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 3,
+   "datum": "2021-09-20",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Straßenplanung der GSG für das Quartier Helleheide auf dem Fliegerhorst",
+   "beitraege": 9,
+   "worum": "Vertreter der GSG Oldenburg stellten im Verkehrsausschuss die Straßenplanung für das Quartier Helleheide auf dem Fliegerhorst vor; der Ausschuss fragte nach Quartiersgarage, Barrierefreiheit und der Entlastungsstraße.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Fragte, ob die geplante Quartiersgarage im Quartier Helleheide ober- oder unterirdisch gebaut werden soll."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Fragte nach einer Paketstation, der Rad- und Fußverkehrsanbindung nach Dietrichsfeld, einem Alternativplan bei Ausfall der beklagten Entlastungsstraße und den Fertigstellungsterminen."
+    },
+    {
+     "fraktion": "Behindertenbeirat der Stadt Oldenburg",
+     "satz": "Erkundigte sich, ob die geplanten Verkehrsflächen und Müllsammelcontainer im Quartier Helleheide barrierefrei und für Rollstuhlfahrende nutzbar sind."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Wiesen darauf hin, dass ein Teil der Entlastungsstraße auf dem Fliegerhorst verläuft, gegen den keine Klageverfahren laufen."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 3604,
+   "top": "16.3",
+   "punkt": "",
+   "seite": 15,
+   "datum": "2021-06-17",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "Klageverfahren und Mediation zur Entlastungsstraße Fliegerhorst",
+   "beitraege": 1,
+   "worum": "Die Verwaltung informierte den Stadtplanungsausschuss über anstehende Klageverfahren zur Entlastungsstraße Fliegerhorst und die Bereitschaft aller Beteiligten zu einer Mediation.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Berichtete von anstehenden Klageverfahren zur Entlastungsstraße Fliegerhorst und erklärte, alle Beteiligten hätten ihre Teilnahme an einem Mediationsverfahren zugesagt."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
    "ksinr": 3591,
    "top": "13.1",
    "punkt": "Ö 13.1",
@@ -9345,6 +10127,44 @@
   },
   {
    "ksinr": 3489,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 6,
+   "datum": "2020-09-28",
+   "gremium": "Rat",
+   "titel": "Einwohnerfragestunde: Entlastungsstraße Fliegerhorst, Wohnungsbau und Amphibienschutz",
+   "beitraege": 27,
+   "worum": "Im Fliegerhorst-Teil der Einwohnerfragestunde stritten zwei Fragestellende, Verwaltung und Ratsfraktionen am Tag der Ratsentscheidung über Notwendigkeit, Verkehrswirkung und Naturverträglichkeit der Entlastungsstraße.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Begründete die Entlastungsstraße mit dem Anstieg auf rund 1.000 Wohneinheiten für ca. 2.500 Menschen und etwas Gewerbe, verwies auf 0,6 Stellplätze pro Wohnung und sprach von einem demokratischen Kompromiss."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Lehnten die Entlastungsstraße ab, verwiesen auf den Bericht von 2017 zur Entwicklung ohne Straße und erwarteten eine Verkehrsverlagerung auf die Ammerländer Heerstraße sowie mehr Verkehr zum Famila-Center."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Sah die Straße als Beitrag für den Stadtnorden und alle Mobilitätsformen, bezeichnete die Variante als geringstmöglichen ökologischen Eingriff und hielt eine Abwicklung allein über die Alexanderstraße für unzumutbar."
+    },
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "Befürwortete den Bau der Entlastungsstraße ausdrücklich wegen der täglichen Überlastung der Alexanderstraße."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Betonte die schwere Abwägung angesichts von Natureingriffen und hohem Finanzbedarf, befürwortete die Straße aber zur Beseitigung von Missständen in den angrenzenden Stadtgebieten."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Befürwortete eine Verkehrsentzerrung durch die neue Entlastungsstraße, sah aber größere Vorteile bei Variante 5a auf der bereits vorhandenen Wegeführung."
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
+   "ksinr": 3489,
    "top": "14.3",
    "punkt": "Ö 14.3",
    "seite": 8,
@@ -9438,6 +10258,36 @@
     }
    ],
    "ergebnis": "mehrheitlich beschlossen (7 Ja, 4 Nein, 0 Enthaltungen; Vertagungsantrag abgelehnt)"
+  },
+  {
+   "ksinr": 3377,
+   "top": "13",
+   "punkt": "Ö 13",
+   "seite": 3,
+   "datum": "2020-07-07",
+   "gremium": "Schulausschuss",
+   "titel": "Neue Grundschule auf dem ehemaligen Fliegerhorst: Beteiligung und Ideenwettbewerb",
+   "beitraege": 9,
+   "worum": "Der Schulausschuss beriet über den Sachstand zur neuen Grundschule auf dem ehemaligen Fliegerhorst sowie über einen Ideenwettbewerb und frühe Beteiligungsverfahren.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Befürworteten einen Ideenwettbewerb mit verbindlichen Phasen, forderten frühe Einbeziehung relevanter Gruppen und baten um einen Beteiligungsvorschlag sowie Vorstellung von Projekten der Montag-Stiftungen."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Verwies auf den Corona-Ausnahmezustand im Schulamt, kündigte Partizipation und Ideenwettbewerb zu gegebener Zeit an und sagte zu, einen Vorschlag für mögliche Beteiligung zu erarbeiten."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Schlug vor, das Thema bald erneut im Ausschuss zu beraten, und forderte, neben der Montag-Stiftung auch andere Beteiligungsverfahren vorzustellen."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Forderte, einen möglichen Beschluss zur Beteiligung offen zu fassen und nicht auf die Montag-Stiftung festzulegen."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
   },
   {
    "ksinr": 3418,
@@ -9641,6 +10491,28 @@
   },
   {
    "ksinr": 3117,
+   "top": "4.2",
+   "punkt": "Ö 4.2",
+   "seite": 5,
+   "datum": "2019-06-20",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "Einwohnerfrage zur Trassenführung der Entlastungsstraße Fliegerhorst",
+   "beitraege": 4,
+   "worum": "In der Einwohnerfragestunde äußerte ein Gewerbetreibender Bedenken gegen die geplante Trassenführung der Entlastungsstraße Fliegerhorst und bat um Prüfung von Trasse 2a.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Verwies zur Anfrage des Gewerbetreibenden über die Trassenführung der Entlastungsstraße auf Tagesordnungspunkt 18.1."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Regten an, den Tagesordnungspunkt 18.1 zur Trassenführung der Entlastungsstraße Fliegerhorst vorzuziehen."
+    }
+   ],
+   "ergebnis": "Tagesordnung geändert, TOP 18.1 vorgezogen"
+  },
+  {
+   "ksinr": 3117,
    "top": "18.1",
    "punkt": "Ö 18.1",
    "seite": 17,
@@ -9706,6 +10578,28 @@
     }
    ],
    "ergebnis": "abgelehnt (4 Ja, 4 Nein, 3 Enthaltungen)"
+  },
+  {
+   "ksinr": 3116,
+   "top": "14.3",
+   "punkt": "Ö 14.3",
+   "seite": 16,
+   "datum": "2019-05-16",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "Zustand, Frostsicherung und künftige Nutzung des Offizierscasinos auf dem Fliegerhorst",
+   "beitraege": 2,
+   "worum": "Auf Nachfrage der CDU informierte die Verwaltung im Stadtplanungsausschuss über den Bauzustand, die Beheizung und mögliche Sanierungsperspektiven des Offizierscasinos auf dem Fliegerhorst.",
+   "positionen": [
+    {
+     "fraktion": "CDU",
+     "satz": "Fragte im Stadtplanungsausschuss nach dem aktuellen Zustand des Offizierscasinos auf dem Fliegerhorst."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Erklärte, das Offizierscasino werde unterhalten und frostsicher beheizt, ein Abriss sei nicht geplant, und man prüfe Nutzungsmöglichkeiten sowie eine Sanierung mit Städtebaufördermitteln."
+    }
+   ],
+   "ergebnis": "beantwortet"
   },
   {
    "ksinr": 3189,
@@ -9780,6 +10674,32 @@
     }
    ],
    "ergebnis": "mehrheitlich abgelehnt (2 Ja, 5 Nein, 4 Enthaltungen)"
+  },
+  {
+   "ksinr": 3114,
+   "top": "4.2",
+   "punkt": "Ö 4.2",
+   "seite": 4,
+   "datum": "2019-02-21",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "Einwohnerfrage zu Vergaberichtlinien und Punktesystem auf dem Fliegerhorst",
+   "beitraege": 7,
+   "worum": "In der Einwohnerfragestunde ging es um eine Nachfrage zur Neubewertung des Punktesystems für künftige Grundstücksvergaben auf dem Fliegerhorst unter Beteiligung mehrerer Fachausschüsse.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Sagte schriftliche Antwort zu, verwies auf die politisch beschlossenen Vergaberichtlinien für den Fliegerhorst und erklärte, es lägen keine Änderungsanträge vor und sie plane keine Änderung."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Stellte klar, dass ihre Fraktion im Umweltausschuss vorgeschlagen hatte, die Bewertungsmatrix ebenso im Umweltausschuss wie im Stadtplanungs- und Finanzausschuss zu beraten."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Ergänzte, dass die Verwaltung den SPD-Vorschlag im Umweltausschuss aufgenommen habe und für dessen nächste Sitzung eine Beschlussvorlage vorbereiten solle."
+    }
+   ],
+   "ergebnis": "beantwortet"
   },
   {
    "ksinr": 3104,
@@ -10238,6 +11158,48 @@
    "ergebnis": "einstimmig beschlossen (überplanmäßige Bewilligung von 3.000.000 €)"
   },
   {
+   "ksinr": 2956,
+   "top": "7",
+   "punkt": "Ö 7",
+   "seite": 4,
+   "datum": "2018-09-03",
+   "gremium": "Ausschuss für Wirtschaftsförderung und internationale Zusammenarbeit",
+   "titel": "Gewerbeflächenentwicklungskonzept: Hallensichel Fliegerhorst und Entlastungsstraße",
+   "beitraege": 13,
+   "worum": "Bei der Beratung des Gewerbeflächenentwicklungskonzepts diskutierte der Wirtschaftsausschuss über Flächen an der Hallensichel auf dem Fliegerhorst und die Rolle der Entlastungsstraße; der Punkt wurde einstimmig vertagt.",
+   "positionen": [
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Bemängelte, dass eine Teilfläche bei der Hallensichel auf dem Fliegerhorst unberücksichtigt blieb, und lehnte den Suchraum nördlich des Posthalterwegs mit Blick auf die Entlastungsstraße ab."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Verwies auf die im step2025 und Masterplan vorgesehenen Fliegerhorst-Flächen, stufte die Fläche nördlich des Posthalterwegs als nachrangig ein und stellte klar, dass die Entlastungsstraße den Fliegerhorst erschließen und die Alexanderstraße entlasten solle."
+    },
+    {
+     "fraktion": "AfD",
+     "satz": "Sprach sich für eine Vertagung aus und befürchtete, die Entlastungsstraße werde durch den Suchraum nördlich des Posthalterwegs zu einer Erschließungsstraße."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Sahen in den Handlungsempfehlungen eine Vorentscheidung, vermissten langfristige Ansätze sowie Umland-Kooperationen und stimmten für eine Vertagung."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Stellte am Ende der Aussprache den Antrag auf Vertagung des Tagesordnungspunkts."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Sprach sich für eine Vertagung zur breiteren Stadtentwicklungsdebatte aus und bat die Fraktionen, Fragen und Anregungen schriftlich an die Verwaltung zu senden."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Hielt Detaildiskussionen an dieser Stelle für unnötig, sah im Konzept eine Bedarfsprognose und wollte dem Beschlussvorschlag zustimmen."
+    }
+   ],
+   "ergebnis": "vertagt, einstimmig"
+  },
+  {
    "ksinr": 2918,
    "top": "9.2",
    "punkt": "Ö 9.2",
@@ -10318,6 +11280,92 @@
     }
    ],
    "ergebnis": "vertagt (erneuter Aufruf in der nächsten Sitzung beschlossen)"
+  },
+  {
+   "ksinr": 2917,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 4,
+   "datum": "2018-06-25",
+   "gremium": "Rat",
+   "titel": "Einwohnerfragestunde: Kritik an der Entlastungsstraße über den Fliegerhorst",
+   "beitraege": 23,
+   "worum": "Im Fliegerhorst-Teil der Einwohnerfragestunde des Rates stellte eine Schülerin die geplante Entlastungsstraße über den Fliegerhorst infrage und fragte nach alternativen, autofreien Verkehrskonzepten.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Erklärte, die geplante Straße berühre weder Teich noch Wald, verwies auf Rad- und Busförderung sowie auf Menschen mit Autozwang und bat um schriftliche Einreichung der Fragen."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Teilten die Position der Fragestellerin, lehnten die Entlastungsstraße mit ihren zehn Ratsmitgliedern ab und forderten höhere Ausgaben für den Radverkehr statt rund fünf Euro pro Einwohner."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Wollte die Varianten einschließlich Variante 5 bei einem eigenen Ortstermin ergebnisoffen prüfen, sah zu geringe Radverkehrsausgaben und verwies zugleich auf 47 Prozent Radanteil im Innenstadtumkreis."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Hielt die Straße zur Anbindung der Bewohner des Fliegerhorsts und zur Entlastung der Alexanderstraße für nötig und wollte die Trasse mit dem geringsten Umweltschaden als Kompromiss suchen."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Wollte Fuß-, Rad- und Busverkehr fördern, hielt die Entlastungsstraße aber zur Vermeidung großer Umwege für erforderlich und forderte die umweltverträglichste Trassenvariante."
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
+   "ksinr": 2907,
+   "top": "7",
+   "punkt": "Ö 7",
+   "seite": 7,
+   "datum": "2018-06-21",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "Bebauungsplan N-777 E Fliegerhorst/Alexanderstraße: Erbbaurecht und Auslegung",
+   "beitraege": 4,
+   "worum": "Der Stadtplanungsausschuss beriet über neue Wohnformen mit Erbbaurecht und beschloss einstimmig die öffentliche Auslegung für die Bauleitplanung Fliegerhorst/Alexanderstraße.",
+   "positionen": [
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Erläuterte die Zielsetzung der Erbbaurechtsverordnung und schlug vor, im Bebauungsplan N-777 E neue Wohnformen mit dem Erbbaurecht zu verbinden."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Erklärte, der Erbbaurechtszins hänge vom Liegenschaftszins nach § 125 NKomVG ab, was bei niedrigem Fremdkapitalzins zu sehr geringer Nachfrage führe, sagte aber zu, das Thema zu überdenken."
+    }
+   ],
+   "ergebnis": "angenommen, einstimmig"
+  },
+  {
+   "ksinr": 2896,
+   "top": "4",
+   "punkt": "Ö 4",
+   "seite": 4,
+   "datum": "2018-06-18",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Einwohnerfragestunde: Entlastungsstraße Fliegerhorst und Radwege als Alternative",
+   "beitraege": 25,
+   "worum": "Im Fliegerhorst-Teil der Einwohnerfragestunde des Verkehrsausschusses fragte eine Einwohnerin nach dem Bau neuer Radwege statt der geplanten Entlastungsstraße über den Fliegerhorst.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Teilte mit, dass die von der Einwohnerin gesammelte Unterschriftenliste bereits am 14. Juni 2018 im Ausschuss für Stadtgrün, Umwelt und Klima entgegengenommen worden war."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Sah eine Erschließungsstraße als Voraussetzung für Wohnungen und Gewerbe auf dem ehemaligen Fliegerhorst bei möglichst geringem Eingriff in die Natur."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Lehnten eine Straße durch das Gebiet weiterhin ab, hielten eine Erschließung über die Alexanderstraße für ausreichend, bemängelten unzureichende Prüfungen und lobten die Radwege-Frage als Appell."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Verteidigte die Entlastungsstraße als Kompromiss mit möglichst viel Naturschutz und sah angesichts fehlender Alternativen Bedarf zur Optimierung der aktuellen Verkehrssituation."
+    }
+   ],
+   "ergebnis": "beantwortet"
   },
   {
    "ksinr": 2904,
@@ -10479,6 +11527,40 @@
     {
      "fraktion": "AfD",
      "satz": "Die Fraktion fragte, warum eine faunistische Untersuchung, aber keine Begutachtung der Flora durchgeführt worden sei."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 2657,
+   "top": "11",
+   "punkt": "Ö 11",
+   "seite": 7,
+   "datum": "2017-11-16",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "Entlastungsstraße Fliegerhorst: Verkehrs- und Faunagutachten zu fünf Trassenvarianten",
+   "beitraege": 26,
+   "worum": "Gutachter und Verwaltung stellten im Stadtplanungsausschuss Verkehrs- und Faunagutachten zur Entlastungsstraße zwischen Alexanderstraße und Ammerländer Heerstraße vor und empfahlen Trassenvariante 5.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Begründete die Erschließung mit dem Gewerbeflächenbedarf auf dem Fliegerhorst, berichtete von gescheiterten Eigentümergesprächen zu Varianten 3a und 3b und kündigte die Mitplanung der Straße im Bebauungsplan N-777 G an."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Fragte nach den Eigentumsverhältnissen und Eigentümergesprächen der Varianten sowie nach der Anpassungsfähigkeit von Amphibien an eine neue Straße durch ihren Lebensraum."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Erinnerte an das Naturschutzgebiet Am Alexanderhaus, fragte nach den Kosten für den Amphibienschutz und wollte wissen, ob auch die Eigentümergespräche zu Variante 3a gescheitert seien."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Hatten nicht mit der landesweiten Bedeutung für den Naturschutz gerechnet, befürchteten weitere Erschließungen entlang der Trasse, fragten nach Presse-Trassen und favorisierten die Nullvariante."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Erkundigte sich nach den Gesprächen mit Grundstückseigentümern zu der als am besten realisierbar eingeschätzten Variante 3b."
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -10792,6 +11874,62 @@
    "ergebnis": "einstimmig vertagt (in beiden Ausschüssen)"
   },
   {
+   "ksinr": 2414,
+   "top": "11.2",
+   "punkt": "Ö 11.2",
+   "seite": 8,
+   "datum": "2016-02-18",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "Granatenfunde und geplante Öffnung des Fliegerhorstgeländes",
+   "beitraege": 5,
+   "worum": "Im Stadtplanungsausschuss ging es um eine Sperrung des Fliegerhorsts nach dem Fund zweier scharfer Granaten sowie um die geplante Öffnung des Geländes zur Entlastung der Hugo-Eckener-Straße.",
+   "positionen": [
+    {
+     "fraktion": "FDP/WFO-Fraktion",
+     "satz": "Beschwerte sich über die Zugangsverweigerung am Vortag und sah darin eine Ungleichbehandlung, weil gleichzeitig andere Fahrzeuge einfahren konnten."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Begründete die Sperrung mit dem Fund zweier scharfer englischer Granaten, die am Morgen entschärft worden seien, und kündigte die Öffnung des Fliegerhorstgeländes für den 11.03.2016 an."
+    },
+    {
+     "fraktion": "Gruppe CDU/FW-BFO",
+     "satz": "Fragte nach einer Öffnung des Haupttors zur Alexanderstraße wegen Beschwerden von Anwohnern über verstärktes Parken im Wendekreis der Hugo-Eckener-Straße."
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
+   "ksinr": 2479,
+   "top": "13",
+   "punkt": "Ö 13",
+   "seite": 13,
+   "datum": "2016-02-17",
+   "gremium": "Jugendhilfeausschuss",
+   "titel": "Zugangsbeschränkungen auf dem ehemaligen Fliegerhorst wegen Kampfmittelfunden",
+   "beitraege": 4,
+   "worum": "Unter Anfragen und Anregungen beschwerte sich die FDP/WFO-Fraktion im Jugendhilfeausschuss über eine Zurückweisung am Eingang des ehemaligen Fliegerhorsts; die Verwaltung verwies auf Kampfmittelfunde.",
+   "positionen": [
+    {
+     "fraktion": "FDP/WFO-Fraktion",
+     "satz": "Zeigte sich empört über die Zurückweisung durch einen Wachmann mit Hinweis auf Kampfmittel, während zeitgleich andere Fahrzeuge das Fliegerhorst-Gelände befahren durften."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Fragte nach einer vorherigen Ankündigung beim Betreiber der Flüchtlingsunterkunft, bestätigte Kampfmittelfunde und empfahl Kontakt zur Stabsstelle Fliegerhorst."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Nahm an, dass die Äußerung der Wachperson auf Anweisung des Vorgesetzten im Wachdienst erfolgt war."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Empfahlen der FDP/WFO-Fraktion, zu dem Vorgang einen Dringlichkeitsantrag an den Ausschuss für Allgemeine Angelegenheiten zu richten."
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
    "ksinr": 2424,
    "top": "11.5",
    "punkt": "Ö 11.5",
@@ -10884,6 +12022,40 @@
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 2309,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 4,
+   "datum": "2015-12-03",
+   "gremium": "Betriebsausschuss Eigenbetrieb Gebäudewirtschaft und Hochbau",
+   "titel": "Mehrausgabe von 1,82 Mio. Euro für Flüchtlingsunterkünfte auf dem Fliegerhorst",
+   "beitraege": 12,
+   "worum": "Der Betriebsausschuss stimmte einstimmig einer Mehrausgabe von 1,82 Mio. Euro zu, um die Gebäude 54, 174 und 175 auf dem Fliegerhorst für rund 300 Flüchtlinge herzurichten.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Erläuterte die Zwischennutzung der drei Fliegerhorst-Gebäude für rund 300 Flüchtlinge bei unklarer Nutzungsdauer, hielt später studentisches oder Kleinstwohnen für möglich und erklärte die Verbuchung der Landeszuschüsse."
+    },
+    {
+     "fraktion": "Gruppe CDU/FW-BFO",
+     "satz": "Anerkannte die Arbeit der Verwaltung, fragte nach einem Nachhaltigkeitskonzept und erinnerte an dezentrale Unterbringung; verwies zugleich darauf, dass der städtische Haushalt noch einen Überschuss aufweise."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Fragte, wie viele Flüchtlinge in den drei herzurichtenden Gebäuden untergebracht werden sollen und wie lange diese auf dem Fliegerhorst genutzt werden."
+    },
+    {
+     "fraktion": "FDP/WFO-Fraktion",
+     "satz": "Befürwortete die Nutzung bestehender Gebäude auf dem Fliegerhorst als nachhaltig, weil die vorhandene Bausubstanz erhalten werde."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Fragten, ob der Landeszuschuss für Flüchtlinge in die Baukosten eingerechnet werde."
+    }
+   ],
+   "ergebnis": "angenommen, einstimmig"
   },
   {
    "ksinr": 2337,
@@ -11036,6 +12208,86 @@
    "ergebnis": "einstimmig beschlossen"
   },
   {
+   "ksinr": 2149,
+   "top": "8",
+   "punkt": "Ö 8",
+   "seite": 8,
+   "datum": "2014-07-03",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "Fliegerhorst-Bauleitplanung: Kampfmittel, Brücke Hugo-Eckener-Straße und Auslegung",
+   "beitraege": 23,
+   "worum": "Der Stadtplanungsausschuss beriet über Kampfmittelbelastung und Zuwegung der Flüchtlingsunterkünfte auf dem Fliegerhorst, beschloss die Auslegung für die Jugendwerkstatt und ließ N-777 C als behandelt gelten.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Kündigte Kampfmittelsondierung bis Herbst und ein Gesamtkonzept für 2015/2016 an, schloss Pkw auf der 2,50-Meter-Brücke aus, bezifferte Alternativ-Mehrkosten auf 280.000 Euro und verwies auf den Termin 01.01.2015."
+    },
+    {
+     "fraktion": "FDP/WFO-Fraktion",
+     "satz": "Sprach sich für vorhandene Straßen aus, sah mit über 300 Asylbewerbern im Stadtnorden die Belastungsgrenze erreicht, regte Blankenburg oder eine neue Busanbindung an und hielt den Weg zur Alexanderstraße für zumutbar."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Lehnte Kloster Blankenburg als Ort der Ausgrenzung ab, betonte die Sorge der Anwohner vor späterem Autoverkehr über die Brücke und fragte nach Folgen einer Vertagung."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Hielten an dezentraler Verteilung fest, fragten nach Flora und Fauna, hielten 2,50 Meter Brückenbreite für das Mindestmaß bei Fußgängern und sprachen sich für die Aufnahme weiterer Flüchtlinge aus."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Bat um Vorstellung der alternativen Wegeführungen, dankte der Verwaltung für die Präsentation und schlug vor, die Auslegung zu N-777 C als behandelt gelten zu lassen."
+    },
+    {
+     "fraktion": "Gruppe CDU/FW-BFO",
+     "satz": "Hielt die Zuwegung über die Hugo-Eckener-Straße mit Festschreibung als Fuß- und Radweg für die beste Lösung zur Anbindung der Bewohner an die Gesellschaft."
+    }
+   ],
+   "ergebnis": "teilweise angenommen, einstimmig; teilweise als behandelt gelten lassen"
+  },
+  {
+   "ksinr": 2116,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 5,
+   "datum": "2014-06-30",
+   "gremium": "Rat",
+   "titel": "Einwohnerfragestunde: Zuwegung über die Hugo-Eckener-Straße zum Fliegerhorst",
+   "beitraege": 31,
+   "worum": "Im Fliegerhorst-Teil der Einwohnerfragestunde ging es um Fragen der Bürgerinitiative Hugo-Eckener-Straße zur geplanten Fuß- und Radwegverbindung zu den Flüchtlingsunterkünften auf dem Fliegerhorst.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Sagte schriftliche Antworten zu, verwies auf die Bürgerbeteiligung im förmlichen Bauleitplanverfahren und erklärte, das Projekt könne wegen steigender Aufnahmequoten nicht zurückgestellt werden."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Dankten für die Diskussion beim Ortstermin und beantragten, für den Stadtplanungsausschuss Alternativen einschließlich der Nutzung vorhandener Wege aufzubereiten."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Wies auf große künftige Veränderungen und mehrere nötige Zugänge zum Fliegerhorst hin und betonte, der geplante Zugang sei lediglich ein Fuß- und Radweg und keine Straße."
+    },
+    {
+     "fraktion": "NPD",
+     "satz": "Hielt eine Baumaßnahme unter Zeitdruck für nicht nachvollziehbar und bezeichnete einen Überweg über den Mittelweg in Richtung Nahversorgung an der Alexanderstraße als geeigneter."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Verwies auf eigene Rückfragen an die Verwaltung nach dem Ortstermin sowie die Beratung im Stadtplanungsausschuss und schloss sich Grünen sowie Linke/Piraten an."
+    },
+    {
+     "fraktion": "FDP/WFO-Fraktion",
+     "satz": "Unterstützte die Nutzung vorhandener Strukturen, warnte angesichts steigender Zuweisungen vor einem weiteren Blankenburg auf dem Fliegerhorst und regte dezentrale Unterbringung an."
+    },
+    {
+     "fraktion": "Gruppe CDU/FW-BFO",
+     "satz": "Begrüßte die zivile Nachnutzung des Fliegerhorsts mit mehreren Zuwegungen, sah im Rad- und Fußweg Nutzen für Anwohner und forderte eine Gesamtplanung mit den aktuellen Zuweisungsquoten."
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
    "ksinr": 2113,
    "top": "11.1",
    "punkt": "Ö 11.1",
@@ -11068,6 +12320,28 @@
     }
    ],
    "ergebnis": "einstimmig beschlossen"
+  },
+  {
+   "ksinr": 2111,
+   "top": "8.1",
+   "punkt": "Ö 8.1",
+   "seite": 5,
+   "datum": "2014-05-26",
+   "gremium": "Ausschuss für Allgemeine Angelegenheiten",
+   "titel": "Einladung zur Bereisung des Fliegerhorsts am 23. Mai 2014",
+   "beitraege": 3,
+   "worum": "Im Ausschuss für Allgemeine Angelegenheiten beanstandete die FDP/WFO-Fraktion eine nicht erhaltene Einladung zur Bereisung des Fliegerhorsts; die Verwaltung klärte den Versand per Protokollnotiz auf.",
+   "positionen": [
+    {
+     "fraktion": "FDP/WFO-Fraktion",
+     "satz": "Beanstandete, keine Einladung zur Bereisung des Fliegerhorsts am 23. Mai 2014 erhalten zu haben, und bat die Verwaltung um Prüfung."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Sagte eine Prüfung zu und stellte per Protokollnotiz klar, dass die Einladung am 14. April 2014 per E-Mail an alle Ratsfraktionen verschickt worden war."
+    }
+   ],
+   "ergebnis": "beantwortet"
   },
   {
    "ksinr": 2081,
@@ -11110,6 +12384,44 @@
     }
    ],
    "ergebnis": "einstimmig angenommen (Verwaltungsvorlage und Änderungsantrag der CDU-Fraktion)"
+  },
+  {
+   "ksinr": 2147,
+   "top": "9",
+   "punkt": "Ö 9",
+   "seite": 11,
+   "datum": "2014-05-08",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "Bebauungsplan N-777 C: Flüchtlingsunterkünfte und Sportflächen auf dem Fliegerhorst",
+   "beitraege": 13,
+   "worum": "Der Stadtplanungsausschuss fasste einstimmig den Aufstellungsbeschluss für den Bebauungsplan N-777 C auf dem Fliegerhorst für Unterkünfte für Asylbewerber in den Gebäuden 78 und 83 sowie Sport- und Grünflächen.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Erläuterte Erschließung über die Alexanderstraße und eine Rad- und Fußwegbrücke, bezifferte den Bedarf auf 160 Plätze in den Gebäuden 78 und 83 und sagte die Prüfung einer Zuwegung über den Mittelweg zu."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Hielt das Vorgehen für sinnvoll, pochte auf dezentrale Unterbringung als Ziel und Zwischenlösungscharakter, betonte die Sportflächen und lehnte eine Unterbringung in Blankenburg ab."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Wies auf die Bedeutung der Sportflächen im Plangebiet hin und forderte, diese einzubeziehen."
+    },
+    {
+     "fraktion": "Gruppe CDU/FW-BFO",
+     "satz": "Erkundigte sich im Verlauf der Beratung nach dem Gebäude Nr. 74."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Schlossen sich der Kritik an einer fehlenden dezentralen Lösung an und zeigten sich mit der wenig zentralen Lage nicht glücklich."
+    },
+    {
+     "fraktion": "FDP/WFO-Fraktion",
+     "satz": "Fragte nach dem Stand des Verfahrens in Blankenburg und verwies auf dort vorhandene Flächen zur Unterbringung aller Flüchtlinge."
+    }
+   ],
+   "ergebnis": "angenommen, einstimmig"
   },
   {
    "ksinr": 2106,
@@ -11172,6 +12484,32 @@
    "ergebnis": "zur Kenntnis genommen"
   },
   {
+   "ksinr": 2031,
+   "top": "14",
+   "punkt": "Ö 14",
+   "seite": 21,
+   "datum": "2014-03-06",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "Bebauungsplan N-777 B: dauerhafter Standort für die Jugendwerkstatt am Eingang des Fliegerhorsts",
+   "beitraege": 8,
+   "worum": "Der Stadtplanungsausschuss fasste einstimmig den Aufstellungsbeschluss für den Bebauungsplan N-777 B im Eingangsbereich des ehemaligen Fliegerhorsts für einen dauerhaften Standort der Jugendwerkstatt.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Erläuterte den vorgezogenen Bebauungsplan N-777 B für 2.000 m² Nutzfläche der Jugendwerkstatt am Eingang des Fliegerhorsts, weil deren bisherige Halle am künftigen TIP II abgebrochen werden solle."
+    },
+    {
+     "fraktion": "DIE LINKE./Piratenpartei",
+     "satz": "Fragte, ob das Bebauungsplanverfahren auch ohne gleichzeitige Änderung des Flächennutzungsplans sinnvoll sei."
+    },
+    {
+     "fraktion": "CDU/FW-BFO",
+     "satz": "Fragte, ob die Jugendwerkstatt mit dem Standort auf dem Fliegerhorst einverstanden sei und wie viel Nutzfläche sie benötige."
+    }
+   ],
+   "ergebnis": "angenommen, einstimmig"
+  },
+  {
    "ksinr": 2079,
    "top": "10",
    "punkt": "Ö 10",
@@ -11204,6 +12542,36 @@
     }
    ],
    "ergebnis": "einstimmig als behandelt erklärt"
+  },
+  {
+   "ksinr": 2019,
+   "top": "6",
+   "punkt": "Ö 6",
+   "seite": 5,
+   "datum": "2014-02-12",
+   "gremium": "Sportausschuss",
+   "titel": "Skatehalle auf dem Fliegerhorst: vermietete Hallen und Koordinierungsgremium",
+   "beitraege": 11,
+   "worum": "Die Verwaltung berichtete im Sportausschuss über ihre Suche nach einer Skatehallen-Alternative auf dem neu angekauften Fliegerhorst und verwies alle Nutzungsanträge an das Koordinierungsgremium.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Meldete, alle Hallen auf dem Fliegerhorst seien vermietet mit unterschiedlichem Sanierungsbedarf; der Planungsprozess dauere mindestens zwei Jahre, und alle Anträge gehörten ins Koordinierungsgremium."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Verwiesen auf teils kurze Kündigungsfristen und hohe Kosten von 3,5 bis 4 Mio. Euro am Utkiek, forderten die Prüfung konkreter Hallen auf dem Fliegerhorst und ein einheitliches Verfahren für Vereinsanträge."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Verwies auf ihre bekannte Haltung und die Geduld der Skater und schlug eine Ortsbesichtigung des Fliegerhorsts durch den Sportausschuss vor."
+    },
+    {
+     "fraktion": "Gruppe CDU/FW-BFO",
+     "satz": "Entgegnete dem SPD-Vorschlag, eine Ortsbesichtigung auf dem Fliegerhorst würde keine Verbindlichkeit schaffen."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
   },
   {
    "ksinr": 2019,
@@ -11306,6 +12674,40 @@
     }
    ],
    "ergebnis": "erledigt (Antrag im Verkehrsausschuss zurückgezogen; Verwaltung sagt Ergänzung von Verordnung und Karte zu)"
+  },
+  {
+   "ksinr": 1874,
+   "top": "8",
+   "punkt": "Ö 8",
+   "seite": 5,
+   "datum": "2013-11-13",
+   "gremium": "Sportausschuss",
+   "titel": "Skatehalle: Prüfung von Alternativen auf dem Fliegerhorst nach dem Kauf ab 2014",
+   "beitraege": 12,
+   "worum": "Nach einem Bericht der Verwaltung zu rund vier Millionen Euro Kosten für eine Skatehalle am Utkiek beauftragte der Sportausschuss eine Prüfung von Alternativen auf dem ab 2014 städtischen Fliegerhorst.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Schätzte die Gesamtkosten am Utkiek auf etwa 4 Mio. Euro, verwies für 50.000 Euro Planungsmittel auf das Investitionscontrolling und nahm den Auftrag an, Alternativen auf dem Fliegerhorst zu prüfen."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Fragten nach dem Investitionscontrolling und den erforderlichen Planungsmitteln und bezweifelten die geschätzte Kostenhöhe nicht."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Verwies auf die neue Lage durch den Kauf des Fliegerhorsts ab 01.01.2014 und verlangte zu prüfen, ob eine Nutzung dort vorhandener Hallen geringere Kosten verursache."
+    },
+    {
+     "fraktion": "FDP/WFO-Fraktion",
+     "satz": "Konnte die Höhe der geschätzten Kosten nicht nachvollziehen und verglich sie mit dem Bau einer Reitsporthalle."
+    },
+    {
+     "fraktion": "Gruppe CDU/FW-BFO",
+     "satz": "Wollte ebenfalls Standorte auf dem Fliegerhorst prüfen und diese anschließend mit dem Standort am Utkiek abwägen lassen."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
   },
   {
    "ksinr": 1865,
@@ -11448,6 +12850,40 @@
    "ergebnis": "vertagt auf den 12.09.2013 (bei drei Enthaltungen beschlossen)"
   },
   {
+   "ksinr": 1973,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 6,
+   "datum": "2013-06-24",
+   "gremium": "Rat",
+   "titel": "Einwohnerfragestunde: Wagenburg-Standort und Shelter 13 auf dem Fliegerhorst",
+   "beitraege": 16,
+   "worum": "In der Einwohnerfragestunde des Rates stritten zwei Bewohner der Wagenburg, die Verwaltung und vier Fraktionen über die Überlassung von Fläche C mit Shelter 13 auf dem Fliegerhorst als neuen Wagenburg-Standort.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Verwies auf laufende Beratungen zu urbanen Sportarten seit Herbst und stellte klar, dass die Utkiek-Pläne ein eigenes Projekt seien und Shelter 13 nicht für die Wagenburg zur Verfügung stehe."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Hielten die Umsetzung des Trendysportkonzepts auf zwei anderen Flächen für möglich, sodass Fläche C mit Shelter 13 der Wagenburg angeboten werden könnte, und regten einen neuen Dialog an."
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Forderte für die Gruppe Die Linke./Piratenpartei mindestens eine Fläche mit Shelter auf dem Fliegerhorst für Kulturangebote sowie weitere Gespräche zur Senkung von Gesamtpacht und Erschließungskosten."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Konnte die späte Forderung nach Shelter 13 nicht nachvollziehen, wollte ihn nicht vorab aus der Fliegerhorst-Sportplanung nehmen und lehnte Verzögerungen beim Bau von 300 Wohnungen am Stadthafen ab."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Betonte ihre grundsätzliche Unterstützung für die Wagenburg und den angebotenen Standort auf dem Fliegerhorst, kritisierte ignorierte Gesprächsangebote der Stadt und blieb weiter gesprächsbereit."
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
    "ksinr": 1892,
    "top": "5",
    "punkt": "Ö 5",
@@ -11542,6 +12978,32 @@
     }
    ],
    "ergebnis": "einstimmig vertagt (auf Februar 2013)"
+  },
+  {
+   "ksinr": 1688,
+   "top": "8",
+   "punkt": "Ö 8",
+   "seite": 5,
+   "datum": "2012-07-11",
+   "gremium": "Sportausschuss",
+   "titel": "Prüfauftrag Skatehalle: Fliegerhorst und vorhandene Hallen als Standortoption",
+   "beitraege": 9,
+   "worum": "Bei der Beratung eines Antrags zum Bau einer Skatehalle stritt der Sportausschuss mit der Verwaltung über mögliche Standorte und bezog den Fliegerhorst samt vorhandener Hallen in den Prüfauftrag ein.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Trugen den Antrag zur Skatehalle vor, bestanden darauf, den Fliegerhorst zusätzlich zum Utkiek im Prüfauftrag zu behalten, und sahen ein Shelter auch für den Schulsport als interessant an."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Sprach sich für den Utkiek als Teil eines Sportparks aus, nahm den Prüfauftrag mit Sachstandsbericht für September an und ließ klären, dass nur eine Skatehalle geplant ist."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Betonte, dass der Fliegerhorst zusätzlich zum Utkiek im Prüfauftrag bleiben solle, und forderte, auch vorhandene Hallen auf dem Fliegerhorst als Umsetzungsmöglichkeit zu berücksichtigen."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
   },
   {
    "ksinr": 1809,
@@ -11726,6 +13188,40 @@
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 1580,
+   "top": "8",
+   "punkt": "Ö 8",
+   "seite": 7,
+   "datum": "2011-06-23",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "Photovoltaik-Kraftwerk Fliegerhorst: Feststellungs- und Satzungsbeschluss",
+   "beitraege": 8,
+   "worum": "Der Stadtplanungsausschuss beriet abschließend über die Änderung Nr. 58 des Flächennutzungsplans und den vorhabenbezogenen Bebauungsplan Nr. 32 für das Photovoltaik-Kraftwerk auf dem Fliegerhorst.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Kritisierte Tischvorlagen, mangelnde Bürgerbeteiligung und Eile, lehnte Photovoltaik auf dieser Fläche zugunsten von Windkraft ab und verlangte künftig eine Synopse."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Wies darauf hin, dass die Vorlage der Unterlagen als Tischvorlagen zuvor angekündigt worden war."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Erklärte, es gebe nur geringe Änderungen zum Artenschutz im Umweltbericht; das Vorhaben und die Anordnung der Modultische seien unverändert."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Hielt das Verfahren weiterhin für überstürzt und verfehlt und bat die Verwaltung, künftig eine Synopse zu erstellen."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Unterstützten das Projekt weiterhin, beanstandeten aber die späte Vorlage der Unterlagen und baten künftig um eine Synopse."
+    }
+   ],
+   "ergebnis": "angenommen, mehrheitlich bei 4 Gegenstimmen"
   },
   {
    "ksinr": 1567,
@@ -11996,6 +13492,74 @@
    "ergebnis": "mehrheitlich abgelehnt (bei 19 Gegenstimmen)"
   },
   {
+   "ksinr": 1579,
+   "top": "8.2",
+   "punkt": "Ö 8.2",
+   "seite": 11,
+   "datum": "2011-05-05",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "Verkehrsanbindung zwischen Alexanderstraße und Ofen über den Fliegerhorst",
+   "beitraege": 13,
+   "worum": "Auf Antrag der SPD beriet der Stadtplanungsausschuss über die planungsrechtliche Absicherung einer Verkehrsanbindung zwischen Alexanderstraße und Ofen über das Fliegerhorstgelände.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Wollte eine Trasse zwischen Alexanderstraße und Ofen zur Entlastung von Alexandersfeld und Dietrichsfeld sichern, drängte auf rasche Vorschläge im Juni und forderte Kontakt des Oberbürgermeisters zur BImA."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Stimmte dem Ziel zu, verwies auf ihren Ratsantrag zur Fertigstellung vor dem Baubeginn am Bahnübergang Alexanderstraße, sah einen Zeithorizont als möglich an und bat die Verwaltung um eine Vorlage."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Verwies auf Erschließungsfragen, fehlendes städtisches Eigentum und mögliche Unterschutzstellungen; lehnte Vorschläge bis Juni ab, weil zunächst alle Belange erfasst und bewertet werden müssten."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Verwiesen auf die Beratung im Umweltausschuss und betonten, bereits versiegelte Flächen in die Planung einer Trasse einzubeziehen."
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Verwies auf den bestehenden Rahmenplan, der vorangetrieben werden müsse, und stimmte der Verwaltung zu, dass heute noch nicht über eine Trassenführung entschieden werden könne."
+    }
+   ],
+   "ergebnis": "beraten, kein Beschluss"
+  },
+  {
+   "ksinr": 1579,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 6,
+   "datum": "2011-05-05",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "Photovoltaik-Kraftwerk Fliegerhorst: öffentliche Auslegung der Bauleitpläne",
+   "beitraege": 6,
+   "worum": "Der Stadtplanungsausschuss beriet über die öffentliche Auslegung der Flächennutzungsplanänderung Nr. 58 und des vorhabenbezogenen Bebauungsplans Nr. 32 für ein Photovoltaik-Kraftwerk auf dem Fliegerhorst.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Lehnte das Photovoltaik-Kraftwerk weiterhin ab, gewichtete den Erhalt der Flächen höher und verwies darauf, dass Windkraft ein Mehrfaches an Haushalten versorge."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Widersprachen der SPD und hielten sowohl Photovoltaik als auch Windkraft für erforderlich."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Unterstützte die Anlage als Nutzung auf Zeit bei ausreichend verbleibenden Gewerbe- und Wohnbauflächen und wies auf fehlerhafte Überschriften der Tischvorlagen hin."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Lehnte das Projekt als strategisch falsch ab, weil die Herausnahme der Fläche aus den Freiflächen die Position der Stadt gegenüber der BImA verschlechtere."
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Stimmte dem Photovoltaik-Kraftwerk zu, weil es weitere Entwicklungsmöglichkeiten und Chancen biete, weitere Betriebe aus diesem Bereich anzuziehen."
+    }
+   ],
+   "ergebnis": "angenommen, mehrheitlich bei 4 Gegenstimmen"
+  },
+  {
    "ksinr": 1565,
    "top": "10.8",
    "punkt": "Ö 10.8",
@@ -12143,6 +13707,78 @@
     {
      "fraktion": "Die Linke.Oldenburg",
      "satz": "Die Linke.Oldenburg regte eine gemeinsame Sitzung des Ausschusses für Stadtplanung und Bauen und des Umweltausschusses im März an."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 1557,
+   "top": "7",
+   "punkt": "Ö 7",
+   "seite": 6,
+   "datum": "2011-02-03",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "Photovoltaik-Kraftwerk Fliegerhorst: Projektvorstellung und Aufstellungsbeschlüsse",
+   "beitraege": 23,
+   "worum": "Der Stadtplanungsausschuss ließ sich das mit aleo solar geplante Photovoltaik-Kraftwerk auf dem Fliegerhorst vorstellen und fasste einstimmig die Aufstellungsbeschlüsse für die Bauleitplanung.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Bezeichnete den Zeitplan als sehr ehrgeizig für die Einspeisevergütung, lehnte eine öffentliche Debatte der Verhandlungsstrategie ab und stellte klar, dass der Vorhabenträger die Planungskosten trage."
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Fragte nach der Energiebilanz der Solaranlage sowie nach den Planungskosten für den Fall, dass das Vorhaben nicht zustande kommt."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Fragte nach den Erfolgsaussichten der Betreibersuche und regte an, eine Bürgersolaranlage in Kombination mit einem privaten Betreiber weiterzuverfolgen."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Fragte nach Kauf oder Pacht, begrüßte die sich abzeichnende Nutzung auf dem Fliegerhorst und forderte die Umsetzung der Wegeverbindung von Ofenerdiek nach Ofen sowie der Straßenverbindung aus dem Rahmenplan."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Hinterfragte Beschlüsse ohne Kenntnis der Rahmenbedingungen, plädierte für ein nüchternes Vorgehen, betonte die Wegeverbindung von Metjendorf nach Westen und regte an, die Bürgervereine zu beteiligen."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Kündigten Zustimmung zur Planung an, forderten eine Regelung für den bisherigen Pächter, einen Öko-Landwirt, und hielten einen Flächenerwerb wegen der Wertsteigerung für unrealistisch."
+    }
+   ],
+   "ergebnis": "angenommen, einstimmig"
+  },
+  {
+   "ksinr": 1595,
+   "top": "6",
+   "punkt": "Ö 6",
+   "seite": 6,
+   "datum": "2011-01-13",
+   "gremium": "Ausschuss für Stadtgrün, Umwelt und Klima",
+   "titel": "Regenrückhaltebecken Kleiner Bürgerbusch: Rolle des Fliegerhorsts für die Entwässerung",
+   "beitraege": 20,
+   "worum": "Bei der Beratung über ein Regenrückhaltebecken im Kleinen Bürgerbusch erläuterte die Verwaltung, warum der Fliegerhorst kurzfristig als Ersatzstandort ausscheidet, aber langfristig für einen Gewässerumleiter im Gespräch ist.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Schloss den Fliegerhorst als kurzfristigen Standort aus, da die frühere Beckenplanung dort zu hoch gelegen hätte; verwies auf Gespräche der Haaren-Wasseracht mit der BIMA für einen Umleiter auf dem Fliegerhorst."
+    },
+    {
+     "fraktion": "Lokale Agenda 21",
+     "satz": "Begrüßte die Planung im Kleinen Bürgerbusch und regte an, idealerweise die Verrohrung auf dem Fliegerhorstgelände rückgängig zu machen."
+    },
+    {
+     "fraktion": "BUND",
+     "satz": "Sah das geplante Becken als Teillösung, die zunächst umgesetzt werden solle, um später weitere Maßnahmen auf dem Fliegerhorst durchzuführen."
+    },
+    {
+     "fraktion": "BSH/NVN",
+     "satz": "Begrüßte die Planung und kündigte einen Bericht über ein Vorkommen des Bergmolchs auf dem Fliegerhorst an, auf das sich das Becken positiv auswirken könne."
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Fragte nach der früheren Planung eines Regenrückhaltebeckens auf dem Fliegerhorst und forderte angesichts der Versiegelung im Stadtnorden weitere Maßnahmen."
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -12446,6 +14082,82 @@
    "ergebnis": "zur Kenntnis genommen"
   },
   {
+   "ksinr": 1284,
+   "top": "4",
+   "punkt": "Ö 4",
+   "seite": 3,
+   "datum": "2009-09-10",
+   "gremium": "Ausschuss für Stadtgrün, Umwelt und Klima",
+   "titel": "Windkraftanlagen im Stadtgebiet: Fliegerhorst als möglicher Alternativstandort",
+   "beitraege": 33,
+   "worum": "Bei der Vorstellung eines privaten Windkraftprojekts im Stadtgebiet beriet der Umweltausschuss auch über den Fliegerhorst als möglichen Alternativstandort und beschloss, dazu eine Stellungnahme der BIMA einzuholen.",
+   "positionen": [
+    {
+     "fraktion": "Die Linke",
+     "satz": "Fragte, ob Alternativstandorte wie der Fliegerhorst geprüft wurden, und erklärte, mangels Vorrangstandorten im Stadtgebiet seien Alternativen bislang bewusst nicht untersucht worden."
+    },
+    {
+     "fraktion": "Naturschutzbund",
+     "satz": "Begrüßte Windkraft grundsätzlich, sah am vorgeschlagenen Standort jedoch Belange des Vogelschutzes und hielt den Fliegerhorst als Alternative für erwägenswert."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Unterstützte einen Windkraftstandort in Oldenburg, schätzte den Antrag der Linken zum Fliegerhorst als möglicher Alternativfläche jedoch als wahrscheinlich nicht umsetzbar ein."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Schlugen statt einer Einzelfallprüfung eine neue, stadtweite Potenzialanalyse möglicher Vorrangstandorte für Windkraft vor und fragten nach einem Zeitfenster."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Sah eine gründliche stadtweite Potenzialanalyse mit externen Sachverständigen in einem angestrebten Zeitraum von drei bis fünf Monaten als nötige Grundlage an."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Bat um eine objektive Prüfung und beantragte abschließend, eine Stellungnahme der BIMA einzuholen, da der Fliegerhorst möglicherweise noch Entwicklungspotenzial biete."
+    }
+   ],
+   "ergebnis": "angenommen, einstimmig"
+  },
+  {
+   "ksinr": 1295,
+   "top": "6",
+   "punkt": "Ö 6",
+   "seite": 5,
+   "datum": "2009-09-03",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "Machbarkeitsstudie Konversionsflächen: Bewertung und Kampfmittel auf dem Fliegerhorst",
+   "beitraege": 35,
+   "worum": "Gutachter von BulwienGesa und Pesch & Partner stellten die Machbarkeitsstudie zu den Konversionsflächen Donnerschwee-Kaserne und Fliegerhorst vor. Der Ausschuss beriet vor allem über Kampfmittel, Altlasten, Zwischennutzung und die Rolle der BIMA am Fliegerhorst.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Bezeichnete die Kampfmittelverdachtsflächen als erschreckend, hielt an hohen Sanierungsansprüchen fest, lehnte eine Einzäunung als Lösung ab und nahm den Vorschlag zur Besichtigung anderer Konversionsflächen an."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Forderte einen Zeit- und Arbeitsplan sowie Verhandlungen mit der BIMA über die Altlastensanierung und Kostentragung, da sonst Rückbau und landwirtschaftliche Nutzung drohten."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Fanden die Aussagen zum Fliegerhorst ernüchternd, forderten eine genaue Altlastendarstellung, verwiesen auf den Verkaufspreis der BIMA und hielten eine Einzäunung des gesamten Gebiets für undenkbar."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Äußerte Unmut über die Bewertung des Fliegerhorsts, fragte nach Kampfmitteln besonders am Brookweg und forderte eine sinnvolle Zwischennutzung gegen den Verfall der Sportstätten."
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Kritisierte das lange Schweigen der BIMA und regte an, Fachleute einzuladen sowie gemeinsam mit der BIMA Vergleichsbeispiele in anderen Städten zu besichtigen."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Forderte ein Altlastenkataster, hob den Bereich Brookweg hervor, kritisierte die Lage bei geplanten Zwischennutzungen wie BBS Wechloy und Staatstheater und warnte vor einer Verschlechterung der Sporthallen."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
    "ksinr": 1369,
    "top": "9.4",
    "punkt": "Ö 9.4",
@@ -12604,6 +14316,36 @@
    "ergebnis": "zur Kenntnis genommen"
   },
   {
+   "ksinr": 1206,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 4,
+   "datum": "2008-07-01",
+   "gremium": "Schulausschuss",
+   "titel": "Sporthallenbedarf der Berufsbildenden Schulen und Fliegerhorst",
+   "beitraege": 7,
+   "worum": "Der Schulausschuss beriet den Bericht zum Sporthallenbedarf der Berufsbildenden Schulen und die Frage, ob Sporthallen auf dem Fliegerhorst zur Entlastung nutzbar sind.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Sahen die Fragen ihrer Fraktion durch den Bericht der Verwaltung als ausreichend beantwortet an."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Sah fehlende Hallenzeiten auch bei Schulen und hielt eine Fliegerhorst-Nutzung für weit entfernt; bat um kurzfristige Deckung und ein mittelfristiges Konzept."
+    },
+    {
+     "fraktion": "Schülervertreter",
+     "satz": "Fragte nach Möglichkeiten auf dem Fliegerhorst, sprach sich für eine frühere Anmietung der dortigen Sporthallen aus und verwies auf eine Zufahrt über ein Tor am Mittelweg."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Erklärte, der Fliegerhorst stehe bis auf Weiteres nicht zur Verfügung und es fehle eine direkte Zuwegung für die BBS Wechloy; sagte Bemühungen um eine Zwischenlösung zu."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
    "ksinr": 1162,
    "top": "16.2",
    "punkt": "Ö 16.2",
@@ -12624,6 +14366,40 @@
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 1160,
+   "top": "11",
+   "punkt": "Ö 11",
+   "seite": 8,
+   "datum": "2008-05-07",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Alternative zur verschobenen Skaterbahn auf dem Fliegerhorst",
+   "beitraege": 7,
+   "worum": "Nach der Verschiebung der geplanten Skaterbahn auf dem Fliegerhorst beriet der Finanzausschuss über eine Beleuchtung für die Alternativanlage in Kreyenbrück und weitere Ideen.",
+   "positionen": [
+    {
+     "fraktion": "FDP",
+     "satz": "Fragte, ob der nicht mehr benötigte Planungskostenansatz für die verschobene Skaterbahn auf dem Fliegerhorst für eine Beleuchtung der Anlage in Kreyenbrück eingesetzt werden könne."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Der Planungsansatz stehe im Vermögenshaushalt zur Verfügung; ein Einsatz in Kreyenbrück hänge von Art und Umfang der Investition sowie geeigneten Deckungsmitteln ab."
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Fand die Anfrage der FDP positiv und forderte, dass die Verwaltung sie weiterverfolgt und prüft."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Schlug skatetaugliche Elemente für den Schlossplatz vor und kritisierte zugleich, dass die Haushaltsmehrheit mit Mitteln für den noch nicht städtischen Fliegerhorst falsche Erwartungen geweckt habe."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Hielt die weitere Beratung in den Fachausschüssen für nötig und forderte die Verwaltung auf, den Vorschlag zur Schlossplatzgestaltung in der Planung zu berücksichtigen."
+    }
+   ],
+   "ergebnis": "beraten, kein Beschluss"
   },
   {
    "ksinr": 1141,
@@ -12942,6 +14718,28 @@
     }
    ],
    "ergebnis": "einstimmig beschlossen"
+  },
+  {
+   "ksinr": 1053,
+   "top": "20",
+   "punkt": "Ö 20",
+   "seite": 14,
+   "datum": "2007-07-04",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Beheizung der Sporthallen auf dem Fliegerhorst",
+   "beitraege": 4,
+   "worum": "Im Finanzausschuss ging es um die abgestellte Heizanlage auf dem Fliegerhorst, die eine Nutzung der Sporthallen durch Vereine verhinderte, sowie um die voraussichtlichen Heizkosten.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die zentrale Heizanlage habe keine Betriebserlaubnis mehr; man prüfe einzelne Anlagen mit sechs- bis siebenstelligen Kosten und ermittle derzeit nur die zu erwartenden Heizkosten."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Fragte, inwieweit die Stadt in die Gebäude auf dem Fliegerhorst investieren wolle, da das Eigentum noch nicht bei der Stadt liege."
+    }
+   ],
+   "ergebnis": "beantwortet"
   },
   {
    "ksinr": 980,

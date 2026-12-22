@@ -332,7 +332,9 @@ _KAPITEL = (
             ChapterPart("Der erste Bauabschnitt", (
                 "Seit März 2019 erneuert die Stiftung das Quartier. Im ersten Bauabschnitt "
                 "ersetzen vier Neubauten mit 62 Wohnungen drei Altbauten mit 48 Wohnungen, auf "
-                "3.431 m² Wohnfläche.[[pm2026]] Das letzte Gebäude, Stiller Weg 3, 3a und 3b, "
+                "3.431 m² Wohnfläche.[[pm2026]] Das Haus Stiller Weg 7 mit zwölf Wohnungen nahm die "
+                "Stadt 2025 als Vorbild für ihr erstes eigenes Wohnhaus auf dem "
+                "Fliegerhorst.[[hochbau2025:32]] Das letzte Gebäude, Stiller Weg 3, 3a und 3b, "
                 "sollte 2025 begonnen werden; der Baubeginn verzögerte sich ins Jahr "
                 "2026.[[bericht2025:64]] Seit dem Frühjahr wird gebaut: 16 Wohnungen auf rund "
                 "828 m², bezugsfertig voraussichtlich im Sommer 2027.[[sachstand2026]] Die "
@@ -353,6 +355,7 @@ _KAPITEL = (
             _Q_BERICHT_2025,
             _Q_SACHSTAND_2026,
             _Q_PAUL_KLEE,
+            ChapterSource("hochbau2025", ksinr=4400, title="Wohnungsbau der Stadt und Pilotvorhaben, Präsentation"),
         ),
     ),
     Chapter(
@@ -624,7 +627,7 @@ THEMENAKTE = Themenakte(
         Fact("Mieterbeirat", "erste Wahl im März 2017", "v:17/0236"),
     ),
     chapters=_KAPITEL,
-    chapters_checked="2026-12-21",
+    chapters_checked="2026-12-22",
     party_questions=_FRAGEN,
     stances=_HALTUNGEN,
     key_figures=(

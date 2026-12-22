@@ -783,6 +783,36 @@
    "ergebnis": ""
   },
   {
+   "ksinr": 3122,
+   "top": "11.6",
+   "punkt": "Ö 11.6",
+   "seite": 20,
+   "datum": "2019-08-19",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Verkehrssicherheit am Damm nach Sperrung der Cäcilienbrücke: Konzept für neue Verkehrsaufteilung beschlossen",
+   "beitraege": 10,
+   "worum": "Auf Initiative des ADFC und der Grünen beauftragte der Verkehrsausschuss die Verwaltung mehrheitlich, angesichts der veränderten Verkehrsführung durch die gesperrte Cäcilienbrücke ein Sicherheitskonzept für den Damm zu entwickeln.",
+   "positionen": [
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Kritisierte den sehr schmalen Radweg am Damm sowie die untragbare Situation an der hochgelegten Cäcilienbrücke und forderte eine Beteiligung der Anlieger."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Wollte die durch die Brückenhochlegung geringere Kfz-Belastung für Verkehrsversuche am Damm nutzen, kündigte für den 04.09.2019 Gespräche mit dem WSV zur Rampe an und lehnte den Antrag inhaltlich nicht ab."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Formulierte den Beschlussvorschlag für ein Konzept zur neuen Verkehrsaufteilung am Damm mit Priorität für Rad- und Fußverkehr sowie Finanzmitteln im Haushaltsentwurf 2020."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Hielt ein einzelnes Tempo-30-Schild für nicht zielführend, unterstützte aber die Mittel für ein Konzept unter Berücksichtigung aller Verkehrsteilnehmer angesichts unstrittig unzumutbarer Abschnitte."
+    }
+   ],
+   "ergebnis": "angenommen, mehrheitlich bei einer Enthaltung"
+  },
+  {
    "ksinr": 3121,
    "top": "4",
    "punkt": "Ö 4",
@@ -1097,6 +1127,40 @@
    "ergebnis": "zur Kenntnis genommen"
   },
   {
+   "ksinr": 2331,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 4,
+   "datum": "2015-04-16",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "Cäcilienbrücke: Konfrontation von WSA, Gutachtern und Architekten über Teilerhalt oder Rekonstruktion",
+   "beitraege": 30,
+   "worum": "Im Stadtplanungsausschuss stellten das Wasser- und Schifffahrtsamt, Ingenieure und Architekten den Vergleich zwischen Teilerhalt und Rekonstruktion der Cäcilienbrücke vor.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Sah das Denkmal gemeinsam mit der Landesdenkmalpflege auch bei Teilerhalt gewahrt, ordnete den Denkmalschutz aber dem Wasserstraßengesetz nach und kündigte eine Einwendung im Planfeststellungsverfahren an."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Fragte, ob der Denkmalschutz nicht den Erhalt mit Hydrauliklösung gebiete, verwies auf Einwendungen im Planfeststellungsverfahren und erkundigte sich nach der Radbefahrbarkeit."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Verwies auf breiten Bürgerwunsch nach Erhalt, fragte nach Bauzeiten, Gestaltungsspielraum, konkreter Teilerhaltsidee sowie der 30-Prozent-Ersparnis und hätte sich vorab eine schriftliche WSA-Stellungnahme gewünscht."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Betonte den Erhalt der historischen Substanz, bezweifelte eine starre Auslegung der Bundeshaushaltsordnung zulasten des Denkmalschutzes und fragte nach dem Genehmigungsverfahren."
+    },
+    {
+     "fraktion": "Gruppe CDU/FW-BFO",
+     "satz": "Verwies auf Bürgerwünsche zum Erhalt, fragte nach den Ursachen der Pfahlprobleme an der Spundwand und befürchtete, dass das WSA das Risiko eines machbaren Erhalts scheue."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
    "ksinr": 2261,
    "top": "9.6",
    "punkt": "Ö 9.6",
@@ -1272,7 +1336,7 @@
      "satz": "Der veröffentlichte Vorschlag sei als technischer Neubau bei optischem Erhalt zu verstehen."
     }
    ],
-   "ergebnis": "mehrheitlich beschlossen bei 5 Enthaltungen"
+   "ergebnis": "einstimmig beschlossen"
   },
   {
    "ksinr": 2106,

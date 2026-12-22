@@ -4127,6 +4127,44 @@
    "ergebnis": "mehrheitlich bei 18 Gegenstimmen beschlossen (TOP 6.1 und 6.2)"
   },
   {
+   "ksinr": 4687,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 5,
+   "datum": "2026-04-13",
+   "gremium": "Rat",
+   "titel": "Einwohnerfragestunde: Bürgerbegehren, 55-Mio.-Euro-Kalkulation, Nutzungskonzept und Weser-Ems-Hallen",
+   "beitraege": 19,
+   "worum": "Drei Einwohnerinnen und Einwohner fragten im Rat nach dem angezeigten Bürgerbegehren zum Stadionneubau, dem Nutzungskonzept samt Obergutachtergremium, Nebenkosten sowie Überschneidungen mit den Weser-Ems-Hallen.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Prüfte das Bürgerbegehren rechtlich, verwies beim Stadion auf Ankermieter sowie Fachtagungen und Länderspiele und betonte die Zusammenarbeit zwischen Stadion und Weser-Ems-Hallen."
+    },
+    {
+     "fraktion": "BSW",
+     "satz": "Hielt das Bürgerbegehren wegen Berührung der Haushaltssatzung für unzulässig und betonte, Planungs- und Gutachterkosten seien eingerechnet und die Kosten im Totalunternehmerverfahren gedeckelt."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Hielt das Bürgerbegehren für künftige Haushalte für zulässig, teilte die Fragen zu Nutzung und Kosten und forderte Sicherheiten bei vollständiger städtischer Finanzierung."
+    },
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Hielt das Bürgerbegehren mangels Baubeschluss für zulässig, kritisierte eine Entscheidung kurz vor der Kommunalwahl und sah künftige Überschneidungen mit den nicht ausgelasteten Weser-Ems-Hallen."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Wollte die rechtliche Prüfung abwarten, erwartete die Umsetzung des Nutzungskonzepts, beschränkte das Obergutachtergremium auf die Architektur und betonte gute Zusammenarbeit mit den Hallen."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Verwies bei dem 55-Mio.-Euro-Vorhaben auf Fachbüros und Kostensicherheit im Totalunternehmerverfahren und wies Behauptungen einer mangelnden Auslastung der Weser-Ems-Hallen zurück."
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
    "ksinr": 4637,
    "top": "5",
    "punkt": "Ö 5",
@@ -4700,6 +4738,32 @@
   },
   {
    "ksinr": 4516,
+   "top": "14.2",
+   "punkt": "Ö 14.2",
+   "seite": 22,
+   "datum": "2025-12-15",
+   "gremium": "Rat",
+   "titel": "Richtlinien Marschwegstadion ab 2026: Streit über angebliche Bevorzugung des VfB",
+   "beitraege": 3,
+   "worum": "Der Rat beschloss mehrheitlich bei zwei Gegenstimmen die zum 01.01.2026 angepassten Überlassungs- und Entgeltrichtlinien für das Marschwegstadion nach Kritik an einer angeblichen Bevorzugung des VfB.",
+   "positionen": [
+    {
+     "fraktion": "CDU",
+     "satz": "Erklärte, die Anpassungen der Richtlinie zur Nutzung des Marschwegstadions seien sehr sinnvoll, und bat um Zustimmung."
+    },
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Kritisierte eine Bevorzugung des Hauptnutzers VfB Oldenburg gegenüber anderen Sportvereinen, forderte Gleichstellung und vermisste die Berücksichtigung der Vereinseinnahmen."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Stellte klar, die Änderung betreffe gemeinnützige Vereine der Gruppe B und verändere die Stellung des VfB nicht; höhere Kosten träfen letztlich das Publikum über Ticketpreise."
+    }
+   ],
+   "ergebnis": "angenommen, mehrheitlich bei zwei Gegenstimmen"
+  },
+  {
+   "ksinr": 4516,
    "top": "10.3",
    "punkt": "Ö 10.3",
    "seite": 11,
@@ -5005,6 +5069,70 @@
    "ergebnis": "mehrheitlich bei vier Gegenstimmen angenommen"
   },
   {
+   "ksinr": 4426,
+   "top": "4",
+   "punkt": "Ö 4",
+   "seite": 4,
+   "datum": "2025-10-01",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Einwohnerfragestunde: Multifunktionalität, Konzerte und weitere Sportarten im neuen Stadion",
+   "beitraege": 14,
+   "worum": "In der Einwohnerfragestunde im Finanzausschuss fragte ein Einwohner nach den geplanten Nutzungsformen, Freiluftkonzerten und Kabinengrößen im neuen Stadion an der Maastrichter Straße.",
+   "positionen": [
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Bezweifelte die Multifunktionalität mit Verweis auf mögliche Rasenschäden wie im Weserstadion und hielt direkte Antworten des Geschäftsführers für vertretbar."
+    },
+    {
+     "fraktion": "BSW",
+     "satz": "Unterstützte die Ausführungen des Geschäftsführers der Stadion GmbH zu weiteren Nutzungsformen."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Stellte klar, verschiedene Nutzungen seien zur Vermeidung von Defiziten zugelassen, sprach sich aber gegen mündliche Antworten externer Geschäftsführer in der Einwohnerfragestunde aus."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Verwies auf mehrere Informationsveranstaltungen im Vorjahr, in denen die Prüfung verschiedener Nutzungsformen dokumentiert worden sei."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bezweifelte einen Wechsel der Footballer aus dem Marschwegstadion sowie Nachfrage nach anderen Veranstaltungsformen und hakte zum zweijährigen Rasenintervall für Konzerte nach."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Schloss sich der Kritik an mündlichen Stellungnahmen von Geschäftsführern städtischer Gesellschaften in der Einwohnerfragestunde an."
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
+   "ksinr": 4426,
+   "top": "19",
+   "punkt": "Ö 19",
+   "seite": 11,
+   "datum": "2025-10-01",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Notifizierungsverfahren Stadionneubau: Vertraulichkeit des Nonpapers",
+   "beitraege": 2,
+   "worum": "Im Finanzausschuss fragten die Grünen, weshalb das Nonpaper zum EU-Notifizierungsverfahren für den Stadionneubau nicht öffentlich herausgegeben werden dürfe.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bat um Auskunft, weshalb das Nonpaper zum Notifizierungsverfahren für den Stadionneubau nicht öffentlich herausgegeben werden dürfe."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Erläuterte, ausschließlich Bundesregierung und EU-Kommission seien am Verfahren beteiligt, sodass die Stadt sich derzeit nicht äußern dürfe; nach Abschluss sei die Offenlegung geplant."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Bestätigte, dass es sich beim Notifizierungsverfahren um ein komplexes und vertrauliches Verwaltungsverfahren handle."
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
    "ksinr": 4505,
    "top": "5",
    "punkt": "Ö 5",
@@ -5147,6 +5275,28 @@
     }
    ],
    "ergebnis": "einstimmig bei einer Enthaltung genehmigt"
+  },
+  {
+   "ksinr": 4388,
+   "top": "8",
+   "punkt": "Ö 8",
+   "seite": 11,
+   "datum": "2025-09-10",
+   "gremium": "Sportausschuss",
+   "titel": "Marschwegstadion: Anfrage zur medizinischen Versorgung auf der Stehplatztribüne",
+   "beitraege": 11,
+   "worum": "Im Sportausschuss fragten die Grünen nach Auflagen zur medizinischen Versorgung bei Heimspielen im Marschwegstadion nach Beschwerden aus der VfB-Fanszene über lange Wege zum Sanitätsraum.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Berichtete von Beschwerden aus der VfB-Fanszene über unzureichende medizinische Betreuung auf der Stehplatztribüne und lange Wege zum Sanitätsraum und fragte nach Auflagen."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Verwies auf die Verantwortung der Veranstalter und vertraglich vorgeschriebene Sicherheitskonzepte mit Sanitätskräften direkt an den Tribünen neben dem zentralen Sanitätsraum."
+    }
+   ],
+   "ergebnis": "beantwortet"
   },
   {
    "ksinr": 4388,
@@ -5517,6 +5667,40 @@
    "ergebnis": "zur Kenntnis genommen"
   },
   {
+   "ksinr": 4411,
+   "top": "11",
+   "punkt": "Ö 11",
+   "seite": 4,
+   "datum": "2025-04-02",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Stadionplanung: Umsetzung des Oktober-Beschlusses zur EU-Vorabstimmung und Aktentransparenz",
+   "beitraege": 9,
+   "worum": "Unter Anfragen und Anregungen im Finanzausschuss ging es um die informelle Vorabstimmung zur EU-Notifizierung des Stadionneubaus, die Einbindung des Bundes und die Herausgabe von Schriftverkehr.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Verlas den Ratsbeschluss vom Oktober 2024 zur informellen Vorabstimmung und betonte, wiederholte Nachfragen seien wegen begrenzter Fachkunde im Ausschuss verständlich."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Versicherte die unveränderte Umsetzung des Beschlusses nach abgeschlossenen Landesgesprächen, kündigte Einarbeitung des Grundstückswerts sowie mögliche Offenlegung des Schriftverkehrs an."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Erläuterte, dass die Abstimmung mit der Europäischen Union nicht direkt durch die Stadt Oldenburg, sondern stets über den Bund erfolge."
+    },
+    {
+     "fraktion": "BSW",
+     "satz": "Bestätigte, laut Ratsbeschluss erfolge die Abstimmung mit der Europäischen Kommission durch die zuständigen Stellen des Bundes."
+    },
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Kritisierte die Vorabstimmung, da abschließend nur die beihilferechtliche Beurteilung der Europäischen Kommission maßgeblich sei."
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
    "ksinr": 4407,
    "top": "5",
    "punkt": "Ö 5",
@@ -5647,6 +5831,36 @@
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4402,
+   "top": "4",
+   "punkt": "Ö 4",
+   "seite": 3,
+   "datum": "2025-02-05",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Einwohnerfragestunde: Bandenwerbung im Marschwegstadion und Freikarten-Sponsoring",
+   "beitraege": 9,
+   "worum": "In der Einwohnerfragestunde im Finanzausschuss ging es um dauerhafte VfB-Bandenwerbung im Marschwegstadion, Nutzungsentgelte, Alkoholwerbung und Freikarten aus dem Bädersponsoring.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Stellte klar, dass der BBO keine Freikarten erhalte, das Nutzungsentgelt der Stadt und Bandenwerbeerlöse den Nutzern zuflössen und der Sportausschuss für Werbung zuständig sei."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Fragte, wer das Nutzungsentgelt für das Marschwegstadion erhalte und ob Werbung für alkoholische Getränke bereits problematisiert worden sei."
+    },
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Beanstandete die dauerhafte Bandenwerbung im Stadion auch während des Schul- und Freizeitsports und forderte eine genauere Prüfung durch die Verwaltung."
+    },
+    {
+     "fraktion": "BSW",
+     "satz": "Kritisierte die Verbreitung der falschen Behauptung, Mitarbeitende der BBGO hätten Freikarten erhalten."
+    }
+   ],
+   "ergebnis": "beantwortet"
   },
   {
    "ksinr": 4236,
@@ -6037,6 +6251,32 @@
    "ergebnis": ""
   },
   {
+   "ksinr": 4274,
+   "top": "4",
+   "punkt": "Ö 4",
+   "seite": 3,
+   "datum": "2024-10-28",
+   "gremium": "Ausschuss für Allgemeine Angelegenheiten",
+   "titel": "Einwohnerfragestunde: Fragen zu Stadionneubau, Liquiditätsüberschuss und Förderkredit",
+   "beitraege": 7,
+   "worum": "Zwei Einwohner stellten im Ausschuss für Allgemeine Angelegenheiten Fragen zum Stadionneubau und zum Förderkredit, während CDU und Grüne über Liquiditätszahlen und Informationsstand stritten.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Sagte eine schriftliche Beantwortung der eingereichten Einwohnerfragen zum Stadionneubau zu."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bekräftigte, nicht alle Daten und keine konkreten Zahlen vorliegen zu haben, und bezweifelte wegen des Informationsdefizits die Abstimmungsreife."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Erläuterte, der jährliche Liquiditätsüberschuss bewege sich je nach Ligazugehörigkeit zwischen 400.000 und 500.000 Euro auf Basis der Dritten Liga."
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
    "ksinr": 4307,
    "top": "6",
    "punkt": "Ö 6",
@@ -6221,6 +6461,32 @@
    "ergebnis": "mehrheitlich bei einer Gegenstimme als behandelt erklärt"
   },
   {
+   "ksinr": 4296,
+   "top": "8.2",
+   "punkt": "Ö 8.2",
+   "seite": 13,
+   "datum": "2024-08-26",
+   "gremium": "Rat",
+   "titel": "Richtlinien zur Nutzung des Marschwegstadions: Debatte über angebliche VfB-Subventionierung",
+   "beitraege": 3,
+   "worum": "Der Rat beschloss einstimmig bei einer Enthaltung neue Überlassungs- und Entgeltrichtlinien für das Marschwegstadion nach kurzer Debatte über eine angebliche Subventionierung des VfB.",
+   "positionen": [
+    {
+     "fraktion": "Piratenpartei",
+     "satz": "Sah in der geringen Zahl großer Veranstaltungen eine grundsätzliche Subventionierung des VfB Oldenburg durch die Stadt und hoffte auf gute Nutzung durch Vereine."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Wies die Aussage, die Verwaltung subventioniere den VfB Oldenburg, ausdrücklich zurück."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Unterstützte die SPD, verwies auf die Trennung des Geländes im Sinne der Gerechtigkeit und betonte, das Flutlicht ermögliche auch nächtliche Laufbahnnutzung."
+    }
+   ],
+   "ergebnis": "angenommen, einstimmig bei einer Enthaltung"
+  },
+  {
    "ksinr": 4271,
    "top": "5",
    "punkt": "Ö 5",
@@ -6241,6 +6507,66 @@
     }
    ],
    "ergebnis": "einstimmig angenommen"
+  },
+  {
+   "ksinr": 4326,
+   "top": "8",
+   "punkt": "Ö 8",
+   "seite": 11,
+   "datum": "2024-08-14",
+   "gremium": "Sportausschuss",
+   "titel": "Neue Stadionordnung für das Marschwegstadion beschlossen",
+   "beitraege": 6,
+   "worum": "Der Sportausschuss beschloss einstimmig eine neue, mit der Polizei abgestimmte Stadionordnung für das Marschwegstadion, die die Fassung von 2007 ablöst.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Begründete die Neufassung mit fehlenden Sanktionen, Videoüberwachung und Abstimmung mit der Polizei und erklärte den Parteienausschluss mit dem Schutz der Sportstätte vor Missbrauch."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Begrüßte das Vorgehen gegen demokratiefeindliche Tendenzen sowie die Flexibilität für Veranstalter und fragte nach der Formulierung zu vermeidbaren Behinderungen oder Belästigungen."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Fragte nach dem sachlichen Grund dafür, politische Parteien, freie Wählergemeinschaften und ihnen nahestehende Organisationen von der Stadionnutzung auszuschließen."
+    }
+   ],
+   "ergebnis": "angenommen, einstimmig"
+  },
+  {
+   "ksinr": 4326,
+   "top": "7",
+   "punkt": "Ö 7",
+   "seite": 9,
+   "datum": "2024-08-14",
+   "gremium": "Sportausschuss",
+   "titel": "Richtlinien zu Überlassung und Entgelten für das Marschwegstadion beschlossen",
+   "beitraege": 15,
+   "worum": "Der Sportausschuss beschloss einstimmig neue Überlassungs- und Entgeltrichtlinien für das Marschwegstadion mit abgestuften Tarifen, zehn Prozent Eintrittskartenabgabe und Ausnahmen für Schulen.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Hielt die Entgelterhöhung nach Markterkundung für vertretbar, schloss Mehrkosten für Schulkooperationen aus und erläuterte zehn Prozent Eintrittsabgabe sowie zwei Euro Pauschale mit Ausnahmen."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Begrüßte die Anpassung und günstigere Entgelte für Oldenburger Vereine gegenüber kommerziellen Nutzern, fragte nach den Nebenanlagen und kündigte Zustimmung an."
+    },
+    {
+     "fraktion": "BSW",
+     "satz": "Fragte, ob die Erhöhung des Stundensatzes für Gruppe C potenzielle Nutzer abschrecken und kontraproduktiv wirken könnte."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Betonte die Bedeutung eines regen Sportbetriebs im Marschwegstadion und fragte, ob die geplanten Erhöhungen zu geringerer Nutzung führen könnten."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Signalisierte Zustimmung, erkundigte sich nach der weiteren Zuständigkeit des Sportausschusses sowie nach den Abgaben für Freikarten und Begleitpersonen von Menschen mit Behinderung."
+    }
+   ],
+   "ergebnis": "angenommen, einstimmig"
   },
   {
    "ksinr": 4305,
@@ -6977,6 +7303,24 @@
    "ergebnis": "Punkt 1 (Streichung der Sondersitzungen) mehrheitlich bei 17 Gegenstimmen abgelehnt; Punkte 2 und 3 (Live-Übertragung und Informationsveranstaltung) einstimmig angenommen; Beschlussantrag 2 (Einwohnerbefragung zur Europawahl) mehrheitlich bei 17 Gegenstimmen abgelehnt"
   },
   {
+   "ksinr": 4194,
+   "top": "12",
+   "punkt": "Ö 12",
+   "seite": 14,
+   "datum": "2024-02-08",
+   "gremium": "Ausschuss für Stadtgrün, Umwelt und Klima",
+   "titel": "Treibhausgas- und Ökobilanz Stadion: Nachfrage nach Ergebnissen vor Ratsbeschluss",
+   "beitraege": 1,
+   "worum": "Im Umweltausschuss fragte ein beratendes Mitglied nach Ergebnissen der am 8. Juni 2023 beschlossenen Treibhausgas- und Ökobilanz für den Stadionneubau.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Kündigte an, vor dem endgültigen Ratsbeschluss zum Stadion in allen betroffenen Ausschüssen über die konkrete Daten- und Faktenlage zu berichten."
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
    "ksinr": 4301,
    "top": "5",
    "punkt": "Ö 5",
@@ -7399,6 +7743,32 @@
    "ergebnis": ""
   },
   {
+   "ksinr": 4120,
+   "top": "8.1",
+   "punkt": "Ö 8.1",
+   "seite": 7,
+   "datum": "2023-06-14",
+   "gremium": "Sportausschuss",
+   "titel": "Sperrung des Marschwegstadions: Debatte im Sportausschuss über Information und Flutlichtzeiten",
+   "beitraege": 6,
+   "worum": "Im Sportausschuss berieten Fraktionen und Verwaltung auf CDU-Antrag über die kurzfristige Sperrung des Marschwegstadions, fehlende Vorabinformation und den Betrieb des neuen Flutlichts.",
+   "positionen": [
+    {
+     "fraktion": "CDU",
+     "satz": "Kritisierte die fehlende Information des Sportausschusses vor der Sperrung und fragte nach den Betriebszeiten des neuen Flutlichts bei Anstoßgrenze 18:30 Uhr."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Verwies auf Winternutzung des Flutlichts am Nachmittag, nur vage Vorabinformationen, Bauvorbehalte in Rahmenvereinbarungen, versorgte Anfragen und Übergangslösung bis Ende Juli."
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Bewertete die Sperrung des Marschwegstadions als Vertragsbruch seitens der Verwaltung."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
    "ksinr": 4022,
    "top": "13.3",
    "punkt": "Ö 13.3",
@@ -7455,6 +7825,66 @@
    "ergebnis": "zur Kenntnis genommen"
   },
   {
+   "ksinr": 4119,
+   "top": "4",
+   "punkt": "Ö 4",
+   "seite": 4,
+   "datum": "2023-06-07",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Einwohnerfragestunde: Stadionfinanzierung, Personaleinsparungen und Netzersatzanlage am Marschwegstadion",
+   "beitraege": 7,
+   "worum": "Ein Einwohner fragte im Finanzausschuss nach Personaleinsparungen im Zusammenhang mit der Stadionfinanzierung sowie danach, ob das Marschwegstadion zur kritischen Infrastruktur zähle.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Stellte per Protokollnotiz klar, dass der Oberbürgermeister die Stadionkosten im Rahmen des 665-Mio.-Euro-Ergebnishaushalts eingeordnet, aber keine expliziten Personaleinsparungen gefordert habe."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Verwies bei den Anforderungen an das Marschwegstadion auf strenge Auflagen des DFB, darunter Flutlicht und Fernsehübertragungen."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Hielt die Netzersatzanlage für notwendig und ordnete ein Stadion zunächst nicht als kritische Infrastruktur ein, hielt dies für eine große Versammlungsstätte aber für vorstellbar."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Erläuterte, dass die im Betriebsausschuss behandelte Netzersatzanlage mit einer sicherheitsrelevanten Auflage des DFB zusammenhänge."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Erklärte, ein Stadion sei an sich keine kritische Infrastruktur, könne dies aber werden, wenn es im Katastrophenfall als Versammlungsstätte genutzt werde."
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Schloss sich den Vorrednern an und bezeichnete Einsparungen im Personalbereich angesichts des Bedarfs als falschen Ansatz."
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
+   "ksinr": 4119,
+   "top": "27",
+   "punkt": "Ö 27",
+   "seite": 20,
+   "datum": "2023-06-07",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Mietverhältnis VfB Oldenburg: Vertraulichkeit und keine Anwendung der Sportförderrichtlinie",
+   "beitraege": 2,
+   "worum": "Auf Nachfrage der Grünen im Finanzausschuss erläuterte die Verwaltung die rechtliche Einordnung des Mietverhältnisses des VfB Oldenburg.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Erkundigte sich nach der rechtlichen Situation des Mietverhältnisses des VfB Oldenburg."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Stellte klar, dass das Mietverhältnis der Geheimhaltung unterliege und kein Mietverhältnis mit einem gemeinnützigen Verein nach der Sportförderrichtlinie sei."
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
    "ksinr": 4055,
    "top": "4",
    "punkt": "Ö 4",
@@ -7509,6 +7939,32 @@
     }
    ],
    "ergebnis": ""
+  },
+  {
+   "ksinr": 4034,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 4,
+   "datum": "2023-06-01",
+   "gremium": "Betriebsausschuss Eigenbetrieb Gebäudewirtschaft und Hochbau",
+   "titel": "Sperrung des Marschwegstadions nach dem Landesturnfest: Kritik an Informationspolitik und Ausweichorte",
+   "beitraege": 25,
+   "worum": "CDU und Grüne kritisierten im Betriebsausschuss EGH die kurzfristige Information über die baubedingte Sperrung des Marschwegstadions vom 23.05. bis 31.07.2023 und verlangten Auskunft über Ersatzangebote.",
+   "positionen": [
+    {
+     "fraktion": "CDU",
+     "satz": "Kritisierte die ausbleibende Information der Ausschüsse sowie die kurzfristige Mitteilung an Schulen und Vereine, forderte schnelle Antworten, Ersatzangebote für alle und Klärung der Flutlicht-Betriebszeiten."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Ging von länger bekannten Bauplänen aus, sah Kommunikationsprobleme zwischen Eigenbetrieb und Fachdienst Sport zulasten der Vereine und forderte zügige Antworten."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Begründete die späte Information mit Ausschreibungen, Firmenverfügbarkeit und Lieferengpässen, kündigte Bauende im Innenraum bis Ende Juli an, nannte Ersatzorte und verwies für Flutlichtzeiten auf die Baugenehmigung."
+    }
+   ],
+   "ergebnis": "beantwortet"
   },
   {
    "ksinr": 4118,
@@ -8089,6 +8545,36 @@
    "ergebnis": "einstimmig als behandelt gelten gelassen"
   },
   {
+   "ksinr": 4019,
+   "top": "10",
+   "punkt": "Ö 10",
+   "seite": 10,
+   "datum": "2023-02-09",
+   "gremium": "Ausschuss für Stadtgrün, Umwelt und Klima",
+   "titel": "Energie- und Treibhausgas-Bilanz: fehlende Beratung zum Stadionneubau im Umweltausschuss",
+   "beitraege": 13,
+   "worum": "Bei der Vorstellung der Energie- und Treibhausgasbilanz 2019/2020 fragte ein beratendes Mitglied, weshalb der Stadionneubau wegen seiner Emissionen noch nicht im Umweltausschuss beraten wurde.",
+   "positionen": [
+    {
+     "fraktion": "CDU",
+     "satz": "Erläuterte, ohne den noch ausstehenden Grundsatzbeschluss könnten keine Planungen begonnen werden, weshalb eine Beratung des Stadions im Ausschuss derzeit nicht zielführend sei."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Bestätigte, dass der Ausschuss für Stadtgrün, Umwelt und Klima zum gegenwärtigen Zeitpunkt noch nicht für die Beratungen zum Stadion vorgesehen sei."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Kündigte einen voraussichtlichen Antrag an, die Treibhausgasemissionen der Baustoffe beim Stadionbau zu berücksichtigen, da der bisherige Ratsbeschluss nur als Pilotprojekt in Ofenerdiek gelte."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Entgegnete, der Rat habe die Berücksichtigung der Baustoffemissionen für größere Bauprojekte bereits beschlossen, sodass kein weiterer Antrag nötig sei."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
    "ksinr": 4107,
    "top": "5",
    "punkt": "Ö 5",
@@ -8537,6 +9023,48 @@
    "ergebnis": ""
   },
   {
+   "ksinr": 3894,
+   "top": "11.1",
+   "punkt": "Ö 11.1",
+   "seite": 13,
+   "datum": "2022-11-07",
+   "gremium": "Rat",
+   "titel": "Marschwegstadion: Rat beschließt einstimmig 3,853 Mio. Euro ohne Rasenheizung",
+   "beitraege": 9,
+   "worum": "Der Rat bewilligte einstimmig eine außerplanmäßige Verpflichtungsermächtigung von 3.853.000 Euro für Flutlicht und Sitzschalen im Marschwegstadion, bewusst ohne Rasenheizung.",
+   "positionen": [
+    {
+     "fraktion": "CDU",
+     "satz": "Befürwortete den Ausbau unabhängig von einem Neubau, der frühestens 2026 fertig sei, um Investitionsstau zu beenden sowie Komfort und Sicherheit zu verbessern."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Stimmte der Bestandssanierung zu, bedauerte aber den späten Anlass durch DFB-Forderungen und sprach sich für eine nachhaltige Weiterverwendung der alten Tribünensitze aus."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Stimmte für eine kurzfristige Umsetzung zugunsten von Fußball, anderen Sportarten und Schulen und schlug für die alten Sitze eine Marketinglösung vor."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Kritisierte den Sanierungsstau als Versäumnis früherer Ratsperioden, sah die Fakten als Argument für einen Neubau und befürwortete die Ertüchtigung für den Oldenburger Fußball."
+    },
+    {
+     "fraktion": "Piratenpartei",
+     "satz": "Vermisste die Rasenheizung, lehnte neue Sitzschalen ab, schlug Ausnahmeanträge beim DFB vor und wollte eine Weiterentwicklung des Marschwegstadions prüfen."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Verzichtete wegen der Energiekrise bewusst auf eine Rasenheizung und betonte, das Marschwegstadion bleibe auch nach den Investitionen für den Profifußball nur ein Provisorium."
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Stimmte dem Beschlussvorschlag zu und dankte dafür, dass die Rasenheizung nicht aufgenommen worden war."
+    }
+   ],
+   "ergebnis": "angenommen, einstimmig"
+  },
+  {
    "ksinr": 3939,
    "top": "8.2",
    "punkt": "Ö 8.2",
@@ -8559,6 +9087,44 @@
    "ergebnis": "zur Kenntnis genommen"
   },
   {
+   "ksinr": 3939,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 4,
+   "datum": "2022-11-03",
+   "gremium": "Betriebsausschuss Eigenbetrieb Gebäudewirtschaft und Hochbau",
+   "titel": "Marschwegstadion: 3,853 Mio. Euro Verpflichtungsermächtigung für Flutlicht und Sitzschalen",
+   "beitraege": 7,
+   "worum": "Der Betriebsausschuss EGH stimmte einstimmig einer außerplanmäßigen Verpflichtungsermächtigung von 3.853.000 Euro zum Ausbau der technischen Infrastruktur des Marschwegstadions zu.",
+   "positionen": [
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Sah die Investition als Folge früherer Versäumnisse und bei der Haushaltslage ungünstig, stimmte aber zu, um die DFB-Forderungen zu erfüllen."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Begrüßte Investitionen ins Marschwegstadion, das Flutlicht für Vereine und Initiativen sowie den Verzicht auf eine Rasenheizung und regte eine Weiterverwendung der alten Sitze an."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Erläuterte den DFB-geforderten Ersatz der Sitzbänke durch Sitzschalen, wollte eine Abgabe an den VfB prüfen und wies den Vorwurf versäumter Investitionen zurück."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Stimmte der Investition zu, da sie bis zu einer Neubauentscheidung notwendig und wegen des Nutzens für den Breitensport kein verlorenes Geld sei."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Begrüßte das Flutlicht für andere Sportarten, Schulen und Bevölkerung und schlug den Verkauf von VfB-Spielern unterschriebener Sitzbänke vor."
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Begrüßte die Investition nach früherer Vernachlässigung als auch bei einem möglichen Neubau sinnvoll für andere Sportarten im Marschwegstadion."
+    }
+   ],
+   "ergebnis": "angenommen, einstimmig"
+  },
+  {
    "ksinr": 3936,
    "top": "7.1",
    "punkt": "Ö 7.1",
@@ -8579,6 +9145,62 @@
     }
    ],
    "ergebnis": ""
+  },
+  {
+   "ksinr": 3929,
+   "top": "6",
+   "punkt": "Ö 6",
+   "seite": 5,
+   "datum": "2022-07-07",
+   "gremium": "Betriebsausschuss Eigenbetrieb Gebäudewirtschaft und Hochbau",
+   "titel": "Sachstand Marschwegstadion: DFB-Auflagen vor Saisonstart und mobiles Flutlicht",
+   "beitraege": 7,
+   "worum": "Die Verwaltung berichtete im Betriebsausschuss EGH über die kurzfristige Umsetzung des DFB-Forderungskatalogs im Marschwegstadion vor dem ersten Drittliga-Spieltag am 23.07.2022.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Berichtete über die laufenden DFB-Maßnahmen vor dem 23.07.2022, stellte klar, dass der VfB das mobile Flutlicht zahle, und sagte einen Kostenbericht für den 01.09.2022 zu."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Fragte nach Umfang und Haushaltsquelle der ungeplanten Kosten und des Lichtgutachtens sowie nach einem Bericht über Sanierungsmöglichkeiten unabhängig von der 3. Liga."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 3927,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 4,
+   "datum": "2022-06-29",
+   "gremium": "Sportausschuss",
+   "titel": "Herrichtung einer drittligatauglichen Spielstätte: Anhörung des DFB zu Marschwegstadion und Neubau",
+   "beitraege": 33,
+   "worum": "Nach dem Drittliga-Aufstieg des VfB erläuterte ein DFB-Vertreter im Sportausschuss die befristete Ausnahmegenehmigung für das Marschwegstadion und die Anforderungen an eine dauerhafte Lösung.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Arbeitete an einem Drittliga-Provisorium am Marschweg, verwies aber auf das 18:30-Uhr-Limit von 1994, fehlende Änderbarkeit des Bebauungsplans, Sicherheitsaufwand und Belastung des OLantis-Parkplatzes."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Lehnte einen städtischen Stadionneubau wegen des Ausfallrisikos ab, sah eine Ertüchtigung am Marschweg als Option und beantragte die Verweisung ihres Antrags in Bau- und Betriebsausschuss."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Wollte den Marschweg kurzfristig anpassen, bezweifelte aber hohe Investitionen in einem Wohngebiet mit 18:30-Uhr-Grenze und forderte langfristig einen geeigneten Standort für Profifußball."
+    },
+    {
+     "fraktion": "Piratenpartei",
+     "satz": "Ging bei vorhandener Ausweichspielstätte nicht von einem Lizenzverlust aus, verwies auf 18 mögliche Überschreitungen nach BImSchG und sah in der Bauakte kein generelles Verbot ab 18:30 Uhr."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Stimmte dem Verweisungsantrag der Grünen in den Bau- und den Betriebsausschuss zu."
+    }
+   ],
+   "ergebnis": "Bericht zur Kenntnis genommen; Antrag TOP 10.1 mehrheitlich bei einer Enthaltung in ASB und BEGH verwiesen"
   },
   {
    "ksinr": 3877,
@@ -8860,6 +9482,118 @@
     {
      "fraktion": "Stadtsportbund Oldenburg e.V. (SSB)",
      "satz": "Das beratende Mitglied wies auf die jahrelange Dauer einer Marschweg-Sanierung hin, verwarf Wohnen auf dem ehemaligen Deponiegelände zugunsten von Schulsport und Leichtathletik und forderte eine Zeitfensterplanung mit dem VfB."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 3157,
+   "top": "6.2",
+   "punkt": "Ö 6.2",
+   "seite": 6,
+   "datum": "2019-06-12",
+   "gremium": "Sportausschuss",
+   "titel": "Neugestaltung Hauptplatz Marschwegstadion: Baubeginn und Schutzmaßnahmen am Müllkörper",
+   "beitraege": 1,
+   "worum": "Die Verwaltung berichtete im Sportausschuss über den planmäßigen Beginn der Hauptplatzsanierung im Marschwegstadion, zusätzliche Football-Torhülsen und Schutzmaßnahmen im Bereich der alten Mülldeponie.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Berichtete über den Baubeginn am 27.05.2019, Schutzmaßnahmen am tieferliegenden Müllkörper und zusätzliche Football-Torhülsen; trotz leichter Verzögerung werde eine Nutzung ab August erwartet."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 3155,
+   "top": "5.1",
+   "punkt": "Ö 5.1",
+   "seite": 3,
+   "datum": "2019-03-13",
+   "gremium": "Sportausschuss",
+   "titel": "Flutlichtpflicht ab Saison 2019/20: VfL-Stadion als Ausweichstätte für den VfB",
+   "beitraege": 6,
+   "worum": "Auf Antrag der CDU beriet der Sportausschuss über die ab der Saison 2019/20 geltende Flutlichtpflicht und das Angebot des VfL Oldenburg, dem VfB sein Stadion als Ausweichstätte zur Verfügung zu stellen.",
+   "positionen": [
+    {
+     "fraktion": "CDU",
+     "satz": "Verwies auf die Flutlichtpflicht ab der Saison 2019/20, stellte geringere Anforderungen als in der Dritten Liga heraus und fragte nach einer vernünftigen Lösung für den VfB."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Berichtete, dass beim VfL eine Spielstätte vorhanden sei, die den Anforderungen genüge."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Erinnerte an die 2014 geführte Diskussion zur Drittligatauglichkeit des Marschwegstadions."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Bestätigte nach Gesprächen mit NFV-Spielausschuss und VfL das Angebot für das Stadion an der Alexanderstraße und dessen Anerkennung durch den NFV als Ausweichstätte."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 2936,
+   "top": "6",
+   "punkt": "Ö 6",
+   "seite": 3,
+   "datum": "2018-11-29",
+   "gremium": "Betriebsausschuss Eigenbetrieb Gebäudewirtschaft und Hochbau",
+   "titel": "Marschwegstadion: 60.000 Euro Planungskosten für 780.000-Euro-Neugestaltung des Hauptplatzes",
+   "beitraege": 14,
+   "worum": "Der Betriebsausschuss EGH stimmte einer Mehrausgabe von 60.000 Euro Planungsmitteln für den vorzeitigen Beginn der rund 780.000 Euro teuren Hauptplatz-Neugestaltung im Marschwegstadion zu.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Vermisste in der Vorlage die Begründung der Dringlichkeit, sah Beratungsbedarf wegen der Auswirkungen auf den Wirtschaftsplan 2019 und kündigte Enthaltung an."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Erläuterte die Beratung im Sportausschuss wegen des Landesturnfestes 2020 und wies darauf hin, dass andere Sportarten andere Spielzeiten als der Regionalliga-Fußball haben."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Bezifferte die tiefgreifende Umgestaltung auf der alten Mülldeponie auf rund 780.000 Euro und betonte, die 60.000 Euro Planungsmittel seien für den Zeitplan vor dem Landesturnfest 2020 sofort nötig."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Fragte nach dem Umfang der 60.000-Euro-Maßnahme und betonte, der Rasen müsse weiter nutzbar bleiben und für das Landesturnfest eine vernünftige Anlage bereitstehen."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Hielt die Umsetzung im Jahr 2019 für sinnvoll, da die Maßnahme ohnehin realisiert werden müsse."
+    },
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "Fragte nach den Gründen für den erforderlichen Planungsaufwand."
+    }
+   ],
+   "ergebnis": "angenommen, mehrheitlich bei zwei Enthaltungen"
+  },
+  {
+   "ksinr": 2984,
+   "top": "8",
+   "punkt": "Ö 8",
+   "seite": 7,
+   "datum": "2018-11-14",
+   "gremium": "Sportausschuss",
+   "titel": "Marschwegstadion: vorgezogener Neuaufbau des Hauptplatzrasens wegen Landesturnfest",
+   "beitraege": 4,
+   "worum": "Die Verwaltung begründete im Sportausschuss den vorgezogenen Neuaufbau des Hauptplatzes im Marschwegstadion mit dem Landesturnfest und dem schlechten Zustand des auf einer Müllhalde errichteten Rasens.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Fragte nach den Gründen dafür, die Sanierung des Hauptplatzes im Marschwegstadion vorzuziehen."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Begründete das Vorziehen mit dem Landesturnfest und Klagen über den Rasen; der noch nie sanierte Hauptplatz liege auf einer Müllhalde und müsse neu aufgebaut werden."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Erkundigte sich, wann der Rasen im Marschwegstadion zuletzt saniert worden sei."
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -9327,6 +10061,24 @@
    "ergebnis": ""
   },
   {
+   "ksinr": 2022,
+   "top": "8",
+   "punkt": "Ö 8",
+   "seite": 6,
+   "datum": "2014-07-09",
+   "gremium": "Sportausschuss",
+   "titel": "Marschwegstadion: Ergebnisse von Albert Speer & Partner nach Sommerpause angekündigt",
+   "beitraege": 1,
+   "worum": "Die Verwaltung kündigte im Sportausschuss an, nach der Sommerpause die Ergebnisse des Büros AS und Partner zur Stadionprüfung vorzustellen.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Kündigte ergänzend zur Vorlage an, die Ergebnisse des Büros AS und Partner nach der Sommerpause vorzustellen."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
    "ksinr": 2149,
    "top": "16.1",
    "punkt": "Ö 16.1",
@@ -9382,6 +10134,590 @@
     {
      "fraktion": "Verwaltung",
      "satz": "Die Verwaltung berichtete über die Vorbereitungen zur Vergabe einer Machbarkeitsstudie an ein externes Büro und stellte Zwischenergebnisse für den Herbst in den Ausschüssen in Aussicht."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 2113,
+   "top": "10.1",
+   "punkt": "Ö 10.1",
+   "seite": 9,
+   "datum": "2014-05-26",
+   "gremium": "Rat",
+   "titel": "Marschwegstadion: Rat beschließt Prüfauftrag für Stadionneubau und vertagt Flutlicht auf Haushalt 2015",
+   "beitraege": 11,
+   "worum": "Nach dem verpassten Aufstieg des VfB beauftragte der Rat die Verwaltung mehrheitlich, einen Stadionneubau an geeignetem Standort samt Kosten und Finanzierung zu prüfen, und vertagte das Flutlicht auf die Haushaltsberatungen 2015.",
+   "positionen": [
+    {
+     "fraktion": "Gruppe CDU/FW-BFO",
+     "satz": "Unterstützte die Prüfung eines Stadionneubaus an einem verkehrlich günstigen Standort mit Entwicklungsmöglichkeiten für die Dritte Liga und Mehrzwecknutzung."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Unterstützte den Prüfauftrag für einen Neubau samt Kosten und Folgekosten und beantragte ergänzend, die Flutlichtentscheidung bis zu den Haushaltsberatungen 2015 zurückzustellen."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Stimmte dem Prüfauftrag zu Standort und Finanzierung zu und betonte, das Marschwegstadion sei als Leichtathletikstadion eigentlich nicht als Fußballstadion geeignet."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Unterstützte eine sorgfältige Neubauprüfung mit Verweis auf Bau- und Unterhaltungskosten in Paderborn und Darmstadt, kündigte beim SPD-Antrag wegen der Priorität für Schulen und Kitas aber Enthaltung an."
+    },
+    {
+     "fraktion": "NPD",
+     "satz": "Forderte eine langfristige und zukunftsfähige Planung für Fußball und andere Sportarten."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Hielt ein drittligataugliches Stadion für erforderlich, bezweifelte aber die Alleinfinanzierung eines Neubaus durch die Stadt und unterstützte den SPD-Ergänzungsantrag."
+    },
+    {
+     "fraktion": "FDP/WFO-Fraktion",
+     "satz": "Sah keinen Zeitdruck beim Flutlicht, befürwortete eine ausführliche Neubauprüfung und verwies auf mögliche Mitnutzung durch andere Vereine wie den VfL."
+    }
+   ],
+   "ergebnis": "Prüfauftrag mehrheitlich bei 16 Gegenstimmen angenommen; SPD-Ergänzungsantrag mehrheitlich bei 17 Enthaltungen angenommen"
+  },
+  {
+   "ksinr": 2179,
+   "top": "7",
+   "punkt": "Ö 7",
+   "seite": 4,
+   "datum": "2014-05-22",
+   "gremium": "Betriebsausschuss Eigenbetrieb Gebäudewirtschaft und Hochbau",
+   "titel": "Marschwegstadion: Betriebsausschuss verschiebt Entscheidung auf den Rat und hört VfB-Vorstand",
+   "beitraege": 13,
+   "worum": "Der Betriebsausschuss EGH beriet über die drei Stadionoptionen und hörte den VfB-Vorstand, der sich standortoffen zeigte und einen Neubau auf 10 bis 12 Mio. Euro schätzte.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Erläuterte die drei Handlungsoptionen, wies auf das Limit von 10.000 Zuschauern und fehlende DFB-Beanstandungen hin und betonte, für eine Neubauprüfung brauche es einen politischen Auftrag."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Befürchtete Beeinträchtigungen von Anwohnern und Autobahn durch Flutlicht und schlug vor, zunächst einen Neubau an anderem Standort zu prüfen und Investitionen bis dahin zurückzustellen."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Sah keinen dringenden Bedarf für Ausbauvarianten 1 und 2 und forderte, zunächst alternative Standorte zusammen mit Finanzierung, Zeitplan, Untergrund- und Folgekosten zu prüfen."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Hielt die Ausbauoptionen angesichts der sportlichen Lage des VfB derzeit für unnötig und forderte, die Politik müsse für eine Kostenermittlung erst einen konkreten Standort vorgeben."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Stimmte dem Verzicht auf die Ausbauvarianten 1 und 2 zu, meldete aber weiteren fraktionsinternen Beratungsbedarf zur Standortfrage vor der Ratssitzung am 26.05.2014 an."
+    },
+    {
+     "fraktion": "FDP/WFO-Fraktion",
+     "satz": "Bescheinigte dem Marschwegstadion eine gute Verkehrsanbindung und fragte den VfB Oldenburg nach dessen Verbundenheit mit dem bisherigen Standort."
+    }
+   ],
+   "ergebnis": "als behandelt festgestellt, einstimmig"
+  },
+  {
+   "ksinr": 2021,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 3,
+   "datum": "2014-05-14",
+   "gremium": "Sportausschuss",
+   "titel": "Marschwegstadion: Nutzungsauflagen, Kostenplan bis 2017 und erster Auftritt der Initiative Nordwest",
+   "beitraege": 35,
+   "worum": "Der Sportausschuss beriet mit Vertretern des VfB und der Initiative Nordwest über Nutzungsauflagen, Kosten eines Ausbaus bis 2017 und ein Neubaukonzept an der Maastrichter Straße.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Erläuterte das Limit von 18 Störereignissen und kein Spiel nach 18:30 Uhr, bezifferte den Ausbau bis 2017 auf insgesamt rund 8,8 Mio. Euro und schätzte die Bedarfsprüfung für einen Neubau auf bis zu ein Jahr."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Sprach sich für Variante 2 aus, falls eine Neubauprüfung nicht realisierbar sei, und beantragte Rederecht für die anwesende Initiative Nordwest."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Hielt die VfB-Zuschauerschätzung für zu optimistisch, verwies auf Probleme mit Anstoßzeiten und andere städtische Bauprojekte und lehnte die Beschlussvorlage mangels geklärter Fragen ab."
+    },
+    {
+     "fraktion": "Gruppe CDU/FW-BFO",
+     "satz": "Fragte nach dem Zeitplan für die Neubauprüfung, plädierte für ein neues Stadion und sprach sich dafür aus, die Vorlage als behandelt gelten zu lassen."
+    },
+    {
+     "fraktion": "FDP/WFO-Fraktion",
+     "satz": "Erkundigte sich nach den Kosten eines Stadionneubaus."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Sah noch internen Beratungsbedarf, hielt Neubaukosten von 15 Mio. Euro plus 10 Mio. Euro Infrastruktur für unfinanzierbar und forderte, der VfB müsse unabhängig von der Stadionsituation planen."
+    }
+   ],
+   "ergebnis": "als behandelt festgestellt, mehrheitlich bei einer Enthaltung"
+  },
+  {
+   "ksinr": 2076,
+   "top": "10",
+   "punkt": "Ö 10",
+   "seite": 7,
+   "datum": "2014-05-07",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Nachtrag 2014 EGH: Streit über Ausbau des Marschwegstadions oder Neubau-Prüfung",
+   "beitraege": 8,
+   "worum": "Im Finanzausschuss lehnten mehrere Fraktionen eine eilbedürftige Entscheidung über den Ausbau des Marschwegstadions im EGH-Nachtrag 2014 nach dem verpassten VfB-Aufstieg ab.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Erläuterte den Zeitdruck durch das Übergangswohnheim Fliegerhorst und regte an zu klären, ob der Stadionausbau im Nachtrag bleibt oder auf den Haushalt 2015 verschoben wird."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Lehnte den Ausbau nach dem verpassten VfB-Aufstieg und eine Umgehung des Finanzausschusses ab, wollte das Stadion aus dem Nachtrag lösen und einen Neubau etwa auf dem Fliegerhorst prüfen."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Lehnte eine vorschnelle Entscheidung ab, rechnete mit über 10 Mio. Euro Ertüchtigungskosten bei engen Nutzungsauflagen, unterstützte die Prüfung eines Neubaus und forderte Prioritäten bei Investitionen."
+    },
+    {
+     "fraktion": "Gruppe CDU/FW-BFO",
+     "satz": "Hielt einen reinen Fußballstadion-Neubau für nicht finanzierbar und plädierte für eine schrittweise Sanierung des Marschwegstadions ohne Zeitdruck für Fußball und Leichtathletik."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Lehnte einen Neubau angesichts der erneuerten Leichtathletikanlage ab, hielt Flutlicht für Fernsehübertragungen nachmittags für nötig und wollte Verbesserungen am Marschweg in Ruhe planen."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 2108,
+   "top": "15.1",
+   "punkt": "Ö 15.1",
+   "seite": 25,
+   "datum": "2014-03-31",
+   "gremium": "Rat",
+   "titel": "Marschwegstadion: Rat beauftragt Finanzierungsvorschlag für 3. Liga und Prüfung von Namensrecht",
+   "beitraege": 6,
+   "worum": "Der Rat beauftragte die Verwaltung mehrheitlich mit einem Finanzierungsvorschlag zur Drittliga-Ertüchtigung des Marschwegstadions und mit der Verfolgung einer Namensvergabe.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Sprach sich unabhängig vom Tabellenstand des VfB für die Ertüchtigung aus, damit Spitzenfußball eine Perspektive erhält und Spiele nicht nach Meppen verlegt werden müssen."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Wollte die jahrelange Hängepartie beenden und das Marschwegstadion unabhängig vom Nutzer über einen Nachtragshaushalt für die 3. Liga ertüchtigen."
+    },
+    {
+     "fraktion": "Gruppe CDU/FW-BFO",
+     "satz": "Unterstützte die Ertüchtigung für den gesamten Oldenburger Sport, regte eine Einigung mit Anwohnern über wenige Spiele nach 18 Uhr an und erwähnte langfristig einen Neubau mit Investoren."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Mahnte eine solide Finanzplanung an, betonte, dass noch keine Mittel beschlossen seien, und verlangte, dass Bildung, Ganztagsschulen und Skaterhalle nicht zurückstehen."
+    },
+    {
+     "fraktion": "Die Linke./Piratenpartei",
+     "satz": "Begrüßte den Vorschlag zur Prüfung eines Neubaus an anderer Stelle, wollte andere Großprojekte nicht aus dem Blick verlieren und forderte einen konstruktiven Vorschlag zu den Spielzeiten."
+    }
+   ],
+   "ergebnis": "angenommen, mehrheitlich bei vier Enthaltungen"
+  },
+  {
+   "ksinr": 2138,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 3,
+   "datum": "2014-03-27",
+   "gremium": "Betriebsausschuss Eigenbetrieb Gebäudewirtschaft und Hochbau",
+   "titel": "Marschwegstadion: Auftrag zu Finanzierungsvorschlag und Namensrecht im Betriebsausschuss",
+   "beitraege": 16,
+   "worum": "Der Betriebsausschuss EGH beauftragte die Verwaltung einstimmig mit einem Finanzierungsvorschlag für ein drittligataugliches Marschwegstadion und mit der Prüfung einer Namensvergabe.",
+   "positionen": [
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Hielt einen Stadionausbau, insbesondere eine Flutlichtanlage, für wenig sinnvoll, solange zeitliche Beschränkungen eine volle Nutzung verhindern."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Wies darauf hin, dass über den Ausbau erst am 26.05.2014 politisch entschieden werde, die Fraktion noch nicht abschließend beraten habe und der Standort Marschweg fraglich sei."
+    },
+    {
+     "fraktion": "Gruppe CDU/FW-BFO",
+     "satz": "Fragte nach, ob eine Flutlichtanlage so eingestellt werden könne, dass der Verkehr auf der Autobahn nicht gestört wird."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Verwies bei Flutlicht auf Baugenehmigung, Sichtschutz, Autobahntempolimit und neues Gutachten; ein drittligatauglicher Neubau für über 10.000 Zuschauer koste mehr als 6,0 Mio. Euro."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Fragte nach Betriebskostensteigerungen und der EGH-Zuständigkeit und betonte, der Stadionausbau sei kein Selbstläufer und erfordere eine Finanzierungsprüfung."
+    },
+    {
+     "fraktion": "FDP/WFO-Fraktion",
+     "satz": "Unterstützte Stadioninvestitionen, fragte nach einem Ausweichstadion und hielt einen Stadionneubau nach eigener Kenntnis für 6,0 Mio. Euro für sinnvoll und möglich."
+    }
+   ],
+   "ergebnis": "angenommen, einstimmig"
+  },
+  {
+   "ksinr": 2020,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 3,
+   "datum": "2014-03-12",
+   "gremium": "Sportausschuss",
+   "titel": "Marschwegstadion: Auftrag für Finanzierungsvorschlag zur 3. Liga und Debatte über Namensrecht",
+   "beitraege": 16,
+   "worum": "Der Sportausschuss beauftragte die Verwaltung einstimmig mit einem Finanzierungsvorschlag zur Drittliga-Ertüchtigung des Marschwegstadions, lehnte aber den Verzicht auf eine Namensvergabe ab.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Kündigte einen Nachtragshaushalt für den 26.05.2014 an, bezifferte Planungs- und Bauzeit auf 38 Wochen und nannte Flutlicht, Videoanlage und Stehtribünensanierung als erforderlich."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Forderte, das Marschwegstadion drittligatauglich zu machen, lehnte den Verzicht auf eine Namensvergabe ab und fragte nach Finanzkonzept des VfB sowie Besucherentwicklung."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Sprach sich unabhängig von einem VfB-Aufstieg für die Sanierung aus, unterstützte den Verzicht auf eine Namensvergabe und fragte nach einer vorgeschriebenen Videoanlage."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Lehnte den Verzicht auf eine Namensvergabe mit Verweis auf die EWE-Arena ab, fragte nach Kosten für Stehtribünen und Räume unter der Tribüne und erinnerte an Fußball und Leichtathletik am Standort."
+    },
+    {
+     "fraktion": "Gruppe CDU/FW-BFO",
+     "satz": "Schloss sich der SPD an und betonte, dass Erlöse aus einer Vergabe des Namensrechts auf jeden Fall der Stadt zufließen müssten."
+    },
+    {
+     "fraktion": "FDP/WFO-Fraktion",
+     "satz": "Fragte nach einem möglichen Ausweichstadion für den VfB."
+    }
+   ],
+   "ergebnis": "Punkt 1 einstimmig angenommen; Punkt 2 (Verzicht auf Namensvergabe) mit 9 Gegenstimmen abgelehnt"
+  },
+  {
+   "ksinr": 2020,
+   "top": "4",
+   "punkt": "Ö 4",
+   "seite": 5,
+   "datum": "2014-03-12",
+   "gremium": "Sportausschuss",
+   "titel": "Einwohnerfragestunde: Fördermittel und Instandhaltungskosten des Marschwegstadions",
+   "beitraege": 8,
+   "worum": "Ein Einwohner fragte im Sportausschuss nach dem Gutachten, nach möglichen Fördermitteln sowie nach den jährlichen Instandhaltungskosten für das Marschwegstadion.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Prüfte grundsätzliche Fördermöglichkeiten für den Umbau des Marschwegstadions und bezifferte die laufende Instandhaltung 2010 bis 2013 auf durchschnittlich rund 100.000 Euro im Jahr."
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
+   "ksinr": 2019,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 4,
+   "datum": "2014-02-12",
+   "gremium": "Sportausschuss",
+   "titel": "Marschwegstadion: Drittligatauglichkeit, Lizenzfrist und Namensrecht",
+   "beitraege": 11,
+   "worum": "Die Verwaltung berichtete über Gespräche mit VfB und DFB zur Drittligatauglichkeit des Marschwegstadions, über Flutlicht, Lizenzfristen und eine mögliche Vergabe des Namensrechts.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Sah eine Flutlichtanlage für die 3. Liga als sicher nötig an, kündigte für den 12.03.2014 einen umfassenden Bericht an und knüpfte ein Namensrecht an notariell gesicherte Erlöse für die Stadt."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Forderte die Verwaltung auf, mit Hochdruck zu arbeiten und die Haushaltsmittel freizuholen; der Oberbürgermeister solle als Signal am DFB-Termin teilnehmen."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Hätte sich konkretere Aussagen gewünscht und fragte, welches Zeitfenster der VfB für die Lizenzierung habe."
+    },
+    {
+     "fraktion": "Gruppe CDU/FW-BFO",
+     "satz": "Verwies auf die Vorlage vom November 2013, wonach eine Flutlichtanlage nur zehnmal im Jahr genutzt werden könne."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 1874,
+   "top": "11.1",
+   "punkt": "Ö 11.1",
+   "seite": 4,
+   "datum": "2013-11-13",
+   "gremium": "Sportausschuss",
+   "titel": "Flutlichtanlage im Marschwegstadion nach Erfolgsserie des VfB",
+   "beitraege": 12,
+   "worum": "Auf Antrag der SPD beriet der Sportausschuss über eine Flutlichtanlage im Marschwegstadion als Voraussetzung für die 3. Liga und Fernsehübertragungen.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Stellte den Antrag wegen der Erfolgsserie des VfB, regte Klärung mit dem Fußballverband an, verwies auf moderne Technik sowie Leverkusen und fragte, ob 10.000 bis 15.000 Euro Planungskosten reichten."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Erklärte, es liege keine schriftliche VfB-Anfrage vor; eine Flutlichtanlage koste auch wegen der Autobahnnähe einen siebenstelligen Betrag, erfordere Fachplaner und könne nicht auf alte Fundamente aufbauen."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Fragte nach den Kosten für ein aktualisiertes Lichtgutachten sowie den Anforderungen für die 3. Liga, verwies auf Fernsehübertragungen und wollte Gespräche mit dem VfB."
+    },
+    {
+     "fraktion": "Gruppe CDU/FW-BFO",
+     "satz": "Wollte Vertreter des VfB zum Thema hören und verwies darauf, dass das Gutachten von Kulla & Partner bereits Aussagen zu den Möglichkeiten enthalte."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 1682,
+   "top": "9.1",
+   "punkt": "Ö 9.1",
+   "seite": 5,
+   "datum": "2011-12-14",
+   "gremium": "Sportausschuss",
+   "titel": "Marschwegstadion: Abschluss der Sanierung ins Frühjahr verschoben",
+   "beitraege": 3,
+   "worum": "Der Sportausschuss nahm den Bericht zum Abschluss der Sanierung des Marschwegstadions zur Kenntnis, deren Fertigstellung ins Frühjahr verschoben wurde.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Äußerte einerseits Enttäuschung über die verschobene Fertigstellung nach hohem Aufwand im Ausschuss, hielt die Verschiebung ins Frühjahr andererseits aber für vernünftig."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Bezeichnete die Verzögerung als bedauerlich, betonte jedoch, dass die Qualität der Sanierung oberste Priorität haben müsse."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 1542,
+   "top": "10",
+   "punkt": "Ö 10",
+   "seite": 10,
+   "datum": "2010-10-05",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Haushalt 2011: Sanierung des Marschwegstadions im Entwurf zurückgestellt",
+   "beitraege": 19,
+   "worum": "Bei der Vorstellung des Verwaltungsentwurfs zum Haushalt 2011 teilte die Verwaltung mit, dass die gesamte Sanierung des Marschwegstadions einschließlich der Laufbahn zurückgestellt wurde.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Erläuterte, angesichts der hohen Neuverschuldung sei das gesamte Sanierungsvorhaben Marschwegstadion einschließlich der Laufbahn im Haushaltsentwurf 2011 zurückgestellt worden."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Fragte nach, ob die Zurückstellung des Sanierungsvorhabens Marschwegstadion auch die Laufbahn betreffe."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Wollte zunächst den gesamten Haushaltsentwurf beraten und lehnte es ab, bereits jetzt zu erklären, die Sanierung des Marschwegstadions könne nicht umgesetzt werden."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 1404,
+   "top": "6",
+   "punkt": "Ö 6",
+   "seite": 4,
+   "datum": "2009-11-04",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Grundstücksankauf Technologiepark Wechloy: Verpflichtungsermächtigung Marschwegstadion als Deckung",
+   "beitraege": 11,
+   "worum": "Für einen Grundstücksankauf am Technologiepark Wechloy wurden 100.000 Euro aus der Verpflichtungsermächtigung zur Sanierung des Marschwegstadions als Deckung herangezogen.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Erläuterte, von 500.000 Euro Verpflichtungsermächtigungen für das Marschwegstadion würden nur 100.000 Euro genutzt; für das Stadion gebe es noch kein beschlossenes Konzept oder eine Gesamtfinanzierung."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Fragte nach der Übertragbarkeit auf den Deckungsvorschlag Marschwegstadion und betonte, die Stadionsanierung dürfe nicht gefährdet werden, hielt aber den Beschluss für wichtig."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Verwies auf 80.000 Euro Mehrbedarf bei der Stadionsanierung, unterstützte den Grundstücksankauf aber unter der Bedingung, dass die Sanierung des Marschwegstadions nicht gefährdet werde."
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Lehnte die außerplanmäßige Verpflichtungsermächtigung mangels Unabweisbarkeit ab und wollte zunächst die Haushaltsberatungen 2010 abwarten."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Betonte, der Technologiepark Wechloy dürfe nicht gefährdet werden, und warb um Unterstützung für den Beschluss."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Erklärte ausdrückliche Unterstützung für den Grundstücksankauf."
+    }
+   ],
+   "ergebnis": "angenommen, mehrheitlich bei einer Gegenstimme"
+  },
+  {
+   "ksinr": 1269,
+   "top": "4",
+   "punkt": "Ö 4",
+   "seite": 3,
+   "datum": "2009-02-11",
+   "gremium": "Sportausschuss",
+   "titel": "Sanierung Marschwegstadion: Auftrag für Baugrundgutachten",
+   "beitraege": 17,
+   "worum": "Der Sportausschuss beriet über die Sanierung der gesperrten Laufbahn im Marschwegstadion und das dafür zunächst erforderliche Baugrundgutachten.",
+   "positionen": [
+    {
+     "fraktion": "CDU",
+     "satz": "Favorisierte die Sanierung der vorhandenen Laufbahn mit Prüfung des Rüttelschotterstopf-Verfahrens; erst danach solle die Verträglichkeit für den VfB-Spielbetrieb geklärt werden."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Vermisste Entscheidungsgrundlagen, forderte ein Gutachten, wollte den Spielbetrieb des VfB aufrechterhalten und warnte bei einer Verlagerung vor dem Verlust von Schulsportflächen."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Erklärte, einen klaren Auftrag des Ausschusses erwartet und erst vor der Sitzung von einem Einvernehmen zur Laufbahnsanierung am jetzigen Standort erfahren zu haben."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Sah ein Baugrundgutachten als nächsten Schritt, hielt Verhältnisse aus Göttingen für nicht übertragbar und brachte eine abschnittsweise Sanierung ins Gespräch."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Schloss sich der Forderung an, zunächst ein Baugrundgutachten zu erstellen."
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Favorisierte weiterhin Szenario 3 mit einer Verlagerung der Laufbahn, um später eine Fußballarena zu ermöglichen und den Spielbetrieb des VfB nicht zu stören."
+    }
+   ],
+   "ergebnis": "beraten, kein Beschluss"
+  },
+  {
+   "ksinr": 1299,
+   "top": "9",
+   "punkt": "Ö 9",
+   "seite": 5,
+   "datum": "2009-02-04",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Über- und außerplanmäßige Ausgaben: Restmittel für Sanierung Marschwegstadion",
+   "beitraege": 8,
+   "worum": "Bei der Unterrichtung über außerplanmäßige Ausgaben ging es unter anderem um 12.500 Euro aus dem Haushaltsansatz 2008 für die Sanierung des Marschwegstadions, die als Deckung genutzt wurden.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Erläuterte, dass die 2008 veranschlagten 50.000 Euro für das Sanierungskonzept des Büros Kulla fast abgerechnet seien, 13.700 Euro nach 2009 übertragen und 12.500 Euro nicht benötigt wurden."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Rechnete vor, dass 2009 inklusive Bodengutachten 38.700 Euro bereitstünden, und forderte, die fehlenden 12.500 Euro über einen Nachtragshaushalt wieder bereitzustellen."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Verwies auf den ausdrücklichen Ratsbeschluss über 50.000 Euro für 2008 und forderte eine genauere Begründung, weshalb die Mittel nicht mehr benötigt würden."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 1244,
+   "top": "7",
+   "punkt": "Ö 7",
+   "seite": 8,
+   "datum": "2008-11-12",
+   "gremium": "Sportausschuss",
+   "titel": "Gutachten Marschwegstadion: drei Entwicklungsszenarien vorgestellt",
+   "beitraege": 19,
+   "worum": "Das Architekturbüro Kulla stellte Sanierungsbedarf, DFB-Anforderungen für die 3. und 4. Liga sowie drei Entwicklungsszenarien für das Marschwegstadion vor.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Sah die Konzeptstudie als Grundlage für weitere Entscheidungen und die Haushaltsplanung; Planungen könnten 2009 beginnen, Baumaßnahmen gegebenenfalls 2010 folgen."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Fragte nach einer alternativen Flächennutzung, hielt Szenario 1 aber für am realistischsten; die Sanierung müsse innerhalb eines Jahres erfolgen, um den Fußball wenig zu beeinträchtigen."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Favorisierte Szenario 1 mit Untergrundprüfung als einzig finanzierbare und kalkulierbare Lösung und bezeichnete Szenario 3 als Blindflug."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Favorisierte Szenario 1 mit rund 1,5 Millionen Euro Kosten inklusive Spielfeldverbesserung und wies bei Szenario 3 auf zwei fehlende Kostenansätze hin."
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Favorisierte Szenario 3 mit getrenntem Fußball- und Leichtathletikstadion und ging davon aus, dass diese Variante mit etwas über zwei Millionen Euro machbar sei."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Favorisierte Szenario 1, wollte aber vorab Alternativen für den Fußballspielbetrieb finden und für 2009 detaillierte Planungsmittel bereitstellen."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 1207,
+   "top": "6.3",
+   "punkt": "Ö 6.3",
+   "seite": 8,
+   "datum": "2008-09-10",
+   "gremium": "Sportausschuss",
+   "titel": "Gutachten zum Marschwegstadion für Ende September angekündigt",
+   "beitraege": 1,
+   "worum": "Auf Nachfrage im Sportausschuss kündigte die Verwaltung an, dass das Gutachten zum Marschwegstadion Ende September 2008 vorliegen solle.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Kündigte das Gutachten zum Marschwegstadion für Ende des Monats an und wollte es nach Möglichkeit in der Oktobersitzung vorlegen."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 1193,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 4,
+   "datum": "2008-05-05",
+   "gremium": "Ausschuss für Wirtschaftsförderung und internationale Zusammenarbeit",
+   "titel": "Neue Fußball-Arena: Sachstandsbericht nach Initiative von Assauer und Hellmich",
+   "beitraege": 10,
+   "worum": "Die Verwaltung legte einen Zwischenbericht zu den Plänen für eine neue Fußball-Arena vor. Weitere kostenpflichtige Gutachten sollten erst nach sportlichem Erfolg des VfB Oldenburg beauftragt werden.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Legte einen Zwischenbericht vor und verwies auf Groningen als Beispiel. Weitere Gutachten sollten erst bei sportlichem Erfolg des VfB in der künftigen Regionalliga beauftragt werden."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Wies darauf hin, bei einer Aufgabe des Marschwegstadions die Zukunft der Leichtathleten zu bedenken, und erklärte Fragen zu Kosten und Grundstück für noch unklar."
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Hielt das geplante Stadion für unnötig, unverhältnismäßig teuer und von außen herangetragen; stattdessen sollte der Frauenhandball des VfL gefördert werden."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Sprach sich bei vorhandenen Sponsoren und Handlungsbedarf für ein Stadion aus, vermisste derzeit aber die sportliche Leistung."
+    },
+    {
+     "fraktion": "WFO",
+     "satz": "Betonte, dass sportlicher Erfolg unbedingt nötig sei; dann könne die Fußball-Arena den Sport zu einem Erlebnis machen."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Erkundigte sich, wer Bau und Bewirtschaftung des Stadions finanziere und ob die Stadt ein Grundstück bereitstelle."
     }
    ],
    "ergebnis": "zur Kenntnis genommen"

@@ -1454,6 +1454,36 @@
    "ergebnis": "einstimmig bei 2 Enthaltungen beschlossen"
   },
   {
+   "ksinr": 4607,
+   "top": "25",
+   "punkt": "Ö 25",
+   "seite": 28,
+   "datum": "2026-08-27",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "EU-Wiederherstellungsverordnung: Pflichten zur Baumüberschirmung und Rolle der Baumschutzsatzung",
+   "beitraege": 17,
+   "worum": "Beim Sachstandsbericht zur EU-Wiederherstellungsverordnung erörterte der Bauausschuss die unmittelbaren kommunalen Pflichten bei der Baumüberschirmung, die Rolle der Baumschutzsatzung sowie private Grünflächen.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Verwies auf unmittelbare kommunale Pflichten bei der Baumüberschirmung, bezeichnete die Baumschutzsatzung als gutes Sicherungsinstrument, wollte Verluste künftig kompensieren und sah Bauen und Grün als vereinbar an."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Hob die Bedeutung einer Baumschutzsatzung hervor, bemängelte geringes Grün bei der Planung Eßkamp/Südbäke, fragte nach Strafzahlungen und regte Fassaden-Photovoltaik sowie größere zusammenhängende Gartenflächen an."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Fragte nach der Bewertung kleinerer Grünflächen unter zehn Quadratmetern auf Privatgrundstücken und warnte davor, Eigentümern Vorgaben zur Gartengestaltung zu machen."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Erachtete die EU-Wiederherstellungsverordnung als sinnvoll und sah darin viele positive Aspekte."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
    "ksinr": 4665,
    "top": "4",
    "punkt": "Ö 4",
@@ -1486,6 +1516,24 @@
     }
    ],
    "ergebnis": ""
+  },
+  {
+   "ksinr": 4665,
+   "top": "12.2",
+   "punkt": "Ö 12.2",
+   "seite": 14,
+   "datum": "2026-06-11",
+   "gremium": "Ausschuss für Stadtgrün, Umwelt und Klima",
+   "titel": "EU-Wiederherstellungsverordnung: Baumüberdeckung und Rolle der Baumschutzsatzung",
+   "beitraege": 3,
+   "worum": "Bei der Beratung zur EU-Wiederherstellungsverordnung für den städtischen Siedlungsraum bezeichnete die Verwaltung eine Grünflächen- und Baumschutzsatzung als sinnvolles kommunales Instrument zur Zielerreichung.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Kündigte einen ausführlichen Bericht zur EU-Wiederherstellungsverordnung im städtischen Siedlungsraum an, nannte Grünflächen- und Baumschutzsatzung sinnvolle kommunale Instrumente und wollte den Hitzecheck überprüfen."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
   },
   {
    "ksinr": 4664,
@@ -1794,6 +1842,44 @@
    "ergebnis": ""
   },
   {
+   "ksinr": 4505,
+   "top": "11.4",
+   "punkt": "Ö 11.4",
+   "seite": 23,
+   "datum": "2025-09-29",
+   "gremium": "Rat",
+   "titel": "Erhalt der Platanen am Stadtmuseum und Geltung der Baumschutzsatzung für die Stadt",
+   "beitraege": 7,
+   "worum": "Der Rat wies die Verwaltung auf gemeinsamen Antrag von Bündnis 90/Die Grünen, CDU und SPD an, die beiden Platanen am Stadtmuseum nicht zu fällen, sie bei Bauarbeiten zu schützen und bei Bedarf zu pflegen.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Brachte den gemeinsamen Antrag ein, forderte Erhalt und fachgerechte Pflege der beiden Platanen am Stadtmuseum und schlug die Namen Theo und Leni vor."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Fand den Vorgang irritierend, fragte nach der Verantwortung für die Fällentscheidung und betonte, die beschlossene Baumschutzsatzung gelte für die Stadt ebenso wie für private Eigentümer."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Begrüßte den Erhalt der Platanen und forderte im Umweltausschuss klarzustellen, dass nur ein strukturerhaltender Pflegeschnitt durchgeführt werde."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Verwies auf den Beschluss des Umweltausschusses und betonte, da die Baumschutzsatzung Bürgerinnen und Bürgern viele Vorgaben mache, dürfe die Stadt nicht unbegründet Bäume fällen."
+    },
+    {
+     "fraktion": "BSW",
+     "satz": "Stimmte dem Antrag zu, bekräftigte die frühere Ablehnung des Museumsentwurfs und sah die Platanen als wichtigen Sichtschutz."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Verteidigte den Wettbewerbsentwurf des Stadtmuseums, räumte jedoch ein, dass sich die Verwaltung früher mit dem konsequenten Weiterarbeiten am Umfeld hätte befassen müssen."
+    }
+   ],
+   "ergebnis": "angenommen, einstimmig bei 1 Enthaltung"
+  },
+  {
    "ksinr": 4440,
    "top": "4",
    "punkt": "Ö 4",
@@ -2030,6 +2116,44 @@
     }
    ],
    "ergebnis": ""
+  },
+  {
+   "ksinr": 4437,
+   "top": "8.3",
+   "punkt": "Ö 8.3",
+   "seite": 13,
+   "datum": "2025-05-08",
+   "gremium": "Ausschuss für Stadtgrün, Umwelt und Klima",
+   "titel": "Kontroverse um die Baumschutzsatzung im Rahmen des Aufrufs zu mehr Natur- und Klimaschutz",
+   "beitraege": 18,
+   "worum": "Bei der Beratung eines Aufrufs zu verstärktem Natur- und Klimaschutz stritten die Fraktionen und die Verwaltung über Sinn, Wirkung und Eingriffstiefe der Baumschutzsatzung.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Nahm das Thema ernst, verwies auf positive und negative Bürgermeldungen, widersprach einer pauschalen Kritik an der Satzung, betonte deren Anwendung auch auf städtische Bäume und forderte Sensibilität im Einzelfall."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Lehnte die Baumschutzsatzung wegen hoher Sanktionen, bürokratischer Hürden, unverhältnismäßiger Kosten und Grundrechtseingriffen in Eigentumsrechte ab und zweifelte ihren Klimabeitrag an."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Betonte die Bedeutung von Natur- und Klimaschutz sowie Überzeugungsarbeit in der Bevölkerung, bezeichnete eine Baumschutzsatzung mit ihrem Zwangsinstrument aber als falsch."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Begründete die Baumschutzsatzung als dynamisches Instrument zum Schutz auch nachwachsender Bäume sowie als Baustein einer Vier-Säulen-Strategie zur Sicherung und Kompensation ökologischer Baumleistungen."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Unterstützte den Aufruf zu mehr Natur- und Klimaschutz, dankte für den Vortrag zur Baumerhaltung und betonte die Bedeutung von Klimaschutz und Biodiversität."
+    },
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Bedankte sich für den Aufruf, betonte die wachsende Dringlichkeit zum Handeln und appellierte an die Politik, vorausschauend und klimaschutzorientiert zu handeln."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
   },
   {
    "ksinr": 4491,
@@ -2605,6 +2729,32 @@
   },
   {
    "ksinr": 4023,
+   "top": "13.5",
+   "punkt": "Ö 13.5",
+   "seite": 12,
+   "datum": "2023-09-14",
+   "gremium": "Ausschuss für Stadtgrün, Umwelt und Klima",
+   "titel": "Schutz und Vitalitätsmaßnahmen für städtische Eichen am Quellenweg",
+   "beitraege": 6,
+   "worum": "Der Umweltausschuss beschloss einstimmig den Schutz der städtischen Eichenreihe am Quellenweg zwischen Kleestraße und Hartenschem Damm und erörterte Bebauungsplan-Festsetzungen sowie Bodenbelüftung.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Stellte 23 städtische Eichen plus eine alte Eiche und sechs Nachpflanzstandorte vor, schlug Erhaltungsfestsetzungen im Bebauungsplan vor und bezifferte Bodenbelüftung auf etwa 250 Euro je Schuss bei drei bis vier Schüssen pro Baum."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Fragte nach Kostenvorstellungen und Erfahrungswerten zu Vitalitätsmaßnahmen und begrüßte eine formale Unterschutzstellung der Bäume."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Fragte nach dem Mehrwert einer zusätzlichen Unterschutzstellung, da die Eichen bereits auf städtischem Grund stünden."
+    }
+   ],
+   "ergebnis": "angenommen, einstimmig"
+  },
+  {
+   "ksinr": 4023,
    "top": "12",
    "punkt": "Ö 12",
    "seite": 8,
@@ -3173,6 +3323,28 @@
   },
   {
    "ksinr": 3210,
+   "top": "11.3",
+   "punkt": "Ö 11.3",
+   "seite": 13,
+   "datum": "2019-12-12",
+   "gremium": "Ausschuss für Stadtgrün, Umwelt und Klima",
+   "titel": "Vorsorge für Stadtbäume im Klimawandel und mögliche neue Debatte über eine Baumschutzsatzung",
+   "beitraege": 6,
+   "worum": "Bei der Beratung eines BUND-Antrags zur Vorsorge für private Stadtbäume schlug Bündnis 90/Die Grünen vor, wieder über eine Baumschutzsatzung zu diskutieren, während der BUND vor Sicherungsfällungen warnte.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Sah eine Baumschutzsatzung als wichtiges Instrument zum Baumerhalt und regte an, das Thema angesichts veränderter gesellschaftlicher Bewertung nach dem lange zurückliegenden Bürgerentscheid neu zu diskutieren."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Wollte am Sitzungstag keine Debatte über das Für und Wider einer Baumschutzsatzung anstoßen, begrüßte die Zusammenarbeit mit dem BUND für einen Bewusstseinswandel und verneinte eine Baumbestandsauswertung per Luftbild."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 3210,
    "top": "11.2",
    "punkt": "Ö 11.2",
    "seite": 12,
@@ -3212,6 +3384,36 @@
     }
    ],
    "ergebnis": "Bericht zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 3208,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 4,
+   "datum": "2019-09-12",
+   "gremium": "Ausschuss für Stadtgrün, Umwelt und Klima",
+   "titel": "Situation, Schutz und Pflege der Straßenbäume in Oldenburg",
+   "beitraege": 13,
+   "worum": "Nach einem Vortrag des BUND über die Lage der Oldenburger Straßenbäume beriet der Umweltausschuss über Bodenverdichtung, Baumscheiben, Schutzmaßnahmen wie Findlinge oder höhere Bordsteine sowie den Erhalt alter Bäume.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Nannte mindestens zwölf Quadratmeter Wurzelraum bei Neupflanzungen, nutzte Findlinge statt Bügeln, hielt höhere Bordsteine für verkehrstechnisch kaum möglich und betonte den Erhalt alter Bäume bei 30.000 bis 40.000 Straßenbäumen."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Beklagte zu wenig Raum für bedrängte Straßenbäume in den Stadtteilen, forderte deren Erhalt, regte Wildblumenwiesen auf Baumscheiben an und wollte für die Entsorgung von Zigarettenkippen sensibilisieren."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Regte an, erhöhte Bordsteine und Kunststoffpfähle gegen das Befahren von Baumscheiben zu prüfen sowie die Beschäftigten der Stadtgrünpflege für Probleme der Stadtbäume zu sensibilisieren."
+    },
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "Wünschte sich die Einbindung von Bürgervereinen und nannte als Beispiel 100 von der Stadt bereitgestellte und vom Bürgerverein Bürgerfelde gepflanzte Bäume."
+    }
+   ],
+   "ergebnis": "beraten, kein Beschluss"
   },
   {
    "ksinr": 3207,
@@ -3620,6 +3822,28 @@
     }
    ],
    "ergebnis": "einstimmig vertagt"
+  },
+  {
+   "ksinr": 968,
+   "top": "7",
+   "punkt": "Ö 7",
+   "seite": 4,
+   "datum": "2006-12-06",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Überplanmäßige Bewilligung von 60.000 Euro für Baumschutzmaßnahmen an der Tappenbeckstraße",
+   "beitraege": 3,
+   "worum": "Der Finanzausschuss bewilligte einstimmig 60.000 Euro überplanmäßig für Baumschutzmaßnahmen beim Ausbau der Tappenbeckstraße und klärte die Höhe der zur Deckung genutzten Einsparungen an der Bahnhofsallee.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Fragte nach der Höhe der Einsparungen bei der mehrfach zur Deckung herangezogenen Haushaltsstelle für den Straßenbau Bahnhofsallee."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Beantwortete die Deckungsfrage per Protokollnotiz und bezifferte die Einsparungen an der Bahnhofsallee auf 696.000 Euro zuzüglich 30.000 Euro nicht mehr benötigter Restmittel."
+    }
+   ],
+   "ergebnis": "angenommen, einstimmig"
   }
  ]
 }

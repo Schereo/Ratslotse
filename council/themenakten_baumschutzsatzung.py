@@ -94,6 +94,7 @@ _Q_RAT2024 = ChapterSource("rat2024", ksinr=4297,
                            title="Baumerhalt- und Entwicklungsstrategie auf den Weg bringen, Beschluss")
 _Q_RAT2025 = ChapterSource("rat2025", ksinr=4499, title="Baumschutzsatzung, Beschluss")
 _Q_ASUK0625 = ChapterSource("ausschuss0625", ksinr=4439, title="Baumschutzsatzung, Vorberatung")
+_Q_ASUK0325 = ChapterSource("ausschuss0325", ksinr=4436, title="Einleitung des Verfahrens für die Satzung")
 _Q_RAT2026 = ChapterSource("rat2026", ksinr=4702, title="Kompensation bei städtischen Baumfällungen, Beschluss")
 
 # Title picture and two more freely licensed photos (council/themenbilder/
@@ -131,7 +132,9 @@ _KAPITEL = (
         parts=(
             ChapterPart("Geschützte Bäume", (
                 "Geschützt sind Laubbäume sowie Eiben, Lärchen und Kiefern, deren Stamm in einem "
-                "Meter Höhe mindestens 100 Zentimeter Umfang hat.[[satzung:1]] Bei mehrstämmigen "
+                "Meter Höhe mindestens 100 Zentimeter Umfang hat.[[satzung:1]] Eine Birke "
+                "braucht dafür im Mittel 38 Jahre, eine Buche 59, eine Eiche "
+                "79.[[ausschuss0325:56]] Bei mehrstämmigen "
                 "Bäumen zählt die Summe der Stämme, wenn einer davon mindestens 30 Zentimeter "
                 "Umfang hat. Ersatzbäume sind unabhängig von ihrer Größe geschützt.[[satzung:2]] "
                 "Das gilt im ganzen Stadtgebiet, auf privaten wie auf öffentlichen "
@@ -157,7 +160,7 @@ _KAPITEL = (
                 "sind, braucht eine Ausnahme.[[jahr]]"
             )),
         ),
-        sources=(_Q_SATZUNG, _Q_BEGRUENDUNG, _Q_STRATEGIE, _Q_JAHR),
+        sources=(_Q_SATZUNG, _Q_ASUK0325, _Q_BEGRUENDUNG, _Q_STRATEGIE, _Q_JAHR),
     ),
     Chapter(
         key="antrag",
@@ -315,7 +318,8 @@ _KAPITEL = (
                 "um 79 Bäume, 74 davon für Bauvorhaben wie Kitas, Schulen und Radwege.[[jahr]] Nach "
                 "Angaben der Grünen betrifft das 29 Prozent aller Fällungen.[[rat2026:9]] Dass "
                 "die meisten Bäume von der Stadt selbst gefällt würden, war 2025 ein Argument der "
-                "CDU gegen die Satzung.[[rat2025:20]]"
+                "CDU gegen die Satzung.[[rat2025:20]] Zwei Platanen vor dem Stadtmuseum, die gefällt "
+                "werden sollten, rettete der Rat im September 2025.[[rat0925:24]]"
             )),
             ChapterPart("Mehr Ersatz als vorgeschrieben", (
                 "Bis 2025 bemaß die Stadt den Ersatz für ihre Bäume nach dem Volumen der Krone. Die "
@@ -338,6 +342,7 @@ _KAPITEL = (
             _Q_RAT2026,
             _Q_RAT2025,
             ChapterSource("kronen", _M_KRONEN),
+            ChapterSource("rat0925", ksinr=4505, title="Schutz der Platanen am Stadtmuseum, Beschluss"),
             ChapterSource("ausschuss0426", ksinr=4664, title="Einwohnerfragestunde"),
         ),
     ),
@@ -399,8 +404,8 @@ _KAPITEL = (
             )),
             ChapterPart("2025: Der Entwurf liegt aus", (
                 "Vom 31.03. bis zum 23.05.2025 lag der Satzungsentwurf aus, 487 Stellungnahmen gingen "
-                "ein.[[vorlage]] Nach Angaben eines beratenden Mitglieds im Ausschuss waren 64 Prozent "
-                "davon gegen die Satzung.[[ausschuss0625:13]] Knapp 200 zählen im gleichen Wortlaut "
+                "ein.[[vorlage]] 64 Prozent davon waren nach Auswertung der Stadt gegen die Satzung, "
+                "32 Prozent dafür.[[ausschuss0625:66]] Knapp 200 zählen im gleichen Wortlaut "
                 "dieselben Einwände auf, darunter Bürokratie, zusätzliche Kosten und das Betreten der "
                 "Grundstücke.[[synopse:130]] Die FDP beklagte, viele ablehnende "
                 "Stellungnahmen seien ignoriert worden. Die SPD zog einen eigenen Antrag zurück, "
@@ -411,7 +416,9 @@ _KAPITEL = (
                 "Der Entwurf vom März 2025 erlaubte es Bediensteten der Stadt, für die Satzung "
                 "Grundstücke zu betreten.[[entwurf:6]] In der beschlossenen Fassung fehlt dieser "
                 "Paragraf;[[satzung:6]] die SPD hatte ihn als großen Einwand aus den Stellungnahmen "
-                "genannt.[[ausschuss0625:12]] Beim Stammumfang blieb es bei 100 Zentimetern, obwohl "
+                "genannt.[[ausschuss0625:12]] Gestrichen ist auch das Verbot, einen geschützten Baum zu "
+                "verändern. Auch sollte der Betrag für nicht gepflanzte Ersatzbäume jedes Jahr mit den "
+                "Baupreisen steigen; das entfiel ebenfalls.[[ausschuss0625:69]] Beim Stammumfang blieb es bei 100 Zentimetern, obwohl "
                 "ein beratendes Mitglied für eine Unterscheidung nach Baumarten "
                 "warb.[[ausschuss0325:10]]"
             )),
@@ -423,7 +430,7 @@ _KAPITEL = (
             _Q_ASUK0625,
             ChapterSource("entwurf", "v:25/0124", document_id=_D_ENTWURF, title="Satzungsentwurf vom März 2025"),
             _Q_SATZUNG,
-            ChapterSource("ausschuss0325", ksinr=4436, title="Einleitung des Verfahrens für die Satzung"),
+            _Q_ASUK0325,
             _Q_SYNOPSE,
         ),
     ),

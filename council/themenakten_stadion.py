@@ -304,7 +304,8 @@ _KAPITEL = (
                 "Rasenheizung und Sitzschalen.[[umbau2022:5]] Ein vollständig drittligataugliches "
                 "Stadion ließe sich dort trotzdem nicht bauen, schrieb sie im selben "
                 "Jahr.[[bericht:5]] Im Rat bezweifelten das Grüne und Piraten: 2022 und 2023 "
-                "warben sie dafür, das Marschwegstadion auszubauen.[[rat2022:16, rat2023:15]]"
+                "warben sie dafür, das Marschwegstadion auszubauen.[[rat2022:16, rat2023:15]] Von Juli 2022 "
+                "bis August 2024 flossen dort rund 3,85 Mio. € in Verbesserungen.[[sport2024:22]]"
             )),
         ),
         sources=(
@@ -312,6 +313,7 @@ _KAPITEL = (
             ChapterSource("umbau2022", ksinr=3936, title="Bericht zum Marschwegstadion"),
             ChapterSource("rat2022", ksinr=3874, title="Bebauungsplan 831, Beginn des Verfahrens"),
             ChapterSource("rat2023", ksinr=4073, title="Stadionneubau, Auftrag zur Planung"),
+            ChapterSource("sport2024", ksinr=4326, title="Nutzung des Marschwegstadions, Präsentation"),
         ),
     ),
     Chapter(
@@ -373,7 +375,9 @@ _KAPITEL = (
             )),
             ChapterPart("Parkplätze", (
                 "Durch den Bau fallen rund 900 Stellplätze der Weser-Ems-Hallen weg, allein 706 auf dem "
-                "Parkplatz P1.2.[[verkehr:40]] Am Stadion entstehen 347 Parkplätze und 1.665 "
+                "Parkplatz P1.2.[[verkehr:40]] Von den 2.842 Plätzen dort waren 2019 höchstens 1.921 "
+                "belegt.[[verkehr2026:56]] Knapp wird es nach dem Konzept erst, wenn Stadion, Weser-Ems-Halle "
+                "und EWE-Arena zugleich ausverkauft sind.[[verkehr2026:68]] Am Stadion entstehen 347 Parkplätze und 1.665 "
                 "Fahrradstellplätze.[[entwurf]] Die Bauordnung verlangt 1.029 "
                 "Stellplätze.[[begruendung:39]] Rechtlich gesichert sind 370; für die übrigen 659 soll "
                 "ein Mobilitätskonzept Ersatz schaffen. Parken lässt sich im Normalfall bei "
@@ -392,6 +396,7 @@ _KAPITEL = (
         sources=(
             ChapterSource("verkehr", "v:26/0200", document_id=304717,
                           title="Verkehrsgutachten Stadion, Endbericht vom 07.08.2025"),
+            ChapterSource("verkehr2026", ksinr=4649, title="Verkehrskonzept zum Stadion, Präsentation"),
             _Q_ENTWURF,
             _Q_BEGRUENDUNG,
         ),
@@ -448,7 +453,9 @@ _KAPITEL = (
                 "2026 gebaut, die alte Leitung soll bis Juni 2027 entfernt "
                 "sein.[[spatenstich]] Regenwasser darf wegen der Altlasten nicht versickern. Es wird "
                 "zurückgehalten und langsam abgeleitet; der Zuggraben, der über das Grundstück "
-                "läuft, wird durch einen Kanal ersetzt.[[begruendung:42, spatenstich]]"
+                "läuft, wird durch einen Kanal ersetzt.[[begruendung:42, spatenstich]] Das Gelände liegt in einem "
+                "Hochwasserrisikogebiet.[[plan2026:26]] Für die Nachbarschaft steigt die Gefahr einer "
+                "Überflutung nach Angaben der Verwaltung nicht.[[plan2026:30]]"
             )),
             ChapterPart("Pflanzen und Tiere", (
                 "Rund 3,7 Hektar werden zusätzlich versiegelt, voraussichtlich 29 Einzelbäume "
@@ -461,6 +468,7 @@ _KAPITEL = (
         sources=(
             _Q_BEGRUENDUNG,
             _Q_SPATENSTICH,
+            ChapterSource("plan2026", ksinr=4604, title="Ergebnisse der Beteiligung zum Bebauungsplan, Präsentation"),
             ChapterSource("fnp", "v:26/0173", document_id=304849,
                           title="Begründung zur Änderung 82 des Flächennutzungsplans, Februar 2026"),
         ),
@@ -706,7 +714,7 @@ THEMENAKTE = Themenakte(
         Fact("Ausbau", "Reserve für bis zu 15.000 Plätze", "v:24/0158"),
     ),
     chapters=_KAPITEL,
-    chapters_checked="2026-12-21",
+    chapters_checked="2026-12-22",
     party_questions=_FRAGEN,
     shifts=_VERSCHIEBUNGEN,
     stances=_HALTUNGEN,
