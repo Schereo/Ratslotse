@@ -536,7 +536,9 @@ iOS-Schrift.
     kommt. „Steht an · heute ↓“ ist der einzige gefüllte Knopf. Die anderen
     Bilder stehen als kleine Ansichten **mit Beschriftung** („1939“,
     „Entwurf“, `DossierImage.caption`) auf dem Bild; ein Tipp tauscht es an
-    Ort und Stelle. Der Nachweis steht oben rechts in Weiß auf Nachtblau und
+    Ort und Stelle. **Die Bilder laufen von selbst durch** (Tim, 22.12.2026):
+    sieben Sekunden je Bild, weich überblendet, die Regeln dazu in § 7. Der
+    Nachweis steht oben rechts in Weiß auf Nachtblau und
     führt zur Quelle. Zeichnungen und Karten (`light`) stehen ganz im Bild.
     **Jede Themenseite hat ein Titelbild** (Tim, 21.12.2026); tragen die
     Unterlagen keines, liegt ein frei lizenziertes Foto in
@@ -1297,8 +1299,9 @@ unten sind der gemeinsame Nenner; die Bausteine dazu stehen in
   KI-Frage-Segment ruht ~70 % seines Loops, das Maskottchen atmet und blinzelt
   in Abständen von Sekunden. Ein Dauer-Flackern im Blickfeld macht den Text
   daneben unlesbar.
-- **Am Ende eines Clips darf der Story-Spieler weiterschalten — sonst nichts
-  von selbst.** Auf der Karte gilt weiter: kein Selbstlauf, gewechselt wird auf
+- **Von selbst weiter schalten nur der Story-Spieler und die Bilder im
+  Auftakt der Themenseite.** Der Spieler darf es am Ende eines Clips. Auf der
+  Karte gilt weiter: kein Selbstlauf, gewechselt wird auf
   Klick, Pfeil oder Wisch (eine Karte, die weiterschaltet, zieht den Text
   unter der lesenden Person weg). Im Spieler ist das Weiterschalten die
   erwartete Grammatik einer Story und erklärt die Reihenfolge: Ein Mensch hat
@@ -1313,6 +1316,17 @@ unten sind der gemeinsame Nenner; die Bausteine dazu stehen in
   `prefers-reduced-motion` startet kein Clip von selbst (Standbild +
   Abspielknopf), und am Ende schaltet nichts weiter (`nachDemEnde` in
   `lib/neuigkeiten.ts`, in der App `ReleaseStoryPlayer`).
+- **Bilder, die von selbst wechseln, ziehen keinen Text weg** (Auftakt der
+  Themenseite, `useDurchlauf` in `components/themenakte/auftakt.tsx`, Tim
+  22.12.2026). Erlaubt ist das nur, weil auf dem Bild nichts zu lesen steht.
+  Ein feiner Balken in der aktiven kleinen Ansicht kündigt den Wechsel an und
+  ist zugleich die Uhr: Sein Ende löst den Wechsel aus, wer ihn anhält, hält
+  den Durchlauf an. Gewechselt wird erst, wenn das nächste Bild geladen ist.
+  Pause, solange die Maus auf dem Bild liegt, die Tastatur darin steht, unten
+  jemand eine Frage tippt oder das Bild aus dem Fenster gescrollt ist. Wer ein
+  Bild wählt, beendet den Durchlauf; der runde Knopf hält an und startet neu.
+  Bei reduzierter Bewegung und im Datensparmodus gibt es keinen Durchlauf und
+  keinen Knopf.
 - **Die Weihnachtszeit ist die eine Ausnahme vom „erklärt oder fällt weg“**
   (`components/weihnachten.tsx`, seit 12/2026, 1.–26. Dezember — dieselbe
   Regel, nach der Lotti ihre Weihnachtsmütze trägt). Schnee fällt dann
