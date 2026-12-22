@@ -22,7 +22,8 @@ from council import qa
 #: gegen den Stadionneubau?" counts too, which names no debate at all.
 _POSITION_RE = re.compile(
     r"\b(?:fraktion(?:en)?|partei(?:en)?|meinung(?:en)?|umstritten|streit(?:et|en|punkte?)?|"
-    r"kriti\w+|einw(?:ä|ae)nde|bedenken|gegenstimmen|bef(?:ü|ue)rwort\w+|argumente|positionen)\b"
+    r"kriti\w+|einw(?:ä|ae)nde|bedenken|gegenstimmen|bef(?:ü|ue)rwort\w+|argumente|positionen|"
+    r"diskutier\w+|diskussion(?:en)?|debatt\w+)\b"
     # "Wer war gegen …" and "Wer stimmte dafür?" — but not "Wer ist für die
     # Finanzen zuständig?" and not "Was tut die Stadt dagegen, dass …".
     r"|\bwer\b[^.?!]{0,60}\b(?:gegen|dagegen|daf(?:ü|ue)r)\b"
@@ -50,6 +51,13 @@ _NEXT_RE = re.compile(
     r"|\bwann\s+(?:wird|werden|kommt|kommen|soll|sollen|tagt|ist|geht|beginnt|startet|steht|f(?:ä|ae)llt)\b",
     re.IGNORECASE)
 
+#: Asks for a place.
+_WHERE_RE = re.compile(
+    r"\bwo\b|\bwelche[nrms]?\s+(?:orte?n?|stra(?:ß|ss)en?|stadtteile?n?|standorte?n?)\b", re.IGNORECASE)
+
+#: Words of an account's chart title that say nothing about its subject.
+_CHART_FILLER = {"ausgaben", "einnahmen", "sonstige", "sonstiger", "stadt"}
+
 #: From this many stations a history tells something the key facts do not.
 _HISTORY_MIN = 3
 
@@ -64,6 +72,25 @@ def _asks_position(question: str, qtype: str | None) -> bool:
 def _asks_next(question: str) -> bool:
     question = _GROUP_NAME_RE.sub("", question)
     return qa.zukunftsfrage(question) or bool(_NEXT_RE.search(question))
+
+
+def _chart_fits(question: str, chart: dict | None) -> bool:
+    """Whether the chart is about what the question asks.
+
+    Debt and taxes are recognised by their own words (``qa.geld_grafik``). A
+    budget account is found by any word it shares with the search question: on
+    dev "Was kostet das neue Stadion?" came with "Straßenunterhaltung", because
+    the stadium lies in the Maastrichter Straße (22.12.2026).
+    """
+    if not chart or len(chart.get("series") or []) < 2:
+        return False
+    if chart.get("kind") != "budget_account":
+        return True
+    question = question.lower()
+    words = re.findall(r"\w{5,}", (chart.get("title") or "").lower())
+    # Eight letters tell "Straßenunterhaltung" from "Straße" and still find
+    # "Personalkosten" for "Personalaufwendungen".
+    return any(w[:8] in question for w in words if w not in _CHART_FILLER)
 
 
 def _stations(extras: dict, sources: list[dict]) -> int:
@@ -92,8 +119,8 @@ def lead_block(question: str, extras: dict, sources: list[dict]) -> str | None:
               if s.get("lat") is not None and s.get("lon") is not None}
     has = {
         "agenda": any((s.get("n_agenda") or 0) > 0 for s in extras.get("sessions") or []),
-        "timeline": stations >= 2,
-        "chart": len((extras.get("chart") or {}).get("series") or []) >= 2,
+        "timeline": stations >= _HISTORY_MIN,
+        "chart": _chart_fits(question, extras.get("chart")),
         "money": qtype == "money" and any((s.get("amount_eur") or 0) > 0 for s in sources),
         # A question about one person: the opinions of all parties are noise.
         "parties": qtype != "person" and bool(extras.get("debates")),
@@ -107,12 +134,13 @@ def lead_block(question: str, extras: dict, sources: list[dict]) -> str | None:
         ("money", True),
         ("outlook", _asks_next(question)),
         ("map", qtype == "place" and len(places) >= 2),
-        ("timeline", stations >= _HISTORY_MIN),
-        ("outlook", True),
-        # "Wann tagt der Verkehrsausschuss?" wants a date, not opinions.
-        ("parties", qtype != "session"),
         ("timeline", True),
+        ("outlook", True),
+        # Parties, map and a short history are NO fallback: nearly every
+        # subject was debated once and lies somewhere. On dev "Wie viele
+        # Mitglieder hat der Rat?" opened with the opinions of the parties
+        # (22.12.2026).
         ("chart", True),
-        ("map", True),
+        ("map", qtype == "place" or bool(_WHERE_RE.search(question))),
     )
     return next((block for block, fits in wanted if fits and has[block]), None)
