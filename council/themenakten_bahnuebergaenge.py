@@ -114,7 +114,7 @@ _Q_STEDINGER = ChapterSource("stedinger", _M_STEDINGER)
 
 _BILD_STADTRAND = DossierImage(
     256539, 45, "Bahnübergang Am Stadtrand mit offenen Schranken, Autos und Radfahrenden, links das Schrankenwärterhaus",
-    clip=(0.222, 0.366, 0.778, 0.765), credit="Foto: Bernard Gruppe, 2021", caption="Am Stadtrand 2021")
+    clip=(0.222, 0.366, 0.778, 0.765), credit="Foto: Bernard Gruppe, 2021", caption="Stadtrand")
 _BILD_LAGEPLAN = DossierImage(
     313102, 49, "Lageplan: der Bahnübergang Am Stadtrand mit neuer Straße neben den Gleisen, Zebrastreifen und einem Gehweg",
     clip=(0.055, 0.19, 0.71, 0.86), light=True, credit="Plan: Stadt Oldenburg, Mai 2026", caption="Plan für Am Stadtrand")
@@ -122,21 +122,21 @@ _BILD_LAGEPLAN = DossierImage(
 _BILD_ALEXANDER = DossierImage(
     0, 0, "Der frühere Bahnübergang Alexanderstraße mit geschlossenen Schranken, davor warten Autos",
     file="bahnuebergang-alexanderstrasse-2018",
-    credit="Foto: JoachimKohler-HB, CC BY-SA 4.0, Ausschnitt",
+    credit="Foto: JoachimKohler-HB, 2018, CC BY-SA 4.0, Ausschnitt",
     credit_url="https://commons.wikimedia.org/wiki/File:Beschrankter_Bahn%C3%BCbergang_Alexanderstra%C3%9Fe_in_Oldenburg.jpg",
-    caption="Alexanderstraße 2018")
+    caption="Alexanderstr.")
 _BILD_HUNTE = DossierImage(
     0, 0, "Ein roter Regionalzug fährt über die Klappbrücke der Bahn an der Hunte",
     file="huntebruecke-2026",
-    credit="Foto: JoachimKohler-HB, CC BY-SA 4.0, Ausschnitt",
+    credit="Foto: JoachimKohler-HB, 2026, CC BY-SA 4.0, Ausschnitt",
     credit_url="https://commons.wikimedia.org/wiki/File:DB_RE1_auf_der_Rollklappbr%C3%BCcke_in_Oldenburg_(2026).jpg",
-    caption="Huntebrücke 2026")
+    caption="Hunte")
 _BILD_ZUG = DossierImage(
     0, 0, "Ein Zug der Nordwestbahn auf der Strecke in Ofenerdiek",
     file="zug-ofenerdiek-2015",
-    credit="Foto: JoachimKohler-HB, CC BY-SA 4.0, Ausschnitt",
+    credit="Foto: JoachimKohler-HB, 2015, CC BY-SA 4.0, Ausschnitt",
     credit_url="https://commons.wikimedia.org/wiki/File:Alstom_Coradia_Lint_41_NWB_VT647_378_in_Oldenburg-Ofenerdiek.jpg",
-    caption="Zug in Ofenerdiek 2015")
+    caption="Ofenerdiek")
 
 _KAPITEL = (
     Chapter(
