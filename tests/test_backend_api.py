@@ -5321,7 +5321,7 @@ def test_ask_dokumentenplan_sucht_anlagen_und_gibt_sie_ins_prompt(client, monkey
 
     sources = next(event for event in events if event["type"] == "sources")
     assert sources["attachments"] == [{
-        "number": 1, "label": "Schalltechnisches Gutachten",
+        "number": 1, "nr": 1, "label": "Schalltechnisches Gutachten",
         "url": "https://ris.test/gutachten.pdf", "template_number": "26/0100",
         "template_title": "Grundsatzbeschluss Stadionneubau",
         "excerpt": "Lärmpegel unter dem Grenzwert",
