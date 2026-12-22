@@ -571,7 +571,7 @@ _VERSCHIEBUNGEN = (
     Shift("Preis des Stadions, netto", (
         ShiftStep("2024-10-28", "geplant im Oktober 2024", 50.4, "50,4 Mio. €", ksinr=4298, page=12),
         ShiftStep("2026-06-05", "vereinbart im Juni 2026", 57.339, "57,3 Mio. €", source_url=_PM_VERTRAG),
-    ), kind="bars", note="Ohne Baunebenkosten, Altlasten und Grundstück."),
+    ), kind="bars", bar_label="genannter Preis", note="Ohne Baunebenkosten, Altlasten und Grundstück."),
 )
 
 # What each party and group said over the years, each statement read at the

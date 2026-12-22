@@ -87,6 +87,9 @@ class KeyFigure:
     #: does (a survey the city published in a press release); ``source_note``
     #: is its label. Replaces ``matter_key`` as well.
     source_url: str = ""
+    #: ``matter_key`` is a report of the administration, which the council
+    #: takes note of and never decides: the figure stands with its agenda item.
+    from_report: bool = False
 
 
 @dataclass(frozen=True)
@@ -355,12 +358,14 @@ class Shift:
     """A date or figure that was announced several times and moved ("Was
     sich verschoben hat"). ``kind`` "dates": each step is a stroke from the
     day it was said to the date it named, on a time axis of its own; "bars":
-    each step is a length from zero. ``note`` names what is computed or assumed."""
+    each step is a length from zero, and ``bar_label`` says of what — a price
+    is no duration. ``note`` names what is computed or assumed."""
 
     title: str
     steps: tuple[ShiftStep, ...]
     kind: str = "dates"
     note: str = ""
+    bar_label: str = "genannte Dauer"
 
 
 @dataclass(frozen=True)

@@ -53,6 +53,7 @@ from urllib.parse import quote
 from council import (
     bplan,
     minutes_passages,
+    themenakten_baumschutzsatzung,
     themenakten_caecilienbruecke,
     themenakten_grundlage,
     themenakten_klaevemann,
@@ -179,6 +180,7 @@ THEMENAKTEN: dict[str, Themenakte] = {
     themenakten_caecilienbruecke.KEY: themenakten_caecilienbruecke.THEMENAKTE,
     themenakten_mobilitaetsplan.KEY: themenakten_mobilitaetsplan.THEMENAKTE,
     themenakten_klaevemann.KEY: themenakten_klaevemann.THEMENAKTE,
+    themenakten_baumschutzsatzung.KEY: themenakten_baumschutzsatzung.THEMENAKTE,
 }
 
 
@@ -2535,8 +2537,10 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
     for fig in dossier.key_figures:
         lead = _lead_of(fig.matter_key) if fig.matter_key else None
         # A figure from an attachment (a business plan) stands as soon as its
-        # template is on a public agenda — it need not be decided yet.
-        offen = _matter_source(fig.matter_key) if lead is None and fig.matter_key and fig.document_id else None
+        # template is on a public agenda — it need not be decided yet. The same
+        # holds for a report of the administration (``from_report``).
+        offen = (_matter_source(fig.matter_key)
+                 if lead is None and fig.matter_key and (fig.document_id or fig.from_report) else None)
         protokoll_q = _minutes_source(fig.ksinr, fig.page) if fig.ksinr and not fig.matter_key else None
         seite_q = ({"label": fig.source_note or "Quelle", "href": fig.source_url}
                    if fig.source_url and not fig.matter_key and not fig.ksinr else None)
@@ -2822,8 +2826,10 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
                      for j in range(int(von) + 1, int(bis)) if j % schritt == 0]
             jetzt = _jahr(today_d.isoformat())
             heute = round((jetzt - von) / (bis - von) * 100, 1) if von < jetzt < bis else None
+        legende = (sh.note or None) if sh.kind == "dates" else " ".join(
+            x for x in (f"Balken: {sh.bar_label}.", sh.note) if x)
         verschiebungen.append({
-            "title": sh.title, "art": sh.kind, "hinweis": sh.note or None, "achse": achse, "heute": heute,
+            "title": sh.title, "art": sh.kind, "hinweis": legende, "achse": achse, "heute": heute,
             "schritte": [{
                 "gesagt": st.said_label, "wert": st.value_label, "href": href,
                 "von": round(((_jahr(st.said) if sh.kind == "dates" else 0.0) - von) / (bis - von) * 100, 1),
