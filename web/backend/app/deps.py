@@ -224,6 +224,11 @@ def require_permission(permission: str) -> Callable[[dict], dict]:
         # erfüllt — ein für alle gesperrter Endpunkt, der beim Start nichts
         # sagt. Deshalb hier, zur Importzeit, laut.
         raise ValueError(f"Unbekanntes Recht {permission!r} — bekannt: {rollen.PERMISSIONS}")
+    if permission == "admin":
+        # `require_admin` prüft mehr: Eine Sitzung aus einem Mail-Link kommt
+        # nicht ins Panel. Der Live-Faktencheck (#2291) hing an der Prüfung
+        # hier und war über einen solchen Link offen.
+        raise ValueError("Adminrechte prüft `require_admin`, nicht `require_permission`.")
 
     def pruefen(user: dict = Depends(require_active)) -> dict:
         if permission not in rollen.permissions_for(user.get("roles")):
