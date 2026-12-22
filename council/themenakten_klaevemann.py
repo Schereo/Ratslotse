@@ -50,6 +50,9 @@ _M_KUHLENWEG = "v:20/0140"
 _M_HAUSHALT_2027 = "v:26/0833"
 _SATZUNGSTEXT = 149571         # attachment to 15/0362/1: the statute, 3 pages
 _BERICHT_2025 = 310200         # attachment to 26/0492: annual accounts 2025, 67 pages
+_ABSCHLUSS_2011 = 173823       # attachment to 17/0317: annual accounts 2011, partly a scan
+_ABSCHLUSS_2017 = 216697       # attachment to 20/0301: annual accounts 2017, partly a scan
+_DENKMAL_2018 = 199002         # attachment to 19/0077: why the houses are listed, a scan
 _HAUSHALT_2027 = 316454        # attachment to 26/0833: budget 2027 of the foundation
 _NACHTRAG_2024 = 279642        # attachment to 24/0412: supplementary budget 2024
 _NACHTRAG_2021 = 238506        # attachment to 21/0573: supplementary budget 2021
@@ -60,6 +63,10 @@ _Q_SATZUNGSTEXT = ChapterSource("satzungstext", _M_SATZUNG, document_id=_SATZUNG
 _Q_BERICHT_2012 = ChapterSource("bericht2012", "v:12/0671")
 _Q_BERICHT_2025 = ChapterSource("bericht2025", _M_ABSCHLUSS_2025, document_id=_BERICHT_2025,
                                 title="Jahresabschluss 2025 mit Rechenschaftsbericht")
+_Q_ABSCHLUSS_2011 = ChapterSource("abschluss2011", "v:17/0317", document_id=_ABSCHLUSS_2011,
+                                  title="Jahresabschluss 2011 der Klävemann-Stiftung")
+_Q_ABSCHLUSS_2017 = ChapterSource("abschluss2017", "v:20/0301", document_id=_ABSCHLUSS_2017,
+                                  title="Jahresabschluss 2017 der Klävemann-Stiftung")
 _Q_SACHSTAND_2026 = ChapterSource("sachstand2026", _M_SACHSTAND_2026)
 _Q_PAUL_KLEE = ChapterSource("paulklee", _M_PAUL_KLEE)
 _Q_HAUSHALT_2027 = ChapterSource("haushalt2027", _M_HAUSHALT_2027, document_id=_HAUSHALT_2027,
@@ -168,12 +175,15 @@ _KAPITEL = (
                 "Die Häuser der Stiftung sind über fast das ganze Stadtgebiet verteilt, meist in "
                 "größeren zusammenhängenden Quartieren. Es sind vor allem Einfamilien-, Doppel- "
                 "und Reihenhäuser; nur 19 der 95 Gebäude sind Mehrfamilienhäuser."
-                "[[bericht2025:60]] Im Schnitt ist eine Wohnung 68,64 m² groß.[[bericht2025:66]]"
+                "[[bericht2025:60]] Im Schnitt ist eine Wohnung 68,64 m² groß.[[bericht2025:66]] "
+                "2011 hatte die Stiftung 316 Wohnungen, zehn mehr als Ende 2025.[[abschluss2011:91]]"
             )),
             ChapterPart("Denkmalschutz", (
-                "Etwa 35 % der Mietfläche stehen unter Denkmalschutz.[[bericht2025:60]] Die "
-                "Siedlung am Schramperweg wurde im März 2019 als Baudenkmal "
-                "eingetragen.[[schramperweg31]] Eine Erhaltungssatzung, mit der die Stadt das "
+                "Etwa 35 % der Mietfläche stehen unter Denkmalschutz.[[bericht2025:60]] Seit März "
+                "2019 gehören dazu die zwölf Einfamilienhäuser am "
+                "Schramperweg.[[schramperweg31]] Sie sind nach Ansicht des Landesamts die einzige "
+                "weitgehend unveränderte Sozialsiedlung mit Einfamilienhäusern der 1930er Jahre "
+                "in Oldenburg.[[denkmal2018:5]] Eine Erhaltungssatzung, mit der die Stadt das "
                 "Bild eines Gebiets schützen kann, hatte die Verwaltung 2018 für das falsche "
                 "Mittel gehalten.[[ensemble]] Die Siedlung Großer Kuhlenweg/Kuhlenkamp hielten "
                 "Landesamt und Untere Denkmalschutzbehörde 2013 nicht für "
@@ -182,7 +192,10 @@ _KAPITEL = (
         ),
         sources=(
             _Q_BERICHT_2025,
+            _Q_ABSCHLUSS_2011,
             ChapterSource("schramperweg31", "v:21/0700"),
+            ChapterSource("denkmal2018", "v:19/0077", document_id=_DENKMAL_2018,
+                          title="Stellungnahme des Landesamts für Denkmalpflege zum Schramperweg"),
             ChapterSource("ensemble", "v:18/0111"),
             ChapterSource("bereisung", "v:19/0077"),
         ),
@@ -196,7 +209,8 @@ _KAPITEL = (
             ChapterPart("Warum die Mieten niedrig sind", (
                 "Nach dem Statut von 1876, das bis 2016 galt, sollte die Miete höchstens halb "
                 "so hoch sein wie ortsüblich.[[ausschuss2019:13]] 2012 lag sie im Schnitt "
-                "unter 4,35 € je m², teils einschließlich Nebenkosten.[[bericht2012]] Nach der "
+                "unter 4,35 € je m²,[[bericht2012]] 2017 bei 4,75 €, teils einschließlich "
+                "Nebenkosten.[[abschluss2017:120]] Nach der "
                 "neuen Satzung muss die Stiftung mit den Mieten wirtschaftlich auskommen und ihr "
                 "Vermögen erhalten.[[satzungstext:2]] Bis Ende 2018 passte sie die Miete von 120 "
                 "Wohnungen an, rund 100 davon durch eine Mieterhöhung.[[ausschuss2018:15]]"
@@ -218,6 +232,7 @@ _KAPITEL = (
         sources=(
             _Q_AUSSCHUSS_2019,
             _Q_BERICHT_2012,
+            _Q_ABSCHLUSS_2017,
             _Q_SATZUNGSTEXT,
             ChapterSource("ausschuss2018", ksinr=2968, title="Sachstand zu Mieten und Neubau"),
             _Q_BERICHT_2025,
@@ -242,6 +257,9 @@ _KAPITEL = (
                 "Stiftung ihren Zweck irgendwann nicht mehr erfüllen.[[ausschuss2015b:4]]"
             )),
             ChapterPart("Warum es langsam geht", (
+                "2015 und 2017 stellte die Stiftung größere Bauarbeiten zurück, während "
+                "untersucht wurde, wo sich Investitionen lohnen.[[abschluss2015:95, "
+                "abschluss2017:118]] "
                 "Umfassend saniert werden kann nur, was leer steht.[[ausschuss2019:13]] Am "
                 "Von-Alten-Weg bot die Stiftung 2017 eine Komplettsanierung an, die Kaltmiete "
                 "wäre bis 2023 von 354 bis 400 € auf 606 € gestiegen; keine Mietpartei nahm "
@@ -258,6 +276,9 @@ _KAPITEL = (
         sources=(
             _Q_AUSSCHUSS_2019,
             ChapterSource("ausschuss2015b", ksinr=2392, title="Einwohnerfragen zur Lage der Stiftung"),
+            ChapterSource("abschluss2015", "v:18/0392", document_id=192091,
+                          title="Jahresabschluss 2015 der Klävemann-Stiftung"),
+            _Q_ABSCHLUSS_2017,
             _Q_AUSSCHUSS_2026,
             _Q_HAUSHALT_2027,
             _Q_SACHSTAND_2026,
@@ -336,7 +357,9 @@ _KAPITEL = (
                 "Stadt 2025 als Vorbild für ihr erstes eigenes Wohnhaus auf dem "
                 "Fliegerhorst.[[hochbau2025:32]] Das letzte Gebäude, Stiller Weg 3, 3a und 3b, "
                 "sollte 2025 begonnen werden; der Baubeginn verzögerte sich ins Jahr "
-                "2026.[[bericht2025:64]] Seit dem Frühjahr wird gebaut: 16 Wohnungen auf rund "
+                "2026.[[bericht2025:64]] Deshalb blieben Ende 2025 rund 4,3 Mio. € für Bauten "
+                "übrig, die 2026 ausgegeben werden dürfen.[[bericht2025:10]] Seit dem Frühjahr wird gebaut: 16 "
+                "Wohnungen auf rund "
                 "828 m², bezugsfertig voraussichtlich im Sommer 2027.[[sachstand2026]] Die "
                 "Baukosten liegen voraussichtlich bei knapp 3,7 Mio. €.[[pm2026]]"
             )),
@@ -375,16 +398,19 @@ _KAPITEL = (
                 "nicht.[[nachtrag2024:5]] Ohne die Förderprogramme könnte die Stiftung nach "
                 "Auskunft der Verwaltung nicht mehr bauen.[[ausschuss2026:14]]"
             )),
-            ChapterPart("Der Überschuss 2025", (
+            ChapterPart("Das Jahr 2025", (
                 "2025 blieben 699.866 € übrig. Der größere Teil, 430.939 €, ist der erlassene "
                 "Teil eines NBank-Kredits, kein Geld aus Mieten. Der Überschuss geht in die "
-                "Rücklagen der Stiftung.[[bericht2025:63]]"
+                "Rücklagen der Stiftung.[[bericht2025:63]] Das Rechnungsprüfungsamt der Stadt "
+                "hatte im Juni 2026 keine Einwände gegen den Abschluss: Der Stiftungszweck sei "
+                "erfüllt, das Vermögen erhalten.[[bericht2025:16]]"
             )),
             ChapterPart("Das Vermögen", (
                 "Das Vermögen steckt in den Immobilien, die mit rund 29,5 Mio. € in der Bilanz "
                 "stehen.[[haushalt2027:2]] Der Wert der Grundstücke ist seit der ersten Bilanz "
                 "von 2010 gestiegen; abgebildet werden darf das dort nicht.[[ausschuss2018c:11]] "
-                "Ende 2025 finanzierte sich die Stiftung zu 76,9 % aus eigenen Mitteln. Weil die "
+                "Ende 2025 finanzierte sich die Stiftung zu 76,9 % aus eigenen "
+                "Mitteln,[[bericht2025:66]] 2017 noch zu 91 %.[[abschluss2017:120]] Weil die "
                 "Neubauten über Kredite bezahlt werden, geht dieser Anteil tendenziell "
                 "zurück.[[bericht2025:66]] Für 2027 sind keine neuen Kredite geplant, die "
                 "Verwaltung will zunächst die finanzielle Lage betrachten.[[haushalt2027:2]]"
@@ -398,6 +424,7 @@ _KAPITEL = (
                           title="1. Nachtragshaushaltsplan 2024 der Klävemann-Stiftung"),
             _Q_AUSSCHUSS_2026,
             _Q_HAUSHALT_2027,
+            _Q_ABSCHLUSS_2017,
             ChapterSource("ausschuss2018c", ksinr=2965, title="Prüfung des Jahresabschlusses 2015"),
         ),
     ),
@@ -418,8 +445,9 @@ _KAPITEL = (
             ChapterPart("Was die Verwaltung kostet", (
                 "Die Stadt lässt sich ihre Kosten, vor allem Personal, von der Stiftung "
                 "ersetzen.[[satzungstext:3]] Je Wohnung waren es 2025 rund 518 €, ohne die "
-                "Kosten der Eigentümerseite; 2022 waren es 621 €.[[bericht2025:65, "
-                "bericht2025:66]] Für frühere Jahre hatte ein Gutachten die Kosten im Vergleich "
+                "Kosten der Eigentümerseite;[[bericht2025:66]] 2017 waren es 633 "
+                "€,"
+                "[[abschluss2017:121]] 2022 noch 621 €.[[bericht2025:65]] Für frühere Jahre hatte ein Gutachten die Kosten im Vergleich "
                 "zu anderen Stiftungen als sehr hoch bezeichnet. Die Stadt schrieb die "
                 "Verwaltung daraufhin aus, es fand sich aber niemand.[[rat2020b:20]]"
             )),
@@ -436,6 +464,7 @@ _KAPITEL = (
                           title="Stellungnahme der Verwaltung zur Satzungsänderung"),
             _Q_SATZUNG,
             _Q_BERICHT_2025,
+            _Q_ABSCHLUSS_2017,
             _Q_SATZUNGSTEXT,
             ChapterSource("rat2020b", ksinr=3456, title="Debatte zum Jahresabschluss 2016"),
             ChapterSource("abschluss2018", "v:20/0740", document_id=225988,
@@ -526,7 +555,8 @@ _HALTUNGEN = (
         "2019 eine Schrott-Immobilie.[[3322:8]] Den Verkauf am Kuhlenweg nannte sie 2020 einen "
         "folgerichtigen Schritt der vereinbarten Strategie.[[3464:9]]")),
     PartyStance("Grüne", (
-        "2015 beantragte sie ein Kuratorium und ein Vorkaufsrecht für die Mieter.[[2275:13]] 2018 "
+        "2015 beantragte sie ein Kuratorium und ein Vorkaufsrecht für die Mieter.[[2275:13]] Ein "
+        "externes Gutachten sollte klären, wie es zum Sanierungsstau kam.[[2327:7]] 2018 "
         "hielt sie Verkäufe für unnötig, solange Kredite und Förderung nicht geprüft "
         "sind.[[2919:9]] Sie stimmte 2019 gegen die Verkäufe am Schramperweg[[3218:6]] und an der "
         "Unterstraße[[3322:8]] und lehnte 2020 auch den am Kuhlenweg ab: Verkaufen könne man nur "

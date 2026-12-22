@@ -99,7 +99,14 @@ _D_ABWAEGUNG = 304430  # all objections of 2025 with the answers of the city
 _D_LUFTBILD = 182651  # aerial photo of 14.04.1945, attachment to 17/0977
 _D_KASINO = 275113
 _D_SCHULE = 268961
+_D_STABSGEBAEUDE = 273046  # attachment to 23/0869/1; its text layer is garbled, read as OCR
+_D_SCHULGUTACHTEN = 209229  # attachment to 19/0844, a scan
 _D_VERORDNUNG = 132685
+_D_NSG_2013 = 132654  # objections of 2013 to the nature reserve, a scan
+_D_STELLUNGNAHMEN = 299303  # statements of authorities of 2019/2020 on the road, a scan
+_D_BIOTOPE = 299306  # exemption of 04.11.2025 for two protected biotopes, a scan
+_D_MUNITION = 299206  # report on the ordnance clearance 2017-2019 in plan N-777 D, a scan
+_D_SOLARPROJEKT = 97326  # project description of the solar park, 2011, a scan
 _D_SOLAR = 95157
 _D_FAUNA = 181839
 _D_TUNNEL = 304423
@@ -193,7 +200,9 @@ _KAPITEL = (
                 "als 30 Prozent über private Grundstücke führen und die Stadt niemanden enteignen "
                 "will.[[begruendung:52]] Den Vorzug bekam Variante 5: Sie verbindet beide Hauptstraßen "
                 "direkt, ist am kürzesten und führt nur am Rand durch die wertvolle "
-                "Natur.[[satzung]] Der Landkreis Ammerland und die Gemeinde Bad Zwischenahn haben "
+                "Natur.[[satzung]] Nach Rechnung der Naturschutzbehörde schneidet sie 8,8 Hektar vom übrigen "
+                "Lebensraum ab, bei Variante 4 wären es 25,8 Hektar.[[stellungnahmen:26]] Der Landkreis "
+                "Ammerland und die Gemeinde Bad Zwischenahn haben "
                 "Bedenken gegen die Einmündung in die Ammerländer Heerstraße[[abwaegung:3]] und wollen "
                 "die Straße über den Posthalterweg führen.[[abwaegung:5]]"
             )),
@@ -208,6 +217,8 @@ _KAPITEL = (
         ),
         sources=(
             _Q_BEGRUENDUNG, _Q_JAHR2024, _Q_ABWAEGUNG, _Q_SATZUNG, _Q_MORATORIUM,
+            ChapterSource("stellungnahmen", _M_STRASSE, document_id=_D_STELLUNGNAHMEN,
+                          title="Stellungnahmen der Behörden zur Entlastungsstraße, 2019 und 2020"),
             ChapterSource("pmbplan", url=_PM_BPLAN, label="Stadt Oldenburg · 14.04.2026",
                           title="Rat beschließt Bebauungsplan N-777 G"),
         ),
@@ -242,7 +253,8 @@ _KAPITEL = (
                 "13.04.2026 beschloss der Rat ihn bei 23 Gegenstimmen. Ein Antrag der Grünen, die "
                 "Straße aus dem Plan zu nehmen, scheiterte,[[rat2026:12]] ebenso ein neuer "
                 "Baustopp.[[rat2026:13]] Den umstrittenen Abschnitt zur Ammerländer Heerstraße will die Stadt "
-                "frühestens 2028 oder 2029 beginnen.[[rat0326:5]] Westlich des Fliegerhorsts soll außerdem das Gewerbegebiet "
+                "frühestens 2028 oder 2029 beginnen.[[rat0326:5]] Westlich des Fliegerhorsts soll außerdem das "
+                "Gewerbegebiet "
                 "Brokhausen entstehen; die ersten Beschlüsse dazu vertagte der Ausschuss im August "
                 "2026 erneut.[[brokhausen:19]]"
             )),
@@ -313,7 +325,10 @@ _KAPITEL = (
                 "zehnte explodierte nicht.[[altlasten]] Das Luftbild vom April 1945 zeigt die "
                 "Krater.[[luftbild:1]] Später wurden darin auch Munition und Waffen "
                 "vergraben. Bevor gebaut wird, muss deshalb die ganze Fläche abgesucht "
-                "werden.[[faellung]] Dafür gibt es keine Fördermittel.[[sachstand]] 2018 bewilligte der "
+                "werden.[[faellung]] Auf 3,9 Hektar am früheren Offizierskasino[[munition:9]] fanden sich "
+                "von 2017 bis 2019 unter anderem 891 Stück Munition mit zwei Zentimetern Kaliber und zwölf "
+                "Handgranaten; sieben der Handgranaten wurden an Ort und Stelle gesprengt.[[munition:15]] Für "
+                "die Suche gibt es keine Fördermittel.[[sachstand]] 2018 bewilligte der "
                 "Rat zusätzlich 3 Mio. €.[[kampfmittel]]"
             )),
             ChapterPart("Belastete Stellen", (
@@ -339,6 +354,8 @@ _KAPITEL = (
             ChapterSource("luftbild", "v:17/0977", document_id=_D_LUFTBILD, title="Luftbild vom 14.04.1945"),
             ChapterSource("faellung", "v:25/0030"),
             _Q_SACHSTAND,
+            ChapterSource("munition", "v:25/0807", document_id=_D_MUNITION,
+                          title="Bericht zur Kampfmittelsuche 2017 bis 2019"),
             ChapterSource("kampfmittel", "v:18/0607"),
             ChapterSource("grundwasser", url=_PM_GRUNDWASSER, label="Stadt Oldenburg · 26.11.2026",
                           title="Grundwasser auf dem Fliegerhorst: Nächste Messergebnisse liegen vor"),
@@ -355,7 +372,9 @@ _KAPITEL = (
                 "Im Offizierskasino und einem Neubau daneben sind 66 barrierefreie Wohnungen und eine "
                 "Tagespflege geplant.[[kasino]] Weil sich zweimal kein Käufer fand, senkte der Rat "
                 "die Quote für preiswerte Wohnungen dort von 50 auf 30 Prozent.[[quote]] Rund um "
-                "das alte Stabsgebäude sollen 97 Wohnungen entstehen.[[jahr2025]] Im Oktober 2026 begann "
+                "das alte Stabsgebäude sollen 97 Wohnungen entstehen.[[jahr2025]] Das Haus von 1936 "
+                "soll bleiben; die anderen Kasernen an diesem Platz und die alten Bäume mussten "
+                "weg, weil dort nach Munition gesucht wurde.[[stabsgebaeude:4]] Im Oktober 2026 begann "
                 "der Bau des ersten städtischen Wohnhauses: zwölf Wohnungen für rund 2,7 Mio. €, fertig "
                 "im Juli 2028.[[wohnungsbau]]"
             )),
@@ -392,6 +411,8 @@ _KAPITEL = (
             ChapterSource("kasino", url=_PM_KASINO, label="Stadt Oldenburg · 26.08.2025",
                           title="Altersgerechtes Wohnen entsteht im ehemaligen Offizierskasino"),
             ChapterSource("quote", "v:25/0755"),
+            ChapterSource("stabsgebaeude", "v:23/0869", document_id=_D_STABSGEBAEUDE,
+                          title="Verkaufsunterlage zum Stabsgebäude"),
             ChapterSource("wohnungsbau", url=_PM_WOHNUNGSBAU, label="Stadt Oldenburg · 08.10.2026",
                           title="Städtischer Wohnungsbau startet mit Pilotprojekt am Fliegerhorst"),
         ),
@@ -420,7 +441,8 @@ _KAPITEL = (
             ChapterPart("Der Solarpark auf der Landebahn", (
                 "Für den Solarpark verpachtete die Stadt 27 Hektar,[[rat2011:6]] zum größten Teil auf der "
                 "alten Landebahn.[[rat2011:7]] Der Rat beschloss ihn am 26.09.2011 bei 20 "
-                "Gegenstimmen.[[rat2011:8]] Die SPD war dagegen: Sie wollte erst ein Konzept für das "
+                "Gegenstimmen.[[rat2011:8]] Geplant war er für den Strom von rund 2.680 "
+                "Haushalten.[[solarprojekt:1]] Die SPD war dagegen: Sie wollte erst ein Konzept für das "
                 "ganze Gelände.[[rat2011:6]] Erlaubt ist der Solarpark zunächst bis Ende "
                 "2031.[[solarplan:10]]"
             )),
@@ -435,6 +457,8 @@ _KAPITEL = (
             ChapterSource("rat2011", ksinr=1663, title="Photovoltaik-Kraftwerk Fliegerhorst, Beschluss"),
             ChapterSource("solarplan", _M_SOLAR, document_id=_D_SOLAR,
                           title="Begründung des Bebauungsplans N-777 A"),
+            ChapterSource("solarprojekt", "v:11/0460", document_id=_D_SOLARPROJEKT,
+                          title="Projektbeschreibung des Solarparks, 2011"),
         ),
     ),
     Chapter(
@@ -444,7 +468,8 @@ _KAPITEL = (
         image=_BILD_SCHULE,
         parts=(
             ChapterPart("Die Grundschule", (
-                "Dass der Stadtteil eine eigene Grundschule bekommt, beschloss der Rat am 25.11.2019 "
+                "Ein Gutachten empfahl 2018 eine eigene Grundschule für den "
+                "Stadtteil.[[schulgutachten:1]] Der Rat beschloss sie am 25.11.2019 "
                 "einstimmig.[[rat1119:14]] Geplant sind acht Klassen in vier Lerndörfern: Je zwei teilen sich "
                 "einen Marktplatz, auf dem ebenfalls gelernt wird.[[raumprogramm:7]] Ein einziges Unternehmen soll "
                 "planen und bauen, Ziel ist das Schuljahr 2029/2030. Bis dahin besuchen die Kinder die "
@@ -465,6 +490,8 @@ _KAPITEL = (
             )),
         ),
         sources=(
+            ChapterSource("schulgutachten", "v:19/0844", document_id=_D_SCHULGUTACHTEN,
+                          title="Gutachten zur Schulentwicklung, Empfehlungen"),
             ChapterSource("rat1119", ksinr=3184, title="Neue Grundschule Fliegerhorst, Beschluss"),
             ChapterSource("raumprogramm", "v:23/0810", document_id=_D_SCHULE,
                           title="Raumprogramm der Grundschule, Abschlussbericht"),
@@ -489,7 +516,9 @@ _KAPITEL = (
                 "Rund 39 Hektar im Norden sind Naturschutzgebiet,[[verordnung:1]] unter anderem wegen des "
                 "Sandmagerrasens, einer artenreichen Wiese auf kargem Boden."
                 "[[verordnung:2]] Der Rat beschloss es am 26.05.2014 einstimmig,[[rat2014:14]] nachdem jahrelang "
-                "darüber beraten worden war.[[rat2014:13]]"
+                "darüber beraten worden war.[[rat2014:13]] Bei der südlichen Grenze spielte mit, dass eine "
+                "Straße zwischen Metjendorf und Ofen möglich bleiben sollte, schrieb der NABU "
+                "2013.[[nabu2013:3]]"
             )),
             ChapterPart("Der Heidbrook", (
                 "Durch den Heidbrook soll die Entlastungsstraße führen. Er ist der bedeutendste bekannte "
@@ -497,7 +526,9 @@ _KAPITEL = (
                 "Varianten 4 und 5 ab.[[fauna:13]] Geplant sind Tunnel für Frösche und Kröten, einer alle 50 "
                 "Meter.[[tunnel:1]] Dort leben auch 18 Arten von Heuschrecken, vier davon gelten in "
                 "Niedersachsen als gefährdet.[[heuschrecken]] Neben der Straße soll ein "
-                "Landschaftsschutzgebiet entstehen.[[heidbrook]]"
+                "Landschaftsschutzgebiet entstehen.[[heidbrook]] Für Straße und Gewerbegebiet dürfen zwei "
+                "geschützte Wiesen beseitigt werden, zusammen 5.240 Quadratmeter;[[biotope:2]] als Ausgleich "
+                "wird eine andere Fläche nur noch als Mähwiese genutzt.[[biotope:1]]"
             )),
             ChapterPart("Fällungen und neues Grün", (
                 "Anfang 2025 ließ die Stadt an den Hallen 1, 2, 6 und 7 Bäume fällen, um nach Munition zu "
@@ -510,6 +541,10 @@ _KAPITEL = (
         sources=(
             ChapterSource("verordnung", "v:14/0069", document_id=_D_VERORDNUNG,
                           title="Verordnung über das Naturschutzgebiet Alexanderheide"),
+            ChapterSource("nabu2013", "v:14/0069", document_id=_D_NSG_2013,
+                          title="Anregungen und Bedenken zum Naturschutzgebiet, 2013"),
+            ChapterSource("biotope", _M_STRASSE, document_id=_D_BIOTOPE,
+                          title="Ausnahmegenehmigung für zwei geschützte Biotope, 2025"),
             ChapterSource("rat2014", ksinr=2113, title="Naturschutzgebiet Alexanderheide, Beschluss"),
             ChapterSource("fauna", "v:17/0903", document_id=_D_FAUNA,
                           title="Faunistisches Gutachten zur Entlastungsstraße, 2017"),

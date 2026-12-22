@@ -8,12 +8,12 @@
    "urheber": "Stadt Oldenburg, Rechnungsprüfungsamt und Amt für Controlling und Finanzen",
    "stand": "2020-05-14",
    "seiten": 121,
-   "gelesen": 21,
+   "gelesen": 103,
    "doppelt": 0,
    "vorlagen": [
     "20/0301"
    ],
-   "worum": "Schlussbericht des Rechnungsprüfungsamtes vom 14.05.2020 über die Prüfung des Jahresabschlusses 2017 der Klävemann-Stiftung (Seiten 1 bis 21) samt nicht textlesbar eingebundener Jahresabschluss-Anlage (Seiten 22 bis 121).",
+   "worum": "Schlussbericht des Rechnungsprüfungsamtes vom 14.05.2020 über die Prüfung des Jahresabschlusses 2017 der Klävemann-Stiftung (Seiten 1–21) samt vollständigem Jahresabschluss 2017 (Bilanz, Ergebnis- und Finanzrechnung, Anhang, Anlagen- und Rückstellungsübersicht), Bewertungshandbuch mit Anlagen sowie Rechenschaftsbericht 2017 samt ersten Kennzahlen.",
    "gliederung": [
     {
      "von": 1,
@@ -35,9 +35,33 @@
     },
     {
      "von": 22,
+     "bis": 45,
+     "thema": "Jahresabschluss 2017: Allgemeines, Bilanz, Ergebnis- und Finanzrechnung",
+     "inhalt": "Jahresabschluss 2017 (Stand 14.04.2020): Bilanzsumme 21,85 Mio. € (Sachvermögen 20,29 Mio. €, Finanzvermögen 1,53 Mio. €, Rücklagen 2,14 Mio. €, Investitionskredite 1,69 Mio. €, erstmals 2.100 € Rückstellungen; Vorbelastung 1,07 Mio. € Haushaltsreste). Ergebnisrechnung mit 1,26 Mio. € Mieten, 616.261 € Sach-/Dienstleistungen und 223.851 € Überschuss; Finanzrechnung mit 325.614 € Investitionen."
+    },
+    {
+     "von": 46,
+     "bis": 63,
+     "thema": "Anhang, Ermächtigungsübertragungen und Anlagen zum Anhang",
+     "inhalt": "Erläuterungen zu Sachvermögen (15,4 Mio. € Grund und Boden, 4,8 Mio. € Gebäude), Cash-Pooling (1,49 Mio. €, +143.000 €), Rücklagen nach § 62 AO, EGH-Abrechnung und erstmals RPA-Prüfungskostenrückstellung (2.100 €); Übertragung von 1.071.373,06 € Sanierungsmitteln nach 2018 sowie Anlagenübersicht (328.128 € Zugänge, keine Verkäufe/Abgänge), Forderungen, Schulden und Rückstellungen."
+    },
+    {
+     "von": 64,
+     "bis": 91,
+     "thema": "Bilanzierungs- und Bewertungshandbuch der rechtsfähigen Stiftungen (Stand 31.12.2017)",
+     "inhalt": "Aktualisierte Fassung des Handbuchs für Klävemannstiftung und Vereinte Oldenburger Sozialstiftung nach NKomVG/KomHKVO: Eröffnungsbilanz zum 01.01.2010, Grundstücksbewertung nach Bodenrichtwert 2000, Sachwert-/Ertragswertverfahren, Nutzungsdauern, pauschale Forderungswertberichtigung und steuerrechtliche Rücklagenbildung nach § 62 AO."
+    },
+    {
+     "von": 92,
+     "bis": 109,
+     "thema": "Anlagen 1 bis 4 zum Bewertungshandbuch (NKR-Richtlinien der Stadt Oldenburg)",
+     "inhalt": "Begleitende NKR.OL-Grundlagenrichtlinien der Stadt Oldenburg: Muster-Inventurrichtlinie und -anweisung (Anlage 1), Anleitung zur Aktivierung von Software (Anlage 2), Abgrenzung Herstellungs- und Erhaltungsaufwand bei Tiefbaumaßnahmen (Anlage 3) sowie Empfehlung zur 5.000-€-Vereinfachungsregelung für bewegliche Vermögensgegenstände (Anlage 4)."
+    },
+    {
+     "von": 110,
      "bis": 121,
-     "thema": "Anlage Jahresabschluss 2017 (ohne Textschicht)",
-     "inhalt": "Als Scan ohne Textschicht eingebundene Anlage (nur gestempelte Seitenzahlen SB 22 bis SB 121); laut Inhaltsverzeichnis auf Seite 3 der Jahresabschluss 2017."
+     "thema": "Rechenschaftsbericht 2017 (Stand 21.04.2020) mit erstmals ausgewiesenen Kennzahlen",
+     "inhalt": "Bestandsdaten (91 Gebäude, 17 MFH, 316 Wohnungen, 21.473,51 m²), Plan-Ist-Abweichungen (Mietmindereinnahmen durch Satzungsumsetzung und Leerstand, höhere Unterhaltung wegen Sanierungsstau, Zurückstellung von 1,07 Mio. € Bauinvestitionen und 1 Mio. € Kredit) sowie erste Bilanz- und Wohnungskennzahlen (Eigenkapitalquote 91 %, Miete 4,75 €/m², Verwaltungskosten 632,81 €/Einheit, Instandhaltung 20,26 €/m²)."
     }
    ]
   },
@@ -48,7 +72,7 @@
    "urheber": "Stadt Oldenburg, Rechnungsprüfungsamt und Amt für Controlling und Finanzen",
    "stand": "2017-04-18",
    "seiten": 96,
-   "gelesen": 75,
+   "gelesen": 76,
    "doppelt": 0,
    "vorlagen": [
     "17/0317"
@@ -76,8 +100,8 @@
     {
      "von": 36,
      "bis": 59,
-     "thema": "Jahresabschluss 2011: Ergebnis- und Finanzrechnung, Anhang und Anlagen",
-     "inhalt": "Ergebnis- und Finanzrechnung (Summenzeilen lesbar, Einzelzeilen kodierungsbedingt unleserlich), Anhang, Ermächtigungsübertragungen sowie Anlagen-, Forderungs- und Schuldenübersicht (Fließtext und Detailzeilen wegen Zeichenkodierungsfehler unleserlich)."
+     "thema": "Jahresabschluss 2011: Ergebnis, Finanzen, Anhang",
+     "inhalt": "Ergebnis- und Finanzrechnung mit allen Posten, Erläuterungen, Anlagen-, Forderungs- und Schuldenübersicht. Ende 2011 hatte die Stiftung gut 2 Mio. € Kredite."
     },
     {
      "von": 60,
@@ -94,8 +118,8 @@
     {
      "von": 87,
      "bis": 96,
-     "thema": "Rechenschaftsbericht zum Jahresabschluss 2011",
-     "inhalt": "Rechenschaftsbericht vom 15.03.2017 mit Inhaltsverzeichnis, allgemeiner Lage, Stiftungszweck und Plan-Ist-Erläuterungen; abgesehen von Überschriften und dem Zitat des Statuts von 1876 wegen fehlerhafter Zeichenkodierung im Textlayer nicht lesbar."
+     "thema": "Rechenschaftsbericht 2011",
+     "inhalt": "Bestand der Gebäude und Wohnungen, Stiftungszweck, Entwicklung von Mieten, Unterhalt und Schulden. Die Sanierung der Flachdächer am Von-Alten-Weg kam 2011 nicht wie geplant voran."
     }
    ]
   },
@@ -106,12 +130,12 @@
    "urheber": "Stadt Oldenburg, Rechnungsprüfungsamt und Amt für Controlling und Finanzen",
    "stand": "2018-08-14",
    "seiten": 96,
-   "gelesen": 23,
-   "doppelt": 0,
+   "gelesen": 77,
+   "doppelt": 1,
    "vorlagen": [
     "18/0392"
    ],
-   "worum": "Schlussbericht des Rechnungsprüfungsamtes vom 14.08.2018 über die Prüfung des Jahresabschlusses 2015 der Klävemann-Stiftung (Seiten 1 bis 23) samt nicht textlesbar eingebundener Anlage des Jahresabschlusses 2015 (Seiten 24 bis 96).",
+   "worum": "Schlussbericht des Rechnungsprüfungsamtes vom 14.08.2018 über die Prüfung des Jahresabschlusses 2015 der Klävemann-Stiftung (Seiten 1–23) samt vollständigem Jahresabschluss 2015 (Bilanz, Ergebnis- und Finanzrechnung, Anhang, Anlagenübersicht), Bilanzierungs- und Bewertungshandbuch (Stand 31.12.2014) und Rechenschaftsbericht 2015.",
    "gliederung": [
     {
      "von": 1,
@@ -127,9 +151,27 @@
     },
     {
      "von": 24,
+     "bis": 43,
+     "thema": "Jahresabschluss 2015: Allgemeines, Bilanz, Ergebnis- und Finanzrechnung",
+     "inhalt": "Jahresabschluss 2015 (Stand 30.05.2018): Bilanzsumme 21,53 Mio. € (Sachvermögen 19,90 Mio. €, Cash-Pooling/Finanzvermögen 1,58 Mio. €, Basis-Reinvermögen 17,00 Mio. €, Rücklagen 1,62 Mio. €, Investitionskredite 1,81 Mio. €). Ergebnisrechnung mit 1,22 Mio. € Mieten, 493.920 € Sach-/Dienstleistungen (-216.780 € unter Plan) und 306.973 € Überschuss; Finanzrechnung mit 152.479 € Investitionsauszahlungen."
+    },
+    {
+     "von": 44,
+     "bis": 59,
+     "thema": "Anhang und Anlagen zum Anhang (Anlagen-, Forderungs- und Schuldenübersicht)",
+     "inhalt": "Erläuterungen zu Sachvermögen (15,4 Mio. € Grund und Boden, 4,3 Mio. € Gebäude; Totalsanierungen Stiftsweg 19b, Unterstraße 140a, Scheideweg 20), Cash-Pooling (1,55 Mio. €), Rücklagenaufteilung (2/3 zweckgebunden, 1/3 frei), EGH-/Verwaltungskosten, Haushaltsrest (19.635 €) sowie Anlagenübersicht (143.144 € Zugänge, keine Verkäufe/Abgänge), Forderungen und Schulden."
+    },
+    {
+     "von": 60,
+     "bis": 86,
+     "thema": "Bilanzierungs- und Bewertungshandbuch der rechtsfähigen Stiftungen (Stand 31.12.2014)",
+     "inhalt": "Bewertungsgrundsätze für Klävemannstiftung und Vereinte Oldenburger Sozialstiftung nach NKomVG/GemHKVO: Eröffnungsbilanz zum 01.01.2010, Grundstücksbewertung nach Bodenrichtwert 2000, rückindiziertes Sachwert-/Ertragswertverfahren, Nutzungsdauern (60–100 Jahre EFH, 60–80 Jahre MFH), pauschale Forderungswertberichtigung und steuerrechtliche Rücklagenbildung nach § 62 AO."
+    },
+    {
+     "von": 87,
      "bis": 96,
-     "thema": "Anlage Jahresabschluss 2015 mit Bewertungshandbuch und Rechenschaftsbericht (ohne Textschicht)",
-     "inhalt": "Als Bild-Scan ohne Textschicht eingebundene Anlage; laut Inhaltsverzeichnis auf Seite 3 enthält sie den Jahresabschluss 2015 einschließlich Bilanzierungs- und Bewertungshandbuch."
+     "thema": "Rechenschaftsbericht zum Jahresabschluss 2015 (Stand 29.06.2018)",
+     "inhalt": "Bestandsdaten (91 Gebäude, davon 17 MFH, 316 Wohnungen, 21.672 m², ca. 35 % Denkmalschutz, 4 % öffentlich gefördert), historischer Stiftungszweck und Hinweis auf neue Satzung 2015/2016, Plan-Ist-Abweichungen (Mietanpassungen bei Neuverträgen, geringere Bauunterhaltung, zurückgestellte Baumaßnahmen wegen Investitionsanalyse), Schuldenstand und Beratungsauftrag (30.226 €)."
     }
    ]
   },
@@ -140,7 +182,7 @@
    "urheber": "Stadt Oldenburg, Rechnungsprüfungsamt und Amt für Controlling und Finanzen",
    "stand": "2017-10-26",
    "seiten": 94,
-   "gelesen": 73,
+   "gelesen": 75,
    "doppelt": 24,
    "vorlagen": [
     "17/0811"
@@ -192,7 +234,7 @@
    "urheber": "Stadt Oldenburg, Rechnungsprüfungsamt und Amt für Controlling und Finanzen",
    "stand": "2018-03-23",
    "seiten": 94,
-   "gelesen": 73,
+   "gelesen": 75,
    "doppelt": 21,
    "vorlagen": [
     "18/0235"
@@ -244,12 +286,12 @@
    "urheber": "Stadt Oldenburg, Rechnungsprüfungsamt und Amt für Controlling und Finanzen",
    "stand": "2020-01-20",
    "seiten": 93,
-   "gelesen": 21,
-   "doppelt": 0,
+   "gelesen": 71,
+   "doppelt": 2,
    "vorlagen": [
     "20/0056"
    ],
-   "worum": "Schlussbericht des Rechnungsprüfungsamtes vom 20.01.2020 über die Prüfung des Jahresabschlusses 2016 der Klävemann-Stiftung (Seiten 1 bis 21) samt nicht textlesbar eingebundener Jahresabschluss-Anlage (Seiten 22 bis 93).",
+   "worum": "Schlussbericht des Rechnungsprüfungsamtes vom 20.01.2020 über die Prüfung des Jahresabschlusses 2016 der Klävemann-Stiftung (Seiten 1–21) samt Jahresabschluss 2016 (Bilanz, Ergebnis- und Finanzrechnung, Anhang, Anlagenübersicht), Bilanzierungs- und Bewertungshandbuch sowie Rechenschaftsbericht 2016.",
    "gliederung": [
     {
      "von": 1,
@@ -265,9 +307,27 @@
     },
     {
      "von": 22,
+     "bis": 41,
+     "thema": "Jahresabschluss 2016: Allgemeines, Bilanz, Ergebnis- und Finanzrechnung",
+     "inhalt": "Jahresabschluss 2016 (Stand 28.10.2019/15.01.2020): Bilanzsumme 21,49 Mio. € (Sachvermögen 20,08 Mio. €, Finanzvermögen 1,37 Mio. €, Basis-Reinvermögen 17,00 Mio. €, Rücklagen 1,92 Mio. €, Investitionskredite 1,75 Mio. €). Ergebnisrechnung mit 1,22 Mio. € Mieten (-42.031 € unter Plan), 625.137 € Sach-/Dienstleistungen und 222.885 € Überschuss; Finanzrechnung mit 270.813 € Investitionen."
+    },
+    {
+     "von": 42,
+     "bis": 55,
+     "thema": "Anhang und Anlagen zum Anhang (Anlagen-, Forderungs- und Schuldenübersicht)",
+     "inhalt": "Erläuterungen zu Sachvermögen (15,4 Mio. € Grund und Boden, 4,3 Mio. € Gebäude, 175.159 € Anlagen im Bau), Cash-Pooling (1,36 Mio. €, -200.000 € ggü. 2015), Rücklagenzuführung aus 2015 (204.649 € zweckgebunden, 102.324 € frei), EGH-/Verwaltungskosten sowie Anlagenübersicht (285.640 € Zugänge, keine Verkäufe/Abgänge), Forderungen und Schulden."
+    },
+    {
+     "von": 56,
+     "bis": 82,
+     "thema": "Bilanzierungs- und Bewertungshandbuch der rechtsfähigen Stiftungen (Stand 31.12.2014)",
+     "inhalt": "Wiedergabe des Bilanzierungs- und Bewertungshandbuchs für Klävemannstiftung und Vereinte Oldenburger Sozialstiftung (Eröffnungsbilanz zum 01.01.2010, Bodenrichtwert 2000, rückindiziertes Sachwert-/Ertragswertverfahren, Nutzungsdauern, pauschale Forderungswertberichtigung und steuerrechtliche Rücklagenbildung nach § 62 AO)."
+    },
+    {
+     "von": 83,
      "bis": 93,
-     "thema": "Anlage Jahresabschluss 2016 mit Bewertungshandbuch und Rechenschaftsbericht (ohne Textschicht)",
-     "inhalt": "Als Bild-Scan ohne Textschicht eingebundene Anlage; laut Inhaltsverzeichnis auf Seite 3 enthält sie den Jahresabschluss 2016 einschließlich Bilanzierungs- und Bewertungshandbuch."
+     "thema": "Rechenschaftsbericht zum Jahresabschluss 2016 (Stand 04.11.2019/15.01.2020)",
+     "inhalt": "Bestandsdaten (91 Gebäude, 316 Wohnungen, 21.672 m², ca. 35 % Denkmalschutz), Übergang vom Statut 1876 zur neuen Satzung ab 28.06.2016, Plan-Ist-Abweichungen (Mietmindereinnahmen durch verzögerte Mieterhöhungen und Leerstände, geringere Verwaltungskosten, zurückgestellte Baumaßnahmen wegen Investitionsanalyse) und Schuldenabbau ohne neue Kredite."
     }
    ]
   },
@@ -278,7 +338,7 @@
    "urheber": "Stadt Oldenburg, Rechnungsprüfungsamt und Amt für Controlling und Finanzen",
    "stand": "2020-10-29",
    "seiten": 76,
-   "gelesen": 56,
+   "gelesen": 59,
    "doppelt": 0,
    "vorlagen": [
     "20/0740"
@@ -318,7 +378,7 @@
    "urheber": "Stadt Oldenburg (Oldb) – Rechnungsprüfungsamt / Fachdienst Finanzen",
    "stand": "2021-03-12",
    "seiten": 76,
-   "gelesen": 56,
+   "gelesen": 57,
    "doppelt": 0,
    "vorlagen": [
     "21/0241"
@@ -358,7 +418,7 @@
    "urheber": "Stadt Oldenburg (Oldb) – Rechnungsprüfungsamt / Amt für Controlling und Finanzen",
    "stand": "2021-10-01",
    "seiten": 76,
-   "gelesen": 56,
+   "gelesen": 57,
    "doppelt": 0,
    "vorlagen": [
     "21/0749"
@@ -398,8 +458,8 @@
    "urheber": "Stadt Oldenburg, Rechnungsprüfungsamt und Amt für Controlling und Finanzen",
    "stand": "2017-08-22",
    "seiten": 68,
-   "gelesen": 48,
-   "doppelt": 0,
+   "gelesen": 50,
+   "doppelt": 1,
    "vorlagen": [
     "17/0657"
    ],
@@ -444,7 +504,7 @@
    "urheber": "Stadt Oldenburg (Oldb) – Rechnungsprüfungsamt / Amt für Controlling und Finanzen",
    "stand": "2022-05-25",
    "seiten": 68,
-   "gelesen": 47,
+   "gelesen": 50,
    "doppelt": 0,
    "vorlagen": [
     "22/0479"
@@ -484,7 +544,7 @@
    "urheber": "Stadt Oldenburg (Oldb) – Rechnungsprüfungsamt / Amt für Controlling und Finanzen",
    "stand": "2026-04-14",
    "seiten": 67,
-   "gelesen": 31,
+   "gelesen": 50,
    "doppelt": 1,
    "vorlagen": [
     "26/0492"
@@ -524,7 +584,7 @@
    "urheber": "Stadt Oldenburg (Oldb) – Rechnungsprüfungsamt / Amt für Controlling und Finanzen",
    "stand": "2023-05-05",
    "seiten": 56,
-   "gelesen": 38,
+   "gelesen": 41,
    "doppelt": 0,
    "vorlagen": [
     "23/0532"
@@ -558,7 +618,7 @@
    "urheber": "Stadt Oldenburg (Oldb) – Rechnungsprüfungsamt / Amt für Controlling und Finanzen",
    "stand": "2024-05-08",
    "seiten": 56,
-   "gelesen": 38,
+   "gelesen": 41,
    "doppelt": 1,
    "vorlagen": [
     "24/0353"
@@ -592,7 +652,7 @@
    "urheber": "Stadt Oldenburg (Oldb) – Rechnungsprüfungsamt / Amt für Controlling und Finanzen",
    "stand": "2025-03-31",
    "seiten": 56,
-   "gelesen": 21,
+   "gelesen": 41,
    "doppelt": 1,
    "vorlagen": [
     "25/0389"
@@ -626,8 +686,8 @@
    "urheber": "Stadt Oldenburg (Oldb) – Amt für Controlling und Finanzen",
    "stand": "2023-03-31",
    "seiten": 39,
-   "gelesen": 21,
-   "doppelt": 17,
+   "gelesen": 24,
+   "doppelt": 20,
    "vorlagen": [
     "23/0532"
    ],
@@ -660,7 +720,7 @@
    "urheber": "Stadt Oldenburg, Amt für Controlling und Finanzen",
    "stand": "2016-02-23",
    "seiten": 36,
-   "gelesen": 17,
+   "gelesen": 19,
    "doppelt": 0,
    "vorlagen": [
     "16/0592"
@@ -1042,13 +1102,13 @@
      "von": 3,
      "bis": 6,
      "thema": "Gesamtergebnishaushalt",
-     "inhalt": "Tabellarische Darstellung der ordentlichen Erträge, ordentlichen Aufwendungen, außerordentlichen Ergebnisse und Jahresergebnisse (vorläufiges Ergebnis 2010 sowie Planansätze 2011 bis 2015). Nur die Summenzeilen sind im Text auslesbar."
+     "inhalt": "Erträge und Aufwendungen 2010 bis 2015, darunter die Mieten als wichtigste Einnahme und der Unterhalt der Gebäude als größte Ausgabe."
     },
     {
      "von": 7,
      "bis": 8,
      "thema": "Gesamtfinanzhaushalt",
-     "inhalt": "Tabellarische Darstellung der Ein- und Auszahlungen aus laufender Verwaltungstätigkeit, Investitions- und Finanzierungstätigkeit sowie des voraussichtlichen Zahlungsmittelbestands. Nur die Summenzeilen sind im Text auslesbar."
+     "inhalt": "Einzahlungen und Auszahlungen 2010 bis 2015. 2010 kamen rund 1,14 Mio. € aus laufender Tätigkeit herein, vor allem Mieten."
     }
    ]
   },
@@ -1059,7 +1119,7 @@
    "urheber": "Mieterbeirat der Klävemann-Stiftung/Areal Nadorst",
    "stand": "2015-05-25",
    "seiten": 7,
-   "gelesen": 5,
+   "gelesen": 7,
    "doppelt": 0,
    "vorlagen": [
     "15/0362",
@@ -1088,8 +1148,8 @@
     {
      "von": 6,
      "bis": 7,
-     "thema": "Unlesbare Anhangsseiten",
-     "inhalt": "Keine Textschicht vorhanden; laut Verweisen auf Seite 2 handelt es sich vermutlich um Auszüge aus den Examensarbeiten von Marie-Luise Constapel und Günter Orendi."
+     "thema": "Anhang: Auszüge aus zwei Abschlussarbeiten",
+     "inhalt": "Eine Seite beschreibt die Zustände in den Mietskasernen des 19. Jahrhunderts. Die andere zeigt, wie die Siedlung 1872 geplant wurde: Häuser in verschiedener Größe, je zwei Wohnungen unter einem Dach, dazu Gärten."
     }
    ]
   },
@@ -1100,13 +1160,32 @@
    "urheber": "Niedersächsisches Landesamt für Denkmalpflege",
    "stand": "2018-12-04",
    "seiten": 6,
-   "gelesen": 0,
+   "gelesen": 6,
    "doppelt": 0,
    "vorlagen": [
     "19/0077"
    ],
-   "worum": "Laut Titel und Vorlage 19/0077 die fachliche Stellungnahme des Niedersächsischen Landesamtes für Denkmalpflege vom 04.12.2018 (Anhang zum Schreiben vom 18.12.2018) zur Einstufung der Gebäude Schramperweg 21 bis 41 (ungerade Hausnummern) als Baudenkmale nach § 3 Abs. 3 NDSchG nach der Bereisung am 20.02.2018.",
-   "gliederung": []
+   "worum": "Schreiben des Landesamts für Denkmalpflege vom 18.12.2018 mit Stellungnahme vom 04.12.2018: Die zwölf Häuser am Schramperweg 21 bis 43 sind ein Baudenkmal.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 2,
+     "thema": "Ankündigung an die Stiftung",
+     "inhalt": "Die Häuser sollen ins Verzeichnis der Kulturdenkmale aufgenommen werden. Die Stiftung kann bis zum 15.02.2019 Stellung nehmen. Der Schutz gilt unabhängig von der Eintragung."
+    },
+    {
+     "von": 3,
+     "bis": 4,
+     "thema": "Geschichte und Bauweise",
+     "inhalt": "Gründung 1872, Siedlungen an der Donnerschweer und der Nadorster Straße, Neubauten der 1920er und 1930er Jahre. Am Schramperweg entstanden zwölf gleiche Einfamilienhäuser mit Stall, Zisterne und Nutzgarten, bezugsfertig bis 1935."
+    },
+    {
+     "von": 5,
+     "bis": 6,
+     "thema": "Begründung",
+     "inhalt": "Es ist die einzige weitgehend unveränderte Sozialsiedlung mit Einfamilienhäusern der 1930er Jahre in Oldenburg. Andere Siedlungen dieser Zeit sind stark verändert."
+    }
+   ]
   },
   {
    "document_id": 112022,
@@ -1263,13 +1342,20 @@
    "urheber": "SPD-Fraktion",
    "stand": "2015-09-11",
    "seiten": 2,
-   "gelesen": 0,
+   "gelesen": 2,
    "doppelt": 0,
    "vorlagen": [
     "15/0636"
    ],
-   "worum": "Laut Titel und Vorlage 15/0636 der Antrag der SPD-Fraktion vom 11.09.2015 für den Rat zur Ergänzung des Satzungsentwurfs der Klävemann-Stiftung um einen siebenköpfigen Beirat von Mieterinnen und Mietern.",
-   "gliederung": []
+   "worum": "Antrag der SPD-Fraktion vom 11.09.2015 für den Rat: Ein Beirat von Mieterinnen und Mietern soll in die Satzung der Klävemann-Stiftung.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 2,
+     "thema": "Neuer Paragraf für einen Mieterbeirat",
+     "inhalt": "Sieben gewählte Personen, die vor allen wesentlichen Entscheidungen gehört werden, auch bei der Aufstellung des Haushalts und bei der Sanierung. Die Verwaltung soll die Änderung rechtlich prüfen."
+    }
+   ]
   },
   {
    "document_id": 152652,
@@ -1278,13 +1364,20 @@
    "urheber": "SPD-Fraktion",
    "stand": "2015-09-11",
    "seiten": 2,
-   "gelesen": 0,
+   "gelesen": 2,
    "doppelt": 0,
    "vorlagen": [
     "15/0636"
    ],
-   "worum": "Laut Titel und Vorlage 15/0636 der Antrag der SPD-Fraktion vom 11.09.2015 für den Verwaltungsausschuss zur Ergänzung des Satzungsentwurfs der Klävemann-Stiftung um einen Beirat von Mieterinnen und Mietern.",
-   "gliederung": []
+   "worum": "Antrag der SPD-Fraktion vom 11.09.2015 für den Verwaltungsausschuss: Ein Beirat von Mieterinnen und Mietern soll in die Satzung der Klävemann-Stiftung.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 2,
+     "thema": "Neuer Paragraf für einen Mieterbeirat",
+     "inhalt": "Sieben gewählte Personen, die vor allen wesentlichen Entscheidungen gehört werden, auch bei der Aufstellung des Haushalts und bei der Sanierung. Die Verwaltung soll die Änderung rechtlich prüfen."
+    }
+   ]
   },
   {
    "document_id": 160307,
@@ -1343,13 +1436,20 @@
    "urheber": "Stadt Oldenburg, Amt für Controlling und Finanzen",
    "stand": "2016-02",
    "seiten": 2,
-   "gelesen": 0,
+   "gelesen": 2,
    "doppelt": 0,
    "vorlagen": [
     "16/0592"
    ],
-   "worum": "Laut Titel und Vorlage 16/0592 die Eröffnungsbilanz zum 01.01.2010 und Schlussbilanz zum 31.12.2010 der Klävemann-Stiftung.",
-   "gliederung": []
+   "worum": "Bilanz der Klävemann-Stiftung zum 31.12.2010.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 2,
+     "thema": "Vermögen und Schulden Ende 2010",
+     "inhalt": "Die Bilanzsumme liegt bei 20,86 Mio. € nach 20,78 Mio. € im Vorjahr. Der größte Posten sind die bebauten Grundstücke."
+    }
+   ]
   },
   {
    "document_id": 164833,
@@ -1564,13 +1664,20 @@
    "urheber": "Fraktion Bündnis 90/DIE GRÜNEN",
    "stand": "2015-09-24",
    "seiten": 1,
-   "gelesen": 0,
+   "gelesen": 1,
    "doppelt": 0,
    "vorlagen": [
     "15/0703"
    ],
-   "worum": "Laut Titel und Vorlage 15/0703 ein Änderungsantrag der Fraktion Bündnis 90/DIE GRÜNEN vom 24.09.2015 zur Aufarbeitung des Sanierungsstaus vor Vermögensumschichtungen und zur Beteiligung des Mieterbeirates an Round-Table-Sitzungen.",
-   "gliederung": []
+   "worum": "Änderungsantrag der Grünen vom 24.09.2015 zur Sanierung der Klävemann-Stiftung für die Ratssitzung am 28.09.2015.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Gutachten und Mieterbeirat",
+     "inhalt": "Bevor Vermögen umgeschichtet wird, soll ein externes Gutachten klären, wie es zum Sanierungsstau kam. Der Mieterbeirat soll ab sofort zur Arbeitsgruppe aus Verwaltung, Politik und Fachleuten eingeladen werden."
+    }
+   ]
   },
   {
    "document_id": 181679,
@@ -1646,13 +1753,20 @@
    "urheber": "Stadt Oldenburg",
    "stand": "2020",
    "seiten": 1,
-   "gelesen": 0,
+   "gelesen": 1,
    "doppelt": 0,
    "vorlagen": [
     "20/0140"
    ],
-   "worum": "Laut Titel und Vorlage 20/0140 der Lageplan zum Quartier Großer Kuhlenweg / Kuhlenkamp für die dort beschlossenen Bieterverfahren und die Vorbereitung eines Bebauungsplans.",
-   "gliederung": []
+   "worum": "Lageplan vom 21.02.2020 für das Quartier Großer Kuhlenweg und Kuhlenkamp (Vorlage 20/0140).",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Karte des Quartiers",
+     "inhalt": "Flurstücke und Häuser am Großen Kuhlenweg und am Kuhlenkamp bis zur Rügenwalder Straße."
+    }
+   ]
   },
   {
    "document_id": 217129,
@@ -1710,13 +1824,13 @@
    "vorlagen": [
     "26/0645"
    ],
-   "worum": "Lageplan zur Beschlussvorlage 26/0645 des Amtes für Controlling und Finanzen über die Durchführung eines Bieterverfahrens für das Gebäudegrundstück Paul-Klee-Straße 4 der Klävemann-Stiftung (Ratsbeschluss am 26.10.2026).",
+   "worum": "Lageplan im Maßstab 1:1.000 vom 05.08.2026 für das Grundstück an der Paul-Klee-Straße.",
    "gliederung": [
     {
      "von": 1,
      "bis": 1,
-     "thema": "Lageplan Paul-Klee-Straße 4 (unlesbare Zeichenkodierung)",
-     "inhalt": "Einseitiger Lageplan zur Vorlage 26/0645; die extrahierte Textschicht besteht ausschließlich aus fehlkodierten Zeichenfolgen, sodass weder Katasterdaten noch Flurstücksgrenzen auslesbar sind."
+     "thema": "Karte des Quartiers",
+     "inhalt": "Flurstücke und Hausnummern rund um August-Macke-Straße, Franz-Marc-Straße und Paul-Klee-Straße."
     }
    ]
   }

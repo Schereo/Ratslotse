@@ -69,6 +69,7 @@ _M_AENDERUNG = "v:26/0613"
 
 _D_SATZUNG = 293488  # the text the council decided on, attachment to 25/0387
 _D_BEGRUENDUNG = 293489
+_D_ZETTEL = 278068  # photos of the posters, evenings of February and March 2024, handwriting
 _D_ENTWURF = 289631  # the draft of March 2025, attachment to 25/0124
 _D_STRATEGIE = 293180
 _D_KOSTEN = 293203
@@ -398,7 +399,10 @@ _KAPITEL = (
                 "Vom 6. Februar bis zum 15. März 2024 konnten alle online mitreden, dazu gab es vier "
                 "Abende an verschiedenen Orten.[[bericht2024]] Dort waren insgesamt rund 180 Personen, "
                 "online gingen 166 Beiträge ein.[[strategie:20]] Die Mehrzahl an den Abenden wünschte "
-                "sich verbindliche Regeln für öffentliche und private Flächen. Die Umweltverbände "
+                "sich verbindliche Regeln für öffentliche und private Flächen. Auf Zetteln forderten "
+                "sie auch höhere Strafen für verbotenes Fällen und Hilfe beim Laub für "
+                "Ältere;[[zettel2024:13]] jemand wollte den eigenen Baum weiter frei zurückschneiden "
+                "dürfen.[[zettel2024:22]] Die Umweltverbände "
                 "sammelten im selben Frühjahr mehrere Tausend Unterschriften für eine "
                 "Satzung.[[vorlage]]"
             )),
@@ -418,13 +422,16 @@ _KAPITEL = (
                 "Paragraf;[[satzung:6]] die SPD hatte ihn als großen Einwand aus den Stellungnahmen "
                 "genannt.[[ausschuss0625:12]] Gestrichen ist auch das Verbot, einen geschützten Baum zu "
                 "verändern. Auch sollte der Betrag für nicht gepflanzte Ersatzbäume jedes Jahr mit den "
-                "Baupreisen steigen; das entfiel ebenfalls.[[ausschuss0625:69]] Beim Stammumfang blieb es bei 100 Zentimetern, obwohl "
+                "Baupreisen steigen; das entfiel ebenfalls.[[ausschuss0625:69]] Beim Stammumfang blieb es bei "
+                "100 Zentimetern, obwohl "
                 "ein beratendes Mitglied für eine Unterscheidung nach Baumarten "
                 "warb.[[ausschuss0325:10]]"
             )),
         ),
         sources=(
             ChapterSource("bericht2024", "v:24/0368"),
+            ChapterSource("zettel2024", "v:24/0368", document_id=_D_ZETTEL,
+                          title="Fotos der Plakate von den vier Abenden"),
             _Q_STRATEGIE,
             _Q_VORLAGE,
             _Q_ASUK0625,

@@ -1452,13 +1452,20 @@
    "urheber": "Planungsbüro HSC für den Bäderbetrieb",
    "stand": "2024-10-16",
    "seiten": 1,
-   "gelesen": 0,
+   "gelesen": 1,
    "doppelt": 0,
    "vorlagen": [
     "24/0634"
    ],
-   "worum": "Der Plan zeigt, welche Flächen der Schule am Flötenteich an den Bäderbetrieb gehen, damit dort Parkplätze für das neue Bad entstehen können.",
-   "gliederung": []
+   "worum": "Lageplan vom 16.10.2024 zum Tausch von Grundstücken am Flötenteich für das neue Sport- und Gesundheitsbad.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Tausch zwischen Bäderbetrieb und Stadt",
+     "inhalt": "Der Plan zeigt die neue Grenze des Grundstücks der Bäderbetriebsgesellschaft, das Bad und den Parkplatz."
+    }
+   ]
   },
   {
    "document_id": 293973,
