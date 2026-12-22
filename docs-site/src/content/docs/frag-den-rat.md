@@ -737,8 +737,12 @@ Baustein, bleibt nur die Liste. Das
 Ergebnis steht als `lead_block` im Ereignis `done` des Antwort-Stroms, im
 gespeicherten Gespräch und in der geteilten Antwort. Gerechnet wird es beim
 Ausliefern, deshalb gilt es auch für ältere Gespräche. Fehlt das Feld, nimmt
-die Webseite eine feste Reihenfolge. Die App zeigt bisher alle Bausteine
-offen.
+jede Oberfläche dieselbe feste Reihenfolge.
+
+Web (`components/answer-blocks.tsx`) und App (`AnswerBlocksView.swift`) lesen
+dasselbe Feld. Zwei Unterschiede in der App: Die zitierten Beschlüsse und
+„Worum es geht“ sind dort Zeilen der Liste, weil sie am Handy sonst die
+Antwort aus dem Bild drücken, und die Eckdaten fehlen noch.
 
 Zwei Bausteine sind enger an die Frage gebunden, als es die Suche ist:
 
