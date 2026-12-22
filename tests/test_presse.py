@@ -99,6 +99,32 @@ def test_presse_block_im_antwortprompt():
     assert "AKTUELLES VON DER STADT" not in messages[0]["content"]
 
 
+def test_press_naming_needs_the_subject_not_just_a_word(tmp_path):
+    """The hit counts as solid evidence and switches off "nur wenig
+    gefunden" — a release that merely shares a word must not."""
+    from datetime import date, timedelta
+
+    store = CouncilStore(tmp_path / "council.sqlite")
+    recent = (date.today() - timedelta(days=10)).isoformat()
+    for i, title in enumerate(("Gelber Sack und Gelbe Tonne: Einzelheiten zum Wechsel",
+                               "Rückblick Kramermarkt: Millionenmarke geknackt",
+                               "Bereich Am Stadtmuseum: Verkehrseinschränkungen",
+                               "Kommunalwahl verstehen und mitreden")):
+        store.save_presse(f"https://example.org/{i}", i, title, recent, f"Text {i}")
+
+    def hits(question):
+        return [p["reading"] for p in qa.press_naming(store, question)]
+
+    assert hits("Was ändert sich beim Gelben Sack?") == ["Text 0"]
+    assert hits("was ändert sich beim gelben sack") == ["Text 0"]
+    assert hits("Wo gibt es Gelbe Säcke?") == ["Text 0"]
+    assert hits("Hat der Rat das Ponyreiten auf dem Kramermarkt verboten?") == []
+    assert hits("Ist das neue Stadtmuseum schon fertig?") == []
+    assert hits("Was hat der Rat in seiner ersten Sitzung nach der Wahl entschieden?") == []
+    assert hits(f"Was kostete der Gelbe Sack {date.today().year - 1}?") == []
+    store.close()
+
+
 def test_presse_chunks_fenster():
     from council import embeddings
     text = "Wort " * 800  # ~4000 Zeichen

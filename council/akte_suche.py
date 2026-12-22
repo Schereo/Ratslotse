@@ -421,7 +421,7 @@ def zeitleiste(beschluesse: list[dict], beitraege: list[dict], presse: list[dict
                        f"- {_datum(w.get('session_date'))} · {w.get('committee') or ''} · "
                        f"{_beitrag_art(w)} von {wer}: {text}"))
     for pm in presse:
-        auszug = (pm.get("auszug_kuratiert") or "").strip() or (pm.get("auszug") or "").strip()[:400]
+        auszug = (pm.get("auszug_kuratiert") or "").strip() or qa.press_text(pm, 400)
         zeilen.append((str(pm.get("date") or ""), 2,
                        f"- {_datum(pm.get('date'))} · Pressemitteilung der Stadt: "
                        f"{pm.get('title') or ''} — {auszug}"))
