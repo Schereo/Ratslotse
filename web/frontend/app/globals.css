@@ -1485,6 +1485,39 @@ lotti-placeholder {
   grid-template-rows: 1fr;
 }
 
+/* ── „Mehr dazu“ unter einer Antwort (`components/answer-blocks.tsx`) ───────
+   Eine Karte, je Baustein eine Zeile. Zugeklapptes bleibt eingehängt, ist
+   aber unsichtbar (und damit weder fokussierbar noch vorgelesen). Aufgeklappt
+   verliert der Baustein Rahmen und Kopf, sonst stünde Karte in Karte und
+   jeder Name zweimal. Auf Papier ist es umgekehrt: keine Liste, sondern die
+   Bausteine als Karten untereinander. */
+.answer-row-fold {
+  visibility: hidden;
+  transition: grid-template-rows 300ms var(--ease-in-out-strong), visibility 0s 300ms;
+}
+.answer-row-fold[data-offen="true"] {
+  visibility: visible;
+  transition: grid-template-rows 300ms var(--ease-in-out-strong), visibility 0s;
+}
+@media screen {
+  .answer-row-body > :not([data-block-frame]) {
+    border: 0;
+    background: none;
+    padding: 0;
+    box-shadow: none;
+  }
+  .answer-row-body [data-block-head] { display: none; }
+  .answer-row-body [data-block-content] { margin-top: 0; }
+}
+@media print {
+  .answer-rows { border: 0; background: none; overflow: visible; }
+  .answer-row { border: 0; }
+  .answer-row:not([data-print]) { display: none; }
+  .answer-row-fold { grid-template-rows: 1fr; visibility: visible; }
+  .answer-row-fold > *, .answer-row-body { overflow: visible; padding: 0; }
+  .answer-row-body { margin-bottom: 14px; }
+}
+
 /* ── Liste lädt nach (Seitenwechsel, Filterwechsel) ────────────────────────
    Beim Blättern wurde die Liste bis 09/2026 durch ein Skelett ERSETZT. Die
    Seite wurde dadurch schlagartig kürzer, der gleichzeitig laufende

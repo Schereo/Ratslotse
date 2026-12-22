@@ -187,7 +187,20 @@ def gespeicherter_blob() -> set[str]:
                 for tiefer in ast.walk(knoten.value):
                     if isinstance(tiefer, ast.Dict):
                         aus |= set(_dict_schluessel(tiefer))
+            # Was erst beim LESEN dazukommt: `t["sources"]["lead_block"] = …`
+            # im Endpunkt des Gesprächs. Gespeichert ist es nicht, der Client
+            # bekommt es trotzdem im selben Wörterbuch.
+            if isinstance(knoten, ast.Assign):
+                for ziel in knoten.targets:
+                    if (isinstance(ziel, ast.Subscript) and isinstance(ziel.value, ast.Subscript)
+                            and _text(ziel.value.slice) == "sources" and _text(ziel.slice)):
+                        aus.add(_text(ziel.slice))
     return aus
+
+
+def _text(knoten: ast.expr) -> str:
+    """Der Text eines festen Schlüssels, sonst leer."""
+    return knoten.value if isinstance(knoten, ast.Constant) and isinstance(knoten.value, str) else ""
 
 
 def gesendet() -> tuple[dict[str, set[str]], set[str]]:

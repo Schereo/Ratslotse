@@ -282,6 +282,24 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ),
     ),
     Messung(
+        key="antwort-aufgeraeumt",
+        titel="Frag den Rat: ein Baustein offen, der Rest in einer Liste",
+        frage=("Bleibt unter der Antwort der richtige Baustein offen, oder klappen "
+               "Leser*innen ständig denselben anderen auf?"),
+        ziel=("Kein Baustein wird von mehr als jedem zweiten Konto aufgeklappt, das die "
+              "Liste „Mehr dazu“ sieht; sonst gehört er offen unter die Antwort. Vorher "
+              "standen unter 52 von 97 gespeicherten Antworten mindestens drei "
+              "Bausteine offen (22.12.2026)."),
+        pruefen_am="2027-02-15",
+        trichter=(
+            Trichter("„Mehr dazu“ unter der Antwort",
+                     ("answer_more_shown", "answer_more_timeline", "answer_more_parties",
+                      "answer_more_chart", "answer_more_money", "answer_more_outlook",
+                      "answer_more_map", "answer_more_speeches",
+                      "answer_more_attachments", "answer_more_press")),
+        ),
+    ),
+    Messung(
         key="themen-mail-kontext",
         titel="Themen-Mail mit Kontext",
         frage=("Öffnen mehr Leser*innen den Tagesordnungspunkt aus der Themen-Mail "

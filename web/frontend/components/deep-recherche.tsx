@@ -385,7 +385,7 @@ export function WieEsWeitergeht({ planning_procedures }: { planning_procedures: 
   if (planning_procedures.length === 0) return null;
   return (
     <div className="rounded-xl border border-border bg-card px-3.5 py-3">
-      <p className="font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-primary">
+      <p data-block-head className="font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-primary">
         Wie es weitergeht
       </p>
       <div className="mt-2 flex flex-col gap-2">

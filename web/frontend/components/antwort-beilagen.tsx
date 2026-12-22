@@ -258,18 +258,31 @@ export function DuenneBeleglage({ onGruendlich, mitSteckbrief }: {
 
 /* ---------------------- Fragetyp-Bausteine (RG-03/04) --------------------- */
 
+/** Hat diese Antwort einen Fragetyp-Baustein — und welchen? Dieselben
+ *  Bedingungen, unter denen `Baustein` etwas zeichnet: Die Liste „Mehr dazu“
+ *  bietet nur an, was es gibt. */
+export function bausteinArt(turn: BausteinTurn, zitierte: QaSource[]): "history" | "money" | "party" | null {
+  if (turn.qtype === "history") {
+    // Ein Zeitstrahl braucht ZEIT: Mindestens zwei verschiedene Sitzungstermine —
+    // fünf Beschlüsse derselben Ratssitzung („Was wurde am 01.06. beschlossen?")
+    // sind eine Aufzählung, kein Verlauf (Tims Befund 09.08.). Und liegt die
+    // Akte-Zeitleiste vor, erzählt sie den Verlauf vollständiger — zwei
+    // Zeitstrahlen untereinander wären derselbe Verlauf zweimal.
+    const termine = new Set(zitierte.map((s) => s.session_date).filter(Boolean));
+    return !turn.timeline && zitierte.length >= 2 && termine.size >= 2 ? "history" : null;
+  }
+  if (turn.qtype === "money") return zitierte.some((s) => (s.amount_eur ?? 0) > 0) ? "money" : null;
+  if (turn.qtype === "party") return turn.sources.some((s) => (s.factions?.length ?? 0) > 0) ? "party" : null;
+  return null;
+}
+
 export function Baustein({ turn, idToNum, onJump }: {
   turn: BausteinTurn; idToNum: Map<number, number>; onJump: (id: number) => void;
 }) {
   const zitierteQuellen = useMemo(() => zitierteVon(turn, idToNum), [turn, idToNum]);
 
-  // Ein Zeitstrahl braucht ZEIT: Mindestens zwei verschiedene Sitzungstermine —
-  // fünf Beschlüsse derselben Ratssitzung („Was wurde am 01.06. beschlossen?")
-  // sind eine Aufzählung, kein Verlauf (Tims Befund 09.08.).
-  const termine = new Set(zitierteQuellen.map((s) => s.session_date).filter(Boolean));
-  // Liegt die Akte-Zeitleiste vor, erzählt sie den Verlauf vollständiger —
-  // zwei Zeitstrahlen untereinander wären derselbe Verlauf zweimal.
-  if (turn.qtype === "history" && !turn.timeline && zitierteQuellen.length >= 2 && termine.size >= 2) {
+  const art = bausteinArt(turn, zitierteQuellen);
+  if (art === "history") {
     const stationen = [...zitierteQuellen].sort((a, b) => (a.session_date ?? "").localeCompare(b.session_date ?? ""));
     return (
       <div className="rounded-xl border border-border bg-card p-3.5">
@@ -315,9 +328,8 @@ export function Baustein({ turn, idToNum, onJump }: {
     );
   }
 
-  if (turn.qtype === "money") {
+  if (art === "money") {
     const mitBetrag = zitierteQuellen.filter((s) => (s.amount_eur ?? 0) > 0);
-    if (mitBetrag.length === 0) return null;
     const max = Math.max(...mitBetrag.map((s) => s.amount_eur ?? 0));
     const gross = mitBetrag[0];
     // Kostenentwicklung (10.08.26): Beträge mit Datum, chronologisch — als
@@ -391,7 +403,7 @@ export function Baustein({ turn, idToNum, onJump }: {
     );
   }
 
-  if (turn.qtype === "party") {
+  if (art === "party") {
     const zaehler = new Map<string, number>();
     for (const s of turn.sources) for (const f of s.factions ?? []) zaehler.set(f, (zaehler.get(f) ?? 0) + 1);
     const dominant = [...zaehler.entries()].sort((a, b) => b[1] - a[1])[0];

@@ -508,6 +508,20 @@ iOS-Schrift.
   und Als Nächstes mit Punkt wie im Verlauf (RG-03). Steht **unter** der
   Antwort, nicht darüber: Die Karte kommt erst mit dem Ende der Antwort, und
   darüber eingeschoben spränge der Text, den man gerade liest.
+- **Unter der Antwort: ein Baustein offen, der Rest in „Mehr dazu“**
+  (`components/answer-blocks.tsx`, seit 12/2026, auch auf der geteilten
+  Antwort). Offen stehen die Eckdaten und **ein** Baustein, der zur Frage
+  passt; welcher, sagt das Backend (`council/answer_blocks.py`), nie der
+  Client. Alles andere ist **eine Karte mit einer Zeile je Baustein**: Zeichen
+  16 px, Name 13,5 px, rechts gedämpft der Umfang („64 Stationen“), Pfeil;
+  44 px hoch, mit Maus 40, dazwischen Haarlinien, kein Kicker darüber. Jede
+  Zeile klappt bei sich auf, unabhängig von den anderen. Darin verliert der
+  Baustein Rahmen und Kopf (`data-block-head`), denn die Zeile ist sein Kopf.
+  **Keine Pillen:** Sie brachen am Handy ungleich über drei Zeilen um (Tim,
+  22.12.2026). Ein neuer Baustein kommt als Zeile dazu, nicht als weiterer
+  offener Block. Der Verlauf zeigt offen vier Stationen, aufgeklappt acht.
+  Zugeklapptes bleibt eingehängt und wird mitgedruckt. Das Angebot der
+  Gründlichen Recherche ist die letzte Zeile, keine eigene Karte.
 - **Vorschlagszeilen der leeren Fragen-Seite** (`components/council-qa.tsx`,
   „Zum Beispiel“): Jede Zeile ist genau zwei Textzeilen hoch (`min-h-[3em]`),
   egal was drinsteht. Fragen zu eigenen Themen stehen vorn, höchstens zwei,

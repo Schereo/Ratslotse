@@ -699,6 +699,23 @@ Tagesordnungspunkt oder den Beschluss. Ohne ihn widersprach die Antwort
 mitunter der angetippten Zeile. Der Browser merkt sich die Fragen je Konto und
 zeigt sie beim nächsten Besuch sofort. Die App zeigt bisher nur die Beispiele.
 
+## Was unter der Antwort steht
+
+Offen stehen die Eckdaten und ein Baustein, der zur Frage passt. Die übrigen
+liegen darunter in einer Liste, je Baustein eine Zeile, und klappen dort auf.
+Vorher hingen alle offen untereinander: unter „Wie ist der Stand beim
+Stadionneubau?“ am Handy rund 5.400 Pixel, jetzt rund 2.500.
+
+Den offenen Baustein wählt `council/answer_blocks.py` nach festen Regeln, ohne
+Modellaufruf: Wer fragt, wer dafür oder dagegen war, bekommt die Positionen
+der Parteien, eine Kostenfrage die Beträge, eine Frage nach einem Vorgang mit
+mindestens drei Stationen den Verlauf. Passt keiner, bleibt nur die Liste. Das
+Ergebnis steht als `lead_block` im Ereignis `done` des Antwort-Stroms, im
+gespeicherten Gespräch und in der geteilten Antwort. Gerechnet wird es beim
+Ausliefern, deshalb gilt es auch für ältere Gespräche. Fehlt das Feld, nimmt
+die Webseite eine feste Reihenfolge. Die App zeigt bisher alle Bausteine
+offen.
+
 ## Geteilte Antworten
 
 Geteilt wird die ganze Antwort, nicht nur ihr Text (Tim, 08.12.2026). Nach dem
@@ -713,8 +730,9 @@ Tabellen rechnet `GET /qa-share/{token}` beim Lesen aus dem Text, deshalb
 zeigen auch früher geteilte Antworten sie.
 
 Die Seite `/g` (`components/geteilte-antwort.tsx`) zeichnet das mit denselben
-Bausteinen wie das Gespräch, in derselben Reihenfolge; was beide brauchen,
-liegt in `components/antwort-beilagen.tsx`. In der App zeichnet
+Bausteinen wie das Gespräch, ebenfalls einer offen und der Rest in der
+Liste; was beide brauchen, liegt in `components/antwort-beilagen.tsx` und
+`components/answer-blocks.tsx`. In der App zeichnet
 `SharedAnswerView` die geteilte Antwort mit denselben Bausteinen wie eine
 gestellte. Was es nur im Gespräch gibt, bleibt dort: Suchweg, das Angebot
 einer Gründlichen Recherche, Anschlussfragen. Ältere geteilte Antworten haben
