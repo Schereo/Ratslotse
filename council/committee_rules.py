@@ -33,6 +33,8 @@ from fractions import Fraction
 
 #: Tag der Ratsbeschlüsse, auf die sich die Einträge stützen.
 DECIDED = "02.11.2026"
+#: First day of the council term these entries belong to.
+TERM_START = "2026-11-01"
 
 
 @dataclass(frozen=True)
@@ -85,6 +87,42 @@ COMPOSITION: dict[str, Composition] = {
                      ("eine Vertretung der Arbeitnehmerverbände", 1)),
         conditional_when="In Angelegenheiten der berufsbildenden Schulen",
         source="Vorlage 26/0789"),
+}
+
+
+@dataclass(frozen=True)
+class CouncilChair:
+    """Who chairs the council itself — the council information system lists all
+    52 as plain members."""
+    name: str
+    deputies: tuple[str, ...]
+    source: str
+
+
+COUNCIL_CHAIR = CouncilChair("Kurt Bernhardt", ("Bernhard Ellberg", "Heike Boldt"),
+                             source="Vorlagen 26/0790 und 26/0791")
+
+#: Entries of the previous term that the council information system never
+#: closed. ``member``: not in this committee any more; ``chair``: still in it,
+#: but no longer in the chair. They count only as long as the list contradicts
+#: itself (one member too many, two chairs) — once it is tidied up, or the
+#: person comes back, the entry here has no effect.
+LEFT_OVER: dict[tuple[str, str], str] = {
+    # Twelve instead of eleven; the list the council approved (26/0797) names
+    # Latko, Piechotta and Schmeichel for the SPD.
+    ("Sportausschuss", "Bernhard Ellberg"): "member",
+    # Two chairs: this entry dates from 2021, the other one from 02.11.2026.
+    # Of the chairs (26/0798) the AfD got one and the SPD three, and those are
+    # general affairs, culture and schools.
+    ("Ausschuss für Wirtschaftsförderung, Digitalisierung und internationale Zusammenarbeit",
+     "Bernhard Ellberg"): "chair",
+}
+
+#: Committees that go on under a new name: former name → today's.
+RENAMED = {
+    "Sozialausschuss": "Ausschuss für Gesundheit und Soziales",  # 26/0795
+    "Ausschuss für Wirtschaftsförderung und internationale Zusammenarbeit":
+        "Ausschuss für Wirtschaftsförderung, Digitalisierung und internationale Zusammenarbeit",
 }
 
 

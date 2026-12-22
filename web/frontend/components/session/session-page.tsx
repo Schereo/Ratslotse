@@ -46,7 +46,7 @@ import {
 import { archivHref, decisionHref, mitlesenHref, punktHref, sitzungHref, sessionHref } from "@/lib/routes";
 import { localTodayISO } from "@/lib/live";
 import { useFeature } from "@/lib/features";
-import { shortCommittee } from "@/lib/committees";
+import { committeeLink, shortCommittee } from "@/lib/committees";
 import { formatDate } from "@/components/ui";
 import type { AgendaItem, DecisionOutcome, SessionDetail, VideoResult } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -220,7 +220,7 @@ function Board({ ctx }: { ctx: Ctx }) {
             {kurzname !== data.committee.trim() && <><span>{data.committee}</span> · </>}
             <Link href={archivHref({ gremium: data.committee.trim() })} prefetch={false}
               className="inline-flex min-h-6 items-center text-primary hover:underline">
-              Alle Sitzungen
+              {committeeLink(data.committee)}
             </Link>
           </p>
         </div>

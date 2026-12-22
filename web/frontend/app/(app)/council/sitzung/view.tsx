@@ -5,7 +5,7 @@ import { notFound, useSearchParams } from "next/navigation";
 import { ArrowLeft, CalendarDays, ExternalLink, MapPin } from "lucide-react";
 import type { SessionDetail } from "@/lib/types";
 import { Card, DetailSkeleton, formatDate } from "@/components/ui";
-import { shortCommittee } from "@/lib/committees";
+import { committeeLink, shortCommittee } from "@/lib/committees";
 import { VideoResultsNotice } from "@/components/video-result";
 import { BookmarkButton } from "@/components/bookmark-button";
 import { ShareButton } from "@/components/share-button";
@@ -146,7 +146,7 @@ function SitzungInner({ initial }: { initial?: Initial<SessionDetail> }) {
             {kurzname !== data.committee.trim() && <><span>{data.committee}</span> · </>}
             <Link href={archivHref({ gremium: data.committee.trim() })} prefetch={false}
               className="inline-flex min-h-6 items-center text-primary hover:underline">
-              Alle Sitzungen
+              {committeeLink(data.committee)}
             </Link>
           </p>
 

@@ -5,14 +5,16 @@ import { ChevronLeft, ChevronRight, Rss, Users } from "lucide-react";
 import {
   KICKER, SitzungsGruppe, SuchFeld, TITEL, heuteBerlin, zahl, type ArchivSitzung,
 } from "@/components/archiv";
+import { CommitteePage } from "@/components/committee/page";
 import { PageFrame } from "@/components/page-frame";
 import { JsonLd } from "@/components/server-page";
 import { Card } from "@/components/ui/card";
-import { shortCommittee } from "@/lib/committees";
+import { committeeExplains, committeeIcon, committeeImage, shortCommittee } from "@/lib/committees";
+import { committeeDescription, committeeFullName, committeeTitle } from "@/lib/committee-page";
 import { feedHref, feedTitle } from "@/lib/feed";
-import { isAnonymous, loadArchive, loadArchiveSessions, type ArchiveIndex } from "@/lib/page-data";
+import { isAnonymous, loadArchive, loadArchiveSessions, loadCommittee, type ArchiveIndex } from "@/lib/page-data";
 import { archivHref, ratsmitgliederHref } from "@/lib/routes";
-import { archiveJsonLd } from "@/lib/structured-data";
+import { archiveJsonLd, committeeJsonLd } from "@/lib/structured-data";
 
 /**
  * The council archive: every committee and every year, each with its
@@ -23,7 +25,8 @@ import { archiveJsonLd } from "@/lib/structured-data";
  * nothing to follow. Three views of one page (query parameters, like every
  * detail page — lib/routes.ts):
  * - no parameter: the index of committees and years;
- * - `?gremium=…`: the sessions of one committee, by year;
+ * - `?gremium=…`: the page of one committee — members, decisions, sessions
+ *   (components/committee/page.tsx);
  * - `?jahr=…`: the sessions of one year, by month (both together narrow it).
  *
  * Renders completely on the server and is the same for everyone — nothing
@@ -57,6 +60,14 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
       alternates: { canonical: url, types },
     };
   }
+  const c = gremium && !jahr ? await loadCommittee(gremium) : null;
+  const description = c && committeeDescription(c);
+  if (c && description) {
+    return {
+      title: `${committeeFullName(c.name)}: Mitglieder und Sitzungen | Ratslotse`,
+      description, alternates: { canonical: url, types },
+    };
+  }
   const wer = gremium ? `${gremium} der Stadt Oldenburg` : "Rat und Ausschüsse der Stadt Oldenburg";
   return {
     title: `${wer}: Sitzungen${jahr ? ` ${jahr}` : ""} | Ratslotse`,
@@ -78,8 +89,19 @@ export default async function Page({ searchParams }: Props) {
       </PageFrame>
     );
   }
-  const daten = await loadArchiveSessions(gremium, jahr);
-  if (daten === null) notFound();
+  const [c, daten] = await Promise.all([
+    gremium && !jahr ? loadCommittee(gremium) : undefined, loadArchiveSessions(gremium, jahr),
+  ]);
+  if (gremium && c) {
+    return (
+      <PageFrame anonymous={anonymous}>
+        <JsonLd data={committeeJsonLd(c)} />
+        {/* No sessions (`null`): the committee meets behind closed doors. */}
+        <CommitteePage c={c} sessions={daten?.sessions ?? []} feed={<FeedLink gremium={gremium} />} />
+      </PageFrame>
+    );
+  }
+  if (daten === null || c === null) notFound();
   const trail = [
     ...(gremium ? [{ name: gremium, url: archivHref({ gremium }) }] : []),
     ...(jahr ? [{ name: String(jahr), url: archivHref({ gremium, jahr }) }] : []),
@@ -106,8 +128,9 @@ function Uebersicht({ index }: { index: ArchiveIndex | undefined }) {
   const erstes = index?.years.at(-1)?.year;
   // A committee that has not met for a year is history (renamed, dissolved).
   const grenze = `${Number(heuteBerlin().slice(0, 4)) - 1}${heuteBerlin().slice(4)}`;
-  const aktiv = index?.committees.filter((c) => c.last_date >= grenze) ?? [];
-  const frueher = index?.committees.filter((c) => c.last_date < grenze) ?? [];
+  const heutig = (c: ArchiveIndex["committees"][number]) => c.last_date >= grenze && !index?.renamed.includes(c.name);
+  const aktiv = index?.committees.filter(heutig) ?? [];
+  const frueher = index?.committees.filter((c) => !heutig(c)) ?? [];
   return (
     <div className="mx-auto max-w-4xl">
       <p className={KICKER}>Ratsarchiv</p>
@@ -130,7 +153,7 @@ function Uebersicht({ index }: { index: ArchiveIndex | undefined }) {
             </span>
             <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
           </Link>
-          <GremienListe titel="Gremien" id="gremien" gremien={aktiv} />
+          <Gremien gremien={aktiv} closed={index.closed} />
           {frueher.length > 0 && <GremienListe titel="Frühere Gremien" id="fruehere" gremien={frueher} />}
           <section aria-labelledby="jahre" className="mt-8">
             <h2 id="jahre" className="font-display text-lg font-bold text-foreground">Jahre</h2>
@@ -149,6 +172,42 @@ function Uebersicht({ index }: { index: ArchiveIndex | undefined }) {
         </>
       )}
     </div>
+  );
+}
+
+/** The committees of today: picture, what they deal with, and how much there
+ *  is to read. */
+function Gremien({ gremien, closed }: { gremien: ArchiveIndex["committees"]; closed: string[] }) {
+  const alle = [
+    ...gremien.map((c) => ({ name: c.name, menge: `${zahl(c.sessions)} ${c.sessions === 1 ? "Sitzung" : "Sitzungen"}` })),
+    ...closed.map((name) => ({ name, menge: null })),
+  ];
+  return (
+    <section aria-labelledby="gremien" className="mt-8">
+      <h2 id="gremien" className="font-display text-lg font-bold text-foreground">Gremien</h2>
+      <ul className="mt-2 grid gap-2.5 sm:grid-cols-2">
+        {alle.map((c) => {
+          const bild = committeeImage(c.name);
+          const Icon = committeeIcon(c.name);
+          return (
+            <li key={c.name}>
+              <Link href={archivHref({ gremium: c.name })} prefetch={false}
+                className="group flex h-full items-start gap-3.5 rounded-xl border border-border bg-card p-3 transition-colors hover:border-primary/50 hover:bg-muted">
+                {bild
+                  // eslint-disable-next-line @next/next/no-img-element -- a small static picture, decorative
+                  ? <img src={bild} alt="" width={56} height={56} loading="lazy" className="h-14 w-14 shrink-0 rounded-lg object-cover" />
+                  : <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-muted"><Icon aria-hidden className="h-6 w-6 text-primary" /></span>}
+                <span className="min-w-0 flex-1">
+                  <span className="block hyphens-auto text-quelle font-medium text-foreground [overflow-wrap:anywhere] group-hover:text-primary">{committeeTitle(c.name)}</span>
+                  <span className="mt-0.5 block text-meta text-muted-foreground">{committeeExplains(c.name)}</span>
+                  {c.menge && <span className="mt-1 block text-meta tabular-nums text-muted-foreground">{c.menge}</span>}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

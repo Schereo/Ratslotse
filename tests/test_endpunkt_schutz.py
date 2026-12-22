@@ -256,6 +256,8 @@ OEFFENTLICH = {
     # and agents. Nothing personal; the search is rate-limited per address.
     ("get", "/api/council/archive"),
     ("get", "/api/council/archive/sessions"),
+    # One committee: members with a council mandate, decisions, next session.
+    ("get", "/api/council/committee"),
     ("get", "/api/council/public-search"),
     # The directory of people in a public function (page /council/person
     # without a slug): council members and the administration with an
