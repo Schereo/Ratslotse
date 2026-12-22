@@ -60,6 +60,14 @@
  * is counted then: the value waits in `sessionStorage` and is gone with the
  * tab. The privacy policy names both.
  *
+ * **Topic pages, without an account only** (since 12/2026). Which topic a view
+ * of `/council/thema` was for goes along (`topic`) — the topic pages exist to
+ * bring people who look something up, and one row for all of them cannot say
+ * which topic does. When a tab starts on such a page, topic and source wait in
+ * `sessionStorage` and are sent once more with the tab's second page and with
+ * the registration page, so the server can count visits that went on. Never
+ * for a signed-in reader. The server keeps a slug only if the topic exists.
+ *
  * **Er darf nie stören.** Jeder Schritt ist abgesichert, der Versand ist
  * `keepalive` und blockiert nichts, ein Fehler wird verschluckt.
  */
@@ -131,10 +139,37 @@ function nimmVon(): string | undefined {
   }
 }
 
-/** Woher dieser Tab kam — nur beim ersten Aufruf, nur Host und utm-Wert. */
-function herkunft(): { ref_host?: string; utm?: string } {
+type Herkunft = { ref_host?: string; utm?: string };
+type ThemaEinstieg = Herkunft & { topic: string; mail?: boolean };
+
+/** The topic page this tab started on, without an account. */
+const THEMA_EINSTIEG = "ratslotse.thema-einstieg";
+
+function merkeThema(e: ThemaEinstieg): void {
   try {
-    const out: { ref_host?: string; utm?: string } = {};
+    window.sessionStorage.setItem(THEMA_EINSTIEG, JSON.stringify(e));
+  } catch {
+    /* private window: the visit counts, its next page does not */
+  }
+}
+
+/** The waiting topic entry; taken out on the registration page, the last
+ *  thing it is reported with. */
+function themaEinstieg(entfernen: boolean): ThemaEinstieg | undefined {
+  try {
+    const roh = window.sessionStorage.getItem(THEMA_EINSTIEG);
+    if (!roh) return undefined;
+    if (entfernen) window.sessionStorage.removeItem(THEMA_EINSTIEG);
+    return JSON.parse(roh) as ThemaEinstieg;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Woher dieser Tab kam — nur beim ersten Aufruf, nur Host und utm-Wert. */
+function herkunft(): Herkunft {
+  try {
+    const out: Herkunft = {};
     if (document.referrer) {
       const host = new URL(document.referrer).hostname;
       if (host) out.ref_host = host.slice(0, 100);
@@ -147,19 +182,25 @@ function herkunft(): { ref_host?: string; utm?: string } {
   }
 }
 
-/** Einen Seitenaufruf melden. Wirft nie. */
+/** Einen Seitenaufruf melden. Wirft nie. `thema` is the slug of a topic page;
+ *  another topic is another page although the path stays the same. */
 export function meldeAufruf(pfad: string, angemeldet: boolean, client = "web",
-                            von = ""): void {
+                            von = "", thema = ""): void {
   try {
     if (typeof window === "undefined") return;
     // A browser driven by a program is no visit — see the note at the top.
     if (typeof navigator !== "undefined" && navigator.webdriver) return;
-    if (pfad === letzterPfad) return;
-    letzterPfad = pfad;
+    const seite = thema ? `${pfad}?${thema}` : pfad;
+    if (seite === letzterPfad) return;
+    letzterPfad = seite;
     const mailHerkunft = von && von !== letztesVon ? von.slice(0, 40) : undefined;
     if (von) letztesVon = von;
     const her = herkunft();
-    const { erster, einstieg, zweite } = standImTab(pfad, angemeldet, !her.ref_host && !her.utm && !von);
+    const { erster, einstieg, zweite } = standImTab(seite, angemeldet, !her.ref_host && !her.utm && !von);
+    const gastThema = thema && !angemeldet ? thema.slice(0, 120) : undefined;
+    if (erster && gastThema) merkeThema({ topic: gastThema, ...her, ...(von ? { mail: true } : {}) });
+    const registrieren = pfad === "/register";
+    const ausThema = !angemeldet && (zweite || registrieren) ? themaEinstieg(registrieren) : undefined;
 
     sendAndForget(apiUrl("/page-views"), {
       method: "POST",
@@ -176,6 +217,8 @@ export function meldeAufruf(pfad: string, angemeldet: boolean, client = "web",
         ...(erster ? her : {}),
         ...(einstieg ? { entry: einstieg.entry } : {}),
         ...(zweite ? { second: true, entry: zweite.entry, entry_logged_in: zweite.angemeldet } : {}),
+        ...(gastThema ? { topic: gastThema } : {}),
+        ...(ausThema ? { topic_entry: ausThema } : {}),
       }),
     });
     // Angemeldet zusätzlich den BEREICH fürs Konto (seit 11/2026, Tims

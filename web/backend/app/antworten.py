@@ -3006,6 +3006,37 @@ class AdminNutzungSeite(TypedDict):
     guest_views: int
 
 
+class AdminThemenseite(TypedDict):
+    """One topic page, counted only without an account (``topic_page_visits``)."""
+    slug: str
+    title: str
+    #: Views from outside: search engine, AI service, link, directly.
+    visits: int
+    #: The same over the span before; ``None`` until all of it was counted.
+    previous: int | None
+    #: Views from another page of Ratslotse.
+    internal: int
+    #: Of ``visits``: a second page was opened, the registration page was opened.
+    continued: int
+    signup: int
+    sources: list[AdminZaehler]
+
+
+class AdminThemenseiten(TypedDict):
+    """``pages``: every curated topic page, also the ones nobody opened.
+    ``other``: the topics without one that were opened most, the candidates
+    for the next page."""
+    days: int
+    #: First day anything was counted, ``None`` before that.
+    since: str | None
+    visits: int
+    sources: list[AdminZaehler]
+    pages: list[AdminThemenseite]
+    other: list[AdminThemenseite]
+    other_topics: int
+    other_visits: int
+
+
 class AdminNutzung(TypedDict):
     """``GET /api/admin/usage`` (``app/bereiche.py::nutzung``). Account figures
     without operator and test accounts; page views and visits carry no
@@ -3029,6 +3060,7 @@ class AdminNutzung(TypedDict):
     page_views: int
     sources: list[AdminZaehler]
     ai_services: list[AdminNutzungKiDienst]
+    topic_pages: AdminThemenseiten
     pages: list[AdminNutzungSeite]
 
 

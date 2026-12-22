@@ -198,12 +198,13 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
     ),
     Messung(
         key="themenseite",
-        titel="Themenseiten (Pilot: Stadion)",
-        frage=("Werden kuratierte Themenseiten über Suchmaschinen und Verlinkungen "
-               "aufgerufen — und stellen angemeldete Nutzer*innen dort Fragen an Lotti?"),
-        ziel=("Mindestens 50 Aufrufe von /council/thema ohne Konto in 30 Tagen, "
-              "regelmäßige Suchmaschinen-Abrufe und mindestens 10 % der fragenden "
-              "Konten stellen eine Frage direkt von einer Themenseite."),
+        titel="Kuratierte Themenseiten",
+        frage=("Bringen die Themenseiten Leute zu Ratslotse, die etwas über Oldenburg "
+               "suchen — und stellen angemeldete Nutzer*innen dort Fragen?"),
+        ziel=("Mindestens 50 Besuche von außen ohne Konto in 30 Tagen, die Hälfte davon "
+              "über Suchmaschinen oder KI-Dienste, und ein Viertel der Besuche liest auf "
+              "einer zweiten Seite weiter. Außerdem stellen mindestens 10 % der fragenden "
+              "Konten eine Frage direkt von einer Themenseite."),
         pruefen_am="2027-02-01",
         trichter=(
             Trichter("Fragen von der Themenseite", ("ai_question", "themenakte_question")),
@@ -212,6 +213,7 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
             # means readers expect the block to answer anything.
             Trichter("Davon zu einem anderen Thema", ("themenakte_question", "themenakte_question_other")),
         ),
+        ergebnis="themenseiten",
         seiten=("/council/thema",),
         crawler_seiten=("topic",),
     ),

@@ -283,6 +283,13 @@ Auf dev sperrt `robots.ts` weiterhin alles.
   Konto: So sehen ein Lesezeichen und ein nicht erkanntes Programm aus, die
   Zahl wird deshalb ausgewiesen und nicht herausgerechnet. Ein Browser, der
   sich als automatisiert ausweist (`navigator.webdriver`), meldet nichts.
+- **Welche Themenseite?** Nur für Besuche ohne Konto zählt
+  `topic_page_visits` je Tag, Thema und Herkunft: Aufrufe, wie viele danach
+  eine zweite Seite öffneten und wie viele die Registrierung. Dafür kommt der
+  `slug` von `/council/thema` mit; der Server behält ihn nur, wenn es das
+  Thema gibt. Das Admin-Panel zeigt es unter *Nutzung → Themenseiten*
+  (`GET /api/admin/usage`): jede kuratierte Seite, auch die ohne Besuch, und
+  die meistbesuchten Themen ohne eigene Seite.
 - **Crawler-Abrufe.** Crawler führen kein JavaScript aus, der Zähler im
   Browser sieht sie also nie. Der Next-Proxy sieht jeden Abruf der offenen
   Ratsseiten, von `robots.txt`, den Sitemaps und `llms.txt`
