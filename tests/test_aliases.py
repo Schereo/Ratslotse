@@ -199,8 +199,20 @@ def test_manuelle_zuordnung_wird_nicht_ueberschrieben(tmp_path):
     store.save_entity_aliases([("baederbetrieb-oldenburg", "fliegerhorst",
                                 "manuell", "von Hand", "2026-07-23T10:00:00")])
     store.save_entity_aliases([("baederbetrieb-oldenburg", "baederbetrieb-der-stadt-oldenburg",
-                                "llm", "LLM meint anders", "2026-07-24T10:00:00")], replace=True)
+                                "llm", "LLM meint anders", "2026-07-24T10:00:00")])
     assert store.entity_aliases()["baederbetrieb-oldenburg"] == "fliegerhorst"
+    store.close()
+
+
+def test_a_later_run_keeps_the_earlier_merges(tmp_path):
+    """The run of 06.12.2026 deleted 62 merges, "VWG" among them: a merged pair is
+    one topic already, so the next run cannot propose it again."""
+    store = _store_with_obs(tmp_path)
+    store.save_entity_aliases([
+        ("baederbetrieb-oldenburg", "baederbetrieb-der-stadt-oldenburg", "llm", "Ortszusatz", "2026-07-24"),
+        ("caeci", "fliegerhorst", "glossar", "Kurzform", "2026-08-10")])
+    store.save_entity_aliases([("etwas-anderes", "fliegerhorst", "llm", "zweiter Lauf", "2026-12-06")])
+    assert set(store.entity_aliases()) == {"baederbetrieb-oldenburg", "caeci", "etwas-anderes"}
     store.close()
 
 
