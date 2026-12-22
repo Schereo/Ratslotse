@@ -148,28 +148,6 @@ export type Trends = S["TrendData"];
 
 export type FinanceData = S["Finances"];
 
-export interface PartyAnalysis {
-  coverage: { with_factions: number; total: number };
-  topic_matrix: {
-    parties: string[];
-    fields: string[];
-    matrix: Record<string, Record<string, number>>;
-  };
-  success_rates: {
-    party: string; motions: number;
-    accepted: number; rejected: number; postponed: number; rate: number | null;
-  }[];
-  contention: { field: string; total: number; contested: number; contested_rate: number }[];
-  alliances: { a: string; b: string; count: number }[];
-  field_labels: Record<string, string>;
-  /** Erfolgsquoten der eingereichten Antrags-Dokumente (Anlagen-Ingestion). */
-  antrag_stats?: {
-    parties: { party: string; n: number; accepted: number; rejected: number }[];
-    n_antraege: number;
-    n_mit_beschluss: number;
-  } | null;
-}
-
 export type Attendee = S["Attendance"];
 
 /** Vorläufiges Abstimmungsergebnis aus der O1-Videoaufzeichnung — LLM-gelesen

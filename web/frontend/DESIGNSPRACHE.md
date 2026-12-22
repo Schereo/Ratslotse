@@ -453,6 +453,15 @@ iOS-Schrift.
   steht das gefüllte Badge (`OutcomeBadge`): so auf der Themen-Karte, die
   höchstens fünf Beschlüsse zeigt. Beide kommen aus `components/decision-ui.tsx`
   und teilen sich `OUTCOME_META` — die Farben gehen nie auseinander.
+- **Parteien** (Analyse, `components/parties/`, seit 12/2026): Halbkreis der
+  Sitze neben **einem** Satz, darunter je Fraktion eine Zeile (Sitze, Anträge,
+  neuester Antrag), die zu ihren Anträgen aufklappt. Zeigen auf eine Zeile hebt
+  ihre Punkte im Halbkreis. Streitfragen der Wahlprogramme stehen in drei
+  Spalten **dafür · teils · dagegen**, ohne Farbe dafür; aufgeklappt steht je
+  Partei das wörtliche Zitat mit Link auf die Seite im Programm. Balken zählen
+  Änderungsanträge, nie Stimmen — wie eine Fraktion abstimmt, steht nur selten
+  im Protokoll und deshalb nirgends auf der Seite. Wer keiner Fraktion
+  angehört, teilt sich eine Zeile mit hohlem Punkt.
 - **Zeitstrahl** (RG-03): 16-px-Rail, Punkte 10 ⌀, letzte Station = gefüllter
   Punkt mit Halo + primary/6-Box „AKTUELLER STAND".
 - **Zeitband** (Pläne der Stadt, `components/plans/time-band.tsx`): ein Plan

@@ -16,6 +16,7 @@ import json
 import re
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 WURZEL = Path(__file__).resolve().parent.parent / "kommunalwahl"
 #: Ziel-Länge eines Abschnitts: lang genug für eine Forderung samt Begründung,
@@ -124,3 +125,59 @@ def find_quote(slug: str, quote: str) -> dict | None:
     if len(q) < 20:
         return None
     return next((p for p in passages(slug) if q in norm(p["text"])), None)
+
+
+# --- Disputes: what the programmes contradict each other on --------------------
+
+Stance = Literal["for", "partly", "against"]
+
+#: Lists whose seat belongs to a group with other lists since 11/2026.
+_IN_GRUPPE = frozenset({"buergerbuendnis", "echt-oldenburg"})
+
+
+def squeeze(text: str) -> str:
+    """For checking a quote against a PDF text: letters, digits and signs only.
+    The extraction breaks words at line ends ("bezahl- baren") and puts spaces
+    into others ("vorhan denen"); neither changes what a programme says."""
+    return re.sub(r"[\s\-–­]+", "", text or "").lower()
+
+
+def page_text(slug: str, page: int | None) -> str:
+    """The whole text of one programme page — or of the programme, where it has
+    no pages (a website)."""
+    teile = _SEITE.split((WURZEL / "programme" / f"{slug}.txt").read_text(encoding="utf-8"))
+    if page is None or len(teile) < 2:
+        return " ".join(teile)
+    return " ".join(teile[i + 1] for i in range(1, len(teile), 2) if int(teile[i]) == page)
+
+
+@lru_cache(maxsize=1)
+def disputes() -> tuple[dict, ...]:
+    """The questions the programmes of the council's lists answer differently
+    (``kommunalwahl/streitfragen.json``), each position with its list's name,
+    the literal passage and the address of the programme. ``silent`` names the
+    lists whose programme says nothing explicit about the question.
+
+    Lists that joined a group in the council (Bürger Bündnis and Echt Oldenburg
+    in "Zukunft Oldenburg") are left out on both sides: their programme is not
+    that of the group."""
+    bekannt = {p["slug"]: p for p in lists() if p["slug"] not in _IN_GRUPPE}
+    fragen = json.loads((WURZEL / "streitfragen.json").read_text(encoding="utf-8"))["fragen"]
+    aus = []
+    for f in fragen:
+        positionen = []
+        for p in f["positions"]:
+            liste = bekannt.get(p["slug"])
+            if liste is None:
+                continue
+            url = liste["url"]
+            if url and p["page"] and liste["paged"]:
+                url = f"{url}#page={p['page']}"
+            positionen.append({"slug": p["slug"], "label": liste["label"], "stance": p["stance"],
+                               "quote": p["quote"], "page": p["page"], "program_url": url})
+        reihe = list(bekannt)   # by seats, like every list of the factions
+        positionen.sort(key=lambda p: reihe.index(p["slug"]))
+        sagen = {p["slug"] for p in positionen}
+        aus.append({"key": f["key"], "question": f["question"], "positions": positionen,
+                    "silent": [p["label"] for s, p in bekannt.items() if s not in sagen]})
+    return tuple(aus)

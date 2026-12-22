@@ -2304,7 +2304,8 @@ export interface paths {
         };
         /**
          * Analysis
-         * @description Party behaviour: topic heatmap, success rates, contention, alliances —
+         * @description For the iOS app only; the web page reads ``/factions`` since 12/2026.
+         *     Party behaviour: topic heatmap, success rates, contention, alliances —
          *     plus Erfolgsquoten der eingereichten Fraktions-Anträge (aus den Anlagen).
          */
         get: operations["analysis_api_council_analysis_get"];
@@ -4595,6 +4596,27 @@ export interface paths {
          *     Element-Text und Frage stehen auf der Seite und bleiben dort.
          */
         post: operations["explain_api_council_explain_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/council/factions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Factions
+         * @description The council faction by faction: seats, motions, where the programmes
+         *     disagree, amendments of the last term (``app/faction_overview.py``).
+         */
+        get: operations["factions_api_council_factions_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -17201,6 +17223,66 @@ export interface components {
             /** Year */
             year?: number | null;
         };
+        /** FactionDispute */
+        FactionDispute: {
+            /** Key */
+            key: string;
+            /** Positions */
+            positions: components["schemas"]["FactionPosition"][];
+            /** Question */
+            question: string;
+            /** Silent */
+            silent: string[];
+        };
+        /** FactionMember */
+        FactionMember: {
+            /** Name */
+            name: string;
+            /** Note */
+            note: string | null;
+            /** Slug */
+            slug: string;
+        };
+        /** FactionMotion */
+        FactionMotion: {
+            /** Date */
+            date: string;
+            /** Joint With */
+            joint_with: string[];
+            /** Stations */
+            stations: components["schemas"]["FactionStation"][];
+            /** Title */
+            title: string;
+        };
+        /** FactionOverview */
+        FactionOverview: {
+            /** As Of */
+            as_of: string | null;
+            /** Disputes */
+            disputes: components["schemas"]["FactionDispute"][];
+            /** Faction Count */
+            faction_count: number;
+            /** Factions */
+            factions: components["schemas"]["FactionRow"][];
+            /** Majority */
+            majority: number;
+            previous: components["schemas"]["PreviousTerm"];
+            /** Seats */
+            seats: components["schemas"]["FactionSeats"][];
+            /** Since */
+            since: string;
+            /** Summary */
+            summary: string | null;
+            /** Votes */
+            votes: number;
+        };
+        /** FactionPartner */
+        FactionPartner: {
+            /** Count */
+            count: number;
+            /** Short */
+            short: string;
+        };
         /**
          * FactionPhase
          * @description Eine Phase der Fraktions-/Gruppenzugehörigkeit aus den
@@ -17220,6 +17302,97 @@ export interface components {
             n: number;
             /** Parties */
             parties: string[];
+        };
+        /** FactionPosition */
+        FactionPosition: {
+            /** Color */
+            color: string;
+            /** Color Dark */
+            color_dark: string;
+            /** Key */
+            key: string;
+            /** Page */
+            page: number | null;
+            /** Quote */
+            quote: string;
+            /** Short */
+            short: string;
+            /**
+             * Stance
+             * @enum {string}
+             */
+            stance: "for" | "partly" | "against";
+            /** Url */
+            url: string | null;
+        };
+        /** FactionRow */
+        FactionRow: {
+            /** Color */
+            color: string;
+            /** Color Dark */
+            color_dark: string;
+            /** Independent */
+            independent: boolean;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Members */
+            members: components["schemas"]["FactionMember"][];
+            /** Motions */
+            motions: components["schemas"]["FactionMotion"][];
+            /** Parties */
+            parties: string[];
+            /** Seats */
+            seats: number;
+            /** Short */
+            short: string;
+        };
+        /**
+         * FactionSeats
+         * @description One block of the seat half-circle.
+         */
+        FactionSeats: {
+            /** Color */
+            color: string;
+            /** Color Dark */
+            color_dark: string;
+            /** Key */
+            key: string;
+            /** Seats */
+            seats: number;
+            /** Short */
+            short: string;
+        };
+        /**
+         * FactionStation
+         * @description A session a motion was or will be on the agenda of.
+         */
+        FactionStation: {
+            /** Committee */
+            committee: string;
+            /** Date */
+            date: string;
+            /** Item Number */
+            item_number: string;
+            /** Ksinr */
+            ksinr: number;
+            /**
+             * Outcome
+             * @enum {string|null}
+             */
+            outcome: "accepted" | "rejected" | "postponed" | "noted" | "no_decision" | "settled" | null;
+            /** Preliminary */
+            preliminary: boolean;
+        };
+        /** FactionTopic */
+        FactionTopic: {
+            /** Count */
+            count: number;
+            /** Field */
+            field: string;
+            /** Label */
+            label: string;
         };
         /**
          * FederalCity
@@ -23732,6 +23905,46 @@ export interface components {
             figures: components["schemas"]["PrefaceFigure"][];
             /** Plan Budget Year */
             plan_budget_year: number;
+        };
+        /** PreviousFaction */
+        PreviousFaction: {
+            /** Amendments Accepted */
+            amendments_accepted: number;
+            /** Amendments Decided */
+            amendments_decided: number;
+            /** Color */
+            color: string;
+            /** Color Dark */
+            color_dark: string;
+            /** Decision Count */
+            decision_count: number;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Motions */
+            motions: number;
+            /** Partners */
+            partners: components["schemas"]["FactionPartner"][];
+            /** Party */
+            party: string;
+            /** Short */
+            short: string;
+            /** Topics */
+            topics: components["schemas"]["FactionTopic"][];
+        };
+        /** PreviousTerm */
+        PreviousTerm: {
+            /** Factions */
+            factions: components["schemas"]["PreviousFaction"][];
+            /** From Date */
+            from_date: string;
+            /** From Year */
+            from_year: number;
+            /** To Date */
+            to_date: string;
+            /** To Year */
+            to_year: number;
         };
         /**
          * ProgramStance
@@ -34042,6 +34255,26 @@ export interface operations {
             };
         };
     };
+    factions_api_council_factions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FactionOverview"];
+                };
+            };
+        };
+    };
     decision_feed_api_council_feed_get: {
         parameters: {
             query?: {
@@ -40072,4 +40305,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 3a342caf72890beb566926007c310564effdf73b9ecdc277425aa2e891e13d44
+// vertrag-sha256: 7eaa8453e2ffb2b929fa9d94845ced909a589af9fb55e3877667f3052ee4464d

@@ -6308,6 +6308,9 @@ class Store:
         ("answer_more_speeches", "Frag den Rat: „Wortbeiträge“ aufgeklappt"),
         ("answer_more_attachments", "Frag den Rat: „Anlagen“ aufgeklappt"),
         ("answer_more_press", "Frag den Rat: „Presse“ aufgeklappt"),
+        # Seit 12/2026: die neue Parteien-Seite (Messung ``parteien-seite``).
+        ("faction_opened", "Parteien: Anträge einer Fraktion geöffnet"),
+        ("programme_dispute_opened", "Parteien: Programmstellen geöffnet"),
         ("bookmark", "Lesezeichen gesetzt"),
         ("template_follow", "Vorgängen gefolgt"),
         # Seit 11/2026 (Tims Frage 22.11.: „die wird von keinem genutzt"). Zwei

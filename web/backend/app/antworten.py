@@ -4795,6 +4795,136 @@ class AnalysisData(TypedDict):
     antrag_stats: AnalysisApplicationStats
 
 
+# --- Parteien: the council faction by faction (app/faction_overview.py) --------
+
+class FactionSeats(TypedDict):
+    """One block of the seat half-circle."""
+    key: str
+    short: str
+    seats: int
+    color: str
+    color_dark: str
+
+
+class FactionMember(TypedDict):
+    name: str
+    slug: str
+    #: Only in the row of those without a faction: for whom they sit.
+    note: str | None
+
+
+class FactionStation(TypedDict):
+    """A session a motion was or will be on the agenda of."""
+    committee: str
+    date: str
+    ksinr: int
+    item_number: str
+    #: How it ended there, once recorded.
+    outcome: Literal["accepted", "rejected", "postponed", "noted", "settled", "no_decision"] | None
+    #: The outcome comes from the video, the minutes are still missing.
+    preliminary: bool
+
+
+class FactionMotion(TypedDict):
+    title: str
+    #: The day the motion bears.
+    date: str
+    #: Other factions that moved it as well.
+    joint_with: list[str]
+    #: Oldest first, never empty.
+    stations: list[FactionStation]
+
+
+class FactionRow(TypedDict):
+    key: str
+    short: str
+    label: str
+    seats: int
+    color: str
+    color_dark: str
+    #: The shared row of everybody without a faction.
+    independent: bool
+    #: The parties of a group.
+    parties: list[str]
+    members: list[FactionMember]
+    #: Newest first.
+    motions: list[FactionMotion]
+
+
+class FactionPosition(TypedDict):
+    key: str
+    short: str
+    color: str
+    color_dark: str
+    stance: Literal["for", "partly", "against"]
+    #: Word for word from the programme.
+    quote: str
+    page: int | None
+    url: str | None
+
+
+class FactionDispute(TypedDict):
+    key: str
+    question: str
+    positions: list[FactionPosition]
+    #: Lists whose programme says nothing explicit about it.
+    silent: list[str]
+
+
+class FactionTopic(TypedDict):
+    field: str
+    label: str
+    count: int
+
+
+class FactionPartner(TypedDict):
+    short: str
+    count: int
+
+
+class PreviousFaction(TypedDict):
+    key: str
+    short: str
+    label: str
+    color: str
+    color_dark: str
+    #: Name the filter of the decision search knows (``/council?party=``).
+    party: str
+    #: What that filter finds for the term. Zero for somebody who sat alone: the
+    #: minutes name the person, not the party — then there is nothing to link to.
+    decision_count: int
+    motions: int
+    amendments_accepted: int
+    #: Accepted and rejected ones; adjourned amendments are not counted.
+    amendments_decided: int
+    topics: list[FactionTopic]
+    partners: list[FactionPartner]
+
+
+class PreviousTerm(TypedDict):
+    from_date: str
+    to_date: str
+    from_year: int
+    to_year: int
+    factions: list[PreviousFaction]
+
+
+class FactionOverview(TypedDict):
+    votes: int
+    majority: int
+    #: Factions and groups, without single members.
+    faction_count: int
+    as_of: str | None
+    #: The day the council constituted itself.
+    since: str
+    #: One finished sentence on who moved how much; ``None`` without seats.
+    summary: str | None
+    seats: list[FactionSeats]
+    factions: list[FactionRow]
+    disputes: list[FactionDispute]
+    previous: PreviousTerm
+
+
 class MoneyDriver(TypedDict):
     """Der größte Einzel-Euro-Beschluss eines Quartals — die Tatsache hinter
     dem Balken. Ein Quartal ohne Geldbeschluss trägt ``null``."""

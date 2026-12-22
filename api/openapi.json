@@ -21888,6 +21888,190 @@
         "title": "ExplainRefs",
         "type": "object"
       },
+      "FactionDispute": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "positions": {
+            "items": {
+              "$ref": "#/components/schemas/FactionPosition"
+            },
+            "title": "Positions",
+            "type": "array"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "silent": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Silent",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "question",
+          "positions",
+          "silent"
+        ],
+        "title": "FactionDispute",
+        "type": "object"
+      },
+      "FactionMember": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "slug",
+          "note"
+        ],
+        "title": "FactionMember",
+        "type": "object"
+      },
+      "FactionMotion": {
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "joint_with": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Joint With",
+            "type": "array"
+          },
+          "stations": {
+            "items": {
+              "$ref": "#/components/schemas/FactionStation"
+            },
+            "title": "Stations",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "date",
+          "joint_with",
+          "stations"
+        ],
+        "title": "FactionMotion",
+        "type": "object"
+      },
+      "FactionOverview": {
+        "properties": {
+          "as_of": {
+            "title": "As Of",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "disputes": {
+            "items": {
+              "$ref": "#/components/schemas/FactionDispute"
+            },
+            "title": "Disputes",
+            "type": "array"
+          },
+          "faction_count": {
+            "title": "Faction Count",
+            "type": "integer"
+          },
+          "factions": {
+            "items": {
+              "$ref": "#/components/schemas/FactionRow"
+            },
+            "title": "Factions",
+            "type": "array"
+          },
+          "majority": {
+            "title": "Majority",
+            "type": "integer"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/PreviousTerm"
+          },
+          "seats": {
+            "items": {
+              "$ref": "#/components/schemas/FactionSeats"
+            },
+            "title": "Seats",
+            "type": "array"
+          },
+          "since": {
+            "title": "Since",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "votes": {
+            "title": "Votes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "votes",
+          "majority",
+          "faction_count",
+          "as_of",
+          "since",
+          "summary",
+          "seats",
+          "factions",
+          "disputes",
+          "previous"
+        ],
+        "title": "FactionOverview",
+        "type": "object"
+      },
+      "FactionPartner": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "short": {
+            "title": "Short",
+            "type": "string"
+          }
+        },
+        "required": [
+          "short",
+          "count"
+        ],
+        "title": "FactionPartner",
+        "type": "object"
+      },
       "FactionPhase": {
         "description": "Eine Phase der Fraktions-/Gruppenzugehörigkeit aus den\nAnwesenheitslisten — die einzige echte Zeitreihe, denn das\nRatsinformationssystem überschreibt Fraktionen rückwirkend.",
         "properties": {
@@ -21928,6 +22112,239 @@
           "n"
         ],
         "title": "FactionPhase",
+        "type": "object"
+      },
+      "FactionPosition": {
+        "properties": {
+          "color": {
+            "title": "Color",
+            "type": "string"
+          },
+          "color_dark": {
+            "title": "Color Dark",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "page": {
+            "title": "Page",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "short": {
+            "title": "Short",
+            "type": "string"
+          },
+          "stance": {
+            "enum": [
+              "for",
+              "partly",
+              "against"
+            ],
+            "title": "Stance",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "short",
+          "color",
+          "color_dark",
+          "stance",
+          "quote",
+          "page",
+          "url"
+        ],
+        "title": "FactionPosition",
+        "type": "object"
+      },
+      "FactionRow": {
+        "properties": {
+          "color": {
+            "title": "Color",
+            "type": "string"
+          },
+          "color_dark": {
+            "title": "Color Dark",
+            "type": "string"
+          },
+          "independent": {
+            "title": "Independent",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/FactionMember"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "motions": {
+            "items": {
+              "$ref": "#/components/schemas/FactionMotion"
+            },
+            "title": "Motions",
+            "type": "array"
+          },
+          "parties": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Parties",
+            "type": "array"
+          },
+          "seats": {
+            "title": "Seats",
+            "type": "integer"
+          },
+          "short": {
+            "title": "Short",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "short",
+          "label",
+          "seats",
+          "color",
+          "color_dark",
+          "independent",
+          "parties",
+          "members",
+          "motions"
+        ],
+        "title": "FactionRow",
+        "type": "object"
+      },
+      "FactionSeats": {
+        "description": "One block of the seat half-circle.",
+        "properties": {
+          "color": {
+            "title": "Color",
+            "type": "string"
+          },
+          "color_dark": {
+            "title": "Color Dark",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "seats": {
+            "title": "Seats",
+            "type": "integer"
+          },
+          "short": {
+            "title": "Short",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "short",
+          "seats",
+          "color",
+          "color_dark"
+        ],
+        "title": "FactionSeats",
+        "type": "object"
+      },
+      "FactionStation": {
+        "description": "A session a motion was or will be on the agenda of.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "outcome": {
+            "enum": [
+              "accepted",
+              "rejected",
+              "postponed",
+              "noted",
+              "no_decision",
+              "settled"
+            ],
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "preliminary": {
+            "title": "Preliminary",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "committee",
+          "date",
+          "ksinr",
+          "item_number",
+          "outcome",
+          "preliminary"
+        ],
+        "title": "FactionStation",
+        "type": "object"
+      },
+      "FactionTopic": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "label",
+          "count"
+        ],
+        "title": "FactionTopic",
         "type": "object"
       },
       "FederalCity": {
@@ -38407,6 +38824,116 @@
         "title": "PrefacePlan",
         "type": "object"
       },
+      "PreviousFaction": {
+        "properties": {
+          "amendments_accepted": {
+            "title": "Amendments Accepted",
+            "type": "integer"
+          },
+          "amendments_decided": {
+            "title": "Amendments Decided",
+            "type": "integer"
+          },
+          "color": {
+            "title": "Color",
+            "type": "string"
+          },
+          "color_dark": {
+            "title": "Color Dark",
+            "type": "string"
+          },
+          "decision_count": {
+            "title": "Decision Count",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "motions": {
+            "title": "Motions",
+            "type": "integer"
+          },
+          "partners": {
+            "items": {
+              "$ref": "#/components/schemas/FactionPartner"
+            },
+            "title": "Partners",
+            "type": "array"
+          },
+          "party": {
+            "title": "Party",
+            "type": "string"
+          },
+          "short": {
+            "title": "Short",
+            "type": "string"
+          },
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/FactionTopic"
+            },
+            "title": "Topics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "short",
+          "label",
+          "color",
+          "color_dark",
+          "party",
+          "decision_count",
+          "motions",
+          "amendments_accepted",
+          "amendments_decided",
+          "topics",
+          "partners"
+        ],
+        "title": "PreviousFaction",
+        "type": "object"
+      },
+      "PreviousTerm": {
+        "properties": {
+          "factions": {
+            "items": {
+              "$ref": "#/components/schemas/PreviousFaction"
+            },
+            "title": "Factions",
+            "type": "array"
+          },
+          "from_date": {
+            "title": "From Date",
+            "type": "string"
+          },
+          "from_year": {
+            "title": "From Year",
+            "type": "integer"
+          },
+          "to_date": {
+            "title": "To Date",
+            "type": "string"
+          },
+          "to_year": {
+            "title": "To Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "from_date",
+          "to_date",
+          "from_year",
+          "to_year",
+          "factions"
+        ],
+        "title": "PreviousTerm",
+        "type": "object"
+      },
       "ProgramStance": {
         "description": "Was das Wahlprogramm einer Liste im Rat zu diesem Punkt sagt\n(``council/programm_bezug.py``): wörtliches Zitat, im Code gegen das\nProgramm geprüft und von einem zweiten Modell bestätigt.",
         "properties": {
@@ -54610,7 +55137,7 @@
     },
     "/api/council/analysis": {
       "get": {
-        "description": "Party behaviour: topic heatmap, success rates, contention, alliances —\nplus Erfolgsquoten der eingereichten Fraktions-Anträge (aus den Anlagen).",
+        "description": "For the iOS app only; the web page reads ``/factions`` since 12/2026.\nParty behaviour: topic heatmap, success rates, contention, alliances —\nplus Erfolgsquoten der eingereichten Fraktions-Anträge (aus den Anlagen).",
         "operationId": "analysis_api_council_analysis_get",
         "responses": {
           "200": {
@@ -57933,6 +58460,28 @@
           }
         },
         "summary": "Explain",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/factions": {
+      "get": {
+        "description": "The council faction by faction: seats, motions, where the programmes\ndisagree, amendments of the last term (``app/faction_overview.py``).",
+        "operationId": "factions_api_council_factions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactionOverview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Factions",
         "tags": [
           "council"
         ]
