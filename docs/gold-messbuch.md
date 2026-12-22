@@ -1825,3 +1825,53 @@ das Urteil **annehmen**. Eine kleine Einbuße schließt die Messung nicht aus.
   `dokument-geschaeftsordnung-rat-klein` fielen in beiden Läufen durch und
   bestanden vorher in beiden.
 - Kosten: 1,3 $ über den lokalen Key, davon 0,97 $ für drei volle Läufe.
+
+## Pressemitteilungen als Beleg (22.12.2026)
+
+Tims Frage zu einer Antwort auf dev: „Was ändert sich 2027 beim Gelben Sack?“
+begann mit „keine aktuelle Änderung gefunden“ und zählte danach die Änderungen
+auf. Drei Ursachen, die zusammen wirkten:
+
+- Die Analyse schaltete die Pressesuche nicht ein. „Dünne Beleglage“ stand
+  damit im Auftrag, bevor das Nachschlagen die Mitteilung fand. In einem von
+  sieben Läufen fand es sie nicht, und die Antwort war falsch.
+- Von einer Mitteilung sah der Prompt 280 Zeichen. Coupon, Großbehälter und
+  Hotline standen dahinter.
+- Lag der Anriss schon im Prompt, bot `search_press` die Mitteilung nicht mehr
+  an. Das Modell hielt den Anriss für das Ganze („zur Coupon-Ausgabe nennt sie
+  keine Angaben“).
+
+### Was geändert ist
+
+- **`qa.press_naming`:** Eine Mitteilung der letzten zwölf Monate, deren Titel
+  alle Hauptwörter und mindestens zwei Wörter der Frage trägt, kommt immer mit
+  bis zu 2.400 Zeichen in den Prompt und zählt als solider Beleg. Von 926
+  Testfragen trifft das zehn, alle zehn passen. Mit nur einem Wort oder nur
+  einem Teil der Hauptwörter war etwa die Hälfte der Treffer sachfremd.
+- **`search_press`** liest auch Mitteilungen ganz, von denen der Prompt erst
+  den Anfang zeigt. Ein gekürzter Anriss endet jetzt mit „…“.
+- **Mehrzahl mit Umlaut:** „Gelbe Säcke“ in der Suche trifft jetzt „Gelber Sack“
+  im Titel. Vorher blieb die richtige Mitteilung ungelesen.
+- **Alltagsfragen** (Abfuhr, Sperrungen, Öffnungszeiten) schlägt die Schleife
+  immer in der Presse nach.
+- Der Satz „nur wenig gefunden“ entfällt, wenn eine andere Unterlage die Frage
+  beantwortet.
+
+### Ergebnis (85 Fälle, ein Lauf gegen zwei)
+
+| Stand | bestanden | Abdeckung | Kernfakten | Verstöße |
+|---|---:|---:|---:|---:|
+| schnelle Fassung | 65 / 61 | 68 / 63 % | 82 / 76 % | 1 / 0 |
+| mit Pressemitteilungen | 71 | 72 % | 87 % | 1 |
+
+`gold_urteil.py`: **annehmen** (Kernfakten +7,6 Punkte bei Schwelle 6,6;
+Abdeckung +6,7 bei 5,1). Der Abstand ist knapp und stammt aus einem Lauf; ein
+Teil kommt aus Fällen, die mit der Presse nichts zu tun haben. Der Verstoß
+(335 statt 400 Euro Entschädigung) kam aus einer alten Satzung in den Anlagen.
+
+### Was offen bleibt
+
+- Ohne Nachschlagen (Prod heute) sieht das Modell von Mitteilungen, deren
+  Titel die Frage nicht trifft, weiter nur den Anfang. „Brauche ich noch einen
+  Coupon?“ bleibt dort widersprüchlich.
+- Kosten: rund 0,45 $, davon 0,31 $ für den vollen Lauf.

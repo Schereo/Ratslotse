@@ -145,6 +145,25 @@ Liste ein. Nicht bei Sitzungsfragen: Dort ist die Sitzung aufgelöst, nicht
 gesucht. Und nicht, wenn das Nachschlagen folgt (nächster Abschnitt): Dort
 hält das Antwort-Modell selbst die Frage gegen die Treffer.
 
+### A press release about the very subject
+
+What the city tells its residents (waste collection, closures, opening hours)
+often has no decision behind it. Two things went wrong with such questions: the
+analysis did not always switch the press search on, and of a release the prompt
+showed the first 280 characters. "Was ändert sich 2027 beim Gelben Sack?"
+therefore began with "keine aktuelle Änderung gefunden", and only then listed
+the changes.
+
+Now a release of the last twelve months whose **title names the subject of the
+question** always joins (`qa.press_naming`): every noun of the question and at
+least two of its words, matched from the start of a word and without umlauts
+("Säcke" meets "Sack"). The newest two go
+into the prompt with up to 2,400 characters of text, and the evidence counts as
+solid. One shared word is not enough ("Stadtmuseum schon fertig?" would meet
+roadworks "Am Stadtmuseum"), and a question about a past year gets nothing.
+All other releases keep their opening, marked with "…", and the prompt says
+that nobody may conclude from it what the release does not say.
+
 ### Nachschlagen vor der Antwort
 
 Flag `frag-nachschlagen`. The first search guesses once what a question needs.
@@ -169,8 +188,8 @@ question and text on the server. Three things keep the wait short:
 
 - The searches hand over what the model would read next: the closest decision
   with a passage of its template, the first template in full when its title
-  names the search, and up to two press releases whose title does. That saves
-  a round.
+  names the search, and up to two press releases whose title does — also those
+  the prompt only shows the opening of. That saves a round.
 - A template whose session is over says itself whether a press release
   followed, so nobody searches for the outcome.
 - The rules ask for everything needed in one round instead of one call after

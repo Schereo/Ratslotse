@@ -7429,6 +7429,18 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     pass
                 yield _sse(trail.result("search", trail.count(
                     len(presse_rows), "Pressemitteilung", "Pressemitteilungen")))
+            # Eine Meldung, deren Titel die Sache der Frage nennt, gehört immer
+            # dazu, mit ihrem Text und unabhängig vom Rechercheplan: Beim
+            # Gelben Sack ließ der Plan die Presse aus, und die Antwort begann
+            # mit „keine aktuelle Änderung gefunden“ (22.12.2026).
+            press_named: list[dict] = []
+            if not einfach:
+                try:
+                    press_named = qa.press_naming(store, q_suche)
+                except Exception:  # noqa: BLE001 — Presse ist Zusatz, nie Blocker
+                    _log.warning("press_naming failed", exc_info=True)
+                named_ids = {p["id"] for p in press_named}
+                presse_rows = press_named + [p for p in presse_rows if p["id"] not in named_ids]
             # „Wie machen das andere Städte?" — nur wenn der Plan danach fragt.
             # Hinter dem Schalter `andere-staedte`, wie der Block auf der
             # Beschluss-Seite: Ohne aufgebauten Städte-Speicher gibt es hier
@@ -7867,6 +7879,10 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 # Vorlagen der genannten Sitzung oder des genannten Gremiums sind
                 # unmittelbare Primärbelege. Ein bloßer Titeltreffer ist es nicht:
                 # Er setzte bis 12/2026 bei fast jeder zweiten Frage „solide“.
+                lage = "solide"
+            if any(p.get("reading") for p in presse_rows):
+                # Die Mitteilung der Stadt zu genau dieser Sache ist ein
+                # direkter Beleg, auch wenn kein Beschluss dazu passt.
                 lage = "solide"
             zeiten["retrieve_ms"] = round((time.perf_counter() - t0) * 1000)
             # Haushalts-Kontext: welche der zehn Geld-Quellen diese Frage
@@ -8439,12 +8455,18 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     cut = buf.find(marker)
                     # Vor dem Marker: senden. Ab dem Marker: nur noch sammeln
                     # (die Vorschläge stehen dahinter — nicht abbrechen).
-                    limit = cut if cut != -1 else max(0, len(buf) - len(marker))
+                    # Eine offene eckige Klammer wartet auf ihr Ende: Steht eine
+                    # Pressemitteilung darin, wird sie rund (qa.plain_press_notes).
+                    limit = (cut if cut != -1 else
+                             qa.open_bracket(buf[:max(0, len(buf) - len(marker))]))
                     if limit > sent:
-                        yield _sse({"type": "token", "text": buf[sent:limit]})
-                        sent = limit
+                        stueck = qa.plain_press_notes(buf[sent:limit], end=cut != -1)
+                        buf = buf[:sent] + stueck + buf[limit:]
+                        yield _sse({"type": "token", "text": stueck})
+                        sent += len(stueck)
                 # Ohne Marker bleibt der zurückgehaltene Rest übrig.
                 if marker not in buf and len(buf) > sent:
+                    buf = buf[:sent] + qa.plain_press_notes(buf[sent:], end=True)
                     yield _sse({"type": "token", "text": buf[sent:]})
                     sent = len(buf)
             except Exception:  # noqa: BLE001 — Stream riss mitten in der Antwort
@@ -8476,7 +8498,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                           latest_override=latest_topic_override,
                                           tabellen=tabellen,
                                           gemeint=q_suche if verlauf else ""))
-                    buf = ans
+                    buf = ans = qa.plain_press_notes(ans)
                     yield _sse({"type": "replace", "text": qa.split_followups(ans)[0]})
                     sent = len(ans)
                 except Exception:  # noqa: BLE001
