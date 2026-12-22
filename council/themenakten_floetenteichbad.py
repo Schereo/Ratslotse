@@ -19,9 +19,10 @@ Read at the sources and worth knowing before changing anything here:
 - The drilling depth was 1,000 m in the energy concept of 2023 and was raised
   to 1,200 m (4441, page 11).
 - 26/0922 is a proposal: the prices per lane rise anyway, the council decides
-  what the city pays for schools and clubs. The results of the sessions of
-  02., 09. and 21.12.2026 (plans for 2027, prices, district pools) were not
-  in the data.
+  what the city pays for schools and clubs. The minutes of the sessions of
+  02., 09., 17. and 21.12.2026 (plans for 2027, prices, district pools,
+  trees) were not out on 22.12.2026; the vote on 26/0922 is from the
+  recording of the council.
 - In August 2026 a council member spoke of an economic catastrophe; that was
   Für Oldenburg (4702, page 8), the SPD spoke of many mistakes.
 
@@ -61,6 +62,7 @@ _PM_FREISTELLUNG = _PRESSE + "geschaeftsfuehrer-der-baederbetriebsgesellschaft-f
 _PM_DICHTFEST = _PRESSE + "dichtfest-im-neuen-floetenteichbad-eintauchen-in-moderne-wasserwelt.html"  # 08.05.2025
 _PM_QUALITAET = _PRESSE + "neues-floetenteichbad-qualitaet-geht-vor-schnelligkeit.html"  # 04.09.2025
 _PM_2026 = _PRESSE + "haushalt-2026-verabschiedet-oldenburg-bleibt-fels-in-der-brandung.html"  # 10.02.2026
+_PM_ZUSAMMEN = _PRESSE + "stadt-oldenburg-will-ihre-baeder-organisatorisch-neu-aufstellen.html"  # 27.10.2026
 _PM_LAERMSCHUTZ = _PRESSE + (
     "strom-fuers-floetenteichbad-soll-kuenftig-aus-laermschutzwaenden-fliessen.html")  # 25.02.2026
 
@@ -81,6 +83,7 @@ _M_ZUSAMMEN = "v:26/0738"
 _M_PLAN_2027 = "v:26/0898"
 _M_ENTGELTE = "v:26/0922"
 _M_STADTTEILE = "v:26/0939"
+_M_BOHRPLATZ = "v:26/0989"
 
 _D_FOLIEN = 248674  # slides of the architects, 2022
 _D_BERICHT = 293972  # why the plan for 2025 had to change
@@ -116,6 +119,9 @@ _Q_SPORT2023 = ChapterSource("sport2023", ksinr=4113, title="Stand des Neubaus, 
 _Q_AFB2026 = ChapterSource("afb2026", ksinr=4641, title="Jahresabschluss der Bäder und Stand des Baus, Beratung")
 _Q_SPORT2021 = ChapterSource("sport2021", ksinr=3626, title="Zeitplan und Wertkarten, Bericht im Sportausschuss")
 _Q_RAT2022 = ChapterSource("rat2022", ksinr=3889, title="Einwohnerfragen zum Abriss, Debatte im Rat")
+
+_Q_BOHRPLATZ = ChapterSource("bohrplatz", _M_BOHRPLATZ)
+_Q_RAT2025 = ChapterSource("rat2025", ksinr=4499, title="Angepasster Plan für 2025, Debatte im Rat")
 
 _NACHWEIS = "Entwurf: Geising + Böker, 2022"
 _BILD_SEESEITE = DossierImage(
@@ -189,12 +195,13 @@ _KAPITEL = (
         parts=(
             ChapterPart("Warum sich die Eröffnung verschiebt", (
                 "Im September 2025 sagte die neue Leitung der Bäder, der 1. Juli 2026 sei kaum zu halten, ohne an der "
-                "Qualität zu sparen.[[qualitaet]] Seitdem wird jeder Punkt am Bau geprüft und, wo nötig, "
-                "nachgebessert, zum Beispiel beim Schutz vor Rost.[[afb2026:13]]"
+                "Qualität zu sparen.[[qualitaet]] Was am Bau zur Sicherung der Qualität festgelegt ist, wird Punkt für "
+                "Punkt geprüft und, wo nötig, nachgebessert, zum Beispiel der Schutz vor Rost.[[afb2026:13]]"
             )),
             ChapterPart("Was noch fehlt", (
-                "Ende 2025 war das Bad zu 72 Prozent fertig.[[lage:5]] Im Herbst 2026 fehlten noch die Beschichtung "
-                "der Becken, eine Stützwand und die Außenanlagen.[[plan2027:9]] Je länger der Bau dauert, desto "
+                "Ende 2025 war das Bad zu 72 Prozent fertig.[[lage:5]] Im Herbst 2026 ging es vor allem um "
+                "die Beschichtung der Becken, eine Stützwand und die Außenanlagen.[[plan2027:9]] Vereinbart war mit der "
+                "Baufirma der Juni 2026, für die Zeit danach fehlt ein Vertrag. Je länger der Bau dauert, desto "
                 "teurer wird er.[[afb2026:13]]"
             )),
             ChapterPart("Vom Auftrag bis zur Eröffnung", (
@@ -218,7 +225,7 @@ _KAPITEL = (
     Chapter(
         key="kosten",
         title="Was das Bad kostet",
-        question="Warum ist es fast fünfmal so teuer wie 2019 gedacht?",
+        question="Warum ist es so viel teurer als 2019 gedacht?",
         fact=("101 Mio. €", "kostet das Projekt, Stand Mai 2025"),
         parts=(
             ChapterPart("Was teurer wurde", (
@@ -248,17 +255,18 @@ _KAPITEL = (
         key="fehler",
         title="Der frühere Geschäftsführer und die Kontrolle",
         question="Was wird ihm vorgeworfen, und was hat die Stadt geändert?",
-        fact=("Januar 2025", "wurde er freigestellt"),
+        fact=("Januar 2025", "wurde der Geschäftsführer freigestellt"),
         parts=(
             ChapterPart("Was bekannt ist", (
                 "Die Stadt stellte den Geschäftsführer der Bäder im Januar 2025 frei. Die Staatsanwaltschaft "
                 "ermittelte gegen ihn, vorgeworfen wird ihm Bestechlichkeit.[[freistellung]] Ein Urteil ist nicht "
                 "bekannt; bis dahin gilt er als unschuldig. Nach Angaben der Stadt hat er bei Aufträgen gegen Vorgaben und "
                 "Gesetze verstoßen. Deshalb verweigerte ihm der Rat im Oktober 2026 die "
-                "Entlastung.[[abschlussbbo]]"
+                "Entlastung, also die förmliche Billigung seiner Arbeit.[[abschlussbbo]]"
             )),
             ChapterPart("Warum es lange nicht auffiel", (
-                "Er leitete beide Betriebe der Bäder zugleich. Damit fehlte nach Ansicht der Grünen das "
+                "Der Geschäftsführer leitete zugleich den Bäderbetrieb, dem die Gebäude gehören, und die Gesellschaft, die "
+                "sie betreibt. Damit fehlte nach Ansicht der Grünen das "
                 "Vier-Augen-Prinzip.[[afb2025:5]] Eine interne Revision, also eine eigene Prüfstelle, gab es im "
                 "Bäderbetrieb nicht.[[revision]] Die Wirtschaftsprüfer sehen nur Stichproben, die betroffenen "
                 "Rechnungen waren zunächst nicht darunter.[[afb122025:10]] Den Abschluss des Bäderbetriebs für 2024 "
@@ -267,9 +275,9 @@ _KAPITEL = (
             )),
             ChapterPart("Was seitdem anders ist", (
                 "Das Bauprojekt leitet jetzt ein Büro von außen, begleitet von einem Bauingenieur im eigenen "
-                "Haus.[[plan2027:3]] Ob die Stadt Geld zurückfordern kann, lässt sie prüfen.[[haushalt2026]] Über "
-                "große Bauprojekte aller Betriebe soll der Finanzausschuss mindestens jedes halbe Jahr einen Bericht "
-                "bekommen.[[controlling]]"
+                "Haus.[[plan2027:3]] Ob die Stadt Geld zurückfordern kann, lässt sie prüfen.[[haushalt2026]] Seit "
+                "April 2026 gilt eine neue Regel für große Bauprojekte: Der Bäderbetrieb muss dem zuständigen Ausschuss "
+                "laufend darüber berichten.[[controlling, afb042026:12]]"
             ), rows=(
                 ("23.01.2025", "Geschäftsführer freigestellt", "freistellung"),
                 ("01.04.2026", "Neue Leitung für beide Betriebe", "plan2027:2"),
@@ -284,6 +292,7 @@ _KAPITEL = (
             ChapterSource("afb122025", ksinr=4432, title="Jahresabschluss 2024 der Bäder, Debatte im Finanzausschuss"),
             ChapterSource("controlling", url=ris.template_url(29678), label="Vorlage 26/0229",
                           title="Controlling von Großprojekten"),
+            ChapterSource("afb042026", ksinr=4637, title="Controlling von Großprojekten, Beschluss im Finanzausschuss"),
             _Q_PLAN2027,
             ChapterSource("haushalt2026", url=_PM_2026, label="Stadt Oldenburg · 10.02.2026",
                           title="Haushalt 2026 verabschiedet"),
@@ -304,8 +313,8 @@ _KAPITEL = (
             ChapterPart("Was nach der Eröffnung kommt", (
                 "2019 rechnete die Stadt für das neue Bad mit gut 1 Mio. € Zuschuss im Jahr.[[neubau]] 2022 waren es "
                 "schon knapp 1,5 Mio. €.[[entwurf]] Für 2028 erwartet sie bei allen Bädern zusammen "
-                "13,9 Mio. € Verlust. Dann kommen die Abschreibung für den Neubau und rund 4 Mio. € Zinsen "
-                "dazu.[[plan2027:4]]"
+                "13,9 Mio. € Verlust. Darin stecken höhere Abschreibungen durch den Neubau und rund 4 Mio. € "
+                "Zinsen, 2027 sind es 2,9 Mio. €.[[plan2027:4]]"
             )),
             ChapterPart("Warum 2025 so teuer war", (
                 "Ein Teil waren Korrekturen, die nur einmal anfallen. Ein Gutachten hatte ergeben, dass das neue Bad "
@@ -314,7 +323,7 @@ _KAPITEL = (
                 ("Wert des neuen Bads gesenkt", "1,7 Mio. €", "abschlussbbo"),
                 ("Umbau der Sauna im OLantis falsch gebucht", "0,9 Mio. €", "abschlussbbo"),
                 ("Abrechnung mit der Stadt für frühere Jahre", "0,8 Mio. €", "lage:6"),
-                ("Rücklage für weitere Verluste beim Bau", "0,7 Mio. €", "abschlussbbo"),
+                ("Vorsorge für weitere Verluste beim Bau", "0,7 Mio. €", "abschlussbbo"),
                 ("Technik hält kürzer als angesetzt", "0,5 Mio. €", "abschlussbbo"),
             )),
         ),
@@ -333,19 +342,21 @@ _KAPITEL = (
             )),
             ChapterPart("Warum die Erdwärme dauert", (
                 "Der Bohrplatz liegt in einem Wasserschutzgebiet. Deshalb verlangt das Landesamt für Bergbau eine "
-                "Umweltprüfung und ein großes Genehmigungsverfahren.[[asuk082025:12]] Die Bohrung soll 1.200 Meter "
+                "Umweltprüfung und ein großes Genehmigungsverfahren.[[asuk082025:12]] Den Auftrag für den Bericht dazu "
+                "vergab der Bäderbetrieb im Oktober 2026.[[bohrplatz]] Die Bohrung soll 1.200 Meter "
                 "tief werden.[[asuk092025:11]] Allein die Phase der Suche dauert erfahrungsgemäß drei bis fünf "
                 "Jahre, zur Eröffnung wird die Erdwärme also nicht fertig.[[asuk092025:12]] An die Bohrfirma hat "
                 "die Stadt schon 3,1 Mio. € vorausgezahlt.[[afb062025:15]]"
             )),
             ChapterPart("Woher Wärme und Strom kommen sollen", (
-                "Zum Start heizen drei Blockheizkraftwerke mit Gas, die zugleich Strom liefern.[[afb062025:14]] Statt "
-                "auf dem Teich will die Stadt Solarmodule an den neuen Lärmschutzwänden der Nordtangente anbringen. Das "
-                "kostet etwa ein Fünftel und deckt rund ein Drittel des Bedarfs.[[laermschutz]]"
+                "Zum Start heizen drei Blockheizkraftwerke mit Gas, die zugleich Strom liefern.[[afb062025:14]] Im "
+                "Februar 2026 schlug die Stadt vor, Solarmodule statt auf dem Teich an den neuen Lärmschutzwänden der "
+                "Nordtangente anzubringen. Das würde etwa ein Fünftel kosten und rund ein Drittel des Bedarfs "
+                "decken.[[laermschutz]] Der Plan für 2027 führt noch beides auf.[[plan2027:5]]"
             ), rows=(
                 ("Kraftwerke mit Gas", "von Anfang an", "dichtfest"),
                 ("Solarmodule auf dem Dach", "geplant", "dichtfest"),
-                ("Module an Lärmschutzwänden", "Baubeginn frühestens Ende 2027", "laermschutz"),
+                ("Module an Lärmschutzwänden", "Baubeginn Ende 2027 möglich", "laermschutz"),
                 ("Erdwärme", "Genehmigung offen", "asuk092025:12"),
                 ("Module auf dem Teich", "könnten entfallen", "laermschutz"),
             )),
@@ -357,7 +368,7 @@ _KAPITEL = (
             _Q_AFB062025,
             ChapterSource("laermschutz", url=_PM_LAERMSCHUTZ, label="Stadt Oldenburg · 25.02.2026",
                           title="Strom fürs Flötenteichbad aus Lärmschutzwänden"),
-            _Q_DICHTFEST,
+            _Q_DICHTFEST, _Q_BOHRPLATZ, _Q_PLAN2027,
         ),
     ),
     Chapter(
@@ -369,28 +380,28 @@ _KAPITEL = (
             ChapterPart("Warum neu gebaut wird", (
                 "Ein Gutachten ergab 2017, dass im Norden der Stadt ein Bad für das ganze Jahr fehlt.[[strategie]] Es "
                 "empfahl, das Freibad und das Hallenbad Eversten dafür aufzugeben.[[sport2017:5]] "
-                "Das Freibad aus den 1960er Jahren[[dichtfest]] ließ sich nur an 123 Tagen nutzen.[[rat2022:8]] Eine "
+                "Das Freibad aus den 1960er Jahren[[dichtfest]] ließ sich nach Angaben der SPD nur an 123 Tagen im Jahr nutzen.[[rat2022:8]] Eine "
                 "Sanierung wäre nach Angaben der Stadt trotzdem nötig gewesen.[[rat2022:10]]"
             )),
             ChapterPart("Festes Dach statt Cabriodach", (
-                "Die Idee brachte 2017 die Linke ein.[[sport2017:5]] 2019 beschloss der Rat ein Dach, das sich öffnen "
+                "Ein Cabriodach brachte 2017 die Gruppe aus Linken und Piraten ins Gespräch.[[sport2017:5]] 2019 beschloss der Rat ein Dach, das sich öffnen "
                 "lässt, damit das Bad im Sommer ein Freibad bleibt.[[neubau]] 2022 entschied er sich dagegen, mit 14 Gegenstimmen.[[rat072022:12]] Auf ein "
                 "festes Dach passen 1.040 Quadratmeter mehr Solarmodule. Dafür kam ein weiteres Außenbecken "
                 "dazu.[[entwurf]]"
             )),
             ChapterPart("Der Streit um den Abriss", (
-                "Im September 2022 fragten Menschen aus der Nachbarschaft im Rat nach.[[rat2022:8]] Die Linke wollte "
+                "Im September 2022 gab es dazu im Rat Fragen von Einwohnerinnen.[[rat2022:8]] Die Linke wollte "
                 "den Abriss stoppen, die CDU nannte den Verlust des Freibads nicht hinnehmbar. SPD, Grüne und "
                 "FDP/Volt verteidigten den Neubau.[[rat2022:9]] BSW und Für Oldenburg nannten es 2025 einen "
                 "Fehler, das alte Bad aufzugeben. Die Grünen hielten dagegen, auch sein Erhalt hätte Millionen "
-                "gekostet.[[rat2025:25]]"
+                "gekostet.[[rat2025:24, rat2025:25]]"
             )),
         ),
         sources=(
             _Q_STRATEGIE, _Q_DICHTFEST, _Q_RAT2022, _Q_NEUBAU, _Q_ENTWURF,
             ChapterSource("sport2017", ksinr=2623, title="Gutachten zu den Bädern, Beratung im Sportausschuss"),
             ChapterSource("rat072022", ksinr=3882, title="Entwurf ohne Cabriodach, Debatte im Rat"),
-            ChapterSource("rat2025", ksinr=4499, title="Angepasster Plan für 2025, Debatte im Rat"),
+            _Q_RAT2025,
         ),
     ),
     Chapter(
@@ -404,26 +415,26 @@ _KAPITEL = (
                 "sind dafür 242 neue Bäume und rund 114 Meter neue Wallhecke.[[baeume]] Die Hecke entsteht auf einer "
                 "anderen Fläche.[[asuk2022:6]] Am Parkplatz werden 20 Bäume durch 42 neue ersetzt.[[parkplatz]]"
             )),
-            ChapterPart("Zwei Eichen zu viel", (
-                "Für den Bohrplatz am Ufer wurden 25 Bäume gefällt, zwei Stieleichen davon ohne "
-                "Genehmigung.[[asuk082025:13]] Wer dafür verantwortlich ist, ließ sich nach Angaben der Stadt nur "
-                "schwer klären. Sie sagte zu, dass mehr als diese zwei Bäume ersetzt werden.[[asuk2026:21]] Am Teich "
-                "selbst passiert nichts, bis die Bohrung abgeschlossen ist.[[asuk2026:20]]"
+            ChapterPart("Der Bohrplatz am Ufer", (
+                "Für den Bohrplatz durften 23 Bäume gefällt werden, dafür sind 79 neue zu pflanzen. Zwei weitere "
+                "Eichen waren schon vorher ohne Genehmigung gefällt worden. Wer das war, konnte die Stadt nicht "
+                "ermitteln; mit dem Bohrplatz hatte es nach ihren Angaben nichts zu tun.[[bohrplatz]] Um das "
+                "Schilf am Ufer will sie sich kümmern, wenn die Bohrung abgeschlossen ist.[[asuk2026:20]]"
             )),
             ChapterPart("Campingplatz und Zufahrt", (
                 "Der Campingplatz dient als Lager für die Baustelle. Danach bekommt er eine neue Zufahrt vom "
                 "Mühlenhofsweg,[[baeume]] ein eigenes Servicegebäude[[neubau]] und soll das ganze Jahr öffnen.[[entwurf]] "
                 "Der Parkplatz bekommt 152 Stellplätze, 60 davon für die Schule nebenan.[[afb062025:48]] Die bisherige "
                 "Zufahrt wird nach der Eröffnung eine Sackgasse, durch die nur noch Rad- und Fußwege führen.[[sport2023:21]] "
-                "Für Solarmodule auf dem Teich braucht es einen neuen Bebauungsplan, weil der Teich unter "
-                "Landschaftsschutz steht.[[bplan]]"
+                "Für Solarmodule auf dem Teich braucht es einen neuen Bebauungsplan. Auch der Landschaftsschutz "
+                "steht ihnen entgegen.[[bplan]]"
             )),
         ),
         sources=(
             ChapterSource("baeume", _M_BAEUME),
             ChapterSource("asuk2022", ksinr=3853, title="Bäume und Wallhecken am Flötenteich, Bericht im Umweltausschuss"),
             ChapterSource("parkplatz", _M_PARKPLATZ),
-            ChapterSource("asuk082025", ksinr=4440, title="Genehmigung für die Erdwärme, Bericht im Umweltausschuss"),
+            _Q_BOHRPLATZ,
             ChapterSource("asuk2026", ksinr=4664, title="Fragen zum Ufer des Flötenteichs, Umweltausschuss"),
             _Q_NEUBAU, _Q_ENTWURF, _Q_AFB062025, _Q_SPORT2023,
             ChapterSource("bplan", _M_BPLAN),
@@ -444,7 +455,8 @@ _KAPITEL = (
             )),
             ChapterPart("Warum es später wird", (
                 "Alle Kräfte der Bädergesellschaft arbeiten am Flötenteichbad, erst ab Mitte 2027 wird es etwas "
-                "ruhiger. Ein Gutachten ermittelt gerade neu, was beide Stadtteile brauchen. Bisher sind je Bad "
+                "ruhiger. Ein Gutachten ermittelt gerade neu, was beide Stadtteile brauchen, danach entscheidet "
+                "der Rat. Bisher sind je Bad "
                 "rund 12 Mio. € vorgesehen, das wird überprüft.[[stadtteile]] Bis dahin hilft das Bad "
                 "des Vereins BTB aus, die Stadt bezuschusst es bis 2030.[[btb]]"
             )),
@@ -479,12 +491,13 @@ _KAPITEL = (
             )),
             ChapterPart("Schulen und Vereine", (
                 "Die Preise für eine Bahn sind seit 2009 gleich und steigen im Februar 2027 stark. Für die Schulen "
-                "zahlt weiter die Stadt. Die Vereine sollen ab Mai 2027 mehr selbst zahlen, den größten Teil "
-                "übernimmt die Stadt. Das kostet sie rund 879.000 € mehr im Jahr.[[entgelte]]"
+                "zahlt weiter die Stadt. Die Vereine zahlen ab Mai 2027 mehr selbst, den größten Teil "
+                "übernimmt die Stadt. Der Rat stimmte dem am 21.12.2026 zu, das Protokoll "
+                "steht noch aus. Für Schulen und Vereine zusammen gibt die Stadt rund 879.000 € mehr im Jahr "
+                "aus.[[entgelte]]"
             )),
             ChapterPart("Was eine Bahn pro Stunde kostet", (
-                "Die Preise gelten für Bahnen mit 25 Metern. Ob die Stadt ihren Zuschuss anpasst, sollte der Rat am "
-                "21.12.2026 entscheiden.[[entgelte]]"
+                "Die Preise gelten für Bahnen mit 25 Metern.[[entgelte]]"
             ), rows=(
                 ("Bis Januar 2027", "21,40 €", "preise:1"),
                 ("Ab Februar 2027", "54 €", "preise:1"),
@@ -509,8 +522,9 @@ _KAPITEL = (
             ChapterPart("Zwei Betriebe der Stadt", (
                 "Dem Bäderbetrieb gehören die Gebäude, er baut auch das neue Bad. Die Bäderbetriebsgesellschaft "
                 "mietet die Bäder und betreibt sie. Beide gehören der Stadt.[[plan2027:2]] Sie sollen zu einer "
-                "Gesellschaft werden, möglichst ab Januar 2027. Vorher muss das Finanzamt sagen, was das für die "
-                "Steuern bedeutet.[[zusammen]]"
+                "Gesellschaft werden.[[zusammen]] Wann, ist offen: Vorher muss das Finanzamt sagen, was das für die "
+                "Steuern bedeutet.[[neuaufstellung]] Die Grünen beantragten im November 2026, auch einen anderen Weg "
+                "zu prüfen: die Gesellschaft in den Betrieb der Stadt einzugliedern.[[gruene2026]]"
             )),
             ChapterPart("Was der Rat entscheidet", (
                 "Der Rat beschließt jedes Jahr den Plan mit allen Investitionen, vorher berät ihn der "
@@ -530,6 +544,10 @@ _KAPITEL = (
         ),
         sources=(
             _Q_PLAN2027, _Q_ZUSAMMEN,
+            ChapterSource("neuaufstellung", url=_PM_ZUSAMMEN, label="Stadt Oldenburg · 27.10.2026",
+                          title="Stadt will ihre Bäder organisatorisch neu aufstellen"),
+            ChapterSource("gruene2026", url=ris.file_url(316786), label="Fraktion Bündnis 90/Die Grünen · 18.11.2026",
+                          title="Eingliederung der Bädergesellschaft prüfen, Antrag"),
             ChapterSource("plan2025", _M_PLAN_2025),
             _Q_BERICHT, _Q_LAGE,
         ),
@@ -567,7 +585,7 @@ _FRAGEN = (
         PartyAnswer("SPD", "yes", "aus Fehlern lernen", 4552, 4),
         PartyAnswer("CDU", "yes", "sonst Bauruine", 4499, 24),
         PartyAnswer("Grüne", "yes", "Bau muss weitergehen", 4552, 4),
-        PartyAnswer("Für Oldenburg", "yes", "Abriss war ein Fehler", 4499, 25),
+        PartyAnswer("Für Oldenburg", "yes", "Erdwärme weit vorbereitet", 4499, 25),
         PartyAnswer("FDP", "yes", "Bad wird gebraucht", 4552, 6),
         PartyAnswer("BSW", "no", "Kosten vervierfacht", 4552, 4),
     )),
@@ -649,7 +667,7 @@ _HALTUNGEN = (
     PartyStance("FDP", (
         "2018 begrüßte sie den Plan, im Norden neu zu bauen und das Freibad zu behalten.[[2917:7]] 2019 war sie für die große "
         "Lösung; das Solebad könne auch ein privater Investor bauen.[[3175:8]] 2022 stimmte "
-        "sie dem festen Dach zu[[3882:11]] und wollte Preise, die sich alle leisten können.[[3889:10]] Den teureren Plan "
+        "sie dem festen Dach zu[[3882:11]] und wollte in der Gruppe mit Volt Preise, die sich alle leisten können.[[3889:10]] Den teureren Plan "
         "trug sie 2025 mit.[[4552:6]] Vor einem Verzicht auf die Erdwärme wollte sie erst die Risiken "
         "klären,[[4499:24]] später war sie skeptisch, ob sich die Bohrung lohnt.[[4441:11]] 2026 fragte sie, ob eine "
         "Person an der Spitze der Bäder genügt.[[4708:11]]")),
@@ -664,8 +682,8 @@ _HALTUNGEN = (
         "zweifelte sie am Nutzen des Energiekonzepts für das Klima und bemängelte, dass niemand die Kosten "
         "überwacht habe.[[4499:25]]")),
     PartyStance("Die Linke", (
-        "2017 schlug sie vor, das Freibad mit einem Cabriodach zu überdecken.[[2623:5]] 2019 unterstützte sie die "
-        "große Lösung.[[3175:6]] 2022 wollte sie das Cabriodach behalten[[3882:11]] und den "
+        "2017 schlug sie vor, das Freibad mit einem Cabriodach zu überdecken.[[2623:5]] 2019 unterstützte sie in der Gruppe mit "
+        "den Piraten die große Lösung.[[3175:6]] 2022 wollte sie das Cabriodach behalten[[3882:11]] und den "
         "Abriss des Freibads vorerst stoppen.[[3889:9]] Dem Energiekonzept stimmte sie 2023 zu, obwohl sie gegen den "
         "Neubau gewesen sei.[[4097:29]]")),
     PartyStance("Piraten", (
@@ -765,7 +783,7 @@ THEMENAKTE = Themenakte(
             matter_key=_M_ABSCHLUSS, kind="bars",
             source_note="Jahresabschlüsse 2018 und 2025",
             parts=(
-                FigurePart("2018", 2.5, "2,5 Mio. €"),
+                FigurePart("2018", 2.5, "2,5 Mio. €", "v:19/0406"),
                 FigurePart("2025", 10.4, "10,4 Mio. €"),
             ),
         ),
@@ -878,6 +896,7 @@ THEMENAKTE = Themenakte(
         "sport-und-gesundheitsbad-floetenteich",
         "floetenteichbad",
     ),
+    hide_related_slugs=("fridays-for-future", "propeller"),
     matter_title_patterns=(
         r"sport-?\s?(?:und|u\.)\s+(?:gesundheits|freizeit)bad",
         r"flötenteichbad|(?:frei|schwimm|hallen)bad\s+(?:am\s+)?flötenteich|bäder(?:neubau)?\s+am\s+flötenteich",
@@ -912,7 +931,7 @@ THEMENAKTE = Themenakte(
         (_M_ENTWURF, "Entwurf mit festem Dach und Solarmodulen"),
         (_M_ENERGIE, "Erdwärme und Solarstrom beschlossen"),
         (_M_PLAN_2025, "Mehr Geld, nachdem die Kosten neu berechnet wurden"),
-        (_M_ABSCHLUSS_BBO, "Keine Entlastung für den früheren Leiter"),
+        (_M_ABSCHLUSS_BBO, "Keine Entlastung für den früheren Geschäftsführer"),
         (_M_ZUSAMMEN, "Bäderbetrieb und Bädergesellschaft sollen eins werden"),
     ),
     press_title_patterns=(

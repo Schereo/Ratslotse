@@ -25,10 +25,10 @@ function Kachelbild({ akte, k, auf, breit }: { akte: Themenakte; k: Kapitel; auf
     );
   }
   return (
-    <span className={cn(form, "hh-seitenbuehne flex flex-col justify-end p-3.5 @4xl/thema:p-5")}>
+    <span className={cn(form, "hh-seitenbuehne flex flex-col justify-end p-3.5 winzig:p-2.5 @4xl/thema:p-5")}>
       {k.fakt && (
         <>
-          <span className="font-display text-[1.375rem] font-bold leading-none tracking-tight text-primary @4xl/thema:text-[1.75rem] @6xl/thema:text-[2rem]">{k.fakt.value}</span>
+          <span className="font-display text-[1.375rem] font-bold leading-none tracking-tight text-primary winzig:text-lg winzig:leading-none @4xl/thema:text-[1.75rem] @6xl/thema:text-[2rem]">{k.fakt.value}</span>
           <span className="mt-1.5 text-pretty text-xs leading-snug text-foreground @4xl/thema:text-sm @4xl/thema:leading-snug">{k.fakt.label}</span>
         </>
       )}

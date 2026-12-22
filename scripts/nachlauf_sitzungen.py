@@ -21,7 +21,7 @@ eine Kalenderseite je Monat plus eine Seite je fehlender Sitzung). Den Rest
 holen die vorhandenen Läufe von selbst: ``check_protocols`` die Vorlagen und
 Anlagen (``missing_vorlage_kvonrs`` liest die Tagesordnungen), ``weekly_enrich``
 die Anlagen-Volltexte, ``check_finanzdaten`` die Haushaltsschichten daraus.
-Protokolle älter als 90 Tage bleiben Sache von ``backfill_protocols.py``.
+Protokolle älter als ein Jahr bleiben Sache von ``backfill_protocols.py``.
 
     python scripts/nachlauf_sitzungen.py --seit 2018-01        # Einmal-Nachlauf
     python scripts/nachlauf_sitzungen.py --monate 24           # wöchentlich (weekly_enrich)

@@ -52,6 +52,9 @@ class FigurePart:
     #: their own ("Was es kostet" / "Wie es bezahlt wird"): each group adds up
     #: to the figure's value.
     group: str = ""
+    #: The attachment and page of that decision which state the part's value.
+    document_id: int = 0
+    page: int = 0
 
 
 @dataclass(frozen=True)
@@ -142,9 +145,9 @@ class ChapterPart:
 
 @dataclass(frozen=True)
 class ChapterSource:
-    """Where a chapter has its statements from: a base file of the dossier
-    (the page links its decision or agenda point) or an official page
-    (``url`` with ``label``). ``ref`` is the short name the text cites it
+    """Where a chapter has its statements from: a base file (the page links
+    its decision or agenda point; one outside the dossier always its agenda
+    point) or an official page (``url`` with ``label``). ``ref`` is the short name the text cites it
     by. With ``document_id`` the source is an attachment of that base file —
     a report, a business plan: it opens in the Ratsinfo, and a marker may
     name the page (``[[verkehr:41]]``). ``title`` says what the document is

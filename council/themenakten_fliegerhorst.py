@@ -17,14 +17,18 @@ Read at the sources and worth knowing before changing anything here:
   speech in council says 82. The page uses 66.
 - The number of flats planned in total grew from about 950 to 1,100 (traffic
   study of 2025, page 133); the reply to the objections still says 950.
-- The results of the sessions of 14., 17. and 21.12.2026 (rifle range, street
-  names, protection of the Heidbrook) were not in the data.
+- The minutes of the sessions of 14., 17. and 21.12.2026 (rifle range, street
+  names, protection of the Heidbrook) were not out on 22.12.2026.
+- The primary school is due in 2031: said in the committee for buildings on
+  03.09.2026 (minutes 317322, page 9). Those minutes are not in the store, so
+  the page links the document.
 
 Left out on purpose: names of accused persons, companies and witnesses in the
 criminal proceedings, and names of residents who raised objections.
 """
 from __future__ import annotations
 
+from council import ris
 from council.themenakten_modell import (
     Chapter,
     ChapterPart,
@@ -47,6 +51,9 @@ from council.themenakten_modell import (
 )
 
 KEY = "fliegerhorst"
+
+#: Minutes of the committee for buildings, 03.09.2026: not in the store.
+_PR_BEGH0926 = ris.file_url(317322) + "#page=9"
 
 _PRESSE = "https://www.oldenburg.de/metanavigation/presse/pressemitteilung/news/"
 _PM_BUS = _PRESSE + "einsteigen-bitte-vwg-steuert-ab-15-dezember-den-fliegerhorst-an.html"  # 12.12.2024
@@ -73,6 +80,9 @@ _PM_WOHNUNGSBAU = _PRESSE + "staedtischer-wohnungsbau-startet-mit-pilotprojekt-a
 _PM_KLARHEIT = _PRESSE + "fliegerhorst-stadt-schafft-klarheit.html"  # 12.11.2026
 _PM_GRUNDWASSER = _PRESSE + "grundwasser-auf-dem-fliegerhorst-naechste-messergebnisse-liegen-vor.html"  # 26.11.2026
 _PM_KONZEPT = _PRESSE + "bodenuntersuchungen-auf-dem-fliegerhorst-erst-konzept-dann-bagger.html"  # 04.12.2026
+_PM_BAEKEN = (
+    _PRESSE + "fliegerhorst-stadt-veroeffentlicht-zwischenbericht-zu-pak-belastung-in-baeken.html"
+)  # 17.12.2026
 
 _M_RAHMENPLAN = "v:07/0394"
 _M_MASTERPLAN = "v:16/0381"
@@ -133,6 +143,8 @@ _Q_KLARHEIT = ChapterSource("klarheit", url=_PM_KLARHEIT, label="Stadt Oldenburg
                             title="Fliegerhorst: Stadt schafft Klarheit")
 _Q_SACHSTAND = ChapterSource("sachstand", "v:25/0773")
 _Q_ERWERB = ChapterSource("erwerb", _M_ERWERB)
+_Q_INVEST_2027 = ChapterSource("invest2027", "v:26/0835", document_id=316692,
+                               title="Investitionsprogramm im Haushaltsentwurf 2027")
 
 # Title picture and pictures of the council's own attachments; the freely
 # licensed photo is listed in council/themenbilder/QUELLEN.md.
@@ -149,7 +161,7 @@ _BILD_KASINO = DossierImage(
 _BILD_SHELTER = DossierImage(
     _D_DOKU, 5, "Ein Flugzeugbunker an der alten Rollbahn im Abendlicht, dahinter der Solarpark",
     clip=(0.0389, 0.0571, 0.9606, 0.9429),
-    credit="Foto: Planerteam Zukunftsplan 2030+, aus der Dokumentation zum Masterplan", caption="Shelter")
+    credit="Foto: Planerteam Zukunftsplan 2030+, aus der Dokumentation zum Masterplan", caption="Flugzeugbunker")
 _BILD_TRASSE = DossierImage(
     _D_BEGRUENDUNG, 68,
     "Luftbild mit der geplanten Straße als rote Linie: Sie führt vom Fliegerhorst nach Süden durch Wiesen und Wald",
@@ -193,7 +205,7 @@ _KAPITEL = (
                 "einer Seite ein Gehweg und ein Radweg für beide Richtungen.[[begruendung:113]] Das "
                 "erste Stück im Osten, die Straße Am Fliegerhorst, ist seit Herbst 2024 "
                 "fertig.[[jahr2024]] Es fehlt der Teil von dort zur Ammerländer Heerstraße. Er führt "
-                "durch den Heidbrook, eine Landschaft aus Wald und Wiesen.[[abwaegung:98]]"
+                "durch den Heidbrook, eine Landschaft aus Wald und Wiesen.[[satzung, abwaegung:98]]"
             )),
             ChapterPart("Warum diese Strecke", (
                 "Zehn Varianten wurden verglichen.[[begruendung:10]] Sieben schieden aus, weil sie zu mehr "
@@ -207,16 +219,19 @@ _KAPITEL = (
                 "die Straße über den Posthalterweg führen.[[abwaegung:5]]"
             )),
             ChapterPart("Kosten und Zeitplan", (
-                "Einen Termin für den Bau gibt es nicht.[[pmbplan]] Neu berechnet sind die Kosten seit "
-                "2020 nicht; die Stadt rechnet grob mit zehn Prozent mehr pro Jahr.[[abwaegung:59]] "
-                "Die Förderung des Landes kann widerrufen werden, wenn die Straße bis Ende 2026 "
-                "nicht durchgehend befahrbar ist.[[moratorium]] Gefördert wird nur die "
+                "Einen Termin für den Bau gibt es nicht.[[pmbplan]] Die Schätzung von 2020 mit rund "
+                "16 Mio. € nannte die Stadt im März 2026 noch relativ verlässlich.[[rat0326:5]] Im "
+                "Haushaltsentwurf 2027 stehen für den Bau insgesamt 19,7 Mio. €, die letzte Rate 2030. "
+                "Vom Land sind darin 9,2 Mio. € eingerechnet.[[invest2027:12]] 2022 warnte die "
+                "Verwaltung, das Land könne die Förderung widerrufen, wenn die Straße nicht bis Ende "
+                "2026 durchgehend befahrbar ist.[[moratorium]] Gefördert wird nur die "
                 "Verbindung beider Hauptstraßen, nicht die Erschließung des "
                 "Gewerbegebiets.[[abwaegung:60]]"
             )),
         ),
         sources=(
-            _Q_BEGRUENDUNG, _Q_JAHR2024, _Q_ABWAEGUNG, _Q_SATZUNG, _Q_MORATORIUM,
+            _Q_BEGRUENDUNG, _Q_JAHR2024, _Q_ABWAEGUNG, _Q_SATZUNG, _Q_MORATORIUM, _Q_INVEST_2027,
+            ChapterSource("rat0326", ksinr=4628, title="Einwohnerfragestunde"),
             ChapterSource("stellungnahmen", _M_STRASSE, document_id=_D_STELLUNGNAHMEN,
                           title="Stellungnahmen der Behörden zur Entlastungsstraße, 2019 und 2020"),
             ChapterSource("pmbplan", url=_PM_BPLAN, label="Stadt Oldenburg · 14.04.2026",
@@ -249,14 +264,17 @@ _KAPITEL = (
             )),
             ChapterPart("2025 bis 2026: der zweite Anlauf", (
                 "Der Plan lag 2025 erneut aus, wegen eines Fehlers in der Bekanntmachung sogar zweimal. "
-                "Rund 150 Einwendungen von Privatleuten und Verbänden gingen ein.[[satzung]] Am "
+                "In zwei Runden gingen zusammen rund 150 private Stellungnahmen ein, manche "
+                "mehrfach.[[satzung]] Am "
                 "13.04.2026 beschloss der Rat ihn bei 23 Gegenstimmen. Ein Antrag der Grünen, die "
                 "Straße aus dem Plan zu nehmen, scheiterte,[[rat2026:12]] ebenso ein neuer "
-                "Baustopp.[[rat2026:13]] Den umstrittenen Abschnitt zur Ammerländer Heerstraße will die Stadt "
-                "frühestens 2028 oder 2029 beginnen.[[rat0326:5]] Westlich des Fliegerhorsts soll außerdem das "
-                "Gewerbegebiet "
-                "Brokhausen entstehen; die ersten Beschlüsse dazu vertagte der Ausschuss im August "
-                "2026 erneut.[[brokhausen:19]]"
+                "Baustopp.[[rat2026:13]] Weitere Klagen sind nach Angaben der Verwaltung "
+                "angekündigt.[[finanzbericht:19]] Den umstrittenen Abschnitt zur Ammerländer Heerstraße will die Stadt "
+                "frühestens 2028 oder 2029 beginnen.[[rat0326:5]] Über die neue Straße soll auch das "
+                "geplante Gewerbegebiet Brokhausen erreichbar sein. Die Grünen kritisierten, bisher "
+                "sei immer von einer reinen Entlastungsstraße die Rede gewesen.[[bauen0526:17]] Die "
+                "ersten Beschlüsse zum Gewerbegebiet vertagte der Ausschuss im August 2026 "
+                "erneut.[[brokhausen:19]]"
             )),
         ),
         sources=(
@@ -265,6 +283,9 @@ _KAPITEL = (
             ChapterSource("rat2022", ksinr=3869, title="Baumoratorium, Beschluss"),
             _Q_SATZUNG,
             ChapterSource("rat0326", ksinr=4628, title="Einwohnerfragestunde"),
+            ChapterSource("finanzbericht", "v:26/0636", document_id=312599,
+                          title="Finanz- und Leistungsbericht zum 30.06.2026"),
+            ChapterSource("bauen0526", ksinr=4605, title="Gewerbegebiet Brokhausen, Beratung im Mai 2026"),
             ChapterSource("brokhausen", ksinr=4607, title="Gewerbegebiet Brokhausen, vertagt"),
         ),
     ),
@@ -284,7 +305,7 @@ _KAPITEL = (
             )),
             ChapterPart("Der Verdacht und die Ermittlungen", (
                 "2024 sagte ein Zeuge in einem Korruptionsverfahren, dort seien unzulässige Abfälle "
-                "eingebaut worden.[[altlasten]] Die Staatsanwaltschaft ließ im Februar 2025 graben. Von 33 "
+                "eingebaut worden. Die Staatsanwaltschaft ließ im Februar 2025 graben.[[altlasten]] Von 33 "
                 "Proben waren 14 auffällig, neun enthielten Asbest. Der Gutachter der Stadt "
                 "sah keine Gefahr und keinen Beleg für den Verdacht; ob etwas unbefugt "
                 "abgelagert wurde, ließ sich aber nicht klären.[[gutachten]] Das Umweltministerium fand "
@@ -294,10 +315,11 @@ _KAPITEL = (
             )),
             ChapterPart("Was der Rat will und was kommt", (
                 "Der Rat beschloss am 25.08.2025, die Stadt solle selbst graben[[rat2025:17]] und die "
-                "Verursacher ermitteln.[[rat2025:18]] Die Verwaltung riet davon ab: Material zu "
-                "trennen und zu entsorgen koste vermutlich 4 bis 5 Mio. €.[[vorgehen]] Der neue "
-                "Oberbürgermeister Jascha Rohr kündigte im November 2026 Grabungen an, 200.000 € stehen "
-                "bereit.[[klarheit]] Zuerst soll ein Konzept festlegen, wonach gesucht wird; dafür sind "
+                "Verursacher ermitteln.[[rat2025:18]] Die Verwaltung riet davon ab: Das "
+                "Material zu trennen, zu entsorgen und die Abdeckung wiederherzustellen koste "
+                "vermutlich 4 bis 5 Mio. €.[[vorgehen]] Der neue "
+                "Oberbürgermeister Jascha Rohr kündigte im November 2026 Grabungen an; im Haushalt "
+                "2026 sind dafür 200.000 € eingeplant.[[klarheit]] Zuerst soll ein Konzept festlegen, wonach gesucht wird; dafür sind "
                 "rund drei Monate vorgesehen.[[konzept]]"
             )),
         ),
@@ -339,14 +361,16 @@ _KAPITEL = (
                 ("Gebäude 75", "Ausschreibung 2027", "altlasten"),
                 ("Übergabestation der NATO", "voraussichtlich 2028/2029", "altlasten"),
             )),
-            ChapterPart("Grundwasser und Flugplatzbäke", (
+            ChapterPart("Grundwasser und Bäche", (
                 "Am Schießstand wird das Grundwasser an sechs Stellen untersucht. An einer davon liegt "
                 "Vinylchlorid, ein Schadstoff, seit April 2025 bei jeder Messung über dem Prüfwert, an "
                 "den übrigen wurde es nicht gefunden. Woher es kommt, ist unbekannt.[[grundwasser]] In "
                 "der Flugplatzbäke ließ ein Verein im August 2026 Proben nehmen, die auffällig viel PAK "
-                "enthielten, Schadstoffe, die etwa in Teer vorkommen. Die Stadt fand an "
-                "anderen Stellen ebenfalls erhöhte Werte. Eine akute Gefahr sieht sie nicht, eine "
-                "Entwarnung gibt sie auch nicht.[[klarheit]]"
+                "enthielten, Schadstoffe, die etwa in Teer vorkommen.[[klarheit]] Die Stadt fand sie "
+                "danach an einzelnen Stellen der Flugplatzbäke und der Ofenerdieker Bäke. Eine "
+                "allgemeine Gefahr für die Gesundheit sieht sie nicht, eine Entwarnung gibt sie auch "
+                "nicht: Kinder sollen nicht im Bachbett spielen. Woher die Stoffe in einem Graben kommen, "
+                "der in die Flugplatzbäke fließt, soll 2027 untersucht werden.[[baeken]]"
             )),
         ),
         sources=(
@@ -360,6 +384,8 @@ _KAPITEL = (
             ChapterSource("grundwasser", url=_PM_GRUNDWASSER, label="Stadt Oldenburg · 26.11.2026",
                           title="Grundwasser auf dem Fliegerhorst: Nächste Messergebnisse liegen vor"),
             _Q_KLARHEIT,
+            ChapterSource("baeken", url=_PM_BAEKEN, label="Stadt Oldenburg · 17.12.2026",
+                          title="Zwischenbericht zur PAK-Belastung in Bäken"),
         ),
     ),
     Chapter(
@@ -372,7 +398,7 @@ _KAPITEL = (
                 "Im Offizierskasino und einem Neubau daneben sind 66 barrierefreie Wohnungen und eine "
                 "Tagespflege geplant.[[kasino]] Weil sich zweimal kein Käufer fand, senkte der Rat "
                 "die Quote für preiswerte Wohnungen dort von 50 auf 30 Prozent.[[quote]] Rund um "
-                "das alte Stabsgebäude sollen 97 Wohnungen entstehen.[[jahr2025]] Das Haus von 1936 "
+                "das alte Stabsgebäude sollen mindestens 69 Wohnungen entstehen.[[jahr2024]] Das Haus von 1936 "
                 "soll bleiben; die anderen Kasernen an diesem Platz und die alten Bäume mussten "
                 "weg, weil dort nach Munition gesucht wurde.[[stabsgebaeude:4]] Im Oktober 2026 begann "
                 "der Bau des ersten städtischen Wohnhauses: zwölf Wohnungen für rund 2,7 Mio. €, fertig "
@@ -380,28 +406,31 @@ _KAPITEL = (
             )),
             ChapterPart("Preise und Erbbaurecht", (
                 "15 städtische Grundstücke für Einfamilien- und Doppelhäuser bot die Stadt ab 2023 für "
-                "280 € pro Quadratmeter an. Mindestens ein Drittel vergab sie im Erbbaurecht: Der Boden "
+                "280 € pro Quadratmeter an. Mindestens ein Drittel sollte im Erbbaurecht vergeben werden: Der Boden "
                 "bleibt der Stadt, wer baut, zahlt dafür 99 Jahre lang einen "
                 "Zins.[[grundstuecke]] Ende 2025 waren alle 15 vergeben.[[jahr2025]] Für drei Grundstücke "
                 "mit Mehrfamilienhäusern verlangte die Stadt 2026 zwischen 232 und 320 € pro "
-                "Quadratmeter.[[vermarktung]] Den Verkauf aller Flächen kritisierten Grüne und "
+                "Quadratmeter; dazu kommt der Ausgleich, der im Sanierungsgebiet fällig "
+                "wird.[[vermarktung]] Weitere Grundstücke kommen später auf den Markt, weil ein "
+                "Rechtsstreit mit einer Firma für die Munitionssuche die Erschließung "
+                "verzögert.[[haushalt2027:4]] Den Verkauf aller Flächen kritisierten Grüne und "
                 "Linke/Piraten schon 2020.[[rat1120:8]]"
             )),
             ChapterPart("Die Baugebiete", (
                 "Der Stadtteil soll autoarm werden: Auf den Grundstücken sind weniger Stellplätze nötig als "
-                "sonst in Oldenburg, geparkt wird überwiegend in gemeinsamen Garagen.[[jahr2024]] "
-                "Zuerst wurde am Mittelweg gebaut, danach zwischen Alexanderstraße und Helleheide."
-                "[[jahr2025]]"
+                "sonst in Oldenburg, geparkt wird überwiegend in gemeinsamen Garagen.[[jahr2024]]"
             ), rows=(
                 ("Am Mittelweg", "bis auf das Kasino bezogen", "jahr2025"),
                 ("Nelson-Mandela-Ring und Umgebung", "733 Wohnungen geplant", "moratorium"),
-                ("Helleheide", "33 Wohnungen mehr als geplant", "bauturbo"),
+                ("Helleheide", "rund 33 zusätzliche Wohnungen vorgesehen", "bauturbo"),
                 ("Modellflieger", "bis zu 90 Wohnungen möglich", "modellflieger"),
             )),
         ),
         sources=(
             _Q_JAHR2024, _Q_JAHR2025, _Q_MORATORIUM,
             ChapterSource("bauturbo", "v:26/0065"),
+            ChapterSource("haushalt2027", "v:26/0904", document_id=316568,
+                          title="Haushaltsentwurf 2027, Wirtschaftsförderung"),
             ChapterSource("modellflieger", url=_PM_MODELLFLIEGER, label="Stadt Oldenburg · 30.03.2026",
                           title="Spatenstich für Wohnprojekt Modellflieger"),
             ChapterSource("grundstuecke", "v:22/0351"),
@@ -426,8 +455,9 @@ _KAPITEL = (
             ChapterPart("Das Quartier Helleheide", (
                 "Auf rund vier Hektar entsteht die Helleheide,[[jahr2024]] ein Quartier, das möglichst viel "
                 "Energie selbst erzeugen soll. Seit 2018 begleitet ein Forschungsprojekt den Bau, eine "
-                "zweite Phase läuft bis 2030.[[helleheide]] Auf neuen Gebäuden muss mindestens die Hälfte der "
-                "nutzbaren Dachfläche Energie liefern.[[energiekonzept]] 2025 stellte die städtische "
+                "zweite Phase läuft bis 2030.[[helleheide]] Auf neuen Gebäuden muss dort in der Regel "
+                "mindestens die Hälfte der technisch nutzbaren Dachfläche Energie "
+                "liefern.[[energiekonzept]] 2025 stellte die städtische "
                 "Wohnungsgesellschaft GSG dort 35 preisgünstige und 25 kleine Wohnungen "
                 "fertig.[[jahr2025]]"
             )),
@@ -441,9 +471,9 @@ _KAPITEL = (
             ChapterPart("Der Solarpark auf der Landebahn", (
                 "Für den Solarpark verpachtete die Stadt 27 Hektar,[[rat2011:6]] zum größten Teil auf der "
                 "alten Landebahn.[[rat2011:7]] Der Rat beschloss ihn am 26.09.2011 bei 20 "
-                "Gegenstimmen.[[rat2011:8]] Geplant war er für den Strom von rund 2.680 "
-                "Haushalten.[[solarprojekt:1]] Die SPD war dagegen: Sie wollte erst ein Konzept für das "
-                "ganze Gelände.[[rat2011:6]] Erlaubt ist der Solarpark zunächst bis Ende "
+                "Gegenstimmen.[[rat2011:8]] Geplant war er für den Strom von rund 2.680 Haushalten "
+                "mit drei Personen.[[solarprojekt:1]] Die SPD war dagegen: Sie wollte erst ein Konzept für das "
+                "ganze Gelände.[[rat2011:6]] Geplant wurde der Solarpark zunächst für 20 Jahre, bis Ende "
                 "2031.[[solarplan:10]]"
             )),
         ),
@@ -472,13 +502,15 @@ _KAPITEL = (
                 "Stadtteil.[[schulgutachten:1]] Der Rat beschloss sie am 25.11.2019 "
                 "einstimmig.[[rat1119:14]] Geplant sind acht Klassen in vier Lerndörfern: Je zwei teilen sich "
                 "einen Marktplatz, auf dem ebenfalls gelernt wird.[[raumprogramm:7]] Ein einziges Unternehmen soll "
-                "planen und bauen, Ziel ist das Schuljahr 2029/2030. Bis dahin besuchen die Kinder die "
-                "Grundschule Dietrichsfeld.[[zeitplan]]"
+                "planen und bauen, Ziel war das Schuljahr 2029/2030. Bis dahin sollte die Grundschule "
+                "Dietrichsfeld die Kinder aufnehmen.[[zeitplan]] Im September 2026 verschob die Verwaltung "
+                "den Baubeginn um ein Jahr, fertig sein soll die Schule 2031: Schule und Halle werden "
+                "getrennt betrachtet, und der Stadtteil wächst langsamer als angenommen.[[begh0926]]"
             )),
             ChapterPart("Drei Hallenfelder statt eines", (
                 "Zur Schule gehört eine Sporthalle. Auf Antrag der CDU beschloss der Rat am 23.02.2026 bei "
-                "einer Gegenstimme, sie mit drei statt mit einem Feld zu bauen.[[rat2026halle:17]] Den "
-                "Vereinen fehlen rund drei Hallenteile. Die Verwaltung wollte lieber an der Kennedystraße "
+                "einer Gegenstimme, sie mit drei statt mit einem Feld zu bauen.[[rat2026halle:17]] In "
+                "der ganzen Stadt fehlen Vereinen und anderen Nutzern rund drei Hallenteile. Die Verwaltung wollte lieber an der Kennedystraße "
                 "bauen, weil dort auch Schulen eine Halle brauchen.[[halle]] Die Planung von Schule und "
                 "Halle ist seit März 2026 beschlossen.[[planung:6]]"
             )),
@@ -496,6 +528,9 @@ _KAPITEL = (
             ChapterSource("raumprogramm", "v:23/0810", document_id=_D_SCHULE,
                           title="Raumprogramm der Grundschule, Abschlussbericht"),
             ChapterSource("zeitplan", "v:25/0491"),
+            ChapterSource("begh0926", url=_PR_BEGH0926,
+                          label="Protokoll · Betriebsausschuss Gebäudewirtschaft und Hochbau · 03.09.2026",
+                          title="Baubeginn der Grundschule Fliegerhorst, Auskunft im Ausschuss"),
             ChapterSource("rat2026halle", ksinr=4625, title="Dreifeldhalle auf dem Fliegerhorst, Beschluss"),
             ChapterSource("halle", _M_HALLE),
             ChapterSource("planung", ksinr=4657, title="Grundschule und Sporthalle, Planungsbeschluss"),
@@ -533,7 +568,7 @@ _KAPITEL = (
             ChapterPart("Fällungen und neues Grün", (
                 "Anfang 2025 ließ die Stadt an den Hallen 1, 2, 6 und 7 Bäume fällen, um nach Munition zu "
                 "suchen und Gebäude abzureißen. 87 Bäume waren betroffen, Ersatz ist "
-                "geplant.[[faellung]] Seit Juli 2026 ist der Bäkepark geöffnet, 3,5 Hektar groß und mit mehr als 70 "
+                "geplant.[[faellung, jahr2025]] Seit Juli 2026 ist der Bäkepark geöffnet, 3,5 Hektar groß und mit mehr als 70 "
                 "neuen Bäumen.[[baekepark]] Die Ofenerdieker Bäke fließt auf rund 230 Metern wieder "
                 "offen statt im Rohr.[[baeke]]"
             )),
@@ -553,6 +588,7 @@ _KAPITEL = (
             ChapterSource("heuschrecken", "v:25/0159"),
             ChapterSource("heidbrook", "v:26/0051"),
             ChapterSource("faellung", "v:25/0030"),
+            _Q_JAHR2025,
             ChapterSource("baekepark", url=_PM_BAEKEPARK, label="Stadt Oldenburg · 16.07.2026",
                           title="Neuer Bäkepark: Grünes Herz für den Fliegerhorst eröffnet"),
             ChapterSource("baeke", "v:22/0110"),
@@ -578,9 +614,9 @@ _KAPITEL = (
                 "Bebauungsplan den Weg frei, dort Geflüchtete unterzubringen.[[rat0914:7]]"
             )),
             ChapterPart("2015 bis 2016: Masterplan", (
-                "Was entstehen soll, wurde im Juni 2015 fünf Tage lang öffentlich beraten; über 1.000 "
-                "Vorschläge kamen zusammen. Am 22.08.2016 beschloss der Rat den "
-                "Masterplan[[masterplan]] mit bis zu 950 Wohnungen und 21,8 Hektar "
+                "Über 1.000 Anregungen kamen per Karte und E-Mail zusammen, im Juni 2015 wurde fünf Tage "
+                "lang öffentlich beraten, was entstehen soll. Am 22.08.2016 beschloss der Rat den "
+                "Masterplan[[masterplan]] mit bis zu 950 Wohnungen und 21,8 Hektar Geschossfläche für "
                 "Gewerbe.[[doku:102]] Inzwischen rechnet die Stadt mit 1.100 Wohnungen.[[verkehr:133]]"
             )),
         ),
@@ -601,8 +637,8 @@ _KAPITEL = (
         fact=("2032", "bis Ende des Jahres läuft das Sanierungsgebiet"),
         parts=(
             ChapterPart("Das Sanierungsgebiet", (
-                "Seit 2019 ist der Kern des Geländes Sanierungsgebiet, rund 78 Hektar.[[sanierung]] Damit "
-                "zahlen Bund und Land einen Teil der Kosten.[[frist]] Der Rat verlängerte die Frist im September 2024 "
+                "Seit 2019 ist der Kern des Geländes Sanierungsgebiet, rund 78 Hektar.[[sanierung]] So heißt im Baurecht ein "
+                "Gebiet, das eine Stadt mit Fördergeld umbaut: Bund und Land zahlen einen Teil der Kosten.[[frist]] Der Rat verlängerte die Frist im September 2024 "
                 "einstimmig[[rat0924:22]] von 2027 auf Ende 2032.[[frist]] Bis Ende 2024 waren rund "
                 "14,5 Mio. € ausgegeben und 6,55 Mio. € Fördergeld abgerufen.[[stand2025:59]] Wer dort ein Grundstück hat, "
                 "zahlt der Stadt einen Ausgleich, wenn der Boden durch die Sanierung wertvoller wird. "
@@ -670,7 +706,7 @@ _FRAGEN = (
         PartyAnswer("SPD", "yes", "Bedarf besteht", 4625, 17),
         PartyAnswer("Grüne", "yes", "Chance nutzen", 4625, 17),
         PartyAnswer("Für Oldenburg", "yes", "bald umsetzen", 4625, 17),
-        PartyAnswer("FDP", "yes", "auch für Feste", 4585, 9),
+        PartyAnswer("FDP", "yes", "auch für Veranstaltungen", 4585, 9),
         PartyAnswer("BSW", "yes", "dafür", 4585, 9),
     )),
     PartyQuestion("2026", "Bebauungsplan erneut beschließen?", "angenommen, 23 Gegenstimmen", (
@@ -694,14 +730,16 @@ _VERSCHIEBUNGEN = (
         ShiftStep("2024-02-06", "geplant im Februar 2024", 2028.5, "Mitte 2028", ksinr=4243, page=8),
         ShiftStep("2025-07-29", "geplant im Juli 2025", 2029.6, "Schuljahr 2029/2030",
                   matter_key="v:25/0491"),
+        ShiftStep("2026-09-03", "geplant im September 2026", 2031.5, "2031", source_url=_PR_BEGH0926),
     )),
     Shift("Kosten der Grundschule", (
         ShiftStep("2019-10-22", "Stand Oktober 2019", 6.4, "6,4 Mio. €", matter_key="v:19/0844"),
         ShiftStep("2020-06-24", "Stand Juni 2020", 7.1, "7,1 Mio. €", matter_key="v:20/0414"),
         ShiftStep("2024-01-26", "Stand Januar 2024", 12.3, "12,3 Mio. €", matter_key="v:24/0036"),
         ShiftStep("2026-02-19", "Stand Februar 2026", 16, "16 Mio. €", matter_key=_M_PLANUNG_SCHULE),
-    ), kind="bars", bar_label="geschätzte Baukosten ohne Sporthalle",
-       note="2026 nennt die Verwaltung den Betrag eine erste Orientierung."),
+    ), kind="bars", bar_label="geschätzte Kosten ohne Sporthalle",
+       note="Die Schätzungen sind unterschiedlich abgegrenzt. Die von 2026 nennt die Verwaltung eine "
+            "erste Orientierung."),
     Shift("Vinylchlorid im Grundwasser", (
         ShiftStep("2025-04-28", "April 2025", 3.2, "3,2", source_url=_PM_GRUNDWASSER),
         ShiftStep("2025-08-13", "August 2025", 1.9, "1,9", source_url=_PM_GRUNDWASSER),
@@ -725,7 +763,7 @@ _HALTUNGEN = (
         "unterstützte sie Grabungen am Schießstand,[[4502:15]] 2026 die größere "
         "Sporthalle.[[4625:17]]")),
     PartyStance("SPD", (
-        "2011 beantragte sie, die Straße im Bebauungsplan zu sichern.[[1628:23]] Den Solarpark lehnte sie im "
+        "2011 beantragte sie, die Trasse der Straße planungsrechtlich zu sichern.[[1628:23]] Den Solarpark lehnte sie im "
         "selben Jahr ab, weil ein Konzept für das ganze Gelände fehle.[[1663:6]] Ein eigenes "
         "Energiekonzept hielt sie 2019 für überflüssig.[[3176:31]] Dem Bebauungsplan "
         "stimmte sie 2020 zu,[[3489:24]] trug 2022 den Baustopp bis zum Urteil mit[[3869:28]] und war "
@@ -854,6 +892,7 @@ THEMENAKTE = Themenakte(
             label="kostet die Entlastungsstraße nach der Schätzung von 2020",
             matter_key="", kind="shares", ksinr=4237, page=30,
             source_note="Protokollnotiz der Verwaltung, Mai 2024",
+            note="Im Haushaltsentwurf 2027 stehen für den Bau insgesamt 19,7 Mio. €.",
             parts=(
                 FigurePart("Land, zugesagt", 9.3, "9,3 Mio. €"),
                 FigurePart("Stadt", 6.8, "6,8 Mio. €"),
@@ -861,7 +900,7 @@ THEMENAKTE = Themenakte(
         ),
         KeyFigure(
             value="36", unit="Mio. €",
-            label="könnten Grundschule und Sporthalle kosten",
+            label="könnten Grundschule und Sporthalle höchstens kosten",
             matter_key=_M_PLANUNG_SCHULE, from_report=True, kind="shares",
             source_note="Erste Orientierung der Verwaltung, Februar 2026",
             parts=(
@@ -871,7 +910,7 @@ THEMENAKTE = Themenakte(
         ),
         KeyFigure(
             value="25,8", unit="Mio. €",
-            label="Fördermittel für das Sanierungsgebiet bis 2032",
+            label="stehen bis 2032 für das Sanierungsgebiet bereit, zwei Drittel von Bund und Land",
             matter_key=_M_KOFI, from_report=True, kind="shares",
             source_note="Kosten- und Finanzierungsübersicht 2024",
             parts=(
@@ -887,7 +926,7 @@ THEMENAKTE = Themenakte(
         Phase("Sanierungsgebiet", matter_key=_M_SANIERUNG, date="2019-06-24"),
         Phase("Plan für die Straße", matter_key=_M_STRASSE, date="2026-04-13",
               status="Im Bau, erste Gebiete bezogen"),
-        Phase("Grundschule", plan="Ziel: Schuljahr 2029/2030"),
+        Phase("Grundschule", plan="Ziel: 2031"),
         Phase("Ende der Sanierung", plan="Ende 2032"),
     ),
     images=(_BILD_TOWER, _BILD_KASINO, _BILD_SHELTER, _BILD_LUFTBILD),
@@ -926,7 +965,7 @@ THEMENAKTE = Themenakte(
             DebatePosition(
                 "Für Oldenburg", "dagegen",
                 "Der Fliegerhorst solle ein Gebiet mit weniger Autos werden, eine neue Straße widerspreche "
-                "dem. Ob es einen Bedarf gibt, sei nicht geprüft."),
+                "dem. Laut einem Gutachten sei sie nicht notwendig."),
         ),
     ),
     beispielfragen=(

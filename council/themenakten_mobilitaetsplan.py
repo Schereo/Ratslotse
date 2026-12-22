@@ -41,6 +41,10 @@ _PM_SRV = (
     "fahrrad-baut-vorsprung-als-verkehrsmittel-nummer-1-aus.html"
 )
 
+_PM_PARKEN = (
+    "https://www.oldenburg.de/metanavigation/presse/pressemitteilung/news/"
+    "parkgebuehren-rat-tritt-auf-die-bremse.html"
+)
 _M_PLAN = "v:23/0211"      # the plan, decided by the council on 26.06.2023
 _M_AUSWAHL = "v:24/0216"   # prioritisation, decided on 27.05.2024
 _M_STAND_2026 = "v:26/0190"
@@ -63,8 +67,8 @@ _COMMONS = "https://commons.wikimedia.org/wiki/File:"
 # of the charging points (slide 11), cut out. The visualisations in the plan itself are only 308
 # pixels wide — too coarse for the stage.
 _BILD_WALLRING = DossierImage(
-    _STAND_FOLIEN_2026, 1, "Foto: Bus, Autos und Radfahrende auf dem Wallring im Herbst",
-    clip=(0.3083, 0.5296, 0.6927, 0.8556), credit="Foto: Stadt Oldenburg", caption="Wallring")
+    _STAND_FOLIEN_2026, 1, "Foto: Bus, Autos und Radfahrende im Herbst, Titelbild des Berichts vom April 2026",
+    clip=(0.3083, 0.5296, 0.6927, 0.8556), credit="Foto: Stadt Oldenburg", caption="Titelbild des Berichts")
 _BILD_KARTE = DossierImage(
     _STAND_FOLIEN_2026, 8,
     "Karte: der Wallring um die Innenstadt, für den das Umgestaltungskonzept erarbeitet wird",
@@ -99,6 +103,9 @@ _BILD_BAHNHOF = DossierImage(
 _Q_FOLIEN_2026 = ChapterSource(
     "folien2026", _M_STAND_2026, document_id=_STAND_FOLIEN_2026,
     title="Stand der Planungen und Umsetzungen, Präsentation")
+# The draft budget for 2027, presented to the Verkehrsausschuss on 14.12.2026.
+_Q_HAUSHALT_2027 = ChapterSource(
+    "haushalt2027", "v:26/0858", document_id=317158, title="Haushaltsentwurf 2027, Verkehr")
 
 _KAPITEL = (
     Chapter(
@@ -118,8 +125,9 @@ _KAPITEL = (
                 "vor.[[plan:102]]"
             )),
             ChapterPart("Was der Plan für das Klima bringt", (
-                "Selbst wenn alle Maßnahmen des Klimaschutzplans umgesetzt werden, halten die "
-                "Gutachter bis 2035 nur 69 % weniger CO₂ als 2018 für realistisch. Auch die ersten "
+                "Selbst wenn alle Maßnahmen des Klimaschutzplans umgesetzt werden, halten dessen "
+                "Gutachter für die ganze Stadt bis 2035 nur 69 % weniger CO₂ als 2018 für "
+                "realistisch, über alle Bereiche und nicht nur im Verkehr. Auch die ersten "
                 "sechs Teilkonzepte reichen nach dem Plan allein nicht aus, um die "
                 "Klimaneutralität 2035 zu erreichen; sie müssen nach und nach durch weitere "
                 "Maßnahmen ergänzt werden.[[plan:89]] Wie viel die Teilkonzepte beitragen, "
@@ -140,14 +148,14 @@ _KAPITEL = (
         key="wege",
         title="Wie Oldenburg unterwegs ist",
         question="Womit legen die Menschen ihre Wege zurück, und was brachte der Plan davor?",
-        fact=("86 %", "der Wege über zehn Kilometer mit dem Auto"),
+        fact=("86 %", "der Wege über zehn Kilometer innerhalb der Stadt mit dem Auto"),
         parts=(
             ChapterPart("Die Befragung von 2023", (
                 "Oldenburg nahm 2023 erstmals an der bundesweiten Befragung „Mobilität in "
                 "Städten“ der TU Dresden teil; 2.026 Menschen aus der Stadt machten mit. "
                 "Das Fahrrad ist danach mit großem Abstand das meistgenutzte Verkehrsmittel "
-                "für Wege in der Stadt. Auf Strecken zwischen fünf und zehn Kilometern wird "
-                "für mehr als die Hälfte der Wege das Auto genutzt, über zehn Kilometer für "
+                "für Wege innerhalb der Stadt. Sind sie fünf bis zehn Kilometer lang, wird für "
+                "mehr als die Hälfte das Auto genutzt, bei mehr als zehn Kilometern für "
                 "86 %. 17,9 % der Haushalte haben kein Auto.[[befragung]] Im Schnitt kommen auf einen "
                 "Haushalt 1,1 Autos und 2,6 Fahrräder.[[vka2025:60]] Die Teilnahme "
                 "kostete die Stadt 84.379,77 € brutto.[[srv]]"
@@ -183,10 +191,13 @@ _KAPITEL = (
         parts=(
             ChapterPart("Der Beschluss von 2023", (
                 "Mit dem Plan nahm der Rat am 26.06.2023 einen Änderungsantrag von Grünen und "
-                "SPD an, bei 17 Gegenstimmen: Die Fahrgasse von Fahrradstraßen soll "
-                "grundsätzlich mindestens 4 Meter breit sein.[[rat2023:26, rat2023:28]] Ein "
-                "weiteres Teilkonzept für Zufußgehende kommt hinzu, und die Folgen für den "
-                "Verkehr in der Innenstadt werden regelmäßig ausgewertet.[[rat2023:29]] Ein neues "
+                "SPD an, bei 17 Gegenstimmen. Danach soll die Fahrgasse von Fahrradstraßen "
+                "mindestens 4 Meter breit sein, wo es die Straßenbreite zulässt. Die Cäcilienbrücke "
+                "für Autos zu sperren, ist nur eine Empfehlung der Gutachter und noch keine "
+                "Entscheidung.[[rat2023:26, rat2023:28]] Die Verwaltung soll am Stadtrand Flächen "
+                "für Park & Ride suchen und kaufen. Ein weiteres Teilkonzept für Zufußgehende kommt "
+                "hinzu, und die Folgen für den Verkehr in der Innenstadt werden regelmäßig "
+                "ausgewertet.[[rat2023:29]] Ein neues "
                 "Gutachten, wie es die CDU beantragt hatte, lehnte der Rat ab.[[rat2023:26]]"
             )),
             ChapterPart("Was Vorrang bekam", (
@@ -231,9 +242,9 @@ _KAPITEL = (
                 "2026:[[folien2026:5]]"
             ), rows=(
                 ("Fliegerhorst", "2023–2027, Teilstücke fertig, verzögert", "folien2026:5"),
-                ("Hatten-Sandkrug", "2024–2028, verzögert", "folien2026:5"),
+                ("Hatten-Sandkrug", "2024–2028, verzögert, zunächst ohne den Abschnitt in Hatten", "folien2026:5"),
                 ("Wahnbek", "2024–2028, verzögert", "folien2026:5"),
-                ("Bad Zwischenahn", "2025–2028", "folien2026:5"),
+                ("Bad Zwischenahn", "2025–2028, verzögert", "folien2026:5"),
                 ("Tungeln-Wardenburg", "2026–2028", "folien2026:5"),
                 ("Ofen", "2027–2029", "folien2026:5"),
                 ("Petersfehn, Friedrichsfehn, Edewecht", "ab 2029", "folien2026:5"),
@@ -243,7 +254,8 @@ _KAPITEL = (
                 "fertig.[[stand2025]] Für die Routen nach Hatten-Sandkrug, Wahnbek und Bad "
                 "Zwischenahn sollten 2026 die Planungsaufträge vergeben werden; bei allen drei "
                 "zeichnete sich eine Verzögerung um mindestens ein Jahr ab.[[stand2026]] Der "
-                "Auftrag für Wahnbek und Bad Zwischenahn ist vergeben und deutlich billiger als "
+                "Planungsauftrag für die Fahrradstraßen auf den Routen nach Wahnbek und Bad "
+                "Zwischenahn ist inzwischen vergeben und deutlich billiger als "
                 "angenommen.[[wallring]]"
             )),
         ),
@@ -275,9 +287,11 @@ _KAPITEL = (
             )),
             ChapterPart("Stand am Wallring", (
                 "Das Umgestaltungskonzept wurde 2026 beauftragt. Es wird teurer als geschätzt; "
-                "die Verwaltung hat dafür 104.525,16 € zusätzlich beantragt, gedeckt aus dem "
-                "Ansatz für die Premiumrouten.[[wallring]] Das Projekt zieht sich nach Auskunft "
-                "vom Februar 2025 über etwa zehn Jahre; vorher müssen eine Tiefgarage und der "
+                "der Rat bewilligte dafür am 21.12.2026 weitere 104.525,16 €, gedeckt aus dem "
+                "Ansatz für die Premiumrouten. Das Protokoll steht noch aus.[[wallring]] Ab Ende "
+                "2027 sollen die Ausführungsplanungen für den Stautorkreisel und den Lappan "
+                "beauftragt werden.[[haushalt2027:4]] Das Projekt dauert nach Auskunft "
+                "vom Februar 2025 etwa zehn Jahre; vorher müssen eine Tiefgarage und der "
                 "Bereich Stautor saniert werden.[[ausschuss2025:8]]"
             )),
             ChapterPart("Die Straße Damm", (
@@ -285,7 +299,8 @@ _KAPITEL = (
                 "mit weniger Konflikten, mehr Sicherheit und mehr Aufenthaltsqualität. Bis zum "
                 "Frühjahr 2026 konnte die Verwaltung wegen personeller Engpässe nicht damit "
                 "beginnen.[[folien2026:10]] Nach ihrer Auskunft vom Oktober 2026 soll die Planung "
-                "voraussichtlich 2027 beauftragt werden.[[rat2026:5]]"
+                "voraussichtlich 2027 beauftragt werden.[[rat2026:5]] Im Haushaltsentwurf 2027 "
+                "stehen dafür 210.000 €.[[haushalt2027:4]]"
             )),
         ),
         sources=(
@@ -294,6 +309,7 @@ _KAPITEL = (
             ChapterSource("ausschuss2025", ksinr=4403, title="Mobilitätsplan, Stand der Planungen und Umsetzungen"),
             _Q_FOLIEN_2026,
             ChapterSource("rat2026", ksinr=4708, title="Einwohnerfragestunde"),
+            _Q_HAUSHALT_2027,
         ),
     ),
     Chapter(
@@ -305,7 +321,9 @@ _KAPITEL = (
             ChapterPart("Ladepunkte", (
                 "Der Plan rechnet für 2030 mit einem Bedarf von 2.034 Ladepunkten, die "
                 "öffentlich oder etwa auf Supermarktparkplätzen zugänglich sind.[[plan:61]] Im "
-                "Herbst 2022 gab es an den Straßen 108 normale und 31 schnelle.[[plan:68]] Die Stadt will Standorte "
+                "Herbst 2022 gab es 108 normale und 31 schnelle öffentliche Ladepunkte.[[plan:68]] "
+                "Zusammen mit denen etwa auf Supermarktparkplätzen waren es 2026 rund "
+                "340.[[folien2026:11]] Die Stadt will Standorte "
                 "ausschreiben und strebt 20 neue Ladepunkte je Quartal an; die erste "
                 "Ausschreibung war für das dritte Quartal 2026 angekündigt.[[stand2026]]"
             )),
@@ -325,12 +343,22 @@ _KAPITEL = (
                 "weitere waren für 2026 nicht geplant.[[stand2026]] Die im Februar 2023 "
                 "beschlossene Änderung der Parkgebühren ist ausdrücklich nicht Teil des "
                 "Plans.[[beschluss]] In der Innenstadt sollten sie bis 2027 in fünf Stufen "
-                "steigen,[[rat2023p:32]] die Erhöhung für 2025 wurde ausgesetzt.[[vka2025:39]]"
+                "steigen.[[rat2023p:32]] Die für 2025 geplante Stufe setzte der Rat bis auf Weiteres "
+                "aus.[[pm2024]] Die Verwaltung schlägt für 2027 vor, die Stufen wieder "
+                "anzuwenden; darüber könnte der Rat im Frühjahr 2027 entscheiden.[[sparkonzept:44]] "
+                "Davon getrennt beschloss er am 21.12.2026 höhere Gebühren, weil auf einem Teil "
+                "der Parkplätze ab 2027 Umsatzsteuer anfällt. Das Protokoll steht noch "
+                "aus.[[umsatzsteuer]]"
             )),
         ),
         sources=(
-            _Q_PLAN, _Q_STAND_2026, _Q_FOLIEN_2026, _Q_BESCHLUSS, _Q_VKA2025,
+            _Q_PLAN, _Q_STAND_2026, _Q_FOLIEN_2026, _Q_BESCHLUSS,
             ChapterSource("rat2023p", ksinr=4073, title="Parkgebühren, Beschluss"),
+            ChapterSource("pm2024", url=_PM_PARKEN, label="Stadt Oldenburg · 26.11.2024",
+                          title="Parkgebühren: Rat tritt auf die Bremse"),
+            ChapterSource("sparkonzept", "v:26/0835", document_id=316684,
+                          title="Haushaltssicherungskonzept 2027 bis 2030"),
+            ChapterSource("umsatzsteuer", "v:26/0971"),
         ),
     ),
     Chapter(
@@ -342,11 +370,14 @@ _KAPITEL = (
             ChapterPart("Park & Ride", (
                 "Sechs Plätze mit rund 1.400 Stellplätzen gibt es in der Stadt.[[plan:71]] Die "
                 "an der A 28 waren bei der Zählung für den Plan nur zu 36 % belegt.[[plan:72]] Am "
-                "meisten bringt Park & Ride nach dem Plan weit vor der Stadtgrenze.[[plan:73]] "
+                "meisten bringt Park & Ride nach dem Plan weit vor der Stadtgrenze.[[plan:73]] Mit "
+                "Hatten, Wardenburg und dem Landkreis wirbt die Stadt beim Land um Hilfe für zwei "
+                "Pilotprojekte in den beiden Gemeinden.[[pilot]] "
                 "Einen Antrag der FDP auf ein eigenes Konzept lehnte der Rat im Februar 2026 "
                 "ab.[[rat2026b:19]] Im August 2026 beschloss er auf Antrag der SPD, die "
                 "bestehenden Plätze auszuschildern, unter der Autobahn zu beleuchten und besser zu "
-                "bewerben.[[rat2026c:18]]"
+                "bewerben.[[rat2026c:18]] Vier Plätze hat ein Büro untersucht; erste Arbeiten für "
+                "29.277,93 € sind beauftragt.[[pr2026:1, pr2026:2]]"
             )),
             ChapterPart("Bike & Ride und Bahn", (
                 "An fünf Bushaltestellen am Fliegerhorst und an der Alexanderstraße stehen seit "
@@ -365,6 +396,9 @@ _KAPITEL = (
             _Q_PLAN,
             ChapterSource("rat2026b", ksinr=4625, title="P+R-Konzept, Antrag der FDP-Fraktion"),
             ChapterSource("rat2026c", ksinr=4702, title="P+R-Standorte, Antrag der SPD-Fraktion"),
+            ChapterSource("pilot", "v:26/0624"),
+            ChapterSource("pr2026", "v:26/0948", document_id=316846,
+                          title="Evaluierung und Attraktivierung Park+Ride"),
             _Q_FOLIEN_2026,
             _Q_STAND_2026,
         ),
@@ -373,19 +407,21 @@ _KAPITEL = (
         key="umsetzung",
         title="Kosten, Personal und Kontrolle",
         question="Was kostet der Plan, warum dauert manches länger, und wer prüft den Fortschritt?",
-        fact=("rund 50", "Maßnahmen im Sommer 2026 in Arbeit"),
+        fact=("rund 50", "Maßnahmen bearbeitete der Fachdienst Mobilität im Sommer 2026"),
         parts=(
             ChapterPart("Was es kostet", (
                 "Die Kosten der Umsetzung werden je Maßnahme berechnet, wenn sie geplant "
                 "wird.[[beschluss]] Für 2026 standen unter anderem 200.000 € für das Konzept "
                 "zum Wallring, 200.000 € für die Planung der Premiumrouten, 230.000 € für "
                 "Carsharing und Mobilitätsstationen und 300.000 € für die Umsetzung von "
-                "Maßnahmen im Haushalt.[[stand2026]]"
+                "Maßnahmen im Haushalt.[[stand2026]] Der Entwurf für 2027 sieht 210.000 € für die "
+                "Straße Damm, 200.000 € für die Premiumrouten und 100.000 € für Carsharing und "
+                "Mobilitätsstationen vor; beschlossen ist er noch nicht.[[haushalt2027:4]]"
             )),
             ChapterPart("Personal", (
                 "Für zusätzliches Personal hatte der Rat Mittel in den Haushalt 2024 "
                 "eingestellt; Anfang 2025 liefen Besetzungsverfahren für fünf "
-                "Ingenieurstellen.[[stellen2025]] 2025 wurden drei Stellen besetzt: für "
+                "Ingenieurstellen, drei zusätzliche und zwei frei gewordene.[[stellen2025]] 2025 wurden drei Stellen besetzt: für "
                 "Elektromobilität, für das Projekt Wallring und für die Koordinierung der "
                 "baulichen Umsetzung.[[stand2026]] Der Fachdienst Mobilität bearbeitete im "
                 "Sommer 2026 rund 50 einzelne Maßnahmen.[[ressourcen]]"
@@ -403,6 +439,7 @@ _KAPITEL = (
         sources=(
             _Q_BESCHLUSS,
             _Q_STAND_2026,
+            _Q_HAUSHALT_2027,
             ChapterSource("stellen2025", "v:25/0110"),
             ChapterSource("ressourcen", "v:26/0625"),
             _Q_AUSWAHL,
@@ -433,9 +470,9 @@ _FRAGEN = (
         PartyAnswer("CDU", "no", "nicht zu Ende gedacht", 4089, 24),
         PartyAnswer("Die Linke", "no", "sozial nicht ausgewogen", 4089, 25),
         PartyAnswer("AfD", "no", "macht Autofahren unattraktiv", 4089, 24),
-        PartyAnswer("Piraten", "partly", "erst Alternativen schaffen", 4089, 26),
+        PartyAnswer("Piraten", "no", "erst Alternativen schaffen", 4089, 26),
     )),
-    PartyQuestion("2024", "Diese 70 Maßnahmen bis 2030?", "beschlossen, bei 11 Gegenstimmen", (
+    PartyQuestion("2024", "Rund 70 Maßnahmen bis 2030 beginnen?", "beschlossen, bei 11 Gegenstimmen", (
         PartyAnswer("Grüne", "yes", "aber zu langsam", 4294, 6),
         PartyAnswer("SPD", "yes", "wichtig fürs Klima", 4294, 6),
         PartyAnswer("Volt", "partly", "Park & Ride fehlt", 4294, 6),
@@ -467,20 +504,21 @@ _HALTUNGEN = (
         "2023 den Auftakt der Verkehrswende[[4089:25]] und verlangte mehr Fortschritt für Busse "
         "und Park & Ride.[[4102:23]] 2024 stimmte sie für die Auswahl.[[4294:6]] Den Antrag der "
         "FDP zu Park & Ride lehnte sie im Februar 2026 ab, weil die Verwaltung schon daran "
-        "arbeite;[[4625:18]] im August setzte sie durch, dass die bestehenden Plätze "
-        "ausgeschildert, beleuchtet und beworben werden.[[4702:18]]")),
+        "arbeite;[[4625:18]] im August setzte sie den Auftrag durch, die bestehenden Plätze "
+        "auszuschildern, zu bewerben und unter der Autobahn zu beleuchten.[[4702:18]]")),
     PartyStance("CDU", (
         "2021 hielt sie einen neuen Plan für notwendig.[[3705:19]] Dem fertigen fehlten ihr 2023 "
         "solide Grundlagen, er sei nicht zu Ende gedacht.[[4089:24]] Deshalb lehnte sie auch die "
-        "Schwerpunkte[[4102:22]] und 2024 die Auswahl ab: Ohne Alternative bleibe das Auto das "
-        "wichtigste Verkehrsmittel der Region.[[4294:6]] Für Park & Ride wirbt sie seit Langem; die heutigen "
+        "Schwerpunkte[[4102:22]] und 2024 die Auswahl ab. Solange es keine Alternative gebe, "
+        "bleibe das Auto das wichtigste Verkehrsmittel der Region.[[4294:6]] Für Park & Ride wirbt sie seit Langem; die heutigen "
         "Plätze lägen falsch.[[4625:18]]")),
     PartyStance("FDP", (
-        "Im Verkehrsausschuss unterstützte die Gruppe FDP/Volt 2021 den Auftrag für einen neuen "
-        "Plan.[[3692:5]] Beim Beschluss 2023 stimmte der Redner der FDP dagegen, weil die "
+        "Im Verkehrsausschuss sprach sich die FDP 2021 dafür aus, über den Auftrag für einen neuen "
+        "Plan zu entscheiden.[[3692:5]] Beim Beschluss 2023 stimmte der Redner der FDP dagegen, weil die "
         "Parkgebühren vorab geändert wurden.[[4089:23]] Den Schwerpunkten vom November 2023 "
-        "stimmte die Gruppe mit Bedenken zu.[[4102:23]] 2026 beantragte die FDP ein eigenes "
-        "Konzept für Park & Ride.[[4625:18]]")),
+        "stimmte die Gruppe FDP/Volt mit Bedenken zu.[[4102:23]] Ende 2025 beantragte die FDP ein "
+        "eigenes Konzept für Park & Ride,[[4625:17, 4625:18]] der Rat lehnte es im Februar 2026 "
+        "ab.[[4625:19]]")),
     PartyStance("Volt", (
         "2023 stimmte Volt zu und sah im Plan einen Einstieg in die Verkehrswende.[[4089:23]] "
         "2024 fehlte Volt der Vorrang für Park & Ride.[[4294:6]] 2026 unterstützte Volt deshalb "
@@ -528,7 +566,7 @@ THEMENAKTE = Themenakte(
     public_summary=(
         "Der Mobilitätsplan Oldenburg 2030 legt fest, wie sich der Verkehr in der Stadt "
         "entwickeln soll. Der Rat hat ihn im Juni 2023 mit sechs Teilkonzepten beschlossen und "
-        "im Mai 2024 die Maßnahmen ausgewählt, die bis 2030 begonnen werden.",
+        "im Mai 2024 die Maßnahmen ausgewählt, die bis 2030 begonnen werden sollen.",
     ),
     public_blocks=(
         TextBlock(
@@ -566,7 +604,7 @@ THEMENAKTE = Themenakte(
         Fact("Zeithorizont", "bis 2030", _M_PLAN),
         Fact("Vorgänger", "Strategieplan Mobilität und Verkehr 2025", _M_PLAN),
         Fact("Federführung", "Amt für Klimaschutz und Mobilität, Fachdienst Mobilität", "v:26/0625"),
-        Fact("Teilkonzepte", "sechs beschlossen, weitere in Arbeit", "v:23/0562"),
+        Fact("Teilkonzepte", "sechs beschlossen, weitere geplant", "v:23/0562"),
         Fact("Maßnahmen", "rund 70 ausgewählt, aus mehr als 250 Vorschlägen", _M_AUSWAHL),
         Fact("Bericht", "mindestens einmal im Jahr im Verkehrsausschuss", _M_AUSWAHL),
     ),

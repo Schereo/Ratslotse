@@ -666,6 +666,29 @@ class WortbeitraegeMixin(StoreBasis):
                 n += 1
             return n
 
+    def speeches_containing(self, ksinr: int, top_number: str, speaker: str, part: str) -> list[dict]:
+        """The speeches of one speaker at one agenda item whose summary
+        contains ``part`` word for word."""
+        return [dict(r) for r in self._conn.execute(
+            "SELECT id, speaker, party, top, text, answer FROM council_speeches "
+            "WHERE ksinr = ? AND top LIKE ? AND speaker LIKE ? AND instr(text, ?) > 0",
+            (ksinr, f"{top_number} %", f"%{speaker}%", part))]
+
+    def correct_speech(self, speech: dict, text: str) -> None:
+        """Give a speech (row of ``speeches_containing``) a new summary, with
+        its search row. The vector is dropped; ``embeddings.
+        embed_wortbeitraege_missing`` computes it anew."""
+        content = " ".join(x for x in (speech["speaker"], speech["party"], speech["top"],
+                                       text, speech["answer"]) if x)
+        with self._conn:
+            self._conn.execute("UPDATE council_speeches SET text = ? WHERE id = ?",
+                               (text, speech["id"]))
+            self._conn.execute(
+                "UPDATE council_speeches_fts SET content = REPLACE(?, 'ß', 'ss') WHERE rowid = ?",
+                (content, speech["id"]))
+            self._conn.execute("DELETE FROM council_speeches_embeddings WHERE contribution_id = ?",
+                               (speech["id"],))
+
     def protocol_raw_text(self, ksinr: int) -> str | None:
         row = self._conn.execute(
             "SELECT raw_text FROM council_protocols WHERE ksinr = ?", (ksinr,)).fetchone()

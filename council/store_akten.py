@@ -485,6 +485,14 @@ class AktenMixin(StoreBasis):
             )
         }
 
+    def matter_ids_by_key(self, keys: list[str]) -> dict[str, int]:
+        """Base files by their key (``v:26/0835``)."""
+        if not keys:
+            return {}
+        ph = ",".join("?" * len(keys))
+        return {str(r["key"]): int(r["id"]) for r in self._conn.execute(
+            f"SELECT key, id FROM council_matters WHERE key IN ({ph})", keys)}
+
     def public_open_matter_entries(self, matter_ids: list[int]) -> dict[int, dict]:
         """Public open template metadata for matters without a protocolled decision.
 

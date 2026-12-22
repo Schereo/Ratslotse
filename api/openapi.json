@@ -39240,6 +39240,25 @@
         "title": "PrefacePlan",
         "type": "object"
       },
+      "PreviewImage": {
+        "description": "A picture of the page itself for the link card; ``url`` is a path.",
+        "properties": {
+          "alt": {
+            "title": "Alt",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "alt"
+        ],
+        "title": "PreviewImage",
+        "type": "object"
+      },
       "PreviousFaction": {
         "properties": {
           "amendments_accepted": {
@@ -45417,6 +45436,9 @@
             "title": "Description",
             "type": "string"
           },
+          "image": {
+            "$ref": "#/components/schemas/PreviewImage"
+          },
           "page_description": {
             "title": "Page Description",
             "type": "string"
@@ -47612,7 +47634,7 @@
             ]
           },
           "fraktionen": {
-            "description": "„Wer wofür stand“: the parties and groups across all debates of the\nreading register (``debatten``, ``von``–``bis`` as years), and the\ncouncil's questions they answered (``fragen``; empty where none are\ncurated).",
+            "description": "„Wer wofür stand“: the parties and groups across all debates of the\nreading register (``debatten``, ``von``–``bis`` as years), and the\ncouncil's questions they answered (``fragen``; empty where none are\ncurated). ``vor_neuem_rat``: every debate was held before the current\ncouncil took office.",
             "properties": {
               "bis": {
                 "title": "Bis",
@@ -47639,12 +47661,17 @@
               "von": {
                 "title": "Von",
                 "type": "string"
+              },
+              "vor_neuem_rat": {
+                "title": "Vor Neuem Rat",
+                "type": "boolean"
               }
             },
             "required": [
               "debatten",
               "von",
               "bis",
+              "vor_neuem_rat",
               "fragen",
               "gruppen"
             ],
@@ -49063,7 +49090,7 @@
         "type": "object"
       },
       "ThemenakteParteien": {
-        "description": "„Wer wofür stand“: the parties and groups across all debates of the\nreading register (``debatten``, ``von``–``bis`` as years), and the\ncouncil's questions they answered (``fragen``; empty where none are\ncurated).",
+        "description": "„Wer wofür stand“: the parties and groups across all debates of the\nreading register (``debatten``, ``von``–``bis`` as years), and the\ncouncil's questions they answered (``fragen``; empty where none are\ncurated). ``vor_neuem_rat``: every debate was held before the current\ncouncil took office.",
         "properties": {
           "bis": {
             "title": "Bis",
@@ -49090,12 +49117,17 @@
           "von": {
             "title": "Von",
             "type": "string"
+          },
+          "vor_neuem_rat": {
+            "title": "Vor Neuem Rat",
+            "type": "boolean"
           }
         },
         "required": [
           "debatten",
           "von",
           "bis",
+          "vor_neuem_rat",
           "fragen",
           "gruppen"
         ],

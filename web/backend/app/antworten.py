@@ -5385,10 +5385,12 @@ class ThemenakteParteien(TypedDict):
     """„Wer wofür stand“: the parties and groups across all debates of the
     reading register (``debatten``, ``von``–``bis`` as years), and the
     council's questions they answered (``fragen``; empty where none are
-    curated)."""
+    curated). ``vor_neuem_rat``: every debate was held before the current
+    council took office."""
     debatten: int
     von: str
     bis: str
+    vor_neuem_rat: bool
     fragen: list[ThemenakteParteiFrage]
     gruppen: list[ThemenaktePartei]
 
@@ -7458,9 +7460,17 @@ class PeopleDirectory(TypedDict):
     people: Any
 
 
+class PreviewImage(TypedDict):
+    """A picture of the page itself for the link card; ``url`` is a path."""
+    url: str
+    alt: str
+
+
 class SharePreview(TypedDict):
     """Public link preview with a separate search title and optional search description."""
     description: str
+    #: Only pages with a picture of their own; the rest get the site's card.
+    image: NotRequired[PreviewImage]
     #: Search metadata may differ from messenger previews.
     page_description: NotRequired[str]
     page_title: str

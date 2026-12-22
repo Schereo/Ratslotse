@@ -19,8 +19,11 @@ Read at the sources and worth knowing before changing anything here:
   buffer for risks. The planned costs are the 249 Mio. € of 2019.
 - 832 beds is the number of the plan in 2014 and 2020; the template of 2025
   says "more than 800".
-- The results of the sessions of 02., 08., 10. and 21.12.2026 (questions of
-  the FDP, plan for 2027, title of university hospital) were not in the data.
+- On 22.10.2018 the council voted on the statute (casting vote, instructions),
+  not on the second board member: that was decided in the session before.
+- The minutes of the sessions of 02., 08., 10. and 21.12.2026 were not out on
+  22.12.2026. That the council passed the motion of 07.12.2026 on to the
+  finance committee is from the recording of the session.
 
 Left out on purpose: the murders by a former nurse. The council's papers
 mention them once, in passing; the page is about the hospital as the city's
@@ -87,11 +90,13 @@ _D_ANFRAGE = 316510
 _D_ANTWORTEN = 316942  # answers of hospital and city, 02.12.2026
 _D_BUERGSCHAFTEN = 316943
 _D_MEDITECH = 313655
+_D_ZUKUNFT = 317906  # motion of the group Zukunft Oldenburg, version of 18.12.2026
 
 #: Attachments of templates outside this dossier.
 _PROGRAMM_2021 = ris.file_url(224267) + "#page=18"
 _PROGRAMM_2022 = ris.file_url(241228) + "#page=16"
 _QUARTAL_2025 = ris.file_url(304363) + "#page=4"
+_ANTWORTEN = ris.file_url(_D_ANTWORTEN)
 
 # Sources several chapters cite.
 _Q_NEUBAU = ChapterSource("neubau", _M_NEUBAU)
@@ -106,7 +111,8 @@ _Q_SATZUNG = ChapterSource("satzung", _M_UNI, document_id=_D_SATZUNG,
 _Q_FAQ = ChapterSource("faq", _M_AOER, document_id=_D_FAQ, title="Fragen und Antworten zur Rechtsform, 2016")
 _Q_ABSICHERUNG = ChapterSource("absicherung", _M_ABSICHERUNG)
 _Q_KLIMA = ChapterSource("klima", _M_KLIMA)
-_Q_RAT2018 = ChapterSource("rat2018", ksinr=2920, title="Zweiter Vorstand, Debatte im Rat")
+_Q_RAT2018 = ChapterSource("rat2018", ksinr=2920, title="Neue Satzung in der Krise, Debatte im Rat")
+_Q_RAT2022 = ChapterSource("rat2022", ksinr=3879, title="Bürgschaft für den Neubau, Debatte und Beschluss im Rat")
 
 # The freely licensed photo is listed in council/themenbilder/QUELLEN.md.
 _BILD_BAUSTELLE = DossierImage(
@@ -158,7 +164,8 @@ _KAPITEL = (
             )),
             ChapterPart("Vom Beschluss bis zur Eröffnung", (
                 "Im Februar 2026 lagen die Neubauten nach Angaben der Stadt im Zeit- und "
-                "Kostenrahmen.[[haushalt2026]] 2027 sollen sie in Betrieb gehen.[[klima]]"
+                "Kostenrahmen.[[haushalt2026]] Im März 2027 sollen sie fertig sein[[bilanz]] und im Lauf des "
+                "Jahres in Betrieb gehen.[[klima]]"
             ), rows=(
                 ("24.02.2020", "Rat sichert den Eigenanteil zu", "neubau"),
                 ("27.06.2022", "Rat bürgt für den Kredit", "buergschaft"),
@@ -179,19 +186,20 @@ _KAPITEL = (
         fact=("228 Mio. €", "erwartet das Klinikum vom Land"),
         parts=(
             ChapterPart("Von 249 auf 346 Millionen", (
-                "2019 wurden die Kosten auf 249 Mio. € geschätzt.[[neubau]] Für die Finanzierung kamen 2022 "
-                "44 Mio. € für steigende Baupreise und 53 Mio. € als Puffer für Risiken dazu, zusammen "
-                "346 Mio. €.[[buergschaft]]"
+                "2019 wurden die Kosten auf 249 Mio. € geschätzt. Aufschläge von 82 Mio. € für Baupreise und "
+                "Risiken waren schon damals genannt, aber nicht eingerechnet.[[neubau]] Für die Finanzierung "
+                "kamen 2022 44 Mio. € für steigende Baupreise und 53 Mio. € als Puffer für Risiken dazu, "
+                "zusammen 346 Mio. €.[[buergschaft]]"
             )),
             ChapterPart("Was das Land gibt", (
                 "Für Investitionen in Krankenhäuser ist das Land zuständig, sein Geld reicht aber bei weitem "
                 "nicht aus.[[neubau]] 2022 hatte es 167,5 Mio. € zugesagt.[[buergschaft]] Inzwischen rechnet "
-                "das Klinikum mit 228 Mio. €. Bescheide lagen Ende 2026 über 163 Mio. € vor. Für den Rest "
-                "steht die Stadt ein, bis die Bescheide da sind.[[antworten:4]]"
+                "das Klinikum mit 228 Mio. €. Bescheide lagen Ende 2026 über 163 Mio. € vor. Bis die "
+                "restlichen da sind, steht die Stadt noch für 60,5 Mio. € ein.[[antworten:4]]"
             )),
             ChapterPart("Wie der Neubau finanziert ist", (
-                "Den Kredit nahm das Klinikum 2022 bei drei Banken auf. Ab 2027 kostet er rund 6,9 Mio. € im "
-                "Jahr und läuft bis 2052.[[buergschaft]]"
+                "Für den Kredit bürgt die Stadt seit 2022 gegenüber drei Banken, bis 2052.[[rat2022:12]] Ab "
+                "2027 kostet er knapp 7 Mio. € im Jahr.[[rat2022:9]]"
             ), rows=(
                 ("Land, 2022 zugesagt", "167,5 Mio. €", "buergschaft"),
                 ("Kredit des Klinikums", "116,5 Mio. €", "buergschaft"),
@@ -199,7 +207,7 @@ _KAPITEL = (
                 ("2022 noch offen", "52,8 Mio. €", "buergschaft"),
             )),
         ),
-        sources=(_Q_NEUBAU, _Q_BUERGSCHAFT, _Q_ANTWORTEN),
+        sources=(_Q_NEUBAU, _Q_BUERGSCHAFT, _Q_ANTWORTEN, _Q_RAT2022),
     ),
     Chapter(
         key="defizit",
@@ -217,12 +225,13 @@ _KAPITEL = (
                 "Kosten für Personal und Material stiegen ebenfalls, 2024 stärker als geplant.[[mittel2024]] "
                 "2023 fehlte außerdem Geld des Landes für den Betrieb der Universitätsmedizin.[[mittel2023]] Im "
                 "Oktober 2026 endete ein befristeter Zuschlag auf alle Rechnungen, und ein Bundesgesetz vom Juli "
-                "2026 begrenzt von 2027 an die Einnahmen der Krankenhäuser.[[antworten:2]] Beides zusammen kostet das "
-                "Klinikum 2027 nach eigener Schätzung rund 18 Mio. €.[[antworten:3]]"
+                "2026 begrenzt von 2027 an die Einnahmen der Krankenhäuser.[[antworten:2]] Allein das Gesetz kostet das "
+                "Klinikum 2027 nach eigener Schätzung rund 10 Mio. €. Den fehlenden Zuschlag hatte es zuletzt "
+                "mit rund 8 Mio. € angesetzt.[[antworten:3]]"
             )),
             ChapterPart("Das Ergebnis im laufenden Betrieb", (
-                "Ohne Zinsen und Abschreibungen, also ohne die Kosten für Gebäude und Geräte, sah es so aus. Für "
-                "2028 war hier wieder ein Plus geplant; daraus wird nichts.[[antworten:4]]"
+                "Rechnet man ohne Zinsen und Abschreibungen, also ohne die Kosten für Gebäude und Geräte, fällt der "
+                "Verlust kleiner aus. Das für 2028 geplante Plus wird nicht erreicht.[[antworten:4]]"
             ), rows=(
                 ("2019", "−10,4 Mio. €", "antworten:8"),
                 ("2021", "+1,4 Mio. €", "antworten:8"),
@@ -247,18 +256,23 @@ _KAPITEL = (
             ChapterPart("Von Krediten zu Zuschüssen", (
                 "Bis 2019 gab die Stadt nur Kredite und Bürgschaften.[[afb2019:17]] 2020 verzichtete sie "
                 "erstmals auf die Rückzahlung und wandelte 15 Mio. € in Eigenkapital um.[[absicherung]] Bis 2024 kam "
-                "jedes Jahr weiteres Eigenkapital dazu.[[anfrage:1]] Seit 2025 gleicht die Stadt den Verlust des "
+                "jedes Jahr weiteres Eigenkapital dazu, 2024 waren es 28,5 Mio. €.[[plan2021, plan2022, mittel2023, mittel2024]] Seit 2025 gleicht die Stadt den Verlust des "
                 "Jahres direkt aus.[[antworten:1]]"
             )),
             ChapterPart("Warum nur die Stadt zahlt", (
-                "Das Klinikum gehört allein der Stadt.[[betrauung]] 70 Prozent der Patientinnen und "
-                "Patienten kommen aber aus dem Umland, das sich nicht beteiligt.[[rat2022:9]] Eine Klage gegen das "
+                "Das Klinikum gehört allein der Stadt.[[betrauung]] Rund 70 Prozent der Patientinnen und "
+                "Patienten kamen nach Angaben des damaligen Oberbürgermeisters 2022 aus dem Umland, das nicht "
+                "mitzahlt.[[rat2022:9]] Eine Klage gegen das "
                 "Land wegen zu geringer Förderung ließ der Finanzausschuss 2024 nicht prüfen; die CDU hatte das "
                 "beantragt.[[afb2024:17]]"
             )),
             ChapterPart("Was in den nächsten Jahren geplant ist", (
-                "Für 2027 hat die Stadt 35 Mio. € in ihren Haushaltsentwurf geschrieben. Zwischen Ende "
-                "2025 und Ende 2026 stieg der erwartete Bedarf des Klinikums für jedes Jahr.[[antworten:2]]"
+                "Für 2027 stehen 35 Mio. € im Entwurf für den Haushalt der Stadt.[[antworten:2]] Der Rat "
+                "entscheidet Anfang 2027 darüber.[[entwurf2027]] Die Gruppe Zukunft Oldenburg beantragte im Dezember 2026 "
+                "einen Bericht bis Ende März 2027 und ein Urteil von unabhängigen Fachleuten.[[zukunft]] Der Rat gab "
+                "den Antrag am 21.12.2026 in den Finanzausschuss, dort geht es im Februar 2027 weiter; das Protokoll "
+                "steht noch aus. Die Tabelle zeigt, womit das Klinikum selbst rechnet: Ende 2026 war es für jedes "
+                "Jahr mehr als Ende 2025.[[antworten:2]]"
             ), rows=(
                 ("2027", "34,2 statt 27,8 Mio. €", "antworten:2"),
                 ("2028", "33,2 statt 25,3 Mio. €", "antworten:2"),
@@ -269,10 +283,19 @@ _KAPITEL = (
         sources=(
             _Q_ANTWORTEN, _Q_ABSICHERUNG,
             ChapterSource("afb2019", ksinr=3222, title="Fragen zum Vorstand des Klinikums, Ausschuss"),
-            ChapterSource("anfrage", _M_FINANZLAGE, document_id=_D_ANFRAGE, title="Anfrage der FDP zur Finanzlage, 2026"),
+            ChapterSource("plan2021", url=_PROGRAMM_2021, label="Haushaltsplan 2021, Investitionen, S. 18",
+                          title="Kapital für das Klinikum 2021"),
+            ChapterSource("plan2022", url=_PROGRAMM_2022, label="Haushaltsplan 2022, Investitionen, S. 16",
+                          title="Kapital für das Klinikum 2022"),
+            ChapterSource("mittel2023", _M_2023),
+            ChapterSource("mittel2024", _M_2024),
             ChapterSource("betrauung", _M_BETRAUUNG),
-            ChapterSource("rat2022", ksinr=3879, title="Bürgschaft für den Neubau, Debatte im Rat"),
+            _Q_RAT2022,
             ChapterSource("afb2024", ksinr=4308, title="Klage gegen das Land prüfen, abgelehnt"),
+            ChapterSource("zukunft", url=ris.file_url(_D_ZUKUNFT), label="Gruppe Zukunft Oldenburg · 18.12.2026",
+                          title="Bericht zur Lage und unabhängige Bewertung, Antrag"),
+            ChapterSource("entwurf2027", url=_PM_2027, label="Stadt Oldenburg · 23.11.2026",
+                          title="Haushaltsentwurf 2027: Oldenburg spannt den Schutzschirm"),
         ),
     ),
     Chapter(
@@ -285,18 +308,20 @@ _KAPITEL = (
                 "Seit Ende der 2010er Jahre verlangen alle Banken, dass die Stadt für die Kredite des Klinikums "
                 "bürgt.[[antworten:6]] Am 30.09.2026 bürgte sie für 161,2 Mio. €.[[bestand:1]] Dazu kommt ein "
                 "eigener Kreditrahmen von 40 Mio. €, den der Rat im September 2026 bis Ende 2029 "
-                "verlängerte.[[rahmen]] Seit 2021 ist die Haftung um 144,5 Mio. € gewachsen, vor allem durch den "
-                "Neubau.[[antworten:5]]"
+                "verlängerte.[[rahmen]] Ende November nutzte das Klinikum davon 6 Mio. €, für 2027 rechnet es mit "
+                "rund 25 Mio. €. Seit 2021 ist die Haftung um 144,5 Mio. € gewachsen, vor allem durch den "
+                "Neubau.[[antworten:5]] Nicht mitgezählt sind die 60,5 Mio. €, für die sie einsteht, bis die "
+                "restlichen Bescheide des Landes da sind.[[antworten:4, antworten:6]]"
             )),
             ChapterPart("Wie sicher das Klinikum ist", (
                 "Der Wirtschaftsprüfer bestätigte den Abschluss für 2025, warnte aber: Der Bestand sei "
                 "gefährdet, falls das Geld knapper wird als geplant und keine weitere Finanzierung "
-                "zustande kommt.[[antworten:1]] Das Klinikum erwartet nicht, dass die Stadt aus einer "
-                "Bürgschaft zahlen muss.[[afb2026:9]]"
+                "zustande kommt.[[antworten:1]] Bei der jüngsten Bürgschaft über 13,5 Mio. € erwartete "
+                "das Klinikum im September 2026 nicht, dass die Stadt zahlen muss.[[afb2026:9]]"
             )),
             ChapterPart("Wenn das Geld ausgeht", (
                 "Ein normales Insolvenzverfahren gibt es für das Klinikum nicht, zahlungsunfähig werden kann es "
-                "trotzdem. Für seine Schulden haftet die Stadt nach dem Gesetz nicht.[[antworten:6]] Sie "
+                "trotzdem. Von Gesetzes wegen haftet die Stadt für seine Schulden nicht.[[antworten:6]] Sie "
                 "hat den Banken aber zugesagt, das Klinikum immer so auszustatten, dass es die Raten für den "
                 "Neubau zahlen kann.[[buergschaft]]"
             )),
@@ -325,16 +350,17 @@ _KAPITEL = (
             )),
             ChapterPart("Was der Titel ändert", (
                 "Mehr Geld bringt der Titel nicht, aber Ansehen und Vorteile bei der Suche nach "
-                "Fachkräften.[[uni]] Die Universität bekommt mehr Einfluss: Dekanin oder Dekan der Medizin "
-                "gehören dann zum Vorstand[[satzung:6]] und können Beschlüsse verhindern, die Forschung und Lehre "
-                "wesentlich betreffen.[[satzung:7]] Präsidentin oder Präsident der Universität kommen in den "
+                "Fachkräften.[[uni]] Die Universität bekommt mehr Einfluss: Die Dekanin oder der Dekan der "
+                "Medizin gehört dann zum Vorstand[[satzung:6]] und kann Beschlüsse verhindern, die Forschung und Lehre "
+                "wesentlich betreffen.[[satzung:7]] Die Präsidentin oder der Präsident der Universität kommt in den "
                 "Verwaltungsrat.[[satzung:8]] Es bleibt ein Krankenhaus der Stadt. Über eine Übernahme durch "
-                "das Land gab es bisher keine konkreten Gespräche.[[antworten:10]]"
+                "das Land gab es bisher keine konkreten Gespräche, wohl aber darüber, ob sich andere am Klinikum "
+                "beteiligen können. Dafür bräuchte es ein Gesetz des Landes.[[antworten:10, antworten:11]]"
             )),
             ChapterPart("Stand des Antrags", (
                 "Der Rat stimmte am 30.06.2025 einstimmig zu.[[rat2025:26]] Der Antrag ging im Mai 2026 an das "
                 "Land. Fachleute haben ihn bewertet, am 25.11.2026 bereitete das Ministerium den Bescheid "
-                "vor.[[antworten:10]] Forschung und Lehre machte das Klinikum lange ohne Bezahlung.[[uni]] "
+                "vor.[[antworten:10]] Für Forschung und Lehre bekam das Klinikum lange kein Geld.[[uni]] "
                 "2024 bekam es einmalig 3,1 Mio. €,[[afb2025:29]] 2026 zahlt das Land dafür 6,3 Mio. €.[[antworten:9]]"
             )),
         ),
@@ -365,9 +391,10 @@ _KAPITEL = (
             )),
             ChapterPart("Der Streit von 2018", (
                 "In der Krise gab sich der Rat das Recht, den Mitgliedern des Verwaltungsrats in wichtigen Fragen "
-                "Weisungen zu erteilen,[[rat2018satzung]] und holte einen zweiten Vorstand für die Sanierung.[[sanierer]] SPD, CDU "
-                "und FDP waren dafür.[[rat2018:15]] Grüne, Linke/Piraten und WFO-LKR lehnten den zweiten Schritt "
-                "ab; es gab 18 Gegenstimmen.[[rat2018:16]]"
+                "Weisungen zu erteilen.[[rat2018satzung]] Im Oktober 2018 änderte er die Satzung noch einmal, damit ein "
+                "zweiter Vorstand die Sanierung leiten konnte.[[sanierer]] SPD, CDU und FDP waren dafür. Grüne, "
+                "Linke/Piraten und WFO-LKR lehnten die Änderung ab: Sie nehme Verwaltungsrat und Beschäftigten "
+                "Einfluss. Es gab 18 Gegenstimmen.[[rat2018:13, rat2018:14, rat2018:15, rat2018:16]]"
             )),
         ),
         sources=(
@@ -423,8 +450,9 @@ _KAPITEL = (
             )),
             ChapterPart("Hitze in den Zimmern", (
                 "Gekühlt werden im alten Gebäude nur Operationssäle, Intensivstationen und ähnliche Bereiche. "
-                "Alle Zimmer nachzurüsten würde 15 bis 20 Mio. € kosten und gilt wegen der niedrigen Decken als "
-                "kaum möglich; das Land fördert es nicht.[[klima]]"
+                "Mehr nachzurüsten gilt dort wegen der niedrigen Decken als kaum möglich. In den Neubauten alle "
+                "Zimmer zu kühlen, würde 15 bis 20 Mio. € kosten und die Eröffnung verzögern. Das Land fördert es "
+                "nicht.[[klima]]"
             )),
         ),
         sources=(
@@ -455,8 +483,8 @@ _KAPITEL = (
             ChapterPart("MediTech und Universität", (
                 "Neben dem Klinikum entwickelt die Stadt auf 6,3 Hektar das Gelände MediTech für Firmen und Praxen "
                 "aus der Medizin. Den Anfang macht ein Nierenzentrum, Baustart ist spätestens Anfang "
-                "2027.[[meditech]] Die Universität baut für die Medizin im Technologiepark drei neue "
-                "Gebäude.[[umo]]"
+                "2027.[[meditech]] Für die Medizin an der Universität sind im Technologiepark drei "
+                "neue Gebäude geplant.[[umo]]"
             )),
         ),
         sources=(
@@ -478,7 +506,7 @@ _KAPITEL = (
 # unambiguous answer in the minutes = no cell. The AfD joined the speech of
 # WFO-LKR in 2018 but argued for instructions by the council: no cell.
 _FRAGEN = (
-    PartyQuestion("2018", "Zweiter Vorstand für die Sanierung?", "angenommen, 18 Gegenstimmen", (
+    PartyQuestion("2018", "Satzung für die Sanierung ändern?", "angenommen, 18 Gegenstimmen", (
         PartyAnswer("SPD", "yes", "Rat muss lenken", 2920, 13),
         PartyAnswer("CDU", "yes", "Eigentümerin gefragt", 2920, 16),
         PartyAnswer("FDP", "yes", "als Notmaßnahme", 2920, 15),
@@ -527,7 +555,7 @@ _VERSCHIEBUNGEN = (
         ShiftStep("2022-12-31", "2022", 20, "20 Mio. €", source_url=_PROGRAMM_2022),
         ShiftStep("2023-12-31", "2023", 26.8, "26,8 Mio. €", matter_key=_M_2023),
         ShiftStep("2024-12-31", "2024", 28.5, "28,5 Mio. €", matter_key=_M_2024),
-        ShiftStep("2025-12-31", "2025", 23.7, "23,7 Mio. €", matter_key=_M_FINANZLAGE),
+        ShiftStep("2025-12-31", "2025", 23.7, "23,7 Mio. €", source_url=_ANTWORTEN + "#page=1"),
         ShiftStep("2026-12-31", "2026, geplant", 21.4, "21,4 Mio. €", source_url=_PM_2026),
         ShiftStep("2027-12-31", "2027, geplant", 35, "35 Mio. €", source_url=_PM_2027),
     ), kind="bars", bar_label="Zuschuss der Stadt im Jahr",
@@ -537,7 +565,7 @@ _VERSCHIEBUNGEN = (
         ShiftStep("2012-10-01", "Oktober 2012", 40, "40", matter_key=_M_UNI),
         ShiftStep("2019-10-01", "2019", 80, "80", matter_key=_M_UNI),
         ShiftStep("2020-10-01", "2020", 120, "120", matter_key=_M_UNI),
-        ShiftStep("2026-11-01", "November 2026", 200, "200", matter_key=_M_FINANZLAGE),
+        ShiftStep("2026-11-01", "November 2026", 200, "200", source_url=_ANTWORTEN + "#page=10"),
     ), kind="bars", bar_label="Studierende, die Medizin beginnen"),
 )
 
@@ -546,31 +574,31 @@ _VERSCHIEBUNGEN = (
 # the one on the attendance list of that day.
 _HALTUNGEN = (
     PartyStance("SPD", (
-        "2016 warb sie für die Anstalt öffentlichen Rechts,[[2440:9]] 2018 trug sie das Weisungsrecht des Rates "
-        "und den zweiten Vorstand mit.[[2920:13]] Den Neubau unterstützte sie 2020[[3456:16]] und 2022.[[3879:11]] "
+        "2016 warb sie für die Anstalt öffentlichen Rechts,[[2440:9]] 2018 trug sie die neue Satzung mit, die dem "
+        "Rat mehr Einfluss gab.[[2920:13]] Den Neubau unterstützte sie 2020[[3456:16]] und 2022.[[3879:11]] "
         "2023 schlug sie vor, die Landkreise an den Kosten zu beteiligen.[[4105:18]] Eine Klage gegen das Land "
         "wollte sie 2024 nicht prüfen lassen: Das sei ein falsches Signal.[[4308:16]] Dem zusätzlichen Geld "
         "stimmte sie zu.[[4300:34]] Den Antrag auf den Titel nannte sie 2025 einen gemeinsamen "
         "Erfolg.[[4499:26]]")),
     PartyStance("CDU", (
-        "2018 war sie für den zweiten Vorstand,[[2920:16]] eine Privatisierung lehnte sie 2019 ab.[[3177:18]] "
+        "2018 war sie für die neue Satzung: In der Krise müsse der Rat die Verantwortung übernehmen.[[2920:16]] Eine Privatisierung lehnte sie 2019 ab.[[3177:18]] "
         "Beim Neubau sah sie 2020 mehr Chancen als Risiken,[[3456:17]] bei der Bürgschaft gab sie 2022 die "
         "Abstimmung frei.[[3879:10]] Eine Klage gegen das Land wollte sie prüfen lassen.[[4308:16]] 2024 verlangte "
         "sie, dass der Zuschuss sinkt,[[4309:10]] und enthielt sich beim zusätzlichen Geld.[[4300:34]] Den Antrag auf "
         "den Titel unterstützte sie 2025, trotz eines finanziellen Restrisikos.[[4499:25]]")),
     PartyStance("Grüne", (
-        "2016 wollte sie vor dem Wechsel der Rechtsform erst die anderen Krankenhäuser anhören.[[2440:10]] Den "
-        "zweiten Vorstand lehnte sie 2018 ab, weil der Beschluss von Misstrauen geprägt sei.[[2920:15]] Den "
+        "2016 wollte sie vor dem Wechsel der Rechtsform erst die anderen Krankenhäuser anhören.[[2440:10]] Die "
+        "neue Satzung lehnte sie 2018 ab, weil sie von Misstrauen geprägt sei.[[2920:15]] Den "
         "Neubau unterstützte sie 2020 trotz der Risiken[[3456:18]] und nannte ihn 2022 eine einmalige "
-        "Chance.[[3879:10]] Das zusätzliche Geld hielt sie 2024 für alternativlos,[[4300:33]] eine Klage gegen das "
-        "Land für den falschen Weg.[[4308:16]] Vom Titel erhoffte sie sich 2025 mehr Fachkräfte.[[4499:26]]")),
+        "Chance.[[3879:10]] Das zusätzliche Geld hielt sie 2024 für alternativlos.[[4300:33]] Eine Klage gegen das "
+        "Land wollte sie nicht prüfen, solange mit ihm über eine Übernahme gesprochen werde.[[4308:16]] Vom Titel erhoffte sie sich 2025 mehr Fachkräfte.[[4499:26]]")),
     PartyStance("BSW", (
         "2024 war sie dafür, eine Klage gegen das Land zu prüfen,[[4308:16]] und stimmte dem zusätzlichen Geld "
         "zu.[[4300:34]] 2025 nannte sie den Titel einen großen Erfolg und wünschte sich, dass die Krankenhäuser der "
         "Region zusammenarbeiten.[[4499:25]]")),
     PartyStance("FDP", (
-        "2018 stimmte sie dem zweiten Vorstand als Notmaßnahme zu und wollte auf Dauer einen Vorstand mit "
-        "drei Personen.[[2920:15]] Private Träger müssten nicht schlecht sein, sagte sie 2019.[[3177:17]] Hinter "
+        "2018 stimmte sie der neuen Satzung als Notmaßnahme zu und wollte auf Dauer einen Vorstand mit "
+        "mindestens drei Personen.[[2920:15]] Private Träger müssten nicht schlecht sein, sagte sie 2019.[[3177:17]] Hinter "
         "dem Neubau stand sie 2020[[3456:16]] und 2022.[[3879:10]] 2024 war sie dafür, eine Klage gegen das Land zu "
         "prüfen.[[4308:16]] 2025 fragte sie, ob die Stadt mit der neuen "
         "Satzung Einfluss an die Universität abgibt.[[4499:26]]")),
@@ -582,12 +610,13 @@ _HALTUNGEN = (
         "2018 verlangte sie, dass Mitglieder des Verwaltungsrats den Weisungen des Rates folgen.[[2920:14]] 2025 "
         "freute sie sich über die finanzielle Unterstützung des Landes für die Universitätsmedizin.[[4499:26]]")),
     PartyStance("Die Linke", (
-        "2016 war sie für die Anstalt öffentlichen Rechts, weil sie eine Privatisierung verhindere.[[2440:8]] "
-        "Den zweiten Vorstand lehnte sie 2018 ab.[[2920:13]] Den Neubau unterstützte sie 2020; die Sanierung "
+        "2016 war sie für die Anstalt öffentlichen Rechts, unter anderem weil sie eine Privatisierung "
+        "verhindere.[[2440:8]] Die neue Satzung lehnte sie 2018 ab: Sie greife in die Belange von Vorstand und "
+        "Verwaltungsrat ein.[[2920:13]] Den Neubau unterstützte sie 2020; die Sanierung "
         "dürfe nicht zulasten der Beschäftigten gehen.[[3456:17]] 2023 stimmte sie zusätzlichem Geld zu und sah "
-        "die Fehler nicht beim Klinikum, sondern beim Land.[[4105:19]]")),
+        "die Fehler nicht beim Klinikum, sondern vor allem bei der Finanzierung durch die Länder.[[4105:19]]")),
     PartyStance("WFO-LKR", (
-        "2018 lehnte sie den zweiten Vorstand ab, weil der Rat nicht in das Tagesgeschäft eingreifen "
+        "2018 lehnte sie die neue Satzung ab, weil der Rat nicht in das Tagesgeschäft eingreifen "
         "solle.[[2920:14]] 2019 wollte sie andere Träger nicht ausschließen,[[3177:17]] 2021 sagte sie, das Klinikum "
         "habe sich Vertrauen erworben.[[3683:5]]")),
 )
@@ -611,7 +640,7 @@ THEMENAKTE = Themenakte(
         "Das Klinikum behandelt auch sehr schwere und seltene Fälle und bildet zusammen mit der Universität "
         "Ärztinnen und Ärzte aus. Im März 2027 sollen das neue Herz- und Notfallzentrum und das Perinatalzentrum "
         "fertig sein. "
-        "Die Stadt gleicht die Verluste des Klinikums aus, 2027 mit so viel Geld wie noch nie. Ob es sich "
+        "Die Stadt gleicht die Verluste des Klinikums aus. Für 2027 ist dafür so viel Geld wie noch nie geplant. Ob es sich "
         "Universitätsklinikum nennen darf, entscheidet das Land.",
     ),
     public_blocks=(
@@ -636,7 +665,8 @@ THEMENAKTE = Themenakte(
         TextBlock(
             "Worüber gestritten wird",
             "Wie lange die Stadt das bezahlen kann. Die CDU wollte prüfen lassen, ob sich das Land verklagen lässt, "
-            "weil es Krankenhäuser zu wenig fördert. SPD und Grüne waren dagegen.",
+            "weil es Krankenhäuser zu wenig fördert. SPD und Grüne waren dagegen. Die Gruppe Zukunft Oldenburg verlangt "
+            "ein Urteil von unabhängigen Fachleuten.",
             chapter="zuschuss",
         ),
     ),
@@ -678,7 +708,7 @@ THEMENAKTE = Themenakte(
         ),
         KeyFigure(
             value="201,2", unit="Mio. €",
-            label="beträgt die Haftung der Stadt für das Klinikum",
+            label="Haftung der Stadt aus Bürgschaften und ihrem Kreditrahmen",
             matter_key=_M_FINANZLAGE, document_id=_D_BUERGSCHAFTEN, page=1, kind="shares",
             source_note="Übersicht der Bürgschaften am 30.09.2026",
             parts=(
@@ -701,7 +731,7 @@ THEMENAKTE = Themenakte(
         Phase("Anstalt der Stadt", matter_key=_M_AOER, date="2016-02-29"),
         Phase("Ja zum Neubau", matter_key=_M_NEUBAU, date="2020-02-24"),
         Phase("Bürgschaft", matter_key=_M_BUERGSCHAFT, date="2022-06-27"),
-        Phase("Antrag auf den Titel", matter_key=_M_UNI, date="2025-06-30",
+        Phase("Ja zum Antrag auf den Titel", matter_key=_M_UNI, date="2025-06-30",
               status="Im Bau, Titel beantragt"),
         Phase("Neubauten fertig", plan="Ziel: März 2027"),
         Phase("Universitätsklinikum", plan="Bescheid des Landes offen"),
@@ -788,6 +818,7 @@ THEMENAKTE = Themenakte(
         ),
     ),
     entity_slugs=("klinikum",),
+    hide_related_slugs=("olb",),
     matter_title_patterns=(r"klinikums?\b", r"perinatalzentrum", r"universitätsmedizin|medizincampus"),
     exclude_matter_patterns=(
         r"cybersicherheit|umbesetzung\s+von\s+gremien",
@@ -810,13 +841,13 @@ THEMENAKTE = Themenakte(
     stations=(
         (_M_AOER, "Das Klinikum wird eine Anstalt öffentlichen Rechts"),
         (_M_WEISUNG, "Der Rat darf dem Verwaltungsrat Weisungen geben"),
-        (_M_VORSTAND, "Zweiter Vorstand für die Sanierung"),
+        (_M_VORSTAND, "Neue Satzung für einen zweiten Vorstand, der die Sanierung leitet"),
         (_M_BETRAUUNG, "Grundlage dafür, dass die Stadt Verluste ausgleichen darf"),
         (_M_NEUBAU, "Die Stadt sichert den Eigenanteil am Neubau zu"),
         (_M_ABSICHERUNG, "Die Stadt bürgt voll für Kredite bei vier Banken"),
         (_M_BUERGSCHAFT, "Bürgschaft für den Kredit zum Neubau"),
         (_M_2024, "Zusätzliches Geld für das Klinikum"),
-        (_M_UNI, "Antrag auf den Titel Universitätsklinikum"),
+        (_M_UNI, "Der Rat ist für den Antrag auf den Titel Universitätsklinikum"),
         (_M_KREDITRAHMEN, "Kreditrahmen der Stadt bis 2029 verlängert"),
     ),
     press_title_patterns=(r"klinikum|universitätsmedizin|medizincampus|meditech|troschel",),

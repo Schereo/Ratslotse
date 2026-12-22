@@ -237,7 +237,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Eine Verkehrsverlagerung sei nicht zielführend, die künftige Cäcilienbrücke müsse für jedes Verkehrsmittel sicher konzipiert werden, und die Einhaltung der Grenzwerte sei kein Selbstläufer, sondern Aufgabe des künftigen Rates."
+     "satz": "Eine Verkehrsverlagerung sei nicht zielführend, die künftige Cäcilienbrücke müsse für jedes Verkehrsmittel sicher konzipiert werden, und die Einhaltung der Grenzwerte sei kein Selbstläufer, sondern Aufgabe des künftigen Rates.",
+     "seite": 6
     }
    ],
    "ergebnis": ""
@@ -267,11 +268,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Der politische Druck müsse aufrechterhalten werden, nachdem die Dienstaufsichtsbeschwerde des Bürgervereins Osternburg fehlende Bundesmittel offenbart habe; beide Anträge würden ausdrücklich unterstützt."
+     "satz": "Der politische Druck müsse aufrechterhalten werden, nachdem die Dienstaufsichtsbeschwerde des Bürgervereins Osternburg fehlende Bundesmittel offenbart habe; beide Anträge würden ausdrücklich unterstützt.",
+     "seite": 24
     },
     {
      "fraktion": "BSW",
-     "satz": "Das Scheitern an der Bundesfinanzierung sei angesichts eines bis 2030 um rund 240 Milliarden € steigenden Militärhaushalts ein Skandal; die Fraktion stimme zu, doch müsse über die Sinnhaftigkeit einer Vorfinanzierung nochmals nachgedacht werden."
+     "satz": "Das Scheitern an der Bundesfinanzierung sei angesichts eines bis 2030 um rund 240 Milliarden € steigenden Militärhaushalts ein Skandal; die Fraktion stimme zu, doch müsse über die Sinnhaftigkeit einer Vorfinanzierung nochmals nachgedacht werden.",
+     "seite": 24
     },
     {
      "fraktion": "Für Oldenburg",
@@ -279,7 +282,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion stimme beiden Anträgen trotz Zweifeln an der Umsetzbarkeit zu; Geld aus dem Infrastrukturvermögen zu verwenden sei nicht der richtige Weg, da die Bundestagsabgeordneten in der Verantwortung stünden."
+     "satz": "Die Fraktion stimme beiden Anträgen trotz Zweifeln an der Umsetzbarkeit zu; Geld aus dem Infrastrukturvermögen zu verwenden sei nicht der richtige Weg, da die Bundestagsabgeordneten in der Verantwortung stünden.",
+     "seite": 24
     }
    ],
    "ergebnis": "mehrheitlich beschlossen bei 1 Gegenstimme"
@@ -309,11 +313,11 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion begrüßte das Anliegen, verstand den Antrag bei Streichung der Absätze zwei und drei als Prüfauftrag und beantragte, den Punkt für eine überarbeitete, möglichst fraktionsübergreifende Ratsfassung als behandelt gelten zu lassen."
+     "satz": "Die Fraktion begrüßte das Anliegen, fragte aber, ob der Antrag zielführend sei, und beantragte, den Punkt für eine überarbeitete, möglichst fraktionsübergreifende Ratsfassung als behandelt gelten zu lassen."
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion plädierte für eine allgemeinere Formulierung oder Vertagung und fragte nach dem baulichen Zustand der Amalienbrücke als Ausweichroute."
+     "satz": "Die Fraktion plädierte für eine allgemeinere Formulierung oder Vertagung und fragte nach dem baulichen Zustand der Amalienbrücke."
     },
     {
      "fraktion": "Verwaltung",
@@ -335,7 +339,7 @@
    "positionen": [
     {
      "fraktion": "CDU",
-     "satz": "Im Namen des Bürgervereins Osternburg wurde zu einer Demonstration am 27. Juni gegen die starken Verzögerungen im Bauprozess der Cäcilienbrücke eingeladen."
+     "satz": "Ein Ratsherr der CDU lud im Namen des Bürgervereins Osternburg zu einer Demonstration am 27. Juni gegen die Verzögerungen beim Bau der Cäcilienbrücke ein."
     }
    ],
    "ergebnis": ""
@@ -409,7 +413,8 @@
    "positionen": [
     {
      "fraktion": "BSW",
-     "satz": "Die Erreichbarkeit Osternburgs werde durch den Bahnübergang an der Stedinger Straße neben den anhaltenden Baumaßnahmen an der Cäcilienbrücke stark beeinträchtigt."
+     "satz": "Die Erreichbarkeit Osternburgs werde durch den Bahnübergang an der Stedinger Straße neben den anhaltenden Baumaßnahmen an der Cäcilienbrücke stark beeinträchtigt.",
+     "seite": 10
     }
    ],
    "ergebnis": ""
@@ -435,15 +440,18 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Zwar sei die Umsetzung nun in Aussicht, doch sei eine Projektdauer von rund 14 bis 15 Jahren für alle Betroffenen extrem frustrierend."
+     "satz": "Zwar sei die Umsetzung nun in Aussicht, doch sei eine Projektdauer von rund 14 bis 15 Jahren für alle Betroffenen extrem frustrierend.",
+     "seite": 18
     },
     {
      "fraktion": "BSW",
-     "satz": "Es habe lange Zeit keine neuen Informationen zum Sachstand des Ersatzneubaus gegeben."
+     "satz": "Es habe lange Zeit keine neuen Informationen zum Sachstand des Ersatzneubaus gegeben.",
+     "seite": 18
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Großprojekte verlangten Weitblick und viel Geduld; gefragt wurde, wer für die Amalienbrücke zuständig sei und wie dort rechtzeitig geplant werde."
+     "satz": "Großprojekte verlangten Weitblick und viel Geduld; gefragt wurde, wer für die Amalienbrücke zuständig sei und wie dort rechtzeitig geplant werde.",
+     "seite": 18
     },
     {
      "fraktion": "Verwaltung",
@@ -491,15 +499,18 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die neue Brücke werde zwar baulich auch für Autos ausgelegt, solle aber nur für Busse, Radfahrende, Rettungsdienste und Taxis freigegeben werden; die starken Verzögerungen habe nicht die Stadt zu verantworten."
+     "satz": "Die neue Brücke werde zwar baulich auch für Autos ausgelegt, solle aber nur für Busse, Radfahrende, Rettungsdienste und Taxis freigegeben werden; die starken Verzögerungen habe nicht die Stadt zu verantworten.",
+     "seite": 8
     },
     {
      "fraktion": "CDU",
-     "satz": "Eine Freigabe nur für den Radverkehr führe zu keiner Verkehrsreduzierung; Verkehrserhebungen müssten einbezogen werden, und einen Teil der Verzögerung habe die Stadt zu verantworten."
+     "satz": "Eine Freigabe nur für den Radverkehr führe zu keiner Verkehrsreduzierung; Verkehrserhebungen müssten einbezogen werden, und einen Teil der Verzögerung habe die Stadt zu verantworten.",
+     "seite": 8
     },
     {
      "fraktion": "DIE LINKE.",
-     "satz": "Die enorme Verzögerung habe das WSA verursacht; eine Sperrung der Cäcilienbrücke für Pkw benachteilige Osternburg und erzeuge mehr Ausweichverkehr."
+     "satz": "Die enorme Verzögerung habe das WSA verursacht; eine Sperrung der Cäcilienbrücke für Pkw benachteilige Osternburg und erzeuge mehr Ausweichverkehr.",
+     "seite": 8
     },
     {
      "fraktion": "IBO",
@@ -529,27 +540,33 @@
     },
     {
      "fraktion": "Fraktion DIE LINKE.",
-     "satz": "Die Brücke müsse wieder für den Pkw-Verkehr geöffnet werden, da sich der Verkehr sonst nur verlagere; zugleich brauche der Damm Verbesserungen für den Radverkehr, und die lange Dauer des Wiederaufbaus sei ein Skandal."
+     "satz": "Die Brücke müsse wieder für den Pkw-Verkehr geöffnet werden, da sich der Verkehr sonst nur verlagere; zugleich brauche der Damm Verbesserungen für den Radverkehr, und die lange Dauer des Wiederaufbaus sei ein Skandal.",
+     "seite": 7
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Eine Öffnung der Brücke sei nur für Fußgänger, Radfahrende, Busse und Rettungswagen sinnvoll, um Verkehr und Lärm insgesamt zu reduzieren; an der Amalienbrücke seien ohnehin Maßnahmen wie Tempo 30 nötig."
+     "satz": "Eine Öffnung der Brücke sei nur für Fußgänger, Radfahrende, Busse und Rettungswagen sinnvoll, um Verkehr und Lärm insgesamt zu reduzieren; an der Amalienbrücke seien ohnehin Maßnahmen wie Tempo 30 nötig.",
+     "seite": 7
     },
     {
      "fraktion": "CDU",
-     "satz": "Eine Sperrung der Cäcilienbrücke für den motorisierten Verkehr sei abzulehnen; die Brücke müsse für den Pkw-Verkehr geöffnet werden, damit die Amalienbrücke nicht einzige Zufahrt bleibe."
+     "satz": "Eine Sperrung der Cäcilienbrücke für den motorisierten Verkehr sei abzulehnen; die Brücke müsse für den Pkw-Verkehr geöffnet werden, damit die Amalienbrücke nicht einzige Zufahrt bleibe.",
+     "seite": 7
     },
     {
      "fraktion": "AfD",
-     "satz": "Die Fraktion sei für die Öffnung der Cäcilienbrücke für den motorisierten Verkehr, um Abgase und Lärm auf der Amalienbrücke zu vermeiden."
+     "satz": "Die Fraktion sei für die Öffnung der Cäcilienbrücke für den motorisierten Verkehr, um Abgase und Lärm auf der Amalienbrücke zu vermeiden.",
+     "seite": 7
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Eine mögliche Sperrung der Cäcilienbrücke solle ergebnisoffen geprüft werden, um eine tragfähige Lösung zu finden."
+     "satz": "Eine mögliche Sperrung der Cäcilienbrücke solle ergebnisoffen geprüft werden, um eine tragfähige Lösung zu finden.",
+     "seite": 7
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Die Cäcilienbrücke müsse vollständig geöffnet werden, weil angesichts neuer Wohneinheiten im Stadtgebiet und Umland keine Verkehrsadern geschlossen werden sollten."
+     "satz": "Die Cäcilienbrücke müsse vollständig geöffnet werden, weil angesichts neuer Wohneinheiten im Stadtgebiet und Umland keine Verkehrsadern geschlossen werden sollten.",
+     "seite": 7
     }
    ],
    "ergebnis": ""
@@ -567,7 +584,8 @@
    "positionen": [
     {
      "fraktion": "Fraktion DIE LINKE.",
-     "satz": "Die Verkehrsbelastung an der Amalienstraße sei nicht auf das Stadion, sondern auf die fehlende Cäcilienbrücke zurückzuführen."
+     "satz": "Die Verkehrsbelastung an der Amalienstraße sei nicht auf das Stadion, sondern auf die fehlende Cäcilienbrücke zurückzuführen.",
+     "seite": 5
     }
    ],
    "ergebnis": ""
@@ -699,7 +717,8 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe fragte, wie die neuen Türme gegen ein erneutes Wandern gesichert würden und ob ein Erhalt der alten Türme nicht kostengünstiger wäre."
+     "satz": "Die Gruppe fragte, wie die neuen Türme gegen ein erneutes Wandern gesichert würden und ob ein Erhalt der alten Türme nicht kostengünstiger wäre.",
+     "seite": 4
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -769,7 +788,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Bis zur Fertigstellung des Neubaus müssten alle Anwohner mit Mehrbelastungen leben; das künftige Gesamtkonzept müsse auch Hotspots wie die Amalienstraße sowie Bremer Heerstraße und Cloppenburger Straße berücksichtigen."
+     "satz": "Bis zur Fertigstellung des Neubaus müssten alle Anwohner mit Mehrbelastungen leben; das künftige Gesamtkonzept müsse auch Hotspots wie die Amalienstraße sowie Bremer Heerstraße und Cloppenburger Straße berücksichtigen.",
+     "seite": 6
     }
    ],
    "ergebnis": ""
@@ -851,7 +871,8 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe fragte, inwieweit die Lage hingenommen werden müsse und wann die neue Cäcilienbrücke fertiggestellt werde."
+     "satz": "Die Gruppe fragte, inwieweit die Lage hingenommen werden müsse und wann die neue Cäcilienbrücke fertiggestellt werde.",
+     "seite": 6
     },
     {
      "fraktion": "ADFC",
@@ -859,15 +880,18 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Rampenlösung sei wegen Schülerverkehrs und winterlicher Unfallgefahr nicht akzeptabel; das WSA müsse einen fahrradfreundlicheren Vorschlag vorlegen."
+     "satz": "Die Rampenlösung sei wegen Schülerverkehrs und winterlicher Unfallgefahr nicht akzeptabel; das WSA müsse einen fahrradfreundlicheren Vorschlag vorlegen.",
+     "seite": 6
     },
     {
      "fraktion": "AfD",
-     "satz": "Die lange Planungsdauer wurde kritisiert und unverzügliches Handeln gefordert."
+     "satz": "Die lange Planungsdauer wurde kritisiert und unverzügliches Handeln gefordert.",
+     "seite": 6
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Der Ausschussvorsitzende erklärte, die Mitglieder des Verkehrsausschusses seien mit der Ersatzplanung des Amtes bei weitem nicht zufrieden."
+     "satz": "Der Ausschussvorsitzende erklärte, die Mitglieder des Verkehrsausschusses seien mit der Ersatzplanung des Amtes bei weitem nicht zufrieden.",
+     "seite": 6
     }
    ],
    "ergebnis": ""
@@ -911,27 +935,33 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Der marode Zustand sei seit Jahren bekannt gewesen; kritisiert wurde, dass ein Neubau nicht früher angegangen worden sei und rund 15.000 tägliche Radfahrende unter Übergangslösungen litten."
+     "satz": "Der marode Zustand sei seit Jahren bekannt gewesen; kritisiert wurde, dass ein Neubau nicht früher angegangen worden sei und rund 15.000 tägliche Radfahrende unter Übergangslösungen litten.",
+     "seite": 10
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Die Fraktion schlug vor, die Bundeswehr vorübergehend eine Pontonbrücke errichten zu lassen."
+     "satz": "Die Fraktion schlug vor, die Bundeswehr vorübergehend eine Pontonbrücke errichten zu lassen.",
+     "seite": 10
     },
     {
      "fraktion": "AfD",
-     "satz": "Die Fraktion äußerte Unverständnis darüber, dass trotz 15 Jahre bekannter Schäden keine rechtzeitige Planung und noch keine Behelfsbrücke existierten."
+     "satz": "Die Fraktion äußerte Unverständnis darüber, dass trotz 15 Jahre bekannter Schäden keine rechtzeitige Planung und noch keine Behelfsbrücke existierten.",
+     "seite": 10
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Der Rat habe an einer Bundeswasserstraße keine Entscheidungskompetenz; die Stadt habe intensiv den Erhalt der Optik verfolgt, zudem verschärften stärkere Temperaturschwankungen durch den Klimawandel die Ausdehnung."
+     "satz": "Der Rat habe an einer Bundeswasserstraße keine Entscheidungskompetenz; die Stadt habe intensiv den Erhalt der Optik verfolgt, zudem verschärften stärkere Temperaturschwankungen durch den Klimawandel die Ausdehnung.",
+     "seite": 10
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion fragte nach der Nutzbarkeit der engen Rampen für Radfahrende, Rollstuhl- und Rollatornutzer, bezweifelte den Klimawandel als Ursache und ließ sich vom WSA die Bewegung der Türme bestätigen."
+     "satz": "Die Fraktion fragte nach der Nutzbarkeit der engen Rampen für Radfahrende, Rollstuhl- und Rollatornutzer, bezweifelte den Klimawandel als Ursache und ließ sich vom WSA die Bewegung der Türme bestätigen.",
+     "seite": 11
     },
     {
      "fraktion": "FDP",
-     "satz": "Die Fraktion fragte nach dem genauen Ausmaß der Turmverschiebung im vergangenen Jahr und dem verbliebenen Spaltmaß."
+     "satz": "Die Fraktion fragte nach dem genauen Ausmaß der Turmverschiebung im vergangenen Jahr und dem verbliebenen Spaltmaß.",
+     "seite": 11
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -957,7 +987,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Bevölkerung solle so früh wie möglich informiert werden."
+     "satz": "Die Bevölkerung solle so früh wie möglich informiert werden.",
+     "seite": 7
     }
    ],
    "ergebnis": ""
@@ -1031,19 +1062,23 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion äußerte Sorge um die von der Baustelle betroffenen Geschäftsleute."
+     "satz": "Die Fraktion äußerte Sorge um die von der Baustelle betroffenen Geschäftsleute.",
+     "seite": 14
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion lobte insbesondere die anschaulich dargestellte Technik."
+     "satz": "Die Fraktion lobte insbesondere die anschaulich dargestellte Technik.",
+     "seite": 14
     },
     {
      "fraktion": "FDP",
-     "satz": "Die Fraktion fragte nach der Bürgerbeteiligung und deren Einflussmöglichkeiten."
+     "satz": "Die Fraktion fragte nach der Bürgerbeteiligung und deren Einflussmöglichkeiten.",
+     "seite": 13
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Die Planung sei sehr gelungen; zudem wurde nach den Kosten gefragt."
+     "satz": "Die Planung sei sehr gelungen; zudem wurde nach den Kosten gefragt.",
+     "seite": 14
     },
     {
      "fraktion": "Publikum",
@@ -1087,7 +1122,8 @@
    "positionen": [
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Bei gehobener Cäcilienbrücke sei genügend Platz vorhanden, sodass ein Linksabbiegen vom Damm in die Kanalstraße beispielsweise über eine Linksabbiegeampel ermöglicht werden sollte."
+     "satz": "Bei gehobener Cäcilienbrücke sei genügend Platz vorhanden, sodass ein Linksabbiegen vom Damm in die Kanalstraße beispielsweise über eine Linksabbiegeampel ermöglicht werden sollte.",
+     "seite": 14
     }
    ],
    "ergebnis": ""
@@ -1157,19 +1193,23 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Fragte, ob der Denkmalschutz nicht den Erhalt mit Hydrauliklösung gebiete, verwies auf Einwendungen im Planfeststellungsverfahren und erkundigte sich nach der Radbefahrbarkeit."
+     "satz": "Fragte, ob der Denkmalschutz nicht den Erhalt mit Hydrauliklösung gebiete, verwies auf Einwendungen im Planfeststellungsverfahren und erkundigte sich nach der Radbefahrbarkeit.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Verwies auf breiten Bürgerwunsch nach Erhalt, fragte nach Bauzeiten, Gestaltungsspielraum, konkreter Teilerhaltsidee sowie der 30-Prozent-Ersparnis und hätte sich vorab eine schriftliche WSA-Stellungnahme gewünscht."
+     "satz": "Verwies auf breiten Bürgerwunsch nach Erhalt, fragte nach Bauzeiten, Gestaltungsspielraum, konkreter Teilerhaltsidee sowie der 30-Prozent-Ersparnis und hätte sich vorab eine schriftliche WSA-Stellungnahme gewünscht.",
+     "seite": 8
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Betonte den Erhalt der historischen Substanz, bezweifelte eine starre Auslegung der Bundeshaushaltsordnung zulasten des Denkmalschutzes und fragte nach dem Genehmigungsverfahren."
+     "satz": "Betonte den Erhalt der historischen Substanz, bezweifelte eine starre Auslegung der Bundeshaushaltsordnung zulasten des Denkmalschutzes und fragte nach dem Genehmigungsverfahren.",
+     "seite": 6
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Verwies auf Bürgerwünsche zum Erhalt, fragte nach den Ursachen der Pfahlprobleme an der Spundwand und befürchtete, dass das WSA das Risiko eines machbaren Erhalts scheue."
+     "satz": "Verwies auf Bürgerwünsche zum Erhalt, fragte nach den Ursachen der Pfahlprobleme an der Spundwand und befürchtete, dass das WSA das Risiko eines machbaren Erhalts scheue.",
+     "seite": 8
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -1233,15 +1273,18 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe fragte, wie sich die hohen Sanierungskosten für das Mauerwerk zusammensetzten."
+     "satz": "Die Gruppe fragte, wie sich die hohen Sanierungskosten für das Mauerwerk zusammensetzten.",
+     "seite": 5
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "Die derzeitigen verkehrlichen Einschränkungen stellten keinen großen Nachteil dar, eine Straßenverbreiterung sei problematisch, und die Brücke werde vornehmlich von Radfahrern genutzt."
+     "satz": "Die derzeitigen verkehrlichen Einschränkungen stellten keinen großen Nachteil dar, eine Straßenverbreiterung sei problematisch, und die Brücke werde vornehmlich von Radfahrern genutzt.",
+     "seite": 5
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Bürgerverein und viele Bürger hätten sich für den Erhalt der Brücke ausgesprochen."
+     "satz": "Bürgerverein und viele Bürger hätten sich für den Erhalt der Brücke ausgesprochen.",
+     "seite": 5
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -1433,11 +1476,13 @@
    "positionen": [
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion stimmte der Vorlage zu, betonte, dass kein Beschluss zu Tempo 30 am Damm gefasst werde, und forderte, die Schulwegsicherheit und den Radverkehr zum nahegelegenen Gymnasium stärker in den Vordergrund zu rücken."
+     "satz": "Die Fraktion stimmte der Vorlage zu, betonte, dass kein Beschluss zu Tempo 30 am Damm gefasst werde, und forderte, die Schulwegsicherheit und den Radverkehr zum nahegelegenen Gymnasium stärker in den Vordergrund zu rücken.",
+     "seite": 13
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "Die Fraktion hielt eine Tempo-30-Zone am Damm für notwendig, wollte die Diskussion frühzeitig anstoßen und verwies darauf, dass Tempo 30 die Straßenkapazität erhöhen könne und die Hubzeiten laut Bauausschuss künftig deutlich verkürzt würden."
+     "satz": "Die Fraktion hielt eine Tempo-30-Zone am Damm für notwendig, wollte die Diskussion frühzeitig anstoßen und verwies darauf, dass Tempo 30 die Straßenkapazität erhöhen könne und die Hubzeiten laut Bauausschuss künftig deutlich verkürzt würden.",
+     "seite": 13
     },
     {
      "fraktion": "Arb-gemeinschaft Stadtold. Bürgervereine",
@@ -1449,7 +1494,8 @@
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Cäcilienbrücke und Tempo 30 am Damm seien getrennte Themen; der Radverkehr müsse gestärkt werden, und Fußgänger sowie Radfahrer sollten die Brücke auch bei Hubvorgängen überqueren können."
+     "satz": "Cäcilienbrücke und Tempo 30 am Damm seien getrennte Themen; der Radverkehr müsse gestärkt werden, und Fußgänger sowie Radfahrer sollten die Brücke auch bei Hubvorgängen überqueren können.",
+     "seite": 13
     },
     {
      "fraktion": "Verwaltung",
@@ -1479,7 +1525,8 @@
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe regte eine frühe Ausstellung der Arbeiten an und beantragte erfolgreich, die Formulierung zur Fahrbahnnutzung durch Radfahrende auf Seite 8 anzupassen und den Satz zum möglichen Entfall der Fußgängerquerung bei gehobener Brücke zu streichen."
+     "satz": "Die Gruppe regte eine frühe Ausstellung der Arbeiten an und beantragte erfolgreich, die Formulierung zur Fahrbahnnutzung durch Radfahrende auf Seite 8 anzupassen und den Satz zum möglichen Entfall der Fußgängerquerung bei gehobener Brücke zu streichen.",
+     "seite": 6
     },
     {
      "fraktion": "CDU/FW-BFO",
@@ -1487,11 +1534,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion regte eine Bürgerbeteiligung nach Auswahl der drei Bieter an, wollte die Rahmenbedingungen noch in der Sitzung beschließen und äußerte unterschiedliche Akzente zu Tempo 30, das auf der Brücke teils für sinnvoller gehalten oder gesondert beraten werden sollte."
+     "satz": "Die Fraktion regte eine Bürgerbeteiligung nach Auswahl der drei Bieter an, wollte die Rahmenbedingungen noch in der Sitzung beschließen und äußerte unterschiedliche Akzente zu Tempo 30, das auf der Brücke teils für sinnvoller gehalten oder gesondert beraten werden sollte.",
+     "seite": 6
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "Tempo 30 am Damm sei sinnvoll, wenn Fahrräder auf der Fahrbahn fuhren, und führe zudem zu einer erheblichen Lärmreduzierung."
+     "satz": "Tempo 30 am Damm sei sinnvoll, wenn Fahrräder auf der Fahrbahn fuhren, und führe zudem zu einer erheblichen Lärmreduzierung.",
+     "seite": 6
     }
    ],
    "ergebnis": "Änderungen einstimmig beschlossen"
@@ -1513,15 +1562,18 @@
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "Die Fraktion begrüßte die Stärkung des Radverkehrs am Damm, regte einen Beschluss vor Wettbewerbsbeginn an und fragte nach einer möglichen Anhebung des Straßenniveaus sowie nach städtischen Einflussmöglichkeiten auf die Gestaltung."
+     "satz": "Die Fraktion begrüßte die Stärkung des Radverkehrs am Damm, regte einen Beschluss vor Wettbewerbsbeginn an und fragte nach einer möglichen Anhebung des Straßenniveaus sowie nach städtischen Einflussmöglichkeiten auf die Gestaltung.",
+     "seite": 10
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Die Fraktion fragte, ob die rund 100 Jahre alte Brücke tatsächlich abgerissen werden müsse."
+     "satz": "Die Fraktion fragte, ob die rund 100 Jahre alte Brücke tatsächlich abgerissen werden müsse.",
+     "seite": 10
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Das WSA sei Entscheidungsträger, doch solle der Ausschuss einen Beschluss fassen und die Rahmenbedingungen so ergänzen, dass die Fußgängerquerung bei gehobener Brücke erhalten bleibe und Radfahr-Grünphasen ausschließlich Radfahrenden vorbehalten seien."
+     "satz": "Das WSA sei Entscheidungsträger, doch solle der Ausschuss einen Beschluss fassen und die Rahmenbedingungen so ergänzen, dass die Fußgängerquerung bei gehobener Brücke erhalten bleibe und Radfahr-Grünphasen ausschließlich Radfahrenden vorbehalten seien.",
+     "seite": 10
     },
     {
      "fraktion": "Polizeiinspektion",
@@ -1563,11 +1615,13 @@
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe begrüßte die Entwicklung, sah zu Punkt 4 aber noch Klärungsbedarf und mögliche Haushaltsmittel."
+     "satz": "Die Gruppe begrüßte die Entwicklung, sah zu Punkt 4 aber noch Klärungsbedarf und mögliche Haushaltsmittel.",
+     "seite": 12
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "Die Fraktion bat die CDU um Konkretisierung von Punkt 4 und ließ anschließend über die Punkte 1 bis 3 abstimmen."
+     "satz": "Die Fraktion bat die CDU um Konkretisierung von Punkt 4 und ließ anschließend über die Punkte 1 bis 3 abstimmen.",
+     "seite": 12
     }
    ],
    "ergebnis": "Punkte 1 bis 3 einstimmig beschlossen, Punkt 4 zurückgezogen"
@@ -1605,7 +1659,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Stadtplanungs- und Verkehrsausschuss sollten den Neubauprozess frühzeitig und mit größtmöglicher Transparenz begleiten."
+     "satz": "Stadtplanungs- und Verkehrsausschuss sollten den Neubauprozess frühzeitig und mit größtmöglicher Transparenz begleiten.",
+     "seite": 4
     }
    ],
    "ergebnis": ""
@@ -1649,15 +1704,18 @@
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "Die Fraktion forderte eine Prüfung der Voraussetzungen für die Aufhebung des Denkmalschutzes, eine Gegenüberstellung von Rettungsmaßnahmen, Akteneinsicht und eine Stellungnahme, ob sich die Türme auseinanderziehen ließen."
+     "satz": "Die Fraktion forderte eine Prüfung der Voraussetzungen für die Aufhebung des Denkmalschutzes, eine Gegenüberstellung von Rettungsmaßnahmen, Akteneinsicht und eine Stellungnahme, ob sich die Türme auseinanderziehen ließen.",
+     "seite": 18
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Nach den Angaben des WSA sei eine Instandsetzung technisch nicht mehr möglich, sodass es nicht mehr um die Abwägung zwischen Neubau und Instandsetzung, sondern um die Ersatzlösung gehe."
+     "satz": "Nach den Angaben des WSA sei eine Instandsetzung technisch nicht mehr möglich, sodass es nicht mehr um die Abwägung zwischen Neubau und Instandsetzung, sondern um die Ersatzlösung gehe.",
+     "seite": 18
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion fragte, wie trotz neuer Technik historische Bestandteile wie die Türme erhalten bleiben könnten, und forderte, dem WSA die Vorstellungen der Politik nahezubringen."
+     "satz": "Die Fraktion fragte, wie trotz neuer Technik historische Bestandteile wie die Türme erhalten bleiben könnten, und forderte, dem WSA die Vorstellungen der Politik nahezubringen.",
+     "seite": 18
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -1691,15 +1749,18 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe erbat einen Bericht vom Gespräch mit dem Denkmalschutz am 23.01.2013 und fragte, ob die Türme bei einem Neubau erhalten bleiben könnten."
+     "satz": "Die Gruppe erbat einen Bericht vom Gespräch mit dem Denkmalschutz am 23.01.2013 und fragte, ob die Türme bei einem Neubau erhalten bleiben könnten.",
+     "seite": 8
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Es solle alles Mögliche unternommen werden, um die Cäcilienbrücke zu erhalten."
+     "satz": "Es solle alles Mögliche unternommen werden, um die Cäcilienbrücke zu erhalten.",
+     "seite": 8
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Die Fraktion fragte, ob die Brücke künftig für längere Zeit nur noch von Fußgängern, Radfahrern und Leichtverkehr genutzt werden dürfe."
+     "satz": "Die Fraktion fragte, ob die Brücke künftig für längere Zeit nur noch von Fußgängern, Radfahrern und Leichtverkehr genutzt werden dürfe.",
+     "seite": 8
     },
     {
      "fraktion": "Seniorenvertretung",
@@ -1725,7 +1786,8 @@
    "positionen": [
     {
      "fraktion": "Die Linke.Oldenburg",
-     "satz": "Die Fraktion fragte, ob unterschiedliche Verkehrsmengen bei den Messungen auf verschiedene Schließzeiten der Cäcilienbrücke zurückzuführen seien."
+     "satz": "Die Fraktion fragte, ob unterschiedliche Verkehrsmengen bei den Messungen auf verschiedene Schließzeiten der Cäcilienbrücke zurückzuführen seien.",
+     "seite": 10
     },
     {
      "fraktion": "Verwaltung",
@@ -1789,7 +1851,8 @@
    "positionen": [
     {
      "fraktion": "Die Linke.Oldenburg",
-     "satz": "Die Straße Am Festungsgraben werde bei hochgefahrener Cäcilienbrücke als Schleichweg genutzt."
+     "satz": "Die Straße Am Festungsgraben werde bei hochgefahrener Cäcilienbrücke als Schleichweg genutzt.",
+     "seite": 17
     }
    ],
    "ergebnis": ""

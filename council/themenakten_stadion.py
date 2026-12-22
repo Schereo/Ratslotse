@@ -52,6 +52,9 @@ _Q_VERTRAG = ChapterSource("vertrag", "v:26/0396")
 _Q_NEUBAU = ChapterSource("neubau", "v:24/0158")
 _Q_ANFRAGE = ChapterSource("anfrage", "v:26/0944")
 _Q_BUERG = ChapterSource("buerg", "v:26/0374")
+_Q_PAUSE = ChapterSource("pause", "v:26/1009")
+_Q_AUSSTIEG = ChapterSource("ausstieg", "v:26/1009", document_id=317888,
+                            title="Stellungnahme der Stadiongesellschaft vom 18.12.2026")
 _Q_BERICHT = ChapterSource("bericht", "v:22/1006", document_id=257543,
                            title="Bericht der Verwaltung vom 18.11.2022: Vorgeschichte und Marschwegstadion")
 _Q_BEGRUENDUNG = ChapterSource("begruendung", "v:26/0172", document_id=304856,
@@ -113,18 +116,23 @@ _KAPITEL = (
                 "angesetzt.[[entwurf]]"
             )),
             ChapterPart("Was nicht im Preis steckt", (
-                "Die Kosten der Inbetriebnahme fallen ab 2028 an und sind noch nicht "
-                "beziffert; über eine Bürgschaft dafür soll der Rat später "
+                "Die Kosten der Inbetriebnahme fallen ab 2028 an. Beziffert sind sie noch nicht "
+                "verlässlich, im Beihilfeverfahren standen 2,2 Mio. € als Platzhalter;[[anfrage]] "
+                "über eine Bürgschaft dafür soll der Rat später "
                 "entscheiden.[[vertrag, buerg]] Die Sanierung der Altlasten auf dem Grundstück "
                 "bezahlt die Stadt selbst, aus einer Rückstellung von 8,7 Mio. € und aus "
-                "Fördermitteln der N-Bank.[[anfrage]] Die Grundstücke bringen die Stadt und "
+                "Fördermitteln der NBank, der Förderbank des Landes.[[anfrage]] Die Grundstücke bringen die Stadt und "
                 "die Weser-Ems Halle GmbH & Co. KG in die Stadiongesellschaft ein.[[grund]]"
             )),
-            ChapterPart("Wann der Preis steigen kann", (
+            ChapterPart("Mehrkosten und Ausstieg", (
                 "Steigt der Baupreisindex um mehr als 3 % im Jahr, trägt die Gesellschaft "
                 "die Steigerung darüber für 70 % des Pauschalpreises.[[vertrag]] Nachträge "
                 "sind außerdem möglich, wenn Risiken eintreten, die vorher nicht erkennbar "
-                "waren, etwa im Boden.[[vertrag]]"
+                "waren, etwa im Boden.[[vertrag]] Im Dezember 2026 beantragte die Gruppe Zukunft "
+                "Oldenburg, die Arbeiten zu unterbrechen und alle Kosten aufzustellen.[[pause]] "
+                "Bis Ende Februar 2027 sind nach Angaben der Gesellschaft rund 18,96 Mio. € "
+                "ausgegeben oder fest gebunden; ein Ausstieg würde darüber hinaus "
+                "voraussichtlich einen zweistelligen Millionenbetrag kosten.[[ausstieg:5]]"
             )),
         ),
         sources=(
@@ -133,6 +141,8 @@ _KAPITEL = (
             _Q_BUERG,
             _Q_ANFRAGE,
             ChapterSource("grund", "v:26/0398"),
+            _Q_PAUSE,
+            _Q_AUSSTIEG,
         ),
     ),
     Chapter(
@@ -161,7 +171,9 @@ _KAPITEL = (
                 "Baus.[[plan:3]] Abschreibungen bilden den Wertverlust des Gebäudes ab, "
                 "ohne dass Geld fließt; die Zinsen sind aus dem bekannten Kreditvolumen "
                 "hochgerechnet, ohne Förderkredite.[[plan:7]] Langfristig soll die "
-                "Gesellschaft den Betrieb aus eigenen Einnahmen bezahlen.[[vertrag]]"
+                "Gesellschaft den Betrieb aus eigenen Einnahmen bezahlen.[[vertrag]] Der "
+                "vorsichtig gerechnete Plan für die EU kommt bis 2060 auf Zuschüsse von "
+                "zusammen 70,7 Mio. € in der 3. Liga und 88,0 Mio. € in der 4. Liga.[[ausstieg:5]]"
             ), rows=(
                 ("Einnahmen 2029", "1,77 Mio. €", "plan:3"),
                 ("Kosten 2029", "5,59 Mio. €", "plan:3"),
@@ -178,7 +190,8 @@ _KAPITEL = (
                 "und 10 % Puffer für höhere Baukosten, dazu das Grundstück mit "
                 "7,4 Mio. €.[[anfrage]] Zuschüsse zum Betrieb sind bis längstens 2039 "
                 "genehmigt; angemeldet waren dafür, bei einem VfB in der 4. Liga, "
-                "3,53 Mio. € für 2029 bis 3,07 Mio. € für 2039.[[anfrage]]"
+                "3,53 Mio. € für 2029 bis 3,07 Mio. € für 2039.[[anfrage]] Der neuere "
+                "Wirtschaftsplan rechnet für 2029 mit 3,83 Mio. €.[[plan:3]]"
             )),
         ),
         sources=(
@@ -190,6 +203,7 @@ _KAPITEL = (
             _Q_NEUBAU,
             ChapterSource("eu", url=_PM_EU, label="Stadt Oldenburg · 12.08.2026",
                           title="Stadion-Neubau: EU und Kommunalaufsicht geben endgültig grünes Licht"),
+            _Q_AUSSTIEG,
         ),
     ),
     Chapter(
@@ -201,17 +215,17 @@ _KAPITEL = (
             ChapterPart("Die Gesellschaft", (
                 "Eigentümerin und Betreiberin soll die 2024 gegründete Stadion Oldenburg "
                 "GmbH & Co. KG werden.[[grund]] Die Stadt ist Kommanditistin, also "
-                "Gesellschafterin mit begrenzter Haftung; Komplementärin ist die Stadion "
+                "Gesellschafterin mit begrenzter Haftung; voll haftet die Stadion "
                 "Oldenburg Beteiligungs-GmbH, die frühere "
                 "Stadionplanungsgesellschaft.[[gruendung]] Die Rechte der Stadt übt ein "
                 "Gremium aus dem Oberbürgermeister und elf Ratsmitgliedern "
                 "aus.[[gruendung]] Einen privaten Betreiber hielt das Betriebskonzept von 2023 für "
                 "nahezu ausgeschlossen, weil sich der Betrieb kaum lohnt.[[konzept:112]] "
-                "Später soll die Gesellschaft mit der Weser-Ems Hallen GmbH & Co. KG "
-                "verschmelzen.[[neubau]]"
+                "Angestrebt ist, die Gesellschaft später mit der Weser-Ems Hallen GmbH & Co. KG "
+                "zu verschmelzen.[[neubau]]"
             )),
             ChapterPart("Der VfB", (
-                "Ankermieterin soll die VfB Oldenburg Fußball GmbH werden. Mit ihr ist eine "
+                "Ankermieterin, also wichtigste Mieterin, soll die VfB Oldenburg Fußball GmbH werden. Mit ihr ist eine "
                 "Einigung über Nutzungsumfang, Laufzeit und Entgelte erzielt; die Inhalte "
                 "sind vertraulich.[[vfb]] Der VfB soll eine marktübliche Miete zahlen, was "
                 "ein externer Dienstleister prüft.[[fragen]] Weil der Bau teurer wird als "
@@ -303,8 +317,9 @@ _KAPITEL = (
                 "2022 rechnete die Verwaltung mit rund 7,32 Mio. €, unter anderem für Flutlicht, "
                 "Rasenheizung und Sitzschalen.[[umbau2022:5]] Ein vollständig drittligataugliches "
                 "Stadion ließe sich dort trotzdem nicht bauen, schrieb sie im selben "
-                "Jahr.[[bericht:5]] Im Rat bezweifelten das Grüne und Piraten: 2022 und 2023 "
-                "warben sie dafür, das Marschwegstadion auszubauen.[[rat2022:16, rat2023:15]] Von Juli 2022 "
+                "Jahr.[[bericht:5]] Im Rat vermissten die Grünen 2022 eine offene Prüfung, ob sich "
+                "das Marschwegstadion sanieren lässt;[[rat2022:16]] 2023 fragte ein Ratsherr der "
+                "Piraten, warum es nicht erweitert wird.[[rat2023:15]] Von Juli 2022 "
                 "bis August 2024 flossen dort rund 3,85 Mio. € in Verbesserungen.[[sport2024:22]]"
             )),
         ),
@@ -341,8 +356,8 @@ _KAPITEL = (
                 "Arbeitsplätze, 8.000 bis 21.000 € Steuern je Saison.[[studie:283]] Im August 2017 "
                 "forderten Vertreter von 33 Sportvereinen einstimmig, kein öffentliches Geld mehr dafür "
                 "auszugeben;[[sportbund2017:1]] ein privat bezahltes Stadion begrüßten "
-                "sie.[[sportbund2017:2]] Den Antrag vertagte der Sportausschuss auf Bitte des "
-                "Stadtsportbunds.[[sport2017:10]] Über den Bau "
+                "sie.[[sportbund2017:2]] Über den Antrag des Stadtsportbunds entschied der "
+                "Sportausschuss nicht; er vertagte ihn auf dessen Bitte.[[sport2017:10]] Über den Bau "
                 "wurde damals nicht entschieden, weil der VfB nicht in die 3. Liga "
                 "aufstieg.[[bericht:2]]"
             )),
@@ -382,11 +397,12 @@ _KAPITEL = (
             )),
             ChapterPart("Parkplätze", (
                 "Durch den Bau fallen rund 900 Stellplätze der Weser-Ems-Hallen weg, allein 706 auf dem "
-                "Parkplatz P1.2.[[verkehr:40]] Von den 2.842 Plätzen dort waren 2019 höchstens 1.921 "
-                "belegt.[[verkehr2026:56]] Knapp wird es nach dem Konzept erst, wenn Stadion, Weser-Ems-Halle "
+                "Parkplatz P1.2.[[verkehr:40]] Von den 2.842 Plätzen rund um die Hallen waren 2019 "
+                "höchstens 1.921 belegt.[[verkehr2026:56]] Knapp wird es nach dem Mobilitätskonzept erst, wenn Stadion, Weser-Ems-Halle "
                 "und EWE-Arena zugleich ausverkauft sind.[[verkehr2026:68]] Am Stadion entstehen 347 Parkplätze und 1.665 "
                 "Fahrradstellplätze.[[entwurf]] Die Bauordnung verlangt 1.029 "
-                "Stellplätze.[[begruendung:39]] Rechtlich gesichert sind 370; für die übrigen 659 soll "
+                "Stellplätze.[[begruendung:39]] Davon sollen 370 baurechtlich gesichert "
+                "werden,[[verkehr:40]] für die übrigen 659 soll "
                 "ein Mobilitätskonzept Ersatz schaffen. Parken lässt sich im Normalfall bei "
                 "den Hallen, nur sind diese Plätze baurechtlich den Hallen zugeordnet.[[verkehr:44]] "
                 "Ein Parkhaus hielt das Gutachten für unwirtschaftlich, weil es an mindestens 350 "
@@ -397,7 +413,7 @@ _KAPITEL = (
                 "Straße/Maastrichter Straße in den ersten 30 Minuten nach dem Ende zu sperren, "
                 "weil dann sehr viele Menschen zu Fuß und mit dem Rad unterwegs "
                 "sind.[[verkehr:49]] Für ihre Sicherheit schlug es dort eine Ampel "
-                "vor;[[verkehr:37]] im Februar 2026 ließ die Stadt sie bauen.[[begruendung:39]]"
+                "vor;[[verkehr:37]] im Februar 2026 war sie im Bau.[[begruendung:39]]"
             )),
         ),
         sources=(
@@ -543,7 +559,7 @@ _FRAGEN = (
         PartyAnswer("FDP", "yes", "zustimmen, Kosten später klären", 4073, 13),
         PartyAnswer("Die Linke", "yes", "Weichen heute stellen", 4073, 14),
         PartyAnswer("AfD", "yes", "dafür", 4073, 14),
-        PartyAnswer("Grüne", "partly", "nicht mit Geld der Stadt", 4073, 14),
+        PartyAnswer("Grüne", "partly", "Stadt höchstens 30 %", 4073, 16),
         PartyAnswer("Piraten", "no", "Marschweg erweitern", 4073, 15),
     )),
     PartyQuestion("2024", "Stadion bauen?", "beschlossen, bei 18 Gegenstimmen", (
@@ -569,7 +585,7 @@ _FRAGEN = (
         PartyAnswer("FDP", "yes", "mit Berichtspflichten", 4692, 12),
         PartyAnswer("BSW", "yes", "dafür", 4692, 11),
         PartyAnswer("AfD", "yes", "mit eigenem Controlling", 4692, 12),
-        PartyAnswer("Grüne", "no", "erst EU abwarten", 4692, 11),
+        PartyAnswer("Grüne", "no", "nicht nur mit Stadtgeld", 4692, 10),
         PartyAnswer("Für Oldenburg", "no", "erst EU-Freistellung", 4692, 11),
     )),
 )
@@ -582,15 +598,16 @@ _FRAGEN = (
 # not a plan. Price: council 28.10.2024 (4298, p. 12: "der geplanten Summe
 # von 50,4 Millionen Euro"), press release 05.06.2026.
 _VERSCHIEBUNGEN = (
-    Shift("Eröffnung", (
+    Shift("Fertigstellung", (
         ShiftStep("2024-04-15", "Ziel beim Beschluss im April 2024", 2027.5, "2027", ksinr=4293, page=8),
-        ShiftStep("2026-06-05", "angekündigt zum Bauvertrag im Juni 2026", 2029.0, "Anfang 2029",
-                  source_url=_PM_VERTRAG),
+        ShiftStep("2026-10-02", "angekündigt zum Spatenstich im Oktober 2026", 2029.0, "Anfang 2029",
+                  source_url=_PM_SPATENSTICH),
     )),
-    Shift("Preis des Stadions, netto", (
+    Shift("Kosten des Baus mit Nebenkosten, netto", (
         ShiftStep("2024-10-28", "geplant im Oktober 2024", 50.4, "50,4 Mio. €", ksinr=4298, page=12),
-        ShiftStep("2026-06-05", "vereinbart im Juni 2026", 57.339, "57,3 Mio. €", source_url=_PM_VERTRAG),
-    ), kind="bars", bar_label="genannter Preis", note="Ohne Baunebenkosten, Altlasten und Grundstück."),
+        ShiftStep("2026-06-01", "beschlossen im Juni 2026", 59.7, "59,7 Mio. €", matter_key="v:26/0396"),
+    ), kind="bars", bar_label="genannte Kosten", note="2026: 57,3 Mio. € Pauschalpreis der Baufirma und 2,4 Mio. € Baunebenkosten. Altlasten und "
+            "Grundstück kommen jeweils dazu."),
 )
 
 # What each party and group said over the years, each statement read at the
@@ -610,17 +627,18 @@ _HALTUNGEN = (
         "2016 unterstützte sie eine Machbarkeitsstudie und wollte auch einen Hotelbau prüfen "
         "lassen.[[2442:9]] 2023 stimmte sie der Planung zu, um dem Fußball eine Perspektive zu "
         "geben.[[4073:14]] 2024 stimmte sie dem Bau zu; bei Mehrkosten von 10 % sollte der Rat sofort "
-        "einen Bericht bekommen.[[4293:9]] Den Zuschuss der Stadt sah sie kritisch.[[4298:8]] 2026 "
+        "einen Bericht bekommen.[[4293:9]] Den Zuschuss der Stadt zum Eigenkapital der Gesellschaft sah "
+        "sie kritisch.[[4298:8]] 2026 "
         "lehnte sie eine Befragung ab[[4625:21]] und stimmte dem Bauvertrag mehrheitlich "
         "zu.[[4692:13]]")),
     PartyStance("Grüne", (
         "2016 unterstützte sie die Machbarkeitsstudie und schlug einen Bürgerentscheid vor.[[2442:9]] "
         "2022 vermisste sie eine offene Prüfung, ob das Marschwegstadion saniert werden "
-        "kann.[[3874:15, 3874:16]] Einen Neubau wollte sie 2023 nicht verhindern, aber nicht mit Geld "
-        "der Stadt bezahlen;[[4073:14]] 2024 stimmte sie gegen den Bau, weil die Stadt höchstens 30 % "
-        "fördern solle.[[4293:10]] Eine Einwohnerbefragung beantragte sie 2024 und "
-        "2026.[[4292:27, 4625:20]] Den Bauvertrag lehnte sie ab, weil die Entscheidung der EU noch "
-        "ausstand.[[4692:11]]")),
+        "kann.[[3874:15, 3874:16]] Einen Neubau wollte sie 2023 nicht verhindern,[[4073:14]] die Stadt "
+        "solle aber höchstens 30 % bezahlen;[[4073:16]] aus diesem Grund stimmte sie 2024 gegen den "
+        "Bau.[[4293:10]] Eine Einwohnerbefragung beantragte sie 2024 und "
+        "2026.[[4292:27, 4625:20]] Den Bauvertrag lehnte sie ab, weil die Stadt das Stadion "
+        "vollständig finanziere[[4692:10]] und die Entscheidung der EU noch ausstand.[[4692:11]]")),
     PartyStance("FDP", (
         "2016 fand sie einen Bürgerentscheid gut und wollte nicht, dass das Stadion zulasten des "
         "übrigen Sports geht.[[2442:9]] Als Gruppe FDP/Volt stimmte sie 2022 bis 2024 für Planung und "
@@ -629,7 +647,7 @@ _HALTUNGEN = (
         "Gesellschaft über Abweichungen berichtet.[[4692:12]]")),
     PartyStance("BSW", (
         "2024 stimmte sie dem Bau zu: Oldenburg sei in der Lage, das Stadion zu bezahlen.[[4293:8]] Den "
-        "Zuschuss der Stadt verteidigte sie, weil er Zinsen spart.[[4298:9]] 2026 "
+        "Zuschuss der Stadt zum Eigenkapital verteidigte sie, weil er Zinsen spart.[[4298:9]] 2026 "
         "warnte sie, ein Zurück nach einer Befragung schade der Stadt,[[4625:20]] und stimmte dem "
         "Bauvertrag zu.[[4692:11]]")),
     PartyStance("AfD", (
@@ -691,7 +709,7 @@ THEMENAKTE = Themenakte(
             "Wer baut und betreibt",
             "Bauherrin und spätere Betreiberin ist die Stadion Oldenburg GmbH & Co. KG, "
             "eine Gesellschaft der Stadt. Sie hat im Juni 2026 die Baugesellschaft "
-            "Walter Hellmich mbH als Totalunternehmer beauftragt, zum Pauschalpreis. "
+            "Walter Hellmich mbH mit Planung und Bau beauftragt, zum Pauschalpreis. "
             "Ankermieterin soll die VfB Oldenburg Fußball GmbH werden.",
             chapter="betrieb",
         ),
@@ -710,7 +728,9 @@ THEMENAKTE = Themenakte(
             "daneben um den Verkehr und um die Frage, ob die Einwohnerinnen und "
             "Einwohner abstimmen sollen. Ein Bürgerbegehren zu den Kosten hat der "
             "Verwaltungsausschuss im Mai 2026 für unzulässig erklärt; gegen den "
-            "Bebauungsplan läuft seit Oktober 2026 ein Normenkontrollantrag.",
+            "Bebauungsplan läuft seit Oktober 2026 ein Verfahren vor Gericht. Im Dezember 2026 "
+            "beantragte die Gruppe Zukunft Oldenburg, die Arbeiten zu unterbrechen. Der Rat verwies den Antrag in den "
+            "Finanzausschuss; das Protokoll steht noch aus.",
             chapter="beteiligung",
         ),
     ),
@@ -766,8 +786,8 @@ THEMENAKTE = Themenakte(
         # "Jahresüberschuss/-fehlbetrag" per year. The table is a picture in
         # the PDF — read by eye on 19.12.2026, 2027 also stands in 26/0901.
         KeyFigure(
-            value="3,8", unit="Mio. € im Jahr",
-            label="gleicht die Stadt nach dem Plan ab der Eröffnung aus",
+            value="3,8", unit="Mio. €",
+            label="gleicht die Stadt nach dem Plan im ersten Betriebsjahr aus",
             matter_key="v:26/0901", kind="bars",
             source_note="Wirtschaftsplan 2027 der Stadiongesellschaft, Seite 3",
             document_id=_WIRTSCHAFTSPLAN, page=3,
@@ -1079,6 +1099,8 @@ THEMENAKTE = Themenakte(
         "v:26/0374",  # Ausfallbürgschaft 44,7 Mio. € (06/2026)
         "v:26/0398",  # Grundstücksübertragungen Stadionbau (06/2026)
         "v:26/0944",  # Gesamtkosten, EU-Beihilferahmen & Haushaltsbelastung (12/2026)
+        "v:26/0901",  # Wirtschaftsplan 2027 der Stadiongesellschaft (12/2026)
+        "v:26/1009",  # Antrag der Gruppe Zukunft Oldenburg, Arbeiten unterbrechen (12/2026)
     ),
     stations=(
         ("v:22/0362", "Bebauungsplan 831 begonnen"),
@@ -1087,12 +1109,14 @@ THEMENAKTE = Themenakte(
         ("v:24/0158", "Neubau beschlossen"),
         ("v:24/0283", "Stadiongesellschaft gegründet"),
         ("v:24/0511", "Zuschuss der Stadt, Verfahren bei der EU"),
-        ("v:25/0625", "Überarbeiteter Businessplan"),
+        ("v:25/0625", "Bericht zum überarbeiteten Businessplan"),
         ("v:26/0172", "Bebauungsplan 831 beschlossen"),
         ("v:26/0399", "Bericht zum Bürgerbegehren"),
         ("v:26/0396", "Bauvertrag"),
         ("v:26/0374", "Ausfallbürgschaft"),
         ("v:26/0944", "Bericht zu Gesamtkosten und EU-Beihilfe"),
+        ("v:26/0901", "Wirtschaftsplan 2027 der Stadiongesellschaft"),
+        ("v:26/1009", "Antrag, die Arbeiten zu unterbrechen"),
     ),
     # Dauerhafte manuelle Einschlüsse: Vorlagen, deren Titel „Stadion“ nicht
     # nennt oder die ohne Entität in der Datenbank stehen.

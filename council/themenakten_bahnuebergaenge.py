@@ -11,6 +11,11 @@ Read at the sources and worth knowing before changing anything here:
 - The press release of 18.06.2026 puts the remaining pavement at Am Stadtrand
   on the south side. That is wrong: template 26/0537 (page 1) and the plan
   shown to the committee (313102, page 49) have it on the north side.
+- The 20 million euros a council member named for Alexanderstraße (3705, page
+  13) are the city's third under the old law, before the state's subsidy of up
+  to 75 percent (template 19/0356). They are not what the city saved.
+- 29.06.2026: the council took 26/0537 off the agenda; the report was noted by
+  the committee on 11.05.2026 (4651, item 6.5).
 - The press release also promises shorter closing times; the head of the
   building department said in the committee that they were not the aim
   (4651, page 12). Both stand on the page.
@@ -74,6 +79,9 @@ _PM_KLAPPBRUECKE = _PRESSE + "eisenbahnklappbruecke-ueber-die-hunte-gesperrt.htm
 _PM_STADTRAND = _PRESSE + (
     "bahnuebergang-am-stadtrand-sicherheit-jetzt-statt-perfekter-loesung-irgendwann.html")  # 18.06.2026
 _PM_PHASE_2 = _PRESSE + "lueckenschluss-alexanderstrasse-zweite-bauphase-steht-vor-dem-abschluss.html"  # 17.09.2026
+_SEITE_HUNTE = (
+    "https://www.oldenburg.de/startseite/stadtraum/verkehr-mobilitaet/oeffentliche-verkehrsmittel/bahn/neuigkeiten/"
+    "sanierung-und-ersatz-der-eisenbahnklappbruecke.html")  # 26.01.2026
 _PM_PHASE_3 = _PRESSE + "arbeiten-an-der-alexanderstrasse-gehen-in-den-dritten-bauabschnitt-ueber.html"  # 27.10.2026
 
 _M_VARIANTEN = "v:12/0220"
@@ -107,13 +115,12 @@ _Q_VA0526 = ChapterSource("va0526", ksinr=4651, title="Debatte über den Gehweg,
 _Q_VA0626 = ChapterSource("va0626", ksinr=4652, title="Neue Brücke im Süden, Verkehrsausschuss Juni 2026")
 _Q_AUDIT = ChapterSource("audit", ksinr=4653, title="Ergebnis der Sicherheitsprüfung, Verkehrsausschuss August 2026")
 _Q_VEREINBARUNG = ChapterSource("vereinbarung", _M_ALEXANDER)
-_Q_RAT2021 = ChapterSource("rat2021", ksinr=3705, title="Vereinbarung zur Alexanderstraße, Debatte im Rat")
 _Q_HALT = ChapterSource("halt", _M_HALT)
 _Q_SUED = ChapterSource("sued", _M_SUED)
 _Q_STEDINGER = ChapterSource("stedinger", _M_STEDINGER)
 
 _BILD_STADTRAND = DossierImage(
-    256539, 45, "Bahnübergang Am Stadtrand mit offenen Schranken, Autos und Radfahrenden, links das Schrankenwärterhaus",
+    256539, 45, "Bahnübergang Am Stadtrand mit offenen Schranken, Ampeln und Lärmschutzwänden",
     clip=(0.222, 0.366, 0.778, 0.765), credit="Foto: Bernard Gruppe, 2021", caption="Stadtrand")
 _BILD_LAGEPLAN = DossierImage(
     313102, 49, "Lageplan: der Bahnübergang Am Stadtrand mit neuer Straße neben den Gleisen, Zebrastreifen und einem Gehweg",
@@ -190,7 +197,8 @@ _KAPITEL = (
                 "beratendes Mitglied im Verkehrsausschuss.[[va0526:11]] Auch der Bürgerverein Ofenerdiek hat Vorbehalte. "
                 "Der Fahrradclub ADFC trägt den Umbau trotz Bedenken mit.[[va0626:17]] Fachleute von außen haben den Plan "
                 "auf seine Sicherheit geprüft. Ihren Rat, einen Überweg anzuheben, lehnte die Stadt ab, weil dort "
-                "jeden Tag rund 250 Busse fahren.[[audit:57]]"
+                "jeden Tag rund 250 Busse fahren.[[audit:57]] Zur Sorge um den Schulweg sagt sie, über den Übergang führe "
+                "kein regulärer Weg zu einer Grundschule.[[stadtrand]]"
             )),
         ),
         sources=(_Q_FRAGEN, _Q_STADTRAND, _Q_VA0526, _Q_VA0626, _Q_AUDIT),
@@ -228,13 +236,13 @@ _KAPITEL = (
         key="schranken",
         title="Wie lange die Schranken zu sind",
         question="Warum wartet man so lange, und wird es besser?",
-        fact=("20 bis 25 Minuten", "pro Stunde erwartet der Fahrgastverband Pro Bahn"),
+        fact=("20 bis 25 Minuten", "pro Stunde zu, erwartete Pro Bahn 2023 für Am Stadtrand"),
         parts=(
             ChapterPart("Gerechnet und gemessen", (
-                "Die Stadt rechnet mit 29 Sekunden für einen Personenzug und 76 für einen Güterzug. Die Zahlen "
-                "stammen von der Bahn.[[zeiten]] Bürgerverein und Pro Bahn haben an zwei anderen Übergängen selbst "
-                "gemessen und kamen auf 80 und 106 Sekunden.[[messung:2]] Für eine Stunde erwartet Pro Bahn "
-                "20 bis 25 Minuten.[[va2023:8]] Eine Grenze, wie lange Schranken zu sein dürfen, gibt es "
+                "Das Gutachten für die Stadt rechnet mit 29 Sekunden für einen Personenzug und 76 für einen Güterzug. Die "
+                "Zahlen stammen von der Bahn.[[zeiten]] Bürgerverein und Pro Bahn haben an zwei anderen Übergängen selbst "
+                "gemessen und kamen auf 80 Sekunden für Personenzüge und 106 für Güterzüge.[[messung:2]] Mit den erwarteten Zügen seien die Schranken "
+                "Am Stadtrand künftig 20 bis 25 Minuten pro Stunde zu, sagte Pro Bahn 2023.[[va2023:8]] Eine Grenze, wie lange Schranken zu sein dürfen, gibt es "
                 "nicht.[[grenze]]"
             )),
             ChapterPart("Was der Umbau bringt", (
@@ -248,7 +256,7 @@ _KAPITEL = (
             ), rows=(
                 ("11.01.2025", "Zu früh freigegeben, ein Zug erfasst ein Auto, zwei Verletzte", "unfaelle"),
                 ("16./17.01.2025", "Güterzüge fahren nachts bei offenen Schranken durch", "unfaelle"),
-                ("19.01.2025", "Ein Personenzug fährt bei offenen Schranken durch", "unfaelle"),
+                ("19.01.2025", "Offenbar fährt auch ein Personenzug bei offenen Schranken durch", "unfaelle"),
             )),
         ),
         sources=(
@@ -285,7 +293,7 @@ _KAPITEL = (
                 "ausgeschildert.[[phase3]]"
             ), rows=(
                 ("24.03.2025", "Straße unter der Brücke gesperrt", "absenkung"),
-                ("19.09.2025", "Ende der Sperrung, zuvor geplant für Juli", "sperrung"),
+                ("Juli 2025", "Sperrung bis zum 19.09.2025 verlängert", "sperrung"),
                 ("Bis 29.01.2027", "Bürgerfelder Straße bis Feldstraße für Autos gesperrt", "phase3"),
                 ("Februar 2027", "Eine Spur soll frei sein", "phase2"),
                 ("Frühjahr 2027", "Alles soll fertig sein", "phase2"),
@@ -312,8 +320,7 @@ _KAPITEL = (
         image=_BILD_HUNTE,
         parts=(
             ChapterPart("Eine höhere Brücke würde die Übergänge ersetzen", (
-                "Die Klappbrücke der Bahn über die Hunte ist rund 70 Jahre alt.[[riss]] Nach Angaben des Fahrgastverbands "
-                "Pro Bahn fahren täglich mehr als 200 Züge darüber.[[va1125:20]] Die Bahn plant daneben "
+                "Die Klappbrücke der Bahn über die Hunte ist rund 70 Jahre alt.[[riss]] Die Bahn plant daneben "
                 "eine neue, feste Brücke.[[va0326:27]] Sie wird höher, damit Schiffe hindurchpassen. Dann lägen die "
                 "Gleise auch an der Stedinger Straße so hoch, dass die Straße darunter Platz hat.[[va0326:28]] Fertig "
                 "sein soll sie zwischen Mitte der 2030er-Jahre und 2040.[[va0326:7]]"
@@ -327,7 +334,8 @@ _KAPITEL = (
                 "Schon 2012 untersuchten Stadt, Bahn und Schifffahrtsverwaltung eine feste Brücke.[[va0712:9]] 2019 sah die "
                 "Bahn auf lange Sicht keinen technischen Grund, die alte zu ersetzen. Zahlen sollte, wer eine neue haben "
                 "will.[[bahn2019:1]] Der Rat forderte im Dezember 2025 einstimmig, sofort eine feste Brücke mit drei Gleisen "
-                "zu planen.[[resolution]] Die Bahn hält zwei Gleise bisher für ausreichend.[[va0326:6]]"
+                "zu planen.[[resolution]] Im Januar 2026 sagte die Bahn zu, die Planung aufzunehmen. Die alte Brücke setzt sie bis "
+                "dahin instand.[[neubauhunte]] Zwei Gleise hält sie bisher für ausreichend.[[va0326:6]]"
             ), rows=(
                 ("November 2025", "Riss, wochenlang fallen Züge aus", "riss"),
                 ("Januar 2026", "Die Brücke klappt für Schiffe nicht mehr auf", "klappbruecke"),
@@ -338,7 +346,9 @@ _KAPITEL = (
         sources=(
             ChapterSource("riss", url=_PM_RISS, label="Stadt Oldenburg · 07.11.2025",
                           title="Stadt fordert Neubau der maroden Eisenbahnbrücke"),
-            _Q_VA1125, _Q_VA0326, _Q_STEDINGER,
+            _Q_VA0326, _Q_STEDINGER,
+            ChapterSource("neubauhunte", url=_SEITE_HUNTE, label="Stadt Oldenburg · 26.01.2026",
+                          title="Sanierung und Ersatz der Eisenbahnklappbrücke"),
             ChapterSource("va0712", ksinr=1821, title="Machbarkeit einer festen Brücke, Verkehrsausschuss Juli 2012"),
             ChapterSource("bahn2019", "v:19/0157", document_id=199866, title="Antwort der Bahn vom Februar 2019"),
             ChapterSource("resolution", url=_PM_RESOLUTION, label="Stadt Oldenburg · 02.12.2025",
@@ -365,12 +375,13 @@ _KAPITEL = (
                 "weiter.[[va0626:87]]"
             )),
             ChapterPart("Eine neue Brücke, aber an welcher Stelle?", (
-                "Die Stadt empfiehlt die Klingenbergstraße, gut einen Kilometer entfernt.[[va0626:94]] Dort wäre Platz für "
-                "einen Bahnhalt[[sued]] und für flache Rampen von gut 200 Metern Länge.[[va0925:13]] Am alten Ort reicht "
+                "Die Stadt empfiehlt die Klingenbergstraße, gut einen Kilometer entfernt.[[va0626:94]] Dort ließe sich "
+                "ein Bahnhalt mitdenken,[[sued]] und es wäre Platz für flache Rampen von gut 200 Metern Länge.[[va0925:13]] Am alten Ort reicht "
                 "der Platz auf einer Seite nicht für eine solche Rampe.[[va0925:12]] Der Bürgerverein Krusenbusch möchte "
                 "die Brücke trotzdem dort behalten, mit Rampen statt Aufzügen.[[va1125:18]] Beide Stellen liegen im "
-                "Naturschutzgebiet.[[va0626:15]] Im Juni 2026 war noch nicht entschieden. Bis zum Baubeginn rechnet die "
-                "Stadt danach mit zwei bis zweieinhalb Jahren.[[va0626:14]] Einen neuen Übergang mit "
+                "Naturschutzgebiet.[[va0626:15]] Im Juni 2026 war noch nicht entschieden. Beginnt "
+                "das Genehmigungsverfahren 2027, rechnet die Stadt bis zum Baubeginn mit zwei bis zweieinhalb "
+                "Jahren.[[va0626:14]] Einen neuen Übergang mit "
                 "Schranken lehnt die Bahn aus Sicherheitsgründen ab.[[va2025:7]]"
             )),
         ),
@@ -408,8 +419,8 @@ _KAPITEL = (
                 "dafür nicht.[[rat2019:20]]"
             )),
             ChapterPart("Wie viele Güterzüge am Tag", (
-                "Die Bahn rechnete 2019 mit 39 Güterzügen für das Jahr 2030.[[rat2019:19]] In den Plänen davor standen 77 "
-                "für 2025.[[anwalt:5]] Die Wirtschaftsförderung von Wilhelmshaven erwartet ebenfalls mehr.[[hafen:23]]"
+                "Die Bahn rechnete 2019 mit 39 Güterzügen am Tag für das Jahr 2030.[[rat2019:19]] In den Plänen davor standen 77 "
+                "für 2025.[[anwalt:5]] Die Wirtschaftsförderung von Wilhelmshaven erwartet mehr als die 39.[[hafen:23]]"
             ), rows=(
                 ("2024", "31", "hafen:23"),
                 ("2030, erwartet", "76", "hafen:23"),
@@ -433,30 +444,37 @@ _KAPITEL = (
         key="geld",
         title="Wer bezahlt und wer entscheidet",
         question="Was kostet es die Stadt, einen Bahnübergang zu ersetzen?",
-        fact=("20 Mio. €", "sparte die Stadt an der Alexanderstraße"),
+        fact=("0 €", "zahlt die Stadt, wenn ein Übergang ersetzt wird"),
         parts=(
             ChapterPart("Ersetzen kostet die Stadt nichts mehr", (
                 "Wird ein Übergang durch Brücke oder Tunnel ersetzt, zahlen seit März 2020 der Bund die Hälfte, die Bahn "
-                "ein Drittel und das Land ein Sechstel.[[vereinbarung]] An der Alexanderstraße hat die Stadt so rund "
-                "20 Mio. € gespart.[[rat2021:13]] Bleibt der Übergang, kann das anders sein.[[va2023:7]]"
+                "ein Drittel und das Land ein Sechstel.[[vereinbarung]] Deshalb zahlt die Stadt für die Brücke an der "
+                "Alexanderstraße nichts. Vorher hätte sie ein Drittel übernehmen müssen, bis zu drei Viertel davon konnte "
+                "das Land fördern.[[altesrecht]] Bleibt der Übergang, kann das anders sein.[[va2023:7]]"
             )),
             ChapterPart("Wer was entscheidet", (
                 "Gleise und Schranken sind Sache der Bahn, das Eisenbahn-Bundesamt muss zustimmen.[[va0526:10]] Um die "
                 "Straße davor kümmert sich die Stadt.[[sachstand]] Größere Arbeiten an den Gleisen gehen nur, wenn die "
-                "Strecke ohnehin gesperrt ist. Diese Pausen plant die Bahn Jahre im Voraus.[[stadtrand]]"
+                "Strecke gesperrt ist. Am Stadtrand wäre das nach Angaben der Stadt frühestens ab 2031 wieder "
+                "möglich.[[stadtrand]]"
             )),
             ChapterPart("Was die Stadt selbst bezahlt", (
                 "Wo ein neuer Weg über die Gleise dazukommt, zahlt die Stadt. Fördergeld ist möglich.[[neubau:7]]"
             ), rows=(
-                ("Neue Straße Am Stadtrand", "rund 1 Mio. €, Stand 2024", "beschluss"),
+                ("Neue Straße Am Stadtrand", "1,26 Mio. €, Haushaltsentwurf 2027", "entwurf2027"),
                 ("Neue Brücke an der Klingenbergstraße", "10,7 Mio. €", "va0626:87"),
                 ("Neue Brücke in Krusenbusch", "10 Mio. €", "va0626:87"),
             )),
         ),
         sources=(
-            _Q_VEREINBARUNG, _Q_RAT2021, _Q_VA2023, _Q_VA0526, _Q_SACHSTAND, _Q_STADTRAND,
+            _Q_VEREINBARUNG,
+            ChapterSource("altesrecht", url=ris.template_url(17628), label="Vorlage 19/0356",
+                          title="Aufhebung des Bahnübergangs Alexanderstraße, Kosten nach altem Recht"),
+            _Q_VA2023, _Q_VA0526, _Q_SACHSTAND, _Q_STADTRAND,
             ChapterSource("neubau", ksinr=2040, title="Unterführung und neue Querungen, Verkehrsausschuss Mai 2014"),
-            _Q_BESCHLUSS, _Q_VA0626,
+            ChapterSource("entwurf2027", url=ris.file_url(317267) + "#page=45", label="Haushaltsentwurf 2027",
+                          title="Investitionen, Bahnübergang Am Stadtrand"),
+            _Q_VA0626,
         ),
     ),
     Chapter(
@@ -468,24 +486,25 @@ _KAPITEL = (
             ChapterPart("Bahnhalte in Ofenerdiek und im Süden", (
                 "Darüber entscheidet die Landesnahverkehrsgesellschaft. Den Halt in Ofenerdiek hielt sie 2018 für nicht machbar, weil der "
                 "Fahrplan keinen weiteren Halt zulasse.[[lnvg:1]] Den Bau schätzte sie auf mehr als 5 Mio. €.[[lnvg:2]] Im Umkreis "
-                "von anderthalb Kilometern leben rund 15.200 Menschen.[[lnvg:4]] Inzwischen prüft sie die nächsten Schritte. Voraussetzung "
+                "von anderthalb Kilometern leben rund 15.200 Menschen.[[lnvg:4]] Inzwischen prüft die Landesgesellschaft die nächsten Schritte. Voraussetzung "
                 "ist, dass der Regionalzug RS3 jede Stunde bis Wilhelmshaven fährt.[[halt]] Der Umbau Am Stadtrand steht "
-                "dem Halt nicht im Weg.[[va0326:9]] Einen Halt in Krusenbusch lehnte sie 2023 ab. Planung und Bau "
-                "eines Halts dauern nach ihren Angaben rund zehn Jahre.[[va0423:4]] Die Stadt schlägt im Süden nun die "
-                "Klingenbergstraße vor, für rund 3,5 Mio. €.[[va0626:90]]"
+                "dem Halt nicht im Weg.[[va0326:9]] Einen Halt in Krusenbusch lehnte die Gesellschaft 2023 ab. Planung und Bau "
+                "eines Halts dauern nach ihren Angaben rund zehn Jahre.[[va0423:4]] Im Süden sieht die Stadt nun die "
+                "Klingenbergstraße als möglichen Ort. Der Halt würde grob geschätzt 3,5 Mio. € kosten und muss noch geprüft "
+                "werden.[[va0626:90]]"
             )),
             ChapterPart("Ein zweiter Weg über die Hunte", (
                 "Zu Fuß und mit dem Rad geht es heute nur auf der Ostseite über die Klappbrücke. Die Stadt möchte "
                 "auch den Dienstweg der Bahn auf der Westseite öffnen. So entstünde eine Runde um den Alten "
-                "Stadthafen.[[westweg]] Die Bahn verlangte 2018 dafür zusätzliche Schranken[[dienstweg:1]] und dass sich die Stadt "
-                "dauerhaft an den Kosten beteiligt.[[dienstweg:2]] Ob das technisch geht, soll ein Gutachten "
+                "Stadthafen.[[westweg]] Die Bahn sah 2018 zusätzliche Schranken als offene Frage[[dienstweg:1]] und verlangte, dass sich die "
+                "Stadt dauerhaft an den Kosten beteiligt.[[dienstweg:2]] Ob das technisch geht, soll ein Gutachten "
                 "klären.[[va2024:19]]"
             )),
             ChapterPart("Drögen-Hasen-Weg, Schützenweg und Artillerieweg", (
                 "Am Drögen-Hasen-Weg wollte die Bahn 2021 die Technik erneuern. Die Straße muss dafür 7 Meter breit sein, "
                 "damit sich zwei Lastwagen begegnen können. Zwei Bäume standen dem im Weg.[[droegen]] Am Schützenweg und "
-                "am Artillerieweg fehlt der Platz für eigene Flächen, auf denen Fahrräder warten können, stellte die Stadt "
-                "2021 fest.[[schuetzen]]"
+                "am Artillerieweg fehlt der Platz für einen Radfahrstreifen, der zu einer eigenen Wartefläche führen "
+                "könnte, stellte die Stadt 2021 fest.[[schuetzen]]"
             )),
         ),
         sources=(
@@ -528,8 +547,8 @@ _FRAGEN_PARTEIEN = (
         PartyAnswer("WFO-LKR", "yes", "seit 60 Jahren gefordert", 3705, 14),
     )),
     PartyQuestion("2023", "Am Stadtrand gleich eine Unterführung?", "beraten, nicht abgestimmt", (
-        PartyAnswer("CDU", "yes", "Schranken fast immer zu", 4066, 7),
-        PartyAnswer("Die Linke", "yes", "mehr Züge erwartet", 4066, 8),
+        PartyAnswer("CDU", "yes", "Schranken bald meist zu", 4066, 7),
+        PartyAnswer("Die Linke", "partly", "neigt zur Unterführung", 4066, 8),
         PartyAnswer("FDP", "yes", "langfristig denken", 4066, 8),
         PartyAnswer("Grüne", "partly", "Kosten und Nutzen abwägen", 4066, 7),
     )),
@@ -557,7 +576,7 @@ _FRAGEN_PARTEIEN = (
 # What moved: the finish at Am Stadtrand and the costs of Alexanderstraße.
 _VERSCHIEBUNGEN = (
     Shift("Umbau Am Stadtrand fertig", (
-        ShiftStep("2024-05-27", "geschätzt im Mai 2024", 2028.9, "2028 oder 2029", matter_key=_M_STADTRAND),
+        ShiftStep("2024-05-27", "geschätzt im Mai 2024", 2028.9, "in 4 bis 5 Jahren", matter_key=_M_STADTRAND),
         ShiftStep("2026-05-11", "geplant im Mai 2026", 2027.55, "Juli 2027", ksinr=4651, page=53),
         ShiftStep("2026-06-18", "geplant im Juni 2026", 2027.95, "Dezember 2027", source_url=_PM_STADTRAND),
     )),
@@ -566,7 +585,7 @@ _VERSCHIEBUNGEN = (
         ShiftStep("2019-05-20", "Mai 2019", 40, "40 Mio. €", ksinr=3120, page=20),
         ShiftStep("2021-03-22", "März 2021", 59.05, "59 Mio. €", matter_key=_M_ALEXANDER),
     ), kind="bars", bar_label="Erwartete Kosten",
-       note="Die Zahl von 2021 enthält Mehrwertsteuer und Verwaltung."),
+       note="Die Zahlen von 2019 und 2021 enthalten Mehrwertsteuer und Verwaltung."),
 )
 
 # What each party and group said over the years, each statement read at the
@@ -608,10 +627,10 @@ _HALTUNGEN = (
         "in kleinen Abschnitten zu denken.[[4513:27]] Dass die Stadt Geld für die Huntebrücke vorstreckt, sah sie "
         "skeptisch.[[4513:28]]")),
     PartyStance("FDP", (
-        "Eine Umfahrung an der Autobahn hielt sie 2011 für falsch, weil sie das Problem nur "
-        "verschiebe.[[1663:19]] Ein Jahr später wollte sie die Umfahrung und zugleich weitere Pläne für die Strecke in der "
+        "Sich 2011 auf eine Umfahrung an der Autobahn festzulegen, war ihr zu klein gedacht. Sie wollte eine Lösung "
+        "mit dem Umland.[[1663:19]] Ein Jahr später wollte sie die Umfahrung und zugleich weitere Pläne für die Strecke in der "
         "Stadt.[[1758:24]] Der Klage stimmte sie 2019 trotz großer Zweifel zu.[[3182:21]] Für Ofenerdiek wollte sie "
-        "2023 gleich eine Unterführung[[4066:8]] und stimmte 2024 der Zwischenlösung zu.[[4294:8]] 2026 warnte sie, dass "
+        "2023, damals in einer Gruppe mit Volt, gleich eine Unterführung[[4066:8]] und stimmte 2024 der Zwischenlösung zu.[[4294:8]] 2026 warnte sie, dass "
         "die Bahn bei zu viel Widerstand abspringen könnte.[[4651:12]] Eine Brücke mit Aufzügen findet sie nicht "
         "barrierefrei genug.[[4420:8]] Im Süden ist sie für die Klingenbergstraße.[[4652:15]]")),
     PartyStance("Für Oldenburg", (
@@ -625,7 +644,7 @@ _HALTUNGEN = (
         "Nach eigenen Angaben forderte sie seit 2007 als erste eine Strecke für Güterzüge an der Autobahn.[[1758:23]] 2012 "
         "lehnte sie deshalb auch einzelne Lösungen für Am Stadtrand[[1809:13]] und die Stedinger Straße ab.[[1721:20]] Bei der Klage 2019 "
         "sah sie gute Chancen.[[3182:19]] Der Brücke an der Alexanderstraße stimmte sie 2021 zu.[[3705:13]] In "
-        "Ofenerdiek war sie 2023 für eine Unterführung.[[4066:8]]")),
+        "Ofenerdiek neigte sie 2023 zu einer Unterführung, ohne sich festzulegen.[[4066:8]]")),
     PartyStance("WFO-LKR", (
         "Nach dem Urteil wollte sie 2021, dass die Bahn schnell weiterbaut.[[3741:4]] Der Brücke an der "
         "Alexanderstraße stimmte sie zu.[[3705:14]]")),
@@ -700,8 +719,8 @@ THEMENAKTE = Themenakte(
         KeyFigure(
             value="7.800", unit="Kfz",
             label="fahren am Tag über die Straße Am Stadtrand",
-            matter_key=_M_FRAGEN, ksinr=4653, page=53, kind="bars",
-            source_note="Sicherheitsprüfung 2026, Zahlen für Werktage",
+            matter_key="", ksinr=4653, page=53, kind="bars",
+            source_note="Sicherheitsprüfung 2026, gezählt im Februar 2025",
             parts=(
                 FigurePart("Am Stadtrand", 7800, "7.800"),
                 FigurePart("Weißenmoorstraße", 7200, "7.200"),
@@ -709,13 +728,13 @@ THEMENAKTE = Themenakte(
             ),
         ),
         KeyFigure(
-            value="80", unit="Sekunden",
-            label="waren die Schranken für einen Personenzug zu",
-            matter_key=_M_ZEITEN, document_id=_D_MESSUNG, page=2, kind="bars",
-            source_note="Gemessen von Bürgerverein und Pro Bahn, gerechnet mit Zahlen der Bahn",
+            value="10,7", unit="Mio. €",
+            label="würde die neue Brücke an der Klingenbergstraße kosten",
+            matter_key="", ksinr=4652, page=87, kind="bars",
+            source_note="Schätzung der Stadt, Juni 2026",
             parts=(
-                FigurePart("gemessen", 80, "80"),
-                FigurePart("gerechnet", 29, "29"),
+                FigurePart("Klingenbergstraße", 10.7, "10,7 Mio. €"),
+                FigurePart("Krusenbusch", 10, "10 Mio. €"),
             ),
         ),
         KeyFigure(
@@ -731,8 +750,8 @@ THEMENAKTE = Themenakte(
         ),
         KeyFigure(
             value="76", unit="Güterzüge",
-            label="am Tag erwartet Wilhelmshaven für 2030",
-            matter_key=_M_ZEITEN, ksinr=4238, page=23, kind="bars",
+            label="am Tag erwartet die Wirtschaftsförderung Wilhelmshaven für 2030",
+            matter_key="", ksinr=4238, page=23, kind="bars",
             source_note="Wirtschaftsförderung Wilhelmshaven, Juni 2024",
             parts=(
                 FigurePart("2024", 31, "31"),
@@ -741,7 +760,7 @@ THEMENAKTE = Themenakte(
         ),
     ),
     phases=(
-        Phase("Klage gegen den Ausbau", matter_key=_M_KLAGE, date="2019-09-30"),
+        Phase("Klage gegen den Ausbau", matter_key=_M_KLAGE, date="2019-09-30", status="Im Oktober 2020 abgewiesen"),
         Phase("Ja zur Brücke Alexanderstraße", matter_key=_M_ALEXANDER, date="2021-03-22"),
         Phase("Zwischenlösung Am Stadtrand", matter_key=_M_STADTRAND, date="2024-05-27",
               status="Umbau genehmigt, Baubeginn im April 2027"),
@@ -753,7 +772,7 @@ THEMENAKTE = Themenakte(
     title_image=0,
     track_label="Bahnübergänge",
     debate=Debate(
-        ksinr=4651, top="6.5/6.6/6.8", matter_key=_M_FRAGEN,
+        ksinr=4651, top="6.5/6.6/6.8",
         positions=(
             DebatePosition(
                 "Verwaltung", "dafür",
@@ -892,7 +911,6 @@ THEMENAKTE = Themenakte(
         (_M_STADTRAND, "Rat beschließt neue Schranken Am Stadtrand"),
         (_M_STEDINGER, "Neue Technik statt Unterführung an der Stedinger Straße"),
         (_M_SUED, "Zwei Standorte für die Brücke im Süden verglichen"),
-        (_M_FRAGEN, "Antworten zum Gehweg Am Stadtrand"),
     ),
     press_title_patterns=(
         r"bahnüberg|bahnquerung|\bbü\b|krusenbusch|stadtrand|stadtstrecke|alexanderstraße|klappbrücke|huntebrücke"

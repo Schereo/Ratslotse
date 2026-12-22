@@ -58,6 +58,7 @@ export async function vorschauMetadata(
   if (!key) return {};
   const v = await holeVorschau(art, key);
   if (!v) return { alternates: { canonical: pfad } };
+  const images = [v.image ?? VORSCHAUBILD];
   return {
     // Keep the search copy separate from the official messenger card.
     title: v.page_title ?? v.title,
@@ -65,9 +66,9 @@ export async function vorschauMetadata(
     alternates: { canonical: pfad },
     openGraph: {
       title: v.title, description: v.description, url: pfad, type: "article",
-      siteName: "Ratslotse", locale: "de_DE", images: [VORSCHAUBILD],
+      siteName: "Ratslotse", locale: "de_DE", images,
     },
-    twitter: { card: "summary_large_image", title: v.title, description: v.description, images: [VORSCHAUBILD] },
+    twitter: { card: "summary_large_image", title: v.title, description: v.description, images },
   };
 }
 
