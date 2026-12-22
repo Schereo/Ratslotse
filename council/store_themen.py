@@ -570,8 +570,6 @@ class ThemenMixin(StoreBasis):
         and bookmarks from before the merge keep working instead of 404-ing. The
         result carries ``merged_from`` in that case, for a redirect in the UI.
         """
-        from collections import Counter
-
         ent = self._conn.execute(
             "SELECT id, slug, name, kind, n FROM council_entities WHERE slug = ?", (slug,)).fetchone()
         merged_from = None
@@ -590,6 +588,54 @@ class ThemenMixin(StoreBasis):
                JOIN council_sessions cs ON cs.ksinr = d.ksinr
                LEFT JOIN council_protocols p ON p.ksinr = d.ksinr
                WHERE el.entity_id = ? ORDER BY cs.session_date DESC""", (ent["id"],)).fetchall()
+        meta = self._conn.execute(
+            "SELECT description, lat, lon, geojson FROM council_entity_meta WHERE slug = ?", (slug,)).fetchone()
+        geo = None
+        if meta and meta["lat"] is not None and meta["lon"] is not None:
+            geo = {"lat": meta["lat"], "lon": meta["lon"],
+                   "geojson": json.loads(meta["geojson"]) if meta["geojson"] else None}
+        return self._topic_detail(
+            {"slug": ent["slug"], "name": ent["name"], "kind": ent["kind"], "n": ent["n"]}, rows,
+            description=meta["description"] if meta else None, geo=geo, merged_from=merged_from)
+
+    def dossier_topic_detail(self, dossier_key: str, *, slug: str, name: str, description: str) -> dict:
+        """The same page for a curated dossier no entity stands for
+        ("Bahnübergänge": the entities are the single crossings). Its decisions
+        are those of the materialized dossier, without the votes on amendments."""
+        rows = self._conn.execute(
+            """SELECT d.*, cs.committee, cs.session_date, p.document_url AS protocol_url
+               FROM council_decisions d JOIN council_sessions cs ON cs.ksinr = d.ksinr
+               LEFT JOIN council_protocols p ON p.ksinr = d.ksinr
+               WHERE d.kind <> 'subvote' AND d.id IN (
+                   SELECT i.item_id FROM council_matter_items i
+                   JOIN council_curated_dossier_matters m ON m.matter_id = i.matter_id
+                   WHERE i.item_type = 'decision' AND m.dossier_key = ?)
+               ORDER BY cs.session_date DESC""", (dossier_key,)).fetchall()
+        return self._topic_detail({"slug": slug, "name": name, "kind": "project", "n": len(rows)}, rows,
+                                  description=description, geo=None, merged_from=None)
+
+    def entity_exists(self, slug: str) -> bool:
+        """Whether the page of this slug is an entity's (or one merged into it)."""
+        return bool(self._conn.execute("SELECT 1 FROM council_entities WHERE slug = ?", (slug,)).fetchone()
+                    or self.entity_aliases().get(slug))
+
+    def dossier_decision_stats(self, dossier_key: str) -> dict:
+        """How many decisions a materialized dossier has and when the page last
+        changed (``n``, ``lastmod``)."""
+        row = self._conn.execute(
+            """SELECT COUNT(DISTINCT d.id) AS n, MAX(cs.session_date) AS lastmod
+               FROM council_curated_dossier_matters m
+               JOIN council_matter_items i ON i.matter_id = m.matter_id AND i.item_type = 'decision'
+               JOIN council_decisions d ON d.id = i.item_id
+               JOIN council_sessions cs ON cs.ksinr = d.ksinr
+               WHERE m.dossier_key = ? AND d.kind <> 'subvote'""", (dossier_key,)).fetchone()
+        return {"n": row["n"] or 0, "lastmod": row["lastmod"]}
+
+    def _topic_detail(self, entity: dict, rows: list, *, description: str | None, geo: dict | None,
+                      merged_from: str | None) -> dict:
+        """What a topic page reads, built from the rows of its decisions."""
+        from collections import Counter
+
         decisions = [self._decision_row(r) for r in rows]
         # Recognised € deduped: the same matter decided in Ausschuss + Rat (shared
         # Vorlage / title) counts ONCE, and accounting/treasury docs (balance-sheet
@@ -607,15 +653,9 @@ class ThemenMixin(StoreBasis):
             money += d["amount_eur"]
         parties = sorted({p for d in decisions for p in d.get("parties", [])}, key=order_key)
         fieldc = Counter(d["policy_field"] for d in decisions if d.get("policy_field"))
-        meta = self._conn.execute(
-            "SELECT description, lat, lon, geojson FROM council_entity_meta WHERE slug = ?", (slug,)).fetchone()
-        geo = None
-        if meta and meta["lat"] is not None and meta["lon"] is not None:
-            geo = {"lat": meta["lat"], "lon": meta["lon"],
-                   "geojson": json.loads(meta["geojson"]) if meta["geojson"] else None}
         return {
-            "entity": {"slug": ent["slug"], "name": ent["name"], "kind": ent["kind"], "n": ent["n"]},
-            "description": meta["description"] if meta else None,
+            "entity": entity,
+            "description": description,
             "geo": geo,
             "decisions": decisions,
             "money": round(money) if money else 0,

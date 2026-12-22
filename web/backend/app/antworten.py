@@ -5002,12 +5002,21 @@ class ThemenakteAbschnitt(TypedDict):
     kapitel: ThemenakteKapitelVerweis | None
 
 
+class ThemenakteOrt(TypedDict):
+    """A pin on the map of a topic page; its number stands at the row too."""
+    nr: int
+    lat: float
+    lon: float
+
+
 class ThemenakteFakt(TypedDict):
     """One row of the fact sheet with the decision or official page that
     states it."""
     label: str
     value: str
     quelle: ThemenakteQuelle
+    #: The place the row is about, for a topic with many places.
+    ort: ThemenakteOrt | None
 
 
 class ThemenakteZitat(TypedDict):

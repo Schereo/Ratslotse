@@ -213,6 +213,9 @@ class Fact:
     #: itself does not: the source opens ``page`` of it, labelled
     #: ``source_label`` ("Satzung, Seite 1").
     document_id: int = 0
+    #: Longitude and latitude of the place the row is about, for a topic with
+    #: many places: its row and its pin on the map carry the same number.
+    place: tuple[float, float] | None = None
 
 
 @dataclass(frozen=True)

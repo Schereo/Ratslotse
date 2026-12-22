@@ -53,6 +53,7 @@ from urllib.parse import quote
 from council import (
     bplan,
     minutes_passages,
+    themenakten_bahnuebergaenge,
     themenakten_baumschutzsatzung,
     themenakten_caecilienbruecke,
     themenakten_fliegerhorst,
@@ -63,6 +64,7 @@ from council import (
     themenakten_mobilitaetsplan,
     themenakten_stadion,
 )
+from kern import features
 from council.themenakten_modell import (  # noqa: F401 — re-exported: callers use themenakten.Chapter etc.
     CITATION_MARKER,
     Chapter,
@@ -187,6 +189,7 @@ THEMENAKTEN: dict[str, Themenakte] = {
     themenakten_fliegerhorst.KEY: themenakten_fliegerhorst.THEMENAKTE,
     themenakten_klinikum.KEY: themenakten_klinikum.THEMENAKTE,
     themenakten_floetenteichbad.KEY: themenakten_floetenteichbad.THEMENAKTE,
+    themenakten_bahnuebergaenge.KEY: themenakten_bahnuebergaenge.THEMENAKTE,
 }
 
 
@@ -233,6 +236,42 @@ def dossier_for_page(store: Any, slug: str) -> Themenakte | None:
     if hasattr(store, "has_curated_dossier") and store.has_curated_dossier(dossier.key):
         return dossier
     return None
+
+
+def topic_detail(store: Any, slug: str) -> dict[str, Any] | None:
+    """What ``/council/thema?slug=…`` is about: the entity of that name, or a
+    curated dossier no entity stands for (flag ``themenseiten``)."""
+    detail = store.entity_detail(slug)
+    if detail or not features.an("themenseiten"):
+        return detail
+    dossier = dossier_for_page(store, slug)
+    if dossier is None:
+        return None
+    return store.dossier_topic_detail(
+        dossier.key, slug=dossier_page_slug(dossier), name=dossier.title,
+        description=dossier.public_description or dossier.description)
+
+
+def pages_without_entity(store: Any, query: str = "") -> list[dict[str, Any]]:
+    """Curated pages the list of entities does not know, for the sitemap and
+    for the search (then only those whose title or alias has every word of
+    ``query``)."""
+    if not features.an("themenseiten"):
+        return []
+    words = [w for w in query.casefold().split() if len(w) >= 2]
+    if query.strip() and not words:
+        return []
+    out = []
+    for dossier in THEMENAKTEN.values():
+        names = [n.casefold() for n in (dossier.title, *dossier.aliases)]
+        if words and not any(all(w in n for w in words) for n in names):
+            continue
+        slug = dossier_page_slug(dossier)
+        if store.entity_exists(slug) or not store.has_curated_dossier(dossier.key):
+            continue
+        out.append({"slug": slug, "name": dossier.title, "kind": "project",
+                    **store.dossier_decision_stats(dossier.key)})
+    return out
 
 
 def dossier_link_for_entity(store: Any, canonical_slug: str) -> dict[str, str] | None:
@@ -2664,7 +2703,12 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
             quelle = {"label": pq["label"].partition(" · ")[2], "href": pq["href"]}
         else:
             continue
-        steckbrief.append({"label": fact.label, "value": fact.value, "quelle": quelle})
+        ort = None
+        if fact.place:
+            # Numbered in the order of the rows that are shown.
+            lon, lat = fact.place
+            ort = {"nr": sum(1 for f in steckbrief if f["ort"]) + 1, "lat": lat, "lon": lon}
+        steckbrief.append({"label": fact.label, "value": fact.value, "quelle": quelle, "ort": ort})
 
     # Reading chapters: text as curated, each statement with the numbers of
     # its sources. A source stands only while it is public here — the decision
