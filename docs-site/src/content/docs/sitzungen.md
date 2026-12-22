@@ -480,7 +480,9 @@ bekommt den Bericht als Meldung (`n9_session_report`,
 selben Abend, sonst am Morgen danach. Die erste Berichtsmail eines Kontos
 trägt oben einen Kasten „Neu“: was die Mail ist, warum sie kommt und wo sie
 sich abschalten lässt. Ob es die erste ist, sagt dieselbe Marke, die das
-doppelte Einreihen verhindert (`evening_notices_sent`).
+doppelte Einreihen verhindert (`evening_notices_sent`). Der Link zum Abschalten
+hebt die Einstellung in „Mein Konto“ hervor und wird für sich gezählt, als Summe
+ohne Konto (`MAIL_LINKS_EIGENS` in `kern/store.py`).
 
 Auf „Heute“ steht derselbe Bericht als Karte „Aus dem Rat“
 (`GET /council/session-report`, `components/sitzungsbericht-widget.tsx`),

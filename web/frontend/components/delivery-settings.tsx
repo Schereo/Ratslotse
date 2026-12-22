@@ -12,6 +12,12 @@ import type { DeliveryChannel, User } from "@/lib/types";
  *  `kern.notify.IMMER_PER_MAIL`. */
 const IMMER_PER_MAIL = ["n7_news", "n8_note_invite"];
 
+/** The row a mail link points to (`?zeig=<key>`). The rows have no padding of
+ *  their own, so a ring sat on the text: tint and line are drawn 6 px outside,
+ *  as shadow and outline, which moves nothing. */
+const FLASH_ROW =
+  "bg-primary/10 shadow-[0_0_0_6px_hsl(var(--primary)/0.1)] outline outline-2 outline-offset-[6px] outline-primary";
+
 /** Ein Anlass aus 30a/B — was das Backend über sich selbst erzählt.
  *  `parent`: Unter-Option, die nur wirkt, solange der Eltern-Anlass an ist —
  *  sie wird eingerückt und ist ohne Elternteil nicht bedienbar. */
@@ -103,7 +109,7 @@ export function DeliverySettings() {
       const id = zeig === "zustellung" ? "zustellung" : `anlass-${zeig}`;
       document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "center" });
       setFlashZiel(zeig);
-      setTimeout(() => setFlashZiel(null), 2200);
+      setTimeout(() => setFlashZiel(null), 4000);
     }, 50);
   }, [prefsData]);
 
@@ -203,10 +209,10 @@ export function DeliverySettings() {
                   // inaktives Bedienelement samt Beschriftung nimmt WCAG 1.4.3
                   // aus (a11y-ausnahmen.json).
                   data-a11y-ausnahme={wirkungslos ? "color-contrast" : undefined}
-                  className={`flex items-center justify-between gap-3 scroll-mt-24 rounded-lg transition-shadow ${
+                  className={`flex items-center justify-between gap-3 scroll-mt-24 rounded-lg transition-shadow duration-300 ${
                     k.parent ? "ml-3 border-l-2 border-border pl-3" : ""
                   } ${wirkungslos ? "opacity-45" : ""} ${
-                    flashZiel === k.key ? "ring-2 ring-primary bg-primary/[0.07]" : ""
+                    flashZiel === k.key ? FLASH_ROW : ""
                   }`}
                 >
                   <div className="min-w-0">
