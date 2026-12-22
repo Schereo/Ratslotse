@@ -50,6 +50,9 @@ export const OPEN_COUNCIL_PAGES = [
   // members say `noindex` on their page and are not in the sitemap
   // (app/(app)/council/person/page.tsx).
   "/council/person",
+  // The pictures of the topic pages, the one thing under /api: a link card
+  // shows them, and X fetches a card's picture only if robots.txt lets it.
+  "/api/council/themenakte/*/bild/",
 ];
 
 export const CLOSED_PATHS = [

@@ -52,6 +52,7 @@ from urllib.parse import quote
 
 from council import (
     bplan,
+    committee_rules,
     minutes_passages,
     themenakten_bahnuebergaenge,
     themenakten_baumschutzsatzung,
@@ -2197,6 +2198,15 @@ def picture_mark(img: DossierImage) -> str:
     return hashlib.sha256(was.encode()).hexdigest()[:8]
 
 
+def preview_image(dossier: Themenakte) -> dict[str, str] | None:
+    """The title picture for the card a messenger shows for a shared link."""
+    if not dossier.images:
+        return None
+    img = dossier.images[dossier.title_image]
+    nr = pictures(dossier).index(img) + 1
+    return {"url": f"/api/council/themenakte/{dossier.key}/bild/{nr}?w=1280&v={picture_mark(img)}", "alt": img.alt}
+
+
 def _timeline(phasen: list[dict[str, Any]], stationen: list[dict[str, Any]],
               today: date) -> list[dict[str, Any]]:
     """The years of the topic, oldest first, each with what happened outside
@@ -2540,11 +2550,17 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
 
     # Curated figures: only with a public decision behind them, and each part
     # that names its own decision only with that one.
+    # A chapter may also cite a base file outside the dossier (the city's
+    # budget): it resolves to its point on a public agenda.
+    aussen = store.matter_ids_by_key(sorted(
+        {src.matter_key for ch in dossier.chapters for src in ch.sources if src.matter_key} - set(key_to_mid)))
+    aussen_entries = store.public_open_matter_entries(sorted(aussen.values()))
+
     def _matter_source(matter_key: str) -> dict[str, str] | None:
         """Label, title and page of ours for a base file: its public
         decision, or its point on a public agenda. ``None`` when neither is
         public here."""
-        mid = key_to_mid.get(matter_key)
+        mid = key_to_mid.get(matter_key, aussen.get(matter_key))
         if mid is None:
             return None
         if decs_by_mid.get(mid):
@@ -2554,7 +2570,7 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
             return {"label": " · ".join(x for x in teile if x),
                     "title": _clean_text(lead.get("title")),
                     "href": f"/council/decision?id={int(lead['id'])}"}
-        op = open_entries.get(mid)
+        op = open_entries.get(mid) or aussen_entries.get(mid)
         href = _punkt_href(op.get("ksinr"), op.get("item_number")) if op else None
         if not op or not href:
             return None
@@ -2618,13 +2634,15 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
                 continue
             if eigen is not None:
                 quelle = _source(eigen)
+                if part.document_id:
+                    quelle["href"] = _document_href(part.document_id, part.page)
                 # Two decisions of one evening read the same ("Rat · 01.06.2026"):
                 # the line names the session once, each part links its own.
                 if all(q["label"] != quelle["label"] for q in quellen):
                     quellen.append(quelle)
             teile.append({
                 "label": part.label, "value": part.value, "value_label": part.value_label,
-                "href": f"/council/decision?id={int(eigen['id'])}" if eigen is not None else None,
+                "href": quelle["href"] if eigen is not None else None,
                 "gruppe": part.group or None,
             })
         kennzahlen.append({
@@ -2844,6 +2862,9 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
             "debatten": (themenakten_grundlage.counts(store, dossier.key, _public_templates(teilthemen)) or {}).get("debatten", 0),
             "von": min(z["date"] for z in zeilen_alle)[:4],
             "bis": max(z["date"] for z in zeilen_alle)[:4],
+            # Factions change with an election: until the new council has
+            # debated the topic, the page says whose positions these are.
+            "vor_neuem_rat": max(z["date"] for z in zeilen_alle) < committee_rules.TERM_START,
             "fragen": [{"jahr": f.year, "frage": f.question, "ausgang": f.outcome} for f in dossier.party_questions],
             "gruppen": [{
                 "key": g["key"], "party": g["party"], "anzahl": g["anzahl"], "von": g["von"], "bis": g["bis"],
@@ -3043,6 +3064,46 @@ def milestone_lines(store: Any, scope: DossierScope) -> list[str]:
     return out
 
 
+def page_lines(view: dict[str, Any]) -> list[str]:
+    """What the topic page says, one statement per line with its source, for a
+    question asked on the page. The answer saw only the milestones until
+    22.12.2026: to the page's own suggested questions it "found nothing" about
+    the number of flats that stands in the page's figures, and it said "ja"
+    where the page says "offen"."""
+
+    def woher(sources: list[dict[str, Any]], labels: dict[int, str] | None = None) -> str:
+        names = []
+        for q in sources:
+            href = q.get("href") or ""
+            nr = re.search(r"/council/decision\?id=(\d+)", href)
+            page = q.get("seite") or (href.partition("#page=")[2] or None)
+            name = f"Nr. {nr[1]}" if nr else (q.get("label") or (labels or {}).get(q.get("nr") or 0) or "")
+            names.append(name + (f", S. {page}" if page and not nr and "Seite" not in name else ""))
+        return f" ({'; '.join(dict.fromkeys(n for n in names if n))})" if any(names) else ""
+
+    out = [f"Stand: {view['status_label']}"] if view.get("status_label") else []
+    for ph in view["phasen"]:
+        out.append(f"{'Erreicht' if ph['erreicht'] else 'Noch offen'}: {ph['label']}"
+                   + "".join(f", {x}" for x in (ph["date_label"], ph["detail"]) if x))
+    out += [f"{b['title']}: {b['text']}" for b in view["abschnitte"]]
+    out += [f"{f['label']}: {f['value']}" + woher([f["quelle"]] if f.get("quelle") else [])
+            for f in view["steckbrief"]]
+    for k in view["kennzahlen"]:
+        teile = "; ".join(f"{t['label']}: {t['value_label']}" for t in k["teile"])
+        out.append(f"{k['value']} {k['unit']} {k['label']} ({teile})"
+                   + (f" — {k['hinweis']}" if k.get("hinweis") else "") + woher(k["quellen"]))
+    for v in view["verschiebungen"]:
+        out.append(f"{v['title']}: " + "; ".join(f"{s['gesagt']}: {s['wert']}" for s in v["schritte"]))
+    for kap in view["kapitel"]:
+        labels = {q["nr"]: q["label"] for q in kap["quellen"]}
+        for teil in kap["teile"]:
+            kopf = f"{kap['title']} / {teil['title']}" if teil["title"] else kap["title"]
+            text = " ".join(st["text"] + woher(st["quellen"], labels) for st in teil["stuecke"])
+            zeilen = "; ".join(f"{z['label']}: {z['value']}" for z in teil["zeilen"])
+            out.append(f"{kopf}: " + " ".join(x for x in (text, zeilen) if x))
+    return out
+
+
 def screen_summary(store: Any, scope: DossierScope) -> dict[str, Any]:
     """Compact dossier summary attached to ``screen['themenakte']`` for Lotti's
     page-context prompt block."""
@@ -3051,6 +3112,8 @@ def screen_summary(store: Any, scope: DossierScope) -> dict[str, Any]:
         "title": scope.dossier.title,
         "description": scope.dossier.description,
         "meilensteine": milestone_lines(store, scope),
+        "page_lines": page_lines(public_dossier_view(store, scope)),
+        "checked": scope.dossier.chapters_checked,
         # What belongs to the topic, for the judgement whether a question asked
         # on the page means it at all (``qa.analyse_topic_question``).
         "teile": list(dict.fromkeys([ch.title for ch in scope.dossier.chapters]

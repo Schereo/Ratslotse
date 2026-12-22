@@ -3280,7 +3280,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD lobte die überzeugende Bürgerinformationsveranstaltung und die Gesprächsbereitschaft der Verwaltung und verwies auf die Ablehnung der Sackgasse durch den Bürgerverein."
+     "satz": "Die SPD lobte die überzeugende Bürgerinformationsveranstaltung und die Gesprächsbereitschaft der Verwaltung und verwies auf die Ablehnung der Sackgasse durch den Bürgerverein.",
+     "seite": 17
     }
    ],
    "ergebnis": "zur Kenntnis genommen; Sicherheitsaudit wird dem Protokoll beigefügt"
@@ -3438,7 +3439,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Erkundigte sich nach dem zusätzlichen Bahnhaltepunkt im Oldenburger Süden sowie nach dem Bahnübergang Krusenbusch und möglichen Alternativen."
+     "satz": "Erkundigte sich nach dem zusätzlichen Bahnhaltepunkt im Oldenburger Süden sowie nach dem Bahnübergang Krusenbusch und möglichen Alternativen.",
+     "seite": 13
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -3447,7 +3449,7 @@
    "ksinr": 4651,
    "top": "6.5",
    "punkt": "Ö 6.5",
-   "seite": 1,
+   "seite": 10,
    "datum": "2026-05-11",
    "gremium": "Verkehrsausschuss",
    "titel": "Fragen zur Verkehrssicherheit der geplanten neuen Straßenführung am BÜ Am Stadtrand (FDP-Fraktion vom 24.04.2026)",
@@ -3460,31 +3462,38 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU bewertete den Vorschlag als Verbesserung trotz nicht allseitiger Zufriedenheit und wollte weitere Anregungen nur zulassen, solange sie die Gesamtumsetzung nicht gefährdeten."
+     "satz": "Die CDU bewertete den Vorschlag als Verbesserung trotz nicht allseitiger Zufriedenheit und wollte weitere Anregungen nur zulassen, solange sie die Gesamtumsetzung nicht gefährdeten.",
+     "seite": 11
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Bündnis 90/Die Grünen betonte die Bedeutung verständlicher Kommunikation, warum der bisher intensiv genutzte schmale Fußweg den planerischen Anforderungen entgegenstehe."
+     "satz": "Bündnis 90/Die Grünen betonte die Bedeutung verständlicher Kommunikation, warum der bisher intensiv genutzte schmale Fußweg den planerischen Anforderungen entgegenstehe.",
+     "seite": 11
     },
     {
      "fraktion": "BSW",
-     "satz": "Das BSW stimmte zu, dass die engen Platzverhältnisse akzeptiert werden müssten, verwies auf früher geweckte falsche Erwartungen und hielt erneute Bürgerinformation für wichtig."
+     "satz": "Das BSW stimmte zu, dass die engen Platzverhältnisse akzeptiert werden müssten, verwies auf früher geweckte falsche Erwartungen und hielt erneute Bürgerinformation für wichtig.",
+     "seite": 11
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD lobte aufgegriffene Anregungen, hielt aber an ihrer Kritik an der einseitigen Nebenanlage fest, mahnte Schulwegsicherheit, Einbindung von Schulen und Bürgerinformation nach dem Sicherheitsaudit an und verwies auf den zwingenden 3-Meter-Streifen der Kirche."
+     "satz": "Die SPD lobte aufgegriffene Anregungen, hielt aber an ihrer Kritik an der einseitigen Nebenanlage fest, mahnte Schulwegsicherheit, Einbindung von Schulen und Bürgerinformation nach dem Sicherheitsaudit an und verwies auf den zwingenden 3-Meter-Streifen der Kirche.",
+     "seite": 10
     },
     {
      "fraktion": "FDP",
-     "satz": "Die FDP fragte nach der Verkehrssicherheit und warnte, bei starkem Widerstand einzelner Gruppen neige die Deutsche Bahn dazu, Vorhaben nicht weiterzuverfolgen."
+     "satz": "Die FDP fragte nach der Verkehrssicherheit und warnte, bei starkem Widerstand einzelner Gruppen neige die Deutsche Bahn dazu, Vorhaben nicht weiterzuverfolgen.",
+     "seite": 12
     },
     {
      "fraktion": "ADFC",
-     "satz": "Der ADFC begrüßte die Planungen, weil sich die Situation für den Radverkehr erheblich verbessere."
+     "satz": "Der ADFC begrüßte die Planungen, weil sich die Situation für den Radverkehr erheblich verbessere.",
+     "seite": 12
     },
     {
      "fraktion": "VCD",
-     "satz": "Der VCD kritisierte die Planung als unzureichend, nannte den bisherigen Weg für rund zwei Drittel des Fußverkehrs unverzichtbar, rügte zweimaliges Queren und bemängelte ungelöste Schrankenschließzeiten."
+     "satz": "Der VCD kritisierte die Planung als unzureichend, nannte den bisherigen Weg für rund zwei Drittel des Fußverkehrs unverzichtbar, rügte zweimaliges Queren und bemängelte ungelöste Schrankenschließzeiten.",
+     "seite": 11
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -3506,7 +3515,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD äußerte Bedenken gegen die einseitige Nebenanlage bei bisher starker beidseitiger Nutzung, regte eine Prüfung für radfahrende Kinder unter zwölf Jahren auf dem Gehweg an und betonte die Bedeutung mehrheitlicher Akzeptanz vor Ort."
+     "satz": "Die SPD äußerte Bedenken gegen die einseitige Nebenanlage bei bisher starker beidseitiger Nutzung, regte eine Prüfung für radfahrende Kinder unter zwölf Jahren auf dem Gehweg an und betonte die Bedeutung mehrheitlicher Akzeptanz vor Ort.",
+     "seite": 9
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
@@ -3514,7 +3524,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU zeigte Verständnis für die Einwände, verwies auf die begrenzten Rahmenbedingungen, begrüßte den Zebrastreifen und regte dessen verstärkten Einsatz für die Schulwegsicherheit an."
+     "satz": "Die CDU zeigte Verständnis für die Einwände, verwies auf die begrenzten Rahmenbedingungen, begrüßte den Zebrastreifen und regte dessen verstärkten Einsatz für die Schulwegsicherheit an.",
+     "seite": 9
     },
     {
      "fraktion": "VCD / ADFC / PRO BAHN",
@@ -3544,15 +3555,18 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Fragten nach Brückenpriorisierung und Flächenbedarf, wünschten neben einem Fußweg perspektivisch auch einen Radweg über die Hunte und mahnten frühzeitige städtische Überlegungen für eine Alternativlösung an."
+     "satz": "Fragten nach Brückenpriorisierung und Flächenbedarf, wünschten neben einem Fußweg perspektivisch auch einen Radweg über die Hunte und mahnten frühzeitige städtische Überlegungen für eine Alternativlösung an.",
+     "seite": 7
     },
     {
      "fraktion": "CDU",
-     "satz": "Fragte nach weiterem Vorgehen, Zeitplan, Finanzierung und Möglichkeiten zur Beschleunigung des Projekts."
+     "satz": "Fragte nach weiterem Vorgehen, Zeitplan, Finanzierung und Möglichkeiten zur Beschleunigung des Projekts.",
+     "seite": 7
     },
     {
      "fraktion": "SPD",
-     "satz": "Begrüßte, dass das Maßnahmenpaket zum Eisenbahnknotenpunkt Oldenburg angegangen werde, und sicherte kommunalpolitische Unterstützung zu."
+     "satz": "Begrüßte, dass das Maßnahmenpaket zum Eisenbahnknotenpunkt Oldenburg angegangen werde, und sicherte kommunalpolitische Unterstützung zu.",
+     "seite": 7
     },
     {
      "fraktion": "Fahrgastverband Pro Bahn",
@@ -3654,7 +3668,7 @@
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Stimmte der Resolution trotz geringer Hoffnung auf direkte Wirkung zu und appellierte an alle Fraktionen, Landes- und Bundestagsabgeordnete einzuschalten."
+     "satz": "Stimmte der Resolution zu, ohne auf eine direkte Wirkung zu hoffen, und appellierte an alle Fraktionen, Landes- und Bundestagsabgeordnete einzuschalten."
     },
     {
      "fraktion": "FDP",
@@ -3738,7 +3752,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Begrüßte den angekündigten Verwaltungsbericht, fragte nach dem Vorlagetermin Anfang 2026 und lehnte eine Abstimmung über den unveränderten Antragswortlaut ab."
+     "satz": "Begrüßte den angekündigten Verwaltungsbericht, fragte nach dem Vorlagetermin Anfang 2026 und lehnte eine Abstimmung über den unveränderten Antragswortlaut ab.",
+     "seite": 19
     },
     {
      "fraktion": "CDU",
@@ -3786,23 +3801,28 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Lehnten die Tunnellösung als zu teuer ab, forderten eine Brücke an der Klingenbergstraße jedoch nur zusätzlich und nicht als Ersatz für Krusenbusch und bezweifelten einen Bahnhalt binnen zehn Jahren."
+     "satz": "Lehnten die Tunnellösung als zu teuer ab, forderten eine Brücke an der Klingenbergstraße jedoch nur zusätzlich und nicht als Ersatz für Krusenbusch und bezweifelten einen Bahnhalt binnen zehn Jahren.",
+     "seite": 12
     },
     {
      "fraktion": "CDU",
-     "satz": "Hielt den Tunnel für zu teuer und zwei Bauwerke derzeit für nicht umsetzbar, erkannte Vorteile der Klingenbergstraße an, kündigte Fraktionsberatung an und wünschte einen erneuten Bericht im November."
+     "satz": "Hielt den Tunnel für zu teuer und zwei Bauwerke derzeit für nicht umsetzbar, erkannte Vorteile der Klingenbergstraße an, kündigte Fraktionsberatung an und wünschte einen erneuten Bericht im November.",
+     "seite": 11
     },
     {
      "fraktion": "FDP",
-     "satz": "Lehnte Fahrstühle wegen Wartung, Vandalismus und großer Fahrräder ab und sprach sich für eine rasche Entscheidung zugunsten der Klingenbergstraße mit Blick auf die nördlichen Neubaugebiete aus."
+     "satz": "Lehnte Fahrstühle wegen Wartung, Vandalismus und großer Fahrräder ab und sprach sich für eine rasche Entscheidung zugunsten der Klingenbergstraße mit Blick auf die nördlichen Neubaugebiete aus.",
+     "seite": 12
     },
     {
      "fraktion": "BSW",
-     "satz": "Begrüßte den geringen Natureingriff des Verwaltungsvorschlags, warnte vor einer überstürzten Tunnellösung und plädierte dafür, zunächst die Variante Klingenbergstraße vertieft zu prüfen."
+     "satz": "Begrüßte den geringen Natureingriff des Verwaltungsvorschlags, warnte vor einer überstürzten Tunnellösung und plädierte dafür, zunächst die Variante Klingenbergstraße vertieft zu prüfen.",
+     "seite": 11
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Lehnte einen Tunnel ab, verwies auf mangelndes Sicherheitsgefühl von Frauen in Tunneln und forderte einen Standort mit komfortabel nutzbaren Rampen für Rollstühle und Kinderwagen."
+     "satz": "Sah einen Tunnel kritisch, verwies auf mangelndes Sicherheitsgefühl von Frauen in Tunneln und forderte einen Standort mit komfortabel nutzbaren Rampen für Rollstühle und Kinderwagen.",
+     "seite": 12
     },
     {
      "fraktion": "VCD Regionalverband Oldenburg e.V.",
@@ -3832,19 +3852,23 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD lehnte höhengleiche Bahnübergänge als am gefährlichsten ab, warnte vor dem langen Zeitrahmen eines Haltepunkts ab frühestens 2036 und einer wegen Elektrifizierung über sechs Meter hohen Brücke und ließ ihren Änderungsantrag vertagen."
+     "satz": "Die SPD lehnte höhengleiche Bahnübergänge als am gefährlichsten ab, warnte vor dem langen Zeitrahmen eines Haltepunkts ab frühestens 2036 und einer wegen Elektrifizierung über sechs Meter hohen Brücke und ließ ihren Änderungsantrag vertagen.",
+     "seite": 8
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU sprach sich gegen höhengleiche Bahnübergänge aus, unterstützte den SPD-Antrag und begrüßte die Prüfung eines Haltepunkts trotz befürchteter langer Planungszeit."
+     "satz": "Die CDU sprach sich gegen höhengleiche Bahnübergänge aus, unterstützte den SPD-Antrag und begrüßte die Prüfung eines Haltepunkts trotz befürchteter langer Planungszeit.",
+     "seite": 8
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Bündnis 90/Die Grünen hielt Aufzüge für barrierefrei, forderte einen Kosten- und Umsetzbarkeitsvergleich von Tunnel und Brücke, begrüßte die Offenheit der DB für den Haltepunkt und verlangte Lösungen an Sprungweg und Klingenbergstraße."
+     "satz": "Bündnis 90/Die Grünen hielt Aufzüge für barrierefrei, forderte einen Kosten- und Umsetzbarkeitsvergleich von Tunnel und Brücke, begrüßte die Offenheit der DB für den Haltepunkt und verlangte Lösungen an Sprungweg und Klingenbergstraße.",
+     "seite": 8
     },
     {
      "fraktion": "FDP",
-     "satz": "Die FDP hielt eine Brückenlösung mit Fahrstühlen für nicht ausreichend barrierefrei."
+     "satz": "Die FDP hielt eine Brückenlösung mit Fahrstühlen für nicht ausreichend barrierefrei.",
+     "seite": 8
     },
     {
      "fraktion": "BSW",
@@ -3900,7 +3924,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Betonten angesichts von sechs bis 16 Jahren Planungszeit sofortigen Handlungsbedarf, weil insbesondere die Umgestaltung der Bahnübergänge viele Jahre in Anspruch nehme."
+     "satz": "Betonten angesichts von sechs bis 16 Jahren Planungszeit sofortigen Handlungsbedarf, weil insbesondere die Umgestaltung der Bahnübergänge viele Jahre in Anspruch nehme.",
+     "seite": 11
     },
     {
      "fraktion": "SPD",
@@ -3908,7 +3933,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Forderte trotz Umsetzungszweifeln, sich politisch für die Planungen starkzumachen, und fragte nach dem Bundesverkehrswegeplan und der Wunderline."
+     "satz": "Forderte trotz Umsetzungszweifeln, sich politisch für die Planungen starkzumachen, und fragte nach dem Bundesverkehrswegeplan und der Wunderline.",
+     "seite": 18
     },
     {
      "fraktion": "FDP/Volt",
@@ -3916,7 +3942,8 @@
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Fragte, ob das Land Niedersachsen beziehungsweise die LNVG die Umsetzung des Konzepts ausschreibe und an die Bahn vergebe."
+     "satz": "Fragte, ob das Land Niedersachsen beziehungsweise die LNVG die Umsetzung des Konzepts ausschreibe und an die Bahn vergebe.",
+     "seite": 11
     },
     {
      "fraktion": "VCD-Kreisverband Oldenburg Stadt und Land e.V.",
@@ -4012,7 +4039,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Betonte die Dringlichkeit, kritisierte verspätete Unterlagen und ergänzte, die Unterführung Klingenbergstraße sei an Widerstand in Kreyenbrück und 20 Mio. Euro Kosten gescheitert."
+     "satz": "Betonte die Dringlichkeit, kritisierte verspätete Unterlagen und ergänzte, die Unterführung Klingenbergstraße sei an Widerstand in Kreyenbrück und 20 Mio. Euro Kosten gescheitert.",
+     "seite": 17
     },
     {
      "fraktion": "FDP/Volt",
@@ -4020,7 +4048,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Fragte nach spiralförmigen und anderen Rampen sowie einer zweiten Unterführung an der Klingenbergstraße, nannte unbeschädigte Aufzüge am Bahnhof Varel und mahnte Kostenbewusstsein an."
+     "satz": "Fragte nach spiralförmigen und anderen Rampen sowie einer zweiten Unterführung an der Klingenbergstraße, nannte unbeschädigte Aufzüge am Bahnhof Varel und mahnte Kostenbewusstsein an.",
+     "seite": 17
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -4042,7 +4071,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD kritisierte den abrupt endenden Gehweg auf der Südseite sowie Gehweg-Radverkehr im Norden und bat um erneute Prüfung und Antwort der Verwaltung."
+     "satz": "Die SPD kritisierte den abrupt endenden Gehweg auf der Südseite sowie Gehweg-Radverkehr im Norden und bat um erneute Prüfung und Antwort der Verwaltung.",
+     "seite": 18
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -4068,11 +4098,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD fragte nach der Abgrenzung der Güterzugzahlen sowie danach, ob die Zahlen der Deutschen Bahn bekannt seien und wie die Zusammenarbeit mit ihr funktioniere."
+     "satz": "Die SPD fragte nach der Abgrenzung der Güterzugzahlen sowie danach, ob die Zahlen der Deutschen Bahn bekannt seien und wie die Zusammenarbeit mit ihr funktioniere.",
+     "seite": 5
     },
     {
      "fraktion": "Fraktion Bündnis Vernunft und Gerechtigkeit Oldenburg",
-     "satz": "Die Fraktion erinnerte daran, dass die Bahn ähnliche Prognosen früher als unrealistisch abgewiesen habe, und sah zukunftsorientierte BÜ-Planung als wichtig, aber nicht als oberste Priorität."
+     "satz": "Die Fraktion erinnerte daran, dass die Bahn ähnliche Prognosen früher als unrealistisch abgewiesen habe, und sah zukunftsorientierte BÜ-Planung als wichtig, aber nicht als oberste Priorität.",
+     "seite": 5
     },
     {
      "fraktion": "VCD-Kreisverband Oldenburg Stadt und Land e.V.",
@@ -4106,15 +4138,18 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU stimmte dem Beschluss zu, dankte der Verwaltung und hoffte auf eine künftige Realisierung einer Unterführung."
+     "satz": "Die CDU stimmte dem Beschluss zu, dankte der Verwaltung und hoffte auf eine künftige Realisierung einer Unterführung.",
+     "seite": 8
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "FDP/Volt stimmte Beschluss und Änderungsantrag zu und hoffte auf weitere Gespräche mit der Bahn zur Realisierung einer Unterführung."
+     "satz": "FDP/Volt stimmte Beschluss und Änderungsantrag zu und hoffte auf weitere Gespräche mit der Bahn zur Realisierung einer Unterführung.",
+     "seite": 8
     },
     {
      "fraktion": "BSW",
-     "satz": "Das BSW stimmte zu, wies aber darauf hin, dass eine Bahnunterführung weit entfernt sei, was für den Stadtteil kein Zustand sei."
+     "satz": "Das BSW stimmte zu, wies aber darauf hin, dass eine Bahnunterführung weit entfernt sei, was für den Stadtteil kein Zustand sei.",
+     "seite": 8
     },
     {
      "fraktion": "AfD",
@@ -4230,7 +4265,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD kritisierte die Herangehensweise der Verwaltung und vermutete, die kleinere Zwischenlösung sei für die seit Langem auf Verbesserung wartenden Bürgerinnen und Bürger nicht zufriedenstellend."
+     "satz": "Die SPD kritisierte die Herangehensweise der Verwaltung und vermutete, die kleinere Zwischenlösung sei für die seit Langem auf Verbesserung wartenden Bürgerinnen und Bürger nicht zufriedenstellend.",
+     "seite": 17
     },
     {
      "fraktion": "Verwaltung",
@@ -4252,15 +4288,18 @@
    "positionen": [
     {
      "fraktion": "FDP/Volt",
-     "satz": "Fragte nach einem Umbau kritischer Knotenpunkte und danach, weshalb kein positiver Einfluss durch den Bahnübergang auf den Verkehrsfluss angenommen und diskutiert werde."
+     "satz": "Fragte nach einem Umbau kritischer Knotenpunkte und danach, weshalb kein positiver Einfluss durch den Bahnübergang auf den Verkehrsfluss angenommen und diskutiert werde.",
+     "seite": 12
     },
     {
      "fraktion": "CDU",
-     "satz": "Fragte nach dem Planungsstand von N-777 H und der Berechnung der Beschäftigtenzahl und betonte, die Fliegerhorststraße werde laut Beschluss für das Gewerbegebiet gebaut."
+     "satz": "Fragte nach dem Planungsstand von N-777 H und der Berechnung der Beschäftigtenzahl und betonte, die Fliegerhorststraße werde laut Beschluss für das Gewerbegebiet gebaut.",
+     "seite": 12
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Hinterfragte Verkehrsprognosen, Ausbaustufen und die Beauftragung des Nullvarianten-Gutachtens 2022, warnte vor Mehrbelastung der Ammerländer Heerstraße und vermisste klare Antworten."
+     "satz": "Hinterfragte Verkehrsprognosen, Ausbaustufen und die Beauftragung des Nullvarianten-Gutachtens 2022, warnte vor Mehrbelastung der Ammerländer Heerstraße und vermisste klare Antworten.",
+     "seite": 11
     },
     {
      "fraktion": "SPD",
@@ -4294,19 +4333,23 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU bevorzugte klar die Unterführungsvariante sowohl aus Kostengründen nach EKrG als auch wegen extremer möglicher Schrankenschließzeiten (laut CDU-Angabe bis zu nur sieben Minuten Öffnungszeit je Stunde bei voller JWP-Auslastung)."
+     "satz": "Die CDU bevorzugte klar die Unterführungsvariante sowohl aus Kostengründen nach EKrG als auch wegen extremer möglicher Schrankenschließzeiten (laut CDU-Angabe bis zu nur sieben Minuten Öffnungszeit je Stunde bei voller JWP-Auslastung).",
+     "seite": 7
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "FDP/Volt sah Variante 1a als mögliche kurzfristige Entschärfung, hielt langfristig aber eine direkte Unterführung für besser."
+     "satz": "FDP/Volt sah Variante 1a als mögliche kurzfristige Entschärfung, hielt langfristig aber eine direkte Unterführung für besser.",
+     "seite": 8
     },
     {
      "fraktion": "DIE LINKE.",
-     "satz": "DIE LINKE. hatte noch keine abschließende Meinung, tendierte aber wegen steigenden Bahnverkehrs durch den Haltepunkt Ofenerdiek und der Schließzeiten zu einer Unterführungslösung."
+     "satz": "DIE LINKE. hatte noch keine abschließende Meinung, tendierte aber wegen steigenden Bahnverkehrs durch den Haltepunkt Ofenerdiek und der Schließzeiten zu einer Unterführungslösung.",
+     "seite": 8
     },
     {
      "fraktion": "Bündnis 90/ Die Grünen",
-     "satz": "Bündnis 90/Die Grünen begrüßte die Kostenprüfung für die Zwischenlösung und forderte vor einer Entscheidung einen Vergleich der Schrankenschließzeiten mit dem Ist-Zustand, städtebauliche Abwägung und die Einschätzung des Bürgervereins."
+     "satz": "Bündnis 90/Die Grünen begrüßte die Kostenprüfung für die Zwischenlösung und forderte vor einer Entscheidung einen Vergleich der Schrankenschließzeiten mit dem Ist-Zustand, städtebauliche Abwägung und die Einschätzung des Bürgervereins.",
+     "seite": 7
     },
     {
      "fraktion": "SPD",
@@ -4466,11 +4509,13 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Bündnis 90/Die Grünen begründete die Resolution für Ausbau, Elektrifizierung und Stadtteilbahnhöfe und lehnte eine Festlegung auf Wasserstoff zugunsten offener klimaneutraler Antriebe ab."
+     "satz": "Bündnis 90/Die Grünen begründete die Resolution für Ausbau, Elektrifizierung und Stadtteilbahnhöfe und lehnte eine Festlegung auf Wasserstoff zugunsten offener klimaneutraler Antriebe ab.",
+     "seite": 10
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD unterstützte die Resolution und begründete den bewussten Verzicht auf Wasserstoff mit geringerem Wirkungsgrad und aufwendiger Produktion."
+     "satz": "Die SPD unterstützte die Resolution und begründete den bewussten Verzicht auf Wasserstoff mit geringerem Wirkungsgrad und aufwendiger Produktion.",
+     "seite": 10
     },
     {
      "fraktion": "DIE LINKE.",
@@ -4550,11 +4595,13 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Hielt innerstädtische Haltepunkte zur Verkehrsentlastung für wichtig und nannte auch einen Haltepunkt an der 91er Straße als sinnvoll für Stadt und Region."
+     "satz": "Hielt innerstädtische Haltepunkte zur Verkehrsentlastung für wichtig und nannte auch einen Haltepunkt an der 91er Straße als sinnvoll für Stadt und Region.",
+     "seite": 4
     },
     {
      "fraktion": "SPD",
-     "satz": "Meinte, bei einem zweispurigen Ausbau Oldenburg–Osnabrück dürfe ein Haltepunkt Krusenbusch die Beschleunigung nicht mehr hemmen, und fragte nach einem vollständigen zweispurigen Ausbau nach Osnabrück und Leer."
+     "satz": "Meinte, bei einem zweispurigen Ausbau Oldenburg–Osnabrück dürfe ein Haltepunkt Krusenbusch die Beschleunigung nicht mehr hemmen, und fragte nach einem vollständigen zweispurigen Ausbau nach Osnabrück und Leer.",
+     "seite": 4
     },
     {
      "fraktion": "Verwaltung",
@@ -4670,11 +4717,13 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/ Die Grünen",
-     "satz": "Bündnis 90/Die Grünen fragte nach einer ergebnisoffenen Fortsetzung der Gespräche mit der Deutschen Bahn, nach einem Bericht und nach den Gründen für die Ablehnung älterer Varianten."
+     "satz": "Bündnis 90/Die Grünen fragte nach einer ergebnisoffenen Fortsetzung der Gespräche mit der Deutschen Bahn, nach einem Bericht und nach den Gründen für die Ablehnung älterer Varianten.",
+     "seite": 8
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU bewertete die Informationsveranstaltung als sehr informativ, fragte nach dem weiteren Ablauf und bat darum, bei den Bahngesprächen auch die Stedinger Straße einzubeziehen."
+     "satz": "Die CDU bewertete die Informationsveranstaltung als sehr informativ, fragte nach dem weiteren Ablauf und bat darum, bei den Bahngesprächen auch die Stedinger Straße einzubeziehen.",
+     "seite": 8
     },
     {
      "fraktion": "Verwaltung",
@@ -4704,11 +4753,13 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU zeigte sich ernüchtert über das 2012er Unterführungskonzept, forderte ein komplettes Neudenken des Vorhabens und bedauerte, dass die Bahnlinie im PFA 1 nicht unterirdisch abgesenkt worden sei."
+     "satz": "Die CDU zeigte sich ernüchtert über das 2012er Unterführungskonzept, forderte ein komplettes Neudenken des Vorhabens und bedauerte, dass die Bahnlinie im PFA 1 nicht unterirdisch abgesenkt worden sei.",
+     "seite": 9
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD stellte klar, dass die Baukosten einer Bahnübergangsbeseitigung aufgrund der Novellierung des Eisenbahnkreuzungsgesetzes nicht von der Stadt getragen werden müssten."
+     "satz": "Die SPD stellte klar, dass die Baukosten einer Bahnübergangsbeseitigung aufgrund der Novellierung des Eisenbahnkreuzungsgesetzes nicht von der Stadt getragen werden müssten.",
+     "seite": 8
     },
     {
      "fraktion": "ADFC",
@@ -4746,7 +4797,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Sprach sich für die Umsetzung des Bahnhaltepunkts Ofenerdiek aus und forderte kurzfristig ein gemeinsames Gesamtkonzept mit den Umlandgemeinden für die Landesebene."
+     "satz": "Sprach sich für die Umsetzung des Bahnhaltepunkts Ofenerdiek aus und forderte kurzfristig ein gemeinsames Gesamtkonzept mit den Umlandgemeinden für die Landesebene.",
+     "seite": 8
     },
     {
      "fraktion": "Bündnis 90/ Die Grünen",
@@ -4754,7 +4806,8 @@
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Stimmte einer Umsetzung gemeinsam mit Region und Landesregierung zu und fragte, ob vom Bahnnetz abgehängte Regionen berücksichtigt worden seien."
+     "satz": "Stimmte einer Umsetzung gemeinsam mit Region und Landesregierung zu und fragte, ob vom Bahnnetz abgehängte Regionen berücksichtigt worden seien.",
+     "seite": 8
     },
     {
      "fraktion": "IBO",
@@ -4792,7 +4845,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Zeigte sich enttäuscht über den langsamen Fortschritt und fragte, ob die bestehende Brücke bis zur Fertigstellung erhalten bleiben kann und ob ein Stadtteilbahnhof berücksichtigt wird."
+     "satz": "Zeigte sich enttäuscht über den langsamen Fortschritt und fragte, ob die bestehende Brücke bis zur Fertigstellung erhalten bleiben kann und ob ein Stadtteilbahnhof berücksichtigt wird.",
+     "seite": 9
     },
     {
      "fraktion": "Verwaltung",
@@ -4800,7 +4854,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Forderte, Bahnhaltepunkt und Elektrifizierung mitzudenken, und fragte nach Westanschluss am Naturschutzgebiet, Rampenbreite, Wegeaufteilung und Absteigepflicht für Radfahrende."
+     "satz": "Forderte, Bahnhaltepunkt und Elektrifizierung mitzudenken, und fragte nach Westanschluss am Naturschutzgebiet, Rampenbreite, Wegeaufteilung und Absteigepflicht für Radfahrende.",
+     "seite": 9
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -4822,7 +4877,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Fragte nach dem aktuellen Sachstand zum Bahnübergang Ofenerdiek."
+     "satz": "Fragte nach dem aktuellen Sachstand zum Bahnübergang Ofenerdiek.",
+     "seite": 12
     },
     {
      "fraktion": "Verwaltung",
@@ -5020,7 +5076,8 @@
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "DIE LINKE./Piratenpartei fragte nach Sinn und Rechtsgrundlage der einjährigen Elektrifizierung sowie dem Zeitplan der Totalsperrung und forderte eine echte Prüfung statt bloßer Vorüberlegung."
+     "satz": "DIE LINKE./Piratenpartei fragte nach Sinn und Rechtsgrundlage der einjährigen Elektrifizierung sowie dem Zeitplan der Totalsperrung und forderte eine echte Prüfung statt bloßer Vorüberlegung.",
+     "seite": 6
     },
     {
      "fraktion": "IBO und LiVe",
@@ -5106,11 +5163,13 @@
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "WFO-LKR unterstützte den Beschluss und erinnerte daran, dass Bürgerinnen und Bürger aus Bürgerfelde bereits vor 60 Jahren eine Bahnunterführung gefordert hätten."
+     "satz": "WFO-LKR unterstützte den Beschluss und erinnerte daran, dass Bürgerinnen und Bürger aus Bürgerfelde bereits vor 60 Jahren eine Bahnunterführung gefordert hätten.",
+     "seite": 14
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU begrüßte die Lösung für die lange belasteten Anwohner und forderte, auch die Bahnübergänge in Ofenerdiek und an der Holler Landstraße entsprechend anzupassen."
+     "satz": "Die CDU begrüßte die Lösung für die lange belasteten Anwohner und forderte, auch die Bahnübergänge in Ofenerdiek und an der Holler Landstraße entsprechend anzupassen.",
+     "seite": 14
     }
    ],
    "ergebnis": "einstimmig beschlossen (Abschluss der Eisenbahnkreuzungsvereinbarung BÜ Alexanderstraße)"
@@ -5132,15 +5191,18 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU begrüßte die Kostenersparnis an der Alexanderstraße, forderte ähnliche Vereinbarungen für Ofenerdiek, Stedinger Straße und Holler Landstraße und hinterfragte die Priorisierung Ofenerdieks gegenüber der städtebaulich gewichtigeren Stedinger Straße."
+     "satz": "Die CDU begrüßte die Kostenersparnis an der Alexanderstraße, forderte ähnliche Vereinbarungen für Ofenerdiek, Stedinger Straße und Holler Landstraße und hinterfragte die Priorisierung Ofenerdieks gegenüber der städtebaulich gewichtigeren Stedinger Straße.",
+     "seite": 6
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "DIE LINKE./Piratenpartei schloss sich der CDU an und forderte nach der Alexanderstraße verkehrliche Verbesserungen in Ofenerdiek und an der Stedinger Straße."
+     "satz": "DIE LINKE./Piratenpartei schloss sich der CDU an und forderte nach der Alexanderstraße verkehrliche Verbesserungen in Ofenerdiek und an der Stedinger Straße.",
+     "seite": 6
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD verwies auf bereits veranschlagte Planungsmittel und vorliegende Machbarkeitsstudien und forderte, Am Stadtrand und Stedinger Straße gleichermaßen prioritär anzugehen."
+     "satz": "Die SPD verwies auf bereits veranschlagte Planungsmittel und vorliegende Machbarkeitsstudien und forderte, Am Stadtrand und Stedinger Straße gleichermaßen prioritär anzugehen.",
+     "seite": 6
     },
     {
      "fraktion": "IBO und LiVe",
@@ -5180,11 +5242,13 @@
    "positionen": [
     {
      "fraktion": "CDU",
-     "satz": "Kritisierte die zweijährige Verzögerung des Rahmenplans Ofenerdiek und mahnte Auskunft für die Bürgerinnen und Bürger im Stadtteil an."
+     "satz": "Kritisierte die zweijährige Verzögerung des Rahmenplans Ofenerdiek und mahnte Auskunft für die Bürgerinnen und Bürger im Stadtteil an.",
+     "seite": 15
     },
     {
      "fraktion": "SPD",
-     "satz": "Schloss sich der Kritik an, verlangte die Vorstellung des Rahmenplans im ersten Quartal 2020 notfalls per politischem Beschluss und glaubte nicht, dass weiteres Abwarten eine Lösung bringe."
+     "satz": "Schloss sich der Kritik an, verlangte die Vorstellung des Rahmenplans im ersten Quartal 2020 notfalls per politischem Beschluss und glaubte nicht, dass weiteres Abwarten eine Lösung bringe.",
+     "seite": 15
     },
     {
      "fraktion": "Verwaltung",
@@ -5210,7 +5274,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU nannte die Klage angesichts von mehr als 9.000 Einwendungen, mangelndem Schutz, unprofessioneller Alternativenprüfung und Streichung des Bahnübergangs Am Stadtrand unausweichlich und kündigte nahezu einstimmige Zustimmung an."
+     "satz": "Die CDU nannte die Klage angesichts von mehr als 9.000 Einwendungen, mangelndem Schutz, unprofessioneller Alternativenprüfung und Streichung des Bahnübergangs Am Stadtrand unausweichlich und kündigte nahezu einstimmige Zustimmung an.",
+     "seite": 21
     },
     {
      "fraktion": "SPD",
@@ -5218,7 +5283,8 @@
     },
     {
      "fraktion": "FDP",
-     "satz": "Die FDP kritisierte die Festlegung auf eine Umfahrung als erfolglosen Stillstand und schätzte die Klageaussichten sehr überschaubar ein, stimmte aber wegen Rettungskonzept, BÜ Am Stadtrand und Gutspark Dietrichsfeld dennoch zu."
+     "satz": "Die FDP kritisierte die Festlegung auf eine Umfahrung als erfolglosen Stillstand und schätzte die Klageaussichten sehr überschaubar ein, stimmte aber wegen Rettungskonzept, BÜ Am Stadtrand und Gutspark Dietrichsfeld dennoch zu.",
+     "seite": 20
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
@@ -5226,7 +5292,8 @@
     },
     {
      "fraktion": "AfD",
-     "satz": "Die AfD sah eine Verpflichtung zur Klage im Interesse der Bürger gegen den Bahn-Durchgangsverkehr und forderte Informationsveranstaltungen in den betroffenen Stadtteilen."
+     "satz": "Die AfD sah eine Verpflichtung zur Klage im Interesse der Bürger gegen den Bahn-Durchgangsverkehr und forderte Informationsveranstaltungen in den betroffenen Stadtteilen.",
+     "seite": 22
     },
     {
      "fraktion": "Verwaltung",
@@ -5256,15 +5323,18 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU zweifelte an der Verkehrsprognose 2030, erwartete deutlich mehr als 39 tägliche Güterzüge und begrüßte eine gerichtliche Klärung."
+     "satz": "Die CDU zweifelte an der Verkehrsprognose 2030, erwartete deutlich mehr als 39 tägliche Güterzüge und begrüßte eine gerichtliche Klärung.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD begrüßte die Klage als umfassenden Schritt und wollte die Ausarbeitung der Klageschrift vor allem den spezialisierten Anwälten überlassen."
+     "satz": "Die SPD begrüßte die Klage als umfassenden Schritt und wollte die Ausarbeitung der Klageschrift vor allem den spezialisierten Anwälten überlassen.",
+     "seite": 5
     },
     {
      "fraktion": "FDP",
-     "satz": "Die FDP erinnerte an die eher geringe Erfolgsprognose von Dr. Porsch und fragte nach weiteren Verfahrensfolgen sowie der Beteiligung benachbarter Landkreise."
+     "satz": "Die FDP erinnerte an die eher geringe Erfolgsprognose von Dr. Porsch und fragte nach weiteren Verfahrensfolgen sowie der Beteiligung benachbarter Landkreise.",
+     "seite": 5
     },
     {
      "fraktion": "IBO und LiVe",
@@ -5308,15 +5378,18 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Wertete Anlage 19 als unernste Variantenprüfung, bezweifelte die Verkehrsprognose 2030, sah durch acht Kilometer Lärmschutzwände städtebauliche Belange betroffen und sprach sich für Anfechtungsklage mit einstweiligem Rechtsschutz aus."
+     "satz": "Wertete Anlage 19 als unernste Variantenprüfung, bezweifelte die Verkehrsprognose 2030, sah durch acht Kilometer Lärmschutzwände städtebauliche Belange betroffen und sprach sich für Anfechtungsklage mit einstweiligem Rechtsschutz aus.",
+     "seite": 10
     },
     {
      "fraktion": "CDU",
-     "satz": "Hielt die Verkehrsprognose 2030 für unplausibel im Widerspruch zur zweiten Hafen-Ausbaustufe, verwies auf das Sicherheitskonzept und kündigte Beratungen in den Fraktionen an."
+     "satz": "Hielt die Verkehrsprognose 2030 für unplausibel im Widerspruch zur zweiten Hafen-Ausbaustufe, verwies auf das Sicherheitskonzept und kündigte Beratungen in den Fraktionen an.",
+     "seite": 7
     },
     {
      "fraktion": "SPD",
-     "satz": "Betonte die Schlüsselrolle des Eilrechtsschutzes, damit die Bahn während eines langen Hauptverfahrens keine vollendeten Tatsachen schaffe, und fragte nach prozessualem Schutz für Betroffene."
+     "satz": "Betonte die Schlüsselrolle des Eilrechtsschutzes, damit die Bahn während eines langen Hauptverfahrens keine vollendeten Tatsachen schaffe, und fragte nach prozessualem Schutz für Betroffene.",
+     "seite": 7
     },
     {
      "fraktion": "IBO und LiVe",
@@ -5380,7 +5453,8 @@
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "FDP/Volt hinterfragte, warum die Bahn bei geforderter Umfahrung innerstädtische Bahnübergänge lösen solle, und forderte konstruktive Verhandlungen mit der Bahn zur Lösung der Bahnübergangsprobleme."
+     "satz": "FDP/Volt hinterfragte, warum die Bahn bei geforderter Umfahrung innerstädtische Bahnübergänge lösen solle, und forderte konstruktive Verhandlungen mit der Bahn zur Lösung der Bahnübergangsprobleme.",
+     "seite": 18
     },
     {
      "fraktion": "Arbeitsgemeinschaft Stadtoldenburger Bürgervereine",
@@ -5440,15 +5514,18 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Bündnis 90/Die Grünen unterstützte den Verhandlungsauftrag und die Linksabbiegespur in die Feldstraße und sicherte zu, keiner Vereinbarung im Rat bei noch offenen Privatklagen zuzustimmen."
+     "satz": "Bündnis 90/Die Grünen unterstützte den Verhandlungsauftrag und die Linksabbiegespur in die Feldstraße und sicherte zu, keiner Vereinbarung im Rat bei noch offenen Privatklagen zuzustimmen.",
+     "seite": 7
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD unterstützte die Beordnung des Linksabbiegeverkehrs in die Feldstraße und sah den Vorbehalt durch den Beschlussvorschlag bereits vollständig abgedeckt."
+     "satz": "Die SPD unterstützte die Beordnung des Linksabbiegeverkehrs in die Feldstraße und sah den Vorbehalt durch den Beschlussvorschlag bereits vollständig abgedeckt.",
+     "seite": 6
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU trug den Verhandlungsauftrag mit, hinterfragte jedoch die Linksabbiegespur von der Alexanderstraße in die Feldstraße wegen eines möglichen Sogs ins Wohngebiet und Konfliktpotenzials für den Radverkehr."
+     "satz": "Die CDU trug den Verhandlungsauftrag mit, hinterfragte jedoch die Linksabbiegespur von der Alexanderstraße in die Feldstraße wegen eines möglichen Sogs ins Wohngebiet und Konfliktpotenzials für den Radverkehr.",
+     "seite": 6
     },
     {
      "fraktion": "IBO und LiVe",
@@ -5504,7 +5581,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Unterstützte grundsätzlich den Abbau des Übergangs und weitere Verhandlungen, betonte aber den Vorbehalt möglicher Klagen und die vorherige Klärung der Landesförderung."
+     "satz": "Unterstützte grundsätzlich den Abbau des Übergangs und weitere Verhandlungen, betonte aber den Vorbehalt möglicher Klagen und die vorherige Klärung der Landesförderung.",
+     "seite": 21
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
@@ -5560,11 +5638,13 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Forderte eine zukunftsorientierte Weiterverfolgung mit ÖPNV-Gesamtkonzept unter Einbeziehung der Region, des Pendelverkehrs, der Bahnübergangsprobleme und des Standorts Pferdemarkt."
+     "satz": "Forderte eine zukunftsorientierte Weiterverfolgung mit ÖPNV-Gesamtkonzept unter Einbeziehung der Region, des Pendelverkehrs, der Bahnübergangsprobleme und des Standorts Pferdemarkt.",
+     "seite": 6
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Forderte eine visionärere Betrachtung etwa mit P+R an den Stadtgrenzen und einem Schienenbus zwischen Ofenerdiek und Krusenbusch, sah keine Gefährdung des PFA 1 und verzichtete am Ende auf eine schriftliche Stellungnahme an die LNVG."
+     "satz": "Forderte eine visionärere Betrachtung etwa mit P+R an den Stadtgrenzen und einem Schienenbus zwischen Ofenerdiek und Krusenbusch, sah keine Gefährdung des PFA 1 und verzichtete am Ende auf eine schriftliche Stellungnahme an die LNVG.",
+     "seite": 6
     },
     {
      "fraktion": "Arbeitsgemeinschaft Stadtoldenburger Bürgervereine",
@@ -5572,15 +5652,18 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Forderten eine lösungsorientierte Änderung der LNVG-Bewertungskriterien über die Landtagsabgeordneten sowie stärkere interkommunale Zusammenarbeit im Umland."
+     "satz": "Forderten eine lösungsorientierte Änderung der LNVG-Bewertungskriterien über die Landtagsabgeordneten sowie stärkere interkommunale Zusammenarbeit im Umland.",
+     "seite": 6
     },
     {
      "fraktion": "SPD",
-     "satz": "Schloss sich einer parallelen Bearbeitung auf kommunaler und Landesebene an, forderte eine regionale Betrachtung und befürwortete ein Schreiben an die LNVG."
+     "satz": "Schloss sich einer parallelen Bearbeitung auf kommunaler und Landesebene an, forderte eine regionale Betrachtung und befürwortete ein Schreiben an die LNVG.",
+     "seite": 7
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Regte die Einrichtung eines weiteren Bahnhaltepunkts in Bürgerfelde an."
+     "satz": "Regte die Einrichtung eines weiteren Bahnhaltepunkts in Bürgerfelde an.",
+     "seite": 8
     }
    ],
    "ergebnis": "zur Kenntnis genommen; keine schriftliche Stellungnahme an die LNVG"
@@ -5606,23 +5689,28 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Kritisierte die verspätete Weitergabe der deutlich ablehnenden LNVG-Stellungnahme nach einem Vierteljahr und unterstützte die erneute Beratung im April."
+     "satz": "Kritisierte die verspätete Weitergabe der deutlich ablehnenden LNVG-Stellungnahme nach einem Vierteljahr und unterstützte die erneute Beratung im April.",
+     "seite": 6
     },
     {
      "fraktion": "CDU",
-     "satz": "Kritisierte die verspätete Vorlage und forderte eine Beratungsvorlage, die Möglichkeiten zum Vorgehen gegen die ablehnende Entscheidung der LNVG aufzeigt."
+     "satz": "Kritisierte die verspätete Vorlage und forderte eine Beratungsvorlage, die Möglichkeiten zum Vorgehen gegen die ablehnende Entscheidung der LNVG aufzeigt.",
+     "seite": 6
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Forderten die Herausgabe der Taktberechnungen, eine Beratung im Verkehrsausschuss und über Landtagsabgeordnete eine Änderung der LNVG-Förderkriterien von nachfrage- auf angebotsorientiert."
+     "satz": "Forderten die Herausgabe der Taktberechnungen, eine Beratung im Verkehrsausschuss und über Landtagsabgeordnete eine Änderung der LNVG-Förderkriterien von nachfrage- auf angebotsorientiert.",
+     "seite": 6
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Hielt fest, das Thema am 24.04.2019 erneut zu beraten und bei der LNVG die Unterlagen zur Taktberechnung anzufordern."
+     "satz": "Hielt fest, das Thema am 24.04.2019 erneut zu beraten und bei der LNVG die Unterlagen zur Taktberechnung anzufordern.",
+     "seite": 8
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Fragte, ob ein Haltepunkt in Ofenerdiek eine Konkurrenzsituation für den Busverkehr schaffen würde."
+     "satz": "Fragte, ob ein Haltepunkt in Ofenerdiek eine Konkurrenzsituation für den Busverkehr schaffen würde.",
+     "seite": 7
     }
    ],
    "ergebnis": "vertagt auf den 24.04.2019; Taktberechnungen bei der LNVG anfordern"
@@ -5678,7 +5766,8 @@
     },
     {
      "fraktion": "AfD",
-     "satz": "Beklagte den desolaten Zustand der Gleishalle und fragte, wie lange die Stützen noch stehen blieben."
+     "satz": "Beklagte den desolaten Zustand der Gleishalle und fragte, wie lange die Stützen noch stehen blieben.",
+     "seite": 9
     },
     {
      "fraktion": "IBO/LiVe",
@@ -5716,7 +5805,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Hielt die frühzeitige Bevorratung von Ausgleichsflächen für weit vorausplanende Maßnahmen für üblich und nicht für eine Aussage über eine tatsächliche Umsetzung."
+     "satz": "Hielt die frühzeitige Bevorratung von Ausgleichsflächen für weit vorausplanende Maßnahmen für üblich und nicht für eine Aussage über eine tatsächliche Umsetzung.",
+     "seite": 8
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -5820,11 +5910,13 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Verwiesen auf ihren fortgeltenden Beschluss vom 03.02.2016 für ein Verkehrskonzept und betonten, dass das Land Niedersachsen den schienengebundenen Nahverkehr beauftrage."
+     "satz": "Verwiesen auf ihren fortgeltenden Beschluss vom 03.02.2016 für ein Verkehrskonzept und betonten, dass das Land Niedersachsen den schienengebundenen Nahverkehr beauftrage.",
+     "seite": 9
     },
     {
      "fraktion": "CDU",
-     "satz": "Befürwortete den Antrag, erinnerte an S-Bahn-Konzepte aus den 1990er-Jahren und eine einseitige Brückenführung wie an der Alexanderstraße, wollte vor einem Beschluss aber die Simulationskosten klären."
+     "satz": "Befürwortete den Antrag, erinnerte an S-Bahn-Konzepte aus den 1990er-Jahren und eine einseitige Brückenführung wie an der Alexanderstraße, wollte vor einem Beschluss aber die Simulationskosten klären.",
+     "seite": 9
     }
    ],
    "ergebnis": "im Einvernehmen mit dem Antragsteller vertagt"
@@ -5846,7 +5938,8 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Hielt die Erneuerung der Hunteklappbrücke für unstrittig und ihre Kosten für Teil des Bestandsstreckenausbaus und schlug vor, die Bahn im Zusammenhang mit dem Küstenkanalausbau erneut anzuschreiben."
+     "satz": "Hielt die Erneuerung der Hunteklappbrücke für unstrittig und ihre Kosten für Teil des Bestandsstreckenausbaus und schlug vor, die Bahn im Zusammenhang mit dem Küstenkanalausbau erneut anzuschreiben.",
+     "seite": 10
     },
     {
      "fraktion": "Verwaltung",
@@ -5854,11 +5947,13 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Hatten keine Einwände gegen eine Beschlussfassung und fragten nach bisherigen Angaben der Deutschen Bahn zum Zeitpunkt einer nötigen Brückenerneuerung."
+     "satz": "Hatten keine Einwände gegen eine Beschlussfassung und fragten nach bisherigen Angaben der Deutschen Bahn zum Zeitpunkt einer nötigen Brückenerneuerung.",
+     "seite": 8
     },
     {
      "fraktion": "CDU",
-     "satz": "Wollte zunächst klären lassen, ob die Bahn tatsächlich eine neue Huntebrücke plane, und empfahl, zur Koordination auch das Wasserstraßen- und Schifffahrtsamt anzuschreiben."
+     "satz": "Wollte zunächst klären lassen, ob die Bahn tatsächlich eine neue Huntebrücke plane, und empfahl, zur Koordination auch das Wasserstraßen- und Schifffahrtsamt anzuschreiben.",
+     "seite": 8
     },
     {
      "fraktion": "SPD",
@@ -5888,11 +5983,13 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Wies darauf hin, dass die Frage nach der Planung einer neuen Huntebrücke weiterhin offen sei."
+     "satz": "Wies darauf hin, dass die Frage nach der Planung einer neuen Huntebrücke weiterhin offen sei.",
+     "seite": 9
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Fragte zur Klarstellung, welche Fuß- und Radwegeverbindung an der Hunteklappbrücke gemeint sei."
+     "satz": "Fragte zur Klarstellung, welche Fuß- und Radwegeverbindung an der Hunteklappbrücke gemeint sei.",
+     "seite": 6
     }
    ],
    "ergebnis": ""
@@ -5974,23 +6071,28 @@
     },
     {
      "fraktion": "AfD",
-     "satz": "Fragte nach Wirkungsunterschieden transparenter Lärmschutzwände gegenüber Standardwänden, um das Bauwerk weniger massiv wirken zu lassen."
+     "satz": "Fragte nach Wirkungsunterschieden transparenter Lärmschutzwände gegenüber Standardwänden, um das Bauwerk weniger massiv wirken zu lassen.",
+     "seite": 7
     },
     {
      "fraktion": "CDU",
-     "satz": "Fragte nach Gründen gegen eine Tieferlegung, sah eine Mauer durch Oldenburg, forderte auch Lösungen für andere Bahnübergänge wie die Stedinger Straße sowie eine Visualisierung des gesamten PFA 1."
+     "satz": "Fragte nach Gründen gegen eine Tieferlegung, sah eine Mauer durch Oldenburg, forderte auch Lösungen für andere Bahnübergänge wie die Stedinger Straße sowie eine Visualisierung des gesamten PFA 1.",
+     "seite": 7
     },
     {
      "fraktion": "SPD",
-     "satz": "Vermisste die Darstellung der vier Varianten samt Abwägungsmatrix, zeigte Verständnis für die Anwohner und erinnerte an frühere Vorstellungen zur Alexanderstraße."
+     "satz": "Vermisste die Darstellung der vier Varianten samt Abwägungsmatrix, zeigte Verständnis für die Anwohner und erinnerte an frühere Vorstellungen zur Alexanderstraße.",
+     "seite": 8
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sah sich durch die Visualisierung darin bestätigt, die Forderung nach einer Umfahrung mit Nachdruck weiterzuverfolgen."
+     "satz": "Sah sich durch die Visualisierung darin bestätigt, die Forderung nach einer Umfahrung mit Nachdruck weiterzuverfolgen.",
+     "seite": 8
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Ließ Publikumsfragen zu, fasste offene Fragen zur Variantenmatrix zusammen und fragte die Bahn nach einer erneuten Sitzung zur Visualisierung des gesamten PFA 1."
+     "satz": "Ließ Publikumsfragen zu, fasste offene Fragen zur Variantenmatrix zusammen und fragte die Bahn nach einer erneuten Sitzung zur Visualisierung des gesamten PFA 1.",
+     "seite": 11
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -6084,15 +6186,18 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Fand das Gespräch ernüchternd, forderte die Herausgabe der Kosten-Nutzen-Analyse mit Nachdruck, bezweifelte die Berücksichtigung volkswirtschaftlicher Belange und bat um laufende Unterrichtung."
+     "satz": "Fand das Gespräch ernüchternd, forderte die Herausgabe der Kosten-Nutzen-Analyse mit Nachdruck, bezweifelte die Berücksichtigung volkswirtschaftlicher Belange und bat um laufende Unterrichtung.",
+     "seite": 4
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Unterstützten den Antrag, kritisierten, dass Ferlemann von Bahnvertretern korrigiert worden sei, und hielten die Behauptung eines volkswirtschaftlichen Nutzens von null für kaum vorstellbar."
+     "satz": "Unterstützten den Antrag, kritisierten, dass Ferlemann von Bahnvertretern korrigiert worden sei, und hielten die Behauptung eines volkswirtschaftlichen Nutzens von null für kaum vorstellbar.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Sah keine neuen Erkenntnisse aus dem Gespräch, verwies auf die bereits erfolgte erneute Anforderung und frühere von der Bahn abgelehnte Kostenschätzungen und fragte nach städtischen Ressourcen."
+     "satz": "Sah keine neuen Erkenntnisse aus dem Gespräch, verwies auf die bereits erfolgte erneute Anforderung und frühere von der Bahn abgelehnte Kostenschätzungen und fragte nach städtischen Ressourcen.",
+     "seite": 4
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
@@ -6100,7 +6205,8 @@
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Betonte, eine Umfahrungstrasse auf Grundlage eines städtebaulichen Konzepts könne bei einer hundertjährigen Finanzierung durchaus vom städtischen Haushalt getragen werden."
+     "satz": "Betonte, eine Umfahrungstrasse auf Grundlage eines städtebaulichen Konzepts könne bei einer hundertjährigen Finanzierung durchaus vom städtischen Haushalt getragen werden.",
+     "seite": 4
     },
     {
      "fraktion": "Verwaltung",
@@ -6122,7 +6228,8 @@
    "positionen": [
     {
      "fraktion": "WFO-LKR",
-     "satz": "Sah durch den weiteren Ausbau des Jade-Weser-Ports erhöhte Chancen für eine Güterumfahrungstrasse und forderte, Landtags- und Bundestagsabgeordnete dafür zu sensibilisieren."
+     "satz": "Sah durch den weiteren Ausbau des Jade-Weser-Ports erhöhte Chancen für eine Güterumfahrungstrasse und forderte, Landtags- und Bundestagsabgeordnete dafür zu sensibilisieren.",
+     "seite": 8
     },
     {
      "fraktion": "Verwaltung",
@@ -6130,7 +6237,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Stimmte den Ausführungen von WFO-LKR inhaltlich zu, hielt eine Beschlussfassung in der vorliegenden Form aber nicht für möglich."
+     "satz": "Stimmte den Ausführungen von WFO-LKR inhaltlich zu, hielt eine Beschlussfassung in der vorliegenden Form aber nicht für möglich.",
+     "seite": 9
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
@@ -6156,11 +6264,13 @@
    "positionen": [
     {
      "fraktion": "SPD",
-     "satz": "Regte kleinere Stadtteilbahnhöfe als Wechloy an und verlangte, die Kostenschätzung auch von städtischer Seite zu überprüfen."
+     "satz": "Regte kleinere Stadtteilbahnhöfe als Wechloy an und verlangte, die Kostenschätzung auch von städtischer Seite zu überprüfen.",
+     "seite": 7
     },
     {
      "fraktion": "CDU",
-     "satz": "Unterstützte den SPD-Vorstoß, bezweifelte die Weitergabe der Machbarkeitsprüfung an die LNVG und sprach sich für eine Beschlussfassung aus."
+     "satz": "Unterstützte den SPD-Vorstoß, bezweifelte die Weitergabe der Machbarkeitsprüfung an die LNVG und sprach sich für eine Beschlussfassung aus.",
+     "seite": 7
     },
     {
      "fraktion": "Verwaltung",
@@ -6168,7 +6278,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sahen die Zuständigkeit bei Land und LNVG und sprachen sich aus taktischen Gründen dafür aus, bis zum Abschluss des PFA 1 keine neuen Vorstöße zu machen, damit die DB diese nicht gegen die Güterumfahrung ausspiele."
+     "satz": "Sahen die Zuständigkeit bei Land und LNVG und sprachen sich aus taktischen Gründen dafür aus, bis zum Abschluss des PFA 1 keine neuen Vorstöße zu machen, damit die DB diese nicht gegen die Güterumfahrung ausspiele.",
+     "seite": 8
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
@@ -6176,7 +6287,8 @@
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Fragte nach dem Bedarf an weiteren Haltepunkten und forderte, Pendlerverkehr und Park-and-Ride in die Machbarkeitsprüfung einzubeziehen."
+     "satz": "Fragte nach dem Bedarf an weiteren Haltepunkten und forderte, Pendlerverkehr und Park-and-Ride in die Machbarkeitsprüfung einzubeziehen.",
+     "seite": 7
     },
     {
      "fraktion": "IBO und LiVe",
@@ -6240,15 +6352,18 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Bezeichnete den Bahnübergang Stedinger Straße wegen der Schrankenrückstaus als Dauerproblem und forderte, in der Stellungnahme sowohl auf Stedinger Straße und Huntebrücke als auch auf ein Gesamtkonzept hinzuweisen."
+     "satz": "Bezeichnete den Bahnübergang Stedinger Straße wegen der Schrankenrückstaus als Dauerproblem und forderte, in der Stellungnahme sowohl auf Stedinger Straße und Huntebrücke als auch auf ein Gesamtkonzept hinzuweisen.",
+     "seite": 8
     },
     {
      "fraktion": "CDU",
-     "satz": "Sah im Verfahren eine Gelegenheit, bei der Deutschen Bahn den Sachstand der geplanten Lärmsanierung für Osternburg zu erfragen."
+     "satz": "Sah im Verfahren eine Gelegenheit, bei der Deutschen Bahn den Sachstand der geplanten Lärmsanierung für Osternburg zu erfragen.",
+     "seite": 4
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Wiesen darauf hin, dass die Bundesmittel für das Lärmsanierungsprogramm regelmäßig nicht ausgeschöpft würden."
+     "satz": "Wiesen darauf hin, dass die Bundesmittel für das Lärmsanierungsprogramm regelmäßig nicht ausgeschöpft würden.",
+     "seite": 4
     },
     {
      "fraktion": "IBO und LiVe",
@@ -6304,11 +6419,13 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Betonte, die rechtliche Beurteilung des Sachverhalts sei nicht Aufgabe des Ausschusses."
+     "satz": "Betonte, die rechtliche Beurteilung des Sachverhalts sei nicht Aufgabe des Ausschusses.",
+     "seite": 9
     },
     {
      "fraktion": "SPD",
-     "satz": "Schloss sich der CDU an und sprach sich dafür aus, der rechtlichen Einschätzung von Rechtsbeistand und Verwaltung zu vertrauen."
+     "satz": "Schloss sich der CDU an und sprach sich dafür aus, der rechtlichen Einschätzung von Rechtsbeistand und Verwaltung zu vertrauen.",
+     "seite": 9
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -6334,27 +6451,33 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Verwiesen auf frühere Aussagen zu einer Güterumfahrungstrasse bei der zweiten Ausbaustufe, hinterfragten den frühen Planungsstart und wünschten zum Schutz der Bürgerschaft eine Umfahrungstrasse."
+     "satz": "Verwiesen auf frühere Aussagen zu einer Güterumfahrungstrasse bei der zweiten Ausbaustufe, hinterfragten den frühen Planungsstart und wünschten zum Schutz der Bürgerschaft eine Umfahrungstrasse.",
+     "seite": 7
     },
     {
      "fraktion": "SPD",
-     "satz": "Wies darauf hin, dass Minister Lies nach ihrer Kenntnis keine Umfahrungstrasse zugesagt habe, forderte aber eine leistungsfähige Hinterlandanbindung zur weitestgehenden Entlastung der Bestandsstrecke."
+     "satz": "Wies darauf hin, dass Minister Lies nach ihrer Kenntnis keine Umfahrungstrasse zugesagt habe, forderte aber eine leistungsfähige Hinterlandanbindung zur weitestgehenden Entlastung der Bestandsstrecke.",
+     "seite": 5
     },
     {
      "fraktion": "CDU",
-     "satz": "Betonte, eine leistungsfähige internationale Hinterlandanbindung sei für den Hafenerfolg unerlässlich, vermisste Planungen für den Gütertransport durch Oldenburg und nannte den Planungsstart ein politisches Statement."
+     "satz": "Betonte, eine leistungsfähige internationale Hinterlandanbindung sei für den Hafenerfolg unerlässlich, vermisste Planungen für den Gütertransport durch Oldenburg und nannte den Planungsstart ein politisches Statement.",
+     "seite": 5
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Teilte die Befürchtung der Verwaltung eines Entweder-oder zwischen Bestandsstreckenausbau und Umfahrungstrasse und kritisierte die anhaltenden Defizite bei der Hinterlandanbindung."
+     "satz": "Teilte die Befürchtung der Verwaltung eines Entweder-oder zwischen Bestandsstreckenausbau und Umfahrungstrasse und kritisierte die anhaltenden Defizite bei der Hinterlandanbindung.",
+     "seite": 6
     },
     {
      "fraktion": "FDP",
-     "satz": "Fragte angesichts des hinter den Erwartungen zurückbleibenden Hafenanlaufs, weshalb bereits jetzt mit den Planungen zur zweiten Ausbaustufe begonnen werde."
+     "satz": "Fragte angesichts des hinter den Erwartungen zurückbleibenden Hafenanlaufs, weshalb bereits jetzt mit den Planungen zur zweiten Ausbaustufe begonnen werde.",
+     "seite": 7
     },
     {
      "fraktion": "AfD",
-     "satz": "Fragte nach dem Einfluss der Hafengesellschaft auf die Hinterlandanbindung und ob bei schwächerer Hafenentwicklung auf den weiteren Ausbau verzichtet werde."
+     "satz": "Fragte nach dem Einfluss der Hafengesellschaft auf die Hinterlandanbindung und ob bei schwächerer Hafenentwicklung auf den weiteren Ausbau verzichtet werde.",
+     "seite": 7
     },
     {
      "fraktion": "IBO und LiVe",
@@ -6380,15 +6503,18 @@
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Kritisierte die Verweigerung der Alternativenprüfung, das Zurückhalten von Unterlagen durch die DB, fehlende Überwachung bei Erschütterungen und die ab Seite 25 dürftige Erwiderung und hielt ausstehende Antworten fest."
+     "satz": "Kritisierte die Verweigerung der Alternativenprüfung, das Zurückhalten von Unterlagen durch die DB, fehlende Überwachung bei Erschütterungen und die ab Seite 25 dürftige Erwiderung und hielt ausstehende Antworten fest.",
+     "seite": 10
     },
     {
      "fraktion": "CDU",
-     "satz": "Verlangte Richtigstellung zum Schreiben der Landesbehörde, fragte nach einem neuen Gutachten zur Belastbarkeit der Pferdemarktbrücke und einem neutralen Schallgutachten und stellte ungelöste Konflikte trotz Gesprächen fest."
+     "satz": "Verlangte Richtigstellung zum Schreiben der Landesbehörde, fragte nach einem neuen Gutachten zur Belastbarkeit der Pferdemarktbrücke und einem neutralen Schallgutachten und stellte ungelöste Konflikte trotz Gesprächen fest.",
+     "seite": 6
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Fragte, ob an der Pferdemarktbrücke Niedriglärmschutzwände installiert werden könnten."
+     "satz": "Fragte, ob an der Pferdemarktbrücke Niedriglärmschutzwände installiert werden könnten.",
+     "seite": 7
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -6418,7 +6544,8 @@
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "DIE LINKE./Piratenpartei sah die Kritik an der Deutschen Bahn als gerechtfertigt an, stellte aber klar, dass die Stadt nicht die Interessen privater Eigentümer vertreten könne."
+     "satz": "DIE LINKE./Piratenpartei sah die Kritik an der Deutschen Bahn als gerechtfertigt an, stellte aber klar, dass die Stadt nicht die Interessen privater Eigentümer vertreten könne.",
+     "seite": 12
     }
    ],
    "ergebnis": "zur Kenntnis genommen; Appell an die Verwaltung, den Abschnitt besonders zu beobachten"
@@ -6440,19 +6567,23 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD stellte Sicherheitsbelange in den Vordergrund, warnte vor einer Blockade zulasten der Verkehrsteilnehmer und hielt den Verlust eines Teils einer Wallhecke für nachrangig."
+     "satz": "Die SPD stellte Sicherheitsbelange in den Vordergrund, warnte vor einer Blockade zulasten der Verkehrsteilnehmer und hielt den Verlust eines Teils einer Wallhecke für nachrangig.",
+     "seite": 5
     },
     {
      "fraktion": "CDU",
-     "satz": "In der CDU wurde einerseits der Sicherheitsaspekt für eine Zustimmung mit Vorbehalt betont, andererseits aus Transparenzgründen und Misstrauen gegen die Bahn ein Planfeststellungsverfahren gefordert."
+     "satz": "In der CDU wurde einerseits der Sicherheitsaspekt für eine Zustimmung mit Vorbehalt betont, andererseits aus Transparenzgründen und Misstrauen gegen die Bahn ein Planfeststellungsverfahren gefordert.",
+     "seite": 5
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "DIE LINKE./Piratenpartei forderte die Festschreibung von Vorbehalt zum PFA 1 und Wegfall des Schienenbonus sowie die Beschränkung einer Plangenehmigung auf dringende Sicherheitsmaßnahmen."
+     "satz": "DIE LINKE./Piratenpartei forderte die Festschreibung von Vorbehalt zum PFA 1 und Wegfall des Schienenbonus sowie die Beschränkung einer Plangenehmigung auf dringende Sicherheitsmaßnahmen.",
+     "seite": 12
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Bündnis 90/Die Grünen fragte, ob die Verwaltung ein Plangenehmigungsverfahren für gerechtfertigt halte oder besser ein Planfeststellungsverfahren angestrebt werden sollte."
+     "satz": "Bündnis 90/Die Grünen fragte, ob die Verwaltung ein Plangenehmigungsverfahren für gerechtfertigt halte oder besser ein Planfeststellungsverfahren angestrebt werden sollte.",
+     "seite": 5
     },
     {
      "fraktion": "IBO und LiVe",
@@ -6474,7 +6605,8 @@
    "positionen": [
     {
      "fraktion": "CDU",
-     "satz": "Erkundigte sich nach der fehlenden Visualisierung zum Bahnübergang Alexanderstraße und forderte aktuelle Güterverkehrsprognosen von der Jade-Weser-Port-Gesellschaft."
+     "satz": "Erkundigte sich nach der fehlenden Visualisierung zum Bahnübergang Alexanderstraße und forderte aktuelle Güterverkehrsprognosen von der Jade-Weser-Port-Gesellschaft.",
+     "seite": 11
     },
     {
      "fraktion": "Verwaltung",
@@ -6482,7 +6614,8 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Unterstützte die Abfrage aktueller Güterverkehrszahlen angesichts steigender Hafenumschläge und stimmte dem Vorschlag der Grünen zur Tagesordnungsvorbereitung zu."
+     "satz": "Unterstützte die Abfrage aktueller Güterverkehrszahlen angesichts steigender Hafenumschläge und stimmte dem Vorschlag der Grünen zur Tagesordnungsvorbereitung zu.",
+     "seite": 12
     },
     {
      "fraktion": "IBO und LiVe",
@@ -6490,7 +6623,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Schlugen vor, den Entwurf der nächsten Tagesordnung jeweils mit dem noch nicht genehmigten Protokoll abzugleichen."
+     "satz": "Schlugen vor, den Entwurf der nächsten Tagesordnung jeweils mit dem noch nicht genehmigten Protokoll abzugleichen.",
+     "seite": 12
     }
    ],
    "ergebnis": ""
@@ -6572,7 +6706,8 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Hielt über den Ausschussvorsitzenden fest, dass bei Bedarf in der nächsten Sitzung des Bahnausschusses entsprechend berichtet werde."
+     "satz": "Hielt über den Ausschussvorsitzenden fest, dass bei Bedarf in der nächsten Sitzung des Bahnausschusses entsprechend berichtet werde.",
+     "seite": 9
     }
    ],
    "ergebnis": ""
@@ -6598,7 +6733,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Fragte, mit welchem Zeitrahmen für den SPNV-Haltepunkt Ofenerdiek gerechnet werden müsse."
+     "satz": "Fragte, mit welchem Zeitrahmen für den SPNV-Haltepunkt Ofenerdiek gerechnet werden müsse.",
+     "seite": 15
     },
     {
      "fraktion": "Verwaltung",
@@ -6620,27 +6756,33 @@
    "positionen": [
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Trug die Einwendung mit, verwies auf rund 2.000 Lärmschutzfälle, Mängel bei Erschütterungsschutz, Rettungskonzept und Bahnübergang Am Stadtrand sowie 8.499 weitere Einwendungen und kritisierte WFO-LKR und IHK."
+     "satz": "Trug die Einwendung mit, verwies auf rund 2.000 Lärmschutzfälle, Mängel bei Erschütterungsschutz, Rettungskonzept und Bahnübergang Am Stadtrand sowie 8.499 weitere Einwendungen und kritisierte WFO-LKR und IHK.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Unterstützte die Einwendung, weil sie angesichts steigenden Jade-Weser-Port-Verkehrs sowohl eine Alternativstrecke prüfe als auch Verbesserungen an der Bestandsstrecke fordere."
+     "satz": "Unterstützte die Einwendung, weil sie angesichts steigenden Jade-Weser-Port-Verkehrs sowohl eine Alternativstrecke prüfe als auch Verbesserungen an der Bestandsstrecke fordere.",
+     "seite": 4
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Würdigten den Impuls der Bahninitiativen, unterstützten die Einwendung und stellten bei einem Planfeststellungsbeschluss eine Debatte über den Klageweg in Aussicht."
+     "satz": "Würdigten den Impuls der Bahninitiativen, unterstützten die Einwendung und stellten bei einem Planfeststellungsbeschluss eine Debatte über den Klageweg in Aussicht.",
+     "seite": 4
     },
     {
      "fraktion": "CDU",
-     "satz": "Rügte mehrheitlich grob fehlerhafte Bahnpläne und forderte den bestmöglichen Schutz sowie die Prüfung einer Umfahrungstrasse; eine Ratsfrau stimmte gegen die Vorlage, weil sie die Umgehung entlang der A 29 ablehnte."
+     "satz": "Rügte mehrheitlich grob fehlerhafte Bahnpläne und forderte den bestmöglichen Schutz sowie die Prüfung einer Umfahrungstrasse; eine Ratsfrau stimmte gegen die Vorlage, weil sie die Umgehung entlang der A 29 ablehnte.",
+     "seite": 4
     },
     {
      "fraktion": "FDP",
-     "satz": "Stimmte der Einwendung zur Verbesserung des Bürgerschutzes zu, erklärte sich aber ausdrücklich gegen eine Umgehungstrasse, weil diese nicht im Bundesverkehrswegeplan 2030 stehe."
+     "satz": "Stimmte der Einwendung zur Verbesserung des Bürgerschutzes zu, erklärte sich aber ausdrücklich gegen eine Umgehungstrasse, weil diese nicht im Bundesverkehrswegeplan 2030 stehe.",
+     "seite": 6
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Enthielt sich aus taktischen Gründen und bezeichnete eine Umgehungstrasse zeitlich als unrealistisch, weshalb die Bürgervereine Lärmschutz an der Bestandsstrecke bevorzugten."
+     "satz": "Enthielt sich aus taktischen Gründen und bezeichnete eine Umgehungstrasse zeitlich als unrealistisch, weshalb die Bürgervereine Lärmschutz an der Bestandsstrecke bevorzugten.",
+     "seite": 5
     }
    ],
    "ergebnis": "mehrheitlich beschlossen bei einer Gegenstimme und zwei Enthaltungen"
@@ -6662,23 +6804,28 @@
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Betonte Sicherheit, sah in 820 neuen Schallschutzfällen ein Kostenargument für die Umgehung, übertrug das Problem Am Stadtrand auf die Stedinger Straße und fragte nach Landesförderung."
+     "satz": "Betonte Sicherheit, sah in 820 neuen Schallschutzfällen ein Kostenargument für die Umgehung, übertrug das Problem Am Stadtrand auf die Stedinger Straße und fragte nach Landesförderung.",
+     "seite": 12
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Fragte, ob bei den Rettungswegen die DIN 140950 beachtet wurde und ob für Bahnbrücken neue Berechnungsvorschriften wie für Autobahnbrücken gelten."
+     "satz": "Fragte, ob bei den Rettungswegen die DIN 140950 beachtet wurde und ob für Bahnbrücken neue Berechnungsvorschriften wie für Autobahnbrücken gelten.",
+     "seite": 4
     },
     {
      "fraktion": "CDU",
-     "satz": "Forderte bessere Feuerwehrzugänge, ein vernünftiges Baustellenkonzept und eine Gesamtplanung für alle Bahnübergänge, wandte sich gegen Baustellenflächen im Gutspark Dietrichsfeld und fragte nach Lärmaktionsplan und Mehrkosten."
+     "satz": "Forderte bessere Feuerwehrzugänge, ein vernünftiges Baustellenkonzept und eine Gesamtplanung für alle Bahnübergänge, wandte sich gegen Baustellenflächen im Gutspark Dietrichsfeld und fragte nach Lärmaktionsplan und Mehrkosten.",
+     "seite": 6
     },
     {
      "fraktion": "AfD",
-     "satz": "Fragte, ob Grundstückswertminderungen in die Argumentation für die Umgehungstrasse einflossen und wer Reinigung sowie Unterhaltung von Schutzeinrichtungen gegen Graffiti trägt."
+     "satz": "Fragte, ob Grundstückswertminderungen in die Argumentation für die Umgehungstrasse einflossen und wer Reinigung sowie Unterhaltung von Schutzeinrichtungen gegen Graffiti trägt.",
+     "seite": 8
     },
     {
      "fraktion": "SPD",
-     "satz": "Regte an, die Konzentration aktuell auf das Planfeststellungsverfahren PFA 1 zu richten, und bezweifelte den Nutzen eines Rückgriffs auf die Umgehungstrasse."
+     "satz": "Regte an, die Konzentration aktuell auf das Planfeststellungsverfahren PFA 1 zu richten, und bezweifelte den Nutzen eines Rückgriffs auf die Umgehungstrasse.",
+     "seite": 7
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -6700,23 +6847,28 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Fragte nach vorheriger Ratsbeteiligung und der neuen Entwurfsplanung und äußerte den Eindruck, die Bahn stimme der Beseitigung nur bei Rücknahme der städtischen Stellungnahme zu."
+     "satz": "Fragte nach vorheriger Ratsbeteiligung und der neuen Entwurfsplanung und äußerte den Eindruck, die Bahn stimme der Beseitigung nur bei Rücknahme der städtischen Stellungnahme zu.",
+     "seite": 5
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Widersprach der vermuteten Kausalität der CDU, regte an, die fehlende Landesfinanzierung als zweite Bedingung festzuschreiben, und sah die Kostenermittlung als Aufgabe der Deutschen Bahn."
+     "satz": "Widersprach der vermuteten Kausalität der CDU, regte an, die fehlende Landesfinanzierung als zweite Bedingung festzuschreiben, und sah die Kostenermittlung als Aufgabe der Deutschen Bahn.",
+     "seite": 11
     },
     {
      "fraktion": "FDP",
-     "satz": "Fragte nach der Höhe der Kostenschätzung aus den Jahren 2013/2014 für die Beseitigung des Bahnübergangs."
+     "satz": "Fragte nach der Höhe der Kostenschätzung aus den Jahren 2013/2014 für die Beseitigung des Bahnübergangs.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Fragte, ob die Verwaltung mit einem Ausbau der Bestandsstrecke rechne und warum bereits jetzt Handlungsbedarf bei der Kreuzungsvereinbarung bestehe."
+     "satz": "Fragte, ob die Verwaltung mit einem Ausbau der Bestandsstrecke rechne und warum bereits jetzt Handlungsbedarf bei der Kreuzungsvereinbarung bestehe.",
+     "seite": 5
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Erinnerte bei der Kostenfrage des Bestandsstreckenausbaus an den Delegationsbesuch beim parlamentarischen Staatssekretär Ferlemann in Berlin."
+     "satz": "Erinnerte bei der Kostenfrage des Bestandsstreckenausbaus an den Delegationsbesuch beim parlamentarischen Staatssekretär Ferlemann in Berlin.",
+     "seite": 6
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -6752,19 +6904,23 @@
    "positionen": [
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Ergänzte den Beschlussvorschlag um die Klarstellung, dass der Grundsatzbeschluss des Rates zum Bau einer Eisenbahnumgehungstrasse unberührt bleibt."
+     "satz": "Ergänzte den Beschlussvorschlag um die Klarstellung, dass der Grundsatzbeschluss des Rates zum Bau einer Eisenbahnumgehungstrasse unberührt bleibt.",
+     "seite": 16
     },
     {
      "fraktion": "SPD",
-     "satz": "Bezeichnete das Nachforschungsergebnis als frustrierend und erinnerte daran, dass Stadtteilbahnhöfe in Oldenburg seit über 30 Jahren gefordert würden."
+     "satz": "Bezeichnete das Nachforschungsergebnis als frustrierend und erinnerte daran, dass Stadtteilbahnhöfe in Oldenburg seit über 30 Jahren gefordert würden.",
+     "seite": 16
     },
     {
      "fraktion": "Gruppe DIE GRÜNEN",
-     "satz": "Erklärte, nach eigener Beobachtung sei die Zugbelastung nicht so hoch, dass nicht weitere Züge am Haltepunkt Wechloy halten könnten."
+     "satz": "Erklärte, nach eigener Beobachtung sei die Zugbelastung nicht so hoch, dass nicht weitere Züge am Haltepunkt Wechloy halten könnten.",
+     "seite": 16
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Plädierte dafür, mit Nachdruck ein Gesamtkonzept für den Schienenverkehr um Oldenburg zu entwickeln."
+     "satz": "Plädierte dafür, mit Nachdruck ein Gesamtkonzept für den Schienenverkehr um Oldenburg zu entwickeln.",
+     "seite": 16
     },
     {
      "fraktion": "VCD",
@@ -6794,7 +6950,8 @@
     },
     {
      "fraktion": "CDU/FW-BFO",
-     "satz": "CDU/FW-BFO vermutete veraltete Technik an mehreren höhengleichen Bahnübergängen und forderte Umbaumaßnahmen gegen weitere Ausfälle."
+     "satz": "CDU/FW-BFO vermutete veraltete Technik an mehreren höhengleichen Bahnübergängen und forderte Umbaumaßnahmen gegen weitere Ausfälle.",
+     "seite": 5
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -6812,7 +6969,8 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Lobte die Verwaltung, wies auf das Vernageln des Bahndamms und Folgen des Baustellenkonzepts für Ofenerdiek hin, betonte fehlende Rechtsverbindlichkeit bei der Alexanderstraße und forderte die Einbeziehung der Bahnübergänge in die Kostenabwägung."
+     "satz": "Lobte die Verwaltung, wies auf das Vernageln des Bahndamms und Folgen des Baustellenkonzepts für Ofenerdiek hin, betonte fehlende Rechtsverbindlichkeit bei der Alexanderstraße und forderte die Einbeziehung der Bahnübergänge in die Kostenabwägung.",
+     "seite": 6
     },
     {
      "fraktion": "Verwaltung",
@@ -6820,15 +6978,18 @@
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Sah keinen Rechtsanspruch auf eine Vorabentscheidung des Eisenbahn-Bundesamtes, hielt einen Beschluss aber für sinnvoll, um erneut einen Variantenvergleich zu fordern."
+     "satz": "Sah keinen Rechtsanspruch auf eine Vorabentscheidung des Eisenbahn-Bundesamtes, hielt einen Beschluss aber für sinnvoll, um erneut einen Variantenvergleich zu fordern.",
+     "seite": 4
     },
     {
      "fraktion": "CDU/FW-BFO",
-     "satz": "Dankte Verwaltung und Bürgerinitiativen, bewertete die Beauftragung eigener Gutachter mit doppelter Zielrichtung als richtig und schlug vor, den Antrag als behandelt gelten zu lassen."
+     "satz": "Dankte Verwaltung und Bürgerinitiativen, bewertete die Beauftragung eigener Gutachter mit doppelter Zielrichtung als richtig und schlug vor, den Antrag als behandelt gelten zu lassen.",
+     "seite": 4
     },
     {
      "fraktion": "SPD",
-     "satz": "Dankte den Beteiligten des Erörterungsverfahrens sowie der Verwaltung und regte an, nach Vorliegen des Protokolls erneut über das Gesamtthema zu beraten."
+     "satz": "Dankte den Beteiligten des Erörterungsverfahrens sowie der Verwaltung und regte an, nach Vorliegen des Protokolls erneut über das Gesamtthema zu beraten.",
+     "seite": 4
     }
    ],
    "ergebnis": "Antrag in der von der Verwaltung vorgeschlagenen Form als behandelt erklärt"
@@ -6962,11 +7123,13 @@
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die Gruppe CDU/FW-BFO unterstützte das vom Eisenbahn-Bundesamt empfohlene Planfeststellungsverfahren, hielt Sorgen um projektbezogene Mittel für unbegründet und regte eine angepasste Beschlussvorlage für den Rat an."
+     "satz": "Die Gruppe CDU/FW-BFO unterstützte das vom Eisenbahn-Bundesamt empfohlene Planfeststellungsverfahren, hielt Sorgen um projektbezogene Mittel für unbegründet und regte eine angepasste Beschlussvorlage für den Rat an.",
+     "seite": 8
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD fragte, ob die zeitliche Verzögerung durch ein Planfeststellungsverfahren tatsächlich genau zwölf Monate oder länger dauere, und trug den einstimmigen Beschluss im Ausschuss mit."
+     "satz": "Die SPD fragte, ob die zeitliche Verzögerung durch ein Planfeststellungsverfahren tatsächlich genau zwölf Monate oder länger dauere, und trug den einstimmigen Beschluss im Ausschuss mit.",
+     "seite": 7
     },
     {
      "fraktion": "Arb-gemeinschaft Stadtold. Bürgervereine",
@@ -7022,23 +7185,28 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Hielt die Folgen einer zusätzlichen Bahnquerung auf die Klingenbergstraße bei geringem Nutzen für bedenklich und sah in einer Fuß- und Radverbindung Richtung Klinikum oder Cloppenburger Straße größeren Nutzen."
+     "satz": "Hielt die Folgen einer zusätzlichen Bahnquerung auf die Klingenbergstraße bei geringem Nutzen für bedenklich und sah in einer Fuß- und Radverbindung Richtung Klinikum oder Cloppenburger Straße größeren Nutzen.",
+     "seite": 9
     },
     {
      "fraktion": "CDU/FW-BFO",
-     "satz": "Forderte, keinen Stadtteil bei der Verkehrsanbindung zu benachteiligen, verlangte langfristige Planungen für Krusenbusch und bezweifelte die Einhaltung der Rettungsdienstzeiten."
+     "satz": "Forderte, keinen Stadtteil bei der Verkehrsanbindung zu benachteiligen, verlangte langfristige Planungen für Krusenbusch und bezweifelte die Einhaltung der Rettungsdienstzeiten.",
+     "seite": 10
     },
     {
      "fraktion": "SPD",
-     "satz": "Erwartete für Fuß- und Radverkehr eine Verbesserung durch die Querung an der Bümmersteder Tredde und sprach sich zusätzlich für eine Brücke mit moderater Steigung auf Höhe der Klingenbergstraße aus."
+     "satz": "Erwartete für Fuß- und Radverkehr eine Verbesserung durch die Querung an der Bümmersteder Tredde und sprach sich zusätzlich für eine Brücke mit moderater Steigung auf Höhe der Klingenbergstraße aus.",
+     "seite": 10
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Bewertete den Zwischenbericht als unbefriedigend, vermutete absichtlich hoch angesetzte Kosten und vermisste eine konstruktive Lösung für die Anbindung Krusenbuschs."
+     "satz": "Bewertete den Zwischenbericht als unbefriedigend, vermutete absichtlich hoch angesetzte Kosten und vermisste eine konstruktive Lösung für die Anbindung Krusenbuschs.",
+     "seite": 10
     },
     {
      "fraktion": "FDP/WFO",
-     "satz": "Favorisierte vorrangig eine zusätzliche Verbindung für Fußgänger und Radfahrer und wollte eine Pkw-Querung erst bei erwiesenem Bedarf erneut prüfen."
+     "satz": "Favorisierte vorrangig eine zusätzliche Verbindung für Fußgänger und Radfahrer und wollte eine Pkw-Querung erst bei erwiesenem Bedarf erneut prüfen.",
+     "seite": 10
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -7064,11 +7232,13 @@
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Sprach sich für ein Planfeststellungsverfahren aus, damit Einwendungen möglich blieben, und fragte nach Lärmschutzwänden an den neu zu planenden Bahnübergängen Stedinger Straße/Holler Landstraße."
+     "satz": "Sprach sich für ein Planfeststellungsverfahren aus, damit Einwendungen möglich blieben, und fragte nach Lärmschutzwänden an den neu zu planenden Bahnübergängen Stedinger Straße/Holler Landstraße.",
+     "seite": 6
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Fragte nach dem Zeitplan am Hemmelsbäker Kanal und im PFA 1, betonte, Lärmschutzwände in Oldenburg-Ost wären bei einer Umgehungstrasse überflüssig, und regte eine Entscheidungsvorlage für die nächste Sitzung an."
+     "satz": "Fragte nach dem Zeitplan am Hemmelsbäker Kanal und im PFA 1, betonte, Lärmschutzwände in Oldenburg-Ost wären bei einer Umgehungstrasse überflüssig, und regte eine Entscheidungsvorlage für die nächste Sitzung an.",
+     "seite": 6
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
@@ -7080,7 +7250,8 @@
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Fragte, wann bei einem Planfeststellungsverfahren mit der Umsetzung der Lärmsanierung zu rechnen wäre."
+     "satz": "Fragte, wann bei einem Planfeststellungsverfahren mit der Umsetzung der Lärmsanierung zu rechnen wäre.",
+     "seite": 5
     },
     {
      "fraktion": "IBO",
@@ -7148,11 +7319,13 @@
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die Gruppe CDU/FW-BFO lehnte den Grünen-Antrag ab und forderte, Bundesverkehrsministerium und EBA mit Verweis auf Zweifel an der Rechtmäßigkeit zur Alternativenprüfung anzuhalten."
+     "satz": "Die Gruppe CDU/FW-BFO lehnte den Grünen-Antrag ab und forderte, Bundesverkehrsministerium und EBA mit Verweis auf Zweifel an der Rechtmäßigkeit zur Alternativenprüfung anzuhalten.",
+     "seite": 15
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD äußerte Sympathie dafür, den ersten Punkt des Linke-Antrags in den vorherigen CDU/FW-BFO-Beschluss einzuarbeiten."
+     "satz": "Die SPD äußerte Sympathie dafür, den ersten Punkt des Linke-Antrags in den vorherigen CDU/FW-BFO-Beschluss einzuarbeiten.",
+     "seite": 15
     },
     {
      "fraktion": "IBK Kohnen / Dolde Mayen & Partner",
@@ -7200,11 +7373,13 @@
    "positionen": [
     {
      "fraktion": "CDU/FW-BFO",
-     "satz": "Fragte nach den zehn Bahnübergängen, der Ausbaurichtung, möglichen Einwendungen im Naturschutzgebiet sowie der voraussichtlichen Bauzeit in Wesel."
+     "satz": "Fragte nach den zehn Bahnübergängen, der Ausbaurichtung, möglichen Einwendungen im Naturschutzgebiet sowie der voraussichtlichen Bauzeit in Wesel.",
+     "seite": 5
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Fragte nach der neuen Schall 03 ab 01.01.2015, der Haltung des Landes NRW, städtischer Beratung zur Prüfung von Schallgutachten sowie möglichen Klagen."
+     "satz": "Fragte nach der neuen Schall 03 ab 01.01.2015, der Haltung des Landes NRW, städtischer Beratung zur Prüfung von Schallgutachten sowie möglichen Klagen.",
+     "seite": 6
     },
     {
      "fraktion": "Verwaltung",
@@ -7268,15 +7443,18 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD bewertete die Unterführung Stedinger Straße als gute und machbare Lösung, unterstützte die Anbindung Krusenbusch–Kreyenbrück samt Trassenfreihaltung und forderte die Einbeziehung des südlichen Schmeels."
+     "satz": "Die SPD bewertete die Unterführung Stedinger Straße als gute und machbare Lösung, unterstützte die Anbindung Krusenbusch–Kreyenbrück samt Trassenfreihaltung und forderte die Einbeziehung des südlichen Schmeels.",
+     "seite": 5
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "BÜNDNIS 90/DIE GRÜNEN hinterfragte die ca. 20 Mio. € teure Lösung an der Stedinger Straße grundsätzlich, sah die Pkw-Anbindung Kreyenbrück–Krusenbusch wegen fehlender Entlastung kritisch und befürwortete dort eine Fuß- und Radverbindung."
+     "satz": "BÜNDNIS 90/DIE GRÜNEN hinterfragte die ca. 20 Mio. € teure Lösung an der Stedinger Straße grundsätzlich, sah die Pkw-Anbindung Kreyenbrück–Krusenbusch wegen fehlender Entlastung kritisch und befürwortete dort eine Fuß- und Radverbindung.",
+     "seite": 5
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die Gruppe CDU/FW-BFO fragte nach der Belastbarkeit der 20 Mio. € für die Stedinger Straße und betonte die Bedeutung der Anbindung Kreyenbrück–Krusenbusch angesichts neuer Baugebiete."
+     "satz": "Die Gruppe CDU/FW-BFO fragte nach der Belastbarkeit der 20 Mio. € für die Stedinger Straße und betonte die Bedeutung der Anbindung Kreyenbrück–Krusenbusch angesichts neuer Baugebiete.",
+     "seite": 5
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
@@ -7306,7 +7484,8 @@
     },
     {
      "fraktion": "CDU/FW-BFO",
-     "satz": "Lobte die umfassende Einwendung, kritisierte zunächst den Verzicht auf Lärmschutzwände an der Pferdemarktbrücke wegen ungeschützter Außenbereiche und regte erfolgreich eine Forderung nach Entdröhnung an."
+     "satz": "Lobte die umfassende Einwendung, kritisierte zunächst den Verzicht auf Lärmschutzwände an der Pferdemarktbrücke wegen ungeschützter Außenbereiche und regte erfolgreich eine Forderung nach Entdröhnung an.",
+     "seite": 9
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
@@ -7318,7 +7497,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Dankte für die Aufnahme der Bürgervereinsanliegen, fragte nach einer Einhausung als Option an der Pferdemarktbrücke und betonte weiteren Gesprächsbedarf nach der Bahn-Erwiderung."
+     "satz": "Dankte für die Aufnahme der Bürgervereinsanliegen, fragte nach einer Einhausung als Option an der Pferdemarktbrücke und betonte weiteren Gesprächsbedarf nach der Bahn-Erwiderung.",
+     "seite": 4
     }
    ],
    "ergebnis": "angenommen, einstimmig"
@@ -7352,11 +7532,13 @@
     },
     {
      "fraktion": "CDU/FW-BFO",
-     "satz": "CDU/FW-BFO begrüßte, dass man nach früherem Dissens wieder mit großer Mehrheit auf Kurs sei, die Bestandsstrecke nicht aus den Augen zu verlieren."
+     "satz": "CDU/FW-BFO begrüßte, dass man nach früherem Dissens wieder mit großer Mehrheit auf Kurs sei, die Bestandsstrecke nicht aus den Augen zu verlieren.",
+     "seite": 7
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Die FDP/WFO-Fraktion begrüßte die Aufnahme des Bürgervereins-Schreibens und verwies auf den Lärmschutz an der Pferdemarktbrücke."
+     "satz": "Die FDP/WFO-Fraktion begrüßte die Aufnahme des Bürgervereins-Schreibens und verwies auf den Lärmschutz an der Pferdemarktbrücke.",
+     "seite": 7
     }
    ],
    "ergebnis": "beide Anträge (Übernahme Bürgervereinsforderungen sowie Rechtswidrigkeitsgründe inkl. BÜ-Beseitigung und Befahrensbeschränkungen) einstimmig beschlossen"
@@ -7378,7 +7560,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Bat um zeitnahe Entwürfe, betonte die Betroffenheit Osternburgs, sah keinen Konsens über die Grünen-Vorschläge und erklärte, die Fraktion habe zum Bahnübergang Am Stadtrand kein einheitliches Votum."
+     "satz": "Bat um zeitnahe Entwürfe, betonte die Betroffenheit Osternburgs, sah keinen Konsens über die Grünen-Vorschläge und erklärte, die Fraktion habe zum Bahnübergang Am Stadtrand kein einheitliches Votum.",
+     "seite": 10
     },
     {
      "fraktion": "CDU/FW-BFO",
@@ -7386,11 +7569,13 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Forderte Aufnahme von Rettungswegen, Katastrophenschutz, § 50 Abs. 3 BImSchG, baukulturellem Erbe, Europarecht und abschnittsweise höheren Lärmschutzwänden; empfahl, Am Stadtrand taktisch nicht oder über einen Juristentext zu behandeln."
+     "satz": "Forderte Aufnahme von Rettungswegen, Katastrophenschutz, § 50 Abs. 3 BImSchG, baukulturellem Erbe, Europarecht und abschnittsweise höheren Lärmschutzwänden; empfahl, Am Stadtrand taktisch nicht oder über einen Juristentext zu behandeln.",
+     "seite": 9
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Verlangte Betonung städtischer Grundstücke, Gefahren des Ausbaus unter rollendem Rad an der Alexanderstraße und der Probleme in Ofenerdiek, lehnte aber Anträge nach dem Eisenbahnkreuzungsgesetz sowie Streit über Wandhöhen ab."
+     "satz": "Verlangte Betonung städtischer Grundstücke, Gefahren des Ausbaus unter rollendem Rad an der Alexanderstraße und der Probleme in Ofenerdiek, lehnte aber Anträge nach dem Eisenbahnkreuzungsgesetz sowie Streit über Wandhöhen ab.",
+     "seite": 6
     }
    ],
    "ergebnis": "beraten, kein Beschluss; Entscheidung zu Bahnübergängen und Pferdemarkt für Verwaltungsausschuss am 10.03.2014 vorgesehen"
@@ -7412,7 +7597,8 @@
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Forderte einen eigenen Punkt zu längeren Schrankenschließzeiten, hielt einen neuen Ratsbeschluss für unnötig und erwartete, dass mögliche Nachtfahrverbote den Bestandsausbau zugunsten einer Umfahrung verteuern."
+     "satz": "Forderte einen eigenen Punkt zu längeren Schrankenschließzeiten, hielt einen neuen Ratsbeschluss für unnötig und erwartete, dass mögliche Nachtfahrverbote den Bestandsausbau zugunsten einer Umfahrung verteuern.",
+     "seite": 10
     },
     {
      "fraktion": "CDU/FW-BFO",
@@ -7424,7 +7610,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Sprach sich grundsätzlich für das dargestellte Vorgehen der Verwaltung aus, wollte zunächst die weitere Entwicklung abwarten und beendete die Abschweifung zum Informationsdienst."
+     "satz": "Sprach sich grundsätzlich für das dargestellte Vorgehen der Verwaltung aus, wollte zunächst die weitere Entwicklung abwarten und beendete die Abschweifung zum Informationsdienst.",
+     "seite": 9
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -7450,15 +7637,18 @@
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Regte an, bahnbezogene Maßnahmen aus der Prioritätenliste 1 auszuklammern, und fragte, warum die Verbindung Krusenbusch–Bümmerstede nicht enthalten sei."
+     "satz": "Regte an, bahnbezogene Maßnahmen aus der Prioritätenliste 1 auszuklammern, und fragte, warum die Verbindung Krusenbusch–Bümmerstede nicht enthalten sei.",
+     "seite": 7
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Fragte nach dem Inhalt des Projekts Stedinger Straße und wie dort die höhengleichen Bahnübergänge beseitigt werden sollten."
+     "satz": "Fragte nach dem Inhalt des Projekts Stedinger Straße und wie dort die höhengleichen Bahnübergänge beseitigt werden sollten.",
+     "seite": 7
     },
     {
      "fraktion": "SPD",
-     "satz": "Bemängelte die fehlende Anlage A im Ratsinformationssystem, erbat eine differenzierte ÖPNV-Liste und schlug vor, den Punkt als behandelt gelten zu lassen."
+     "satz": "Bemängelte die fehlende Anlage A im Ratsinformationssystem, erbat eine differenzierte ÖPNV-Liste und schlug vor, den Punkt als behandelt gelten zu lassen.",
+     "seite": 7
     },
     {
      "fraktion": "ADFC",
@@ -7480,23 +7670,28 @@
    "positionen": [
     {
      "fraktion": "SPD",
-     "satz": "Sah die Machbarkeit belegt, fragte nach Bahnübergangskosten, Planungspflicht der Bahn und Lärmschutz für Kindergärten, bezweifelte aber Kosten- und Zeitrahmen und setzte weiter auf baldigen Schutz an der Bestandsstrecke."
+     "satz": "Sah die Machbarkeit belegt, fragte nach Bahnübergangskosten, Planungspflicht der Bahn und Lärmschutz für Kindergärten, bezweifelte aber Kosten- und Zeitrahmen und setzte weiter auf baldigen Schutz an der Bestandsstrecke.",
+     "seite": 12
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Bewertete die Gutachten als überzeugend und sah langfristige wirtschaftliche Vorteile der Umfahrung, betrachtete aber die Hemmelsberger Kurve in Osternburg sowie Mehrkosten und Feinabstimmungen zwischen Bahn und EBA kritisch."
+     "satz": "Bewertete die Gutachten als überzeugend und sah langfristige wirtschaftliche Vorteile der Umfahrung, betrachtete aber die Hemmelsberger Kurve in Osternburg sowie Mehrkosten und Feinabstimmungen zwischen Bahn und EBA kritisch.",
+     "seite": 11
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Fragte nach Bauzeit an den Donnerschweer Wiesen, Grundstückswertverlusten und Feuerwehrzugängen, stellte die städtebaulichen Vorteile über mögliche Mehrkosten und hielt am Ratsbeschluss fest."
+     "satz": "Fragte nach Bauzeit an den Donnerschweer Wiesen, Grundstückswertverlusten und Feuerwehrzugängen, stellte die städtebaulichen Vorteile über mögliche Mehrkosten und hielt am Ratsbeschluss fest.",
+     "seite": 6
     },
     {
      "fraktion": "CDU/FW-BFO",
-     "satz": "Fragte nach neu Lärmbetroffenen, den 64 Hektar Kompensationsfläche sowie FFH-Auswirkungen, bewertete die Fortschritte positiv und forderte Klärung bei Flächenverbrauch und Kostenparität."
+     "satz": "Fragte nach neu Lärmbetroffenen, den 64 Hektar Kompensationsfläche sowie FFH-Auswirkungen, bewertete die Fortschritte positiv und forderte Klärung bei Flächenverbrauch und Kostenparität.",
+     "seite": 8
     },
     {
      "fraktion": "FDP/WFO",
-     "satz": "Fragte nach Planungs- und Bauzeit sowie realistischer zeitlicher Absehbarkeit der Alternativtrasse und mahnte an, die Betroffenen an der Bestandsstrecke nicht zu vernachlässigen."
+     "satz": "Fragte nach Planungs- und Bauzeit sowie realistischer zeitlicher Absehbarkeit der Alternativtrasse und mahnte an, die Betroffenen an der Bestandsstrecke nicht zu vernachlässigen.",
+     "seite": 12
     },
     {
      "fraktion": "Verwaltung",
@@ -7522,23 +7717,28 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe DIE LINKE./Piratenpartei nannte die Umgehungstrasse politisch und eisenbahnfachlich einen Gewinn und fragte nach Führerstandswechsel, Bodenverhältnissen an der Hunte und Eigentümerentschädigung."
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei nannte die Umgehungstrasse politisch und eisenbahnfachlich einen Gewinn und fragte nach Führerstandswechsel, Bodenverhältnissen an der Hunte und Eigentümerentschädigung.",
+     "seite": 5
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "BÜNDNIS 90/DIE GRÜNEN bewertete die vorgestellte Trasse als überzeugend, fragte nach städtebaulichen Vorteilen, Gewerbeerschließung, Nachnutzung der Bestandstrasse und einem konsensualen Weg mit der Bahn."
+     "satz": "BÜNDNIS 90/DIE GRÜNEN bewertete die vorgestellte Trasse als überzeugend, fragte nach städtebaulichen Vorteilen, Gewerbeerschließung, Nachnutzung der Bestandstrasse und einem konsensualen Weg mit der Bahn.",
+     "seite": 5
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die Gruppe CDU/FW-BFO hielt die Umsetzung der Umfahrung für wichtig, erkundigte sich nach einer Trasse östlich der Autobahn und forderte frühzeitigen Kontakt zur Gemeinde Rastede."
+     "satz": "Die Gruppe CDU/FW-BFO hielt die Umsetzung der Umfahrung für wichtig, erkundigte sich nach einer Trasse östlich der Autobahn und forderte frühzeitigen Kontakt zur Gemeinde Rastede.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD hinterfragte Risiken durch Eigentümer- und Umlandwiderstand, Zeitabläufe, Kostenschätzung, Gefahrgutsicherheit ohne Wasseranschluss im Feld und die Aufnahme in den Bundesverkehrswegeplan."
+     "satz": "Die SPD hinterfragte Risiken durch Eigentümer- und Umlandwiderstand, Zeitabläufe, Kostenschätzung, Gefahrgutsicherheit ohne Wasseranschluss im Feld und die Aufnahme in den Bundesverkehrswegeplan.",
+     "seite": 7
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Die FDP/WFO-Fraktion hinterfragte, ob eine Eisenbahnumgehung für Gütertransporte überhaupt nötig sei, wenn das Verfahren erst spätere Generationen betreffe."
+     "satz": "Die FDP/WFO-Fraktion hinterfragte, ob eine Eisenbahnumgehung für Gütertransporte überhaupt nötig sei, wenn das Verfahren erst spätere Generationen betreffe.",
+     "seite": 7
     },
     {
      "fraktion": "Verwaltung",
@@ -7608,23 +7808,28 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD unterstützte die Vergabe im Sinne ihres früheren Änderungsantrags, hielt ein einstimmiges positives Meinungsbild für den Verwaltungsausschuss fest und sagte Kostentransparenz-Prüfung zu."
+     "satz": "Die SPD unterstützte die Vergabe im Sinne ihres früheren Änderungsantrags, hielt ein einstimmiges positives Meinungsbild für den Verwaltungsausschuss fest und sagte Kostentransparenz-Prüfung zu.",
+     "seite": 4
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "BÜNDNIS 90/DIE GRÜNEN lehnte einen Erstausbau der Bestandsstrecke vor einer Umfahrung ab, forderte eine konkrete Eisenbahnplanung als klares Signal an Land und Bund und regte ein positives Meinungsbild an."
+     "satz": "BÜNDNIS 90/DIE GRÜNEN lehnte einen Erstausbau der Bestandsstrecke vor einer Umfahrung ab, forderte eine konkrete Eisenbahnplanung als klares Signal an Land und Bund und regte ein positives Meinungsbild an.",
+     "seite": 4
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die Gruppe CDU/FW-BFO verwies auf die Erfahrung der Berater an der Rheinschiene und das Bundesverwaltungsgerichtsurteil, sah externe Planung für eine Umgehungstrasse als notwendig an und kündigte Zustimmung im Verwaltungsausschuss an."
+     "satz": "Die Gruppe CDU/FW-BFO verwies auf die Erfahrung der Berater an der Rheinschiene und das Bundesverwaltungsgerichtsurteil, sah externe Planung für eine Umgehungstrasse als notwendig an und kündigte Zustimmung im Verwaltungsausschuss an.",
+     "seite": 4
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe DIE LINKE./Piratenpartei begrüßte die Umsetzung des Ratsbeschlusses vom 26.11.2012 und befürwortete die Ausgaben für qualifizierte fachliche Beratung."
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei begrüßte die Umsetzung des Ratsbeschlusses vom 26.11.2012 und befürwortete die Ausgaben für qualifizierte fachliche Beratung.",
+     "seite": 4
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Die FDP/WFO-Fraktion mahnte an, man müsse rechtzeitig aufhören und dürfe nicht unnötig Geld ausgeben, falls das Vorhaben wenig Sinn habe."
+     "satz": "Die FDP/WFO-Fraktion mahnte an, man müsse rechtzeitig aufhören und dürfe nicht unnötig Geld ausgeben, falls das Vorhaben wenig Sinn habe.",
+     "seite": 4
     }
    ],
    "ergebnis": "zur Kenntnis genommen; einstimmiges positives Meinungsbild für die Beschlussfassung im Verwaltungsausschuss am 15.03.2013"
@@ -7698,19 +7903,23 @@
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die Gruppe CDU/FW-BFO hielt Vorab-Baumaßnahmen angesichts der Ratsresolution zur Umgehungstrasse für kontraproduktiv und forderte deren Weiterleitung an Ministerium und Bahn."
+     "satz": "Die Gruppe CDU/FW-BFO hielt Vorab-Baumaßnahmen angesichts der Ratsresolution zur Umgehungstrasse für kontraproduktiv und forderte deren Weiterleitung an Ministerium und Bahn.",
+     "seite": 13
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD lobte die Vorlage und die beschlossene Machbarkeitsstudie Stedinger Straße und erinnerte an die langjährige Forderung nach einer Querung an der Alexanderstraße auch wegen des Fliegerhorstes."
+     "satz": "Die SPD lobte die Vorlage und die beschlossene Machbarkeitsstudie Stedinger Straße und erinnerte an die langjährige Forderung nach einer Querung an der Alexanderstraße auch wegen des Fliegerhorstes.",
+     "seite": 13
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe DIE LINKE./Piratenpartei stellte klar, dass der Rechtsanspruch auf Lärmschutz bestehen bleibe und ein Gutachten zur Stedinger Straße der Umgehungstrasse nicht widerspreche."
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei stellte klar, dass der Rechtsanspruch auf Lärmschutz bestehen bleibe und ein Gutachten zur Stedinger Straße der Umgehungstrasse nicht widerspreche.",
+     "seite": 13
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Die FDP/WFO-Fraktion kritisierte, Oldenburg verzichte auf die Einlösung der politischen Zusage auf Lärmschutz, worunter die Bürgerinnen und Bürger litten."
+     "satz": "Die FDP/WFO-Fraktion kritisierte, Oldenburg verzichte auf die Einlösung der politischen Zusage auf Lärmschutz, worunter die Bürgerinnen und Bürger litten.",
+     "seite": 13
     },
     {
      "fraktion": "AStOB",
@@ -7748,11 +7957,13 @@
     },
     {
      "fraktion": "CDU/FW-BFO",
-     "satz": "Hielt ein externes Fachgutachten angesichts der Komplexität für zwingend erforderlich, verwies auf den Antrag zur Projektgruppe und bat um weiteren Bericht zur Rechtsberatung."
+     "satz": "Hielt ein externes Fachgutachten angesichts der Komplexität für zwingend erforderlich, verwies auf den Antrag zur Projektgruppe und bat um weiteren Bericht zur Rechtsberatung.",
+     "seite": 12
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Sah Vorteile durch die Umgehungstrasse, wodurch Unterführungen in Ofenerdiek und der Stedinger Straße entbehrlich würden, und plädierte dafür, die Beratung im Verwaltungsausschuss abzuwarten."
+     "satz": "Sah Vorteile durch die Umgehungstrasse, wodurch Unterführungen in Ofenerdiek und der Stedinger Straße entbehrlich würden, und plädierte dafür, die Beratung im Verwaltungsausschuss abzuwarten.",
+     "seite": 12
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -7778,7 +7989,8 @@
     },
     {
      "fraktion": "DIE LINKE",
-     "satz": "Forderte eindeutig die Umgehungstrasse entlang der A 29, sah diese inklusive Huntebrücke als günstiger an und kritisierte den SPD-Antrag als Schwächung der Hauptforderung."
+     "satz": "Forderte eindeutig die Umgehungstrasse entlang der A 29, sah diese inklusive Huntebrücke als günstiger an und kritisierte den SPD-Antrag als Schwächung der Hauptforderung.",
+     "seite": 23
     },
     {
      "fraktion": "CDU",
@@ -7854,15 +8066,18 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD begrüßte die Visualisierung und forderte eine abschließende Prüfung, ob die Finanzierung einer höhenungleichen Lösung samt Förderzusagen Dritter realistisch sei."
+     "satz": "Die SPD begrüßte die Visualisierung und forderte eine abschließende Prüfung, ob die Finanzierung einer höhenungleichen Lösung samt Förderzusagen Dritter realistisch sei.",
+     "seite": 11
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "BÜNDNIS 90/DIE GRÜNEN lobte die Visualisierung und regte Ergänzungen zu Durchquerungszeiten für Rad- und Fußverkehr sowie zu Personen mit Rollatoren an."
+     "satz": "BÜNDNIS 90/DIE GRÜNEN lobte die Visualisierung und regte Ergänzungen zu Durchquerungszeiten für Rad- und Fußverkehr sowie zu Personen mit Rollatoren an.",
+     "seite": 11
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "In der Gruppe CDU/FW-BFO wurde einerseits auf die geringe Umsetzbarkeit in den nächsten Jahren sowie die nötige Grundsatzentscheidung auch zur EUT hingewiesen, andererseits eine weitere Betrachtung samt Kostenermittlung gefordert."
+     "satz": "In der Gruppe CDU/FW-BFO wurde einerseits auf die geringe Umsetzbarkeit in den nächsten Jahren sowie die nötige Grundsatzentscheidung auch zur EUT hingewiesen, andererseits eine weitere Betrachtung samt Kostenermittlung gefordert.",
+     "seite": 11
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -7922,15 +8137,18 @@
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "BÜNDNIS 90/DIE GRÜNEN verwies auf 19 höhengleiche Bahnübergänge in Oldenburg und sah die Studie als Nachweis dafür, dass die Lage an der Stedinger Straße unhaltbar und eine Umgehungstrasse zwingend erforderlich sei."
+     "satz": "BÜNDNIS 90/DIE GRÜNEN verwies auf 19 höhengleiche Bahnübergänge in Oldenburg und sah die Studie als Nachweis dafür, dass die Lage an der Stedinger Straße unhaltbar und eine Umgehungstrasse zwingend erforderlich sei.",
+     "seite": 12
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD begrüßte die Untersuchung unabhängig von einer möglichen Umgehungstrasse, da deren Planung und Fertigstellung viele Jahre dauern würde."
+     "satz": "Die SPD begrüßte die Untersuchung unabhängig von einer möglichen Umgehungstrasse, da deren Planung und Fertigstellung viele Jahre dauern würde.",
+     "seite": 12
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die Gruppe CDU/FW-BFO hielt die Untersuchung zur Kostenermittlung für wichtig, sah eine Änderung der Schrankenschließzeiten wegen der Ausfahrregeln am Hauptbahnhof aber skeptisch."
+     "satz": "Die Gruppe CDU/FW-BFO hielt die Untersuchung zur Kostenermittlung für wichtig, sah eine Änderung der Schrankenschließzeiten wegen der Ausfahrregeln am Hauptbahnhof aber skeptisch.",
+     "seite": 12
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -8050,15 +8268,18 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Betonte die Bedeutung der Huntebrücke für den Jade-Weser-Port-Mehrverkehr und die Umgehungstrasse und fragte nach Fertigstellungstermin, Brückenhöhe, Bundesfinanzierung und Alternativen zu Unterführungen."
+     "satz": "Betonte die Bedeutung der Huntebrücke für den Jade-Weser-Port-Mehrverkehr und die Umgehungstrasse und fragte nach Fertigstellungstermin, Brückenhöhe, Bundesfinanzierung und Alternativen zu Unterführungen.",
+     "seite": 10
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Bezeichnete die bestehende Huntebrücke als alt und störanfällig und fragte nach Beeinträchtigungen für den Schiffsverkehr."
+     "satz": "Bezeichnete die bestehende Huntebrücke als alt und störanfällig und fragte nach Beeinträchtigungen für den Schiffsverkehr.",
+     "seite": 10
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Fragte nach Auswirkungen der Neukategorisierung der Bundeswasserstraßen auf den Neubau und bezweifelte, dass die alte Brücke den Mehrverkehr durch den Jade-Weser-Port bewältigen könne."
+     "satz": "Fragte nach Auswirkungen der Neukategorisierung der Bundeswasserstraßen auf den Neubau und bezweifelte, dass die alte Brücke den Mehrverkehr durch den Jade-Weser-Port bewältigen könne.",
+     "seite": 10
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -8148,15 +8369,18 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe DIE LINKE./Piratenpartei bat um Prüfung, ob die Bestandsstrecke für das nötige Lichtraumprofil ausreichend bemessen sei oder Grunderwerb der Deutschen Bahn AG erfordere."
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei bat um Prüfung, ob die Bestandsstrecke für das nötige Lichtraumprofil ausreichend bemessen sei oder Grunderwerb der Deutschen Bahn AG erfordere.",
+     "seite": 14
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die Gruppe CDU/FW-BFO zitierte eine Meldung zu Untergrundertüchtigungen in PFA 3 und 4 bis 2017 und fragte nach den Auswirkungen auf Oldenburg."
+     "satz": "Die Gruppe CDU/FW-BFO zitierte eine Meldung zu Untergrundertüchtigungen in PFA 3 und 4 bis 2017 und fragte nach den Auswirkungen auf Oldenburg.",
+     "seite": 14
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Die FDP/WFO-Fraktion vertrat die Ansicht, die Ausbaukosten seien für die Stadt ohne Bedeutung, da die Deutsche Bahn AG als Bauherrin sie allein tragen müsse."
+     "satz": "Die FDP/WFO-Fraktion vertrat die Ansicht, die Ausbaukosten seien für die Stadt ohne Bedeutung, da die Deutsche Bahn AG als Bauherrin sie allein tragen müsse.",
+     "seite": 14
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -8238,23 +8462,28 @@
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Fragte nach den Kriterien für passive Lärmschutzmaßnahmen und kündigte an, im Rat für die Annahme des Vergleichsangebots zu stimmen."
+     "satz": "Fragte nach den Kriterien für passive Lärmschutzmaßnahmen und kündigte an, im Rat für die Annahme des Vergleichsangebots zu stimmen.",
+     "seite": 16
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Äußerte Skepsis gegenüber dem Vergleich als möglichem taktischen Schritt der DB AG gegen die Umgehungstrasse, hielt passive Maßnahmen für unzureichend und forderte ein Nachtfahrverbot sowie eine Begrenzung der Güterzüge."
+     "satz": "Äußerte Skepsis gegenüber dem Vergleich als möglichem taktischen Schritt der DB AG gegen die Umgehungstrasse, hielt passive Maßnahmen für unzureichend und forderte ein Nachtfahrverbot sowie eine Begrenzung der Güterzüge.",
+     "seite": 14
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "Fragten nach Termin und Vollziehbarkeit vor dem Bundesverwaltungsgericht, teilten die politische Skepsis der Linken gegenüber möglichen Signalwirkungen des Vergleichs und kündigten interne Beratung an."
+     "satz": "Fragten nach Termin und Vollziehbarkeit vor dem Bundesverwaltungsgericht, teilten die politische Skepsis der Linken gegenüber möglichen Signalwirkungen des Vergleichs und kündigten interne Beratung an.",
+     "seite": 16
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Kündigte interne Beratung an, betonte, die Chance auf eine Umgehungstrasse dürfe nicht vertan werden, und meinte, ohne Vergleich wäre die Stadt bei Nachtfahrverbot und Schrankenschließzeiten in besserer Verhandlungsposition."
+     "satz": "Kündigte interne Beratung an, betonte, die Chance auf eine Umgehungstrasse dürfe nicht vertan werden, und meinte, ohne Vergleich wäre die Stadt bei Nachtfahrverbot und Schrankenschließzeiten in besserer Verhandlungsposition.",
+     "seite": 16
     },
     {
      "fraktion": "SPD",
-     "satz": "Kündigte abschließende Fraktionsberatung an, verwies auf den Wunsch der Bevölkerung nach einer Umgehungstrasse und fragte nach Folgen für Umgehungstrasse, Nachtfahrverbot, Schrankenschließzeiten und Lärmkataster."
+     "satz": "Kündigte abschließende Fraktionsberatung an, verwies auf den Wunsch der Bevölkerung nach einer Umgehungstrasse und fragte nach Folgen für Umgehungstrasse, Nachtfahrverbot, Schrankenschließzeiten und Lärmkataster.",
+     "seite": 15
     },
     {
      "fraktion": "AStOB",
@@ -8288,15 +8517,18 @@
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Die FDP/WFO-Fraktion fragte angesichts von Unsicherheiten beim Land, inwieweit die Landesförderung für Alexanderstraße und Am Stadtrand gesichert sei."
+     "satz": "Die FDP/WFO-Fraktion fragte angesichts von Unsicherheiten beim Land, inwieweit die Landesförderung für Alexanderstraße und Am Stadtrand gesichert sei.",
+     "seite": 13
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe DIE LINKE./Piratenpartei bewertete alle untersuchten Lösungen als teuer und schwierig umsetzbar und plädierte für eine Eisenbahnumgehungstrasse."
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei bewertete alle untersuchten Lösungen als teuer und schwierig umsetzbar und plädierte für eine Eisenbahnumgehungstrasse.",
+     "seite": 13
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die Gruppe CDU/FW-BFO verwies auf Probleme an zahlreichen Bahnübergängen der Bestandsstrecke und plädierte ebenfalls für eine Eisenbahnumgehungstrasse."
+     "satz": "Die Gruppe CDU/FW-BFO verwies auf Probleme an zahlreichen Bahnübergängen der Bestandsstrecke und plädierte ebenfalls für eine Eisenbahnumgehungstrasse.",
+     "seite": 13
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -8412,23 +8644,28 @@
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "Forderten eine Kostengegenüberstellung von Umgehungstrasse und Bestandsstreckenausbau für zwei Varianten, sahen die DB AG zur Alternativenprüfung verpflichtet und schlugen eine Umtitulierung im Bundesverkehrswegeplan wie in Sande vor."
+     "satz": "Forderten eine Kostengegenüberstellung von Umgehungstrasse und Bestandsstreckenausbau für zwei Varianten, sahen die DB AG zur Alternativenprüfung verpflichtet und schlugen eine Umtitulierung im Bundesverkehrswegeplan wie in Sande vor.",
+     "seite": 12
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Wollten vor weiteren Entscheidungen erst die Kostenschätzung für eine Umgehungstrasse abwarten und unterstützten eine stärkere Einbindung der Bürgerinnen und Bürger."
+     "satz": "Wollten vor weiteren Entscheidungen erst die Kostenschätzung für eine Umgehungstrasse abwarten und unterstützten eine stärkere Einbindung der Bürgerinnen und Bürger.",
+     "seite": 11
     },
     {
      "fraktion": "SPD",
-     "satz": "Regte an, entbehrliche Bauwerke im Kostenvergleich auszuweisen, forderte frühzeitige Bürgerbeteiligung im Fachausschuss statt im nichtöffentlichen Verwaltungsausschuss und schlug einen Landesantrag für das Landesraumordnungsprogramm vor."
+     "satz": "Regte an, entbehrliche Bauwerke im Kostenvergleich auszuweisen, forderte frühzeitige Bürgerbeteiligung im Fachausschuss statt im nichtöffentlichen Verwaltungsausschuss und schlug einen Landesantrag für das Landesraumordnungsprogramm vor.",
+     "seite": 11
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Befürchtete, dass der von den Bürgerinnen und Bürgern geforderte Lärmschutz nicht umgesetzt werde, solange die Diskussion über eine Umgehungstrasse fortgeführt wird."
+     "satz": "Befürchtete, dass der von den Bürgerinnen und Bürgern geforderte Lärmschutz nicht umgesetzt werde, solange die Diskussion über eine Umgehungstrasse fortgeführt wird.",
+     "seite": 11
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Widersprach der Annahme eines Gegensatzes von Lärmschutz und Umgehungstrasse, forderte vor einer Entscheidung Kostenschätzungen für beide Varianten samt Brückenertüchtigungen und verwies auf die Möglichkeit einer Bürgerbefragung."
+     "satz": "Widersprach der Annahme eines Gegensatzes von Lärmschutz und Umgehungstrasse, forderte vor einer Entscheidung Kostenschätzungen für beide Varianten samt Brückenertüchtigungen und verwies auf die Möglichkeit einer Bürgerbefragung.",
+     "seite": 11
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -8462,7 +8699,8 @@
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Die FDP/WFO-Fraktion forderte, auch den Stadtteil Bürgerfelde im weiteren Verfahren zu berücksichtigen."
+     "satz": "Die FDP/WFO-Fraktion forderte, auch den Stadtteil Bürgerfelde im weiteren Verfahren zu berücksichtigen.",
+     "seite": 15
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -8480,7 +8718,8 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Rügte den fehlenden Kostenvergleich trotz Ratsbeschluss vom 26.09.2011, verwies auf die Bauzeit von fünf bis sechs Jahren für die Seefeldt-Trasse und forderte eine faktenbasierte Entscheidung."
+     "satz": "Rügte den fehlenden Kostenvergleich trotz Ratsbeschluss vom 26.09.2011, verwies auf die Bauzeit von fünf bis sechs Jahren für die Seefeldt-Trasse und forderte eine faktenbasierte Entscheidung.",
+     "seite": 12
     },
     {
      "fraktion": "Verwaltung",
@@ -8492,15 +8731,18 @@
     },
     {
      "fraktion": "CDU/FW-BFO",
-     "satz": "Erinnerte an Beratungen und Mittel zur Beseitigung des Bahnübergangs Alexanderstraße seit 2000 und hielt eine Güterumgehungstrasse schon wegen der Gefahrguttransporte für nötig."
+     "satz": "Erinnerte an Beratungen und Mittel zur Beseitigung des Bahnübergangs Alexanderstraße seit 2000 und hielt eine Güterumgehungstrasse schon wegen der Gefahrguttransporte für nötig.",
+     "seite": 12
     },
     {
      "fraktion": "FDP/WFO",
-     "satz": "Betonte, bei einer Umgehungstrasse entfalle der Lärmschutz an der Bestandsstrecke, und sah in der Bevölkerung mehrheitlich den Wunsch nach Lärmschutz."
+     "satz": "Betonte, bei einer Umgehungstrasse entfalle der Lärmschutz an der Bestandsstrecke, und sah in der Bevölkerung mehrheitlich den Wunsch nach Lärmschutz.",
+     "seite": 13
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Erinnerte an frühere eigene Anträge zur Umgehungstrasse, hielt diese weiterhin für notwendig und fragte nach dem weiteren Vorgehen."
+     "satz": "Erinnerte an frühere eigene Anträge zur Umgehungstrasse, hielt diese weiterhin für notwendig und fragte nach dem weiteren Vorgehen.",
+     "seite": 13
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -8522,7 +8764,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD unterstützte uneingeschränkt eine Klage gegen PFA 2 und 3, den kostenrisikofreien Anschluss Betroffener sowie den Kostenvergleich, weil negative Vorwirkungen Oldenburg beträfen."
+     "satz": "Die SPD unterstützte uneingeschränkt eine Klage gegen PFA 2 und 3, den kostenrisikofreien Anschluss Betroffener sowie den Kostenvergleich, weil negative Vorwirkungen Oldenburg beträfen.",
+     "seite": 19
     },
     {
      "fraktion": "FDP",
@@ -8604,7 +8847,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU befürwortete eine mehr Varianten umfassende Machbarkeitsstudie und stimmte dem SPD-Ergänzungsantrag zu, äußerte aber Zweifel an der Einwerbung von Fördermitteln."
+     "satz": "Die CDU befürwortete eine mehr Varianten umfassende Machbarkeitsstudie und stimmte dem SPD-Ergänzungsantrag zu, äußerte aber Zweifel an der Einwerbung von Fördermitteln.",
+     "seite": 30
     },
     {
      "fraktion": "Bündnis 90/DIE GRÜNEN",
@@ -8616,11 +8860,13 @@
     },
     {
      "fraktion": "FDP",
-     "satz": "Die FDP forderte eine prioritäre Bearbeitung in weniger als zwölf Monaten, um Lärmschutz und Planfeststellungsverfahren nicht zu verzögern, und mahnte an, die Ergebnisse der Gutachter abzuwarten."
+     "satz": "Die FDP forderte eine prioritäre Bearbeitung in weniger als zwölf Monaten, um Lärmschutz und Planfeststellungsverfahren nicht zu verzögern, und mahnte an, die Ergebnisse der Gutachter abzuwarten.",
+     "seite": 12
     },
     {
      "fraktion": "Die Linke.Oldenburg",
-     "satz": "Die Linke.Oldenburg verwies auf die Beschlusslage im Verkehrsausschuss und forderte Bündnis 90/DIE GRÜNEN auf, den überholten Vorabprüfungsantrag klar zurückzuziehen oder abstimmen zu lassen."
+     "satz": "Die Linke.Oldenburg verwies auf die Beschlusslage im Verkehrsausschuss und forderte Bündnis 90/DIE GRÜNEN auf, den überholten Vorabprüfungsantrag klar zurückzuziehen oder abstimmen zu lassen.",
+     "seite": 12
     },
     {
      "fraktion": "Verwaltung",
@@ -8650,7 +8896,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU begrüßte das Vorgehen der Verwaltung und regte an, eine mögliche Schließung der Ofenerdieker Straße für den Kfz-Verkehr frühzeitig mit den dortigen Geschäftsleuten abzustimmen."
+     "satz": "Die CDU begrüßte das Vorgehen der Verwaltung und regte an, eine mögliche Schließung der Ofenerdieker Straße für den Kfz-Verkehr frühzeitig mit den dortigen Geschäftsleuten abzustimmen.",
+     "seite": 8
     },
     {
      "fraktion": "FW Bürger Für Oldenburg",
@@ -8658,11 +8905,13 @@
     },
     {
      "fraktion": "Bündnis 90/DIE GRÜNEN",
-     "satz": "Bündnis 90/DIE GRÜNEN wertete die Studie als klares Signal an die Deutsche Bahn AG, fragte nach dem Karuschenweg und einem niveaugleichen Fuß- und Radweg und forderte die öffentliche Vorstellung von Teilergebnissen."
+     "satz": "Bündnis 90/DIE GRÜNEN wertete die Studie als klares Signal an die Deutsche Bahn AG, fragte nach dem Karuschenweg und einem niveaugleichen Fuß- und Radweg und forderte die öffentliche Vorstellung von Teilergebnissen.",
+     "seite": 8
     },
     {
      "fraktion": "Die Linke.Oldenburg",
-     "satz": "Die Linke.Oldenburg plädierte dafür, die Haushaltsmittel für die Machbarkeitsstudie nicht für 2011, sondern erst für 2012 einzustellen."
+     "satz": "Die Linke.Oldenburg plädierte dafür, die Haushaltsmittel für die Machbarkeitsstudie nicht für 2011, sondern erst für 2012 einzustellen.",
+     "seite": 8
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -8688,7 +8937,8 @@
     },
     {
      "fraktion": "Die Linke.Oldenburg",
-     "satz": "Die Linke.Oldenburg verwies auf die fehlende finanzielle Absicherung von Elektrifizierung und Lärmschutz und meinte, wegen steigenden Güterverkehrs könne die Stadt dennoch Einwendungen zu den Abschnitten 2 und 3 erheben."
+     "satz": "Die Linke.Oldenburg verwies auf die fehlende finanzielle Absicherung von Elektrifizierung und Lärmschutz und meinte, wegen steigenden Güterverkehrs könne die Stadt dennoch Einwendungen zu den Abschnitten 2 und 3 erheben.",
+     "seite": 5
     },
     {
      "fraktion": "Bündnis 90/DIE GRÜNEN",
@@ -8696,11 +8946,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD regte eine Anleitung und eine Beratungsstelle für Bürger an, fragte nach dem Nutzen einer Variantenuntersuchung für Ofenerdiek und hielt die einhellige Zustimmung zu stadtteilbezogenen Infoveranstaltungen fest."
+     "satz": "Die SPD regte eine Anleitung und eine Beratungsstelle für Bürger an, fragte nach dem Nutzen einer Variantenuntersuchung für Ofenerdiek und hielt die einhellige Zustimmung zu stadtteilbezogenen Infoveranstaltungen fest.",
+     "seite": 5
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU hielt es für nicht hinnehmbar, Bürger mit ihren Rechten allein zu lassen, und begrüßte stadtteilbezogene Informationsveranstaltungen samt schriftlichem Informationspapier."
+     "satz": "Die CDU hielt es für nicht hinnehmbar, Bürger mit ihren Rechten allein zu lassen, und begrüßte stadtteilbezogene Informationsveranstaltungen samt schriftlichem Informationspapier.",
+     "seite": 6
     },
     {
      "fraktion": "FW Bürger Für Oldenburg",
@@ -8708,7 +8960,8 @@
     },
     {
      "fraktion": "FDP",
-     "satz": "Die FDP erkundigte sich nach der voraussichtlichen Dauer des Planfeststellungsverfahrens im günstigsten und ungünstigsten Fall."
+     "satz": "Die FDP erkundigte sich nach der voraussichtlichen Dauer des Planfeststellungsverfahrens im günstigsten und ungünstigsten Fall.",
+     "seite": 6
     }
    ],
    "ergebnis": "zur Kenntnis genommen; stadtteilbezogene Informationsveranstaltungen zum Lärmschutz einhellig begrüßt"
@@ -8768,11 +9021,13 @@
    "positionen": [
     {
      "fraktion": "SPD",
-     "satz": "Wollte kurzfristig eine Trasse zwischen Alexanderstraße und Ofen sichern, forderte Gespräche des Oberbürgermeisters mit der BImA und wünschte Vorschläge bereits im Juni."
+     "satz": "Wollte kurzfristig eine Trasse zwischen Alexanderstraße und Ofen sichern, forderte Gespräche des Oberbürgermeisters mit der BImA und wünschte Vorschläge bereits im Juni.",
+     "seite": 12
     },
     {
      "fraktion": "CDU",
-     "satz": "Verwies auf ihren Ratsantrag zur Fertigstellung vor Baubeginn am Bahnübergang Alexanderstraße, erwartete diesen nicht vor 2015, wollte einen Zeithorizont festlegen und bat um eine Vorlage."
+     "satz": "Verwies auf ihren Ratsantrag zur Fertigstellung vor Baubeginn am Bahnübergang Alexanderstraße, erwartete diesen nicht vor 2015, wollte einen Zeithorizont festlegen und bat um eine Vorlage.",
+     "seite": 12
     },
     {
      "fraktion": "Verwaltung",
@@ -8780,11 +9035,13 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Erinnerte an Beratungen im Umweltausschuss und forderte, bereits versiegelte Flächen in die Trassenplanung einzubeziehen."
+     "satz": "Erinnerte an Beratungen im Umweltausschuss und forderte, bereits versiegelte Flächen in die Trassenplanung einzubeziehen.",
+     "seite": 12
     },
     {
      "fraktion": "Die Linke",
-     "satz": "Verwies auf den bestehenden Rahmenplan und stimmte der Verwaltung zu, dass noch nicht über eine Trassenführung entschieden werden könne."
+     "satz": "Verwies auf den bestehenden Rahmenplan und stimmte der Verwaltung zu, dass noch nicht über eine Trassenführung entschieden werden könne.",
+     "seite": 12
     }
    ],
    "ergebnis": "beraten, kein Beschluss; Verwaltung um Vorlage gebeten"
@@ -8810,19 +9067,23 @@
     },
     {
      "fraktion": "FDP",
-     "satz": "Hielt alle Varianten für teuer, lehnte Gitterroste ab, bevorzugte wegen befürchteten Vandalismus bei Fahrstühlen die Tunnellösung 4.1 und mahnte eine langfristige Autoverbindung an."
+     "satz": "Hielt alle Varianten für teuer, lehnte Gitterroste ab, bevorzugte wegen befürchteten Vandalismus bei Fahrstühlen die Tunnellösung 4.1 und mahnte eine langfristige Autoverbindung an.",
+     "seite": 9
     },
     {
      "fraktion": "Bündnis 90/DIE GRÜNEN",
-     "satz": "Befürworteten die Tunnellösung 4.1, sprachen sich für die Weiterverfolgung eines Bahnhaltepunkts und langfristig einer Autoverbindung aus und regten die Prüfung einer Vandalismusversicherung an."
+     "satz": "Befürworteten die Tunnellösung 4.1, sprachen sich für die Weiterverfolgung eines Bahnhaltepunkts und langfristig einer Autoverbindung aus und regten die Prüfung einer Vandalismusversicherung an.",
+     "seite": 9
     },
     {
      "fraktion": "CDU",
-     "satz": "Sah Fahrstuhllösungen wegen Vandalismus kritisch, bezeichnete alle vorgestellten Varianten als Notlösung gegenüber einer nötigen Kfz-Verbindung und schlug eine Ortsbesichtigung vor."
+     "satz": "Sah Fahrstuhllösungen wegen Vandalismus kritisch, bezeichnete alle vorgestellten Varianten als Notlösung gegenüber einer nötigen Kfz-Verbindung und schlug eine Ortsbesichtigung vor.",
+     "seite": 9
     },
     {
      "fraktion": "Die Linke.Oldenburg",
-     "satz": "Bevorzugte die Tunnellösungen bei Konkretisierung der Ablösekosten, betonte den Barrierefreiheitsnutzen von Fahrstühlen und unterstützte weitere Planungen für eine Autoverbindung."
+     "satz": "Bevorzugte die Tunnellösungen bei Konkretisierung der Ablösekosten, betonte den Barrierefreiheitsnutzen von Fahrstühlen und unterstützte weitere Planungen für eine Autoverbindung.",
+     "seite": 9
     },
     {
      "fraktion": "FW Bürger Für Oldenburg",
@@ -8860,15 +9121,18 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Fragte nach der Breite des Ausweichgleises während des Umbaus an der Alexanderstraße und ob Wohngrundstücke oder das ehemalige VWG-Gelände benötigt werden."
+     "satz": "Fragte nach der Breite des Ausweichgleises während des Umbaus an der Alexanderstraße und ob Wohngrundstücke oder das ehemalige VWG-Gelände benötigt werden.",
+     "seite": 4
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Fragte nach Zugzahlen 2016 sowie Umsetzung und Kosten der Ratsresolution und sah im Hafen-Planfeststellungsbeschluss eine Lärmschutzpflicht der DB AG."
+     "satz": "Fragte nach Zugzahlen 2016 sowie Umsetzung und Kosten der Ratsresolution und sah im Hafen-Planfeststellungsbeschluss eine Lärmschutzpflicht der DB AG.",
+     "seite": 6
     },
     {
      "fraktion": "SPD",
-     "satz": "Verwies auf die einstimmige Ratsresolution, fragte nach optimierten Schrankenschließzeiten sowie der Optik des Lärmschutzes und öffnete die Runde für Bürgerfragen."
+     "satz": "Verwies auf die einstimmige Ratsresolution, fragte nach optimierten Schrankenschließzeiten sowie der Optik des Lärmschutzes und öffnete die Runde für Bürgerfragen.",
+     "seite": 5
     }
    ],
    "ergebnis": "beraten, kein Beschluss"
@@ -8898,7 +9162,8 @@
     },
     {
      "fraktion": "Die Linke.Oldenburg",
-     "satz": "Wiesen auf getrennte Planfeststellungsverfahren für Hafen, Zweigleisigkeit und Elektrifizierung hin und erklärten, das Elektrifizierungsverfahren ruhe mangels gesicherter Finanzierung."
+     "satz": "Wiesen auf getrennte Planfeststellungsverfahren für Hafen, Zweigleisigkeit und Elektrifizierung hin und erklärten, das Elektrifizierungsverfahren ruhe mangels gesicherter Finanzierung.",
+     "seite": 12
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -8924,7 +9189,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU schloss sich der Forderung der FDP nach raschen Verhandlungen mit der Deutschen Bahn AG an."
+     "satz": "Die CDU schloss sich der Forderung der FDP nach raschen Verhandlungen mit der Deutschen Bahn AG an.",
+     "seite": 8
     },
     {
      "fraktion": "Bündnis 90/DIE GRÜNEN",
@@ -9004,7 +9270,8 @@
    "positionen": [
     {
      "fraktion": "SPD",
-     "satz": "Kritisierte Verzögerungen sowie die aus ihrer Sicht zu geringen und unklaren 180 Mio. € im Bundeshaushalt und fragte nach dem Abschluss der Planungsvereinbarung für den Bahnübergang Alexanderstraße."
+     "satz": "Kritisierte Verzögerungen sowie die aus ihrer Sicht zu geringen und unklaren 180 Mio. € im Bundeshaushalt und fragte nach dem Abschluss der Planungsvereinbarung für den Bahnübergang Alexanderstraße.",
+     "seite": 14
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
@@ -9020,11 +9287,13 @@
     },
     {
      "fraktion": "Die Linke",
-     "satz": "Schloss sich den Einschätzungen von FW Bürger Für Oldenburg und Bündnis 90/Die Grünen an."
+     "satz": "Schloss sich den Einschätzungen von FW Bürger Für Oldenburg und Bündnis 90/Die Grünen an.",
+     "seite": 14
     },
     {
      "fraktion": "CDU",
-     "satz": "Appellierte an eine sachliche Behandlung ohne Wahlkampf, bescheinigte der Verwaltung Aktivität und warb für gemeinsames Handeln von Politik und Verwaltung."
+     "satz": "Appellierte an eine sachliche Behandlung ohne Wahlkampf, bescheinigte der Verwaltung Aktivität und warb für gemeinsames Handeln von Politik und Verwaltung.",
+     "seite": 14
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -9082,7 +9351,8 @@
    "positionen": [
     {
      "fraktion": "CDU",
-     "satz": "Forderte eine Machbarkeitsstudie für eine Güterverkehrstrasse wegen Lärms und Schrankenschließzeiten an der Stedinger Straße und erwartete im Finanzausschuss konkrete Kosten sowie eine Ausschreibung noch 2010."
+     "satz": "Forderte eine Machbarkeitsstudie für eine Güterverkehrstrasse wegen Lärms und Schrankenschließzeiten an der Stedinger Straße und erwartete im Finanzausschuss konkrete Kosten sowie eine Ausschreibung noch 2010.",
+     "seite": 14
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
@@ -9090,11 +9360,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Konnte Machbarkeitsprüfung und Verweisung mittragen, rechnete bei einer Umgehung aber mit 20 bis 30 Jahren, sah Lärmschutz als erste Priorität und lehnte den Antrag der Linken ab."
+     "satz": "Konnte Machbarkeitsprüfung und Verweisung mittragen, rechnete bei einer Umgehung aber mit 20 bis 30 Jahren, sah Lärmschutz als erste Priorität und lehnte den Antrag der Linken ab.",
+     "seite": 14
     },
     {
      "fraktion": "Die Linke",
-     "satz": "Hielt Alternativen wegen ungeklärter Finanzierung an der Alexanderstraße und ungelöster Bahnübergänge in Ofenerdiek für prüfenswert, wollte den Personenverkehr einbeziehen und stützte die Verweisung."
+     "satz": "Hielt Alternativen wegen ungeklärter Finanzierung an der Alexanderstraße und ungelöster Bahnübergänge in Ofenerdiek für prüfenswert, wollte den Personenverkehr einbeziehen und stützte die Verweisung.",
+     "seite": 14
     },
     {
      "fraktion": "WFO",
@@ -9132,7 +9404,8 @@
     },
     {
      "fraktion": "Die Linke.Oldenburg",
-     "satz": "Die Linke.Oldenburg bezweifelte, dass die Verzögerung bei eingleisiger Strecke problematisch sei, verwies auf langsamen Anlauf des Jade-Weser-Ports und fragte nach den Ausbaukosten."
+     "satz": "Die Linke.Oldenburg bezweifelte, dass die Verzögerung bei eingleisiger Strecke problematisch sei, verwies auf langsamen Anlauf des Jade-Weser-Ports und fragte nach den Ausbaukosten.",
+     "seite": 8
     },
     {
      "fraktion": "VCD",
@@ -9228,7 +9501,8 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/DIE GRÜNEN",
-     "satz": "Zogen ihren Antrag vorerst für den Runden Tisch Bahnlärm zurück, fanden die vorgestellte Planung der Verwaltung vielversprechend und forderten mehr Druck auf die DB AG."
+     "satz": "Zogen ihren Antrag vorerst für den Runden Tisch Bahnlärm zurück, fanden die vorgestellte Planung der Verwaltung vielversprechend und forderten mehr Druck auf die DB AG.",
+     "seite": 13
     },
     {
      "fraktion": "Oldenburger Yachtclub",
@@ -9236,11 +9510,13 @@
     },
     {
      "fraktion": "Die Linke.Oldenburg",
-     "satz": "Schlug eine Gegenüberstellung der Kosten mit und ohne Klappfunktion vor und fragte, ob es nicht sinnvoller sei, die eigentliche Brücke klappbar auszustatten."
+     "satz": "Schlug eine Gegenüberstellung der Kosten mit und ohne Klappfunktion vor und fragte, ob es nicht sinnvoller sei, die eigentliche Brücke klappbar auszustatten.",
+     "seite": 13
     },
     {
      "fraktion": "SPD",
-     "satz": "Forderte die schnellste und beste Lösung für den Brückenneubau sowie mehr Druck auf die DB AG und kritisierte die noch nicht umgesetzte Kosten-Nutzen-Analyse."
+     "satz": "Forderte die schnellste und beste Lösung für den Brückenneubau sowie mehr Druck auf die DB AG und kritisierte die noch nicht umgesetzte Kosten-Nutzen-Analyse.",
+     "seite": 13
     },
     {
      "fraktion": "Verwaltung",
@@ -9266,7 +9542,8 @@
     },
     {
      "fraktion": "Bündnis 90/DIE GRÜNEN",
-     "satz": "Bündnis 90/DIE GRÜNEN fragte nach den Folgen einer städtischen Verweigerung im Planfeststellungsverfahren, regte eigene Lärmmessungen an der Strecke Oldenburg–Bremen an und sah keine Alternative zu einem Antrag beim Bundesverkehrsministerium."
+     "satz": "Bündnis 90/DIE GRÜNEN fragte nach den Folgen einer städtischen Verweigerung im Planfeststellungsverfahren, regte eigene Lärmmessungen an der Strecke Oldenburg–Bremen an und sah keine Alternative zu einem Antrag beim Bundesverkehrsministerium.",
+     "seite": 7
     },
     {
      "fraktion": "Die Linke.Oldenburg",
@@ -9304,15 +9581,18 @@
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "BÜNDNIS 90/DIE GRÜNEN bezweifelte die Termintreue der Bahn, fragte nach rechtlichen Mitteln und einer möglichen Klageandrohung und wollte den Zeitdruck durch den Jade-Weser-Port für ein gemeinsames Planfeststellungsverfahren nutzen."
+     "satz": "BÜNDNIS 90/DIE GRÜNEN bezweifelte die Termintreue der Bahn, fragte nach rechtlichen Mitteln und einer möglichen Klageandrohung und wollte den Zeitdruck durch den Jade-Weser-Port für ein gemeinsames Planfeststellungsverfahren nutzen.",
+     "seite": 10
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD forderte eine zeitgleiche Umsetzung von Lärmschutz und BÜ-Beseitigung, regte EU-Mittel und Bürgerbeteiligung an und bezweifelte, dass Am Stadtrand nach einem Umbau der Alexanderstraße noch umgebaut werden könne."
+     "satz": "Die SPD forderte eine zeitgleiche Umsetzung von Lärmschutz und BÜ-Beseitigung, regte EU-Mittel und Bürgerbeteiligung an und bezweifelte, dass Am Stadtrand nach einem Umbau der Alexanderstraße noch umgebaut werden könne.",
+     "seite": 10
     },
     {
      "fraktion": "Die Linke.Oldenburg",
-     "satz": "Die Linke.Oldenburg wies auf die noch ungesicherte Finanzierung der Lärmschutzwände sowie den Antrag auf Anordnung nach dem Eisenbahnkreuzungsgesetz hin und forderte klare Fristen gegen die Bahn."
+     "satz": "Die Linke.Oldenburg wies auf die noch ungesicherte Finanzierung der Lärmschutzwände sowie den Antrag auf Anordnung nach dem Eisenbahnkreuzungsgesetz hin und forderte klare Fristen gegen die Bahn.",
+     "seite": 10
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -9346,7 +9626,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD hielt den Weg der Verwaltung für sinnvoll und forderte einen Bericht über das Gespräch mit den Bürgervereinen in der kommenden Sitzung."
+     "satz": "Die SPD hielt den Weg der Verwaltung für sinnvoll und forderte einen Bericht über das Gespräch mit den Bürgervereinen in der kommenden Sitzung.",
+     "seite": 11
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -9368,7 +9649,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD warf dem Oberbürgermeister Vernachlässigung des Themas vor und bat die Verwaltung, bis zur nächsten Sitzung einen Termin für eine Fristsetzung vorzuschlagen."
+     "satz": "Die SPD warf dem Oberbürgermeister Vernachlässigung des Themas vor und bat die Verwaltung, bis zur nächsten Sitzung einen Termin für eine Fristsetzung vorzuschlagen.",
+     "seite": 12
     },
     {
      "fraktion": "CDU",
@@ -9380,7 +9662,8 @@
     },
     {
      "fraktion": "Die Linke.Oldenburg",
-     "satz": "Die Linke.Oldenburg forderte eine eindeutige Frist für die Bahn mit anschließendem Antrag beim Ministerium und betonte, Lärmschutzmaßnahmen müssten mit der Elektrifizierung umgesetzt werden."
+     "satz": "Die Linke.Oldenburg forderte eine eindeutige Frist für die Bahn mit anschließendem Antrag beim Ministerium und betonte, Lärmschutzmaßnahmen müssten mit der Elektrifizierung umgesetzt werden.",
+     "seite": 12
     },
     {
      "fraktion": "Verwaltung",
@@ -9406,7 +9689,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD unterstützte eine Machbarkeitsstudie mit Fokus auf den Bahnübergang Am Stadtrand, forderte konkrete Vorplanung und Zeitplan sowie einen Beschlussvorschlag zur nächsten Sitzung."
+     "satz": "Die SPD unterstützte eine Machbarkeitsstudie mit Fokus auf den Bahnübergang Am Stadtrand, forderte konkrete Vorplanung und Zeitplan sowie einen Beschlussvorschlag zur nächsten Sitzung.",
+     "seite": 11
     },
     {
      "fraktion": "WFO",
@@ -9414,7 +9698,8 @@
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "BÜNDNIS 90/DIE GRÜNEN wollte vor einer Auftragsvergabe zunächst die Kosten einer solchen Studie erfahren."
+     "satz": "BÜNDNIS 90/DIE GRÜNEN wollte vor einer Auftragsvergabe zunächst die Kosten einer solchen Studie erfahren.",
+     "seite": 11
     },
     {
      "fraktion": "Verwaltung",
@@ -9444,7 +9729,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Forderte verbindliche Termine statt ungenauer Zeitangaben und widersprach der WFO mit dem Hinweis, es dürfe nicht verboten sein, über eine Umgehungstrasse nachzudenken."
+     "satz": "Forderte verbindliche Termine statt ungenauer Zeitangaben und widersprach der WFO mit dem Hinweis, es dürfe nicht verboten sein, über eine Umgehungstrasse nachzudenken.",
+     "seite": 8
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
@@ -9490,7 +9776,8 @@
     },
     {
      "fraktion": "Die Linke.Oldenburg",
-     "satz": "Hielt wegen der Universität eine Lage des Haltepunkts auf der Südseite statt auf der Nordseite der Trasse für sinnvoller."
+     "satz": "Hielt wegen der Universität eine Lage des Haltepunkts auf der Südseite statt auf der Nordseite der Trasse für sinnvoller.",
+     "seite": 5
     },
     {
      "fraktion": "ADFC",
@@ -9524,7 +9811,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Verwies auf mögliche Umleitungen von Güterzügen über die Bremer Heerstraße und meinte, man könne froh sein, wenn zumindest die Alexanderstraße mit Lärmschutz umgebaut werde."
+     "satz": "Verwies auf mögliche Umleitungen von Güterzügen über die Bremer Heerstraße und meinte, man könne froh sein, wenn zumindest die Alexanderstraße mit Lärmschutz umgebaut werde.",
+     "seite": 16
     },
     {
      "fraktion": "Verwaltung",
@@ -9580,7 +9868,8 @@
    "positionen": [
     {
      "fraktion": "CDU",
-     "satz": "Forderte einen Prüfauftrag für eine Umgehungstrasse im Planfeststellungsverfahren, sah Lärmschutz und Ausbau nicht gefährdet und unterstützte zugleich den Ergänzungsantrag der Grünen."
+     "satz": "Forderte einen Prüfauftrag für eine Umgehungstrasse im Planfeststellungsverfahren, sah Lärmschutz und Ausbau nicht gefährdet und unterstützte zugleich den Ergänzungsantrag der Grünen.",
+     "seite": 23
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
@@ -9592,7 +9881,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Lehnte eine Forderung nach der Umgehung im laufenden Verfahren wegen drohender Verzögerung beim Lärmschutz ab und schlug zur Einigung vor, die Worte in diesem Verfahren zu streichen."
+     "satz": "Lehnte eine Forderung nach der Umgehung im laufenden Verfahren wegen drohender Verzögerung beim Lärmschutz ab und schlug zur Einigung vor, die Worte in diesem Verfahren zu streichen.",
+     "seite": 23
     },
     {
      "fraktion": "FDP",
@@ -9600,7 +9890,8 @@
     },
     {
      "fraktion": "Die Linke",
-     "satz": "Forderte eine fundierte Machbarkeitsstudie für eine Umgehungstrasse, zweifelte an der Wirksamkeit des Lärmschutzes und lehnte weitere Unterführungen wie an der Ammerländer Heerstraße ab."
+     "satz": "Forderte eine fundierte Machbarkeitsstudie für eine Umgehungstrasse, zweifelte an der Wirksamkeit des Lärmschutzes und lehnte weitere Unterführungen wie an der Ammerländer Heerstraße ab.",
+     "seite": 26
     },
     {
      "fraktion": "Verwaltung",
@@ -9622,11 +9913,13 @@
    "positionen": [
     {
      "fraktion": "CDU",
-     "satz": "Die CDU drängte auf einen sofortigen Beschluss zur Beauftragung einer Machbarkeitsstudie, damit der Stadtnorden nicht abgehängt werde."
+     "satz": "Die CDU drängte auf einen sofortigen Beschluss zur Beauftragung einer Machbarkeitsstudie, damit der Stadtnorden nicht abgehängt werde.",
+     "seite": 13
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD sprach sich für einen Beschluss zur Studie für Ofenerdiek und die Bereitstellung fehlender Haushaltsmittel aus, mahnte zugleich aber vorsichtiges Agieren gegenüber der Deutschen Bahn AG an."
+     "satz": "Die SPD sprach sich für einen Beschluss zur Studie für Ofenerdiek und die Bereitstellung fehlender Haushaltsmittel aus, mahnte zugleich aber vorsichtiges Agieren gegenüber der Deutschen Bahn AG an.",
+     "seite": 13
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
@@ -9676,15 +9969,18 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU bezeichnete Variante 3 als beste Lösung, betonte aber, dies dürfe nur der erste Schritt sein und die Übergänge im Norden dürften nicht vernachlässigt werden."
+     "satz": "Die CDU bezeichnete Variante 3 als beste Lösung, betonte aber, dies dürfe nur der erste Schritt sein und die Übergänge im Norden dürften nicht vernachlässigt werden.",
+     "seite": 5
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "BÜNDNIS 90/DIE GRÜNEN erkundigte sich nach dem Ausmaß der Straßenabsenkung, Blickbeeinträchtigungen für Anlieger, der Verkehrsführung in der Bauphase und einem gemeinsamen Umbau mit Ofenerdiek."
+     "satz": "BÜNDNIS 90/DIE GRÜNEN erkundigte sich nach dem Ausmaß der Straßenabsenkung, Blickbeeinträchtigungen für Anlieger, der Verkehrsführung in der Bauphase und einem gemeinsamen Umbau mit Ofenerdiek.",
+     "seite": 5
     },
     {
      "fraktion": "Die Linke.Oldenburg",
-     "satz": "Die Linke.Oldenburg hielt Variante 3 nicht für die beste Lösung, da Ofenerdiek ungelöst bleibe und der wachsende Güterverkehr durch Wohngebiete rolle, und forderte die Prüfung einer Umgehungsstrecke entlang der Autobahn."
+     "satz": "Die Linke.Oldenburg hielt Variante 3 nicht für die beste Lösung, da Ofenerdiek ungelöst bleibe und der wachsende Güterverkehr durch Wohngebiete rolle, und forderte die Prüfung einer Umgehungsstrecke entlang der Autobahn.",
+     "seite": 5
     },
     {
      "fraktion": "Seniorenvertretung",
@@ -9760,7 +10056,8 @@
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "BÜNDNIS 90/DIE GRÜNEN sah keine große Eile geboten und bat zunächst um Informationen zu potenziellen Lärmauswirkungen und Lärmschutzmaßnahmen."
+     "satz": "BÜNDNIS 90/DIE GRÜNEN sah keine große Eile geboten und bat zunächst um Informationen zu potenziellen Lärmauswirkungen und Lärmschutzmaßnahmen.",
+     "seite": 7
     }
    ],
    "ergebnis": "zur Kenntnis genommen"

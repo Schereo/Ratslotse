@@ -3924,7 +3924,7 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion kritisierte den bereits erfolgten Spatenstich trotz planmäßig erst für das kommende Jahr vorgesehenen Baubeginns und verlas die Protokollaussage der letzten Sitzung."
+     "satz": "Die Fraktion kritisierte den bereits erfolgten Spatenstich, obwohl der Baubeginn planmäßig erst für das kommende Jahr vorgesehen ist."
     },
     {
      "fraktion": "CDU",
@@ -3950,7 +3950,7 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion kritisierte die überwiegend nichtöffentliche Behandlung von Beteiligungsberichten und regte an, Fragen zur Bürgschaft unter TOP 14 zu behandeln."
+     "satz": "Die Fraktion kritisierte, dass über städtische Beteiligungen überwiegend nichtöffentlich berichtet wird."
     },
     {
      "fraktion": "Für Oldenburg",
@@ -3972,7 +3972,8 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion fragte nach Ausgaben der Stadiongesellschaft für die Biotoptypenkartierung, gestiegenen Rechtsberatungskosten und einer möglichen Anpassung des Wirtschaftsplans im letzten Quartal."
+     "satz": "Die Fraktion fragte nach Ausgaben der Stadiongesellschaft für die Biotoptypenkartierung, gestiegenen Rechtsberatungskosten und einer möglichen Anpassung des Wirtschaftsplans im letzten Quartal.",
+     "seite": 12
     },
     {
      "fraktion": "Verwaltung",
@@ -3994,7 +3995,7 @@
    "positionen": [
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Die Fraktion fragte nach der Kostensteigerung von rund 50 Prozent bereits 2025 und bemängelte, Jahresabschlüsse blickten nur zurück statt die zukünftige Steuerung zu klären."
+     "satz": "Die Fraktion fragte, warum die Kosten der Stadiongesellschaft 2025 rund 50 Prozent über der Kalkulation lagen, laut Antwort vor allem wegen Rechts- und Beratungskosten, und bemängelte, Jahresabschlüsse blickten nur zurück."
     },
     {
      "fraktion": "Stadion Oldenburg GmbH & Co. KG",
@@ -4078,23 +4079,28 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion stimmte zu, sah das Stadion mit 30 Prozent Fußballanteil als Dritten Ort und Beitrag zum Standortmarketing, hielt die Mehrkosten von 1,9 Mio. € unter den auflösenden Bedingungen für vertretbar und kritisierte persönliche Anfeindungen in der Debatte."
+     "satz": "Die Fraktion stimmte zu, sah das Stadion mit 30 Prozent Fußballanteil als Dritten Ort und Beitrag zum Standortmarketing, hielt die Mehrkosten von 1,9 Mio. € unter den auflösenden Bedingungen für vertretbar und kritisierte persönliche Anfeindungen in der Debatte.",
+     "seite": 12
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion stimmte mehrheitlich zu, bewertete den Preisdeckel als wirksam trotz einer Überschreitung um 1,9 Mio. €, betonte aber, dies sei kein Freibrief für weitere Steigerungen, und verwies auf ihre Änderungsanträge."
+     "satz": "Die Fraktion stimmte mehrheitlich zu, bewertete den Preisdeckel als wirksam trotz einer Überschreitung um 1,9 Mio. €, betonte aber, dies sei kein Freibrief für weitere Steigerungen, und verwies auf ihre Änderungsanträge.",
+     "seite": 13
     },
     {
      "fraktion": "BSW",
-     "satz": "Die Fraktion befürwortete den Bau als Beitrag zu Teilhabe und Wirtschaft in einer Stadt mit bald 180.000 Einwohnenden, begründete das Notifizierungsverfahren mit gestiegenen Zinsen und verwies auf eine höhere Miete des VfB als am Marschweg."
+     "satz": "Die Fraktion befürwortete den Bau als Beitrag zu Teilhabe und Wirtschaft in einer Stadt mit bald 180.000 Einwohnenden, begründete das Notifizierungsverfahren mit gestiegenen Zinsen und verwies auf eine höhere Miete des VfB als am Marschweg.",
+     "seite": 15
     },
     {
      "fraktion": "FDP",
-     "satz": "Die Fraktion stimmte wegen Tempo, Kosten- und Zeitplanung sowie Rechtskonformität des Totalunternehmermodells zu und forderte eine strikte Erfüllung der Berichtspflichten bei Kostenabweichungen."
+     "satz": "Die Fraktion stimmte wegen Tempo, Kosten- und Zeitplanung sowie Rechtskonformität des Totalunternehmermodells zu und forderte eine strikte Erfüllung der Berichtspflichten bei Kostenabweichungen.",
+     "seite": 12
     },
     {
      "fraktion": "AfD",
-     "satz": "Die Fraktion unterstützte das Stadion als Zukunftsinvestition für Identität, Gastronomie und Einzelhandel und verlangte ein zentrales Controlling sowie eine Begleitung durch das Rechnungsprüfungsamt."
+     "satz": "Die Fraktion unterstützte das Stadion als Zukunftsinvestition für Identität, Gastronomie und Einzelhandel und verlangte ein zentrales Controlling sowie eine Begleitung durch das Rechnungsprüfungsamt.",
+     "seite": 12
     }
    ],
    "ergebnis": "CDU-Änderungsantrag bei zwei Gegenstimmen und zwei Enthaltungen und geänderter Beschlussvorschlag mehrheitlich bei 18 Gegenstimmen und zwei Enthaltungen beschlossen"
@@ -4124,7 +4130,7 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion betonte die Nutzbarkeit des Stadions durch andere Vereine an freien Tagen gegen ortsübliche Miete, vertraute der Rechtsdezernentin (mit Ordnungsruf an Ratsherrn Ellberg nach Bemerkung zu internen Fragen) und sah im Stadion einen Dritten Ort sowie eine Wirtschaftsinvestition."
+     "satz": "Die Fraktion betonte die Nutzbarkeit des Stadions durch andere Vereine an freien Tagen gegen ortsübliche Miete, vertraute den Ausführungen der Finanz- und Rechtsdezernentin und sah im Stadion einen dritten Ort sowie eine Wirtschaftsinvestition."
     },
     {
      "fraktion": "BSW",
@@ -4146,7 +4152,8 @@
    "positionen": [
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion beantragte, den Weser-Ems-Hallen die Parkplatzeinnahmen bis zur tatsächlichen Inanspruchnahme für den Stadionbau zu belassen, und begründete dies mit der Bewirtschaftung der Parkflächen."
+     "satz": "Die Fraktion beantragte, den Weser-Ems-Hallen die Parkplatzeinnahmen bis zur tatsächlichen Inanspruchnahme für den Stadionbau zu belassen, und begründete dies mit der Bewirtschaftung der Parkflächen.",
+     "seite": 10
     },
     {
      "fraktion": "Verwaltung",
@@ -4154,11 +4161,13 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion fragte nach Pachtvertrag, Nießbrauchrecht oder anderer befristeter Gestaltung und kündigte Zustimmung zum Änderungsantrag an."
+     "satz": "Die Fraktion fragte nach Pachtvertrag, Nießbrauchrecht oder anderer befristeter Gestaltung und kündigte Zustimmung zum Änderungsantrag an.",
+     "seite": 10
     },
     {
      "fraktion": "FDP",
-     "satz": "Die Fraktion merkte an, dass beide Gesellschaften städtische Töchter seien und sich die finanziellen Auswirkungen für die Stadt letztlich ausglichen."
+     "satz": "Zu den Parkeinnahmen der übertragenen Grundstücke merkte die Fraktion an, dass beide Gesellschaften städtische Töchter seien und sich die Auswirkungen für die Stadt letztlich ausglichen.",
+     "seite": 10
     }
    ],
    "ergebnis": "Änderungsantrag einstimmig und geänderter Beschlussvorschlag mehrheitlich bei vier Gegenstimmen beschlossen"
@@ -4210,11 +4219,13 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion brachte den Änderungsantrag zur Absicherung gegen negative Entscheidungen von Kommunalaufsicht oder EU-Kommission ein, erklärte den Mehrbedarf von 1,9 Mio. € über das reine Auftragsvolumen mit der späteren Vergabe 2026 und wollte das Projekt nicht daran scheitern lassen."
+     "satz": "Die Fraktion brachte den Änderungsantrag zur Absicherung gegen negative Entscheidungen von Kommunalaufsicht oder EU-Kommission ein, erklärte den Mehrbedarf von 1,9 Mio. € über das reine Auftragsvolumen mit der späteren Vergabe 2026 und wollte das Projekt nicht daran scheitern lassen.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion kündigte Zustimmung an, hielt den Rat für umfassend informiert und Einnahmen sowie Ausgaben im Wirtschaftsplan für transparent dargestellt und kritisierte den teils unsachlichen Debattenton."
+     "satz": "Die Fraktion kündigte Zustimmung an, hielt den Rat für umfassend informiert und Einnahmen sowie Ausgaben im Wirtschaftsplan für transparent dargestellt und kritisierte den teils unsachlichen Debattenton.",
+     "seite": 5
     },
     {
      "fraktion": "BSW",
@@ -4230,7 +4241,8 @@
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Die Fraktion griff in einer wörtlich protokollierten Rede die Kostenentwicklung auf nach eigener Angabe 60 bis über 68 Mio. € an, bezweifelte den Nutzen der VfB-Beteiligung für 1,9 Mio. € Mehrbedarf und warnte vor Haushaltsbelastungen sowie fehlender Transparenz vor der EU-Entscheidung."
+     "satz": "Die Fraktion griff in einer wörtlich protokollierten Rede die Kostenentwicklung auf nach eigener Angabe 60 bis über 68 Mio. € an, bezweifelte den Nutzen der VfB-Beteiligung für 1,9 Mio. € Mehrbedarf und warnte vor Haushaltsbelastungen sowie fehlender Transparenz vor der EU-Entscheidung.",
+     "seite": 8
     }
    ],
    "ergebnis": "Änderungsantrag einstimmig und geänderter Beschlussvorschlag mehrheitlich bei vier Gegenstimmen beschlossen"
@@ -4252,19 +4264,23 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion fragte angesichts sinkender Einnahmen nach der Leistbarkeit von Neuinvestitionen, verlangte vor einem Beschluss Klarheit zu auflösenden Bedingungen und EU-Folgen und verwies zur Verfahrensweise auf § 23 der Geschäftsordnung."
+     "satz": "Die Fraktion fragte angesichts sinkender Einnahmen nach der Leistbarkeit von Neuinvestitionen, verlangte vor einem Beschluss Klarheit zu auflösenden Bedingungen und EU-Folgen und verwies zur Verfahrensweise auf § 23 der Geschäftsordnung.",
+     "seite": 3
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Die Fraktion kritisierte fehlende Antworten der Verwaltung in der Fragestunde, sah Rat und Öffentlichkeit unzureichend informiert und warnte vor einem Verlust der Kontrolle über die Stadiongesellschaft wie bei der Bädergesellschaft."
+     "satz": "Die Fraktion kritisierte fehlende Antworten der Verwaltung in der Fragestunde, sah Rat und Öffentlichkeit unzureichend informiert und warnte vor einem Verlust der Kontrolle über die Stadiongesellschaft wie bei der Bädergesellschaft.",
+     "seite": 3
     },
     {
      "fraktion": "BSW",
-     "satz": "Die Fraktion räumte eine Verschärfung der finanziellen Lage ein, betonte aber, dass jede Investition politisch einzeln bewertet werden müsse."
+     "satz": "Die Fraktion räumte eine Verschärfung der finanziellen Lage ein, betonte aber, dass jede Investition politisch einzeln bewertet werden müsse.",
+     "seite": 3
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion wies den Vorwurf mangelnder Transparenz beim Stadionprojekt zurück und verwies auf Informationsveranstaltung und schriftliche Anfragen."
+     "satz": "Die Fraktion wies den Vorwurf mangelnder Transparenz beim Stadionprojekt zurück und verwies auf Informationsveranstaltung und schriftliche Anfragen.",
+     "seite": 4
     }
    ],
    "ergebnis": ""
@@ -4366,7 +4382,8 @@
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Die Fraktion verwies auf laufende Betriebskosten, hielt das Obergutachtergremium wegen eigener Ziele Beteiligter für nicht objektiv, warnte unter Verweis auf die Weser-Ems-Hallen vor Leistungsreduzierungen und forderte, das Notifizierungsverfahren abzuwarten."
+     "satz": "Die Fraktion verwies auf laufende Betriebskosten, hielt das Obergutachtergremium wegen eigener Ziele Beteiligter für nicht objektiv, warnte unter Verweis auf die Weser-Ems-Hallen vor Leistungsreduzierungen und forderte, das Notifizierungsverfahren abzuwarten.",
+     "seite": 7
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -4392,7 +4409,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion forderte eine klare Antwort und vertragliche Absicherung vor dem Bauvorhaben, kritisierte die Verschwiegenheitspflicht der Gesellschafterversammlung und mahnte eine Konkretisierung des Nutzungskonzepts von 2023 an."
+     "satz": "Die Fraktion forderte eine klare Antwort und vertragliche Absicherung vor dem Bauvorhaben, kritisierte die Verschwiegenheitspflicht der Gesellschafterversammlung und mahnte eine Konkretisierung des Nutzungskonzepts von 2023 an.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
@@ -4400,7 +4418,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion hielt das Obergutachtergremium durch Fachleute für professionell abgesichert, verwies auf mögliche Mehrfachnutzungen wie American Football und bezifferte die Obergrenze auf 50 Mio. € zuzüglich Puffer auf 55,44 Mio. €."
+     "satz": "Die Fraktion hielt das Obergutachtergremium durch Fachleute für professionell abgesichert, verwies auf mögliche Mehrfachnutzungen wie American Football und bezifferte die Obergrenze auf 50 Mio. € zuzüglich Puffer auf 55,44 Mio. €.",
+     "seite": 5
     },
     {
      "fraktion": "BSW",
@@ -4430,23 +4449,28 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion lehnte die Vorlagen ab, bemängelte ein fehlendes Retentionsvolumen von rund 2.300 Kubikmetern angesichts einer zwei Meter tiefen Torfschicht sowie offene Fragen zum Verkehrsgutachten und kritisierte die alleinige Finanzierung samt aller Risiken durch die Stadt."
+     "satz": "Die Fraktion lehnte die Vorlagen ab, bemängelte ein fehlendes Retentionsvolumen von rund 2.300 Kubikmetern angesichts einer zwei Meter tiefen Torfschicht sowie offene Fragen zum Verkehrsgutachten und kritisierte die alleinige Finanzierung samt aller Risiken durch die Stadt.",
+     "seite": 8
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Die Fraktion kritisierte Altlasten am Standort, erwartete Schäden an der Torfschicht, hielt die Verkehrsgutachten bei ÖPNV und Fanbussen für beschönigend und verwies auf die Haushaltslage sowie das DFB-Pokalspiel mit über 14.000 Zuschauenden im Marschwegstadion."
+     "satz": "Die Fraktion kritisierte Altlasten am Standort, erwartete Schäden an der Torfschicht, hielt die Verkehrsgutachten bei ÖPNV und Fanbussen für beschönigend und verwies auf die Haushaltslage sowie das DFB-Pokalspiel mit über 14.000 Zuschauenden im Marschwegstadion.",
+     "seite": 9
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion zweifelte die Gutachten nicht an, sah in den Einwendungen keine neuen Argumente und wies darauf hin, dass das Stadion überwiegend am Wochenende ohne parallelen Lieferverkehr genutzt werde."
+     "satz": "Die Fraktion zweifelte die Gutachten nicht an, sah in den Einwendungen keine neuen Argumente und wies darauf hin, dass das Stadion überwiegend am Wochenende ohne parallelen Lieferverkehr genutzt werde.",
+     "seite": 9
     },
     {
      "fraktion": "BSW",
-     "satz": "Die Fraktion hielt den Standort an der Maastrichter Straße wegen der Nähe zum Hauptbahnhof und weniger direkt betroffener Anliegender für gut geeignet und verwies Finanzierungsfragen in die Haushaltsberatungen."
+     "satz": "Die Fraktion hielt den Standort an der Maastrichter Straße wegen der Nähe zum Hauptbahnhof und weniger direkt betroffener Anliegender für gut geeignet und verwies Finanzierungsfragen in die Haushaltsberatungen.",
+     "seite": 10
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion bedauerte eine aus ihrer Sicht unsachliche Debatte gegen die Gutachten, mahnte Respekt vor Mehrheitsbeschlüssen an und warb für einen sachlicheren Umgang."
+     "satz": "Die Fraktion bedauerte eine aus ihrer Sicht unsachliche Debatte gegen die Gutachten, mahnte Respekt vor Mehrheitsbeschlüssen an und warb für einen sachlicheren Umgang.",
+     "seite": 10
     }
    ],
    "ergebnis": "mehrheitlich bei vier Gegenstimmen beschlossen (TOP 5.1 und 5.2)"
@@ -4468,15 +4492,18 @@
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Ratsherr Sander sah einen Klimawiderspruch durch Versiegelung, bestritt das Interesse von Footballern, erwartete Flutlichtblendung und kritisierte Planungen vor Klärung der Notifizierung."
+     "satz": "Ratsherr Sander sah einen Klimawiderspruch durch Versiegelung, bestritt das Interesse von Footballern, erwartete Flutlichtblendung und kritisierte Planungen vor Klärung der Notifizierung.",
+     "seite": 5
     },
     {
      "fraktion": "BSW",
-     "satz": "Ratsherr Adler entgegnete, die Footballer hätten durchaus Nutzungsinteresse, und hielt eine Flutlichtblendung bei passendem Scheinwerferwinkel im Planvollzug für unwahrscheinlich."
+     "satz": "Ratsherr Adler entgegnete, die Footballer hätten durchaus Nutzungsinteresse, und hielt eine Flutlichtblendung bei passendem Scheinwerferwinkel im Planvollzug für unwahrscheinlich.",
+     "seite": 5
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Ratsfrau Drügemöller forderte konkrete Festsetzungen gegen Flutlichtblendung bereits im Bebauungsplan statt im Planvollzug und verwies auf ein ihr vorliegendes Schallgutachten von 2017."
+     "satz": "Ratsfrau Drügemöller forderte konkrete Festsetzungen gegen Flutlichtblendung bereits im Bebauungsplan statt im Planvollzug und verwies auf ein ihr vorliegendes Schallgutachten von 2017.",
+     "seite": 5
     }
    ],
    "ergebnis": ""
@@ -4514,23 +4541,28 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Ratsfrau Schilling sorgte sich um Staus am ZOB bei verbandsseitig gesetzten Spielterminen, während Ratsherr Harms die Kritik als teils widersprüchlich bezeichnete und nur kurze Verkehrsspitzen erwartete."
+     "satz": "Ratsfrau Schilling sorgte sich um Staus am ZOB bei verbandsseitig gesetzten Spielterminen, während Ratsherr Harms die Kritik als teils widersprüchlich bezeichnete und nur kurze Verkehrsspitzen erwartete.",
+     "seite": 12
     },
     {
      "fraktion": "Volt",
-     "satz": "Ratsherr Lükermann erwartete dank besserer ÖPNV-Anbindung mehr Anreisen ohne Auto als am Marschwegstadion und hielt zeitweise Staus bei Großveranstaltungen für üblich."
+     "satz": "Ratsherr Lükermann erwartete dank besserer ÖPNV-Anbindung mehr Anreisen ohne Auto als am Marschwegstadion und hielt zeitweise Staus bei Großveranstaltungen für üblich.",
+     "seite": 12
     },
     {
      "fraktion": "FDP",
-     "satz": "Ratsfrau Pfeiffer erinnerte daran, dass es rund um das Marschwegstadion selbst unter schwierigen Bedingungen nur selten zu größeren Verkehrsproblemen gekommen sei."
+     "satz": "Ratsfrau Pfeiffer erinnerte daran, dass es rund um das Marschwegstadion selbst unter schwierigen Bedingungen nur selten zu größeren Verkehrsproblemen gekommen sei.",
+     "seite": 12
     },
     {
      "fraktion": "CDU",
-     "satz": "Ratsherr Baak unterstützte die Ausführungen von Ratsherrn Harms und kritisierte eine oft von sachlichen Argumenten unabhängige Kritik am bereits ausführlich diskutierten Gutachten."
+     "satz": "Ratsherr Baak unterstützte die Ausführungen von Ratsherrn Harms und kritisierte eine oft von sachlichen Argumenten unabhängige Kritik am bereits ausführlich diskutierten Gutachten.",
+     "seite": 12
     },
     {
      "fraktion": "BSW",
-     "satz": "Ratsherr Höpken dankte für die Erläuterungen, bedauerte Vorwürfe gegen die Planer und stellte klar, dass keine persönlichen Vorwürfe erhoben worden seien."
+     "satz": "Ratsherr Höpken dankte für die Erläuterungen, bedauerte Vorwürfe gegen die Planer und stellte klar, dass keine persönlichen Vorwürfe erhoben worden seien.",
+     "seite": 12
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -4548,19 +4580,23 @@
    "positionen": [
     {
      "fraktion": "CDU",
-     "satz": "Ratsherr Baak betonte die Zuständigkeit der Verwaltung statt externer Gäste für Einwohnerfragen, während Ratsfrau Woltmann den Verlust des Nachfragerechts bei Verlegung auf TOP 7 bemängelte."
+     "satz": "Ratsherr Baak betonte die Zuständigkeit der Verwaltung statt externer Gäste für Einwohnerfragen, während Ratsfrau Woltmann den Verlust des Nachfragerechts bei Verlegung auf TOP 7 bemängelte.",
+     "seite": 4
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Ratsfrau Finke kritisierte, dass durch die Beantwortung der Fragen erst unter Tagesordnungspunkt 7 Nachfragen des Einwohners verhindert würden."
+     "satz": "Ratsfrau Finke kritisierte, dass durch die Beantwortung der Fragen erst unter Tagesordnungspunkt 7 Nachfragen des Einwohners verhindert würden.",
+     "seite": 4
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Ratsherr Harms regte eine schriftliche Beantwortung mit externer Expertise an; Ausschussvorsitzende Eilers-Dörfler kündigte die Behandlung unter TOP 7 an."
+     "satz": "Ratsherr Harms regte eine schriftliche Beantwortung mit externer Expertise an; Ausschussvorsitzende Eilers-Dörfler kündigte die Behandlung unter TOP 7 an.",
+     "seite": 5
     },
     {
      "fraktion": "BSW",
-     "satz": "Ratsherr Höpken stellte klar, die Verwaltung sei zur mündlichen oder schriftlichen Beantwortung verpflichtet."
+     "satz": "Ratsherr Höpken stellte klar, die Verwaltung sei zur mündlichen oder schriftlichen Beantwortung verpflichtet.",
+     "seite": 5
     },
     {
      "fraktion": "Verwaltung",
@@ -4642,11 +4678,13 @@
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Ratsherr Sander forderte eine Übersicht aktivierungspflichtiger Leistungen, verwies auf beihilferechtliche Grenzen und kritisierte eine Kontrolle der Gutachter durch nicht fachkundige Ratsmitglieder."
+     "satz": "Ratsherr Sander forderte eine Übersicht aktivierungspflichtiger Leistungen, verwies auf beihilferechtliche Grenzen und kritisierte eine Kontrolle der Gutachter durch nicht fachkundige Ratsmitglieder.",
+     "seite": 6
     },
     {
      "fraktion": "CDU",
-     "satz": "Ratsherr Baak verwies auf den öffentlich vorliegenden Wirtschaftsplan mit Zuschüssen und Mieteinnahmen sowie auf zusätzliche Erlöse etwa aus Shop und Veranstaltungen."
+     "satz": "Ratsherr Baak verwies auf den öffentlich vorliegenden Wirtschaftsplan mit Zuschüssen und Mieteinnahmen sowie auf zusätzliche Erlöse etwa aus Shop und Veranstaltungen.",
+     "seite": 4
     },
     {
      "fraktion": "SPD",
@@ -4698,7 +4736,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Ratsherr Ellberg lehnte den Antrag ab, weil ein breiter Grundsatzbeschluss vorliege, kein Bürgerbegehren initiiert worden sei und ein Sperrvermerk vergaberechtliche Risiken berge."
+     "satz": "Ratsherr Ellberg lehnte den Antrag ab, weil ein breiter Grundsatzbeschluss vorliege, kein Bürgerbegehren initiiert worden sei und ein Sperrvermerk vergaberechtliche Risiken berge.",
+     "seite": 21
     },
     {
      "fraktion": "CDU",
@@ -4750,7 +4789,8 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion kritisierte den Verzicht auf eine Bürgerbefragung, forderte angesichts künftiger Haushaltsdefizite zumindest eine Prüfung der Alleinfinanzierung des Stadions und lehnte den Haushalt ab."
+     "satz": "Die Fraktion kritisierte den Verzicht auf eine Bürgerbefragung, forderte angesichts künftiger Haushaltsdefizite zumindest eine Prüfung der Alleinfinanzierung des Stadions und lehnte den Haushalt ab.",
+     "seite": 14
     },
     {
      "fraktion": "SPD",
@@ -4758,15 +4798,18 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Ratsherr Baak warnte davor, den Stadionneubau zu verhindern, und Ratsherr Klaukien verwies gegen die Befragungsforderung auf die versäumte Möglichkeit eines Bürgerbegehrens."
+     "satz": "Ratsherr Baak warnte davor, den Stadionneubau zu verhindern, und Ratsherr Klaukien verwies gegen die Befragungsforderung auf die versäumte Möglichkeit eines Bürgerbegehrens.",
+     "seite": 11
     },
     {
      "fraktion": "BSW",
-     "satz": "Ratsherr Höpken und Ratsherr Dr. Onken lehnten die Kopplung des Haushalts an eine Einwohnerbefragung ab und bestritten einen Zusammenhang zwischen den Kürzungen und dem Stadionbau."
+     "satz": "Ratsherr Höpken und Ratsherr Dr. Onken lehnten die Kopplung des Haushalts an eine Einwohnerbefragung ab und bestritten einen Zusammenhang zwischen den Kürzungen und dem Stadionbau.",
+     "seite": 12
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Ratsfrau Finke kritisierte die Einplanung von Rücklagen für das Stadion zulasten sozialer Leistungen, und Ratsherr Sander beklagte unkontrollierte Leuchtturmprojekte und Bürgschaften."
+     "satz": "Ratsfrau Finke kritisierte die Einplanung von Rücklagen für das Stadion zulasten sozialer Leistungen, und Ratsherr Sander beklagte unkontrollierte Leuchtturmprojekte und Bürgschaften.",
+     "seite": 13
     },
     {
      "fraktion": "Volt",
@@ -4796,7 +4839,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Ratsherr Niederstein verteidigte die Stadionablehnung, und Ratsherr Bernhardt lehnte eine 100-prozentige Steuerfinanzierung angesichts eines von ihm bezifferten Defizits von 453 Mio. € und fehlender Großsponsoren ab."
+     "satz": "Ratsherr Niederstein verteidigte die Stadionablehnung, und Ratsherr Bernhardt lehnte eine 100-prozentige Steuerfinanzierung angesichts eines von ihm bezifferten Defizits von 453 Mio. € und fehlender Großsponsoren ab.",
+     "seite": 5
     },
     {
      "fraktion": "Verwaltung",
@@ -4804,19 +4848,23 @@
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Ratsfrau Finke lehnte ein steuerfinanziertes Stadion ab, bezeichnete die Baukosten als bloße Annahmen und sah durch den schnellen Aufstellungsbeschluss einen Bürgerentscheid verhindert."
+     "satz": "Ratsfrau Finke lehnte ein steuerfinanziertes Stadion ab, bezeichnete die Baukosten als bloße Annahmen und sah durch den schnellen Aufstellungsbeschluss einen Bürgerentscheid verhindert.",
+     "seite": 5
     },
     {
      "fraktion": "BSW",
-     "satz": "Ratsherr Dr. Onken verwies auf den Grundsatzbeschluss, warf Bündnis 90/Die Grünen Profilierung vor und erinnerte an die Möglichkeit eines Bürgerbegehrens."
+     "satz": "Ratsherr Dr. Onken verwies auf den Grundsatzbeschluss, warf Bündnis 90/Die Grünen Profilierung vor und erinnerte an die Möglichkeit eines Bürgerbegehrens.",
+     "seite": 6
     },
     {
      "fraktion": "CDU",
-     "satz": "Ratsherr Baak hielt die Stadionfinanzierung wie bei den Weser-Ems-Hallen für zumutbar und bezeichnete eine unverbindliche Einwohnerbefragung als Wahlkampfprofilierung."
+     "satz": "Ratsherr Baak hielt die Stadionfinanzierung wie bei den Weser-Ems-Hallen für zumutbar und bezeichnete eine unverbindliche Einwohnerbefragung als Wahlkampfprofilierung.",
+     "seite": 6
     },
     {
      "fraktion": "AfD",
-     "satz": "Ratsherr Paul befürwortete die fundierte Entscheidung für das Stadion und merkte an, Gegner hätten Unterschriften für ein Bürgerbegehren sammeln müssen."
+     "satz": "Ratsherr Paul befürwortete die fundierte Entscheidung für das Stadion und merkte an, Gegner hätten Unterschriften für ein Bürgerbegehren sammeln müssen.",
+     "seite": 6
     }
    ],
    "ergebnis": ""
@@ -4912,7 +4960,8 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Ratsherr Bernhardt erklärte den Stadionneubau in der geplanten Form für nicht tragbar, kündigte konkrete Einsparungsvorschläge an und forderte ein besseres Controlling."
+     "satz": "Ratsherr Bernhardt erklärte den Stadionneubau in der geplanten Form für nicht tragbar, kündigte konkrete Einsparungsvorschläge an und forderte ein besseres Controlling.",
+     "seite": 9
     }
    ],
    "ergebnis": ""
@@ -4938,7 +4987,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Stellte klar, die Änderung betreffe gemeinnützige Vereine der Gruppe B und verändere die Stellung des VfB nicht; höhere Kosten träfen letztlich das Publikum über Ticketpreise."
+     "satz": "Stellte klar, die Änderung betreffe gemeinnützige Vereine der Gruppe B und verändere die Stellung des VfB nicht; höhere Kosten träfen letztlich das Publikum über Ticketpreise.",
+     "seite": 23
     }
    ],
    "ergebnis": "angenommen, mehrheitlich bei zwei Gegenstimmen"
@@ -5008,11 +5058,13 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Ratsfrau Schilling bat um Erläuterung der Kostenaktivierung, und Ratsherr Bernhardt erklärte, die ausgebliebene Sofortantwort beeinträchtige sein Vertrauen in Verwaltung und Geschäftsführung."
+     "satz": "Ratsfrau Schilling bat um Erläuterung der Kostenaktivierung, und Ratsherr Bernhardt erklärte, die ausgebliebene Sofortantwort beeinträchtige sein Vertrauen in Verwaltung und Geschäftsführung.",
+     "seite": 7
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Ratsherr Sander bemängelte, dass zur Aktivierung der Planungskosten keine konkrete Auskunft gegeben werden könne."
+     "satz": "Ratsherr Sander bemängelte, dass zur Aktivierung der Planungskosten keine konkrete Auskunft gegeben werden könne.",
+     "seite": 7
     },
     {
      "fraktion": "Verwaltung",
@@ -5024,11 +5076,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Ratsfrau Conty verwies darauf, dass im Vermögensplan des Wirtschaftsplans 2026 bereits entsprechende Beträge enthalten seien."
+     "satz": "Ratsfrau Conty verwies darauf, dass im Vermögensplan des Wirtschaftsplans 2026 bereits entsprechende Beträge enthalten seien.",
+     "seite": 7
     },
     {
      "fraktion": "BSW",
-     "satz": "Ratsherr Höpken merkte an, dass die schriftliche Beantwortung von Fragen dem üblichen Vorgehen entspreche."
+     "satz": "Ratsherr Höpken merkte an, dass die schriftliche Beantwortung von Fragen dem üblichen Vorgehen entspreche.",
+     "seite": 7
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -5050,7 +5104,8 @@
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Ratsherr Sander bat um Erklärung eines Widerspruchs zwischen dem Abtrag bestimmter Bodenschichten und einer gleichzeitigen Pfahlgründung."
+     "satz": "Ratsherr Sander bat um Erklärung eines Widerspruchs zwischen dem Abtrag bestimmter Bodenschichten und einer gleichzeitigen Pfahlgründung.",
+     "seite": 10
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
@@ -5098,7 +5153,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Ratsherr Bernhardt widersprach der Erinnerung an stets getrennte Beratungen; Ausschussvorsitzender Beerheide schlug die gemeinsame Behandlung von TOP 5 und TOP 10 vor."
+     "satz": "Ratsherr Bernhardt widersprach der Erinnerung an stets getrennte Beratungen; Ausschussvorsitzender Beerheide schlug die gemeinsame Behandlung von TOP 5 und TOP 10 vor.",
+     "seite": 5
     }
    ],
    "ergebnis": "einstimmig geändert genehmigt"
@@ -5184,11 +5240,13 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Ratsherr Baak warf Ratsherrn Sander vor, Verwaltung und Ratsmitgliedern Misstrauen entgegenzubringen und damit demokratischen Prozessen um Mehrheitsbeschlüsse zu schaden."
+     "satz": "Ratsherr Baak warf Ratsherrn Sander vor, Verwaltung und Ratsmitgliedern Misstrauen entgegenzubringen und damit demokratischen Prozessen um Mehrheitsbeschlüsse zu schaden.",
+     "seite": 7
     },
     {
      "fraktion": "BSW",
-     "satz": "Ratsherr Höpken verwies auf den demokratischen Auftrag des Geschäftsführers und bat um einen höflichen Umgang mit Herrn Orth."
+     "satz": "Ratsherr Höpken verwies auf den demokratischen Auftrag des Geschäftsführers und bat um einen höflichen Umgang mit Herrn Orth.",
+     "seite": 7
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -5214,19 +5272,23 @@
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Ratsherr Sander kritisierte die Herausnahme der Fläche aus dem Masterplan Klima für das Stadion, erfragte Quadratmeterkosten der Entsorgung und bemängelte rein schriftliche Antworten."
+     "satz": "Ratsherr Sander kritisierte die Herausnahme der Fläche aus dem Masterplan Klima für das Stadion, erfragte Quadratmeterkosten der Entsorgung und bemängelte rein schriftliche Antworten.",
+     "seite": 5
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Ratsherr Bernhardt klärte die Identität von Sanierungs- und Stadiongelände, und Ratsfrau Drügemöller sah die Deponiesanierung ausschließlich durch den Stadionneubau veranlasst."
+     "satz": "Ratsherr Bernhardt klärte die Identität von Sanierungs- und Stadiongelände, und Ratsfrau Drügemöller sah die Deponiesanierung ausschließlich durch den Stadionneubau veranlasst.",
+     "seite": 5
     },
     {
      "fraktion": "BSW",
-     "satz": "Ratsherr Höpken hielt schriftliche Antworten wegen der Komplexität der Fragen für angemessen, mahnte die Einhaltung der Geschäftsordnung an und erklärte sich durch die Vorlagen ausreichend informiert."
+     "satz": "Ratsherr Höpken hielt schriftliche Antworten wegen der Komplexität der Fragen für angemessen, mahnte die Einhaltung der Geschäftsordnung an und erklärte sich durch die Vorlagen ausreichend informiert.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Ratsherr Ellberg schloss sich der Geschäftsordnungsbitte an, und Ratsherr Klein bestätigte, sich ausreichend informiert zu fühlen."
+     "satz": "Ratsherr Ellberg schloss sich der Geschäftsordnungsbitte an, und Ratsherr Klein bestätigte, sich ausreichend informiert zu fühlen.",
+     "seite": 6
     }
    ],
    "ergebnis": ""
@@ -5282,7 +5344,8 @@
     },
     {
      "fraktion": "FDP",
-     "satz": "Schloss sich der Kritik an mündlichen Stellungnahmen von Geschäftsführern städtischer Gesellschaften in der Einwohnerfragestunde an."
+     "satz": "Schloss sich der Kritik an mündlichen Stellungnahmen von Geschäftsführern städtischer Gesellschaften in der Einwohnerfragestunde an.",
+     "seite": 5
     }
    ],
    "ergebnis": "beantwortet"
@@ -5330,7 +5393,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Ratsfrau Drügemöller kritisierte eine Risikoübertragung auf den Rat, und Ratsherr Wenzel nannte das Stadion ein Defizitgeschäft mit deutlichen Zusatzkosten für Flächensanierung und Verkehrsinfrastruktur."
+     "satz": "Ratsfrau Drügemöller kritisierte eine Risikoübertragung auf den Rat, und Ratsherr Wenzel nannte das Stadion ein Defizitgeschäft mit deutlichen Zusatzkosten für Flächensanierung und Verkehrsinfrastruktur.",
+     "seite": 8
     },
     {
      "fraktion": "BSW",
@@ -5342,11 +5406,13 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Ratsherr Baak betonte, seine Fraktion befürworte das Stadion, halte aber an der vorgegebenen Gesamtsumme als festgesetzter Grenze fest."
+     "satz": "Ratsherr Baak betonte, seine Fraktion befürworte das Stadion, halte aber an der vorgegebenen Gesamtsumme als festgesetzter Grenze fest.",
+     "seite": 7
     },
     {
      "fraktion": "SPD",
-     "satz": "Ratsherr Prange erklärte, die Baukosten könnten nach Eingang der Totalunternehmerbewerbungen beziffert werden; der Fehlbetrag der Gesellschaft werde den Haushalt belasten und sei im Finanzausschuss erörtert worden."
+     "satz": "Ratsherr Prange erklärte, die Baukosten könnten nach Eingang der Totalunternehmerbewerbungen beziffert werden; der Fehlbetrag der Gesellschaft werde den Haushalt belasten und sei im Finanzausschuss erörtert worden.",
+     "seite": 8
     }
    ],
    "ergebnis": ""
@@ -5364,7 +5430,8 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion bemängelte Klimafestigkeit der Entwässerung, mögliche Lärm- und Veranstaltungskonflikte, Parkplatzknappheit und Verkehrsannahmen am EWE-Areal und lehnte eine reine städtische Stadionfinanzierung ab."
+     "satz": "Die Fraktion bemängelte Klimafestigkeit der Entwässerung, mögliche Lärm- und Veranstaltungskonflikte, Parkplatzknappheit und Verkehrsannahmen am EWE-Areal und lehnte eine reine städtische Stadionfinanzierung ab.",
+     "seite": 12
     },
     {
      "fraktion": "Verwaltung",
@@ -5384,7 +5451,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Ratsfrau Conty bekräftigte die Unterstützung ihrer Fraktion für das Stadion und die Veröffentlichung des Entwurfs angesichts der Bedeutung für den Oldenburger Fußball."
+     "satz": "Ratsfrau Conty bekräftigte die Unterstützung ihrer Fraktion für das Stadion und die Veröffentlichung des Entwurfs angesichts der Bedeutung für den Oldenburger Fußball.",
+     "seite": 12
     }
    ],
    "ergebnis": "mehrheitlich bei vier Gegenstimmen beschlossen"
@@ -5496,23 +5564,28 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Ratsherr Beerheide lehnte eine vollständige Finanzierung aus städtischen Mitteln ab, da der VfB Profifußball spiele und sich beteiligen müsse; seine Fraktion hätte einen Anteil von 50 Prozent mitgetragen."
+     "satz": "Ratsherr Beerheide lehnte eine vollständige Finanzierung aus städtischen Mitteln ab, da der VfB Profifußball spiele und sich beteiligen müsse; seine Fraktion hätte einen Anteil von 50 Prozent mitgetragen.",
+     "seite": 6
     },
     {
      "fraktion": "BSW",
-     "satz": "Ratsherr Adler hielt Sportförderrichtlinien für unanwendbar, da die Stadt selbst baue und vermiete, und betonte, der VfB werde künftig eine höhere Miete zahlen als am Marschweg."
+     "satz": "Ratsherr Adler hielt Sportförderrichtlinien für unanwendbar, da die Stadt selbst baue und vermiete, und betonte, der VfB werde künftig eine höhere Miete zahlen als am Marschweg.",
+     "seite": 6
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Ratsherr Sander bezweifelte die Zuordnung zur Daseinsvorsorge, kritisierte unbekannte Mietvertragsinhalte und nannte die laut bisherigen Kalkulationen auf rund 2 Mio. € jährlich geschätzten Verluste nicht belastbar."
+     "satz": "Ratsherr Sander bezweifelte die Zuordnung zur Daseinsvorsorge, kritisierte unbekannte Mietvertragsinhalte und nannte die laut bisherigen Kalkulationen auf rund 2 Mio. € jährlich geschätzten Verluste nicht belastbar.",
+     "seite": 6
     },
     {
      "fraktion": "SPD",
-     "satz": "Ratsherr Ellberg erklärte, das Stadion sei nie als Projekt der Daseinsvorsorge verstanden worden, sondern als politische Entscheidung für ein städtisches Fußballstadion mit weiteren Nutzungsmöglichkeiten statt einer Multifunktionsarena."
+     "satz": "Ratsherr Ellberg erklärte, das Stadion sei nie als Projekt der Daseinsvorsorge verstanden worden, sondern als politische Entscheidung für ein städtisches Fußballstadion mit weiteren Nutzungsmöglichkeiten statt einer Multifunktionsarena.",
+     "seite": 6
     },
     {
      "fraktion": "FDP",
-     "satz": "Ratsherr Dittrich teilte mit, außer dem VfB Oldenburg seien ihm bislang keine weiteren potenziellen Mieter des neuen Stadions bekannt."
+     "satz": "Ratsherr Dittrich teilte mit, außer dem VfB Oldenburg seien ihm bislang keine weiteren potenziellen Mieter des neuen Stadions bekannt.",
+     "seite": 6
     }
    ],
    "ergebnis": ""
@@ -5640,15 +5713,18 @@
     },
     {
      "fraktion": "FDP",
-     "satz": "Ratsherr Dittrich fragte nach einem faunistischen Gutachten sowie nach Ablagerungstiefe, Grundwassergefährdung und Monitoring."
+     "satz": "Ratsherr Dittrich fragte nach einem faunistischen Gutachten sowie nach Ablagerungstiefe, Grundwassergefährdung und Monitoring.",
+     "seite": 5
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Ratsherr van Ellen betonte den Stellenwert der Einwohnerfragestunde und bat darum, mögliche weitere Kosten der Entwässerung schon vor Baubeginn zu berücksichtigen."
+     "satz": "Ratsherr van Ellen betonte den Stellenwert der Einwohnerfragestunde und bat darum, mögliche weitere Kosten der Entwässerung schon vor Baubeginn zu berücksichtigen.",
+     "seite": 8
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Ratsfrau Finke bat um eine fachliche Einschätzung der beratenden Ausschussmitglieder."
+     "satz": "Ratsfrau Finke bat um eine fachliche Einschätzung der beratenden Ausschussmitglieder.",
+     "seite": 5
     }
    ],
    "ergebnis": ""
@@ -5762,7 +5838,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Ratsherr Dr. Rohe hinterfragte die Haltbarkeit des Eröffnungstermins 2027 und wollte wissen, ob mit den eingetretenen Verzögerungen zu rechnen gewesen sei."
+     "satz": "Ratsherr Dr. Rohe hinterfragte die Haltbarkeit des Eröffnungstermins 2027 und wollte wissen, ob mit den eingetretenen Verzögerungen zu rechnen gewesen sei.",
+     "seite": 5
     },
     {
      "fraktion": "Verwaltung",
@@ -5796,15 +5873,18 @@
     },
     {
      "fraktion": "BSW",
-     "satz": "Ratsherr Höpken betonte, einzelne Einwohnerfragen arbeiteten mit falschen Fakten und Behauptungen, weshalb eine vorherige Prüfung und schriftliche Antwort angemessen sei."
+     "satz": "Ratsherr Höpken betonte, einzelne Einwohnerfragen arbeiteten mit falschen Fakten und Behauptungen, weshalb eine vorherige Prüfung und schriftliche Antwort angemessen sei.",
+     "seite": 4
     },
     {
      "fraktion": "SPD",
-     "satz": "Ratsherr Freymuth stimmte der Notwendigkeit detaillierter schriftlicher Antworten bei komplexen Fragen zu, und Ratsherr Ellberg mahnte die Einhaltung der Geschäftsordnung an."
+     "satz": "Ratsherr Freymuth stimmte der Notwendigkeit detaillierter schriftlicher Antworten bei komplexen Fragen zu, und Ratsherr Ellberg mahnte die Einhaltung der Geschäftsordnung an.",
+     "seite": 4
     },
     {
      "fraktion": "CDU",
-     "satz": "Ratsherr Baak warf Einwohner Brümann vor, Oberbürgermeister Krogmann unsachlich Bestechlichkeit zu unterstellen."
+     "satz": "Ratsherr Baak warf Einwohner Brümann vor, Oberbürgermeister Krogmann unsachlich Bestechlichkeit zu unterstellen.",
+     "seite": 4
     }
    ],
    "ergebnis": ""
@@ -5860,7 +5940,8 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Verlas den Ratsbeschluss vom Oktober 2024 zur informellen Vorabstimmung und betonte, wiederholte Nachfragen seien wegen begrenzter Fachkunde im Ausschuss verständlich."
+     "satz": "Verlas den Ratsbeschluss vom Oktober 2024 zur informellen Vorabstimmung und betonte, wiederholte Nachfragen seien wegen begrenzter Fachkunde im Ausschuss verständlich.",
+     "seite": 7
     },
     {
      "fraktion": "Verwaltung",
@@ -5868,15 +5949,18 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Erläuterte, dass die Abstimmung mit der Europäischen Union nicht direkt durch die Stadt Oldenburg, sondern stets über den Bund erfolge."
+     "satz": "Erläuterte, dass die Abstimmung mit der Europäischen Union nicht direkt durch die Stadt Oldenburg, sondern stets über den Bund erfolge.",
+     "seite": 7
     },
     {
      "fraktion": "BSW",
-     "satz": "Bestätigte, laut Ratsbeschluss erfolge die Abstimmung mit der Europäischen Kommission durch die zuständigen Stellen des Bundes."
+     "satz": "Bestätigte, laut Ratsbeschluss erfolge die Abstimmung mit der Europäischen Kommission durch die zuständigen Stellen des Bundes.",
+     "seite": 7
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Kritisierte die Vorabstimmung, da abschließend nur die beihilferechtliche Beurteilung der Europäischen Kommission maßgeblich sei."
+     "satz": "Kritisierte die Vorabstimmung, da abschließend nur die beihilferechtliche Beurteilung der Europäischen Kommission maßgeblich sei.",
+     "seite": 8
     }
    ],
    "ergebnis": "beantwortet"
@@ -5910,11 +5994,13 @@
     },
     {
      "fraktion": "BSW",
-     "satz": "Ratsherr Höpken bezeichnete wiederholte Nachfragen und Kreuzverhöre angesichts des bereits gefassten Ratsbeschlusses als unangebracht."
+     "satz": "Ratsherr Höpken bezeichnete wiederholte Nachfragen und Kreuzverhöre angesichts des bereits gefassten Ratsbeschlusses als unangebracht.",
+     "seite": 4
     },
     {
      "fraktion": "CDU",
-     "satz": "Ratsherr Baak berichtete, die Vorjahresbilanz des VfB Oldenburg solle demnächst im Bundesanzeiger veröffentlicht werden."
+     "satz": "Ratsherr Baak berichtete, die Vorjahresbilanz des VfB Oldenburg solle demnächst im Bundesanzeiger veröffentlicht werden.",
+     "seite": 4
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -5936,7 +6022,8 @@
     },
     {
      "fraktion": "BSW",
-     "satz": "Ratsherr Adler sprach sich für das Fanprojekt aus und betonte, die Initiative müsse akzeptieren, dass der Stadionbau bereits in der Planung sei."
+     "satz": "Ratsherr Adler sprach sich für das Fanprojekt aus und betonte, die Initiative müsse akzeptieren, dass der Stadionbau bereits in der Planung sei.",
+     "seite": 5
     },
     {
      "fraktion": "Stadtjugendpfleger",
@@ -5958,7 +6045,8 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Ratsfrau Schilling erkundigte sich nach der Möglichkeit zur Annahme von Spenden."
+     "satz": "Ratsfrau Schilling erkundigte sich nach der Möglichkeit zur Annahme von Spenden.",
+     "seite": 7
     },
     {
      "fraktion": "CDU",
@@ -5966,7 +6054,8 @@
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Ratsherr Sander schlug vor, dass der VfB Oldenburg Gelder zur unterstützenden Finanzierung des Stadionneubaus einnehmen und bereitstellen könne."
+     "satz": "Ratsherr Sander schlug vor, dass der VfB Oldenburg Gelder zur unterstützenden Finanzierung des Stadionneubaus einnehmen und bereitstellen könne.",
+     "seite": 7
     },
     {
      "fraktion": "Verwaltung",
@@ -5996,19 +6085,23 @@
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Der Ratsherr kritisierte den Stadionneubau, forderte angesichts des niedrigeren Grundstückswerts eine Neukalkulation sowie eine Berichtsvorlage zu finanziellen Auswirkungen und fragte nach schriftlicher Dokumentation der Landesgespräche."
+     "satz": "Der Ratsherr kritisierte den Stadionneubau, forderte angesichts des niedrigeren Grundstückswerts eine Neukalkulation sowie eine Berichtsvorlage zu finanziellen Auswirkungen und fragte nach schriftlicher Dokumentation der Landesgespräche.",
+     "seite": 6
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion fragte nach den Auswirkungen des geringeren Grundstücksverkehrswerts für die Stadt Oldenburg."
+     "satz": "Die Fraktion fragte nach den Auswirkungen des geringeren Grundstücksverkehrswerts für die Stadt Oldenburg.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion betonte, die beihilferechtlich zulässige Höchstgrenze von laut Ratsfrau Conty 33 Mio. € müsse nicht vollständig ausgeschöpft werden."
+     "satz": "Die Fraktion betonte, die beihilferechtlich zulässige Höchstgrenze von laut Ratsfrau Conty 33 Mio. € müsse nicht vollständig ausgeschöpft werden.",
+     "seite": 6
     },
     {
      "fraktion": "FDP",
-     "satz": "Die Fraktion dankte für die umfangreichen Ausführungen und hielt die Gründe für die Wertabweichung für nachvollziehbar."
+     "satz": "Die Fraktion dankte für die umfangreichen Ausführungen und hielt die Gründe für die Wertabweichung für nachvollziehbar.",
+     "seite": 6
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -6030,15 +6123,18 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Fragte, wer das Nutzungsentgelt für das Marschwegstadion erhalte und ob Werbung für alkoholische Getränke bereits problematisiert worden sei."
+     "satz": "Fragte, wer das Nutzungsentgelt für das Marschwegstadion erhalte und ob Werbung für alkoholische Getränke bereits problematisiert worden sei.",
+     "seite": 4
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Beanstandete die dauerhafte Bandenwerbung im Stadion auch während des Schul- und Freizeitsports und forderte eine genauere Prüfung durch die Verwaltung."
+     "satz": "Beanstandete die dauerhafte Bandenwerbung im Stadion auch während des Schul- und Freizeitsports und forderte eine genauere Prüfung durch die Verwaltung.",
+     "seite": 4
     },
     {
      "fraktion": "BSW",
-     "satz": "Kritisierte die Verbreitung der falschen Behauptung, Mitarbeitende der BBGO hätten Freikarten erhalten."
+     "satz": "Kritisierte die Verbreitung der falschen Behauptung, Mitarbeitende der BBGO hätten Freikarten erhalten.",
+     "seite": 4
     }
    ],
    "ergebnis": "beantwortet"
@@ -6086,11 +6182,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion hob hervor, beim Stadion gehe es um das Zusammenbringen von Menschen und die Attraktivität Oldenburgs."
+     "satz": "Die Fraktion hob hervor, beim Stadion gehe es um das Zusammenbringen von Menschen und die Attraktivität Oldenburgs.",
+     "seite": 24
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion kritisierte den Verzicht auf Zinserträge, verwies auf den Eigenkapitalbedarf anderer Gesellschaften und warnte, knappes Verwaltungspersonal lasse andere Projekte zurückfallen."
+     "satz": "Die Fraktion kritisierte den Verzicht auf Zinserträge, verwies auf den Eigenkapitalbedarf anderer Gesellschaften und warnte, knappes Verwaltungspersonal lasse andere Projekte zurückfallen.",
+     "seite": 24
     },
     {
      "fraktion": "Gruppe für Oldenburg",
@@ -6112,19 +6210,23 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion kündigte an, den Haushalt mit Eigenkapitalstärkung und Planungskosten für das Stadion mitzutragen, hielt verkehrsbegleitende Maßnahmen aber zunächst für aufschiebbar und verwies auf die Totalunternehmervergabe."
+     "satz": "Die Fraktion kündigte an, den Haushalt mit Eigenkapitalstärkung und Planungskosten für das Stadion mitzutragen, hielt verkehrsbegleitende Maßnahmen aber zunächst für aufschiebbar und verwies auf die Totalunternehmervergabe.",
+     "seite": 10
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion merkte an, dass Bündnis 90/Die Grünen den Stadionbau trotz Kritik im Haushalt mittrage, sodass auch künftig mit Unterstützung zu rechnen sei."
+     "satz": "Die Fraktion merkte an, dass Bündnis 90/Die Grünen den Stadionbau trotz Kritik im Haushalt mittrage, sodass auch künftig mit Unterstützung zu rechnen sei.",
+     "seite": 12
     },
     {
      "fraktion": "BSW",
-     "satz": "Die Fraktion bezeichnete die Stadion-Planungsgesellschaft als richtigen Weg zur Wirtschaftsförderung und dankte den Grünen dafür, diese mitzutragen."
+     "satz": "Die Fraktion bezeichnete die Stadion-Planungsgesellschaft als richtigen Weg zur Wirtschaftsförderung und dankte den Grünen dafür, diese mitzutragen.",
+     "seite": 12
     },
     {
      "fraktion": "Gruppe für Oldenburg",
-     "satz": "Die Gruppe kritisierte, dass die CDU Geld für ein Stadion befürworte, eine Wohnungsgesellschaft aber ablehne, und bemängelte den Stadionbeschluss im Oktober kurz vor Bekanntgabe der prekären Haushaltslage."
+     "satz": "Die Gruppe kritisierte, dass die CDU Geld für ein Stadion befürworte, eine Wohnungsgesellschaft aber ablehne, und bemängelte den Stadionbeschluss im Oktober kurz vor Bekanntgabe der prekären Haushaltslage.",
+     "seite": 14
     }
    ],
    "ergebnis": "Haushalt 2025 (Ergebnis- und Finanzhaushalt) mehrheitlich bei 19 Gegenstimmen angenommen"
@@ -6146,11 +6248,13 @@
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Der Ratsherr bemängelte, vom Flutlicht habe bislang nur der VfB Oldenburg profitiert und die in den Vorjahren investierten laut ihm 3,8 Mio. € seien schwerpunktmäßig für den Verein ausgegeben worden."
+     "satz": "Der Ratsherr bemängelte, vom Flutlicht habe bislang nur der VfB Oldenburg profitiert und die in den Vorjahren investierten laut ihm 3,8 Mio. € seien schwerpunktmäßig für den Verein ausgegeben worden.",
+     "seite": 4
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion erinnerte an den politischen Wunsch zur Aufwertung des Stadions, befürwortete die Investitionen gegen einen Investitionsstau und sah die Ertüchtigung des Marschwegstadions als Alternative zum Stadionneubau."
+     "satz": "Die Fraktion erinnerte an den politischen Wunsch zur Aufwertung des Stadions, befürwortete die Investitionen gegen einen Investitionsstau und sah die Ertüchtigung des Marschwegstadions als Alternative zum Stadionneubau.",
+     "seite": 5
     }
    ],
    "ergebnis": ""
@@ -6220,27 +6324,33 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion hielt die Fragen zunächst für zu fachspezifisch für eine mündliche Stellungnahme und forderte eine intensivere Auseinandersetzung mit den Folgen, falls die Kalkulationen nicht hielten."
+     "satz": "Die Fraktion hielt die Fragen zunächst für zu fachspezifisch für eine mündliche Stellungnahme und forderte eine intensivere Auseinandersetzung mit den Folgen, falls die Kalkulationen nicht hielten.",
+     "seite": 5
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Gruppe vertraute dem Rechtsgutachten und ging nicht davon aus, dass der laut Ratsherr Dr. Rohe geltende Schwellenwert von 2,2 Mio. € überschritten werde."
+     "satz": "Die Gruppe vertraute dem Rechtsgutachten und ging nicht davon aus, dass der laut Ratsherr Dr. Rohe geltende Schwellenwert von 2,2 Mio. € überschritten werde.",
+     "seite": 5
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Der Ratsherr kritisierte die Kalkulationen als laut Gutachten knapp bemessen und erklärte, bei einer Insolvenz der Stadiongesellschaft müsse die Stadt Oldenburg Kosten und Lasten tragen."
+     "satz": "Der Ratsherr kritisierte die Kalkulationen als laut Gutachten knapp bemessen und erklärte, bei einer Insolvenz der Stadiongesellschaft müsse die Stadt Oldenburg Kosten und Lasten tragen.",
+     "seite": 5
     },
     {
      "fraktion": "BSW",
-     "satz": "Die Fraktion schloss sich den schriftlichen Antworten der Verwaltung an."
+     "satz": "Die Fraktion schloss sich den schriftlichen Antworten der Verwaltung an.",
+     "seite": 5
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion wies auf die Überschreitung der Redezeit von Ratsherrn Sander hin."
+     "satz": "Die Fraktion wies auf die Überschreitung der Redezeit von Ratsherrn Sander hin.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion verließ sich auf die Expertise von Kapellmann und Partner, hielt Schwellenwertüberschreitungen für unwahrscheinlich und sah bei einer etwaigen Insolvenz die Möglichkeit einer Neugründung."
+     "satz": "Die Fraktion verließ sich auf die Expertise von Kapellmann und Partner, hielt Schwellenwertüberschreitungen für unwahrscheinlich und sah bei einer etwaigen Insolvenz die Möglichkeit einer Neugründung.",
+     "seite": 5
     }
    ],
    "ergebnis": ""
@@ -6258,11 +6368,13 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion beanstandete, dass verkehrsbegleitende Maßnahmen zum Stadion schneller umgesetzt und veranschlagt würden als andere Stadtentwicklungsprojekte."
+     "satz": "Die Fraktion beanstandete, dass verkehrsbegleitende Maßnahmen zum Stadion schneller umgesetzt und veranschlagt würden als andere Stadtentwicklungsprojekte.",
+     "seite": 8
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Die Ratsfrau fragte, welche konkreten verkehrlichen Maßnahmen rund um das geplante Stadion vorgesehen seien."
+     "satz": "Die Ratsfrau fragte, welche konkreten verkehrlichen Maßnahmen rund um das geplante Stadion vorgesehen seien.",
+     "seite": 8
     },
     {
      "fraktion": "Verwaltung",
@@ -6270,7 +6382,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion betonte, die Lichtsignalanlage müsse unabhängig vom Stadionneubau auch für Besucherinnen und Besucher der EWE-Baskets angepasst werden."
+     "satz": "Die Fraktion betonte, die Lichtsignalanlage müsse unabhängig vom Stadionneubau auch für Besucherinnen und Besucher der EWE-Baskets angepasst werden.",
+     "seite": 8
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -6292,7 +6405,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion verwies auf die Kostendeckelung aus dem Oktoberbeschluss, bezeichnete negative Prognosen als zu vage und riet, die Zinsentwicklung abzuwarten."
+     "satz": "Die Fraktion verwies auf die Kostendeckelung aus dem Oktoberbeschluss, bezeichnete negative Prognosen als zu vage und riet, die Zinsentwicklung abzuwarten.",
+     "seite": 6
     },
     {
      "fraktion": "Verwaltung",
@@ -6318,15 +6432,18 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion fragte nach Auswirkungen des Wegfalls eines zinslosen Kredits von laut Ratsfrau Drügemöller 10 Mio. € auf Zinsen und Kalkulationen und sah Befürworter in der Pflicht zur Beantwortung."
+     "satz": "Die Fraktion fragte nach Auswirkungen des Wegfalls eines zinslosen Kredits von laut Ratsfrau Drügemöller 10 Mio. € auf Zinsen und Kalkulationen und sah Befürworter in der Pflicht zur Beantwortung.",
+     "seite": 5
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion betonte, dass der Rat bei Änderungen des Finanzierungsplans informiert werden müsse und anfallende Überschüsse den städtischen Zuschuss minderten."
+     "satz": "Die Fraktion betonte, dass der Rat bei Änderungen des Finanzierungsplans informiert werden müsse und anfallende Überschüsse den städtischen Zuschuss minderten.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion hielt die eingereichten betriebswirtschaftlichen Fragen für zu kurzfristig und komplex für eine mündliche Antwort in der Sitzung."
+     "satz": "Die Fraktion hielt die eingereichten betriebswirtschaftlichen Fragen für zu kurzfristig und komplex für eine mündliche Antwort in der Sitzung.",
+     "seite": 5
     }
    ],
    "ergebnis": ""
@@ -6344,7 +6461,8 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion beantragte Verweisung an den Finanzausschuss und ein sofortiges Notifizierungsverfahren statt einer AGVO-Meldung, verwies auf schwindende Rücklagen und das Defizit im Haushaltsentwurf 2025 und lehnte eine hundertprozentige Finanzierung ab."
+     "satz": "Die Fraktion beantragte Verweisung an den Finanzausschuss und ein sofortiges Notifizierungsverfahren statt einer AGVO-Meldung, verwies auf schwindende Rücklagen und das Defizit im Haushaltsentwurf 2025 und lehnte eine hundertprozentige Finanzierung ab.",
+     "seite": 10
     },
     {
      "fraktion": "SPD",
@@ -6352,27 +6470,33 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion sah ihre offenen Fragen zum Eigenkapitaleinsatz nach einem Gespräch mit der Verwaltung geklärt, brachte einen Änderungsantrag zum Ablehnungsrecht bei Überschreitung von 50,4 Mio. € ein und stimmte gegen eine Vertagung."
+     "satz": "Die Fraktion sah ihre offenen Fragen zum Eigenkapitaleinsatz nach einem Gespräch mit der Verwaltung geklärt, brachte einen Änderungsantrag zum Ablehnungsrecht bei Überschreitung von 50,4 Mio. € ein und stimmte gegen eine Vertagung.",
+     "seite": 8
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Gruppe lehnte eine Verweisung ab, verwies auf die Vorgabe der Kommunalaufsicht zum Eigenkapital und befürwortete die Vorlage inklusive Inklusions- und Zukunftswirkung."
+     "satz": "Die Gruppe lehnte eine Verweisung ab, verwies auf die Vorgabe der Kommunalaufsicht zum Eigenkapital und befürwortete die Vorlage inklusive Inklusions- und Zukunftswirkung.",
+     "seite": 8
     },
     {
      "fraktion": "Fraktion Bündnis Vernunft und Gerechtigkeit Oldenburg",
-     "satz": "Die Fraktion betonte, die Grundsatzentscheidung sei bereits getroffen, der Eigenkapitalzuschuss spare Zinsen, helfe die Beihilfegrenze einzuhalten, und eine Beschwerde bei der Kommunalaufsicht habe keine aufschiebende Wirkung."
+     "satz": "Die Fraktion betonte, die Grundsatzentscheidung sei bereits getroffen, der Eigenkapitalzuschuss spare Zinsen, helfe die Beihilfegrenze einzuhalten, und eine Beschwerde bei der Kommunalaufsicht habe keine aufschiebende Wirkung.",
+     "seite": 9
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Die Ratsfrau unterstützte Verweisung und direktes Notifizierungsverfahren, kritisierte fehlendes Tempo bei Schulen sowie drohende Kostensteigerungen und beantragte wegen einer Beschwerde bei der Kommunalaufsicht Vertagung."
+     "satz": "Die Ratsfrau unterstützte Verweisung und direktes Notifizierungsverfahren, kritisierte fehlendes Tempo bei Schulen sowie drohende Kostensteigerungen und beantragte wegen einer Beschwerde bei der Kommunalaufsicht Vertagung.",
+     "seite": 11
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Der Ratsherr kritisierte vorenthaltene Informationen und das Ausbleiben der im April beschlossenen Notifizierung und sah den CDU-Antrag als Einladung für zehn Prozent Kostensteigerungen."
+     "satz": "Der Ratsherr kritisierte vorenthaltene Informationen und das Ausbleiben der im April beschlossenen Notifizierung und sah den CDU-Antrag als Einladung für zehn Prozent Kostensteigerungen.",
+     "seite": 9
     },
     {
      "fraktion": "AfD",
-     "satz": "Die Fraktion lehnte eine Verzögerung ab, da sie Baukosten nicht senke, unterstützte den CDU-Änderungsantrag und stimmte für den Stadionneubau."
+     "satz": "Die Fraktion lehnte eine Verzögerung ab, da sie Baukosten nicht senke, unterstützte den CDU-Änderungsantrag und stimmte für den Stadionneubau.",
+     "seite": 8
     },
     {
      "fraktion": "Verwaltung",
@@ -6398,35 +6522,43 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion lehnte eine hundertprozentige städtische Finanzierung ab, kritisierte fehlende Antworten auf die vorliegenden Fragen und warnte vor einem dauerhaften Zuschussgeschäft."
+     "satz": "Die Fraktion lehnte eine hundertprozentige städtische Finanzierung ab, kritisierte fehlende Antworten auf die vorliegenden Fragen und warnte vor einem dauerhaften Zuschussgeschäft.",
+     "seite": 6
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion bat um fristgerechte Einreichung der Fragen und verwies auf eine Kapitalrückführung sowie auf die Tilgung durch Abschreibungen, zu der die Verwaltung noch näher ausführen werde."
+     "satz": "Die Fraktion bat um fristgerechte Einreichung der Fragen und verwies auf eine Kapitalrückführung sowie auf die Tilgung durch Abschreibungen, zu der die Verwaltung noch näher ausführen werde.",
+     "seite": 5
     },
     {
      "fraktion": "Fraktion Bündnis Vernunft und Gerechtigkeit Oldenburg",
-     "satz": "Die Fraktion hielt Zahlungen nach Bauabschnitten sowie parallele Bauleitplanung für üblich und betonte, das Stadion sichere der Stadt einen bleibenden Wert."
+     "satz": "Die Fraktion hielt Zahlungen nach Bauabschnitten sowie parallele Bauleitplanung für üblich und betonte, das Stadion sichere der Stadt einen bleibenden Wert.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion bezeichnete die Abläufe als üblich, erklärte den Aktiv-Passiv-Tausch bei der Tilgung sowie nicht zahlungswirksame Abschreibungen und verwies auf weitere mögliche Nutzer neben dem VfB Oldenburg."
+     "satz": "Die Fraktion bezeichnete die Abläufe als üblich, erklärte den Aktiv-Passiv-Tausch bei der Tilgung sowie nicht zahlungswirksame Abschreibungen und verwies auf weitere mögliche Nutzer neben dem VfB Oldenburg.",
+     "seite": 6
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Gruppe gab zur Holzbauweise zu bedenken, dass nicht gleichzeitig niedrigste Kosten und maximale ökologische Standards gefordert werden könnten."
+     "satz": "Die Gruppe gab zur Holzbauweise zu bedenken, dass nicht gleichzeitig niedrigste Kosten und maximale ökologische Standards gefordert werden könnten.",
+     "seite": 6
     },
     {
      "fraktion": "AfD",
-     "satz": "Die Fraktion stufte Klimaeinsparungen beim Stadion weltweit als gering ein und verwies auf laut Ratsherr Paul jährlich bis zu 50 Mio. € für freiwillige Leistungen."
+     "satz": "Die Fraktion stufte Klimaeinsparungen beim Stadion weltweit als gering ein und verwies darauf, dass die Stadt jährlich bis zu 50 Mio. € für freiwillige Leistungen ausgebe.",
+     "seite": 6
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Der Ratsherr kritisierte Rückerstattungen durch eine defizitäre Gesellschaft, fehlende Aussagen zu Tilgung und Multifunktion, einen fehlenden Plan B bei Ausfall des Ankermieters sowie drohende Streichungen bei Sporthallen."
+     "satz": "Der Ratsherr kritisierte Rückerstattungen durch eine defizitäre Gesellschaft, fehlende Aussagen zu Tilgung und Multifunktion, einen fehlenden Plan B bei Ausfall des Ankermieters sowie drohende Streichungen bei Sporthallen.",
+     "seite": 6
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Die Ratsfrau kritisierte den Umgang mit Einwohnenden, sprach dem Stadion einen eigenen Wert für die Stadt ab, sah Liquiditätsverluste durch den Aktiv-Passiv-Tausch und verwies auf fehlende Bilanzen und frühere Mietrückstände des VfB."
+     "satz": "Die Ratsfrau kritisierte den Umgang mit Einwohnenden, sprach dem Stadion einen eigenen Wert für die Stadt ab, sah Liquiditätsverluste durch den Aktiv-Passiv-Tausch und verwies auf fehlende Bilanzen und frühere Mietrückstände des VfB.",
+     "seite": 7
     }
    ],
    "ergebnis": ""
@@ -6572,7 +6704,8 @@
     },
     {
      "fraktion": "AfD",
-     "satz": "Die Fraktion zeigte Verständnis für sorgfältiges Abwägen, sah jedoch keinen Änderungsbedarf am vorliegenden Lösungsvorschlag durch eine Vertagung."
+     "satz": "Die Fraktion zeigte Verständnis für sorgfältiges Abwägen, sah jedoch keinen Änderungsbedarf am vorliegenden Lösungsvorschlag durch eine Vertagung.",
+     "seite": 6
     },
     {
      "fraktion": "Vally Finke (fraktionslos)",
@@ -6624,19 +6757,23 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion hielt das Gutachten für schlüssig, bemängelte nahe an Wertgrenzen liegende Vorabzuschüsse von zwei Mio. €, fragte nach früherer Abstimmung mit der Kommunalaufsicht und beantragte, den Punkt als behandelt zu erklären."
+     "satz": "Die Fraktion hielt das Gutachten für schlüssig, bemängelte nahe an Wertgrenzen liegende Vorabzuschüsse von zwei Mio. €, fragte nach früherer Abstimmung mit der Kommunalaufsicht und beantragte, den Punkt als behandelt zu erklären.",
+     "seite": 7
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion dankte für das Gutachten, fragte nach dem Prüfintervall der Beihilfen und kritisierte, dass genaue Bedingungen des Eigenkapitaleinsatzes beim Aprilbeschluss noch nicht bekannt gewesen seien."
+     "satz": "Die Fraktion dankte für das Gutachten, fragte nach dem Prüfintervall der Beihilfen und kritisierte, dass genaue Bedingungen des Eigenkapitaleinsatzes beim Aprilbeschluss noch nicht bekannt gewesen seien.",
+     "seite": 7
     },
     {
      "fraktion": "Bündnis Vernunft und Gerechtigkeit",
-     "satz": "Die Fraktion begrüßte den Beschlussvorschlag und warb für den Einsatz von Eigenkapital statt einer Verschiebung der Belastung durch Kredite."
+     "satz": "Die Fraktion begrüßte den Beschlussvorschlag und warb für den Einsatz von Eigenkapital statt einer Verschiebung der Belastung durch Kredite.",
+     "seite": 7
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Gruppe fragte nach einer möglichen Anpassung des Grundstückswerts zur Einhaltung der Beihilfe-Wertgrenzen."
+     "satz": "Die Gruppe fragte nach einer möglichen Anpassung des Grundstückswerts zur Einhaltung der Beihilfe-Wertgrenzen.",
+     "seite": 7
     }
    ],
    "ergebnis": "mehrheitlich bei einer Gegenstimme als behandelt erklärt"
@@ -6876,7 +7013,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion fragte nach einem kostenfreien Rücktrittsrecht nach der Planungsphase und kritisierte, dass die inhaltlichen Erörterungen in der Stadiongesellschaft stattfänden und der Finanzausschuss erst nachträglich informiert werde."
+     "satz": "Die Fraktion fragte nach einem kostenfreien Rücktrittsrecht nach der Planungsphase und kritisierte, dass die inhaltlichen Erörterungen in der Stadiongesellschaft stattfänden und der Finanzausschuss erst nachträglich informiert werde.",
+     "seite": 5
     }
    ],
    "ergebnis": ""
@@ -6918,7 +7056,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion forderte Kritiker zur Offenlegung behaupteter abweichender Zahlen auf und bezeichnete die Ausführungen von Ratsfrau Finke als unwahr."
+     "satz": "Die Fraktion forderte Kritiker zur Offenlegung behaupteter abweichender Zahlen auf und bezeichnete die Ausführungen von Ratsfrau Finke als unwahr.",
+     "seite": 10
     }
    ],
    "ergebnis": "Gründung mehrheitlich bei 16 Enthaltungen und zwei Gegenstimmen angenommen; Änderungsantrag von Bündnis 90/Die Grünen mehrheitlich bei 18 Gegenstimmen abgelehnt"
@@ -6952,7 +7091,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion bat darum, den Gesellschaftsvertrag am Handbuch Beteiligungen auszurichten, und beantragte, den Punkt zur Prüfung als behandelt gelten zu lassen."
+     "satz": "Die Fraktion bat darum, den Gesellschaftsvertrag am Handbuch Beteiligungen auszurichten, und beantragte, den Punkt zur Prüfung als behandelt gelten zu lassen.",
+     "seite": 5
     },
     {
      "fraktion": "Verwaltung",
@@ -6978,15 +7118,18 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion wunderte sich über identische Zuschussbeträge gegenüber der 7.500er-Variante und bat darum, in der Vorlage den zugrunde gelegten Spielbetrieb auszuweisen."
+     "satz": "Die Fraktion wunderte sich über identische Zuschussbeträge gegenüber der 7.500er-Variante und bat darum, in der Vorlage den zugrunde gelegten Spielbetrieb auszuweisen.",
+     "seite": 3
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion wies darauf hin, dass sich etwa die Zinssätze bis 2027 noch ändern könnten und genaue Zahlen noch nicht feststünden."
+     "satz": "Die Fraktion wies darauf hin, dass sich etwa die Zinssätze bis 2027 noch ändern könnten und genaue Zahlen noch nicht feststünden.",
+     "seite": 3
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion erklärte, den Zahlen zu vertrauen, die sich laut Vorlage auf die Zeit nach Inbetriebnahme bezögen und daher noch nicht endgültig valide sein könnten."
+     "satz": "Die Fraktion erklärte, den Zahlen zu vertrauen, die sich laut Vorlage auf die Zeit nach Inbetriebnahme bezögen und daher noch nicht endgültig valide sein könnten.",
+     "seite": 3
     }
    ],
    "ergebnis": ""
@@ -7048,11 +7191,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion begrüßte die Variante mit 10.000 Plätzen ohne Parkdeck als sozial- und verkehrspolitisch sinnvoll, erklärte, nur der jährliche Verlustzuschuss belaste den Haushalt, und betonte die verbindende Rolle des Fußballs."
+     "satz": "Die Fraktion begrüßte die Variante mit 10.000 Plätzen ohne Parkdeck als sozial- und verkehrspolitisch sinnvoll, erklärte, nur der jährliche Verlustzuschuss belaste den Haushalt, und betonte die verbindende Rolle des Fußballs.",
+     "seite": 9
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion hob den eingebrachten Änderungsantrag mit einer Berichtspflicht bei 10 Prozent Kostensteigerung sowie das Totalunternehmerverfahren hervor, lehnte ein Zurückgreifen auf Rücklagen ab und betonte die Chancen für Oldenburg."
+     "satz": "Die Fraktion hob den eingebrachten Änderungsantrag mit einer Berichtspflicht bei 10 Prozent Kostensteigerung sowie das Totalunternehmerverfahren hervor, lehnte ein Zurückgreifen auf Rücklagen ab und betonte die Chancen für Oldenburg.",
+     "seite": 9
     },
     {
      "fraktion": "Fraktion Bündnis Vernunft und Gerechtigkeit Oldenburg",
@@ -7060,15 +7205,18 @@
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Gruppe befürwortete den Neubau wegen der guten Verkehrsanbindung und der Identitätsstiftung für die Region, kritisierte jedoch, dass eine klimaambitioniertere Variante von der Verwaltung nicht geprüft worden sei."
+     "satz": "Die Gruppe befürwortete den Neubau wegen der guten Verkehrsanbindung und der Identitätsstiftung für die Region, kritisierte jedoch, dass eine klimaambitioniertere Variante von der Verwaltung nicht geprüft worden sei.",
+     "seite": 9
     },
     {
      "fraktion": "AfD",
-     "satz": "Die Fraktion unterstützte den Neubau als identitäts- und wirtschaftsfördernd und erklärte, angesichts von laut Ratsherr Paul 50 Mio. € jährlichen freiwilligen Leistungen seien keine Kürzungen bei Pflichtaufgaben nötig."
+     "satz": "Die Fraktion unterstützte den Neubau als identitäts- und wirtschaftsfördernd und erklärte, angesichts von laut Ratsherr Paul 50 Mio. € jährlichen freiwilligen Leistungen seien keine Kürzungen bei Pflichtaufgaben nötig.",
+     "seite": 10
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion lehnte eine mehr als 30-prozentige Förderung sowie einen Bau durch eine nichtöffentliche Gesellschaft ab, kritisierte die Klimabilanz, mangelnde Bürgerbeteiligung und fehlende Finanzierungsperspektiven und beantragte Einzelabstimmung."
+     "satz": "Die Fraktion lehnte eine mehr als 30-prozentige Förderung sowie einen Bau durch eine nichtöffentliche Gesellschaft ab, kritisierte die Klimabilanz, mangelnde Bürgerbeteiligung und fehlende Finanzierungsperspektiven und beantragte Einzelabstimmung.",
+     "seite": 12
     },
     {
      "fraktion": "Piratenpartei",
@@ -7094,27 +7242,33 @@
    "positionen": [
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion wies Unterstellungen einer Umverteilung zurück, betonte, Schulen und Kitas erlitten keinen Nachteil, und gab an, Tilgung und Zinsen belasteten den Ergebnishaushalt von laut Ratsherr Ellberg 729 Mio. € jährlich um 0,3 Prozent."
+     "satz": "Die Fraktion wies Unterstellungen einer Umverteilung zurück, betonte, Schulen und Kitas erlitten keinen Nachteil, und gab an, Tilgung und Zinsen belasteten den Ergebnishaushalt von laut Ratsherr Ellberg 729 Mio. € jährlich um 0,3 Prozent.",
+     "seite": 10
     },
     {
      "fraktion": "Fraktion Bündnis Vernunft und Gerechtigkeit Oldenburg",
-     "satz": "Die Fraktion erklärte, es gehe um eine Investition für die Stadt und nicht für einen einzelnen Verein, die Haushaltslage habe sich durch den Überschuss verbessert, und der VfB sowie Sponsoren stünden über die Miete in der Pflicht."
+     "satz": "Die Fraktion erklärte, es gehe um eine Investition für die Stadt und nicht für einen einzelnen Verein, die Haushaltslage habe sich durch den Überschuss verbessert, und der VfB sowie Sponsoren stünden über die Miete in der Pflicht.",
+     "seite": 7
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion erklärte, die Investition sei mit finanz- und wirtschaftspolitischen Grundsätzen vereinbar und hinterlasse künftigen Generationen ein zukunftsfähiges Stadion."
+     "satz": "Die Fraktion erklärte, die Investition sei mit finanz- und wirtschaftspolitischen Grundsätzen vereinbar und hinterlasse künftigen Generationen ein zukunftsfähiges Stadion.",
+     "seite": 7
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Fraktion bekannte sich zu Infrastrukturinvestitionen im Sinne der sozialen Marktwirtschaft, die zum Lebenswert der Stadt beitrügen und finanziell tragbar seien."
+     "satz": "Die Fraktion bekannte sich zu Infrastrukturinvestitionen im Sinne der sozialen Marktwirtschaft, die zum Lebenswert der Stadt beitrügen und finanziell tragbar seien.",
+     "seite": 7
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion wandte ein, das Stadion solle laut Ratsherr Dr. Rohe mit einem städtischen Zuschuss von 30 Prozent gebaut werden, bei einem hohen Anteil an Pflichtaufgaben seien Einsparungen im Falle einer Haushaltssicherung aber schwierig."
+     "satz": "Die Fraktion wandte ein, das Stadion solle laut Ratsherr Dr. Rohe mit einem städtischen Zuschuss von 30 Prozent gebaut werden, bei einem hohen Anteil an Pflichtaufgaben seien Einsparungen im Falle einer Haushaltssicherung aber schwierig.",
+     "seite": 7
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Der Ratsherr warnte vor dem Aufbrauchen der Rücklagen, kritisierte eine Bevorzugung der VfB Oldenburg GmbH gegenüber anderen Vereinen mit laut ihm nur 30 Prozent Förderung sowie eine laut ihm unverhandelte Miete von rund 8.000 € und forderte Eigenkapital des Vereins."
+     "satz": "Der Ratsherr warnte vor dem Aufbrauchen der Rücklagen, kritisierte eine Bevorzugung der VfB Oldenburg GmbH gegenüber anderen Vereinen mit laut ihm nur 30 Prozent Förderung sowie eine laut ihm unverhandelte Miete von rund 8.000 € und forderte Eigenkapital des Vereins.",
+     "seite": 7
     }
    ],
    "ergebnis": ""
@@ -7140,15 +7294,18 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion bezweifelte die Ausschreibungsfähigkeit von Holzbauweise oder CO2-freiem Beton, lehnte die Pionier-Variante wegen geschätzter Mehrkosten von zehn bis 15 Millionen € ab, regte ein Klimabilanz-Display an und verwies zur Präzisierung ihres Änderungsantrags auf den Verwaltungsausschuss."
+     "satz": "Die Fraktion bezweifelte die Ausschreibungsfähigkeit von Holzbauweise oder CO2-freiem Beton, lehnte die Pionier-Variante wegen geschätzter Mehrkosten von zehn bis 15 Millionen € ab, regte ein Klimabilanz-Display an und verwies zur Präzisierung ihres Änderungsantrags auf den Verwaltungsausschuss.",
+     "seite": 9
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion bat um Prüfung von Eisspeichertechnik als Alternative zur Geothermie unter den Parkplätzen, wies auf frühere Verkehrsberatungen hin und betonte, dass dem Totalunternehmer die städtischen Vorgaben gemacht würden, ein Stadionbau aber nicht klimaneutral erfolgen könne."
+     "satz": "Die Fraktion bat um Prüfung von Eisspeichertechnik als Alternative zur Geothermie unter den Parkplätzen, wies auf frühere Verkehrsberatungen hin und betonte, dass dem Totalunternehmer die städtischen Vorgaben gemacht würden, ein Stadionbau aber nicht klimaneutral erfolgen könne.",
+     "seite": 9
     },
     {
      "fraktion": "BSW",
-     "satz": "Die Fraktion sprach sich für die Variante mit 10.000 Plätzen statt 7.500 Plätzen aus, hielt eine Kompensation grauer Energie durch wegfallenden Parksuchverkehr für möglich und verwies beim Schallschutz auf Ausnahmegenehmigungen für Einzelfälle."
+     "satz": "Die Fraktion sprach sich für die Variante mit 10.000 Plätzen statt 7.500 Plätzen aus, hielt eine Kompensation grauer Energie durch wegfallenden Parksuchverkehr für möglich und verwies beim Schallschutz auf Ausnahmegenehmigungen für Einzelfälle.",
+     "seite": 12
     },
     {
      "fraktion": "Fridays for Future Oldenburg",
@@ -7178,11 +7335,13 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion berichtete, der DFB habe sich in Gesprächen kompromisslos gezeigt, habe bei kommunaler Stadionfinanzierung keinen Anreiz zur Änderung seiner Statuten und bat um eine schriftliche Beantwortung der Kostenfragen sowie eine vertiefte Beratung nach einem Neubeschluss."
+     "satz": "Die Fraktion berichtete, der DFB habe sich in Gesprächen kompromisslos gezeigt, habe bei kommunaler Stadionfinanzierung keinen Anreiz zur Änderung seiner Statuten und bat um eine schriftliche Beantwortung der Kostenfragen sowie eine vertiefte Beratung nach einem Neubeschluss.",
+     "seite": 7
     },
     {
      "fraktion": "BSW",
-     "satz": "Die Fraktion führte aus, die Rasenheizung solle Verletzungen verhindern und könne bei milden Wintern entbehrlich werden; zudem sei die Klimabilanz eines neuen Stadions wegen vermiedenen Verkehrs besser als die des Marschwegstadions."
+     "satz": "Die Fraktion führte aus, die Rasenheizung solle Verletzungen verhindern und könne bei milden Wintern entbehrlich werden; zudem sei die Klimabilanz eines neuen Stadions wegen vermiedenen Verkehrs besser als die des Marschwegstadions.",
+     "seite": 7
     }
    ],
    "ergebnis": ""
@@ -7268,23 +7427,28 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion lehnte ein zusätzliches Parkhaus sowie 15.000 Plätze ab, unterstützte Handlungsempfehlungen, Kombiticket und eine Lichtsignalanlage für die Variante mit 10.000 Plätzen und beantragte, den Punkt als behandelt gelten zu lassen."
+     "satz": "Die Fraktion lehnte ein zusätzliches Parkhaus sowie 15.000 Plätze ab, unterstützte Handlungsempfehlungen, Kombiticket und eine Lichtsignalanlage für die Variante mit 10.000 Plätzen und beantragte, den Punkt als behandelt gelten zu lassen.",
+     "seite": 9
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion sah die Kosten eines Parkhauses bereits mitbetrachtet, brachte Parkverbote in Wohngebieten bei Veranstaltungen ins Gespräch, stützte sich auf die veröffentlichten Gutachten und kündigte ihre Entscheidung für den folgenden Montag an."
+     "satz": "Die Fraktion sah die Kosten eines Parkhauses bereits mitbetrachtet, brachte Parkverbote in Wohngebieten bei Veranstaltungen ins Gespräch, stützte sich auf die veröffentlichten Gutachten und kündigte ihre Entscheidung für den folgenden Montag an.",
+     "seite": 5
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion bezweifelte die Pkw-Prognose von 779 Fahrzeugen bei 7.500 Zuschauenden, erwartete häufigere Veranstaltungsüberschneidungen und kritisierte unbeantwortete Fragen zu Knotenpunkten, Busverzögerungen und EWE-Areal."
+     "satz": "Die Fraktion bezweifelte die Pkw-Prognose von 779 Fahrzeugen bei 7.500 Zuschauenden, erwartete häufigere Veranstaltungsüberschneidungen und kritisierte unbeantwortete Fragen zu Knotenpunkten, Busverzögerungen und EWE-Areal.",
+     "seite": 7
     },
     {
      "fraktion": "BSW",
-     "satz": "Die Fraktion sah kein Parkhaus als nötig an, vertraute dem Verkehrsgutachten wegen des nahen ÖPNV-Knotens, befürwortete mehr Eigenkapital statt Kredite und kündigte Zustimmung zum Neubau im Rat am 15. April an."
+     "satz": "Die Fraktion sah kein Parkhaus als nötig an, vertraute dem Verkehrsgutachten wegen des nahen ÖPNV-Knotens, befürwortete mehr Eigenkapital statt Kredite und kündigte Zustimmung zum Neubau im Rat am 15. April an.",
+     "seite": 9
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Fraktion sah die Stellplätze außerhalb des Kramermarktes als ausreichend an, schlug eine Stellplatzsatzung für die Kramermarktzeit vor und bewertete die Verkehrsbelastung an der Maastrichter Straße deutlich geringer als am Marschweg."
+     "satz": "Die Fraktion sah die Stellplätze außerhalb des Kramermarktes als ausreichend an, schlug eine Stellplatzsatzung für die Kramermarktzeit vor und bewertete die Verkehrsbelastung an der Maastrichter Straße deutlich geringer als am Marschweg.",
+     "seite": 9
     },
     {
      "fraktion": "Grundmandat",
@@ -7330,23 +7494,28 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion bezweifelte die Zuschauerprognosen, lehnte den Einsatz städtischer Rücklagen zugunsten bestehender Gesellschaften und der Daseinsvorsorge ab, forderte Detailkosten zu Klimaneutralität und emissionsreduziertem Beton sowie den Verzicht auf weitere Flächenversiegelung für Parkplätze."
+     "satz": "Die Fraktion bezweifelte die Zuschauerprognosen, lehnte den Einsatz städtischer Rücklagen zugunsten bestehender Gesellschaften und der Daseinsvorsorge ab, forderte Detailkosten zu Klimaneutralität und emissionsreduziertem Beton sowie den Verzicht auf weitere Flächenversiegelung für Parkplätze.",
+     "seite": 5
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion hielt die Gutachtengrundlagen für nachvollziehbar und lange Verträge bei Namensrechten für sinnvoll, lehnte jedoch den Rückgriff auf städtische Rücklagen sowie den vierten Beschlusspunkt ab und stimmte dem SPD-Antrag zu."
+     "satz": "Die Fraktion hielt die Gutachtengrundlagen für nachvollziehbar und lange Verträge bei Namensrechten für sinnvoll, lehnte jedoch den Rückgriff auf städtische Rücklagen sowie den vierten Beschlusspunkt ab und stimmte dem SPD-Antrag zu.",
+     "seite": 6
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Fraktion kritisierte fehlende Preisangaben für ökologische Bauweisen, hielt eine Prüfung der Rücklagenfinanzierung aber für vertretbar und konnte nicht nachvollziehen, dass in der Sitzung kein Sachbeschluss gefasst wurde."
+     "satz": "Die Fraktion kritisierte fehlende Preisangaben für ökologische Bauweisen, hielt eine Prüfung der Rücklagenfinanzierung aber für vertretbar und konnte nicht nachvollziehen, dass in der Sitzung kein Sachbeschluss gefasst wurde.",
+     "seite": 6
     },
     {
      "fraktion": "Fraktion Bündnis Vernunft und Gerechtigkeit Oldenburg",
-     "satz": "Die Fraktion verwies auf das Fußballpotenzial in Stadt und Umland, sah den Basisbetrieb als klimaneutral an, hielt ein Restrisiko für vertretbar und betonte die gesellschaftliche Bedeutung der Fußballkultur."
+     "satz": "Die Fraktion verwies auf das Fußballpotenzial in Stadt und Umland, sah den Basisbetrieb als klimaneutral an, hielt ein Restrisiko für vertretbar und betonte die gesellschaftliche Bedeutung der Fußballkultur.",
+     "seite": 7
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion hielt die Gutachten für schlüssig, fragte nach Impulsen für andere Sportarten und beantragte, den Punkt wegen noch offener Beratung zum vierten Beschlusspunkt als behandelt gelten zu lassen, damit Verwaltungsausschuss und Rat abschließend entscheiden."
+     "satz": "Die Fraktion hielt die Gutachten für schlüssig, fragte nach Impulsen für andere Sportarten und beantragte, den Punkt wegen noch offener Beratung zum vierten Beschlusspunkt als behandelt gelten zu lassen, damit Verwaltungsausschuss und Rat abschließend entscheiden.",
+     "seite": 9
     },
     {
      "fraktion": "Stadtsportbund Oldenburg e.V. (SSB)",
@@ -7394,7 +7563,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion erklärte, über eine Notifizierung könne erst mit einem endgültigen Beschluss entschieden werden, und verwies zur Frage aktueller Einnahmen auf den VfB Oldenburg."
+     "satz": "Die Fraktion erklärte, über eine Notifizierung könne erst mit einem endgültigen Beschluss entschieden werden, und verwies zur Frage aktueller Einnahmen auf den VfB Oldenburg.",
+     "seite": 4
     }
    ],
    "ergebnis": ""
@@ -7416,7 +7586,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion hielt einen verlustfreien Betrieb bei vollständiger städtischer Finanzierung für unmöglich, kritisierte die Informationsveranstaltung als Werbeveranstaltung und sorgte sich um Kürzungen bei freiwilligen Klimaschutzmitteln."
+     "satz": "Die Fraktion hielt einen verlustfreien Betrieb bei vollständiger städtischer Finanzierung für unmöglich, kritisierte die Informationsveranstaltung als Werbeveranstaltung und sorgte sich um Kürzungen bei freiwilligen Klimaschutzmitteln.",
+     "seite": 7
     },
     {
      "fraktion": "fraktionslos",
@@ -7424,15 +7595,18 @@
     },
     {
      "fraktion": "Fraktion Bündnis Vernunft und Gerechtigkeit Oldenburg",
-     "satz": "Die Fraktion erklärte das Marschweg-Stadion für nicht mehr sanierbar, sah Vorteile durch Bahnanbindung und bestritt, dass Klimaschädlichkeit oder dauerhafte Verluste bereits belegt seien."
+     "satz": "Die Fraktion erklärte das Marschweg-Stadion für nicht mehr sanierbar, sah Vorteile durch Bahnanbindung und bestritt, dass Klimaschädlichkeit oder dauerhafte Verluste bereits belegt seien.",
+     "seite": 9
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion verwies auf die geplante Live-Übertragung der Stadion-Ausschüsse, lehnte ein Ausspielen gegen Kitas und Schulen ab und machte die Kostenaussage von der Wirtschaftlichkeitsberechnung abhängig."
+     "satz": "Die Fraktion verwies auf die geplante Live-Übertragung der Stadion-Ausschüsse, lehnte ein Ausspielen gegen Kitas und Schulen ab und machte die Kostenaussage von der Wirtschaftlichkeitsberechnung abhängig.",
+     "seite": 8
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Die Fraktion forderte größere Kabinen für Football, warnte vor Doppelkosten durch den Fortbestand des Marschweg-Stadions und hielt den Neubau angesichts von nach ihrer Angabe 50 Mio. € Kosten für klimaschädlich und defizitär."
+     "satz": "Die Fraktion forderte größere Kabinen für Football, warnte vor Doppelkosten durch den Fortbestand des Marschweg-Stadions und hielt den Neubau angesichts von nach ihrer Angabe 50 Mio. € Kosten für klimaschädlich und defizitär.",
+     "seite": 8
     }
    ],
    "ergebnis": ""
@@ -7560,7 +7734,8 @@
     },
     {
      "fraktion": "Fraktion Bündnis Vernunft und Gerechtigkeit Oldenburg",
-     "satz": "Die Fraktion betonte, dass gerade bei großen Entscheidungen Transparenz wichtig sei."
+     "satz": "Die Fraktion betonte, dass gerade bei großen Entscheidungen Transparenz wichtig sei.",
+     "seite": 5
     }
    ],
    "ergebnis": ""
@@ -7582,7 +7757,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion kündigte ihre Zustimmung zum Wirtschaftsplan der Stadionplanungsgesellschaft an."
+     "satz": "Die Fraktion kündigte ihre Zustimmung zum Wirtschaftsplan der Stadionplanungsgesellschaft an.",
+     "seite": 4
     }
    ],
    "ergebnis": ""
@@ -7612,27 +7788,33 @@
     },
     {
      "fraktion": "Fraktion DIE LINKE.",
-     "satz": "Die Fraktion kritisierte die Gegenposition der Grünen nach deren einstimmiger Zustimmung in der Gesellschafterversammlung als widersprüchlich."
+     "satz": "Die Fraktion kritisierte die Gegenposition der Grünen nach deren einstimmiger Zustimmung in der Gesellschafterversammlung als widersprüchlich.",
+     "seite": 15
     },
     {
      "fraktion": "AfD",
-     "satz": "Die Fraktion kritisierte unterschiedliche Maßstäbe im Vergleich zu Kulturprojekten und forderte, die Prüfung der Stadionplanungsgesellschaft ergebnisoffen abzuwarten."
+     "satz": "Die Fraktion kritisierte unterschiedliche Maßstäbe im Vergleich zu Kulturprojekten und forderte, die Prüfung der Stadionplanungsgesellschaft ergebnisoffen abzuwarten.",
+     "seite": 15
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion verwies auf den bestehenden Ratsbeschluss zur Beauftragung von Gutachten, lobte das transparente Vorgehen der Verwaltung und bat darum, die Ergebnisse abzuwarten."
+     "satz": "Die Fraktion verwies auf den bestehenden Ratsbeschluss zur Beauftragung von Gutachten, lobte das transparente Vorgehen der Verwaltung und bat darum, die Ergebnisse abzuwarten.",
+     "seite": 15
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Fraktion hielt das Argument, das Stadion werde nur für Profifußball gebaut, für nicht überzeugend und verwies auf die ebenfalls vom Profisport genutzten Weser-Ems-Hallen."
+     "satz": "Die Fraktion hielt das Argument, das Stadion werde nur für Profifußball gebaut, für nicht überzeugend und verwies auf die ebenfalls vom Profisport genutzten Weser-Ems-Hallen.",
+     "seite": 15
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Die Fraktion kritisierte die bisherigen Kosten sowie fehlende Ergebnisse bis Oktober und November und sah die Kostenentwicklung als nicht tragbar an."
+     "satz": "Die Fraktion kritisierte die bisherigen Kosten sowie fehlende Ergebnisse bis Oktober und November und sah die Kostenentwicklung als nicht tragbar an.",
+     "seite": 16
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion stellte klar, dass es sich bei der Erneuerung der Weser-Ems-Hallen um eine Ausfallbürgschaft handele."
+     "satz": "Die Fraktion stellte klar, dass es sich bei der Erneuerung der Weser-Ems-Hallen um eine Ausfallbürgschaft handele.",
+     "seite": 16
     }
    ],
    "ergebnis": "mehrheitlich bei 17 Gegenstimmen angenommen"
@@ -7670,7 +7852,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion begrüßte die transparente Vorstellung des Betriebs- und Nutzungskonzepts und wies auf zusätzliche Mieteinnahmen sowie Erlöse aus Namensrechten hin."
+     "satz": "Die Fraktion begrüßte die transparente Vorstellung des Betriebs- und Nutzungskonzepts und wies auf zusätzliche Mieteinnahmen sowie Erlöse aus Namensrechten hin.",
+     "seite": 7
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -7692,19 +7875,23 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion betonte, der VfB Oldenburg werde das Stadion als Hauptnutzer nicht pachten, sondern Miete zahlen, und wies das Argument der Erpressbarkeit zurück."
+     "satz": "Die Fraktion betonte, der VfB Oldenburg werde das Stadion als Hauptnutzer nicht pachten, sondern Miete zahlen, und wies das Argument der Erpressbarkeit zurück.",
+     "seite": 5
     },
     {
      "fraktion": "Fraktion DIE LINKE.",
-     "satz": "Die Fraktion erklärte, das Finanzkonzept hänge nicht von der Tabellenlage des VfB ab, bekräftigte ihre Zustimmung zum Stadion und begrüßte weitere Nutzer."
+     "satz": "Die Fraktion erklärte, das Finanzkonzept hänge nicht von der Tabellenlage des VfB ab, bekräftigte ihre Zustimmung zum Stadion und begrüßte weitere Nutzer.",
+     "seite": 5
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion fragte nach dem Grund dafür, dass Zahlen zur ersten Einwohnerfrage nicht mitgeteilt werden konnten."
+     "satz": "Die Fraktion fragte nach dem Grund dafür, dass Zahlen zur ersten Einwohnerfrage nicht mitgeteilt werden konnten.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion schloss sich der Darstellung eines Ankermieters mit angemessener Miete an, verwies auf weitere mitgedachte Nutzungen im Nutzungskonzept und wies eine Erpressbarkeit der Stadt zurück."
+     "satz": "Die Fraktion schloss sich der Darstellung eines Ankermieters mit angemessener Miete an, verwies auf weitere mitgedachte Nutzungen im Nutzungskonzept und wies eine Erpressbarkeit der Stadt zurück.",
+     "seite": 6
     }
    ],
    "ergebnis": ""
@@ -7876,23 +8063,28 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion bestätigte aus der Stadionplanungsgesellschaft, es seien noch keine Aufträge vergeben worden, und drängte angesichts eines von ihr genannten 4-Mio.-€-Defizits in Regensburg auf eine belastbare Schätzung von Bau- und Betriebskosten."
+     "satz": "Die Fraktion bestätigte aus der Stadionplanungsgesellschaft, es seien noch keine Aufträge vergeben worden, und drängte angesichts eines von ihr genannten 4-Mio.-€-Defizits in Regensburg auf eine belastbare Schätzung von Bau- und Betriebskosten.",
+     "seite": 8
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion erklärte, die missverständlichen HOAI-Begriffe hätten Verwirrung gestiftet, die vorbereitenden Gutachten der Stadionplanungsgesellschaft sollten aber als Grundlage für die Herbstentscheidung bei höchster Kostensicherheit dienen."
+     "satz": "Die Fraktion erklärte, die missverständlichen HOAI-Begriffe hätten Verwirrung gestiftet, die vorbereitenden Gutachten der Stadionplanungsgesellschaft sollten aber als Grundlage für die Herbstentscheidung bei höchster Kostensicherheit dienen.",
+     "seite": 9
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Die Fraktion bezweifelte, dass bis Herbst eine Kostenschätzung vorliege, hielt eine Entscheidung im Oktober für zu früh und forderte, zunächst die Haushaltsentwicklung abzuwarten."
+     "satz": "Die Fraktion bezweifelte, dass bis Herbst eine Kostenschätzung vorliege, hielt eine Entscheidung im Oktober für zu früh und forderte, zunächst die Haushaltsentwicklung abzuwarten.",
+     "seite": 9
     },
     {
      "fraktion": "DIE LINKE.",
-     "satz": "Die Fraktion betonte, die Grundsatzentscheidung habe nur weitere Planungen und noch keinen Neubau beschlossen, weshalb für die eigentliche Entscheidung weitere Gutachten nötig seien."
+     "satz": "Die Fraktion betonte, die Grundsatzentscheidung habe nur weitere Planungen und noch keinen Neubau beschlossen, weshalb für die eigentliche Entscheidung weitere Gutachten nötig seien.",
+     "seite": 9
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion machte ihre spätere Entscheidung vor allem von der Höhe des künftigen städtischen Betriebskostenzuschusses abhängig und forderte zu prüfen, ob sich Oldenburg das Stadion leisten könne."
+     "satz": "Die Fraktion machte ihre spätere Entscheidung vor allem von der Höhe des künftigen städtischen Betriebskostenzuschusses abhängig und forderte zu prüfen, ob sich Oldenburg das Stadion leisten könne.",
+     "seite": 9
     }
    ],
    "ergebnis": ""
@@ -8000,7 +8192,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion erkundigte sich, ob es Sonderkonditionen für den VfB Oldenburg gebe, die eine Geheimhaltung rechtfertigten."
+     "satz": "Die Fraktion erkundigte sich, ob es Sonderkonditionen für den VfB Oldenburg gebe, die eine Geheimhaltung rechtfertigten.",
+     "seite": 8
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -8022,23 +8215,28 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Verwies bei den Anforderungen an das Marschwegstadion auf strenge Auflagen des DFB, darunter Flutlicht und Fernsehübertragungen."
+     "satz": "Verwies bei den Anforderungen an das Marschwegstadion auf strenge Auflagen des DFB, darunter Flutlicht und Fernsehübertragungen.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Hielt die Netzersatzanlage für notwendig und ordnete ein Stadion zunächst nicht als kritische Infrastruktur ein, hielt dies für eine große Versammlungsstätte aber für vorstellbar."
+     "satz": "Hielt die Netzersatzanlage für notwendig und ordnete ein Stadion zunächst nicht als kritische Infrastruktur ein, hielt dies für eine große Versammlungsstätte aber für vorstellbar.",
+     "seite": 5
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Erläuterte, dass die im Betriebsausschuss behandelte Netzersatzanlage mit einer sicherheitsrelevanten Auflage des DFB zusammenhänge."
+     "satz": "Erläuterte, dass die im Betriebsausschuss behandelte Netzersatzanlage mit einer sicherheitsrelevanten Auflage des DFB zusammenhänge.",
+     "seite": 5
     },
     {
      "fraktion": "CDU",
-     "satz": "Erklärte, ein Stadion sei an sich keine kritische Infrastruktur, könne dies aber werden, wenn es im Katastrophenfall als Versammlungsstätte genutzt werde."
+     "satz": "Erklärte, ein Stadion sei an sich keine kritische Infrastruktur, könne dies aber werden, wenn es im Katastrophenfall als Versammlungsstätte genutzt werde.",
+     "seite": 5
     },
     {
      "fraktion": "Die Linke",
-     "satz": "Schloss sich den Vorrednern an und bezeichnete Einsparungen im Personalbereich angesichts des Bedarfs als falschen Ansatz."
+     "satz": "Schloss sich den Vorrednern an und bezeichnete Einsparungen im Personalbereich angesichts des Bedarfs als falschen Ansatz.",
+     "seite": 5
     }
    ],
    "ergebnis": "beantwortet"
@@ -8090,15 +8288,18 @@
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Fraktion erwartete durch den Komfort eines modernen Stadions bessere Sponsoringchancen, ordnete die Sponsorensuche der VfB Oldenburg Fußball GmbH zu und verstand unter marktüblicher Miete den Durchschnittswert anderer Drittligastandorte."
+     "satz": "Die Fraktion erwartete durch den Komfort eines modernen Stadions bessere Sponsoringchancen, ordnete die Sponsorensuche der VfB Oldenburg Fußball GmbH zu und verstand unter marktüblicher Miete den Durchschnittswert anderer Drittligastandorte.",
+     "seite": 5
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion lehnte eine vollständige Finanzierung aus Steuermitteln ab, sah Sponsoring als wichtigen Baustein und bestätigte für das Flutlicht, dass der Aufstieg des VfB der Anlass gewesen sei, davon aber auch andere Sportarten profitierten."
+     "satz": "Die Fraktion lehnte eine vollständige Finanzierung aus Steuermitteln ab, sah Sponsoring als wichtigen Baustein und bestätigte für das Flutlicht, dass der Aufstieg des VfB der Anlass gewesen sei, davon aber auch andere Sportarten profitierten.",
+     "seite": 6
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion unterstützte die Stadionplanung ausdrücklich, wollte sie nicht am Sponsoring oder am Abstieg des VfB scheitern lassen und sicherte einen verantwortungsvollen Umgang mit dem Haushalt zu."
+     "satz": "Die Fraktion unterstützte die Stadionplanung ausdrücklich, wollte sie nicht am Sponsoring oder am Abstieg des VfB scheitern lassen und sicherte einen verantwortungsvollen Umgang mit dem Haushalt zu.",
+     "seite": 5
     }
    ],
    "ergebnis": ""
@@ -8138,7 +8339,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Ging von länger bekannten Bauplänen aus, sah Kommunikationsprobleme zwischen Eigenbetrieb und Fachdienst Sport zulasten der Vereine und forderte zügige Antworten."
+     "satz": "Ging von länger bekannten Bauplänen aus, sah Kommunikationsprobleme zwischen Eigenbetrieb und Fachdienst Sport zulasten der Vereine und forderte zügige Antworten.",
+     "seite": 5
     },
     {
      "fraktion": "Verwaltung",
@@ -8164,19 +8366,23 @@
     },
     {
      "fraktion": "Fraktion DIE LINKE.",
-     "satz": "Die Fraktion forderte mehr Hundefreilaufflächen und ein gesamtstädtisches Konzept, das Natur- und Tierschutz Rechnung trage."
+     "satz": "Die Fraktion forderte mehr Hundefreilaufflächen und ein gesamtstädtisches Konzept, das Natur- und Tierschutz Rechnung trage.",
+     "seite": 4
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion verwies auf ihren langjährigen Einsatz für Freilaufflächen und sprach sich für den Erhalt der Fläche an der Weser-Ems-Halle aus."
+     "satz": "Die Fraktion verwies auf ihren langjährigen Einsatz für Freilaufflächen und sprach sich für den Erhalt der Fläche an der Weser-Ems-Halle aus.",
+     "seite": 5
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion unterstützte den Erhalt sowie den Ausbau solcher Grünflächen und wies auf die Erreichbarkeit mit dem Fahrrad hin."
+     "satz": "Die Fraktion unterstützte den Erhalt sowie den Ausbau solcher Grünflächen und wies auf die Erreichbarkeit mit dem Fahrrad hin.",
+     "seite": 5
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion sah keinen Zusammenhang zwischen dem Stadionneubau und der Hundefreilauffläche, befürwortete aber ebenfalls deren Erhalt."
+     "satz": "Die Fraktion sah keinen Zusammenhang zwischen dem Stadionneubau und der Hundefreilauffläche, befürwortete aber ebenfalls deren Erhalt.",
+     "seite": 5
     }
    ],
    "ergebnis": ""
@@ -8206,19 +8412,23 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion forderte Bündnis 90/Die Grünen auf, sich klar gegen das Stadion zu bekennen und konsequenterweise auf ihren Sitz in der Gesellschaft zu verzichten."
+     "satz": "Die Fraktion forderte Bündnis 90/Die Grünen auf, sich klar gegen das Stadion zu bekennen und konsequenterweise auf ihren Sitz in der Gesellschaft zu verzichten.",
+     "seite": 14
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Gruppe sah einen Riss in der Zusammenarbeit zwischen SPD und Grünen und konnte das Abstimmungsverhalten der Grünen nicht nachvollziehen."
+     "satz": "Die Gruppe sah einen Riss in der Zusammenarbeit zwischen SPD und Grünen und konnte das Abstimmungsverhalten der Grünen nicht nachvollziehen.",
+     "seite": 14
     },
     {
      "fraktion": "Fraktion DIE LINKE.",
-     "satz": "Die Fraktion ordnete das Stadion als eine von vielen freiwilligen Leistungen der Stadt ein, die politisch abzuwägen seien und viele Menschen zusammenbrächten."
+     "satz": "Die Fraktion ordnete das Stadion als eine von vielen freiwilligen Leistungen der Stadt ein, die politisch abzuwägen seien und viele Menschen zusammenbrächten.",
+     "seite": 14
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Die Partei wandte sich gegen eine vollständige städtische Finanzierung, kritisierte den Zustand städtischer Gesellschaften und lehnte den Wirtschaftsplan wegen fehlender Transparenz und Entmachtung des Rates ab."
+     "satz": "Die Partei wandte sich gegen eine vollständige städtische Finanzierung, kritisierte den Zustand städtischer Gesellschaften und lehnte den Wirtschaftsplan wegen fehlender Transparenz und Entmachtung des Rates ab.",
+     "seite": 14
     }
    ],
    "ergebnis": "mehrheitlich bei 17 Gegenstimmen beschlossen"
@@ -8258,27 +8468,33 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion betonte, das Vergaberecht werde eingehalten, der Wirtschaftsplan stelle Mittel für vorbereitende Planungen bereit und der Vorwurf fehlender Bürgerbeteiligung sei angesichts gewählter Ratsvertretender und beschlossener Klimamaßnahmen unfair."
+     "satz": "Die Fraktion betonte, das Vergaberecht werde eingehalten, der Wirtschaftsplan stelle Mittel für vorbereitende Planungen bereit und der Vorwurf fehlender Bürgerbeteiligung sei angesichts gewählter Ratsvertretender und beschlossener Klimamaßnahmen unfair.",
+     "seite": 7
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion kritisierte, der Aufstellungsbeschluss habe grundsätzliche Bürgerbeteiligung unmöglich gemacht, die Gesellschaft entziehe den Ausschüssen Themen wegen Verschwiegenheitspflichten und zugesagte Berichte blieben unvollständig."
+     "satz": "Die Fraktion kritisierte, der Aufstellungsbeschluss habe grundsätzliche Bürgerbeteiligung unmöglich gemacht, die Gesellschaft entziehe den Ausschüssen Themen wegen Verschwiegenheitspflichten und zugesagte Berichte blieben unvollständig.",
+     "seite": 8
     },
     {
      "fraktion": "Fraktion DIE LINKE.",
-     "satz": "Die Fraktion kündigte eine transparente Begleitung an, verwies auf erfolgte Berichte und Bürgerversammlungen und mahnte bei der Abwägung auch die Beachtung von Flächenversiegelung und Frischluftzufuhr an."
+     "satz": "Die Fraktion kündigte eine transparente Begleitung an, verwies auf erfolgte Berichte und Bürgerversammlungen und mahnte bei der Abwägung auch die Beachtung von Flächenversiegelung und Frischluftzufuhr an.",
+     "seite": 8
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion hielt die regelmäßigen Berichte aus der Stadionplanungsgesellschaft im Finanzausschuss für transparent."
+     "satz": "Die Fraktion hielt die regelmäßigen Berichte aus der Stadionplanungsgesellschaft im Finanzausschuss für transparent.",
+     "seite": 8
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Die Partei stellte den Sinn der Planungsgesellschaft infrage und kritisierte, Entscheidungen fielen nun in der GmbH ohne Einfluss der Bürgerinnen und Bürger."
+     "satz": "Die Partei stellte den Sinn der Planungsgesellschaft infrage und kritisierte, Entscheidungen fielen nun in der GmbH ohne Einfluss der Bürgerinnen und Bürger.",
+     "seite": 8
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Gruppe erklärte, es gehe unabhängig von der aktuellen Liga des VfB um die Frage eines Profifußballstadions als Multifunktionsarena für weitere Veranstaltungen."
+     "satz": "Die Gruppe erklärte, es gehe unabhängig von der aktuellen Liga des VfB um die Frage eines Profifußballstadions als Multifunktionsarena für weitere Veranstaltungen.",
+     "seite": 8
     }
    ],
    "ergebnis": ""
@@ -8304,15 +8520,18 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion sah ein Ausschussvotum teils als Behinderung der Planungsgesellschaft und beantragte Vertagung, während Ratsfrau Finke fragte, wie Klimaneutralität ohne Treibhausgas- und Ökobilanz kontrolliert werden solle."
+     "satz": "Die Fraktion sah ein Ausschussvotum teils als Behinderung der Planungsgesellschaft und beantragte Vertagung, während Ratsfrau Finke fragte, wie Klimaneutralität ohne Treibhausgas- und Ökobilanz kontrolliert werden solle.",
+     "seite": 14
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion verwies auf den ökologischen Auftrag im Grundsatzbeschluss, zog ihren Änderungsantrag auf Vorlage von Ausschreibungskriterien bis zum 12. Juni zurück und schlug vor, ein Planungsbüro in der Gesellschaft damit zu befassen."
+     "satz": "Die Fraktion verwies auf den ökologischen Auftrag im Grundsatzbeschluss, zog ihren Änderungsantrag auf Vorlage von Ausschreibungskriterien bis zum 12. Juni zurück und schlug vor, ein Planungsbüro in der Gesellschaft damit zu befassen.",
+     "seite": 14
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion unterstützte den Antrag samt Ökobilanz wegen zu allgemeiner Verwaltungsvorlagen, hätte auch dem CDU-Änderungsantrag zugestimmt und forderte eine konsequente Umsetzung der Klimaschutzbeschlüsse durch die Gesellschaft."
+     "satz": "Die Fraktion unterstützte den Antrag samt Ökobilanz wegen zu allgemeiner Verwaltungsvorlagen, hätte auch dem CDU-Änderungsantrag zugestimmt und forderte eine konsequente Umsetzung der Klimaschutzbeschlüsse durch die Gesellschaft.",
+     "seite": 14
     }
    ],
    "ergebnis": "mehrheitlich bei vier Enthaltungen vertagt"
@@ -8356,15 +8575,18 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion erkundigte sich nach den Themen der ersten Gesellschafterversammlung sowie nach Wirtschaftsplan und Auftragsvergaben und erinnerte an zugesagte öffentliche Berichte für die Bürgerinnen und Bürger."
+     "satz": "Die Fraktion erkundigte sich nach den Themen der ersten Gesellschafterversammlung sowie nach Wirtschaftsplan und Auftragsvergaben und erinnerte an zugesagte öffentliche Berichte für die Bürgerinnen und Bürger.",
+     "seite": 5
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion hielt einen Bericht über Personalien und Satzungsbeschluss für unkritisch, da noch keine Auftragsvergaben diskutiert worden seien, und verwies für Mehraufwendungen auf den öffentlichen Teil der Sitzung."
+     "satz": "Die Fraktion hielt einen Bericht über Personalien und Satzungsbeschluss für unkritisch, da noch keine Auftragsvergaben diskutiert worden seien, und verwies für Mehraufwendungen auf den öffentlichen Teil der Sitzung.",
+     "seite": 6
     },
     {
      "fraktion": "DIE LINKE.",
-     "satz": "Die Fraktion ging davon aus, dass über alle öffentlich berichtbaren Informationen berichtet werde und nichtöffentliche Belange vertraulich blieben."
+     "satz": "Die Fraktion ging davon aus, dass über alle öffentlich berichtbaren Informationen berichtet werde und nichtöffentliche Belange vertraulich blieben.",
+     "seite": 6
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -8466,19 +8688,23 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion unterstützte die Gründung als effiziente und bewährte Lösung analog zu anderen städtischen Gesellschaften, die Zeit spare und über zwölf Ratsmitglieder sowie regelmäßige öffentliche Ausschussberichte Transparenz wahre."
+     "satz": "Die Fraktion unterstützte die Gründung als effiziente und bewährte Lösung analog zu anderen städtischen Gesellschaften, die Zeit spare und über zwölf Ratsmitglieder sowie regelmäßige öffentliche Ausschussberichte Transparenz wahre.",
+     "seite": 9
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion begrüßte den Beginn der Planungen, forderte möglichst öffentliche Berichte in den Ausschüssen und hielt mehr als vier Sitzungen pro Jahr nach dem Grundsatz Sorgfalt vor Schnelligkeit für nötig."
+     "satz": "Die Fraktion begrüßte den Beginn der Planungen, forderte möglichst öffentliche Berichte in den Ausschüssen und hielt mehr als vier Sitzungen pro Jahr nach dem Grundsatz Sorgfalt vor Schnelligkeit für nötig.",
+     "seite": 9
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Die Partei bezeichnete die Gesellschaft als unnötig und widersprüchlich und kritisierte vermeidbare Kosten durch Sitzungsgelder."
+     "satz": "Die Partei bezeichnete die Gesellschaft als unnötig und widersprüchlich und kritisierte vermeidbare Kosten durch Sitzungsgelder.",
+     "seite": 9
     },
     {
      "fraktion": "Fraktion DIE LINKE.",
-     "satz": "Die Fraktion betonte, eine Gesellschafterversammlung könne im Unterschied zu beratenden Ausschüssen Beschlüsse fassen, und sah Transparenz gewährleistet."
+     "satz": "Die Fraktion betonte, eine Gesellschafterversammlung könne im Unterschied zu beratenden Ausschüssen Beschlüsse fassen, und sah Transparenz gewährleistet.",
+     "seite": 9
     }
    ],
    "ergebnis": "mehrheitlich bei zwei Gegenstimmen beschlossen"
@@ -8504,19 +8730,23 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion wies der Planungsgesellschaft die Untersuchung der Verkehrsauswirkungen zu, betonte, weitere Nutzungen brächten keinen kostenneutralen Betrieb, und stellte klar, die GmbH sei wie die Weser-Ems-Hallen ein öffentlicher Auftraggeber."
+     "satz": "Die Fraktion wies der Planungsgesellschaft die Untersuchung der Verkehrsauswirkungen zu, betonte, weitere Nutzungen brächten keinen kostenneutralen Betrieb, und stellte klar, die GmbH sei wie die Weser-Ems-Hallen ein öffentlicher Auftraggeber.",
+     "seite": 5
     },
     {
      "fraktion": "Fraktion DIE LINKE.",
-     "satz": "Die Fraktion sah den Standort am Hauptbahnhof verkehrlich im Vorteil gegenüber dem Marschweg, führte die Lage in der Amalienstraße auf die fehlende Cäcilienbrücke zurück und wies Unterstellungen zur Vergabeumgehung zurück."
+     "satz": "Die Fraktion sah den Standort am Hauptbahnhof verkehrlich im Vorteil gegenüber dem Marschweg, führte die Lage in der Amalienstraße auf die fehlende Cäcilienbrücke zurück und wies Unterstellungen zur Vergabeumgehung zurück.",
+     "seite": 5
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion bekräftigte ihre kritische Haltung gegenüber einem Neubau und zeigte sich überrascht über die Abkehr vom Multifunktionsstadion trotz beihilferechtlicher Anforderungen an weitere Nutzungen."
+     "satz": "Die Fraktion bekräftigte ihre kritische Haltung gegenüber einem Neubau und zeigte sich überrascht über die Abkehr vom Multifunktionsstadion trotz beihilferechtlicher Anforderungen an weitere Nutzungen.",
+     "seite": 5
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Die Partei hielt die Planungsgesellschaft angesichts geringer Laufzeit und fortbestehender Haftung der Stadt für unnötig, da auch die Verwaltung Vergaben durchführen könne."
+     "satz": "Die Partei hielt die Planungsgesellschaft angesichts geringer Laufzeit und fortbestehender Haftung der Stadt für unnötig, da auch die Verwaltung Vergaben durchführen könne.",
+     "seite": 5
     }
    ],
    "ergebnis": ""
@@ -8556,11 +8786,13 @@
     },
     {
      "fraktion": "DIE LINKE.",
-     "satz": "Die Fraktion forderte stärkere Bezüge auf planerische und kaufmännische Maßnahmen sowie ständige Berichte, sprach sich zusammen mit der CDU gegen einen Ratsbeschluss bei einfachen Änderungen des Wirtschaftsplans aus und vermisste einen genauen Zeitplan."
+     "satz": "Die Fraktion forderte stärkere Bezüge auf planerische und kaufmännische Maßnahmen sowie ständige Berichte, sprach sich zusammen mit der CDU gegen einen Ratsbeschluss bei einfachen Änderungen des Wirtschaftsplans aus und vermisste einen genauen Zeitplan.",
+     "seite": 7
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion lehnte den Beschlussvorschlag ab, wertete die Gesellschaftsgründung als weiteres Argument der Verwaltung für einen Neubau im Herbst 2023, fragte nach Kostenrahmen, Personalbedarf und Umbenennung nach der Planung und hielt den Zeitraum bis Oktober angesichts nötiger Ausschreibungen für sehr knapp."
+     "satz": "Die Fraktion lehnte den Beschlussvorschlag ab, wertete die Gesellschaftsgründung als weiteres Argument der Verwaltung für einen Neubau im Herbst 2023, fragte nach Kostenrahmen, Personalbedarf und Umbenennung nach der Planung und hielt den Zeitraum bis Oktober angesichts nötiger Ausschreibungen für sehr knapp.",
+     "seite": 8
     },
     {
      "fraktion": "SPD",
@@ -8568,7 +8800,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion sprach sich wegen des Arbeitsumfangs für die Gesellschaft aus, regte Sitzungen der Gesellschafterversammlung jeweils vor den Ausschusssitzungen an und beantragte gemeinsam mit der LINKEN, Änderungen des Wirtschaftsplans und Geschäftsführungsentscheidungen von einem Ratsbeschluss auszunehmen."
+     "satz": "Die Fraktion sprach sich wegen des Arbeitsumfangs für die Gesellschaft aus, regte Sitzungen der Gesellschafterversammlung jeweils vor den Ausschusssitzungen an und beantragte gemeinsam mit der LINKEN, Änderungen des Wirtschaftsplans und Geschäftsführungsentscheidungen von einem Ratsbeschluss auszunehmen.",
+     "seite": 6
     }
    ],
    "ergebnis": "mit 7 Ja-Stimmen und 4 Gegenstimmen geändert beschlossen"
@@ -8594,15 +8827,18 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion wies auf mögliche Kostensteigerungen durch Vorgaben für Multifunktionsarenen hin, betonte jedoch, Multifunktionalität sei eine übliche Anforderung an moderne Stadien und verschiedene Nutzungsmöglichkeiten würden im Planungsprozess geprüft."
+     "satz": "Die Fraktion wies auf mögliche Kostensteigerungen durch Vorgaben für Multifunktionsarenen hin, betonte jedoch, Multifunktionalität sei eine übliche Anforderung an moderne Stadien und verschiedene Nutzungsmöglichkeiten würden im Planungsprozess geprüft.",
+     "seite": 4
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion wertete den Bau eines Fußballstadions als Widerspruch zu einer multifunktionalen Nutzung, hielt einen Vergleich mit den Weser-Ems-Hallen für unzutreffend und sprach sich für ein externes Gutachten zum Beihilferecht aus."
+     "satz": "Die Fraktion wertete den Bau eines Fußballstadions als Widerspruch zu einer multifunktionalen Nutzung, hielt einen Vergleich mit den Weser-Ems-Hallen für unzutreffend und sprach sich für ein externes Gutachten zum Beihilferecht aus.",
+     "seite": 4
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion erklärte, beim geplanten Fußballstadion würden weitere Nutzungen im Planungsprozess erarbeitet, sodass sich die beihilferechtliche Prüfung erst aus diesem Prozess ergebe."
+     "satz": "Die Fraktion erklärte, beim geplanten Fußballstadion würden weitere Nutzungen im Planungsprozess erarbeitet, sodass sich die beihilferechtliche Prüfung erst aus diesem Prozess ergebe.",
+     "seite": 4
     }
    ],
    "ergebnis": ""
@@ -8628,31 +8864,38 @@
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Gruppe stimmte dem Einstieg in die Planungen zu und betonte, Kosten, Klimaneutralität und Nutzungskonzept müssten in den nächsten Monaten vor einer Entscheidung im Herbst abgewogen werden."
+     "satz": "Die Gruppe stimmte dem Einstieg in die Planungen zu und betonte, Kosten, Klimaneutralität und Nutzungskonzept müssten in den nächsten Monaten vor einer Entscheidung im Herbst abgewogen werden.",
+     "seite": 13
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion hielt das Marschwegstadion für nicht drittligatauglich, forderte ein Verkehrs- und Alltagsnutzungskonzept unter den Tribünen, würdigte die Fanszene gegen Rassismus und Homophobie und warb angesichts steigender Baukosten für eine mutige Planungsentscheidung."
+     "satz": "Die Fraktion hielt das Marschwegstadion für nicht drittligatauglich, forderte ein Verkehrs- und Alltagsnutzungskonzept unter den Tribünen, würdigte die Fanszene gegen Rassismus und Homophobie und warb angesichts steigender Baukosten für eine mutige Planungsentscheidung.",
+     "seite": 14
     },
     {
      "fraktion": "Fraktion DIE LINKE.",
-     "satz": "Ratsherr Adler hielt das Marschwegstadion baurechtlich für ungeeignet, betonte Vorteile eines Neubaus bei Klimaschutz und Verkehrsvermeidung und verwies auf städtische Zuschüsse für die Weser-Ems-Hallen."
+     "satz": "Ratsherr Adler hielt das Marschwegstadion baurechtlich für ungeeignet, betonte Vorteile eines Neubaus bei Klimaschutz und Verkehrsvermeidung und verwies auf städtische Zuschüsse für die Weser-Ems-Hallen.",
+     "seite": 13
     },
     {
      "fraktion": "DIE LINKE.",
-     "satz": "Ratsherr Dr. Onken bezeichnete das Stadion als Ort der Kultur und forderte, nun die Weichen dafür zu stellen."
+     "satz": "Ratsherr Dr. Onken bezeichnete das Stadion als Ort der Kultur und forderte, nun die Weichen dafür zu stellen.",
+     "seite": 14
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion betonte den Nutzen für das Oberzentrum Oldenburg, stellte klar, dass heute lediglich über den Beginn der Planungen entschieden werde, und bezeichnete die Änderungsanträge der Grünen als Verhinderungsanträge."
+     "satz": "Die Fraktion betonte den Nutzen für das Oberzentrum Oldenburg, stellte klar, dass heute lediglich über den Beginn der Planungen entschieden werde, und bezeichnete die Änderungsanträge der Grünen als Verhinderungsanträge.",
+     "seite": 14
     },
     {
      "fraktion": "AfD",
-     "satz": "Die Fraktion stimmte dem Planungsbeschluss und der Gesellschaft zur Haftungsbegrenzung im Hinblick auf Tourismus und Entlastung des Marschwegs zu, hielt elf Mitglieder in der Gesellschafterversammlung aber für zu viel."
+     "satz": "Die Fraktion stimmte dem Planungsbeschluss und der Gesellschaft zur Haftungsbegrenzung im Hinblick auf Tourismus und Entlastung des Marschwegs zu, hielt elf Mitglieder in der Gesellschafterversammlung aber für zu viel.",
+     "seite": 14
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Die Partei sah wegen weniger zuschauerstarker Spiele keinen Bedarf für einen Neubau, hielt das Erreichbarkeitsargument gegen das Marschwegstadion für nicht überzeugend und forderte eine Klärung der Kosten ohne den Beschluss."
+     "satz": "Die Partei sah wegen weniger zuschauerstarker Spiele keinen Bedarf für einen Neubau, hielt das Erreichbarkeitsargument gegen das Marschwegstadion für nicht überzeugend und forderte eine Klärung der Kosten ohne den Beschluss.",
+     "seite": 15
     }
    ],
    "ergebnis": "mehrheitlich bei 18 Gegenstimmen beschlossen (Änderungsantrag in 3 Punkten mehrheitlich bei 17 bzw. 18 Gegenstimmen abgelehnt)"
@@ -8674,27 +8917,33 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion lehnte eine vollständige städtische Finanzierung und eine Auslagerung in eine Gesellschaft ab, bezifferte durch Ratsfrau Kruse die Planungskosten auf über 800.000 €, schlug Modelle wie eine Genossenschaft vor und verwies auf Beihilfebedenken des Bundes der Steuerzahler."
+     "satz": "Die Fraktion lehnte eine vollständige städtische Finanzierung und eine Auslagerung in eine Gesellschaft ab, bezifferte durch Ratsfrau Kruse die Planungskosten auf über 800.000 €, schlug Modelle wie eine Genossenschaft vor und verwies auf Beihilfebedenken des Bundes der Steuerzahler.",
+     "seite": 7
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion betonte die Transparenz einer offenen Abstimmung, lehnte eine vorherige finanzielle Obergrenze vor konkreten Planungen ab, forderte aber eine spätere Stellungnahme zum EU-Beihilferecht sowie öffentliche Beteiligungsberichte."
+     "satz": "Die Fraktion betonte die Transparenz einer offenen Abstimmung, lehnte eine vorherige finanzielle Obergrenze vor konkreten Planungen ab, forderte aber eine spätere Stellungnahme zum EU-Beihilferecht sowie öffentliche Beteiligungsberichte.",
+     "seite": 7
     },
     {
      "fraktion": "Fraktion DIE LINKE.",
-     "satz": "Die Fraktion sah die offene Abstimmung als Gebot der Demokratie, forderte eine fundierte Wirtschaftlichkeitsberechnung unter Einbeziehung einer VfB-Miete, betonte das Weisungsrecht des Rates gegenüber der Gesellschafterversammlung und kritisierte Stadiondebatten unter der Einwohnerfragestunde."
+     "satz": "Die Fraktion sah die offene Abstimmung als Gebot der Demokratie, forderte eine fundierte Wirtschaftlichkeitsberechnung unter Einbeziehung einer VfB-Miete, betonte das Weisungsrecht des Rates gegenüber der Gesellschafterversammlung und kritisierte Stadiondebatten unter der Einwohnerfragestunde.",
+     "seite": 7
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Gruppe kündigte Zustimmung zum Beschlussvorschlag in offener Abstimmung an, betonte die Beachtung des EU-Beihilferechts und mahnte an, bei der Einwohnerfragestunde bei den Fragen zu bleiben."
+     "satz": "Die Gruppe kündigte Zustimmung zum Beschlussvorschlag in offener Abstimmung an, betonte die Beachtung des EU-Beihilferechts und mahnte an, bei der Einwohnerfragestunde bei den Fragen zu bleiben.",
+     "seite": 7
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Die Partei bemängelte fehlende Konzepte bei hoher Zinslast und geringer Stadionauslastung, kritisierte einen Einflussverlust des Rates durch eine Gesellschaft und verwies angesichts sich verschlechternder Haushaltslage auf den Bund der Steuerzahler."
+     "satz": "Die Partei bemängelte fehlende Konzepte bei hoher Zinslast und geringer Stadionauslastung, kritisierte einen Einflussverlust des Rates durch eine Gesellschaft und verwies angesichts sich verschlechternder Haushaltslage auf den Bund der Steuerzahler.",
+     "seite": 7
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion kündigte ihre Zustimmung an, um offene Fragen zu Nutzungen und EU-Beihilferecht bis Oktober zu klären, und forderte, die Sitzungen der Gesellschafterversammlung an den Finanzausschuss zu koppeln."
+     "satz": "Die Fraktion kündigte ihre Zustimmung an, um offene Fragen zu Nutzungen und EU-Beihilferecht bis Oktober zu klären, und forderte, die Sitzungen der Gesellschafterversammlung an den Finanzausschuss zu koppeln.",
+     "seite": 8
     }
    ],
    "ergebnis": ""
@@ -8716,7 +8965,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion fragte nach der Anrechenbarkeit weiterer Park-and-Ride-Plätze und der Notwendigkeit eines Parkhauses bei 10.000 Plätzen, forderte klarere Formulierungen zu energetischen Maßnahmen statt bloßer Entsiegelungsbeispiele sowie eine dauerhafte Doppelnutzung und beantragte, den Punkt als behandelt gelten zu lassen."
+     "satz": "Die Fraktion fragte nach der Anrechenbarkeit weiterer Park-and-Ride-Plätze und der Notwendigkeit eines Parkhauses bei 10.000 Plätzen, forderte klarere Formulierungen zu energetischen Maßnahmen statt bloßer Entsiegelungsbeispiele sowie eine dauerhafte Doppelnutzung und beantragte, den Punkt als behandelt gelten zu lassen.",
+     "seite": 6
     },
     {
      "fraktion": "FDP/Volt",
@@ -8738,19 +8988,23 @@
    "positionen": [
     {
      "fraktion": "CDU",
-     "satz": "Erläuterte, ohne den noch ausstehenden Grundsatzbeschluss könnten keine Planungen begonnen werden, weshalb eine Beratung des Stadions im Ausschuss derzeit nicht zielführend sei."
+     "satz": "Erläuterte, ohne den noch ausstehenden Grundsatzbeschluss könnten keine Planungen begonnen werden, weshalb eine Beratung des Stadions im Ausschuss derzeit nicht zielführend sei.",
+     "seite": 11
     },
     {
      "fraktion": "SPD",
-     "satz": "Bestätigte, dass der Ausschuss für Stadtgrün, Umwelt und Klima zum gegenwärtigen Zeitpunkt noch nicht für die Beratungen zum Stadion vorgesehen sei."
+     "satz": "Bestätigte, dass der Ausschuss für Stadtgrün, Umwelt und Klima zum gegenwärtigen Zeitpunkt noch nicht für die Beratungen zum Stadion vorgesehen sei.",
+     "seite": 11
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Kündigte einen voraussichtlichen Antrag an, die Treibhausgasemissionen der Baustoffe beim Stadionbau zu berücksichtigen, da der bisherige Ratsbeschluss nur als Pilotprojekt in Ofenerdiek gelte."
+     "satz": "Kündigte einen voraussichtlichen Antrag an, die Treibhausgasemissionen der Baustoffe beim Stadionbau zu berücksichtigen, da der bisherige Ratsbeschluss nur als Pilotprojekt in Ofenerdiek gelte.",
+     "seite": 11
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Entgegnete, der Rat habe die Berücksichtigung der Baustoffemissionen für größere Bauprojekte bereits beschlossen, sodass kein weiterer Antrag nötig sei."
+     "satz": "Entgegnete, der Rat habe die Berücksichtigung der Baustoffemissionen für größere Bauprojekte bereits beschlossen, sodass kein weiterer Antrag nötig sei.",
+     "seite": 12
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -8780,15 +9034,18 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion kündigte ihre Zustimmung zum Grundsatzbeschluss im Rat an, verwies positiv auf das Modell der großen EWE-Arena, wollte den Änderungsantrag noch beraten und beantragte, den Tagesordnungspunkt als behandelt gelten zu lassen."
+     "satz": "Die Fraktion kündigte ihre Zustimmung zum Grundsatzbeschluss im Rat an, verwies positiv auf das Modell der großen EWE-Arena, wollte den Änderungsantrag noch beraten und beantragte, den Tagesordnungspunkt als behandelt gelten zu lassen.",
+     "seite": 6
     },
     {
      "fraktion": "DIE LINKE.",
-     "satz": "Die Fraktion nannte den Änderungsantrag unehrlich und seine 30-Prozent-Grenze nicht umsetzbar, sah Transparenz durch Berichte im Finanzausschuss gewährleistet und sprach sich gegen eine Verzögerung aus."
+     "satz": "Die Fraktion nannte den Änderungsantrag unehrlich und seine 30-Prozent-Grenze nicht umsetzbar, sah Transparenz durch Berichte im Finanzausschuss gewährleistet und sprach sich gegen eine Verzögerung aus.",
+     "seite": 6
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Die Partei beklagte fehlende belastbare Zahlen, eine mögliche Kostensteigerung über die genannten 34 Mio. € hinaus, Risiken einer VfB-Insolvenz sowie nach Berechnungen von Ratsherrn Sander Zinsen von 60.000 € pro Heimspiel bei 40 Mio. € Investition und 3 % Zins und forderte eine Vertagung."
+     "satz": "Die Partei beklagte fehlende belastbare Zahlen, eine mögliche Kostensteigerung über die genannten 34 Mio. € hinaus, Risiken einer VfB-Insolvenz sowie nach Berechnungen von Ratsherrn Sander Zinsen von 60.000 € pro Heimspiel bei 40 Mio. € Investition und 3 % Zins und forderte eine Vertagung.",
+     "seite": 7
     },
     {
      "fraktion": "beratend",
@@ -8818,19 +9075,23 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion verwies auf einen konstruktiven Austausch in alle Richtungen sowie auf die öffentlichen Informationsveranstaltungen Ende Januar und sah an dem Verhalten der beiden Mitarbeitenden nichts auszusetzen."
+     "satz": "Die Fraktion verwies auf einen konstruktiven Austausch in alle Richtungen sowie auf die öffentlichen Informationsveranstaltungen Ende Januar und sah an dem Verhalten der beiden Mitarbeitenden nichts auszusetzen.",
+     "seite": 4
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion berichtete über Gespräche mit beiden Initiativen und bewertete die öffentliche Kritik am Engagement der beiden Mitarbeitenden als nicht redlich."
+     "satz": "Die Fraktion berichtete über Gespräche mit beiden Initiativen und bewertete die öffentliche Kritik am Engagement der beiden Mitarbeitenden als nicht redlich.",
+     "seite": 4
     },
     {
      "fraktion": "DIE LINKE.",
-     "satz": "Die Fraktion hob die integrative und verbindende Bedeutung des Fußballs hervor und sah in dem öffentlichen Eintreten zweier städtischer Mitarbeitender für einen Neubau keinen Anlass zur Kritik."
+     "satz": "Die Fraktion hob die integrative und verbindende Bedeutung des Fußballs hervor und sah in dem öffentlichen Eintreten zweier städtischer Mitarbeitender für einen Neubau keinen Anlass zur Kritik.",
+     "seite": 4
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Die Partei hielt das Verhalten der beiden Mitarbeitenden für unglücklich, zeigte Verständnis für die Einwohnerfrage und kritisierte eine einseitige Berichterstattung zugunsten des Stadions."
+     "satz": "Die Partei hielt das Verhalten der beiden Mitarbeitenden für unglücklich, zeigte Verständnis für die Einwohnerfrage und kritisierte eine einseitige Berichterstattung zugunsten des Stadions.",
+     "seite": 4
     }
    ],
    "ergebnis": ""
@@ -8882,19 +9143,23 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion erklärte, man befinde sich noch in der internen Diskussion, fragte nach dem Beratungszeitpunkt für kreative Nutzungskonzepte im Sportausschuss und beantragte, den Punkt als behandelt gelten zu lassen."
+     "satz": "Die Fraktion erklärte, man befinde sich noch in der internen Diskussion, fragte nach dem Beratungszeitpunkt für kreative Nutzungskonzepte im Sportausschuss und beantragte, den Punkt als behandelt gelten zu lassen.",
+     "seite": 7
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion sprach sich vorbehaltlich ihrer abschließenden Entscheidung für eine Realisierungsgesellschaft aus, lehnte eine erneute Standortdiskussion ab und betonte, öffentliche Transparenz liege in der Verantwortung der Gesellschafterversammlung per Pressemitteilung."
+     "satz": "Die Fraktion sprach sich vorbehaltlich ihrer abschließenden Entscheidung für eine Realisierungsgesellschaft aus, lehnte eine erneute Standortdiskussion ab und betonte, öffentliche Transparenz liege in der Verantwortung der Gesellschafterversammlung per Pressemitteilung.",
+     "seite": 6
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Gruppe bejahte den Profifußball und damit angesichts fehlender Alternativen am Marschweg einen Neubau, unterstützte eine Realisierungsgesellschaft aus Zeitgründen und bat um Klärung möglicher beihilferechtlicher Fragen."
+     "satz": "Die Gruppe bejahte den Profifußball und damit angesichts fehlender Alternativen am Marschweg einen Neubau, unterstützte eine Realisierungsgesellschaft aus Zeitgründen und bat um Klärung möglicher beihilferechtlicher Fragen.",
+     "seite": 6
     },
     {
      "fraktion": "AfD",
-     "satz": "Die Fraktion befürwortete den Neubau unter Verweis auf Wertschöpfungsanalysen, betonte jedoch berechtigte Sorgen um die Finanzierung und sprach sich gegen ein Stadion zu jedem Preis aus."
+     "satz": "Die Fraktion befürwortete den Neubau unter Verweis auf Wertschöpfungsanalysen, betonte jedoch berechtigte Sorgen um die Finanzierung und sprach sich gegen ein Stadion zu jedem Preis aus.",
+     "seite": 6
     }
    ],
    "ergebnis": "einstimmig als behandelt gelten gelassen"
@@ -8952,15 +9217,18 @@
     },
     {
      "fraktion": "Fraktion DIE LINKE.",
-     "satz": "Die Fraktion machte eine Entscheidung von der geklärten Finanzierung über Mieterträge und Sponsoren sowie von einer Mehrfachnutzung abhängig, betonte aber, beim Marschwegstadion sei wegen der alten Baugenehmigung kein Ausbau möglich, sodass sich die Frage nach Verzicht auf Profifußball oder Neubau stelle."
+     "satz": "Die Fraktion machte eine Entscheidung von der geklärten Finanzierung über Mieterträge und Sponsoren sowie von einer Mehrfachnutzung abhängig, betonte aber, beim Marschwegstadion sei wegen der alten Baugenehmigung kein Ausbau möglich, sodass sich die Frage nach Verzicht auf Profifußball oder Neubau stelle.",
+     "seite": 12
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion lehnte immense Investitionen in Krisenzeiten ab, kritisierte Lärmimmissionen sowie den Wegfall eines Bürgerentscheids durch den Aufstellungsbeschluss, sah Mittel eher im Klimaschutz als in der Daseinsfürsorge und kündigte ihre endgültige Haltung nach einer Basisbefragung im Januar an."
+     "satz": "Die Fraktion lehnte immense Investitionen in Krisenzeiten ab, kritisierte Lärmimmissionen sowie den Wegfall eines Bürgerentscheids durch den Aufstellungsbeschluss, sah Mittel eher im Klimaschutz als in der Daseinsfürsorge und kündigte ihre endgültige Haltung nach einer Basisbefragung im Januar an.",
+     "seite": 9
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion verwies auf erwirtschaftete Rücklagen trotz defizitären Haushalts 2023, wertete den Februar-Beschluss als bloßes Signal an den DFB vor einer Bauentscheidung im Herbst und hielt auch einen klimaneutralen Stadionneubau für möglich."
+     "satz": "Die Fraktion verwies auf erwirtschaftete Rücklagen trotz defizitären Haushalts 2023, wertete den Februar-Beschluss als bloßes Signal an den DFB vor einer Bauentscheidung im Herbst und hielt auch einen klimaneutralen Stadionneubau für möglich.",
+     "seite": 12
     }
    ],
    "ergebnis": ""
@@ -9004,7 +9272,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion bemängelte veraltete Kostenaufstellungen ohne Klimaneutralitätsaufschlag, lehnte einen Grundsatzbeschluss ohne konkrete Zahlen ab, nannte die Realisierungsgesellschaft eine intransparente Konstruktion und plädierte für die weitere Ertüchtigung des Marschwegstadions."
+     "satz": "Die Fraktion bemängelte veraltete Kostenaufstellungen ohne Klimaneutralitätsaufschlag, lehnte einen Grundsatzbeschluss ohne konkrete Zahlen ab, nannte die Realisierungsgesellschaft eine intransparente Konstruktion und plädierte für die weitere Ertüchtigung des Marschwegstadions.",
+     "seite": 14
     },
     {
      "fraktion": "CDU",
@@ -9012,15 +9281,18 @@
     },
     {
      "fraktion": "Fraktion DIE LINKE.",
-     "satz": "Die Fraktion tendierte zur Ermöglichung des Profifußballs und befürwortete den Oktober als Entscheidungspunkt, verlangte aber eine Klärung von Ökologie und Kosten sowie eine Finanzierungsbeteiligung Dritter, damit die Daseinsvorsorge nicht leide."
+     "satz": "Die Fraktion tendierte zur Ermöglichung des Profifußballs und befürwortete den Oktober als Entscheidungspunkt, verlangte aber eine Klärung von Ökologie und Kosten sowie eine Finanzierungsbeteiligung Dritter, damit die Daseinsvorsorge nicht leide.",
+     "seite": 14
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion dankte für den Zwischenbericht und bat die Verwaltung um weitere Erläuterungen zu Vor- und Nachteilen der Stadion-Realisierungsgesellschaft."
+     "satz": "Die Fraktion dankte für den Zwischenbericht und bat die Verwaltung um weitere Erläuterungen zu Vor- und Nachteilen der Stadion-Realisierungsgesellschaft.",
+     "seite": 15
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Fraktion erkundigte sich nach den Terminen für die vom Rat beschlossene öffentliche Informationsveranstaltung."
+     "satz": "Die Fraktion erkundigte sich nach den Terminen für die vom Rat beschlossene öffentliche Informationsveranstaltung.",
+     "seite": 15
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -9042,7 +9314,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion bezweifelte die kommunale Zuständigkeit sowie die Wirtschaftlichkeit des Vorhabens, wobei Ratsherr van Ellen die Gesamtkosten nach eigener Hochrechnung auf 100 Mio. € bezifferte und weitere Mitglieder valide Zahlen, mehr Sponsoring des VfB und Investitionen in Sporthallen forderten."
+     "satz": "Die Fraktion bezweifelte die kommunale Zuständigkeit sowie die Wirtschaftlichkeit des Vorhabens, wobei Ratsherr van Ellen die Gesamtkosten nach eigener Hochrechnung auf 100 Mio. € bezifferte und weitere Mitglieder valide Zahlen, mehr Sponsoring des VfB und Investitionen in Sporthallen forderten.",
+     "seite": 9
     },
     {
      "fraktion": "SPD",
@@ -9050,7 +9323,8 @@
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Fraktion unterstützte den Vorschlag der Verwaltung für einen Neubau, sah keine Perspektive für das Marschwegstadion und wertete ein möglichst ökologisches Stadion als Imagefaktor für den Standort Oldenburg."
+     "satz": "Die Fraktion unterstützte den Vorschlag der Verwaltung für einen Neubau, sah keine Perspektive für das Marschwegstadion und wertete ein möglichst ökologisches Stadion als Imagefaktor für den Standort Oldenburg.",
+     "seite": 9
     },
     {
      "fraktion": "CDU",
@@ -9058,7 +9332,8 @@
     },
     {
      "fraktion": "AfD",
-     "satz": "Die Fraktion sah Vorteile für Stadtgesellschaft und Tourismus und verwies unter Bezugnahme auf eine Wertschöpfungsanalyse zum Stadionbau beim SC Freiburg darauf, dass Besuchende dort laut Ratsherrn Paul 3,2 Mio. € außerhalb des Stadions ausgäben."
+     "satz": "Die Fraktion sah Vorteile für Stadtgesellschaft und Tourismus und verwies unter Bezugnahme auf eine Wertschöpfungsanalyse zum Stadionbau beim SC Freiburg darauf, dass Besuchende dort laut Ratsherrn Paul 3,2 Mio. € außerhalb des Stadions ausgäben.",
+     "seite": 10
     },
     {
      "fraktion": "City-Management Oldenburg GmbH",
@@ -9096,11 +9371,13 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion bemängelte eine verspätete aktive Kommunikation, forderte die Prüfung von Betriebs- und Klimafolgekosten sowie eine ernstgenommene Bürgerbeteiligung und verlangte Vorrang für den Klimaschutz."
+     "satz": "Die Fraktion bemängelte eine verspätete aktive Kommunikation, forderte die Prüfung von Betriebs- und Klimafolgekosten sowie eine ernstgenommene Bürgerbeteiligung und verlangte Vorrang für den Klimaschutz.",
+     "seite": 7
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Die Partei kritisierte, dass Bestandsgebäude vernachlässigt würden, sah Profifußball nicht als öffentliche Aufgabe, bemängelte die fehlende Umsetzung des Mehrzweckgedankens und forderte eine aktive Mitwirkung des VfB."
+     "satz": "Die Partei kritisierte, dass Bestandsgebäude vernachlässigt würden, sah Profifußball nicht als öffentliche Aufgabe, bemängelte die fehlende Umsetzung des Mehrzweckgedankens und forderte eine aktive Mitwirkung des VfB.",
+     "seite": 7
     }
    ],
    "ergebnis": ""
@@ -9160,11 +9437,13 @@
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Gruppe verwies auf die Einwohnerfrage aus der letzten Ratssitzung als Anlass und betonte angesichts der großen finanziellen Tragweite das Informations- und Fragerecht der Bevölkerung."
+     "satz": "Die Gruppe verwies auf die Einwohnerfrage aus der letzten Ratssitzung als Anlass und betonte angesichts der großen finanziellen Tragweite das Informations- und Fragerecht der Bevölkerung.",
+     "seite": 10
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion betonte Qualität vor Quantität der Beteiligung und unterstützte zwei identische Veranstaltungen, um niemanden bei aufeinander aufbauenden Terminen auszuschließen."
+     "satz": "Die Fraktion betonte Qualität vor Quantität der Beteiligung und unterstützte zwei identische Veranstaltungen, um niemanden bei aufeinander aufbauenden Terminen auszuschließen.",
+     "seite": 10
     }
    ],
    "ergebnis": "Änderungsantrag aller Fraktionen auf zwei identische Informationsveranstaltungen sowie geänderter Antrag einstimmig beschlossen"
@@ -9186,19 +9465,23 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion forderte eine aktive Aufklärung über gemeinsam.oldenburg.de mit FAQ und Kommentarfunktion sowie eine öffentliche Informationsveranstaltung noch vor dem Bebauungsplanverfahren."
+     "satz": "Die Fraktion forderte eine aktive Aufklärung über gemeinsam.oldenburg.de mit FAQ und Kommentarfunktion sowie eine öffentliche Informationsveranstaltung noch vor dem Bebauungsplanverfahren.",
+     "seite": 7
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion wies den Vorwurf mangelnder Transparenz zurück und verwies auf einen eigenen Fragenkatalog, Gespräche mit Bürgerinitiativen und noch offene Klärungen."
+     "satz": "Die Fraktion wies den Vorwurf mangelnder Transparenz zurück und verwies auf einen eigenen Fragenkatalog, Gespräche mit Bürgerinitiativen und noch offene Klärungen.",
+     "seite": 7
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Die Gruppe lehnte den Neubau unter den derzeitigen Bedingungen ab, bemängelte fehlende belastbare Fakten sowie wechselnde Angaben zu Flutlicht, Rasenheizung und Sitzschalen und sprach davon, das Marschwegstadion werde zerredet."
+     "satz": "Die Gruppe lehnte den Neubau unter den derzeitigen Bedingungen ab, bemängelte fehlende belastbare Fakten sowie wechselnde Angaben zu Flutlicht, Rasenheizung und Sitzschalen und sprach davon, das Marschwegstadion werde zerredet.",
+     "seite": 8
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion betonte, die Fakten lägen nach den Informationsveranstaltungen für den Rat nun vor, und kündigte eine Diskussion der Stadionfrage auf ihrem Parteitag an."
+     "satz": "Die Fraktion betonte, die Fakten lägen nach den Informationsveranstaltungen für den Rat nun vor, und kündigte eine Diskussion der Stadionfrage auf ihrem Parteitag an.",
+     "seite": 8
     }
    ],
    "ergebnis": ""
@@ -9232,7 +9515,8 @@
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Vermisste die Rasenheizung, lehnte neue Sitzschalen ab, schlug Ausnahmeanträge beim DFB vor und wollte eine Weiterentwicklung des Marschwegstadions prüfen."
+     "satz": "Vermisste die Rasenheizung, lehnte neue Sitzschalen ab, schlug Ausnahmeanträge beim DFB vor und wollte eine Weiterentwicklung des Marschwegstadions prüfen.",
+     "seite": 14
     },
     {
      "fraktion": "Verwaltung",
@@ -9240,7 +9524,8 @@
     },
     {
      "fraktion": "Die Linke",
-     "satz": "Stimmte dem Beschlussvorschlag zu und dankte dafür, dass die Rasenheizung nicht aufgenommen worden war."
+     "satz": "Stimmte dem Beschlussvorschlag zu und dankte dafür, dass die Rasenheizung nicht aufgenommen worden war.",
+     "seite": 14
     }
    ],
    "ergebnis": "angenommen, einstimmig"
@@ -9366,15 +9651,18 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Lehnte einen städtischen Stadionneubau wegen des Ausfallrisikos ab, sah eine Ertüchtigung am Marschweg als Option und beantragte die Verweisung ihres Antrags in Bau- und Betriebsausschuss."
+     "satz": "Lehnte einen städtischen Stadionneubau wegen des Ausfallrisikos ab, sah eine Ertüchtigung am Marschweg als Option und beantragte die Verweisung ihres Antrags in Bau- und Betriebsausschuss.",
+     "seite": 6
     },
     {
      "fraktion": "SPD",
-     "satz": "Wollte den Marschweg kurzfristig anpassen, bezweifelte aber hohe Investitionen in einem Wohngebiet mit 18:30-Uhr-Grenze und forderte langfristig einen geeigneten Standort für Profifußball."
+     "satz": "Wollte den Marschweg kurzfristig anpassen, bezweifelte aber hohe Investitionen in einem Wohngebiet mit 18:30-Uhr-Grenze und forderte langfristig einen geeigneten Standort für Profifußball.",
+     "seite": 6
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Ging bei vorhandener Ausweichspielstätte nicht von einem Lizenzverlust aus, verwies auf 18 mögliche Überschreitungen nach BImSchG und sah in der Bauakte kein generelles Verbot ab 18:30 Uhr."
+     "satz": "Ging bei vorhandener Ausweichspielstätte nicht von einem Lizenzverlust aus, verwies auf 18 mögliche Überschreitungen nach BImSchG und sah in der Bauakte kein generelles Verbot ab 18:30 Uhr.",
+     "seite": 7
     },
     {
      "fraktion": "CDU",
@@ -9400,19 +9688,23 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion lehnte einen städtischen Stadionneubau ab, bemängelte späte Information im Vergleich zur Presse, forderte eine klare Trennung zwischen Stadt und VfB und verlangte raschere Auskünfte zu neuen Kalkulationen."
+     "satz": "Die Fraktion lehnte einen städtischen Stadionneubau ab, bemängelte späte Information im Vergleich zur Presse, forderte eine klare Trennung zwischen Stadt und VfB und verlangte raschere Auskünfte zu neuen Kalkulationen.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion trennte Neubau und Ertüchtigung des Marschweg-Stadions, hielt den Workshop-Termin Ende August nach der Sitzungspause für sinnvoll und verwies auf die nächste Sportausschusssitzung."
+     "satz": "Die Fraktion trennte Neubau und Ertüchtigung des Marschweg-Stadions, hielt den Workshop-Termin Ende August nach der Sitzungspause für sinnvoll und verwies auf die nächste Sportausschusssitzung.",
+     "seite": 5
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Gruppe sprach sich für einen Neubau aus, verlangte vor dem August-Termin verlässliche Grundlagen sowie DFB-Informationen und mahnte zur Transparenz die Bezeichnung als Informationsveranstaltung an."
+     "satz": "Die Gruppe sprach sich für einen Neubau aus, verlangte vor dem August-Termin verlässliche Grundlagen sowie DFB-Informationen und mahnte zur Transparenz die Bezeichnung als Informationsveranstaltung an.",
+     "seite": 5
     },
     {
      "fraktion": "Die LINKE./Piratenpartei",
-     "satz": "Ratsherr Sander lehnte für die Piratenpartei einen städtischen Neubau ab, verwies auf Kostenaufteilungen zwischen Kommunen und Vereinen andernorts und fragte nach dem Flutlichtangebot sowie der Startzeit um 18:30 Uhr."
+     "satz": "Ratsherr Sander lehnte für die Piratenpartei einen städtischen Neubau ab, verwies auf Kostenaufteilungen zwischen Kommunen und Vereinen andernorts und fragte nach dem Flutlichtangebot sowie der Startzeit um 18:30 Uhr.",
+     "seite": 6
     }
    ],
    "ergebnis": ""
@@ -9498,7 +9790,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion lehnte einen Neubau wegen klimaschädlicher Überbauung von Moorflächen und Bauemissionen sowie offener Finanzierungsfragen ab, verwies auf eine nach eigenen Angaben rund 10 Mio. € teure Sanierung in Stuttgart und schlug ein Verkehrsgutachten vor."
+     "satz": "Die Fraktion lehnte einen Neubau wegen klimaschädlicher Überbauung von Moorflächen und Bauemissionen sowie offener Finanzierungsfragen ab, verwies auf eine nach eigenen Angaben rund 10 Mio. € teure Sanierung in Stuttgart und schlug ein Verkehrsgutachten vor.",
+     "seite": 8
     },
     {
      "fraktion": "CDU",
@@ -9506,15 +9799,18 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion hielt eine Sanierung des Marschweg-Stadions für finanziell nicht nachhaltig, forderte aber eine Bodenprüfung wegen der ehemaligen Mülldeponie und kündigte Zustimmung als Signal an den DFB an."
+     "satz": "Die Fraktion hielt eine Sanierung des Marschweg-Stadions für finanziell nicht nachhaltig, forderte aber eine Bodenprüfung wegen der ehemaligen Mülldeponie und kündigte Zustimmung als Signal an den DFB an.",
+     "seite": 8
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Gruppe verwies auf positive Effekte für Tourismus und Gastronomie und verlangte eine faktenbasierte Abwägung zwischen Sanierung und klimaneutralem Neubau."
+     "satz": "Die Gruppe verwies auf positive Effekte für Tourismus und Gastronomie und verlangte eine faktenbasierte Abwägung zwischen Sanierung und klimaneutralem Neubau.",
+     "seite": 8
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe unterstützte den Aufstellungsbeschluss wegen kürzerer Wege am ZOB als Signal an DFB und VfB, lehnte aber eine städtische Pflicht zur Finanzierung einer Multifunktionsarena ab und forderte vom VfB eigene finanzielle Beiträge."
+     "satz": "Die Gruppe unterstützte den Aufstellungsbeschluss wegen kürzerer Wege am ZOB als Signal an DFB und VfB, lehnte aber eine städtische Pflicht zur Finanzierung einer Multifunktionsarena ab und forderte vom VfB eigene finanzielle Beiträge.",
+     "seite": 8
     }
    ],
    "ergebnis": ""
@@ -9536,15 +9832,18 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion lehnte den Aufstellungsbeschluss mangels Fakten und Investor ab, verwies auf rund 40 Mio. € geschätzte Baukosten sowie den Ausschluss eines Bürgerentscheids, forderte die Prüfung eines Marschweg-Ausbaus und beantragte die Einladung des DFB."
+     "satz": "Die Fraktion lehnte den Aufstellungsbeschluss mangels Fakten und Investor ab, verwies auf rund 40 Mio. € geschätzte Baukosten sowie den Ausschluss eines Bürgerentscheids, forderte die Prüfung eines Marschweg-Ausbaus und beantragte die Einladung des DFB.",
+     "seite": 6
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion lehnte die Vertagung ab, stimmte dem Aufstellungsbeschluss als Signal an den DFB und an den weiteren Prüfprozess zu und unterstützte die Einladung eines DFB-Vertreters."
+     "satz": "Die Fraktion lehnte die Vertagung ab, stimmte dem Aufstellungsbeschluss als Signal an den DFB und an den weiteren Prüfprozess zu und unterstützte die Einladung eines DFB-Vertreters.",
+     "seite": 5
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion lehnte die Vertagung ab, hielt das Marschwegstadion für nicht drittligatauglich umbaubar, wollte planungsrechtliche Voraussetzungen auch für mögliche Investoren schaffen und fragte nach einer Bürgerbefragung."
+     "satz": "Die Fraktion lehnte die Vertagung ab, hielt das Marschwegstadion für nicht drittligatauglich umbaubar, wollte planungsrechtliche Voraussetzungen auch für mögliche Investoren schaffen und fragte nach einer Bürgerbefragung.",
+     "seite": 7
     },
     {
      "fraktion": "Die LINKE./Piratenpartei",
@@ -9552,7 +9851,8 @@
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Gruppe unterstützte den Aufstellungsbeschluss als Beginn der Planung für ein multifunktionales Stadion und regte einen Klimavergleich zwischen Marschweg-Umbau und Neubau an."
+     "satz": "Die Gruppe unterstützte den Aufstellungsbeschluss als Beginn der Planung für ein multifunktionales Stadion und regte einen Klimavergleich zwischen Marschweg-Umbau und Neubau an.",
+     "seite": 6
     }
    ],
    "ergebnis": "Aufstellungsbeschluss mehrheitlich bei vier Gegenstimmen gefasst; Vertagungsantrag der Grünen abgelehnt (7 Nein, 4 Ja); DFB-Einladung einstimmig beschlossen"
@@ -9596,7 +9896,8 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion bevorzugte eine modulweise Sanierung des Marschweg-Stadions, kritisierte fehlende Finanzierungszahlen und eine fehlende Strategie beim Aufstellungsbeschluss und lehnte einen städtischen Neubau wegen der Haushaltslage ab."
+     "satz": "Die Fraktion bevorzugte eine modulweise Sanierung des Marschweg-Stadions, kritisierte fehlende Finanzierungszahlen und eine fehlende Strategie beim Aufstellungsbeschluss und lehnte einen städtischen Neubau wegen der Haushaltslage ab.",
+     "seite": 9
     },
     {
      "fraktion": "Verwaltung",
@@ -9604,15 +9905,18 @@
     },
     {
      "fraktion": "Die LINKE./Piratenpartei",
-     "satz": "Die Fraktion unterstützte den Grünen-Antrag zur Marschweg-Sanierung als schnellste und nachhaltigere Lösung, bezweifelte Zuschauerzahlen sowie soziale Rechtfertigung eines Neubaus und lehnte ihn als Wirtschaftsförderungsprojekt ab."
+     "satz": "Die Fraktion unterstützte den Grünen-Antrag zur Marschweg-Sanierung als schnellste und nachhaltigere Lösung, bezweifelte Zuschauerzahlen sowie soziale Rechtfertigung eines Neubaus und lehnte ihn als Wirtschaftsförderungsprojekt ab.",
+     "seite": 8
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion verwies auf ihren Parteitagsbeschluss für einen Neubau unter Haushaltsvorbehalt, sagte Unterstützung für den Aufstellungsbeschluss im Bauausschuss zu und forderte belastbare Kostenberechnungen sowie die Beteiligung des Wirtschaftsförderungsausschusses."
+     "satz": "Die Fraktion verwies auf ihren Parteitagsbeschluss für einen Neubau unter Haushaltsvorbehalt, sagte Unterstützung für den Aufstellungsbeschluss im Bauausschuss zu und forderte belastbare Kostenberechnungen sowie die Beteiligung des Wirtschaftsförderungsausschusses.",
+     "seite": 8
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Gruppe befürwortete ein Provisorium am Marschweg-Stadion im Aufstiegsfall, hielt eine stufenweise Gesamtsanierung dort aber für schwierig und sprach sich wegen Strahlkraft und Mehrfachnutzung für einen Neubau aus."
+     "satz": "Die Gruppe befürwortete ein Provisorium am Marschweg-Stadion im Aufstiegsfall, hielt eine stufenweise Gesamtsanierung dort aber für schwierig und sprach sich wegen Strahlkraft und Mehrfachnutzung für einen Neubau aus.",
+     "seite": 7
     },
     {
      "fraktion": "CDU",
@@ -9650,15 +9954,18 @@
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Gruppe unterstützte den Neubau unabhängig vom laufenden Saisonergebnis, warnte vor einer Spielverlegung des VfB nach Wilhelmshaven und forderte die Einbeziehung weiterer Ausschüsse."
+     "satz": "Die Gruppe unterstützte den Neubau unabhängig vom laufenden Saisonergebnis, warnte vor einer Spielverlegung des VfB nach Wilhelmshaven und forderte die Einbeziehung weiterer Ausschüsse.",
+     "seite": 8
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion äußerte Skepsis gegenüber einem Neubau, bevorzugte eine Sanierung des Marschwegstadions sowie Investitionen in bestehende Sportstätten, Klimaschutz und den BBS-3-Hallenbau und wollte zunächst neue Studienergebnisse abwarten."
+     "satz": "Die Fraktion äußerte Skepsis gegenüber einem Neubau, bevorzugte eine Sanierung des Marschwegstadions sowie Investitionen in bestehende Sportstätten, Klimaschutz und den BBS-3-Hallenbau und wollte zunächst neue Studienergebnisse abwarten.",
+     "seite": 7
     },
     {
      "fraktion": "Die LINKE./Piratenpartei",
-     "satz": "Die Fraktion bezweifelte die Wirtschaftlichkeit mangels sportlicher Kontinuität des VfB und warnte vor weiterer Lärm- und Verkehrsbelastung im ohnehin beanspruchten Stadtteil Donnerschwee."
+     "satz": "Die Fraktion bezweifelte die Wirtschaftlichkeit mangels sportlicher Kontinuität des VfB und warnte vor weiterer Lärm- und Verkehrsbelastung im ohnehin beanspruchten Stadtteil Donnerschwee.",
+     "seite": 7
     },
     {
      "fraktion": "Stadtsportbund Oldenburg e.V. (SSB)",
@@ -9714,44 +10021,6 @@
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
-  },
-  {
-   "ksinr": 2936,
-   "top": "6",
-   "punkt": "Ö 6",
-   "seite": 3,
-   "datum": "2018-11-29",
-   "gremium": "Betriebsausschuss Eigenbetrieb Gebäudewirtschaft und Hochbau",
-   "titel": "Marschwegstadion: 60.000 Euro Planungskosten für 780.000-Euro-Neugestaltung des Hauptplatzes",
-   "beitraege": 14,
-   "worum": "Der Betriebsausschuss EGH stimmte einer Mehrausgabe von 60.000 Euro Planungsmitteln für den vorzeitigen Beginn der rund 780.000 Euro teuren Hauptplatz-Neugestaltung im Marschwegstadion zu.",
-   "positionen": [
-    {
-     "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Vermisste in der Vorlage die Begründung der Dringlichkeit, sah Beratungsbedarf wegen der Auswirkungen auf den Wirtschaftsplan 2019 und kündigte Enthaltung an."
-    },
-    {
-     "fraktion": "SPD",
-     "satz": "Erläuterte die Beratung im Sportausschuss wegen des Landesturnfestes 2020 und wies darauf hin, dass andere Sportarten andere Spielzeiten als der Regionalliga-Fußball haben."
-    },
-    {
-     "fraktion": "Verwaltung",
-     "satz": "Bezifferte die tiefgreifende Umgestaltung auf der alten Mülldeponie auf rund 780.000 Euro und betonte, die 60.000 Euro Planungsmittel seien für den Zeitplan vor dem Landesturnfest 2020 sofort nötig."
-    },
-    {
-     "fraktion": "CDU",
-     "satz": "Fragte nach dem Umfang der 60.000-Euro-Maßnahme und betonte, der Rasen müsse weiter nutzbar bleiben und für das Landesturnfest eine vernünftige Anlage bereitstehen."
-    },
-    {
-     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Hielt die Umsetzung im Jahr 2019 für sinnvoll, da die Maßnahme ohnehin realisiert werden müsse."
-    },
-    {
-     "fraktion": "WFO-LKR",
-     "satz": "Fragte nach den Gründen für den erforderlichen Planungsaufwand."
-    }
-   ],
-   "ergebnis": "angenommen, mehrheitlich bei zwei Enthaltungen"
   },
   {
    "ksinr": 2984,
@@ -9844,27 +10113,33 @@
     },
     {
      "fraktion": "FDP",
-     "satz": "Die Fraktion unterstützte den Antrag des Stadtsportbundes, warnte vor einer Finanzierung durch den Verkauf von Sportflächen und beantragte eine detaillierte Aufstellung sämtlicher Baukosten."
+     "satz": "Die Fraktion unterstützte den Antrag des Stadtsportbundes, warnte vor einer Finanzierung durch den Verkauf von Sportflächen und beantragte eine detaillierte Aufstellung sämtlicher Baukosten.",
+     "seite": 10
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion wollte sich zunächst parteiintern beraten, lehnte Einsparungen beim Schul- und Vereinssport ab und bat um Rücknahme des Antrags."
+     "satz": "Die Fraktion wollte sich zunächst parteiintern beraten, lehnte Einsparungen beim Schul- und Vereinssport ab und bat um Rücknahme des Antrags.",
+     "seite": 10
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion nahm die Haltung des Stadtsportbundes ernst, betonte den Bedarf an mehr Sportstätten und forderte eine Diskussion des Neubaus in der Bevölkerung zu gegebener Zeit."
+     "satz": "Die Fraktion nahm die Haltung des Stadtsportbundes ernst, betonte den Bedarf an mehr Sportstätten und forderte eine Diskussion des Neubaus in der Bevölkerung zu gegebener Zeit.",
+     "seite": 10
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion betonte, dass beim Stadionneubau noch alles offen sei."
+     "satz": "Die Fraktion betonte, dass beim Stadionneubau noch alles offen sei.",
+     "seite": 10
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Die Gruppe sah keine Dringlichkeit und wollte die Rückkehr des Oberbürgermeisters in den Ausschuss abwarten."
+     "satz": "Die Gruppe sah beim Antrag des Stadtsportbunds gegen öffentliche Mittel für das Stadion keine Dringlichkeit und wollte die Rückkehr des Oberbürgermeisters in den Ausschuss abwarten.",
+     "seite": 10
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe schloss sich dem Vorschlag zur Vertagung des Antrags an."
+     "satz": "Die Gruppe schloss sich dem Vorschlag zur Vertagung des Antrags an.",
+     "seite": 10
     },
     {
      "fraktion": "Vertr. für die Oldenburger Schulen",
@@ -9990,23 +10265,28 @@
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die Gruppe befürwortete die Machbarkeitsstudie, beantragte zusätzlich die Prüfung eines Hotels bei der Weser-Ems-Halle und kündigte nach der Aussprache eine Umformulierung für den Verwaltungsausschuss an."
+     "satz": "Die Gruppe befürwortete die Machbarkeitsstudie, beantragte zusätzlich die Prüfung eines Hotels bei der Weser-Ems-Halle und kündigte nach der Aussprache eine Umformulierung für den Verwaltungsausschuss an.",
+     "seite": 4
     },
     {
      "fraktion": "Gruppe DIE GRÜNEN",
-     "satz": "Die Fraktion unterstützte den Standort Maastrichter Straße trotz schwieriger Bodenverhältnisse einer ehemaligen Mülldeponie, lehnte dort ein Hotel aus Wettbewerbs- und Platzgründen ab und forderte nach der Studie einen Bürgerentscheid."
+     "satz": "Die Fraktion unterstützte den Standort Maastrichter Straße trotz schwieriger Bodenverhältnisse einer ehemaligen Mülldeponie, lehnte dort ein Hotel aus Wettbewerbs- und Platzgründen ab und forderte nach der Studie einen Bürgerentscheid.",
+     "seite": 4
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion unterstützte die Prüfung des Stadionneubaus, hatte jedoch Bedenken gegen eine Verknüpfung mit einem separaten Hotelbau an der Weser-Ems-Halle und bat um Umformulierung des Änderungsantrags."
+     "satz": "Die Fraktion unterstützte die Prüfung des Stadionneubaus, hatte jedoch Bedenken gegen eine Verknüpfung mit einem separaten Hotelbau an der Weser-Ems-Halle und bat um Umformulierung des Änderungsantrags.",
+     "seite": 4
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe schloss sich dem Oberbürgermeister in der Sache an und befürwortete den Beschlussvorschlag der Verwaltung."
+     "satz": "Die Gruppe schloss sich dem Oberbürgermeister in der Sache an und befürwortete den Beschlussvorschlag der Verwaltung.",
+     "seite": 4
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Die Fraktion befürwortete einen Hotelneubau, brachte alternativ aber auch eine Erweiterung des bestehenden Hotels an der Weser-Ems-Halle ins Gespräch."
+     "satz": "Die Fraktion befürwortete einen Hotelneubau, brachte alternativ aber auch eine Erweiterung des bestehenden Hotels an der Weser-Ems-Halle ins Gespräch.",
+     "seite": 4
     }
    ],
    "ergebnis": "Vorlage und Änderungsantrag einstimmig als behandelt erklärt"
@@ -10032,19 +10312,23 @@
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die Gruppe unterstützte die Machbarkeitsstudie und brachte einen modifizierten Änderungsantrag zur Prüfung eines multifunktionalen Konzepts, insbesondere eines Hotelbaus, ein."
+     "satz": "Die Gruppe unterstützte die Machbarkeitsstudie und brachte einen modifizierten Änderungsantrag zur Prüfung eines multifunktionalen Konzepts, insbesondere eines Hotelbaus, ein.",
+     "seite": 9
     },
     {
      "fraktion": "Gruppe DIE GRÜNEN",
-     "satz": "Die Fraktion unterstützte den geänderten Antrag für belastbare Zahlen, verwies auf frühere Schätzungen von nach ihren Angaben 27,5 Mio. € für die Maastrichter Straße, regte private Geldgeber an und schlug einen späteren Bürgerentscheid vor."
+     "satz": "Die Fraktion unterstützte den geänderten Antrag für belastbare Zahlen, verwies auf frühere Schätzungen von nach ihren Angaben 27,5 Mio. € für die Maastrichter Straße, regte private Geldgeber an und schlug einen späteren Bürgerentscheid vor.",
+     "seite": 9
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Die Fraktion begrüßte die Studie sowie die Idee eines Bürgerentscheids nach Vorliegen der Ergebnisse und betonte, eine städtische Mitfinanzierung dürfe nicht zulasten des übrigen Sports gehen."
+     "satz": "Die Fraktion begrüßte die Studie sowie die Idee eines Bürgerentscheids nach Vorliegen der Ergebnisse und betonte, eine städtische Mitfinanzierung dürfe nicht zulasten des übrigen Sports gehen.",
+     "seite": 9
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion befürwortete einen Neubau mit möglicher funktionaler Ergänzung und sprach sich dafür aus, das Marschwegstadion für den Breitensport zu erhalten."
+     "satz": "Die Fraktion befürwortete einen Neubau mit möglicher funktionaler Ergänzung und sprach sich dafür aus, das Marschwegstadion für den Breitensport zu erhalten.",
+     "seite": 9
     }
    ],
    "ergebnis": "einstimmig beschlossen (inklusive modifiziertem Änderungsantrag der Gruppe CDU/FW-BFO)"
@@ -10088,11 +10372,13 @@
    "positionen": [
     {
      "fraktion": "Die LINKE./Piratenpartei",
-     "satz": "Die Gruppe forderte nach eigenen Angaben 50.000 € Planungskosten für einen Stadionneubau an der Weser-Ems-Halle, weil eine Sanierung des Marschwegstadions teurer wäre als ein Neubau."
+     "satz": "Die Gruppe forderte nach eigenen Angaben 50.000 € Planungskosten für einen Stadionneubau an der Weser-Ems-Halle, weil eine Sanierung des Marschwegstadions teurer wäre als ein Neubau.",
+     "seite": 23
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "Die Fraktion begründete die Ablehnung mit einer nachhaltigen Haushaltspolitik und wandte ein, dass ein Fußballstadion bei ernsthafter Planung mehr Mittel erfordere und die Finanzierung mit dem VfB und Sponsoren geprüft werden müsse."
+     "satz": "Die Fraktion begründete die Ablehnung mit einer nachhaltigen Haushaltspolitik und wandte ein, dass ein Fußballstadion bei ernsthafter Planung mehr Mittel erfordere und die Finanzierung mit dem VfB und Sponsoren geprüft werden müsse.",
+     "seite": 27
     }
    ],
    "ergebnis": "Änderungsantrag mehrheitlich bei drei Gegenstimmen abgelehnt; Haushalt 2016 mehrheitlich bei 18 Gegenstimmen beschlossen"
@@ -10118,11 +10404,13 @@
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "Die Fraktion fragte nach dem weiteren Fahrplan, wies auf fehlende Parkplätze für ein 10.000er-Stadion an der Maastrichter Straße hin und wollte die Ergebnisse zunächst intern sowie mit VfB und Stadioninitiative beraten."
+     "satz": "Die Fraktion fragte nach dem weiteren Fahrplan, wies auf fehlende Parkplätze für ein 10.000er-Stadion an der Maastrichter Straße hin und wollte die Ergebnisse zunächst intern sowie mit VfB und Stadioninitiative beraten.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion fragte nach Zeitplan, Flächenankauf an der Holler Landstraße und Sponsorenattraktivität und sah an der Maastrichter Straße das Problem fehlender Entwicklungsmöglichkeiten."
+     "satz": "Die Fraktion fragte nach Zeitplan, Flächenankauf an der Holler Landstraße und Sponsorenattraktivität und sah an der Maastrichter Straße das Problem fehlender Entwicklungsmöglichkeiten.",
+     "seite": 4
     },
     {
      "fraktion": "CDU/FW-BFO",
@@ -10130,11 +10418,13 @@
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Die Fraktion bewertete das Parkplatzproblem an der Maastrichter Straße als weniger gravierend, da nicht alle Besucher mit dem Pkw anreisen müssten."
+     "satz": "Die Fraktion bewertete das Parkplatzproblem an der Maastrichter Straße als weniger gravierend, da nicht alle Besucher mit dem Pkw anreisen müssten.",
+     "seite": 5
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe sah den politischen Auftrag zur Standortsuche damit als erledigt an und betonte, die Stadt verfüge insgesamt nicht über die Mittel für ein drittligataugliches Stadion."
+     "satz": "Die Gruppe sah den politischen Auftrag zur Standortsuche damit als erledigt an und betonte, die Stadt verfüge insgesamt nicht über die Mittel für ein drittligataugliches Stadion.",
+     "seite": 5
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -10160,7 +10450,8 @@
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "Die Fraktion erkundigte sich nach dem Standort Wechloy."
+     "satz": "Die Fraktion erkundigte sich nach dem Standort Wechloy.",
+     "seite": 5
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -10190,7 +10481,8 @@
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "Die Fraktion begrüßte die Arbeit des Büros, bat um Prüfung des eigenen Standortvorschlags sowie Einbindung des Bauausschusses, befürwortete die Prüfung für bis zu 15.000 Zuschauer und fragte nach dem Stehplatzanteil."
+     "satz": "Die Fraktion begrüßte die Arbeit des Büros, bat um Prüfung des eigenen Standortvorschlags sowie Einbindung des Bauausschusses, befürwortete die Prüfung für bis zu 15.000 Zuschauer und fragte nach dem Stehplatzanteil.",
+     "seite": 7
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
@@ -10336,15 +10628,18 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Unterstützte den Prüfauftrag für einen Neubau samt Kosten und Folgekosten und beantragte ergänzend, die Flutlichtentscheidung bis zu den Haushaltsberatungen 2015 zurückzustellen."
+     "satz": "Unterstützte den Prüfauftrag für einen Neubau samt Kosten und Folgekosten und beantragte ergänzend, die Flutlichtentscheidung bis zu den Haushaltsberatungen 2015 zurückzustellen.",
+     "seite": 10
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Stimmte dem Prüfauftrag zu Standort und Finanzierung zu und betonte, das Marschwegstadion sei als Leichtathletikstadion eigentlich nicht als Fußballstadion geeignet."
+     "satz": "Stimmte dem Prüfauftrag zu Standort und Finanzierung zu und betonte, das Marschwegstadion sei als Leichtathletikstadion eigentlich nicht als Fußballstadion geeignet.",
+     "seite": 10
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Unterstützte eine sorgfältige Neubauprüfung mit Verweis auf Bau- und Unterhaltungskosten in Paderborn und Darmstadt, kündigte beim SPD-Antrag wegen der Priorität für Schulen und Kitas aber Enthaltung an."
+     "satz": "Unterstützte eine sorgfältige Neubauprüfung mit Verweis auf Bau- und Unterhaltungskosten in Paderborn und Darmstadt, kündigte beim SPD-Antrag wegen der Priorität für Schulen und Kitas aber Enthaltung an.",
+     "seite": 11
     },
     {
      "fraktion": "NPD",
@@ -10356,7 +10651,8 @@
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Sah keinen Zeitdruck beim Flutlicht, befürwortete eine ausführliche Neubauprüfung und verwies auf mögliche Mitnutzung durch andere Vereine wie den VfL."
+     "satz": "Sah keinen Zeitdruck beim Flutlicht, befürwortete eine ausführliche Neubauprüfung und verwies auf mögliche Mitnutzung durch andere Vereine wie den VfL.",
+     "seite": 11
     }
    ],
    "ergebnis": "Prüfauftrag mehrheitlich bei 16 Gegenstimmen angenommen; SPD-Ergänzungsantrag mehrheitlich bei 17 Enthaltungen angenommen"
@@ -10416,11 +10712,13 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Sprach sich für Variante 2 aus, falls eine Neubauprüfung nicht realisierbar sei, und beantragte Rederecht für die anwesende Initiative Nordwest."
+     "satz": "Sprach sich für Variante 2 aus, falls eine Neubauprüfung nicht realisierbar sei, und beantragte Rederecht für die anwesende Initiative Nordwest.",
+     "seite": 5
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Hielt die VfB-Zuschauerschätzung für zu optimistisch, verwies auf Probleme mit Anstoßzeiten und andere städtische Bauprojekte und lehnte die Beschlussvorlage mangels geklärter Fragen ab."
+     "satz": "Hielt die VfB-Zuschauerschätzung für zu optimistisch, verwies auf Probleme mit Anstoßzeiten und andere städtische Bauprojekte und lehnte die Beschlussvorlage mangels geklärter Fragen ab.",
+     "seite": 5
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
@@ -10428,11 +10726,13 @@
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Erkundigte sich nach den Kosten eines Stadionneubaus."
+     "satz": "Erkundigte sich nach den Kosten eines Stadionneubaus.",
+     "seite": 4
     },
     {
      "fraktion": "SPD",
-     "satz": "Sah noch internen Beratungsbedarf, hielt Neubaukosten von 15 Mio. Euro plus 10 Mio. Euro Infrastruktur für unfinanzierbar und forderte, der VfB müsse unabhängig von der Stadionsituation planen."
+     "satz": "Sah noch internen Beratungsbedarf, hielt Neubaukosten von 15 Mio. Euro plus 10 Mio. Euro Infrastruktur für unfinanzierbar und forderte, der VfB müsse unabhängig von der Stadionsituation planen.",
+     "seite": 6
     }
    ],
    "ergebnis": "als behandelt festgestellt, mehrheitlich bei einer Enthaltung"
@@ -10500,7 +10800,8 @@
     },
     {
      "fraktion": "Die Linke./Piratenpartei",
-     "satz": "Begrüßte den Vorschlag zur Prüfung eines Neubaus an anderer Stelle, wollte andere Großprojekte nicht aus dem Blick verlieren und forderte einen konstruktiven Vorschlag zu den Spielzeiten."
+     "satz": "Begrüßte den Vorschlag zur Prüfung eines Neubaus an anderer Stelle, wollte andere Großprojekte nicht aus dem Blick verlieren und forderte einen konstruktiven Vorschlag zu den Spielzeiten.",
+     "seite": 26
     }
    ],
    "ergebnis": "angenommen, mehrheitlich bei vier Enthaltungen"
@@ -10522,7 +10823,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Wies darauf hin, dass über den Ausbau erst am 26.05.2014 politisch entschieden werde, die Fraktion noch nicht abschließend beraten habe und der Standort Marschweg fraglich sei."
+     "satz": "Wies darauf hin, dass über den Ausbau erst am 26.05.2014 politisch entschieden werde, die Fraktion noch nicht abschließend beraten habe und der Standort Marschweg fraglich sei.",
+     "seite": 4
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
@@ -10534,7 +10836,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Fragte nach Betriebskostensteigerungen und der EGH-Zuständigkeit und betonte, der Stadionausbau sei kein Selbstläufer und erfordere eine Finanzierungsprüfung."
+     "satz": "Fragte nach Betriebskostensteigerungen und der EGH-Zuständigkeit und betonte, der Stadionausbau sei kein Selbstläufer und erfordere eine Finanzierungsprüfung.",
+     "seite": 4
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
@@ -10576,7 +10879,8 @@
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Fragte nach einem möglichen Ausweichstadion für den VfB."
+     "satz": "Fragte nach einem möglichen Ausweichstadion für den VfB.",
+     "seite": 4
     }
    ],
    "ergebnis": "Punkt 1 einstimmig angenommen; Punkt 2 (Verzicht auf Namensvergabe) mit 9 Gegenstimmen abgelehnt"
@@ -10642,7 +10946,8 @@
    "positionen": [
     {
      "fraktion": "SPD",
-     "satz": "Stellte den Antrag wegen der Erfolgsserie des VfB, regte Klärung mit dem Fußballverband an, verwies auf moderne Technik sowie Leverkusen und fragte, ob 10.000 bis 15.000 Euro Planungskosten reichten."
+     "satz": "Stellte den Antrag wegen der Erfolgsserie des VfB, regte Klärung mit dem Fußballverband an, verwies auf moderne Technik sowie Leverkusen und fragte, ob 10.000 bis 15.000 Euro Planungskosten reichten.",
+     "seite": 7
     },
     {
      "fraktion": "Verwaltung",
@@ -10650,11 +10955,13 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Fragte nach den Kosten für ein aktualisiertes Lichtgutachten sowie den Anforderungen für die 3. Liga, verwies auf Fernsehübertragungen und wollte Gespräche mit dem VfB."
+     "satz": "Fragte nach den Kosten für ein aktualisiertes Lichtgutachten sowie den Anforderungen für die 3. Liga, verwies auf Fernsehübertragungen und wollte Gespräche mit dem VfB.",
+     "seite": 7
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Wollte Vertreter des VfB zum Thema hören und verwies darauf, dass das Gutachten von Kulla & Partner bereits Aussagen zu den Möglichkeiten enthalte."
+     "satz": "Wollte Vertreter des VfB zum Thema hören und verwies darauf, dass das Gutachten von Kulla & Partner bereits Aussagen zu den Möglichkeiten enthalte.",
+     "seite": 7
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -10698,11 +11005,13 @@
     },
     {
      "fraktion": "FDP",
-     "satz": "Fragte nach, ob die Zurückstellung des Sanierungsvorhabens Marschwegstadion auch die Laufbahn betreffe."
+     "satz": "Fragte nach, ob die Zurückstellung des Sanierungsvorhabens Marschwegstadion auch die Laufbahn betreffe.",
+     "seite": 11
     },
     {
      "fraktion": "SPD",
-     "satz": "Wollte zunächst den gesamten Haushaltsentwurf beraten und lehnte es ab, bereits jetzt zu erklären, die Sanierung des Marschwegstadions könne nicht umgesetzt werden."
+     "satz": "Wollte zunächst den gesamten Haushaltsentwurf beraten und lehnte es ab, bereits jetzt zu erklären, die Sanierung des Marschwegstadions könne nicht umgesetzt werden.",
+     "seite": 11
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -10724,11 +11033,13 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Fragte nach der Übertragbarkeit auf den Deckungsvorschlag Marschwegstadion und betonte, die Stadionsanierung dürfe nicht gefährdet werden, hielt aber den Beschluss für wichtig."
+     "satz": "Fragte nach der Übertragbarkeit auf den Deckungsvorschlag Marschwegstadion und betonte, die Stadionsanierung dürfe nicht gefährdet werden, hielt aber den Beschluss für wichtig.",
+     "seite": 5
     },
     {
      "fraktion": "FDP",
-     "satz": "Verwies auf 80.000 Euro Mehrbedarf bei der Stadionsanierung, unterstützte den Grundstücksankauf aber unter der Bedingung, dass die Sanierung des Marschwegstadions nicht gefährdet werde."
+     "satz": "Verwies auf 80.000 Euro Mehrbedarf bei der Stadionsanierung, unterstützte den Grundstücksankauf aber unter der Bedingung, dass die Sanierung des Marschwegstadions nicht gefährdet werde.",
+     "seite": 5
     },
     {
      "fraktion": "Die Linke",
@@ -10736,11 +11047,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Betonte, der Technologiepark Wechloy dürfe nicht gefährdet werden, und warb um Unterstützung für den Beschluss."
+     "satz": "Betonte, der Technologiepark Wechloy dürfe nicht gefährdet werden, und warb um Unterstützung für den Beschluss.",
+     "seite": 5
     },
     {
      "fraktion": "CDU",
-     "satz": "Erklärte ausdrückliche Unterstützung für den Grundstücksankauf."
+     "satz": "Erklärte ausdrückliche Unterstützung für den Grundstücksankauf.",
+     "seite": 5
     }
    ],
    "ergebnis": "angenommen, mehrheitlich bei einer Gegenstimme"
@@ -10762,7 +11075,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Vermisste Entscheidungsgrundlagen, forderte ein Gutachten, wollte den Spielbetrieb des VfB aufrechterhalten und warnte bei einer Verlagerung vor dem Verlust von Schulsportflächen."
+     "satz": "Vermisste Entscheidungsgrundlagen, forderte ein Gutachten, wollte den Spielbetrieb des VfB aufrechterhalten und warnte bei einer Verlagerung vor dem Verlust von Schulsportflächen.",
+     "seite": 4
     },
     {
      "fraktion": "Verwaltung",
@@ -10826,23 +11140,28 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Fragte nach einer alternativen Flächennutzung, hielt Szenario 1 aber für am realistischsten; die Sanierung müsse innerhalb eines Jahres erfolgen, um den Fußball wenig zu beeinträchtigen."
+     "satz": "Fragte nach einer alternativen Flächennutzung, hielt Szenario 1 aber für am realistischsten; die Sanierung müsse innerhalb eines Jahres erfolgen, um den Fußball wenig zu beeinträchtigen.",
+     "seite": 9
     },
     {
      "fraktion": "CDU",
-     "satz": "Favorisierte Szenario 1 mit Untergrundprüfung als einzig finanzierbare und kalkulierbare Lösung und bezeichnete Szenario 3 als Blindflug."
+     "satz": "Favorisierte Szenario 1 mit Untergrundprüfung als einzig finanzierbare und kalkulierbare Lösung und bezeichnete Szenario 3 als Blindflug.",
+     "seite": 9
     },
     {
      "fraktion": "SPD",
-     "satz": "Favorisierte Szenario 1 mit rund 1,5 Millionen Euro Kosten inklusive Spielfeldverbesserung und wies bei Szenario 3 auf zwei fehlende Kostenansätze hin."
+     "satz": "Favorisierte Szenario 1 mit rund 1,5 Millionen Euro Kosten inklusive Spielfeldverbesserung und wies bei Szenario 3 auf zwei fehlende Kostenansätze hin.",
+     "seite": 9
     },
     {
      "fraktion": "Die Linke",
-     "satz": "Favorisierte Szenario 3 mit getrenntem Fußball- und Leichtathletikstadion und ging davon aus, dass diese Variante mit etwas über zwei Millionen Euro machbar sei."
+     "satz": "Favorisierte Szenario 3 mit getrenntem Fußball- und Leichtathletikstadion und ging davon aus, dass diese Variante mit etwas über zwei Millionen Euro machbar sei.",
+     "seite": 9
     },
     {
      "fraktion": "FDP",
-     "satz": "Favorisierte Szenario 1, wollte aber vorab Alternativen für den Fußballspielbetrieb finden und für 2009 detaillierte Planungsmittel bereitstellen."
+     "satz": "Favorisierte Szenario 1, wollte aber vorab Alternativen für den Fußballspielbetrieb finden und für 2009 detaillierte Planungsmittel bereitstellen.",
+     "seite": 9
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -10898,7 +11217,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Erkundigte sich, wer Bau und Bewirtschaftung des Stadions finanziere und ob die Stadt ein Grundstück bereitstelle."
+     "satz": "Erkundigte sich, wer Bau und Bewirtschaftung des Stadions finanziere und ob die Stadt ein Grundstück bereitstelle.",
+     "seite": 5
     }
    ],
    "ergebnis": "zur Kenntnis genommen"

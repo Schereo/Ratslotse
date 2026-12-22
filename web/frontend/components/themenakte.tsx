@@ -77,7 +77,7 @@ export function ThemenakteSeite({ akte, kopfzeile, karte, children }: {
   akte: Themenakte; kopfzeile: React.ReactNode; karte?: React.ReactNode; children?: React.ReactNode;
 }) {
   return (
-    <div className="mx-auto max-w-[1280px] [overflow-wrap:anywhere] @container/thema">
+    <div className="mx-auto max-w-[1280px] [overflow-wrap:anywhere] winzig:hyphens-auto @container/thema">
       {kopfzeile}
       <Auftakt akte={akte} />
       <div className="mt-5 space-y-6 @4xl/thema:mt-6">

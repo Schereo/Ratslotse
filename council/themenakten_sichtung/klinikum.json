@@ -1023,19 +1023,23 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion lobte die Verhandlungen zur Rahmenvereinbarung und wertete den Verzicht auf Unentgeltlichkeit sowie mehr Ausbildungsplätze als wichtigen Schritt für die Region."
+     "satz": "Die Fraktion lobte die Verhandlungen zur Rahmenvereinbarung und wertete den Verzicht auf Unentgeltlichkeit sowie mehr Ausbildungsplätze als wichtigen Schritt für die Region.",
+     "seite": 7
     },
     {
      "fraktion": "BSW",
-     "satz": "Die Fraktion sah die Ernennung zum Universitätsklinikum als nächsten logischen Schritt und konnte Finanzsorgen nicht teilen, da der Wegfall der Unentgeltlichkeit mehr Mittel bringe."
+     "satz": "Die Fraktion sah die Ernennung zum Universitätsklinikum als nächsten logischen Schritt und konnte Finanzsorgen nicht teilen, da der Wegfall der Unentgeltlichkeit mehr Mittel bringe.",
+     "seite": 8
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion sah ebenfalls einen Gewinn für die Region und fragte, welcher Anteil der vom Land Niedersachsen zugewiesenen Mittel am Standort Klinikum verbleibe."
+     "satz": "Die Fraktion sah ebenfalls einen Gewinn für die Region und fragte, welcher Anteil der vom Land Niedersachsen zugewiesenen Mittel am Standort Klinikum verbleibe.",
+     "seite": 8
     },
     {
      "fraktion": "FDP",
-     "satz": "Die Fraktion fragte nach den konkret an das Klinikum abgegebenen Entscheidungsbefugnissen und ließ sich die neu angestrebte Trägerstruktur erläutern."
+     "satz": "Die Fraktion fragte nach den konkret an das Klinikum abgegebenen Entscheidungsbefugnissen und ließ sich die neu angestrebte Trägerstruktur erläutern.",
+     "seite": 8
     }
    ],
    "ergebnis": "einstimmig beschlossen"
@@ -1099,15 +1103,18 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Beklagte, dass die Stadt als Trägerin des Klinikums unzureichende Mittel von Bund und Land ausgleichen müsse, während die Krankenhausreform des Bundes erst in einigen Jahren wirke."
+     "satz": "Beklagte, dass die Stadt als Trägerin des Klinikums unzureichende Mittel von Bund und Land ausgleichen müsse, während die Krankenhausreform des Bundes erst in einigen Jahren wirke.",
+     "seite": 10
     },
     {
      "fraktion": "CDU",
-     "satz": "Verwies auf die dauerhaft schwierigen finanziellen Verhältnisse des Klinikums und schloss sich in diesem Punkt vollumfänglich den Ausführungen der Stadtkämmerin an."
+     "satz": "Verwies auf die dauerhaft schwierigen finanziellen Verhältnisse des Klinikums und schloss sich in diesem Punkt vollumfänglich den Ausführungen der Stadtkämmerin an.",
+     "seite": 12
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Nannte die Unterhaltung des Klinikums wegen ungesicherter Finanzierung schwierig und kritisierte, dass 25,4 Millionen Euro im Haushalt fehlten, weil das Land anders als in Hannover oder Göttingen nicht bezuschusse."
+     "satz": "Nannte die Unterhaltung des Klinikums wegen ungesicherter Finanzierung schwierig und kritisierte, dass 25,4 Millionen Euro im Haushalt fehlten, weil das Land anders als in Hannover oder Göttingen nicht bezuschusse.",
+     "seite": 13
     }
    ],
    "ergebnis": "angenommen, mehrheitlich bei 17 Gegenstimmen und 2 Enthaltungen"
@@ -1133,15 +1140,18 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion kündigte Enthaltung an, weil die finanzielle Entwicklung so nicht weitergehen dürfe und neben Bund und Land auch das Klinikum selbst gefordert sei."
+     "satz": "Die Fraktion kündigte Enthaltung an, weil die finanzielle Entwicklung so nicht weitergehen dürfe und neben Bund und Land auch das Klinikum selbst gefordert sei.",
+     "seite": 34
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion stand uneingeschränkt hinter dem Klinikum, verwies auf nicht kostendeckende Gegenfinanzierung sowie regionale Versorgung und erhoffte Verbesserungen durch die Krankenhausreform."
+     "satz": "Die Fraktion stand uneingeschränkt hinter dem Klinikum, verwies auf nicht kostendeckende Gegenfinanzierung sowie regionale Versorgung und erhoffte Verbesserungen durch die Krankenhausreform.",
+     "seite": 34
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Die Gruppe kündigte Enthaltung an, weil wiederholte Eigenkapitalstärkungen keine Verbesserung gebracht hätten und strukturelle Änderungen nötig seien."
+     "satz": "Die Gruppe kündigte Enthaltung an, weil wiederholte Eigenkapitalstärkungen keine Verbesserung gebracht hätten und strukturelle Änderungen nötig seien.",
+     "seite": 34
     }
    ],
    "ergebnis": "einstimmig bei elf Enthaltungen beschlossen"
@@ -1159,23 +1169,28 @@
    "positionen": [
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion lehnte die Vorlage ab, bemängelte ausbleibende Verbesserungen trotz mehrjähriger Hilfen, sah Landesfinanzierung nur als einen Faktor und forderte sinkende städtische Zuschüsse."
+     "satz": "Die Fraktion lehnte die Vorlage ab, bemängelte ausbleibende Verbesserungen trotz mehrjähriger Hilfen, sah Landesfinanzierung nur als einen Faktor und forderte sinkende städtische Zuschüsse.",
+     "seite": 10
     },
     {
      "fraktion": "BSW",
-     "satz": "Die Fraktion sah die Beschlussfassung kritisch, machte unzureichende Landesfinanzierung mitverantwortlich und warnte, eine Ablehnung sende falsche Signale."
+     "satz": "Die Fraktion sah die Beschlussfassung kritisch, machte unzureichende Landesfinanzierung mitverantwortlich und warnte, eine Ablehnung sende falsche Signale.",
+     "seite": 10
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion bezeichnete die Eigenkapitalstärkung als alternativlos und fragte nach der Lage anderer Krankenhäuser, den Gründen hoher Materialkosten sowie dem Zeitpunkt künftiger Gewinne."
+     "satz": "Die Fraktion bezeichnete die Eigenkapitalstärkung als alternativlos und fragte nach der Lage anderer Krankenhäuser, den Gründen hoher Materialkosten sowie dem Zeitpunkt künftiger Gewinne.",
+     "seite": 10
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion verwies auf chronische Unterfinanzierung, sicherte weitere finanzielle Unterstützung bei Bedarf zu und hoffte nach dem Verzicht auf eine Landesklage auf eine Beteiligung des Landes."
+     "satz": "Die Fraktion verwies auf chronische Unterfinanzierung, sicherte weitere finanzielle Unterstützung bei Bedarf zu und hoffte nach dem Verzicht auf eine Landesklage auf eine Beteiligung des Landes.",
+     "seite": 10
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Die Gruppe signalisierte grundsätzliche Unterstützung für das Klinikum, kritisierte jedoch den stetig wachsenden Finanzbedarf."
+     "satz": "Die Gruppe signalisierte grundsätzliche Unterstützung für das Klinikum, kritisierte jedoch den stetig wachsenden Finanzbedarf.",
+     "seite": 10
     },
     {
      "fraktion": "Klinikum Oldenburg AöR",
@@ -1197,7 +1212,8 @@
    "positionen": [
     {
      "fraktion": "CDU",
-     "satz": "Wollte mit dem Prüfauftrag die hohe Belastung der Stadt durch das Klinikum verdeutlichen, stellte auf Nachfrage klar, weiter hinter dem Haus zu stehen, kündigte aber kritischere Prüfungen künftiger Forderungen an."
+     "satz": "Wollte mit dem Prüfauftrag die hohe Belastung der Stadt durch das Klinikum verdeutlichen, stellte auf Nachfrage klar, weiter hinter dem Haus zu stehen, kündigte aber kritischere Prüfungen künftiger Forderungen an.",
+     "seite": 17
     },
     {
      "fraktion": "SPD",
@@ -1295,7 +1311,8 @@
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Betonte, ein solch politischer Antrag benötige eine breite Ratsmehrheit, und sprach sich wegen Beratungsbedarfs für eine Vertagung aus."
+     "satz": "Betonte, ein solch politischer Antrag benötige eine breite Ratsmehrheit, und sprach sich wegen Beratungsbedarfs für eine Vertagung aus.",
+     "seite": 10
     },
     {
      "fraktion": "Verwaltung",
@@ -1321,7 +1338,8 @@
     },
     {
      "fraktion": "DIE LINKE.",
-     "satz": "Die Fraktion sah die Ursachen in der Gesundheitspolitik und fehlender Landesfinanzierung, stimmte der Eigenkapitalstärkung zu und war offen für eine Diskussion über künftigen Verlustausgleich."
+     "satz": "Die Fraktion sah die Ursachen in der Gesundheitspolitik und fehlender Landesfinanzierung, stimmte der Eigenkapitalstärkung zu und war offen für eine Diskussion über künftigen Verlustausgleich.",
+     "seite": 19
     },
     {
      "fraktion": "CDU",
@@ -1351,7 +1369,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Forderte von Bund und Ländern eine ausreichende Kostenerstattung besonders für das Klinikum und betonte, das Klinikum und der Finanzausgleich hätten den Haushalt 2023 belastet."
+     "satz": "Forderte von Bund und Ländern eine ausreichende Kostenerstattung besonders für das Klinikum und betonte, das Klinikum und der Finanzausgleich hätten den Haushalt 2023 belastet.",
+     "seite": 26
     },
     {
      "fraktion": "SPD",
@@ -1381,11 +1400,13 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Begrüßte den Prüfauftrag grundsätzlich, sprach sich aber wegen des in der Folgewoche anstehenden Landes-Nachtragshaushalts für eine Vertagung aus."
+     "satz": "Begrüßte den Prüfauftrag grundsätzlich, sprach sich aber wegen des in der Folgewoche anstehenden Landes-Nachtragshaushalts für eine Vertagung aus.",
+     "seite": 17
     },
     {
      "fraktion": "SPD",
-     "satz": "Wünschte eine Verbesserung der Krankenhaussituation, plädierte wegen anstehender Haushaltsbeschlüsse und Gespräche auf Landesebene aber für eine Vertagung."
+     "satz": "Wünschte eine Verbesserung der Krankenhaussituation, plädierte wegen anstehender Haushaltsbeschlüsse und Gespräche auf Landesebene aber für eine Vertagung.",
+     "seite": 17
     },
     {
      "fraktion": "Verwaltung",
@@ -1393,11 +1414,13 @@
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Begrüßte den Antrag, kritisierte die jährliche Hängepartie bei der Landesfinanzierung und forderte eine sorgfältige Abwägung des weiteren Weges zwischen den Fraktionen."
+     "satz": "Begrüßte den Antrag, kritisierte die jährliche Hängepartie bei der Landesfinanzierung und forderte eine sorgfältige Abwägung des weiteren Weges zwischen den Fraktionen.",
+     "seite": 17
     },
     {
      "fraktion": "Die Linke",
-     "satz": "Unterstützte den Antrag, bemängelte fehlenden politischen Willen auf Landesebene und sah Oldenburg bei einer erfolgreichen Klage als bundesweite Vorreiterin."
+     "satz": "Unterstützte den Antrag, bemängelte fehlenden politischen Willen auf Landesebene und sah Oldenburg bei einer erfolgreichen Klage als bundesweite Vorreiterin.",
+     "seite": 17
     }
    ],
    "ergebnis": "vertagt, einstimmig"
@@ -1445,7 +1468,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Bat um Erläuterungen zur Bemerkung im Quartalsbericht über die Umsatzerlöse des Klinikums."
+     "satz": "Bat um Erläuterungen zur Bemerkung im Quartalsbericht über die Umsatzerlöse des Klinikums.",
+     "seite": 12
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -1463,7 +1487,7 @@
    "positionen": [
     {
      "fraktion": "Piratenpartei",
-     "satz": "Die Partei kritisierte die Vielzahl städtischer Bürgschaften, behauptete, das Klinikum könne bestehende Darlehen nicht bedienen, und forderte zunächst eine Prüfung der Vorgänge im Klinikum."
+     "satz": "Die Partei kritisierte die Vielzahl städtischer Bürgschaften und forderte zunächst eine Prüfung im Klinikum. Ihre Behauptung, das Klinikum könne bestehende Darlehen nicht bedienen, wies der Oberbürgermeister zurück."
     },
     {
      "fraktion": "DIE LINKE.",
@@ -1475,11 +1499,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion kritisierte den Redebeitrag der Piratenpartei gegen die Bürgschaft."
+     "satz": "Die Fraktion kritisierte den Redebeitrag der Piratenpartei gegen die Bürgschaft.",
+     "seite": 14
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion bezeichnete das Klinikum als eine der wichtigsten städtischen Aufgaben und machte die seit Jahrzehnten unzureichende Landesinvestitionsförderung für die Finanzierungslücken verantwortlich."
+     "satz": "Die Fraktion bezeichnete das Klinikum als eine der wichtigsten städtischen Aufgaben und machte die seit Jahrzehnten unzureichende Landesinvestitionsförderung für die Finanzierungslücken verantwortlich.",
+     "seite": 14
     }
    ],
    "ergebnis": "mehrheitlich bei sieben Enthaltungen und einer Gegenstimme beschlossen"
@@ -1513,11 +1539,13 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Kritisierte die frühere Kommunikation des Evangelischen Krankenhauses mit den Anwohnenden, erkannte aber dessen Bekenntnis zu größerer Transparenz an."
+     "satz": "Kritisierte die frühere Kommunikation des Evangelischen Krankenhauses mit den Anwohnenden, erkannte aber dessen Bekenntnis zu größerer Transparenz an.",
+     "seite": 12
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Äußerte Verständnis für die Anwohnenden, verwies auf fehlenden direkten Einfluss der Stadt auf Krankenhausplanungen und wünschte sich den Aufbau eines großen, übergreifenden Universitätsklinikums."
+     "satz": "Äußerte Verständnis für die Anwohnenden, verwies auf fehlenden direkten Einfluss der Stadt auf Krankenhausplanungen und wünschte sich den Aufbau eines großen, übergreifenden Universitätsklinikums.",
+     "seite": 12
     }
    ],
    "ergebnis": "beantwortet"
@@ -1543,7 +1571,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Bekräftigte die Erläuterungen der Stadtkämmerin zur Wirkung der Entfristung anhand eines Beispiels."
+     "satz": "Bekräftigte die Erläuterungen der Stadtkämmerin zur Wirkung der Entfristung anhand eines Beispiels.",
+     "seite": 7
     }
    ],
    "ergebnis": "angenommen, mehrheitlich bei 6 Enthaltungen"
@@ -1560,16 +1589,8 @@
    "worum": "Der Rat hob die Befristung der am 27.06.2022 beschlossenen Ausfallbürgschaft über 116,5 Mio. € für das Klinik-Neubaudarlehen auf, um sie dem Wortlaut des Kreditvertrags anzupassen.",
    "positionen": [
     {
-     "fraktion": "Piratenpartei",
-     "satz": "Die Partei hinterfragte die kurzfristige Befassung und ließ sich die Auswirkungen sowie die Notwendigkeit der Entfristung für die Banken erläutern."
-    },
-    {
      "fraktion": "Verwaltung",
      "satz": "Die Stadtkämmerin begründete die Entfristung als formelle Anpassung an den Kreditvertrag zur Vermeidung gefährdeter Auszahlungen und Strafzahlungen und betonte den Akzessorietätsgrundsatz sowie den Vorrang der Patronatserklärung."
-    },
-    {
-     "fraktion": "CDU",
-     "satz": "Die Fraktion bekräftigte die rechtlichen Erläuterungen der Stadtkämmerin anhand eines Beispiels."
     }
    ],
    "ergebnis": "mehrheitlich bei sechs Enthaltungen beschlossen"
@@ -1591,23 +1612,28 @@
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe kritisierte renditeorientierte Krankenhauspolitik, lobte die Krisenbewältigung, bekannte sich klar zum öffentlichen Klinikum ohne Privatisierung und stimmte zu."
+     "satz": "Die Gruppe kritisierte renditeorientierte Krankenhauspolitik, lobte die Krisenbewältigung, bekannte sich klar zum öffentlichen Klinikum ohne Privatisierung und stimmte zu.",
+     "seite": 10
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion würdigte den Neubau als Chance für moderne Medizin, sah aber ein nicht klar überschaubares Haushaltsrisiko bei angespannter Kliniklage und ließ daher eine freie Abstimmung zu."
+     "satz": "Die Fraktion würdigte den Neubau als Chance für moderne Medizin, sah aber ein nicht klar überschaubares Haushaltsrisiko bei angespannter Kliniklage und ließ daher eine freie Abstimmung zu.",
+     "seite": 10
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Gruppe stimmte der Ausfallbürgschaft aus Überzeugung zu, weil sie nach Abwägung von Finanzstabilität und Investitionsbedarf für die Zukunftsfähigkeit des Klinikums nötig sei."
+     "satz": "Die Gruppe stimmte der Ausfallbürgschaft aus Überzeugung zu, weil sie nach Abwägung von Finanzstabilität und Investitionsbedarf für die Zukunftsfähigkeit des Klinikums nötig sei.",
+     "seite": 10
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion bezeichnete Neubau und Bürgschaft als Meilenstein, beklagte fehlendes finanzielles Engagement von Umlandkommunen und Land und forderte Anerkennung und Finanzierung der Universitätsmedizin sowie bessere Pflegebedingungen."
+     "satz": "Die Fraktion bezeichnete Neubau und Bürgschaft als Meilenstein, beklagte fehlendes finanzielles Engagement von Umlandkommunen und Land und forderte Anerkennung und Finanzierung der Universitätsmedizin sowie bessere Pflegebedingungen.",
+     "seite": 10
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion bekannte sich eindeutig zum öffentlichen Klinikum, begrüßte die Vertragsverlängerung von Vorstand Schoppik, forderte dauerhafte Landesfinanzierung des Medizinstudiengangs und fragte nach Alternativen zu Enthaltungen oder Gegenstimmen."
+     "satz": "Die Fraktion bekannte sich eindeutig zum öffentlichen Klinikum, begrüßte die Vertragsverlängerung von Vorstand Schoppik, forderte dauerhafte Landesfinanzierung des Medizinstudiengangs und fragte nach Alternativen zu Enthaltungen oder Gegenstimmen.",
+     "seite": 11
     }
    ],
    "ergebnis": "TOP 7.6 einstimmig beschlossen (TOP 7.7 mehrheitlich bei sechs Enthaltungen beschlossen)"
@@ -1715,7 +1741,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Stellte fest, dass Honorarkräfte im Pflege- und Arztbereich höheren Aufwand als eigenes Personal verursachten, ihr Einsatz zur Aufrechterhaltung des Betriebs aber unerlässlich sei."
+     "satz": "Stellte fest, dass Honorarkräfte im Pflege- und Arztbereich höheren Aufwand als eigenes Personal verursachten, ihr Einsatz zur Aufrechterhaltung des Betriebs aber unerlässlich sei.",
+     "seite": 6
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -1777,7 +1804,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Der Ausschussvorsitzende fragte nach, bei welcher Bank das Darlehensangebot abgeschlossen worden sei."
+     "satz": "Der Ausschussvorsitzende fragte nach, bei welcher Bank das Darlehensangebot abgeschlossen worden sei.",
+     "seite": 7
     }
    ],
    "ergebnis": "mehrheitlich bei einer Enthaltung beschlossen"
@@ -1851,19 +1879,23 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion bekannte sich ausdrücklich zum kommunalen Klinikum und dankte den Beschäftigten für ihre Arbeit."
+     "satz": "Die Fraktion bekannte sich ausdrücklich zum kommunalen Klinikum und dankte den Beschäftigten für ihre Arbeit.",
+     "seite": 9
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion betonte, Sachlichkeit und Transparenz des Klinikums hätten hohes Vertrauen geschaffen, und dankte den Beschäftigten."
+     "satz": "Die Fraktion betonte, Sachlichkeit und Transparenz des Klinikums hätten hohes Vertrauen geschaffen, und dankte den Beschäftigten.",
+     "seite": 9
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe unterstrich die Bedeutung eines kommunalen Klinikums und begrüßte, dass eine Privatisierung abgewendet und ein zukunftsträchtiger Weg eingeschlagen worden sei."
+     "satz": "Die Gruppe unterstrich die Bedeutung eines kommunalen Klinikums und begrüßte, dass eine Privatisierung abgewendet und ein zukunftsträchtiger Weg eingeschlagen worden sei.",
+     "seite": 9
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion stärkte dem Klinikum wegen seiner regionalen Bedeutung und der vielversprechenden Restrukturierungsergebnisse finanziell den Rücken."
+     "satz": "Die Fraktion stärkte dem Klinikum wegen seiner regionalen Bedeutung und der vielversprechenden Restrukturierungsergebnisse finanziell den Rücken.",
+     "seite": 9
     }
    ],
    "ergebnis": "einstimmig beschlossen"
@@ -1889,27 +1921,33 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion dankte den Vorständen und den Ausschussmitgliedern für die Zusammenarbeit nach schwierigen Jahren und stimmte dem Paket zu."
+     "satz": "Die Fraktion dankte den Vorständen und den Ausschussmitgliedern für die Zusammenarbeit nach schwierigen Jahren und stimmte dem Paket zu.",
+     "seite": 5
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe erinnerte an frühere Vorbehalte und Privatisierungsdebatten, sah den eingeschlagenen Weg bestätigt und fragte nach dem Impfstart weiterer Personalgruppen."
+     "satz": "Die Gruppe erinnerte an frühere Vorbehalte und Privatisierungsdebatten, sah den eingeschlagenen Weg bestätigt und fragte nach dem Impfstart weiterer Personalgruppen.",
+     "seite": 5
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion lobte die Vorstandsarbeit, bekräftigte die Richtigkeit des eingeschlagenen Wegs und sicherte dem Klinikum weitere volle Unterstützung zu."
+     "satz": "Die Fraktion lobte die Vorstandsarbeit, bekräftigte die Richtigkeit des eingeschlagenen Wegs und sicherte dem Klinikum weitere volle Unterstützung zu.",
+     "seite": 5
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion stand hinter dem Klinikum, betonte das Vertrauen durch regelmäßige Vorstandsberichte im Ausschuss und fragte nach dem Impfzentrum in der Weser-Ems-Halle."
+     "satz": "Die Fraktion stand hinter dem Klinikum, betonte das Vertrauen durch regelmäßige Vorstandsberichte im Ausschuss und fragte nach dem Impfzentrum in der Weser-Ems-Halle.",
+     "seite": 5
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Die Fraktion schloss sich dem Lob an, erklärte, das Klinikum habe sich das Vertrauen des Rates erworben, und betonte, man habe nie von Privatisierung gesprochen, sondern nur andere Träger prüfen wollen."
+     "satz": "Die Fraktion schloss sich dem Lob an, erklärte, das Klinikum habe sich das Vertrauen des Rates erworben, und betonte, man habe nie von Privatisierung gesprochen, sondern nur andere Träger prüfen wollen.",
+     "seite": 5
     },
     {
      "fraktion": "FDP",
-     "satz": "Die Fraktion dankte für die Arbeit im Klinikum und zeigte sich zuversichtlich, dass es trotz schwieriger Zeiten erkennbar aufwärts gehe."
+     "satz": "Die Fraktion dankte für die Arbeit im Klinikum und zeigte sich zuversichtlich, dass es trotz schwieriger Zeiten erkennbar aufwärts gehe.",
+     "seite": 5
     }
    ],
    "ergebnis": "einstimmig beschlossen"
@@ -1927,7 +1965,8 @@
    "positionen": [
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Stellte eine positive Entwicklung fest und bekräftigte, es sei trotz kritischer Stimmen richtig gewesen, dem Klinikum einen Liquiditätskredit bereitzustellen."
+     "satz": "Stellte eine positive Entwicklung fest und bekräftigte, es sei trotz kritischer Stimmen richtig gewesen, dem Klinikum einen Liquiditätskredit bereitzustellen.",
+     "seite": 10
     },
     {
      "fraktion": "CDU",
@@ -1935,7 +1974,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Lobte die gute Transparenz des Klinikums, hielt den eingeschlagenen Weg des Rates für richtig und betonte den Bedarf an einem leistungsfähigen Klinikum."
+     "satz": "Lobte die gute Transparenz des Klinikums, hielt den eingeschlagenen Weg des Rates für richtig und betonte den Bedarf an einem leistungsfähigen Klinikum.",
+     "seite": 10
     },
     {
      "fraktion": "Verwaltung",
@@ -1983,15 +2023,18 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe bekundete Vertrauen und Rückhalt für das Klinikum, wies die Kritik als Fass ohne Boden zurück und forderte, jede Privatisierung auszuschließen."
+     "satz": "Die Gruppe bekundete Vertrauen und Rückhalt für das Klinikum, wies die Kritik als Fass ohne Boden zurück und forderte, jede Privatisierung auszuschließen.",
+     "seite": 11
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion lobte die gute Arbeit des Klinikums trotz hoher Belastung und sah Oldenburg für weitere Corona-Auswirkungen gut gerüstet."
+     "satz": "Die Fraktion lobte die gute Arbeit des Klinikums trotz hoher Belastung und sah Oldenburg für weitere Corona-Auswirkungen gut gerüstet.",
+     "seite": 11
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Die Fraktion nannte die Kreditrahmenerhöhung ein Fass ohne Boden, verwies auf strategische Probleme und fragte erneut nach einem weiteren geeigneten Träger."
+     "satz": "Die Fraktion nannte die Kreditrahmenerhöhung ein Fass ohne Boden, verwies auf strategische Probleme und fragte erneut nach einem weiteren geeigneten Träger.",
+     "seite": 11
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -2013,7 +2056,8 @@
     },
     {
      "fraktion": "FDP",
-     "satz": "Die Fraktion unterstützte das Projekt (249 Mio. € Gesamtkosten, 82 Mio. € Eigenanteil nach ihrer Darstellung), warnte vor deutlich steigender städtischer Verschuldung bei vorherigen Klinikverlusten und forderte auch Investitionen in Arbeitsbedingungen."
+     "satz": "Die Fraktion unterstützte das Projekt (249 Mio. € Gesamtkosten, 82 Mio. € Eigenanteil nach ihrer Darstellung), warnte vor deutlich steigender städtischer Verschuldung bei vorherigen Klinikverlusten und forderte auch Investitionen in Arbeitsbedingungen.",
+     "seite": 16
     },
     {
      "fraktion": "SPD",
@@ -2021,7 +2065,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion stand voll hinter dem Erweiterungsbau für moderne Versorgung, Fachkräftegewinnung und Universitätsmedizin und forderte Rücklagen zur Sicherung des Eigenanteils von 82 Mio. €."
+     "satz": "Die Fraktion stand voll hinter dem Erweiterungsbau für moderne Versorgung, Fachkräftegewinnung und Universitätsmedizin und forderte Rücklagen zur Sicherung des Eigenanteils von 82 Mio. €.",
+     "seite": 17
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
@@ -2029,7 +2074,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion stimmte trotz der Finanzierungslücke von 82 Mio. € und möglicher Baupreissteigerungen zu, forderte eine schriftliche Landeszusage zu Kostensteigerungen und relativierte das Lob ans Land angesichts höherer Mittel für Hannover und Göttingen."
+     "satz": "Die Fraktion stimmte trotz der Finanzierungslücke von 82 Mio. € und möglicher Baupreissteigerungen zu, forderte eine schriftliche Landeszusage zu Kostensteigerungen und relativierte das Lob ans Land angesichts höherer Mittel für Hannover und Göttingen.",
+     "seite": 17
     }
    ],
    "ergebnis": "mehrheitlich bei einer Gegenstimme beschlossen"
@@ -2085,7 +2131,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion unterstützte das Bauprojekt sowie den Vorschlag zur Bildung städtischer Rücklagen und fragte nach dem Termin für den Bauantrag."
+     "satz": "Die Fraktion unterstützte das Bauprojekt sowie den Vorschlag zur Bildung städtischer Rücklagen und fragte nach dem Termin für den Bauantrag.",
+     "seite": 12
     },
     {
      "fraktion": "Klinikum Oldenburg AöR",
@@ -2127,15 +2174,18 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion begrüßte Fragen an den Vorstand, hielt aber zusätzliche monatliche Bilanzierungsarbeit für nicht leistbar, fand die Berichte im Finanzausschuss samt OB-Vorschlag ausreichend und appellierte für Ruhe ohne negative Presseweitergaben."
+     "satz": "Die Fraktion begrüßte Fragen an den Vorstand, hielt aber zusätzliche monatliche Bilanzierungsarbeit für nicht leistbar, fand die Berichte im Finanzausschuss samt OB-Vorschlag ausreichend und appellierte für Ruhe ohne negative Presseweitergaben.",
+     "seite": 6
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Die Fraktion betonte, dass der Rat informiert sein müsse."
+     "satz": "Die Fraktion betonte, dass der Rat informiert sein müsse.",
+     "seite": 6
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe hielt die Unterrichtung von Verwaltungsrat, Finanzausschuss und Fraktionsspitzen für ausreichend und legte der CDU nahe, den Antrag zurückzuziehen."
+     "satz": "Die Gruppe hielt die Unterrichtung von Verwaltungsrat, Finanzausschuss und Fraktionsspitzen für ausreichend und legte der CDU nahe, den Antrag zurückzuziehen.",
+     "seite": 6
     }
    ],
    "ergebnis": "als behandelt gelten gelassen"
@@ -2161,7 +2211,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion lehnte eine Vergrößerung der Findungskommission ab, betonte strenge Vertraulichkeit bei Personalentscheidungen und beantragte, den CDU-Antrag als behandelt gelten zu lassen."
+     "satz": "Die Fraktion lehnte eine Vergrößerung der Findungskommission ab, betonte strenge Vertraulichkeit bei Personalentscheidungen und beantragte, den CDU-Antrag als behandelt gelten zu lassen.",
+     "seite": 15
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
@@ -2169,11 +2220,13 @@
     },
     {
      "fraktion": "FDP",
-     "satz": "Die Fraktion forderte, dass alle im Rat vertretenen Fraktionen der Findungskommission angehören sollten."
+     "satz": "Die Fraktion forderte, dass alle im Rat vertretenen Fraktionen der Findungskommission angehören sollten.",
+     "seite": 15
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Die Fraktion erklärte Vertrauen in den Verwaltungsrat und schloss sich für den Fall fehlenden Vertrauens der FDP-Forderung nach Beteiligung aller Fraktionen an."
+     "satz": "Die Fraktion erklärte Vertrauen in den Verwaltungsrat und schloss sich für den Fall fehlenden Vertrauens der FDP-Forderung nach Beteiligung aller Fraktionen an.",
+     "seite": 15
     },
     {
      "fraktion": "Verwaltung",
@@ -2203,23 +2256,28 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Äußerte zunächst große Bedenken wegen negativer Ergebnisse und Liquiditätsbedarfen, zeigte sich nach dem Bericht beruhigter und betonte den Erhalt des Klinikums in städtischem Besitz."
+     "satz": "Äußerte zunächst große Bedenken wegen negativer Ergebnisse und Liquiditätsbedarfen, zeigte sich nach dem Bericht beruhigter und betonte den Erhalt des Klinikums in städtischem Besitz.",
+     "seite": 13
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Hielt den eingeschlagenen Konsolidierungsweg für richtig und lehnte eine Privatisierung wegen drohender Qualitätsverschlechterung ab."
+     "satz": "Hielt den eingeschlagenen Konsolidierungsweg für richtig und lehnte eine Privatisierung wegen drohender Qualitätsverschlechterung ab.",
+     "seite": 14
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Sah große strategische Risiken bei rund 2.500 Beschäftigten, verwies auf die Bertelsmann-Studie und fragte nach einer Übernahme durch das Land oder andere Krankenhausträger."
+     "satz": "Sah große strategische Risiken bei rund 2.500 Beschäftigten, verwies auf die Bertelsmann-Studie und fragte nach einer Übernahme durch das Land oder andere Krankenhausträger.",
+     "seite": 13
     },
     {
      "fraktion": "SPD",
-     "satz": "Schloss eine Privatisierung aus, verwies auf den Ratsbeschluss zum BCG-Gutachten ohne Personalabbau oder Trägerwechsel und wollte auch das Land in die Pflicht nehmen."
+     "satz": "Schloss eine Privatisierung aus, verwies auf den Ratsbeschluss zum BCG-Gutachten ohne Personalabbau oder Trägerwechsel und wollte auch das Land in die Pflicht nehmen.",
+     "seite": 13
     },
     {
      "fraktion": "FDP",
-     "satz": "Stimmte WFO-LKR weitgehend zu, sah die Lage nach dem Bericht etwas weniger kritisch und hielt Landesmittel für Investitionen in die Universitätsmedizin langfristig für unverzichtbar."
+     "satz": "Stimmte WFO-LKR weitgehend zu, sah die Lage nach dem Bericht etwas weniger kritisch und hielt Landesmittel für Investitionen in die Universitätsmedizin langfristig für unverzichtbar.",
+     "seite": 13
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -2291,7 +2349,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion stand uneingeschränkt hinter dem Klinikum, nannte die Betrauung folgerichtig, zweifelte an weiteren Trägern und zeigte sich überzeugt, dass das Klinikum es mit städtischer Hilfe schaffe."
+     "satz": "Die Fraktion stand uneingeschränkt hinter dem Klinikum, nannte die Betrauung folgerichtig, zweifelte an weiteren Trägern und zeigte sich überzeugt, dass das Klinikum es mit städtischer Hilfe schaffe.",
+     "seite": 9
     }
    ],
    "ergebnis": "einstimmig beschlossen (11 Ja-Stimmen)"
@@ -2335,23 +2394,28 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion lehnte die Satzungsänderung als Misstrauensvotum und Entmachtung der Beschäftigtenvertreter ab, warnte vor Einsparungen zulasten der Belegschaft und betonte den Konsens gegen eine Privatisierung."
+     "satz": "Die Fraktion lehnte die Satzungsänderung als Misstrauensvotum und Entmachtung der Beschäftigtenvertreter ab, warnte vor Einsparungen zulasten der Belegschaft und betonte den Konsens gegen eine Privatisierung.",
+     "seite": 15
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe lehnte das erweiterte Weisungsrecht als Eingriff in Vorstand und Verwaltungsrat sowie Missachtung der Beschäftigtenvertreter ab und hielt das Aushebeln der Satzung durch eine nichtöffentliche Geschäftsordnung für juristisch unmöglich."
+     "satz": "Die Gruppe lehnte das erweiterte Weisungsrecht als Eingriff in Vorstand und Verwaltungsrat sowie Missachtung der Beschäftigtenvertreter ab und hielt das Aushebeln der Satzung durch eine nichtöffentliche Geschäftsordnung für juristisch unmöglich.",
+     "seite": 14
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion trug die Satzungsänderung mit, weil der Rat als Hauptorgan der Eigentümerin die Richtung des Klinikums bestimmen dürfe, und kritisierte Berichte aus nichtöffentlichen Sitzungen."
+     "satz": "Die Fraktion trug die Satzungsänderung mit, weil der Rat als Hauptorgan der Eigentümerin die Richtung des Klinikums bestimmen dürfe, und kritisierte Berichte aus nichtöffentlichen Sitzungen.",
+     "seite": 13
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Die Fraktion unterstützte das Restrukturierungsprogramm, lehnte aber die Satzungsänderung ab, weil sie Verantwortlichkeiten verwische und der Rat mit zu wenig Informationen nicht ins operative Geschäft eingreifen dürfe."
+     "satz": "Die Fraktion unterstützte das Restrukturierungsprogramm, lehnte aber die Satzungsänderung ab, weil sie Verantwortlichkeiten verwische und der Rat mit zu wenig Informationen nicht ins operative Geschäft eingreifen dürfe.",
+     "seite": 14
     },
     {
      "fraktion": "AfD",
-     "satz": "Die Fraktion verwies auf die gesetzliche Weisungsbindung entsandter Ratsvertreter nach dem NKomVG, nannte Widerspruch dagegen undemokratisch und kritisierte Berichte aus nichtöffentlichen Sitzungen."
+     "satz": "Die Fraktion verwies auf die gesetzliche Weisungsbindung entsandter Ratsvertreter nach dem NKomVG, nannte Widerspruch dagegen undemokratisch und kritisierte Berichte aus nichtöffentlichen Sitzungen.",
+     "seite": 14
     },
     {
      "fraktion": "Verwaltung",
@@ -2359,7 +2423,8 @@
     },
     {
      "fraktion": "FDP",
-     "satz": "Die Fraktion stimmte der Satzungsänderung als Notmaßnahme zu, forderte langfristig einen mindestens dreiköpfigen Vorstand und lehnte weitere oder private Träger ab."
+     "satz": "Die Fraktion stimmte der Satzungsänderung als Notmaßnahme zu, forderte langfristig einen mindestens dreiköpfigen Vorstand und lehnte weitere oder private Träger ab.",
+     "seite": 15
     },
     {
      "fraktion": "CDU",
@@ -2381,11 +2446,13 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion lehnte die Satzungsänderung als unfair, undemokratisch und als Misstrauen gegenüber Vorstand, Verwaltungsrat und Belegschaft ab und bezweifelte die Befugnis zum Eingriff in die Geschäftsordnung."
+     "satz": "Die Fraktion lehnte die Satzungsänderung als unfair, undemokratisch und als Misstrauen gegenüber Vorstand, Verwaltungsrat und Belegschaft ab und bezweifelte die Befugnis zum Eingriff in die Geschäftsordnung.",
+     "seite": 14
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe trug die Satzungsänderung nicht mit und beantragte erfolglos, den Punkt zu vertagen, bis der Verwaltungsrat am 19. Oktober beschlossen habe."
+     "satz": "Die Gruppe trug die Satzungsänderung nicht mit und beantragte erfolglos, den Punkt zu vertagen, bis der Verwaltungsrat am 19. Oktober beschlossen habe.",
+     "seite": 14
     },
     {
      "fraktion": "WFO-LKR",
@@ -2397,7 +2464,8 @@
     },
     {
      "fraktion": "FDP",
-     "satz": "Die Fraktion fragte nach, ob Satzung und Geschäftsordnung nach der Restrukturierungsphase erneut geändert werden sollten."
+     "satz": "Die Fraktion fragte nach, ob Satzung und Geschäftsordnung nach der Restrukturierungsphase erneut geändert werden sollten.",
+     "seite": 14
     },
     {
      "fraktion": "CDU",
@@ -2517,15 +2585,18 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Lehnte die Vertagung wegen monatelanger Vorberatung und einstimmigen Aufsichtsratsbeschlusses ab, wollte aber eine Einladung der Geschäftsführer in den Finanzausschuss unterstützen."
+     "satz": "Lehnte die Vertagung wegen monatelanger Vorberatung und einstimmigen Aufsichtsratsbeschlusses ab, wollte aber eine Einladung der Geschäftsführer in den Finanzausschuss unterstützen.",
+     "seite": 5
     },
     {
      "fraktion": "CDU/FW-BFO",
-     "satz": "Lehnte die Vertagung ab und berichtete, die Leiter der beiden anderen Krankenhäuser hätten erklärt, sie stünden einer Beschlussfassung des Rates an diesem Tag nicht im Wege."
+     "satz": "Lehnte die Vertagung ab und berichtete, die Leiter der beiden anderen Krankenhäuser hätten erklärt, sie stünden einer Beschlussfassung des Rates an diesem Tag nicht im Wege.",
+     "seite": 5
     },
     {
      "fraktion": "FDP/WFO",
-     "satz": "Sprach sich gegen die Vertagung aus, da beide Häuser bereits an den monatelangen Verhandlungen beteiligt gewesen seien."
+     "satz": "Sprach sich gegen die Vertagung aus, da beide Häuser bereits an den monatelangen Verhandlungen beteiligt gewesen seien.",
+     "seite": 5
     }
    ],
    "ergebnis": "Vertagungsantrag mehrheitlich bei 11 Gegenstimmen abgelehnt; Tagesordnung einstimmig genehmigt"
@@ -2543,23 +2614,28 @@
    "positionen": [
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe stimmte der AöR zu, weil sie die Universitätskooperation erleichtere, eine Gleichstellungsbeauftragte schaffe, Beschäftigtenvertreter wählbar mache und Privatisierung dauerhaft verhindere; eine nachträgliche Anhörung vor vollendeten Tatsachen sah sie kritisch."
+     "satz": "Die Gruppe stimmte der AöR zu, weil sie die Universitätskooperation erleichtere, eine Gleichstellungsbeauftragte schaffe, Beschäftigtenvertreter wählbar mache und Privatisierung dauerhaft verhindere; eine nachträgliche Anhörung vor vollendeten Tatsachen sah sie kritisch.",
+     "seite": 8
     },
     {
      "fraktion": "Gruppe DIE GRÜNEN",
-     "satz": "Die Gruppe erklärte, die Vorteile der AöR zu sehen, kritisierte aber die mangelnde Einbindung von Pius-Hospital und Evangelischem Krankenhaus, forderte deren Anhörung und das Abwarten ihres Rechtsgutachtens und enthielt sich."
+     "satz": "Die Gruppe erklärte, die Vorteile der AöR zu sehen, kritisierte aber die mangelnde Einbindung von Pius-Hospital und Evangelischem Krankenhaus, forderte deren Anhörung und das Abwarten ihres Rechtsgutachtens und enthielt sich.",
+     "seite": 8
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Die Fraktion unterstützte die AöR als stabilere Rechtsform für eine Universitätsklinik auf Augenhöhe, zur Stabilisierung der European Medical School und für eine bessere Wettbewerbsposition."
+     "satz": "Die Fraktion unterstützte die AöR als stabilere Rechtsform für eine Universitätsklinik auf Augenhöhe, zur Stabilisierung der European Medical School und für eine bessere Wettbewerbsposition.",
+     "seite": 8
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die Gruppe stimmte der AöR wegen hoheitlicher Aufgaben, Verflechtung von Versorgung, Forschung und Lehre sowie Dienstherrenfähigkeit zu und sah weder Nachteile für Beschäftigte noch für die anderen Krankenhäuser."
+     "satz": "Die Gruppe stimmte der AöR wegen hoheitlicher Aufgaben, Verflechtung von Versorgung, Forschung und Lehre sowie Dienstherrenfähigkeit zu und sah weder Nachteile für Beschäftigte noch für die anderen Krankenhäuser.",
+     "seite": 9
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion sah die Umwandlung als zukunftsweisenden Schritt aus Eigentümerverantwortung für den größten Arbeitgeber der Region und betonte, bestehende Rahmenverträge und Kooperationen der drei Krankenhäuser blieben unberührt."
+     "satz": "Die Fraktion sah die Umwandlung als zukunftsweisenden Schritt aus Eigentümerverantwortung für den größten Arbeitgeber der Region und betonte, bestehende Rahmenverträge und Kooperationen der drei Krankenhäuser blieben unberührt.",
+     "seite": 9
     },
     {
      "fraktion": "Verwaltung",
@@ -2585,15 +2661,18 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion unterstützte die Umwandlung in eine AöR, ging davon aus, dass sich die Lage der Beschäftigten nicht verschlechtere, und verwies darauf, dass das Doppelstimmrecht bereits bisher gegolten habe."
+     "satz": "Die Fraktion unterstützte die Umwandlung in eine AöR, ging davon aus, dass sich die Lage der Beschäftigten nicht verschlechtere, und verwies darauf, dass das Doppelstimmrecht bereits bisher gegolten habe.",
+     "seite": 5
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe befürwortete die Umwandlung wegen der besseren Universitätskooperation, der Verhinderung einer Privatisierung und einer Gleichstellungsbeauftragten, unterstützte aber den Antrag auf weiteren Beratungsbedarf."
+     "satz": "Die Gruppe befürwortete die Umwandlung wegen der besseren Universitätskooperation, der Verhinderung einer Privatisierung und einer Gleichstellungsbeauftragten, unterstützte aber den Antrag auf weiteren Beratungsbedarf.",
+     "seite": 5
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die Gruppe stand der Umwandlung grundsätzlich positiv gegenüber, meldete aber noch Gesprächsbedarf an und unterstützte den Antrag, die Vorlage als behandelt gelten zu lassen."
+     "satz": "Die Gruppe stand der Umwandlung grundsätzlich positiv gegenüber, meldete aber noch Gesprächsbedarf an und unterstützte den Antrag, die Vorlage als behandelt gelten zu lassen.",
+     "seite": 6
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
@@ -2601,7 +2680,8 @@
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Die Fraktion fragte, weshalb die Stadt nicht selbst Beamte einstelle und an das Klinikum abordne."
+     "satz": "Die Fraktion fragte, weshalb die Stadt nicht selbst Beamte einstelle und an das Klinikum abordne.",
+     "seite": 7
     },
     {
      "fraktion": "Verwaltung",
@@ -2665,11 +2745,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion regte den Abbau der Parkplatzschranken, bessere Ausschilderung, eine Parkscheibenregelung unter zwei Stunden sowie gegebenenfalls Regulierungen gegen gebührenbedingtes Ausweichparken an und wollte Anwohnerparkzonen nicht ausschließen."
+     "satz": "Die Fraktion regte den Abbau der Parkplatzschranken, bessere Ausschilderung, eine Parkscheibenregelung unter zwei Stunden sowie gegebenenfalls Regulierungen gegen gebührenbedingtes Ausweichparken an und wollte Anwohnerparkzonen nicht ausschließen.",
+     "seite": 10
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe fragte nach den Baukosten einer neuen Parkpalette am Klinikum und nach deren Refinanzierung durch Bewirtschaftungseinnahmen."
+     "satz": "Die Gruppe fragte nach den Baukosten einer neuen Parkpalette am Klinikum und nach deren Refinanzierung durch Bewirtschaftungseinnahmen.",
+     "seite": 9
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
@@ -2677,11 +2759,13 @@
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die Gruppe hob die Bedeutung des Klinikums für Oldenburg hervor und schilderte ihre Sicht auf die aktuelle Parksituation."
+     "satz": "Die Gruppe hob die Bedeutung des Klinikums für Oldenburg hervor und schilderte ihre Sicht auf die aktuelle Parksituation.",
+     "seite": 10
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "Die Fraktion erkundigte sich bei der VWG nach einem Job-Ticket für die Klinikbeschäftigten und regte dessen Einführung an."
+     "satz": "Die Fraktion erkundigte sich bei der VWG nach einem Job-Ticket für die Klinikbeschäftigten und regte dessen Einführung an.",
+     "seite": 10
     },
     {
      "fraktion": "VWG",
