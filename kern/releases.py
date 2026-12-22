@@ -422,10 +422,10 @@ RELEASES: tuple[Release, ...] = (
                         "Fußballstadion; unter der Antwort „Kurz gesagt“, die Eckdaten "
                         "und der Verlauf bis zum aktuellen Stand.",
                 ),
-                # Nur im Browser: Die App zeigt unter einer Antwort weder
-                # Zeitleiste noch Eckdaten (in ``ios/`` kommt ``key_facts``
-                # nicht vor). Angekündigt wird nur, was man auf dem eigenen
-                # Gerät auch findet — wie 2.2.0 beim Glossar.
+                # Nur im Browser: Die App zeigte bei 3.0.0 unter einer Antwort
+                # weder Zeitleiste noch Eckdaten (beides kam im Dezember 2026
+                # dazu). Angekündigt wird nur, was man auf dem eigenen Gerät
+                # auch findet — wie 2.2.0 beim Glossar.
                 only=NUR_WEB,
             ),
         ),

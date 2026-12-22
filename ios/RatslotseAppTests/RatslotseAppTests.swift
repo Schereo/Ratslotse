@@ -592,6 +592,46 @@ import Testing
     #expect(content(["planning_procedures": next, "lead_block": .string("timeline")]).lead == nil)
 }
 
+/// The fields are read by name from an untyped object: renamed in the backend,
+/// the card would silently disappear.
+@Test func keyFactsComeFromTheBackendOnce() throws {
+    let facts = try JSONDecoder().decode(JSONValue.self, from: Data("""
+    {"decision": {"decision_id": 20947, "date": "2026-06-01", "committee": "Rat", "outcome": "accepted",
+                  "vote_label": "mehrheitlich", "vote_counts": ["18 Gegenstimmen", "2 Enthaltungen"], "title": "Stadionneubau"},
+     "amounts": [{"amount_eur": 57339000.0, "decision_id": 20947, "title": "Stadionneubau"}],
+     "latest": {"kind": "press", "date": "2026-10-02", "title": "Neue Arena", "committee": null, "outcome": null,
+                "decision_id": null, "url": "https://www.oldenburg.de/presse"},
+     "next": {"kind": "announced", "date": "2027-02-22", "title": "Bericht", "committee": "Rat", "outcome": null,
+              "decision_id": null, "url": null}}
+    """.utf8))
+    let source = try JSONDecoder().decode(DecisionSummary.self, from: Data(
+        #"{"id": 20947, "title": "Stadionneubau", "amount_eur": 57339000}"#.utf8))
+    let timeline = try JSONDecoder().decode(JSONValue.self, from: Data("""
+    {"span": "", "count": 2, "stations": [{"date": "2026-06-01", "kind": "decision", "title": "Stadionneubau"},
+                                          {"date": "2026-10-02", "kind": "press", "title": "Neue Arena"}]}
+    """.utf8))
+    func content(_ lead: JSONValue) -> AnswerBlockContent {
+        AnswerBlockContent(answer: "Beschlossen [20947].", sources: [source], fields: [
+            "qtype": .string("money"), "key_facts": facts, "timeline": timeline, "lead_block": lead,
+        ])
+    }
+
+    let shown = try #require(content(.null).keyFacts)
+    #expect(shown.counts == ["18 Gegenstimmen", "2 Enthaltungen"])
+    #expect(shown.amounts.map { AnswerKeyFacts.euro($0.euros) } == ["57,3 Mio. €"])
+    #expect(shown.latest?.url != nil)
+    #expect(shown.next?.date == "2027-02-22")
+    // The only amount already stands in the card.
+    #expect(!content(.null).insights.contains(.money))
+    // The open timeline shows the press release; the next date it does not know.
+    #expect(content(.string("timeline")).keyFacts?.latest == nil)
+    #expect(content(.string("timeline")).keyFacts?.next != nil)
+
+    #expect(AnswerKeyFacts.euro(850_000) == "850.000 €")
+    #expect(AnswerKeyFacts.euro(2_000_000) == "2 Mio. €")
+    #expect(AnswerKeyFacts(.null) == nil)
+}
+
 @Test func conversationDatesUseTodayAndYesterday() throws {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = try #require(TimeZone(identifier: "Europe/Berlin"))

@@ -3,8 +3,9 @@ import RatslotseAPI
 import RatslotseDesign
 import SwiftUI
 
-/// What hangs under an answer: ONE block stays open, the rest is a list with a
-/// row per block — the counterpart of `components/answer-blocks.tsx` on the web.
+/// What hangs under an answer: the Eckdaten (`AnswerKeyFactsCard`) and ONE
+/// block stay open, the rest is a list with a row per block — the counterpart
+/// of `components/answer-blocks.tsx` on the web.
 ///
 /// Until 12/2026 the app opened everything below each other; under a longer
 /// matter that was several screens of cards before the next question. Which
@@ -68,6 +69,8 @@ enum AnswerBlockKey: String, CaseIterable, Hashable {
 /// has no rule of its own by keywords.
 struct AnswerBlockContent {
     let index: QuestionCitationIndex
+    /// Always open, above everything else.
+    let keyFacts: AnswerKeyFacts?
     let lead: AnswerBlockKey?
     /// Blocks about the matter, in the order of the list.
     let insights: [AnswerBlockKey]
@@ -87,6 +90,10 @@ struct AnswerBlockContent {
     let attachments: [[String: JSONValue]]
     let press: [[String: JSONValue]]
 
+    /// So many stations the open timeline shows — half a screen; opened from
+    /// the list it shows eight, nearly two screens.
+    static let openStations = 4
+
     /// Without a word from the backend (older server, research report).
     /// Parties and map are missing on purpose, as in `council/answer_blocks.py`.
     private static let fallback: [AnswerBlockKey] = [.agenda, .timeline, .chart, .money, .outlook]
@@ -99,6 +106,7 @@ struct AnswerBlockContent {
         index = QuestionCitationIndex(text: answer, sources: sources)
         let cited = index.citedSources
 
+        let facts = AnswerKeyFacts(fields["key_facts"])
         briefs = objects("steckbriefe")
         sessions = objects("sessions").filter { !($0["agenda"]?.array ?? []).isEmpty }
         timeline = AnswerTimelineData(fields["timeline"])
@@ -123,7 +131,8 @@ struct AnswerBlockContent {
             // A question about one person: the opinions of all parties are noise.
             .parties: type != "person" && ((fields["parties"]?.array ?? []).count >= 2 || !speeches.isEmpty),
             .chart: chart != nil,
-            .money: !money.isEmpty,
+            // Not once more what the Eckdaten above already say.
+            .money: !Set(money.map(\.id)).isSubset(of: (facts?.amounts ?? []).map(\.id)),
             .outlook: !planning.isEmpty,
             .map: !pins.isEmpty,
         ])
@@ -142,6 +151,8 @@ struct AnswerBlockContent {
         } else {
             lead = Self.fallback.first { available.contains($0) }
         }
+        keyFacts = lead == .timeline
+            ? facts?.without(shown: (timeline?.stations ?? []).suffix(Self.openStations)) : facts
     }
 }
 
@@ -174,6 +185,10 @@ struct AnswerBlocks: View {
         if case .column = scope { nil } else { content.lead }
     }
 
+    private var keyFacts: AnswerKeyFacts? {
+        if case .column = scope { nil } else { content.keyFacts }
+    }
+
     private var keys: [AnswerBlockKey] {
         switch scope {
         case .column:
@@ -194,16 +209,20 @@ struct AnswerBlocks: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            if let keyFacts {
+                AnswerKeyFactsCard(facts: keyFacts, numberByID: content.index.numberByID, model: model)
+                    .ratsStaggered(0, enabled: isLive)
+            }
             if let lead, lead != .parties || !parties.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
                     MonoKicker(heading(lead), trailing: headingTrailing(lead))
                     block(lead, isLead: true)
                 }
                 .ratsCard()
-                .ratsStaggered(0, enabled: isLive)
+                .ratsStaggered(keyFacts == nil ? 0 : 1, enabled: isLive)
             }
             if !rows.isEmpty {
-                list.ratsStaggered(lead == nil ? 0 : 1, enabled: isLive)
+                list.ratsStaggered((keyFacts == nil ? 0 : 1) + (lead == nil ? 0 : 1), enabled: isLive)
             }
         }
         .task(id: partyRequest) {
@@ -352,13 +371,13 @@ struct AnswerBlocks: View {
             if let timeline = content.timeline {
                 AnswerTimeline(
                     data: timeline, numberByID: content.index.numberByID, model: model,
-                    // Four stations are half a screen, eight nearly two.
-                    visible: isLead ? 4 : 8
+                    visible: isLead ? AnswerBlockContent.openStations : 8
                 )
             } else {
                 AnswerTimeline(
                     data: AnswerTimelineData(decisions: content.history),
-                    numberByID: content.index.numberByID, model: model, visible: isLead ? 4 : 8
+                    numberByID: content.index.numberByID, model: model,
+                    visible: isLead ? AnswerBlockContent.openStations : 8
                 )
             }
         case .parties: PartyOpinionsBlock(loader: parties)

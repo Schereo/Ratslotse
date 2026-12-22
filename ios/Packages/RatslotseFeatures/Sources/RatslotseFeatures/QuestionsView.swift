@@ -730,9 +730,10 @@ struct QuestionsView: View {
                         turns[index].answerID = event.answerID
                         // Known only once the answer stands: the reading aids
                         // of its tables (`report_table.analyse_answer`), the
-                        // course of the matter and which block stays open.
+                        // Eckdaten, the course of the matter and which block
+                        // stays open.
                         // `lead_block: null` is an answer too (none fits).
-                        for key in ["table_analysis", "timeline", "lead_block"] {
+                        for key in ["table_analysis", "key_facts", "timeline", "lead_block"] {
                             if let value = event.fields[key] { turns[index].evidence[key] = value }
                         }
                         if let conversationID = event.conversationID {
@@ -1199,6 +1200,12 @@ struct QuestionsView: View {
               "auszug": "Die Stadt Oldenburg beginnt im Frühjahr mit dem Bau zweier Busspuren am Innenstadtring. Während der Bauzeit bleibt je eine Fahrspur je Richtung befahrbar; die Buslinien 302 und 306 werden zeitweise umgeleitet."
             }],
             "lead_block": "timeline",
+            "key_facts": {
+              "decision": {"decision_id": 20947, "date": "2026-08-26", "committee": "Rat der Stadt", "outcome": "accepted", "vote_label": "mehrheitlich", "vote_counts": ["4 Gegenstimmen", "2 Enthaltungen"], "title": "Neue Busspuren für Oldenburg"},
+              "amounts": [{"amount_eur": 8900000, "decision_id": 20947, "title": "Neue Busspuren für Oldenburg"}],
+              "latest": {"kind": "press", "date": "2026-08-27", "title": "Stadt stellt Maßnahmen für einen schnelleren Busverkehr vor", "committee": null, "outcome": null, "decision_id": null, "url": "https://example.org/presse"},
+              "next": {"kind": "announced", "date": "2026-11-12", "title": "Umsetzung der Busspuren", "committee": "Verkehrsausschuss", "outcome": null, "decision_id": null, "url": null}
+            },
             "timeline": {
               "span": "1 Jahr, 2 Monate",
               "count": 7,
