@@ -1,6 +1,8 @@
 """Queries behind the page "Trends" (counting: ``council/trends.py``)."""
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 from council.store_basis import StoreBasis
 
 #: More rows than this hold the searched letters: then it is no word one can
@@ -67,14 +69,23 @@ class TrendsMixin(StoreBasis):
             (since, limit))]
 
     def longest_debates(self, since: str, limit: int) -> list[dict]:
-        """Items with the most contributions in the minutes of one session."""
+        """Items with the most contributions in the minutes of one session, and
+        by how many people."""
         return [dict(r) for r in self._conn.execute(
             "SELECT p.ksinr, p.top, s.committee, substr(s.session_date, 1, 10) AS day, "
-            "       COUNT(*) AS contributions "
+            "       COUNT(*) AS contributions, COUNT(DISTINCT p.speaker) AS speakers "
             "FROM council_speeches p JOIN council_sessions s ON s.ksinr = p.ksinr "
             "WHERE p.kind <> 'citizen_question' AND p.top IS NOT NULL AND p.top NOT LIKE '%inwohnerfrage%' "
             "  AND substr(s.session_date, 1, 10) >= ? "
             "GROUP BY p.ksinr, p.top ORDER BY contributions DESC, day DESC, p.ksinr LIMIT ?", (since, limit))]
+
+    def item_fields(self, ksinrs: Iterable[int]) -> dict[tuple[int, str], str]:
+        """``(session, item number) -> policy field`` of what was decided or noted there."""
+        ids = sorted(ksinrs)
+        marks = ",".join("?" * len(ids))
+        return {(r["ksinr"], r["item_number"]): r["policy_field"] for r in self._conn.execute(
+            f"SELECT ksinr, item_number, policy_field FROM council_decisions WHERE ksinr IN ({marks}) "
+            "AND kind = 'decision' AND item_number IS NOT NULL AND policy_field IS NOT NULL ORDER BY id DESC", ids)}
 
     def council_evenings(self, first_year: int) -> list[dict]:
         """Begin and end of the council's sessions, from the minutes."""
@@ -84,23 +95,24 @@ class TrendsMixin(StoreBasis):
             "WHERE s.committee = 'Rat' AND substr(s.session_date, 1, 10) >= ? ORDER BY day", (f"{first_year}-01-01",))]
 
     def subject_years(self, first_year: int, limit: int) -> list[dict]:
-        """Places and projects that kept coming back: sessions per year, those
-        present in the most years first."""
+        """Places and projects that kept coming back, those present in the most
+        years first: decisions and reports per year and policy field."""
         rows = self._conn.execute(
-            "WITH hits AS (SELECT l.entity_id AS id, substr(s.session_date, 1, 4) AS year, "
-            "                     COUNT(DISTINCT s.ksinr) AS n "
+            "WITH hits AS (SELECT l.entity_id AS id, CAST(substr(s.session_date, 1, 4) AS INTEGER) AS year, "
+            "                     d.policy_field AS field, COUNT(DISTINCT d.id) AS n "
             "              FROM council_entity_links l JOIN council_decisions d ON d.id = l.decision_id "
             "              JOIN council_sessions s ON s.ksinr = d.ksinr "
-            "              WHERE substr(s.session_date, 1, 4) >= ? GROUP BY l.entity_id, year), "
-            "top AS (SELECT h.id, COUNT(*) AS years, SUM(h.n) AS total FROM hits h "
+            "              WHERE d.kind = 'decision' AND substr(s.session_date, 1, 4) >= ? "
+            "              GROUP BY l.entity_id, year, field), "
+            "top AS (SELECT h.id, COUNT(DISTINCT h.year) AS years, SUM(h.n) AS total FROM hits h "
             "        JOIN council_entities e ON e.id = h.id WHERE e.kind IN ('place', 'project') "
             "        GROUP BY h.id ORDER BY years DESC, total DESC, h.id LIMIT ?) "
-            "SELECT e.slug, e.name, t.years, t.total, h.year, h.n FROM top t "
+            "SELECT e.slug, e.name, t.years, t.total, h.year, h.field, h.n FROM top t "
             "JOIN hits h ON h.id = t.id JOIN council_entities e ON e.id = t.id "
             "ORDER BY t.years DESC, t.total DESC, t.id, h.year", (str(first_year), limit)).fetchall()
         out: dict[str, dict] = {}
         for r in rows:
             row = out.setdefault(r["slug"], {"slug": r["slug"], "name": r["name"], "years": r["years"],
-                                             "total": r["total"], "by_year": {}})
-            row["by_year"][int(r["year"])] = r["n"]
+                                             "total": r["total"], "hits": []})
+            row["hits"].append((r["year"], r["field"], r["n"]))
         return list(out.values())

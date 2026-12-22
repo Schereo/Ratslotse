@@ -29171,17 +29171,19 @@ export interface components {
             contributions: number;
             /** Date */
             date: string;
+            /** Field */
+            field: string | null;
             /** Item Number */
             item_number: string | null;
             /** Ksinr */
             ksinr: number;
+            /** Speakers */
+            speakers: number;
             /** Title */
             title: string;
         };
         /** TrendEvening */
         TrendEvening: {
-            /** Each */
-            each: number[];
             longest: components["schemas"]["TrendLongestEvening"];
             /** Minutes */
             minutes: number;
@@ -29217,6 +29219,13 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** TrendLayer */
+        TrendLayer: {
+            /** Counts */
+            counts: number[];
+            /** Field */
+            field: string | null;
+        };
         /** TrendLongestEvening */
         TrendLongestEvening: {
             /** Date */
@@ -29228,6 +29237,8 @@ export interface components {
         };
         /** TrendNewWord */
         TrendNewWord: {
+            /** Field */
+            field: string;
             /** Word */
             word: string;
             /** Year */
@@ -29235,13 +29246,13 @@ export interface components {
         };
         /**
          * TrendSubject
-         * @description A place or project and the sessions that dealt with it, year by year.
+         * @description A place or project and what was decided or reported on it, year by year.
          */
         TrendSubject: {
+            /** Layers */
+            layers: components["schemas"]["TrendLayer"][];
             /** Name */
             name: string;
-            /** Sessions */
-            sessions: number[];
             /** Slug */
             slug: string;
             /** Total */
@@ -29249,10 +29260,19 @@ export interface components {
             /** Years */
             years: number;
         };
+        /** TrendSuggestion */
+        TrendSuggestion: {
+            /** Field */
+            field: string | null;
+            /** Word */
+            word: string;
+        };
         /** TrendTopic */
         TrendTopic: {
             /** Counts */
             counts: number[];
+            /** Field */
+            field: string;
             /** Items */
             items: components["schemas"]["TrendItem"][];
             /** Label */
@@ -29279,6 +29299,8 @@ export interface components {
             agenda: number[];
             /** Debate */
             debate: number[];
+            /** Field */
+            field: string | null;
             /** First Year */
             first_year: number;
             /** Forms */
@@ -29346,7 +29368,7 @@ export interface components {
             /** Subjects */
             subjects: components["schemas"]["TrendSubject"][];
             /** Suggestions */
-            suggestions: string[];
+            suggestions: components["schemas"]["TrendSuggestion"][];
             /** Votes */
             votes: number;
             /** Votes Since */
@@ -41350,4 +41372,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: fb2404595f42a326c1b4c1983a953b9bc644dd12f3d347170f40b17056f041f5
+// vertrag-sha256: 8da308d10a501d4c1558acd0401a30db96d346befba713663f8933e553c22fff

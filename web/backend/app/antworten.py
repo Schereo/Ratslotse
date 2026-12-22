@@ -7267,6 +7267,8 @@ class TrendItem(TypedDict):
 
 class TrendTopic(TypedDict):
     label: str
+    #: Policy field, as in :class:`TrendField`: gives the topic its colour.
+    field: str
     #: Sessions with the topic per half-year, oldest first, the running one last.
     counts: list[int]
     now: int
@@ -7276,9 +7278,15 @@ class TrendTopic(TypedDict):
     items: list[TrendItem]
 
 
+class TrendSuggestion(TypedDict):
+    word: str
+    field: str | None
+
+
 class TrendNewWord(TypedDict):
     year: int
     word: str
+    field: str
 
 
 class TrendField(TypedDict):
@@ -7298,16 +7306,26 @@ class TrendVote(TypedDict):
 
 class TrendDebate(TrendItem):
     contributions: int
+    #: How many people they came from.
+    speakers: int
+    field: str | None
+
+
+class TrendLayer(TypedDict):
+    #: ``None``: all other fields together.
+    field: str | None
+    #: One number per year from ``first_year`` to ``last_year``.
+    counts: list[int]
 
 
 class TrendSubject(TypedDict):
-    """A place or project and the sessions that dealt with it, year by year."""
+    """A place or project and what was decided or reported on it, year by year."""
     slug: str
     name: str
     total: int
     years: int
-    #: One number per year from ``first_year`` to ``last_year``.
-    sessions: list[int]
+    #: Most frequent field first, the rest last.
+    layers: list[TrendLayer]
 
 
 class TrendLongestEvening(TypedDict):
@@ -7321,8 +7339,6 @@ class TrendEvening(TypedDict):
     #: Median length of the council's sessions of that year.
     minutes: int
     sessions: int
-    #: Every session of the year in minutes, oldest first.
-    each: list[int]
     longest: TrendLongestEvening
 
 
@@ -7335,7 +7351,7 @@ class TrendsOverview(TypedDict):
     last_year: int
     rising: list[TrendTopic]
     falling: list[TrendTopic]
-    suggestions: list[str]
+    suggestions: list[TrendSuggestion]
     new_words: list[TrendNewWord]
     votes_since: str
     votes: int
@@ -7349,6 +7365,8 @@ class TrendsOverview(TypedDict):
 
 class TrendWord(TypedDict):
     word: str
+    #: ``None`` when the word belongs to no single field.
+    field: str | None
     first_year: int
     #: Sessions per year with the word on the agenda.
     agenda: list[int]

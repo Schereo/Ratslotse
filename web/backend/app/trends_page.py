@@ -17,8 +17,8 @@ from council.matters import top_nummer
 from council.store import CouncilStore
 from council.store_trends import WORD_ROW_LIMIT
 from council.topics import POLICY_FIELDS
-from council.trends import (FIRST_YEAR, MIN_EVENING, NEW_WORDS, SUGGESTIONS, TOPICS, Word, is_formal,
-                            minutes_between, months_back, movement, other_forms, short_title,
+from council.trends import (FIRST_YEAR, MIN_EVENING, NEW_WORDS, SUGGESTIONS, TOPICS, Word, field_of,
+                            is_formal, minutes_between, months_back, movement, other_forms, short_title,
                             topics_of, windows)
 
 from .antworten import (TrendDebate, TrendEvening, TrendField, TrendItem, TrendsOverview, TrendSubject,
@@ -32,6 +32,8 @@ _MAX_RISING, _MAX_FALLING = 5, 3
 _ITEMS_PER_TOPIC = 4
 #: A share of fewer votes says more about chance than about the field.
 _MIN_VOTES = 30
+#: Policy fields a recurring place or project shows by name; the rest is one band.
+_MAX_LAYERS, _MIN_LAYER = 3, 0.1
 
 Source = Literal["agenda", "debate"]
 
@@ -78,10 +80,11 @@ def _movements(store: CouncilStore, today: date) -> tuple[list[TrendTopic], list
         if abs(by) >= _NOTABLE:
             moved.append((by, label, counts))
     moved.sort(key=lambda m: (-abs(m[0]), m[1]))
+    fields = {t.label: t.field for t in TOPICS}
 
     def rows(rising: bool, limit: int) -> list[TrendTopic]:
         chosen = [(label, counts) for by, label, counts in moved if (by > 0) == rising][:limit]
-        return [{"label": label, "counts": counts, "now": counts[-1], "year_ago": counts[-3],
+        return [{"label": label, "field": fields[label], "counts": counts, "now": counts[-1], "year_ago": counts[-3],
                  "items": _latest(items[label], _ITEMS_PER_TOPIC)} for label, counts in chosen]
     return rows(True, _MAX_RISING), rows(False, _MAX_FALLING)
 
@@ -96,11 +99,14 @@ def _fields(shares: list[dict]) -> list[TrendField]:
 
 def _debates(store: CouncilStore, since: str) -> list[TrendDebate]:
     rows = store.longest_debates(since, 6)
-    numbers = _agenda_numbers(store, {r["ksinr"] for r in rows}, since)
+    ksinrs = {r["ksinr"] for r in rows}
+    numbers = _agenda_numbers(store, ksinrs, since)
+    fields = {(ksinr, top_nummer(number)): f for (ksinr, number), f in store.item_fields(ksinrs).items()}
     out: list[TrendDebate] = []
     for r in rows:
-        found = numbers.get((r["ksinr"], top_nummer(r["top"])))
-        out.append({**_spoken(r, found), "contributions": r["contributions"]})
+        key = (r["ksinr"], top_nummer(r["top"]))
+        out.append({**_spoken(r, numbers.get(key)), "contributions": r["contributions"],
+                    "speakers": r["speakers"], "field": fields.get(key)})
     return out
 
 
@@ -133,15 +139,24 @@ def _evenings(store: CouncilStore) -> list[TrendEvening]:
     for year, rows in sorted(by_year.items()):
         longest = max(rows)
         out.append({"year": year, "minutes": round(median(n for n, _, _ in rows)), "sessions": len(rows),
-                    "each": [n for n, _, _ in sorted(rows, key=lambda r: r[1])],
                     "longest": {"minutes": longest[0], "date": longest[1], "ksinr": longest[2]}})
     return out
 
 
 def _subjects(store: CouncilStore, last_year: int) -> list[TrendSubject]:
-    return [{"slug": r["slug"], "name": r["name"], "total": r["total"], "years": r["years"],
-             "sessions": [r["by_year"].get(y, 0) for y in range(FIRST_YEAR, last_year + 1)]}
-            for r in store.subject_years(FIRST_YEAR, 8)]
+    out: list[TrendSubject] = []
+    for r in store.subject_years(FIRST_YEAR, 8):
+        weight: Counter[str] = Counter()
+        for _, field, n in r["hits"]:
+            if field in POLICY_FIELDS and field != "sonstiges":
+                weight[field] += n
+        own = [f for f, n in weight.most_common(_MAX_LAYERS) if n >= _MIN_LAYER * r["total"]]
+        layers: dict[str | None, list[int]] = {f: [0] * (last_year - FIRST_YEAR + 1) for f in (*own, None)}
+        for year, field, n in r["hits"]:
+            layers[field if field in own else None][year - FIRST_YEAR] += n
+        out.append({"slug": r["slug"], "name": r["name"], "total": r["total"], "years": r["years"],
+                    "layers": [{"field": f, "counts": counts} for f, counts in layers.items() if any(counts)]})
+    return out
 
 
 def build(store: CouncilStore, today: date | None = None) -> TrendsOverview:
@@ -159,8 +174,8 @@ def build(store: CouncilStore, today: date | None = None) -> TrendsOverview:
         "last_year": today.year,
         "rising": rising,
         "falling": falling,
-        "suggestions": list(SUGGESTIONS),
-        "new_words": [{"year": y, "word": w} for y, w in NEW_WORDS],
+        "suggestions": [{"word": w, "field": field_of(w)} for w in SUGGESTIONS],
+        "new_words": [{"year": y, "word": w, "field": f} for y, w, f in NEW_WORDS],
         "votes_since": PREVIOUS_BEGIN,
         "votes": sum(s["votes"] for s in shares),
         "divided": sum(s["divided"] for s in shares),
@@ -189,7 +204,7 @@ def word_history(store: CouncilStore, word: Word, today: date | None = None) -> 
     sessions = Counter(year for year, _ in {(r["day"][:4], r["ksinr"]) for r in agenda})
     spoken = Counter(r["day"][:4] for r in debate)
     years = range(FIRST_YEAR, today.year + 1)
-    return {"word": word.text, "first_year": FIRST_YEAR,
+    return {"word": word.text, "field": field_of(word.text), "first_year": FIRST_YEAR,
             "agenda": [sessions[str(y)] for y in years],
             "debate": [spoken[str(y)] for y in years],
             "forms": other_forms(word, (r["text"] for r in agenda + debate)),

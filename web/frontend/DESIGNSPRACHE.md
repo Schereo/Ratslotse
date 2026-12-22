@@ -92,6 +92,15 @@ Erklärung zur Barrierefreiheit.
   sichtbar. Bei „Antworten ohne Quelle“ und „Rückfragen statt Antwort“ ist
   weniger günstig. Die Farben gelten für Änderungs-Chips, nicht für Balken.
 
+### Themenfelder (`--field-*`, nur Analyse → Trends)
+Je Themenfeld eine Farbe, hell und dunkel (`app/globals.css`), gesetzt über
+`fieldColour(field)` in `components/trends/field-icon.tsx`; die Komponente
+schreibt nur `hsl(var(--field))`. Die Farbe folgt dem Themenfeld, nie dem Rang
+oder der Richtung. Sie steht immer neben Zeichen oder Name: Bei
+Farbfehlsichtigkeit liegen einzelne Paare nah beieinander. Schrift trägt sie
+nicht, außer dem gewählten neuen Wort; auf der vollen Fläche steht
+`text-card`. Haushalt und übrige Seiten bleiben bei Hafenblau.
+
 ### Parteifarben (nur 8-px-Dots & 9-px-Tags, nie Flächen)
 SPD #e3000f · CDU #1a1a1a · Grüne #3d8f29 · FDP #ffe000 (heller Dot: Inset-Ring
 rgba(0,0,0,.15)) · AfD #009ee0 · Linke #e6007e · BSW #7d254f · Gruppen: neutraler
@@ -468,24 +477,30 @@ iOS-Schrift.
 - **Trends** (Analyse, `components/trends/`, seit 12/2026): gezählt aus
   Tagesordnungen und Protokollen, nur der letzte Block (Rückblick je
   Themenfeld, mit KI-Stern) stammt aus einem Sprachmodell. Jede Frage hat ihre
-  eigene Form, sonst wird die Seite eine Wand gleicher Balken; alles ist
-  `primary`, Signal-Orange trägt nur Marker und Pfeile (Deltas ohne Wertung).
-  - **Bühne** auf `.hh-tafel`: je Thema eine Kachel mit Zahl, Pfeil und kleiner
-    Kurve (auf dem Handy eine Scroll-Zeile), darunter das gewählte Thema groß
-    mit Kurve je Halbjahr und den neuesten Punkten. Zahlen stehen an drei
-    Stellen: heute, Vorjahr, Höchststand.
+  eigene Form und ihre eigene Bewegung, sonst wird die Seite eine Wand gleicher
+  Balken. Farbe heißt überall dasselbe: das Themenfeld (§ 2). Pfeile zeigen
+  die Richtung, sie werten nicht.
+  - **Bühne** (`.hh-tafel` + `.trend-stage`) im Ton des gewählten Themas: je
+    Thema eine Kachel mit Zahl, Pfeil und kleiner Kurve (auf dem Handy eine
+    Scroll-Zeile), darunter das Thema groß mit Kurve je Halbjahr und den
+    neuesten Punkten. Zahlen stehen an drei Stellen: heute, Vorjahr,
+    Höchststand. Beim Wechsel biegt sich die Kurve in die neue.
   - **Jahresspalten** (`year-columns.tsx`): Jede Spalte ist über die ganze Höhe
-    anfassbar, eine ist gewählt, Pfeiltasten wechseln das Jahr. Darin Balken
-    (ein Wort durch die Jahre) oder Punkte mit Strich (jede Ratssitzung, das
-    Mittel des Jahres).
-  - **Neue Wörter** abwechselnd über und unter einer Linie, schmal in zwei
-    Spalten.
-  - **Uneins:** je Themenfeld ein Strich vom Schnitt aller Beschlüsse zum
-    eigenen Anteil. Gezeigt wird der **Anteil** nicht einstimmiger Beschlüsse,
-    nie, wer wie gestimmt hat.
-  - **Debatten:** ein Kreis je Wortbeitrag. **Was immer wiederkommt:** eine
-    Linie je Ort, ein Kreis je Jahr, die Fläche ist die Zahl der Sitzungen; die
-    Legende hat dieselben Maße.
+    anfassbar, eine ist gewählt, Pfeiltasten wechseln das Jahr. Ein neues Wort
+    lässt die Säulen stehen und schiebt sie auf die neue Höhe.
+  - **Neue Wörter** abwechselnd über und unter einer Linie, die einmal
+    durchläuft; schmal in zwei Spalten.
+  - **Uneins:** je Themenfeld ein Balken vom Schnitt aller Beschlüsse zum
+    eigenen Anteil, unter dem Schnitt blass. Gezeigt wird der **Anteil** nicht
+    einstimmiger Beschlüsse, nie, wer wie gestimmt hat.
+  - **Debatten** als Sprechblasen, so breit wie die Zahl der Beiträge; vorher
+    tippen drei Punkte. Keine Lautstärke-Welle: Protokolle kürzen Beiträge,
+    ihre Länge sagt nichts.
+  - **Sitzungsdauer:** Uhr für das gewählte Jahr, daneben Säulen von der
+    Dämmerung in die Nacht (`--evening-*`), der Strich ist die längste Sitzung.
+  - **Was immer wiederkommt:** je Ort ein Band über die Jahre, geschichtet nach
+    Themenfeld, höchstens drei plus „Übriges“. Jede Zeile hat ihre eigene
+    Skala, deshalb steht die Zahl am Ende.
 - **Zeitstrahl** (RG-03): 16-px-Rail, Punkte 10 ⌀, letzte Station = gefüllter
   Punkt mit Halo + primary/6-Box „AKTUELLER STAND".
 - **Zeitband** (Pläne der Stadt, `components/plans/time-band.tsx`): ein Plan

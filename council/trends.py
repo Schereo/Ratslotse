@@ -39,21 +39,28 @@ WINDOWS = 10
 class Topic:
     label: str
     pattern: re.Pattern[str]
+    #: Key of ``council.topics.POLICY_FIELDS``: the colour on the page.
+    field: str
 
 
 def _topics(lines: str) -> tuple[Topic, ...]:
-    pairs = (line.split("|", 1) for line in lines.strip().splitlines())
-    return tuple(Topic(label.strip(), re.compile(pattern.strip())) for label, pattern in pairs)
+    out: list[Topic] = []
+    field = ""
+    for line in lines.strip().splitlines():
+        if line.startswith("["):
+            field = line.strip("[]")
+            continue
+        label, pattern = line.split("|", 1)
+        out.append(Topic(label.strip(), re.compile(pattern.strip()), field))
+    return tuple(out)
 
 
-#: ``label | pattern`` on the lower-case agenda title. The label is what the
-#: page shows and what "Thema folgen" creates.
+#: ``label | pattern`` on the lower-case agenda title, below the policy field
+#: they belong to. The label is what the page shows and what "Thema folgen"
+#: creates.
 TOPICS = _topics(r"""
-Fliegerhorst | fliegerhorst
-Stadion | stadion(?!straße)
-Klinikum | klinikum
+[klima_umwelt]
 Altlasten | altlast|flugplatzbäke|schießanlage|grundwassermonitoring|\bpfas|\bpak-
-Obdachlosigkeit | obdach|wohnungslos
 Baumschutz | baumschutz|baumfäll|ersatzpflanz
 Windenergie | windenergie|windkraft|windpark
 Solarenergie | solar|photovoltaik
@@ -61,51 +68,65 @@ Wärmewende | wärmeplan|wärmewende|fernwärme|geothermie|wärmenetz
 Klimaschutz | klimaschutz|klimaneutral|klimaanpassung
 Hochwasser und Starkregen | hochwasser|starkregen|überflut|regenwasser
 Moore und Naturschutz | \bmoor|naturschutz|landschaftsschutz|artenschutz|biodivers
+Müll | abfallgebühr|abfallwirtschaftskonzept|müll(?!er)|recyclinghof|wertstoff|stadtsauber
+Verpackungssteuer | verpackungssteuer|mehrweg
+Tierschutz | tierschutz|tierheim|stadttauben
+[verkehr]
 Radverkehr | radverkehr|fahrrad|radweg|radschnellweg
 Nahverkehr | \böpnv|\bbus(?!ch)|\bvbn|nahverkehr|stadtbahn|deutschlandticket
 Bahnübergänge | bahnübergang|bahnübergänge|bahnstrecke|eisenbahn
 Tempo 30 | tempo[ -]?30|tempolimit|geschwindigkeitsbegrenz
 Parken | parkgebühr|parkraum|parkplatz|parkplätze|parkhaus|bewohnerpark|\bparken|\bp ?\+ ?r\b
 Cäcilienbrücke | cäcilienbrücke
+Straßennamen | straßenbenennung|straßenumbenennung|straßenname|umbenennung
+Straßenbau | straßenausbau|straßenbau|straßensanierung|fahrbahn
+[bauen_wohnen]
+Fliegerhorst | fliegerhorst
 Wohnungsbau | wohnungsbau|wohnraum|wohnungsgesellschaft|bau-?turbo|sozialwohnung|mietspiegel
 Bebauungspläne | bebauungsplan|bebauungspläne
 Innenstadt | innenstadt|fußgängerzone|wallring
 Bahnhofsviertel | bahnhofsviertel|bahnhofsvorplatz|bahnhofsquartier
 Pferdemarkt | pferdemarkt
 Stadthafen | \w*hafen\b(?<!schafen)
+[bildung]
 Kitas | \bkitas?\b|kindertages|kindergart|kindergärt|krippe
 Schulbau | schulbau|raumprogramm|(?:neubau|erweiterung|sanierung|umbau)\b.*(?:schule|gymnasium)\b|(?:schule|gymnasium)\b.*(?:neubau|erweiterung|sanierung|umbau)\b
 Ganztagsschule | ganztag
 Schulessen | schulverpflegung|mittagsverpflegung|mensa\b|mensen\b|schulessen
-Digitale Verwaltung | digitalisierungsstrategie|smart city|online-dienst|künstliche intelligenz|it-strategie
-Flüchtlinge | flüchtling|geflüchtet|asyl|gemeinschaftsunterk
+Universität | universität|universitätsmedizin
+[soziales_gesundheit]
+Klinikum | klinikum
+Obdachlosigkeit | obdach|wohnungslos
 Inklusion | inklusion|behinder|barrierefrei|teilhabe
 Pflege | pflegest|pflegeheim|pflegebed|pflegepl[aä]tz|pflegekr|altenpflege|kurzzeitpflege|bündnis pflege
 Armut | armut|oldenburg-pass|sozialpass|schuldnerberat
 Jugendarbeit | jugendzentr|jugendarbeit|freizeitstätte|jugendparlament|jugendbeteil
+Drogen und Sucht | drogen|sucht\b|suchthilf|lachgas
+Gewaltschutz | gewaltschutz|istanbul|frauenhaus|häusliche gewalt
+Corona | corona|covid
+[kultur_sport]
+Stadion | stadion(?!straße)
 Spielplätze | spielpl|spielleit
 Sportstätten | sporthalle|sportplatz|sportanlage|turnhalle|sportstätte|kunstrasen
 Bäder | schwimmbad|hallenbad|freibad|bäderbetr|flötenteichbad|olantis
 Museen | museum|museen|kunsthaus
 Weser-Ems-Halle | weser-ems[- ]halle
-Feuerwehr | feuerwehr|rettungsdienst|leitstelle
-Sicherheit | sicherheitspartner|ordnungsdienst|videoüberw|kriminal|waffenverbot
-Drogen und Sucht | drogen|sucht\b|suchthilf|lachgas
-Katastrophenschutz | katastrophenschutz|bevölkerungsschutz|sirenen
-Müll | abfallgebühr|abfallwirtschaftskonzept|müll(?!er)|recyclinghof|wertstoff|stadtsauber
-Verpackungssteuer | verpackungssteuer|mehrweg
+Partnerstädte | partnerstadt|städtepartner|partnerstädte
+[finanzen]
 Haushalt | haushaltsplan|haushaltssatzung|haushalt 20|haushaltsentwurf
 Haushaltssicherung | haushaltssicherung|haushaltskonsolid|konsolidierung
 Grundsteuer und Gewerbesteuer | grundsteuer|gewerbesteuer
-Bürgerbeteiligung | bürgerbeteil|einwohnerbefrag|bürgerhaushalt
-Gewaltschutz | gewaltschutz|istanbul|frauenhaus|häusliche gewalt
+[wirtschaft]
 Gewerbeflächen | gewerbegebiet|gewerbefläche|meditech|industriegebiet
-Straßennamen | straßenbenennung|straßenumbenennung|straßenname|umbenennung
-Straßenbau | straßenausbau|straßenbau|straßensanierung|fahrbahn
-Tierschutz | tierschutz|tierheim|stadttauben
-Universität | universität|universitätsmedizin
-Partnerstädte | partnerstadt|städtepartner|partnerstädte
-Corona | corona|covid
+[sicherheit_ordnung]
+Feuerwehr | feuerwehr|rettungsdienst|leitstelle
+Sicherheit | sicherheitspartner|ordnungsdienst|videoüberw|kriminal|waffenverbot
+Katastrophenschutz | katastrophenschutz|bevölkerungsschutz|sirenen
+[verwaltung_digital]
+Digitale Verwaltung | digitalisierungsstrategie|smart city|online-dienst|künstliche intelligenz|it-strategie
+Bürgerbeteiligung | bürgerbeteil|einwohnerbefrag|bürgerhaushalt
+[migration_integration]
+Flüchtlinge | flüchtling|geflüchtet|asyl|gemeinschaftsunterk
 """)
 
 #: Items about the council itself. After an election a new committee introduces
@@ -294,18 +315,35 @@ def other_forms(word: Word, texts: Iterable[str], limit: int = 4) -> list[str]:
     return [] if word.phrase else [written[k] for k, _ in seen.most_common(limit + 1) if k != own][:limit]
 
 
+def field_of(word: str) -> str | None:
+    """The policy field a searched word belongs to, ``None`` if it is open.
+    "Oldenburg" or "Kosten" belong to none."""
+    known = {w.lower(): field for _, w, field in NEW_WORDS}
+    topic = next((t for t in TOPICS if t.pattern.search(word.lower())), None)
+    return known.get(word.lower()) or (topic.field if topic else None)
+
+
 #: Start points of the word search.
 SUGGESTIONS = ("Flüchtlinge", "Klimaschutz", "Corona", "Stadion", "Hafen")
 
 #: One word per year that was never said in the council before, read by hand
 #: from the words new in the minutes of each year (22.12.2026; every one
-#: checked: no hit in an earlier year). A new year needs a new line.
-NEW_WORDS: tuple[tuple[int, str], ...] = (
-    (2014, "Willkommenskultur"), (2015, "Erstaufnahmeeinrichtung"), (2016, "Gesundheitskarte"),
-    (2017, "Bäderstrategie"), (2018, "Ernährungsrat"), (2019, "Fridays for Future"),
-    (2020, "Corona"), (2021, "Impfquote"), (2022, "Energiekrise"), (2023, "Deutschlandticket"),
-    (2024, "Bezahlkarte"), (2025, "Bau-Turbo"),
-    (2026, "Wanderwald"),
+#: checked: no hit in an earlier year), each with its policy field. A new year
+#: needs a new line.
+NEW_WORDS: tuple[tuple[int, str, str], ...] = (
+    (2014, "Willkommenskultur", "migration_integration"),
+    (2015, "Erstaufnahmeeinrichtung", "migration_integration"),
+    (2016, "Gesundheitskarte", "soziales_gesundheit"),
+    (2017, "Bäderstrategie", "kultur_sport"),
+    (2018, "Ernährungsrat", "klima_umwelt"),
+    (2019, "Fridays for Future", "klima_umwelt"),
+    (2020, "Corona", "soziales_gesundheit"),
+    (2021, "Impfquote", "soziales_gesundheit"),
+    (2022, "Energiekrise", "klima_umwelt"),
+    (2023, "Deutschlandticket", "verkehr"),
+    (2024, "Bezahlkarte", "migration_integration"),
+    (2025, "Bau-Turbo", "bauen_wohnen"),
+    (2026, "Wanderwald", "klima_umwelt"),
 )
 
 
