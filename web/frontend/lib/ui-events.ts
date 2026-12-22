@@ -23,7 +23,11 @@ export type UiEvent = "palette_desktop" | "palette_mobile"
   | "search_question_shown" | "search_question_taken"
   | "agenda_changes_shown" | "agenda_change_jump" | "agenda_change_attachment"
   | "topic_upcoming_shown" | "topic_upcoming_opened"
-  | "topic_question_shown" | "topic_question_taken";
+  | "topic_question_shown" | "topic_question_taken"
+  | "answer_more_shown"
+  | "answer_more_timeline" | "answer_more_parties" | "answer_more_chart"
+  | "answer_more_money" | "answer_more_outlook" | "answer_more_map"
+  | "answer_more_speeches" | "answer_more_attachments" | "answer_more_press";
 
 export function reportUiEvent(kind: UiEvent): void {
   sendAndForget(apiUrl("/activity/event"), {

@@ -429,6 +429,18 @@ UI_EVENTS: dict[str, str] = {
     # measurement `themen-fragen`): shown once per visit, taken per tap.
     "topic_question_shown": "topic_question_shown",
     "topic_question_taken": "topic_question_taken",
+    # The list "Mehr dazu" under an answer (impact measurement
+    # `antwort-aufgeraeumt`): shown once per answer, and which block was opened.
+    "answer_more_shown": "answer_more_shown",
+    "answer_more_timeline": "answer_more_timeline",
+    "answer_more_parties": "answer_more_parties",
+    "answer_more_chart": "answer_more_chart",
+    "answer_more_money": "answer_more_money",
+    "answer_more_outlook": "answer_more_outlook",
+    "answer_more_map": "answer_more_map",
+    "answer_more_speeches": "answer_more_speeches",
+    "answer_more_attachments": "answer_more_attachments",
+    "answer_more_press": "answer_more_press",
 }
 
 

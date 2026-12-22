@@ -23934,6 +23934,8 @@ export interface components {
             key_facts: {
                 [key: string]: unknown;
             } | null;
+            /** Lead Block */
+            lead_block: string | null;
             /** More Sources */
             more_sources: {
                 [key: string]: unknown;
@@ -31949,7 +31951,7 @@ export interface operations {
              *     - `replace` — ersetzt den bisher gesendeten Text vollständig, auch durch nichts (`text` ist leer)
              *     - `suggestions` — Anschlussfragen (`questions`)
              *     - `abbruch` — die Antwort wurde abgebrochen
-             *     - `done` — Schluss-Ereignis mit `cited`, `timings`, `conversation_id` und `table_analysis` (je Markdown-Tabelle der Antwort ihre Lesehilfen, `council/report_table.py`). `other_topic: true`: Die Frage kam aus dem Fragefeld einer Themenseite und meint ein anderes Thema — es wurde nicht gesucht, die Seite führt zur offenen Fragen-Seite
+             *     - `done` — Schluss-Ereignis mit `cited`, `timings`, `conversation_id` und `table_analysis` (je Markdown-Tabelle der Antwort ihre Lesehilfen, `council/report_table.py`). `lead_block` nennt den Baustein, der unter der Antwort offen bleibt (`council/answer_blocks.py`). `other_topic: true`: Die Frage kam aus dem Fragefeld einer Themenseite und meint ein anderes Thema — es wurde nicht gesucht, die Seite führt zur offenen Fragen-Seite
              *     - `error` — die Frage ist fehlgeschlagen (`message`)
              *
              *     Ein Verbindungsabriss ist folgenlos: Der Client kann die Frage neu stellen.
@@ -40070,4 +40072,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 92f1dbb672b3731034be5cc10707561f3128203f1b6749d9504a48d15629fb17
+// vertrag-sha256: 3a342caf72890beb566926007c310564effdf73b9ecdc277425aa2e891e13d44

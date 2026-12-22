@@ -6296,6 +6296,18 @@ class Store:
         # Fragen-Seite (Messung ``themen-fragen``).
         ("topic_question_shown", "Frag den Rat: Frage zu eigenem Thema gezeigt"),
         ("topic_question_taken", "Frag den Rat: Frage zu eigenem Thema angetippt"),
+        # Seit 12/2026: die Liste „Mehr dazu“ unter der Antwort (Messung
+        # ``antwort-aufgeraeumt``) — gezeigt, und welcher Baustein aufging.
+        ("answer_more_shown", "Frag den Rat: „Mehr dazu“ gezeigt"),
+        ("answer_more_timeline", "Frag den Rat: „Verlauf“ aufgeklappt"),
+        ("answer_more_parties", "Frag den Rat: „Parteien“ aufgeklappt"),
+        ("answer_more_chart", "Frag den Rat: „Grafik“ aufgeklappt"),
+        ("answer_more_money", "Frag den Rat: „Beträge“ aufgeklappt"),
+        ("answer_more_outlook", "Frag den Rat: „Wie es weitergeht“ aufgeklappt"),
+        ("answer_more_map", "Frag den Rat: „Karte“ aufgeklappt"),
+        ("answer_more_speeches", "Frag den Rat: „Wortbeiträge“ aufgeklappt"),
+        ("answer_more_attachments", "Frag den Rat: „Anlagen“ aufgeklappt"),
+        ("answer_more_press", "Frag den Rat: „Presse“ aufgeklappt"),
         ("bookmark", "Lesezeichen gesetzt"),
         ("template_follow", "Vorgängen gefolgt"),
         # Seit 11/2026 (Tims Frage 22.11.: „die wird von keinem genutzt"). Zwei

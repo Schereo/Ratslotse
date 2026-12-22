@@ -23,7 +23,7 @@ from council.cities.model import display_title
 from council.cities.store import CitiesStore
 from pathlib import Path
 
-from council import indexnow, item_brief, live_agenda, page_images, report_table, ris
+from council import answer_blocks, indexnow, item_brief, live_agenda, page_images, report_table, ris
 from council.decision_search import keywords_of_question
 from council.store import CouncilStore
 from council.topics import POLICY_FIELDS
@@ -3600,6 +3600,12 @@ def gespraech_detail(conversation_id: int, user: dict = Depends(require_active),
             t["sources"] = ris.current_in(json.loads(t["sources"])) if t["sources"] else None
         except ValueError:
             t["sources"] = None
+        if isinstance(t["sources"], dict):
+            # Which block stays open — computed on reading, so that older
+            # conversations are tidy as well (council/answer_blocks.py).
+            t["sources"]["lead_block"] = answer_blocks.lead_block(
+                f"{t['question']}\n{t['sources'].get('context') or ''}",
+                t["sources"], t["sources"].get("sources") or [])
         t["answer"] = ris.current(t.get("answer"))
     return g
 
@@ -4232,6 +4238,11 @@ def qa_share_lesen(token: str, ratslotse: Store = Depends(get_store)) -> QaShare
     # auch Antworten sie zeigen, die vor ihnen geteilt wurden.
     share["table_analysis"] = (report_table.analyse_answer(share["answer"])
                                if qa.hat_tabelle(share["answer"]) else None)
+    # The shared page shows the condensed positions, not the raw speeches.
+    share["lead_block"] = answer_blocks.lead_block(
+        share["question"],
+        {**share, "debates": share["parties"] if len(share["parties"]) >= 2 else []},
+        share["sources"])
     return ris.current_in(share)  # geteilt vor dem Umzug des Ratsinfos
 
 
@@ -8593,6 +8604,12 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                         "table_analysis": tabellen_hilfen,
                         # Ein langer Vorgang: die Gründliche Recherche anbieten.
                         "research_offer": recherche_angebot,
+                        # Welcher Baustein offen bleibt; den Rest klappt die
+                        # Oberfläche in eine Liste (council/answer_blocks.py).
+                        "lead_block": answer_blocks.lead_block(
+                            f"{body.question}\n{q_suche}",
+                            {**beilagen, "chart": grafik, "debates": debatten_rows},
+                            [_qa_source(c) for c in candidates if c["id"] in set(cited)]),
                         # Die Kennung der Server-Kopie dieser Antwort — Teilen
                         # geht nur über sie (_antwort_festhalten).
                         "answer_id": answer_id,

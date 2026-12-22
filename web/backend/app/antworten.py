@@ -4671,6 +4671,10 @@ class QaShare(TypedDict):
     timeline: dict[str, Any] | None
     #: Die Eckdaten (``akte_suche.key_facts``).
     key_facts: dict[str, Any] | None
+    #: Der Baustein, der offen bleibt (``timeline``, ``parties``, ``chart``,
+    #: ``money``, ``outlook``, ``map``, ``agenda``) — die übrigen klappt die
+    #: Seite in eine Liste (``council.answer_blocks.lead_block``).
+    lead_block: str | None
     #: „Worum es geht": Steckbriefe der genannten Orte und Einrichtungen.
     steckbriefe: list[dict[str, Any]]
     #: Ein geteilter Recherche-Bericht? Dann trägt ``bausteine`` ihn.
@@ -8991,7 +8995,9 @@ SSE_FRAGE: dict[int | str, dict[str, Any]] = {
             "- `abbruch` — die Antwort wurde abgebrochen\n"
             "- `done` — Schluss-Ereignis mit `cited`, `timings`, "
             "`conversation_id` und `table_analysis` (je Markdown-Tabelle der "
-            "Antwort ihre Lesehilfen, `council/report_table.py`). "
+            "Antwort ihre Lesehilfen, `council/report_table.py`). `lead_block` "
+            "nennt den Baustein, der unter der Antwort offen bleibt "
+            "(`council/answer_blocks.py`). "
             "`other_topic: true`: Die Frage kam aus dem Fragefeld einer "
             "Themenseite und meint ein anderes Thema — es wurde nicht gesucht, "
             "die Seite führt zur offenen Fragen-Seite\n"
