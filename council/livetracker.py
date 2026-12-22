@@ -71,10 +71,14 @@ import os
 import re
 import threading
 from datetime import datetime, timedelta
+from typing import TYPE_CHECKING
 
 from council import live_floor
 from council.videos import strip_prefix
 from kern import llm
+
+if TYPE_CHECKING:
+    from council.store import CouncilStore
 
 log = logging.getLogger(__name__)
 
@@ -332,6 +336,22 @@ def _seconds(mark) -> int | None:
     return int(m.group(1)) * 60 + int(m.group(2)) if m else None
 
 
+def said_at(mark, evidence: str | None, window_text: str) -> int | None:
+    """The second at which something was said, checked against the marks of the window.
+
+    From minute 100 on the model shortens the marks: on 21.12.2026 "143:54" came back
+    as "13:54" and "198:03" as "18:06". Two calls thereby moved into the citizens'
+    question hour, and 40 minutes about the stadium counted as item 14.3. A mark that
+    is not in the window is replaced by that of the paragraph with the quote."""
+    marks = [(int(m) * 60 + int(s), body) for m, s, body in
+             re.findall(r"^\[(\d+):(\d{2})\] (.*)$", window_text or "", re.M)]
+    at = _seconds(mark)
+    if not marks or (at is not None and marks[0][0] <= at <= marks[-1][0]):
+        return at
+    needle = _plain(evidence or "")
+    return next((t for t, body in marks if needle and needle in _plain(body)), None)
+
+
 def format_window(segments: list[tuple[float, str]]) -> str:
     return "\n".join(f"[{int(t) // 60}:{int(t) % 60:02d}] {body}" for t, body in segments)
 
@@ -372,6 +392,10 @@ class LiveTracker:
         self._by_segment = False
         self._segment_lock = threading.Lock()
         self._sentences = live_floor.SentenceWindows()
+        #: Own connection for the floor on the fact check page: read and written while
+        #: utterances arrive, on another thread than ``store`` (under ``_segment_lock``).
+        self._floor_store: CouncilStore | None = None
+        self._floor_shown: tuple | None = None
         #: Speaker as last written to ``council_live_events``, per turn since its start.
         self._floor_written: dict[float, str | None] = {}
         self.since: datetime = self.started_at
@@ -412,6 +436,9 @@ class LiveTracker:
                 from council.live_claims import ClaimWatch  # noqa: PLC0415 — ring livetracker ↔ live_claims
                 try:
                     self.claim_watch = ClaimWatch(db_path, ksinr, started_at=self.started_at)
+                    self._floor_store = type(store)(db_path, einmal=True)
+                    with self._segment_lock:
+                        self._show_floor()
                 except Exception:  # noqa: BLE001
                     log.exception("Session %s: live fact check could not be started", ksinr)
                     self.claim_watch = None
@@ -431,8 +458,10 @@ class LiveTracker:
         that ends with a sentence goes straight to the fact check."""
         with self._segment_lock:
             self._by_segment = True
+            self._take_speaker_fixes()
             for passage in self._follow_floor([(start, text)]):
                 self._watch_claims(self._sentences.add(passage))
+            self._show_floor()
 
     def on_window(self, t_from: float, t_to: float, segments: list[tuple[float, str]],
                   closing: bool) -> None:
@@ -443,7 +472,9 @@ class LiveTracker:
         # Streaming hands over every utterance at once (``on_segment``); only the
         # pause at the end of a speech is left to do here.
         with self._segment_lock:
+            self._take_speaker_fixes()
             passages = self._sentences.flush(t_to) if self._by_segment else self._follow_floor(segments)
+            self._show_floor()
         window = [s for s in self.segments if t_from - OVERLAP_SECONDS <= s[0] < t_to]
         if not window:
             self._watch_agenda(t_from, t_to, segments, closing, "unklar")
@@ -478,6 +509,40 @@ class LiveTracker:
                 log.exception("Session %s: the floor is no longer followed", self.ksinr)
                 self.floor = None
         return [live_floor.Passage(float(t), body) for t, body in segments]
+
+    def _take_speaker_fixes(self) -> None:
+        """Take over the speaker somebody set by hand on the fact check page."""
+        if self._floor_store is None or self.floor is None:
+            return
+        try:
+            for fix in self._floor_store.open_speaker_fixes(
+                    self.ksinr, self.started_at.isoformat(timespec="seconds")):
+                person = next((p for p in self.floor.people if p.name == fix["name"]), None)
+                if person or fix["kind"] != "member":
+                    at = (datetime.fromisoformat(fix["at"]) - self.started_at).total_seconds()
+                    self.floor.set_by_hand(at, fix["kind"], person)
+                    log.info("Session %s: speaker set by hand: %s", self.ksinr, fix["name"] or fix["kind"])
+                self._floor_store.take_speaker_fix(fix["id"])
+        except Exception:  # noqa: BLE001 — a name is an addition, the session is not
+            log.exception("Session %s: speaker set by hand not taken over", self.ksinr)
+
+    def _show_floor(self) -> None:
+        """Write who has the floor for the fact check page — only when it changed."""
+        if self._floor_store is None or self.floor is None:
+            return
+        turn, queue = self.floor.current, [p.name for p in self.floor.queue]
+        shown = (turn.since, turn.kind, turn.speaker, turn.by_hand, tuple(queue))
+        if shown == self._floor_shown:
+            return
+        try:
+            self._floor_store.save_live_floor(
+                self.ksinr, kind=turn.kind, speaker=turn.speaker, party=turn.party,
+                since=(self.started_at + timedelta(seconds=turn.since)).isoformat(timespec="seconds"),
+                by_hand=turn.by_hand is not None, queue=queue,
+                people=[{"name": p.name, "party": p.party} for p in self.floor.people if not p.chair])
+            self._floor_shown = shown
+        except Exception:  # noqa: BLE001
+            log.exception("Session %s: the floor could not be stored", self.ksinr)
 
     def _watch_claims(self, passages: list[live_floor.Passage]) -> bool:
         """Hand a window to the fact check. Returns whether there was anybody to take it.
@@ -649,6 +714,10 @@ class LiveTracker:
                 self.claim_watch.close()
             except Exception:  # noqa: BLE001
                 log.exception("Session %s: failed to close live fact check worker", self.ksinr)
+        with self._segment_lock:
+            floor_store, self._floor_store = self._floor_store, None
+        if floor_store is not None:
+            floor_store.close()
         current = self.store.get_live_state(self.ksinr)
         if current and current.get("finished"):
             return
@@ -682,7 +751,7 @@ class LiveTracker:
             if not isinstance(tr, dict):
                 continue
             kind = tr.get("kind") if tr.get("kind") in ("top", "vote", "speaker") else "top"
-            at = _seconds(tr.get("at"))
+            at = said_at(tr.get("at"), tr.get("evidence"), window_text)
             person = match_speaker(tr.get("speaker"), self.people)
             number = norm_top(tr.get("top"))
             if kind == "speaker":

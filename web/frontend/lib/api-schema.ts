@@ -853,6 +853,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/fact-check/{ksinr}/speaker": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Speaker
+         * @description Say who has the floor right now. The recorder takes it over with the next words
+         *     it hears and corrects the claims of this speech; the next call of the chair counts again.
+         */
+        post: operations["set_speaker_api_admin_fact_check__ksinr__speaker_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/fact-check/{ksinr}/speakers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Speakers
+         * @description Who can be set as the speaker: the recorder's own directory, in reading order.
+         */
+        get: operations["speakers_api_admin_fact_check__ksinr__speakers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/feedback": {
         parameters: {
             query?: never;
@@ -17433,6 +17474,26 @@ export interface components {
             /** Ksinr */
             ksinr: number;
         };
+        /**
+         * FactCheckFloor
+         * @description Who has the floor right now. ``speaker`` only for a council member or the
+         *     administration; ``by_hand``: somebody set it on the page.
+         */
+        FactCheckFloor: {
+            /** By Hand */
+            by_hand: boolean;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "member" | "guest" | "chair" | "unknown";
+            /** Party */
+            party: string | null;
+            /** Since */
+            since: string;
+            /** Speaker */
+            speaker: string | null;
+        };
         /** FactCheckItem */
         FactCheckItem: {
             /** Documents */
@@ -17443,6 +17504,13 @@ export interface components {
             number: string;
             /** Title */
             title: string;
+        };
+        /** FactCheckPerson */
+        FactCheckPerson: {
+            /** Name */
+            name: string;
+            /** Party */
+            party: string | null;
         };
         /** FactCheckReview */
         FactCheckReview: {
@@ -17524,6 +17592,17 @@ export interface components {
             /** Url */
             url: string | null;
         };
+        /**
+         * FactCheckSpeakers
+         * @description ``people``: everybody the recorder can name. ``suggested``: whom the chair has
+         *     announced, then who spoke last.
+         */
+        FactCheckSpeakers: {
+            /** People */
+            people: components["schemas"]["FactCheckPerson"][];
+            /** Suggested */
+            suggested: components["schemas"]["FactCheckPerson"][];
+        };
         /** FactCheckView */
         FactCheckView: {
             /** Claims */
@@ -17536,6 +17615,26 @@ export interface components {
             };
             /** False Alarms */
             false_alarms: number;
+            /**
+             * FactCheckFloor
+             * @description Who has the floor right now. ``speaker`` only for a council member or the
+             *     administration; ``by_hand``: somebody set it on the page.
+             */
+            floor: {
+                /** By Hand */
+                by_hand: boolean;
+                /**
+                 * Kind
+                 * @enum {string}
+                 */
+                kind: "member" | "guest" | "chair" | "unknown";
+                /** Party */
+                party: string | null;
+                /** Since */
+                since: string;
+                /** Speaker */
+                speaker: string | null;
+            } | null;
             /** Ksinr */
             ksinr: number;
             /**
@@ -26951,6 +27050,19 @@ export interface components {
             label: string;
         };
         /**
+         * SpeakerIn
+         * @description ``name`` only with ``member``.
+         */
+        SpeakerIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "member" | "guest" | "chair" | "unknown";
+            /** Name */
+            name?: string | null;
+        };
+        /**
          * Speech
          * @description Ein Wortbeitrag aus einem Protokoll.
          */
@@ -30411,6 +30523,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FactCheckDocuments"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_speaker_api_admin_fact_check__ksinr__speaker_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ksinr: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpeakerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FactCheckFloor"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    speakers_api_admin_fact_check__ksinr__speakers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ksinr: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FactCheckSpeakers"];
                 };
             };
             /** @description Validation Error */
@@ -40685,4 +40863,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: e5a2a76f0b44aed06389d715165e2ddb80bcee7fcdd12d942cf3007d7746b41c
+// vertrag-sha256: 508f450291b0afc67a15eb422cc17b370c9e6fae74d2879ea7fee6e8e5fb1356

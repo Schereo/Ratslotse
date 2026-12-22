@@ -168,6 +168,12 @@ def build_windows(entries: list[dict[str, Any]], window_seconds: int) -> list[di
     return windows
 
 
+def _after_midnight(clock_s: int | None, start_s: int) -> int | None:
+    """A time long before the recording began belongs to the next day. "18:24" for a
+    recording from 18:24:03 does not: that run silently checked nothing."""
+    return clock_s + 86400 if clock_s is not None and clock_s < start_s - 12 * 3600 else clock_s
+
+
 def item_at(events: list[dict[str, Any]], t: int) -> str | None:
     """The agenda item running at second ``t`` since recording start."""
     tops = [e for e in events if e.get("kind") == "top" and int(e.get("at_seconds") or 0) <= t]
@@ -1120,10 +1126,7 @@ def _run_detection(args: argparse.Namespace) -> int:
     to_str = args.time_to or str(data.get("to") or "")
     from_s = parse_clock(from_str) if from_str else None
     to_s = parse_clock(to_str) if to_str else None
-    if from_s is not None and from_s < start_s:
-        from_s += 86400
-    if to_s is not None and to_s < start_s:
-        to_s += 86400
+    from_s, to_s = _after_midnight(from_s, start_s), _after_midnight(to_s, start_s)
 
     all_windows = build_windows(entries, args.window)
     windows = [
@@ -1294,10 +1297,7 @@ def main(argv: list[str] | None = None) -> int:
 
     from_s = parse_clock(from_str) if from_str else None
     to_s = parse_clock(to_str) if to_str else None
-    if from_s is not None and from_s < start_s:
-        from_s += 86400
-    if to_s is not None and to_s < start_s:
-        to_s += 86400
+    from_s, to_s = _after_midnight(from_s, start_s), _after_midnight(to_s, start_s)
 
     if falsify_cases is not None:
         try:

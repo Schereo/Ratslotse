@@ -18,6 +18,9 @@ This module reads the formulas without a model:
   ``Passage`` sees the corrected name (``ClaimWatch`` renames stored claims).
 - **guests** — residents asking questions are never matched to a council member,
   however similar the name sounds.
+- **by hand** — somebody watching may say who speaks (``set_by_hand``). That
+  beats the chair's words for this speech, and a name the chair's call came
+  through as is understood from then on.
 
 Two rules keep names safe: "Herr"/"Frau" must fit the person (the minutes say
 which, ``CouncilStore.salutations``), and when the signs contradict each other
@@ -46,6 +49,8 @@ WINDOW_CHARS = 160
 WINDOW_MAX_CHARS = 700
 #: How long after a closing sign the chair is assumed to be speaking.
 CHAIR_SECONDS = 25.0
+#: Somebody watching needs about this long to notice a change and pick the name.
+HAND_REACH_SECONDS = 20.0
 #: Similarity (0–1) from which a heard surname counts as a person …
 MATCH_MIN = 0.76
 #: … how far ahead of the runner-up it has to be …
@@ -254,6 +259,10 @@ class Turn:
     evidence: str = ""
     #: Named by the chair's thanks, not only by the call.
     confirmed: bool = False
+    #: Second at which somebody watching named the speaker; no sign heard changes it.
+    by_hand: float | None = None
+    #: How the call came through ("Herr", sound of "Barth") — key into ``aliases``.
+    heard_as: tuple[str | None, str] | None = None
 
     @property
     def speaker(self) -> str | None:
@@ -361,6 +370,10 @@ class ChairFloor:
         for t, body in segments:
             passage = Passage(float(t), str(body or ""), [(0, self.current)])
             self._passages.append(passage)
+            if self.current.by_hand is not None and passage.seconds <= self.current.by_hand:
+                # Said before somebody named the speaker, heard after: nothing new in it.
+                out.append(passage)
+                continue
             parts = sentences(passage.text)
             for i, (offset, sentence) in enumerate(parts):
                 before = self.current
@@ -517,6 +530,8 @@ class ChairFloor:
 
     def _correct(self, t: float, turn: Turn, person: Person) -> None:
         """The thanks name somebody else than the turn does."""
+        if turn.by_hand is not None:
+            return
         if turn.kind != "member":
             turn.kind, turn.person, turn.confirmed = "member", person, True
             self.stats["named_by_thanks"] += 1
@@ -528,11 +543,44 @@ class ChairFloor:
             self.stats["contradicted"] += 1
             return
         # The called person did speak; the change after them went unheard.
-        self._switch(Turn(pauses[-1], "member", person, confirmed=True))
+        self._split(turn, Turn(pauses[-1], "member", person, confirmed=True))
         self.stats["named_by_thanks"] += 1
+
+    def _split(self, turn: Turn, rest: Turn) -> None:
+        """What was said in the running ``turn`` after ``rest.since`` belongs to ``rest``."""
+        self._switch(rest)
         for passage in self._passages:
-            if passage.seconds > pauses[-1]:
-                passage.turns = [(pos, self.current if old is turn else old) for pos, old in passage.turns]
+            if passage.seconds > rest.since:
+                passage.turns = [(pos, rest if old is turn else old) for pos, old in passage.turns]
+
+    def set_by_hand(self, t: float, kind: str, person: Person | None = None) -> None:
+        """Somebody watching says who has the floor at second ``t``.
+
+        A wrong or missing name is corrected for the whole speech. If the change
+        itself went unheard, the speech before keeps its name: the new one starts
+        at the last unnamed thanks, or a moment before ``t``.
+        """
+        turn = self.at(t)
+        if turn.kind == kind and turn.person == person:
+            self.heard, turn.by_hand, turn.confirmed = True, t, True
+            return
+        since: float | None = None
+        if "chair" in (turn.kind, kind):
+            since = max(turn.since, t - HAND_REACH_SECONDS)
+        elif turn.kind == kind == "member":
+            since = next((p for p in reversed(self._pauses) if turn.since + OPENING_SECONDS < p <= t), None)
+        if since is not None and turn is not self.current:
+            return  # The chair has called somebody else since.
+        self.heard = True
+        if since is not None:
+            self._split(turn, Turn(since, kind, person, confirmed=True, by_hand=t))
+            if kind == "chair":
+                self._closed_at = t
+        else:
+            if person and turn.heard_as and turn.heard_as[0] in (None, person.salutation):
+                self.aliases[turn.heard_as] = person
+            turn.kind, turn.person, turn.confirmed, turn.by_hand = kind, person, True, t
+        self.queue = [p for p in self.queue if p != person]
 
     def _end(self, t: float) -> None:
         self._closed_at = t
@@ -572,7 +620,11 @@ class ChairFloor:
         if (self.current.kind == kind and self.current.person == person
                 and t - self.current.since <= OPENING_SECONDS):
             return
-        self._switch(Turn(t, kind, person, evidence=evidence[:120]))
+        said = call.mention.name.split()[-1] if call.mention.name else None
+        # A name somebody here really bears was heard right, whoever got up instead.
+        misheard = said and not call.guest and all(p.surname.lower() != said.lower() for p in self.people)
+        self._switch(Turn(t, kind, person, evidence=evidence[:120],
+                          heard_as=(call.mention.salutation, sound(said)) if said and misheard else None))
         self.queue = [p for p in self.queue if p != person] if person else []
 
     def _enqueue(self, people: list[Person]) -> None:

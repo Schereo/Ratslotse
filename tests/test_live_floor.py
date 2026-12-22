@@ -138,3 +138,31 @@ def test_a_resident_with_a_council_surname_stays_unnamed():
     floor = _floor((100, "Das war die letzte Einwohnerfrage."), (103, "Dann schließe ich die Einwohnerfragestunde."),
                    (110, "Jetzt wäre Herr Baak dran."))
     assert floor.current.speaker == "Christoph Baak"
+
+
+def _by_name(name: str) -> Person:
+    return next(p for p in PEOPLE if p.name == name)
+
+
+def test_a_name_set_by_hand_counts_for_the_whole_speech_and_ends_with_it():
+    floor = _floor((100.0, "Jetzt wäre Herr Barg dran."))
+    passage = floor.feed([(130.0, "Das kostet 3 Euro je Stunde.")])[0]
+    assert passage.turn_at().speaker == "Christoph Baak"
+    floor.set_by_hand(150.0, "member", _by_name("Dara Bako"))
+    assert passage.turn_at().speaker == "Dara Bako"
+    # Thanks under another name do not take it back; the next call counts again.
+    floor.feed([(300.0, "Besten Dank, Herr Baak. Jetzt ist Frau Kruse dran.")])
+    assert passage.turn_at().speaker == "Dara Bako"
+    assert floor.current.speaker == "Ingrid Kruse"
+
+
+def test_a_missed_change_set_by_hand_leaves_the_speech_before_alone():
+    floor = _floor((100.0, "Besten Dank. Jetzt ist Frau Kruse dran."), (260.0, "Vielen Dank."))
+    floor.feed([(300.0, "Unsere Unterkünfte sind nicht sicher.")])
+    floor.set_by_hand(310.0, "member", _by_name("Steven Haseloh"))
+    assert floor.at(150.0).speaker == "Ingrid Kruse"
+    assert floor.at(300.0).speaker == "Steven Haseloh"
+    # Set for a moment the chair has already moved on from: nothing changes.
+    floor.feed([(400.0, "Besten Dank. Jetzt wäre Herr Wolf dran.")])
+    floor.set_by_hand(399.0, "chair")
+    assert floor.current.speaker == "Felix Wolf"

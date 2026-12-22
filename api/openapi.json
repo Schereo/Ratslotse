@@ -22221,6 +22221,52 @@
         "title": "FactCheckDocuments",
         "type": "object"
       },
+      "FactCheckFloor": {
+        "description": "Who has the floor right now. ``speaker`` only for a council member or the\nadministration; ``by_hand``: somebody set it on the page.",
+        "properties": {
+          "by_hand": {
+            "title": "By Hand",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "member",
+              "guest",
+              "chair",
+              "unknown"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "party": {
+            "title": "Party",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "since": {
+            "title": "Since",
+            "type": "string"
+          },
+          "speaker": {
+            "title": "Speaker",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "speaker",
+          "party",
+          "since",
+          "by_hand"
+        ],
+        "title": "FactCheckFloor",
+        "type": "object"
+      },
       "FactCheckItem": {
         "properties": {
           "documents": {
@@ -22253,6 +22299,27 @@
           "missing"
         ],
         "title": "FactCheckItem",
+        "type": "object"
+      },
+      "FactCheckPerson": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "party": {
+            "title": "Party",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "party"
+        ],
+        "title": "FactCheckPerson",
         "type": "object"
       },
       "FactCheckReview": {
@@ -22465,6 +22532,31 @@
         "title": "FactCheckSource",
         "type": "object"
       },
+      "FactCheckSpeakers": {
+        "description": "``people``: everybody the recorder can name. ``suggested``: whom the chair has\nannounced, then who spoke last.",
+        "properties": {
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/FactCheckPerson"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "suggested": {
+            "items": {
+              "$ref": "#/components/schemas/FactCheckPerson"
+            },
+            "title": "Suggested",
+            "type": "array"
+          }
+        },
+        "required": [
+          "people",
+          "suggested"
+        ],
+        "title": "FactCheckSpeakers",
+        "type": "object"
+      },
       "FactCheckView": {
         "properties": {
           "claims": {
@@ -22488,6 +22580,55 @@
           "false_alarms": {
             "title": "False Alarms",
             "type": "integer"
+          },
+          "floor": {
+            "description": "Who has the floor right now. ``speaker`` only for a council member or the\nadministration; ``by_hand``: somebody set it on the page.",
+            "properties": {
+              "by_hand": {
+                "title": "By Hand",
+                "type": "boolean"
+              },
+              "kind": {
+                "enum": [
+                  "member",
+                  "guest",
+                  "chair",
+                  "unknown"
+                ],
+                "title": "Kind",
+                "type": "string"
+              },
+              "party": {
+                "title": "Party",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "since": {
+                "title": "Since",
+                "type": "string"
+              },
+              "speaker": {
+                "title": "Speaker",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "speaker",
+              "party",
+              "since",
+              "by_hand"
+            ],
+            "title": "FactCheckFloor",
+            "type": [
+              "object",
+              "null"
+            ]
           },
           "ksinr": {
             "title": "Ksinr",
@@ -22599,6 +22740,7 @@
           "session_time",
           "run",
           "live",
+          "floor",
           "titles",
           "claims",
           "counts",
@@ -46073,6 +46215,34 @@
         "title": "SourceStatsSource",
         "type": "object"
       },
+      "SpeakerIn": {
+        "description": "``name`` only with ``member``.",
+        "properties": {
+          "kind": {
+            "enum": [
+              "member",
+              "guest",
+              "chair",
+              "unknown"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "title": "Name",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "SpeakerIn",
+        "type": "object"
+      },
       "Speech": {
         "description": "Ein Wortbeitrag aus einem Protokoll.",
         "properties": {
@@ -52977,6 +53147,102 @@
           }
         },
         "summary": "Documents",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/fact-check/{ksinr}/speaker": {
+      "post": {
+        "description": "Say who has the floor right now. The recorder takes it over with the next words\nit hears and corrects the claims of this speech; the next call of the chair counts again.",
+        "operationId": "set_speaker_api_admin_fact_check__ksinr__speaker_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ksinr",
+            "required": true,
+            "schema": {
+              "title": "Ksinr",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpeakerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactCheckFloor"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Speaker",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/fact-check/{ksinr}/speakers": {
+      "get": {
+        "description": "Who can be set as the speaker: the recorder's own directory, in reading order.",
+        "operationId": "speakers_api_admin_fact_check__ksinr__speakers_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ksinr",
+            "required": true,
+            "schema": {
+              "title": "Ksinr",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactCheckSpeakers"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Speakers",
         "tags": [
           "admin"
         ]
