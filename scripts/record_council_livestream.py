@@ -229,13 +229,22 @@ def _record(ksinr: int, tracker: livetracker.LiveTracker | None,
             transcript: _Transcript | None = None) -> tuple[list[tuple[float, str]], str]:
     """Streamend, wenn möglich; sonst (oder wenn die Streaming-Sitzung nicht
     zustande kommt) in Stücken. Gibt die Segmente und den gegangenen Weg."""
+    listeners = [hook for hook in (transcript and transcript.add, tracker and tracker.on_segment) if hook]
+
+    def on_segment(start: float, end: float, text: str) -> None:
+        for hook in listeners:
+            try:
+                hook(start, end, text)
+            except Exception:  # noqa: BLE001 — one listener must not silence the other
+                log.exception("Utterance at %.0f s not handled by %s", start, hook)
+
     if stream_stt.configured():
         try:
             return stream_stt.record_and_transcribe(
                 on_window=tracker.on_window if tracker else None,
                 people=tracker.people if tracker else None,
                 stop=tracker.session_over if tracker else None,
-                on_segment=transcript.add if transcript else None,
+                on_segment=on_segment if listeners else None,
                 ksinr=ksinr), "gladia"
         except stream_stt.StreamUnavailable as exc:
             log.warning("Streaming nicht möglich (%s) — Rückfall auf Stücke", exc)

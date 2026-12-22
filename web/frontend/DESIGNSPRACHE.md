@@ -1482,6 +1482,19 @@ die Reihenfolge kommt aus `kern/wirkung.py`), der Veränderung zum Zeitraum
 davor, dem Prüfdatum und dem Zählbeginn. Fällige Messungen stehen oben. Ziel,
 Trichter und alle Kennzahlen stehen in der geöffneten Zeile.
 
+### Admin: Faktencheck
+
+`/admin/faktencheck` liegt während der Sitzung neben der Übertragung und wird im
+Vorbeigehen gelesen. **Groß steht nur, was eine Reaktion braucht:** offene
+Widersprüche als Karten mit „Gesagt“ und „In den Unterlagen“, die entscheidende
+Zahl in Überschriftengröße, rot für das Gesagte und grün für die Unterlagen, in
+Zitat und Fundstelle noch einmal markiert. Alles andere (Hinweise, Bestätigtes,
+Bewertetes) ist eine Zeile je Aussage unter ihrem Punkt und klappt an der Stelle
+auf. Die vier Zähler der Tafel sind zugleich der Filter. Aussagen ohne Fund
+erscheinen nur, wenn man ihren Zähler wählt. Kommt ein Widerspruch dazu, während
+weiter unten gelesen wird, springt nichts: Eine Marke am unteren Rand führt
+nach oben.
+
 ## 8. Anti-Patterns
 
 Keine Lotti-Sprechblase außerhalb der Anstupser-Grenzen (§ 5) und des

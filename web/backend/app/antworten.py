@@ -11148,84 +11148,103 @@ class MajorityCalculator(TypedDict):
 
 
 # --------------------------------------------------------------------------
-# Live-Faktencheck (/api/council/session/{ksinr}/claims, /briefs, /claims/{id}/review)
+# Live fact check of a council session (/api/admin/fact-check, routers/fact_check.py)
 # --------------------------------------------------------------------------
 
 
-class LiveClaimSource(TypedDict):
+class FactCheckSessionRow(TypedDict):
+    ksinr: int
+    committee: str
+    session_date: str
+    session_time: str | None
+    state: Literal["upcoming", "running", "silent", "finished"]
+    claims: int
+    corrections: int
+    #: Corrections nobody has reviewed yet.
+    open: int
+
+
+class FactCheckSessions(TypedDict):
+    """``default_ksinr`` is the session to open first: running, today's, else the last checked."""
+    sessions: list[FactCheckSessionRow]
+    default_ksinr: int | None
+    next_date: str | None
+    next_time: str | None
+
+
+class FactCheckSource(TypedDict):
+    """``marks`` are ``[start, end]`` in ``passage``: the figures that decide the verdict."""
     document_id: int | None
-    label: str | None
+    label: str
     url: str | None
     page: int | None
-    quote: str | None
-    scope: str | None
+    passage: str
+    marks: list[list[int]]
 
 
-class LiveClaimRow(TypedDict):
+class FactCheckClaim(TypedDict):
+    """``guard`` names the rule that turned the model's verdict down
+    (``council/claim_check.py``); ``seconds`` is the time from the end of the
+    sentence window to the verdict."""
     id: int
-    ksinr: int
-    at_seconds: int
+    said_at: str
     item_number: str | None
     speaker: str | None
     party: str | None
     quote: str
+    quote_marks: list[list[int]]
     statement: str
-    kind: str
     verdict: Literal["matches", "partly", "differs", "not_found"]
     guard: str | None
     note: str | None
-    source: LiveClaimSource | None
-    verdict_ms: int | None
-    model: str | None
-    created_at: str
+    source: FactCheckSource | None
+    seconds: float | None
     review: Literal["ok", "false_alarm"] | None
-    reviewed_at: str | None
 
 
-class LiveClaimsSummary(TypedDict):
-    total: int
-    verdicts: dict[str, int]
-    reviewed: int
-    false_alarms: int
-    median_verdict_ms: int | None
+class FactCheckRun(TypedDict):
+    """``silent``: nothing heard for 20 minutes on the day of the session.
+    ``capped``: the cost limit of the session is reached, nothing is checked any more."""
+    state: Literal["upcoming", "running", "silent", "finished"]
+    heard_at: str | None
+    capped: bool
 
 
-class LiveClaimsResponse(TypedDict):
+class FactCheckView(TypedDict):
     ksinr: int
-    claims: list[LiveClaimRow]
-    summary: LiveClaimsSummary
+    committee: str
+    session_date: str
+    session_time: str | None
+    run: FactCheckRun
+    live: LiveState | None
+    #: Item number → title, for the items that occur in ``claims`` and ``live``.
+    titles: dict[str, str]
+    claims: list[FactCheckClaim]
+    counts: dict[str, int]
+    false_alarms: int
 
 
-class LiveBriefDocument(TypedDict):
+class FactCheckDocument(TypedDict):
+    """``own``: belongs to the item itself, not to a neighbour or an earlier paper."""
     document_id: int
     label: str
     url: str | None
     pages: int | None
-    characters: int
-    template_number: str | None
+    own: bool
 
 
-class LiveBriefScopes(TypedDict):
-    item: list[LiveBriefDocument]
-    sibling: list[LiveBriefDocument]
-    referenced: list[LiveBriefDocument]
-    predecessor: list[LiveBriefDocument]
-
-
-class LiveBriefItem(TypedDict):
+class FactCheckItem(TypedDict):
     number: str
     title: str
-    template_number: str | None
-    documents: LiveBriefScopes
+    documents: list[FactCheckDocument]
     missing: list[str]
-    numbers_count: int
 
 
-class LiveBriefsResponse(TypedDict):
+class FactCheckDocuments(TypedDict):
     ksinr: int
-    items: list[LiveBriefItem]
+    items: list[FactCheckItem]
 
 
-class LiveClaimReviewResponse(TypedDict):
+class FactCheckReview(TypedDict):
     id: int
     review: Literal["ok", "false_alarm"] | None
