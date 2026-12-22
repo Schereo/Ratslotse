@@ -4526,7 +4526,9 @@ def _anlagen_block(anlagen: list[dict] | None) -> str:
     gesehen: set[str] = set()
     frisch = []
     for a in anlagen:
-        mark = " ".join(str(a.get("label") or "").split()).lower()[:60]
+        # Stellen (council/attachment_passages.py) sind schon einzeln geprüft:
+        # Zwei aus demselben Kapitel tragen denselben Titel und zählen beide.
+        mark = "" if a.get("passage_id") else " ".join(str(a.get("label") or "").split()).lower()[:60]
         if mark and mark in gesehen:
             continue
         gesehen.add(mark)

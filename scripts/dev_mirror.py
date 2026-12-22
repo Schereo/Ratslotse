@@ -76,6 +76,11 @@ DEV_ONLY_TABLES = (
     "motion_extracts",            # Anträge ausgelesen
 )
 
+#: Die Stellen der Anlagen. Bewusst nicht in ``DEV_ONLY_TABLES``: Solange Prod
+#: keinen Stellen-Index hat, nimmt ihn der Spiegel als „auf Prod leer“ mit; hat
+#: Prod einen, gilt der ganz — die Stellen-Nummern beider dürfen sich nicht mischen.
+PASSAGE_TABLE = "council_attachment_passages"
+
 #: Spalten, die auf eine umgebungseigene Nummer zeigen. Eine Tabelle damit wird
 #: nie automatisch übernommen — die Nummer bedeutete auf dev etwas anderes.
 ENV_ID_COLUMNS = {"decision_id", "contribution_id", "press_id", "speech_id",
@@ -181,6 +186,18 @@ def _copy_rows(old: sqlite3.Connection, new: sqlite3.Connection, table: str) -> 
     new.executemany(f'INSERT OR IGNORE INTO "{table}" ({names}) VALUES ({marks})',
                     old.execute(f'SELECT {names} FROM "{table}"'))
     return _rows(new, table) - before
+
+
+def _rebuild_passage_fts(old: sqlite3.Connection, new: sqlite3.Connection) -> None:
+    """Den Volltext des Stellen-Index neu aufbauen (council/attachment_passages.py).
+
+    FTS-Tabellen kopiert der Spiegel nicht. Ohne diesen Schritt trüge dev nach
+    der Nacht alle Stellen, fände aber keine mehr: Der Index hat keine Trigger.
+    """
+    fts = PASSAGE_TABLE + "_fts"
+    if fts not in _tables(new):
+        new.execute(old.execute("SELECT sql FROM sqlite_master WHERE name = ?", (fts,)).fetchone()[0])
+    new.execute(f"INSERT INTO {fts} ({fts}) VALUES ('rebuild')")
 
 
 def _create_like(old: sqlite3.Connection, new: sqlite3.Connection, table: str) -> None:
@@ -333,6 +350,8 @@ def swap(new_path: str, db: str, user_owned: list[str], backup: str | None = Non
             report["preserved" if listed else "auto_preserved"][table] = _copy_rows(old, new, table)
         else:
             report["lost_tables"][table] = {"dev": _rows(old, table), "prod": None}
+    if PASSAGE_TABLE in report["auto_preserved"]:
+        _rebuild_passage_fts(old, new)
     for table in sorted(old_tables & new_tables):
         extra = set(_columns(old, table)) - set(_columns(new, table))
         for col in sorted(extra):

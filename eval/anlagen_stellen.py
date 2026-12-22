@@ -44,6 +44,9 @@ GOLD = WURZEL / "eval" / "cases_anlagen_stellen.json"
 #: 28 questions from randomly drawn documents, written before any search ran on
 #: them (21.12.2026). Never tune on these: they say whether tuning carried over.
 FRISCH = WURZEL / "eval" / "cases_anlagen_frisch.json"
+#: Questions whose paper exists in several versions; ``stand`` is the template
+#: of the current one (``teil`` = "jahr": the version of the year asked for).
+FASSUNGEN = WURZEL / "eval" / "cases_anlagen_fassungen.json"
 PROBE_DB = WURZEL / "data" / "eval_gold" / "anlagen_probe.sqlite"
 PROBE_VEC = WURZEL / "data" / "eval_gold" / "anlagen_probe.npy"
 
@@ -373,6 +376,7 @@ def begriffe(faelle: list[dict[str, Any]]) -> dict[str, str]:
 
 #: The index variants: name → arguments of ``attachment_passages.search``.
 VARIANTEN = {
+    "alte": ("Index, ohne Vorrang neuer Fassungen", {"use_vectors": False, "prefer_newest": False}),
     "ohne-reihung": ("Index, Volltext + Karten", {"use_vectors": False, "rerank_docs": False}),
     "ohne": ("Index, + Dokument-Reihung", {"use_vectors": False}),
     "ohne-begriffe": ("Index, + Dokument-Reihung, ohne Begriffe", {"use_vectors": False, "terms": None}),
@@ -381,7 +385,7 @@ VARIANTEN = {
 
 
 def miss_alle(verbose: bool = False, varianten: str = "heute,ohne-reihung,ohne,mit",
-              frisch: bool = False) -> dict[str, Any]:
+              gold: Path = GOLD) -> dict[str, Any]:
     """The whole holdings: today's attachment search against the product index
     (``council_attachment_*``, built by scripts/attachment_passages.py), with
     the research's expanded words as in deepresearch.py. Recall, context size
@@ -391,7 +395,7 @@ def miss_alle(verbose: bool = False, varianten: str = "heute,ohne-reihung,ohne,m
     from council import embeddings as emb
     from council.store import CouncilStore
 
-    faelle = json.loads((FRISCH if frisch else GOLD).read_text(encoding="utf-8"))
+    faelle = json.loads(gold.read_text(encoding="utf-8"))
     worte = begriffe(faelle)
     store = CouncilStore(COUNCIL_DB)
     con = store._conn
@@ -444,7 +448,8 @@ def miss_alle(verbose: bool = False, varianten: str = "heute,ohne-reihung,ohne,m
             t0 = time.monotonic()
             st = ap.search(store, q, k=10, docs=8, terms=terms, **kw)
             sek = time.monotonic() - t0
-            texte = [(p["text"], f"{p['label']} | {p['template_title']}") for p in st]
+            texte = [(p["text"] if p["template_number"].startswith(tuple(f.get("stand", [""]))) else "",
+                      f"{p['label']} | {p['template_title']}") for p in st]
             merk(f"{name}: Stelle", rang(texte, f), sek, sum(len(t) for t, _ in texte[:8]))
     n = len(faelle)
     print(f"{n} Fragen, ganzer Bestand. Stellenvektoren gebaut: {'ja' if hat_vektoren else 'nein'}\n")
@@ -455,11 +460,11 @@ def miss_alle(verbose: bool = False, varianten: str = "heute,ohne-reihung,ohne,m
         zz = zeichen.get(name, [])
         print(f"{name:52s}{zeile}  {sum(1 / r for r in rs if r) / n:.2f}"
               f"   {sum(zt) / len(zt) if zt else 0:5.1f}   {int(sum(zz) / len(zz)) if zz else '':>6}")
-    arten = sorted({f.get("art", "") for f in faelle})
-    print("\n@5 je Art:", "  ".join(f"{a} ({sum(1 for f in faelle if f.get('art') == a)})" for a in arten))
+    arten = sorted({f.get("art") or f.get("teil", "") for f in faelle})
+    print("\n@5 je Art:", "  ".join(f"{a} ({sum(1 for f in faelle if (f.get('art') or f.get('teil')) == a)})" for a in arten))
     for name, rs in systeme.items():
         print(f"{name:52s}", "  ".join(
-            f"{a}: {sum(1 for f, r in zip(faelle, rs) if f.get('art') == a and r and r <= 5)}" for a in arten))
+            f"{a}: {sum(1 for f, r in zip(faelle, rs) if (f.get('art') or f.get('teil')) == a and r and r <= 5)}" for a in arten))
     if verbose:
         print()
         for i, f in enumerate(faelle):
@@ -487,6 +492,8 @@ def main() -> None:
     ma.add_argument("-v", action="store_true", help="Rang je Frage")
     ma.add_argument("--varianten", default="heute,ohne-reihung,ohne,mit")
     ma.add_argument("--frisch", action="store_true", help="die frischen Fragen (cases_anlagen_frisch.json)")
+    ma.add_argument("--fassungen", action="store_true",
+                    help="Fragen mit mehreren Fassungen (cases_anlagen_fassungen.json)")
     z = sub.add_parser("zeig", help="Stellen einer Anlage ansehen")
     z.add_argument("document_id", type=int)
     z.add_argument("von", type=int, nargs="?", default=0)
@@ -497,7 +504,7 @@ def main() -> None:
     elif a.was == "miss":
         miss(a.v)
     elif a.was == "miss-alle":
-        miss_alle(a.v, a.varianten, a.frisch)
+        miss_alle(a.v, a.varianten, FASSUNGEN if a.fassungen else FRISCH if a.frisch else GOLD)
     else:
         zeig(a.document_id, a.von, a.bis)
 

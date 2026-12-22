@@ -1498,6 +1498,84 @@ im Pool und werden zu tief gereiht). Drei Gegenmittel gemessen:
   Am Gold ändert das nichts (nur 2 Fehlschläge waren Tabellen ohne Kopf),
   aber ein zitiertes Zahlenblatt sagt im Bericht jetzt, wovon es handelt.
 
+### Gegenprobe vor der Freigabe (22.12.2026)
+
+**Frische Anlagen-Fragen.** 28 Fragen (`eval/cases_anlagen_frisch.json`) aus
+zufällig gezogenen Dokumenten, die in keinem Fall oben vorkommen; geschrieben
+und festgelegt, bevor eine Suche darüber lief. Nie zum Einstellen benutzen.
+`miss-alle --frisch --varianten heute,ohne`:
+
+| Stelle gefunden | @1 | @3 | @5 | @10 | MRR |
+|---|---:|---:|---:|---:|---:|
+| heute (im Prompt) | 0 | 0 | 0 | 0 | 0,00 |
+| Index | 6 | 9 | **10 (36 %)** | 10 | 0,28 |
+| zum Vergleich: die 51 Fragen oben | 15 | 24 | 26 (51 %) | 30 | 0,38 |
+
+Der Gewinn hält, ist aber kleiner; die 51 % oben sind zu freundlich. „Heute 0“
+ist zum Teil Bauweise: Die Stellen liegen absichtlich hinter den ersten neun.
+
+**Normale Fragen.** `python scripts/eval_anlagen_antworten.py --satz nutzer`:
+Leserfragen aus `cases_gold_nutzer.json` ohne Nachfragen, je zwei Berichte aus
+demselben Material, Richter Opus 5.5 über das Abo. 75 von 101 Fragen, dann war
+das Wochenkontingent des Richters leer. Der Satz ist für die schnelle Frage
+gebaut: nur der Unterschied zählt, nicht die Höhe.
+
+| 75 Fragen | heute | Index |
+|---|---:|---:|
+| bestanden | 56 | 59 |
+| Abdeckung | 70,2 % | 74,1 % |
+| Verstöße | 3 | 0 |
+| Anlagen-Zeichen im Prompt | 2.380 | 5.157 |
+
+- Unterschied der Abdeckung +3,9 Punkte, 95-%-Bereich −1,5 bis +9,8; fünf neu
+  bestanden, zwei neu durchgefallen. Also **kein Zeichen für eine
+  Verschlechterung, aber auch kein Beleg für eine Verbesserung**. Im Holdout
+  (24 Fragen) beide 19 bestanden.
+- **Ein systematischer Fehler: überholte Fassungen.** „Was bekommen die
+  Ratsmitglieder an Geld?“ — der heutige Kanal fand die neue Satzung (26/0743,
+  400 Euro), der Index füllte alle acht Plätze mit Fassungen von 2006 bis 2019.
+  Er durchsucht den ganzen Bestand und kennt kein Alter; der Cross-Encoder
+  reiht gleichlautende Paragrafen beliebig. Das trifft vor allem Satzungen,
+  Gebühren und Haushaltspläne. Behoben, siehe unten.
+- Der zweite Rückschritt (Abschlussbericht der Wärmeplanung) ist eine
+  zurückhaltendere Formulierung: Der Bericht bejaht die Frage nicht mehr klar.
+
+### Vorrang der neuesten Fassung (22.12.2026)
+
+Der Bestand trägt von Satzungen, Tarifen und Jahresberichten jede Fassung seit
+2006, fast wortgleich. `attachment_passages` erkennt Fassungen jetzt am
+Vorlagentitel ohne Jahr und Verfahrenswörter oder am Namen der Satzung: Die
+drei neuesten kommen zu den gewählten Dokumenten dazu (zusätzlich zum Pool),
+und wo eine ältere und eine ähnlich lautende neuere Stelle beide zur Frage
+passen, steht die neuere vorn. Nennt die Frage ein Jahr oder fragt nach früher,
+bleibt alles wie vorher. Dazu liest die Suche jetzt die Nachbarn der acht
+besten Stellen mit.
+
+`eval/cases_anlagen_fassungen.json`: 20 Fragen ohne Jahr (Treffer nur aus der
+geltenden Fassung), 4 mit Jahr. `python eval/anlagen_stellen.py miss-alle
+--fassungen`:
+
+| richtige Stelle | ohne Vorrang @5 | @8 | mit Vorrang @5 | @8 |
+|---|---:|---:|---:|---:|
+| 20 Fragen mit mehreren Fassungen | 9 | 11 | **16** | **17** |
+| 4 Fragen mit Jahr | 4 | 4 | 4 | 4 |
+| 51 Anlagen-Fragen | 26 | 29 | 28 | 30 |
+| 28 frische Fragen | 10 | 10 | 10 | 11 |
+
+- An den 20 Fragen ist die Regel eingestellt worden (erst sollte die Hälfte
+  ungesehen bleiben; zwei Fehler — „Tage vorher“ galt als Frage nach früher,
+  die neuen Fassungen verdrängten gute Stellen — zeigten sich aber dort). Die
+  Zahl ist also freundlich. Auch die Forderung „ähnlich lautend“ kam aus einem
+  Fehler an einer frischen Frage (ein Folgepapier verdrängte die Rahmenplanung
+  Osternburg); die frischen Fragen sind seither nicht mehr ganz ungesehen.
+- Abstand (0,6 bis 2,0) und Wortgleichheit (0 bis 0,5) ändern höchstens einen
+  Treffer.
+- Die Nachbarstellen ändern die Trefferquote kaum (@8 zusammen +2), holen aber
+  Beträge, die im Absatz nach dem Suchwort stehen — so die 400 Euro der neuen
+  Entschädigungssatzung.
+- Offen: Fassungen unter ganz anderem Titel (Stadtarchiv: Sammelvorlage 25/0726
+  gegen 26/0088) erkennt die Regel nicht.
+
 ## Agenten-Test: nachschlagen vor der Antwort (21.12.2026)
 
 Die Frage vor dem Bau: Würde „Frag den Rat“ besser, wenn das Modell vor der
@@ -1644,48 +1722,6 @@ bestanden und einmal nicht.
 
 9,47 $ über den lokalen Key: Pilot 0,72 $, Arm 1 3,70 $, Arm 2 0,64 $
 (zwei Läufe), Arm 3 4,41 $. Der Richter lief über das Abo.
-
-### Gegenprobe vor der Freigabe (22.12.2026)
-
-**Frische Anlagen-Fragen.** 28 Fragen (`eval/cases_anlagen_frisch.json`) aus
-zufällig gezogenen Dokumenten, die in keinem Fall oben vorkommen; geschrieben
-und festgelegt, bevor eine Suche darüber lief. Nie zum Einstellen benutzen.
-`miss-alle --frisch --varianten heute,ohne`:
-
-| Stelle gefunden | @1 | @3 | @5 | @10 | MRR |
-|---|---:|---:|---:|---:|---:|
-| heute (im Prompt) | 0 | 0 | 0 | 0 | 0,00 |
-| Index | 6 | 9 | **10 (36 %)** | 10 | 0,28 |
-| zum Vergleich: die 51 Fragen oben | 15 | 24 | 26 (51 %) | 30 | 0,38 |
-
-Der Gewinn hält, ist aber kleiner; die 51 % oben sind zu freundlich. „Heute 0“
-ist zum Teil Bauweise: Die Stellen liegen absichtlich hinter den ersten neun.
-
-**Normale Fragen.** `python scripts/eval_anlagen_antworten.py --satz nutzer`:
-Leserfragen aus `cases_gold_nutzer.json` ohne Nachfragen, je zwei Berichte aus
-demselben Material, Richter Opus 5.5 über das Abo. 75 von 101 Fragen, dann war
-das Wochenkontingent des Richters leer. Der Satz ist für die schnelle Frage
-gebaut: nur der Unterschied zählt, nicht die Höhe.
-
-| 75 Fragen | heute | Index |
-|---|---:|---:|
-| bestanden | 56 | 59 |
-| Abdeckung | 70,2 % | 74,1 % |
-| Verstöße | 3 | 0 |
-| Anlagen-Zeichen im Prompt | 2.380 | 5.157 |
-
-- Unterschied der Abdeckung +3,9 Punkte, 95-%-Bereich −1,5 bis +9,8; fünf neu
-  bestanden, zwei neu durchgefallen. Also **kein Zeichen für eine
-  Verschlechterung, aber auch kein Beleg für eine Verbesserung**. Im Holdout
-  (24 Fragen) beide 19 bestanden.
-- **Ein systematischer Fehler: überholte Fassungen.** „Was bekommen die
-  Ratsmitglieder an Geld?“ — der heutige Kanal fand die neue Satzung (26/0743,
-  400 Euro), der Index füllte alle acht Plätze mit Fassungen von 2006 bis 2019.
-  Er durchsucht den ganzen Bestand und kennt kein Alter; der Cross-Encoder
-  reiht gleichlautende Paragrafen beliebig. Das trifft vor allem Satzungen,
-  Gebühren und Haushaltspläne. **Vor Prod zu beheben.**
-- Der zweite Rückschritt (Abschlussbericht der Wärmeplanung) ist eine
-  zurückhaltendere Formulierung: Der Bericht bejaht die Frage nicht mehr klar.
 
 ## Nachschlagen als Produktweg (22.12.2026)
 
