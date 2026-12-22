@@ -172,7 +172,8 @@ function Buehnenbild({ akte, bilder, ruht, onKaputt }: { akte: Themenakte; bilde
         const oben = b.nr === bild.nr;
         return (
           <div key={b.nr} aria-hidden={!oben || undefined}
-            className={cn("absolute inset-0", b.hell ? "bg-white" : "bg-muted", oben && darunter && "animate-bild-auf")}>
+            className={cn("absolute inset-0", b.hell ? "bg-white" : "bg-muted")}
+            style={oben && darunter ? { animation: "scrim-auf var(--takt-buehne) ease-in-out both" } : undefined}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img ref={oben ? hauptbild : undefined} src={bildSrc(akte, b, 1280)} srcSet={quellen(akte, b)} sizes={GROESSEN}
               alt={oben ? b.alt : ""} fetchPriority="high" onError={() => onKaputt(b.nr)}

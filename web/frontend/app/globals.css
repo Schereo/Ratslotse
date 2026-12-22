@@ -1455,8 +1455,6 @@ lotti-placeholder {
 @keyframes scrim-zu { from { opacity: 1; } to { opacity: 0; } }
 .animate-scrim-auf { animation: scrim-auf var(--takt-fluss) ease-out both; }
 .animate-scrim-zu { animation: scrim-zu var(--takt-abgang) ease-in both; }
-/* A picture fading in over the one before it (opening of the topic page). */
-.animate-bild-auf { animation: scrim-auf var(--takt-buehne) ease-in-out both; }
 
 /* ── Aufklappen (`components/aufklapp.tsx`) ────────────────────────────────
    Die Ausnahme von der Regel „nur transform und opacity": Was aufklappt,
