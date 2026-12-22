@@ -361,8 +361,12 @@ class Tools(research_agent.Tools):
                                       top_k=40, pool=30)
         rows = self.store.get_decisions_by_ids([did for did, _s in hits])
         stems = _stems(terms or question)
-        named = [c for c in rows if _names_it(stems, str(c.get("title") or ""))][:3]
-        return (named + [c for c in rows if c not in named])[:8]
+        named: dict[str, dict] = {}   # one station per item
+        for c in sorted(rows, key=lambda c: -len(_shared(stems, str(c.get("title") or "")))):
+            if _names_it(stems, str(c.get("title") or "")):
+                named.setdefault(str(c.get("template_number") or c.get("title")), c)
+        first = list(named.values())[:3]
+        return (first + [c for c in rows if c not in first])[:8]
 
     def search_decisions(self, question: str = "", terms: str = "", **_: Any) -> tuple[str, str]:
         from council import qa
