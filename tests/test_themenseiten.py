@@ -435,7 +435,7 @@ def test_chapters_name_a_source_for_every_statement():
         kapitel = {ch.key for ch in dossier.chapters}
         for shift in dossier.shifts:
             fehler += [f"{dossier.key}/{shift.title!r}: the step of {st.said_label} names no source"
-                       for st in shift.steps if not (st.ksinr and st.page) and not st.source_url]
+                       for st in shift.steps if not (st.ksinr and st.page) and not st.source_url and not st.matter_key]
         fehler += [f"{dossier.key}: block {b.title!r} points to chapter {b.chapter!r}, which does not exist"
                    for b in dossier.public_blocks if b.chapter and b.chapter not in kapitel]
         # A position by hand names the page behind each statement and a party

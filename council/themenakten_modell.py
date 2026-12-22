@@ -312,7 +312,8 @@ class ShiftStep:
     the page shows it behind the value ("angekündigt im Februar 2013"). ``value`` is
     the position on the scale — a year with fraction for a date (``2027.4``),
     the amount for a length — and ``value_label`` the wording. The source is
-    the minutes of ``ksinr`` (with ``page``) or an official page."""
+    the minutes of ``ksinr`` (with ``page``), the template of ``matter_key``
+    or an official page."""
 
     said: str
     said_label: str
@@ -321,6 +322,7 @@ class ShiftStep:
     ksinr: int = 0
     page: int = 0
     source_url: str = ""
+    matter_key: str = ""
 
 
 #: A page of the minutes behind a statement of a ``PartyStance``:

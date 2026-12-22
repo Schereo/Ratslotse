@@ -55,6 +55,7 @@ from council import (
     minutes_passages,
     themenakten_baumschutzsatzung,
     themenakten_caecilienbruecke,
+    themenakten_fliegerhorst,
     themenakten_grundlage,
     themenakten_klaevemann,
     themenakten_mobilitaetsplan,
@@ -181,6 +182,7 @@ THEMENAKTEN: dict[str, Themenakte] = {
     themenakten_mobilitaetsplan.KEY: themenakten_mobilitaetsplan.THEMENAKTE,
     themenakten_klaevemann.KEY: themenakten_klaevemann.THEMENAKTE,
     themenakten_baumschutzsatzung.KEY: themenakten_baumschutzsatzung.THEMENAKTE,
+    themenakten_fliegerhorst.KEY: themenakten_fliegerhorst.THEMENAKTE,
 }
 
 
@@ -2295,6 +2297,14 @@ def _place(store: Any, dossier: Themenakte) -> dict[str, Any] | None:
             "legende": f"Umrandet: Bebauungsplan {dossier.site_plan}"}
 
 
+_UNIT_GAP = re.compile(r"(?<=\d) (?=€|Mio\.|Mrd\.|m[²³])|(?<=Mio\.|Mrd\.) (?=€)")
+
+
+def _keep_units(text: str) -> str:
+    """A number stays on one line with its unit ("5 Mio. €")."""
+    return _UNIT_GAP.sub("\u00a0", text)
+
+
 def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
     """Build the complete, public, ready-to-render topic-page payload for a
     materialized curated dossier.
@@ -2717,11 +2727,11 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
             stuecke: list[dict[str, Any]] = []
             pos = 0
             for m in CITATION_MARKER.finditer(part.text):
-                stuecke.append({"text": part.text[pos:m.start()].strip(), "quellen": _zitate(m.group(1))})
+                stuecke.append({"text": _keep_units(part.text[pos:m.start()].strip()), "quellen": _zitate(m.group(1))})
                 pos = m.end()
             rest = part.text[pos:].strip()
             if rest:
-                stuecke.append({"text": rest, "quellen": []})
+                stuecke.append({"text": _keep_units(rest), "quellen": []})
             teile_out.append({
                 "title": part.title or None,
                 "text": " ".join(x["text"] for x in stuecke) or None,
@@ -2764,7 +2774,7 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
             pos = 0
             for m in MINUTES_MARKER.finditer(stance.text):
                 seiten = [x.strip().partition(":") for x in m.group(1).split(",")]
-                stuecke.append({"text": stance.text[pos:m.start()].strip(), "quellen": [
+                stuecke.append({"text": _keep_units(stance.text[pos:m.start()].strip()), "quellen": [
                     {"nr": nummern[int(k)], "seite": int(seite), "href": f"{_minutes_urls[int(k)]}#page={seite}"}
                     for k, _, seite in seiten]})
                 pos = m.end()
@@ -2808,6 +2818,9 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         if st.ksinr:
             q = _minutes_source(st.ksinr, st.page)
             return q["href"] if q else None
+        if st.matter_key:
+            quelle = _matter_source(st.matter_key)
+            return quelle["href"] if quelle else None
         return st.source_url or None
 
     offene_schritte = [(sh, [(st, href) for st in sh.steps if (href := _shift_href(st)) is not None])
@@ -2911,7 +2924,7 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         "bildnachweis": bildnachweis,
         "lage": _place(store, dossier),
         "kurzfassung": list(dossier.public_summary),
-        "abschnitte": [{"title": b.title, "text": b.text,
+        "abschnitte": [{"title": b.title, "text": _keep_units(b.text),
                         "kapitel": ({"key": b.chapter, "title": kapitel_titel[b.chapter]}
                                     if b.chapter in kapitel_titel else None)}
                        for b in dossier.public_blocks],
