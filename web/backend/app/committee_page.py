@@ -40,13 +40,13 @@ def closed_committees(store: CouncilStore) -> list[str]:
     return sorted({r["committee"] for r in store.committee_seats()} - held)
 
 
-def _plain(name: str) -> str:
+def plain_name(name: str) -> str:
     for title in _MAYOR_TITLES:
         name = name.removeprefix(title)
     return name
 
 
-def _seated(name: str, rows: list[dict]) -> list[dict]:
+def seated(name: str, rows: list[dict]) -> list[dict]:
     """The rows without what is left over from the previous term, each with
     its ``office``. A chair counts only if there is exactly one."""
     rule = committee_rules.composition_for(name)
@@ -74,7 +74,7 @@ def _seated(name: str, rows: list[dict]) -> list[dict]:
     return out
 
 
-def _known_as(f: majorities.Faction) -> str:
+def known_as(f: majorities.Faction) -> str:
     """A party is known by its short name, a group of independents is not."""
     return f.short if f.color_key else f.label
 
@@ -88,9 +88,9 @@ def _groups(store: CouncilStore, rows: list[dict], strengths: dict[str, int]) ->
         f = majorities.MAYOR_FACTION if mayor else majorities.faction_for(r["faction"])
         color, dark = majorities.colors(f)
         g = groups.setdefault(f.key, {
-            "key": "mayor" if mayor else f.key, "name": _known_as(f),
+            "key": "mayor" if mayor else f.key, "name": known_as(f),
             "color": color, "color_dark": dark, "seats": 0, "members": []})
-        name = _plain(r["name"])
+        name = plain_name(r["name"])
         person: CommitteePerson = {"slug": store.person_slug(name), "name": name, "role": r["office"]}
         g["seats"] += 1
         g["members"].append(person)
@@ -128,7 +128,7 @@ def committee_detail(store: CouncilStore, name: str, today: date) -> CommitteePr
     rows = [r for r in seats if r["committee"] == name]
     if not rows and name not in {c["name"] for c in store.archive_committees()}:
         return None
-    rows = _seated(name, rows)
+    rows = seated(name, rows)
     strengths: dict[str, int] = {}
     for r in seats:
         if r["committee"] == majorities.RAT and r["voting"] and not majorities.is_mayor(r):
@@ -148,7 +148,7 @@ def committee_detail(store: CouncilStore, name: str, today: date) -> CommitteePr
     } if upcoming else None
     advisory: list[CommitteeAdvisor] = [
         {"slug": store.person_slug(r["name"]), "name": r["name"],
-         "faction": _known_as(majorities.faction_for(r["faction"])) if r["faction"] else None}
+         "faction": known_as(majorities.faction_for(r["faction"])) if r["faction"] else None}
         for r in rows if not r["voting"] and r["kpenr"] is not None]
     topics: list[CommitteeTopic] = [
         {"slug": t["slug"], "name": t["name"], "sessions": t["sessions"]}

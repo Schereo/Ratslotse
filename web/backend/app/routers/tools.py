@@ -10,13 +10,17 @@ für jede künftige Route fest.
 """
 from __future__ import annotations
 
+from datetime import date
+
 from fastapi import APIRouter, Depends, Query
 
 from council.store import CouncilStore
+from kern.store import Store
 
-from .. import majorities
-from ..antworten import MajorityCalculator
-from ..deps import get_council_store, require_permission
+from .. import majorities, own_committees
+from ..antworten import MajorityCalculator, ToolCommittees
+from ..deps import get_council_store, get_store, require_permission
+from ..schemas import CouncilPersonChoice
 
 router = APIRouter(prefix="/api/tools", tags=["tools"])
 require_tools = require_permission("council_tools")
@@ -40,3 +44,27 @@ def majority_calculator(
     """Sitze je Fraktion, Mehrheitsschwelle und jede Kombination, die mit der
     Auswahl eine Mehrheit ergibt."""
     return majorities.calculate(store.committee_seats(), body, _keys(include), _keys(exclude))
+
+
+@router.get("/committees")
+def tool_committees(
+    user: dict = Depends(require_tools),
+    store: CouncilStore = Depends(get_council_store),
+) -> ToolCommittees:
+    """Every committee with its size and next session — first those of the
+    council member this account belongs to."""
+    return own_committees.own_committees(store, user, date.today())
+
+
+@router.put("/person")
+def choose_person(
+    choice: CouncilPersonChoice,
+    user: dict = Depends(require_tools),
+    accounts: Store = Depends(get_store),
+    store: CouncilStore = Depends(get_council_store),
+) -> ToolCommittees:
+    """Which council member this account is or works for; ``null`` takes it
+    back. It only sorts the committees, it grants nothing."""
+    person = own_committees.person_id(store, choice.slug)
+    accounts.set_council_person(user["id"], person)
+    return own_committees.own_committees(store, {**user, "council_person_id": person}, date.today())

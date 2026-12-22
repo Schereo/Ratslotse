@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import os
 import sys
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -22,7 +23,7 @@ _BACKEND = Path(__file__).resolve().parents[1] / "web" / "backend"
 sys.path.insert(0, str(_BACKEND))
 
 from fastapi.testclient import TestClient  # noqa: E402
-from app import majorities  # noqa: E402
+from app import majorities, own_committees  # noqa: E402
 from app.main import app  # noqa: E402
 from council import committee_seats as cs  # noqa: E402
 from council.store import CouncilStore  # noqa: E402
@@ -406,6 +407,55 @@ def test_besetzung_wird_als_ganzes_ersetzt(tmp_path):
         assert len(rows) == 30 and rows[0]["voting"] == 1 and rows[0]["fetched_at"]
     finally:
         store.close()
+
+
+# --------------------------------------------------------- eigene Gremien
+
+def test_own_committees_come_first_and_a_former_member_is_asked_again(tmp_path):
+    """The choice outlives a council term: somebody who has left must not go
+    on seeing "their" committees."""
+    rows = _ausschuss("Verkehrsausschuss", ELF)
+    # Person 13 is the first SPD member of the council.
+    next(r for r in rows if r["committee"] == "Verkehrsausschuss" and r["faction"] == "SPD").update(
+        kpenr=14, name="Person 13", role="Ausschussvorsitzende/r")
+    account = {"id": 1, "email": "konto@example.org", "display_name": None, "council_person_id": 14}
+    store = CouncilStore(str(tmp_path / "council.sqlite"))
+    try:
+        store.replace_committee_seats(rows)
+        out = own_committees.own_committees(store, account, date(2026, 12, 22))
+        assert out["person"] == "person-13"
+        assert [(c["key"], c["own"], c["office"]) for c in out["committees"]] == [
+            ("rat", True, None), ("verkehrsausschuss", True, "chair")]
+        assert own_committees.person_id(store, "person-13") == 14
+
+        store.replace_committee_seats([r for r in rows if r["kpenr"] != 14])
+        gone = own_committees.own_committees(store, account, date(2026, 12, 22))
+        assert gone["person"] is None and not any(c["own"] for c in gone["committees"])
+    finally:
+        store.close()
+
+
+def test_an_account_is_recognised_by_first_and_last_name_only():
+    """A wrong link shows somebody else's committees as one's own. So a first
+    name alone never counts, and neither does a surname two members share."""
+    members = [{"kpenr": i, "name": n} for i, n in enumerate((
+        "Dr. René Müller-Groß", "Anna Beispiel", "Bernd Beispiel", "Oberbürgermeister Max Muster"), 1)]
+
+    def who(display_name: str | None, email: str) -> int | None:
+        r = own_committees.recognise(members, display_name, email)
+        return r["kpenr"] if r else None
+
+    assert who("Rene Mueller-Gross", "x@example.org") == 1
+    assert who(None, "rene.mueller-gross@example.org") == 1
+    assert who("Anna", "a.beispiel@example.org") == 2
+    assert who("Max Muster", "x@example.org") == 4
+    assert who("Anna", "anna@example.org") is None
+    assert who(None, "beispiel@example.org") is None
+    assert who("Beispiel", "x@example.org") is None
+    # Whoever has taken the link away is not recognised again.
+    account = {"id": 1, "email": "anna.beispiel@example.org", "display_name": "Anna Beispiel"}
+    assert own_committees._linked(members, {**account, "council_person_id": None})[0]["kpenr"] == 2
+    assert own_committees._linked(members, {**account, "council_person_id": own_committees.NOBODY})[0] is None
 
 
 # ------------------------------------------------------------------ Sperre

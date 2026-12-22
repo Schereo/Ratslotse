@@ -529,6 +529,12 @@ class LimitsUpdate(BaseModel):
     limits_unlocked: bool = False
 
 
+class CouncilPersonChoice(BaseModel):
+    """The council member an account belongs to (slug of the person page);
+    ``None`` = nobody."""
+    slug: str | None = Field(default=None, max_length=120)
+
+
 class ChangePasswordRequest(BaseModel):
     current_password: str
     new_password: str = Field(min_length=8, max_length=128)
