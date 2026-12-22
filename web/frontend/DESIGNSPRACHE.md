@@ -461,7 +461,8 @@ iOS-Schrift.
   Partei das wörtliche Zitat mit Link auf die Seite im Programm. Balken zählen
   Änderungsanträge, nie Stimmen — wie eine Fraktion abstimmt, steht nur selten
   im Protokoll und deshalb nirgends auf der Seite. Wer keiner Fraktion
-  angehört, teilt sich eine Zeile mit hohlem Punkt.
+  angehört, hat unter „Ohne Fraktion“ eine eigene Zeile: Name, darunter Partei
+  oder Amt; ohne Antrag führt sie zur Person statt aufzuklappen.
 - **Zeitstrahl** (RG-03): 16-px-Rail, Punkte 10 ⌀, letzte Station = gefüllter
   Punkt mit Halo + primary/6-Box „AKTUELLER STAND".
 - **Zeitband** (Pläne der Stadt, `components/plans/time-band.tsx`): ein Plan
