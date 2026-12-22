@@ -709,10 +709,18 @@ def topic_decision_request(
         },
         "eng": {
             "type": "noul",
+            # Measured 22.12.2026 on 95 questions of the nine pages against the
+            # general analysis: „kann in einem Satz beantwortet werden“ made a
+            # point question of every „Was wurde gefunden?“ and cut 13 answers
+            # to two sentences that the question page answers in full. With
+            # this wording it is 2, both of them point questions.
             "instructions": (
-                "Eine Punktfrage, die eine einzelne Tatsache verlangt — ein Datum, eine Zahl, "
-                "einen Namen oder ein Ja/Nein — und in einem Satz beantwortet werden kann. "
-                "Falsch bei Überblick, Entwicklung, Stand, Meinungen oder mehreren Aspekten."
+                "Eine Punktfrage: Sie verlangt genau EIN Datum, EINE Zahl, EINEN Namen oder ein "
+                "Ja/Nein, und mehr will die Person nicht wissen (Wann wurde X beschlossen? Wie "
+                "viele Wohnungen entstehen? Wer hat Y beantragt?). Falsch bei Was- und "
+                "Welche-Fragen nach Inhalt, Zweck, Befund, Ergebnis, Maßnahmen oder Gründen (Was "
+                "wurde gefunden? Was soll X bewirken? Welche Änderungen sind geplant?), bei "
+                "Überblick, Entwicklung, Stand, Meinungen und mehreren Aspekten. Im Zweifel falsch."
             ),
         },
         "unklar": {

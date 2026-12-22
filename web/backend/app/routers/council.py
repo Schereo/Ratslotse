@@ -8496,7 +8496,12 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                         [d for d in kern["decisions"] if d["id"] in im_ctx],
                         kern["press"], kern["announced"])
                     angehaengt = None
-                    if station and not akte_suche.nennt(answer_text, station):
+                    # On a topic page the latest stop and the next date stand
+                    # right above the question. Under „Was wurde am Schießstand
+                    # gefunden?“ the sentence named a street naming; only who
+                    # asks for the state or the course gets it there.
+                    if (station and (not page_block or typ == "history")
+                            and not akte_suche.nennt(answer_text, station)):
                         zuletzt = akte_suche.zuletzt_satz(station)
                         yield _sse({"type": "token", "text": zuletzt})
                         answer_text += zuletzt

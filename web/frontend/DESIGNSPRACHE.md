@@ -461,7 +461,8 @@ iOS-Schrift.
   Partei das wörtliche Zitat mit Link auf die Seite im Programm. Balken zählen
   Änderungsanträge, nie Stimmen — wie eine Fraktion abstimmt, steht nur selten
   im Protokoll und deshalb nirgends auf der Seite. Wer keiner Fraktion
-  angehört, teilt sich eine Zeile mit hohlem Punkt.
+  angehört, hat unter „Ohne Fraktion“ eine eigene Zeile: Name, darunter Partei
+  oder Amt; ohne Antrag führt sie zur Person statt aufzuklappen.
 - **Zeitstrahl** (RG-03): 16-px-Rail, Punkte 10 ⌀, letzte Station = gefüllter
   Punkt mit Halo + primary/6-Box „AKTUELLER STAND".
 - **Zeitband** (Pläne der Stadt, `components/plans/time-band.tsx`): ein Plan
@@ -575,8 +576,13 @@ iOS-Schrift.
     rollt über dem Feld (höchstens 32 rem oder 65 % der Fensterhöhe). Es
     antwortet nur aus dieser Akte; „Anderes Thema fragen“ führt zur
     Fragen-Seite, eine Frage zu etwas anderem bekommt einen Satz und den Knopf
-    „Im ganzen Ratsarchiv fragen“ — kein selbsttätiges Weiterleiten. Die
-    Quellen unter einer Antwort sind zugeklappt.
+    „Im ganzen Ratsarchiv fragen“ — kein selbsttätiges Weiterleiten. Eine
+    Antwort sieht aus **wie auf der Fragen-Seite**: gleiche Länge, gleiche
+    Schrift, Nummern für Beschlüsse und Buchstaben für Anlagen im Text, dazu
+    die Liste Beschlüsse, Wortbeiträge, Anlagen, Pressemitteilungen
+    (`AnswerBlocks`). Mit Platz steht sie **neben** dem Text, das Zitierte
+    aufgeklappt; sonst zugeklappt darunter. Geht das Gespräch oder die Liste
+    unter der Kante weiter, blendet der Text dort aus.
   - **Steht an** folgt gleich nach dem Auftakt: eine Karte **je Tag** (Rahmen
     primary/25), Datumskachel und Datum im Kopf, jeder Punkt **einmal** mit
     Antragsteller und „Bericht“ oder „Beschluss“. Sein Weg durch den Tag ist

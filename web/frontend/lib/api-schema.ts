@@ -17302,8 +17302,6 @@ export interface components {
         FactionMember: {
             /** Name */
             name: string;
-            /** Note */
-            note: string | null;
             /** Slug */
             slug: string;
         };
@@ -17395,10 +17393,13 @@ export interface components {
             color: string;
             /** Color Dark */
             color_dark: string;
-            /** Independent */
-            independent: boolean;
             /** Key */
             key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "faction" | "group" | "single" | "mayor";
             /** Label */
             label: string;
             /** Members */
@@ -40465,4 +40466,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 9455cd77abcc442b9a66cdced4105594ed7a38d915c8b0a1819eddb67d85f216
+// vertrag-sha256: 6b2fe865070dd7dd88aaa91add54e3b90911f0c605fc89242919f50066398525

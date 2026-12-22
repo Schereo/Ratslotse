@@ -32,16 +32,13 @@ from council.wahlprogramme import disputes
 
 from .antworten import (FactionDispute, FactionMember, FactionMotion, FactionOverview, FactionRow,
                         FactionSeats, FactionStation, PreviousFaction, PreviousTerm)
-from .majorities import (Faction, calculate, colors, faction_for, short_committee)
+from .majorities import (calculate, colors, faction_for, short_committee)
 
 #: The term began on 1 November 2026, the council constituted itself on the 2nd.
 TERM_BEGIN = "2026-11-01"
 CONSTITUTED = "2026-11-02"
 PREVIOUS_BEGIN, PREVIOUS_END = "2021-11-01", "2026-10-31"
 _FOREVER = "9999-12-31"
-
-#: Everybody without a faction shares one row.
-INDEPENDENT = "ohne-fraktion"
 
 _NUMBERS = ("null", "eine", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun",
             "zehn", "elf", "zwölf")
@@ -149,9 +146,9 @@ def _previous(store: CouncilStore) -> PreviousTerm:
             "from_year": int(PREVIOUS_BEGIN[:4]), "to_year": int(PREVIOUS_END[:4]), "factions": rows}
 
 
-def _members(store: CouncilStore, names: Iterable[str], note: str | None = None) -> list[FactionMember]:
+def _members(store: CouncilStore, names: Iterable[str]) -> list[FactionMember]:
     clean = (n.removeprefix("Oberbürgermeister ").removeprefix("Oberbürgermeisterin ") for n in names)
-    return [{"name": n, "slug": store.person_slug(n), "note": note} for n in clean]
+    return [{"name": n, "slug": store.person_slug(n)} for n in clean]
 
 
 def build(store: CouncilStore) -> FactionOverview:
@@ -168,24 +165,13 @@ def build(store: CouncilStore) -> FactionOverview:
         for key in dict.fromkeys(faction_for(x).key for x in m.movers):
             by_key.setdefault(key, []).append(_motion(m, key))
 
-    rows: list[FactionRow] = []
-    alone = [b for b in blocks if b["kind"] in ("single", "mayor")]
-    for b in blocks:
-        if b["kind"] in ("faction", "group"):
-            rows.append({"key": b["key"], "short": b["short"], "label": b["label"], "seats": b["seats"],
-                         "color": b["color"], "color_dark": b["color_dark"], "independent": False,
-                         "parties": b["parties"], "members": _members(store, b["members"]),
-                         "motions": by_key.get(b["key"], [])})
-    factions = len(rows)
-    if alone:
-        neutral = Faction(INDEPENDENT, "ohne Fraktion", "Ohne Fraktion")
-        own = [m for b in alone for m in by_key.get(b["key"], [])]
-        rows.append({"key": neutral.key, "short": neutral.short, "label": neutral.label,
-                     "seats": sum(b["seats"] for b in alone),
-                     "color": neutral.color, "color_dark": neutral.color_dark, "independent": True,
-                     "parties": [],
-                     "members": [x for b in alone for x in _members(store, b["members"], b["label"])],
-                     "motions": sorted(own, key=lambda m: m["date"], reverse=True)})
+    rows: list[FactionRow] = [
+        {"key": b["key"], "short": b["short"], "label": b["label"], "kind": b["kind"],
+         "seats": b["seats"], "color": b["color"], "color_dark": b["color_dark"],
+         "parties": b["parties"], "members": _members(store, b["members"]),
+         "motions": by_key.get(b["key"], [])}
+        for b in blocks if b["kind"] != "external"]
+    factions = [r for r in rows if r["kind"] in ("faction", "group")]
     seat_blocks: list[FactionSeats] = [
         {"key": b["key"], "short": b["short"], "seats": b["seats"], "color": b["color"],
          "color_dark": b["color_dark"]} for b in blocks]
@@ -193,10 +179,11 @@ def build(store: CouncilStore) -> FactionOverview:
     return {
         "votes": body["votes"] if body else 0,
         "majority": body["majority"] if body else 0,
-        "faction_count": factions,
+        "faction_count": len(factions),
         "as_of": council["as_of"],
         "since": CONSTITUTED,
-        "summary": summary([(r["label"] if r["parties"] else r["short"], len(r["motions"])) for r in rows if not r["independent"]]),
+        "summary": summary([(r["label"] if r["parties"] else r["short"], len(r["motions"]))
+                            for r in factions]),
         "seats": seat_blocks,
         "factions": rows,
         "disputes": _disputes(),
