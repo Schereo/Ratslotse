@@ -36,6 +36,7 @@ import {
 import { Card, DetailSkeleton, EmptyState, ErrorState, PageHeader, Select } from "@/components/ui";
 import { Punkt } from "@/components/wahlabend/bausteine";
 import { ShareButton } from "@/components/share-button";
+import { useToolCommittees } from "@/components/werkzeuge/own-committees";
 
 type Rechner = ApiAntwort<"/tools/majorities">;
 type Block = Rechner["blocks"][number];
@@ -62,6 +63,23 @@ function useRechner(a: Auswahl) {
     placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000,
   });
+}
+
+/** The committees to choose from. Whoever has said on `/werkzeuge` who they
+ *  are finds their own first. */
+function BodyOptions({ bodies }: { bodies: Rechner["bodies"] }) {
+  const { data } = useToolCommittees();
+  const own = new Set(data?.committees.filter((c) => c.own).map((c) => c.key));
+  const option = (b: Rechner["bodies"][number]) => (
+    <option key={b.key} value={b.key}>{b.short} · {stimmen(b.votes)}</option>
+  );
+  if (!own.size) return bodies.map(option);
+  return (
+    <>
+      <optgroup label="Deine Gremien">{bodies.filter((b) => own.has(b.key)).map(option)}</optgroup>
+      <optgroup label="Weitere">{bodies.filter((b) => !own.has(b.key)).map(option)}</optgroup>
+    </>
+  );
 }
 
 export function Mehrheitsrechner() {
@@ -129,11 +147,7 @@ export function Mehrheitsrechner() {
             Gremium
           </span>
           <Select value={body.key} onChange={(e) => gremium(e.target.value)}>
-            {data.bodies.map((b) => (
-              <option key={b.key} value={b.key}>
-                {b.short} · {stimmen(b.votes)}
-              </option>
-            ))}
+            <BodyOptions bodies={data.bodies} />
           </Select>
         </label>
         <div className="flex h-10 items-center gap-4">

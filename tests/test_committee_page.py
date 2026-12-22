@@ -21,20 +21,20 @@ def _others(n: int) -> list[dict]:
 
 def test_left_over_member_goes_only_while_there_is_one_too_many():
     size = committee_rules.composition_for(SPORT).council_seats
-    names = {r["name"] for r in committee_page._seated(SPORT, [*_others(size), _row("Bernhard Ellberg")])}
+    names = {r["name"] for r in committee_page.seated(SPORT, [*_others(size), _row("Bernhard Ellberg")])}
     assert len(names) == size and "Bernhard Ellberg" not in names
     # Elected into the committee later on: the count fits, everybody stays.
-    names = {r["name"] for r in committee_page._seated(SPORT, [*_others(size - 1), _row("Bernhard Ellberg")])}
+    names = {r["name"] for r in committee_page.seated(SPORT, [*_others(size - 1), _row("Bernhard Ellberg")])}
     assert "Bernhard Ellberg" in names
 
 
 def test_two_chairs_leave_the_current_one_or_none():
     rows = [_row("Bernhard Ellberg", "Vorsitz"), _row("Eberhard Peusch", "Vorsitz"), _row("C", "Stellv. Vorsitz")]
-    office = {r["name"]: r["office"] for r in committee_page._seated(ECONOMY, rows)}
+    office = {r["name"]: r["office"] for r in committee_page.seated(ECONOMY, rows)}
     assert office == {"Bernhard Ellberg": None, "Eberhard Peusch": "chair", "C": "deputy"}
     # Two chairs nobody has explained: better none than a wrong one.
     rows = [_row("A", "Vorsitz"), _row("B", "Vorsitz")]
-    assert [r["office"] for r in committee_page._seated("Kulturausschuss", rows)] == [None, None]
+    assert [r["office"] for r in committee_page.seated("Kulturausschuss", rows)] == [None, None]
 
 
 def test_person_page_closes_what_the_term_left_open():

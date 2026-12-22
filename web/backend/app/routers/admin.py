@@ -29,9 +29,10 @@ from kern import roles as rollen
 from kern.store import Store
 
 from council import stream_stt
+from .. import own_committees
 from ..config import get_settings
 from ..antworten import (AdminDaumenRunter, CityStats, EventStreamResponse, SSE_LIVE_PROBE,
-                         AdminAliasDeleted, AdminAliasList, AdminFeedbackList, AdminFeedbackRead,
+                         AdminAliasDeleted, AdminAliasList, AdminCouncilLink, AdminFeedbackList, AdminFeedbackRead,
                          AdminGrowth, AdminJob, AdminLimits, AdminLlmUsage, AdminPlaceCandidate,
                          AdminEreignisse, AdminKohorten, AdminLotti, AdminMcp, AdminPlaceCandidates, AdminWirkung,
                          AdminQuizStats, AdminRequestFehler, AdminSackgasse,
@@ -43,7 +44,7 @@ from ..antworten import (AdminDaumenRunter, CityStats, EventStreamResponse, SSE_
                          AdminUeberblick, AdminUnread, AdminUserDetail, AdminUserEmails, AdminUserRow, Ok)
 from ..deps import get_cities_store, get_council_store, get_store, kein_fremder_aufruf, require_admin
 from ..mailprotokoll import protokolliere
-from ..schemas import (EntityAliasIn, EntityAliasOut, FeedbackNotifyIn, LimitsUpdate,
+from ..schemas import (CouncilPersonChoice, EntityAliasIn, EntityAliasOut, FeedbackNotifyIn, LimitsUpdate,
                        PlaceReviewIn, RoleInfo, RolesUpdate, RoleUpdate, StatusUpdate,
                        WebUserOut)
 
@@ -837,12 +838,16 @@ def konten_matrix(
 
 
 @router.get("/users/{user_id}")
-def user_detail(user_id: int, _admin: dict = Depends(require_admin), store: Store = Depends(get_store)) -> AdminUserDetail:
+def user_detail(user_id: int, _admin: dict = Depends(require_admin), store: Store = Depends(get_store),
+                council: CouncilStore = Depends(get_council_store)) -> AdminUserDetail:
     """Nutzer-Detail (Design 20a): Feature-Nutzung, Angelegtes, 30-Tage-Verlauf."""
     detail = store.admin_user_detail(user_id)
     if not detail:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Nutzer*in nicht gefunden.")
-    return {**detail, "disposable_email": is_disposable(detail["email"])}
+    user = store.get_web_user_by_id(user_id)
+    has_tools = "council_tools" in rollen.permissions_for(detail["roles"])
+    return {**detail, "disposable_email": is_disposable(detail["email"]),
+            "council_link": own_committees.admin_link(council, user) if user and has_tools else None}
 
 
 @router.get("/users/{user_id}/emails")
@@ -1003,6 +1008,24 @@ def set_limits(
     store.set_web_user_limits(user_id, body.deep_limit, body.limits_unlocked)
     u = store.get_web_user_by_id(user_id)
     return {"deep_limit": u.get("deep_limit"), "limits_unlocked": bool(u.get("limits_unlocked"))}
+
+
+@router.put("/users/{user_id}/council-person")
+def set_council_person(
+    user_id: int,
+    body: CouncilPersonChoice,
+    _admin: dict = Depends(require_admin),
+    store: Store = Depends(get_store),
+    council: CouncilStore = Depends(get_council_store),
+) -> AdminCouncilLink:
+    """Which council member an account belongs to, where name and address do
+    not say. It only sorts the committees in the tools."""
+    user = store.get_web_user_by_id(user_id)
+    if not user:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nutzer*in nicht gefunden.")
+    person = own_committees.person_id(council, body.slug)
+    store.set_council_person(user_id, person)
+    return own_committees.admin_link(council, {**user, "council_person_id": person})
 
 
 # ---- Themen-Dubletten (council.aliases) ----

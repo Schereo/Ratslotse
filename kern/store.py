@@ -236,6 +236,11 @@ CREATE TABLE IF NOT EXISTS web_users (
     -- Kalender-Abo (ICS): das Geheimnis in der Abo-Adresse dieses Kontos.
     -- Beim ersten Abruf angelegt, einzeln erneuerbar; NULL = nie abgerufen.
     calendar_token   TEXT,
+    -- Which council member this account is, or works for (the person's number in
+    -- the council information system). Set by the account under „Werkzeuge" or
+    -- by an admin; NULL = nobody has, then name and address decide
+    -- (web/backend/app/own_committees.py), 0 = deliberately nobody.
+    council_person_id INTEGER,
     -- „Neu bei Ratslotse" (kern/releases.py): die HÖCHSTE weggeklickte
     -- Version, nicht die zuletzt gezeigte. Als Hochwassermarke, damit zwei
     -- verpasste Releases beide erscheinen und ein Wisch alles darunter
@@ -2244,6 +2249,8 @@ class Store:
                     # Kalender-Abo (ICS): das Geheimnis in der Abo-Adresse,
                     # beim ersten Abruf angelegt, einzeln erneuerbar.
                     self._conn.execute("ALTER TABLE web_users ADD COLUMN calendar_token TEXT")
+                if "council_person_id" not in wu_cols:
+                    self._conn.execute("ALTER TABLE web_users ADD COLUMN council_person_id INTEGER")
                 if "saves_conversations" not in wu_cols:
                     # 6a①②: NULL = noch nie gefragt (Erstnutzungs-Karte),
                     # 1 = Gespräche speichern, 0 = bewusst aus.
@@ -2897,6 +2904,11 @@ class Store:
                 "UPDATE web_users SET display_name = ? WHERE id = ?",
                 ((display_name or "").strip()[:60] or None, user_id),
             )
+
+    def set_council_person(self, user_id: int, person_id: int | None) -> None:
+        with self._conn:
+            self._conn.execute(
+                "UPDATE web_users SET council_person_id = ? WHERE id = ?", (person_id, user_id))
 
     def get_web_user_by_apple_sub(self, apple_sub: str) -> dict | None:
         row = self._conn.execute(
