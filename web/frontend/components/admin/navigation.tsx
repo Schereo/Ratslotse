@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { Activity, BookOpen, Gauge, LayoutDashboard, Server } from "lucide-react";
 import { api } from "@/lib/api";
+import { featureAktiv, useAppConfig } from "@/lib/features";
 import type { ApiAntwort } from "@/lib/vertrag";
 import { cn } from "@/lib/utils";
 import { UnreadBadge, feedbackLabel, useUnreadFeedback } from "@/components/nav";
@@ -40,6 +42,10 @@ const tabOf = (view: AdminView): string =>
   GROUPS.flatMap((g): Pairs => g.hidden).find(([k]) => k === view)?.[1] ?? view;
 
 type Inhalte = ApiAntwort<"/admin/content">;
+
+/** Pages with an address of their own that belong to an area. The fact check lies
+ *  open next to a running session and needs the whole screen. */
+const PAGES = [{ area: "Inhalte", href: "/admin/faktencheck", label: "Faktencheck", feature: "live-faktencheck" }] as const;
 
 /** Open reviews in the content area — the number on its tab. Same query key
  *  as the content page, so both show the same and fetch once. */
@@ -80,6 +86,8 @@ export function AdminNavigation({ view }: { view: AdminView }) {
   // rendert nur für Admins, die Abfragen dürfen also immer laufen.
   const openFeedback = useUnreadFeedback(true);
   const openReviews = useOpenReviews();
+  const config = useAppConfig().data;
+  const pages = PAGES.filter((p) => p.area === current.label && featureAktiv(config, p.feature));
   const groupBadge = (label: string): [number, string] =>
     label === "Qualität" ? [openFeedback, feedbackLabel(openFeedback)]
       : label === "Inhalte" ? [openReviews, reviewLabel(openReviews)] : [0, ""];
@@ -108,6 +116,12 @@ export function AdminNavigation({ view }: { view: AdminView }) {
               {label}
               {key === "feedback" && <UnreadBadge n={openFeedback} label={feedbackLabel(openFeedback)} className="ml-0" />}
             </a>
+          ))}
+          {pages.map(({ href, label }) => (
+            <Link key={href} href={href}
+              className="flex min-h-11 items-center border-b-2 border-transparent py-2 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              {label}
+            </Link>
           ))}
         </nav>
       )}

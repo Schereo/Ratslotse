@@ -64,7 +64,7 @@ AREAS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
                                   or r in ("/tipp", "/tipp/live"))),
     ("help", "Hilfe und Neuigkeiten", ("/hilfe", "/changelog")),
     ("account", "Konto", ("/account",)),
-    ("admin", "Admin", ("/admin", "/tipp/admin")),
+    ("admin", "Admin", ("/admin", "/admin/faktencheck", "/tipp/admin")),
 )
 
 #: Page patterns that deliberately count for no area: the way in (start page,

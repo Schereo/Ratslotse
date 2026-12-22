@@ -519,9 +519,25 @@ CREATE TABLE IF NOT EXISTS council_live_claims (
     created_at   TEXT NOT NULL,
     review       TEXT,                       -- NULL|ok|false_alarm
     reviewed_at  TEXT,
+    said_at      TEXT,                       -- when it was said (ISO); at_seconds starts anew with the recorder
     UNIQUE (ksinr, quote_key)
 );
 CREATE INDEX IF NOT EXISTS idx_live_claims_ksinr ON council_live_claims(ksinr, at_seconds);
+
+-- How the live fact check of a session is doing: without it an empty list can
+-- mean "nothing wrong said" as well as "not running". One row per session,
+-- rewritten after every window; a restarted recorder adds to it, so the cost
+-- cap holds for the session and not for each start.
+CREATE TABLE IF NOT EXISTS council_live_claim_runs (
+    ksinr        INTEGER PRIMARY KEY,
+    started_at   TEXT NOT NULL,
+    updated_at   TEXT NOT NULL,              -- last window worked through
+    windows      INTEGER NOT NULL DEFAULT 0,
+    errors       INTEGER NOT NULL DEFAULT 0,
+    usd          REAL NOT NULL DEFAULT 0,
+    capped       INTEGER NOT NULL DEFAULT 0, -- cost cap reached: nothing is checked any more
+    finished     INTEGER NOT NULL DEFAULT 0
+);
 
 -- Fundstück des Tages (RL-U11): je Ausspiel-Tag EIN kuratierter Archiv-Fund
 -- mit 1-Satz-Story — vorab generiert von scripts/generate_fundstuecke.py.
@@ -4682,12 +4698,17 @@ class SchemaMixin(StoreBasis):
                     "created_at TEXT NOT NULL, "
                     "review TEXT, "
                     "reviewed_at TEXT, "
+                    "said_at TEXT, "
                     "UNIQUE (ksinr, quote_key))"
                 )
                 self._conn.execute(
                     "CREATE INDEX IF NOT EXISTS idx_live_claims_ksinr "
                     "ON council_live_claims(ksinr, at_seconds)"
                 )
+        claim_cols = {r[1] for r in self._conn.execute("PRAGMA table_info(council_live_claims)")}
+        if "said_at" not in claim_cols:
+            with self._conn:
+                self._conn.execute("ALTER TABLE council_live_claims ADD COLUMN said_at TEXT")
         self._migrate_quiz_estimate()
         self._migrate_quiz_media()
         self._migrate_qa_feedback_source()

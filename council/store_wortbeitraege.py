@@ -349,8 +349,8 @@ class WortbeitraegeMixin(StoreBasis):
                 """INSERT OR IGNORE INTO council_live_claims
                    (ksinr, at_seconds, item_number, speaker, party, quote, quote_key,
                     statement, kind, verdict, guard, note, source, verdict_ms, model,
-                    created_at)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    created_at, said_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     int(ksinr),
                     int(row.get("at_seconds") or 0),
@@ -368,6 +368,7 @@ class WortbeitraegeMixin(StoreBasis):
                     int(row["verdict_ms"]) if row.get("verdict_ms") is not None else None,
                     row.get("model") or None,
                     str(row.get("created_at") or now),
+                    row.get("said_at") or None,
                 ),
             )
         return int(cur.lastrowid) if cur.rowcount > 0 and cur.lastrowid else None
@@ -383,7 +384,7 @@ class WortbeitraegeMixin(StoreBasis):
         """Return all checked live claims of ``ksinr``, newest first, with ``source`` decoded."""
         rows = self._conn.execute(
             "SELECT * FROM council_live_claims WHERE ksinr = ? "
-            "ORDER BY at_seconds DESC, id DESC",
+            "ORDER BY said_at DESC, at_seconds DESC, id DESC",
             (int(ksinr),),
         ).fetchall()
         out: list[dict] = []
@@ -408,6 +409,36 @@ class WortbeitraegeMixin(StoreBasis):
             (int(ksinr),),
         ).fetchall()
         return {str(r[0]) for r in rows if r[0]}
+
+    def save_live_claim_run(self, ksinr: int, *, started_at: str, updated_at: str, windows: int,
+                            errors: int, usd: float, capped: bool, finished: bool) -> None:
+        """Write how far the live fact check of ``ksinr`` has come (replaces the row)."""
+        with self.transaktion():
+            self._conn.execute(
+                "INSERT OR REPLACE INTO council_live_claim_runs "
+                "(ksinr, started_at, updated_at, windows, errors, usd, capped, finished) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (int(ksinr), started_at, updated_at, windows, errors, usd, int(capped), int(finished)))
+
+    def live_claim_run(self, ksinr: int) -> dict | None:
+        """The state written by ``save_live_claim_run`` — or ``None``."""
+        row = self._conn.execute(
+            "SELECT * FROM council_live_claim_runs WHERE ksinr = ?", (int(ksinr),)).fetchone()
+        return {**dict(row), "capped": bool(row["capped"]), "finished": bool(row["finished"])} if row else None
+
+    def live_claim_sessions(self, limit: int = 20) -> list[dict]:
+        """Sessions with a live fact check, latest first: claims, corrections and
+        corrections nobody has looked at yet."""
+        rows = self._conn.execute(
+            "SELECT s.ksinr, s.committee, s.session_date, s.session_time, COUNT(c.id) AS claims, "
+            "COALESCE(SUM(c.verdict = 'differs'), 0) AS corrections, "
+            "COALESCE(SUM(c.verdict = 'differs' AND c.review IS NULL), 0) AS open "
+            "FROM council_sessions s LEFT JOIN council_live_claims c ON c.ksinr = s.ksinr "
+            "WHERE s.ksinr IN (SELECT ksinr FROM council_live_claims "
+            "                  UNION SELECT ksinr FROM council_live_claim_runs) "
+            "GROUP BY s.ksinr ORDER BY s.session_date DESC, s.session_time DESC LIMIT ?",
+            (int(limit),)).fetchall()
+        return [dict(r) for r in rows]
 
     def review_live_claim(self, claim_id: int, review: str | None) -> bool:
         """Set or clear the admin review on a stored live claim.

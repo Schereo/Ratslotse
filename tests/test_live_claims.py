@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 import sqlite3
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -108,6 +109,10 @@ def test_live_claim_endpoints_permissions_and_flag(api_client, monkeypatch):
     """401 unauthenticated, 403 normal user, 404 admin when flag off, 200 when flag on."""
     council = CouncilStore(COUNCIL_DB)
     try:
+        council._conn.execute(
+            "INSERT INTO council_sessions (ksinr, committee, session_date, session_time, location, fetched_at) "
+            "VALUES (4712, 'Rat', '2026-11-30', '18:00', '', '')")
+        council._conn.commit()
         council.add_live_claim(4712, {
             "at_seconds": 300,
             "item_number": "8.2",
@@ -128,9 +133,10 @@ def test_live_claim_endpoints_permissions_and_flag(api_client, monkeypatch):
         council.close()
 
     endpoints = [
-        ("get", "/api/council/session/4712/claims", None),
-        ("get", "/api/council/session/4712/briefs", None),
-        ("post", f"/api/council/claims/{claim_id}/review", {"review": "ok"}),
+        ("get", "/api/admin/fact-check/sessions", None),
+        ("get", "/api/admin/fact-check/4712", None),
+        ("get", "/api/admin/fact-check/4712/documents", None),
+        ("post", f"/api/admin/fact-check/claims/{claim_id}/review", {"review": "ok"}),
     ]
 
     # 1. Unauthenticated → 401
@@ -165,19 +171,20 @@ def test_live_claim_endpoints_permissions_and_flag(api_client, monkeypatch):
 
     # 4. Admin with flag ON → 200
     monkeypatch.setenv("FEATURE_FLAGS", "live-faktencheck")
-    r_claims = api_client.get("/api/council/session/4712/claims")
-    assert r_claims.status_code == 200
-    assert r_claims.json()["summary"]["total"] == 1
-    assert r_claims.json()["summary"]["verdicts"]["matches"] == 1
+    assert api_client.get("/api/admin/fact-check/sessions").json()["default_ksinr"] == 4712
+    view = api_client.get("/api/admin/fact-check/4712")
+    assert view.status_code == 200
+    assert view.json()["counts"] == {"differs": 0, "partly": 0, "matches": 1, "not_found": 0}
+    [claim] = view.json()["claims"]
+    # The figure is marked in what was said and in the passage it was checked against.
+    assert [claim["quote"][a:b] for a, b in claim["quote_marks"]] == ["310.000 Euro"]
+    assert [claim["source"]["passage"][a:b] for a, b in claim["source"]["marks"]] == ["310.000 €"]
+    assert api_client.get("/api/admin/fact-check/4712/documents").json() == {"ksinr": 4712, "items": []}
+    assert api_client.get("/api/admin/fact-check/999999").status_code == 404
 
-    r_briefs = api_client.get("/api/council/session/4712/briefs")
-    assert r_briefs.status_code == 200
-    assert r_briefs.json()["ksinr"] == 4712
-
-    r_rev = api_client.post(f"/api/council/claims/{claim_id}/review", json={"review": "false_alarm"})
-    assert r_rev.status_code == 200
+    r_rev = api_client.post(f"/api/admin/fact-check/claims/{claim_id}/review", json={"review": "false_alarm"})
     assert r_rev.json() == {"id": claim_id, "review": "false_alarm"}
-    assert api_client.get("/api/council/session/4712/claims").json()["summary"]["false_alarms"] == 1
+    assert api_client.get("/api/admin/fact-check/4712").json()["false_alarms"] == 1
 
 
 # --------------------------------------------------------------- ClaimWatch
@@ -384,3 +391,24 @@ def test_claims_are_renamed_when_the_thanks_correct_the_speaker(tmp_path, monkey
         store.close()
     assert (claim["speaker"], claim["party"], claim["at_seconds"]) == (
         "Nicolai Beerheide", "Bündnis 90/Die Grünen", 50)
+
+
+def test_the_cost_cap_holds_for_the_session_not_for_each_start(tmp_path, monkeypatch):
+    """A recorder that restarts all evening must not get a fresh budget each time."""
+    path = tmp_path / "council.sqlite"
+    store = CouncilStore(path)
+    store.save_live_claim_run(4712, started_at="2026-11-30T18:00:00+01:00",
+                              updated_at="2026-11-30T19:00:00+01:00", windows=200, errors=1,
+                              usd=2.99, capped=False, finished=False)
+    monkeypatch.setattr(live_claims.item_brief, "build_session", lambda *_: {})
+    monkeypatch.setattr(live_claims.llm, "session_cost", lambda: {"usd": 0.0})
+    watch = live_claims.ClaimWatch(path, 4712, max_usd=3.0)
+    deadline = time.monotonic() + 5
+    while watch._before["windows"] != 200 and time.monotonic() < deadline:
+        time.sleep(0.01)
+    monkeypatch.setattr(live_claims.llm, "session_cost", lambda: {"usd": 0.02})
+    assert watch._cost_exceeded()
+    watch.close()
+    run = store.live_claim_run(4712)
+    assert (run["windows"], run["capped"], run["finished"]) == (200, True, True)
+    store.close()

@@ -21,8 +21,9 @@ import logging
 import os
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -40,6 +41,10 @@ MAX_USD = float(os.environ.get("COUNCIL_CLAIM_MAX_USD", "3"))
 GATE_THRESHOLD = claim_check.GATE_DEFAULT_THRESHOLD
 #: Minimum text length (characters) before a window is sent to the gate.
 MIN_WINDOW_CHARS = claim_check.MIN_WINDOW_CHARS
+#: Utterances before the window that detection sees to resolve "das" and "dort".
+CONTEXT_UTTERANCES = 4
+#: A sentence cut off at the end of a window goes on in the next, unless this much time passed.
+CARRY_SECONDS = 30.0
 #: Maximum queued windows before the oldest pending window is dropped.
 MAX_QUEUE = 40
 #: Minimum interval between full brief refreshes during a running session.
@@ -107,6 +112,14 @@ def locate(quote: str, passages: list[Passage]) -> tuple[Passage, int] | None:
     return passages[i], found - starts[i]
 
 
+def _from_chair(places: list[tuple[Passage, int]]) -> bool:
+    """Whether all these places fall into the chair's own words: titles read aloud,
+    votes counted, breaks announced. Measured on three sessions: of 327,000 characters
+    of speeches three greeting lines were taken for the chair's."""
+    turns = [p.turn_at(offset) for p, offset in places]
+    return bool(turns) and all(t is not None and t.kind == "chair" for t in turns)
+
+
 @dataclass
 class _Named:
     """A stored claim and the place its speaker is read from."""
@@ -135,6 +148,7 @@ class ClaimWatch:
         confirm_effort: str | None = None,
         max_queue: int = MAX_QUEUE,
         dry: bool = False,
+        started_at: datetime | None = None,
     ) -> None:
         self._store_path = Path(store_path)
         self.ksinr = int(ksinr)
@@ -152,17 +166,23 @@ class ClaimWatch:
             claim_check.CONFIRM_EFFORT if confirm_effort is None else confirm_effort
         )
         self._dry = bool(dry)
+        #: Moment of second 0; every claim gets the clock time it was said at.
+        self._started_at = started_at or datetime.now().astimezone()
+        #: What earlier starts of the recorder have already spent and counted.
+        self._before: dict[str, Any] = {"windows": 0, "errors": 0, "usd": 0.0}
 
         self._lock = threading.Lock()
         self._cond = threading.Condition(self._lock)
         self._queue: collections.deque[dict[str, Any]] = collections.deque()
-        self._tail: collections.deque[str] = collections.deque(maxlen=2)
+        self._tail: collections.deque[str] = collections.deque(maxlen=CONTEXT_UTTERANCES)
         self._closing = False
         self._cost_start = float(llm.session_cost().get("usd") or 0.0)
         self._cost_warned = False
         #: Claims whose speaker may still change: the chair's thanks name the
         #: person only after the speech (``council/live_floor.py``).
         self._named: list[_Named] = []
+        #: Last utterance of the window before, if its sentence went on (worker thread only).
+        self._carried: Passage | None = None
         #: Set to a dict to keep every full check result by claim id (replays only).
         self.results: dict[int, dict[str, Any]] | None = None
 
@@ -178,6 +198,7 @@ class ClaimWatch:
             "errors": 0,
             "dropped_windows": 0,
             "renamed": 0,
+            "chair": 0,
         }
 
         self._thread = threading.Thread(
@@ -208,7 +229,6 @@ class ClaimWatch:
         try:
             passages = [p for p in passages or [] if p.text.strip()]
             texts = [p.text.strip() for p in passages]
-            window_text = "\n".join(texts)
             with self._cond:
                 if self._closing:
                     return
@@ -223,7 +243,6 @@ class ClaimWatch:
                     "t_to": float(t_to),
                     "enqueued_at": time.monotonic(),
                     "passages": passages,
-                    "text": window_text,
                     "context_before": context_before,
                     "item_number": item_number,
                 })
@@ -270,7 +289,8 @@ class ClaimWatch:
                 guards[guard] = guards.get(guard, 0) + 1
 
     def _spent_usd(self) -> float:
-        spent = max(0.0, float(llm.session_cost().get("usd") or 0.0) - self._cost_start)
+        spent = self._before["usd"] + max(
+            0.0, float(llm.session_cost().get("usd") or 0.0) - self._cost_start)
         with self._lock:
             self._stats["usd"] = round(spent, 6)
         return spent
@@ -299,6 +319,8 @@ class ClaimWatch:
 
         try:
             store = CouncilStore(self._store_path, einmal=True)
+            self._before = store.live_claim_run(self.ksinr) or self._before
+            self._save_run(store)
             seen_keys = store.live_claim_quote_keys(self.ksinr)
             briefs = item_brief.build_session(store, self.ksinr)
             last_brief_build = time.monotonic()
@@ -328,13 +350,33 @@ class ClaimWatch:
                         win.get("t_to", 0.0),
                     )
                     self._inc("errors")
+                if store is not None:
+                    self._save_run(store)
         finally:
             if store is not None:
                 self._rename(store)
+                self._save_run(store, finished=True)
                 try:
                     store.close()
                 except Exception:  # noqa: BLE001
                     log.exception("Session %s: failed to close ClaimWatch store", self.ksinr)
+
+    def _save_run(self, store: CouncilStore, finished: bool = False) -> None:
+        """Tell the page that the check is alive, and whether the cost cap stopped it."""
+        try:
+            stats = self.stats
+            store.save_live_claim_run(
+                self.ksinr,
+                started_at=self._started_at.isoformat(timespec="seconds"),
+                updated_at=datetime.now().astimezone().isoformat(timespec="seconds"),
+                windows=self._before["windows"] + stats["windows"],
+                errors=self._before["errors"] + stats["errors"],
+                usd=round(self._spent_usd(), 4),
+                capped=self._cost_warned,
+                finished=finished,
+            )
+        except Exception:  # noqa: BLE001 — a status line, not the check itself
+            log.exception("Session %s: state of the live fact check could not be stored", self.ksinr)
 
     def _refresh_briefs(
         self,
@@ -369,10 +411,18 @@ class ClaimWatch:
     ) -> tuple[dict[str, dict[str, Any]], float]:
         self._inc("windows")
         passages: list[Passage] = win.get("passages") or []
+        carried, self._carried = self._carried, None
+        if carried and passages and passages[0].seconds - carried.seconds <= CARRY_SECONDS:
+            passages = [carried, *passages]
+        else:
+            carried = None
         try:
-            text = str(win.get("text") or "").strip()
+            text = "\n".join(p.text.strip() for p in passages)
             norm_item = livetracker.norm_top(win.get("item_number"))
             if not norm_item or len(text) < MIN_WINDOW_CHARS:
+                return briefs, last_brief_build
+            if _from_chair([(p, offset) for p in passages for offset in (0, len(p.text))]):
+                self._inc("chair")
                 return briefs, last_brief_build
             self._inc("candidates")
 
@@ -402,12 +452,18 @@ class ClaimWatch:
             if self._cost_exceeded():
                 return briefs, last_brief_build
 
+            cut_off: list[str] = []
             claims = claim_check.detect(
                 text,
                 context_before=str(win.get("context_before") or ""),
                 item_title=item_title,
                 model=self._detect_model,
+                cut_off=cut_off,
             )
+            # The recognition puts full stops where somebody breathes. A sentence
+            # that goes on is read again together with its second half.
+            if any(p and p[0] is passages[-1] for p in (locate(q, passages) for q in cut_off)):
+                self._carried = passages[-1]
             self._inc("detect_calls")
             self._spent_usd()
             if not claims:
@@ -417,6 +473,11 @@ class ClaimWatch:
             for claim in claims:
                 qk = live_claim_quote_key(claim.get("quote"))
                 if not qk or qk in seen_keys:
+                    continue
+                if carried and _find_quote_offset(claim["quote"], carried.text) is not None:
+                    continue  # stood in the last window already, complete or not
+                place = locate(claim["quote"], passages)
+                if place and _from_chair([place]):
                     continue
                 seen_keys.add(qk)
                 fresh_claims.append(claim)
@@ -444,8 +505,9 @@ class ClaimWatch:
                 return enriched, res, verdict_ms
 
             with ThreadPoolExecutor(max_workers=min(CHECK_WORKERS, len(fresh_claims))) as pool:
-                futures = [pool.submit(_check_one, c) for c in fresh_claims]
-                for fut in futures:
+                # Whatever is ready first is stored first: a correction never waits
+                # for a slower check from the same window.
+                for fut in as_completed([pool.submit(_check_one, c) for c in fresh_claims]):
                     try:
                         claim, res, verdict_ms = fut.result()
                     except Exception:  # noqa: BLE001
@@ -459,8 +521,10 @@ class ClaimWatch:
                     place = locate(claim["quote"], passages)
                     turn = place[0].turn_at(place[1]) if place else None
                     speaker = turn.speaker if turn else None
+                    at = float(place[0].seconds if place else win.get("t_from") or 0)
                     row = {
-                        "at_seconds": int(place[0].seconds if place else win.get("t_from") or 0),
+                        "at_seconds": int(at),
+                        "said_at": (self._started_at + timedelta(seconds=at)).isoformat(timespec="seconds"),
                         "item_number": norm_item,
                         "speaker": speaker,
                         "party": turn.party if turn else None,

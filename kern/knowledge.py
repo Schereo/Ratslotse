@@ -679,6 +679,7 @@ PAGES: dict[str, PageKnowledge] = dict([
 #: des angeklickten Elements mitwandern.
 OHNE_ERKLAERUNG: dict[str, str] = {
     "/admin": "Auf der Seite stehen fremde Konten und ihre Adressen.",
+    "/admin/faktencheck": "Nur für Admins; die Urteile nennen Personen und sind noch von niemandem gelesen.",
     "/account": "Auf der Seite stehen die eigene Adresse und Kontodaten.",
     "/notizen": "Auf der Seite stehen die eigenen Notizen, die nur das Konto lesen kann.",
 }
