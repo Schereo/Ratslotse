@@ -324,11 +324,19 @@ class Tools:
             from council import embeddings as emb_mod
             emb = emb_mod
         self.emb = emb
+        #: What the last search found: decisions best first, known ones
+        #: included; press releases as listed, newest first.
+        self.decisions_found: list[dict] = []
+        self.press_listed: list[dict] = []
 
-    def search_decisions(self, question: str = "", terms: str = "", **_: Any) -> tuple[str, str]:
+    def _find_decisions(self, question: str, terms: str) -> list[dict]:
+        """The decisions of one search, best first."""
         hits = self.emb.hybrid_search(self.store, question or self.question, terms or question,
                                       top_k=8, pool=30)
-        rows = self.store.get_decisions_by_ids([did for did, _s in hits])
+        return self.store.get_decisions_by_ids([did for did, _s in hits])
+
+    def search_decisions(self, question: str = "", terms: str = "", **_: Any) -> tuple[str, str]:
+        rows = self.decisions_found = self._find_decisions(question, terms)
         bekannt = len(rows)
         neu = _add(self.pool, "decisions", rows, self.pool.candidates)
         bekannt -= len(neu)
@@ -413,7 +421,7 @@ class Tools:
         have = {p["id"] for p in self.pool.press}
         rows = [p for p in self.store.presse_by_ids(list(dict.fromkeys(ids))) if p["id"] not in have]
         rows.sort(key=lambda p: str(p.get("date") or ""), reverse=True)
-        rows = rows[:14]
+        rows = self.press_listed = rows[:14]
         if not rows:
             return ("Keine weiteren Pressemitteilungen dazu.", "nichts Neues gefunden")
         # Nur die Liste: Zu großen Themen gibt es Dutzende Meldungen, und

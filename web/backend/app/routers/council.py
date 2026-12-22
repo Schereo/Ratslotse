@@ -7170,8 +7170,15 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # Nicht bei Sitzungsfragen (die Sitzung ist aufgelöst, nicht
             # gesucht), nicht beim reinen „zuletzt an Ort X“ (chronologisch)
             # und nicht beim Vereinfachen (schreibt die vorige Antwort um).
-            if (features.an("nachrecherche") and not latest_place and typ != "session"
-                    and not einfach and mode == "semantisch"):
+            # Auch nicht, wenn das Nachschlagen folgt: Dann hält das
+            # Antwort-Modell selbst die Frage gegen die Treffer, mit mehr
+            # Material und mehr Werkzeugen. Beides zusammen kostete vor jeder
+            # Antwort gut 2,5 s (22.12.2026).
+            ausserhalb_hinweis = qa.ausserhalb_block(q, q_suche)
+            nachschlagen_an = qa_agent.active(simplify=einfach, latest_place=latest_place,
+                                              outside=bool(ausserhalb_hinweis))
+            if (features.an("nachrecherche") and not nachschlagen_an and not latest_place
+                    and typ != "session" and not einfach and mode == "semantisch"):
                 yield _sse(trail.start("search", "Treffer auf Lücken prüfen"))
                 t_nach = time.perf_counter()
                 anfragen = qa.nachrecherche_anfragen(q_suche, candidates)
@@ -7936,9 +7943,6 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                              "steckbriefe": steckbrief_karte})
 
             yield quellen_rahmen()
-            ausserhalb_hinweis = qa.ausserhalb_block(q, q_suche)
-            nachschlagen_an = qa_agent.active(simplify=einfach, latest_place=latest_place,
-                                              outside=bool(ausserhalb_hinweis))
             if not nachschlagen_an:   # sonst meldet die Schleife ihre Schritte selbst
                 yield _sse(trail.start("answer", "Antwort schreiben"))
             # Eine Haushaltsfrage ohne passenden Beschluss ist KEIN Leerlauf: Die

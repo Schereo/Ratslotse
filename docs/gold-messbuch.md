@@ -1758,3 +1758,70 @@ Aufrufe.
 
 Rund 1,29 $ über den lokalen Key: zwei volle Läufe 0,76 $, der Rest Piloten,
 die Teilmenge und Proben von Hand.
+
+## Nachschlagen, schneller (22.12.2026)
+
+Tims Frage: Lässt sich die Wartezeit noch verkürzen? Gemessen direkt auf dev,
+ohne Sprachmodell: Fast die ganze Zeit der Werkzeuge ist der Reranker, rund
+28 ms je Textpaar.
+
+| Schritt auf dem Server | Zeit |
+|---|---:|
+| Hauptsuche (104 Paare) | 3,1 s |
+| alte Lückenprüfung (`nachrecherche`): Modellaufruf 2,0 s + Nachsuche 0,6 s | 2,6 s |
+| `search_speeches` (150 Paare) | 4,3 s |
+| `search_decisions` (64 Paare) | 1,9 s |
+| `search_press` (30 Paare) | 0,7 s |
+| Lesen, neue Vorlagen, Haushalt | unter 0,2 s |
+| eine Runde des Antwort-Modells | 1,3 s |
+
+### Was geändert ist
+
+- **Die alte Lückenprüfung entfällt**, wenn das Nachschlagen folgt. Belege vor
+  dem Nachschlagen 80 / 83 von 150 statt 83 / 87, danach 101 / 101 statt
+  101 / 104.
+- **Die Suchen geben mit, was als Nächstes gelesen würde**, und sparen damit
+  eine Runde: den nächsten Beschluss mit einer Stelle aus der Vorlage, die
+  erste neue Vorlage ganz, bis zu zwei Pressemitteilungen.
+- **Nach 15 statt 40 s** beginnt kein neuer Aufruf mehr.
+
+Der Reranker bekommt weiter alle Paare: Mit 75 statt 150 Reden bleiben 73 %
+der acht ausgewählten, mit einem Pool von 20 statt 30 Beschlüssen 76 %.
+
+### Ergebnis
+
+| Weg | bestanden | Abdeckung | Kernfakten | Verstöße | bis zum ersten Wort* |
+|---|---:|---:|---:|---:|---:|
+| Nachschlagen bisher | 64 / 67 von 85 | 66 / 67 % | 82 / 80 % | 0 / 1 | 5,3 s · 12,8 s |
+| erste schnelle Fassung | 62 | 64 % | 76 % | 3 | – |
+| schnelle Fassung (zwei Läufe) | 65 / 61 | 68 / 63 % | 82 / 76 % | 1 / 0 | 2,9 s · 8,7 s |
+
+\* Median und langsamstes Zehntel für Lückenprüfung und Nachschlagen,
+gerechnet aus den Aufrufen der Läufe und den Zeiten oben. Analyse und
+Hauptsuche kommen dazu. Die Zeiten der Läufe selbst taugen nicht zum
+Vergleich, das Notebook war verschieden stark belastet.
+
+„Bisher“ enthält für die 27 Fälle mit neuen Vorlagen die Nachmessung mit
+Stand. Gepaart liegt kein Maß über der Streuung (Kernfakten −1,8 Punkte bei
+Schwelle 5,9; Abdeckung −1,0 bei 4,8). Gegen den Weg ohne Nachschlagen bleibt
+das Urteil **annehmen**. Eine kleine Einbuße schließt die Messung nicht aus.
+
+### Was die erste Fassung lehrte
+
+- Sie gab den besten **neuen** Treffer mit. Zum Sperrmüll stand der Bericht von
+  2026 schon mit Titel im Prompt, also bekam das Modell einen Beschluss von
+  2011 im Wortlaut und folgte ihm. Jetzt zählt der beste aller Treffer.
+- „Auf jede Runde wartet ein Mensch“ in der Regel hielt das Modell vom
+  Nachsehen ab. Der Satz ist wieder heraus.
+- Pressemitteilungen allein nach dem Reranker mitzugeben brachte einen
+  Altglascontainer zum Drogenkonsumraum — und als Quelle unter die Antwort.
+  Jetzt muss der Titel die Suchwörter tragen.
+- „Informationen zur Verpackungssteuer“ stand hinter acht Satzungen über andere
+  Steuern. Beschlüsse, deren Titel die Suche nennt, gehen jetzt vor.
+
+### Was offen bleibt
+
+- `bewohnerparken-haarenesch-folge-kosten` und
+  `dokument-geschaeftsordnung-rat-klein` fielen in beiden Läufen durch und
+  bestanden vorher in beiden.
+- Kosten: 1,3 $ über den lokalen Key, davon 0,97 $ für drei volle Läufe.
