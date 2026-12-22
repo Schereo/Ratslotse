@@ -1,6 +1,8 @@
 """Focused offline tests for live claim-check guards and page-offset lookup."""
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 
 from council import claim_check, item_brief
@@ -519,3 +521,45 @@ def test_cent_amounts_match_euro_in_number_guards():
     res_agree = claim_check.apply_guards(claim1, ans_agree, brief)
     assert res_agree["verdict"] == "not_found"
     assert res_agree["guard"] == "numbers_agree"
+
+
+def test_a_quote_counts_for_the_document_it_really_stands_in():
+    """The checker quotes word for word but names the neighbouring document."""
+    row = "Gebühr je Meter Quadratwurzel\t4,46%\t4,22 €\t4,04 €"
+    documents = [
+        {"document_id": 1, "scope": "item", "text": "Beschlussvorschlag: Die Satzung wird beschlossen."},
+        {"document_id": 2, "scope": "predecessor", "text": f"Übersicht 2026\n{row}"},
+        {"document_id": 3, "scope": "referenced", "text": f"Übersicht 2027\n{row}"},
+    ]
+    claim = {"statement": "Die Straßenreinigung steigt um 9 Prozent.", "kind": "share"}
+    answer = {"verdict": "differs", "document_id": 1, "quotes": [row], "note": ""}
+    assert claim_check.apply_guards(claim, answer, {"documents": documents})["source"]["document_id"] == 3
+    # Last year's line is another year's fact: it must not step in.
+    without = claim_check.apply_guards(claim, answer, {"documents": documents[:2]})
+    assert (without["verdict"], without["guard"]) == ("not_found", "quote")
+
+
+def test_differs_needs_the_majority_and_an_outage_is_visible(monkeypatch):
+    """No correction without a second opinion — and no silent loss of all of them."""
+    brief = _sample_brief()
+    claim = {"quote": "x", "statement": "Die Grundgebühr beträgt 85 Euro.", "kind": "amount"}
+    verdict = '{"verdict":"differs","document_id":316035,"quotes":["Die Grundgebühr beträgt 75,00 €."],"note":"75 Euro."}'
+    yes = '{"grund":"","satz_vollstaendig":true,"gleicher_gegenstand":true,"gleicher_bezug":true,"werte_verschieden":true}'
+    no = yes.replace('"gleicher_bezug":true', '"gleicher_bezug":false')
+
+    def run(votes: list[str | None]) -> dict:
+        left = list(votes)
+
+        def fake(*, _feature: str, **_: object) -> SimpleNamespace:
+            content = verdict if _feature == "live_claim_check" else left.pop()
+            if content is None:
+                raise TimeoutError("provider down")
+            return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=content))])
+
+        monkeypatch.setattr(claim_check.llm, "chat_complete", fake)
+        return claim_check.check(claim, brief)
+
+    assert run([yes, yes, no])["verdict"] == "differs"
+    assert run([yes, no, no])["guard"] == "not_same_fact"
+    assert run([yes, None, None])["verdict"] == "not_found"
+    assert run([None, None, None])["guard"] == "confirm_failed"

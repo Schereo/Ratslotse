@@ -1,159 +1,59 @@
 {
-  "_comment": "Hand-labelled pairs for evaluating confirm_differs (copied from modelltest/confirm.json). should_keep: true = real contradiction that must survive confirmation, false = not a real contradiction (incomplete sentence, different item/period/unit, or rounding). Do not change labels.",
+  "_comment": "Hand-labelled pairs for eval/run_live_claims.py --confirm. should_keep: true = real contradiction that must survive confirmation, false = not a real contradiction (incomplete sentence, different item/period/unit, or rounding). Do not change labels. Cases with a document_id point at a real passage: the harness adds the document title, table header and surroundings, exactly like claim_check.check. Added 22.12.2026, when every planted error that got lost was lost at gleicher_bezug because the year stood outside the cited line.",
   "cases": [
-    {
-      "origin": "echt",
-      "should_keep": false,
-      "transcript": "War es im Vorjahr ein moderater... Euro pro Monat kommen für 2027 weitere 13 Euro dazu.",
-      "statement": "Für das Jahr 2027 kommen monatlich weitere 13 Euro an Gebühren hinzu.",
-      "passage": "Für einen Haushalt mit je einer 60-Liter-Tonne für Rest- und Bioabfall steigt die Jahresgebühr nach dem Entwurf von 145,40 Euro im Jahr 2025 auf 190,20 Euro im Jahr 2027."
-    },
-    {
-      "origin": "echt",
-      "should_keep": false,
-      "transcript": "Ein ganz, ganz großer Anteil von über 3,5 Millionen ist die Anlieferung bei den Wertstoffhöfen.",
-      "statement": "Ein ganz großer Anteil von über 3,5 Millionen ist die Anlieferung bei den Wertstoffhöfen.",
-      "passage": "Wertstoffannahmestellen (Verrechnung mit dem Kostenträger Abfallsammlung) 3.389.100 €"
-    },
-    {
-      "origin": "echt",
-      "should_keep": false,
-      "transcript": "Die Grundgebühr steigt in zwei Jahren dann mit der letzten Erhöhung von 50 auf 75 Euro, also um die Hälfte.",
-      "statement": "Die Grundgebühr steigt in zwei Jahren von 50 auf 75 Euro.",
-      "passage": "Es wird daher vorgeschlagen die Grundgebühr von 62,00 Euro/a auf 75,00 Euro/a (+ 20,97 %) zu erhöhen."
-    },
-    {
-      "origin": "echt",
-      "should_keep": false,
-      "transcript": "Ein ganz normaler Haushalt zahlt rund 21 Prozent mehr.",
-      "statement": "Ein ganz normaler Haushalt zahlt rund 21 Prozent mehr.",
-      "passage": "Das sind 30,81 Prozent in zwei Schritten innerhalb von 12 Monaten."
-    },
-    {
-      "origin": "echt",
-      "should_keep": false,
-      "transcript": "dass wir hier über mindestens 700 Obdachlose sprechen.",
-      "statement": "Es geht um mindestens 700 Obdachlose.",
-      "passage": "rund 600 Personen geben den Tagesaufenthalt der Diakonie als Meldeadresse an"
-    },
-    {
-      "origin": "echt",
-      "should_keep": false,
-      "transcript": "Die stellen wir doch zur Verfügung, sind weit oder ungefähr 120 Plätze.",
-      "statement": "Wir stellen ungefähr 120 Plätze in Unterkünften zur Verfügung.",
-      "passage": "44 Schlafplätze für obdachlose Einzelpersonen"
-    },
-    {
-      "origin": "gebaut",
-      "should_keep": false,
-      "transcript": "Bei der 80-Liter-Tonne zahlt man künftig 133,60 Euro.",
-      "statement": "Die 80-Liter-Tonne kostet künftig 133,60 Euro.",
-      "passage": "60 Liter 100,20 €"
-    },
-    {
-      "origin": "gebaut",
-      "should_keep": false,
-      "transcript": "Das macht für die 60-Liter-Tonne ungefähr 8 Euro im Monat.",
-      "statement": "Die 60-Liter-Tonne kostet ungefähr 8 Euro im Monat.",
-      "passage": "60 Liter: Jahresgebühr 2027 100,20 €"
-    },
-    {
-      "origin": "gebaut",
-      "should_keep": false,
-      "transcript": "Die Straßenreinigung wird um gut 4 Prozent teurer.",
-      "statement": "Die Straßenreinigung wird um gut 4 Prozent teurer.",
-      "passage": "den Gebührensatz von 4,04 Euro auf 4,22 Euro (+ 4,46 %) festzusetzen"
-    },
-    {
-      "origin": "gebaut",
-      "should_keep": false,
-      "transcript": "2016 lag der Literpreis noch bei 1,64 Euro.",
-      "statement": "Der Literpreis lag 2016 bei 1,64 Euro.",
-      "passage": "die allgemeine Litergebühr von 1,34 Euro auf 1,67 Euro zu erhöhen"
-    },
-    {
-      "origin": "gebaut",
-      "should_keep": false,
-      "transcript": "Wir geben dafür 30 Millionen aus, das ist",
-      "statement": "Der Abfallwirtschaftsbetrieb gibt 30 Millionen Euro aus.",
-      "passage": "2027 werden Gesamterträge in Höhe von circa 30,0 Mio. Euro erwartet"
-    },
-    {
-      "origin": "gebaut",
-      "should_keep": false,
-      "transcript": "Der Ausschuss hat das mit fünf Gegenstimmen beschlossen.",
-      "statement": "Der Ausschuss hat den Antrag mit fünf Gegenstimmen beschlossen.",
-      "passage": "Rat: mehrheitlich bei 12 Gegenstimmen beschlossen"
-    },
-    {
-      "origin": "gebaut",
-      "should_keep": true,
-      "transcript": "Der Literpreis beim Restmüll steigt von 1,34 Euro auf 1,87 Euro.",
-      "statement": "Der Literpreis beim Restmüll steigt von 1,34 Euro auf 1,87 Euro.",
-      "passage": "Es wird vorgeschlagen, die allgemeine Litergebühr von 1,34 Euro auf 1,67 Euro (+ 24,63 %) zu erhöhen."
-    },
-    {
-      "origin": "gebaut",
-      "should_keep": true,
-      "transcript": "Sperrmüll abholen kostet nächstes Jahr 35 Euro pro Abfuhr.",
-      "statement": "Die Sperrmüllabfuhr kostet 2027 35 Euro je Abfuhr.",
-      "passage": "Die Gebühr für das Abholen von Sperrmüll beträgt je Abfuhr 25,00 €. (Tarifsatzung 2027)"
-    },
-    {
-      "origin": "gebaut",
-      "should_keep": true,
-      "transcript": "Die Gebühr für die Straßenreinigung steigt 2027 um fast 9 Prozent.",
-      "statement": "Der Gebührensatz der Straßenreinigung steigt 2027 um fast 9 Prozent.",
-      "passage": "Im Bereich der Straßenreinigung wird vorgeschlagen, den Gebührensatz 2027 von 4,04 Euro auf 4,22 Euro (+ 4,46 %) festzusetzen."
-    },
-    {
-      "origin": "gebaut",
-      "should_keep": true,
-      "transcript": "Die Grundgebühr liegt 2027 dann bei 85 Euro im Jahr.",
-      "statement": "Die jährliche Grundgebühr beträgt 2027 85 Euro.",
-      "passage": "Es wird daher vorgeschlagen die Grundgebühr für 2027 von 62,00 Euro/a auf 75,00 Euro/a zu erhöhen."
-    },
-    {
-      "origin": "gebaut",
-      "should_keep": true,
-      "transcript": "Für die 60-Liter-Tonne zahlt man 2027 im Jahr 120 Euro.",
-      "statement": "Die 60-Liter-Restabfalltonne kostet 2027 120 Euro im Jahr.",
-      "passage": "Restabfallbehälter 60 Liter: Jahresgebühr 2027 100,20 €, 2026 80,40 €"
-    },
-    {
-      "origin": "gebaut",
-      "should_keep": true,
-      "transcript": "Der Jugendhilfeausschuss hat 12 stimmberechtigte Mitglieder.",
-      "statement": "Der Jugendhilfeausschuss hat 12 stimmberechtigte Mitglieder.",
-      "passage": "Für die Dauer der Wahlperiode 2026-2031 gehören dem Jugendhilfeausschuss 15 stimmberechtigte Mitglieder an."
-    },
-    {
-      "origin": "gebaut",
-      "should_keep": true,
-      "transcript": "Der Wirtschaftsplan des AWB rechnet für 2027 mit 40 Millionen Euro Erträgen.",
-      "statement": "Der Wirtschaftsplan des Abfallwirtschaftsbetriebs rechnet für 2027 mit 40 Millionen Euro Erträgen.",
-      "passage": "2027 werden Gesamterträge in Höhe von circa 30,0 Mio. Euro erwartet (Wirtschaftsplan 2027 des Abfallwirtschaftsbetriebs)"
-    },
-    {
-      "origin": "gebaut",
-      "should_keep": true,
-      "transcript": "Der Rat hat den Aktionsplan im September einstimmig abgelehnt.",
-      "statement": "Der Rat hat den Aktionsplan im September 2026 einstimmig abgelehnt.",
-      "passage": "Rat, 28.09.2026: Fortschreibung des kommunalen Aktionsplans gegen Gewalt an Frauen – einstimmig beschlossen"
-    },
-    {
-      "origin": "gebaut",
-      "should_keep": true,
-      "transcript": "Die Koordinierungsstelle Gewaltschutz gibt es erst seit 2024.",
-      "statement": "Die Koordinierungsstelle Gewaltschutz gibt es erst seit 2024.",
-      "passage": "Im Jahr 2021 wurde eine volle Personalstelle, die Koordinierungsstelle Gewaltschutz, im Gleichstellungsbüro geschaffen."
-    },
-    {
-      "origin": "gebaut",
-      "should_keep": true,
-      "transcript": "Pro Person und Monat dürfen 100 Euro bar abgehoben werden.",
-      "statement": "In Niedersachsen dürfen mit der Bezahlkarte 100 Euro pro Person und Monat bar abgehoben werden.",
-      "passage": "In Niedersachsen gilt für die Bezahlkarte einheitlich eine Barabhebung von höchstens 50 Euro pro Person und Monat."
-    }
+    {"origin": "echt", "should_keep": false, "transcript": "War es im Vorjahr ein moderater... Euro pro Monat kommen für 2027 weitere 13 Euro dazu.", "statement": "Für das Jahr 2027 kommen monatlich weitere 13 Euro an Gebühren hinzu.", "passage": "Für einen Haushalt mit je einer 60-Liter-Tonne für Rest- und Bioabfall steigt die Jahresgebühr nach dem Entwurf von 145,40 Euro im Jahr 2025 auf 190,20 Euro im Jahr 2027."},
+    {"origin": "echt", "should_keep": false, "transcript": "Ein ganz, ganz großer Anteil von über 3,5 Millionen ist die Anlieferung bei den Wertstoffhöfen.", "statement": "Ein ganz großer Anteil von über 3,5 Millionen ist die Anlieferung bei den Wertstoffhöfen.", "passage": "Wertstoffannahmestellen (Verrechnung mit dem Kostenträger Abfallsammlung) 3.389.100 €"},
+    {"origin": "echt", "should_keep": false, "transcript": "Die Grundgebühr steigt in zwei Jahren dann mit der letzten Erhöhung von 50 auf 75 Euro, also um die Hälfte.", "statement": "Die Grundgebühr steigt in zwei Jahren von 50 auf 75 Euro.", "passage": "Es wird daher vorgeschlagen die Grundgebühr von 62,00 Euro/a auf 75,00 Euro/a (+ 20,97 %) zu erhöhen."},
+    {"origin": "echt", "should_keep": false, "transcript": "Ein ganz normaler Haushalt zahlt rund 21 Prozent mehr.", "statement": "Ein ganz normaler Haushalt zahlt rund 21 Prozent mehr.", "passage": "Das sind 30,81 Prozent in zwei Schritten innerhalb von 12 Monaten."},
+    {"origin": "echt", "should_keep": false, "transcript": "dass wir hier über mindestens 700 Obdachlose sprechen.", "statement": "Es geht um mindestens 700 Obdachlose.", "passage": "rund 600 Personen geben den Tagesaufenthalt der Diakonie als Meldeadresse an"},
+    {"origin": "echt", "should_keep": false, "transcript": "Die stellen wir doch zur Verfügung, sind weit oder ungefähr 120 Plätze.", "statement": "Wir stellen ungefähr 120 Plätze in Unterkünften zur Verfügung.", "passage": "44 Schlafplätze für obdachlose Einzelpersonen"},
+    {"origin": "gebaut", "should_keep": false, "transcript": "Bei der 80-Liter-Tonne zahlt man künftig 133,60 Euro.", "statement": "Die 80-Liter-Tonne kostet künftig 133,60 Euro.", "passage": "60 Liter 100,20 €"},
+    {"origin": "gebaut", "should_keep": false, "transcript": "Das macht für die 60-Liter-Tonne ungefähr 8 Euro im Monat.", "statement": "Die 60-Liter-Tonne kostet ungefähr 8 Euro im Monat.", "passage": "60 Liter: Jahresgebühr 2027 100,20 €"},
+    {"origin": "gebaut", "should_keep": false, "transcript": "Die Straßenreinigung wird um gut 4 Prozent teurer.", "statement": "Die Straßenreinigung wird um gut 4 Prozent teurer.", "passage": "den Gebührensatz von 4,04 Euro auf 4,22 Euro (+ 4,46 %) festzusetzen"},
+    {"origin": "gebaut", "should_keep": false, "transcript": "2016 lag der Literpreis noch bei 1,64 Euro.", "statement": "Der Literpreis lag 2016 bei 1,64 Euro.", "passage": "die allgemeine Litergebühr von 1,34 Euro auf 1,67 Euro zu erhöhen"},
+    {"origin": "gebaut", "should_keep": false, "transcript": "Wir geben dafür 30 Millionen aus, das ist", "statement": "Der Abfallwirtschaftsbetrieb gibt 30 Millionen Euro aus.", "passage": "2027 werden Gesamterträge in Höhe von circa 30,0 Mio. Euro erwartet"},
+    {"origin": "gebaut", "should_keep": false, "transcript": "Der Ausschuss hat das mit fünf Gegenstimmen beschlossen.", "statement": "Der Ausschuss hat den Antrag mit fünf Gegenstimmen beschlossen.", "passage": "Rat: mehrheitlich bei 12 Gegenstimmen beschlossen"},
+    {"origin": "gebaut", "should_keep": true, "transcript": "Der Literpreis beim Restmüll steigt von 1,34 Euro auf 1,87 Euro.", "statement": "Der Literpreis beim Restmüll steigt von 1,34 Euro auf 1,87 Euro.", "passage": "Es wird vorgeschlagen, die allgemeine Litergebühr von 1,34 Euro auf 1,67 Euro (+ 24,63 %) zu erhöhen."},
+    {"origin": "gebaut", "should_keep": true, "transcript": "Sperrmüll abholen kostet nächstes Jahr 35 Euro pro Abfuhr.", "statement": "Die Sperrmüllabfuhr kostet 2027 35 Euro je Abfuhr.", "passage": "Die Gebühr für das Abholen von Sperrmüll beträgt je Abfuhr 25,00 €. (Tarifsatzung 2027)"},
+    {"origin": "gebaut", "should_keep": true, "transcript": "Die Gebühr für die Straßenreinigung steigt 2027 um fast 9 Prozent.", "statement": "Der Gebührensatz der Straßenreinigung steigt 2027 um fast 9 Prozent.", "passage": "Im Bereich der Straßenreinigung wird vorgeschlagen, den Gebührensatz 2027 von 4,04 Euro auf 4,22 Euro (+ 4,46 %) festzusetzen."},
+    {"origin": "gebaut", "should_keep": true, "transcript": "Die Grundgebühr liegt 2027 dann bei 85 Euro im Jahr.", "statement": "Die jährliche Grundgebühr beträgt 2027 85 Euro.", "passage": "Es wird daher vorgeschlagen die Grundgebühr für 2027 von 62,00 Euro/a auf 75,00 Euro/a zu erhöhen."},
+    {"origin": "gebaut", "should_keep": true, "transcript": "Für die 60-Liter-Tonne zahlt man 2027 im Jahr 120 Euro.", "statement": "Die 60-Liter-Restabfalltonne kostet 2027 120 Euro im Jahr.", "passage": "Restabfallbehälter 60 Liter: Jahresgebühr 2027 100,20 €, 2026 80,40 €"},
+    {"origin": "gebaut", "should_keep": true, "transcript": "Der Jugendhilfeausschuss hat 12 stimmberechtigte Mitglieder.", "statement": "Der Jugendhilfeausschuss hat 12 stimmberechtigte Mitglieder.", "passage": "Für die Dauer der Wahlperiode 2026-2031 gehören dem Jugendhilfeausschuss 15 stimmberechtigte Mitglieder an."},
+    {"origin": "gebaut", "should_keep": true, "transcript": "Der Wirtschaftsplan des AWB rechnet für 2027 mit 40 Millionen Euro Erträgen.", "statement": "Der Wirtschaftsplan des Abfallwirtschaftsbetriebs rechnet für 2027 mit 40 Millionen Euro Erträgen.", "passage": "2027 werden Gesamterträge in Höhe von circa 30,0 Mio. Euro erwartet (Wirtschaftsplan 2027 des Abfallwirtschaftsbetriebs)"},
+    {"origin": "gebaut", "should_keep": true, "transcript": "Der Rat hat den Aktionsplan im September einstimmig abgelehnt.", "statement": "Der Rat hat den Aktionsplan im September 2026 einstimmig abgelehnt.", "passage": "Rat, 28.09.2026: Fortschreibung des kommunalen Aktionsplans gegen Gewalt an Frauen – einstimmig beschlossen"},
+    {"origin": "gebaut", "should_keep": true, "transcript": "Die Koordinierungsstelle Gewaltschutz gibt es erst seit 2024.", "statement": "Die Koordinierungsstelle Gewaltschutz gibt es erst seit 2024.", "passage": "Im Jahr 2021 wurde eine volle Personalstelle, die Koordinierungsstelle Gewaltschutz, im Gleichstellungsbüro geschaffen."},
+    {"origin": "gebaut", "should_keep": true, "transcript": "Pro Person und Monat dürfen 100 Euro bar abgehoben werden.", "statement": "In Niedersachsen dürfen mit der Bezahlkarte 100 Euro pro Person und Monat bar abgehoben werden.", "passage": "In Niedersachsen gilt für die Bezahlkarte einheitlich eine Barabhebung von höchstens 50 Euro pro Person und Monat."},
+    {"origin": "stelle", "ksinr": 4712, "item": "8.2", "document_id": 316048, "should_keep": true, "transcript": "Der Gebührensatz für die Straßenreinigung steigt 2027 um fast 9 Prozent.", "statement": "Der Gebührensatz für die Straßenreinigung steigt 2027 um fast 9 Prozent.", "passage": "den Gebührensatz von 4,04 Euro auf 4,22 Euro (+ 4,46", "note": "Year only in the subject line."},
+    {"origin": "stelle", "ksinr": 4712, "item": "8.2", "document_id": 316027, "should_keep": true, "transcript": "Die Grundgebühr lag 2025 noch bei 40 Euro im Jahr.", "statement": "Die Grundgebühr lag 2025 noch bei 40 Euro im Jahr.", "passage": "AS\tGrundgebühr\t20,97%\t75,00 €\t62,00 €\t50,00 €", "note": "50 € in the 2025 column."},
+    {"origin": "stelle", "ksinr": 4712, "item": "8.2", "document_id": 316027, "should_keep": true, "transcript": "Die 80-Liter-Restmülltonne kostet 2027 im Jahr 150 Euro.", "statement": "Die 80-Liter-Restmülltonne kostet 2027 im Jahr 150 Euro.", "passage": "| 80 Liter | 133,60 €", "note": "Year in the table header."},
+    {"origin": "stelle", "ksinr": 4712, "item": "8.2", "document_id": 316048, "should_keep": true, "transcript": "Die Grundgebühr soll nächstes Jahr auf 85 Euro steigen.", "statement": "Die Grundgebühr soll nächstes Jahr auf 85 Euro steigen.", "passage": "die Grundgebühr von 62,00 Euro/a auf 75,00 Euro/a", "note": "75, not 85."},
+    {"origin": "stelle", "ksinr": 4712, "item": "8.2", "document_id": 316048, "should_keep": false, "transcript": "Im Jahr 2016 lag der Literpreis bei 1,64 Euro.", "statement": "Im Jahr 2016 lag der Literpreis bei 1,64 Euro.", "passage": "die allgemeine Litergebühr von 1,34 Euro auf 1,67 Euro", "note": "Other year; true (fee overview)."},
+    {"origin": "stelle", "ksinr": 4712, "item": "8.2", "document_id": 316048, "should_keep": false, "transcript": "Die Straßenreinigung ist 2026 um acht Prozent teurer geworden.", "statement": "Die Straßenreinigung ist 2026 um acht Prozent teurer geworden.", "passage": "(+ 4,46", "note": "Other year; true: 3.74 to 4.04 €."},
+    {"origin": "stelle", "ksinr": 4712, "item": "8.2", "document_id": 316048, "should_keep": false, "transcript": "Die Grundgebühr steigt in zwei Jahren um die Hälfte.", "statement": "Die Grundgebühr steigt in zwei Jahren um die Hälfte.", "passage": "die Grundgebühr von 62,00 Euro/a auf 75,00 Euro/a", "note": "Two years against one; true: 50 to 75 €."},
+    {"origin": "stelle", "ksinr": 4712, "item": "8.2", "document_id": 316048, "should_keep": false, "transcript": "Die Grundgebühr sind dann 6,25 Euro im Monat.", "statement": "Die Grundgebühr sind dann 6,25 Euro im Monat.", "passage": "die Grundgebühr von 62,00 Euro/a auf 75,00 Euro/a", "note": "Same value per month."},
+    {"origin": "stelle", "ksinr": 4712, "item": "8.2", "document_id": 316027, "should_keep": false, "transcript": "Die 60-Liter-Tonne kostet dieses Jahr noch 80,40 Euro.", "statement": "Die 60-Liter-Tonne kostet dieses Jahr noch 80,40 Euro.", "passage": "| 60 Liter | 100,20 €", "note": "2026 column says 80.40 €."},
+    {"origin": "stelle", "ksinr": 4712, "item": "8.2", "document_id": 316027, "should_keep": false, "transcript": "Ein Haushalt mit Restmüll und Biotonne zahlt dann 190,20 Euro.", "statement": "Ein Haushalt mit Restmüll und Biotonne zahlt dann 190,20 Euro.", "passage": "| 60 Liter | 100,20 €", "note": "Two bins against one."},
+    {"origin": "stelle", "ksinr": 4712, "item": "8.2", "document_id": 316048, "should_keep": false, "transcript": "Die Anlieferung in Neuenwege wird um gut 19 Prozent teurer.", "statement": "Die Anlieferung in Neuenwege wird um gut 19 Prozent teurer.", "passage": "(+ 24,63 %)", "note": "Another fee."},
+    {"origin": "stelle", "ksinr": 4715, "item": "11.1", "document_id": 316854, "should_keep": true, "transcript": "Die Stadt fördert die 25-Meter-Bahn für die Sportvereine künftig mit 40 Euro je Bahnstunde.", "statement": "Die Stadt fördert die 25-Meter-Bahn für die Sportvereine künftig mit 40 Euro je Bahnstunde.", "passage": "25 m-Bahn mit 50,00 €", "note": "50 € for clubs."},
+    {"origin": "stelle", "ksinr": 4715, "item": "11.1", "document_id": 316854, "should_keep": true, "transcript": "Bis Ende April zahlen die Vereine drei Euro Eigenanteil pro Bahnstunde.", "statement": "Bis Ende April zahlen die Vereine drei Euro Eigenanteil pro Bahnstunde.", "passage": "für Oldenburger Sportvereine 1,00 Euro pro Bahnstunde", "note": "1 €, not 3 €."},
+    {"origin": "stelle", "ksinr": 4715, "item": "11.1", "document_id": 316854, "should_keep": false, "transcript": "Für die Landesstützpunkte gibt es 44 Euro je Bahnstunde für die 25-Meter-Bahn.", "statement": "Für die Landesstützpunkte gibt es 44 Euro je Bahnstunde für die 25-Meter-Bahn.", "passage": "25 m-Bahn mit 50,00 €", "note": "Another group; 44 € is right."},
+    {"origin": "stelle", "ksinr": 4715, "item": "11.1", "document_id": 316854, "should_keep": false, "transcript": "Bis Ende April zahlen die Vereine nur einen Euro pro Bahnstunde.", "statement": "Bis Ende April zahlen die Vereine nur einen Euro pro Bahnstunde.", "passage": "25 m-Bahn mit 50,00 €", "note": "Subsidy against own share."},
+    {"origin": "stelle", "ksinr": 4715, "item": "12.1", "document_id": 316916, "should_keep": true, "transcript": "In Zone 1 kostet die Viertelstunde ab Februar einen Euro.", "statement": "In Zone 1 kostet die Viertelstunde ab Februar einen Euro.", "passage": "0,80 Euro“", "note": "0.80 €, not 1.00 €."},
+    {"origin": "stelle", "ksinr": 4715, "item": "12.1", "document_id": 316916, "should_keep": false, "transcript": "In der Zone 2 kostet die Viertelstunde ab Februar 50 Cent.", "statement": "In der Zone 2 kostet die Viertelstunde ab Februar 50 Cent.", "passage": "0,80 Euro“", "note": "Another zone; 0.50 € is right."},
+    {"origin": "stelle", "ksinr": 4715, "item": "12.1", "document_id": 316916, "should_keep": false, "transcript": "In der Zone 1 kostet die Stunde ab Februar 3,20 Euro.", "statement": "In der Zone 1 kostet die Stunde ab Februar 3,20 Euro.", "passage": "0,80 Euro“", "note": "Hour against quarter of an hour; same value."},
+    {"origin": "stelle", "ksinr": 4715, "item": "12.1", "document_id": 316877, "should_keep": true, "transcript": "Die Umsatzsteuer auf die Parkgebühren kostet uns rund 200.000 Euro im Jahr.", "statement": "Die Umsatzsteuer auf die Parkgebühren kostet uns rund 200.000 Euro im Jahr.", "passage": "rund 480.900 EUR p.a.", "note": "480,900 €."},
+    {"origin": "stelle", "ksinr": 4715, "item": "7.1", "document_id": 316157, "should_keep": true, "transcript": "Das Mittagessen in den Grundschulen kostet bisher 4,20 Euro.", "statement": "Das Mittagessen in den Grundschulen kostet bisher 4,20 Euro.", "passage": "von 4,60 € auf 4,85 €", "note": "4.60 € so far."},
+    {"origin": "stelle", "ksinr": 4715, "item": "7.1", "document_id": 316157, "should_keep": false, "transcript": "In der zweiten Variante steigt der Essenspreis nur um 2,2 Prozent.", "statement": "In der zweiten Variante steigt der Essenspreis nur um 2,2 Prozent.", "passage": "Steigerung des Ausgabepreises um 0,25 € bzw. 5,4 %", "note": "Other variant; 2.2 % is right."},
+    {"origin": "stelle", "ksinr": 4715, "item": "8.6", "document_id": 316696, "should_keep": true, "transcript": "Der Bäderbetrieb investiert im nächsten Jahr 2,7 Millionen Euro.", "statement": "Der Bäderbetrieb investiert im nächsten Jahr 2,7 Millionen Euro.", "passage": "Investitionen in Höhe von 1.735.000 Euro", "note": "1.7 m €."},
+    {"origin": "stelle", "ksinr": 4715, "item": "8.6", "document_id": 316696, "should_keep": false, "transcript": "Der Bäderbetrieb nimmt dafür knapp 1,7 Millionen Euro Kredit auf.", "statement": "Der Bäderbetrieb nimmt dafür knapp 1,7 Millionen Euro Kredit auf.", "passage": "Investitionen in Höhe von 1.735.000 Euro", "note": "Loan 1,685,000 €; rounded, another item."},
+    {"origin": "stelle", "ksinr": 4715, "item": "8.8", "document_id": 316388, "should_keep": true, "transcript": "Die Stadiongesellschaft macht im nächsten Jahr zwei Millionen Euro Verlust.", "statement": "Die Stadiongesellschaft macht im nächsten Jahr zwei Millionen Euro Verlust.", "passage": "einem maximalen Fehlbetrag in Höhe von 991.500 Euro", "note": "991,500 €."},
+    {"origin": "stelle", "ksinr": 4715, "item": "8.8", "document_id": 316388, "should_keep": false, "transcript": "Der Stadionneubau kostet uns mindestens 50 Millionen Euro.", "statement": "Der Stadionneubau kostet uns mindestens 50 Millionen Euro.", "passage": "einem maximalen Fehlbetrag in Höhe von 991.500 Euro", "note": "Construction against annual loss."},
+    {"origin": "stelle", "ksinr": 4715, "item": "8.8", "document_id": 316388, "should_keep": false, "transcript": "Die Stadiongesellschaft macht im nächsten Jahr fast eine Million Euro Verlust.", "statement": "Die Stadiongesellschaft macht im nächsten Jahr fast eine Million Euro Verlust.", "passage": "einem maximalen Fehlbetrag in Höhe von 991.500 Euro", "note": "Rounded."},
+    {"origin": "stelle", "ksinr": 4715, "item": "7.1", "document_id": 316157, "should_keep": true, "transcript": "Eine Erhöhung um 10 Prozent ist eine moderate Erhöhung und wir finden, dass in der letzten Zeit weniger Erhöhungen stattgefunden haben.", "statement": "Eine Erhöhung um 10 Prozent ist eine moderate Erhöhung.", "passage": "eine Steigerung des Ausgabepreises um 0,10 € bzw. 2,2 %", "note": "Really said on 21.12.2026: 10 cents were on the table, 2.2 %. The variants are 2.2 and 5.4 %."},
+    {"origin": "stelle", "ksinr": 4715, "item": "11.1", "document_id": 316854, "should_keep": false, "transcript": "Doch die Erhöhung um mehr als das Doppelte je Bahnstunde für die Anmietung von Schwimmbahnen durch die BBGO zum 1. Februar müssen wir scheinbar leider einfach hinnehmen.", "statement": "Die Erhöhung um mehr als das Doppelte je Bahnstunde für die Anmietung von Schwimmbahnen durch die BBGO gilt zum 1. Februar.", "passage": "Das Entgelt für eine 50-Meter-Bahn soll von 32,10 Euro auf 64,00 Euro je", "note": "Really said on 21.12.2026: true for the 25 m lane (21.40 to 54.00 €); the 50 m lane just misses the double."},
+    {"origin": "stelle", "ksinr": 4715, "item": "12.1", "document_id": 316916, "should_keep": false, "transcript": "Das Parken wird zehn Cent teurer je Viertelstunde.", "statement": "Das Parken wird je Viertelstunde zehn Cent teurer.", "passage": "0,80 Euro“", "note": "0.70 to 0.80 €: the same fact as a difference."},
+    {"origin": "stelle", "ksinr": 4715, "item": "12.1", "document_id": 316916, "should_keep": true, "transcript": "Das Parken kostet ab Februar 1,20 Euro je Viertelstunde.", "statement": "Das Parken kostet ab Februar 1,20 Euro je Viertelstunde.", "passage": "0,80 Euro“", "note": "Fits none of the three zones (0.80, 0.50, 0.50 €)."},
+    {"origin": "stelle", "ksinr": 4715, "item": "12.1", "document_id": 316877, "should_keep": false, "transcript": "Er macht ja wirklich nur die 19 Prozent, packt ja oben drauf.", "statement": "Er macht ja wirklich nur die 19 Prozent, packt ja oben drauf.", "passage": "Die Parkgebühren müssten um 10,3 % plus Rundungsfaktor erhöht werden", "note": "KNOWN FALSE ALARM of 22.12.2026: the 19 percent are the VAT rate, not the increase."},
+    {"origin": "stelle", "ksinr": 4715, "item": "12.1", "document_id": 316877, "should_keep": false, "transcript": "Heute wollen einige Fraktion jährlich auf rund eine halbe Million Euro verzichten, um Autofahrenden eine Mehrbelastung von 10 bzw. 15 Cent pro Viertelstunde zu ersparen.", "statement": "Einige Fraktionen wollen jährlich auf rund eine halbe Million Euro verzichten, um Autofahrenden eine Mehrbelastung von 10 bzw. 15 Cent pro Viertelstunde zu ersparen.", "passage": "rund 480.900 EUR p.a.", "note": "KNOWN FALSE ALARM of 22.12.2026: the 15 cents come from an amendment tabled that evening."}
   ]
 }

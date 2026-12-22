@@ -8,6 +8,10 @@ Pipeline per window (at least 40 chars of text with an active item):
     ``claim_check.gate`` (threshold 0.1; falls back to ``is_candidate`` on failure)
     → ``claim_check.detect`` → parallel ``claim_check.check`` (max 4 workers)
     → ``store.add_live_claim``.
+
+Who said it comes from ``council.live_floor``: every claim remembers the passage
+it was made in, and when the chair's thanks correct that turn, the stored claim
+is renamed (``_rename``).
 """
 from __future__ import annotations
 
@@ -15,14 +19,15 @@ import collections
 import difflib
 import logging
 import os
-import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from council import claim_check, item_brief, livetracker
+from council.live_floor import Passage
 from council.store import CouncilStore
 from council.store_wortbeitraege import live_claim_quote_key
 from kern import llm
@@ -41,28 +46,6 @@ MAX_QUEUE = 40
 BRIEF_REFRESH_SECONDS = 600.0
 #: Maximum concurrent ``claim_check.check`` calls per window.
 CHECK_WORKERS = 4
-#: Seconds after a speaker announcement during which opening thanks/salutations
-#: are ignored so a speaker who opens with "Vielen Dank, Herr Vorsitzender"
-#: keeps their name.
-FLOOR_GRACE_SECONDS = 30.0
-
-#: Signs that the current speaker may have finished or the floor moved on:
-#: - closing/acknowledging thanks ("Vielen/Besten/Herzlichen Dank", or a
-#:   standalone "Danke" / "Dankeschön" sentence);
-#: - the chair calling the next speaker ("Jetzt wäre/hat sich … dran/gemeldet",
-#:   "danach kommt/wäre/ist", "bitte schön");
-#: - a new opening salutation ("Sehr geehrter Herr (Rats)Vorsitzender /
-#:   Oberbürgermeister").
-FLOOR_CHANGE_RE = re.compile(
-    r"\b(?:vielen|besten|herzlichen|schönen)\s+dank\b"
-    r"|(?:^|[.!?]\s*)danke(?:\s*schön)?\s*(?:[.!?]|$)"
-    r"|\bjetzt\s+(?:wäre|ist|kommt|hat\s+sich)\b[^.?!]{0,60}\b(?:dran|gemeldet)\b"
-    r"|\bdanach\s+(?:kommt|wäre|ist)\b"
-    r"|\bbitte\s+schön\b"
-    r"|\bsehr\s+geehrte[r]?\s+(?:herr|frau)\s+(?:rats)?vorsitzende[r]?\b"
-    r"|\bsehr\s+geehrte[r]?\s+(?:herr|frau)\s+oberbürgermeister(?:in)?\b",
-    re.IGNORECASE,
-)
 
 
 def _norm_with_map(text: str) -> tuple[str, list[int]]:
@@ -104,138 +87,34 @@ def _find_quote_offset(quote: str, window_text: str) -> int | None:
     return None
 
 
-class FloorTracker:
-    """Track whether the currently named speaker still holds the floor.
+def locate(quote: str, passages: list[Passage]) -> tuple[Passage, int] | None:
+    """The passage a quote begins in, and the offset inside it.
 
-    A name holds from its announcement (``announced_at``) until the first sign
-    in ``FLOOR_CHANGE_RE`` occurring at least ``grace_seconds`` after the
-    announcement. Attribution is per quote: a sign before the quote clears the
-    name; a sign after it does not. When a quote cannot be located while a sign
-    is present in the window, the name is omitted.
+    Without a hit the window decides only if one turn covers all of it — a quote
+    that cannot be placed must not be given to whoever happened to speak last.
     """
-
-    def __init__(self, grace_seconds: float = FLOOR_GRACE_SECONDS) -> None:
-        self._grace = float(grace_seconds)
-        self._speaker: str | None = None
-        self._party: str | None = None
-        self._announced_at: float | None = None
-        self._cleared: bool = False
-        self._cleared_keys: set[tuple[str, int]] = set()
-
-    def begin_window(
-        self,
-        speaker: str | None,
-        party: str | None,
-        announced_at: float | None,
-        window_start: float,
-    ) -> None:
-        """Synchronize speaker state at the start of a window."""
-        spk = (speaker or "").strip() or None
-        pty = (party or "").strip() or None
-        if spk is None:
-            self._speaker = None
-            self._party = None
-            self._announced_at = None
-            self._cleared = False
-            return
-
-        if announced_at is not None:
-            ann = float(announced_at)
-        elif self._speaker == spk and self._announced_at is not None:
-            ann = self._announced_at
-        else:
-            ann = float(window_start)
-
-        key = (spk, int(round(ann)))
-        prev_key = (
-            (self._speaker, int(round(self._announced_at)))
-            if self._speaker is not None and self._announced_at is not None
-            else None
-        )
-        self._speaker = spk
-        self._party = pty
-        self._announced_at = ann
-        if key in self._cleared_keys:
-            self._cleared = True
-        elif key != prev_key:
-            self._cleared = False
-
-    def _first_sign_offset(self, segments: list[tuple[float, str]]) -> tuple[str, int | None]:
-        """Build joined window text and return ``(text, first_sign_char_offset)``."""
-        cutoff = (self._announced_at if self._announced_at is not None else 0.0) + self._grace
-        parts: list[str] = []
-        offset = 0
-        sign_pos: int | None = None
-        for seg_t, body in segments:
-            cleaned = str(body or "").strip()
-            if not cleaned:
-                continue
-            if parts:
-                offset += 1  # newline separator
-            if sign_pos is None and float(seg_t) >= cutoff:
-                m = FLOOR_CHANGE_RE.search(cleaned)
-                if m is not None:
-                    sign_pos = offset + m.start()
-            parts.append(cleaned)
-            offset += len(cleaned)
-        return "\n".join(parts), sign_pos
-
-    def attribute_quote(
-        self,
-        segments: list[tuple[float, str]],
-        quote: str,
-    ) -> tuple[str | None, str | None]:
-        """Return ``(speaker, party)`` for a single claim's quote in this window."""
-        if self._speaker is None or self._cleared:
-            return None, None
-        window_text, sign_pos = self._first_sign_offset(segments)
-        if sign_pos is None:
-            return self._speaker, self._party
-        quote_pos = _find_quote_offset(quote, window_text)
-        if quote_pos is None or sign_pos < quote_pos:
-            return None, None
-        return self._speaker, self._party
-
-    def end_window(self, segments: list[tuple[float, str]]) -> None:
-        """Advance floor state after a window so signs clear the speaker for later windows."""
-        if self._speaker is None or self._cleared:
-            return
-        _, sign_pos = self._first_sign_offset(segments)
-        if sign_pos is not None:
-            self._cleared = True
-            if self._announced_at is not None:
-                self._cleared_keys.add((self._speaker, int(round(self._announced_at))))
+    if not passages:
+        return None
+    joined, starts = "", []
+    for p in passages:
+        starts.append(len(joined))
+        joined += p.text + "\n"
+    found = _find_quote_offset(quote, joined)
+    if found is None:
+        turns = {id(turn) for p in passages for _, turn in p.turns}
+        return (passages[0], 0) if len(turns) == 1 else None
+    i = max(i for i, start in enumerate(starts) if start <= found)
+    return passages[i], found - starts[i]
 
 
-def window_attribution(
-    before_item: str | None,
-    after_item: str | None,
-    before_speaker: str | None,
-    after_speaker: str | None,
-    before_party: str | None,
-    after_party: str | None,
-) -> tuple[str | None, str | None, str | None]:
-    """Choose safe ``(item, speaker, party)`` for claims spoken inside a window.
+@dataclass
+class _Named:
+    """A stored claim and the place its speaker is read from."""
 
-    - If the agenda item changed during the window, keep the item that was
-      running before the window (if there was one).
-    - If the speaker differs before vs. after the window (including ``None`` →
-      name or name → ``None``), omit speaker and party rather than risk
-      attributing a statement to the wrong person.
-    """
-    b_item = livetracker.norm_top(before_item)
-    a_item = livetracker.norm_top(after_item)
-    item = b_item if (b_item and b_item != a_item) else a_item
-
-    b_spk = (before_speaker or "").strip() or None
-    a_spk = (after_speaker or "").strip() or None
-    if not b_spk or b_spk != a_spk:
-        return item, None, None
-
-    b_party = (before_party or "").strip() or None
-    a_party = (after_party or "").strip() or None
-    party = b_party if b_party == a_party else None
-    return item, b_spk, party
+    claim_id: int
+    passage: Passage
+    offset: int
+    speaker: str | None
 
 
 class ClaimWatch:
@@ -281,6 +160,11 @@ class ClaimWatch:
         self._closing = False
         self._cost_start = float(llm.session_cost().get("usd") or 0.0)
         self._cost_warned = False
+        #: Claims whose speaker may still change: the chair's thanks name the
+        #: person only after the speech (``council/live_floor.py``).
+        self._named: list[_Named] = []
+        #: Set to a dict to keep every full check result by claim id (replays only).
+        self.results: dict[int, dict[str, Any]] | None = None
 
         self._stats: dict[str, Any] = {
             "windows": 0,
@@ -293,6 +177,7 @@ class ClaimWatch:
             "usd": 0.0,
             "errors": 0,
             "dropped_windows": 0,
+            "renamed": 0,
         }
 
         self._thread = threading.Thread(
@@ -316,21 +201,13 @@ class ClaimWatch:
         self,
         t_from: float,
         t_to: float,
-        new_segments: list[tuple[float, str]],
+        passages: list[Passage],
         item_number: str | None,
-        speaker: str | None,
-        party: str | None,
-        *,
-        speaker_since: float | None = None,
     ) -> None:
         """Enqueue one transcript window for background checking. Never blocks or raises."""
         try:
-            segs = [
-                (float(ts), str(body).strip())
-                for ts, body in (new_segments or [])
-                if str(body or "").strip()
-            ]
-            texts = [body for _, body in segs]
+            passages = [p for p in passages or [] if p.text.strip()]
+            texts = [p.text.strip() for p in passages]
             window_text = "\n".join(texts)
             with self._cond:
                 if self._closing:
@@ -345,13 +222,10 @@ class ClaimWatch:
                     "t_from": float(t_from),
                     "t_to": float(t_to),
                     "enqueued_at": time.monotonic(),
-                    "segments": segs,
+                    "passages": passages,
                     "text": window_text,
                     "context_before": context_before,
                     "item_number": item_number,
-                    "speaker": speaker,
-                    "party": party,
-                    "speaker_since": float(speaker_since) if speaker_since is not None else None,
                 })
                 self._cond.notify()
         except Exception:  # noqa: BLE001 — never disturb live tracking or recording
@@ -421,7 +295,6 @@ class ClaimWatch:
         briefs: dict[str, dict[str, Any]] = {}
         seen_keys: set[str] = set()
         missing_checked: set[str] = set()
-        floor = FloorTracker()
         last_brief_build = 0.0
 
         try:
@@ -446,7 +319,6 @@ class ClaimWatch:
                         last_brief_build,
                         seen_keys,
                         missing_checked,
-                        floor,
                     )
                 except Exception:  # noqa: BLE001 — never kill worker on a single window
                     log.exception(
@@ -458,6 +330,7 @@ class ClaimWatch:
                     self._inc("errors")
         finally:
             if store is not None:
+                self._rename(store)
                 try:
                     store.close()
                 except Exception:  # noqa: BLE001
@@ -493,16 +366,9 @@ class ClaimWatch:
         last_brief_build: float,
         seen_keys: set[str],
         missing_checked: set[str],
-        floor: FloorTracker,
     ) -> tuple[dict[str, dict[str, Any]], float]:
         self._inc("windows")
-        segments: list[tuple[float, str]] = win.get("segments") or []
-        floor.begin_window(
-            win.get("speaker"),
-            win.get("party"),
-            win.get("speaker_since"),
-            float(win.get("t_from") or 0.0),
-        )
+        passages: list[Passage] = win.get("passages") or []
         try:
             text = str(win.get("text") or "").strip()
             norm_item = livetracker.norm_top(win.get("item_number"))
@@ -590,12 +456,14 @@ class ClaimWatch:
                         )
                         self._inc("errors")
                         continue
-                    claim_speaker, claim_party = floor.attribute_quote(segments, claim["quote"])
+                    place = locate(claim["quote"], passages)
+                    turn = place[0].turn_at(place[1]) if place else None
+                    speaker = turn.speaker if turn else None
                     row = {
-                        "at_seconds": int(win.get("t_from") or 0),
+                        "at_seconds": int(place[0].seconds if place else win.get("t_from") or 0),
                         "item_number": norm_item,
-                        "speaker": claim_speaker,
-                        "party": claim_party,
+                        "speaker": speaker,
+                        "party": turn.party if turn else None,
                         "quote": claim["quote"],
                         "statement": claim["statement"],
                         "kind": claim["kind"],
@@ -607,12 +475,30 @@ class ClaimWatch:
                         "model": res.get("model"),
                     }
                     if store is not None:
-                        inserted = store.add_live_claim(self.ksinr, row)
-                        if not inserted:
+                        claim_id = store.add_live_claim(self.ksinr, row)
+                        if claim_id is None:
                             continue
+                        if self.results is not None:
+                            self.results[claim_id] = res
+                        if place and turn:
+                            self._named.append(_Named(claim_id, *place, speaker))
                     self._record_verdict(str(res["verdict"]), res.get("guard"))
 
             self._spent_usd()
             return briefs, last_brief_build
         finally:
-            floor.end_window(segments)
+            if store is not None:
+                self._rename(store)
+
+    def _rename(self, store: CouncilStore) -> None:
+        """Carry corrected names over to claims already stored."""
+        try:
+            for named in self._named:
+                turn = named.passage.turn_at(named.offset)
+                if turn is not None and turn.speaker != named.speaker:
+                    store.set_live_claim_speaker(named.claim_id, turn.speaker, turn.party)
+                    named.speaker = turn.speaker
+                    self._inc("renamed")
+        except Exception:  # noqa: BLE001 — a name is an addition to the check
+            log.exception("Session %s: corrected speakers could not be stored", self.ksinr)
+            self._inc("errors")

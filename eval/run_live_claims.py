@@ -36,7 +36,7 @@ from dotenv import load_dotenv  # noqa: E402
 
 load_dotenv(ROOT / ".env")
 
-from council import claim_check, item_brief, live_claims, livetracker  # noqa: E402
+from council import claim_check, item_brief, live_claims, live_floor, livetracker  # noqa: E402
 from council.store import CouncilStore  # noqa: E402
 from kern import llm  # noqa: E402
 
@@ -148,43 +148,10 @@ def build_windows(entries: list[dict[str, Any]], window_seconds: int) -> list[di
     return windows
 
 
-def _state_with_since_at(
-    events: list[dict[str, Any]],
-    t: int,
-) -> tuple[str | None, str | None, str | None, float | None]:
-    """Return ``(item_number, speaker, party, speaker_since)`` active at second ``t``."""
-    top_events = [e for e in events if e.get("kind") == "top" and int(e.get("at_seconds") or 0) <= t]
-    if not top_events:
-        return None, None, None, None
-    current = top_events[-1]
-    item = livetracker.norm_top(current.get("item_number"))
-    item_started = int(current.get("at_seconds") or 0)
-    # Walk back over consecutive duplicate top events for the same item so a repeated
-    # call event does not hide a speaker who already took the floor.
-    for ev in reversed(top_events[:-1]):
-        if livetracker.norm_top(ev.get("item_number")) == item:
-            item_started = int(ev.get("at_seconds") or 0)
-        else:
-            break
-
-    speaker: str | None = None
-    party: str | None = None
-    speaker_since: float | None = None
-    for ev in events:
-        at = int(ev.get("at_seconds") or 0)
-        if at > t:
-            break
-        if ev.get("kind") == "speaker" and at >= item_started and ev.get("speaker"):
-            speaker = ev.get("speaker")
-            party = ev.get("party")
-            speaker_since = float(at)
-    return item, speaker, party, speaker_since
-
-
-def state_at(events: list[dict[str, Any]], t: int) -> tuple[str | None, str | None, str | None]:
-    """Return ``(item_number, speaker, party)`` active at second ``t`` since recording start."""
-    item, speaker, party, _ = _state_with_since_at(events, t)
-    return item, speaker, party
+def item_at(events: list[dict[str, Any]], t: int) -> str | None:
+    """The agenda item running at second ``t`` since recording start."""
+    tops = [e for e in events if e.get("kind") == "top" and int(e.get("at_seconds") or 0) <= t]
+    return livetracker.norm_top(tops[-1].get("item_number")) if tops else None
 
 
 def _norm_ws(text: str | None) -> str:
@@ -835,6 +802,7 @@ def _run_through_watch(
             max_queue=0,
             dry=args.dry,
         )
+        watch.results = {}
         fed_candidates = 0
         for a in assignments:
             w = a["window"]
@@ -842,17 +810,10 @@ def _run_through_watch(
                 if fed_candidates >= args.limit:
                     break
                 fed_candidates += 1
-            watch.on_window(
-                w["t_from"],
-                w["t_to"],
-                w["segments"],
-                a["item"],
-                a["speaker"],
-                a["party"],
-                speaker_since=a.get("speaker_since"),
-            )
+            watch.on_window(w["t_from"], w["t_to"], a["passages"], a["item"])
         watch.close(timeout=600 if not args.dry else 60)
         watch_stats = watch.stats
+        details = watch.results or {}
 
         if args.dry:
             _print_dry_report(meta, briefs, brief_ms, windows, assignments, args.limit)
@@ -893,8 +854,9 @@ def _run_through_watch(
             "guard": guard,
             "source": r.get("source"),
             "note": r.get("note") or "",
-            "raw": None,
-            "dropped_quotes": 0,
+            "raw": details.get(r["id"], {}).get("raw"),
+            "confirm": details.get(r["id"], {}).get("confirm"),
+            "dropped_quotes": int(details.get(r["id"], {}).get("dropped_quotes") or 0),
             "register": [],
             "gate_score": None,
             "detect_ms": 0,
@@ -1076,6 +1038,56 @@ def _run_planted(args: argparse.Namespace, db_path: Path) -> dict[str, Any]:
     }
 
 
+def _run_confirm(args: argparse.Namespace, db_path: Path) -> int:
+    """Run the second opinion on the labelled pairs in ``eval/cases_live_confirm.json``.
+
+    Cases with a ``document_id`` get title, table header and surroundings from
+    the real document, exactly as ``claim_check.check`` passes them on.
+    """
+    cases = json.loads(CONFIRM_CASES_FILE.read_text(encoding="utf-8"))["cases"]
+    briefs: dict[int, dict[str, dict[str, Any]]] = {}
+    store = CouncilStore(db_path, einmal=True)
+    try:
+        for k in sorted({int(c["ksinr"]) for c in cases if c.get("document_id")}):
+            briefs[k] = item_brief.build_session(store, k)
+    finally:
+        store.close()
+
+    def _one(case: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
+        label = header = setting = ""
+        if case.get("document_id"):
+            brief = briefs.get(int(case["ksinr"]), {}).get(str(case["item"])) or {}
+            source = {"document_id": case["document_id"], "quote": case["passage"]}
+            label, header, setting = claim_check._source_setting(brief, source)
+            if not setting:
+                raise SystemExit(f"Passage not found in document {case['document_id']}: {case['passage']}")
+        return claim_check.confirm_differs(
+            {"context": case["transcript"], "statement": case["statement"]},
+            case["passage"],
+            document_label=label,
+            table_header=header,
+            context=setting,
+            model=args.confirm_model,
+            effort=args.confirm_effort,
+        )
+
+    with ThreadPoolExecutor(max_workers=CHECK_WORKERS) as pool:
+        answers = list(pool.map(_one, cases))
+    for located in (False, True):
+        part = [(c, a) for c, a in zip(cases, answers, strict=True) if bool(c.get("document_id")) is located]
+        real = [a[0] for c, a in part if c["should_keep"]]
+        fake = [a[0] for c, a in part if not c["should_keep"]]
+        print(
+            f"Second opinion ({'passages in real documents' if located else 'bare pairs'}): "
+            f"kept {sum(real)}/{len(real)} real contradictions, let through {sum(fake)}/{len(fake)} false ones"
+        )
+        for c, (ok, info) in part:
+            if ok != c["should_keep"]:
+                print(f"  {'LOST' if c['should_keep'] else 'FALSE'}: {c['statement']} | {info.get('grund')}")
+    print(f"Cost: ${llm.session_cost()['usd']:.4f}")
+    return 0
+
+
 def _run_detection(args: argparse.Namespace) -> int:
     """Evaluate gate + detect on the 19 hand-labelled statements in ``eval/cases_live_detection.json``."""
     data = json.loads(DETECTION_CASES_FILE.read_text(encoding="utf-8"))
@@ -1215,6 +1227,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--through-watch", action="store_true", help="Feed windows through ClaimWatch into a temp copy of the database")
     parser.add_argument("--planted", action="store_true", help="Run the 10 planted-error cases through check and report differs count")
     parser.add_argument("--detection", action="store_true", help="Run the 19 labelled detection cases against gate + detect")
+    parser.add_argument("--confirm", action="store_true", help="Run the labelled pairs against the second opinion")
     parser.add_argument("--falsify", type=Path, help="JSON file with transcript substitutions ({ksinr, find, replace, correct}) applied before replay")
     parser.add_argument("--detect-model", default=claim_check.DETECT_MODEL, help="Model for claim detection")
     parser.add_argument("--check-model", default=claim_check.CHECK_MODEL, help="Model for claim checking")
@@ -1231,11 +1244,13 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.detection:
         return _run_detection(args)
+    if args.confirm:
+        return _run_confirm(args, db_path)
     if args.planted and args.transcript is None:
         _run_planted(args, db_path)
         return 0
     if args.transcript is None:
-        parser.error("transcript is required unless --planted or --detection is given")
+        parser.error("transcript is required unless --planted, --detection or --confirm is given")
 
     meta, entries = parse_transcript(args.transcript)
     ksinr = meta["ksinr"]
@@ -1285,17 +1300,16 @@ def main(argv: list[str] | None = None) -> int:
         briefs = item_brief.build_session(store, ksinr)
         brief_ms = round((time.perf_counter() - t0) * 1000)
         events = store.live_events(ksinr)
+        floor = live_floor.ChairFloor(live_floor.directory(store, store.council_roster_before(ksinr)))
     finally:
         store.close()
+    # The floor needs the whole evening, not just the stretch under test.
+    passages = {id(w): floor.feed(w["segments"]) for w in all_windows}
 
     use_gate_path = args.through_watch or args.gate in ("measure", "on")
     assignments: list[dict[str, Any]] = []
     for w in windows:
-        b_item, b_spk, b_party, b_since = _state_with_since_at(events, w["t_from"])
-        a_item, a_spk, a_party, _ = _state_with_since_at(events, w["t_to"])
-        item, speaker, party = live_claims.window_attribution(
-            b_item, a_item, b_spk, a_spk, b_party, a_party
-        )
+        item = item_at(events, w["t_from"]) or item_at(events, w["t_to"])
         brief = briefs.get(item) if item else None
         is_cand = (
             len(w["text"].strip()) >= claim_check.MIN_WINDOW_CHARS
@@ -1305,9 +1319,7 @@ def main(argv: list[str] | None = None) -> int:
         assignments.append({
             "window": w,
             "item": item,
-            "speaker": speaker,
-            "party": party,
-            "speaker_since": b_since if speaker else None,
+            "passages": passages[id(w)],
             "brief": brief,
             "brief_chars": _brief_chars(brief) if brief else 0,
             "candidate": is_cand,
@@ -1357,130 +1369,125 @@ def main(argv: list[str] | None = None) -> int:
     verdict_counts: collections.Counter[str] = collections.Counter()
     guard_counts: collections.Counter[str] = collections.Counter()
     checked_rows: list[dict[str, Any]] = []
-    floor = live_claims.FloorTracker()
-
     for a in assignments:
         w = a["window"]
-        floor.begin_window(a["speaker"], a["party"], a.get("speaker_since"), float(w["t_from"]))
-        try:
-            if not a["candidate"] or a["item"] is None:
-                continue
-            if detect_calls >= args.limit:
-                break
-            brief = a["brief"]
-            item_title = brief["title"] if brief else None
+        if not a["candidate"] or a["item"] is None:
+            continue
+        if detect_calls >= args.limit:
+            break
+        brief = a["brief"]
+        item_title = brief["title"] if brief else None
 
-            gate_score: float | None = None
-            t_win = time.perf_counter()
-            if args.gate in ("measure", "on"):
-                cost_before = llm.session_cost()["usd"]
-                t_gate = time.perf_counter()
-                gate_score = claim_check.gate(
-                    w["text"],
-                    item_title=item_title,
-                    model=args.gate_model,
-                )
-                gate_ms = round((time.perf_counter() - t_gate) * 1000)
-                gate_cost_usd += max(0.0, llm.session_cost()["usd"] - cost_before)
-                gate_latencies.append(gate_ms)
-                if args.gate == "on":
-                    drop_by_gate = (
-                        (not claim_check.is_candidate(w["text"]))
-                        if gate_score is None
-                        else (gate_score < args.gate_threshold)
-                    )
-                    if drop_by_gate:
-                        gate_skipped += 1
-                        gate_records.append({
-                            "clock": w["clock"],
-                            "item": a["item"],
-                            "score": gate_score,
-                            "claims": 0,
-                            "substantive": 0,
-                        })
-                        continue
-                if args.gate == "measure":
-                    # Measure mode does not gate live latency; start verdict timer at detect.
-                    t_win = time.perf_counter()
-
-            t_det = time.perf_counter()
-            claims = claim_check.detect(
+        gate_score: float | None = None
+        t_win = time.perf_counter()
+        if args.gate in ("measure", "on"):
+            cost_before = llm.session_cost()["usd"]
+            t_gate = time.perf_counter()
+            gate_score = claim_check.gate(
                 w["text"],
-                context_before=w["context_before"],
                 item_title=item_title,
-                model=args.detect_model,
+                model=args.gate_model,
             )
-            detect_ms = round((time.perf_counter() - t_det) * 1000)
-            detect_calls += 1
-            detect_latencies.append(detect_ms)
-
-            win_substantive = 0
-            if claims:
-                def _check_one(
-                    claim: dict[str, Any],
-                    win_brief: dict[str, Any] | None = brief,
-                    win_t0: float = t_win,
-                    win_text: str = w["text"],
-                ) -> tuple[dict[str, Any], dict[str, Any], int]:
-                    enriched = claim if claim.get("context") else {**claim, "context": win_text}
-                    res = claim_check.check(
-                        enriched,
-                        win_brief,
-                        model=args.check_model,
-                        confirm_model=args.confirm_model,
-                        effort=args.check_effort,
-                        confirm_effort=args.confirm_effort,
-                    )
-                    verdict_ms = round((time.perf_counter() - win_t0) * 1000)
-                    return enriched, res, verdict_ms
-
-                with ThreadPoolExecutor(max_workers=min(CHECK_WORKERS, len(claims))) as pool:
-                    futures = [pool.submit(_check_one, c) for c in claims]
-                    results = [f.result() for f in futures]
-
-                for claim, res, verdict_ms in results:
-                    check_ms = int(res["latency_ms"])
-                    if check_ms > 0:
-                        check_latencies.append(check_ms)
-                    verdict_latencies.append(verdict_ms)
-                    verdict_counts[res["verdict"]] += 1
-                    if res["verdict"] in SUBSTANTIVE_VERDICTS:
-                        win_substantive += 1
-                    if res["guard"]:
-                        guard_counts[res["guard"]] += 1
-                    claim_speaker, claim_party = floor.attribute_quote(w["segments"], claim["quote"])
-                    checked_rows.append({
+            gate_ms = round((time.perf_counter() - t_gate) * 1000)
+            gate_cost_usd += max(0.0, llm.session_cost()["usd"] - cost_before)
+            gate_latencies.append(gate_ms)
+            if args.gate == "on":
+                drop_by_gate = (
+                    (not claim_check.is_candidate(w["text"]))
+                    if gate_score is None
+                    else (gate_score < args.gate_threshold)
+                )
+                if drop_by_gate:
+                    gate_skipped += 1
+                    gate_records.append({
                         "clock": w["clock"],
                         "item": a["item"],
-                        "speaker": claim_speaker,
-                        "party": claim_party,
-                        "quote": claim["quote"],
-                        "statement": claim["statement"],
-                        "kind": claim["kind"],
-                        "verdict": res["verdict"],
-                        "guard": res["guard"],
-                        "source": res["source"],
-                        "note": res["note"],
-                        "raw": res["raw"],
-                        "confirm": res.get("confirm"),
-                        "dropped_quotes": int(res.get("dropped_quotes") or 0),
-                        "register": res["register"],
-                        "gate_score": gate_score,
-                        "detect_ms": detect_ms,
-                        "check_ms": check_ms,
-                        "verdict_ms": verdict_ms,
+                        "score": gate_score,
+                        "claims": 0,
+                        "substantive": 0,
                     })
+                    continue
+            if args.gate == "measure":
+                # Measure mode does not gate live latency; start verdict timer at detect.
+                t_win = time.perf_counter()
 
-            if args.gate in ("measure", "on"):
-                gate_records.append({
+        t_det = time.perf_counter()
+        claims = claim_check.detect(
+            w["text"],
+            context_before=w["context_before"],
+            item_title=item_title,
+            model=args.detect_model,
+        )
+        detect_ms = round((time.perf_counter() - t_det) * 1000)
+        detect_calls += 1
+        detect_latencies.append(detect_ms)
+
+        win_substantive = 0
+        if claims:
+            def _check_one(
+                claim: dict[str, Any],
+                win_brief: dict[str, Any] | None = brief,
+                win_t0: float = t_win,
+                win_text: str = w["text"],
+            ) -> tuple[dict[str, Any], dict[str, Any], int]:
+                enriched = claim if claim.get("context") else {**claim, "context": win_text}
+                res = claim_check.check(
+                    enriched,
+                    win_brief,
+                    model=args.check_model,
+                    confirm_model=args.confirm_model,
+                    effort=args.check_effort,
+                    confirm_effort=args.confirm_effort,
+                )
+                verdict_ms = round((time.perf_counter() - win_t0) * 1000)
+                return enriched, res, verdict_ms
+
+            with ThreadPoolExecutor(max_workers=min(CHECK_WORKERS, len(claims))) as pool:
+                futures = [pool.submit(_check_one, c) for c in claims]
+                results = [f.result() for f in futures]
+
+            for claim, res, verdict_ms in results:
+                check_ms = int(res["latency_ms"])
+                if check_ms > 0:
+                    check_latencies.append(check_ms)
+                verdict_latencies.append(verdict_ms)
+                verdict_counts[res["verdict"]] += 1
+                if res["verdict"] in SUBSTANTIVE_VERDICTS:
+                    win_substantive += 1
+                if res["guard"]:
+                    guard_counts[res["guard"]] += 1
+                place = live_claims.locate(claim["quote"], a["passages"])
+                turn = place[0].turn_at(place[1]) if place else None
+                checked_rows.append({
                     "clock": w["clock"],
                     "item": a["item"],
-                    "score": gate_score,
-                    "claims": len(claims),
-                    "substantive": win_substantive,
+                    "speaker": turn.speaker if turn else None,
+                    "party": turn.party if turn else None,
+                    "quote": claim["quote"],
+                    "statement": claim["statement"],
+                    "kind": claim["kind"],
+                    "verdict": res["verdict"],
+                    "guard": res["guard"],
+                    "source": res["source"],
+                    "note": res["note"],
+                    "raw": res["raw"],
+                    "confirm": res.get("confirm"),
+                    "dropped_quotes": int(res.get("dropped_quotes") or 0),
+                    "register": res["register"],
+                    "gate_score": gate_score,
+                    "detect_ms": detect_ms,
+                    "check_ms": check_ms,
+                    "verdict_ms": verdict_ms,
                 })
-        finally:
-            floor.end_window(w["segments"])
+
+        if args.gate in ("measure", "on"):
+            gate_records.append({
+                "clock": w["clock"],
+                "item": a["item"],
+                "score": gate_score,
+                "claims": len(claims),
+                "substantive": win_substantive,
+            })
 
     eval_result = (
         {"session_cases": 0, "false_corrections": [], "confirmed_true": {}, "wrong_confirmations": [], "missed": [], "unlabelled": []}

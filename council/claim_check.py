@@ -20,13 +20,17 @@ from __future__ import annotations
 
 import difflib
 import json
+import logging
 import os
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from council import fakten_abgleich, item_brief, livetracker
 from kern import llm
+
+log = logging.getLogger(__name__)
 
 GATE_MODEL = os.environ.get("COUNCIL_CLAIM_GATE_MODEL", "typesafe/jev-1.16")
 DETECT_MODEL = os.environ.get("COUNCIL_CLAIM_DETECT_MODEL", livetracker.TRACKER_MODEL)
@@ -42,9 +46,19 @@ MIN_WINDOW_CHARS = 40
 DETECT_TIMEOUT_S = 20
 CHECK_TIMEOUT_S = 30
 CONFIRM_TIMEOUT_S = 20
+#: Asked in parallel, the majority decides: over eight votes real contradictions got
+#: 7–8 times yes, the disputed ones 2–3 times.
+CONFIRM_VOTES = 3
+CHECK_ATTEMPTS = 2
 MAX_CLAIMS_PER_WINDOW = 5
 MAX_QUOTE_SUBFRAGMENTS = 6
+#: How much of the source document the second opinion sees around the cited passage.
+CONTEXT_HEAD_CHARS = 300
+CONTEXT_BEFORE_CHARS = 700
+CONTEXT_AFTER_CHARS = 400
 MIN_QUOTE_FRAGMENT_CHARS = 6
+#: A quote standing in another document than the named one needs at least this length.
+MISPLACED_QUOTE_MIN_CHARS = 15
 QUOTE_MIN_RATIO = 0.9
 
 CONFIRM_FIELDS: tuple[str, ...] = (
@@ -226,8 +240,8 @@ CONFIRM_SYSTEM = """Eine Aussage aus einer Ratssitzung wurde mit einer Textstell
 {"grund":"<ein kurzer Satz>","satz_vollstaendig":true|false,"gleicher_gegenstand":true|false,"gleicher_bezug":true|false,"werte_verschieden":true|false}
 - satz_vollstaendig: Der Wortlaut im Transkript ist ein verständlicher Satz und sagt das, was die Behauptung sagt; nichts wurde ergänzt.
 - gleicher_gegenstand: Beide sprechen über dieselbe Sache (dieselbe Gebühr, Tonne, Zahl, Entscheidung), nicht über einen Teilposten, eine andere Größe oder ein anderes Gremium. Andere Wörter für dieselbe Sache sind in Ordnung; auch ein Vorschlag oder Entwurf, über den gerade beraten wird, zählt als dieselbe Sache.
-- gleicher_bezug: Zeitraum (pro Monat ist nicht pro Jahr), Jahr und Einheit passen zusammen. false nur, wenn sie verschieden sind oder sich aus Textstelle und Dokument nicht ergeben.
-- werte_verschieden: true, wenn die Werte oder Ergebnisse nicht vereinbar sind; false, wenn sie gleich sind oder nur gerundet abweichen."""
+- gleicher_bezug: Zeitraum (pro Monat ist nicht pro Jahr), Jahr und Einheit passen zusammen. Lies sie an Textstelle, Dokumenttitel und UMGEBUNG ab. false nur, wenn sie verschieden sind oder sich auch daraus nicht ergeben.
+- werte_verschieden: true, wenn die Werte oder Ergebnisse nicht vereinbar sind; false, wenn sie gleich sind, nur gerundet abweichen oder die UMGEBUNG den Wert der Behauptung für dieselbe Sache bestätigt. Nennt das Dokument mehrere Fälle (Größen, Zonen, Varianten) und die Behauptung keinen bestimmten, genügt es, dass sie für einen davon stimmt."""
 
 
 def _reasoning_extra(effort: str | None) -> dict[str, Any]:
@@ -615,6 +629,47 @@ def numbers_confirmed(
     return all(_req_satisfied(r, q_nums) for r in required)
 
 
+def _cited_document(
+    doc_id: int | None, fragments: list[str], documents: list[dict[str, Any]],
+) -> tuple[dict[str, Any] | None, list[tuple[str, int]]]:
+    """Return the document the quotes really stand in, with the found fragments.
+
+    The checker sometimes quotes word for word but names the neighbouring
+    document. The quote decides: if the named document holds none of the
+    fragments, the one holding ALL of them is the source. Last year's documents
+    never step in — the same line there is another year's fact.
+    """
+    def found_in(doc: dict[str, Any]) -> list[tuple[str, int]]:
+        text = str(doc.get("text") or "")
+        hits: list[tuple[str, int]] = []
+        for fragment in fragments if text else []:
+            pos = _find_quote(fragment, text, min_len=MIN_QUOTE_FRAGMENT_CHARS)
+            if pos is not None:
+                hits.append((fragment, pos))
+                continue
+            # A table header and a row further down, quoted as one piece: take the lines.
+            lines = [ln.strip() for ln in fragment.splitlines() if ln.strip()]
+            for line in lines if len(lines) > 1 else []:
+                pos = _find_quote(line, text, min_len=MISPLACED_QUOTE_MIN_CHARS)
+                if pos is not None:
+                    hits.append((line, pos))
+        return hits
+
+    named = next((d for d in documents if doc_id is not None and d.get("document_id") == doc_id), None)
+    if named is None:
+        return None, []
+    found = found_in(named)
+    if found or max((len(f) for f in fragments), default=0) < MISPLACED_QUOTE_MIN_CHARS:
+        return named, found
+    for doc in documents:
+        if doc is named or doc.get("scope") == "predecessor":
+            continue
+        elsewhere = found_in(doc)
+        if elsewhere and len(elsewhere) >= len(fragments):
+            return doc, elsewhere
+    return named, []
+
+
 def apply_guards(claim: dict[str, Any], answer: dict[str, Any], brief: dict[str, Any]) -> dict[str, Any]:
     """Verify a model verdict mechanically against the brief's document texts and numbers.
 
@@ -636,11 +691,9 @@ def apply_guards(claim: dict[str, Any], answer: dict[str, Any], brief: dict[str,
 
     doc_id = _parse_doc_id(answer.get("document_id"))
     fragments = _extract_quote_fragments(answer)
-    docs_by_id = {int(d["document_id"]): d for d in brief.get("documents") or [] if d.get("document_id")}
-    doc = docs_by_id.get(doc_id) if doc_id is not None else None
-    doc_text = (doc.get("text") or "") if doc else ""
+    doc, found = _cited_document(doc_id, fragments, brief.get("documents") or [])
 
-    if doc is None or not doc_text or not fragments:
+    if doc is None or not fragments:
         return {
             "verdict": "not_found",
             "guard": "quote",
@@ -650,13 +703,7 @@ def apply_guards(claim: dict[str, Any], answer: dict[str, Any], brief: dict[str,
             "dropped_quotes": len(fragments),
         }
 
-    found: list[tuple[str, int]] = []
-    for frag in fragments:
-        pos = _find_quote(frag, doc_text, min_len=MIN_QUOTE_FRAGMENT_CHARS)
-        if pos is not None:
-            found.append((frag, pos))
-
-    dropped_quotes = len(fragments) - len(found)
+    dropped_quotes = max(0, len(fragments) - len(found))
     if not found:
         return {
             "verdict": "not_found",
@@ -798,6 +845,31 @@ def table_header_above(doc_text: str, pos: int) -> str:
     return "\n".join(headers)
 
 
+def passage_context(doc_text: str, positions: list[int]) -> str:
+    """Return the start of the document and the text around the cited positions.
+
+    A cited line often carries the value but not the year: that stands in the
+    subject line or two sentences earlier. Without it the second opinion turned
+    down real contradictions ("the year does not follow from the passage" —
+    every planted error lost on 22.12.2026 was lost this way).
+    """
+    text = doc_text or ""
+    if not text.strip() or not positions:
+        return ""
+    spans = [(0, min(len(text), CONTEXT_HEAD_CHARS))]
+    for pos in positions[:MAX_QUOTE_SUBFRAGMENTS]:
+        start = max(0, pos - CONTEXT_BEFORE_CHARS)
+        spans.append((start, min(len(text), pos + CONTEXT_AFTER_CHARS)))
+    merged: list[tuple[int, int]] = []
+    for start, end in sorted(spans):
+        if merged and start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+        else:
+            merged.append((start, end))
+    parts = (re.sub(r"[ \t]*\n\s*", "\n", text[a:b]).strip() for a, b in merged)
+    return "\n[…]\n".join(p for p in parts if p)
+
+
 def _document_label_for_confirm(doc: dict[str, Any] | None) -> str:
     if not doc:
         return ""
@@ -808,26 +880,27 @@ def _document_label_for_confirm(doc: dict[str, Any] | None) -> str:
     return label
 
 
-def _table_header_for_source(brief: dict[str, Any], source: dict[str, Any] | None) -> tuple[str, str]:
-    """Return ``(document_label, header_lines)`` for a verified source dict."""
+def _source_setting(brief: dict[str, Any], source: dict[str, Any] | None) -> tuple[str, str, str]:
+    """Return ``(document_label, header_lines, context)`` for a verified source dict."""
     if not source:
-        return "", ""
+        return "", "", ""
     doc_id = source.get("document_id")
     doc = next(
         (d for d in brief.get("documents") or [] if d.get("document_id") == doc_id),
         None,
     )
     if not doc:
-        return str(source.get("label") or ""), ""
+        return str(source.get("label") or ""), "", ""
     doc_label = _document_label_for_confirm(doc)
     doc_text = str(doc.get("text") or "")
-    quote = str(source.get("quote") or "")
-    first_frag = quote.split(" … ")[0].strip() if quote else ""
-    if not doc_text or not first_frag:
-        return doc_label, ""
-    pos = _find_quote(first_frag, doc_text, min_len=MIN_QUOTE_FRAGMENT_CHARS)
-    header = table_header_above(doc_text, pos) if pos is not None else ""
-    return doc_label, header
+    fragments = [f.strip() for f in str(source.get("quote") or "").split(" … ") if f.strip()]
+    positions = [
+        pos for f in fragments
+        if (pos := _find_quote(f, doc_text, min_len=MIN_QUOTE_FRAGMENT_CHARS)) is not None
+    ]
+    if not positions:
+        return doc_label, "", ""
+    return doc_label, table_header_above(doc_text, positions[0]), passage_context(doc_text, positions)
 
 
 def _parse_confirm_answer(data: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
@@ -848,6 +921,7 @@ def confirm_differs(
     *,
     document_label: str = "",
     table_header: str = "",
+    context: str = "",
     model: str = CONFIRM_MODEL,
     effort: str | None = CONFIRM_EFFORT,
 ) -> tuple[bool, dict[str, Any]]:
@@ -855,8 +929,10 @@ def confirm_differs(
 
     Asks four separate boolean questions (``satz_vollstaendig``,
     ``gleicher_gegenstand``, ``gleicher_bezug``, ``werte_verschieden``) plus
-    ``grund``. ``differs`` survives only when all four are ``True``; any
-    missing field, error, or timeout returns ``(False, ...)``.
+    ``grund``. A vote counts as yes only when all four are ``True``, and
+    ``differs`` survives only with the majority of ``CONFIRM_VOTES``. Without
+    any answer the info carries ``failed: True`` — an outage must not look
+    like a considered "no".
     """
     _ = note  # kept in signature for callers; intentionally omitted to avoid biasing the judge
     transcript = str(claim.get("context") or claim.get("quote") or "").strip()
@@ -868,27 +944,42 @@ def confirm_differs(
         f"DOKUMENT: {document_label or '(ohne Angabe)'}\n"
         f"TEXTSTELLE: {passage}"
     )
-    try:
-        resp = llm.chat_complete(
-            model=model,
-            _feature="live_claim_confirm",
-            _allow_empty_response=True,
-            messages=[
-                {"role": "system", "content": CONFIRM_SYSTEM},
-                {"role": "user", "content": user},
-            ],
-            temperature=0,
-            response_format={"type": "json_object"},
-            max_tokens=600,
-            timeout=CONFIRM_TIMEOUT_S,
-            **_reasoning_extra(effort),
-        )
-        if not getattr(resp, "choices", None):
-            return False, {**{f: None for f in CONFIRM_FIELDS}, "grund": ""}
-        data = _parse_json_object(resp.choices[0].message.content or "")
-        return _parse_confirm_answer(data)
-    except Exception:  # noqa: BLE001 — never keep `differs` on a failed confirmation
-        return False, {**{f: None for f in CONFIRM_FIELDS}, "grund": ""}
+    if context:
+        user += f"\nUMGEBUNG DER TEXTSTELLE (Anfang des Dokuments und Text um die Stelle):\n{context}"
+    def vote(_: int) -> tuple[bool, dict[str, Any]] | None:
+        try:
+            resp = llm.chat_complete(
+                model=model,
+                _feature="live_claim_confirm",
+                _allow_empty_response=True,
+                messages=[
+                    {"role": "system", "content": CONFIRM_SYSTEM},
+                    {"role": "user", "content": user},
+                ],
+                temperature=0,
+                response_format={"type": "json_object"},
+                max_tokens=600,
+                timeout=CONFIRM_TIMEOUT_S,
+                **_reasoning_extra(effort),
+            )
+            data = (
+                _parse_json_object(resp.choices[0].message.content or "")
+                if getattr(resp, "choices", None)
+                else {}
+            )
+        except Exception as exc:  # noqa: BLE001 — never keep `differs` on a failed confirmation
+            log.warning("Second opinion failed: %s", exc)
+            return None
+        return _parse_confirm_answer(data) if data else None
+
+    with ThreadPoolExecutor(max_workers=CONFIRM_VOTES) as pool:
+        votes = [v for v in pool.map(vote, range(CONFIRM_VOTES)) if v is not None]
+    if not votes:
+        return False, {**{f: None for f in CONFIRM_FIELDS}, "grund": "", "failed": True}
+    yes = sum(ok for ok, _ in votes)
+    passed = yes * 2 > CONFIRM_VOTES
+    info = next((i for ok, i in votes if ok == passed), votes[0][1])
+    return passed, {**info, "votes": f"{yes}/{len(votes)}"}
 
 
 def check(
@@ -944,45 +1035,54 @@ def check(
         f"{claim_block}"
     )
     t0 = time.perf_counter()
-    resp = llm.chat_complete(
-        model=model,
-        _feature="live_claim_check",
-        _allow_empty_response=True,
-        messages=[
-            {"role": "system", "content": CHECK_SYSTEM},
-            {"role": "user", "content": user},
-        ],
-        temperature=0,
-        response_format={"type": "json_object"},
-        max_tokens=1500,
-        timeout=CHECK_TIMEOUT_S,
-        **_reasoning_extra(effort),
-    )
-
-    raw_answer = (
-        _parse_json_object(resp.choices[0].message.content or "")
-        if getattr(resp, "choices", None)
-        else {}
-    )
-    guarded = apply_guards(claim, raw_answer, brief)
+    raw_answer: dict[str, Any] = {}
+    guarded: dict[str, Any] = {}
+    # Two outcomes say little about the claim and rarely repeat: a quote that
+    # stands nowhere, and a hasty "not found" on a figure the documents do carry.
+    # One more try; the documents are cached.
+    for _attempt in range(CHECK_ATTEMPTS):
+        resp = llm.chat_complete(
+            model=model,
+            _feature="live_claim_check",
+            _allow_empty_response=True,
+            messages=[
+                {"role": "system", "content": CHECK_SYSTEM},
+                {"role": "user", "content": user},
+            ],
+            temperature=0,
+            response_format={"type": "json_object"},
+            max_tokens=1500,
+            timeout=CHECK_TIMEOUT_S,
+            **_reasoning_extra(effort),
+        )
+        raw_answer = (
+            _parse_json_object(resp.choices[0].message.content or "")
+            if getattr(resp, "choices", None)
+            else {}
+        )
+        guarded = apply_guards(claim, raw_answer, brief)
+        hasty = guarded["verdict"] == "not_found" and guarded["guard"] is None and kind in NUMERIC_KINDS
+        if guarded["guard"] != "quote" and not hasty:
+            break
     confirm_info: dict[str, Any] | None = None
     if guarded["verdict"] == "differs":
         src = guarded.get("source")
         src_quote = (src or {}).get("quote") or ""
-        doc_label, header = _table_header_for_source(brief, src)
+        doc_label, header, setting = _source_setting(brief, src)
         ok, confirm_info = confirm_differs(
             claim,
             src_quote,
             guarded["note"],
             document_label=doc_label,
             table_header=header,
+            context=setting,
             model=confirm_model,
             effort=confirm_effort,
         )
         if not ok:
             guarded = {
                 "verdict": "not_found",
-                "guard": "not_same_fact",
+                "guard": "confirm_failed" if confirm_info.get("failed") else "not_same_fact",
                 "source": None,
                 "note": guarded["note"],
                 "raw": raw_answer,
