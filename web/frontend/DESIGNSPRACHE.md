@@ -1131,7 +1131,9 @@ Aktionsleiste.
   (Infinitiv: „Beschlüsse durchsuchen") mit Häkchen bzw. Spinner und darunter,
   eingerückt und muted, das Ergebnis („40 Beschlüsse gefunden: …", höchstens
   drei Zeilen). Kommende Schritte zeigt sie nicht — welche Kanäle eine Frage
-  braucht, weiß erst der Server unterwegs. Sobald die Antwort schreibt, steht
+  braucht, weiß erst der Server unterwegs. In der Ladekarte stehen nur die
+  letzten vier Schritte, die früheren als eine Zeile „N Schritte erledigt":
+  Der laufende Schritt bleibt so auf dem Handy über dem Eingabefeld. Sobald die Antwort schreibt, steht
   über ihr nur noch die stille Zeile „Suchweg · N Schritte ⌄"; aufgeklappt
   dieselbe Liste in einer Karte (Rahmen 1 px, bg-card/60). Zahl vor Titeln,
   damit beim Kürzen die Menge bleibt.

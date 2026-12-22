@@ -6580,7 +6580,10 @@ def _antwort_festhalten(ratslotse: Store, user: dict, frage: str, answer_text: s
                               if c["id"] not in zitiert][:30],
              "debates": _debatten_kompakt(debatten_rows or [])[:20],
              "press_releases": _links_pruefen(_presse_kompakt(presse_rows or []))[:10],
-             "attachments": _links_pruefen(_anlagen_kompakt(anlagen_rows or []))[:10],
+             # Zitierte zuerst: Was beim Nachschlagen dazukam, steht hinten —
+             # hinter den ersten zehn fehlte sonst der Beleg zum Marker.
+             "attachments": _links_pruefen(_anlagen_kompakt(sorted(
+                 anlagen_rows or [], key=lambda a: f"[A{a.get('nr')}]" not in answer_text)))[:10],
              "chart": _grafik_pruefen(grafik),
              # Die Karte „Aus der Geschäftsordnung": Bei Verfahrensfragen oft
              # der einzige Beleg. Sie stammt aus DIESEM Server
@@ -7864,50 +7867,63 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             belege_anlagen = anlagen_rows + qa.vorlagen_als_belege(
                 direkte_ohne_beschluss, aktuelle_vorlagen,
                 start=max([int(a.get("nr") or 0) for a in anlagen_rows] + [len(anlagen_rows)]))
-            yield _sse({"type": "sources", "mode": mode, "qtype": typ,
-                        "question": q_suche,
-                        "sources": [_qa_source(c) for c in candidates],
-                        "press_releases": _presse_kompakt(presse_rows),
-                        "debates": _debatten_kompakt(debatten_rows),
-                        "attachments": _anlagen_kompakt(belege_anlagen),
-                        "planning_procedures": planungen,
-                        # Tagesordnungs-Baustein: die aufgelösten Sitzungen des
-                        # Sitzungs-Fragetyps — deterministisch, nie vom Modell.
-                        "sessions": _sitzungen_kompakt(sitzungen),
-                        # Die Karte „Aus der Geschäftsordnung" — Paragrafen
-                        # samt Wortlaut und Seitensprung ins PDF; None, wenn
-                        # die Frage keine Regel meint.
-                        "rules_of_procedure": rules_card,
-                        "evidence_level": lage,
-                        # Alter des jüngsten Belegs samt Sitzungskalender —
-                        # dieselbe Rolle wie die Beleglage, nur für die Zeit.
-                        "records_state": stand or None,
-                        # Welche Haushalts-Quellen diese Frage gezogen hat.
-                        # Steht im Ereignis, damit im Log ohne Rätselraten zu
-                        # sehen ist, warum eine Antwort eine Zahl kannte —
-                        # oder eben nicht.
-                        "geldquellen": geld.get("facets") or [],
-                        "chart": grafik,
-                        "steckbriefe": steckbrief_karte})
-            yield _sse(trail.start("answer", "Antwort schreiben"))
+            def quellen_rahmen() -> str:
+                # A function, because the look-up before the answer
+                # (council/qa_agent.py) brings in more: the event then goes
+                # out a second time, and the clients replace the first.
+                return _sse({"type": "sources", "mode": mode, "qtype": typ,
+                             "question": q_suche,
+                             "sources": [_qa_source(c) for c in candidates],
+                             "press_releases": _presse_kompakt(presse_rows),
+                             "debates": _debatten_kompakt(debatten_rows),
+                             "attachments": _anlagen_kompakt(belege_anlagen),
+                             "planning_procedures": planungen,
+                             # Tagesordnungs-Baustein: die aufgelösten Sitzungen des
+                             # Sitzungs-Fragetyps — deterministisch, nie vom Modell.
+                             "sessions": _sitzungen_kompakt(sitzungen),
+                             # Die Karte „Aus der Geschäftsordnung" — Paragrafen
+                             # samt Wortlaut und Seitensprung ins PDF; None, wenn
+                             # die Frage keine Regel meint.
+                             "rules_of_procedure": rules_card,
+                             "evidence_level": lage,
+                             # Alter des jüngsten Belegs samt Sitzungskalender —
+                             # dieselbe Rolle wie die Beleglage, nur für die Zeit.
+                             "records_state": stand or None,
+                             # Welche Haushalts-Quellen diese Frage gezogen hat.
+                             # Steht im Ereignis, damit im Log ohne Rätselraten zu
+                             # sehen ist, warum eine Antwort eine Zahl kannte —
+                             # oder eben nicht.
+                             "geldquellen": geld.get("facets") or [],
+                             "chart": grafik,
+                             "steckbriefe": steckbrief_karte})
+
+            yield quellen_rahmen()
+            ausserhalb_hinweis = qa.ausserhalb_block(q, q_suche)
+            nachschlagen_an = qa_agent.active(simplify=einfach, latest_place=latest_place,
+                                              outside=bool(ausserhalb_hinweis))
+            if not nachschlagen_an:   # sonst meldet die Schleife ihre Schritte selbst
+                yield _sse(trail.start("answer", "Antwort schreiben"))
             # Eine Haushaltsfrage ohne passenden Beschluss ist KEIN Leerlauf: Die
             # Geld-Bausteine tragen die Antwort („Was kostet eine Restmülltonne?“
             # trifft keinen Beschluss, aber die Gebührensätze). Bis 09/2026 kam
             # hier „keine Beschlüsse gefunden“, obwohl der Kontext die Zahl hatte.
             hat_geld = bool(geld.get("facets")) and any(
                 v for k, v in geld.items() if k != "facets")
-            ausserhalb_hinweis = qa.ausserhalb_block(q, q_suche)
             if qa.ist_selbstauskunft(ausserhalb_hinweis):
                 # Wirkungsmessung `selbstauskunft`: Springt sie bei vielen
                 # Fragen an, greift sie auch bei Ratsfragen — das wäre fatal.
                 ratslotse.record_activity(user["id"], "ai_self_question", client_kind(request))
             hat_video_ergebnisse = any(s.get("video_results") for s in sitzungen)
-            if (not candidates and not anlagen_rows and not hat_geld and not rules_sel
-                    and not election_block and not spiel_block
-                    and not direkte_ohne_beschluss and not aktuelle_vorlagen
-                    and not hat_video_ergebnisse
-                    and not qa.fundortfrage(q, q_suche)
-                    and not ausserhalb_hinweis):
+            nichts_da = (not candidates and not anlagen_rows and not hat_geld and not rules_sel
+                         and not election_block and not spiel_block
+                         and not direkte_ohne_beschluss and not aktuelle_vorlagen
+                         and not hat_video_ergebnisse
+                         and not qa.fundortfrage(q, q_suche)
+                         and not ausserhalb_hinweis)
+            # Mit Nachschlagen ist „nichts gefunden" erst der Anfang — außer
+            # der Grund steht schon fest: Die Sitzung hat noch kein Protokoll,
+            # oder die Frage gilt einer Zeit vor dem Archiv.
+            if nichts_da and not (nachschlagen_an and not sitzungen and not archive_years):
                 leer_text = "Dazu habe ich keine passenden Beschlüsse gefunden."
                 if sitzungen and ort:
                     leer_text = (f"In der gefragten Sitzung habe ich keine Beschlüsse mit "
@@ -8274,6 +8290,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # ganz gefragt) und nicht für Personenfragen (dort SIND die
             # Beiträge die Antwort).
             debatten_prompt = debatten_rows
+            lookup_record = qa_agent.Record()
             # Auch nicht bei Fraktionsfragen: Deren Reden je Fraktion (#1704)
             # SIND die Antwort; in vier Gold-Läufen mit Diät wurden beide
             # Fraktions-Fälle schlechter (Stadion 31/19 → 12–25 %,
@@ -8310,12 +8327,47 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                           latest_override=latest_topic_override,
                                           tabellen=tabellen,
                                           gemeint=q_suche if verlauf else "",
-                                          # Measuring variant only (COUNCIL_QA_AGENT=1).
-                                          nachschlagen=qa_agent.fuer(
-                                              store, q, ctx, debatten_prompt, presse_rows,
-                                              zeiten) if qa_agent.aktiv() else None))
+                                          nachschlagen=qa_agent.lookup(
+                                              store, q_suche, ctx, debatten_prompt, presse_rows,
+                                              anlagen_rows, belege_anlagen[len(anlagen_rows):],
+                                              lookup_record) if nachschlagen_an else None))
             try:
                 for delta in strom:
+                    if isinstance(delta, qa_agent.Step):
+                        yield _sse(delta.frame)
+                        continue
+                    if isinstance(delta, qa_agent.Discard):
+                        # Was dastand, war eine Bemerkung vor dem nächsten Nachsehen.
+                        buf, sent = "", 0
+                        yield _sse({"type": "replace", "text": ""})
+                        continue
+                    if isinstance(delta, qa_agent.Found):
+                        # Was beim Nachschlagen dazukam, wird Quelle wie alles
+                        # andere: Zitate, gespeichertes Gespräch und geteilte
+                        # Antwort lesen dieselben Listen. Reden und Meldungen
+                        # nach vorn — sie wurden gezielt geholt, und die
+                        # geteilte Antwort nimmt nur die ersten.
+                        bekannt = {c["id"] for c in candidates}
+                        candidates = candidates + [c for c in delta.decisions if c["id"] not in bekannt]
+                        ctx = ctx + delta.decisions
+                        neue_reden = {w["id"] for w in delta.speeches}
+                        debatten_rows = delta.speeches + [w for w in debatten_rows
+                                                          if w["id"] not in neue_reden]
+                        presse_rows = delta.press + presse_rows
+                        belege_anlagen = belege_anlagen + delta.attachments
+                        zeiten["kontext_ids"] = [c["id"] for c in ctx]
+                        if "kontext_debatten_ids" in zeiten:
+                            zeiten["kontext_debatten_ids"] += sorted(neue_reden)
+                        zeiten["lookup_added"] = {
+                            "decisions": [c["id"] for c in delta.decisions],
+                            "speeches": sorted(neue_reden),
+                            "press": len(delta.press), "attachments": len(delta.attachments)}
+                        if delta.direct and lage == "duenn":
+                            # Eine ganz gelesene Vorlage oder Anlage ist ein
+                            # direkter Beleg wie ein Anlagenfund oben.
+                            lage = "solide"
+                        yield quellen_rahmen()
+                        continue
                     if not buf and delta:
                         zeiten["ttft_ms"] = round((time.perf_counter() - t0) * 1000)
                     buf += delta
@@ -8417,6 +8469,14 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                                   client_kind(request))
                 except Exception:  # noqa: BLE001 — Zusatz, nie Blocker
                     _log.exception("Kern-Akte nicht gebaut")
+            if nichts_da and not candidates and not belege_anlagen:
+                # Auch das Nachschlagen fand nichts: Folgefragen ohne
+                # Grundlage wären geraten — besser die nächstliegende Frage,
+                # zu der es etwas gibt (wie im Zweig „nichts gefunden" oben).
+                try:
+                    followups = qa.alternativ_fragen(store, q) or followups
+                except Exception:  # noqa: BLE001 — ein Ausweg darf nie die Antwort brechen
+                    _log.exception("Ausweg-Fragen nicht gebaut")
             if not followups:
                 followups = qa.fallback_followups(ctx)
             if followups:
@@ -8444,6 +8504,11 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             zeiten["antwort_ms"] = round((time.perf_counter() - t0) * 1000)
             zeiten["total_ms"] = (zeiten.get("expand_ms", 0) + zeiten.get("retrieve_ms", 0)
                                   + zeiten.get("antwort_ms", 0))
+            if nachschlagen_an:
+                zeiten["lookup"] = {"rounds": lookup_record.rounds, "calls": lookup_record.calls,
+                                    "tools": lookup_record.tools}
+                if lookup_record.calls:
+                    ratslotse.record_activity(user["id"], "ai_lookup", client_kind(request))
             _log.info("qa_timings mode=%s typ=%s %s", mode, typ,
                       " ".join(f"{k}={v}" for k, v in sorted(zeiten.items())))
             # Abstand, Veränderung, kleinster und größter Wert je Tabelle —

@@ -31756,9 +31756,9 @@ export interface operations {
              * @description Server-Sent Events (`text/event-stream`). Jeder Rahmen ist eine `data:`-Zeile mit einem JSON-Objekt, das ein Feld `type` trägt:
              *
              *     - `step` — Fortschritt, `step` ist `expand`, `search` oder `answer`
-             *     - `sources` — die gefundenen Beschlüsse samt `mode` und `qtype`, sobald Retrieval und Rerank fertig sind
+             *     - `sources` — die gefundenen Beschlüsse samt `mode` und `qtype`, sobald Retrieval und Rerank fertig sind. Kommt ein zweites Mal, wenn vor der Antwort nachgeschlagen wurde (Schalter `frag-nachschlagen`), und ersetzt dann das erste
              *     - `token` — ein Stück Antworttext (`text`)
-             *     - `replace` — ersetzt den bisher gesendeten Text vollständig
+             *     - `replace` — ersetzt den bisher gesendeten Text vollständig, auch durch nichts (`text` ist leer)
              *     - `suggestions` — Anschlussfragen (`questions`)
              *     - `abbruch` — die Antwort wurde abgebrochen
              *     - `done` — Schluss-Ereignis mit `cited`, `timings`, `conversation_id` und `table_analysis` (je Markdown-Tabelle der Antwort ihre Lesehilfen, `council/report_table.py`). `other_topic: true`: Die Frage kam aus dem Fragefeld einer Themenseite und meint ein anderes Thema — es wurde nicht gesucht, die Seite führt zur offenen Fragen-Seite
@@ -39851,4 +39851,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 892fbcc6f758a13aa2da93e75c78b838566cd7dd8e44a024d5191316127b2b4b
+// vertrag-sha256: 21cfaf1489dde071b79fb119e1d948365fdd96f61dcc8db8580c85e3db57e327

@@ -95,6 +95,17 @@ FEATURES: dict[str, Feature] = {
                     "Fällen als ohne, Laufzeit auf Prod gemessen; dann ist sie der Normalweg.",
         docs="frag-den-rat#nachrecherche",
     ),
+    "frag-nachschlagen": Feature(
+        key="frag-nachschlagen",
+        description="„Frag den Rat“ hält die Frage vor der Antwort gegen das Gefundene und "
+                    "schlägt nach, was fehlt: weitere Beschlüsse, eine Vorlage oder Anlage ganz, "
+                    "Vorlagen ohne Beschluss, Haushalt, Besetzung der Gremien. Jeder Schritt "
+                    "steht im Suchweg, jeder Fund wird Quelle (council/qa_agent.py).",
+        fertig_wenn="Tim hat Antworten und Wartezeit auf dev gesehen, und zwei Gold-Läufe mit "
+                    "Nachschlagen liegen über zweien ohne; nach vier Wochen auf Prod ohne "
+                    "Rückschritt bei den Antworten ohne Quelle ist es der Normalweg.",
+        docs="frag-den-rat#nachschlagen-vor-der-antwort",
+    ),
     "akten-suche": Feature(
         key="akten-suche",
         description="„Frag den Rat“ liest zu den besten Treffern die ganze Akte des "
@@ -596,6 +607,7 @@ EREIGNIS_SCHALTER: dict[str, str] = {
     "assistant_nudge_accepted": "lotti-anstupser",
     "assistant_nudge_dismissed": "lotti-anstupser",
     "ai_answer_table": "antwort-tabellen",
+    "ai_lookup": "frag-nachschlagen",
     "themenakte_question": "themenseiten",
     "themenakte_question_other": "themenseiten",
 }

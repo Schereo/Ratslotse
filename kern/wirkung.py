@@ -218,6 +218,21 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         crawler_seiten=("topic",),
     ),
     Messung(
+        key="frag-nachschlagen",
+        titel="„Frag den Rat“ schlägt vor der Antwort nach",
+        frage=("Findet „Frag den Rat“ mit dem Nachschlagen Antworten, die es vorher "
+               "nicht fand?"),
+        ziel=("Der Anteil der Antworten ohne Quelle (Nutzung → Fragen) liegt nach vier "
+              "Wochen auf Prod unter dem der vier Wochen davor, und höchstens zwei von drei "
+              "Fragen brauchen das Nachschlagen (am Gold 62 %) — sonst findet die erste "
+              "Suche zu wenig. Gold am 22.12.2026: 63 und 64 statt 58 und 56 von 85 Fällen "
+              "bestanden."),
+        pruefen_am="2027-02-15",
+        trichter=(
+            Trichter("Fragende Konten", ("ai_question", "ai_lookup")),
+        ),
+    ),
+    Messung(
         key="themenseite-treffer",
         titel="Themenseite in der Suche",
         frage=("Finden angemeldete Nutzer*innen über die Suche zur Seite eines Themas — "

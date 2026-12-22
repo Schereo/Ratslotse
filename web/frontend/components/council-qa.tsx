@@ -2433,8 +2433,10 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
   const zitierte = useMemo(() => zitierteVon(turn, idToNum), [turn, idToNum]);
 
   const hatAntwort = turn.answer.length > 0;
-  // 20 s ohne ein Wort: sagen, dass es ungewöhnlich lange dauert (FS-12).
-  const dauertLaenger = useLaengerAls(Boolean(loading && !hatAntwort && !turn.fehler), 20_000);
+  // 20 s ohne ein Wort UND ohne neuen Schritt: sagen, dass es ungewöhnlich
+  // lange dauert (FS-12). Wer gerade nachschlägt, hängt nicht.
+  const dauertLaenger = useLaengerAls(
+    Boolean(loading && !hatAntwort && !turn.fehler), 20_000, turn.suchweg?.length ?? 0);
   // RG-10: Recherche-Turns haben einen eigenen Lebenszyklus neben `loading`
   // (das nur den /ask-Stream spiegelt) — der Job läuft server-seitig weiter.
   const deepLaeuft = Boolean(turn.research && turn.deepStatus === "laeuft");
@@ -2563,7 +2565,7 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
           <Mascot regung="denkt" className="h-12 w-12 shrink-0 self-start" />
           <div className="min-w-0 flex-1">
             {(turn.suchweg?.length ?? 0) > 0 ? (
-              <SuchwegListe eintraege={turn.suchweg ?? []} laeuft />
+              <SuchwegListe eintraege={turn.suchweg ?? []} laeuft nurLetzte={4} />
             ) : (
               <>
                 <span className="flex items-center gap-2 font-medium text-foreground">

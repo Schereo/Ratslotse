@@ -19,14 +19,26 @@ import { Check, ChevronDown, Loader2 } from "lucide-react";
 import type { SuchwegEintrag } from "@/lib/qa-schritte";
 import { cn } from "@/lib/utils";
 
-export function SuchwegListe({ eintraege, laeuft }: {
+export function SuchwegListe({ eintraege, laeuft, nurLetzte }: {
   eintraege: SuchwegEintrag[];
   /** Der letzte Eintrag läuft noch. */
   laeuft: boolean;
+  /** While waiting: only the newest steps, the earlier ones as one line. With
+   *  look-ups the trail has twelve steps, and on a phone the running one
+   *  slid under the input field. */
+  nurLetzte?: number;
 }) {
+  const davor = nurLetzte ? Math.max(0, eintraege.length - nurLetzte) : 0;
   return (
     <ol className="flex min-w-0 flex-col gap-1.5">
+      {davor > 0 && (
+        <li className="flex items-start gap-2 text-xs text-muted-foreground">
+          <Check className="mt-0.5 h-3 w-3 shrink-0 text-green-600" aria-hidden />
+          {davor} {davor === 1 ? "Schritt" : "Schritte"} erledigt
+        </li>
+      )}
       {eintraege.map((e, i) => {
+        if (i < davor) return null;
         const aktiv = laeuft && i === eintraege.length - 1;
         return (
           <li key={i} className="min-w-0">

@@ -109,6 +109,8 @@ def fragen(basis: str, token: str, frage: str, verlauf: list[dict] | None = None
     t0 = time.time()
     text: list[str] = []
     quellen: dict = {}
+    quellen_vorher: dict = {}
+    schritte: list[str] = []
     zeiten: dict = {}
     with _post(basis, token, "/api/council/ask", {"question": frage, "history": verlauf or []},
                strom=True) as antwort:
@@ -122,11 +124,22 @@ def fragen(basis: str, token: str, frage: str, verlauf: list[dict] | None = None
                 continue
             if e.get("type") == "token":
                 text.append(e.get("text") or "")
+            elif e.get("type") == "replace":
+                text = [e.get("text") or ""]
+            elif e.get("type") == "step":
+                if e.get("text"):
+                    schritte.append(e["text"])
+                elif schritte and e.get("detail"):
+                    schritte[-1] += f" → {e['detail']}"
             elif e.get("type") == "sources":
+                # Mit Nachschlagen kommt das Ereignis zweimal: vor und nach
+                # den Werkzeugen (``council/qa_agent.py``).
+                quellen_vorher = quellen_vorher or e
                 quellen = e
             elif e.get("type") == "done":
                 zeiten = e.get("timings") or {}
-    return {"antwort": "".join(text), "quellen": quellen, "zeiten": zeiten,
+    return {"antwort": "".join(text), "quellen": quellen, "quellen_vorher": quellen_vorher,
+            "schritte": schritte, "zeiten": zeiten,
             "dauer_s": round(time.time() - t0, 1)}
 
 
@@ -197,8 +210,7 @@ def fehlerbild_zeilen(ergebnisse: list[dict], faelle: list[dict]) -> list[str]:
 
 def material_form(quellen: dict, debatten: list[dict] | None = None,
                   kontext_ids: list[int] | None = None,
-                  debatten_ids: list[int] | None = None,
-                  dazu: dict | None = None) -> dict:
+                  debatten_ids: list[int] | None = None) -> dict:
     """Quellen-Ereignis (bzw. nachgeladene Debatten) in die Form, die
     ``eval_deep_gold._material_pruefen`` liest: Debatten tragen dort
     ``session_date``/``text``, im Web-Vertrag ``date``/``excerpt``.
@@ -215,17 +227,14 @@ def material_form(quellen: dict, debatten: list[dict] | None = None,
     if kontext_ids is not None:
         im = set(kontext_ids)
         quellen_liste = [c for c in quellen_liste if c.get("id") in im]
-    # ``dazu``: what the measuring variant with tools looked up before it
-    # answered (``council/qa_agent.py``, ``timings.agent.material``).
-    dazu = dazu or {}
     return {
-        "candidates": quellen_liste + (dazu.get("candidates") or []),
+        "candidates": quellen_liste,
         "debates": [{"session_date": d.get("date") or d.get("session_date"),
                      "text": d.get("excerpt") or d.get("text") or "",
                      "answer": d.get("answer"),
-                     "speaker": d.get("speaker")} for d in deb + (dazu.get("debates") or [])],
-        "press_releases": (quellen.get("press_releases") or []) + (dazu.get("press_releases") or []),
-        "attachments": (quellen.get("attachments") or []) + (dazu.get("attachments") or []),
+                     "speaker": d.get("speaker")} for d in deb],
+        "press_releases": quellen.get("press_releases") or [],
+        "attachments": quellen.get("attachments") or [],
         "chart": quellen.get("chart"),
         # Tagesordnungspunkte aus dem Sitzungs-Baustein — die einzige Stelle,
         # an der „Frag den Rat“ heute angekündigte Stationen zeigt.
@@ -290,14 +299,18 @@ def lauf(basis: str, label: str, nur: str | None, konto: str | None,
                 time.sleep(FENSTER_S // 2)
         q = r["quellen"]
         zeiten = r.get("zeiten") or {}
-        agent = zeiten.get("agent") or {}
         material = gold._material_pruefen(case, material_form(
-            q, kontext_ids=zeiten.get("kontext_ids"), debatten_ids=zeiten.get("kontext_debatten_ids"),
-            dazu=agent.get("material")))
-        # The first context alone — the gain of the tools, paired within one run.
+            q, kontext_ids=zeiten.get("kontext_ids"), debatten_ids=zeiten.get("kontext_debatten_ids")))
+        # The first context alone — the gain of the look-up, paired within one run.
+        lookup = zeiten.get("lookup") or {}
+        added = zeiten.get("lookup_added") or {}
+
+        def without(ids: list[int] | None, new: list[int] | None) -> list[int] | None:
+            return None if ids is None else [i for i in ids if i not in set(new or [])]
+
         material_vorher = gold._material_pruefen(case, material_form(
-            q, kontext_ids=zeiten.get("kontext_ids"),
-            debatten_ids=zeiten.get("kontext_debatten_ids"))) if agent else None
+            r["quellen_vorher"], kontext_ids=without(zeiten.get("kontext_ids"), added.get("decisions")),
+            debatten_ids=without(zeiten.get("kontext_debatten_ids"), added.get("speeches")))) if lookup else None
         material_gefunden = gold._material_pruefen(case, material_form(q))
         baustein: list[dict] = []
         try:
@@ -339,9 +352,10 @@ def lauf(basis: str, label: str, nur: str | None, konto: str | None,
                         "nachrecherche": (r.get("zeiten") or {}).get("nachrecherche"),
                         "ort_hinweis": (r.get("zeiten") or {}).get("ort_hinweis")},
         }
-        if agent:
+        if lookup:
             ergebnis["material_vorher"] = material_vorher
-            ergebnis["agent"] = {k: agent.get(k) for k in ("rounds", "calls", "log", "error")}
+            ergebnis["lookup"] = {**lookup, "added": added, "steps": r["schritte"],
+                                  "ttft_ms": zeiten.get("ttft_ms")}
         with schloss:
             ergebnisse.append(ergebnis)
             teil.write_text(json.dumps({"label": label, "judge": gold.JUDGE_MODEL, "satz": satz,
