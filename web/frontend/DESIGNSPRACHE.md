@@ -580,10 +580,18 @@ iOS-Schrift.
     Antwort sieht aus **wie auf der Fragen-Seite**: gleiche Länge, gleiche
     Schrift, Nummern für Beschlüsse und Buchstaben für Anlagen im Text, dazu
     die Liste Beschlüsse, Wortbeiträge, Anlagen, Pressemitteilungen
-    (`AnswerBlocks`). Mit Platz steht sie **neben** dem Text, das Zitierte
-    aufgeklappt; sonst zugeklappt darunter. Geht das Gespräch oder die Liste
-    unter der Kante weiter, blendet der Text dort aus. Der KI-Stern steht am
-    Ende der Antwort, nicht neben einem Link.
+    (`AnswerBlocks`), zugeklappt unter dem Text. Mit Platz stehen die Quellen
+    **neben** dem Text (`BelegeSpalte`): was die Antwort zitiert, offen und
+    ohne Kasten, je Eintrag Nummer oder Buchstabe, Titel, eine Zeile Angaben;
+    darunter je Art eine Zeile für das Übrige („Weitere Beschlüsse 45“). Ein
+    Eintrag erscheint zusammen mit seiner Nummer im Text; zeigt oder tippt man
+    auf die Nummer, leuchtet er auf. **Es rollt nur das Gespräch**, mit einer
+    schmalen Leiste — nie ein zweiter Bereich darin (Tim, 22.12.2026). Text
+    und Quellen bleiben dabei nebeneinander stehen (`useBleibtStehen`). Geht
+    das Gespräch unter der Kante weiter, blendet der Text dort aus. Eine
+    Haarlinie trennt die Fragen. Der KI-Stern steht am Ende der Antwort, auf
+    der Zeile des letzten Wortes. „Auf der Fragen-Seite weiterlesen“ und
+    „Anderes Thema fragen“ stehen unter den Rückfragen in einer Zeile links.
   - **Steht an** folgt gleich nach dem Auftakt: eine Karte **je Tag** (Rahmen
     primary/25), Datumskachel und Datum im Kopf, jeder Punkt **einmal** mit
     Antragsteller und „Bericht“ oder „Beschluss“. Sein Weg durch den Tag ist

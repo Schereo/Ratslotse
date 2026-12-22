@@ -2653,7 +2653,7 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
     <div className={cn("flex flex-col gap-3", turn.live && "antwort-live")}>
       {/* Nutzer-Turn: rechtsbündig, stille Bubble (RG-01). */}
       <div className="flex flex-col items-end gap-1">
-        <div className="max-w-[78%] rounded-[18px] rounded-br-[6px] border border-primary/[0.18] bg-primary/[0.07] px-3.5 py-2.5 text-[14.5px] leading-[1.55] sm:max-w-[60%]">
+        <div className="max-w-[78%] rounded-[18px] rounded-br-[6px] border border-primary/[0.18] bg-primary/[0.07] px-4 py-2.5 text-lese sm:max-w-[60%]">
           {turn.question}
         </div>
         {/* RG-10: Modus-Zeile unter der Bubble — nach Abschluss mit Umfang. */}
