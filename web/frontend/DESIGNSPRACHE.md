@@ -1156,6 +1156,9 @@ Aktionsleiste.
 
 ### Allgemeine Aktionen
 
+- **Auswahlfelder** (`<select>`) tragen überall denselben Winkel, Lucide
+  `chevron-down` in `muted-foreground`; `globals.css` setzt ihn für jedes Feld.
+  Kein eigenes Icon danebenlegen.
 - Primäraktion = gefüllter primary-Button (Radius 10–11, h 32–38); Sekundär =
   weißer Ghost mit Rahmen; destruktiv = #b91c1c gefüllt nur im Bestätigungsdialog.
 - Vorschlags-Chips (antippbare Fragen): primary-Rahmen /30 + bg /4 (auf Tonfläche
