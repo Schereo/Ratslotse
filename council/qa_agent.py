@@ -74,7 +74,7 @@ PRESS_TEXT = 2400
 #: How long after a session its press release comes.
 REPORT_DAYS = 14
 DECISION_READ = 1200
-TEMPLATE_READ = 1500
+TEMPLATE_READ = 2500
 #: Characters held back per round before they count as the answer. A remark
 #: before a tool call ("Ich sehe im Haushalt nach.") is shorter and never shows.
 HOLD = 160
@@ -105,7 +105,7 @@ Du hast Werkzeuge, mit denen du im Ratsarchiv und im Haushalt nachsehen kannst. 
    - Was gerade ansteht oder sich ändern soll (Preise und Gebühren ab dem nächsten Jahr, Kürzungen, Anträge der Fraktionen, neue Vorhaben): `search_open_templates` — was in den letzten Wochen beraten wurde, steht noch in keinem Beschluss oben.
    - Der aktuelle Stand eines Vorhabens: die jüngsten Pressemitteilungen (`search_press`) und `follow_matter`.
    - Wer in welchem Gremium sitzt: `committee_seats`.
-{attachments}4. Höchstens {max_calls} Aufrufe. Auf jede Runde wartet ein Mensch: Rufe alles, was du voraussichtlich brauchst, zusammen in EINER Runde auf, nicht nacheinander. Die Suchen liefern ihre besten Treffer gleich zum Lesen mit; lies danach nur, was noch fehlt.
+{attachments}4. Höchstens {max_calls} Aufrufe. Rufe voneinander unabhängige Werkzeuge zusammen in EINER Runde auf, nicht nacheinander. Die Suchen geben den nächstliegenden Treffer gleich zum Lesen mit; passt ein anderer aus der Liste besser, lies den.
 5. Schreibe dann die Antwort nach allen Regeln oben, in derselben Form und Länge wie ohne Werkzeuge. In die Antwort kommt nur, was in den Unterlagen oben oder im Ergebnis eines Werkzeugs steht — nie dein eigenes Wissen, auch wenn du die Antwort kennst. Nimm vom Nachgeschlagenen nur auf, was die FRAGE beantwortet; was die Unterlagen oben schon beantworten, bleibt der Kern. Ändert sich ein Preis, eine Gebühr oder eine Regel, nenne bisher, künftig und ab wann. Findest du trotz Suche nichts zur Sache, sage genau das in einem Satz und zähle keine verwandten Treffer auf.
 6. Was du nachgeschlagen hast, belegst du mit dem Marker aus dem Ergebnis des Werkzeugs: Beschlüsse mit [Zahl]; Vorlagen ohne Beschluss, Anlagen, Haushaltsunterlagen und Gremienseiten mit ihrem [A1], [A2] …. Eine Pressemitteilung nennst du im Satz mit ihrem Datum, ohne Klammern und ohne Link. Kennungen von Anlagen, Wortbeiträgen und Meldungen schreibst du nie in die Antwort. Schreibe nicht, dass oder wie du gesucht hast.
 """
@@ -353,14 +353,28 @@ class Tools(research_agent.Tools):
 
     # ---- searches that hand over their best hit -------------------------------
 
+    def _find_decisions(self, question: str, terms: str) -> list[dict]:
+        """Up to three decisions whose title names the search go first. The
+        cross-encoder has scored them anyway, but it put "Informationen zur
+        Verpackungssteuer" behind eight by-laws about other taxes."""
+        hits = self.emb.hybrid_search(self.store, question or self.question, terms or question,
+                                      top_k=40, pool=30)
+        rows = self.store.get_decisions_by_ids([did for did, _s in hits])
+        stems = _stems(terms or question)
+        named = [c for c in rows if _names_it(stems, str(c.get("title") or ""))][:3]
+        return (named + [c for c in rows if c not in named])[:8]
+
     def search_decisions(self, question: str = "", terms: str = "", **_: Any) -> tuple[str, str]:
         from council import qa
 
-        known = len(self.pool.candidates)
+        self.decisions_found = []
         text, line = super().search_decisions(question=question, terms=terms)
-        best = next(iter(self.pool.candidates[known:]), None)
-        if best is None:
+        if not self.decisions_found:
             return text, line
+        # The best of ALL hits, not of the new ones: the report on fly-tipping
+        # of 2026 stood in the prompt with its title only, and the best new hit
+        # was a decision of 2011 — the answer followed that one.
+        best = self.decisions_found[0]
         parts = [" ".join(maskieren(best.get("official_text") or "").split())[:DECISION_READ]]
         nr = str(best.get("template_number") or "").strip()
         full = maskieren(self.store.vorlage_texts_for([nr]).get(nr)) if nr else ""
@@ -369,7 +383,8 @@ class Tools(research_agent.Tools):
                                     breite=TEMPLATE_READ, saetze=8) or full[:TEMPLATE_READ]
             parts.append(f"Aus der Vorlage {nr}: {passage}")
         body = "\n".join(p for p in parts if p)
-        return (f"{text}\n\nDER BESTE TREFFER [{best['id']}] IM WORTLAUT:\n{body}" if body else text), line
+        return (f"{text}\n\nDER SUCHE AM NÄCHSTEN, IM WORTLAUT:\n{research_agent.decision_line(best)}\n{body}"
+                if body else text), line
 
     def search_press(self, question: str = "", terms: str = "", **_: Any) -> tuple[str, str]:
         self.press_listed = []
@@ -476,22 +491,26 @@ class Tools(research_agent.Tools):
                                      self._similar_templates(question or self.question))[:OPEN_HITS]
         if not ranked:
             return ("Dazu gibt es keine neue Vorlage.", "nichts gefunden")
+        # The first one follows in full below the list — if its title says so.
+        # A question no template answers still gets six rows, and nine
+        # thousand characters about something else would drown the rest.
+        full = (self._template_json(ranked[0], f"{question or self.question} {terms}")
+                if _names_it(_stems(f"{terms} {question}"), str(rows[ranked[0]].get("title") or "")) else "")
         lines = []
         for i, nr in enumerate(ranked):
             v = rows[nr]
+            long = i < 2 and not (full and i == 0)
             plain = vorlagen.excerpt(maskieren(texts.get(nr)), None)
-            # The first one follows in full below the list.
             passage = qa.fundstelle(plain, question or self.question, terms,
-                                    breite=1100 if i == 1 else 420, saetze=6 if i == 1 else 2)
+                                    breite=1100 if long else 420, saetze=6 if long else 2)
             lines.append(f"[A{self._mark_template(v)}] Vorlage {nr} · {v.get('committee') or '?'}, "
                          f"Sitzung am {research_agent._de(v.get('session_date'))} · "  # noqa: SLF001
                          f"{v.get('kind') or 'Vorlage'} · {' '.join(str(v.get('title') or '').split())[:200]}"
                          f"\n  STAND: {self._outcome(v)}\n  {passage or plain[:350]}")
         self.direct = True
-        best = self._template_json(ranked[0], f"{question or self.question} {terms}")
         return ("NEUE VORLAGEN, ZU DENEN DAS PROTOKOLL FEHLT (was über das Ergebnis bekannt ist, sagt "
                 "STAND; weitere ganz lesen mit `read_template`):\n" + "\n".join(lines)
-                + (f"\n\nDIE ERSTE, VORLAGE {ranked[0]}, IST SCHON GANZ GELESEN:\n{best}" if best else ""),
+                + (f"\n\nDIE ERSTE, VORLAGE {ranked[0]}, GANZ:\n{full}" if full else ""),
                 f"{research_agent._plural(len(ranked), 'Vorlage', 'Vorlagen')}: "  # noqa: SLF001
                 + " · ".join(trail._short(str(rows[nr].get("title") or "")) for nr in ranked[:2]))  # noqa: SLF001
 
@@ -897,9 +916,9 @@ def _run(tools: Tools, call: dict, names: set[str], done: set[str],
         _log.warning("qa_agent: %s failed", name, exc_info=True)
         text, line = "Das Werkzeug ist gescheitert.", "nicht gelungen"
     yield Step(trail.result("search", line))
-    # These two carry a list and what was read from it.
-    room = {"search_open_templates": RESULT_MAX + READ_MAX, "search_press": READ_MAX,
-            "read_press": READ_MAX}.get(name, RESULT_MAX if name in _FROM_RESEARCH else READ_MAX)
+    # The searches carry a list and what was read from it.
+    room = {"search_open_templates": RESULT_MAX + READ_MAX, "search_decisions": READ_MAX,
+            "search_press": READ_MAX, "read_press": READ_MAX}.get(name, RESULT_MAX if name in _FROM_RESEARCH else READ_MAX)
     return defuse(text)[0][:room]
 
 
