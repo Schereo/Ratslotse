@@ -101,7 +101,7 @@ from ..election import answer_context as election_answer
 from ..election import elected as elected_mod
 from .. import fehlersammler
 from ..deps import (get_cities_store, get_council_store, get_store, kein_fremder_aufruf,
-                    optional_user, require_active, require_permission)
+                    optional_user, require_active, require_admin)
 from ..ratelimit import (
     person_contact_limiter,
     public_search_limiter,
@@ -9192,7 +9192,6 @@ def haushalt_schulden(
 # Live fact check (internal admin endpoints, behind flag `live-faktencheck`)
 # --------------------------------------------------------------------------
 
-_require_live_claims_admin = require_permission("admin")
 _LIVE_CLAIM_VERDICTS = ("matches", "partly", "differs", "not_found")
 
 
@@ -9208,7 +9207,7 @@ def _require_live_claims_flag() -> None:
 @router.get("/session/{ksinr}/claims")
 def session_live_claims(
     ksinr: int,
-    _admin: dict = Depends(_require_live_claims_admin),
+    _admin: dict = Depends(require_admin),
     store: CouncilStore = Depends(get_council_store),
 ) -> LiveClaimsResponse:
     """Checked live fact-check claims of a council session (newest first) with summary."""
@@ -9283,7 +9282,7 @@ def session_live_claims(
 @router.get("/session/{ksinr}/briefs")
 def session_live_briefs(
     ksinr: int,
-    _admin: dict = Depends(_require_live_claims_admin),
+    _admin: dict = Depends(require_admin),
     store: CouncilStore = Depends(get_council_store),
 ) -> LiveBriefsResponse:
     """Prepared fact-check briefs per public agenda item (metadata only, no document text)."""
@@ -9329,7 +9328,7 @@ def session_live_briefs(
 def review_live_claim(
     claim_id: int,
     body: LiveClaimReviewIn,
-    _admin: dict = Depends(_require_live_claims_admin),
+    _admin: dict = Depends(require_admin),
     store: CouncilStore = Depends(get_council_store),
 ) -> LiveClaimReviewResponse:
     """Record or clear an admin review (`ok` | `false_alarm` | null) on a live claim."""
