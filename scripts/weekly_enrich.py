@@ -15,6 +15,7 @@ press links and "Ähnliche Beschlüsse" are heavier and run here, once a week, i
      4. Embeddings/Ähnliche    embed_decisions.py          — re-embeds for "Ähnliche Beschlüsse"
     4b. Anlagen-Texte          backfill_anlagen_texte.py   — lädt Volltexte neuer Anlagen nach (Netz + pypdf, kein LLM)
     4c. Anlagen-Embeddings     embed_anlagen.py            — Chunk-Vektoren der Anlagen für die Gründliche Recherche
+    4d. Anlagen-Stellen        attachment_passages.py      — zieht den Stellen-Index der Anlagen nach, wo er gebaut ist (kein LLM)
      5. Verwandte Themen       build_entity_relations.py   — "Hängt zusammen mit…" je Entität
      6. Themen ↔ Beschlüsse    match_topics_decisions.py   — matcht Nutzer-Themen gegen Beschlüsse
      7. Themenfeld-Rückblicke  generate_field_recaps.py    — LLM-Kurzrückblick je Politikfeld (≈ monatlich)
@@ -160,6 +161,9 @@ STEPS: list[tuple[str, str]] = [
     # den Anlagen-Kanal der Gründlichen Recherche schreiben (hash-idempotent).
     ("Anlagen-Texte", "backfill_anlagen_texte.py --limit 300"),
     ("Anlagen-Embeddings", "embed_anlagen.py"),
+    # Stellen-Index der Anlagen (Schalter `anlagen-stellen`, kein LLM): nur neue
+    # und geänderte Anlagen, und nur dort, wo der Index von Hand gebaut wurde.
+    ("Anlagen-Stellen", "attachment_passages.py --nachziehen"),
     # "Hängt zusammen mit…" je Thema (kein LLM, Sekunden) — muss NACH dem
     # Entitäten-Rebuild und den Embeddings laufen, es liest beide.
     ("Verwandte Themen", "build_entity_relations.py"),
@@ -217,7 +221,7 @@ def main(stopp: Stopp | None = None, step_max: float | None = -1.0,
     hier nur die Namen der Fehlschläge, und in der Cron-Übersicht stand
     entsprechend eine einzige Zahl („16 Schritte, 0 fehlgeschlagen"). Welcher
     Schritt zwei Stunden brauchte und welcher stumm nichts tat, sah man nur im
-    Log auf dem Server — obwohl der Lauf es die ganze Zeit wusste. 22 der 24
+    Log auf dem Server — obwohl der Lauf es die ganze Zeit wusste. 22 der 25
     Schritte rufen kein ``run_guarded``, schreiben also auch keine eigene
     ``job_runs``-Zeile; ihre Bilanz kann nur von hier kommen.
 

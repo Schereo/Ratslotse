@@ -7480,6 +7480,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/social/session-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sitzungsbericht
+         * @description The evening report of the latest council session, for the carousel on
+         *     Instagram: the layout of mail and card (``session_report.layout``) plus
+         *     the rating of every item, the plain-language headlines of what was taken
+         *     off the agenda, and the wording for Instagram where it passed its check
+         *     (``council/session_instagram.py``).
+         *
+         *     ``{"found": false}`` when no session of the last ``days`` days has a
+         *     report. The endpoint publishes nothing: the bot makes a draft of it that a
+         *     person has to release.
+         */
+        get: operations["sitzungsbericht_api_social_session_report_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/social/sessions/{day}": {
         parameters: {
             query?: never;
@@ -27002,6 +27030,100 @@ export interface components {
             /** Votes */
             votes: components["schemas"]["DecisionVote"][];
         };
+        /**
+         * SocialReportEntry
+         * @description An entry of the evening report for the social media bot.
+         */
+        SocialReportEntry: {
+            /** Impact */
+            impact: number;
+            /** Item Number */
+            item_number: string;
+            /** Label */
+            label: string;
+            /** Parts */
+            parts: components["schemas"]["SessionReportPart"][];
+            result?: components["schemas"]["VideoResult"];
+        };
+        /**
+         * SocialReportOff
+         * @description An item the council took off the agenda that evening.
+         */
+        SocialReportOff: {
+            /** Change */
+            change: string;
+            /** Headline */
+            headline: string | null;
+            /** Impact */
+            impact: number;
+            /** Item Number */
+            item_number: string;
+            /** Title */
+            title: string;
+        };
+        /** SocialReportSession */
+        SocialReportSession: {
+            /** Committee */
+            committee: string;
+            /** Session Date */
+            session_date: string;
+        };
+        /** SocialReportText */
+        SocialReportText: {
+            /** Label */
+            label: string;
+            /** Parts */
+            parts: components["schemas"]["SessionReportPart"][];
+        };
+        /**
+         * SocialReportWording
+         * @description The wording for Instagram (``council/session_instagram.py``).
+         */
+        SocialReportWording: {
+            /** Chosen */
+            chosen: ({
+                /** Label */
+                label: string;
+                /** Parts */
+                parts: components["schemas"]["SessionReportPart"][];
+            } | null)[];
+            /** Headline */
+            headline: string | null;
+        };
+        /** SocialSessionReportFound */
+        SocialSessionReportFound: {
+            /** Chosen */
+            chosen: components["schemas"]["SocialReportEntry"][];
+            /**
+             * Found
+             * @constant
+             */
+            found: true;
+            /** Headline */
+            headline: string;
+            /**
+             * SocialReportWording
+             * @description The wording for Instagram (``council/session_instagram.py``).
+             */
+            instagram: {
+                /** Chosen */
+                chosen: ({
+                    /** Label */
+                    label: string;
+                    /** Parts */
+                    parts: components["schemas"]["SessionReportPart"][];
+                } | null)[];
+                /** Headline */
+                headline: string | null;
+            } | null;
+            /** Ksinr */
+            ksinr: number;
+            /** More */
+            more: components["schemas"]["SocialReportEntry"][];
+            /** Off */
+            off: components["schemas"]["SocialReportOff"][];
+            session: components["schemas"]["SocialReportSession"];
+        };
         /** SourceCheck */
         SourceCheck: {
             /** Checked Seconds Ago */
@@ -38891,6 +39013,37 @@ export interface operations {
             };
         };
     };
+    sitzungsbericht_api_social_session_report_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SocialSessionReportFound"] | components["schemas"]["SessionReportNone"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     sitzungen_api_social_sessions__day__get: {
         parameters: {
             query?: never;
@@ -40863,4 +41016,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 508f450291b0afc67a15eb422cc17b370c9e6fae74d2879ea7fee6e8e5fb1356
+// vertrag-sha256: 1e73ab704190c40ffa95809a90c7dd14dff74beb871bb92e0976d17e13eb90c9

@@ -22,6 +22,9 @@ The same text attached to several templates is indexed once (``text_hash``);
 
 Search runs in two stages (:func:`search`): first the documents, then the
 passages inside them, ordered by the cross-encoder.
+Of a statute, tariff or yearly report the holdings carry every version since
+2006, worded alike; the newest one goes first unless the question names a year
+or asks how it used to be (:func:`asks_history`, :func:`_prefer_newest`).
 Citizens' letters and their weighing only come in when the question asks for
 objections — they are a third of a planning procedure's text and repeat every
 number of the reports.
@@ -248,6 +251,143 @@ def is_objections(label: str) -> bool:
 
 def asks_objections(question: str) -> bool:
     return bool(_ASKS_OBJECTIONS.search(question or ""))
+
+
+# ---- versions of the same paper ------------------------------------------------
+#: A question about a certain year or about how things used to be: there the
+#: older version is the answer, and nothing is reordered.
+_ASKS_HISTORY = re.compile(
+    r"\b(19|20)\d\d\b|früher|damals|ursprünglich|entwickel|entwicklung|verlauf|"
+    r"im laufe|seit wann|zeitreihe|verändert|gestiegen|gesunken|geschichte|alte fassung", re.I)
+#: Words of a template's title that say what happens to a paper, not which
+#: paper it is.
+_PROCEDURE = set("""der die das den dem des ein eine einer eines und oder über zur zum für von vom im in am an auf mit
+nach bei aus als gemäß ab per hier stadt oldenburg oldb oldenburger änderung änderungen neufassung neufestsetzung
+neuaufstellung aufstellung anpassung fortschreibung aktualisierung überarbeitung erlass festsetzung beschluss
+beschlussvorlage satzungsbeschluss auslegungsbeschluss aufstellungsbeschluss feststellungsbeschluss prüfung
+stellungnahmen erneute erneuten öffentliche öffentlichen auslegung nr nummer entwurf bericht berichtsvorlage
+sachstand sachstandsbericht vorlage antrag satzung erhebung höhe jahr jahre haushaltsjahr wirtschaftsjahr
+kenntnisnahme quartal januar februar märz april mai juni juli august september oktober november dezember""".split())
+#: The name of a statute in one word („Marktgebührensatzung“) — it stays when
+#: the title around it is reworded.
+_STATUTE = re.compile(r"\b[a-zäöüß]{4,}(?:satzung|ordnung|richtlinien?)\b")
+_NO_STATUTE = re.compile(r"^(änderungs|nachtrags|haushalts|gebühren|tarif|sonder|tages|neu|bau|vereins|"
+                         r"betriebs|entgelt|nutzungs|förder|benutzungs|durchführungs|gestaltungs|erhaltungs|vergabe|neuver|"
+                         r"nachtragshaushalts|änderungsver|nachtragsver|verwaltungs|handlungs|ver)"
+                         r"(satzung|ordnung|richtlinien?)$")
+#: How far (cross-encoder score) a newer version may lie behind an older one
+#: and still go first. Beyond that the newer paper does not answer the
+#: question — a list of donations does not replace last year's. Between 0.6
+#: and 2.0 the version questions come out the same (22.12.2026).
+VERSION_MARGIN = 1.0
+#: Share of words (of the shorter passage) two versions of one paragraph have
+#: in common. A follow-up paper under the same title that says something else
+#: supersedes nothing.
+VERSION_OVERLAP = 0.35
+#: The newest versions looked at per paper: more than one, because one name can
+#: stand for two papers (the council's and a company's rules of procedure).
+NEWEST_VERSIONS = 3
+#: Superseded passages of one paper kept behind its newest version.
+KEEP_OLDER = 2
+
+
+def asks_history(question: str) -> bool:
+    return bool(_ASKS_HISTORY.search(question or ""))
+
+
+def version_of(number: str) -> tuple[int, int, int]:
+    """„26/0743/1“ → (2026, 743, 1): template numbers sort by age."""
+    m = re.match(r"^(\d{2})/(\d+)(?:/(\d+))?", number or "")
+    return (2000 + int(m.group(1)), int(m.group(2)), int(m.group(3) or 0)) if m else (0, 0, 0)
+
+
+def subjects(title: str) -> set[str]:
+    """What a template is about, without year and procedure: its title's
+    remaining words as one key, and the statute it names. Two templates that
+    share a key are versions of one paper."""
+    t = re.sub(r"\(oldb\.?\)", " ", (title or "").lower())
+    t = re.sub(r"\b\d{1,2}\.\s*(\d{1,2}\.\s*(\d{2,4})?|(?=quartal|jan|feb|mär|apr|mai|jun|jul|aug|sep|okt|nov|dez))", " ", t)
+    t = re.sub(r"\b(19|20)\d\d\b", " ", t)
+    words = {w for w in re.findall(r"[a-zäöüß]+(?:-?\d+[a-z]?)?|\d+", t)} - _PROCEDURE
+    keys = {" ".join(sorted(words))} if any(len(w) >= 5 for w in words) else set()
+    return keys | {w for w in _STATUTE.findall(t) if not _NO_STATUTE.match(w)}
+
+
+_family_cache: dict[str, Any] = {}
+
+
+def _families(store: Any) -> dict[str, Any]:
+    """Per document its version and subjects, per subject the newest templates.
+    Cached until the number of documents changes."""
+    n = store._conn.execute("SELECT COUNT(*), MAX(built_at) FROM council_attachment_docs").fetchone()
+    with _lock:
+        if _family_cache.get("n") != tuple(n):
+            docs: dict[str, tuple[tuple[int, int, int], set[str]]] = {}
+            newest: dict[str, set[tuple[int, int, int]]] = {}
+            of_template: dict[tuple[int, int, int], list[str]] = {}
+            keys: dict[str, set[str]] = {}
+            for h, number, title in store._conn.execute(
+                    "SELECT text_hash, template_number, template_title FROM council_attachment_docs"):
+                v = version_of(number)
+                if not v[0]:
+                    continue
+                ks = keys.setdefault(title, subjects(title))
+                docs[h] = (v, ks)
+                of_template.setdefault(v, []).append(h)
+                for k in ks:
+                    newest.setdefault(k, set()).add(v)
+            _family_cache.clear()
+            _family_cache.update(n=tuple(n), docs=docs, of_template=of_template,
+                                 newest={k: sorted(vs)[-NEWEST_VERSIONS:] for k, vs in newest.items()})
+        return dict(_family_cache)
+
+
+def _newer_documents(store: Any, question: str, terms: str, chosen: list[str]) -> set[str]:
+    """For each chosen document that has been superseded: the documents of
+    the newest versions that match the question (two each)."""
+    fam = _families(store)
+    out: set[str] = set()
+    seen: set[tuple[int, int, int]] = set()
+    for h in chosen:
+        v, ks = fam["docs"].get(h, ((0, 0, 0), set()))
+        for top in {t for k in ks for t in fam["newest"][k]} - seen:
+            seen.add(top)
+            if top <= v:
+                continue
+            siblings = set(fam["of_template"][top]) - set(chosen)
+            hits = dict.fromkeys(x for _p, x in full_text(store, f"{question} {terms}", 20, siblings))
+            out |= set(list(hits)[:2])
+    return out
+
+
+def _worded_alike(a: set[str], b: set[str]) -> bool:
+    return len(a & b) >= VERSION_OVERLAP * max(1, min(len(a), len(b)))
+
+
+def _prefer_newest(store: Any, ranked: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Newer versions before older ones, where the newer passage is worded
+    alike and answers the question too (it scores within
+    :data:`VERSION_MARGIN`). The rest keeps its order."""
+    docs = _families(store)["docs"]
+    words = {p["id"]: set(re.findall(r"[a-zäöüß]{4,}", p["text"].lower())) for p in ranked}
+    none: tuple[tuple[int, int, int], set[str]] = ((0, 0, 0), set())
+    place: list[tuple[float, tuple[int, int, int], dict[str, Any]]] = []
+    behind: dict[str, int] = {}
+    for p in ranked:
+        v, ks = docs.get(p["text_hash"], none)
+        own = p.get("relevance", 0.0)
+        newer = [q.get("relevance", 0.0) for q in ranked
+                 for w, qs in (docs.get(q["text_hash"], none),)
+                 if w > v and ks & qs and q.get("relevance", 0.0) >= own - VERSION_MARGIN
+                 and _worded_alike(words[p["id"]], words[q["id"]])]
+        if newer:
+            key = min(ks)
+            behind[key] = behind.get(key, 0) + 1
+            if behind[key] > KEEP_OLDER:
+                continue
+        place.append((min(own, *newer) - 0.001 if newer else own, v, p))
+    place.sort(key=lambda x: (-x[0], [-n for n in x[1]]))
+    return [p for _s, _v, p in place]
 
 
 # ---- vectors as int8 ---------------------------------------------------------
@@ -692,36 +832,65 @@ def _ordered(question: str, passages: list[dict[str, Any]], k: int) -> list[dict
     return [by[pid] for pid, _s in ranked][:k]
 
 
-def _unique(passages: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Two versions of one report count once."""
-    out, seen = [], set()
+def _unique(passages: list[dict[str, Any]], newest: bool = False) -> list[dict[str, Any]]:
+    """Two versions of one report count once — with ``newest`` the later one."""
+    out: dict[str, dict[str, Any]] = {}
     for p in passages:
         key = norm(p["text"]).lower()[40:160]
-        if key not in seen:
-            seen.add(key)
-            out.append(p)
-    return out
+        if key not in out or (newest and version_of(p["template_number"]) >
+                              version_of(out[key]["template_number"])):
+            out[key] = p
+    return list(out.values())
+
+
+#: The neighbours of this many best passages are read as well.
+NEIGHBOURS_OF = 8
+
+
+def _with_neighbours(store: Any, question: str, ranked: list[dict[str, Any]],
+                     best: list[dict[str, Any]], newest: bool) -> list[dict[str, Any]]:
+    """The passages before and after the ``best`` hits join the ranking. The full
+    text finds the paragraph that names the thing; the number asked for often
+    stands in the next one, in words the question does not use."""
+    have = {p["id"] for p in ranked}
+    if not best:
+        return ranked
+    ids = [i for (i,) in store._conn.execute(
+        "SELECT id FROM council_attachment_passages WHERE (text_hash, nr) IN (VALUES "
+        + ",".join(["(?, ?)"] * (2 * len(best))) + ") ORDER BY id",
+        [x for p in best for nr in (p["nr"] - 1, p["nr"] + 1) for x in (p["text_hash"], nr)])
+        if i not in have]
+    more = _ordered(question, _unique(passages_by_ids(store, ids), newest), len(ids))
+    return sorted([*ranked, *more], key=lambda p: -p.get("relevance", -99.0))
 
 
 def search(store: Any, question: str, *, k: int = 8, docs: int = 8,
            use_vectors: bool = False, hashes: set[str] | None = None,
            pool: int = 60, terms: str = "", rerank_docs: bool = True,
-           min_relevance: float | None = None) -> list[dict[str, Any]]:
+           min_relevance: float | None = None,
+           prefer_newest: bool = True, neighbours: bool = True) -> list[dict[str, Any]]:
     """The passages that answer ``question`` → dicts with ``document_id``,
     ``label``, ``template_number``, ``page``, ``chapter``, ``text``.
 
     ``hashes`` restricts the search to given documents (the research agent's
     "search in this attachment"); otherwise stage one chooses ``docs``.
     ``min_relevance`` drops what the cross-encoder scores below it
-    (:data:`MIN_RELEVANCE`)."""
+    (:data:`MIN_RELEVANCE`). ``prefer_newest`` puts the current version of a
+    statute or yearly report before the older ones, unless the question asks
+    for them."""
     from council import embeddings as emb
 
     if not has_index(store):
         return []
     qv = emb.embed([question])[0]
+    versions = prefer_newest and hashes is None and not asks_history(question)
+    newer: set[str] = set()
     if hashes is None:
-        hashes = set(documents(store, question, docs, use_vectors=use_vectors, qv=qv,
-                               terms=terms, rerank=rerank_docs))
+        chosen = documents(store, question, docs, use_vectors=use_vectors, qv=qv,
+                           terms=terms, rerank=rerank_docs)
+        hashes = set(chosen)
+        if versions:
+            newer = _newer_documents(store, question, terms, chosen)
     if not hashes:
         return []
     # The pool: the question's own words and the research's terms, each
@@ -733,11 +902,16 @@ def search(store: Any, question: str, *, k: int = 8, docs: int = 8,
     m = _matrices(store, use_vectors)
     if use_vectors and len(m["vec_pid"]):
         lists.append([p for p, _h in _vector_passages(m, qv, pool // 2, hashes)])
+    if newer:   # on top of the pool, so that they push nothing out
+        lists.append([p for p, _h in full_text(store, f"{question} {terms}", pool // 3, newer)])
     ids = list(dict.fromkeys(pid for row in zip_longest(*lists) for pid in row if pid is not None))
-    found = _ordered(question, _unique(passages_by_ids(store, ids)), k)
+    found = _ordered(question, _unique(passages_by_ids(store, ids), versions), len(ids))
+    if neighbours:
+        first = _prefer_newest(store, found) if versions else found
+        found = _with_neighbours(store, question, found, first[:NEIGHBOURS_OF], versions)
     if min_relevance is not None:
         found = [p for p in found if p.get("relevance", min_relevance) >= min_relevance]
-    return found
+    return (_prefer_newest(store, found) if versions else found)[:k]
 
 
 # ---- reading (the research agent's tools) ------------------------------------
@@ -789,7 +963,8 @@ def where(p: dict[str, Any]) -> str:
 def attachment_rows(store: Any, passages: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Passages as rows of the attachment channel (``store.anlagen_by_ids`` plus
     ``citation``): one row per passage, so two places in one report are two
-    sources. The label carries the place — it tells the rows apart."""
+    sources. The label carries the place and the year — they tell the rows
+    apart, and versions of one statute from each other."""
     meta = {a["document_id"]: a for a in store.anlagen_by_ids(
         list(dict.fromkeys(p["document_id"] for p in passages if p.get("document_id"))))}
     rows = []
@@ -798,8 +973,12 @@ def attachment_rows(store: Any, passages: list[dict[str, Any]]) -> list[dict[str
         if not a:
             continue
         ort = where(p)
+        label = a.get("label") or "Anlage"
+        year = version_of(p["template_number"])[0]
+        if year and str(year) not in label:
+            label = f"{label} ({year})"
         rows.append({**a,
-                     "label": f"{ort} | {a.get('label') or 'Anlage'}" if ort else a.get("label"),
+                     "label": f"{ort} | {label}" if ort else label,
                      "citation": p["text"], "passage_id": p["id"],
                      "page": p.get("page"), "chapter": p.get("chapter") or ""})
     return rows

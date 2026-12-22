@@ -571,6 +571,39 @@ folgt. `python scripts/sitzungs_highlight.py --ksinr <nr>` schreibt den Bericht
 von Hand, ohne ihn zu speichern; `--mail <datei>` legt die Mail als Datei ab,
 `--speichern` und `--melden` holen einen ausgefallenen Lauf nach.
 
+### Fassung für Instagram
+
+Der Social-Media-Bot (Repo `ratslotse-social`) macht aus dem Bericht ein
+Karussell. Dafür schreibt `council/session_instagram.py` die ausgewählten Punkte
+und die Überschrift noch einmal, nachdem Mail und Karte draußen sind. Die Mail
+sagt nüchtern „Parkgebühren und Grundschulessen werden teurer“, Instagram zeigt
+an derselben Entscheidung die gute Seite, wo es eine gibt: „Parken: 5 statt 10
+Cent mehr“. Der Vergleichswert steht in der Vorlage, deshalb liest diese Stufe
+sie mit.
+
+- **Schreiben und prüfen.** Ein Aufruf formuliert, ein zweiter mit frischem
+  Kontext belegt jede Aussage wörtlich aus Mailtext, Ergebnis oder Vorlage und
+  sucht nach Beschönigung: Heißt eine Erhöhung noch Erhöhung? Stand der
+  Vergleichswert zur Wahl? Steht der wichtigste Beschluss in der Überschrift?
+  Fehlt die Gegenposition einer Fraktion?
+- **Der Code** verlangt, dass jeder Beleg und jede Zahl im Material des Punkts
+  steht (gerechnet werden darf nur der Unterschied zweier benachbarter
+  Beträge), dass der Ausgang stimmt, dass eine Erhöhung so heißt, und lässt
+  keine lobenden Wörter durch.
+- **Was zweimal durchfällt**, behält den Text der Mail, Punkt für Punkt.
+  Scheitert die ganze Stufe, bleibt es bei der Mailfassung; der Bericht selbst
+  hängt nicht daran.
+
+Gemessen an der Ratssitzung vom 21.12.2026: 0,03 bis 0,08 $ und rund 30
+Sekunden, in vier Läufen bestanden alle vier Punkte. Von vier absichtlich
+beschönigten Texten beanstandete die Prüfung vier, von zwei richtigen keinen.
+
+Die Fassung steht in `council_session_reports.instagram`. Der Bot holt sie mit
+dem Bericht über `GET /api/social/session-report` und legt daraus einen Entwurf
+an; veröffentlicht wird er erst, wenn ein Mensch ihn freigibt.
+`python scripts/sitzungs_highlight.py --ksinr <nr> --instagram` schreibt die
+Fassung zum gespeicherten Bericht von Hand, mit `--speichern` legt sie sie ab.
+
 ## Live-Faktencheck
 
 Während eine Ratssitzung über oldenburg eins läuft, prüft der Live-Faktencheck

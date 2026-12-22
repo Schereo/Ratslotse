@@ -1,0 +1,296 @@
+[
+ {
+  "id": "ratsentschaedigung",
+  "teil": "einstell",
+  "question": "Wie viel Geld bekommen Ratsmitglieder im Monat?",
+  "stand": [
+   "26/0743"
+  ],
+  "stelle": [
+   "monatlich 400 Euro"
+  ],
+  "fakt": "400 Euro Aufwandsentschädigung im Monat"
+ },
+ {
+  "id": "parkgebuehr-innenstadt",
+  "teil": "probe",
+  "question": "Was kostet Parken in der Innenstadt je Viertelstunde?",
+  "stand": [
+   "26/0971"
+  ],
+  "stelle": [
+   "0,80 Euro"
+  ],
+  "fakt": "Zone I: 0,80 Euro je angefangene Viertelstunde ab 01.02.2027 (vorher 0,70)"
+ },
+ {
+  "id": "taxi-grundpreis",
+  "teil": "einstell",
+  "question": "Wie hoch ist der Grundpreis für eine Taxifahrt?",
+  "stand": [
+   "25/0598"
+  ],
+  "stelle": [
+   "5,50 EUR"
+  ],
+  "fakt": "5,50 Euro werktags von 6 bis 23 Uhr"
+ },
+ {
+  "id": "mensa-essen",
+  "teil": "probe",
+  "question": "Was kostet das Mittagessen in den Grundschulen?",
+  "stand": [
+   "26/0887"
+  ],
+  "stelle": [
+   "4,85 ?€",
+   "4,70 ?€"
+  ],
+  "fakt": "bisher 4,60 Euro, ab August 2027 je nach Variante 4,85 oder 4,70 Euro"
+ },
+ {
+  "id": "restmuell-60-liter",
+  "teil": "einstell",
+  "question": "Was kostet eine 60-Liter-Restmülltonne im Jahr?",
+  "stand": [
+   "25/0645"
+  ],
+  "stelle": [
+   "60 Liter 80,40"
+  ],
+  "fakt": "80,40 Euro im Jahr bei 14-täglicher Leerung, dazu die Grundgebühr"
+ },
+ {
+  "id": "bibliothek-jahresgebuehr",
+  "teil": "probe",
+  "question": "Was kostet der Ausweis der Stadtbibliothek im Jahr?",
+  "stand": [
+   "26/0092"
+  ],
+  "stelle": [
+   "Jahresgebühr für Erwachsene 24,00"
+  ],
+  "fakt": "24 Euro für Erwachsene, bis 18 Jahre frei"
+ },
+ {
+  "id": "wochenmarkt-stand",
+  "teil": "einstell",
+  "question": "Was zahlen Händler für einen Stand auf dem Wochenmarkt am Rathaus?",
+  "stand": [
+   "26/0001"
+  ],
+  "stelle": [
+   "samstags 1,95",
+   "1,85 ?€ durch 1,95"
+  ],
+  "fakt": "samstags 1,95 Euro je Frontmeter"
+ },
+ {
+  "id": "urnengrab",
+  "teil": "probe",
+  "question": "Was kostet ein Urnenreihengrab auf den städtischen Friedhöfen?",
+  "stand": [
+   "23/0812"
+  ],
+  "stelle": [
+   "Urnenreihengrabstelle 590,00"
+  ],
+  "fakt": "590 Euro für die Grabstelle"
+ },
+ {
+  "id": "sperrmuell-annahmestelle",
+  "teil": "einstell",
+  "question": "Wie viel Sperrmüll darf man an der Wertstoffannahmestelle abgeben?",
+  "stand": [
+   "26/0241"
+  ],
+  "stelle": [
+   "bis zu einem Kubikmeter",
+   "einen Kubikmeter pro Tag"
+  ],
+  "fakt": "bis zu einem Kubikmeter je Anlieferer und Tag (Langenweg)"
+ },
+ {
+  "id": "sporthalle-entgelt",
+  "teil": "probe",
+  "question": "Was zahlen Sportvereine für eine Turnhalle der Stadt?",
+  "stand": [
+   "25/0874"
+  ],
+  "stelle": [
+   "Einfachhalle oder Turnhalle 3,00"
+  ],
+  "fakt": "3,00 Euro je 45 Minuten für eine Einfachhalle"
+ },
+ {
+  "id": "kmu-arbeitsplaetze",
+  "teil": "einstell",
+  "question": "Wie viele neue Arbeitsplätze muss ein kleiner Betrieb schaffen, damit die Stadt seine Investition fördert?",
+  "stand": [
+   "23/0758"
+  ],
+  "stelle": [
+   "Dauerarbeitsplätze um 10 ?%"
+  ],
+  "fakt": "10 Prozent mehr Dauerarbeitsplätze, mindestens einen Vollzeitarbeitsplatz"
+ },
+ {
+  "id": "wohnungsbau-zuschuss",
+  "teil": "probe",
+  "question": "Wie viel Zuschuss gibt die Stadt je Quadratmeter für geförderte Wohnungen?",
+  "stand": [
+   "25/0252"
+  ],
+  "stelle": [
+   "330 Euro je Quadratmeter"
+  ],
+  "fakt": "bis zu 330 Euro je Quadratmeter, höchstens 20.000 Euro je Wohnung"
+ },
+ {
+  "id": "ausschuss-livestream",
+  "teil": "einstell",
+  "question": "Dürfen Ausschusssitzungen im Internet übertragen werden?",
+  "stand": [
+   "25/0385"
+  ],
+  "stelle": [
+   "in expliziten Einzelfällen per Livestream"
+  ],
+  "fakt": "ja, in ausdrücklichen Einzelfällen per Livestream"
+ },
+ {
+  "id": "stadtbrandmeister",
+  "teil": "probe",
+  "question": "Was bekommt der Stadtbrandmeister der Freiwilligen Feuerwehr als Entschädigung?",
+  "stand": [
+   "26/0662"
+  ],
+  "stelle": [
+   "314,00 ?(Euro|€)"
+  ],
+  "fakt": "314 Euro im Monat ab April 2026"
+ },
+ {
+  "id": "einzelticket-bus",
+  "teil": "einstell",
+  "question": "Was kostet eine einfache Busfahrt in Oldenburg?",
+  "stand": [
+   "26/0622"
+  ],
+  "stelle": [
+   "EinzelTicket \\(bisheriger Preis\\)"
+  ],
+  "fakt": "EinzelTicket Tarifgebiet Oldenburg: 3,10 Euro ab 2027 (vorher 3,00)"
+ },
+ {
+  "id": "ladungsfrist-rat",
+  "teil": "probe",
+  "question": "Wie viele Tage vorher muss zu einer Ratssitzung eingeladen werden?",
+  "stand": [
+   "26/0810"
+  ],
+  "stelle": [
+   "Ladungsfrist beträgt eine Woche"
+  ],
+  "fakt": "eine Woche, in Eilfällen zwei Tage"
+ },
+ {
+  "id": "bewegungsfoerderung",
+  "teil": "einstell",
+  "question": "Wie viel Geld bekommen Grundschulen für Projekte zur Bewegungsförderung?",
+  "stand": [
+   "26/0352"
+  ],
+  "stelle": [
+   "bis zu 500,00 Euro"
+  ],
+  "fakt": "bis zu 500 Euro je Maßnahme"
+ },
+ {
+  "id": "stellplatz-abloese",
+  "teil": "probe",
+  "question": "Was kostet es, wenn ein Bauherr einen Parkplatz nicht bauen will und ablöst?",
+  "stand": [
+   "26/0171"
+  ],
+  "stelle": [
+   "4\\.400,00 Euro",
+   "9\\.900 Euro"
+  ],
+  "fakt": "4.400 Euro Herstellungskosten je Stellplatz plus anteiliger Bodenrichtwert"
+ },
+ {
+  "id": "stadtarchiv-nutzung",
+  "teil": "einstell",
+  "question": "Was kostet es, im Stadtarchiv zu recherchieren?",
+  "stand": [
+   "26/0088"
+  ],
+  "stelle": [
+   "Einmalige Nutzung je Tag 10,00"
+  ],
+  "fakt": "10 Euro je Tag, amtliche und wissenschaftliche Nutzung frei"
+ },
+ {
+  "id": "hausmuell-menge",
+  "teil": "probe",
+  "question": "Wie viel Hausmüll fällt in Oldenburg im Jahr an?",
+  "stand": [
+   "26/0234",
+   "26/0455"
+  ],
+  "stelle": [
+   "Hausmüll \\(19\\.406 Mg",
+   "19406"
+  ],
+  "fakt": "19.406 Tonnen im Jahr 2025"
+ },
+ {
+  "id": "jahr-ratsentschaedigung-2010",
+  "teil": "jahr",
+  "question": "Wie viel Geld bekamen Ratsmitglieder 2010 im Monat?",
+  "stand": [
+   "10/0680"
+  ],
+  "stelle": [
+   "monatlich 266,00"
+  ],
+  "fakt": "266 Euro im Monat"
+ },
+ {
+  "id": "jahr-taxi-2012",
+  "teil": "jahr",
+  "question": "Was sollte eine Taxifahrt 2012 als Grundpreis kosten?",
+  "stand": [
+   "12/0210"
+  ],
+  "stelle": [
+   "Grundbetrag beträgt 2,80"
+  ],
+  "fakt": "2,80 Euro"
+ },
+ {
+  "id": "jahr-restmuell-2011",
+  "teil": "jahr",
+  "question": "Was kostete eine 60-Liter-Restmülltonne 2011?",
+  "stand": [
+   "10/0755"
+  ],
+  "stelle": [
+   "60 Liter 89,40"
+  ],
+  "fakt": "89,40 Euro"
+ },
+ {
+  "id": "jahr-ratsentschaedigung-2020",
+  "teil": "jahr",
+  "question": "Wie hoch war die Aufwandsentschädigung für Ratsmitglieder ab 2020?",
+  "stand": [
+   "19/0716"
+  ],
+  "stelle": [
+   "monatlich 294,00"
+  ],
+  "fakt": "294 Euro im Monat"
+ }
+]

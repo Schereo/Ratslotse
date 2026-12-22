@@ -491,7 +491,8 @@ CREATE TABLE IF NOT EXISTS council_session_reports (
     items      TEXT NOT NULL,                -- JSON list, see session_highlight.build
     version    INTEGER NOT NULL,             -- session_highlight.VERSION of the run
     model      TEXT NOT NULL,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    instagram  TEXT                          -- JSON, the wording for Instagram (council/session_instagram.py)
 );
 
 -- Live fact check of speaker statements during council sessions
@@ -4736,6 +4737,7 @@ class SchemaMixin(StoreBasis):
         self._migrate_quiz_estimate()
         self._migrate_quiz_media()
         self._migrate_qa_feedback_source()
+        self._migrate_session_report_instagram()
         self._migrate_quiz_hint()
         self._migrate_quiz_appeal()
         self._migrate_quiz_format()
@@ -5023,6 +5025,14 @@ class SchemaMixin(StoreBasis):
             if cols and col not in cols:
                 with self._conn:
                     self._conn.execute(f"ALTER TABLE council_qa_feedback ADD COLUMN {col} TEXT")
+
+    def _migrate_session_report_instagram(self) -> None:
+        """The evening report's wording for Instagram (12/2026)."""
+        cols = {r[1] for r in self._conn.execute(
+            "PRAGMA table_info(council_session_reports)").fetchall()}
+        if cols and "instagram" not in cols:
+            with self._conn:
+                self._conn.execute("ALTER TABLE council_session_reports ADD COLUMN instagram TEXT")
 
     def _migrate_quiz_hint(self) -> None:
         """„Tipp" (vor dem Auflösen) + „topic" (Such-Stichwort für „Beschlüsse

@@ -46093,6 +46093,265 @@
         "title": "SocialDecision",
         "type": "object"
       },
+      "SocialReportEntry": {
+        "description": "An entry of the evening report for the social media bot.",
+        "properties": {
+          "impact": {
+            "title": "Impact",
+            "type": "integer"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/SessionReportPart"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "result": {
+            "$ref": "#/components/schemas/VideoResult"
+          }
+        },
+        "required": [
+          "item_number",
+          "label",
+          "parts",
+          "impact"
+        ],
+        "title": "SocialReportEntry",
+        "type": "object"
+      },
+      "SocialReportOff": {
+        "description": "An item the council took off the agenda that evening.",
+        "properties": {
+          "change": {
+            "title": "Change",
+            "type": "string"
+          },
+          "headline": {
+            "title": "Headline",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "impact": {
+            "title": "Impact",
+            "type": "integer"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_number",
+          "title",
+          "headline",
+          "change",
+          "impact"
+        ],
+        "title": "SocialReportOff",
+        "type": "object"
+      },
+      "SocialReportSession": {
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "committee",
+          "session_date"
+        ],
+        "title": "SocialReportSession",
+        "type": "object"
+      },
+      "SocialReportText": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/SessionReportPart"
+            },
+            "title": "Parts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "label",
+          "parts"
+        ],
+        "title": "SocialReportText",
+        "type": "object"
+      },
+      "SocialReportWording": {
+        "description": "The wording for Instagram (``council/session_instagram.py``).",
+        "properties": {
+          "chosen": {
+            "items": {
+              "properties": {
+                "label": {
+                  "title": "Label",
+                  "type": "string"
+                },
+                "parts": {
+                  "items": {
+                    "$ref": "#/components/schemas/SessionReportPart"
+                  },
+                  "title": "Parts",
+                  "type": "array"
+                }
+              },
+              "required": [
+                "label",
+                "parts"
+              ],
+              "title": "SocialReportText",
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "title": "Chosen",
+            "type": "array"
+          },
+          "headline": {
+            "title": "Headline",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "headline",
+          "chosen"
+        ],
+        "title": "SocialReportWording",
+        "type": "object"
+      },
+      "SocialSessionReportFound": {
+        "properties": {
+          "chosen": {
+            "items": {
+              "$ref": "#/components/schemas/SocialReportEntry"
+            },
+            "title": "Chosen",
+            "type": "array"
+          },
+          "found": {
+            "const": true,
+            "title": "Found",
+            "type": "boolean"
+          },
+          "headline": {
+            "title": "Headline",
+            "type": "string"
+          },
+          "instagram": {
+            "description": "The wording for Instagram (``council/session_instagram.py``).",
+            "properties": {
+              "chosen": {
+                "items": {
+                  "properties": {
+                    "label": {
+                      "title": "Label",
+                      "type": "string"
+                    },
+                    "parts": {
+                      "items": {
+                        "$ref": "#/components/schemas/SessionReportPart"
+                      },
+                      "title": "Parts",
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "parts"
+                  ],
+                  "title": "SocialReportText",
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "title": "Chosen",
+                "type": "array"
+              },
+              "headline": {
+                "title": "Headline",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "headline",
+              "chosen"
+            ],
+            "title": "SocialReportWording",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "more": {
+            "items": {
+              "$ref": "#/components/schemas/SocialReportEntry"
+            },
+            "title": "More",
+            "type": "array"
+          },
+          "off": {
+            "items": {
+              "$ref": "#/components/schemas/SocialReportOff"
+            },
+            "title": "Off",
+            "type": "array"
+          },
+          "session": {
+            "$ref": "#/components/schemas/SocialReportSession"
+          }
+        },
+        "required": [
+          "found",
+          "ksinr",
+          "session",
+          "headline",
+          "chosen",
+          "more",
+          "off",
+          "instagram"
+        ],
+        "title": "SocialSessionReportFound",
+        "type": "object"
+      },
       "SourceCheck": {
         "properties": {
           "checked_seconds_ago": {
@@ -65003,6 +65262,58 @@
           }
         },
         "summary": "Neue Beschluesse",
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/api/social/session-report": {
+      "get": {
+        "description": "The evening report of the latest council session, for the carousel on\nInstagram: the layout of mail and card (``session_report.layout``) plus\nthe rating of every item, the plain-language headlines of what was taken\noff the agenda, and the wording for Instagram where it passed its check\n(``council/session_instagram.py``).\n\n``{\"found\": false}`` when no session of the last ``days`` days has a\nreport. The endpoint publishes nothing: the bot makes a draft of it that a\nperson has to release.",
+        "operationId": "sitzungsbericht_api_social_session_report_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 5,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SocialSessionReportFound"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SessionReportNone"
+                    }
+                  ],
+                  "title": "Response Sitzungsbericht Api Social Session Report Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sitzungsbericht",
         "tags": [
           "social"
         ]

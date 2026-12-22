@@ -14,7 +14,8 @@ Two separate runs would differ already in the decomposition; this way the
 only difference is the attachments. A judge reads each report against the
 gold fact (``fakt`` in ``eval/cases_anlagen_stellen.json``). The follow-up
 loop stays off — it would add its own variance; its attachment tools are
-measured separately.
+measured with ``--nachfassen``: one run with the flag and the loop on, *nachher*
+is its report, *vorher* the same material with today's attachment channel.
 
     python scripts/eval_anlagen_antworten.py --label erste [--nur id,id] [--richter agy:claude-opus-5-5-medium]
 
@@ -42,6 +43,7 @@ import sys
 import tempfile
 import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 WURZEL = Path(__file__).resolve().parents[1]
@@ -131,21 +133,37 @@ def _zitiert_stelle(bericht: str, anlagen: list[dict], fall: dict) -> bool:
                for a in anlagen)
 
 
-def lauf(label: str, nur: str | None, richter: str, gold: Path = GOLD) -> Path:
+def lauf(label: str, nur: str | None, richter: str, gold: Path = GOLD,
+         nachfassen: bool = False, max_usd: float = 1.3) -> Path:
     from app import deepresearch
 
     from council import attachment_passages as ap
+    from council import embeddings as emb
     from council import qa
     from council.store import CouncilStore
-    from kern import features
+    from kern import features, llm
 
     # dev's flags, without the one under test: the old channel runs in _run.
-    os.environ["FEATURE_FLAGS"] = ",".join(k for k in features.FEATURES if k != "anlagen-stellen")
+    # With the follow-up loop it is the other way round: the loop only has its
+    # attachment tools behind the flag, so *nachher* is the product path whole.
+    os.environ["FEATURE_FLAGS"] = ",".join(
+        k for k in features.FEATURES if nachfassen or k != "anlagen-stellen")
     faelle = json.loads(gold.read_text(encoding="utf-8"))
     if nur:
         wahl = set(nur.split(","))
         faelle = [f for f in faelle if f["id"] in wahl]
-    worte = begriffe(faelle)
+    worte = {} if nachfassen else begriffe(faelle)
+    kanal: dict[str, list[dict]] = {}    # the channel's own passages and terms, before the loop
+    if nachfassen:
+        suche = ap.search
+
+        def mitlesen(store_, question, **k):
+            found = suche(store_, question, **k)
+            if "terms" in k and question not in kanal:
+                kanal[question], worte[question] = found, k["terms"]
+            return found
+
+        ap.search = mitlesen
     store = CouncilStore(COUNCIL_DB)
     deepresearch._schreiben_und_abschliessen = lambda job, *a, **k: deepresearch._finish(job)
     out = AUSGABE / f"anlagen-antworten-{label}.json"
@@ -157,30 +175,51 @@ def lauf(label: str, nur: str | None, richter: str, gold: Path = GOLD) -> Path:
     with tempfile.TemporaryDirectory() as tmp:
         ratslotse_db = str(Path(tmp) / "ratslotse.sqlite")
         for f in faelle:
+            if llm.session_cost()["usd"] >= max_usd:
+                print(f"Kostengrenze {max_usd} $ erreicht — Rest offen.", flush=True)
+                break
             job = deepresearch.DeepJob(id=uuid.uuid4().hex, user_id=0, question=f["question"],
-                                       model=qa.deep_model_for(False), premium=False, agent=False)
+                                       model=qa.deep_model_for(False), premium=False, agent=nachfassen)
             deepresearch._run(job, ratslotse_db, str(COUNCIL_DB))
             m = job.material or {}
             if not m.get("candidates"):
                 print(f"{f['id']}: kein Material", flush=True)
                 continue
-            alt = m.get("attachments") or []
             t0 = time.monotonic()
-            neu = ap.attachment_rows(store, ap.search(store, job.suchfrage, k=8,
-                                                     terms=worte.get(f["question"], ""),
-                                                     min_relevance=ap.MIN_RELEVANCE))
+            if nachfassen:
+                neu = m.get("attachments") or []
+                hits = emb.search_anlagen(store, job.suchfrage, worte.get(job.suchfrage, ""), top_k=6)
+                alt = store.anlagen_by_ids([did for did, _s, _c in hits])
+                for i, a in enumerate(alt):
+                    a["citation"], a["nr"] = {d: c for d, _s, c in hits}.get(a["document_id"], ""), i + 1
+            else:
+                alt = m.get("attachments") or []
+                neu = ap.attachment_rows(store, ap.search(store, job.suchfrage, k=8,
+                                                         terms=worte.get(f["question"], ""),
+                                                         min_relevance=ap.MIN_RELEVANCE))
+                for i, a in enumerate(neu):
+                    a["nr"] = i + 1
             sek = round(time.monotonic() - t0, 2)
-            for i, a in enumerate(neu):
-                a["nr"] = i + 1
-            zeile = {"id": f["id"], "art": f.get("art"), "suchfrage": job.suchfrage,
+            zeile: dict = {"id": f["id"], "art": f.get("art"), "suchfrage": job.suchfrage,
                      "suche_s_nachher": sek}
+            if nachfassen:
+                erste = {p["id"] for p in kanal.get(job.suchfrage, [])}
+                dazu = [a for a in neu if a.get("passage_id") not in erste]
+                zeile["nachgefasst"] = {"stellen": len(dazu), "goldstelle": any(
+                    trifft(a.get("citation") or "", f, f"{a.get('label')} | {a.get('template_title')}")
+                    for a in dazu)}
             try:
-                berichte = {name: _bericht(job, m, anlagen)
-                            for name, anlagen in (("vorher", alt), ("nachher", neu))}
-                urteile = {name: _richter(f["question"], f["fakt"], text, richter)
-                           for name, text in berichte.items()}
+                with ThreadPoolExecutor(2) as pool:
+                    texte = list(pool.map(_bericht, (job, job), (m, m), (alt, neu)))
+                    berichte: dict[str, str] = dict(zip(("vorher", "nachher"), texte, strict=True))
+                    geprueft = list(pool.map(_richter, [f["question"]] * 2, [f["fakt"]] * 2, texte,
+                                             [richter] * 2))
+                    urteile: dict[str, dict] = dict(zip(berichte, geprueft, strict=True))
             except Exception as exc:  # noqa: BLE001 — a dropped stream skips the case; rerun continues
                 print(f"{f['id']}: übersprungen ({type(exc).__name__})", flush=True)
+                if "quota" in str(exc).lower():
+                    print("Richter-Kontingent leer — Lauf hält an.", flush=True)
+                    break
                 continue
             for name, anlagen in (("vorher", alt), ("nachher", neu)):
                 bericht, urteil = berichte[name], urteile[name]
@@ -194,8 +233,8 @@ def lauf(label: str, nur: str | None, richter: str, gold: Path = GOLD) -> Path:
                     "anlagen_zeichen": sum(len((a.get("citation") or "")[:qa.ANLAGEN_ZEICHEN]) for a in anlagen),
                     "bericht_zeichen": len(bericht), "bericht": bericht,
                 }
-            print(f"{f['id']:32s} vorher {zeile['vorher']['urteil']:10s} nachher {zeile['nachher']['urteil']}",
-                  flush=True)
+            print(f"{f['id']:32s} vorher {zeile['vorher']['urteil']:10s} nachher {zeile['nachher']['urteil']:10s}"
+                  f" [{llm.session_cost()['usd']:.3f} $]", flush=True)
             ergebnisse.append(zeile)
             out.write_text(json.dumps(ergebnisse, ensure_ascii=False, indent=1), encoding="utf-8")
     zusammenfassen(ergebnisse)
@@ -206,8 +245,6 @@ def lauf(label: str, nur: str | None, richter: str, gold: Path = GOLD) -> Path:
 def lauf_nutzer(label: str, nur: str | None, richter: str, max_usd: float) -> Path:
     """The counter-check on the reader questions: two reports per question
     from the same material, judged fact by fact."""
-    from concurrent.futures import ThreadPoolExecutor
-
     from app import deepresearch
 
     from council import attachment_passages as ap
@@ -329,6 +366,10 @@ def zusammenfassen(ergebnisse: list[dict]) -> None:
     for feld, titel in (("anlagen_zeichen", "Anlagen-Zeichen im Prompt"), ("bericht_zeichen", "Bericht, Zeichen")):
         print(f"{titel:28s}" + "".join(f"{sum(e[s][feld] for e in ergebnisse) // max(n, 1):>10d}"
                                        for s in ("vorher", "nachher")))
+    if nach := [e["nachgefasst"] for e in ergebnisse if "nachgefasst" in e]:
+        print(f"Nachfassen: Stellen dazu bei {sum(1 for x in nach if x['stellen'])} Fragen "
+              f"({sum(x['stellen'] for x in nach)} Stellen), darunter die Goldstelle bei "
+              f"{sum(1 for x in nach if x['goldstelle'])}")
     print(f"{'Suche nachher, s/Frage':28s}{'':>10s}"
           f"{sum(e['suche_s_nachher'] for e in ergebnisse) / max(n, 1):>10.1f}")
 
@@ -341,7 +382,9 @@ def main() -> None:
     ap_.add_argument("--zeig", default=None, help="gespeicherte Ergebnisdatei nur zusammenfassen")
     ap_.add_argument("--satz", choices=("anlagen", "frisch", "nutzer"), default="anlagen",
                      help="frisch: die ungesehenen Anlagen-Fragen; nutzer: die Gegenprobe an den Leserfragen")
-    ap_.add_argument("--max-usd", type=float, default=1.3, help="nur --satz nutzer: Kostengrenze des Laufs")
+    ap_.add_argument("--max-usd", type=float, default=1.3, help="Kostengrenze des Laufs")
+    ap_.add_argument("--nachfassen", action="store_true",
+                     help="mit der Nachfass-Schleife und ihren Anlagen-Werkzeugen (nicht --satz nutzer)")
     a = ap_.parse_args()
     if a.satz == "nutzer":
         if a.zeig:
@@ -352,7 +395,7 @@ def main() -> None:
     if a.zeig:
         zusammenfassen(json.loads(Path(a.zeig).read_text(encoding="utf-8")))
         return
-    lauf(a.label, a.nur, a.richter, FRISCH if a.satz == "frisch" else GOLD)
+    lauf(a.label, a.nur, a.richter, FRISCH if a.satz == "frisch" else GOLD, a.nachfassen, a.max_usd)
 
 
 if __name__ == "__main__":

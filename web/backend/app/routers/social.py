@@ -30,10 +30,12 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile, status
 
 from ..config import get_settings
-from ..antworten import (Discovery, HighestDecisionId, MediaUpload, SessionRow, SocialDecision,
-                         WeekPreview)
+from ..antworten import (Discovery, HighestDecisionId, MediaUpload, SessionReportPart, SessionRow,
+                         SocialDecision, SocialReportEntry, SocialReportText, SocialReportWording,
+                         SocialSessionReport, WeekPreview)
 from ..deps import get_council_store
 
+from council import session_highlight, session_report
 from council.store import CouncilStore
 
 router = APIRouter(prefix="/api/social", tags=["social"])
@@ -160,6 +162,63 @@ def hoechste_beschluss_id(store: CouncilStore = Depends(get_council_store)) -> H
     damit sein Ereignis-Cron nicht den gesamten Bestand als „neu" meldet."""
     value = store._conn.execute("SELECT MAX(id) FROM council_decisions").fetchone()[0]
     return {"highest_id": int(value or 0)}
+
+
+@router.get("/session-report", dependencies=[Depends(bot_token)])
+def sitzungsbericht(
+    days: int = 5,
+    store: CouncilStore = Depends(get_council_store),
+) -> SocialSessionReport:
+    """The evening report of the latest council session, for the carousel on
+    Instagram: the layout of mail and card (``session_report.layout``) plus
+    the rating of every item, the plain-language headlines of what was taken
+    off the agenda, and the wording for Instagram where it passed its check
+    (``council/session_instagram.py``).
+
+    ``{"found": false}`` when no session of the last ``days`` days has a
+    report. The endpoint publishes nothing: the bot makes a draft of it that a
+    person has to release."""
+    since = date.today() - timedelta(days=max(1, min(int(days), 60)))
+    report = store.latest_session_report(since.isoformat())
+    if not report:
+        return {"found": False}
+    ksinr = int(report["ksinr"])
+    view = session_report.layout(report, store.agenda_items(ksinr), store.get_video_results(ksinr),
+                                 store.live_agenda_changes(ksinr))
+    if len(view["chosen"]) < session_highlight.MIN_POINTS:
+        return {"found": False}
+    impact = store.agenda_wichtigkeit(ksinr)
+    headlines = store.agenda_social_headlines(ksinr)
+
+    def parts(text: str) -> list[SessionReportPart]:
+        return [{"text": p["text"], "party": p["party"]} for p in session_report.party_parts(text)]
+
+    def entry(e: dict) -> SocialReportEntry:
+        out: SocialReportEntry = {"item_number": e["item_number"], "label": e["label"],
+                                  "parts": parts(e["text"]), "impact": impact.get(e["item_number"], 0)}
+        if e.get("result"):
+            out["result"] = e["result"]
+        return out
+
+    def own(c: dict | None) -> SocialReportText | None:
+        return {"label": c["label"], "parts": parts(c["text"])} if c else None
+
+    stored = report.get("instagram")
+    wording: SocialReportWording | None = None
+    # Written for another selection (an item left the public agenda since)?
+    # Better the mail's texts than the wrong ones.
+    if stored and len(stored["chosen"]) == len(view["chosen"]):
+        wording = {"headline": stored["headline"], "chosen": [own(c) for c in stored["chosen"]]}
+    return {
+        "found": True, "ksinr": ksinr,
+        "session": {"committee": report["committee"], "session_date": report["session_date"]},
+        "headline": view["headline"],
+        "chosen": [entry(e) for e in view["chosen"]], "more": [entry(e) for e in view["more"]],
+        "off": [{"item_number": o["item_number"], "title": o["title"],
+                 "headline": headlines.get(o["item_number"]), "change": o["change"]["change"],
+                 "impact": impact.get(o["item_number"], 0)} for o in view["off"]],
+        "instagram": wording,
+    }
 
 
 def _zielverzeichnis(day: str) -> Path:

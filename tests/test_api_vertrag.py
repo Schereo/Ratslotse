@@ -375,6 +375,7 @@ def test_keine_wirkungslosen_migrationspaare():
 OEFFENTLICHE_PFADE = (
     "/api/social/highest-decision-id",
     "/api/social/new-decisions",
+    "/api/social/session-report",
     "/api/social/week-preview",
 )
 
