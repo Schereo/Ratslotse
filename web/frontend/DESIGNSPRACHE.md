@@ -465,6 +465,17 @@ iOS-Schrift.
   im Protokoll und deshalb nirgends auf der Seite. Wer keiner Fraktion
   angehört, hat unter „Ohne Fraktion“ eine eigene Zeile: Name, darunter Partei
   oder Amt; ohne Antrag führt sie zur Person statt aufzuklappen.
+- **Trends** (Analyse, `components/trends/`, seit 12/2026): gezählt aus
+  Tagesordnungen und Protokollen, nur der letzte Block (Rückblick je
+  Themenfeld, mit KI-Stern) stammt aus einem Sprachmodell. Alle Balken sind
+  `primary`; der gewählte oder aktuelle ist voll, die übrigen `primary/30`.
+  **Jahresbalken** (`year-bars.tsx`): Jeder Balken ist über die ganze Höhe
+  anfassbar, die Zahl steht nur über dem gewählten, Pfeiltasten wechseln das
+  Jahr. Kurven, die untereinander stehen, teilen sich eine Skala.
+  **Jahresstreifen** („Was immer wiederkommt“): eine Zelle je Jahr, vier Stufen
+  einer Farbe mit Legende. „Worüber der Rat uneins ist“ zeigt den **Anteil** nicht
+  einstimmiger Beschlüsse je Themenfeld mit der Marke für alle Beschlüsse —
+  nie, wer wie gestimmt hat.
 - **Zeitstrahl** (RG-03): 16-px-Rail, Punkte 10 ⌀, letzte Station = gefüllter
   Punkt mit Halo + primary/6-Box „AKTUELLER STAND".
 - **Zeitband** (Pläne der Stadt, `components/plans/time-band.tsx`): ein Plan

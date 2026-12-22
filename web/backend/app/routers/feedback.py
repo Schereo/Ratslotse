@@ -432,6 +432,10 @@ UI_EVENTS: dict[str, str] = {
     # each — a faction's row opened, a passage of a programme opened.
     "faction_opened": "faction_opened",
     "programme_dispute_opened": "programme_dispute_opened",
+    # The page "Trends" (impact measurement `trends-seite`): a topic's row
+    # opened, another word than the first counted through the years.
+    "trend_topic_opened": "trend_topic_opened",
+    "trend_word_counted": "trend_word_counted",
     "topic_question_taken": "topic_question_taken",
     # The list "Mehr dazu" under an answer (impact measurement
     # `antwort-aufgeraeumt`): shown once per answer, and which block was opened.

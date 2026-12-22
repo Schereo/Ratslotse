@@ -7253,6 +7253,122 @@ class Finances(TypedDict):
     field_labels: dict[str, str]
 
 
+# --- Trends: counted over the years (app/trends_page.py) ------------------------
+
+class TrendItem(TypedDict):
+    """An agenda item, shortened to its subject."""
+    title: str
+    date: str
+    committee: str
+    ksinr: int
+    #: ``None`` when the minutes name an item the agenda does not have.
+    item_number: str | None
+
+
+class TrendTopic(TypedDict):
+    label: str
+    #: Sessions with the topic per half-year, oldest first, the running one last.
+    counts: list[int]
+    now: int
+    #: The same six months a year earlier.
+    year_ago: int
+    #: Newest first, each matter once.
+    items: list[TrendItem]
+
+
+class TrendNewWord(TypedDict):
+    year: int
+    word: str
+
+
+class TrendField(TypedDict):
+    field: str
+    label: str
+    votes: int
+    #: Votes that were not unanimous.
+    divided: int
+
+
+class TrendVote(TypedDict):
+    decision_id: int
+    title: str
+    no_votes: int
+    date: str
+
+
+class TrendDebate(TrendItem):
+    contributions: int
+
+
+class TrendSubject(TypedDict):
+    """A place or project and the sessions that dealt with it, year by year."""
+    slug: str
+    name: str
+    total: int
+    years: int
+    #: One number per year from ``first_year`` to ``last_year``.
+    sessions: list[int]
+
+
+class TrendLongestEvening(TypedDict):
+    minutes: int
+    date: str
+    ksinr: int
+
+
+class TrendEvening(TypedDict):
+    year: int
+    #: Median length of the council's sessions of that year.
+    minutes: int
+    sessions: int
+    longest: TrendLongestEvening
+
+
+class TrendsOverview(TypedDict):
+    #: First day of the running half-year.
+    since: str
+    curve_from: int
+    first_year: int
+    last_year: int
+    rising: list[TrendTopic]
+    falling: list[TrendTopic]
+    suggestions: list[str]
+    new_words: list[TrendNewWord]
+    votes_since: str
+    votes: int
+    divided: int
+    fields: list[TrendField]
+    contested: list[TrendVote]
+    debates: list[TrendDebate]
+    subjects: list[TrendSubject]
+    evenings: list[TrendEvening]
+
+
+class TrendWord(TypedDict):
+    word: str
+    first_year: int
+    #: Sessions per year with the word on the agenda.
+    agenda: list[int]
+    #: Contributions per year that hold it, from the minutes.
+    debate: list[int]
+    #: Other forms that were counted, most frequent first.
+    forms: list[str]
+    #: Day of the latest session with minutes.
+    minutes_until: str | None
+
+
+class TrendWordItem(TrendItem):
+    #: Contributions with the word; ``None`` for the agenda.
+    contributions: int | None
+
+
+class TrendWordItems(TypedDict):
+    word: str
+    source: Literal["agenda", "debate"]
+    year: int
+    items: list[TrendWordItem]
+
+
 class PolicyFieldRecaps(TypedDict):
     recaps: Any
 

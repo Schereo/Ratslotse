@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { FrageChips } from "@/components/frage-chips";
-import { TrendsView } from "@/components/council-trends";
+import { TrendsView } from "@/components/trends/view";
 import { GoalsView } from "@/components/council-goals";
 import { PlansView } from "@/components/council-plans";
 import { useFeature } from "@/lib/features";

@@ -50974,6 +50974,528 @@
         "title": "TrendData",
         "type": "object"
       },
+      "TrendDebate": {
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "contributions": {
+            "title": "Contributions",
+            "type": "integer"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "date",
+          "committee",
+          "ksinr",
+          "item_number",
+          "contributions"
+        ],
+        "title": "TrendDebate",
+        "type": "object"
+      },
+      "TrendEvening": {
+        "properties": {
+          "longest": {
+            "$ref": "#/components/schemas/TrendLongestEvening"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "sessions": {
+            "title": "Sessions",
+            "type": "integer"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "minutes",
+          "sessions",
+          "longest"
+        ],
+        "title": "TrendEvening",
+        "type": "object"
+      },
+      "TrendField": {
+        "properties": {
+          "divided": {
+            "title": "Divided",
+            "type": "integer"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "votes": {
+            "title": "Votes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "field",
+          "label",
+          "votes",
+          "divided"
+        ],
+        "title": "TrendField",
+        "type": "object"
+      },
+      "TrendItem": {
+        "description": "An agenda item, shortened to its subject.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "date",
+          "committee",
+          "ksinr",
+          "item_number"
+        ],
+        "title": "TrendItem",
+        "type": "object"
+      },
+      "TrendLongestEvening": {
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "minutes",
+          "date",
+          "ksinr"
+        ],
+        "title": "TrendLongestEvening",
+        "type": "object"
+      },
+      "TrendNewWord": {
+        "properties": {
+          "word": {
+            "title": "Word",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "word"
+        ],
+        "title": "TrendNewWord",
+        "type": "object"
+      },
+      "TrendSubject": {
+        "description": "A place or project and the sessions that dealt with it, year by year.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "sessions": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Sessions",
+            "type": "array"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "years": {
+            "title": "Years",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "total",
+          "years",
+          "sessions"
+        ],
+        "title": "TrendSubject",
+        "type": "object"
+      },
+      "TrendTopic": {
+        "properties": {
+          "counts": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TrendItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "now": {
+            "title": "Now",
+            "type": "integer"
+          },
+          "year_ago": {
+            "title": "Year Ago",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "counts",
+          "now",
+          "year_ago",
+          "items"
+        ],
+        "title": "TrendTopic",
+        "type": "object"
+      },
+      "TrendVote": {
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": "integer"
+          },
+          "no_votes": {
+            "title": "No Votes",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_id",
+          "title",
+          "no_votes",
+          "date"
+        ],
+        "title": "TrendVote",
+        "type": "object"
+      },
+      "TrendWord": {
+        "properties": {
+          "agenda": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Agenda",
+            "type": "array"
+          },
+          "debate": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Debate",
+            "type": "array"
+          },
+          "first_year": {
+            "title": "First Year",
+            "type": "integer"
+          },
+          "forms": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Forms",
+            "type": "array"
+          },
+          "minutes_until": {
+            "title": "Minutes Until",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "word": {
+            "title": "Word",
+            "type": "string"
+          }
+        },
+        "required": [
+          "word",
+          "first_year",
+          "agenda",
+          "debate",
+          "forms",
+          "minutes_until"
+        ],
+        "title": "TrendWord",
+        "type": "object"
+      },
+      "TrendWordItem": {
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "contributions": {
+            "title": "Contributions",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "date",
+          "committee",
+          "ksinr",
+          "item_number",
+          "contributions"
+        ],
+        "title": "TrendWordItem",
+        "type": "object"
+      },
+      "TrendWordItems": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TrendWordItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "source": {
+            "enum": [
+              "agenda",
+              "debate"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "word": {
+            "title": "Word",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "word",
+          "source",
+          "year",
+          "items"
+        ],
+        "title": "TrendWordItems",
+        "type": "object"
+      },
+      "TrendsOverview": {
+        "properties": {
+          "contested": {
+            "items": {
+              "$ref": "#/components/schemas/TrendVote"
+            },
+            "title": "Contested",
+            "type": "array"
+          },
+          "curve_from": {
+            "title": "Curve From",
+            "type": "integer"
+          },
+          "debates": {
+            "items": {
+              "$ref": "#/components/schemas/TrendDebate"
+            },
+            "title": "Debates",
+            "type": "array"
+          },
+          "divided": {
+            "title": "Divided",
+            "type": "integer"
+          },
+          "evenings": {
+            "items": {
+              "$ref": "#/components/schemas/TrendEvening"
+            },
+            "title": "Evenings",
+            "type": "array"
+          },
+          "falling": {
+            "items": {
+              "$ref": "#/components/schemas/TrendTopic"
+            },
+            "title": "Falling",
+            "type": "array"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/TrendField"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "first_year": {
+            "title": "First Year",
+            "type": "integer"
+          },
+          "last_year": {
+            "title": "Last Year",
+            "type": "integer"
+          },
+          "new_words": {
+            "items": {
+              "$ref": "#/components/schemas/TrendNewWord"
+            },
+            "title": "New Words",
+            "type": "array"
+          },
+          "rising": {
+            "items": {
+              "$ref": "#/components/schemas/TrendTopic"
+            },
+            "title": "Rising",
+            "type": "array"
+          },
+          "since": {
+            "title": "Since",
+            "type": "string"
+          },
+          "subjects": {
+            "items": {
+              "$ref": "#/components/schemas/TrendSubject"
+            },
+            "title": "Subjects",
+            "type": "array"
+          },
+          "suggestions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          },
+          "votes": {
+            "title": "Votes",
+            "type": "integer"
+          },
+          "votes_since": {
+            "title": "Votes Since",
+            "type": "string"
+          }
+        },
+        "required": [
+          "since",
+          "curve_from",
+          "first_year",
+          "last_year",
+          "rising",
+          "falling",
+          "suggestions",
+          "new_words",
+          "votes_since",
+          "votes",
+          "divided",
+          "fields",
+          "contested",
+          "debates",
+          "subjects",
+          "evenings"
+        ],
+        "title": "TrendsOverview",
+        "type": "object"
+      },
       "UnreadTopicHits": {
         "properties": {
           "total": {
@@ -61605,6 +62127,139 @@
           }
         },
         "summary": "Trends",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/trends/overview": {
+      "get": {
+        "description": "What comes up more and less often, what stays, where the council is\ndivided, how long it sits (``app/trends_page.py``).",
+        "operationId": "trends_overview_api_council_trends_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendsOverview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Trends Overview",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/trends/word": {
+      "get": {
+        "description": "One word year by year: on the agendas and in the debates.",
+        "operationId": "trend_word_api_council_trends_word_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "title": "Q",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendWord"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Trend Word",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/trends/word/items": {
+      "get": {
+        "description": "The agenda items behind one bar of the word search.",
+        "operationId": "trend_word_items_api_council_trends_word_items_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "title": "Year",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "default": "agenda",
+              "enum": [
+                "agenda",
+                "debate"
+              ],
+              "title": "Source",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendWordItems"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Trend Word Items",
         "tags": [
           "council"
         ]

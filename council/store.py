@@ -46,6 +46,7 @@ from council.store_sitemap import SitemapMixin
 from council.store_sitzungen import SitzungenMixin
 from council.store_akten import AktenMixin
 from council.store_themen import ThemenMixin
+from council.store_trends import TrendsMixin
 from council.store_unterlagen import UnterlagenMixin
 from council.store_viertel import ViertelMixin
 from council.store_wortbeitraege import WortbeitraegeMixin
@@ -176,7 +177,7 @@ def _produkt_stufe(begriffe: list[str]) -> str | None:
 # Datei nicht an.
 class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, OrteMixin, PersonenMixin,
                    PlaeneMixin, PresseMixin, PruefungMixin, QuizMixin, SchemaMixin, SchulenMixin, SitemapMixin, SitzungenMixin,
-                   RueckmeldungenMixin, ThemenMixin, UnterlagenMixin, ViertelMixin, WortbeitraegeMixin,
+                   RueckmeldungenMixin, ThemenMixin, TrendsMixin, UnterlagenMixin, ViertelMixin, WortbeitraegeMixin,
                    *_geld.MIXINS):
     def __init__(self, path: str | Path, ratslotse_db_path: str | Path | None = None,
                  *, einmal: bool = False):

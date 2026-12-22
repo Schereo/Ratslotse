@@ -1,0 +1,324 @@
+"""What keeps the council busy over time: the counting behind the page "Trends".
+
+Everything here is counted, nothing is generated. The base is the **agenda**:
+it exists for every session since 2006, including the last weeks for which
+there are no minutes yet. Debates, votes and the length of an evening come
+from the minutes.
+
+**Why a list of topics by hand** (:data:`TOPICS`). Counting which words appear
+more often puts "Beschluss", "Bericht" and the names of new committees on top.
+And one topic has several names: the contaminated soil at the Fliegerhorst runs
+as "Flugplatzbäke", "Altlasten" and "Grundwassermonitoring". A new topic is one
+line in the list; the page shows it only when it moves.
+
+**How a topic counts as growing** (:func:`movement`). Compared with two
+expectations at once — the average of the last two years and the same six
+months a year ago, both per session. A budget that comes every autumn does not
+grow, and a half-year with fewer sessions does not shrink everything.
+"""
+from __future__ import annotations
+
+import math
+import re
+from collections import Counter
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+from datetime import date
+
+from council.course import strip_applicant, strip_result
+from council.faction_motions import read_title
+
+#: 2006 holds 70 sessions, every later year around 100 and more: the Ratsinfo
+#: began in the middle of it. A curve would start with a rise that never was.
+FIRST_YEAR = 2007
+#: Half-years a small curve shows, the current one included.
+WINDOWS = 10
+
+
+@dataclass(frozen=True)
+class Topic:
+    label: str
+    pattern: re.Pattern[str]
+
+
+def _topics(lines: str) -> tuple[Topic, ...]:
+    pairs = (line.split("|", 1) for line in lines.strip().splitlines())
+    return tuple(Topic(label.strip(), re.compile(pattern.strip())) for label, pattern in pairs)
+
+
+#: ``label | pattern`` on the lower-case agenda title. The label is what the
+#: page shows and what "Thema folgen" creates.
+TOPICS = _topics(r"""
+Fliegerhorst | fliegerhorst
+Stadion | stadion(?!straße)
+Klinikum | klinikum
+Altlasten | altlast|flugplatzbäke|schießanlage|grundwassermonitoring|\bpfas|\bpak-
+Obdachlosigkeit | obdach|wohnungslos
+Baumschutz | baumschutz|baumfäll|ersatzpflanz
+Windenergie | windenergie|windkraft|windpark
+Solarenergie | solar|photovoltaik
+Wärmewende | wärmeplan|wärmewende|fernwärme|geothermie|wärmenetz
+Klimaschutz | klimaschutz|klimaneutral|klimaanpassung
+Hochwasser und Starkregen | hochwasser|starkregen|überflut|regenwasser
+Moore und Naturschutz | \bmoor|naturschutz|landschaftsschutz|artenschutz|biodivers
+Radverkehr | radverkehr|fahrrad|radweg|radschnellweg
+Nahverkehr | \böpnv|\bbus(?!ch)|\bvbn|nahverkehr|stadtbahn|deutschlandticket
+Bahnübergänge | bahnübergang|bahnübergänge|bahnstrecke|eisenbahn
+Tempo 30 | tempo[ -]?30|tempolimit|geschwindigkeitsbegrenz
+Parken | parkgebühr|parkraum|parkplatz|parkplätze|parkhaus|bewohnerpark|\bparken|\bp ?\+ ?r\b
+Cäcilienbrücke | cäcilienbrücke
+Wohnungsbau | wohnungsbau|wohnraum|wohnungsgesellschaft|bau-?turbo|sozialwohnung|mietspiegel
+Bebauungspläne | bebauungsplan|bebauungspläne
+Innenstadt | innenstadt|fußgängerzone|wallring
+Bahnhofsviertel | bahnhofsviertel|bahnhofsvorplatz|bahnhofsquartier
+Pferdemarkt | pferdemarkt
+Stadthafen | \w*hafen\b(?<!schafen)
+Kitas | \bkitas?\b|kindertages|kindergart|kindergärt|krippe
+Schulbau | schulbau|raumprogramm|(?:neubau|erweiterung|sanierung|umbau)\b.*(?:schule|gymnasium)\b|(?:schule|gymnasium)\b.*(?:neubau|erweiterung|sanierung|umbau)\b
+Ganztagsschule | ganztag
+Schulessen | schulverpflegung|mittagsverpflegung|mensa\b|mensen\b|schulessen
+Digitale Verwaltung | digitalisierungsstrategie|smart city|online-dienst|künstliche intelligenz|it-strategie
+Flüchtlinge | flüchtling|geflüchtet|asyl|gemeinschaftsunterk
+Inklusion | inklusion|behinder|barrierefrei|teilhabe
+Pflege | pflegest|pflegeheim|pflegebed|pflegepl[aä]tz|pflegekr|altenpflege|kurzzeitpflege|bündnis pflege
+Armut | armut|oldenburg-pass|sozialpass|schuldnerberat
+Jugendarbeit | jugendzentr|jugendarbeit|freizeitstätte|jugendparlament|jugendbeteil
+Spielplätze | spielpl|spielleit
+Sportstätten | sporthalle|sportplatz|sportanlage|turnhalle|sportstätte|kunstrasen
+Bäder | schwimmbad|hallenbad|freibad|bäderbetr|flötenteichbad|olantis
+Museen | museum|museen|kunsthaus
+Weser-Ems-Halle | weser-ems[- ]halle
+Feuerwehr | feuerwehr|rettungsdienst|leitstelle
+Sicherheit | sicherheitspartner|ordnungsdienst|videoüberw|kriminal|waffenverbot
+Drogen und Sucht | drogen|sucht\b|suchthilf|lachgas
+Katastrophenschutz | katastrophenschutz|bevölkerungsschutz|sirenen
+Müll | abfallgebühr|abfallwirtschaftskonzept|müll(?!er)|recyclinghof|wertstoff|stadtsauber
+Verpackungssteuer | verpackungssteuer|mehrweg
+Haushalt | haushaltsplan|haushaltssatzung|haushalt 20|haushaltsentwurf
+Haushaltssicherung | haushaltssicherung|haushaltskonsolid|konsolidierung
+Grundsteuer und Gewerbesteuer | grundsteuer|gewerbesteuer
+Bürgerbeteiligung | bürgerbeteil|einwohnerbefrag|bürgerhaushalt
+Gewaltschutz | gewaltschutz|istanbul|frauenhaus|häusliche gewalt
+Gewerbeflächen | gewerbegebiet|gewerbefläche|meditech|industriegebiet
+Straßennamen | straßenbenennung|straßenumbenennung|straßenname|umbenennung
+Straßenbau | straßenausbau|straßenbau|straßensanierung|fahrbahn
+Tierschutz | tierschutz|tierheim|stadttauben
+Universität | universität|universitätsmedizin
+Partnerstädte | partnerstadt|städtepartner|partnerstädte
+Corona | corona|covid
+""")
+
+#: Items about the council itself. After an election a new committee introduces
+#: itself, appoints members and reports to the council — none of that is a topic.
+_FORMAL = re.compile(
+    r"ausschuss.{0,60} vom \d|^bildung de|^besetzung|beratende mitglieder|berufung|^wahl |"
+    r"^vorstellung de[sr] (?:dezernat|amt)|niederschrift|protokoll|^genehmigung de|"
+    r"^einwohnerfrage|^mitteilungen|^anfragen")
+
+
+def is_formal(title: str) -> bool:
+    return bool(_FORMAL.search(title.lower()))
+
+
+def topics_of(title: str) -> list[Topic]:
+    """The topics an agenda title belongs to. The budget goes through every
+    committee as "Teilhaushalt 09 Amt für Klimaschutz und Mobilität": that is
+    the budget, not climate protection."""
+    low = title.lower()
+    budget = low.startswith("haushalt 20")
+    return [t for t in TOPICS if t.pattern.search(low) and (not budget or t.label == "Haushalt")]
+
+
+def months_back(day: date, months: int) -> date:
+    """The same day ``months`` earlier; 31st becomes the 28th where there is none."""
+    year, month = divmod(day.year * 12 + day.month - 1 - months, 12)
+    return date(year, month + 1, min(day.day, 28) if day.day > 28 else day.day)
+
+
+def windows(today: date) -> list[tuple[str, str]]:
+    """The last :data:`WINDOWS` half-years, oldest first, as ``(after, until)``."""
+    edges = [months_back(today, 6 * i).isoformat() for i in range(WINDOWS, 0, -1)] + [today.isoformat()]
+    return list(zip(edges, edges[1:], strict=False))
+
+
+#: Below this a topic is an exception, not a trend.
+_MIN_RISING, _MIN_FALLING = 3, 4
+
+
+def movement(counts: Sequence[int], sessions: Sequence[int]) -> float:
+    """How far the current half-year is off what was to be expected.
+
+    Positive: more often than both the last two years and the same months a
+    year ago. Negative: less often than both. Zero: in between, or too few to
+    tell. ``counts`` and ``sessions`` are aligned with :func:`windows`; the
+    result is in standard deviations of a counted number, so 1 of 3 weighs less
+    than 4 of 12."""
+    now, held = counts[-1], sessions[-1]
+    before = sum(sessions[-5:-1])
+    if not held or not before or not sessions[-3]:
+        return 0.0
+    usual = sum(counts[-5:-1]) / before * held
+    year_ago = counts[-3] / sessions[-3] * held
+    high, low = max(usual, year_ago), min(usual, year_ago)
+    if now > high and now >= _MIN_RISING and now > counts[-3]:
+        return (now - high) / math.sqrt(high + 1)
+    if now < low and low >= _MIN_FALLING - 1 and max(counts[-5:-1]) >= _MIN_FALLING and now < counts[-3]:
+        return (now - low) / math.sqrt(low + 1)
+    return 0.0
+
+
+# --- Titles ------------------------------------------------------------------
+
+_TASK = re.compile(
+    r"\s+[-–]\s*(?:Beschluss(?:antrag)?|Berichtsantrag|Antrag|Bericht|Feststellungsbeschluss|"
+    r"Satzungsbeschluss|Aufstellungsbeschluss|mündlicher Bericht|Sachstand)\b[^-–]*$", re.IGNORECASE)
+#: What a land-use plan and a budget drag behind their name in every title.
+_TAIL = re.compile(
+    r"\s+mit örtlichen Bauvorschriften.*$|\s+mit der mittelfristigen .*$|"
+    r"\s+[-–]\s*(?:Grundzüge der Planung|Prüfung der (?:Stellungnahmen|Abwägungsvorschläge)|"
+    r"Information vor der).*$", re.IGNORECASE)
+
+
+def short_title(title: str) -> str:
+    """An agenda title without mover, day, task and result."""
+    motion = read_title(title)
+    text = motion.subject if motion else strip_applicant(strip_result(" ".join((title or "").split())))
+    text = _TAIL.sub("", text)
+    for _ in range(2):
+        text = _TASK.sub("", text).strip(" -–:")
+    return text or title
+
+
+# --- One word over twenty years ------------------------------------------------
+
+_FOLD = str.maketrans("äöüÄÖÜ", "aouAOU")
+_TOKEN = re.compile(r"[^\W_]+(?:-[^\W_]+)*")
+#: What a search may consist of: letters, digits, space and hyphen.
+_WORD = re.compile(r"[^\W_][\w .+-]*", re.UNICODE)
+MAX_WORD = 40
+
+#: Short words that begin another word: "Hund" is not in "hundert", "Baum" not
+#: in "Baumaßnahme".
+_FALSE_FRIENDS = {
+    "hund": ("hundert", "hundsmuhl"),
+    "baum": ("baumaß", "baumann", "baumarkt", "baumaterial", "baumeister", "baumittel", "baumust"),
+    "bus": ("busch", "buss", "busin"),
+    "rad": ("radio", "radik", "radiu"),
+}
+#: In every other sentence of the minutes. The page says so instead of counting.
+_STOPWORDS = frozenset(
+    "der die das den dem des und oder ein eine einer eines einem einen ist sind war wird werden wurde "
+    "nicht auch mit von vom zum zur für auf aus bei nach über unter dass sie er es wir ich man sich "
+    "als wie was wer im in an am zu so ob nur noch sei seien habe haben hat kann können soll "
+    "beschluss antrag bericht vorlage stadt oldenburg ausschuss rat verwaltung".split())
+
+
+def fold(text: str) -> str:
+    return text.translate(_FOLD).lower()
+
+
+def _stem(word: str, original: str) -> str:
+    """The word without its plural: "Flüchtlinge" also finds the
+    "Flüchtlingsunterkunft". "-er" only goes together with an umlaut
+    ("Räder"), otherwise "Theater" would lose its end."""
+    endings = ("en", "e", "s") if original.lower() == word else ("en", "er", "e", "s")
+    for end in endings:
+        if word.endswith(end) and len(word) - len(end) >= 4:
+            return word[:-len(end)]
+    return word
+
+
+@dataclass(frozen=True)
+class Word:
+    """A searched word and what counts as its occurrence."""
+    text: str
+    #: For ``LIKE``: finds at least every occurrence, vowels that may carry an
+    #: umlaut as ``_`` (SQLite folds only ASCII).
+    like: str
+    folded: str
+    stem: str
+    phrase: re.Pattern[str] | None
+
+    def forms(self, text: str) -> list[str]:
+        """The words in ``text`` that count, as written there."""
+        if self.phrase:
+            return [m.group() for m in self.phrase.finditer(text.translate(_FOLD))]
+        return [t for t in _TOKEN.findall(text) if self._counts(t)]
+
+    def _counts(self, token: str) -> bool:
+        low = fold(token)
+        parts = low.split("-")
+        noun = token[0].isupper()
+        if len(self.folded) <= 3 and not (noun and self.folded in _FALSE_FRIENDS):
+            return self.folded in parts
+        if any(p.startswith(self.stem) for p in parts):
+            wrong = _FALSE_FRIENDS.get(self.stem, ())
+            return (len(self.stem) > 4 or noun) and not any(p.startswith(w) for p in parts for w in wrong)
+        # Inside a compound only in nouns: "Stadthafen", not "anregen" for "Regen".
+        return noun and len(self.folded) > 4 and (
+            self.folded in low or (len(self.stem) > 4 and self.stem in low))
+
+
+def _like(text: str) -> str:
+    # Up to three letters are looked up as typed: "%b_s%" is half the archive.
+    escaped = re.sub(r"([\\%_])", r"\\\1", text)
+    return re.sub(r"[aou]", "_", escaped) if len(text) > 3 else escaped
+
+
+def parse_word(raw: str) -> Word | None:
+    """The search behind an input, ``None`` if it is none (empty, signs only,
+    a word every text contains)."""
+    text = " ".join(raw.split())
+    if not 2 <= len(text) <= MAX_WORD or not _WORD.fullmatch(text) or text.lower() in _STOPWORDS:
+        return None
+    words = text.split()
+    if len(words) == 1:
+        folded = fold(text)
+        stem = _stem(folded, text)
+        return Word(text, f"%{_like(stem)}%", folded, stem, None)
+    parts = [_stem(fold(w), w) for w in words]
+    pattern = r"[\s-]+".join(re.escape(p) + ("" if p[-1].isdigit() else r"\w*") for p in parts)
+    return Word(text, "%" + "%".join(_like(p) for p in parts) + "%", fold(text), " ".join(parts),
+                re.compile(rf"(?<!\w){pattern}(?!\d)", re.IGNORECASE))
+
+
+def other_forms(word: Word, texts: Iterable[str], limit: int = 4) -> list[str]:
+    """What else was counted besides the word itself, most frequent first."""
+    seen: Counter[str] = Counter()
+    written: dict[str, str] = {}
+    for t in texts:
+        for f in set(word.forms(t)):
+            seen[f.lower()] += 1
+            written.setdefault(f.lower(), f)
+    own = word.text.lower()
+    return [] if word.phrase else [written[k] for k, _ in seen.most_common(limit + 1) if k != own][:limit]
+
+
+#: Start points of the word search.
+SUGGESTIONS = ("Flüchtlinge", "Klimaschutz", "Corona", "Stadion", "Hafen")
+
+#: One word per year that was never said in the council before, read by hand
+#: from the words new in the minutes of each year (22.12.2026; every one
+#: checked: no hit in an earlier year). A new year needs a new line.
+NEW_WORDS: tuple[tuple[int, str], ...] = (
+    (2014, "Willkommenskultur"), (2015, "Erstaufnahmeeinrichtung"), (2016, "Gesundheitskarte"),
+    (2017, "Bäderstrategie"), (2018, "Ernährungsrat"), (2019, "Fridays for Future"),
+    (2020, "Corona"), (2021, "Impfquote"), (2022, "Energiekrise"), (2023, "Deutschlandticket"),
+    (2024, "Bezahlkarte"), (2025, "Bau-Turbo"),
+    (2026, "Wanderwald"),
+)
+
+
+# --- The evening of a session -------------------------------------------------
+
+_CLOCK = re.compile(r"(\d{1,2})[:.](\d{2})")
+#: Sessions that only swear somebody in or repeat a vote are over in minutes.
+MIN_EVENING = 30
+
+
+def minutes_between(start: str | None, end: str | None) -> int | None:
+    a, b = _CLOCK.search(start or ""), _CLOCK.search(end or "")
+    if not a or not b:
+        return None
+    n = int(b[1]) * 60 + int(b[2]) - int(a[1]) * 60 - int(a[2])
+    return n + 24 * 60 if n < 0 else n
