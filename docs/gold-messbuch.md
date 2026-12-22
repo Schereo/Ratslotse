@@ -1643,3 +1643,45 @@ bestanden und einmal nicht.
 
 9,47 $ über den lokalen Key: Pilot 0,72 $, Arm 1 3,70 $, Arm 2 0,64 $
 (zwei Läufe), Arm 3 4,41 $. Der Richter lief über das Abo.
+
+### Gegenprobe vor der Freigabe (22.12.2026)
+
+**Frische Anlagen-Fragen.** 28 Fragen (`eval/cases_anlagen_frisch.json`) aus
+zufällig gezogenen Dokumenten, die in keinem Fall oben vorkommen; geschrieben
+und festgelegt, bevor eine Suche darüber lief. Nie zum Einstellen benutzen.
+`miss-alle --frisch --varianten heute,ohne`:
+
+| Stelle gefunden | @1 | @3 | @5 | @10 | MRR |
+|---|---:|---:|---:|---:|---:|
+| heute (im Prompt) | 0 | 0 | 0 | 0 | 0,00 |
+| Index | 6 | 9 | **10 (36 %)** | 10 | 0,28 |
+| zum Vergleich: die 51 Fragen oben | 15 | 24 | 26 (51 %) | 30 | 0,38 |
+
+Der Gewinn hält, ist aber kleiner; die 51 % oben sind zu freundlich. „Heute 0“
+ist zum Teil Bauweise: Die Stellen liegen absichtlich hinter den ersten neun.
+
+**Normale Fragen.** `python scripts/eval_anlagen_antworten.py --satz nutzer`:
+Leserfragen aus `cases_gold_nutzer.json` ohne Nachfragen, je zwei Berichte aus
+demselben Material, Richter Opus 5.5 über das Abo. 75 von 101 Fragen, dann war
+das Wochenkontingent des Richters leer. Der Satz ist für die schnelle Frage
+gebaut: nur der Unterschied zählt, nicht die Höhe.
+
+| 75 Fragen | heute | Index |
+|---|---:|---:|
+| bestanden | 56 | 59 |
+| Abdeckung | 70,2 % | 74,1 % |
+| Verstöße | 3 | 0 |
+| Anlagen-Zeichen im Prompt | 2.380 | 5.157 |
+
+- Unterschied der Abdeckung +3,9 Punkte, 95-%-Bereich −1,5 bis +9,8; fünf neu
+  bestanden, zwei neu durchgefallen. Also **kein Zeichen für eine
+  Verschlechterung, aber auch kein Beleg für eine Verbesserung**. Im Holdout
+  (24 Fragen) beide 19 bestanden.
+- **Ein systematischer Fehler: überholte Fassungen.** „Was bekommen die
+  Ratsmitglieder an Geld?“ — der heutige Kanal fand die neue Satzung (26/0743,
+  400 Euro), der Index füllte alle acht Plätze mit Fassungen von 2006 bis 2019.
+  Er durchsucht den ganzen Bestand und kennt kein Alter; der Cross-Encoder
+  reiht gleichlautende Paragrafen beliebig. Das trifft vor allem Satzungen,
+  Gebühren und Haushaltspläne. **Vor Prod zu beheben.**
+- Der zweite Rückschritt (Abschlussbericht der Wärmeplanung) ist eine
+  zurückhaltendere Formulierung: Der Bericht bejaht die Frage nicht mehr klar.

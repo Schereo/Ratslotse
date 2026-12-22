@@ -18,6 +18,15 @@ measured separately.
 
     python scripts/eval_anlagen_antworten.py --label erste [--nur id,id] [--richter agy:claude-opus-5-5-medium]
 
+``--satz nutzer`` is the counter-check: the reader questions of
+``eval/cases_gold_nutzer.json``, almost none of which has its answer in an
+attachment. There the index must not make the report **worse**. Judged with
+the prompt and the pass rule of ``scripts/eval_deep_gold.py``. Follow-up
+questions are left out (the thorough research takes single questions), and
+the set's ``wege`` is ignored: it was built for the fast question, so read
+only the difference between the two reports, not the level. Holdout cases are
+printed as a sum, never one by one.
+
 Costs: the decomposition and two reports per question on the local key
 (about 1.2 ct per question); the judge on the subscription (``agy``, only
 public council data and our own gold facts). Results:
@@ -41,6 +50,7 @@ sys.path.insert(0, str(WURZEL / "web" / "backend"))
 
 COUNCIL_DB = os.environ.get("COUNCIL_DB") or str(WURZEL / "data" / "council.sqlite")
 GOLD = WURZEL / "eval" / "cases_anlagen_stellen.json"
+FRISCH = WURZEL / "eval" / "cases_anlagen_frisch.json"
 AUSGABE = WURZEL / "data" / "eval_gold"
 #: The same cache as ``eval/anlagen_stellen.py miss-alle`` (scripts may not
 #: import eval/): the research's expanded words per question.
@@ -121,7 +131,7 @@ def _zitiert_stelle(bericht: str, anlagen: list[dict], fall: dict) -> bool:
                for a in anlagen)
 
 
-def lauf(label: str, nur: str | None, richter: str) -> Path:
+def lauf(label: str, nur: str | None, richter: str, gold: Path = GOLD) -> Path:
     from app import deepresearch
 
     from council import attachment_passages as ap
@@ -131,7 +141,7 @@ def lauf(label: str, nur: str | None, richter: str) -> Path:
 
     # dev's flags, without the one under test: the old channel runs in _run.
     os.environ["FEATURE_FLAGS"] = ",".join(k for k in features.FEATURES if k != "anlagen-stellen")
-    faelle = json.loads(GOLD.read_text(encoding="utf-8"))
+    faelle = json.loads(gold.read_text(encoding="utf-8"))
     if nur:
         wahl = set(nur.split(","))
         faelle = [f for f in faelle if f["id"] in wahl]
@@ -193,6 +203,118 @@ def lauf(label: str, nur: str | None, richter: str) -> Path:
     return out
 
 
+def lauf_nutzer(label: str, nur: str | None, richter: str, max_usd: float) -> Path:
+    """The counter-check on the reader questions: two reports per question
+    from the same material, judged fact by fact."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from app import deepresearch
+
+    from council import attachment_passages as ap
+    from council import embeddings as emb
+    from council import qa
+    from council.store import CouncilStore
+    from kern import features, llm
+    from scripts import eval_deep_gold as gold
+
+    os.environ["FEATURE_FLAGS"] = ",".join(k for k in features.FEATURES if k != "anlagen-stellen")
+    gold.JUDGE_MODEL = richter
+    faelle = [f for f in gold.faelle_laden("nutzer") if not f.get("verlauf")]
+    if nur:
+        faelle = [f for f in faelle if f["id"] in set(nur.split(","))]
+    out = AUSGABE / f"anlagen-nutzer-{label}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    ergebnisse = json.loads(out.read_text(encoding="utf-8")) if out.exists() else []
+    fertig = {e["id"] for e in ergebnisse}
+    store = CouncilStore(COUNCIL_DB)
+    deepresearch._schreiben_und_abschliessen = lambda job, *a, **k: deepresearch._finish(job)
+    # The research's own terms: exactly what the flag's path would search with.
+    worte: dict[str, str] = {}
+    alt_suche = emb.search_anlagen
+
+    def mitlesen(store_, query, expanded, *a, **k):
+        worte[query] = expanded
+        return alt_suche(store_, query, expanded, *a, **k)
+
+    emb.search_anlagen = mitlesen
+    with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(2) as pool:
+        for f in faelle:
+            if f["id"] in fertig:
+                continue
+            if llm.session_cost()["usd"] >= max_usd:
+                print(f"Kostengrenze {max_usd} $ erreicht — Rest offen.", flush=True)
+                break
+            try:
+                job = deepresearch.DeepJob(id=uuid.uuid4().hex, user_id=0, question=f["question"],
+                                           model=qa.deep_model_for(False), premium=False, agent=False)
+                deepresearch._run(job, str(Path(tmp) / "ratslotse.sqlite"), str(COUNCIL_DB))
+                m = job.material or {}
+                if not m.get("candidates"):
+                    print("ein Fall ohne Material", flush=True)
+                    continue
+                alt = m.get("attachments") or []
+                t0 = time.monotonic()
+                neu = ap.attachment_rows(store, ap.search(store, job.suchfrage, k=8,
+                                                         terms=worte.get(job.suchfrage, ""),
+                                                         min_relevance=ap.MIN_RELEVANCE))
+                sek = round(time.monotonic() - t0, 2)
+                for i, a in enumerate(neu):
+                    a["nr"] = i + 1
+                berichte: dict[str, str] = dict(zip(("vorher", "nachher"),
+                                    pool.map(_bericht, (job, job), (m, m), (alt, neu)), strict=True))
+                urteile: dict[str, dict] = dict(zip(berichte, pool.map(gold._judge, (f, f), berichte.values()),
+                                   strict=True))
+            except Exception as exc:  # noqa: BLE001 — skipped cases run again with the same label
+                print(f"ein Fall übersprungen ({type(exc).__name__}: {str(exc)[:120]})", flush=True)
+                if "quota" in str(exc).lower():   # every further pair would be paid for and lost
+                    print("Richter-Kontingent leer — Lauf hält an.", flush=True)
+                    break
+                continue
+            zeile: dict = {"id": f["id"], "art": f.get("art"), "teil": f.get("teil"),
+                           "suche_s_nachher": sek}
+            for name, anlagen in (("vorher", alt), ("nachher", neu)):
+                text = berichte[name]
+                zeile[name] = {"wertung": gold._bewerten(f, urteile[name]), "urteil": urteile[name],
+                               "anlagen": len(anlagen),
+                               "anlagen_zeichen": sum(len((a.get("citation") or "")[:qa.ANLAGEN_ZEICHEN])
+                                                      for a in anlagen),
+                               "anlagen_zitiert": len(set(re.findall(r"\[A(\d+)\]", text))),
+                               "bericht_zeichen": len(text), "bericht": text}
+            ergebnisse.append(zeile)
+            out.write_text(json.dumps(ergebnisse, ensure_ascii=False, indent=1), encoding="utf-8")
+            wer = "(Holdout)" if f.get("teil") == "holdout" else (
+                f"{f['id']}: " + " → ".join(f"{zeile[s]['wertung']['abdeckung']:.0%}"
+                                            for s in ("vorher", "nachher")))
+            print(f"{len(ergebnisse):3d}/{len(faelle)} {wer}  [{llm.session_cost()['usd']:.3f} $]", flush=True)
+    zusammenfassen_nutzer(ergebnisse)
+    print(f"→ {out}")
+    return out
+
+
+def zusammenfassen_nutzer(ergebnisse: list[dict]) -> None:
+    for titel, teil in (("alle", ergebnisse),
+                        ("Optimierung", [e for e in ergebnisse if e["teil"] != "holdout"]),
+                        ("Holdout", [e for e in ergebnisse if e["teil"] == "holdout"])):
+        if not teil:
+            continue
+        n = len(teil)
+        w = {s: [e[s]["wertung"] for e in teil] for s in ("vorher", "nachher")}
+        print(f"\n{titel}: {n} Fragen{'':14s}{'vorher':>10s}{'nachher':>10s}")
+        for name, wert in (("bestanden", lambda x: sum(z["bestanden"] for z in x)),
+                           ("Abdeckung", lambda x: f"{sum(z['abdeckung'] for z in x) / len(x):.1%}"),
+                           ("wichtige Fakten", lambda x: f"{sum(z['wichtig'] for z in x) / len(x):.1%}"),
+                           ("Verstöße", lambda x: sum(len(z["verstoesse"]) for z in x))):
+            print(f"  {name:26s}{wert(w['vorher']):>10}{wert(w['nachher']):>10}")
+        for feld in ("anlagen_zeichen", "anlagen_zitiert", "bericht_zeichen"):
+            print(f"  {feld:26s}" + "".join(f"{sum(e[s][feld] for e in teil) / n:>10.1f}"
+                                            for s in ("vorher", "nachher")))
+        paare = list(zip(w["vorher"], w["nachher"], strict=True))
+        print(f"  Abdeckung besser {sum(b['abdeckung'] > a['abdeckung'] for a, b in paare)}, "
+              f"schlechter {sum(b['abdeckung'] < a['abdeckung'] for a, b in paare)}; "
+              f"neu bestanden {sum(b['bestanden'] and not a['bestanden'] for a, b in paare)}, "
+              f"neu durchgefallen {sum(a['bestanden'] and not b['bestanden'] for a, b in paare)}")
+
+
 def zusammenfassen(ergebnisse: list[dict]) -> None:
     n = len(ergebnisse)
     print(f"\n{n} Fragen, je zwei Berichte aus demselben Material\n")
@@ -217,11 +339,20 @@ def main() -> None:
     ap_.add_argument("--nur", default=None, help="nur diese Fälle (ids, durch Komma)")
     ap_.add_argument("--richter", default="agy:claude-opus-5-5-medium")
     ap_.add_argument("--zeig", default=None, help="gespeicherte Ergebnisdatei nur zusammenfassen")
+    ap_.add_argument("--satz", choices=("anlagen", "frisch", "nutzer"), default="anlagen",
+                     help="frisch: die ungesehenen Anlagen-Fragen; nutzer: die Gegenprobe an den Leserfragen")
+    ap_.add_argument("--max-usd", type=float, default=1.3, help="nur --satz nutzer: Kostengrenze des Laufs")
     a = ap_.parse_args()
+    if a.satz == "nutzer":
+        if a.zeig:
+            zusammenfassen_nutzer(json.loads(Path(a.zeig).read_text(encoding="utf-8")))
+        else:
+            lauf_nutzer(a.label, a.nur, a.richter, a.max_usd)
+        return
     if a.zeig:
         zusammenfassen(json.loads(Path(a.zeig).read_text(encoding="utf-8")))
         return
-    lauf(a.label, a.nur, a.richter)
+    lauf(a.label, a.nur, a.richter, FRISCH if a.satz == "frisch" else GOLD)
 
 
 if __name__ == "__main__":
