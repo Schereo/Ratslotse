@@ -80,6 +80,8 @@ def main() -> int:
     ap.add_argument("--db", type=Path, default=ROOT / "data" / "council.sqlite")
     ap.add_argument("--transcripts", type=Path, default=ROOT / "data" / "transkripte")
     ap.add_argument("--roster-of", type=int, help="take the directory valid for this session instead")
+    ap.add_argument("--by-hand", type=float, metavar="SECONDS",
+                    help="somebody watching corrects every wrong or missing name this long after the speech began")
     args = ap.parse_args()
 
     sessions = json.loads(CASES.read_text(encoding="utf-8"))["sessions"]
@@ -97,7 +99,17 @@ def main() -> int:
             floor = live_floor.ChairFloor(live_floor.directory(store, rows))
             segments = read(path)
             live: list[str | None] = []
+            people = {p.name: p for p in floor.people}
+            due = [(seconds(a) + args.by_hand, seconds(b), label) for a, b, label in case["turns"]
+                   if label != "other"] if args.by_hand is not None else []
+            by_hand = 0
             for segment in segments:
+                while due and due[0][0] <= segment[0]:
+                    at, end, label = due.pop(0)
+                    wanted = people.get(label)
+                    if at < end and floor.current.speaker != (wanted and wanted.name):
+                        floor.set_by_hand(at, "member" if wanted else "guest", wanted)
+                        by_hand += 1
                 floor.feed([segment])
                 live.append(floor.current.speaker)
             later = [floor.at(t).speaker for t, _ in segments]
@@ -109,7 +121,7 @@ def main() -> int:
                 if mode == "live":
                     for start, label, missed in res["misses"]:
                         print(f"      {start} {label}: {missed}")
-            print(f"      {floor.stats}")
+            print(f"      {floor.stats}" + (f", {by_hand} set by hand" if args.by_hand is not None else ""))
     finally:
         store.close()
     return 0

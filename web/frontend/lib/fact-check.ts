@@ -4,6 +4,9 @@ import type { ApiAntwort } from "@/lib/vertrag";
 export type FactCheckView = ApiAntwort<"/admin/fact-check/{ksinr}">;
 export type FactCheckSessions = ApiAntwort<"/admin/fact-check/sessions">;
 export type FactCheckDocuments = ApiAntwort<"/admin/fact-check/{ksinr}/documents">;
+export type FactCheckSpeakers = ApiAntwort<"/admin/fact-check/{ksinr}/speakers">;
+export type FactCheckPerson = FactCheckSpeakers["people"][number];
+export type FactCheckFloor = NonNullable<FactCheckView["floor"]>;
 export type FactCheckSessionRow = FactCheckSessions["sessions"][number];
 export type FactCheckClaim = FactCheckView["claims"][number];
 export type FactCheckItem = FactCheckDocuments["items"][number];
@@ -27,10 +30,29 @@ const GUARD_TEXT: Record<string, string> = {
   numbers_agree: "Die Zahl stimmt, der Zusammenhang nicht ganz.",
   no_figure: "Ohne Zahl lässt sich das nicht eindeutig entscheiden.",
   not_same_fact: "Vielleicht ist etwas anderes gemeint, zum Beispiel ein anderes Jahr.",
+  speaker_disputes: "Hier weist jemand eine Zahl aus der Debatte zurück.",
+  legal_limit: "In den Unterlagen steht, was erlaubt ist, nicht wie viele es sind.",
   confirm_failed: "Die zweite Prüfung kam nicht durch.",
   no_documents: "Zu diesem Punkt liegen keine Unterlagen bereit.",
 };
 export const guardText = (guard: string | null) => (guard && GUARD_TEXT[guard]) || null;
+
+/** Who has the floor when it is nobody from the directory. */
+export const FLOOR_TEXT: Record<FactCheckFloor["kind"], string> = {
+  member: "Ratsmitglied", chair: "Sitzungsleitung", guest: "Gast", unknown: "Kein Name erkannt",
+};
+
+const plain = (text: string) => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/ß/g, "ss");
+
+/** Every word of the search begins a word of the name or the faction. */
+export function matchPeople(people: FactCheckPerson[], query: string): FactCheckPerson[] {
+  const words = plain(query).split(/\s+/).filter(Boolean);
+  if (!words.length) return people;
+  return people.filter((p) => {
+    const own = plain(`${p.name} ${p.party ?? ""}`).split(/[\s\-/.]+/);
+    return words.every((w) => own.some((o) => o.startsWith(w)));
+  });
+}
 
 /** What the stream shows without a filter: everything with a passage to read. */
 export const visibleClaims = (claims: FactCheckClaim[], filter: Verdict | null) =>

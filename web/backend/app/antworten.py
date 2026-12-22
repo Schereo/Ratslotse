@@ -11200,6 +11200,28 @@ class FactCheckRun(TypedDict):
     capped: bool
 
 
+class FactCheckFloor(TypedDict):
+    """Who has the floor right now. ``speaker`` only for a council member or the
+    administration; ``by_hand``: somebody set it on the page."""
+    kind: Literal["member", "guest", "chair", "unknown"]
+    speaker: str | None
+    party: str | None
+    since: str
+    by_hand: bool
+
+
+class FactCheckPerson(TypedDict):
+    name: str
+    party: str | None
+
+
+class FactCheckSpeakers(TypedDict):
+    """``people``: everybody the recorder can name. ``suggested``: whom the chair has
+    announced, then who spoke last."""
+    people: list[FactCheckPerson]
+    suggested: list[FactCheckPerson]
+
+
 class FactCheckView(TypedDict):
     ksinr: int
     committee: str
@@ -11207,6 +11229,8 @@ class FactCheckView(TypedDict):
     session_time: str | None
     run: FactCheckRun
     live: LiveState | None
+    #: Only while the session runs.
+    floor: FactCheckFloor | None
     #: Item number → title, for the items that occur in ``claims`` and ``live``.
     titles: dict[str, str]
     claims: list[FactCheckClaim]
