@@ -51,9 +51,10 @@ _NEXT_RE = re.compile(
     r"|\bwann\s+(?:wird|werden|kommt|kommen|soll|sollen|tagt|ist|geht|beginnt|startet|steht|f(?:ä|ae)llt)\b",
     re.IGNORECASE)
 
-#: Asks for a place.
+#: Asks for a place. "Wo" opens the sentence: "…, wo früher das Finanzamt war"
+#: names a place, and "Wo steht das Projekt?" asks how far it has come.
 _WHERE_RE = re.compile(
-    r"\bwo\b|\bwelche[nrms]?\s+(?:orte?n?|stra(?:ß|ss)en?|stadtteile?n?|standorte?n?)\b", re.IGNORECASE)
+    r"(?:^|[.?!])\W*(?:(?:und|aber)\s+)?wo\b(?!\s+steh)|\bwelche[nrms]?\s+(?:orte?n?|stra(?:ß|ss)en?|stadtteile?n?|standorte?n?)\b", re.IGNORECASE)
 
 #: Words of an account's chart title that say nothing about its subject.
 _CHART_FILLER = {"ausgaben", "einnahmen", "sonstige", "sonstiger", "stadt"}
@@ -78,9 +79,10 @@ def _chart_fits(question: str, chart: dict | None) -> bool:
     """Whether the chart is about what the question asks.
 
     Debt and taxes are recognised by their own words (``qa.geld_grafik``). A
-    budget account is found by any word it shares with the search question: on
-    dev "Was kostet das neue Stadion?" came with "Straßenunterhaltung", because
-    the stadium lies in the Maastrichter Straße (22.12.2026).
+    budget account was until 22.12.2026 found by any word the search had added:
+    "Was kostet das neue Stadion?" came with "Straßenunterhaltung", because the
+    stadium lies in the Maastrichter Straße. Stored answers still carry such
+    charts.
     """
     if not chart or len(chart.get("series") or []) < 2:
         return False
@@ -115,6 +117,7 @@ def lead_block(question: str, extras: dict, sources: list[dict]) -> str | None:
     question = question or ""
     qtype = extras.get("qtype")
     stations = _stations(extras, sources)
+    where = bool(_WHERE_RE.search(question))
     places = {(round(s["lat"], 4), round(s["lon"], 4)) for s in sources
               if s.get("lat") is not None and s.get("lon") is not None}
     has = {
@@ -133,14 +136,16 @@ def lead_block(question: str, extras: dict, sources: list[dict]) -> str | None:
         ("chart", not _DECISION_RE.search(question)),
         ("money", True),
         ("outlook", _asks_next(question)),
-        ("map", qtype == "place" and len(places) >= 2),
-        ("timeline", True),
+        ("map", where or (qtype == "place" and len(places) >= 2)),
+        # "Wo ist das Bürgerbüro?" opened with what the council once decided
+        # about it.
+        ("timeline", not where),
         ("outlook", True),
         # Parties, map and a short history are NO fallback: nearly every
         # subject was debated once and lies somewhere. On dev "Wie viele
         # Mitglieder hat der Rat?" opened with the opinions of the parties
         # (22.12.2026).
         ("chart", True),
-        ("map", qtype == "place" or bool(_WHERE_RE.search(question))),
+        ("map", qtype == "place"),
     )
     return next((block for block, fits in wanted if fits and has[block]), None)

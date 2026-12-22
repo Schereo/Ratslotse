@@ -1,10 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, FileText, RotateCcw, Square, X } from "lucide-react";
+import { ArrowRight, FileText, RotateCcw, Square, X } from "lucide-react";
 
-import { AntwortText } from "@/components/qa-bausteine";
+import { AnswerBlocks, UNFOLD_MS, type AnswerBlock, type AnswerBlockKey } from "@/components/answer-blocks";
+import {
+  AnlagenBlock, AntwortText, DebattenBlock, PresseBlock,
+  type AnlagenHinweis, type DebattenHinweis, type PresseHinweis,
+} from "@/components/qa-bausteine";
+import { QuellenBlock } from "@/components/quellen-block";
+import { KiStern } from "@/components/ki-stern";
+import { StromText } from "@/components/strom-text";
 import { useChatBridge } from "@/components/notiz/chat-bridge";
 import { docRefHref, docRefName, type DocRefAttrs } from "@/lib/doc-ref";
 import { GespraecheEinwilligung } from "@/components/gespraeche-einwilligung";
@@ -13,7 +20,7 @@ import { apiUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { chipMerken } from "@/lib/chip-frage";
 import { limitArt } from "@/lib/frage-limit";
-import { fmtDatumKurz, zitatNummern } from "@/lib/qa-belege";
+import { anlagenBuchstaben, zitatNummern } from "@/lib/qa-belege";
 import { ASK_SCHRITTE, type AskSchritt } from "@/lib/qa-schritte";
 import { decisionHref } from "@/lib/routes";
 import { leseSseStrom } from "@/lib/sse";
@@ -44,6 +51,9 @@ type Runde = {
   bezug?: DocRefAttrs;
   answer: string;
   sources: QaSource[];
+  attachments?: AnlagenHinweis[];
+  press?: PresseHinweis[];
+  debates?: DebattenHinweis[];
   followups: string[];
   /** Je Tabelle der Antwort ihre Lesehilfen (report_table.analyse_answer). */
   tabellenHilfen?: unknown[] | null;
@@ -196,7 +206,12 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
       let gefeiert = false;
       await leseSseStrom(res.body, (msg) => {
         if (msg.type === "step") patchLetzte(() => ({ schritt: msg.step as AskSchritt }));
-        else if (msg.type === "sources") patchLetzte(() => ({ sources: (msg.sources as QaSource[]) ?? [] }));
+        else if (msg.type === "sources") patchLetzte(() => ({
+          sources: (msg.sources as QaSource[]) ?? [],
+          attachments: (msg.attachments as AnlagenHinweis[]) ?? [],
+          press: (msg.press_releases as PresseHinweis[]) ?? [],
+          debates: (msg.debates as DebattenHinweis[]) ?? [],
+        }));
         else if (msg.type === "token") {
           if (!gefeiert) { gefeiert = true; reportBadgeEvent("frage"); }
           patchLetzte((r) => ({ answer: r.answer + (msg.text as string) }));
@@ -273,15 +288,20 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
               onKeyDown: () => { folgen.current = false; } }
           : { "aria-live": "polite" as const })}
           className={cn("space-y-4", gross ? GROSS_RAND : "px-4 pt-4", rollen
-            && "max-h-[min(32rem,65svh)] overflow-y-auto overscroll-contain border-b border-border pb-4 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
+            && "max-h-[min(32rem,65svh)] overflow-y-auto overscroll-contain border-b border-border pb-0 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
             kompakt && "mb-3 rounded-2xl border bg-card shadow-sm")}>
           {runden.map((r, i) => (
             <div key={r.key} ref={i === runden.length - 1 ? letzteRef : undefined}>
-              <RundeAnsicht r={r} woanders={fallbackHref}
+              <RundeAnsicht r={r} gross={gross} stern={rollen} woanders={fallbackHref}
                 nochmal={() => { setRunden((rs) => rs.filter((x) => x.key !== r.key)); void fragen(r.question, false); }} />
             </div>
           ))}
           <div ref={endeRef} />
+          {/* The text fades out where the box goes on: on a phone the evidence
+              starts below its edge, and nothing said so. As the last child it
+              lies below the text once the end is reached, and covers nothing. */}
+          {rollen && <div aria-hidden className={cn("pointer-events-none sticky bottom-0 !-mt-4 h-8 bg-gradient-to-t from-card to-transparent",
+            kompakt && "rounded-b-2xl")} />}
         </div>
       )}
       {wartend && (einstellung === null || einstellung === undefined) && (
@@ -350,86 +370,126 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
 
 }
 
-function RundeAnsicht({ r, nochmal, woanders }: {
-  r: Runde; nochmal: () => void;
+/** One question and its answer, built like on the question page: the text
+ *  with its chips, and the same list of evidence — decisions, speeches,
+ *  attachments, press releases. Until 22.12.2026 only the cited decisions
+ *  were shown; an answer that rested on a press release or an attachment
+ *  stood there without any source (Tim). `gross`: with room the list stands
+ *  beside the text, as the evidence column does over there. */
+function RundeAnsicht({ r, gross, stern, nochmal, woanders }: {
+  r: Runde; gross: boolean; nochmal: () => void;
+  /** The AI star at the end of the answer — where no heading carries it. */
+  stern: boolean;
   /** Where the same question goes when it is about another topic. */
   woanders: (frage: string) => string;
 }) {
-  // Folded by default (Tim, 21.12.2026): the numbers in the text already lead
-  // to each source, the list below made every answer look twice as long.
-  const [quellenOffen, setQuellenOffen] = useState(false);
-  // In the rolling conversation the list opens below the fold of its box;
-  // the toggle travels along, so a list taller than the box keeps it in view.
-  const quellenRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    if (quellenOffen) quellenRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [quellenOffen]);
   const idToNum = useMemo(() => zitatNummern(r.answer, r.sources.map((s) => s.id)), [r.answer, r.sources]);
-  const belege = useMemo(() => {
+  const buchstaben = useMemo(() => anlagenBuchstaben(r.answer, r.attachments), [r.answer, r.attachments]);
+  const zitierte = useMemo(() => {
     const byId = new Map(r.sources.map((s) => [s.id, s]));
     return [...idToNum.keys()].map((id) => byId.get(id)).filter((s): s is QaSource => !!s);
   }, [idToNum, r.sources]);
+  const [offen, setOffen] = useState<ReadonlySet<AnswerBlockKey>>(new Set());
+  const [alleBeschluesse, setAlleBeschluesse] = useState(false);
+  // The text uncovers a little behind the stream; what stands beside it waits.
+  const [schreibt, setSchreibt] = useState(false);
+  const klappe = (key: AnswerBlockKey, auf: boolean) => setOffen((alt) => {
+    const neu = new Set(alt);
+    if (auf) neu.add(key); else neu.delete(key);
+    return neu;
+  });
+  const anker = `frage-${r.key}-anlage`;
+  const zurAnlage = (nr: number) => {
+    const war = offen.has("attachments");
+    klappe("attachments", true);
+    window.setTimeout(() => document.getElementById(`${anker}-${nr}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" }),
+      war ? 0 : UNFOLD_MS);
+  };
+  const belege: AnswerBlock[] = [];
+  if (r.sources.length > 0) {
+    belege.push({ key: "sources", hint: zitierte.length > 0 ? `${zitierte.length} zitiert · ${r.sources.length}` : `${r.sources.length} gefunden`,
+      render: () => (
+        <QuellenBlock turn={r} idToNum={idToNum} zitierte={zitierte} showAll={alleBeschluesse} setShowAll={setAlleBeschluesse}
+          flashId={null} ankerPrefix={`frage-${r.key}-quelle`} />
+      ) });
+  }
+  const { debates = [], attachments = [], press = [] } = r;
+  if (debates.length > 0) belege.push({ key: "speeches", hint: debates.length, render: () => <DebattenBlock debates={debates} /> });
+  if (attachments.length > 0) {
+    belege.push({ key: "attachments", hint: buchstaben.size > 0 ? `${buchstaben.size} zitiert · ${attachments.length}` : attachments.length,
+      render: () => <AnlagenBlock attachments={attachments} buchstaben={buchstaben} ankerPrefix={anker} /> });
+  }
+  if (press.length > 0) belege.push({ key: "press", hint: `${press.length} · extern`, render: () => <PresseBlock press_releases={press} /> });
+  const mitBelegen = belege.length > 0 && Boolean(r.answer) && !r.schritt && !schreibt && !r.anderesThema && !r.fehler;
+  // Beside the text there is room: what the answer cites stands open there, as
+  // in the evidence column of the question page. Below the text it stays
+  // folded, else every answer looks twice as long (Tim, 21.12.2026).
+  const rundeRef = useRef<HTMLDivElement | null>(null);
+  const zitiertBeschluss = zitierte.length > 0;
+  const zitiertAnlage = buchstaben.size > 0;
+  useLayoutEffect(() => {
+    if (!mitBelegen || !rundeRef.current || getComputedStyle(rundeRef.current).display !== "grid") return;
+    const auf: AnswerBlockKey[] = [];
+    if (zitiertBeschluss) auf.push("sources");
+    if (zitiertAnlage) auf.push("attachments");
+    setOffen(new Set(auf));
+  }, [mitBelegen, zitiertBeschluss, zitiertAnlage]);
   return (
-    <div>
-      {r.bezug && <p className="mb-1 flex justify-end"><BezugChip r={r.bezug} /></p>}
-      <p className="ml-auto w-fit max-w-[92%] rounded-2xl rounded-br-md bg-primary/[0.08] px-3 py-2 text-sm text-foreground">
-        {r.question}
-      </p>
-      <div className="mt-2 text-[14.5px] leading-relaxed text-foreground">
-        {r.answer ? (
-          <AntwortText text={r.answer} idToNum={idToNum} tabellenHilfen={r.tabellenHilfen} quelleHref={(n) => {
-            const id = [...idToNum.entries()].find(([, nr]) => nr === n)?.[0];
-            return id != null ? decisionHref(id) : "#";
-          }} />
-        ) : r.schritt ? (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-muted border-t-primary" aria-hidden />
-            {ASK_SCHRITTE[r.schritt] ?? "Antwort wird formuliert"} …
-          </p>
-        ) : null}
-        {r.anderesThema && (
-          <Link href={woanders(r.question)} prefetch={false} onClick={() => chipMerken(r.question)}
-            className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl border border-primary/30 bg-primary/[0.04] px-3 py-2 text-sm font-medium text-foreground hover:bg-primary/[0.08]">
-            Im ganzen Ratsarchiv fragen <ArrowRight className="h-4 w-4 flex-none text-primary" aria-hidden />
-          </Link>
-        )}
-        {r.abgebrochen && <p className="mt-1 text-hinweis text-muted-foreground">Die Antwort ist hier abgebrochen.</p>}
-        {r.fehler && (
-          <div className="mt-1 text-sm text-muted-foreground">
-            <p>{r.fehler === "limit" ? "Gerade kamen viele Fragen — bitte einen Moment warten."
-              : r.fehler === "tag" ? (r.fehlerText || "Für heute sind keine Fragen mehr frei.")
-              : r.fehlerText || "Das hat gerade nicht geklappt."}</p>
-            {r.fehler !== "tag" && (
-              <button type="button" onClick={nochmal}
-                className="mt-1 inline-flex min-h-11 items-center gap-1.5 font-medium text-primary hover:underline">
-                <RotateCcw className="h-4 w-4" aria-hidden /> Nochmal versuchen
-              </button>
-            )}
-          </div>
-        )}
+    <div ref={rundeRef} className={cn(gross && "@4xl/thema:grid @4xl/thema:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] @4xl/thema:items-start @4xl/thema:gap-x-10")}>
+      <div className="min-w-0">
+        {r.bezug && <p className="mb-1 flex justify-end"><BezugChip r={r.bezug} /></p>}
+        <p className={cn("ml-auto w-fit max-w-[92%] text-foreground", gross
+          ? "rounded-[18px] rounded-br-[6px] border border-primary/[0.18] bg-primary/[0.07] px-3.5 py-2.5 text-[14.5px] leading-[1.55]"
+          : "rounded-2xl rounded-br-md bg-primary/[0.08] px-3 py-2 text-sm")}>
+          {r.question}
+        </p>
+        <div className={cn("relative text-foreground", gross ? "mt-3 text-lese" : "mt-2 text-[14.5px] leading-relaxed")}>
+          {r.answer ? (
+            <StromText text={r.answer} live laeuft={r.schritt != null} sofort={Boolean(r.abgebrochen || r.fehler)} onSchreibt={setSchreibt}>
+              {(sichtbar, schreibmarke) => (
+                <AntwortText text={schreibmarke ? sichtbar : sichtbar.trimEnd()} idToNum={idToNum} tabellenHilfen={r.tabellenHilfen}
+                  ende={schreibmarke ?? (stern && !r.schritt && !r.anderesThema ? STERN_AM_ENDE : null)}
+                  anlBuchstaben={buchstaben} onAnlage={zurAnlage} quelleHref={(n) => {
+                    const id = [...idToNum.entries()].find(([, nr]) => nr === n)?.[0];
+                    return id != null ? decisionHref(id) : "#";
+                  }} />
+              )}
+            </StromText>
+          ) : r.schritt ? (
+            <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+              <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-muted border-t-primary" aria-hidden />
+              {ASK_SCHRITTE[r.schritt] ?? "Antwort wird formuliert"} …
+            </p>
+          ) : null}
+          {r.anderesThema && (
+            <Link href={woanders(r.question)} prefetch={false} onClick={() => chipMerken(r.question)}
+              className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl border border-primary/30 bg-primary/[0.04] px-3 py-2 text-sm font-medium text-foreground hover:bg-primary/[0.08]">
+              Im ganzen Ratsarchiv fragen <ArrowRight className="h-4 w-4 flex-none text-primary" aria-hidden />
+            </Link>
+          )}
+          {r.abgebrochen && <p className="mt-1 text-hinweis text-muted-foreground">Die Antwort ist hier abgebrochen.</p>}
+          {r.fehler && (
+            <div className="mt-1 text-sm text-muted-foreground">
+              <p>{r.fehler === "limit" ? "Gerade kamen viele Fragen — bitte einen Moment warten."
+                : r.fehler === "tag" ? (r.fehlerText || "Für heute sind keine Fragen mehr frei.")
+                : r.fehlerText || "Das hat gerade nicht geklappt."}</p>
+              {r.fehler !== "tag" && (
+                <button type="button" onClick={nochmal}
+                  className="mt-1 inline-flex min-h-11 items-center gap-1.5 font-medium text-primary hover:underline">
+                  <RotateCcw className="h-4 w-4" aria-hidden /> Nochmal versuchen
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       </div>
-      {belege.length > 0 && !r.schritt && (
-        <div ref={quellenRef} className="mt-2 border-t border-border">
-          <button type="button" onClick={() => setQuellenOffen((o) => !o)} aria-expanded={quellenOffen}
-            aria-controls={`frage-${r.key}-quellen`}
-            className="-ml-1.5 inline-flex min-h-11 items-center gap-2 rounded-md px-1.5 text-sm font-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary">
-            {belege.length === 1 ? "1 Quelle" : `${belege.length} Quellen`}
-            <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", quellenOffen && "rotate-180")} aria-hidden />
-          </button>
-          <ol id={`frage-${r.key}-quellen`} className={cn("space-y-1 pb-1", !quellenOffen && "hidden")}>
-            {belege.map((s) => (
-              <li key={s.id}>
-                <Link href={decisionHref(s.id)} prefetch={false}
-                  className="flex min-h-11 items-start gap-2 rounded-lg px-1 py-1 text-sm hover:bg-accent">
-                  <span className="mt-0.5 font-mono text-[11px] text-muted-foreground">{idToNum.get(s.id)}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="line-clamp-2 text-foreground">{s.title ?? "Beschluss"}</span>
-                    <span className="block text-xs text-muted-foreground">{s.committee} · {fmtDatumKurz(s.session_date)}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ol>
+      {mitBelegen && (
+        <div className={cn("mt-3 min-w-0 motion-safe:animate-in motion-safe:fade-in-0", gross
+          // It stays beside the text while the conversation rolls, and rolls
+          // by itself once unfolded: never taller than the box.
+          && "@4xl/thema:sticky @4xl/thema:top-0 @4xl/thema:mt-0 @4xl/thema:max-h-[calc(min(32rem,65svh)-3.5rem)] @4xl/thema:overflow-y-auto")}>
+          <AnswerBlocks blocks={belege} open={offen} onToggle={klappe} />
+          {gross && <div aria-hidden className="pointer-events-none sticky bottom-0 hidden h-8 bg-gradient-to-t from-card to-transparent @4xl/thema:block" />}
         </div>
       )}
     </div>
@@ -451,6 +511,14 @@ function BezugChip({ r }: { r: DocRefAttrs }) {
 /** Das große Feld (`gross`): Rahmen und Ring sitzen am Feld samt Knopf. */
 const GROSS_FELD = "mx-3.5 mt-3.5 flex h-[3.375rem] items-center gap-1 rounded-2xl border-[1.5px] border-primary/45 bg-card pl-3.5 pr-1.5 transition-shadow focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/40 ab-tablet:mx-6 ab-tablet:mt-6 ab-tablet:h-[3.75rem] ab-tablet:pl-5";
 /** Gespräch und Einwilligung über dem großen Feld, auf seiner Flucht. */
+// Until 22.12.2026 the star stood behind „Anderes Thema fragen →“, as if the
+// arrow pointed at it (Tim). It marks the text, so it ends the text. The box
+// scrolls and would cut a card centred on the star: the card opens above the
+// line, at the left edge — beside the evidence column at the star itself.
+const STERN_AM_ENDE = (
+  <KiStern text="Automatische Antwort aus dem Ratsarchiv. Kann unvollständig sein — Quellen prüfen."
+    className="static ml-1 [&_[role=tooltip]]:bottom-auto [&_[role=tooltip]]:left-0 [&_[role=tooltip]]:mb-0 [&_[role=tooltip]]:-translate-y-full [&_[role=tooltip]]:translate-x-0 @4xl/thema:[&_[role=tooltip]]:left-auto" />
+);
 const GROSS_RAND = "px-3.5 pt-3.5 ab-tablet:px-6 ab-tablet:pt-6";
 const PILLE = "inline-flex min-h-9 items-center whitespace-nowrap rounded-full bg-primary/[0.09] px-4 text-sm font-medium text-primary transition-colors hover:bg-primary/[0.16]";
 

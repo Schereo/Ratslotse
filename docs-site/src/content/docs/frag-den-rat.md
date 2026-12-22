@@ -420,6 +420,13 @@ entity route `/council/thema?slug=<page_slug>` without introducing a new URL.
   standalone question, terms, kind, `eng`, and whether the question means the
   topic at all (measured 21.12.2026 on nine questions across the four pages:
   first word after 2.3 s instead of 4.6 s median; 2.0–4.9 s against 3.1–7.6 s).
+  `eng` (answer in two or three sentences) is meant for a question after one
+  date, one number, one name or a yes/no. Until 22.12.2026 its wording let
+  almost every “Was wurde gefunden?” through; against the general analysis on
+  95 questions, 13 answers were cut short that the question page gives in
+  full, with the present wording 2. The “Zuletzt” sentence is only appended
+  there when the question asks for the state or the course (`typ` =
+  `history`): the page shows both right above the field.
   Both steps produce a valid decisions-only plan; press releases and speeches
   come from the dossier. If both steps fail, the general analysis takes over. A
   question about another subject — judged by the model, or matching
@@ -744,12 +751,25 @@ Modellaufruf: Wer fragt, wer dafür oder dagegen war, bekommt die Positionen
 der Parteien, eine Kostenfrage die Beträge, eine Frage nach einem Vorgang mit
 mindestens drei Stationen den Verlauf. Parteien und Karte öffnen nur, wenn die
 Frage danach fragt, denn fast jedes Thema wurde einmal debattiert und liegt
-irgendwo. Passt kein Baustein, bleibt nur die Liste. Das
+irgendwo. Eine Wo-Frage öffnet die Karte und nie den Verlauf. Passt kein
+Baustein, bleibt nur die Liste. Das
 Ergebnis steht als `lead_block` im Ereignis `done` des Antwort-Stroms, im
 gespeicherten Gespräch und in der geteilten Antwort. Gerechnet wird es beim
 Ausliefern, deshalb gilt es auch für ältere Gespräche. Fehlt das Feld, nimmt
 die Webseite eine feste Reihenfolge. Die App zeigt bisher alle Bausteine
 offen.
+
+Zwei Bausteine sind enger an die Frage gebunden, als es die Suche ist:
+
+- **Parteien:** Die Wortbeiträge stammen aus der Debatte zu den zitierten
+  Beschlüssen, ab Beginn der Ratsperiode, in der sie begann
+  (`qa.debate_since`: zwei Jahre vor dem ältesten zitierten Beschluss, zurück
+  bis zum vorigen 1. November eines Wahljahres). Das Archiv reicht bis 2006,
+  und die Ähnlichkeitssuche kennt keine Zeit: Zum Stadionneubau zählten sonst
+  Reden von 2014 über das alte Stadion mit.
+- **Grafik und Zahlen eines Haushaltskontos:** Es zählt nur ein Konto, das die
+  Frage selbst nennt („Parkgebühren“, „Strom“). Begriffe, die das Suchmodell
+  ergänzt, wählen keines aus.
 
 ## Geteilte Antworten
 
