@@ -555,6 +555,19 @@ def test_search_je_fraktion_filtert_und_deckelt(store, monkeypatch):
     assert parteien.count("CDU") == 1
 
 
+@pytest.mark.parametrize("dates, since", [
+    (["2026-06-01"], "2021-11-01"),
+    (["2026-12-21"], "2021-11-01"),   # two months into a term: the one before counts
+    (["2023-11-01"], "2021-11-01"),
+    (["2023-10-31"], "2016-11-01"),
+    (["2026-06-01", "2014-05-26"], "2011-11-01"),   # the oldest decides
+    ([None], None),
+    ([], None),
+])
+def test_debate_since(dates, since):
+    assert qa.debate_since([{"session_date": d} for d in dates]) == since
+
+
 def test_search_je_fraktion_sammelt_aus_ganzem_feld(store, monkeypatch):
     """Regression (Tims Befund 21.08.2026): Die Auswahl je Fraktion darf NICHT
     hinter einem globalen Top-N stehen. Vorher schnitt der Code das Feld auf

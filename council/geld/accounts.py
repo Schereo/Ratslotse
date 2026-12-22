@@ -56,7 +56,12 @@ _KEIN_KONTO = ("einnahm", "eingenommen", "ertra", "ertrae", "aufwend", "ausgab",
                # nach einer ANDEREN Ebene fragen: „Was kostet das Personal der
                # Feuerwehr?" meint das Produkt, nicht „Sonstige Personal- u.
                # Versorgungsaufwendungen" im Personalamt.
-               "personal")
+               "personal",
+               # "… für die weitere Planung" is not "Weitere Aufwendungen".
+               "weiter",
+               # What the city takes in as taxes is the tax source's; the
+               # account "Steuern" is what it pays itself.
+               "steuereinn")
 
 #: Ein Begriff, der mehr Konten trifft, ist kein Begriff, sondern eine Gattung
 #: („Gebühren", „Zuweisungen") — er wählt nichts aus und fällt weg.
@@ -83,7 +88,7 @@ def _begriffe(terms: list[str]) -> list[str]:
         f = geld.falte(t)
         if len(f) < 5 or " " in f or geld.allerwelt(f) or f.startswith(_KEIN_KONTO):
             continue
-        if f in ("gebuehr", "gebuehren"):
+        if f in ("gebuehr", "gebuehren", "steuer", "steuern"):
             continue
         out.append(t)
     return list(dict.fromkeys(out))
@@ -102,21 +107,36 @@ def _stamm(wort: str) -> str:
     return w
 
 
+#: First words of a label that say what is done, not to what.
+_VORSPANN = {"unterhaltung", "unterh", "gemeindeanteil", "an", "der", "zentrale", "verwarn"}
+
+#: "Stromkosten", "Mieteinnahmen" — the account is called "Strom", "Mieten".
+_GELD_ENDUNG = re.compile(r"(?<=\w{4})(?:kosten|ausgaben|einnahmen)$")
+
+
+def _heisst_so(wort: str, begriff: str) -> bool:
+    """Same word up to its ending, or the question's word is a compound built
+    on the account's ("Parkgebührenerhöhung" on "Parkgebühren"). Not the other
+    way round: "Jahresabschluss" does not ask for "Jahresabschlussprüfung"."""
+    w, b = _stamm(wort), _stamm(begriff)
+    return w in (b, _stamm(_GELD_ENDUNG.sub("", geld.falte(begriff)))) or (
+        len(w) >= 8 and b.startswith(w))
+
+
 def _guete(label: str, begriff: str) -> int:
     """Wie gut trifft ``begriff`` die Kontenbezeichnung? 3 = sie heißt so
-    (oder beginnt so: „Parkgebühren VWG"), 2 = ein ganzes Wort darin
-    („Mieten, Pachten, …"), 1 = ein Wortteil ab fünf Zeichen
-    („Bußgeldern" in „Verwarn-/Bußgelder …"), 0 = nichts."""
+    (oder beginnt so: „Parkgebühren VWG"), 2 = sie heißt so hinter einem
+    Vorspann („Unterhaltung Straßenbeleuchtung"), 1 = das Wort steckt
+    irgendwo darin („Straße" in „Straßenunterhaltung"), 0 = nichts."""
     b = _worte(begriff)
     w = _worte(label)
     if not b or not w:
         return 0
-    if w[:len(b)] == b:
-        return 3
-    if all(x in w for x in b) or (len(b) == 1 and _stamm(b[0]) in {_stamm(x) for x in w}):
-        return 2
+    kern = next((i for i, x in enumerate(w) if x not in _VORSPANN), 0)
+    if w[kern:kern + len(b)] == b or (len(b) == 1 and _heisst_so(w[kern], b[0])):
+        return 2 if kern else 3
     stamm = _stamm(begriff)
-    if len(stamm) >= 5 and any(stamm in x for x in w):
+    if stamm in {_stamm(x) for x in w} or (len(stamm) >= 5 and any(stamm in x for x in w)):
         return 1
     return 0
 
@@ -150,14 +170,24 @@ class Store(StoreBasis):
         # bleibt — „Parkgebühren" ist ein KONTO dieses Namens, ein Wortteil
         # anderswo daneben ist Beifang.
         wertung: dict[str, tuple[int, int]] = {}
+        gattung: dict[str, int] = {}
         for b in begriffe:
             hier = [(k["account_no"], _guete(k["label"], b)) for k in konten]
             hier = [(nr, g) for nr, g in hier if g]
             if len(hier) > _MAX_KONTEN_JE_BEGRIFF:
+                for nr, _ in hier:
+                    gattung[nr] = gattung.get(nr, 0) + 1
                 continue
             for nr, g in hier:
                 n, q = wertung.get(nr, (0, 0))
                 wertung[nr] = (n + 1, max(q, g))
+        # A word that merely occurs in a label does not name the account: "Was
+        # kostet das neue Stadion?" came with "Straßenunterhaltung", because the
+        # stadium lies in the Maastrichter Straße (22.12.2026). Two words of the
+        # question in the same label do ("Unterhaltung der Straßen"), and there a
+        # generic one counts as well.
+        wertung = {nr: (n + gattung.get(nr, 0), q) for nr, (n, q) in wertung.items()}
+        wertung = {nr: (n, q) for nr, (n, q) in wertung.items() if q >= 2 or n >= 2}
         if not wertung:
             return None
         beste = max(wertung.values())

@@ -271,6 +271,11 @@ def test_ratspartei_label_filtert_verbaende_und_rollen():
         "Bündnis 90/ Die Grünen": "Bündnis 90/Die Grünen",
         "Für Oldenburg": "Für Oldenburg", "FDP/Volt": "FDP/Volt",
         "Volt": "Volt", "AfD": "AfD",
+        # Spellings that had a second line next to their own party (22.12.2026).
+        "Gruppe DIE GRÜNEN": "Bündnis 90/Die Grünen", "Die Linke.Oldenburg": "DIE LINKE",
+        "Gruppe DIE LINKE./Piratenpartei": "DIE LINKE/Piraten",
+        "Die LINKE./Piratenpartei": "DIE LINKE/Piraten",
+        "Fraktion Bündnis Vernunft und Gerechtigkeit Oldenburg": "BSW",
     }
     for roh, kanon in echt.items():
         assert qa.ratspartei_label(roh) == kanon, roh

@@ -1484,10 +1484,15 @@ WB_FRAKTION_POOL = int(os.environ.get("COUNCIL_WB_FRAKTION_POOL", "600"))
 #: gegen die Rerank-Kosten: gemessen ~32 ms je Paar, also ~3 s bei 20 Töpfen ×
 #: 5 Beiträgen. Wer hier hochgeht, bezahlt es in Latenz des Bausteins.
 WB_FRAKTION_LABELS = int(os.environ.get("COUNCIL_WB_FRAKTION_LABELS", "20"))
+#: With a time window: up to this many speeches per party, as long as all
+#: parties together stay within the pairs of the selection without one.
+WB_FRAKTION_SINCE = 10
+WB_FRAKTION_PAIRS = 80
 
 
 def search_wortbeitraege_je_fraktion(store, query: str, expanded: str,
-                                     je_partei: int = 5, min_score: float = 0.45) -> list[tuple]:
+                                     je_partei: int = 5, min_score: float = 0.45,
+                                     since: str | None = None) -> list[tuple]:
     """Kandidaten für den Parteien-Baustein: FRAKTIONS-BEWUSST gesammelt.
     Das globale Top-24 der normalen Suche bestand zur Hälfte aus Beiträgen
     ohne Fraktion (Verwaltungsantworten, Referenten) — übrig blieben 1–3
@@ -1497,20 +1502,30 @@ def search_wortbeitraege_je_fraktion(store, query: str, expanded: str,
 
     Die Auswahl je Fraktion läuft über das GANZE Kandidatenfeld (siehe
     ``WB_FRAKTION_POOL``) — ein globaler Vorschnitt hätte die Beiträge zur
-    Sache gegen das Wortfeld verloren."""
-    from council.qa import _fraktions_label
+    Sache gegen das Wortfeld verloren.
+
+    ``since`` (ISO date, ``qa.debate_since``) keeps to the debate the cited
+    decisions belong to. The pots then follow the PARTY, not the spelling in the
+    minutes, and hold more speeches: with the old councils gone there are fewer
+    of them, so the cross-encoder reads no more pairs than before. Without
+    ``since`` the selection stays as it was — the answer itself calls it that way
+    and was measured that way."""
+    from council.qa import _fraktions_label, ratspartei_label
 
     ids, mat = _wb_matrix(store)
     if not ids:
         return []
     qv = embed([expanded])[0]
     scores = mat @ qv
+    erlaubt = store.speech_ids_since(since) if since else None
     kandidaten = sorted(
-        ((wid, float(s)) for wid, s in zip(ids, scores) if s >= min_score),
+        ((wid, float(s)) for wid, s in zip(ids, scores)
+         if s >= min_score and (erlaubt is None or wid in erlaubt)),
         key=lambda x: -x[1])[:WB_FRAKTION_POOL]
     rows = store.wortbeitraege_by_ids([wid for wid, _ in kandidaten])
     text_von = {r["id"]: " — ".join(t for t in (r.get("top"), r.get("text")) if t) for r in rows}
-    partei_von = {r["id"]: _fraktions_label(r.get("party")) for r in rows}
+    partei_von = {r["id"]: (ratspartei_label(r.get("party")) if since else None)
+                  or _fraktions_label(r.get("party")) for r in rows}
     # Welche Fraktionen überhaupt antreten: die mit dem besten Einzeltreffer.
     bester: dict[str, float] = {}
     for wid, s in kandidaten:
@@ -1519,6 +1534,8 @@ def search_wortbeitraege_je_fraktion(store, query: str, expanded: str,
             bester[label] = s
     zugelassen = {label for label, _ in
                   sorted(bester.items(), key=lambda kv: -kv[1])[:WB_FRAKTION_LABELS]}
+    if since and zugelassen:
+        je_partei = max(je_partei, min(WB_FRAKTION_SINCE, WB_FRAKTION_PAIRS // len(zugelassen)))
     je_gruppe: dict[str, int] = {}
     auswahl: list[tuple] = []
     for wid, s in kandidaten:
