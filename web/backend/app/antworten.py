@@ -1556,6 +1556,13 @@ class AdminVisitDay(TypedDict):
     mail: list[AdminVisitMail]
 
 
+class AdminCouncilLink(TypedDict):
+    """The council member an account belongs to."""
+    person: str | None
+    #: Nobody set it: the account's name or address says so.
+    recognised: bool
+
+
 class AdminUserDetail(TypedDict):
     """``Store.admin_user_detail`` — ein festes Literal, deshalb vollständig
     aufgeschrieben und ohne ``NotRequired``. ``history`` ist die 30-Tage-Reihe
@@ -1598,6 +1605,8 @@ class AdminUserDetail(TypedDict):
     #: der Typisierung aus #916 passiert — der Store lieferte weiter, die
     #: Antwort trug es nicht mehr.
     clients: dict[str, int]
+    #: ``None`` for an account without the council tools.
+    council_link: AdminCouncilLink | None
 
 
 class AdminMailRow(TypedDict):
@@ -11093,19 +11102,19 @@ class ToolCommittee(TypedDict):
     name: str
     votes: int
     majority: int
-    #: Does the chosen person sit here?
+    #: Does that person sit here?
     own: bool
-    #: The chosen person's office here.
+    #: Their office here.
     office: Literal["chair", "deputy"] | None
-    #: Does the chosen person vote here, or only take part in the discussion?
+    #: Do they vote here, or only take part in the discussion?
     voting: bool
     next_session: CommitteeSession | None
 
 
 class ToolCommittees(TypedDict):
     """The committees of the tools area, the chosen person's own first."""
-    #: Whom this account has chosen (slug), ``None`` before that — and again
-    #: once the person has left the council.
+    #: The council member this account belongs to (slug), ``None`` if nobody
+    #: is known — or the person has left the council.
     person: str | None
     people: list[CouncilPersonGroup]
     committees: list[ToolCommittee]

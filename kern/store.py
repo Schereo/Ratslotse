@@ -237,8 +237,9 @@ CREATE TABLE IF NOT EXISTS web_users (
     -- Beim ersten Abruf angelegt, einzeln erneuerbar; NULL = nie abgerufen.
     calendar_token   TEXT,
     -- Which council member this account is, or works for (the person's number in
-    -- the council information system). Chosen by the account itself under
-    -- „Werkzeuge" and shown to nobody else; NULL = not chosen.
+    -- the council information system). Set by the account under „Werkzeuge" or
+    -- by an admin; NULL = nobody has, then name and address decide
+    -- (web/backend/app/own_committees.py), 0 = deliberately nobody.
     council_person_id INTEGER,
     -- „Neu bei Ratslotse" (kern/releases.py): die HÖCHSTE weggeklickte
     -- Version, nicht die zuletzt gezeigte. Als Hochwassermarke, damit zwei
@@ -6655,27 +6656,6 @@ class Store:
              "base": [mit_kontakt, len(rows)], "is_share": True, "lower_is_better": False},
         ]
 
-    def _ergebnis_eigene_gremien(self, tage: int, raus: set[int], heute: date,
-                                 ausschluss_domains: Iterable[str]) -> list[dict]:
-        """How many of the accounts with the tools have said which council
-        member they are. The operator's accounts do not count (``raus``)."""
-        from kern import roles as _roles
-
-        with_tools = [r for r in _roles.ROLES.values() if "council_tools" in r.permissions and r.key != "admin"]
-        marks = ",".join("?" * len(with_tools))
-        rows = [r for r in self._conn.execute(
-            f"SELECT DISTINCT u.id, u.council_person_id FROM web_users u "
-            f"JOIN web_user_roles r ON r.user_id = u.id "
-            f"WHERE u.status = 'active' AND r.role IN ({marks})",
-            [r.key for r in with_tools]) if r["id"] not in raus]
-        chosen = sum(1 for r in rows if r["council_person_id"] is not None)
-        return [
-            {"key": "mit_auswahl", "label": "Konten mit gewähltem Ratsmitglied",
-             "hint": "Anteil der Konten mit Zugang zu den Werkzeugen, ohne Admins — heute.",
-             "value": (chosen / len(rows)) if rows else None, "previous": None,
-             "base": [chosen, len(rows)], "is_share": True, "lower_is_better": False},
-        ]
-
     # ---- Eigene Angaben auf der Personen-Seite --------------------------------
 
     def person_statements(self) -> dict[str, dict]:
@@ -7016,7 +6996,6 @@ class Store:
         "themenseiten": _ergebnis_themenseiten,
         "rats_mail_oeffnungen": _ergebnis_rats_mail_oeffnungen,
         "personenseiten_texte": _ergebnis_personenseiten_texte,
-        "eigene_gremien": _ergebnis_eigene_gremien,
     }
 
     def wirkung(self, tage: int = 30, ausschluss_domains: Iterable[str] = (),

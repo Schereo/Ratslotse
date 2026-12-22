@@ -3,9 +3,9 @@
 /**
  * "Deine Gremien" on `/werkzeuge`: the committees one sits in, the next
  * session first, each with the way to its page and into the majority
- * calculator set to it. An account does not know which council member it is —
- * it is asked once, here, and the answer stays with the account. Faction
- * staff choose the member they work for.
+ * calculator set to it. The council member an account belongs to is known by
+ * name or set by an admin (`app/own_committees.py`); whoever is not
+ * recognised chooses here, and faction staff choose whom they work for.
  */
 import { useState } from "react";
 import Link from "next/link";
@@ -84,7 +84,7 @@ export function OwnCommittees() {
   );
 }
 
-/** Asked once, changed here as well: the same field for both. */
+/** Preselected where the account is linked, changed here as well. */
 function PersonSelect({ data }: { data: ToolCommittees }) {
   const client = useQueryClient();
   const choose = useMutation({
@@ -93,15 +93,27 @@ function PersonSelect({ data }: { data: ToolCommittees }) {
     onError: () => toast.error("Das hat nicht geklappt. Versuch es noch einmal."),
   });
   return (
-    <Select
-      aria-label="Ratsmitglied"
+    <CouncilPersonSelect
       className="h-11 w-full sm:w-72"
-      value={(choose.isPending ? choose.variables : data.person) ?? ""}
+      people={data.people}
+      value={choose.isPending ? choose.variables : data.person}
+      empty={data.person ? "Keine Auswahl" : "Ratsmitglied wählen"}
       disabled={choose.isPending}
-      onChange={(e) => choose.mutate(e.target.value || null)}
-    >
-      <option value="">{data.person ? "Keine Auswahl" : "Ratsmitglied wählen"}</option>
-      {data.people.map((g) => (
+      onChange={(slug) => choose.mutate(slug)}
+    />
+  );
+}
+
+/** The council by faction — here and in the admin panel. */
+export function CouncilPersonSelect({ people, value, empty, disabled, onChange, className }: {
+  people: ToolCommittees["people"]; value: string | null; empty: string; disabled?: boolean;
+  onChange: (slug: string | null) => void; className?: string;
+}) {
+  return (
+    <Select aria-label="Ratsmitglied" className={className} value={value ?? ""} disabled={disabled}
+      onChange={(e) => onChange(e.target.value || null)}>
+      <option value="">{empty}</option>
+      {people.map((g) => (
         <optgroup key={g.name} label={g.name}>
           {g.members.map((p) => <option key={p.slug} value={p.slug}>{p.name}</option>)}
         </optgroup>

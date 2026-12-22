@@ -1123,13 +1123,19 @@ die das Konto steht, die nächste Sitzung zuerst. Von jedem geht es zu seiner
 Seite und mit `?gremium=…` in den Mehrheitsrechner, dessen Auswahlliste
 dieselben Gremien oben führt.
 
-Ein Konto weiß nicht, welches Ratsmitglied dahintersteht, und der Anzeigename
-reicht zum Erkennen nicht (12/2026 stimmten 2 von 15 mit dem Ratsinfo
-überein). Deshalb wählt man es einmal selbst: `PUT /api/tools/person` speichert
-die Personennummer des Ratsinfos in `web_users.council_person_id`. Die Auswahl
-sortiert nur, sie gibt keine Rechte; Fraktionsmitarbeitende wählen das
-Ratsmitglied, für das sie arbeiten. Scheidet die Person aus dem Rat aus, fragt
-die Seite neu.
+Welches Ratsmitglied zu einem Konto gehört, steht in
+`web_users.council_person_id` (Personennummer des Ratsinfos):
+
+| Wert | Bedeutung |
+|---|---|
+| `NULL` | niemand hat es festgelegt; dann entscheiden Name und Adresse: Vor- **und** Nachname müssen im Anzeigenamen oder vor dem @ stehen und auf genau ein Ratsmitglied passen (`own_committees.recognise`) |
+| Nummer | gesetzt vom Konto selbst (`PUT /api/tools/person`) oder im Admin-Panel unter *Verwaltung* (`PUT /api/admin/users/{id}/council-person`) |
+| `0` | bewusst niemand |
+
+Ein Vorname allein genügt nicht, solche Konten verknüpft ein Admin. Die
+Zuordnung sortiert nur, sie gibt keine Rechte; Fraktionsmitarbeitende wählen
+das Ratsmitglied, für das sie arbeiten. Scheidet die Person aus dem Rat aus,
+fragt die Seite neu.
 
 `GET /api/tools/committees` (`app/own_committees.py`) liefert Personen und
 Gremien. Wer wo sitzt, kommt aus denselben Zeilen wie die Seiten der Gremien,
@@ -1314,7 +1320,7 @@ selbst entstehen:
 | Apple-Kennung (`apple_sub`) und die von Apple bestätigte Adresse — bei „E-Mail verbergen" eine Weiterleitungsadresse | `web_users` |
 | Themen und Ausschuss-Abos (frei formulierte Interessen) | `topics`, `committee_subscriptions` |
 | gesehene Treffer, im Rückblick „Seit deinem letzten Besuch“ abgehakte Einträge, Onboarding-Fortschritt, Abzeichen-Stand | `topic_hits_seen`, `today_updates_seen`, `web_users.onboarding`, `web_users.badges` |
-| Ratsmitglied, dessen Gremien in den Werkzeugen zuerst stehen (selbst gewählt, nur für das Konto sichtbar) | `web_users.council_person_id` |
+| Ratsmitglied, dessen Gremien in den Werkzeugen zuerst stehen (selbst gewählt oder von einem Admin gesetzt; andere Konten sehen es nicht) | `web_users.council_person_id` |
 | Quiz-Antworten (Punkte je Gebiet) | `quiz_answers` |
 | Push-Geräte-Token | `push_tokens` |
 | Aktivität für die Admin-Statistik: eine Zeile je Konto/Tag/Feature/Client mit Zähler. Features sind die genutzten Funktionen, seit 11/2026 außerdem `minutes` (Minuten mit Aktivität) und `area:<bereich>` (besuchte Bereiche aus `kern/activity_areas.py`, keine einzelnen Seiten, keine Uhrzeit), seit 12/2026 `mail:<anlass>` (das Konto kam über einen Link aus einer Mail dieser Art, `kern/mail_links.py`; nicht, welche Mail oder welcher Link). Web und App melden beides, die App seit 12/2026 | `user_activity` |

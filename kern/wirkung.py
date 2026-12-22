@@ -176,12 +176,10 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         titel="Werkzeuge: eigene Gremien zuerst",
         frage=("Rechnen Ratsmitglieder häufiger Mehrheiten in ihren Ausschüssen, seit diese "
                "in den Werkzeugen oben stehen?"),
-        ziel=("Mindestens die Hälfte der Konten mit Zugang hat ein Ratsmitglied gewählt "
-              "(12/2026: 15 Konten), und der Mehrheitsrechner hat mindestens 50 Aufrufe in "
-              "30 Tagen (vorher: 26 vom 22.11. bis 21.12.2026)."),
+        ziel=("Mindestens 50 Aufrufe des Mehrheitsrechners in 30 Tagen (vorher: 26 vom "
+              "22.11. bis 21.12.2026, bei 15 Konten mit Zugang)."),
         pruefen_am="2027-03-01",
         seiten=("/werkzeuge", "/werkzeuge/mehrheiten"),
-        ergebnis="eigene_gremien",
     ),
     Messung(
         key="beschluesse-feed",

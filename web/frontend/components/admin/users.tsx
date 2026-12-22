@@ -8,6 +8,7 @@ import { vertrag, type ApiAntwort } from "@/lib/vertrag";
 import { Button, Card, ConfirmDialog, ErrorState, Segmented, Spinner, formatDate, toast } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { clientFarbe, clientLabel, hauptClient, istApp } from "@/lib/clients";
+import { CouncilPersonSelect, useToolCommittees } from "@/components/werkzeuge/own-committees";
 import { UserMailHistory, anlassLabel } from "./mail";
 
 type RolleInfo = ApiAntwort<"/admin/roles">[number];
@@ -442,6 +443,8 @@ function UserDetailPanel({ userId, isSelf, rollenKatalog, section }: {
         })}
       </div>
 
+      {data.council_link && <CouncilLink userId={userId} link={data.council_link} onSaved={invalidate} />}
+
       {!isSelf && (
         <div className="mt-4 flex gap-2 border-t border-border pt-4">
           <Button variant="secondary" size="sm"
@@ -507,6 +510,36 @@ function UserDetailPanel({ userId, isSelf, rollenKatalog, section }: {
         Alles server-aggregiert & nur für Admins; nur eigene App-Aktivität, keine Dritt-Analytics.
       </p>
     </Card>
+  );
+}
+
+/** Which council member an account belongs to: their committees come first in
+ *  the tools. Only for accounts with the tools. */
+function CouncilLink({ userId, link, onSaved }: {
+  userId: number; link: NonNullable<AdminUserDetail["council_link"]>; onSaved: () => void;
+}) {
+  const { data } = useToolCommittees();
+  const save = useMutation({
+    mutationFn: (slug: string | null) => api.put(`/admin/users/${userId}/council-person`, { slug }),
+    onSuccess: () => { toast.success("Ratsmitglied gespeichert."); onSaved(); },
+    onError: () => toast.error("Das Ratsmitglied konnte nicht gespeichert werden."),
+  });
+  if (!data?.people.length) return null;
+  return (
+    <>
+      <StatKickerSpaced>Ratsmitglied</StatKickerSpaced>
+      <CouncilPersonSelect
+        className="mt-2 h-11 sm:max-w-sm"
+        people={data.people}
+        value={save.isPending ? save.variables : link.person}
+        empty="Nicht verknüpft"
+        disabled={save.isPending}
+        onChange={(slug) => save.mutate(slug)}
+      />
+      <p className="mt-1.5 text-xs text-muted-foreground">
+        {link.recognised ? "Am Namen oder an der Adresse erkannt." : "Die Gremien dieser Person stehen in den Werkzeugen oben."}
+      </p>
+    </>
   );
 }
 

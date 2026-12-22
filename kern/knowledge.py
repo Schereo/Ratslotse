@@ -194,9 +194,9 @@ PAGES: dict[str, PageKnowledge] = dict([
 
     # ── Werkzeuge (Recht council_tools) ─────────────────────────────────
     _p("/werkzeuge", "Werkzeuge",
-       "Werkzeuge für die Arbeit im Rat. Oben stehen die eigenen Gremien: Man "
-       "wählt einmal aus, welches Ratsmitglied man ist oder für welches man "
-       "arbeitet. Von jedem Gremium geht es zu seiner Seite und in den "
+       "Werkzeuge für die Arbeit im Rat. Oben stehen die eigenen Gremien. "
+       "Welches Ratsmitglied zum Konto gehört, ist vorausgewählt, wenn der "
+       "Name es sagt, und lässt sich dort ändern. Von jedem Gremium geht es zu seiner Seite und in den "
        "Mehrheitsrechner, der darunter steht.",
        "Die Werkzeuge rechnen mit Daten aus dem Ratsinformationssystem der Stadt.",
        "Der Bereich ist für Konten mit der Rolle Ratsmitglied gedacht.",

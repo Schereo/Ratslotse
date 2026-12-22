@@ -1591,6 +1591,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/users/{user_id}/council-person": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Council Person
+         * @description Which council member an account belongs to, where name and address do
+         *     not say. It only sorts the committees in the tools.
+         */
+        put: operations["set_council_person_api_admin_users__user_id__council_person_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/users/{user_id}/emails": {
         parameters: {
             query?: never;
@@ -7843,7 +7864,7 @@ export interface paths {
         /**
          * Tool Committees
          * @description Every committee with its size and next session — first those of the
-         *     council member this account has chosen.
+         *     council member this account belongs to.
          */
         get: operations["tool_committees_api_tools_committees_get"];
         put?: never;
@@ -9200,6 +9221,16 @@ export interface components {
             n: number;
             /** Users */
             users: number;
+        };
+        /**
+         * AdminCouncilLink
+         * @description The council member an account belongs to.
+         */
+        AdminCouncilLink: {
+            /** Person */
+            person: string | null;
+            /** Recognised */
+            recognised: boolean;
         };
         /** AdminCouncilStats */
         AdminCouncilStats: {
@@ -11378,6 +11409,16 @@ export interface components {
             clients: {
                 [key: string]: number;
             };
+            /**
+             * AdminCouncilLink
+             * @description The council member an account belongs to.
+             */
+            council_link: {
+                /** Person */
+                person: string | null;
+                /** Recognised */
+                recognised: boolean;
+            } | null;
             /** Created At */
             created_at: string | null;
             /** Deep Limit */
@@ -14387,7 +14428,11 @@ export interface components {
             /** Members */
             members: unknown;
         };
-        /** CouncilPersonChoice */
+        /**
+         * CouncilPersonChoice
+         * @description The council member an account belongs to (slug of the person page);
+         *     ``None`` = nobody.
+         */
         CouncilPersonChoice: {
             /** Slug */
             slug?: string | null;
@@ -31205,6 +31250,41 @@ export interface operations {
             };
         };
     };
+    set_council_person_api_admin_users__user_id__council_person_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CouncilPersonChoice"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCouncilLink"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     user_emails_api_admin_users__user_id__emails_get: {
         parameters: {
             query?: {
@@ -40466,4 +40546,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 6b2fe865070dd7dd88aaa91add54e3b90911f0c605fc89242919f50066398525
+// vertrag-sha256: 6d33092b36ad6aa92035030b4a55a19e4efacb783f30a3f47ce5f7caac126306
