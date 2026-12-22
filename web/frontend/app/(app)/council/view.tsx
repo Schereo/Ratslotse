@@ -192,14 +192,20 @@ function DecisionCard({ d, query, rang = 0, suchadresse, onVorschau, gewaehlt = 
         merkeSuchtreffer(suchadresse, e.currentTarget);
       }}
       aria-current={gewaehlt || undefined}
-      className={cn("block rounded-xl", STAFFEL, gewaehlt && "ring-2 ring-primary")} style={staffelStil(rang)}
+      className={cn("block rounded-xl", STAFFEL)} style={staffelStil(rang)}
     >
       {/* Design 22a: drei feste Zonen statt verstreuter Elemente — Statuszeile
           (Ergebnis-Punkt + „Wichtig" zusammen, Chevron rechts; Gremium·Datum·TOP
           als ruhige zweite Zeile) → Titel + 2-Zeilen-Auszug → Fußzeile
           (Abstimmung + Antrag links, Betrag als betonter rechter Anker). Subvote
           bleibt ohne Akzent-Border (RL-102), nur „Teilabstimmung"-Zeile + Tönung. */}
-      <Card className={cn("card-interactive group overflow-hidden p-0", isSub && "bg-muted/30")}>
+      {/* The selection frame sits on the card, not on the link: the card lifts on
+          hover, and a frame around the link would stay behind. */}
+      <Card className={cn(
+        "card-interactive group overflow-hidden p-0",
+        isSub && "bg-muted/30",
+        gewaehlt && "border-primary ring-1 ring-primary hover:border-primary",
+      )}>
         <div className="p-4">
           {/* Zone 1 — Statuszeile */}
           <div className="flex items-start justify-between gap-3">
