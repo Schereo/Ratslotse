@@ -144,6 +144,19 @@ def test_rueckkehr_zaehlt_ohne_konto(tmp_path):
     assert "owner_id" not in spalten, "Die Rückkehr wird bewusst OHNE Konto gezählt."
 
 
+def test_der_abschalt_link_zaehlt_nur_als_summe():
+    """The privacy policy: for an account the kind of mail, "nicht über welchen
+    Link". Only the anonymous sum may know the link."""
+    from kern.store import MAIL_LINKS_EIGENS, Store
+    store = Store(":memory:")
+    for link, sorte in MAIL_LINKS_EIGENS.items():
+        assert mail_anlass(link) == sorte and sorte in MAIL_ANLAESSE
+        store.merke_mail_rueckkehr(link, angemeldet=True)
+        store.merke_mail_rueckkehr(sorte, angemeldet=True)
+        gezaehlt = {r["anlass"]: r["rueckkehr"] for r in store.mail_statistik()["rueckkehr_je_anlass"]}
+        assert gezaehlt == {link: 1, sorte: 1}
+
+
 def test_mailhistorie_blaettert_stabil_auch_bei_gleichem_zeitpunkt(tmp_path):
     """Ältere Mails bleiben erreichbar, ohne andere Konten oder Doppelungen."""
     from kern.store import Store

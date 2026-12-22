@@ -127,7 +127,10 @@ INTRO_MARKE = "rl-bericht-neu"
 def intro(committee: str) -> str:
     """The box on top of an account's first report: what the mail is, why it
     came, where it is switched off."""
-    switch = (f"<a href=\"{digest_email.absolut('/account?zeig=' + notify.N9_SITZUNGSBERICHT)}\" "
+    # A marker of its own (kern.store.MAIL_LINKS_EIGENS): going to the switch
+    # is not a visit the report brought.
+    path = f"/account?von={notify.N9_SITZUNGSBERICHT}_off&zeig={notify.N9_SITZUNGSBERICHT}"
+    switch = (f"<a href=\"{escape(digest_email.absolut(path))}\" "
               f"style='color:#0764a6;text-decoration:underline'>"
               f"„{escape(notify.NOTIFY_LABELS[notify.N9_SITZUNGSBERICHT][0])}“</a>")
     return (
