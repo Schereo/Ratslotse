@@ -590,12 +590,27 @@ Bewertung, aus der die Wirkungsmessung zählt. Daneben liegen die Unterlagen je
 Punkt schon vor dem Aufruf bereit. Während der Sitzung fragt die Seite alle drei
 Sekunden nach.
 
+**Sprecher von Hand.** Wer spricht, liest die Aufnahme aus den Worten der
+Sitzungsleitung (`live_floor.ChairFloor`). Fehlt der Name oder ist er falsch,
+lässt er sich auf der Seite setzen: ein Ratsmitglied, die Sitzungsleitung, ein
+Gast oder niemand. Seite und Aufnahme teilen sich nur die Datenbank: Die Seite
+legt die Änderung in `council_live_speaker_fixes` ab, die Aufnahme übernimmt sie
+mit den nächsten gehörten Worten und schreibt den Stand in `council_live_floor`.
+Die Änderung gilt für den ganzen Redebeitrag, auch für schon geprüfte Aussagen
+daraus; hat die Sitzungsleitung unbemerkt gewechselt, erst ab dem letzten Dank.
+Mit dem nächsten Aufruf zählt wieder, was die Sitzungsleitung sagt. An der
+Sitzung vom 21.12.2026 nachgespielt (`eval/run_live_speakers.py --by-hand 20`):
+Sieben Änderungen heben den Anteil der Redezeit mit richtigem Namen von 92 auf
+98 Prozent, der falsche Name fällt von 1,5 auf 0,3 Prozent.
+
 **Vorbereitung je Punkt.** `council/item_brief.py` stellt für jeden
 öffentlichen Punkt eine Mappe aus vier Quellenkreisen zusammen: die eigenen
 Unterlagen des Punkts (`item`), Nachbarpunkte desselben Fachamts unter
 demselben Oberpunkt (`sibling`), im Text genannte Vorlagen (`referenced`, bis
 zu fünf) und die Vorjahresfassung derselben wiederkehrenden Vorlage
-(`predecessor`). Alle Mappen einer Sitzung entstehen zu Beginn der Aufnahme in
+(`predecessor`). Die Einwohnerfragestunde bekommt zusätzlich die Unterlagen der
+Punkte, nach denen gefragt wird: genannt („zu TOP 15.5“) oder am Betreff der
+eingereichten Frage erkannt, höchstens drei. Alle Mappen einer Sitzung entstehen zu Beginn der Aufnahme in
 unter einer Sekunde im Speicher und werden bei neuen Punkten (etwa
 Dringlichkeitsanträgen) sowie höchstens alle zehn Minuten nachgebaut.
 
@@ -633,14 +648,16 @@ vorgelesene Titel und Mehrheiten, wird nicht geprüft:
 - In der Erkennung fliegen Aussagen ohne wörtliches Zitat im Fenster oder mit
   `complete: false` raus.
 - Jede Belegstelle muss im genannten Dokument stehen (wörtlich, unscharf oder
-  als Tabellenzellen in einer Zeile). Steht sie vollständig in einem anderen
+  als Tabellenzellen in einer Zeile). Silbentrennung und ein Seitenumbruch
+  mitten im Satz zählen nicht als Abweichung. Steht sie vollständig in einem anderen
   Dokument der Mappe, gilt dieses als Quelle, nie aber die
   Vorjahresfassung. Fehlt sie überall, wird das Urteil zu `not_found`
   (`guard="quote"`).
 - Bei numerischen Aussagen prüft ein mechanischer Zahlenabgleich über die
   gefundenen Belegstellen (inklusive Spannen und „über/unter“-Schranken), ob
   die Zahlen tatsächlich passen oder abweichen. Ein `matches`, dessen eigene
-  Notiz „steht dort aber nicht“ sagt, wird zu `not_found` (`note_denies`).
+  Notiz „steht dort aber nicht“ sagt oder sich nur auf das Transkript beruft,
+  wird zu `not_found` (`note_denies`).
 - **Nur eine falsche Zahl ist ein Widerspruch.** Ein `differs` wird zum Hinweis
   (`partly`), wenn die Aussage keine Zahl und kein Jahr trägt (`no_figure`:
   Rechtsansichten, verhörte Namen), wenn die Zahl stimmt und nur etwas drum
@@ -665,8 +682,15 @@ stand nichts in der Mappe, vor allem in der aktuellen Stunde und bei Personalien
 In hundert weiteren Minuten, aus denen die letzten Regeln stammen, blieb ein
 Widerspruch: „über 3,5 Millionen“, in der Vorlage 3.389.100 €. Vom letzten Wort
 eines Fensters bis zum Urteil vergehen im Mittel ein bis zwei Sekunden, in jedem
-zehnten Fenster mehr als zwei bis neun. Dazu kommt die Spracherkennung. In einer
-laufenden Sitzung ist das noch nicht gemessen, deshalb bleibt der Faktencheck
+zehnten Fenster mehr als zwei bis neun. Dazu kommt die Spracherkennung.
+
+Die ganze Sitzung vom 21.12.2026 nachgespielt (18:24 bis zum Ende, 0,75 $): 205
+Aussagen, 61 bestätigt, 29 Hinweise, 114 ohne Fund und ein Widerspruch. Der war
+richtig: „10 Prozent“ statt 10 Cent, sechs Minuten später im Rat selbst
+berichtigt. Zwei der 61 Bestätigungen tragen nicht: eine Wertung, und die Aussage,
+die Beihilfen für das Stadion seien EU-Mittel. Die EU hat sie nur genehmigt.
+
+In einer laufenden Sitzung ist das noch nicht gemessen, deshalb bleibt der Faktencheck
 intern.
 
 **Kostengrenze und Entkopplung.** `ClaimWatch` arbeitet in einem eigenen

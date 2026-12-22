@@ -2,7 +2,7 @@
 Parser, Block-Erkennung, Stand in der Datenbank (Modell gemockt)."""
 from __future__ import annotations
 
-from datetime import datetime, UTC
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from unittest import mock
 
@@ -154,6 +154,40 @@ def test_tracker_writes_state_and_events_per_chunk(tmp_path):
         assert events[1]["speaker"] == "Susanne Drügemöller"
         assert tracker.updates == 1
     finally:
+        store.close()
+
+
+def test_a_shortened_time_mark_is_not_believed():
+    """21.12.2026, minute 143: the model wrote "13:54", and an item called at 20:47
+    stood in the citizens' question hour."""
+    window = "[143:50] Besten Dank.\n[143:54] Dann gehen wir voran, unter Punkt 8.3 haben wir die Bewilligung."
+    assert livetracker.said_at("143:50", "Punkt 8.3", window) == 8630
+    assert livetracker.said_at("13:54", "unter Punkt 8.3 haben wir", window) == 8634
+    assert livetracker.said_at("13:54", "steht nirgends", window) is None
+
+
+def test_a_speaker_set_on_the_page_reaches_the_recording(tmp_path, monkeypatch):
+    """The page and the recorder only share the database: what the page sets is taken
+    over with the next words, shown, and renames what was already said in this speech."""
+    monkeypatch.setenv("FEATURE_FLAGS", "live-faktencheck")
+    store = _store(tmp_path)
+    tracker = None
+    try:
+        start = datetime.now().astimezone() - timedelta(seconds=60)
+        tracker = livetracker.LiveTracker(store, 200, chunk_seconds=15, started_at=start)
+        assert store.live_floor(200)["kind"] == "chair"
+        tracker.on_segment(10.0, 14.0, "Jetzt wäre Frau Drügemöller dran.")
+        assert store.live_floor(200)["speaker"] == "Susanne Drügemöller"
+        turn = tracker.floor.current
+        store.add_speaker_fix(200, "member", "Christoph Baak", datetime.now().astimezone().isoformat(timespec="seconds"))
+        tracker.on_segment(62.0, 64.0, "Der Radweg kostet 3 Millionen Euro.")
+        floor = store.live_floor(200)
+        assert (floor["speaker"], floor["by_hand"]) == ("Christoph Baak", True)
+        assert turn.speaker == "Christoph Baak"
+        assert store.open_speaker_fixes(200, start.isoformat(timespec="seconds")) == []
+    finally:
+        if tracker is not None:
+            tracker.finish()
         store.close()
 
 

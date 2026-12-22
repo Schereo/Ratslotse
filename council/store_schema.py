@@ -538,6 +538,31 @@ CREATE TABLE IF NOT EXISTS council_live_claim_runs (
     finished     INTEGER NOT NULL DEFAULT 0
 );
 
+-- Who has the floor right now, written the moment the recorder hears a change
+-- (council_live_state follows with the next window). One row per session.
+CREATE TABLE IF NOT EXISTS council_live_floor (
+    ksinr        INTEGER PRIMARY KEY,
+    kind         TEXT NOT NULL,              -- member | guest | chair | unknown
+    speaker      TEXT,
+    party        TEXT,
+    since        TEXT NOT NULL,
+    by_hand      INTEGER NOT NULL DEFAULT 0,
+    queue        TEXT NOT NULL DEFAULT '[]', -- names the chair announced as next
+    people       TEXT NOT NULL DEFAULT '[]', -- everybody the recorder can name: [{name, party}]
+    updated_at   TEXT NOT NULL
+);
+
+-- A speaker set by hand on the fact check page, on its way to the recorder.
+CREATE TABLE IF NOT EXISTS council_live_speaker_fixes (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    ksinr        INTEGER NOT NULL,
+    kind         TEXT NOT NULL,
+    name         TEXT,
+    at           TEXT NOT NULL,              -- when it was set
+    taken_at     TEXT                        -- when the recorder took it over
+);
+CREATE INDEX IF NOT EXISTS idx_live_speaker_fixes ON council_live_speaker_fixes(ksinr, taken_at);
+
 -- Fundstück des Tages (RL-U11): je Ausspiel-Tag EIN kuratierter Archiv-Fund
 -- mit 1-Satz-Story — vorab generiert von scripts/generate_fundstuecke.py.
 CREATE TABLE IF NOT EXISTS council_daily_finds (

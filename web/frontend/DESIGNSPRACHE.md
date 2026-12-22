@@ -1501,6 +1501,11 @@ erscheinen nur, wenn man ihren Zähler wählt. Kommt ein Widerspruch dazu, währ
 weiter unten gelesen wird, springt nichts: Eine Marke am unteren Rand führt
 nach oben.
 
+Wer spricht, steht während der Sitzung immer in der Tafel, auch als „Kein Name
+erkannt“. „Ändern“ klappt die Auswahl darunter auf: zuerst wer angekündigt ist
+und wer zuletzt sprach, dann Sitzungsleitung und Gast, dann alle mit Suche. Ein
+Tipp setzt den Namen und schließt; einen Speichern-Knopf gibt es nicht.
+
 ## 8. Anti-Patterns
 
 Keine Lotti-Sprechblase außerhalb der Anstupser-Grenzen (§ 5) und des

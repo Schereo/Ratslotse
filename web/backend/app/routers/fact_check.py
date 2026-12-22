@@ -11,7 +11,7 @@ from datetime import date, datetime, timedelta
 from typing import Any, Literal, cast
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from council import agenda_diff, claim_check, item_brief, live, livetracker
 from council.store import CouncilStore
@@ -21,12 +21,14 @@ from ..antworten import (
     FactCheckClaim,
     FactCheckDocument,
     FactCheckDocuments,
+    FactCheckFloor,
     FactCheckItem,
     FactCheckReview,
     FactCheckRun,
     FactCheckSessions,
     FactCheckSessionRow,
     FactCheckSource,
+    FactCheckSpeakers,
     FactCheckView,
 )
 from ..deps import get_council_store, require_admin
@@ -35,6 +37,10 @@ VERDICTS = ("differs", "partly", "matches", "not_found")
 #: Nothing heard for this long: the recording has probably broken off. Shorter
 #: breaks are part of a session.
 SILENT_AFTER = timedelta(minutes=20)
+#: The recorder takes over a speaker set by hand with the next words it hears.
+#: One nobody took over for this long is not shown any more.
+FIX_SHOWN_FOR = timedelta(minutes=2)
+SUGGESTED_SPEAKERS = 5
 
 
 def _require_flag() -> None:
@@ -48,6 +54,12 @@ router = APIRouter(prefix="/api/admin/fact-check", tags=["admin"],
 
 class ReviewIn(BaseModel):
     review: Literal["ok", "false_alarm"] | None = None
+
+
+class SpeakerIn(BaseModel):
+    """``name`` only with ``member``."""
+    kind: Literal["member", "guest", "chair", "unknown"]
+    name: str | None = Field(default=None, max_length=120)
 
 
 def run_state(run: dict[str, Any] | None, session_date: str, now: datetime,
@@ -72,6 +84,20 @@ def _titles(store: CouncilStore, ksinr: int) -> dict[str, str]:
     return {number: plain.get(item["item_number"]) or agenda_diff.behandlung_teilen(item["title"])[0]
             for item in store.agenda_items(ksinr)
             if (number := livetracker.norm_top(item["item_number"]))}
+
+
+def _floor(store: CouncilStore, ksinr: int, now: datetime) -> FactCheckFloor | None:
+    """Who speaks: what the recorder wrote, or what somebody has set since."""
+    floor = store.live_floor(ksinr)
+    if floor is None:
+        return None
+    fixes = store.open_speaker_fixes(ksinr, (now - FIX_SHOWN_FOR).isoformat(timespec="seconds"))
+    if fixes:
+        fix = fixes[-1]
+        party = next((p["party"] for p in floor["people"] if p["name"] == fix["name"]), None)
+        return {"kind": fix["kind"], "speaker": fix["name"], "party": party, "since": fix["at"], "by_hand": True}
+    return {"kind": floor["kind"], "speaker": floor["speaker"], "party": floor["party"],
+            "since": floor["since"], "by_hand": floor["by_hand"]}
 
 
 def _claim(row: dict[str, Any]) -> FactCheckClaim:
@@ -175,6 +201,7 @@ def view(
         "session_time": session["session_time"],
         "run": run,
         "live": cast("Any", on_air),
+        "floor": _floor(store, ksinr, now) if on_air else None,
         "titles": {n: title for n, title in _titles(store, ksinr).items() if n in wanted},
         "claims": claims,
         "counts": {v: sum(c["verdict"] == v for c in claims) for v in VERDICTS},
@@ -207,6 +234,46 @@ def documents(
                 "missing": list(brief.get("missing") or []),
             })
     return {"ksinr": ksinr, "items": items}
+
+
+@router.get("/{ksinr}/speakers")
+def speakers(
+    ksinr: int,
+    _admin: dict = Depends(require_admin),
+    store: CouncilStore = Depends(get_council_store),
+) -> FactCheckSpeakers:
+    """Who can be set as the speaker: the recorder's own directory, in reading order."""
+    floor = store.live_floor(ksinr) or {"people": [], "queue": [], "speaker": None}
+    people = {p["name"]: {"name": p["name"], "party": p["party"]} for p in floor["people"]}
+    spoke = [e["speaker"] for e in reversed(store.live_events(ksinr)) if e["kind"] == "speaker"]
+    names = [n for n in dict.fromkeys([*floor["queue"], *spoke]) if n in people and n != floor["speaker"]]
+    return {
+        "people": cast("Any", sorted(people.values(), key=lambda p: (str(p["name"]).split()[-1], str(p["name"])))),
+        "suggested": cast("Any", [people[n] for n in names[:SUGGESTED_SPEAKERS]]),
+    }
+
+
+@router.post("/{ksinr}/speaker")
+def set_speaker(
+    ksinr: int,
+    body: SpeakerIn,
+    _admin: dict = Depends(require_admin),
+    store: CouncilStore = Depends(get_council_store),
+) -> FactCheckFloor:
+    """Say who has the floor right now. The recorder takes it over with the next words
+    it hears and corrects the claims of this speech; the next call of the chair counts again."""
+    now = datetime.now().astimezone()
+    session = store.get_session(ksinr)
+    floor = store.live_floor(ksinr)
+    if session is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Sitzung nicht gefunden.")
+    if floor is None or run_state(store.live_claim_run(ksinr), session["session_date"], now) != "running":
+        raise HTTPException(status.HTTP_409_CONFLICT, "Die Sitzung läuft gerade nicht.")
+    name = body.name if body.kind == "member" else None
+    if body.kind == "member" and not any(p["name"] == name for p in floor["people"]):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Diese Person steht nicht im Verzeichnis.")
+    store.add_speaker_fix(ksinr, body.kind, name, now.isoformat(timespec="seconds"))
+    return cast("FactCheckFloor", _floor(store, ksinr, now))
 
 
 @router.post("/claims/{claim_id}/review")

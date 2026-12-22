@@ -122,6 +122,8 @@ _ABOUT_THE_LAW_RE = re.compile(
 _NOTE_DENIES_RE = re.compile(
     r"\baber (?:nicht|kein\w*)\b|\bnicht (?:ausdrücklich )?(?:bestätigt|belegt|genannt|erwähnt)\b", re.IGNORECASE,
 )
+#: "The transcript says so" confirms nothing: on 21.12.2026 a birthday was "confirmed" that way.
+_NOTE_CITES_SPEECH_RE = re.compile(r"\bTranskript|\bkeine (?:wörtliche )?Bestätigung\b", re.IGNORECASE)
 
 
 def _format_euro_from_cent(raw_num: str) -> str:
@@ -450,12 +452,29 @@ def register_hits(statement: str, brief: dict[str, Any]) -> list[dict[str, Any]]
     return hits[:REGISTER_HITS_MAX]
 
 
+#: Footer, letterhead and page number between the halves of a sentence.
+PAGE_BREAK_CHARS = 600
+#: Only sentences: what is shorter is mostly a table row, and there every cell counts.
+PAGE_BREAK_MIN_CHARS = 60
+_DIVIDED_WORD_RE = re.compile(r"(?<=[A-Za-zÄÖÜäöüß])(-\s+)(?=([A-Za-zÄÖÜäöüß]))")
+
+
 def _norm_with_map(text: str) -> tuple[str, list[int]]:
-    """Lowercase and collapse whitespace runs (incl. tabs/newlines) to single spaces, tracking original indices."""
+    """Lowercase and collapse whitespace runs (incl. tabs/newlines) to single spaces, tracking original indices.
+
+    A word divided at the end of a line is one word again: the PDF has "ver- traglich"
+    and "EU- Beihilfe", the checker quotes "vertraglich" and "EU-Beihilfe". That alone
+    dropped the 18.96 million of the stadium from the results on 21.12.2026.
+    """
     chars: list[str] = []
     positions: list[int] = []
     in_space = True  # skip leading whitespace
-    for idx, ch in enumerate(text or ""):
+    text = text or ""
+    skip = {i for m in _DIVIDED_WORD_RE.finditer(text)
+            for i in range(m.start() + (not m.group(2).islower()), m.end(1))}
+    for idx, ch in enumerate(text):
+        if idx in skip:
+            continue
         if ch.isspace():
             if not in_space:
                 chars.append(" ")
@@ -532,6 +551,12 @@ def _find_cells_in_doc(fragment: str, doc_text: str) -> int | None:
     return None
 
 
+def _words_at(words: str, hay: str, start: int, end: int) -> int | None:
+    """Where ``words`` stand in this stretch as whole words ("5,40" is not in "15,40")."""
+    m = re.compile(rf"(?<![\w.,]){re.escape(words)}(?![\w]|[.,]\d)").search(hay, start, end)
+    return m.start() if m else None
+
+
 def _find_quote(
     quote: str,
     doc_text: str,
@@ -553,6 +578,15 @@ def _find_quote(
     )
     if match.size >= threshold * len(needle):
         return hay_map[match.a]
+    # A sentence across a page break: the footer and the page number stand between its
+    # halves. Both have to be there word for word, in order and close together.
+    if len(needle) >= PAGE_BREAK_MIN_CHARS:
+        head, tail = needle[:match.b].strip(), needle[match.b + match.size:].strip()
+        end = match.a + match.size
+        before = _words_at(head, hay, max(0, match.a - PAGE_BREAK_CHARS), match.a) if head else match.a
+        after = _words_at(tail, hay, end, end + PAGE_BREAK_CHARS) if tail else end
+        if before is not None and after is not None:
+            return hay_map[before]
     return _find_cells_in_doc(quote, doc_text)
 
 
@@ -833,7 +867,7 @@ def apply_guards(claim: dict[str, Any], answer: dict[str, Any], brief: dict[str,
     if verdict == "matches":
         if numeric and not numbers_confirmed(statement, "", quote_nums=quote_nums):
             return rejected("numbers_missing")
-        if _NOTE_DENIES_RE.search(note):
+        if _NOTE_DENIES_RE.search(note) or (_NOTE_CITES_SPEECH_RE.search(note) and not reqs):
             return rejected("note_denies")
     elif verdict == "partly":
         if numeric and not any(_req_satisfied(r, quote_nums) or _req_derived(r, quote_nums) for r in reqs):
