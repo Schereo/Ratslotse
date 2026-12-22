@@ -41,7 +41,7 @@ import re
 import time
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 from council import mcp_tools, research_agent, ris
@@ -57,10 +57,24 @@ _log = logging.getLogger(__name__)
 MAX_ROUNDS = 5
 MAX_CALLS = 8
 #: Seconds after which no further tool call is offered: someone is waiting.
-LOOKUP_S = 40.0
+#: On the server half of the answers with look-ups need about 6 s and nine in
+#: ten 12 s (22.12.2026); this only cuts the stragglers.
+LOOKUP_S = 15.0
 #: Characters of one tool result the model gets to read.
 RESULT_MAX = 6000
 READ_MAX = 9000
+#: What a search hands over in full along with its list, so that the model
+#: does not need another round to read what it reads anyway. In the runs of
+#: 22.12.2026 two of three press searches and four of ten template searches
+#: were followed by reading.
+PRESS_READ = 2
+#: Characters of a press release. The 600 of the deep research ended before
+#: the figures, and the model read the same release twice.
+PRESS_TEXT = 2400
+#: How long after a session its press release comes.
+REPORT_DAYS = 14
+DECISION_READ = 1200
+TEMPLATE_READ = 1500
 #: Characters held back per round before they count as the answer. A remark
 #: before a tool call ("Ich sehe im Haushalt nach.") is shorter and never shows.
 HOLD = 160
@@ -89,9 +103,9 @@ Du hast Werkzeuge, mit denen du im Ratsarchiv und im Haushalt nachsehen kannst. 
    - Listen und Aufzählungen („welche …“, „was hat … bisher …“, „alle …“): Suche mit zwei verschiedenen Formulierungen, die Liste oben ist selten vollständig.
    - Geld im Haushalt (Personal, Zuschüsse, Schulden, Zinsen, Steuern, Gebühren): Sieh im jüngsten Haushaltsentwurf nach, nicht nur im letzten Jahresabschluss — `budget_document` mit `kind="preface_figures"` (Eckdaten des Vorberichts über die Jahre) und `budget_search`.
    - Was gerade ansteht oder sich ändern soll (Preise und Gebühren ab dem nächsten Jahr, Kürzungen, Anträge der Fraktionen, neue Vorhaben): `search_open_templates` — was in den letzten Wochen beraten wurde, steht noch in keinem Beschluss oben.
-   - Der aktuelle Stand eines Vorhabens: die jüngsten Pressemitteilungen (`search_press`, dann `read_press`) und `follow_matter`.
+   - Der aktuelle Stand eines Vorhabens: die jüngsten Pressemitteilungen (`search_press`) und `follow_matter`.
    - Wer in welchem Gremium sitzt: `committee_seats`.
-{attachments}4. Höchstens {max_calls} Aufrufe. Mehrere unabhängige Aufrufe in einer Runde sind erlaubt.
+{attachments}4. Höchstens {max_calls} Aufrufe. Auf jede Runde wartet ein Mensch: Rufe alles, was du voraussichtlich brauchst, zusammen in EINER Runde auf, nicht nacheinander. Die Suchen liefern ihre besten Treffer gleich zum Lesen mit; lies danach nur, was noch fehlt.
 5. Schreibe dann die Antwort nach allen Regeln oben, in derselben Form und Länge wie ohne Werkzeuge. In die Antwort kommt nur, was in den Unterlagen oben oder im Ergebnis eines Werkzeugs steht — nie dein eigenes Wissen, auch wenn du die Antwort kennst. Nimm vom Nachgeschlagenen nur auf, was die FRAGE beantwortet; was die Unterlagen oben schon beantworten, bleibt der Kern. Ändert sich ein Preis, eine Gebühr oder eine Regel, nenne bisher, künftig und ab wann. Findest du trotz Suche nichts zur Sache, sage genau das in einem Satz und zähle keine verwandten Treffer auf.
 6. Was du nachgeschlagen hast, belegst du mit dem Marker aus dem Ergebnis des Werkzeugs: Beschlüsse mit [Zahl]; Vorlagen ohne Beschluss, Anlagen, Haushaltsunterlagen und Gremienseiten mit ihrem [A1], [A2] …. Eine Pressemitteilung nennst du im Satz mit ihrem Datum, ohne Klammern und ohne Link. Kennungen von Anlagen, Wortbeiträgen und Meldungen schreibst du nie in die Antwort. Schreibe nicht, dass oder wie du gesucht hast.
 """
@@ -305,6 +319,8 @@ class Tools(research_agent.Tools):
                 self._marks[("template", str(v["template_number"]))] = int(v["nr"])
         self._next = max([0, *(int(x.get("nr") or 0) for x in [*(attachments or []), *(templates or [])])]) + 1
         self._open: dict[str, dict] | None = None
+        #: Press releases of the days after a session, per session day.
+        self._reports: dict[date, list[dict]] = {}
         #: Marker number → attachment, for a model that names the marker
         #: where the tool wants the document number.
         self._documents: dict[int, int] = {
@@ -334,6 +350,68 @@ class Tools(research_agent.Tools):
             "url": ris.template_url(int(v["kvonr"])) if v.get("kvonr") else None,
             "template_number": nr, "template_title": None,
             "citation": f"{where} — noch ohne Protokoll" if where else "Vorlage, noch ohne Beschluss"})
+
+    # ---- searches that hand over their best hit -------------------------------
+
+    def search_decisions(self, question: str = "", terms: str = "", **_: Any) -> tuple[str, str]:
+        from council import qa
+
+        known = len(self.pool.candidates)
+        text, line = super().search_decisions(question=question, terms=terms)
+        best = next(iter(self.pool.candidates[known:]), None)
+        if best is None:
+            return text, line
+        parts = [" ".join(maskieren(best.get("official_text") or "").split())[:DECISION_READ]]
+        nr = str(best.get("template_number") or "").strip()
+        full = maskieren(self.store.vorlage_texts_for([nr]).get(nr)) if nr else ""
+        if full:
+            passage = qa.fundstelle(full, question or self.question, terms,
+                                    breite=TEMPLATE_READ, saetze=8) or full[:TEMPLATE_READ]
+            parts.append(f"Aus der Vorlage {nr}: {passage}")
+        body = "\n".join(p for p in parts if p)
+        return (f"{text}\n\nDER BESTE TREFFER [{best['id']}] IM WORTLAUT:\n{body}" if body else text), line
+
+    def search_press(self, question: str = "", terms: str = "", **_: Any) -> tuple[str, str]:
+        self.press_listed = []
+        text, line = super().search_press(question=question, terms=terms)
+        # What is read becomes a source, so only a title that carries the
+        # search words counts. The cross-encoder alone let a bottle bank
+        # through for "Drogenkonsumraum".
+        stems = _stems(terms or question)
+        best = [p["id"] for p in self.press_listed if _names_it(stems, str(p.get("title") or ""))]
+        if not best:
+            return text, line
+        return f"{text}\n\nDAVON SCHON {self.read_press(best[:PRESS_READ])[0]}", line
+
+    def read_press(self, press_ids: Any = None, **_: Any) -> tuple[str, str]:
+        """Like the research's, with more of each text."""
+        text, line = super().read_press(press_ids)
+        ids = [int(i) for i in (press_ids if isinstance(press_ids, list) else [])
+               if str(i).isdigit()][:4]
+        rows = self.store.presse_full_by_ids(ids)
+        if not rows:
+            return text, line
+        return "GELESEN (alle stehen jetzt im Material):\n" + "\n".join(
+            self._press_text(p, min(PRESS_TEXT, 8000 // len(rows))) for p in rows), line
+
+    @staticmethod
+    def _press_text(p: dict, limit: int) -> str:
+        return (f"{research_agent.press_line(p)} — "
+                f"{research_agent._one_line(maskieren(p.get('text')), limit)}")  # noqa: SLF001
+
+    def _report_after(self, v: dict) -> dict | None:
+        """The press release about an item in the days after its session:
+        two different nouns of the item's title in the release's title."""
+        day = date.fromisoformat(str(v["session_date"])[:10])
+        if day not in self._reports:
+            self._reports[day] = [
+                p for p in self.store.presse_between(
+                    day.isoformat(), (day + timedelta(days=REPORT_DAYS)).isoformat())
+                if not _AGENDA_NOTICE.search(str(p.get("title") or ""))]
+        stems = _stems(" ".join(re.findall(r"\b[A-ZÄÖÜ][\wäöüß-]{3,}", str(v.get("title") or ""))))
+        best = max(((len(_shared(stems, str(p.get("title") or ""))), p) for p in self._reports[day]),
+                   key=lambda h: h[0], default=(0, None))
+        return best[1] if best[0] >= 2 else None
 
     # ---- decisions ----------------------------------------------------------
 
@@ -378,8 +456,16 @@ class Tools(research_agent.Tools):
             if livetracker.norm_top(r.get("item_number")) == item:
                 return (f"ERGEBNIS laut Übertragung der Sitzung: {qa.video_outcome_text(r)} "
                         "(vorläufig, das Protokoll fehlt noch)")
-        return ("Sitzung war schon, das Protokoll fehlt noch: Das Ergebnis kann in einer "
-                "Pressemitteilung stehen (`search_press`), sonst ist es offen")
+        # Looked up here: told that a press release may know it, the model
+        # spent two rounds on finding none.
+        report = self._report_after(v)
+        if report:
+            research_agent._add(self.pool, "press", [report], self.pool.press)  # noqa: SLF001
+            return ("Sitzung war schon, das Protokoll fehlt noch. Die Pressemitteilung danach: "
+                    + self._press_text(report, 900))
+        return ("Sitzung war schon, Protokoll und Pressemitteilung dazu fehlen noch: Ob und wie "
+                "entschieden wurde, steht noch nicht in den Unterlagen — schreibe nicht, es sei "
+                "noch nicht beschlossen")
 
     def search_open_templates(self, question: str = "", terms: str = "", **_: Any) -> tuple[str, str]:
         from council import qa, vorlagen
@@ -394,15 +480,18 @@ class Tools(research_agent.Tools):
         for i, nr in enumerate(ranked):
             v = rows[nr]
             plain = vorlagen.excerpt(maskieren(texts.get(nr)), None)
+            # The first one follows in full below the list.
             passage = qa.fundstelle(plain, question or self.question, terms,
-                                    breite=1100 if i < 2 else 420, saetze=6 if i < 2 else 2)
+                                    breite=1100 if i == 1 else 420, saetze=6 if i == 1 else 2)
             lines.append(f"[A{self._mark_template(v)}] Vorlage {nr} · {v.get('committee') or '?'}, "
                          f"Sitzung am {research_agent._de(v.get('session_date'))} · "  # noqa: SLF001
                          f"{v.get('kind') or 'Vorlage'} · {' '.join(str(v.get('title') or '').split())[:200]}"
                          f"\n  STAND: {self._outcome(v)}\n  {passage or plain[:350]}")
         self.direct = True
+        best = self._template_json(ranked[0], f"{question or self.question} {terms}")
         return ("NEUE VORLAGEN, ZU DENEN DAS PROTOKOLL FEHLT (was über das Ergebnis bekannt ist, sagt "
-                "STAND; ganz lesen mit `read_template`):\n" + "\n".join(lines),
+                "STAND; weitere ganz lesen mit `read_template`):\n" + "\n".join(lines)
+                + (f"\n\nDIE ERSTE, VORLAGE {ranked[0]}, IST SCHON GANZ GELESEN:\n{best}" if best else ""),
                 f"{research_agent._plural(len(ranked), 'Vorlage', 'Vorlagen')}: "  # noqa: SLF001
                 + " · ".join(trail._short(str(rows[nr].get("title") or "")) for nr in ranked[:2]))  # noqa: SLF001
 
@@ -596,6 +685,32 @@ class Tools(research_agent.Tools):
         return self._budget("budget_document", args)
 
 
+#: "Am Montag, 21. Dezember, tagt der Rat" — announces, decides nothing.
+_AGENDA_NOTICE = re.compile(r"\btagt (?:der|die|das)\b")
+
+
+def _stems(text: str) -> set[str]:
+    """The content words of a search or a title, folded and shortened."""
+    from council import qa
+
+    return {qa._wortstamm_kurz(w) for w in qa._frage_woerter_aktuell(text, set())[0]}  # noqa: SLF001
+
+
+def _shared(stems: set[str], title: str) -> set[str]:
+    """The ``stems`` a title carries."""
+    from council import qa
+
+    folded = qa._falte(title)  # noqa: SLF001
+    return {s for s in stems if s in folded}
+
+
+def _names_it(stems: set[str], title: str) -> bool:
+    """Is this title about the search? Two of its words, or one long
+    compound: "Parkgebühren" says as much as "Gelber Sack"."""
+    shared = _shared(stems, title)
+    return len(shared) >= 2 or any(len(s) >= 11 for s in shared)
+
+
 def newest_first(passages: list[dict], question: str) -> list[dict]:
     """The passages for the model: the newest documents that fit nearly as
     well as the best, then the best of the rest — newest template first.
@@ -782,7 +897,10 @@ def _run(tools: Tools, call: dict, names: set[str], done: set[str],
         _log.warning("qa_agent: %s failed", name, exc_info=True)
         text, line = "Das Werkzeug ist gescheitert.", "nicht gelungen"
     yield Step(trail.result("search", line))
-    return defuse(text)[0][:RESULT_MAX if name in _FROM_RESEARCH else READ_MAX]
+    # These two carry a list and what was read from it.
+    room = {"search_open_templates": RESULT_MAX + READ_MAX, "search_press": READ_MAX,
+            "read_press": READ_MAX}.get(name, RESULT_MAX if name in _FROM_RESEARCH else READ_MAX)
+    return defuse(text)[0][:room]
 
 
 def _before_answer(pool: research_agent.Pool, before: dict[str, list[int]],

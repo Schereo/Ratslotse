@@ -324,6 +324,8 @@ class Tools:
             from council import embeddings as emb_mod
             emb = emb_mod
         self.emb = emb
+        #: The rows the last press search listed, newest first.
+        self.press_listed: list[dict] = []
 
     def search_decisions(self, question: str = "", terms: str = "", **_: Any) -> tuple[str, str]:
         hits = self.emb.hybrid_search(self.store, question or self.question, terms or question,
@@ -413,7 +415,7 @@ class Tools:
         have = {p["id"] for p in self.pool.press}
         rows = [p for p in self.store.presse_by_ids(list(dict.fromkeys(ids))) if p["id"] not in have]
         rows.sort(key=lambda p: str(p.get("date") or ""), reverse=True)
-        rows = rows[:14]
+        rows = self.press_listed = rows[:14]
         if not rows:
             return ("Keine weiteren Pressemitteilungen dazu.", "nichts Neues gefunden")
         # Nur die Liste: Zu großen Themen gibt es Dutzende Meldungen, und
