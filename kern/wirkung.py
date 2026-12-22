@@ -268,6 +268,20 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ),
     ),
     Messung(
+        key="parteien-seite",
+        titel="Parteien-Seite: der Rat von heute",
+        frage=("Zeigt die neue Parteien-Seite etwas, wofür Leute wiederkommen: wer was "
+               "beantragt und worin sich die Programme unterscheiden?"),
+        ziel=("Mindestens zehn Konten öffnen die Seite in 30 Tagen (vorher 4 von 36 aktiven, "
+              "22.12.2026), und mindestens die Hälfte klappt eine Fraktion oder eine "
+              "Streitfrage auf."),
+        pruefen_am="2027-03-01",
+        trichter=(
+            Trichter("Anträge", ("analysis", "faction_opened")),
+            Trichter("Wahlprogramme", ("analysis", "programme_dispute_opened")),
+        ),
+    ),
+    Messung(
         key="themen-fragen",
         titel="Frag den Rat: Fragen zu den eigenen Themen",
         frage=("Fragen Konten mit eigenen Themen eher etwas, wenn die leere "

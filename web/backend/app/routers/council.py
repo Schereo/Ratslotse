@@ -62,7 +62,7 @@ from kern.traffic import is_automated
 
 from .. import deepresearch, response_cache
 from ..config import get_settings
-from ..antworten import (CommitteeProfile, PersonContacts, PersonStatementAnswer, SitemapPeople, DecisionFeed, FeedDecision, MemberDirectory, DirectoryPerson, DirectoryOfficial, ArchiveIndex, ArchiveSessions, PublicSearch, PublicSearchDecision, PublicSearchTopic, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
+from ..antworten import (CommitteeProfile, PersonContacts, PersonStatementAnswer, SitemapPeople, DecisionFeed, FeedDecision, MemberDirectory, DirectoryPerson, DirectoryOfficial, ArchiveIndex, ArchiveSessions, PublicSearch, PublicSearchDecision, PublicSearchTopic, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, FactionOverview, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
                          BudgetBalanceSheet, BudgetComparison, BudgetDataState, BudgetDebt, BudgetLiquidity, BudgetLoans,
                          BudgetDispute, BudgetDocuments, BudgetExecution, BudgetGrants, GrantRow, GrantTotal, BudgetGrantsReceived, BudgetFederalComparison, BudgetDebtComparison, CityDebt, CityDebtYear, FederalCity, FederalGroup, FederalIndicator, FederalStats, FederalYear, GrantReceivedList, GrantReceivedRow, GrantReceivedTotal, GrantTemplate, BudgetSourceStats, Provenance,
                          BudgetNote, BudgetNotes, BudgetPrefaceFigures, PrefaceFigure, PrefacePlan, BudgetMeasure, BudgetMeasureReport, BudgetMeasures,
@@ -99,7 +99,7 @@ from ..antworten import (CommitteeProfile, PersonContacts, PersonStatementAnswer
 from ..clients import client_kind
 from ..election import answer_context as election_answer
 from ..election import elected as elected_mod
-from .. import committee_page, fehlersammler, person_preview
+from .. import committee_page, faction_overview, fehlersammler, person_preview
 from ..deps import (get_cities_store, get_council_store, get_store, kein_fremder_aufruf,
                     optional_user, require_active, require_admin)
 from ..ratelimit import (
@@ -4744,11 +4744,23 @@ def unfollow_vorlage(
 def analysis(request: Request, user: dict = Depends(require_active),
              store: CouncilStore = Depends(get_council_store),
              ratslotse: Store = Depends(get_store)) -> Response:
-    """Party behaviour: topic heatmap, success rates, contention, alliances —
+    """For the iOS app only; the web page reads ``/factions`` since 12/2026.
+    Party behaviour: topic heatmap, success rates, contention, alliances —
     plus Erfolgsquoten der eingereichten Fraktions-Anträge (aus den Anlagen)."""
     ratslotse.record_activity(user["id"], "analysis", client_kind(request))  # Admin-Statistik (20a)
     return response_cache.cached_json("council.analysis", [store], AnalysisData,
                                       lambda: _analysis(store))
+
+
+@router.get("/factions", response_model=FactionOverview)
+def factions(request: Request, user: dict = Depends(require_active),
+             store: CouncilStore = Depends(get_council_store),
+             ratslotse: Store = Depends(get_store)) -> Response:
+    """The council faction by faction: seats, motions, where the programmes
+    disagree, amendments of the last term (``app/faction_overview.py``)."""
+    ratslotse.record_activity(user["id"], "analysis", client_kind(request))
+    return response_cache.cached_json("council.factions", [store], FactionOverview,
+                                      lambda: faction_overview.build(store))
 
 
 def _party_analysis(store: CouncilStore) -> dict:

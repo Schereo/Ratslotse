@@ -428,6 +428,10 @@ UI_EVENTS: dict[str, str] = {
     # Start questions about the own topics on the empty question page (impact
     # measurement `themen-fragen`): shown once per visit, taken per tap.
     "topic_question_shown": "topic_question_shown",
+    # The page "Parteien" (impact measurement `parteien-seite`): once per visit
+    # each — a faction's row opened, a passage of a programme opened.
+    "faction_opened": "faction_opened",
+    "programme_dispute_opened": "programme_dispute_opened",
     "topic_question_taken": "topic_question_taken",
     # The list "Mehr dazu" under an answer (impact measurement
     # `antwort-aufgeraeumt`): shown once per answer, and which block was opened.

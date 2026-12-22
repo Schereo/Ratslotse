@@ -189,7 +189,7 @@ def majority(votes: int) -> int:
     return votes // 2 + 1
 
 
-def _short(name: str) -> str:
+def short_committee(name: str) -> str:
     """„Ausschuss für Stadtplanung und Bauen“ → „Stadtplanung und Bauen“."""
     return name.removeprefix("Ausschuss für ")
 
@@ -382,7 +382,7 @@ def _overview(bodies: list[_Body], resolved: dict[str, _Resolved], include: list
         need = majority(r.votes)
         picked = sum(x.seats for x in r.blocks if x.faction.key in incl)
         max_seats = sum(x.seats for x in r.blocks if x.faction.key in keys and x.faction.key not in excl)
-        out.append({"key": b.key, "short": _short(b.name), "kind": b.kind, "votes": r.votes,
+        out.append({"key": b.key, "short": short_committee(b.name), "kind": b.kind, "votes": r.votes,
                     "majority": need, "seats": picked, "has_majority": picked >= need,
                     "missing": max(0, need - picked), "possible": max_seats >= need,
                     "reachable": r.selectable >= need})
@@ -409,7 +409,7 @@ def calculate(seats: list[dict], body_key: str | None, include: list[str],
 
     resolved = {b.key: _resolve(b, council_seats) for b in bodies}
     options: list[MajorityBodyOption] = [
-        {"key": b.key, "name": b.name, "short": _short(b.name), "kind": b.kind,
+        {"key": b.key, "name": b.name, "short": short_committee(b.name), "kind": b.kind,
          "votes": resolved[b.key].votes}
         for b in bodies]
     now = resolved[body.key]
@@ -471,7 +471,7 @@ def calculate(seats: list[dict], body_key: str | None, include: list[str],
         partners.sort(key=lambda p: not p["completes"])
 
     out_body: MajorityBody = {
-        "key": body.key, "name": body.name, "short": _short(body.name), "kind": body.kind,
+        "key": body.key, "name": body.name, "short": short_committee(body.name), "kind": body.kind,
         "votes": votes, "majority": need, "notes": now.notes,
         "reachable": now.selectable >= need,
         "source_url": RIS_GREMIUM.format(kgrnr=body.kgrnr) if body.kgrnr else RIS_GREMIEN,

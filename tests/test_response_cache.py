@@ -445,6 +445,7 @@ GEPUFFERT = [
     ("/api/council/person/niemand-da", None),
     ("/api/council/people-directory", None),
     ("/api/council/analysis", "leserin"),
+    ("/api/council/factions", "leserin"),
     ("/api/council/parties", "leserin"),
     ("/api/council/finance", "leserin"),
     ("/api/council/budget/documents", "ratsfrau"),

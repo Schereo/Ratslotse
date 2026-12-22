@@ -6,6 +6,7 @@ Store-Modul). Plan: ``docs/plan-akte.md``.
 """
 from __future__ import annotations
 
+import json
 import re
 
 from council.store_basis import StoreBasis
@@ -555,6 +556,63 @@ class AktenMixin(StoreBasis):
                 "item_number": str(item_number).strip() if item_number else None,
             }
         return out
+
+    # --- Motions of the factions (council/faction_motions.py) -------------
+
+    def motion_agenda(self, day_from: str, day_to: str) -> list[dict]:
+        """Public agenda items whose title may name a mover and a day, with
+        their matter; sessions within the window, oldest first."""
+        return [dict(r) for r in self._conn.execute(
+            "SELECT a.ksinr, a.item_number, a.title, substr(s.session_date, 1, 10) AS session_date, "
+            "       s.committee, i.matter_id "
+            "FROM council_agenda_items a JOIN council_sessions s ON s.ksinr = a.ksinr "
+            "LEFT JOIN council_matter_items i ON i.item_type = 'agenda_item' AND i.item_id = a.id "
+            "WHERE a.is_public = 1 AND a.title LIKE '%vom %' "
+            "  AND substr(s.session_date, 1, 10) BETWEEN ? AND ? "
+            "ORDER BY s.session_date, a.id", (day_from, day_to))]
+
+    def recorded_outcomes(self, ksinrs: list[int]) -> tuple[list[dict], list[dict]]:
+        """How the items of these sessions ended: ``(minutes, video)``."""
+        ph = ",".join("?" * len(ksinrs))
+        minutes = self._conn.execute(
+            f"SELECT ksinr, item_number, outcome FROM council_decisions "
+            f"WHERE kind = 'decision' AND item_number IS NOT NULL AND ksinr IN ({ph})", ksinrs)
+        video = self._conn.execute(
+            f"SELECT ksinr, item_number, outcome FROM council_video_results WHERE ksinr IN ({ph})",
+            ksinrs)
+        return [dict(r) for r in minutes], [dict(r) for r in video]
+
+    def matter_fields(self, matter_ids: list[int]) -> dict[int, str]:
+        """The policy field each matter's decisions carry most often."""
+        out: dict[int, str] = {}
+        for start in range(0, len(matter_ids), 500):
+            part = matter_ids[start:start + 500]
+            for r in self._conn.execute(
+                    f"SELECT i.matter_id, d.policy_field, COUNT(*) AS n FROM council_matter_items i "
+                    f"JOIN council_decisions d ON d.id = i.item_id "
+                    f"WHERE i.item_type = 'decision' AND d.policy_field IS NOT NULL "
+                    f"  AND i.matter_id IN ({','.join('?' * len(part))}) "
+                    f"GROUP BY i.matter_id, d.policy_field ORDER BY n DESC, d.policy_field", part):
+                out.setdefault(r["matter_id"], r["policy_field"])
+        return out
+
+    def council_amendments(self, day_from: str, day_to: str) -> list[dict]:
+        """Votes the council itself took on amendments that name a mover."""
+        rows = self._conn.execute(
+            "SELECT d.ksinr, d.parent_item, d.title, d.outcome, d.factions FROM council_decisions d "
+            "JOIN council_sessions s ON s.ksinr = d.ksinr "
+            "WHERE d.kind = 'subvote' AND s.committee = 'Rat' "
+            "  AND substr(s.session_date, 1, 10) BETWEEN ? AND ? "
+            "  AND COALESCE(d.factions, '[]') <> '[]' ORDER BY d.id", (day_from, day_to))
+        return [{**dict(r), "factions": json.loads(r["factions"])} for r in rows]
+
+    def council_labels(self, day_from: str, day_to: str) -> list[tuple[str, str | None, str]]:
+        """``(name, label, day)`` of the members present in the council's sessions."""
+        return [(r["name"], r["party"], r["session_date"]) for r in self._conn.execute(
+            "SELECT a.name, a.party, s.session_date FROM council_attendance a "
+            "JOIN council_sessions s ON s.ksinr = a.ksinr "
+            "WHERE s.committee = 'Rat' AND a.role IN ('member', 'chair') "
+            "  AND substr(s.session_date, 1, 10) BETWEEN ? AND ?", (day_from, day_to))]
 
     def upcoming_matter_agenda(self, matter_ids: list[int], from_date: str) -> list[dict]:
         """Public agenda points of sessions on or after ``from_date`` that

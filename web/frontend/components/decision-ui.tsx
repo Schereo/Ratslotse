@@ -353,7 +353,7 @@ const PARTY_BRAND: Record<string, { bg: string; fg: string }> = {
 // („FDP/Volt" → beide) — dieses Single-Mapping dient Personen/Badges.
 const PARTY_NORM: [string, string][] = [
   ["grün", "Grüne"], ["bsw", "BSW"], ["linke", "Die Linke"], ["piraten", "Piraten"],
-  ["für oldenburg", "Für Oldenburg"],
+  ["für oldenburg", "Für Oldenburg"], ["zukunft oldenburg", "Zukunft Oldenburg"],
   ["ibo", "IBO/LiVe"], ["spd", "SPD"], ["cdu", "CDU"], ["afd", "AfD"], ["fdp", "FDP"], ["volt", "Volt"],
 ];
 

@@ -27,6 +27,7 @@ Alle Skripte lösen ihre Pfade relativ zum eigenen Ort auf und laufen von übera
 | `positionen/<slug>.json` | Position zu jeder der 44 Thesen mit Belegzitat und Seitenzahl |
 | `thesen.json` | Thesenkatalog mit Themenzuordnung und lokalem Kontext |
 | `wahl-fakten.json` | Wahltermin, Sitze, Wahlrecht, Wahlvorschläge, OB-Kandidaturen, Bürgerentscheid |
+| `streitfragen.json` | Worin sich die Programme widersprechen, mit Zitat und Seite — von Hand gelesen, für Analyse → Parteien |
 | `parteien-meta.json` | Farben je Liste (nur Datenmarken, hell/dunkel geprüft) |
 | `data.json` | Alles gebündelt plus berechnete Paarähnlichkeiten — **die Schnittstelle für eine Integration** |
 

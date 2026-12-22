@@ -43,6 +43,10 @@ _RULES: list[tuple[tuple[str, ...], str]] = [
     (("linke",), "Die Linke"),               # joint group + solo Linke (→ BSW 2024)
     (("piraten",), "Piraten"),               # Piraten after the Linke split
     (("für oldenburg",), "Für Oldenburg"),   # new group (2024)
+    # Group of three single seats since 11/2026. Without the rule its motions
+    # counted for nobody — in the first weeks of the new council it had moved
+    # more than any other faction (22.12.2026).
+    (("zukunft oldenburg",), "Zukunft Oldenburg"),
     (("ibo", "live"), "IBO/LiVe"),
     (("afd",), "AfD"),
     (("spd",), "SPD"),
@@ -64,7 +68,7 @@ AUFLOESBARE_GRUPPEN = frozenset({"FDP/Volt", "Die Linke/Piraten"})
 # Display order (current / most active first), then historical.
 CANONICAL_ORDER = [
     "Grüne", "SPD", "CDU", "BSW", "FDP", "Für Oldenburg", "Volt", "AfD",
-    "Die Linke", "Piraten", "IBO/LiVe",
+    "Die Linke", "Zukunft Oldenburg", "Piraten", "IBO/LiVe",
 ]
 
 
@@ -110,6 +114,8 @@ _GROUPS: list[tuple[tuple[str, ...], str, tuple[str, ...]]] = [
     (("linke", "piraten"), "Die Linke/Piraten", ("Die Linke", "Piraten")),
     (("für oldenburg",), "Für Oldenburg", ("parteilos", "Piraten")),  # Finke (parteilos) + Sander (Piraten)
     (("ibo", "live"), "IBO/LiVe", ("IBO", "LiVe")),
+    # Since 11/2026: Wilkens (Bürger Bündnis), Butzin (Echt Oldenburg), Wittfoot (Piraten).
+    (("zukunft oldenburg",), "Zukunft Oldenburg", ("Bürger Bündnis", "Echt Oldenburg", "Piraten")),
 ]
 
 
