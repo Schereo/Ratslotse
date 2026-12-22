@@ -636,7 +636,10 @@ iOS-Schrift.
     darunter Titel und Frage. Vier je Zeile, drei bei drei Kapiteln, zwei auf
     dem Handy. **Jede Zeile ist voll:** Geht die Zahl nicht auf, nehmen einzelne
     Kacheln zwei Spalten, zuerst solche mit Bild (`breiteKacheln`). Ein Tipp öffnet den Text in voller Breite **unter der Zeile
-    seiner Kachel**, ab `@4xl` in zwei Spalten, eines zur Zeit;
+    seiner Kachel**, ab `@4xl` in zwei Spalten, eines zur Zeit. Bricht ein
+    Absatz um, stehen auf beiden Seiten mindestens drei Zeilen, sonst bleibt er
+    ganz (`useGanzeAbsaetze`; `widows` allein reicht nicht, Firefox kennt es
+    nicht);
     `#kapitel-<key>` öffnet sein Kapitel. Geschlossene Kapitel bleiben im
     Dokument. **Nur echte Bilder:** eine Seite aus einer Anlage oder ein frei
     lizenziertes Foto, nichts Generiertes — ein erzeugtes Bild eines
