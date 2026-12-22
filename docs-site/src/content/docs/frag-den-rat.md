@@ -167,9 +167,10 @@ context first and looks up what is missing before it writes
 searches take as long as the cross-encoder needs, about 28 ms per pair of
 question and text on the server. Three things keep the wait short:
 
-- The searches hand over what the model would read next: the best new decision
-  with a passage of its template, the first template in full, and up to two
-  press releases whose title carries the search words. That saves a round.
+- The searches hand over what the model would read next: the closest decision
+  with a passage of its template, the first template in full when its title
+  names the search, and up to two press releases whose title does. That saves
+  a round.
 - A template whose session is over says itself whether a press release
   followed, so nobody searches for the outcome.
 - The rules ask for everything needed in one round instead of one call after
