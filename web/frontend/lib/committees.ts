@@ -58,6 +58,12 @@ export function shortCommittee(name: string | null | undefined): string {
   return s.length >= 2 ? s : key;
 }
 
+/** The way from a session to the page of its committee. */
+export function committeeLink(name: string): string {
+  if (name.trim() === "Rat") return "Zum Rat";
+  return /ausschuss/i.test(name) ? "Zum Ausschuss" : "Zum Gremium";
+}
+
 /** True, wenn der Kurzname vom vollen Namen abweicht — dann lohnt die Unterzeile. */
 export function hasShortCommittee(name: string | null | undefined): boolean {
   return !!name && shortCommittee(name) !== name.trim();

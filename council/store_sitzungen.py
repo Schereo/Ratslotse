@@ -631,6 +631,12 @@ class SitzungenMixin(StoreBasis):
         return eltern_von, kopfzeile, heading
 
     @classmethod
+    def short_title(cls, title: str | None) -> str:
+        """The subject of a decision without who filed it and without the
+        kind of paper — what a list of links needs."""
+        return cls._titel_zerlegen((title or "").strip())[1]
+
+    @classmethod
     def _titel_zerlegen(cls, title: str) -> tuple:
         """Antragsteller heraustrennen und den Titel fürs Anzeigen kürzen.
 

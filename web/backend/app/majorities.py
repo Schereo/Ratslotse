@@ -103,7 +103,7 @@ _FACTIONS: tuple[tuple[tuple[str, ...], Faction], ...] = (
 
 #: Die Oberbürgermeisterin / der Oberbürgermeister — in der Farbe, die die
 #: Stichwahl-Karte für Jascha Rohr eingeführt hat (DESIGNSPRACHE § 2).
-_MAYOR = Faction(MAYOR, "OB", "Oberbürgermeister", None, "#E8590C", "#FF8A3D")
+MAYOR_FACTION = Faction(MAYOR, "OB", "Oberbürgermeister", None, "#E8590C", "#FF8A3D")
 #: Stimmberechtigte ohne Ratsmandat (Eltern, Lehrkräfte, Beschäftigte …).
 _EXTERNAL = Faction(EXTERNAL, "Weitere", "Weitere Stimmberechtigte", None, "#8A9AAA", "#6B7B8C")
 
@@ -135,7 +135,7 @@ def faction_for(label: str | None) -> Faction:
     return Faction(slug(clean) or "ohne", clean, clean)
 
 
-def _colors(f: Faction) -> tuple[str, str]:
+def colors(f: Faction) -> tuple[str, str]:
     if f.color_key and f.color_key in _meta_colors():
         return _meta_colors()[f.color_key]
     return f.color, f.color_dark
@@ -194,7 +194,7 @@ def _short(name: str) -> str:
     return name.removeprefix("Ausschuss für ")
 
 
-def _is_mayor(row: dict) -> bool:
+def is_mayor(row: dict) -> bool:
     """Die Stimme des Oberbürgermeisters: im Rat mit eigener Rolle, im
     Verwaltungsausschuss als Vorsitz ohne Fraktion."""
     if (row.get("role") or "").lower().startswith("oberbürgermeister"):
@@ -210,8 +210,8 @@ def _blocks(body: _Body) -> list[_Block]:
             continue
         if r["kpenr"] is None:
             f = _EXTERNAL
-        elif _is_mayor(r):
-            f = _MAYOR
+        elif is_mayor(r):
+            f = MAYOR_FACTION
         else:
             f = faction_for(r["faction"])
         b = blocks.setdefault(f.key, _Block(f))
@@ -403,7 +403,7 @@ def calculate(seats: list[dict], body_key: str | None, include: list[str],
     rat = next((b for b in bodies if b.name == RAT), None)
     council_seats: dict[str, int] = {}
     for r in (rat.rows if rat else []):
-        if r["voting"] and r["kpenr"] is not None and not _is_mayor(r):
+        if r["voting"] and r["kpenr"] is not None and not is_mayor(r):
             k = faction_for(r["faction"]).key
             council_seats[k] = council_seats.get(k, 0) + 1
 
@@ -421,7 +421,7 @@ def calculate(seats: list[dict], body_key: str | None, include: list[str],
 
     out_blocks: list[MajorityBlock] = []
     for b in blocks:
-        color, color_dark = _colors(b.faction)
+        color, color_dark = colors(b.faction)
         out_blocks.append({
             "key": b.faction.key, "short": b.faction.short, "label": b.faction.label,
             "kind": _kind(b.faction, council_seats), "color": color, "color_dark": color_dark,
@@ -435,7 +435,7 @@ def calculate(seats: list[dict], body_key: str | None, include: list[str],
         if r["voting"]:
             continue
         f = faction_for(r["faction"]) if r["faction"] else None
-        color, color_dark = _colors(f) if f else (_EXTERNAL.color, _EXTERNAL.color_dark)
+        color, color_dark = colors(f) if f else (_EXTERNAL.color, _EXTERNAL.color_dark)
         advisory.append({"name": r["name"], "role": r["role"] or "",
                          "key": f.key if f else None, "short": f.short if f else None,
                          "color": color, "color_dark": color_dark})

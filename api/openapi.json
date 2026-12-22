@@ -8546,11 +8546,25 @@
       "ArchiveIndex": {
         "description": "The way into the public council pages: every committee and every year\nwith sessions (council/store_sitemap.py, page `/council/archiv`).",
         "properties": {
+          "closed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Closed",
+            "type": "array"
+          },
           "committees": {
             "items": {
               "$ref": "#/components/schemas/ArchiveCommittee"
             },
             "title": "Committees",
+            "type": "array"
+          },
+          "renamed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Renamed",
             "type": "array"
           },
           "years": {
@@ -8563,7 +8577,9 @@
         },
         "required": [
           "committees",
-          "years"
+          "years",
+          "closed",
+          "renamed"
         ],
         "title": "ArchiveIndex",
         "type": "object"
@@ -13815,6 +13831,61 @@
         "title": "CommitmentRow",
         "type": "object"
       },
+      "CommitteeAdvisor": {
+        "description": "A council member who sits in the committee without a vote.",
+        "properties": {
+          "faction": {
+            "title": "Faction",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "faction"
+        ],
+        "title": "CommitteeAdvisor",
+        "type": "object"
+      },
+      "CommitteeDecision": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "outcome",
+          "session_date"
+        ],
+        "title": "CommitteeDecision",
+        "type": "object"
+      },
       "CommitteeDetail": {
         "properties": {
           "decisions_year": {
@@ -13852,6 +13923,301 @@
           "sessions_year"
         ],
         "title": "CommitteeDetail",
+        "type": "object"
+      },
+      "CommitteeGroup": {
+        "description": "The seats of one faction or group — or of the mayor (``mayor``) and of\nthose without a council mandate (``external``), who have no page.",
+        "properties": {
+          "color": {
+            "title": "Color",
+            "type": "string"
+          },
+          "color_dark": {
+            "title": "Color Dark",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/CommitteePerson"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "seats": {
+            "title": "Seats",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "color",
+          "color_dark",
+          "seats",
+          "members"
+        ],
+        "title": "CommitteeGroup",
+        "type": "object"
+      },
+      "CommitteeOthers": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "seats": {
+            "title": "Seats",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "seats"
+        ],
+        "title": "CommitteeOthers",
+        "type": "object"
+      },
+      "CommitteePerson": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "chair",
+              "deputy"
+            ],
+            "title": "Role",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "role"
+        ],
+        "title": "CommitteePerson",
+        "type": "object"
+      },
+      "CommitteeProfile": {
+        "description": "One committee (page `/council/archiv?gremium=`): who sits in it, what it\ndecided, when it meets next (app/committee_page.py). A committee of the\npast has no ``groups``.",
+        "properties": {
+          "advisory": {
+            "items": {
+              "$ref": "#/components/schemas/CommitteeAdvisor"
+            },
+            "title": "Advisory",
+            "type": "array"
+          },
+          "as_of": {
+            "title": "As Of",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "council_seats": {
+            "title": "Council Seats",
+            "type": "integer"
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/CommitteeDecision"
+            },
+            "title": "Decisions",
+            "type": "array"
+          },
+          "former_name": {
+            "title": "Former Name",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/CommitteeGroup"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "later_name": {
+            "title": "Later Name",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "next_session": {
+            "properties": {
+              "ksinr": {
+                "title": "Ksinr",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "location": {
+                "title": "Location",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "session_date": {
+                "title": "Session Date",
+                "type": "string"
+              },
+              "session_time": {
+                "title": "Session Time",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "ksinr",
+              "session_date",
+              "session_time",
+              "location"
+            ],
+            "title": "CommitteeSession",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "note": {
+            "title": "Note",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "others": {
+            "items": {
+              "$ref": "#/components/schemas/CommitteeOthers"
+            },
+            "title": "Others",
+            "type": "array"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/CommitteeTopic"
+            },
+            "title": "Topics",
+            "type": "array"
+          },
+          "votes": {
+            "title": "Votes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "votes",
+          "council_seats",
+          "groups",
+          "advisory",
+          "others",
+          "note",
+          "next_session",
+          "decisions",
+          "topics",
+          "former_name",
+          "later_name",
+          "source_url",
+          "as_of"
+        ],
+        "title": "CommitteeProfile",
+        "type": "object"
+      },
+      "CommitteeSession": {
+        "properties": {
+          "ksinr": {
+            "title": "Ksinr",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "location": {
+            "title": "Location",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "session_time": {
+            "title": "Session Time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ksinr",
+          "session_date",
+          "session_time",
+          "location"
+        ],
+        "title": "CommitteeSession",
+        "type": "object"
+      },
+      "CommitteeTopic": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "sessions": {
+            "title": "Sessions",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "sessions"
+        ],
+        "title": "CommitteeTopic",
         "type": "object"
       },
       "Committees": {
@@ -52983,6 +53349,51 @@
           }
         },
         "summary": "Cities Search",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/committee": {
+      "get": {
+        "description": "Who sits in a committee, what it decided lately and when it meets next —\npublic (page `/council/archiv?gremium=…`).",
+        "operationId": "committee_detail_api_council_committee_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitteeProfile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Committee Detail",
         "tags": [
           "council"
         ]
