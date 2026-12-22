@@ -115,7 +115,7 @@ function TabellenZeile({ g, fragen, spalte, offen, onToggle, zeilen, laden }: {
             <span key={f.frage} className={cn("min-w-0", i === spalte ? "block" : "hidden @4xl/thema:block")}>
               <span className="sr-only">{f.jahr}, {f.frage}: {a ? `${ART_WORT[a.art] ?? ""}, ` : "nichts gefunden"}</span>
               {a && (
-                <span className={cn("flex min-h-9 items-center rounded-[10px] px-3 py-1.5 text-pretty text-sm font-medium leading-tight text-foreground", ART_FORM[a.art])}>{a.text}</span>
+                <span className={cn("flex min-h-9 items-center rounded-[10px] px-3 py-1.5 text-pretty hyphens-auto [hyphenate-limit-chars:7_3_3] text-sm @6xl/thema:[hyphenate-limit-chars:14_5_5] font-medium leading-tight text-foreground", ART_FORM[a.art])}>{a.text}</span>
               )}
             </span>
           );
@@ -149,8 +149,8 @@ function Tabelle({ parteien, offen, umschalten, zeilen, laden }: {
         {fragen.map((f, i) => (
           <div key={f.frage} className={cn("min-w-0", i !== spalte && "hidden @4xl/thema:block")}>
             <h3 className="font-display text-2xl font-bold leading-tight tracking-tight tabular-nums text-primary">{f.jahr}</h3>
-            <p className="mt-0.5 text-pretty text-[0.9375rem] font-semibold leading-snug text-foreground">{f.frage}</p>
-            <p className="text-pretty text-meta leading-snug text-muted-foreground">{f.ausgang}</p>
+            <p className="mt-0.5 text-pretty hyphens-auto [hyphenate-limit-chars:9_4_4] text-[0.9375rem] @6xl/thema:[hyphenate-limit-chars:14_5_5] font-semibold leading-snug text-foreground">{f.frage}</p>
+            <p className="text-pretty hyphens-auto [hyphenate-limit-chars:9_4_4] text-meta @6xl/thema:[hyphenate-limit-chars:14_5_5] leading-snug text-muted-foreground">{f.ausgang}</p>
           </div>
         ))}
       </div>
@@ -365,6 +365,11 @@ export function Haltungen({ akte }: { akte: Themenakte }) {
         {tabelle ? "Wer wofür stand" : "Stimmen aus dem Rat"}
         <KiStern className={STERN} text="Die Sätze zu den einzelnen Debatten sind automatische Zusammenfassungen aus dem Protokoll, keine wörtlichen Zitate. Verbindlich ist das Protokoll im Ratsinfo." />
       </Titel>
+      {parteien?.vor_neuem_rat && (
+        <p className="-mt-1 mb-4 max-w-[75ch] text-pretty text-meta text-muted-foreground">
+          Alle Debatten stammen aus der Zeit vor November 2026. Seitdem ist ein neu gewählter Rat im Amt.
+        </p>
+      )}
       {parteien && <Liste parteien={parteien} offen={offen} umschalten={umschalten} zeilen={zeilen} laden={laden} />}
       {debatte && <DebatteBlock akte={akte} debatte={debatte} />}
     </section>

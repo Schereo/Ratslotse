@@ -1857,7 +1857,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion fragte nach der Nutzung von NBank-Finanzierungen, ergänzte, dass die zulässige Miete seit dem 1. Juli 2026 bei 6,80 € liege, und sah im neuen Rat Beratungsbedarf zu den Zugangsvoraussetzungen im geförderten Wohnungsbau."
+     "satz": "Die Fraktion fragte nach der Nutzung von NBank-Finanzierungen, ergänzte, dass die zulässige Miete seit dem 1. Juli 2026 bei 6,80 € liege, und sah möglichen Beratungsbedarf für den neuen Rat zu den Zugangsvoraussetzungen im geförderten Wohnungsbau.",
+     "seite": 14
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -1923,7 +1924,7 @@
     },
     {
      "fraktion": "BSW",
-     "satz": "Die Fraktion kritisierte den Vergleich zwischen der Klävemann-Stiftung und einer im Aufbau befindlichen städtischen Wohnungsgesellschaft ohne Anfangsgewinne."
+     "satz": "Die Fraktion kritisierte den Vergleich der Klävemann-Stiftung mit einer städtischen Wohnungsgesellschaft, weil diese im Aufbau zunächst keine Gewinne erwirtschafte."
     },
     {
      "fraktion": "Für Oldenburg",
@@ -1979,7 +1980,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion betonte den Erhalt des Stiftungsvermögens und sah bei einer Passivhausbauweise keinen wirtschaftlichen Vorteil für die Stiftung."
+     "satz": "Die Fraktion betonte den Erhalt des Stiftungsvermögens und sah bei einer Passivhausbauweise keinen wirtschaftlichen Vorteil für die Stiftung.",
+     "seite": 11
     }
    ],
    "ergebnis": "1. Nachtragshaushaltsplan 2024 einstimmig beschlossen"
@@ -2123,7 +2125,8 @@
    "positionen": [
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe forderte in der Haushaltsdebatte, das Handeln der Klävemann-Stiftung zu hinterfragen und durch externe Gutachter überprüfen zu lassen, und legte eine abgelehnte Änderungsliste zum Ergebnishaushalt vor."
+     "satz": "Die Gruppe forderte in der Haushaltsdebatte, das Handeln der Klävemann-Stiftung zu hinterfragen und durch externe Gutachter überprüfen zu lassen, und legte eine abgelehnte Änderungsliste zum Ergebnishaushalt vor.",
+     "seite": 17
     }
    ],
    "ergebnis": "Änderungsliste DIE LINKE./Piratenpartei abgelehnt (6 Gegenstimmen); Finanzhaushalt einstimmig und Gesamthaushaltsplan 2021 der Klävemann-Stiftung mehrheitlich bei sechs Gegenstimmen beschlossen"
@@ -2227,7 +2230,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion unterstützte die Vorlage als folgerichtigen Schritt der früher abgestimmten Strategie und des Sanierungskonzepts für die Stiftung."
+     "satz": "Die Fraktion unterstützte die Vorlage als folgerichtigen Schritt der früher abgestimmten Strategie und des Sanierungskonzepts für die Stiftung.",
+     "seite": 9
     },
     {
      "fraktion": "Verwaltung",
@@ -2265,7 +2269,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion lehnte den Verkauf unter Verweis auf vorrangigen Streubesitz im Gutachten ab und beantragte, die Hintergrundstücke nicht zu verkaufen, sondern ausschließlich durch die Stiftung selbst zu bebauen."
+     "satz": "Die Fraktion lehnte den Verkauf unter Verweis auf vorrangigen Streubesitz im Gutachten ab und beantragte, die Hintergrundstücke nicht zu verkaufen, sondern ausschließlich durch die Stiftung selbst zu bebauen.",
+     "seite": 9
     },
     {
      "fraktion": "Verwaltung",
@@ -2503,7 +2508,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion fragte, ob die Klävemann-Stiftung von der Stadt ein Darlehen für den sozialen Wohnungsbau zum Abbau des Sanierungsstaus erhalten könne."
+     "satz": "Die Fraktion fragte, ob die Klävemann-Stiftung von der Stadt ein Darlehen für den sozialen Wohnungsbau zum Abbau des Sanierungsstaus erhalten könne.",
+     "seite": 15
     },
     {
      "fraktion": "Verwaltung",
@@ -2533,15 +2539,18 @@
     },
     {
      "fraktion": "FDP",
-     "satz": "Die Fraktion erklärte, sie habe keine gravierenden Fehler im iwb-Gutachten feststellen können."
+     "satz": "Die Fraktion erklärte, sie habe keine gravierenden Fehler im iwb-Gutachten feststellen können.",
+     "seite": 5
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Die Fraktion kündigte an, sich noch beim Fragesteller zu melden."
+     "satz": "Die Fraktion kündigte an, sich noch beim Fragesteller zu melden.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion sah keine gravierenden Mängel im Gutachten und lehnte eine schriftliche Antwort ab."
+     "satz": "Die Fraktion sah keine gravierenden Mängel im Gutachten und lehnte eine schriftliche Antwort ab.",
+     "seite": 5
     },
     {
      "fraktion": "Verwaltung",
@@ -2567,7 +2576,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Ausschussvorsitzende stellte die Unzuständigkeit des Sozialausschusses fest und kündigte die Weiterleitung an das zuständige Dezernat an."
+     "satz": "Die Ausschussvorsitzende stellte die Unzuständigkeit des Sozialausschusses fest und kündigte die Weiterleitung an das zuständige Dezernat an.",
+     "seite": 10
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
@@ -2613,7 +2623,8 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe wusste von der Unvollständigkeit der Einzelbetrachtung, forderte deshalb Investitionsentscheidungen von Fall zu Fall und mahnte erneut ein Gesamtkonzept an."
+     "satz": "Die Gruppe wusste von der Unvollständigkeit der Einzelbetrachtung, forderte deshalb Investitionsentscheidungen von Fall zu Fall und mahnte erneut ein Gesamtkonzept an.",
+     "seite": 6
     },
     {
      "fraktion": "Verwaltung",
@@ -2699,15 +2710,18 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion fühlte sich ausreichend informiert, bat um rechtzeitige schriftliche Fragen und ersuchte die Verwaltung zu prüfen, ob das iwb-Gutachten tatsächlich fehlerhaft sei."
+     "satz": "Die Fraktion fühlte sich ausreichend informiert, bat um rechtzeitige schriftliche Fragen und ersuchte die Verwaltung zu prüfen, ob das iwb-Gutachten tatsächlich fehlerhaft sei.",
+     "seite": 4
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion erklärte, sich sehr wohl informiert zu fühlen und bei Bedarf nachzufragen."
+     "satz": "Die Fraktion erklärte, sich sehr wohl informiert zu fühlen und bei Bedarf nachzufragen.",
+     "seite": 4
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion fühlte sich grundsätzlich informiert und verwies auf eigene Anfragen und Anträge bei weiterem Informationsbedarf."
+     "satz": "Die Fraktion fühlte sich grundsätzlich informiert und verwies auf eigene Anfragen und Anträge bei weiterem Informationsbedarf.",
+     "seite": 4
     },
     {
      "fraktion": "Verwaltung",
@@ -2729,7 +2743,8 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion begrüßte den Ensembleschutz, fragte nach einem etwaigen Bericht von 2013 zum Großen Kuhlenweg und lehnte den Verkauf ohne Finanzierungskonzept sowie ohne Prüfung städtischer Hilfen weiterhin ab."
+     "satz": "Die Fraktion begrüßte den Ensembleschutz, fragte nach einem etwaigen Bericht von 2013 zum Großen Kuhlenweg und lehnte den Verkauf ohne Finanzierungskonzept sowie ohne Prüfung städtischer Hilfen weiterhin ab.",
+     "seite": 6
     },
     {
      "fraktion": "CDU",
@@ -2737,19 +2752,23 @@
     },
     {
      "fraktion": "FDP",
-     "satz": "Die Fraktion fragte, ob das Verkehrswertgutachten von 2017 ausreiche oder erneuert werden solle."
+     "satz": "Die Fraktion fragte, ob das Verkehrswertgutachten von 2017 ausreiche oder erneuert werden solle.",
+     "seite": 6
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe vermisste zwar einen Finanzierungsplan, stimmte dem Bieterverfahren aber zu, weil nun Denkmalschutz gesichert und keine Mietpartei betroffen sei und Investitionen nötig seien."
+     "satz": "Die Gruppe vermisste zwar einen Finanzierungsplan, stimmte dem Bieterverfahren aber zu, weil nun Denkmalschutz gesichert und keine Mietpartei betroffen sei und Investitionen nötig seien.",
+     "seite": 6
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Die Fraktion erkundigte sich nach der aktuellen Höhe der Verwaltungskosten pro Wohnung der Klävemann-Stiftung."
+     "satz": "Die Fraktion erkundigte sich nach der aktuellen Höhe der Verwaltungskosten pro Wohnung der Klävemann-Stiftung.",
+     "seite": 6
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion stimmte dem Bieterverfahren zu und erklärte, neben Schramperweg 33 müssten weitere Objekte verkauft werden, um Sanierungen und Wohnungsbau zu finanzieren."
+     "satz": "Die Fraktion stimmte dem Bieterverfahren zu und erklärte, neben Schramperweg 33 müssten weitere Objekte verkauft werden, um Sanierungen und Wohnungsbau zu finanzieren.",
+     "seite": 6
     },
     {
      "fraktion": "Verwaltung",
@@ -2949,7 +2968,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Äußerte Sorge vor einer weiteren Verschlechterung des unbewohnten Gebäudes und fragte, ob es beheizt werde."
+     "satz": "Äußerte Sorge vor einer weiteren Verschlechterung des unbewohnten Gebäudes und fragte, ob es beheizt werde.",
+     "seite": 9
     }
    ],
    "ergebnis": "beantwortet"
@@ -3015,11 +3035,13 @@
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Begrüßte die öffentliche Debatte, vermisste ein Gesamtkonzept einschließlich iwb-Gutachten und plädierte trotz früher hoher Kosten für den Verbleib der Stiftungsverwaltung bei der Stadt."
+     "satz": "Begrüßte die öffentliche Debatte, vermisste ein Gesamtkonzept einschließlich iwb-Gutachten und plädierte trotz früher hoher Kosten für den Verbleib der Stiftungsverwaltung bei der Stadt.",
+     "seite": 17
     },
     {
      "fraktion": "SPD",
-     "satz": "Fand die Debatte repetitiv, verwies auf erreichte Verbesserungen und Unverkäuflichkeit vermieteter Objekte und nannte Erhalt der Stiftung sowie bestmögliche Sanierung als Ziel."
+     "satz": "Fand die Debatte repetitiv, verwies auf erreichte Verbesserungen und Unverkäuflichkeit vermieteter Objekte und nannte Erhalt der Stiftung sowie bestmögliche Sanierung als Ziel.",
+     "seite": 17
     }
    ],
    "ergebnis": "beraten, kein Beschluss"
@@ -3041,15 +3063,18 @@
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Die Fraktion meinte, die Stiftung müsse ähnlich einer privaten Wohnungsgesellschaft Gewinne erzielen, und regte an, ihre Verwaltung zu überdenken."
+     "satz": "Die Fraktion meinte, die Stiftung müsse ähnlich einer privaten Wohnungsgesellschaft Gewinne erzielen, und regte an, ihre Verwaltung zu überdenken.",
+     "seite": 10
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe lehnte eine Gewinnorientierung bei Wohnungen ab, betonte den Stiftungszweck preiswerten Wohnraums und wandte sich gegen den Verkauf von Stiftungsvermögen."
+     "satz": "Die Gruppe lehnte eine Gewinnorientierung bei Wohnungen ab, betonte den Stiftungszweck preiswerten Wohnraums und wandte sich gegen den Verkauf von Stiftungsvermögen.",
+     "seite": 10
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion betonte, stille Reserven ließen sich ohne Verkäufe kaum bei Banken beleihen und für den Stillen Weg seien Eigenmittel nötig, schloss aber den Verkauf bewohnter Gebäude aus."
+     "satz": "Die Fraktion betonte, stille Reserven ließen sich ohne Verkäufe kaum bei Banken beleihen und für den Stillen Weg seien Eigenmittel nötig, schloss aber den Verkauf bewohnter Gebäude aus.",
+     "seite": 10
     },
     {
      "fraktion": "Verwaltung",
@@ -3075,11 +3100,13 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion berichtete über die Prüfung öffentlicher Beratungen, lehnte Grundstücksverkäufe als nicht erforderlich ab und verlangte deren Zurückstellung bis zu einer Gesamtstrategie."
+     "satz": "Die Fraktion berichtete über die Prüfung öffentlicher Beratungen, lehnte Grundstücksverkäufe als nicht erforderlich ab und verlangte deren Zurückstellung bis zu einer Gesamtstrategie.",
+     "seite": 6
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe forderte Bestandsschutz für historische Siedlungen wie Schramperweg und Großer Kuhlenweg/Kuhlenkamp und sah wegen früherer hoher Verwaltungskosten allenfalls Verkäufe einzelner Objekte außerhalb solcher Siedlungen als Notlösung."
+     "satz": "Die Gruppe forderte Bestandsschutz für historische Siedlungen wie Schramperweg und Großer Kuhlenweg/Kuhlenkamp und sah wegen früherer hoher Verwaltungskosten allenfalls Verkäufe einzelner Objekte außerhalb solcher Siedlungen als Notlösung.",
+     "seite": 6
     }
    ],
    "ergebnis": ""
@@ -3101,15 +3128,18 @@
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Die Fraktion fragte, weshalb die Mieterhöhung gerade zu diesem Zeitpunkt erfolge."
+     "satz": "Die Fraktion fragte, weshalb die Mieterhöhung gerade zu diesem Zeitpunkt erfolge.",
+     "seite": 6
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion betonte den Auftrag der Stadt als Verwalterin, das Stiftungsvermögen zu erhalten, wofür entsprechende Einnahmen nötig seien."
+     "satz": "Die Fraktion betonte den Auftrag der Stadt als Verwalterin, das Stiftungsvermögen zu erhalten, wofür entsprechende Einnahmen nötig seien.",
+     "seite": 6
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe hob hervor, dass es Ziel der Stiftung sein solle, bezahlbaren Wohnraum anzubieten."
+     "satz": "Die Gruppe hob hervor, dass es Ziel der Stiftung sein solle, bezahlbaren Wohnraum anzubieten.",
+     "seite": 6
     },
     {
      "fraktion": "Verwaltung",
@@ -3135,19 +3165,23 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe verlangte die öffentliche Beratung strategischer Fragen bei nichtöffentlicher Behandlung von Rechten Dritter und trug den Prüfauftrag mit."
+     "satz": "Die Gruppe verlangte die öffentliche Beratung strategischer Fragen bei nichtöffentlicher Behandlung von Rechten Dritter und trug den Prüfauftrag mit.",
+     "seite": 4
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Die Fraktion erklärte, soweit öffentliche Interessen berührt seien, müsse auch öffentlich beraten werden."
+     "satz": "Die Fraktion erklärte, soweit öffentliche Interessen berührt seien, müsse auch öffentlich beraten werden.",
+     "seite": 4
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion stellte die rechtliche Zulässigkeit in den Vordergrund und schlug den Prüfauftrag an die Verwaltung vor, ob die Punkte 2 bis 5 öffentlich behandelt werden dürfen."
+     "satz": "Die Fraktion stellte die rechtliche Zulässigkeit in den Vordergrund und schlug den Prüfauftrag an die Verwaltung vor, ob die Punkte 2 bis 5 öffentlich behandelt werden dürfen.",
+     "seite": 4
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion bat um Klärung durch die Verwaltung und stimmte dem Vorschlag einer rechtlichen Prüfung vor einer Abstimmung zu."
+     "satz": "Die Fraktion bat um Klärung durch die Verwaltung und stimmte dem Vorschlag einer rechtlichen Prüfung vor einer Abstimmung zu.",
+     "seite": 4
     },
     {
      "fraktion": "Verwaltung",
@@ -3173,19 +3207,23 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion fragte nach formal unzulässigen Haushaltsüberschreitungen, dem unzureichend begründeten Minderaufwand bei der Bauunterhaltung sowie der Funktionsweise des Cash-Poolings."
+     "satz": "Die Fraktion fragte nach formal unzulässigen Haushaltsüberschreitungen, dem unzureichend begründeten Minderaufwand bei der Bauunterhaltung sowie der Funktionsweise des Cash-Poolings.",
+     "seite": 10
     },
     {
      "fraktion": "FDP",
-     "satz": "Die Fraktion fragte nach der Entwicklung des Basisreinvermögens von 17.001.703,22 € und regte eine Anpassung der Bilanzwerte an die tatsächlichen Vermögenswerte an."
+     "satz": "Die Fraktion fragte nach der Entwicklung des Basisreinvermögens von 17.001.703,22 € und regte eine Anpassung der Bilanzwerte an die tatsächlichen Vermögenswerte an.",
+     "seite": 10
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion kritisierte den Rückstand bei den Jahresabschlüssen bis 2018 und forderte eine zeitnahe Aufstellung."
+     "satz": "Die Fraktion kritisierte den Rückstand bei den Jahresabschlüssen bis 2018 und forderte eine zeitnahe Aufstellung.",
+     "seite": 11
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Die Fraktion fragte, ob der ausgewiesene Überschuss von rund 300.000 € noch aktuell sei."
+     "satz": "Die Fraktion fragte, ob der ausgewiesene Überschuss von rund 300.000 € noch aktuell sei.",
+     "seite": 11
     },
     {
      "fraktion": "Verwaltung",
@@ -3285,7 +3323,8 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe beanstandete, dass die Politik über die Gesamtstrategie noch nicht förmlich entschieden habe, und erkundigte sich nach dem Dialog mit dem Mieterbeirat."
+     "satz": "Die Gruppe beanstandete, dass die Politik über die Gesamtstrategie noch nicht förmlich entschieden habe, und erkundigte sich nach dem Dialog mit dem Mieterbeirat.",
+     "seite": 14
     },
     {
      "fraktion": "Verwaltung",
@@ -3503,7 +3542,8 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe sprach sich ebenfalls für eine Vertagung des Bieterverfahrens aus."
+     "satz": "Die Gruppe sprach sich ebenfalls für eine Vertagung des Bieterverfahrens aus.",
+     "seite": 4
     },
     {
      "fraktion": "Verwaltung",
@@ -3563,7 +3603,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion unterstützte die Vertagung und verwies darauf, ihrer Erinnerung nach habe das Gutachten für Schramperweg 33 eine spätere Sanierung statt eines Verkaufs empfohlen."
+     "satz": "Die Fraktion unterstützte die Vertagung und verwies darauf, ihrer Erinnerung nach habe das Gutachten für Schramperweg 33 eine spätere Sanierung statt eines Verkaufs empfohlen.",
+     "seite": 8
     }
    ],
    "ergebnis": "einstimmig vertagt auf März 2018"
@@ -3593,11 +3634,13 @@
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe verwies auf ihren vertagten Antrag zum Ensembleschutz am Schramperweg im Ausschuss für Stadtplanung und Bauen am 15. Februar 2018."
+     "satz": "Die Gruppe verwies auf ihren vertagten Antrag zum Ensembleschutz am Schramperweg im Ausschuss für Stadtplanung und Bauen am 15. Februar 2018.",
+     "seite": 7
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion warnte, es gehe nicht nur um Schramperweg 33, sondern die Stiftung beabsichtige letztlich, nach und nach alle Häuser am Schramperweg zu verkaufen."
+     "satz": "Die Fraktion warnte, es gehe nicht nur um Schramperweg 33, sondern die Stiftung beabsichtige letztlich, nach und nach alle Häuser am Schramperweg zu verkaufen.",
+     "seite": 7
     }
    ],
    "ergebnis": ""
@@ -3633,7 +3676,8 @@
    "positionen": [
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion zog ihren Vorschlag einer zweiten Baureihe zurück, benannte den Zielkonflikt zwischen Stiftungsverwaltung und Stadtbild und bat um eine Prüfung des Ensembleschutzes durch das Niedersächsische Landesamt für Denkmalpflege."
+     "satz": "Die Fraktion zog ihren Vorschlag einer zweiten Baureihe zurück, benannte den Zielkonflikt zwischen Stiftungsverwaltung und Stadtbild und bat um eine Prüfung des Ensembleschutzes durch das Niedersächsische Landesamt für Denkmalpflege.",
+     "seite": 13
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
@@ -3645,11 +3689,13 @@
     },
     {
      "fraktion": "FDP",
-     "satz": "Die Fraktion schlug vor, das Haus günstiger zu verkaufen und im Grundstückskaufvertrag eine Klausel aufzunehmen, die äußerliche Veränderungen verhindert."
+     "satz": "Die Fraktion schlug vor, das Haus günstiger zu verkaufen und im Grundstückskaufvertrag eine Klausel aufzunehmen, die äußerliche Veränderungen verhindert.",
+     "seite": 13
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion fragte nach der Ausnutzbarkeit des Bebauungsplans, hielt Kaufvertragsauflagen für überlegenswert und plädierte für einen Kompromiss sowie Vertagung des Linken-Antrags."
+     "satz": "Die Fraktion fragte nach der Ausnutzbarkeit des Bebauungsplans, hielt Kaufvertragsauflagen für überlegenswert und plädierte für einen Kompromiss sowie Vertagung des Linken-Antrags.",
+     "seite": 13
     },
     {
      "fraktion": "Anwohner",
@@ -3839,7 +3885,8 @@
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Die Fraktion hinterfragte die späte Vorlage des Jahresabschlusses 2011 im Jahr 2017 und forderte künftig zeitnahe Abschlüsse."
+     "satz": "Die Fraktion hinterfragte die späte Vorlage des Jahresabschlusses 2011 im Jahr 2017 und forderte künftig zeitnahe Abschlüsse.",
+     "seite": 5
     },
     {
      "fraktion": "Verwaltung",
@@ -3865,11 +3912,13 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe verwies auf den politischen Willen zur Einrichtung des Beirats und setzte sich dafür ein, ihm finanzielle Mittel und Räumlichkeiten zu ermöglichen."
+     "satz": "Die Gruppe verwies auf den politischen Willen zur Einrichtung des Beirats und setzte sich dafür ein, ihm finanzielle Mittel und Räumlichkeiten zu ermöglichen.",
+     "seite": 3
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion lehnte eine Bereitstellung von Geld oder Büroräumen derzeit ab und betonte, rechtlich sei das Gremium kein Mieterbeirat eines Wohnungsverbunds, sondern ein Beirat zur Klävemann-Stiftung."
+     "satz": "Die Fraktion lehnte eine Bereitstellung von Geld oder Büroräumen derzeit ab und betonte, rechtlich sei das Gremium kein Mieterbeirat eines Wohnungsverbunds, sondern ein Beirat zur Klävemann-Stiftung.",
+     "seite": 4
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
@@ -3941,7 +3990,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion stellte fest, dass im Haushaltsentwurf 2017 bislang keine Mittel für den Mieterbeirat vorgesehen seien."
+     "satz": "Die Fraktion stellte fest, dass im Haushaltsentwurf 2017 bislang keine Mittel für den Mieterbeirat vorgesehen seien.",
+     "seite": 5
     },
     {
      "fraktion": "Verwaltung",
@@ -4089,15 +4139,18 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion begründete die Lösung außerhalb der Satzung mit dem Veto der Stiftungsaufsicht und wollte im Finanzausschuss eine praktikable und rechtssichere Beteiligungsform finden."
+     "satz": "Die Fraktion begründete die Lösung außerhalb der Satzung mit dem Veto der Stiftungsaufsicht und wollte im Finanzausschuss eine praktikable und rechtssichere Beteiligungsform finden.",
+     "seite": 10
     },
     {
      "fraktion": "Gruppe DIE GRÜNEN",
-     "satz": "Die Fraktion unterstützte die Vorlage trotz weiterhin bevorzugtem Kuratorium und verlangte Rede- und Teilnahmerechte des Mieterbeirats im Finanzausschuss."
+     "satz": "Die Fraktion unterstützte die Vorlage trotz weiterhin bevorzugtem Kuratorium und verlangte Rede- und Teilnahmerechte des Mieterbeirats im Finanzausschuss.",
+     "seite": 10
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die Gruppe stimmte nach Klärung offener Fragen zu, nannte den Beirat wegen der verstreuten Liegenschaften einen wichtigen Ansprechpartner und betonte, aus dem Kernhaushalt werde nur die Wahl und nicht die spätere Beiratsarbeit bezahlt."
+     "satz": "Die Gruppe stimmte nach Klärung offener Fragen zu, nannte den Beirat wegen der verstreuten Liegenschaften einen wichtigen Ansprechpartner und betonte, aus dem Kernhaushalt werde nur die Wahl und nicht die spätere Beiratsarbeit bezahlt.",
+     "seite": 10
     }
    ],
    "ergebnis": "einstimmig beschlossen"
@@ -4175,15 +4228,18 @@
     },
     {
      "fraktion": "Gruppe DIE GRÜNEN",
-     "satz": "Die Fraktion unterstützte einen außerhalb der Satzung per schriftlicher Wahl aller Mieter gebildeten Beirat mit städtischer Hilfe und umfassenden Anhörungsrechten und forderte behutsame Sanierungen ohne Luxussanierungen."
+     "satz": "Die Fraktion unterstützte einen außerhalb der Satzung per schriftlicher Wahl aller Mieter gebildeten Beirat mit städtischer Hilfe und umfassenden Anhörungsrechten und forderte behutsame Sanierungen ohne Luxussanierungen.",
+     "seite": 14
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion begrüßte die Satzungsgenehmigung als Startschuss für die Sanierung, wollte den Verwaltungsvorschlag zur Mieterbeteiligung abwarten und kündigte die Bewilligung der erforderlichen Mittel für den Mieterbeirat an."
+     "satz": "Die Fraktion begrüßte die Satzungsgenehmigung als Startschuss für die Sanierung, wollte den Verwaltungsvorschlag zur Mieterbeteiligung abwarten und kündigte die Bewilligung der erforderlichen Mittel für den Mieterbeirat an.",
+     "seite": 14
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die Gruppe hielt städtische Gelder für die Gründung eines Mieterbeirats angesichts eigenständiger Initiativen für unnötig und forderte bezahlbare, aber künftig auskömmlichere Mieten."
+     "satz": "Die Gruppe hielt städtische Gelder für die Gründung eines Mieterbeirats angesichts eigenständiger Initiativen für unnötig und forderte bezahlbare, aber künftig auskömmlichere Mieten.",
+     "seite": 14
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -4201,11 +4257,13 @@
    "positionen": [
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe beantragte ein eigenständiges Mitbestimmungsstatut neben der Satzung mit Wahl auf einer Vollversammlung und Anhörung vor jeder Kündigung und war mit einer Vertagung einverstanden, zog den Antrag aber nicht zurück."
+     "satz": "Die Gruppe beantragte ein eigenständiges Mitbestimmungsstatut neben der Satzung mit Wahl auf einer Vollversammlung und Anhörung vor jeder Kündigung und war mit einer Vertagung einverstanden, zog den Antrag aber nicht zurück.",
+     "seite": 4
     },
     {
      "fraktion": "GRÜNE",
-     "satz": "Die Fraktion unterstützte einen Gesamt-Mieterbeirat mit schriftlicher Wahl und 9.000 € Anschubfinanzierung sowie Informations- und Rederecht im Ausschuss, lehnte aber Kündigungsanhörungen aus Datenschutzgründen ab und fragte nach dem Sanierungsplan."
+     "satz": "Die Fraktion unterstützte einen Gesamt-Mieterbeirat mit schriftlicher Wahl und 9.000 € Anschubfinanzierung sowie Informations- und Rederecht im Ausschuss, lehnte aber Kündigungsanhörungen aus Datenschutzgründen ab und fragte nach dem Sanierungsplan.",
+     "seite": 4
     },
     {
      "fraktion": "SPD",
@@ -4213,7 +4271,8 @@
     },
     {
      "fraktion": "CDU/FW-BFO",
-     "satz": "Die Gruppe unterstützte grundsätzlich einen Gesamt-Mieterbeirat, lehnte den Linken-Antrag aus Datenschutzgründen ab und hielt 9.000 € städtische Mittel unter Verweis auf den in Eigenregie gebildeten Teil-Mieterbeirat Nadorst für entbehrlich."
+     "satz": "Die Gruppe unterstützte grundsätzlich einen Gesamt-Mieterbeirat, lehnte den Linken-Antrag aus Datenschutzgründen ab und hielt 9.000 € städtische Mittel unter Verweis auf den in Eigenregie gebildeten Teil-Mieterbeirat Nadorst für entbehrlich.",
+     "seite": 4
     },
     {
      "fraktion": "Verwaltung",
@@ -4309,7 +4368,8 @@
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "Die Fraktion fragte nach dem aktuellen Sachstand im Genehmigungsverfahren der neuen Stiftungssatzung."
+     "satz": "Die Fraktion fragte nach dem aktuellen Sachstand im Genehmigungsverfahren der neuen Stiftungssatzung.",
+     "seite": 4
     },
     {
      "fraktion": "Verwaltung",
@@ -4421,11 +4481,13 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe sprach sich ebenfalls für eine rechtliche Prüfung aus, ob der Mieterbeirat an nichtöffentlichen Sitzungen teilnehmen könne."
+     "satz": "Die Gruppe sprach sich ebenfalls für eine rechtliche Prüfung aus, ob der Mieterbeirat an nichtöffentlichen Sitzungen teilnehmen könne.",
+     "seite": 8
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion wandte ein, mangels genehmigter Satzung und gewählten Mieterbeirats könne über eine Beteiligung noch kein Beschluss gefasst werden."
+     "satz": "Die Fraktion wandte ein, mangels genehmigter Satzung und gewählten Mieterbeirats könne über eine Beteiligung noch kein Beschluss gefasst werden.",
+     "seite": 8
     }
    ],
    "ergebnis": "Beschlussfassung bis zur rechtlichen Prüfung vertagt (Wiedervorlage am 02.12.2015)"
@@ -4447,11 +4509,13 @@
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die Gruppe betonte den dringenden Handlungsbedarf zum Schutz der Mieter vor den Folgen einer Zahlungsunfähigkeit, hielt ein Kuratorium wegen des Stifterwillens für nicht genehmigungsfähig, lehnte die Anträge von Grünen und Linken/Piraten ab und unterstützte den SPD-Mieterbeirat."
+     "satz": "Die Gruppe betonte den dringenden Handlungsbedarf zum Schutz der Mieter vor den Folgen einer Zahlungsunfähigkeit, hielt ein Kuratorium wegen des Stifterwillens für nicht genehmigungsfähig, lehnte die Anträge von Grünen und Linken/Piraten ab und unterstützte den SPD-Mieterbeirat.",
+     "seite": 13
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "Die Fraktion verteidigte den Vorrang für Geringverdiener und lehnte eine Vertagung ab, forderte aber ein elfköpfiges Kuratorium statt eines machtlosen Beirats, ein gesetzliches Vorkaufsrecht, Denkmal- und Ensembleschutz in der Präambel sowie einen Ratsvorbehalt bei Vermögensumschichtungen und Neubauten."
+     "satz": "Die Fraktion verteidigte den Vorrang für Geringverdiener und lehnte eine Vertagung ab, forderte aber ein elfköpfiges Kuratorium statt eines machtlosen Beirats, ein gesetzliches Vorkaufsrecht, Denkmal- und Ensembleschutz in der Präambel sowie einen Ratsvorbehalt bei Vermögensumschichtungen und Neubauten.",
+     "seite": 13
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
@@ -4503,19 +4567,23 @@
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "Die Fraktion forderte Antworten zu Ansprechpartnern, Mieterbeteiligung, Marktpreisverkäufen und Sanierung, regte eine weichere Präambel mit Weiterentwicklung und Gartenland an, akzeptierte die Veröffentlichung der PowerPoint-Präsentation zum iwb-Gutachten und beantragte den Beschluss über ihren Transparenzantrag."
+     "satz": "Die Fraktion forderte Antworten zu Ansprechpartnern, Mieterbeteiligung, Marktpreisverkäufen und Sanierung, regte eine weichere Präambel mit Weiterentwicklung und Gartenland an, akzeptierte die Veröffentlichung der PowerPoint-Präsentation zum iwb-Gutachten und beantragte den Beschluss über ihren Transparenzantrag.",
+     "seite": 5
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Die Fraktion berichtete über abweichende Positionen des Mieterbeirats zu den Änderungsanträgen der Linken/Piratenpartei und forderte eine erneute Einbeziehung des Mieterbeirats zu Gartenland und Wohnungserwerb."
+     "satz": "Die Fraktion berichtete über abweichende Positionen des Mieterbeirats zu den Änderungsanträgen der Linken/Piratenpartei und forderte eine erneute Einbeziehung des Mieterbeirats zu Gartenland und Wohnungserwerb.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion unterstützte, den Punkt als behandelt gelten zu lassen, hielt einige Änderungspunkte der Linken/Piratenpartei für bedenkenswert und wollte die Verwaltungsantworten auf offene Fragen abwarten."
+     "satz": "Die Fraktion unterstützte, den Punkt als behandelt gelten zu lassen, hielt einige Änderungspunkte der Linken/Piratenpartei für bedenkenswert und wollte die Verwaltungsantworten auf offene Fragen abwarten.",
+     "seite": 5
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die Gruppe stimmte dem Satzungsentwurf in weiten Teilen zu, trug das Verfahren angesichts kurzfristiger Tischvorlagen mit und empfahl eine zeitliche Begrenzung der angeforderten Finanzübersicht."
+     "satz": "Die Gruppe stimmte dem Satzungsentwurf in weiten Teilen zu, trug das Verfahren angesichts kurzfristiger Tischvorlagen mit und empfahl eine zeitliche Begrenzung der angeforderten Finanzübersicht.",
+     "seite": 5
     },
     {
      "fraktion": "Verwaltung",
@@ -4537,7 +4605,8 @@
    "positionen": [
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe beharrte auf der Streichung der Vorrangregelung in § 2 Abs. 1, forderte die Einbeziehung des Mieterbeirats in die Satzungsberatung, sprach sich für Vorkaufsrechte, Gartenland sowie Bauweise in der Satzung aus und fragte nach Denkmalschutz und Miethöhen."
+     "satz": "Die Gruppe beharrte auf der Streichung der Vorrangregelung in § 2 Abs. 1, forderte die Einbeziehung des Mieterbeirats in die Satzungsberatung, sprach sich für Vorkaufsrechte, Gartenland sowie Bauweise in der Satzung aus und fragte nach Denkmalschutz und Miethöhen.",
+     "seite": 7
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
@@ -4545,11 +4614,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion stimmte dem Entwurf im Wesentlichen zu, lehnte die Streichung der Vorrangregelung ab, befürwortete ein möglicherweise mietvertragliches Vorkaufsrecht und schlug vor, in § 3 Abs. 3 auch den Zukauf von Grundstücken oder Immobilien zu ermöglichen."
+     "satz": "Die Fraktion stimmte dem Entwurf im Wesentlichen zu, lehnte die Streichung der Vorrangregelung ab, befürwortete ein möglicherweise mietvertragliches Vorkaufsrecht und schlug vor, in § 3 Abs. 3 auch den Zukauf von Grundstücken oder Immobilien zu ermöglichen.",
+     "seite": 9
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die Gruppe lehnte den Änderungsantrag als dem Stifterwillen widersprechend ab, sah alle Fragen beantwortet, hielt den vorgelegten Satzungstext für durchdacht und warnte vor kurzfristigen Änderungen ohne umfassende Erörterung."
+     "satz": "Die Gruppe lehnte den Änderungsantrag als dem Stifterwillen widersprechend ab, sah alle Fragen beantwortet, hielt den vorgelegten Satzungstext für durchdacht und warnte vor kurzfristigen Änderungen ohne umfassende Erörterung.",
+     "seite": 8
     },
     {
      "fraktion": "Verwaltung",
@@ -4583,19 +4654,23 @@
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "Die Fraktion unterstützte den Entwurf und den Vorrang für Geringverdiener ohne Ausschluss von Sozialleistungsempfängern, wollte eine Fehlbelegungsabgabe für Besserverdiener prüfen, knüpfte Teilverkäufe an strenge Kriterien ohne Eigenbedarfskündigungen und wollte erst nach Stellungnahme der Mieter beschließen."
+     "satz": "Die Fraktion unterstützte den Entwurf und den Vorrang für Geringverdiener ohne Ausschluss von Sozialleistungsempfängern, wollte eine Fehlbelegungsabgabe für Besserverdiener prüfen, knüpfte Teilverkäufe an strenge Kriterien ohne Eigenbedarfskündigungen und wollte erst nach Stellungnahme der Mieter beschließen.",
+     "seite": 7
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion sah im Entwurf eine gute Umsetzung des Stifterwillens, schloss einen Ausverkauf aus, betonte, das Wort vorrangig schließe niemanden aus, und beantragte die Vertagung des Änderungsantrags bis zur nächsten Sitzung."
+     "satz": "Die Fraktion sah im Entwurf eine gute Umsetzung des Stifterwillens, schloss einen Ausverkauf aus, betonte, das Wort vorrangig schließe niemanden aus, und beantragte die Vertagung des Änderungsantrags bis zur nächsten Sitzung.",
+     "seite": 7
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die Gruppe bewertete den Satzungsentwurf als in den wesentlichen Punkten zutreffend, hielt die Eingrenzung des Personenkreises für unproblematisch und wollte Details wie den Umgang mit besser verdienenden Mietern weiter beraten."
+     "satz": "Die Gruppe bewertete den Satzungsentwurf als in den wesentlichen Punkten zutreffend, hielt die Eingrenzung des Personenkreises für unproblematisch und wollte Details wie den Umgang mit besser verdienenden Mietern weiter beraten.",
+     "seite": 7
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Die Fraktion betonte, das Erbe sei im Sinne des Stifters zu verwalten; Empfänger staatlicher Leistungen könne die Stadt anderweitig unterbringen, nicht zwingend in der privaten Stiftung."
+     "satz": "Die Fraktion betonte, das Erbe sei im Sinne des Stifters zu verwalten; Empfänger staatlicher Leistungen könne die Stadt anderweitig unterbringen, nicht zwingend in der privaten Stiftung.",
+     "seite": 8
     }
    ],
    "ergebnis": "Änderungsantrag und weitere Beratung mehrheitlich bei einer Gegenstimme vertagt"
@@ -4647,7 +4722,8 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe hatte keine Bedenken gegen eine schriftliche Weiterleitung der Untersuchungsergebnisse an den Fragesteller, weil die Stadt nichts zu verbergen habe."
+     "satz": "Die Gruppe hatte keine Bedenken gegen eine schriftliche Weiterleitung der Untersuchungsergebnisse an den Fragesteller, weil die Stadt nichts zu verbergen habe.",
+     "seite": 4
     }
    ],
    "ergebnis": ""
@@ -4765,7 +4841,8 @@
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "Die Fraktion unterstützte Mieterbeteiligung, hielt den Finanzausschuss für das falsche Gremium, forderte ein eigenes Ratsgremium zur Vertrauensbildung und bat darum, die Finanzunterlagen auch der Bürgerinitiative zuzusenden."
+     "satz": "Die Fraktion unterstützte Mieterbeteiligung, hielt den Finanzausschuss für das falsche Gremium, forderte ein eigenes Ratsgremium zur Vertrauensbildung und bat darum, die Finanzunterlagen auch der Bürgerinitiative zuzusenden.",
+     "seite": 18
     },
     {
      "fraktion": "Bürgerinitiative Klävemann-Stiftung",
@@ -4777,11 +4854,13 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe befürwortete grundsätzlich einen Mieterbeirat, wollte ihn aber nicht gegen den Willen der Bürgerinitiative durchsetzen und mahnte besonnene Klärung an."
+     "satz": "Die Gruppe befürwortete grundsätzlich einen Mieterbeirat, wollte ihn aber nicht gegen den Willen der Bürgerinitiative durchsetzen und mahnte besonnene Klärung an.",
+     "seite": 18
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion wollte keinen Mieterbeirat ohne Wunsch der Mieter, lehnte ein neues Gremium ab, forderte von der Bürgerinitiative konkrete Zahlenbelege für ihre Vorwürfe und unterstützte die Übersendung der Unterlagen."
+     "satz": "Die Fraktion wollte keinen Mieterbeirat ohne Wunsch der Mieter, lehnte ein neues Gremium ab, forderte von der Bürgerinitiative konkrete Zahlenbelege für ihre Vorwürfe und unterstützte die Übersendung der Unterlagen.",
+     "seite": 19
     }
    ],
    "ergebnis": "Antrag auf Mieterbeirat zurückgezogen; Thema einstimmig auf Anfang 2013 vertagt"
@@ -4881,23 +4960,28 @@
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "Die Fraktion bemängelte fehlende Transparenz der Berichte an den Rat, bezeichnete die Verwaltungskosten als zu hoch, lehnte aber eine Privatisierung ab und fragte nach der Prüfung der Jahresabschlüsse."
+     "satz": "Die Fraktion bemängelte fehlende Transparenz der Berichte an den Rat, bezeichnete die Verwaltungskosten als zu hoch, lehnte aber eine Privatisierung ab und fragte nach der Prüfung der Jahresabschlüsse.",
+     "seite": 4
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion sah den Rat durch die jährlichen Haushalte jederzeit informiert, äußerte Verständnis für den Unmut über mangelnde Mieterinformation, riet aber von einer Privatisierung der Stiftungsverwaltung ab."
+     "satz": "Die Fraktion sah den Rat durch die jährlichen Haushalte jederzeit informiert, äußerte Verständnis für den Unmut über mangelnde Mieterinformation, riet aber von einer Privatisierung der Stiftungsverwaltung ab.",
+     "seite": 5
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die Gruppe betonte, der Rat habe stets alle Informationen gehabt, hielt jedoch die von ihr genannten Verwaltungskosten von 50 € je Wohnung und Monat gegenüber 20 bis 25 € im privaten Sektor für markant überhöht und untersuchungsbedürftig."
+     "satz": "Die Gruppe betonte, der Rat habe stets alle Informationen gehabt, hielt jedoch die von ihr genannten Verwaltungskosten von 50 € je Wohnung und Monat gegenüber 20 bis 25 € im privaten Sektor für markant überhöht und untersuchungsbedürftig.",
+     "seite": 5
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Die Fraktion schlug vor, einen Mieterbeirat der Klävemann-Stiftung einzurichten, um wichtige Belange zu beraten und Unstimmigkeiten frühzeitig aufzulösen."
+     "satz": "Die Fraktion schlug vor, einen Mieterbeirat der Klävemann-Stiftung einzurichten, um wichtige Belange zu beraten und Unstimmigkeiten frühzeitig aufzulösen.",
+     "seite": 6
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe unterstützte die Gründung eines Mieterbeirats und lehnte eine Privatisierung der Stiftungsverwaltung ab, da diese Stiftung und Mieter teurer zu stehen käme."
+     "satz": "Die Gruppe unterstützte die Gründung eines Mieterbeirats und lehnte eine Privatisierung der Stiftungsverwaltung ab, da diese Stiftung und Mieter teurer zu stehen käme.",
+     "seite": 6
     }
    ],
    "ergebnis": ""
@@ -4963,15 +5047,18 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Kritisierte die parallele Anwohnerinformation durch die GSG, fühlte sich durch abweichende Auslegungen des Stiftungszwecks hinters Licht geführt, forderte eine Entschuldigung und eine Aufarbeitung im Finanzausschuss."
+     "satz": "Kritisierte die parallele Anwohnerinformation durch die GSG, fühlte sich durch abweichende Auslegungen des Stiftungszwecks hinters Licht geführt, forderte eine Entschuldigung und eine Aufarbeitung im Finanzausschuss.",
+     "seite": 6
     },
     {
      "fraktion": "SPD",
-     "satz": "Bemängelte fehlende Vorabinformationen, kritisierte den Umgang mit älteren Mietenden, forderte eine Entschuldigung von Stadt oder GSG und verwies auf die Verantwortung von Oberbürgermeister und Rat."
+     "satz": "Bemängelte fehlende Vorabinformationen, kritisierte den Umgang mit älteren Mietenden, forderte eine Entschuldigung von Stadt oder GSG und verwies auf die Verantwortung von Oberbürgermeister und Rat.",
+     "seite": 6
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Bemängelte den schlechten baulichen Zustand der drei Wohnblocks in der Klävemann-Siedlung."
+     "satz": "Bemängelte den schlechten baulichen Zustand der drei Wohnblocks in der Klävemann-Siedlung.",
+     "seite": 6
     }
    ],
    "ergebnis": "beraten, kein Beschluss"
@@ -5053,7 +5140,8 @@
    "positionen": [
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "Die Fraktion wollte wissen, ob die Verwaltung in die Sanierungsplanungen von Klävemann-Stiftung und GSG eingebunden sei und ob der Denkmalschutz die Grünstrukturen miterfasse."
+     "satz": "Die Fraktion wollte wissen, ob die Verwaltung in die Sanierungsplanungen von Klävemann-Stiftung und GSG eingebunden sei und ob der Denkmalschutz die Grünstrukturen miterfasse.",
+     "seite": 8
     },
     {
      "fraktion": "Verwaltung",

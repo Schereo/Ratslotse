@@ -820,7 +820,7 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Der VCD habe als beratendes Mitglied die Aufgabe, Schaden von der Stadt abzuwenden; die Verwaltung habe bislang nur erklärt, nach derzeitigem Stand reiche der bestehende Mobilitätsplan aus."
+     "satz": "Zum Antrag des VCD auf einen Mobilitätsplan nach EU-Vorgaben: Der VCD habe als beratendes Mitglied die Aufgabe, Schaden von der Stadt abzuwenden; die Verwaltung habe bislang nur erklärt, nach derzeitigem Stand reiche der bestehende Mobilitätsplan aus."
     }
    ],
    "ergebnis": "einstimmig beschlossen"
@@ -850,7 +850,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion fragte, warum auf dem in der Präsentation gezeigten Verwaltungsgebäude in der Industriestraße keine Dach-Photovoltaik zu sehen sei."
+     "satz": "Die Fraktion fragte, warum auf dem in der Präsentation gezeigten Verwaltungsgebäude in der Industriestraße keine Dach-Photovoltaik zu sehen sei.",
+     "seite": 12
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -902,7 +903,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Lehnte den Antrag nicht aus Gegnerschaft zu P+R ab, sondern weil Politik und Verwaltung das Thema bereits im Austausch mit dem Umland bearbeiteten und der Antrag ein Rückschritt sei."
+     "satz": "Lehnte den Antrag nicht aus Gegnerschaft zu P+R ab, sondern weil Politik und Verwaltung das Thema bereits im Austausch mit dem Umland bearbeiteten und der Antrag ein Rückschritt sei.",
+     "seite": 19
     },
     {
      "fraktion": "Verwaltung",
@@ -910,7 +912,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Hielt einen neuen Beschluss nach Beratung im Verkehrsausschuss für unnötig und warf der FDP eine widersprüchliche Haltung zu Parkgebührenerhöhungen als P+R-Anreiz vor."
+     "satz": "Hielt einen neuen Beschluss nach Beratung im Verkehrsausschuss für unnötig und warf der FDP eine widersprüchliche Haltung zu Parkgebührenerhöhungen als P+R-Anreiz vor.",
+     "seite": 19
     },
     {
      "fraktion": "BSW",
@@ -1044,19 +1047,23 @@
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Der hohe Radanteil sei plausibel, die starke Zunahme beim Fußverkehr erscheine jedoch fehlerhaft und der in Oldenburg sinkende ÖPNV-Anteil sei erschreckend."
+     "satz": "Der hohe Radanteil sei plausibel, die starke Zunahme beim Fußverkehr erscheine jedoch fehlerhaft und der in Oldenburg sinkende ÖPNV-Anteil sei erschreckend.",
+     "seite": 10
     },
     {
      "fraktion": "BSW",
-     "satz": "Zu klären sei die Erfassung der Multimodalität und ob konstante Pkw-Zulassungszahlen auf längere Standzeiten der Fahrzeuge hindeuteten."
+     "satz": "Zu klären sei die Erfassung der Multimodalität und ob konstante Pkw-Zulassungszahlen auf längere Standzeiten der Fahrzeuge hindeuteten.",
+     "seite": 10
     },
     {
      "fraktion": "SPD",
-     "satz": "Problematisch sei der Verkehr aus dem Umland; es stelle sich die Frage, ob der Pendlerverkehr in den Ergebnissen abgebildet sei."
+     "satz": "Problematisch sei der Verkehr aus dem Umland; es stelle sich die Frage, ob der Pendlerverkehr in den Ergebnissen abgebildet sei.",
+     "seite": 10
     },
     {
      "fraktion": "FDP",
-     "satz": "Größere Entfernungen etwa zum Fliegerhorst und dem dort entstehenden Gewerbegebiet erschwerten vielen Menschen die Erreichbarkeit mit dem Fahrrad."
+     "satz": "Die Entfernung wirke sich auf die Nutzung des Rads aus; zum Fliegerhorst nehme sie nicht jeder gern auf sich, und das dort entstehende Gewerbegebiet sei mit dem Rad schwer zu erreichen.",
+     "seite": 10
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -1082,11 +1089,13 @@
     },
     {
      "fraktion": "Bündnis 90/ Die Grünen",
-     "satz": "Man habe eine Besetzung bis Mitte des Vorjahres erwartet und frage, wie Besetzungsverfahren künftig beschleunigt werden könnten."
+     "satz": "Man habe eine Besetzung bis Mitte des Vorjahres erwartet und frage, wie Besetzungsverfahren künftig beschleunigt werden könnten.",
+     "seite": 15
     },
     {
      "fraktion": "CDU",
-     "satz": "Angesichts der vielen Vorhaben sei eine schnellstmögliche Besetzung der Stellen wichtig."
+     "satz": "Angesichts der vielen Vorhaben sei eine schnellstmögliche Besetzung der Stellen wichtig.",
+     "seite": 15
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -1108,23 +1117,28 @@
     },
     {
      "fraktion": "Volt",
-     "satz": "Es stelle sich die Frage nach dem Alter der Befragten und warum trotz laut Erhebung wachsenden Radverkehrs die Pkw-Zulassungszahlen gestiegen seien."
+     "satz": "Es stelle sich die Frage nach dem Alter der Befragten und warum trotz laut Erhebung wachsenden Radverkehrs die Pkw-Zulassungszahlen gestiegen seien.",
+     "seite": 11
     },
     {
      "fraktion": "CDU",
-     "satz": "Da die Methodik nur Oldenburger Einwohnerinnen und Einwohner erfasse, blieben Berufspendelnde sowie Schülerinnen und Schüler unberücksichtigt und es fehlten Aufschlüsse zum Pendlerverkehr."
+     "satz": "Da die Methodik nur Oldenburger Einwohnerinnen und Einwohner erfasse, blieben Berufspendelnde sowie Schülerinnen und Schüler unberücksichtigt und es fehlten Aufschlüsse zum Pendlerverkehr.",
+     "seite": 11
     },
     {
      "fraktion": "Bündnis 90/ Die Grünen",
-     "satz": "Der hohe Radverkehrsanteil überrasche angesichts möglicher geschönter Selbstauskünfte; zu klären seien der städtische Verkehrsanteil, die Prüfung der Repräsentativität und ein Fünf-Jahres-Turnus."
+     "satz": "Der hohe Radverkehrsanteil überrasche angesichts möglicher geschönter Selbstauskünfte; zu klären seien der städtische Verkehrsanteil, die Prüfung der Repräsentativität und ein Fünf-Jahres-Turnus.",
+     "seite": 10
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Der starke Autoverkehr aus dem Umland müsse stärker berücksichtigt werden; zu ermitteln sei auch, wie viele Pendelnde durch Premiumradrouten zum Umstieg aufs Rad bewegt würden."
+     "satz": "Der starke Autoverkehr aus dem Umland müsse stärker berücksichtigt werden; zu ermitteln sei auch, wie viele Pendelnde durch Premiumradrouten zum Umstieg aufs Rad bewegt würden.",
+     "seite": 10
     },
     {
      "fraktion": "SPD",
-     "satz": "Für den Pendlerverkehr müssten auch Park-and-Ride-Möglichkeiten berücksichtigt und Vergleiche mit ähnlichen Großstädten betrachtet werden."
+     "satz": "Für den Pendlerverkehr müssten auch Park-and-Ride-Möglichkeiten berücksichtigt und Vergleiche mit ähnlichen Großstädten betrachtet werden.",
+     "seite": 10
     },
     {
      "fraktion": "Behindertenbeirat",
@@ -1166,7 +1180,8 @@
     },
     {
      "fraktion": "Bündnis 90/ Die Grünen",
-     "satz": "Die Fraktion fragte nach Fahrradstation und Zeitplan der Premiumrouten, verlangte sichere Radwegsanierungen unabhängig vom Mobilitätskonzept und wünschte sich eine stärkere Betrachtung des Fußverkehrs."
+     "satz": "Die Fraktion fragte nach Fahrradstation und Zeitplan der Premiumrouten, verlangte sichere Radwegsanierungen unabhängig vom Mobilitätskonzept und wünschte sich eine stärkere Betrachtung des Fußverkehrs.",
+     "seite": 9
     },
     {
      "fraktion": "Behindertenbeirat",
@@ -1254,7 +1269,7 @@
     },
     {
      "fraktion": "BSW",
-     "satz": "Es fehle ein klares Park-and-Ride-Konzept sowie eine geplante Umsetzung der Einbahnregelung Wallring; zudem werde ein Sozialticket benötigt, weshalb die Fraktion dagegen stimme."
+     "satz": "Es fehlten ein klares Park-and-Ride-Konzept und eine geplante Umsetzung der Einbahnregelung auf dem Wallring, deshalb stimme die Fraktion dagegen. Ein Sozialticket werde ebenfalls gebraucht."
     },
     {
      "fraktion": "FDP/Volt",
@@ -1270,7 +1285,8 @@
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Viele Maßnahmen seien nicht umsetzbar und nicht zielführend, kosteten viel Geld und führten bereits zu Umsatzverlusten in der Innenstadt, weshalb die Zustimmung verweigert werde."
+     "satz": "Viele Maßnahmen seien nicht umsetzbar und nicht zielführend, kosteten viel Geld und führten bereits zu Umsatzverlusten in der Innenstadt, weshalb die Zustimmung verweigert werde.",
+     "seite": 7
     }
    ],
    "ergebnis": "mehrheitlich bei 11 Gegenstimmen beschlossen"
@@ -1296,7 +1312,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Dass bis 2030 erst 70 von 250 Maßnahmen begonnen würden, enttäusche; zudem stelle sich die Frage nach dem Einkauf von Planungsleistungen, der Sommer-Besetzung der fünf Stellen und der Vertretbarkeit, Fußverkehr sowie Parkraum zurückzustellen."
+     "satz": "Dass bis 2030 erst 70 von 250 Maßnahmen begonnen würden, enttäusche; zudem stelle sich die Frage nach dem Einkauf von Planungsleistungen, der Sommer-Besetzung der fünf Stellen und der Vertretbarkeit, Fußverkehr sowie Parkraum zurückzustellen.",
+     "seite": 10
     },
     {
      "fraktion": "SPD",
@@ -1338,7 +1355,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Wallring-Lösung solle den Durchgangsverkehr reduzieren; das Groninger Modell sei im Mobilitätsplan mehrfach diskutiert worden und schulisches Mobilitätsmanagement wirke auch außerhalb des Plans."
+     "satz": "Die Wallring-Lösung solle den Durchgangsverkehr reduzieren; das Groninger Modell sei im Mobilitätsplan mehrfach diskutiert worden und schulisches Mobilitätsmanagement wirke auch außerhalb des Plans.",
+     "seite": 6
     }
    ],
    "ergebnis": ""
@@ -1356,7 +1374,8 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Für die Verkehrswende und die Umsetzung des Mobilitätsplans insgesamt forderte die Fraktion die Schaffung von fünf zusätzlichen Stellen."
+     "satz": "Für die Verkehrswende und die Umsetzung des Mobilitätsplans insgesamt forderte die Fraktion die Schaffung von fünf zusätzlichen Stellen.",
+     "seite": 26
     }
    ],
    "ergebnis": "Haushaltssatzung und Haushaltsplan 2024 mehrheitlich bei 14 Gegenstimmen und 2 Enthaltungen angenommen"
@@ -1390,11 +1409,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Der Plan sei ein dynamischer Prozess aus Teilkonzepten; neben dem Wallring brauche es weitere Fortschritte beim Busverkehr und bei Park and Ride mit dem Umland."
+     "satz": "Der Plan sei ein dynamischer Prozess aus Teilkonzepten; neben dem Wallring brauche es weitere Fortschritte beim Busverkehr und bei Park and Ride mit dem Umland.",
+     "seite": 23
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Einzelne Szenarien seien überzogen und für Park and Ride sowie Busverkehr fehle rasch ein Konzept, doch stimme die Gruppe mit Bedenken zu, damit die Umsetzung beginne."
+     "satz": "Einzelne Szenarien seien überzogen und für Park and Ride sowie Busverkehr fehle rasch ein Konzept, doch stimme die Gruppe mit Bedenken zu, damit die Umsetzung beginne.",
+     "seite": 23
     },
     {
      "fraktion": "Piratenpartei",
@@ -1420,11 +1441,13 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion lehnte den Vorschlag zunächst wegen der Kritikpunkte ab, hielt es anschließend aber für sinnvoller, dem gesamten Beschlussvorschlag sofort zuzustimmen, statt die Priorisierung in den Januar zu verschieben."
+     "satz": "Die Fraktion lehnte den Vorschlag zunächst wegen der Kritikpunkte ab, hielt es anschließend aber für sinnvoller, dem gesamten Beschlussvorschlag sofort zuzustimmen, statt die Priorisierung in den Januar zu verschieben.",
+     "seite": 13
     },
     {
      "fraktion": "SPD",
-     "satz": "Der Beschluss solle sofort gefasst werden, um das Verfahren nicht aufzuhalten, während die Projektbegleitgruppe parallel fachlich mitarbeiten könne."
+     "satz": "Der Beschluss solle sofort gefasst werden, um das Verfahren nicht aufzuhalten, während die Projektbegleitgruppe parallel fachlich mitarbeiten könne.",
+     "seite": 13
     },
     {
      "fraktion": "Verwaltung",
@@ -1468,11 +1491,13 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/ Die Grünen",
-     "satz": "Es sei fraglich, wie die Maßnahmen des Mobilitätsplans bei nicht ausgeschöpften Mitteln und ohne zusätzliche Stellen sowie Mittel im Haushalt 2024 bis 2030 umgesetzt werden sollten."
+     "satz": "Es sei fraglich, wie die Maßnahmen des Mobilitätsplans bei nicht ausgeschöpften Mitteln und ohne zusätzliche Stellen sowie Mittel im Haushalt 2024 bis 2030 umgesetzt werden sollten.",
+     "seite": 10
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Haushaltsentwürfe beider Ämter seien für die Umsetzung des Mobilitätsplans, insbesondere für über 100 Mobilitätsstationen, ambitionslos."
+     "satz": "Die Haushaltsentwürfe beider Ämter seien für die Umsetzung des Mobilitätsplans, insbesondere für über 100 Mobilitätsstationen, ambitionslos.",
+     "seite": 10
     },
     {
      "fraktion": "Verwaltung",
@@ -1558,7 +1583,8 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Im Rahmen des Mobilitätsplans werde ein Teilkonzept zur Straße Damm erstellt, in dem die Diskussion zur Cäcilienbrücke fortgesetzt werden solle; die neue Brücke solle nicht für den allgemeinen Verkehr, sondern nur für Busse, Radfahrende, Rettungsdienste und Taxen freigegeben werden."
+     "satz": "Im Rahmen des Mobilitätsplans werde ein Teilkonzept zur Straße Damm erstellt, in dem die Diskussion zur Cäcilienbrücke fortgesetzt werden solle; die neue Brücke solle nicht für den allgemeinen Verkehr, sondern nur für Busse, Radfahrende, Rettungsdienste und Taxen freigegeben werden.",
+     "seite": 8
     }
    ],
    "ergebnis": ""
@@ -1580,7 +1606,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Verzögerung sei sehr unglücklich; künftig sollten keine Termine genannt werden, die nicht eingehalten werden könnten, und für Umlandgespräche wurde nach konkreten Terminen gefragt."
+     "satz": "Die Verzögerung sei sehr unglücklich; künftig sollten keine Termine genannt werden, die nicht eingehalten werden könnten, und für Umlandgespräche wurde nach konkreten Terminen gefragt.",
+     "seite": 16
     },
     {
      "fraktion": "VCD-Kreisverband Oldenburg Stadt und Land e.V.",
@@ -1588,7 +1615,8 @@
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Für Gutachten zu Einzelmaßnahmen müsse Zeit eingeplant werden, wobei sich die Fraktion vergewisserte, dass keine neuen Gutachten nötig seien."
+     "satz": "Für Gutachten zu Einzelmaßnahmen müsse Zeit eingeplant werden, wobei sich die Fraktion vergewisserte, dass keine neuen Gutachten nötig seien.",
+     "seite": 16
     },
     {
      "fraktion": "IBO",
@@ -1636,7 +1664,8 @@
    "positionen": [
     {
      "fraktion": "SPD",
-     "satz": "Der Mobilitätsplan sei der Auftakt zur Verkehrswende und Beitrag zur Klimaneutralität bis 2035; statt neuer Gutachten solle begonnen, evaluiert, ein Teilkonzept für Fußwege ergänzt und Ladeinfrastruktur in verdichteten Gebieten geschaffen werden."
+     "satz": "Der Mobilitätsplan sei der Auftakt zur Verkehrswende und Beitrag zur Klimaneutralität bis 2035; statt neuer Gutachten solle begonnen, evaluiert, ein Teilkonzept für Fußwege ergänzt und Ladeinfrastruktur in verdichteten Gebieten geschaffen werden.",
+     "seite": 24
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
@@ -1644,7 +1673,8 @@
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Gruppe stimmte gespalten ab: Ein Mitglied stimmte trotz Kritik an fehlendem ÖPNV-Gesamtkonzept und Parkgebühren-Ausgliederung zu, ein anderes lehnte wegen des Vertrauensbruchs durch vorweggenommene Parkgebühren ab."
+     "satz": "Die Gruppe stimmte gespalten ab: Ein Mitglied stimmte trotz Kritik an fehlendem ÖPNV-Gesamtkonzept und Parkgebühren-Ausgliederung zu, ein anderes lehnte wegen des Vertrauensbruchs durch vorweggenommene Parkgebühren ab.",
+     "seite": 23
     },
     {
      "fraktion": "CDU",
@@ -1652,11 +1682,13 @@
     },
     {
      "fraktion": "DIE LINKE.",
-     "satz": "Ziele seien richtig, aber Maßnahmen wie die Einbahnführung ohne Linksabbiegen am Staugraben seien unstimmig, der Plan sei sozial unausgewogen und die Cäcilienbrücke solle nicht gesperrt werden."
+     "satz": "Ziele seien richtig, aber Maßnahmen wie die Einbahnführung ohne Linksabbiegen am Staugraben seien unstimmig, der Plan sei sozial unausgewogen und die Cäcilienbrücke solle nicht gesperrt werden.",
+     "seite": 24
     },
     {
      "fraktion": "AfD",
-     "satz": "Ein Premiumradnetz sei sinnvoll, die Kürzung von Parkflächen aber schädlich für Kaufleute und eine einseitige Benachteiligung des Autoverkehrs."
+     "satz": "Ein Premiumradnetz sei sinnvoll, die Kürzung von Parkflächen aber schädlich für Kaufleute und eine einseitige Benachteiligung des Autoverkehrs.",
+     "seite": 24
     },
     {
      "fraktion": "Piratenpartei",
@@ -1700,11 +1732,13 @@
    "positionen": [
     {
      "fraktion": "DIE LINKE.",
-     "satz": "Die Teilkonzepte reichten nicht aus und müssten überarbeitet werden; vor einem Beschluss seien Konflikte bei der Straße Damm und bei P&R zu klären, und für den ÖPNV bleibe ein Sozialticket nötig."
+     "satz": "Die Teilkonzepte reichten nicht aus und müssten überarbeitet werden; vor einem Beschluss seien Konflikte bei der Straße Damm und bei P&R zu klären, und für den ÖPNV bleibe ein Sozialticket nötig.",
+     "seite": 7
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Teilgutachten seien unzureichend abgestimmt, Alternativen fehlten, und Fragen seien unbeantwortet; daher verdränge der Plan Autos nur und schaffe Verlagerung statt einer Verkehrswende."
+     "satz": "Die Teilgutachten seien unzureichend abgestimmt, Alternativen fehlten, und Fragen seien unbeantwortet; daher verdränge der Plan Autos nur und schaffe Verlagerung statt einer Verkehrswende.",
+     "seite": 7
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
@@ -1712,11 +1746,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Der Plan solle samt dem gemeinsamen Änderungsantrag rasch beschlossen werden, weil weitere Untersuchungen die Klimaziele gefährdeten und konkrete Zahlen erst nach Umsetzung vorlägen."
+     "satz": "Der Plan solle samt dem gemeinsamen Änderungsantrag rasch beschlossen werden, weil weitere Untersuchungen die Klimaziele gefährdeten und konkrete Zahlen erst nach Umsetzung vorlägen.",
+     "seite": 6
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Gruppe stimme uneinheitlich ab; nötig sei eine Mobilitätswende mit erhaltener Innenstadt-Erreichbarkeit und ausgebautem P&R, während das Thema Cäcilienbrücke vorerst zurückgestellt werden könne."
+     "satz": "Die Gruppe stimme uneinheitlich ab; nötig sei eine Mobilitätswende mit erhaltener Innenstadt-Erreichbarkeit und ausgebautem P&R, während das Thema Cäcilienbrücke vorerst zurückgestellt werden könne.",
+     "seite": 7
     },
     {
      "fraktion": "IBO",
@@ -1750,7 +1786,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion erkundigte sich nach dem Grund für das Vorziehen des Tagesordnungspunktes."
+     "satz": "Die Fraktion erkundigte sich nach dem Grund für das Vorziehen des Tagesordnungspunktes.",
+     "seite": 4
     }
    ],
    "ergebnis": "geänderte Tagesordnung einstimmig genehmigt"
@@ -1798,11 +1835,13 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion begrüßte das Konzept, fragte nach Lösungen für sehbeeinträchtigte Menschen bei E-Rollern, sprach sich für günstigeren ÖPNV aus und schlug vor, über die Bedeutung von Verkehrsregeln zu informieren."
+     "satz": "Die Fraktion begrüßte das Konzept, fragte nach Lösungen für sehbeeinträchtigte Menschen bei E-Rollern, sprach sich für günstigeren ÖPNV aus und schlug vor, über die Bedeutung von Verkehrsregeln zu informieren.",
+     "seite": 6
     },
     {
      "fraktion": "DIE LINKE.",
-     "satz": "Ohne Untersuchung sei es unvernünftig zu spekulieren, dass der Anteil erwerbsloser Menschen im Nahverkehr gestiegen sei."
+     "satz": "Ohne Untersuchung sei es unvernünftig zu spekulieren, dass der Anteil erwerbsloser Menschen im Nahverkehr gestiegen sei.",
+     "seite": 6
     },
     {
      "fraktion": "Verwaltung",
@@ -1832,15 +1871,18 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Der Mobilitätsplan sei eine überfällige richtungsweisende Änderung; neben Alternativen zum Auto und Flächenentsiegelung müsse künftig stärker auf Park-and-Ride gesetzt werden."
+     "satz": "Der Mobilitätsplan sei eine überfällige richtungsweisende Änderung; neben Alternativen zum Auto und Flächenentsiegelung müsse künftig stärker auf Park-and-Ride gesetzt werden.",
+     "seite": 7
     },
     {
      "fraktion": "SPD",
-     "satz": "Das Konzept sei für Klimaschutz und Verkehrswende zielführend, doch lägen bisherige P+R-Angebote zu zentrumsnah, weshalb einzelne Maßnahmen und Zwischenlösungen weiter diskutiert werden müssten."
+     "satz": "Das Konzept sei für Klimaschutz und Verkehrswende zielführend, doch lägen bisherige P+R-Angebote zu zentrumsnah, weshalb einzelne Maßnahmen und Zwischenlösungen weiter diskutiert werden müssten.",
+     "seite": 7
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Der Plan stelle eine sehr große Veränderung dar; gefragt wurde nach der Kompatibilität mit anderen städtischen Konzepten und danach, ob einzelne Punkte bei einer Fortschreibung wieder gestrichen werden könnten."
+     "satz": "Der Plan stelle eine sehr große Veränderung dar; gefragt wurde nach der Kompatibilität mit anderen städtischen Konzepten und danach, ob einzelne Punkte bei einer Fortschreibung wieder gestrichen werden könnten.",
+     "seite": 7
     }
    ],
    "ergebnis": "gilt als behandelt"
@@ -1862,11 +1904,13 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion erwartete eine schriftliche Beantwortung ihrer Fragen vor dem Beschluss, vermisste ein Fachgutachten-Teilkonzept zum ÖPNV sowie die Einbeziehung der Stadtteile außerhalb des Zentrums und kündigte einen Änderungsantrag an."
+     "satz": "Die Fraktion erwartete eine schriftliche Beantwortung ihrer Fragen vor dem Beschluss, vermisste ein Fachgutachten-Teilkonzept zum ÖPNV sowie die Einbeziehung der Stadtteile außerhalb des Zentrums und kündigte einen Änderungsantrag an.",
+     "seite": 8
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Trotz Schwächen solle der Plan vor den Sommerferien beschlossen werden, um ins Handeln zu kommen; zugleich fehlten Dynamik sowie Busspuren im gesamten Stadtgebiet, und eine Vision über 2030 hinaus sei nötig."
+     "satz": "Trotz Schwächen solle der Plan vor den Sommerferien beschlossen werden, um ins Handeln zu kommen; zugleich fehlten Dynamik sowie Busspuren im gesamten Stadtgebiet, und eine Vision über 2030 hinaus sei nötig.",
+     "seite": 8
     },
     {
      "fraktion": "FDP/Volt",
@@ -1874,7 +1918,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion hielt der CDU entgegen, dass unattraktivere Autofahrten durch die Stadt laut Erfahrungen anderer Städte zum Umstieg auf andere Verkehrsmittel und insgesamt zu weniger CO2 führten."
+     "satz": "Die Fraktion hielt der CDU entgegen, dass unattraktivere Autofahrten durch die Stadt laut Erfahrungen anderer Städte zum Umstieg auf andere Verkehrsmittel und insgesamt zu weniger CO2 führten.",
+     "seite": 8
     },
     {
      "fraktion": "VCD-Kreisverband Oldenburg Stadt und Land e.V.",
@@ -1900,7 +1945,8 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Carsharing könne besonders in Verbindung mit E-Mobilität Autos und Parkflächen reduzieren; gefragt wurde nach geeigneten Strecken für Busquerverbindungen und dem Umsetzungsstand der geplanten 15 Mobilitätsstationen pro Jahr."
+     "satz": "Carsharing könne besonders in Verbindung mit E-Mobilität Autos und Parkflächen reduzieren; gefragt wurde nach geeigneten Strecken für Busquerverbindungen und dem Umsetzungsstand der geplanten 15 Mobilitätsstationen pro Jahr.",
+     "seite": 6
     },
     {
      "fraktion": "SPD",
@@ -1946,23 +1992,28 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Maßnahmen sollten den Zugang zur Innenstadt erleichtern und Durchgangsverkehr verringern; für den Mobilitätsplan kündigte die Fraktion Änderungen sowie Abstimmungen zu Zeitplan und Beteiligung an."
+     "satz": "Die Maßnahmen sollten den Zugang zur Innenstadt erleichtern und Durchgangsverkehr verringern; für den Mobilitätsplan kündigte die Fraktion Änderungen sowie Abstimmungen zu Zeitplan und Beteiligung an.",
+     "seite": 5
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Der Plan sei ein Wegweiser für Alternativen zum Auto und erhöhe die Attraktivität der Innenstadt; wichtig sei, die Wirtschaftlichkeit in der Wirksamkeitsanalyse zu berücksichtigen."
+     "satz": "Der Plan sei ein Wegweiser für Alternativen zum Auto und erhöhe die Attraktivität der Innenstadt; wichtig sei, die Wirtschaftlichkeit in der Wirksamkeitsanalyse zu berücksichtigen.",
+     "seite": 6
     },
     {
      "fraktion": "CDU",
-     "satz": "Der Plan sei für die Klimaziele nötig, müsse wirtschaftliche Interessen aber einbeziehen; gefragt wurde nach dem erwarteten Rückgang des Innenstadtverkehrs trotz Bevölkerungswachstums, CO2-Werten und mehr E-Ladesäulen."
+     "satz": "Der Plan sei für die Klimaziele nötig, müsse wirtschaftliche Interessen aber einbeziehen; gefragt wurde nach dem erwarteten Rückgang des Innenstadtverkehrs trotz Bevölkerungswachstums, CO2-Werten und mehr E-Ladesäulen.",
+     "seite": 4
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Der Plan lege zunächst Leitplanken fest, weise aber Defizite bei Park-and-Ride und Bike-and-Ride auf; zudem fehle ein Fahrradparkhaus, und die vorab beschlossene Parkgebührenerhöhung könne der Wirtschaft schaden."
+     "satz": "Der Plan lege zunächst Leitplanken fest, weise aber Defizite bei Park-and-Ride und Bike-and-Ride auf; zudem fehle ein Fahrradparkhaus, und die vorab beschlossene Parkgebührenerhöhung könne der Wirtschaft schaden.",
+     "seite": 7
     },
     {
      "fraktion": "AfD",
-     "satz": "Die Wallring-Einbahnregelung genüge nicht für einen besseren ÖPNV, Stadtteile müssten besser verknüpft werden, und wegen zunehmender E-Mobilität dürfe der Individualverkehr nicht grundsätzlich ausgeschlossen werden."
+     "satz": "Die Wallring-Einbahnregelung genüge nicht für einen besseren ÖPNV, Stadtteile müssten besser verknüpft werden, und wegen zunehmender E-Mobilität dürfe der Individualverkehr nicht grundsätzlich ausgeschlossen werden.",
+     "seite": 5
     }
    ],
    "ergebnis": "einstimmig als behandelt erklärt"
@@ -1984,7 +2035,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Anfangs plädierte die Fraktion für eine reine Informations- und Frageveranstaltung noch vor dem Ratsbeschluss, legte später mit der SPD einen Änderungsantrag für eine Herbstveranstaltung vor und zog diesen wieder zurück."
+     "satz": "Anfangs plädierte die Fraktion für eine reine Informations- und Frageveranstaltung noch vor dem Ratsbeschluss, legte später mit der SPD einen Änderungsantrag für eine Herbstveranstaltung vor und zog diesen wieder zurück.",
+     "seite": 14
     },
     {
      "fraktion": "CDU",
@@ -2056,7 +2108,8 @@
     },
     {
      "fraktion": "Die Linke",
-     "satz": "Hinterfragte die Repräsentativität von 280 Beteiligungsantworten und fragte, welchen Einfluss diese auf die Auswahl der Fahrradstraßen hatten."
+     "satz": "Hinterfragte die Repräsentativität von 280 Beteiligungsantworten und fragte, welchen Einfluss diese auf die Auswahl der Fahrradstraßen hatten.",
+     "seite": 8
     },
     {
      "fraktion": "Verwaltung",
@@ -2086,19 +2139,23 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Da die beschlossene Erhöhung der Parkgebühren in der aktuellen Fassung hinterlegt sei, könne die Fraktion dem Mobilitätsplan unter diesen Voraussetzungen nicht zustimmen."
+     "satz": "Da die beschlossene Erhöhung der Parkgebühren in der aktuellen Fassung hinterlegt sei, könne die Fraktion dem Mobilitätsplan unter diesen Voraussetzungen nicht zustimmen.",
+     "seite": 6
     },
     {
      "fraktion": "DIE LINKE.",
-     "satz": "In dem möglichst einheitlich zu beschließenden Konzept tauchten nicht vereinbarte Maßnahmen zu Kurzzeitparkgebühren auf; die entsprechenden Beschlüsse müssten herausgenommen werden."
+     "satz": "In dem möglichst einheitlich zu beschließenden Konzept tauchten nicht vereinbarte Maßnahmen zu Kurzzeitparkgebühren auf; die entsprechenden Beschlüsse müssten herausgenommen werden.",
+     "seite": 6
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Einarbeitung der Gebührenbeschlüsse sei zunächst irritierend gewesen, doch lasse sich die Gebührenhöhe per Änderungsantrag streichen, ohne das gesamte Parkraummanagement aufzugeben."
+     "satz": "Die Einarbeitung der Gebührenbeschlüsse sei zunächst irritierend gewesen, doch lasse sich die Gebührenhöhe per Änderungsantrag streichen, ohne das gesamte Parkraummanagement aufzugeben.",
+     "seite": 6
     },
     {
      "fraktion": "Bündnis 90/ Die Grünen",
-     "satz": "Die Fraktion regte an, die Aussprache zunächst nach den Teilkonzepten fortzusetzen, da im Parkraummanagement gute Ideen vorgestellt würden."
+     "satz": "Die Fraktion regte an, die Aussprache zunächst nach den Teilkonzepten fortzusetzen, da im Parkraummanagement gute Ideen vorgestellt würden.",
+     "seite": 6
     },
     {
      "fraktion": "IBO",
@@ -2132,19 +2189,23 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Als Mitglied der Arbeitsgruppe habe man nicht an jeder Sitzung teilnehmen können, was auch an Berufstätigkeit und Terminkollisionen liege."
+     "satz": "Als Mitglied der Arbeitsgruppe habe man nicht an jeder Sitzung teilnehmen können, was auch an Berufstätigkeit und Terminkollisionen liege.",
+     "seite": 5
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Wegen parallel tagender Ratsausschüsse habe die Gruppe viele Termine der Arbeitsgruppe nicht wahrnehmen können."
+     "satz": "Wegen parallel tagender Ratsausschüsse habe die Gruppe viele Termine der Arbeitsgruppe nicht wahrnehmen können.",
+     "seite": 5
     },
     {
      "fraktion": "Bündnis 90/ Die Grünen",
-     "satz": "Die Fraktion gab an, über ihren Vertreter an jeder Sitzung der Arbeitsgruppe teilgenommen zu haben."
+     "satz": "Die Fraktion gab an, über ihren Vertreter an jeder Sitzung der Arbeitsgruppe teilgenommen zu haben.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion erklärte, über ihre Vertreterin regelmäßig an den Terminen der Arbeitsgruppe teilgenommen zu haben."
+     "satz": "Die Fraktion erklärte, über ihre Vertreterin regelmäßig an den Terminen der Arbeitsgruppe teilgenommen zu haben.",
+     "seite": 5
     }
    ],
    "ergebnis": ""
@@ -2210,23 +2271,28 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion zeigte Verständnis für die Sorgen der Wirtschaft, verwies auf laufende Innenstadtförderungen und regte eine Sondersitzung des Ausschusses im Mai an, damit der Mobilitätsplan vor den Sommerferien beschlossen werde."
+     "satz": "Die Fraktion zeigte Verständnis für die Sorgen der Wirtschaft, verwies auf laufende Innenstadtförderungen und regte eine Sondersitzung des Ausschusses im Mai an, damit der Mobilitätsplan vor den Sommerferien beschlossen werde.",
+     "seite": 12
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Betroffenen müssten mitgenommen werden; die Fraktion unterstütze eine Beratung im Wirtschaftsausschuss und könne sich eine Verschiebung der Ratsentscheidung vorstellen."
+     "satz": "Die Betroffenen müssten mitgenommen werden; die Fraktion unterstütze eine Beratung im Wirtschaftsausschuss und könne sich eine Verschiebung der Ratsentscheidung vorstellen.",
+     "seite": 12
     },
     {
      "fraktion": "CDU",
-     "satz": "Der Mobilitätsplan sei zu wichtig für einen schnellen Beschluss und dürfe den Einzelhandel nicht gefährden; eine getrennte Ausschussberatung und ein Ratsbeschluss erst nach der Juni-Sitzung seien vorstellbar."
+     "satz": "Der Mobilitätsplan sei zu wichtig für einen schnellen Beschluss und dürfe den Einzelhandel nicht gefährden; eine getrennte Ausschussberatung und ein Ratsbeschluss erst nach der Juni-Sitzung seien vorstellbar.",
+     "seite": 12
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Der Zeitplan sei zu knapp und die Öffentlichkeit müsse hergestellt werden; die Gruppe kündigte für März einen Vertagungsantrag in Richtung einer Ratsentscheidung im Juni an."
+     "satz": "Der Zeitplan sei zu knapp und die Öffentlichkeit müsse hergestellt werden; die Gruppe kündigte für März einen Vertagungsantrag in Richtung einer Ratsentscheidung im Juni an.",
+     "seite": 12
     },
     {
      "fraktion": "DIE LINKE.",
-     "satz": "Die Fraktion sprach sich ebenfalls dafür aus, bei der Beratung des Mobilitätsplans nichts zu überstürzen."
+     "satz": "Die Fraktion sprach sich ebenfalls dafür aus, bei der Beratung des Mobilitätsplans nichts zu überstürzen.",
+     "seite": 12
     },
     {
      "fraktion": "Verwaltung",
@@ -2260,7 +2326,8 @@
     },
     {
      "fraktion": "Gruppe FDP/Volt",
-     "satz": "Hielt den Vorstoß vor Verabschiedung des Mobilitätsplans für voreilig, kritisierte die Viertelstundentaktung und beantragte, nach den ersten beiden Stufen ab Sommer 2024 neu zu beraten."
+     "satz": "Hielt den Vorstoß vor Verabschiedung des Mobilitätsplans für voreilig, kritisierte die Viertelstundentaktung und beantragte, nach den ersten beiden Stufen ab Sommer 2024 neu zu beraten.",
+     "seite": 30
     },
     {
      "fraktion": "AfD",
@@ -2268,7 +2335,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Kritisierte das Herauslösen der Parkgebühren aus dem Mobilitätsplan, warnte vor dem Verlust von Umlandkunden trotz späterer Evaluation und beantragte eine einmalige moderate Erhöhung."
+     "satz": "Kritisierte das Herauslösen der Parkgebühren aus dem Mobilitätsplan, warnte vor dem Verlust von Umlandkunden trotz späterer Evaluation und beantragte eine einmalige moderate Erhöhung.",
+     "seite": 30
     }
    ],
    "ergebnis": "angenommen, mehrheitlich; Änderungsanträge von Die Linke, CDU und Gruppe FDP/Volt mehrheitlich abgelehnt"
@@ -2290,7 +2358,8 @@
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Hielt den Vorschlag des Mobilitätsplans für ausreichend, lehnte die Längenstaffelung per Änderungsantrag als bürokratisch und familienfeindlich ab und vermisste Vorteile für Elektroautos."
+     "satz": "Hielt den Vorschlag des Mobilitätsplans für ausreichend, lehnte die Längenstaffelung per Änderungsantrag als bürokratisch und familienfeindlich ab und vermisste Vorteile für Elektroautos.",
+     "seite": 19
     },
     {
      "fraktion": "SPD",
@@ -2320,19 +2389,23 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Wies Kritik an fehlender Beteiligung unter Verweis auf die Projektbegleitgruppe zurück, hielt die Erhöhung für sozial vertretbar sowie für die Verkehrswende nötig und plädierte für einen runden Tisch."
+     "satz": "Wies Kritik an fehlender Beteiligung unter Verweis auf die Projektbegleitgruppe zurück, hielt die Erhöhung für sozial vertretbar sowie für die Verkehrswende nötig und plädierte für einen runden Tisch.",
+     "seite": 16
     },
     {
      "fraktion": "CDU",
-     "satz": "Kritisierte fehlende Beteiligung, das Vorziehen vor dem Mobilitätsplan und Beschlüsse über die Legislaturperiode hinaus, warnte vor Schäden für die Innenstadt und beantragte Vertagung."
+     "satz": "Kritisierte fehlende Beteiligung, das Vorziehen vor dem Mobilitätsplan und Beschlüsse über die Legislaturperiode hinaus, warnte vor Schäden für die Innenstadt und beantragte Vertagung.",
+     "seite": 14
     },
     {
      "fraktion": "Die Linke",
-     "satz": "Unterstützte eine sozialverträgliche Anpassung samt Stärkung von ÖPNV und Park-and-Ride, lehnte aber Höhe, Stufenplan und automatische Erhöhungen ab und brachte einen eigenen Änderungsantrag ein."
+     "satz": "Unterstützte eine sozialverträgliche Anpassung samt Stärkung von ÖPNV und Park-and-Ride, lehnte aber Höhe, Stufenplan und automatische Erhöhungen ab und brachte einen eigenen Änderungsantrag ein.",
+     "seite": 14
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Hielt die Gebühren zwar für zu niedrig, wollte per Änderungsantrag aber nach den ersten beiden Stufen stoppen, 2024 evaluieren und forderte mehr Vorbereitungszeit sowie Park-and-Ride."
+     "satz": "Hielt die Gebühren zwar für zu niedrig, wollte per Änderungsantrag aber nach den ersten beiden Stufen stoppen, 2024 evaluieren und forderte mehr Vorbereitungszeit sowie Park-and-Ride.",
+     "seite": 14
     },
     {
      "fraktion": "Verwaltung",
@@ -2362,7 +2435,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion äußerte Verständnis für die Kritik und stimmte zu, dass zunächst bessere Alternativen für den Weg in die Innenstadt geschaffen werden müssten."
+     "satz": "Die Fraktion äußerte Verständnis für die Kritik und stimmte zu, dass zunächst bessere Alternativen für den Weg in die Innenstadt geschaffen werden müssten.",
+     "seite": 6
     }
    ],
    "ergebnis": ""
@@ -2380,7 +2454,8 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Für Maßnahmen aus dem Mobilitätsplan Oldenburg 2030 solle nach Darstellung der Fraktion eine Million € pauschal im Haushalt eingeplant werden, um die Verkehrswende für Klimaschutz und Lebensqualität voranzubringen."
+     "satz": "Für Maßnahmen aus dem Mobilitätsplan Oldenburg 2030 solle nach Darstellung der Fraktion eine Million € pauschal im Haushalt eingeplant werden, um die Verkehrswende für Klimaschutz und Lebensqualität voranzubringen.",
+     "seite": 25
     },
     {
      "fraktion": "SPD",
@@ -2484,7 +2559,8 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Entscheidung solle bis zum Beschluss eines verbindlichen Oldenburger Klimaziels vertagt werden, weil ein konkretes Zeitziel Tempo und Inhalte präge; zudem fehle politischer Wille zur Umverteilung des Verkehrsraums."
+     "satz": "Die Entscheidung solle bis zum Beschluss eines verbindlichen Oldenburger Klimaziels vertagt werden, weil ein konkretes Zeitziel Tempo und Inhalte präge; zudem fehle politischer Wille zur Umverteilung des Verkehrsraums.",
+     "seite": 19
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
@@ -2492,19 +2568,23 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Platz 3 in einer ADAC-Mobilitätsstudie vom Januar 2021 bestätige die bisherige Politik, verpflichte aber auch für die Zukunft, sodass ein neuer Rahmenplan nötig sei."
+     "satz": "Platz 3 in einer ADAC-Mobilitätsstudie vom Januar 2021 bestätige die bisherige Politik, verpflichte aber auch für die Zukunft, sodass ein neuer Rahmenplan nötig sei.",
+     "seite": 19
     },
     {
      "fraktion": "SPD",
-     "satz": "Der alte Rahmenplan von 2014 habe E-Mobilität und Carsharing nicht berücksichtigen können, weshalb ein neuer Plan für aktuelle Lösungen benötigt werde."
+     "satz": "Der alte Rahmenplan von 2014 habe E-Mobilität und Carsharing nicht berücksichtigen können, weshalb ein neuer Plan für aktuelle Lösungen benötigt werde.",
+     "seite": 19
     },
     {
      "fraktion": "AfD",
-     "satz": "Wegen der sich verschlechternden Verkehrssituation sei der neue Rahmenplan unter Einbindung aller Mobilitätsgruppen notwendig; der Verwaltung sei für die eingeworbenen Fördermittel zu danken."
+     "satz": "Wegen der sich verschlechternden Verkehrssituation sei der neue Rahmenplan unter Einbindung aller Mobilitätsgruppen notwendig; der Verwaltung sei für die eingeworbenen Fördermittel zu danken.",
+     "seite": 19
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Die Fraktion regte kostenloses Parken an, beispielsweise am Schloßplatz."
+     "satz": "Die Fraktion regte kostenloses Parken an, beispielsweise am Schloßplatz.",
+     "seite": 19
     },
     {
      "fraktion": "Verwaltung",
@@ -2530,19 +2610,23 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Verwaltung solle offene Einzelbeschlüsse umsetzen, statt erneut zwei Jahre zu warten und Steuergelder zu binden; zuvor müsse im Umweltausschuss ein klares Klimaziel festgelegt werden."
+     "satz": "Die Verwaltung solle offene Einzelbeschlüsse umsetzen, statt erneut zwei Jahre zu warten und Steuergelder zu binden; zuvor müsse im Umweltausschuss ein klares Klimaziel festgelegt werden.",
+     "seite": 5
     },
     {
      "fraktion": "CDU",
-     "satz": "Umwelt- und Klimaziele müssten Priorität haben; die Fraktion stimme zu, wenn der Ausbau der Cloppenburger Straße und die Mobilität in den Stadtteilen in der Begründung aufgenommen würden."
+     "satz": "Umwelt- und Klimaziele müssten Priorität haben; die Fraktion stimme zu, wenn der Ausbau der Cloppenburger Straße und die Mobilität in den Stadtteilen in der Begründung aufgenommen würden.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion kündigte Zustimmung zum CDU-Änderungsantrag an, damit sich die Entscheidung zum Rahmenplan nicht weiter verzögere."
+     "satz": "Die Fraktion kündigte Zustimmung zum CDU-Änderungsantrag an, damit sich die Entscheidung zum Rahmenplan nicht weiter verzögere.",
+     "seite": 5
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Oldenburg müsse als Oberzentrum das Umland einbeziehen; der Ausschuss müsse nun entscheiden, um das Ansehen der Politik nicht zu beschädigen."
+     "satz": "Oldenburg müsse als Oberzentrum das Umland einbeziehen; der Ausschuss müsse nun entscheiden, um das Ansehen der Politik nicht zu beschädigen.",
+     "seite": 5
     },
     {
      "fraktion": "WFO-LKR",
@@ -2632,15 +2716,18 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Es fehle eine aussagekräftige Zielsetzung wie Klimaneutralität und eine Evaluation bestehender Konzepte; zudem sei die Argumentation zum Fristablauf von Fördermitteln nicht nachvollziehbar."
+     "satz": "Es fehle eine aussagekräftige Zielsetzung wie Klimaneutralität und eine Evaluation bestehender Konzepte; zudem sei die Argumentation zum Fristablauf von Fördermitteln nicht nachvollziehbar.",
+     "seite": 10
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Cloppenburger Straße fehle im Entwurf und höhengleiche Bahnübergänge müssten früher gelöst werden; wegen offenen Beratungsbedarfs und des Drucks durch Förderfristen sei eine Vertagung sinnvoller."
+     "satz": "Die Cloppenburger Straße fehle im Entwurf und höhengleiche Bahnübergänge müssten früher gelöst werden; wegen offenen Beratungsbedarfs und des Drucks durch Förderfristen sei eine Vertagung sinnvoller.",
+     "seite": 10
     },
     {
      "fraktion": "SPD",
-     "satz": "Zunächst regte die Fraktion an, den Punkt für Verwaltungsausschuss und Rat als behandelt gelten zu lassen, stimmte schließlich aber der Vertagung in die nächste Ausschusssitzung zu."
+     "satz": "Zunächst regte die Fraktion an, den Punkt für Verwaltungsausschuss und Rat als behandelt gelten zu lassen, stimmte schließlich aber der Vertagung in die nächste Ausschusssitzung zu.",
+     "seite": 10
     },
     {
      "fraktion": "ADFC",

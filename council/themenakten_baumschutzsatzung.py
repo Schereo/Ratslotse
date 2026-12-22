@@ -23,6 +23,7 @@ that statute are in scope) and tree felling at single building sites.
 """
 from __future__ import annotations
 
+from council import ris
 from council.themenakten_modell import (
     Chapter,
     ChapterPart,
@@ -80,7 +81,7 @@ _D_SYNOPSE = 293493
 
 # Sources several chapters cite.
 _Q_SATZUNG = ChapterSource("satzung", _M_SATZUNG, document_id=_D_SATZUNG,
-                           title="Satzungstext, wie ihn der Rat beschlossen hat")
+                           title="Satzungstext, Anlage zum Beschluss des Rates")
 _Q_BEGRUENDUNG = ChapterSource("begruendung", _M_SATZUNG, document_id=_D_BEGRUENDUNG,
                                title="Begründung der Satzung")
 _Q_VORLAGE = ChapterSource("vorlage", _M_SATZUNG)
@@ -96,6 +97,12 @@ _Q_RAT2024 = ChapterSource("rat2024", ksinr=4297,
 _Q_RAT2025 = ChapterSource("rat2025", ksinr=4499, title="Baumschutzsatzung, Beschluss")
 _Q_ASUK0625 = ChapterSource("ausschuss0625", ksinr=4439, title="Baumschutzsatzung, Vorberatung")
 _Q_ASUK0325 = ChapterSource("ausschuss0325", ksinr=4436, title="Einleitung des Verfahrens für die Satzung")
+# The minutes of 10.09.2026 came out after 90 days, too late for the daily
+# reader of minutes: linked by their document until the store has them.
+_PR_ASUK0926 = ris.file_url(317863)
+_Q_ASUK0926 = ChapterSource("ausschuss0926", url=_PR_ASUK0926,
+                            label="Protokoll · Ausschuss für Stadtgrün, Umwelt und Klima · 10.09.2026",
+                            title="Änderungen der Baumschutzsatzung, zurückgezogen")
 _Q_RAT2026 = ChapterSource("rat2026", ksinr=4702, title="Kompensation bei städtischen Baumfällungen, Beschluss")
 
 # Title picture and two more freely licensed photos (council/themenbilder/
@@ -170,13 +177,14 @@ _KAPITEL = (
         fact=("25 €", "kostet ein Antrag, auch für mehrere Bäume"),
         parts=(
             ChapterPart("Der Antrag", (
-                "Wer einen geschützten Baum fällen will, beantragt schriftlich eine Ausnahme und gibt "
-                "Baumart, Stammumfang und Standort an.[[satzung:4]] Ein Antrag kostet 25 €, auch für "
+                "Wer einen geschützten Baum fällen will, beantragt schriftlich und mit Begründung eine "
+                "Ausnahme. Baumart, Stammumfang und Standort gehören dazu, der Standort in einem "
+                "Lageplan.[[satzung:4]] Ein Antrag kostet 25 €, auch für "
                 "mehrere Bäume; die Beratung ist kostenlos.[[aenderung]] Die Stadt muss die Ausnahme "
                 "erteilen, wenn der Baum Menschen oder wertvolle Sachen gefährdet und sich das nicht "
                 "mit zumutbarem Aufwand anders beheben lässt.[[satzung:3]] Dasselbe gilt, wenn er "
-                "kaum noch zu erhalten ist oder ein zulässiges Bauvorhaben nicht um ihn herum "
-                "geplant werden kann.[[satzung:4]]"
+                "mit zumutbarem Aufwand nicht mehr zu erhalten ist oder ein zulässiges Bauvorhaben "
+                "nicht um ihn herum geplant werden kann.[[satzung:4]]"
             )),
             ChapterPart("Ersatz oder Zahlung", (
                 "Neue Bäume kommen auf dasselbe Grundstück, in Ausnahmefällen auf ein anderes in "
@@ -208,8 +216,8 @@ _KAPITEL = (
         parts=(
             ChapterPart("Wer Anträge stellte", (
                 "Im ersten Jahr gingen 127 Anträge für 270 Bäume ein: 92 von Privatpersonen, 18 von "
-                "Unternehmen, 10 von öffentlichen Trägern und 7 von der Stadt selbst. 87 Prozent "
-                "waren nach höchstens fünf Arbeitstagen entschieden, fünf Verfahren dauerten länger "
+                "Unternehmen, 10 von öffentlichen Trägern und 7 von der Stadt selbst. Nach "
+                "höchstens fünf Arbeitstagen waren 100 davon entschieden, fünf Verfahren dauerten länger "
                 "als 16 Tage. Sechsmal wurde ein Härtefall anerkannt.[[jahr]] Nur in vier Fällen "
                 "wurde gezahlt statt gepflanzt,[[aenderung]] zusammen 11.000 €.[[jahr]] Vor dem Beschluss "
                 "hatte die Verwaltung Vergleichswerte genannt, die auf mehrere Hundert Anträge pro Jahr "
@@ -217,9 +225,11 @@ _KAPITEL = (
             )),
             ChapterPart("Was die Verwaltung daraus schließt", (
                 "Verzögerungen gab es nach dem Bericht vor allem, wenn Fotos, Baumart oder Lageplan "
-                "fehlten. Viele hätten die Satzung als Verbot der Gartenpflege missverstanden. "
+                "fehlten. Ein Teil der Bevölkerung habe die Satzung als Verbot der Gartenpflege "
+                "missverstanden. "
                 "Mehrere Fällungen ohne Genehmigung wurden festgestellt. Ab Herbst 2026 sollte ein "
-                "Online-Assistent durch den Antrag führen; geändert werden müsse die Satzung dafür "
+                "Online-Assistent durch den Antrag führen, über Gefahrenbäume will die Stadt in der "
+                "Regel binnen 24 Stunden entscheiden. Geändert werden müsse die Satzung dafür "
                 "nicht.[[jahr]]"
             )),
         ),
@@ -250,8 +260,9 @@ _KAPITEL = (
             ChapterPart("Warum die Satzung bleibt", (
                 "Eine Mehrheit allein reicht nicht: Die Ja-Stimmen müssen mindestens 20 Prozent der "
                 "Wahlberechtigten der letzten Kommunalwahl ausmachen.[[ablauf]] Diese Zahl wurde "
-                "verfehlt, die Satzung blieb bestehen.[[ergebnis]] Die CDU verwies tags darauf im "
-                "Rat auf die Mehrheit der Teilnehmenden gegen die Satzung.[[rat0226:21]]"
+                "verfehlt, die Satzung blieb bestehen.[[ergebnis]] Als der Rat tags darauf über das "
+                "Stadion stritt, verwies die CDU auf die Mehrheit der Teilnehmenden gegen die "
+                "Satzung.[[rat0226:21]]"
             )),
         ),
         sources=(
@@ -268,14 +279,14 @@ _KAPITEL = (
     ),
     Chapter(
         key="aenderungen",
-        title="Was geändert werden soll",
-        question="Welche Vorschläge liegen auf dem Tisch, und was ist entschieden?",
-        fact=("offen", "Änderungsanträge vom Mai und Juni 2026"),
+        title="Was geändert werden sollte",
+        question="Welche Vorschläge gab es, und was wurde daraus?",
+        fact=("10.09.2026", "beide Änderungsanträge zurückgezogen"),
         parts=(
             ChapterPart("Vorschlag von SPD und BSW", (
                 "SPD und BSW beantragten im Mai 2026, kleinere Ersatzbäume zuzulassen und die Zahlung "
-                "zu senken. Außerdem soll die Satzung Härtefälle ausdrücklich nennen. Die "
-                "Verwaltung hält das meiste für schon gängige Praxis und die vorgeschlagene Zahlung "
+                "zu senken. Außerdem sollte die Satzung Härtefälle ausdrücklich nennen. Die "
+                "Verwaltung hielt das meiste für schon gängige Praxis und die vorgeschlagene Zahlung "
                 "für deutlich zu niedrig: Ein neuer Baum koste mit Pflanzung und Pflege etwa "
                 "1.500 €.[[aenderung]]"
             ), rows=(
@@ -285,18 +296,19 @@ _KAPITEL = (
                 ("Zahlung je fehlendem Baum, Vorschlag", "400 €", "aenderung"),
             )),
             ChapterPart("Vorschlag der CDU", (
-                "Die CDU wollte die Satzung ab Juli 2026 vorläufig nicht mehr anwenden und bis Ende "
-                "2026 grundlegend überarbeiten lassen, unter Beteiligung unter anderem der "
-                "Bürgervereine, der Initiatoren des Bürgerbegehrens und der Umweltverbände. Die "
-                "Verwaltung nennt eine Aussetzung weder fachlich noch rechtlich "
-                "geboten.[[cdu2026]]"
+                "Die CDU wollte die Satzung ab Juli 2026 aussetzen, bis sie grundlegend überarbeitet "
+                "ist. Einen Vorschlag dafür sollte die Verwaltung bis Ende 2026 vorlegen und dabei "
+                "unter anderem Bürgervereine, die Initiatoren des Bürgerbegehrens und die "
+                "Umweltverbände beteiligen. Die Verwaltung nannte eine Aussetzung weder fachlich "
+                "noch rechtlich geboten.[[cdu2026]]"
             )),
-            ChapterPart("Stand", (
-                "Entschieden ist nichts. Der Ausschuss für Stadtgrün, Umwelt und Klima vertagte die "
+            ChapterPart("Was daraus wurde", (
+                "Abgestimmt wurde darüber nicht. Der Ausschuss für Stadtgrün, Umwelt und Klima vertagte die "
                 "Anträge am 11.06.2026,[[ausschuss0626:15]] der Rat nahm sie am 29.06.2026 von der "
-                "Tagesordnung.[[rat0626:22]] Das BSW erklärte im August, die CDU sei den gemeinsamen "
-                "Antrag mit der SPD nicht mitgegangen, deshalb gebe es noch keine "
-                "Entscheidung.[[rat2026:9]]"
+                "Tagesordnung.[[rat0626:22]] Am 10.09.2026 waren beide Anträge "
+                "zurückgezogen. Die CDU erklärte, eine Beratung in den letzten "
+                "Wochen vor dem neuen Rat sei nicht mehr nötig; an ihrer Haltung zur Satzung ändere das "
+                "nichts. Die Satzung gilt unverändert.[[ausschuss0926]]"
             )),
         ),
         sources=(
@@ -305,7 +317,7 @@ _KAPITEL = (
             ChapterSource("cdu2026", "v:26/0631"),
             ChapterSource("ausschuss0626", ksinr=4665, title="Änderungen der Baumschutzsatzung, vertagt"),
             ChapterSource("rat0626", ksinr=4695, title="Änderungen der Baumschutzsatzung, abgesetzt"),
-            _Q_RAT2026,
+            _Q_ASUK0926,
         ),
     ),
     Chapter(
@@ -325,7 +337,7 @@ _KAPITEL = (
             ChapterPart("Mehr Ersatz als vorgeschrieben", (
                 "Bis 2025 bemaß die Stadt den Ersatz für ihre Bäume nach dem Volumen der Krone. Die "
                 "Satzung zählt nach dem Stammumfang und verlangt meist weniger.[[kronen]] Seit dem "
-                "31.08.2026 gilt für die Stadt wieder das alte Maß: Neue Bäume sollen das verlorene "
+                "31.08.2026 gilt für städtische Bauvorhaben wieder das alte Maß: Neue Bäume sollen das verlorene "
                 "Kronenvolumen binnen zehn Jahren ausgleichen. Der Rat beschloss das einstimmig bei "
                 "zwei Enthaltungen.[[rat2026:9]]"
             )),
@@ -354,7 +366,7 @@ _KAPITEL = (
         fact=("30.06.2025", "vom Rat beschlossen"),
         parts=(
             ChapterPart("2020 bis 2021: erst eine Strategie", (
-                "Den Anstoß gab der Naturschutzbund (NABU), der 2020 beantragte, einen Vertreter der "
+                "2020 beantragte der Naturschutzbund (NABU), einen Vertreter der "
                 "Stadt Hildesheim zu deren Baumschutzsatzung zu hören.[[ausschuss2020:12]] Seinen "
                 "eigenen Antrag auf eine Satzung zog er 2021 zugunsten eines gemeinsamen Vorschlags "
                 "mit der SPD zurück.[[ausschuss0621:9]] Der Rat beschloss am 28.06.2021 bei "
@@ -397,12 +409,12 @@ _KAPITEL = (
         parts=(
             ChapterPart("2024: Abende und Online-Beteiligung", (
                 "Vom 6. Februar bis zum 15. März 2024 konnten alle online mitreden, dazu gab es vier "
-                "Abende an verschiedenen Orten.[[bericht2024]] Dort waren insgesamt rund 180 Personen, "
+                "Abende an verschiedenen Orten.[[bericht2024]] Sie zählten zusammen rund 180 "
+                "Teilnahmen, "
                 "online gingen 166 Beiträge ein.[[strategie:20]] Die Mehrzahl an den Abenden wünschte "
-                "sich verbindliche Regeln für öffentliche und private Flächen. Auf Zetteln forderten "
-                "sie auch höhere Strafen für verbotenes Fällen und Hilfe beim Laub für "
-                "Ältere;[[zettel2024:13]] jemand wollte den eigenen Baum weiter frei zurückschneiden "
-                "dürfen.[[zettel2024:22]] Die Umweltverbände "
+                "sich verbindliche Regeln für öffentliche und private Flächen.[[vorlage]] Genannt "
+                "wurden auch höhere Strafen für verbotenes Fällen und Hilfe beim Laub für "
+                "Ältere.[[zettel2024:13]] Die Umweltverbände "
                 "sammelten im selben Frühjahr mehrere Tausend Unterschriften für eine "
                 "Satzung.[[vorlage]]"
             )),
@@ -457,7 +469,8 @@ _KAPITEL = (
                 "umgesetzt ist und gewirkt hat.[[strategie:29]]"
             )),
             ChapterPart("Kosten nach Schätzung der Verwaltung", (
-                "Die ersten drei Zahlen gelten für den Fall, dass alles umgesetzt wird.[[kosten:3]] Die "
+                "Personal, einmalige und jährliche Kosten gelten für den Fall, dass die ganze "
+                "Strategie umgesetzt wird.[[kosten:3]] Die "
                 "Ersatzpflanzungen kommen hinzu; ihre Kosten hängen davon ab, wie viele Bäume "
                 "gefällt werden.[[kosten:1]]"
             ), rows=(
@@ -469,7 +482,7 @@ _KAPITEL = (
             ChapterPart("Stand der Umsetzung", (
                 "Das digitale Baumkataster war im Dezember 2025 in der Beschaffung.[[ausschuss1225:4]] Erste "
                 "Verbesserungen an vorhandenen Baumstandorten wertete die Verwaltung im Sommer 2026 "
-                "als Erfolg.[[standorte]] Ein eigenes Förderprogramm für die Pflege alter Bäume, das "
+                "als Erfolg.[[standorte]] Ein eigenes Förderprogramm für die Pflege von Bäumen, das "
                 "die CDU im Januar 2025 beantragt hatte, lehnte der Ausschuss ab.[[ausschuss0325:15]]"
             )),
         ),
@@ -551,10 +564,10 @@ _FRAGEN = (
         PartyAnswer("AfD", "no", "Anreize statt Verbote", 4499, 20),
         PartyAnswer("FDP", "no", "Zahlen fehlen", 4499, 21),
     )),
-    PartyQuestion("2026", "Satzung wieder ändern?", "noch nicht entschieden", (
+    PartyQuestion("2026", "Satzung wieder ändern?", "Anträge zurückgezogen", (
         PartyAnswer("SPD", "yes", "mit beantragt", 4702, 9),
         PartyAnswer("BSW", "yes", "mit beantragt", 4702, 9),
-        PartyAnswer("CDU", "yes", "hält sie für nachteilig", 4702, 9),
+        PartyAnswer("CDU", "yes", "nachteilig, mit eigenem Antrag", 4702, 9),
     )),
 )
 
@@ -599,7 +612,7 @@ _HALTUNGEN = (
         "Bevormundung.[[3708:23]] 2024 blieb sie bei Baumschutz ohne Satzung.[[4297:25]] 2025 hielt sie "
         "der Stadt vor, selbst die meisten Bäume zu fällen,[[4499:20]] und wollte den Beschluss "
         "vertagen.[[4499:21]] 2026 nannte sie die Satzung nachteilig für die Bürgerinnen und "
-        "Bürger.[[4702:9]]")),
+        "Bürger, ging den Antrag von SPD und BSW aber nicht mit.[[4702:9]]")),
     PartyStance("FDP", (
         "2023 wandte sich die Gruppe FDP/Volt dagegen, eine Satzung ohne Beteiligung der "
         "Öffentlichkeit mit der Ratsmehrheit durchzusetzen.[[4089:33]] 2024 sprach sie sich gegen "
@@ -650,9 +663,9 @@ THEMENAKTE = Themenakte(
     public_blocks=(
         TextBlock(
             "Was geschützt ist",
-            "Bäume ab einem Meter Stammumfang, gemessen in einem Meter Höhe. Das gilt für die "
-            "ganze Stadt, für Privatleute, Unternehmen und die Stadt selbst. Obstbäume und Wald "
-            "sind ausgenommen.",
+            "Laubbäume sowie Eiben, Lärchen und Kiefern ab einem Meter Stammumfang, gemessen in "
+            "einem Meter Höhe. Das gilt für die ganze Stadt, für Privatleute, Unternehmen und die "
+            "Stadt selbst. Wald und die meisten Obstbäume sind ausgenommen.",
             chapter="schutz",
         ),
         TextBlock(
@@ -671,8 +684,8 @@ THEMENAKTE = Themenakte(
         TextBlock(
             "Worüber gestritten wird",
             "Gegner sehen einen Eingriff ins Eigentum und mehr Bürokratie, Befürworter gleiche "
-            "Regeln für alle und Schutz für alte Bäume. Seit Mai 2026 liegen Anträge vor, die "
-            "Satzung zu lockern oder auszusetzen. Entschieden ist darüber nicht.",
+            "Regeln für alle und Schutz für alte Bäume. Anträge vom Mai und Juni 2026, die "
+            "Satzung zu lockern oder auszusetzen, wurden im September zurückgezogen.",
             chapter="aenderungen",
         ),
     ),
@@ -735,9 +748,9 @@ THEMENAKTE = Themenakte(
         Phase("Auftrag: auch private Bäume", matter_key=_M_AUFTRAG_2024, date="2024-09-30"),
         Phase("Satzung beschlossen", matter_key=_M_SATZUNG, date="2025-06-30"),
         Phase("In Kraft", date="2025-07-19", source_url=_PM_IN_KRAFT),
-        Phase("Bürgerentscheid", date="2026-02-22", source_url=_PM_ERGEBNIS,
+        Phase("Bürgerentscheid", date="2026-02-22", source_url=_PM_ERGEBNIS),
+        Phase("Änderungsanträge zurückgezogen", date="2026-09-10", source_url=_PR_ASUK0926,
               status="In Kraft seit Juli 2025"),
-        Phase("Änderung der Satzung", plan="noch nicht entschieden"),
     ),
     images=(_BILD_EICHE, _BILD_STUEMPFE, _BILD_EVERSTEN, _BILD_MAMMUTBAUM),
     title_image=0,
@@ -747,7 +760,7 @@ THEMENAKTE = Themenakte(
         positions=(
             DebatePosition(
                 "Bündnis 90/Die Grünen", "dafür",
-                "Auf vielen Grundstücken seien alte Bäume neuen Bauten gewichen. Die Satzung treffe vor "
+                "Auf vielen Grundstücken seien schützenswerte Bäume neuen Bauten gewichen. Die Satzung treffe vor "
                 "allem große Investoren und schaffe eine einheitliche Regel für alle. Zu ihr seien "
                 "häufig falsche Informationen verbreitet worden."),
             DebatePosition(
@@ -778,12 +791,12 @@ THEMENAKTE = Themenakte(
     beispielfragen=(
         "Darf ich in Oldenburg einen Baum in meinem Garten fällen?",
         "Wie ging der Bürgerentscheid zur Baumschutzsatzung aus?",
-        "Welche Änderungen an der Baumschutzsatzung sind beantragt?",
+        "Welche Änderungen an der Baumschutzsatzung waren beantragt?",
     ),
     beispielfragen_kurz=(
         "Darf ich meinen Baum fällen?",
         "Wie ging der Bürgerentscheid aus?",
-        "Was soll geändert werden?",
+        "Was sollte geändert werden?",
     ),
     frage_zu="zur Baumschutzsatzung",
     aliases=(
@@ -865,7 +878,7 @@ THEMENAKTE = Themenakte(
         (_M_STRATEGIE_2021, "Auftrag: eine Strategie für den Baumerhalt"),
         (_M_AUFTRAG_2024, "Auftrag: Regeln auch für private Grundstücke"),
         (_M_SATZUNG, "Baumschutzsatzung"),
-        (_M_BEGEHREN, "Bürgerbegehren ist zulässig"),
+        (_M_BEGEHREN, "Ausschuss hält das Bürgerbegehren für zulässig"),
         (_M_KRONEN, "Stadt gleicht eigene Fällungen stärker aus"),
     ),
     press_title_patterns=(

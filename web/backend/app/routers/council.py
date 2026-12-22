@@ -88,7 +88,7 @@ from ..antworten import (CommitteeProfile, PersonContacts, PersonStatementAnswer
                          PlaceDetail, PLANZEICHNUNG_JPEG, SEITENBILD_JPEG, THEMENBILD_JPEG, DocumentPages, PolicyFieldRecaps, PolicyFields,
                          PublicNumbers, QaExampleSession, QaExamples,
                          QaShare, QaShareToken, ResearchCurrent, ResearchSnapshot, ResearchStarted,
-                         ResearchStopped, SessionDetail, SessionList, SessionReport, SharePreview, SitemapIndex, SitemapTopics,
+                         PreviewImage, ResearchStopped, SessionDetail, SessionList, SessionReport, SharePreview, SitemapIndex, SitemapTopics,
                          SitemapYearPages, Speeches,
                          SSE_ERKLAERUNG, SSE_FRAGE, SSE_PARTEIEN, SSE_RECHERCHE,
                          TemplateFollowed, TemplateFollows, TemplateUnfollowed, ThemenakteDetail,
@@ -5130,11 +5130,14 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
                     if "oldenburg" in title.casefold()
                     else f"{title} · Oldenburger Stadtrat"
                 )
-                return {
+                karte: SharePreview = {
                     "title": title,
                     "page_title": _page_title(page_lead),
                     "description": dossier.public_description or dossier.description,
                 }
+                if bild := _themenakten.preview_image(dossier):
+                    karte["image"] = cast(PreviewImage, bild)
+                return karte
         ent = e["entity"]
         n = ent.get("n") or 0
         count = f"{n} {'Beschluss' if n == 1 else 'Beschlüsse'}"

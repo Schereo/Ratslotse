@@ -3,7 +3,9 @@
 The bridge belongs to the federal waterways administration, so most of what
 is known comes from its reports in committee (minutes), from answers of the
 city administration and from the city's press releases — not from council
-decisions. Held against those sources on 21.12.2026, statement by statement.
+decisions. Held against those sources on 21.12.2026 and again on 22.12.2026,
+statement by statement; the city's page about the works (state 17.12.2026)
+names the contractor and the new dates.
 
 Left out on purpose: a current price of the new bridge (none is stated after
 the estimate of 2018), the state funding amount for the wider footways (only
@@ -43,6 +45,13 @@ _PM_BUNDESMITTEL = (
 )
 _PM_2028 = _PRESSE + "neue-caecilienbruecke-soll-2028-fertiggestellt-sein.html"  # 18.09.2025
 
+# The city's page about the works, "Zuletzt geändert am 17. Dezember 2026":
+# contract awarded "Ende 2026" to Ludwig Freytag, works from "Beginn des
+# Frühjahrs 2027", opening "voraussichtlich im Jahr 2029".
+_BAUSTELLE = "https://www.oldenburg.de/startseite/stadtraum/verkehr-mobilitaet/baustellen/neubau-caecilienbruecke.html"
+_STAND_BAUSTELLE = "Stadt Oldenburg · Stand 17.12.2026"
+
+_Q_BAUSTELLE = ChapterSource("baustelle", url=_BAUSTELLE, label=_STAND_BAUSTELLE, title="Neubau Cäcilienbrücke")
 _Q_FREIGABE = ChapterSource("freigabe", url=_PM_FREIGABE, label="Stadt Oldenburg · 10.07.2026",
                             title="Weg für Neubau der Cäcilienbrücke ist frei")
 _Q_DRUCK = ChapterSource("druck", url=_PM_DRUCK, label="Stadt Oldenburg · 01.07.2026",
@@ -131,11 +140,11 @@ _KAPITEL = (
             )),
             ChapterPart("Was die Gutachter fanden", (
                 "2009 berichtete das Wasser- und Schifffahrtsamt von erheblichen Schäden: "
-                "Korrosion drückte auf das Bauwerk, und wegen der Gründung verringerte sich "
-                "der Abstand zwischen den Hubtürmen. Ein Gutachter empfahl, die vier Türme "
+                "Rost drückte auf das Bauwerk, und wegen des Fundaments rückten die "
+                "Hubtürme näher zusammen. Ein Gutachter empfahl, die vier Türme "
                 "zwischen 2016 und 2021 neu aufzubauen; ein zweiter hielt es für zwingend, "
                 "den Antrieb binnen drei bis fünf Jahren zu ersetzen.[[wsa2009:7]] 2013 "
-                "nannte ein Gutachter das Bauwerk abgängig: Die Brücke klemme zwischen den "
+                "hielt ein Gutachter die Brücke nicht mehr für erhaltbar: Sie klemme zwischen den "
                 "Widerlagern, die Türme seien einander näher gekommen.[[wsa2013:8]]"
             )),
             ChapterPart("Die letzten Jahre im Betrieb", (
@@ -178,8 +187,8 @@ _KAPITEL = (
             ChapterPart("Das Konzept der Oldenburger Planer", (
                 "Drei Oldenburger Planer legten ein Konzept vor, die Brücke zu "
                 "erhalten.[[bericht2015]] Der Rat forderte die Wasser- und "
-                "Schifffahrtsverwaltung am 31.03.2014 einstimmig auf, den Vorschlag fair und "
-                "unvoreingenommen zu prüfen.[[resolution2014]] Am 03.04.2014 beauftragte "
+                "Schifffahrtsverwaltung am 31.03.2014 mehrheitlich bei fünf Enthaltungen auf, "
+                "den Vorschlag fair und unvoreingenommen zu prüfen.[[rat2014:30]] Am 03.04.2014 beauftragte "
                 "der Ausschuss für Stadtplanung und Bauen die Verwaltung mehrheitlich, mit "
                 "dem Amt über eine Unterbrechung des laufenden Planungswettbewerbs und über "
                 "die Veröffentlichung der Gutachten zu verhandeln.[[asb2014:21]] Das Amt hob "
@@ -188,7 +197,7 @@ _KAPITEL = (
             )),
             ChapterPart("Die Entscheidung 2015", (
                 "Im April 2015 stellte das Amt das Ergebnis vor: Der Teilerhalt sei machbar, "
-                "aber mit höheren Kosten und wegen der alten Gründung mit hohen Risiken "
+                "aber mit höheren Kosten und wegen des alten Fundaments mit hohen Risiken "
                 "verbunden; nur ein Neubau sichere den Betrieb für mindestens "
                 "80 Jahre.[[wsa2015:5]] Als Bundesbehörde müsse es die wirtschaftlichste "
                 "Variante umsetzen.[[wsa2015:6]]"
@@ -198,9 +207,7 @@ _KAPITEL = (
             _Q_BERICHT2013,
             _Q_ASB2013,
             ChapterSource("bericht2015", "v:15/0181"),
-            ChapterSource("resolution2014",
-                          "t:resolution cäcilienbrücke|fdp wfo vom 29 03 14 spd vom 30 03 14 "
-                          "und bündnis 90 die grünen|2014-03-30"),
+            ChapterSource("rat2014", ksinr=2108, title="Resolution zur Cäcilienbrücke"),
             ChapterSource("asb2014", ksinr=2170, title="Dringlichkeitsantrag zum Verfahren Cäcilienbrücke"),
             ChapterSource("stand2014", "t:sachstandsbericht cäcilienbrücke"),
             ChapterSource("wsa2015", ksinr=2331,
@@ -225,8 +232,8 @@ _KAPITEL = (
             ChapterPart("Was die Brücke nicht bekommt", (
                 "Eine Fernsteuerung war angedacht und wurde nach einer Untersuchung "
                 "verworfen.[[entwurf:14]] Einen Aufzug auf den Steg gibt es nicht: Er sei "
-                "technisch nicht möglich, und die Sperrzeiten seien kurz. Gesenkt ist die "
-                "Brücke auch für Menschen mit eingeschränkter Mobilität befahrbar; an den "
+                "technisch nicht möglich, und die Sperrzeiten seien kurz. Ist die Brücke "
+                "unten, können auch Menschen mit eingeschränkter Mobilität sie nutzen; an den "
                 "Treppen sind Schienen für Fahrräder vorgesehen.[[entwurf:15]]"
             )),
             ChapterPart("Breite der Wege", (
@@ -249,7 +256,7 @@ _KAPITEL = (
         key="zustaendig",
         title="Wer zuständig ist und wer zahlt",
         question="Wer entscheidet über die Brücke, und was zahlt die Stadt?",
-        fact=("410.000 €", "der Stadt für breitere Wege, Haushalt 2023"),
+        fact=("410.000 €", "standen 2023 für breitere Wege im Haushalt"),
         parts=(
             ChapterPart("Wer zuständig ist", (
                 "Die Brücke steht im Eigentum und in der Unterhaltungslast der Wasserstraßen- "
@@ -260,12 +267,12 @@ _KAPITEL = (
                 "übergeben.[[rahmen]]"
             )),
             ChapterPart("Was die Stadt zahlt", (
-                "2009 erklärte das Amt, die Stadt müsse sich an den Kosten nicht beteiligen, "
-                "weil die Brücke ganz dem Bund gehöre.[[wsa2009:7]] Beteiligen muss sie sich "
+                "An der Instandhaltung der alten Brücke musste sich die Stadt nicht beteiligen, "
+                "weil die Brücke ganz dem Bund gehörte.[[wsa2009:7]] Beim Neubau zahlt sie "
                 "nur, wenn sie mehr Verkehrsraum auf der Brücke verlangt.[[bericht2013]] Das "
                 "tut sie mit breiteren Rad- und Fußwegen; im Haushalt 2023 standen dafür "
-                "410.000 €.[[haushalt2023:31]] Das Land wollte die Verbreiterung nach dem "
-                "Stand von Dezember 2021 fördern.[[foerderung:4]] Für den Neubau selbst "
+                "410.000 €, die Hälfte davon als Fördermittel des "
+                "Landes.[[haushalt2023:31, invest2023:52, invest2023:53, foerderung:4]] Für den Neubau selbst "
                 "nannte das Amt 2018 eine Kostenschätzung im unteren zweistelligen "
                 "Millionenbereich.[[entwurf:14]]"
             )),
@@ -276,6 +283,8 @@ _KAPITEL = (
             ChapterSource("rahmen", _M_RAHMEN),
             _Q_WSA2009,
             ChapterSource("haushalt2023", ksinr=3819, title="Haushalt 2023, Teilhaushalt Verkehr und Straßenbau"),
+            ChapterSource("invest2023", "v:22/0756", document_id=253106,
+                          title="Investitionsprogramm 2023, Verkehr und Straßenbau"),
             ChapterSource("foerderung", ksinr=3698, title="Haushalt 2022, Fördermittel des Landes"),
             _Q_ENTWURF,
         ),
@@ -284,7 +293,7 @@ _KAPITEL = (
         key="bund",
         title="Der Streit mit dem Bund",
         question="Warum wurde der Neubau 2026 erst zurückgestellt, und was hat der Rat unternommen?",
-        fact=("10.07.2026", "Bundesmittel freigegeben"),
+        fact=("Juli 2026", "Bundesmittel freigegeben"),
         parts=(
             ChapterPart("2025: Resolution des Rats", (
                 "Am 25.08.2025 forderte der Rat das Amt auf, Planung und Bau zu beschleunigen, "
@@ -310,7 +319,7 @@ _KAPITEL = (
                 "Geld bereitstehe und die Verzögerungen keine technischen Gründe "
                 "hätten.[[asb2026:20]]"
             )),
-            ChapterPart("Beschwerde, Freigabe und Zeitplan", (
+            ChapterPart("Beschwerde, Freigabe und Auftrag", (
                 "Der Rat beschloss am 29.06.2026 bei einer Gegenstimme, "
                 "dass die Verwaltung eine Dienst- und Fachaufsichtsbeschwerde gegen das Amt "
                 "einlegt, also eine Beschwerde bei dessen vorgesetzter Behörde, und der "
@@ -320,10 +329,12 @@ _KAPITEL = (
                 "verbindlich zusagt, alle Kosten zu erstatten.[[druck]] Am 06.07.2026 "
                 "beschloss das Bundeskabinett den Entwurf des Bundeshaushalts 2027, der "
                 "Ersatzbauten an Bundeswasserstraßen aus dem Sondervermögen für "
-                "Infrastruktur finanziert. Am 10.07.2026 gab das Bundesverkehrsministerium "
-                "die Mittel frei, am selben Tag wurde die Ausschreibung veröffentlicht. "
-                "Der Auftrag sollte bis Ende 2026 vergeben werden; der Bau könnte im "
-                "zweiten Quartal 2027 beginnen und soll 33 Monate dauern.[[freigabe]]"
+                "Infrastruktur finanziert. Kurz darauf gab das Bundesverkehrsministerium die "
+                "Mittel frei, am 10.07.2026 wurde der Bau ausgeschrieben; er soll 33 Monate "
+                "dauern.[[freigabe]] Ende 2026 bekam das Oldenburger Unternehmen Ludwig "
+                "Freytag den Auftrag. Die Arbeiten sollen zu Beginn des Frühjahrs 2027 "
+                "anfangen, die Brücke soll 2029 freigegeben werden. Für das Frühjahr plant "
+                "das Amt eine Veranstaltung für die Bürgerinnen und Bürger.[[baustelle]]"
             )),
         ),
         sources=(
@@ -335,6 +346,7 @@ _KAPITEL = (
             _Q_ASB2026,
             ChapterSource("rat2026", _M_RAT_2026),
             _Q_FREIGABE,
+            _Q_BAUSTELLE,
         ),
     ),
     Chapter(
@@ -365,9 +377,10 @@ _KAPITEL = (
                 "Stadtverwaltung nicht; die Breite der Behelfsbrücke sei durch das "
                 "Landschaftsschutzgebiet begrenzt.[[va2020:11]] Sie ist 7,50 Meter breit, "
                 "ihre Rampen sind 3 Meter breit und haben 6 % Gefälle. Für einen gemeinsamen "
-                "Geh- und Radweg in beiden Richtungen reicht das nach den Regeln nicht; die "
-                "Verwaltung lehnte es 2020 deshalb ab, das Radfahren auf den Rampen "
-                "freizugeben.[[regel2020]]"
+                "Geh- und Radweg in beiden Richtungen reichen die Rampen nach den Regeln "
+                "nicht; die Verwaltung lehnte es 2020 deshalb ab, das Radfahren dort "
+                "freizugeben.[[regel2020]] Räder müssen über die ganze Behelfsbrücke geschoben "
+                "werden.[[baustelle]]"
             )),
         ),
         sources=(
@@ -381,6 +394,7 @@ _KAPITEL = (
             _Q_ASB2013,
             ChapterSource("va2020", ksinr=3410, title="Verkehrsregelung auf der Behelfsbrücke"),
             ChapterSource("regel2020", "v:20/0394"),
+            _Q_BAUSTELLE,
         ),
     ),
     Chapter(
@@ -400,9 +414,9 @@ _KAPITEL = (
                 "Rampen mit Steigungen.[[papier:7]] Stadtbusse fuhren nicht über die alte "
                 "Brücke, nur eine Regionalbuslinie und am Wochenende ein "
                 "Nachtbus.[[bericht2013]] 2018 wurden täglich 9.545 Fahrten von "
-                "Kraftfahrzeugen über die Brücke gezählt.[[rat2019:5]] Eine Hauptachse des "
-                "Autoverkehrs sollte der Straßenzug nach dem Positionspapier der Stadt von "
-                "2013 nicht werden.[[papier:8]]"
+                "Kraftfahrzeugen über die Brücke gezählt.[[rat2019:5]] Nach dem "
+                "Positionspapier der Stadt von 2013 sollte die Straße keine Hauptachse für "
+                "den Autoverkehr werden.[[papier:8]]"
             )),
             ChapterPart("Empfehlung und Beschluss 2023", (
                 "Ein Gutachten zum Mobilitätsplan 2030 empfahl, die Brücke später für den "
@@ -419,10 +433,9 @@ _KAPITEL = (
                 "Enthaltungen.[[rat2023:26]]"
             )),
             ChapterPart("Stand 2026", (
-                "Die Planung für das Teilkonzept Damm soll voraussichtlich 2027 beauftragt "
-                "werden. Eine eigene Berechnung der Luftschadstoffe für die Fälle Freigabe "
-                "und dauerhafte Sperrung ist derzeit nicht vorgesehen.[[rat2026b:5]] Das "
-                "Wallringkonzept ist nach Angaben der Stadtbaurätin vergeben.[[rat2026b:6]]"
+                "Wie der Platz auf der Straße Damm aufgeteilt wird, soll ein eigenes Konzept "
+                "klären; die Planung dafür wird voraussichtlich 2027 beauftragt. Eine eigene Berechnung der Luftschadstoffe für die Fälle Freigabe "
+                "und dauerhafte Sperrung ist derzeit nicht vorgesehen.[[rat2026b:5]]"
             )),
         ),
         sources=(
@@ -477,7 +490,7 @@ _FRAGEN = (
         PartyAnswer("CDU", "yes", "Erhalt vor Neubau", 2106, 7),
         PartyAnswer("Grüne", "yes", "für den Erhalt", 2108, 28),
         PartyAnswer("SPD", "yes", "erhalten, wenn möglich", 2108, 28),
-        PartyAnswer("FDP", "partly", "neutral prüfen", 2108, 28),
+        PartyAnswer("FDP", "yes", "Prüfung beantragt", 2108, 28),
         PartyAnswer("Die Linke", "partly", "im Wettbewerb prüfen", 2106, 7),
         PartyAnswer("Piraten", "partly", "im Wettbewerb prüfen", 2106, 7),
     )),
@@ -497,7 +510,8 @@ _FRAGEN = (
         PartyAnswer("FDP", "yes", "mit beantragt", 4502, 6),
         PartyAnswer("BSW", "yes", "hält sie für dringlich", 4502, 4),
         PartyAnswer("AfD", "no", "wirkungslos", 4502, 6),
-        PartyAnswer("Für Oldenburg", "no", "Symbolpolitik, enthalten", 4502, 6),
+        PartyAnswer("Volt", "yes", "mit beantragt", 4502, 6),
+        PartyAnswer("Für Oldenburg", "partly", "Symbolpolitik, enthalten", 4502, 6),
     )),
     PartyQuestion("2026", "Beschwerde gegen das Amt", "angenommen", (
         PartyAnswer("FDP", "yes", "beantragt", 4695, 23),
@@ -512,24 +526,22 @@ _FRAGEN = (
 
 # What moved. Start of construction: traffic committee 11.02.2013 (p. 8),
 # press release 01.07.2026 ("noch Ende 2025 … Baubeginn für 2026
-# zugesichert"), press release 10.07.2026. Completion: council 30.09.2019
+# zugesichert"), the city's page about the works. Completion: council 30.09.2019
 # (p. 5, "voraussichtlich bis 2024"), resolution of 25.08.2025 (p. 6, "2021
-# wurde verkündet … Ende 2025"), traffic committee 18.11.2024 (p. 17), and
-# for 07/2026 the sum of start and construction time. Construction time:
+# wurde verkündet … Ende 2025"), traffic committee 18.11.2024 (p. 17), the
+# city's page about the works (17.12.2026). Construction time:
 # 15.03.2018 (p. 14, "2 ½ Jahre"), 18.11.2024 (p. 18), 10.07.2026.
 _VERSCHIEBUNGEN = (
     Shift("Fertigstellung", (
         ShiftStep("2019-09-30", "erwartet im September 2019", 2025.0, "bis 2024", ksinr=3182, page=5),
         ShiftStep("2021-07-01", "verkündet 2021", 2026.0, "Ende 2025", ksinr=4502, page=6),
         ShiftStep("2024-11-18", "genannt im November 2024", 2028.5, "2028", ksinr=4241, page=17),
-        ShiftStep("2026-07-10", "gerechnet, Stand Juli 2026", 2030.1, "frühestens Anfang 2030",
-                  source_url=_PM_FREIGABE),
-    ), note="Juli 2026: Baubeginn im 2. Quartal 2027 und 33 Monate Bauzeit. "
-            "Die Angabe von 2021 nennt die Resolution des Rats vom 25.08.2025."),
+        ShiftStep("2026-12-17", "angekündigt im Dezember 2026", 2029.5, "2029", source_url=_BAUSTELLE),
+    ), note="Die Angabe von 2021 nennt die Resolution des Rats vom 25.08.2025."),
     Shift("Baubeginn", (
         ShiftStep("2013-02-11", "angekündigt im Februar 2013", 2017.5, "2017", ksinr=1881, page=8),
         ShiftStep("2025-12-15", "zugesichert Ende 2025", 2026.5, "2026", source_url=_PM_DRUCK),
-        ShiftStep("2026-07-10", "geplant im Juli 2026", 2027.4, "2. Quartal 2027", source_url=_PM_FREIGABE),
+        ShiftStep("2026-12-17", "angekündigt im Dezember 2026", 2027.25, "Frühjahr 2027", source_url=_BAUSTELLE),
     )),
     Shift("Bauzeit", (
         ShiftStep("2018-03-15", "genannt im März 2018", 30, "2 ½ Jahre", ksinr=2904, page=14),
@@ -558,7 +570,7 @@ _HALTUNGEN = (
     PartyStance("Die Linke", (
         "2013 hielt sie die technischen Gründe für den Neubau für hinzunehmen und wollte beim Ersatz "
         "mitreden.[[1962:3]] 2014 fand sie es sinnvoll, den Vorschlag zum Erhalt in den Wettbewerb "
-        "aufzunehmen.[[2106:7]] 2023 sprach sie sich dafür aus, die neue Brücke wieder für Autos zu "
+        "aufzunehmen,[[2106:7]] eine Resolution des Rats hielt sie danach für unnötig.[[2108:29]] 2023 sprach sie sich dafür aus, die neue Brücke wieder für Autos zu "
         "öffnen:[[4089:7]] Eine Sperrung benachteilige Osternburg und führe zu mehr "
         "Ausweichverkehr.[[4064:8]]")),
     PartyStance("Grüne", (
@@ -573,7 +585,7 @@ _HALTUNGEN = (
         "wird.[[4089:6]] Die Resolution von 2025 beantragte sie mit.[[4502:6]] Die "
         "Fachaufsichtsbeschwerde von 2026 unterstützte sie.[[4695:24]]")),
     PartyStance("FDP", (
-        "2014 wollte sie den Erhalt der Brücke fair und neutral prüfen lassen.[[2108:28]] 2023 war die "
+        "2014 beantragte sie im Rat, den Erhalt der Brücke fair und neutral zu prüfen.[[2108:27, 2108:28]] 2023 war die "
         "Gruppe FDP/Volt dafür, eine Sperrung für Autos ergebnisoffen zu prüfen.[[4089:7]] Die "
         "Resolution von 2025 beantragte die Fraktion mit,[[4502:6]] 2026 beantragte sie die "
         "Fachaufsichtsbeschwerde gegen das Wasserstraßenamt.[[4695:23]]")),
@@ -617,14 +629,14 @@ THEMENAKTE = Themenakte(
     ),
     public_description=(
         "Neubau der Cäcilienbrücke über den Küstenkanal: Abriss der alten Hubbrücke, "
-        "Behelfsbrücke, Entwurf, Bundesmittel und Zeitplan."
+        "Behelfsbrücke, Entwurf, Auftrag, Zeitplan und Kosten."
     ),
     public_lead="Eine neue Hubbrücke über den Küstenkanal, zwischen Damm und Bremer Straße.",
     public_summary=(
         "Die Cäcilienbrücke von 1927 verband die Innenstadt mit Osternburg. Seit April 2020 "
-        "ist sie gesperrt, Überbau und Türme sind abgerissen. An derselben Stelle baut der "
-        "Bund eine neue Brücke; bis dahin führt eine Behelfsbrücke den Fuß- und Radverkehr "
-        "über den Kanal.",
+        "ist sie gesperrt, Überbau und Türme sind abgerissen. An derselben Stelle lässt der "
+        "Bund eine neue Brücke bauen, der Auftrag ist vergeben. Bis sie fertig ist, führt "
+        "eine Behelfsbrücke zu Fuß über den Kanal; Räder werden geschoben.",
     ),
     public_blocks=(
         TextBlock(
@@ -637,8 +649,9 @@ THEMENAKTE = Themenakte(
         TextBlock(
             "Wer baut",
             "Die Brücke gehört dem Bund. Zuständig ist das Wasserstraßen- und "
-            "Schifffahrtsamt Weser-Jade-Nordsee. Der Rat entscheidet über den Bau nicht; "
-            "die Stadt hat ihre Anforderungen eingebracht und drängt auf Tempo.",
+            "Schifffahrtsamt Weser-Jade-Nordsee, gebaut wird vom Oldenburger Unternehmen Ludwig "
+            "Freytag. Der Rat entscheidet über den Bau nicht; die Stadt hat ihre "
+            "Anforderungen eingebracht und drängt auf Tempo.",
             chapter="zustaendig",
         ),
         TextBlock(
@@ -665,8 +678,9 @@ THEMENAKTE = Themenakte(
         Fact("Bauart", "Hubbrücke mit vier Türmen", ksinr=2904, page=14),
         Fact("Alte Brücke", "1927 erbaut, seit April 2020 gesperrt",
              source_url=_PM_2028, source_label="Stadt Oldenburg · 18.09.2025"),
-        Fact("Bis zum Neubau", "Behelfsbrücke für Fuß- und Radverkehr",
-             source_url=_PM_2028, source_label="Stadt Oldenburg · 18.09.2025"),
+        Fact("Baufirma", "Ludwig Freytag, Oldenburg", source_url=_BAUSTELLE, source_label=_STAND_BAUSTELLE),
+        Fact("Bis zum Neubau", "Behelfsbrücke, Räder werden geschoben",
+             source_url=_BAUSTELLE, source_label=_STAND_BAUSTELLE),
         Fact("Bauzeit", "33 Monate",
              source_url=_PM_FREIGABE, source_label="Stadt Oldenburg · 10.07.2026"),
     ),
@@ -681,7 +695,7 @@ THEMENAKTE = Themenakte(
         # 15.000 Fahrräder" and "werktäglich mit ca. 9.000 Kraftfahrzeugen".
         KeyFigure(
             value="15.000", unit="Fahrräder am Werktag",
-            label="fuhren höchstens über die alte Brücke, mehr als Autos",
+            label="fuhren höchstens über die alte Brücke, zeitweise mehr als Autos",
             matter_key=_M_RAHMEN, kind="bars",
             source_note="Positionspapier der Stadt von 2013, Seite 7",
             document_id=_POSITIONSPAPIER, page=7,
@@ -695,12 +709,12 @@ THEMENAKTE = Themenakte(
         # die Erhaltidee von 17 Mio. Euro", over a cycle of 80 years.
         KeyFigure(
             value="13", unit="Mio. €",
-            label="rechnete der Bund 2015 für den Neubau, weniger als für den Teilerhalt",
+            label="rechnete der Bund 2015 für einen Nachbau, weniger als für den Teilerhalt",
             matter_key="", kind="bars", ksinr=2331, page=7,
-            note="Barwerte über 80 Jahre: Bau und Unterhalt, auf einen Betrag umgerechnet. "
-                 "Kein Baupreis und kein heutiger Stand.",
+            note="Kosten über 80 Jahre, auf einen Betrag umgerechnet. Verglichen wurde ein "
+                 "Nachbau der alten Brücke, nicht der heutige Entwurf.",
             parts=(
-                FigurePart("Neubau", 13, "13 Mio. €"),
+                FigurePart("Nachbau", 13, "13 Mio. €"),
                 FigurePart("Teilerhalt", 17, "17 Mio. €"),
             ),
         ),
@@ -711,10 +725,11 @@ THEMENAKTE = Themenakte(
         Phase("Türme abgerissen", date="2025-08-31", date_label="August 2025", source_url=_PM_FREIGABE),
         Phase("Bundesmittel frei, Ausschreibung", date="2026-07-10", source_url=_PM_FREIGABE,
               status="Ausschreibung seit Juli 2026"),
-        Phase("Baubeginn", status="Baubeginn geplant für das 2. Quartal 2027",
-              plan="geplant 2. Quartal 2027"),
-        # Computed: the planned start plus 33 months (see the note at the shift).
-        Phase("Fertigstellung", plan="frühestens Anfang 2030"),
+        Phase("Auftrag vergeben", date="2026-12-17", date_label="Ende 2026", source_url=_BAUSTELLE,
+              status="Auftrag vergeben"),
+        Phase("Baubeginn", status="Baubeginn voraussichtlich im Frühjahr 2027",
+              plan="voraussichtlich Frühjahr 2027"),
+        Phase("Freigabe", plan="voraussichtlich 2029"),
     ),
     images=(_BILD_1939, _BILD_2013, _BILD_2021, _BILD_ENTWURF),
     title_image=1,

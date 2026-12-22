@@ -1674,7 +1674,7 @@
    "positionen": [
     {
      "fraktion": "BSW",
-     "satz": "Wollte vertagen, weil Angaben zu Kosten und Gesellschafterin fehlten."
+     "satz": "Wollte die Zusammenlegung der beiden Bäderbetriebe vertagen, weil Angaben zu Kosten und Gesellschafterin fehlten."
     },
     {
      "fraktion": "Verwaltung",
@@ -1682,7 +1682,7 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Verstand den Beschluss als sinnvollen Prüfauftrag."
+     "satz": "Verstand den Beschluss, die beiden Bäderbetriebe zusammenzulegen, als sinnvollen Prüfauftrag."
     }
    ],
    "ergebnis": "mehrheitlich bei vier Gegenstimmen"
@@ -1700,7 +1700,8 @@
    "positionen": [
     {
      "fraktion": "SPD",
-     "satz": "Beim Flötenteichbad seien viele Fehler gemacht worden, die zu einem Verlust an Vertrauen geführt hätten."
+     "satz": "Beim Flötenteichbad seien viele Fehler gemacht worden, die zu einem Verlust an Vertrauen geführt hätten.",
+     "seite": 8
     }
    ],
    "ergebnis": "beantwortet"
@@ -1718,7 +1719,7 @@
    "positionen": [
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Fragte nach der noch offenen Ermächtigung von rund 48 Mio. €."
+     "satz": "Fragte, wofür die noch offene Kreditermächtigung von rund 48 Mio. € bei den Bädern gedacht ist."
     },
     {
      "fraktion": "Verwaltung",
@@ -1740,11 +1741,12 @@
    "positionen": [
     {
      "fraktion": "SPD",
-     "satz": "Die Förderung schaffe Planungssicherheit."
+     "satz": "Die Förderung des BTB-Bads schaffe dem Verein Planungssicherheit."
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Bis zur Fertigstellung des Flötenteichbads sei das Bad des BTB sehr wichtig."
+     "satz": "Bis zur Fertigstellung des Flötenteichbads sei das Bad des BTB sehr wichtig.",
+     "seite": 27
     }
    ],
    "ergebnis": "einstimmig"
@@ -1762,27 +1764,30 @@
    "positionen": [
     {
      "fraktion": "Verwaltung",
-     "satz": "Das Bad brauche viel Energie. Ein Sonderkündigungsrecht erlaube neue Verhandlungen."
+     "satz": "Das Bad des BTB brauche viel Energie. Ein Sonderkündigungsrecht erlaube neue Verhandlungen."
     },
     {
      "fraktion": "SPD",
-     "satz": "Der Zuschuss bis 2030 gebe dem Verein Planungssicherheit."
+     "satz": "Der Zuschuss für das BTB-Bad bis 2030 gebe dem Verein Planungssicherheit."
     },
     {
      "fraktion": "FDP",
-     "satz": "Der Zuschuss helfe dem Schulschwimmen und der Ausbildung."
+     "satz": "Der Zuschuss für das BTB-Bad helfe dem Schulschwimmen und der Ausbildung."
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Jede zusätzliche Wasserzeit sei wichtig."
+     "satz": "Jede zusätzliche Wasserzeit sei wichtig.",
+     "seite": 5
     },
     {
      "fraktion": "BSW",
-     "satz": "Kinder müssten früh schwimmen lernen."
+     "satz": "Kinder müssten früh schwimmen lernen.",
+     "seite": 5
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Vorlage sichere das Bad für die nächsten Jahre."
+     "satz": "Die Vorlage sichere das Bad des BTB für die nächsten Jahre.",
+     "seite": 5
     }
    ],
    "ergebnis": "einstimmig"
@@ -1826,23 +1831,28 @@
    "positionen": [
     {
      "fraktion": "CDU",
-     "satz": "Hielt an regelmäßigen Berichten fest."
+     "satz": "Hielt an regelmäßigen Berichten fest.",
+     "seite": 11
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sah beim Bad Mängel im Aufbau und schlug Aufträge in Stufen vor."
+     "satz": "Sah beim Bad Mängel im Aufbau und schlug Aufträge in Stufen vor.",
+     "seite": 11
     },
     {
      "fraktion": "SPD",
-     "satz": "Gegen kriminelles Verhalten einzelner Personen helfe auch Controlling kaum."
+     "satz": "Gegen kriminelles Verhalten einzelner Personen helfe auch Controlling kaum.",
+     "seite": 11
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Die Probleme auf eine einzelne Person zu schieben, greife zu kurz."
+     "satz": "Die Probleme auf eine einzelne Person zu schieben, greife zu kurz.",
+     "seite": 12
     },
     {
      "fraktion": "FDP",
-     "satz": "Ein Auftrag an ein einziges Unternehmen biete eine gewisse Kostensicherheit."
+     "satz": "Ein Auftrag an ein einziges Unternehmen biete eine gewisse Kostensicherheit.",
+     "seite": 12
     }
    ],
    "ergebnis": "einstimmig mit Änderungen"
@@ -1868,11 +1878,12 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Fragte nach Wartungswegen und hielt die Kosten für die Reinigung für zu niedrig."
+     "satz": "Fragte nach Wartungswegen für die Solarmodule an der Lärmschutzwand und hielt die Kosten für ihre Reinigung für zu niedrig."
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Bezweifelte, dass 900.000 € reichen."
+     "satz": "Bezweifelte, dass 900.000 € reichen.",
+     "seite": 10
     }
    ],
    "ergebnis": "beraten, kein Beschluss"
@@ -1920,7 +1931,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Politik müsse jederzeit wissen, wie es um große Projekte steht."
+     "satz": "Die Politik müsse jederzeit wissen, wie es um große Projekte steht.",
+     "seite": 18
     },
     {
      "fraktion": "Rechnungsprüfungsamt",
@@ -1976,11 +1988,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Regte an, beide Betriebe zusammenzuführen und die Prüfung in Vorlagen auszuweisen."
+     "satz": "Regte an, beide Betriebe zusammenzuführen und die Prüfung in Vorlagen auszuweisen.",
+     "seite": 11
     },
     {
      "fraktion": "CDU",
-     "satz": "Unterstützte die Forderung, die Abläufe künftig zu kontrollieren."
+     "satz": "Unterstützte die Forderung, die Abläufe künftig zu kontrollieren.",
+     "seite": 12
     },
     {
      "fraktion": "Für Oldenburg",
@@ -2028,19 +2042,23 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Bündnis 90/Die Grünen fragte nach der Übertragbarkeit der bergrechtlichen UVP auf Nachbarregionen und plädierte dafür, vor Alternativvorschlägen zunächst das Ergebnis abzuwarten."
+     "satz": "Bündnis 90/Die Grünen fragte nach der Übertragbarkeit der bergrechtlichen UVP auf Nachbarregionen und plädierte dafür, vor Alternativvorschlägen zunächst das Ergebnis abzuwarten.",
+     "seite": 12
     },
     {
      "fraktion": "BSW",
-     "satz": "BSW stellte das Vorhaben mangels Beispielverfahren in Niedersachsen infrage, betonte aber, grundsätzlich für Geothermie an einem geeigneten Ort zu sein, und fragte nach den Kosten des UVP-Verfahrens."
+     "satz": "BSW stellte das Vorhaben mangels Beispielverfahren in Niedersachsen infrage, betonte aber, grundsätzlich für Geothermie an einem geeigneten Ort zu sein, und fragte nach den Kosten des UVP-Verfahrens.",
+     "seite": 12
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU kritisierte die späte Information und fehlende frühzeitige Abstimmung mit dem LBEG, teilte Zweifel an Sinn und Standort, hielt aber nach der Feststellung, das Verfahren werde bis zur Baderöffnung nicht fertig, ein Weiterverfolgen des Prozesses fest."
+     "satz": "Die CDU kritisierte die späte Information und fehlende frühzeitige Abstimmung mit dem LBEG, teilte Zweifel an Sinn und Standort, hielt aber nach der Feststellung, das Verfahren werde bis zur Baderöffnung nicht fertig, ein Weiterverfolgen des Prozesses fest.",
+     "seite": 11
     },
     {
      "fraktion": "FDP",
-     "satz": "Die FDP schloss sich den skeptischen Stimmen an, erklärte, bei Kenntnis der Risiken hätte die Entscheidung anders ausfallen können, forderte eine Wirtschaftlichkeitsberechnung und kündigte eine Anfrage zu seismischen Schäden an."
+     "satz": "Die FDP schloss sich den skeptischen Stimmen an, erklärte, bei Kenntnis der Risiken hätte die Entscheidung anders ausfallen können, forderte eine Wirtschaftlichkeitsberechnung und kündigte eine Anfrage zu seismischen Schäden an.",
+     "seite": 11
     },
     {
      "fraktion": "Energieberater",
@@ -2052,7 +2070,8 @@
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Für Oldenburg erinnerte an ihre Anfrage, wofür bisher fast 3 Mio. € verwendet worden seien."
+     "satz": "Für Oldenburg erinnerte an ihre Anfrage, wofür bisher fast 3 Mio. € verwendet worden seien.",
+     "seite": 12
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -2074,19 +2093,23 @@
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Zwei kleinere Stadtteilbäder wären sinnvoller gewesen als der große Neubau."
+     "satz": "Zwei kleinere Stadtteilbäder wären sinnvoller gewesen als der große Neubau.",
+     "seite": 9
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Bekannte sich zum Neubau. Die Stadtteilbäder würden nacheinander saniert."
+     "satz": "Bekannte sich zum Neubau. Die Stadtteilbäder würden nacheinander saniert.",
+     "seite": 9
     },
     {
      "fraktion": "SPD",
-     "satz": "Teilte die Kritik nicht, weil das Bad das ganze Jahr nutzbar ist."
+     "satz": "Teilte die Kritik nicht, weil das Bad das ganze Jahr nutzbar ist.",
+     "seite": 9
     },
     {
      "fraktion": "BSW",
-     "satz": "Am Flötenteich entstehe kein Wellnessbad."
+     "satz": "Am Flötenteich entstehe kein Wellnessbad.",
+     "seite": 9
     },
     {
      "fraktion": "CDU",
@@ -2094,7 +2117,8 @@
     },
     {
      "fraktion": "FDP",
-     "satz": "Fragte, ob einzelne Klassen besonders betroffen sind."
+     "satz": "Fragte, ob einzelne Klassen besonders betroffen sind.",
+     "seite": 8
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -2120,15 +2144,18 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Bündnis 90/Die Grünen fragte nach dem Untersuchungsinhalt der UVP, erinnerte an den Beschluss für ein energieautarkes Bad mit Tiefengeothermie und Wärmepumpe und bekräftigte das Ziel möglichst erneuerbarer Energieversorgung."
+     "satz": "Bündnis 90/Die Grünen fragte nach dem Untersuchungsinhalt der UVP, erinnerte an den Beschluss für ein energieautarkes Bad mit Tiefengeothermie und Wärmepumpe und bekräftigte das Ziel möglichst erneuerbarer Energieversorgung.",
+     "seite": 13
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU fragte, weshalb Gespräche mit dem LBEG nicht frühzeitiger gesucht worden seien und ob das LBEG oder die Stadt Oldenburg die UVP durchführe."
+     "satz": "Die CDU fragte, weshalb Gespräche mit dem LBEG nicht frühzeitiger gesucht worden seien und ob das LBEG oder die Stadt Oldenburg die UVP durchführe.",
+     "seite": 13
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD stellte klar, dass der BBO Investor sei und das Thema daher federführend im Ausschuss für Finanzen und Beteiligungen beraten werde."
+     "satz": "Die SPD stellte klar, dass der BBO Investor sei und das Thema daher federführend im Ausschuss für Finanzen und Beteiligungen beraten werde.",
+     "seite": 13
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -2150,23 +2177,28 @@
     },
     {
      "fraktion": "BSW",
-     "satz": "BSW nannte Kostensteigerungen am Flötenteichbad (nach eigener Darstellung eine Vervierfachung) und OLantis-Instandhaltungen als Gründe, kritisierte unzureichende Information des Ausschusses sowie den Korruptionsfall, unterstützte den CDU-Antrag gegen das Energiekonzept und lehnte den Wirtschaftsplan ab."
+     "satz": "BSW nannte Kostensteigerungen am Flötenteichbad (nach eigener Darstellung eine Vervierfachung) und OLantis-Instandhaltungen als Gründe, kritisierte unzureichende Information des Ausschusses sowie den Korruptionsfall, unterstützte den CDU-Antrag gegen das Energiekonzept und lehnte den Wirtschaftsplan ab.",
+     "seite": 4
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU stimmte dem Wirtschaftsplan gegen eine Bauruine für eine Eröffnung im kommenden Jahr zu, lehnte Geothermie und Photovoltaik im Naturschutzgebiet ab, mahnte bezahlbare Eintrittspreise an und bat um Auskunft zu Informationsrechten einzelner Gremienmitglieder nach dem Beteiligungshandbuch."
+     "satz": "Die CDU stimmte dem Wirtschaftsplan gegen eine Bauruine für eine Eröffnung im kommenden Jahr zu, lehnte Geothermie und Photovoltaik im Naturschutzgebiet ab, mahnte bezahlbare Eintrittspreise an und bat um Auskunft zu Informationsrechten einzelner Gremienmitglieder nach dem Beteiligungshandbuch.",
+     "seite": 4
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Bündnis 90/Die Grünen unterstützte den Wirtschaftsplan zur Baufortführung, hielt am Energiekonzept fest, kritisierte das fehlende Vier-Augen-Prinzip durch die Personalunion von BBO und BBGO, forderte bessere Personalkonzepte, AFB-Beteiligung ab 250.000 € und verlässliche Kostenrechnungen."
+     "satz": "Bündnis 90/Die Grünen unterstützte den Wirtschaftsplan zur Baufortführung, hielt am Energiekonzept fest, kritisierte das fehlende Vier-Augen-Prinzip durch die Personalunion von BBO und BBGO, forderte bessere Personalkonzepte, AFB-Beteiligung ab 250.000 € und verlässliche Kostenrechnungen.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD stimmte dem Wirtschaftsplan zu, forderte Aufarbeitung ohne Vorwurf einer Informationsverschleierung an die Verwaltung, lehnte ein Pausieren der Geothermie ab und verwies auf Übergangslösungen bis zur Betriebsreife von Geothermie und Photovoltaik."
+     "satz": "Die SPD stimmte dem Wirtschaftsplan zu, forderte Aufarbeitung ohne Vorwurf einer Informationsverschleierung an die Verwaltung, lehnte ein Pausieren der Geothermie ab und verwies auf Übergangslösungen bis zur Betriebsreife von Geothermie und Photovoltaik.",
+     "seite": 4
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Für Oldenburg hielt die beschlossene Geothermie langfristig für eine gute Idee, lehnte aber Photovoltaik im Naturschutzgebiet ab und forderte bessere Kommunikation sowie stärkere Überprüfung von Leistungsverzeichnissen."
+     "satz": "Für Oldenburg hielt die beschlossene Geothermie langfristig für eine gute Idee, lehnte aber Photovoltaik im Naturschutzgebiet ab und forderte bessere Kommunikation sowie stärkere Überprüfung von Leistungsverzeichnissen.",
+     "seite": 5
     },
     {
      "fraktion": "Verwaltung",
@@ -2174,7 +2206,8 @@
     },
     {
      "fraktion": "FDP",
-     "satz": "Die FDP betonte die Informationspflicht der Verwaltung gegenüber den Ratsmitgliedern und stimmte dem Wirtschaftsplan im Interesse der Versorgung der Bevölkerung zu."
+     "satz": "Die FDP betonte die Informationspflicht der Verwaltung gegenüber den Ratsmitgliedern und stimmte dem Wirtschaftsplan im Interesse der Versorgung der Bevölkerung zu.",
+     "seite": 6
     }
    ],
    "ergebnis": "mehrheitlich bei einer Gegenstimme angenommen"
@@ -2212,7 +2245,8 @@
     },
     {
      "fraktion": "AfD",
-     "satz": "Die AfD äußerte Zweifel am Klimanutzen des Energiekonzepts, verwies auf ihre frühe Kritik an den hohen Kosten und bemängelte eine fehlende Kostenkontrolle und Überwachung wie beim Stadionneubau."
+     "satz": "Die AfD äußerte Zweifel am Klimanutzen des Energiekonzepts, verwies auf ihre frühe Kritik an den hohen Kosten und bemängelte, dass eine Kostenkontrolle wie beim Stadionneubau fehle.",
+     "seite": 25
     },
     {
      "fraktion": "Für Oldenburg",
@@ -2250,11 +2284,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD verwies darauf, dass erst die Erweiterung der Bohrtiefe von 800 auf über 1.000 bis 1.200 Meter die umfangreiche UVP ausgelöst habe, regte eine flachere Bohrung als Alternative sowie Photovoltaik an den Lärmschutzwänden der Nordtangente an und bestätigte die Zuständigkeit des Finanzausschusses."
+     "satz": "Die SPD verwies darauf, dass erst die Erweiterung der Bohrtiefe von 800 auf über 1.000 bis 1.200 Meter die umfangreiche UVP ausgelöst habe, regte eine flachere Bohrung als Alternative sowie Photovoltaik an den Lärmschutzwänden der Nordtangente an und bestätigte die Zuständigkeit des Finanzausschusses.",
+     "seite": 14
     },
     {
      "fraktion": "FDP",
-     "satz": "Die FDP erkundigte sich nach der Verwendung der bereits verausgabten 3,1 Mio. € und forderte, sich zunächst stärker mit den finanziellen Auswirkungen als mit technischen Details der Tiefengeothermie zu befassen."
+     "satz": "Die FDP erkundigte sich nach der Verwendung der bereits verausgabten 3,1 Mio. € und forderte, sich zunächst stärker mit den finanziellen Auswirkungen als mit technischen Details der Tiefengeothermie zu befassen.",
+     "seite": 15
     }
    ],
    "ergebnis": "einstimmig vertagt (auf den 30.06.2025)"
@@ -2350,7 +2386,8 @@
     },
     {
      "fraktion": "BSW",
-     "satz": "War vom Konzept beeindruckt und fragte nach starkem Wetter."
+     "satz": "War vom Konzept beeindruckt und fragte nach starkem Wetter.",
+     "seite": 5
     }
    ],
    "ergebnis": "einstimmig"
@@ -2372,19 +2409,23 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Fragte nach fehlendem Personal und nach Bahnen in Nachbarorten."
+     "satz": "Fragte nach fehlendem Personal und nach Bahnen in Nachbarorten.",
+     "seite": 5
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Fragte, wann die Sanierung in Kreyenbrück beginnt."
+     "satz": "Fragte, wann die Sanierung in Kreyenbrück beginnt.",
+     "seite": 4
     },
     {
      "fraktion": "BSW",
-     "satz": "Alle Kinder sollen nach der vierten Klasse schwimmen können."
+     "satz": "Alle Kinder sollen nach der vierten Klasse schwimmen können.",
+     "seite": 4
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Bezweifelte, dass alle Schulen Schwimmunterricht anbieten."
+     "satz": "Bezweifelte, dass alle Schulen Schwimmunterricht anbieten.",
+     "seite": 5
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -2406,7 +2447,8 @@
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Die Piratenpartei kritisierte stark steigende Schulden sowie Energie- und Raumkosten bis 2027, hielt das Preisniveau bereits für sehr hoch und enthielt sich."
+     "satz": "Zum Plan der Bäderbetriebsgesellschaft für 2024: Die Piratenpartei kritisierte stark steigende Schulden sowie Energie- und Raumkosten bis 2027, hielt das Preisniveau bereits für sehr hoch und enthielt sich.",
+     "seite": 14
     },
     {
      "fraktion": "Verwaltung",
@@ -2444,11 +2486,13 @@
     },
     {
      "fraktion": "DIE LINKE.",
-     "satz": "DIE LINKE. erinnerte daran, gegen den Neubau des Flötenteichbads gewesen zu sein, fand das Energiekonzept jedoch überzeugend und stimmte zu."
+     "satz": "DIE LINKE. erinnerte daran, gegen den Neubau des Flötenteichbads gewesen zu sein, fand das Energiekonzept jedoch überzeugend und stimmte zu.",
+     "seite": 29
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Die Piratenpartei lehnte den Bau in dieser Form wegen der riesigen Kostenentwicklung ab, kritisierte die späte Berücksichtigung der längst etablierten Geothermie und enthielt sich."
+     "satz": "Die Piratenpartei war wegen der riesigen Kostenentwicklung nicht für den Bau in dieser Form und kritisierte, dass die längst etablierte Geothermie erst spät berücksichtigt wurde.",
+     "seite": 29
     }
    ],
    "ergebnis": "einstimmig bei einer Enthaltung beschlossen"
@@ -2474,15 +2518,18 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Bündnis 90/Die Grünen bewertete das Energiekonzept sehr positiv und als richtige Entscheidung."
+     "satz": "Bündnis 90/Die Grünen bewertete das Energiekonzept sehr positiv und als richtige Entscheidung.",
+     "seite": 11
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD nannte das Energiekonzept sehr ausgereift und zukunftssicher, hob die Geothermie-Prognosen sowie die schwimmende Photovoltaikanlage auf dem Flötenteich hervor und stimmte zu."
+     "satz": "Die SPD nannte das Energiekonzept sehr ausgereift und zukunftssicher, hob die Geothermie-Prognosen sowie die schwimmende Photovoltaikanlage auf dem Flötenteich hervor und stimmte zu.",
+     "seite": 11
     },
     {
      "fraktion": "DIE LINKE.",
-     "satz": "DIE LINKE. betonte neben den Klimavorteilen auch die finanziellen Vorteile durch Energieeinsparung und stimmte dem Beschluss zu."
+     "satz": "DIE LINKE. betonte neben den Klimavorteilen auch die finanziellen Vorteile durch Energieeinsparung und stimmte dem Beschluss zu.",
+     "seite": 11
     }
    ],
    "ergebnis": "einstimmig beschlossen"
@@ -2564,27 +2611,33 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Verwies auf die Bäder in Kreyenbrück, Eversten und am Flötenteich."
+     "satz": "Verwies auf die Bäder in Kreyenbrück, Eversten und am Flötenteich.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Nannte die Schwimmausbildung eine Herzensangelegenheit."
+     "satz": "Nannte die Schwimmausbildung eine Herzensangelegenheit.",
+     "seite": 5
     },
     {
      "fraktion": "CDU",
-     "satz": "Erinnerte an eigene Anträge für mehr Schwimmangebote."
+     "satz": "Erinnerte an eigene Anträge für mehr Schwimmangebote.",
+     "seite": 6
     },
     {
      "fraktion": "Die Linke",
-     "satz": "Fragte nach der Baugenehmigung und nach der Bezahlung der Ausbilder."
+     "satz": "Fragte nach der Baugenehmigung und nach der Bezahlung der Ausbilder.",
+     "seite": 4
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Begrüßte die zusätzliche Wasserfläche im ganzen Jahr."
+     "satz": "Begrüßte die zusätzliche Wasserfläche im ganzen Jahr.",
+     "seite": 5
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Wollte kurze Wege und Wasserflächen in den Stadtteilen."
+     "satz": "Wollte kurze Wege und Wasserflächen in den Stadtteilen.",
+     "seite": 5
     }
    ],
    "ergebnis": "beantwortet"
@@ -2614,15 +2667,18 @@
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Die Piratenpartei fragte, ob der geplante Geothermie-Einsatz zu Mehrkosten führe und ob es bereits Probebohrungen gegeben habe."
+     "satz": "Die Piratenpartei fragte, ob der geplante Geothermie-Einsatz zu Mehrkosten führe und ob es bereits Probebohrungen gegeben habe.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD betonte die enge Begleitung durch die Gesellschafterversammlung und erkundigte sich nach dem Sachstand zur möglichen Beauftragung eines General- oder Totalunternehmers."
+     "satz": "Die SPD betonte die enge Begleitung durch die Gesellschafterversammlung und erkundigte sich nach dem Sachstand zur möglichen Beauftragung eines General- oder Totalunternehmers.",
+     "seite": 5
     },
     {
      "fraktion": "DIE LINKE.",
-     "satz": "DIE LINKE. hakte nach, ob die Umstellung der Planung auf Geothermie das Bauvorhaben teurer mache."
+     "satz": "DIE LINKE. hakte nach, ob die Umstellung der Planung auf Geothermie das Bauvorhaben teurer mache.",
+     "seite": 5
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -2684,11 +2740,13 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Es würden vor allem schon genutzte Flächen bebaut und gefällte Bäume ersetzt."
+     "satz": "Es würden vor allem schon genutzte Flächen bebaut und gefällte Bäume ersetzt.",
+     "seite": 6
     },
     {
      "fraktion": "SPD",
-     "satz": "Das neue Gebäude entstehe am Platz des alten, nur wenige Bäume seien betroffen."
+     "satz": "Das neue Gebäude entstehe am Platz des alten, nur wenige Bäume seien betroffen.",
+     "seite": 6
     }
    ],
    "ergebnis": "beantwortet"
@@ -2706,11 +2764,13 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Bündnis 90/Die Grünen stimmte nun für die Schließung in den Weihnachtsferien, hielt sie trotz sozialer Härte für zumutbar und sah in der Energiekrise eine Vorbildfunktion der Stadt."
+     "satz": "Bündnis 90/Die Grünen stimmte nun für die Schließung in den Weihnachtsferien, hielt sie trotz sozialer Härte für zumutbar und sah in der Energiekrise eine Vorbildfunktion der Stadt.",
+     "seite": 12
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD blieb grundsätzlich gegen eine Schließung der Stadtteilbäder, verwies auf gut gefüllte Gasspeicher, die nach ihrer Angabe geringe Einsparung in Höhe eines Einfamilienhauses pro Jahr und die soziale Bedeutung von Freizeitangeboten."
+     "satz": "Die SPD blieb grundsätzlich gegen eine Schließung der Stadtteilbäder, verwies auf gut gefüllte Gasspeicher, die nach ihrer Angabe geringe Einsparung in Höhe eines Einfamilienhauses pro Jahr und die soziale Bedeutung von Freizeitangeboten.",
+     "seite": 12
     },
     {
      "fraktion": "Fraktion DIE LINKE.",
@@ -2718,11 +2778,13 @@
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "FDP/Volt bewertete den Verwaltungsvorschlag als vertretbaren Beitrag zur Gesamtsituation und stimmte zu."
+     "satz": "FDP/Volt bewertete den Verwaltungsvorschlag als vertretbaren Beitrag zur Gesamtsituation und stimmte zu.",
+     "seite": 13
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU lehnte die Schließung ab, da die Schwimmbäder der Bevölkerung gerade in den Ferien zur Verfügung stehen müssten."
+     "satz": "Die CDU lehnte die Schließung ab, da die Schwimmbäder der Bevölkerung gerade in den Ferien zur Verfügung stehen müssten.",
+     "seite": 13
     },
     {
      "fraktion": "BBGO",
@@ -2770,23 +2832,28 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Der Bedarf sei öffentlich beraten worden, das Konzept beim Dach und bei der Photovoltaik weiterentwickelt."
+     "satz": "Der Bedarf sei öffentlich beraten worden, das Konzept beim Dach und bei der Photovoltaik weiterentwickelt.",
+     "seite": 9
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Die Vorteile des Neubaus überwögen, die Preise müssten sozialverträglich bleiben."
+     "satz": "Die Vorteile des Neubaus überwögen, die Preise müssten sozialverträglich bleiben.",
+     "seite": 9
     },
     {
      "fraktion": "CDU",
-     "satz": "Der Besuch im Freibad sei ein Ritual im Stadtnorden. Mit den Liegewiesen gehe der Freibadcharakter verloren."
+     "satz": "Der Besuch im Freibad sei ein Ritual im Stadtnorden. Mit den Liegewiesen gehe der Freibadcharakter verloren.",
+     "seite": 9
     },
     {
      "fraktion": "Die Linke",
-     "satz": "Forderte einen Stopp und eine neue Prüfung der Bäderstrategie."
+     "satz": "Forderte einen Stopp und eine neue Prüfung der Bäderstrategie.",
+     "seite": 9
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Wollte das Freibad erhalten und ein Hallenbad an anderer Stelle bauen."
+     "satz": "Wollte das Freibad erhalten und ein Hallenbad an anderer Stelle bauen.",
+     "seite": 10
     }
    ],
    "ergebnis": "beantwortet"
@@ -2842,7 +2909,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD lehnte Einschränkungen im Schwimmbetrieb und damit die Ferienschließung ab, betonte aber die politische Handlungsfähigkeit bei gravierenden Veränderungen im Winter."
+     "satz": "Die SPD lehnte Einschränkungen im Schwimmbetrieb und damit die Ferienschließung ab, betonte aber die politische Handlungsfähigkeit bei gravierenden Veränderungen im Winter.",
+     "seite": 15
     },
     {
      "fraktion": "DIE LINKE.",
@@ -2850,15 +2918,18 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Bündnis 90/Die Grünen lehnte die Schließung vor allem für die Herbstferien ab, rechnete aber im Winter möglicherweise mit neuen Entwicklungen und erneutem Beratungsbedarf."
+     "satz": "Bündnis 90/Die Grünen lehnte die Schließung vor allem für die Herbstferien ab, rechnete aber im Winter möglicherweise mit neuen Entwicklungen und erneutem Beratungsbedarf.",
+     "seite": 15
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "FDP/Volt hielt die Vorlage wegen der nicht geringen Gas- und Stromeinsparungen bei gleichzeitiger Berücksichtigung von Vereinsschwimmen und Schwimmenlernen für abgewogen und stimmte zu."
+     "satz": "FDP/Volt hielt die Vorlage wegen der nicht geringen Gas- und Stromeinsparungen bei gleichzeitiger Berücksichtigung von Vereinsschwimmen und Schwimmenlernen für abgewogen und stimmte zu.",
+     "seite": 15
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU fragte nach den verfügbaren Bahnen für den Schwimmunterricht, lehnte die Schließung mangels aktueller Gasmangellage und wegen des Verlusts von Freizeitmöglichkeiten ab, blieb aber für den Winter gesprächsbereit."
+     "satz": "Die CDU fragte nach den verfügbaren Bahnen für den Schwimmunterricht, lehnte die Schließung mangels aktueller Gasmangellage und wegen des Verlusts von Freizeitmöglichkeiten ab, blieb aber für den Winter gesprächsbereit.",
+     "seite": 15
     }
    ],
    "ergebnis": "mehrheitlich bei einer Gegenstimme abgelehnt"
@@ -2880,7 +2951,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Bündnis 90/Die Grünen begrüßte das Umdenken zugunsten von Photovoltaik und Klimaneutralität, verwies nach eigenen Angaben auf 27 % Mehrverbrauch durch ein Cabriodach, sah Schiebetüren zwischen Innen- und Außenbecken als guten Kompromiss und betonte den Erhalt der Stadtteilbäder."
+     "satz": "Bündnis 90/Die Grünen begrüßte das Umdenken zugunsten von Photovoltaik und Klimaneutralität, verwies nach eigenen Angaben auf 27 % Mehrverbrauch durch ein Cabriodach, sah Schiebetüren zwischen Innen- und Außenbecken als guten Kompromiss und betonte den Erhalt der Stadtteilbäder.",
+     "seite": 12
     },
     {
      "fraktion": "SPD",
@@ -2892,15 +2964,18 @@
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Die Piratenpartei lehnte das Bad mit Blick auf Klima und Finanzen als überdimensioniert und nicht vertretbar ab, bemängelte den Verlust des Freibadcharakters und beobachtete eine Entfremdung des Rates von der Bevölkerung."
+     "satz": "Die Piratenpartei lehnte das Bad mit Blick auf Klima und Finanzen als überdimensioniert und nicht vertretbar ab, bemängelte den Verlust des Freibadcharakters und beobachtete eine Entfremdung des Rates von der Bevölkerung.",
+     "seite": 11
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU lehnte den Beschlussvorschlag ab, weil der Entwurf den Ratsbeschluss von 2019 zum Cabriodach missachte und das Freibad mit seinen günstigeren Eintrittspreisen abschaffe, warf der Verwaltung einseitige Information vor und sorgte sich um die Stadtteilbäder."
+     "satz": "Die CDU lehnte den Beschlussvorschlag ab, weil der Entwurf den Ratsbeschluss von 2019 zum Cabriodach missachte und das Freibad mit seinen günstigeren Eintrittspreisen abschaffe, warf der Verwaltung einseitige Information vor und sorgte sich um die Stadtteilbäder.",
+     "seite": 11
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "FDP/Volt stimmte dem Verzicht auf das Cabriodach angesichts gestiegener Baukosten und Energiepreise zu, begrüßte mehr Photovoltaik zur Senkung der laufenden Kosten und drängte auf rasche Umsetzung der Bäderstrategie."
+     "satz": "FDP/Volt stimmte dem Verzicht auf das Cabriodach angesichts gestiegener Baukosten und Energiepreise zu, begrüßte mehr Photovoltaik zur Senkung der laufenden Kosten und drängte auf rasche Umsetzung der Bäderstrategie.",
+     "seite": 11
     }
    ],
    "ergebnis": "mehrheitlich bei 14 Gegenstimmen beschlossen (Vorentwurfsplanung Geising + Böker Stand 04/2022, Szenario 2 mit Sommeraußenbecken ohne Cabriodach)"
@@ -2922,11 +2997,13 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU äußerte Erstaunen über die starke Abweichung vom Beschluss von November 2019, betonte den Erhalt des Freibadgefühls, fragte nach dem Zeitverlust sowie einer Beheizung durch Wärmepumpen und beantragte wegen weiteren Beratungsbedarfs, den Punkt als behandelt gelten zu lassen."
+     "satz": "Die CDU äußerte Erstaunen über die starke Abweichung vom Beschluss von November 2019, betonte den Erhalt des Freibadgefühls, fragte nach dem Zeitverlust sowie einer Beheizung durch Wärmepumpen und beantragte wegen weiteren Beratungsbedarfs, den Punkt als behandelt gelten zu lassen.",
+     "seite": 9
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Bündnis 90/Die Grünen unterstützte die Abkehr vom Cabriodach angesichts von Energiekrise und Klimaneutralitätsziel, verwies auf den hohen Bedarf an ganzjährigen Wasserflächen für Schulen und Kinder und nannte den Bornhorster See als Ausweichmöglichkeit während der Bauzeit."
+     "satz": "Bündnis 90/Die Grünen unterstützte die Abkehr vom Cabriodach angesichts von Energiekrise und Klimaneutralitätsziel, verwies auf den hohen Bedarf an ganzjährigen Wasserflächen für Schulen und Kinder und nannte den Bornhorster See als Ausweichmöglichkeit während der Bauzeit.",
+     "seite": 10
     },
     {
      "fraktion": "SPD",
@@ -2934,11 +3011,13 @@
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Die Piratenpartei kritisierte die Umfunktionierung des gut laufenden Freibads sowie steigende Kosten und sprach sich dafür aus, den Weg abzubrechen und nur ein einfaches Hallenbad für den Schwimm- und Schulsport zu bauen."
+     "satz": "Die Piratenpartei kritisierte die Umfunktionierung des gut laufenden Freibads sowie steigende Kosten und sprach sich dafür aus, den Weg abzubrechen und nur ein einfaches Hallenbad für den Schwimm- und Schulsport zu bauen.",
+     "seite": 10
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "FDP/Volt konnte den Verzicht auf das Cabriodach zugunsten einer Photovoltaikanlage mittragen und kündigte Zustimmung zum Vorschlag an."
+     "satz": "FDP/Volt konnte den Verzicht auf das Cabriodach zugunsten einer Photovoltaikanlage mittragen und kündigte Zustimmung zum Vorschlag an.",
+     "seite": 10
     },
     {
      "fraktion": "Stadtsportbund Oldenburg e.V. (SSB)",
@@ -3008,7 +3087,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU bedauerte die Aufgabe des 2019 beschlossenen Cabriodachs zugunsten von Photovoltaik, kritisierte den Eindruck eines reinen Hallenbads und stimmte auf Fraktionsauftrag gegen den Beschlussvorschlag."
+     "satz": "Die CDU bedauerte die Aufgabe des 2019 beschlossenen Cabriodachs zugunsten von Photovoltaik, kritisierte den Eindruck eines reinen Hallenbads und stimmte auf Fraktionsauftrag gegen den Beschlussvorschlag.",
+     "seite": 17
     },
     {
      "fraktion": "Verwaltung",
@@ -3016,11 +3096,13 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Bündnis 90/Die Grünen zeigte sich vom Entwurf überzeugt und hielt den Verzicht auf das Cabriodach angesichts des zweiten Außenbeckens, des Klimaschutzes und weniger Öffnungstage für gerechtfertigt."
+     "satz": "Bündnis 90/Die Grünen zeigte sich vom Entwurf überzeugt und hielt den Verzicht auf das Cabriodach angesichts des zweiten Außenbeckens, des Klimaschutzes und weniger Öffnungstage für gerechtfertigt.",
+     "seite": 17
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD sah erhebliche Argumente gegen ein Cabriodach, erinnerte an die auf CDU-Vorschlag aufgenommenen zusätzlichen Bahnen mit Steg und stimmte dem Vorentwurf zu."
+     "satz": "Die SPD sah erhebliche Argumente gegen ein Cabriodach, erinnerte an die auf CDU-Vorschlag aufgenommenen zusätzlichen Bahnen mit Steg und stimmte dem Vorentwurf zu.",
+     "seite": 17
     }
    ],
    "ergebnis": "mehrheitlich bei einer Gegenstimme beschlossen (Vorentwurfsplanung Geising + Böker Stand 04/2022, Szenario 2 mit Sommeraußenbecken ohne Cabriodach)"
@@ -3060,11 +3142,13 @@
     },
     {
      "fraktion": "AfD",
-     "satz": "Die AfD stimmte zu, um die Saunalandschaft gegen regionale Konkurrenz attraktiv zu halten und zu verhindern, dass das OLantis bei sinkenden Besucherzahlen zur Kostenfalle werde."
+     "satz": "Die AfD stimmte zu, um die Saunalandschaft gegen regionale Konkurrenz attraktiv zu halten und zu verhindern, dass das OLantis bei sinkenden Besucherzahlen zur Kostenfalle werde.",
+     "seite": 17
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD unterstützte das von der Belegschaft des Bäderbetriebs mitentwickelte Konzept zur langfristigen Sicherung der Bäderinfrastruktur."
+     "satz": "Die SPD unterstützte das von der Belegschaft des Bäderbetriebs mitentwickelte Konzept zur langfristigen Sicherung der Bäderinfrastruktur.",
+     "seite": 17
     }
    ],
    "ergebnis": "einstimmig beschlossen"
@@ -3146,7 +3230,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Bündnis 90/Die Grünen fragte nochmals nach den genauen Abrissdaten und ob die Schwimmflächen am Flötenteich tatsächlich nur im Sommer 2023 nicht zur Verfügung stünden."
+     "satz": "Bündnis 90/Die Grünen fragte nochmals nach den genauen Abrissdaten und ob die Schwimmflächen am Flötenteich tatsächlich nur im Sommer 2023 nicht zur Verfügung stünden.",
+     "seite": 7
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -3216,19 +3301,23 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU befürwortete die Investition von rund 20 Mio. € als notwendig für Sportvereine, Familien und Schwimmausbildung, verteidigte die Cabriovariante gegen hohe Freibad-Betriebskosten bei schlechtem Wetter und betonte den gleichzeitigen Erhalt und die Sanierung der Stadtteilbäder Eversten und Kreyenbrück."
+     "satz": "Die CDU befürwortete die Investition von rund 20 Mio. € als notwendig für Sportvereine, Familien und Schwimmausbildung, verteidigte die Cabriovariante gegen hohe Freibad-Betriebskosten bei schlechtem Wetter und betonte den gleichzeitigen Erhalt und die Sanierung der Stadtteilbäder Eversten und Kreyenbrück.",
+     "seite": 23
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD wertete den Beschluss als zweiten Meilenstein der Bäderlandschaft für mehr Wasserfläche, Schwimmausbildung, Gastronomie und Camping-Servicegebäude und stimmte zu."
+     "satz": "Die SPD wertete den Beschluss als zweiten Meilenstein der Bäderlandschaft für mehr Wasserfläche, Schwimmausbildung, Gastronomie und Camping-Servicegebäude und stimmte zu.",
+     "seite": 23
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Bündnis 90/Die Grünen unterstützte den Neubau grundsätzlich, forderte angesichts des Energiebedarfs von mehr als 1.000 Haushalten jedoch verbindliche Vorgaben für maximale Dämmung, Wärmerückgewinnung, Erdwärme mit Wärmepumpe, Erdkollektor und Photovoltaik."
+     "satz": "Bündnis 90/Die Grünen unterstützte den Neubau grundsätzlich, forderte angesichts des Energiebedarfs von mehr als 1.000 Haushalten jedoch verbindliche Vorgaben für maximale Dämmung, Wärmerückgewinnung, Erdwärme mit Wärmepumpe, Erdkollektor und Photovoltaik.",
+     "seite": 24
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "WFO-LKR begrüßte den Grundsatzbeschluss zum Sport- und Gesundheitsbad am Flötenteich."
+     "satz": "WFO-LKR begrüßte den Grundsatzbeschluss zum Sport- und Gesundheitsbad am Flötenteich.",
+     "seite": 25
     }
    ],
    "ergebnis": "einstimmig beschlossen (Absätze 2 und 3 des Änderungsantrags Bündnis 90/Die Grünen jeweils mehrheitlich bei 16 Gegenstimmen abgelehnt)"
@@ -3254,15 +3343,18 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD unterstützte den Beschlussvorschlag, beantragte die Gestaltung der Freibadelemente analog zum Nichtschwimmerbecken im OLantis und sprach sich für die Berücksichtigung des Grünen-Antrags aus."
+     "satz": "Die SPD unterstützte den Beschlussvorschlag, beantragte die Gestaltung der Freibadelemente analog zum Nichtschwimmerbecken im OLantis und sprach sich für die Berücksichtigung des Grünen-Antrags aus.",
+     "seite": 4
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU zeigte sich erfreut über das Ergebnis, unterstützte den SPD-Antrag zum Freibadelement sowie Absatz 1 des Grünen-Antrags, lehnte jedoch die Absätze 2 und 3 des Grünen-Antrags ab."
+     "satz": "Die CDU zeigte sich erfreut über das Ergebnis, unterstützte den SPD-Antrag zum Freibadelement sowie Absatz 1 des Grünen-Antrags, lehnte jedoch die Absätze 2 und 3 des Grünen-Antrags ab.",
+     "seite": 4
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Bündnis 90/Die Grünen erläuterte den eigenen Änderungsantrag zur regenerativen Energieversorgung als Prüfanregung und stimmte dem geänderten Gesamtbeschluss zu."
+     "satz": "Bündnis 90/Die Grünen erläuterte den eigenen Änderungsantrag zur regenerativen Energieversorgung als Prüfanregung und stimmte dem geänderten Gesamtbeschluss zu.",
+     "seite": 4
     },
     {
      "fraktion": "Stadtsportbund Oldenburg e.V. (SSB)",
@@ -3270,7 +3362,8 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe DIE LINKE./Piratenpartei sprach sich für Szenario 4 sowie den Änderungsantrag von Bündnis 90/Die Grünen aus und bewertete den langwierigen Prozess als lohnend."
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei sprach sich für Szenario 4 sowie den Änderungsantrag von Bündnis 90/Die Grünen aus und bewertete den langwierigen Prozess als lohnend.",
+     "seite": 4
     },
     {
      "fraktion": "Vertr. für den Frauensport / Gleichstellung",
@@ -3296,15 +3389,18 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD fragte nach der künftigen Gestaltung des zusätzlichen, bis 1,20 m tiefen Außenbeckens und ob Freibadelemente analog zum Nichtschwimmerbecken im OLantis vorgesehen seien."
+     "satz": "Die SPD fragte nach der künftigen Gestaltung des zusätzlichen, bis 1,20 m tiefen Außenbeckens und ob Freibadelemente analog zum Nichtschwimmerbecken im OLantis vorgesehen seien.",
+     "seite": 12
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU verwies auf die um 4,4 % gestiegenen Baukosten laut Baukostenindex seit September 2018, hielt den allgemeinen Auftrag für ein regeneratives Energiekonzept für ausreichend und beantragte, den Punkt als behandelt gelten zu lassen."
+     "satz": "Die CDU verwies auf die um 4,4 % gestiegenen Baukosten laut Baukostenindex seit September 2018, hielt den allgemeinen Auftrag für ein regeneratives Energiekonzept für ausreichend und beantragte, den Punkt als behandelt gelten zu lassen.",
+     "seite": 12
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Bündnis 90/Die Grünen stellte einen Änderungsantrag als Tischvorlage für ein umfassendes Konzept zur Nutzung regenerativer Energien beim Neubau vor."
+     "satz": "Bündnis 90/Die Grünen stellte einen Änderungsantrag als Tischvorlage für ein umfassendes Konzept zur Nutzung regenerativer Energien beim Neubau vor.",
+     "seite": 12
     },
     {
      "fraktion": "Verwaltung",
@@ -3312,7 +3408,8 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe DIE LINKE./Piratenpartei hielt den Änderungsantrag von Bündnis 90/Die Grünen für sinnvoll, befürwortete Variante 4 und begrüßte den Erhalt des Campingplatzes in seiner bisherigen Größe."
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei hielt den Änderungsantrag von Bündnis 90/Die Grünen für sinnvoll, befürwortete Variante 4 und begrüßte den Erhalt des Campingplatzes in seiner bisherigen Größe.",
+     "seite": 12
     }
    ],
    "ergebnis": "als behandelt erklärt (11 Ja-Stimmen)"
@@ -3334,27 +3431,33 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Fragte nach dem Zeitplan für das neue Bad."
+     "satz": "Fragte nach dem Zeitplan für das neue Bad.",
+     "seite": 5
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Fragte nach der größeren Variante und wollte den Behindertenbeirat beteiligen."
+     "satz": "Fragte nach der größeren Variante und wollte den Behindertenbeirat beteiligen.",
+     "seite": 5
     },
     {
      "fraktion": "CDU",
-     "satz": "Wollte die Arbeitsgruppe wie geplant tagen lassen und danach die Verbände beteiligen."
+     "satz": "Wollte die Arbeitsgruppe wie geplant tagen lassen und danach die Verbände beteiligen.",
+     "seite": 5
     },
     {
      "fraktion": "FDP",
-     "satz": "Eine andere Zusammensetzung der Arbeitsgruppe müsse der Rat beschließen."
+     "satz": "Eine andere Zusammensetzung der Arbeitsgruppe müsse der Rat beschließen.",
+     "seite": 5
     },
     {
      "fraktion": "Die Linke",
-     "satz": "Fragte nach den Plänen für das Bewegungsbad des Klinikums."
+     "satz": "Fragte nach den Plänen für das Bewegungsbad des Klinikums.",
+     "seite": 5
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Erinnerte an die Zusage, den Turmspringer aus dem alten Hallenbad wieder anzubringen."
+     "satz": "Erinnerte an die Zusage, den Turmspringer aus dem alten Hallenbad wieder anzubringen.",
+     "seite": 5
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -3398,7 +3501,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Bündnis 90/Die Grünen kritisierte, dass der SPD/CDU-Vorschlag bereits Details statt nur Grundsätze festlege, und beantragte, das OLantis erst nach Erneuerung der Stadtteilbäder Kreyenbrück und Eversten weiterzuentwickeln."
+     "satz": "Bündnis 90/Die Grünen kritisierte, dass der SPD/CDU-Vorschlag bereits Details statt nur Grundsätze festlege, und beantragte, das OLantis erst nach Erneuerung der Stadtteilbäder Kreyenbrück und Eversten weiterzuentwickeln.",
+     "seite": 6
     },
     {
      "fraktion": "SPD",
@@ -3410,11 +3514,13 @@
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "DIE LINKE./Piratenpartei begrüßte den gemeinsamen Antrag von SPD und CDU, sprach sich für die Sanierung der Stadtteilbäder aus und lehnte die zeitliche Reihenfolge im Antrag von Bündnis 90/Die Grünen als problematisch ab."
+     "satz": "DIE LINKE./Piratenpartei begrüßte den gemeinsamen Antrag von SPD und CDU, sprach sich für die Sanierung der Stadtteilbäder aus und lehnte die zeitliche Reihenfolge im Antrag von Bündnis 90/Die Grünen als problematisch ab.",
+     "seite": 6
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "WFO-LKR unterstützte den SPD/CDU-Antrag trotz höherer Kosten, da Vielfalt und insbesondere ein Freibad für die Bevölkerung sehr wichtig seien."
+     "satz": "WFO-LKR unterstützte den SPD/CDU-Antrag trotz höherer Kosten, da Vielfalt und insbesondere ein Freibad für die Bevölkerung sehr wichtig seien.",
+     "seite": 6
     },
     {
      "fraktion": "BBO",
@@ -3422,7 +3528,8 @@
     },
     {
      "fraktion": "FDP",
-     "satz": "Die FDP fragte nach der Rentabilitätsdauer der 2,5 Mio. € Investitionskosten für die OLantis-Sauna."
+     "satz": "Die FDP fragte nach der Rentabilitätsdauer der 2,5 Mio. € Investitionskosten für die OLantis-Sauna.",
+     "seite": 6
     }
    ],
    "ergebnis": "Änderungsantrag SPD/CDU mit 9 Ja-Stimmen und 2 Nein-Stimmen angenommen; Änderungsantrag Bündnis 90/Die Grünen mit 2 Ja-Stimmen, 8 Nein-Stimmen und 1 Enthaltung abgelehnt"
@@ -3440,27 +3547,33 @@
    "positionen": [
     {
      "fraktion": "SPD",
-     "satz": "Die SPD unterstützte mit der CDU die große Lösung für den Stadtnorden nach dem Verlust des Bewegungsbads Bischof Stählin, befürwortete den Erhalt der Stadtteilbäder, stellte ein Solebad zunächst zurück und hielt laufende Investitionen ins OLantis für notwendig."
+     "satz": "Die SPD unterstützte mit der CDU die große Lösung für den Stadtnorden nach dem Verlust des Bewegungsbads Bischof Stählin, befürwortete den Erhalt der Stadtteilbäder, stellte ein Solebad zunächst zurück und hielt laufende Investitionen ins OLantis für notwendig.",
+     "seite": 7
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU warb für die große Lösung als ausgewogenes Angebot der Daseinsvorsorge mit wettkampftauglichem Hallenbad, separatem Freibad mit sechs 25-Meter-Bahnen, Erhalt beziehungsweise Neubauprüfung der Stadtteilbäder sowie Aufwertung der OLantis-Saunen."
+     "satz": "Die CDU warb für die große Lösung als ausgewogenes Angebot der Daseinsvorsorge mit wettkampftauglichem Hallenbad, separatem Freibad mit sechs 25-Meter-Bahnen, Erhalt beziehungsweise Neubauprüfung der Stadtteilbäder sowie Aufwertung der OLantis-Saunen.",
+     "seite": 7
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Bündnis 90/Die Grünen lehnte den SPD/CDU-Antrag wegen fehlender Folgekostenberechnung und vermuteter 30 Mio. € Investitionskosten ab, forderte den Substanzerhalt der Stadtteilbäder vor der OLantis-Weiterentwicklung und verlangte modulare Flexibilität angesichts unsicherer Steuereinnahmen."
+     "satz": "Bündnis 90/Die Grünen lehnte den SPD/CDU-Antrag wegen fehlender Folgekostenberechnung und vermuteter 30 Mio. € Investitionskosten ab, forderte den Substanzerhalt der Stadtteilbäder vor der OLantis-Weiterentwicklung und verlangte modulare Flexibilität angesichts unsicherer Steuereinnahmen.",
+     "seite": 8
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe DIE LINKE./Piratenpartei unterstützte den Antrag von SPD und CDU für das Ganzjahresbad am Flötenteich und die Sanierung der Stadtteilbäder, um mehr Wasserflächen für Kinder und Schwimmsport zu schaffen, und befürwortete lediglich Ziffer 3 des Grünen-Antrags."
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei unterstützte den Antrag von SPD und CDU für das Ganzjahresbad am Flötenteich und die Sanierung der Stadtteilbäder, um mehr Wasserflächen für Kinder und Schwimmsport zu schaffen, und befürwortete lediglich Ziffer 3 des Grünen-Antrags.",
+     "seite": 8
     },
     {
      "fraktion": "FDP",
-     "satz": "Die FDP stimmte dem Antrag von SPD und CDU einschließlich 8-Bahnen-Hallenbad, 6-Bahnen-Außenbecken und Stadtteilbädern zu, bezweifelte aber die öffentliche Daseinsvorsorge bei einem Solebad (über 5 Mio. € Einsparpotenzial laut FDP bei privatem Investor) und hielt 2,5 Mio. € für die OLantis-Sauna nicht für dringend."
+     "satz": "Die FDP stimmte dem Antrag von SPD und CDU einschließlich 8-Bahnen-Hallenbad, 6-Bahnen-Außenbecken und Stadtteilbädern zu, bezweifelte aber die öffentliche Daseinsvorsorge bei einem Solebad (über 5 Mio. € Einsparpotenzial laut FDP bei privatem Investor) und hielt 2,5 Mio. € für die OLantis-Sauna nicht für dringend.",
+     "seite": 8
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "WFO-LKR unterstützte die große Lösung von SPD und CDU für ein breites Angebot aus Sport, Wellness und Gesundheit und hielt den nach ihrer Angabe von 2,4 Mio. € auf 3,25 Mio. € steigenden Zuschuss für verkraftbar."
+     "satz": "WFO-LKR unterstützte die große Lösung von SPD und CDU für ein breites Angebot aus Sport, Wellness und Gesundheit und hielt den nach ihrer Angabe von 2,4 Mio. € auf 3,25 Mio. € steigenden Zuschuss für verkraftbar.",
+     "seite": 8
     }
    ],
    "ergebnis": "mehrheitlich bei 12 Gegenstimmen beschlossen (Änderungsantrag SPD/CDU mehrheitlich bei 12 Gegenstimmen angenommen; Änderungsanträge Bündnis 90/Die Grünen abgelehnt)"
@@ -3494,11 +3607,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD trug den geänderten Beschlussvorschlag mit und lehnte eine Vertagung nach monatelanger Beratung ab."
+     "satz": "Die SPD trug den geänderten Beschlussvorschlag mit und lehnte eine Vertagung nach monatelanger Beratung ab.",
+     "seite": 7
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe DIE LINKE./Piratenpartei sprach sich gegen eine Vertagung aus, sofern die Begriffe Basisvariante und bei Bedarf gestrichen würden."
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei sprach sich gegen eine Vertagung aus, sofern die Begriffe Basisvariante und bei Bedarf gestrichen würden.",
+     "seite": 7
     }
    ],
    "ergebnis": "einstimmig beschlossen (geänderter Beschlussvorschlag unter Streichung von „Basisvariante“ und „bei Bedarf“)"
@@ -3520,11 +3635,13 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Wenn eine Sanierung technisch nötig ist, müsse sie gemacht werden."
+     "satz": "Wenn eine Sanierung technisch nötig ist, müsse sie gemacht werden.",
+     "seite": 5
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Hätte die Fragen gern vorab bekommen."
+     "satz": "Hätte die Fragen gern vorab bekommen.",
+     "seite": 5
     }
    ],
    "ergebnis": "beantwortet"
@@ -3554,19 +3671,23 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU regte eine Vertagung im Rahmen der Haushaltsberatungen 2019 an, kritisierte den Begriff Basisvariante als Festlegung und wollte die Worte bei Bedarf bei der Sanierung der Stadtteilbäder streichen."
+     "satz": "Die CDU regte eine Vertagung im Rahmen der Haushaltsberatungen 2019 an, kritisierte den Begriff Basisvariante als Festlegung und wollte die Worte bei Bedarf bei der Sanierung der Stadtteilbäder streichen.",
+     "seite": 10
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD sah die Stadtteilbäder Kreyenbrück und Eversten nicht als so marode an, dass sie geschlossen werden müssten, betonte den Bedarf an ausreichenden Wasserkapazitäten und verwies auf die eigenständige Entscheidungsbefugnis des Sportausschusses."
+     "satz": "Die SPD sah die Stadtteilbäder Kreyenbrück und Eversten nicht als so marode an, dass sie geschlossen werden müssten, betonte den Bedarf an ausreichenden Wasserkapazitäten und verwies auf die eigenständige Entscheidungsbefugnis des Sportausschusses.",
+     "seite": 10
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Bündnis 90/Die Grünen sprach sich für eine Vertagung aus, wertete den Begriff Basisvariante als klare Vorgabe der Verwaltung und verwies wegen des reduzierten Finanzausgleichs auf weiteren Beratungsbedarf zur Finanzierbarkeit."
+     "satz": "Bündnis 90/Die Grünen sprach sich für eine Vertagung aus, wertete den Begriff Basisvariante als klare Vorgabe der Verwaltung und verwies wegen des reduzierten Finanzausgleichs auf weiteren Beratungsbedarf zur Finanzierbarkeit.",
+     "seite": 10
     },
     {
      "fraktion": "FDP",
-     "satz": "Die FDP fragte nach, ob der Sportausschuss trotz einer Vertagung im Finanzausschuss am 12.12.2018 über die Vorlage abstimmen werde."
+     "satz": "Die FDP fragte nach, ob der Sportausschuss trotz einer Vertagung im Finanzausschuss am 12.12.2018 über die Vorlage abstimmen werde.",
+     "seite": 10
     }
    ],
    "ergebnis": "einstimmig vertagt"
@@ -3588,27 +3709,33 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Kündigte Zustimmung zum Grundsatzbeschluss an."
+     "satz": "Kündigte Zustimmung zum Grundsatzbeschluss an.",
+     "seite": 6
     },
     {
      "fraktion": "FDP",
-     "satz": "Stand hinter dem Konzept und fragte, ob einzelne Teile nacheinander gebaut werden können."
+     "satz": "Stand hinter dem Konzept und fragte, ob einzelne Teile nacheinander gebaut werden können.",
+     "seite": 6
     },
     {
      "fraktion": "Die Linke",
-     "satz": "Unterstützte den Vorschlag der Verwaltung im Ausschuss."
+     "satz": "Unterstützte den Vorschlag der Verwaltung im Ausschuss.",
+     "seite": 7
     },
     {
      "fraktion": "CDU",
-     "satz": "Wollte in der eigenen Klausur darüber beraten."
+     "satz": "Wollte in der eigenen Klausur darüber beraten.",
+     "seite": 6
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Verwies auf die große Investition und fragte, was sofort nötig ist und was warten kann."
+     "satz": "Verwies auf die große Investition und fragte, was sofort nötig ist und was warten kann.",
+     "seite": 6
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Sprach sich für eine vernünftige Bäderlandschaft aus und fragte nach dem Bad im Bischof Stählin."
+     "satz": "Sprach sich für eine vernünftige Bäderlandschaft aus und fragte nach dem Bad im Bischof Stählin.",
+     "seite": 7
     }
    ],
    "ergebnis": "beraten, kein Beschluss"
@@ -3656,31 +3783,38 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Unterstützte ein Bad am Flötenteich, aber nicht auf Kosten von Eversten und Kreyenbrück."
+     "satz": "Unterstützte ein Bad am Flötenteich, aber nicht auf Kosten von Eversten und Kreyenbrück.",
+     "seite": 6
     },
     {
      "fraktion": "SPD",
-     "satz": "Unterstützte ein Bad im Norden und den Erhalt der Stadtteilbäder."
+     "satz": "Unterstützte ein Bad im Norden und den Erhalt der Stadtteilbäder.",
+     "seite": 6
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Wollte die Stadtteilbäder erhalten und Sanierung gegen Neubau abwägen."
+     "satz": "Wollte die Stadtteilbäder erhalten und Sanierung gegen Neubau abwägen.",
+     "seite": 7
     },
     {
      "fraktion": "Die Linke",
-     "satz": "Wandte sich gegen die Schließung von Bädern."
+     "satz": "Wandte sich gegen die Schließung von Bädern.",
+     "seite": 7
     },
     {
      "fraktion": "FDP",
-     "satz": "Begrüßte ein Bad im Stadtnorden, wenn das Freibad erhalten bleibt, und wollte die Stadtteilbäder behalten."
+     "satz": "Begrüßte ein Bad im Stadtnorden, wenn das Freibad erhalten bleibt, und wollte die Stadtteilbäder behalten.",
+     "seite": 7
     },
     {
      "fraktion": "AfD",
-     "satz": "Schwimmkurse und Zeiten für Vereine müssten Vorrang vor einem Gesundheitsbad haben. Eversten solle bleiben."
+     "satz": "Schwimmkurse und Zeiten für Vereine müssten Vorrang vor einem Gesundheitsbad haben. Eversten solle bleiben.",
+     "seite": 7
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Hielt eine große Lösung für reizvoll, warnte aber vor einem deutlich höheren Zuschuss."
+     "satz": "Hielt eine große Lösung für reizvoll, warnte aber vor einem deutlich höheren Zuschuss.",
+     "seite": 7
     }
    ],
    "ergebnis": "beantwortet"
@@ -3710,7 +3844,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD unterstützte den zügigen Neubau mit Planungsmitteln im Haushalt 2019, lehnte eine Priorisierung ab und beantragte die Ergänzung des Beschlussvorschlags um den Erhalt der Stadtteilbäder beziehungsweise ihrer Wasserflächen in Kreyenbrück und Eversten."
+     "satz": "Die SPD unterstützte den zügigen Neubau mit Planungsmitteln im Haushalt 2019, lehnte eine Priorisierung ab und beantragte die Ergänzung des Beschlussvorschlags um den Erhalt der Stadtteilbäder beziehungsweise ihrer Wasserflächen in Kreyenbrück und Eversten.",
+     "seite": 8
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
@@ -3718,11 +3853,13 @@
     },
     {
      "fraktion": "FDP",
-     "satz": "Die FDP sah Konsens über den Neubau am Flötenteich, bewertete den CDU-Antrag als verzögerndes Junktim und befürwortete den Verwaltungsvorschlag."
+     "satz": "Die FDP sah Konsens über den Neubau am Flötenteich, bewertete den CDU-Antrag als verzögerndes Junktim und befürwortete den Verwaltungsvorschlag.",
+     "seite": 7
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "WFO-LKR unterstützte den Verwaltungsvorschlag und ein vorheriges Gesamtkonzept, schätzte laut eigenem Beitrag aber einen Anstieg des jährlichen Zuschusses von bisher 2,4 Mio. € auf mindestens 4 Mio. € und schlug einen Bürgerentscheid vor."
+     "satz": "WFO-LKR unterstützte den Verwaltungsvorschlag und ein vorheriges Gesamtkonzept, schätzte laut eigenem Beitrag aber einen Anstieg des jährlichen Zuschusses von bisher 2,4 Mio. € auf mindestens 4 Mio. € und schlug einen Bürgerentscheid vor.",
+     "seite": 8
     },
     {
      "fraktion": "Schülervertreter",
@@ -3748,7 +3885,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Das Bad in Rees solle Vorbild sein. Beschlossen werden solle ein Gesamtkonzept."
+     "satz": "Das Bad in Rees solle Vorbild sein. Beschlossen werden solle ein Gesamtkonzept.",
+     "seite": 4
     },
     {
      "fraktion": "CDU",
@@ -3756,7 +3894,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Wollte abwarten, wie die Eindrücke in die Planung einfließen."
+     "satz": "Wollte abwarten, wie die Eindrücke in die Planung einfließen.",
+     "seite": 4
     }
    ],
    "ergebnis": "beraten, kein Beschluss"
@@ -3794,7 +3933,8 @@
     },
     {
      "fraktion": "FDP",
-     "satz": "Berichtete von täglichen Mails für und gegen eine 50-Meter-Bahn."
+     "satz": "Berichtete von täglichen Mails für und gegen eine 50-Meter-Bahn.",
+     "seite": 5
     },
     {
      "fraktion": "WFO-LKR",
@@ -3802,7 +3942,8 @@
     },
     {
      "fraktion": "AfD",
-     "satz": "Fragte, wie in den zwei Jahren zuvor ohne die Angaben der Schulen gearbeitet worden sei."
+     "satz": "Fragte, wie in den zwei Jahren zuvor ohne die Angaben der Schulen gearbeitet worden sei.",
+     "seite": 5
     }
    ],
    "ergebnis": "beraten, kein Beschluss"
@@ -3828,15 +3969,18 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Wollte bei den Schulen nachfragen und den Verfasser der Stellungnahme der Gymnasien einladen."
+     "satz": "Wollte bei den Schulen nachfragen und den Verfasser der Stellungnahme der Gymnasien einladen.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Sah die Sitzung als Auftakt. Es fehlten noch viele Zahlen, entscheiden müsse die Politik Mitte 2018."
+     "satz": "Sah die Sitzung als Auftakt. Es fehlten noch viele Zahlen, entscheiden müsse die Politik Mitte 2018.",
+     "seite": 5
     },
     {
      "fraktion": "Die Linke",
-     "satz": "Nannte den Bericht eine gute Grundlage und bezweifelte die Zahl der Schulen."
+     "satz": "Nannte den Bericht eine gute Grundlage und bezweifelte die Zahl der Schulen.",
+     "seite": 5
     }
    ],
    "ergebnis": "beraten, kein Beschluss"
@@ -3858,27 +4002,33 @@
     },
     {
      "fraktion": "Die Linke",
-     "satz": "Schlug vor, das Freibad Flötenteich mit einem Cabriodach zu überdecken, und wünschte sich 50-Meter-Bahnen."
+     "satz": "Schlug vor, das Freibad Flötenteich mit einem Cabriodach zu überdecken, und wünschte sich 50-Meter-Bahnen.",
+     "seite": 5
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Wollte die Stadtteilbäder erhalten, damit Kinder im Stadtteil schwimmen lernen, und bezweifelte die Rechnung zur Wasserfläche."
+     "satz": "Wollte die Stadtteilbäder erhalten, damit Kinder im Stadtteil schwimmen lernen, und bezweifelte die Rechnung zur Wasserfläche.",
+     "seite": 7
     },
     {
      "fraktion": "CDU",
-     "satz": "Wünschte sich den Erhalt der Stadtteilbäder und konnte sich einen Ausbau des OLantis vorstellen."
+     "satz": "Wünschte sich den Erhalt der Stadtteilbäder und konnte sich einen Ausbau des OLantis vorstellen.",
+     "seite": 7
     },
     {
      "fraktion": "SPD",
-     "satz": "Sah im Vorschlag nicht mehr Wasserfläche und wollte das Gespräch mit den Vereinen abwarten."
+     "satz": "Sah im Vorschlag nicht mehr Wasserfläche und wollte das Gespräch mit den Vereinen abwarten.",
+     "seite": 6
     },
     {
      "fraktion": "AfD",
-     "satz": "Sah im Sanierungsbedarf des Freibads den Grund für weniger Gäste."
+     "satz": "Sah im Sanierungsbedarf des Freibads den Grund für weniger Gäste.",
+     "seite": 5
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Hoffte auf eine günstigere Lösung."
+     "satz": "Hoffte auf eine günstigere Lösung.",
+     "seite": 5
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -3904,7 +4054,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Wollte die Studie abwarten und sie dann mit dem Antrag zusammen beraten, im Finanz- und im Sportausschuss."
+     "satz": "Wollte die Studie abwarten und sie dann mit dem Antrag zusammen beraten, im Finanz- und im Sportausschuss.",
+     "seite": 10
     },
     {
      "fraktion": "CDU",
@@ -3916,7 +4067,8 @@
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Entscheidend sei ein klares Ziel."
+     "satz": "Entscheidend sei ein klares Ziel.",
+     "seite": 10
     }
    ],
    "ergebnis": "beraten, kein Beschluss"
@@ -3938,7 +4090,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Der Rat habe sich klar für den Erhalt der Stadtteilbäder ausgesprochen."
+     "satz": "Der Rat habe sich klar für den Erhalt der Stadtteilbäder ausgesprochen.",
+     "seite": 10
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
@@ -3950,7 +4103,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Bei gut 40 Jahre alten Bädern seien Reparaturen unverzichtbar."
+     "satz": "Bei gut 40 Jahre alten Bädern seien Reparaturen unverzichtbar.",
+     "seite": 9
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -3998,19 +4152,23 @@
    "positionen": [
     {
      "fraktion": "Die Linke",
-     "satz": "Höhere Preise schlössen Menschen mit wenig Geld aus. Entscheiden solle der Rat im Haushalt."
+     "satz": "Höhere Preise schlössen Menschen mit wenig Geld aus. Entscheiden solle der Rat im Haushalt.",
+     "seite": 15
     },
     {
      "fraktion": "SPD",
-     "satz": "Trug weitere Erhöhungen nicht mehr mit und wollte die Deckelung des Zuschusses prüfen."
+     "satz": "Trug weitere Erhöhungen nicht mehr mit und wollte die Deckelung des Zuschusses prüfen.",
+     "seite": 15
     },
     {
      "fraktion": "CDU",
-     "satz": "Wünschte sich einen Preisstopp, der bezahlbar sein müsse."
+     "satz": "Wünschte sich einen Preisstopp, der bezahlbar sein müsse.",
+     "seite": 16
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Hielt die Erhöhung für unvermeidlich, wichtiger sei der Erhalt der Stadtteilbäder."
+     "satz": "Hielt die Erhöhung für unvermeidlich, wichtiger sei der Erhalt der Stadtteilbäder.",
+     "seite": 15
     },
     {
      "fraktion": "WFO",
@@ -4062,7 +4220,8 @@
     },
     {
      "fraktion": "Die Linke.Oldenburg",
-     "satz": "Die Linke.Oldenburg erinnerte an die beim Bau des OLantis Huntebads gegebene Zusage zum Erhalt der Stadtteilbäder und warnte davor, deren Schließung durch verzögerte Sanierungen herbeizuführen."
+     "satz": "Die Linke.Oldenburg erinnerte an die beim Bau des OLantis Huntebads gegebene Zusage zum Erhalt der Stadtteilbäder und warnte davor, deren Schließung durch verzögerte Sanierungen herbeizuführen.",
+     "seite": 27
     },
     {
      "fraktion": "CDU",

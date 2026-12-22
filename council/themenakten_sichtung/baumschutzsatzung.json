@@ -1465,15 +1465,18 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD begrüßte, dass die Stadt freiwillig weit über die Baumschutzsatzung hinausgehe, während diese Überkompensation richtig nicht für Privatpersonen gelte."
+     "satz": "Die SPD begrüßte, dass die Stadt freiwillig weit über die Baumschutzsatzung hinausgehe, während diese Überkompensation richtig nicht für Privatpersonen gelte.",
+     "seite": 9
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU unterstützte das Kronenvolumen-Modell, bekräftigte aber ihre Ablehnung der Baumschutzsatzung, durch die das frühere Modell erst ersetzt worden sei."
+     "satz": "Die CDU unterstützte das Kronenvolumen-Modell, bekräftigte aber ihre Ablehnung der Baumschutzsatzung, durch die das frühere Modell erst ersetzt worden sei.",
+     "seite": 9
     },
     {
      "fraktion": "BSW",
-     "satz": "Das BSW kritisierte die Baumschutzsatzung, berichtete von einem gemeinsamen Änderungsantrag mit der SPD ohne Beteiligung der CDU und erinnerte an den Vorschlag, den Stadtwald für Ersatzpflanzungen zu vergrößern."
+     "satz": "Das BSW kritisierte die Baumschutzsatzung, berichtete von einem gemeinsamen Änderungsantrag mit der SPD ohne Beteiligung der CDU und erinnerte an den Vorschlag, den Stadtwald für Ersatzpflanzungen zu vergrößern.",
+     "seite": 9
     }
    ],
    "ergebnis": "einstimmig bei 2 Enthaltungen beschlossen"
@@ -1529,15 +1532,18 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Grünen betonten, die Stadt gehe bei eigenen Baumfällungen über die Vorgaben für Private hinaus und wolle nach Stammumfang kompensieren, wenn auch wohl nicht im selben Gebiet."
+     "satz": "Die Grünen betonten, die Stadt gehe bei eigenen Baumfällungen über die Vorgaben für Private hinaus und wolle nach Stammumfang kompensieren, wenn auch wohl nicht im selben Gebiet.",
+     "seite": 7
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU stellte fest, die Frage sei in der vorherigen Verkehrsausschusssitzung nicht abgedeckt worden, und bat um Beantwortung."
+     "satz": "Die CDU bat darum, die Einwohnerfrage zu den Ersatzpflanzungen an der Nadorster Straße zu beantworten; im Verkehrsausschuss sei sie nicht abgedeckt worden.",
+     "seite": 7
     },
     {
      "fraktion": "FDP",
-     "satz": "Die FDP schlug vor, die Fragen nach dem im August erwarteten Beschluss zum vertagten Tagesordnungspunkt 7 im Oktober erneut zu stellen."
+     "satz": "Die FDP schlug vor, die Fragen zu den Fällungen an der Nadorster Straße im Oktober erneut zu stellen, wenn über den Ersatz für städtische Bäume beschlossen sei.",
+     "seite": 7
     }
    ],
    "ergebnis": ""
@@ -1715,7 +1721,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Grünen lobten die zügige Bearbeitung als Widerlegung von Behauptungen über ein Fällverbot, bezeichneten die Medienberichterstattung zum Bürgerbegehren als einseitig und forderten Aufklärung über Fehlinformationen."
+     "satz": "Die Grünen lobten die zügige Bearbeitung als Widerlegung von Behauptungen über ein Fällverbot, bezeichneten die Medienberichterstattung zum Bürgerbegehren als einseitig und forderten Aufklärung über Fehlinformationen.",
+     "seite": 14
     },
     {
      "fraktion": "CDU",
@@ -1723,7 +1730,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD fragte nach, ob bei der Verwaltung Anrufe über ungenehmigte Baumfällungen eingegangen seien."
+     "satz": "Die SPD fragte nach, ob bei der Verwaltung Anrufe über ungenehmigte Baumfällungen eingegangen seien.",
+     "seite": 14
     },
     {
      "fraktion": "Beratendes Mitglied",
@@ -1763,7 +1771,8 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Grünen beantragten erfolglos einen neutralen Flyer der Verwaltung mit Argumenten beider Seiten zur Baumschutzsatzung nach dem Vorbild anderer Städte und der Schweiz."
+     "satz": "Die Grünen beantragten erfolglos einen neutralen Flyer der Verwaltung mit Argumenten beider Seiten zur Baumschutzsatzung nach dem Vorbild anderer Städte und der Schweiz.",
+     "seite": 5
     },
     {
      "fraktion": "CDU",
@@ -1775,7 +1784,8 @@
     },
     {
      "fraktion": "BSW",
-     "satz": "Das BSW lehnte den Änderungsantrag ab, da eine wirklich neutrale Gegenüberstellung von Argumenten durch die Verwaltung nicht möglich sei."
+     "satz": "Das BSW lehnte den Antrag der Grünen auf ein Informationsschreiben zum Bürgerentscheid ab, da eine wirklich neutrale Gegenüberstellung von Argumenten durch die Verwaltung nicht möglich sei.",
+     "seite": 5
     },
     {
      "fraktion": "Verwaltung",
@@ -1887,7 +1897,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Begrüßte den Erhalt der Platanen und forderte im Umweltausschuss klarzustellen, dass nur ein strukturerhaltender Pflegeschnitt durchgeführt werde."
+     "satz": "Begrüßte den Erhalt der Platanen und forderte im Umweltausschuss klarzustellen, dass nur ein strukturerhaltender Pflegeschnitt durchgeführt werde.",
+     "seite": 24
     },
     {
      "fraktion": "FDP",
@@ -1895,7 +1906,8 @@
     },
     {
      "fraktion": "BSW",
-     "satz": "Stimmte dem Antrag zu, bekräftigte die frühere Ablehnung des Museumsentwurfs und sah die Platanen als wichtigen Sichtschutz."
+     "satz": "Stimmte dem Antrag zu, bekräftigte die frühere Ablehnung des Museumsentwurfs und sah die Platanen als wichtigen Sichtschutz.",
+     "seite": 24
     },
     {
      "fraktion": "Verwaltung",
@@ -1951,27 +1963,33 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Grünen betonten die Rangfolge Vermeidung vor Ersatzpflanzung am Fällort vor Ausgleichszahlung sowie den Schutz vor schrumpfendem Grünvolumen bei nachhaltiger Nachverdichtung mit schlankem, digitalem Verfahren."
+     "satz": "Die Grünen betonten die Rangfolge Vermeidung vor Ersatzpflanzung am Fällort vor Ausgleichszahlung sowie den Schutz vor schrumpfendem Grünvolumen bei nachhaltiger Nachverdichtung mit schlankem, digitalem Verfahren.",
+     "seite": 10
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD unterstützte diese Prioritätenfolge, versicherte, privates Pflanzen bleibe weiterhin möglich, und begründete die Satzung mit Klimaerwärmung und gesunkener Sensibilität."
+     "satz": "Die SPD unterstützte diese Prioritätenfolge, versicherte, privates Pflanzen bleibe weiterhin möglich, und begründete die Satzung mit Klimaerwärmung und gesunkener Sensibilität.",
+     "seite": 10
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Für Oldenburg kritisierte auswärtige Ersatzpflanzungen sowie Ausnahmen für Entlastungsstraße Heidbrook und Stadionfläche, sah die Satzung aber als nötig gegenüber Investoren."
+     "satz": "Für Oldenburg kritisierte auswärtige Ersatzpflanzungen sowie Ausnahmen für Entlastungsstraße Heidbrook und Stadionfläche, sah die Satzung aber als nötig gegenüber Investoren.",
+     "seite": 8
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU teilte die Bedenken gegen die Satzung, bezeichnete die Bürgerinnen und Bürger als beste Baumschützer und verwies darauf, dass viele Fällungen von der Stadt selbst erfolgten."
+     "satz": "Die CDU teilte die Bedenken gegen die Satzung, bezeichnete die Bürgerinnen und Bürger als beste Baumschützer und verwies darauf, dass viele Fällungen von der Stadt selbst erfolgten.",
+     "seite": 10
     },
     {
      "fraktion": "AfD",
-     "satz": "Die AfD sah eine hohe Sensibilität in der Bevölkerung und lehnte die Satzung als zusätzliche Regulierung mit bürokratischem Aufwand ab."
+     "satz": "Die AfD sah eine hohe Sensibilität in der Bevölkerung und lehnte die Satzung als zusätzliche Regulierung mit bürokratischem Aufwand ab.",
+     "seite": 10
     },
     {
      "fraktion": "BSW",
-     "satz": "Das BSW wies darauf hin, dass nicht jede Ersatzpflanzung eine Fällung erlaube, weil die Satzung Ersatzpflanzungen an enge Voraussetzungen knüpfe."
+     "satz": "Das BSW wies darauf hin, dass nicht jede Ersatzpflanzung eine Fällung erlaube, weil die Satzung Ersatzpflanzungen an enge Voraussetzungen knüpfe.",
+     "seite": 10
     }
    ],
    "ergebnis": ""
@@ -1993,7 +2011,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD bezeichnete den Entwurf als sehr bürgerfreundlich und kompromissgeprägt, verwies auf mehrere tausend unterstützende Unterschriften und sah die Satzung vorrangig als Instrument gegenüber großen Investoren."
+     "satz": "Die SPD bezeichnete den Entwurf als sehr bürgerfreundlich und kompromissgeprägt, verwies auf mehrere tausend unterstützende Unterschriften und sah die Satzung vorrangig als Instrument gegenüber großen Investoren.",
+     "seite": 21
     },
     {
      "fraktion": "BSW",
@@ -2001,11 +2020,13 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU sah eine Verallgemeinerung von Einzelfällen bei gleichzeitig vielen städtischen Fällungen, befürchtete schwindende Akzeptanz und unterstützte eine Vertagung mit Blick auf eine Bürgervereinsveranstaltung am 9. Juli."
+     "satz": "Die CDU sah eine Verallgemeinerung von Einzelfällen bei gleichzeitig vielen städtischen Fällungen, befürchtete schwindende Akzeptanz und unterstützte eine Vertagung mit Blick auf eine Bürgervereinsveranstaltung am 9. Juli.",
+     "seite": 21
     },
     {
      "fraktion": "FDP",
-     "satz": "Die FDP lehnte Satzung und Strategie wegen fehlender belastbarer Zahlen, der Belastung privater Eigentümer sowie befürchteter Wartezeiten und erhöhten Verwaltungsaufwands ab."
+     "satz": "Die FDP lehnte Satzung und Strategie wegen fehlender belastbarer Zahlen, der Belastung privater Eigentümer sowie befürchteter Wartezeiten und erhöhten Verwaltungsaufwands ab.",
+     "seite": 21
     },
     {
      "fraktion": "AfD",
@@ -2049,23 +2070,28 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD verwies auf 487 Stellungnahmen und die Streichung des Betretungsrechts, hielt den Verwaltungsaufwand für angemessen und nannte den Entwurf deutlich lockerer als in vielen anderen Kommunen."
+     "satz": "Die SPD verwies auf 487 Stellungnahmen und die Streichung des Betretungsrechts, hielt den Verwaltungsaufwand für angemessen und nannte den Entwurf deutlich lockerer als in vielen anderen Kommunen.",
+     "seite": 13
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Grünen betonten die Lebensqualität besonders für Mieterinnen und Mieter, lehnten eine Vertagung ab, verwiesen auf die Nutzung der Stellen für die Gesamtstrategie und regten bildliche Erläuterungen an."
+     "satz": "Die Grünen betonten die Lebensqualität besonders für Mieterinnen und Mieter, lehnten eine Vertagung ab, verwiesen auf die Nutzung der Stellen für die Gesamtstrategie und regten bildliche Erläuterungen an.",
+     "seite": 13
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU befürwortete Baumschutz ohne Satzung, kritisierte Bürokratie, Personalbedarf, fehlendes Baumkataster und die Beteiligung und unterstützte den Vertagungsantrag."
+     "satz": "Die CDU befürwortete Baumschutz ohne Satzung, kritisierte Bürokratie, Personalbedarf, fehlendes Baumkataster und die Beteiligung und unterstützte den Vertagungsantrag.",
+     "seite": 12
     },
     {
      "fraktion": "FDP",
-     "satz": "Die FDP kritisierte das Übergehen vieler negativer Stellungnahmen, die Anforderung schwer beschaffbarer staatlich geprüfter Sachverständiger und die Gebührenpflicht für Bürgerinnen und Bürger."
+     "satz": "Die FDP kritisierte das Übergehen vieler negativer Stellungnahmen, die Anforderung schwer beschaffbarer staatlich geprüfter Sachverständiger und die Gebührenpflicht für Bürgerinnen und Bürger.",
+     "seite": 12
     },
     {
      "fraktion": "BSW",
-     "satz": "Die BSW-Fraktion brachte einen Änderungsantrag sowie einen Vertagungsantrag ein, um einen besseren Dialog mit der Bevölkerung zu ermöglichen."
+     "satz": "Die BSW-Fraktion brachte einen Änderungsantrag sowie einen Vertagungsantrag ein, um einen besseren Dialog mit der Bevölkerung zu ermöglichen.",
+     "seite": 12
     },
     {
      "fraktion": "Bund für Umwelt und Naturschutz",
@@ -2103,15 +2129,18 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Grünen betonten, die Satzung sei in den Workshops offen diskutiert worden, Innenverdichtung sei umweltfreundlicher als Außenbebauung und es gehe um Lösungen zum Baumerhalt."
+     "satz": "Die Grünen betonten, die Satzung sei in den Workshops offen diskutiert worden, Innenverdichtung sei umweltfreundlicher als Außenbebauung und es gehe um Lösungen zum Baumerhalt.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD ergänzte, dass man sich gerade aufgrund der Nachverdichtung um den Baumschutz kümmere."
+     "satz": "Die SPD ergänzte, dass man sich gerade aufgrund der Nachverdichtung um den Baumschutz kümmere.",
+     "seite": 5
     },
     {
      "fraktion": "FDP",
-     "satz": "Die FDP erklärte, die Stadt habe in Bezug auf § 10 und § 11 des Satzungsentwurfs noch erheblichen Nachholbedarf."
+     "satz": "Die FDP erklärte, die Stadt habe in Bezug auf § 10 und § 11 des Satzungsentwurfs noch erheblichen Nachholbedarf.",
+     "seite": 5
     },
     {
      "fraktion": "Bund für Umwelt und Naturschutz",
@@ -2155,7 +2184,8 @@
    "positionen": [
     {
      "fraktion": "SPD",
-     "satz": "Nahm das Thema ernst, verwies auf positive und negative Bürgermeldungen, widersprach einer pauschalen Kritik an der Satzung, betonte deren Anwendung auch auf städtische Bäume und forderte Sensibilität im Einzelfall."
+     "satz": "Nahm das Thema ernst, verwies auf positive und negative Bürgermeldungen, widersprach einer pauschalen Kritik an der Satzung, betonte deren Anwendung auch auf städtische Bäume und forderte Sensibilität im Einzelfall.",
+     "seite": 14
     },
     {
      "fraktion": "FDP",
@@ -2163,7 +2193,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Betonte die Bedeutung von Natur- und Klimaschutz sowie Überzeugungsarbeit in der Bevölkerung, bezeichnete eine Baumschutzsatzung mit ihrem Zwangsinstrument aber als falsch."
+     "satz": "Betonte die Bedeutung von Natur- und Klimaschutz sowie Überzeugungsarbeit in der Bevölkerung, bezeichnete eine Baumschutzsatzung mit ihrem Zwangsinstrument aber als falsch.",
+     "seite": 14
     },
     {
      "fraktion": "Verwaltung",
@@ -2175,7 +2206,8 @@
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Bedankte sich für den Aufruf, betonte die wachsende Dringlichkeit zum Handeln und appellierte an die Politik, vorausschauend und klimaschutzorientiert zu handeln."
+     "satz": "Bedankte sich für den Aufruf, betonte die wachsende Dringlichkeit zum Handeln und appellierte an die Politik, vorausschauend und klimaschutzorientiert zu handeln.",
+     "seite": 14
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -2223,15 +2255,18 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Grünen verwiesen auf schrumpfendes Grünvolumen auch durch Investoren, nannten die vorgesehenen 1.500 € angemessen, verteidigten den einheitlichen Stammumfang wegen besserer Verständlichkeit und lehnten Bebauungspläne als noch bürokratischer ab."
+     "satz": "Die Grünen verwiesen auf schrumpfendes Grünvolumen auch durch Investoren, nannten die vorgesehenen 1.500 € angemessen, verteidigten den einheitlichen Stammumfang wegen besserer Verständlichkeit und lehnten Bebauungspläne als noch bürokratischer ab.",
+     "seite": 9
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU lehnte die Satzung als Eingriff ins Eigentum sowie wegen Bürokratie, Personalaufwand, fehlender Bürgervereins-Stellungnahmen und befürchteter Fällwellen ab und schlug zunächst eine dreijährige Evaluation der übrigen drei Strategiesäulen vor."
+     "satz": "Die CDU lehnte die Satzung als Eingriff ins Eigentum sowie wegen Bürokratie, Personalaufwand, fehlender Bürgervereins-Stellungnahmen und befürchteter Fällwellen ab und schlug zunächst eine dreijährige Evaluation der übrigen drei Strategiesäulen vor.",
+     "seite": 9
     },
     {
      "fraktion": "FDP",
-     "satz": "Die FDP lehnte die Satzung wegen des Eingriffs in privates Eigentum ab, verwies auf kleiner werdende Grundstücke und schlug Regelungen über Bebauungspläne vor."
+     "satz": "Die FDP lehnte die Satzung wegen des Eingriffs in privates Eigentum ab, verwies auf kleiner werdende Grundstücke und schlug Regelungen über Bebauungspläne vor.",
+     "seite": 10
     },
     {
      "fraktion": "Beratendes Mitglied",
@@ -2279,11 +2314,13 @@
    "positionen": [
     {
      "fraktion": "CDU",
-     "satz": "Die CDU forderte ein gesondertes Förderprogramm zur Baumerhaltungspflege als Unterstützung für die Bevölkerung ähnlich wie bei Lastenfahrrädern, da dies bislang in der Strategie fehle."
+     "satz": "Die CDU forderte ein gesondertes Förderprogramm zur Baumerhaltungspflege als Unterstützung für die Bevölkerung ähnlich wie bei Lastenfahrrädern, da dies bislang in der Strategie fehle.",
+     "seite": 15
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Grünen lehnten den Antrag ab, weil finanzielle Förderung über die Strategie abgedeckt sei und weitere Wünsche als Änderungsantrag eingebracht werden könnten."
+     "satz": "Die Grünen lehnten den Antrag ab, weil finanzielle Förderung über die Strategie abgedeckt sei und weitere Wünsche als Änderungsantrag eingebracht werden könnten.",
+     "seite": 15
     },
     {
      "fraktion": "Verwaltung",
@@ -2375,7 +2412,8 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Grünen hoben hervor, dass bei der Baumentwicklungsstrategie für 2025 das nötige Personal unter anderem zur Beratung von Grundstückseigentümerinnen und -eigentümern eingeplant sei."
+     "satz": "Die Grünen hoben hervor, dass bei der Baumentwicklungsstrategie für 2025 das nötige Personal unter anderem zur Beratung von Grundstückseigentümerinnen und -eigentümern eingeplant sei.",
+     "seite": 5
     },
     {
      "fraktion": "Bund für Umwelt und Naturschutz",
@@ -2401,15 +2439,18 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Grünen begrüßten die geplanten Maßnahmen und Fraktionsinformationsveranstaltungen, bemängelten jedoch das Fehlen einer schriftlichen Vorlage."
+     "satz": "Die Grünen begrüßten die geplanten Maßnahmen und Fraktionsinformationsveranstaltungen, bemängelten jedoch das Fehlen einer schriftlichen Vorlage.",
+     "seite": 14
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU kritisierte ebenfalls den bloß mündlichen Bericht und lehnte die Satzung weiterhin ab, hielt aber Baumschutzmaßnahmen auf privaten und öffentlichen Flächen für nötig."
+     "satz": "Die CDU kritisierte ebenfalls den bloß mündlichen Bericht und lehnte die Satzung weiterhin ab, hielt aber Baumschutzmaßnahmen auf privaten und öffentlichen Flächen für nötig.",
+     "seite": 14
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD bat um Übersendung der Präsentation vor dem 17. Dezember 2024, bezeichnete die Satzung als schwierigsten Baustein und gab den Wunsch von AStoB und Haus & Grund nach einer gesonderten Anhörung weiter."
+     "satz": "Die SPD bat um Übersendung der Präsentation vor dem 17. Dezember 2024, bezeichnete die Satzung als schwierigsten Baustein und gab den Wunsch von AStoB und Haus & Grund nach einer gesonderten Anhörung weiter.",
+     "seite": 14
     },
     {
      "fraktion": "Fridays for Future Oldenburg",
@@ -2473,15 +2514,18 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Grünen brachten den Antrag ein, ordneten die Satzung dem Begriff der Verbindlichkeit zu und verlangten bis zum 14. November zumindest eine Kosten- und Personalübersicht."
+     "satz": "Die Grünen brachten den Antrag ein, ordneten die Satzung dem Begriff der Verbindlichkeit zu und verlangten bis zum 14. November zumindest eine Kosten- und Personalübersicht.",
+     "seite": 16
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD begründete die Wortwahl Verbindlichkeit mit der Belastung des Begriffs Satzung, hielt eine verbindliche Arbeitsgrundlage aber für nötig und forderte die Berücksichtigung des NABU-Antrags."
+     "satz": "Die SPD begründete die Wortwahl Verbindlichkeit mit der Belastung des Begriffs Satzung, hielt eine verbindliche Arbeitsgrundlage aber für nötig und forderte die Berücksichtigung des NABU-Antrags.",
+     "seite": 16
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU widersprach der städtischen Vorbildrolle mit Blick auf nach ihrer Angabe über 1.000 nachzupflanzende Bäume, zeigte sich für eine Strategie offen, lehnte aber eine auf eine Satzung hinauslaufende Verbindlichkeit ab."
+     "satz": "Die CDU widersprach der städtischen Vorbildrolle mit Blick auf nach ihrer Angabe über 1.000 nachzupflanzende Bäume, zeigte sich für eine Strategie offen, lehnte aber eine auf eine Satzung hinauslaufende Verbindlichkeit ab.",
+     "seite": 16
     },
     {
      "fraktion": "Bund für Umwelt und Naturschutz",
@@ -2519,23 +2563,28 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Grünen forderten ein Gesamtpaket aus Beratung, finanzieller Förderung und einer Satzung für städtische und private Grundstücke sowie die Gleichstellung alter und neuer Bebauungspläne."
+     "satz": "Die Grünen forderten ein Gesamtpaket aus Beratung, finanzieller Förderung und einer Satzung für städtische und private Grundstücke sowie die Gleichstellung alter und neuer Bebauungspläne.",
+     "seite": 8
     },
     {
      "fraktion": "Fraktion Bündnis Vernunft und Gerechtigkeit Oldenburg",
-     "satz": "Die Fraktion betonte die Bedeutung größerer Waldflächen für das Klima und erklärte, für die Zustimmung der Bevölkerung sei die konkrete Gestaltung einer Satzung entscheidend."
+     "satz": "Die Fraktion betonte die Bedeutung größerer Waldflächen für das Klima und erklärte, für die Zustimmung der Bevölkerung sei die konkrete Gestaltung einer Satzung entscheidend.",
+     "seite": 8
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU bezeichnete die vorhandene Strategie als richtigen Weg, betonte die Mitnahme der Bürgerinnen und Bürger und hob die Unterscheidung zwischen öffentlichem und privatem Raum hervor."
+     "satz": "Die CDU bezeichnete die vorhandene Strategie als richtigen Weg, betonte die Mitnahme der Bürgerinnen und Bürger und hob die Unterscheidung zwischen öffentlichem und privatem Raum hervor.",
+     "seite": 8
     },
     {
      "fraktion": "AfD",
-     "satz": "Die AfD hielt Baumerhalt, Bestandserweiterung und städtische Beratung für sinnvoll, lehnte jedoch finanzielle Unterstützung auf Privatgrundstücken aus Steuergeldern ab."
+     "satz": "Die AfD hielt Baumerhalt, Bestandserweiterung und städtische Beratung für sinnvoll, lehnte jedoch finanzielle Unterstützung auf Privatgrundstücken aus Steuergeldern ab.",
+     "seite": 8
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "FDP/Volt verwies auf den breiten Konsens beim Ziel, verlangte aber eine genaue Prüfung möglicher Satzungsregelungen und warnte vor zu hohem bürokratischem Aufwand."
+     "satz": "FDP/Volt verwies auf den breiten Konsens beim Ziel, verlangte aber eine genaue Prüfung möglicher Satzungsregelungen und warnte vor zu hohem bürokratischem Aufwand.",
+     "seite": 8
     }
    ],
    "ergebnis": ""
@@ -2561,7 +2610,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD berichtete von wenig Widerstand bei den Veranstaltungen, sah gewonnene Akzeptanz in der Bevölkerung und forderte erkennbares kommunales Engagement als Vorbild für Einfamilienhausbesitzer."
+     "satz": "Die SPD berichtete von wenig Widerstand bei den Veranstaltungen, sah gewonnene Akzeptanz in der Bevölkerung und forderte erkennbares kommunales Engagement als Vorbild für Einfamilienhausbesitzer.",
+     "seite": 6
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
@@ -2569,7 +2619,8 @@
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "FDP/Volt hinterfragte Eingriffe in private Grundstücke und den Verwaltungsaufwand, erkannte aber höhere Werte an und verlangte eine gut formulierte Strategie mit Ausnahmen."
+     "satz": "FDP/Volt hinterfragte Eingriffe in private Grundstücke und den Verwaltungsaufwand, erkannte aber höhere Werte an und verlangte eine gut formulierte Strategie mit Ausnahmen.",
+     "seite": 6
     },
     {
      "fraktion": "NABU",
@@ -2639,7 +2690,8 @@
    "positionen": [
     {
      "fraktion": "SPD",
-     "satz": "Die SPD wies auf die im Februar stattfindenden Beteiligungsformate zur Baumerhalt- und -entwicklungsstrategie hin und regte an, sich dort einzubringen."
+     "satz": "Die SPD wies auf die im Februar stattfindenden Beteiligungsformate zur Baumerhalt- und -entwicklungsstrategie hin und regte an, sich dort einzubringen.",
+     "seite": 5
     },
     {
      "fraktion": "Einwohnerfragestunde",
@@ -2799,11 +2851,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD unterstützte den offeneren Beteiligungsprozess der Verwaltung, hielt den Grünen-Antrag für nicht erforderlich, mahnte aber eine erkennbare Richtungsorientierung, die Einbindung des NABU und einen Entwurf bis Frühjahr 2024 an."
+     "satz": "Die SPD unterstützte den offeneren Beteiligungsprozess der Verwaltung, hielt den Grünen-Antrag für nicht erforderlich, mahnte aber eine erkennbare Richtungsorientierung, die Einbindung des NABU und einen Entwurf bis Frühjahr 2024 an.",
+     "seite": 9
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU lehnte den Grünen-Antrag ab, weil eine offene Diskussion auch das Ob einer Satzung einschließen müsse, befürwortete aber die Einbindung der Umweltverbände als Informationsgeber."
+     "satz": "Die CDU lehnte den Grünen-Antrag ab, weil eine offene Diskussion auch das Ob einer Satzung einschließen müsse, befürwortete aber die Einbindung der Umweltverbände als Informationsgeber.",
+     "seite": 9
     },
     {
      "fraktion": "NABU",
@@ -2829,11 +2883,13 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Grünen kritisierten fehlenden Schutz zwischen Oktober und Februar, verwiesen auf Profitinteressen von Investoren oder auswärtigen Erben und betonten, man habe lediglich die Beteiligung auf Basis eines Entwurfs starten wollen."
+     "satz": "Die Grünen kritisierten fehlenden Schutz zwischen Oktober und Februar, verwiesen auf Profitinteressen von Investoren oder auswärtigen Erben und betonten, man habe lediglich die Beteiligung auf Basis eines Entwurfs starten wollen.",
+     "seite": 34
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD bezeichnete den Satzungsbegriff als verbrannt, forderte eine Gesamtstrategie für öffentliche und private Bäume mit breiter Beteiligung sowie Förderungen und Entlastungen bei Grünabfallkosten."
+     "satz": "Die SPD bezeichnete den Satzungsbegriff als verbrannt, forderte eine Gesamtstrategie für öffentliche und private Bäume mit breiter Beteiligung sowie Förderungen und Entlastungen bei Grünabfallkosten.",
+     "seite": 34
     },
     {
      "fraktion": "DIE LINKE.",
@@ -2875,15 +2931,18 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD drängte auf ein formell korrektes Verfahren sowie eine frühe öffentliche Beratung in Verwaltungsausschuss und Rat und brachte gemeinsam mit den Grünen den Änderungsantrag ein."
+     "satz": "Die SPD drängte auf ein formell korrektes Verfahren sowie eine frühe öffentliche Beratung in Verwaltungsausschuss und Rat und brachte gemeinsam mit den Grünen den Änderungsantrag ein.",
+     "seite": 14
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU kritisierte eine Onlinebeteiligung in den Sommerferien sowie die Parallelität informeller und formeller Beteiligung, forderte aktive Einbindung der Bürgervereine und lehnte eine Abstimmung ohne bekannten Satzungsentwurf ab."
+     "satz": "Die CDU kritisierte eine Onlinebeteiligung in den Sommerferien sowie die Parallelität informeller und formeller Beteiligung, forderte aktive Einbindung der Bürgervereine und lehnte eine Abstimmung ohne bekannten Satzungsentwurf ab.",
+     "seite": 14
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "FDP/Volt stellte die Notwendigkeit einer Satzung infrage, weil die Bürgerinnen und Bürger die Bedeutung von Bäumen kennten, betonte aber die Vorbildfunktion der Stadt."
+     "satz": "FDP/Volt stellte die Notwendigkeit einer Satzung infrage, weil die Bürgerinnen und Bürger die Bedeutung von Bäumen kennten, betonte aber die Vorbildfunktion der Stadt.",
+     "seite": 13
     },
     {
      "fraktion": "BSH/NVN",
@@ -2967,7 +3026,8 @@
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "FDP/Volt betonte, dass der Dialog mit den Bürgerinnen und Bürgern im Rahmen der Baumerhalt- und Stadtgrünstrategie wichtig sei."
+     "satz": "FDP/Volt betonte, dass der Dialog mit den Bürgerinnen und Bürgern im Rahmen der Baumerhalt- und Stadtgrünstrategie wichtig sei.",
+     "seite": 11
     }
    ],
    "ergebnis": "Bericht zur Kenntnis genommen"
@@ -2985,7 +3045,8 @@
    "positionen": [
     {
      "fraktion": "FDP/Volt",
-     "satz": "FDP/Volt lehnte die Haushaltsmittel für die Erstellung eines Konzepts zum Baumerhalt als überdimensioniert und inhaltsleer ab."
+     "satz": "FDP/Volt lehnte die Haushaltsmittel für die Erstellung eines Konzepts zum Baumerhalt als überdimensioniert und inhaltsleer ab.",
+     "seite": 24
     },
     {
      "fraktion": "SPD",
@@ -3075,7 +3136,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU bezeichnete den Antrag als irreführende Umschreibung einer Baumschutzsatzung, verwies auf bestehende Instrumente und den nach ihrer Angabe rund 70-prozentigen Bürgerentscheid von 1998 und lehnte Eingriffe in private Gärten ab."
+     "satz": "Die CDU bezeichnete den Antrag als irreführende Umschreibung einer Baumschutzsatzung, verwies auf bestehende Instrumente und den nach ihrer Angabe rund 70-prozentigen Bürgerentscheid von 1998 und lehnte Eingriffe in private Gärten ab.",
+     "seite": 24
     },
     {
      "fraktion": "WFO-LKR",
@@ -3109,11 +3171,13 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Grünen unterstützten Grünstrategie, Entsiegelung und Pflegehilfen, hielten eine Satzung aber für unvermeidlich und beantragten erfolglos einen ersten Entwurf bereits für September 2021."
+     "satz": "Die Grünen unterstützten Grünstrategie, Entsiegelung und Pflegehilfen, hielten eine Satzung aber für unvermeidlich und beantragten erfolglos einen ersten Entwurf bereits für September 2021.",
+     "seite": 10
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU vermisste positive Beispiele in der Präsentation der Verwaltung und beantragte erfolglos eine Vertagung zur weiteren Fraktionsberatung."
+     "satz": "Die CDU vermisste positive Beispiele in der Präsentation der Verwaltung und beantragte erfolglos eine Vertagung zur weiteren Fraktionsberatung.",
+     "seite": 10
     },
     {
      "fraktion": "Lokale Agenda 21",
@@ -3121,7 +3185,8 @@
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "WFO-LKR fragte anhand der Beispiele Haus der Jugend und Jahnhalle nach dem Umgang der Verwaltung mit städtischem Baumbestand bei eigenen Bauvorhaben."
+     "satz": "WFO-LKR fragte anhand der Beispiele Haus der Jugend und Jahnhalle nach dem Umgang der Verwaltung mit städtischem Baumbestand bei eigenen Bauvorhaben.",
+     "seite": 10
     },
     {
      "fraktion": "Jägerschaft",
@@ -3151,23 +3216,28 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Grünen äußerten große Sympathie für eine Baumschutzsatzung, hielten die CDU für bereits festgelegt und plädierten für eine unvoreingenommene Prüfung nach dem Verwaltungsbericht."
+     "satz": "Die Grünen äußerten große Sympathie für eine Baumschutzsatzung, hielten die CDU für bereits festgelegt und plädierten für eine unvoreingenommene Prüfung nach dem Verwaltungsbericht.",
+     "seite": 8
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD legte sich noch nicht auf eine Baumschutzsatzung fest, erinnerte an die Erfahrungen vor 25 Jahren sowie an Fällsorgen und forderte eine breite Bürgerbeteiligung und Versachlichung."
+     "satz": "Die SPD legte sich noch nicht auf eine Baumschutzsatzung fest, erinnerte an die Erfahrungen vor 25 Jahren sowie an Fällsorgen und forderte eine breite Bürgerbeteiligung und Versachlichung.",
+     "seite": 8
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU lehnte eine Baumschutzsatzung mit Verweis auf 25 Jahre ohne Satzung, Wohnungsbau und bestehende Instrumente ab, warnte vor einer Politisierung im Wahlkampf und beantragte Vertagung auf Juni."
+     "satz": "Die CDU lehnte eine Baumschutzsatzung mit Verweis auf 25 Jahre ohne Satzung, Wohnungsbau und bestehende Instrumente ab, warnte vor einer Politisierung im Wahlkampf und beantragte Vertagung auf Juni.",
+     "seite": 11
     },
     {
      "fraktion": "FDP",
-     "satz": "Die FDP gab an, nur selten von gravierenden Fällen bei alten Bäumen gehört zu haben, und hielt das bestehende Regelwerk für ausreichend."
+     "satz": "Die FDP gab an, nur selten von gravierenden Fällen bei alten Bäumen gehört zu haben, und hielt das bestehende Regelwerk für ausreichend.",
+     "seite": 10
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "WFO-LKR verwies auf eine Statistik zu einem nahezu verdoppelten Baumbestand und sprach sich statt neuer Vorschriften für mehr Eigenverantwortung aus."
+     "satz": "WFO-LKR verwies auf eine Statistik zu einem nahezu verdoppelten Baumbestand und sprach sich statt neuer Vorschriften für mehr Eigenverantwortung aus.",
+     "seite": 10
     },
     {
      "fraktion": "Lokale Agenda 21",
@@ -3265,7 +3335,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU bezeichnete den Ablauf der Gehölzfällungen als unglücklich, lehnte das Bauvorhaben aber nicht grundsätzlich ab."
+     "satz": "Die CDU bezeichnete den Ablauf der Gehölzfällungen als unglücklich, lehnte das Bauvorhaben aber nicht grundsätzlich ab.",
+     "seite": 19
     }
    ],
    "ergebnis": ""
@@ -3283,7 +3354,8 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Grünen fragten nach dem Stand der Einladung eines Vertreters der Stadt Hildesheim zu Erfahrungen mit einer Baumschutzsatzung."
+     "satz": "Die Grünen fragten nach dem Stand der Einladung eines Vertreters der Stadt Hildesheim zu Erfahrungen mit einer Baumschutzsatzung.",
+     "seite": 12
     },
     {
      "fraktion": "Verwaltung",
@@ -3325,11 +3397,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD war noch ohne Fraktionsposition: Eine Stimme lehnte Informationen aus Sorge vor vorsorglichen Fällungen ab, eine andere fand einen Vergleich mit Hildesheim interessant."
+     "satz": "Die SPD war noch ohne Fraktionsposition: Eine Stimme lehnte Informationen aus Sorge vor vorsorglichen Fällungen ab, eine andere fand einen Vergleich mit Hildesheim interessant.",
+     "seite": 12
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "WFO-LKR befürwortete Erfahrungsberichte im Ausschuss, äußerte sich aber kritisch gegenüber einer Baumschutzsatzung, da Bürger selbst über ihren Baumbestand entscheiden sollten."
+     "satz": "WFO-LKR befürwortete Erfahrungsberichte im Ausschuss, äußerte sich aber kritisch gegenüber einer Baumschutzsatzung, da Bürger selbst über ihren Baumbestand entscheiden sollten.",
+     "seite": 12
     },
     {
      "fraktion": "Jägerschaft",
@@ -3393,7 +3467,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU erklärte, sie könne sich vorstellen, auch Mittel aus dem Klimaschutz-Sonderfonds für zusätzliche Baumpflanzungen einzusetzen."
+     "satz": "Die CDU erklärte, sie könne sich vorstellen, auch Mittel aus dem Klimaschutz-Sonderfonds für zusätzliche Baumpflanzungen einzusetzen.",
+     "seite": 13
     },
     {
      "fraktion": "BUND",
@@ -3431,11 +3506,13 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Regte an, erhöhte Bordsteine und Kunststoffpfähle gegen das Befahren von Baumscheiben zu prüfen sowie die Beschäftigten der Stadtgrünpflege für Probleme der Stadtbäume zu sensibilisieren."
+     "satz": "Regte an, erhöhte Bordsteine und Kunststoffpfähle gegen das Befahren von Baumscheiben zu prüfen sowie die Beschäftigten der Stadtgrünpflege für Probleme der Stadtbäume zu sensibilisieren.",
+     "seite": 5
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Wünschte sich die Einbindung von Bürgervereinen und nannte als Beispiel 100 von der Stadt bereitgestellte und vom Bürgerverein Bürgerfelde gepflanzte Bäume."
+     "satz": "Wünschte sich die Einbindung von Bürgervereinen und nannte als Beispiel 100 von der Stadt bereitgestellte und vom Bürgerverein Bürgerfelde gepflanzte Bäume.",
+     "seite": 5
     }
    ],
    "ergebnis": "beraten, kein Beschluss"
@@ -3479,11 +3556,13 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe erkundigte sich, ob mehr Bäume erhalten werden könnten und wo Ausgleichsmaßnahmen für die von ihr genannten 60 bis 80 entfallenden Bäume geplant seien."
+     "satz": "Die Gruppe erkundigte sich, ob mehr Bäume erhalten werden könnten und wo Ausgleichsmaßnahmen für die von ihr genannten 60 bis 80 entfallenden Bäume geplant seien.",
+     "seite": 6
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU bezeichnete den alten Baumbestand am Sandweg als besonders erhaltenswert und forderte beim Ausbau mehr Rücksicht auf die Natur."
+     "satz": "Die CDU bezeichnete den alten Baumbestand am Sandweg als besonders erhaltenswert und forderte beim Ausbau mehr Rücksicht auf die Natur.",
+     "seite": 6
     }
    ],
    "ergebnis": ""
@@ -3671,7 +3750,8 @@
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "Die Grünen verwiesen auf die frühere Aufhebung einer Baumschutzsatzung per Bürgerentscheid samt vorheriger Fällwelle, sicherten einem neuen Bürgerbegehren aber Unterstützung zu."
+     "satz": "Die Grünen verwiesen auf die frühere Aufhebung einer Baumschutzsatzung per Bürgerentscheid samt vorheriger Fällwelle, sicherten einem neuen Bürgerbegehren aber Unterstützung zu.",
+     "seite": 5
     }
    ],
    "ergebnis": ""

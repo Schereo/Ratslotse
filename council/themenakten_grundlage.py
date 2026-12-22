@@ -164,8 +164,10 @@ def party_lines(store: Any, key: str, public_templates: set[str]) -> list[dict[s
     gruppen: dict[str, dict[str, Any]] = {}
     for d in debatten:
         ksinr = int(d["ksinr"])
-        seite = int(d["seite"] or 0)
         for p in d["positionen"]:
+            # The page the speech starts on; the debate's own page is only
+            # where the agenda item begins, often several pages earlier.
+            seite = int(p.get("seite") or d["seite"] or 0)
             partei = _partei(p["fraktion"])
             if partei is None:
                 continue

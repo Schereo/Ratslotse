@@ -90,7 +90,7 @@ function Verschoben({ reihen }: { reihen: Reihe[] }) {
           </h3>
         ))}
         {reihen.length > 1 && (
-          <Segmented tone="primary" value={aktiv} onChange={setAktiv} className="bg-card [&_button]:whitespace-normal [&_button]:text-balance"
+          <Segmented tone="primary" value={aktiv} onChange={setAktiv} className="bg-card [&_button]:flex-auto [&_button]:whitespace-normal [&_button]:text-balance [&_button]:hyphens-auto [&_button]:[hyphenate-limit-chars:15_6_5] [&_button]:[overflow-wrap:break-word]"
             options={reihen.map((x) => ({ value: x.title, label: x.title }))} />
         )}
       </div>

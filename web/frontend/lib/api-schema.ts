@@ -24315,6 +24315,16 @@ export interface components {
             /** Plan Budget Year */
             plan_budget_year: number;
         };
+        /**
+         * PreviewImage
+         * @description A picture of the page itself for the link card; ``url`` is a path.
+         */
+        PreviewImage: {
+            /** Alt */
+            alt: string;
+            /** Url */
+            url: string;
+        };
         /** PreviousFaction */
         PreviousFaction: {
             /** Amendments Accepted */
@@ -26830,6 +26840,7 @@ export interface components {
         SharePreview: {
             /** Description */
             description: string;
+            image?: components["schemas"]["PreviewImage"];
             /** Page Description */
             page_description?: string;
             /** Page Title */
@@ -27709,7 +27720,8 @@ export interface components {
              * @description „Wer wofür stand“: the parties and groups across all debates of the
              *     reading register (``debatten``, ``von``–``bis`` as years), and the
              *     council's questions they answered (``fragen``; empty where none are
-             *     curated).
+             *     curated). ``vor_neuem_rat``: every debate was held before the current
+             *     council took office.
              */
             fraktionen: {
                 /** Bis */
@@ -27722,6 +27734,8 @@ export interface components {
                 gruppen: components["schemas"]["ThemenaktePartei"][];
                 /** Von */
                 von: string;
+                /** Vor Neuem Rat */
+                vor_neuem_rat: boolean;
             } | null;
             /**
              * ThemenakteGrundlage
@@ -28332,7 +28346,8 @@ export interface components {
          * @description „Wer wofür stand“: the parties and groups across all debates of the
          *     reading register (``debatten``, ``von``–``bis`` as years), and the
          *     council's questions they answered (``fragen``; empty where none are
-         *     curated).
+         *     curated). ``vor_neuem_rat``: every debate was held before the current
+         *     council took office.
          */
         ThemenakteParteien: {
             /** Bis */
@@ -28345,6 +28360,8 @@ export interface components {
             gruppen: components["schemas"]["ThemenaktePartei"][];
             /** Von */
             von: string;
+            /** Vor Neuem Rat */
+            vor_neuem_rat: boolean;
         };
         /**
          * ThemenaktePhase
@@ -41372,4 +41389,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 8da308d10a501d4c1558acd0401a30db96d346befba713663f8933e553c22fff
+// vertrag-sha256: 013dc4623e08ed479806c42578ddb1ea51c141350ca25bea98936063e8b1ca9c

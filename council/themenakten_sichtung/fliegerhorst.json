@@ -6743,7 +6743,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Sie erklärte, an den beschlossenen Untersuchungen festzuhalten, und kündigte weitere Begleitung im zuständigen Fachausschuss an."
+     "satz": "Sie erklärte, an den beschlossenen Untersuchungen festzuhalten, und kündigte weitere Begleitung im zuständigen Fachausschuss an.",
+     "seite": 23
     }
    ],
    "ergebnis": "beschlossen (Abstimmungsergebnis im Protokoll nicht explizit genannt)"
@@ -6807,7 +6808,7 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sie dankte für Antrag und Vereinsproben und forderte eine rasche Ermittlung der Schadstoffherkunft zum Schutz von Öffentlichkeit und Kindern."
+     "satz": "Sie dankte für Antrag und Vereinsproben und forderte, die Herkunft der Schadstoffe unbedingt zu klären, um Öffentlichkeit und Kinder zu schützen."
     },
     {
      "fraktion": "CDU",
@@ -6815,11 +6816,13 @@
     },
     {
      "fraktion": "BSW",
-     "satz": "Sie teilte die Zielrichtung des Antrags und stimmte dem Beschlussvorschlag zu."
+     "satz": "Sie teilte die Zielrichtung des Antrags und stimmte dem Beschlussvorschlag zu.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Sie nannte die Befunde besorgniserregend, stimmte dem Antrag zur Aufklärung zu und bat um Prüfung kurzfristiger Sicherungsmaßnahmen für die Bevölkerung."
+     "satz": "Sie nannte die Befunde besorgniserregend, stimmte dem Antrag zur Aufklärung zu und bat um Prüfung kurzfristiger Sicherungsmaßnahmen für die Bevölkerung.",
+     "seite": 5
     }
    ],
    "ergebnis": "einstimmig beschlossen (CDU-Änderungsantrag zurückgezogen)"
@@ -6841,15 +6844,18 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Teilten Sorgen nach Presseberichten, stuften ein Logistikzentrum persönlich als störendes Gewerbe im eingeschränkten Gewerbegebiet ein und verwiesen auf den Schutz des Schulbetriebs im Bebauungsplan."
+     "satz": "Teilten Sorgen nach Presseberichten, stuften ein Logistikzentrum persönlich als störendes Gewerbe im eingeschränkten Gewerbegebiet ein und verwiesen auf den Schutz des Schulbetriebs im Bebauungsplan.",
+     "seite": 5
     },
     {
      "fraktion": "CDU",
-     "satz": "Erinnerte an Aussagen aus dem Wirtschaftsausschuss, wonach die Entlastungsstraße auch das Gewerbegebiet erschließen solle, und forderte, den verkehrsberuhigten Charakter dennoch zu berücksichtigen."
+     "satz": "Erinnerte an Aussagen aus dem Wirtschaftsausschuss, wonach die Entlastungsstraße auch das Gewerbegebiet erschließen solle, und forderte, den verkehrsberuhigten Charakter dennoch zu berücksichtigen.",
+     "seite": 5
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Betonte, öffentlich in der Presse Berichtetes dürfe im Ausschuss angesprochen werden, und wies darauf hin, dass der Verkehr zum Logistikzentrum ohne Entlastungsstraße direkt an der Grundschule vorbeiführe."
+     "satz": "Betonte, öffentlich in der Presse Berichtetes dürfe im Ausschuss angesprochen werden, und wies darauf hin, dass der Verkehr zum Logistikzentrum ohne Entlastungsstraße direkt an der Grundschule vorbeiführe.",
+     "seite": 5
     },
     {
      "fraktion": "VCD Regionalverband Oldenburg e.V.",
@@ -6917,7 +6923,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sie beantragte die Streichung der Planstraße I aus dem Bebauungsplan, weil diese einen seltenen Biotopverbund zerstöre und bei unklaren künftigen Belastungen kein Handlungsbedarf bestehe."
+     "satz": "Sie beantragte die Streichung der Planstraße I aus dem Bebauungsplan, weil diese einen seltenen Biotopverbund zerstöre und bei unklaren künftigen Belastungen kein Handlungsbedarf bestehe.",
+     "seite": 12
     },
     {
      "fraktion": "CDU",
@@ -6925,15 +6932,18 @@
     },
     {
      "fraktion": "BSW",
-     "satz": "Sie zitierte materielle OVG-Hinweise zur Betriebszufahrt der Klägerin und zur Ammerländer Heerstraße, forderte eine erneute Gesamtabwägung und blieb bei Variante 5a."
+     "satz": "Sie zitierte materielle OVG-Hinweise zur Betriebszufahrt der Klägerin und zur Ammerländer Heerstraße, forderte eine erneute Gesamtabwägung und blieb bei Variante 5a.",
+     "seite": 12
     },
     {
      "fraktion": "SPD",
-     "satz": "Sie verwies darauf, dass das OVG die unterlassene Prüfung der Nullvariante nicht beanstandet habe, und lehnte den Änderungsantrag der Grünen ab."
+     "satz": "Sie verwies darauf, dass das OVG die unterlassene Prüfung der Nullvariante nicht beanstandet habe, und lehnte den Änderungsantrag der Grünen ab.",
+     "seite": 12
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Sie sah keinen Bedarf für die Straße, befürchtete Abkürzungsverkehr, hielt sie für unvereinbar mit einem ökologischen Wohngebiet und nannte einsparbare Kosten von bis zu 20 Mio. €."
+     "satz": "Sie sah keinen Bedarf für die Straße, befürchtete Abkürzungsverkehr, hielt sie für unvereinbar mit einem ökologischen Wohngebiet und nannte einsparbare Kosten von bis zu 20 Mio. €.",
+     "seite": 12
     }
    ],
    "ergebnis": "Änderungsantrag Grüne abgelehnt (6 Gegenstimmen); Satzungsbeschluss B-Plan N-777 G mehrheitlich bei 5 Gegenstimmen empfohlen"
@@ -6955,19 +6965,23 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Kritisierten Biotopschäden und Kostenrisiken, kündigten ein Votum für ein Baummoratorium an, wollten ein einheitliches Naturschutzgebiet und schlugen statt der Straße die Anpassung der Kreuzung Alexanderstraße/Brookweg vor."
+     "satz": "Kritisierten Biotopschäden und Kostenrisiken, kündigten ein Votum für ein Baummoratorium an, wollten ein einheitliches Naturschutzgebiet und schlugen statt der Straße die Anpassung der Kreuzung Alexanderstraße/Brookweg vor.",
+     "seite": 5
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Lehnte die Entlastungsstraße wegen veralteter Verkehrszahlen, der Haushaltslage, unsicherer Kostenentwicklung und fehlenden Gewerbes ab und betonte, ein Landschaftsschutzgebiet räume das Baurecht nicht aus."
+     "satz": "Lehnte die Entlastungsstraße wegen veralteter Verkehrszahlen, der Haushaltslage, unsicherer Kostenentwicklung und fehlenden Gewerbes ab und betonte, ein Landschaftsschutzgebiet räume das Baurecht nicht aus.",
+     "seite": 6
     },
     {
      "fraktion": "CDU",
-     "satz": "Verwies auf den politischen Mehrheitsbeschluss von 2019 für die Straße und erklärte, es werde nur ein Verfahrensfehler geheilt, sodass keine neue Grundsatzdebatte nötig sei."
+     "satz": "Verwies auf den politischen Mehrheitsbeschluss von 2019 für die Straße und erklärte, es werde nur ein Verfahrensfehler geheilt, sodass keine neue Grundsatzdebatte nötig sei.",
+     "seite": 7
     },
     {
      "fraktion": "SPD",
-     "satz": "Wies die Vorstellung zurück, die Straße werde irgendwo in der Landschaft geplant, und betonte, sie solle die Menschen in Oldenburg entlasten."
+     "satz": "Wies die Vorstellung zurück, die Straße werde irgendwo in der Landschaft geplant, und betonte, sie solle die Menschen in Oldenburg entlasten.",
+     "seite": 7
     }
    ],
    "ergebnis": "beantwortet"
@@ -7007,7 +7021,8 @@
    "positionen": [
     {
      "fraktion": "CDU",
-     "satz": "Sie verwies auf die Empfehlung des Stadtsportbundes und den Hallenmangel, betonte den Nutzen für Vereine und Quartier und hielt die Kosten unter Verweis auf die Maastrichter Straße für geringer als von der Verwaltung angenommen."
+     "satz": "Sie verwies auf die Empfehlung des Stadtsportbundes und den Hallenmangel, betonte den Nutzen für Vereine und Quartier und hielt die Kosten unter Verweis auf die Maastrichter Straße für geringer als von der Verwaltung angenommen.",
+     "seite": 17
     },
     {
      "fraktion": "SPD",
@@ -7015,11 +7030,13 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sie unterstützte den Antrag wegen erhöhten Bedarfs im Stadtwesten und weil auf dem Fliegerhorst bislang Räume für Versammlungen fehlten."
+     "satz": "Sie unterstützte den Antrag wegen erhöhten Bedarfs im Stadtwesten und weil auf dem Fliegerhorst bislang Räume für Versammlungen fehlten.",
+     "seite": 17
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Sie bekräftigte die Notwendigkeit jeder zusätzlichen Sporthalle und forderte eine zeitnahe Umsetzung."
+     "satz": "Sie bekräftigte die Notwendigkeit jeder zusätzlichen Sporthalle und forderte eine zeitnahe Umsetzung.",
+     "seite": 17
     },
     {
      "fraktion": "Verwaltung",
@@ -7079,7 +7096,8 @@
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Sie verwies auf erhöhte Werte an Prüfpunkt 2, bat wegen der Gefährlichkeit von Vinylchlorid um weitere Untersuchungen und fragte nach möglichen Effekten von Regenfällen."
+     "satz": "Sie verwies auf erhöhte Werte an Prüfpunkt 2, bat wegen der Gefährlichkeit von Vinylchlorid um weitere Untersuchungen und fragte nach möglichen Effekten von Regenfällen.",
+     "seite": 12
     },
     {
      "fraktion": "Verwaltung",
@@ -7105,15 +7123,18 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Sie stimmte dem Bau der Dreifeldhalle zu, weil der Stadtsportbund den Bedarf des Vereinssports nachvollziehbar nachgewiesen habe."
+     "satz": "Sie stimmte dem Bau der Dreifeldhalle zu, weil der Stadtsportbund den Bedarf des Vereinssports nachvollziehbar nachgewiesen habe.",
+     "seite": 9
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sie stimmte dem Antrag wegen der überzeugenden Bedarfsdarlegung des Stadtsportbundes zu und erwartete eine volle Auslastung aller Hallenteile."
+     "satz": "Sie stimmte dem Antrag wegen der überzeugenden Bedarfsdarlegung des Stadtsportbundes zu und erwartete eine volle Auslastung aller Hallenteile.",
+     "seite": 9
     },
     {
      "fraktion": "FDP",
-     "satz": "Sie unterstützte die Dreifeldhalle aufgrund der Ende 2025 vorgestellten Zahlen sowie als Bereicherung und möglichen Veranstaltungsort für den neuen Stadtteil."
+     "satz": "Sie unterstützte die Dreifeldhalle aufgrund der Ende 2025 vorgestellten Zahlen sowie als Bereicherung und möglichen Veranstaltungsort für den neuen Stadtteil.",
+     "seite": 9
     },
     {
      "fraktion": "Stadtsportbund",
@@ -7121,7 +7142,8 @@
     },
     {
      "fraktion": "BSW",
-     "satz": "Sie kündigte ihre Zustimmung zum Antrag auf Bau einer Dreifeldhalle an."
+     "satz": "Sie kündigte ihre Zustimmung zum Antrag auf Bau einer Dreifeldhalle an.",
+     "seite": 9
     },
     {
      "fraktion": "Für Oldenburg",
@@ -7199,7 +7221,8 @@
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Sie lehnte eine Senkung der Sozialquote ab, kritisierte den späten Zeitpunkt im Verfahren und forderte die Einhaltung der bekannten Rahmenbedingungen."
+     "satz": "Sie lehnte eine Senkung der Sozialquote ab, kritisierte den späten Zeitpunkt im Verfahren und forderte die Einhaltung der bekannten Rahmenbedingungen.",
+     "seite": 12
     },
     {
      "fraktion": "Verwaltung",
@@ -7207,15 +7230,18 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Sie hatte grundsätzlich Bedenken gegen eine Reduzierung der Sozialquote, hielt sie aber wegen des Gebäudeerhalts und der guten Planung hier für gerechtfertigt."
+     "satz": "Sie hatte grundsätzlich Bedenken gegen eine Reduzierung der Sozialquote, hielt sie aber wegen des Gebäudeerhalts und der guten Planung hier für gerechtfertigt.",
+     "seite": 12
     },
     {
      "fraktion": "CDU",
-     "satz": "Sie verwies auf ihre grundsätzliche Ablehnung der Sozialquote und zwei gescheiterte Interessenbekundungsverfahren und begrüßte die nun gefundene Nutzung."
+     "satz": "Sie verwies auf ihre grundsätzliche Ablehnung der Sozialquote und zwei gescheiterte Interessenbekundungsverfahren und begrüßte die nun gefundene Nutzung.",
+     "seite": 12
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sie befürwortete die Reduzierung wegen des Erhalts des ortsbildprägenden Gebäudes sowie geplanter Tagespflege und barrierefreier Wohnungen."
+     "satz": "Sie befürwortete die Reduzierung wegen des Erhalts des ortsbildprägenden Gebäudes sowie geplanter Tagespflege und barrierefreier Wohnungen.",
+     "seite": 12
     }
    ],
    "ergebnis": "einstimmig beschlossen"
@@ -7251,27 +7277,33 @@
    "positionen": [
     {
      "fraktion": "SPD",
-     "satz": "Sah sich bestätigt, forderte eine Dreifeldhalle auf dem Fliegerhorst statt einer zu teuren Erweiterungs-Einfeldhalle und erwartete noch in der Wahlperiode einen konkreten Vorschlag für Eversten und Fliegerhorst."
+     "satz": "Sah sich bestätigt, forderte eine Dreifeldhalle auf dem Fliegerhorst statt einer zu teuren Erweiterungs-Einfeldhalle und erwartete noch in der Wahlperiode einen konkreten Vorschlag für Eversten und Fliegerhorst.",
+     "seite": 10
     },
     {
      "fraktion": "CDU",
-     "satz": "Erinnerte an ihren Antrag für eine Dreifeldhalle auf dem Fliegerhorst, lehnte eine für Handball ungeeignete Zweifeldhalle ab, bat um Darstellung der Schulbedarfe und regte einen Strategieplan an."
+     "satz": "Erinnerte an ihren Antrag für eine Dreifeldhalle auf dem Fliegerhorst, lehnte eine für Handball ungeeignete Zweifeldhalle ab, bat um Darstellung der Schulbedarfe und regte einen Strategieplan an.",
+     "seite": 9
     },
     {
      "fraktion": "BSW",
-     "satz": "Konnte Argumente für eine Dreifeldhalle nachvollziehen, regte aber auch die Prüfung einer Zweifeldhalle auf dem Fliegerhorst an und bat um Offenlegung verwaltungsinterner Hallenüberlegungen."
+     "satz": "Konnte Argumente für eine Dreifeldhalle nachvollziehen, regte aber auch die Prüfung einer Zweifeldhalle auf dem Fliegerhorst an und bat um Offenlegung verwaltungsinterner Hallenüberlegungen.",
+     "seite": 9
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Befürworteten eindeutig eine Dreifeldhalle statt einer für Handball ungeeigneten Zweifeldhalle, regten die Prüfung der EWE-Fläche am Hauptbahnhof an und wollten vereinseigene Hallenbauten unterstützen."
+     "satz": "Befürworteten eindeutig eine Dreifeldhalle statt einer für Handball ungeeigneten Zweifeldhalle, regten die Prüfung der EWE-Fläche am Hauptbahnhof an und wollten vereinseigene Hallenbauten unterstützen.",
+     "seite": 9
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Unterstützte den Bau einer Dreifeldhalle auf dem Fliegerhorst ausdrücklich und forderte Mittel im Haushalt 2026 für zwei neue Hallen und die Sanierung einer bestehenden Halle."
+     "satz": "Unterstützte den Bau einer Dreifeldhalle auf dem Fliegerhorst ausdrücklich und forderte Mittel im Haushalt 2026 für zwei neue Hallen und die Sanierung einer bestehenden Halle.",
+     "seite": 11
     },
     {
      "fraktion": "FDP",
-     "satz": "Fragte angesichts der breiten Zustimmung zu einer Dreifeldhalle nach dem weiteren Vorgehen und dem Start konkreter Planungen."
+     "satz": "Fragte angesichts der breiten Zustimmung zu einer Dreifeldhalle nach dem weiteren Vorgehen und dem Start konkreter Planungen.",
+     "seite": 9
     },
     {
      "fraktion": "Verwaltung",
@@ -7323,7 +7355,8 @@
    "positionen": [
     {
      "fraktion": "FDP",
-     "satz": "Fragte, ob die Sanierungsplanungen am Brandsweg parallel zum möglichen Neubau einer Dreifeldhalle am Schulzentrum Eversten weiterlaufen, und bat um ein konkretes Zeitfenster."
+     "satz": "Fragte, ob die Sanierungsplanungen am Brandsweg parallel zum möglichen Neubau einer Dreifeldhalle am Schulzentrum Eversten weiterlaufen, und bat um ein konkretes Zeitfenster.",
+     "seite": 4
     },
     {
      "fraktion": "Verwaltung",
@@ -7331,23 +7364,28 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Erwog trotz schulpolitisch ausreichender Einfeldhalle eine Dreifeldhalle auf dem Fliegerhorst wegen des wachsenden Stadtteils und der höheren Wirtschaftlichkeit eines größeren Neubaus."
+     "satz": "Erwog trotz schulpolitisch ausreichender Einfeldhalle eine Dreifeldhalle auf dem Fliegerhorst wegen des wachsenden Stadtteils und der höheren Wirtschaftlichkeit eines größeren Neubaus.",
+     "seite": 4
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sprachen sich angesichts des eindeutig nachgewiesenen Bedarfs für eine weitere Dreifeldhalle auf dem ehemaligen Fliegerhorst aus und fragten nach der Finanzierung der Brandsweghalle."
+     "satz": "Sprachen sich angesichts des eindeutig nachgewiesenen Bedarfs für eine weitere Dreifeldhalle auf dem ehemaligen Fliegerhorst aus und fragten nach der Finanzierung der Brandsweghalle.",
+     "seite": 5
     },
     {
      "fraktion": "CDU",
-     "satz": "Forderte dringend eine Dreifeldhalle auf dem Fliegerhorst und lehnte eine zunächst nur einfache Einfeldhalle mit späterer Erweiterung als zu langwierig ab."
+     "satz": "Forderte dringend eine Dreifeldhalle auf dem Fliegerhorst und lehnte eine zunächst nur einfache Einfeldhalle mit späterer Erweiterung als zu langwierig ab.",
+     "seite": 5
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Begrüßte die Aussagen zur Dreifeldhalle auf dem Fliegerhorst, forderte ihre Betrachtung unabhängig vom Schulbau und verlangte deutlich kürzere Sanierungszeiten."
+     "satz": "Begrüßte die Aussagen zur Dreifeldhalle auf dem Fliegerhorst, forderte ihre Betrachtung unabhängig vom Schulbau und verlangte deutlich kürzere Sanierungszeiten.",
+     "seite": 5
     },
     {
      "fraktion": "BSW",
-     "satz": "Sah den zusätzlichen Bedarf an Hallenzeiten als unstrittig an und bat die Verwaltung um eine transparente Übersicht verschiedener Standortalternativen."
+     "satz": "Sah den zusätzlichen Bedarf an Hallenzeiten als unstrittig an und bat die Verwaltung um eine transparente Übersicht verschiedener Standortalternativen.",
+     "seite": 5
     }
    ],
    "ergebnis": "beantwortet"
@@ -7365,7 +7403,8 @@
    "positionen": [
     {
      "fraktion": "CDU",
-     "satz": "Betonte die politische Präferenz für eine Dreifeldhalle auf dem Fliegerhorst, bat um einen Sachstand und unterstrich den absehbaren Bevölkerungszuwachs vor Ort."
+     "satz": "Betonte die politische Präferenz für eine Dreifeldhalle auf dem Fliegerhorst, bat um einen Sachstand und unterstrich den absehbaren Bevölkerungszuwachs vor Ort.",
+     "seite": 5
     },
     {
      "fraktion": "Verwaltung",
@@ -7373,11 +7412,13 @@
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Verwies auf den ständigen Bedarf an Hallenzeiten, regte den möglicherweise kostengünstigeren Direktbau einer Dreifeldhalle an und bat, dies im Sportausschuss aufzugreifen."
+     "satz": "Verwies auf den ständigen Bedarf an Hallenzeiten, regte den möglicherweise kostengünstigeren Direktbau einer Dreifeldhalle an und bat, dies im Sportausschuss aufzugreifen.",
+     "seite": 6
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Baten darum, für die Bedarfsbemessung die Abfrageergebnisse der Sportvereine abzuwarten, und hielten eine Dreifeldhalle auf dem Fliegerhorst ebenfalls für sinnvoll."
+     "satz": "Baten darum, für die Bedarfsbemessung die Abfrageergebnisse der Sportvereine abzuwarten, und hielten eine Dreifeldhalle auf dem Fliegerhorst ebenfalls für sinnvoll.",
+     "seite": 6
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -7395,7 +7436,8 @@
    "positionen": [
     {
      "fraktion": "SPD",
-     "satz": "Sie begrüßte den Fortschritt trotz Verzögerungen und befürwortete die funktionale Leistungsbeschreibung als meist besser und günstiger als eine Einzellosvergabe."
+     "satz": "Sie begrüßte den Fortschritt trotz Verzögerungen und befürwortete die funktionale Leistungsbeschreibung als meist besser und günstiger als eine Einzellosvergabe.",
+     "seite": 7
     },
     {
      "fraktion": "FDP",
@@ -7403,7 +7445,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sie fragte nach den Gründen für die Generalunternehmervergabe statt Losvergabe und bat um Klärung offener Fragen im Betriebsausschuss Gebäudewirtschaft und Hochbau."
+     "satz": "Sie fragte nach den Gründen für die Generalunternehmervergabe statt Losvergabe und bat um Klärung offener Fragen im Betriebsausschuss Gebäudewirtschaft und Hochbau.",
+     "seite": 7
     },
     {
      "fraktion": "Verwaltung",
@@ -7447,19 +7490,23 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Sie hielt das Moratorium mangels eingereichter Klagen für verfrüht, lehnte es für diese Sitzung ab, zeigte sich einer späteren Entscheidung aber offen gegenüber und unterstützte die Vertagung."
+     "satz": "Sie hielt das Moratorium mangels eingereichter Klagen für verfrüht, lehnte es für diese Sitzung ab, zeigte sich einer späteren Entscheidung aber offen gegenüber und unterstützte die Vertagung.",
+     "seite": 19
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sie forderte das Baumoratorium gegen unwiderrufliche bauvorbereitende Baumfällungen vor endgültiger Rechtssicherheit, fragte nach der Haltung des Oberbürgermeisters und beantragte die Vertagung auf September."
+     "satz": "Sie forderte das Baumoratorium gegen unwiderrufliche bauvorbereitende Baumfällungen vor endgültiger Rechtssicherheit, fragte nach der Haltung des Oberbürgermeisters und beantragte die Vertagung auf September.",
+     "seite": 18
     },
     {
      "fraktion": "SPD",
-     "satz": "Sie vertraute darauf, dass der überarbeitete Bebauungsplan nicht mehr angreifbar sei, lehnte das Moratorium ab und stimmte der Vertagung zur Fraktionsrücksprache zu."
+     "satz": "Sie vertraute darauf, dass der überarbeitete Bebauungsplan nicht mehr angreifbar sei, lehnte das Moratorium ab und stimmte der Vertagung zur Fraktionsrücksprache zu.",
+     "seite": 18
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Sie befürchtete kurzfristige Baumfällungen nach dem Satzungsbeschluss, die Klagen wirkungslos machen würden."
+     "satz": "Sie befürchtete kurzfristige Baumfällungen nach dem Satzungsbeschluss, die Klagen wirkungslos machen würden.",
+     "seite": 18
     },
     {
      "fraktion": "Verwaltung",
@@ -7567,15 +7614,18 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sie bezeichnete die Straße angesichts der Nullvariante mit Kreuzungsumbau, veralteter Zahlen, Klimazielen und Artenschutz als unnötige Fehlentscheidung und forderte, den Bau beim Satzungsbeschluss auszusetzen."
+     "satz": "Sie bezeichnete die Straße angesichts der Nullvariante mit Kreuzungsumbau, veralteter Zahlen, Klimazielen und Artenschutz als unnötige Fehlentscheidung und forderte, den Bau beim Satzungsbeschluss auszusetzen.",
+     "seite": 7
     },
     {
      "fraktion": "Volt",
-     "satz": "Sie forderte, zunächst die Fertigstellung der Alexanderstraße abzuwarten und die Nullvariante umfassend zu untersuchen, bevor entschieden werde."
+     "satz": "Sie forderte, zunächst die Fertigstellung der Alexanderstraße abzuwarten und die Nullvariante umfassend zu untersuchen, bevor entschieden werde.",
+     "seite": 7
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Sie mahnte angesichts von Kostensteigerungen bei anderen Großprojekten und Hinweisen des Landesrechnungshofs eine strenge Prüfung der Investitionsnotwendigkeit an."
+     "satz": "Sie mahnte angesichts von Kostensteigerungen bei anderen Großprojekten und Hinweisen des Landesrechnungshofs eine strenge Prüfung der Investitionsnotwendigkeit an.",
+     "seite": 8
     },
     {
      "fraktion": "VCD",
@@ -7583,19 +7633,23 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Sie verwies auf die Grundsatzdebatte zum Auslegungsbeschluss und erklärte, das Gutachten bringe für sie keine neuen Erkenntnisse."
+     "satz": "Sie verwies auf die Grundsatzdebatte zum Auslegungsbeschluss und erklärte, das Gutachten bringe für sie keine neuen Erkenntnisse.",
+     "seite": 8
     },
     {
      "fraktion": "SPD",
-     "satz": "Sie hielt an der Straße für Gewerbeflächen, Busverbindungen, ganzheitliche Planung und die Teilhabe nicht nur zu Fuß oder per Rad mobiler Menschen fest."
+     "satz": "Sie hielt an der Straße für Gewerbeflächen, Busverbindungen, ganzheitliche Planung und die Teilhabe nicht nur zu Fuß oder per Rad mobiler Menschen fest.",
+     "seite": 8
     },
     {
      "fraktion": "BSW",
-     "satz": "Sie betonte, ein reibungsloser Verkehrsfluss ohne künstliche Umwege sei für das Klima am sinnvollsten, und lehnte den Vergleich mit dem Stadionneubau ab."
+     "satz": "Sie betonte, ein reibungsloser Verkehrsfluss ohne künstliche Umwege sei für das Klima am sinnvollsten, und lehnte den Vergleich mit dem Stadionneubau ab.",
+     "seite": 9
     },
     {
      "fraktion": "FDP",
-     "satz": "Sie unterstützte die geplante Straße als Grundlage für ein funktionierendes Quartier, Gewerbeansiedlungen und Pendlerverkehre."
+     "satz": "Sie unterstützte die geplante Straße als Grundlage für ein funktionierendes Quartier, Gewerbeansiedlungen und Pendlerverkehre.",
+     "seite": 9
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -7643,19 +7697,23 @@
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Sie kritisierte den Vortrag als widersprüchlich, bemängelte das Fehlen der unteren Abfallbehörde und fragte nach nullabgerechneten Giftstoffpositionen in Leistungsverzeichnissen, ging aber nicht von einer akuten Gefahr aus."
+     "satz": "Sie kritisierte den Vortrag als widersprüchlich, bemängelte das Fehlen der unteren Abfallbehörde und fragte nach nullabgerechneten Giftstoffpositionen in Leistungsverzeichnissen, ging aber nicht von einer akuten Gefahr aus.",
+     "seite": 7
     },
     {
      "fraktion": "FDP",
-     "satz": "Sie fragte nach dem Labor für die Grundwasserproben, der Qualifikation und weiteren Beauftragung des Gutachterbüros und äußerte Irritation über Aussagen zur Verbringung belasteter Stoffe."
+     "satz": "Sie fragte nach dem Labor für die Grundwasserproben, der Qualifikation und weiteren Beauftragung des Gutachterbüros und äußerte Irritation über Aussagen zur Verbringung belasteter Stoffe.",
+     "seite": 7
     },
     {
      "fraktion": "CDU",
-     "satz": "Sie fragte nach den in den Schürfen nachgewiesenen Stoffen, deren Schädlichkeit, mittel- und langfristigen Auswirkungen sowie der Notwendigkeit neuer eigener Beprobungen zur Absicherung."
+     "satz": "Sie fragte nach den in den Schürfen nachgewiesenen Stoffen, deren Schädlichkeit, mittel- und langfristigen Auswirkungen sowie der Notwendigkeit neuer eigener Beprobungen zur Absicherung.",
+     "seite": 9
     },
     {
      "fraktion": "SPD",
-     "satz": "Sie empfand das Gutachten als große Beruhigung für die Anwohnenden, forderte öffentliche Information und einen Ratsbericht und warb für mehr Sachlichkeit sowie ein Format für Anwohnerfragen."
+     "satz": "Sie empfand das Gutachten als große Beruhigung für die Anwohnenden, forderte öffentliche Information und einen Ratsbericht und warb für mehr Sachlichkeit sowie ein Format für Anwohnerfragen.",
+     "seite": 8
     },
     {
      "fraktion": "Bund für Umwelt und Naturschutz",
@@ -7719,15 +7777,18 @@
     },
     {
      "fraktion": "FDP",
-     "satz": "Wollte das Gutachten der Staatsanwaltschaft abwarten, forderte danach nötige Maßnahmen sowie Transparenz für die Öffentlichkeit und stimmte den Anträgen zu."
+     "satz": "Wollte das Gutachten der Staatsanwaltschaft abwarten, forderte danach nötige Maßnahmen sowie Transparenz für die Öffentlichkeit und stimmte den Anträgen zu.",
+     "seite": 13
     },
     {
      "fraktion": "CDU",
-     "satz": "Verwies auf eine gute Präsentation der Bodenschutzbehörde, wollte die Ergebnisse der Staatsanwaltschaft abwarten und kritisierte die mangelhafte Krisenkommunikation."
+     "satz": "Verwies auf eine gute Präsentation der Bodenschutzbehörde, wollte die Ergebnisse der Staatsanwaltschaft abwarten und kritisierte die mangelhafte Krisenkommunikation.",
+     "seite": 13
     },
     {
      "fraktion": "Volt",
-     "satz": "Kritisierte fehlerhafte Auskünfte an Ratsmitglieder im September 2024 sowie weitere Aufträge an verdächtige Unternehmen und forderte besseren Hinweisgeberschutz."
+     "satz": "Kritisierte fehlerhafte Auskünfte an Ratsmitglieder im September 2024 sowie weitere Aufträge an verdächtige Unternehmen und forderte besseren Hinweisgeberschutz.",
+     "seite": 13
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -7797,7 +7858,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sie hielt die bisherigen Gutachterergebnisse wegen des neuen Modal Splits für fragwürdig, sah ausreichend Zeit für eine Neubewertung und regte an, das Quartier zunächst ohne Straßenplanung zu beschließen."
+     "satz": "Sie hielt die bisherigen Gutachterergebnisse wegen des neuen Modal Splits für fragwürdig, sah ausreichend Zeit für eine Neubewertung und regte an, das Quartier zunächst ohne Straßenplanung zu beschließen.",
+     "seite": 17
     },
     {
      "fraktion": "FDP",
@@ -7805,7 +7867,8 @@
     },
     {
      "fraktion": "Volt",
-     "satz": "Sie kritisierte fehlende Eigeninitiative der Verwaltung nach neuen Erkenntnissen, befürwortete die Einladung des Gutachters und regte eine neue Zählung nach Aufhebung der Sperrung an der Alexanderstraße an."
+     "satz": "Sie kritisierte fehlende Eigeninitiative der Verwaltung nach neuen Erkenntnissen, befürwortete die Einladung des Gutachters und regte eine neue Zählung nach Aufhebung der Sperrung an der Alexanderstraße an.",
+     "seite": 17
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -7879,27 +7942,33 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sie lehnte alle Trassen ab, kritisierte veraltete Modal-Split-Daten von 2009, fehlende Bahnübergangsprüfung und Biotopverluste und brachte einen Änderungsantrag zum Kreuzungsumbau in der Nullvariante ein."
+     "satz": "Sie lehnte alle Trassen ab, kritisierte veraltete Modal-Split-Daten von 2009, fehlende Bahnübergangsprüfung und Biotopverluste und brachte einen Änderungsantrag zum Kreuzungsumbau in der Nullvariante ein.",
+     "seite": 13
     },
     {
      "fraktion": "CDU",
-     "satz": "Sie sah den Ratsauftrag von BSW und FDP als korrekt umgesetzt an, verwies auf über zehn Jahre Vorlauf und stimmte dem erneuten Auslegungsbeschluss zu."
+     "satz": "Sie sah den Ratsauftrag von BSW und FDP als korrekt umgesetzt an, verwies auf über zehn Jahre Vorlauf und stimmte dem erneuten Auslegungsbeschluss zu.",
+     "seite": 13
     },
     {
      "fraktion": "SPD",
-     "satz": "Sie verwies auf die formellen Fehler als Grund der Aufhebung sowie auf ihre Unterstützung für den ÖPNV im Stadtteil und stimmte dem Auslegungsbeschluss zu."
+     "satz": "Sie verwies auf die formellen Fehler als Grund der Aufhebung sowie auf ihre Unterstützung für den ÖPNV im Stadtteil und stimmte dem Auslegungsbeschluss zu.",
+     "seite": 13
     },
     {
      "fraktion": "FDP",
-     "satz": "Sie stimmte dem Beschluss zu und hielt zwei Zufahrten für besser, um Staus zu Stoßzeiten zu vermeiden, wies aber auf die Höhenbeschränkung von 3,5 Metern am Bahnübergang hin."
+     "satz": "Sie stimmte dem Beschluss zu und hielt zwei Zufahrten für besser, um Staus zu Stoßzeiten zu vermeiden, wies aber auf die Höhenbeschränkung von 3,5 Metern am Bahnübergang hin.",
+     "seite": 14
     },
     {
      "fraktion": "BSW",
-     "satz": "Sie lehnte den Auslegungsbeschluss ab, weil das frühere Gutachten die konfliktfreiere Variante 5a mit geringerem Baumbestand gestützt habe, und forderte eine solide Entscheidungsgrundlage."
+     "satz": "Sie lehnte den Auslegungsbeschluss ab, weil das frühere Gutachten die konfliktfreiere Variante 5a mit geringerem Baumbestand gestützt habe, und forderte eine solide Entscheidungsgrundlage.",
+     "seite": 13
     },
     {
      "fraktion": "Für Oldenburg",
-     "satz": "Sie kritisierte veraltete Grundlagen, Ausnahmeanträge und Entscheidungen auf Basis theoretischer Zahlen und forderte ein langsames Vorgehen unter Abwägung der Kosten."
+     "satz": "Sie kritisierte veraltete Grundlagen, Ausnahmeanträge und Entscheidungen auf Basis theoretischer Zahlen und forderte ein langsames Vorgehen unter Abwägung der Kosten.",
+     "seite": 14
     }
    ],
    "ergebnis": "Änderungsantrag Grüne mehrheitlich abgelehnt (6 Gegenstimmen, 1 Enthaltung); erneute Veröffentlichung B-Plan N-777 G mehrheitlich beschlossen bei 5 Gegenstimmen"
@@ -8065,11 +8134,13 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sie fragte nach Art und Tiefe der Abwurfkampfmittel und kritisierte, dass die Stadt selbst nicht auf ihren Baumbestand achte, obwohl sie eine Baumerhaltungsstrategie beschließen wolle."
+     "satz": "Sie fragte nach Art und Tiefe der Abwurfkampfmittel und kritisierte, dass die Stadt selbst nicht auf ihren Baumbestand achte, obwohl sie eine Baumerhaltungsstrategie beschließen wolle.",
+     "seite": 8
     },
     {
      "fraktion": "FDP",
-     "satz": "Sie vertraute den Planungen der Verwaltung zur Bombenentschärfung und bezeichnete die Rodungen als für die Sicherheit notwendig."
+     "satz": "Sie vertraute den Planungen der Verwaltung zur Bombenentschärfung und bezeichnete die Rodungen als für die Sicherheit notwendig.",
+     "seite": 8
     },
     {
      "fraktion": "Ortslandvolkverband",
@@ -8121,11 +8192,13 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Fragten nach Schulkooperationen, Grundschul-Synergien auf dem Fliegerhorst, Zeitplan und Folgen für Standort und Baugenehmigung, verwiesen auf 30 Prozent Förderquote und forderten rasche Gespräche."
+     "satz": "Fragten nach Schulkooperationen, Grundschul-Synergien auf dem Fliegerhorst, Zeitplan und Folgen für Standort und Baugenehmigung, verwiesen auf 30 Prozent Förderquote und forderten rasche Gespräche.",
+     "seite": 6
     },
     {
      "fraktion": "BSW",
-     "satz": "Lobte die Entwicklung des Vereins und fragte, ob der Kostenschätzung von 9,9 Mio. Euro konkrete Berechnungen von Architekten zugrunde liegen."
+     "satz": "Lobte die Entwicklung des Vereins und fragte, ob der Kostenschätzung von 9,9 Mio. Euro konkrete Berechnungen von Architekten zugrunde liegen.",
+     "seite": 6
     },
     {
      "fraktion": "Verwaltung",
@@ -8155,11 +8228,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Sie hielt Probebohrungen nach den Erläuterungen in zwei Fachausschüssen für nicht sinnvoll und lehnte es ab, weitere Verunsicherung zu verbreiten."
+     "satz": "Sie hielt Probebohrungen nach den Erläuterungen in zwei Fachausschüssen für nicht sinnvoll und lehnte es ab, weitere Verunsicherung zu verbreiten.",
+     "seite": 20
     },
     {
      "fraktion": "BSW",
-     "satz": "Sie sah zwar keine Anhaltspunkte für kontaminiertes Material, verwies aber auf eine vorliegende Zeugenaussage und erklärte, nun müsse die Staatsanwaltschaft ermitteln."
+     "satz": "Sie sah zwar keine Anhaltspunkte für kontaminiertes Material, verwies aber auf eine vorliegende Zeugenaussage und erklärte, nun müsse die Staatsanwaltschaft ermitteln.",
+     "seite": 20
     }
    ],
    "ergebnis": "Antrag zurückgezogen"
@@ -8273,11 +8348,13 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Sie warnte vor Missbrauch öffentlicher Behälter für privaten Sperrmüll und regte an, das System perspektivisch auch für den öffentlichen Raum zu erwägen."
+     "satz": "Sie warnte vor Missbrauch öffentlicher Behälter für privaten Sperrmüll und regte an, das System perspektivisch auch für den öffentlichen Raum zu erwägen.",
+     "seite": 6
     },
     {
      "fraktion": "SPD",
-     "satz": "Sie fragte nach der Gebührenberechnung bei unterschiedlichen Abfallmengen und wies auf variable Behältereinsätze hin."
+     "satz": "Sie fragte nach der Gebührenberechnung bei unterschiedlichen Abfallmengen und wies auf variable Behältereinsätze hin.",
+     "seite": 6
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -8307,7 +8384,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Sie lobte die Erläuterungen, hielt die Grundwasseruntersuchung zum Ausschluss von Gefahren für wesentlich und rief dazu auf, Misstrauen gegenüber der Verwaltung abzubauen."
+     "satz": "Sie lobte die Erläuterungen, hielt die Grundwasseruntersuchung zum Ausschluss von Gefahren für wesentlich und rief dazu auf, Misstrauen gegenüber der Verwaltung abzubauen.",
+     "seite": 8
     }
    ],
    "ergebnis": "als behandelt gelten lassen"
@@ -8393,19 +8471,23 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Sie sah gesamtstädtischen Hallenbedarf etwa auch in Ofenerdiek, machte die Entscheidung vom Votum des Stadtsportbundes abhängig und hielt den sinnvollsten Standort für entscheidend."
+     "satz": "Sie sah gesamtstädtischen Hallenbedarf etwa auch in Ofenerdiek, machte die Entscheidung vom Votum des Stadtsportbundes abhängig und hielt den sinnvollsten Standort für entscheidend.",
+     "seite": 11
     },
     {
      "fraktion": "CDU",
-     "satz": "Sie sah mangels absehbarer Alternativstandorte im Zentrum weiterhin den Fliegerhorst als Chance für eine Dreifeldhalle, beantragte aber die Vertagung bis zum Abschluss der Vereinsabfrage im Sommer 2025."
+     "satz": "Sie sah mangels absehbarer Alternativstandorte im Zentrum weiterhin den Fliegerhorst als Chance für eine Dreifeldhalle, beantragte aber die Vertagung bis zum Abschluss der Vereinsabfrage im Sommer 2025.",
+     "seite": 11
     },
     {
      "fraktion": "Piratenpartei",
-     "satz": "Sie hielt eine Dreifeldhalle auf dem Fliegerhorst für nötig, nannte das Interesse des Turnvereins vor dem Haarentor, bezweifelte eine spätere Erweiterbarkeit und schätzte die Kosten niedriger ein."
+     "satz": "Sie hielt eine Dreifeldhalle auf dem Fliegerhorst für nötig, nannte das Interesse des Turnvereins vor dem Haarentor, bezweifelte eine spätere Erweiterbarkeit und schätzte die Kosten niedriger ein.",
+     "seite": 11
     },
     {
      "fraktion": "Bündnis Vernunft und Gerechtigkeit Oldenburg",
-     "satz": "Sie stellte fest, der Bedarf liege nicht auf dem Fliegerhorst, wollte dort aber eine Dreifeldhalle befürworten, falls eine Einfeldhalle eine Dreifeldhalle anderswo verhindere."
+     "satz": "Sie stellte fest, der Bedarf liege nicht auf dem Fliegerhorst, wollte dort aber eine Dreifeldhalle befürworten, falls eine Einfeldhalle eine Dreifeldhalle anderswo verhindere.",
+     "seite": 11
     }
    ],
    "ergebnis": "einstimmig vertagt bis Sommer 2025"
@@ -8597,7 +8679,8 @@
    "positionen": [
     {
      "fraktion": "BSW",
-     "satz": "Sie forderte nach dem Urteil ein neues Bodengutachten, eine Kostenprüfung und eine Klärung der künftigen Flächennutzung und hielt an ihrer Unterstützung für die Trassenvariante 5a fest."
+     "satz": "Sie forderte nach dem Urteil ein neues Bodengutachten, eine Kostenprüfung und eine Klärung der künftigen Flächennutzung und hielt an ihrer Unterstützung für die Trassenvariante 5a fest.",
+     "seite": 14
     },
     {
      "fraktion": "Verwaltung",
@@ -8605,11 +8688,13 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sie verwies auf den Mobilitätsplan, Klimaneutralität bis 2035 und eine mögliche Erschließung über die Alexanderstraße und erklärte, für die ursprüngliche Trassenvariante gebe es keine Mehrheit mehr."
+     "satz": "Sie verwies auf den Mobilitätsplan, Klimaneutralität bis 2035 und eine mögliche Erschließung über die Alexanderstraße und erklärte, für die ursprüngliche Trassenvariante gebe es keine Mehrheit mehr.",
+     "seite": 14
     },
     {
      "fraktion": "CDU",
-     "satz": "Sie zeigte sich verwundert über die Darstellung früherer BSW-Abstimmungen und erklärte, zunächst den Beschlussvorschlag der Verwaltung abwarten zu wollen."
+     "satz": "Sie zeigte sich verwundert über die Darstellung früherer BSW-Abstimmungen und erklärte, zunächst den Beschlussvorschlag der Verwaltung abwarten zu wollen.",
+     "seite": 14
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -8639,11 +8724,13 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Fragten nach näheren Angaben zu den einzelnen vom Oberverwaltungsgericht gerügten Fehlern im Bebauungsplan N-777 G."
+     "satz": "Fragten nach näheren Angaben zu den einzelnen vom Oberverwaltungsgericht gerügten Fehlern im Bebauungsplan N-777 G.",
+     "seite": 10
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Fragte, ob der Verkauf der Flächen des ehemaligen Fliegerhorsts wie geplant verlaufe, und äußerte den Eindruck großer Zurückhaltung bei Bauherren und Investoren."
+     "satz": "Fragte, ob der Verkauf der Flächen des ehemaligen Fliegerhorsts wie geplant verlaufe, und äußerte den Eindruck großer Zurückhaltung bei Bauherren und Investoren.",
+     "seite": 10
     },
     {
      "fraktion": "Verwaltung",
@@ -8669,7 +8756,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sie kritisierte die bis 2022 fehlende Prüfung der Nullvariante, hinterfragte die veraltete Kostenschätzung von 2020 und bemängelte, dass Variante 5 die Grünflächen mittig zerschneide."
+     "satz": "Sie kritisierte die bis 2022 fehlende Prüfung der Nullvariante, hinterfragte die veraltete Kostenschätzung von 2020 und bemängelte, dass Variante 5 die Grünflächen mittig zerschneide.",
+     "seite": 6
     },
     {
      "fraktion": "CDU",
@@ -8677,11 +8765,13 @@
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Sie vermisste die Berücksichtigung des wegfallenden Bahnübergangs an der Alexanderstraße und eines möglichen Brookweg-Ausbaus und befürwortete deshalb eine Verlängerung des Moratoriums."
+     "satz": "Sie vermisste die Berücksichtigung des wegfallenden Bahnübergangs an der Alexanderstraße und eines möglichen Brookweg-Ausbaus und befürwortete deshalb eine Verlängerung des Moratoriums.",
+     "seite": 6
     },
     {
      "fraktion": "BSW",
-     "satz": "Sie bevorzugte weiterhin Variante 5a wegen geringerer Naturbelastung und forderte vor dem Bau zwingend ein Bodengutachten sowie eine erneute Variantendiskussion."
+     "satz": "Sie bevorzugte weiterhin Variante 5a wegen geringerer Naturbelastung und forderte vor dem Bau zwingend ein Bodengutachten sowie eine erneute Variantendiskussion.",
+     "seite": 6
     },
     {
      "fraktion": "VCD",
@@ -8707,15 +8797,18 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Sie bewertete die geplanten Sportstätten als unzureichend und forderte neben der Schulhalle eine zusätzliche Sporthalle im Quartier sowie die Perspektive neuer Sportangebote in einem Shelter."
+     "satz": "Sie bewertete die geplanten Sportstätten als unzureichend und forderte neben der Schulhalle eine zusätzliche Sporthalle im Quartier sowie die Perspektive neuer Sportangebote in einem Shelter.",
+     "seite": 7
     },
     {
      "fraktion": "Bündnis Vernunft und Gerechtigkeit",
-     "satz": "Sie kritisierte die Bezeichnung Bolzplatz und verlangte vereins- und schulsporttaugliche Sportanlagen."
+     "satz": "Sie kritisierte die Bezeichnung Bolzplatz und verlangte vereins- und schulsporttaugliche Sportanlagen.",
+     "seite": 7
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Sie sah eine Einfeldhalle und einen Bolzplatz für ein Quartier dieser Größe als nicht ausreichend an und verwies auf den Sportpark Kreyenbrück als positives Vorbild."
+     "satz": "Sie sah eine Einfeldhalle und einen Bolzplatz für ein Quartier dieser Größe als nicht ausreichend an und verwies auf den Sportpark Kreyenbrück als positives Vorbild.",
+     "seite": 7
     },
     {
      "fraktion": "Stadtsportbund",
@@ -8723,7 +8816,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sie befürwortete ebenfalls eine Dreifeldsporthalle und erkundigte sich nach dem Zeitplan für öffentlich zugängliche Spielplätze."
+     "satz": "Sie befürwortete ebenfalls eine Dreifeldsporthalle und erkundigte sich nach dem Zeitplan für öffentlich zugängliche Spielplätze.",
+     "seite": 7
     },
     {
      "fraktion": "Verwaltung",
@@ -8745,7 +8839,8 @@
    "positionen": [
     {
      "fraktion": "CDU",
-     "satz": "Sie hielt eine Einfeldsporthalle angesichts knapper Hallenzeiten für zu klein und empfahl mindestens eine Dreifeldsporthalle."
+     "satz": "Sie hielt eine Einfeldsporthalle angesichts knapper Hallenzeiten für zu klein und empfahl mindestens eine Dreifeldsporthalle.",
+     "seite": 7
     },
     {
      "fraktion": "Verwaltung",
@@ -8753,11 +8848,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Sie wies darauf hin, dass die geplante Halle dem Schulsport diene, aber noch Flächen für eine weitere Sporthalle auf dem Fliegerhorst zur Verfügung stünden."
+     "satz": "Sie wies darauf hin, dass die geplante Halle dem Schulsport diene, aber noch Flächen für eine weitere Sporthalle auf dem Fliegerhorst zur Verfügung stünden.",
+     "seite": 7
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sie begrüßte den Antrag und wandte ein, dass eine Einfeldhalle für manche Sportarten selbst im Schulsport nicht ausreiche."
+     "satz": "Sie begrüßte den Antrag und wandte ein, dass eine Einfeldhalle für manche Sportarten selbst im Schulsport nicht ausreiche.",
+     "seite": 7
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -8831,11 +8928,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Sie begrüßte die Vorlage mit 30 Prozent Sozialquote und regte an, verpflichtend auch Sozialwohnungen für Familien vorzusehen."
+     "satz": "Sie begrüßte die Vorlage mit 30 Prozent Sozialquote und regte an, verpflichtend auch Sozialwohnungen für Familien vorzusehen.",
+     "seite": 18
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sie erkundigte sich nach dem Grund für die Beschlussfassung im Ausschuss für Stadtplanung und Bauen."
+     "satz": "Sie erkundigte sich nach dem Grund für die Beschlussfassung im Ausschuss für Stadtplanung und Bauen.",
+     "seite": 18
     }
    ],
    "ergebnis": "einstimmig beschlossen"
@@ -8943,7 +9042,8 @@
    "positionen": [
     {
      "fraktion": "SPD",
-     "satz": "Sie begrüßte den Neubau und die nach ihrer Darstellung auf Verwaltungsberechnung beruhenden Mehrkosten von neun Prozent (rund 1 Mio. € bei 12,3 Mio. € Gesamtkosten) und verteidigte feste Schulbezirke gegen Konkurrenz zwischen Schulen."
+     "satz": "Sie begrüßte den Neubau und die nach ihrer Darstellung auf Verwaltungsberechnung beruhenden Mehrkosten von neun Prozent (rund 1 Mio. € bei 12,3 Mio. € Gesamtkosten) und verteidigte feste Schulbezirke gegen Konkurrenz zwischen Schulen.",
+     "seite": 11
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
@@ -8951,11 +9051,13 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Sie stimmte dem Bau zu und begrüßte das Modell als Bereicherung, sprach sich aber für mehr Flexibilität bei den Schuleinzugsbezirken aus."
+     "satz": "Sie stimmte dem Bau zu und begrüßte das Modell als Bereicherung, sprach sich aber für mehr Flexibilität bei den Schuleinzugsbezirken aus.",
+     "seite": 12
     },
     {
      "fraktion": "Fraktion Bündnis Vernunft und Gerechtigkeit Oldenburg",
-     "satz": "Sie sprach sich gegen eine freie Schulwahl aus und betonte, eine vernünftige Durchmischung sei nur über feste Schulbezirke möglich."
+     "satz": "Sie sprach sich gegen eine freie Schulwahl aus und betonte, eine vernünftige Durchmischung sei nur über feste Schulbezirke möglich.",
+     "seite": 10
     }
    ],
    "ergebnis": "einstimmig beschlossen"
@@ -8989,11 +9091,13 @@
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Fragte beim Gutachter nach, ob die Qualitätsstufen E und F völligen Verkehrsstillstand oder etwa zweiminütige Staus bedeuteten."
+     "satz": "Fragte beim Gutachter nach, ob die Qualitätsstufen E und F völligen Verkehrsstillstand oder etwa zweiminütige Staus bedeuteten.",
+     "seite": 15
     },
     {
      "fraktion": "SPD",
-     "satz": "Widersprach veränderten Rahmenbedingungen mit Verweis auf das bereits zuvor bestehende Klimaziel 2035 und erklärte, Menschen im Stadtnorden befürworteten die Fliegerhorststraße aus Sorge."
+     "satz": "Widersprach veränderten Rahmenbedingungen mit Verweis auf das bereits zuvor bestehende Klimaziel 2035 und erklärte, Menschen im Stadtnorden befürworteten die Fliegerhorststraße aus Sorge.",
+     "seite": 15
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -9015,15 +9119,18 @@
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Fragte, ob der Umbau kritischer Knotenpunkte untersucht worden sei und warum kein positiver Einfluss durch den Wegfall des Bahnübergangs angenommen wurde."
+     "satz": "Fragte, ob der Umbau kritischer Knotenpunkte untersucht worden sei und warum kein positiver Einfluss durch den Wegfall des Bahnübergangs angenommen wurde.",
+     "seite": 11
     },
     {
      "fraktion": "CDU",
-     "satz": "Fragte nach dem Planungsstand des Bauabschnitts N-777 H sowie der Basis für Beschäftigtenzahlen im Gewerbe und betonte, der Beschluss sehe die Straße für das Gewerbegebiet vor."
+     "satz": "Fragte nach dem Planungsstand des Bauabschnitts N-777 H sowie der Basis für Beschäftigtenzahlen im Gewerbe und betonte, der Beschluss sehe die Straße für das Gewerbegebiet vor.",
+     "seite": 12
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Fragten nach Ausbaustufen und dem 2022 doch erstellten Gutachten zur Nullvariante, beklagten Ungereimtheiten sowie mangelnde Information durch die Verwaltung und kritisierten den Umgang mit Zweifeln."
+     "satz": "Fragten nach Ausbaustufen und dem 2022 doch erstellten Gutachten zur Nullvariante, beklagten Ungereimtheiten sowie mangelnde Information durch die Verwaltung und kritisierten den Umgang mit Zweifeln.",
+     "seite": 12
     },
     {
      "fraktion": "SPD",
@@ -9109,7 +9216,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Sie hielt den Beschlussvorschlag trotz schwieriger Zukunftsprognosen für zielführend und stimmte zu."
+     "satz": "Sie hielt den Beschlussvorschlag trotz schwieriger Zukunftsprognosen für zielführend und stimmte zu.",
+     "seite": 25
     }
    ],
    "ergebnis": "einstimmig beschlossen"
@@ -9183,15 +9291,18 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Sie hielt die Zahl der Besprechungsräume ebenfalls für zu gering, bezeichnete fünf Quadratmeter große Rückzugsräume als klein und regte eine Überprüfung des Musterraumprogramms an."
+     "satz": "Sie hielt die Zahl der Besprechungsräume ebenfalls für zu gering, bezeichnete fünf Quadratmeter große Rückzugsräume als klein und regte eine Überprüfung des Musterraumprogramms an.",
+     "seite": 7
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sie lobte das Konzept als möglichen Vorreiter für künftige Bauvorhaben und fragte nach dem Zeitplan sowie nach den Gründen für eine Teil- statt Vollbindung im Ganztag."
+     "satz": "Sie lobte das Konzept als möglichen Vorreiter für künftige Bauvorhaben und fragte nach dem Zeitplan sowie nach den Gründen für eine Teil- statt Vollbindung im Ganztag.",
+     "seite": 8
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Sie verwies auf die Kritik des Regionalen Landesamts für Schule und Bildung an 55 Quadratmeter großen Basisräumen und hielt knappe Raumkapazitäten angesichts des Lehrkräftemangels für problematisch."
+     "satz": "Sie verwies auf die Kritik des Regionalen Landesamts für Schule und Bildung an 55 Quadratmeter großen Basisräumen und hielt knappe Raumkapazitäten angesichts des Lehrkräftemangels für problematisch.",
+     "seite": 8
     },
     {
      "fraktion": "Elternvertreter",
@@ -9239,19 +9350,23 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sie stimmte dem Antrag wegen erheblicher Umweltschäden, steigender Baukosten, veränderter Verkehrslage und fehlender Nullvariantenprüfung zu und kündigte an, ihn in Verwaltungsausschuss und Rat einzubringen."
+     "satz": "Sie stimmte dem Antrag wegen erheblicher Umweltschäden, steigender Baukosten, veränderter Verkehrslage und fehlender Nullvariantenprüfung zu und kündigte an, ihn in Verwaltungsausschuss und Rat einzubringen.",
+     "seite": 13
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Sie stimmte wegen Umweltschäden, veränderter Verkehrsprognosen und der nie geprüften Nullvariante zu, um Mittel je nach Gutachten gegebenenfalls besser für andere Straßenbaumaßnahmen einzusetzen."
+     "satz": "Sie stimmte wegen Umweltschäden, veränderter Verkehrsprognosen und der nie geprüften Nullvariante zu, um Mittel je nach Gutachten gegebenenfalls besser für andere Straßenbaumaßnahmen einzusetzen.",
+     "seite": 13
     },
     {
      "fraktion": "SPD",
-     "satz": "Sie lehnte Antrag und Änderungsantrag ab, weil zunächst das Urteil im Gerichtsverfahren und dessen weiterführende Hinweise abgewartet werden sollten."
+     "satz": "Sie lehnte Antrag und Änderungsantrag ab, weil zunächst das Urteil im Gerichtsverfahren und dessen weiterführende Hinweise abgewartet werden sollten.",
+     "seite": 13
     },
     {
      "fraktion": "CDU",
-     "satz": "Sie bezeichnete das Ergebnis zwar als interessant, lehnte den Antrag aber aus strategischen Gründen ab, weil SPD und Bündnis 90/Die Grünen sich als Ratsmehrheit einigen müssten."
+     "satz": "Sie bezeichnete das Ergebnis zwar als interessant, lehnte den Antrag aber aus strategischen Gründen ab, weil SPD und Bündnis 90/Die Grünen sich als Ratsmehrheit einigen müssten.",
+     "seite": 13
     },
     {
      "fraktion": "Beratendes Mitglied",
@@ -9281,15 +9396,18 @@
     },
     {
      "fraktion": "Bündnis 90/ Die Grünen",
-     "satz": "Sie kritisierte die fehlende Quartiersgarage als Hindernis für ein autoarmes Quartier, sprach sich für Bau und Betrieb durch die Stadt aus und sah Garagenstellplätze als günstigeres Angebot gegenüber Tiefgaragen."
+     "satz": "Sie kritisierte die fehlende Quartiersgarage als Hindernis für ein autoarmes Quartier, sprach sich für Bau und Betrieb durch die Stadt aus und sah Garagenstellplätze als günstigeres Angebot gegenüber Tiefgaragen.",
+     "seite": 8
     },
     {
      "fraktion": "Fraktion DIE LINKE.",
-     "satz": "Sie kritisierte die erneute Absenkung der Sozialquote auf 30 Prozent und forderte, die reguläre Quote ohne Ausnahmen einzuhalten."
+     "satz": "Sie kritisierte die erneute Absenkung der Sozialquote auf 30 Prozent und forderte, die reguläre Quote ohne Ausnahmen einzuhalten.",
+     "seite": 9
     },
     {
      "fraktion": "CDU",
-     "satz": "Sie wandte ein, niemand könne zur Anmietung in einer Quartiersgarage gezwungen werden, und stellte einen defizitären städtischen Betrieb infrage."
+     "satz": "Sie wandte ein, niemand könne zur Anmietung in einer Quartiersgarage gezwungen werden, und stellte einen defizitären städtischen Betrieb infrage.",
+     "seite": 9
     }
    ],
    "ergebnis": "einstimmig vertagt"
@@ -9329,23 +9447,28 @@
     },
     {
      "fraktion": "Bündnis 90/ Die Grünen",
-     "satz": "Sie hielt den Antrag für sinnvoll, weil die Nullvariante damals nicht geprüft worden sei und ein detailliertes Gutachten eine fundierte Entscheidung ermögliche."
+     "satz": "Sie hielt den Antrag für sinnvoll, weil die Nullvariante damals nicht geprüft worden sei und ein detailliertes Gutachten eine fundierte Entscheidung ermögliche.",
+     "seite": 16
     },
     {
      "fraktion": "DIE LINKE.",
-     "satz": "Sie kündigte Zustimmung im Umweltausschuss an, verwies auf frühere Plädoyers für eine weniger schädliche Trasse und befürwortete eine erneute Prüfung der Optionen."
+     "satz": "Sie kündigte Zustimmung im Umweltausschuss an, verwies auf frühere Plädoyers für eine weniger schädliche Trasse und befürwortete eine erneute Prüfung der Optionen.",
+     "seite": 16
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Sie hinterfragte hohe Baukosten ohne Prüfung der Nullvariante und erklärte, auch aus Naturschutzgründen sei es vorzuziehen, die Straße nicht zu bauen."
+     "satz": "Sie hinterfragte hohe Baukosten ohne Prüfung der Nullvariante und erklärte, auch aus Naturschutzgründen sei es vorzuziehen, die Straße nicht zu bauen.",
+     "seite": 16
     },
     {
      "fraktion": "CDU",
-     "satz": "Sie kündigte weitere Beratung in der Fraktion an und fragte nach dem Stand der verschobenen Gerichtsanhörung und möglichen Auswirkungen auf Baumfällarbeiten."
+     "satz": "Sie kündigte weitere Beratung in der Fraktion an und fragte nach dem Stand der verschobenen Gerichtsanhörung und möglichen Auswirkungen auf Baumfällarbeiten.",
+     "seite": 16
     },
     {
      "fraktion": "SPD",
-     "satz": "Sie kündigte weitere Beratungen in der Fraktion und eine Fortsetzung der Diskussion im Umweltausschuss an."
+     "satz": "Sie kündigte weitere Beratungen in der Fraktion und eine Fortsetzung der Diskussion im Umweltausschuss an.",
+     "seite": 16
     },
     {
      "fraktion": "Verwaltung",
@@ -9405,7 +9528,8 @@
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Sie lobte die Beteiligung in der Schulbauwerkstatt, bedauerte aber finanzielle Grenzen wie fehlende eigene Arbeitsräume und äußerte Bedenken hinsichtlich kleinerer Klassen bei Lehrkräftemangel und Zuwanderung."
+     "satz": "Sie lobte die Beteiligung in der Schulbauwerkstatt, bedauerte aber finanzielle Grenzen wie fehlende eigene Arbeitsräume und äußerte Bedenken hinsichtlich kleinerer Klassen bei Lehrkräftemangel und Zuwanderung.",
+     "seite": 14
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -9449,23 +9573,28 @@
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Sie betonte, der Routenplanung damals nicht zugestimmt zu haben und sie weiterhin kritisch zu sehen, beantragte aber eine Vertagung auf Dezember, um Umwelt- und Verkehrsaspekte abschließend abzuwägen."
+     "satz": "Sie betonte, der Routenplanung damals nicht zugestimmt zu haben und sie weiterhin kritisch zu sehen, beantragte aber eine Vertagung auf Dezember, um Umwelt- und Verkehrsaspekte abschließend abzuwägen.",
+     "seite": 12
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sie kündigte Unterstützung für den Antrag an, hob die Wichtigkeit des Bodengutachtens hervor und stimmte einer Vertagung für weitere Beratungen zu."
+     "satz": "Sie kündigte Unterstützung für den Antrag an, hob die Wichtigkeit des Bodengutachtens hervor und stimmte einer Vertagung für weitere Beratungen zu.",
+     "seite": 12
     },
     {
      "fraktion": "DIE LINKE.",
-     "satz": "Sie stimmte einer Vertagung zu, weil in der Fraktion noch Beratungsbedarf bestehe."
+     "satz": "Sie stimmte einer Vertagung zu, weil in der Fraktion noch Beratungsbedarf bestehe.",
+     "seite": 12
     },
     {
      "fraktion": "SPD",
-     "satz": "Sie lehnte eine Vertagung ab und forderte, zunächst das für März erwartete Gerichtsurteil und mögliche Hinweise daraus in Ruhe abzuwarten."
+     "satz": "Sie lehnte eine Vertagung ab und forderte, zunächst das für März erwartete Gerichtsurteil und mögliche Hinweise daraus in Ruhe abzuwarten.",
+     "seite": 13
     },
     {
      "fraktion": "CDU",
-     "satz": "Sie wollte das Gerichtsverfahren abwarten, hielt den Antrag für überflüssig und warnte, eine Verlängerung des Moratoriums entziehe dem laufenden Verfahren eine Grundlage."
+     "satz": "Sie wollte das Gerichtsverfahren abwarten, hielt den Antrag für überflüssig und warnte, eine Verlängerung des Moratoriums entziehe dem laufenden Verfahren eine Grundlage.",
+     "seite": 12
     },
     {
      "fraktion": "Verwaltung",
@@ -9503,15 +9632,18 @@
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Sie forderte ausreichend Besprechungsräume sowie einen Raum für pädagogische Mitarbeitende und fragte nach dem Standort der Fahrradabstellplätze."
+     "satz": "Sie forderte ausreichend Besprechungsräume sowie einen Raum für pädagogische Mitarbeitende und fragte nach dem Standort der Fahrradabstellplätze.",
+     "seite": 5
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sie lobte die Schulbauwerkstatt und den innovativen Ansatz der Verwaltung und fragte nach der Lage der Lerndörfer sowie einem möglichen Architektenwettbewerb."
+     "satz": "Sie lobte die Schulbauwerkstatt und den innovativen Ansatz der Verwaltung und fragte nach der Lage der Lerndörfer sowie einem möglichen Architektenwettbewerb.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Sie erkundigte sich nach der vorgesehenen Schülerzahl und bekräftigte, dass der Betriebsausschuss des Eigenbetriebs Gebäudewirtschaft und Hochbau über einen Architektenwettbewerb entscheide."
+     "satz": "Sie erkundigte sich nach der vorgesehenen Schülerzahl und bekräftigte, dass der Betriebsausschuss des Eigenbetriebs Gebäudewirtschaft und Hochbau über einen Architektenwettbewerb entscheide.",
+     "seite": 6
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -9537,7 +9669,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Sie erklärte als Fraktion, vorerst zu den gefassten Beschlüssen zu stehen und Moratorium sowie Klageverfahren abzuwarten, schloss ein Überdenken bei völlig veränderten Rahmenbedingungen aber nicht aus; ein einzelnes Mitglied zweifelte persönlich am Bedarf."
+     "satz": "Sie erklärte als Fraktion, vorerst zu den gefassten Beschlüssen zu stehen und Moratorium sowie Klageverfahren abzuwarten, schloss ein Überdenken bei völlig veränderten Rahmenbedingungen aber nicht aus; ein einzelnes Mitglied zweifelte persönlich am Bedarf.",
+     "seite": 6
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
@@ -9545,7 +9678,8 @@
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Sie bewertete die Straße mit Blick auf den Klimaschutz als nicht empfehlenswert, betonte aber, dass mehrere Aspekte gegeneinander abgewogen werden müssten."
+     "satz": "Sie bewertete die Straße mit Blick auf den Klimaschutz als nicht empfehlenswert, betonte aber, dass mehrere Aspekte gegeneinander abgewogen werden müssten.",
+     "seite": 6
     },
     {
      "fraktion": "Verwaltung",
@@ -9605,7 +9739,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Sie warnte davor, dass potenzielle Käuferinnen und Käufer wegen einer möglichen Stellplatzverpflichtung vom Kaufvertrag zurücktreten könnten."
+     "satz": "Sie warnte davor, dass potenzielle Käuferinnen und Käufer wegen einer möglichen Stellplatzverpflichtung vom Kaufvertrag zurücktreten könnten.",
+     "seite": 12
     }
    ],
    "ergebnis": "geändert mehrheitlich beschlossen bei drei Enthaltungen"
@@ -9679,7 +9814,8 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sie begrüßte den Ansatz einer innovativen Grundschule ohne Rückkehr zu alten Strukturen, forderte Spielraum über das Musterraumprogramm hinaus und regte an, am Standort perspektivisch eine weiterführende Schule oder Integrierte Gesamtschule mitzudenken."
+     "satz": "Sie begrüßte den Ansatz einer innovativen Grundschule ohne Rückkehr zu alten Strukturen, forderte Spielraum über das Musterraumprogramm hinaus und regte an, am Standort perspektivisch eine weiterführende Schule oder Integrierte Gesamtschule mitzudenken.",
+     "seite": 5
     },
     {
      "fraktion": "Verwaltung",
@@ -9901,15 +10037,18 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Sie sprach sich nach Möglichkeit für den Erhalt des Bestandsgebäudes aus und hielt es für problematisch, die Schaffung preiswerten Wohnraums außer Acht zu lassen."
+     "satz": "Sie sprach sich nach Möglichkeit für den Erhalt des Bestandsgebäudes aus und hielt es für problematisch, die Schaffung preiswerten Wohnraums außer Acht zu lassen.",
+     "seite": 7
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sie betonte, auf sozialen Wohnungsbau dürfe nicht von vornherein verzichtet werden, und verwies auf offene Fragen zum Erbbaurecht."
+     "satz": "Sie betonte, auf sozialen Wohnungsbau dürfe nicht von vornherein verzichtet werden, und verwies auf offene Fragen zum Erbbaurecht.",
+     "seite": 7
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Sie schloss sich den kritischen Hinweisen der übrigen Fraktionen an und beantragte die Vertagung des Tagesordnungspunkts."
+     "satz": "Sie schloss sich den kritischen Hinweisen der übrigen Fraktionen an und beantragte die Vertagung des Tagesordnungspunkts.",
+     "seite": 7
     }
    ],
    "ergebnis": "einstimmig vertagt"
@@ -9983,11 +10122,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Sie hielt es für wichtig, Möglichkeiten auf dem Fliegerhorst auszuloten, und schlug schließlich vor, den Bezug zur Schule auf dem Fliegerhorst aus Titel und erstem Beschlusssatz zu streichen."
+     "satz": "Sie hielt es für wichtig, Möglichkeiten auf dem Fliegerhorst auszuloten, und schlug schließlich vor, den Bezug zur Schule auf dem Fliegerhorst aus Titel und erstem Beschlusssatz zu streichen.",
+     "seite": 14
     },
     {
      "fraktion": "CDU",
-     "satz": "Sie betonte, die Kommune dürfe kein pädagogisches Konzept vorgeben, plädierte für Information außerhalb des Ausschusses und forderte den Wegfall des Bezugs zur Fliegerhorst-Schule."
+     "satz": "Sie betonte, die Kommune dürfe kein pädagogisches Konzept vorgeben, plädierte für Information außerhalb des Ausschusses und forderte den Wegfall des Bezugs zur Fliegerhorst-Schule.",
+     "seite": 14
     },
     {
      "fraktion": "DIE LINKE.",
@@ -10051,7 +10192,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Sie sprach sich gegen die vorgesehene Zinsanpassung und für einen anderen Zinssatz aus, um die Planbarkeit zu sichern, und beantragte, den Punkt zur weiteren Klärung als behandelt gelten zu lassen."
+     "satz": "Sie sprach sich gegen die vorgesehene Zinsanpassung und für einen anderen Zinssatz aus, um die Planbarkeit zu sichern, und beantragte, den Punkt zur weiteren Klärung als behandelt gelten zu lassen.",
+     "seite": 17
     },
     {
      "fraktion": "Fraktion DIE LINKE.",
@@ -10097,7 +10239,8 @@
     },
     {
      "fraktion": "FDP/Volt",
-     "satz": "Sie lobte das Projekt und erkundigte sich nach besonderen Förderungen für junge Familien sowie nach platzsparenderen Bauweisen."
+     "satz": "Sie lobte das Projekt und erkundigte sich nach besonderen Förderungen für junge Familien sowie nach platzsparenderen Bauweisen.",
+     "seite": 15
     }
    ],
    "ergebnis": "einstimmig beschlossen"
@@ -10123,7 +10266,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sie verlangte eine verbindliche Erbbaurechtsrichtlinie sowie konkretere Klimaschutzvorgaben für Neubauten in Verträgen und Ausschreibungsunterlagen und beantragte die Vertagung."
+     "satz": "Sie verlangte eine verbindliche Erbbaurechtsrichtlinie sowie konkretere Klimaschutzvorgaben für Neubauten in Verträgen und Ausschreibungsunterlagen und beantragte die Vertagung.",
+     "seite": 13
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
@@ -10131,7 +10275,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Sie zeigte Verständnis für den Unmut über fehlende Festlegungen, stimmte einem Erbbauzins von 2,5 Prozent zu und verlangte eine Laufzeit von 99 Jahren."
+     "satz": "Sie zeigte Verständnis für den Unmut über fehlende Festlegungen, stimmte einem Erbbauzins von 2,5 Prozent zu und verlangte eine Laufzeit von 99 Jahren.",
+     "seite": 13
     }
    ],
    "ergebnis": "einstimmig vertagt"
@@ -10335,7 +10480,8 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion lehnte den vollständigen Verkauf ab, forderte eine nennenswerte Anzahl von Grundstücken im Erbbaurecht als Beitrag zu sozialem Wohnungsbau und Generationengerechtigkeit und sah auch über Erbbauzinsen eine Refinanzierung gegeben."
+     "satz": "Die Fraktion lehnte den vollständigen Verkauf ab, forderte eine nennenswerte Anzahl von Grundstücken im Erbbaurecht als Beitrag zu sozialem Wohnungsbau und Generationengerechtigkeit und sah auch über Erbbauzinsen eine Refinanzierung gegeben.",
+     "seite": 9
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
@@ -10343,7 +10489,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion stehe dem Erbbaurecht für künftige Vermarktungen offen gegenüber, hielt den Verkauf in diesem Fall aber für nötig, um die hohen Kosten für Erschließung und Kampfmittelsondierung teilweise zu refinanzieren."
+     "satz": "Die Fraktion stehe dem Erbbaurecht für künftige Vermarktungen offen gegenüber, hielt den Verkauf in diesem Fall aber für nötig, um die hohen Kosten für Erschließung und Kampfmittelsondierung teilweise zu refinanzieren.",
+     "seite": 9
     },
     {
      "fraktion": "CDU",
@@ -10373,11 +10520,13 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe hätte mit Erbbaurecht beginnen wollen oder günstigere Verkäufe erwogen und widersprach der Kalkulation, weil die Höhe des Erbbauzinses gesetzlich nicht festgelegt sei."
+     "satz": "Die Gruppe hätte mit Erbbaurecht beginnen wollen oder günstigere Verkäufe erwogen und widersprach der Kalkulation, weil die Höhe des Erbbauzinses gesetzlich nicht festgelegt sei.",
+     "seite": 8
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion forderte eine Quote und ein Konzept für das Gesamtgebiet, wollte städtische Grundstücke langfristig halten und subventionieren und betonte, das Refinanzierungsproblem stelle sich auch bei anderen Losen."
+     "satz": "Die Fraktion forderte eine Quote und ein Konzept für das Gesamtgebiet, wollte städtische Grundstücke langfristig halten und subventionieren und betonte, das Refinanzierungsproblem stelle sich auch bei anderen Losen.",
+     "seite": 8
     },
     {
      "fraktion": "SPD",
@@ -10433,7 +10582,8 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion fragte nach Start der Planungsgruppe, Auswahl der Schulleitung und externer Begleitung und bat unter Berufung auf die Montagsstiftung darum, die Planungsgruppe schon jetzt einzurichten."
+     "satz": "Die Fraktion fragte nach Start der Planungsgruppe, Auswahl der Schulleitung und externer Begleitung und bat unter Berufung auf die Montagsstiftung darum, die Planungsgruppe schon jetzt einzurichten.",
+     "seite": 10
     },
     {
      "fraktion": "Verwaltung",
@@ -10467,23 +10617,28 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Lehnten die Entlastungsstraße ab, verwiesen auf den Bericht von 2017 zur Entwicklung ohne Straße und erwarteten eine Verkehrsverlagerung auf die Ammerländer Heerstraße sowie mehr Verkehr zum Famila-Center."
+     "satz": "Lehnten die Entlastungsstraße ab, verwiesen auf den Bericht von 2017 zur Entwicklung ohne Straße und erwarteten eine Verkehrsverlagerung auf die Ammerländer Heerstraße sowie mehr Verkehr zum Famila-Center.",
+     "seite": 8
     },
     {
      "fraktion": "SPD",
-     "satz": "Sah die Straße als Beitrag für den Stadtnorden und alle Mobilitätsformen, bezeichnete die Variante als geringstmöglichen ökologischen Eingriff und hielt eine Abwicklung allein über die Alexanderstraße für unzumutbar."
+     "satz": "Sah die Straße als Beitrag für den Stadtnorden und alle Mobilitätsformen, bezeichnete die Variante als geringstmöglichen ökologischen Eingriff und hielt eine Abwicklung allein über die Alexanderstraße für unzumutbar.",
+     "seite": 9
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Befürwortete den Bau der Entlastungsstraße ausdrücklich wegen der täglichen Überlastung der Alexanderstraße."
+     "satz": "Befürwortete den Bau der Entlastungsstraße ausdrücklich wegen der täglichen Überlastung der Alexanderstraße.",
+     "seite": 8
     },
     {
      "fraktion": "CDU",
-     "satz": "Betonte die schwere Abwägung angesichts von Natureingriffen und hohem Finanzbedarf, befürwortete die Straße aber zur Beseitigung von Missständen in den angrenzenden Stadtgebieten."
+     "satz": "Betonte die schwere Abwägung angesichts von Natureingriffen und hohem Finanzbedarf, befürwortete die Straße aber zur Beseitigung von Missständen in den angrenzenden Stadtgebieten.",
+     "seite": 8
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Befürwortete eine Verkehrsentzerrung durch die neue Entlastungsstraße, sah aber größere Vorteile bei Variante 5a auf der bereits vorhandenen Wegeführung."
+     "satz": "Befürwortete eine Verkehrsentzerrung durch die neue Entlastungsstraße, sah aber größere Vorteile bei Variante 5a auf der bereits vorhandenen Wegeführung.",
+     "seite": 8
     }
    ],
    "ergebnis": "beantwortet"
@@ -10559,27 +10714,33 @@
     },
     {
      "fraktion": "FDP",
-     "satz": "Die Fraktion befürwortete grundsätzlich den Straßenbau, bezweifelte aber die Sinnhaftigkeit von Variante 5 wegen betroffener Unternehmen und Klagerisiken, fragte nach Variante 5a und beantragte Vertagung."
+     "satz": "Die Fraktion befürwortete grundsätzlich den Straßenbau, bezweifelte aber die Sinnhaftigkeit von Variante 5 wegen betroffener Unternehmen und Klagerisiken, fragte nach Variante 5a und beantragte Vertagung.",
+     "seite": 10
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion kritisierte Widersprüche zum Umweltgutachten von 2017, das von den Varianten 4 und 5 abgeraten habe, verwies auf die Klimakrise und lehnte den Bau der Straße ab."
+     "satz": "Die Fraktion kritisierte Widersprüche zum Umweltgutachten von 2017, das von den Varianten 4 und 5 abgeraten habe, verwies auf die Klimakrise und lehnte den Bau der Straße ab.",
+     "seite": 10
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe unterstützte die Vertagung, hielt die Nachweise für Variante 5 für nicht schlüssig, zitierte das schalltechnische Gutachten zugunsten von Variante 5a und plädierte für die Nutzung vorhandener Straßen."
+     "satz": "Die Gruppe unterstützte die Vertagung, hielt die Nachweise für Variante 5 für nicht schlüssig, zitierte das schalltechnische Gutachten zugunsten von Variante 5a und plädierte für die Nutzung vorhandener Straßen.",
+     "seite": 10
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion lobte die fachliche Arbeit der Verwaltung und betonte die Gewährleistung der Rechtssicherheit gegenüber einer möglichen gerichtlichen Prüfung."
+     "satz": "Die Fraktion lobte die fachliche Arbeit der Verwaltung und betonte die Gewährleistung der Rechtssicherheit gegenüber einer möglichen gerichtlichen Prüfung.",
+     "seite": 10
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion hielt die Nullvariante für unrealistisch, sah alle relevanten Rechtsbereiche berücksichtigt und verwies auf Vorteile von Variante 5 auch für Radverkehr und ÖPNV."
+     "satz": "Die Fraktion hielt die Nullvariante für unrealistisch, sah alle relevanten Rechtsbereiche berücksichtigt und verwies auf Vorteile von Variante 5 auch für Radverkehr und ÖPNV.",
+     "seite": 10
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Die Gruppe betonte zusammenfassend den Bedarf für die Herstellung der Straße."
+     "satz": "Die Gruppe betonte zusammenfassend den Bedarf für die Herstellung der Straße.",
+     "seite": 10
     }
    ],
    "ergebnis": "mehrheitlich beschlossen (7 Ja, 4 Nein, 0 Enthaltungen; Vertagungsantrag abgelehnt)"
@@ -10597,7 +10758,8 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Befürworteten einen Ideenwettbewerb mit verbindlichen Phasen, forderten frühe Einbeziehung relevanter Gruppen und baten um einen Beteiligungsvorschlag sowie Vorstellung von Projekten der Montag-Stiftungen."
+     "satz": "Befürworteten einen Ideenwettbewerb mit verbindlichen Phasen, forderten frühe Einbeziehung relevanter Gruppen und baten um einen Beteiligungsvorschlag sowie Vorstellung von Projekten der Montag-Stiftungen.",
+     "seite": 11
     },
     {
      "fraktion": "Verwaltung",
@@ -10605,11 +10767,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Schlug vor, das Thema bald erneut im Ausschuss zu beraten, und forderte, neben der Montag-Stiftung auch andere Beteiligungsverfahren vorzustellen."
+     "satz": "Schlug vor, das Thema bald erneut im Ausschuss zu beraten, und forderte, neben der Montag-Stiftung auch andere Beteiligungsverfahren vorzustellen.",
+     "seite": 12
     },
     {
      "fraktion": "FDP",
-     "satz": "Forderte, einen möglichen Beschluss zur Beteiligung offen zu fassen und nicht auf die Montag-Stiftung festzulegen."
+     "satz": "Forderte, einen möglichen Beschluss zur Beteiligung offen zu fassen und nicht auf die Montag-Stiftung festzulegen.",
+     "seite": 12
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -10727,7 +10891,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion sah Erbpacht als Ansatz, die Immobilie nicht zu verkaufen, und beantragte erfolgreich, die Verkaufsempfehlung aus dem Beschluss zu streichen und alle Interessenbekundungen im Ausschuss vorzulegen."
+     "satz": "Die Fraktion sah Erbpacht als Ansatz, die Immobilie nicht zu verkaufen, und beantragte erfolgreich, die Verkaufsempfehlung aus dem Beschluss zu streichen und alle Interessenbekundungen im Ausschuss vorzulegen.",
+     "seite": 11
     }
    ],
    "ergebnis": "einstimmig geändert beschlossen (ohne Verkaufsempfehlung)"
@@ -10779,11 +10944,13 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion fragte nach dem Fertigstellungstermin im Verhältnis zum Wohnungsbezug, begrüßte die zweizügige Planung mit Perspektive auf einen dritten Zug und erkundigte sich nach dem Sporthallenbedarf."
+     "satz": "Die Fraktion fragte nach dem Fertigstellungstermin im Verhältnis zum Wohnungsbezug, begrüßte die zweizügige Planung mit Perspektive auf einen dritten Zug und erkundigte sich nach dem Sporthallenbedarf.",
+     "seite": 7
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion fragte nach dem Umgang mit möglichen Prognoseabweichungen, hielt aber eine neue Grundschule und auch eine neue Sporthalle für zwingend erforderlich."
+     "satz": "Die Fraktion fragte nach dem Umgang mit möglichen Prognoseabweichungen, hielt aber eine neue Grundschule und auch eine neue Sporthalle für zwingend erforderlich.",
+     "seite": 8
     },
     {
      "fraktion": "WFO-LKR",
@@ -10853,7 +11020,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion erläuterte ihren Antrag, ließ ihn als behandelt gelten und bat um eine Eigentümerkarte sowie eine Übersicht der Munitionsverdachtsflächen."
+     "satz": "Die Fraktion erläuterte ihren Antrag, ließ ihn als behandelt gelten und bat um eine Eigentümerkarte sowie eine Übersicht der Munitionsverdachtsflächen.",
+     "seite": 18
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
@@ -10895,7 +11063,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion hatte ihren Antrag zur Prüfraumerweiterung um Trasse 2a wegen erheblichen Beratungsbedarfs insbesondere zu Fördermitteln zurückgezogen."
+     "satz": "Die Fraktion hatte ihren Antrag zur Prüfraumerweiterung um Trasse 2a wegen erheblichen Beratungsbedarfs insbesondere zu Fördermitteln zurückgezogen.",
+     "seite": 32
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
@@ -10973,7 +11142,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion sah bezahlbaren und energieeffizienten Wohnungsbau in den Bebauungsplänen, Vergabekriterien und im Experimentierfeld bereits ausreichend berücksichtigt und lehnte den Antrag ab."
+     "satz": "Die Fraktion sah bezahlbaren und energieeffizienten Wohnungsbau in den Bebauungsplänen, Vergabekriterien und im Experimentierfeld bereits ausreichend berücksichtigt und lehnte den Antrag ab.",
+     "seite": 31
     }
    ],
    "ergebnis": "mehrheitlich abgelehnt (bei 15 Gegenstimmen)"
@@ -11017,11 +11187,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Stellte klar, dass ihre Fraktion im Umweltausschuss vorgeschlagen hatte, die Bewertungsmatrix ebenso im Umweltausschuss wie im Stadtplanungs- und Finanzausschuss zu beraten."
+     "satz": "Stellte klar, dass ihre Fraktion im Umweltausschuss vorgeschlagen hatte, die Bewertungsmatrix ebenso im Umweltausschuss wie im Stadtplanungs- und Finanzausschuss zu beraten.",
+     "seite": 5
     },
     {
      "fraktion": "CDU",
-     "satz": "Ergänzte, dass die Verwaltung den SPD-Vorschlag im Umweltausschuss aufgenommen habe und für dessen nächste Sitzung eine Beschlussvorlage vorbereiten solle."
+     "satz": "Ergänzte, dass die Verwaltung den SPD-Vorschlag im Umweltausschuss aufgenommen habe und für dessen nächste Sitzung eine Beschlussvorlage vorbereiten solle.",
+     "seite": 5
     }
    ],
    "ergebnis": "beantwortet"
@@ -11051,7 +11223,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion brachte die Anfrage ein und erklärte, das Problem beruhe auch auf europarechtlichen Vorschriften, über die im Landtag intensiv diskutiert worden sei."
+     "satz": "Die Fraktion brachte die Anfrage ein und erklärte, das Problem beruhe auch auf europarechtlichen Vorschriften, über die im Landtag intensiv diskutiert worden sei.",
+     "seite": 12
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -11073,7 +11246,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Der neue Stadtteil biete eine einmalige Chance auf vielfältigen und auch günstigen Wohnraum, damit vor allem junge Familien in Oldenburg bleiben könnten."
+     "satz": "Der neue Stadtteil biete eine einmalige Chance auf vielfältigen und auch günstigen Wohnraum, damit vor allem junge Familien in Oldenburg bleiben könnten.",
+     "seite": 12
     },
     {
      "fraktion": "Verwaltung",
@@ -11185,23 +11359,28 @@
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe brachte Trasse 5a über rein städtische Flächen mit Abstand zum Biotop ein, warnte vor einem Gewerbesuchraum an dieser sensiblen Stelle und wies auf die rechtliche Möglichkeit einer Enteignung bei Ausschluss anderer Varianten hin."
+     "satz": "Die Gruppe brachte Trasse 5a über rein städtische Flächen mit Abstand zum Biotop ein, warnte vor einem Gewerbesuchraum an dieser sensiblen Stelle und wies auf die rechtliche Möglichkeit einer Enteignung bei Ausschluss anderer Varianten hin.",
+     "seite": 10
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion hielt eine Entlastungsstraße für unbedingt erforderlich, erinnerte an ein Ersatzlaichgewässer und fragte nach dem Sinn, Trassen über nicht verkaufsbereite Grundstücke zu untersuchen."
+     "satz": "Die Fraktion hielt eine Entlastungsstraße für unbedingt erforderlich, erinnerte an ein Ersatzlaichgewässer und fragte nach dem Sinn, Trassen über nicht verkaufsbereite Grundstücke zu untersuchen.",
+     "seite": 9
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion wollte auch die von der Linken vorgeschlagene Trassenvariante 5a mitprüfen lassen."
+     "satz": "Die Fraktion wollte auch die von der Linken vorgeschlagene Trassenvariante 5a mitprüfen lassen.",
+     "seite": 10
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion fragte nach den Ideengebern der Varianten 1a und 4a, dem Zeitpunkt der Eigentümergespräche sowie der GVFG-Förderung und deren Zweckbindungsfrist."
+     "satz": "Die Fraktion fragte nach den Ideengebern der Varianten 1a und 4a, dem Zeitpunkt der Eigentümergespräche sowie der GVFG-Förderung und deren Zweckbindungsfrist.",
+     "seite": 10
     },
     {
      "fraktion": "FDP",
-     "satz": "Die Fraktion fragte nach der Dauer und den entstehenden Kosten der umfangreichen Variantenuntersuchung."
+     "satz": "Die Fraktion fragte nach der Dauer und den entstehenden Kosten der umfangreichen Variantenuntersuchung.",
+     "seite": 9
     }
    ],
    "ergebnis": "als behandelt gelten gelassen"
@@ -11235,7 +11414,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion meldete noch Beratungsbedarf an, stehe den Auslegungsbeschlüssen jedoch nicht ablehnend gegenüber."
+     "satz": "Die Fraktion meldete noch Beratungsbedarf an, stehe den Auslegungsbeschlüssen jedoch nicht ablehnend gegenüber.",
+     "seite": 7
     }
    ],
    "ergebnis": "als behandelt gelten gelassen"
@@ -11367,15 +11547,18 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe kritisierte die auf zehn Jahre begrenzte Mietpreisbindung und überlegte, ein Konzept für eine ausschließliche Vergabe städtischer Grundstücke im Erbbaurecht zur Sicherung dauerhaft bezahlbaren Wohnraums einzubringen."
+     "satz": "Die Gruppe kritisierte die auf zehn Jahre begrenzte Mietpreisbindung und überlegte, ein Konzept für eine ausschließliche Vergabe städtischer Grundstücke im Erbbaurecht zur Sicherung dauerhaft bezahlbaren Wohnraums einzubringen.",
+     "seite": 13
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion fragte nach den weißen Flächen beim Kasino und hinter dem katholischen Kindergarten und schlug vor, den Punkt wegen noch offener inhaltlicher Fragen als behandelt gelten zu lassen."
+     "satz": "Die Fraktion fragte nach den weißen Flächen beim Kasino und hinter dem katholischen Kindergarten und schlug vor, den Punkt wegen noch offener inhaltlicher Fragen als behandelt gelten zu lassen.",
+     "seite": 13
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Die Gruppe regte an, kostengünstige Grundstücke vom Bund zu erwerben."
+     "satz": "Die Gruppe regte an, kostengünstige Grundstücke vom Bund zu erwerben.",
+     "seite": 13
     },
     {
      "fraktion": "Verwaltung",
@@ -11405,7 +11588,8 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion rügte die fehlende vorab schriftliche Antwort und forderte gemäß Seite 84 des Masterplans ein Energiekonzept für das gesamte Gebiet, da energetische Maßnahmen oft erst im Verbund wirkten."
+     "satz": "Die Fraktion rügte die fehlende vorab schriftliche Antwort und forderte gemäß Seite 84 des Masterplans ein Energiekonzept für das gesamte Gebiet, da energetische Maßnahmen oft erst im Verbund wirkten.",
+     "seite": 11
     },
     {
      "fraktion": "SPD",
@@ -11451,7 +11635,8 @@
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Die Gruppe stand weiter zum Bau einer Entlastungsstraße, lehnte ein Scheitern an höheren Amphibienschutzkosten ab, hielt eine kurze Trasse für eingriffsärmer und kritisierte eine direkte Einmündung in die Ammerländer Heerstraße."
+     "satz": "Die Gruppe stand weiter zum Bau einer Entlastungsstraße, lehnte ein Scheitern an höheren Amphibienschutzkosten ab, hielt eine kurze Trasse für eingriffsärmer und kritisierte eine direkte Einmündung in die Ammerländer Heerstraße.",
+     "seite": 12
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -11503,23 +11688,28 @@
     },
     {
      "fraktion": "AfD",
-     "satz": "Sprach sich für eine Vertagung aus und befürchtete, die Entlastungsstraße werde durch den Suchraum nördlich des Posthalterwegs zu einer Erschließungsstraße."
+     "satz": "Sprach sich für eine Vertagung aus und befürchtete, die Entlastungsstraße werde durch den Suchraum nördlich des Posthalterwegs zu einer Erschließungsstraße.",
+     "seite": 5
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Sahen in den Handlungsempfehlungen eine Vorentscheidung, vermissten langfristige Ansätze sowie Umland-Kooperationen und stimmten für eine Vertagung."
+     "satz": "Sahen in den Handlungsempfehlungen eine Vorentscheidung, vermissten langfristige Ansätze sowie Umland-Kooperationen und stimmten für eine Vertagung.",
+     "seite": 5
     },
     {
      "fraktion": "CDU",
-     "satz": "Stellte am Ende der Aussprache den Antrag auf Vertagung des Tagesordnungspunkts."
+     "satz": "Stellte am Ende der Aussprache den Antrag auf Vertagung des Tagesordnungspunkts.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Sprach sich für eine Vertagung zur breiteren Stadtentwicklungsdebatte aus und bat die Fraktionen, Fragen und Anregungen schriftlich an die Verwaltung zu senden."
+     "satz": "Sprach sich für eine Vertagung zur breiteren Stadtentwicklungsdebatte aus und bat die Fraktionen, Fragen und Anregungen schriftlich an die Verwaltung zu senden.",
+     "seite": 6
     },
     {
      "fraktion": "FDP",
-     "satz": "Hielt Detaildiskussionen an dieser Stelle für unnötig, sah im Konzept eine Bedarfsprognose und wollte dem Beschlussvorschlag zustimmen."
+     "satz": "Hielt Detaildiskussionen an dieser Stelle für unnötig, sah im Konzept eine Bedarfsprognose und wollte dem Beschlussvorschlag zustimmen.",
+     "seite": 5
     }
    ],
    "ergebnis": "vertagt, einstimmig"
@@ -11541,15 +11731,18 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion sah die Entlastungsstraße mit Landesförderung als notwendig für die Entwicklung des Geländes an, verlangte aber größtmöglichen Naturschutz und einen kritischen Abgleich von Trasse 5 mit dem Gewerbeflächenkonzept."
+     "satz": "Die Fraktion sah die Entlastungsstraße mit Landesförderung als notwendig für die Entwicklung des Geländes an, verlangte aber größtmöglichen Naturschutz und einen kritischen Abgleich von Trasse 5 mit dem Gewerbeflächenkonzept.",
+     "seite": 12
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion betonte, der Beschluss sichere Landesmittel, Oldenburg brauche diese Querverbindung zur Entlastung anderer Bereiche, und nur über die westliche Trassenführung sei noch zu beraten."
+     "satz": "Die Fraktion betonte, der Beschluss sichere Landesmittel, Oldenburg brauche diese Querverbindung zur Entlastung anderer Bereiche, und nur über die westliche Trassenführung sei noch zu beraten.",
+     "seite": 12
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe teilte die Forderung nach mehr Mitteln für den Radverkehr, hielt die Entlastungsstraße aber unabhängig davon für sinnvoll, da sie zur Verringerung von Verkehr beitrage."
+     "satz": "Die Gruppe teilte die Forderung nach mehr Mitteln für den Radverkehr, hielt die Entlastungsstraße aber unabhängig davon für sinnvoll, da sie zur Verringerung von Verkehr beitrage.",
+     "seite": 12
     }
    ],
    "ergebnis": "mehrheitlich beschlossen (bei elf Gegenstimmen)"
@@ -11571,7 +11764,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die Fraktion lehnte eine Vorfestlegung auf Trasse 5 ab, stimmte der Aufnahme für rechtzeitige Fördermittelanträge aber unter dem Zusatz ohne Festlegung auf eine bestimmte Trassenführung zu."
+     "satz": "Die Fraktion lehnte eine Vorfestlegung auf Trasse 5 ab, stimmte der Aufnahme für rechtzeitige Fördermittelanträge aber unter dem Zusatz ohne Festlegung auf eine bestimmte Trassenführung zu.",
+     "seite": 17
     },
     {
      "fraktion": "Verwaltung",
@@ -11623,19 +11817,23 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Teilten die Position der Fragestellerin, lehnten die Entlastungsstraße mit ihren zehn Ratsmitgliedern ab und forderten höhere Ausgaben für den Radverkehr statt rund fünf Euro pro Einwohner."
+     "satz": "Teilten die Position der Fragestellerin, lehnten die Entlastungsstraße mit ihren zehn Ratsmitgliedern ab und forderten höhere Ausgaben für den Radverkehr statt rund fünf Euro pro Einwohner.",
+     "seite": 5
     },
     {
      "fraktion": "CDU",
-     "satz": "Wollte die Varianten einschließlich Variante 5 bei einem eigenen Ortstermin ergebnisoffen prüfen, sah zu geringe Radverkehrsausgaben und verwies zugleich auf 47 Prozent Radanteil im Innenstadtumkreis."
+     "satz": "Wollte die Varianten einschließlich Variante 5 bei einem eigenen Ortstermin ergebnisoffen prüfen, sah zu geringe Radverkehrsausgaben und verwies zugleich auf 47 Prozent Radanteil im Innenstadtumkreis.",
+     "seite": 6
     },
     {
      "fraktion": "SPD",
-     "satz": "Hielt die Straße zur Anbindung der Bewohner des Fliegerhorsts und zur Entlastung der Alexanderstraße für nötig und wollte die Trasse mit dem geringsten Umweltschaden als Kompromiss suchen."
+     "satz": "Hielt die Straße zur Anbindung der Bewohner des Fliegerhorsts und zur Entlastung der Alexanderstraße für nötig und wollte die Trasse mit dem geringsten Umweltschaden als Kompromiss suchen.",
+     "seite": 5
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Wollte Fuß-, Rad- und Busverkehr fördern, hielt die Entlastungsstraße aber zur Vermeidung großer Umwege für erforderlich und forderte die umweltverträglichste Trassenvariante."
+     "satz": "Wollte Fuß-, Rad- und Busverkehr fördern, hielt die Entlastungsstraße aber zur Vermeidung großer Umwege für erforderlich und forderte die umweltverträglichste Trassenvariante.",
+     "seite": 6
     }
    ],
    "ergebnis": "beantwortet"
@@ -11683,11 +11881,13 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Lehnten eine Straße durch das Gebiet weiterhin ab, hielten eine Erschließung über die Alexanderstraße für ausreichend, bemängelten unzureichende Prüfungen und lobten die Radwege-Frage als Appell."
+     "satz": "Lehnten eine Straße durch das Gebiet weiterhin ab, hielten eine Erschließung über die Alexanderstraße für ausreichend, bemängelten unzureichende Prüfungen und lobten die Radwege-Frage als Appell.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Verteidigte die Entlastungsstraße als Kompromiss mit möglichst viel Naturschutz und sah angesichts fehlender Alternativen Bedarf zur Optimierung der aktuellen Verkehrssituation."
+     "satz": "Verteidigte die Entlastungsstraße als Kompromiss mit möglichst viel Naturschutz und sah angesichts fehlender Alternativen Bedarf zur Optimierung der aktuellen Verkehrssituation.",
+     "seite": 5
     }
    ],
    "ergebnis": "beantwortet"
@@ -11713,11 +11913,13 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion berichtete von Irritationen bei der Auftragsvergabe."
+     "satz": "Die Fraktion berichtete von Irritationen bei der Auftragsvergabe.",
+     "seite": 18
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion erklärte, beiden Tagesordnungspunkten zustimmen zu können."
+     "satz": "Die Fraktion erklärte, beiden Tagesordnungspunkten zustimmen zu können.",
+     "seite": 18
     }
    ],
    "ergebnis": "einstimmig vertagt"
@@ -11801,19 +12003,23 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion zeigte sich angesichts der Empfehlung des faunistischen Gutachtens überrascht über die Verwaltungsempfehlung für die Varianten 4 und 5 und warf der Verwaltung vor, Tatsachen zu verdrehen."
+     "satz": "Die Fraktion zeigte sich angesichts der Empfehlung des faunistischen Gutachtens überrascht über die Verwaltungsempfehlung für die Varianten 4 und 5 und warf der Verwaltung vor, Tatsachen zu verdrehen.",
+     "seite": 9
     },
     {
      "fraktion": "WFO-LKR",
-     "satz": "Die Gruppe lobte die professionelle Herangehensweise der Verwaltung und fragte nach der Verteilung der zusätzlichen Verkehre auf Alexanderstraße und Ammerländer Heerstraße."
+     "satz": "Die Gruppe lobte die professionelle Herangehensweise der Verwaltung und fragte nach der Verteilung der zusätzlichen Verkehre auf Alexanderstraße und Ammerländer Heerstraße.",
+     "seite": 9
     },
     {
      "fraktion": "AfD",
-     "satz": "Die Fraktion fragte, ob bestehende Kompensationsflächen durch die Planung überplant würden."
+     "satz": "Die Fraktion fragte, ob bestehende Kompensationsflächen durch die Planung überplant würden.",
+     "seite": 9
     },
     {
      "fraktion": "SPD",
-     "satz": "Für die Fraktion stehe die Notwendigkeit der Straße nicht infrage, da die prognostizierten 13.100 Fahrzeuge täglich bereits unterwegs seien und die August-Hinrichs-Straße in Ofen geschützt werden müsse; man nehme Naturschutz ernst, müsse aber mangels 3er-Varianten Alternativen finden."
+     "satz": "Für die Fraktion stehe die Notwendigkeit der Straße nicht infrage, da die prognostizierten 13.100 Fahrzeuge täglich bereits unterwegs seien und die August-Hinrichs-Straße in Ofen geschützt werden müsse; man nehme Naturschutz ernst, müsse aber mangels 3er-Varianten Alternativen finden.",
+     "seite": 9
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -11873,19 +12079,23 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Fragte nach den Eigentumsverhältnissen und Eigentümergesprächen der Varianten sowie nach der Anpassungsfähigkeit von Amphibien an eine neue Straße durch ihren Lebensraum."
+     "satz": "Fragte nach den Eigentumsverhältnissen und Eigentümergesprächen der Varianten sowie nach der Anpassungsfähigkeit von Amphibien an eine neue Straße durch ihren Lebensraum.",
+     "seite": 8
     },
     {
      "fraktion": "SPD",
-     "satz": "Erinnerte an das Naturschutzgebiet Am Alexanderhaus, fragte nach den Kosten für den Amphibienschutz und wollte wissen, ob auch die Eigentümergespräche zu Variante 3a gescheitert seien."
+     "satz": "Erinnerte an das Naturschutzgebiet Am Alexanderhaus, fragte nach den Kosten für den Amphibienschutz und wollte wissen, ob auch die Eigentümergespräche zu Variante 3a gescheitert seien.",
+     "seite": 9
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Hatten nicht mit der landesweiten Bedeutung für den Naturschutz gerechnet, befürchteten weitere Erschließungen entlang der Trasse, fragten nach Presse-Trassen und favorisierten die Nullvariante."
+     "satz": "Hatten nicht mit der landesweiten Bedeutung für den Naturschutz gerechnet, befürchteten weitere Erschließungen entlang der Trasse, fragten nach Presse-Trassen und favorisierten die Nullvariante.",
+     "seite": 8
     },
     {
      "fraktion": "FDP",
-     "satz": "Erkundigte sich nach den Gesprächen mit Grundstückseigentümern zu der als am besten realisierbar eingeschätzten Variante 3b."
+     "satz": "Erkundigte sich nach den Gesprächen mit Grundstückseigentümern zu der als am besten realisierbar eingeschätzten Variante 3b.",
+     "seite": 8
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -11947,7 +12157,8 @@
    "positionen": [
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Die Fraktion unterstützte das Modellprojekt wegen der Bundesförderung, regionaler Partner, regenerativer Energien und des autofreien Quartiers, forderte aber rechtzeitige und umfassende Information des Rates über die Tragfähigkeit über die fünfjährige Projektlaufzeit hinaus."
+     "satz": "Die Fraktion unterstützte das Modellprojekt wegen der Bundesförderung, regionaler Partner, regenerativer Energien und des autofreien Quartiers, forderte aber rechtzeitige und umfassende Information des Rates über die Tragfähigkeit über die fünfjährige Projektlaufzeit hinaus.",
+     "seite": 13
     },
     {
      "fraktion": "CDU",
@@ -12131,23 +12342,28 @@
    "positionen": [
     {
      "fraktion": "DIE GRÜNEN",
-     "satz": "Die Gruppe lobte den Masterplan, hielt aber die Erschließung über die Alexanderstraße für ausreichend und beantragte, die Verbindungsstraße aus dem Masterplan herauszunehmen und gesondert mit Bürgerbeteiligung und Alternativenprüfung zu betrachten."
+     "satz": "Die Gruppe lobte den Masterplan, hielt aber die Erschließung über die Alexanderstraße für ausreichend und beantragte, die Verbindungsstraße aus dem Masterplan herauszunehmen und gesondert mit Bürgerbeteiligung und Alternativenprüfung zu betrachten.",
+     "seite": 10
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe hielt die Verbindungsstraße für richtig und eine Querverbindung für nötig."
+     "satz": "Die Gruppe hielt die Verbindungsstraße für richtig und eine Querverbindung für nötig.",
+     "seite": 10
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion sah die Verbindungsstraße als notwendig an, da der Verkehr eines neuen Stadtteils nicht auf den vorhandenen Straßen abgewickelt werden könne."
+     "satz": "Die Fraktion sah die Verbindungsstraße als notwendig an, da der Verkehr eines neuen Stadtteils nicht auf den vorhandenen Straßen abgewickelt werden könne.",
+     "seite": 10
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Die Fraktion schloss sich an, dass der Verkehr eines neuen Stadtteils nicht über die vorhandenen Straßen abgewickelt werden könne."
+     "satz": "Die Fraktion schloss sich an, dass der Verkehr eines neuen Stadtteils nicht über die vorhandenen Straßen abgewickelt werden könne.",
+     "seite": 10
     },
     {
      "fraktion": "CDU/FW-BFO",
-     "satz": "Die Gruppe befürwortete die Anbindung Ofenerdieks an Wechloy, zog eine Belastung der Ammerländer Heerstraße der der Alexanderstraße vor und fragte nach dem Smart-City-Lab und dem Konsortium."
+     "satz": "Die Gruppe befürwortete die Anbindung Ofenerdieks an Wechloy, zog eine Belastung der Ammerländer Heerstraße der der Alexanderstraße vor und fragte nach dem Smart-City-Lab und dem Konsortium.",
+     "seite": 10
     },
     {
      "fraktion": "Verwaltung",
@@ -12177,19 +12393,23 @@
     },
     {
      "fraktion": "Gruppe DIE GRÜNEN",
-     "satz": "Die Gruppe sah einen Zielkonflikt zwischen einem ruhigen Stadtteil und der Verbindungsstraße, hinterfragte deren Notwendigkeit sowie mögliche Bauflächen auf den Fortmann-Flächen, kritisierte die Kopplung mit dem Radschnellweg und mahnte den vom Umweltausschuss beschlossenen runden Tisch an."
+     "satz": "Die Gruppe sah einen Zielkonflikt zwischen einem ruhigen Stadtteil und der Verbindungsstraße, hinterfragte deren Notwendigkeit sowie mögliche Bauflächen auf den Fortmann-Flächen, kritisierte die Kopplung mit dem Radschnellweg und mahnte den vom Umweltausschuss beschlossenen runden Tisch an.",
+     "seite": 8
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion bewertete den Masterplan und die rund 950 Wohneinheiten positiv und bekräftigte den Bau einer Verbindungsstraße, weil ohne Querverbindung die vollständige Erschließung des Geländes nicht möglich sei."
+     "satz": "Die Fraktion bewertete den Masterplan und die rund 950 Wohneinheiten positiv und bekräftigte den Bau einer Verbindungsstraße, weil ohne Querverbindung die vollständige Erschließung des Geländes nicht möglich sei.",
+     "seite": 10
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die Gruppe stellte die Verbindungsstraße grundsätzlich nicht infrage, fragte aber nach Baukosten, Preisgestaltung für bezahlbaren Wohnraum sowie Verkehrsfolgen für Brookweg und Mittelweg und beantragte die Vertagung bis August."
+     "satz": "Die Gruppe stellte die Verbindungsstraße grundsätzlich nicht infrage, fragte aber nach Baukosten, Preisgestaltung für bezahlbaren Wohnraum sowie Verkehrsfolgen für Brookweg und Mittelweg und beantragte die Vertagung bis August.",
+     "seite": 9
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe unterstützte den Bau einer Verbindungsstraße, da der Verkehr eines großen Wohn- und Gewerbegebiets nicht ausgeblendet werden könne, und fragte nach der Anbindung des Wohnquartiers Brookweg."
+     "satz": "Die Gruppe unterstützte den Bau einer Verbindungsstraße, da der Verkehr eines großen Wohn- und Gewerbegebiets nicht ausgeblendet werden könne, und fragte nach der Anbindung des Wohnquartiers Brookweg.",
+     "seite": 10
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
@@ -12301,7 +12521,8 @@
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die Einrichtung eines Runden Tisches sei verfrüht; zunächst sollten das zweite Innovationscamp und dessen Ergebnisse abgewartet werden."
+     "satz": "Die Einrichtung eines Runden Tisches sei verfrüht; zunächst sollten das zweite Innovationscamp und dessen Ergebnisse abgewartet werden.",
+     "seite": 13
     },
     {
      "fraktion": "BSH/NVN",
@@ -12331,15 +12552,18 @@
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Die Fraktion lobte das Innovationscamp und riet dazu, die Bausubstanz der alten Gebäude auf dem Fliegerhorst zu erhalten."
+     "satz": "Die Fraktion lobte das Innovationscamp und riet dazu, die Bausubstanz der alten Gebäude auf dem Fliegerhorst zu erhalten.",
+     "seite": 13
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion begrüßte die Wahl des Beteiligungsprozesses."
+     "satz": "Die Fraktion begrüßte die Wahl des Beteiligungsprozesses.",
+     "seite": 13
     },
     {
      "fraktion": "CDU/FW-BFO",
-     "satz": "Die Gruppe fragte nach dem Verlauf der geplanten Verbindungsstraße und danach, ob die Gebäude auf dem Fliegerhorst abgängig seien."
+     "satz": "Die Gruppe fragte nach dem Verlauf der geplanten Verbindungsstraße und danach, ob die Gebäude auf dem Fliegerhorst abgängig seien.",
+     "seite": 13
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
@@ -12369,15 +12593,18 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Fragte, wie viele Flüchtlinge in den drei herzurichtenden Gebäuden untergebracht werden sollen und wie lange diese auf dem Fliegerhorst genutzt werden."
+     "satz": "Fragte, wie viele Flüchtlinge in den drei herzurichtenden Gebäuden untergebracht werden sollen und wie lange diese auf dem Fliegerhorst genutzt werden.",
+     "seite": 5
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Befürwortete die Nutzung bestehender Gebäude auf dem Fliegerhorst als nachhaltig, weil die vorhandene Bausubstanz erhalten werde."
+     "satz": "Befürwortete die Nutzung bestehender Gebäude auf dem Fliegerhorst als nachhaltig, weil die vorhandene Bausubstanz erhalten werde.",
+     "seite": 5
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Fragten, ob der Landeszuschuss für Flüchtlinge in die Baukosten eingerechnet werde."
+     "satz": "Fragten, ob der Landeszuschuss für Flüchtlinge in die Baukosten eingerechnet werde.",
+     "seite": 5
     }
    ],
    "ergebnis": "angenommen, einstimmig"
@@ -12421,15 +12648,18 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe fragte, ob zwei Trafostationen auf Dauer nicht überdimensioniert seien, da Container und Sporthalle nur vorübergehend als Unterkunft genutzt würden."
+     "satz": "Die Gruppe fragte, ob zwei Trafostationen auf Dauer nicht überdimensioniert seien, da Container und Sporthalle nur vorübergehend als Unterkunft genutzt würden.",
+     "seite": 5
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "Die Fraktion bat um Auskunft, ob mobile oder stationäre Trafostationen vorgesehen seien."
+     "satz": "Die Fraktion bat um Auskunft, ob mobile oder stationäre Trafostationen vorgesehen seien.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Die Fraktion fragte nach der angegebenen Finanzierung der Maßnahme."
+     "satz": "Die Fraktion fragte nach der angegebenen Finanzierung der Maßnahme.",
+     "seite": 5
     }
    ],
    "ergebnis": "einstimmig beschlossen (Mehrausgabe von 195.000 €)"
@@ -12477,19 +12707,23 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe DIE LINKE./Piratenpartei stimmte zu, wertete die Zusage eines reinen Fuß- und Radwegs als Teilerfolg der Anwohnerinitiative und mahnte künftig die Integration des Geländes in die Stadt an."
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei stimmte zu, wertete die Zusage eines reinen Fuß- und Radwegs als Teilerfolg der Anwohnerinitiative und mahnte künftig die Integration des Geländes in die Stadt an.",
+     "seite": 6
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "BÜNDNIS 90/DIE GRÜNEN befürwortete den Bebauungsplan wegen des dringenden Unterbringungsbedarfs und bezeichnete den Fuß- und Radweg als kürzeste Verbindung."
+     "satz": "BÜNDNIS 90/DIE GRÜNEN befürwortete den Bebauungsplan wegen des dringenden Unterbringungsbedarfs und bezeichnete den Fuß- und Radweg als kürzeste Verbindung.",
+     "seite": 6
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die Gruppe CDU/FW-BFO würdigte den Ankauf des Fliegerhorstes, hielt das Vorziehen des Bebauungsplans vor der Gesamtplanung für dringlich und stimmte mit Verweis auf die Fuß- und Radwegeverbindung zu."
+     "satz": "Die Gruppe CDU/FW-BFO würdigte den Ankauf des Fliegerhorstes, hielt das Vorziehen des Bebauungsplans vor der Gesamtplanung für dringlich und stimmte mit Verweis auf die Fuß- und Radwegeverbindung zu.",
+     "seite": 6
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Die FDP/WFO-Fraktion stimmte zu, lobte die vorhandenen Kasernengebäude angesichts schwieriger dezentraler Unterbringung und sah die Anliegerbelange durch die Beschränkung auf einen Fuß- und Radweg gelöst."
+     "satz": "Die FDP/WFO-Fraktion stimmte zu, lobte die vorhandenen Kasernengebäude angesichts schwieriger dezentraler Unterbringung und sah die Anliegerbelange durch die Beschränkung auf einen Fuß- und Radweg gelöst.",
+     "seite": 6
     },
     {
      "fraktion": "NPD",
@@ -12523,11 +12757,13 @@
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "BÜNDNIS 90/DIE GRÜNEN stellte fest, dass es in der nichtöffentlichen Beratung im Sozialausschuss keine neuen Erkenntnisse gegeben habe."
+     "satz": "BÜNDNIS 90/DIE GRÜNEN stellte fest, dass es in der nichtöffentlichen Beratung im Sozialausschuss keine neuen Erkenntnisse gegeben habe.",
+     "seite": 4
     },
     {
      "fraktion": "DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe DIE LINKE./Piratenpartei forderte die Einhaltung der Zusage an die Anlieger, an der Hugo-Eckener-Straße keine Durchfahrtsstraße für Autoverkehr zu bauen."
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei forderte die Einhaltung der Zusage an die Anlieger, an der Hugo-Eckener-Straße keine Durchfahrtsstraße für Autoverkehr zu bauen.",
+     "seite": 4
     }
    ],
    "ergebnis": "einstimmig beschlossen"
@@ -12557,15 +12793,18 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Hielten an dezentraler Verteilung fest, fragten nach Flora und Fauna, hielten 2,50 Meter Brückenbreite für das Mindestmaß bei Fußgängern und sprachen sich für die Aufnahme weiterer Flüchtlinge aus."
+     "satz": "Hielten an dezentraler Verteilung fest, fragten nach Flora und Fauna, hielten 2,50 Meter Brückenbreite für das Mindestmaß bei Fußgängern und sprachen sich für die Aufnahme weiterer Flüchtlinge aus.",
+     "seite": 10
     },
     {
      "fraktion": "SPD",
-     "satz": "Bat um Vorstellung der alternativen Wegeführungen, dankte der Verwaltung für die Präsentation und schlug vor, die Auslegung zu N-777 C als behandelt gelten zu lassen."
+     "satz": "Bat um Vorstellung der alternativen Wegeführungen, dankte der Verwaltung für die Präsentation und schlug vor, die Auslegung zu N-777 C als behandelt gelten zu lassen.",
+     "seite": 10
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Hielt die Zuwegung über die Hugo-Eckener-Straße mit Festschreibung als Fuß- und Radweg für die beste Lösung zur Anbindung der Bewohner an die Gesellschaft."
+     "satz": "Hielt die Zuwegung über die Hugo-Eckener-Straße mit Festschreibung als Fuß- und Radweg für die beste Lösung zur Anbindung der Bewohner an die Gesellschaft.",
+     "seite": 10
     }
    ],
    "ergebnis": "teilweise angenommen, einstimmig; teilweise als behandelt gelten lassen"
@@ -12591,7 +12830,8 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Wies auf große künftige Veränderungen und mehrere nötige Zugänge zum Fliegerhorst hin und betonte, der geplante Zugang sei lediglich ein Fuß- und Radweg und keine Straße."
+     "satz": "Wies auf große künftige Veränderungen und mehrere nötige Zugänge zum Fliegerhorst hin und betonte, der geplante Zugang sei lediglich ein Fuß- und Radweg und keine Straße.",
+     "seite": 6
     },
     {
      "fraktion": "NPD",
@@ -12599,15 +12839,18 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Verwies auf eigene Rückfragen an die Verwaltung nach dem Ortstermin sowie die Beratung im Stadtplanungsausschuss und schloss sich Grünen sowie Linke/Piraten an."
+     "satz": "Verwies auf eigene Rückfragen an die Verwaltung nach dem Ortstermin sowie die Beratung im Stadtplanungsausschuss und schloss sich Grünen sowie Linke/Piraten an.",
+     "seite": 6
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Unterstützte die Nutzung vorhandener Strukturen, warnte angesichts steigender Zuweisungen vor einem weiteren Blankenburg auf dem Fliegerhorst und regte dezentrale Unterbringung an."
+     "satz": "Unterstützte die Nutzung vorhandener Strukturen, warnte angesichts steigender Zuweisungen vor einem weiteren Blankenburg auf dem Fliegerhorst und regte dezentrale Unterbringung an.",
+     "seite": 6
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Begrüßte die zivile Nachnutzung des Fliegerhorsts mit mehreren Zuwegungen, sah im Rad- und Fußweg Nutzen für Anwohner und forderte eine Gesamtplanung mit den aktuellen Zuweisungsquoten."
+     "satz": "Begrüßte die zivile Nachnutzung des Fliegerhorsts mit mehreren Zuwegungen, sah im Rad- und Fußweg Nutzen für Anwohner und forderte eine Gesamtplanung mit den aktuellen Zuweisungsquoten.",
+     "seite": 6
     }
    ],
    "ergebnis": "beantwortet"
@@ -12633,15 +12876,18 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe DIE LINKE./Piratenpartei würdigte die Alexanderheide als wertvolles europäisches Kulturerbe, kritisierte frühere Verzögerungen durch CDU und SPD und hielt die Entwässerungsänderungen für sinnvoll."
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei würdigte die Alexanderheide als wertvolles europäisches Kulturerbe, kritisierte frühere Verzögerungen durch CDU und SPD und hielt die Entwässerungsänderungen für sinnvoll.",
+     "seite": 13
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD wies Blockadevorwürfe zurück und betonte, die Beratungszeit sei nötig gewesen, um Stellplätze für Shelter 13, Oberflächenwasserableitung und die Planbarkeit der Verbindungsstraße neben dem NSG zu klären."
+     "satz": "Die SPD wies Blockadevorwürfe zurück und betonte, die Beratungszeit sei nötig gewesen, um Stellplätze für Shelter 13, Oberflächenwasserableitung und die Planbarkeit der Verbindungsstraße neben dem NSG zu klären.",
+     "seite": 13
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Die FDP/WFO-Fraktion begrüßte die Einigung, hoffte auf Entlastung durch das Regenrückhaltebecken in Alexandersfeld und mahnte die Betrachtung zugeschütteter Gräben als Starkregenursache an."
+     "satz": "Die FDP/WFO-Fraktion begrüßte die Einigung, hoffte auf Entlastung durch das Regenrückhaltebecken in Alexandersfeld und mahnte die Betrachtung zugeschütteter Gräben als Starkregenursache an.",
+     "seite": 14
     }
    ],
    "ergebnis": "einstimmig beschlossen"
@@ -12761,7 +13007,8 @@
    "positionen": [
     {
      "fraktion": "CDU/FW-BFO",
-     "satz": "Die Gruppe CDU/FW-BFO bestand auf ihrem Antrag, ein Regenrückhaltebecken zum Bevölkerungsschutz über die Freistellungsklausel in § 7 abzusichern, und lehnte eine Rücknahme ab."
+     "satz": "Die Gruppe CDU/FW-BFO bestand auf ihrem Antrag, ein Regenrückhaltebecken zum Bevölkerungsschutz über die Freistellungsklausel in § 7 abzusichern, und lehnte eine Rücknahme ab.",
+     "seite": 10
     },
     {
      "fraktion": "Verwaltung",
@@ -12769,15 +13016,18 @@
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "BÜNDNIS 90/DIE GRÜNEN unterstützte den Verwaltungsvorschlag (§ 6), fragte nach einem Bau außerhalb des Schutzgebietes und beantragte die Rückverweisung an den Umweltausschuss."
+     "satz": "BÜNDNIS 90/DIE GRÜNEN unterstützte den Verwaltungsvorschlag (§ 6), fragte nach einem Bau außerhalb des Schutzgebietes und beantragte die Rückverweisung an den Umweltausschuss.",
+     "seite": 10
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD sah ein Regenrückhaltebecken im NSG nicht als zwingend an, wollte diese Möglichkeit aber offenhalten und stimmte mangels Konsenses der Rückverweisung zu."
+     "satz": "Die SPD sah ein Regenrückhaltebecken im NSG nicht als zwingend an, wollte diese Möglichkeit aber offenhalten und stimmte mangels Konsenses der Rückverweisung zu.",
+     "seite": 9
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Die FDP/WFO-Fraktion erkundigte sich nach der zuständigen wasserrechtlichen Genehmigungsbehörde und nach der Tiefe der Trinkwasserbrunnen."
+     "satz": "Die FDP/WFO-Fraktion erkundigte sich nach der zuständigen wasserrechtlichen Genehmigungsbehörde und nach der Tiefe der Trinkwasserbrunnen.",
+     "seite": 9
     }
    ],
    "ergebnis": "einstimmig an den Fachausschuss (ASUK) zurückverwiesen"
@@ -12859,11 +13109,13 @@
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "BÜNDNIS 90/DIE GRÜNEN forderte eine Abwägung zwischen Naturschutz, Entwässerung und Trinkwasserschutz und beantragte gemäß Verwaltungsvorschlag, den Punkt als behandelt gelten zu lassen."
+     "satz": "BÜNDNIS 90/DIE GRÜNEN forderte eine Abwägung zwischen Naturschutz, Entwässerung und Trinkwasserschutz und beantragte gemäß Verwaltungsvorschlag, den Punkt als behandelt gelten zu lassen.",
+     "seite": 11
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe DIE LINKE./Piratenpartei meinte, die Aufnahme des Passus halte Möglichkeiten offen, ohne ein Regenrückhaltebecken im Wassergewinnungsgebiet festzulegen."
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei meinte, die Aufnahme des Passus halte Möglichkeiten offen, ohne ein Regenrückhaltebecken im Wassergewinnungsgebiet festzulegen.",
+     "seite": 11
     }
    ],
    "ergebnis": "einstimmig als behandelt erklärt"
@@ -12893,7 +13145,8 @@
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Entgegnete dem SPD-Vorschlag, eine Ortsbesichtigung auf dem Fliegerhorst würde keine Verbindlichkeit schaffen."
+     "satz": "Entgegnete dem SPD-Vorschlag, eine Ortsbesichtigung auf dem Fliegerhorst würde keine Verbindlichkeit schaffen.",
+     "seite": 6
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -12953,7 +13206,8 @@
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Die FDP/WFO-Fraktion fragte, wann die vorhandene Straße auf dem Gelände für den allgemeinen Straßenverkehr freigegeben werde."
+     "satz": "Die FDP/WFO-Fraktion fragte, wann die vorhandene Straße auf dem Gelände für den allgemeinen Straßenverkehr freigegeben werde.",
+     "seite": 16
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -12979,15 +13233,18 @@
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die CDU sprach sich grundsätzlich für die Unterschutzstellung nach Anpassung der Verordnung zu Wagenburg und Freizeit-Stellplätzen aus, tat sich aber mit einem festen Zeitplan schwer."
+     "satz": "Die CDU sprach sich grundsätzlich für die Unterschutzstellung nach Anpassung der Verordnung zu Wagenburg und Freizeit-Stellplätzen aus, tat sich aber mit einem festen Zeitplan schwer.",
+     "seite": 13
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD bekannte sich zur Unterschutzstellung, bestand aber auf der Einbettung in die Gesamtentwicklung, der Klärung von Freizeit-Stellplätzen sowie einer ergänzten Vorlage für den Stadtplanungsausschuss und fragte nach der Breite des Tangentenkorridors."
+     "satz": "Die SPD bekannte sich zur Unterschutzstellung, bestand aber auf der Einbettung in die Gesamtentwicklung, der Klärung von Freizeit-Stellplätzen sowie einer ergänzten Vorlage für den Stadtplanungsausschuss und fragte nach der Breite des Tangentenkorridors.",
+     "seite": 13
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe DIE LINKE./Piratenpartei verwies auf unterschiedliche Schwerpunkte der Fraktionen, sah aber keinen Konflikt zwischen Ökonomie und Ökologie."
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei verwies auf unterschiedliche Schwerpunkte der Fraktionen, sah aber keinen Konflikt zwischen Ökonomie und Ökologie.",
+     "seite": 13
     },
     {
      "fraktion": "BSH/NVN",
@@ -13047,7 +13304,8 @@
    "positionen": [
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "BÜNDNIS 90/DIE GRÜNEN bat um Beteiligung an der weiteren Entwicklung des Fliegerhorstgeländes."
+     "satz": "BÜNDNIS 90/DIE GRÜNEN bat um Beteiligung an der weiteren Entwicklung des Fliegerhorstgeländes.",
+     "seite": 16
     },
     {
      "fraktion": "Verwaltung",
@@ -13073,7 +13331,8 @@
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die CDU betonte, sich stets für die Unterschutzstellung ausgesprochen zu haben, stimmte dem Vertagungsantrag der SPD jedoch aus gutem Brauch zu."
+     "satz": "Die CDU betonte, sich stets für die Unterschutzstellung ausgesprochen zu haben, stimmte dem Vertagungsantrag der SPD jedoch aus gutem Brauch zu.",
+     "seite": 8
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
@@ -13081,11 +13340,13 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe DIE LINKE./Piratenpartei sprach sich gegen Vertagung und nichtöffentliche Erörterung aus und forderte größtmögliche öffentliche Transparenz."
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei sprach sich gegen Vertagung und nichtöffentliche Erörterung aus und forderte größtmögliche öffentliche Transparenz.",
+     "seite": 8
     },
     {
      "fraktion": "FDP/WFO-Fraktion",
-     "satz": "Die FDP/WFO-Fraktion schlug als Kompromiss vor, den Punkt als behandelt gelten zu lassen, um bis zum Verwaltungsausschuss weiter zu beraten."
+     "satz": "Die FDP/WFO-Fraktion schlug als Kompromiss vor, den Punkt als behandelt gelten zu lassen, um bis zum Verwaltungsausschuss weiter zu beraten.",
+     "seite": 8
     },
     {
      "fraktion": "Verwaltung",
@@ -13191,19 +13452,23 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Hielten die Umsetzung des Trendysportkonzepts auf zwei anderen Flächen für möglich, sodass Fläche C mit Shelter 13 der Wagenburg angeboten werden könnte, und regten einen neuen Dialog an."
+     "satz": "Hielten die Umsetzung des Trendysportkonzepts auf zwei anderen Flächen für möglich, sodass Fläche C mit Shelter 13 der Wagenburg angeboten werden könnte, und regten einen neuen Dialog an.",
+     "seite": 7
     },
     {
      "fraktion": "Die Linke",
-     "satz": "Forderte für die Gruppe Die Linke./Piratenpartei mindestens eine Fläche mit Shelter auf dem Fliegerhorst für Kulturangebote sowie weitere Gespräche zur Senkung von Gesamtpacht und Erschließungskosten."
+     "satz": "Forderte für die Gruppe Die Linke./Piratenpartei mindestens eine Fläche mit Shelter auf dem Fliegerhorst für Kulturangebote sowie weitere Gespräche zur Senkung von Gesamtpacht und Erschließungskosten.",
+     "seite": 7
     },
     {
      "fraktion": "SPD",
-     "satz": "Konnte die späte Forderung nach Shelter 13 nicht nachvollziehen, wollte ihn nicht vorab aus der Fliegerhorst-Sportplanung nehmen und lehnte Verzögerungen beim Bau von 300 Wohnungen am Stadthafen ab."
+     "satz": "Konnte die späte Forderung nach Shelter 13 nicht nachvollziehen, wollte ihn nicht vorab aus der Fliegerhorst-Sportplanung nehmen und lehnte Verzögerungen beim Bau von 300 Wohnungen am Stadthafen ab.",
+     "seite": 8
     },
     {
      "fraktion": "CDU",
-     "satz": "Betonte ihre grundsätzliche Unterstützung für die Wagenburg und den angebotenen Standort auf dem Fliegerhorst, kritisierte ignorierte Gesprächsangebote der Stadt und blieb weiter gesprächsbereit."
+     "satz": "Betonte ihre grundsätzliche Unterstützung für die Wagenburg und den angebotenen Standort auf dem Fliegerhorst, kritisierte ignorierte Gesprächsangebote der Stadt und blieb weiter gesprächsbereit.",
+     "seite": 8
     }
    ],
    "ergebnis": "beantwortet"
@@ -13225,19 +13490,23 @@
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die CDU erklärte, sie trage den Beschlussvorschlag zur Einleitung des Naturschutzgebietsverfahrens mit."
+     "satz": "Die CDU erklärte, sie trage den Beschlussvorschlag zur Einleitung des Naturschutzgebietsverfahrens mit.",
+     "seite": 5
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "BÜNDNIS 90/DIE GRÜNEN unterstützte den Einleitungsbeschluss, betonte aber, dass damit der Standort Fliegerhorst für die Wagenburg noch nicht ausgeschlossen werden solle."
+     "satz": "BÜNDNIS 90/DIE GRÜNEN unterstützte den Einleitungsbeschluss, betonte aber, dass damit der Standort Fliegerhorst für die Wagenburg noch nicht ausgeschlossen werden solle.",
+     "seite": 5
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD bestätigte ihre Zustimmung zum aktualisierten Verordnungsentwurf und dankte für das vorgelegte Kartenmaterial."
+     "satz": "Die SPD bestätigte ihre Zustimmung zum aktualisierten Verordnungsentwurf und dankte für das vorgelegte Kartenmaterial.",
+     "seite": 5
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe DIE LINKE./Piratenpartei sprach sich dafür aus, den Bewohnern der Wagenburg diesen Standort weiterhin anzubieten, und trug den Beschluss mit."
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei sprach sich dafür aus, den Bewohnern der Wagenburg diesen Standort weiterhin anzubieten, und trug den Beschluss mit.",
+     "seite": 5
     },
     {
      "fraktion": "BSH/NVN",
@@ -13275,19 +13544,23 @@
     },
     {
      "fraktion": "Gruppe CDU/FW-BFO",
-     "satz": "Die Gruppe CDU/FW-BFO erklärte, sie könne dem Verwaltungsvorschlag mit Herausnahme der Shelter zustimmen, um einen Konflikt mit der sportlichen Nutzung am Shelter 13 zu vermeiden."
+     "satz": "Die Gruppe CDU/FW-BFO erklärte, sie könne dem Verwaltungsvorschlag mit Herausnahme der Shelter zustimmen, um einen Konflikt mit der sportlichen Nutzung am Shelter 13 zu vermeiden.",
+     "seite": 6
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD beantragte die Vertagung bis zur Vorlage der Arbeitsgruppenergebnisse und forderte einen Gesamtplan mit Altlasten, Munitionsfunden, Solaranlagen, Trasse und Biotopen."
+     "satz": "Die SPD beantragte die Vertagung bis zur Vorlage der Arbeitsgruppenergebnisse und forderte einen Gesamtplan mit Altlasten, Munitionsfunden, Solaranlagen, Trasse und Biotopen.",
+     "seite": 6
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
-     "satz": "BÜNDNIS 90/DIE GRÜNEN bemängelte die Abweichung vom Arbeitsgruppenergebnis sowie das Fehlen eines Dezernenten, sah keinen Konflikt mit sportlicher Nutzung und unterstützte die Vertagung."
+     "satz": "BÜNDNIS 90/DIE GRÜNEN bemängelte die Abweichung vom Arbeitsgruppenergebnis sowie das Fehlen eines Dezernenten, sah keinen Konflikt mit sportlicher Nutzung und unterstützte die Vertagung.",
+     "seite": 6
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe DIE LINKE./Piratenpartei unterstützte die Vertagung, sah sportliche Nutzung auch im Schutzgebiet als möglich an und bezeichnete das Gelände als zu erhaltenden naturschutzfachlichen Schatz."
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei unterstützte die Vertagung, sah sportliche Nutzung auch im Schutzgebiet als möglich an und bezeichnete das Gelände als zu erhaltenden naturschutzfachlichen Schatz.",
+     "seite": 6
     },
     {
      "fraktion": "Lokale Agenda 21",
@@ -13389,7 +13662,8 @@
     },
     {
      "fraktion": "Gruppe DIE LINKE./Piratenpartei",
-     "satz": "Die Gruppe DIE LINKE./Piratenpartei betonte, die zeitliche Planung der Straße müsse an die Entwicklung des Fliegerhorstes gekoppelt werden, und bat um einen nichtöffentlichen Bericht."
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei betonte, die zeitliche Planung der Straße müsse an die Entwicklung des Fliegerhorstes gekoppelt werden, und bat um einen nichtöffentlichen Bericht.",
+     "seite": 13
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -13415,11 +13689,13 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU unterstützte die Photovoltaikanlage als richtigen Schritt für erneuerbare Energien, da ein Gesamtkonzept vorliege, die Planungshoheit bei der Stadt bleibe und Wohnungsbau auf der Landebahn nicht sinnvoll sei."
+     "satz": "Die CDU unterstützte die Photovoltaikanlage als richtigen Schritt für erneuerbare Energien, da ein Gesamtkonzept vorliege, die Planungshoheit bei der Stadt bleibe und Wohnungsbau auf der Landebahn nicht sinnvoll sei.",
+     "seite": 7
     },
     {
      "fraktion": "Die Linke.Oldenburg",
-     "satz": "Die Linke.Oldenburg stimmte der Solaranlage zu, weil genügend Fläche für Wohnen und Gewerbe bleibe, der Anschluss an den Ammerländer Teil sinnvoll sei und der Umweltbericht keine schädlichen Auswirkungen auf das Wasser erwarte."
+     "satz": "Die Linke.Oldenburg stimmte der Solaranlage zu, weil genügend Fläche für Wohnen und Gewerbe bleibe, der Anschluss an den Ammerländer Teil sinnvoll sei und der Umweltbericht keine schädlichen Auswirkungen auf das Wasser erwarte.",
+     "seite": 7
     },
     {
      "fraktion": "FW Bürger Für Oldenburg",
@@ -13449,7 +13725,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD lehnte die Einleitung des NSG-Verfahrens ab, weil sie vor einer Gesamtbewertung und Gesamtplanung des Fliegerhorstes keine Einzelplanungen unterstützen wollte."
+     "satz": "Die SPD lehnte die Einleitung des NSG-Verfahrens ab, weil sie vor einer Gesamtbewertung und Gesamtplanung des Fliegerhorstes keine Einzelplanungen unterstützen wollte.",
+     "seite": 23
     },
     {
      "fraktion": "CDU",
@@ -13565,7 +13842,8 @@
     },
     {
      "fraktion": "FDP",
-     "satz": "Die FDP fragte, was unter dem Begriff Freilandanlage zu verstehen sei."
+     "satz": "Die FDP fragte, was unter dem Begriff Freilandanlage zu verstehen sei.",
+     "seite": 10
     },
     {
      "fraktion": "Verwaltung",
@@ -13791,15 +14069,18 @@
    "positionen": [
     {
      "fraktion": "SPD",
-     "satz": "Die SPD forderte den Ausstieg aus dem Solarpark wegen Zerstückelung, Flächenverbrauchs auf Vorratsflächen, Schwächung der Verhandlungsposition gegenüber der BIMA und fehlender Bürgerakzeptanz."
+     "satz": "Die SPD forderte den Ausstieg aus dem Solarpark wegen Zerstückelung, Flächenverbrauchs auf Vorratsflächen, Schwächung der Verhandlungsposition gegenüber der BIMA und fehlender Bürgerakzeptanz.",
+     "seite": 20
     },
     {
      "fraktion": "FDP",
-     "satz": "Die FDP stimmte dem SPD-Ausstiegsantrag zu, weil eine Einzelplanung aus dem Gesamtgebiet städtebaulich falsch sei und die Verhandlungsposition sowie die Sicherung der Anbindungstrasse schwäche."
+     "satz": "Die FDP stimmte dem SPD-Ausstiegsantrag zu, weil eine Einzelplanung aus dem Gesamtgebiet städtebaulich falsch sei und die Verhandlungsposition sowie die Sicherung der Anbindungstrasse schwäche.",
+     "seite": 19
     },
     {
      "fraktion": "Bündnis 90/DIE GRÜNEN",
-     "satz": "BÜNDNIS 90/DIE GRÜNEN hielt am Solarkraftwerk als reversiblem Beitrag zur Energiewende nach Fukushima fest und verwies auf verbleibende Flächen für Wohnen und Gewerbe sowie die Refinanzierung des Kaufpreises durch die Pacht."
+     "satz": "BÜNDNIS 90/DIE GRÜNEN hielt am Solarkraftwerk als reversiblem Beitrag zur Energiewende nach Fukushima fest und verwies auf verbleibende Flächen für Wohnen und Gewerbe sowie die Refinanzierung des Kaufpreises durch die Pacht.",
+     "seite": 20
     },
     {
      "fraktion": "CDU",
@@ -13829,11 +14110,13 @@
    "positionen": [
     {
      "fraktion": "SPD",
-     "satz": "Wollte eine Trasse zwischen Alexanderstraße und Ofen zur Entlastung von Alexandersfeld und Dietrichsfeld sichern, drängte auf rasche Vorschläge im Juni und forderte Kontakt des Oberbürgermeisters zur BImA."
+     "satz": "Wollte eine Trasse zwischen Alexanderstraße und Ofen zur Entlastung von Alexandersfeld und Dietrichsfeld sichern, drängte auf rasche Vorschläge im Juni und forderte Kontakt des Oberbürgermeisters zur BImA.",
+     "seite": 12
     },
     {
      "fraktion": "CDU",
-     "satz": "Stimmte dem Ziel zu, verwies auf ihren Ratsantrag zur Fertigstellung vor dem Baubeginn am Bahnübergang Alexanderstraße, sah einen Zeithorizont als möglich an und bat die Verwaltung um eine Vorlage."
+     "satz": "Stimmte dem Ziel zu, verwies auf ihren Ratsantrag zur Fertigstellung vor dem Baubeginn am Bahnübergang Alexanderstraße, sah einen Zeithorizont als möglich an und bat die Verwaltung um eine Vorlage.",
+     "seite": 12
     },
     {
      "fraktion": "Verwaltung",
@@ -13841,11 +14124,13 @@
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Verwiesen auf die Beratung im Umweltausschuss und betonten, bereits versiegelte Flächen in die Planung einer Trasse einzubeziehen."
+     "satz": "Verwiesen auf die Beratung im Umweltausschuss und betonten, bereits versiegelte Flächen in die Planung einer Trasse einzubeziehen.",
+     "seite": 12
     },
     {
      "fraktion": "Die Linke",
-     "satz": "Verwies auf den bestehenden Rahmenplan, der vorangetrieben werden müsse, und stimmte der Verwaltung zu, dass heute noch nicht über eine Trassenführung entschieden werden könne."
+     "satz": "Verwies auf den bestehenden Rahmenplan, der vorangetrieben werden müsse, und stimmte der Verwaltung zu, dass heute noch nicht über eine Trassenführung entschieden werden könne.",
+     "seite": 12
     }
    ],
    "ergebnis": "beraten, kein Beschluss"
@@ -13931,7 +14216,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD sprach sich gegenwärtig gegen eine Nutzung als Voltaikfläche aus, weil sie sich städtebaulich nicht 20 bis 25 Jahre binden wolle, und forderte einen umfassenderen Gesamtplan."
+     "satz": "Die SPD sprach sich gegenwärtig gegen eine Nutzung als Voltaikfläche aus, weil sie sich städtebaulich nicht 20 bis 25 Jahre binden wolle, und forderte einen umfassenderen Gesamtplan.",
+     "seite": 7
     },
     {
      "fraktion": "CDU",
@@ -13939,11 +14225,13 @@
     },
     {
      "fraktion": "Bündnis 90/DIE GRÜNEN",
-     "satz": "BÜNDNIS 90/DIE GRÜNEN brachte den Antrag ein, stellte klar, dass er nur bei entsprechender Beplanung des Areals greife, und fragte nach der Pflege der Solarflächen."
+     "satz": "BÜNDNIS 90/DIE GRÜNEN brachte den Antrag ein, stellte klar, dass er nur bei entsprechender Beplanung des Areals greife, und fragte nach der Pflege der Solarflächen.",
+     "seite": 7
     },
     {
      "fraktion": "Die Linke.Oldenburg",
-     "satz": "Die Linke.Oldenburg hielt eine Abstimmung für noch nicht erforderlich, da die Nutzung als Voltaikfläche noch nicht abschließend beschlossen sei."
+     "satz": "Die Linke.Oldenburg hielt eine Abstimmung für noch nicht erforderlich, da die Nutzung als Voltaikfläche noch nicht abschließend beschlossen sei.",
+     "seite": 7
     },
     {
      "fraktion": "BSH/NVN",
@@ -14023,11 +14311,13 @@
     },
     {
      "fraktion": "Bündnis 90/DIE GRÜNEN",
-     "satz": "BÜNDNIS 90/DIE GRÜNEN forderte, mögliche Überschneidungen mit Naturschutzbelangen ins Bauleitplanverfahren einzubringen, und hielt eine gemeinsame Ausschusssitzung für entbehrlich."
+     "satz": "BÜNDNIS 90/DIE GRÜNEN forderte, mögliche Überschneidungen mit Naturschutzbelangen ins Bauleitplanverfahren einzubringen, und hielt eine gemeinsame Ausschusssitzung für entbehrlich.",
+     "seite": 9
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU erinnerte an den einstimmigen Beschluss im Ausschuss für Stadtplanung und Bauen sowie an den dortigen Zeitplan."
+     "satz": "Die CDU erinnerte an den einstimmigen Beschluss im Ausschuss für Stadtplanung und Bauen sowie an den dortigen Zeitplan.",
+     "seite": 9
     },
     {
      "fraktion": "Die Linke.Oldenburg",
@@ -14137,11 +14427,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD sah eine Unterschutzstellung grundsätzlich als sinnvoll an, mahnte aber eine Abwägung mit der Erschließung an und schlug März 2011 als Beratungstermin vor."
+     "satz": "Die SPD sah eine Unterschutzstellung grundsätzlich als sinnvoll an, mahnte aber eine Abwägung mit der Erschließung an und schlug März 2011 als Beratungstermin vor.",
+     "seite": 5
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU hielt eine Entscheidung bereits im Januar für zu knapp, bat um mehr Beratungszeit und forderte die vorgestellten Daten für die Fraktionen auf CD."
+     "satz": "Die CDU hielt eine Entscheidung bereits im Januar für zu knapp, bat um mehr Beratungszeit und forderte die vorgestellten Daten für die Fraktionen auf CD.",
+     "seite": 5
     },
     {
      "fraktion": "Bündnis 90/DIE GRÜNEN",
@@ -14179,11 +14471,13 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU stand einer möglichen Unterschutzstellung positiv gegenüber und erkundigte sich nach der Relevanz der Eigentümerfrage sowie dem Schutz der übrigen Biotope."
+     "satz": "Die CDU stand einer möglichen Unterschutzstellung positiv gegenüber und erkundigte sich nach der Relevanz der Eigentümerfrage sowie dem Schutz der übrigen Biotope.",
+     "seite": 6
     },
     {
      "fraktion": "Bündnis 90/DIE GRÜNEN",
-     "satz": "BÜNDNIS 90/DIE GRÜNEN unterstützte die Arbeitsgruppe, bat die Fraktionen um Vorberatung und forderte von der Verwaltung Kartenentwurf, Vorlage und die Einberufung eines Runden Tisches."
+     "satz": "BÜNDNIS 90/DIE GRÜNEN unterstützte die Arbeitsgruppe, bat die Fraktionen um Vorberatung und forderte von der Verwaltung Kartenentwurf, Vorlage und die Einberufung eines Runden Tisches.",
+     "seite": 6
     },
     {
      "fraktion": "Jägerschaft",
@@ -14339,7 +14633,8 @@
     },
     {
      "fraktion": "Bündnis 90/DIE GRÜNEN",
-     "satz": "BÜNDNIS 90/DIE GRÜNEN bat die Verwaltung um Abstimmung künftiger Maßnahmen mit der BIMA, räumte aber fehlende rechtliche Handhabe der Stadt auf dem Privatgrundstück ein."
+     "satz": "BÜNDNIS 90/DIE GRÜNEN bat die Verwaltung um Abstimmung künftiger Maßnahmen mit der BIMA, räumte aber fehlende rechtliche Handhabe der Stadt auf dem Privatgrundstück ein.",
+     "seite": 7
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -14419,7 +14714,8 @@
    "positionen": [
     {
      "fraktion": "Die Linke",
-     "satz": "Fragte, ob Alternativstandorte wie der Fliegerhorst geprüft wurden, und erklärte, mangels Vorrangstandorten im Stadtgebiet seien Alternativen bislang bewusst nicht untersucht worden."
+     "satz": "Fragte, ob Alternativstandorte wie der Fliegerhorst geprüft wurden, und erklärte, mangels Vorrangstandorten im Stadtgebiet seien Alternativen bislang bewusst nicht untersucht worden.",
+     "seite": 5
     },
     {
      "fraktion": "Naturschutzbund",
@@ -14427,11 +14723,13 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Unterstützte einen Windkraftstandort in Oldenburg, schätzte den Antrag der Linken zum Fliegerhorst als möglicher Alternativfläche jedoch als wahrscheinlich nicht umsetzbar ein."
+     "satz": "Unterstützte einen Windkraftstandort in Oldenburg, schätzte den Antrag der Linken zum Fliegerhorst als möglicher Alternativfläche jedoch als wahrscheinlich nicht umsetzbar ein.",
+     "seite": 6
     },
     {
      "fraktion": "Bündnis 90/Die Grünen",
-     "satz": "Schlugen statt einer Einzelfallprüfung eine neue, stadtweite Potenzialanalyse möglicher Vorrangstandorte für Windkraft vor und fragten nach einem Zeitfenster."
+     "satz": "Schlugen statt einer Einzelfallprüfung eine neue, stadtweite Potenzialanalyse möglicher Vorrangstandorte für Windkraft vor und fragten nach einem Zeitfenster.",
+     "seite": 6
     },
     {
      "fraktion": "Verwaltung",
@@ -14439,7 +14737,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Bat um eine objektive Prüfung und beantragte abschließend, eine Stellungnahme der BIMA einzuholen, da der Fliegerhorst möglicherweise noch Entwicklungspotenzial biete."
+     "satz": "Bat um eine objektive Prüfung und beantragte abschließend, eine Stellungnahme der BIMA einzuholen, da der Fliegerhorst möglicherweise noch Entwicklungspotenzial biete.",
+     "seite": 6
     }
    ],
    "ergebnis": "angenommen, einstimmig"
@@ -14657,7 +14956,8 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Sah fehlende Hallenzeiten auch bei Schulen und hielt eine Fliegerhorst-Nutzung für weit entfernt; bat um kurzfristige Deckung und ein mittelfristiges Konzept."
+     "satz": "Sah fehlende Hallenzeiten auch bei Schulen und hielt eine Fliegerhorst-Nutzung für weit entfernt; bat um kurzfristige Deckung und ein mittelfristiges Konzept.",
+     "seite": 5
     },
     {
      "fraktion": "Schülervertreter",
@@ -14717,11 +15017,13 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Schlug skatetaugliche Elemente für den Schlossplatz vor und kritisierte zugleich, dass die Haushaltsmehrheit mit Mitteln für den noch nicht städtischen Fliegerhorst falsche Erwartungen geweckt habe."
+     "satz": "Schlug skatetaugliche Elemente für den Schlossplatz vor und kritisierte zugleich, dass die Haushaltsmehrheit mit Mitteln für den noch nicht städtischen Fliegerhorst falsche Erwartungen geweckt habe.",
+     "seite": 9
     },
     {
      "fraktion": "SPD",
-     "satz": "Hielt die weitere Beratung in den Fachausschüssen für nötig und forderte die Verwaltung auf, den Vorschlag zur Schlossplatzgestaltung in der Planung zu berücksichtigen."
+     "satz": "Hielt die weitere Beratung in den Fachausschüssen für nötig und forderte die Verwaltung auf, den Vorschlag zur Schlossplatzgestaltung in der Planung zu berücksichtigen.",
+     "seite": 9
     }
    ],
    "ergebnis": "beraten, kein Beschluss"
@@ -14747,7 +15049,8 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU missbilligte die im großen Stil vorgenommenen Baumfällungen und das Vorgehen der staatlichen Forstverwaltung."
+     "satz": "Die CDU missbilligte die im großen Stil vorgenommenen Baumfällungen und das Vorgehen der staatlichen Forstverwaltung.",
+     "seite": 4
     },
     {
      "fraktion": "Planungsbüro Hanke",
@@ -14763,11 +15066,13 @@
     },
     {
      "fraktion": "Die Linke.Oldenburg",
-     "satz": "Die Linke.Oldenburg teilte die Kritik der Naturschutzverbände, hielt das Konzept für verfrüht und forderte zunächst eine umfassende Kartierung aller Bereiche."
+     "satz": "Die Linke.Oldenburg teilte die Kritik der Naturschutzverbände, hielt das Konzept für verfrüht und forderte zunächst eine umfassende Kartierung aller Bereiche.",
+     "seite": 4
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD wertete die Vorlage als erstes Konzept statt eines fertigen Gutachtens und plädierte dafür, die planerische Entwicklung gemeinsam fortzusetzen."
+     "satz": "Die SPD wertete die Vorlage als erstes Konzept statt eines fertigen Gutachtens und plädierte dafür, die planerische Entwicklung gemeinsam fortzusetzen.",
+     "seite": 5
     }
    ],
    "ergebnis": "zur Kenntnis genommen"
@@ -14849,11 +15154,13 @@
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD lobte die Milieustudie, verwies auf dort aufgezeigte Schwermetallbelastungen und fragte nach dem Stand der Altlastenuntersuchung sowie zeitlichen Perspektiven."
+     "satz": "Die SPD lobte die Milieustudie, verwies auf dort aufgezeigte Schwermetallbelastungen und fragte nach dem Stand der Altlastenuntersuchung sowie zeitlichen Perspektiven.",
+     "seite": 4
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU bat um Bereitstellung der Studie für die Fraktionen, fragte nach einem Abweichen Wiefelstedes von der gemeinsamen Linie und verwies auf die Kündigung der Pachtverträge zum 28. Februar 2008."
+     "satz": "Die CDU bat um Bereitstellung der Studie für die Fraktionen, fragte nach einem Abweichen Wiefelstedes von der gemeinsamen Linie und verwies auf die Kündigung der Pachtverträge zum 28. Februar 2008.",
+     "seite": 5
     },
     {
      "fraktion": "Naturschutzbund",
@@ -14955,7 +15262,8 @@
    "positionen": [
     {
      "fraktion": "CDU",
-     "satz": "Die CDU wollte mit ihrem Dringlichkeitsantrag vorrangig die Gebäudesubstanz der Sporthalle vor dem Winter sichern, während die Nutzung für Sportvereine zweitrangig sei."
+     "satz": "Die CDU wollte mit ihrem Dringlichkeitsantrag vorrangig die Gebäudesubstanz der Sporthalle vor dem Winter sichern, während die Nutzung für Sportvereine zweitrangig sei.",
+     "seite": 19
     },
     {
      "fraktion": "Verwaltung",
@@ -15019,11 +15327,13 @@
     },
     {
      "fraktion": "CDU",
-     "satz": "Die CDU stand hinter dem Rahmenplan, forderte eine frühzeitige Konkretisierung der Quertrasse sowie eine rasche Anlage des Sees als Regenrückhaltebecken und appellierte an die Verwaltung, das Areal zu sichern."
+     "satz": "Die CDU stand hinter dem Rahmenplan, forderte eine frühzeitige Konkretisierung der Quertrasse sowie eine rasche Anlage des Sees als Regenrückhaltebecken und appellierte an die Verwaltung, das Areal zu sichern.",
+     "seite": 7
     },
     {
      "fraktion": "SPD",
-     "satz": "Die SPD begrüßte den Rahmenplan und die Zusammenarbeit mit den Umlandgemeinden, forderte starke Bürgerbeteiligung und bemängelte, dass Sportvereine die Sportstätten nicht weiter nutzen könnten."
+     "satz": "Die SPD begrüßte den Rahmenplan und die Zusammenarbeit mit den Umlandgemeinden, forderte starke Bürgerbeteiligung und bemängelte, dass Sportvereine die Sportstätten nicht weiter nutzen könnten.",
+     "seite": 7
     },
     {
      "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
@@ -15039,7 +15349,8 @@
     },
     {
      "fraktion": "Die Linke.Oldenburg",
-     "satz": "Die Linke.Oldenburg unterstützte den Rahmenplan und begrüßte die Entwidmung sowie die Chance eines Eigentumserwerbs, kritisierte jedoch, dass bezahlbarer Mietwohnungsbau für Familien zu kurz komme."
+     "satz": "Die Linke.Oldenburg unterstützte den Rahmenplan und begrüßte die Entwidmung sowie die Chance eines Eigentumserwerbs, kritisierte jedoch, dass bezahlbarer Mietwohnungsbau für Familien zu kurz komme.",
+     "seite": 7
     }
    ],
    "ergebnis": "einstimmig beschlossen"
