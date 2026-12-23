@@ -15,6 +15,7 @@ Usage::
     python scripts/backfill_protocols.py                       # 2023-01 → today
     python scripts/backfill_protocols.py --since 2018-01-01 --workers 12
     python scripts/backfill_protocols.py --force               # re-parse everything
+    python scripts/backfill_protocols.py --ksinr 2271 2584     # only these sessions
 """
 from __future__ import annotations
 
@@ -79,16 +80,18 @@ def process_range(
     until: str | None = None,
     force: bool = False,
     workers: int = 8,
+    ksinrs: list[int] | None = None,
 ) -> dict:
     until = until or date.today().isoformat()
     today = date.today().isoformat()
     scraper = CouncilScraper(delay=0.0)
     store = CouncilStore(council_db)
 
-    print("Enumerating sessions…", flush=True)
-    candidates: list[int] = []
+    candidates: list[int] = [k for k in ksinrs or [] if force or not store.has_protocol(k)]
     seen: set[int] = set()
-    for y, m in _months(since, until):
+    if ksinrs is None:
+        print("Enumerating sessions…", flush=True)
+    for y, m in _months(since, until) if ksinrs is None else ():
         for ksinr in scraper.session_ids_for_month(y, m):
             if ksinr in seen:
                 continue
@@ -160,10 +163,12 @@ def main() -> int:
     ap.add_argument("--until", default=date.today().isoformat())
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--ksinr", type=int, nargs="+", help="only these sessions, whatever their date")
     args = ap.parse_args()
 
-    print(f"Backfilling protocols {args.since} … {args.until}")
-    stats = process_range(args.db, args.since, args.until, args.force, args.workers)
+    since = "2000-01-01" if args.ksinr else args.since
+    print(f"Backfilling protocols {args.ksinr or f'{since} … {args.until}'}")
+    stats = process_range(args.db, since, args.until, args.force, args.workers, args.ksinr)
     print(f"\n=== done: {stats['parsed']} parsed, {stats['no_protocol']} without protocol, "
           f"{stats['failed']} failed ===")
     print(f"Tokens: {stats['tokens_in']:,} in + {stats['tokens_out']:,} out → ${stats['cost']:.4f}")

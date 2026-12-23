@@ -12,8 +12,8 @@ Wovon der Wert getragen wird
 des Wichtig-Werts. Ein Fehlgriff ist deshalb nie nur eine falsche Zahl auf
 einer Seite — er hebt einen Beschluss in Ranglisten, in die er nicht gehört.
 
-Zwei Sorten Zahl, die **nicht** der Betrag eines Beschlusses sind
------------------------------------------------------------------
+Drei Sorten Zahl, die **nicht** der Betrag eines Beschlusses sind
+------------------------------------------------------------------
 1. **Stückpreise.** „Jahreskarte 324,00 €", „Spontanessen 3,90 €", „ein
    1 Euro-Tagesticket": Der Beschluss setzt einen *Preis* fest. Sein Volumen
    steht dort gar nicht — wer den Preis als Volumen nimmt, behauptet, die
@@ -26,7 +26,14 @@ Zwei Sorten Zahl, die **nicht** der Betrag eines Beschlusses sind
    Sammelbericht über hundert Kleinbeträge trüge sonst die Schwelle als
    Betrag.
 
-Beide Filter arbeiten am **Fundort**, nicht am ganzen Text: Ein Beschluss darf
+3. **Bilanzsummen** (seit 12/2026). „Der Jahresabschluss … wird mit einer
+   Bilanzsumme von 580.193.969 € festgestellt": Der Rat stellt ein Rechenwerk
+   fest, er gibt nichts aus. Aus den Ranglisten hielt die Abschlüsse schon
+   ``importance.NON_SPENDING_TITLES`` heraus; als „Volumen" am Beschluss stand
+   die Bilanzsumme trotzdem. Erkannt wird das am Titel (303 Zeilen am
+   23.12.2026) — wie bei Preisbeschlüssen, denn dort ist KEINE Zahl ein Volumen.
+
+Die ersten beiden Filter arbeiten am **Fundort**, nicht am ganzen Text: Ein Beschluss darf
 neben einem Stückpreis sehr wohl ein echtes Volumen nennen, und dann soll das
 Volumen gewinnen. Deshalb wird je Fundstelle entschieden und erst danach das
 Maximum gebildet.
@@ -191,6 +198,14 @@ _SAMMELBERICHT_TITEL = re.compile(
     re.IGNORECASE | re.DOTALL)
 
 
+#: Die Feststellung eines Rechenwerks: Jede Zahl darin ist eine Bilanz- oder
+#: Ergebnissumme. Wirtschafts- und Haushaltspläne stehen bewusst nicht hier —
+#: dort beschließt der Rat ein Volumen.
+_RECHENWERK_TITEL = re.compile(
+    r"jahresabschl|lagebericht|eröffnungsbilanz|gesamtabschl|jahresrechnung", re.IGNORECASE)
+_PLAN_TITEL = re.compile(r"wirtschaftsplan|haushaltsplan|haushaltssatzung|nachtrag", re.IGNORECASE)
+
+
 def _to_float(num: str) -> float | None:
     num = num.strip()
     num = num.replace(".", "").replace(",", ".") if "," in num else num.replace(".", "")
@@ -237,14 +252,20 @@ def ist_sammelbericht(title: str | None) -> bool:
     return bool(_SAMMELBERICHT_TITEL.search(title or ""))
 
 
+def ist_rechenwerk(title: str | None) -> bool:
+    """Stellt der Beschluss einen Jahresabschluss oder eine Bilanz fest?"""
+    return bool(_RECHENWERK_TITEL.search(title or "")) and not _PLAN_TITEL.search(title or "")
+
+
 def extract_amounts(text: str, title: str | None = None) -> list[float]:
     """Alle Euro-Beträge des Textes, die ein Beschlussvolumen sein können.
 
     Stückpreise und Schwellenwerte fallen am Fundort heraus (s. Modul-Kopf).
-    ``title`` ist optional und trägt die zwei Entscheidungen, die der Fließtext
-    nicht hergibt: ob der ganze Beschluss über Preise geht, und ob er ein
-    Sammelbericht unterhalb einer Meldeschwelle ist."""
-    if not text or ist_preisbeschluss(title) or ist_sammelbericht(title):
+    ``title`` ist optional und trägt die drei Entscheidungen, die der Fließtext
+    nicht hergibt: ob der ganze Beschluss über Preise geht, ob er ein
+    Sammelbericht unterhalb einer Meldeschwelle ist, und ob er einen
+    Jahresabschluss feststellt."""
+    if not text or ist_preisbeschluss(title) or ist_sammelbericht(title) or ist_rechenwerk(title):
         return []
     out: list[float] = []
     for rx, skaliert in ((_SCALED, True), (_PLAIN, False)):

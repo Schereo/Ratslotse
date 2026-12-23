@@ -36,9 +36,12 @@ def steckbrief(label: str | None, seiten: list[str], text: str) -> dict:
 
 
 def nachladen(store, *, tage_zurueck: int = 7, limit: int = 30, pause: float = 1.0,
-              bis_heute: bool = False) -> dict:
+              bis_heute: bool = False, ksinr: int | None = None) -> dict:
+    """Mit ``ksinr`` nur die Unterlagen dieser Sitzung, gleich welchen Alters
+    (``council/session_refresh.py``)."""
     seit = (date.today() - timedelta(days=tage_zurueck)).isoformat()
-    offen = store.punkt_anlagen_ohne_text(seit, date.today().isoformat() if bis_heute else None)
+    offen = (store.session_documents_without_text(ksinr) if ksinr is not None else
+             store.punkt_anlagen_ohne_text(seit, date.today().isoformat() if bis_heute else None))
     gesehen: set[int] = set()
     geladen = fehler = antraege = 0
     for a in offen:

@@ -105,6 +105,14 @@ class UnterlagenMixin(StoreBasis):
             f"WHERE s.session_date >= ? {grenze}AND aa.raw_text IS NULL AND aa.document_id IS NOT NULL "
             f"AND aa.label != 'Vorlage' ORDER BY s.session_date {folge}", (seit, bis) if bis else (seit,))]
 
+    def session_documents_without_text(self, ksinr: int) -> list[dict]:
+        """The same for one session, whatever its date — for the sessions
+        ``council/session_refresh.py`` reads again."""
+        return [dict(r) for r in self._conn.execute(
+            "SELECT DISTINCT document_id, label, url FROM council_agenda_attachments "
+            "WHERE ksinr = ? AND raw_text IS NULL AND document_id IS NOT NULL AND label != 'Vorlage' "
+            "ORDER BY id", (ksinr,))]
+
     def set_punkt_anlagentext(self, url: str, text: str) -> None:
         """Den Text einer Punkt-Anlage setzen — an jeder Zeile mit dieser URL.
         ``save_session`` übernimmt ihn beim nächsten Abgleich (je URL)."""
