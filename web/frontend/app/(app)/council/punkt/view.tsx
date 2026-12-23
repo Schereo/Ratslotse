@@ -180,7 +180,7 @@ function PunktView({ p }: { p: Punkt }) {
         </p>
       )}
 
-      <header className="mt-3 [overflow-wrap:anywhere]">
+      <header className="print-keep mt-3 [overflow-wrap:anywhere]">
           <p className={KICKER}>{kicker}</p>
           <h1 className="mt-1.5 font-display text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-[32px]" lang="de">
             {titel}
@@ -221,7 +221,9 @@ function PunktView({ p }: { p: Punkt }) {
           <BeteiligungsHinweis b={p.surroundings?.participation ?? null} />
           <div id="notiz" className={cn("scroll-mt-20", current === "note" && "breit:flex-1")}>
             {mitReitern && current && (
-              <ReiterLeiste reiter={tabs} aktiv={current} onChange={choose} label="Zu diesem Punkt" />
+              <div className="print:hidden">
+                <ReiterLeiste reiter={tabs} aktiv={current} onChange={choose} label="Zu diesem Punkt" />
+              </div>
             )}
 
             {panel("overview", (

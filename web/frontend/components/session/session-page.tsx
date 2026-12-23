@@ -239,7 +239,7 @@ function Board({ ctx }: { ctx: Ctx }) {
   const mitlesen = ctx.mitlesen && (phase === "live" || (phase === "before" && data.session_date === localTodayISO(ctx.now)));
 
   return (
-    <header aria-labelledby="sitzung-titel" className="hh-tafel mt-3 rounded-[18px] p-4 [overflow-wrap:anywhere] sm:p-8">
+    <header aria-labelledby="sitzung-titel" className="print-keep hh-tafel mt-3 rounded-[18px] p-4 [overflow-wrap:anywhere] sm:p-8">
       <div className="flex flex-col gap-x-6 gap-y-4 breit:flex-row breit:items-start breit:justify-between">
         <div className="min-w-0">
           <p className={KICKER}>{sessionKicker(data, ctx.now)}</p>

@@ -54,6 +54,8 @@ def fresh_db():
     ("Bebauungsplan S-835 MediTech Oldenburg (MTO) mit örtlichen Bauvorschriften - Satzungbeschluss", ["835"]),
     ("Interessenbekundung für das ehemalige Offizierskasino im Baugebiet Mittelweg/Fliegerhorst "
      "(Bebauungsplan N-777 D)", ["777D"]),
+    # „232 II" was cut to 232 I, the plan next to it.
+    ("Änderung 1 des Bebauungsplanes S-232 II (Musterweg) - Satzungsbeschluss", ["232II ÄND 1", "232II"]),
     ("Haushaltssatzung 2027 der Stadt Oldenburg", []),
 ])
 def test_plannummern_im_titel(titel, erwartet):

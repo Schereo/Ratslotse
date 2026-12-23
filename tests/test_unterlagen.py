@@ -44,6 +44,28 @@ def test_sitzung_zweimal_einlesen_verliert_weder_kennung_noch_text_noch_steckbri
         store.close()
 
 
+def test_questions_of_residents_show_the_subject_never_the_name(tmp_path):
+    """The city sometimes puts the surname into the file label, and a question
+    that quotes a motion was stored as one — with a council group as its sender."""
+    store = CouncilStore(tmp_path / "council.sqlite")
+    try:
+        files = [{"label": "Einwohnerfrage 2 Mustermann", "url": URL.format(2)},
+                 {"label": "Einwohnerfrage 1", "url": URL.format(1)}]
+        session = _sitzung([])
+        session.agenda_items = [AgendaItem(item_number="Ö 5", title="Einwohnerfragestunde", template_number=None,
+                                           kvonr=None, is_public=True, anlagen=files)]
+        store.save_session(session)
+        store.set_punkt_anlagentext(URL.format(1), "Name: Einwohnerfrage 1\nBetreff der Frage: Stadionneubau\n\n"
+                                    "1. Frage: Was hieße der Beschlussantrag der Gruppe „Zukunft Oldenburg“?")
+        store.save_document_profile(1, "motion")
+        expected = ["Einwohnerfrage 1: Stadionneubau", "Einwohnerfrage 2"]
+        docs = store.item_documents(4709, "Ö 5")
+        assert [(d["label"], d["doc_type"], d["applicants"]) for d in docs] == [(x, "other", []) for x in expected]
+        assert [a["label"] for a in store.agenda_items(4709)[0]["anlagen"]] == expected
+    finally:
+        store.close()
+
+
 def test_art_aus_label_und_kopf():
     assert document_types.classify("Änderungsantrag CDU Geschäftsordnung") == "amendment"
     assert document_types.classify("Berichtsantrag FDP") == "report_request"

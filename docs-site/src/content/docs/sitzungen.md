@@ -66,11 +66,18 @@ nächsten Sitzung (gemessen am 12.11.2026). Ferien stecken damit schon im
 Kalender. Steht die nächste Sitzung noch nicht fest, schätzt der Code ihren
 Abstand aus derselben Jahreszeit früherer Jahre.
 
+**Fragen in der Einwohnerfragestunde** heißen auf der Seite nach ihrem Betreff
+(„Einwohnerfrage 3: Lärmschutz am Schlossplatz“). Die Stadt nennt die Dateien
+manchmal nach der Person, die fragt; diesen Namen zeigt die Seite nie
+(`council/citizen_questions.py`). Ohne lesbaren Betreff bleibt „Einwohnerfrage 3“.
+
 ## Die Punkt-Seite
 
 Jeder Tagesordnungspunkt hat eine eigene Seite (`/council/punkt`) mit
 Kurzfassung, Vorgeschichte, Unterlagen und „Frag den Rat“ zu genau diesem
-Punkt. Die Karten der Sitzungsseite führen dorthin.
+Punkt. Die Karten der Sitzungsseite führen dorthin. Beide Seiten lassen sich
+drucken; der Titel trägt dafür die Klasse `print-keep`, weil der Druck sonst
+jede Kopfzeile ausblendet.
 
 Die Lesespalte steht in Reitern: Überblick (Kurzfassung, Dossier, Haushalt,
 Wahlprogramme, Ähnliches), Argumente, Fraktionen, Vorgeschichte, Unterlagen
@@ -172,6 +179,9 @@ Text), gilt die neuere Lesung (`item_dossier_view`).
 Gespeichert wird je Quellenlage eine Zeile in `template_dossiers`
 (Schlüssel: Gegenstand plus Hash der Quellen). Kommt eine Anlage dazu,
 entsteht eine neue Fassung, die alte bleibt als Geschichte stehen.
+„Danach dazugekommen“ nennt, was die gezeigte Fassung nicht kannte: Verglichen
+werden die Dokumente mit ihrer Liste `material`, nicht Daten. Ältere Dossiers
+ohne diese Liste zeigen die Zeile nicht.
 
 Der Cron `scripts/vorlagen_dossiers.py` baut die Dossiers für die Vorlagen von
 drei Tagen zurück bis 21 Tage voraus, mit einer Kostengrenze je Lauf
@@ -194,8 +204,20 @@ Basis, gegen die geändert wird, löst der Code auf, wo er kann:
   ist dann kein Modelltext, und der Wortvergleich zeigt die Änderung Wort für
   Wort („zwei Tage“ wird „eine Woche“).
 - **Beschlussvorschlag.** Ersetzt der Antrag ihn, steht er als Quelle daneben.
-- **Andere Fassung.** Nennt der Antrag eine andere Vorlagennummer als die des
-  Punkts, ist sie die Basis, und das Ergebnis sagt das.
+- **Andere Fassung.** Nennt der Antrag eine andere Fassung derselben Vorlage
+  („26/0351/1“ am Punkt 26/0351/2) oder nennt er eine Nummer selbst als seinen
+  Gegenstand („Änderungsantrag zur Vorlage …“), ist sie die Basis, und das
+  Ergebnis sagt das. Jede andere Nummer im Text ist nur ein Verweis.
+
+Zwei Angaben liest der Code bei jeder Anzeige frisch aus dem Text, ohne Modell:
+
+- **Absender** (`applicants`): der Name der Datei, sonst Briefkopf und
+  Unterschrift. Eine Fraktion, die der Antrag nur erwähnt, ist kein Absender.
+  Bei gemeinsamen Anträgen zählt der ganze Anfang, und eine Ratsgruppe steht
+  für ihre Mitglieder.
+- **Beschlussvorschlag im Wortlaut** (`wording`): von der Überschrift bis zur
+  Zeile „Begründung“, ein Punkt je Zeile. Fehlt eine der beiden Zeilen, gibt es
+  keinen Wortlaut, sondern nur das belegte Zitat und den Link zum PDF.
 
 Jede Aussage des Modells geht durch dieselbe Belegprüfung wie das Dossier.
 Lieber ein leeres Feld als ein falsches Alt-neu-Paar.

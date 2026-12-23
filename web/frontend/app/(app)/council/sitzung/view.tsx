@@ -139,7 +139,7 @@ function SitzungInner({ initial }: { initial?: Initial<SessionDetail> }) {
         </Link>
       )}
 
-      <header aria-labelledby="sitzung-titel" className="mt-3 overflow-hidden rounded-xl border border-border bg-card shadow-sm [overflow-wrap:anywhere]">
+      <header aria-labelledby="sitzung-titel" className="print-keep mt-3 overflow-hidden rounded-xl border border-border bg-card shadow-sm [overflow-wrap:anywhere]">
         <div className="p-4 sm:p-5">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <p className="font-mono text-meta uppercase tracking-[0.06em] text-muted-foreground">Sitzung</p>

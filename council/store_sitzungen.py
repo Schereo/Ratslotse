@@ -1725,10 +1725,13 @@ class SitzungenMixin(StoreBasis):
         # Reihenfolge steht hier fest, damit Web und iOS dieselbe wählen.
         kartentext = {r["item_number"]: r["text"] for r in self._conn.execute(
             "SELECT item_number, text FROM agenda_item_social WHERE ksinr = ?", (ksinr,))}
+        from .course import QUESTION_TIME_RE  # noqa: PLC0415 — Ringschluss
         from .dringlichkeit import ist_dringlichkeitsantrag  # noqa: PLC0415 — Ringschluss
 
         for item in out:
             item["anlagen"] = anl.get(item["item_number"], [])
+            if item["anlagen"] and QUESTION_TIME_RE.search(item["title"] or ""):
+                item["anlagen"] = self._labelled_questions(int(ksinr), item["item_number"], item["anlagen"])
             item["summary"] = zus.get(item["item_number"])
             item["social_text"] = kartentext.get(item["item_number"])
             # Ein abgeleiteter Punkt, kein amtlicher (council/dringlichkeit.py).

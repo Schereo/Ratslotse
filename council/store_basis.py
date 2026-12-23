@@ -101,6 +101,10 @@ class StoreBasis:
             """„89.000 € jährlich" aus dem Dossier (``store_unterlagen``)."""
             ...
 
+        def _labelled_questions(self, ksinr: int, item_number: str, files: list[dict]) -> list[dict]:
+            """The files of a question time, named by subject (``store_unterlagen``)."""
+            ...
+
         def item_documents(self, ksinr: int, item_number: str) -> list[dict]:
             """Die Dokumente eines Punkts über alle Stationen (``store_unterlagen``)."""
             ...

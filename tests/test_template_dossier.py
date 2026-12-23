@@ -99,6 +99,15 @@ def test_ansicht_mit_beleg_seite_und_pdf_sprung(tmp_path):
         # Ein Sitzungsgeld je Kopf und Sitzung ist nicht, was der Punkt kostet („35 € jährlich").
         assert store.dossier_cost_label("26/0796") is None
         assert store.dossier_lines(4709, "Ö 13.2") == ["Was es kostet: Das Sitzungsgeld beträgt 35 Euro je Sitzung. (Vorlage 26/0796, S. 1)"]
+        # „Danach dazugekommen" compares documents, not dates: the session lies
+        # ahead of the reading, and the dossier called its own source new.
+        with store._conn:
+            store._conn.execute("INSERT INTO council_agenda_attachments (ksinr, item_number, label, url, document_id) "
+                                "VALUES (4709, 'Ö 13.2', 'Anlage', 'https://buergerinfo.oldenburg.de/getfile.php?id=7&type=do', 7)")
+        for material, expected in (([315090, 7], []), ([315090], ["Anlage"])):
+            store.save_template_dossier("tn:26/0796", h, status="ok", form="F1", payload={**payload, "material": material},
+                                        model="m", cost_usd=0.001, prompt_version=1)
+            assert store.item_dossier_view(4709, "Ö 13.2")["added_after"] == expected
     finally:
         store.close()
 
