@@ -234,7 +234,7 @@ jobs:
             fi
             # Die Versuche bleiben als Netz für kurze Netzstörungen.
             for versuch in 1 2 3; do
-              if git fetch origin dev; then break; fi
+              if git fetch origin dev && git fetch origin ${{ github.sha }}; then break; fi
               if [ "$versuch" = 3 ]; then
                 echo "Abruf nach drei Versuchen gescheitert." >&2
                 exit 1
