@@ -37,7 +37,7 @@ from council import expense_series as ausgabenreihe_mod
 from council import indicators as kennzahlen_mod
 from council import supplementary_approvals as nachbewilligungen_mod
 from council import donations as spenden_mod
-from council import spielplaetze, steuertabellen
+from council import dissent, spielplaetze, steuertabellen
 from council import trade_tax_statistics as gewst
 from council import assistant as lotti
 from council import self_check
@@ -3386,6 +3386,7 @@ def decision_detail(
         "attendance": attendance,
         "present_parties": sorted((p for p in present if p), key=order_key),
         "ratsinfo_url": _ratsinfo_url(d["ksinr"]),
+        "dissent_side": dissent.dissent_side(d, attendance),
         "sub_votes": [],
         "template_journey": [],
         "similar": store.get_similar(decision_id, limit=5),
@@ -3413,7 +3414,8 @@ def decision_detail(
     # Wichtigkeits-Aufschlüsselung (welche Signale trieben den Score) — erklärt
     # transparent, warum ein Beschluss als wichtig gilt.
     n_ber = len(store.get_beratungen(d["kvonr"])) if d.get("kvonr") else None
-    out["importance_breakdown"] = importance.importance_breakdown(d, n_beratungen=n_ber)
+    out["importance_breakdown"] = importance.importance_breakdown(
+        d, n_beratungen=n_ber, outvoted=dissent.outvoted(d, attendance))
     # RL-U16: gleiche 50/50-Mischung wie beim persistierten Wichtig-Wert —
     # sonst zeigten Liste (DB) und Detail (Live-Heuristik) verschiedene Zahlen.
     # `base_score` (Heuristik) und `impact` bleiben einzeln erhalten, damit die

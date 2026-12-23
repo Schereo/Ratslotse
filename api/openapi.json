@@ -15948,6 +15948,17 @@
             "title": "Deliberation Path",
             "type": "array"
           },
+          "dissent_side": {
+            "enum": [
+              "for",
+              "against"
+            ],
+            "title": "Dissent Side",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "entities": {
             "items": {
               "$ref": "#/components/schemas/DecisionEntity"

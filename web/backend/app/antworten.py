@@ -4766,6 +4766,10 @@ class DecisionDetail(TypedDict):
     terms: NotRequired[list[PageTerm]]
     #: Verweis auf eine kuratierte Themenseite (Schalter ``themenseiten``), sonst ``None``.
     themenakte: NotRequired[ThemenakteLink | None]
+    #: For a rejected motion: which side the counted Gegenstimmen were on —
+    #: ``against`` (the majority) or ``for`` (the outvoted minority). ``None``
+    #: when the minutes leave it open (``council.dissent``).
+    dissent_side: NotRequired[Literal["for", "against"] | None]
 
 
 class QaShare(TypedDict):

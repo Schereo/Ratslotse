@@ -100,6 +100,13 @@ public struct OutcomeBadge: View {
     }
 }
 
+/// "5 dagegen" — on a rejected motion the minutes' own "5 Gegenstimmen":
+/// there they sometimes count the side that wanted it (`council/dissent.py`).
+public func countedVotes(_ count: Int, outcome: String?) -> String {
+    guard outcome == "rejected" else { return "\(count) dagegen" }
+    return count == 1 ? "1 Gegenstimme" : "\(count) Gegenstimmen"
+}
+
 /// „einstimmig" bzw. „mehrheitlich" — gespeichert wird der englische Wert.
 /// Freie Protokoll-Formulierungen („einstimmig bei einer Enthaltung") stehen
 /// so in der Quelle und kommen unverändert durch.
