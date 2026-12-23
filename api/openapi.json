@@ -52306,6 +52306,9 @@
             "title": "Fields",
             "type": "array"
           },
+          "first_word": {
+            "$ref": "#/components/schemas/TrendWord"
+          },
           "first_year": {
             "title": "First Year",
             "type": "integer"
@@ -52370,6 +52373,7 @@
           "rising",
           "falling",
           "suggestions",
+          "first_word",
           "new_words",
           "votes_since",
           "votes",

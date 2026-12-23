@@ -24,6 +24,7 @@ from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
+from functools import lru_cache
 from typing import Any
 
 from council.course import strip_applicant, strip_result
@@ -143,13 +144,15 @@ def is_formal(title: str) -> bool:
     return bool(_FORMAL.search(title.lower()))
 
 
-def topics_of(title: str) -> list[Topic]:
+@lru_cache(maxsize=8192)
+def topics_of(title: str) -> tuple[Topic, ...]:
     """The topics an agenda title belongs to. The budget goes through every
     committee as "Teilhaushalt 09 Amt für Klimaschutz und Mobilität": that is
-    the budget, not climate protection."""
+    the budget, not climate protection. Remembered: sixty patterns for each of
+    6,000 titles are a fifth of a second, and the titles hardly change."""
     low = title.lower()
     budget = low.startswith("haushalt 20")
-    return [t for t in TOPICS if t.pattern.search(low) and (not budget or t.label == "Haushalt")]
+    return tuple(t for t in TOPICS if t.pattern.search(low) and (not budget or t.label == "Haushalt"))
 
 
 def months_back(day: date, months: int) -> date:
