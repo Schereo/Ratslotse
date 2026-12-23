@@ -42883,6 +42883,13 @@
             "title": "Ksinr",
             "type": "integer"
           },
+          "seat_then": {
+            "title": "Seat Then",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "slug": {
             "title": "Slug",
             "type": "string"
@@ -42903,7 +42910,8 @@
           "committee",
           "ksinr",
           "decision_id",
-          "title"
+          "title",
+          "seat_then"
         ],
         "title": "RosterSaying",
         "type": "object"
@@ -42949,13 +42957,6 @@
             "title": "Label",
             "type": "string"
           },
-          "lead": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Lead",
-            "type": "array"
-          },
           "sayings": {
             "items": {
               "$ref": "#/components/schemas/RosterSaying"
@@ -42972,8 +42973,7 @@
           "key",
           "label",
           "sentence",
-          "sayings",
-          "lead"
+          "sayings"
         ],
         "title": "RosterTopic",
         "type": "object"

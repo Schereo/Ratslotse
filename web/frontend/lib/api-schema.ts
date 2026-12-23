@@ -25908,6 +25908,8 @@ export interface components {
             decision_id: number | null;
             /** Ksinr */
             ksinr: number;
+            /** Seat Then */
+            seat_then: string | null;
             /** Slug */
             slug: string;
             /** Text */
@@ -25936,8 +25938,6 @@ export interface components {
             key: string;
             /** Label */
             label: string;
-            /** Lead */
-            lead: string[];
             /** Sayings */
             sayings: components["schemas"]["RosterSaying"][];
             /** Sentence */
@@ -42008,4 +42008,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: eef6711e17dcd3f0bdace65c1a9385f4f9190722b673d7f32cff1dc72e5f252e
+// vertrag-sha256: 978d71605b3b58149e0f16b889034c894f2bcc0e9c729bdb295b31d2cf81ba46

@@ -5639,8 +5639,8 @@ def roster_topic(key: str, _user: dict = Depends(require_active),
     council = _elected(store)
     seated = council["members"] if council and council["term_start"] <= today.isoformat() else []
     sayings = response_cache.cached("council.roster_sayings", [store], lambda: roster_page.sayings(
-        store, [(m["slug"], m["name"]) for m in seated], today))
-    found = roster_page.topic(key, sayings, {m["slug"]: m["list_short"] for m in seated}, today)
+        store, [(m["slug"], m["name"]) for m in seated], roster_page.factions(store, seated), today))
+    found = roster_page.topic(key, sayings, today)
     if found is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Unbekanntes Thema.")
     return found

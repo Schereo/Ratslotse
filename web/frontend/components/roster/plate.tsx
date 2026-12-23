@@ -1,14 +1,14 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type FocusEvent, type MouseEvent, type PointerEvent, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type MouseEvent, type PointerEvent, type RefObject } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PartyDot } from "@/components/parties/seat-arc";
 import { shortCommittee } from "@/lib/committees";
 import { personHref } from "@/lib/routes";
-import type { RosterMember, RosterSaying } from "@/lib/roster";
+import type { RosterMember } from "@/lib/roster";
 import { reportUiEvent } from "@/lib/ui-events";
-import { cn, formatDate } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 /** The card a plate opens: `touch` stays until the next tap and carries the
  *  way to the page, the others follow the pointer or the focus. */
@@ -19,27 +19,54 @@ export type Peek = {
   follows?: boolean;
 };
 
+/** A plate with a quote below it instead of a card: pointing at it lets this
+ *  person speak. */
+export type Voice = {
+  /** This person's quote is the one to read. */
+  speaks: boolean;
+  /** Nobody else to choose: then nothing has to stand out. */
+  alone: boolean;
+  onSpeak: () => void;
+  /** Id of the quote, for those who hear the page. */
+  quote: string;
+};
+/** So long the mouse has to stay: on its way to the link in the quote it
+ *  crosses other plates. */
+const INTENT = 90;
+
 /** A name plate as it stands on the desks of the council chamber: a folded
  *  card with a foot. The mouse sees who it is by pointing at it and goes to the
  *  page with a click; a finger opens the card first. */
-export function Plate({ m, chair, quiet, peek, onPeek, onPick, className }: {
+export function Plate({ m, chair, quiet, peek, onPeek, voice }: {
   m: RosterMember;
   chair?: boolean;
   /** Not in the group in question: flat, without a foot. */
   quiet?: boolean;
   peek: Peek | null;
   onPeek: (p: Peek | null) => void;
-  /** Instead of going to the page. */
-  onPick?: () => void;
-  className?: string;
+  voice?: Voice;
 }) {
   const pointer = useRef("");
-  const open = peek?.slug === m.slug;
+  const intent = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(intent.current), []);
+  const open = voice ? voice.speaks : peek?.slug === m.slug;
   const handlers = {
-    onPointerEnter: (e: PointerEvent) => { if (e.pointerType === "mouse") onPeek({ slug: m.slug, by: "mouse" }); },
-    onPointerLeave: (e: PointerEvent) => { if (e.pointerType === "mouse") onPeek(null); },
+    onPointerEnter: (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      if (voice) intent.current = setTimeout(voice.onSpeak, INTENT);
+      else onPeek({ slug: m.slug, by: "mouse" });
+    },
+    onPointerLeave: (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      if (voice) clearTimeout(intent.current);
+      else onPeek(null);
+    },
     onPointerDown: (e: PointerEvent) => { pointer.current = e.pointerType; },
-    onFocus: (e: FocusEvent) => { if (e.target.matches(":focus-visible")) onPeek({ slug: m.slug, by: "key" }); },
+    onFocus: (e: FocusEvent) => {
+      if (!e.target.matches(":focus-visible")) return;
+      if (voice) voice.onSpeak();
+      else onPeek({ slug: m.slug, by: "key" });
+    },
     onBlur: () => { if (peek?.by === "key") onPeek(null); },
   };
   const look = cn(
@@ -48,34 +75,23 @@ export function Plate({ m, chair, quiet, peek, onPeek, onPick, className }: {
     quiet
       ? "border-dashed border-border bg-transparent text-muted-foreground"
       : "border-border border-b-[3px] border-b-[color:color-mix(in_srgb,hsl(var(--border))_84%,hsl(var(--muted-foreground)))] bg-card text-foreground",
-    open && "-translate-y-1 border-primary",
-    className,
+    open && !voice?.alone && "-translate-y-1 border-primary",
   );
-  const inside = (
-    <>
-      <PartyDot color={m.color} colorDark={m.color_dark} />
-      {m.plate}
-      {chair && <span className="rounded-sm bg-primary px-1 py-0.5 text-[11px] font-semibold leading-none text-primary-foreground">Vorsitz</span>}
-    </>
-  );
-  const name = `${m.name}, ${m.faction}${chair ? ", Vorsitz" : ""}`;
-  if (onPick) {
-    return (
-      <button type="button" data-flip={m.slug} aria-label={`${name}: Beitrag zeigen`} className={look} {...handlers}
-        onClick={() => { onPeek(null); onPick(); }}>{inside}</button>
-    );
-  }
   const go = (e: MouseEvent) => {
     if (pointer.current !== "" && pointer.current !== "mouse" && !open) {
       e.preventDefault();
-      onPeek({ slug: m.slug, by: "touch" });
+      if (voice) voice.onSpeak();
+      else onPeek({ slug: m.slug, by: "touch" });
       return;
     }
     reportUiEvent("roster_person_opened");
   };
   return (
-    <Link href={personHref(m.slug)} prefetch={false} data-flip={m.slug} aria-label={name} className={look} {...handlers} onClick={go}>
-      {inside}
+    <Link href={personHref(m.slug)} prefetch={false} data-flip={m.slug} aria-label={`${m.name}, ${m.faction}${chair ? ", Vorsitz" : ""}`}
+      aria-describedby={voice?.quote} className={look} {...handlers} onClick={go}>
+      <PartyDot color={m.color} colorDark={m.color_dark} />
+      {m.plate}
+      {chair && <span className="rounded-sm bg-primary px-1 py-0.5 text-[11px] font-semibold leading-none text-primary-foreground">Vorsitz</span>}
     </Link>
   );
 }
@@ -119,14 +135,12 @@ function Facts({ m }: { m: RosterMember }) {
   );
 }
 
-/** Who stands behind the plate — or, with a topic, what they last said. It
- *  hangs over the plate and never leaves the page. Every plate has its own card
+/** Who stands behind the plate. It hangs over it and never leaves the page. Every plate has its own card
  *  (`key`) that grows out of it: one card for all would fly across the page. */
-export function PeekCard({ root, peek, m, saying }: {
+export function PeekCard({ root, peek, m }: {
   root: RefObject<HTMLDivElement | null>;
   peek: Peek;
   m: RosterMember;
-  saying?: RosterSaying;
 }) {
   const card = useRef<HTMLDivElement>(null);
   const touch = peek.by === "touch";
@@ -153,7 +167,7 @@ export function PeekCard({ root, peek, m, saying }: {
       // The edge of the plate, also where the card has moved in from the side.
       origin: `${middle - left}px ${above ? height + GAP : -GAP_BELOW}px`,
     });
-  }, [root, m.slug, saying, touch]);
+  }, [root, m.slug, touch]);
   return (
     <div ref={card} data-peek aria-hidden={!touch}
       style={{ width: `min(${WIDTH}px, 100%)`, left: at?.left ?? 0, top: at?.top ?? 0, visibility: at ? "visible" : "hidden", transformOrigin: at?.origin }}
@@ -163,12 +177,7 @@ export function PeekCard({ root, peek, m, saying }: {
       <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-muted-foreground">
         <PartyDot color={m.color} colorDark={m.color_dark} />{m.faction}
       </p>
-      {saying ? (
-        <>
-          <p className="mt-2 line-clamp-5 text-sm italic leading-snug text-popover-foreground">{saying.text}</p>
-          <p className="mt-1 text-meta text-muted-foreground">{shortCommittee(saying.committee)}, {formatDate(saying.date)}</p>
-        </>
-      ) : <Facts m={m} />}
+      <Facts m={m} />
       {touch && (
         <Link href={personHref(m.slug)} prefetch={false} onClick={() => reportUiEvent("roster_person_opened")}
           className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary">

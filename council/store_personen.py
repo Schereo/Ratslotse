@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import re
 import sqlite3
+from collections.abc import Iterable
 from datetime import date, datetime, timedelta
 from functools import lru_cache
 from typing import Any, NamedTuple
@@ -191,6 +192,15 @@ class PersonenMixin(StoreBasis):
                     + r"\s+".join(re.escape(w) for w in name.split()) + r"\b", text)
                 if m:
                     out[name] = (m[1], " ".join(m[2].split()) if m[2] else None)
+        return out
+
+    def attendance_of(self, ksinrs: Iterable[int]) -> dict[int, list[dict]]:
+        """Who sat for which party in these sessions: ``{ksinr: [{name, party}]}``."""
+        wanted = sorted(set(ksinrs))
+        out: dict[int, list[dict]] = {k: [] for k in wanted}
+        for r in self._conn.execute(
+                f"SELECT ksinr, name, party FROM council_attendance WHERE ksinr IN ({','.join('?' * len(wanted))})", wanted):
+            out[r["ksinr"]].append({"name": r["name"], "party": r["party"]})
         return out
 
     def get_attendance(self, ksinr: int) -> list[dict]:
