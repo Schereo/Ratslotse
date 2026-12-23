@@ -36,12 +36,12 @@ import { isLiveNow, isStadtrat, liveItemKeys, liveSpeakerText, liveStateFresh, L
 import { reportBadgeEvent } from "@/components/badges";
 import { ChipPopover, DateRangeChip } from "@/components/filter-chips";
 import { SitzungspauseBanner } from "@/components/sitzungspause-banner";
-import { AnalyseReiter, ANALYSE_FRAGEN, analysisSub } from "@/components/analyse-reiter";
+import { AnalysisTab } from "@/components/council-analysis";
 import { FrageChips, frageLink } from "@/components/frage-chips";
 import { chipMerken } from "@/lib/chip-frage";
 import { highlightQueryFor, isQuestion } from "@/lib/frage-erkennung";
 import { useFeature } from "@/lib/features";
-import { ChartSkeleton, TableSkeleton } from "@/components/ui/skeleton";
+import { TableSkeleton } from "@/components/ui/skeleton";
 import { cn, relativerTag, wochentagKurz } from "@/lib/utils";
 import { useHeute } from "@/lib/use-heute";
 import { usePrefetchRoute } from "@/lib/route-prefetch";
@@ -56,34 +56,13 @@ import {
   useTopsAusLink,
 } from "@/components/tagesordnung";
 
-/* Analyse und Themen kommen erst, wenn ihr Reiter offen ist. Statisch
-   eingebunden lud und parste die Suche — der Standard-Reiter — den Code aller
-   Reiter mit (11/2026: rund 17 KB gzip). Solange der Code lädt, steht schon
-   da, was der Reiter selbst zuerst zeigt: Reiterleiste samt Fragen bzw. das
-   Listen-Skeleton. */
-const AnalysisTab = dynamic(
-  () => import("@/components/council-analysis").then((m) => m.AnalysisTab),
-  { loading: () => <AnalyseReiterPlatzhalter /> },
-);
+/* Themen kommt erst, wenn der Reiter offen ist: Statisch eingebunden lud und
+   parste die Suche — der Standard-Reiter — den Code aller Reiter mit (11/2026:
+   rund 17 KB gzip). Die Analyse teilt sich selbst auf (council-analysis.tsx). */
 const EntitiesTab = dynamic(
   () => import("@/components/council-entities").then((m) => m.EntitiesTab),
   { loading: () => <div className="mt-4"><TableSkeleton rows={8} cols={3} /></div> },
 );
-
-function AnalyseReiterPlatzhalter() {
-  const sub = analysisSub(useSearchParams().get("sub"));
-  return (
-    // Derselbe Aufbau wie `AnalysisTab` — sonst spränge der Inhalt, wenn der
-    // Code des Reiters da ist.
-    <div className="mt-4">
-      <AnalyseReiter aktiv={sub} className="mb-4" />
-      <div className="space-y-4">
-        <FrageChips fragen={ANALYSE_FRAGEN[sub]} />
-        <ChartSkeleton />
-      </div>
-    </div>
-  );
-}
 
 type Scope = "all" | "upcoming" | "recent";
 type Tab = "sessions" | "decisions" | "themen" | "analysis";
@@ -1789,14 +1768,13 @@ function FragenBruecke() {
 
 // Navigation between these views now lives in the left sidebar (Ratsinfo section),
 // so the page only needs a per-view title/description instead of an in-page tab bar.
-const TAB_META: Record<Tab, { title: string; description: string }> = {
+const TAB_META: Record<Exclude<Tab, "analysis">, { title: string; description: string }> = {
   decisions: { title: "Suche", description: "Beschlüsse und Berichte des Stadtrats durchsuchen — nach Stichwort, Ausschuss, Ergebnis und Zeitraum." },
   sessions: { title: "Sitzungen", description: "Sitzungen und Tagesordnungen von Rat und Ausschüssen." },
   // Bis 10/2026 „Themen" — genau wie „Meine Themen" (Tab-Leiste: „Themen"),
   // aber etwas anderes: Hier stehen die Orte, Projekte und Organisationen,
   // die in Beschlüssen vorkommen (gemessen: 527 / 241 / 232).
   themen: { title: "Orte, Projekte & Organisationen", description: "Was den Rat beschäftigt — als Liste; verortet liegt es auf der Stadtkarte unter „Mein Viertel“." },
-  analysis: { title: "Analyse", description: "Trends, Parteien, Personen und Ziele im Überblick." },
 };
 
 function CouncilInner() {
@@ -1811,8 +1789,6 @@ function CouncilInner() {
     : param === "sessions" || param === "themen" || param === "analysis" ? param
     : "decisions";
   const [committees, setCommittees] = useState<string[]>([]);
-  // „Pläne der Stadt“ statt „Ziele“ (Schalter `plaene`, docs/plan-ziele-plaene.md).
-  const plaene = useFeature("plaene");
 
   // Keep old links working by redirecting them to their new home. Seit dem
   // Split (12.08.) gilt das vor allem für den früheren Fragen-Modus: Links
@@ -1834,12 +1810,13 @@ function CouncilInner() {
     api.get<{ committees: string[] }>("/council/committees").then((d) => setCommittees(d.committees)).catch(() => {});
   }, []);
 
-  const meta = TAB_META[tab];
   // Während der Umleitung nichts rendern: Die Suche synchronisiert ihre
   // Filter in die URL und überschrieb sonst den Alt-Link, BEVOR der
   // Redirect lief — q und share (Composer-Vorbefüllung, geteilte Antwort)
   // gingen dabei verloren (im Browser gemessen, nicht geraten).
   if (umleitungZuFragen) return null;
+  if (tab === "analysis") return <AnalysisTab />;
+  const meta = TAB_META[tab];
   return (
     <div>
       {/* Design 9a: Die mobile Ansichtsleiste (28a/S3) ist wieder weg — ihre
@@ -1848,13 +1825,12 @@ function CouncilInner() {
           Suchen/Fragen) waren der Kern von Tims Mobil-Befund. */}
       <PageHeader
         title={meta.title}
-        description={tab === "analysis" && plaene ? meta.description.replace("Ziele", "Pläne") : meta.description}
+        description={meta.description}
         action={tab === "decisions" ? <FragenBruecke /> : undefined}
       />
       {tab === "decisions" ? <DecisionsTab committees={committees} />
         : tab === "sessions" ? <SessionsTab committees={committees} />
-        : tab === "themen" ? <EntitiesTab />
-        : <AnalysisTab />}
+        : <EntitiesTab />}
     </div>
   );
 }

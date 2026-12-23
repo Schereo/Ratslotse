@@ -29746,6 +29746,7 @@ export interface components {
             falling: components["schemas"]["TrendTopic"][];
             /** Fields */
             fields: components["schemas"]["TrendField"][];
+            first_word: components["schemas"]["TrendWord"];
             /** First Year */
             first_year: number;
             /** Last Year */
@@ -41857,4 +41858,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: ef5870cba4b1213966df62cdb2eabf450afabcd0271f0f92c255818f834d17d2
+// vertrag-sha256: 83adc5bb4031e969115a64248f323a1be3b4dbcedaacfafd8d8b9c385db481df

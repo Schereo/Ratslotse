@@ -238,6 +238,7 @@ def build(store: CouncilStore, today: date | None = None) -> TrendsOverview:
         "rising": rising,
         "falling": falling,
         "suggestions": [{"word": w, "field": field_of(w)} for w in SUGGESTIONS],
+        "first_word": word_history(store, cast(Word, parse_word(SUGGESTIONS[0])), today),
         "new_words": _new_words(store),
         "votes_since": PREVIOUS_BEGIN,
         "votes": sum(s["votes"] for s in shares),

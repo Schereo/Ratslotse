@@ -9,13 +9,13 @@ import { decisionHref, themaHref } from "@/lib/routes";
 import { useImBild } from "@/lib/use-im-bild";
 import { cn, formatDate } from "@/lib/utils";
 import { fieldColour } from "./field-icon";
+import { Head, SUBJECT_ROW as ROW } from "./frame";
 import { ReadCard, useReading, type Read } from "./reading";
 import type { Overview } from "./view";
 
 type Subject = Overview["subjects"][number];
 type Edge = { x: number; from: number; to: number };
 
-const ROW = "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 @2xl:grid-cols-[11rem_minmax(0,1fr)_4.5rem]";
 /** How long the twenty years take to pass; all rows at the same pace. */
 const PASS = { "--vorhang": "1600ms" } as CSSProperties;
 /** Below this many a year the band does not fill its row: once or twice a year
@@ -120,10 +120,7 @@ export function Subjects({ data }: { data: Overview }) {
   const field = over !== undefined ? over : kept;
   return (
     <Card className="p-4 sm:p-6">
-      <h3 className="font-display text-base font-semibold text-foreground">Was immer wiederkommt</h3>
-      <p className="mt-0.5 text-sm text-muted-foreground">
-        Orte und Projekte, zu denen fast jedes Jahr etwas beschlossen oder berichtet wurde. Wo das Band am breitesten ist, ging es am häufigsten darum.
-      </p>
+      <Head of="subjects" />
       <div role="group" aria-label="Themenfeld hervorheben" className="-mx-2 mt-2 flex flex-wrap" onPointerLeave={() => setOver(undefined)}>
         {named.map((f) => (
           <button key={f ?? ""} type="button" aria-pressed={kept === f} onClick={() => { setKept(kept === f ? undefined : f); setOver(undefined); }}
