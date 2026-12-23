@@ -519,8 +519,34 @@ class WortbeitraegeMixin(StoreBasis):
             [f"%{v}%" for v in varianten] + [limit]).fetchall()
         return [dict(r) for r in rows]
 
-    def speeches_of_person(self, name: str) -> list[dict]:
+    def speeches_since(self, since: str) -> list[dict]:
+        """Every speech from ``since`` (ISO date) on, whoever held it — the
+        rows ``speeches_of_person(among=…)`` picks from. Without the questions
+        of residents."""
+        rows = self._conn.execute(
+            # CROSS JOIN: the few hundred sessions first, then their speeches.
+            "SELECT w.id, w.ksinr, w.page, w.speaker, w.party, w.kind, w.top, w.text, "
+            "       cs.committee, cs.session_date "
+            "FROM council_sessions cs CROSS JOIN council_speeches w ON w.ksinr = cs.ksinr "
+            "WHERE cs.session_date >= ? AND w.kind != 'citizen_question'", (since,)).fetchall()
+        return [dict(r) for r in rows]
+
+    def items_of(self, speeches: list[dict]) -> list[dict]:
+        """For each speech the item it belongs to: ``title`` and
+        ``decision_id`` (``None`` while there is no decision)."""
+        found = self._items_at(speeches)
+        out: list[dict] = []
+        for w in speeches:
+            item = found.get((w["ksinr"], top_nummer(w["top"]))) or {}
+            out.append({"decision_id": item.get("decision_id"), "title": speech_title(w["top"], item.get("title"))})
+        return out
+
+    def speeches_of_person(self, name: str, among: list[dict] | None = None) -> list[dict]:
         """ALLE Wortbeiträge genau dieser Person, neueste zuerst.
+
+        ``among``: pick from these rows (:meth:`speeches_since`) instead of
+        searching the whole table. Whoever asks for the whole council saves 52
+        searches through 109,000 speeches (4 s).
 
         Über alle Namensformen (s. :data:`council.namensformen.GRUPPEN`). Die
         Personen-Seite blättert darin; die KI-Frage wählt daraus die zur Frage
@@ -565,7 +591,8 @@ class WortbeitraegeMixin(StoreBasis):
             # Ein paar Dutzend Schreibweisen auf Tausende Beiträge: je
             # Schreibweise einmal vergleichen.
             arten: dict[str, set[str | None]] = {}
-            for w in self.wortbeitraege_von_sprecher(nachname, limit=5000):
+            rows = self.wortbeitraege_von_sprecher(nachname, limit=5000) if among is None else among
+            for w in rows:
                 if w["kind"] == "citizen_question":
                     continue
                 speaker = w.get("speaker") or ""
@@ -616,14 +643,10 @@ class WortbeitraegeMixin(StoreBasis):
         zaehler = Counter(w["committee"] for w in meine if w.get("committee"))
         gefiltert = [w for w in meine if not committee or w.get("committee") == committee]
         page = gefiltert[max(0, offset): max(0, offset) + max(1, min(limit, 100))]
-        punkte = self._items_at(page)
-        items = []
-        for w in page:
-            punkt = punkte.get((w["ksinr"], top_nummer(w["top"]))) or {}
-            items.append({"kind": w["kind"], "agenda_item": w["top"], "text": w["text"],
-                          "committee": w["committee"], "session_date": w["session_date"],
-                          "ksinr": w["ksinr"], "decision_id": punkt.get("decision_id"),
-                          "title": speech_title(w["top"], punkt.get("title"))})
+        items = [{"kind": w["kind"], "agenda_item": w["top"], "text": w["text"],
+                  "committee": w["committee"], "session_date": w["session_date"],
+                  "ksinr": w["ksinr"], **item}
+                 for w, item in zip(page, self.items_of(page))]
         return {
             "items": items,
             "total": len(gefiltert),

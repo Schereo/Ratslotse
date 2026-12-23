@@ -63,7 +63,7 @@ from kern.traffic import is_automated
 
 from .. import deepresearch, response_cache
 from ..config import get_settings
-from ..antworten import (CommitteeProfile, PersonContacts, PersonStatementAnswer, SitemapPeople, DecisionFeed, FeedDecision, MemberDirectory, DirectoryPerson, DirectoryOfficial, ArchiveIndex, ArchiveSessions, PublicSearch, PublicSearchDecision, PublicSearchTopic, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, FactionOverview, PreviousMotions, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
+from ..antworten import (CommitteeProfile, PersonContacts, PersonStatementAnswer, SitemapPeople, DecisionFeed, FeedDecision, MemberDirectory, DirectoryPerson, DirectoryOfficial, ArchiveIndex, ArchiveSessions, PublicSearch, PublicSearchDecision, PublicSearchTopic, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, FactionOverview, PreviousMotions, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, Roster, RosterTopic, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
                          BudgetBalanceSheet, BudgetComparison, BudgetDataState, BudgetDebt, BudgetLiquidity, BudgetLoans,
                          BudgetDispute, BudgetDocuments, BudgetExecution, BudgetGrants, GrantRow, GrantTotal, BudgetGrantsReceived, BudgetFederalComparison, BudgetDebtComparison, CityDebt, CityDebtYear, FederalCity, FederalGroup, FederalIndicator, FederalStats, FederalYear, GrantReceivedList, GrantReceivedRow, GrantReceivedTotal, GrantTemplate, BudgetSourceStats, Provenance,
                          BudgetNote, BudgetNotes, BudgetPrefaceFigures, PrefaceFigure, PrefacePlan, BudgetMeasure, BudgetMeasureReport, BudgetMeasures,
@@ -98,7 +98,7 @@ from ..antworten import (CommitteeProfile, PersonContacts, PersonStatementAnswer
 from ..clients import client_kind
 from ..election import answer_context as election_answer
 from ..election import elected as elected_mod
-from .. import committee_page, faction_overview, fehlersammler, person_preview, trends_page
+from .. import committee_page, faction_overview, fehlersammler, person_preview, roster_page, trends_page
 from ..deps import (get_cities_store, get_council_store, get_store, kein_fremder_aufruf,
                     optional_user, require_active)
 from ..ratelimit import (
@@ -5604,6 +5604,33 @@ def member_directory(response: Response,
     response.headers["Cache-Control"] = "public, max-age=21600"
     return response_cache.cached("council.member_directory", [store],
                                  lambda: _member_directory(store))
+
+
+@router.get("/roster", response_model=Roster)
+def roster(request: Request, user: dict = Depends(require_active),
+           store: CouncilStore = Depends(get_council_store),
+           ratslotse: Store = Depends(get_store)) -> Response:
+    """Today's council as name plates to regroup, and everybody else with a
+    page (``app/roster_page.py``). Behind the sign-in like ``/members``: the
+    list also names advisory committee members."""
+    ratslotse.record_activity(user["id"], "roster", client_kind(request))
+    return response_cache.cached_json("council.roster", [store], Roster, lambda: roster_page.build(
+        store, _elected(store), _member_directory(store), _list_members(store), date.today()))
+
+
+@router.get("/roster/topic/{key}")
+def roster_topic(key: str, _user: dict = Depends(require_active),
+                 store: CouncilStore = Depends(get_council_store)) -> RosterTopic:
+    """Who of today's council last said what about a topic, per the minutes."""
+    today = date.today()
+    council = _elected(store)
+    seated = council["members"] if council and council["term_start"] <= today.isoformat() else []
+    sayings = response_cache.cached("council.roster_sayings", [store], lambda: roster_page.sayings(
+        store, [(m["slug"], m["name"]) for m in seated], today))
+    found = roster_page.topic(key, sayings, {m["slug"]: m["list_short"] for m in seated}, today)
+    if found is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Unbekanntes Thema.")
+    return found
 
 
 def _years(first: object, last: object) -> str | None:

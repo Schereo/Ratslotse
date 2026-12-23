@@ -7789,6 +7789,115 @@ class MemberDirectory(TypedDict):
     administration: list[DirectoryOfficial]
 
 
+class RosterSeat(TypedDict):
+    """One committee of a council member, for the card on the name plate."""
+    committee: str
+    office: Literal["chair", "deputy"] | None
+    #: ``False``: sits there without a vote (a faction too small for a seat).
+    votes: bool
+
+
+class RosterMember(TypedDict):
+    """One of today's council members (``app/roster_page.py``)."""
+    slug: str
+    name: str
+    #: What stands on the plate: the surname, with an initial where two share it.
+    plate: str
+    #: The faction or group as the committee pages name it, with its colour.
+    faction: str
+    color: str
+    color_dark: str
+    #: The list the person was elected on.
+    list: str
+    occupation: str | None
+    born: int | None
+    area: int
+    area_roman: str
+    area_name: str
+    #: First year in the council.
+    since: int
+    #: "2001–2006, 2011–2013, seit 2025".
+    years: str
+    seats: list[RosterSeat]
+
+
+class RosterGroup(TypedDict):
+    """One row of plates."""
+    key: str
+    label: str
+    note: str | None
+    slugs: list[str]
+    #: Constituencies: the districts in it (ids of the place catalogue), so
+    #: that the page can put the reader's own first.
+    place_ids: list[str]
+
+
+class RosterView(TypedDict):
+    """One arrangement of all plates, with one computed sentence."""
+    key: Literal["since", "faction", "born", "area"]
+    sentence: str
+    groups: list[RosterGroup]
+
+
+class RosterCommittee(TypedDict):
+    name: str
+    sentence: str
+    voting: list[str]
+    advisory: list[str]
+    #: ``None`` also when somebody without a council seat (the mayor) chairs it.
+    chair: str | None
+
+
+class RosterTopicName(TypedDict):
+    key: str
+    label: str
+
+
+class RosterOther(TypedDict):
+    """Somebody with a page but without a seat in today's council."""
+    slug: str
+    name: str
+    kind: Literal["former", "advisory", "administration"]
+    #: "SPD · 2006–2021", the sending organisation, or the office.
+    note: str | None
+    #: Every spelling on record, for the search.
+    forms: list[str]
+
+
+class Roster(TypedDict):
+    """The page "Personen" (``GET /api/council/roster``). ``members``,
+    ``views``, ``committees`` and ``topics`` are empty as long as no elected
+    council is in office."""
+    term_start: str | None
+    members: list[RosterMember]
+    views: list[RosterView]
+    committees: list[RosterCommittee]
+    topics: list[RosterTopicName]
+    others: list[RosterOther]
+
+
+class RosterSaying(TypedDict):
+    """The latest sentence of one member about a topic, as the minutes
+    paraphrase it."""
+    slug: str
+    text: str
+    date: str
+    committee: str
+    ksinr: int
+    decision_id: int | None
+    title: str
+
+
+class RosterTopic(TypedDict):
+    key: str
+    label: str
+    sentence: str
+    #: One per member, newest first.
+    sayings: list[RosterSaying]
+    #: Whose stand there first: the newest, but only one per list.
+    lead: list[str]
+
+
 class CouncilYears(TypedDict):
     """An unbroken time in the council; ``last`` is ``None`` for whoever sat
     there until the elected council took over."""

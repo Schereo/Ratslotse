@@ -9,13 +9,8 @@
  * (Wahlergebnis + Kandidatenregister, `app/election/elected.py`).
  *
  * Die Personen-Seite (`app/(app)/council/person/view.tsx`) nimmt von hier
- * den Abruf und die abweichende Zugehörigkeit; `NeuerRatTeaser` ist der
- * Einstieg über dem Personenverzeichnis.
+ * den Abruf und die abweichende Zugehörigkeit.
  */
-import Link from "next/link";
-import { ChevronRight, Vote } from "lucide-react";
-
-import { Card } from "@/components/ui";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { featureAktiv, useAppConfig } from "@/lib/features";
@@ -98,30 +93,6 @@ export function AbweichendeZugehoerigkeit({ a, mitQuelle = true }: { a: NonNulla
         </>
       )}.
     </>
-  );
-}
-
-/** Der Einstieg über dem Personenverzeichnis. */
-export function NeuerRatTeaser() {
-  const { an, data } = useGewaehlt<GewaehlterRat>();
-  if (!an || !data) return null;
-  const neu = data.members.filter((m) => m.council_status === "new").length;
-  return (
-    <Link href={NEUER_RAT_HREF} className="block">
-      <Card className="card-interactive flex items-center gap-3 p-4">
-        <Vote className="h-5 w-5 shrink-0 text-primary" aria-hidden />
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-foreground">
-            Der neue Rat ab {langesDatum(data.term_start)}
-          </p>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {data.members.length} Gewählte, davon {neu} neu im Rat
-            {data.status === "vorlaeufig" && " · vorläufiges Ergebnis"}
-          </p>
-        </div>
-        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-      </Card>
-    </Link>
   );
 }
 

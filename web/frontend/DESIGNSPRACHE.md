@@ -1161,6 +1161,21 @@ iOS-Schrift.
   Bühne. Ausnahmen: das Labor (Werkzeug, keine Lektüre) und der
   Bereichs-Steckbrief (trägt seit 24.08. die Anzeigetafel).
 
+- **Personen-Übersicht** (`/council?tab=analysis&sub=personen`,
+  `components/roster/`, seit 12/2026). Der Rat als Namensschilder, wie sie im
+  Ratssaal auf den Tischen stehen: Karte mit Fuß, Punkt in Parteifarbe,
+  Nachname.
+  - **Es sind immer dieselben 52 Schilder.** Jede Frage (seit wann, wo gewählt,
+    welcher Ausschuss, wer redet worüber) ist eine neue Ordnung; die Schilder
+    gleiten an ihren Platz (`useFlip`, Bühnentakt). Nie eines ausblenden: Wer
+    nicht dazugehört, steht unter „Übrige“ flach mit gestrichelter Kontur.
+  - **Keine Rangfolge von Menschen**: keine Zahl der Wortbeiträge, keine
+    Anwesenheit.
+  - **Karte am Schild**: Die Maus sieht sie beim Zeigen und geht mit dem Klick
+    zur Seite, der Finger öffnet sie zuerst und findet den Weg darin.
+  - **Zitate** aus Protokollen sind kursiv und ohne Anführungszeichen, sie sind
+    Zusammenfassungen. Oben steht je Partei höchstens eine Stimme, sonst kommt
+    bei einem Streitthema nur eine Seite zu Wort.
 - **Personen-Seite** (`/council/person`, `components/person/`, seit 12/2026).
   Oft der erste Eindruck von Ratslotse: Wer einen Namen sucht, landet hier.
   - **Bühne** auf `.hh-tafel`: Name, Liste, ein bis zwei Sätze. Rechts der Sitz
