@@ -38,12 +38,22 @@ SUBJECT_MAX = 120
 _LABEL_RE = re.compile(r"^Einwohnerfrage(?: \d{1,2})?(?::|$)")
 #: Where the form's head ends: „1. Frage:".
 _FIRST_QUESTION_RE = re.compile(r"^[ \t]*(?:\d{1,2}\.[ \t]*)?Frage[ \t]*:", re.IGNORECASE | re.MULTILINE)
-_CLOSING_RE = re.compile(r"^.*(?:\bfreundliche[nr]? Gr(?:ü|ue)(?:ß|ss)|\bHochachtungsvoll\b)[\s\S]*\Z",
-                         re.IGNORECASE | re.MULTILINE)
+_CLOSING_RE = re.compile(r"^.*(?:\b(?:freundliche|beste|viele|herzliche|liebe|schöne)[mnrs]?\s+Gr(?:u|ü|ue)(?:ß|ss)|"
+                         r"\bHochachtungsvoll\b|\bMfG\b)[\s\S]*\Z", re.IGNORECASE | re.MULTILINE)
 
 
 def _words(text: str) -> set[str]:
     return {w.casefold() for w in re.findall(r"[^\W\d_]{3,}", text)}
+
+
+def _names(lines: list[str]) -> set[str]:
+    """The words of the name on the form, where the city left it."""
+    names: set[str] = set()
+    for i, field in enumerate(lines):
+        n = _NAME_LINE_RE.match(field)
+        if n:
+            names |= _words(n.group(1) or next((x for x in lines[i + 1:i + 4] if x), ""))
+    return names - {"einwohnerfrage"}
 
 
 def subject(text: str | None) -> str | None:
@@ -61,13 +71,9 @@ def subject(text: str | None) -> str | None:
             parts.append(following)
         raw = "\n".join(p for p in parts if p)
         found = _INLINE_QUESTION_RE.sub("", " ".join(raw.split())).strip()
-        names: set[str] = set()
-        for j, field in enumerate(lines):
-            n = _NAME_LINE_RE.match(field)
-            if n:
-                names |= _words(n.group(1) or next((x for x in lines[j + 1:j + 4] if x), ""))
+        names = _names(lines)
         if kontaktdaten.enthaelt_kontaktdaten(raw) or kontaktdaten.PLATZHALTER in found or _PERSON_RE.search(found) \
-                or (names - {"einwohnerfrage"}) & _words(found):
+                or names & _words(found):
             return None
         return found if 3 <= len(found) <= SUBJECT_MAX else None
     return None
@@ -80,13 +86,18 @@ def is_question(label: str | None) -> bool:
 
 def without_sender(text: str | None) -> str:
     """Subject and questions of the form, without the head that names who
-    asks and without a closing. Empty where the form's „1. Frage:" is missing —
-    a free letter can name its sender anywhere."""
+    asks and without a closing; the name is masked where the questions repeat
+    it. Empty where the form's „1. Frage:" is missing — a free letter can name
+    its sender anywhere."""
     m = _FIRST_QUESTION_RE.search(text or "")
     if not m:
         return ""
     s = subject(text)
     questions = _CLOSING_RE.sub("", (text or "")[m.start():]).strip()
+    names = _names([" ".join(line.split()) for line in (text or "")[:m.start()].splitlines()])
+    if names:
+        name = rf"\b(?:{'|'.join(re.escape(n).replace('ss', '(?:ss|ß)') for n in sorted(names, key=len, reverse=True))})\b"
+        questions = re.sub(rf"{name}(?:[ \t]+{name})*", "[Name]", questions, flags=re.IGNORECASE)
     return (f"Betreff: {s}\n" if s else "") + questions
 
 
