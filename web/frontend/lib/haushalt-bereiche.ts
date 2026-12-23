@@ -136,7 +136,8 @@ export const BEREICHE: readonly Bereich[] = [
     klartext:
       "Museen, Bibliothek, Musikschule und Stadtarchiv sowie die Kultur- und " +
       "Sportförderung.",
-    aliase: ["Kultur, Museen, Sport"],
+    // The plan for 2027 moves sport to the schools (sub-budget 12).
+    aliase: ["Kultur und Museen", "Kultur, Museen, Sport"],
   },
   {
     key: "stadtplanung",
@@ -199,7 +200,7 @@ export const BEREICHE: readonly Bereich[] = [
     klartext:
       "Schulgebäude, Ausstattung und Ganztagsangebote der Stadt als " +
       "Schulträgerin — die Lehrkräfte bezahlt das Land.",
-    aliase: ["Schule und Bildung"],
+    aliase: ["Schule, Bildung und Sport", "Schule und Bildung"],
   },
   {
     key: "stiftungen",
@@ -209,7 +210,7 @@ export const BEREICHE: readonly Bereich[] = [
     klartext:
       "Treuhänderisch verwaltetes Stiftungsvermögen — zweckgebunden, kein frei " +
       "verfügbares Geld der Stadt.",
-    aliase: ["nicht rechtsfähige Stiftungen"],
+    aliase: ["nicht rechtsfähige Stiftungen", "Unselbständige Stiftungen"],
   },
 ];
 
