@@ -29,6 +29,7 @@ from datetime import date
 from council import course, report_facts
 from council.matters import vorlagen_basen
 from council.store_basis import StoreBasis
+from kern.dbfehler import tabelle_fehlt
 
 #: The administrative committee meets in private; its stop has no page.
 _PRIVATE_BODY = "verwaltungsausschuss"
@@ -95,7 +96,9 @@ class OutlookMixin(StoreBasis):
                 "WHERE committee = ? AND session_date > ? AND session_date >= ? "
                 "ORDER BY session_date, COALESCE(NULLIF(session_time, ''), '99:99') LIMIT 1",
                 (committee, after, ab)).fetchone()
-        except sqlite3.OperationalError:  # table missing on an old copy
+        except sqlite3.OperationalError as error:  # no calendar on an old copy
+            if not tabelle_fehlt(error):
+                raise
             return None
         if not r or self._conn.execute(
                 "SELECT 1 FROM council_sessions WHERE committee = ? AND session_date > ? AND session_date <= ?",
@@ -194,7 +197,9 @@ class OutlookMixin(StoreBasis):
                 "SELECT committee, session_date FROM council_sessions WHERE session_date >= ? "
                 "UNION SELECT committee, session_date FROM council_scheduled_sessions WHERE session_date >= ?",
                 (tag, tag)).fetchall()
-        except sqlite3.OperationalError:
+        except sqlite3.OperationalError as error:
+            if not tabelle_fehlt(error):
+                raise
             return out
         for r in rows:
             out.setdefault(_norm(r["committee"]), set()).add(r["session_date"][:10])
