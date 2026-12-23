@@ -308,6 +308,47 @@ Vorlage ausdrücklich nennt:
 
 Der Kasten ist für alle sichtbar, wie der ganze Haushalt seit 12/2026.
 
+**Entwurf und Ergebnis** (Schalter `sitzung-vorbereitung`). Im Herbst 2026 war
+jeder zweite Punkt zu einem Teilhaushalt der Entwurf für 2027 selbst, und der
+Kasten endete bei 2026. Mit dem Schalter kommt dazu:
+
+- **Die Zeile des Entwurfs**, als solche gekennzeichnet. Sie stammt aus den
+  gedruckten Summenzeilen des Teilhaushaltsplans
+  (`budget_accounts.printed_totals`), nicht aus der Summe der Konten: Der
+  Parser lässt Posten mit uneindeutigen Spalten weg, und beim
+  Teilhaushalt 02 fehlten dadurch 200.000 €. Die Zeile erscheint nur, wenn der
+  Entwurf für das Vorjahr denselben Ansatz druckt wie der beschlossene
+  Haushalt. Ist der Haushalt beschlossen, ersetzt ihn die normale Planzeile.
+- **Was umgezogen ist.** „Kultur, Museen, Sport“ heißt im Entwurf 2027
+  „Kultur und Museen“ und fällt von 39,7 auf 27,4 Mio. €. Das sähe nach einer
+  Kürzung aus, tatsächlich steht der Sport jetzt im Teilhaushalt 12.
+  `sub_budget_renamed` liest das aus den Namen: Ein Wort verschwindet hier und
+  taucht im selben Jahr bei genau einem anderen auf. Ändert sich nur die
+  Schreibweise, steht nichts da.
+- **Was aus dem Plan wurde**, unter der Tabelle: für abgeschlossene Jahre die
+  Aufwendungen aus dem Jahresabschluss, für offene die jüngste Prognose aus den
+  Finanz- und Leistungsberichten. Die Abweichung kommt aus der Quelle.
+  Vergleicht sie mit einem anderen Plan als dem in der Tabelle (die Abschlüsse
+  2018 und 2020 zählen Nachträge und Reste mit), nennt der Satz diesen Plan.
+
+Alle Zahlen des Kastens zu einem Teilhaushalt sind **ordentliche**
+Aufwendungen. Die Übersichtstabelle der Finanz- und Leistungsberichte
+(`council_budget_execution`) zählt außerordentliche mit und taugt deshalb nicht
+zum Vergleich: Am 30.09.2026 lag Teilhaushalt 06 dort genau im Plan, auf seiner
+eigenen Seite im selben Bericht eine halbe Million darüber. Der Kasten liest
+daher die Zeile „ordentliche Aufwendungen“ von dieser Seite
+(`budgetberichte.printed_ordinary_expenses`) und zeigt sie nur, wenn der Ansatz
+darin der beschlossene ist.
+
+Zahlen zu einem **Produkt** stammen in jedem Jahr aus dem Entwurf der
+Verwaltung, nicht aus dem beschlossenen Haushalt; die Zeile unter der
+Überschrift sagt das.
+
+Die Nummer eines Teilhaushalts steht nur in den Produktlisten, der
+Haushaltsplan führt Namen. `teilhaushalt_plan` ordnet sie über alle Jahre zu
+und gleicht Schreibweisen an („Personal- u.“ und „Personal- und“). Von 2020 bis
+2026 findet so jede der dreizehn Nummern genau einen Bereich.
+
 ### Fachwörter aus der Vorlage
 
 Das geprüfte Glossar (`kern/glossar.py`) deckt, was oft vorkommt. Was nur in

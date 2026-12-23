@@ -275,3 +275,26 @@ def parse(text: str) -> dict | None:
     return {"sub_budget_no": int(m.group(1)), "sub_budget_name": m.group(2).strip(),
             "columns": header, "accounts": accounts,
             "posten_ok": posten_ok, "posten_rejected": rejected}
+
+
+#: The two totals of the ordinary result: 12 revenues, 20 expenses.
+TOTAL_REVENUES, TOTAL_EXPENSES = 12, 20
+
+
+def printed_totals(text: str) -> dict[int, dict[tuple[str, int], float]]:
+    """The totals a sub-budget plan prints itself: ``{12: …, 20: …}``, each
+    ``{(art, year): euro}`` like ``values`` in ``parse``.
+
+    Adding up the accounts does not replace them: ``parse`` leaves out an item
+    whose columns it cannot tell apart, and then the sum is short (draft 2027,
+    sub-budget 02: 57.40 instead of 57.60 million). A line that does not fill
+    every column is left out."""
+    header = thh_kopfspalten(text)
+    if len(header) < 3:
+        return {}
+    totals: dict[int, dict[tuple[str, int], float]] = {}
+    for e in _entries(_table_lines(text)):
+        if e["type"] == "posten" and e["nr"] in (TOTAL_REVENUES, TOTAL_EXPENSES) \
+                and len(e["values"]) == len(header) and e["nr"] not in totals:
+            totals[e["nr"]] = {column: _cents(v) / 100 for column, v in zip(header, e["values"])}
+    return totals

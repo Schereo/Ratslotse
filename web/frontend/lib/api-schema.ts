@@ -13099,8 +13099,11 @@ export interface components {
             key: string;
             /** Note */
             note: string;
+            /** Outcomes */
+            outcomes?: components["schemas"]["BudgetContextOutcome"][];
             /** Page */
             page: string | null;
+            renamed_from?: components["schemas"]["BudgetContextRenamed"];
             /** Rows */
             rows: components["schemas"]["BudgetContextRow"][];
             /**
@@ -13125,8 +13128,68 @@ export interface components {
             /** Unit */
             unit: string;
         };
+        /**
+         * BudgetContextMoved
+         * @description A topic that changed sub-budgets together with the name.
+         */
+        BudgetContextMoved: {
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "to" | "from";
+            /** Sub Budget */
+            sub_budget: number;
+            /** Topic */
+            topic: string;
+        };
+        /**
+         * BudgetContextOutcome
+         * @description What became of the planned expenses of a sub-budget. Never a row of the
+         *     table: plan and actual figures do not share one.
+         */
+        BudgetContextOutcome: {
+            /** Amount */
+            amount: number;
+            /** As Of */
+            as_of: string | null;
+            /** Deviation */
+            deviation: number | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "result" | "forecast";
+            /** Plan */
+            plan: number | null;
+            /** BudgetContextSource */
+            source: {
+                /** Label */
+                label: string;
+                /** Url */
+                url: string;
+                /** Year */
+                year: number | null;
+            } | null;
+            /** Year */
+            year: number;
+        };
+        /**
+         * BudgetContextRenamed
+         * @description The sub-budget had another name and other topics ``until`` that year.
+         */
+        BudgetContextRenamed: {
+            /** Moved */
+            moved: components["schemas"]["BudgetContextMoved"][];
+            /** Name */
+            name: string;
+            /** Until */
+            until: number;
+        };
         /** BudgetContextRow */
         BudgetContextRow: {
+            /** Draft */
+            draft?: boolean;
             /** Values */
             values: (number | null)[];
             /** Year */
@@ -41945,4 +42008,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: f9a3227a15c5c2962a5b1c60faad2e19b67680e8730733b81bd887402057c22c
+// vertrag-sha256: 978d71605b3b58149e0f16b889034c894f2bcc0e9c729bdb295b31d2cf81ba46

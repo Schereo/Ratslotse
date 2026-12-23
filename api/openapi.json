@@ -10783,12 +10783,22 @@
             "title": "Note",
             "type": "string"
           },
+          "outcomes": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetContextOutcome"
+            },
+            "title": "Outcomes",
+            "type": "array"
+          },
           "page": {
             "title": "Page",
             "type": [
               "string",
               "null"
             ]
+          },
+          "renamed_from": {
+            "$ref": "#/components/schemas/BudgetContextRenamed"
           },
           "rows": {
             "items": {
@@ -10861,8 +10871,149 @@
         "title": "BudgetContextBlock",
         "type": "object"
       },
+      "BudgetContextMoved": {
+        "description": "A topic that changed sub-budgets together with the name.",
+        "properties": {
+          "direction": {
+            "enum": [
+              "to",
+              "from"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "sub_budget": {
+            "title": "Sub Budget",
+            "type": "integer"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic",
+          "sub_budget",
+          "direction"
+        ],
+        "title": "BudgetContextMoved",
+        "type": "object"
+      },
+      "BudgetContextOutcome": {
+        "description": "What became of the planned expenses of a sub-budget. Never a row of the\ntable: plan and actual figures do not share one.",
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "number"
+          },
+          "as_of": {
+            "title": "As Of",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deviation": {
+            "title": "Deviation",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "result",
+              "forecast"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "plan": {
+            "title": "Plan",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "source": {
+            "properties": {
+              "label": {
+                "title": "Label",
+                "type": "string"
+              },
+              "url": {
+                "title": "Url",
+                "type": "string"
+              },
+              "year": {
+                "title": "Year",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "label",
+              "year",
+              "url"
+            ],
+            "title": "BudgetContextSource",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "kind",
+          "amount",
+          "as_of",
+          "deviation",
+          "plan",
+          "source"
+        ],
+        "title": "BudgetContextOutcome",
+        "type": "object"
+      },
+      "BudgetContextRenamed": {
+        "description": "The sub-budget had another name and other topics ``until`` that year.",
+        "properties": {
+          "moved": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetContextMoved"
+            },
+            "title": "Moved",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "until": {
+            "title": "Until",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "until",
+          "name",
+          "moved"
+        ],
+        "title": "BudgetContextRenamed",
+        "type": "object"
+      },
       "BudgetContextRow": {
         "properties": {
+          "draft": {
+            "title": "Draft",
+            "type": "boolean"
+          },
           "values": {
             "items": {
               "type": [
