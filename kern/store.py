@@ -6401,6 +6401,10 @@ class Store:
         # Asked in the page's question block, about another subject: sent on
         # to the open question page instead of answered there.
         ("themenakte_question_other", "davon zu einem anderen Thema"),
+        # Asked in the box on the page of an agenda item or a decision, and
+        # whether the answer rests on a document of that very item.
+        ("item_question", "Fragen von einem Punkt oder Beschluss"),
+        ("item_question_own", "davon mit seinen Unterlagen belegt"),
         ("assistant_explain", "Lotti: erklärt"),
         ("assistant_deterministic", "Lotti: ohne Modell beantwortet"),
         ("assistant_open", "Lotti: Fenster geöffnet"),

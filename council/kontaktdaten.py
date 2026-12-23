@@ -166,13 +166,36 @@ def maskieren(text: str | None) -> str:
     schadet aber nicht) und zusätzlich Telefon und E-Mail, die im Bestand
     bleiben dürfen.
     """
+    return masked_with_marks(text, [])[0]
+
+
+def _replaced(pattern: re.Pattern[str], new: str, text: str, marks: list[int]) -> tuple[str, list[int]]:
+    """``pattern.sub(new, text)``, with the positions ``marks`` (ascending)
+    moved along. A mark inside a replaced piece moves to its beginning."""
+    parts, moved, last, k, shift = [], [], 0, 0, 0
+    for m in pattern.finditer(text):
+        while k < len(marks) and marks[k] < m.end():
+            moved.append(min(marks[k], m.start()) + shift)
+            k += 1
+        parts += [text[last:m.start()], new]
+        last = m.end()
+        shift += len(new) - (m.end() - m.start())
+    return "".join([*parts, text[last:]]), moved + [mark + shift for mark in marks[k:]]
+
+
+def masked_with_marks(text: str | None, marks: list[int]) -> tuple[str, list[int]]:
+    """:func:`maskieren` for a text that is cut afterwards: ``marks`` are
+    positions in it (page borders), returned for the masked text.
+
+    Whoever cuts first and masks the pieces keeps half an address on both
+    sides of the cut."""
     # ZUERST die Trennstriche zusammenziehen, DANN maskieren: Der Index sieht
     # die zusammengezogene Fassung (s. `_TRENNSTRICH`), und was er sieht, muss
     # geprüft sein.
-    aus = _TRENNSTRICH.sub("", text or "")
+    out, marks = _replaced(_TRENNSTRICH, "", text or "", sorted(marks))
     for muster in _MUSTER:
-        aus = muster.sub(PLATZHALTER, aus)
-    return aus
+        out, marks = _replaced(muster, PLATZHALTER, out, marks)
+    return out, marks
 
 
 def enthaelt_kontaktdaten(text: str | None) -> bool:

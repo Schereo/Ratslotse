@@ -150,6 +150,20 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ),
     ),
     Messung(
+        key="frag-am-punkt",
+        titel="„Frag den Rat“ am Tagesordnungspunkt",
+        frage=("Fragt jemand dort, wo die Unterlagen liegen — und antwortet Ratslotse "
+               "dann auch aus ihnen?"),
+        ziel=("Mindestens jedes fünfte Konto, das fragt, fragt auch an einem Punkt oder "
+              "Beschluss, und bei drei von vier dieser Konten steht eine Unterlage des "
+              "Punkts als Beleg. Vorher: In 64 Testfragen zitierte keine Antwort eine "
+              "Unterlage des Punkts, vor dem man stand."),
+        pruefen_am="2027-03-31",
+        trichter=(
+            Trichter("Fragen am Punkt", ("ai_question", "item_question", "item_question_own")),
+        ),
+    ),
+    Messung(
         key="aenderungen-verlinkt",
         titel="Geänderte Tagesordnung: Zeilen führen zum Punkt",
         frage=("Kommt, wer an einer anstehenden Sitzung „Zuletzt geändert“ sieht, "
