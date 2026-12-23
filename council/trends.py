@@ -217,19 +217,19 @@ def subject_key(short: str) -> str:
     return short.replace("–", "-").lower()
 
 
-def main_subjects(titles: Iterable[str], limit: int = 1) -> list[str]:
-    """What a pile of agenda titles is about: the subjects that stand there most
-    often, among equals the first. Without the items that only say "Anfragen
-    und Anregungen"."""
+def main_rows(rows: Iterable[dict], limit: int = 1) -> list[dict]:
+    """What a pile of agenda items is about: the subjects that stand there most
+    often, among equals the first, each with its first row. Without the items
+    that only say "Anfragen und Anregungen"."""
     seen: Counter[str] = Counter()
-    written: dict[str, str] = {}
-    for title in titles:
-        if is_formal(title):
+    first: dict[str, dict] = {}
+    for row in rows:
+        if is_formal(row["title"]):
             continue
-        short = short_title(title)
-        seen[subject_key(short)] += 1
-        written.setdefault(subject_key(short), short)
-    return [written[key] for key, _ in seen.most_common(limit)]
+        key = subject_key(short_title(row["title"]))
+        seen[key] += 1
+        first.setdefault(key, row)
+    return [first[key] for key, _ in seen.most_common(limit)]
 
 
 # --- What was decided last ----------------------------------------------------

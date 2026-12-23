@@ -7280,7 +7280,7 @@ class TrendTopic(TypedDict):
     #: The same six months a year earlier.
     year_ago: int
     #: Per half-year of ``counts`` what stood there most often, up to two subjects.
-    subjects: list[list[str]]
+    subjects: list[list[TrendItem]]
     #: Newest first, each matter once.
     items: list[TrendItem]
 
@@ -7372,7 +7372,7 @@ class TrendSubject(TypedDict):
     #: Most frequent field first, the rest last.
     layers: list[TrendLayer]
     #: Per year one matter it was about, ``None`` for a year without any.
-    examples: list[str | None]
+    examples: list[TrendDecision | None]
 
 
 class TrendLongestEvening(TypedDict):

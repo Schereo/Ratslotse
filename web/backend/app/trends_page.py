@@ -20,7 +20,7 @@ from council.store import CouncilStore
 from council.store_trends import WORD_ROW_LIMIT
 from council.topics import POLICY_FIELDS
 from council.trends import (FIRST_YEAR, MIN_EVENING, NEW_WORDS, SUGGESTIONS, TOPICS, Word, field_of,
-                            is_formal, lead_and_condition, main_subjects, minutes_between, months_back, movement, other_forms,
+                            is_formal, lead_and_condition, main_rows, minutes_between, months_back, movement, other_forms,
                             parse_word, piles, short_title, subject_key, topics_of, windows)
 
 from .antworten import (TrendDebate, TrendDecision, TrendEvening, TrendField, TrendItem, TrendNewWord,
@@ -56,6 +56,10 @@ def _item(row: dict) -> TrendItem:
             "item_number": row["item_number"]}
 
 
+def _decision(row: dict) -> TrendDecision:
+    return {"decision_id": row["id"], "title": short_title(row["title"]), "date": row["day"]}
+
+
 def _latest(rows: Iterable[dict], limit: int | None = None) -> list[TrendItem]:
     """The newest items, each subject once — it passes committee and council."""
     out: dict[str, TrendItem] = {}
@@ -72,7 +76,7 @@ def _movements(store: CouncilStore, today: date) -> tuple[list[TrendTopic], list
     held: list[set[int]] = [set() for _ in spans]
     hits: dict[str, list[set[int]]] = {t.label: [set() for _ in spans] for t in TOPICS}
     items: dict[str, list[dict]] = {t.label: [] for t in TOPICS}
-    titles: dict[str, list[list[str]]] = {t.label: [[] for _ in spans] for t in TOPICS}
+    stood: dict[str, list[list[dict]]] = {t.label: [[] for _ in spans] for t in TOPICS}
     for r in store.trend_agenda(spans[0][0], spans[-1][1]):
         if is_formal(r["title"]):
             continue
@@ -81,7 +85,7 @@ def _movements(store: CouncilStore, today: date) -> tuple[list[TrendTopic], list
         for t in topics_of(r["title"]):
             hits[t.label][at].add(r["ksinr"])
             items[t.label].append(r)
-            titles[t.label][at].append(r["title"])
+            stood[t.label][at].append(r)
     sessions = [len(s) for s in held]
     moved = []
     for label, sets in hits.items():
@@ -95,7 +99,7 @@ def _movements(store: CouncilStore, today: date) -> tuple[list[TrendTopic], list
     def rows(rising: bool, limit: int) -> list[TrendTopic]:
         chosen = [(label, counts) for by, label, counts in moved if (by > 0) == rising][:limit]
         return [{"label": label, "field": fields[label], "counts": counts, "now": counts[-1], "year_ago": counts[-3],
-                 "subjects": [main_subjects(span, _NAMED) for span in titles[label]],
+                 "subjects": [[_item(r) for r in main_rows(span, _NAMED)] for span in stood[label]],
                  "items": _latest(items[label], _ITEMS_PER_TOPIC)} for label, counts in chosen]
     return rows(True, _MAX_RISING), rows(False, _MAX_FALLING)
 
@@ -104,7 +108,7 @@ def _fields(shares: list[dict], divided: list[dict]) -> list[TrendField]:
     latest: defaultdict[str, list[TrendDecision]] = defaultdict(list)
     for d in divided:
         if len(latest[d["field"]]) < _LATEST_DIVIDED:
-            latest[d["field"]].append({"decision_id": d["id"], "title": short_title(d["title"]), "date": d["day"]})
+            latest[d["field"]].append(_decision(d))
     rows: list[TrendField] = [
         {"field": s["field"], "label": POLICY_FIELDS[s["field"]][0], "votes": s["votes"], "divided": s["divided"],
          "latest": latest[s["field"]]}
@@ -174,15 +178,15 @@ def _evenings(store: CouncilStore) -> list[TrendEvening]:
 
 
 def _example(titles: Iterable[str]) -> str | None:
-    return next(iter(main_subjects(titles)), None)
+    return next((short_title(r["title"]) for r in main_rows({"title": t} for t in titles)), None)
 
 
 def _subjects(store: CouncilStore, last_year: int) -> list[TrendSubject]:
     out: list[TrendSubject] = []
     subjects = store.subject_years(FIRST_YEAR, 8)
-    titles: defaultdict[tuple[str, int], list[str]] = defaultdict(list)
-    for t in store.subject_titles((r["slug"] for r in subjects), FIRST_YEAR):
-        titles[t["slug"], t["year"]].append(t["title"])
+    decided: defaultdict[tuple[str, int], list[dict]] = defaultdict(list)
+    for d in store.subject_titles((r["slug"] for r in subjects), FIRST_YEAR):
+        decided[d["slug"], d["year"]].append(d)
     for r in subjects:
         weight: Counter[str] = Counter()
         for _, field, n in r["hits"]:
@@ -193,7 +197,8 @@ def _subjects(store: CouncilStore, last_year: int) -> list[TrendSubject]:
         for year, field, n in r["hits"]:
             layers[field if field in own else None][year - FIRST_YEAR] += n
         out.append({"slug": r["slug"], "name": r["name"], "total": r["total"], "years": r["years"],
-                    "examples": [_example(titles[r["slug"], y]) for y in range(FIRST_YEAR, last_year + 1)],
+                    "examples": [next(map(_decision, main_rows(decided[r["slug"], y])), None)
+                                 for y in range(FIRST_YEAR, last_year + 1)],
                     "layers": [{"field": f, "counts": counts} for f, counts in layers.items() if any(counts)]})
     return out
 

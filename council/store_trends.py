@@ -146,7 +146,8 @@ class TrendsMixin(StoreBasis):
         names = sorted(slugs)
         marks = ",".join("?" * len(names))
         return [dict(r) for r in self._conn.execute(
-            "SELECT e.slug, CAST(substr(s.session_date, 1, 4) AS INTEGER) AS year, d.title "
+            "SELECT e.slug, CAST(substr(s.session_date, 1, 4) AS INTEGER) AS year, d.id, d.title, "
+            "       substr(s.session_date, 1, 10) AS day "
             "FROM council_entities e JOIN council_entity_links l ON l.entity_id = e.id "
             "JOIN council_decisions d ON d.id = l.decision_id JOIN council_sessions s ON s.ksinr = d.ksinr "
             f"WHERE e.slug IN ({marks}) AND d.kind = 'decision' AND substr(s.session_date, 1, 4) >= ? "
