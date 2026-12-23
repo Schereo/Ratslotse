@@ -92,6 +92,46 @@ Bausteine dieser Seite. Sie haben eine gemeinsame Regel: Was ein
 Modell schreibt, wird im Code gegen die Quelle geprüft, und was sich nicht
 belegen lässt, erscheint nicht.
 
+### Was vor und nach der Sitzung liegt
+
+Schalter `sitzung-vorbereitung`, Daten aus `council/store_outlook.py`. Der
+Kurs bekommt sie nur auf Nachfrage (`session_course(ksinr, outlook=True)`);
+Mails und der Satz zur Sitzung rechnen weiter ohne sie.
+
+- **Nächste Stationen** (`next_stops`): Steht dieselbe Sache schon auf einer
+  späteren Tagesordnung, führt die Station dorthin. Sonst gilt der Plan aus
+  dem Kopf der Vorlage („Beratungsfolge“, `report_facts.planned_sequence`),
+  aber nur, wenn die Sitzung selbst darin steht, der Punkt hier weder vertagt
+  noch zurückgezogen wurde und nichts dagegen spricht, was seitdem geschah:
+  eine Vertagung unterwegs, eine andere Tagesordnung desselben Gremiums, ein
+  Beschluss des Rats, der Sitzungskalender. Ein geplanter Termin, der schon
+  vorbei ist, erscheint nie als Plan. Nachgerechnet an den Sitzungen von 2026:
+  192 von 198 geplanten öffentlichen Stationen kamen so, sechs wurden vertagt
+  oder umgelenkt. Der Verwaltungsausschuss steht als nichtöffentlich da. Im
+  Kalender fehlt er fast immer; er tagt am Abend des Rats und fällt mit dessen
+  Termin weg.
+- **Vorgeschichte über Nummern hinweg**: „26/0681“ und „26/0681/1“ sind eine
+  Sache, ebenso ein Antrag ohne Vorlage, der mit gleichem Titel, Absender und
+  Datum in mehreren Gremien steht (`course.motion_stem`). Zwei Monatsberichte
+  teilen sich das Jahr über eine Nummer (26/0019, 26/0019/1 …) und werden am
+  Titel erkannt und nicht verbunden. Die Zahl der Fassungen taugt dafür nicht:
+  Der Neubau der Grundschule Wechloy (24/0264) hat vier und ist eine Sache.
+  Innerhalb eines Tages entscheidet die Uhrzeit, der Ausschuss um 16 Uhr steht
+  vor dem Rat um 18 Uhr.
+- **In der Vorlage genannt** (`cited_templates`): frühere Vorlagen, deren
+  Nummer im Text dieser Vorlage steht, höchstens drei, mit dem festgehaltenen
+  Ergebnis. Ähnliches wird hier nicht gesucht.
+- **Themenseite**: Der Verweis erscheint, wenn der Titel das Thema beim Namen
+  nennt und die Regeln der Themenakte ihn annehmen
+  (`themenakten.dossier_link_for_title`).
+- **Nächste Sitzung** (`next_scheduled`): der Termin aus dem Kalender, solange
+  es zu ihm noch keine Tagesordnung gibt. `next_session` bleibt der Verweis
+  auf eine Sitzung mit Kennung; die App liest dort eine Nummer.
+
+Steht ein Termin schon als Station da, lässt das Dossier seinen Satz dazu weg
+(„Der Rat berät am …“). Nennt der Satz ein Gremium, das an dem Tag nicht unter
+den Stationen ist, bleibt er stehen.
+
 ### Aus den Unterlagen: das Dossier
 
 Ziel ist, dass man die Unterlagen nur noch zum Gegenlesen braucht. Je Vorlage

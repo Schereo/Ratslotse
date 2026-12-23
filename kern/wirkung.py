@@ -136,6 +136,20 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         seiten=("/council/sitzung", "/council/punkt"),
     ),
     Messung(
+        key="sitzung-vorbereitung",
+        titel="Tagesordnungspunkt: woher er kommt, wohin er geht",
+        frage=("Hilft beim Vorbereiten, was vor und nach der Sitzung liegt — geht jemand "
+               "von einem Punkt zu einer früheren Station, einer genannten Vorlage oder "
+               "der Themenseite weiter?"),
+        ziel=("Mindestens jedes fünfte Konto, das auf einer Punkt-Seite Vorgeschichte oder "
+              "nächste Station sieht, öffnet etwas daraus. Vorher: 237 von 393 Punkten der "
+              "Sitzungen von September bis Dezember 2026 kannten nur diese eine Sitzung."),
+        pruefen_am="2027-03-31",
+        trichter=(
+            Trichter("Weg eines Punkts", ("item_path_shown", "item_path_opened")),
+        ),
+    ),
+    Messung(
         key="aenderungen-verlinkt",
         titel="Geänderte Tagesordnung: Zeilen führen zum Punkt",
         frage=("Kommt, wer an einer anstehenden Sitzung „Zuletzt geändert“ sieht, "

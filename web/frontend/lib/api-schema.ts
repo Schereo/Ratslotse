@@ -14241,6 +14241,31 @@ export interface components {
             new_password: string;
         };
         /**
+         * CitedTemplate
+         * @description An earlier template the text of this one names, with the last session
+         *     that dealt with it and the recorded result.
+         */
+        CitedTemplate: {
+            /** Committee */
+            committee: string;
+            /** Decision Id */
+            decision_id: number | null;
+            /** Item Number */
+            item_number: string;
+            /** Ksinr */
+            ksinr: number;
+            /** Outcome */
+            outcome: string | null;
+            /** Session Date */
+            session_date: string;
+            /** Template Number */
+            template_number: string;
+            /** Title */
+            title: string;
+            /** Vote */
+            vote: string | null;
+        };
+        /**
          * CitiesFeedbackBody
          * @description Rückmeldung zu einem Urteil des Städtevergleichs — im KÖRPER.
          *
@@ -14838,6 +14863,8 @@ export interface components {
                 /** Session Date */
                 session_date: string;
             } | null;
+            /** Next Stops */
+            next_stops?: components["schemas"]["CourseNextStop"][];
             /** Own Page */
             own_page: boolean;
             /** Postponed */
@@ -14881,6 +14908,26 @@ export interface components {
             session_time: string | null;
         };
         /**
+         * CourseNextStop
+         * @description Where a matter goes after this session (flag ``sitzung-vorbereitung``).
+         *
+         *     With ``ksinr`` and ``item_number`` it stands on that agenda; without, the
+         *     template's own route plans it. ``public`` is false for the administrative
+         *     committee, which meets in private.
+         */
+        CourseNextStop: {
+            /** Committee */
+            committee: string;
+            /** Item Number */
+            item_number: string | null;
+            /** Ksinr */
+            ksinr: number | null;
+            /** Public */
+            public: boolean;
+            /** Session Date */
+            session_date: string;
+        };
+        /**
          * CourseProtocolEstimate
          * @description Wann das Protokoll voraussichtlich erscheint (``council/protokoll_erwartung.py``):
          *     wenige Tage nach der Sitzung, in der es genehmigt wird — der nächsten des
@@ -14901,6 +14948,18 @@ export interface components {
             expected: string;
             /** Latest */
             latest: string;
+        };
+        /**
+         * CourseScheduledSession
+         * @description The committee's next date from the calendar, without an agenda yet.
+         */
+        CourseScheduledSession: {
+            /** Location */
+            location: string | null;
+            /** Session Date */
+            session_date: string;
+            /** Session Time */
+            session_time: string | null;
         };
         /**
          * CourseStage
@@ -14951,6 +15010,8 @@ export interface components {
             outcome: string | null;
             /** Session Date */
             session_date: string;
+            /** Template Number */
+            template_number?: string;
         };
         /**
          * DataLayer
@@ -26717,6 +26778,7 @@ export interface components {
             items: {
                 [key: string]: components["schemas"]["CourseItem"];
             };
+            next_scheduled?: components["schemas"]["CourseScheduledSession"];
             /**
              * CourseNextSession
              * @description Die nächste Sitzung desselben Gremiums — „Wie es weitergeht".
@@ -26836,6 +26898,8 @@ export interface components {
             arguments?: components["schemas"]["ItemArguments"];
             budget_context?: components["schemas"]["ItemBudgetContext"];
             budget_findings?: components["schemas"]["ItemBudgetFindings"];
+            /** Cited Templates */
+            cited_templates?: components["schemas"]["CitedTemplate"][];
             /** Committee */
             committee: string;
             /** Count */
@@ -26923,6 +26987,7 @@ export interface components {
             } | null;
             /** Terms */
             terms?: components["schemas"]["PageTerm"][];
+            themenakte?: components["schemas"]["ThemenakteLink"];
             video_result?: components["schemas"]["VideoResult"];
         };
         /**
@@ -26990,6 +27055,8 @@ export interface components {
             outcome: string | null;
             /** Session Date */
             session_date: string;
+            /** Template Number */
+            template_number?: string;
             /** Text */
             text: string | null;
             /** Vote */
@@ -41878,4 +41945,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 5b8d363a44925f6feabc1a9653e869744e5d10227059cfaaecc1dcbcac6312b3
+// vertrag-sha256: 1ce9b9a7847846b4642e908120b63421d4cd2750a0ccd97eaa395c93c59e2d78

@@ -22,6 +22,7 @@ from council.store_fundstuecke import FundstueckeMixin
 from council.store_bplan import BplanMixin
 from council.store_haushalt import HaushaltMixin
 from council.store_orte import OrteMixin
+from council.store_outlook import OutlookMixin
 from council.store_personen import PersonenMixin
 from council.store_presse import PresseMixin
 from council.store_plaene import PlaeneMixin
@@ -175,7 +176,7 @@ def _produkt_stufe(begriffe: list[str]) -> str | None:
 # Methode `(woerter, year=None)`, die mit `_conn`, `_trifft` und `_beleg`
 # arbeitet. Der Stern ist Absicht — wer eine Facette baut, fasst diese
 # Datei nicht an.
-class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, OrteMixin, PersonenMixin,
+class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, OrteMixin, OutlookMixin, PersonenMixin,
                    PlaeneMixin, PresseMixin, PruefungMixin, QuizMixin, SchemaMixin, SchulenMixin, SitemapMixin, SitzungenMixin,
                    RueckmeldungenMixin, ThemenMixin, TrendsMixin, UnterlagenMixin, ViertelMixin, WortbeitraegeMixin,
                    *_geld.MIXINS):

@@ -14,7 +14,7 @@ import { useVorschlagsfragen } from "@/lib/vorschlagsfragen";
 import { KiStern } from "@/components/ki-stern";
 import { localTodayISO } from "@/lib/live";
 import { againOnAgenda, sessionPhase } from "@/lib/session-page";
-import { decisionHref, sitzungHref } from "@/lib/routes";
+import { decisionHref, punktHref, sitzungHref } from "@/lib/routes";
 import type { ApiAntwort } from "@/lib/vertrag";
 import type { DecisionOutcome } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -24,12 +24,33 @@ export type Punkt = ApiAntwort<"/council/session/{ksinr}/item">;
 
 const KICKER = "font-mono text-meta uppercase tracking-[0.06em] text-muted-foreground";
 
-export function Vorgeschichte({ p, titel, bare }: { p: Punkt; titel: string | null; bare?: boolean }) {
+/** Wohin es von hier geht — solange davon noch etwas kommt. */
+export function kommendeStationen(p: Punkt, now: Date) {
+  const stopps = p.course_item.next_stops ?? [];
+  const heute = localTodayISO(now);
+  return stopps.some((s) => s.session_date.slice(0, 10) >= heute) ? stopps : [];
+}
+
+/** Was hinter dem Punkt liegt: Was „Wie es weitergeht“ schon zeigt, steht hier
+ *  nicht noch einmal, und „diese Sitzung“ allein ist keine Vorgeschichte. */
+export function bisherigeStationen(p: Punkt, now: Date): Punkt["history"] {
+  const kommt = new Set(kommendeStationen(p, now).map((s) => s.ksinr));
+  if (!kommt.size) return p.history;
+  const bisher = p.history.filter((s) => s.current || !kommt.has(s.ksinr));
+  return bisher.length > 1 ? bisher : [];
+}
+
+export function Vorgeschichte({ p, stationen = p.history, titel, bare }: {
+  p: Punkt; stationen?: Punkt["history"]; titel: string | null; bare?: boolean;
+}) {
+  // Lag dieselbe Sache unter mehreren Nummern vor („26/0681“ im Ausschuss,
+  // „26/0681/1“ im Rat), steht an jeder Station ihre Nummer.
+  const mitNummer = stationen.some((s) => s.template_number);
   return (
     <section className={bare ? undefined : "rounded-2xl border border-border bg-card p-5 shadow-sm"}>
       {titel && <h2 className="mb-3 font-display text-base font-semibold text-foreground">{titel}</h2>}
       <ol className="relative space-y-5 border-l-2 border-primary/25 pl-5">
-        {p.history.map((s, i) => {
+        {stationen.map((s, i) => {
           const o = s.outcome as DecisionOutcome | null;
           return (
             <li key={`${s.ksinr}-${i}`} className="relative">
@@ -38,6 +59,8 @@ export function Vorgeschichte({ p, titel, bare }: { p: Punkt; titel: string | nu
               <p className={cn("text-sm text-muted-foreground", s.current && "text-primary")}>
                 <span className={cn("font-semibold tabular-nums", s.current ? "text-primary" : "text-foreground")}>{formatDate(s.session_date)}</span>
                 {" · "}{s.committee}{s.current ? " · diese Sitzung" : ""}
+                {mitNummer && (s.template_number ?? p.item.template_number)
+                  ? ` · Vorlage\u00a0${s.template_number ?? p.item.template_number}` : ""}
               </p>
               {o && (
                 <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-foreground">
@@ -58,6 +81,42 @@ export function Vorgeschichte({ p, titel, bare }: { p: Punkt; titel: string | nu
           );
         })}
       </ol>
+    </section>
+  );
+}
+
+/** Frühere Vorlagen, die der Text dieser Vorlage selbst nennt — keine Suche
+ *  nach Ähnlichem (`cited_templates` in `council/store_outlook.py`). */
+export function GenannteVorlagen({ p, bare }: { p: Punkt; bare?: boolean }) {
+  const liste = p.cited_templates ?? [];
+  if (!liste.length) return null;
+  return (
+    <section aria-labelledby="genannt" className={bare ? cn(p.history.length > 0 && "mt-5") : "rounded-2xl border border-border bg-card p-5 shadow-sm"}>
+      <h2 id="genannt" className="font-display text-base font-semibold text-foreground">In der Vorlage genannt</h2>
+      <ul className="divide-y divide-border/60">
+        {liste.map((v) => {
+          const o = v.outcome as DecisionOutcome | null;
+          return (
+            <li key={v.template_number} className="pt-3 [&:not(:last-child)]:pb-2">
+              <p className="text-sm text-muted-foreground">
+                <span className="font-semibold tabular-nums text-foreground">{formatDate(v.session_date)}</span>
+                {" · "}{v.committee}{" · "}Vorlage{"\u00a0"}{v.template_number}
+              </p>
+              <p className="mt-1 text-[15px] font-medium leading-snug text-foreground">{v.title}</p>
+              {o && (
+                <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-foreground">
+                  <span className={cn("h-2 w-2 rounded-full", OUTCOME_DOT_CLS[o])} aria-hidden />
+                  {OUTCOME_WORD[o]}{v.vote ? <span className="font-normal text-muted-foreground"> · {voteLabel(v.vote)}</span> : null}
+                </p>
+              )}
+              <Link href={v.decision_id != null ? decisionHref(v.decision_id) : sitzungHref(v.ksinr, [v.item_number])}
+                className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+                {v.decision_id != null ? "Zum Beschluss" : `${v.item_number} in dieser Sitzung`} <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }
@@ -242,7 +301,10 @@ export function WieEsWeitergeht({ p, now }: { p: Punkt; now: Date }) {
     : phase === "past" ? "Das Protokoll liegt noch nicht vor. Sobald es da ist, steht das Ergebnis hier."
     : phase === "live" ? `Die Sitzung läuft${ab ? ` seit ${ab}` : ""}. Das Ergebnis steht hier, sobald das Protokoll vorliegt.`
     : `Beraten wird ${tag === localTodayISO(now) ? "heute" : `am ${formatDate(tag)}`}${ab ? ` ab ${ab}` : ""}. Das Ergebnis steht hier, sobald das Protokoll vorliegt.`;
-  if (!erst && !naechster) return null;
+  // Sind alle späteren Stationen vorbei, stehen sie in der Vorgeschichte.
+  const danach = kommendeStationen(p, now);
+  const geplant = danach.some((s) => s.ksinr == null) && p.item.template_number;
+  if (!erst && !naechster && !danach.length) return null;
   return (
     <section className="rounded-2xl border border-border bg-card p-4 text-sm shadow-sm" aria-labelledby="wie-weiter">
       <h2 id="wie-weiter" className="font-display text-base font-semibold text-foreground">Wie es weitergeht</h2>
@@ -254,6 +316,35 @@ export function WieEsWeitergeht({ p, now }: { p: Punkt; now: Date }) {
           </Link>.
         </p>
       )}
+      {danach.length > 0 && (
+        <>
+          <ol className="relative ml-1.5 mt-3 space-y-3 border-l-2 border-primary/25 pl-5">
+            <Station tag={tag} hier>{p.committee} · diese Sitzung</Station>
+            {danach.map((s) => (
+              <Station key={`${s.committee}|${s.session_date}`} tag={s.session_date}>
+                {s.ksinr != null && s.item_number
+                  ? <Link href={punktHref(s.ksinr, s.item_number)} className="textlink">{s.committee}</Link>
+                  : `${s.committee}${s.public ? "" : ", nichtöffentlich"}`}
+              </Station>
+            ))}
+          </ol>
+          {geplant && <p className="mt-3 text-meta text-muted-foreground">Geplant laut Vorlage {p.item.template_number}</p>}
+        </>
+      )}
     </section>
+  );
+}
+
+/** Eine Station auf der Linie, ohne Ergebnis — wie in der Vorgeschichte. */
+function Station({ tag, hier, children }: { tag: string; hier?: boolean; children: React.ReactNode }) {
+  return (
+    <li className="relative">
+      <span aria-hidden className={cn("absolute -left-[27px] top-1 h-3 w-3 rounded-full",
+        hier ? "bg-primary" : "border-2 border-primary/50 bg-card")} />
+      <p className={hier ? "text-primary" : "text-muted-foreground"}>
+        <span className={cn("font-semibold tabular-nums", hier ? "text-primary" : "text-foreground")}>{formatDate(tag)}</span>
+        {" · "}{children}
+      </p>
+    </li>
   );
 }

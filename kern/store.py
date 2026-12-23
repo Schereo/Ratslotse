@@ -6437,6 +6437,10 @@ class Store:
         ("agenda_changes_shown", "Tagesordnung: „Zuletzt geändert“ gezeigt"),
         ("agenda_change_jump", "Tagesordnung: zum geänderten Punkt gesprungen"),
         ("agenda_change_attachment", "Tagesordnung: neue Anlage geöffnet"),
+        # Seit 12/2026: Vorgeschichte, nächste Stationen, genannte Vorlagen und
+        # Themenseite am Punkt (Messung ``sitzung-vorbereitung``).
+        ("item_path_shown", "Punkt-Seite: Vorgeschichte oder nächste Station gezeigt"),
+        ("item_path_opened", "Punkt-Seite: Station, Vorlage oder Thema daraus geöffnet"),
         # Seit 12/2026: „Steht an" auf den Themenkarten (Messung
         # ``themen-steht-an``) — gezeigt, und ein Punkt daraus geöffnet.
         ("topic_upcoming_shown", "Meine Themen: „Steht an“ gezeigt"),

@@ -16,7 +16,7 @@ import { DetailSkeleton } from "@/components/ui";
 import { AbrufFehler } from "@/components/abruf-fehler";
 import { Course } from "@/components/session/course";
 import { LottiErklaert } from "@/components/haushalt/lotti-erklaert";
-import { FragDenRat, Unterlagen, Vorgeschichte, type Punkt } from "@/components/session/item-sections";
+import { FragDenRat, GenannteVorlagen, Unterlagen, Vorgeschichte, type Punkt } from "@/components/session/item-sections";
 import { JetztZurAbstimmung } from "@/components/session/aus-den-unterlagen";
 import { Mitschrieb } from "@/components/notiz/mitschrieb";
 import { ChatBridgeProvider } from "@/components/notiz/chat-bridge";
@@ -395,7 +395,12 @@ function JetztDran({ ksinr, schritt, course, titelRef, fuss, punktSeite }: {
         )}
       </div>
       {zurAbstimmung && <div className="border-t border-border p-5 empty:hidden sm:p-6">{zurAbstimmung}</div>}
-      {p && p.history.length > 0 && <div className="border-t border-border p-5 sm:p-6"><Vorgeschichte p={p} titel="Vorgeschichte" bare /></div>}
+      {p && (p.history.length > 0 || !!p.cited_templates?.length) && (
+        <div className="border-t border-border p-5 sm:p-6">
+          {p.history.length > 0 && <Vorgeschichte p={p} titel="Vorgeschichte" bare />}
+          <GenannteVorlagen p={p} bare />
+        </div>
+      )}
       {p && p.documents.length > 0 && <div className="border-t border-border p-5 sm:p-6"><Unterlagen p={p} titel="Unterlagen" bare /></div>}
       {nr && punktSeite && (
         <p className="border-t border-border px-5 py-3 sm:px-6">
