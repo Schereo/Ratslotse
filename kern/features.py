@@ -512,6 +512,16 @@ FEATURES: dict[str, Feature] = {
                     "ohne Rückschritt, von Tim abgenommen und auf Prod angeschaltet.",
         docs="sitzungen#die-punkt-seite",
     ),
+    "sitzung-vorbereitung": Feature(
+        key="sitzung-vorbereitung",
+        description="Was Sitzungs- und Punkt-Seite über die eigene Tagesordnung hinaus zeigen: wohin ein "
+                    "Punkt danach geht, seine Vorgeschichte über alle Gremien und Vorlagenfassungen, "
+                    "frühere Vorlagen aus dem Text, die Themenseite dazu und der nächste Termin des "
+                    "Gremiums aus dem Kalender (council/store_outlook.py).",
+        fertig_wenn="Zwei Tagesordnungen lang auf dev ohne falsche Station oder falschen Termin, von "
+                    "Tim abgenommen und auf Prod angeschaltet.",
+        docs="sitzungen#was-vor-und-nach-der-sitzung-liegt",
+    ),
     "sitzung-kurs": Feature(
         key="sitzung-kurs",
         description="Die neue Seite einer einzelnen Sitzung: Kopf auf der Anzeigetafel mit dem "

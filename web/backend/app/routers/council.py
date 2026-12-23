@@ -25,6 +25,7 @@ from pathlib import Path
 from council import answer_blocks, indexnow, live_agenda, page_images, report_table, ris
 from council.decision_search import keywords_of_question
 from council.store import CouncilStore
+from council.store_outlook import without_known_stops
 from council.topics import POLICY_FIELDS
 from council.goals import GOALS
 from council.example_questions import TOP_QUESTIONS
@@ -2219,7 +2220,7 @@ def session_detail(
     # Piktogramm, „wichtig" und „schon vertagt" je Punkt. Ein Zusatz — fällt
     # er aus, bleibt die Seite mit der Tagesordnung von oben stehen.
     try:
-        course = store.session_course(ksinr)
+        course = store.session_course(ksinr, outlook=features.an("sitzung-vorbereitung"))
     except Exception:  # noqa: BLE001 — Zusatz, nie 500 der Sitzung
         _log.exception("session_course fehlgeschlagen für %s", ksinr)
         course = None
@@ -2250,7 +2251,7 @@ def session_item(
     store: CouncilStore = Depends(get_council_store),
     user: dict | None = Depends(optional_user),
 ) -> SessionItemDetail:
-    punkt = store.session_item(ksinr, nr)
+    punkt = store.session_item(ksinr, nr, outlook=features.an("sitzung-vorbereitung"))
     if not punkt:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Tagesordnungspunkt nicht gefunden.")
     # The provisional result, as on the session page — only until the minutes
@@ -2271,6 +2272,8 @@ def session_item(
     if features.an("aus-den-unterlagen"):
         try:
             dossier = store.item_dossier_view(ksinr, punkt["item"]["item_number"])
+            if dossier and punkt["course_item"].get("next_stops"):
+                dossier = without_known_stops(dossier, punkt["course_item"]["next_stops"])
             if dossier:
                 punkt["dossier"] = dossier
             elif user is not None and (punkt["item"].get("template_number") or "").strip():
@@ -2280,6 +2283,14 @@ def session_item(
                                     punkt["item"]["template_number"].strip())
         except Exception:  # noqa: BLE001 — Zusatz, nie ein 500er der Punkt-Seite
             _log.exception("Dossier fehlgeschlagen für %s %s", ksinr, nr)
+    if features.an("sitzung-vorbereitung") and features.an("themenseiten"):
+        try:
+            from council import themenakten  # noqa: PLC0415
+            akte = themenakten.dossier_link_for_title(store, punkt["item"].get("title"))
+            if akte:
+                punkt["themenakte"] = akte
+        except Exception:  # noqa: BLE001 — Zusatz, nie ein 500er der Punkt-Seite
+            _log.exception("Themenseite fehlgeschlagen für %s %s", ksinr, nr)
     if features.an("aenderungsantraege"):
         try:
             antraege = store.item_amendments(ksinr, punkt["item"]["item_number"])

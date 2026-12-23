@@ -3829,6 +3829,29 @@ class CourseStation(TypedDict):
     session_date: str
     item_number: str
     outcome: str | None
+    #: Only where the matter stood there under another number than this item
+    #: („26/0681“ in committee, „26/0681/1“ in the council).
+    template_number: NotRequired[str]
+
+
+class CourseNextStop(TypedDict):
+    """Where a matter goes after this session (flag ``sitzung-vorbereitung``).
+
+    With ``ksinr`` and ``item_number`` it stands on that agenda; without, the
+    template's own route plans it. ``public`` is false for the administrative
+    committee, which meets in private."""
+    committee: str
+    session_date: str
+    public: bool
+    ksinr: int | None
+    item_number: str | None
+
+
+class CourseScheduledSession(TypedDict):
+    """The committee's next date from the calendar, without an agenda yet."""
+    session_date: str
+    session_time: str | None
+    location: str | None
 
 
 class CourseLaterAgenda(TypedDict):
@@ -3890,6 +3913,8 @@ class CourseItem(TypedDict):
     journey: list[CourseStation]
     #: Nur an Punkten, die HIER vertagt wurden und schon wieder anstehen.
     next_on_agenda: CourseLaterAgenda | None
+    #: Only behind the flag ``sitzung-vorbereitung`` and only where there are any.
+    next_stops: NotRequired[list[CourseNextStop]]
     #: „2 Änderungsanträge · CDU, Volt" — ``None`` ohne Änderungsantrag.
     amendments_label: str | None
     amendment_parties: list[str]
@@ -3920,6 +3945,10 @@ class SessionCourse(TypedDict):
     #: aktuellen Stand noch nicht kennt).
     summary_source: Literal["rule", "model"]
     next_session: CourseNextSession | None
+    #: Only behind the flag ``sitzung-vorbereitung`` and only while the next
+    #: date stands in the calendar alone (then ``next_session`` is ``None`` or
+    #: later).
+    next_scheduled: NotRequired[CourseScheduledSession]
     #: Nur solange das Protokoll fehlt, sonst ``None``.
     protocol_estimate: CourseProtocolEstimate | None
     stages: list[CourseStage]
@@ -3973,6 +4002,22 @@ class SessionItemStation(TypedDict):
     decision_id: int | None
     text: str | None
     current: bool
+    #: Only where the matter stood there under another number (see ``CourseStation``).
+    template_number: NotRequired[str]
+
+
+class CitedTemplate(TypedDict):
+    """An earlier template the text of this one names, with the last session
+    that dealt with it and the recorded result."""
+    template_number: str
+    title: str
+    ksinr: int
+    committee: str
+    session_date: str
+    item_number: str
+    outcome: str | None
+    vote: str | None
+    decision_id: int | None
 
 
 class SessionItemDocument(TypedDict):
@@ -4455,6 +4500,11 @@ class SessionItemDetail(TypedDict):
     #: Nur hinter dem Schalter ``haushaltsentwurf-befunde`` und nur am Punkt mit einem
     #: Vorbericht, zu dem es geprüfte Befunde gibt.
     budget_findings: NotRequired[ItemBudgetFindings]
+    #: Only behind the flag ``sitzung-vorbereitung``: earlier templates named in
+    #: the text of this one, and the topic page the title names (that one also
+    #: needs ``themenseiten``).
+    cited_templates: NotRequired[list[CitedTemplate]]
+    themenakte: NotRequired[ThemenakteLink]
 
 
 class ImportanceBreakdown(TypedDict):

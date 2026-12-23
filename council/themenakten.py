@@ -319,6 +319,26 @@ def dossier_link_for_decision(store: Any, decision_id: int) -> dict[str, str] | 
     return _dossier_link(dossier)
 
 
+def dossier_link_for_title(store: Any, title: str | None) -> dict[str, str] | None:
+    """The topic page an agenda item is about, by its title alone — for an item
+    that has no decision yet.
+
+    Two conditions: the title names the topic (its title or an alias, as whole
+    words) and the dossier's own rules for templates take it. The rules alone
+    are too wide for a link under a headline: they also collect a commercial
+    estate or a noise wall for the background of a dossier.
+    """
+    text = " ".join((title or "").split())
+    if not text:
+        return None
+    for dossier in THEMENAKTEN.values():
+        namen = tuple(rf"(?<!\w){re.escape(n)}(?!\w)" for n in (dossier.title, *dossier.aliases))
+        if (_any_match(namen, text) and _any_match(dossier.matter_title_patterns, text)
+                and not _any_match(dossier.exclude_matter_patterns, text)):
+            return _dossier_link(dossier) if store.has_curated_dossier(dossier.key) else None
+    return None
+
+
 # --------------------------------------------------------------------------- #
 # Muster-Helfer und Einordnung
 # --------------------------------------------------------------------------- #

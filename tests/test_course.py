@@ -17,7 +17,7 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
-from typing import get_type_hints
+from typing import NotRequired, get_origin, get_type_hints
 
 import pytest
 
@@ -492,6 +492,11 @@ def test_ein_antrag_ein_stamm_in_jeder_sitzung():
 
 # ---- Vertrag -------------------------------------------------------------
 
+def _pflicht(form) -> set[str]:
+    """The keys a response shape promises — without the optional ones."""
+    return {k for k, t in get_type_hints(form, include_extras=True).items() if get_origin(t) is not NotRequired}
+
+
 def test_form_ist_die_des_vertrags(store):
     """Nicht gegen eine eigene Kopie prüfen: Die Schlüssel kommen aus den
     Antwortformen, die das Backend zusagt."""
@@ -500,16 +505,16 @@ def test_form_ist_die_des_vertrags(store):
 
     for ksinr in SITZUNGEN:
         k = store.session_course(ksinr)
-        assert set(k) == set(get_type_hints(SessionCourse))
+        assert set(k) == _pflicht(SessionCourse)
         for st in k["stages"]:
             assert set(st) == set(get_type_hints(CourseStage))
             for z in st["cells"]:
                 assert set(z) == set(get_type_hints(CourseCell))
         for it in k["items"].values():
-            assert set(it) == set(get_type_hints(CourseItem))
+            assert set(it) == _pflicht(CourseItem)
             assert it["type_label"] == course.TYPE_LABELS[it["type"]]
             for station in it["journey"]:
-                assert set(station) == set(get_type_hints(CourseStation))
+                assert set(station) == _pflicht(CourseStation)
         # Jeder Punkt in einer Boje hat Angaben, und es gibt keine ohne Boje.
         in_zellen = {nr for st in k["stages"] for z in st["cells"] for nr in z["items"]}
         assert in_zellen == set(k["items"])

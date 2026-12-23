@@ -13582,6 +13582,69 @@
         "title": "ChangePasswordRequest",
         "type": "object"
       },
+      "CitedTemplate": {
+        "description": "An earlier template the text of this one names, with the last session\nthat dealt with it and the recorded result.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "template_number": {
+            "title": "Template Number",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "vote": {
+            "title": "Vote",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "template_number",
+          "title",
+          "ksinr",
+          "committee",
+          "session_date",
+          "item_number",
+          "outcome",
+          "vote",
+          "decision_id"
+        ],
+        "title": "CitedTemplate",
+        "type": "object"
+      },
       "CitiesFeedbackBody": {
         "description": "Rückmeldung zu einem Urteil des Städtevergleichs — im KÖRPER.\n\nBis 10/2026 kam ``note`` als Query-Parameter: Freitext einer Person in\nder URL, und damit in jedem Zugriffsprotokoll von Proxy und Server. Die\nausgelieferten Clients schicken nur ``verdict`` (und ``id``) in der Query\nund gar keine Notiz; das bleibt angenommen, eine Notiz gibt es nur noch\nhier.",
         "properties": {
@@ -14926,6 +14989,13 @@
               "null"
             ]
           },
+          "next_stops": {
+            "items": {
+              "$ref": "#/components/schemas/CourseNextStop"
+            },
+            "title": "Next Stops",
+            "type": "array"
+          },
           "own_page": {
             "title": "Own Page",
             "type": "boolean"
@@ -15047,6 +15117,46 @@
         "title": "CourseNextSession",
         "type": "object"
       },
+      "CourseNextStop": {
+        "description": "Where a matter goes after this session (flag ``sitzung-vorbereitung``).\n\nWith ``ksinr`` and ``item_number`` it stands on that agenda; without, the\ntemplate's own route plans it. ``public`` is false for the administrative\ncommittee, which meets in private.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "public": {
+            "title": "Public",
+            "type": "boolean"
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "committee",
+          "session_date",
+          "public",
+          "ksinr",
+          "item_number"
+        ],
+        "title": "CourseNextStop",
+        "type": "object"
+      },
       "CourseProtocolEstimate": {
         "description": "Wann das Protokoll voraussichtlich erscheint (``council/protokoll_erwartung.py``):\nwenige Tage nach der Sitzung, in der es genehmigt wird — der nächsten des\nGremiums. ``basis`` sagt, ob deren Datum im Kalender steht oder aus\nderselben Jahreszeit früherer Jahre geschätzt ist (dann ungenauer).",
         "properties": {
@@ -15083,6 +15193,36 @@
           "approval_date"
         ],
         "title": "CourseProtocolEstimate",
+        "type": "object"
+      },
+      "CourseScheduledSession": {
+        "description": "The committee's next date from the calendar, without an agenda yet.",
+        "properties": {
+          "location": {
+            "title": "Location",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "session_time": {
+            "title": "Session Time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "session_date",
+          "session_time",
+          "location"
+        ],
+        "title": "CourseScheduledSession",
         "type": "object"
       },
       "CourseStage": {
@@ -15180,6 +15320,10 @@
           },
           "session_date": {
             "title": "Session Date",
+            "type": "string"
+          },
+          "template_number": {
+            "title": "Template Number",
             "type": "string"
           }
         },
@@ -44851,6 +44995,9 @@
             "title": "Items",
             "type": "object"
           },
+          "next_scheduled": {
+            "$ref": "#/components/schemas/CourseScheduledSession"
+          },
           "next_session": {
             "description": "Die nächste Sitzung desselben Gremiums — „Wie es weitergeht\".",
             "properties": {
@@ -45153,6 +45300,13 @@
           "budget_findings": {
             "$ref": "#/components/schemas/ItemBudgetFindings"
           },
+          "cited_templates": {
+            "items": {
+              "$ref": "#/components/schemas/CitedTemplate"
+            },
+            "title": "Cited Templates",
+            "type": "array"
+          },
           "committee": {
             "title": "Committee",
             "type": "string"
@@ -45391,6 +45545,9 @@
             "title": "Terms",
             "type": "array"
           },
+          "themenakte": {
+            "$ref": "#/components/schemas/ThemenakteLink"
+          },
           "video_result": {
             "$ref": "#/components/schemas/VideoResult"
           }
@@ -45548,6 +45705,10 @@
           },
           "session_date": {
             "title": "Session Date",
+            "type": "string"
+          },
+          "template_number": {
+            "title": "Template Number",
             "type": "string"
           },
           "text": {

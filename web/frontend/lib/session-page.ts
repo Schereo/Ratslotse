@@ -104,6 +104,27 @@ export function priorStations<T extends { ksinr: number; session_date: string }>
   return journey.filter((s) => s.ksinr !== ksinr && s.session_date < date);
 }
 
+/** „14.12.“ — with the year where it is not the one of `ref`. */
+export function shortDay(iso: string, ref: string): string {
+  const tag = `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
+  return iso.slice(0, 4) === ref.slice(0, 4) ? tag : `${tag}${iso.slice(0, 4)}`;
+}
+
+/** The stops a card names after „danach“: the next public one and, where it is
+ *  another, the council that decides. Without a public one the administrative
+ *  committee, which meets behind closed doors. `ahead`: only what is still to
+ *  come — once the minutes are there, the past stops stand in the history. */
+export function onwardStops<T extends { committee: string; session_date: string; public: boolean }>(
+  stops: T[] | undefined, ahead: boolean, now: Date = new Date(),
+): T[] {
+  const heute = localTodayISO(now);
+  const folge = (stops ?? []).filter((s) => !ahead || s.session_date.slice(0, 10) >= heute);
+  const offen = folge.filter((s) => s.public);
+  if (!offen.length) return folge.slice(0, 1);
+  const rat = offen.find((s) => /^rat\b/i.test(s.committee.trim()));
+  return rat && rat !== offen[0] ? [offen[0], rat] : [offen[0]];
+}
+
 /** Wie weit ein erwartetes Datum entfernt ist, grob: „in den nächsten
  *  Tagen", „in etwa einer Woche", „in etwa 5 Wochen" — eine Schätzung
  *  soll nicht genauer klingen, als sie ist. `null`, wenn es schon vorbei ist. */

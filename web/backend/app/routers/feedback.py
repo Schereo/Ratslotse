@@ -445,6 +445,11 @@ UI_EVENTS: dict[str, str] = {
     "roster_topic_chosen": "roster_topic_chosen",
     "roster_person_opened": "roster_person_opened",
     "topic_question_taken": "topic_question_taken",
+    # Where an agenda item comes from and goes to (impact measurement
+    # `sitzung-vorbereitung`): shown once per item page that has any of it, and
+    # followed — a station, a template named in the text, the topic page.
+    "item_path_shown": "item_path_shown",
+    "item_path_opened": "item_path_opened",
     # The list "Mehr dazu" under an answer (impact measurement
     # `antwort-aufgeraeumt`): shown once per answer, and which block was opened.
     "answer_more_shown": "answer_more_shown",

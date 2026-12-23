@@ -92,6 +92,39 @@ Bausteine dieser Seite. Sie haben eine gemeinsame Regel: Was ein
 Modell schreibt, wird im Code gegen die Quelle geprüft, und was sich nicht
 belegen lässt, erscheint nicht.
 
+### Was vor und nach der Sitzung liegt
+
+Schalter `sitzung-vorbereitung`, Daten aus `council/store_outlook.py`. Der
+Kurs bekommt sie nur auf Nachfrage (`session_course(ksinr, outlook=True)`);
+Mails und der Satz zur Sitzung rechnen weiter ohne sie.
+
+- **Nächste Stationen** (`next_stops`): Steht dieselbe Sache schon auf einer
+  späteren Tagesordnung, führt die Station dorthin. Sonst gilt der Plan aus
+  dem Kopf der Vorlage („Beratungsfolge“, `report_facts.planned_sequence`),
+  aber nur, wenn die Sitzung selbst darin steht, der Punkt hier nicht vertagt
+  wurde und der Sitzungskalender den Termin nicht widerlegt. Ein geplanter
+  Termin, der schon vorbei ist, erscheint nie als Plan. Nachgerechnet an den
+  Sitzungen von 2026: 199 von 205 geplanten öffentlichen Stationen kamen so,
+  sechs wurden vertagt oder umgelenkt. Der Verwaltungsausschuss steht als
+  nichtöffentlich da.
+- **Vorgeschichte über Nummern hinweg**: „26/0681“ und „26/0681/1“ sind eine
+  Sache, ebenso ein Antrag ohne Vorlage, der mit gleichem Titel, Absender und
+  Datum in mehreren Gremien steht (`course.motion_stem`). Ab vier Fassungen
+  unter einer Nummer ist es eine Serie (der monatliche Bericht 26/0019) und
+  wird nicht verbunden.
+- **In der Vorlage genannt** (`cited_templates`): frühere Vorlagen, deren
+  Nummer im Text dieser Vorlage steht, höchstens drei, mit dem festgehaltenen
+  Ergebnis. Ähnliches wird hier nicht gesucht.
+- **Themenseite**: Der Verweis erscheint, wenn der Titel das Thema beim Namen
+  nennt und die Regeln der Themenakte ihn annehmen
+  (`themenakten.dossier_link_for_title`).
+- **Nächste Sitzung** (`next_scheduled`): der Termin aus dem Kalender, solange
+  es zu ihm noch keine Tagesordnung gibt. `next_session` bleibt der Verweis
+  auf eine Sitzung mit Kennung; die App liest dort eine Nummer.
+
+Steht ein Termin schon als Station da, lässt das Dossier seinen Satz dazu weg
+(„Der Rat berät am …“).
+
 ### Aus den Unterlagen: das Dossier
 
 Ziel ist, dass man die Unterlagen nur noch zum Gegenlesen braucht. Je Vorlage

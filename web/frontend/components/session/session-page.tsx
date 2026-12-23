@@ -41,8 +41,8 @@ import { Aufklapp } from "@/components/aufklapp";
 import { courseIcon, COURSE_LOCK_ICON, COURSE_START_ICON } from "@/lib/course-icons";
 import type { CourseItem, CourseStage, SessionCourse } from "@/lib/course";
 import {
-  againOnAgenda, firstSentence, formalActTitle, groupFormalActs, outcomeCounts, priorStations, roughlyIn, sessionKicker,
-  sessionPhase, splitNumber, type SessionPhase,
+  againOnAgenda, firstSentence, formalActTitle, groupFormalActs, onwardStops, outcomeCounts, priorStations,
+  roughlyIn, sessionKicker, type SessionPhase, sessionPhase, shortDay, splitNumber,
 } from "@/lib/session-page";
 import { archivHref, decisionHref, mitlesenHref, punktHref, sitzungHref } from "@/lib/routes";
 import { localTodayISO } from "@/lib/live";
@@ -96,6 +96,8 @@ interface Ctx {
   punktSeite: boolean;
   antraege: boolean;
   ausDenUnterlagen: boolean;
+  /** Flag `sitzung-vorbereitung`: next stops and the date from the calendar. */
+  vorbereitung: boolean;
   /** Schalter `mitlesen`: der Einstieg im Kopf (während der Sitzung als Primäraktion). */
   mitlesen: boolean;
   now: Date;
@@ -151,9 +153,10 @@ export function SessionPage({ data, ksinr, flashTop, tops, weit, zurueckHref, on
   const punktSeite = useFeature("punkt-seite");
   const antraege = useFeature("aenderungsantraege");
   const ausDenUnterlagen = useFeature("aus-den-unterlagen");
+  const vorbereitung = useFeature("sitzung-vorbereitung");
   const mitlesen = useFeature("mitlesen");
   const notizen = useOwnNotes(ksinr);
-  const ctx: Ctx = { data, ksinr, phase, itemsByNr, course, outcomeByItem, decisionByItem, videoByItem, voteByItem, decisionTextByItem, flashTop, punktSeite, antraege, ausDenUnterlagen, mitlesen, now, notizen, tops };
+  const ctx: Ctx = { data, ksinr, phase, itemsByNr, course, outcomeByItem, decisionByItem, videoByItem, voteByItem, decisionTextByItem, flashTop, punktSeite, antraege, ausDenUnterlagen, vorbereitung, mitlesen, now, notizen, tops };
   const [gewaehlt, setGewaehlt] = useState<number | null>(null);
   const topsKey = tops.join(",");
   useEffect(() => { setGewaehlt(null); }, [topsKey]);
@@ -577,10 +580,11 @@ function ItemCard({ ctx, nr, onVorschau, gewaehlt }: {
   const fuss = [
     agenda.template_number ? `Vorlage ${agenda.template_number}` : null,
     nachher || !frueher.length ? null
-      : frueher.length === 1 ? `vorher ${shortCommittee(frueher[0].committee)} ${kurzdatum(frueher[0].session_date)}`
+      : frueher.length === 1 ? `vorher ${shortCommittee(frueher[0].committee)} ${shortDay(frueher[0].session_date, ctx.data.session_date)}`
       : `vorher in ${frueher.length}\u00a0Sitzungen`,
     nachher || frame || !anlagen ? null : `${anlagen}\u00a0${anlagen === 1 ? "Unterlage" : "Unterlagen"}`,
   ].filter(Boolean).join(" · ");
+  const danach = danachText(ctx, nr);
 
   return (
     <article id={domId}
@@ -671,7 +675,7 @@ function ItemCard({ ctx, nr, onVorschau, gewaehlt }: {
               </p>
             </ErklaerBereich>
           )}
-          {offen && item.journey.length > 1 && <Journey ctx={ctx} item={item} />}
+          {offen && item.journey.length > 1 && <Journey ctx={ctx} item={item} antrag={!agenda.template_number} />}
           {item.next_on_agenda && (
             <div className="mt-3 rounded-xl border border-primary/20 bg-primary/[0.06] px-3 pt-2.5 text-sm">
               <p className="text-foreground">
@@ -688,7 +692,7 @@ function ItemCard({ ctx, nr, onVorschau, gewaehlt }: {
               {agenda.anlagen.map((a, i) => (
                 <li key={i}><a href={a.url} target="_blank" rel="noreferrer"
                   className="relative z-[1] inline-flex min-h-9 items-center gap-1.5 text-sm text-primary hover:underline">
-                  {a.label} <ExternalLink className="h-3.5 w-3.5" aria-hidden /></a></li>
+                  {a.label} <ExternalLink className="h-3.5 w-3.5 flex-none" aria-hidden /></a></li>
               ))}
             </ul>
           )}
@@ -698,9 +702,11 @@ function ItemCard({ ctx, nr, onVorschau, gewaehlt }: {
               Antrag im Ratsinfo <ExternalLink className="h-3.5 w-3.5" aria-hidden />
             </a>
           )}
-          {(fuss || notiz) && (
+          {(fuss || danach || notiz) && (
             <p className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted-foreground">
-              {fuss && <span>{fuss}</span>}
+              {(fuss || danach) && (
+                <span>{fuss}{fuss && danach && " · "}{danach && <span className="font-medium text-foreground">{fuss ? danach : satzanfang(danach)}</span>}</span>
+              )}
               {notiz && (
                 <a href={`${punktHref(ctx.ksinr, nr)}#notiz`}
                   className="relative z-[1] inline-flex min-h-6 items-center gap-1 font-medium text-primary hover:underline">
@@ -715,13 +721,23 @@ function ItemCard({ ctx, nr, onVorschau, gewaehlt }: {
   );
 }
 
-const kurzdatum = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
+const satzanfang = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
-function Journey({ ctx, item }: { ctx: Ctx; item: CourseItem }) {
+/** „danach Finanzen & Beteiligungen 03.02., Rat 22.02.“ — where the item goes
+ *  next. The minutes phase names only what is still ahead. */
+function danachText(ctx: Ctx, nr: string): string | null {
+  const stopps = onwardStops(ctx.course.items[nr]?.next_stops, ctx.phase === "protocol", ctx.now);
+  if (!stopps.length) return null;
+  return `danach\u00a0${stopps.map((s) =>
+    // Gremium und Tag gehören zusammen in eine Zeile.
+    `${shortCommittee(s.committee)}\u00a0${shortDay(s.session_date, ctx.data.session_date)}${s.public ? "" : ", nichtöffentlich"}`).join(", ")}`;
+}
+
+function Journey({ ctx, item, antrag }: { ctx: Ctx; item: CourseItem; antrag: boolean }) {
   return (
     <div className="mt-3 border-t border-border/60 pt-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <p className={KICKER}>Der Weg dieser Vorlage</p>
+        <p className={KICKER}>{antrag ? "Der Weg dieses Antrags" : "Der Weg dieser Vorlage"}</p>
         <p className={KICKER}>{item.journey.length} Stationen</p>
       </div>
       <ol className="mt-2 flex flex-wrap items-center gap-2">
@@ -800,6 +816,9 @@ function FormalActCard({ ctx, nrs, onVorschau }: { ctx: Ctx; nrs: string[]; onVo
   const erste = ctx.course.items[nrs[0]];
   const ergebnisse = nrs.map((nr) => ctx.outcomeByItem[topKey(nr)] ?? null);
   const alleGleich = ergebnisse.every((o) => o && o === ergebnisse[0]);
+  // Meist gehen alle zusammen weiter; dann steht es einmal, sonst je Zeile.
+  const danach = nrs.map((nr) => danachText(ctx, nr));
+  const gemeinsam = danach[0] && danach.every((d) => d === danach[0]) ? danach[0] : null;
   const nurWidmung = titel.every((t) => /widmung/i.test(t)) && !titel.some((t) => /einziehung/i.test(t));
   return (
     <article className="rounded-xl border border-border bg-card p-4 shadow-sm">
@@ -810,6 +829,7 @@ function FormalActCard({ ctx, nrs, onVorschau }: { ctx: Ctx; nrs: string[]; onVo
       </div>
       <h4 className="mt-1.5 text-[17px] font-semibold text-foreground">{formalActTitle(titel)}</h4>
       <p className="mt-1 text-sm text-muted-foreground">{nurWidmung ? TEXT.widmung : TEXT.formalakt}</p>
+      {gemeinsam && <p className="mt-1.5 text-meta font-medium text-foreground">{satzanfang(gemeinsam)}</p>}
       <ul className="mt-3 divide-y divide-border/60 border-t border-border/60">
         {nrs.map((nr, i) => {
           const agenda = ctx.itemsByNr.get(nr);
@@ -828,7 +848,7 @@ function FormalActCard({ ctx, nrs, onVorschau }: { ctx: Ctx; nrs: string[]; onVo
                     Text — nach dem Protokoll, was beschlossen wurde, statt der
                     Ankündigung („Der Ausschuss berät …"). */}
                 <span className="line-clamp-2 text-sm text-muted-foreground">
-                  {[agenda?.template_number ? `Vorlage ${agenda.template_number}` : null,
+                  {[agenda?.template_number ? `Vorlage ${agenda.template_number}` : null, gemeinsam ? null : danach[i],
                     ctx.decisionTextByItem[topKey(nr)] ?? (agenda ? kurzfassung(agenda) : null)].filter(Boolean).join(" · ")}
                 </span>
               </span>
@@ -858,11 +878,12 @@ function FormalActCard({ ctx, nrs, onVorschau }: { ctx: Ctx; nrs: string[]; onVo
 
 /** Wann das Protokoll kommt — gerechnet im Backend
  *  (`council/protokoll_erwartung.py`), hier nur in Worte gefasst. */
-function protokollErwartung(e: Ctx["course"]["protocol_estimate"], now: Date): string {
+function protokollErwartung(e: Ctx["course"]["protocol_estimate"], now: Date, terminSteht: boolean): string {
   if (!e) return "Kommt meist erst einige Wochen später.";
   const wann = roughlyIn(e.expected, now);
   if (!wann) return "Liegt noch nicht vor.";
   const satz = wann.charAt(0).toUpperCase() + wann.slice(1);
+  if (e.basis === "next_session" && terminSteht) return `${satz}.`;
   return e.basis === "next_session"
     ? `${satz}. Genehmigt wird es am ${formatDate(e.approval_date)}.`
     : `${satz}, grob geschätzt.`;
@@ -873,7 +894,13 @@ const SEITENKARTE = "rounded-xl border border-border bg-card p-4 shadow-sm";
 function SideCards({ ctx }: { ctx: Ctx }) {
   const { data, phase, ksinr, course, now } = ctx;
   const protokollUrl = data.decisions?.find((d) => d.protocol_url)?.protocol_url ?? null;
-  const next = course.next_session;
+  // The calendar knows the date before there is an agenda (and a session to
+  // link to) for it.
+  const next = course.next_scheduled ? { ...course.next_scheduled, ksinr: null, has_agenda: false } : course.next_session;
+  const uhr = next?.session_time ? ` · ${next.session_time.slice(0, 5)} Uhr` : "";
+  const termin = ctx.vorbereitung ? next : null;
+  const genehmigt = course.protocol_estimate?.basis === "next_session"
+    && course.protocol_estimate.approval_date.slice(0, 10) === termin?.session_date.slice(0, 10);
   const punkt = "absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full";
   const vorbei = phase === "past" || phase === "live";
   return (
@@ -884,13 +911,15 @@ function SideCards({ ctx }: { ctx: Ctx }) {
           <div className="mt-2 text-sm">
             <p className="text-muted-foreground">Nächste Sitzung</p>
             <p className="font-medium text-foreground">
-              {formatDate(next.session_date)}{next.session_time ? ` · ${next.session_time.slice(0, 5)} Uhr` : ""}
+              {formatDate(next.session_date)}{uhr}
             </p>
             {next.location && <p className="text-muted-foreground">{next.location}</p>}
-            <Link href={sitzungHref(next.ksinr)}
-              className="mt-1 inline-flex min-h-11 items-center gap-1.5 font-medium text-primary hover:underline">
-              {next.has_agenda ? "Zur Tagesordnung" : "Zur Sitzung"} <ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
+            {next.ksinr != null && (
+              <Link href={sitzungHref(next.ksinr)}
+                className="mt-1 inline-flex min-h-11 items-center gap-1.5 font-medium text-primary hover:underline">
+                {next.has_agenda ? "Zur Tagesordnung" : "Zur Sitzung"} <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+            )}
           </div>
         ) : (
           <p className="mt-2 text-sm text-muted-foreground">Die nächste Sitzung steht noch nicht im Kalender.</p>
@@ -901,10 +930,22 @@ function SideCards({ ctx }: { ctx: Ctx }) {
               <span className="block font-medium text-foreground">Sitzung</span>
               <span className="text-muted-foreground">{phase === "live" ? "Läuft gerade." : formatDate(data.session_date)}</span>
             </li>
+            {termin && (
+              <li className="relative">
+                <span aria-hidden className={cn(punkt, "border-2 border-primary/50 bg-card")} />
+                <span className="block font-medium text-foreground">Nächste Sitzung</span>
+                <span className="text-muted-foreground">
+                  {termin.ksinr != null
+                    ? <Link href={sitzungHref(termin.ksinr)} className="textlink">{formatDate(termin.session_date)}{uhr}</Link>
+                    : `${formatDate(termin.session_date)}${uhr}`}
+                  {genehmigt ? ". Dort wird das Protokoll genehmigt." : ""}
+                </span>
+              </li>
+            )}
             <li className="relative">
               <span aria-hidden className={cn(punkt, "border-2 border-primary/50 bg-card")} />
               <span className="block font-medium text-foreground">Protokoll</span>
-              <span className="text-muted-foreground">{protokollErwartung(course.protocol_estimate, now)}</span>
+              <span className="text-muted-foreground">{protokollErwartung(course.protocol_estimate, now, genehmigt)}</span>
             </li>
             <li className="relative">
               <span aria-hidden className={cn(punkt, "border-2 border-primary/50 bg-card")} />
