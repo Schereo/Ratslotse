@@ -93,10 +93,15 @@ def process(council_db: Path, delay: float = 0.3, skip_memberships: bool = False
     # 2. Mitgliedschaften je Person (alle Wahlperioden in einem Abruf).
     memberships = failed = 0
     if not skip_memberships:
-        kpenrs = sorted(personen)
+        # Auch wer in keiner Liste mehr steht: Mit dem Mandat verschwindet die
+        # Person dort, ihre Seite führt aber das Ende. Ohne diesen Abruf
+        # blieben die Ämter bei uns für immer offen (25 Personen, 12/2026).
+        kpenrs = sorted(personen.keys() | set(store.person_numbers()))
         for i, kpenr in enumerate(kpenrs, 1):
             try:
                 rows = stammdaten.fetch_person_mitarbeit(scraper, kpenr)
+                if not rows and kpenr not in personen:
+                    continue  # Seite gelöscht: der gespeicherte Stand bleibt
                 memberships += store.save_memberships(kpenr, rows)
             except Exception as exc:  # noqa: BLE001
                 failed += 1
