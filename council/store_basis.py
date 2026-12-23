@@ -42,6 +42,7 @@ class StoreBasis:
         from pathlib import Path
 
         from council.places import Place
+        from council.store_personen import _Namesakes
 
         #: Die offene Verbindung zur Rats-Datenbank. Angelegt in
         #: ``CouncilStore.__init__``, mit ``row_factory = sqlite3.Row``.
@@ -107,4 +108,23 @@ class StoreBasis:
 
         def session_item(self, ksinr: int, item_number: str) -> dict | None:
             """Ein Tagesordnungspunkt, wie seine Seite ihn zeigt (``store_sitzungen``)."""
+            ...
+
+        def person_slug(self, name: str) -> str:
+            """Slug of a name, folded onto its canonical form (``store_personen``)."""
+            ...
+
+        def _people_named(self, surname: str) -> _Namesakes:
+            """Everyone the attendance lists know under this surname (``store_personen``)."""
+            ...
+
+        @classmethod
+        def _name_match(cls, speaker: str, vorname: str, nachname: str,
+                        bekannte_teile: frozenset[str] = frozenset()) -> str | None:
+            """``"full"``, ``"bare"`` or not this person at all (``store_personen``)."""
+            ...
+
+        @staticmethod
+        def _bare_speaker(speech: dict, namesakes: _Namesakes, slug: str) -> bool:
+            """An entry with only the surname: is ``slug`` meant (``store_personen``)?"""
             ...
