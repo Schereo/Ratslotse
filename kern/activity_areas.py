@@ -72,7 +72,7 @@ AREAS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
 #: page for agents, a shared answer and the catch-all row. None of them says
 #: what an account did with Ratslotse.
 NO_AREA: frozenset[str] = frozenset({
-    "/", "/login", "/register", "/forgot-password", "/reset-password", "/verify-email",
+    "/", "/login", "/register", "/forgot-password", "/reset-password", "/verify-email", "/abmelden",
     "/impressum", "/datenschutz", "/barrierefreiheit", "/oauth/freigeben", "/g",
     seitenaufrufe.ANDERE,
 })

@@ -168,6 +168,16 @@ class MagicLinkRequest(BaseModel):
     token: str = Field(min_length=20, max_length=800)
 
 
+class UnsubscribePreviewRequest(BaseModel):
+    """The token from an unsubscribe link in a mail (``kern/unsubscribe.py``)."""
+    token: str = Field(min_length=20, max_length=800)
+
+
+class UnsubscribeRequest(UnsubscribePreviewRequest):
+    """``kind``: only the kind of mail the link came with; ``all``: every mail."""
+    scope: Literal["kind", "all"]
+
+
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str

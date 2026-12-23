@@ -147,7 +147,7 @@ function GrowthCard({ kicker, total, delta, series, days }: { kicker: string; to
  *  Ratsinfo-Seite tragen ihren Bereich, sonst sähen sie aus wie vier Seiten. */
 const SEITEN_NAMEN: Record<string, string> = {
   "/": "Startseite", "/login": "Anmelden", "/register": "Registrieren", "/forgot-password": "Passwort vergessen",
-  "/reset-password": "Passwort zurücksetzen", "/verify-email": "E-Mail bestätigen", "/hilfe": "Hilfe",
+  "/reset-password": "Passwort zurücksetzen", "/verify-email": "E-Mail bestätigen", "/abmelden": "E-Mails abbestellen", "/hilfe": "Hilfe",
   "/impressum": "Impressum", "/datenschutz": "Datenschutz", "/barrierefreiheit": "Barrierefreiheit",
   "/changelog": "Changelog", "/g": "Geteilte Antwort", "/kommunalwahl": "Kommunalwahl", "/wahlabend": "Wahlabend",
   "/council": "Ratsinfo", "/council?tab=decisions": "Ratsinfo · Suche", "/council?tab=sessions": "Ratsinfo · Sitzungen",

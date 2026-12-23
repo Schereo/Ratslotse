@@ -66,7 +66,7 @@ export const CLOSED_PATHS = [
   "/council/sitzung/mitlesen",
   // Accounts and personal links.
   "/login", "/register", "/forgot-password", "/reset-password", "/verify-email",
-  "/notiz-einladung", "/oauth",
+  "/notiz-einladung", "/abmelden", "/oauth",
   // The betting game: its scoreboards carry the names players gave themselves.
   "/tipp",
   // The internal twins of the open council pages (lib/full-page.ts) — the

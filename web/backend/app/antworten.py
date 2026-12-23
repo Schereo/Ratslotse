@@ -690,6 +690,22 @@ class BookmarkList(TypedDict):
 # --------------------------------------------------------------------------
 
 
+class UnsubscribePreview(TypedDict):
+    """What an unsubscribe link from a mail stands for (``POST /api/mail/unsubscribe/preview``).
+
+    ``kind_label`` is the name of the switch that kind of mail hangs on —
+    ``None`` for a bundle of several notifications, where only "all mails"
+    is on offer. Nothing about the account.
+    """
+    valid: bool
+    kind_label: str | None
+
+
+class UnsubscribeResult(TypedDict):
+    """The answer to switching mails off — the same however often it is asked."""
+    ok: bool
+
+
 class MagicLinkPreview(TypedDict):
     """Vorschau auf einen Anmeldelink aus einer Mail (``POST /api/auth/magic/preview``).
 
