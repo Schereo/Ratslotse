@@ -62,6 +62,7 @@ import os
 import re
 import zlib
 from dataclasses import dataclass
+from itertools import islice
 
 import pypdf
 
@@ -705,20 +706,28 @@ class Lesung:
 _PICTURE_STARTS = (b"\xff\xd8\xff", b"\x89PNG", b"II*\x00", b"MM\x00*")
 
 
-def as_pdf(data: bytes) -> bytes:
+#: Pages of a multi-page picture (TIFF) that are unpacked at most, whatever the
+#: caller allows. Every page is held as raw pixels (A4 at 300 dpi: 26 MB), so
+#: the limit must apply before, not after.
+MAX_PICTURE_PAGES = 40
+
+
+def as_pdf(data: bytes, max_pages: int | None = None) -> bytes:
     """Wrap a bare picture into a PDF; everything else comes back unchanged.
 
     The council info system also hands out scanned motions as JPEG, under the
     same address and labelled like a PDF. pypdf then says "Stream has ended
     unexpectedly" — on 23.12.2026 that was 101 of 913 motions, all readable.
+    A single page beyond Pillow's pixel limit raises `DecompressionBombError`.
     """
     if not data.startswith(_PICTURE_STARTS):
         return data
     from PIL import Image, ImageOps, ImageSequence  # noqa: PLC0415
 
+    limit = min(max_pages or MAX_PICTURE_PAGES, MAX_PICTURE_PAGES)
     with Image.open(io.BytesIO(data)) as picture:
         pages = [ImageOps.exif_transpose(frame).convert("RGB")
-                 for frame in ImageSequence.Iterator(picture)]
+                 for frame in islice(ImageSequence.Iterator(picture), limit)]
     out = io.BytesIO()
     pages[0].save(out, "PDF", save_all=True, append_images=pages[1:],
                   resolution=200, quality=92)
@@ -734,7 +743,7 @@ def lies_pdf(daten: bytes, model: str = MODEL, max_seiten: int | None = None,
     nachgelagerte Rechenprobe *weniger* prüfen, nicht scheitern. Ohne diese
     Zahl sähe ein halb gelesenes Dokument aus wie ein ganz gelesenes.
     """
-    leser = pypdf.PdfReader(io.BytesIO(as_pdf(daten)))
+    leser = pypdf.PdfReader(io.BytesIO(as_pdf(daten, max_seiten)))
     seiten = leser.pages if max_seiten is None else leser.pages[:max_seiten]
     teile: list[str] = []
     gelesen = uebersprungen = gedreht = zweit_gelesen = 0
