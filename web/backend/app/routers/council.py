@@ -52,6 +52,7 @@ from kern import roles as rollen
 from council import importance
 from council import live as live_mod
 from council import sitzungspause as pause_mod
+from council import videos
 from council import vorlagen as vorlagen_mod
 from council import places
 from council import topic_page
@@ -2189,7 +2190,7 @@ def session_detail(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Sitzung nicht gefunden.")
     session["agenda_items"] = store.agenda_items(ksinr)
     # Past sessions may have a parsed protocol → enrich with decisions + attendance.
-    session["decisions"] = store.get_decisions(ksinr)
+    session["decisions"] = store.session_decisions(ksinr, session["agenda_items"])
     session["attendance"] = store.get_attendance(ksinr)
     session["has_protocol"] = store.has_protocol(ksinr)
     # Vorläufige Ergebnisse aus der O1-Videoaufzeichnung (council/videos.py) —
@@ -2206,6 +2207,9 @@ def session_detail(
     # „Zuletzt geändert" (Tims Wunsch 18.08.): Die Push zur Änderungsmeldung
     # sagt nur noch den Satz — die Einzelheiten stehen hier, aus der Chronik.
     session["agenda_changes"] = _agenda_aenderungen(store, ksinr, session["agenda_items"])
+    # When the live window closes — as in the lists: without it a committee
+    # stayed LIVE on its own page while the Rat was already meeting.
+    _stamp_live_windows([session], store)
     # Live-Stand aus der Übertragung — die Tagesordnung hebt damit den
     # laufenden Punkt hervor (und sagt nach der Sitzung, dass sie vorbei ist).
     live_state = store.get_live_state(ksinr)
@@ -2249,6 +2253,18 @@ def session_item(
     punkt = store.session_item(ksinr, nr)
     if not punkt:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Tagesordnungspunkt nicht gefunden.")
+    # The provisional result, as on the session page — only until the minutes
+    # are there (lib/ergebnisse.ts holds the same rule for the session).
+    if not punkt["has_protocol"]:
+        try:
+            ergebnisse = store.get_video_results(ksinr)
+            ergebnisse += live_agenda.als_videoergebnisse(store.live_agenda_changes(ksinr), ergebnisse)
+            gesucht = videos.strip_prefix(punkt["item"]["item_number"])
+            treffer = next((v for v in ergebnisse if videos.strip_prefix(v["item_number"]) == gesucht), None)
+            if treffer:
+                punkt["video_result"] = treffer
+        except Exception:  # noqa: BLE001 — Zusatz, nie ein 500er der Punkt-Seite
+            _log.exception("Vorläufiges Ergebnis fehlgeschlagen für %s %s", ksinr, nr)
     # „Aus den Unterlagen": das belegte Dossier (council/template_dossier.py).
     # Fehlt es, holt ein angemeldeter Besuch es im Hintergrund nach — mit
     # Tagesdeckel und Sperre; die Seite zeigt solange die Felder ohne Modell.

@@ -26614,6 +26614,7 @@ export interface components {
             } | null;
             /** Terms */
             terms?: components["schemas"]["PageTerm"][];
+            video_result?: components["schemas"]["VideoResult"];
         };
         /**
          * SessionItemDocument
@@ -41468,4 +41469,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 1b1399c02f227fbd5970d71b25aa0b293856b178d7edf7f155b8165c6fdea8e1
+// vertrag-sha256: 11342dfe2d0f314155edc24bec4cf1bb1eaecbbebda7fe0c6a3723ae07ddac90

@@ -172,6 +172,8 @@ class UnterlagenMixin(StoreBasis):
             labels.add(schluessel)
             sb = steckbriefe.get(did) or {}
             art = "template" if d["source"] == "template" else (sb.get("doc_type") or document_types.classify(d["label"]))
+            if art in ("motion", "amendment", "report_request") and document_types.is_reply(d["label"]):
+                art = "statement"
             out.append({**d, "doc_type": art, "applicants": sb.get("applicants") or parties_in_text(d["label"]),
                         "n_pages": sb.get("n_pages"), "is_scan": bool(sb.get("is_scan"))})
         out.sort(key=lambda d: (document_types.rank(d["doc_type"]), d["first_seen"] or "", d["label"]))
@@ -741,6 +743,12 @@ class UnterlagenMixin(StoreBasis):
             aussagen = []
             for liste_name in ("plain", "not_included", "items", "coverage", "points", "dates", "open"):
                 for a in feld.get(liste_name) or []:
+                    # „Was danach passiert": the template lists its own route
+                    # through the committees. Stations up to this session are
+                    # not „danach" (seen 12/2026: 02.12. on a page for 21.12.).
+                    if (key_ == "next" and liste_name == "dates" and a.get("date")
+                            and r["session_date"] and a["date"][:10] <= r["session_date"]):
+                        continue
                     aussagen.append({**beleg(a), "kind": liste_name})
             if aussagen or feld.get("status") in ("stated_none",):
                 abschnitte.append({"key": key_, "title": titel, "status": feld.get("status"),
@@ -752,16 +760,21 @@ class UnterlagenMixin(StoreBasis):
                 "gists": [{**beleg(g["gist"]), "source": g.get("source")} for g in p.get("documents") or []]}
 
     def dossier_cost_label(self, template_number: str | None) -> str | None:
-        """„89.000 € jährlich" — nur, wenn ein Betrag belegt ist (Plan § 6.2)."""
+        """„89.000 € jährlich" — only when ONE amount is clearly what the city
+        pays for this item (Plan § 6.2).
+
+        The chip stands without the sentence it comes from, so it has to be
+        right on its own. Until 12/2026 it was the first amount of the dossier:
+        „30 €" (attendance fee), „6 €" (rent per m²), „400 € einmalig" (what
+        the applicants wanted to charge). Now several candidates, or none,
+        mean no chip — the item page has every amount with its sentence.
+        Measured on 384 dossiers with amounts: 74 keep a chip."""
+        from council import template_dossier  # noqa: PLC0415
+
         if not template_number:
             return None
         d = self.template_dossier(f"tn:{template_number}")
-        for a in ((d or {}).get("payload") or {}).get("costs", {}).get("items") or []:
-            if a.get("amount_eur"):
-                betrag = f"{float(a['amount_eur']):,.0f}".replace(",", ".")
-                art = {"yearly": " jährlich", "once": " einmalig"}.get(a.get("recurrence") or "", "")
-                return f"{betrag} €{art}"
-        return None
+        return template_dossier.cost_label(((d or {}).get("payload") or {}).get("costs", {}).get("items") or [])
 
     def dossier_lines(self, ksinr: int, item_number: str, limit: int = 30) -> list[str]:
         """Das Dossier als Kontextzeilen für Frag den Rat und Lotti (Plan § 6.5):

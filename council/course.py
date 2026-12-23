@@ -392,16 +392,67 @@ def is_motion(title: str | None, under_motions: bool = False) -> bool:
                             re.IGNORECASE))
 
 
+#: „(Antrag der SPD-Fraktion)" — the page already says „Antrag von …".
+_SENDER_PREFIX_RE = re.compile(
+    r"^(?:gemeinsamer?\s+|mündlicher?\s+|mdl\.\s+)?(?:Änderungs|Ergänzungs|Zusatz|Dringlichkeits)?"
+    r"(?:anträge?|antrag|anfrage)\s+(?:(?P<des>des)\s+|(?:der|von)\s+(?:der\s+)?)?(?=\S)", re.IGNORECASE)
+#: „CDU-Fraktion vom 05.112025", „… vom 14.04.2021, vertagt aus dem ASB".
+_SENDER_TAIL_RE = re.compile(
+    r"(?:\s*,)?\s*(?:vo[mn]\s+|v\.\s*)?\d{1,2}\s?\.\s?(?:\d{1,2}\.?\s?\d{2,4}|[A-Zä-ü]+\s+\d{4})(?:\s*-\s*bericht)?$"
+    r"|\s*,\s*(?:vertagt|ver?wiesen|verweisung|mündl)\b.*$|\s+auf der sitzung\b.*$|[\s;-]+antrag$", re.IGNORECASE)
+
+
+def _clean_sender(who: str) -> str | None:
+    """Just WHO: without „Antrag der …", a leftover date, a declined „Herrn"."""
+    w = " ".join(who.split())
+    if re.search(r"übergreifend", w, re.IGNORECASE):
+        return w or None
+    m = _SENDER_PREFIX_RE.match(w)
+    if m:
+        w = w[m.end():]
+        if m.group("des"):
+            w = re.sub(r"(rat|amt|bund|verband|verein)e?s\b", r"\1", w, count=1)
+    for _ in range(2):  # „… vom 14.04.2021, vertagt aus dem ASB": the date comes loose second
+        w = _SENDER_TAIL_RE.sub("", w).strip(" ,;-")
+    w = re.sub(r"^beratenden Mitglieds\b", "beratendes Mitglied", w)
+    w = re.sub(r"^beratenden Mitglieder\b", "beratende Mitglieder", w)
+    w = re.sub(r"\b(Rats|Aussch(?:uss|uß))?([Hh])errn\b", r"\1\2err", w)
+    return None if not w or re.match(r"vom?\b|\d", w, re.IGNORECASE) else w
+
+
 def applicant(title: str | None) -> str | None:
     """„Weißenmoorstraße (beratendes Mitglied Herr Pieper vom 22.05.2026)" →
     „beratendes Mitglied Herr Pieper". Nur für Anträge sinnvoll."""
     t = strip_result(title)
     m = _applicant_match(t)
     if m:
-        return " ".join(m.group("who").split()) or None
+        return _clean_sender(m.group("who"))
     m = re.match(r"^\s*(?:Änderungs|Ergänzungs|Zusatz)?antrag\s+(?:der|des|von)\s+(?P<who>.+?)\s+"
                  r"vom\s+\d", t, re.IGNORECASE)
-    return " ".join(m.group("who").split()) if m else None
+    return _clean_sender(m.group("who")) if m else None
+
+
+_FILLER = frozenset("beschluss bericht antrag vorlage stadt oldenburg nach über unter eine einer eines "
+                    "beim gemäß sowie durch gegen".split())
+
+
+def _stems(title: str | None) -> set[str]:
+    return {w[:6] for w in re.findall(r"[a-zäöüß]{4,}", strip_result(title).lower()) if w not in _FILLER}
+
+
+def decision_fits(agenda_title: str | None, decision_title: str | None) -> bool:
+    """Does a decision with the same number belong to this agenda item?
+
+    In 15 sessions since 2018 the minutes carry a second list with a numbering
+    of its own; matched by number alone, „Genehmigung des Protokolls" got the
+    decision on the 2024 budget and was the session's most important item
+    (Rat 18.12.2023). Procedural items and committee headings therefore only
+    take a decision that shares a word with them. Everything else keeps the
+    number as before: titles in the minutes are often worded differently."""
+    t = strip_result(agenda_title)
+    if not (FRAME_RE.search(t) or SECTION_RE.match(t)):
+        return True
+    return bool(_stems(t) & _stems(decision_title))
 
 
 def item_type(title: str | None, template_kind: str | None, deliberation: str | None,
@@ -803,6 +854,10 @@ def _zusammensetzung(punkte: list[dict]) -> str | None:
     return _aufzaehlen(teile)
 
 
+#: Ends the sentence of a session that is over but has no minutes yet.
+NO_MINUTES_YET = "Das Protokoll liegt noch nicht vor."
+
+
 def summary_sentence(items: dict[str, dict], outcomes: dict[str, str | None],
                      votes: dict[str, str | None], *, rat: bool, vorbei: bool = False) -> str | None:
     """Der Satz zur Sitzung — gerechnet, ohne Modell (Plan 3.1, Schritt 3.6).
@@ -844,7 +899,7 @@ def summary_sentence(items: dict[str, dict], outcomes: dict[str, str | None],
             saetze.append(f"{'Einer stand' if v == 1 else _zahl(v).capitalize() + ' standen'} schon einmal "
                           f"hier und {'wurde' if v == 1 else 'wurden'} vertagt.")
         if vorbei:
-            saetze.append("Das Protokoll liegt noch nicht vor.")
+            saetze.append(NO_MINUTES_YET)
         return " ".join(saetze) or None
 
     wer = "Der Rat" if rat else "Der Ausschuss"

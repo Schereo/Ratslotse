@@ -59,6 +59,10 @@ def test_art_aus_label_und_kopf():
     # Rangfolge: Anträge vor Satzungen, ein Änderungsantrag zur Satzung ist ein Antrag.
     assert document_types.classify("Änderungsantrag zur Satzung") == "amendment"
     assert document_types.rank("amendment") < document_types.rank("statute") < document_types.rank("other")
+    # Die Antwort der Verwaltung auf einen Antrag ist kein Antrag (stand als „Antrag dazu").
+    assert document_types.classify("Stellungnahme der Verwaltung zum Antrag der CDU-Fraktion") == "statement"
+    assert document_types.classify("Beantwortung der Anfrage der SPD-Fraktion") == "statement"
+    assert not document_types.is_reply("Antrag der FDP auf Stellungnahme der Verwaltung")
 
 
 def test_lesestoff_steht_vor_dem_belegmaterial():

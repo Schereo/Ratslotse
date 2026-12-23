@@ -419,7 +419,8 @@ def test_wichtig_nach_dem_protokoll_sind_die_wichtigsten_beschluesse(store):
     k = store.session_course(4652)["items"]
     wichtig = {n: it["important_reason"] for n, it in k.items() if it["important"]}
     # Die drei höchsten über der Schwelle; „Ö15.1" ohne Leerzeichen findet trotzdem seinen Punkt.
-    assert wichtig == {"Ö 6": "Warum 6", "Ö 8": "Warum 8", "Ö 9": "Warum 9"}
+    # Ohne Begründung: ``impact_reason`` begründet die Wertung und ist nicht für Leser*innen geschrieben.
+    assert wichtig == {"Ö 6": None, "Ö 8": None, "Ö 9": None}
     assert k["Ö 15.1"]["important"] is False
 
 
@@ -841,7 +842,8 @@ def test_satz_vom_modell_mit_rueckfall_und_nur_bei_neuen_angaben(store, monkeypa
     assert store.session_course(4652)["summary_source"] == "rule"
     assert session_summary.nachziehen(store, [4652])["geschrieben"] == 1
     k = store.session_course(4652)
-    assert (k["summary"], k["summary_source"]) == ("Satz vor dem Protokoll.", "model")
+    # Die Sitzung ist vorbei: Der zeitlose Satz des Modells bekommt dazu, was ihm fehlt.
+    assert (k["summary"], k["summary_source"]) == (f"Satz vor dem Protokoll. {course.NO_MINUTES_YET}", "model")
     # Nichts geändert: kein zweiter Aufruf.
     assert session_summary.nachziehen(store, [4652])["aktuell"] == 1 and len(aufrufe) == 1
 
@@ -861,3 +863,21 @@ def test_satz_vom_modell_mit_rueckfall_und_nur_bei_neuen_angaben(store, monkeypa
     # Ein Bericht schreibt nichts.
     assert session_summary.nachziehen(store, [4652], schreiben=False) == {
         "geschrieben": 0, "offen": 0, "aktuell": 1, "ohne_satz": 0, "fehler": 0, "usd": 0.0}
+
+
+def test_beschluss_mit_gleicher_nummer_gehoert_nicht_immer_zum_punkt():
+    """Manche Protokolle tragen eine zweite Liste mit eigener Nummerierung —
+    am 18.12.2023 bekam „Genehmigung des Protokolls" den Haushaltsbeschluss."""
+    passt = course.decision_fits
+    assert not passt("Genehmigung des Protokolls Nr. 17/2023", "Haushaltssatzung und Haushaltsplan 2024")
+    assert passt("Genehmigung der Tagesordnung", "Feststellung und Genehmigung der Tagesordnung")
+    # Sonst zählt die Nummer: Titel im Protokoll lauten oft anders.
+    assert passt("Weißenmoorstraße", "Tempo 30 auf der Straße am Moor")
+
+
+def test_absender_ist_nur_wer_ihn_stellt():
+    von = course._clean_sender
+    assert von("Antrag der SPD-Fraktion") == "SPD-Fraktion"
+    assert von("CDU-Fraktion vom 05.112025") == "CDU-Fraktion"
+    assert von("Antrag des Ratsherrn Lükermann vom 14.04.2021, vertagt aus dem ASB") == "Ratsherr Lükermann"
+    assert von("vom 14.04.2021") is None
