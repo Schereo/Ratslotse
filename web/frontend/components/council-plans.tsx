@@ -32,7 +32,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronDown, ChevronRight, CircleDashed, Info, MessageCircleQuestion } from "lucide-react";
 import { Aufklapp } from "@/components/aufklapp";
-import { ChartSkeleton, EmptyState, ScrollZeile } from "@/components/ui";
+import { AnalysisSkeleton } from "@/components/analysis-page";
+import { EmptyState, ScrollZeile } from "@/components/ui";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Kicker, StatusBadge } from "@/components/plans/parts";
 import { AxisGrid, Diamond, MarkGlyph, TimeAxis, TimeBand } from "@/components/plans/time-band";
@@ -474,7 +475,7 @@ export function PlansView() {
   // Sobald einmal sortiert oder gefiltert wurde, gleiten die Zeilen; gestaffelt einlaufen sie nur beim ersten Auftritt.
   const [moved, setMoved] = useState(false);
   const { root, capture } = useFlip<HTMLDivElement>(`${view}|${field ?? ""}`);
-  if (loading) return <div className="py-4"><ChartSkeleton bars={6} /></div>;
+  if (loading) return <AnalysisSkeleton sub="ziele" />;
   if (!data || data.count === 0) {
     return <EmptyState mascot="sleep" title="Noch keine Pläne" hint="Das Register der Pläne ist leer." />;
   }
