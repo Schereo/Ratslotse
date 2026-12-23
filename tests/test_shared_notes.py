@@ -561,6 +561,27 @@ def test_ein_neues_schluesselpaar_setzt_die_uebergabe_zurueck():
     assert offen["public_key"] == neu
 
 
+def test_neu_anfangen_stellt_angenommene_einladungen_an_den_anfang():
+    """Die Übergabe galt dem alten Schlüsselpaar; ohne Zurücksetzen half auch
+    eine zweite Einladung an dieselbe Adresse nicht mehr."""
+    anna, ben = _konto("anna@example.org", "Anna"), _konto("ben@example.org", "Ben")
+    note = _anlegen(anna)
+    anna.post(f"/api/shared-notes/{note['id']}/address-invites", json={"email": "ben@example.org", "token": TOKEN})
+    [inv] = ben.get("/api/shared-notes").json()["invitations"]
+    pfad, grants = f"/api/note-invites/address/{inv['id']}", f"/api/shared-notes/{note['id']}/grants/{inv['id']}"
+    alt = _identitaet(ben)
+    ben.post(f"{pfad}/accept")
+    assert anna.post(grants, json=_uebergabe(alt)).status_code == 204
+    assert ben.delete("/api/notes/keys").status_code == 200
+
+    da = ben.get(pfad).json()
+    assert (da["accepted"], da["grant"]) == (False, None)
+    neu = _identitaet(ben)
+    assert ben.post(f"{pfad}/accept").json()["accepted"] is True
+    assert anna.post(grants, json=_uebergabe(neu)).status_code == 204
+    assert ben.post(f"{pfad}/join", json=SCHLUESSEL).status_code == 200
+
+
 def test_der_einladungs_schalter_steht_nur_mit_dem_feature_in_den_einstellungen(monkeypatch):
     anna = _konto("anna@example.org", "Anna")
     arten = lambda: {k["key"] for k in anna.get("/api/account/notifications").json()["kinds"]}  # noqa: E731

@@ -16,21 +16,30 @@ function store(): Storage | null {
   try { return localStorage; } catch { return null; }
 }
 
+/** Counts the clean-ups. A field remembers the number it opened under: when
+ *  it closes AFTER the sign-out, it must not put its text back. */
+let era = 0;
+export const pendingEra = (): number => era;
+
 /** Private window, full storage: then only the running tab holds the text. */
-export function writePending(key: string, value: object): void {
+export function writePending(key: string, value: object, since: number = era): void {
+  if (since !== era) return;
   try { store()?.setItem(PREFIX + key, JSON.stringify(value)); } catch { /* as before: memory only */ }
 }
 
-export function readPending<T>(key: string): T | null {
-  try {
-    const raw = store()?.getItem(PREFIX + key);
-    return raw ? (JSON.parse(raw) as T) : null;
-  } catch {
-    return null;
-  }
+/** The entry as it lies there — to recognise later whether it still is the same. */
+export function rawPending(key: string): string | null {
+  try { return store()?.getItem(PREFIX + key) ?? null; } catch { return null; }
 }
 
-export function dropPending(key: string): void {
+export function parsePending<T>(raw: string | null): T | null {
+  try { return raw ? (JSON.parse(raw) as T) : null; } catch { return null; }
+}
+
+/** With `only`: just if exactly this still lies there. The window it came
+ *  from may have added to it in the meantime. */
+export function dropPending(key: string, only?: string): void {
+  if (only != null && rawPending(key) !== only) return;
   try { store()?.removeItem(PREFIX + key); } catch { /* nothing there then */ }
 }
 
@@ -48,6 +57,7 @@ export function pendingKeys(prefix: string): string[] {
 }
 
 export function clearPending(): void {
+  era += 1;
   for (const k of pendingKeys("")) dropPending(k);
 }
 

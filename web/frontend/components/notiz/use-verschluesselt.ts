@@ -26,7 +26,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/api";
-import { dropPending, pendingKeys, readPending, tabId, writePending } from "@/lib/note-pending";
+import { dropPending, parsePending, pendingEra, pendingKeys, rawPending, tabId, writePending } from "@/lib/note-pending";
 import { deleteDoc, encryptDoc, loadDoc, saveDoc, type Loaded, type NoteArt, type NoteBlob, type TargetKind } from "@/lib/notizen";
 import * as krypto from "@/lib/notiz-krypto";
 import type { Offen } from "@/components/notiz/notiz-schloss";
@@ -78,27 +78,38 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
   const entwuerfe = `note:${owner}:${ziel}:`;
   const entwurfKey = entwuerfe + tabId();
   /** Woher der zurückgeholte Text kam (auch ein Fenster, das es nicht mehr gibt). */
-  const herkunft = useRef<string | null>(null);
+  const herkunft = useRef<{ k: string; raw: string } | null>(null);
+  const era = useRef(pendingEra());
+  /** Gerade ist etwas unterwegs — oder das letzte Speichern scheiterte, ohne
+   *  dass klar ist, ob es ankam. Dann kann beim Server ein anderer Text liegen
+   *  als `zuletzt`. */
+  const laeuft = useRef(false);
+  const ungewiss = useRef(false);
+  /** Steht genau das beim Server? */
+  const sauber = (roh: string) => roh === zuletzt.current && !laeuft.current && !ungewiss.current;
 
   const setzeVersion = (v: number) => { versionRef.current = v; setVersion(v); };
 
   const entwurfAblegen = (blob: NoteBlob) => writePending(entwurfKey,
-    { ...blob, base: versionRef.current, keyVersion, at: Date.now() } satisfies Entwurf);
+    { ...blob, base: versionRef.current, keyVersion, at: Date.now() } satisfies Entwurf, era.current);
   const entwurfWeg = () => {
     dropPending(entwurfKey);
-    if (herkunft.current) dropPending(herkunft.current);
+    if (herkunft.current) dropPending(herkunft.current.k, herkunft.current.raw);
     herkunft.current = null;
   };
   const entwurfLesen = async (): Promise<{ doc: T; base: number } | null> => {
     const da = pendingKeys(entwuerfe).flatMap((k) => {
-      const e = readPending<Entwurf>(k);
-      return e && (k === entwurfKey || Date.now() - e.at >= FREMDES_FENSTER_MS) ? [{ k, e }] : [];
+      const raw = rawPending(k);
+      const e = parsePending<Entwurf>(raw);
+      return raw && e && (k === entwurfKey || Date.now() - e.at >= FREMDES_FENSTER_MS) ? [{ k, raw, e }] : [];
     }).sort((a, b) => Number(b.k === entwurfKey) - Number(a.k === entwurfKey) || b.e.at - a.e.at);
-    for (const { k, e } of da) {
+    for (const { k, raw, e } of da) {
+      // Unter einem neueren Schlüssel geschrieben: nicht unserer zum Wegräumen.
+      if (e.keyVersion > keyVersion) continue;
       const d = e.keyVersion === keyVersion
         ? await krypto.decryptNote<T>(dk, krypto.aad(kind, key, art), e.iv, e.ciphertext) : null;
-      if (d != null) { herkunft.current = k; return { doc: d, base: e.base }; }
-      dropPending(k);
+      if (d != null) { herkunft.current = { k, raw }; return { doc: d, base: e.base }; }
+      dropPending(k, raw);
     }
     return null;
   };
@@ -106,6 +117,7 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
   useEffect(() => {
     let weg = false;
     geladen.current = false;
+    era.current = pendingEra();
     setStand("lädt");
     void (unterwegs.get(ziel) ?? Promise.resolve()).then(() => loadDoc<T>(dk, kind, key, art)).then(async (n) => {
       const entwurf = await entwurfLesen();
@@ -117,6 +129,7 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
       aktuell.current = d;
       setDoc(d);
       zuletzt.current = JSON.stringify(server);
+      ungewiss.current = false;
       eigene.current = new Set();
       setUm(n?.updatedAt ?? null);
       setUnlesbar(n != null && !n.lesbar);
@@ -141,9 +154,14 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
   /** `basis`: nur beim „Meine behalten“ vorgegeben, sonst der Stand von jetzt. */
   const einmal = useCallback(async (wert: T, erzwingen: boolean, basis?: number) => {
     const roh = JSON.stringify(wert);
-    if (!erzwingen && roh === zuletzt.current) return;
+    if (!erzwingen && sauber(roh)) {
+      // Wieder der gespeicherte Text: Dann ist auch nichts mehr gescheitert.
+      setStand((s) => (s === "fehler" || s === "zulang" ? "bereit" : s));
+      return;
+    }
     const b = basis ?? versionRef.current;
     setStand("speichert");
+    laeuft.current = true;
     try {
       const fertig = bereitliegend.current?.roh === roh ? bereitliegend.current.blob : undefined;
       const senden = (auf: number) => {
@@ -158,6 +176,8 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
         // Der Stand beim Server ist unser eigener: darauf aufsetzen, nicht fragen.
         r = await senden(r.conflict.version);
       }
+      laeuft.current = false;
+      ungewiss.current = false;
       if (r.ok) {
         zuletzt.current = roh;
         setzeVersion(r.version);
@@ -173,7 +193,10 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
         setStand("konflikt");
       }
     } catch (e) {
-      setStand(e instanceof ApiError && (e.status === 413 || e.status === 422) ? "zulang" : "fehler");
+      laeuft.current = false;
+      const zulang = e instanceof ApiError && (e.status === 413 || e.status === 422);
+      ungewiss.current ||= !zulang;
+      setStand(zulang ? "zulang" : "fehler");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dk, keyVersion, kind, key, art, istLeer]);
@@ -197,9 +220,14 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
     aktuell.current = doc;
     if (!geladen.current) return;
     const roh = JSON.stringify(doc);
-    if (roh !== zuletzt.current) {
+    if (sauber(roh)) {
+      // Getippt und wieder zurückgenommen: Der Entwurf von eben gilt nicht
+      // mehr — beim nächsten Öffnen überschriebe er sonst die Notiz.
+      bereitliegend.current = null;
+      entwurfWeg();
+    } else {
       void encryptDoc(dk, kind, key, art, doc).then((blob) => {
-        if (JSON.stringify(aktuell.current) !== roh || roh === zuletzt.current) return;
+        if (JSON.stringify(aktuell.current) !== roh || sauber(roh)) return;
         bereitliegend.current = { roh, blob };
         entwurfAblegen(blob);
       });
@@ -216,7 +244,7 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
   useEffect(() => {
     const sichern = () => {
       if (!geladen.current || standRef.current === "konflikt" || standRef.current === "neuerschluessel") return;
-      if (JSON.stringify(aktuell.current) !== zuletzt.current) void speichern(aktuell.current);
+      if (!sauber(JSON.stringify(aktuell.current))) void speichern(aktuell.current);
     };
     const versteckt = () => { if (document.visibilityState === "hidden") sichern(); };
     window.addEventListener("pagehide", sichern);

@@ -107,6 +107,33 @@ def test_notiz_mit_version_statt_stillem_ueberschreiben():
     assert neu > v + 1 and c.put(ZIEL, json={**NOTE, "version": v}).status_code == 409
 
 
+@pytest.mark.parametrize("art", ["loeschen", "schreiben"])
+def test_was_zwischen_pruefen_und_schreiben_ankommt_bleibt(art, monkeypatch):
+    """Zwei Anfragen zugleich: Lesen sperrt nichts, also muss die Version auch
+    im DELETE und im UPDATE stehen."""
+    ziel = (1, "decision", "7", "note")
+    a, b = Store(RATSLOTSE_DB), Store(RATSLOTSE_DB)
+    try:
+        _, erst = a.put_note(*ziel, iv="i", ciphertext="alt", key_version=1, base_version=0)
+        lesen, dran = a._note_row, [True]
+
+        def dazwischen(*args):
+            r = lesen(*args)
+            if dran:
+                dran.clear()
+                assert b.put_note(*ziel, iv="i", ciphertext="neu", key_version=1, base_version=r["version"])[0]
+            return r
+
+        monkeypatch.setattr(a, "_note_row", dazwischen)
+        ok, da = (a.delete_note(*ziel, base_version=erst["version"]) if art == "loeschen" else
+                  a.put_note(*ziel, iv="i", ciphertext="drüber", key_version=1, base_version=erst["version"]))
+        assert not ok and da["ciphertext"] == "neu"
+        assert [n["ciphertext"] for n in b.get_notes(1)] == ["neu"]
+    finally:
+        a.close()
+        b.close()
+
+
 def test_nach_dem_neu_anfangen_gilt_kein_alter_schluessel_mehr():
     """Ein Gerät mit dem alten Datenschlüssel schrieb sonst Notizen, die
     niemand mehr öffnen kann: Die Version war nach dem Neuanfang wieder 1."""

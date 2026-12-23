@@ -3,6 +3,7 @@ import { speicherStub } from "./__testhilfen/speicher";
 import * as Y from "yjs";
 import { Awareness } from "y-protocols/awareness";
 import { newNoteKey, type NoteKey } from "./shared-note-crypto";
+import { clearPending } from "./note-pending";
 import { SharedNoteLive, TicketRefused, type SocketLike } from "./shared-note-live";
 
 /** Ein Relais im Speicher, das sich verhält wie `routers/shared_notes.py`:
@@ -163,6 +164,64 @@ describe("Live-Verbindung einer gemeinsamen Notiz", () => {
     await ruhe();
     expect(wieder.text()).toBe("offline");
     expect(fremd.text()).toBe("offline");
+    expect(lager.length).toBe(0);
+  });
+
+  it("offline auf einem Stand weitergeschrieben, den das neue Feld noch nicht kennt: alles kommt an", async () => {
+    const relais = new Relais();
+    const nk = await newNoteKey();
+    const ben = client(relais, nk);
+    await ruhe();
+    ben.doc.getText("t").insert(0, "Basis ");
+    const anna = client(relais, nk, { retryMs: [10_000] });
+    await ruhe();
+    for (const s of [...relais.clients]) s.trennen(1006);
+    await ruhe(5);
+    anna.doc.getText("frei").insert(0, "geht ohne Basis");
+    anna.doc.getText("t").insert(6, "braucht sie");
+    anna.live.destroy();
+    await ruhe();
+    const wieder = client(relais, nk);
+    await ruhe();
+    expect(wieder.text()).toBe("Basis braucht sie");
+    const neu = client(relais, nk);
+    await ruhe();
+    expect(neu.text()).toBe("Basis braucht sie");
+    expect(neu.doc.getText("frei").toString()).toBe("geht ohne Basis");
+  });
+
+  it("zwei Fenster offline: Das zweite räumt nicht weg, was im ersten inzwischen dazukam", async () => {
+    const relais = new Relais();
+    const nk = await newNoteKey();
+    const eins = client(relais, nk, { ticket: async () => { throw new Error("offline"); }, retryMs: [10_000], keepMs: 1 });
+    await ruhe();
+    eins.doc.getText("t").insert(0, "eins ");
+    await ruhe();
+    let netz = false;
+    const zwei = client(relais, nk, { ticket: async () => { if (!netz) throw new Error("offline"); return "t"; }, retryMs: [40] });
+    await ruhe(20);
+    eins.doc.getText("t").insert(5, "zwei");
+    eins.live.destroy();
+    await ruhe();
+    netz = true;
+    await ruhe(100);
+    expect(zwei.text()).toBe("eins ");
+    const wieder = client(relais, nk);
+    await ruhe();
+    expect(wieder.text()).toBe("eins zwei");
+  });
+
+  it("abgemeldet, während das Feld noch offen ist: Es legt nichts mehr ab", async () => {
+    const relais = new Relais();
+    const nk = await newNoteKey();
+    const anna = client(relais, nk, { ticket: async () => { throw new Error("offline"); }, retryMs: [10_000], keepMs: 1 });
+    await ruhe();
+    anna.doc.getText("t").insert(0, "offen");
+    await ruhe();
+    expect(lager.length).toBe(1);
+    clearPending();
+    anna.live.destroy();
+    await ruhe();
     expect(lager.length).toBe(0);
   });
 

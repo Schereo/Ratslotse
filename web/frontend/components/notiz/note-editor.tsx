@@ -33,7 +33,7 @@ import type * as Y from "yjs";
 import type { Awareness } from "y-protocols/awareness";
 import { Bold, Heading1, Heading2, Italic, List, ListChecks, ListOrdered, Paperclip, type LucideIcon } from "lucide-react";
 import { DocRefNode, DocRefPicker } from "@/components/notiz/doc-ref";
-import { NOTE_LIMIT, NoteLimit } from "@/components/notiz/note-limit";
+import { NOTE_LIMIT, NoteLimit } from "@/lib/note-limit";
 import type { NoteDocument } from "@/lib/doc-ref";
 import { parseNote, serializeNote, type NoteNode } from "@/lib/note-markdown";
 import { cn } from "@/lib/utils";

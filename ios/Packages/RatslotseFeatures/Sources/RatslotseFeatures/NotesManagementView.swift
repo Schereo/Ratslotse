@@ -332,8 +332,11 @@ struct NotesManagementView: View {
     /// The data key for a change: the open session, the device (Face ID), a
     /// notes passkey, then the old passphrase.
     private func dataKey(_ keys: NoteKeys) async throws -> Data {
-        if let dk = model.notesKey { return dk }
-        if model.notesOnDevice, await model.unlockNotesOnDevice(), let dk = model.notesKey { return dk }
+        // Only the key these server keys are about: wrapped anew, an older
+        // one would replace the way to the notes with one that opens nothing.
+        if let dk = model.notesKey(version: keys.keyVersion) { return dk }
+        if model.notesOnDevice, await model.unlockNotesOnDevice(), let dk = model.notesKey(version: keys.keyVersion) { return dk }
+        model.dropOutdatedNotesKey(current: keys.keyVersion)
         if passkeyWay(state), let passkeys = state?.passkeys {
             return try await model.unlockNotesWithPasskey(passkeys)
         }
@@ -369,6 +372,7 @@ struct NotesManagementView: View {
         do {
             let loaded: NoteKeysState = try await model.api.get("/api/notes/keys")
             state = loaded
+            if let version = loaded.keys?.keyVersion { model.dropOutdatedNotesKey(current: version) }
             loadError = nil
         } catch {
             loadError = error.localizedDescription
@@ -393,7 +397,7 @@ struct NotesManagementView: View {
                                                           body: NotePasskeyAdd(wrap, keyVersion: keys.keyVersion))
         state = next
         oldPassphrase = ""
-        model.setNotesKey(dk)
+        model.setNotesKey(dk, version: keys.keyVersion)
         message = "Eingerichtet."
     }
 

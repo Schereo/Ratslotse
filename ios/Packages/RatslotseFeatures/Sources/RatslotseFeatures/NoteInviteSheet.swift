@@ -250,7 +250,7 @@ struct NoteInviteSheet: View {
                 beigetreten(facts.pending(noteID: info.noteID))
                 return
             }
-            if info.grant != nil, let dk = model.notesKey, let k = await keyVersion() {
+            if info.grant != nil, let k = await keyVersion(), let dk = model.notesKey(version: k) {
                 phase = .ready
                 beitreten(dk: dk, keyVersion: k)
                 return

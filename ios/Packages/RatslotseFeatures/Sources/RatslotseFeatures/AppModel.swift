@@ -89,6 +89,8 @@ public final class AppModel {
     /// Weile im Hintergrund von selbst vergisst; auf dem Gerät nur hinter
     /// Face ID (`NoteKeyVault`). Abmelden räumt beides.
     public private(set) var notesKey: Data?
+    /// Which version of the server's keys `notesKey` is.
+    public private(set) var notesKeyVersion: Int?
     /// Liegt der Schlüssel hinter Face ID auf diesem Gerät? Dann öffnet ein
     /// Blick die Notizen — ohne Passkey-Abfrage, ohne Passphrase.
     public private(set) var notesOnDevice = false
@@ -106,10 +108,23 @@ public final class AppModel {
 
     /// Offen — und auf diesem Gerät hinter Face ID gemerkt, wo es einen
     /// Gerätecode gibt (es gibt kein Merken ohne Schutz mehr).
-    public func setNotesKey(_ dk: Data) {
+    public func setNotesKey(_ dk: Data, version: Int) {
         notesKey = dk
+        notesKeyVersion = version
         guard let owner = user?.id else { return }
-        notesOnDevice = noteVault.save(dk, owner: owner)
+        notesOnDevice = noteVault.save(NoteDataKey(key: dk, version: version), owner: owner)
+    }
+
+    /// The open key, if it is the one the server's keys are about. For
+    /// everything that writes: text sealed with an older key nobody opens.
+    public func notesKey(version: Int) -> Data? {
+        notesKeyVersion == version ? notesKey : nil
+    }
+
+    /// The server has other keys than this device („Neu anfangen" elsewhere):
+    /// the old one opens nothing any more.
+    public func dropOutdatedNotesKey(current version: Int) {
+        if notesKey != nil, let mine = notesKeyVersion, mine < version { forgetNotesKey() }
     }
 
     public func restoreNotesKey(owner: Int) {
@@ -118,6 +133,7 @@ public final class AppModel {
         // cannot type) — `RATSLOTSE_DEBUG_NOTES_KEY=<base64>`.
         if notesKey == nil, let raw = ratsDebugValue("RATSLOTSE_DEBUG_NOTES_KEY"), let dk = Data(base64Encoded: raw) {
             notesKey = dk
+            notesKeyVersion = 1
             return
         }
         if ratsDebugValue("RATSLOTSE_DEBUG_NOTES_ON_DEVICE") != nil { notesOnDevice = true; return }
@@ -128,7 +144,8 @@ public final class AppModel {
             // Von vor 12/2026, offen gemerkt: einmal noch ohne Rückfrage
             // öffnen und dabei hinter Face ID verlegen.
             if let dk = noteVault.loadLegacy(owner: owner) {
-                notesKey = dk
+                notesKey = dk.key
+                notesKeyVersion = dk.version
                 notesOnDevice = noteVault.save(dk, owner: owner)
                 if !notesOnDevice { noteVault.delete(owner: owner) }
             }
@@ -149,7 +166,8 @@ public final class AppModel {
             notesOnDevice = vault.stand(owner: owner) == .protected
             return false
         }
-        notesKey = dk
+        notesKey = dk.key
+        notesKeyVersion = dk.version
         return true
     }
 
@@ -169,6 +187,7 @@ public final class AppModel {
     /// Vergessen, auch auf dem Gerät — nach „Neu anfangen".
     public func forgetNotesKey() {
         notesKey = nil
+        notesKeyVersion = nil
         notesOnDevice = false
         if let owner = user?.id { noteVault.delete(owner: owner) }
     }
@@ -749,6 +768,7 @@ public final class AppModel {
         LocalAccountData.clear(defaults)
         // Der Notiz-Schlüssel gehört dem Konto, nicht dem Gerät.
         notesKey = nil
+        notesKeyVersion = nil
         noteVault.delete()
         pendingNotesPasskey = nil
         // A mail link opened under this account must not count for the next.

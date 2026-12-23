@@ -989,17 +989,22 @@ Version gilt ab dem Absenden (`use-verschluesselt.ts`): Sonst hielte es den
 eigenen Text von eben für den Stand eines anderen Geräts. Auch das Löschen
 nennt die Fassung, die gemeint ist. Der letzte Weg zu den Notizen lässt sich nicht löschen.
 
-**Bis der Server bestätigt, liegt der Text verschlüsselt auf dem Gerät**
+**Bis der Server bestätigt, liegt der Text verschlüsselt im Browser**
 (`lib/note-pending.ts`, `localStorage`): eine eigene Notiz als letzter Stand je
 Fenster, eine gemeinsame als unbestätigte Änderungen. Beim nächsten Öffnen
 geht er von selbst hinaus, oder das Feld fragt, wenn inzwischen eine andere
-Fassung da ist. Abmelden löscht ihn, eine abgelaufene Sitzung nicht.
+Fassung da ist. Abmelden löscht ihn, eine abgelaufene Sitzung nicht. Die
+iPhone-App hat diese Ablage noch nicht: Sie speichert beim Verlassen des Felds
+und beim Wechsel in den Hintergrund, braucht dafür aber Netz.
 
 **Neu anfangen** löscht Schlüssel und Notizen und nimmt das Konto aus allen
 gemeinsamen Notizen heraus, denn deren Schlüssel könnte es nicht mehr
 auspacken. Der nächste Schlüssel trägt eine höhere Nummer als jeder frühere
 (`note_key_versions`); ein Gerät mit dem alten Schlüssel kann deshalb nichts
-mehr speichern, was niemand lesen könnte.
+mehr speichern, was niemand lesen könnte. Die App legt die Nummer dafür mit dem
+Schlüssel im Schlüsselbund ab (`NoteDataKey`). Angenommene Einladungen per
+Adresse stehen danach wieder offen da, denn die Übergabe galt dem alten
+Schlüsselpaar.
 
 Grenzen: 16 KB je Geheimtext, 2.000 Notizen und zehn Passkeys je Konto.
 

@@ -8613,11 +8613,16 @@ class Store:
         """Neu anfangen: Schlüssel UND Notizen weg (ohne Schlüssel sind sie
         ohnehin nicht mehr zu lesen). Aus gemeinsamen Notizen geht das Konto
         hinaus: Den Notizschlüssel könnte es nicht mehr auspacken, und als
-        Mitglied ließe es sich nicht noch einmal einladen."""
+        Mitglied ließe es sich nicht noch einmal einladen. Einladungen per
+        Adresse stehen wieder am Anfang: Angenommen wurden sie mit dem alten
+        Schlüsselpaar, und eine Übergabe dafür öffnet niemand mehr."""
         with self._conn:
             for (note_id,) in self._conn.execute(
                     "SELECT note_id FROM shared_note_members WHERE user_id = ?", (owner_id,)).fetchall():
                 self._leave_shared_note(note_id, owner_id)
+            self._conn.execute(
+                "UPDATE shared_note_address_invites SET accepted_at = NULL, grant_epk = NULL, grant_iv = NULL, "
+                "grant_ct = NULL, granted_by = NULL, granted_key = NULL WHERE user_id = ?", (owner_id,))
             # Grown accounts have no row yet: keep the version for the next key.
             self._conn.execute(
                 "INSERT INTO note_key_versions (owner_id, last_version) "
@@ -8657,9 +8662,7 @@ class Store:
         still held the old version 1 overwrote the new note without asking."""
         now = datetime.utcnow().isoformat(timespec="seconds")
         with self._conn:
-            alt = self._conn.execute(
-                "SELECT * FROM user_notes WHERE owner_id = ? AND target_kind = ? AND target_key = ? AND kind = ?",
-                (owner_id, target_kind, target_key, kind)).fetchone()
+            alt = self._note_row(owner_id, target_kind, target_key, kind)
             if alt is None:
                 if base_version != 0:
                     return False, None
@@ -8669,15 +8672,20 @@ class Store:
                     (owner_id, target_kind, target_key, kind, iv, ciphertext, key_version,
                      time.time_ns() // 1_000_000, now, now))
             else:
-                if alt["version"] != base_version:
-                    return False, dict(alt)
-                self._conn.execute(
-                    "UPDATE user_notes SET iv = ?, ciphertext = ?, key_version = ?, version = version + 1, "
-                    "updated_at = ? WHERE id = ?", (iv, ciphertext, key_version, now, alt["id"]))
-        neu = self._conn.execute(
+                # The version belongs in the UPDATE as well: reading takes no
+                # lock, so another request may have written since.
+                if alt["version"] != base_version or self._conn.execute(
+                        "UPDATE user_notes SET iv = ?, ciphertext = ?, key_version = ?, version = version + 1, "
+                        "updated_at = ? WHERE id = ? AND version = ?",
+                        (iv, ciphertext, key_version, now, alt["id"], base_version)).rowcount != 1:
+                    return False, self._note_row(owner_id, target_kind, target_key, kind)
+        return True, self._note_row(owner_id, target_kind, target_key, kind)
+
+    def _note_row(self, owner_id: int, target_kind: str, target_key: str, kind: str) -> dict | None:
+        r = self._conn.execute(
             "SELECT * FROM user_notes WHERE owner_id = ? AND target_kind = ? AND target_key = ? AND kind = ?",
             (owner_id, target_kind, target_key, kind)).fetchone()
-        return True, dict(neu)
+        return dict(r) if r else None
 
     def delete_note(self, owner_id: int, target_kind: str, target_key: str, kind: str,
                     base_version: int | None = None) -> tuple[bool, dict | None]:
@@ -8685,14 +8693,15 @@ class Store:
         sonst ``(False, gespeicherter Stand)`` wie bei ``put_note``: Wer hier
         den Text leert, löscht nicht, was woanders inzwischen dazukam."""
         with self._conn:
-            alt = self._conn.execute(
-                "SELECT * FROM user_notes WHERE owner_id = ? AND target_kind = ? AND target_key = ? AND kind = ?",
-                (owner_id, target_kind, target_key, kind)).fetchone()
+            alt = self._note_row(owner_id, target_kind, target_key, kind)
             if alt is None:
                 return True, None
-            if base_version is not None and alt["version"] != base_version:
-                return False, dict(alt)
-            self._conn.execute("DELETE FROM user_notes WHERE id = ?", (alt["id"],))
+            if base_version is None:
+                self._conn.execute("DELETE FROM user_notes WHERE id = ?", (alt["id"],))
+            elif alt["version"] != base_version or self._conn.execute(
+                    "DELETE FROM user_notes WHERE id = ? AND version = ?", (alt["id"], base_version)).rowcount != 1:
+                da = self._note_row(owner_id, target_kind, target_key, kind)
+                return da is None, da
         return True, None
 
     # ---- Gemeinsame Notizen (Schalter `notizen-teilen`) -------------------

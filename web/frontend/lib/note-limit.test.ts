@@ -1,0 +1,56 @@
+import { Schema } from "@tiptap/pm/model";
+import { EditorState, TextSelection } from "@tiptap/pm/state";
+import { history, undo } from "@tiptap/pm/history";
+import { describe, expect, it } from "vitest";
+import { NOTE_LIMIT, NoteLimit } from "./note-limit";
+
+/* The limit once deleted what others had written (23.12.2026). What counts
+   here: whatever is refused or cut, the text from before stays complete. */
+
+const schema = new Schema({ nodes: { doc: { content: "paragraph+" }, paragraph: { content: "text*" }, text: {} } });
+const doc = (...zeilen: string[]) => schema.node("doc", null, zeilen.map((z) => schema.node("paragraph", null, z ? [schema.text(z)] : [])));
+
+function feld(...zeilen: string[]) {
+  const plugins = NoteLimit.config.addProseMirrorPlugins!.call({ options: { onFull: () => {} } } as never);
+  let state = EditorState.create({ doc: doc(...zeilen), plugins: [...plugins, history()] });
+  return {
+    get text() { return state.doc.textBetween(0, state.doc.content.size, "\n"); },
+    schreib: (t: string, pos = state.doc.content.size - 1) => { state = state.apply(state.tr.insertText(t, pos)); },
+    fuegEin: (t: string[], pos: number) => {
+      const d = doc(...t);
+      state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, pos)));
+      state = state.apply(state.tr.replaceSelection(d.slice(1, d.content.size - 1)).setMeta("paste", true));
+    },
+    leeren: () => { state = state.apply(state.tr.delete(1, state.doc.content.size - 1)); },
+    zurueck: () => undo(state, (tr) => { state = state.apply(tr); }),
+  };
+}
+
+describe("Höchstlänge einer Notiz", () => {
+  it("nimmt von einem eingefügten Text, was passt, und lässt den alten stehen", () => {
+    const f = feld(`Anfang ${"a".repeat(NOTE_LIMIT - 27)}`, "Ende");
+    f.fuegEin(["erste", "zweite Zeile", "dritte Zeile"], 8);
+    expect(f.text.replace(/\n/g, "").length).toBe(NOTE_LIMIT);
+    expect(f.text.startsWith("Anfang erste")).toBe(true);
+    expect(f.text).toContain("a".repeat(NOTE_LIMIT - 27));
+    expect(f.text.endsWith("Ende")).toBe(true);
+  });
+
+  it("eine Notiz über der Grenze nimmt nichts an und verliert nichts", () => {
+    const lang = `Anfang ${"b".repeat(NOTE_LIMIT + 500)}`;
+    const f = feld(lang);
+    f.fuegEin(["neu"], 8);
+    f.fuegEin(["neu"], lang.length + 1);
+    f.schreib("x");
+    expect(f.text).toBe(lang);
+  });
+
+  it("Rückgängig holt auch einen Text über der Grenze zurück", () => {
+    const lang = "c".repeat(NOTE_LIMIT + 500);
+    const f = feld(lang);
+    f.leeren();
+    expect(f.text).toBe("");
+    f.zurueck();
+    expect(f.text).toBe(lang);
+  });
+});

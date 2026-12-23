@@ -26,7 +26,7 @@
 
 import * as Y from "yjs";
 import { Awareness, applyAwarenessUpdate, encodeAwarenessUpdate } from "y-protocols/awareness";
-import { dropPending, pendingKeys, readPending, writePending } from "@/lib/note-pending";
+import { dropPending, parsePending, pendingEra, pendingKeys, rawPending, writePending } from "@/lib/note-pending";
 import { openBlob, sealBlob, type NoteKey, type Sealed } from "@/lib/shared-note-crypto";
 
 export type LiveStatus = "connecting" | "online" | "offline" | "removed" | "closed";
@@ -101,8 +101,10 @@ export class SharedNoteLive {
   private keepTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly keepPrefix: string;
   private readonly keepKey: string;
-  /** Copies of earlier connections, taken over and not confirmed yet. */
-  private inherited: string[] = [];
+  /** Copies of earlier connections, taken over and not confirmed yet — as
+   *  they were read: another window may still be writing to its own. */
+  private inherited: { key: string; raw: string }[] = [];
+  private readonly era = pendingEra();
   private kept = false;
   private compacting = false;
   private inbox: Promise<void> = Promise.resolve();
@@ -167,7 +169,7 @@ export class SharedNoteLive {
     if (!open.length) return;
     this.kept = true;
     const s = await sealBlob(this.o.nk, this.o.noteId, "update", open.length === 1 ? open[0] : Y.mergeUpdates(open));
-    if (this.unsent().length) writePending(this.keepKey, s);
+    if (this.unsent().length) writePending(this.keepKey, s, this.era);
   }
 
   /** Everything has arrived: clear the copies, and hang up if the field is gone. */
@@ -176,26 +178,27 @@ export class SharedNoteLive {
     if (this.keepTimer) clearTimeout(this.keepTimer);
     this.keepTimer = null;
     if (this.kept) dropPending(this.keepKey);
-    for (const k of this.inherited) dropPending(k);
+    for (const { key, raw } of this.inherited) dropPending(key, raw);
     this.kept = false;
     this.inherited = [];
     if (this.leaving) this.hangUp();
   }
 
-  /** What an earlier connection to this note could not deliver. Applying it
-   *  as an own change puts it in line for sending; twice does no harm. */
+  /** What an earlier connection to this note could not deliver: into the
+   *  document and in line for sending. Always the whole update — what the
+   *  document can take in already is only part of it when an earlier change
+   *  is missing here. Twice does no harm. */
   private async takeOver(): Promise<void> {
     await sealing.get(this.keepPrefix);
     for (const key of pendingKeys(this.keepPrefix)) {
-      const s = readPending<Sealed>(key);
+      const raw = rawPending(key);
+      const s = parsePending<Sealed>(raw);
       const u = s && await openBlob(this.o.nk, this.o.noteId, "update", s);
       if (this.stopped) return;
-      if (!u) { dropPending(key); continue; }
-      this.inherited.push(key);
-      const before = this.pending.length;
-      Y.applyUpdate(this.o.doc, u);
-      // Known to this document already, but not necessarily to the server.
-      if (this.pending.length === before) this.pending.push(u);
+      if (!u || raw == null) { dropPending(key, raw ?? undefined); continue; }
+      this.inherited.push({ key, raw });
+      Y.applyUpdate(this.o.doc, u, REMOTE);
+      this.pending.push(u);
     }
   }
 
