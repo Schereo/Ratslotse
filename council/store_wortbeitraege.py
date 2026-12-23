@@ -522,10 +522,20 @@ class WortbeitraegeMixin(StoreBasis):
     def speeches_of_person(self, name: str) -> list[dict]:
         """ALLE Wortbeiträge genau dieser Person, neueste zuerst.
 
-        Über alle Namensformen (s. :data:`council.namensformen.GRUPPEN`) und
-        ohne Namensvettern mit anderem Vornamen (``_spricht_diese_person``).
-        Die Personen-Seite blättert darin; die KI-Frage wählt daraus die zur
-        Frage passenden (``embeddings.search_wortbeitraege_von_person``).
+        Über alle Namensformen (s. :data:`council.namensformen.GRUPPEN`). Die
+        Personen-Seite blättert darin; die KI-Frage wählt daraus die zur Frage
+        passenden (``embeddings.search_wortbeitraege_von_person``).
+
+        **Der Nachname allein ist keine Person.** „Schilling" sind im Bestand
+        Rita, Michael und Daniel Schilling. Bis 12/2026 bekam jeder von ihnen
+        jeden solchen Beitrag: Auf der Seite von Daniel Schilling (Volt), eine
+        Sitzung im Rat, standen 1.490 — fast alle von Rita Schilling (Grüne).
+        Über alle Ratsmitglieder waren es rund 6.500 Beiträge von jemand
+        anderem. Wer gemeint ist, sagt die Anwesenheitsliste der Sitzung
+        (:meth:`_bare_speaker`).
+
+        Einwohnerfragen zählen nicht mit: Ein Ratsmitglied fragt dort nicht,
+        ein gleichnamiger Einwohner schon.
         """
         def zerlegen(n: str) -> tuple[str, str] | None:
             teile = [t for t in n.replace(".", " ").replace(",", " ").split()
@@ -547,15 +557,39 @@ class WortbeitraegeMixin(StoreBasis):
                 bekannte_teile.add(self._falte_namen(t))
         bekannt = frozenset(bekannte_teile)
 
-        roh: dict = {}
+        slug = self.person_slug(name)
+        meine: dict[int, dict] = {}
         for nachname in dict.fromkeys(n for n, _ in formen):
+            vornamen = [v for n, v in formen if n == nachname]
+            namesakes = self._people_named(nachname)
+            # Ein paar Dutzend Schreibweisen auf Tausende Beiträge: je
+            # Schreibweise einmal vergleichen.
+            arten: dict[str, set[str | None]] = {}
             for w in self.wortbeitraege_von_sprecher(nachname, limit=5000):
-                roh[w["id"]] = w
-        meine = [w for w in roh.values()
-                 if any(self._spricht_diese_person(w.get("speaker") or "", v, n, bekannt)
-                        for n, v in formen)]
-        meine.sort(key=lambda w: (w.get("session_date") or "", w["id"]), reverse=True)
-        return meine
+                if w["kind"] == "citizen_question":
+                    continue
+                speaker = w.get("speaker") or ""
+                if speaker not in arten:
+                    arten[speaker] = {self._name_match(speaker, v, nachname, bekannt) for v in vornamen}
+                if "full" in arten[speaker] or (
+                        "bare" in arten[speaker] and self._bare_speaker(w, namesakes, slug)):
+                    meine[w["id"]] = w
+        return sorted(meine.values(), key=lambda w: (w.get("session_date") or "", w["id"]), reverse=True)
+
+    def speeches_of_surname(self, surname: str) -> list[dict]:
+        """Die Beiträge aller mit diesem Nachnamen, neueste zuerst — für eine
+        Frage, die nur „Schilling" sagt. Wo die Anwesenheitsliste es hergibt,
+        trägt ``speaker`` den vollen Namen: So kann die Antwort die
+        Namensvettern auseinanderhalten."""
+        rows = self.wortbeitraege_von_sprecher(surname, limit=5000)
+        namesakes = self._people_named(surname)
+        for w in rows:
+            if self._name_match(w.get("speaker") or "", "", surname) != "bare":
+                continue
+            who = [slug for slug in namesakes.people if self._bare_speaker(w, namesakes, slug)]
+            if len(who) == 1:
+                w["speaker"] = namesakes.names[who[0]]
+        return rows
 
     def wortbeitraege_person(self, name: str, committee: str | None = None,
                              offset: int = 0, limit: int = 20) -> dict:
@@ -858,7 +892,7 @@ class WortbeitraegeMixin(StoreBasis):
 
     def wortbeitraege_zu_beschluessen(self, decisions: list[dict], max_gesamt: int = 6,
                                       max_je_top: int = 4,
-                                      speaker: str = "") -> list[dict]:
+                                      speaker: str = "", person: str = "") -> list[dict]:
         """Die Debatte, die zu diesen Beschlüssen GEHÖRT — über die Station,
         nicht über Wortähnlichkeit.
 
@@ -899,6 +933,10 @@ class WortbeitraegeMixin(StoreBasis):
                 LEFT JOIN council_sessions cs ON cs.ksinr = w.ksinr
                 WHERE w.ksinr IN ({ph}) AND w.top IS NOT NULL{sprecher_filter}
                 ORDER BY cs.session_date DESC, w.id""", params).fetchall()
+        if person:
+            # Der Nachname allein nähme die Namensvettern mit.
+            eigene = {w["id"] for w in self.speeches_of_person(person)}
+            rows = [r for r in rows if r["id"] in eigene]
         treffer: list[dict] = []
         je_top: dict[tuple[int, str], int] = {}
         for r in rows:

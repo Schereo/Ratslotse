@@ -7599,7 +7599,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                         orts_candidates = store.get_decisions_by_ids(place_ids or [])
                         debatten_rows = store.wortbeitraege_zu_beschluessen(
                             orts_candidates, max_gesamt=10, max_je_top=4,
-                            speaker=person["nachname"])
+                            speaker=person["nachname"], person=person["name"])
                         linked_ids = list(dict.fromkeys(
                             row["zu_beschluss"] for row in debatten_rows))
                         have = {c["id"] for c in candidates}

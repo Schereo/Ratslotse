@@ -13,6 +13,7 @@ out of the party analysis.
 from __future__ import annotations
 
 import functools
+import re
 
 # Substrings that mark a NON-party row (kept out of the analysis).
 _NON_PARTY = (
@@ -62,7 +63,7 @@ _RULES: list[tuple[tuple[str, ...], str]] = [
 #: BEWUSST NICHT dabei: „Für Oldenburg" (eigenständige Gruppe aus Parteilosen
 #: und einem Piraten — das RIS führt sie selbst nur als Gruppe) und „IBO/LiVe"
 #: (zwei Wählergemeinschaften, keine Parteien).
-AUFLOESBARE_GRUPPEN = frozenset({"FDP/Volt", "Die Linke/Piraten"})
+AUFLOESBARE_GRUPPEN = frozenset({"FDP/Volt", "Die Linke/Piraten", "FDP/WFO", "CDU/FW-BFO"})
 
 
 # Display order (current / most active first), then historical.
@@ -110,6 +111,11 @@ _GROUPS: list[tuple[tuple[str, ...], str, tuple[str, ...]]] = [
     # Plenum sitzen (Tims Befund 21.08.2026). Das Label steht ausschließlich in
     # Anwesenheitslisten und Wortbeiträgen, nie in Beschlüssen — die
     # Antrags-Auswertung ändert sich dadurch nicht.
+    # Davor, 2011–2016, saßen WFO und FDP in einer Fraktion, die Freien Wähler
+    # mit der CDU in einer Gruppe. Ohne die beiden Zeilen stand ein FDP-Mitglied
+    # als „WFO-LKR" im Verzeichnis und die Freie Wählerin als CDU (12/2026).
+    (("fdp", "wfo"), "FDP/WFO", ("FDP", "WFO")),
+    (("cdu", "bfo"), "CDU/FW-BFO", ("CDU", "FW-BFO")),
     (("wfo",), "WFO-LKR", ("WFO", "LKR")),
     (("linke", "piraten"), "Die Linke/Piraten", ("Die Linke", "Piraten")),
     (("für oldenburg",), "Für Oldenburg", ("parteilos", "Piraten")),  # Finke (parteilos) + Sander (Piraten)
@@ -117,6 +123,18 @@ _GROUPS: list[tuple[tuple[str, ...], str, tuple[str, ...]]] = [
     # Since 11/2026: Wilkens (Bürger Bündnis), Butzin (Echt Oldenburg), Wittfoot (Piraten).
     (("zukunft oldenburg",), "Zukunft Oldenburg", ("Bürger Bündnis", "Echt Oldenburg", "Piraten")),
 ]
+
+
+#: Wählergemeinschaften früherer Räte, die allein standen. Nur für Personen:
+#: ``normalize_party`` kennt sie weiter nicht, die Auswertung der Anträge auch
+#: nicht. Verglichen wird das ganze Label — „FW Bürger Für Oldenburg" ist
+#: nicht die Gruppe „Für Oldenburg" von 2024.
+_VOTER_LISTS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"(fraktion\s+)?(freie wähler|fw)\W*(bfo|bürger für oldenburg)"), "FW-BFO"),
+    (re.compile(r"wfo(-fraktion)?"), "WFO"),
+    # 2006/07, bevor aus ihr die WFO wurde — nicht die Freien Wähler von 2009.
+    (re.compile(r"bfo(-fraktion)?"), "BFO"),
+)
 
 
 def classify_faction(raw: str | None) -> dict:
@@ -141,6 +159,9 @@ def _faction(raw: str | None) -> tuple[str, str, tuple[str, ...], str | None]:
     if raw is None or not raw.strip():
         return ("independent", "parteilos", (), None)
     low = raw.strip().lower()
+    for pattern, name in _VOTER_LISTS:
+        if pattern.fullmatch(low):
+            return ("party", name, (name,), None)
     if any(x in low for x in _NON_PARTY):
         return ("unknown", raw.strip(), (), None)
     for needles, name, members in _GROUPS:
@@ -182,8 +203,6 @@ def parties_in_text(text: str | None) -> list[str]:
     word boundaries — "Begrünung" must NOT count as "Grüne". Non-party context is
     not filtered here; callers use this on Antrag documents where a party mention
     means authorship."""
-    import re as _re
-
     if not text:
         return []
     low = text.lower()
@@ -193,7 +212,7 @@ def parties_in_text(text: str | None) -> list[str]:
             continue
         for n in needles:
             # "wfo"/"lkr" style tuples: any needle counts on its own.
-            if _re.search(rf"(?<![a-zäöüß]){_re.escape(n)}(?![a-zäöüß])", low):
+            if re.search(rf"(?<![a-zäöüß]){re.escape(n)}(?![a-zäöüß])", low):
                 found.append(label)
                 break
     return sorted(found, key=order_key)

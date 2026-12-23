@@ -1439,18 +1439,18 @@ def search_wortbeitraege_von_person(store, query: str, nachname: str,
     """Personen-Fragetyp: die zur Frage passenden Wortbeiträge EINER Person.
     Kandidaten sind alle Beiträge der Person — mit ``name`` über ihre
     Namensformen und ohne Namensvettern (``store.speeches_of_person``),
-    sonst per Nachname. Davon kommen die der Frage ähnlichsten in den
-    Cross-Encoder (``_person_pool``), der die einschlägigen wählt. Ist die
-    Frage so allgemein, dass nichts den Cutoff schafft („Was sagt X?"),
-    kommen die neuesten Beiträge — die Person wurde ausdrücklich gefragt,
-    leer wäre falsch.
+    sonst per Nachname, mit vollem Namen am Beitrag, wo er feststeht. Davon
+    kommen die der Frage ähnlichsten in den Cross-Encoder (``_person_pool``),
+    der die einschlägigen wählt. Ist die Frage so allgemein, dass nichts den
+    Cutoff schafft („Was sagt X?"), kommen die neuesten Beiträge — die Person
+    wurde ausdrücklich gefragt, leer wäre falsch.
 
     Einwohnerfragen fallen heraus: Eine Ratsperson fragt nicht in der
     Einwohnerfragestunde. Gleichnamige Einwohner tun es — ein „Paul Behrens“
     fragte dort zweimal nach den Sumpfeichen, und die Antwort hätte es dem
     Ratsherrn zugeschrieben (Gold-Fall behrens-baumschutz, Verbot X1)."""
     roh = (store.speeches_of_person(name) if name
-           else store.wortbeitraege_von_sprecher(nachname))
+           else store.speeches_of_surname(nachname))
     roh = [r for r in roh if r.get("kind") != "citizen_question"
            and "einwohnerfragestunde" not in (r.get("top") or "").lower()]
     if not roh:
