@@ -2248,9 +2248,15 @@ def test_abgelehnt_der_wortlaut_ist_nur_der_vorschlag():
 
 def test_angenommen_behaelt_kurzfassung_und_wortlaut():
     block = _block(outcome="accepted", simple_summary="Die Stadt baut ein Stadion.",
-                   official_text="Der Rat beschließt den Neubau.")
+                   official_text="Der Rat beschließt den Neubau.", official_text_exact=True)
     assert "Kurzfassung: Die Stadt baut ein Stadion." in block
     assert "Amtlicher Wortlaut (Auszug): Der Rat beschließt den Neubau." in block
+
+
+def test_a_summary_of_the_minutes_is_not_called_official_wording():
+    block = _block(outcome="accepted", official_text="Der Rat beschließt den Neubau.")
+    assert "Der Rat beschließt den Neubau." in block
+    assert "Amtlicher Wortlaut" not in block
 
 
 # --- 15. Erklären statt Absagen (L2, 24.09.2026) -----------------------------
