@@ -5960,6 +5960,9 @@ class CommitteeDetail(TypedDict):
     #: wissen können; am 08.09.2026 hatten vier Konten binnen fünfzehn
     #: Sekunden alle sechzehn Ausschüsse abonniert.
     sessions_year: int
+    #: False for a former name and for a committee that meets in private: a
+    #: subscription to it would never report anything.
+    subscribable: bool
 
 
 class Committees(TypedDict):

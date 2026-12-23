@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Bell, CalendarDays, Check, ChevronDown, Gavel, Landmark, ListChecks, Loader2, Mail, MapPin, Moon, Plus, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { api } from "@/lib/api";
+import { vertrag } from "@/lib/vertrag";
 import { SETUP_QUERY_KEY, gemeldeterSetupSchritt, holeSetupStand, type SetupStand } from "@/lib/onboarding-setup";
 import { cn } from "@/lib/utils";
 import { Button, Input, toast } from "@/components/ui";
@@ -461,7 +462,7 @@ function CommitteeStep({ onNext }: { onNext: () => void }) {
   const qc = useQueryClient();
   const committees = useQuery({
     queryKey: ["committees"],
-    queryFn: () => api.get<{ committees: string[] }>("/council/committees").then((d) => d.committees),
+    queryFn: () => vertrag.get("/council/committees"),
   });
   const subs = useQuery({
     queryKey: ["subscriptions"],
@@ -478,7 +479,10 @@ function CommitteeStep({ onNext }: { onNext: () => void }) {
   // Alle Gremien direkt sichtbar, nach Alltagsbezug sortiert: Wer den Rat oder
   // Stadtplanung sucht, findet sie oben; Betriebsausschüsse stehen unten, aber
   // eben da — ein „Alle anzeigen"-Knopf hätte sie hinter einem Klick versteckt.
-  const shown = (committees.data ?? []).slice()
+  // Former names and committees that meet in private are left out: their
+  // subscription would never report anything.
+  const never = new Set((committees.data?.details ?? []).filter((d) => d.subscribable === false).map((d) => d.name));
+  const shown = (committees.data?.committees ?? []).filter((c) => !never.has(c))
     .sort((a, b) => committeeRank(a) - committeeRank(b) || shortCommittee(a).localeCompare(shortCommittee(b), "de"));
 
   return (
