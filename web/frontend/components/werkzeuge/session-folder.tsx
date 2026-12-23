@@ -266,7 +266,7 @@ function ItemSheet({ item, ksinr, lines }: { item: Item & { facts: Facts }; ksin
 function Row({ label, accent, children }: { label: string; accent?: boolean; children: React.ReactNode }) {
   return (
     <div className="mappe-zeile mt-3 grid gap-x-6 gap-y-0.5 border-t border-border/70 pt-3 sm:grid-cols-[9.5rem_minmax(0,1fr)] print:mt-2 print:grid-cols-[10.5rem_minmax(0,1fr)] print:pt-2">
-      <h3 className={cn("text-sm font-semibold leading-[1.7] text-muted-foreground", accent && "text-signal-ink")}>{label}</h3>
+      <h3 className={cn("font-sans text-sm font-semibold tracking-normal [text-wrap:wrap] leading-[1.7] text-muted-foreground", accent && "text-signal-ink")}>{label}</h3>
       <div className="min-w-0 [overflow-wrap:anywhere]">{children}</div>
     </div>
   );
