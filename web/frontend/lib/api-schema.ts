@@ -14585,6 +14585,8 @@ export interface components {
             next_time: string | null;
             /** Sessions Year */
             sessions_year: number;
+            /** Subscribable */
+            subscribable: boolean;
         };
         /**
          * CommitteeGroup
@@ -42008,4 +42010,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 978d71605b3b58149e0f16b889034c894f2bcc0e9c729bdb295b31d2cf81ba46
+// vertrag-sha256: 5f6d7537bf695ec8775a6ab616054708b9cb895532709bb74848a8be6c73c632

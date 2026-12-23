@@ -50,7 +50,7 @@ from council import search_trail as trail
 from council import ernte
 from kern import features, knowledge, seitenaufrufe
 from kern import roles as rollen
-from council import importance
+from council import committee_rules, importance
 from council import live as live_mod
 from council import sitzungspause as pause_mod
 from council import videos
@@ -232,6 +232,7 @@ def committees(_user: dict = Depends(require_active), store: CouncilStore = Depe
             "next_time": naechste.get(name, {}).get("session_time"),
             "decisions_year": beschluesse.get(name, 0),
             "sessions_year": sitzungen.get(name, 0),
+            "subscribable": committee_rules.subscribable(name),
         }
         for name in names
     ]
