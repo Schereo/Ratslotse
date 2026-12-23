@@ -133,6 +133,9 @@ def test_text_of_a_question_is_kept_without_its_sender(tmp_path):
     short = "Name: Bo von der Höhe\nBetreff: Bäume\n1. Frage: Wann blühen die Bäume an der Höhle von der Bahn?\n"
     assert without_sender(short).startswith("Betreff: Bäume\n1. Frage")
     assert without_sender(short + "Bo Hoehe") == without_sender(short + "Bo") == ""
+    for name, subject in (("Ayşe Yıldız", "Lärm bei Yıldız"), ("Ayşe Yıldız", "Lärm bei Yildiz"), ("Bo Groß", "Eingabe Bo"),
+                          ("Bo Müller", "Muellers Hecke")):
+        assert without_sender(f"Name: {name}\nBetreff: {subject}\n1. Frage: Wann?") in ("", "1. Frage: Wann?")
     db = tmp_path / "council.sqlite"
     store = CouncilStore(db)
     session = _sitzung([])

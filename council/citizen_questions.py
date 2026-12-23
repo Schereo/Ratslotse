@@ -62,8 +62,9 @@ def _name_lines(lines: list[str]) -> list[str]:
 
 
 def _fold(text: str) -> str:
-    for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
-        text = text.lower().replace(a, b)
+    text = text.lower()
+    for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss"), ("ı", "i"), ("ł", "l"), ("ø", "o"), ("đ", "d")):
+        text = text.replace(a, b)
     return "".join(c for c in unicodedata.normalize("NFD", text) if not unicodedata.combining(c))
 
 
@@ -106,9 +107,10 @@ def without_sender(text: str | None) -> str:
         return ""
     s = subject(text)
     questions = _CLOSING_RE.sub("", text[m.start():]).strip()
-    rest = _fold(questions)
+    # The subject passes its own, coarser check; this one covers both.
+    rest = _fold(f"{s or ''}\n{questions}")
     lines = [" ".join(line.split()) for line in text[:m.start()].splitlines()]
-    name = set(re.findall(r"[a-z]{2,}", _fold(" ".join(_name_lines(lines))))) - _NO_NAME
+    name = set(re.findall(r"[^\W\d_]{2,}", _fold(" ".join(_name_lines(lines))))) - _NO_NAME
     if any(re.search(rf"\b{w}(?:['’]?s)?\b", rest) for w in name):
         return ""
     return (f"Betreff: {s}\n" if s else "") + questions
