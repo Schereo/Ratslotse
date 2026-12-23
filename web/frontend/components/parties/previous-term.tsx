@@ -1,11 +1,16 @@
 "use client";
 
-import { Fragment } from "react";
-import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { Fragment, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { AbrufFehler } from "@/components/abruf-fehler";
+import { Aufklapp } from "@/components/aufklapp";
 import { POLICY_FIELD_LABELS } from "@/components/decision-ui";
-import { Card } from "@/components/ui";
+import { Card, Skeleton } from "@/components/ui";
+import { reportUiEvent } from "@/lib/ui-events";
+import { useFetch } from "@/lib/use-fetch";
 import { cn } from "@/lib/utils";
+import type { ApiAntwort } from "@/lib/vertrag";
+import { MotionList } from "./faction-list";
 import { PartyDot } from "./seat-arc";
 import type { Overview } from "./view";
 
@@ -46,11 +51,20 @@ export function Amendments({ previous }: { previous: Previous }) {
   );
 }
 
-function PreviousRow({ f, previous }: { f: Previous["factions"][number]; previous: Previous }) {
-  const linked = f.decision_count > 0;
+/** Loaded on opening: all lists together weigh several hundred kilobytes. */
+function PreviousMotions({ factionKey }: { factionKey: string }) {
+  const { data, loading, error, refetch } = useFetch<ApiAntwort<"/council/factions/previous/{key}">>(
+    `/council/factions/previous/${encodeURIComponent(factionKey)}`, { quiet: true, shared: true });
+  if (loading) return <div className="space-y-3 pb-4 pt-1">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10" />)}</div>;
+  if (!data) return <AbrufFehler error={error} onRetry={refetch} was="Diese Liste" />;
+  return <div className="pb-4 pt-1"><MotionList motions={data.motions} step={30} /></div>;
+}
+
+function PreviousRow({ f, open, onToggle }: { f: Previous["factions"][number]; open: boolean; onToggle: () => void }) {
+  const some = f.motions > 0;
   const cells = (
     <>
-      <span className={cn("flex items-center gap-2 font-semibold text-foreground", linked && "group-hover:text-primary")}>
+      <span className={cn("flex items-center gap-2 font-semibold text-foreground", some && "group-hover:text-primary")}>
         <PartyDot color={f.color} colorDark={f.color_dark} />{f.short}
       </span>
       <span className="text-right tabular-nums"><span className="sr-only">Anträge: </span>{f.motions}</span>
@@ -64,16 +78,27 @@ function PreviousRow({ f, previous }: { f: Previous["factions"][number]; previou
         {f.partners.length > 0 && <span className="block @2xl:hidden">gemeinsam mit {partners(f)}</span>}
       </span>
       <span className="hidden text-meta text-muted-foreground @2xl:block">{partners(f) || "–"}</span>
-      {linked ? <ChevronRight aria-hidden className="h-4 w-4 text-muted-foreground" /> : <span />}
+      {some
+        ? <ChevronDown aria-hidden className={cn("h-4 w-4 text-muted-foreground transition-transform duration-fluss", open && "rotate-180")} />
+        : <span />}
     </>
   );
-  const shape = cn(COLUMNS, "min-h-11 py-2.5 text-sm");
-  if (!linked) return <div className={shape}>{cells}</div>;
-  const params = new URLSearchParams({ tab: "decisions", party: f.party, date_from: previous.from_date, date_to: previous.to_date });
-  return <Link href={`/council?${params}`} prefetch={false} className={cn(shape, "group")}>{cells}</Link>;
+  const shape = cn(COLUMNS, "min-h-11 w-full py-2.5 text-left text-sm");
+  if (!some) return <div className={shape}>{cells}</div>;
+  return (
+    <>
+      <button type="button" aria-expanded={open} onClick={onToggle} className={cn(shape, "group")}>{cells}</button>
+      <Aufklapp offen={open}><PreviousMotions factionKey={f.key} /></Aufklapp>
+    </>
+  );
 }
 
 export function PreviousTerm({ previous }: { previous: Previous }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const toggle = (key: string) => {
+    if (open !== key) reportUiEvent("faction_opened");
+    setOpen(open === key ? null : key);
+  };
   return (
     <Card className="px-4 py-1.5 sm:px-5">
       <div aria-hidden className={cn(COLUMNS, "border-b border-border/60 py-2 text-xs text-muted-foreground")}>
@@ -84,7 +109,7 @@ export function PreviousTerm({ previous }: { previous: Previous }) {
         <span />
       </div>
       <ul className="divide-y divide-border/60">
-        {previous.factions.map((f) => <li key={f.key}><PreviousRow f={f} previous={previous} /></li>)}
+        {previous.factions.map((f) => <li key={f.key}><PreviousRow f={f} open={open === f.key} onToggle={() => toggle(f.key)} /></li>)}
       </ul>
     </Card>
   );
