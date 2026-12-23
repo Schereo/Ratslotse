@@ -27,7 +27,17 @@ die Migration einmal auf den Bestand, ``_decision_row`` liest den Titel-Befund.
 """
 from __future__ import annotations
 
-from council.parties import _RULES, normalize_party
+import re
+from difflib import SequenceMatcher
+
+from council.faction_motions import read_title
+from council.parties import _RULES, normalize_party, parties_for_faction
+
+#: "(Anfrage der CDU-Fraktion vom …)": a question to the administration.
+_QUESTION = re.compile(r"\bAnfrage\b", re.IGNORECASE)
+#: From here on two titles name the same subject (measured 23.12.2026: the
+#: wrong pairs lie below 0.5).
+_SAME_SUBJECT = 0.6
 
 
 def _key(faction: str) -> str:
@@ -72,3 +82,27 @@ def applicants_named(factions: list[str] | None, title: str | None) -> bool:
     Ohne Fraktionen False (dann gibt es nichts zu beschriften)."""
     real = [f for f in factions or [] if f and str(f).strip()]
     return bool(real) and all(faction_named_in_title(f, title) for f in real)
+
+
+def _movers(title: str | None) -> tuple[str, tuple[str, ...]] | None:
+    read = None if _QUESTION.search(title or "") else read_title(title or "")
+    return (read.subject, read.movers) if read else None
+
+
+def missing_movers(factions: list[str] | None, title: str | None,
+                   agenda_title: str | None) -> list[str]:
+    """The factions a title names as movers but ``factions`` lacks.
+
+    The model that reads the minutes often leaves the field empty although the
+    title says "(Gruppe FDP/Volt vom 23.06.2023)" — about a quarter of all
+    motions could not be found under their party (23.12.2026). The title in the
+    minutes comes first; the one on the agenda counts only if it names the same
+    subject, because the numbering of the two sometimes differs."""
+    named = _movers(title)
+    if named is None:
+        named = _movers(agenda_title)
+        if named is None or SequenceMatcher(
+                None, named[0].lower(), (title or "").lower()).ratio() < _SAME_SUBJECT:
+            return []
+    have = {p for f in factions or [] if f for p in parties_for_faction(f)}
+    return [p for p in named[1] if p not in have]

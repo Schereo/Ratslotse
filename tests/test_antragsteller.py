@@ -11,7 +11,9 @@ from __future__ import annotations
 import json
 
 from council import qa
-from council.applicants import applicants_named, faction_named_in_title, main_item_factions
+import pytest
+
+from council.applicants import applicants_named, faction_named_in_title, main_item_factions, missing_movers
 from council.store import CouncilStore
 
 STADION = "Stadion Oldenburg GmbH & Co. KG: Stadionneubau Maastrichter Straße - Beschluss"
@@ -137,3 +139,20 @@ def test_frag_den_rat_schreibt_nur_belegtes_als_antrag():
     assert "Antrag von" not in zeile_stadion
     assert "Anträge im TOP von (Antrag oder Änderungsantrag): SPD" in zeile_stadion
     assert "— Antrag von: CDU" in zeile_eigen
+
+
+@pytest.mark.parametrize("factions, title, agenda, expected", [
+    # The title in the minutes names the movers, the model left them out.
+    ([], "Hemdfabrik Katt (Gruppe FDP/Volt vom 23.06.2023)", None, ["FDP", "Volt"]),
+    (["FDP/Volt"], "Hemdfabrik Katt (Gruppe FDP/Volt vom 23.06.2023)", None, []),
+    # Only the agenda names them.
+    ([], "Grabenverrohrung am Marschweg", "Grabenverrohrung am Marschweg (SPD-Fraktion vom 04.01.2010)", ["SPD"]),
+    # The numbering differs: the agenda means another item (decision 30206).
+    ([], "Verbesserung der Verkehrs- und Straßenverhältnisse am Staakenweg",
+     "Rad- und Fußwegübergänge Alexanderstraße/Nadorster Straße (CDU-Fraktion vom 17.12.2009)", []),
+    # A question is not a motion; the Freie Wähler are not the group of 2024.
+    ([], "Toberland Maco (Anfrage der Ratsfraktion BÜNDNIS 90/DIE GRÜNEN vom 09.11.2005)", None, []),
+    ([], "Bushaltestelle (Gruppe CDU/FW-Bürger Für Oldenburg vom 05.01.2014)", None, ["CDU"]),
+])
+def test_movers_the_title_names_are_added(factions, title, agenda, expected):
+    assert missing_movers(factions, title, agenda) == expected

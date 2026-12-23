@@ -4745,6 +4745,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/factions/previous/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Previous Faction Motions
+         * @description The motions one faction made in the last term — exactly those the table
+         *     in ``/factions`` counts.
+         */
+        get: operations["previous_faction_motions_api_council_factions_previous__key__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/feed": {
         parameters: {
             query?: never;
@@ -24342,8 +24363,6 @@ export interface components {
             color: string;
             /** Color Dark */
             color_dark: string;
-            /** Decision Count */
-            decision_count: number;
             /** Key */
             key: string;
             /** Label */
@@ -24352,12 +24371,15 @@ export interface components {
             motions: number;
             /** Partners */
             partners: components["schemas"]["FactionPartner"][];
-            /** Party */
-            party: string;
             /** Short */
             short: string;
             /** Topics */
             topics: components["schemas"]["FactionTopic"][];
+        };
+        /** PreviousMotions */
+        PreviousMotions: {
+            /** Motions */
+            motions: components["schemas"]["FactionMotion"][];
         };
         /** PreviousTerm */
         PreviousTerm: {
@@ -35347,6 +35369,37 @@ export interface operations {
             };
         };
     };
+    previous_faction_motions_api_council_factions_previous__key__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviousMotions"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     decision_feed_api_council_feed_get: {
         parameters: {
             query?: {
@@ -41493,4 +41546,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: ca9022d4f0ba4eaa29e3f34ea136e978f67f6ac73620776e04c533bf2bd83e36
+// vertrag-sha256: 238316e4312155388c834d690f38e5e489b99d061b89cd9e99bdb50c25266837
