@@ -196,7 +196,10 @@ class UnterlagenMixin(StoreBasis):
                 # Read from the text each time, not from the stored extract: the
                 # rule was corrected twice in 12/2026, and the stored senders
                 # stayed wrong („Piraten" for the group Zukunft Oldenburg).
-                absender = motions.applicants(d["label"], self._dokument_text(did)[0]) or sb.get("applicants") or []
+                own = punkt["title"] if art == "motion" else None
+                absender = motions.applicants(d["label"], self._dokument_text(did)[0], own)
+                if not absender and not motions.ADVISORY_RE.search(own or ""):
+                    absender = sb.get("applicants") or []
             else:
                 absender = sb.get("applicants") or parties_in_text(d["label"])
             out.append({**d, "doc_type": art, "applicants": absender,
@@ -391,7 +394,7 @@ class UnterlagenMixin(StoreBasis):
 
         docs = [d for d in self.item_documents(int(ksinr), item_number) if d.get("url")]
         nummer = {d["document_id"]: n for n, d in enumerate(docs, 1)}
-        punkt = self._conn.execute("SELECT template_number FROM council_agenda_items WHERE ksinr = ? "
+        punkt = self._conn.execute("SELECT template_number, title FROM council_agenda_items WHERE ksinr = ? "
                                    "AND item_number = ?", (int(ksinr), item_number)).fetchone()
         tn = (punkt["template_number"] or "").strip() if punkt else ""
         subs = None
@@ -401,9 +404,10 @@ class UnterlagenMixin(StoreBasis):
                 continue
             ex = self.motion_extract(d["document_id"])
             p = (ex or {}).get("payload") if ex and ex.get("status") == "ok" else None
+            alone = d["doc_type"] == "motion" and motions.ADVISORY_RE.search((punkt["title"] if punkt else "") or "")
             eintrag = {"document_id": d["document_id"], "list_no": nummer[d["document_id"]], "label": d["label"],
                        "url": d["url"], "doc_type": d["doc_type"],
-                       "applicants": d["applicants"] or (p or {}).get("applicants") or [],
+                       "applicants": d["applicants"] or (not alone and (p or {}).get("applicants")) or [],
                        "read": p is not None, "outcome": None, "decision_id": None}
             if p:
                 for k in ("target", "pattern", "before", "after", "diff", "meaning", "reason", "base_template", "base_missing"):

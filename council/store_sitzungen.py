@@ -272,7 +272,7 @@ class SitzungenMixin(StoreBasis):
             self._conn.execute(
                 "CREATE TABLE IF NOT EXISTS council_migration_marks ("
                 "marke TEXT PRIMARY KEY, gesetzt_am TEXT NOT NULL)")
-        mark = "question_files_renamed"
+        mark = "question_files_neutral"
         if self._conn.execute("SELECT 1 FROM council_migration_marks WHERE marke = ?", (mark,)).fetchone():
             return
         groups: dict[tuple, list[dict]] = {}
@@ -281,14 +281,14 @@ class SitzungenMixin(StoreBasis):
             for r in self._conn.execute(
                     "SELECT aa.id, aa.ksinr, aa.item_number, aa.label, i.title FROM council_agenda_attachments aa "
                     "JOIN council_agenda_items i ON i.ksinr = aa.ksinr AND i.item_number = aa.item_number "
-                    "WHERE i.title LIKE '%inwohnerfrage%' ORDER BY aa.id"):
+                    "WHERE i.title LIKE '%inwohner%frage%' ORDER BY aa.id"):
                 if cq.QUESTION_TIME_RE.match(r["title"] or ""):
                     groups.setdefault((r["ksinr"], r["item_number"]), []).append({"id": r["id"], "label": r["label"]})
         for table, column in (("agenda_changes", "diff_json"), ("agenda_snapshots", "items_json")):
             if column not in {r[1] for r in self._conn.execute(f"PRAGMA table_info({table})")}:
                 continue
             for r in self._conn.execute(  # noqa: S608 — names from the line above
-                    f"SELECT rowid AS rid, {column} AS js FROM {table} WHERE {column} LIKE '%inwohnerfrage%'"):
+                    f"SELECT rowid AS rid, {column} AS js FROM {table} WHERE {column} LIKE '%inwohner%frage%'"):
                 try:
                     old = json.loads(r["js"])
                 except ValueError:

@@ -214,7 +214,9 @@ Basis, gegen die geändert wird, löst der Code auf, wo er kann:
 Zwei Angaben liest der Code bei jeder Anzeige frisch aus dem Text, ohne Modell:
 
 - **Absender** (`applicants`): der Name der Datei, sonst Briefkopf und
-  Unterschrift. Eine Fraktion, die der Antrag nur erwähnt, ist kein Absender.
+  Unterschrift. Eine Fraktion, die der Antrag nur erwähnt oder auf deren Antrag
+  er antwortet, ist kein Absender. Stellt laut Tagesordnung ein beratendes
+  Mitglied den Antrag, steht dort keine Fraktion.
   Bei gemeinsamen Anträgen zählt der ganze Anfang, und eine Ratsgruppe steht
   für ihre Mitglieder.
 - **Beschlussvorschlag im Wortlaut** (`wording`): von der Überschrift bis zur

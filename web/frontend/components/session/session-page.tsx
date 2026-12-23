@@ -262,7 +262,7 @@ function Board({ ctx }: { ctx: Ctx }) {
         </div>
         {/* Schmal zwei je Reihe, sonst nebeneinander rechts oben. */}
         <div role="group" aria-label="Aktionen zur Sitzung"
-          className="flex flex-wrap gap-2 *:grow *:basis-[calc(50%-4px)] sm:*:grow-0 sm:*:basis-auto breit:flex-none breit:justify-end">
+          className="flex flex-wrap gap-2 *:grow *:basis-[calc(50%-4px)] print:hidden sm:*:grow-0 sm:*:basis-auto breit:flex-none breit:justify-end">
           {/* Mitlesen am Tag der Sitzung und währenddessen, davor der Kalender
               (Plan, Schritt 5). */}
           {mitlesen && (

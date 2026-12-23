@@ -89,7 +89,7 @@ def test_file_names_of_question_times_never_reach_the_database(tmp_path):
     store.save_session(session)
     raw = json.dumps([{"title": "Einwohnerfragestunde", "anlagen": [{"label": "EWF Mustermann", "url": URL.format(9)}]}])
     with store._conn:
-        store._conn.execute("DELETE FROM council_migration_marks WHERE marke = 'question_files_renamed'")
+        store._conn.execute("DELETE FROM council_migration_marks WHERE marke = 'question_files_neutral'")
         store._conn.execute("INSERT INTO agenda_snapshots (ksinr, agenda_hash, items_json, created_at) "
                             "VALUES (4709, 'h', ?, '2026-12-01')", (raw,))
     store.close()
@@ -111,9 +111,19 @@ def test_subject_of_a_question_carries_no_person():
     assert subject("Betreff der Frage:\nName: Erika Mustermann\nAnschrift: Musterweg 1") is None
     assert subject("Betreff der Frage:\nStraße, Hausnummer: Musterweg 1") is None
     assert subject("Name: Erika Mustermann\nBetreff der Frage:\nErika Mustermann") is None
+    assert subject("Name:\n\nErika Mustermann\nBetreff der Frage:\n\nEingabe MUSTERMANN zur Bezahlkarte\n") is None
     assert subject("Betreff: Lärm vor dem Haus Musterweg 1") is None
     assert subject("Betreff: Beschwerde von Frau Mustermann") is None
     assert subject("Betreff: Rückfrage an erika@example.org") is None
+
+
+def test_questions_keep_the_number_of_the_city():
+    from council.citizen_questions import neutral
+
+    assert [f["label"] for f in neutral([{"label": "Einwohnerfrage 4"}, {"label": "Einwohnerfrage 3 Mustermann"}])] \
+        == ["Einwohnerfrage 3", "Einwohnerfrage 4"]
+    assert [f["label"] for f in neutral([{"label": "EWF Mustermann"}, {"label": "Einwohnerfrage 2"}])] \
+        == ["Einwohnerfrage 1", "Einwohnerfrage 2"]
 
 
 def test_art_aus_label_und_kopf():

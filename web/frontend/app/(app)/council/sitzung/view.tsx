@@ -184,7 +184,7 @@ function SitzungInner({ initial }: { initial?: Initial<SessionDetail> }) {
             </div>
           </dl>
         </div>
-        <div role="group" aria-label="Aktionen zur Sitzung" className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-1 border-t border-border/60 bg-muted/20 p-2 sm:flex sm:flex-wrap">
+        <div role="group" aria-label="Aktionen zur Sitzung" className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-1 border-t border-border/60 bg-muted/20 p-2 print:hidden sm:flex sm:flex-wrap sm:print:hidden">
           <CalendarButton session={data} agenda={items.map((it) => `${it.item_number} ${it.title}`)} className={`${KOPF_AKTION} text-foreground`} />
           <BookmarkButton target={{ kind: "session", ksinr }} className={KOPF_AKTION} />
           <ShareButton path={sitzungHref(ksinr)} label="Sitzung teilen" still className={`${KOPF_AKTION} text-foreground`}

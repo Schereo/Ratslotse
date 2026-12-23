@@ -173,7 +173,7 @@ _JOINT_RE = re.compile(r"\bgem\.|\bgemeinsam", re.IGNORECASE)
 #: Parties that sit in a council group under its name. Its letterhead lists the
 #: members with their party („Zukunft Oldenburg … (Piraten)") — the sender is
 #: the group.
-_GROUP_MEMBERS = {"Zukunft Oldenburg": {"Piraten"}}
+_GROUP_MEMBERS = {"Zukunft Oldenburg": {"Piraten"}, "Für Oldenburg": {"Piraten"}}
 
 
 #: How the city's file names write the group („Zukunft OL", „Zukunft für
@@ -181,19 +181,38 @@ _GROUP_MEMBERS = {"Zukunft Oldenburg": {"Piraten"}}
 _GROUP_SPELLING_RE = re.compile(r"\bZukunft\s+(?:für\s+)?(?:Oldenburg|Ol)\b", re.IGNORECASE)
 
 
-def applicants(label: str | None, text: str | None) -> list[str]:
+#: The city, not the group: „… Augmented-Reality App für Oldenburg".
+_CITY_RE = re.compile(r"(\b(?:Gruppe|Fraktion)\s+[„\"“]?)?\bfür\s+Oldenburg\b")
+#: The motion this one answers: „Änderungsantrag zum Änderungsantrag der
+#: Fraktion Die Linke zum AAA (Grüne)" — the sender is in the brackets.
+_ANSWERED_RE = re.compile(
+    r"\bzu[mr]?\s+(?:gemeinsamen\s+)?\w*antrag\s+(?:der|des|von)\s+.{2,60}?(?=\s+(?:zum|zur|vom|für|auf)\b|\s*[(,]|\s+[–-]\s|$)",
+    re.IGNORECASE)
+#: An advisory member moves alone, without a faction (agenda title).
+ADVISORY_RE = re.compile(r"\bberatende[sn]?\s+Mitglied\b", re.IGNORECASE)
+
+
+def _named(text: str) -> list[str]:
+    text = _GROUP_SPELLING_RE.sub("Zukunft Oldenburg", text)
+    return parties_in_text(_CITY_RE.sub(lambda m: m.group(0) if m.group(1) else " ", text))
+
+
+def applicants(label: str | None, text: str | None, item_title: str | None = None) -> list[str]:
     """Who sends a motion. The label of the document wins. Otherwise a party
     counts only if the letterhead or the signature names it: a motion also
     mentions the factions it answers („Antrag der Grünen vom …"), and those
     were shown as senders until 12/2026. Without a party in the letterhead the
-    whole beginning counts, as before."""
-    found = parties_in_text(_GROUP_SPELLING_RE.sub("Zukunft Oldenburg", label or ""))
+    whole beginning counts — unless the agenda says an advisory member moves
+    it (``item_title``, only for the item's own motion)."""
+    found = _named(_ANSWERED_RE.sub(" ", label or ""))
     if not found:
         flat = evidence.squash(evidence.zusammenziehen(text or ""))
-        found = parties_in_text(flat[:4000])
-        head = set(parties_in_text(flat[:300]))
+        found = _named(flat[:4000])
+        head = set(_named(flat[:300]))
+        if not head and ADVISORY_RE.search(item_title or ""):
+            return []
         if head and not _JOINT_RE.search(f"{label or ''} {flat[:600]}"):
-            signed = head | set(parties_in_text(flat[-500:]))
+            signed = head | set(_named(flat[-500:]))
             found = [p for p in found if p in signed]
     for group, members in _GROUP_MEMBERS.items():
         if group in found:
@@ -211,9 +230,16 @@ _FURNITURE_RE = re.compile(
     re.IGNORECASE)
 _POINT_RE = re.compile(r"^\s*(?:\d{1,2}[.)]|[a-z][.)]|[•●▪–-]|o)(?=\s|$)")
 _BARE_POINT_RE = re.compile(r"^(?:\d{1,2}[.)]|[a-z][.)]|[•●▪–-]|o)$")
-#: The cut went wrong: a letterhead inside, or a PDF font without ligatures
-#: („Abfallwirtscha7sbetrieb"). Then the link to the motion has to do.
-_WORDING_SPOILED_RE = re.compile(r"Sehr geehrte|Industriestraße 1|Altes Rathaus|[a-zäöüß](?:\d|E)[a-zäöüß]")
+#: The cut went wrong: a letterhead or contact data inside, or a PDF font
+#: without ligatures („Abfallwirtscha7sbetrieb"). Then the link has to do.
+_WORDING_SPOILED_RE = re.compile(
+    r"Sehr geehrte|Industriestraße 1|Altes Rathaus|\bAn (?:den|die) Oberbürgermeister|\bMarkt 1\b|\bDatum \d|"
+    r"Oberbürgermeister(?:in)?\s+-|" + re.escape(kontaktdaten.PLATZHALTER) + r"|-\d{1,2}[A-ZÄÖÜ]|[a-zäöüß](?:\d|E)[a-zäöüß]")
+#: Stored texts have line-end hyphens joined (``kontaktdaten.entfernen``): the
+#: page number „-2-" then sticks to the next line („-2Büro FDP-Fraktion").
+_GLUED_PAGE_RE = re.compile(r"^\s*-\d{1,2}(?=[A-ZÄÖÜ])")
+#: Bullets of the Symbol fonts Word uses; ``evidence.squash`` drops them.
+_SYMBOL_BULLET_RE = re.compile(r"^(\s*)[\uf0b7\uf0a7\uf076\uf0d8\uf02d\uf0fc]")
 
 
 def wording(text: str | None) -> str | None:
@@ -222,7 +248,7 @@ def wording(text: str | None) -> str | None:
 
     Both lines have to be there, otherwise ``None``: without the end the
     reasoning would read as part of the request."""
-    lines = (text or "").splitlines()
+    lines = [_SYMBOL_BULLET_RE.sub(r"\1• ", _GLUED_PAGE_RE.sub("", line)) for line in (text or "").splitlines()]
     first = next((i for i, line in enumerate(lines) if _WORDING_START_RE.match(line)), None)
     if first is None:
         return None

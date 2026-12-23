@@ -24,11 +24,16 @@ _SUBJECT_LINE_RE = re.compile(r"^[ \t]*Betreff(?: der Frage)?[ \t]*:(.*)$", re.I
 _NEXT_RE = re.compile(r"^(?:\d{1,2}\. ?)?Frage\b|^Sehr geehrte|^[^:]{1,40}:(?: |$)", re.IGNORECASE)
 _INLINE_QUESTION_RE = re.compile(r"\b\d{1,2}\. ?Frage\b.*$", re.IGNORECASE)
 _PERSON_RE = re.compile(r"\b(?:Herrn?|Frau|Familie|Eheleute)\s+(?:Dr\.\s+)?[A-ZÄÖÜ]"
-                        r"|(?:[Ss]traße|[Ss]tr\.|[Ww]eg|[Pp]latz|[Aa]llee)\s+\d")
-#: The name on the form. The city puts „Einwohnerfrage 1" there; if it ever
-#: forgets to, a subject that repeats the name is dropped.
+                        r"|(?i:stra(?:ß|ss)e|str\.|allee|weg|platz|ring|damm|gasse|ufer|chaussee|tredde)\s*\d")
+#: The name on the form, often two lines below its field. The city puts
+#: „Einwohnerfrage 1" there but has forgotten to (2 of 11 forms in 2026); a
+#: subject that repeats the name is dropped.
 _NAME_LINE_RE = re.compile(r"^(?:Vor- und Nachname|Vorname|Nachname|Name)\b[^:]{0,20}:(.*)$", re.IGNORECASE)
 SUBJECT_MAX = 120
+
+
+def _words(text: str) -> set[str]:
+    return {w.casefold() for w in re.findall(r"[^\W\d_]{3,}", text)}
 
 
 def subject(text: str | None) -> str | None:
@@ -46,23 +51,30 @@ def subject(text: str | None) -> str | None:
             parts.append(following)
         raw = "\n".join(p for p in parts if p)
         found = _INLINE_QUESTION_RE.sub("", " ".join(raw.split())).strip()
-        names = {w for n in map(_NAME_LINE_RE.match, lines) if n for w in re.findall(r"[^\W\d_]{3,}", n.group(1))}
+        names: set[str] = set()
+        for j, field in enumerate(lines):
+            n = _NAME_LINE_RE.match(field)
+            if n:
+                names |= _words(n.group(1) or next((x for x in lines[j + 1:j + 4] if x), ""))
         if kontaktdaten.enthaelt_kontaktdaten(raw) or kontaktdaten.PLATZHALTER in found or _PERSON_RE.search(found) \
-                or (names - {"Einwohnerfrage"}) & set(re.findall(r"[^\W\d_]{3,}", found)):
+                or (names - {"einwohnerfrage"}) & _words(found):
             return None
         return found if 3 <= len(found) <= SUBJECT_MAX else None
     return None
 
 
 def neutral(files: list[dict]) -> list[dict]:
-    """The files in the order of their numbers, named „Einwohnerfrage 2"."""
+    """The files in the order of their numbers, named „Einwohnerfrage 2" —
+    the city's number where every file has its own, else counted."""
     def number(f: dict) -> int:
         m = _NUMBER_RE.search(f.get("label") or "")
         return int(m.group(1)) if m else 99
 
     ordered = sorted(files, key=number)
-    return [{**f, "label": "Einwohnerfrage" if len(files) == 1 else f"Einwohnerfrage {n}"}
-            for n, f in enumerate(ordered, 1)]
+    given = [number(f) for f in ordered]
+    numbers = given if 99 not in given and len(set(given)) == len(given) else range(1, len(files) + 1)
+    return [{**f, "label": "Einwohnerfrage" if len(files) == 1 and n == 1 else f"Einwohnerfrage {n}"}
+            for n, f in zip(numbers, ordered, strict=True)]
 
 
 def label_questions(files: list[dict], texts: dict[str, str | None]) -> list[dict]:

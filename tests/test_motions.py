@@ -75,6 +75,14 @@ def test_applicants_are_the_senders_not_whoever_the_motion_mentions():
     group = "Gruppe Zukunft Oldenburg\nHolger Muster (Piraten)\n" + body
     assert motions.applicants("Antrag DaZ", group) == ["Zukunft Oldenburg"]
     assert motions.applicants("Antrag der Gruppe Zukunft für Oldenburg", "") == ["Zukunft Oldenburg"]
+    # „für Oldenburg" is the city, and the answered motion is not the sender's.
+    assert motions.applicants("Antrag Einführung einer App für Oldenburg", fdp) == ["FDP"]
+    assert motions.applicants("Antrag der Gruppe Für Oldenburg", "") == ["Für Oldenburg"]
+    assert motions.applicants("Änderungsantrag zum Änderungsantrag der Fraktion Die Linke zum AAA (Grüne)", "") == ["Grüne"]
+    # An advisory member moves alone, whoever the letter mentions.
+    letter = f"Prof. Dr. Muster\n{body}Die Grünen haben 2025 einen Wettbewerb für Oldenburg angeregt."
+    title = "Entsiegelung (Beratendes Mitglied Herr Prof. Dr. Muster vom 27.08.2026) - Beschlussantrag"
+    assert motions.applicants("Antrag Entsiegelung", letter, title) == []
     # A joint motion names its senders below the letterhead of the one who typed it.
     joint = "SPD-Fraktion\nGemeinsamer Antrag\n" + body + "Für die Fraktion Die Linke. " + body
     assert motions.applicants("Antrag Winterquartier", joint) == ["SPD", "Die Linke"]
@@ -88,6 +96,13 @@ def test_wording_has_every_point_and_stops_at_the_reasoning():
     # Without the line that ends it, the reasoning would read as part of the request.
     assert motions.wording(text.replace("Begründung:\n", "")) is None
     assert motions.wording("Die SPD beantragt einen Bericht.\nBegründung:\nDarum.") is None
+    # The Symbol font's bullet is a point; a letterhead in the cut spoils it.
+    assert motions.wording("Beschlussvorschlag:\nZu prüfen ist\n\uf0b7 der Bedarf\n\uf0b7 die Miete\nBegründung:") \
+        == "Zu prüfen ist\n• der Bedarf\n• die Miete"
+    assert motions.wording("Beschlussvorschlag:\n1. Es wird geprüft.\nAn den Oberbürgermeister\nBegründung:") is None
+    # Stored texts have the page number „-2-" glued to the letterhead's line.
+    glued = "Büro FDP-Fraktion\nBeschlussvorschlag:\n1. Es wird geprüft.\n-2Büro FDP-Fraktion\n2. Es wird berichtet.\nBegründung:"
+    assert motions.wording(glued) == "1. Es wird geprüft.\n2. Es wird berichtet."
 
 
 def _material():
