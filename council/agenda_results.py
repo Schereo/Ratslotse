@@ -28,10 +28,13 @@ import re
 #: The result suffix of an agenda title.
 RESULT_SUFFIX = re.compile(r"\s+Beschluss:\s*(?P<result>\S.*)$", re.S)
 
-#: Procedural items. Protocol extraction leaves them out, so these do too.
+#: Procedural items. Protocol extraction leaves them out, so these do too. The
+#: forms after "Genehmigung" are the ones agendas really print ("Genehmigung der
+#: Protokolle Nr. 03/13 und 04/13", "Genehmigungen der Niederschriften").
 _FORMAL = re.compile(
     r"^(Feststellung der Beschlussfähigkeit|Feststellung der ordnungsgemäßen|Eröffnung|"
-    r"Genehmigung der Tagesordnung|Genehmigung des Protokolls|Genehmigung der Niederschrift|"
+    r"Genehmigung(en)?\b.{0,20}?(Tagesordnung|Protokoll|Niederschrift)|"
+    r"Teilnahme der Öffentlichkeit per Video|Anträge der Fraktionen, Gruppen|"
     r"Mitteilungen|Einwohnerfragestunde|Anfragen|Beratung von nichtöffentlichen|"
     r"Beratung der nichtöffentlichen)", re.I)
 
@@ -94,3 +97,46 @@ def decision_from_item(item_number: str | None, title: str | None, template_numb
         "kvonr": kvonr,
         "raw_result": result,
     }
+
+
+def _bare(number: str | None) -> str:
+    return re.sub(r"^\D+", "", number or "").strip()
+
+
+def _key(title: str | None) -> str:
+    return re.sub(r"[^a-z0-9äöüß]", "", (title or "").lower())[:35]
+
+
+def missing_decisions(items: list[dict], decisions: list[dict]) -> list[dict]:
+    """The items of a session whose result the Ratsinfo prints but for which
+    the reading of the minutes left no decision — as :func:`decision_from_item`
+    dicts, in agenda order.
+
+    ``items``: ``item_number, title, template_number, kvonr, is_public``;
+    ``decisions``: the stored main decisions, ``item_number, title, kvonr``.
+    An item counts as covered if a decision has its number, its title or its
+    Vorlage: the minutes sometimes number differently from the agenda. A
+    heading above sub-items is no item of its own.
+
+    Measured on 23.12.2026: 1,066 such items in sessions with minutes, among
+    them the budget's staffing plan of 2017 and 76 real votes."""
+    numbers = {_bare(d.get("item_number")) for d in decisions}
+    titles = {_key(d.get("title")) for d in decisions}
+    templates = {d["kvonr"] for d in decisions if d.get("kvonr")}
+    public = [i for i in items if i.get("is_public")]
+    all_numbers = [_bare(i.get("item_number")) for i in public]
+    out: list[dict] = []
+    for item, number in zip(public, all_numbers, strict=True):
+        if not number or number in numbers or any(n.startswith(number + ".") for n in all_numbers):
+            continue
+        found = decision_from_item(item.get("item_number"), (item.get("title") or "").replace("\xa0", " "),
+                                   item.get("template_number"), item.get("kvonr"))
+        if found is None or _key(found["title"]) in titles or (item.get("kvonr") and item["kvonr"] in templates):
+            continue
+        out.append(found)
+    return out
+
+
+def number_order(number: str | None) -> tuple[int, ...]:
+    """"8.10" after "8.9", for sorting items by their number."""
+    return tuple(int(n) for n in re.findall(r"\d+", number or "")) or (10_000,)

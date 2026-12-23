@@ -42,6 +42,13 @@ _NICHTOEFFENTLICH = re.compile(r"nicht[-\s]?öffentlich")
 #: is the protocol itself.
 _ANNEX = re.compile(r"anlage")
 _WITH_ANNEX = re.compile(r"(mit|inkl\.?|inklusive|einschl\.?|einschließlich|samt|nebst|und)\s+anlage")
+#: The word itself, with the typos the city makes: "Protkoll öffentlicher Teil"
+#: (Rat 27.04.2015), "Protokol 05/16" (Rat 22.08.2016). Measured on 23.12.2026
+#: on every session without minutes: five published minutes were never read.
+_PROTOCOL_WORD = re.compile(r"proto?ko?ll?|niederschrift")
+#: "zu TOP 3 Protokoll 15/15 vom 21.12.15" is the minutes of ANOTHER session,
+#: put up for approval under item 3.
+_ITEM_FILE = re.compile(r"^\s*zu\s+top\b")
 
 
 def is_public_protocol_label(label: str) -> bool:
@@ -66,7 +73,7 @@ def is_public_protocol_label(label: str) -> bool:
     Zusatz ist eine Beschriftung, keine Zugangskontrolle.
     """
     l = label.lower()
-    if not re.search(r"protokoll|niederschrift", l):
+    if not _PROTOCOL_WORD.search(l) or _ITEM_FILE.match(l):
         return False
     if _NICHTOEFFENTLICH.search(l):
         return False

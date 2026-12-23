@@ -314,6 +314,7 @@ Tagen ohne neue Protokolle fallen keine LLM-Aufrufe an.
 | Schritt | Modul | Limit je Lauf |
 |---|---|---|
 | Fehlende Protokolle des letzten Jahres suchen und parsen (Ergebnis-Mails nur für Sitzungen der letzten 90 Tage) | `backfill_protocols.process_range` | Zeitfenster `SEARCH_DAYS = 365`, Mails `LOOKBACK_DAYS = 90` |
+| Vergangene Sitzungen neu lesen, die am längsten nicht gelesenen zuerst: nachgetragene Ergebnisse und Anträge am Punkt; dazu Beschlüsse ergänzen, die das Ratsinfo in der Tagesordnung ausweist, die Lesung des Protokolls aber ausließ | `session_refresh.refresh` | `REFRESH_LIMIT = 40` Sitzungen, eine Seite je Sekunde |
 | Themenfeld-Klassifikation aller noch unklassifizierten Beschlüsse | `classify_decisions.process` | kein Limit (idempotent) |
 | Beschlüsse gegen die Stadtziele bewerten, inkrementell | `track_goals.process` | nur noch nicht verknüpfte Paare |
 | €-Beträge extrahieren (Regex, kein LLM) | `extract_amounts.process` | nur fehlende |

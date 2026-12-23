@@ -34,6 +34,16 @@ class PruefungMixin(StoreBasis):
             "SELECT id, ksinr, kind, speaker, party, answer FROM council_speeches "
             "WHERE extracted_at >= ?", (seit,))]
 
+    def pruef_beschluss_und_tagesordnung(self, seit: str) -> list[dict]:
+        """id, outcome und der Tagesordnungstitel (er trägt das Ergebnis der
+        Stadt) der Hauptpunkte aus Protokollen, die seit ``seit`` gelesen wurden."""
+        return [dict(r) for r in self._conn.execute(
+            "SELECT d.id, d.outcome, a.item_number, a.title FROM council_decisions d "
+            "JOIN council_protocols p ON p.ksinr = d.ksinr AND p.extracted_at >= ? "
+            "JOIN council_agenda_items a ON a.ksinr = d.ksinr AND a.is_public = 1 "
+            "AND ltrim(a.item_number, 'ÖöN ') = ltrim(d.item_number, 'ÖöN ') "
+            "WHERE d.kind = 'decision' ORDER BY d.id", (seit,))]
+
     def pruef_sitzungen_ohne_beschluss(self, von: str, bis: str) -> list[dict]:
         """ksinr, committee, session_date der Sitzungen von ``von`` bis ``bis``
         (Sitzungstag), die eine Tagesordnung, aber keinen einzigen Beschluss

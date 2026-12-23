@@ -15,7 +15,7 @@ Die Zeitpläne selbst stehen in der crontab des Servers, nicht im Repo. Das Regi
 |---|---|---|---|
 | `scripts/check_committees.py` | **Gremien & Terminplan.** Gremienliste, Sitzungskalender, Ausschuss-Benachrichtigungen und die Tragweite neuer Tagesordnungspunkte. | täglich 7 Uhr | 30 h |
 | `scripts/check_council.py` | **Sitzungen & Themen-Alarme.** Tagesordnungen der nächsten 3 Monate, Klassifikation und Benachrichtigungen zu eigenen Themen. | täglich 8 und 14 Uhr | 26 h |
-| `scripts/check_protocols.py` | **Protokolle & Beschlüsse.** Neue Protokolle, Beschluss-Klassifikation, Vorlagen-Volltexte, „Einfach erklärt“ und Scores. | täglich 9 Uhr | 30 h |
+| `scripts/check_protocols.py` | **Protokolle & Beschlüsse.** Neue Protokolle, die am längsten nicht gelesenen Sitzungen noch einmal, Beschluss-Klassifikation, Vorlagen-Volltexte, „Einfach erklärt“ und Scores. | täglich 9 Uhr | 30 h |
 | `scripts/check_council_videos.py` | **Video-Ergebnisse (vorläufig).** Abstimmungsergebnisse aus der O1-Aufzeichnung der Ratssitzung — als vorläufiger Stand, bis das Protokoll kommt. | täglich 10:30 Uhr | 30 h |
 | `scripts/record_council_livestream.py` | **Livestream-Mitschnitt (Rat).** Schneidet die Ratssitzung live aus dem O1-Stream mit, verfolgt dabei, welcher TOP gerade läuft und wer spricht (Live-Karte), und liest die Abstimmungsergebnisse noch am Sitzungsabend; mit dem Schalter `sitzungsbericht` schreibt er danach den Bericht vom Abend und meldet ihn — an Tagen ohne Ratssitzung ein Leerlauf. | täglich 13 Uhr UTC (14/15 Uhr lokal) | 30 h |
 | `scripts/abendmeldungen.py` | **Abend-Anlässe (30a).** N5 Vorabend-Erinnerung (täglich) und N6 Wochenüberblick (sonntags). | täglich 18 Uhr | 30 h |

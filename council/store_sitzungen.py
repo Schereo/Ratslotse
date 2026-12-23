@@ -260,15 +260,31 @@ class SitzungenMixin(StoreBasis):
                 (session.ksinr, session.committee, session.session_date,
                  session.session_time, session.location, now),
             )
+            # An item that is still the same one keeps its id: files and plans
+            # (council_matter_items, council_plan_items) point at it, and
+            # check_protocols reads old sessions again every day.
+            from council.course import strip_result  # noqa: PLC0415
+            stored = {r[1]: r for r in self._conn.execute(
+                "SELECT id, item_number, template_number, title FROM council_agenda_items WHERE ksinr = ?",
+                (session.ksinr,))}
+
+            def same_id(i) -> int | None:
+                old = stored.get(i.item_number)
+                if old is None:
+                    return None
+                same = (old[2] == i.template_number if old[2] and i.template_number
+                        else strip_result(old[3]) == strip_result(i.title))
+                return old[0] if same else None
+
             self._conn.execute(
                 "DELETE FROM council_agenda_items WHERE ksinr = ?", (session.ksinr,)
             )
             self._conn.executemany(
                 """INSERT OR IGNORE INTO council_agenda_items
-                   (ksinr, item_number, title, template_number, kvonr, is_public)
-                   VALUES (?, ?, ?, ?, ?, ?)""",
+                   (id, ksinr, item_number, title, template_number, kvonr, is_public)
+                   VALUES (?, ?, ?, ?, ?, ?, ?)""",
                 [
-                    (session.ksinr, i.item_number, i.title,
+                    (same_id(i), session.ksinr, i.item_number, i.title,
                      i.template_number, i.kvonr, int(i.is_public))
                     for i in session.agenda_items
                 ],
@@ -2558,6 +2574,61 @@ class SitzungenMixin(StoreBasis):
         return {r[0] for r in self._conn.execute(
             f"SELECT ksinr FROM council_sessions WHERE ksinr IN ({platz})",
             [int(k) for k in ksinrs])}
+
+    # ---- Vergangene Sitzungen neu lesen (council/session_refresh.py) ----
+
+    def sessions_read_longest_ago(self, before: str, limit: int, read_before: str | None = None) -> list[int]:
+        """Past sessions, the ones read longest ago first."""
+        return [r[0] for r in self._conn.execute(
+            "SELECT ksinr FROM council_sessions WHERE session_date < ? AND fetched_at < ? "
+            "ORDER BY fetched_at, ksinr LIMIT ?", (before, read_before or "9999", int(limit)))]
+
+    def mark_session_read(self, ksinr: int) -> None:
+        with self._conn:
+            self._conn.execute("UPDATE council_sessions SET fetched_at = ? WHERE ksinr = ?",
+                               (datetime.utcnow().isoformat(timespec="seconds"), ksinr))
+
+    def agenda_size(self, ksinr: int) -> dict[str, int]:
+        """How many items and item documents are stored for this session."""
+        def count(table: str) -> int:
+            return self._conn.execute(f"SELECT COUNT(*) FROM {table} WHERE ksinr = ?", (ksinr,)).fetchone()[0]
+        return {"items": count("council_agenda_items"), "documents": count("council_agenda_attachments")}
+
+    def items_and_decisions(self, ksinr: int) -> tuple[list[dict], list[dict]]:
+        """The agenda and the main decisions of a session, for
+        ``agenda_results.missing_decisions``."""
+        items = self._conn.execute(
+            "SELECT item_number, title, template_number, kvonr, is_public FROM council_agenda_items "
+            "WHERE ksinr = ? ORDER BY id", (ksinr,))
+        decisions = self._conn.execute(
+            "SELECT item_number, title, kvonr FROM council_decisions "
+            "WHERE ksinr = ? AND COALESCE(kind, 'decision') = 'decision' ORDER BY position", (ksinr,))
+        return [dict(r) for r in items], [dict(r) for r in decisions]
+
+    def add_missing_decisions(self, ksinr: int, found: list[dict]) -> int:
+        """Add decisions the reading of the minutes left out, each at its place
+        in the agenda. What is stored stays as it is, only ``position`` moves."""
+        if not found:
+            return 0
+        from council.agenda_results import number_order
+        with self._conn:
+            stored = [dict(r) for r in self._conn.execute(
+                "SELECT id, kind, item_number FROM council_decisions WHERE ksinr = ? ORDER BY position, id", (ksinr,))]
+            order: list[dict] = list(stored)
+            for new in sorted(found, key=lambda d: number_order(d.get("item_number"))):
+                here = number_order(new.get("item_number"))
+                place = next((n for n, d in enumerate(order)
+                              if d.get("kind") != "subvote" and number_order(d.get("item_number")) > here), len(order))
+                order.insert(place, new)
+            for position, d in enumerate(order):
+                if "id" in d:
+                    self._conn.execute("UPDATE council_decisions SET position = ? WHERE id = ?", (position, d["id"]))
+                else:
+                    self._insert_decision(ksinr, position, "decision", None, d["item_number"], d["title"],
+                                          d.get("official_text"), d["outcome"], d["vote"], d["no_votes"],
+                                          d["abstentions"], d.get("factions"),
+                                          d["template_number"], d["kvonr"], d["raw_result"])
+        return len(found)
 
     def get_session(self, ksinr: int) -> dict | None:
         row = self._conn.execute(
