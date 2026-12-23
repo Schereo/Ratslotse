@@ -116,11 +116,38 @@ class UnterlagenMixin(StoreBasis):
             "AND NOT EXISTS (SELECT 1 FROM council_attachments t WHERE t.document_id = aa.document_id "
             "AND t.status IN ('ok', 'empty')) ORDER BY id", (ksinr,))]
 
-    def set_punkt_anlagentext(self, url: str, text: str) -> None:
+    def set_punkt_anlagentext(self, url: str, text: str) -> str:
         """Den Text einer Punkt-Anlage setzen — an jeder Zeile mit dieser URL.
-        ``save_session`` übernimmt ihn beim nächsten Abgleich (je URL)."""
+        ``save_session`` übernimmt ihn beim nächsten Abgleich (je URL).
+
+        Returns what is stored: of a resident's question only subject and
+        questions, never who asks (``council/citizen_questions.py``)."""
+        from council import citizen_questions as cq  # noqa: PLC0415
+
         with self._conn:
+            if any(cq.is_question(r["label"]) for r in self._conn.execute(
+                    "SELECT label FROM council_agenda_attachments WHERE url = ?", (url,))):
+                text = cq.without_sender(text)
             self._conn.execute("UPDATE council_agenda_attachments SET raw_text = ? WHERE url = ?", (text, url))
+        return text
+
+    def _question_texts_without_sender(self) -> None:
+        """The same for the texts stored before 12/2026 — once."""
+        from council import citizen_questions as cq  # noqa: PLC0415
+
+        mark = "question_texts_without_sender"
+        if self._conn.execute("SELECT 1 FROM council_migration_marks WHERE marke = ?", (mark,)).fetchone():
+            return
+        rows: list = []
+        if "raw_text" in {r[1] for r in self._conn.execute("PRAGMA table_info(council_agenda_attachments)")}:
+            rows = [(cq.without_sender(r["raw_text"]), r["id"]) for r in self._conn.execute(
+                "SELECT id, label, raw_text FROM council_agenda_attachments "
+                "WHERE label LIKE 'Einwohnerfrage%' AND raw_text != ''") if cq.is_question(r["label"])]
+        with self._conn:
+            if rows:
+                self._conn.executemany("UPDATE council_agenda_attachments SET raw_text = ? WHERE id = ?", rows)
+            self._conn.execute("INSERT OR REPLACE INTO council_migration_marks (marke, gesetzt_am) "
+                               "VALUES (?, datetime('now'))", (mark,))
 
     def _labelled_questions(self, ksinr: int, item_number: str, files: list[dict]) -> list[dict]:
         """The files of a question time, named by subject (council/citizen_questions.py)."""

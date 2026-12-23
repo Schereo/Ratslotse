@@ -639,9 +639,7 @@ function BereichInner() {
                   {series.length < years.length
                     ? <>Vor {series[0].year} führte der Plan den Bereich unter anderem Namen — die
                         Reihe beginnt dort, wo der Name belegt ist.</>
-                    : <>Der Bereich heißt seit {series[0].year} unverändert; nur deshalb zeigen wir
-                        die Reihe durchgehend. Wo Teilhaushalte umbenannt oder neu zugeschnitten
-                        wurden, zeigen wir keine Kurve.</>}
+                    : <>Der Bereich heißt seit {series[0].year} unverändert.</>}
                   {" "}Planwerte, nicht Jahresabschluss<Beleg q="plan" />.
                 </p>
               </>
@@ -649,8 +647,8 @@ function BereichInner() {
           })() : (
             <div className="mt-3 rounded-xl border-2 border-dashed border-border bg-muted/40 p-5 text-center">
               <p className="mx-auto max-w-[52ch] text-[12.5px] leading-relaxed text-foreground/80">
-                Für frühere Jahre führte der Haushaltsplan diesen Bereich unter anderem Namen —
-                wir zeigen keine Kurve, bevor wir sie belegen können. Die Gesamtsummen gibt es:{" "}
+                Für frühere Jahre führte der Haushaltsplan diesen Bereich unter anderem Namen.
+                Die Gesamtsummen gibt es:{" "}
                 <Link href="/haushalt" className="font-semibold text-primary">Zeitreihe in der Übersicht</Link>.
               </p>
             </div>
