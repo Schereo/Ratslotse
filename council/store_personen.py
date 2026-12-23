@@ -20,10 +20,30 @@ from __future__ import annotations
 import re
 import sqlite3
 from datetime import date, datetime, timedelta
+from typing import NamedTuple
 
 from kern.dbfehler import tabelle_fehlt
 from council import committee_rules
+from council.parties import classify_faction
 from council.store_basis import StoreBasis
+
+
+class _Present(NamedTuple):
+    """One entry of an attendance list, seen from a surname."""
+    slug: str
+    parties: frozenset[str]
+    role: str
+    full: bool   # with a first name
+
+
+class _Namesakes(NamedTuple):
+    """Everyone with one surname: per session who was there, and per person
+    (listed with a first name) first day, last day and all parties."""
+    present: dict[int, list[_Present]]
+    people: dict[str, tuple[str, str, frozenset[str]]]
+    names: dict[str, str]
+    listed: set[int]   # sessions that have an attendance list at all
+
 
 class PersonenMixin(StoreBasis):
     """Die Personen-Abfragen — nur zum Mitvererben."""
@@ -609,14 +629,20 @@ class PersonenMixin(StoreBasis):
     @classmethod
     def _spricht_diese_person(cls, speaker: str, vorname: str, nachname: str,
                               bekannte_teile: frozenset[str] = frozenset()) -> bool:
-        """Gehört dieser Sprecher-Eintrag zu genau dieser Person?
+        """Kann dieser Sprecher-Eintrag diese Person meinen? (s. :meth:`_name_match`)"""
+        return cls._name_match(speaker, vorname, nachname, bekannte_teile) is not None
+
+    @classmethod
+    def _name_match(cls, speaker: str, vorname: str, nachname: str,
+                    bekannte_teile: frozenset[str] = frozenset()) -> str | None:
+        """Wie nennt dieser Sprecher-Eintrag die Person: ``"full"`` mit Vor- und
+        Nachnamen, ``"bare"`` nur beim Nachnamen, oder gar nicht (``None``)?
 
         Die Protokolle schreiben denselben Menschen mal „Andrea Hufeland", mal
-        „Hufeland", mal „Ratsfrau Hufeland" — der Nachname allein muss also
-        reichen. Er reicht aber NICHT, wenn der Eintrag einen anderen Vornamen
-        trägt: „Dr. Ingo Harms" ist nicht „Tim Harms". Gemessen am Bestand ist
-        das selten (5 von 279 Treffern bei Harms), aber auf einer Seite, die
-        *alle* Beiträge zeigt, fällt jeder Fremdbeitrag auf.
+        „Hufeland", mal „Ratsfrau Hufeland". Trägt der Eintrag einen anderen
+        Vornamen, ist es jemand anderes: „Dr. Ingo Harms" ist nicht „Tim
+        Harms". ``"bare"`` heißt nur KANN: Wer von mehreren Namensvettern
+        gemeint ist, sagt erst die Anwesenheitsliste (:meth:`_bare_speaker`).
 
         Mehrere Sprecher in einem Eintrag („Christoph Baak, Dr. Esther
         Niewerth-Baumann") gelten für beide — da haben tatsächlich beide geredet.
@@ -626,28 +652,106 @@ class PersonenMixin(StoreBasis):
         :data:`council.namensformen.GRUPPEN`). Ohne sie fiele „Ratsherr Ebbeke
         Harms" durch die Fremdnamen-Prüfung, obwohl die Person genau die ist,
         deren Seite gerade aufgeschlagen wird.
+
+        Verglichen werden ganze Wörter: „Reck" steckt in „Reckemeyer", „Klein"
+        in „Klein-Hennig", und beide sind andere Menschen.
         """
-        if not nachname:
-            return False
-        roh = cls._falte_namen(speaker)
-        if cls._falte_namen(nachname) not in roh:
-            return False
-        if not vorname:
-            return True
-        v = cls._falte_namen(vorname)
-        if v in roh:
-            return True
+        if not nachname or not cls._has_name(speaker, nachname):
+            return None
+        if vorname and cls._has_name(speaker, vorname):
+            return "full"
         # Kein passender Vorname: nur durchlassen, wenn der Eintrag überhaupt
         # keinen führt (reiner Nachname, ggf. mit Anrede oder Titel).
-        rest = [t for t in re.split(r"[^\wäöüß]+", speaker.lower()) if len(t) > 1]
+        rest = [t for t in re.split(r"[^\wäöüß]+", speaker.lower()) if t]
         nach_teile = set(re.split(r"[^\wäöüß]+", nachname.lower()))
+        initialen = {cls._falte_namen(t)[0] for t in (vorname, *bekannte_teile) if t}
         for t in rest:
-            if (t in nach_teile or t in bekannte_teile
-                    or cls._falte_namen(t) in bekannte_teile
+            if (t in nach_teile or cls._falte_namen(t) in nach_teile
+                    or cls._falte_namen(t) in {cls._falte_namen(n) for n in nach_teile}
+                    or t in bekannte_teile or cls._falte_namen(t) in bekannte_teile
                     or t.rstrip(".") in cls._HONORIFICS or t in cls._ANREDEN):
                 continue
-            return False   # ein fremder Namensbestandteil → andere Person
-        return True
+            if len(t) == 1 and (not initialen or t in initialen):
+                continue   # „K. Bernhardt" kann Kurt sein, nicht Lidia
+            return None   # ein fremder Namensbestandteil → andere Person
+        return "bare"
+
+    @classmethod
+    def _has_name(cls, text: str, name: str) -> bool:
+        """Steht ``name`` als ganzes Wort in ``text``? Der Bindestrich gehört zum
+        Wort: „Jan" ist nicht „Jan-Martin"; „Hans-Henning" darf aber auch ohne
+        Strich geschrieben sein."""
+        roh, gesucht = cls._falte_namen(text), cls._falte_namen(name)
+        return any(re.search(rf"(?<![\w-]){re.escape(g)}(?![\w-])", roh)
+                   for g in dict.fromkeys((gesucht, gesucht.replace("-", " "))))
+
+    def _people_named(self, surname: str) -> _Namesakes:
+        """Everyone the attendance lists know under this surname."""
+        rows = self._conn.execute(
+            "SELECT a.ksinr, a.name, a.party, a.role, cs.session_date "
+            # CROSS JOIN: erst die paar Listenzeilen, dann ihre Sitzung.
+            "FROM council_attendance a CROSS JOIN council_sessions cs ON cs.ksinr = a.ksinr "
+            "WHERE a.name LIKE ? OR a.name LIKE ?",
+            (f"%{surname}%", f"%{self._falte_namen(surname)}%")).fetchall()
+        out = _Namesakes({}, {}, {}, set())
+        wanted = self._falte_namen(surname)
+        for r in rows:
+            name = self._person_anzeige(r["name"])
+            words = [t for t in name.split(",")[0].split()
+                     if t.lower().rstrip(".") not in self._HONORIFICS]
+            if not words or self._falte_namen(words[-1]) != wanted:
+                continue
+            slug = self.person_slug(name)
+            parties = frozenset(classify_faction(r["party"])["parties"])
+            out.present.setdefault(r["ksinr"], []).append(
+                _Present(slug, parties, r["role"] or "", len(words) > 1))
+            if len(words) > 1:
+                first, last, known = out.people.get(slug, (r["session_date"], r["session_date"], frozenset()))
+                out.people[slug] = (min(first, r["session_date"]), max(last, r["session_date"]), known | parties)
+                out.names.setdefault(slug, name)
+        # Sitzungen ganz ohne Liste: Dort kann sie nichts entscheiden.
+        out.listed.update(r[0] for r in self._conn.execute("SELECT DISTINCT ksinr FROM council_attendance"))
+        return out
+
+    @staticmethod
+    def _bare_speaker(speech: dict, namesakes: _Namesakes, slug: str) -> bool:
+        """Ein Eintrag nur mit dem Nachnamen: Ist ``slug`` gemeint?
+
+        1. War in der Sitzung genau eine Person dieses Namens, ist sie es —
+           außer der Eintrag nennt eine Fraktion, der nur ein anderer
+           Namensvetter angehört.
+        2. Waren es mehrere, entscheidet die Fraktion. Die Schriftführung
+           redet nicht zur Sache und zählt nicht mit.
+        3. War niemand dieses Namens da, bleibt nur ein Eintrag mit Fraktion,
+           die auf genau einen Namensvetter mit Mandat in dieser Zeit passt.
+           Ohne Fraktion sind es meist Einwohner und Gäste.
+
+        Was danach offen bleibt, gehört niemandem: Ein fehlender Beitrag ist
+        eine Lücke, ein falscher legt jemandem Worte in den Mund.
+        """
+        if speech["ksinr"] not in namesakes.listed:
+            return len(namesakes.people.keys() - {slug}) == 0
+        parties = frozenset(classify_faction(speech.get("party"))["parties"])
+        day = speech.get("session_date") or ""
+        there = namesakes.present.get(speech["ksinr"], [])
+        there = [p for p in there if p.role != "minutes"] or there
+        # „Dr. Büsselmann" in der Liste: Das ist der einzige bekannte
+        # Büsselmann — bei mehreren bleibt offen, welcher.
+        if len(namesakes.people) == 1:
+            only = next(iter(namesakes.people))
+            there = [p if p.full else p._replace(slug=only) for p in there]
+        present = {p.slug for p in there}
+        if not present:
+            fits = [s for s, (first, last, known) in namesakes.people.items()
+                    if parties & known and first <= day <= last]
+            return fits == [slug]
+        if len(present) > 1:
+            return {p.slug for p in there if p.parties & parties} == {slug}
+        if present != {slug}:
+            return False
+        own = frozenset().union(*(p.parties for p in there))
+        return not (parties and own and not parties & own
+                    and any(parties & known for s, (_, _, known) in namesakes.people.items() if s != slug))
 
     @staticmethod
     def _falte_namen(s: str) -> str:

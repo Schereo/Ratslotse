@@ -71,7 +71,7 @@ def test_search_wortbeitraege_von_person_fallback(monkeypatch):
     """Schafft bei einer ganz allgemeinen Frage nichts den Rerank-Cutoff,
     kommen die neuesten Beiträge — die Person wurde ausdrücklich gefragt."""
     class _S:
-        def wortbeitraege_von_sprecher(self, nachname, limit=120):
+        def speeches_of_surname(self, surname):
             return [{"id": i, "speaker": "Lükermann", "party": "FDP/Volt",
                      "art": "rede", "top": None, "text": f"Beitrag {i}",
                      "committee": "Rat", "session_date": f"2026-0{7 - i}-01"}
@@ -102,7 +102,7 @@ def test_personensuche_ohne_namensvetter_aus_der_einwohnerfragestunde(monkeypatc
                  "top": "Schutz der Platanen", "text": "Theo und Leni"},
             ]
 
-        def wortbeitraege_von_sprecher(self, nachname, limit=120):
+        def speeches_of_surname(self, surname):
             raise AssertionError("mit Namen nicht per Nachname suchen")
 
     monkeypatch.setattr(emb, "_rerank_kontext", lambda q, paare, top_k: [(i, 1.0) for i, _ in paare])
@@ -157,6 +157,88 @@ def test_beitraege_der_person_ohne_fremden_vornamen(tmp_path):
         assert store.wortbeitraege_person("Paul Behrens")["overall"] == 2
     finally:
         store.close()
+
+
+def _namensvettern_store(tmp_path):
+    """Drei Schillings wie im echten Bestand: Rita (Grüne) und Michael (CDU)
+    saßen zusammen im Rat, Daniel (Volt) kam erst danach."""
+    store = CouncilStore(tmp_path / "c.sqlite")
+    rita = ("Rita Schilling", "BÜNDNIS 90/DIE GRÜNEN", "member")
+    michael = ("Michael Schilling", "CDU", "member")
+    listen = {
+        1: ("2012-05-01", [rita]),
+        2: ("2018-05-01", [rita, michael]),
+        3: ("2026-11-02", [("Daniel Schilling", "Volt", "member")]),
+        4: ("2018-06-01", [("Bernhard Ellberg", "SPD", "member")]),
+        5: ("2018-07-01", [rita, ("Eva Schilling", "Verwaltung", "minutes")]),
+        6: ("2021-10-01", [michael]),
+    }
+    reden = [
+        # (ksinr, Sprecher, Fraktion, Art, Text)
+        (1, "Schilling", None, "speech", "rita allein im Saal"),
+        (1, "Schilling", "CDU", "speech", "Fraktion passt nur auf Michael"),
+        (1, "Schilling", None, "citizen_question", "Einwohnerin"),
+        (2, "Schilling", "CDU-Fraktion", "speech", "michael per Fraktion"),
+        (2, "Ratsfrau Schilling", "Bündnis 90/Die Grünen", "speech", "rita per Fraktion"),
+        (2, "Schilling", None, "speech", "offen, wer von beiden"),
+        (2, "M. Schilling", "CDU", "speech", "michael mit Initiale"),
+        (2, "Schillinger", "CDU", "speech", "ein anderer Name"),
+        (3, "Schilling", "Volt", "speech", "daniel"),
+        (4, "Schilling", None, "speech", "steht nicht auf der Liste"),
+        (4, "Schilling", "CDU", "speech", "fehlt auf der Liste, Fraktion eindeutig"),
+        (5, "Schilling", None, "speech", "rita, Eva führt Protokoll"),
+    ]
+    with store._conn:
+        for ksinr, (tag, liste) in listen.items():
+            store._conn.execute(
+                "INSERT INTO council_sessions (ksinr, committee, session_date, session_time, "
+                "location, fetched_at) VALUES (?, 'Rat', ?, '', '', datetime('now'))", (ksinr, tag))
+            store._conn.executemany(
+                "INSERT INTO council_attendance (ksinr, name, party, role) VALUES (?, ?, ?, ?)",
+                [(ksinr, *eintrag) for eintrag in liste])
+        store._conn.executemany(
+            "INSERT INTO council_speeches (ksinr, position, speaker, party, kind, top, text, "
+            "extracted_at) VALUES (?, ?, ?, ?, ?, 'Ö 1', ?, datetime('now'))",
+            [(k, i, sp, partei, art, text) for i, (k, sp, partei, art, text) in enumerate(reden)])
+    return store
+
+
+def test_nachname_allein_gehoert_nur_wer_da_war(tmp_path):
+    """Bis 12/2026 bekam jeder Schilling jeden Beitrag von „Schilling“: Daniel
+    Schilling (Volt), eine Sitzung im Rat, zeigte 1.490 Beiträge, fast alle
+    von Rita Schilling (Grüne)."""
+    store = _namensvettern_store(tmp_path)
+    try:
+        def texte(name):
+            return {w["text"] for w in store.speeches_of_person(name)}
+
+        assert texte("Rita Schilling") == {
+            "rita allein im Saal", "rita per Fraktion", "rita, Eva führt Protokoll"}
+        assert texte("Michael Schilling") == {
+            "michael per Fraktion", "michael mit Initiale",
+            "fehlt auf der Liste, Fraktion eindeutig"}
+        assert texte("Daniel Schilling") == {"daniel"}
+        assert texte("Eva Schilling") == set()
+
+        # Die Frage nach „Schilling“ sieht alle, mit vollem Namen, wo er feststeht.
+        sprecher = {w["text"]: w["speaker"] for w in store.speeches_of_surname("Schilling")}
+        assert sprecher["rita allein im Saal"] == "Rita Schilling"
+        assert sprecher["michael per Fraktion"] == "Michael Schilling"
+        assert sprecher["offen, wer von beiden"] == "Schilling"
+    finally:
+        store.close()
+
+
+def test_frage_nach_einem_doppelten_nachnamen():
+    class _S:
+        def personen_suchindex(self):
+            return [("Rita Schilling", "Bündnis 90/Die Grünen"), ("Daniel Schilling", "Volt")]
+
+    assert qa.finde_person(_S(), "Was sagt Rita Schilling zu Kitas?")["name"] == "Rita Schilling"
+    assert qa.finde_person(_S(), "Was sagt Schilling (Volt) zu Kitas?")["name"] == "Daniel Schilling"
+    # Offen, welche der beiden: keine von beiden raten.
+    assert qa.finde_person(_S(), "Was sagt Schilling zu Kitas?") == {
+        "name": "", "party": None, "nachname": "Schilling"}
 
 
 def test_person_slug_und_anzeige_normalisieren_anreden():
@@ -216,9 +298,9 @@ def test_wortbeitraege_person_trennt_namensvettern(tmp_path):
         # Der Namensvetter behält seine eigenen Beiträge …
         ingo = store.wortbeitraege_person("Dr. Ingo Harms", limit=20)
         assert "Der Namensvetter" in {w["text"] for w in ingo["items"]}
-        # … und erbt die mehrdeutigen (reiner Nachname) ebenfalls — mehr gibt
-        # das Protokoll dort nicht her.
-        assert "Nur Nachname" in {w["text"] for w in ingo["items"]}
+        # … und erbt die mit bloßem Nachnamen nicht: Beide waren da, und der
+        # Eintrag nennt die Fraktion von Tim Harms.
+        assert "Nur Nachname" not in {w["text"] for w in ingo["items"]}
     finally:
         store.close()
 
