@@ -17,7 +17,9 @@ import { AbrufFehler } from "@/components/abruf-fehler";
 import { BookmarkButton } from "@/components/bookmark-button";
 import { ShareButton } from "@/components/share-button";
 import { normalizeParty, partyBrand } from "@/components/decision-ui";
-import { FragDenRat, GenannteVorlagen, Unterlagen, Vorgeschichte, WieEsWeitergeht, type Punkt } from "@/components/session/item-sections";
+import {
+  bisherigeStationen, FragDenRat, GenannteVorlagen, kommendeStationen, Unterlagen, Vorgeschichte, WieEsWeitergeht, type Punkt,
+} from "@/components/session/item-sections";
 import { ThemenakteVerweis } from "@/components/themenakte";
 import { MeineNotiz } from "@/components/notiz/meine-notiz";
 import { ChatBridgeProvider } from "@/components/notiz/chat-bridge";
@@ -112,13 +114,13 @@ function DruckTitel({ children }: { children: string }) {
 
 /** Zählt für die Messung `sitzung-vorbereitung`, ob jemand vom Punkt zu einer
  *  anderen Station, einer genannten Vorlage oder der Themenseite weitergeht:
- *  einmal je Seite „gezeigt“, und je Tipp auf einen Link „geöffnet“. */
-function useWegGezaehlt(p: Punkt): (e: MouseEvent) => void {
+ *  einmal je Seite „gezeigt“ — sobald davon wirklich etwas dasteht —, und je
+ *  Tipp auf einen Link „geöffnet“. */
+function useWegGezaehlt(p: Punkt, sichtbar: boolean): (e: MouseEvent) => void {
   const { user } = useAuth();
   const an = useFeature("sitzung-vorbereitung") && !!user;
-  const hatWeg = p.history.length > 1 || Boolean(p.cited_templates?.length || p.course_item.next_stops?.length || p.themenakte);
   const seite = `${p.ksinr}|${p.item.item_number}`;
-  useEffect(() => { if (an && hatWeg) reportUiEvent("item_path_shown"); }, [an, hatWeg, seite]);
+  useEffect(() => { if (an && sichtbar) reportUiEvent("item_path_shown"); }, [an, sichtbar, seite]);
   return (e) => { if (an && (e.target as HTMLElement).closest("a")) reportUiEvent("item_path_opened"); };
 }
 
@@ -140,8 +142,8 @@ function PunktView({ p }: { p: Punkt }) {
   const similar = p.surroundings?.similar ?? [];
   const video = p.surroundings?.video;
   const genannt = p.cited_templates?.length ?? 0;
-  const frueher = p.history.length + genannt;
-  const gezaehlt = useWegGezaehlt(p);
+  const stationen = bisherigeStationen(p, now);
+  const frueher = stationen.length + genannt;
   const hasOverview = Boolean(kurz) || Boolean(p.budget_context?.blocks.length) || Boolean(p.program_stances?.parties.length)
     || similar.length > 0 || (ausDenUnterlagen && Boolean(p.template_fields || p.dossier))
     || (mitAntraegen && Boolean(p.amendments?.length));
@@ -161,6 +163,8 @@ function PunktView({ p }: { p: Punkt }) {
     if (anker === "#notiz" || (!anker && rememberedTab() === "note")) setChosen("note");
   }, []);
   const current = tabs.find((r) => r.id === chosen)?.id ?? tabs[0]?.id ?? null;
+  const gezaehlt = useWegGezaehlt(p, Boolean(p.themenakte) || kommendeStationen(p, now).length > 0
+    || (current === "history" && (stationen.length > 1 || genannt > 0)));
   const choose = (t: Tab) => { setChosen(t); rememberTab(t); };
   const mitReitern = tabs.length > 1;
   const panel = (id: Tab, children: React.ReactNode, className?: string) => {
@@ -292,8 +296,10 @@ function PunktView({ p }: { p: Punkt }) {
             {panel("factions", args && <Fraktionen args={args} />)}
             {panel("history", (
               <div className="space-y-4" onClickCapture={gezaehlt}>
-                {mitReitern && <DruckTitel>Vorgeschichte</DruckTitel>}
-                {p.history.length > 0 && <Vorgeschichte p={p} titel={mitReitern && !genannt ? null : "Vorgeschichte"} />}
+                {mitReitern && !genannt && <DruckTitel>Vorgeschichte</DruckTitel>}
+                {stationen.length > 0 && (
+                  <Vorgeschichte p={p} stationen={stationen} titel={mitReitern && !genannt ? null : "Vorgeschichte"} />
+                )}
                 <GenannteVorlagen p={p} />
               </div>
             ))}

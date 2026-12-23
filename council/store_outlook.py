@@ -11,7 +11,8 @@ Three sources, each with its own guard:
 * **The planned route** is printed at the top of every template
   (``report_facts.planned_sequence``). It counts only when *this* session is a
   stop of it — a template that was moved to another evening keeps its old
-  route — and a stop still ahead has to be in the committee's calendar.
+  route —, only for bodies that exist, and only until the agendas or the
+  calendar say otherwise.
   Measured on the snapshot of 23.12.2026: see ``docs-site`` → sitzungen.
 * **The same matter under another number**: „26/0681“ and „26/0681/1“ are two
   rows for the council information system and one matter for a reader; a
@@ -32,13 +33,16 @@ from council.store_basis import StoreBasis
 #: The administrative committee meets in private; its stop has no page.
 _PRIVATE_BODY = "verwaltungsausschuss"
 
-#: More versions than this under one number is no matter but a series: the
-#: monthly report „Beratung von nichtöffentlichen Tagesordnungspunkten“
-#: (26/0019/1 … /11). No other template of 2024–2026 has more than three.
-SERIES_FROM = 4
+#: Monthly reports that share one number for a year (26/0019, /1 … /14): a
+#: series, not one matter. Told by their title, because the number of versions
+#: does not tell them apart — in February there are two of them, and the school
+#: „Grundschule Wechloy“ (24/0264) came back three times as one and the same
+#: matter. These two are all there are since 2009.
+_SERIES_RE = re.compile(r"Beratung von nichtöffentlichen Tagesordnungspunkten|^Liquiditäts(?:stand|kredite)\b", re.IGNORECASE)
 
-#: A result that takes the item off the route it had.
-_OFF_THE_ROUTE = ("postponed",)
+#: How the minutes write that an item was taken off the agenda or withdrawn
+#: while its result reads „no decision“ or „settled“.
+_WITHDRAWN_RE = re.compile(r"zurückgezogen|zurückgenommen|abgesetzt", re.IGNORECASE)
 
 
 def _norm(name: str | None) -> str:
@@ -53,13 +57,23 @@ def without_known_stops(dossier: dict, stops: list[dict]) -> dict:
     """The dossier without the sentences that only name a next stop
     („Der Rat berät am 21.12.2026“) — the item page shows those as a path of
     its own. Everything else under „Was danach passiert“ stays: deadlines,
-    when a statute takes effect."""
-    tage = {s["session_date"][:10] for s in stops}
+    when a statute takes effect — and a sentence about a committee the path
+    does not have on that day (the administrative committee, which sits on the
+    evening of the council, leaves the path once it is over)."""
+    je_tag: dict[str, str] = {}
+    for s in stops:
+        tag = s["session_date"][:10]
+        je_tag[tag] = f"{je_tag.get(tag, '')} {_norm(s['committee'])}"
+
+    def bekannt(a: dict) -> bool:
+        gremien = je_tag.get(a.get("date") or "")
+        return (a.get("role") == "next_deliberation" and gremien is not None
+                and all(w in gremien for w in re.findall(r"\w*ausschuss", _norm(a.get("text")))))
+
     sections = []
     for sec in dossier.get("sections") or []:
         if sec.get("key") == "next":
-            rest = [a for a in sec["statements"]
-                    if not (a.get("role") == "next_deliberation" and a.get("date") in tage)]
+            rest = [a for a in sec["statements"] if not bekannt(a)]
             if sec["statements"] and not rest:
                 continue
             sec = {**sec, "statements": rest}
@@ -103,9 +117,9 @@ class OutlookMixin(StoreBasis):
         by item number, ``outcomes`` what is known of the result here.
 
         A planned stop is named only while it is still ahead, only when the
-        item was not postponed here, and only when the calendar does not
-        contradict it. A planned stop behind us either took place — then it is
-        a station — or did not."""
+        item was neither postponed nor withdrawn here, and only while nothing
+        that happened since contradicts it (``_still_planned``). A planned stop
+        behind us either took place — then it is a station — or did not."""
         kvonrs = sorted({r["kvonr"] for r in items.values() if r.get("kvonr")})
         texte: dict[int, str] = {}
         if kvonrs:
@@ -114,6 +128,8 @@ class OutlookMixin(StoreBasis):
                 f"SELECT kvonr, raw_text FROM council_templates WHERE kvonr IN ({ph})", kvonrs)}
         datum, hier, heute = session["session_date"][:10], _norm(session["committee"]), date.today().isoformat()
         kalender = self._calendar_from(heute)
+        gremien = self._known_bodies()
+        zurueck = self._withdrawn(session["ksinr"])
         out: dict[str, list[dict]] = {}
         for nr, r in items.items():
             weg = journeys.get(nr) or []
@@ -121,17 +137,21 @@ class OutlookMixin(StoreBasis):
             stopps = [] if i is None else [
                 {"committee": s["committee"], "session_date": s["session_date"][:10], "public": True,
                  "ksinr": s["ksinr"], "item_number": s["item_number"]} for s in weg[i + 1:]]
-            echt = {(_norm(s["committee"]), s["session_date"]) for s in stopps}
             folge = report_facts.planned_sequence(texte.get(r.get("kvonr") or 0))
             ort = next((i for i, (b, d) in enumerate(folge) if d == datum and _norm(b) == hier), None)
-            if ort is not None and outcomes.get(nr) not in _OFF_THE_ROUTE:
+            if (ort is not None and outcomes.get(nr) != "postponed" and _short_number(nr) not in zurueck
+                    and course.outcome_from_title(r.get("title")) != "postponed"):
+                spaeter = [] if i is None else weg[i + 1:]
+                ratstage = {d for b, d in folge if _norm(b) == "rat"}
                 for j, (body, tag) in enumerate(folge):
                     danach = tag > datum or (tag == datum and j > ort)
-                    if not danach or tag < heute or (_norm(body), tag) in echt:
-                        continue
-                    privat = _norm(body) == _PRIVATE_BODY
-                    if privat or self._in_calendar(kalender, _norm(body), tag):
-                        stopps.append({"committee": body, "session_date": tag, "public": not privat,
+                    if (danach and tag >= heute and _norm(body) in gremien
+                            and self._still_planned(_norm(body), tag, spaeter)
+                            # The calendar hardly ever lists the administrative committee;
+                            # it sits on the evening of the council and moves with it.
+                            and (self._in_calendar(kalender, _norm(body), tag) if _norm(body) != _PRIVATE_BODY
+                                 else tag not in ratstage or self._in_calendar(kalender, "rat", tag))):
+                        stopps.append({"committee": body, "session_date": tag, "public": _norm(body) != _PRIVATE_BODY,
                                        "ksinr": None, "item_number": None})
             if stopps:
                 rang = {(_norm(b), d): j for j, (b, d) in enumerate(folge)}
@@ -140,6 +160,31 @@ class OutlookMixin(StoreBasis):
                                            rang.get((_norm(s["committee"]), s["session_date"]), -1)))
                 out[nr] = stopps
         return out
+
+    @staticmethod
+    def _still_planned(body: str, tag: str, later: list[dict]) -> bool:
+        """Does a planned stop hold against the agendas the item has stood on
+        since? Not when it was postponed on one of them, not when that body has
+        it on another day, and not after the council, which has the last word."""
+        for s in later:
+            hier = _norm(s["committee"])
+            if s.get("outcome") == "postponed" or hier == body or (hier == "rat" and tag > s["session_date"][:10]):
+                return False
+        return True
+
+    def _known_bodies(self) -> set[str]:
+        """Every committee that ever met. A route names others now and then:
+        half a sentence, or a committee by a name it does not have."""
+        return {_PRIVATE_BODY, "rat", *(_norm(r["committee"]) for r in self._conn.execute(
+            "SELECT DISTINCT committee FROM council_sessions"))}
+
+    def _withdrawn(self, ksinr: int) -> set[str]:
+        """The items of a session its minutes call withdrawn or taken off,
+        by their short number."""
+        return {_short_number(t) for d in self._conn.execute(
+                    "SELECT item_number, raw_result FROM council_decisions WHERE ksinr = ? AND kind = 'decision' "
+                    "AND outcome IN ('no_decision', 'settled') AND raw_result IS NOT NULL", (int(ksinr),))
+                if _WITHDRAWN_RE.search(d["raw_result"]) for t in (d["item_number"] or "").split("/")}
 
     def _calendar_from(self, tag: str) -> dict[str, set[str]]:
         """Every known date from ``tag`` on, per committee: sessions and calendar."""
@@ -188,8 +233,8 @@ class OutlookMixin(StoreBasis):
                 out[nr] = eigene
                 continue
             zeiten = self._session_times([s["ksinr"] for s in (*eigene, *neu)])
-            out[nr] = sorted([*eigene, *neu],
-                             key=lambda s: (s["session_date"], zeiten.get(s["ksinr"]) or "99:99", s["ksinr"]))
+            out[nr] = sorted([*eigene, *neu], key=lambda s: (
+                s["session_date"], zeiten.get(s["ksinr"], ""), _norm(s["committee"]) == "rat", s["ksinr"]))
         return out
 
     def _session_times(self, ksinrs: list[int]) -> dict[int, str]:
@@ -200,7 +245,8 @@ class OutlookMixin(StoreBasis):
     def _family_stations(self, items: dict[str, dict]) -> dict[str, list[dict]]:
         """Stations of the other versions of a template: „26/0681/1“ finds „26/0681“."""
         basis = {nr: basen[0] for nr, r in items.items()
-                 if len(basen := vorlagen_basen(r.get("template_number"))) == 1}
+                 if len(basen := vorlagen_basen(r.get("template_number"))) == 1
+                 and not _SERIES_RE.search(r.get("title") or "")}
         if not basis:
             return {}
         gesucht = sorted(set(basis.values()))
@@ -211,7 +257,7 @@ class OutlookMixin(StoreBasis):
                 f"WHERE is_public = 1 AND substr(TRIM(template_number), 1, 7) IN ({ph})", gesucht):
             if len(vorlagen_basen(r["tn"])) == 1:
                 familien.setdefault(vorlagen_basen(r["tn"])[0], set()).add(r["tn"])
-        familien = {b: tns for b, tns in familien.items() if 1 < len(tns) < SERIES_FROM}
+        familien = {b: tns for b, tns in familien.items() if len(tns) > 1}
         wege = self._vorlagen_wege([tn for tns in familien.values() for tn in tns])
         out: dict[str, list[dict]] = {}
         for nr, b in basis.items():

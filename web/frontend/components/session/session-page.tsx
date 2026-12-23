@@ -883,7 +883,9 @@ function protokollErwartung(e: Ctx["course"]["protocol_estimate"], now: Date, te
   const wann = roughlyIn(e.expected, now);
   if (!wann) return "Liegt noch nicht vor.";
   const satz = wann.charAt(0).toUpperCase() + wann.slice(1);
-  if (e.basis === "next_session" && terminSteht) return `${satz}.`;
+  // Steht der Termin schon daneben oder ist er vorbei, sagt der Satz nur, wann
+  // das Protokoll kommt.
+  if (e.basis === "next_session" && (terminSteht || e.approval_date.slice(0, 10) < localTodayISO(now))) return `${satz}.`;
   return e.basis === "next_session"
     ? `${satz}. Genehmigt wird es am ${formatDate(e.approval_date)}.`
     : `${satz}, grob geschätzt.`;
@@ -899,8 +901,10 @@ function SideCards({ ctx }: { ctx: Ctx }) {
   const next = course.next_scheduled ? { ...course.next_scheduled, ksinr: null, has_agenda: false } : course.next_session;
   const uhr = next?.session_time ? ` · ${next.session_time.slice(0, 5)} Uhr` : "";
   const termin = ctx.vorbereitung ? next : null;
+  // Nur solange die Sitzung noch kommt: Danach ist es keine Ankündigung mehr.
   const genehmigt = course.protocol_estimate?.basis === "next_session"
-    && course.protocol_estimate.approval_date.slice(0, 10) === termin?.session_date.slice(0, 10);
+    && course.protocol_estimate.approval_date.slice(0, 10) === termin?.session_date.slice(0, 10)
+    && termin.session_date.slice(0, 10) >= localTodayISO(now);
   const punkt = "absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full";
   const vorbei = phase === "past" || phase === "live";
   return (

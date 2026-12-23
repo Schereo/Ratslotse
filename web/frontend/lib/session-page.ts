@@ -99,9 +99,11 @@ export function splitNumber(nr: string): { prefix: string; rest: string } {
   return m ? { prefix: m[1], rest: m[2] } : { prefix: "", rest: nr };
 }
 
-/** Die Station dieser Sitzung im Weg der Vorlage und die davor. */
+/** Die Stationen vor dieser Sitzung. Der Weg kommt nach Tag und Uhrzeit
+ *  geordnet: Der Ausschuss um 16 Uhr zählt für den Rat um 18 Uhr mit. */
 export function priorStations<T extends { ksinr: number; session_date: string }>(journey: T[], ksinr: number, date: string): T[] {
-  return journey.filter((s) => s.ksinr !== ksinr && s.session_date < date);
+  const hier = journey.findIndex((s) => s.ksinr === ksinr);
+  return hier < 0 ? journey.filter((s) => s.session_date < date) : journey.slice(0, hier);
 }
 
 /** „14.12.“ — with the year where it is not the one of `ref`. */

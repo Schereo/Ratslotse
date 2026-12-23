@@ -76,15 +76,44 @@ def test_planned_route_is_left_out_where_it_no_longer_holds(store):
     assert _stopps(store, 9) == []
     # Postponed here: the route after it is off.
     _sitzung(store, 10, "Verkehrsausschuss", "2026-12-14",
-             [("Ö 10", "Alexanderheide - Beschluss Beschluss: zurückgestellt/abgesetzt", "26/0965", 1)])
+             [("Ö 10", "Alexanderheide - Beschluss Beschluss: zurückgestellt/abgesetzt", "26/0965", 1),
+              ("Ö 11", "Alexanderheide - Beschluss", "26/0965", 1)])
     assert _stopps(store, 10) == []
+    # Withdrawn: the minutes call that „no decision“, not „postponed“.
+    assert len(_stopps(store, 10, "Ö 11")) == 2
+    with store._conn:
+        store._conn.execute(
+            "INSERT INTO council_decisions (ksinr, position, item_number, title, kind, outcome, raw_result) "
+            "VALUES (10, 1, '11', 'Alexanderheide', 'decision', 'no_decision', '- zurückgezogen -')")
+    assert _stopps(store, 10, "Ö 11") == []
+
+
+def test_what_happened_since_overrules_the_route(store):
+    _vorlage(store, 1, "26/0965", "Alexanderheide", KOPF.replace("Verkehrsausschuss 14.12.2026",
+             "Verkehrsausschuss 07.12.2026 nur ausgewählte Punkte im Verkehrsausschuss am 15.12.2026"))
+    _sitzung(store, 9, "Verkehrsausschuss", "2026-12-07", [("Ö 10", "Alexanderheide - Beschluss", "26/0965", 1)])
+    # Half a sentence is no committee.
+    assert [s[0] for s in _stopps(store, 9)] == ["Verwaltungsausschuss", "Rat"]
+    # The council has decided earlier than planned: nothing comes after it.
+    _sitzung(store, 11, "Rat", "2026-12-10", [("Ö 12", "Alexanderheide - Beschluss", "26/0965", 1)])
+    assert [s[3] for s in _stopps(store, 9)] == [11]
+
+
+def test_on_one_evening_the_hour_decides(store):
+    # The council's agenda was read first; the committee sat two hours before.
+    _sitzung(store, 11, "Rat", "2026-12-21", [("Ö 12", "Gebühren - Beschluss", "26/0743", 7)], "18:00")
+    _sitzung(store, 12, "Ausschuss für Allgemeine Angelegenheiten", "2026-12-21",
+             [("Ö 6", "Gebühren - Beschluss", "26/0743", 7)], "16:00")
+    assert _stopps(store, 11, "Ö 12") == []
+    assert [s[3] for s in _stopps(store, 12, "Ö 6")] == [11]
 
 
 def test_calendar_can_contradict_the_route(store):
     _vorlage(store, 1, "26/0965", "Alexanderheide", KOPF)
     _sitzung(store, 10, "Verkehrsausschuss", "2026-12-14", [("Ö 10", "Alexanderheide - Beschluss", "26/0965", 1)])
+    # The council meets on another evening — and with it the administrative committee.
     _termin(store, "Rat", "2027-02-22")
-    assert _stopps(store, 10) == [("Verwaltungsausschuss", "2026-12-21", False, None)]
+    assert _stopps(store, 10) == []
     _termin(store, "Rat", "2026-12-21")
     assert _stopps(store, 10)[-1][:2] == ("Rat", "2026-12-21")
 
@@ -94,11 +123,14 @@ def test_path_across_template_versions_and_not_across_a_series(store):
     _sitzung(store, 2, "Rat", "2026-09-28", [("Ö 9.1", "Aktionsplan gegen Gewalt", "26/0681/1", 6)])
     weg = store.session_course(2, outlook=True)["items"]["Ö 9.1"]["journey"]
     assert [(s["ksinr"], s.get("template_number")) for s in weg] == [(1, "26/0681"), (2, None)]
-    # „Beratung von nichtöffentlichen Tagesordnungspunkten“ gets a new version
-    # every month: a series, not one matter.
-    for i in range(1, 6):
-        _sitzung(store, 20 + i, "Rat", f"2026-0{i}-10", [("Ö 5", "Beratung", f"26/0019/{i}", 50 + i)])
-    assert len(store.session_course(25, outlook=True)["items"]["Ö 5"]["journey"]) == 1
+    # Four versions can be one matter (24/0264), and two can be a series: the
+    # monthly report has a new version every month, in February the second.
+    for i in range(1, 5):
+        _sitzung(store, 20 + i, "Schulausschuss", f"2026-0{i}-10", [
+            ("Ö 5", "Beratung von nichtöffentlichen Tagesordnungspunkten im Verwaltungsausschuss - Bericht", f"26/0019/{i}", 50 + i),
+            ("Ö 6", "Neubau der Grundschule - Beschluss", f"26/0264/{i}", 60 + i)])
+    k = store.session_course(24, outlook=True)["items"]
+    assert (len(k["Ö 5"]["journey"]), len(k["Ö 6"]["journey"])) == (1, 4)
 
 
 def test_path_of_a_motion_without_template_across_committees(store):
@@ -140,9 +172,12 @@ def test_next_meeting_from_the_calendar(store):
 
 
 def test_dossier_drops_only_the_known_stops():
-    def satz(rolle, tag):
-        return {"text": "…", "role": rolle, "date": tag}
-    d = {"sections": [{"key": "next", "statements": [satz("next_deliberation", "2026-12-21"), satz("in_force", "2026-12-21")]},
-                      {"key": "costs", "statements": []}]}
-    rest = without_known_stops(d, [{"session_date": "2026-12-21"}])["sections"]
-    assert [a["role"] for a in rest[0]["statements"]] == ["in_force"] and rest[1]["key"] == "costs"
+    def satz(rolle, text):
+        return {"text": text, "role": rolle, "date": "2026-12-21"}
+    d = {"sections": [{"key": "next", "statements": [
+        satz("next_deliberation", "Der Rat berät am 21.12.2026."),
+        satz("next_deliberation", "Der Verwaltungsausschuss berät am 21.12.2026."), satz("in_force", "Tritt in Kraft.")]},
+        {"key": "costs", "statements": []}]}
+    # The administrative committee is not on the path: its sentence is all there is.
+    rest = without_known_stops(d, [{"session_date": "2026-12-21", "committee": "Rat"}])["sections"]
+    assert [a["text"][:6] for a in rest[0]["statements"]] == ["Der Ve", "Tritt "] and rest[1]["key"] == "costs"

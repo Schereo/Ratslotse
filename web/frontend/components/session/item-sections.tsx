@@ -24,15 +24,33 @@ export type Punkt = ApiAntwort<"/council/session/{ksinr}/item">;
 
 const KICKER = "font-mono text-meta uppercase tracking-[0.06em] text-muted-foreground";
 
-export function Vorgeschichte({ p, titel, bare }: { p: Punkt; titel: string | null; bare?: boolean }) {
+/** Wohin es von hier geht — solange davon noch etwas kommt. */
+export function kommendeStationen(p: Punkt, now: Date) {
+  const stopps = p.course_item.next_stops ?? [];
+  const heute = localTodayISO(now);
+  return stopps.some((s) => s.session_date.slice(0, 10) >= heute) ? stopps : [];
+}
+
+/** Was hinter dem Punkt liegt: Was „Wie es weitergeht“ schon zeigt, steht hier
+ *  nicht noch einmal, und „diese Sitzung“ allein ist keine Vorgeschichte. */
+export function bisherigeStationen(p: Punkt, now: Date): Punkt["history"] {
+  const kommt = new Set(kommendeStationen(p, now).map((s) => s.ksinr));
+  if (!kommt.size) return p.history;
+  const bisher = p.history.filter((s) => s.current || !kommt.has(s.ksinr));
+  return bisher.length > 1 ? bisher : [];
+}
+
+export function Vorgeschichte({ p, stationen = p.history, titel, bare }: {
+  p: Punkt; stationen?: Punkt["history"]; titel: string | null; bare?: boolean;
+}) {
   // Lag dieselbe Sache unter mehreren Nummern vor („26/0681“ im Ausschuss,
   // „26/0681/1“ im Rat), steht an jeder Station ihre Nummer.
-  const mitNummer = p.history.some((s) => s.template_number);
+  const mitNummer = stationen.some((s) => s.template_number);
   return (
     <section className={bare ? undefined : "rounded-2xl border border-border bg-card p-5 shadow-sm"}>
       {titel && <h2 className="mb-3 font-display text-base font-semibold text-foreground">{titel}</h2>}
       <ol className="relative space-y-5 border-l-2 border-primary/25 pl-5">
-        {p.history.map((s, i) => {
+        {stationen.map((s, i) => {
           const o = s.outcome as DecisionOutcome | null;
           return (
             <li key={`${s.ksinr}-${i}`} className="relative">
@@ -284,8 +302,7 @@ export function WieEsWeitergeht({ p, now }: { p: Punkt; now: Date }) {
     : phase === "live" ? `Die Sitzung läuft${ab ? ` seit ${ab}` : ""}. Das Ergebnis steht hier, sobald das Protokoll vorliegt.`
     : `Beraten wird ${tag === localTodayISO(now) ? "heute" : `am ${formatDate(tag)}`}${ab ? ` ab ${ab}` : ""}. Das Ergebnis steht hier, sobald das Protokoll vorliegt.`;
   // Sind alle späteren Stationen vorbei, stehen sie in der Vorgeschichte.
-  const stopps = p.course_item.next_stops ?? [];
-  const danach = stopps.some((s) => s.session_date.slice(0, 10) >= localTodayISO(now)) ? stopps : [];
+  const danach = kommendeStationen(p, now);
   const geplant = danach.some((s) => s.ksinr == null) && p.item.template_number;
   if (!erst && !naechster && !danach.length) return null;
   return (

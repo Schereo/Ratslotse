@@ -2539,7 +2539,10 @@ class SitzungenMixin(StoreBasis):
     def _vorlagen_wege(self, vorlagen: list[str | None]) -> dict[str, list[dict]]:
         """Je Vorlage alle Tagesordnungs-Stationen, älteste zuerst, mit dem
         Ergebnis der Station: aus dem Protokoll, sonst aus dem Zusatz, den das
-        Ratsinfo an den Titel hängt („Beschluss: ungeändert beschlossen")."""
+        Ratsinfo an den Titel hängt („Beschluss: ungeändert beschlossen").
+
+        Within a day the hour decides, not which agenda was read first: a
+        committee sits at 16:00 and the council at 18:00 the same evening."""
         from council import course  # noqa: PLC0415
 
         nrs = sorted({(v or "").strip() for v in vorlagen if (v or "").strip()})
@@ -2549,7 +2552,8 @@ class SitzungenMixin(StoreBasis):
         rows = [dict(r) for r in self._conn.execute(
             "SELECT a.template_number, a.item_number, a.title, s.ksinr, s.committee, s.session_date "
             "FROM council_agenda_items a JOIN council_sessions s ON s.ksinr = a.ksinr "
-            f"WHERE a.template_number IN ({ph}) ORDER BY s.session_date, a.id", nrs)]
+            f"WHERE a.template_number IN ({ph}) "
+            "ORDER BY s.session_date, s.session_time, s.committee = 'Rat', a.id", nrs)]
         ksinrs = sorted({r["ksinr"] for r in rows})
         ergebnis: dict[tuple, str] = {}
         if ksinrs:
