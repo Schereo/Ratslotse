@@ -937,7 +937,7 @@ function DecisionDetailInner({ initial }: { initial?: Initial<DecisionDetail> })
           </span>
           {d.template_number && <span className="font-mono text-meta">{d.template_number}</span>}
           {d.kind !== "subvote" && (data.importance_breakdown?.score ?? 0) >= 55 && (
-            <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+            <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
               Wichtig · {data.importance_breakdown!.score}/100
             </span>
           )}

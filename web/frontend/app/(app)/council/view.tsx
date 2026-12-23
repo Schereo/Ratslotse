@@ -657,7 +657,7 @@ function DecisionsTab({ committees }: { committees: string[] }) {
     ? (topicId ? (einer ? "Beschluss" : "Beschlüsse") : einer ? "Vorgang" : "Vorgänge")
     : isReport ? (einer ? "Bericht" : "Berichte") : (einer ? "Beschluss" : "Beschlüsse");
   /* „40+" statt „40": s. topicCapped. Steht überall dort, wo die Zahl steht. */
-  const totalLabel = `${total}${topicCapped ? "+" : ""}`;
+  const totalLabel = `${total.toLocaleString("de-DE")}${topicCapped ? "+" : ""}`;
   const districtCount = (item: typeof districts[number]) =>
     mode === "vote" ? item.vote_count : mode === "report" ? item.report_count : item.count;
   const primaryPlaces = districts.filter((item) => item.kind === "local_area");
@@ -1423,9 +1423,9 @@ function SessionsTab({ committees }: { committees: string[] }) {
               {`${total} ${total === 1 ? "Sitzung" : "Sitzungen"} gefunden`
                 + (totalPages > 1 ? `, Seite ${page} von ${totalPages}` : "")}
             </p>
-            <div aria-hidden className="flex flex-wrap items-center gap-2">
-              <p className="text-sm font-medium text-muted-foreground">
-                {total} {total === 1 ? "Sitzung" : "Sitzungen"}
+            <div className="flex flex-wrap items-center gap-2">
+              <p aria-hidden className="text-sm font-medium text-muted-foreground">
+                {total.toLocaleString("de-DE")} {total === 1 ? "Sitzung" : "Sitzungen"}
               </p>
               {/* Blättern klein rechts in der Zählerzeile — siehe Beschluss-
                   Suche. Der „Seite X von Y"-Text wäre damit doppelt; für

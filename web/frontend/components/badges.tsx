@@ -275,7 +275,7 @@ function BadgeCelebration({
           <Link
             href="/account#abzeichen"
             onClick={onClose}
-            className="flex h-[42px] flex-1 items-center justify-center rounded-xl bg-[hsl(19_92%_52%)] text-sm font-semibold text-white transition-colors hover:bg-[hsl(19_92%_46%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            className="flex h-[42px] flex-1 items-center justify-center rounded-xl bg-[hsl(19_92%_42%)] text-sm font-semibold text-white transition-colors hover:bg-[hsl(19_92%_37%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
           >
             Sammlung ansehen
           </Link>

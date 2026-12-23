@@ -6500,7 +6500,8 @@ class NumberOfTheWeekCount(TypedDict):
     window_days: int
     #: Erster Tag des gezählten Fensters — Ziel des Links auf die Liste.
     date_from: NotRequired[str]
-    #: Vom Lauf ``zahl_der_woche``; ``None`` in der eigenen Rechnung von „Heute“.
+    #: Seit wann gezählt wird und bis wohin die Protokolle reichen
+    #: (``week_number.count_card``); ``None`` nur bei null Beschlüssen.
     sentence: str | None
 
 

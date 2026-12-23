@@ -431,6 +431,7 @@ struct TodayView: View {
             title: "Mehrbedarf für den Teilhaushalt 10",
             sessionDate: localISODate(now),
             count: nil,
+            sentence: nil,
             windowDays: 7
         )
     }
@@ -444,10 +445,12 @@ private struct DashboardWeekNumber: Codable, Sendable {
     let title: String?
     let sessionDate: String?
     let count: Int?
+    /// For a count: since when it counts and how far the minutes reach.
+    let sentence: String?
     let windowDays: Int
 
     enum CodingKeys: String, CodingKey {
-        case kind, title, count
+        case kind, title, count, sentence
         case amountEUR = "amount_eur"
         case decisionID = "decision_id"
         case sessionDate = "session_date"
@@ -736,7 +739,7 @@ private struct DashboardWeekNumberCard: View {
                 "Zahl der Woche",
                 accent: .marsh,
                 glyph: number.kind == "amount" ? .euro : .gavel,
-                note: "letzte \(number.windowDays) Tage"
+                note: number.kind == "amount" ? "letzte \(number.windowDays) Tage" : nil
             ) {
                 HStack(alignment: .center, spacing: 12) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -775,6 +778,7 @@ private struct DashboardWeekNumberCard: View {
 
     private var description: String {
         if number.kind == "amount" { return "beschlossen für: \(number.title ?? "einen aktuellen Ratsbeschluss")" }
+        if let sentence = number.sentence, !sentence.isEmpty { return sentence }
         let count = number.count ?? 0
         return "\(count == 1 ? "Beschluss" : "Beschlüsse") in den letzten \(number.windowDays) Tagen"
     }
