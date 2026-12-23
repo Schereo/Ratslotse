@@ -6415,7 +6415,8 @@ export interface paths {
         post?: never;
         /**
          * Delete Keys
-         * @description Neu anfangen: Schlüssel und alle Notizen weg.
+         * @description Neu anfangen: Schlüssel und alle Notizen weg, aus gemeinsamen hinaus
+         *     (eine offene Live-Verbindung schließt deren Wächter).
          */
         delete: operations["delete_keys_api_notes_keys_delete"];
         options?: never;
@@ -6496,7 +6497,12 @@ export interface paths {
         /** Put Note */
         put: operations["put_note_api_notes__target_kind___target_key___kind__put"];
         post?: never;
-        /** Delete Note */
+        /**
+         * Delete Note
+         * @description ``version``: die Fassung, die gelöscht werden soll — wie beim Schreiben
+         *     409, wenn inzwischen eine neuere da ist. Ohne sie (App bis 12/2026) löscht
+         *     es, was da ist.
+         */
         delete: operations["delete_note_api_notes__target_kind___target_key___kind__delete"];
         options?: never;
         head?: never;
@@ -37688,7 +37694,9 @@ export interface operations {
     };
     delete_note_api_notes__target_kind___target_key___kind__delete: {
         parameters: {
-            query?: never;
+            query?: {
+                version?: number | null;
+            };
             header?: never;
             path: {
                 target_kind: "agenda_item" | "decision";
@@ -37701,6 +37709,13 @@ export interface operations {
         responses: {
             /** @description Gelöscht */
             204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Version veraltet */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -41469,4 +41484,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 11342dfe2d0f314155edc24bec4cf1bb1eaecbbebda7fe0c6a3723ae07ddac90
+// vertrag-sha256: f9ae1656bb415945e4bbf908e19def4493467bdf39b593b07332078a2d1593f3

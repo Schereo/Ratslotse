@@ -214,10 +214,11 @@ export const api = {
   get: <T>(path: string, opts: { signal?: AbortSignal } = {}) => request<T>(path, opts),
   post: <T>(path: string, body?: unknown) =>
     request<T>(path, { method: "POST", body: body ? JSON.stringify(body) : undefined }),
-  put: <T>(path: string, body?: unknown) =>
-    request<T>(path, { method: "PUT", body: body ? JSON.stringify(body) : undefined }),
-  del: <T>(path: string, body?: unknown) =>
-    request<T>(path, { method: "DELETE", body: body ? JSON.stringify(body) : undefined }),
+  /** `keepalive`: the request survives leaving the page (body up to 64 KB). */
+  put: <T>(path: string, body?: unknown, opts: { keepalive?: boolean } = {}) =>
+    request<T>(path, { ...opts, method: "PUT", body: body ? JSON.stringify(body) : undefined }),
+  del: <T>(path: string, body?: unknown, opts: { keepalive?: boolean } = {}) =>
+    request<T>(path, { ...opts, method: "DELETE", body: body ? JSON.stringify(body) : undefined }),
 };
 
 /** URL for a backend path, for manual fetches (e.g. SSE streaming) that bypass

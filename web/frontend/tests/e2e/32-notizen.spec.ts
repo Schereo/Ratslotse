@@ -167,6 +167,36 @@ test.describe("Meine Notiz", () => {
     await expect(notiz(k)).toHaveText("Defizit 182 Millionen €, kann Oldenburg nicht selber schließen");
   });
 
+  test("Speichern scheitert, Seite neu geladen: der Text ist noch da und geht dann hinaus", async ({ page, context }) => {
+    // 23.12.2026: Bei abgelaufener Sitzung, Deploy oder ohne Netz war der letzte
+    // Satz mit dem Neuladen weg. Bis der Server ihn hat, liegt er jetzt
+    // verschlüsselt auf dem Gerät.
+    await passkeyGeraet(page, context);
+    const ablage: Ablage = { keys: null, notes: new Map() };
+    await schein(page, ablage);
+    let offline = false;
+    await page.route("**/api/notes/agenda_item/**", (r) => (offline && r.request().method() === "PUT" ? r.abort() : r.fallback()));
+    await page.goto(URL);
+    await zurNotiz(page);
+    const k = karte(page);
+    await k.getByRole("button", { name: "Notizen einrichten" }).click();
+    await k.getByRole("button", { name: "Mit Passkey einrichten" }).click();
+    await notiz(k).click();
+    await notiz(k).pressSequentially("Gespeichert.");
+    await expect(k.getByText(/Gespeichert um/)).toBeVisible({ timeout: 10_000 });
+    offline = true;
+    await notiz(k).pressSequentially(" Ohne Netz.");
+    await expect(k.getByText(/Noch nicht gespeichert/)).toBeVisible({ timeout: 10_000 });
+    const liegt = () => page.evaluate(() => Object.entries(localStorage).filter(([n]) => n.startsWith("ratslotse:notiz-offen:")).map(([, v]) => v));
+    expect((await liegt()).join()).not.toContain("Ohne Netz");
+    expect(await liegt()).toHaveLength(1);
+    await page.reload();
+    offline = false;
+    await expect(notiz(k)).toHaveText("Gespeichert. Ohne Netz.");
+    await expect.poll(() => [...ablage.notes.values()][0]?.version, { timeout: 15_000 }).toBe(2);
+    await expect.poll(liegt).toHaveLength(0);
+  });
+
   test("formatiert gleich beim Schreiben: Liste, fett, Checkliste — und bleibt so", async ({ page, context }) => {
     await passkeyGeraet(page, context);
     const ablage: Ablage = { keys: null, notes: new Map() };

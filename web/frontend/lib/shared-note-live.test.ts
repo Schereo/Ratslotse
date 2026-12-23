@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { speicherStub } from "./__testhilfen/speicher";
 import * as Y from "yjs";
 import { Awareness } from "y-protocols/awareness";
 import { newNoteKey, type NoteKey } from "./shared-note-crypto";
@@ -69,11 +70,17 @@ function client(relais: Relais, nk: NoteKey, extra: Partial<ConstructorParameter
   const doc = new Y.Doc();
   const awareness = new Awareness(doc);
   const live = new SharedNoteLive({
-    noteId: "n1", nk, doc, awareness, ticket: async () => "t", socket: relais.socket, url: () => "test://",
+    noteId: "n1", owner: 1, nk, doc, awareness, ticket: async () => "t", socket: relais.socket, url: () => "test://",
     flushMs: 0, retryMs: [5], ...extra,
   });
   return { doc, awareness, live, text: () => doc.getText("t").toString() };
 }
+
+let lager: ReturnType<typeof speicherStub>;
+beforeEach(() => {
+  lager = speicherStub();
+  vi.stubGlobal("localStorage", lager);
+});
 
 describe("Live-Verbindung einer gemeinsamen Notiz", () => {
   it("zwei schreiben gleichzeitig, beide sehen dasselbe", async () => {
@@ -119,6 +126,44 @@ describe("Live-Verbindung einer gemeinsamen Notiz", () => {
     const ben = client(relais, nk);
     await ruhe();
     expect(ben.text()).toBe("eins zwei");
+  });
+
+  it("Feld zu, bevor es hinausging: der letzte Satz kommt trotzdem an", async () => {
+    const relais = new Relais();
+    const nk = await newNoteKey();
+    const anna = client(relais, nk, { flushMs: 60 });
+    await ruhe();
+    anna.doc.getText("t").insert(0, "letzter Satz");
+    anna.live.destroy();
+    await ruhe();
+    expect(relais.clients.size).toBe(0);   // nach der Bestätigung aufgelegt
+    const ben = client(relais, nk);
+    await ruhe();
+    expect(ben.text()).toBe("letzter Satz");
+    expect(lager.length).toBe(0);
+  });
+
+  it("offline geschrieben, Feld zu: die nächste Verbindung liefert es nach — nur beim selben Konto", async () => {
+    const relais = new Relais();
+    const nk = await newNoteKey();
+    const anna = client(relais, nk, { retryMs: [10_000] });
+    await ruhe();
+    for (const s of [...relais.clients]) s.trennen(1006);
+    await ruhe(5);
+    anna.doc.getText("t").insert(0, "offline");
+    anna.live.destroy();
+    await ruhe();
+    expect(lager.length).toBe(1);
+    expect(lager.getItem(lager.key(0)!)).not.toContain("offline");
+
+    const fremd = client(relais, nk, { owner: 2 });
+    await ruhe();
+    expect(fremd.text()).toBe("");
+    const wieder = client(relais, nk);
+    await ruhe();
+    expect(wieder.text()).toBe("offline");
+    expect(fremd.text()).toBe("offline");
+    expect(lager.length).toBe(0);
   });
 
   it("nach vielen Änderungen ersetzt ein Stand die Liste — Neue lesen ihn", async () => {

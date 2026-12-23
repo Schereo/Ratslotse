@@ -88,16 +88,34 @@ def test_notiz_mit_version_statt_stillem_ueberschreiben():
     c = _konto()
     c.put("/api/notes/keys", json=KEYS)
     r = c.put(ZIEL, json=NOTE)
-    assert r.status_code == 200 and r.json()["version"] == 1
+    v = r.json()["version"]
+    assert r.status_code == 200 and v > 0
     # Ein zweites Gerät mit altem Stand bekommt 409 und den aktuellen Stand.
     r = c.put(ZIEL, json={**NOTE, "ciphertext": b64(10, 1)})
-    assert r.status_code == 409 and r.json()["detail"]["current"]["version"] == 1
-    r = c.put(ZIEL, json={**NOTE, "ciphertext": b64(10, 1), "version": 1})
-    assert r.status_code == 200 and r.json()["version"] == 2
+    assert r.status_code == 409 and r.json()["detail"]["current"]["version"] == v
+    r = c.put(ZIEL, json={**NOTE, "ciphertext": b64(10, 1), "version": v})
+    assert r.status_code == 200 and r.json()["version"] == v + 1
     liste = c.get("/api/notes", params={"target_kind": "agenda_item", "target_key": "4654|Ö 11.1"}).json()["notes"]
-    assert [(n["kind"], n["version"], n["ciphertext"]) for n in liste] == [("note", 2, b64(10, 1))]
-    assert c.delete(ZIEL).status_code == 204
+    assert [(n["kind"], n["version"], n["ciphertext"]) for n in liste] == [("note", v + 1, b64(10, 1))]
+    # Löschen mit alter Fassung (das andere Gerät hat inzwischen weitergeschrieben): fragen, nicht löschen.
+    r = c.delete(ZIEL, params={"version": v})
+    assert r.status_code == 409 and r.json()["detail"]["current"]["version"] == v + 1
+    assert c.delete(ZIEL, params={"version": v + 1}).status_code == 204
     assert c.get("/api/notes").json()["notes"] == []
+    # Neu geschrieben: Die alte Fassung eines noch offenen Fensters passt nicht zufällig wieder.
+    neu = c.put(ZIEL, json=NOTE).json()["version"]
+    assert neu > v + 1 and c.put(ZIEL, json={**NOTE, "version": v}).status_code == 409
+
+
+def test_nach_dem_neu_anfangen_gilt_kein_alter_schluessel_mehr():
+    """Ein Gerät mit dem alten Datenschlüssel schrieb sonst Notizen, die
+    niemand mehr öffnen kann: Die Version war nach dem Neuanfang wieder 1."""
+    c = _konto()
+    c.put("/api/notes/keys", json=KEYS)
+    assert c.delete("/api/notes/keys").status_code == 200
+    assert c.put("/api/notes/keys", json=KEYS).json()["keys"]["key_version"] == 2
+    assert c.put(ZIEL, json=NOTE).status_code == 409
+    assert c.put(ZIEL, json={**NOTE, "key_version": 2}).status_code == 200
 
 
 def test_ohne_schluessel_oder_mit_alter_schluesselversion_keine_notiz():
@@ -110,6 +128,7 @@ def test_ohne_schluessel_oder_mit_alter_schluesselversion_keine_notiz():
 @pytest.mark.parametrize("pfad,body,code", [
     ("/api/notes/agenda_item/4654/note", NOTE, 422),                 # Punkt ohne Nummer
     ("/api/notes/decision/abc/note", NOTE, 422),
+    ("/api/notes/agenda_item/4602%7CDZT%201/note", NOTE, 200),       # Dezernats-Punkt
     ("/api/notes/session/4654/note", NOTE, 422),                     # unbekannte Zielart
     (ZIEL, {**NOTE, "iv": b64(16)}, 422),                            # IV muss 12 Byte haben
     (ZIEL, {**NOTE, "ciphertext": "{\"text\": \"Klartext\"}"}, 422),  # Klartext ist kein Base64
@@ -129,7 +148,7 @@ def test_fremde_notizen_bleiben_fremd():
     assert b.get("/api/notes/keys").json()["configured"] is False
     assert b.get("/api/notes").json()["notes"] == []
     b.put("/api/notes/keys", json=KEYS)
-    assert b.put(ZIEL, json=NOTE).json()["version"] == 1      # eigene Notiz, eigene Version
+    assert b.put(ZIEL, json=NOTE).status_code == 200      # eigene Notiz, kein Konflikt mit der fremden
 
 
 def test_neu_anfangen_loescht_schluessel_und_notizen():
@@ -141,8 +160,8 @@ def test_neu_anfangen_loescht_schluessel_und_notizen():
     assert c.get("/api/notes/keys").json()["configured"] is False
 
 
-def test_konto_loeschung_raeumt_alle_drei_tabellen_ab():
-    for tabelle in ("note_keys", "note_passkeys", "user_notes"):
+def test_konto_loeschung_raeumt_alle_tabellen_ab():
+    for tabelle in ("note_keys", "note_key_versions", "note_passkeys", "user_notes"):
         assert (tabelle, "owner_id") in USER_OWNED_TABLES
     c = _konto()
     c.put("/api/notes/keys", json=NUR_PASSKEY)
@@ -177,7 +196,7 @@ def test_einrichten_nur_mit_passkey():
     leer = _konto("leer@example.org")
     assert leer.put("/api/notes/keys", json={k: KEYS[k] for k in ("key_version", "kdf", "iterations", "salt")}).status_code == 422
     # Notizen gehen mit einem Passkey genauso.
-    assert c.put(ZIEL, json=NOTE).json()["version"] == 1
+    assert c.put(ZIEL, json=NOTE).status_code == 200
 
 
 def test_die_app_richtet_weiter_mit_passphrase_und_code_ein():

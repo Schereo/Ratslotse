@@ -986,7 +986,21 @@ Zwei Geräte, eine Notiz: Jede Notiz trägt eine Version. Wer eine ältere
 schickt, bekommt 409 und den neuen Stand, und der Client fragt, statt still
 zu überschreiben. Ein Feld speichert dafür nie zweimal zugleich, und die
 Version gilt ab dem Absenden (`use-verschluesselt.ts`): Sonst hielte es den
-eigenen Text von eben für den Stand eines anderen Geräts. Der letzte Weg zu den Notizen lässt sich nicht löschen.
+eigenen Text von eben für den Stand eines anderen Geräts. Auch das Löschen
+nennt die Fassung, die gemeint ist. Der letzte Weg zu den Notizen lässt sich nicht löschen.
+
+**Bis der Server bestätigt, liegt der Text verschlüsselt auf dem Gerät**
+(`lib/note-pending.ts`, `localStorage`): eine eigene Notiz als letzter Stand je
+Fenster, eine gemeinsame als unbestätigte Änderungen. Beim nächsten Öffnen
+geht er von selbst hinaus, oder das Feld fragt, wenn inzwischen eine andere
+Fassung da ist. Abmelden löscht ihn, eine abgelaufene Sitzung nicht.
+
+**Neu anfangen** löscht Schlüssel und Notizen und nimmt das Konto aus allen
+gemeinsamen Notizen heraus, denn deren Schlüssel könnte es nicht mehr
+auspacken. Der nächste Schlüssel trägt eine höhere Nummer als jeder frühere
+(`note_key_versions`); ein Gerät mit dem alten Schlüssel kann deshalb nichts
+mehr speichern, was niemand lesen könnte.
+
 Grenzen: 16 KB je Geheimtext, 2.000 Notizen und zehn Passkeys je Konto.
 
 Was man dazu sagen muss, steht auf der Seite und nicht im Kleingedruckten:

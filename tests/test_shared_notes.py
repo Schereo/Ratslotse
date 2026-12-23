@@ -212,6 +212,24 @@ def test_konto_loeschen_gibt_die_notiz_weiter_und_nimmt_den_urheber_mit():
         store.close()
 
 
+def test_neu_anfangen_geht_aus_den_gemeinsamen_notizen_hinaus():
+    """Ohne den alten Datenschlüssel ist der Notizschlüssel verloren — als
+    Mitglied blieb das Konto davor stehen und war nicht mehr einzuladen."""
+    anna, ben = _konto("anna@example.org", "Anna"), _konto("ben@example.org", "Ben")
+    note = _anlegen(anna)
+    _einladen_und_beitreten(anna, ben, note["id"])
+    nur_anna = _anlegen(anna)
+    offen = _einladung(ben, note["id"], fill=3)
+    assert anna.delete("/api/notes/keys").status_code == 200
+    assert anna.get("/api/shared-notes").json()["notes"] == []
+    bei_ben = ben.get("/api/shared-notes").json()["notes"]
+    assert [(n["id"], n["role"]) for n in bei_ben] == [(note["id"], "owner")], "Ben schreibt weiter und leitet jetzt"
+    assert ben.get(f"/api/note-invites/{offen['id']}").status_code == 404, "alte Links enden mit"
+    store = Store(RATSLOTSE_DB)
+    assert store.get_shared_note(nur_anna["id"]) is None, "ohne Mitglied ist sie weg"
+    store.close()
+
+
 def test_blobs_werden_geprueft():
     anna = _konto("anna@example.org", "Anna")
     assert anna.post("/api/shared-notes", json={**ZIEL, **SCHLUESSEL, "key_iv": b64(8)}).status_code == 422
@@ -364,16 +382,25 @@ def test_nachholen_fragt_die_mitgliedschaft_noch_einmal(leitung):
         assert e.value.code == 4403
 
 
-def test_der_waechter_trennt_auch_ohne_rauswurf(leitung, monkeypatch):
+def _sperren(note_id: str, user_id: int) -> None:
+    store = Store(RATSLOTSE_DB)
+    with store._conn:
+        store._conn.execute("UPDATE web_users SET status = 'disabled' WHERE id = ?", (user_id,))
+    store.close()
+
+
+@pytest.mark.parametrize("weg", ["_ohne_rauswurf_entfernen", "_sperren"])
+def test_der_waechter_trennt_auch_ohne_rauswurf(leitung, monkeypatch, weg):
     from app.routers import shared_notes
 
     monkeypatch.setattr(shared_notes, "MEMBERSHIP_CHECK_SECONDS", 0.05)
     anna, ben = _konto("anna@example.org", "Anna"), _konto("ben@example.org", "Ben")
     note = _anlegen(anna)
     _einladen_und_beitreten(anna, ben, note["id"])
+    ben_id = _ich(ben)
     with _live(ben, leitung, note["id"]) as wb:
         _bis(wb, "hello")
-        _ohne_rauswurf_entfernen(note["id"], _ich(ben))
+        globals()[weg](note["id"], ben_id)
         with pytest.raises(WebSocketDisconnect) as e:
             for _ in range(10):
                 wb.receive_json()

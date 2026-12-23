@@ -80,7 +80,7 @@ from ..antworten import (LiveTicket, NoteIdentityState, NoteInvitation, NoteInvi
                          SharedNoteInvite, SharedNoteInvites, SharedNoteList)
 from ..config import get_settings
 from ..notiz_ziel import ziel
-from ..deps import get_council_store, get_store, require_active
+from ..deps import get_council_store, get_store, ist_aktiv, require_active
 from ..ratelimit import RateLimiter
 from .notes import TargetKind, _ziel
 
@@ -574,7 +574,13 @@ def _zustand(note_id: str, user_id: int, since: int) -> dict | None:
 
 
 def _dabei(note_id: str, user_id: int) -> bool:
-    return _mit_store(lambda s: s.shared_note_member(note_id, user_id) is not None)
+    """Mitglied, und das Konto darf die angemeldete Fläche noch benutzen: Die
+    Verbindung prüft beim Aufbau das Ticket, ein gesperrtes Konto bliebe sonst
+    drin, bis der Tab zugeht."""
+    def schritt(s: Store) -> bool:
+        user = s.get_web_user_by_id(user_id)
+        return s.shared_note_member(note_id, user_id) is not None and user is not None and ist_aktiv(user)
+    return _mit_store(schritt)
 
 
 def _anhaengen(note_id: str, user_id: int, iv: str, ct: str) -> int | str | None:

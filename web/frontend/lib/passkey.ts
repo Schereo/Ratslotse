@@ -224,7 +224,7 @@ export async function notizenMitPasskey(owner: number, treffer: PrfTreffer): Pro
     const zeile = keys.passkeys.find((p) => p.credential_id === treffer.credentialId && p.prf_salt === ANMELDE_SALZ_B64);
     const dk = zeile ? await krypto.unwrap(zeile.wrapped_key, kek) : null;
     if (dk) {
-      await notizen.setSessionKey(owner, dk, true);
+      await notizen.setSessionKey(owner, dk, true, keys.keys.key_version);
       return "offen";
     }
     notizen.merkeAnmeldePasskey(owner, treffer.credentialId, kek);
@@ -241,7 +241,7 @@ export async function notizenEinrichtenMitKek(owner: number, credentialId: strin
   const wrapped_key = await imSchritt("verpacken", () => krypto.wrap(dk, kek));
   const k = await notizen.createKeysMitPasskey(basis, { credential_id: credentialId, prf_salt: ANMELDE_SALZ_B64, wrapped_key, label: geraet() });
   const sitzung = await imSchritt("Sitzungsschlüssel", () => krypto.nurBenutzbar(dk));
-  await notizen.setSessionKey(owner, sitzung, true);
+  await notizen.setSessionKey(owner, sitzung, true, k.keys?.key_version ?? basis.key_version);
   notizen.vergissAnmeldePasskey();
   return { keys: k, dk: sitzung };
 }

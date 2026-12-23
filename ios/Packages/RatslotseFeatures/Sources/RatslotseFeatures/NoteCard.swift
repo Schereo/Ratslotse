@@ -272,7 +272,9 @@ private struct NoteSetup: View {
         do {
             let state: NoteKeysState = try await model.api.send("/api/notes/keys", method: .put, body: e.keys)
             model.setNotesKey(e.dk)
-            fertig(await model.attachPendingNotesPasskey(dk: e.dk, keyVersion: e.keys.key_version) ?? state)
+            // The server assigns the version (higher than any earlier one).
+            let version = state.keys?.keyVersion ?? e.keys.key_version
+            fertig(await model.attachPendingNotesPasskey(dk: e.dk, keyVersion: version) ?? state)
         } catch {
             fehler = (error as? APIError)?.message ?? "Einrichten hat nicht geklappt."
         }
