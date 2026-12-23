@@ -120,10 +120,22 @@ def test_subject_of_a_question_carries_no_person():
 def test_text_of_a_question_is_kept_without_its_sender(tmp_path):
     """The form's head carries the name; „Frag den Rat" and the MCP server hand
     the text on. New texts and the stock lose it, a motion's text stays whole."""
+    from council.citizen_questions import without_sender
+
     form = ("Einwohnerfrage für den Rat\n\nName:\n\nErika Mustermann\nStraße, Hausnummer: Musterweg 1\n"
             "Betreff der Frage:\n\nBezahlkarte\n\n1. Frage:\nWann kommt sie?\n2. Frage:\nWas kostet sie?\n\n"
             "Mit freundlichen Grüßen\nErika Mustermann")
     kept = "Betreff: Bezahlkarte\n1. Frage:\nWann kommt sie?\n2. Frage:\nWas kostet sie?"
+    for closing in ("Mit freundlichem Gruß\nErika Mustermann", "Viele\nGrüße Erika Mustermann", "MfG\nMustermann"):
+        assert without_sender(form.split("Mit freundlichen")[0] + closing) == kept
+    for signed in ("Ich, Erika Mustermann, warte.", "MUSTERMANNS Frage", "Erika M."):
+        assert without_sender(form.split("Mit freundlichen")[0] + signed) == ""
+    short = "Name: Bo von der Höhe\nBetreff: Bäume\n1. Frage: Wann blühen die Bäume an der Höhle von der Bahn?\n"
+    assert without_sender(short).startswith("Betreff: Bäume\n1. Frage")
+    assert without_sender(short + "Bo Hoehe") == without_sender(short + "Bo") == ""
+    for name, subject in (("Ayşe Yıldız", "Lärm bei Yıldız"), ("Ayşe Yıldız", "Lärm bei Yildiz"), ("Bo Groß", "Eingabe Bo"),
+                          ("Bo Müller", "Muellers Hecke")):
+        assert without_sender(f"Name: {name}\nBetreff: {subject}\n1. Frage: Wann?") in ("", "1. Frage: Wann?")
     db = tmp_path / "council.sqlite"
     store = CouncilStore(db)
     session = _sitzung([])
