@@ -6787,7 +6787,9 @@ export interface paths {
          *     **Was gespeichert wird.** Tag, Seitenmuster aus der Positivliste, Client
          *     und das Ja/Nein „war jemand angemeldet". Kein Konto, keine Kennung, keine
          *     Query, kein Referrer, keine IP — ``kern/seitenaufrufe.py`` begründet jedes
-         *     Feld einzeln, ``tests/test_seitenaufrufe.py`` hält die Liste fest.
+         *     Feld einzeln, ``tests/test_seitenaufrufe.py`` hält die Liste fest. For
+         *     visits without account and referrer the network operator and the browser
+         *     family are counted as sums per day (``visit_networks``).
          *
          *     **Ohne Cookie, ohne Kontoauflösung.** Ob jemand angemeldet war, sagt der
          *     Client selbst (``logged_in``); der Server schaut dafür in kein Token und
@@ -9433,6 +9435,13 @@ export interface components {
             /** N */
             n: number;
         };
+        /** AdminBrowserAnteil */
+        AdminBrowserAnteil: {
+            /** Label */
+            label: string;
+            /** N */
+            n: number;
+        };
         /** AdminClientShare */
         AdminClientShare: {
             /** Client */
@@ -9760,6 +9769,9 @@ export interface components {
             bots: components["schemas"]["AdminBot"][];
             /** Days */
             days: number;
+            networks: components["schemas"]["AdminNetze"];
+            /** Single Page Direct */
+            single_page_direct: number;
             /** Sources */
             sources: components["schemas"]["AdminHerkunftQuelle"][];
             /** Visits */
@@ -10416,6 +10428,33 @@ export interface components {
             /** N */
             n: number;
         };
+        /** AdminNetz */
+        AdminNetz: {
+            /** Browsers */
+            browsers: components["schemas"]["AdminBrowserAnteil"][];
+            /** Kind */
+            kind: string;
+            /** Kind Label */
+            kind_label: string;
+            /** N */
+            n: number;
+            /** Network */
+            network: string | null;
+        };
+        /**
+         * AdminNetze
+         * @description Networks of visits without account and referrer (``visit_networks``).
+         */
+        AdminNetze: {
+            /** Min Visits */
+            min_visits: number;
+            /** Networks */
+            networks: components["schemas"]["AdminNetz"][];
+            /** Since */
+            since: string | null;
+            /** Visits */
+            visits: number;
+        };
         /** AdminNewsList */
         AdminNewsList: {
             /** Releases */
@@ -10976,6 +11015,8 @@ export interface components {
             series: components["schemas"]["AdminSeitenTag"][];
             /** Sessions */
             sessions: number;
+            /** Single Page Direct */
+            single_page_direct: number;
             /** Total */
             total: number;
         };
@@ -41904,4 +41945,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: e9fb3edfe60742f52c0f53a81d60dc04e113818ad9de668f8f02c9f58b8c2cae
+// vertrag-sha256: 1ce9b9a7847846b4642e908120b63421d4cd2750a0ccd97eaa395c93c59e2d78

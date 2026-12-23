@@ -23,7 +23,8 @@ Merkmale, alle grob, alle nur als Summe.
   welchen Beschluss jemand gelesen hat, ``?q=…`` wäre eine Suchanfrage.
   Deshalb kommt sie gar nicht erst mit; der Pfad allein ist stumpf genug.
 * **Kein Referrer, kein User-Agent, keine IP.** Der Referrer verriete die
-  Herkunft, der User-Agent ist ein guter Teil eines Fingerabdrucks.
+  Herkunft, der User-Agent ist ein guter Teil eines Fingerabdrucks. Was aus
+  ihnen abgeleitet und als Summe gezählt wird, steht in den Absätzen unten.
 * **Kein Konto.** Nur das Ja/Nein „war jemand angemeldet" — das trennt
   Besucher von Nutzer*innen, ohne zu sagen, wer.
 
@@ -34,9 +35,19 @@ identifier — the browser keeps "how this tab started" in its tab marker and
 sends two yes/no values. The reason: visits of exactly one page with no
 referrer jumped on single days (16. and 19.12.2026), which is what an
 unrecognised program looks like, but also a person with a bookmark. The admin
-overview shows that share instead of removing it. A browser that identifies
+panel keeps those visits out of its main figures and shows them next to
+them as "vermutlich automatisch" (Tim's decision, 23.12.2026). A browser that identifies
 itself as driven by a program reports nothing at all
 (``web/frontend/lib/aufrufe-melden.ts``).
+
+**Since 12/2026: which network, which browser family?** Only for visits
+without an account AND without a referrer (``visit_networks``): the name of
+the network operator and one of nine browser families, as sums per day. On
+20./21.12.2026 a program opened about 2,800 pages, and nothing could say from
+where. The address is looked up in a local list (``kern/ip_networks.py``) and
+dropped, the User-Agent ends in its family (``kern/traffic.py``). An operator
+with fewer than ten visits a day loses its name the next day — a small
+company network could otherwise point at a person.
 
 **Since 12/2026: which topic page?** ``/council/thema?slug=…`` is the one
 page whose query is counted, in a table of its own (``topic_page_visits``)

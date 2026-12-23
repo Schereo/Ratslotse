@@ -279,10 +279,20 @@ Auf dev sperrt `robots.ts` weiterhin alles.
   oder nicht (`other`); beides hält der Browser nur in der Tab-Marke. Daraus
   entsteht je Tag die Zahl der Besuche und derer mit zweiter Seite (Tabelle
   `visit_depth`). Der Überblick im Admin-Panel (`GET /api/admin/overview`)
-  zeigt Besuche mit einer Seite ohne Verweis neben den Seitenaufrufen ohne
-  Konto: So sehen ein Lesezeichen und ein nicht erkanntes Programm aus, die
-  Zahl wird deshalb ausgewiesen und nicht herausgerechnet. Ein Browser, der
+  und die Ansichten *Nutzung* und *Reichweite* rechnen Besuche mit einer Seite
+  ohne Verweis und ohne Konto aus den Hauptzahlen heraus und weisen sie
+  daneben als „vermutlich automatisch“ aus: So sieht ein nicht erkanntes
+  Programm aus, aber auch ein Lesezeichen. Die Liste der Seiten enthält sie
+  weiterhin, Tage vor dem 19.12.2026 ebenso. Ein Browser, der
   sich als automatisiert ausweist (`navigator.webdriver`), meldet nichts.
+- **Aus welchem Netz?** Nur für Besuche ohne Konto und ohne Verweis zählt
+  `visit_networks` je Tag den Netzbetreiber und die Browserfamilie. Der Server
+  schlägt die Adresse in einer lokalen Liste nach (`kern/ip_networks.py`,
+  Quelle iptoasn.com, gemeinfrei) und verwirft sie; kein fremder Dienst erfährt
+  von einem Besuch. `check_herzschlag` holt die Liste alle 30 Tage nach
+  `data/ip_networks.db`; ohne sie steht dort „Netz unbekannt“. „Rechenzentrum“
+  ist eine Deutung des Betreibernamens. Betreiber mit weniger als zehn Besuchen
+  am Tag verlieren ihren Namen mit dem ersten gezählten Besuch eines späteren Tages.
 - **Welche Themenseite?** Nur für Besuche ohne Konto zählt
   `topic_page_visits` je Tag, Thema und Herkunft: Aufrufe, wie viele danach
   eine zweite Seite öffneten und wie viele die Registrierung. Dafür kommt der

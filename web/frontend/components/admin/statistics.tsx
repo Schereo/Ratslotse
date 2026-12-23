@@ -206,7 +206,7 @@ function SeitenaufrufeSection() {
     );
   }
 
-  if (data.total === 0) {
+  if (data.total + data.single_page_direct === 0) {
     return (
       <div className="@container space-y-3 pt-2">
         <AbschnittKopf titel="Seitenaufrufe" rechts="anonym · ohne Kennung" />
@@ -223,6 +223,8 @@ function SeitenaufrufeSection() {
 
   const angemeldet = data.total - data.anonymous;
   const spitze = data.pages[0]?.n ?? 1;
+  // The list of pages still contains the automatic views, so its shares do too.
+  const alleAufrufe = data.total + data.single_page_direct;
 
   return (
     <div className="@container space-y-3 pt-2">
@@ -249,6 +251,11 @@ function SeitenaufrufeSection() {
             </div>
           </div>
           <AdminVerlauf values={data.series.map((d) => d.n)} days={data.series.map((d) => d.day)} label="Aufrufe" extras={[{ label: "Besuche", values: data.series.map((d) => d.sessions) }]} />
+          {data.single_page_direct > 0 && (
+            <p className="mt-3 text-sm leading-snug text-muted-foreground">
+              Dazu {data.single_page_direct.toLocaleString("de-DE")} vermutlich automatische Aufrufe (eine Seite, ohne Verweis, ohne Konto). Gezählt seit 19.12.2026.
+            </p>
+          )}
         </Card>
         <Card className="flex flex-col gap-4 p-4">
           <div>
@@ -290,7 +297,7 @@ function SeitenaufrufeSection() {
               </div>
               <span className="whitespace-nowrap text-right text-sm tabular-nums">
                 <span className="font-semibold text-foreground">{seite.n.toLocaleString("de-DE")}</span>
-                <span className="font-mono text-xs text-muted-foreground"> · {Math.round((seite.n / data.total) * 100)} %</span>
+                <span className="font-mono text-xs text-muted-foreground"> · {Math.round((seite.n / alleAufrufe) * 100)} %</span>
               </span>
             </div>
           ))}
@@ -298,6 +305,7 @@ function SeitenaufrufeSection() {
         <p className="mt-3 text-sm leading-snug text-muted-foreground">
           Detailseiten tragen ihre Kennung in der Query, und die wird nicht gemeldet —
           „Beschluss-Seite" heißt also „irgendein Beschluss", nie welcher.
+          {data.single_page_direct > 0 && " Vermutlich automatische Aufrufe sind in dieser Liste enthalten."}
         </p>
       </Card>
     </div>
@@ -345,26 +353,57 @@ function HerkunftSection() {
 
   const spitzeQuelle = data.sources[0]?.n ?? 1;
   const spitzeBot = data.bots[0]?.n ?? 1;
+  const netze = data.networks;
 
   return (
     <div className="@container space-y-3 pt-2">
       <AbschnittKopf titel="Herkunft und Crawler" rechts={`${data.days} Tage · nur Kategorien`} />
       <div className="grid grid-cols-1 items-start gap-3 @3xl:grid-cols-2">
-        <Card className="p-4">
-          <div className="flex items-baseline justify-between">
-            <StatKicker>Woher Besuche kommen</StatKicker>
-            <span className="font-mono text-xs text-muted-foreground">{data.visits.toLocaleString("de-DE")} Besuche</span>
-          </div>
-          {data.sources.length === 0 ? (
-            <p className="mt-3 text-sm text-muted-foreground">Noch nichts gezählt.</p>
-          ) : (
-            <div className="mt-3.5 flex flex-col gap-2">
-              {data.sources.map((q) => (
-                <AnteilZeile key={q.source} titel={q.label} n={q.n} spitze={spitzeQuelle} summe={data.visits} />
-              ))}
+        <div className="space-y-3">
+          <Card className="p-4">
+            <div className="flex items-baseline justify-between">
+              <StatKicker>Woher Besuche kommen</StatKicker>
+              <span className="font-mono text-xs text-muted-foreground">{data.visits.toLocaleString("de-DE")} Besuche</span>
             </div>
-          )}
-        </Card>
+            {data.sources.length === 0 ? (
+              <p className="mt-3 text-sm text-muted-foreground">Noch nichts gezählt.</p>
+            ) : (
+              <div className="mt-3.5 flex flex-col gap-2">
+                {data.sources.map((q) => (
+                  <AnteilZeile key={q.source} titel={q.label} n={q.n} spitze={spitzeQuelle} summe={data.visits} />
+                ))}
+              </div>
+            )}
+            {data.single_page_direct > 0 && (
+              <p className="mt-3 text-sm leading-snug text-muted-foreground">
+                Dazu {data.single_page_direct.toLocaleString("de-DE")} vermutlich automatische Besuche (eine Seite, ohne Verweis, ohne Konto).
+              </p>
+            )}
+          </Card>
+          <Card className="p-4">
+            <div className="flex items-baseline justify-between gap-3">
+              <StatKicker>Netze der Besuche ohne Verweis</StatKicker>
+              <span className="font-mono text-xs text-muted-foreground">{netze.visits.toLocaleString("de-DE")} Besuche</span>
+            </div>
+            {netze.networks.length === 0 ? (
+              <p className="mt-3 text-sm text-muted-foreground">Noch nichts gezählt.</p>
+            ) : (
+              <>
+                <div className="mt-3.5 flex flex-col gap-2">
+                  {netze.networks.map((z) => (
+                    <AnteilZeile key={`${z.kind}-${z.network ?? ""}`} n={z.n} spitze={netze.networks[0].n} summe={netze.visits}
+                      titel={z.network ?? (z.kind === "unknown" ? "Netz unbekannt" : "Kleinere Netze")}
+                      unter={[...(z.kind === "unknown" ? [] : [z.kind_label]),
+                        ...z.browsers.slice(0, 3).map((b) => `${b.label} ${b.n.toLocaleString("de-DE")}`)].join(" · ")} />
+                  ))}
+                </div>
+                <p className="mt-3 text-sm leading-snug text-muted-foreground">
+                  Nur Besuche ohne Konto{netze.since && `, gezählt seit ${netze.since.slice(8, 10)}.${netze.since.slice(5, 7)}.${netze.since.slice(0, 4)}`}. Netze mit weniger als {netze.min_visits} Besuchen am Tag stehen unter „Kleinere Netze“.
+                </p>
+              </>
+            )}
+          </Card>
+        </div>
         <Card className="p-4">
           <div className="flex items-baseline justify-between">
             <StatKicker>Crawler und KI-Agenten</StatKicker>
