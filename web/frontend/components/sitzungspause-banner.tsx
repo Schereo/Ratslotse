@@ -55,9 +55,11 @@ export function SitzungspauseBanner({ className, compact = false }: { className?
         <Mascot pose="sleep" decorative className="h-10 w-10 shrink-0" />
         <p className="min-w-0 flex-1 text-sm text-foreground">
           <span className="font-display font-bold">{data.label}</span>
+          {/* The dot stays with the name: on a phone the line wraps right after it. */}
+          {kachel && <span className="text-muted-foreground">{"\u00a0· "}</span>}
           {kachel && (
             <span className="text-muted-foreground">
-              {" · "}{kachel.kicker === "Wieder ab" ? `wieder ab ${kachel.value}` : kachel.value}
+              {kachel.kicker === "Wieder ab" ? `wieder ab ${kachel.value}` : kachel.value}
             </span>
           )}
         </p>
@@ -82,9 +84,10 @@ export function SitzungspauseBanner({ className, compact = false }: { className?
         <Mascot pose="sleep" decorative className="h-10 w-10 shrink-0 sm:h-12 sm:w-12" />
         <p className="min-w-0 flex-1 text-sm text-foreground">
           <span className="font-display text-base font-bold">{data.label}</span>
+          {kachel && <span className="text-muted-foreground">{"\u00a0· "}</span>}
           {kachel && (
             <span className="whitespace-nowrap text-muted-foreground">
-              {" · "}{kachel.kicker === "Wieder ab" ? `wieder ab ${kachel.value}` : kachel.value}
+              {kachel.kicker === "Wieder ab" ? `wieder ab ${kachel.value}` : kachel.value}
             </span>
           )}
         </p>
