@@ -215,9 +215,9 @@ function BereichInner() {
     const auswahl = bereiche(zeilen);
     return (
       <div className="mx-auto max-w-[64ch] py-12 text-sm text-muted-foreground">
-        <p className="text-center">
+        <h1 className="text-center text-base font-semibold text-foreground">
           {slug.trim() ? "Diesen Bereich kennen wir nicht." : "Welchen Bereich möchtest du sehen?"}
-        </p>
+        </h1>
         {auswahl.length > 0 && (
           <ul className="mt-4 flex flex-wrap justify-center gap-1.5">
             {auswahl.map((r) => (
@@ -349,7 +349,7 @@ function BereichInner() {
       <div className="hh-tafel rounded-2xl p-4 sm:p-6">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
       <div className="min-w-0">
-        <h1 className="font-display text-2xl font-bold tracking-tight sm:text-[25px]">{kanon.name}</h1>
+        <h1 className="font-display text-2xl font-bold tracking-tight sm:text-[25px]">{kanon.name.replaceAll("/", "/\u200b")}</h1>
         {/* Die Zeile Klartext steht überall dort, wo der Name auftaucht — hier
             als Absatz direkt darunter (Wörterbuch, `lib/haushalt-bereiche.ts`). */}
         {kanon.klartext && (

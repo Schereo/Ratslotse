@@ -209,10 +209,17 @@ def lies_diagramme(text: str, plan_jahr: int, seite: int) -> tuple[list[Wert], l
             hinweise.append(f"S. {seite} {reihe}: Achse nicht gleichmäßig ({sorted(schritte)[:3]})")
             continue
         unterschrift = " ".join(zeilen[max(0, k - 40):k + 1])
-        u = re.findall(r"[^()]*\(Grafik \d+\)", unterschrift)
+        # "(Grafik 3)" until 2026, "(Grafik 2.1.1-1)" since the plan for 2027.
+        u = re.findall(r"[^()]*\(Grafik [\d.\-]+\)", unterschrift)
         deutung = _deutung(u[-1] if u else "", plan_jahr)
         for (jahr, folge), wert in zip(kategorien, daten):
             art = folge or (deutung.get(jahr, [""])[0] if len(deutung.get(jahr, [])) == 1 else "")
+            if not art and jahr == plan_jahr - 1 and (jahr, "Prognose") not in kategorien:
+                # The running year is a plan or a forecast, and the two differ
+                # by millions. A bare "2020" next to "2020 Prognose" is the
+                # plan; alone it stays open. Until 12/2026 this guessed "plan".
+                hinweise.append(f"S. {seite} {reihe}: {jahr} weder als Plan noch als Prognose benannt")
+                continue
             aus.append(Wert(reihe, jahr, _variante(jahr, plan_jahr, art or ("Ist" if jahr < plan_jahr - 1 else "")),
                             round(wert * 1e6, 0), seite))
     return aus, hinweise

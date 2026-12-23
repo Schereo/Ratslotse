@@ -49,6 +49,22 @@ def test_fehlbetraege_nach_bildunterschrift():
     assert {w.variant for w in l.werte if w.series == "result" and w.year == 2025} == {"forecast"}
 
 
+def test_the_caption_of_the_2027_plan_names_the_forecast():
+    """The plan for 2027 numbers its charts "2.1.1-1". The caption was not
+    found, and the forecast of 64.9 million stood on the site as the plan
+    (which was 68.7). Without any caption the running year stays out."""
+    head = "2025 Ist, 2026 Prognose, 2027 – 2028 Plan (Grafik 2.1.1-1)\n"
+    chart = ("-24,8\n-64,9\n-170,1 -162,6\n-220,0\n-170,0\n-120,0\n-70,0\n"
+             "2025\n2026\n2027\n2028\nEntwicklung der Fehlbeträge/Überschüsse in Millionen Euro\n")
+    values, notes = vz.lies_diagramme(head + chart, 2027, 10)
+    assert [(w.year, w.variant, w.amount) for w in values] == [
+        (2025, "actual", -24_800_000), (2026, "forecast", -64_900_000),
+        (2027, "budget", -170_100_000), (2028, "financial_plan", -162_600_000)]
+    assert notes == []
+    values, notes = vz.lies_diagramme(chart, 2027, 10)
+    assert 2026 not in {w.year for w in values} and "2026" in notes[0]
+
+
 def test_personaltabelle_rechnet_sich_selbst():
     l = _lesung(2026)
     assert _wert(l, "personnel_active", 2026, "budget") == 209_443_325

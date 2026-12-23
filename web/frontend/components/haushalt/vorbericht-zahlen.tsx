@@ -100,7 +100,9 @@ export function VorberichtZahlen({ reihen, titel, kicker, genau = false, childre
         )}
       </div>
       {children}
-      <ZahlenTabelle spalten={[{ title: "" }, ...spalten.map((s) => ({
+      {/* Nine columns only fit a 1280 px window next to the sidebar with
+          narrower gaps. */}
+      <ZahlenTabelle className={spalten.length > 7 ? "breit:[&_td]:px-2 breit:[&_th]:px-2" : undefined} spalten={[{ title: "" }, ...spalten.map((s) => ({
         title: `${ART[s.variant] ?? s.variant} ${s.year}`, zahl: true }))]}>
         {zeilen.map((r) => (
           <tr key={r.key}>
