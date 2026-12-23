@@ -42,6 +42,7 @@ class StoreBasis:
         from pathlib import Path
 
         from council.places import Place
+        from council.store_personen import _Namesakes
 
         #: Die offene Verbindung zur Rats-Datenbank. Angelegt in
         #: ``CouncilStore.__init__``, mit ``row_factory = sqlite3.Row``.
@@ -99,6 +100,29 @@ class StoreBasis:
 
         def dossier_cost_label(self, template_number: str | None) -> str | None:
             """„89.000 € jährlich" aus dem Dossier (``store_unterlagen``)."""
+            ...
+
+        def _question_files_renamed(self) -> None:
+            """One-time migration of old question file names (``store_sitzungen``)."""
+            ...
+
+        @classmethod
+        def _name_match(cls, speaker: str, vorname: str, nachname: str,
+                        bekannte_teile: frozenset[str] = frozenset()) -> str | None:
+            """How a speaker entry names a person (``store_personen``)."""
+            ...
+
+        def _people_named(self, surname: str) -> _Namesakes:
+            """Everyone of that surname and their sessions (``store_personen``)."""
+            ...
+
+        @staticmethod
+        def _bare_speaker(speech: dict, namesakes: _Namesakes, slug: str) -> bool:
+            """Does an entry with only the surname mean ``slug``? (``store_personen``)"""
+            ...
+
+        def person_slug(self, name: str) -> str:
+            """Slug of a name, folded to its canonical form (``store_personen``)."""
             ...
 
         def _labelled_questions(self, ksinr: int, item_number: str, files: list[dict]) -> list[dict]:
