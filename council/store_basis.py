@@ -154,6 +154,12 @@ class StoreBasis:
             """Provisional results from the recording (``store_wortbeitraege``)."""
             ...
 
+        def _insert_decision(self, ksinr, position, kind, parent_item, item_number, title,
+                             official_text, outcome, vote, no_votes, abstentions, factions,
+                             template_number, kvonr, raw_result) -> None:
+            """One row of ``council_decisions`` (in ``CouncilStore``)."""
+            ...
+
         def next_meeting(self, committee: str, after: str) -> dict | None:
             """The committee's next date from the calendar (``store_outlook``)."""
             ...
