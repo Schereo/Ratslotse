@@ -38,7 +38,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        {children}
+        {/* The page gets a container of its own. Without it, React inserts a
+            new page right before the next layer in <body> (snow, toasts). If
+            a browser extension has removed that layer — overlay blockers do —
+            the insert throws and every navigation ends on the crash page
+            (seen 23.12.2026). `contents`: no box, the layout stays as it was. */}
+        <div className="contents">{children}</div>
         {/* Der Einrichtungs-Assistent (26a) hing bis 11/2026 hier und kam so
             auf jede Seite. Er erscheint aber nur in der App (APP_BEREICHE),
             und die liegt ganz unter app/(app) — dort hängt jetzt sein Tor
