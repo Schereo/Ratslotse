@@ -25,6 +25,7 @@ das von allein, weil der Hash nicht mehr passt.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 from pathlib import Path
@@ -35,6 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 load_dotenv(ROOT / ".env")
 
+from council import evidence, unterlagen_seiten  # noqa: E402
 from council.kontaktdaten import (  # noqa: E402
     enthaelt_kontaktdaten,
     entfernen,
@@ -44,10 +46,30 @@ from council.store import CouncilStore  # noqa: E402
 
 COUNCIL_DB = Path(os.environ.get("COUNCIL_DB") or ROOT / "data" / "council.sqlite")
 
-#: Wo überall Volltext liegt. Beide Tabellen tragen Kontaktdaten — die
+#: Wo überall Volltext liegt. Alle drei Tabellen tragen Kontaktdaten — die
 #: Vorlagen deutlich weniger (6 Dokumente), aber „deutlich weniger" ist kein
-#: Grund, sie stehen zu lassen.
-TABELLEN = (("council_attachments", "document_id"), ("council_templates", "kvonr"))
+#: Grund, sie stehen zu lassen. Die Anlagen am Punkt fehlten hier bis
+#: 23.12.2026: 246 von 502 trugen eine Kontonummer oder Anschrift.
+TABELLEN = (("council_attachments", "document_id"), ("council_templates", "kvonr"),
+            ("council_agenda_attachments", "id"))
+
+
+def cleaned(text: str, offsets: list[int] | None) -> tuple[str, list[int] | None]:
+    """The text without account numbers and addresses, and where its pages
+    start now. Cleaned page by page, because every removal moves the pages
+    behind it; ``None`` if something ran across a page break."""
+    pages = evidence.pages_from_offsets(text, [0, *offsets[1:]]) if offsets else None
+    if not pages or "".join(pages) != text:
+        return entfernen(text), None
+    pages = [entfernen(page) for page in pages]
+    whole = "".join(pages)
+    if entfernen(whole) != whole:
+        return entfernen(whole), None
+    starts, position = [], 0
+    for page in pages:
+        starts.append(position)
+        position += len(page)
+    return whole, starts
 
 
 def main() -> dict:
@@ -62,10 +84,13 @@ def main() -> dict:
     gesamt = {"iban": 0, "bic": 0, "anschrift": 0}
     n_reports: list[str] = []
     try:
+        # A document can hang in two tables; its page starts belong to the text of
+        # the first, the one every reader takes.
+        profiled: set[int] = set()
         for tabelle, key in TABELLEN:
             try:
                 rows = store._conn.execute(  # noqa: SLF001
-                    f"SELECT {key} AS id, raw_text FROM {tabelle} "
+                    f"SELECT {key} AS id, document_id, raw_text FROM {tabelle} "
                     f"WHERE raw_text IS NOT NULL AND raw_text != ''").fetchall()
             except Exception as fehler:  # noqa: BLE001 — Tabelle kann fehlen
                 n_reports.append(f"{tabelle}: {fehler}")
@@ -73,15 +98,21 @@ def main() -> dict:
 
             betroffen, zeichen_vorher, zeichen_nachher = 0, 0, 0
             aenderungen: list[tuple[str, int]] = []
+            profiles: list[tuple[str | None, str, int]] = []
             for r in rows:
                 alt = r["raw_text"]
                 z = zaehlen(alt)
                 # Nur die harten Arten zählen — Telefon und E-Mail bleiben ja.
                 if not (z["iban"] or z["bic"] or z["anschrift"]):
                     continue
-                neu = entfernen(alt)
+                doc = r["document_id"]
+                offsets = (store.document_profiles([doc]).get(doc) or {}).get("page_offsets") \
+                    if doc and doc not in profiled else None
+                neu, starts = cleaned(alt, offsets)
                 if neu == alt:
                     continue
+                if offsets:
+                    profiles.append((json.dumps(starts) if starts else None, unterlagen_seiten.text_hash(neu), doc))
                 betroffen += 1
                 zeichen_vorher += len(alt)
                 zeichen_nachher += len(neu)
@@ -94,7 +125,11 @@ def main() -> dict:
                     store._conn.executemany(  # noqa: SLF001
                         f"UPDATE {tabelle} SET raw_text = ? WHERE {key} = ?",
                         aenderungen)
-            print(f"  {tabelle:20} {betroffen:>5} Dokumente · "
+                    store._conn.executemany(  # noqa: SLF001
+                        "UPDATE council_documents SET page_offsets = ?, text_hash = ? WHERE document_id = ?",
+                        profiles)
+            profiled.update(r["document_id"] for r in rows if r["document_id"])
+            print(f"  {tabelle:26} {betroffen:>5} Dokumente · "
                   f"{zeichen_vorher - zeichen_nachher:>7,} Zeichen entfernt"
                   + ("  (Trockenlauf)" if args.trocken else ""), flush=True)
 
