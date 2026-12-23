@@ -117,6 +117,36 @@ def test_subject_of_a_question_carries_no_person():
     assert subject("Betreff: Rückfrage an erika@example.org") is None
 
 
+def test_text_of_a_question_is_kept_without_its_sender(tmp_path):
+    """The form's head carries the name; „Frag den Rat" and the MCP server hand
+    the text on. New texts and the stock lose it, a motion's text stays whole."""
+    form = ("Einwohnerfrage für den Rat\n\nName:\n\nErika Mustermann\nStraße, Hausnummer: Musterweg 1\n"
+            "Betreff der Frage:\n\nBezahlkarte\n\n1. Frage:\nWann kommt sie?\n2. Frage:\nWas kostet sie?\n\n"
+            "Mit freundlichen Grüßen\nErika Mustermann")
+    kept = "Betreff: Bezahlkarte\n1. Frage:\nWann kommt sie?\n2. Frage:\nWas kostet sie?"
+    db = tmp_path / "council.sqlite"
+    store = CouncilStore(db)
+    session = _sitzung([])
+    session.agenda_items = [
+        AgendaItem(item_number="Ö 5", title="Einwohnerfragestunde", template_number="",
+                   anlagen=[{"label": f"Einwohnerfrage {n}", "url": URL.format(n)} for n in (1, 2, 3)]),
+        AgendaItem(item_number="Ö 6", title="Antrag", template_number="", anlagen=[{"label": "Antrag", "url": URL.format(4)}])]
+    store.save_session(session)
+    assert store.set_punkt_anlagentext(URL.format(1), form) == kept
+    assert store.set_punkt_anlagentext(URL.format(2), "Sehr geehrte Damen und Herren, ich, Erika Mustermann, frage") == ""
+    assert store.set_punkt_anlagentext(URL.format(4), form) == form
+    with store._conn:
+        store._conn.execute("UPDATE council_agenda_attachments SET raw_text = ? WHERE url = ?", (form, URL.format(3)))
+        store._conn.execute("DELETE FROM council_migration_marks WHERE marke = 'question_texts_without_sender'")
+    store.close()
+    store = CouncilStore(db)
+    try:
+        assert [a["raw_text"] for a in store.top_anlagen(4709)] == [kept, "", kept, form]
+        assert store.item_documents(4709, "Ö 5")[0]["label"] == "Einwohnerfrage 1: Bezahlkarte"
+    finally:
+        store.close()
+
+
 def test_questions_keep_the_number_of_the_city():
     from council.citizen_questions import neutral
 
