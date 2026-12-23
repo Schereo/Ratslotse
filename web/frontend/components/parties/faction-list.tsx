@@ -19,11 +19,15 @@ type Motion = Row["motions"][number];
 const COLUMNS = "grid grid-cols-[minmax(0,1fr)_2.75rem_3.5rem_1rem] items-center gap-x-3 @2xl:grid-cols-[13rem_3rem_4rem_minmax(0,1fr)_1rem]";
 const FIRST_MOTIONS = 6;
 
-/** „30.11.“ — the year is clear: everything here belongs to the running term. */
+/** „30.11.“ — next to a date that names the year. */
 function dayMonth(iso: string): string {
   const [, m, d] = iso.split("-");
   return `${Number(d)}.${Number(m)}.`;
 }
+
+/** The day of a sitting next to the day of the motion: with the year only if it is another one. */
+const stationDay = (day: string, motion: string) =>
+  day.slice(0, 4) === motion.slice(0, 4) ? dayMonth(day) : formatDate(day);
 
 function MotionItem({ m }: { m: Motion }) {
   // Without the flag the item has no page of its own; the session shows it instead.
@@ -39,7 +43,7 @@ function MotionItem({ m }: { m: Motion }) {
         <span>vom {formatDate(m.date)}{m.joint_with.length > 0 && `, mit ${m.joint_with.join(", ")}`} ·</span>
         {m.stations.map((s, i) => (
           <span key={`${s.ksinr} ${s.item_number}`} className="inline-flex flex-wrap items-center gap-x-1.5">
-            <Link href={href(s)} prefetch={false} className="hover:text-primary hover:underline">{s.committee} {dayMonth(s.date)}</Link>
+            <Link href={href(s)} prefetch={false} className="hover:text-primary hover:underline">{s.committee} {stationDay(s.date, m.date)}</Link>
             {s.outcome && <OutcomeDot outcome={s.outcome} />}
             {s.preliminary && <span>(vorläufig)</span>}
             {i < m.stations.length - 1 && <span aria-hidden>·</span>}
@@ -50,19 +54,31 @@ function MotionItem({ m }: { m: Motion }) {
   );
 }
 
+/** The motions of one faction, newest first: a few, then `step` more per click (default: all). */
+export function MotionList({ motions, step = motions.length }: { motions: Motion[]; step?: number }) {
+  const [count, setCount] = useState(FIRST_MOTIONS);
+  const left = motions.length - count;
+  return (
+    <>
+      <ul className="divide-y divide-border/60">
+        {motions.slice(0, count).map((m) => <MotionItem key={`${m.date} ${m.title} ${m.stations[0].ksinr} ${m.stations[0].item_number}`} m={m} />)}
+      </ul>
+      {left > 0 && (
+        <button type="button" onClick={() => setCount(count + step)} className="mt-3 text-sm font-medium text-primary hover:underline">
+          {left <= step ? `Alle ${motions.length} Anträge` : `${step} weitere von ${motions.length} Anträgen`}
+        </button>
+      )}
+    </>
+  );
+}
+
 function Details({ f, person }: { f: Row; person: boolean }) {
-  const [all, setAll] = useState(false);
-  const shown = all ? f.motions : f.motions.slice(0, FIRST_MOTIONS);
   return (
     <div className="grid gap-x-8 gap-y-4 pb-4 pt-1 @3xl:grid-cols-[minmax(0,1fr)_16rem]">
       <div>
-        {shown.length === 0 && <p className="text-sm text-muted-foreground">Noch kein eigener Antrag im neuen Rat.</p>}
-        <ul className="divide-y divide-border/60">{shown.map((m) => <MotionItem key={m.date + m.title} m={m} />)}</ul>
-        {shown.length < f.motions.length && (
-          <button type="button" onClick={() => setAll(true)} className="mt-3 text-sm font-medium text-primary hover:underline">
-            Alle {f.motions.length} Anträge
-          </button>
-        )}
+        {f.motions.length === 0
+          ? <p className="text-sm text-muted-foreground">Noch kein eigener Antrag im neuen Rat.</p>
+          : <MotionList motions={f.motions} />}
       </div>
       {person ? (
         <Link href={personHref(f.members[0].slug)} prefetch={false} className="text-meta text-primary hover:underline">

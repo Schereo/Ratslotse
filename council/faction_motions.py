@@ -48,6 +48,10 @@ _TASK = re.compile(r"\s+[-–]\s*(?:Beschlussantrag|Berichtsantrag|Antrag|Berich
 _PERSON = re.compile(r"\bRats(?:herrn?|frau|mitglied)\s+((?:Dr\.\s+|Prof\.\s+)*[A-ZÄÖÜ][\wäöüß-]+"
                      r"(?:\s+[A-ZÄÖÜ][\wäöüß-]+)*)")
 
+#: The Freie Wähler until 2016, not the group "Für Oldenburg" of 2024
+#: (``council/parties.py: _NON_PARTY``).
+_OTHER_GROUP = re.compile(r"Bürger\s+für\s+Oldenburg", re.IGNORECASE)
+
 #: What the minutes call an amendment. Not in here, though they name a faction
 #: as well: "Einzelabstimmung über Position 85 der Änderungsliste … auf Antrag der
 #: CDU" (only asks for a separate vote), "Abstimmung über Beschlussvorschlag 1"
@@ -142,7 +146,7 @@ def read_title(title: str, faction_of: FactionOf = _nobody) -> Mover | None:
         who, day, subject = m.group(1), _iso(m, 2), text[:m.start()]
     if day is None or who.lower().startswith(("beratend", "verwaltung")):
         return None
-    movers = parties_in_text(who)
+    movers = parties_in_text(_OTHER_GROUP.sub("", who))
     if not movers:
         labels = (faction_of(surname(p), day) for p in _PERSON.findall(who))
         movers = list(dict.fromkeys(label for label in labels if label))

@@ -6607,6 +6607,7 @@ def test_stoebern_und_persoenliches_bleiben_hinter_der_anmeldung(client):
         "/api/council/members",
         "/api/council/analysis",
         "/api/council/factions",
+        "/api/council/factions/previous/volt",
         "/api/council/finance",
         "/api/council/trends",
         "/api/council/follows",
