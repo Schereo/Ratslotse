@@ -303,6 +303,7 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         trichter=(
             Trichter("Was gerade zunimmt", ("trends", "trend_topic_opened")),
             Trichter("Ein Wort durch die Jahre", ("trends", "trend_word_counted")),
+            Trichter("Zuletzt entschieden", ("trends", "trend_decision_opened")),
         ),
     ),
     Messung(

@@ -76,6 +76,26 @@ class TrendsMixin(StoreBasis):
             "  AND substr(s.session_date, 1, 10) >= ? "
             "ORDER BY day DESC, COALESCE(d.importance, 0) DESC, d.id", (since,))]
 
+    def voted_decisions(self, since: str) -> list[dict]:
+        """What council and committees adopted or rejected."""
+        return [dict(r) for r in self._conn.execute(
+            "SELECT d.id, d.kind, d.title, d.policy_field, d.outcome, d.vote, d.no_votes, d.importance, d.interest, "
+            "       d.amount_eur, d.simple_summary, s.committee, substr(s.session_date, 1, 10) AS session_date "
+            "FROM council_decisions d JOIN council_sessions s ON s.ksinr = d.ksinr "
+            "WHERE d.kind = 'decision' AND d.outcome IN ('accepted', 'rejected') "
+            "  AND substr(s.session_date, 1, 10) >= ?", (since,))]
+
+    def subjects_of(self, decision_ids: Iterable[int], at_least: int) -> list[dict]:
+        """Places and projects these decisions touch, each with ``at_least``
+        decisions of its own, the most frequent first."""
+        ids = sorted(decision_ids)
+        marks = ",".join("?" * len(ids))
+        return [dict(r) for r in self._conn.execute(
+            "SELECT l.decision_id, e.slug, e.name FROM council_entity_links l "
+            "JOIN council_entities e ON e.id = l.entity_id "
+            f"WHERE l.decision_id IN ({marks}) AND e.kind IN ('place', 'project') AND e.n >= ? "
+            "ORDER BY e.n DESC, e.id", (*ids, at_least))]
+
     def contested_decisions(self, since: str, limit: int) -> list[dict]:
         """What the council adopted against the most votes."""
         return [dict(r) for r in self._conn.execute(

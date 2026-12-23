@@ -6344,6 +6344,7 @@ class Store:
         ("trends", "Trends geöffnet"),
         ("trend_topic_opened", "Trends: anderes Thema gewählt"),
         ("trend_word_counted", "Trends: anderes Wort gezählt"),
+        ("trend_decision_opened", "Trends: Beschluss vom Stapel geöffnet"),
         ("bookmark", "Lesezeichen gesetzt"),
         ("template_follow", "Vorgängen gefolgt"),
         # Seit 11/2026 (Tims Frage 22.11.: „die wird von keinem genutzt"). Zwei

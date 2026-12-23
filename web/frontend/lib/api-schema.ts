@@ -29281,6 +29281,49 @@ export interface components {
             year: number;
         };
         /**
+         * TrendPile
+         * @description The latest decisions of one policy field that weigh most, the heaviest first.
+         */
+        TrendPile: {
+            /** Field */
+            field: string;
+            /** Label */
+            label: string;
+            /** Sheets */
+            sheets: components["schemas"]["TrendSheet"][];
+        };
+        /** TrendSheet */
+        TrendSheet: {
+            /** Committee */
+            committee: string;
+            /** Condition */
+            condition: string | null;
+            /** Date */
+            date: string;
+            /** Decision Id */
+            decision_id: number;
+            /** No Votes */
+            no_votes: number | null;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "accepted" | "rejected";
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+            /** TrendTopicLink */
+            topic: {
+                /** Name */
+                name: string;
+                /** Slug */
+                slug: string;
+            } | null;
+            /** Vote */
+            vote: string | null;
+        };
+        /**
          * TrendSubject
          * @description A place or project and what was decided or reported on it, year by year.
          */
@@ -29321,6 +29364,13 @@ export interface components {
             subjects: string[][];
             /** Year Ago */
             year_ago: number;
+        };
+        /** TrendTopicLink */
+        TrendTopicLink: {
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
         };
         /** TrendVote */
         TrendVote: {
@@ -29405,6 +29455,8 @@ export interface components {
             last_year: number;
             /** New Words */
             new_words: components["schemas"]["TrendNewWord"][];
+            /** Piles */
+            piles: components["schemas"]["TrendPile"][];
             /** Rising */
             rising: components["schemas"]["TrendTopic"][];
             /** Since */
@@ -41416,4 +41468,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: acfc20b97d3af77178f139f559c9d0be2a5028ddda87f3dba359a478232ac2ed
+// vertrag-sha256: 1b1399c02f227fbd5970d71b25aa0b293856b178d7edf7f155b8165c6fdea8e1

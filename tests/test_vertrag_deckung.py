@@ -175,7 +175,6 @@ OFFENE_SCHEMATA = set(BEWUSST_OFFEN) | NOCH_OFFEN
 #: sie stecken in einer der offenen Nutzlasten oben.
 WEB_OHNE_VERTRAG = {
     ("AdminStats", "web_users"),
-    ("FieldRecap", "n_decisions"),
     ("Member", "filter_parteien"),
     ("Member", "formen"),
     ("MemberDetail", "current_faction"),
