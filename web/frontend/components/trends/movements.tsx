@@ -7,6 +7,7 @@ import { ScrollZeile } from "@/components/ui/scroll-zeile";
 import { reportUiEvent } from "@/lib/ui-events";
 import { cn, formatDate } from "@/lib/utils";
 import { FieldIcon, fieldColour } from "./field-icon";
+import { Head, LATEST, STAGE, STAGE_SPLIT, TILE, TILES } from "./frame";
 import { ItemLink } from "./item-link";
 import { MiniCurve, sessions, TopicCurve } from "./topic-curve";
 import type { Overview } from "./view";
@@ -20,20 +21,23 @@ function Tile({ t, up, at, chosen, onChoose }: { t: Topic; up: boolean; at: numb
   return (
     // `relative`: the sr-only text would otherwise escape the scrolling row and widen the page.
     <button type="button" aria-pressed={chosen} onClick={onChoose} onPointerEnter={(e) => { if (e.pointerType === "mouse") setAgain(again + 1); }}
-      style={{ ...fieldColour(t.field), animationDelay: `${at * 45}ms` }}
-      className={cn("gb-auf relative w-40 shrink-0 rounded-xl border bg-card px-3 py-2.5 text-left transition-[border-color,box-shadow,transform] duration-fluss ease-out-strong maus:hover:-translate-y-0.5 maus:hover:shadow-md @2xl:w-auto",
+      style={fieldColour(t.field)}
+      className={cn(TILE, "relative text-left transition-[border-color,box-shadow,transform] duration-fluss ease-out-strong maus:hover:-translate-y-0.5 maus:hover:shadow-md",
         chosen ? "border-[hsl(var(--field))] shadow-sm ring-1 ring-[hsl(var(--field))]" : "border-transparent hover:border-[hsl(var(--field)/0.45)]")}>
-      <span className="block truncate text-sm font-semibold text-foreground">{t.label}</span>
-      <span className="mt-1 flex items-end gap-3">
-        <span className="flex items-center gap-0.5 font-display text-2xl font-bold leading-none tabular-nums text-foreground">
-          {t.now}
-          <span aria-hidden className="overflow-hidden">
-            <Arrow style={{ "--from-y": up ? "110%" : "-110%", animationDelay: `${at * 45 + 500}ms` } as CSSProperties}
-              className="gb-schub h-4 w-4 text-[hsl(var(--field))]" strokeWidth={3} />
+      {/* The tile itself already stood there while loading, only what is on it comes in. */}
+      <span style={{ animationDelay: `${at * 45}ms` }} className="gb-einblenden block">
+        <span className="block truncate text-sm font-semibold text-foreground">{t.label}</span>
+        <span className="mt-1 flex items-end gap-3">
+          <span className="flex items-center gap-0.5 font-display text-2xl font-bold leading-none tabular-nums text-foreground">
+            {t.now}
+            <span aria-hidden className="overflow-hidden">
+              <Arrow style={{ "--from-y": up ? "110%" : "-110%", animationDelay: `${at * 45 + 500}ms` } as CSSProperties}
+                className="gb-schub h-4 w-4 text-[hsl(var(--field))]" strokeWidth={3} />
+            </span>
+            <span className="sr-only">{up ? "häufiger" : "seltener"} als sonst</span>
           </span>
-          <span className="sr-only">{up ? "häufiger" : "seltener"} als sonst</span>
+          <MiniCurve key={again} counts={t.counts} delay={again ? 0 : at * 45} className="h-8 min-w-0 flex-1" />
         </span>
-        <MiniCurve key={again} counts={t.counts} delay={again ? 0 : at * 45} className="h-8 min-w-0 flex-1" />
       </span>
     </button>
   );
@@ -53,13 +57,12 @@ export function Movements({ data }: { data: Overview }) {
     setChosen(label);
   };
   return (
-    <section aria-labelledby="bewegung" style={fieldColour(t.field)} className="hh-tafel trend-stage rounded-[18px] p-4 sm:p-6">
-      <h3 id="bewegung" className="font-display text-base font-semibold text-foreground">Was gerade öfter und seltener vorkommt</h3>
-      <p className="mt-0.5 text-sm text-muted-foreground">Sitzungen mit dem Thema auf der Tagesordnung, seit dem {formatDate(data.since)}.</p>
-      <ScrollZeile className="-mx-4 mt-4 flex gap-2 px-4 py-0.5 sm:-mx-6 sm:px-6 @2xl:mx-0 @2xl:grid @2xl:grid-cols-4 @2xl:px-0.5">
+    <section aria-labelledby="bewegung" style={fieldColour(t.field)} className={STAGE}>
+      <Head of="movements" id="bewegung"> {formatDate(data.since)}.</Head>
+      <ScrollZeile className={TILES}>
         {all.map((a, i) => <Tile key={a.t.label} {...a} at={i} chosen={a.t.label === chosen} onChoose={() => choose(a.t.label)} />)}
       </ScrollZeile>
-      <div className="mt-6 grid gap-x-8 gap-y-5 @4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className={STAGE_SPLIT}>
         <div className="flex flex-col">
           <h4 className="flex items-center gap-3 font-display text-3xl font-bold leading-tight tracking-tight text-foreground">
             <FieldIcon field={t.field} className="h-10 w-10 rounded-xl bg-[hsl(var(--field))] text-card [&>svg]:h-5 [&>svg]:w-5" />
@@ -70,9 +73,9 @@ export function Movements({ data }: { data: Overview }) {
           </p>
           <TopicCurve label={t.label} counts={t.counts} ends={data.curve_ends} subjects={t.subjects} className="mt-4 flex-1" />
         </div>
-        <div key={t.label} className="gb-einblenden flex flex-col rounded-xl bg-card px-4 pb-4 pt-3">
+        <div className={LATEST}>
           <h5 className="text-sm font-semibold text-foreground">Zuletzt auf der Tagesordnung</h5>
-          <ul className="mt-1 divide-y divide-border/60">
+          <ul key={t.label} className="gb-einblenden mt-1 divide-y divide-border/60">
             {t.items.map((i) => <li key={`${i.ksinr}-${i.item_number}`}><ItemLink item={i} /></li>)}
           </ul>
           <p className="mt-auto flex flex-wrap gap-x-5 gap-y-1 pt-3 text-sm font-medium">

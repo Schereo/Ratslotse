@@ -10,6 +10,7 @@ import { reportUiEvent } from "@/lib/ui-events";
 import { useImBild } from "@/lib/use-im-bild";
 import { cn, formatDate } from "@/lib/utils";
 import { FieldIcon, fieldColour } from "./field-icon";
+import { EDGE, Head, PILE, pileHeight as height, PILES, SHEET, STRIP } from "./frame";
 import { ReadCard } from "./reading";
 import type { Overview } from "./view";
 
@@ -20,10 +21,6 @@ type Sheet = Pile["sheets"][number];
 const FIRST = 6;
 /** The way of the top sheet to the bottom of the pile, in milliseconds. */
 const TURN = 260;
-/** The measures of a pile, in pixels: a sheet, what the second one shows of
- *  itself, and the edge of every further one. */
-const SHEET = 216, STRIP = 44, EDGE = 8;
-const height = (sheets: number) => SHEET + (sheets > 1 ? STRIP : 0) + Math.max(0, sheets - 2) * EDGE + 8;
 
 /** Where a sheet lies, by its place in the pile: the second one sticks out with
  *  its title, the others only with their edge. Under the pointer they fan out. */
@@ -154,13 +151,10 @@ export function Piles({ data }: { data: Overview }) {
   if (piles.length === 0) return null;
   return (
     <section aria-labelledby="entschieden" className="hh-tafel overflow-x-clip rounded-[18px] p-4 sm:p-6">
-      <h3 id="entschieden" className="flex items-center gap-1.5 font-display text-base font-semibold text-foreground">
-        Zuletzt entschieden <KiStern />
-      </h3>
-      <p className="mt-0.5 text-sm text-muted-foreground">Die wichtigsten Beschlüsse je Themenfeld, letzte zwölf Monate.</p>
-      <ul className="scrollbar-none -mx-4 mt-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 @2xl:mx-0 @2xl:grid @2xl:grid-cols-2 @2xl:gap-x-5 @2xl:gap-y-6 @2xl:overflow-visible @2xl:px-0 @5xl:grid-cols-3">
+      <Head of="piles" id="entschieden" sign={<KiStern />} />
+      <ul className={PILES}>
         {piles.map((p, i) => (
-          <li key={p.field} className={cn("w-[min(19rem,82vw)] shrink-0 snap-start @2xl:w-auto", i >= FIRST && !all && "@2xl:hidden")}>
+          <li key={p.field} className={cn(PILE, i >= FIRST && !all && "@2xl:hidden")}>
             <PileCard pile={p} at={i % FIRST} />
           </li>
         ))}

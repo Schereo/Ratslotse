@@ -7393,28 +7393,6 @@ class TrendEvening(TypedDict):
     longest: TrendLongestEvening
 
 
-class TrendsOverview(TypedDict):
-    #: First day of the running half-year.
-    since: str
-    #: Last day of each half-year of the curves (``TrendTopic.counts``).
-    curve_ends: list[str]
-    first_year: int
-    last_year: int
-    rising: list[TrendTopic]
-    falling: list[TrendTopic]
-    suggestions: list[TrendSuggestion]
-    new_words: list[TrendNewWord]
-    votes_since: str
-    votes: int
-    divided: int
-    fields: list[TrendField]
-    contested: list[TrendVote]
-    debates: list[TrendDebate]
-    subjects: list[TrendSubject]
-    evenings: list[TrendEvening]
-    piles: list[TrendPile]
-
-
 class TrendWord(TypedDict):
     word: str
     #: ``None`` when the word belongs to no single field.
@@ -7431,6 +7409,30 @@ class TrendWord(TypedDict):
     forms: list[str]
     #: Day of the latest session with minutes.
     minutes_until: str | None
+
+
+class TrendsOverview(TypedDict):
+    #: First day of the running half-year.
+    since: str
+    #: Last day of each half-year of the curves (``TrendTopic.counts``).
+    curve_ends: list[str]
+    first_year: int
+    last_year: int
+    rising: list[TrendTopic]
+    falling: list[TrendTopic]
+    suggestions: list[TrendSuggestion]
+    #: The history of the first of them: the card then needs no second request.
+    first_word: TrendWord
+    new_words: list[TrendNewWord]
+    votes_since: str
+    votes: int
+    divided: int
+    fields: list[TrendField]
+    contested: list[TrendVote]
+    debates: list[TrendDebate]
+    subjects: list[TrendSubject]
+    evenings: list[TrendEvening]
+    piles: list[TrendPile]
 
 
 class TrendWordItem(TrendItem):

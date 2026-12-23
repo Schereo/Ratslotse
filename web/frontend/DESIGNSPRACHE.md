@@ -497,6 +497,12 @@ iOS-Schrift.
     Wer durch die Zeilen fährt, bleibt also nicht hängen. An Kurve und Bändern
     wandert die Karte mit; dort hält ein Klick (oder Enter) sie fest, mit
     Stecknadel. Ein Finger hält sie sofort, Escape schließt sie überall.
+  - **Vom ersten Moment an die Form der Seite** (Tims Befund 23.12.2026, „das
+    Skeleton sieht nicht mehr aus wie die Seite“): `skeleton.tsx` zeigt jeden
+    Block mit seiner Überschrift, alles Gezählte als graue Fläche in seiner
+    Größe. Überschriften und Raster stehen einmal in `frame.tsx`; wer dort
+    etwas ändert, ändert beides. Kommen die Daten, bleiben Überschriften und
+    weiße Flächen stehen, nur ihr Inhalt blendet ein.
   - **Bühne** (`.hh-tafel` + `.trend-stage`) im Ton des gewählten Themas: je
     Thema eine Kachel mit Zahl, Pfeil und kleiner Kurve (auf dem Handy eine
     Scroll-Zeile), darunter das Thema groß mit Kurve je Halbjahr und den
@@ -1380,6 +1386,13 @@ unten sind der gemeinsame Nenner; die Bausteine dazu stehen in
   wodurch alles zuckt", Tim 03.09.2026). Beim Blättern und Filtern wird die
   alte Liste nur leiser gestellt (`.liste-laedt`); ein Skelett gibt es nur,
   wenn es nichts gibt, was stehen bleiben könnte.
+- **Ein Skelett, nicht mehrere nacheinander.** Beim Öffnen einer Seite lösen
+  sich bis zu vier Ladezustände ab: Anmeldung prüfen (`shell-skeleton.tsx`),
+  Route (`loading.tsx`), Code der Ansicht (`dynamic`), Daten (`useFetch`). Hat
+  jeder sein eigenes Bild, zuckt die Seite dreimal, bevor sie da ist. Auf
+  `/council?tab=analysis` zeigen alle vier dasselbe
+  (`council-placeholder.tsx`, `<AnalysisSkeleton>`). Der erste fordert schon
+  den Code an, die Daten folgen, sobald das Konto feststeht.
 - **Der erste Auftritt bewegt sich nicht.** Eine Markierung, die beim
   Seitenaufruf aus der Ecke hereinfliegt, behauptet einen Weg, den niemand
   gegangen ist. Gefahren wird erst, wenn es einen Vorgängerstand gibt
