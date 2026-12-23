@@ -91,7 +91,7 @@ function abgelegteRunden(runden: Runde[]): Runde[] {
  * Ohne Konto bleiben Vorschläge und Feld Links auf die Fragen-Seite: Die
  * schickt zur Anmeldung und stellt die Frage danach (`fallbackHref`).
  */
-export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, rollen = false, gross = false, fuss, kompakt = false, neben, ablage }: {
+export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, rollen = false, gross = false, tafel = false, fuss, kompakt = false, neben, ablage }: {
   seite: ChatSeite;
   vorschlaege: ChatVorschlag[];
   /** Ohne Konto: wohin eine Frage führt. */
@@ -103,6 +103,9 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
   /** Das Feld zuerst und groß, die Vorschläge als Pillen darunter — so steht
    *  es im Auftakt der Themenseite (Tim, 21.12.2026). */
   gross?: boolean;
+  /** On the tinted surface of `FragTafel`: the white field first, the
+   *  suggestions below it as plain rows — on a phone as one row to scroll. */
+  tafel?: boolean;
   /** Was bei `gross` rechts neben den Pillen steht. */
   fuss?: React.ReactNode;
   /** Just the field in the flow of the page, without a card around it; the
@@ -279,17 +282,25 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
   if (!user) {
     return (
       <>
-        {!gross && <Vorschlaege fragen={vorschlaege} href={fallbackHref} />}
-        <form className={gross ? GROSS_FELD : "flex gap-2 px-4 pb-4"} onSubmit={(e) => {
+        {!gross && !tafel && <Vorschlaege fragen={vorschlaege} href={fallbackHref} />}
+        <form className={gross ? GROSS_FELD : tafel ? TAFEL_FELD : "flex gap-2 px-4 pb-4"} onSubmit={(e) => {
           e.preventDefault();
           const q = frage.trim();
           if (q.length < 4) return;
           chipMerken(q);
           window.location.assign(fallbackHref(q));
         }}>
-          <Feld wert={frage} setzen={setFrage} platzhalter={platzhalter} gross={gross} />
+          <Feld wert={frage} setzen={setFrage} platzhalter={platzhalter} gross={gross} tafel={tafel} />
           <Senden gross={gross} />
         </form>
+        {tafel && (
+          <TafelFragen>
+            {vorschlaege.map(vorschlag).map((v) => (
+              <Link key={v.frage} href={fallbackHref(v.frage)} prefetch={false} onClick={() => chipMerken(v.frage)}
+                className={TAFEL_FRAGE}>{v.label} <TafelPfeil /></Link>
+            ))}
+          </TafelFragen>
+        )}
         {gross && (
           <Pillen fuss={fuss}>
             {vorschlaege.map(vorschlag).map((v) => (
@@ -320,13 +331,16 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
               onWheel: () => { folgen.current = false; }, onTouchMove: () => { folgen.current = false; },
               onKeyDown: () => { folgen.current = false; }, onPointerDown: () => { folgen.current = false; } }
           : { "aria-live": "polite" as const })}
-          className={cn(gross ? GROSS_RAND : "space-y-4 px-4 pt-4", rollen
-            && "max-h-[min(32rem,65svh)] overflow-y-auto overscroll-contain [scrollbar-color:hsl(var(--border))_transparent] [scrollbar-width:thin] border-b border-border pb-0 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
+          className={cn(gross ? GROSS_RAND : "space-y-4 px-4 pt-4", tafel && "mb-3 border-t border-border bg-card",
+            // Beside the documents the box may use the height of the window,
+            // less its own head, field and follow-up questions.
+            rollen && (tafel ? "max-h-[min(32rem,60svh)] breit:max-h-[max(18rem,calc(100svh-23rem))]" : "max-h-[min(32rem,65svh)]"),
+            rollen && "overflow-y-auto overscroll-contain [scrollbar-color:hsl(var(--border))_transparent] [scrollbar-width:thin] border-b border-border pb-0 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
             kompakt && "mb-3 rounded-2xl border bg-card shadow-sm")}>
           {runden.map((r, i) => (
             <div key={r.key} ref={i === runden.length - 1 ? letzteRef : undefined}
               className={cn(gross && (i === runden.length - 1 ? "pb-4" : "pb-8"), gross && i > 0 && "border-t border-border pt-6")}>
-              <RundeAnsicht r={r} gross={gross} stern={rollen} woanders={fallbackHref}
+              <RundeAnsicht r={r} gross={gross} stern={rollen && !tafel} woanders={fallbackHref}
                 nochmal={() => { setRunden((rs) => rs.filter((x) => x.key !== r.key)); void fragen(r.question, false); }} />
             </div>
           ))}
@@ -339,7 +353,7 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
         </div>
       )}
       {wartend && (einstellung === null || einstellung === undefined) && (
-        <div className={gross ? GROSS_RAND : kompakt ? "mb-3" : "px-4 pt-4"}>
+        <div className={gross ? GROSS_RAND : kompakt ? "mb-3" : tafel ? "px-4 pb-3" : "px-4 pt-4"}>
           <GespraecheEinwilligung kompakt onEntschieden={(merken) => {
             setEinstellung(merken ? 1 : 0);
             const w = wartend;
@@ -348,7 +362,7 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
           }} />
         </div>
       )}
-      {!gross && chips.length > 0 && (
+      {!gross && !tafel && chips.length > 0 && (
         <ul className={cn("space-y-2", kompakt ? "mb-3" : "p-4 pb-0")}>
           {chips.map((v) => (
             <li key={v.frage}>
@@ -370,8 +384,8 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
           </button>
         </div>
       )}
-      <form ref={formRef} className={gross ? GROSS_FELD : cn("flex gap-2", !kompakt && "p-4")} onSubmit={(e) => { e.preventDefault(); void fragen(frage, false); }}>
-        <Feld wert={frage} setzen={setFrage} gross={gross} className={kompakt ? "bg-card text-[0.9375rem]" : undefined}
+      <form ref={formRef} className={gross ? GROSS_FELD : tafel ? TAFEL_FELD : cn("flex gap-2", !kompakt && "p-4")} onSubmit={(e) => { e.preventDefault(); void fragen(frage, false); }}>
+        <Feld wert={frage} setzen={setFrage} gross={gross} tafel={tafel} className={kompakt ? "bg-card text-[0.9375rem]" : undefined}
           platzhalter={bezug ? `Deine Frage zu ${bezug.page ? `Seite ${bezug.page}` : "dieser Unterlage"} …`
             : runden.length ? "Nachfragen …" : platzhalter} />
         {laedt ? (
@@ -379,9 +393,17 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
             className={cn("inline-flex flex-none items-center justify-center rounded-xl border border-border text-foreground hover:bg-accent", gross ? "h-[2.625rem] w-[2.625rem] ab-tablet:h-[2.875rem] ab-tablet:w-[2.875rem]" : "h-11 w-11")}>
             <Square className="h-4 w-4" aria-hidden />
           </button>
-        ) : <Senden gross={gross} disabled={!gross && frage.trim().length < 4} />}
+        ) : <Senden gross={gross} disabled={!gross && !tafel && frage.trim().length < 4} />}
         {neben}
       </form>
+      {tafel && (
+        <TafelFragen>
+          {chips.map((v) => (
+            <button key={v.frage} type="button" onClick={() => void fragen(v.frage, true)} disabled={laedt}
+              className={cn(TAFEL_FRAGE, "disabled:opacity-60")}>{v.label} <TafelPfeil /></button>
+          ))}
+        </TafelFragen>
+      )}
       {gross && (
         <Pillen fuss={runden.length === 0 ? fuss : undefined} umbruch={runden.length > 0}>
           {chips.map((v) => (
@@ -395,7 +417,7 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
           {weiterlesen}
           {fuss}
         </div>
-      ) : weiterlesen && <p className={cn(!kompakt && "-mt-2 px-4 pb-3")}>{weiterlesen}</p>}
+      ) : weiterlesen && <p className={cn(!kompakt && "-mt-2 px-4 pb-3", tafel && "mt-0")}>{weiterlesen}</p>}
     </>
   );
 
@@ -454,6 +476,9 @@ function RundeAnsicht({ r, gross, stern, nochmal, woanders }: {
       render: () => <AnlagenBlock attachments={attachments} buchstaben={buchstaben} ankerPrefix={anker} /> });
   }
   if (press.length > 0) belege.push({ key: "press", hint: `${press.length} · extern`, render: () => <PresseBlock press_releases={press} /> });
+  // The list begins with what the answer rests on: at an agenda item that is
+  // mostly its own template or motion, not the decisions found beside it.
+  if (zitierte.length === 0 && buchstaben.size > 0) belege.sort((a, b) => Number(b.key === "attachments") - Number(a.key === "attachments"));
   const mitBelegen = belege.length > 0 && Boolean(r.answer) && !r.schritt && !schreibt && !r.anderesThema && !r.fehler;
   // With room the evidence stands beside the text in a form of its own
   // (`BelegeSpalte`), below it stays folded, else every answer looks twice as
@@ -571,6 +596,53 @@ const STERN_AM_ENDE = (
 const GROSS_RAND = "px-3.5 pt-3.5 ab-tablet:px-6 ab-tablet:pt-6";
 const PILLE = "inline-flex min-h-9 items-center whitespace-nowrap rounded-full bg-primary/[0.09] px-4 text-sm font-medium text-primary transition-colors hover:bg-primary/[0.16]";
 
+/** The field on the tinted surface: white, with the send button inside it in
+ *  full colour. 16 px type, or Safari on the iPhone zooms into the page. */
+const TAFEL_FELD = "mx-4 mb-3 flex h-[3.375rem] items-center gap-1 rounded-2xl border-[1.5px] border-primary/45 bg-card pl-3.5 pr-1.5 shadow-sm transition-shadow focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/40";
+const TAFEL_FRAGE = "flex w-max max-w-[17rem] flex-none items-center gap-3 rounded-2xl bg-primary/[0.1] px-3.5 py-2 text-left text-sm font-medium leading-snug text-primary transition-colors hover:bg-primary/[0.16]"
+  + " breit:min-h-11 breit:w-full breit:max-w-none breit:justify-between breit:rounded-lg breit:bg-transparent breit:px-2 breit:font-normal breit:text-foreground breit:hover:bg-primary/[0.08]";
+
+/** The suggestions on the tinted surface: one row to scroll on a phone, so
+ *  that the content of the page follows soon; rows between hairlines in the
+ *  column beside it. */
+function TafelFragen({ children }: { children: React.ReactNode[] }) {
+  if (children.length === 0) return null;
+  return (
+    <ScrollZeile className="flex gap-2 px-4 pb-4 breit:block breit:px-2 breit:pb-2 breit:[&>*+*]:relative breit:[&>*+*]:before:absolute breit:[&>*+*]:before:inset-x-2 breit:[&>*+*]:before:top-0 breit:[&>*+*]:before:h-px breit:[&>*+*]:before:bg-border">
+      {children}
+    </ScrollZeile>
+  );
+}
+
+function TafelPfeil() {
+  return <ArrowRight className="hidden h-4 w-4 flex-none text-primary breit:block" aria-hidden />;
+}
+
+/** „Frag den Rat“ as a surface of its own beside the content (Tim, 23.12.2026:
+ *  the core of the whole thing, and it did not stand out). As a white card
+ *  with a small headline it looked like every other card of the page; the
+ *  field came last, below four framed suggestions. `id` names the headline. */
+export function FragTafel({ id, zu, hinweis, className, ...chat }: {
+  id: string;
+  /** What the question is about, under the headline: „zu Ö 6.1 und seinen 5 Unterlagen“. */
+  zu: string;
+  /** Behind the AI star of the headline. */
+  hinweis: string;
+  className?: string;
+} & Pick<Parameters<typeof FragDenRatChat>[0], "seite" | "vorschlaege" | "fallbackHref" | "platzhalter" | "ablage">) {
+  return (
+    <section aria-labelledby={id} className={cn("hh-seitenbuehne min-w-0 overflow-clip rounded-[20px]", className)}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 px-4 pb-3 pt-3.5 breit:block breit:pt-4">
+        <h2 id={id} className="font-display text-xl font-bold tracking-tight text-foreground breit:text-[1.375rem]">
+          Frag den Rat <KiStern className="ml-0.5" text={hinweis} />
+        </h2>
+        <p className="text-sm text-muted-foreground">{zu}</p>
+      </div>
+      <FragDenRatChat {...chat} tafel rollen />
+    </section>
+  );
+}
+
 /** Vorschläge als Pillen: auf dem Handy eine Zeile, die zur Seite rollt, mit
  *  Platz nebeneinander. `umbruch`: Nachfragen aus der Antwort sind ganze
  *  Sätze, sie brechen um. */
@@ -600,15 +672,15 @@ function Vorschlaege({ fragen, href }: { fragen: ChatVorschlag[]; href: (q: stri
   );
 }
 
-function Feld({ wert, setzen, platzhalter, gross = false, className }: {
-  wert: string; setzen: (s: string) => void; platzhalter: string; gross?: boolean; className?: string;
+function Feld({ wert, setzen, platzhalter, gross = false, tafel = false, className }: {
+  wert: string; setzen: (s: string) => void; platzhalter: string; gross?: boolean; tafel?: boolean; className?: string;
 }) {
   return (
     <>
       <label className="sr-only" htmlFor="seiten-frage">{platzhalter}</label>
       <input id="seiten-frage" value={wert} onChange={(e) => setzen(e.target.value)} placeholder={platzhalter}
-        className={gross
-          ? "h-full min-w-0 flex-1 text-ellipsis bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:outline-none ab-tablet:text-lg"
+        className={gross || tafel
+          ? cn("h-full min-w-0 flex-1 text-ellipsis bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:outline-none", gross && "ab-tablet:text-lg")
           : cn("min-h-11 min-w-0 flex-1 rounded-xl border border-input bg-background px-3 text-sm", className)} />
     </>
   );

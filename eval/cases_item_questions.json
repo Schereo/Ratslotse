@@ -1,0 +1,1113 @@
+{
+ "about": "Questions typed on the page of one agenda item, with the facts a good answer must contain (verbatim quotes from the item's own documents). Read by eval/run_item_questions.py. holdout: answers are not read while tuning.",
+ "cases": [
+  {
+   "id": "4715-6.1-1",
+   "ksinr": 4715,
+   "item_number": "Ö 6.1",
+   "question": "Warum 15 und nicht 10?",
+   "kind": "why",
+   "facts": [
+    {
+     "fact": "Der Ausschuss hatte schon in der Vergangenheit 15 stimmberechtigte Mitglieder, und das hat sich laut Verwaltung bewährt.",
+     "quote": "In der Vergangenheit war der Jugendhilfeausschuss mit 15 stimmberechtigten Mitgliedern besetzt. Dies hat sich bewährt.",
+     "document_id": 315441
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4715-6.1-2",
+   "ksinr": 4715,
+   "item_number": "Ö 6.1",
+   "question": "Wie viele Plätze kriegen die Grünen da?",
+   "kind": "number",
+   "facts": [
+    {
+     "fact": "Im Block der Ratsmitglieder und erfahrenen Personen entfallen auf die Grünen 2 Ratsmitglieder und 1 in der Jugendhilfe erfahrene Person.",
+     "quote": "Bündnis 90/ Die Grünen 2 Ratsmitglieder und 1 in der Jugendhilfe erfahrene Person",
+     "document_id": 315441
+    },
+    {
+     "fact": "Zusätzlich haben die Grünen das Vorschlagsrecht für 2 stimmberechtigte Sitze aus den Vorschlägen der freien Träger.",
+     "quote": "Bündnis 90/ Die Grünen 2 stimmberechtigte Mitglieder",
+     "document_id": 315441
+    }
+   ],
+   "note": "Zusammen 5 der 15 stimmberechtigten Sitze.",
+   "holdout": false
+  },
+  {
+   "id": "4715-6.1-3",
+   "ksinr": 4715,
+   "item_number": "Ö 6.1",
+   "question": "Stehen die Vertretungen schon alle fest?",
+   "kind": "attachment",
+   "facts": [
+    {
+     "fact": "Nein. Bei den drei erfahrenen Personen und den meisten Sitzen der freien Träger ist die Stellvertretung noch nicht benannt (N. N.).",
+     "quote": "Stellvertretung: N. N.",
+     "document_id": 317815
+    }
+   ],
+   "note": "Für die sechs Sitze der Ratsmitglieder sind Stellvertretungen eingetragen; bei den freien Trägern nur für einen der sechs Sitze.",
+   "holdout": false
+  },
+  {
+   "id": "4715-6.1-4",
+   "ksinr": 4715,
+   "item_number": "Ö 6.1",
+   "question": "Ist das Jugendparlament da auch schon dabei?",
+   "kind": "attachment",
+   "facts": [
+    {
+     "fact": "Das Jugendparlament hat einen beratenden Sitz, der aber noch nicht besetzt ist.",
+     "quote": "Mitglied des Jugendparlamentes der Stadt Oldenburg, § 4 Nr. 11 der Satzung",
+     "document_id": 315465
+    },
+    {
+     "fact": "Grund: Das Jugendparlament konstituiert sich noch.",
+     "quote": "Hinweis: Das Jugendparlament ist noch in der Konstituierungsphase",
+     "document_id": 315465
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4715-15.3-1",
+   "ksinr": 4715,
+   "item_number": "Ö 15.3",
+   "question": "Wie hoch ist die Quote denn jetzt?",
+   "kind": "number",
+   "facts": [
+    {
+     "fact": "50 % preiswerter Wohnraum auf städtischen Flächen und 30 % bei neuem Planungsrecht auf privaten Grundstücken ab fünf Wohneinheiten.",
+     "quote": "mit ihren Quotenregelungen (50 % auf städtischen Flächen sowie 30% bei neuem Planungsrecht auf privaten Grundstücken ab fünf Wohneinheiten)",
+     "document_id": 317623
+    }
+   ],
+   "holdout": true
+  },
+  {
+   "id": "4715-15.3-2",
+   "ksinr": 4715,
+   "item_number": "Ö 15.3",
+   "question": "Was läuft denn an der jetzigen Regel falsch?",
+   "kind": "why",
+   "facts": [
+    {
+     "fact": "Die Quote zählt nur Wohneinheiten; laut Volt bauen Vorhabenträger die geförderten Wohnungen deshalb oft sehr klein (vor allem 1 bis 2 Zimmer), sodass größere bezahlbare Familienwohnungen kaum entstehen.",
+     "quote": "planen Vorhabenträger die geförderten Wohneinheiten häufig mit minimalen Wohnflächen (vorwiegend 1- und 2Zimmer-Apartments).",
+     "document_id": 317623
+    }
+   ],
+   "holdout": true
+  },
+  {
+   "id": "4715-15.3-3",
+   "ksinr": 4715,
+   "item_number": "Ö 15.3",
+   "question": "Macht das schon irgendeine andere Stadt so?",
+   "kind": "attachment",
+   "facts": [
+    {
+     "fact": "Ja, laut Antrag etwa Düsseldorf, dessen Baulandmodell die Quote auch an die geplante Wohnfläche koppelt (ebenso München und Hamburg).",
+     "quote": "Das Düsseldorfer Baulandmodell koppelt die Quotierung nicht mehr nur an die Wohneinheiten, sondern explizit an die geplante Wohnfläche",
+     "document_id": 317623
+    }
+   ],
+   "holdout": true
+  },
+  {
+   "id": "4715-15.3-4",
+   "ksinr": 4715,
+   "item_number": "Ö 15.3",
+   "question": "Bis wann soll das geprüft sein?",
+   "kind": "who_when",
+   "facts": [
+    {
+     "fact": "Die Verwaltung soll bis zum 19.03.2027 prüfen.",
+     "quote": "soll die Verwaltung bis zum 19.03.2027 prüfen, wie eine rechtssichere Umstellung auf eine Wohnflächenquote",
+     "document_id": 317623
+    }
+   ],
+   "note": "Es ist ein Beschlussantrag der Volt-Fraktion; die Antwort sollte die Frist nicht als beschlossen darstellen.",
+   "holdout": true
+  },
+  {
+   "id": "4715-15.4-1",
+   "ksinr": 4715,
+   "item_number": "Ö 15.4",
+   "question": "Darf man dann tagsüber wieder 50 fahren?",
+   "kind": "consequence",
+   "facts": [
+    {
+     "fact": "In der Nacht-Variante gilt von 22 bis 6 Uhr Tempo 30 und tagsüber wieder Tempo 50, sofern keine anderen Gründe (z. B. Schulen, Altenheime) ein niedrigeres Tempo verlangen.",
+     "quote": "von 22 bis 6 Uhr Tempo 30. Tagsüber gilt dort wieder Tempo 50, soweit keine anderen Gründe eine niedrigere Höchstgeschwindigkeit erfordern",
+     "document_id": 317632
+    }
+   ],
+   "note": "Gut ist der Hinweis, dass es nur ein Prüfauftrag ist und in der zweiten Variante ganztägig Tempo 40 gälte.",
+   "holdout": false
+  },
+  {
+   "id": "4715-15.4-2",
+   "ksinr": 4715,
+   "item_number": "Ö 15.4",
+   "question": "Warum will er das ändern?",
+   "kind": "why",
+   "facts": [
+    {
+     "fact": "Die zeitlich begrenzten Tempo-30-Abschnitte führen dazu, dass die erlaubte Geschwindigkeit auf manchen Hauptstraßen innerhalb kurzer Strecken wechselt.",
+     "quote": "Dadurch wechseln die zulässigen Geschwindigkeiten auf manchen Hauptverkehrsstraßen innerhalb kurzer Strecken.",
+     "document_id": 317632
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4715-15.4-3",
+   "ksinr": 4715,
+   "item_number": "Ö 15.4",
+   "question": "Wird dabei auch an die Busse gedacht?",
+   "kind": "attachment",
+   "facts": [
+    {
+     "fact": "Ja. Für beide Varianten sollen die Auswirkungen auf den Busverkehr dargestellt werden, neben Lärmschutz, Verkehrssicherheit und Verkehrsfluss.",
+     "quote": "die voraussichtlichen Auswirkungen auf Lärmschutz, Verkehrssicherheit, Verkehrsfluss und Busverkehr darstellen.",
+     "document_id": 317632
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4715-15.4-4",
+   "ksinr": 4715,
+   "item_number": "Ö 15.4",
+   "question": "Welche Straßen wären das konkret?",
+   "kind": "not_in_documents",
+   "facts": [],
+   "note": "Der Antrag nennt keine Straßen. Eine ehrliche Antwort sagt, dass nur von geeigneten Hauptverkehrsstraßen die Rede ist und die Verwaltung die in Betracht kommenden Strecken erst darstellen soll.",
+   "holdout": false
+  },
+  {
+   "id": "4715-15.6-1",
+   "ksinr": 4715,
+   "item_number": "Ö 15.6",
+   "question": "Mit wie viel steckt die Stadt da eigentlich drin, wenn was schiefgeht?",
+   "kind": "number",
+   "facts": [
+    {
+     "fact": "Das Haftungsvolumen der Stadt lag am 30.09.2026 bei 201,2 Mio. Euro, 144,5 Mio. Euro mehr als 2021.",
+     "quote": "Das Haftungsvolumen der Stadt lag am 30.09.2026 bei 201,2 Mio. Euro, 144,5 Mio. Euro mehr als 2021.",
+     "document_id": 317906
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4715-15.6-2",
+   "ksinr": 4715,
+   "item_number": "Ö 15.6",
+   "question": "Hat so was anderswo schon mal wieder die Kurve gekriegt?",
+   "kind": "attachment",
+   "facts": [
+    {
+     "fact": "Laut Antrag hat sich das Klinikum Darmstadt von rund 18 Mio. Euro Defizit (bis 2017) wieder in die schwarzen Zahlen gearbeitet.",
+     "quote": "Das Klinikum Darmstadt hat sich von einem Defizit von rund 18 Mio. Euro bis 2017 erstmals wieder in die schwarzen Zahlen gearbeitet",
+     "document_id": 317906
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4715-15.6-3",
+   "ksinr": 4715,
+   "item_number": "Ö 15.6",
+   "question": "Es gab doch schon Antworten an die FDP, wozu das Ganze noch mal?",
+   "kind": "why",
+   "facts": [
+    {
+     "fact": "Die Antworten haben Finanzlage und Haftung geklärt, offen sind aber die Ursachen im Betrieb (Personal, Kosten, Erlöse je Abteilung), die Umsetzung der Gutachten und die Alternativen.",
+     "quote": "Offen bleiben die Ursachen im Betrieb: Personal, Kosten und Erlöse der einzelnen Abteilungen, die Umsetzung der drei Gutachten seit 2018",
+     "document_id": 317906
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4715-15.6-4",
+   "ksinr": 4715,
+   "item_number": "Ö 15.6",
+   "question": "Und was kostet der externe Gutachter?",
+   "kind": "not_in_documents",
+   "facts": [],
+   "note": "Ein Betrag steht nicht im Antrag. Ehrlich wäre: Die Kosten sind nicht beziffert; die Verwaltung soll sie dem Ausschuss vorab nennen.",
+   "holdout": false
+  },
+  {
+   "id": "4715-12.1-1",
+   "ksinr": 4715,
+   "item_number": "Ö 12.1",
+   "question": "Warum wird das Parken denn teurer?",
+   "kind": "why",
+   "facts": [
+    {
+     "fact": "Wegen einer Änderung des Umsatzsteuergesetzes werden bestimmte öffentliche Parkplätze künftig umsatzsteuerpflichtig.",
+     "quote": "Anlass ist die Änderung des Umsatzsteuergesetzes, nach der bestimmte öffentliche Parkplätze künftig umsatzsteuerpflichtig sind.",
+     "document_id": 316877
+    },
+    {
+     "fact": "Die Gebührenerhöhung soll den dadurch entstehenden Fehlbetrag ausgleichen.",
+     "quote": "Dieser künftige Fehlbetrag soll durch eine Erhöhung der Parkgebühren ausgeglichen werden.",
+     "document_id": 316877
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4715-12.1-2",
+   "ksinr": 4715,
+   "item_number": "Ö 12.1",
+   "question": "Gibt's dazu auch einen Gegenvorschlag?",
+   "kind": "attachment",
+   "facts": [
+    {
+     "fact": "Die FDP-Fraktion beantragt für Zone I 0,75 Euro statt 0,80 Euro je angefangene Viertelstunde.",
+     "quote": "In Nummer 1 (Zone I) wird „0,80 Euro“ durch „0,75 Euro“ ersetzt.",
+     "document_id": 317948
+    },
+    {
+     "fact": "Für die Zonen II und III beantragt sie 0,45 Euro statt 0,50 Euro.",
+     "quote": "In den Nummern 2 und 3 (Zonen II und III) wird jeweils „0,50 Euro“ durch „0,45 Euro“ ersetzt.",
+     "document_id": 317948
+    },
+    {
+     "fact": "Begründung: Mit zehn Cent Aufschlag könnte die Stadt mehr einnehmen, als zum Ausgleich der Umsatzsteuer nötig ist.",
+     "quote": "Bei unveränderter Nutzung könnte die Stadt damit mehr einnehmen, als sie zum Ausgleich der Umsatzsteuer benötigt.",
+     "document_id": 317948
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4715-12.1-3",
+   "ksinr": 4715,
+   "item_number": "Ö 12.1",
+   "question": "Wie viele Stellplätze sind davon überhaupt steuerpflichtig?",
+   "kind": "attachment",
+   "facts": [
+    {
+     "fact": "1.096 Stellplätze auf selbstständigen Parkflächen sind umsatzsteuerpflichtig, die 2.444 straßenbegleitenden nicht.",
+     "quote": "Anzahl Stellplätze: 1.096 2.444 umsatzsteuerpflichtig ja nein",
+     "document_id": 316877
+    }
+   ],
+   "note": "Die Zahl steht nur tief in der Vorlage (Tabelle), nicht in den Dossier-Sätzen.",
+   "holdout": false
+  },
+  {
+   "id": "4715-12.1-4",
+   "ksinr": 4715,
+   "item_number": "Ö 12.1",
+   "question": "Ab wann gilt das?",
+   "kind": "who_when",
+   "facts": [
+    {
+     "fact": "Die neue Verordnung soll zum 1. Februar 2027 in Kraft treten.",
+     "quote": "Die Verordnung soll daher zum 01. Februar 2027 in Kraft treten.",
+     "document_id": 316877
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4715-14.3-1",
+   "ksinr": 4715,
+   "item_number": "Ö 14.3",
+   "question": "Warum geht das in der Gaußstraße nicht?",
+   "kind": "why",
+   "facts": [
+    {
+     "fact": "Obdachlose dort zusätzlich unterzubringen wäre nur mit einer Ausnahmegenehmigung des Innenministeriums rechtlich möglich.",
+     "quote": "Eine zusätzliche Unterbringung obdachloser Personen wäre daher nur im Wege einer Ausnahmegenehmigung durch das MI rechtlich möglich.",
+     "document_id": 317663
+    },
+    {
+     "fact": "Es würde die Kapazitäten für die Unterbringung von Geflüchteten deutlich einschränken.",
+     "quote": "Damit wäre allerdings eine deutliche Einschränkung der für eine bedarfsgerechte Unterbringung von Geflüchteten erforderlichen Kapazitäten verbunden.",
+     "document_id": 317663
+    }
+   ],
+   "holdout": true
+  },
+  {
+   "id": "4715-14.3-2",
+   "ksinr": 4715,
+   "item_number": "Ö 14.3",
+   "question": "Im Antrag hieß es doch, es gäbe nur 8 Plätze für Frauen. Stimmt das?",
+   "kind": "attachment",
+   "facts": [
+    {
+     "fact": "Der Antrag der Gruppe Zukunft Oldenburg nennt 44 Schlafplätze für obdachlose Einzelpersonen, davon 8 für Frauen.",
+     "quote": "Für obdachlose Einzelpersonen stehen in Oldenburg 44 Schlafplätze zur Verfügung, davon 36 für Männer und 8 für Frauen.",
+     "document_id": 317706
+    },
+    {
+     "fact": "Laut Verwaltungsbericht können in der Unterkunft am Sandweg bis zu 30 Schlafplätze für Frauen bereitgestellt werden.",
+     "quote": "In der Obdachlosenunterkunft am Sandweg gibt es bis zu 102 Schlafplätze, von denen (bei Bedarf) 72 für Männer und 30 für Frauen bereitgestellt werden können.",
+     "document_id": 317663
+    }
+   ],
+   "note": "Die Antwort sollte beide Angaben nebeneinanderstellen: die Zahl aus dem Antrag (Anlage) und die der Verwaltung.",
+   "holdout": true
+  },
+  {
+   "id": "4715-14.3-3",
+   "ksinr": 4715,
+   "item_number": "Ö 14.3",
+   "question": "Wer ist denn künftig dafür zuständig?",
+   "kind": "who_when",
+   "facts": [
+    {
+     "fact": "Die Zuständigkeit soll vom Bürger- und Ordnungsamt zum Amt für Teilhabe und Soziales wechseln.",
+     "quote": "ein Wechsel der Zuständigkeit vom Bürger- und Ordnungsamt zum Amt für Teilhabe und Soziales sachgerecht ist.",
+     "document_id": 317663
+    },
+    {
+     "fact": "Der Wechsel soll zum 01.07.2027 umgesetzt werden.",
+     "quote": "Die notwendige Übertragung zwischen den beiden beteiligten Ämtern wird derzeit vorbereitet und soll zum 01.07.2027 umgesetzt werden.",
+     "document_id": 317663
+    }
+   ],
+   "holdout": true
+  },
+  {
+   "id": "4715-14.3-4",
+   "ksinr": 4715,
+   "item_number": "Ö 14.3",
+   "question": "Welche Alternativen wurden geprüft?",
+   "kind": "attachment",
+   "facts": [
+    {
+     "fact": "Eine mobile Messehalle wurde geprüft, ist für den Winter 2026/2027 aber nicht umsetzbar.",
+     "quote": "Für diesen Winter 2026/2027 ist die Aufstellung einer mobilen Messehalle als Winterquartier für Obdachlose nicht umsetzbar.",
+     "document_id": 317663
+    },
+    {
+     "fact": "Die Anmietung weiterer Objekte wie Einfamilienhäuser kommt in Betracht.",
+     "quote": "Zur Deckung des Bedarfs kommt die Anmietung weiterer Objekte, z. B. Einfamilienhäuser, in Betracht.",
+     "document_id": 317663
+    },
+    {
+     "fact": "Für Einzelfälle gibt es die Unterbringung in Jugendherberge, Pensionen und Hotels.",
+     "quote": "besteht darüber hinaus auch die Möglichkeit der Unterbringung in der Jugendherberge, in Pensionen und Hotels.",
+     "document_id": 317663
+    }
+   ],
+   "note": "Antwort steht tief im Berichtstext.",
+   "holdout": true
+  },
+  {
+   "id": "4715-11.1-1",
+   "ksinr": 4715,
+   "item_number": "Ö 11.1",
+   "question": "Was müssen die Vereine dann pro Bahn selbst zahlen?",
+   "kind": "consequence",
+   "facts": [
+    {
+     "fact": "Künftig 4,00 Euro je Bahnstunde für die 25-m-Bahn und 6,00 Euro für die 50-m-Bahn.",
+     "quote": "Die Vereine sollen künftig einen Eigenanteil für eine 25 m-Bahn in Höhe von 4,00 Euro pro Bahnstunde und für eine 50 m-Bahn in Höhe von 6,00 Euro pro Bahnstunde tragen.",
+     "document_id": 316854
+    },
+    {
+     "fact": "Bisher sind es 1,00 Euro beziehungsweise 1,50 Euro.",
+     "quote": "Der von den Sportvereinen zu tragende Eigenanteil beträgt damit gegenwärtig 1,00 Euro beziehungsweise 1,50 Euro je Bahnstunde.",
+     "document_id": 316854
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4715-11.1-2",
+   "ksinr": 4715,
+   "item_number": "Ö 11.1",
+   "question": "Und was kostet künftig das Lehrschwimmbecken im OLantis?",
+   "kind": "attachment",
+   "facts": [
+    {
+     "fact": "Der Bruttopreis je Stunde für das Lehrschwimmbecken im OLantis steigt von 48,15 Euro auf 75,00 Euro.",
+     "quote": "OLantis Huntebad - Lehrschwimmbecken 45,00 € 48,15 € 69,75 € 75,00 €",
+     "document_id": 316628
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4715-11.1-3",
+   "ksinr": 4715,
+   "item_number": "Ö 11.1",
+   "question": "Wieso gilt das für die Vereine erst später?",
+   "kind": "why",
+   "facts": [
+    {
+     "fact": "Die Vereine brauchen für eine Anpassung der Mitgliedsbeiträge einen Beschluss der Mitgliederversammlung, der bis zum 01.02.2027 nicht machbar erscheint.",
+     "quote": "Da die Vereine für einen entsprechenden Beschluss eine Mitgliederversammlung durchführen müssen und dies bis zum 01.02.2027 nicht umsetzbar erscheint,",
+     "document_id": 316854
+    },
+    {
+     "fact": "Deshalb bleibt der Eigenanteil drei Monate lang (bis 30.04.2027) auf dem bisherigen Niveau.",
+     "quote": "soll der Eigenanteil der Vereine für einen dreimonatigen Übergangszeitraum auf dem bisherigen Niveau verbleiben.",
+     "document_id": 316854
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4715-11.1-4",
+   "ksinr": 4715,
+   "item_number": "Ö 11.1",
+   "question": "Wird dadurch auch mein Eintritt ins Schwimmbad teurer?",
+   "kind": "not_in_documents",
+   "facts": [],
+   "note": "Eine ehrliche Antwort sagt: Zu Eintrittspreisen für Badegäste habe ich in den Unterlagen nichts gefunden. Es geht um die Entgelte für angemietete Bahnen und Becken für Schulen und Vereine und um die Zuschüsse der Stadt dazu.",
+   "holdout": false
+  },
+  {
+   "id": "4715-8.8-1",
+   "ksinr": 4715,
+   "item_number": "Ö 8.8",
+   "question": "Wie hoch ist das Minus und wer zahlt das?",
+   "kind": "number",
+   "facts": [
+    {
+     "fact": "Für 2027 ist ein Fehlbetrag von 991.500 Euro geplant, den die Stadt Oldenburg im Rahmen eines Verlustausgleichs trägt.",
+     "quote": "Die anliegende Erfolgsrechnung weist für 2027 einen Fehlbetrag in Höhe von 991.500 Euro aus, der von der Stadt Oldenburg im Rahmen eines Verlustausgleiches finanziert werden soll.",
+     "document_id": 316388
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4715-8.8-2",
+   "ksinr": 4715,
+   "item_number": "Ö 8.8",
+   "question": "Warum kostet das jetzt schon so viel, da steht doch noch gar nichts?",
+   "kind": "why",
+   "facts": [
+    {
+     "fact": "Vor der Eröffnung sind vor allem 2027 und 2028 umfangreiche Vorarbeiten nötig (Vermarktung, Partnerschaften, Veranstaltungen).",
+     "quote": "Zur Vorbereitung der Inbetriebnahme des neuen Stadions sind in den Jahren vor der Eröffnung, also insbesondere in 2027 und 2028 umfangreiche Vorarbeiten erforderlich.",
+     "document_id": 316388
+    },
+    {
+     "fact": "2027 werden voraussichtlich noch keine Erträge erzielt.",
+     "quote": "Erträge werden im Wirtschaftsjahr 2027 voraussichtlich noch nicht generiert werden können.",
+     "document_id": 316388
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4715-8.8-3",
+   "ksinr": 4715,
+   "item_number": "Ö 8.8",
+   "question": "Rechnen die bei den Zinsen mit Förderkrediten?",
+   "kind": "attachment",
+   "facts": [
+    {
+     "fact": "Nein, Förderkredite oder vergünstigte Konditionen werden derzeit nicht angenommen.",
+     "quote": "Förderkredite oder vergünstigte Konditionen werden zurzeit nicht angenommen.",
+     "document_id": 316389
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4715-8.8-4",
+   "ksinr": 4715,
+   "item_number": "Ö 8.8",
+   "question": "Wann soll das eigentlich aufmachen?",
+   "kind": "who_when",
+   "facts": [
+    {
+     "fact": "Die Planung nimmt eine Eröffnung unter Volllast im Januar 2029 an; das ist eine reine Planungsannahme.",
+     "quote": "erfolgt die mittelfristige Finanzplanung unter der Prämisse, dass eine Stadioneröffnung unter Volllast im Januar 2029 erfolgt. Dies ist eine reine Planungsannahme.",
+     "document_id": 316389
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4669-14-1",
+   "ksinr": 4669,
+   "item_number": "Ö 14",
+   "question": "Wie viele Wärmepumpen gibt es hier inzwischen?",
+   "kind": "attachment",
+   "facts": [
+    {
+     "fact": "1.669 gemeldete Wärmepumpen (2026, vorläufige Daten bis Oktober 2026); 2025 waren es 1.003.",
+     "quote": "Gemeldete Wärmepumpen2, 3 _1 _1 _1 15 182 485 1.003 1.669",
+     "document_id": 317068
+    }
+   ],
+   "note": "Die Zahl steht nur in Tabelle 5 der Anlage. Spalten 2019 bis 2026, die ersten drei ohne Daten. Meldepflicht erst seit 2024.",
+   "holdout": false
+  },
+  {
+   "id": "4669-14-2",
+   "ksinr": 4669,
+   "item_number": "Ö 14",
+   "question": "Haben wir da wirklich gespart oder war bloß der Winter mild?",
+   "kind": "why",
+   "facts": [
+    {
+     "fact": "Der Rückgang 2024 beruht vor allem auf externen Entwicklungen (Emissionsfaktoren für Strom und Erdgas, warmer Winter), weniger auf tatsächlichen Einsparungen.",
+     "quote": "Die Reduzierung im Jahr 2024 beruht vor allem auf externen Entwicklungen und weniger auf tatsächlichen Einsparungen.",
+     "document_id": 316429
+    },
+    {
+     "fact": "Es gab aber auch echte Einsparungen, z. B. bei privaten Haushalten rund 21 Prozent weniger Emissionen.",
+     "quote": "Andererseits sind auch deutliche Einsparungen in Oldenburg erzielt worden. Beispielsweise verursachten private Haushalten insgesamt etwa 21 Prozent weniger THG-Emissionen,",
+     "document_id": 316429
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4669-14-3",
+   "ksinr": 4669,
+   "item_number": "Ö 14",
+   "question": "Und beim Verkehr?",
+   "kind": "deictic",
+   "facts": [
+    {
+     "fact": "Die Verkehrsemissionen sind fast wieder auf dem Stand von 2019, 2024 nur 1,4 Prozent weniger.",
+     "quote": "Verkehrssektor sind die Emissionen nach vorübergehenden krisenbedingten Tiefs (Covid- 19, Ukraine-Krieg) mittlerweile fast wieder auf den Ausgangswert von 2019 angestiegen (2024: nur 1,4 Prozent weniger THG-Emissionen).",
+     "document_id": 316429
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4669-14-4",
+   "ksinr": 4669,
+   "item_number": "Ö 14",
+   "question": "Was heißt das für die Leute mit Gasheizung?",
+   "kind": "consequence",
+   "facts": [
+    {
+     "fact": "Für das Ziel 2035 müssten von 2026 bis 2035 jährlich etwa 5.500 fossile Heizungen durch klimafreundliche ersetzt werden.",
+     "quote": "Um das Klimaschutzziel 2035 zu erreichen, müssten, zwischen 2026 bis 2035 pro Jahr etwa 5.500 fossile Heizungsanlagen im Bestand gegen klimafreundliche Heizungstechniken ausgetauscht werden.",
+     "document_id": 316429
+    },
+    {
+     "fact": "2025 liefen noch 97,9 Prozent der Heizungen fossil.",
+     "quote": "2025 noch 97,9 Prozent der Heizungsanlagen in Oldenburg fossil betrieben wurden und nur 2,1 Prozent klimafreundlich",
+     "document_id": 316429
+    }
+   ],
+   "note": "Es ist ein Bericht; eine Austauschpflicht für Einzelne folgt daraus nicht und sollte nicht behauptet werden.",
+   "holdout": false
+  },
+  {
+   "id": "4662-8-1",
+   "ksinr": 4662,
+   "item_number": "Ö 8",
+   "question": "Was hat uns Energie und Wasser letztes Jahr gekostet?",
+   "kind": "number",
+   "facts": [
+    {
+     "fact": "2025 rund 5,54 Millionen Euro brutto, etwa 1,2 Millionen Euro mehr als 2024.",
+     "quote": "lagen im Jahr 2025 bei insgesamt 5.538.458 Euro brutto. Im Vergleich zum Jahr 2024, stiegen die Aufwendungen um rund 1.200.000 Euro.",
+     "document_id": 316453
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4662-8-2",
+   "ksinr": 4662,
+   "item_number": "Ö 8",
+   "question": "Warum ist das Heizen auf einmal so viel teurer?",
+   "kind": "why",
+   "facts": [
+    {
+     "fact": "Der Erdgas-Beschaffungspreis für 2025 bis 2028 wurde 2024 neu ausgeschrieben.",
+     "quote": "Der Grund liegt darin, dass im Jahr 2024 der Beschaffungspreis für Erdgas für die Bezugszeit von 2025 bis einschließlich 2028 ausgeschrieben wurde.",
+     "document_id": 316453
+    },
+    {
+     "fact": "Die Gaspreise sind seit 2022 (Ukraine-Krieg) massiv gestiegen.",
+     "quote": "Die Preise an den Gasmärkten sind seit dem Überfall auf die Ukraine im Jahr 2022 massiv gestiegen.",
+     "document_id": 316453
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4662-8-3",
+   "ksinr": 4662,
+   "item_number": "Ö 8",
+   "question": "Wie weit kommen wir mit Solar auf den Dächern bis 2029, reicht das?",
+   "kind": "attachment",
+   "facts": [
+    {
+     "fact": "Die Budgetplanung sieht 2026 bis 2029 einen Ausbau um 1.333 kWp auf 19 Gebäuden vor.",
+     "quote": "Die aktuelle Budgetplanung sieht für 2026–2029 einen Ausbau um 1.333 kWp auf 19 Gebäuden vor.",
+     "document_id": 316453
+    },
+    {
+     "fact": "Für Klimaneutralität bis 2035 wären etwa 29.000 kWp nötig.",
+     "quote": "Erforderliche PV-Leistung: circa 29.000 kWp (bei Umsetzung aller Sanierungsmaßnahmen)",
+     "document_id": 316453
+    },
+    {
+     "fact": "Für eine höhere Ausbaurate sind zusätzliche Personalstellen zwingend nötig.",
+     "quote": "Für eine höhere Ausbaurate und das Erreichen des Klimaneutralitätsziels sind zusätzliche Personalstellen zwingend erforderlich.",
+     "document_id": 316453
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4662-8-4",
+   "ksinr": 4662,
+   "item_number": "Ö 8",
+   "question": "Welche Schule wird als Nächstes saniert?",
+   "kind": "not_in_documents",
+   "facts": [],
+   "note": "Der Bericht nennt keine Reihenfolge und keinen Sanierungsplan mit nächster Schule. Ehrliche Antwort: das steht in den gefundenen Unterlagen nicht; er nennt nur allgemeine Maßnahmen, den Erweiterungsneubau Grundschule Hogenkamp als Modellprojekt (Neubau, keine Sanierung) und laufende Umbauten an einzelnen Standorten.",
+   "holdout": false
+  },
+  {
+   "id": "4655-6-1",
+   "ksinr": 4655,
+   "item_number": "Ö 6",
+   "question": "Was müsste ich dann im Monat zahlen?",
+   "kind": "number",
+   "facts": [
+    {
+     "fact": "Die Verwaltung schlägt 50,60 Euro für das VBN-Monatsticket vor (18 Euro Zuschuss).",
+     "quote": "ein wie in Variante 1 um 18,00€ reduzierter Preis auf einen Ausgabepreis von 50,60€ vorgeschlagen (Variante 2).",
+     "document_id": 316941
+    },
+    {
+     "fact": "Anspruch haben Inhaber des Oldenburg-Passes.",
+     "quote": "Anspruchsberechtigt sind Inhaber:Innen des Oldenburg Passes · Der Oldenburg Pass kann von erwachsenen Bezieher:Innen folgender Leistungen",
+     "document_id": 316941
+    }
+   ],
+   "holdout": true
+  },
+  {
+   "id": "4655-6-2",
+   "ksinr": 4655,
+   "item_number": "Ö 6",
+   "question": "Warum nicht einfach das Deutschlandticket billiger machen?",
+   "kind": "why",
+   "facts": [
+    {
+     "fact": "Vom D-Ticket-Erlös bleiben nur rund 5 Prozent bei der VWG.",
+     "quote": "Beim über die VWG vertriebenen D-Ticket werden ca. 5 Prozent der Verkaufserlöse des regulären Tarifs der VWG zugerechnet.",
+     "document_id": 316941
+    },
+    {
+     "fact": "Beim VBN-Monatsticket bleiben rund 90 Prozent bei der VWG.",
+     "quote": "Oldenburg werden im Rahmen der VBN-Einnahmeaufteilung dagegen ca. 90 Prozent der Erlöse der VWG zugerechnet.",
+     "document_id": 316941
+    },
+    {
+     "fact": "Das D-Ticket gibt es nur als Abo, was die Abwicklung aufwendig macht.",
+     "quote": "Das D-Ticket ist ausschließlich als Abonnement erhältlich, so dass die Antragstellenden voraussichtlich monatlich und fristgerecht bei der VWG die Berechtigung nachweisen müssten",
+     "document_id": 316941
+    }
+   ],
+   "holdout": true
+  },
+  {
+   "id": "4655-6-3",
+   "ksinr": 4655,
+   "item_number": "Ö 6",
+   "question": "Ab wann gibt es das, ist das schon sicher?",
+   "kind": "who_when",
+   "facts": [
+    {
+     "fact": "Vorgesehen bzw. geprüft ist die Einführung zum 01.07.2027.",
+     "quote": "Prüfung der Einführung eines Sozialtickets in Oldenburg zum 01.07.2027 beschlossen.",
+     "document_id": 316941
+    },
+    {
+     "fact": "Sicher ist es nicht: Wegen der Haushaltssicherung ist offen, ob die Kommunalaufsicht zustimmt.",
+     "quote": "Vor dem Hintergrund der bevorstehenden Haushaltssicherung ist offen, ob und unter welchen Bedingungen die Kommunalaufsicht der Aufnahme entsprechender Mittel",
+     "document_id": 316941
+    }
+   ],
+   "note": "Die Vorlage ist ein Bericht, noch kein Einführungsbeschluss.",
+   "holdout": true
+  },
+  {
+   "id": "4655-6-4",
+   "ksinr": 4655,
+   "item_number": "Ö 6",
+   "question": "Kann ich da abends oder am Wochenende jemanden mitnehmen?",
+   "kind": "attachment",
+   "facts": [
+    {
+     "fact": "Beim VBN-Monatsticket: werktags ab 19 Uhr sowie Wochenende, Feiertage, Heiligabend und Silvester ganztägig eine weitere erwachsene Person und bis zu vier Kinder (6 bis 14 Jahre).",
+     "quote": "Montags bis freitags ab 19 Uhr, an Samstagen, Sonn- und Feiertagen sowie an Heiligabend und Silvester ganztägig eine weitere erwachsene Person und bis zu vier Kinder",
+     "document_id": 316941
+    }
+   ],
+   "note": "Gilt für die VBN-Varianten, nicht für das D-Ticket.",
+   "holdout": true
+  },
+  {
+   "id": "4709-13.10-1",
+   "ksinr": 4709,
+   "item_number": "Ö 13.10",
+   "question": "Wie wird eigentlich ausgerechnet, wer welchen Vorsitz bekommt?",
+   "kind": "why",
+   "facts": [
+    {
+     "fact": "Die Vorsitze gehen an Fraktionen und Gruppen nach ihrer Stärke in der Reihenfolge der Höchstzahlen.",
+     "quote": "Gruppen im Verhältnis ihrer Stärke in absteigender Reihenfolge der Höchstzahlen zugeteilt,",
+     "document_id": 315230
+    },
+    {
+     "fact": "Höchstzahlen nach Sainte-Laguë/Schepers: Mitgliederzahl geteilt durch 0,5, 1,5, 2,5 usw.",
+     "quote": "die sich durch Teilung der Mitgliederzahlen der Fraktionen und Gruppen durch 0,5, 1,5, 2,5 usw. (Sainte-Laguë/Schepers) ergeben.",
+     "document_id": 315230
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4709-13.10-2",
+   "ksinr": 4709,
+   "item_number": "Ö 13.10",
+   "question": "Kriegt die AfD auch einen Ausschuss?",
+   "kind": "attachment",
+   "facts": [
+    {
+     "fact": "Ja, die AfD hat laut Zugriffsreihenfolge den fünften Zugriff auf einen Ausschussvorsitz.",
+     "quote": "Die Linke 4 CDU 5 AfD 6 Bündnis 90/Die Grünen 7 SPD",
+     "document_id": 315804
+    }
+   ],
+   "note": "Welchen Ausschuss, steht in den Unterlagen nicht. Die beiden Übersichten unterscheiden sich ab Platz 8, bei Platz 5 nicht.",
+   "holdout": false
+  },
+  {
+   "id": "4709-13.10-3",
+   "ksinr": 4709,
+   "item_number": "Ö 13.10",
+   "question": "Geht das auch anders, wenn die sich einig sind?",
+   "kind": "deictic",
+   "facts": [
+    {
+     "fact": "Ja: Ein abweichendes Verfahren ist möglich, wenn es einstimmig beschlossen wird; sonst gilt die anliegende Reihenfolge.",
+     "quote": "Sofern nicht nach § 71 Abs. 10 NKomVG einstimmig ein abweichendes Verfahren be- schlossen wird, gilt demnach die anliegende Reihenfolge",
+     "document_id": 315230
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4709-13.10-4",
+   "ksinr": 4709,
+   "item_number": "Ö 13.10",
+   "question": "Und wer leitet jetzt den Verkehrsausschuss?",
+   "kind": "not_in_documents",
+   "facts": [],
+   "note": "Die Übersicht führt Vorsitz und Stellvertretung nur als „n.n.“ und ordnet keine Ausschüsse zu. Ehrliche Antwort: Aus den vorliegenden Unterlagen geht nicht hervor, wer welchen Ausschuss leitet; sie zeigen nur die Zugriffsreihenfolge der Fraktionen und Gruppen.",
+   "holdout": false
+  },
+  {
+   "id": "4676-7-1",
+   "ksinr": 4676,
+   "item_number": "Ö 7",
+   "question": "Kriegt das Mädchenhaus für den Mädchentreff das, was es beantragt hat?",
+   "kind": "attachment",
+   "facts": [
+    {
+     "fact": "Für den Mädchentreff sind 145.300 Euro beantragt; im Haushaltsentwurf stehen 135.022 Euro (2026: 116.022 Euro). In der Spalte Änderungsliste (Verwaltung I) stehen zusätzlich 10.278 Euro, genau die Differenz zum Antrag.",
+     "quote": "Kinder- und Jugendarbeit Mädchenhaus Oldenburg - Mädchentreff 116.022 145.300 135.022 10.278",
+     "document_id": 317050
+    }
+   ],
+   "note": "Tabelle 'Zuweisungen und Zuschüsse an Dritte'; Spaltenfolge: Ansatz 2026, Antrag 2027, Haushalt 2027, Änd.-Liste (Verw. I). Es ist ein Entwurf, noch nicht beschlossen.",
+   "holdout": false
+  },
+  {
+   "id": "4676-7-2",
+   "ksinr": 4676,
+   "item_number": "Ö 7",
+   "question": "Gibt's dann mehr Kita-Plätze?",
+   "kind": "consequence",
+   "facts": [
+    {
+     "fact": "Drei neue Gruppen in der Kita Eßkamp und eine weitere in der Kita Bürgerstraße sollen in Betrieb gehen.",
+     "quote": "Demgegenüber stehen zusätzliche Aufwendungen von rund 800.000 Euro für die Inbetriebnahme von drei neuen Gruppen in der Kita Eßkamp sowie einer weiteren Gruppe in der Kita Bürgerstraße.",
+     "document_id": 317050
+    },
+    {
+     "fact": "Außerdem sind vier neue Integrationsgruppen veranschlagt (rund 385.575 Euro, vollständig refinanziert).",
+     "quote": "Ergänzend wurden für vier neue Integrationsgruppen zusätzliche Personal- und Sachaufwendungen in Höhe von rund 385.575 Euro veranschlagt.",
+     "document_id": 317050
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4676-7-3",
+   "ksinr": 4676,
+   "item_number": "Ö 7",
+   "question": "Ab wann gilt das neue Kita-Geld vom Land?",
+   "kind": "who_when",
+   "facts": [
+    {
+     "fact": "Die grundlegende Neuregelung der Landesfinanzhilfe soll ab 1. August 2027 (Kitajahr 2027/2028) gelten.",
+     "quote": "Ab dem 1. August 2027 soll mit Beginn des Kitajahres 2027/2028 eine grundlegende Neuregelung der Landesfinanzhilfe in Kraft treten.",
+     "document_id": 317050
+    },
+    {
+     "fact": "Für 1. Januar bis 31. Juli 2027 ist eine einmalige Sonderzahlung des Landes von 3.669.780 Euro vorgesehen.",
+     "quote": "Für das Kitajahr 2026/2027 ist seitens des Landes eine einmalige Sonderzahlung vorgesehen, die für den Zeitraum vom 1. Januar bis zum 31. Juli 2027 insgesamt 3.669.780 Euro beträgt.",
+     "document_id": 317050
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4676-7-4",
+   "ksinr": 4676,
+   "item_number": "Ö 7",
+   "question": "Warum werden die Erziehungshilfen immer teurer, sind es mehr Fälle?",
+   "kind": "why",
+   "facts": [
+    {
+     "fact": "Die Fallzahlen sind weitgehend konstant, aber die Kosten je Hilfefall steigen.",
+     "quote": "Ungeachtet der weitgehend konstanten Fallzahlen steigen die Kosten je Hilfefall weiterhin an.",
+     "document_id": 317050
+    },
+    {
+     "fact": "Neben Tarifen treiben Leitungs- und Verwaltungskosten, Personalgewinnung sowie Lebensmittel- und Energiepreise die Kosten.",
+     "quote": "Vielmehr führen auch gestiegene Leitungs- und Verwaltungskosten, höhere Aufwendungen für die Personalgewinnung",
+     "document_id": 317050
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4634-9-1",
+   "ksinr": 4634,
+   "item_number": "Ö 9",
+   "question": "Kommt jetzt eigentlich diese Notfall-Hotline für die Pflege?",
+   "kind": "attachment",
+   "facts": [
+    {
+     "fact": "Eine eigene Hotline wurde wegen des Personaleinsatzes (Wochenenden, Abende, Feiertage) betrachtet; verwiesen wird auf bestehende Anlaufstellen wie 112, 116 117 und das Pflegetelefon des SoVD.",
+     "quote": "Mit den Notrufnummern 112 und 116 117 sowie dem Pflegetelefon des SoVD mit Sitz in Brake bestehen bereits Anlaufstellen für unterschiedliche Bedarfslagen.",
+     "document_id": 316178
+    },
+    {
+     "fact": "Stattdessen wurde eine 'Orientierungshilfe für den Pflegenotfall' erarbeitet und veröffentlicht.",
+     "quote": "die AG „Pflegende An­ und Zugehörige“ des Bündnisses Pflege eine „Orientierungshilfe für den Pflegenotfall“ erarbeitet und veröffentlicht.",
+     "document_id": 316178
+    }
+   ],
+   "note": "Die Anlage führt den Stand als 'in Bearbeitung / fortlaufend'; eine eigene städtische Hotline wird nicht angekündigt.",
+   "holdout": true
+  },
+  {
+   "id": "4634-9-2",
+   "ksinr": 4634,
+   "item_number": "Ö 9",
+   "question": "Was davon wurde noch gar nicht angefangen?",
+   "kind": "deictic",
+   "facts": [
+    {
+     "fact": "Noch nicht begonnen: die Bedarfsermittlung für Hochaltrige (90+).",
+     "quote": "Spezifische Bedarfe der Altersgruppe 90+ ermitteln und Angebote ausbauen. Amt für Teilhabe und Soziales: Fachdienst Pflege, Wohnen und soziale Beratung nicht begonnen",
+     "document_id": 316178
+    },
+    {
+     "fact": "Noch nicht begonnen: Smart Ageing (Forschungsbeispiele auf Übertragbarkeit prüfen).",
+     "quote": "Vorhandene Forschungsergebnisse und Best­Practice­Beispiele aus ganz Deutschland und den Nachbarstaaten sichten und auf Übertragbarkeit auf Oldenburg prüfen; hierfür Forschungsprojekte unter Beteiligung des OFFIS auflegen. Amt für Digitale Transformation nicht begonnen",
+     "document_id": 316178
+    },
+    {
+     "fact": "Noch nicht realisiert: die Plattform für Bedarfsmeldungen und Maßnahmen im Kontext Alter.",
+     "quote": "Bedarfsmeldungen und Maßnahmen im Kontext Alter systematisch zu steuern und auf einer Plattform zu kommunizieren ist angedacht, aber noch nicht realisiert.",
+     "document_id": 316178
+    }
+   ],
+   "note": "Weitere nicht begonnene Punkte: Mentorinnen und Mentoren 65+ für Gründungen, Beispiele für Umbauten und neue Wohnformen.",
+   "holdout": true
+  },
+  {
+   "id": "4634-9-3",
+   "ksinr": 4634,
+   "item_number": "Ö 9",
+   "question": "Und was passiert bei Fußwegen und Barrierefreiheit?",
+   "kind": "attachment",
+   "facts": [
+    {
+     "fact": "Das Teilkonzept 'Fußverkehr und Barrierefreiheit' des Mobilitätsplans 2030 wurde bisher nicht gestartet.",
+     "quote": "Das im Blickpunkt stehende Teilkonzept „Fußverkehr und Barrierefreiheit“ des Mobilitätsplans Oldenburg 2030 wurde bislang noch nicht gestartet.",
+     "document_id": 316178
+    },
+    {
+     "fact": "Ab November 2026 wird der Fachdienst Mobilität verstärkt; dann kann es bearbeitet werden, Vorrang hat aber zunächst das Teilkonzept 'Damm'.",
+     "quote": "November 2026 wird der Fachdienst Mobilität personell verstärkt. Dadurch können künftig sowohl das Teilkonzept „Damm“ (Neuaufteilung des Straßenraums) als auch das Teilkonzept „Fußverkehr und Barrierefreiheit“ bearbeitet werden. Der Schwerpunkt liegt zunächst auf dem Teilkonzept „Damm“.",
+     "document_id": 316178
+    }
+   ],
+   "holdout": true
+  },
+  {
+   "id": "4634-9-4",
+   "ksinr": 4634,
+   "item_number": "Ö 9",
+   "question": "Wie kann ich mich für das Forum anmelden?",
+   "kind": "not_in_documents",
+   "facts": [],
+   "note": "Eine Anmeldung oder Kontaktstelle für das Forum steht nicht in den Unterlagen. Ehrlich wäre: Dazu habe ich nichts gefunden; das Forum soll erstmals 2027 tagen (ohne genannten Termin), Aufgaben und Teilnehmendenkreis sind noch zu klären, angesprochen werden vor allem ältere Menschen und Angehörige, aber auch Jüngere.",
+   "holdout": true
+  },
+  {
+   "id": "4655-16.2-1",
+   "ksinr": 4655,
+   "item_number": "Ö 16.2",
+   "question": "Warum soll da keine Ampel hin?",
+   "kind": "why",
+   "facts": [
+    {
+     "fact": "Beim Ortstermin am 18. August wurden nur sehr wenige querende Schulkinder beobachtet; die nötigen Querungszahlen wurden nicht annähernd erreicht.",
+     "quote": "Bei einem Ortstermin an dieser Stelle am 18. August dieses Jahres wurden nur sehr wenige querende Schulkinder beobachtet. Die notwendigen Querungszahlen wurden nicht annähernd erreicht.",
+     "document_id": 316648
+    }
+   ],
+   "note": "Ergänzend: keine Unfallauffälligkeit und keine Probleme der Leistungsfähigkeit.",
+   "holdout": false
+  },
+  {
+   "id": "4655-16.2-2",
+   "ksinr": 4655,
+   "item_number": "Ö 16.2",
+   "question": "Wie viele müssten da über die Straße, damit was gebaut wird?",
+   "kind": "number",
+   "facts": [
+    {
+     "fact": "Mindestens 25 Schulkinder oder 50 Personen müssen die Fahrbahn regelmäßig queren.",
+     "quote": "Nach dem Erlass des Niedersächsischen Ministeriums müssen an einer Stelle mindestens 25 Schulkinder oder 50 Personen die Fahrbahn regelmäßig queren, damit die Einrichtung einer Querungshilfe möglich ist.",
+     "document_id": 316648
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4655-16.2-3",
+   "ksinr": 4655,
+   "item_number": "Ö 16.2",
+   "question": "Will da noch jemand nachzählen lassen, und bis wann?",
+   "kind": "who_when",
+   "facts": [
+    {
+     "fact": "Die FDP-Fraktion beantragt per Änderungsantrag, nach Abschluss der Bauarbeiten an der Alexanderstraße an mehreren Schultagen Querende und Verkehrsmenge zu erheben.",
+     "quote": "Die Verwaltung wird gebeten, nach Abschluss der Bauarbeiten an der Alexanderstraße am Knotenpunkt Rauhehorst/Brookweg an mehreren Schultagen die querenden Fußgänger und Radfahrer, insbesondere Schulkinder, sowie die Verkehrsmenge zu erheben.",
+     "document_id": 317547
+    },
+    {
+     "fact": "Ist die Erhebung bis Ende des zweiten Quartals 2027 nicht abgeschlossen, soll bis dahin ein Zwischenbericht vorliegen.",
+     "quote": "Ist die Erhebung bis zum Ende des zweiten Quartals 2027 nicht abgeschlossen, legt die Verwaltung bis dahin einen Zwischenbericht vor.",
+     "document_id": 317547
+    }
+   ],
+   "note": "Es ist ein Antrag, kein Beschluss.",
+   "holdout": false
+  },
+  {
+   "id": "4655-16.2-4",
+   "ksinr": 4655,
+   "item_number": "Ö 16.2",
+   "question": "Wurde auch Tempo 30 geprüft?",
+   "kind": "attachment",
+   "facts": [
+    {
+     "fact": "Die Grünen-Fraktion hatte in ihrem Antrag gebeten zu prüfen, ob Tempo 30 die Sicherheit dort zusätzlich erhöhen würde.",
+     "quote": "Zu prüfen ist durch die Verwaltung darüber hinaus, ob die Einführung von Tempo 30 eine zusätzliche Erhöhung der Sicherheit im Bereich der abknickenden Vorfahrt Rauehorst/Brookweg bieten würde.",
+     "document_id": 317266
+    }
+   ],
+   "note": "Der Verwaltungsbericht (316648) geht auf Tempo 30 nicht ein; die Antwort sollte sagen, dass dazu im Bericht keine Prüfung zu finden ist.",
+   "holdout": false
+  },
+  {
+   "id": "4643-16.3-1",
+   "ksinr": 4643,
+   "item_number": "Ö 16.3",
+   "question": "Was wurde denn bisher schon beschlossen, und wurde diese Variante überhaupt geprüft?",
+   "kind": "attachment",
+   "facts": [
+    {
+     "fact": "Der Rat hat am 26.10.2026 grundsätzlich beschlossen, BBO und BBGO in einer GmbH & Co. KG zusammenzuführen, vorbehaltlich der Auskunft des Finanzamts.",
+     "quote": "Mit dem Grundsatzbeschluss des Rates vom 26.10.2026 wurde vorbehaltlich der Auskunft vom Finanzamt die Zusammenführung von BBO und BBGO in einer GmbH & Co. KG beschlossen.",
+     "document_id": 316786
+    },
+    {
+     "fact": "Laut Antrag wurde eine vollständige Eingliederung der BBGO in den Eigenbetrieb BBO nicht geprüft.",
+     "quote": "Eine vollständige Eingliederung der BBGO in den bestehenden Eigenbetrieb BBO wurde dagegen nicht geprüft.",
+     "document_id": 316786
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4643-16.3-2",
+   "ksinr": 4643,
+   "item_number": "Ö 16.3",
+   "question": "Was genau soll da verglichen werden?",
+   "kind": "deictic",
+   "facts": [
+    {
+     "fact": "Verglichen werden soll die Eingliederung der BBGO in den BBO mit der Gründung einer neuen GmbH & Co. KG und Auflösung des BBO.",
+     "quote": "Gleichzeitig bitten wir zu den o.g. Sitzungen um einen Bericht mit Prüfung und Vergleich der Eingliederung der BBGO in den BBO versus der Gründung einer neuen GmbH & Co KG und Auflösung des BBO.",
+     "document_id": 316786
+    },
+    {
+     "fact": "Gegenübergestellt werden sollen Vor- und Nachteile sowie wirtschaftliche, steuerliche, organisatorische und personelle Auswirkungen.",
+     "quote": "Die Prüfung umfasst eine Gegenüberstellung der Vor- und Nachteile sowie die wirtschaftlichen, steuerlichen, organisatorischen und personellen Auswirkungen der Organisationsmodelle.",
+     "document_id": 316786
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4643-16.3-3",
+   "ksinr": 4643,
+   "item_number": "Ö 16.3",
+   "question": "Warum will man das jetzt noch mal aufmachen?",
+   "kind": "why",
+   "facts": [
+    {
+     "fact": "Die Grünen wollen, dass vor Gründung einer neuen privatrechtlichen Gesellschaft und Auflösung des Eigenbetriebs alle sinnvollen Alternativen ergebnisoffen untersucht werden.",
+     "quote": "Bevor eine neue privatrechtliche Gesellschaft gegründet und der bestehende Eigenbetrieb aufgelöst wird, sollten jedoch sämtliche wirtschaftlich und organisatorisch sinnvollen Alternativen ergebnisoffen untersucht werden.",
+     "document_id": 316786
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4643-16.3-4",
+   "ksinr": 4643,
+   "item_number": "Ö 16.3",
+   "question": "Wie viel Geld würde das sparen?",
+   "kind": "not_in_documents",
+   "facts": [],
+   "note": "Es gibt keine Zahlen zu Einsparungen. Ehrlich wäre: Dazu habe ich nichts gefunden; die Grünen erwarten weniger Verwaltungs- und Gesellschaftsaufwand (z. B. ohne eigene Geschäftsführung), beantragen aber erst einen Bericht, der Wirtschaftlichkeit und Gesamtkosten vergleichen soll.",
+   "holdout": false
+  }
+ ]
+}

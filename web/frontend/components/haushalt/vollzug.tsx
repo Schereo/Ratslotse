@@ -160,7 +160,7 @@ export function Vollzug({ daten, year, onYear, beleg }: {
             Wie sich die Erwartung im Jahr bewegte · {ergebnisWort(budget)}
           </p>
           <div className="mt-2">
-            <Hantel zeilen={verlaufHantel} unit="Mio. €" massstab="amount" sortierung="alpha"
+            <Hantel zeilen={verlaufHantel} unit="Mio. €" massstab="amount" sortierung="given"
               wovon="die Erwartung" istLabel="erwartet" istKurz="erwartet"
               keineWertung={
                 <>Die Farbe bewertet nicht. Eine Erwartung, die im Jahr besser wird, kann

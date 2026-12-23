@@ -46,6 +46,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, R
 
 from kern.store import Store
 from council.city_topics import bild_key
+from council.committee_rules import RENAMED
 from council.store import CouncilStore
 
 from ..antworten import (CityTopicMatch, MarkedHits, Ok, SubscriptionRemoved, SubscriptionSet,
@@ -1226,8 +1227,10 @@ def list_subscriptions(user: dict = Depends(require_active), store: Store = Depe
 
 @sub_router.post("", status_code=status.HTTP_201_CREATED)
 def subscribe(body: SubscriptionIn, user: dict = Depends(require_active), store: Store = Depends(get_store)) -> SubscriptionSet:
-    ok = store.subscribe(user["id"], body.committee_name)
-    return {"subscribed": ok, "committee_name": body.committee_name}
+    # The app may still offer a former name; it would never match a session.
+    name = RENAMED.get(body.committee_name, body.committee_name)
+    ok = store.subscribe(user["id"], name)
+    return {"subscribed": ok, "committee_name": name}
 
 
 @sub_router.delete("")

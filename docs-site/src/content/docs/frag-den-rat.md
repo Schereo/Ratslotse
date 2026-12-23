@@ -729,6 +729,37 @@ nachgeschlagen und nie aus dem mitgeschickten Text übernommen
 (`qa.screen_decision`). Er steht im Kontext vorn, dazu und nicht statt der
 Suche (`qa.mit_gegenstand_zuerst`).
 
+**Die Unterlagen des Punkts** (`council/item_documents.py`) stehen seit
+12/2026 ganz oben im Prompt, vor allem, was die Suche findet. Bis dahin
+bekam die Antwort nur den Titel und, wo es ein Dossier gibt, dessen geprüfte
+Sätze. Auf die Frage „Was genau will die Fraktion wissen?“ kam „keine
+passende Vorlage gefunden“, während der Antrag auf derselben Seite lag. In 64
+Testfragen zu 16 Punkten (`eval/cases_item_questions.json`) zitierte keine
+Antwort eine Unterlage des Punkts.
+
+Jetzt gehen Vorlage und Anlagen zusammen mit höchstens 32.000 Zeichen hinein,
+im Wortlaut, wo sie passen. Ist es mehr, bleibt die Vorlage bis 12.000 Zeichen
+ganz, von langen Anlagen kommen der Anfang und die Stellen, die zur Frage
+passen; bleibt Platz, folgen die nächsten Seiten der Reihe nach. Gesucht wird
+abwechselnd nach Wörtern und nach Bedeutung. Allein nach Wörtern blieben beim
+Haushaltsentwurf mit seinen 24 Unterlagen die Stellen zu allen vier
+Testfragen draußen. Kontaktdaten sind maskiert, der Text läuft durch den
+Anweisungsfilter. Jede Unterlage hat
+einen festen Marker (`[A1]` …), den die Suche davor und das Nachschlagen
+weiterzählen, sodass auch eine Rückfrage auf dieselbe Quelle zeigt. Die Regel
+dazu steht direkt über der Frage: zuerst dort suchen, ältere Beschlüsse nur
+bei Fragen nach der Vorgeschichte. Solange kein Protokoll vorliegt, erfährt
+die Antwort auch das vorläufige Ergebnis aus der Aufzeichnung
+(`store.preliminary_result`) und nennt es als vorläufig.
+
+Drei Regeln der offenen Fragen-Seite gelten hier nicht: die Langfassung mit
+„Kurz gesagt“ und Zwischentiteln, der Absatz zur Debatte in jeder Antwort
+(nur bei Fragen nach Verlauf oder Haltung) und bei Geldfragen die Summen „aus
+den Beschlüssen“ (`qa.MONEY_RULE_ITEM`). Auch der angehängte Satz „Zuletzt:“
+kommt nur bei Fragen nach dem Verlauf.
+
+Gemessen wird mit `eval/run_item_questions.py` gegen einen lokalen Dienst.
+
 **Vorschlagsfragen** (Schalter `vorschlagsfragen`): Bis 11/2026 standen unter
 dem Eingabefeld feste Fragen wie „Was kostet das?“, bei einer
 Geschäftsordnung wenig sinnvoll. Jetzt schlägt ein Modell drei Fragen vor,

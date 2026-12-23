@@ -14406,6 +14406,10 @@
           "sessions_year": {
             "title": "Sessions Year",
             "type": "integer"
+          },
+          "subscribable": {
+            "title": "Subscribable",
+            "type": "boolean"
           }
         },
         "required": [
@@ -14413,7 +14417,8 @@
           "next_date",
           "next_time",
           "decisions_year",
-          "sessions_year"
+          "sessions_year",
+          "subscribable"
         ],
         "title": "CommitteeDetail",
         "type": "object"

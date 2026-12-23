@@ -86,6 +86,10 @@ class StoreBasis:
             """Bauleitplan-Beteiligungen der Stadt (``store_presse``)."""
             ...
 
+        def live_agenda_changes(self, ksinr: int) -> list[dict]:
+            """Changes to the agenda during the session (``store_wortbeitraege``)."""
+            ...
+
         def get_vorlage_by_nr(self, template_number: str) -> dict | None:
             """Die Vorlage zu einer Vorlagennummer (``store``)."""
             ...
