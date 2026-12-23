@@ -26,13 +26,14 @@ import { EditorContent, mergeAttributes, useEditor, useEditorState, type Editor,
 import StarterKit from "@tiptap/starter-kit";
 import { Heading } from "@tiptap/extension-heading";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
-import { CharacterCount, Placeholder } from "@tiptap/extensions";
+import { Placeholder } from "@tiptap/extensions";
 import Collaboration from "@tiptap/extension-collaboration";
 import CollaborationCaret from "@tiptap/extension-collaboration-caret";
 import type * as Y from "yjs";
 import type { Awareness } from "y-protocols/awareness";
 import { Bold, Heading1, Heading2, Italic, List, ListChecks, ListOrdered, Paperclip, type LucideIcon } from "lucide-react";
 import { DocRefNode, DocRefPicker } from "@/components/notiz/doc-ref";
+import { NOTE_LIMIT, NoteLimit } from "@/lib/note-limit";
 import type { NoteDocument } from "@/lib/doc-ref";
 import { parseNote, serializeNote, type NoteNode } from "@/lib/note-markdown";
 import { cn } from "@/lib/utils";
@@ -109,9 +110,17 @@ const NoteHeading = Heading.extend({
   },
 });
 
+/** Put a stored text into the field. Not a step to undo: ⌘Z right after
+ *  loading emptied the field, and an empty note is deleted. */
+function showLoaded(editor: Editor, text: string) {
+  editor.chain().setMeta("addToHistory", false)
+    .setContent(parseNote(text) as JSONContent, { emitUpdate: false }).run();
+}
+
 export default function NoteEditor({ id, label, value, onChange, onBlur, disabled, rows = 5, placeholder, className,
   documents, collab }: NoteEditorProps) {
   const [picking, setPicking] = useState(false);
+  const [full, setFull] = useState(false);
   const seeded = useRef(false);
   // Was das Feld zuletzt gemeldet hat: Kommt genau das als `value` zurück,
   // ist es das eigene Echo und kein neuer Stand (Laden, „übernehmen").
@@ -146,8 +155,8 @@ export default function NoteEditor({ id, label, value, onChange, onBlur, disable
         a11y: { checkboxLabel: (node) => `Aufgabe: ${node.textContent || "leer"}` },
       }),
       Placeholder.configure({ placeholder: placeholder ?? "" }),
-      // So viel wie das Textfeld davor; die Grenze des Servers liegt beim Geheimtext.
-      CharacterCount.configure({ limit: 8000 }),
+      // Die Grenze des Servers liegt beim Geheimtext (16 KB).
+      NoteLimit.configure({ onFull: () => setFull(true) }),
     ],
     ...(collab ? {} : { content: parseNote(value) as JSONContent }),
     editable: !disabled,
@@ -159,6 +168,7 @@ export default function NoteEditor({ id, label, value, onChange, onBlur, disable
       },
     },
     onUpdate: ({ editor: e }) => {
+      setFull(false);
       if (collab) return;
       const text = serializeNote(e.getJSON() as NoteNode);
       last.current = text;
@@ -170,7 +180,7 @@ export default function NoteEditor({ id, label, value, onChange, onBlur, disable
   useEffect(() => {
     if (collab || !editor || value === last.current) return;
     last.current = value;
-    editor.commands.setContent(parseNote(value) as JSONContent, { emitUpdate: false });
+    showLoaded(editor, value);
   }, [editor, value, collab]);
 
   // Eine neue gemeinsame Notiz beginnt mit der eigenen — einmal, nach dem
@@ -178,7 +188,7 @@ export default function NoteEditor({ id, label, value, onChange, onBlur, disable
   useEffect(() => {
     if (!editor || !collab?.synced || !collab.seed?.trim() || seeded.current) return;
     seeded.current = true;
-    if (editor.isEmpty) editor.commands.setContent(parseNote(collab.seed) as JSONContent);
+    if (editor.isEmpty) showLoaded(editor, collab.seed);
   }, [editor, collab?.synced, collab?.seed]);
 
   useEffect(() => { editor?.setEditable(!disabled, false); }, [editor, disabled]);
@@ -211,6 +221,11 @@ export default function NoteEditor({ id, label, value, onChange, onBlur, disable
           }} />
       ) : null}
       <EditorContent editor={editor} />
+      {full && (
+        <p className="border-t border-border px-3 py-1.5 text-meta text-amber-700 dark:text-amber-300" role="status">
+          Mehr als {NOTE_LIMIT.toLocaleString("de-DE")} Zeichen passen nicht in eine Notiz.
+        </p>
+      )}
     </div>
   );
 }

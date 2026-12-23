@@ -6,6 +6,7 @@ import logging
 import os
 import secrets
 import sqlite3
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from datetime import date, datetime, timedelta, UTC
@@ -1164,6 +1165,13 @@ CREATE TABLE IF NOT EXISTS note_keys (
     created_at         TEXT NOT NULL,
     updated_at         TEXT NOT NULL
 );
+-- The last `key_version` an account ever used (since 12/2026). „Neu anfangen"
+-- deletes `note_keys`; without this row the next key was version 1 again, and
+-- a device that still held the old data key wrote notes nobody can open.
+CREATE TABLE IF NOT EXISTS note_key_versions (
+    owner_id     INTEGER PRIMARY KEY,
+    last_version INTEGER NOT NULL
+);
 -- Passkeys als Schlüssel zu den Notizen (seit 11/2026, Tims Wunsch: keine
 -- Passphrase merken müssen). Der Passkey meldet sich nicht an — er liefert
 -- über die WebAuthn-Erweiterung PRF ein Geheimnis, das nur er zu `prf_salt`
@@ -1462,6 +1470,7 @@ USER_OWNED_TABLES: tuple[tuple[str, str], ...] = (
     # Verschlüsselte Notizen: ohne diese beiden bliebe nach der Löschung ein
     # Rest stehen, den niemand mehr lesen kann — aber eben doch ein Rest.
     ("note_keys", "owner_id"),
+    ("note_key_versions", "owner_id"),
     ("note_passkeys", "owner_id"),
     # Passkeys zum Anmelden samt offener Challenges (die einer laufenden
     # Registrierung tragen Adresse und Namen).
@@ -8519,16 +8528,23 @@ class Store:
         """Beim Einrichten — mit Passphrase, mit Passkey oder beidem; fehlende
         Verpackungen stehen als leere Zeichenkette. ``False``, wenn schon
         Schlüssel da sind — die überschreibt nur, wer vorher ausdrücklich neu
-        anfängt. Schlüssel und erster Passkey entstehen zusammen oder gar nicht."""
+        anfängt. Schlüssel und erster Passkey entstehen zusammen oder gar nicht.
+        Die ``key_version`` vergibt der Server: höher als jede frühere."""
         now = datetime.utcnow().isoformat(timespec="seconds")
         with self._conn:
+            r = self._conn.execute("SELECT last_version FROM note_key_versions WHERE owner_id = ?",
+                                   (owner_id,)).fetchone()
+            version = max(int(keys["key_version"]), (r[0] if r else 0) + 1)
             cur = self._conn.execute(
                 "INSERT OR IGNORE INTO note_keys (owner_id, key_version, kdf, iterations, salt, "
                 "wrapped_passphrase, wrapped_recovery, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (owner_id, keys["key_version"], keys["kdf"], keys["iterations"], keys["salt"],
+                (owner_id, version, keys["kdf"], keys["iterations"], keys["salt"],
                  keys.get("wrapped_passphrase") or "", keys.get("wrapped_recovery") or "", now, now))
             if cur.rowcount != 1:
                 return False
+            self._conn.execute(
+                "INSERT INTO note_key_versions (owner_id, last_version) VALUES (?, ?) "
+                "ON CONFLICT(owner_id) DO UPDATE SET last_version = excluded.last_version", (owner_id, version))
             if passkey:
                 self._passkey_einfuegen(owner_id, passkey, now)
         return True
@@ -8595,8 +8611,28 @@ class Store:
 
     def delete_all_notes(self, owner_id: int) -> int:
         """Neu anfangen: Schlüssel UND Notizen weg (ohne Schlüssel sind sie
-        ohnehin nicht mehr zu lesen)."""
+        ohnehin nicht mehr zu lesen). Aus gemeinsamen Notizen geht das Konto
+        hinaus: Den Notizschlüssel könnte es nicht mehr auspacken, und als
+        Mitglied ließe es sich nicht noch einmal einladen. Einladungen per
+        Adresse, die schon übergeben waren, fallen weg (die Übergabe öffnet
+        niemand mehr, eine neue Einladung ist gleich gemacht); angenommene
+        ohne Übergabe stehen wieder offen da."""
         with self._conn:
+            for (note_id,) in self._conn.execute(
+                    "SELECT note_id FROM shared_note_members WHERE user_id = ?", (owner_id,)).fetchall():
+                self._leave_shared_note(note_id, owner_id)
+            # Handed over: the member's device has already dropped the invite
+            # from the note, nobody would hand it over a second time.
+            self._conn.execute(
+                "DELETE FROM shared_note_address_invites WHERE user_id = ? AND grant_ct IS NOT NULL", (owner_id,))
+            self._conn.execute("UPDATE shared_note_address_invites SET accepted_at = NULL WHERE user_id = ?",
+                               (owner_id,))
+            # Grown accounts have no row yet: keep the version for the next key.
+            self._conn.execute(
+                "INSERT INTO note_key_versions (owner_id, last_version) "
+                "SELECT owner_id, key_version FROM note_keys WHERE owner_id = ? "
+                "ON CONFLICT(owner_id) DO UPDATE SET last_version = MAX(last_version, excluded.last_version)",
+                (owner_id,))
             n = self._conn.execute("DELETE FROM user_notes WHERE owner_id = ?", (owner_id,)).rowcount
             self._conn.execute("DELETE FROM note_keys WHERE owner_id = ?", (owner_id,))
             self._conn.execute("DELETE FROM note_passkeys WHERE owner_id = ?", (owner_id,))
@@ -8623,35 +8659,54 @@ class Store:
                  ciphertext: str, key_version: int, base_version: int) -> tuple[bool, dict | None]:
         """Schreibt eine Notiz, wenn ``base_version`` die gespeicherte ist (0 =
         neu). Sonst ``(False, gespeicherter Stand)`` — der Client fragt, statt
-        still zu überschreiben."""
+        still zu überschreiben.
+
+        A new note starts at the current time in milliseconds, not at 1: after
+        „deleted here, written again there" version 1 came back, and a tab that
+        still held the old version 1 overwrote the new note without asking."""
         now = datetime.utcnow().isoformat(timespec="seconds")
         with self._conn:
-            alt = self._conn.execute(
-                "SELECT * FROM user_notes WHERE owner_id = ? AND target_kind = ? AND target_key = ? AND kind = ?",
-                (owner_id, target_kind, target_key, kind)).fetchone()
+            alt = self._note_row(owner_id, target_kind, target_key, kind)
             if alt is None:
                 if base_version != 0:
                     return False, None
                 self._conn.execute(
                     "INSERT INTO user_notes (owner_id, target_kind, target_key, kind, iv, ciphertext, key_version, "
-                    "version, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)",
-                    (owner_id, target_kind, target_key, kind, iv, ciphertext, key_version, now, now))
+                    "version, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (owner_id, target_kind, target_key, kind, iv, ciphertext, key_version,
+                     time.time_ns() // 1_000_000, now, now))
             else:
-                if alt["version"] != base_version:
-                    return False, dict(alt)
-                self._conn.execute(
-                    "UPDATE user_notes SET iv = ?, ciphertext = ?, key_version = ?, version = version + 1, "
-                    "updated_at = ? WHERE id = ?", (iv, ciphertext, key_version, now, alt["id"]))
-        neu = self._conn.execute(
+                # The version belongs in the UPDATE as well: reading takes no
+                # lock, so another request may have written since.
+                if alt["version"] != base_version or self._conn.execute(
+                        "UPDATE user_notes SET iv = ?, ciphertext = ?, key_version = ?, version = version + 1, "
+                        "updated_at = ? WHERE id = ? AND version = ?",
+                        (iv, ciphertext, key_version, now, alt["id"], base_version)).rowcount != 1:
+                    return False, self._note_row(owner_id, target_kind, target_key, kind)
+        return True, self._note_row(owner_id, target_kind, target_key, kind)
+
+    def _note_row(self, owner_id: int, target_kind: str, target_key: str, kind: str) -> dict | None:
+        r = self._conn.execute(
             "SELECT * FROM user_notes WHERE owner_id = ? AND target_kind = ? AND target_key = ? AND kind = ?",
             (owner_id, target_kind, target_key, kind)).fetchone()
-        return True, dict(neu)
+        return dict(r) if r else None
 
-    def delete_note(self, owner_id: int, target_kind: str, target_key: str, kind: str) -> bool:
+    def delete_note(self, owner_id: int, target_kind: str, target_key: str, kind: str,
+                    base_version: int | None = None) -> tuple[bool, dict | None]:
+        """Löscht eine Notiz. Mit ``base_version`` nur genau diese Fassung —
+        sonst ``(False, gespeicherter Stand)`` wie bei ``put_note``: Wer hier
+        den Text leert, löscht nicht, was woanders inzwischen dazukam."""
         with self._conn:
-            return self._conn.execute(
-                "DELETE FROM user_notes WHERE owner_id = ? AND target_kind = ? AND target_key = ? AND kind = ?",
-                (owner_id, target_kind, target_key, kind)).rowcount == 1
+            alt = self._note_row(owner_id, target_kind, target_key, kind)
+            if alt is None:
+                return True, None
+            if base_version is None:
+                self._conn.execute("DELETE FROM user_notes WHERE id = ?", (alt["id"],))
+            elif alt["version"] != base_version or self._conn.execute(
+                    "DELETE FROM user_notes WHERE id = ? AND version = ?", (alt["id"], base_version)).rowcount != 1:
+                da = self._note_row(owner_id, target_kind, target_key, kind)
+                return da is None, da
+        return True, None
 
     # ---- Gemeinsame Notizen (Schalter `notizen-teilen`) -------------------
     # Der Server hält nur Blobs: verpackte Notizschlüssel, verschlüsselte
@@ -8665,21 +8720,14 @@ class Store:
     SHARED_MAX_UPDATES = 5000
 
     def _shared_notes_hand_over(self, user_id: int) -> None:
-        """Vor dem Löschen eines Kontos (in dessen Transaktion): Notizen, die es
-        leitet, gehen an das älteste übrige Mitglied; ohne Mitglied verschwinden
-        sie samt Änderungen und Einladungen. Eigene Änderungen verlieren ihren
-        Urheber — sie sind Teil des gemeinsamen Texts, nicht des Kontos."""
+        """Vor dem Löschen eines Kontos (in dessen Transaktion): Es geht aus
+        jeder gemeinsamen Notiz hinaus wie über „Verlassen" — samt Übergabe der
+        Leitung und dem Ende aller offenen Links. Eigene Änderungen verlieren
+        ihren Urheber — sie sind Teil des gemeinsamen Texts, nicht des Kontos."""
         for (note_id,) in self._conn.execute(
-                "SELECT id FROM shared_notes WHERE owner_id = ?", (user_id,)).fetchall():
-            nach = self._conn.execute(
-                "SELECT user_id FROM shared_note_members WHERE note_id = ? AND user_id != ? "
-                "ORDER BY joined_at, user_id LIMIT 1", (note_id, user_id)).fetchone()
-            if nach:
-                self._conn.execute("UPDATE shared_notes SET owner_id = ? WHERE id = ?", (nach[0], note_id))
-                self._conn.execute("UPDATE shared_note_members SET role = 'owner' WHERE note_id = ? AND user_id = ?",
-                                   (note_id, nach[0]))
-            else:
-                self._delete_shared_note_rows(note_id)
+                "SELECT note_id FROM shared_note_members WHERE user_id = ? UNION "
+                "SELECT id FROM shared_notes WHERE owner_id = ?", (user_id, user_id)).fetchall():
+            self._leave_shared_note(note_id, user_id)
         self._conn.execute("UPDATE shared_note_updates SET author_id = NULL WHERE author_id = ?", (user_id,))
 
     def _delete_shared_note_rows(self, note_id: str) -> None:
@@ -8859,29 +8907,33 @@ class Store:
         """Ein Mitglied geht (oder wird entfernt). Geht die Leitung, übernimmt
         das älteste übrige Mitglied; ist niemand mehr da, verschwindet die Notiz."""
         with self._conn:
-            n = self._conn.execute("SELECT owner_id FROM shared_notes WHERE id = ?", (note_id,)).fetchone()
-            if not n:
-                return
-            self._conn.execute("DELETE FROM shared_note_members WHERE note_id = ? AND user_id = ?", (note_id, user_id))
-            # ALLE offenen Einladungen fallen weg, nicht nur die eigenen: Wer
-            # geht, kennt die Links der anderen womöglich — und den alten
-            # Notizschlüssel. Mit einem Link wäre er sonst gleich wieder drin.
-            self._conn.execute("DELETE FROM shared_note_invites WHERE note_id = ?", (note_id,))
-            # Einladungen per Adresse gelten nur dem genannten Konto — die der
-            # anderen bleiben stehen; die des Gehenden fallen weg, und die AN
-            # ihn auch (sonst käme ein Entfernter über sie zurück).
-            self._conn.execute("DELETE FROM shared_note_address_invites WHERE note_id = ? AND (owner_id = ? "
-                               "OR user_id = ?)", (note_id, user_id, user_id))
-            if n["owner_id"] != user_id:
-                return
-            nach = self._conn.execute("SELECT user_id FROM shared_note_members WHERE note_id = ? "
-                                      "ORDER BY joined_at, user_id LIMIT 1", (note_id,)).fetchone()
-            if nach:
-                self._conn.execute("UPDATE shared_notes SET owner_id = ? WHERE id = ?", (nach[0], note_id))
-                self._conn.execute("UPDATE shared_note_members SET role = 'owner' WHERE note_id = ? AND user_id = ?",
-                                   (note_id, nach[0]))
-            else:
-                self._delete_shared_note_rows(note_id)
+            self._leave_shared_note(note_id, user_id)
+
+    def _leave_shared_note(self, note_id: str, user_id: int) -> None:
+        """Dasselbe innerhalb einer laufenden Transaktion."""
+        n = self._conn.execute("SELECT owner_id FROM shared_notes WHERE id = ?", (note_id,)).fetchone()
+        if not n:
+            return
+        self._conn.execute("DELETE FROM shared_note_members WHERE note_id = ? AND user_id = ?", (note_id, user_id))
+        # ALLE offenen Einladungen fallen weg, nicht nur die eigenen: Wer
+        # geht, kennt die Links der anderen womöglich — und den alten
+        # Notizschlüssel. Mit einem Link wäre er sonst gleich wieder drin.
+        self._conn.execute("DELETE FROM shared_note_invites WHERE note_id = ?", (note_id,))
+        # Einladungen per Adresse gelten nur dem genannten Konto — die der
+        # anderen bleiben stehen; die des Gehenden fallen weg, und die AN
+        # ihn auch (sonst käme ein Entfernter über sie zurück).
+        self._conn.execute("DELETE FROM shared_note_address_invites WHERE note_id = ? AND (owner_id = ? "
+                           "OR user_id = ?)", (note_id, user_id, user_id))
+        if n["owner_id"] != user_id:
+            return
+        nach = self._conn.execute("SELECT user_id FROM shared_note_members WHERE note_id = ? "
+                                  "ORDER BY joined_at, user_id LIMIT 1", (note_id,)).fetchone()
+        if nach:
+            self._conn.execute("UPDATE shared_notes SET owner_id = ? WHERE id = ?", (nach[0], note_id))
+            self._conn.execute("UPDATE shared_note_members SET role = 'owner' WHERE note_id = ? AND user_id = ?",
+                               (note_id, nach[0]))
+        else:
+            self._delete_shared_note_rows(note_id)
 
     def delete_shared_note(self, note_id: str) -> None:
         with self._conn:
@@ -8896,8 +8948,9 @@ class Store:
     def set_note_identity(self, owner_id: int, *, public_key: str, private_iv: str, private_ct: str,
                           key_version: int) -> None:
         """Anlegen oder ersetzen (etwa wenn sich der alte nicht mehr öffnen ließ).
-        Offene Übergaben an den alten Schlüssel taugen dann nichts mehr — sie
-        werden zurückgesetzt und neu verpackt."""
+        Übergaben an den alten Schlüssel öffnet dann niemand mehr. Die
+        Einladung fällt mit ihnen weg: Die Notiz kennt sie nach der Übergabe
+        nicht mehr, ein zweites Mal übergäbe sie keiner."""
         now = datetime.utcnow().isoformat(timespec="seconds")
         with self._conn:
             alt = self._conn.execute("SELECT public_key FROM note_identities WHERE owner_id = ?",
@@ -8909,9 +8962,8 @@ class Store:
                 "key_version = excluded.key_version, created_at = excluded.created_at",
                 (owner_id, public_key, private_iv, private_ct, key_version, now))
             if alt and alt[0] != public_key:
-                self._conn.execute(
-                    "UPDATE shared_note_address_invites SET grant_epk = NULL, grant_iv = NULL, grant_ct = NULL, "
-                    "granted_by = NULL, granted_key = NULL WHERE user_id = ?", (owner_id,))
+                self._conn.execute("DELETE FROM shared_note_address_invites WHERE user_id = ? AND "
+                                   "grant_ct IS NOT NULL", (owner_id,))
 
     _ADRESSE_SPALTEN = (
         "a.id, a.note_id, a.owner_id, a.user_id, a.created_at, a.expires_at, a.accepted_at, a.grant_epk, "

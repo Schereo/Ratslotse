@@ -1443,6 +1443,7 @@ private struct DeleteAccountView: View {
             let apple_authorization_code: String
             let passkey: PasskeyAssertionCredential?
         }
+        let owner = model.user?.id
         Task {
             do {
                 try await model.api.sendVoid(
@@ -1454,7 +1455,7 @@ private struct DeleteAccountView: View {
                         passkey: passkey
                     )
                 )
-                await model.logout()
+                await model.logout(owner: owner)
                 dismiss()
             } catch {
                 self.error = error.localizedDescription

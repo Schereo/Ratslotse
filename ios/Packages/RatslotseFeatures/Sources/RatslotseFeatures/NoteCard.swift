@@ -45,6 +45,7 @@ struct NoteCard: View {
                 NotesLockGate(model: model, wofuer: wofuer) { dk, keyVersion in
                     VStack(alignment: .leading, spacing: 10) {
                         NoteEditor(model: model, dk: dk, keyVersion: keyVersion, targetKind: targetKind, targetKey: targetKey)
+                            .id("\(targetKind)|\(targetKey)|\(keyVersion)")
                         if model.feature("notizen-teilen") {
                             gemeinsamKnopf(dk: dk, keyVersion: keyVersion)
                         }
@@ -134,10 +135,16 @@ struct NotesLockGate<Content: View>: View {
     var body: some View {
         Group {
             if let fehler {
-                Text(fehler).font(RatsFont.body(14)).foregroundStyle(RatsColor.secondary)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(fehler).font(RatsFont.body(14)).foregroundStyle(RatsColor.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button("Nochmal versuchen") { Task { await laden() } }
+                        .font(RatsFont.body(14, weight: .medium)).foregroundStyle(RatsColor.primary)
+                        .frame(minHeight: 44)
+                }
             } else if let keys {
                 if let k = keys.keys, keys.configured {
-                    if let dk = model.notesKey {
+                    if let dk = model.notesKey(version: k.keyVersion) {
                         content(dk, k.keyVersion)
                     } else {
                         NoteUnlock(model: model, keys: k, passkeys: keys.passkeys ?? []) { neu in self.keys = neu }
@@ -149,7 +156,9 @@ struct NotesLockGate<Content: View>: View {
                 ProgressView()
             }
         }
-        .task(id: model.user?.id) { await laden() }
+        // Again when the key changes: „Neu anfangen" on another page of the
+        // app leaves this one with keys the server no longer has.
+        .task(id: [model.user?.id, model.notesKeyVersion]) { await laden() }
     }
 
     private func laden() async {
@@ -168,8 +177,17 @@ struct NotesLockGate<Content: View>: View {
         model.restoreNotesKey(owner: owner)
         do {
             let state: NoteKeysState = try await model.api.get("/api/notes/keys")
+            if let version = state.keys?.keyVersion { await model.settleNotesKey(current: version) }
             keys = state
+            model.knownNoteKeys = state
+            fehler = nil
         } catch {
+            // Loaded before: an open field does not give way to an error.
+            guard !Task.isCancelled, keys == nil else { return }
+            // Without a network the keys from before open just as well — the
+            // sheet of a shared note is covered by the lock, and what was
+            // written in it offline is still only in there.
+            if let known = model.knownNoteKeys { keys = known; return }
             fehler = (error as? APIError)?.message ?? "Notizen lassen sich gerade nicht laden."
         }
     }
@@ -267,12 +285,15 @@ private struct NoteSetup: View {
     }
 
     private func einrichten(_ e: (keys: NotesCrypto.WrappedKeys, recoveryCode: String, dk: Data)) async {
+        let owner = model.user?.id
         arbeit = true
         defer { arbeit = false }
         do {
             let state: NoteKeysState = try await model.api.send("/api/notes/keys", method: .put, body: e.keys)
-            model.setNotesKey(e.dk)
-            fertig(await model.attachPendingNotesPasskey(dk: e.dk, keyVersion: e.keys.key_version) ?? state)
+            // The server assigns the version (higher than any earlier one).
+            let version = state.keys?.keyVersion ?? e.keys.key_version
+            model.setNotesKey(e.dk, version: version, owner: owner)
+            fertig(await model.attachPendingNotesPasskey(dk: e.dk, keyVersion: version) ?? state)
         } catch {
             fehler = (error as? APIError)?.message ?? "Einrichten hat nicht geklappt."
         }
@@ -370,14 +391,22 @@ private struct NoteUnlock: View {
         arbeit = true
         defer { arbeit = false }
         fehler = nil
-        if model.notesOnDevice, await model.unlockNotesOnDevice() { return }
+        let owner = model.user?.id
+        if model.notesOnDevice, await model.unlockNotesOnDevice() {
+            await model.settleNotesKey(current: keys.keyVersion)
+            if model.notesKey(version: keys.keyVersion) != nil { return }
+            if !passkeyWeg {
+                fehler = "Der Schlüssel auf diesem Gerät ist veraltet. Öffne deine Notizen einmal neu."
+                return
+            }
+        }
         guard passkeyWeg else {
             if !model.notesOnDevice { fehler = "Das hat nicht geklappt." }
             return
         }
         do {
             let dk = try await model.unlockNotesWithPasskey(passkeys)
-            await offen(dk)
+            await offen(dk, owner: owner)
         } catch {
             fehler = PasskeyError.message(for: error)
         }
@@ -385,8 +414,9 @@ private struct NoteUnlock: View {
 
     /// Offen — und liegt ein Anmelde-Passkey aus dieser Sitzung bereit, kommt
     /// er dazu: Die nächste Anmeldung öffnet die Notizen dann von selbst.
-    private func offen(_ dk: Data) async {
-        model.setNotesKey(dk)
+    private func offen(_ dk: Data, owner: Int?) async {
+        guard let owner, owner == model.user?.id else { return }
+        model.setNotesKey(dk, version: keys.keyVersion, owner: owner)
         if let state = await model.attachPendingNotesPasskey(dk: dk, keyVersion: keys.keyVersion) { neueKeys(state) }
     }
 
@@ -395,13 +425,13 @@ private struct NoteUnlock: View {
         arbeit = true
         defer { arbeit = false }
         fehler = nil
-        let (p, k) = (pass, keys)
+        let (p, k, owner) = (pass, keys, model.user?.id)
         let dk: Data? = await Task.detached {
             NotesCrypto.unlock(passphrase: p, salt: k.salt, iterations: k.iterations, wrappedPassphrase: wrappedPassphrase)
         }.value
         guard let dk else { fehler = "Diese Passphrase passt nicht."; return }
         pass = ""
-        await offen(dk)
+        await offen(dk, owner: owner)
     }
 
     private func mitNotfallCode() async {
@@ -409,13 +439,13 @@ private struct NoteUnlock: View {
         arbeit = true
         defer { arbeit = false }
         fehler = nil
-        let (c, k) = (code, keys)
+        let (c, k, owner) = (code, keys, model.user?.id)
         let dk: Data? = await Task.detached {
             NotesCrypto.unlock(recoveryCode: c, salt: k.salt, wrappedRecovery: wrappedRecovery)
         }.value
         guard let dk else { fehler = "Dieser Code passt nicht."; return }
         code = ""
-        await offen(dk)
+        await offen(dk, owner: owner)
     }
 }
 
@@ -434,105 +464,56 @@ enum DeviceUnlock {
 }
 
 private struct NoteEditor: View {
-    let model: AppModel
     let dk: Data
     let keyVersion: Int
-    let targetKind: String
-    let targetKey: String
+    @State private var note: NoteDraft
+    @Environment(\.scenePhase) private var scenePhase
 
-    @State private var text = ""
-    @State private var gespeichert = ""
-    @State private var version = 0
-    @State private var status: String?
-    @State private var geladen = false
-    @State private var konflikt = false
-
-    private var pfad: String { "/api/notes/\(targetKind)/\(targetKey)/note" }
-    private var aad: Data { NotesCrypto.aad(targetKind: targetKind, targetKey: targetKey, kind: "note") }
+    init(model: AppModel, dk: Data, keyVersion: Int, targetKind: String, targetKey: String) {
+        self.dk = dk
+        self.keyVersion = keyVersion
+        _note = State(initialValue: model.noteDraft(targetKind: targetKind, targetKey: targetKey))
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            TextEditor(text: $text)
+            if note.unlesbar {
+                Text("Diese Notiz lässt sich mit dem jetzigen Schlüssel nicht lesen. Was du schreibst, ersetzt sie.")
+                    .font(RatsFont.body(13)).foregroundStyle(RatsColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            TextEditor(text: $note.text)
                 .font(RatsFont.body(14)).frame(minHeight: 110).padding(6)
                 .overlay(feld.stroke(RatsColor.border))
-                .disabled(!geladen)
+                .disabled(!note.geladen)
                 .accessibilityLabel("Meine Notiz")
-            if konflikt {
+            if note.konflikt {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Auf einem anderen Gerät wurde diese Notiz inzwischen geändert.").font(RatsFont.body(13))
                     HStack {
-                        Button("Diese Fassung laden") { Task { await laden() } }
-                        Button("Meine behalten") { Task { await speichern(erzwingen: true) } }
+                        Button("Diese Fassung laden") { note.uebernehmen() }
+                        Button("Meine behalten") { note.behalten() }
                     }
                     .font(RatsFont.body(13, weight: .medium)).foregroundStyle(RatsColor.primary)
                 }
                 .padding(10).background(RatsColor.warningTint, in: feld)
             }
-            if let status { Text(status).font(RatsFont.mono(10)).foregroundStyle(RatsColor.muted) }
+            if let status = note.status {
+                Text(status).font(RatsFont.mono(10)).foregroundStyle(RatsColor.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
-        .task(id: targetKey) { await laden() }
-        .task(id: text) {
+        .task { await note.oeffnen(dk: dk, keyVersion: keyVersion) }
+        .task(id: note.text) {
+            note.ablegen()
             // 1,5 s Ruhe nach dem Tippen, dann verschlüsselt hinaus.
-            guard geladen, text != gespeichert else { return }
+            guard note.ungespeichert else { return }
             try? await Task.sleep(for: .milliseconds(1500))
             guard !Task.isCancelled else { return }
-            await speichern()
+            note.sichern()
         }
-    }
-
-    private func laden() async {
-        konflikt = false
-        do {
-            let list: NoteList = try await model.api.get(
-                "/api/notes", query: [URLQueryItem(name: "target_kind", value: targetKind),
-                                      URLQueryItem(name: "target_key", value: targetKey)])
-            if let n = list.notes.first(where: { $0.kind == "note" }),
-               let klar = NotesCrypto.decrypt(iv: n.iv, ciphertext: n.ciphertext, dk: dk, aad: aad),
-               let doc = try? JSONDecoder().decode(NoteDocument.self, from: klar) {
-                text = doc.text
-                version = n.version
-            } else {
-                text = ""
-                version = list.notes.first(where: { $0.kind == "note" })?.version ?? 0
-            }
-            gespeichert = text
-            geladen = true
-        } catch {
-            status = "Die Notiz lässt sich gerade nicht laden."
-        }
-    }
-
-    private func speichern(erzwingen: Bool = false) async {
-        if erzwingen {
-            // Den aktuellen Stand holen, nur um seine Version zu kennen.
-            if let list: NoteList = try? await model.api.get(
-                "/api/notes", query: [URLQueryItem(name: "target_kind", value: targetKind),
-                                      URLQueryItem(name: "target_key", value: targetKey)]) {
-                version = list.notes.first(where: { $0.kind == "note" })?.version ?? 0
-            }
-            konflikt = false
-        }
-        status = "Speichert …"
-        do {
-            if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                if version > 0 { try await model.api.sendVoid(pfad, method: .delete) }
-                version = 0
-                gespeichert = text
-                status = "Gelöscht"
-                return
-            }
-            let klar = try JSONEncoder().encode(NoteDocument(text: text))
-            guard let blob = NotesCrypto.encrypt(klar, dk: dk, aad: aad) else { status = "Nicht gespeichert."; return }
-            let upload = NoteUpload(iv: blob.iv, ciphertext: blob.ciphertext, keyVersion: keyVersion, version: version)
-            let entry: NoteEntry = try await model.api.send(pfad, method: .put, body: upload)
-            version = entry.version
-            gespeichert = text
-            status = "Gespeichert"
-        } catch let e as APIError where e.statusCode == 409 {
-            konflikt = true
-            status = nil
-        } catch {
-            status = "Nicht gespeichert — Verbindung prüfen."
-        }
+        // Wer in dieser Pause weiterging, verlor den letzten Satz.
+        .onDisappear { note.sichern() }
+        .onChange(of: scenePhase) { _, neu in if neu == .background { note.sichern() } }
     }
 }
