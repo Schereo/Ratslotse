@@ -128,7 +128,7 @@ export function ReiterTafel({ id, aktiv, children, className }: {
       id={`tafel-${id}`}
       aria-labelledby={`reiter-${id}`}
       tabIndex={0}
-      className={cn("outline-none", className)}
+      className={cn("rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}
     >
       {children}
     </div>

@@ -37,6 +37,17 @@ export function localTodayISO(now: Date = new Date()): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
 
+/** Die Uhr in Oldenburg als Date, dessen ÖRTLICHE Felder sie zeigen. Der
+ *  Server läuft auf UTC: Um 17:30 rechnete er „vorher", der Browser „läuft",
+ *  und React warf die fertige Seite weg und zeichnete sie neu. */
+export function berlinNow(now: Date = new Date()): Date {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Berlin", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit",
+  }).formatToParts(now).map((x) => [x.type, x.value]));
+  return new Date(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
+}
+
 /** „HH:MM" als Zeitpunkt am Tag von `now` — null, wenn unlesbar oder leer. */
 export function timeOnDay(hhmm: string | null | undefined, now: Date = new Date()): Date | null {
   if (!hhmm) return null;

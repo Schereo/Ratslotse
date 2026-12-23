@@ -29,12 +29,13 @@ export function Beleg({ a }: { a: BelegDaten }) {
   const [offen, setOffen] = useState(false);
   return (
     <>
-      <button type="button" onClick={() => setOffen((o) => !o)} aria-expanded={offen}
+      {/* Klebt am letzten Wort wie der KI-Stern (`ki-stern.tsx`). */}
+      <span className="whitespace-nowrap">{"\u2060"}<button type="button" onClick={() => setOffen((o) => !o)} aria-expanded={offen}
         aria-label={`Beleg ${a.list_no ?? ""}: ${a.doc_label ?? "Dokument"}${a.page ? `, Seite ${a.page}` : ""}`}
-        className={cn("ml-1 inline-flex h-4 min-w-4 items-center justify-center rounded px-1 align-[0.1em] font-mono text-[10px] font-medium",
+        className={cn("relative ml-1 inline-flex h-4 min-w-4 after:absolute after:-inset-1 items-center justify-center rounded px-1 align-[0.1em] font-mono text-[10px] font-medium",
           offen ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-primary/15 hover:text-foreground")}>
         {a.list_no ?? "·"}
-      </button>
+      </button></span>
       {offen && (
         <span className="mt-1.5 block rounded-lg border border-border bg-muted/40 p-2.5 text-sm">
           {a.quote && <span className="mb-1.5 block border-l-2 border-primary/50 pl-2.5 text-foreground/90">„{a.quote.trim()}“</span>}

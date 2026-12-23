@@ -9,10 +9,11 @@ import Link from "next/link";
 import { ArrowRight, ChevronDown, ExternalLink } from "lucide-react";
 import { formatDate } from "@/components/ui";
 import { OUTCOME_DOT_CLS, OUTCOME_WORD, normalizeParty, partyBrand, voteLabel } from "@/components/decision-ui";
-import { FragDenRatChat } from "@/components/frag-den-rat-chat";
+import { FragDenRatChat, type ChatAblage } from "@/components/frag-den-rat-chat";
 import { useVorschlagsfragen } from "@/lib/vorschlagsfragen";
 import { KiStern } from "@/components/ki-stern";
-import { shortCommittee } from "@/lib/committees";
+import { localTodayISO } from "@/lib/live";
+import { againOnAgenda, sessionPhase } from "@/lib/session-page";
 import { decisionHref, sitzungHref } from "@/lib/routes";
 import type { ApiAntwort } from "@/lib/vertrag";
 import type { DecisionOutcome } from "@/lib/types";
@@ -192,7 +193,11 @@ export function Unterlagen({ p, titel, bare }: { p: Punkt; titel: string | null;
  *  als Gegenstand (`ksinr` + `top` → `screen.refs`, Plan 3.10) — seit
  *  11.11.2026 direkt auf der Seite (`FragDenRatChat`). Ohne Konto führt eine
  *  Frage wie jeder Frage-Chip zur Anmeldung und danach zur Fragen-Seite. */
-export function FragDenRat({ p }: { p: Punkt }) {
+export function FragDenRat({ p, ablage }: {
+  p: Punkt;
+  /** Mitlesen: hebt das Gespräch je Punkt auf (s. `ChatAblage`). */
+  ablage?: ChatAblage;
+}) {
   const nr = p.item.item_number;
   const hat = (k: string) => p.documents.some((d) => d.kind === k);
   // Die festen Fragen sind nur noch der Rückfall: Passende zu genau diesem
@@ -215,44 +220,40 @@ export function FragDenRat({ p }: { p: Punkt }) {
           Frag den Rat
           <KiStern className="ml-1" text="Automatische Antwort aus den Unterlagen zu diesem Punkt. Kann unvollständig sein — Quellen prüfen." />
         </h2>
-        <p className="text-sm text-muted-foreground">zu diesem Punkt · {nr}</p>
+        <p className="text-sm text-muted-foreground">
+          zu {nr}{an > 0 && ` und ${an === 1 ? "seiner Unterlage" : `seinen ${an} Unterlagen`}`}
+        </p>
       </div>
-      {an > 0 && (
-        <p className="border-b border-border bg-primary/[0.06] px-4 py-2.5 text-sm text-foreground">
-          <span className={cn(KICKER, "mr-1")}>An Bord · {an} {an === 1 ? "Unterlage" : "Unterlagen"}</span>
-          Die Frage kennt diesen Punkt — du musst nichts erklären.
+      <FragDenRatChat seite={{ route: "/council/punkt", refs: { ksinr: p.ksinr, item_number: nr } }}
+        vorschlaege={vorschlaege} fallbackHref={ziel} platzhalter="Deine Frage zu diesem Punkt …"
+        ablage={ablage && { map: ablage, key: nr }} />
+    </section>
+  );
+}
+
+/** Was als Nächstes passiert. Stand, Vorlage und Antragsteller stehen schon im
+ *  Kopf der Seite; hier wiederholten sie sich nur (23.12.2026). */
+export function WieEsWeitergeht({ p, now }: { p: Punkt; now: Date }) {
+  const naechster = p.course_item.next_on_agenda;
+  const tag = p.session_date.slice(0, 10);
+  const phase = sessionPhase(p, now);
+  const ab = p.session_time ? `${p.session_time.slice(0, 5)} Uhr` : null;
+  const erst = p.decision_id != null || p.has_protocol ? null
+    : phase === "past" ? "Das Protokoll liegt noch nicht vor. Sobald es da ist, steht das Ergebnis hier."
+    : phase === "live" ? `Die Sitzung läuft${ab ? ` seit ${ab}` : ""}. Das Ergebnis steht hier, sobald das Protokoll vorliegt.`
+    : `Beraten wird ${tag === localTodayISO(now) ? "heute" : `am ${formatDate(tag)}`}${ab ? ` ab ${ab}` : ""}. Das Ergebnis steht hier, sobald das Protokoll vorliegt.`;
+  if (!erst && !naechster) return null;
+  return (
+    <section className="rounded-2xl border border-border bg-card p-4 text-sm shadow-sm" aria-labelledby="wie-weiter">
+      <h2 id="wie-weiter" className="font-display text-base font-semibold text-foreground">Wie es weitergeht</h2>
+      {erst && <p className="mt-1.5 text-foreground">{erst}</p>}
+      {naechster && (
+        <p className="mt-1.5 text-foreground">
+          <Link href={sitzungHref(naechster.ksinr, [naechster.item_number])} className="textlink">
+            Der Punkt {againOnAgenda(naechster, formatDate(naechster.session_date), now)}
+          </Link>.
         </p>
       )}
-      <FragDenRatChat seite={{ route: "/council/punkt", refs: { ksinr: p.ksinr, item_number: nr } }}
-        vorschlaege={vorschlaege} fallbackHref={ziel} platzhalter="Deine Frage zu diesem Punkt …" />
     </section>
   );
 }
-
-export function AufEinenBlick({ p }: { p: Punkt }) {
-  const ci = p.course_item;
-  const kommend = p.session_date >= new Date().toISOString().slice(0, 10);
-  const zeilen: [string, string][] = [];
-  zeilen.push(["Stand", `${ci.type_label ?? "Punkt"} · ${shortCommittee(p.committee)} · ${formatDate(p.session_date)} · ${p.item.item_number}`]);
-  if (p.item.template_number) zeilen.push(["Vorlage", p.item.template_number]);
-  if (ci.applicant) zeilen.push(["Antrag von", ci.applicant]);
-  const weiter = ci.next_on_agenda
-    ? `Steht am ${formatDate(ci.next_on_agenda.session_date)} wieder auf der Tagesordnung (${ci.next_on_agenda.item_number}).`
-    : kommend ? "Ergebnisse stehen hier, sobald das Protokoll der Sitzung vorliegt." : null;
-  if (weiter) zeilen.push(["Wie es weitergeht", weiter]);
-  return (
-    <section className="rounded-2xl border border-border bg-card p-4 shadow-sm" aria-labelledby="auf-einen-blick">
-      <h2 id="auf-einen-blick" className="font-display text-base font-semibold text-foreground">Auf einen Blick</h2>
-      <dl className="mt-2 divide-y divide-border/60">
-        {zeilen.map(([k, v]) => (
-          <div key={k} className="py-2.5">
-            <dt className={KICKER}>{k}</dt>
-            <dd className="mt-0.5 text-sm text-foreground [overflow-wrap:anywhere]">{v}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
-}
-
-

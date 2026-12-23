@@ -9,7 +9,7 @@
    Schalter `aus-den-unterlagen`. */
 
 import { useState } from "react";
-import { ExternalLink } from "lucide-react";
+import { ChevronDown, ExternalLink } from "lucide-react";
 import { normalizeParty, partyBrand } from "@/components/decision-ui";
 import type { ApiAntwort } from "@/lib/vertrag";
 import { cn } from "@/lib/utils";
@@ -58,8 +58,12 @@ function Wortlaut({ text }: { text: string }) {
   );
 }
 
-export function AusDenUnterlagen({ f, antraege, dossier }: { f: Felder | null; antraege?: Antrag[]; dossier?: Dossier | null }) {
-  if (dossier && dossier.sections.length) return <MitDossier d={dossier} f={f} antraege={antraege} />;
+export function AusDenUnterlagen({ f, antraege, dossier, onUnterlagen }: {
+  f: Felder | null; antraege?: Antrag[]; dossier?: Dossier | null;
+  /** Öffnet den Reiter „Unterlagen“ — ein Anker griffe ins Leere, solange er zu ist. */
+  onUnterlagen?: () => void;
+}) {
+  if (dossier && dossier.sections.length) return <MitDossier d={dossier} f={f} antraege={antraege} onUnterlagen={onUnterlagen} />;
   if (!f && !antraege?.length) return null;
   f = f ?? { template_number: null, document_url: null, office: null, proposed_decision: null, cost: null, climate: null, motions: [] };
   const hatInhalt = f.proposed_decision || f.motions.length || f.cost || f.climate || antraege?.length;
@@ -143,7 +147,10 @@ export function AusDenUnterlagen({ f, antraege, dossier }: { f: Felder | null; a
 /** Mit Dossier: die belegten Abschnitte; der amtliche Wortlaut des
  *  Beschlussvorschlags klappt unter seinem Abschnitt auf, die Anträge stehen
  *  direkt darunter (Plan § 6.1). Der KI-Stern sitzt einmal an der Überschrift. */
-function MitDossier({ d, f, antraege }: { d: Dossier; f: Felder | null; antraege?: Antrag[] }) {
+function MitDossier({ d, f, antraege, onUnterlagen }: {
+  d: Dossier; f: Felder | null; antraege?: Antrag[]; onUnterlagen?: () => void;
+}) {
+  const neu = d.added_after.length;
   const [vorschlag, ...rest] = d.sections[0]?.key === "proposal" ? d.sections : [null, ...d.sections];
   return (
     <section aria-labelledby="aus-den-unterlagen" className="mt-6 rounded-2xl border border-border bg-card p-5 shadow-sm">
@@ -155,9 +162,10 @@ function MitDossier({ d, f, antraege }: { d: Dossier; f: Felder | null; antraege
         <p className={META}>{dossierStand(d)}</p>
       </div>
       <Absender f={f} />
-      {d.added_after.length > 0 && (
+      {neu > 0 && (
         <p className={cn(META, "mt-2")}>
-          Danach dazugekommen: {d.added_after.join(", ")} — <a href="#unterlagen" className="text-primary underline">in den Unterlagen</a>
+          Danach {neu === 1 ? `dazugekommen: ${d.added_after[0]}` : `kamen ${neu} Unterlagen dazu`}
+          {onUnterlagen && <>{" · "}<button type="button" onClick={onUnterlagen} className="min-h-6 text-primary underline">ansehen</button></>}
         </p>
       )}
       <div className="mt-4 flex flex-col gap-4">
@@ -166,8 +174,9 @@ function MitDossier({ d, f, antraege }: { d: Dossier; f: Felder | null; antraege
             <DossierAbschnitt s={vorschlag} />
             {f?.proposed_decision && (
               <details className="group mt-2">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-medium text-primary">
-                  › Amtlicher Wortlaut
+                <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 text-sm font-medium text-primary hover:underline">
+                  Amtlicher Wortlaut
+                  <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden />
                 </summary>
                 <Wortlaut text={f.proposed_decision} />
               </details>

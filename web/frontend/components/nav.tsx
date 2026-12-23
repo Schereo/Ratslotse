@@ -188,16 +188,20 @@ const TABS: (Item & { aktiv: (pathname: string, tab: string | null) => boolean }
   { href: FRAGEN_HREF, label: "Fragen", icon: Sparkles, tour: "nav-fragen",
     aktiv: (p) => p === "/fragen" || p.startsWith("/fragen/") },
   { href: "/council?tab=sessions", label: "Sitzungen", icon: CalendarDays,
-    aktiv: (p, t) => (p === "/council" && t === "sessions") || p.startsWith("/council/sitzung") },
+    aktiv: (p, t) => (p === "/council" && t === "sessions") || istSitzungsseite(p) },
   { href: "/topics", label: "Themen", icon: Tags, tour: "nav-themen",
     aktiv: (p) => p === "/topics" || p.startsWith("/topics/") },
 ];
+/** Sitzung, Mitlesen und die Seite eines Tagesordnungspunkts. */
+function istSitzungsseite(p: string): boolean {
+  return p.startsWith("/council/sitzung") || p.startsWith("/council/punkt");
+}
 // Ziele hinter „Mehr" (9a④) — der Tab gilt als aktiv, wenn eine davon offen ist.
 const MEHR_AKTIV = (pathname: string, tab: string | null) =>
   // Die Suche wohnt seit dem Split (#455) hier drin — samt ihrer Detailseiten
   // (Beschluss, Person, Thema), die ihr Inneres sind.
   (pathname === "/council" && tab !== "sessions")
-  || (pathname.startsWith("/council/") && !pathname.startsWith("/council/sitzung"))
+  || (pathname.startsWith("/council/") && !istSitzungsseite(pathname))
   || ["/wahlen", "/wahlabend", "/karte", "/viertel", "/abos", "/bookmarks", "/notizen", "/quiz", "/account", "/admin", "/werkzeuge"].some((p) => pathname === p || pathname.startsWith(p + "/"));
 
 // RL-U09: In der App-Hülle sitzt der Lotti-Himmel-Schalter (LottiThemeSwitch)
@@ -522,6 +526,7 @@ function NavLinksInner({ activeTab, tab, sub, onNavigate }: {
  *  neue Rat" ebenso statt „Analyse" — man sah nicht, wo man war. */
 const COUNCIL_DETAIL_BEREICH: [string, string][] = [
   ["/council/sitzung", "sessions"],
+  ["/council/punkt", "sessions"],
   // Die Ideen aus anderen Städten sind ein Reiter der Analyse (Tim, 23.09.2026).
   ["/council/ideen", "analysis"],
   ["/council/person", "analysis"],

@@ -69,6 +69,17 @@ type Runde = {
 
 const GESPRAECH_KEY = "ratslotse:qa-gespraech";
 
+/** Gespräche einer Seite mit mehreren Gegenständen (Mitlesen): je Punkt eines,
+ *  solange die Seite offen ist. Der Aufrufer hält die Ablage und gibt dem Chat
+ *  je Punkt einen eigenen `key`. */
+export type ChatAblage = Map<string, { runden: Runde[]; gespraechId: number | null; frage: string; laedt: boolean }>;
+
+/** Beim Weggehen bricht eine laufende Antwort ab — so kommt sie auch zurück. */
+function abgelegteRunden(runden: Runde[]): Runde[] {
+  return runden.map((r) => (r.schritt == null ? r
+    : { ...r, schritt: null, ...(r.answer ? { abgebrochen: true } : { fehler: "netz" as const }) }));
+}
+
 /**
  * „Frag den Rat" direkt auf der Seite eines Punkts oder Beschlusses (Tims
  * Wunsch 11.11.2026): Die Antwort entsteht hier, statt auf die Fragen-Seite
@@ -80,7 +91,7 @@ const GESPRAECH_KEY = "ratslotse:qa-gespraech";
  * Ohne Konto bleiben Vorschläge und Feld Links auf die Fragen-Seite: Die
  * schickt zur Anmeldung und stellt die Frage danach (`fallbackHref`).
  */
-export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, rollen = false, gross = false, fuss, kompakt = false, neben }: {
+export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, rollen = false, gross = false, fuss, kompakt = false, neben, ablage }: {
   seite: ChatSeite;
   vorschlaege: ChatVorschlag[];
   /** Ohne Konto: wohin eine Frage führt. */
@@ -99,18 +110,22 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
   kompakt?: boolean;
   /** Stands in the row of the field, behind it. */
   neben?: React.ReactNode;
+  /** Wo dieses Gespräch liegt, wenn der Chat verschwindet (s. `ChatAblage`). */
+  ablage?: { map: ChatAblage; key: string };
 }) {
   const { user } = useAuth();
   const [einstellung, setEinstellung] = useState<number | null | undefined>(
     () => (user ? user.saves_conversations ?? null : undefined));
   useEffect(() => { if (user) setEinstellung((e) => e ?? user.saves_conversations ?? null); }, [user]);
-  const [runden, setRunden] = useState<Runde[]>([]);
-  const [frage, setFrage] = useState("");
+  const [abgelegt] = useState(() => ablage?.map.get(ablage.key));
+  const [runden, setRunden] = useState<Runde[]>(() => abgelegteRunden(abgelegt?.runden ?? []));
+  const [frage, setFrage] = useState(abgelegt?.frage ?? "");
   const [laedt, setLaedt] = useState(false);
-  const [gespraechId, setGespraechId] = useState<number | null>(null);
+  const [gespraechId, setGespraechId] = useState<number | null>(abgelegt?.gespraechId ?? null);
+  useEffect(() => { ablage?.map.set(ablage.key, { runden, gespraechId, frage, laedt }); });
   const [wartend, setWartend] = useState<{ text: string; ausVorschlag: boolean } | null>(null);
   const abbruch = useRef<AbortController | null>(null);
-  const naechster = useRef(1);
+  const naechster = useRef((abgelegt?.runden.at(-1)?.key ?? 0) + 1);
   const endeRef = useRef<HTMLDivElement | null>(null);
   const formRef = useRef<HTMLFormElement | null>(null);
   // `rollen`: Die neue Frage wandert an den oberen Rand des Fensters und

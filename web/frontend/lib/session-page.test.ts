@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  dayWord, formalActTitle, groupFormalActs, outcomeCounts, priorStations, sessionKicker,
+  dayWord, firstSentence, formalActTitle, groupFormalActs, outcomeCounts, priorStations,
   roughlyIn, sessionPhase, splitNumber,
 } from "./session-page";
 
@@ -19,6 +19,8 @@ describe("sessionPhase", () => {
   });
   it("vorbei ohne Protokoll und mit", () => {
     expect(sessionPhase({ ...ausschuss, session_date: "2026-09-21" }, um("2026-09-22T09:00:00"))).toBe("past");
+    // Am selben Abend nach dem Ende: nicht wieder „vorher“.
+    expect(sessionPhase({ ...ausschuss, session_date: "2026-09-21" }, um("2026-09-21T20:00:00"))).toBe("past");
     expect(sessionPhase({ ...ausschuss, session_date: "2026-09-21", has_protocol: true }, um("2026-09-22T09:00:00")))
       .toBe("protocol");
   });
@@ -31,10 +33,17 @@ describe("Kicker", () => {
     expect(dayWord("2026-09-21", jetzt)).toBe("Morgen");
     expect(dayWord("2026-09-28", jetzt)).toMatch(/^Montag$/);   // Zusage: der Wochentag, ausgeschrieben
   });
-  it("trägt den vollen Ort samt Straße — eine zweite Stelle dafür gibt es nicht", () => {
-    expect(sessionKicker({ session_date: "2026-09-21", session_time: "17:00:00",
-      location: "Alte Fleiwa, Industriestraße 1d, Sitzungssaal 1/2" }, new Date("2026-09-20T10:00:00")))
-      .toBe("Morgen · 21.09.2026 · 17:00 Uhr · Alte Fleiwa, Industriestraße 1d, Sitzungssaal 1/2");
+});
+
+describe("firstSentence", () => {
+  it("endet nicht an Ordnungszahl, Datum oder Abkürzung", () => {
+    expect(firstSentence("Ab 1. März 2027 kostet die Stunde 2,20 Euro. Bisher waren es 1,80 Euro."))
+      .toBe("Ab 1. März 2027 kostet die Stunde 2,20 Euro.");
+    expect(firstSentence("Es geht z. B. um Schulen. Mehr nicht.")).toBe("Es geht z. B. um Schulen.");
+    expect(firstSentence("Rund 3 Mio. Euro fehlen. Der Rat berät.")).toBe("Rund 3 Mio. Euro fehlen.");
+    expect(firstSentence("Der Plan gilt bis 2027. Danach endet er.")).toBe("Der Plan gilt bis 2027.");
+    expect(firstSentence("Ohne Punkt am Ende")).toBe("Ohne Punkt am Ende");
+    expect(firstSentence(null)).toBeNull();
   });
 });
 

@@ -67,12 +67,16 @@ export function AntragKarte({ a }: { a: Antrag }) {
   const partei = a.applicants[0] ? normalizeParty(a.applicants[0]) : null;
   const brand = partei ? partyBrand(partei) : null;
   const ergebnis = a.outcome as DecisionOutcome | null;
+  // Ohne erkannten Absender trägt die Karte den Namen des Dokuments.
+  const absender = a.applicants.join(", ");
+  // Ein Antrag, der den Punkt erst auf die Tagesordnung brachte, ist kein Gegenvorschlag.
+  const muster = a.pattern && MUSTER_WORT[a.pattern] && !(a.doc_type === "motion" && a.pattern === "counter") ? a.pattern : null;
   return (
     <li className="rounded-xl border border-border p-3.5">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span aria-hidden className="h-2 w-2 rounded-full" style={{ backgroundColor: brand?.bg ?? "hsl(var(--muted-foreground))" }} />
-        <span className="text-sm font-semibold text-foreground">{a.applicants.join(", ") || "Antrag"}</span>
-        {a.pattern && MUSTER_WORT[a.pattern] && <MusterChip muster={a.pattern} />}
+        <span className="text-sm font-semibold text-foreground">{absender || a.label}</span>
+        {muster && <MusterChip muster={muster} />}
         {ergebnis && (
           <span className="inline-flex items-center gap-1.5 text-sm text-foreground">
             <span aria-hidden className={cn("h-2 w-2 rounded-full", OUTCOME_DOT_CLS[ergebnis])} /> {OUTCOME_WORD[ergebnis]}
@@ -92,26 +96,41 @@ export function AntragKarte({ a }: { a: Antrag }) {
           ) : (
             <>
               {a.before && <Zitat titel="Bisher" text={a.before.quote} alt />}
-              {a.after && <Zitat titel={a.pattern === "add" ? "Ergänzung" : "Neu"} text={a.after.quote} />}
+              {a.after && <Zitat titel={a.doc_type === "motion" && !a.before ? "Im Wortlaut" : a.pattern === "add" ? "Ergänzung" : "Neu"} text={a.after.quote} />}
             </>
           )}
           {a.base_missing && <p className={META}>Die geltende Fassung liegt den Unterlagen nicht bei.</p>}
           {a.base_template && <p className={META}>Bezieht sich auf die Fassung {a.base_template}.</p>}
           {a.reason && <ErklaerBereich><p className={HINWEIS}><Erklaert text={a.reason.text} /></p></ErklaerBereich>}
         </div>
-      ) : (
+      ) : absender ? (
         <p className={cn(INHALT, "mt-1")}>{a.label}</p>
-      )}
+      ) : null}
     </li>
   );
 }
 
+/** Zwei Sorten, zwei Überschriften: die Änderungsanträge zur Vorlage und der
+ *  Antrag, der den Punkt auf die Tagesordnung brachte. */
 export function Aenderungsantraege({ antraege }: { antraege: Antrag[] }) {
+  const eigene = antraege.filter((a) => a.doc_type === "motion");
+  const aendernde = antraege.filter((a) => a.doc_type !== "motion");
+  return (
+    <>
+      <Antragsliste id="antraege" antraege={aendernde}
+        titel={aendernde.length === 1 ? "Was der Änderungsantrag will" : `Was die ${aendernde.length} Änderungsanträge wollen`} />
+      <Antragsliste id={aendernde.length ? undefined : "antraege"} antraege={eigene}
+        titel={eigene.length === 1 ? "Der Antrag dazu" : `${eigene.length} Anträge dazu`} />
+    </>
+  );
+}
+
+function Antragsliste({ id, titel, antraege }: { id?: string; titel: string; antraege: Antrag[] }) {
   if (!antraege.length) return null;
   return (
-    <div id="antraege" className="scroll-mt-24 border-t border-border pt-4 first:border-t-0 first:pt-0">
+    <div id={id} className="scroll-mt-24 border-t border-border pt-4 first:border-t-0 first:pt-0">
       <h3 className={cn(ABSCHNITT, "flex items-center gap-1")}>
-        {antraege.length === 1 ? "Was der Änderungsantrag will" : `Was die ${antraege.length} Anträge wollen`}
+        {titel}
         {antraege.some((a) => a.read) && (
           <KiStern text="Automatisch aus den Anträgen gelesen. Alt und neu stehen im Wortlaut; verbindlich sind die Anträge im Ratsinfo." />
         )}

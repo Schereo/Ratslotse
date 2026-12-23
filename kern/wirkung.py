@@ -124,6 +124,18 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ergebnis="sitzungsbericht",
     ),
     Messung(
+        key="sitzungsseite",
+        titel="Sitzungsseite mit Kurs und Punkt-Seiten",
+        frage=("Liest, wer ohne Konto auf einer Sitzung landet, auch zu einem einzelnen "
+               "Punkt weiter — statt nach der Liste zu gehen?"),
+        ziel=("Auf vier Aufrufe der Sitzungsseite ohne Konto kommt mindestens einer einer "
+              "Punkt-Seite. Vorher: 475 Aufrufe der Sitzungsseite ohne Konto vom 25.11. bis "
+              "22.12.2026 in 470 Besuchen, also fast immer nur die eine Seite; Punkt-Seiten "
+              "gab es nicht."),
+        pruefen_am="2027-03-01",
+        seiten=("/council/sitzung", "/council/punkt"),
+    ),
+    Messung(
         key="aenderungen-verlinkt",
         titel="Geänderte Tagesordnung: Zeilen führen zum Punkt",
         frage=("Kommt, wer an einer anstehenden Sitzung „Zuletzt geändert“ sieht, "
