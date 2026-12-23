@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ScrollZeile } from "@/components/ui/scroll-zeile";
 import { api } from "@/lib/api";
 import { shortCommittee } from "@/lib/committees";
-import { speechGroups, type SpeechItem } from "@/lib/person-page";
+import { beforeCouncil, speechGroups, type SpeechItem } from "@/lib/person-page";
 import { decisionHref, sitzungHref } from "@/lib/routes";
+import type { MemberDetail } from "@/lib/types";
 import { cn, formatDate } from "@/lib/utils";
 import type { ApiAntwort } from "@/lib/vertrag";
 import { Abschnitt, KICKER } from "./bausteine";
@@ -60,8 +61,10 @@ function Gruppe({ items }: { items: SpeechItem[] }) {
 
 /** What somebody said, latest first, filterable by committee. The first page
  *  comes with the profile; "more" and a filter ask the backend. */
-export function Speeches({ slug, first, total: all, committees }: {
+export function Speeches({ slug, first, total: all, committees, since, before }: {
   slug: string; first: SpeechItem[]; total: number; committees: { committee: string; n: number }[];
+  /** First day in the council, and where the person sat before it. */
+  since?: string | null; before?: MemberDetail["before_council"];
 }) {
   const [items, setItems] = useState(first);
   const [sichtbar, setSichtbar] = useState(ZUERST);
@@ -95,6 +98,9 @@ export function Speeches({ slug, first, total: all, committees }: {
   const gremien = alleFilter || committees.length <= FILTER_ZUERST + 1 ? committees : committees.slice(0, FILTER_ZUERST);
   const gruppen = speechGroups(items);
   const gezeigt = gruppen.slice(0, sichtbar);
+  // Speeches older than the seat would otherwise look like somebody else's.
+  const davor = beforeCouncil(before, committee);
+  const abHier = since && davor.length ? gezeigt.findIndex((g) => (g.items[0].session_date ?? since) < since) : -1;
   const gezeigteBeitraege = gezeigt.reduce((s, g) => s + g.items.length, 0);
   const mehr = () => {
     setSichtbar((n) => n + 12);
@@ -123,7 +129,17 @@ export function Speeches({ slug, first, total: all, committees }: {
         </ScrollZeile>
       )}
       <ul className={cn("mt-1 divide-y divide-border", laedt && "liste-laedt")} aria-busy={laedt}>
-        {gezeigt.map((g, i) => <Gruppe key={`${g.key}-${i}`} items={g.items} />)}
+        {gezeigt.map((g, i) => (
+          <Fragment key={`${g.key}-${i}`}>
+            {i === abHier && (
+              <li className="pb-4 pt-6">
+                <p className="font-display text-base font-semibold text-foreground">Vor dem Einzug in den Rat</p>
+                {davor.map((d) => <p key={d} className="mt-0.5 text-sm text-muted-foreground">{d}</p>)}
+              </li>
+            )}
+            <Gruppe items={g.items} />
+          </Fragment>
+        ))}
       </ul>
       {gezeigteBeitraege < total && !fehler && (
         <button type="button" disabled={laedt} onClick={mehr}

@@ -5819,6 +5819,17 @@ class Affiliation(TypedDict):
     parties: list[str]
 
 
+class PersonBeforeCouncil(TypedDict):
+    """A committee somebody sat in before their first day in the council.
+    ``capacity``: for whom (staff, an association, the administration);
+    ``None`` where the lists do not say."""
+    committee: str
+    n: int
+    first: str
+    last: str
+    capacity: str | None
+
+
 class PersonCouncil(TypedDict):
     """Das Profil eines Mandats- oder beratenden Mitglieds
     (``CouncilStore.member_detail``, ``type`` legt der Router dazu).
@@ -5845,6 +5856,8 @@ class PersonCouncil(TypedDict):
     speeches: list[Speech]
     speeches_total: int
     speeches_committees: list[SpeechCommittee]
+    #: The most sessions first; empty for everybody who came straight in.
+    before_council: list[PersonBeforeCouncil]
 
 
 class PersonAdministration(TypedDict):

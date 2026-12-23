@@ -117,7 +117,8 @@ function Profil({ data, gewaehlt, statement, context }: {
         <div className={rand && reden > 0 ? "grid gap-x-12 gap-y-8 breit:grid-cols-[1fr_300px]" : ""}>
           {data && reden > 0 && (
             <div className="min-w-0">
-              <Speeches slug={slug} first={data.speeches ?? []} total={reden} committees={data.speeches_committees ?? []} />
+              <Speeches slug={slug} first={data.speeches ?? []} total={reden} committees={data.speeches_committees ?? []}
+                since={member?.active_from} before={member?.before_council} />
             </div>
           )}
           {rand && (

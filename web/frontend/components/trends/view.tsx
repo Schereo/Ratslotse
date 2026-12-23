@@ -1,10 +1,11 @@
 "use client";
 
+import { TRENDS_URL } from "@/lib/analysis-urls";
 import { AbrufFehler } from "@/components/abruf-fehler";
 import { useFetch } from "@/lib/use-fetch";
 import type { ApiAntwort } from "@/lib/vertrag";
 import { Divided, Evenings, LongestDebates } from "./council-voices";
-import { PAGE, PageHead, PAIR, TRENDS_URL } from "./frame";
+import { PAGE, PageHead, PAIR } from "./frame";
 import { Movements } from "./movements";
 import { Piles } from "./piles";
 import { TrendsSkeleton } from "./skeleton";

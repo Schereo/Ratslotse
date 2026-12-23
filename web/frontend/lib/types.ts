@@ -327,6 +327,8 @@ export interface MemberDetail {
   speeches_total?: number;
   /** Gremien mit Beitrags-Anzahl, Futter für den Filter. */
   speeches_committees?: { committee: string; n: number }[];
+  /** Ausschüsse, in denen die Person vor ihrem ersten Tag im Rat saß, und für wen. */
+  before_council?: components["schemas"]["PersonBeforeCouncil"][];
 }
 
 /** Schmaler Steckbrief für Verwaltungsleute mit erkanntem Amt (Tims Wunsch

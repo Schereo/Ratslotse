@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
+import { ROSTER_URL } from "@/lib/analysis-urls";
 import { AbrufFehler } from "@/components/abruf-fehler";
-import { AnalysisSkeleton } from "@/components/analysis-page";
 import { EmptyState, Segmented, TableSkeleton } from "@/components/ui";
 import { NEUER_RAT_HREF } from "@/components/neuer-rat";
 import { api } from "@/lib/api";
@@ -20,8 +20,10 @@ import type { Topic } from "@/lib/types";
 import { reportUiEvent, type UiEvent } from "@/lib/ui-events";
 import { useFetch } from "@/lib/use-fetch";
 import { cn, formatDate } from "@/lib/utils";
+import { CouncilTitle, PAGE, PLATES, ROW, ROW_NOTE, ROW_TITLE, SWITCH } from "./frame";
 import { Others } from "./others";
 import { PeekCard, Plate, type Peek } from "./plate";
+import { PeopleSkeleton } from "./skeleton";
 
 const MODES: { value: Mode; label: string }[] = [
   { value: "since", label: "Im Rat seit" },
@@ -31,8 +33,8 @@ const MODES: { value: Mode; label: string }[] = [
   { value: "committee", label: "Ausschuss" },
   { value: "born", label: "Jahrgang" },
 ];
-/** So long the card waits when the mouse leaves a plate: on the way to the
- *  next one it glides instead of flickering. */
+/** So long the card stays when the mouse leaves a plate: on the way to the next
+ *  one there is no gap, and the next card does not have to fade in. */
 const LINGER = 90;
 
 const topicPath = (key: string) => `/council/roster/topic/${key}`;
@@ -40,17 +42,17 @@ const topicPath = (key: string) => `/council/roster/topic/${key}`;
 /** Analyse → Personen: today's council as name plates that regroup, and below
  *  them everybody else with a page. The groups come from `app/roster_page.py`. */
 export function PeopleView() {
-  const { data, loading, error, refetch } = useFetch<Roster>("/council/roster", { shared: true });
+  const { data, loading, error, refetch } = useFetch<Roster>(ROSTER_URL, { shared: true });
   // The key of "Meine Themen": the navigation has asked for them already.
   const topics = useQuery({ queryKey: ["topics"], queryFn: () => api.get<Topic[]>("/topics") });
-  if (loading || topics.isPending) return <AnalysisSkeleton sub="personen" />;
+  if (loading || topics.isPending) return <PeopleSkeleton />;
   if (!data) return <AbrufFehler error={error} onRetry={refetch} was="Diese Übersicht" />;
   if (data.members.length === 0 && data.others.length === 0) {
     return <EmptyState mascot="sleep" title="Noch keine Personen" hint="Es sind noch keine Anwesenheitslisten eingelesen." />;
   }
   const districts = (topics.data ?? []).flatMap((t) => (t.place_id ? [{ id: t.place_id, name: t.name }] : []));
   return (
-    <div className="space-y-6">
+    <div className={PAGE}>
       {data.members.length > 0 && <Plates roster={data} districts={districts} />}
       <Others roster={data} />
     </div>
@@ -113,7 +115,7 @@ function Plates({ roster, districts }: { roster: Roster; districts: District[] }
 
   const show = (p: Peek | null) => {
     clearTimeout(linger.current);
-    if (p) setPeek(p);
+    if (p) setPeek((open) => (open?.slug === p.slug ? { ...open, by: p.by } : { ...p, follows: open !== null }));
     else linger.current = setTimeout(() => setPeek(null), LINGER);
   };
 
@@ -161,11 +163,9 @@ function Plates({ roster, districts }: { roster: Roster; districts: District[] }
 
   return (
     <section aria-labelledby="der-rat" className="@container">
-      <h2 id="der-rat" className="font-display text-xl font-bold tracking-tight text-foreground">
-        {roster.members.length} Menschen, ein Rat
-      </h2>
+      <CouncilTitle count={roster.members.length} />
       <p aria-live="polite" className="mt-0.5 min-h-5 text-sm text-muted-foreground">{sentence}</p>
-      <Segmented className="mt-3 grid w-full grid-cols-3 @2xl:flex @2xl:w-fit" value={order.mode} onChange={chooseMode}
+      <Segmented className={SWITCH} value={order.mode} onChange={chooseMode}
         options={roster.topics.length ? MODES : MODES.filter((m) => m.value !== "topic")} />
       {chips.length > 0 && (
         <div role="group" aria-label={order.mode === "topic" ? "Thema wählen" : "Ausschuss wählen"} className="mt-3 flex flex-wrap gap-1.5">
@@ -195,7 +195,7 @@ function Plates({ roster, districts }: { roster: Roster; districts: District[] }
               ? () => { capture(); setAll(true); } : undefined}
             total={topic?.sayings.length ?? 0} />
         ))}
-        {peek && peeked && <PeekCard root={root} peek={peek} m={peeked} saying={quote} />}
+        {peek && peeked && <PeekCard key={peek.slug} root={root} peek={peek} m={peeked} saying={quote} />}
       </div>
       {order.mode === "committee" && order.at && (
         <More href={archivHref({ gremium: order.at })}>Seite des Ausschusses</More>
@@ -229,10 +229,10 @@ function RowOfPlates({ row, members, chair, peek, onPeek, onPick, onAll, total }
       onPick={row.opens ? () => onPick(slug) : undefined} />;
   };
   return (
-    <div className="grid gap-x-5 gap-y-1.5 border-t border-border py-3 first:border-t-0 @2xl:grid-cols-[10rem_minmax(0,1fr)]">
-      <h3 className="text-sm font-semibold leading-snug text-foreground @2xl:pt-2">
+    <div className={ROW}>
+      <h3 className={ROW_TITLE}>
         {row.label}{" "}
-        <span className="font-normal text-muted-foreground @2xl:block @2xl:text-xs">{row.note}</span>
+        <span className={ROW_NOTE}>{row.note}</span>
       </h3>
       {row.sayings ? (
         <div>
@@ -246,7 +246,7 @@ function RowOfPlates({ row, members, chair, peek, onPeek, onPick, onAll, total }
           )}
         </div>
       ) : (
-        <div className="flex flex-wrap gap-x-1.5 gap-y-2">{row.slugs.map(plate)}</div>
+        <div className={PLATES}>{row.slugs.map(plate)}</div>
       )}
     </div>
   );
