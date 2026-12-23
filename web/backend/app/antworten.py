@@ -7987,6 +7987,9 @@ class RosterSaying(TypedDict):
     ksinr: int
     decision_id: int | None
     title: str
+    #: For whom they sat at the time ("CDU", "für die Beschäftigten"), only if
+    #: it is not today's faction.
+    seat_then: str | None
 
 
 class RosterTopic(TypedDict):
@@ -7995,8 +7998,6 @@ class RosterTopic(TypedDict):
     sentence: str
     #: One per member, newest first.
     sayings: list[RosterSaying]
-    #: Whose stand there first: the newest, but only one per list.
-    lead: list[str]
 
 
 class CouncilYears(TypedDict):
