@@ -2535,6 +2535,10 @@ class AdminSeitenaufrufe(TypedDict):
     sessions: int
     #: Aufrufe ohne Anmeldung — die Gruppe, die vorher gar nicht sichtbar war.
     anonymous: int
+    #: Visits without account and referrer that opened exactly one page —
+    #: probably automatic. NOT part of the figures above and the series; the
+    #: list of pages still contains them (no page is known per visit).
+    single_page_direct: int
     #: Dieselbe Spanne unmittelbar davor — für die Veränderung.
     previous_total: int
     previous_sessions: int
@@ -2573,12 +2577,40 @@ class AdminBotTag(TypedDict):
     ai: int
 
 
+class AdminBrowserAnteil(TypedDict):
+    label: str
+    n: int
+
+
+class AdminNetz(TypedDict):
+    #: Operator from the public list; ``None`` for the small ones together.
+    network: str | None
+    #: datacenter | other | unknown
+    kind: str
+    kind_label: str
+    n: int
+    browsers: list[AdminBrowserAnteil]
+
+
+class AdminNetze(TypedDict):
+    """Networks of visits without account and referrer (``visit_networks``)."""
+    #: First day in the span with a count, ``None`` before that.
+    since: str | None
+    visits: int
+    #: Operators below this many visits a day are not named.
+    min_visits: int
+    networks: list[AdminNetz]
+
+
 class AdminHerkunft(TypedDict):
     """Where visits come from and which crawlers read the site — categories
     only (``kern/traffic.py``); no host, no user agent, no account."""
     days: int
-    #: Visits (first page of a tab) with a known source.
+    #: Visits (first page of a tab) with a known source, without the next field.
     visits: int
+    #: Visits of one page without account and referrer — probably automatic.
+    single_page_direct: int
+    networks: AdminNetze
     sources: list[AdminHerkunftQuelle]
     bot_requests: int
     bots: list[AdminBot]
@@ -2947,9 +2979,10 @@ class AdminUeberblick(TypedDict):
     #: Last day of each seven-day window, oldest first; the last is today.
     week_ends: list[str]
     rows: list[AdminUeberblickZeile]
-    #: Visits without an account in the last seven days (first page of a tab).
+    #: Visits without an account in the last seven days (first page of a tab),
+    #: without those of the next field.
     guest_visits: int
-    #: … of those with exactly one page and no referrer. ``None`` until the
+    #: Visits with exactly one page and no referrer, probably automatic. ``None`` until the
     #: first day this is counted (``visit_depth``).
     single_page_direct: int | None
     findings: list[AdminUeberblickBefund]

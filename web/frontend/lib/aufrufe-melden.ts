@@ -33,7 +33,7 @@
  * * **Kein Cookie.** Der Versand geht ausdrücklich OHNE `credentials`. Der
  *   Server löst für diese Meldung kein Konto auf — ob jemand angemeldet ist,
  *   sagt das Feld `logged_in`, und mehr als dieses Ja/Nein wird nicht daraus.
- * * **Kein voller Referrer, kein User-Agent, keine Verweildauer.** Vom
+ * * **Kein voller Referrer, kein User-Agent im Versand, keine Verweildauer.** Vom
  *   Referrer geht nur der Host mit, und nur beim Einstieg; sein Pfad könnte
  *   eine Suchanfrage oder ein Postfach verraten. Der User-Agent ist ein guter
  *   Teil eines Fingerabdrucks.
@@ -45,9 +45,9 @@
  * a program says so itself (`navigator.webdriver`); such a visit is no reader.
  * On 16. and 19.12.2026 visits of exactly one page with no referrer jumped
  * from about 20 to 86 and 154 a day and made the guest count look like
- * interest. What does not identify itself stays in the count — the admin
- * overview shows visits of one page with no referrer as a share of their
- * own, which is why the second page of a tab is reported once, together with
+ * interest. What does not identify itself is still reported — the admin panel
+ * shows visits of one page with no referrer next to its main figures instead of
+ * in them, which is why the second page of a tab is reported once, together with
  * how the tab started (`entry`: `direct` or `other`, kept in the tab marker).
  *
  * Der Server prüft den Pfad zusätzlich gegen eine Positivliste

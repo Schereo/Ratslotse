@@ -158,8 +158,8 @@ export function AdminOverview() {
                     {z.key === "guest_views" && (
                       <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
                         {d.single_page_direct == null
-                          ? "Besuche mit einer Seite ohne Verweis: noch keine Grundlage"
-                          : `davon ${deZahl(d.single_page_direct)} aus Besuchen mit einer Seite ohne Verweis`}
+                          ? "Vermutlich automatische Aufrufe: noch keine Grundlage"
+                          : `ohne ${deZahl(d.single_page_direct)} vermutlich automatische (eine Seite, ohne Verweis)`}
                       </span>
                     )}
                   </th>
