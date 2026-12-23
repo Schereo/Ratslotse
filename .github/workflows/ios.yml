@@ -1,22 +1,29 @@
 name: iOS
 
-# `api/openapi.json` steht bewusst in den Pfaden: Die App liest ihre Felder aus
-# handgeschriebenen `CodingKeys`, und eine Umbenennung im BACKEND erreichte sie
-# auf keinem Weg — dieser Workflow lief nur bei Änderungen unter `ios/`. Genau
-# so blieb `hits_30d` stehen, nachdem das Feld `hits_6m` hieß: Die App zeigte
-# unter jedem Thema eine 0, bis es jemandem auffiel.
+# Läuft nur, wenn sich die App selbst ändert. Bis 23.12.2026 stand auch
+# `api/openapi.json` in den Pfaden, weil eine Umbenennung im BACKEND die
+# handgeschriebenen `CodingKeys` auf keinem Weg erreichte (`hits_30d`). Diesen
+# Vergleich macht seit 09/2026 `tests/test_ios_vertrag.py` in `test.yml`, bei
+# jedem Pull Request und ohne macOS. Die Swift-Tests lesen den Vertrag nicht:
+# An einer reinen Vertragsänderung können sie nichts finden. Am 22. und
+# 23.12.2026 waren 24 von 36 auslösenden Merges genau das, und von 109 Läufen
+# scheiterten 39, alle ohne zugeteilten macOS-Rechner.
 on:
   pull_request:
     paths:
       - 'ios/**'
-      - 'api/openapi.json'
       - '.github/workflows/ios.yml'
   push:
     branches: [main, dev]
     paths:
       - 'ios/**'
-      - 'api/openapi.json'
       - '.github/workflows/ios.yml'
+
+# Ein neuer Push löst den alten Lauf desselben Pull Requests ab: macOS-Rechner
+# sind knapp. Pushes auf `main` und `dev` laufen je Commit zu Ende.
+concurrency:
+  group: ios-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   api-tests:
