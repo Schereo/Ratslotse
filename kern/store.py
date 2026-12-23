@@ -6797,6 +6797,45 @@ class Store:
              "base": [mit_kontakt, len(rows)], "is_share": True, "lower_is_better": False},
         ]
 
+    def _ergebnis_gaeste_zweite_seite(self, tage: int, raus: set[int], heute: date,
+                                      ausschluss_domains: Iterable[str]) -> list[dict]:
+        """Visits without an account that came from somewhere (search, link,
+        mail): how many went on to a second page, and how many searches ended
+        on a decision. The counters hold no account, so nothing is excluded."""
+        from kern.traffic import SEARCH_SOURCES
+
+        seit = (heute - timedelta(days=tage - 1)).isoformat()
+        vor_seit = (heute - timedelta(days=2 * tage - 1)).isoformat()
+
+        def tiefe(von: str, bis: str) -> tuple[int, int]:
+            r = self._conn.execute(
+                "SELECT COALESCE(SUM(continued), 0), COALESCE(SUM(visits), 0) FROM visit_depth "
+                "WHERE entry = 'other' AND logged_in = 0 AND day >= ? AND day < ?", (von, bis)).fetchone()
+            return int(r[0]), int(r[1])
+
+        def suche(von: str, bis: str) -> int:
+            quellen = sorted(SEARCH_SOURCES)
+            return int(self._conn.execute(
+                f"SELECT COALESCE(SUM(count), 0) FROM visit_sources WHERE route = '/council/decision' "
+                f"AND source IN ({','.join('?' * len(quellen))}) AND day >= ? AND day < ?",
+                (*quellen, von, bis)).fetchone()[0])
+
+        ende = (heute + timedelta(days=1)).isoformat()
+        weiter, besuche = tiefe(seit, ende)
+        weiter_vor, besuche_vor = tiefe(vor_seit, seit)
+        return [
+            {"key": "gaeste_zweite_seite", "label": "Gäste mit einer zweiten Seite",
+             "hint": "Besuche ohne Konto, die über Suche, Link oder Mail kamen und danach eine weitere "
+                     "Seite öffneten. Gezählt seit dem 19.12.2026.",
+             "value": weiter / besuche if besuche else None,
+             "previous": weiter_vor / besuche_vor if besuche_vor else None,
+             "base": [weiter, besuche], "is_share": True, "lower_is_better": False},
+            {"key": "suche_auf_beschluss", "label": "Von der Suche auf einen Beschluss",
+             "hint": "Besuche aus einer Suchmaschine, die auf einer Beschluss-Seite begannen.",
+             "value": suche(seit, ende), "previous": suche(vor_seit, seit),
+             "base": None, "is_share": False, "lower_is_better": False},
+        ]
+
     # ---- Eigene Angaben auf der Personen-Seite --------------------------------
 
     def person_statements(self) -> dict[str, dict]:
@@ -7137,6 +7176,7 @@ class Store:
         "themenseiten": _ergebnis_themenseiten,
         "rats_mail_oeffnungen": _ergebnis_rats_mail_oeffnungen,
         "personenseiten_texte": _ergebnis_personenseiten_texte,
+        "gaeste_zweite_seite": _ergebnis_gaeste_zweite_seite,
     }
 
     def wirkung(self, tage: int = 30, ausschluss_domains: Iterable[str] = (),

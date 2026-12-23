@@ -2260,7 +2260,7 @@ private struct LottiDecisionSummary: View {
                 .font(RatsFont.reading())
                 .foregroundStyle(RatsColor.bodyText)
                 .lineSpacing(6)
-            RatsLabel("Automatische Kurzfassung – verbindlich ist das Sitzungsprotokoll.", .sparkles)
+            RatsLabel("Automatische Kurzfassung – verbindlich sind Vorlage und Protokoll.", .sparkles)
                 .font(RatsFont.notice())
                 .foregroundStyle(RatsColor.muted)
                 .fixedSize(horizontal: false, vertical: true)

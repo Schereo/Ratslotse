@@ -231,6 +231,16 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         seiten=("/werkzeuge/mappe",),
     ),
     Messung(
+        key="kurzantwort",
+        titel="Kurzfassung oben auf jeder Beschluss-Seite",
+        frage=("Lesen Besucher aus der Suche eher weiter, seit auch Berichte und kurze Beschlüsse "
+               "mit einer Erklärung beginnen?"),
+        ziel=("Mindestens 25 Prozent der Gäste, die über Suche oder Link kommen, öffnen eine "
+              "zweite Seite (19. bis 23.12.2026: 23 von 146, 16 Prozent)."),
+        pruefen_am="2027-03-01",
+        ergebnis="gaeste_zweite_seite",
+    ),
+    Messung(
         key="beschluesse-feed",
         titel="Atom-Feed neuer Beschlüsse (#2113)",
         frage="Wird der Feed abonniert und regelmäßig abgerufen?",

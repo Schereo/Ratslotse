@@ -2,9 +2,10 @@
 """„Lotti erklärt's einfach" (RL-904): Kurzfassungen für Beschlusstexte nachziehen.
 
 Holt Beschlüsse ohne ``simple_summary`` (kind='decision', Beschlusstext
-≥ 200 Zeichen, neueste zuerst), erzeugt je Beschluss eine 2–3-Satz-Erklärung
-per LLM (Thread-Pool) und schreibt sie im Main-Thread zurück (SQLite mag
-keine geteilten Verbindungen). Idempotent — ein Re-Run ergänzt nur fehlende.
+≥ 200 Zeichen or a template that carries the content, neueste zuerst), erzeugt
+je Beschluss eine 2–3-Satz-Erklärung per LLM (Thread-Pool) und schreibt sie im
+Main-Thread zurück (SQLite mag keine geteilten Verbindungen). Idempotent — ein
+Re-Run ergänzt nur fehlende.
 
 Usage::
 
@@ -39,23 +40,26 @@ def process(db_path, limit: int | None = DEFAULT_LIMIT, workers: int = 4) -> dic
     pending = store.decisions_needing_simple_summary(limit=limit)
     print(f"{len(pending)} Beschlüsse ohne Kurzfassung (Limit {limit}).")
 
-    written = failed = 0
+    written = empty = failed = 0
     with ThreadPoolExecutor(max_workers=workers) as pool:
         futures = {pool.submit(simple_summary.generate_one, d): d for d in pending}
         for fut in as_completed(futures):
             d = futures[fut]
             text = fut.result()
-            if text:
-                store.save_simple_summary(d["id"], text)
-                written += 1
-            else:
+            if text is None:
                 failed += 1
-            if (written + failed) % 25 == 0:
-                print(f"  {written + failed}/{len(pending)} …", flush=True)
+            else:
+                # "" is stored too: nothing to tell, do not ask again.
+                store.save_simple_summary(d["id"], text)
+                written += bool(text)
+                empty += not text
+            done = written + empty + failed
+            if done % 25 == 0:
+                print(f"  {done}/{len(pending)} …", flush=True)
 
     store.close()
-    print(f"Fertig — {written} gespeichert, {failed} ohne Ergebnis.")
-    return {"pending": len(pending), "written": written, "failed": failed}
+    print(f"Fertig — {written} gespeichert, {empty} ohne Inhalt in der Vorlage, {failed} ohne Ergebnis.")
+    return {"pending": len(pending), "written": written, "empty": empty, "failed": failed}
 
 
 def main() -> None:
