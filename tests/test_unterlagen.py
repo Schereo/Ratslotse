@@ -87,12 +87,17 @@ def test_file_names_of_question_times_never_reach_the_database(tmp_path):
     session.agenda_items = [AgendaItem(item_number="Ö 5", title="Einwohnerfragestunde", template_number="",
                                        anlagen=[{"label": "EWF Mustermann", "url": URL.format(9)}])]
     store.save_session(session)
+    raw = json.dumps([{"title": "Einwohnerfragestunde", "anlagen": [{"label": "EWF Mustermann", "url": URL.format(9)}]}])
     with store._conn:
         store._conn.execute("DELETE FROM council_migration_marks WHERE marke = 'question_files_renamed'")
+        store._conn.execute("INSERT INTO agenda_snapshots (ksinr, agenda_hash, items_json, created_at) "
+                            "VALUES (4709, 'h', ?, '2026-12-01')", (raw,))
     store.close()
     store = CouncilStore(db)
     try:
         assert store.top_anlagen(4709)[0]["label"] == "Einwohnerfrage"
+        kept = store._conn.execute("SELECT agenda_hash, items_json FROM agenda_snapshots").fetchone()
+        assert kept["agenda_hash"] == "h" and "Mustermann" not in kept["items_json"]
     finally:
         store.close()
 
@@ -102,7 +107,11 @@ def test_subject_of_a_question_carries_no_person():
 
     assert subject("Betreff der Frage:\nLärmschutz\nam Schlossplatz\n\n1. Frage: Wann?") == "Lärmschutz am Schlossplatz"
     assert subject("Betreff: Bezahlkarte 1. Frage: Wann?") == "Bezahlkarte"
+    assert subject("Betreff der Frage:\n\nGeschlechtsspezifische Gewalt\n\n1. Frage: Wann?") == "Geschlechtsspezifische Gewalt"
     assert subject("Betreff der Frage:\nName: Erika Mustermann\nAnschrift: Musterweg 1") is None
+    assert subject("Betreff der Frage:\nStraße, Hausnummer: Musterweg 1") is None
+    assert subject("Name: Erika Mustermann\nBetreff der Frage:\nErika Mustermann") is None
+    assert subject("Betreff: Lärm vor dem Haus Musterweg 1") is None
     assert subject("Betreff: Beschwerde von Frau Mustermann") is None
     assert subject("Betreff: Rückfrage an erika@example.org") is None
 

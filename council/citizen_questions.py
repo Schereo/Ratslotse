@@ -16,13 +16,18 @@ from council import kontaktdaten
 
 #: The item itself, not a motion about it („Ablauf Einwohnerfragestunde
 #: (CDU-Fraktion …) - Beschlussantrag").
-QUESTION_TIME_RE = re.compile(r"^\s*Einwohnerfrage(?:stunde|n)\b", re.IGNORECASE)
+QUESTION_TIME_RE = re.compile(r"^\s*Einwohner(?:[*:_]?innen)?frage(?:stunde|n)\b", re.IGNORECASE)
 _NUMBER_RE = re.compile(r"\b(?:Einwohnerfragen?|EW|EWF)\s*(?:EW\s*)?(\d{1,2})\b", re.IGNORECASE)
 _SUBJECT_LINE_RE = re.compile(r"^[ \t]*Betreff(?: der Frage)?[ \t]*:(.*)$", re.IGNORECASE)
-#: What follows the subject on the form: the question, the letter, the next field.
-_NEXT_RE = re.compile(r"^(?:\d{1,2}\. ?)?Frage\b|^Sehr geehrte|^[A-ZÄÖÜ][\wäöüß/ -]{1,30}:", re.IGNORECASE)
+#: What follows the subject on the form: the question, the letter, the next
+#: field („Straße, Hausnummer:") — any line with a colon near its start.
+_NEXT_RE = re.compile(r"^(?:\d{1,2}\. ?)?Frage\b|^Sehr geehrte|^[^:]{1,40}:(?: |$)", re.IGNORECASE)
 _INLINE_QUESTION_RE = re.compile(r"\b\d{1,2}\. ?Frage\b.*$", re.IGNORECASE)
-_PERSON_RE = re.compile(r"\b(?:Herrn?|Frau|Familie|Eheleute)\s+(?:Dr\.\s+)?[A-ZÄÖÜ]")
+_PERSON_RE = re.compile(r"\b(?:Herrn?|Frau|Familie|Eheleute)\s+(?:Dr\.\s+)?[A-ZÄÖÜ]"
+                        r"|(?:[Ss]traße|[Ss]tr\.|[Ww]eg|[Pp]latz|[Aa]llee)\s+\d")
+#: The name on the form. The city puts „Einwohnerfrage 1" there; if it ever
+#: forgets to, a subject that repeats the name is dropped.
+_NAME_LINE_RE = re.compile(r"^(?:Vor- und Nachname|Vorname|Nachname|Name)\b[^:]{0,20}:(.*)$", re.IGNORECASE)
 SUBJECT_MAX = 120
 
 
@@ -41,7 +46,9 @@ def subject(text: str | None) -> str | None:
             parts.append(following)
         raw = "\n".join(p for p in parts if p)
         found = _INLINE_QUESTION_RE.sub("", " ".join(raw.split())).strip()
-        if kontaktdaten.enthaelt_kontaktdaten(raw) or _PERSON_RE.search(found):
+        names = {w for n in map(_NAME_LINE_RE.match, lines) if n for w in re.findall(r"[^\W\d_]{3,}", n.group(1))}
+        if kontaktdaten.enthaelt_kontaktdaten(raw) or kontaktdaten.PLATZHALTER in found or _PERSON_RE.search(found) \
+                or (names - {"Einwohnerfrage"}) & set(re.findall(r"[^\W\d_]{3,}", found)):
             return None
         return found if 3 <= len(found) <= SUBJECT_MAX else None
     return None
@@ -69,7 +76,8 @@ def label_questions(files: list[dict], texts: dict[str, str | None]) -> list[dic
 
 
 def neutral_items(stored: object) -> object:
-    """Rename the files of question times inside a stored agenda diff
+    """Rename the files of question times inside a stored agenda
+    (``agenda_snapshots.items_json``) or a diff of two
     (``agenda_changes.diff_json``), wherever an item sits in it."""
     if isinstance(stored, list):
         return [neutral_items(x) for x in stored]
