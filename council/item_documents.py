@@ -29,7 +29,7 @@ from collections import OrderedDict
 from itertools import zip_longest
 from typing import TYPE_CHECKING, Any
 
-from council.kontaktdaten import maskieren
+from council.kontaktdaten import maskieren, masked_with_marks
 
 if TYPE_CHECKING:
     import numpy as np
@@ -107,9 +107,10 @@ def _windows(raw: str) -> list[tuple[int, str]]:
     return out
 
 
-def _clean(raw: str) -> str:
+def _clean(masked: str) -> str:
     from council.mcp_tools import _volltext  # noqa: PLC0415 — shared text repair
-    return _volltext(maskieren(raw))
+    # Once more: the repair joins lines, and with them what stood on two.
+    return maskieren(_volltext(masked))
 
 
 def _page(offsets: list[int] | None, position: int) -> int | None:
@@ -233,11 +234,14 @@ def for_item(store: Any, ksinr: int, item_number: str, question: str, terms: str
             continue
         if len(docs) == DOCUMENTS_MAX:
             break
+        # Before anything is cut: a cut through an address leaves two halves
+        # that no pattern knows.
+        raw, offsets = masked_with_marks(raw, (profiles.get(d["document_id"]) or {}).get("page_offsets") or [])
         docs.append({
             "nr": len(docs) + 1, "document_id": d["document_id"], "label": d["label"], "url": d["url"],
             "is_template": d["doc_type"] == "template", "doc_type": d["doc_type"],
             "first_seen": d.get("first_seen"), "applicants": d.get("applicants") or [],
-            "raw": raw, "offsets": (profiles.get(d["document_id"]) or {}).get("page_offsets")})
+            "raw": raw, "offsets": offsets})
     room, long_ones = TOTAL_CHARS, []
     if sum(len(d["raw"]) for d in docs) <= _CLEAN_WHOLE:
         for d in docs:
