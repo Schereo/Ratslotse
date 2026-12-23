@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import { AbrufFehler } from "@/components/abruf-fehler";
+import { AnalysisSkeleton } from "@/components/analysis-page";
 import { EmptyState, Segmented, TableSkeleton } from "@/components/ui";
 import { NEUER_RAT_HREF } from "@/components/neuer-rat";
 import { api } from "@/lib/api";
@@ -42,7 +43,7 @@ export function PeopleView() {
   const { data, loading, error, refetch } = useFetch<Roster>("/council/roster", { shared: true });
   // The key of "Meine Themen": the navigation has asked for them already.
   const topics = useQuery({ queryKey: ["topics"], queryFn: () => api.get<Topic[]>("/topics") });
-  if (loading || topics.isPending) return <div className="py-4"><TableSkeleton rows={8} cols={4} /></div>;
+  if (loading || topics.isPending) return <AnalysisSkeleton sub="personen" />;
   if (!data) return <AbrufFehler error={error} onRetry={refetch} was="Diese Übersicht" />;
   if (data.members.length === 0 && data.others.length === 0) {
     return <EmptyState mascot="sleep" title="Noch keine Personen" hint="Es sind noch keine Anwesenheitslisten eingelesen." />;

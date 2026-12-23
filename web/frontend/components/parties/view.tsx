@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { Card, ChartSkeleton, EmptyState, Segmented } from "@/components/ui";
+import { AnalysisSkeleton } from "@/components/analysis-page";
+import { Card, EmptyState, Segmented } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { darfWerkzeuge } from "@/lib/rechte";
 import { useFetch } from "@/lib/use-fetch";
@@ -22,7 +23,7 @@ export function PartiesView() {
   const { data, loading } = useFetch<Overview>("/council/factions");
   const [term, setTerm] = useState<"now" | "previous">("now");
   const [active, setActive] = useState<string | null>(null);
-  if (loading) return <div className="py-4"><ChartSkeleton bars={8} /></div>;
+  if (loading) return <AnalysisSkeleton sub="parties" />;
   if (!data || data.factions.length === 0) {
     return <EmptyState mascot="sleep" title="Noch keine Fraktionen" hint="Die Besetzung des Rats ist noch nicht abgerufen." />;
   }
