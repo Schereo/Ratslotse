@@ -706,7 +706,9 @@ lotti-placeholder {
    lassen sich so sauber ausdrucken oder als PDF weitergeben. */
 @media print {
   aside,
-  header,
+  /* The page bar — not the title of the page, which sits in a <header> too:
+     until 12/2026 a printed agenda item did not say which item it was. */
+  header:not(.print-keep),
   nav,
   footer,
   .print-hidden {

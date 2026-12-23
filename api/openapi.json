@@ -25899,6 +25899,13 @@
           "url": {
             "title": "Url",
             "type": "string"
+          },
+          "wording": {
+            "title": "Wording",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [

@@ -32,7 +32,7 @@ from kern import foreign_text, llm, prompts
 
 from . import ris
 from .impact import vorlagen_kern
-from .parties import classify_faction, order_key, parties_in_text
+from .parties import classify_faction, normalize_party, order_key, parties_in_text
 from .store_personen import PersonenMixin
 
 #: Wie die Kartentexte: GPT-6 Luna im Flex-Tarif, kein Feature mit
@@ -82,7 +82,9 @@ def faction_of(raw: str | None) -> tuple[str | None, bool]:
     if not roh:
         return None, False
     c = classify_faction(roh)
-    if c["kind"] == "group" or (c["kind"] == "party" and len(parties_in_text(roh)) == 1):
+    # Eine Wählergemeinschaft („WFO") kennt nur `classify_faction`.
+    if c["kind"] == "group" or (c["kind"] == "party" and (
+            len(parties_in_text(roh)) == 1 or normalize_party(roh) is None)):
         return c["label"], True
     # „SPD/ CDU": zwei Fraktionen gemeinsam — keiner allein zuzuschlagen.
     return roh, False

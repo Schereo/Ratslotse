@@ -28,6 +28,7 @@ from council import ris
 from council import geld as _geld
 from council.geld import alltag as _alltag
 from council.kontaktdaten import maskieren
+from council.parties import normalize_party
 from council.topics import _strip_fences  # noqa: F401  (kept for symmetry / future use)
 
 # Antwort-Modell: GPT-6 Luna seit P4a (23.09.2026), Tims Entscheidung nach
@@ -1975,7 +1976,7 @@ _AUFLOESBARE_GRUPPEN = {"FDP/Volt"}
 
 def _nachname_gefaltet(name: str) -> str | None:
     """Letztes Namens-Token ohne Titel/Anreden — der kollisionsfreie Schlüssel
-    (unter den 51 Ratspersonen gibt es keine doppelten Nachnamen)."""
+    (doppelte Nachnamen löst ``finde_person`` auf)."""
     toks = [t for t in _falte(name).split()
             if t not in {"dr", "prof", "dipl", "ing", "med", "herr", "frau",
                          "ratsherr", "ratsfrau"}]
@@ -2026,7 +2027,12 @@ def protokolle_verlinken(store, rows: list[dict]) -> None:
 def finde_person(store, question: str) -> dict | None:
     """Personen-Fragetyp: Nennt die Frage eine Ratsperson (Voll- oder
     Nachname, umlaut-gefaltet, ganze Wörter)? Liefert
-    {name, party, nachname} — deterministisch, kostenlos."""
+    {name, party, nachname} — deterministisch, kostenlos.
+
+    Sagt die Frage nur „Schilling" und sitzen oder saßen mehrere Schillings im
+    Rat, entscheidet eine genannte Partei. Sonst bleiben ``name`` und ``party``
+    leer: Die Suche nimmt dann die Beiträge beider, jeden mit vollem Namen
+    (``speeches_of_surname``), statt sich für eine Person zu entscheiden."""
     try:
         index = store.personen_suchindex()
     except Exception:  # noqa: BLE001
@@ -2052,7 +2058,15 @@ def finde_person(store, question: str) -> dict | None:
         treffer.append((laenge, {"name": name, "party": party, "nachname": original}))
     if not treffer:
         return None
-    return max(treffer, key=lambda t: t[0])[1]
+    laengste = max(laenge for laenge, _ in treffer)
+    personen = [p for laenge, p in treffer if laenge == laengste]
+    if len(personen) > 1:
+        parteien = {normalize_party(wort) for wort in question.split()} - {None}
+        genannt = [p for p in personen if normalize_party(p["party"]) in parteien]
+        if len(genannt) != 1:
+            return {"name": "", "party": None, "nachname": personen[0]["nachname"]}
+        personen = genannt
+    return personen[0]
 
 
 def finde_ort(question: str, store=None) -> dict | None:

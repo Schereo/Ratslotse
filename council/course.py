@@ -25,6 +25,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from .citizen_questions import QUESTION_TIME_RE
+
 #: „Ö 11.3" → Präfix „Ö", Nummer „11.3" (dieselbe Form wie im Store).
 NUMBER_RE = re.compile(r"^\s*([A-Za-zÖÄÜöäü]+)\s+([\d.]+?)\.?\s*$")
 
@@ -51,7 +53,6 @@ FRAME_RE = re.compile(
 #: Was ohne jeden Inhalt trotzdem ans Ende gehört.
 END_RE = re.compile(r"Anfragen und Anregungen|^\s*Verschiedenes", re.IGNORECASE)
 
-QUESTION_TIME_RE = re.compile(r"Einwohnerfragestunde", re.IGNORECASE)
 INQUIRIES_RE = re.compile(r"Anfragen und Anregungen|^\s*Verschiedenes", re.IGNORECASE)
 ANNOUNCEMENT_RE = re.compile(r"^\s*Mitteilung|^\s*Berichte? der Verwaltung\s*$", re.IGNORECASE)
 

@@ -1,8 +1,8 @@
 {
   "output": "ios/Resources/shared-note.html",
-  "output_sha256": "afe6af9921e956070afdd543ab62cadef045daef08b081adde89fdbaae62c25c",
+  "output_sha256": "567c0cecac0403a8cc5a1d70c0715b8e8d71876402b7d305d54b10c0e880afe5",
   "inputs": {
-    "web/frontend/app/globals.css": "c2172f6d51c161843919d5b6ec8de545a3ab013e2421a75d39ed10e668d06778",
+    "web/frontend/app/globals.css": "f0ff972116d76a9eb131a20040b71a61e29714dd75a38f08f6ebbb394057879b",
     "web/frontend/components/aufklapp.tsx": "f3203435544474fdfb10dd2ece05ad31d7f53afcd114aab6b1298921559e78c2",
     "web/frontend/components/gleit-marker.tsx": "dd026693b40caccb46d272e321560dcfa873d3e493135054f59efc5e1e2577a2",
     "web/frontend/components/notiz/chat-bridge.tsx": "c53fa6b093a7fe1b32eac5bd79066ef797878792ceed83c4cab89896a0a25c2d",

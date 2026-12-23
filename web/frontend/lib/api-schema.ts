@@ -19099,6 +19099,8 @@ export interface components {
             target?: string | null;
             /** Url */
             url: string;
+            /** Wording */
+            wording?: string | null;
         };
         /** ItemAmendmentStatement */
         ItemAmendmentStatement: {
@@ -41546,4 +41548,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 238316e4312155388c834d690f38e5e489b99d061b89cd9e99bdb50c25266837
+// vertrag-sha256: 4bc56c04816b6d27322c3f9d0d1d37c7bd4d7d4977b7dad2ed8bdc1adcafae55

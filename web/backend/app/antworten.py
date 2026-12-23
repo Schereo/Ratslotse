@@ -4121,6 +4121,9 @@ class ItemAmendment(TypedDict):
     diff: NotRequired[list[list[str]] | None]
     meaning: NotRequired[ItemAmendmentStatement | None]
     reason: NotRequired[ItemAmendmentStatement | None]
+    #: Der ganze Beschlussvorschlag des Antrags, ein Punkt je Zeile; ``None``,
+    #: wenn ihn der Code nicht sicher ausschneiden kann.
+    wording: NotRequired[str | None]
     base_template: NotRequired[str | None]
     base_missing: NotRequired[bool]
 

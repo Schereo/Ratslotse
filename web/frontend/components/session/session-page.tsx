@@ -239,7 +239,7 @@ function Board({ ctx }: { ctx: Ctx }) {
   const mitlesen = ctx.mitlesen && (phase === "live" || (phase === "before" && data.session_date === localTodayISO(ctx.now)));
 
   return (
-    <header aria-labelledby="sitzung-titel" className="hh-tafel mt-3 rounded-[18px] p-4 [overflow-wrap:anywhere] sm:p-8">
+    <header aria-labelledby="sitzung-titel" className="print-keep hh-tafel mt-3 rounded-[18px] p-4 [overflow-wrap:anywhere] sm:p-8">
       <div className="flex flex-col gap-x-6 gap-y-4 breit:flex-row breit:items-start breit:justify-between">
         <div className="min-w-0">
           <p className={KICKER}>{sessionKicker(data, ctx.now)}</p>
@@ -262,7 +262,7 @@ function Board({ ctx }: { ctx: Ctx }) {
         </div>
         {/* Schmal zwei je Reihe, sonst nebeneinander rechts oben. */}
         <div role="group" aria-label="Aktionen zur Sitzung"
-          className="flex flex-wrap gap-2 *:grow *:basis-[calc(50%-4px)] sm:*:grow-0 sm:*:basis-auto breit:flex-none breit:justify-end">
+          className="flex flex-wrap gap-2 *:grow *:basis-[calc(50%-4px)] print:hidden sm:*:grow-0 sm:*:basis-auto breit:flex-none breit:justify-end">
           {/* Mitlesen am Tag der Sitzung und währenddessen, davor der Kalender
               (Plan, Schritt 5). */}
           {mitlesen && (

@@ -62,7 +62,9 @@ const ABKUERZUNG: Record<string, string> = {
 export function kurzeTitel(labels: readonly string[]): string[] {
   const titel = labels.map(ohneDatum);
   const woerter = titel.map((t) => t.split(/\s+/).filter(Boolean));
-  if (woerter.length < 3) return titel.map(ausschreiben);
+  // „Einwohnerfrage 3: Lärmschutz …“ ist schon der Name — ohne das Wort stünde
+  // „3: Lärmschutz …“ neben der laufenden Nummer der Zeile.
+  if (woerter.length < 3 || titel.every((t) => t.startsWith("Einwohnerfrage"))) return titel.map(ausschreiben);
   const zahl = (w: string) => /^\d+$/.test(w);
   const gleich = (a: string, b: string) => a === b || (zahl(a) && zahl(b));
   const haeufigster = (kandidaten: (string | undefined)[]): string | undefined => {
