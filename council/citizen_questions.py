@@ -2,40 +2,80 @@
 
 The council information system names these files as it likes: „Einwohnerfrage 1",
 „EWF … (003) geschwärzt", sometimes with the surname of the person who asks.
-The page shows the subject of the question instead, taken from the form's own
-line „Betreff der Frage" — never a name, and never the raw file label, because
-a label alone does not say whether it holds a subject or a name."""
+That label never enters the database: the scraper replaces it with
+„Einwohnerfrage 2" (``neutral``), so every reader — page, app, MCP server,
+search, change mail — is safe without knowing about it. Where the text is at
+hand, the page adds the subject from the form's own line „Betreff der Frage"
+(``label_questions``)."""
 
 from __future__ import annotations
 
 import re
 
-_SUBJECT_RE = re.compile(
-    r"Betreff(?:\s+der\s+Frage)?\s*:\s*(.+?)\s*(?=\n\s*\n|\n?\s*\d{1,2}\.\s*Frage\b|\n\s*Frage\b|\n\s*Sehr geehrte|\Z)",
-    re.IGNORECASE | re.DOTALL)
+from council import kontaktdaten
+
+#: The item itself, not a motion about it („Ablauf Einwohnerfragestunde
+#: (CDU-Fraktion …) - Beschlussantrag").
+QUESTION_TIME_RE = re.compile(r"^\s*Einwohnerfrage(?:stunde|n)\b", re.IGNORECASE)
 _NUMBER_RE = re.compile(r"\b(?:Einwohnerfragen?|EW|EWF)\s*(?:EW\s*)?(\d{1,2})\b", re.IGNORECASE)
+_SUBJECT_LINE_RE = re.compile(r"^[ \t]*Betreff(?: der Frage)?[ \t]*:(.*)$", re.IGNORECASE)
+#: What follows the subject on the form: the question, the letter, the next field.
+_NEXT_RE = re.compile(r"^(?:\d{1,2}\. ?)?Frage\b|^Sehr geehrte|^[A-ZÄÖÜ][\wäöüß/ -]{1,30}:", re.IGNORECASE)
+_INLINE_QUESTION_RE = re.compile(r"\b\d{1,2}\. ?Frage\b.*$", re.IGNORECASE)
+_PERSON_RE = re.compile(r"\b(?:Herrn?|Frau|Familie|Eheleute)\s+(?:Dr\.\s+)?[A-ZÄÖÜ]")
 SUBJECT_MAX = 120
 
 
 def subject(text: str | None) -> str | None:
-    """The subject line of the form, or ``None``."""
-    m = _SUBJECT_RE.search(text or "")
-    s = " ".join(m.group(1).split()) if m else ""
-    return s if 3 <= len(s) <= SUBJECT_MAX else None
+    """The subject of a question, or ``None``: line by line, and rather nothing
+    than a line that could carry a name or an address."""
+    lines = [" ".join(line.split()) for line in (text or "")[:4000].splitlines()]
+    for i, line in enumerate(lines):
+        m = _SUBJECT_LINE_RE.match(line)
+        if not m:
+            continue
+        parts = [m.group(1).strip()]
+        for following in lines[i + 1:i + 6]:
+            if (not following and any(parts)) or _NEXT_RE.match(following):
+                break
+            parts.append(following)
+        raw = "\n".join(p for p in parts if p)
+        found = _INLINE_QUESTION_RE.sub("", " ".join(raw.split())).strip()
+        if kontaktdaten.enthaelt_kontaktdaten(raw) or _PERSON_RE.search(found):
+            return None
+        return found if 3 <= len(found) <= SUBJECT_MAX else None
+    return None
+
+
+def neutral(files: list[dict]) -> list[dict]:
+    """The files in the order of their numbers, named „Einwohnerfrage 2"."""
+    def number(f: dict) -> int:
+        m = _NUMBER_RE.search(f.get("label") or "")
+        return int(m.group(1)) if m else 99
+
+    ordered = sorted(files, key=number)
+    return [{**f, "label": "Einwohnerfrage" if len(files) == 1 else f"Einwohnerfrage {n}"}
+            for n, f in enumerate(ordered, 1)]
 
 
 def label_questions(files: list[dict], texts: dict[str, str | None]) -> list[dict]:
-    """The files of a question time in the order of their numbers, labelled
-    „Einwohnerfrage 2: Lärmschutz am Schlossplatz" — without a readable text
-    just „Einwohnerfrage 2". ``texts``: url → stored text."""
-    def number(f: dict) -> int | None:
-        m = _NUMBER_RE.search(f["label"] or "")
-        return int(m.group(1)) if m else None
-
-    ordered = sorted(files, key=lambda f: number(f) or 99)
+    """``neutral`` plus the subject: „Einwohnerfrage 2: Lärmschutz am
+    Schlossplatz". ``texts``: url → stored text."""
     out = []
-    for n, f in enumerate(ordered, 1):
-        head = "Einwohnerfrage" if len(files) == 1 else f"Einwohnerfrage {n}"
-        s = subject(texts.get(f["url"]))
-        out.append({**f, "label": f"{head}: {s}" if s else head})
+    for f in neutral(files):
+        s = subject(texts.get(f.get("url") or ""))
+        out.append({**f, "label": f"{f['label']}: {s}"} if s else f)
     return out
+
+
+def neutral_items(stored: object) -> object:
+    """Rename the files of question times inside a stored agenda diff
+    (``agenda_changes.diff_json``), wherever an item sits in it."""
+    if isinstance(stored, list):
+        return [neutral_items(x) for x in stored]
+    if not isinstance(stored, dict):
+        return stored
+    files = stored.get("anlagen")
+    if isinstance(files, list) and files and QUESTION_TIME_RE.match(str(stored.get("title") or "")):
+        return {**stored, "anlagen": neutral([f for f in files if isinstance(f, dict)])}
+    return {k: neutral_items(v) for k, v in stored.items()}

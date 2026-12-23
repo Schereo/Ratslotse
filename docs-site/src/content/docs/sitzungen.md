@@ -68,8 +68,10 @@ Abstand aus derselben Jahreszeit früherer Jahre.
 
 **Fragen in der Einwohnerfragestunde** heißen auf der Seite nach ihrem Betreff
 („Einwohnerfrage 3: Lärmschutz am Schlossplatz“). Die Stadt nennt die Dateien
-manchmal nach der Person, die fragt; diesen Namen zeigt die Seite nie
-(`council/citizen_questions.py`). Ohne lesbaren Betreff bleibt „Einwohnerfrage 3“.
+manchmal nach der Person, die fragt. Dieser Name kommt nicht in die Datenbank:
+Der Scraper ersetzt ihn beim Einlesen (`council/citizen_questions.py`), also
+fehlt er auch im MCP-Dienst, in Änderungsmails und in „Frag den Rat“. Ohne
+lesbaren Betreff bleibt „Einwohnerfrage 3“.
 
 ## Die Punkt-Seite
 
@@ -206,8 +208,8 @@ Basis, gegen die geändert wird, löst der Code auf, wo er kann:
 - **Beschlussvorschlag.** Ersetzt der Antrag ihn, steht er als Quelle daneben.
 - **Andere Fassung.** Nennt der Antrag eine andere Fassung derselben Vorlage
   („26/0351/1“ am Punkt 26/0351/2) oder nennt er eine Nummer selbst als seinen
-  Gegenstand („Änderungsantrag zur Vorlage …“), ist sie die Basis, und das
-  Ergebnis sagt das. Jede andere Nummer im Text ist nur ein Verweis.
+  Gegenstand („Änderungsantrag zur Vorlage …“, „… (Vorlage 16/0667) wird wie
+  folgt ergänzt“), ist sie die Basis, und das Ergebnis sagt das. Jede andere Nummer im Text ist nur ein Verweis.
 
 Zwei Angaben liest der Code bei jeder Anzeige frisch aus dem Text, ohne Modell:
 

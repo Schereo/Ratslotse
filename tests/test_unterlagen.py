@@ -66,6 +66,47 @@ def test_questions_of_residents_show_the_subject_never_the_name(tmp_path):
         store.close()
 
 
+def test_file_names_of_question_times_never_reach_the_database(tmp_path):
+    """Scraper for the new ones, a one-time migration for the stock — so the
+    change mail, the MCP server and „Frag den Rat" cannot show a surname."""
+    from bs4 import BeautifulSoup
+
+    from council.scraper import CouncilScraper
+
+    html = ("<table><tr class='smc-t-r-l'><td class='tofnum'>Ö 5</td><td class='tobetreff'><a href='#'>{}</a></td>"
+            "<td><a href='getfile.php?id=9&type=do' title='x'>EWF Mustermann (003) geschwärzt</a></td></tr></table>")
+    def files(title):
+        items = CouncilScraper(delay=0)._parse_agenda(BeautifulSoup(html.format(title), "html.parser"))
+        return [f["label"] for i in items for f in i.anlagen]
+    assert files("Einwohnerfragestunde") == ["Einwohnerfrage"]
+    assert files("Ablauf Einwohnerfragestunde (CDU-Fraktion) - Beschlussantrag") == ["EWF Mustermann (003) geschwärzt"]
+
+    db = tmp_path / "council.sqlite"
+    store = CouncilStore(db)
+    session = _sitzung([])
+    session.agenda_items = [AgendaItem(item_number="Ö 5", title="Einwohnerfragestunde", template_number="",
+                                       anlagen=[{"label": "EWF Mustermann", "url": URL.format(9)}])]
+    store.save_session(session)
+    with store._conn:
+        store._conn.execute("DELETE FROM council_migration_marks WHERE marke = 'question_files_renamed'")
+    store.close()
+    store = CouncilStore(db)
+    try:
+        assert store.top_anlagen(4709)[0]["label"] == "Einwohnerfrage"
+    finally:
+        store.close()
+
+
+def test_subject_of_a_question_carries_no_person():
+    from council.citizen_questions import subject
+
+    assert subject("Betreff der Frage:\nLärmschutz\nam Schlossplatz\n\n1. Frage: Wann?") == "Lärmschutz am Schlossplatz"
+    assert subject("Betreff: Bezahlkarte 1. Frage: Wann?") == "Bezahlkarte"
+    assert subject("Betreff der Frage:\nName: Erika Mustermann\nAnschrift: Musterweg 1") is None
+    assert subject("Betreff: Beschwerde von Frau Mustermann") is None
+    assert subject("Betreff: Rückfrage an erika@example.org") is None
+
+
 def test_art_aus_label_und_kopf():
     assert document_types.classify("Änderungsantrag CDU Geschäftsordnung") == "amendment"
     assert document_types.classify("Berichtsantrag FDP") == "report_request"

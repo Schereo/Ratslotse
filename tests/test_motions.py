@@ -61,6 +61,8 @@ def test_fassungsbezug():
     assert motions.base_reference("Antrag zu TOP 9 der Vorlage 26/0792", "26/0792") is None
     # A cited paper is no base: the FDP motion of 14.12.2026 mentions an accident report.
     assert motions.base_reference("Laut Bericht (Vorlage 26/0602) gab es dort keine Unfälle.", "26/0950") is None
+    # The decision it adds to is one, even from another year (CDU, 08.10.2026).
+    assert motions.base_reference("Der Ratsbeschluss von 2016 (Vorlage 16/0667) wird wie folgt ergänzt: …", "26/0813") == "16/0667"
     # Another version of the item's own template is one.
     assert motions.base_reference("Der Punkt 2 der Vorlage 26/0351/1 wird gestrichen.", "26/0351/2") == "26/0351/1"
 

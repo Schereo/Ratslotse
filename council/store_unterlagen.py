@@ -131,7 +131,7 @@ class UnterlagenMixin(StoreBasis):
         if not punkt:
             return []
         tn = (punkt["template_number"] or "").strip()
-        from .course import QUESTION_TIME_RE  # noqa: PLC0415 — circular import
+        from council.citizen_questions import QUESTION_TIME_RE  # noqa: PLC0415
 
         # What residents ask is no motion, even where it quotes one: the stored
         # profile says „motion" for a question about „Beschlussantrag der Gruppe …".

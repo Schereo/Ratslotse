@@ -260,6 +260,50 @@ class SitzungenMixin(StoreBasis):
             logging.getLogger("ratslotse.council.store").warning(
                 "Tagesordnungs-Diffs umgeschrieben: %d Zeilen", len(geaendert))
 
+    def _question_files_renamed(self) -> None:
+        """Take the raw file names of question times out of the stock — once.
+
+        They can hold the surname of the resident who asks. New ones never get
+        in (``council/scraper.py``); this covers the rows and the agenda diffs
+        from before 12/2026. The city's own page still has the original."""
+        from council import citizen_questions as cq  # noqa: PLC0415
+
+        with self._conn:
+            self._conn.execute(
+                "CREATE TABLE IF NOT EXISTS council_migration_marks ("
+                "marke TEXT PRIMARY KEY, gesetzt_am TEXT NOT NULL)")
+        mark = "question_files_renamed"
+        if self._conn.execute("SELECT 1 FROM council_migration_marks WHERE marke = ?", (mark,)).fetchone():
+            return
+        groups: dict[tuple, list[dict]] = {}
+        diffs: list[tuple[str, int]] = []
+        if self._conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'council_agenda_attachments'").fetchone():
+            for r in self._conn.execute(
+                    "SELECT aa.id, aa.ksinr, aa.item_number, aa.label, i.title FROM council_agenda_attachments aa "
+                    "JOIN council_agenda_items i ON i.ksinr = aa.ksinr AND i.item_number = aa.item_number "
+                    "WHERE i.title LIKE '%inwohnerfrage%' ORDER BY aa.id"):
+                if cq.QUESTION_TIME_RE.match(r["title"] or ""):
+                    groups.setdefault((r["ksinr"], r["item_number"]), []).append({"id": r["id"], "label": r["label"]})
+        if "diff_json" in {r[1] for r in self._conn.execute("PRAGMA table_info(agenda_changes)")}:
+            for r in self._conn.execute(
+                    "SELECT rowid AS rid, diff_json FROM agenda_changes WHERE diff_json LIKE '%inwohnerfrage%'"):
+                try:
+                    old = json.loads(r["diff_json"])
+                except ValueError:
+                    continue
+                new = cq.neutral_items(old)
+                if new != old:
+                    diffs.append((json.dumps(new, ensure_ascii=False), r["rid"]))
+        with self._conn:
+            # Only with rows: on a fresh database the tables do not exist yet.
+            if groups:
+                self._conn.executemany("UPDATE council_agenda_attachments SET label = ? WHERE id = ?",
+                                       [(f["label"], f["id"]) for files in groups.values() for f in cq.neutral(files)])
+            if diffs:
+                self._conn.executemany("UPDATE agenda_changes SET diff_json = ? WHERE rowid = ?", diffs)
+            self._conn.execute("INSERT OR REPLACE INTO council_migration_marks (marke, gesetzt_am) "
+                               "VALUES (?, datetime('now'))", (mark,))
+
     def save_session(self, session: CouncilSession) -> None:
         now = datetime.utcnow().isoformat(timespec="seconds")
         with self._conn:
@@ -1725,7 +1769,7 @@ class SitzungenMixin(StoreBasis):
         # Reihenfolge steht hier fest, damit Web und iOS dieselbe wählen.
         kartentext = {r["item_number"]: r["text"] for r in self._conn.execute(
             "SELECT item_number, text FROM agenda_item_social WHERE ksinr = ?", (ksinr,))}
-        from .course import QUESTION_TIME_RE  # noqa: PLC0415 — Ringschluss
+        from .citizen_questions import QUESTION_TIME_RE  # noqa: PLC0415
         from .dringlichkeit import ist_dringlichkeitsantrag  # noqa: PLC0415 — Ringschluss
 
         for item in out:

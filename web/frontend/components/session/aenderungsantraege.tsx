@@ -130,7 +130,7 @@ export function AntragKarte({ a }: { a: Antrag }) {
           )}
           {a.wording && <Wortlaut text={a.wording} closed={vergleich} />}
           {a.base_missing && <p className={META}>Die geltende Fassung liegt den Unterlagen nicht bei.</p>}
-          {a.base_template && <p className={META}>Bezieht sich auf die Fassung {a.base_template}.</p>}
+          {a.base_template && <p className={META}>Bezieht sich auf die Vorlage {a.base_template}.</p>}
           {a.reason && <ErklaerBereich><p className={HINWEIS}><Erklaert text={a.reason.text} /></p></ErklaerBereich>}
         </div>
       ) : absender ? (

@@ -87,13 +87,17 @@ def paragraph_text(statute: str, section: str, paragraph: str | None) -> str | N
 
 #: „Änderungsantrag für die Beschlussvorlage 26/0351/1".
 _SUBJECT_RE = re.compile(r"Änderungsantrag\b[^.]{0,60}vorlage\s*(?:Nr\.?\s*)?$", re.IGNORECASE)
+#: „Der Ratsbeschluss vom 26. September 2016 (Vorlage 16/0667) wird wie folgt ergänzt".
+_CHANGED_RE = re.compile(r"^\W{0,2}\s*(?:wird|werden)\s+(?:wie\s+folgt\s+)?(?:geändert|ergänzt|ersetzt|gestrichen|neu\s+gefasst)",
+                         re.IGNORECASE)
 _VORLAGE_NR_RE = re.compile(r"\b(\d{2}/\d{4}(?:/\d+)?)\b")
 
 
 def base_reference(motion_text: str, item_template: str | None) -> str | None:
     """The version a motion wants to change, if it is not the one on the agenda:
     another version of the same template („26/0351/1" at 26/0351/2), or a number
-    the motion itself calls its subject („Änderungsantrag zur Vorlage …").
+    the motion itself calls its subject („Änderungsantrag zur Vorlage …",
+    „… (Vorlage 16/0667) wird wie folgt ergänzt").
 
     Any other number is a reference, not a base. Until 12/2026 the first one
     counted, and a motion that cited an accident report (26/0602) was said to
@@ -106,7 +110,8 @@ def base_reference(motion_text: str, item_template: str | None) -> str | None:
         nr = m.group(1)
         if nr == item_template:
             continue
-        if nr == eigene or nr.startswith(eigene + "/") or _SUBJECT_RE.search(text[max(0, m.start() - 90):m.start()]):
+        if nr == eigene or nr.startswith(eigene + "/") or _SUBJECT_RE.search(text[max(0, m.start() - 90):m.start()]) \
+                or _CHANGED_RE.match(text[m.end():m.end() + 60]):
             return nr
     return None
 
