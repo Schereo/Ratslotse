@@ -60,6 +60,12 @@ GRUPPEN: tuple[tuple[str, ...], ...] = (
     # Hier ist die kürzere Form die jüngste — die Regel oben löst auch das
     # richtig, weil sie nur auf das Datum sieht.
     ("christine-wolff", "christine-berta-wolff"),
+    # 224 + 9 Sitzungen (Grüne), davor 2007–2013 beratend für BSH/NVN im
+    # Umweltausschuss, den sie seit 08/2025 leitet; keine gemeinsame
+    # Anwesenheitsliste, ein Ratsmandat seit 2021-11-01, offen. Ohne die Zeile
+    # stand sie zweimal im Verzeichnis und galt im Rat ab 2026 als „neu"
+    # (``council_history``: zwei Formen, also keine Geschichte).
+    ("ruth-druegemoeller", "ruth-regina-druegemoeller"),
     # Geprüft am Bestand 21.08.2026 (Tims Befund, dass dieselbe Person zweimal
     # im Verzeichnis steht). Die vier folgenden Gruppen kommen aus derselben
     # Prüfung, decken aber einen Fall ab, den `verdachtsfaelle` bewusst nicht
