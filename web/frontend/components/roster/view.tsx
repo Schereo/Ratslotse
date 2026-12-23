@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -13,17 +13,20 @@ import { api } from "@/lib/api";
 import { shortCommittee } from "@/lib/committees";
 import { useFeature } from "@/lib/features";
 import { useFlip } from "@/lib/flip";
-import { arrange, firstCommittee, orderFromAddress, orderToAddress, type District, type Mode, type Order, type Roster, type RosterMember, type RosterTopic, type Row } from "@/lib/roster";
+import { arrange, inOrder, orderFromAddress, orderToAddress, type District, type Mode, type Order, partiesOf, type Roster, type RosterMember, type RosterTopic, type Row } from "@/lib/roster";
 import { archivHref } from "@/lib/routes";
 import { fetchShared, preloadShared } from "@/lib/shared-fetch";
 import type { Topic } from "@/lib/types";
 import { reportUiEvent, type UiEvent } from "@/lib/ui-events";
 import { useFetch } from "@/lib/use-fetch";
 import { cn } from "@/lib/utils";
+import { AreaMap } from "./area-map";
+import { Parties } from "./dots";
 import { CouncilTitle, PAGE, PLATES, ROW, ROW_NOTE, ROW_TITLE, SWITCH } from "./frame";
 import { Others } from "./others";
 import { PeekCard, Plate, type Peek } from "./plate";
 import { PeopleSkeleton } from "./skeleton";
+import { CommitteeTables } from "./tables";
 import { PartyVoices } from "./voices";
 
 const MODES: { value: Mode; label: string }[] = [
@@ -85,8 +88,20 @@ function Plates({ roster, districts }: { roster: Roster; districts: District[] }
   /** Whose quote is open, per party; without an entry the newest. */
   const [voices, setVoices] = useState<Record<string, string>>({});
   const [peek, setPeek] = useState<Peek | null>(null);
+  const [party, setParty] = useState<string | null>(null);
+  /** The constituency the mouse is on: on the map the other rows step back,
+   *  in the rows they stay as they are. */
+  const [area, setArea] = useState<{ key: string; on: "map" | "row" } | null>(null);
   const linger = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const wanted = useRef(0);
+  const tapped = useRef<{ table: HTMLElement; top: number } | null>(null);
+  // The table that was tapped stays under the finger, although the plates of
+  // the one before it, further up, are gone. Before `useFlip`, which measures.
+  useLayoutEffect(() => {
+    const was = tapped.current;
+    tapped.current = null;
+    if (was) window.scrollBy({ top: was.table.getBoundingClientRect().top - was.top, behavior: "instant" });
+  }, [order]);
   const { root, capture } = useFlip<HTMLDivElement>(`${order.mode}|${order.at}`, "buehne");
 
   const topic = order.mode === "topic" && order.at ? answers[order.at] ?? null : null;
@@ -116,7 +131,7 @@ function Plates({ roster, districts }: { roster: Roster; districts: District[] }
 
   const show = (p: Peek | null) => {
     clearTimeout(linger.current);
-    if (p) setPeek((open) => (open?.slug === p.slug ? { ...open, by: p.by } : { ...p, follows: open !== null }));
+    if (p) setPeek((open) => (open?.slug === p.slug && open.dot === p.dot ? { ...open, by: p.by } : { ...p, follows: open !== null }));
     else linger.current = setTimeout(() => setPeek(null), LINGER);
   };
 
@@ -148,17 +163,27 @@ function Plates({ roster, districts }: { roster: Roster; districts: District[] }
     window.history.replaceState(null, "", `${here.pathname}?${orderToAddress(here.searchParams, next)}`);
   };
   const chooseMode = (mode: Mode) => void choose({
-    mode, at: mode === "topic" ? roster.topics[0]?.key ?? null : mode === "committee" ? firstCommittee(roster) : null,
+    mode, at: mode === "topic" ? roster.topics[0]?.key ?? null : mode === "committee" ? inOrder(roster.committees)[0]?.name ?? null : null,
   });
 
   const { sentence, rows } = arrange(roster, order, topic, districts);
   const members = new Map(roster.members.map((m) => [m.slug, m]));
-  const chair = order.mode === "committee" ? roster.committees.find((c) => c.name === order.at)?.chair : null;
-  const chips = order.mode === "topic" ? roster.topics.map((t) => ({ at: t.key, label: t.label }))
-    : order.mode === "committee" ? roster.committees.map((c) => ({ at: c.name, label: shortCommittee(c.name) }))
-      .sort((a, b) => a.label.localeCompare(b.label, "de")) : [];
+  const committee = order.mode === "committee" ? roster.committees.find((c) => c.name === order.at) : undefined;
+  const chips = order.mode === "topic" ? roster.topics.map((t) => ({ at: t.key, label: t.label })) : [];
   const peeked = peek ? members.get(peek.slug) : undefined;
-  const parties = rows.filter((r) => r.sayings);
+  const speaking = rows.filter((r) => r.sayings);
+  const parties = partiesOf(roster);
+  const ranks = new Map(parties.flatMap((p) => p.slugs).map((slug, i) => [slug, i]));
+  const picture = {
+    members, onPeek: show, rank: (slug: string) => ranks.get(slug) ?? ranks.size,
+    lit: peek ? new Set([peek.slug]) : party ? new Set(parties.find((p) => p.key === party)?.slugs) : null,
+  };
+  const areas = order.mode === "area" ? roster.views.find((v) => v.key === "area")?.groups ?? [] : [];
+  const plates = rows.filter((r) => !r.sayings).map((row) => (
+    <RowOfPlates key={row.key} row={row} members={members} chair={committee?.chair ?? null} peek={peek} onPeek={show}
+      faded={area?.on === "map" && area.key !== row.key}
+      onPoint={areas.length ? (on) => setArea(on ? { key: row.key, on: "row" } : null) : undefined} />
+  ));
 
   return (
     <section aria-labelledby="der-rat" className="@container">
@@ -167,7 +192,7 @@ function Plates({ roster, districts }: { roster: Roster; districts: District[] }
       <Segmented className={SWITCH} value={order.mode} onChange={chooseMode}
         options={roster.topics.length ? MODES : MODES.filter((m) => m.value !== "topic")} />
       {chips.length > 0 && (
-        <div role="group" aria-label={order.mode === "topic" ? "Thema wählen" : "Ausschuss wählen"} className="mt-3 flex flex-wrap gap-1.5">
+        <div role="group" aria-label="Thema wählen" className="mt-3 flex flex-wrap gap-1.5">
           {chips.map((c) => (
             <button key={c.at} type="button" aria-pressed={order.at === c.at} aria-busy={waiting === c.at}
               onClick={() => { if (order.at !== c.at) void choose({ mode: order.mode, at: c.at }); }}
@@ -188,22 +213,52 @@ function Plates({ roster, districts }: { roster: Roster; districts: District[] }
       )}
       <div ref={root} className="relative mt-3">
         {missing && !failed && <TableSkeleton rows={5} cols={3} />}
-        {parties.length > 0 && (
+        {speaking.length > 0 && (
           <div className="grid grid-cols-1 gap-x-10 @2xl:grid-cols-2">
-            {parties.map((row) => (
+            {speaking.map((row) => (
               <PartyVoices key={row.key} row={row} members={members} speaker={voices[row.key]}
                 onSpeak={(slug) => setVoices((v) => ({ ...v, [row.key]: slug }))} />
             ))}
           </div>
         )}
-        {rows.filter((r) => !r.sayings).map((row) => (
-          <RowOfPlates key={row.key} row={row} members={members} chair={chair ?? null} peek={peek} onPeek={show} />
-        ))}
-        {peek && peeked && <PeekCard key={peek.slug} root={root} peek={peek} m={peeked} />}
+        {committee ? (
+          <div className="flex flex-col">
+            <div className="order-last mt-3 @4xl:order-first @4xl:mb-2 @4xl:mt-0">
+              <Parties parties={parties} lit={party} onLight={setParty}>
+                <span className="inline-flex min-h-7 items-center gap-1.5 whitespace-nowrap px-1.5">
+                  <span aria-hidden className="h-3 w-3 rounded-full border-2 border-foreground" />Vorsitz
+                </span>
+                <span className="inline-flex min-h-7 items-center gap-1.5 whitespace-nowrap px-1.5">
+                  <span aria-hidden className="h-2.5 w-2.5 rounded-full border-2 border-muted-foreground" />berät mit
+                </span>
+              </Parties>
+            </div>
+            <CommitteeTables {...picture} committees={inOrder(roster.committees)} chosen={committee.name}
+              onChoose={(name, table) => {
+                if (name === committee.name) return;
+                tapped.current = { table, top: table.getBoundingClientRect().top };
+                void choose({ mode: "committee", at: name });
+              }}>
+              <h3 className="font-display text-lg font-semibold leading-snug text-foreground">{committee.name}</h3>
+              <p aria-live="polite" className="mb-1 mt-1 text-sm text-muted-foreground">{committee.sentence}</p>
+              {plates}
+              <More href={archivHref({ gremium: committee.name })}>Seite des Ausschusses</More>
+            </CommitteeTables>
+          </div>
+        ) : areas.length > 0 ? (
+          <div className="@4xl:grid @4xl:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] @4xl:gap-x-8">
+            <div className="@4xl:sticky @4xl:top-20 @4xl:self-start">
+              <AreaMap {...picture} areas={areas} chosen={order.at} pointed={area?.key ?? null}
+                own={new Set(areas.filter((g) => districts.some((d) => g.place_ids.includes(d.id))).map((g) => g.key))}
+                onPoint={(key) => setArea(key ? { key, on: "map" } : null)}
+                onChoose={(key) => { if (key !== order.at) void choose({ mode: "area", at: key }); }} />
+              <Parties parties={parties} lit={party} onLight={setParty} />
+            </div>
+            <div className="@container mt-3 @4xl:mt-0">{plates}</div>
+          </div>
+        ) : plates}
+        {peek && peeked && <PeekCard key={`${peek.slug}${peek.dot ? "-punkt" : ""}`} root={root} peek={peek} m={peeked} />}
       </div>
-      {order.mode === "committee" && order.at && (
-        <More href={archivHref({ gremium: order.at })}>Seite des Ausschusses</More>
-      )}
       {elections && order.mode !== "committee" && order.mode !== "topic" && <More href={NEUER_RAT_HREF}>Wie sie gewählt wurden</More>}
     </section>
   );
@@ -217,15 +272,20 @@ function More({ href, children }: { href: string; children: React.ReactNode }) {
   );
 }
 
-function RowOfPlates({ row, members, chair, peek, onPeek }: {
+function RowOfPlates({ row, members, chair, peek, onPeek, faded, onPoint }: {
   row: Row;
   members: Map<string, RosterMember>;
   chair: string | null;
   peek: Peek | null;
   onPeek: (p: Peek | null) => void;
+  /** Another row is the one in question right now. */
+  faded?: boolean;
+  onPoint?: (on: boolean) => void;
 }) {
   return (
-    <div className={ROW}>
+    <div onPointerEnter={(e) => { if (e.pointerType === "mouse") onPoint?.(true); }}
+      onPointerLeave={(e) => { if (e.pointerType === "mouse") onPoint?.(false); }}
+      className={cn(ROW, "transition-opacity duration-tipp", faded && "opacity-30")}>
       <h3 className={ROW_TITLE}>
         {row.label}{" "}
         <span className={ROW_NOTE}>{row.note}</span>

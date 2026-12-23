@@ -17,6 +17,9 @@ export type Peek = {
   by: "mouse" | "touch" | "key";
   /** Another plate's card was open a moment ago. */
   follows?: boolean;
+  /** The dot in the picture the mouse is on. Its card is only the name: a big
+   *  one would cover the other dots of the same person. */
+  dot?: Element;
 };
 
 /** A plate with a quote below it instead of a card: pointing at it lets this
@@ -113,6 +116,13 @@ function placeIn(box: HTMLElement, plate: HTMLElement) {
   return { left, top, width: plate.offsetWidth, height: plate.offsetHeight };
 }
 
+/** The same for a dot in an SVG, which has no offsets. It never moves. */
+function dotIn(box: HTMLElement, dot: Element) {
+  const outer = box.getBoundingClientRect();
+  const { left, top, width, height } = dot.getBoundingClientRect();
+  return { left: left - outer.left, top: top - outer.top, width, height };
+}
+
 function Facts({ m }: { m: RosterMember }) {
   const voting = m.seats.filter((s) => s.votes);
   const seats = (voting.length ? voting : m.seats).map((s) => `${shortCommittee(s.committee)}${s.office === "chair" ? " (Vorsitz)" : ""}`);
@@ -135,8 +145,9 @@ function Facts({ m }: { m: RosterMember }) {
   );
 }
 
-/** Who stands behind the plate. It hangs over it and never leaves the page. Every plate has its own card
- *  (`key`) that grows out of it: one card for all would fly across the page. */
+/** Who stands behind the plate or the dot. It hangs over it and never leaves
+ *  the page. Every plate has its own card (`key`) that grows out of it: one
+ *  card for all would fly across the page. */
 export function PeekCard({ root, peek, m }: {
   root: RefObject<HTMLDivElement | null>;
   peek: Peek;
@@ -144,13 +155,14 @@ export function PeekCard({ root, peek, m }: {
 }) {
   const card = useRef<HTMLDivElement>(null);
   const touch = peek.by === "touch";
+  const { dot } = peek;
   const [at, setAt] = useState<{ left: number; top: number; origin: string } | null>(null);
   useLayoutEffect(() => {
     const box = root.current;
     const plate = box?.querySelector<HTMLElement>(`[data-flip="${CSS.escape(m.slug)}"]`);
     const own = card.current;
-    if (!box || !plate || !own) return;
-    const spot = placeIn(box, plate);
+    if (!box || !own || (!plate && !dot)) return;
+    const spot = dot ? dotIn(box, dot) : placeIn(box, plate!);
     const width = own.offsetWidth;
     const height = own.offsetHeight;
     const middle = spot.left + spot.width / 2;
@@ -167,17 +179,17 @@ export function PeekCard({ root, peek, m }: {
       // The edge of the plate, also where the card has moved in from the side.
       origin: `${middle - left}px ${above ? height + GAP : -GAP_BELOW}px`,
     });
-  }, [root, m.slug, touch]);
+  }, [root, m.slug, touch, dot]);
   return (
     <div ref={card} data-peek aria-hidden={!touch}
-      style={{ width: `min(${WIDTH}px, 100%)`, left: at?.left ?? 0, top: at?.top ?? 0, visibility: at ? "visible" : "hidden", transformOrigin: at?.origin }}
-      className={cn("absolute z-30 rounded-xl border border-border bg-popover px-3.5 py-3 shadow-lg",
+      style={{ width: dot ? "max-content" : `min(${WIDTH}px, 100%)`, left: at?.left ?? 0, top: at?.top ?? 0, visibility: at ? "visible" : "hidden", transformOrigin: at?.origin }}
+      className={cn("absolute z-30 rounded-xl border border-border bg-popover shadow-lg", dot ? "px-3 py-2" : "px-3.5 py-3",
         at && (peek.follows ? "gb-heraus-weiter" : "gb-heraus"), !touch && "pointer-events-none")}>
       <p className="font-display text-base font-semibold leading-tight text-popover-foreground">{m.name}</p>
       <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-muted-foreground">
         <PartyDot color={m.color} colorDark={m.color_dark} />{m.faction}
       </p>
-      <Facts m={m} />
+      {!dot && <Facts m={m} />}
       {touch && (
         <Link href={personHref(m.slug)} prefetch={false} onClick={() => reportUiEvent("roster_person_opened")}
           className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary">
