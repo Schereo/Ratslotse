@@ -110,6 +110,10 @@ class StoreBasis:
             """One-time migration of old question file names (``store_sitzungen``)."""
             ...
 
+        def _question_texts_without_sender(self) -> None:
+            """One-time migration of the texts of those files (``store_unterlagen``)."""
+            ...
+
         @classmethod
         def _name_match(cls, speaker: str, vorname: str, nachname: str,
                         bekannte_teile: frozenset[str] = frozenset()) -> str | None:

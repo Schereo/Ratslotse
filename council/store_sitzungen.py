@@ -2945,13 +2945,6 @@ class SitzungenMixin(StoreBasis):
                 return dict(r)
         return None
 
-    def top_anlage_text_ablegen(self, url: str, text: str) -> None:
-        """Den nachgeladenen Text einer TOP-Anlage ablegen (``""`` für einen
-        Scan — dann lädt ihn niemand ein zweites Mal)."""
-        with self._conn:
-            self._conn.execute(
-                "UPDATE council_agenda_attachments SET raw_text = ? WHERE url = ?", (text, url))
-
     def has_protocol(self, ksinr: int) -> bool:
         row = self._conn.execute(
             "SELECT 1 FROM council_protocols WHERE ksinr = ? AND status = 'ok'", (ksinr,)

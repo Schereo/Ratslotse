@@ -6,7 +6,11 @@ That label never enters the database: the scraper replaces it with
 „Einwohnerfrage 2" (``neutral``), so every reader — page, app, MCP server,
 search, change mail — is safe without knowing about it. Where the text is at
 hand, the page adds the subject from the form's own line „Betreff der Frage"
-(``label_questions``)."""
+(``label_questions``).
+
+The text of the file is kept the same way: the head of the form carries the
+name, in half of them in clear, so only subject and questions are stored
+(``without_sender``). The city's own page has the original."""
 
 from __future__ import annotations
 
@@ -30,6 +34,12 @@ _PERSON_RE = re.compile(r"\b(?:Herrn?|Frau|Familie|Eheleute)\s+(?:Dr\.\s+)?[A-Z�
 #: subject that repeats the name is dropped.
 _NAME_LINE_RE = re.compile(r"^(?:Vor- und Nachname|Vorname|Nachname|Name)\b[^:]{0,20}:(.*)$", re.IGNORECASE)
 SUBJECT_MAX = 120
+#: The labels ``neutral`` and ``label_questions`` write.
+_LABEL_RE = re.compile(r"^Einwohnerfrage(?: \d{1,2})?(?::|$)")
+#: Where the form's head ends: „1. Frage:".
+_FIRST_QUESTION_RE = re.compile(r"^[ \t]*(?:\d{1,2}\.[ \t]*)?Frage[ \t]*:", re.IGNORECASE | re.MULTILINE)
+_CLOSING_RE = re.compile(r"^.*(?:\bfreundliche[nr]? Gr(?:ü|ue)(?:ß|ss)|\bHochachtungsvoll\b)[\s\S]*\Z",
+                         re.IGNORECASE | re.MULTILINE)
 
 
 def _words(text: str) -> set[str]:
@@ -61,6 +71,23 @@ def subject(text: str | None) -> str | None:
             return None
         return found if 3 <= len(found) <= SUBJECT_MAX else None
     return None
+
+
+def is_question(label: str | None) -> bool:
+    """Whether a file with this label is a resident's question."""
+    return bool(_LABEL_RE.match(label or ""))
+
+
+def without_sender(text: str | None) -> str:
+    """Subject and questions of the form, without the head that names who
+    asks and without a closing. Empty where the form's „1. Frage:" is missing —
+    a free letter can name its sender anywhere."""
+    m = _FIRST_QUESTION_RE.search(text or "")
+    if not m:
+        return ""
+    s = subject(text)
+    questions = _CLOSING_RE.sub("", (text or "")[m.start():]).strip()
+    return (f"Betreff: {s}\n" if s else "") + questions
 
 
 def neutral(files: list[dict]) -> list[dict]:

@@ -1880,6 +1880,7 @@ class SchemaMixin(StoreBasis):
         self._doppelte_bildspalte_aufloesen()
         self._agenda_diff_schluessel_neu()
         self._question_files_renamed()
+        self._question_texts_without_sender()
         # Der Parteien-Cache hält die ROHE Modellantwort als JSON; sie trug
         # bis zum Umbau den Schlüssel `partei`. Ein Cache darf man wegwerfen —
         # die nächste Frage baut ihn neu, und zwar mit `party`.
