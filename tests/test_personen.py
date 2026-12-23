@@ -220,6 +220,11 @@ def test_nachname_allein_gehoert_nur_wer_da_war(tmp_path):
         assert texte("Daniel Schilling") == {"daniel"}
         assert texte("Eva Schilling") == set()
 
+        # Das Personen-Bild fragt für den ganzen Rat auf einmal: gleiche Zuordnung.
+        rows = store.speeches_since("2000-01-01")
+        for name in ("Rita Schilling", "Michael Schilling", "Daniel Schilling", "Eva Schilling"):
+            assert {w["text"] for w in store.speeches_of_person(name, among=rows)} == texte(name)
+
         # Die Frage nach „Schilling“ sieht alle, mit vollem Namen, wo er feststeht.
         sprecher = {w["text"]: w["speaker"] for w in store.speeches_of_surname("Schilling")}
         assert sprecher["rita allein im Saal"] == "Rita Schilling"

@@ -20,6 +20,7 @@ from __future__ import annotations
 import re
 import sqlite3
 from datetime import date, datetime, timedelta
+from functools import lru_cache
 from typing import NamedTuple
 
 from kern.dbfehler import tabelle_fehlt
@@ -821,7 +822,10 @@ class PersonenMixin(StoreBasis):
             toks.pop(0)
         return " ".join(toks) or name
 
+    # A few thousand spellings, folded again for every person: 1.1 of the 2.6
+    # seconds the topics on the page "Personen" took.
     @staticmethod
+    @lru_cache(maxsize=16384)
     def _person_slug(name: str) -> str:
         if PersonenMixin._SUBSTITUTED.match(name):
             return ""

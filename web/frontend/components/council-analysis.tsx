@@ -8,7 +8,7 @@ import { GoalsView } from "@/components/council-goals";
 import { PlansView } from "@/components/council-plans";
 import { useFeature } from "@/lib/features";
 import { PartiesView } from "@/components/parties/view";
-import { PersonenView } from "@/components/council-members";
+import { PeopleView } from "@/components/roster/view";
 import { AnalyseReiter, ANALYSE_FRAGEN, analysisSub } from "@/components/analyse-reiter";
 
 // Reiterleiste, Unterreiter und ihre Fragen stehen seit 11/2026 in
@@ -41,7 +41,7 @@ export function AnalysisTab() {
             anklicken (BartVZ, Neele — Auswertung 17.09.2026), und dort endete
             es. Zwei Fragen je Reiter, die die Zahlen darunter zur Sprache bringen. */}
         <FrageChips fragen={ANALYSE_FRAGEN[sub]} />
-        {sub === "parties" ? <PartiesView /> : sub === "personen" ? <PersonenView />
+        {sub === "parties" ? <PartiesView /> : sub === "personen" ? <PeopleView />
           : sub === "trends" ? <TrendsView /> : plaene ? <PlansView /> : <GoalsView />}
       </div>
     </div>
