@@ -431,6 +431,7 @@ struct TodayView: View {
             title: "Mehrbedarf für den Teilhaushalt 10",
             sessionDate: localISODate(now),
             count: nil,
+            sentence: nil,
             windowDays: 7
         )
     }
