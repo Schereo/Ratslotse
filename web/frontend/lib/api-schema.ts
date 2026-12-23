@@ -29578,7 +29578,14 @@ export interface components {
          */
         TrendSubject: {
             /** Examples */
-            examples: (string | null)[];
+            examples: ({
+                /** Date */
+                date: string;
+                /** Decision Id */
+                decision_id: number;
+                /** Title */
+                title: string;
+            } | null)[];
             /** Layers */
             layers: components["schemas"]["TrendLayer"][];
             /** Name */
@@ -29610,7 +29617,7 @@ export interface components {
             /** Now */
             now: number;
             /** Subjects */
-            subjects: string[][];
+            subjects: components["schemas"]["TrendItem"][][];
             /** Year Ago */
             year_ago: number;
         };
@@ -41809,4 +41816,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: b83fc72937deca22f03d0cc84a0b6ad2311ce42a0cfed5e71e00a4d0e9ad8467
+// vertrag-sha256: 0ac421254bf4dd314a7f68c93455a400db3ad2964ec15c49760ba17e2871ca7d

@@ -5,11 +5,11 @@ import Link from "next/link";
 import { area, curveMonotoneX } from "d3-shape";
 import { POLICY_FIELD_LABELS } from "@/components/decision-ui";
 import { Card } from "@/components/ui";
-import { themaHref } from "@/lib/routes";
+import { decisionHref, themaHref } from "@/lib/routes";
 import { useImBild } from "@/lib/use-im-bild";
-import { cn } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 import { fieldColour } from "./field-icon";
-import { ReadCard, useReading } from "./reading";
+import { ReadCard, useReading, type Read } from "./reading";
 import type { Overview } from "./view";
 
 type Subject = Overview["subjects"][number];
@@ -43,15 +43,17 @@ const shape = area<Edge>().x((e) => e.x).y0((e) => e.from).y1((e) => e.to).curve
 
 /** One place. The band is read year by year; the number at the end counts what
  *  is being looked at — the year, the field, or everything. */
-function Row({ s, firstYear, inView, year, reading, onRead, field }: {
+function Row({ s, firstYear, inView, year, read, locked, onRead, field }: {
   s: Subject;
   firstYear: number;
   inView: boolean;
   /** The year being read, in whichever row. */
   year: number | null;
-  /** Is it this row? Then the card hangs here. */
-  reading: boolean;
-  onRead: (year: number | null) => void;
+  /** The reading, if it is in this row: then the card hangs here. */
+  read: Read | null;
+  /** Another row is held. */
+  locked: boolean;
+  onRead: (read: Read | null) => void;
   /** The field picked out in the legend; `undefined`: all. */
   field: string | null | undefined;
 }) {
@@ -62,38 +64,40 @@ function Row({ s, firstYear, inView, year, reading, onRead, field }: {
   const shown = year !== null ? inYear(year) : field === undefined ? s.total : layers.reduce((n, l) => n + l.counts.reduce((a, b) => a + b, 0), 0);
   const example = year === null ? null : s.examples[year];
   const parts = (y: number) => s.layers.filter((l) => l.counts[y] > 0);
-  const chart = useReading<HTMLDivElement>({
-    count: years, at: reading ? year : null, onRead, label: `${s.name}, Jahr für Jahr`,
-    name: (y) => [`${firstYear + y}: ${all[y]}-mal`, ...parts(y).map((l) => `${l.counts[y]} ${fieldName(l.field)}`), s.examples[y]].filter(Boolean).join(", "),
+  const { box, slider } = useReading({
+    count: years, read, onRead, locked, label: `${s.name}, Jahr für Jahr`,
+    name: (y) => [`${firstYear + y}: ${all[y]}-mal`, ...parts(y).map((l) => `${l.counts[y]} ${fieldName(l.field)}`), s.examples[y]?.title].filter(Boolean).join(", "),
   });
   return (
     <li className={cn(ROW, "text-sm")}>
       <Link href={themaHref(s.slug)} prefetch={false} className="truncate py-1 font-semibold text-foreground hover:text-primary hover:underline">{s.name}</Link>
       <span className={cn("text-right tabular-nums @2xl:order-last", year !== null && shown > 0 ? "font-semibold text-foreground" : "text-meta text-muted-foreground")}>{shown}-mal</span>
-      <div {...chart} className="relative col-span-2 h-11 cursor-crosshair touch-pan-y @2xl:col-span-1 @2xl:h-12">
-        <span className="absolute inset-x-0 top-1/2 h-px bg-border" />
-        <span style={PASS} className={cn("absolute inset-0", inView ? "gb-vorhang" : "opacity-0")}>
-          <svg aria-hidden viewBox={`0 0 ${years} 100`} preserveAspectRatio="none" className="block h-full w-full">
-            {bands(s.layers, Math.max(FULL, ...all)).map((b) => (
-              <path key={b.field ?? ""} d={shape(b.edges) ?? ""} style={colour(b.field)}
-                className={cn("transition-opacity duration-fluss", b.field ? "fill-[hsl(var(--field))]" : "fill-[hsl(var(--field)/0.35)]",
-                  field !== undefined && field !== b.field && "opacity-15")} />
-            ))}
-          </svg>
-        </span>
-        {year !== null && (
-          <span aria-hidden style={{ left: `${((year + 0.5) / years) * 100}%` }}
-            className={cn("absolute -inset-y-0.5 w-px transition-[left] duration-tipp ease-out-strong", reading ? "bg-foreground" : "bg-foreground/30")} />
-        )}
-        {reading && year !== null && (
-          <ReadCard x={((year + 0.5) / years) * 100} top={0} head={`${firstYear + year}: ${all[year]}-mal`}
+      <div {...box} className="relative col-span-2 h-11 @2xl:col-span-1 @2xl:h-12">
+        <div {...slider} className={cn("absolute inset-0 touch-pan-y", example ? "cursor-pointer" : "cursor-crosshair")}>
+          <span className="absolute inset-x-0 top-1/2 h-px bg-border" />
+          <span style={PASS} className={cn("absolute inset-0", inView ? "gb-vorhang" : "opacity-0")}>
+            <svg aria-hidden viewBox={`0 0 ${years} 100`} preserveAspectRatio="none" className="block h-full w-full">
+              {bands(s.layers, Math.max(FULL, ...all)).map((b) => (
+                <path key={b.field ?? ""} d={shape(b.edges) ?? ""} style={colour(b.field)}
+                  className={cn("transition-opacity duration-fluss", b.field ? "fill-[hsl(var(--field))]" : "fill-[hsl(var(--field)/0.35)]",
+                    field !== undefined && field !== b.field && "opacity-15")} />
+              ))}
+            </svg>
+          </span>
+          {year !== null && (
+            <span aria-hidden style={{ left: `${((year + 0.5) / years) * 100}%` }}
+              className={cn("absolute -inset-y-0.5 w-px transition-[left] duration-tipp ease-out-strong", read ? "bg-foreground" : "bg-foreground/30")} />
+          )}
+        </div>
+        {read && year !== null && (
+          <ReadCard x={((year + 0.5) / years) * 100} top={0} tall={100} live={read.held} hold head={`${firstYear + year}: ${all[year]}-mal`}
             note={parts(year).map((l) => (
               <span key={l.field ?? ""} style={colour(l.field)} className="flex items-center gap-1.5">
                 <span className={cn("h-2 w-2 shrink-0 rounded-[2px]", l.field ? "bg-[hsl(var(--field))]" : "bg-[hsl(var(--field)/0.35)]")} />
                 <span className="tabular-nums">{l.counts[year]}</span>{fieldName(l.field)}
               </span>
             ))}
-            example={example ? [example] : undefined} />
+            examples={example ? [{ title: example.title, when: formatDate(example.date), href: decisionHref(example.decision_id) }] : undefined} />
         )}
       </div>
     </li>
@@ -105,14 +109,14 @@ function Row({ s, firstYear, inView, year, reading, onRead, field }: {
  *  when a place mattered most, the number on the right how much in total. */
 export function Subjects({ data }: { data: Overview }) {
   const [box, inView] = useImBild<HTMLDivElement>();
-  const [read, setRead] = useState<{ slug: string; year: number } | null>(null);
+  const [read, setRead] = useState<(Read & { slug: string }) | null>(null);
   // Legend: passing over it picks out a field for the moment, a tap keeps it.
   const [kept, setKept] = useState<string | null | undefined>();
   const [over, setOver] = useState<string | null | undefined>();
   if (data.subjects.length === 0) return null;
   const years = data.last_year - data.first_year + 1;
   const named = [...new Set(data.subjects.flatMap((s) => s.layers.map((l) => l.field)))].sort((a, b) => Number(a === null) - Number(b === null));
-  const year = read?.year ?? null;
+  const year = read?.at ?? null;
   const field = over !== undefined ? over : kept;
   return (
     <Card className="p-4 sm:p-6">
@@ -134,8 +138,8 @@ export function Subjects({ data }: { data: Overview }) {
       <div ref={box} className="mt-2">
         <ul className="space-y-3 @2xl:space-y-1">
           {data.subjects.map((s) => (
-            <Row key={s.slug} s={s} firstYear={data.first_year} inView={inView} year={year} reading={read?.slug === s.slug} field={field}
-              onRead={(y) => setRead(y === null ? null : { slug: s.slug, year: y })} />
+            <Row key={s.slug} s={s} firstYear={data.first_year} inView={inView} year={year} read={read?.slug === s.slug ? read : null} locked={!!read?.held && read.slug !== s.slug} field={field}
+              onRead={(r) => setRead(r && { slug: s.slug, ...r })} />
           ))}
         </ul>
         <div aria-hidden className={cn(ROW, "mt-1 text-xs text-muted-foreground")}>

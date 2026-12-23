@@ -2,11 +2,13 @@
 
 import { useState, type CSSProperties } from "react";
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { Aufklapp } from "@/components/aufklapp";
 import { OUTCOME_WORD, POLICY_FIELD_LABELS } from "@/components/decision-ui";
 import { Card } from "@/components/ui";
 import { decisionHref, sitzungHref } from "@/lib/routes";
 import type { DecisionOutcome } from "@/lib/types";
+import { reportUiEvent } from "@/lib/ui-events";
 import { useGlide } from "@/lib/use-glide";
 import { useImBild } from "@/lib/use-im-bild";
 import { cn, formatDate } from "@/lib/utils";
@@ -18,14 +20,17 @@ import type { Overview } from "./view";
 
 const percent = (part: number, whole: number) => Math.round((100 * part) / whole);
 
-const ROW = "grid grid-cols-[9.5rem_minmax(0,1fr)_2.75rem] gap-3";
+const ROW = "grid grid-cols-[9.5rem_minmax(0,1fr)_3.5rem] gap-2 sm:gap-3";
 
 /** How far a field is from the average: a bar that runs from the common line to
- *  its own share. A tap opens the latest decisions behind it. A share of
- *  decisions — never who voted how, the minutes do not say that. */
+ *  its own share. Under the pointer a card names the latest decision behind it
+ *  and leads there, a tap opens the last three. A share of decisions — never who
+ *  voted how, the minutes do not say that. */
 export function Divided({ data }: { data: Overview }) {
   const [box, inView] = useImBild<HTMLDivElement>();
-  const { on, spot } = useSpot<string>();
+  const { on, below, spot } = useSpot<string>();
+  // The card hangs where the pointer is, so that a straight way leads into it.
+  const [x, setX] = useState(60);
   const [open, setOpen] = useState<string | null>(null);
   const usual = data.votes > 0 ? data.divided / data.votes : 0;
   const top = Math.max(0.5, ...data.fields.map((f) => f.divided / f.votes + 0.04));
@@ -53,33 +58,45 @@ export function Divided({ data }: { data: Overview }) {
             const behind = `${f.divided} von ${f.votes} Beschlüssen`;
             return (
               <li key={f.field}>
-                <button type="button" aria-expanded={open === f.field} onClick={() => setOpen(open === f.field ? null : f.field)} {...spot(f.field)}
-                  className={cn(ROW, "gb-zeile relative -mx-2 w-[calc(100%+1rem)] items-center px-2 text-left")}>
-                  <span className="flex items-center gap-2.5 py-1 leading-tight text-foreground">
-                    <FieldIcon plain field={f.field} />{POLICY_FIELD_LABELS[f.field] ?? f.label}
-                  </span>
-                  <span aria-hidden className="relative h-full min-h-11">
-                    <span className="absolute inset-y-0 border-l border-dashed border-muted-foreground/60" style={{ left: `${at(usual)}%` }} />
-                    {/* Cut off at the common line, so the bar comes out from behind it. */}
-                    <span style={{ left: `${at(Math.min(share, usual))}%`, width: `${at(Math.abs(share - usual))}%` }}
-                      className={cn("absolute top-1/2 h-4 -translate-y-1/2 overflow-hidden transition-[height] duration-fluss ease-out-strong", lit && "h-6")}>
-                      <span style={{ "--from-x": more ? "-101%" : "101%", animationDelay: `${i * 60}ms` } as CSSProperties}
-                        className={cn("block h-full transition-colors duration-fluss", inView ? "gb-schub" : "opacity-0",
-                          more ? "rounded-r-full bg-primary" : lit ? "rounded-l-full bg-primary/50" : "rounded-l-full bg-primary/30")} />
+                <div {...spot(f.field)} className={cn("gb-zeile relative -mx-2", lit && "z-10")}>
+                  <button type="button" aria-expanded={open === f.field} onClick={() => setOpen(open === f.field ? null : f.field)}
+                    onPointerMove={(e) => {
+                      const row = e.currentTarget.getBoundingClientRect();
+                      setX(Math.round(((e.clientX - row.left) / row.width) * 20) * 5);
+                    }}
+                    className={cn(ROW, "w-full items-center px-2 text-left")}>
+                    <span className="flex items-center gap-2.5 py-1 leading-tight text-foreground">
+                      <FieldIcon plain field={f.field} />{POLICY_FIELD_LABELS[f.field] ?? f.label}
                     </span>
-                  </span>
-                  <span className="whitespace-nowrap text-right font-semibold tabular-nums text-foreground">
-                    <span aria-hidden>{Math.round(rows[i] ?? shares[i])} %</span><span className="sr-only">{shares[i]} %, {behind}</span>
-                  </span>
-                  {lit && open !== f.field && <ReadCard x={60} top={0} head={behind} note={f.latest[0] && "nicht einstimmig, zuletzt:"} example={f.latest.slice(0, 1).map((d) => d.title)} />}
-                </button>
+                    <span aria-hidden className="relative h-full min-h-11">
+                      <span className="absolute inset-y-0 border-l border-dashed border-muted-foreground/60" style={{ left: `${at(usual)}%` }} />
+                      {/* Cut off at the common line, so the bar comes out from behind it. */}
+                      <span style={{ left: `${at(Math.min(share, usual))}%`, width: `${at(Math.abs(share - usual))}%` }}
+                        className={cn("absolute top-1/2 h-4 -translate-y-1/2 overflow-hidden transition-[height] duration-fluss ease-out-strong", lit && "h-6")}>
+                        <span style={{ "--from-x": more ? "-101%" : "101%", animationDelay: `${i * 60}ms` } as CSSProperties}
+                          className={cn("block h-full transition-colors duration-fluss", inView ? "gb-schub" : "opacity-0",
+                            more ? "rounded-r-full bg-primary" : lit ? "rounded-l-full bg-primary/50" : "rounded-l-full bg-primary/30")} />
+                      </span>
+                    </span>
+                    <span className="flex items-center justify-end gap-1 whitespace-nowrap font-semibold tabular-nums text-foreground">
+                      <span aria-hidden>{Math.round(rows[i] ?? shares[i])} %</span><span className="sr-only">{shares[i]} %, {behind}</span>
+                      <ChevronDown aria-hidden className={cn("h-3.5 w-3.5 shrink-0 transition-[transform,color] duration-fluss", open === f.field && "rotate-180", lit ? "text-primary" : "text-muted-foreground")} />
+                    </span>
+                  </button>
+                  {lit && open !== f.field && (
+                    // Never over the list of the row above, whose links would be out of reach.
+                    <ReadCard live x={x} top={below || open === data.fields[i - 1]?.field ? 100 : 0} tall={100} below={below || open === data.fields[i - 1]?.field}
+                      head={behind} note={f.latest[0] && "nicht einstimmig, zuletzt:"}
+                      examples={f.latest.slice(0, 1).map((d) => ({ title: d.title, when: formatDate(d.date), href: decisionHref(d.decision_id) }))} />
+                  )}
+                </div>
                 <Aufklapp offen={open === f.field}>
                   <div className="pb-3 pl-[2.375rem] pt-1">
                     <p className="text-meta text-muted-foreground">{behind} fielen nicht einstimmig, zuletzt:</p>
                     <ul>
                       {f.latest.map((d) => (
                         <li key={d.decision_id}>
-                          <Link href={decisionHref(d.decision_id)} prefetch={false} className="group/d block py-1.5">
+                          <Link href={decisionHref(d.decision_id)} prefetch={false} onClick={() => reportUiEvent("trend_example_opened")} className="group/d block py-1.5">
                             <span className="block leading-snug text-foreground group-hover/d:text-primary group-hover/d:underline">{d.title}</span>
                             <span className="block text-meta text-muted-foreground">{formatDate(d.date)}</span>
                           </Link>
@@ -137,7 +154,7 @@ function DebateRow({ d, place, most, inView, spot }: {
   const cuts = d.per_speaker.slice(0, -1).map((_, i) => d.per_speaker.slice(0, i + 1).reduce((a, b) => a + b, 0));
   return (
     <li>
-      <Link href={useItemHref(d)} prefetch={false} {...spot} className="gb-zeile group -mx-2 grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 px-2 py-3">
+      <Link href={useItemHref()(d)} prefetch={false} {...spot} className="gb-zeile group -mx-2 grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 px-2 py-3">
         <FieldIcon plain field={d.field ?? ""} className="mt-0.5" />
         <span className="min-w-0">
           <span className="block text-[15px] font-semibold leading-snug text-foreground group-hover:text-primary">{d.title}</span>

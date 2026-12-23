@@ -30,6 +30,7 @@ export type UiEvent = "palette_desktop" | "palette_mobile"
   | "answer_more_speeches" | "answer_more_attachments" | "answer_more_press"
   | "faction_opened" | "programme_dispute_opened"
   | "trend_topic_opened" | "trend_word_counted" | "trend_decision_opened"
+  | "trend_example_opened"
   | "roster_regrouped" | "roster_topic_chosen" | "roster_person_opened";
 
 export function reportUiEvent(kind: UiEvent): void {

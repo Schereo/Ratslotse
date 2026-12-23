@@ -490,6 +490,13 @@ iOS-Schrift.
     der Grafik oder stellen die Uhr. Zeilen treten hervor, die übrigen zurück
     (`gb-zeile`). Dasselbe geht mit Tippen und Pfeiltasten. Nichts verrutscht
     dabei: Text, der wechselt, hat seinen Platz schon im Ruhezustand.
+  - **Was eine Karte nennt, lässt sich öffnen** (Tims Wunsch 23.12.2026): Der
+    Titel darin ist ein Link zum Beschluss oder Punkt. An einer Zeile fährt man
+    mit der Maus in die Karte hinein; sie hängt dort, wo der Zeiger ist, auf
+    der Seite, von der er kam, und fängt ihn erst nach einer Viertelsekunde.
+    Wer durch die Zeilen fährt, bleibt also nicht hängen. An Kurve und Bändern
+    wandert die Karte mit; dort hält ein Klick (oder Enter) sie fest, mit
+    Stecknadel. Ein Finger hält sie sofort, Escape schließt sie überall.
   - **Bühne** (`.hh-tafel` + `.trend-stage`) im Ton des gewählten Themas: je
     Thema eine Kachel mit Zahl, Pfeil und kleiner Kurve (auf dem Handy eine
     Scroll-Zeile), darunter das Thema groß mit Kurve je Halbjahr und den
@@ -513,8 +520,9 @@ iOS-Schrift.
     durchläuft; schmal in zwei Spalten.
   - **Uneins:** je Themenfeld ein Balken vom Schnitt aller Beschlüsse zum
     eigenen Anteil, in Hafenblau, unter dem Schnitt blass. Gezeigt wird der
-    **Anteil** nicht einstimmiger Beschlüsse, nie, wer wie gestimmt hat. Ein
-    Klick klappt die letzten drei davon auf.
+    **Anteil** nicht einstimmiger Beschlüsse, nie, wer wie gestimmt hat. Die
+    Karte führt zum letzten davon, ein Klick auf die Zeile (Pfeil am Ende)
+    klappt die letzten drei auf.
   - **Debatten** als Sprechblasen, so breit wie die Zahl der Beiträge; die
     längste voll in Hafenblau, die übrigen im Tint. Vorher tippen drei Punkte.
     **Das Thema steht als Überschrift über seiner Blase**, eine Linie trennt

@@ -434,10 +434,11 @@ UI_EVENTS: dict[str, str] = {
     "programme_dispute_opened": "programme_dispute_opened",
     # The page "Trends" (impact measurement `trends-seite`): another
     # topic than the first chosen, another word counted through the years, a
-    # decision opened from the piles.
+    # decision opened from the piles or from what a chart names.
     "trend_topic_opened": "trend_topic_opened",
     "trend_word_counted": "trend_word_counted",
     "trend_decision_opened": "trend_decision_opened",
+    "trend_example_opened": "trend_example_opened",
     # The page "Personen" (impact measurement `personen-uebersicht`): the plates
     # sorted another way, a topic chosen, somebody's page opened from a plate.
     "roster_regrouped": "roster_regrouped",

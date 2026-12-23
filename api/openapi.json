@@ -51869,8 +51869,28 @@
         "properties": {
           "examples": {
             "items": {
+              "properties": {
+                "date": {
+                  "title": "Date",
+                  "type": "string"
+                },
+                "decision_id": {
+                  "title": "Decision Id",
+                  "type": "integer"
+                },
+                "title": {
+                  "title": "Title",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "decision_id",
+                "title",
+                "date"
+              ],
+              "title": "TrendDecision",
               "type": [
-                "string",
+                "object",
                 "null"
               ]
             },
@@ -51964,7 +51984,7 @@
           "subjects": {
             "items": {
               "items": {
-                "type": "string"
+                "$ref": "#/components/schemas/TrendItem"
               },
               "type": "array"
             },
