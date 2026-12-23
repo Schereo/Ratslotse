@@ -21,7 +21,7 @@ import re
 import sqlite3
 from datetime import date, datetime, timedelta
 from functools import lru_cache
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 from kern.dbfehler import tabelle_fehlt
 from council import committee_rules
@@ -1081,6 +1081,57 @@ class PersonenMixin(StoreBasis):
             return None
         return label
 
+    #: For whom somebody without a seat in the council sat at the table, as the
+    #: attendance lists write it in the party or the note column.
+    _CAPACITY = (
+        (re.compile(r"beschäftigtenvertret", re.IGNORECASE), "Beschäftigtenvertretung"),
+        (re.compile(r"frei\w*\s+(jugendhilfe|jh)\b", re.IGNORECASE), "Träger der freien Jugendhilfe"),
+        (re.compile(r"jugendhilfe erfahren", re.IGNORECASE), "in der Jugendhilfe erfahren"),
+    )
+
+    def _capacity(self, row: Any) -> str | None:
+        for text in (row["party"], row["note"]):
+            for pattern, label in self._CAPACITY:
+                if text and pattern.search(text):
+                    return label
+        organisation = self._organisation_label(row["party"])
+        if organisation:
+            return re.sub(r"\s*(e\.\s?V\.|\([^)]*\))", "", organisation).strip()
+        return "Stadtverwaltung" if row["role"] == "administration" else None
+
+    def _before_council(self, slug: str, matched: list[str], start: str) -> list[dict]:
+        """In which committees somebody sat before their first day in the
+        council, and for whom — a union secretary as the staff's representative,
+        say. Without it, speeches older than the seat look like somebody
+        else's. The most frequent capacity counts: one evening's list says
+        "Verwaltung" for the same person. A list without one belongs to it
+        within the same council term; later it may have been another role."""
+        from collections import Counter
+        names = list({*matched, *self.personen_namensformen(slug)})
+        ph = ",".join("?" * len(names))
+        by: dict[str, list] = {}
+        for r in self._conn.execute(
+                f"""SELECT cs.committee, cs.session_date AS day, a.party, a.note, a.role
+                    FROM council_attendance a JOIN council_sessions cs ON cs.ksinr = a.ksinr
+                    WHERE a.name IN ({ph}) AND cs.session_date < ? ORDER BY cs.session_date""", (*names, start)):
+            by.setdefault(r["committee"], []).append(r)
+        out = []
+        for committee, rows in by.items():
+            told = [(r, self._capacity(r)) for r in rows]
+            capacities = Counter(c for _, c in told if c)
+            capacity = capacities.most_common(1)[0][0] if capacities else None
+            if capacity:
+                # An association has many spellings; only the administration is
+                # something else.
+                office = capacity == "Stadtverwaltung"
+                terms = {self._term_of(r["day"]) for r, c in told if c and (c == "Stadtverwaltung") == office}
+                rows = [r for r, c in told if self._term_of(r["day"]) in terms]
+            elif all(r["role"] == "guest" for r in rows):
+                capacity = "Gast"
+            out.append({"committee": committee, "n": len(rows), "first": rows[0]["day"], "last": rows[-1]["day"],
+                        "capacity": capacity})
+        return sorted(out, key=lambda c: -c["n"])
+
     def _ris_ratsmitglieder(self) -> set[str]:
         """Slugs der Personen, die das RIS selbst als Ratsmitglied führt.
         Zweite Quelle neben der Plenums-Anwesenheit: Nachrücker:innen, die noch
@@ -1415,6 +1466,7 @@ class PersonenMixin(StoreBasis):
             "speeches": wb["items"],
             "speeches_total": wb["overall"],
             "speeches_committees": wb["committees"],
+            "before_council": self._before_council(slug, matched, mandate[0]) if art == "council" else [],
         }
 
     def _chaired_committees(self, slug: str, matched: list[str], ris: dict | None) -> set[str]:
