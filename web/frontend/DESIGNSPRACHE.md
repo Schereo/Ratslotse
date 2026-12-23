@@ -1285,6 +1285,21 @@ der Tafel. Ohne Schalter gilt die bisherige Karte: leiser Kicker „Sitzung“,
 Kurzname, eine Informationszeile mit Termin und Ort, darunter die
 Aktionsleiste.
 
+### Sitzungsmappe: Bildschirm und Papier
+
+Ein Blatt je Punkt (Karte), darin Zeilen aus Beschriftung links (9,5 rem,
+Meta halbfett) und Inhalt rechts, auf dem Handy untereinander. Breit steht die
+Punktliste rechts und wandert mit. Belege sind eine Klammer hinter dem Satz
+(`[1, S. 9]`, Mono 11 px), nicht ein Knopf je Satz. Rot-orange Beschriftungen
+gibt es nur für „Warum wichtig“ und „Noch offen“.
+
+**Im Druck fallen Karte, Schatten, Farbflächen und Knöpfe weg**, die Schrift
+wird kleiner (`zoom: 0.76`), jeder Punkt beginnt mit einer kräftigen Linie.
+Übersichtszeilen und Zeilen eines Blatts brechen nie in sich um. Formalien
+stehen in einer Zeile nebeneinander, damit die Tagesordnung auf eine Seite
+passt. Eigene Druckregeln einer Seite stehen als Stilblock in ihrer
+Komponente, nicht in `globals.css` (12/2026).
+
 ### Allgemeine Aktionen
 
 - **Auswahlfelder** (`<select>`) tragen überall denselben Winkel, Lucide

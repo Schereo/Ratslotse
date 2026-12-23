@@ -29,6 +29,7 @@ import type { Topic } from "@/lib/types";
 import { TABLEISTE_HOEHE } from "@/lib/tableiste";
 import { activeAnalysisSection, analysisSections } from "@/lib/analysis-nav";
 import { ANALYSIS_ICONS } from "@/components/analyse-icons";
+import { featureAktiv, useAppConfig } from "@/lib/features";
 import { COUNCIL_TOOLS, type CouncilTool } from "@/lib/werkzeuge";
 import type { BudgetStage } from "@/components/haushalt/nav-stages";
 
@@ -405,9 +406,10 @@ function useBudgetStages(enabled: boolean): BudgetStage[] | null {
 
 /** Das Untermenü der Werkzeuge erscheint erst ab dem ZWEITEN Werkzeug: Eine
  *  einzelne Unterzeile wiederholte nur, was die Übersicht ohnehin zeigt. */
-const TOOL_ITEMS: SubItem[] = (COUNCIL_TOOLS as readonly CouncilTool[]).length >= 2
-  ? COUNCIL_TOOLS.map((w) => ({ key: w.href, label: w.title, href: w.href }))
-  : [];
+const toolItems = (features: string[] | undefined): SubItem[] => {
+  const tools = (COUNCIL_TOOLS as readonly CouncilTool[]).filter((w) => !w.feature || featureAktiv({ features }, w.feature));
+  return tools.length >= 2 ? tools.map((w) => ({ key: w.href, label: w.title, href: w.href })) : [];
+};
 
 function NavLinksInner({ activeTab, tab, sub, onNavigate }: {
   activeTab: string;
@@ -441,7 +443,8 @@ function NavLinksInner({ activeTab, tab, sub, onNavigate }: {
   const budgetOpen = isActive("/haushalt");
   const stages = useBudgetStages(budgetOpen);
   const stageKey = stages?.find((e) => e.steps.includes(pathname))?.key ?? null;
-  const toolKey = TOOL_ITEMS.find((w) => isActive(w.href))?.key ?? null;
+  const tools = toolItems(useAppConfig().data?.features);
+  const toolKey = tools.find((w) => isActive(w.href))?.key ?? null;
 
   // Der Marker muss neu messen, sobald sich das aktive Ziel ändern KANN — das
   // ist der Pfad plus der ?tab=-Wert (fünf der Punkte zeigen auf /council und
@@ -496,7 +499,7 @@ function NavLinksInner({ activeTab, tab, sub, onNavigate }: {
           onNavigate={onNavigate}
         />
         {darfWerkzeuge(user) && (
-          <NavSection item={WERKZEUGE} active={isActive("/werkzeuge")} sub={TOOL_ITEMS} activeKey={toolKey} onNavigate={onNavigate} />
+          <NavSection item={WERKZEUGE} active={isActive("/werkzeuge")} sub={tools} activeKey={toolKey} onNavigate={onNavigate} />
         )}
 
         <SectionHeader schmuck>Persönlich</SectionHeader>

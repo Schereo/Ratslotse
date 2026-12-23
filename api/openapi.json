@@ -24133,6 +24133,467 @@
         "title": "FixedAssets",
         "type": "object"
       },
+      "FolderAmendment": {
+        "properties": {
+          "applicants": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Applicants",
+            "type": "array"
+          },
+          "doc_type": {
+            "title": "Doc Type",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "list_no": {
+            "title": "List No",
+            "type": "integer"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "title": "Reason",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "title": "Text",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "applicants",
+          "label",
+          "doc_type",
+          "text",
+          "reason",
+          "outcome",
+          "list_no",
+          "url"
+        ],
+        "title": "FolderAmendment",
+        "type": "object"
+      },
+      "FolderDocument": {
+        "properties": {
+          "doc_type": {
+            "title": "Doc Type",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "list_no": {
+            "title": "List No",
+            "type": "integer"
+          },
+          "pages": {
+            "title": "Pages",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "list_no",
+          "label",
+          "url",
+          "doc_type",
+          "pages"
+        ],
+        "title": "FolderDocument",
+        "type": "object"
+      },
+      "FolderFacts": {
+        "properties": {
+          "amendments": {
+            "items": {
+              "$ref": "#/components/schemas/FolderAmendment"
+            },
+            "title": "Amendments",
+            "type": "array"
+          },
+          "applicant": {
+            "title": "Applicant",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/FolderDocument"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/FolderStation"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "next_stops": {
+            "items": {
+              "$ref": "#/components/schemas/CourseNextStop"
+            },
+            "title": "Next Stops",
+            "type": "array"
+          },
+          "office": {
+            "title": "Office",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "proposal": {
+            "title": "Proposal",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/FolderSection"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "template_number": {
+            "title": "Template Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "template_number",
+          "applicant",
+          "office",
+          "proposal",
+          "sections",
+          "amendments",
+          "history",
+          "next_stops",
+          "documents"
+        ],
+        "title": "FolderFacts",
+        "type": "object"
+      },
+      "FolderItem": {
+        "properties": {
+          "cost_label": {
+            "title": "Cost Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "facts": {
+            "properties": {
+              "amendments": {
+                "items": {
+                  "$ref": "#/components/schemas/FolderAmendment"
+                },
+                "title": "Amendments",
+                "type": "array"
+              },
+              "applicant": {
+                "title": "Applicant",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "documents": {
+                "items": {
+                  "$ref": "#/components/schemas/FolderDocument"
+                },
+                "title": "Documents",
+                "type": "array"
+              },
+              "history": {
+                "items": {
+                  "$ref": "#/components/schemas/FolderStation"
+                },
+                "title": "History",
+                "type": "array"
+              },
+              "next_stops": {
+                "items": {
+                  "$ref": "#/components/schemas/CourseNextStop"
+                },
+                "title": "Next Stops",
+                "type": "array"
+              },
+              "office": {
+                "title": "Office",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "proposal": {
+                "title": "Proposal",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "sections": {
+                "items": {
+                  "$ref": "#/components/schemas/FolderSection"
+                },
+                "title": "Sections",
+                "type": "array"
+              },
+              "template_number": {
+                "title": "Template Number",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "template_number",
+              "applicant",
+              "office",
+              "proposal",
+              "sections",
+              "amendments",
+              "history",
+              "next_stops",
+              "documents"
+            ],
+            "title": "FolderFacts",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "important": {
+            "title": "Important",
+            "type": "boolean"
+          },
+          "important_reason": {
+            "title": "Important Reason",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": "string"
+          },
+          "short_title": {
+            "title": "Short Title",
+            "type": "string"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "summary": {
+            "title": "Summary",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type_label": {
+            "title": "Type Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "item_number",
+          "stage",
+          "short_title",
+          "type_label",
+          "important",
+          "important_reason",
+          "cost_label",
+          "summary",
+          "facts"
+        ],
+        "title": "FolderItem",
+        "type": "object"
+      },
+      "FolderSection": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "none": {
+            "title": "None",
+            "type": "boolean"
+          },
+          "statements": {
+            "items": {
+              "$ref": "#/components/schemas/FolderStatement"
+            },
+            "title": "Statements",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "none",
+          "statements"
+        ],
+        "title": "FolderSection",
+        "type": "object"
+      },
+      "FolderStatement": {
+        "description": "One sentence from the documents; ``list_no`` and ``page`` say where it\nstands, ``url`` opens that page.",
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "list_no": {
+            "title": "List No",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "page": {
+            "title": "Page",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "text",
+          "kind",
+          "date",
+          "list_no",
+          "page",
+          "url"
+        ],
+        "title": "FolderStatement",
+        "type": "object"
+      },
+      "FolderStation": {
+        "description": "An earlier session that dealt with the matter.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "vote": {
+            "title": "Vote",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ksinr",
+          "committee",
+          "session_date",
+          "item_number",
+          "outcome",
+          "vote",
+          "text"
+        ],
+        "title": "FolderStation",
+        "type": "object"
+      },
       "ForgotPasswordRequest": {
         "properties": {
           "email": {
@@ -45597,6 +46058,128 @@
           "agenda_changes"
         ],
         "title": "SessionDetail",
+        "type": "object"
+      },
+      "SessionFolder": {
+        "description": "A session as one document (``app/session_folder.py``).",
+        "properties": {
+          "closed_count": {
+            "title": "Closed Count",
+            "type": "integer"
+          },
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FolderItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "location": {
+            "title": "Location",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "session_time": {
+            "title": "Session Time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "summary": {
+            "title": "Summary",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ksinr",
+          "committee",
+          "session_date",
+          "session_time",
+          "location",
+          "summary",
+          "closed_count",
+          "items"
+        ],
+        "title": "SessionFolder",
+        "type": "object"
+      },
+      "SessionFolderChoice": {
+        "description": "One session to open the folder of.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "own": {
+            "title": "Own",
+            "type": "boolean"
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "session_time": {
+            "title": "Session Time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ksinr",
+          "committee",
+          "session_date",
+          "session_time",
+          "own"
+        ],
+        "title": "SessionFolderChoice",
+        "type": "object"
+      },
+      "SessionFolders": {
+        "properties": {
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/SessionFolderChoice"
+            },
+            "title": "Recent",
+            "type": "array"
+          },
+          "upcoming": {
+            "items": {
+              "$ref": "#/components/schemas/SessionFolderChoice"
+            },
+            "title": "Upcoming",
+            "type": "array"
+          }
+        },
+        "required": [
+          "upcoming",
+          "recent"
+        ],
+        "title": "SessionFolders",
         "type": "object"
       },
       "SessionItemDetail": {
@@ -68803,6 +69386,71 @@
           }
         },
         "summary": "Choose Person",
+        "tags": [
+          "tools"
+        ]
+      }
+    },
+    "/api/tools/session-folders": {
+      "get": {
+        "description": "The sessions to choose from, those of one's own committees first.",
+        "operationId": "session_folders_api_tools_session_folders_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionFolders"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Session Folders",
+        "tags": [
+          "tools"
+        ]
+      }
+    },
+    "/api/tools/session-folders/{ksinr}": {
+      "get": {
+        "description": "A session with everything known about its items, to read or print.",
+        "operationId": "one_session_folder_api_tools_session_folders__ksinr__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ksinr",
+            "required": true,
+            "schema": {
+              "title": "Ksinr",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionFolder"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "One Session Folder",
         "tags": [
           "tools"
         ]

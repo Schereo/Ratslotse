@@ -206,6 +206,23 @@ PAGES: dict[str, PageKnowledge] = dict([
            "Wie kommen meine Gremien nach oben?",
        ),
     ),
+    _p("/werkzeuge/mappe", "Sitzungsmappe",
+       "Eine Sitzung als ein Dokument: oben die Tagesordnung mit Art und Kosten "
+       "je Punkt, ein Stern steht an den wichtigen. Darunter zu jedem Punkt, was "
+       "beschlossen werden soll, was es kostet, was die Änderungsanträge wollen, "
+       "was noch offen ist, was frühere Sitzungen dazu ergeben haben und welche "
+       "Unterlagen es gibt. „Drucken oder als PDF“ öffnet den Druckdialog; dort "
+       "lässt sich die Mappe auch als PDF sichern, auf Wunsch mit Platz für Notizen.",
+       "Die Sätze stammen aus den Vorlagen und Anlagen im Ratsinformationssystem. "
+       "Die Zahl in Klammern nennt die Unterlage und meist auch die Seite; ein Tipp darauf öffnet sie.",
+       "Eine Mappe gibt es, sobald die Tagesordnung im Ratsinfo steht. Der "
+       "nichtöffentliche Teil ist nicht dabei.",
+       requires="council_tools",
+       starters=(
+           "Wie bekomme ich die Mappe als PDF?",
+           "Was bedeuten die Zahlen in Klammern?",
+       ),
+    ),
     _p("/werkzeuge/mehrheiten", "Mehrheitsrechner",
        "Die Sitze im Rat, im Verwaltungsausschuss und in jedem Fachausschuss als "
        "Halbkreis. Jede Fraktion und Gruppe lässt sich auf „dabei“ oder „ohne“ "
