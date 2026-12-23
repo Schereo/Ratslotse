@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { GREY, Line, times } from "@/components/skeleton-form";
 import { Card } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import {
@@ -6,21 +7,9 @@ import {
   SUBJECT_ROW, TILE, TILES, WORD_CHART,
 } from "./frame";
 
-/** Not `bg-skeleton`: that one is lost on the coloured stage. */
-const GREY = "bg-foreground/[0.08]";
 /** Heights of the columns, one per year. */
 const WORD = [14, 0, 4, 14, 8, 28, 32, 34, 82, 58, 20, 8, 3, 0, 6, 12, 20, 0, 4, 0];
 const HOURS = [54, 66, 74, 50, 64, 76, 66, 54, 58, 42, 30, 38, 44, 56, 46, 74, 70, 68, 54, 58];
-const times = (n: number) => Array.from({ length: n }, (_, i) => i);
-
-/** A line of `n` letters as a grey bar. It breaks and takes up room as text does. */
-function Line({ n, className }: { n: number; className?: string }) {
-  return (
-    <span aria-hidden className={cn("rounded-[4px] box-decoration-clone", GREY, className)}>
-      <span className="invisible">{"xxxxxxx xxxx xxxxxxxxx ".repeat(Math.ceil(n / 23)).slice(0, n).trim()}</span>
-    </span>
-  );
-}
 
 /** A subject and below it when and where. */
 function Entry({ n, strong }: { n: number; strong?: boolean }) {

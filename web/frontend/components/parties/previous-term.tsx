@@ -11,6 +11,7 @@ import { useFetch } from "@/lib/use-fetch";
 import { cn } from "@/lib/utils";
 import type { ApiAntwort } from "@/lib/vertrag";
 import { MotionList } from "./faction-list";
+import { AMENDMENT_ROW, AmendmentsHead } from "./frame";
 import { PartyDot } from "./seat-arc";
 import type { Overview } from "./view";
 
@@ -28,14 +29,10 @@ export function Amendments({ previous }: { previous: Previous }) {
       || b.amendments_decided - a.amendments_decided);
   return (
     <Card className="self-start p-4 sm:p-5">
-      <h3 className="font-display text-base font-semibold text-foreground">Wessen Änderungen der Rat übernahm</h3>
-      <p className="mt-0.5 text-sm text-muted-foreground">
-        Angenommene Änderungsanträge im Rat, {previous.from_year}–{previous.to_year}. Gemeinsame zählen für jede
-        beteiligte Fraktion, Listen zum Haushalt einmal im Jahr.
-      </p>
+      <AmendmentsHead years={`${previous.from_year}–${previous.to_year}`} />
       <ul className="mt-4 space-y-2.5">
         {rows.map((f) => (
-          <li key={f.key} className="grid grid-cols-[7.5rem_minmax(0,1fr)_4.5rem] items-center gap-3 text-sm">
+          <li key={f.key} className={AMENDMENT_ROW}>
             <span className="flex items-center gap-2 font-medium text-foreground">
               <PartyDot color={f.color} colorDark={f.color_dark} />{f.short}
             </span>

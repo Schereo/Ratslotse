@@ -9,13 +9,11 @@ import { useFeature } from "@/lib/features";
 import { punktHref, sitzungHref } from "@/lib/routes";
 import { reportUiEvent } from "@/lib/ui-events";
 import { cn, formatDate } from "@/lib/utils";
+import { DisputesHead, FIRST_DISPUTES, STANCES } from "./frame";
 import { PartyDot } from "./seat-arc";
 import type { Overview } from "./view";
 
 type Dispute = Overview["disputes"][number];
-
-const STANCES = [["for", "dafür"], ["partly", "teils"], ["against", "dagegen"]] as const;
-const FIRST = 3;
 
 function Decision({ d }: { d: NonNullable<Dispute["decision"]> }) {
   const itemPage = useFeature("punkt-seite");
@@ -70,12 +68,9 @@ export function Disputes({ disputes }: { disputes: Dispute[] }) {
   };
   return (
     <Card className="p-4 sm:p-5">
-      <h3 className="font-display text-base font-semibold text-foreground">Wo die Programme auseinandergehen</h3>
-      <p className="mt-0.5 text-sm text-muted-foreground">
-        Aus den Wahlprogrammen 2026, beim BSW aus dem Rahmenprogramm für Niedersachsen. Zukunft Oldenburg hat kein gemeinsames Programm.
-      </p>
+      <DisputesHead />
       <ul className="mt-2 divide-y divide-border/60">
-        {(all ? disputes : disputes.slice(0, FIRST)).map((d) => {
+        {(all ? disputes : disputes.slice(0, FIRST_DISPUTES)).map((d) => {
           const isOpen = open === d.key;
           return (
             <li key={d.key}>
@@ -108,7 +103,7 @@ export function Disputes({ disputes }: { disputes: Dispute[] }) {
           );
         })}
       </ul>
-      {!all && disputes.length > FIRST && (
+      {!all && disputes.length > FIRST_DISPUTES && (
         <button type="button" onClick={() => setAll(true)} className="mt-2 text-sm font-medium text-primary hover:underline">
           Alle {disputes.length} Streitfragen
         </button>
