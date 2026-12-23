@@ -377,7 +377,7 @@ FEATURES: dict[str, Feature] = {
         description="„Meine Notiz“ an Tagesordnungspunkten und Beschlüssen — auf dem Gerät "
                     "verschlüsselt, mit eigener Notiz-Passphrase und Wiederherstellungscode "
                     "(docs/plan-notizen-verschluesselt.md).",
-        fertig_wenn="Datenschutzerklärung von Tim abgenommen, auf dev zwei Wochen ohne Befund "
+        fertig_wenn="Datenschutzerklärung abgenommen (Tim, 23.12.2026), auf dev zwei Wochen ohne Befund "
                     "(Einrichten, zweites Gerät, Passphrase wechseln, Wiederherstellung), App liest "
                     "dieselben Testvektoren; dann mit dem Release auf Prod an.",
         docs="app-und-konten#notizen-auf-dem-gerät-verschlüsselt",
@@ -387,7 +387,7 @@ FEATURES: dict[str, Feature] = {
         description="Gemeinsame Notizen: per Link einladen und live zusammen schreiben, Ende-zu-Ende "
                     "verschlüsselt (eigener Notizschlüssel je Notiz, Yjs über eine Live-Verbindung). "
                     "Braucht auch `notizen`.",
-        fertig_wenn="Datenschutzerklärung um gemeinsame Notizen ergänzt und von Tim abgenommen, auf dev "
+        fertig_wenn="Datenschutzerklärung zu gemeinsamen Notizen abgenommen (Tim, 23.12.2026), auf dev "
                     "zwei Wochen mit mindestens zwei Konten ohne Befund (einladen, gleichzeitig schreiben, "
                     "Verbindung weg und wieder da, Mitglied entfernen), App liest gemeinsame Notizen; dann "
                     "mit dem Release auf Prod an.",
@@ -398,7 +398,7 @@ FEATURES: dict[str, Feature] = {
         description="„Mit Passkey anmelden“ und „Mit Passkey registrieren“ neben Passwort und Apple; "
                     "Passkeys im Konto. Derselbe Passkey schließt die Notizen auf — eine Abfrage für "
                     "beides (web/backend/app/passkeys.py).",
-        fertig_wenn="Datenschutzerklärung von Tim abgenommen, auf dev zwei Wochen ohne Befund (Registrieren, "
+        fertig_wenn="Datenschutzerklärung abgenommen (Tim, 23.12.2026), auf dev zwei Wochen ohne Befund (Registrieren, "
                     "Anmelden, zweites Gerät, Entfernen, Löschen ohne Passwort) und zusammen mit `notizen` "
                     "auf Prod an.",
         docs="app-und-konten#mit-passkey-anmelden",
