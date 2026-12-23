@@ -132,6 +132,15 @@ public_search_limiter = RateLimiter(max_calls=60, window_seconds=300)
 #: council members, too few to collect everybody's.
 person_contact_limiter = RateLimiter(max_calls=10, window_seconds=3600)
 login_limiter = RateLimiter(max_calls=10, window_seconds=60)
+#: Following a topic by mail (``routers/follow.py``): each request sends a mail
+#: to an address nobody has proven to be theirs. Per connection; per address,
+#: whoever asks; and all together, so that a flood from many connections ends
+#: before it hurts the mail delivery of everybody else.
+follow_limiter = RateLimiter(max_calls=5, window_seconds=600)
+follow_target_limiter = RateLimiter(max_calls=3, window_seconds=24 * 3600)
+follow_total_limiter = RateLimiter(max_calls=60, window_seconds=3600)
+#: Opening and confirming the link sends nothing.
+follow_link_limiter = RateLimiter(max_calls=30, window_seconds=300)
 #: The unsubscribe page (``routers/unsubscribe.py``): a link opened a few times
 #: over, not a search for a valid signature.
 unsubscribe_limiter = RateLimiter(max_calls=30, window_seconds=300)

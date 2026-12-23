@@ -15,11 +15,13 @@ import { Bell, BellRing, ChevronDown } from "lucide-react";
 import { ENTITY_KIND } from "@/lib/entity-kind";
 import { OutcomeDot, POLICY_FIELD_LABELS, formatEuro } from "@/components/decision-ui";
 import { FragDenRatChat } from "@/components/frag-den-rat-chat";
+import { FollowByMail } from "@/components/follow-by-mail";
 import { KiStern } from "@/components/ki-stern";
 import { SchulBlock } from "@/components/schul-block";
 import { ThemenakteVerweis } from "@/components/themenakte";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { useFeature } from "@/lib/features";
 import { shortCommittee } from "@/lib/committees";
 import { mitRuecksprung } from "@/lib/public-routes";
 import { usePrefetchRoute } from "@/lib/route-prefetch";
@@ -227,10 +229,25 @@ const ACTION = "inline-flex h-11 flex-none items-center justify-center gap-2 rou
  *  with an account the question field stands next to it (Tim, 21.12.2026). */
 function Actions({ name, kindLabel, slug }: { name: string; kindLabel: string; slug: string }) {
   const { user } = useAuth();
+  const byMail = useFeature("folgen-per-mail");
+  const [open, setOpen] = useState(false);
   const followPath = `/topics?neu=${encodeURIComponent(name)}`;
   const { data: topics } = useQuery({
     queryKey: ["topics"], queryFn: () => api.get<Topic[]>("/topics"), enabled: !!user,
   });
+  if (!user && byMail) {
+    return (
+      <div className="mt-4 max-w-[480px] @4xl/thema:mt-[22px] print:hidden">
+        {open ? <FollowByMail name={name} target={{ topic_slug: slug }} /> : (
+          <button type="button" onClick={() => setOpen(true)}
+            aria-label={`Neuigkeiten zu „${name}“ kostenlos verfolgen`}
+            className={cn(ACTION, "bg-primary text-primary-foreground hover:bg-primary/90")}>
+            <Bell className="h-[18px] w-[18px]" aria-hidden /> Kostenlos verfolgen
+          </button>
+        )}
+      </div>
+    );
+  }
   if (!user) {
     return (
       <div className="mt-4 @4xl/thema:mt-[22px] print:hidden">

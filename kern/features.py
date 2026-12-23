@@ -522,6 +522,15 @@ FEATURES: dict[str, Feature] = {
                     "Tim abgenommen und auf Prod angeschaltet.",
         docs="sitzungen#was-vor-und-nach-der-sitzung-liegt",
     ),
+    "folgen-per-mail": Feature(
+        key="folgen-per-mail",
+        description="„Kostenlos verfolgen“ auf Beschluss- und Themenseiten fragt Gäste nur nach der "
+                    "E-Mail-Adresse statt nach einem Konto; bestätigt wird mit einem Klick in der "
+                    "Mail (web/backend/app/routers/follow.py).",
+        fertig_wenn="Tim hat den Absatz in der Datenschutzerklärung gelesen, der Schalter ist auf Prod "
+                    "an und die Messung vom 31.03.2027 entschieden.",
+        docs="app-und-konten#verfolgen-nur-mit-e-mail-adresse",
+    ),
     "sitzungsmappe": Feature(
         key="sitzungsmappe",
         description="Die Sitzungsmappe unter Werkzeuge: eine Sitzung als ein Dokument, je Punkt Vorschlag, "

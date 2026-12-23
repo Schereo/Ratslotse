@@ -90,7 +90,7 @@ PLATZHALTER = "{slug}"
 ROUTEN: frozenset[str] = frozenset({
     # öffentlich
     "/", "/login", "/register", "/forgot-password", "/reset-password",
-    "/verify-email", "/hilfe", "/impressum", "/datenschutz", "/oauth/freigeben", "/notiz-einladung", "/abmelden",
+    "/verify-email", "/hilfe", "/impressum", "/datenschutz", "/oauth/freigeben", "/notiz-einladung", "/abmelden", "/folgen",
     "/barrierefreiheit", "/changelog", "/g",
     "/kommunalwahl", "/kommunalwahl/check", "/kommunalwahl/methodik",
     "/kommunalwahl/naehe", f"/kommunalwahl/liste/{PLATZHALTER}",

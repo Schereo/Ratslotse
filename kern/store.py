@@ -1407,6 +1407,7 @@ MAIL_ANLAESSE: frozenset[str] = frozenset({
     "email_change_info",  # Hinweis an die alte Adresse
     "passkey_added",     # Hinweis: neuer Passkey zum Anmelden im Konto
     "duplicate_signup",  # Registrierung auf eine vorhandene Adresse versucht
+    "follow_confirm",    # „Verfolgen“ nur mit E-Mail: bitte bestätigen (oft noch ohne Konto)
     "setup_reminder",    # scripts/remind_setup.py
     "feedback_reply",    # Antwort auf eine Rückmeldung
     "probe",             # Testmail aus den Kontoeinstellungen und der Neuigkeiten-Probe
@@ -6427,6 +6428,10 @@ class Store:
         ("analysis", "Auswertungen geöffnet"),
         ("map", "Karte geöffnet"),
         ("topic_created", "Themen angelegt"),
+        # Seit 12/2026: ein Thema von einer öffentlichen Seite aus verfolgt, nur
+        # mit der E-Mail-Adresse und dem Klick in der Mail (Messung
+        # ``folgen-per-mail``).
+        ("follow_by_mail", "davon nur mit E-Mail-Adresse"),
         # Seit 12/2026: der letzte Schritt des Assistenten und die Nachfrage
         # in der App. Bis dahin ließ sich nicht sagen, ob jemand die Frage
         # nach E-Mails abgelehnt, übersprungen oder nie gesehen hat.
@@ -6836,6 +6841,46 @@ class Store:
              "base": None, "is_share": False, "lower_is_better": False},
         ]
 
+    def _ergebnis_folgen_per_mail(self, tage: int, raus: set[int], heute: date,
+                                  ausschluss_domains: Iterable[str]) -> list[dict]:
+        """Following with nothing but an address (``routers/follow.py``): mails
+        asked for, how many were confirmed, and who still gets mail without a
+        sign-in. The log holds no address, so test requests stay in the first."""
+        del ausschluss_domains
+        seit = (heute - timedelta(days=tage - 1)).isoformat()
+        vor_seit = (heute - timedelta(days=2 * tage - 1)).isoformat()
+
+        def gefragt(von: str, bis: str) -> int:
+            return int(self._conn.execute(
+                "SELECT COUNT(*) FROM email_log WHERE anlass = 'follow_confirm' AND ok = 1 "
+                "AND sent_at >= ? AND sent_at < ?", (von, bis)).fetchone()[0])
+
+        bestaetigt, konten = self._ereignis_konten("follow_by_mail", seit, None, raus)
+        bestaetigt_vor, _ = self._ereignis_konten("follow_by_mail", vor_seit, seit, raus)
+        mails = gefragt(seit, (heute + timedelta(days=1)).isoformat())
+        mails_vor = gefragt(vor_seit, seit)
+        nur_mail = [r["id"] for r in self._conn.execute(
+            "SELECT id FROM web_users u WHERE status = 'active' AND delivery_channel != 'off' "
+            "AND COALESCE(password_set, 1) = 0 AND apple_sub IS NULL "
+            "AND NOT EXISTS (SELECT 1 FROM web_passkeys WHERE owner_id = u.id) "
+            "AND EXISTS (SELECT 1 FROM topics WHERE owner_id = u.id)") if r["id"] not in raus]
+        return [
+            {"key": "folgen_bestaetigt", "label": "Themen per E-Mail-Adresse verfolgt",
+             "hint": f"Nach dem Klick in der Mail, von {konten} Konten. Wer alles abbestellt, "
+                     "wird gelöscht und fällt heraus.",
+             "value": bestaetigt, "previous": bestaetigt_vor,
+             "base": None, "is_share": False, "lower_is_better": False},
+            {"key": "folgen_quote", "label": "Bestätigt von den verschickten Mails",
+             "hint": "Der Rest hat nicht geklickt, sich vertippt oder war nicht gemeint.",
+             "value": bestaetigt / mails if mails else None,
+             "previous": bestaetigt_vor / mails_vor if mails_vor else None,
+             "base": [bestaetigt, mails], "is_share": True, "lower_is_better": False},
+            {"key": "folgen_nur_mail", "label": "Bekommen Mails ohne Anmeldung",
+             "hint": "Aktive Konten ohne Passwort, Apple-ID und Passkey, die ein Thema verfolgen. Stand jetzt.",
+             "value": len(nur_mail), "previous": None,
+             "base": None, "is_share": False, "lower_is_better": False},
+        ]
+
     # ---- Eigene Angaben auf der Personen-Seite --------------------------------
 
     def person_statements(self) -> dict[str, dict]:
@@ -7177,6 +7222,7 @@ class Store:
         "rats_mail_oeffnungen": _ergebnis_rats_mail_oeffnungen,
         "personenseiten_texte": _ergebnis_personenseiten_texte,
         "gaeste_zweite_seite": _ergebnis_gaeste_zweite_seite,
+        "folgen_per_mail": _ergebnis_folgen_per_mail,
     }
 
     def wirkung(self, tage: int = 30, ausschluss_domains: Iterable[str] = (),
@@ -8700,6 +8746,16 @@ class Store:
         with self._conn:
             self._conn.execute("UPDATE web_users SET password_set = ? WHERE id = ?",
                                (1 if gesetzt else 0, user_id))
+
+    def has_sign_in(self, user_id: int) -> bool:
+        """Can anybody sign in to this account? ``False`` for one that only
+        follows topics by mail (``routers/follow.py``): no password, no Apple
+        ID, no passkey. Resetting the password turns it into an ordinary one."""
+        row = self._conn.execute(
+            "SELECT COALESCE(password_set, 1) = 1 OR apple_sub IS NOT NULL OR EXISTS("
+            "  SELECT 1 FROM web_passkeys WHERE owner_id = web_users.id) "
+            "FROM web_users WHERE id = ?", (user_id,)).fetchone()
+        return bool(row and row[0])
 
     # ---- verschlüsselte Notizen ---------------------------------------------
     # Der Server speichert und liefert nur Blobs (docs/plan-notizen-verschluesselt.md).
