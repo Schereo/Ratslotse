@@ -8139,6 +8139,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tools/session-folders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Session Folders
+         * @description The sessions to choose from, those of one's own committees first.
+         */
+        get: operations["session_folders_api_tools_session_folders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tools/session-folders/{ksinr}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One Session Folder
+         * @description A session with everything known about its items, to read or print.
+         */
+        get: operations["one_session_folder_api_tools_session_folders__ksinr__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/topics": {
         parameters: {
             query?: never;
@@ -18394,6 +18434,149 @@ export interface components {
             /** Years */
             years: number[];
         };
+        /** FolderAmendment */
+        FolderAmendment: {
+            /** Applicants */
+            applicants: string[];
+            /** Doc Type */
+            doc_type: string;
+            /** Label */
+            label: string;
+            /** List No */
+            list_no: number;
+            /** Outcome */
+            outcome: string | null;
+            /** Reason */
+            reason: string | null;
+            /** Text */
+            text: string | null;
+            /** Url */
+            url: string;
+        };
+        /** FolderDocument */
+        FolderDocument: {
+            /** Doc Type */
+            doc_type: string | null;
+            /** Label */
+            label: string;
+            /** List No */
+            list_no: number;
+            /** Pages */
+            pages: number | null;
+            /** Url */
+            url: string;
+        };
+        /** FolderFacts */
+        FolderFacts: {
+            /** Amendments */
+            amendments: components["schemas"]["FolderAmendment"][];
+            /** Applicant */
+            applicant: string | null;
+            /** Documents */
+            documents: components["schemas"]["FolderDocument"][];
+            /** History */
+            history: components["schemas"]["FolderStation"][];
+            /** Next Stops */
+            next_stops: components["schemas"]["CourseNextStop"][];
+            /** Office */
+            office: string | null;
+            /** Proposal */
+            proposal: string | null;
+            /** Sections */
+            sections: components["schemas"]["FolderSection"][];
+            /** Template Number */
+            template_number: string | null;
+        };
+        /** FolderItem */
+        FolderItem: {
+            /** Cost Label */
+            cost_label: string | null;
+            /** FolderFacts */
+            facts: {
+                /** Amendments */
+                amendments: components["schemas"]["FolderAmendment"][];
+                /** Applicant */
+                applicant: string | null;
+                /** Documents */
+                documents: components["schemas"]["FolderDocument"][];
+                /** History */
+                history: components["schemas"]["FolderStation"][];
+                /** Next Stops */
+                next_stops: components["schemas"]["CourseNextStop"][];
+                /** Office */
+                office: string | null;
+                /** Proposal */
+                proposal: string | null;
+                /** Sections */
+                sections: components["schemas"]["FolderSection"][];
+                /** Template Number */
+                template_number: string | null;
+            } | null;
+            /** Important */
+            important: boolean;
+            /** Important Reason */
+            important_reason: string | null;
+            /** Item Number */
+            item_number: string;
+            /** Short Title */
+            short_title: string;
+            /** Stage */
+            stage: string | null;
+            /** Summary */
+            summary: string | null;
+            /** Type Label */
+            type_label: string | null;
+        };
+        /** FolderSection */
+        FolderSection: {
+            /** Key */
+            key: string;
+            /** None */
+            none: boolean;
+            /** Statements */
+            statements: components["schemas"]["FolderStatement"][];
+            /** Title */
+            title: string;
+        };
+        /**
+         * FolderStatement
+         * @description One sentence from the documents; ``list_no`` and ``page`` say where it
+         *     stands, ``url`` opens that page.
+         */
+        FolderStatement: {
+            /** Date */
+            date: string | null;
+            /** Kind */
+            kind: string;
+            /** List No */
+            list_no: number | null;
+            /** Page */
+            page: number | null;
+            /** Text */
+            text: string;
+            /** Url */
+            url: string | null;
+        };
+        /**
+         * FolderStation
+         * @description An earlier session that dealt with the matter.
+         */
+        FolderStation: {
+            /** Committee */
+            committee: string;
+            /** Item Number */
+            item_number: string;
+            /** Ksinr */
+            ksinr: number;
+            /** Outcome */
+            outcome: string | null;
+            /** Session Date */
+            session_date: string;
+            /** Text */
+            text: string | null;
+            /** Vote */
+            vote: string | null;
+        };
         /** ForgotPasswordRequest */
         ForgotPasswordRequest: {
             /**
@@ -26953,6 +27136,51 @@ export interface components {
             url: string | null;
             /** Video Results */
             video_results: components["schemas"]["VideoResult"][];
+        };
+        /**
+         * SessionFolder
+         * @description A session as one document (``app/session_folder.py``).
+         */
+        SessionFolder: {
+            /** Closed Count */
+            closed_count: number;
+            /** Committee */
+            committee: string;
+            /** Items */
+            items: components["schemas"]["FolderItem"][];
+            /** Ksinr */
+            ksinr: number;
+            /** Location */
+            location: string | null;
+            /** Session Date */
+            session_date: string;
+            /** Session Time */
+            session_time: string | null;
+            /** Summary */
+            summary: string | null;
+        };
+        /**
+         * SessionFolderChoice
+         * @description One session to open the folder of.
+         */
+        SessionFolderChoice: {
+            /** Committee */
+            committee: string;
+            /** Ksinr */
+            ksinr: number;
+            /** Own */
+            own: boolean;
+            /** Session Date */
+            session_date: string;
+            /** Session Time */
+            session_time: string | null;
+        };
+        /** SessionFolders */
+        SessionFolders: {
+            /** Recent */
+            recent: components["schemas"]["SessionFolderChoice"][];
+            /** Upcoming */
+            upcoming: components["schemas"]["SessionFolderChoice"][];
         };
         /**
          * SessionItemDetail
@@ -40912,6 +41140,57 @@ export interface operations {
             };
         };
     };
+    session_folders_api_tools_session_folders_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionFolders"];
+                };
+            };
+        };
+    };
+    one_session_folder_api_tools_session_folders__ksinr__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ksinr: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionFolder"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_topics_api_topics_get: {
         parameters: {
             query?: never;
@@ -42015,4 +42294,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 964c0ed2070045fd4cd4c12d74d7ea17baff32b5a57ff9aa3322aa0443a9e110
+// vertrag-sha256: c3efdfd9f96ff02f551fb4aea353ae21d2cf0b62bdfedd557690800deef794ab

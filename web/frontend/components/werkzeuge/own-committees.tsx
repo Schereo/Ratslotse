@@ -10,14 +10,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, ChevronDown, Gavel } from "lucide-react";
+import { ArrowRight, ChevronDown, FolderOpen, Gavel } from "lucide-react";
 import { Aufklapp } from "@/components/aufklapp";
 import { datumMitTag } from "@/components/archiv";
 import { CommitteePicture } from "@/components/committee-picture";
 import { Card, ErrorState, Select, Skeleton, toast } from "@/components/ui";
 import { api } from "@/lib/api";
 import { shortCommittee } from "@/lib/committees";
-import { archivHref } from "@/lib/routes";
+import { useFeature } from "@/lib/features";
+import { archivHref, mappeHref } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import type { ApiAntwort } from "@/lib/vertrag";
 import { calculatorHref } from "@/lib/werkzeuge";
@@ -124,6 +125,7 @@ export function CouncilPersonSelect({ people, value, empty, disabled, onChange, 
 
 function OwnCommittee({ c }: { c: Committee }) {
   const next = c.next_session;
+  const folder = useFeature("sitzungsmappe");
   const role = c.office === "chair" ? "Vorsitz" : c.office === "deputy" ? "stellv. Vorsitz" : null;
   return (
     <li className="flex items-start gap-3.5 rounded-xl border border-border bg-card p-3 pb-1.5">
@@ -144,7 +146,16 @@ function OwnCommittee({ c }: { c: Committee }) {
             <span className="whitespace-nowrap">{datumMitTag(next.session_date)}{next.session_time && `, ${next.session_time} Uhr`}</span>
           </p>
         )}
-        <CalculatorLink c={c} />
+        <div className="flex flex-wrap gap-x-5">
+          {/* A session without a number is only a date — its agenda is not out yet. */}
+          {folder && next?.ksinr != null && (
+            <Link href={mappeHref(next.ksinr)} prefetch={false} aria-label={`Sitzungsmappe, ${c.name}`}
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+              <FolderOpen aria-hidden className="h-4 w-4" /> Sitzungsmappe
+            </Link>
+          )}
+          <CalculatorLink c={c} />
+        </div>
       </div>
     </li>
   );

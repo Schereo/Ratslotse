@@ -467,6 +467,36 @@ gibt ihn dem Modell als feste Stelle mit (`qa.stelle_block`). Fehlt der Text
 Weg in der Notiz beschreibt
 [Notizen](/docs/app-und-konten/#notizen-auf-dem-gerät-verschlüsselt).
 
+## Die Sitzungsmappe
+
+`/werkzeuge/mappe` stellt eine Sitzung als ein Dokument zusammen, für Konten
+mit dem Recht `council_tools`: oben die Tagesordnung mit Art und Kosten je
+Punkt, darunter ein Blatt je Punkt mit dem Vorschlag, den Kosten, den
+Änderungsanträgen, den offenen Fragen, der Vorgeschichte, den nächsten
+Stationen und den Unterlagen. Formalien wie die Genehmigung der Tagesordnung
+stehen nur in der Übersicht, der nichtöffentliche Teil gar nicht.
+
+Die Mappe erzeugt keinen eigenen Text. `web/backend/app/session_folder.py`
+liest dieselben Quellen wie die [Punkt-Seite](#die-punkt-seite): das
+[Dossier](#aus-den-unterlagen-das-dossier), die
+[Änderungsanträge](#änderungsanträge) und die Felder der Vorlage. Fehlt das
+Dossier, stehen der Beschlussvorschlag und die Kostenzeile der Vorlage da. Die
+Klammer hinter einem Satz, etwa `[1, S. 9]`, nennt die Nummer in der Liste der
+Unterlagen und die Seite, sofern das Dossier sie kennt.
+
+`GET /api/tools/session-folders` listet die kommenden Sitzungen mit
+Tagesordnung, die eigenen Gremien zuerst; steht gerade keine an, die letzten
+sechs. `GET /api/tools/session-folders/{ksinr}` liefert eine Mappe.
+
+„Drucken oder als PDF“ öffnet den Druckdialog des Browsers. Die Druckfassung
+liegt als Stilblock in `components/werkzeuge/session-folder.tsx`: A4 mit
+Seitenzahlen, ohne Karten und Knöpfe, auf Wunsch mit Linien für Notizen nach
+jedem Punkt.
+
+Der Weg in die Mappe steht auf der Übersicht der Werkzeuge, an den eigenen
+Gremien und auf der Seite einer Sitzung, dort bis das Protokoll vorliegt.
+Alles steht hinter dem Schalter `sitzungsmappe`.
+
 ## Mitlesen
 
 Die Ansicht `/council/sitzung/mitlesen` geht die Sitzung Punkt für Punkt

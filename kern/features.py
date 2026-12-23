@@ -522,6 +522,15 @@ FEATURES: dict[str, Feature] = {
                     "Tim abgenommen und auf Prod angeschaltet.",
         docs="sitzungen#was-vor-und-nach-der-sitzung-liegt",
     ),
+    "sitzungsmappe": Feature(
+        key="sitzungsmappe",
+        description="Die Sitzungsmappe unter Werkzeuge: eine Sitzung als ein Dokument, je Punkt Vorschlag, "
+                    "Kosten, Anträge, offene Fragen, Vorgeschichte und Unterlagen, zum Lesen "
+                    "und Ausdrucken (web/backend/app/session_folder.py).",
+        fertig_wenn="Für zwei echte Sitzungen von Tim angesehen und auf Prod angeschaltet, vor dem Rat "
+                    "am 22.02.2027.",
+        docs="sitzungen#die-sitzungsmappe",
+    ),
     "sitzung-kurs": Feature(
         key="sitzung-kurs",
         description="Die neue Seite einer einzelnen Sitzung: Kopf auf der Anzeigetafel mit dem "
