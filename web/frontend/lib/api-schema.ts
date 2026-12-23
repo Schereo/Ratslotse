@@ -21444,6 +21444,24 @@ export interface components {
             /** Von */
             von: string | null;
         };
+        /**
+         * PersonBeforeCouncil
+         * @description A committee somebody sat in before their first day in the council.
+         *     ``capacity``: for whom (staff, an association, the administration);
+         *     ``None`` where the lists do not say.
+         */
+        PersonBeforeCouncil: {
+            /** Capacity */
+            capacity: string | null;
+            /** Committee */
+            committee: string;
+            /** First */
+            first: string;
+            /** Last */
+            last: string;
+            /** N */
+            n: number;
+        };
         /** PersonCommittee */
         PersonCommittee: {
             /** Chair */
@@ -21490,6 +21508,8 @@ export interface components {
             active_from: string | null;
             /** Active To */
             active_to: string | null;
+            /** Before Council */
+            before_council: components["schemas"]["PersonBeforeCouncil"][];
             /** Committees */
             committees: components["schemas"]["PersonCommittee"][];
             /**
@@ -41817,4 +41837,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: dd03b9fad85ce042c8c644891033c27b414f9dc37b85d98ed649a13e85eec891
+// vertrag-sha256: dd178736292132ac7f1811f0a592e414b0bdddcf27fd0a267f50ce1cb0269dce
