@@ -2206,12 +2206,6 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         Änderungsanträge und 53 Berichte zu viel, Tims Befund 09.11.2026)."""
         return self.count_decisions(date_from=date_from, category="vote")
 
-    def last_minutes_date(self) -> str | None:
-        """Day of the latest session whose minutes have been read."""
-        return self._conn.execute(
-            """SELECT MAX(cs.session_date) FROM council_sessions cs
-               WHERE EXISTS (SELECT 1 FROM council_decisions d WHERE d.ksinr = cs.ksinr)""").fetchone()[0]
-
     def antrag_stats(self) -> dict:
         """Erfolgsquoten der Fraktions-Anträge: Antrag-Anlage → Vorlage → deren
         Beschlüsse. Gezählt wird je Antragsteller-Partei der KLARE Endstand der

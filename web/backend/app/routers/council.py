@@ -665,7 +665,7 @@ def zahl_der_woche(
     # Tag. Rechnete das Frontend ihn selbst (in UTC), lag er um Mitternacht
     # einen Tag neben dem gezählten Fenster.
     if card := week_number.count_card(store, today):
-        return card
+        return cast("NumberOfTheWeek", card)     # built in council/, which does not know the contract types
     return {"kind": "count", "count": 0, "window_days": 90,
             "date_from": (today - timedelta(days=90)).isoformat(), "sentence": None}
 
