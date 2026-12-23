@@ -39284,10 +39284,6 @@
             "title": "Color Dark",
             "type": "string"
           },
-          "decision_count": {
-            "title": "Decision Count",
-            "type": "integer"
-          },
           "key": {
             "title": "Key",
             "type": "string"
@@ -39307,10 +39303,6 @@
             "title": "Partners",
             "type": "array"
           },
-          "party": {
-            "title": "Party",
-            "type": "string"
-          },
           "short": {
             "title": "Short",
             "type": "string"
@@ -39329,8 +39321,6 @@
           "label",
           "color",
           "color_dark",
-          "party",
-          "decision_count",
           "motions",
           "amendments_accepted",
           "amendments_decided",
@@ -39338,6 +39328,22 @@
           "partners"
         ],
         "title": "PreviousFaction",
+        "type": "object"
+      },
+      "PreviousMotions": {
+        "properties": {
+          "motions": {
+            "items": {
+              "$ref": "#/components/schemas/FactionMotion"
+            },
+            "title": "Motions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "motions"
+        ],
+        "title": "PreviousMotions",
         "type": "object"
       },
       "PreviousTerm": {
@@ -60474,6 +60480,49 @@
           }
         },
         "summary": "Factions",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/factions/previous/{key}": {
+      "get": {
+        "description": "The motions one faction made in the last term — exactly those the table\nin ``/factions`` counts.",
+        "operationId": "previous_faction_motions_api_council_factions_previous__key__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviousMotions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Previous Faction Motions",
         "tags": [
           "council"
         ]

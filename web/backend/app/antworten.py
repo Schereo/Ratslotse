@@ -4911,17 +4911,18 @@ class PreviousFaction(TypedDict):
     label: str
     color: str
     color_dark: str
-    #: Name the filter of the decision search knows (``/council?party=``).
-    party: str
-    #: What that filter finds for the term. Zero for somebody who sat alone: the
-    #: minutes name the person, not the party — then there is nothing to link to.
-    decision_count: int
+    #: How many ``/council/factions/previous/{key}`` lists.
     motions: int
     amendments_accepted: int
     #: Accepted and rejected ones; adjourned amendments are not counted.
     amendments_decided: int
     topics: list[FactionTopic]
     partners: list[FactionPartner]
+
+
+class PreviousMotions(TypedDict):
+    #: Newest first.
+    motions: list[FactionMotion]
 
 
 class PreviousTerm(TypedDict):

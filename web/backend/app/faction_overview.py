@@ -76,11 +76,11 @@ def summary(counts: list[tuple[str, int]]) -> str | None:
     return text
 
 
-def _motion(m: Motion, key: str) -> FactionMotion:
+def _motion(m: Motion, key: str, moved_by: Iterable[str] | None = None) -> FactionMotion:
     stations = [cast(FactionStation, {
         "committee": short_committee(s.committee), "date": s.day, "ksinr": s.ksinr,
         "item_number": s.item_number, "outcome": s.outcome, "preliminary": s.preliminary}) for s in m.stations]
-    movers = [faction_for(x) for x in m.movers]
+    movers = [faction_for(x) for x in (moved_by or m.movers)]
     return {"title": m.title, "date": m.day,
             "joint_with": [f.short for f in movers if f.key != key], "stations": stations}
 
@@ -108,21 +108,40 @@ def _disputes() -> list[FactionDispute]:
     return out
 
 
-def _previous(store: CouncilStore) -> PreviousTerm:
+def _previous_motions(store: CouncilStore) -> dict[str, list[tuple[Motion, list[str]]]]:
+    """Party -> its motions of the last term, each with everybody who moved it.
+    The number in the table and the list behind it both come from here."""
     lookup = faction_lookup(store.council_labels(PREVIOUS_BEGIN, PREVIOUS_END))
     motions = collect(store.motion_agenda(PREVIOUS_BEGIN, PREVIOUS_END),
                       day_from=PREVIOUS_BEGIN, day_to=PREVIOUS_END, faction_of=lookup)
-    fields = store.matter_fields(sorted({m.matter_id for m in motions if m.matter_id is not None}))
-    amendments = amendment_record(store.council_amendments(PREVIOUS_BEGIN, PREVIOUS_END),
-                                  parties_for_faction)
-    count: Counter[str] = Counter()
-    topics: dict[str, Counter[str]] = {}
-    partners: dict[str, Counter[str]] = {}
+    out: dict[str, list[tuple[Motion, list[str]]]] = {}
     for m in motions:
         # "DIE LINKE./Piratenpartei": one label, two parties.
         movers = list(dict.fromkeys(p for x in m.movers for p in (parties_for_faction(x) or [normalize_party(x) or x])))
         for p in movers:
-            count[p] += 1
+            out.setdefault(p, []).append((m, movers))
+    return out
+
+
+def previous_motions(store: CouncilStore) -> dict[str, list[FactionMotion]]:
+    """Faction key -> the motions the table of the last term counts, newest first."""
+    by_party = _previous_motions(store)
+    _with_outcomes(store, list({id(m): m for rows in by_party.values() for m, _ in rows}.values()))
+    return {faction_for(party).key: [_motion(m, faction_for(party).key, movers) for m, movers in rows]
+            for party, rows in by_party.items()}
+
+
+def _previous(store: CouncilStore) -> PreviousTerm:
+    by_party = _previous_motions(store)
+    fields = store.matter_fields(sorted({m.matter_id for rows in by_party.values()
+                                        for m, _ in rows if m.matter_id is not None}))
+    amendments = amendment_record(store.council_amendments(PREVIOUS_BEGIN, PREVIOUS_END),
+                                  parties_for_faction)
+    count = Counter({p: len(rows) for p, rows in by_party.items()})
+    topics: dict[str, Counter[str]] = {}
+    partners: dict[str, Counter[str]] = {}
+    for p, moved in by_party.items():
+        for m, movers in moved:
             field = fields.get(m.matter_id) if m.matter_id is not None else None
             if field and field != "sonstiges":
                 topics.setdefault(p, Counter())[field] += 1
@@ -134,9 +153,7 @@ def _previous(store: CouncilStore) -> PreviousTerm:
         accepted, decided = amendments.get(party, (0, 0))
         rows.append({
             "key": f.key, "short": f.short, "label": f.label, "color": color, "color_dark": color_dark,
-            "party": party, "motions": count[party],
-            "decision_count": store.count_decisions(party=party, date_from=PREVIOUS_BEGIN,
-                                                    date_to=PREVIOUS_END),
+            "motions": count[party],
             "amendments_accepted": accepted, "amendments_decided": decided,
             "topics": [{"field": k, "label": POLICY_FIELDS[k][0], "count": n}
                        for k, n in topics.get(party, Counter()).most_common(3)],

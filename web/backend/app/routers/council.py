@@ -63,7 +63,7 @@ from kern.traffic import is_automated
 
 from .. import deepresearch, response_cache
 from ..config import get_settings
-from ..antworten import (CommitteeProfile, PersonContacts, PersonStatementAnswer, SitemapPeople, DecisionFeed, FeedDecision, MemberDirectory, DirectoryPerson, DirectoryOfficial, ArchiveIndex, ArchiveSessions, PublicSearch, PublicSearchDecision, PublicSearchTopic, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, FactionOverview, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
+from ..antworten import (CommitteeProfile, PersonContacts, PersonStatementAnswer, SitemapPeople, DecisionFeed, FeedDecision, MemberDirectory, DirectoryPerson, DirectoryOfficial, ArchiveIndex, ArchiveSessions, PublicSearch, PublicSearchDecision, PublicSearchTopic, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, FactionOverview, PreviousMotions, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
                          BudgetBalanceSheet, BudgetComparison, BudgetDataState, BudgetDebt, BudgetLiquidity, BudgetLoans,
                          BudgetDispute, BudgetDocuments, BudgetExecution, BudgetGrants, GrantRow, GrantTotal, BudgetGrantsReceived, BudgetFederalComparison, BudgetDebtComparison, CityDebt, CityDebtYear, FederalCity, FederalGroup, FederalIndicator, FederalStats, FederalYear, GrantReceivedList, GrantReceivedRow, GrantReceivedTotal, GrantTemplate, BudgetSourceStats, Provenance,
                          BudgetNote, BudgetNotes, BudgetPrefaceFigures, PrefaceFigure, PrefacePlan, BudgetMeasure, BudgetMeasureReport, BudgetMeasures,
@@ -4790,6 +4790,18 @@ def factions(request: Request, user: dict = Depends(require_active),
     ratslotse.record_activity(user["id"], "analysis", client_kind(request))
     return response_cache.cached_json("council.factions", [store], FactionOverview,
                                       lambda: faction_overview.build(store))
+
+
+@router.get("/factions/previous/{key}")
+def previous_faction_motions(key: str, user: dict = Depends(require_active),
+                             store: CouncilStore = Depends(get_council_store)) -> PreviousMotions:
+    """The motions one faction made in the last term — exactly those the table
+    in ``/factions`` counts."""
+    by_key = response_cache.cached("council.previous_motions", [store],
+                                   lambda: faction_overview.previous_motions(store))
+    if key not in by_key:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Fraktion nicht gefunden.")
+    return {"motions": by_key[key]}
 
 
 def _party_analysis(store: CouncilStore) -> dict:

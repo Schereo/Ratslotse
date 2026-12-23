@@ -579,6 +579,34 @@ class AktenMixin(StoreBasis):
             "  AND substr(s.session_date, 1, 10) BETWEEN ? AND ? "
             "ORDER BY s.session_date, a.id", (day_from, day_to))]
 
+    def complete_applicants(self) -> int:
+        """Add the movers a title names to decisions that lack them
+        (``council/applicants.py: missing_movers``). Returns the number of
+        changed decisions; a second run changes nothing."""
+        from council.applicants import missing_movers
+        from council.matters import top_nummer
+
+        agenda = {(r["ksinr"], top_nummer(r["item_number"])): r["title"]
+                  for r in self.motion_agenda("0001-01-01", "9999-12-31")}
+        changed: list[tuple[str, int]] = []
+        for r in self._conn.execute(
+                "SELECT id, ksinr, item_number, title, factions FROM council_decisions "
+                "WHERE kind = 'decision'"):
+            try:
+                factions = json.loads(r["factions"] or "[]")
+            except ValueError:
+                factions = []
+            number = top_nummer(r["item_number"])
+            more = missing_movers(factions, r["title"],
+                                  agenda.get((r["ksinr"], number)) if number else None)
+            if more:
+                changed.append((json.dumps([*factions, *more], ensure_ascii=False), r["id"]))
+        if changed:
+            with self._conn:
+                self._conn.executemany(
+                    "UPDATE council_decisions SET factions = ? WHERE id = ?", changed)
+        return len(changed)
+
     def recorded_outcomes(self, ksinrs: list[int]) -> tuple[list[dict], list[dict]]:
         """How the items of these sessions ended: ``(minutes, video)``."""
         ph = ",".join("?" * len(ksinrs))

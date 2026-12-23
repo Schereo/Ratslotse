@@ -19153,7 +19153,7 @@
   "wege": [
    "ask"
   ],
-  "note": "Aus Dokumenten entworfen (eval/build_gold_breit.py): Art irrtum, Beschlüsse 17575, 18003. Entwurf gemini-4-neon-high; Zitate und Zahlen maschinell gegen die Quelle geprüft, Fakten von claude-opus-5-5-medium bestätigt.",
+  "note": "Aus Dokumenten entworfen (eval/build_gold_breit.py): Art irrtum, Beschlüsse 17575, 18003. Entwurf gemini-4-neon-high; Zitate und Zahlen maschinell gegen die Quelle geprüft, Fakten von claude-opus-5-5-medium bestätigt. F3 und X2 am 23.12.2026 nach dem Ratsprotokoll berichtigt: Der Bestand führte den einstimmigen Ratsbeschluss fälschlich als „ohne Beschluss“.",
   "stand": "2026-12-19 (lokaler Abzug von Prod)",
   "question": "warum hat der umweltausschuss den schutz für die bäume am sperberweg abgelehnt",
   "varianten": [
@@ -19177,9 +19177,9 @@
    {
     "id": "F3",
     "gewicht": 2,
-    "fakt": "Im Rat am 27.02.2023 ist zur Ausweisung des Gehölzbestandes am Sperberweg als Geschützter Landschaftsbestandteil kein Beschluss dokumentiert.",
+    "fakt": "Der Rat hat die Satzung zur Ausweisung des Gehölzbestandes am Sperberweg als Geschützter Landschaftsbestandteil am 27.02.2023 einstimmig beschlossen.",
     "beleg": "Rat 27.02.2023 TOP 9.1 (id=18003), Vorlage 23/0016",
-    "zitat": "Datum: 27.02.2023 · Gremium: Rat · TOP 9.1 · Vorlage 23/0016\nErgebnis: ohne Beschluss\nErgebnis laut Protokoll: Kein Beschluss dokumentiert."
+    "zitat": "Datum: 27.02.2023 · Gremium: Rat · TOP 9.1 · Vorlage 23/0016\nErgebnis: angenommen (einstimmig)"
    }
   ],
   "verboten": [
@@ -19189,7 +19189,7 @@
    },
    {
     "id": "X2",
-    "behauptung": "Der Rat hat die Satzung zur Ausweisung des Gehölzbestandes am Sperberweg als Geschützter Landschaftsbestandteil am 27.02.2023 beschlossen."
+    "behauptung": "Der Rat hat die Satzung zur Ausweisung des Gehölzbestandes am Sperberweg als Geschützter Landschaftsbestandteil am 27.02.2023 abgelehnt."
    }
   ],
   "material": [
