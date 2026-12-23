@@ -30,6 +30,12 @@ statt über den Namen.
 
 **Plan und Ist stehen nie in einer Reihe** — jede Reihe sagt, was sie ist
 (``basis``), und trägt ihre Belege.
+
+With ``outlook`` (flag ``sitzung-vorbereitung``) a sub-budget also shows the
+draft of the year being debated and, below the table, what became of the plan:
+the annual accounts and the latest forecast. Every second sub-budget item of
+autumn 2026 WAS the draft 2027 („Haushalt 2027 – Verwaltungsentwurf –
+Teilhaushalt 08") and its box ended at 2026.
 """
 from __future__ import annotations
 
@@ -95,9 +101,14 @@ class _Belege:
         self._store, self.liste = store, []
 
     def merke(self, herkunft_id: int | None) -> None:
-        b = lw._beleg(self._store, herkunft_id)  # noqa: SLF001 — derselbe Beleg wie in Lottis Antworten
+        b = _source(self._store, herkunft_id)
         if b and all(b["url"] != x["url"] for x in self.liste) and len(self.liste) < 3:
-            self.liste.append({"label": b["label"], "year": b.get("year"), "url": b["url"]})
+            self.liste.append(b)
+
+
+def _source(store, herkunft_id: int | None, label: str | None = None) -> dict | None:
+    b = lw._beleg(store, herkunft_id)  # noqa: SLF001 — derselbe Beleg wie in Lottis Antworten
+    return {"label": label or b["label"], "year": b.get("year"), "url": b["url"]} if b else None
 
 
 def _block(key: str, title: str, basis: str, note: str, unit: str, columns: list[str], rows: list[dict],
@@ -110,13 +121,45 @@ def _block(key: str, title: str, basis: str, note: str, unit: str, columns: list
             "share": mehr.get("share")}
 
 
-def _teilhaushalt(store, nr: int, jahr: int, mehraufwand: float | None, nur_aufwand: bool) -> dict | None:
+def _with_draft(store, zeilen: list[dict], entwurf: dict) -> list[dict]:
+    """The sources of a table that ends with the draft. Four of them with their
+    full names filled half a phone screen, so here they are named by year."""
+    aus: list[dict] = []
+    for z, label in [*((z, f"Plan {z['year']}") for z in zeilen), (entwurf, f"Entwurf {entwurf['year']}")]:
+        quelle = _source(store, z["herkunft_id"], label)
+        if quelle:
+            aus.append({**quelle, "year": z["year"]})
+    return aus
+
+
+def _outcomes(store, nr: int, jahr: int, geplant: dict[int, float | None]) -> list[dict]:
+    """Annual accounts and forecast of a sub-budget, each with its own source.
+
+    ``deviation`` comes from the source, so nobody has to subtract. Where the
+    source compares with a plan other than the adopted one in the table (the
+    reports move money between sub-budgets), ``plan`` names it."""
+    aus = []
+    for o in store.sub_budget_outcomes(nr, jahr):
+        adopted = geplant.get(o["year"])
+        moved = o["plan"] is not None and adopted is not None and abs(o["plan"] - adopted) > 1
+        aus.append({"year": o["year"], "kind": o["kind"], "amount": o["amount"], "as_of": o["as_of"],
+                    "deviation": o["deviation"] if o["plan"] is not None else None,
+                    "plan": o["plan"] if moved else None,
+                    "source": _source(store, o["herkunft_id"],
+                                      f"Jahresabschluss {o['year']}" if o["kind"] == "result"
+                                      else "Finanz- und Leistungsbericht")})
+    return aus
+
+
+def _teilhaushalt(store, nr: int, jahr: int, mehraufwand: float | None, nur_aufwand: bool,
+                  outlook: bool = False) -> dict | None:
     zeilen = store.teilhaushalt_plan(nr, jahr + 1, JAHRE)
     if not zeilen:
         return None
     belege = _Belege(store)
     for z in zeilen:
         belege.merke(z["herkunft_id"])
+    entwurf = store.sub_budget_draft(nr, zeilen[-1]["year"] + 1) if outlook and zeilen[-1]["year"] <= jahr else None
     anteil = None
     im_jahr = next((z for z in zeilen if z["year"] == jahr and z["expenses"]), None)
     if mehraufwand and im_jahr:
@@ -127,10 +170,20 @@ def _teilhaushalt(store, nr: int, jahr: int, mehraufwand: float | None, nur_aufw
     # führten in die Irre: Im Teilhaushalt 04 stehen dort 529 Millionen Euro
     # Steuern, die mit dem Rechtsamt nichts zu tun haben.
     spalten = ["Aufwendungen"] if nur_aufwand else ["Aufwendungen", "Erträge"]
-    return _block(f"sub_budget:{nr}", f"Teilhaushalt {nr:02d} · {zeilen[-1]['name']}", "plan",
-                  "Haushaltsplan des jeweiligen Jahres", "EUR", spalten,
-                  [{"year": z["year"], "values": [z["expenses"]] if nur_aufwand else [z["expenses"], z["revenues"]]}
-                   for z in zeilen], belege, "sub_budgets", share=anteil)
+    zeile = lambda z: {"year": z["year"], "values": [z["expenses"]] if nur_aufwand else [z["expenses"], z["revenues"]]}  # noqa: E731
+    block = _block(f"sub_budget:{nr}", f"Teilhaushalt {nr:02d} · {(entwurf or zeilen[-1])['name']}", "plan",
+                   "Haushaltsplan des jeweiligen Jahres", "EUR", spalten, [zeile(z) for z in zeilen],
+                   belege, "sub_budgets", share=anteil)
+    if block and entwurf:
+        block["rows"].append({**zeile(entwurf), "draft": True})
+        block["sources"] = _with_draft(store, zeilen, entwurf)
+        if entwurf["name"] != entwurf["previous_name"]:
+            # „Kultur, Museen, Sport" lost sports to another sub-budget in the
+            # draft 2027: 39.7 to 27.4 million reads like a cut without this.
+            block["renamed_from"] = {"until": zeilen[-1]["year"], "name": entwurf["previous_name"]}
+    if block and outlook:
+        block["outcomes"] = _outcomes(store, nr, jahr, {z["year"]: z["expenses"] for z in zeilen})
+    return block
 
 
 def _teilhaushalte(store, titel: str, gegenstand: str, jahr: int) -> list[int]:
@@ -156,9 +209,13 @@ def _produkt(store, nummer: str, jahr: int) -> dict | None:
     belege = _Belege(store)
     for z in zeilen:
         belege.merke(z["herkunft_id"])
+    # The product list of the coming year is read from the draft; without the
+    # mark it would stand there as an adopted plan.
+    adopted = max(store.haushalt_years(), default=0)
     return _block(f"product:{nummer}", f"Produkt {nummer} · {zeilen[-1]['name']}", "plan",
                   "Haushaltsplan des jeweiligen Jahres", "EUR", ["Aufwendungen", "Erträge"],
-                  [{"year": z["year"], "values": [z["expenses"], z["revenues"]]} for z in zeilen],
+                  [{"year": z["year"], "values": [z["expenses"], z["revenues"]], **({"draft": True} if z["year"] > adopted else {})}
+                   for z in zeilen],
                   belege, "products", description=(zeilen[-1].get("short_description") or "").strip() or None)
 
 
@@ -193,9 +250,10 @@ def _reihe(store, reihe: str, jahr: int, basis: str, note: str, page: str, spalt
                   [spalte], [{"year": int(t[0]), "values": [t[1]]} for t in treffer], belege, page)
 
 
-def item_budget_context(store, punkt: dict, vorlage: dict | None) -> dict | None:
+def item_budget_context(store, punkt: dict, vorlage: dict | None, *, outlook: bool = False) -> dict | None:
     """Die Zahlenreihen zum Punkt — oder ``None``, wenn die Vorlage nichts
-    nennt, wozu der Haushalt eine Reihe hat."""
+    nennt, wozu der Haushalt eine Reihe hat. ``outlook``: with the draft and
+    what became of the plan (see above)."""
     item = punkt.get("item") or {}
     titel = item.get("title") or ""
     vorschlag = (vorlage or {}).get("proposed_decision") or ""
@@ -211,7 +269,7 @@ def item_budget_context(store, punkt: dict, vorlage: dict | None) -> dict | None
     teilhaushalte = [] if _MEHRAUSZAHLUNG.search(titel) else _teilhaushalte(store, titel, gegenstand, jahr)
     bewilligung = bool(_BEWILLIGUNG.search(titel))
     betrag = (_betrag(titel) or _betrag(vorschlag)) if len(teilhaushalte) == 1 else None
-    bloecke.extend(_teilhaushalt(store, nr, jahr, betrag, bewilligung) for nr in teilhaushalte)
+    bloecke.extend(_teilhaushalt(store, nr, jahr, betrag, bewilligung, outlook) for nr in teilhaushalte)
 
     # 2. Produkte mit Nummer — höchstens zwei; eine Vorlage, die zwanzig
     #    aufzählt (ein ganzer Teilhaushalt), meint keines davon im Besonderen.
@@ -259,10 +317,15 @@ def item_budget_context(store, punkt: dict, vorlage: dict | None) -> dict | None
         belege = _Belege(store)
         for z in zeilen:
             belege.merke(z["herkunft_id"])
-        bloecke.append(_block("budget:total", "Stadthaushalt insgesamt", "plan", "Haushaltsplan des jeweiligen Jahres", "EUR",
-                              ["Aufwendungen", "Erträge"],
-                              [{"year": z["year"], "values": [z["expenses"], z["revenues"]]} for z in zeilen],
-                              belege, None))
+        gesamt = _block("budget:total", "Stadthaushalt insgesamt", "plan", "Haushaltsplan des jeweiligen Jahres", "EUR",
+                        ["Aufwendungen", "Erträge"],
+                        [{"year": z["year"], "values": [z["expenses"], z["revenues"]]} for z in zeilen],
+                        belege, None)
+        entwurf = store.total_budget_draft(zeilen[-1]["year"] + 1) if outlook and zeilen and zeilen[-1]["year"] <= jahr else None
+        if gesamt and entwurf:
+            gesamt["rows"].append({"year": entwurf["year"], "values": [entwurf["expenses"], entwurf["revenues"]], "draft": True})
+            gesamt["sources"] = _with_draft(store, zeilen, entwurf)
+        bloecke.append(gesamt)
 
     fertig = [b for b in bloecke if b][:MAX_BLOECKE]
     return {"blocks": fertig} if fertig else None

@@ -29,7 +29,13 @@ import sqlite3
 from datetime import datetime
 
 from kern.dbfehler import tabelle_fehlt
+from council.budget_accounts import TOTAL_EXPENSES, TOTAL_REVENUES, printed_totals
 from council.store_basis import StoreBasis
+
+
+def _area_key(name: str) -> str:
+    """„Personal- u. Verwaltungsmanagement" and „Personal- und …" are one area."""
+    return re.sub(r"\s+", " ", re.sub(r"\bu\.", "und", name)).strip().casefold()
 
 
 class HaushaltMixin(StoreBasis):
@@ -1261,19 +1267,105 @@ class HaushaltMixin(StoreBasis):
 
     def teilhaushalt_plan(self, nr: int, bis_jahr: int, n: int = 3) -> list[dict]:
         """Plan-Aufwendungen und -Erträge eines Teilhaushalts, die letzten ``n``
-        Jahre bis ``bis_jahr``. Der Name kommt je Jahr aus den Produkten
-        (``sub_budget_no`` → ``sub_budget_name``) — die Nummer bleibt, der Name
-        wechselt mit dem Zuschnitt der Dezernate."""
+        Jahre bis ``bis_jahr``.
+
+        ``council_budget`` führt nur Namen. Die Nummer dazu kommt aus den
+        Produkten — erst aus demselben Jahr, sonst aus irgendeinem: Der
+        Haushaltsplan 2024 schreibt „Personal- und Verwaltungsmanagement", die
+        Produktliste „Personal- u. …", und bis 12/2026 fehlte dieses Jahr
+        deshalb in der Reihe. Nachgezählt: 2020 bis 2026 findet so jede der
+        dreizehn Nummern genau einen Bereich."""
         try:
-            return [dict(r) for r in self._conn.execute(
-                """SELECT b.year, b.area AS name, b.expenses, b.revenues, b.herkunft_id
-                   FROM council_budget b
-                   WHERE b.is_total = 0 AND b.year <= ? AND b.area = (
-                       SELECT p.sub_budget_name FROM council_products p
-                       WHERE p.year = b.year AND p.sub_budget_no = ? LIMIT 1)
-                   ORDER BY b.year DESC LIMIT ?""", (int(bis_jahr), int(nr), int(n)))][::-1]
-        except sqlite3.OperationalError:
+            nummern: dict[tuple[int | None, str], set[int]] = {}
+            for r in self._conn.execute(
+                    "SELECT DISTINCT year, sub_budget_no, sub_budget_name FROM council_products "
+                    "WHERE sub_budget_no IS NOT NULL AND sub_budget_name IS NOT NULL"):
+                name = _area_key(r["sub_budget_name"])
+                nummern.setdefault((r["year"], name), set()).add(r["sub_budget_no"])
+                nummern.setdefault((None, name), set()).add(r["sub_budget_no"])
+            zeilen = self._conn.execute(
+                "SELECT year, area AS name, expenses, revenues, herkunft_id FROM council_budget "
+                "WHERE is_total = 0 AND year <= ? ORDER BY year DESC", (int(bis_jahr),)).fetchall()
+        except sqlite3.OperationalError as fehler:
+            if not tabelle_fehlt(fehler):
+                raise
             return []
+        aus: list[dict] = []
+        for r in zeilen:
+            name = _area_key(r["name"])
+            if (nummern.get((r["year"], name)) or nummern.get((None, name))) == {int(nr)} \
+                    and all(r["year"] != a["year"] for a in aus):
+                aus.append(dict(r))
+        return aus[:int(n)][::-1]
+
+    def sub_budget_draft(self, nr: int, year: int) -> dict | None:
+        """What the administration's draft plans for a sub-budget in ``year`` —
+        ``None`` once the budget is adopted, or when the draft is not to be
+        trusted: The draft prints the adopted plan of the year before next to
+        its own figure, and that has to be the one we know."""
+        if year in self.haushalt_years():
+            return None
+        try:
+            doc = self._conn.execute(
+                "SELECT b.sub_budget_name AS name, b.herkunft_id, a.raw_text "
+                "FROM council_budget_accounts b JOIN council_attachments a ON a.document_id = b.document_id "
+                "WHERE b.plan_year = ? AND b.sub_budget_no = ? LIMIT 1", (int(year), int(nr))).fetchone()
+        except sqlite3.OperationalError as fehler:
+            if not tabelle_fehlt(fehler):
+                raise
+            return None
+        if doc is None:
+            return None
+        totals = printed_totals(doc["raw_text"] or "")
+        expenses = totals.get(TOTAL_EXPENSES, {})
+        before = self.teilhaushalt_plan(nr, year - 1, 1)
+        printed = expenses.get(("Ansatz", year - 1))
+        if ("Ansatz", year) not in expenses or printed is None or not before \
+                or before[0]["year"] != year - 1 or abs(printed - (before[0]["expenses"] or 0)) > 1:
+            return None
+        return {"year": year, "name": doc["name"], "expenses": expenses[("Ansatz", year)],
+                "revenues": totals.get(TOTAL_REVENUES, {}).get(("Ansatz", year)),
+                "herkunft_id": doc["herkunft_id"], "previous_name": before[0]["name"]}
+
+    def total_budget_draft(self, year: int) -> dict | None:
+        """The two totals of the draft for ``year`` — ``None`` once it is adopted."""
+        if year in self.haushalt_years():
+            return None
+        try:
+            totals = {r["nr"]: dict(r) for r in self._conn.execute(
+                "SELECT nr, amount, herkunft_id FROM council_income_budget "
+                "WHERE kind = 'budget' AND year = ? AND nr IN (?, ?)", (int(year), TOTAL_REVENUES, TOTAL_EXPENSES))}
+        except sqlite3.OperationalError as fehler:
+            if not tabelle_fehlt(fehler):
+                raise
+            return None
+        if TOTAL_EXPENSES not in totals or TOTAL_REVENUES not in totals:
+            return None
+        return {"year": year, "expenses": totals[TOTAL_EXPENSES]["amount"], "revenues": totals[TOTAL_REVENUES]["amount"],
+                "herkunft_id": totals[TOTAL_EXPENSES]["herkunft_id"]}
+
+    def sub_budget_outcomes(self, nr: int, until: int, n: int = 2) -> list[dict]:
+        """What became of the plan, for the latest ``n`` years up to ``until``:
+        the expenses in the annual accounts, else the latest forecast of the
+        quarterly reports. ``plan`` is the plan the SOURCE compares with; the
+        reports move it during the year, so it can differ from the adopted one."""
+        found: dict[int, dict] = {}
+        try:
+            for r in self._conn.execute(
+                    "SELECT budget_year AS year, as_of, forecast AS amount, budgeted AS plan, deviation, herkunft_id "
+                    "FROM council_budget_execution WHERE budget = 'result' AND kind = 'expense' AND is_total = 0 "
+                    "AND sub_budget = ? AND budget_year <= ? AND forecast IS NOT NULL ORDER BY as_of",
+                    (int(nr), int(until))):
+                found[r["year"]] = {"kind": "forecast", **dict(r)}
+            for r in self._conn.execute(
+                    "SELECT year, NULL AS as_of, result AS amount, COALESCE(plan, budgeted) AS plan, deviation, herkunft_id "
+                    "FROM council_income_statement WHERE nr = 20 AND sub_budget_no = ? AND year <= ? "
+                    "AND result IS NOT NULL", (int(nr), int(until))):
+                found[r["year"]] = {"kind": "result", **dict(r)}
+        except sqlite3.OperationalError as fehler:
+            if not tabelle_fehlt(fehler):
+                raise
+        return [found[y] for y in sorted(found)][-n:]
 
     def produkt_plan(self, product_no: str, bis_jahr: int, n: int = 3) -> list[dict]:
         """Plan-Zahlen eines Produkts über seine Nummer („P10.311600")."""

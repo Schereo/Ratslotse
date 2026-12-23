@@ -4233,6 +4233,29 @@ class BudgetContextRow(TypedDict):
     year: int
     #: Je Spalte ein Wert, exakt — gerundet wird erst in der Anzeige.
     values: list[float | None]
+    #: The administration's draft, not an adopted budget.
+    draft: NotRequired[bool]
+
+
+class BudgetContextRenamed(TypedDict):
+    """A draft gives the sub-budget another name: the one it had ``until``."""
+    until: int
+    name: str
+
+
+class BudgetContextOutcome(TypedDict):
+    """What became of the planned expenses of a sub-budget. Never a row of the
+    table: plan and actual figures do not share one."""
+    year: int
+    kind: Literal["result", "forecast"]
+    amount: float
+    #: Key date of a forecast.
+    as_of: str | None
+    #: As the source prints it — against the plan the source uses.
+    deviation: float | None
+    #: Only where the source uses another plan than the adopted one in ``rows``.
+    plan: float | None
+    source: BudgetContextSource | None
 
 
 class BudgetContextShare(TypedDict):
@@ -4262,6 +4285,9 @@ class BudgetContextBlock(TypedDict):
     page: str | None
     description: str | None
     share: BudgetContextShare | None
+    #: Only with the flag ``sitzung-vorbereitung``.
+    renamed_from: NotRequired[BudgetContextRenamed]
+    outcomes: NotRequired[list[BudgetContextOutcome]]
 
 
 class ItemBudgetContext(TypedDict):

@@ -92,6 +92,15 @@ def test_vertauschbare_teilzeilen_bleiben_draussen_der_rest_nicht():
     assert not any(a["account_no"] in ("34850201", "34850202") for a in p["accounts"])
 
 
+def test_gedruckte_summen_statt_der_summe_der_konten():
+    """``parse`` lässt Posten mit uneindeutigen Spalten weg — ihre Summe wäre
+    zu klein. Die Summenzeilen des Plans tragen jede Spalte."""
+    summen = parser.printed_totals(_FIX["plan_2026_thh08"]["text"])
+    assert summen[parser.TOTAL_EXPENSES][("Ansatz", 2026)] == 45_954_645
+    assert summen[parser.TOTAL_REVENUES][("Ergebnis", 2024)] == pytest.approx(18_230_881.35)
+    assert parser.printed_totals("Teilhaushalt 08 ohne Tabelle") == {}
+
+
 def test_kein_teilhaushalt_kein_ergebnis():
     assert parser.parse("Vorbericht zum Haushalt 2026\nErgebnis 2024 Ansatz 2025") is None
 
@@ -123,6 +132,32 @@ def test_ingest_schreibt_je_plan_und_teilhaushalt_mit_herkunft(tmp_path):
     # Ein zweiter Lauf, der nur Fehlendes liest, schreibt nichts.
     zweiter = finanzquellen.lies_budget_accounts(st, finanzquellen.Protokoll(), nur_fehlende=True)
     assert zweiter["neue_einheiten"] == []
+    st.close()
+
+
+def test_entwurf_nur_wenn_er_den_beschlossenen_plan_des_vorjahrs_kennt(tmp_path):
+    """Der Entwurf druckt den Ansatz des Vorjahrs mit. Steht dort eine andere
+    Zahl als im beschlossenen Haushalt, ist es nicht derselbe Teilhaushalt oder
+    falsch gelesen — dann lieber keine Entwurfszeile."""
+    st = _store(tmp_path)
+
+    def plan(jahr, aufwand, bereich="Verkehr und Straßenbau"):
+        st._conn.execute(  # noqa: SLF001
+            "INSERT OR REPLACE INTO council_budget (year, area, revenues, expenses, is_total, fetched_at) "
+            "VALUES (?, ?, 17150870, ?, 0, 'x')", (jahr, bereich, aufwand))
+
+    st._conn.execute(  # noqa: SLF001
+        "INSERT INTO council_products (year, product_no, product_name, sub_budget_no, sub_budget_name, fetched_at) "
+        "VALUES (2025, 'P10.541000', 'Gemeindestraßen', 8, 'Verkehr und Straßenbau', 'x')")
+    assert st.sub_budget_draft(8, 2026) is None           # ohne beschlossenes Vorjahr
+    plan(2025, 43_759_834)
+    entwurf = st.sub_budget_draft(8, 2026)
+    assert (entwurf["expenses"], entwurf["revenues"]) == (45_954_645, 17_190_637)
+    plan(2025, 44_000_000)
+    assert st.sub_budget_draft(8, 2026) is None           # passt nicht zum Beschluss
+    plan(2025, 43_759_834)
+    plan(2026, 46_000_000)
+    assert st.sub_budget_draft(8, 2026) is None           # beschlossen, kein Entwurf mehr
     st.close()
 
 

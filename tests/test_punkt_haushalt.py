@@ -120,3 +120,34 @@ def test_schulden_und_gewoehnlicher_punkt(store):
         == ["series:schulden", "series:schulden_je_einwohner"]
     assert _kontext(store, "Bebauungsplan 871 (Etzhorner Weg) - Aufstellungsbeschluss") is None
     assert _kontext(store, "Bericht", datum="") is None
+
+
+def test_teilhaushalt_findet_das_jahr_mit_anderer_schreibweise(store):
+    """Der Haushaltsplan 2024 schreibt „Personal- und …", die Produktliste
+    „Personal- u. …": Das Jahr fehlte in der Reihe."""
+    c = store._conn  # noqa: SLF001 — Testdaten
+    with c:
+        for jahr, bereich in ((2024, "Personal- und Verwaltungsmanagement"), (2025, "Personal- u. Verwaltungsmanagement")):
+            c.execute("INSERT INTO council_budget (year, area, revenues, expenses, is_total, fetched_at) VALUES (?,?,1e6,40e6,0,?)", (jahr, bereich, JETZT))
+        c.execute("INSERT INTO council_products (year, product_no, product_name, sub_budget_no, sub_budget_name, fetched_at) "
+                  "VALUES (2025, 'P10.111002', 'Personal', 2, 'Personal- u. Verwaltungsmanagement', ?)", (JETZT,))
+    assert [z["year"] for z in store.teilhaushalt_plan(2, 2026)] == [2024, 2025]
+    assert store.teilhaushalt_plan(3, 2026) == []
+
+
+def test_was_aus_dem_plan_wurde_steht_neben_der_tabelle(store):
+    """Abschluss vor Prognose, und der Plan der Quelle nur, wo er vom
+    beschlossenen abweicht. Ohne Schalter nichts davon."""
+    c = store._conn  # noqa: SLF001 — Testdaten
+    with c:
+        c.execute("INSERT INTO council_income_statement (year, sub_budget_no, nr, label, budgeted, result, deviation, is_total, fetched_at, plan, herkunft_id) "
+                  "VALUES (2024, 5, 20, 'Summe ordentliche Aufwendungen', 56.0e6, 58.0e6, 2.0e6, 0, ?, 56.0e6, 1)", (JETZT,))
+        for jahr, stand, plan, prognose in ((2024, "2024-09-30", 56.0e6, 57.0e6), (2025, "2025-06-30", 60.2e6, 60.5e6), (2025, "2025-09-30", 61.0e6, 63.0e6)):
+            c.execute("INSERT INTO council_budget_execution (budget_year, as_of, budget, sub_budget, kind, label, budgeted, forecast, deviation, plan_basis, is_total, probes, herkunft_id, fetched_at) "
+                      "VALUES (?,?,'result',5,'expense','x',?,?,?,'plan',0,'[]',1,?)", (jahr, stand, plan, prognose, prognose - plan, JETZT))
+    punkt = {"item": {"title": "Teilhaushalt Sicherheit und Ordnung - Bericht"}, "session_date": "2025-12-01"}
+    assert "outcomes" not in ph.item_budget_context(store, punkt, None)["blocks"][0]
+    b = ph.item_budget_context(store, punkt, None, outlook=True)["blocks"][0]
+    assert [(o["year"], o["kind"], o["amount"], o["deviation"], o["plan"]) for o in b["outcomes"]] == [
+        (2024, "result", 58.0e6, 2.0e6, None), (2025, "forecast", 63.0e6, 2.0e6, 61.0e6)]
+    assert [r["year"] for r in b["rows"]] == [2024, 2025, 2026]   # kein Ist in der Tabelle

@@ -2333,7 +2333,8 @@ def session_item(
         try:
             from council import punkt_haushalt  # noqa: PLC0415
             haushalt = punkt_haushalt.item_budget_context(
-                store, punkt, store.get_vorlage_by_nr(punkt["item"].get("template_number") or ""))
+                store, punkt, store.get_vorlage_by_nr(punkt["item"].get("template_number") or ""),
+                outlook=features.an("sitzung-vorbereitung"))
             if haushalt:
                 punkt["budget_context"] = haushalt
         except Exception:  # noqa: BLE001 — Zusatz, nie ein 500er der Punkt-Seite

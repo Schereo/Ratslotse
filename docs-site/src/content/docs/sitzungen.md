@@ -308,6 +308,31 @@ Vorlage ausdrücklich nennt:
 
 Der Kasten ist für alle sichtbar, wie der ganze Haushalt seit 12/2026.
 
+**Entwurf und Ergebnis** (Schalter `sitzung-vorbereitung`). Im Herbst 2026 war
+jeder zweite Punkt zu einem Teilhaushalt der Entwurf für 2027 selbst, und der
+Kasten endete bei 2026. Mit dem Schalter kommt dazu:
+
+- **Die Zeile des Entwurfs**, als solche gekennzeichnet. Sie stammt aus den
+  gedruckten Summenzeilen des Teilhaushaltsplans
+  (`budget_accounts.printed_totals`), nicht aus der Summe der Konten: Der
+  Parser lässt Posten mit uneindeutigen Spalten weg, und beim
+  Teilhaushalt 02 fehlten dadurch 200.000 €. Die Zeile erscheint nur, wenn der
+  Entwurf für das Vorjahr denselben Ansatz druckt wie der beschlossene
+  Haushalt. Ist der Haushalt beschlossen, ersetzt ihn die normale Planzeile.
+- **Ein anderer Name.** Wechselt der Zuschnitt mit dem Entwurf, steht der
+  frühere Name darunter. Sonst sähe es nach einer Kürzung aus, wenn der Sport
+  in einen anderen Teilhaushalt umzieht.
+- **Was aus dem Plan wurde**, unter der Tabelle: die Aufwendungen aus dem
+  Jahresabschluss, sonst die jüngste Prognose aus den Finanz- und
+  Leistungsberichten. Die Abweichung kommt aus der Quelle. Vergleicht sie mit
+  einem anderen Plan als dem beschlossenen, weil während des Jahres Geld
+  zwischen Teilhaushalten umgezogen ist, nennt der Satz diesen Plan.
+
+Die Nummer eines Teilhaushalts steht nur in den Produktlisten, der
+Haushaltsplan führt Namen. `teilhaushalt_plan` ordnet sie über alle Jahre zu
+und gleicht Schreibweisen an („Personal- u.“ und „Personal- und“). Von 2020 bis
+2026 findet so jede der dreizehn Nummern genau einen Bereich.
+
 ### Fachwörter aus der Vorlage
 
 Das geprüfte Glossar (`kern/glossar.py`) deckt, was oft vorkommt. Was nur in
