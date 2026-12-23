@@ -14,6 +14,7 @@ import { useAuth } from "@/lib/auth";
 import { darfAdmin, darfWerkzeuge } from "@/lib/rechte";
 import { openFeedback } from "@/components/feedback";
 import { useFeature } from "@/lib/features";
+import { COUNCIL_TOOLS, type CouncilTool } from "@/lib/werkzeuge";
 import { openLotti } from "@/components/assistentin";
 import { useDebounce } from "@/lib/use-debounce";
 import { reportUiEvent } from "@/lib/ui-events";
@@ -72,6 +73,7 @@ export function CommandPalette() {
     return () => window.removeEventListener(DEKO_EVENT, sync);
   }, []);
   const ideen = useFeature("ideen-anderswo");
+  const mappe = useFeature("sitzungsmappe");
   const neuerRat = useFeature("neuer-rat");
   const notizen = useFeature("notizen");
   const [open, setOpen] = useState(false);
@@ -195,7 +197,8 @@ export function CommandPalette() {
         : []),
       { key: "nav-haushalt", section: "Navigation", label: "Haushalt", icon: Euro, run: () => go("/haushalt") } as Item,
       ...(darfWerkzeuge(user)
-        ? [{ key: "nav-werkzeuge", section: "Navigation", label: "Werkzeuge · Mehrheitsrechner", icon: Wrench, run: () => go("/werkzeuge/mehrheiten") } as Item]
+        ? (COUNCIL_TOOLS as readonly CouncilTool[]).filter((t) => !t.feature || mappe)
+            .map((t) => ({ key: `nav-${t.href}`, section: "Navigation", label: `Werkzeuge · ${t.title}`, icon: Wrench, run: () => go(t.href) }) as Item)
         : []),
       { key: "nav-meine", section: "Navigation", label: "Meine Themen", icon: Tags, run: () => go("/topics") },
       { key: "nav-abos", section: "Navigation", label: "Ausschuss-Abos", icon: Bell, run: () => go("/abos") },
@@ -312,7 +315,7 @@ export function CommandPalette() {
       return [...zurSuche, ...askRat, ...found, ...nav, ...actions];
     }
     return [...zurSuche, ...recent, ...found, ...askRat, ...nav, ...actions];
-  }, [query, debounced, decisions, user, lotti, ideen, neuerRat, notizen, festtage, deko, go, close]);
+  }, [query, debounced, decisions, user, lotti, ideen, neuerRat, notizen, mappe, festtage, deko, go, close]);
 
   // Aktiven Eintrag im gültigen Bereich halten + sichtbar scrollen.
   useEffect(() => {

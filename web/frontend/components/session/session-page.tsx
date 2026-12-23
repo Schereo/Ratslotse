@@ -21,7 +21,7 @@ import { KiStern } from "@/components/ki-stern";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
-  ArrowLeft, ArrowRight, ChevronDown, ExternalLink, Navigation, NotebookPen, Star,
+  ArrowLeft, ArrowRight, ChevronDown, ExternalLink, FolderOpen, Navigation, NotebookPen, Star,
 } from "lucide-react";
 import { STAGE_NAV_FROM, StageBar, StageList, stageDomId } from "@/components/session/stage-nav";
 import { Course } from "@/components/session/course";
@@ -44,7 +44,9 @@ import {
   againOnAgenda, firstSentence, formalActTitle, groupFormalActs, onwardStops, outcomeCounts, priorStations,
   roughlyIn, sessionKicker, type SessionPhase, sessionPhase, shortDay, splitNumber,
 } from "@/lib/session-page";
-import { archivHref, decisionHref, mitlesenHref, punktHref, sitzungHref } from "@/lib/routes";
+import { archivHref, decisionHref, mappeHref, mitlesenHref, punktHref, sitzungHref } from "@/lib/routes";
+import { useAuth } from "@/lib/auth";
+import { darfWerkzeuge } from "@/lib/rechte";
 import { localTodayISO } from "@/lib/live";
 import { useNow } from "@/lib/use-now";
 import { useOwnNotes } from "@/lib/own-notes";
@@ -216,6 +218,13 @@ export function SessionPage({ data, ksinr, flashTop, tops, weit, zurueckHref, on
   );
 }
 
+/** The way into the session folder, for accounts with the council tools. */
+function FolderLink({ ksinr }: { ksinr: number }) {
+  const { user } = useAuth();
+  if (!useFeature("sitzungsmappe") || !darfWerkzeuge(user)) return null;
+  return <Link href={mappeHref(ksinr)} prefetch={false} className={AKTION_SEKUNDAER}><FolderOpen aria-hidden /> Mappe</Link>;
+}
+
 function zaehlung(course: SessionCourse): string {
   const teile = [`${course.public_count} öffentlich`];
   if (course.closed_count) teile.push(`${course.closed_count} nichtöffentlich`);
@@ -277,6 +286,8 @@ function Board({ ctx }: { ctx: Ctx }) {
             <CalendarButton session={data} agenda={items.map((it) => `${it.item_number} ${it.title}`)}
               className={mitlesen ? AKTION_SEKUNDAER : AKTION_PRIMAER} />
           )}
+          {/* For preparing — once the minutes are out, the page itself says more. */}
+          {phase !== "protocol" && <FolderLink ksinr={ksinr} />}
           <BookmarkButton target={{ kind: "session", ksinr }} className={AKTION_SEKUNDAER} />
           {/* Teilen ist nie die Hauptaktion: Sitzungen teilt man selten. */}
           <ShareButton path={sitzungHref(ksinr)} label="Teilen" still className={AKTION_SEKUNDAER}

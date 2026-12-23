@@ -114,7 +114,7 @@ ROUTEN: frozenset[str] = frozenset({
     "/haushalt/plan-ist", "/haushalt/produkte", "/haushalt/pruefung",
     "/haushalt/schulden", "/haushalt/steuer", "/haushalt/vergleich",
     # Werkzeuge (Recht council_tools)
-    "/werkzeuge", "/werkzeuge/mehrheiten",
+    "/werkzeuge", "/werkzeuge/mehrheiten", "/werkzeuge/mappe",
     ANDERE,
 } | {f"/council?tab={t}" for t in ("decisions", "sessions", "themen", "analysis")})
 

@@ -2232,18 +2232,20 @@ class SitzungenMixin(StoreBasis):
                 d["item_number"] = None
         return out
 
-    def session_item(self, ksinr: int, item_number: str, *, outlook: bool = False) -> dict | None:
+    def session_item(self, ksinr: int, item_number: str, *, outlook: bool = False,
+                     kurs: dict | None = None) -> dict | None:
         """Ein Tagesordnungspunkt für seine eigene Seite (Plan Sitzungsseite,
         Schritt 4): der Punkt, seine Angaben aus dem Kurs, die Vorgeschichte,
         die Unterlagen, der Beschluss (wenn es einen gibt) und die Nachbarn
         für Zurück und Weiter. ``None``, wenn es Sitzung oder Punkt nicht gibt
-        oder der Punkt nichtöffentlich ist."""
+        oder der Punkt nichtöffentlich ist. ``kurs``: the finished
+        ``session_course`` for callers that go through a whole session."""
         from council import course  # noqa: PLC0415
 
         sitzung = self.get_session(int(ksinr))
         if not sitzung:
             return None
-        kurs = self.session_course(int(ksinr), outlook=outlook)
+        kurs = kurs or self.session_course(int(ksinr), outlook=outlook)
         punkte = {r["item_number"]: r for r in self.agenda_items(int(ksinr))}
         nr = (item_number or "").strip()
         if not kurs or nr not in kurs["items"] or nr not in punkte:

@@ -11635,6 +11635,114 @@ class ToolCommittees(TypedDict):
     committees: list[ToolCommittee]
 
 
+class SessionFolderChoice(TypedDict):
+    """One session to open the folder of."""
+    ksinr: int
+    committee: str
+    session_date: str
+    session_time: str | None
+    #: Does the council member behind the account sit there?
+    own: bool
+
+
+class SessionFolders(TypedDict):
+    #: Coming sessions whose agenda is out, one's own committees first.
+    upcoming: list[SessionFolderChoice]
+    #: The latest past ones — only while ``upcoming`` is empty.
+    recent: list[SessionFolderChoice]
+
+
+class FolderStatement(TypedDict):
+    """One sentence from the documents; ``list_no`` and ``page`` say where it
+    stands, ``url`` opens that page."""
+    text: str
+    #: ``plain`` · ``items`` · ``coverage`` · ``points`` · ``dates`` · ``open`` · ``not_included``
+    kind: str
+    date: str | None
+    list_no: int | None
+    page: int | None
+    url: str | None
+
+
+class FolderSection(TypedDict):
+    key: str
+    title: str
+    #: The template says there is nothing („keine Kosten").
+    none: bool
+    statements: list[FolderStatement]
+
+
+class FolderAmendment(TypedDict):
+    applicants: list[str]
+    label: str
+    #: ``amendment`` or ``motion`` — the one that put the item on the agenda.
+    doc_type: str
+    text: str | None
+    reason: str | None
+    outcome: str | None
+    list_no: int
+    url: str
+
+
+class FolderStation(TypedDict):
+    """An earlier session that dealt with the matter."""
+    ksinr: int
+    committee: str
+    session_date: str
+    item_number: str
+    outcome: str | None
+    vote: str | None
+    text: str | None
+
+
+class FolderDocument(TypedDict):
+    list_no: int
+    label: str
+    url: str
+    doc_type: str | None
+    pages: int | None
+
+
+class FolderFacts(TypedDict):
+    template_number: str | None
+    applicant: str | None
+    office: str | None
+    #: The proposal in its own words — only without a dossier, whose first
+    #: section says the same.
+    proposal: str | None
+    sections: list[FolderSection]
+    amendments: list[FolderAmendment]
+    history: list[FolderStation]
+    next_stops: list[CourseNextStop]
+    documents: list[FolderDocument]
+
+
+class FolderItem(TypedDict):
+    item_number: str
+    #: The heading the agenda puts over it („Sport", „Anträge"), else ``None``.
+    stage: str | None
+    short_title: str
+    type_label: str | None
+    important: bool
+    important_reason: str | None
+    cost_label: str | None
+    summary: str | None
+    #: ``None`` for formalities, question time and announcements.
+    facts: FolderFacts | None
+
+
+class SessionFolder(TypedDict):
+    """A session as one document (``app/session_folder.py``)."""
+    ksinr: int
+    committee: str
+    session_date: str
+    session_time: str | None
+    location: str | None
+    summary: str | None
+    closed_count: int
+    items: list[FolderItem]
+
+
 class MajorityCalculator(TypedDict):
     bodies: list[MajorityBodyOption]
     #: ``None``, solange die Besetzung noch nie abgerufen wurde.

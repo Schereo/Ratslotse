@@ -222,6 +222,15 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         seiten=("/werkzeuge", "/werkzeuge/mehrheiten"),
     ),
     Messung(
+        key="sitzungsmappe",
+        titel="Sitzungsmappe",
+        frage="Bereiten sich Ratsmitglieder mit der Mappe auf ihre Sitzungen vor?",
+        ziel=("Mindestens 40 Aufrufe der Mappe in 30 Tagen, bei 15 Konten mit Zugang und rund 15 "
+              "Sitzungen im Februar und März. Vorher gab es nur die Seiten der einzelnen Punkte."),
+        pruefen_am="2027-03-31",
+        seiten=("/werkzeuge/mappe",),
+    ),
+    Messung(
         key="beschluesse-feed",
         titel="Atom-Feed neuer Beschlüsse (#2113)",
         frage="Wird der Feed abonniert und regelmäßig abgerufen?",
