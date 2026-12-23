@@ -102,29 +102,37 @@ class StoreBasis:
             """„89.000 € jährlich" aus dem Dossier (``store_unterlagen``)."""
             ...
 
+        def _question_files_renamed(self) -> None:
+            """One-time migration of old question file names (``store_sitzungen``)."""
+            ...
+
+        @classmethod
+        def _name_match(cls, speaker: str, vorname: str, nachname: str,
+                        bekannte_teile: frozenset[str] = frozenset()) -> str | None:
+            """How a speaker entry names a person (``store_personen``)."""
+            ...
+
+        def _people_named(self, surname: str) -> _Namesakes:
+            """Everyone of that surname and their sessions (``store_personen``)."""
+            ...
+
+        @staticmethod
+        def _bare_speaker(speech: dict, namesakes: _Namesakes, slug: str) -> bool:
+            """Does an entry with only the surname mean ``slug``? (``store_personen``)"""
+            ...
+
+        def person_slug(self, name: str) -> str:
+            """Slug of a name, folded to its canonical form (``store_personen``)."""
+            ...
+
+        def _labelled_questions(self, ksinr: int, item_number: str, files: list[dict]) -> list[dict]:
+            """The files of a question time, named by subject (``store_unterlagen``)."""
+            ...
+
         def item_documents(self, ksinr: int, item_number: str) -> list[dict]:
             """Die Dokumente eines Punkts über alle Stationen (``store_unterlagen``)."""
             ...
 
         def session_item(self, ksinr: int, item_number: str) -> dict | None:
             """Ein Tagesordnungspunkt, wie seine Seite ihn zeigt (``store_sitzungen``)."""
-            ...
-
-        def person_slug(self, name: str) -> str:
-            """Slug of a name, folded onto its canonical form (``store_personen``)."""
-            ...
-
-        def _people_named(self, surname: str) -> _Namesakes:
-            """Everyone the attendance lists know under this surname (``store_personen``)."""
-            ...
-
-        @classmethod
-        def _name_match(cls, speaker: str, vorname: str, nachname: str,
-                        bekannte_teile: frozenset[str] = frozenset()) -> str | None:
-            """``"full"``, ``"bare"`` or not this person at all (``store_personen``)."""
-            ...
-
-        @staticmethod
-        def _bare_speaker(speech: dict, namesakes: _Namesakes, slug: str) -> bool:
-            """An entry with only the surname: is ``slug`` meant (``store_personen``)?"""
             ...

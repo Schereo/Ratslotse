@@ -111,17 +111,31 @@ class UnterlagenMixin(StoreBasis):
         with self._conn:
             self._conn.execute("UPDATE council_agenda_attachments SET raw_text = ? WHERE url = ?", (text, url))
 
+    def _labelled_questions(self, ksinr: int, item_number: str, files: list[dict]) -> list[dict]:
+        """The files of a question time, named by subject (council/citizen_questions.py)."""
+        from council import citizen_questions  # noqa: PLC0415
+
+        return citizen_questions.label_questions(files, {
+            r["url"]: r["raw_text"] for r in self._conn.execute(
+                "SELECT url, raw_text FROM council_agenda_attachments WHERE ksinr = ? AND item_number = ?",
+                (ksinr, item_number))})
+
     def item_documents(self, ksinr: int, item_number: str) -> list[dict]:
         """Alle Unterlagen eines Punkts über alle Stationen seiner Vorlage:
         das Vorlagen-PDF, die Anlagen an der Vorlage und an jedem Punkt, an dem
         sie beraten wird — je Dokument einmal, mit Steckbrief und dem Datum,
         an dem es zuerst an einem Punkt auftauchte."""
         punkt = self._conn.execute(
-            "SELECT template_number FROM council_agenda_items WHERE ksinr = ? AND item_number = ?",
+            "SELECT template_number, title FROM council_agenda_items WHERE ksinr = ? AND item_number = ?",
             (int(ksinr), item_number)).fetchone()
         if not punkt:
             return []
         tn = (punkt["template_number"] or "").strip()
+        from council.citizen_questions import QUESTION_TIME_RE  # noqa: PLC0415
+
+        # What residents ask is no motion, even where it quotes one: the stored
+        # profile says „motion" for a question about „Beschlussantrag der Gruppe …".
+        questions = bool(QUESTION_TIME_RE.search(punkt["title"] or ""))
         docs: dict[int, dict] = {}
 
         def merke(did: int | None, label: str | None, url: str | None, quelle: str, datum: str | None = None) -> None:
@@ -151,13 +165,15 @@ class UnterlagenMixin(StoreBasis):
                 "SELECT aa.document_id, aa.label, aa.url, s.session_date FROM council_agenda_attachments aa "
                 "JOIN council_sessions s ON s.ksinr = aa.ksinr WHERE aa.ksinr = ? AND aa.item_number = ?",
                 (int(ksinr), item_number)).fetchall()
+        if questions:
+            stationen = self._labelled_questions(int(ksinr), item_number, [dict(a) for a in stationen])
         for a in stationen:
             # Die Punkt-Anlage „Vorlage" ist das Vorlagen-PDF selbst (498 von 504).
             if a["label"] == "Vorlage" and tn:
                 continue
             merke(a["document_id"], a["label"], a["url"], "item_attachment", a["session_date"])
         steckbriefe = self.document_profiles(list(docs))
-        from council import document_types  # noqa: PLC0415
+        from council import document_types, motions  # noqa: PLC0415
 
         from council.parties import parties_in_text  # noqa: PLC0415
 
@@ -174,7 +190,19 @@ class UnterlagenMixin(StoreBasis):
             art = "template" if d["source"] == "template" else (sb.get("doc_type") or document_types.classify(d["label"]))
             if art in ("motion", "amendment", "report_request") and document_types.is_reply(d["label"]):
                 art = "statement"
-            out.append({**d, "doc_type": art, "applicants": sb.get("applicants") or parties_in_text(d["label"]),
+            if questions:
+                art, absender = "other", []
+            elif art in ("motion", "amendment"):
+                # Read from the text each time, not from the stored extract: the
+                # rule was corrected twice in 12/2026, and the stored senders
+                # stayed wrong („Piraten" for the group Zukunft Oldenburg).
+                own = punkt["title"] if art == "motion" else None
+                absender = motions.applicants(d["label"], self._dokument_text(did)[0], own)
+                if not absender and not motions.ADVISORY_RE.search(own or ""):
+                    absender = sb.get("applicants") or []
+            else:
+                absender = sb.get("applicants") or parties_in_text(d["label"])
+            out.append({**d, "doc_type": art, "applicants": absender,
                         "n_pages": sb.get("n_pages"), "is_scan": bool(sb.get("is_scan"))})
         out.sort(key=lambda d: (document_types.rank(d["doc_type"]), d["first_seen"] or "", d["label"]))
         return out
@@ -366,6 +394,9 @@ class UnterlagenMixin(StoreBasis):
 
         docs = [d for d in self.item_documents(int(ksinr), item_number) if d.get("url")]
         nummer = {d["document_id"]: n for n, d in enumerate(docs, 1)}
+        punkt = self._conn.execute("SELECT template_number, title FROM council_agenda_items WHERE ksinr = ? "
+                                   "AND item_number = ?", (int(ksinr), item_number)).fetchone()
+        tn = (punkt["template_number"] or "").strip() if punkt else ""
         subs = None
         out = []
         for d in docs:
@@ -373,13 +404,19 @@ class UnterlagenMixin(StoreBasis):
                 continue
             ex = self.motion_extract(d["document_id"])
             p = (ex or {}).get("payload") if ex and ex.get("status") == "ok" else None
+            alone = d["doc_type"] == "motion" and motions.ADVISORY_RE.search((punkt["title"] if punkt else "") or "")
             eintrag = {"document_id": d["document_id"], "list_no": nummer[d["document_id"]], "label": d["label"],
                        "url": d["url"], "doc_type": d["doc_type"],
-                       "applicants": (p or {}).get("applicants") or d["applicants"],
+                       "applicants": d["applicants"] or (not alone and (p or {}).get("applicants")) or [],
                        "read": p is not None, "outcome": None, "decision_id": None}
             if p:
                 for k in ("target", "pattern", "before", "after", "diff", "meaning", "reason", "base_template", "base_missing"):
                     eintrag[k] = p.get(k)
+                text = self._dokument_text(d["document_id"])[0]
+                if text:
+                    # Without a model, so always by today's rule.
+                    eintrag["wording"] = motions.wording(text)
+                    eintrag["base_template"] = motions.base_reference(text, tn)
             # Nur ÄNDERUNGSanträge haben eine eigene Teilabstimmung: Über einen
             # Hauptantrag stimmt die Hauptabstimmung ab, die Teilabstimmungen an
             # seinem Punkt sind die Änderungen der anderen (13.11.2026: drei
@@ -753,8 +790,16 @@ class UnterlagenMixin(StoreBasis):
             if aussagen or feld.get("status") in ("stated_none",):
                 abschnitte.append({"key": key_, "title": titel, "status": feld.get("status"),
                                    "stance": feld.get("stance"), "statements": aussagen})
-        stand = (d.get("created_at") or "")[:10]
-        danach = [x["label"] for x in liste if x.get("first_seen") and x["first_seen"] > stand]
+        # New is what the reading did not know — compared by document, not by
+        # date: the only date at hand is that of the first SESSION a document
+        # hangs on, so until 12/2026 nearly every dossier written before its
+        # session called its own sources „danach dazugekommen" (68 of 90 notes).
+        # Motions stay out of the dossier on purpose and have their own cards.
+        # Older dossiers without the list ("material") cannot answer that.
+        bekannt = p.get("material") if isinstance(p.get("material"), list) else None
+        danach = [] if bekannt is None else [
+            x["label"] for x in liste
+            if x["document_id"] not in bekannt and x["doc_type"] not in ("template", "motion", "amendment")]
         return {"form": p.get("form"), "created_at": d.get("created_at"), "sections": abschnitte,
                 "documents_read": len(p.get("sources") or {}), "added_after": danach,
                 "gists": [{**beleg(g["gist"]), "source": g.get("source")} for g in p.get("documents") or []]}
