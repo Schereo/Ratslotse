@@ -116,7 +116,7 @@ function Quelle({ r }: { r: Ergebnis }) {
 function NichtErlaubt() {
   return (
     <div className="mx-auto max-w-sm px-6 py-24 text-center">
-      <p className="font-display text-xl font-bold">Adminrechte erforderlich</p>
+      <h1 className="font-display text-xl font-bold">Adminrechte erforderlich</h1>
       <p className="mt-2 text-sm text-muted-foreground">Diese Seite gehört zur Verwaltung des Tippspiels.</p>
     </div>
   );
@@ -192,7 +192,7 @@ export function TippAdminView() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-background text-foreground">
+    <main className="min-h-[100dvh] bg-background text-foreground">
       {/* Volle Breite nur fürs Band — der Inhalt bleibt wie im Rest der App
           auf `max-w-7xl` begrenzt und zentriert (Tims Befund: „bis zum Rand
           gar kein Platz"). */}
@@ -205,6 +205,7 @@ export function TippAdminView() {
           <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2.5">
             <BrandMark className="h-7 w-7" />
             <span className="font-display text-[17px] font-bold">Ratslotse</span>
+            <h1 className="sr-only">Tippspiel verwalten</h1>
             <span className="text-[13px] text-muted-foreground">
               <span className="font-medium text-primary">Tippspiel</span> / Verwaltung
             </span>
@@ -514,7 +515,7 @@ export function TippAdminView() {
           </Karte>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 
