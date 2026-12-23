@@ -439,6 +439,11 @@ UI_EVENTS: dict[str, str] = {
     "trend_word_counted": "trend_word_counted",
     "trend_decision_opened": "trend_decision_opened",
     "trend_example_opened": "trend_example_opened",
+    # The page "Personen" (impact measurement `personen-uebersicht`): the plates
+    # sorted another way, a topic chosen, somebody's page opened from a plate.
+    "roster_regrouped": "roster_regrouped",
+    "roster_topic_chosen": "roster_topic_chosen",
+    "roster_person_opened": "roster_person_opened",
     "topic_question_taken": "topic_question_taken",
     # The list "Mehr dazu" under an answer (impact measurement
     # `antwort-aufgeraeumt`): shown once per answer, and which block was opened.

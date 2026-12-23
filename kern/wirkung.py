@@ -320,6 +320,21 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ),
     ),
     Messung(
+        key="personen-uebersicht",
+        titel="Personen: der Rat als Namensschilder",
+        frage=("Schauen Leute sich an, wer im Rat sitzt, wenn sie ihn umsortieren können, "
+               "statt eine lange Liste zu überfliegen?"),
+        ziel=("Mindestens zehn Konten öffnen die Seite in 30 Tagen, und mindestens die "
+              "Hälfte sortiert um, wählt ein Thema oder öffnet eine Person. Einen Zähler "
+              "für die alte Liste gab es nicht."),
+        pruefen_am="2027-03-01",
+        trichter=(
+            Trichter("Umsortieren", ("roster", "roster_regrouped")),
+            Trichter("Wer redet über …", ("roster", "roster_topic_chosen")),
+            Trichter("Zur Person", ("roster", "roster_person_opened")),
+        ),
+    ),
+    Messung(
         key="themen-fragen",
         titel="Frag den Rat: Fragen zu den eigenen Themen",
         frage=("Fragen Konten mit eigenen Themen eher etwas, wenn die leere "

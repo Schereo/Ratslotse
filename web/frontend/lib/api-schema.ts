@@ -5534,6 +5534,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/roster": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Roster
+         * @description Today's council as name plates to regroup, and everybody else with a
+         *     page (``app/roster_page.py``). Behind the sign-in like ``/members``: the
+         *     list also names advisory committee members.
+         */
+        get: operations["roster_api_council_roster_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/council/roster/topic/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Roster Topic
+         * @description Who of today's council last said what about a topic, per the minutes.
+         */
+        get: operations["roster_topic_api_council_roster_topic__key__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/session-break": {
         parameters: {
             query?: never;
@@ -25564,6 +25606,181 @@ export interface components {
             roles?: string[];
         };
         /**
+         * Roster
+         * @description The page "Personen" (``GET /api/council/roster``). ``members``,
+         *     ``views``, ``committees`` and ``topics`` are empty as long as no elected
+         *     council is in office.
+         */
+        Roster: {
+            /** Committees */
+            committees: components["schemas"]["RosterCommittee"][];
+            /** Members */
+            members: components["schemas"]["RosterMember"][];
+            /** Others */
+            others: components["schemas"]["RosterOther"][];
+            /** Term Start */
+            term_start: string | null;
+            /** Topics */
+            topics: components["schemas"]["RosterTopicName"][];
+            /** Views */
+            views: components["schemas"]["RosterView"][];
+        };
+        /** RosterCommittee */
+        RosterCommittee: {
+            /** Advisory */
+            advisory: string[];
+            /** Chair */
+            chair: string | null;
+            /** Name */
+            name: string;
+            /** Sentence */
+            sentence: string;
+            /** Voting */
+            voting: string[];
+        };
+        /**
+         * RosterGroup
+         * @description One row of plates.
+         */
+        RosterGroup: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Note */
+            note: string | null;
+            /** Place Ids */
+            place_ids: string[];
+            /** Slugs */
+            slugs: string[];
+        };
+        /**
+         * RosterMember
+         * @description One of today's council members (``app/roster_page.py``).
+         */
+        RosterMember: {
+            /** Area */
+            area: number;
+            /** Area Name */
+            area_name: string;
+            /** Area Roman */
+            area_roman: string;
+            /** Born */
+            born: number | null;
+            /** Color */
+            color: string;
+            /** Color Dark */
+            color_dark: string;
+            /** Faction */
+            faction: string;
+            /** List */
+            list: string;
+            /** Name */
+            name: string;
+            /** Occupation */
+            occupation: string | null;
+            /** Plate */
+            plate: string;
+            /** Seats */
+            seats: components["schemas"]["RosterSeat"][];
+            /** Since */
+            since: number;
+            /** Slug */
+            slug: string;
+            /** Years */
+            years: string;
+        };
+        /**
+         * RosterOther
+         * @description Somebody with a page but without a seat in today's council.
+         */
+        RosterOther: {
+            /** Forms */
+            forms: string[];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "former" | "advisory" | "administration";
+            /** Name */
+            name: string;
+            /** Note */
+            note: string | null;
+            /** Slug */
+            slug: string;
+        };
+        /**
+         * RosterSaying
+         * @description The latest sentence of one member about a topic, as the minutes
+         *     paraphrase it.
+         */
+        RosterSaying: {
+            /** Committee */
+            committee: string;
+            /** Date */
+            date: string;
+            /** Decision Id */
+            decision_id: number | null;
+            /** Ksinr */
+            ksinr: number;
+            /** Slug */
+            slug: string;
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+        };
+        /**
+         * RosterSeat
+         * @description One committee of a council member, for the card on the name plate.
+         */
+        RosterSeat: {
+            /** Committee */
+            committee: string;
+            /**
+             * Office
+             * @enum {string|null}
+             */
+            office: "chair" | "deputy" | null;
+            /** Votes */
+            votes: boolean;
+        };
+        /** RosterTopic */
+        RosterTopic: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Lead */
+            lead: string[];
+            /** Sayings */
+            sayings: components["schemas"]["RosterSaying"][];
+            /** Sentence */
+            sentence: string;
+        };
+        /** RosterTopicName */
+        RosterTopicName: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+        };
+        /**
+         * RosterView
+         * @description One arrangement of all plates, with one computed sentence.
+         */
+        RosterView: {
+            /** Groups */
+            groups: components["schemas"]["RosterGroup"][];
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "since" | "faction" | "born" | "area";
+            /** Sentence */
+            sentence: string;
+        };
+        /**
          * RunoffAnalysis
          * @description Die Stichwahl im Rückblick, gegen den ersten Wahlgang gestellt
          *     (``election.runoff_analysis``). Nur aus eingefrorenen Zahlen; die
@@ -36356,6 +36573,57 @@ export interface operations {
             };
         };
     };
+    roster_api_council_roster_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Roster"];
+                };
+            };
+        };
+    };
+    roster_topic_api_council_roster_topic__key__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RosterTopic"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     sitzungspause_api_council_session_break_get: {
         parameters: {
             query?: never;
@@ -41548,4 +41816,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 4bc56c04816b6d27322c3f9d0d1d37c7bd4d7d4977b7dad2ed8bdc1adcafae55
+// vertrag-sha256: 0ac421254bf4dd314a7f68c93455a400db3ad2964ec15c49760ba17e2871ca7d

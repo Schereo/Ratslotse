@@ -6355,6 +6355,11 @@ class Store:
         ("trend_word_counted", "Trends: anderes Wort gezählt"),
         ("trend_decision_opened", "Trends: Beschluss vom Stapel geöffnet"),
         ("trend_example_opened", "Trends: Beschluss oder Punkt aus einer Grafik geöffnet"),
+        # Seit 12/2026: der Rat als Namensschilder (Messung ``personen-uebersicht``).
+        ("roster", "Personen geöffnet"),
+        ("roster_regrouped", "Personen: anders sortiert"),
+        ("roster_topic_chosen", "Personen: Thema gewählt"),
+        ("roster_person_opened", "Personen: Seite einer Person geöffnet"),
         ("bookmark", "Lesezeichen gesetzt"),
         ("template_follow", "Vorgängen gefolgt"),
         # Seit 11/2026 (Tims Frage 22.11.: „die wird von keinem genutzt"). Zwei

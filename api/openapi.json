@@ -42135,6 +42135,454 @@
         "title": "RolesUpdate",
         "type": "object"
       },
+      "Roster": {
+        "description": "The page \"Personen\" (``GET /api/council/roster``). ``members``,\n``views``, ``committees`` and ``topics`` are empty as long as no elected\ncouncil is in office.",
+        "properties": {
+          "committees": {
+            "items": {
+              "$ref": "#/components/schemas/RosterCommittee"
+            },
+            "title": "Committees",
+            "type": "array"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/RosterMember"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "others": {
+            "items": {
+              "$ref": "#/components/schemas/RosterOther"
+            },
+            "title": "Others",
+            "type": "array"
+          },
+          "term_start": {
+            "title": "Term Start",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/RosterTopicName"
+            },
+            "title": "Topics",
+            "type": "array"
+          },
+          "views": {
+            "items": {
+              "$ref": "#/components/schemas/RosterView"
+            },
+            "title": "Views",
+            "type": "array"
+          }
+        },
+        "required": [
+          "term_start",
+          "members",
+          "views",
+          "committees",
+          "topics",
+          "others"
+        ],
+        "title": "Roster",
+        "type": "object"
+      },
+      "RosterCommittee": {
+        "properties": {
+          "advisory": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Advisory",
+            "type": "array"
+          },
+          "chair": {
+            "title": "Chair",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": "string"
+          },
+          "voting": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Voting",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "sentence",
+          "voting",
+          "advisory",
+          "chair"
+        ],
+        "title": "RosterCommittee",
+        "type": "object"
+      },
+      "RosterGroup": {
+        "description": "One row of plates.",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "place_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Place Ids",
+            "type": "array"
+          },
+          "slugs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Slugs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "note",
+          "slugs",
+          "place_ids"
+        ],
+        "title": "RosterGroup",
+        "type": "object"
+      },
+      "RosterMember": {
+        "description": "One of today's council members (``app/roster_page.py``).",
+        "properties": {
+          "area": {
+            "title": "Area",
+            "type": "integer"
+          },
+          "area_name": {
+            "title": "Area Name",
+            "type": "string"
+          },
+          "area_roman": {
+            "title": "Area Roman",
+            "type": "string"
+          },
+          "born": {
+            "title": "Born",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "color": {
+            "title": "Color",
+            "type": "string"
+          },
+          "color_dark": {
+            "title": "Color Dark",
+            "type": "string"
+          },
+          "faction": {
+            "title": "Faction",
+            "type": "string"
+          },
+          "list": {
+            "title": "List",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "occupation": {
+            "title": "Occupation",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "plate": {
+            "title": "Plate",
+            "type": "string"
+          },
+          "seats": {
+            "items": {
+              "$ref": "#/components/schemas/RosterSeat"
+            },
+            "title": "Seats",
+            "type": "array"
+          },
+          "since": {
+            "title": "Since",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "years": {
+            "title": "Years",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "plate",
+          "faction",
+          "color",
+          "color_dark",
+          "list",
+          "occupation",
+          "born",
+          "area",
+          "area_roman",
+          "area_name",
+          "since",
+          "years",
+          "seats"
+        ],
+        "title": "RosterMember",
+        "type": "object"
+      },
+      "RosterOther": {
+        "description": "Somebody with a page but without a seat in today's council.",
+        "properties": {
+          "forms": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Forms",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "former",
+              "advisory",
+              "administration"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "kind",
+          "note",
+          "forms"
+        ],
+        "title": "RosterOther",
+        "type": "object"
+      },
+      "RosterSaying": {
+        "description": "The latest sentence of one member about a topic, as the minutes\nparaphrase it.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "text",
+          "date",
+          "committee",
+          "ksinr",
+          "decision_id",
+          "title"
+        ],
+        "title": "RosterSaying",
+        "type": "object"
+      },
+      "RosterSeat": {
+        "description": "One committee of a council member, for the card on the name plate.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "office": {
+            "enum": [
+              "chair",
+              "deputy"
+            ],
+            "title": "Office",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "votes": {
+            "title": "Votes",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "committee",
+          "office",
+          "votes"
+        ],
+        "title": "RosterSeat",
+        "type": "object"
+      },
+      "RosterTopic": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lead": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lead",
+            "type": "array"
+          },
+          "sayings": {
+            "items": {
+              "$ref": "#/components/schemas/RosterSaying"
+            },
+            "title": "Sayings",
+            "type": "array"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "sentence",
+          "sayings",
+          "lead"
+        ],
+        "title": "RosterTopic",
+        "type": "object"
+      },
+      "RosterTopicName": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "RosterTopicName",
+        "type": "object"
+      },
+      "RosterView": {
+        "description": "One arrangement of all plates, with one computed sentence.",
+        "properties": {
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/RosterGroup"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "key": {
+            "enum": [
+              "since",
+              "faction",
+              "born",
+              "area"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "sentence",
+          "groups"
+        ],
+        "title": "RosterView",
+        "type": "object"
+      },
       "RunoffAnalysis": {
         "description": "Die Stichwahl im Rückblick, gegen den ersten Wahlgang gestellt\n(``election.runoff_analysis``). Nur aus eingefrorenen Zahlen; die\nBezirke einzeln stehen unter ``…/analyse/bezirke``.",
         "properties": {
@@ -61863,6 +62311,71 @@
           }
         },
         "summary": "Qa Share Melden",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/roster": {
+      "get": {
+        "description": "Today's council as name plates to regroup, and everybody else with a\npage (``app/roster_page.py``). Behind the sign-in like ``/members``: the\nlist also names advisory committee members.",
+        "operationId": "roster_api_council_roster_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Roster"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Roster",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/roster/topic/{key}": {
+      "get": {
+        "description": "Who of today's council last said what about a topic, per the minutes.",
+        "operationId": "roster_topic_api_council_roster_topic__key__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RosterTopic"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Roster Topic",
         "tags": [
           "council"
         ]
