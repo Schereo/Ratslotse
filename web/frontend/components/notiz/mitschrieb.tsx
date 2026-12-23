@@ -13,6 +13,7 @@ import { OUTCOME_DOT_CLS } from "@/components/decision-ui";
 import { Konflikt, Speicherstand } from "@/components/notiz/meine-notiz";
 import { Fuss, Karte, NotizSchloss, SperrenKnopf, type Offen } from "@/components/notiz/notiz-schloss";
 import { NoteField } from "@/components/notiz/note-field";
+import { NotizBeimMitlesen } from "@/components/notiz/notiz-beim-mitlesen";
 import type { NoteDocument } from "@/lib/doc-ref";
 import { useVerschluesselt } from "@/components/notiz/use-verschluesselt";
 import { OUTCOME_LABEL, type TranscriptDoc } from "@/lib/notizen";
@@ -34,8 +35,12 @@ export function Mitschrieb({ ksinr, itemNumber, label, onOutcome, documents }: {
   return (
     <NotizSchloss titel={titel} id="mein-mitschrieb" fuss={FUSS}
       angebot="Halte fest, was bei diesem Punkt passiert ist. Nur du kannst es lesen.">
-      {(o) => <Editor key={itemNumber} o={o} ksinr={ksinr} itemNumber={itemNumber} titel={titel} onOutcome={onOutcome}
-        documents={documents} />}
+      {(o) => (
+        <>
+          <NotizBeimMitlesen key={`notiz|${itemNumber}`} o={o} ksinr={ksinr} itemNumber={itemNumber} label={label} documents={documents} />
+          <Editor key={itemNumber} o={o} ksinr={ksinr} itemNumber={itemNumber} titel={titel} onOutcome={onOutcome} documents={documents} />
+        </>
+      )}
     </NotizSchloss>
   );
 }
