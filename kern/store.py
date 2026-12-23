@@ -7527,6 +7527,24 @@ class Store:
             )
         return cur.rowcount > 0
 
+    def move_subscriptions(self, renamed: dict[str, str]) -> int:
+        """Carry subscriptions of a renamed committee over to its new name.
+
+        Everything downstream compares committee names, so a subscription to
+        the old name never matches a session again. ``renamed`` maps former
+        name → today's; whoever already has the new one keeps a single row.
+        Returns how many old rows were replaced."""
+        moved = 0
+        with self._conn:
+            for old, new in renamed.items():
+                self._conn.execute(
+                    "INSERT OR IGNORE INTO committee_subscriptions (owner_id, committee_name, created_at) "
+                    "SELECT owner_id, ?, created_at FROM committee_subscriptions WHERE committee_name = ?",
+                    (new, old))
+                moved += self._conn.execute(
+                    "DELETE FROM committee_subscriptions WHERE committee_name = ?", (old,)).rowcount
+        return moved
+
     def get_subscriptions(self, owner_id: int) -> list[str]:
         rows = self._conn.execute(
             "SELECT committee_name FROM committee_subscriptions WHERE owner_id = ? ORDER BY committee_name",
