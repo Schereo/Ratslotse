@@ -171,7 +171,10 @@ def _teilhaushalt(store, nr: int, jahr: int, mehraufwand: float | None, nur_aufw
     # Steuern, die mit dem Rechtsamt nichts zu tun haben.
     spalten = ["Aufwendungen"] if nur_aufwand else ["Aufwendungen", "Erträge"]
     zeile = lambda z: {"year": z["year"], "values": [z["expenses"]] if nur_aufwand else [z["expenses"], z["revenues"]]}  # noqa: E731
-    block = _block(f"sub_budget:{nr}", f"Teilhaushalt {nr:02d} · {(entwurf or zeilen[-1])['name']}", "plan",
+    letzte = entwurf or zeilen[-1]
+    # From the product list, because the plan of 2024 spells two areas its own way.
+    name = store.sub_budget_names(letzte["year"]).get(nr) or letzte["name"]
+    block = _block(f"sub_budget:{nr}", f"Teilhaushalt {nr:02d} · {name}", "plan",
                    "Haushaltsplan des jeweiligen Jahres", "EUR", spalten, [zeile(z) for z in zeilen],
                    belege, "sub_budgets", share=anteil)
     if block and entwurf:

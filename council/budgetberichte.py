@@ -344,7 +344,8 @@ def woerter_aus_pdf(pdf: bytes) -> tuple[list[list[tuple]], str]:
 # The detail page of a sub-budget
 # ---------------------------------------------------------------------------
 
-_THH_HEAD = re.compile(r"(?m)^THH ?(\d\d)\b[^\n]*$")
+#: „THH08 Amt …", and once „THH 007" (30.06.2026).
+_THH_HEAD = re.compile(r"(?m)^THH ?0*(\d{1,2})\b[^\n]*$")
 _ORDINARY = re.compile(r"(?m)^ordentliche Aufwendungen((?: -?[\d.]+){4})(?![\d.])")
 
 

@@ -1278,8 +1278,9 @@ class HaushaltMixin(StoreBasis):
         ``council_budget`` führt nur Namen. Die Nummer dazu kommt aus den
         Produkten — erst aus demselben Jahr, sonst aus irgendeinem: Der
         Haushaltsplan 2024 schreibt „Personal- und Verwaltungsmanagement", die
-        Produktliste „Personal- u. …", und bis 12/2026 fehlte dieses Jahr
-        deshalb in der Reihe. Nachgezählt: 2020 bis 2026 findet so jede der
+        Produktliste „Personal- u. …"; Teilhaushalt 09 trug seinen neuen Namen
+        2022 im Plan und erst 2023 in der Produktliste. Bis 12/2026 fehlten
+        diese Jahre deshalb in der Reihe. Nachgezählt: 2020 bis 2026 findet so jede der
         dreizehn Nummern genau einen Bereich."""
         try:
             nummern: dict[tuple[int | None, str], set[int]] = {}
@@ -1368,18 +1369,19 @@ class HaushaltMixin(StoreBasis):
                 found[r["year"]] = {"kind": "result", **dict(r)}
             closed = self._conn.execute(
                 "SELECT MAX(year) AS y FROM council_income_statement WHERE nr = 20 AND result IS NOT NULL").fetchone()["y"]
-            reports = {r["year"]: dict(r) for r in self._conn.execute(
+            reports = [dict(r) for r in self._conn.execute(
                 "SELECT e.budget_year AS year, e.as_of, e.herkunft_id, a.raw_text "
                 "FROM council_budget_execution e JOIN council_provenance p ON p.id = e.herkunft_id "
                 "JOIN council_attachments a ON a.document_id = p.document_id "
                 "WHERE e.budget = 'result' AND e.kind = 'expense' AND e.is_total = 0 AND e.sub_budget = ? "
                 "AND e.budget_year > ? AND e.budget_year <= ? ORDER BY e.as_of",
-                (int(nr), closed or 0, int(until)))}
+                (int(nr), closed or 0, int(until)))]
         except sqlite3.OperationalError as fehler:
             if not tabelle_fehlt(fehler):
                 raise
-            reports = {}
-        for year, r in reports.items():
+            reports = []
+        for r in reports:   # oldest first: the latest readable one stays
+            year = r["year"]
             line = printed_ordinary_expenses(r["raw_text"] or "").get(int(nr))
             adopted = self.teilhaushalt_plan(nr, year, 1)
             if line and adopted and adopted[0]["year"] == year and abs((adopted[0]["expenses"] or 0) - line["plan"]) <= 1:
