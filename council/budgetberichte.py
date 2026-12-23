@@ -338,3 +338,33 @@ def woerter_aus_pdf(pdf: bytes) -> tuple[list[list[tuple]], str]:
         text = "\n".join(str(p.get_text()) for p in doc)
         seiten = [[tuple(w) for w in p.get_text("words")] for p in doc]
     return seiten, text
+
+
+# ---------------------------------------------------------------------------
+# The detail page of a sub-budget
+# ---------------------------------------------------------------------------
+
+_THH_HEAD = re.compile(r"(?m)^THH ?(\d\d)\b[^\n]*$")
+_ORDINARY = re.compile(r"(?m)^ordentliche Aufwendungen((?: -?[\d.]+){4})(?![\d.])")
+
+
+def printed_ordinary_expenses(text: str) -> dict[int, dict[str, float]]:
+    """``{sub-budget: {plan, forecast, deviation}}`` from the line „ordentliche
+    Aufwendungen" on each sub-budget's own page (since the reports of 2025).
+
+    The overview table (``council_budget_execution``) is another quantity: Its
+    expenses are ordinary PLUS extraordinary ones (footnote: „Zeilen 20, 23"),
+    while the budget plan and the annual accounts of a sub-budget are read as
+    ordinary expenses. On 30.09.2026 sub-budget 06 looked exactly on plan
+    there and was half a million over it. A line whose own arithmetic does not
+    hold is left out."""
+    found: dict[int, dict[str, float]] = {}
+    for head in _THH_HEAD.finditer(text):
+        nr = int(head[1])
+        line = _ORDINARY.search(text, head.end(), head.end() + 700)
+        if not line or nr in found:
+            continue
+        _, plan, forecast, deviation = (float(v.replace(".", "")) for v in line[1].split())
+        if abs(forecast - plan - deviation) <= 1:
+            found[nr] = {"plan": plan, "forecast": forecast, "deviation": deviation}
+    return found

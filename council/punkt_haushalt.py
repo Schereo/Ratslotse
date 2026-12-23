@@ -132,21 +132,21 @@ def _with_draft(store, zeilen: list[dict], entwurf: dict) -> list[dict]:
     return aus
 
 
-def _outcomes(store, nr: int, jahr: int, geplant: dict[int, float | None]) -> list[dict]:
+def _outcomes(store, nr: int, jahr: int, planned: dict[int, float | None]) -> list[dict]:
     """Annual accounts and forecast of a sub-budget, each with its own source.
 
-    ``deviation`` comes from the source, so nobody has to subtract. Where the
-    source compares with a plan other than the adopted one in the table (the
-    reports move money between sub-budgets), ``plan`` names it."""
+    ``deviation`` comes from the source, so nobody has to subtract. ``plan`` is
+    named only where the source compares with another plan than the one in the
+    table (``planned``, before 2020 the plan as the accounts print it) —
+    otherwise the sentence would contradict the table."""
     aus = []
     for o in store.sub_budget_outcomes(nr, jahr):
-        adopted = geplant.get(o["year"])
-        moved = o["plan"] is not None and adopted is not None and abs(o["plan"] - adopted) > 1
+        adopted = planned.get(o["year"]) or o["budgeted"]
+        other = None not in (o["plan"], adopted) and abs(o["plan"] - adopted) > 1
         aus.append({"year": o["year"], "kind": o["kind"], "amount": o["amount"], "as_of": o["as_of"],
                     "deviation": o["deviation"] if o["plan"] is not None else None,
-                    "plan": o["plan"] if moved else None,
-                    "source": _source(store, o["herkunft_id"],
-                                      f"Jahresabschluss {o['year']}" if o["kind"] == "result"
+                    "plan": o["plan"] if other else None,
+                    "source": _source(store, o["herkunft_id"], f"Jahresabschluss {o['year']}" if o["kind"] == "result"
                                       else "Finanz- und Leistungsbericht")})
     return aus
 
@@ -177,11 +177,10 @@ def _teilhaushalt(store, nr: int, jahr: int, mehraufwand: float | None, nur_aufw
     if block and entwurf:
         block["rows"].append({**zeile(entwurf), "draft": True})
         block["sources"] = _with_draft(store, zeilen, entwurf)
-        if entwurf["name"] != entwurf["previous_name"]:
-            # „Kultur, Museen, Sport" lost sports to another sub-budget in the
-            # draft 2027: 39.7 to 27.4 million reads like a cut without this.
-            block["renamed_from"] = {"until": zeilen[-1]["year"], "name": entwurf["previous_name"]}
     if block and outlook:
+        renamed = store.sub_budget_renamed(nr, [r["year"] for r in block["rows"]])
+        if renamed:
+            block["renamed_from"] = renamed
         block["outcomes"] = _outcomes(store, nr, jahr, {z["year"]: z["expenses"] for z in zeilen})
     return block
 
@@ -209,13 +208,12 @@ def _produkt(store, nummer: str, jahr: int) -> dict | None:
     belege = _Belege(store)
     for z in zeilen:
         belege.merke(z["herkunft_id"])
-    # The product list of the coming year is read from the draft; without the
-    # mark it would stand there as an adopted plan.
-    adopted = max(store.haushalt_years(), default=0)
+    # The product lists of EVERY year are read from the administration's draft
+    # (``council_provenance``: „Stand der Einbringung"). Until 23.12.2026 the
+    # box called them the adopted plan; for 2025 one product was 8.5 million off.
     return _block(f"product:{nummer}", f"Produkt {nummer} · {zeilen[-1]['name']}", "plan",
-                  "Haushaltsplan des jeweiligen Jahres", "EUR", ["Aufwendungen", "Erträge"],
-                  [{"year": z["year"], "values": [z["expenses"], z["revenues"]], **({"draft": True} if z["year"] > adopted else {})}
-                   for z in zeilen],
+                  "Entwurf des Haushaltsplans für das jeweilige Jahr", "EUR", ["Aufwendungen", "Erträge"],
+                  [{"year": z["year"], "values": [z["expenses"], z["revenues"]]} for z in zeilen],
                   belege, "products", description=(zeilen[-1].get("short_description") or "").strip() or None)
 
 

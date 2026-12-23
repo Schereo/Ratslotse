@@ -13088,6 +13088,21 @@ export interface components {
             unit: string;
         };
         /**
+         * BudgetContextMoved
+         * @description A topic that changed sub-budgets together with the name.
+         */
+        BudgetContextMoved: {
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "to" | "from";
+            /** Sub Budget */
+            sub_budget: number;
+            /** Topic */
+            topic: string;
+        };
+        /**
          * BudgetContextOutcome
          * @description What became of the planned expenses of a sub-budget. Never a row of the
          *     table: plan and actual figures do not share one.
@@ -13120,9 +13135,11 @@ export interface components {
         };
         /**
          * BudgetContextRenamed
-         * @description A draft gives the sub-budget another name: the one it had ``until``.
+         * @description The sub-budget had another name and other topics ``until`` that year.
          */
         BudgetContextRenamed: {
+            /** Moved */
+            moved: components["schemas"]["BudgetContextMoved"][];
             /** Name */
             name: string;
             /** Until */
@@ -41930,4 +41947,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 40f7040bc302f24503770b54dd12a0cc15e816de5a864b7c453be7e0518082b3
+// vertrag-sha256: 796abe0adfb3e76fa0908cdade57067960b52fceba57bc702a94aef56c6072cd

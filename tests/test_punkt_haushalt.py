@@ -135,19 +135,56 @@ def test_teilhaushalt_findet_das_jahr_mit_anderer_schreibweise(store):
     assert store.teilhaushalt_plan(3, 2026) == []
 
 
+REPORT = """THH 05 Sicherheit und Ordnung
+Euro Euro Euro Euro Prozent Euro Euro
+ordentliche Erträge 30.000.000 30.000.000 30.000.000 0 0,0 0
+ordentliche Aufwendungen 58.000.000 {plan} 63.000.000 2.800.000 4,7 0 2.800.000
+außerordentliche Aufwendungen 0 900.000 0 -900.000 0
+"""
+
+
 def test_was_aus_dem_plan_wurde_steht_neben_der_tabelle(store):
-    """Abschluss vor Prognose, und der Plan der Quelle nur, wo er vom
-    beschlossenen abweicht. Ohne Schalter nichts davon."""
+    """Abschluss für abgeschlossene Jahre, sonst die Prognose der ORDENTLICHEN
+    Aufwendungen von der Detailseite des Berichts. Die Übersichtstabelle zählt
+    außerordentliche mit: Am 30.09.2026 lag Teilhaushalt 06 dort genau im Plan
+    und in Wahrheit eine halbe Million darüber."""
     c = store._conn  # noqa: SLF001 — Testdaten
     with c:
-        c.execute("INSERT INTO council_income_statement (year, sub_budget_no, nr, label, budgeted, result, deviation, is_total, fetched_at, plan, herkunft_id) "
-                  "VALUES (2024, 5, 20, 'Summe ordentliche Aufwendungen', 56.0e6, 58.0e6, 2.0e6, 0, ?, 56.0e6, 1)", (JETZT,))
-        for jahr, stand, plan, prognose in ((2024, "2024-09-30", 56.0e6, 57.0e6), (2025, "2025-06-30", 60.2e6, 60.5e6), (2025, "2025-09-30", 61.0e6, 63.0e6)):
+        for jahr, ansatz, plan, ist in ((2023, 50.0e6, 54.0e6, 53.0e6), (2024, 56.0e6, 56.0e6, 58.0e6)):
+            c.execute("INSERT INTO council_income_statement (year, sub_budget_no, nr, label, budgeted, result, deviation, is_total, fetched_at, plan, herkunft_id) "
+                      "VALUES (?, 5, 20, 'Summe ordentliche Aufwendungen', ?, ?, ?, 0, ?, ?, 1)", (jahr, ansatz, ist, ist - plan, JETZT, plan))
+        c.execute("INSERT INTO council_provenance (id, key, kind, document_id, label, url, probe, as_of, fetched_at) "
+                  "VALUES (2, 'k2', 'budget', 77, 'Bericht', 'https://example.org/bericht.pdf', '[]', '2025', ?)", (JETZT,))
+        c.execute("INSERT INTO council_attachments (document_id, kvonr, label, url, raw_text, fetched_at, status) "
+                  "VALUES (77, 1, 'Bericht', 'https://example.org/bericht.pdf', ?, ?, 'ok')", (REPORT.format(plan="60.200.000"), JETZT))
+        for jahr in (2024, 2025):
             c.execute("INSERT INTO council_budget_execution (budget_year, as_of, budget, sub_budget, kind, label, budgeted, forecast, deviation, plan_basis, is_total, probes, herkunft_id, fetched_at) "
-                      "VALUES (?,?,'result',5,'expense','x',?,?,?,'plan',0,'[]',1,?)", (jahr, stand, plan, prognose, prognose - plan, JETZT))
+                      "VALUES (?,?,'result',5,'expense','x',61.1e6,63.0e6,1.9e6,'plan',0,'[]',2,?)", (jahr, f"{jahr}-09-30", JETZT))
     punkt = {"item": {"title": "Teilhaushalt Sicherheit und Ordnung - Bericht"}, "session_date": "2025-12-01"}
+
+    def outcomes():
+        b = ph.item_budget_context(store, punkt, None, outlook=True)["blocks"][0]
+        assert [r["year"] for r in b["rows"]] == [2024, 2025, 2026]   # kein Ist in der Tabelle
+        return [(o["year"], o["kind"], o["amount"], o["deviation"], o["plan"]) for o in b["outcomes"]]
+
     assert "outcomes" not in ph.item_budget_context(store, punkt, None)["blocks"][0]
-    b = ph.item_budget_context(store, punkt, None, outlook=True)["blocks"][0]
-    assert [(o["year"], o["kind"], o["amount"], o["deviation"], o["plan"]) for o in b["outcomes"]] == [
-        (2024, "result", 58.0e6, 2.0e6, None), (2025, "forecast", 63.0e6, 2.0e6, 61.0e6)]
-    assert [r["year"] for r in b["rows"]] == [2024, 2025, 2026]   # kein Ist in der Tabelle
+    assert outcomes() == [(2024, "result", 58.0e6, 2.0e6, None), (2025, "forecast", 63.0e6, 2.8e6, None)]
+    # Ein anderer Ansatz als der beschlossene: nicht vergleichbar, keine Prognose.
+    with c:
+        c.execute("UPDATE council_attachments SET raw_text = ? WHERE document_id = 77", (REPORT.format(plan="60.900.000"),))
+    # 2023 rechnete mit Nachtrag und Resten — dieser Plan steht dabei.
+    assert outcomes() == [(2023, "result", 53.0e6, -1.0e6, 54.0e6), (2024, "result", 58.0e6, 2.0e6, None)]
+
+
+def test_neuer_name_sagt_was_umgezogen_ist(store):
+    c = store._conn  # noqa: SLF001 — Testdaten
+    with c:
+        for jahr, sechs, zwoelf in ((2025, "Kultur, Museen, Sport", "Schule und Bildung"), (2026, "Kultur und Museen", "Schule, Bildung und Sport")):
+            for nr, name in ((6, sechs), (12, zwoelf), (2, "Personal- u. Verwaltung" if jahr == 2025 else "Personal- und Verwaltung")):
+                c.execute("INSERT INTO council_products (year, product_no, product_name, sub_budget_no, sub_budget_name, fetched_at) VALUES (?,?,?,?,?,?)",
+                          (jahr, f"P{nr}", "x", nr, name, JETZT))
+    assert store.sub_budget_renamed(6, [2025, 2026]) == {
+        "until": 2025, "name": "Kultur, Museen, Sport", "moved": [{"topic": "Sport", "sub_budget": 12, "direction": "to"}]}
+    assert store.sub_budget_renamed(12, [2025, 2026])["moved"] == [{"topic": "Sport", "sub_budget": 6, "direction": "from"}]
+    assert store.sub_budget_renamed(2, [2025, 2026]) is None       # nur anders abgekürzt
+    assert store.sub_budget_renamed(6, [2024, 2025]) is None

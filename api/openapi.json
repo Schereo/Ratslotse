@@ -10765,6 +10765,34 @@
         "title": "BudgetContextBlock",
         "type": "object"
       },
+      "BudgetContextMoved": {
+        "description": "A topic that changed sub-budgets together with the name.",
+        "properties": {
+          "direction": {
+            "enum": [
+              "to",
+              "from"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "sub_budget": {
+            "title": "Sub Budget",
+            "type": "integer"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic",
+          "sub_budget",
+          "direction"
+        ],
+        "title": "BudgetContextMoved",
+        "type": "object"
+      },
       "BudgetContextOutcome": {
         "description": "What became of the planned expenses of a sub-budget. Never a row of the\ntable: plan and actual figures do not share one.",
         "properties": {
@@ -10848,8 +10876,15 @@
         "type": "object"
       },
       "BudgetContextRenamed": {
-        "description": "A draft gives the sub-budget another name: the one it had ``until``.",
+        "description": "The sub-budget had another name and other topics ``until`` that year.",
         "properties": {
+          "moved": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetContextMoved"
+            },
+            "title": "Moved",
+            "type": "array"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -10861,7 +10896,8 @@
         },
         "required": [
           "until",
-          "name"
+          "name",
+          "moved"
         ],
         "title": "BudgetContextRenamed",
         "type": "object"

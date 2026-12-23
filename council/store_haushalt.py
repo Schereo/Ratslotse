@@ -30,12 +30,18 @@ from datetime import datetime
 
 from kern.dbfehler import tabelle_fehlt
 from council.budget_accounts import TOTAL_EXPENSES, TOTAL_REVENUES, printed_totals
+from council.budgetberichte import printed_ordinary_expenses
 from council.store_basis import StoreBasis
 
 
 def _area_key(name: str) -> str:
     """„Personal- u. Verwaltungsmanagement" and „Personal- und …" are one area."""
     return re.sub(r"\s+", " ", re.sub(r"\bu\.", "und", name)).strip().casefold()
+
+
+def _topics(name: str) -> dict[str, str]:
+    """The words of an area's name that can be a topic, ``{folded: as printed}``."""
+    return {w.casefold(): w for w in re.findall(r"[A-ZÄÖÜ][\wäöüß]{3,}", name)}
 
 
 class HaushaltMixin(StoreBasis):
@@ -1325,7 +1331,7 @@ class HaushaltMixin(StoreBasis):
             return None
         return {"year": year, "name": doc["name"], "expenses": expenses[("Ansatz", year)],
                 "revenues": totals.get(TOTAL_REVENUES, {}).get(("Ansatz", year)),
-                "herkunft_id": doc["herkunft_id"], "previous_name": before[0]["name"]}
+                "herkunft_id": doc["herkunft_id"]}
 
     def total_budget_draft(self, year: int) -> dict | None:
         """The two totals of the draft for ``year`` — ``None`` once it is adopted."""
@@ -1345,27 +1351,78 @@ class HaushaltMixin(StoreBasis):
                 "herkunft_id": totals[TOTAL_EXPENSES]["herkunft_id"]}
 
     def sub_budget_outcomes(self, nr: int, until: int, n: int = 2) -> list[dict]:
-        """What became of the plan, for the latest ``n`` years up to ``until``:
-        the expenses in the annual accounts, else the latest forecast of the
-        quarterly reports. ``plan`` is the plan the SOURCE compares with; the
-        reports move it during the year, so it can differ from the adopted one."""
+        """What became of the planned expenses, for the latest ``n`` years up to
+        ``until``: the annual accounts, and for years still open the forecast
+        of the latest quarterly report. Both are ORDINARY expenses like the
+        plan (see ``printed_ordinary_expenses``).
+
+        ``plan`` is what the source compares with, ``budgeted`` the plan as
+        adopted: the accounts of 2018 and 2020 count supplements and carry-overs
+        in. A forecast only stands here when its plan is the adopted one."""
         found: dict[int, dict] = {}
         try:
             for r in self._conn.execute(
-                    "SELECT budget_year AS year, as_of, forecast AS amount, budgeted AS plan, deviation, herkunft_id "
-                    "FROM council_budget_execution WHERE budget = 'result' AND kind = 'expense' AND is_total = 0 "
-                    "AND sub_budget = ? AND budget_year <= ? AND forecast IS NOT NULL ORDER BY as_of",
-                    (int(nr), int(until))):
-                found[r["year"]] = {"kind": "forecast", **dict(r)}
-            for r in self._conn.execute(
-                    "SELECT year, NULL AS as_of, result AS amount, COALESCE(plan, budgeted) AS plan, deviation, herkunft_id "
-                    "FROM council_income_statement WHERE nr = 20 AND sub_budget_no = ? AND year <= ? "
-                    "AND result IS NOT NULL", (int(nr), int(until))):
+                    "SELECT year, NULL AS as_of, result AS amount, COALESCE(plan, budgeted) AS plan, budgeted, "
+                    "deviation, herkunft_id FROM council_income_statement WHERE nr = 20 AND sub_budget_no = ? "
+                    "AND year <= ? AND result IS NOT NULL", (int(nr), int(until))):
                 found[r["year"]] = {"kind": "result", **dict(r)}
+            closed = self._conn.execute(
+                "SELECT MAX(year) AS y FROM council_income_statement WHERE nr = 20 AND result IS NOT NULL").fetchone()["y"]
+            reports = {r["year"]: dict(r) for r in self._conn.execute(
+                "SELECT e.budget_year AS year, e.as_of, e.herkunft_id, a.raw_text "
+                "FROM council_budget_execution e JOIN council_provenance p ON p.id = e.herkunft_id "
+                "JOIN council_attachments a ON a.document_id = p.document_id "
+                "WHERE e.budget = 'result' AND e.kind = 'expense' AND e.is_total = 0 AND e.sub_budget = ? "
+                "AND e.budget_year > ? AND e.budget_year <= ? ORDER BY e.as_of",
+                (int(nr), closed or 0, int(until)))}
         except sqlite3.OperationalError as fehler:
             if not tabelle_fehlt(fehler):
                 raise
+            reports = {}
+        for year, r in reports.items():
+            line = printed_ordinary_expenses(r["raw_text"] or "").get(int(nr))
+            adopted = self.teilhaushalt_plan(nr, year, 1)
+            if line and adopted and adopted[0]["year"] == year and abs((adopted[0]["expenses"] or 0) - line["plan"]) <= 1:
+                found[year] = {"kind": "forecast", "year": year, "as_of": r["as_of"], "amount": line["forecast"],
+                               "plan": line["plan"], "budgeted": line["plan"], "deviation": line["deviation"],
+                               "herkunft_id": r["herkunft_id"]}
         return [found[y] for y in sorted(found)][-n:]
+
+    def sub_budget_names(self, year: int) -> dict[int, str]:
+        """``{number: name}`` in the product list of one year. Not from
+        ``council_budget``: The plan of 2024 spells two areas its own way."""
+        try:
+            return {r["nr"]: r["name"] for r in self._conn.execute(
+                "SELECT sub_budget_no AS nr, MIN(sub_budget_name) AS name FROM council_products "
+                "WHERE year = ? AND sub_budget_no IS NOT NULL AND sub_budget_name IS NOT NULL GROUP BY 1", (int(year),))}
+        except sqlite3.OperationalError as fehler:
+            if not tabelle_fehlt(fehler):
+                raise
+            return {}
+
+    def sub_budget_renamed(self, nr: int, years: list[int]) -> dict | None:
+        """The latest change of name within ``years``: the name ``until`` then,
+        and the topics that moved — a word this name lost and exactly one other
+        gained in the same year, or the reverse. „Kultur, Museen, Sport" lost
+        sports to „Schule, Bildung und Sport" with the draft 2027; 39.7 to 27.4
+        million read like a cut without that. ``None`` when only the name
+        changed: that explains no number."""
+        for year in sorted(years, reverse=True):
+            before, after = self.sub_budget_names(year - 1), self.sub_budget_names(year)
+            if year - 1 not in years or nr not in before or nr not in after \
+                    or _area_key(before[nr]) == _area_key(after[nr]):
+                continue
+            words = {n: (_topics(before.get(n, "")), _topics(after.get(n, ""))) for n in {*before, *after}}
+            old, new = words[nr]
+            moved = []
+            for topic in [*(t for t in old if t not in new), *(t for t in new if t not in old)]:
+                gone = topic in old
+                others = [n for n, (a, b) in words.items() if n != nr and (topic in b and topic not in a if gone else topic in a and topic not in b)]
+                if len(others) == 1:
+                    moved.append({"topic": (old if gone else new)[topic], "sub_budget": others[0], "direction": "to" if gone else "from"})
+            if moved:
+                return {"until": year - 1, "name": re.sub(r"\s+", " ", before[nr]), "moved": moved}
+        return None
 
     def produkt_plan(self, product_no: str, bis_jahr: int, n: int = 3) -> list[dict]:
         """Plan-Zahlen eines Produkts über seine Nummer („P10.311600")."""

@@ -4237,10 +4237,19 @@ class BudgetContextRow(TypedDict):
     draft: NotRequired[bool]
 
 
+class BudgetContextMoved(TypedDict):
+    """A topic that changed sub-budgets together with the name."""
+    topic: str
+    sub_budget: int
+    #: ``to``: this sub-budget gave it away; ``from``: it got it.
+    direction: Literal["to", "from"]
+
+
 class BudgetContextRenamed(TypedDict):
-    """A draft gives the sub-budget another name: the one it had ``until``."""
+    """The sub-budget had another name and other topics ``until`` that year."""
     until: int
     name: str
+    moved: list[BudgetContextMoved]
 
 
 class BudgetContextOutcome(TypedDict):

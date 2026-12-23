@@ -13,7 +13,7 @@ import { ArrowRight, ExternalLink } from "lucide-react";
 import { BetragZelle, TextZelle, ZahlenTabelle } from "@/components/haushalt/zahlen-tabelle";
 import { ABSCHNITT, HINWEIS, INHALT, KARTENTITEL, META } from "@/components/session/unterlagen-typo";
 import {
-  anteilSatz, ausgangSatz, ausgangTitel, haushaltSeite, jahrSpalte, wert, type HaushaltAusgang, type HaushaltBlock, type HaushaltKontext,
+  anteilSatz, ausgangSatz, ausgangTitel, haushaltSeite, jahrSpalte, umbenanntSatz, wert, type HaushaltAusgang, type HaushaltBlock, type HaushaltKontext,
 } from "@/lib/punkt-haushalt";
 import { cn } from "@/lib/utils";
 
@@ -62,7 +62,7 @@ function Reihe({ b }: { b: HaushaltBlock }) {
         ))}
       </ZahlenTabelle>
       {b.renamed_from && (
-        <p className={cn(META, "mt-1.5")}>Bis {b.renamed_from.until} hieß dieser Teilhaushalt „{b.renamed_from.name}“.</p>
+        <p className={cn(META, "mt-1.5")}>{umbenanntSatz(b.renamed_from)}</p>
       )}
       {b.share && <p className={cn(INHALT, "mt-2")}>{anteilSatz(b.share)}</p>}
       <p className={cn(META, "mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1")}>

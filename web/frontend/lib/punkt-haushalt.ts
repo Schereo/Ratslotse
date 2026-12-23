@@ -50,12 +50,22 @@ export function ausgangSatz(o: HaushaltAusgang): string {
   const teile: string[] = [];
   if (o.deviation != null) {
     teile.push(Math.abs(o.deviation) < Math.abs(o.amount) / 1000
-      ? (o.plan != null ? "wie im inzwischen geänderten Plan" : "wie geplant")
+      ? (o.plan != null ? "wie zuletzt geplant" : "wie geplant")
       : `${wert(Math.abs(o.deviation), "EUR")} ${o.deviation > 0 ? "über" : "unter"} dem Plan${
-        o.plan != null ? ` von inzwischen ${wert(o.plan, "EUR")}` : ""}`);
+        o.plan != null ? ` von zuletzt ${wert(o.plan, "EUR")}` : ""}`);
   }
   if (o.as_of) teile.push(`Stand ${o.as_of.slice(0, 10).split("-").reverse().join(".")}`);
   return teile.join(", ");
+}
+
+/** „Bis 2026 hieß dieser Teilhaushalt „Kultur, Museen, Sport“. Sport steht ab
+ *  2027 im Teilhaushalt 12.“ — der Name allein erklärt den Sprung nicht. */
+export function umbenanntSatz(r: NonNullable<HaushaltBlock["renamed_from"]>): string {
+  const nr = (n: number) => `Teilhaushalt\u00a0${String(n).padStart(2, "0")}`;
+  return [`Bis ${r.until} hieß dieser Teilhaushalt „${r.name}“.`,
+    ...r.moved.map((m) => m.direction === "to"
+      ? `${m.topic} steht ab ${r.until + 1} im ${nr(m.sub_budget)}.`
+      : `${m.topic} stand bis dahin im ${nr(m.sub_budget)}.`)].join(" ");
 }
 
 /** Wohin der Kasten in den Haushalts-Bereich führt — nur für Konten mit dem
