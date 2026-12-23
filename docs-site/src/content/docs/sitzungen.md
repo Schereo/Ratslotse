@@ -42,6 +42,13 @@ Unterpunkten; daraus wären elf Etappen mit zwei Bojen geworden. Solche
 Berichte“ und tragen die Gruppe als Feld. Eine Etappe eröffnen nur Rubriken
 wie „Anträge der Fraktionen“ oder die Ausschuss-Abschnitte im Rat.
 
+**Beschluss und Punkt gehören über die Nummer zusammen — mit einer Ausnahme.**
+In 15 Sitzungen seit 2018 enthält das Protokoll eine zweite Liste mit eigener
+Nummerierung. Allein über die Nummer bekam „Genehmigung des Protokolls“ am
+18.12.2023 den Beschluss zum Haushalt 2024. Verfahrenspunkte und
+Ausschuss-Überschriften nehmen deshalb nur einen Beschluss an, der ein Wort mit
+ihnen teilt (`course.py::decision_fits`).
+
 **Lottis Satz zur Sitzung.** Den Kopf der Seite trägt ein Satz, der sagt, was
 ansteht. Es gibt ihn zweimal: gerechnet (`course.py::summary_sentence`,
 zuverlässig, klingt aber wie ein Formular) und von einem Modell geschrieben

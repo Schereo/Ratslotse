@@ -1196,11 +1196,11 @@ iOS-Schrift.
 Seit 11/2026 (Schalter `sitzung-kurs`, `components/session/session-page.tsx`;
 Plan `docs/plan-sitzungsseite-kurs.md`) steht der Kopf auf der
 **Anzeigetafel** (§ 4) und erzählt die Sitzung, statt nur Termin und Ort zu
-nennen. Von oben: Mono-Kicker mit „Heute“/„Morgen“ oder dem Wochentag, Datum,
-Uhrzeit und dem Ort ohne Straße (die volle Adresse steht in der Karte „Ort und
-Zeit“) · der Kurzname als einzige Hauptüberschrift (Bricolage 28/32), der
-amtliche Name darunter bei Abweichung in `meta` · rechts die Aktionen ·
-darunter der **gerechnete Satz zur Sitzung** in einer **Sprechblase neben
+nennen. Von oben: Mono-Kicker mit „Heute“/„Morgen“ oder dem Wochentag, Datum
+und Uhrzeit, in einer Zeile auch auf dem Handy · der Kurzname als einzige
+Hauptüberschrift (Bricolage 28/32), der amtliche Name darunter bei Abweichung
+in `meta`, dann der Ort · rechts daneben die Aktionen (auf dem Handy darunter,
+zwei je Zeile und gleich breit) · darunter der **gerechnete Satz zur Sitzung** in einer **Sprechblase neben
 Lotti** (`components/session/lotti-satz.tsx`: Lotti 44/48 px mit `erklaert`,
 Blase `bg-card`, Rand, Radius 16, Zipfel zur Figur, Text in `lese`), ohne
 Herkunftszeile darunter (Tims Wunsch 12.11.2026). **Tims
@@ -1220,9 +1220,22 @@ und Mitteilungen haben kein Ziel: flach (Rahmen gestrichelt, Fläche halb
 durchsichtig, kein Schatten), Titel in 500 statt 600 — sie dürfen nicht nach
 einem Link aussehen, der nirgendwohin führt.
 
-Die Aktionen: vor der Sitzung „In den Kalender“ gefüllt, danach „Sitzung
-teilen“; Merken, Teilen, Protokoll und Ratsinfo daneben, Externes gestrichelt.
-Alle mindestens 44 px hoch, sie brechen um. Die Rücknavigation liegt oberhalb
+**Eine Karte nennt nichts zweimal** (12/2026). „Wichtig“ trägt den Kurztitel
+des Punkts und einen Satz, was er bedeutet — nicht den ersten Satz der
+Kurzfassung als Überschrift („Ab 1.“). In der Tagesordnung steht der Titel, die
+Kurzfassung und **eine** leise Fußzeile mit Vorlage, früherer Beratung,
+Unterlagen und „Deine Notiz“; Plaketten nur für das, was die Sitzung
+unterscheidet (Ergebnis, vertagt, geändert, Kosten). Zuletzt Geändertes zeigt
+drei Einträge und klappt den Rest auf.
+
+**Ab vier Etappen gibt es eine Sprungleiste** (`components/session/stage-nav.tsx`):
+in der Seitenspalte als Liste, die mitrollt, sonst als Leiste über den Karten,
+die oben stehen bleibt. Die laufende Etappe ist markiert, Etappen mit einem
+wichtigen Punkt tragen einen Stern.
+
+Gefüllt ist genau eine Aktion: vor der Sitzung „Kalender“, am Tag selbst
+„Mitlesen“, danach „Teilen“. Merken, Teilen, Protokoll und Ratsinfo stehen
+daneben, Externes gestrichelt. Alle mindestens 44 px hoch, sie brechen um. Die Rücknavigation liegt oberhalb
 der Tafel. Ohne Schalter gilt die bisherige Karte: leiser Kicker „Sitzung“,
 Kurzname, eine Informationszeile mit Termin und Ort, darunter die
 Aktionsleiste.
@@ -1714,6 +1727,8 @@ Telefon beim Antippen, sagt er, woher der Text kommt und was verbindlich ist.
 **Keine Hinweiszeile darüber oder darunter** („Kurzfassungen sind
 automatisch …“): Sie wiederholt sich auf jeder Seite und wird überlesen (Tims
 Entscheidung 12.11.2026). Die Hover-Karte bleibt kurz, ein bis zwei Sätze.
+Der Stern hängt am letzten Wort und rutscht nie allein in eine neue Zeile; die
+Fläche zum Antippen ist 24 px, das Zeichen darin bleibt klein (12/2026).
 
 **Viele gleichartige Sätze in einer Liste: ein Stern an der Überschrift.** Die
 Inhaltssätze der Unterlagen (je Dokument ein automatischer Satz) tragen ihn

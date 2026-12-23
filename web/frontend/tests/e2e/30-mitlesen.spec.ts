@@ -26,7 +26,7 @@ test.describe("Mitlesen", () => {
   test("Weiter und Zurück, ohne Übertragung mit dem Satz dazu", async ({ page }) => {
     await stubs(page);
     await page.goto("/council/sitzung/mitlesen?ksinr=4654");
-    await expect(page.getByText("Ratslotse weiß nicht, wo die Sitzung gerade ist.").first()).toBeVisible();
+    await expect(page.getByText("Blättere mit, wenn die Sitzung weitergeht.").first()).toBeVisible();
     await expect(page.locator("#jetzt-titel")).toHaveText("Formalien");
     // Am Anfang gibt es kein Zurück.
     await expect(page.getByRole("button", { name: /^Zurück zu/ })).toHaveCount(0);
