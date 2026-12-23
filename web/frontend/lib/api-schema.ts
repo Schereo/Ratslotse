@@ -15218,6 +15218,11 @@ export interface components {
             decision: components["schemas"]["DecisionRow"];
             /** Deliberation Path */
             deliberation_path?: components["schemas"]["DeliberationStation"][];
+            /**
+             * Dissent Side
+             * @enum {string|null}
+             */
+            dissent_side?: "for" | "against" | null;
             /** Entities */
             entities: components["schemas"]["DecisionEntity"][];
             follow?: components["schemas"]["DecisionFollow"];
@@ -42008,4 +42013,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 978d71605b3b58149e0f16b889034c894f2bcc0e9c729bdb295b31d2cf81ba46
+// vertrag-sha256: 6caa9348e7148c8a2c8ce09a93fee52197003902150a7a190d88eefc65cc6992

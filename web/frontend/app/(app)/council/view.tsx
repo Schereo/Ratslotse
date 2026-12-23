@@ -78,7 +78,7 @@ function CardFooter({ d }: { d: CouncilDecision }) {
   const factions = Array.isArray(d.factions) ? d.factions : [];
   const parts: string[] = [];
   if (d.vote) parts.push(voteLabel(d.vote));
-  if (d.no_votes) parts.push(`${d.no_votes} dagegen`);
+  if (d.no_votes) parts.push(d.no_votes === 1 ? "1 Gegenstimme" : `${d.no_votes} Gegenstimmen`);
   if (d.abstentions) parts.push(`${d.abstentions} Enth.`);
   const hasAmount = d.kind !== "subvote" && d.amount_eur != null;
   if (parts.length === 0 && factions.length === 0 && !hasAmount) return null;

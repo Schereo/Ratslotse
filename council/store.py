@@ -822,7 +822,7 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         ``kvonr``). Idempotent; gibt die Zahl aktualisierter Zeilen zurück.
         Läuft in ``scripts/weekly_enrich.py`` (nach dem Scrapen von Beschlüssen
         und Beratungen) und im Erstlauf-Skript ``scripts/score_importance.py``."""
-        from council import importance as _imp
+        from council import dissent, importance as _imp
         where = "WHERE d.importance IS NULL" if only_missing else ""
         rows = self._conn.execute(
             f"""SELECT d.*, cs.committee,
@@ -831,11 +831,19 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
                 JOIN council_sessions cs ON cs.ksinr = d.ksinr
                 {where}"""
         ).fetchall()
+        # Only a rejected motion needs to know who was there: its counted
+        # Gegenstimmen can be the majority (``council.dissent``).
+        rejected = {r["ksinr"] for r in rows if r["outcome"] == "rejected" and r["no_votes"]}
+        present: dict[int, list[dict]] = {k: [] for k in rejected}
+        for a in self._conn.execute("SELECT ksinr, party, role FROM council_attendance"):
+            if a["ksinr"] in rejected:
+                present[a["ksinr"]].append(dict(a))
         n = 0
         with self._conn:
             for r in rows:
                 d = dict(r)
-                score = _imp.importance_score(d, n_beratungen=(d.get("n_beratungen") or None))
+                score = _imp.importance_score(d, n_beratungen=(d.get("n_beratungen") or None),
+                                              outvoted=dissent.outvoted(d, present.get(d["ksinr"], [])))
                 # RL-U16: Tragweite (LLM) mischt 50/50 in den Wichtig-Wert,
                 # sobald sie befüllt ist — die Heuristik bleibt der Boden.
                 # Vor dem ersten rate_impact-Lauf ändert sich damit nichts.

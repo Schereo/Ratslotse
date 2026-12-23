@@ -112,7 +112,7 @@ _OUTCOME_WORDS = re.compile(
 _DECIDED_WORDS = re.compile(r"beschloss|beschlossen|beschließ|angenommen|verabschiedet|gebilligt", re.IGNORECASE)
 
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
-_NUMBER_WORDS = {
+NUMBER_WORDS = {
     "ein": 1, "eine": 1, "einen": 1, "einer": 1, "eins": 1, "zwei": 2, "drei": 3, "vier": 4,
     "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8, "neun": 9, "zehn": 10, "elf": 11, "zwölf": 12,
     "dreizehn": 13, "vierzehn": 14, "fünfzehn": 15, "sechzehn": 16, "siebzehn": 17,
@@ -339,7 +339,7 @@ def _unsupported_numbers(text: str, source: str) -> list[str]:
     ("fünf Gegenstimmen")."""
     runs = set(re.findall(r"\d+", source))
     lower = source.lower()
-    runs |= {str(v) for w, v in _NUMBER_WORDS.items() if re.search(rf"\b{w}\b", lower)}
+    runs |= {str(v) for w, v in NUMBER_WORDS.items() if re.search(rf"\b{w}\b", lower)}
     missing = []
     for token in _NUMBER.findall(text):
         if token in source or token.replace(",", ".") in source:
