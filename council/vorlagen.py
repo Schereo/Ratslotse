@@ -20,7 +20,7 @@ import re
 import requests
 from bs4 import BeautifulSoup
 
-from council import anlagentext, ris
+from council import anlagentext, kontaktdaten, ris
 from council.parties import parties_in_text
 
 BASE = ris.BASE  # die Adresse steht in council/ris.py
@@ -146,19 +146,21 @@ def parse_vorlage_page(html: str) -> dict | None:
 
 def pdf_seiten_laden(url: str, extraktor: str = anlagentext.PYMUPDF) -> list[str]:
     """Ein PDF laden und seine Seiten als Texte liefern — für Seitenanker
-    (``council/unterlagen_seiten.py``)."""
+    (``council/unterlagen_seiten.py``). Ohne Kontonummern und Anschriften:
+    Was hier herauskommt, wird gespeichert (``kontaktdaten.entfernen``)."""
     r = _session.get(url, timeout=45)
     r.raise_for_status()
-    return anlagentext.pdf_seiten(r.content, extraktor)
+    return [kontaktdaten.entfernen(seite) for seite in anlagentext.pdf_seiten(r.content, extraktor)]
 
 
 def _pdf_text(url: str, extraktor: str = anlagentext.PYMUPDF) -> tuple[str, int]:
     """Download a PDF and return (text, n_pages). ``extraktor`` says who reads
     it — PyMuPDF unless the document feeds a budget parser tuned to pypdf
-    (``anlagentext.extraktor_fuer``, measurements in its module docstring)."""
+    (``anlagentext.extraktor_fuer``, measurements in its module docstring).
+    Without account numbers and addresses, like ``pdf_seiten_laden``."""
     r = ris.fetch(_session, url, timeout=45)
     seiten = anlagentext.pdf_seiten(r.content, extraktor)
-    return "\n".join(seiten), len(seiten)
+    return kontaktdaten.entfernen("\n".join(seiten)), len(seiten)
 
 
 # Anlagen whose label smells like a fraction motion get their text ingested.
