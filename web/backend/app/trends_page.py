@@ -25,7 +25,7 @@ from council.trends import (FIRST_YEAR, MIN_EVENING, NEW_WORDS, SUGGESTIONS, TOP
 
 from .antworten import (TrendDebate, TrendDecision, TrendEvening, TrendField, TrendItem, TrendNewWord,
                         TrendPile, TrendSheet, TrendsOverview, TrendSubject, TrendTopic, TrendTopicLink,
-                        TrendVote, TrendWord, TrendWordItem, TrendWordItems)
+                        TrendVote, TrendWord, TrendWordItem, TrendWordItems, TrendWordSession)
 from .faction_overview import PREVIOUS_BEGIN
 from .majorities import short_committee
 
@@ -54,6 +54,11 @@ def _item(row: dict) -> TrendItem:
     return {"title": short_title(row["title"]), "date": row["day"],
             "committee": short_committee(row["committee"]), "ksinr": row["ksinr"],
             "item_number": row["item_number"]}
+
+
+def _session(item: TrendItem) -> TrendWordSession:
+    return {"date": item["date"], "committee": item["committee"], "ksinr": item["ksinr"],
+            "item_number": item["item_number"]}
 
 
 def _decision(row: dict) -> TrendDecision:
@@ -194,12 +199,16 @@ def _subjects(store: CouncilStore, last_year: int) -> list[TrendSubject]:
                 weight[field] += n
         own = [f for f, n in weight.most_common(_MAX_LAYERS) if n >= _MIN_LAYER * r["total"]]
         layers: dict[str | None, list[int]] = {f: [0] * (last_year - FIRST_YEAR + 1) for f in (*own, None)}
+        totals: Counter[str | None] = Counter()
         for year, field, n in r["hits"]:
-            layers[field if field in own else None][year - FIRST_YEAR] += n
+            layer = field if field in own else None
+            totals[layer] += n
+            if year >= FIRST_YEAR:
+                layers[layer][year - FIRST_YEAR] += n
         out.append({"slug": r["slug"], "name": r["name"], "total": r["total"], "years": r["years"],
                     "examples": [next(map(_decision, main_rows(decided[r["slug"], y])), None)
                                  for y in range(FIRST_YEAR, last_year + 1)],
-                    "layers": [{"field": f, "counts": counts} for f, counts in layers.items() if any(counts)]})
+                    "layers": [{"field": f, "counts": counts, "total": totals[f]} for f, counts in layers.items() if totals[f]]})
     return out
 
 
@@ -286,18 +295,26 @@ def word_history(store: CouncilStore, word: Word, today: date | None = None) -> 
 
 def word_items(store: CouncilStore, word: Word, source: Source, year: int,
                today: date | None = None) -> TrendWordItems:
-    """The items behind one bar: agendas newest first and each subject once,
-    debates by how often the word was said."""
+    """The items behind one bar: agendas newest first, each subject once with
+    every session it stood in; debates by how often the word was said."""
     today = today or date.today()
     rows = [r for r in _rows(store, word, source, today) if r["day"][:4] == str(year)]
     items: list[TrendWordItem]
     if source == "agenda":
-        latest = _latest({**r, "title": r["text"]} for r in rows)
-        items = [cast(TrendWordItem, {**item, "contributions": None}) for item in latest]
+        by_subject: dict[str, TrendWordItem] = {}
+        for r in rows:
+            item = _item({**r, "title": r["text"]})
+            own = by_subject.setdefault(subject_key(item["title"]),
+                                        cast(TrendWordItem, {**item, "contributions": None, "sessions": []}))
+            if all(s["ksinr"] != item["ksinr"] for s in own["sessions"]):
+                own["sessions"].append(_session(item))
+        items = list(by_subject.values())
     else:
         numbers = _agenda_numbers(store, {r["ksinr"] for r in rows})
         said = Counter((r["ksinr"], r["top"]) for r in rows)
         first = {(r["ksinr"], r["top"]): r for r in reversed(rows)}
-        items = [cast(TrendWordItem, {**_spoken(first[key], numbers.get((key[0], top_nummer(key[1])))),
-                                      "contributions": n}) for key, n in said.most_common()]
+        items = []
+        for key, n in said.most_common():
+            item = _spoken(first[key], numbers.get((key[0], top_nummer(key[1]))))
+            items.append(cast(TrendWordItem, {**item, "contributions": n, "sessions": [_session(item)]}))
     return {"word": word.text, "source": source, "year": year, "items": items}

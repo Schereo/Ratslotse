@@ -116,13 +116,13 @@ function Uebersicht({ felder, onFeld, fehler }: {
               {POLICY_FIELD_LABELS[f.field] ?? f.field}
             </div>
             <div className="mt-2 text-2xl font-semibold tabular-nums text-primary">
-              {f.total}
+              {f.missing + f.partial}
             </div>
             <div className="text-xs text-muted-foreground">
-              {f.total === 1 ? "Idee aus einer anderen Stadt" : "Ideen aus anderen Städten"}
+              {f.missing + f.partial === 1 ? "Idee fehlt" : "Ideen fehlen"} Oldenburg ganz oder halb
             </div>
             <div className="mt-2 text-xs text-muted-foreground">
-              {f.missing + f.partial} fehlen ganz oder halb · {f.present} hat Oldenburg schon
+              {f.present} weitere hat Oldenburg schon
             </div>
           </Card>
         </button>
@@ -479,8 +479,8 @@ function Feld({ feld, seite, onSeite, zurueck }: {
       )}
       {!isPending && data && (
         <p className="text-xs text-muted-foreground">
-          {data.total} Ideen aus anderen Städten. Zuerst, was mehrere
-          Räte beantragt oder beschlossen haben und Oldenburg fehlt.
+          {data.total} Ideen aus anderen Städten, die Oldenburg ganz oder halb fehlen.
+          Zuerst, was mehrere Räte beantragt oder beschlossen haben.
         </p>
       )}
       {/* Platzhalter in Bildschirmhöhe: Ohne ihn stand während des Ladens gar
@@ -724,18 +724,20 @@ function Chip({
 }
 
 function Steuerung({
-  zustand, setze, felder, zaehler,
+  zustand, setze, felder, zaehler, jeFeld,
 }: {
   zustand: Zustand;
   setze: (z: Partial<Zustand>) => void;
   felder: Felder | undefined;
   zaehler: Record<string, number> | undefined;
+  /** Je Themenfeld die Treffer unter dem gewählten Stand und der Suche. */
+  jeFeld: Record<string, number> | undefined;
 }) {
   const [text, setText] = useState(zustand.q);
   useEffect(() => setText(zustand.q), [zustand.q]);
   const mitBewegungen = (felder?.fields ?? []).filter((f) => f.movements > 0)
     .sort((a, b) => b.movements - a.movements);
-  const alle = mitBewegungen.reduce((n, f) => n + f.movements, 0);
+  const alle = jeFeld && Object.values(jeFeld).reduce((n, zahl) => n + zahl, 0);
   const zahlFuer = (zaehlt: string[]) =>
     zaehler
       ? (zaehlt.length ? zaehlt : Object.keys(zaehler)).reduce((n, k) => n + (zaehler[k] ?? 0), 0)
@@ -747,7 +749,7 @@ function Steuerung({
         role="group"
         aria-label="Themenfeld"
       >
-        <Chip an={!zustand.feld} onClick={() => setze({ feld: "", seite: 1 })} zahl={alle || undefined}>
+        <Chip an={!zustand.feld} onClick={() => setze({ feld: "", seite: 1 })} zahl={alle}>
           Alle Felder
         </Chip>
         {mitBewegungen.map((f) => (
@@ -755,7 +757,7 @@ function Steuerung({
             key={f.field}
             an={zustand.feld === f.field}
             onClick={() => setze({ feld: f.field, seite: 1 })}
-            zahl={f.movements}
+            zahl={jeFeld && (jeFeld[f.field] ?? 0)}
           >
             {POLICY_FIELD_LABELS[f.field] ?? f.field}
           </Chip>
@@ -885,7 +887,7 @@ function BewegungenListe({
           </span>
         )}
       </div>
-      <Steuerung zustand={zustand} setze={setze} felder={felder} zaehler={data?.counts} />
+      <Steuerung zustand={zustand} setze={setze} felder={felder} zaehler={data?.counts} jeFeld={data?.field_counts} />
       <ZeitleisteLegende />
       {/* Ein Fehler ist keine Leere: Bis 10/2026 zeigte ein gescheiterter
           Abruf „Noch keine Bewegungen" — als gäbe es keine. */}

@@ -20450,6 +20450,10 @@ export interface components {
             counts: {
                 [key: string]: number;
             };
+            /** Field Counts */
+            field_counts: {
+                [key: string]: number;
+            };
             /** Items */
             items: components["schemas"]["Movement"][];
             /** Page */
@@ -29506,6 +29510,8 @@ export interface components {
             counts: number[];
             /** Field */
             field: string | null;
+            /** Total */
+            total: number;
         };
         /** TrendLongestEvening */
         TrendLongestEvening: {
@@ -29672,6 +29678,8 @@ export interface components {
             item_number: string | null;
             /** Ksinr */
             ksinr: number;
+            /** Sessions */
+            sessions: components["schemas"]["TrendWordSession"][];
             /** Title */
             title: string;
         };
@@ -29688,6 +29696,17 @@ export interface components {
             word: string;
             /** Year */
             year: number;
+        };
+        /** TrendWordSession */
+        TrendWordSession: {
+            /** Committee */
+            committee: string;
+            /** Date */
+            date: string;
+            /** Item Number */
+            item_number: string | null;
+            /** Ksinr */
+            ksinr: number;
         };
         /** TrendsOverview */
         TrendsOverview: {
@@ -41816,4 +41835,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 0ac421254bf4dd314a7f68c93455a400db3ad2964ec15c49760ba17e2871ca7d
+// vertrag-sha256: 1f941c2bc89cdfbd6429d3a6ba4123dc9c94a29d696dca6ec5448dbb76a9c8a3
