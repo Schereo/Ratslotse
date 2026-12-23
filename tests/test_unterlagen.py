@@ -128,8 +128,11 @@ def test_text_of_a_question_is_kept_without_its_sender(tmp_path):
     kept = "Betreff: Bezahlkarte\n1. Frage:\nWann kommt sie?\n2. Frage:\nWas kostet sie?"
     for closing in ("Mit freundlichem Gruß\nErika Mustermann", "Viele\nGrüße Erika Mustermann", "MfG\nMustermann"):
         assert without_sender(form.split("Mit freundlichen")[0] + closing) == kept
-    assert without_sender(form.split("Mit freundlichen")[0] + "Ich, Erika Mustermann, warte.") \
-        == kept + "\n\nIch, [Name], warte."
+    for signed in ("Ich, Erika Mustermann, warte.", "MUSTERMANNS Frage", "Erika M."):
+        assert without_sender(form.split("Mit freundlichen")[0] + signed) == ""
+    short = "Name: Bo von der Höhe\nBetreff: Bäume\n1. Frage: Wann blühen die Bäume an der Höhle von der Bahn?\n"
+    assert without_sender(short).startswith("Betreff: Bäume\n1. Frage")
+    assert without_sender(short + "Bo Hoehe") == without_sender(short + "Bo") == ""
     db = tmp_path / "council.sqlite"
     store = CouncilStore(db)
     session = _sitzung([])

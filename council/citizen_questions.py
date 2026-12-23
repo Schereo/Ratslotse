@@ -15,6 +15,7 @@ name, in half of them in clear, so only subject and questions are stored
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from council import kontaktdaten
 
@@ -41,19 +42,29 @@ _FIRST_QUESTION_RE = re.compile(r"^[ \t]*(?:\d{1,2}\.[ \t]*)?Frage[ \t]*:", re.I
 _CLOSING_RE = re.compile(r"^.*(?:\b(?:freundliche|beste|viele|herzliche|liebe|schöne)[mnrs]?\s+Gr(?:u|ü|ue)(?:ß|ss)|"
                          r"\bHochachtungsvoll\b|\bMfG\b)[\s\S]*\Z", re.IGNORECASE | re.MULTILINE)
 
+#: Words in a name field that also stand in any question.
+_NO_NAME = frozenset({"einwohnerfrage", "von", "vom", "van", "der", "die", "den", "dem", "de", "zu", "zur", "und",
+                      "frau", "herr", "herrn", "dr", "prof"})
+
 
 def _words(text: str) -> set[str]:
     return {w.casefold() for w in re.findall(r"[^\W\d_]{3,}", text)}
 
 
-def _names(lines: list[str]) -> set[str]:
-    """The words of the name on the form, where the city left it."""
-    names: set[str] = set()
+def _name_lines(lines: list[str]) -> list[str]:
+    """What stands in the name fields of the form."""
+    out = []
     for i, field in enumerate(lines):
         n = _NAME_LINE_RE.match(field)
         if n:
-            names |= _words(n.group(1) or next((x for x in lines[i + 1:i + 4] if x), ""))
-    return names - {"einwohnerfrage"}
+            out.append(n.group(1) or next((x for x in lines[i + 1:i + 4] if x), ""))
+    return out
+
+
+def _fold(text: str) -> str:
+    for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
+        text = text.lower().replace(a, b)
+    return "".join(c for c in unicodedata.normalize("NFD", text) if not unicodedata.combining(c))
 
 
 def subject(text: str | None) -> str | None:
@@ -71,7 +82,7 @@ def subject(text: str | None) -> str | None:
             parts.append(following)
         raw = "\n".join(p for p in parts if p)
         found = _INLINE_QUESTION_RE.sub("", " ".join(raw.split())).strip()
-        names = _names(lines)
+        names = _words(" ".join(_name_lines(lines))) - {"einwohnerfrage"}
         if kontaktdaten.enthaelt_kontaktdaten(raw) or kontaktdaten.PLATZHALTER in found or _PERSON_RE.search(found) \
                 or names & _words(found):
             return None
@@ -86,18 +97,20 @@ def is_question(label: str | None) -> bool:
 
 def without_sender(text: str | None) -> str:
     """Subject and questions of the form, without the head that names who
-    asks and without a closing; the name is masked where the questions repeat
-    it. Empty where the form's „1. Frage:" is missing — a free letter can name
-    its sender anywhere."""
-    m = _FIRST_QUESTION_RE.search(text or "")
+    asks and without a closing. Empty where the form's „1. Frage:" is missing —
+    a free letter can name its sender anywhere — and where the name from the
+    head still stands in what is left."""
+    text = unicodedata.normalize("NFC", text or "")
+    m = _FIRST_QUESTION_RE.search(text)
     if not m:
         return ""
     s = subject(text)
-    questions = _CLOSING_RE.sub("", (text or "")[m.start():]).strip()
-    names = _names([" ".join(line.split()) for line in (text or "")[:m.start()].splitlines()])
-    if names:
-        name = rf"\b(?:{'|'.join(re.escape(n).replace('ss', '(?:ss|ß)') for n in sorted(names, key=len, reverse=True))})\b"
-        questions = re.sub(rf"{name}(?:[ \t]+{name})*", "[Name]", questions, flags=re.IGNORECASE)
+    questions = _CLOSING_RE.sub("", text[m.start():]).strip()
+    rest = _fold(questions)
+    lines = [" ".join(line.split()) for line in text[:m.start()].splitlines()]
+    name = set(re.findall(r"[a-z]{2,}", _fold(" ".join(_name_lines(lines))))) - _NO_NAME
+    if any(re.search(rf"\b{w}(?:['’]?s)?\b", rest) for w in name):
+        return ""
     return (f"Betreff: {s}\n" if s else "") + questions
 
 
