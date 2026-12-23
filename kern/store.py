@@ -856,6 +856,22 @@ CREATE TABLE IF NOT EXISTS topic_page_visits (
     PRIMARY KEY (day, topic, source)
 );
 
+-- From which network and with which browser family visits WITHOUT an account
+-- and WITHOUT a referrer come (since 12/2026) — the group programs hide in.
+-- `network` is the operator's name from a local list (kern/ip_networks.py);
+-- the address is looked up and dropped, the user agent becomes a family
+-- (kern/traffic.py::BROWSERS). An operator with fewer than
+-- `NETWORK_MIN_VISITS` visits on a day loses its name the next day
+-- (`network` = ''), so that no small company network stays in the table.
+CREATE TABLE IF NOT EXISTS visit_networks (
+    day     TEXT NOT NULL,
+    network TEXT NOT NULL,             -- operator, '' = not named
+    kind    TEXT NOT NULL,             -- see kern/ip_networks.py::KINDS
+    browser TEXT NOT NULL,             -- see kern/traffic.py::BROWSERS
+    count   INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, network, kind, browser)
+);
+
 -- Crawler requests per day, crawler category and page kind (kern/traffic.py).
 -- Crawlers run no JavaScript, so the page view counter never sees them; the
 -- Next.js proxy reports them. The user agent itself is not stored.
@@ -5370,7 +5386,8 @@ class Store:
         "this week" is the last seven days and every window before it is
         directly comparable. Operator and test accounts are left out of every
         number that belongs to an account (``_stats_ausschluss``); page views
-        have no account and are counted as they are.
+        have no account; visits of one page without a referrer are left out of
+        ``guest_views`` and ``guest_visits`` (``_single_page_direct``).
 
         Returns the window ends, one series per figure (oldest first) and what
         the overview says about guests: how many visits had exactly one page
@@ -5406,18 +5423,17 @@ class Store:
             reihen["new_accounts"].append(eins(
                 f"SELECT COUNT(*) FROM web_users WHERE created_at >= ? AND created_at < ? "
                 f"AND id NOT IN ({ph})", a, b1))
-            reihen["guest_views"].append(eins(
-                "SELECT SUM(count) FROM page_views WHERE logged_in = 0 AND day BETWEEN ? AND ?", a, b))
+            reihen["guest_views"].append(max(0, eins(
+                "SELECT SUM(count) FROM page_views WHERE logged_in = 0 AND day BETWEEN ? AND ?", a, b)
+                - sum(self._single_page_direct(a, b).values())))
             reihen["questions"].append(akt("ai_question"))
             reihen["answers_without_source"].append(akt("ai_answer_empty"))
             reihen["mails"].append(eins(
                 "SELECT COUNT(*) FROM email_log WHERE ok = 1 AND sent_at >= ? AND sent_at < ?", a, b1))
 
         woche_ab = (heute - timedelta(days=6)).isoformat()
-        tiefe = self._conn.execute(
-            "SELECT COALESCE(SUM(visits), 0), COALESCE(SUM(continued), 0), COUNT(*) FROM visit_depth "
-            "WHERE entry = 'direct' AND logged_in = 0 AND day >= ?", (woche_ab,)).fetchone()
-        einseitig = max(0, int(tiefe[0]) - int(tiefe[1])) if tiefe[2] else None
+        tiefe = self._single_page_direct(woche_ab)
+        einseitig = sum(tiefe.values()) if tiefe else None
 
         # A day jumps when its visits without a referrer are at least three
         # times the median of the fourteen days before it — and at least 50,
@@ -5442,8 +5458,9 @@ class Store:
         return {
             "week_ends": enden,
             "series": reihen,
-            "guest_visits": eins(
-                "SELECT SUM(sessions) FROM page_views WHERE logged_in = 0 AND day >= ?", woche_ab),
+            "guest_visits": max(0, eins(
+                "SELECT SUM(sessions) FROM page_views WHERE logged_in = 0 AND day >= ?", woche_ab)
+                - (einseitig or 0)),
             "single_page_direct": einseitig,
             "direct_spikes": spruenge,
             "mails_failed": eins(
@@ -5535,8 +5552,9 @@ class Store:
             "groups": list(gruppen.values()),
             "functions": funktionen,
             "pages": seiten,
-            "page_views": int(self._conn.execute(
-                "SELECT COALESCE(SUM(count), 0) FROM page_views WHERE day >= ?", (seit,)).fetchone()[0]),
+            "page_views": max(0, int(self._conn.execute(
+                "SELECT COALESCE(SUM(count), 0) FROM page_views WHERE day >= ?", (seit,)).fetchone()[0])
+                - sum(self._single_page_direct(seit).values())),
             "questions": fragen,
             "accounts_asking": fragende,
             "answers_without_source": ohne_quelle,
@@ -5971,6 +5989,86 @@ class Store:
         except Exception:  # noqa: BLE001 — counting must never break a request
             pass
 
+    #: Below this many visits a day an operator is not named — neither in the
+    #: panel nor, from the next day on, in the table.
+    NETWORK_MIN_VISITS = 10
+
+    def count_visit_network(self, network: str, kind: str, browser: str) -> None:
+        """Count the network and browser family of one visit without account
+        and referrer — best effort, like the page views. The first visit of a
+        day removes the names of small networks from the days before."""
+        from datetime import date
+
+        from kern.ip_networks import KINDS
+        from kern.traffic import BROWSERS
+        if kind not in KINDS or browser not in BROWSERS:
+            return
+        today = date.today().isoformat()
+        try:
+            with self._conn:
+                if not self._conn.execute(
+                        "SELECT 1 FROM visit_networks WHERE day = ? LIMIT 1", (today,)).fetchone():
+                    self._forget_small_networks(today)
+                self._conn.execute(
+                    "INSERT INTO visit_networks (day, network, kind, browser, count) VALUES (?, ?, ?, ?, 1) "
+                    "ON CONFLICT(day, network, kind, browser) DO UPDATE SET count = count + 1",
+                    (today, network[:100], kind, browser))
+        except Exception:  # noqa: BLE001 — counting must never break a request
+            pass
+
+    def _forget_small_networks(self, before: str) -> None:
+        """Move the counts of small networks to the nameless row of their day."""
+        small = self._conn.execute(
+            "SELECT day, network FROM visit_networks WHERE day < ? AND network != '' "
+            "GROUP BY day, network HAVING SUM(count) < ?", (before, self.NETWORK_MIN_VISITS)).fetchall()
+        for day, network in small:
+            self._conn.execute(
+                "INSERT INTO visit_networks (day, network, kind, browser, count) "
+                "SELECT day, '', kind, browser, count FROM visit_networks WHERE day = ? AND network = ? "
+                "ON CONFLICT(day, network, kind, browser) DO UPDATE SET count = count + excluded.count",
+                (day, network))
+            self._conn.execute("DELETE FROM visit_networks WHERE day = ? AND network = ?", (day, network))
+
+    def visit_network_stats(self, since: str) -> dict:
+        """Networks and browsers of visits without account and referrer since
+        ``since``. Named are only operators with ``NETWORK_MIN_VISITS`` visits
+        on a day; the rest is one row per kind."""
+        from kern.ip_networks import KINDS, display
+        from kern.traffic import BROWSERS
+        per_day: dict[tuple[str, str], int] = {}
+        rows = self._conn.execute(
+            "SELECT day, network, kind, browser, count FROM visit_networks WHERE day >= ?", (since,)).fetchall()
+        for r in rows:
+            per_day[r["day"], r["network"]] = per_day.get((r["day"], r["network"]), 0) + r["count"]
+        networks: dict[tuple[str, str], dict[str, int]] = {}
+        for r in rows:
+            named = r["network"] and per_day[r["day"], r["network"]] >= self.NETWORK_MIN_VISITS
+            browsers = networks.setdefault((r["network"] if named else "", r["kind"]), {})
+            browsers[r["browser"]] = browsers.get(r["browser"], 0) + r["count"]
+        result = [{
+            "network": display(name) or None, "kind": kind, "kind_label": KINDS.get(kind, kind), "n": sum(b.values()),
+            "browsers": [{"label": BROWSERS.get(k, k), "n": n}
+                         for k, n in sorted(b.items(), key=lambda x: -x[1])],
+        } for (name, kind), b in networks.items()]
+        result.sort(key=lambda x: -x["n"])
+        return {
+            "since": min((r["day"] for r in rows), default=None),
+            "visits": sum(x["n"] for x in result),
+            "min_visits": self.NETWORK_MIN_VISITS,
+            "networks": result[:15],
+        }
+
+    def _single_page_direct(self, since: str, until: str = "9999") -> dict[str, int]:
+        """Per day: visits without account and referrer that opened exactly
+        one page. Programs look like this, and so does a person with a
+        bookmark; the admin panel keeps them out of its main figures and shows
+        them next to those (Tim's decision, 23.12.2026). Each is exactly one
+        page view. Days before the first counted one (19.12.2026) are missing.
+        """
+        return {r["day"]: max(0, r["visits"] - r["continued"]) for r in self._conn.execute(
+            "SELECT day, visits, continued FROM visit_depth "
+            "WHERE entry = 'direct' AND logged_in = 0 AND day BETWEEN ? AND ?", (since, until))}
+
     def count_topic_page(self, topic: str, source: str, curated: bool = False,
                          step: str = "views") -> None:
         """Count one view of a topic page without an account (``views``), or
@@ -6072,6 +6170,12 @@ class Store:
                    for r in self._conn.execute(
                        "SELECT source, SUM(count) n FROM visit_sources WHERE day >= ? "
                        "GROUP BY source ORDER BY n DESC", (since,)).fetchall()]
+        # One page without a referrer: shown on its own, not as a source.
+        auto = sum(self._single_page_direct(since).values())
+        for s in sources:
+            if s["source"] == "direct":
+                s["n"] = max(0, s["n"] - auto)
+        sources = sorted((s for s in sources if s["n"]), key=lambda s: -s["n"])
         pages_by_bot: dict[str, list[dict]] = {}
         for r in self._conn.execute(
                 "SELECT bot, page, SUM(count) n FROM bot_hits WHERE day >= ? "
@@ -6098,6 +6202,8 @@ class Store:
         return {
             "days": days,
             "visits": sum(s["n"] for s in sources),
+            "single_page_direct": auto,
+            "networks": self.visit_network_stats(since),
             "sources": sources,
             "bot_requests": sum(b["n"] for b in bots),
             "bots": bots,
@@ -6223,7 +6329,11 @@ class Store:
         """
         from datetime import date
         seit = (date.today() - timedelta(days=max(1, tage) - 1)).isoformat()
-        verlauf = [{"day": r["day"], "n": r["n"], "sessions": r["s"]}
+        # Each of these visits is one page view on the web, without an account.
+        automatic = self._single_page_direct(seit)
+        auto = sum(automatic.values())
+        verlauf = [{"day": r["day"], "n": max(0, r["n"] - automatic.get(r["day"], 0)),
+                    "sessions": max(0, r["s"] - automatic.get(r["day"], 0))}
                    for r in self._conn.execute(
                        "SELECT day, SUM(count) n, SUM(sessions) s FROM page_views "
                        "WHERE day >= ? GROUP BY day ORDER BY day", (seit,)).fetchall()]
@@ -6232,7 +6342,7 @@ class Store:
                       "SELECT route, SUM(count) n, SUM(sessions) s FROM page_views "
                       "WHERE day >= ? GROUP BY route ORDER BY n DESC LIMIT 12",
                       (seit,)).fetchall()]
-        clients = [{"client": r["client"], "n": r["n"]} for r in self._conn.execute(
+        clients = [{"client": r["client"], "n": max(0, r["n"] - (auto if r["client"] == "web" else 0))} for r in self._conn.execute(
             "SELECT client, SUM(count) n FROM page_views WHERE day >= ? "
             "GROUP BY client ORDER BY n DESC", (seit,)).fetchall()]
         summe = self._conn.execute(
@@ -6244,13 +6354,15 @@ class Store:
         davor = self._conn.execute(
             "SELECT COALESCE(SUM(count), 0) n, COALESCE(SUM(sessions), 0) s "
             "FROM page_views WHERE day >= ? AND day < ?", (vor_seit, seit)).fetchone()
+        auto_davor = sum(n for day, n in self._single_page_direct(vor_seit, seit).items() if day < seit)
         return {
             "days": tage,
-            "total": summe["n"],
-            "sessions": summe["s"],
-            "anonymous": summe["anon"],
-            "previous_total": davor["n"],
-            "previous_sessions": davor["s"],
+            "total": max(0, summe["n"] - auto),
+            "sessions": max(0, summe["s"] - auto),
+            "anonymous": max(0, summe["anon"] - auto),
+            "single_page_direct": auto,
+            "previous_total": max(0, davor["n"] - auto_davor),
+            "previous_sessions": max(0, davor["s"] - auto_davor),
             "series": verlauf,
             "pages": seiten,
             "clients": clients,

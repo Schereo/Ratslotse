@@ -224,7 +224,9 @@ def seitenaufruf(payload: PageViewIn, request: Request,
     **Was gespeichert wird.** Tag, Seitenmuster aus der Positivliste, Client
     und das Ja/Nein „war jemand angemeldet". Kein Konto, keine Kennung, keine
     Query, kein Referrer, keine IP — ``kern/seitenaufrufe.py`` begründet jedes
-    Feld einzeln, ``tests/test_seitenaufrufe.py`` hält die Liste fest.
+    Feld einzeln, ``tests/test_seitenaufrufe.py`` hält die Liste fest. For
+    visits without account and referrer the network operator and the browser
+    family are counted as sums per day (``visit_networks``).
 
     **Ohne Cookie, ohne Kontoauflösung.** Ob jemand angemeldet war, sagt der
     Client selbst (``logged_in``); der Server schaut dafür in kein Token und
@@ -259,11 +261,19 @@ def seitenaufruf(payload: PageViewIn, request: Request,
                 route)
         # Did the visit go on? The first page counts a visit, the second page
         # of the same tab counts it as continued (``visit_depth``). The admin
-        # overview shows visits of exactly one page with no referrer next to
-        # the guest count — people with a bookmark and unrecognised programs
-        # look alike there, so the number is shown, not removed.
+        # panel shows visits of exactly one page with no referrer next to the
+        # main figures, not in them — people with a bookmark and unrecognised
+        # programs look alike there.
         if payload.entry and payload.first:
             store.count_visit_depth(payload.entry, angemeldet=bool(payload.logged_in))
+            # Without account and referrer also the network and the browser
+            # family — the group programs hide in. The address ends in the
+            # local lookup, the user agent in its family (``visit_networks``).
+            if payload.entry == "direct" and not payload.logged_in:
+                from kern import ip_networks
+                kind, network = ip_networks.lookup(request.client.host if request.client else None)
+                store.count_visit_network(network, kind,
+                                          traffic.classify_browser(request.headers.get("user-agent")))
         elif payload.entry and payload.second:
             store.count_visit_depth(payload.entry, angemeldet=bool(payload.entry_logged_in),
                                     second=True)

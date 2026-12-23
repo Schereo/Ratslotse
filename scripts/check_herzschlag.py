@@ -39,7 +39,8 @@ Adressen keine Mail bekommen (``kern/disposable_email.py``), stand zwei Monate
 still, weil sie nur von Hand nachgezogen wurde — das Konto vom 23.11.2026 kam
 über einen Anbieter herein, den sie upstream längst führte. ``wegwerf_liste()``
 zieht sie deshalb nach, sobald sie eine Woche alt ist, in eine Kopie unter
-``data/``. Das ist der einzige Teil dieses Laufs, der etwas schreibt; er
+``data/``. Ebenso ``network_list()`` die Liste der Netzbetreiber
+(``kern/ip_networks.py``), alle 30 Tage. Nur diese beiden Teile schreiben; das
 gehört trotzdem hierher, weil er dieselbe Frage beantwortet („ist etwas still
 veraltet?") und ohne eigene crontab-Zeile auskommt. Gemeldet wird erst, wenn
 das Nachziehen einen Monat lang nicht gelingt.
@@ -62,7 +63,7 @@ from __future__ import annotations
 import os
 import shutil
 import sys
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 WURZEL = Path(__file__).resolve().parents[1]
@@ -369,6 +370,31 @@ def wegwerf_liste(heute: date | None = None) -> dict:
     return aus
 
 
+def network_list(now: datetime | None = None) -> dict:
+    """Fetch the list of network operators when it is missing or 30 days old
+    (``kern/ip_networks.py``). The switch of ``wegwerf_liste`` holds here too.
+    Never raises; a finding only once the list is twice that old — or missing."""
+    import logging
+
+    from kern import ip_networks
+
+    age = ip_networks.age_days(now or datetime.now())
+    out = {"age_days": age, "refreshed": 0, "befund": None}
+    due = age is None or age >= ip_networks.MAX_AGE_DAYS
+    if not due or os.environ.get("RATSLOTSE_WEGWERF_NACHZIEHEN", "1") == "0":
+        return out
+    try:
+        ranges = ip_networks.refresh()
+    except Exception as exc:  # noqa: BLE001 — a missing list must not stop the heartbeat
+        logging.getLogger(__name__).warning("Network list not refreshed: %s", exc)
+        if age is None or age >= 2 * ip_networks.MAX_AGE_DAYS:
+            out["befund"] = ("<b>Die Liste der Netzbetreiber lässt sich nicht holen</b> "
+                             f"({type(exc).__name__}: {exc}). Im Admin-Panel fehlt solange, aus welchem "
+                             "Netz Besuche ohne Verweis kommen, oder die Angabe ist veraltet.")
+        return out
+    return {**out, "age_days": 0, "refreshed": 1, "ranges": ranges}
+
+
 def wirkung_faellig(store, heute: date | None = None) -> list[str]:
     """Messungen aus ``kern/wirkung.py``, deren Prüfung heute dran ist — mit den
     Zahlen, damit sich aus der Mail entscheiden lässt.
@@ -430,6 +456,7 @@ def main() -> dict:
     pruefung = daten(seit)
     ris_stand = ratsinfo()
     wegwerf = wegwerf_liste()
+    netze = network_list()
     kosten = kosten_gestern()
     schwelle = kostenschwelle()
 
@@ -495,6 +522,8 @@ def main() -> dict:
 
     if wegwerf["befund"]:
         meldungen.append(wegwerf["befund"])
+    if netze["befund"]:
+        meldungen.append(netze["befund"])
 
     if pruefung["befunde"]:
         meldungen.append("Die Datenprüfung hat etwas gefunden:\n"
@@ -517,6 +546,8 @@ def main() -> dict:
             betreff = "Ratslotse – Datenprüfung"
         elif wegwerf["befund"]:
             betreff = "Ratslotse – Wegwerf-Liste veraltet"
+        elif netze["befund"]:
+            betreff = "Ratslotse – Netzliste veraltet"
         elif wirkung_dran and len(wirkung_dran) == len(meldungen):
             betreff = "Ratslotse – Wirkung eines Features prüfen"
         else:
@@ -541,6 +572,8 @@ def main() -> dict:
         "registrierungen_abgewiesen": konten["abgewiesen"],
         "wegwerf_liste_alter_tage": wegwerf["alter_tage"],
         "wegwerf_liste_nachgezogen": wegwerf["nachgezogen"],
+        "network_list_age_days": netze["age_days"],
+        "network_list_refreshed": netze["refreshed"],
         "llm_kosten_gestern_usd": kosten["usd"],
         "pruefer_urteile_gestern": pruefer["model"],
         "pruefer_unknown_gestern": pruefer["unknown"],
