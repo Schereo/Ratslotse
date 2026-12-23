@@ -112,6 +112,8 @@ _ABSTIMMUNG = re.compile(r"abgelehnt|angenommen|beschlossen|beschließt|zugestim
 #: Ein abgelehnter Verweisungsantrag ist keine Verweisung („Der Ausschuss lehnt
 #: den Verweisungsantrag der CDU mehrheitlich ab", 14874 auf Prod).
 _ABGELEHNT = re.compile(r"abgelehnt|ablehn|\blehnt\b.*\bab\b", re.IGNORECASE)
+_ABGESETZT = re.compile(r"\babgesetzt\b", re.IGNORECASE)
+_ZURUECKGEZOGEN = re.compile(r"zurückge(?:zogen|nommen)", re.IGNORECASE)
 
 
 def normalize_outcome(outcome: str | None, raw_result: str | None,
@@ -140,6 +142,10 @@ def normalize_outcome(outcome: str | None, raw_result: str | None,
     if outcome == "accepted" and _VERWIESEN.search(text) and not _ABGELEHNT.search(text):
         # „einstimmig … in den Ausschuss verwiesen": angenommen wurde die
         # Verweisung, nicht der Inhalt.
+        return "postponed"
+    if outcome in ("settled", "no_decision") and _ABGESETZT.search(text) and not _ZURUECKGEZOGEN.search(text):
+        # „- abgesetzt -" ist weder erledigt noch zurückgezogen, der Punkt kommt
+        # wieder. Im Bestand (12/2026) stand es 123-mal so und 57-mal anders.
         return "postponed"
     return outcome
 

@@ -704,10 +704,19 @@ class WortbeitraegeMixin(StoreBasis):
                 "UPDATE council_protocols SET contributions_extracted_at = ? WHERE ksinr = ?",
                 (now, ksinr))
             n = 0
+            # Nennt das Protokoll beim Beitrag keine Fraktion, steht sie in der
+            # Anwesenheitsliste desselben Protokolls. Bis 12/2026 füllte das nur
+            # die Punkt-Seite beim Lesen; Personenseite, Frag den Rat und Quiz
+            # sahen 5.460 Beiträge von Ratsmitgliedern ohne Partei.
+            from council.arguments import faction_from_roster
+            roster = [dict(a) for a in self._conn.execute(
+                "SELECT name, party, role FROM council_attendance WHERE ksinr = ?", (ksinr,))]
             for pos, r in enumerate(rows):
                 text = (r.get("text") or "").strip()
                 if not text:
                     continue
+                if not (r.get("party") or "").strip() and r.get("kind") in (None, "", "speech", "inquiry"):
+                    r = {**r, "party": faction_from_roster(r.get("speaker"), roster)}
                 cur = self._conn.execute(
                     "INSERT INTO council_speeches "
                     "(ksinr, position, kind, top, speaker, party, text, answer, extracted_at) "

@@ -30,6 +30,8 @@ from council.scraper import CouncilScraper
     "Niederschrift über die Sitzung vom 01.06.2026",
     "Protokoll mit Anlagen",                         # AAA 31.03.2014: das Protokoll selbst
     "BEGH 02 15 Protokoll öffentl. Teil",
+    "Protkoll öffentlicher Teil",                    # Rat 27.04.2015 — Tippfehler der Stadt
+    "Protokol 05/16 öffentlicher Teil",              # Rat 22.08.2016
 ])
 def test_oeffentliches_protokoll_wird_erkannt(label):
     assert is_public_protocol_label(label)
@@ -50,6 +52,7 @@ def test_oeffentliches_protokoll_wird_erkannt(label):
     "Protokollanlage 1 IBIS-Präsentation 2014",
     "Protokoll 04/16 Anlage 1",
     "IntA 1-17 Protokoll Anlagen",
+    "zu TOP 3 Protokoll 15/15 vom 21.12.15",         # das Protokoll einer ANDEREN Sitzung
 ])
 def test_fremde_beschriftungen_bleiben_draussen(label):
     assert not is_public_protocol_label(label)

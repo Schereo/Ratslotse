@@ -36,7 +36,7 @@ JOBS: list[dict] = [
     {
         "key": "check_protocols",
         "label": "Protokolle & Beschlüsse",
-        "description": "Neue Protokolle, Beschluss-Klassifikation, Vorlagen-Volltexte, „Einfach erklärt“ und Scores.",
+        "description": "Neue Protokolle, die am längsten nicht gelesenen Sitzungen noch einmal, Beschluss-Klassifikation, Vorlagen-Volltexte, „Einfach erklärt“ und Scores.",
         "schedule": "täglich 9 Uhr",
         "max_age_h": 30,
     },

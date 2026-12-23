@@ -345,6 +345,16 @@ def test_fund_aus_dem_titel_bleibt_immer():
 
 # ------------------------------------------------------ 4) Nebenbefunde ---
 
+def test_gefuehrte_schreibvarianten_fallen_zusammen():
+    """Der geführte Name überlebt, auch wenn die Variante öfter vorkommt; die
+    Hausnummer bleibt ein eigener Ort."""
+    assert locations.variant_key("Alexanderstr. 300") == locations.variant_key("Alexanderstraße 300")
+    assert locations.variant_key("Koopmannsweg") == locations.variant_key("Koopmannweg")
+    assert locations.canonical_location_name("Koopmannsweg") == "Koopmannweg"
+    zeilen = locations.merge_candidates([{"name": "Koopmannsweg", "confidence": .9}, {"name": "Berlin", "confidence": .9}])
+    assert [z["slug"] for z in zeilen] == ["koopmannweg"]
+
+
 def test_wohnanschrift_wird_nicht_zum_ort():
     """Ein Personalbeschluss wurde nach der Privatadresse eines Mitglieds
     verortet. Doppelt falsch — sachlich und weil eine Wohnanschrift nichts in
@@ -361,8 +371,11 @@ def test_wohnanschrift_wird_nicht_zum_ort():
     ("Gemeindestraße", True), ("Entlastungsstraße", True), ("Radweg", True),
     ("Kunstrasenplatz", True), ("Monitoring", True),
     ("Entlastungsstraße Fliegerhorst", False), ("Nadorster Straße", False),
-    # Die gibt es in Oldenburg wirklich — sie dürfen nicht mitgesperrt werden.
-    ("Hauptstraße", False), ("Ringstraße", False),
+    # Die gibt es in Oldenburg wirklich — sie darf nicht mitgesperrt werden.
+    ("Hauptstraße", False),
+    # Von Hand geführt (oldenburg_location_names.json): „Ringstraße" meint in
+    # allen 13 Fundstellen eine ringförmige Straße, im Verzeichnis steht keine.
+    ("Ringstraße", True), ("Nebenweg", True), ("Car-Sharing", True), ("Kohleausstieg", True),
 ])
 def test_gattungsbegriffe_sind_keine_orte(name, generisch):
     assert locations._generic_street(name) is generisch

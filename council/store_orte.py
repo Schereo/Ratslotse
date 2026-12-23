@@ -539,6 +539,22 @@ class OrteMixin(StoreBasis):
                          AND m.lat IS NOT NULL AND m.lon IS NOT NULL)""", (now,))
         return cur.rowcount
 
+    def drop_no_places(self) -> int:
+        """Einträge entfernen, die kein Ort sind (``locations.is_no_place``):
+        „Nebenweg", „Car-Sharing", „Berlin". Beim Einlesen entstehen sie nicht
+        mehr; das hier räumt weg, was vor einer Ergänzung der Liste entstand."""
+        from council.locations import is_no_place
+
+        weg = [(r["slug"],) for r in self._conn.execute("SELECT slug, name FROM council_locations")
+               if is_no_place(r["name"])]
+        with self._conn:
+            for tabelle, spalte in (("council_decision_locations", "location_slug"),
+                                    ("council_place_reviews", "location_slug"),
+                                    ("council_location_districts", "location_slug"),
+                                    ("council_locations", "slug")):
+                self._conn.executemany(f"DELETE FROM {tabelle} WHERE {spalte} = ?", weg)
+        return len(weg)
+
     def merge_location_variants(self) -> int:
         """Schreibvarianten desselben Ortes zu einem Eintrag zusammenführen.
 
@@ -549,7 +565,8 @@ class OrteMixin(StoreBasis):
         Vorschlagsliste. Am Prod-Bestand (01.09.2026): 66 Gruppen mit 132
         Einträgen.
 
-        **Welche Schreibweise überlebt**, entscheidet in dieser Reihenfolge:
+        **Welche Schreibweise überlebt**, entscheidet in dieser Reihenfolge: der
+        geführte Name aus ``oldenburg_location_names.json``, wenn es einen gibt;
         die meisten Beschluss-Verweise (so schreibt es die Ratsverwaltung
         überwiegend); dann keine einzelnen Buchstaben-Fragmente (die stammen
         aus der PDF-Extraktion — „Kasin o- platz"); dann die meisten
@@ -560,7 +577,7 @@ class OrteMixin(StoreBasis):
         straße" (stand auf Eversten) neben „Kennedystraße" (Bloherfelde) —
         nach dem Zusammenführen gibt es nur noch eine Antwort.
         """
-        from council.locations import variant_key
+        from council.locations import canonical_location_name, variant_key
 
         gruppen: dict[str, list] = {}
         for row in self._conn.execute(
@@ -576,7 +593,9 @@ class OrteMixin(StoreBasis):
         def rang(zeile):
             name = zeile["name"] or ""
             fragmente = sum(1 for w in re.findall(r"[^\W\d_]+", name) if len(w) == 1)
-            return (-zaehler.get(zeile["slug"], 0), fragmente,
+            # Eine von Hand geführte Variante überlebt nie, auch wenn die
+            # Verwaltung sie öfter schreibt.
+            return (canonical_location_name(name) != name, -zaehler.get(zeile["slug"], 0), fragmente,
                     -sum(c.isalpha() for c in name), name)
 
         now = datetime.now(UTC).isoformat(timespec="seconds")
