@@ -1186,7 +1186,9 @@ iOS-Schrift.
   - **Keine Rangfolge von Menschen**: keine Zahl der Wortbeiträge, keine
     Anwesenheit.
   - **Karte am Schild**: Die Maus sieht sie beim Zeigen und geht mit dem Klick
-    zur Seite, der Finger öffnet sie zuerst und findet den Weg darin.
+    zur Seite, der Finger öffnet sie zuerst und findet den Weg darin. Sie
+    wächst aus ihrem Schild (`gb-heraus`, `transform-origin` am Schild) und
+    fliegt nie über die Seite, auch nicht vom Nachbarn herüber.
   - **Zitate** aus Protokollen sind kursiv und ohne Anführungszeichen, sie sind
     Zusammenfassungen. Oben steht je Partei höchstens eine Stimme, sonst kommt
     bei einem Streitthema nur eine Seite zu Wort.
