@@ -15,7 +15,7 @@ import { MeineNotiz } from "@/components/notiz/meine-notiz";
 import { useFeature } from "@/lib/features";
 import { OutcomeDot, OUTCOME_META, voteLabel, VoteBar, isUnanimous, voteRecorded, FieldBadge, PartyBadge, DecisionLinkCard, ImportanceMeter, formatEuro, normalizeParty, PartyAttendanceBadge } from "@/components/decision-ui";
 import { decisionHref, fragenHref, themaHref, sitzungHref } from "@/lib/routes";
-import { FragDenRatChat } from "@/components/frag-den-rat-chat";
+import { FragTafel } from "@/components/frag-den-rat-chat";
 import { ThemenakteVerweis } from "@/components/themenakte";
 import { apiUrl, istNichtGefunden } from "@/lib/api";
 import { shortCommittee } from "@/lib/committees";
@@ -1141,18 +1141,11 @@ function FragZumBeschluss({ d, hatVorlage }: { d: CouncilDecision; hatVorlage: b
   ].filter((x): x is string => !!x);
   const vorschlaege = useVorschlagsfragen(`/council/page-questions?decision_id=${d.id}`, rueckfall, 3);
   return (
-    <section aria-labelledby="frag-zum-beschluss" className="mt-6 rounded-2xl border border-border bg-card shadow-sm">
-      <div className="border-b border-border p-4">
-        <h2 id="frag-zum-beschluss" className="font-display text-base font-semibold text-foreground">
-          Frag den Rat
-          <KiStern className="ml-1" text="Automatische Antwort aus dem Ratsarchiv. Kann unvollständig sein — Quellen prüfen." />
-        </h2>
-        <p className="text-sm text-muted-foreground">zu diesem Beschluss</p>
-      </div>
-      <FragDenRatChat seite={{ route: "/council/decision", refs: { decision_id: d.id } }}
-        vorschlaege={vorschlaege} platzhalter="Deine Frage zu diesem Beschluss …"
-        fallbackHref={(q) => `${fragenHref({ q })}&chip=1`} />
-    </section>
+    <FragTafel id="frag-zum-beschluss" className="mt-6" zu="zu diesem Beschluss"
+      hinweis="Automatische Antwort aus dem Ratsarchiv. Kann unvollständig sein — Quellen prüfen."
+      seite={{ route: "/council/decision", refs: { decision_id: d.id } }}
+      vorschlaege={vorschlaege} platzhalter="Deine Frage zu diesem Beschluss …"
+      fallbackHref={(q) => `${fragenHref({ q })}&chip=1`} />
   );
 }
 

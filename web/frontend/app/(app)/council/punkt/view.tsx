@@ -147,6 +147,7 @@ function PunktView({ p }: { p: Punkt }) {
   const hasOverview = Boolean(kurz) || Boolean(p.budget_context?.blocks.length) || Boolean(p.program_stances?.parties.length)
     || similar.length > 0 || (ausDenUnterlagen && Boolean(p.template_fields || p.dossier))
     || (mitAntraegen && Boolean(p.amendments?.length));
+  const { user } = useAuth();
   const tabs: Reiter<Tab>[] = [
     hasOverview ? { id: "overview" as const, label: "Überblick" } : null,
     args?.show_arguments ? { id: "arguments" as const, label: "Argumente", count: args.pro_count + args.contra_count } : null,
@@ -242,7 +243,7 @@ function PunktView({ p }: { p: Punkt }) {
           )}
       </header>
 
-      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-6 [overflow-wrap:anywhere] breit:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-6 [overflow-wrap:anywhere] breit:grid-cols-[minmax(0,1fr)_clamp(360px,33%,400px)]">
         {/* Im Notiz-Reiter bleibt die Notiz beim Scrollen neben einem langen
             Chat stehen (`sticky`) — das geht nur, wenn ihre Spalte so hoch ist
             wie die Seitenspalte. In den anderen Reitern nicht: Dort risse das
@@ -339,8 +340,14 @@ function PunktView({ p }: { p: Punkt }) {
           </nav>
         </div>
 
-        <aside className="flex flex-col gap-4" aria-label="Zu diesem Punkt">
-          <FragDenRat p={p} />
+        {/* On a phone „Frag den Rat“ follows the title — below the content it
+            started 3,000 px down (Tim, 23.12.2026) — and the rest of the
+            column stays below. Beside the content the column stays in view
+            while one reads the documents. */}
+        <aside className={cn("contents breit:sticky breit:top-[calc(env(safe-area-inset-top)+4.75rem)] breit:flex breit:flex-col breit:gap-4",
+          // Guests keep the bar at the top, with an account it is the sidebar.
+          user && "desk:top-6")} aria-label="Zu diesem Punkt">
+          <FragDenRat p={p} className="order-first breit:order-none" />
           <div className="empty:hidden" onClickCapture={gezaehlt}><WieEsWeitergeht p={p} now={now} /></div>
           <WoDasIst orte={p.surroundings?.places ?? []} />
         </aside>

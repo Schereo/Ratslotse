@@ -2552,6 +2552,30 @@ class SitzungenMixin(StoreBasis):
                 "committee": r["committee"], "session_date": r["session_date"],
                 "decision_id": d["id"] if d else None}
 
+    def public_item_number(self, ksinr: int | None, item_number: str | None) -> str | None:
+        """The number of an item as the agenda writes it ("Ö 6.1") for the one
+        a decision carries ("6.1", joint votes "10.2/10.3" — the first counts).
+        ``None`` if the agenda does not have it or it was in closed session."""
+        bare = re.sub(r"^\D+", "", (item_number or "").split("/")[0]).strip()
+        if not ksinr or not bare:
+            return None
+        for r in self._conn.execute(
+                "SELECT item_number FROM council_agenda_items WHERE ksinr = ? AND is_public = 1", (int(ksinr),)):
+            if re.sub(r"^\D+", "", r["item_number"]).strip() == bare:
+                return str(r["item_number"])
+        return None
+
+    def preliminary_result(self, ksinr: int, item_number: str) -> dict | None:
+        """The result of an item before the minutes are there: from the
+        recording, else from what was changed during the session. The rule of
+        the session page (lib/ergebnisse.ts)."""
+        from council import live_agenda, videos  # noqa: PLC0415
+
+        results = self.get_video_results(ksinr)
+        results += live_agenda.als_videoergebnisse(self.live_agenda_changes(ksinr), results)
+        wanted = videos.strip_prefix(item_number)
+        return next((v for v in results if videos.strip_prefix(v["item_number"]) == wanted), None)
+
     def _vorlagen_wege(self, vorlagen: list[str | None]) -> dict[str, list[dict]]:
         """Je Vorlage alle Tagesordnungs-Stationen, älteste zuerst, mit dem
         Ergebnis der Station: aus dem Protokoll, sonst aus dem Zusatz, den das
