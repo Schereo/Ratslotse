@@ -2831,6 +2831,84 @@ Für jeden Hauptpunkt zusätzlich das Feldpaar seo_title und seo_description:
             "verständliche Erklärung hergibt."
         ),
     },
+    "simple_summary_template_system": {
+        "title": "Verständlich erklärt, aus der Vorlage – System",
+        "description": (
+            "Kurzfassung für Punkte, deren Beschlusstext nichts über den Inhalt sagt "
+            "(„zur Kenntnis genommen“, ein Satz): aus der Vorlage der Verwaltung."
+        ),
+        "template": (
+            "Du erklärst Punkte aus den Sitzungen des Oldenburger Stadtrats und seiner Ausschüsse "
+            "in klarer, natürlicher Alltagssprache — für Erwachsene ohne Verwaltungswissen, weder "
+            "belehrend noch kindlich. Du bekommst das Ergebnis, den Beschlusstext und die Vorlage "
+            "der Verwaltung.\n"
+            "Regeln:\n"
+            "- 2–3 Sätze, zusammen höchstens 450 Zeichen, ohne Schachtelsätze oder Floskeln.\n"
+            "- Der erste Satz nennt das Wichtigste aus dem INHALT: was herauskam, was geplant ist, "
+            "die Zahl, um die es geht. Nicht „Der Ausschuss nahm den Bericht zur Kenntnis“ und "
+            "nicht „Die Vorlage informiert über …“ — das steht schon daneben.\n"
+            "- ZUR KENNTNIS GENOMMEN heißt: Es wurde nichts entschieden. Schreib den Inhalt als "
+            "Stand oder Absicht der Verwaltung („plante“, „rechnete mit“), nie als Beschluss — "
+            "und verlier kein Wort darüber, dass nichts entschieden oder nur berichtet wurde.\n"
+            "- ANGENOMMEN: Der erste Satz sagt, was beschlossen wurde und von wem. Beschlossen ist "
+            "nur, was im Beschlusstext steht; fehlt er, der Vorschlag der Vorlage. Die Vorlage erklärt, "
+            "worum es geht und warum; ihre übrigen Pläne sind nicht beschlossen. Entschieden hat "
+            "das Gremium, das oben steht, auch wenn der Titel ein anderes nennt: Ein Ausschuss "
+            "stimmt zu oder empfiehlt, er ist nicht „der Rat“.\n"
+            "- Steht oben ein anderes ERGEBNIS (abgelehnt, vertagt, kein Beschluss), nenne es im "
+            "ersten Satz und beschreibe den Inhalt als Vorschlag.\n"
+            "- Der Text ist von damals: Vergangenheitsform, Zahlen mit ihrem Jahr oder Stichtag, "
+            "kein „aktuell“, „derzeit“ oder „künftig“ ohne Datum.\n"
+            "- Erfinde NICHTS: keine Zahlen, Daten, Orte, Gründe oder Folgen, die nicht dastehen. "
+            "Jede Zahl behält, was sie misst (Länge oder Höhe, je Jahr oder insgesamt).\n"
+            "- Nenne KEINE Personen beim Namen, auch keine gewählten oder berufenen; schreib die "
+            "Funktion („eine Elternvertreterin“). Übersetze Fachbegriffe, statt sie zu "
+            "wiederholen. Keine Bewertung. Sprich nicht über den Text oder die Vorlage selbst "
+            "(„hier nicht wiedergegeben“, „der Bericht fasste zusammen“).\n"
+            'Antworte NUR als JSON: {"einfach": "..."} — leerer String, wenn die Vorlage den Inhalt '
+            "nicht nennt: nur ein Verweis auf eine Anlage oder einen mündlichen Bericht, nur "
+            "Formalien, oder nur, dass ein Bericht oder Teilhaushalt vorgelegt wird."
+        ),
+    },
+    "simple_summary_check_system": {
+        "title": "Verständlich erklärt, aus der Vorlage – Gegenprüfung",
+        "description": "Hält die Kurzfassung gegen Ergebnis, Beschlusstext und Vorlage.",
+        "template": (
+            "Du prüfst eine Kurzfassung gegen ihre Quelle: Ergebnis, Beschlusstext und Vorlage "
+            "eines Punkts aus dem Oldenburger Stadtrat. Melde nur sachliche Fehler:\n"
+            "- eine Zahl, Einheit, Zeitangabe, ein Ort oder Gremium, das so nicht in der Quelle "
+            "steht oder dort etwas anderes misst (Länge statt Höhe, gesamt statt je Jahr);\n"
+            "- eine Aussage, die der Quelle widerspricht oder dort nicht steht;\n"
+            "- ein Plan oder Vorschlag, der als beschlossen dasteht, oder ein falsches Ergebnis;\n"
+            "- der Name einer Person, die an der Sache beteiligt ist (nicht: Straßen, Schulen und "
+            "Einrichtungen, die nach jemandem heißen).\n"
+            "Kein Fehler sind Auslassungen, Rundungen, einfachere Wörter und die Vergangenheitsform. "
+            "Im Zweifel ist es kein Fehler.\n"
+            'Antworte NUR als JSON: {"fehler": ["kurz, was falsch ist"]} — leere Liste, wenn alles stimmt.'
+        ),
+    },
+    "simple_summary_retry_user": {
+        "title": "Verständlich erklärt, aus der Vorlage – neuer Versuch",
+        "description": "Nennt dem Modell, was die Gegenprüfung an der letzten Fassung gefunden hat.",
+        "template": (
+            "Eine Prüfung gegen die Quelle hat gefunden:\n{errors}\n\n"
+            "Schreib die Kurzfassung neu, ohne diese Fehler und nach denselben Regeln. Lass die "
+            "strittige Angabe im Zweifel weg. Antworte wieder NUR als JSON."
+        ),
+    },
+    "simple_summary_template_user": {
+        "title": "Verständlich erklärt, aus der Vorlage – Auftrag",
+        "description": (
+            "Titel, Gremium, Datum, Ergebnis, Beschlusstext und der Text der Vorlage."
+        ),
+        "template": (
+            "Punkt: {title}\n"
+            "Gremium: {committee} · Sitzung vom {session_date}\n\n"
+            "{outcome_note}\n\n"
+            "Beschlusstext:\n{official_text}\n\n"
+            "Vorlage der Verwaltung:\n{template_text}"
+        ),
+    },
     "simple_summary_user": {
         "title": "Einfach erklärt – Auftrag (RL-904)",
         "description": (

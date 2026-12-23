@@ -979,7 +979,8 @@ Alle Variablen sind optional. Ohne Angabe gilt der Standardwert aus dem Code.
 | `COUNCIL_TOPIC_MODEL` | Themen-Klassifikation | `deepseek/deepseek-v4-pro` |
 | `COUNCIL_GOAL_MODEL` | Bewertung gegen die Stadtziele | `deepseek/deepseek-v4-pro` |
 | `COUNCIL_ENTITY_MODEL` | Entitäten-NER und -Beschreibungen | `deepseek/deepseek-v4-pro` |
-| `COUNCIL_SIMPLE_MODEL` | „Einfach erklärt"-Kurzfassungen | `deepseek/deepseek-v4-pro` |
+| `COUNCIL_SIMPLE_MODEL` | „Einfach erklärt"-Kurzfassungen aus dem Beschlusstext | `deepseek/deepseek-v4-pro` |
+| `COUNCIL_SIMPLE_TEMPLATE_MODEL` | „Einfach erklärt"-Kurzfassungen aus der Vorlage, samt Gegenprüfung | `openai/gpt-6-luna` |
 | `COUNCIL_INTEREST_MODEL` | Gesprächswert-Score | `deepseek/deepseek-v4-pro` |
 | `COUNCIL_IMPACT_MODEL` | Tragweite-Score | `openai/gpt-6-luna` (Flex-Tarif) |
 | `COUNCIL_FUNDSTUECK_MODEL` | Story zum „Fundstück des Tages" | `deepseek/deepseek-v4-pro` |

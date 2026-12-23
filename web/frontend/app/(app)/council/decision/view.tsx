@@ -153,7 +153,7 @@ function SimpleSummaryHero({ text }: { text: string }) {
         <p className="text-lese text-foreground"><Erklaert text={text} /></p>
       </ErklaerBereich>
       <p className="mt-2.5 text-hinweis text-muted-foreground">
-        Automatische Kurzfassung — verbindlich ist das Sitzungsprotokoll.
+        Automatische Kurzfassung — verbindlich sind Vorlage und Protokoll.
       </p>
     </div>
   );

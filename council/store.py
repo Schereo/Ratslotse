@@ -648,8 +648,9 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
             d["applicants_named"] = applicants_named(d["factions"], d.get("title"))
         if d.get("official_text_exact") is not None:
             d["official_text_exact"] = bool(d["official_text_exact"])
+        if d.get("simple_summary") == "":  # „nothing to tell“ (council.simple_summary)
+            d["simple_summary"] = None
         return d
-
 
     def decision_ids_for_party(self, party: str) -> list[int]:
         """IDs of main decisions whose Antragsteller includes ``party`` —
@@ -871,17 +872,18 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         _w, _p, n, _corrected = resolve_search_where(self._conn, where_for, query)
         return n
 
-
     def decisions_needing_simple_summary(self, limit: int | None = None) -> list[dict]:
-        """Beschlüsse ohne „einfach erklärt"-Kurzfassung (RL-904): nur echte
-        Beschlüsse mit substanziellem Beschlusstext, neueste zuerst — so holt
-        ein limitierter Backfill die relevantesten zuerst nach."""
+        """Decisions without a short version that have something to tell, the
+        newest first: a wording of substance, or a template that carries the
+        content („zur Kenntnis genommen" says nothing about the report)."""
         sql = """SELECT d.id, d.title, d.official_text, d.summary, d.outcome, d.raw_result,
-                        cs.committee, cs.session_date
+                        cs.committee, cs.session_date, t.raw_text AS template_text
                  FROM council_decisions d
                  JOIN council_sessions cs ON cs.ksinr = d.ksinr
+                 LEFT JOIN council_templates t ON t.kvonr = d.kvonr AND t.kind NOT LIKE 'Personal%'
                  WHERE d.kind = 'decision' AND d.simple_summary IS NULL
-                   AND d.official_text IS NOT NULL AND length(d.official_text) >= 200
+                   AND (length(d.official_text) >= 200 OR length(t.raw_text) >= 1200)
+                   AND d.title NOT LIKE 'Beratung von nichtöffentlichen%'
                  ORDER BY cs.session_date DESC, d.id"""
         args: tuple = ()
         if limit is not None:
