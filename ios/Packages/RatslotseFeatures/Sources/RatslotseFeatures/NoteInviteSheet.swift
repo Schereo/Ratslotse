@@ -261,10 +261,11 @@ struct NoteInviteSheet: View {
             // Open again (started over on another device), or handed over
             // while the notes are locked here: the lock and the button.
             if info.accepted && info.grant == nil { continue }
+            // Before the phase changes: that ends this task, and with it a
+            // request still on its way.
+            let k = info.accepted ? await keyVersion() : nil
             phase = .ready
-            if info.accepted, let k = await keyVersion(), let dk = model.notesKey(version: k) {
-                beitreten(dk: dk, keyVersion: k)
-            }
+            if let k, let dk = model.notesKey(version: k) { beitreten(dk: dk, keyVersion: k) }
             return
         }
     }

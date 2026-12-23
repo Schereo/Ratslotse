@@ -131,20 +131,37 @@ public final class AppModel {
         if notesKey != nil, let mine = notesKeyVersion, mine < version { dropNotesKey() }
     }
 
+    /// The wrapped keys the server last sent — for unlocking without a network.
+    @ObservationIgnored var knownNoteKeys: NoteKeysState?
+
     /// The same, but a key stored without a number (before 23.12.2026) first
-    /// proves itself on a note: it may be the only way in left on this device.
+    /// proves itself on what is sealed with it: it may be the only way in left
+    /// on this device. Without an answer from the server it stays.
     func settleNotesKey(current version: Int) async {
         if let dk = notesKey, notesKeyVersion == 0 {
             let owner = user?.id
             guard let list: NoteList = try? await api.get("/api/notes") else { return }
-            let fits = list.notes.contains { n in
+            var fits = list.notes.contains { n in
                 n.keyVersion == version && NotesCrypto.decrypt(
                     iv: n.iv, ciphertext: n.ciphertext, dk: dk,
                     aad: NotesCrypto.aad(targetKind: n.targetKind, targetKey: n.targetKey, kind: n.kind)) != nil
             }
+            // Only shared notes: their keys are wrapped with it.
+            if !fits, feature("notizen-teilen") {
+                guard let shared: SharedNoteKeys = try? await api.get("/api/shared-notes") else { return }
+                fits = shared.notes.contains {
+                    $0.key_version == version && NotesCrypto.decrypt(
+                        iv: $0.key_iv, ciphertext: $0.key_ct, dk: dk, aad: NotesCrypto.sharedKeyAAD) != nil
+                }
+            }
             if fits { setNotesKey(dk, version: version, owner: owner); return }
         }
         dropOutdatedNotesKey(current: version)
+    }
+
+    private struct SharedNoteKeys: Decodable, Sendable {
+        struct Note: Decodable, Sendable { let key_iv, key_ct: String; let key_version: Int }
+        let notes: [Note]
     }
 
     /// Drafts of notes per account and target. In memory only; what is saved
@@ -162,8 +179,8 @@ public final class AppModel {
 
     /// Signing out and „Neu anfangen": this account's, in memory and on the
     /// device. Another account's stay for when it signs in again.
-    private func forgetNoteDrafts() {
-        guard let owner = user?.id else { return }
+    private func forgetNoteDrafts(owner: Int?) {
+        guard let owner else { return }
         noteDrafts = noteDrafts.filter { !$0.key.hasPrefix("\(owner)|") }
         NotePending.clear(owner: owner, in: defaults)
     }
@@ -238,12 +255,13 @@ public final class AppModel {
 
     /// Vergessen, auch auf dem Gerät — nach „Neu anfangen".
     public func forgetNotesKey() {
-        forgetNoteDrafts()
+        forgetNoteDrafts(owner: angemeldetesKonto?.id)
         dropNotesKey()
     }
 
     private func dropNotesKey() {
         notesKey = nil
+        knownNoteKeys = nil
         notesKeyVersion = nil
         notesOnDevice = false
         if let owner = user?.id { noteVault.delete(owner: owner) }
@@ -773,7 +791,11 @@ public final class AppModel {
         try await accept(user: user)
     }
 
-    public func logout() async {
+    /// `owner`: whose drafts go, if the account may be gone already (deleted).
+    public func logout(owner: Int? = nil) async {
+        // Now: a 401 to one of the calls below ends the session on the way
+        // (`sessionExpired`), and with it the answer to whose drafts these are.
+        let owner = owner ?? angemeldetesKonto?.id
         if let token = pendingPushToken {
             struct Body: Codable, Sendable { let token: String }
             try? await api.sendVoid("/api/push/unregister", body: Body(token: token))
@@ -792,7 +814,7 @@ public final class AppModel {
         pendingPushToken = nil
         // Not when the server ends the session: signed in again, the person
         // finds what had not been saved.
-        forgetNoteDrafts()
+        forgetNoteDrafts(owner: owner)
         forgetLocalAccount()
     }
 
@@ -828,6 +850,7 @@ public final class AppModel {
         LocalAccountData.clear(defaults)
         // Der Notiz-Schlüssel gehört dem Konto, nicht dem Gerät.
         notesKey = nil
+        knownNoteKeys = nil
         notesKeyVersion = nil
         noteVault.delete()
         try? FileManager.default.removeItem(at: Self.notesExportFile)

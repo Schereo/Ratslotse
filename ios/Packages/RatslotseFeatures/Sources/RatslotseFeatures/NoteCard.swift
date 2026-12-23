@@ -135,7 +135,13 @@ struct NotesLockGate<Content: View>: View {
     var body: some View {
         Group {
             if let fehler {
-                Text(fehler).font(RatsFont.body(14)).foregroundStyle(RatsColor.secondary)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(fehler).font(RatsFont.body(14)).foregroundStyle(RatsColor.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button("Nochmal versuchen") { Task { await laden() } }
+                        .font(RatsFont.body(14, weight: .medium)).foregroundStyle(RatsColor.primary)
+                        .frame(minHeight: 44)
+                }
             } else if let keys {
                 if let k = keys.keys, keys.configured {
                     if let dk = model.notesKey(version: k.keyVersion) {
@@ -173,10 +179,15 @@ struct NotesLockGate<Content: View>: View {
             let state: NoteKeysState = try await model.api.get("/api/notes/keys")
             if let version = state.keys?.keyVersion { await model.settleNotesKey(current: version) }
             keys = state
+            model.knownNoteKeys = state
             fehler = nil
         } catch {
             // Loaded before: an open field does not give way to an error.
             guard !Task.isCancelled, keys == nil else { return }
+            // Without a network the keys from before open just as well — the
+            // sheet of a shared note is covered by the lock, and what was
+            // written in it offline is still only in there.
+            if let known = model.knownNoteKeys { keys = known; return }
             fehler = (error as? APIError)?.message ?? "Notizen lassen sich gerade nicht laden."
         }
     }
