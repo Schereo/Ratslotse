@@ -139,7 +139,7 @@ function SitzungInner({ initial }: { initial?: Initial<SessionDetail> }) {
         </Link>
       )}
 
-      <header aria-labelledby="sitzung-titel" className="mt-3 overflow-hidden rounded-xl border border-border bg-card shadow-sm [overflow-wrap:anywhere]">
+      <header aria-labelledby="sitzung-titel" className="print-keep mt-3 overflow-hidden rounded-xl border border-border bg-card shadow-sm [overflow-wrap:anywhere]">
         <div className="p-4 sm:p-5">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <p className="font-mono text-meta uppercase tracking-[0.06em] text-muted-foreground">Sitzung</p>
@@ -184,7 +184,7 @@ function SitzungInner({ initial }: { initial?: Initial<SessionDetail> }) {
             </div>
           </dl>
         </div>
-        <div role="group" aria-label="Aktionen zur Sitzung" className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-1 border-t border-border/60 bg-muted/20 p-2 sm:flex sm:flex-wrap">
+        <div role="group" aria-label="Aktionen zur Sitzung" className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-1 border-t border-border/60 bg-muted/20 p-2 print:hidden sm:flex sm:flex-wrap sm:print:hidden">
           <CalendarButton session={data} agenda={items.map((it) => `${it.item_number} ${it.title}`)} className={`${KOPF_AKTION} text-foreground`} />
           <BookmarkButton target={{ kind: "session", ksinr }} className={KOPF_AKTION} />
           <ShareButton path={sitzungHref(ksinr)} label="Sitzung teilen" still className={`${KOPF_AKTION} text-foreground`}

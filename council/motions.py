@@ -85,20 +85,34 @@ def paragraph_text(statute: str, section: str, paragraph: str | None) -> str | N
     return evidence.squash(rest[: weiter.start()] if weiter else rest) or None
 
 
+#: „Änderungsantrag für die Beschlussvorlage 26/0351/1".
+_SUBJECT_RE = re.compile(r"Änderungsantrag\b[^.]{0,60}vorlage\s*(?:Nr\.?\s*)?$", re.IGNORECASE)
+#: „Der Ratsbeschluss vom 26. September 2016 (Vorlage 16/0667) wird wie folgt ergänzt".
+_CHANGED_RE = re.compile(r"^\W{0,2}\s*(?:wird|werden)\s+(?:wie\s+folgt\s+)?(?:geändert|ergänzt|ersetzt|gestrichen|neu\s+gefasst)",
+                         re.IGNORECASE)
 _VORLAGE_NR_RE = re.compile(r"\b(\d{2}/\d{4}(?:/\d+)?)\b")
 
 
 def base_reference(motion_text: str, item_template: str | None) -> str | None:
-    """Eine andere Vorlagennummer als die des Punkts, auf die der Antrag sich bezieht."""
-    eigene = "/".join((item_template or "").split("/")[:2])
-    for m in _VORLAGE_NR_RE.finditer(motion_text[:4000]):
+    """The version a motion wants to change, if it is not the one on the agenda:
+    another version of the same template („26/0351/1" at 26/0351/2), or a number
+    the motion itself calls its subject („Änderungsantrag zur Vorlage …",
+    „… (Vorlage 16/0667) wird wie folgt ergänzt").
+
+    Any other number is a reference, not a base. Until 12/2026 the first one
+    counted, and a motion that cited an accident report (26/0602) was said to
+    refer „auf die Fassung 26/0602"."""
+    if not item_template:
+        return None
+    eigene = "/".join(item_template.split("/")[:2])
+    text = evidence.squash(motion_text[:4000])
+    for m in _VORLAGE_NR_RE.finditer(text):
         nr = m.group(1)
-        if nr != item_template and not (nr == eigene and not item_template):
-            if nr.startswith(eigene + "/") or nr == eigene:
-                if nr != item_template:
-                    return nr
-            elif item_template:
-                return nr
+        if nr == item_template:
+            continue
+        if nr == eigene or nr.startswith(eigene + "/") or _SUBJECT_RE.search(text[max(0, m.start() - 90):m.start()]) \
+                or _CHANGED_RE.match(text[m.end():m.end() + 60]):
+            return nr
     return None
 
 
@@ -151,6 +165,114 @@ def neufassung(motion_text: str, quote: str) -> str | None:
     rest = evidence.squash(flach)[i:]
     m = re.search(r"\s(?:Begründung|Mit freundlichen Grüßen|Sachverhalt)\b", rest)
     return (rest[: m.start()] if m else rest[:2000]).strip() or None
+
+
+#: Joint motions name their senders anywhere in the text; the letterhead only
+#: shows whose office typed it.
+_JOINT_RE = re.compile(r"\bgem\.|\bgemeinsam", re.IGNORECASE)
+#: Parties that sit in a council group under its name. Its letterhead lists the
+#: members with their party („Zukunft Oldenburg … (Piraten)") — the sender is
+#: the group.
+_GROUP_MEMBERS = {"Zukunft Oldenburg": {"Piraten"}, "Für Oldenburg": {"Piraten"}}
+
+
+#: How the city's file names write the group („Zukunft OL", „Zukunft für
+#: Oldenburg" — the latter would count for the party Für Oldenburg).
+_GROUP_SPELLING_RE = re.compile(r"\bZukunft\s+(?:für\s+)?(?:Oldenburg|Ol)\b", re.IGNORECASE)
+
+
+#: The city, not the group: „… Augmented-Reality App für Oldenburg".
+_CITY_RE = re.compile(r"(\b(?:Gruppe|Fraktion)\s+[„\"“]?)?\bfür\s+Oldenburg\b")
+#: The motion this one answers: „Änderungsantrag zum Änderungsantrag der
+#: Fraktion Die Linke zum AAA (Grüne)" — the sender is in the brackets.
+_ANSWERED_RE = re.compile(
+    r"\bzu[mr]?\s+(?:gemeinsamen\s+)?\w*antrag\s+(?:der|des|von)\s+.{2,60}?(?=\s+(?:zum|zur|vom|für|auf)\b|\s*[(,]|\s+[–-]\s|$)",
+    re.IGNORECASE)
+#: An advisory member moves alone, without a faction (agenda title).
+ADVISORY_RE = re.compile(r"\bberatende[sn]?\s+Mitglied\b", re.IGNORECASE)
+
+
+def _named(text: str) -> list[str]:
+    text = _GROUP_SPELLING_RE.sub("Zukunft Oldenburg", text)
+    return parties_in_text(_CITY_RE.sub(lambda m: m.group(0) if m.group(1) else " ", text))
+
+
+def applicants(label: str | None, text: str | None, item_title: str | None = None) -> list[str]:
+    """Who sends a motion. The label of the document wins. Otherwise a party
+    counts only if the letterhead or the signature names it: a motion also
+    mentions the factions it answers („Antrag der Grünen vom …"), and those
+    were shown as senders until 12/2026. Without a party in the letterhead the
+    whole beginning counts — unless the agenda says an advisory member moves
+    it (``item_title``, only for the item's own motion)."""
+    found = _named(_ANSWERED_RE.sub(" ", label or ""))
+    if not found:
+        flat = evidence.squash(evidence.zusammenziehen(text or ""))
+        found = _named(flat[:4000])
+        head = set(_named(flat[:300]))
+        if not head and ADVISORY_RE.search(item_title or ""):
+            return []
+        if head and not _JOINT_RE.search(f"{label or ''} {flat[:600]}"):
+            signed = head | set(_named(flat[-500:]))
+            found = [p for p in found if p in signed]
+    for group, members in _GROUP_MEMBERS.items():
+        if group in found:
+            found = [p for p in found if p not in members]
+    return found
+
+
+#: The heading alone on its line, or with a colon — „Beschlussantrag für die
+#: Sitzung am …" is the title of the letter.
+_WORDING_START_RE = re.compile(r"^\s*(?:Beschlussvorschlag|Beschlussantrag)\s*(?:$|:\s*(.*)$)", re.IGNORECASE)
+_WORDING_END_RE = re.compile(r"^\s*(?:Zur\s+)?Begründung\b", re.IGNORECASE)
+#: Page numbers and address lines that a page break puts into the wording.
+_FURNITURE_RE = re.compile(
+    r"^\s*(?:[-–]?\s*\d{1,2}\s*[-–]?|(?:Seite|S\.)\s*\d+.*|.*(?:Telefon|Telefax|E-?Mail|www\.|\d{5}\s+Oldenburg).*)\s*$",
+    re.IGNORECASE)
+_POINT_RE = re.compile(r"^\s*(?:\d{1,2}[.)]|[a-z][.)]|[•●▪–-]|o)(?=\s|$)")
+_BARE_POINT_RE = re.compile(r"^(?:\d{1,2}[.)]|[a-z][.)]|[•●▪–-]|o)$")
+#: The cut went wrong: a letterhead or contact data inside, or a PDF font
+#: without ligatures („Abfallwirtscha7sbetrieb"). Then the link has to do.
+_WORDING_SPOILED_RE = re.compile(
+    r"Sehr geehrte|Industriestraße 1|Altes Rathaus|\bAn (?:den|die) Oberbürgermeister|\bMarkt 1\b|\bDatum \d|"
+    r"Oberbürgermeister(?:in)?\s+-|" + re.escape(kontaktdaten.PLATZHALTER) + r"|-\d{1,2}[A-ZÄÖÜ]|[a-zäöüß](?:\d|E)[a-zäöüß]")
+#: Stored texts have line-end hyphens joined (``kontaktdaten.entfernen``): the
+#: page number „-2-" then sticks to the next line („-2Büro FDP-Fraktion").
+_GLUED_PAGE_RE = re.compile(r"^\s*-\d{1,2}(?=[A-ZÄÖÜ])")
+#: Bullets of the Symbol fonts Word uses; ``evidence.squash`` drops them.
+_SYMBOL_BULLET_RE = re.compile(r"^(\s*)[\uf0b7\uf0a7\uf076\uf0d8\uf02d\uf0fc]")
+
+
+def wording(text: str | None) -> str | None:
+    """The complete text a motion puts to the vote, cut out by code: from the
+    heading „Beschlussvorschlag" to the line „Begründung", one line per point.
+
+    Both lines have to be there, otherwise ``None``: without the end the
+    reasoning would read as part of the request."""
+    lines = [_SYMBOL_BULLET_RE.sub(r"\1• ", _GLUED_PAGE_RE.sub("", line)) for line in (text or "").splitlines()]
+    first = next((i for i, line in enumerate(lines) if _WORDING_START_RE.match(line)), None)
+    if first is None:
+        return None
+    end = next((j for j in range(first + 1, len(lines)) if _WORDING_END_RE.match(lines[j])), None)
+    if end is None:
+        return None
+    start = max(i for i in range(first, end) if _WORDING_START_RE.match(lines[i]))
+    elsewhere = {evidence.squash(line) for line in lines[:start] + lines[end + 1:]}
+    out: list[str] = []
+    for line in [(_WORDING_START_RE.match(lines[start]) or [None, ""])[1] or "", *lines[start + 1:end]]:
+        flat = evidence.squash(line)
+        # A whole line that also stands outside the wording is a header or footer.
+        if not flat or _FURNITURE_RE.match(line) or (len(flat) > 8 and flat in elsewhere):
+            continue
+        if not out or _POINT_RE.match(line):
+            out.append(flat)
+        elif _BARE_POINT_RE.match(out[-1]):
+            out[-1] += f" {flat}"
+        elif re.search(r"[a-zäöüß]-$", out[-1]) and flat[:1].islower() and not re.match(r"(?:und|oder|bzw|sowie)\b", flat):
+            out[-1] = out[-1][:-1] + flat   # a line break of the PDF, not of the motion
+        else:
+            out[-1] += flat if out[-1].endswith("-") and flat[:1].isupper() else f" {flat}"
+    joined = kontaktdaten.maskieren("\n".join(out)).strip()
+    return None if not joined or _WORDING_SPOILED_RE.search(joined) else joined
 
 
 def clean_motion_text(text: str) -> str:
@@ -237,7 +359,7 @@ def verify(payload: dict, quellen: dict, anchor: dict, motion: dict, item_templa
             if neu:
                 diff = word_diff(anchor["text"], neu)
     out = {
-        "applicants": parties_in_text(motion.get("label")) or parties_in_text(motion["text"][:4000]),
+        "applicants": applicants(motion.get("label"), motion["text"]),
         "target": evidence.squash(str(payload.get("target") or ""))[:80] or None,
         "pattern": muster,
         "before": before,

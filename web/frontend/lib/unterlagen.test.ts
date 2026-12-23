@@ -139,5 +139,7 @@ describe("kurzeTitel", () => {
   });
   it("lässt nie einen leeren Titel stehen", () => {
     expect(kurzeTitel(["Anlage 1", "Anlage 2", "Anlage 3"])).toEqual(["Anlage 1", "Anlage 2", "Anlage 3"]);
+    const fragen = ["Einwohnerfrage 1: Bezahlkarte", "Einwohnerfrage 2: Lärmschutz", "Einwohnerfrage 3: Parken"];
+    expect(kurzeTitel(fragen)).toEqual(fragen);
   });
 });

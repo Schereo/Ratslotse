@@ -102,6 +102,11 @@ function rememberTab(t: Tab) {
 /** Vor dem ersten Zeichnen im Browser, auf dem Server gar nicht. */
 const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
+/** Auf Papier fehlt die Reiterleiste, die den Abschnitt sonst benennt. */
+function DruckTitel({ children }: { children: string }) {
+  return <h2 className="mb-3 hidden font-display text-base font-semibold text-foreground print:block">{children}</h2>;
+}
+
 function PunktView({ p }: { p: Punkt }) {
   const it = p.item;
   const ci = p.course_item;
@@ -180,7 +185,7 @@ function PunktView({ p }: { p: Punkt }) {
         </p>
       )}
 
-      <header className="mt-3 [overflow-wrap:anywhere]">
+      <header className="print-keep mt-3 [overflow-wrap:anywhere]">
           <p className={KICKER}>{kicker}</p>
           <h1 className="mt-1.5 font-display text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-[32px]" lang="de">
             {titel}
@@ -221,7 +226,9 @@ function PunktView({ p }: { p: Punkt }) {
           <BeteiligungsHinweis b={p.surroundings?.participation ?? null} />
           <div id="notiz" className={cn("scroll-mt-20", current === "note" && "breit:flex-1")}>
             {mitReitern && current && (
-              <ReiterLeiste reiter={tabs} aktiv={current} onChange={choose} label="Zu diesem Punkt" />
+              <div className="print:hidden">
+                <ReiterLeiste reiter={tabs} aktiv={current} onChange={choose} label="Zu diesem Punkt" />
+              </div>
             )}
 
             {panel("overview", (
@@ -262,8 +269,8 @@ function PunktView({ p }: { p: Punkt }) {
             ))}
             {panel("arguments", args && <Argumente args={args} ksinr={p.ksinr} itemNumber={it.item_number} />)}
             {panel("factions", args && <Fraktionen args={args} />)}
-            {panel("history", <Vorgeschichte p={p} titel={mitReitern ? null : "Vorgeschichte"} />)}
-            {panel("documents", <Unterlagen p={p} titel={mitReitern ? null : "Unterlagen"} />)}
+            {panel("history", <>{mitReitern && <DruckTitel>Vorgeschichte</DruckTitel>}<Vorgeschichte p={p} titel={mitReitern ? null : "Vorgeschichte"} /></>)}
+            {panel("documents", <>{mitReitern && <DruckTitel>Unterlagen</DruckTitel>}<Unterlagen p={p} titel={mitReitern ? null : "Unterlagen"} /></>)}
             {panel("note", (
               <MeineNotiz targetKind="agenda_item" targetKey={`${p.ksinr}|${it.item_number}`} rows={14}
               documents={noteDocuments(p.documents, istRis)} />
