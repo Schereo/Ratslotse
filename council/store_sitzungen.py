@@ -2814,6 +2814,22 @@ class SitzungenMixin(StoreBasis):
             "WHERE ksinr = ? AND COALESCE(kind, 'decision') = 'decision' ORDER BY position", (ksinr,))
         return [dict(r) for r in items], [dict(r) for r in decisions]
 
+    def refresh_official_text_exact(self, ksinr: int) -> None:
+        """Note for every decision of a session whether its text stands in the
+        minutes word for word (``council.decision_text``)."""
+        from council.decision_text import verbatim_check
+
+        minutes = self.protocol_raw_text(ksinr)
+        if not minutes:
+            return
+        check = verbatim_check(minutes)
+        rows = self._conn.execute(
+            "SELECT id, official_text FROM council_decisions WHERE ksinr = ? AND official_text IS NOT NULL",
+            (ksinr,)).fetchall()
+        with self._conn:
+            self._conn.executemany("UPDATE council_decisions SET official_text_exact = ? WHERE id = ?",
+                                   [(int(check(r["official_text"])), r["id"]) for r in rows])
+
     def add_missing_decisions(self, ksinr: int, found: list[dict]) -> int:
         """Add decisions the reading of the minutes left out, each at its place
         in the agenda. What is stored stays as it is, only ``position`` moves."""

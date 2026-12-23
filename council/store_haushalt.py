@@ -2316,10 +2316,13 @@ class HaushaltMixin(StoreBasis):
         und das Ergebnis an den Beschlüssen ablegen. Zwei Auslöser, weil Vorlage
         und Protokoll in beliebiger Reihenfolge eintreffen: nach save_protocol
         (per ksinr) und nach save_vorlage (per template_number). Nur angenommene
-        Beschlüsse — eine Vertagung oder Ablehnung ist keine Textänderung."""
+        Beschlüsse — eine Vertagung oder Ablehnung ist keine Textänderung.
+
+        „slight“ gibt es nur für einen Text, der wörtlich im Protokoll steht —
+        sonst wäre jede Kürzung des Modells eine Änderung des Rats."""
         from council import ernte
 
-        sql = ("SELECT id, template_number, official_text FROM council_decisions "
+        sql = ("SELECT id, template_number, official_text, official_text_exact FROM council_decisions "
                "WHERE kind = 'decision' AND outcome = 'accepted' "
                "AND official_text IS NOT NULL AND template_number IS NOT NULL")
         args: tuple = ()
@@ -2335,11 +2338,12 @@ class HaushaltMixin(StoreBasis):
             args = (template_number, base, template_number)
         vorschlaege: dict[str, str | None] = {}
         updates = []
-        for did, nr, official_text in self._conn.execute(sql, args).fetchall():
+        for did, nr, official_text, is_exact in self._conn.execute(sql, args).fetchall():
             if nr not in vorschlaege:
                 v = self.get_vorlage_by_nr(nr)
                 vorschlaege[nr] = (v or {}).get("proposed_decision")
-            updates.append((ernte.deviation(vorschlaege[nr], official_text), did))
+            result = ernte.deviation(vorschlaege[nr], official_text)
+            updates.append((result if is_exact or result == "unchanged" else None, did))
         if updates:
             with self._conn:
                 self._conn.executemany(

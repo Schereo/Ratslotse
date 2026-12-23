@@ -12875,6 +12875,8 @@ export interface components {
                 no_votes?: number | null;
                 /** Official Text */
                 official_text?: string | null;
+                /** Official Text Exact */
+                official_text_exact?: boolean | null;
                 /**
                  * Outcome
                  * @enum {string|null}
@@ -15537,6 +15539,8 @@ export interface components {
             no_votes?: number | null;
             /** Official Text */
             official_text?: string | null;
+            /** Official Text Exact */
+            official_text_exact?: boolean | null;
             /**
              * Outcome
              * @enum {string|null}
@@ -42294,4 +42298,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: c3efdfd9f96ff02f551fb4aea353ae21d2cf0b62bdfedd557690800deef794ab
+// vertrag-sha256: 4eba4aed1eef272b37823bb76c27c892531309656ade81cfe5ac1601b315ce87

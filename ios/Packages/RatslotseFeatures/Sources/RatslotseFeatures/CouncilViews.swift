@@ -1677,7 +1677,7 @@ struct DecisionDetailView: View {
             "policy_tags": ["Haushalt", "Investitionen"],
             "amount_eur": 12400000,
             "importance": 82,
-            "deviation": "strong"
+            "official_text_exact": true
           },
           "attendance": [
             {"name":"A","party":"SPD","role":"member"},
@@ -1958,7 +1958,7 @@ private struct DecisionNarrativeColumn: View {
                 LottiDecisionSummary(text: summary)
             }
             if let officialText = detail.decision.officialText, !officialText.isEmpty {
-                DecisionOfficialText(text: officialText)
+                DecisionOfficialText(text: officialText, exact: detail.decision.officialTextExact)
             }
             if let imageID = detail.planImageID {
                 DecisionPlanImage(documentID: imageID)
@@ -2260,7 +2260,7 @@ private struct LottiDecisionSummary: View {
                 .font(RatsFont.reading())
                 .foregroundStyle(RatsColor.bodyText)
                 .lineSpacing(6)
-            RatsLabel("Automatische Kurzfassung – verbindlich ist der amtliche Wortlaut.", .sparkles)
+            RatsLabel("Automatische Kurzfassung – verbindlich ist das Sitzungsprotokoll.", .sparkles)
                 .font(RatsFont.notice())
                 .foregroundStyle(RatsColor.muted)
                 .fixedSize(horizontal: false, vertical: true)
@@ -2277,6 +2277,7 @@ private struct LottiDecisionSummary: View {
 
 private struct DecisionOfficialText: View {
     let text: String
+    let exact: Bool?
     @State private var isExpanded = true
 
     var body: some View {
@@ -2289,10 +2290,10 @@ private struct DecisionOfficialText: View {
         } label: {
             Label {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Amtlicher Wortlaut")
+                    Text(exact == true ? "Amtlicher Wortlaut" : "Beschluss")
                         .font(RatsFont.body(13.5, weight: .semibold))
                         .foregroundStyle(RatsColor.text)
-                    Text("Aus dem Sitzungsprotokoll")
+                    Text(exact == false ? "Zusammengefasst aus dem Sitzungsprotokoll" : "Aus dem Sitzungsprotokoll")
                         .font(RatsFont.metadata())
                         .foregroundStyle(RatsColor.muted)
                 }
@@ -2353,13 +2354,6 @@ private struct DecisionGlanceCard: View {
                 Text(decision.applicantLabel.uppercased()).font(RatsFont.mono(9.5)).foregroundStyle(RatsColor.muted)
                 DecisionPartyGrid(parties: decision.parties)
                     .padding(.top, 5)
-            }
-
-            if decision.deviation == "strong" {
-                DecisionGlanceDivider()
-                RatsLabel("Vom Vorschlag deutlich abgewichen", .gitBranch)
-                    .font(RatsFont.body(12, weight: .semibold))
-                    .foregroundStyle(RatsColor.primary)
             }
 
             if let importance = detail.importance, let score = importance.score {

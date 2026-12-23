@@ -8,7 +8,7 @@ import { KiStern } from "@/components/ki-stern";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter, notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Bell, ChevronDown, ChevronUp, ExternalLink, FileText, FileDown, GitCompareArrows, Leaf, Tag, Euro } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bell, ChevronDown, ChevronUp, ExternalLink, FileText, FileDown, Leaf, Tag, Euro } from "lucide-react";
 import { DecisionDetail, CouncilDecision } from "@/lib/types";
 import { Card, DetailSkeleton, formatDate } from "@/components/ui";
 import { MeineNotiz } from "@/components/notiz/meine-notiz";
@@ -153,7 +153,7 @@ function SimpleSummaryHero({ text }: { text: string }) {
         <p className="text-lese text-foreground"><Erklaert text={text} /></p>
       </ErklaerBereich>
       <p className="mt-2.5 text-hinweis text-muted-foreground">
-        Automatische Kurzfassung — verbindlich ist der amtliche Wortlaut.
+        Automatische Kurzfassung — verbindlich ist das Sitzungsprotokoll.
       </p>
     </div>
   );
@@ -162,13 +162,16 @@ function SimpleSummaryHero({ text }: { text: string }) {
 /** Design 25a: Der amtliche Beschlusstext — verbindlich, aber sperrig. Er steht
  *  jetzt unter der Kurzfassung und lässt sich zuklappen. Bewusst **offen**
  *  voreingestellt: Was rechtlich gilt, versteckt man nicht hinter einem Klick;
- *  wer die Kurzfassung gelesen hat, klappt selbst zu. */
-function OfficialTextCard({ text }: { text: string }) {
+ *  wer die Kurzfassung gelesen hat, klappt selbst zu.
+ *
+ *  „Amtlicher Wortlaut“ heißt er nur, wenn er wörtlich im Protokoll steht
+ *  (`official_text_exact`); sonst ist es ein Satz des Modells. */
+function OfficialTextCard({ text, exact }: { text: string; exact: boolean | null | undefined }) {
   const [open, setOpen] = useState(true);
   // Erklär-Anker am sperrigsten Text der Seite. Er trägt ausdrücklich FREMDEN
   // Text (den Wortlaut aus der Vorlage) — genau der Fall, für den die Marker
   // im Prompt gebaut sind (council/assistant.py).
-  const anker = useErklaerAnker("wortlaut", "Amtlicher Wortlaut");
+  const anker = useErklaerAnker("wortlaut", exact ? "Amtlicher Wortlaut" : "Beschluss");
   return (
     <div {...anker} className="overflow-hidden rounded-2xl border border-border bg-card">
       <button
@@ -179,8 +182,10 @@ function OfficialTextCard({ text }: { text: string }) {
       >
         <span className="inline-flex flex-wrap items-center gap-x-1.5 text-[13px] font-semibold text-foreground">
           <FileText className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-          Amtlicher Wortlaut
-          <span className="font-normal text-muted-foreground">— aus dem Sitzungsprotokoll</span>
+          {exact ? "Amtlicher Wortlaut" : "Beschluss"}
+          <span className="font-normal text-muted-foreground">
+            — {exact === false ? "zusammengefasst " : ""}aus dem Sitzungsprotokoll
+          </span>
         </span>
         {open ? (
           <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -191,7 +196,7 @@ function OfficialTextCard({ text }: { text: string }) {
       {open && (
         <div className="border-t border-border px-4 pb-4">
           <ErklaerBereich className="mt-3">
-            <p className="text-lese text-foreground"><Erklaert text={text} /></p>
+            <p className="whitespace-pre-line text-lese text-foreground"><Erklaert text={text} /></p>
           </ErklaerBereich>
         </div>
       )}
@@ -287,19 +292,9 @@ function GlanceCard({
         </GlanceRow>
       )}
 
-      {/* Regex-Ernte, minimiert (Feedback-Runde 3): beide nur als Zeile mit
+      {/* Regex-Ernte, minimiert (Feedback-Runde 3): nur als Zeile mit
           Symbol — die Erklärung öffnet sich erst auf Klick, die Erzählspalte
           links bleibt clean. */}
-      {d.deviation === "strong" && d.official_text && (
-        <GlanceDisclosure
-          icon={<GitCompareArrows className="h-3.5 w-3.5 text-signal-ink" />}
-          label="Vom Vorschlag abgewichen"
-        >
-          Der Rat hat hier nicht den Beschlussvorschlag der Verwaltung übernommen,
-          sondern deutlich anders entschieden — das kommt nur bei rund 6 % der
-          angenommenen Beschlüsse vor.
-        </GlanceDisclosure>
-      )}
       {data.template?.climate_impact && (
         <GlanceDisclosure
           icon={<Leaf className={cn("h-3.5 w-3.5", data.template.klima_relevant ? "text-primary" : "text-muted-foreground")} />}
@@ -959,7 +954,7 @@ function DecisionDetailInner({ initial }: { initial?: Initial<DecisionDetail> })
 
           {d.simple_summary && d.kind !== "subvote" && <ThemaFolgenGast detail={data} />}
 
-          {d.official_text && <OfficialTextCard text={d.official_text} />}
+          {d.official_text && <OfficialTextCard text={d.official_text} exact={d.official_text_exact} />}
           {!d.simple_summary && d.kind !== "subvote" && <ThemaFolgenGast detail={data} />}
 
           {/* P1: Die Planzeichnung aus der Vorlage — ein B-Plan-Beschluss lebt

@@ -1291,7 +1291,9 @@ public struct DecisionSummary: Codable, Sendable, Hashable, Identifiable {
     public let policyTags: [String]
     public let rawResult: String?
     public let protocolURL: String?
-    public let deviation: String?
+    /// Steht `officialText` wörtlich im Protokoll? `false`: zusammengefasst;
+    /// `nil`: noch nicht verglichen (council/decision_text.py).
+    public let officialTextExact: Bool?
     public let placeName: String?
     public let latitude: Double?
     public let longitude: Double?
@@ -1310,7 +1312,7 @@ public struct DecisionSummary: Codable, Sendable, Hashable, Identifiable {
         case policyTags = "policy_tags"
         case rawResult = "raw_result"
         case protocolURL = "protocol_url"
-        case deviation = "deviation"
+        case officialTextExact = "official_text_exact"
         case amountEUR = "amount_eur"
         case interestReason = "interest_reason"
         case impactReason = "impact_reason"
@@ -1350,7 +1352,7 @@ public struct DecisionSummary: Codable, Sendable, Hashable, Identifiable {
         policyTags = try values.decodeIfPresent([String].self, forKey: .policyTags) ?? []
         rawResult = try values.decodeIfPresent(String.self, forKey: .rawResult)
         protocolURL = try values.decodeIfPresent(String.self, forKey: .protocolURL)
-        deviation = try values.decodeIfPresent(String.self, forKey: .deviation)
+        officialTextExact = try values.decodeIfPresent(Bool.self, forKey: .officialTextExact)
         placeName = try values.decodeIfPresent(String.self, forKey: .placeName)
         latitude = try values.decodeIfPresent(Double.self, forKey: .latitude)
         longitude = try values.decodeIfPresent(Double.self, forKey: .longitude)
@@ -1386,7 +1388,7 @@ public struct DecisionSummary: Codable, Sendable, Hashable, Identifiable {
         try values.encode(policyTags, forKey: .policyTags)
         try values.encodeIfPresent(rawResult, forKey: .rawResult)
         try values.encodeIfPresent(protocolURL, forKey: .protocolURL)
-        try values.encodeIfPresent(deviation, forKey: .deviation)
+        try values.encodeIfPresent(officialTextExact, forKey: .officialTextExact)
         try values.encodeIfPresent(placeName, forKey: .placeName)
         try values.encodeIfPresent(latitude, forKey: .latitude)
         try values.encodeIfPresent(longitude, forKey: .longitude)

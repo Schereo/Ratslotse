@@ -16,7 +16,7 @@ from types import SimpleNamespace
 import requests
 from bs4 import BeautifulSoup
 
-from council import anlagentext, ris
+from council import anlagentext, decision_text, ris
 from kern import llm
 
 BASE = ris.BASE  # die Adresse steht in council/ris.py
@@ -509,7 +509,7 @@ def extract_protocol(text: str, model: str = MODEL):
         logger.warning(
             "Protokoll: %d Beschlüsse ohne Beleg im Text verworfen (z. B. „%s“) — "
             "vom Modell erfunden?", len(verworfen), (verworfen[0].get("title") or "")[:80])
-    data["decisions"] = drop_repeated_items(behalten, text)
+    data["decisions"] = decision_text.exact(drop_repeated_items(behalten, text), text)
     data["unsupported_dropped"] = [
         {"item_number": d.get("item_number"), "title": d.get("title")} for d in verworfen]
     return data, SimpleNamespace(prompt_tokens=tok_in, completion_tokens=tok_out)
