@@ -63,6 +63,13 @@ OEFFENTLICH = {
     # und gegen Fremdaufrufe geschützt.
     ("post", "/api/auth/magic/preview"),
     ("post", "/api/auth/magic"),
+    # Verfolgen nur mit E-Mail-Adresse (Schalter `folgen-per-mail`): Der Zweck
+    # IST, ohne Konto zu folgen. Die Anfrage schickt höchstens eine Mail an die
+    # genannte Adresse und antwortet immer gleich; erst der Klick auf den
+    # signierten Link darin legt etwas an.
+    ("post", "/api/follow"),
+    ("post", "/api/follow/preview"),
+    ("post", "/api/follow/confirm"),
     # Mails abbestellen ohne Anmeldung (kern/unsubscribe.py): Wer sein Passwort
     # nicht mehr weiß, muss trotzdem abbestellen können. Das signierte Token
     # aus der Mail schaltet nur aus und verrät nur, um welche Mail es geht.

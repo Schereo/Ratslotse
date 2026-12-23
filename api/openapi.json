@@ -24608,6 +24608,98 @@
         "title": "FolderStation",
         "type": "object"
       },
+      "FollowLinkRequest": {
+        "description": "The token from the link in the mail.",
+        "properties": {
+          "token": {
+            "maxLength": 2000,
+            "minLength": 20,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "FollowLinkRequest",
+        "type": "object"
+      },
+      "FollowPreview": {
+        "description": "What the link in the mail would follow (``POST /api/follow/preview``) —\nand the page it was asked for on: a decision or a topic.",
+        "properties": {
+          "decision_id": {
+            "title": "Decision Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "topic_slug": {
+            "title": "Topic Slug",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "valid": {
+            "title": "Valid",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid",
+          "name",
+          "decision_id",
+          "topic_slug"
+        ],
+        "title": "FollowPreview",
+        "type": "object"
+      },
+      "FollowRequest": {
+        "description": "Follow a topic with nothing but an address (``routers/follow.py``).\n\nThe name is not free text: it has to be one the named page carries, or the\nmail would be a way to send strangers a message of one's own.",
+        "properties": {
+          "decision_id": {
+            "minimum": 1.0,
+            "title": "Decision Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "topic_slug": {
+            "maxLength": 200,
+            "title": "Topic Slug",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "email",
+          "name"
+        ],
+        "title": "FollowRequest",
+        "type": "object"
+      },
       "ForgotPasswordRequest": {
         "properties": {
           "email": {
@@ -64713,6 +64805,132 @@
         "summary": "Submit Support",
         "tags": [
           "feedback"
+        ]
+      }
+    },
+    "/api/follow": {
+      "post": {
+        "description": "Send the confirmation mail. The answer never says whether the address\nhas an account, or whether a brake held the mail back.",
+        "operationId": "request_follow_api_follow_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FollowRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Request Follow",
+        "tags": [
+          "follow"
+        ]
+      }
+    },
+    "/api/follow/confirm": {
+      "post": {
+        "description": "The click on the page: follow the topic, with a new account if need be.",
+        "operationId": "confirm_api_follow_confirm_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FollowLinkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirm",
+        "tags": [
+          "follow"
+        ]
+      }
+    },
+    "/api/follow/preview": {
+      "post": {
+        "description": "What the link would follow. Changes nothing.",
+        "operationId": "preview_api_follow_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FollowLinkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview",
+        "tags": [
+          "follow"
         ]
       }
     },

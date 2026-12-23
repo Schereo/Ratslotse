@@ -22,6 +22,7 @@ import { shortCommittee } from "@/lib/committees";
 import { ShareButton } from "@/components/share-button";
 import { PrintButton } from "@/components/print-button";
 import { FollowButton } from "@/components/follow-button";
+import { FollowByMail } from "@/components/follow-by-mail";
 import { BookmarkButton } from "@/components/bookmark-button";
 import { trackRecentDecision } from "@/lib/recent";
 import { useZurueck } from "@/lib/zurueck";
@@ -39,8 +40,10 @@ import { mitRuecksprung } from "@/lib/public-routes";
  *  popularity across the archive, not relevance to this decision. */
 function ThemaFolgenGast({ detail }: { detail: DecisionDetail }) {
   const { user, loading, authFehler } = useAuth();
+  const byMail = useFeature("folgen-per-mail");
+  const [open, setOpen] = useState(false);
   if (loading || user || authFehler) return null;
-  const { title, policy_tags } = detail.decision;
+  const { id, title, policy_tags } = detail.decision;
   const subject = title?.toLocaleLowerCase("de") ?? "";
   const names = [...detail.entities.map((e) => e.name), ...policy_tags]
     .map((name) => name.trim()).filter((name) => name.length >= 2 && name.length <= 80);
@@ -49,25 +52,37 @@ function ThemaFolgenGast({ detail }: { detail: DecisionDetail }) {
     .sort((a, b) => position(a) - position(b) || b.length - a.length)[0] ?? names[0];
   if (!thema) return null;
   const ziel = `/topics?neu=${encodeURIComponent(thema)}`;
+  const button = "inline-flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:min-h-9";
+  const label = (
+    <>
+      <span className="sm:hidden">Verfolgen</span>
+      <span className="hidden sm:inline">Kostenlos verfolgen</span>
+    </>
+  );
   return (
-    <div className="flex items-center justify-between gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3 py-[7px] sm:px-4 sm:py-2.5 print:hidden">
-      <div className="flex min-w-0 flex-1 items-center gap-2">
-        <Bell className="h-[18px] w-[18px] shrink-0 text-primary" aria-hidden="true" />
-        <p className="min-w-0 text-sm font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">
-          <span className="hidden sm:inline">Neuigkeiten zu „</span>
-          {thema}
-          <span className="hidden sm:inline">“</span>
-        </p>
+    <div className="rounded-xl border border-primary/20 bg-primary/5 px-3 py-[7px] sm:px-4 sm:py-2.5 print:hidden">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <Bell className="h-[18px] w-[18px] shrink-0 text-primary" aria-hidden="true" />
+          <p className="min-w-0 text-sm font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">
+            <span className="hidden sm:inline">Neuigkeiten zu „</span>
+            {thema}
+            <span className="hidden sm:inline">“</span>
+          </p>
+        </div>
+        {!byMail ? (
+          <Link href={mitRuecksprung("/register", ziel)} prefetch={false}
+            aria-label={`Neuigkeiten zu „${thema}“ kostenlos verfolgen`} className={button}>
+            {label}
+          </Link>
+        ) : !open && (
+          <button type="button" onClick={() => setOpen(true)}
+            aria-label={`Neuigkeiten zu „${thema}“ kostenlos verfolgen`} className={button}>
+            {label}
+          </button>
+        )}
       </div>
-      <Link
-        href={mitRuecksprung("/register", ziel)}
-        prefetch={false}
-        aria-label={`Neuigkeiten zu „${thema}“ kostenlos verfolgen`}
-        className="inline-flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:min-h-9"
-      >
-        <span className="sm:hidden">Verfolgen</span>
-        <span className="hidden sm:inline">Kostenlos verfolgen</span>
-      </Link>
+      {byMail && open && <FollowByMail name={thema} target={{ decision_id: id }} className="pb-1.5 pt-2" />}
     </div>
   );
 }

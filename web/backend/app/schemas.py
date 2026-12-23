@@ -168,6 +168,22 @@ class MagicLinkRequest(BaseModel):
     token: str = Field(min_length=20, max_length=800)
 
 
+class FollowRequest(BaseModel):
+    """Follow a topic with nothing but an address (``routers/follow.py``).
+
+    The name is not free text: it has to be one the named page carries, or the
+    mail would be a way to send strangers a message of one's own."""
+    email: EmailStr
+    decision_id: int | None = Field(default=None, ge=1)
+    topic_slug: str | None = Field(default=None, max_length=200)
+    name: str = Field(min_length=2, max_length=120)
+
+
+class FollowLinkRequest(BaseModel):
+    """The token from the link in the mail."""
+    token: str = Field(min_length=20, max_length=2000)
+
+
 class UnsubscribePreviewRequest(BaseModel):
     """The token from an unsubscribe link in a mail (``kern/unsubscribe.py``)."""
     token: str = Field(min_length=20, max_length=800)

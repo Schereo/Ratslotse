@@ -20,13 +20,16 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import RedirectResponse
 
-from kern import unsubscribe
+from council.cities.store import CitiesStore
+from council.store import CouncilStore
+from kern import notify, unsubscribe
 from kern.digest_email import APP_BASE_URL
 from kern.notify import NOTIFY_LABELS
 from kern.store import Store
 
+from ..account_lifecycle import delete_everywhere
 from ..antworten import UnsubscribePreview, UnsubscribeResult
-from ..deps import get_store, kein_fremder_aufruf
+from ..deps import get_cities_store, get_council_store, get_store, kein_fremder_aufruf
 from ..ratelimit import unsubscribe_limiter
 from ..schemas import UnsubscribePreviewRequest, UnsubscribeRequest
 from ..security import decode_unsubscribe_token
@@ -52,6 +55,19 @@ def _or_404(store: Store, token: str) -> tuple[int, str]:
     return found
 
 
+def _delete_if_mail_only(store: Store, council: CouncilStore, cities: CitiesStore, owner_id: int) -> None:
+    """An account that only followed topics by mail (``routers/follow.py``) and
+    now wants none: nobody can sign in to it, so nothing is left to keep the
+    address for. A locked one stays, or an old mail would lift the lock: the
+    address could simply follow again."""
+    user = store.get_web_user_by_id(owner_id) or {}
+    if user.get("status") != "active" or store.has_sign_in(owner_id):
+        return
+    if store.get_delivery_channel(owner_id) == notify.KANAL_AUS:
+        delete_everywhere(owner_id, store, council, cities)
+        logger.info("mail-only account %s deleted after unsubscribing", owner_id)
+
+
 @router.post("/preview", dependencies=[Depends(kein_fremder_aufruf)])
 def preview(
     request: Request,
@@ -72,6 +88,8 @@ def switch_off(
     request: Request,
     body: UnsubscribeRequest,
     store: Store = Depends(get_store),
+    council: CouncilStore = Depends(get_council_store),
+    cities: CitiesStore = Depends(get_cities_store),
 ) -> UnsubscribeResult:
     """Switch off one kind of mail or all of them — after a click on the page."""
     unsubscribe_limiter.check(request)
@@ -79,6 +97,7 @@ def switch_off(
     kind = unsubscribe.single_kind(mail_kind)
     if body.scope == "all":
         unsubscribe.switch_off_all_mail(store, owner_id)
+        _delete_if_mail_only(store, council, cities, owner_id)
     elif kind:
         unsubscribe.switch_off_kind(store, owner_id, kind)
     else:
@@ -89,10 +108,16 @@ def switch_off(
 
 
 @router.post("/one-click")
-def one_click(t: str, store: Store = Depends(get_store)) -> UnsubscribeResult:
+def one_click(
+    t: str,
+    store: Store = Depends(get_store),
+    council: CouncilStore = Depends(get_council_store),
+    cities: CitiesStore = Depends(get_cities_store),
+) -> UnsubscribeResult:
     """The unsubscribe button of the mail program (RFC 8058)."""
     owner_id, kind = _or_404(store, t)
     unsubscribe.one_click(store, owner_id, kind)
+    _delete_if_mail_only(store, council, cities, owner_id)
     logger.info("mails switched off by one-click: account %s, %s", owner_id, kind)
     return {"ok": True}
 

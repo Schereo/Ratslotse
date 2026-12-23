@@ -948,6 +948,42 @@ tragen ihn nicht.
   (`mail_links.PLAIN_PATHS`): Abbestellen ist kein Besuch, den die Mail
   zurückgeholt hat.
 
+### Verfolgen nur mit E-Mail-Adresse
+
+Hinter dem Schalter `folgen-per-mail` fragt „Kostenlos verfolgen“ auf
+Beschluss- und Themenseiten Gäste nur nach der E-Mail-Adresse, nicht mehr nach
+einem Konto (`web/backend/app/routers/follow.py`,
+`web/frontend/components/follow-by-mail.tsx`). Eine Mail geht raus, der Klick
+darin startet es.
+
+| Endpunkt | Zweck |
+|---|---|
+| `POST /api/follow` | Adresse, Name des Themas und die Seite, auf der es steht; verschickt die Bestätigung und speichert nichts |
+| `POST /api/follow/preview` | wofür der Link aus der Mail steht; ändert nichts |
+| `POST /api/follow/confirm` | nach einem Klick auf `/folgen`: legt das Thema an |
+
+- **Vor dem Klick gibt es kein Konto.** Adresse und Thema stehen nur im
+  signierten Link (`zweck: follow`, 48 Stunden gültig, nie eine Sitzung). Er
+  liegt hinter dem `#`, also in keinem Server-Log. Im Mailprotokoll steht der
+  Versand ohne Adresse.
+- **Der Name muss auf der Seite stehen.** Sonst ließe sich über das Formular
+  ein beliebiger Text an fremde Adressen schicken. Je Adresse gehen höchstens
+  drei Mails am Tag raus, insgesamt 60 in der Stunde; die Antwort ist immer
+  dieselbe und verrät nicht, ob es zu einer Adresse ein Konto gibt.
+- **Der Klick legt ein Konto ohne Anmeldung an** (`password_set = 0`, keine
+  Apple-ID, kein Passkey; `Store.has_sign_in`). An sind nur Tagesordnung und
+  Ergebnis zum Thema; Wochenvorschau, „Neu bei Ratslotse“ und
+  Notiz-Einladungen bleiben aus. Der Klick meldet nicht an.
+- **Zu einer vorhandenen Adresse** kommt nur das Thema hinzu; Passwort und
+  Zustellweg bleiben. War der Zustellweg aus, geht er auf E-Mail. Ein nie
+  bestätigtes Konto wird übernommen wie beim Zurücksetzen des Passworts. Ein
+  gesperrtes antwortet mit 403.
+- **Wer alle Mails abbestellt, wird gelöscht**, wenn sich niemand an dem Konto
+  anmelden kann (`_delete_if_mail_only` in `routers/unsubscribe.py`). Gesperrte
+  Konten bleiben, sonst höbe eine alte Mail die Sperre auf.
+- **Ein richtiges Konto daraus machen:** Wer sich mit der Adresse registriert,
+  bekommt eine Mail mit dem Weg zum ersten Passwort. Die Themen bleiben.
+
 ### Notizen: auf dem Gerät verschlüsselt
 
 Hinter dem Schalter `notizen` gibt es „Meine Notiz“ an Tagesordnungspunkten
@@ -1383,7 +1419,7 @@ selbst entstehen:
 |---|---|
 | E-Mail-Adresse, Passwort-Hash (scrypt), Anzeigename | `web_users` |
 | Apple-Kennung (`apple_sub`) und die von Apple bestätigte Adresse — bei „E-Mail verbergen" eine Weiterleitungsadresse | `web_users` |
-| Themen und Ausschuss-Abos (frei formulierte Interessen) | `topics`, `committee_subscriptions` |
+| Themen und Ausschuss-Abos (frei formulierte Interessen; bei [Verfolgen nur mit E-Mail-Adresse](#verfolgen-nur-mit-e-mail-adresse) erst nach dem Klick in der Mail) | `topics`, `committee_subscriptions` |
 | gesehene Treffer, im Rückblick „Seit deinem letzten Besuch“ abgehakte Einträge, Onboarding-Fortschritt, Abzeichen-Stand | `topic_hits_seen`, `today_updates_seen`, `web_users.onboarding`, `web_users.badges` |
 | Ratsmitglied, dessen Gremien in den Werkzeugen zuerst stehen (selbst gewählt oder von einem Admin gesetzt; andere Konten sehen es nicht) | `web_users.council_person_id` |
 | Quiz-Antworten (Punkte je Gebiet) | `quiz_answers` |

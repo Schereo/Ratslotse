@@ -6202,6 +6202,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/follow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request Follow
+         * @description Send the confirmation mail. The answer never says whether the address
+         *     has an account, or whether a brake held the mail back.
+         */
+        post: operations["request_follow_api_follow_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/follow/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm
+         * @description The click on the page: follow the topic, with a new account if need be.
+         */
+        post: operations["confirm_api_follow_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/follow/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview
+         * @description What the link would follow. Changes nothing.
+         */
+        post: operations["preview_api_follow_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -18644,6 +18705,49 @@ export interface components {
             text: string | null;
             /** Vote */
             vote: string | null;
+        };
+        /**
+         * FollowLinkRequest
+         * @description The token from the link in the mail.
+         */
+        FollowLinkRequest: {
+            /** Token */
+            token: string;
+        };
+        /**
+         * FollowPreview
+         * @description What the link in the mail would follow (``POST /api/follow/preview``) —
+         *     and the page it was asked for on: a decision or a topic.
+         */
+        FollowPreview: {
+            /** Decision Id */
+            decision_id: number | null;
+            /** Name */
+            name: string | null;
+            /** Topic Slug */
+            topic_slug: string | null;
+            /** Valid */
+            valid: boolean;
+        };
+        /**
+         * FollowRequest
+         * @description Follow a topic with nothing but an address (``routers/follow.py``).
+         *
+         *     The name is not free text: it has to be one the named page carries, or the
+         *     mail would be a way to send strangers a message of one's own.
+         */
+        FollowRequest: {
+            /** Decision Id */
+            decision_id?: number | null;
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Name */
+            name: string;
+            /** Topic Slug */
+            topic_slug?: string | null;
         };
         /** ForgotPasswordRequest */
         ForgotPasswordRequest: {
@@ -37972,6 +38076,105 @@ export interface operations {
             };
         };
     };
+    request_follow_api_follow_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FollowRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_api_follow_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FollowLinkRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_api_follow_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FollowLinkRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowPreview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_api_health_get: {
         parameters: {
             query?: never;
@@ -42531,4 +42734,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 1035f7d6e25e10a8a9884c101bcf2e448a839e9e332b912f36e393419b856b0d
+// vertrag-sha256: 0772b468959c0fa016f8fbc51bf589b57a2d5cc7380a2c18b8cb88c34114228b

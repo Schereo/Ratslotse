@@ -690,6 +690,15 @@ class BookmarkList(TypedDict):
 # --------------------------------------------------------------------------
 
 
+class FollowPreview(TypedDict):
+    """What the link in the mail would follow (``POST /api/follow/preview``) —
+    and the page it was asked for on: a decision or a topic."""
+    valid: bool
+    name: str | None
+    decision_id: int | None
+    topic_slug: str | None
+
+
 class UnsubscribePreview(TypedDict):
     """What an unsubscribe link from a mail stands for (``POST /api/mail/unsubscribe/preview``).
 

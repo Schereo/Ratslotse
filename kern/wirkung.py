@@ -241,6 +241,17 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ergebnis="gaeste_zweite_seite",
     ),
     Messung(
+        key="folgen-per-mail",
+        titel="Verfolgen nur mit E-Mail-Adresse",
+        frage=("Verfolgen mehr Besucher ein Thema, wenn eine Adresse genügt und kein Konto "
+               "nötig ist?"),
+        ziel=("Mindestens 15 bestätigte Themen in 30 Tagen, und mindestens die Hälfte der "
+              "verschickten Mails wird bestätigt. Vorher (07. bis 23.12.2026): 14 Gäste auf der "
+              "Registrierung, 4 Themen von Beschluss-Seiten aus."),
+        pruefen_am="2027-03-31",
+        ergebnis="folgen_per_mail",
+    ),
+    Messung(
         key="beschluesse-feed",
         titel="Atom-Feed neuer Beschlüsse (#2113)",
         frage="Wird der Feed abonniert und regelmäßig abgerufen?",
