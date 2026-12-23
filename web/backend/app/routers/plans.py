@@ -12,17 +12,18 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from council import plan_pages
 from council.store import CouncilStore
 
+from .. import response_cache
 from ..antworten import PlanBudget, PlanDetail, PlanGeoJson, Plans
 from ..deps import get_council_store, require_active
 
 router = APIRouter(prefix="/api/council", tags=["council"])
 
 
-@router.get("/plans")
+@router.get("/plans", response_model=Plans)
 def plans_overview(_user: dict = Depends(require_active),
-                   store: CouncilStore = Depends(get_council_store)) -> Plans:
+                   store: CouncilStore = Depends(get_council_store)) -> Response:
     """Alle Pläne im Register: laufend, in Arbeit, abgelaufen oder abgelöst."""
-    return plan_pages.overview(store)  # type: ignore[return-value]
+    return response_cache.cached_json("council.plans", [store], Plans, lambda: plan_pages.overview(store))
 
 
 @router.get("/plan/{key}")

@@ -1522,7 +1522,10 @@ def test_beteiligungen_namensvetter_bekommt_keinen_slug():
     from app.routers.council import _lexikon_zuordnung
 
     class Lexikon:
-        def personen_lexikon(self):
+        def list_members(self):
+            return []
+
+        def personen_lexikon(self, members=None):
             return [
                 {"slug": "sebastian-rohe", "name": "Dr. Sebastian Rohe",
                  "vorname": "sebastian", "nachname": "rohe", "art": "council",
@@ -1573,7 +1576,10 @@ def test_beteiligungen_verlinkt_nur_wer_eine_seite_hat():
     from app.routers.council import _lexikon_zuordnung
 
     class Lexikon:
-        def personen_lexikon(self):
+        def list_members(self):
+            return []
+
+        def personen_lexikon(self, members=None):
             return [
                 {"slug": "juergen-krogmann", "name": "Jürgen Krogmann",
                  "vorname": "juergen", "nachname": "krogmann", "art": "city",

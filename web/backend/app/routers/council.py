@@ -4944,7 +4944,8 @@ def public_stats(store: CouncilStore = Depends(get_council_store)) -> PublicNumb
 # beide — das Lexikon rechnet mit „zwölf Monate zurück".
 def _personen_lexikon(store: CouncilStore) -> list[dict]:
     """``personen_lexikon()`` einmal je Datenstand. Geteilt: nicht verändern."""
-    return response_cache.cached("council.people_directory", [store], store.personen_lexikon)
+    return response_cache.cached("council.people_directory", [store],
+                                 lambda: store.personen_lexikon(_list_members(store)))
 
 
 @router.get("/people-directory", response_model=PeopleDirectory)

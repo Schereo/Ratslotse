@@ -4,7 +4,6 @@ import { cn } from "@/lib/utils";
 /** What the page and its skeleton have in common: address, headings, grids. In
  *  a module of its own, because the skeleton stands there before the code of
  *  the charts has arrived — and a grid changed here changes in both. */
-export const TRENDS_URL = "/council/trends/overview";
 
 const HEADS = {
   movements: ["Was gerade öfter und seltener vorkommt", "Sitzungen mit dem Thema auf der Tagesordnung, seit dem"],

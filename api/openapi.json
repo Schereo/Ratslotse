@@ -1335,6 +1335,24 @@
         "title": "AdminBotTag",
         "type": "object"
       },
+      "AdminBrowserAnteil": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "n"
+        ],
+        "title": "AdminBrowserAnteil",
+        "type": "object"
+      },
       "AdminClientShare": {
         "properties": {
           "client": {
@@ -2179,6 +2197,13 @@
             "title": "Days",
             "type": "integer"
           },
+          "networks": {
+            "$ref": "#/components/schemas/AdminNetze"
+          },
+          "single_page_direct": {
+            "title": "Single Page Direct",
+            "type": "integer"
+          },
           "sources": {
             "items": {
               "$ref": "#/components/schemas/AdminHerkunftQuelle"
@@ -2194,6 +2219,8 @@
         "required": [
           "days",
           "visits",
+          "single_page_direct",
+          "networks",
           "sources",
           "bot_requests",
           "bots",
@@ -3837,6 +3864,80 @@
         "title": "AdminMcpZeile",
         "type": "object"
       },
+      "AdminNetz": {
+        "properties": {
+          "browsers": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBrowserAnteil"
+            },
+            "title": "Browsers",
+            "type": "array"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "kind_label": {
+            "title": "Kind Label",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "network": {
+            "title": "Network",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "network",
+          "kind",
+          "kind_label",
+          "n",
+          "browsers"
+        ],
+        "title": "AdminNetz",
+        "type": "object"
+      },
+      "AdminNetze": {
+        "description": "Networks of visits without account and referrer (``visit_networks``).",
+        "properties": {
+          "min_visits": {
+            "title": "Min Visits",
+            "type": "integer"
+          },
+          "networks": {
+            "items": {
+              "$ref": "#/components/schemas/AdminNetz"
+            },
+            "title": "Networks",
+            "type": "array"
+          },
+          "since": {
+            "title": "Since",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "visits": {
+            "title": "Visits",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "since",
+          "visits",
+          "min_visits",
+          "networks"
+        ],
+        "title": "AdminNetze",
+        "type": "object"
+      },
       "AdminNewsList": {
         "properties": {
           "releases": {
@@ -5260,6 +5361,10 @@
             "title": "Sessions",
             "type": "integer"
           },
+          "single_page_direct": {
+            "title": "Single Page Direct",
+            "type": "integer"
+          },
           "total": {
             "title": "Total",
             "type": "integer"
@@ -5270,6 +5375,7 @@
           "total",
           "sessions",
           "anonymous",
+          "single_page_direct",
           "previous_total",
           "previous_sessions",
           "series",
@@ -31708,6 +31814,43 @@
         "title": "PersonAdministration",
         "type": "object"
       },
+      "PersonBeforeCouncil": {
+        "description": "A committee somebody sat in before their first day in the council.\n``capacity``: for whom (staff, an association, the administration);\n``None`` where the lists do not say.",
+        "properties": {
+          "capacity": {
+            "title": "Capacity",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "first": {
+            "title": "First",
+            "type": "string"
+          },
+          "last": {
+            "title": "Last",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "committee",
+          "n",
+          "first",
+          "last",
+          "capacity"
+        ],
+        "title": "PersonBeforeCouncil",
+        "type": "object"
+      },
       "PersonCommittee": {
         "properties": {
           "chair": {
@@ -31796,6 +31939,13 @@
               "string",
               "null"
             ]
+          },
+          "before_council": {
+            "items": {
+              "$ref": "#/components/schemas/PersonBeforeCouncil"
+            },
+            "title": "Before Council",
+            "type": "array"
           },
           "committees": {
             "items": {
@@ -31926,7 +32076,8 @@
           "recent",
           "speeches",
           "speeches_total",
-          "speeches_committees"
+          "speeches_committees",
+          "before_council"
         ],
         "title": "PersonCouncil",
         "type": "object"
@@ -65265,7 +65416,7 @@
     },
     "/api/page-views": {
       "post": {
-        "description": "Einen Seitenaufruf zählen — anonym, aggregiert, ohne Kennung.\n\n**Warum offen (ohne Konto).** Genau die Nutzung ohne Anmeldung war bisher\nunsichtbar: Startseite, geteilte Beschlüsse, Changelog. Ein Zähler, der\nerst nach dem Anmelden anspringt, beantwortet die Frage nicht, für die er\ngebaut ist.\n\n**Was gespeichert wird.** Tag, Seitenmuster aus der Positivliste, Client\nund das Ja/Nein „war jemand angemeldet\". Kein Konto, keine Kennung, keine\nQuery, kein Referrer, keine IP — ``kern/seitenaufrufe.py`` begründet jedes\nFeld einzeln, ``tests/test_seitenaufrufe.py`` hält die Liste fest.\n\n**Ohne Cookie, ohne Kontoauflösung.** Ob jemand angemeldet war, sagt der\nClient selbst (``logged_in``); der Server schaut dafür in kein Token und\nin keine Kontotabelle. Das ist strenger als ``optional_user`` und macht\nden Endpunkt zugleich billiger. Ein Client, der lügt, verschiebt eine\ngrobe Statistik — Rechte hängen an keiner dieser Zahlen.\n\n**Immer 200.** Ein Zähler, der einem Browser einen Fehler zurückgibt,\nerzeugt eine Fehlermeldung über eine Zählung — das hilft niemandem.",
+        "description": "Einen Seitenaufruf zählen — anonym, aggregiert, ohne Kennung.\n\n**Warum offen (ohne Konto).** Genau die Nutzung ohne Anmeldung war bisher\nunsichtbar: Startseite, geteilte Beschlüsse, Changelog. Ein Zähler, der\nerst nach dem Anmelden anspringt, beantwortet die Frage nicht, für die er\ngebaut ist.\n\n**Was gespeichert wird.** Tag, Seitenmuster aus der Positivliste, Client\nund das Ja/Nein „war jemand angemeldet\". Kein Konto, keine Kennung, keine\nQuery, kein Referrer, keine IP — ``kern/seitenaufrufe.py`` begründet jedes\nFeld einzeln, ``tests/test_seitenaufrufe.py`` hält die Liste fest. For\nvisits without account and referrer the network operator and the browser\nfamily are counted as sums per day (``visit_networks``).\n\n**Ohne Cookie, ohne Kontoauflösung.** Ob jemand angemeldet war, sagt der\nClient selbst (``logged_in``); der Server schaut dafür in kein Token und\nin keine Kontotabelle. Das ist strenger als ``optional_user`` und macht\nden Endpunkt zugleich billiger. Ein Client, der lügt, verschiebt eine\ngrobe Statistik — Rechte hängen an keiner dieser Zahlen.\n\n**Immer 200.** Ein Zähler, der einem Browser einen Fehler zurückgibt,\nerzeugt eine Fehlermeldung über eine Zählung — das hilft niemandem.",
         "operationId": "seitenaufruf_api_page_views_post",
         "requestBody": {
           "content": {

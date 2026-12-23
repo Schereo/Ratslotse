@@ -1186,7 +1186,9 @@ iOS-Schrift.
   - **Keine Rangfolge von Menschen**: keine Zahl der Wortbeiträge, keine
     Anwesenheit.
   - **Karte am Schild**: Die Maus sieht sie beim Zeigen und geht mit dem Klick
-    zur Seite, der Finger öffnet sie zuerst und findet den Weg darin.
+    zur Seite, der Finger öffnet sie zuerst und findet den Weg darin. Sie
+    wächst aus ihrem Schild (`gb-heraus`, `transform-origin` am Schild) und
+    fliegt nie über die Seite, auch nicht vom Nachbarn herüber.
   - **Zitate** aus Protokollen sind kursiv und ohne Anführungszeichen, sie sind
     Zusammenfassungen. Oben steht je Partei höchstens eine Stimme, sonst kommt
     bei einem Streitthema nur eine Seite zu Wort.
@@ -1389,10 +1391,22 @@ unten sind der gemeinsame Nenner; die Bausteine dazu stehen in
 - **Ein Skelett, nicht mehrere nacheinander.** Beim Öffnen einer Seite lösen
   sich bis zu vier Ladezustände ab: Anmeldung prüfen (`shell-skeleton.tsx`),
   Route (`loading.tsx`), Code der Ansicht (`dynamic`), Daten (`useFetch`). Hat
-  jeder sein eigenes Bild, zuckt die Seite dreimal, bevor sie da ist. Auf
-  `/council?tab=analysis` zeigen alle vier dasselbe
-  (`council-placeholder.tsx`, `<AnalysisSkeleton>`). Der erste fordert schon
-  den Code an, die Daten folgen, sobald das Konto feststeht.
+  jeder sein eigenes Bild, zuckt die Seite dreimal, bevor sie da ist. Auf den
+  Seiten der Analyse (Trends, Parteien, Personen, Pläne, Ideen aus anderen
+  Städten, Wahlen) zeigen alle vier dasselbe: Welche Seite welches Bild hat,
+  steht in `SHAPES` (`shell-skeleton.tsx`) und `VIEWS` (`analysis-page.tsx`).
+- **Das Skelett hat die Form der Seite.** Jede dieser Seiten hat ein
+  `frame.tsx` (Überschriften, Raster, Karten) und ein `skeleton.tsx`, das es
+  mit grauen Flächen füllt; die Teile dafür kommen aus `skeleton-form.tsx`.
+  Was schon feststeht, steht als Text da, was gezählt wird, ist grau, in der
+  Länge, die es gewöhnlich hat. Prüfen: Skelett und Seite nebeneinander bei
+  390 und 1360 px, die Überschriften liegen auf gleicher Höhe.
+- **Kein Satz, der erst später stimmt.** „Gerade nichts zu wählen“ stand auf
+  `/wahlen` eine Drittelsekunde lang da, bis der Schalter geantwortet hatte.
+  Solange eine Antwort fehlt, steht dort Grau und keine Aussage.
+- **Die Daten warten nicht auf den Code.** Beginnt ein Besuch auf einer dieser
+  Seiten, fragt schon ein Skript im `<head>` danach (`lib/early-data.ts`; die
+  Adressen stehen in `lib/analysis-urls.ts`).
 - **Der erste Auftritt bewegt sich nicht.** Eine Markierung, die beim
   Seitenaufruf aus der Ecke hereinfliegt, behauptet einen Weg, den niemand
   gegangen ist. Gefahren wird erst, wenn es einen Vorgängerstand gibt

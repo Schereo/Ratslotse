@@ -6787,7 +6787,9 @@ export interface paths {
          *     **Was gespeichert wird.** Tag, Seitenmuster aus der Positivliste, Client
          *     und das Ja/Nein „war jemand angemeldet". Kein Konto, keine Kennung, keine
          *     Query, kein Referrer, keine IP — ``kern/seitenaufrufe.py`` begründet jedes
-         *     Feld einzeln, ``tests/test_seitenaufrufe.py`` hält die Liste fest.
+         *     Feld einzeln, ``tests/test_seitenaufrufe.py`` hält die Liste fest. For
+         *     visits without account and referrer the network operator and the browser
+         *     family are counted as sums per day (``visit_networks``).
          *
          *     **Ohne Cookie, ohne Kontoauflösung.** Ob jemand angemeldet war, sagt der
          *     Client selbst (``logged_in``); der Server schaut dafür in kein Token und
@@ -9433,6 +9435,13 @@ export interface components {
             /** N */
             n: number;
         };
+        /** AdminBrowserAnteil */
+        AdminBrowserAnteil: {
+            /** Label */
+            label: string;
+            /** N */
+            n: number;
+        };
         /** AdminClientShare */
         AdminClientShare: {
             /** Client */
@@ -9760,6 +9769,9 @@ export interface components {
             bots: components["schemas"]["AdminBot"][];
             /** Days */
             days: number;
+            networks: components["schemas"]["AdminNetze"];
+            /** Single Page Direct */
+            single_page_direct: number;
             /** Sources */
             sources: components["schemas"]["AdminHerkunftQuelle"][];
             /** Visits */
@@ -10416,6 +10428,33 @@ export interface components {
             /** N */
             n: number;
         };
+        /** AdminNetz */
+        AdminNetz: {
+            /** Browsers */
+            browsers: components["schemas"]["AdminBrowserAnteil"][];
+            /** Kind */
+            kind: string;
+            /** Kind Label */
+            kind_label: string;
+            /** N */
+            n: number;
+            /** Network */
+            network: string | null;
+        };
+        /**
+         * AdminNetze
+         * @description Networks of visits without account and referrer (``visit_networks``).
+         */
+        AdminNetze: {
+            /** Min Visits */
+            min_visits: number;
+            /** Networks */
+            networks: components["schemas"]["AdminNetz"][];
+            /** Since */
+            since: string | null;
+            /** Visits */
+            visits: number;
+        };
         /** AdminNewsList */
         AdminNewsList: {
             /** Releases */
@@ -10976,6 +11015,8 @@ export interface components {
             series: components["schemas"]["AdminSeitenTag"][];
             /** Sessions */
             sessions: number;
+            /** Single Page Direct */
+            single_page_direct: number;
             /** Total */
             total: number;
         };
@@ -21568,6 +21609,24 @@ export interface components {
             /** Von */
             von: string | null;
         };
+        /**
+         * PersonBeforeCouncil
+         * @description A committee somebody sat in before their first day in the council.
+         *     ``capacity``: for whom (staff, an association, the administration);
+         *     ``None`` where the lists do not say.
+         */
+        PersonBeforeCouncil: {
+            /** Capacity */
+            capacity: string | null;
+            /** Committee */
+            committee: string;
+            /** First */
+            first: string;
+            /** Last */
+            last: string;
+            /** N */
+            n: number;
+        };
         /** PersonCommittee */
         PersonCommittee: {
             /** Chair */
@@ -21614,6 +21673,8 @@ export interface components {
             active_from: string | null;
             /** Active To */
             active_to: string | null;
+            /** Before Council */
+            before_council: components["schemas"]["PersonBeforeCouncil"][];
             /** Committees */
             committees: components["schemas"]["PersonCommittee"][];
             /**
@@ -41947,4 +42008,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 796abe0adfb3e76fa0908cdade57067960b52fceba57bc702a94aef56c6072cd
+// vertrag-sha256: eef6711e17dcd3f0bdace65c1a9385f4f9190722b673d7f32cff1dc72e5f252e
