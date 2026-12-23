@@ -23,11 +23,15 @@ def test_a_sentence_that_is_too_long_is_cut_at_a_word_or_left_out():
     assert rp.saying("Er " + "meint und " * 40 + "nennt das Stadion.", re.compile("Stadion")) is None
 
 
-def test_the_first_quotes_come_from_different_parties():
-    said = [{"slug": s, "text": "", "date": "2026-06-01", "committee": "Rat", "ksinr": 1, "decision_id": None,
-             "title": ""} for s in ("a", "b", "c", "d", "e")]
-    party = {"a": "SPD", "b": "SPD", "c": "SPD", "d": "Grüne", "e": "CDU"}
-    assert rp.lead(said, party) == ["a", "d", "e"]
+def test_a_quote_says_for_whom_it_was_said():
+    assert rp.seat_then("CDU", "Oldenburgs Bürgerliche Mitte") == "CDU"
+    assert rp.seat_then("Fraktion DIE LINKE.", "BSW") == "Linke"
+    # The same party under another name, or in a group with others.
+    assert rp.seat_then("Bündnis 90/Die Grünen", "Grüne") is None
+    assert rp.seat_then("DIE LINKE.", "Linke") is None
+    assert rp.seat_then("FDP/Volt", "Volt") is None
+    assert rp.seat_then("Beschäftigtenvertreter", "Linke") == "für die Beschäftigten"
+    assert rp.seat_then(None, "SPD") is None
 
 
 def test_plates_tell_namesakes_apart():

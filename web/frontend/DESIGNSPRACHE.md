@@ -1189,9 +1189,13 @@ iOS-Schrift.
     zur Seite, der Finger öffnet sie zuerst und findet den Weg darin. Sie
     wächst aus ihrem Schild (`gb-heraus`, `transform-origin` am Schild) und
     fliegt nie über die Seite, auch nicht vom Nachbarn herüber.
+  - **Thema: je Partei ein Feld**, alle gleich groß und in der Reihenfolge von
+    „Fraktion“. Darin stehen alle, die gesprochen haben; das Zitat darunter
+    gehört dem gehobenen Schild und wechselt beim Zeigen oder Tippen an Ort und
+    Stelle. Nie eine Auswahl mit „mehr anzeigen“: Wer dahinter steht, zählt
+    weniger.
   - **Zitate** aus Protokollen sind kursiv und ohne Anführungszeichen, sie sind
-    Zusammenfassungen. Oben steht je Partei höchstens eine Stimme, sonst kommt
-    bei einem Streitthema nur eine Seite zu Wort.
+    Zusammenfassungen. Wer damals für jemand anderen saß, trägt „damals CDU“.
 - **Personen-Seite** (`/council/person`, `components/person/`, seit 12/2026).
   Oft der erste Eindruck von Ratslotse: Wer einen Namen sucht, landet hier.
   - **Bühne** auf `.hh-tafel`: Name, Liste, ein bis zwei Sätze. Rechts der Sitz
