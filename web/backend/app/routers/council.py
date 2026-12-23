@@ -22,7 +22,7 @@ from council.cities.model import display_title
 from council.cities.store import CitiesStore
 from pathlib import Path
 
-from council import answer_blocks, indexnow, live_agenda, page_images, report_table, ris
+from council import answer_blocks, indexnow, live_agenda, page_images, report_table, ris, week_number
 from council.decision_search import keywords_of_question
 from council.store import CouncilStore
 from council.store_outlook import without_known_stops
@@ -660,18 +660,12 @@ def zahl_der_woche(
                     "sentence": _erster_satz(top.get("simple_summary")),
                     "session_date": top["session_date"], "window_days": days}
     # Ohne Betrag die Zahl der Beschlüsse — im kleinsten Fenster, in dem es
-    # überhaupt welche gibt. Bis 10/2026 immer 7 Tage: Nach Sommerpause und
-    # Wahl stand wochenlang eine orange „0" oben auf „Heute", obwohl die
-    # Ausschüsse längst wieder tagten (ihre Protokolle kommen ein bis drei
-    # Wochen später). Die App liest `window_days` mit (TodayView.swift).
-    # `date_from` geht mit: Der Link „Diese N ansehen“ filtert die Liste ab
-    # genau diesem Tag. Rechnete das Frontend ihn selbst (in UTC), lag er um
-    # Mitternacht einen Tag neben dem gezählten Fenster.
-    for days in (7, 30, 90):
-        seit = (today - timedelta(days=days)).isoformat()
-        anzahl = store.count_decisions_since(seit)
-        if anzahl:
-            return {"kind": "count", "count": anzahl, "window_days": days, "date_from": seit, "sentence": None}
+    # überhaupt welche gibt, mit dem Stand der Protokolle im Satz. `date_from`
+    # geht mit: Der Link „Diese N ansehen“ filtert die Liste ab genau diesem
+    # Tag. Rechnete das Frontend ihn selbst (in UTC), lag er um Mitternacht
+    # einen Tag neben dem gezählten Fenster.
+    if card := week_number.count_card(store, today):
+        return card
     return {"kind": "count", "count": 0, "window_days": 90,
             "date_from": (today - timedelta(days=90)).isoformat(), "sentence": None}
 

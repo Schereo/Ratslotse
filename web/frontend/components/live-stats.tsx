@@ -43,10 +43,11 @@ export function LiveStats({ inline = false }: { inline?: boolean } = {}) {
 
   if (inline) {
     return (
-      <p ref={ref} className="mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-muted-foreground lg:justify-start">
+      <p ref={ref} className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:gap-x-2 text-sm text-muted-foreground lg:justify-start">
         {items.map((it, i) => (
           <span key={it.label} className="inline-flex items-baseline gap-1.5">
-            {i > 0 && <span aria-hidden className="pr-2 text-muted-foreground/50">·</span>}
+            {/* On a phone the line wraps — a dot would stand alone at its start. */}
+            {i > 0 && <span aria-hidden className="hidden pr-2 text-muted-foreground/50 sm:inline">·</span>}
             <span className="font-display text-base font-bold tabular-nums text-foreground">
               {stats ? it.n.toLocaleString("de-DE") : "—"}
             </span>
