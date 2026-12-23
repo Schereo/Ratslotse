@@ -31,8 +31,8 @@ const MODES: { value: Mode; label: string }[] = [
   { value: "committee", label: "Ausschuss" },
   { value: "born", label: "Jahrgang" },
 ];
-/** So long the card waits when the mouse leaves a plate: on the way to the
- *  next one it glides instead of flickering. */
+/** So long the card stays when the mouse leaves a plate: on the way to the next
+ *  one there is no gap, and the next card does not have to fade in. */
 const LINGER = 90;
 
 const topicPath = (key: string) => `/council/roster/topic/${key}`;
@@ -113,7 +113,7 @@ function Plates({ roster, districts }: { roster: Roster; districts: District[] }
 
   const show = (p: Peek | null) => {
     clearTimeout(linger.current);
-    if (p) setPeek(p);
+    if (p) setPeek((open) => (open?.slug === p.slug ? { ...open, by: p.by } : { ...p, follows: open !== null }));
     else linger.current = setTimeout(() => setPeek(null), LINGER);
   };
 
@@ -195,7 +195,7 @@ function Plates({ roster, districts }: { roster: Roster; districts: District[] }
               ? () => { capture(); setAll(true); } : undefined}
             total={topic?.sayings.length ?? 0} />
         ))}
-        {peek && peeked && <PeekCard root={root} peek={peek} m={peeked} saying={quote} />}
+        {peek && peeked && <PeekCard key={peek.slug} root={root} peek={peek} m={peeked} saying={quote} />}
       </div>
       {order.mode === "committee" && order.at && (
         <More href={archivHref({ gremium: order.at })}>Seite des Ausschusses</More>

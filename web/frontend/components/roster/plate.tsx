@@ -12,7 +12,12 @@ import { cn, formatDate } from "@/lib/utils";
 
 /** The card a plate opens: `touch` stays until the next tap and carries the
  *  way to the page, the others follow the pointer or the focus. */
-export type Peek = { slug: string; by: "mouse" | "touch" | "key" };
+export type Peek = {
+  slug: string;
+  by: "mouse" | "touch" | "key";
+  /** Another plate's card was open a moment ago. */
+  follows?: boolean;
+};
 
 /** A name plate as it stands on the desks of the council chamber: a folded
  *  card with a foot. The mouse sees who it is by pointing at it and goes to the
@@ -76,6 +81,21 @@ export function Plate({ m, chair, quiet, peek, onPeek, onPick, className }: {
 }
 
 const WIDTH = 272;
+/** Between plate and card, above and below. */
+const GAP = 10;
+const GAP_BELOW = 8;
+
+/** Where the plate stands in `box` — without the transforms it wears while it
+ *  is lifted or still gliding to its place. */
+function placeIn(box: HTMLElement, plate: HTMLElement) {
+  let left = 0;
+  let top = 0;
+  for (let el: HTMLElement | null = plate; el && el !== box; el = el.offsetParent as HTMLElement | null) {
+    left += el.offsetLeft;
+    top += el.offsetTop;
+  }
+  return { left, top, width: plate.offsetWidth, height: plate.offsetHeight };
+}
 
 function Facts({ m }: { m: RosterMember }) {
   const voting = m.seats.filter((s) => s.votes);
@@ -100,7 +120,8 @@ function Facts({ m }: { m: RosterMember }) {
 }
 
 /** Who stands behind the plate — or, with a topic, what they last said. It
- *  hangs over the plate and never leaves the page. */
+ *  hangs over the plate and never leaves the page. Every plate has its own card
+ *  (`key`) that grows out of it: one card for all would fly across the page. */
 export function PeekCard({ root, peek, m, saying }: {
   root: RefObject<HTMLDivElement | null>;
   peek: Peek;
@@ -109,28 +130,35 @@ export function PeekCard({ root, peek, m, saying }: {
 }) {
   const card = useRef<HTMLDivElement>(null);
   const touch = peek.by === "touch";
-  const [at, setAt] = useState<{ left: number; top: number } | null>(null);
+  const [at, setAt] = useState<{ left: number; top: number; origin: string } | null>(null);
   useLayoutEffect(() => {
-    const box = root.current?.getBoundingClientRect();
-    const plate = root.current?.querySelector(`[data-flip="${CSS.escape(m.slug)}"]`)?.getBoundingClientRect();
-    const own = card.current?.getBoundingClientRect();
+    const box = root.current;
+    const plate = box?.querySelector<HTMLElement>(`[data-flip="${CSS.escape(m.slug)}"]`);
+    const own = card.current;
     if (!box || !plate || !own) return;
-    const middle = plate.left + plate.width / 2 - box.left - own.width / 2;
+    const spot = placeIn(box, plate);
+    const width = own.offsetWidth;
+    const height = own.offsetHeight;
+    const middle = spot.left + spot.width / 2;
     // Under the sticky header a card above the plate would be cut off. A finger
     // gets it below, so that it does not cover the switch it came from; only
     // where the tab bar is in the way it moves up.
-    const fits = plate.top - own.height - 10 > 72;
-    const above = touch ? fits && plate.bottom + own.height + 96 > window.innerHeight : fits;
+    const seen = box.getBoundingClientRect().top + spot.top;
+    const fits = seen - height - GAP > 72;
+    const above = touch ? fits && seen + spot.height + height + 96 > window.innerHeight : fits;
+    const left = Math.max(0, Math.min(middle - width / 2, box.clientWidth - width));
     setAt({
-      left: Math.max(0, Math.min(middle, box.width - own.width)),
-      top: above ? plate.top - box.top - own.height - 10 : plate.bottom - box.top + 8,
+      left,
+      top: above ? spot.top - height - GAP : spot.top + spot.height + GAP_BELOW,
+      // The edge of the plate, also where the card has moved in from the side.
+      origin: `${middle - left}px ${above ? height + GAP : -GAP_BELOW}px`,
     });
   }, [root, m.slug, saying, touch]);
   return (
     <div ref={card} data-peek aria-hidden={!touch}
-      style={{ width: `min(${WIDTH}px, 100%)`, left: at?.left ?? 0, top: at?.top ?? 0, visibility: at ? "visible" : "hidden", animationDuration: "160ms" }}
-      className={cn("gb-einblenden absolute z-30 rounded-xl border border-border bg-popover px-3.5 py-3 shadow-lg",
-        "transition-[left,top] duration-tipp ease-out-strong", !touch && "pointer-events-none")}>
+      style={{ width: `min(${WIDTH}px, 100%)`, left: at?.left ?? 0, top: at?.top ?? 0, visibility: at ? "visible" : "hidden", transformOrigin: at?.origin }}
+      className={cn("absolute z-30 rounded-xl border border-border bg-popover px-3.5 py-3 shadow-lg",
+        at && (peek.follows ? "gb-heraus-weiter" : "gb-heraus"), !touch && "pointer-events-none")}>
       <p className="font-display text-base font-semibold leading-tight text-popover-foreground">{m.name}</p>
       <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-muted-foreground">
         <PartyDot color={m.color} colorDark={m.color_dark} />{m.faction}
