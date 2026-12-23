@@ -66,6 +66,23 @@ GRUPPEN: tuple[tuple[str, ...], ...] = (
     # stand sie zweimal im Verzeichnis und galt im Rat ab 2026 als „neu"
     # (``council_history``: zwei Formen, also keine Geschichte).
     ("ruth-druegemoeller", "ruth-regina-druegemoeller"),
+    # Aus der Durchsicht aller Personen (12/2026). Je Gruppe dieselbe Fraktion
+    # und keine gemeinsame Anwesenheitsliste.
+    #
+    # „Ralf Briese, MdL": 2006/07 führten zwei Listen das Mandat im Landtag
+    # oder Bundestag im Namen, bei Ratsmitgliedern derselben Fraktion.
+    ("ralf-briese", "ralf-briese-mdl"),
+    ("daniela-pfeiffer", "daniela-pfeiffer-mdl"),
+    ("gesine-multhaupt", "gesine-multhaupt-mdb"),
+    # Eine Ratssitzung als „Ida" (01.11.2011), danach 22 Sitzungen als „Ina",
+    # beide Grüne in derselben Wahlperiode; nur eine Hannah Dasecke im Rat.
+    ("hannah-ina-dasecke", "hannah-ida-dasecke"),
+    # 176 Sitzungen FDP und zwei weitere unter der kurzen Form (2008, 2011),
+    # als Mitglied derselben Fraktion in derselben Wahlperiode.
+    ("klaus-dieter-reinking", "dieter-reinking"),
+    # Das Ratsinformationssystem führt den vollen Namen, die 180
+    # Anwesenheitslisten nie — ohne die Zeile fehlten ihm seine Stammdaten.
+    ("oliver-rohde", "gabriel-oliver-rohde"),
     # Geprüft am Bestand 21.08.2026 (Tims Befund, dass dieselbe Person zweimal
     # im Verzeichnis steht). Die vier folgenden Gruppen kommen aus derselben
     # Prüfung, decken aber einen Fall ab, den `verdachtsfaelle` bewusst nicht
