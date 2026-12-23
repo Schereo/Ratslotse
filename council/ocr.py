@@ -701,16 +701,40 @@ class Lesung:
         return self.uebersprungen == 0
 
 
+#: How a file starts that is a picture and not a PDF.
+_PICTURE_STARTS = (b"\xff\xd8\xff", b"\x89PNG", b"II*\x00", b"MM\x00*")
+
+
+def as_pdf(data: bytes) -> bytes:
+    """Wrap a bare picture into a PDF; everything else comes back unchanged.
+
+    The council info system also hands out scanned motions as JPEG, under the
+    same address and labelled like a PDF. pypdf then says "Stream has ended
+    unexpectedly" — on 23.12.2026 that was 101 of 913 motions, all readable.
+    """
+    if not data.startswith(_PICTURE_STARTS):
+        return data
+    from PIL import Image, ImageOps, ImageSequence  # noqa: PLC0415
+
+    with Image.open(io.BytesIO(data)) as picture:
+        pages = [ImageOps.exif_transpose(frame).convert("RGB")
+                 for frame in ImageSequence.Iterator(picture)]
+    out = io.BytesIO()
+    pages[0].save(out, "PDF", save_all=True, append_images=pages[1:],
+                  resolution=200, quality=92)
+    return out.getvalue()
+
+
 def lies_pdf(daten: bytes, model: str = MODEL, max_seiten: int | None = None,
              dpi: int = 200, aufrichten_an: bool = True,
              zweitleser: str | None = None) -> Lesung:
-    """Ein ganzes PDF lesen, Seite für Seite.
+    """Ein ganzes PDF (oder ein einzelnes Bild) lesen, Seite für Seite.
 
     Der Vollständigkeitszähler ist Absicht: Eine fehlende Seite lässt jede
     nachgelagerte Rechenprobe *weniger* prüfen, nicht scheitern. Ohne diese
     Zahl sähe ein halb gelesenes Dokument aus wie ein ganz gelesenes.
     """
-    leser = pypdf.PdfReader(io.BytesIO(daten))
+    leser = pypdf.PdfReader(io.BytesIO(as_pdf(daten)))
     seiten = leser.pages if max_seiten is None else leser.pages[:max_seiten]
     teile: list[str] = []
     gelesen = uebersprungen = gedreht = zweit_gelesen = 0
