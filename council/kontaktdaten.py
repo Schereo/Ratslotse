@@ -137,16 +137,26 @@ _TRENNSTRICH = re.compile(r"(?<=[A-Za-z0-9])-[^\S\n]*+\n\s*+(?=[A-Za-z0-9])")
 _MUSTER = HART + NUR_INDEX
 
 
+def _ohne(muster: tuple[re.Pattern[str], ...], text: str) -> str:
+    for m in muster:
+        text = m.sub(PLATZHALTER, text)
+    return text
+
+
 def entfernen(text: str | None) -> str:
     """Kontonummern und Anschriften **aus dem Bestand** nehmen.
 
     Läuft beim SPEICHERN, nicht beim Indexieren — was hier herausfällt, ist
     ohne erneutes Laden des PDF weg. Deshalb nur :data:`HART`.
+
+    Trennstriche am Zeilenende zieht sie nur zusammen, wo sich dahinter noch
+    eine Angabe versteckt. Bis 23.12.2026 tat sie es überall: Aus „SPD-⏎
+    Fraktion“ wurde im Bestand „SPDFraktion“, und an solchen Wörtern hängt,
+    wer einen Antrag gestellt hat.
     """
-    aus = _TRENNSTRICH.sub("", text or "")
-    for muster in HART:
-        aus = muster.sub(PLATZHALTER, aus)
-    return aus
+    aus = _ohne(HART, text or "")
+    flach = _TRENNSTRICH.sub("", aus)
+    return _ohne(HART, flach) if any(muster.search(flach) for muster in HART) else aus
 
 
 def maskieren(text: str | None) -> str:

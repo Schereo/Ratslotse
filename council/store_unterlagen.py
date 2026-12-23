@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 from datetime import datetime, UTC
 
+from council.kontaktdaten import maskieren
 from council.store_basis import StoreBasis
 
 
@@ -107,11 +108,13 @@ class UnterlagenMixin(StoreBasis):
 
     def session_documents_without_text(self, ksinr: int) -> list[dict]:
         """The same for one session, whatever its date — for the sessions
-        ``council/session_refresh.py`` reads again."""
+        ``council/session_refresh.py`` reads again. Not the ones already read
+        at their template (three in five): every reader looks there first."""
         return [dict(r) for r in self._conn.execute(
-            "SELECT DISTINCT document_id, label, url FROM council_agenda_attachments "
+            "SELECT DISTINCT document_id, label, url FROM council_agenda_attachments aa "
             "WHERE ksinr = ? AND raw_text IS NULL AND document_id IS NOT NULL AND label != 'Vorlage' "
-            "ORDER BY id", (ksinr,))]
+            "AND NOT EXISTS (SELECT 1 FROM council_attachments t WHERE t.document_id = aa.document_id "
+            "AND t.status IN ('ok', 'empty')) ORDER BY id", (ksinr,))]
 
     def set_punkt_anlagentext(self, url: str, text: str) -> None:
         """Den Text einer Punkt-Anlage setzen — an jeder Zeile mit dieser URL.
@@ -316,12 +319,14 @@ class UnterlagenMixin(StoreBasis):
                      "page": page, "n_pages": len(seiten) if seiten else None, "text": None, "whole": False}
         if not text:
             return out
+        # Phone numbers and e-mail addresses stay in the stored text but do not
+        # leave it, as in the search index (council/kontaktdaten.py).
         if page and seiten:
             if 1 <= page <= len(seiten):
-                out["text"] = seiten[page - 1].strip()[:self.SEITE_MAX] or None
+                out["text"] = maskieren(seiten[page - 1]).strip()[:self.SEITE_MAX] or None
             return out
         # Ohne Seite (oder ohne Seitengrenzen): der Anfang der ganzen Unterlage.
-        out["text"] = text.strip()[:self.SEITE_MAX]
+        out["text"] = maskieren(text).strip()[:self.SEITE_MAX]
         out["whole"] = True
         return out
 
