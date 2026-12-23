@@ -412,7 +412,7 @@ class PersonenMixin(StoreBasis):
                    for e in liste if e.get("art") == "council"]
         return treffer[0] if len(treffer) == 1 else None
 
-    def personen_lexikon(self) -> list[dict]:
+    def personen_lexikon(self, members: list[dict] | None = None) -> list[dict]:
         """Das Personen-Lexikon für die Badges im Antwort-Text (Tims Wunsch
         12.08.): Ratsmitglieder aus dem Verzeichnis (Partei, Zeitraum,
         Personen-Seite) plus Verwaltungsleute aus den Anwesenheitslisten —
@@ -429,7 +429,9 @@ class PersonenMixin(StoreBasis):
         weil sie in keiner Anwesenheitsliste des Stadtrats vorkommen. Ihre
         Rolle ist die **Funktion aus dem Bericht**, ihr Zeitraum sind die
         **Berichtsjahrgänge**, in denen sie vorkommen — mehr ist nicht belegt
-        (s. :meth:`_beteiligungs_personen`)."""
+        (s. :meth:`_beteiligungs_personen`).
+
+        ``members`` is the result of :meth:`list_members`, if the caller has it."""
         from datetime import date, timedelta
         as_of_date = (date.today() - timedelta(days=365)).isoformat()
         namensteile = self.namensteile
@@ -438,7 +440,7 @@ class PersonenMixin(StoreBasis):
         gesehen: set[str] = set()
         offices = self._administration()
         council_until: dict[str, str] = {}
-        for m in self.list_members():
+        for m in members if members is not None else self.list_members():
             vor, nach = namensteile(m["name"])
             if not nach:
                 continue
@@ -877,12 +879,13 @@ class PersonenMixin(StoreBasis):
         # Anwesenheit: je Namensform die Tage im Plenum, dazu alle Formen
         # mit Mandat (für den Slug des Profils).
         plenum: dict[str, set[str]] = {}
-        forms: set[str] = set()
+        forms: dict[str, list[str]] = {}
         for r in self._conn.execute(
                 "SELECT a.name, cs.committee, cs.session_date FROM council_attendance a "
                 "JOIN council_sessions cs ON cs.ksinr = a.ksinr "
                 "WHERE a.role IN ('member','chair') AND a.name IS NOT NULL AND a.name != ''"):
-            forms.add(r["name"])
+            if r["name"] not in forms:
+                forms[r["name"]] = toks(r["name"])
             if r["committee"] == self.PLENUM and r["session_date"] and r["session_date"] < stop:
                 plenum.setdefault(r["name"], set()).add(r["session_date"])
         # Ratsinformationssystem: Mandate im Rat als Zeiträume.
@@ -896,6 +899,7 @@ class PersonenMixin(StoreBasis):
         except sqlite3.OperationalError as e:
             if not tabelle_fehlt(e):
                 raise
+        ris_forms = {k: toks(name) for k, (name, _) in ris.items()}
         # Ein offenes Mandat läuft bis zum Tag vor dem Stichtag — nicht in die
         # neue Wahlperiode hinein.
         from datetime import date, timedelta
@@ -907,9 +911,9 @@ class PersonenMixin(StoreBasis):
             if not f or not l:
                 out.append({"slug": None, "terms": [], "years": []})
                 continue
-            hit_forms = [n for n in forms if matches(toks(n), f, l)]
+            hit_forms = [n for n, t in forms.items() if matches(t, f, l)]
             slugs = {self.person_slug(n) for n in hit_forms}
-            hit_ris = [k for k, (n, _) in ris.items() if matches(toks(n), f, l)]
+            hit_ris = [k for k, t in ris_forms.items() if matches(t, f, l)]
             if len(slugs) > 1 or len(hit_ris) > 1:
                 out.append({"slug": None, "terms": [], "years": []})
                 continue
@@ -1180,8 +1184,17 @@ class PersonenMixin(StoreBasis):
                                        "first": None, "last": None, "party_at": None,
                                        "plenum": 0, "org_at": None, "phasen": {},
                                        "mandate": None})
+        # 37,000 rows, but few names and labels: read each of them once.
+        slugs: dict[str, str] = {}
+        labels: dict[str | None, tuple[str | None, str | None]] = {}
         for r in rows:
-            sl = self.person_slug(r["name"])
+            if r["name"] not in slugs:
+                slugs[r["name"]] = self.person_slug(r["name"])
+            if r["party"] not in labels:
+                c = classify_faction(r["party"])
+                labels[r["party"]] = (c["label"] if c["kind"] in ("party", "group") else None,
+                                      self._organisation_label(r["party"]))
+            sl = slugs[r["name"]]
             if not sl:
                 continue
             e = g[sl]
@@ -1196,8 +1209,7 @@ class PersonenMixin(StoreBasis):
             # Nur Partei/Gruppe als „aktuelle" Zugehörigkeit merken (gruppen-bewusst:
             # „FDP/Volt"→Gruppe, nicht →FDP); blanke Streusitzungen (parteilos)
             # nicht, damit das Verzeichnis nicht auf einen Ausreißer umklappt.
-            c = classify_faction(r["party"])
-            p = c["label"] if c["kind"] in ("party", "group") else None
+            p, org = labels[r["party"]]
             if p or r["committee"] == self.PLENUM:
                 von, bis = e["mandate"] or (d, d)
                 e["mandate"] = (min(von, d), max(bis, d))
@@ -1212,7 +1224,6 @@ class PersonenMixin(StoreBasis):
                 e["phasen"][p] = (min(von, d), max(bis, d))
             # Entsendende Organisation der beratenden Mitglieder: dasselbe Feld
             # trägt bei ihnen keinen Fraktions-, sondern einen Verbandsnamen.
-            org = self._organisation_label(r["party"])
             if org and (e["org_at"] is None or d >= e["org_at"][0]):
                 e["org_at"] = (d, org)
         ris = self._ris_ratsmitglieder()

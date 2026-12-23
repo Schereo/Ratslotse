@@ -20,6 +20,7 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import type { ApiAntwort } from "./vertrag";
+import { APP_CONFIG_URL } from "./analysis-urls";
 import { api } from "./api";
 import { APP_CONFIG_KEY } from "./app-config-key";
 
@@ -45,7 +46,7 @@ export function featureAktiv(config: { features?: string[] | null } | undefined 
 export function useAppConfig() {
   return useQuery({
     queryKey: APP_CONFIG_KEY,
-    queryFn: () => api.get<AppConfig>("/app-config"),
+    queryFn: () => api.get<AppConfig>(APP_CONFIG_URL),
     staleTime: 5 * 60 * 1000,
     // Ein Fehler hier darf keine Seite umbringen: Ohne Antwort ist jeder
     // Schalter aus, und das ist der sichere Zustand.

@@ -20,15 +20,18 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { notFound, useRouter, useSearchParams } from "next/navigation";
 import { ArrowUpRight, Building2, ChevronLeft, ChevronRight, Search } from "lucide-react";
 
-import { AnalyseReiter } from "@/components/analyse-reiter";
 import { DecisionLinkCard, POLICY_FIELD_LABELS } from "@/components/decision-ui";
 import { BewegungKarte, type Bewegung } from "@/components/ideen/bewegung-karte";
+import { Board, CARDS, CHIPS, FIELDS, ListSection, PAGE, PageHead, SINGLE, SingleHead } from "@/components/ideen/frame";
+import { BoardSkeleton, CardsSkeleton, CitiesLine, CountSkeleton, FieldChips, FieldsSkeleton, IdeasSkeleton, StatusSkeleton } from "@/components/ideen/skeleton";
 import { STAND } from "@/components/ideen/stand";
+import { Line } from "@/components/skeleton-form";
 import { ZeitleisteLegende } from "@/components/ideen/zeitleiste";
 import { Lotti } from "@/components/lotti";
 import { alsFilterwechsel, imBlickHalten } from "@/components/scroll-memory";
 import { Card } from "@/components/ui/card";
-import { CardListSkeleton, DetailSkeleton, ErrorState, PageHeader } from "@/components/ui";
+import { CardListSkeleton, ErrorState } from "@/components/ui";
+import { IDEA_BOARD_URL, IDEA_FIELDS_URL, MOVEMENTS_PER_PAGE, STANDINGS, movementsUrl } from "@/lib/analysis-urls";
 import { api } from "@/lib/api";
 import { featureAktiv, useAppConfig } from "@/lib/features";
 import { aufzaehlung, rueckmeldungsFehler, standZeilen } from "@/lib/ideen";
@@ -89,7 +92,7 @@ function Uebersicht({ felder, onFeld, fehler }: {
   felder: Felder | undefined; onFeld: (f: string) => void; fehler?: React.ReactNode;
 }) {
   const liste = felder?.fields ?? [];
-  if (!felder) return <>{fehler}</>;
+  if (!felder) return fehler ?? <FieldsSkeleton />;
   if (!liste.length) {
     // Kein Takt-Versprechen: Wann der nächste Abgleich läuft, weiß die Seite
     // nicht (bis 10/2026 stand hier „der wöchentliche Abgleich", während der
@@ -103,7 +106,7 @@ function Uebersicht({ felder, onFeld, fehler }: {
   }
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className={FIELDS}>
       {liste.map((f) => (
         <button
           key={f.field}
@@ -556,13 +559,7 @@ const STAENDE: { wert: string; text: string; zaehlt: string[] }[] = [
   { wert: "vorhanden", text: "Hat Oldenburg", zaehlt: ["present"] },
   { wert: "alle", text: "Alle", zaehlt: [] },
 ];
-const STAND_PARAM: Record<string, string> = {
-  offen: "missing,partial",
-  vorhanden: "present",
-  alle: "",
-};
-
-const PRO_SEITE = 12;
+const PRO_SEITE = MOVEMENTS_PER_PAGE;
 
 /** Der Zustand der Übersicht steht in der ADRESSE, nicht im Speicher: Wer
  *  von einer Ideen-Seite zurückkommt, findet Feld, Filter und Suche wieder,
@@ -578,7 +575,7 @@ function zustandAus(params: URLSearchParams | null): Zustand {
   const stand = params?.get("stand") ?? "offen";
   return {
     feld: params?.get("feld") ?? "",
-    stand: STAND_PARAM[stand] !== undefined ? stand : "offen",
+    stand: STANDINGS[stand] !== undefined ? stand : "offen",
     q: params?.get("q") ?? "",
     sort: params?.get("sort") === "zuletzt" ? "zuletzt" : "staedte",
     seite: Math.max(1, Number(params?.get("seite") ?? "1") || 1),
@@ -598,28 +595,13 @@ function adresse(z: Zustand): string {
   return s ? `/council/ideen?${s}` : "/council/ideen";
 }
 
-function bewegungsAnfrage(z: Zustand, extra: Record<string, string> = {}): string {
-  const p = new URLSearchParams({
-    oldenburg: STAND_PARAM[z.stand],
-    sort: z.sort,
-    page: String(z.seite),
-    per_page: String(PRO_SEITE),
-    ...extra,
-  });
-  if (z.feld) p.set("field", z.feld);
-  if (z.q) p.set("q", z.q);
-  return `/council/cities/movements?${p.toString()}`;
-}
-
 // Die Abfragen der Abschnitte, an EINER Stelle: Die Abschnitte lesen sie, und
 // die Seite stößt sie schon an, solange /app-config noch unterwegs ist (s.
 // `View`). Zwei Fassungen mit verschiedenen Schlüsseln hießen zwei Abrufe.
 function boardQuery() {
   return queryOptions({
     queryKey: ["bewegungen-tafel"],
-    queryFn: () =>
-      api.get<Bewegungen>(
-        "/council/cities/movements?min_cities=5&oldenburg=missing,partial&sort=zuletzt&per_page=3"),
+    queryFn: () => api.get<Bewegungen>(IDEA_BOARD_URL),
     staleTime: 60 * 60 * 1000,
   });
 }
@@ -627,7 +609,7 @@ function boardQuery() {
 function movementsQuery(z: Zustand) {
   return queryOptions({
     queryKey: ["bewegungen", z.feld, z.stand, z.q, z.sort, z.seite],
-    queryFn: () => api.get<Bewegungen>(bewegungsAnfrage(z)),
+    queryFn: () => api.get<Bewegungen>(movementsUrl(z)),
     staleTime: 10 * 60 * 1000,
   });
 }
@@ -652,7 +634,7 @@ function ideaSearchQuery(frage: string) {
 function fieldsQuery() {
   return queryOptions({
     queryKey: ["ideen-felder"],
-    queryFn: () => api.get<Felder>("/council/cities/ideas/fields"),
+    queryFn: () => api.get<Felder>(IDEA_FIELDS_URL),
     staleTime: 60 * 60 * 1000,
   });
 }
@@ -662,45 +644,24 @@ function zielFuer(b: Bewegung, z: Zustand): string {
   return `/council/ideen/bewegung?id=${b.cluster_id}${von ? `&von=${encodeURIComponent(von)}` : ""}`;
 }
 
-/** „Gerade in Bewegung": die großen — ab fünf Städten, Oldenburg noch offen,
- *  die zuletzt bewegten zuerst. Nach „meiste Städte" sortiert zeigte sie
- *  dieselben drei Karten, mit denen die Liste darunter beginnt.
- *
- *  Anzeigetafel, hell getönt, nie eine dunkle Karte im Hellmodus (Tims
- *  Regel). Sie steht nur in der ungefilterten Ansicht: Mit einem Feld oder
- *  einer Suche gewählt wäre sie eine zweite, kleinere Kopie der Liste. */
+/** Sie steht nur in der ungefilterten Ansicht: Mit einem Feld oder einer Suche
+ *  gewählt wäre sie eine zweite, kleinere Kopie der Liste. */
 function Tafel({ zustand }: { zustand: Zustand }) {
-  const { data } = useQuery(boardQuery());
+  const { data, isPending } = useQuery(boardQuery());
+  if (isPending) return <BoardSkeleton />;
   if (!data || data.items.length === 0) return null;
   return (
-    <section aria-labelledby="tafel-titel" className="hh-tafel grid gap-3.5 rounded-[18px] p-4 sm:p-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 id="tafel-titel" className="font-display text-[19px] font-bold text-foreground">
-          Gerade in Bewegung
-        </h2>
-        <span className="text-sm text-muted-foreground">
-          Zuletzt beraten: Ideen aus fünf und mehr Räten, die Oldenburg nicht oder nur halb hat
-        </span>
-      </div>
-      <div className="grid gap-3 md:grid-cols-3">
-        {data.items.map((b) => (
-          <BewegungKarte
-            key={b.cluster_id}
-            bewegung={b}
-            achse={data.axis}
-            href={zielFuer(b, zustand)}
-            gross
-          />
-        ))}
-      </div>
-      <ZeitleisteLegende />
-    </section>
+    <Board>
+      {data.items.map((b) => (
+        <BewegungKarte key={b.cluster_id} bewegung={b} achse={data.axis} href={zielFuer(b, zustand)} gross />
+      ))}
+    </Board>
   );
 }
 
 function Chip({
   an, onClick, children, zahl,
-}: { an: boolean; onClick: () => void; children: React.ReactNode; zahl?: number }) {
+}: { an: boolean; onClick: () => void; children: React.ReactNode; zahl?: React.ReactNode }) {
   return (
     <button
       type="button"
@@ -724,11 +685,12 @@ function Chip({
 }
 
 function Steuerung({
-  zustand, setze, felder, zaehler,
+  zustand, setze, felder, laedt, zaehler,
 }: {
   zustand: Zustand;
   setze: (z: Partial<Zustand>) => void;
   felder: Felder | undefined;
+  laedt: boolean;
   zaehler: Record<string, number> | undefined;
 }) {
   const [text, setText] = useState(zustand.q);
@@ -739,17 +701,18 @@ function Steuerung({
   const zahlFuer = (zaehlt: string[]) =>
     zaehler
       ? (zaehlt.length ? zaehlt : Object.keys(zaehler)).reduce((n, k) => n + (zaehler[k] ?? 0), 0)
-      : undefined;
+      : laedt ? <Line n={2} /> : undefined;
   return (
     <div className="grid gap-3">
       <div
-        className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [mask-image:linear-gradient(90deg,#000_92%,transparent)] [scrollbar-width:thin]"
+        className={CHIPS}
         role="group"
         aria-label="Themenfeld"
       >
-        <Chip an={!zustand.feld} onClick={() => setze({ feld: "", seite: 1 })} zahl={alle || undefined}>
+        <Chip an={!zustand.feld} onClick={() => setze({ feld: "", seite: 1 })} zahl={alle || (laedt ? <Line n={2} /> : undefined)}>
           Alle Felder
         </Chip>
+        {laedt && <FieldChips />}
         {mitBewegungen.map((f) => (
           <Chip
             key={f.field}
@@ -866,35 +829,25 @@ function Blaettern({
 }
 
 function BewegungenListe({
-  zustand, setze, felder,
-}: { zustand: Zustand; setze: (z: Partial<Zustand>) => void; felder: Felder | undefined }) {
+  zustand, setze, felder, laedt,
+}: { zustand: Zustand; setze: (z: Partial<Zustand>) => void; felder: Felder | undefined; laedt: boolean }) {
   const { data, isPending, isError, refetch, isFetching } = useQuery({
     ...movementsQuery(zustand),
     placeholderData: (vorher) => vorher,
   });
   const gefiltert = Boolean(zustand.feld || zustand.q || zustand.stand !== "offen");
   return (
-    <section aria-labelledby="bewegungen-titel" className="grid gap-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 id="bewegungen-titel" className="font-display text-[19px] font-bold text-foreground">
-          Ideen, die mehrere Räte hatten
-        </h2>
-        {data && (
-          <span className="font-mono text-meta text-muted-foreground">
-            {data.total} {data.total === 1 ? "Idee" : "Ideen"} · ab 2 Städten
-          </span>
-        )}
-      </div>
-      <Steuerung zustand={zustand} setze={setze} felder={felder} zaehler={data?.counts} />
+    <ListSection count={data ? `${data.total} ${data.total === 1 ? "Idee" : "Ideen"} · ab 2 Städten` : isPending && <CountSkeleton />}>
+      <Steuerung zustand={zustand} setze={setze} felder={felder} laedt={laedt} zaehler={data?.counts} />
       <ZeitleisteLegende />
       {/* Ein Fehler ist keine Leere: Bis 10/2026 zeigte ein gescheiterter
           Abruf „Noch keine Bewegungen" — als gäbe es keine. */}
-      {isPending && !data ? null : isError && !data ? (
+      {isPending && !data ? <CardsSkeleton /> : isError && !data ? (
         <ErrorState title="Die Ideen konnten nicht geladen werden"
                     onRetry={() => void refetch()} busy={isFetching} />
       ) : data && data.items.length > 0 ? (
         <>
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <div className={CARDS}>
             {data.items.map((b) => (
               <BewegungKarte key={b.cluster_id} bewegung={b} achse={data.axis} href={zielFuer(b, zustand)} />
             ))}
@@ -905,7 +858,7 @@ function BewegungenListe({
       ) : (
         <Leer gefiltert={gefiltert} zuruecksetzen={() => setze({ feld: "", stand: "offen", q: "", seite: 1 })} />
       )}
-    </section>
+    </ListSection>
   );
 }
 
@@ -967,7 +920,7 @@ export default function View() {
   // Schalter aus → 404 wie jede andere geschaltete Seite (Muster: /karte),
   // nicht eine leere Seite. Aber erst nach der Antwort von /app-config:
   // „noch nicht geladen" wäre sonst AUS und träfe jeden beim ersten Aufruf.
-  if (!cfg.isSuccess && !cfg.isError) return <DetailSkeleton />;
+  if (!cfg.isSuccess && !cfg.isError) return <IdeasSkeleton />;
   if (!an) notFound();
   const ungefiltert = !zustand.feld && !zustand.q;
   const { stand, luecke, sperre } = standZeilen(felder?.data_status);
@@ -977,37 +930,9 @@ export default function View() {
   ) : null;
 
   return (
-    <div className="space-y-6">
-      {/* Ein Reiter der Analyse, kein eigener Punkt in der Navigation (Tim,
-          23.09.2026) — die Leiste ist dieselbe wie auf der Analyse-Seite. */}
-      <div>
-        {/* Derselbe Kopf wie auf /council?tab=analysis — sonst spränge die
-            Reiter-Leiste beim Wechsel um eine Überschrift nach oben. */}
-        <PageHeader
-          title="Analyse"
-          description="Trends, Parteien, Personen und Ziele im Überblick."
-        />
-        <AnalyseReiter aktiv="staedte" className="mt-4" />
-      </div>
-      <div className="max-w-3xl">
-        <h2 className="font-display text-[24px] font-bold leading-tight text-foreground sm:text-[28px]">
-          Ideen aus anderen Städten
-        </h2>
-        <p className="mt-2 text-lese text-foreground/90">
-          {/* Die Städte kommen aus den DATEN, nicht aus diesem Satz. Fest
-              aufgezählt stand hier bis zum 13.09.2026 „Osnabrück,
-              Braunschweig, Münster, Potsdam und Magdeburg" — und das war
-              falsch, sobald Hannover, Wolfsburg und Hildesheim dazukamen. */}
-          Was Räte in {staedte} beantragt oder beschlossen haben — und ob
-          Oldenburg dasselbe schon hat. Nicht alles davon wurde dort auch
-          beschlossen; das Ergebnis steht bei jeder Vorlage.
-        </p>
-        <p className="mt-2 text-hinweis text-muted-foreground">
-          Den Stand in Oldenburg prüft ein Sprachmodell an Oldenburger
-          Beschlüssen; sie stehen auf jeder Ideen-Seite. Ob sich ein Antrag
-          lohnt, sagt hier bewusst niemand: Das hängt an Mehrheiten und
-          Haushaltslage.
-        </p>
+    <div className={PAGE}>
+      <PageHead cities={felderAbfrage.isPending ? <CitiesLine /> : staedte}>
+        {felderAbfrage.isPending && <StatusSkeleton />}
         {stand && (
           // Wie alt ist, was hier steht? Der älteste Abgleich unter den
           // Städten — und wo ein Bestand deutlich früher endet.
@@ -1021,25 +946,18 @@ export default function View() {
           // bleibt auf der Seite; der Satz sagt, warum nichts dazukommt.
           <p className="mt-1 text-hinweis text-muted-foreground">{sperre}</p>
         )}
-      </div>
+      </PageHead>
 
       {ungefiltert && zustand.stand === "offen" && <Tafel zustand={zustand} />}
 
-      <BewegungenListe zustand={zustand} setze={setze} felder={felder} />
+      <BewegungenListe zustand={zustand} setze={setze} felder={felder} laedt={felderAbfrage.isPending} />
 
       {/* Die einzelnen Ideen: was bisher EIN anderer Rat hatte — und jede
           Vorlage einzeln. Sie bleiben (Tims Entscheidung vom 22.09.2026),
           stehen aber unter den Bewegungen: 89 % aller Ideen stehen nur in
           einer Stadt, und eine Stadt ist eine Beobachtung, noch kein Trend. */}
-      <section ref={einzeln} aria-labelledby="einzeln-titel" className="grid scroll-mt-20 gap-3 border-t border-border pt-6">
-        <div>
-          <h2 id="einzeln-titel" className="font-display text-[19px] font-bold text-foreground">
-            Einzelne Ideen
-          </h2>
-          <p className="mt-1 max-w-prose text-sm text-muted-foreground">
-            Jede Vorlage für sich — auch, was bisher nur ein anderer Rat hatte.
-          </p>
-        </div>
+      <section ref={einzeln} aria-labelledby="einzeln-titel" className={SINGLE}>
+        <SingleHead />
         {zustand.q ? (
           <Suchergebnis frage={zustand.q} />
         ) : zustand.feld ? (
