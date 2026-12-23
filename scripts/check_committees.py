@@ -22,6 +22,7 @@ from council.agenda_diff import (anlagen_schluessel, diff_satz,
                                  diff_tagesordnung, hat_aenderungen,
                                  nur_nummern_versatz)
 from council import indexnow, social_text
+from council.committee_rules import RENAMED
 from council.committee_summary import summarize_agenda_items
 from council.ergebnisse import sitzung_href
 from council import tagesordnung_mail
@@ -231,6 +232,9 @@ def _diff_fuer(alt: list[dict] | None, jetzt: list[dict]) -> dict | None:
 def main() -> dict:
     """Gibt die Kennzahlen des Laufs für die Cron-Übersicht zurück."""
     ratslotse_store = Store(RATSLOTSE_DB)
+    moved = ratslotse_store.move_subscriptions(RENAMED)
+    if moved:
+        print(f"Moved {moved} subscriptions to renamed committees")
     all_subs = ratslotse_store.get_all_subscriptions()       # {owner_id: [committee_name]}
     targets = ratslotse_store.get_subscription_targets()     # {owner_id: {channel, chat, email}}
 
