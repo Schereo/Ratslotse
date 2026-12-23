@@ -15,7 +15,11 @@ import { cn } from "@/lib/utils";
 /** The page the topic stands on — the backend only follows names of that page. */
 export type FollowTarget = { decision_id: number } | { topic_slug: string };
 
-export function FollowByMail({ name, target, className }: { name: string; target: FollowTarget; className?: string }) {
+export function FollowByMail({ name, target, named = false, className }: {
+  name: string; target: FollowTarget; className?: string;
+  /** Say the name in the sentence, where it does not stand right above. */
+  named?: boolean;
+}) {
   const id = useId();
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
@@ -49,7 +53,7 @@ export function FollowByMail({ name, target, className }: { name: string; target
   return (
     <form onSubmit={onSubmit} className={cn("space-y-2", className)}>
       <label htmlFor={id} className="block text-sm text-foreground">
-        E-Mail, sobald es auf einer Tagesordnung steht oder entschieden ist
+        E-Mail, sobald {named ? <span className="font-semibold">„{name}“</span> : "es"} auf einer Tagesordnung steht oder entschieden ist
       </label>
       <div className="flex gap-2">
         <Input id={id} type="email" required autoFocus autoComplete="email" inputMode="email" maxLength={254}

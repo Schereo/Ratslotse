@@ -647,6 +647,10 @@ iOS-Schrift.
     Unterlagen keines, liegt ein frei lizenziertes Foto in
     `council/themenbilder/` (`QUELLEN.md` dort). Ein weißer Scan-Rand oder ein
     angeschnittenes Logo wird abgeschnitten (`clip`), der Nachweis bleibt.
+  - **„Verfolgen“ steht in der Kopfzeile neben „Teilen“**, in derselben
+    stillen Form. Für Gäste klappt dort das Feld für die E-Mail-Adresse auf:
+    auf dem Handy im Fluss, ab `sm` als kleine Fläche über dem Bild, sonst
+    schöbe es den ganzen Auftakt nach unten.
   - **Frag den Rat ist der Fuß des Auftakts** (`FragDenRatChat gross rollen`),
     für Gäste wie für Angemeldete: das Feld in voller Breite, darunter drei
     Fragen als Pillen — kurz beschriftet (`beispielfragen_kurz`), gestellt
