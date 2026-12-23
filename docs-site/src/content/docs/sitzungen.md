@@ -83,8 +83,11 @@ jede Kopfzeile ausblendet.
 
 Die Lesespalte steht in Reitern: Überblick (Kurzfassung, Dossier, Haushalt,
 Wahlprogramme, Ähnliches), Argumente, Fraktionen, Vorgeschichte, Unterlagen
-und, hinter dem Schalter `notizen`, Meine Notiz. „Frag den Rat“ bleibt in der
-Seitenspalte. So stehen Notiz und Chat nebeneinander, und die Notiz bleibt
+und, hinter dem Schalter `notizen`, Meine Notiz. „Frag den Rat“ steht am
+Handy direkt unter dem Titel, auf breiten Bildschirmen in der Seitenspalte, die
+beim Lesen mitläuft. Es antwortet zuerst aus den
+[Unterlagen des Punkts](/docs/frag-den-rat/#auf-der-seite-eines-beschlusses-oder-punkts).
+So stehen Notiz und Chat nebeneinander, und die Notiz bleibt
 beim Scrollen neben einem langen Chat stehen. Nur der Notiz-Reiter wird
 gemerkt (`sessionStorage`): Wer eine Sitzung Punkt für Punkt mitschreibt,
 landet mit „Weiter“ wieder in der Notiz. Die folgenden Abschnitte sind die

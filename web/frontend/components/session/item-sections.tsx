@@ -9,7 +9,7 @@ import Link from "next/link";
 import { ArrowRight, ChevronDown, ExternalLink } from "lucide-react";
 import { formatDate } from "@/components/ui";
 import { OUTCOME_DOT_CLS, OUTCOME_WORD, normalizeParty, partyBrand, voteLabel } from "@/components/decision-ui";
-import { FragDenRatChat, type ChatAblage } from "@/components/frag-den-rat-chat";
+import { FragTafel, type ChatAblage } from "@/components/frag-den-rat-chat";
 import { useVorschlagsfragen } from "@/lib/vorschlagsfragen";
 import { KiStern } from "@/components/ki-stern";
 import { localTodayISO } from "@/lib/live";
@@ -252,8 +252,9 @@ export function Unterlagen({ p, titel, bare }: { p: Punkt; titel: string | null;
  *  als Gegenstand (`ksinr` + `top` → `screen.refs`, Plan 3.10) — seit
  *  11.11.2026 direkt auf der Seite (`FragDenRatChat`). Ohne Konto führt eine
  *  Frage wie jeder Frage-Chip zur Anmeldung und danach zur Fragen-Seite. */
-export function FragDenRat({ p, ablage }: {
+export function FragDenRat({ p, ablage, className }: {
   p: Punkt;
+  className?: string;
   /** Mitlesen: hebt das Gespräch je Punkt auf (s. `ChatAblage`). */
   ablage?: ChatAblage;
 }) {
@@ -273,20 +274,12 @@ export function FragDenRat({ p, ablage }: {
     `/fragen?q=${encodeURIComponent(q)}&chip=1&ksinr=${p.ksinr}&top=${encodeURIComponent(nr)}`;
   const an = p.documents.length;
   return (
-    <section aria-labelledby="frag-den-rat" className="rounded-2xl border border-border bg-card shadow-sm">
-      <div className="border-b border-border p-4">
-        <h2 id="frag-den-rat" className="font-display text-base font-semibold text-foreground">
-          Frag den Rat
-          <KiStern className="ml-1" text="Automatische Antwort aus den Unterlagen zu diesem Punkt. Kann unvollständig sein — Quellen prüfen." />
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          zu {nr}{an > 0 && ` und ${an === 1 ? "seiner Unterlage" : `seinen ${an} Unterlagen`}`}
-        </p>
-      </div>
-      <FragDenRatChat seite={{ route: "/council/punkt", refs: { ksinr: p.ksinr, item_number: nr } }}
-        vorschlaege={vorschlaege} fallbackHref={ziel} platzhalter="Deine Frage zu diesem Punkt …"
-        ablage={ablage && { map: ablage, key: nr }} />
-    </section>
+    <FragTafel id="frag-den-rat" className={className}
+      zu={`zu ${nr}${an > 0 ? ` und ${an === 1 ? "seiner Unterlage" : `seinen ${an} Unterlagen`}` : ""}`}
+      hinweis="Automatische Antwort aus den Unterlagen zu diesem Punkt. Kann unvollständig sein — Quellen prüfen."
+      seite={{ route: "/council/punkt", refs: { ksinr: p.ksinr, item_number: nr } }}
+      vorschlaege={vorschlaege} fallbackHref={ziel} platzhalter="Deine Frage zu diesem Punkt …"
+      ablage={ablage && { map: ablage, key: nr }} />
   );
 }
 
@@ -298,7 +291,7 @@ export function WieEsWeitergeht({ p, now }: { p: Punkt; now: Date }) {
   const phase = sessionPhase(p, now);
   const ab = p.session_time ? `${p.session_time.slice(0, 5)} Uhr` : null;
   const erst = p.decision_id != null || p.has_protocol ? null
-    : phase === "past" ? "Das Protokoll liegt noch nicht vor. Sobald es da ist, steht das Ergebnis hier."
+    : phase === "past" ? `Das Protokoll liegt noch nicht vor. ${p.video_result ? "Das Ergebnis oben ist bis dahin vorläufig." : "Sobald es da ist, steht das Ergebnis hier."}`
     : phase === "live" ? `Die Sitzung läuft${ab ? ` seit ${ab}` : ""}. Das Ergebnis steht hier, sobald das Protokoll vorliegt.`
     : `Beraten wird ${tag === localTodayISO(now) ? "heute" : `am ${formatDate(tag)}`}${ab ? ` ab ${ab}` : ""}. Das Ergebnis steht hier, sobald das Protokoll vorliegt.`;
   // Sind alle späteren Stationen vorbei, stehen sie in der Vorgeschichte.

@@ -22,7 +22,7 @@ from council.cities.model import display_title
 from council.cities.store import CitiesStore
 from pathlib import Path
 
-from council import answer_blocks, indexnow, live_agenda, page_images, report_table, ris
+from council import answer_blocks, indexnow, item_documents, live_agenda, page_images, report_table, ris
 from council.decision_search import keywords_of_question
 from council.store import CouncilStore
 from council.store_outlook import without_known_stops
@@ -53,7 +53,6 @@ from kern import roles as rollen
 from council import committee_rules, importance
 from council import live as live_mod
 from council import sitzungspause as pause_mod
-from council import videos
 from council import vorlagen as vorlagen_mod
 from council import places
 from council import topic_page
@@ -2259,10 +2258,7 @@ def session_item(
     # are there (lib/ergebnisse.ts holds the same rule for the session).
     if not punkt["has_protocol"]:
         try:
-            ergebnisse = store.get_video_results(ksinr)
-            ergebnisse += live_agenda.als_videoergebnisse(store.live_agenda_changes(ksinr), ergebnisse)
-            gesucht = videos.strip_prefix(punkt["item"]["item_number"])
-            treffer = next((v for v in ergebnisse if videos.strip_prefix(v["item_number"]) == gesucht), None)
+            treffer = store.preliminary_result(ksinr, punkt["item"]["item_number"])
             if treffer:
                 punkt["video_result"] = treffer
         except Exception:  # noqa: BLE001 — Zusatz, nie ein 500er der Punkt-Seite
@@ -6710,7 +6706,9 @@ def _anlagen_kompakt(rows: list[dict]) -> list[dict]:
              "label": a.get("label"), "url": a.get("url"),
              "template_number": a.get("template_number"),
              "template_title": a.get("template_title"),
-             "excerpt": (a.get("citation") or "")[:220]} for a in rows]
+             "excerpt": (a.get("citation") or "")[:220],
+             # A document of the item the question was asked at.
+             **({"own": True} if a.get("own") else {})} for a in rows]
 
 
 def _attachments_with_nr(attachments: list | None) -> list:
@@ -6938,6 +6936,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
     # about another subject is sent on to the open question page.
     page_block = False
     other_topic = False
+    #: Asked in the box on the page of an agenda item or a decision.
+    item_page = False
     if bildschirm:
         # Derselbe Riegel wie bei `/explain`: Die Überschrift der Seite kann
         # den Anzeigenamen tragen („Moin, <Name>!" auf `/dashboard`), und von
@@ -6952,6 +6952,10 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
         # raten. Hat er einen Beschluss, ist DER der Gegenstand (wie auf der
         # Beschluss-Seite); sonst nennt der Prompt den Punkt beim Namen.
         refs = bildschirm.get("refs") or {}
+        item_page = (bildschirm.get("surface") == "page"
+                     and str(bildschirm.get("route") or "").rstrip("/") in ("/council/punkt", "/council/decision"))
+        if item_page:
+            ratslotse.record_activity(user["id"], "item_question", client_kind(request))
         if refs.get("ksinr") and refs.get("item_number") and not refs.get("decision_id"):
             punkt = store.agenda_item_subject(int(refs["ksinr"]), str(refs["item_number"]))
             if punkt and punkt.get("decision_id"):
@@ -6961,6 +6965,11 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 # Erst damit stimmt „An Bord · N Unterlagen".
                 if features.an("aus-den-unterlagen"):
                     punkt["dossier_lines"] = store.dossier_lines(int(refs["ksinr"]), str(refs["item_number"]))
+                punkt["ksinr"] = int(refs["ksinr"])
+                try:
+                    punkt["preliminary_result"] = store.preliminary_result(punkt["ksinr"], punkt["item_number"])
+                except Exception:  # noqa: BLE001 — an extra, never a blocker
+                    _log.exception("Vorläufiges Ergebnis fehlgeschlagen für %s", punkt["ksinr"])
                 bildschirm["agenda_item"] = punkt
         # Eine Stelle in einer Unterlage (Verweis aus der Notiz): Ihr Text geht
         # als fester Kontext mit — nachgeschlagen an der Kennung, nie vom
@@ -7473,6 +7482,28 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     candidates += store.get_decisions_by_ids(
                         [i for i in qa.screen_session_ids(store, bildschirm)
                          if i not in have])
+            # The documents of the item the person has in front of them: the
+            # first sources of the answer (council/item_documents.py). Not for
+            # a start question of the empty question page — nobody sees them
+            # there. When simplifying they only keep their markers readable.
+            own_documents: list[dict] = []
+            own_sources: list[dict] = []
+            if bildschirm and not asked_decision and (bildschirm.get("agenda_item") or gegenstand):
+                yield _sse(trail.start("search", "Unterlagen dieses Punkts lesen"))
+                try:
+                    item = bildschirm.get("agenda_item") or gegenstand or {}
+                    if bildschirm.get("agenda_item"):
+                        own_documents = item_documents.for_item(
+                            store, item["ksinr"], item["item_number"], q_suche, expanded, q)
+                    elif gegenstand:
+                        own_documents = item_documents.of_decision(store, gegenstand, q_suche, expanded, q)
+                    own_sources = item_documents.as_sources(
+                        own_documents, item.get("template_number"), item.get("title"))
+                    if not einfach:
+                        bildschirm["own_documents"] = own_documents
+                except Exception:  # noqa: BLE001 — an extra, never a blocker
+                    _log.exception("Unterlagen des Punkts nicht geladen")
+                yield _sse(trail.result("search", trail.count(len(own_documents), "Unterlage", "Unterlagen")))
             # Steht im Archiv eine NEUERE Geschäftsordnung als die gespeicherte
             # (der neue Rat beschließt seine in der ersten Sitzung), kommt der
             # Beschluss nach vorn — die Antwort sagt dann, dass der Wortlaut
@@ -7520,9 +7551,11 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     hits_a = emb.search_anlagen(store, q_suche, expanded, top_k=4)
                     anlagen_rows = store.anlagen_by_ids([did for did, _, _ in hits_a])
                     fundstellen = {did: fs for did, _, fs in hits_a}
+                    eigene = {d["document_id"] for d in own_documents}
+                    anlagen_rows = [a for a in anlagen_rows if a["document_id"] not in eigene]
                     for i, a in enumerate(anlagen_rows):
                         a["citation"] = fundstellen.get(a["document_id"], "")
-                        a["nr"] = i + 1
+                        a["nr"] = len(own_documents) + i + 1
 
                     # Ein Anlagenfund bekommt seinen entscheidungsbezogenen
                     # Quellenanker dazu. Bei explizitem Ortsfilter darf auch
@@ -8012,6 +8045,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             if active_dossier and akte and akte.get("curated"):
                 # Pinned topic-page dossier is a direct curated source.
                 lage = "solide"
+            if own_documents:
+                # The template and the motion of the item itself.
+                lage = "solide"
             if direkte or any(v.get("anchored") for v in aktuelle_vorlagen):
                 # Direkt per Vorlagennummer aufgelöste Vorlagen und aktuelle
                 # Vorlagen der genannten Sitzung oder des genannten Gremiums sind
@@ -8086,9 +8122,16 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             steckbrief_karte = ([{"name": s["name"], "slug": s.get("slug") or s["name"],
                                   "beschreibung": s["description"]} for s in steckbriefe]
                                 if qa.steckbrief_karte_zeigen(q_suche) else [])
-            belege_anlagen = anlagen_rows + qa.vorlagen_als_belege(
+            if any(d["is_template"] for d in own_documents):
+                # Its template already stands at the top, in full.
+                eigene_nr = own_sources[0]["template_number"]
+                direkte_ohne_beschluss = [v for v in direkte_ohne_beschluss
+                                          if v.get("template_number") != eigene_nr]
+                aktuelle_vorlagen = [v for v in aktuelle_vorlagen if v.get("template_number") != eigene_nr]
+            feste_anlagen = own_sources + anlagen_rows
+            belege_anlagen = feste_anlagen + qa.vorlagen_als_belege(
                 direkte_ohne_beschluss, aktuelle_vorlagen,
-                start=max([int(a.get("nr") or 0) for a in anlagen_rows] + [len(anlagen_rows)]))
+                start=max([int(a.get("nr") or 0) for a in feste_anlagen] + [len(feste_anlagen)]))
             def quellen_rahmen() -> str:
                 # A function, because the look-up before the answer
                 # (council/qa_agent.py) brings in more: the event then goes
@@ -8133,7 +8176,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 # Fragen an, greift sie auch bei Ratsfragen — das wäre fatal.
                 ratslotse.record_activity(user["id"], "ai_self_question", client_kind(request))
             hat_video_ergebnisse = any(s.get("video_results") for s in sitzungen)
-            nichts_da = (not candidates and not anlagen_rows and not hat_geld and not rules_sel
+            nichts_da = (not candidates and not feste_anlagen and not hat_geld and not rules_sel
                          and not election_block and not spiel_block
                          and not direkte_ohne_beschluss and not aktuelle_vorlagen
                          and not hat_video_ergebnisse
@@ -8203,7 +8246,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # spannen oft Jahre, die Frage ist trotzdem eine nach einem
             # Absatz (Messung 03.10.2026: „Warum tagt der Verwaltungsausschuss
             # nicht öffentlich?" bekam „Kurz gesagt" und Zwischentitel).
-            gross = (len(candidates) >= 25 or spanne >= 3) and not einfach and not rules_sel
+            # Nor in the box beside an agenda item: "Kurz gesagt" and headings in
+            # a column of 400 px, for a question its documents answer.
+            gross = (len(candidates) >= 25 or spanne >= 3) and not einfach and not rules_sel and not item_page
             if typ == "session":
                 # Länge nach Sitzungsgröße statt Kandidatenzahl — die zählt
                 # nach dem Voll-Merge der Sitzung immer hoch.
@@ -8548,7 +8593,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                           gemeint=q_suche if verlauf else "",
                                           nachschlagen=qa_agent.lookup(
                                               store, q_suche, ctx, debatten_prompt, presse_rows,
-                                              anlagen_rows, belege_anlagen[len(anlagen_rows):],
+                                              feste_anlagen,
+                                              [s for s, d in zip(own_sources, own_documents, strict=True)
+                                               if d["is_template"]] + belege_anlagen[len(feste_anlagen):],
                                               lookup_record) if nachschlagen_an else None))
             try:
                 for delta in strom:
@@ -8670,8 +8717,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     # On a topic page the latest stop and the next date stand
                     # right above the question. Under „Was wurde am Schießstand
                     # gefunden?“ the sentence named a street naming; only who
-                    # asks for the state or the course gets it there.
-                    if (station and (not page_block or typ == "history")
+                    # asks for the state or the course gets it there. The same
+                    # on the page of an agenda item: its state stands beside it.
+                    if (station and (not (page_block or item_page) or typ == "history")
                             and not akte_suche.nennt(answer_text, station)):
                         zuletzt = akte_suche.zuletzt_satz(station)
                         yield _sse({"type": "token", "text": zuletzt})
@@ -8774,10 +8822,12 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             if not qa.antwort_belegt(
                     answer_text, cited, geld=geld,
                     weitere=bool(rules_sel or sitzungen or election_block
-                                 or direkte_ohne_beschluss or aktuelle_vorlagen
+                                 or direkte_ohne_beschluss or aktuelle_vorlagen or own_documents
                                  or spiel_block or ausserhalb_hinweis
                                  or qa.fundortfrage(q, q_suche))):
                 ratslotse.record_activity(user["id"], "ai_answer_empty", client_kind(request))
+            if item_page and any(f"[A{d['nr']}]" in answer_text for d in own_documents):
+                ratslotse.record_activity(user["id"], "item_question_own", client_kind(request))
             if tabellen and qa.hat_tabelle(answer_text):
                 ratslotse.record_activity(user["id"], "ai_answer_table", client_kind(request))
             yield _sse({"type": "done", "cited": cited, "timings": zeiten,

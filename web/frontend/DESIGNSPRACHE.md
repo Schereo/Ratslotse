@@ -1083,6 +1083,16 @@ iOS-Schrift.
   Beschlusses“, „Deckung“, „Termine“, „Noch offen“ —, nicht vor jedem Satz.
   Termine sind eine zweispaltige Reihe (Datum in Tabellenziffern · was), alles
   andere eine Liste mit stillen Punkten.
+  **„Frag den Rat“ am Punkt und am Beschluss** (`FragTafel`, 23.12.2026): eine
+  getönte Fläche (`.hh-seitenbuehne`, Radius 20) statt einer weißen Karte
+  unter vielen, Titel in Bricolage 20 / 22, darunter in Meta, wonach man
+  fragt. Das weiße Feld kommt zuerst (54 px, Rahmen primary/45, der Knopf
+  darin immer in voller Farbe), die Vorschläge danach: am Handy eine Reihe,
+  die zur Seite rollt, in der Spalte Zeilen mit Haarlinien, keine Kästen. Am
+  Handy steht die Fläche direkt unter dem Titel, der übrige Inhalt der Spalte
+  bleibt unten. Neben dem Inhalt läuft die Spalte beim Lesen mit. Das Gespräch
+  steht weiß zwischen Titel und Feld und rollt in sich, so bleibt das Feld im
+  Bild.
   **„Im Haushalt“ auf der Punkt-Seite** (`components/session/im-haushalt.tsx`):
   eine Karte in den Stufen von „Aus den Unterlagen“ — Kartentitel, je Reihe
   ein Mono-Kicker, darunter in Meta, WAS die Reihe ist (Plan des jeweiligen
