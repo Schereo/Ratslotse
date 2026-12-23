@@ -229,3 +229,12 @@ def test_ein_stueckpreis_neben_einem_volumen_kostet_das_volumen_nicht():
     assert largest_amount(
         "Für den Neubau werden 2.500.000 € bewilligt; die Kosten liegen bei "
         "275 €/m².") == 2_500_000
+
+
+def test_eine_bilanzsumme_ist_kein_beschlussbetrag():
+    """Ein Jahresabschluss stellt fest, ein Wirtschaftsplan beschließt."""
+    text = "Der Jahresabschluss 2024 wird mit einer Bilanzsumme von 580.193.969 € festgestellt."
+    assert largest_amount(text, "Jahresabschluss und Lagebericht 2024 für den Eigenbetrieb Hafen") is None
+    assert largest_amount("Es wird ein Zuschuss von 90.000 € bewilligt.", "Zuschuss für das Theater") == 90_000
+    assert largest_amount("Aufwendungen von 40.000.000 €",
+                          "Jahresabschluss 2012 und Wirtschaftsplan 2014 des Bäderbetriebs") == 40_000_000

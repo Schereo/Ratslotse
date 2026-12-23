@@ -87,6 +87,21 @@ def _schritt(fehler: list[str], name: str, fn, leer=None):
         return _Leer() if leer is None else leer
 
 
+def _refresh_sessions(fresh: list[int]) -> dict:
+    from council import session_refresh
+    from council.scraper import CouncilScraper
+    from council.store import CouncilStore
+    from kern.stopp import Stopp
+    store = CouncilStore(COUNCIL_DB)
+    try:
+        added = sum(session_refresh.fill_decisions(store, k) for k in fresh)
+        out = session_refresh.refresh(store, CouncilScraper(delay=1.0), stopp=Stopp(COUNCIL_DB.parent))
+        out["decisions"] += added
+        return out
+    finally:
+        store.close()
+
+
 def ksinrs_to_report(store, ksinrs: list[int], bookmarked: set[int],
                      today: date | None = None) -> list[int]:
     """The freshly parsed sessions whose results may go out by mail: those of
@@ -239,6 +254,13 @@ def main(fehler: list[str] | None = None) -> dict:
     stats = _schritt(fehler, "Protokolle", lambda: process_range(COUNCIL_DB, since=since))
     print(f"Done — {stats['parsed']} newly parsed, {stats['no_protocol']} still without "
           f"protocol, {stats['failed']} failed.")
+    # What the minutes left out but the Ratsinfo prints, and the sessions read
+    # longest ago once more — BEFORE the enrichment, so that added decisions
+    # are classified on the same day (council/session_refresh.py).
+    nachlese = _schritt(fehler, "Sitzungen neu lesen", lambda: _refresh_sessions(stats.get("ksinrs") or []))
+    print(f"Sitzungen neu gelesen: {nachlese['sessions']} ({nachlese['failed']} Fehler, "
+          f"{nachlese['kept']} unverändert gelassen), {nachlese['documents']} neue Unterlagen, "
+          f"{nachlese['decisions']} Beschlüsse ergänzt.")
     # Ingest Vorlagen texts for new agenda items (network + pypdf only, no LLM).
     # Newest first + capped, so a normal day fetches a handful; the historic bulk
     # is scripts/backfill_vorlagen.py without limit. Run before classification
@@ -377,6 +399,9 @@ def main(fehler: list[str] | None = None) -> dict:
         # hat (council/protocols.py::split_unsupported). Dauerhaft 0 ist gut;
         # eine Zahl hier heißt: das Protokoll einmal ansehen.
         "Beschlüsse ohne Beleg verworfen": stats.get("unsupported", 0),
+        "Sitzungen neu gelesen": nachlese["sessions"],
+        "Unterlagen nachgetragen": nachlese["documents"],
+        "Beschlüsse aus der Tagesordnung": nachlese["decisions"],
         "Beschlüsse klassifiziert": cstats["classified"],
         "Einfach erklärt": sstats["written"],
         "Interessantheit bewertet": irated,

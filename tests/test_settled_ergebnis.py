@@ -28,6 +28,9 @@ from council.votes import normalize_outcome
     ("accepted", "- gilt als behandelt - - verwiesen in den Schulausschuss am 06.02.2024 -", "postponed"),
     # Angenommen wurde die Verweisung, nicht der Inhalt.
     ("accepted", "- mehrheitlich bei 6 Enthaltungen - in die zuständigen Fachausschüsse verwiesen.", "postponed"),
+    # Abgesetzt kommt wieder; zurückgezogen nicht.
+    ("settled", "- abgesetzt -", "postponed"),
+    ("settled", "Der Antrag wird zurückgezogen und der Punkt abgesetzt.", "settled"),
     # Unverändert: gewöhnliche Ergebnisse, und Mischsätze, in denen unklar ist, was entschieden wurde.
     ("accepted", "- einstimmig -", "accepted"),
     ("rejected", "- mehrheitlich abgelehnt bei neun Gegenstimmen -", "rejected"),
