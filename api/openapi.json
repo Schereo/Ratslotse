@@ -29196,6 +29196,13 @@
             "title": "Counts",
             "type": "object"
           },
+          "field_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Field Counts",
+            "type": "object"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/Movement"
@@ -29222,7 +29229,8 @@
           "page",
           "per_page",
           "axis",
-          "counts"
+          "counts",
+          "field_counts"
         ],
         "title": "MovementsResponse",
         "type": "object"
@@ -51678,11 +51686,16 @@
               "string",
               "null"
             ]
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
           }
         },
         "required": [
           "field",
-          "counts"
+          "counts",
+          "total"
         ],
         "title": "TrendLayer",
         "type": "object"
@@ -52162,6 +52175,13 @@
             "title": "Ksinr",
             "type": "integer"
           },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/TrendWordSession"
+            },
+            "title": "Sessions",
+            "type": "array"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -52173,7 +52193,8 @@
           "committee",
           "ksinr",
           "item_number",
-          "contributions"
+          "contributions",
+          "sessions"
         ],
         "title": "TrendWordItem",
         "type": "object"
@@ -52211,6 +52232,37 @@
           "items"
         ],
         "title": "TrendWordItems",
+        "type": "object"
+      },
+      "TrendWordSession": {
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "committee",
+          "ksinr",
+          "item_number"
+        ],
+        "title": "TrendWordSession",
         "type": "object"
       },
       "TrendsOverview": {

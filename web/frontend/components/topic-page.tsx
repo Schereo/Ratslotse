@@ -172,6 +172,11 @@ export function TopicPage({ data, slug, header }: { data: EntityDetail; slug: st
               <KiStern className="ml-1.5" text="Die Kurzfassungen sind automatisch erstellt. Verbindlich ist der Beschluss." />
             )}
           </h2>
+          {data.decisions.length > rows.length && (
+            <p className="mt-1 text-hinweis text-muted-foreground">
+              Zusammen {data.decisions.length.toLocaleString("de-DE")}-mal beraten. Mehrere Beratungen derselben Sache stehen in einer Zeile.
+            </p>
+          )}
           {withYears && <YearColumns years={years} />}
           {chips.length > 0 && (
             <div role="group" aria-label="Nach Themenfeld filtern" className="mt-3.5 flex flex-wrap gap-1.5">

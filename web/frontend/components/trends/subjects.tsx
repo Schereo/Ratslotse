@@ -61,7 +61,7 @@ function Row({ s, firstYear, inView, year, read, locked, onRead, field }: {
   const layers = field === undefined ? s.layers : s.layers.filter((l) => l.field === field);
   const inYear = (y: number) => layers.reduce((n, l) => n + l.counts[y], 0);
   const all = Array.from({ length: years }, (_, y) => s.layers.reduce((n, l) => n + l.counts[y], 0));
-  const shown = year !== null ? inYear(year) : field === undefined ? s.total : layers.reduce((n, l) => n + l.counts.reduce((a, b) => a + b, 0), 0);
+  const shown = year !== null ? inYear(year) : layers.reduce((n, l) => n + l.total, 0);
   const example = year === null ? null : s.examples[year];
   const parts = (y: number) => s.layers.filter((l) => l.counts[y] > 0);
   const { box, slider } = useReading({
@@ -122,7 +122,7 @@ export function Subjects({ data }: { data: Overview }) {
     <Card className="p-4 sm:p-6">
       <h3 className="font-display text-base font-semibold text-foreground">Was immer wiederkommt</h3>
       <p className="mt-0.5 text-sm text-muted-foreground">
-        Orte und Projekte, zu denen fast jedes Jahr etwas beschlossen oder berichtet wurde. Wo das Band am breitesten ist, ging es am häufigsten darum.
+        Orte und Projekte, zu denen fast jedes Jahr etwas beschlossen oder berichtet wurde. Wo das Band am breitesten ist, ging es am häufigsten darum. Die Zahl rechts zählt alle seit 2006.
       </p>
       <div role="group" aria-label="Themenfeld hervorheben" className="-mx-2 mt-2 flex flex-wrap" onPointerLeave={() => setOver(undefined)}>
         {named.map((f) => (

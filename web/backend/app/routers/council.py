@@ -2888,7 +2888,9 @@ def cities_movements(
     return {"items": [_bewegung(store, z) for z in zeilen], "total": gesamt,
             "page": page, "per_page": per_page,
             "axis": _achse(cities, CLUSTER_VERSION, min_cities),
-            "counts": zaehler}
+            "counts": zaehler,
+            "field_counts": cities.idea_group_counts(
+                EMBED_MODEL_FUER_SUCHE, CLUSTER_VERSION, min_cities, status, q)}
 
 
 @router.get("/cities/movements/detail")

@@ -155,20 +155,20 @@ class TrendsMixin(StoreBasis):
 
     def subject_years(self, first_year: int, limit: int) -> list[dict]:
         """Places and projects that kept coming back, those present in the most
-        years first: decisions and reports per year and policy field."""
+        years first: decisions and reports per year and policy field. Years
+        before ``first_year`` are in the numbers, but do not count as present."""
         rows = self._conn.execute(
             "WITH hits AS (SELECT l.entity_id AS id, CAST(substr(s.session_date, 1, 4) AS INTEGER) AS year, "
             "                     d.policy_field AS field, COUNT(DISTINCT d.id) AS n "
             "              FROM council_entity_links l JOIN council_decisions d ON d.id = l.decision_id "
             "              JOIN council_sessions s ON s.ksinr = d.ksinr "
-            "              WHERE d.kind = 'decision' AND substr(s.session_date, 1, 4) >= ? "
-            "              GROUP BY l.entity_id, year, field), "
-            "top AS (SELECT h.id, COUNT(DISTINCT h.year) AS years, SUM(h.n) AS total FROM hits h "
+            "              WHERE d.kind = 'decision' GROUP BY l.entity_id, year, field), "
+            "top AS (SELECT h.id, COUNT(DISTINCT CASE WHEN h.year >= ? THEN h.year END) AS years, SUM(h.n) AS total FROM hits h "
             "        JOIN council_entities e ON e.id = h.id WHERE e.kind IN ('place', 'project') "
             "        GROUP BY h.id ORDER BY years DESC, total DESC, h.id LIMIT ?) "
             "SELECT e.slug, e.name, t.years, t.total, h.year, h.field, h.n FROM top t "
             "JOIN hits h ON h.id = t.id JOIN council_entities e ON e.id = t.id "
-            "ORDER BY t.years DESC, t.total DESC, t.id, h.year", (str(first_year), limit)).fetchall()
+            "ORDER BY t.years DESC, t.total DESC, t.id, h.year", (first_year, limit)).fetchall()
         out: dict[str, dict] = {}
         for r in rows:
             row = out.setdefault(r["slug"], {"slug": r["slug"], "name": r["name"], "years": r["years"],
