@@ -259,7 +259,7 @@ function GlanceCard({
         {hasVote ? (
           <div className="mt-1.5">
             {voteRecorded(d) ? (
-              <VoteBar d={d} presentCount={present || undefined} />
+              <VoteBar d={d} presentCount={present || undefined} dissentSide={data.dissent_side} />
             ) : (
               <p className="text-sm leading-relaxed text-muted-foreground">
                 Das Stimmenverhältnis ist nicht erfasst.
@@ -381,11 +381,12 @@ function GlanceCard({
 }
 
 /** Kurze Ergebnis-Zeile aus vote/no_votes/abstentions (z. B.
- *  „mehrheitlich · 18 dagegen · 2 Enth."). */
+ *  „mehrheitlich · 18 Gegenstimmen · 2 Enth."). The minutes' own word: on a
+ *  rejected motion a "no" label would claim a side they do not always mean. */
 function voteSummary(d: CouncilDecision): string {
   const parts: string[] = [];
   if (d.vote) parts.push(voteLabel(d.vote));
-  if (d.no_votes) parts.push(`${d.no_votes} dagegen`);
+  if (d.no_votes) parts.push(d.no_votes === 1 ? "1 Gegenstimme" : `${d.no_votes} Gegenstimmen`);
   if (d.abstentions) parts.push(`${d.abstentions} Enth.`);
   return parts.join(" · ");
 }
@@ -931,7 +932,7 @@ function DecisionDetailInner({ initial }: { initial?: Initial<DecisionDetail> })
           </span>
           {d.template_number && <span className="font-mono text-meta">{d.template_number}</span>}
           {d.kind !== "subvote" && (data.importance_breakdown?.score ?? 0) >= 55 && (
-            <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+            <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
               Wichtig · {data.importance_breakdown!.score}/100
             </span>
           )}

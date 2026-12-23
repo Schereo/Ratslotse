@@ -31,6 +31,7 @@ import os
 import re
 from datetime import date, timedelta
 
+from council.mail_bausteine import MONATE
 from council.plan_judge import cost_usd
 from kern import features, llm, prompts
 
@@ -119,14 +120,32 @@ def candidates(store, today: date | None = None) -> list[dict]:
                      "session_date": r["session_date"], "decision_id": r["id"], "window_days": days}
                     for r in rows]
             break
+    if c := count_card(store, today):
+        out.append({"id": f"c{c['window_days']}", "kind": "count", "value": c["count"], "unit": "Beschlüsse",
+                    "text": c["sentence"], "date_from": c["date_from"], "window_days": c["window_days"],
+                    "sentence": c["sentence"]})
+    return out
+
+
+def _day(iso: str) -> str:
+    d = date.fromisoformat(iso)
+    return f"{d.day}. {MONATE[d.month - 1]}"
+
+
+def count_card(store, today: date) -> dict | None:
+    """The number of decisions as a card, in the smallest window that has any.
+
+    Decisions come from the minutes, and those are published weeks after the
+    meeting. "88 in den letzten 90 Tagen" (prod, 23.12.2026) left out all 18
+    meetings since 2 November. So the sentence is written here, not by the
+    model, and says how far the minutes reach."""
     for days in (WINDOW_DAYS, 30, 90):
         seit = (today - timedelta(days=days)).isoformat()
         if n := store.count_decisions_since(seit):
-            out.append({"id": f"c{days}", "kind": "count", "value": n, "unit": "Beschlüsse",
-                        "text": f"Abstimmungen in Rat und Ausschüssen in den letzten {days} Tagen",
-                        "date_from": seit, "window_days": days})
-            break
-    return out
+            sentence = (f"{'Beschluss' if n == 1 else 'Beschlüsse'} seit dem {_day(seit)}. "
+                        f"Protokolle gibt es bis zum {_day(store.last_minutes_date())}.")
+            return {"kind": "count", "count": n, "window_days": days, "date_from": seit, "sentence": sentence}
+    return None
 
 
 _PROMPT_FIELDS = ("id", "kind", "value", "unit", "label", "title", "text", "quote", "summary", "committee",
@@ -200,7 +219,7 @@ def card(c: dict, value: float, unit: str, sentence: str) -> dict:
                 "window_days": c["window_days"]}
     if c["kind"] == "count":
         return {"kind": "count", "count": int(c["value"]), "window_days": c["window_days"],
-                "date_from": c["date_from"], "sentence": sentence}
+                "date_from": c["date_from"], "sentence": c["sentence"]}
     return {"kind": "budget_draft", "value": value, "unit": unit, "sentence": sentence,
             "budget_year": c["budget_year"], "ksinr": c["ksinr"], "item_number": c["item_number"],
             "session_date": c["session_date"], "committee": c["committee"], "window_days": WINDOW_DAYS}
@@ -255,6 +274,10 @@ def run(store, today: date | None = None, *, force: bool = False) -> dict:
     last = store.latest_week_number((today - timedelta(days=WINDOW_DAYS - 1)).isoformat())
     if not force and not needs_new(last, cands):
         return {"kandidaten": len(cands), "neu": 0}
+    if len(cands) == 1 and cands[0]["kind"] == "count":     # nothing to choose, nothing to write
+        c = cands[0]
+        store.save_week_number(today.isoformat(), [c["id"]], c["id"], card(c, c["value"], c["unit"], ""), "", 0.0)
+        return {"kandidaten": 1, "neu": 1, "quelle": "count", "kosten_usd": 0.0}
     result, source, cost = choose(cands)
     if result is None:
         return {"kandidaten": len(cands), "neu": 0, "verworfen": 1, "kosten_usd": round(cost, 4)}

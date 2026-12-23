@@ -118,7 +118,11 @@ function useZoom(): Zoom {
 
 /** Ein Ausschnitt der Achse: so breit wie die Spalte, innen `factor`-mal breiter.
  *  Zwei Finger zoomen, die Trackpad-Geste (Strg + Rad) auch; ein Finger schiebt. */
-export function ZoomLane({ children, className }: { children: ReactNode; className?: string }) {
+export function ZoomLane({ children, className, label }: {
+  children: ReactNode; className?: string;
+  /** Only the axis takes focus (arrow keys scroll it, every row follows) — a tab stop per row would be fifty. */
+  label?: string;
+}) {
   const { factor, register, sync, zoomTo } = useZoom();
   const ref = useRef<HTMLDivElement>(null);
   const live = useRef({ factor, zoomTo });
@@ -166,7 +170,8 @@ export function ZoomLane({ children, className }: { children: ReactNode; classNa
 
   return (
     <div ref={ref} onScroll={(e) => sync(e.currentTarget)}
-      className={cn("h-full touch-pan-x touch-pan-y overflow-x-auto overscroll-x-contain [scrollbar-width:none]",
+      {...(label && factor > 1 ? { tabIndex: 0, role: "group", "aria-label": label } : {})}
+      className={cn("h-full outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring touch-pan-x touch-pan-y overflow-x-auto overscroll-x-contain [scrollbar-width:none]",
         "[&::-webkit-scrollbar]:hidden", className)}>
       <div className="relative h-full" style={{ width: `${factor * 100}%` }}>{children}</div>
     </div>

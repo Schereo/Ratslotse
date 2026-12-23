@@ -460,9 +460,16 @@ export function isUnanimous(d: Pick<CouncilDecision, "vote" | "no_votes" | "abst
 
 /** Aggregate vote visualisation. The protocols record totals (Gegenstimmen /
  *  Enthaltungen), not per-party votes. Colours follow the outcome — green = für
- *  den Antrag, red = dagegen — so the majority block is red for a rejected motion
- *  (its "Gegenstimmen" are then the outvoted minority that voted *for*). */
-export function VoteBar({ d, presentCount }: { d: CouncilDecision; presentCount?: number }) {
+ *  den Antrag, red = dagegen.
+ *
+ *  `dissentSide` matters only for a rejected motion: there the minutes count
+ *  sometimes the majority that voted it down ("mit 38 Gegenstimmen
+ *  abgelehnt"), sometimes the minority that wanted it. The backend says which
+ *  (`council/dissent.py`); left open, the number stands in the minutes' own word
+ *  and without a bar, whose proportions would be a guess. */
+export function VoteBar({ d, presentCount, dissentSide }: {
+  d: CouncilDecision; presentCount?: number; dissentSide?: "for" | "against" | null;
+}) {
   const gegen = d.no_votes ?? 0;
   const enth = d.abstentions ?? 0;
   const rejected = d.outcome === "rejected";
@@ -481,25 +488,36 @@ export function VoteBar({ d, presentCount }: { d: CouncilDecision; presentCount?
     );
   }
   // No per-vote roll-call → approximate the majority block so the bar is readable.
-  const majSize = presentCount && presentCount > gegen + enth ? presentCount - gegen - enth : (gegen + enth) * 3;
+  const uncounted = presentCount && presentCount > gegen + enth ? presentCount - gegen - enth : (gegen + enth) * 3;
+  const countedIsMajority = rejected && dissentSide === "against";
+  const open = rejected && gegen > 0 && !dissentSide;
+  // The attendance list names more people than vote in a committee — the
+  // outvoted side must not look like the bigger one.
+  const [majSize, dissentSize] = countedIsMajority
+    ? [gegen, Math.min(uncounted, gegen * 0.8)]
+    : [Math.max(uncounted, 1), gegen];
+  const countedLabel = gegen === 1 ? "1 Gegenstimme" : `${gegen} Gegenstimmen`;
   return (
     <div>
       {/* A majority without a count of the other side has no proportions to
           draw; a full bar would read as "everyone". */}
-      {gegen > 0 && (
+      {gegen > 0 && !open && (
         <div className="mb-1.5 flex h-3 overflow-hidden rounded-full">
-          <div className={majColor} style={{ flexGrow: Math.max(majSize, 1) }} />
-          <div className={dissentColor} style={{ flexGrow: gegen }} />
+          <div className={majColor} style={{ flexGrow: majSize }} />
+          <div className={dissentColor} style={{ flexGrow: dissentSize }} />
           {enth > 0 && <div className="bg-amber-500/80" style={{ flexGrow: enth }} />}
         </div>
       )}
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
-          <Dot cls={majColor} /> {rejected ? "Mehrheit dagegen" : deferred ? "Mehrheit (vertagt)" : "Mehrheit dafür"}
+          <Dot cls={majColor} /> {countedIsMajority ? `${gegen} dagegen`
+            : open ? "Mehrheitlich abgelehnt"
+              : rejected ? "Mehrheit dagegen" : deferred ? "Mehrheit (vertagt)" : "Mehrheit dafür"}
         </span>
         {gegen > 0 && (
           <span className="inline-flex items-center gap-1.5">
-            <Dot cls={dissentColor} /> {rejected ? `${gegen} dafür` : `${gegen} Gegenstimmen`}
+            {!open && <Dot cls={dissentColor} />}
+            {countedIsMajority ? "Minderheit dafür" : open || !rejected ? countedLabel : `${gegen} dafür`}
           </span>
         )}
         {enth > 0 && <span className="inline-flex items-center gap-1.5"><Dot cls="bg-amber-500/80" /> {enth} Enthaltungen</span>}

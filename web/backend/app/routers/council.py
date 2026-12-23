@@ -22,7 +22,9 @@ from council.cities.model import display_title
 from council.cities.store import CitiesStore
 from pathlib import Path
 
-from council import answer_blocks, indexnow, item_documents, live_agenda, page_images, report_table, ris
+from council import (
+    answer_blocks, indexnow, item_documents, live_agenda, page_images, report_table, ris, week_number,
+)
 from council.decision_search import keywords_of_question
 from council.store import CouncilStore
 from council.store_outlook import without_known_stops
@@ -37,7 +39,7 @@ from council import expense_series as ausgabenreihe_mod
 from council import indicators as kennzahlen_mod
 from council import supplementary_approvals as nachbewilligungen_mod
 from council import donations as spenden_mod
-from council import spielplaetze, steuertabellen
+from council import dissent, spielplaetze, steuertabellen
 from council import trade_tax_statistics as gewst
 from council import assistant as lotti
 from council import self_check
@@ -659,18 +661,12 @@ def zahl_der_woche(
                     "sentence": _erster_satz(top.get("simple_summary")),
                     "session_date": top["session_date"], "window_days": days}
     # Ohne Betrag die Zahl der Beschlüsse — im kleinsten Fenster, in dem es
-    # überhaupt welche gibt. Bis 10/2026 immer 7 Tage: Nach Sommerpause und
-    # Wahl stand wochenlang eine orange „0" oben auf „Heute", obwohl die
-    # Ausschüsse längst wieder tagten (ihre Protokolle kommen ein bis drei
-    # Wochen später). Die App liest `window_days` mit (TodayView.swift).
-    # `date_from` geht mit: Der Link „Diese N ansehen“ filtert die Liste ab
-    # genau diesem Tag. Rechnete das Frontend ihn selbst (in UTC), lag er um
-    # Mitternacht einen Tag neben dem gezählten Fenster.
-    for days in (7, 30, 90):
-        seit = (today - timedelta(days=days)).isoformat()
-        anzahl = store.count_decisions_since(seit)
-        if anzahl:
-            return {"kind": "count", "count": anzahl, "window_days": days, "date_from": seit, "sentence": None}
+    # überhaupt welche gibt, mit dem Stand der Protokolle im Satz. `date_from`
+    # geht mit: Der Link „Diese N ansehen“ filtert die Liste ab genau diesem
+    # Tag. Rechnete das Frontend ihn selbst (in UTC), lag er um Mitternacht
+    # einen Tag neben dem gezählten Fenster.
+    if card := week_number.count_card(store, today):
+        return cast("NumberOfTheWeek", card)     # built in council/, which does not know the contract types
     return {"kind": "count", "count": 0, "window_days": 90,
             "date_from": (today - timedelta(days=90)).isoformat(), "sentence": None}
 
@@ -3386,6 +3382,7 @@ def decision_detail(
         "attendance": attendance,
         "present_parties": sorted((p for p in present if p), key=order_key),
         "ratsinfo_url": _ratsinfo_url(d["ksinr"]),
+        "dissent_side": dissent.dissent_side(d, attendance),
         "sub_votes": [],
         "template_journey": [],
         "similar": store.get_similar(decision_id, limit=5),
@@ -3413,7 +3410,8 @@ def decision_detail(
     # Wichtigkeits-Aufschlüsselung (welche Signale trieben den Score) — erklärt
     # transparent, warum ein Beschluss als wichtig gilt.
     n_ber = len(store.get_beratungen(d["kvonr"])) if d.get("kvonr") else None
-    out["importance_breakdown"] = importance.importance_breakdown(d, n_beratungen=n_ber)
+    out["importance_breakdown"] = importance.importance_breakdown(
+        d, n_beratungen=n_ber, outvoted=dissent.outvoted(d, attendance))
     # RL-U16: gleiche 50/50-Mischung wie beim persistierten Wichtig-Wert —
     # sonst zeigten Liste (DB) und Detail (Live-Heuristik) verschiedene Zahlen.
     # `base_score` (Heuristik) und `impact` bleiben einzeln erhalten, damit die

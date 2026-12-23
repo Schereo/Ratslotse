@@ -364,6 +364,8 @@ export interface DecisionDetail {
   /** Wortdiff Beschlussvorschlag ↔ Beschlusstext, nur bei Abweichung. */
   proposal_diff?: string[][];
   decision: CouncilDecision;
+  /** Which side the counted votes were on (`council/dissent.py`). */
+  dissent_side?: S["DecisionDetail"]["dissent_side"];
   /** Aufschlüsselung, warum der Beschluss als wichtig gilt. */
   importance_breakdown?: ImportanceBreakdown | null;
   attendance: Attendee[];

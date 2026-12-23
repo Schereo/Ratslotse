@@ -32,7 +32,7 @@ import logging
 
 from kern import digest_email, notify
 from council import bookmarks as bookmark_logic
-from council import mail_bausteine, outcome_note
+from council import dissent, mail_bausteine, outcome_note
 
 logger = logging.getLogger("council.ergebnisse")
 
@@ -93,7 +93,7 @@ def _stimmen(d: dict) -> str:
     if d.get("vote"):
         teile.append(VOTE_WORT.get(d["vote"], str(d["vote"])))
     if d.get("no_votes"):
-        teile.append(f"{d['no_votes']} dagegen")
+        teile.append(dissent.counted(d))
     if d.get("abstentions"):
         teile.append(f"{d['abstentions']} Enthaltungen")
     return ", ".join(teile)
@@ -287,7 +287,7 @@ def _push_zeile(gruppen: list[dict], n: int, protokolle: int | None) -> str:
             continue
         lead = g["beschluesse"][0]
         wort = ERGEBNIS_WORT.get(lead.get("outcome") or "", "entschieden")
-        stimmen = f" ({lead['no_votes']} dagegen)" if lead.get("no_votes") else ""
+        stimmen = f" ({dissent.counted(lead)})" if lead.get("no_votes") else ""
         teile.append(f"{_kurz(g['name'], 30)}: {wort}{stimmen}")
     push = " · ".join(teile[:2])
     uebrig = n - min(2, len(teile))

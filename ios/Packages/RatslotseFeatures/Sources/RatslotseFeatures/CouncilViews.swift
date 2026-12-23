@@ -2337,7 +2337,7 @@ private struct DecisionGlanceCard: View {
                         .padding(.top, 3)
                 }
                 HStack(spacing: 7) {
-                    if let noVotes = decision.noVotes { Pill("\(noVotes) dagegen", symbol: .thumbsDown) }
+                    if let noVotes = decision.noVotes { Pill(countedVotes(noVotes, outcome: decision.outcome), symbol: .thumbsDown) }
                     if let abstentions = decision.abstentions { Pill("\(abstentions) enthalten", symbol: .minus) }
                 }
                 if let result = decision.rawResult, !result.isEmpty {

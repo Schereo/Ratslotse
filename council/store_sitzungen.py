@@ -55,6 +55,12 @@ class SitzungenMixin(StoreBasis):
             "SELECT d.id FROM council_decisions d JOIN council_sessions cs ON cs.ksinr = d.ksinr "
             "WHERE d.kind = 'decision' AND cs.session_date BETWEEN ? AND ?", (von, bis))]
 
+    def last_minutes_date(self) -> str | None:
+        """Day of the latest session whose minutes have been read."""
+        return self._conn.execute(
+            """SELECT MAX(cs.session_date) FROM council_sessions cs
+               WHERE EXISTS (SELECT 1 FROM council_decisions d WHERE d.ksinr = cs.ksinr)""").fetchone()[0]
+
     def archive_start(self) -> str | None:
         """Date of the earliest session in the archive (``YYYY-MM-DD``), or
         ``None`` on an empty database. Read from the data, not a constant: a
