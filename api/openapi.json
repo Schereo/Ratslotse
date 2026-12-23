@@ -31519,6 +31519,43 @@
         "title": "PersonAdministration",
         "type": "object"
       },
+      "PersonBeforeCouncil": {
+        "description": "A committee somebody sat in before their first day in the council.\n``capacity``: for whom (staff, an association, the administration);\n``None`` where the lists do not say.",
+        "properties": {
+          "capacity": {
+            "title": "Capacity",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "first": {
+            "title": "First",
+            "type": "string"
+          },
+          "last": {
+            "title": "Last",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "committee",
+          "n",
+          "first",
+          "last",
+          "capacity"
+        ],
+        "title": "PersonBeforeCouncil",
+        "type": "object"
+      },
       "PersonCommittee": {
         "properties": {
           "chair": {
@@ -31607,6 +31644,13 @@
               "string",
               "null"
             ]
+          },
+          "before_council": {
+            "items": {
+              "$ref": "#/components/schemas/PersonBeforeCouncil"
+            },
+            "title": "Before Council",
+            "type": "array"
           },
           "committees": {
             "items": {
@@ -31737,7 +31781,8 @@
           "recent",
           "speeches",
           "speeches_total",
-          "speeches_committees"
+          "speeches_committees",
+          "before_council"
         ],
         "title": "PersonCouncil",
         "type": "object"

@@ -203,16 +203,14 @@ def parties_in_text(text: str | None) -> list[str]:
     word boundaries — "Begrünung" must NOT count as "Grüne". Non-party context is
     not filtered here; callers use this on Antrag documents where a party mention
     means authorship."""
-    if not text:
-        return []
-    low = text.lower()
-    found: list[str] = []
-    for needles, label in _RULES:
-        if label in found:
-            continue
-        for n in needles:
-            # "wfo"/"lkr" style tuples: any needle counts on its own.
-            if re.search(rf"(?<![a-zäöüß]){re.escape(n)}(?![a-zäöüß])", low):
-                found.append(label)
-                break
-    return sorted(found, key=order_key)
+    return list(_parties_in(text.lower())) if text else []
+
+
+# "wfo"/"lkr" style tuples: any needle counts on its own.
+_WORDS = [(re.compile(rf"(?<![a-zäöüß])(?:{'|'.join(map(re.escape, needles))})(?![a-zäöüß])"), label)
+          for needles, label in _RULES]
+
+
+@functools.lru_cache(maxsize=4096)
+def _parties_in(low: str) -> tuple[str, ...]:
+    return tuple(sorted({label for word, label in _WORDS if word.search(low)}, key=order_key))

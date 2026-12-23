@@ -397,6 +397,13 @@ Gerät verschlüsselt wie die
 Server speichert nur Geheimtext. Die Einschätzung färbt die Bojen, aber nur
 im eigenen Kurs.
 
+Wer zu einem Punkt schon eine Notiz hat, sieht sie beim Mitlesen darüber,
+sobald der Punkt dran ist (`components/notiz/notiz-beim-mitlesen.tsx`). Sie
+liegt hinter demselben Schloss wie der Mitschrieb und ist zuerst nur zu
+lesen; „Bearbeiten“ setzt die Notizkarte der Punkt-Seite an ihre Stelle.
+Lesen und Bearbeiten laufen nie nebeneinander, weil jede Karte ihre eigene
+Fassung des Texts hält.
+
 ## Live-Verfolgung der Ratssitzung
 
 Nur der Rat wird übertragen (oldenburg eins, O1). Daraus entstehen zwei
