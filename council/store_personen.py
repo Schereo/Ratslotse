@@ -64,6 +64,14 @@ class PersonenMixin(StoreBasis):
     #: beratende Mitglieder, die dem Rat nicht angehören.
     PLENUM = "Rat"
 
+    #: Die Zeilen der Anwesenheitslisten, die für ein Mandat sprechen. Nicht
+    #: die der Verwaltung im Rat: Bis 2014 steht der Oberbürgermeister dort in
+    #: 22 Sitzungen als Vorsitz, und Gerd Schwandner galt deshalb als
+    #: Ratsmitglied.
+    _MANDATE_ROWS = (
+        "a.role IN ('member','chair') AND a.name IS NOT NULL AND a.name != '' "
+        "AND NOT (cs.committee = 'Rat' AND COALESCE(a.party, '') = 'Verwaltung')")
+
     #: Wörter, die im Fraktions-Feld nur die ROLLE beschreiben („Beratendes
     #: Mitglied", „beratend", „Verwaltung") — sie benennen keine entsendende
     #: Organisation und taugen deshalb nicht als Herkunfts-Label.
@@ -174,6 +182,11 @@ class PersonenMixin(StoreBasis):
                 (kpenr, name, current_faction, now),
             )
 
+    def person_numbers(self) -> list[int]:
+        """Alle je abgerufenen Personen-Nummern des Ratsinformationssystems —
+        auch die der Ausgeschiedenen, die dort in keiner Liste mehr stehen."""
+        return [r[0] for r in self._conn.execute("SELECT kpenr FROM council_persons ORDER BY kpenr")]
+
     def save_memberships(self, kpenr: int, rows: list[dict]) -> int:
         """Replace all Gremien-Mitgliedschaften of one person (full refresh)."""
         now = datetime.utcnow().isoformat(timespec="seconds")
@@ -231,7 +244,7 @@ class PersonenMixin(StoreBasis):
         # stünde ein Profil ohne Mandat und ohne Fraktion da.
         want = {self.person_slug(n) for n in names}
         person = None
-        for r in self._conn.execute("SELECT kpenr, name, current_faction FROM council_persons"):
+        for r in self._conn.execute("SELECT kpenr, name, current_faction, fetched_at FROM council_persons"):
             if self.person_slug(r["name"]) in want:
                 person = dict(r)
                 break
@@ -243,6 +256,10 @@ class PersonenMixin(StoreBasis):
             (person["kpenr"],),
         ).fetchall()
         person["memberships"] = [dict(r) for r in ms]
+        term_end = self._ris_term_end(person.pop("fetched_at"))
+        for m in person["memberships"]:
+            if term_end and not m["valid_until"] and (m["valid_from"] or "") <= term_end:
+                m["valid_until"] = term_end
         person["memberships"] = self._without_left_over(person["name"], person["memberships"])
         return person
 
@@ -264,6 +281,27 @@ class PersonenMixin(StoreBasis):
                 out.append({**m, "role": "Ausschussmitglied", "valid_from": start})
             out.append({**m, "valid_until": end})
         return sorted(out, key=lambda m: m["valid_until"] is not None)
+
+    #: From this many people on, a refresh of the master data counts as one.
+    #: The run of 15.11.2026 stopped after a single entry.
+    RIS_ABRUF_AB = 20
+
+    def _ris_term_end(self, fetched_at: str) -> str | None:
+        """The last day of a council term this person did not outlast, or
+        ``None`` when their entry is up to date.
+
+        The council information system lists only who holds an office now.
+        Whoever leaves drops off that list and is never fetched again, so our
+        copy keeps their offices open for good: on 21.12.2026 the pages of
+        25 members who left with the October election still showed them in
+        office."""
+        latest = self._conn.execute("SELECT MAX(fetched_at) FROM council_persons").fetchone()[0]
+        term = self._term_of(latest)
+        if term is None or fetched_at[:10] >= f"{term}-11-01":
+            return None
+        n = self._conn.execute(
+            "SELECT COUNT(*) FROM council_persons WHERE fetched_at >= ?", (f"{term}-11-01",)).fetchone()[0]
+        return f"{term}-10-31" if n >= self.RIS_ABRUF_AB else None
 
     @classmethod
     def namensteile(cls, anzeige: str) -> tuple[str, str]:
@@ -364,16 +402,21 @@ class PersonenMixin(StoreBasis):
         Rolle ist die **Funktion aus dem Bericht**, ihr Zeitraum sind die
         **Berichtsjahrgänge**, in denen sie vorkommen — mehr ist nicht belegt
         (s. :meth:`_beteiligungs_personen`)."""
-        from collections import Counter, defaultdict
         from datetime import date, timedelta
         as_of_date = (date.today() - timedelta(days=365)).isoformat()
         namensteile = self.namensteile
 
         out: list[dict] = []
         gesehen: set[str] = set()
+        offices = self._administration()
+        council_until: dict[str, str] = {}
         for m in self.list_members():
             vor, nach = namensteile(m["name"])
             if not nach:
+                continue
+            office = offices.get(m["slug"])
+            if office and self._outlasts(office, m["last"]):
+                council_until[m["slug"]] = m["last"]
                 continue
             gesehen.add(m["slug"])
             out.append({
@@ -397,26 +440,10 @@ class PersonenMixin(StoreBasis):
                 "bis": (m["last"] or "")[:4] or None,
             })
 
-        rows = self._conn.execute(
-            """SELECT a.name, a.note, cs.session_date
-               FROM council_attendance a JOIN council_sessions cs ON cs.ksinr = a.ksinr
-               WHERE a.role = 'administration' AND a.name IS NOT NULL AND a.name != ''"""
-        ).fetchall()
-        g: dict = defaultdict(lambda: {"names": Counter(), "roles": Counter(),
-                                       "first": None, "last": None})
-        for r in rows:
-            sl = self.person_slug(r["name"])
-            if not sl:
-                continue
-            e = g[sl]
-            e["names"][r["name"]] += 1
-            note = " ".join((r["note"] or "").split())
-            if note and self._ROLLEN_RE.match(note):
-                e["roles"][note] += 1
-            d = r["session_date"]
-            e["first"] = d if e["first"] is None else min(e["first"], d)
-            e["last"] = d if e["last"] is None else max(e["last"], d)
-        for sl, e in g.items():
+        # Einen Oberbürgermeister gibt es nur einmal: Mit der ersten Sitzung
+        # des nächsten endet die Amtszeit, nicht erst nach zwölf Monaten.
+        mayor = max((e["noted"] for e in offices.values() if self._is_mayor(e["role"])), default=None)
+        for sl, e in offices.items():
             if sl in gesehen:  # Ratsmandat gewinnt über Gast-Auftritte der Verwaltung
                 continue
             gesehen.add(sl)
@@ -424,13 +451,14 @@ class PersonenMixin(StoreBasis):
             vor, nach = namensteile(anzeige)
             if not nach:
                 continue
+            # Wer aus dem Rat ins Amt kam, hat es erst seit dem Mandat.
+            first = min(d for d in e["days"] if d > council_until.get(sl, ""))
             out.append({
                 "slug": sl, "name": anzeige, "vorname": vor, "nachname": nach,
                 "art": "city", "party": None, "organisation": None, "phasen": None,
-                "role": e["roles"].most_common(1)[0][0] if e["roles"] else None,
-                "aktiv": bool(e["last"] and e["last"] >= as_of_date),
-                "von": (e["first"] or "")[:4] or None,
-                "bis": (e["last"] or "")[:4] or None,
+                "role": e["role"],
+                "aktiv": e["last"] >= as_of_date and not (self._is_mayor(e["role"]) and e["noted"] < mayor),
+                "von": first[:4], "bis": e["last"][:4],
             })
 
         # Dritte Quelle: die Aufsichtsorgane des Beteiligungsberichts. Sie
@@ -478,6 +506,49 @@ class PersonenMixin(StoreBasis):
                             "phasen": None, "role": None,
                             "aktiv": False, "von": None, "bis": None})
         return out
+
+    def _administration(self, names: list[str] | None = None) -> dict[str, dict]:
+        """Wer in den Anwesenheitslisten für die Verwaltung steht, je Slug:
+        Schreibweisen, Sitzungstage und das **zuletzt** genannte Amt (``role``,
+        zuletzt am Tag ``noted``). Das häufigste wäre das frühere — Julia
+        Figura ist seit 09/2025 Erste Stadträtin und stand noch als
+        Stadtkämmerin da.
+
+        Als Gast geführte Verwaltungsleute zählen mit, wenn sie auch sonst für
+        die Verwaltung da waren: Gerd Schwandners Amt steht nur in so einer
+        Zeile. ``names`` schränkt auf diese Rohnamen ein."""
+        from collections import Counter
+        only = f" AND a.name IN ({','.join('?' * len(names))})" if names else ""
+        out: dict[str, dict] = {}
+        for r in self._conn.execute(
+                "SELECT a.name, a.note, a.role, cs.session_date AS day "
+                "FROM council_attendance a JOIN council_sessions cs ON cs.ksinr = a.ksinr "
+                "WHERE (a.role = 'administration' OR (a.role = 'guest' AND a.party = 'Verwaltung')) "
+                f"AND a.name IS NOT NULL AND a.name != ''{only} ORDER BY cs.session_date", names or []):
+            sl = self.person_slug(r["name"])
+            if not sl or not r["day"]:
+                continue
+            e = out.setdefault(sl, {"names": Counter(), "days": [], "role": None, "noted": None,
+                                    "last": "", "official": False})
+            if r["role"] == "administration":
+                e["official"] = True
+                e["names"][r["name"]] += 1
+                e["days"].append(r["day"])
+                e["last"] = r["day"]
+            note = " ".join((r["note"] or "").split())
+            if self._ROLLEN_RE.match(note):
+                e["role"], e["noted"] = note, r["day"]
+        return {sl: e for sl, e in out.items() if e["official"]}
+
+    @staticmethod
+    def _outlasts(office: dict, council_until: str | None) -> bool:
+        """Ein Amt nach dem Mandat: Jürgen Krogmann saß bis 2014 für die SPD
+        im Rat und war danach Oberbürgermeister. Seine Seite nennt das Amt."""
+        return bool(office["role"]) and office["noted"] > (council_until or "")
+
+    @staticmethod
+    def _is_mayor(role: str | None) -> bool:
+        return (role or "").casefold().startswith("oberbürgermeister")
 
     def _beteiligungs_personen(self) -> list[dict]:
         """Lexikon-Einträge aus den Aufsichtsorganen des Beteiligungsberichts.
@@ -650,6 +721,8 @@ class PersonenMixin(StoreBasis):
             if not words or self._falte_namen(words[-1]) != wanted:
                 continue
             slug = self.person_slug(name)
+            if not slug:
+                continue
             parties = frozenset(classify_faction(r["party"])["parties"])
             out.present.setdefault(r["ksinr"], []).append(
                 _Present(slug, parties, r["role"] or "", len(words) > 1))
@@ -708,6 +781,10 @@ class PersonenMixin(StoreBasis):
             s = s.replace(a, b)
         return s
 
+    #: „Für RH Schramm, bis TOP 15" steht in der Anwesenheitsliste unter dem
+    #: Namen der Vertretung. Der Rest „RH Schramm" ist keine Person im Saal.
+    _SUBSTITUTED = re.compile(r"(?i)^(?:für\s+)?r[hf]\.?\s")
+
     @staticmethod
     def _person_anzeige(name: str) -> str:
         """Anzeige-Name ohne führende Anrede („Herr Jens Freymuth" → „Jens
@@ -719,6 +796,8 @@ class PersonenMixin(StoreBasis):
 
     @staticmethod
     def _person_slug(name: str) -> str:
+        if PersonenMixin._SUBSTITUTED.match(name):
+            return ""
         s = name.lower().replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
         toks = [t for t in re.split(r"[^a-z0-9]+", s) if t and t not in PersonenMixin._HONORIFICS]
         return "-".join(toks)
@@ -992,13 +1071,14 @@ class PersonenMixin(StoreBasis):
         from collections import Counter, defaultdict
         from council.parties import classify_faction
         rows = self._conn.execute(
-            """SELECT a.name, a.ksinr, a.party, cs.committee, cs.session_date
+            f"""SELECT a.name, a.ksinr, a.party, cs.committee, cs.session_date
                FROM council_attendance a JOIN council_sessions cs ON cs.ksinr = a.ksinr
-               WHERE a.role IN ('member','chair') AND a.name IS NOT NULL AND a.name != ''"""
+               WHERE {self._MANDATE_ROWS}"""
         ).fetchall()
         g: dict = defaultdict(lambda: {"names": Counter(), "ksinrs": set(), "committees": set(),
                                        "first": None, "last": None, "party_at": None,
-                                       "plenum": 0, "org_at": None, "phasen": {}})
+                                       "plenum": 0, "org_at": None, "phasen": {},
+                                       "mandate": None})
         for r in rows:
             sl = self.person_slug(r["name"])
             if not sl:
@@ -1017,6 +1097,9 @@ class PersonenMixin(StoreBasis):
             # nicht, damit das Verzeichnis nicht auf einen Ausreißer umklappt.
             c = classify_faction(r["party"])
             p = c["label"] if c["kind"] in ("party", "group") else None
+            if p or r["committee"] == self.PLENUM:
+                von, bis = e["mandate"] or (d, d)
+                e["mandate"] = (min(von, d), max(bis, d))
             if p and (e["party_at"] is None or d >= e["party_at"][0]):
                 e["party_at"] = (d, p)
             if p:
@@ -1052,6 +1135,10 @@ class PersonenMixin(StoreBasis):
         for m in out:
             if m["art"] == "council":
                 m["organisation"] = None   # ein Mandat entsendet niemand
+                # Der Zeitraum im Rat, nicht der im Saal: Gesine Multhaupt saß
+                # bis 2016 für die SPD im Rat und berät seit 2022 als
+                # Lehrervertreterin — „2006–2026" stimmt für keins von beidem.
+                m["first"], m["last"] = g[m["slug"]]["mandate"] or (m["first"], m["last"])
             m["filter_parteien"] = self._filter_parteien(m["party"])
         out.sort(key=lambda m: -m["n"])
         return out
@@ -1080,8 +1167,8 @@ class PersonenMixin(StoreBasis):
         from council.parties import classify_faction
         slug = self.personen_kanon().get(slug, slug)
         names = [r["name"] for r in self._conn.execute(
-            "SELECT DISTINCT name FROM council_attendance WHERE role IN ('member','chair') "
-            "AND name IS NOT NULL AND name != ''")]
+            "SELECT DISTINCT a.name FROM council_attendance a "
+            f"JOIN council_sessions cs ON cs.ksinr = a.ksinr WHERE {self._MANDATE_ROWS}")]
         matched = [n for n in names if self.person_slug(n) == slug]
         if not matched:
             return None
@@ -1090,9 +1177,8 @@ class PersonenMixin(StoreBasis):
             r["name"] for r in self._conn.execute(
                 f"SELECT name FROM council_attendance WHERE name IN ({ph}) AND role IN ('member','chair')",
                 matched)), slug)
-        chairs = {r["committee"] for r in self._conn.execute(
-            f"SELECT DISTINCT cs.committee FROM council_attendance a JOIN council_sessions cs ON cs.ksinr=a.ksinr "
-            f"WHERE a.name IN ({ph}) AND a.role='chair'", matched)}
+        ris = self.person_stammdaten_for_names(matched)
+        chairs = self._chaired_committees(slug, matched, ris)
         committees = self._conn.execute(
             f"""SELECT cs.committee, COUNT(DISTINCT a.ksinr) n
                 FROM council_attendance a JOIN council_sessions cs ON cs.ksinr = a.ksinr
@@ -1114,13 +1200,24 @@ class PersonenMixin(StoreBasis):
         # eine Partei zu kollabieren) und blanke Label als „parteilos" — sonst
         # erschiene z. B. ein „FDP/Volt"-Gruppenmitglied fälschlich als FDP.
         runs: list[dict] = []
-        for r in self._conn.execute(
-            f"""SELECT cs.session_date d, a.party FROM council_attendance a
+        rows = self._conn.execute(
+            f"""SELECT cs.session_date d, cs.committee, a.party FROM council_attendance a
                 JOIN council_sessions cs ON cs.ksinr = a.ksinr
-                WHERE a.name IN ({ph}) AND a.role IN ('member','chair')
-                ORDER BY cs.session_date""", matched):
+                WHERE a.name IN ({ph}) AND {self._MANDATE_ROWS}
+                ORDER BY cs.session_date""", matched).fetchall()
+        # Der Zeitraum im Rat (s. list_members). Ein leeres Label danach ist
+        # die beratende Mitarbeit eines ehemaligen Ratsmitglieds, kein Austritt
+        # aus der Fraktion.
+        mandate = [r["d"] for r in rows if r["committee"] == self.PLENUM
+                   or classify_faction(r["party"])["kind"] in ("party", "group")] or [r["d"] for r in rows]
+        office = self._administration(matched).get(slug)
+        if office and self._outlasts(office, mandate[-1]):
+            return None  # Die Seite ist die des Amtes (`verwaltung_detail`).
+        terms = {self._term_of(d) for d in mandate}
+        for r in rows:
             c = classify_faction(r["party"])
-            if c["kind"] == "unknown":
+            if c["kind"] == "unknown" or (c["kind"] == "independent" and not (
+                    self._term_of(r["d"]) in terms and mandate[0] <= r["d"] <= mandate[-1])):
                 continue
             label = c["label"]
             if runs and runs[-1]["label"] == label:
@@ -1131,8 +1228,12 @@ class PersonenMixin(StoreBasis):
                              "first": r["d"], "last": r["d"], "n": 1})
         # Einzelne Ausreißer-Sitzungen (Tippfehler/fehlende Extraktion) zwischen
         # zwei gleichen Phasen glätten, dann angrenzende Phasen mergen.
+        # Bis zu drei Sitzungen sind es, wenn die Liste nur die eigene Partei
+        # statt der Gruppe nennt („CDU" mitten in „CDU/FW-BFO").
         cleaned = [run for i, run in enumerate(runs)
-                   if not (run["n"] == 1 and 0 < i < len(runs) - 1
+                   if not ((run["n"] == 1 or (run["n"] <= 3 and 0 < i
+                                              and set(run["parties"]) & set(runs[i - 1]["parties"])))
+                           and 0 < i < len(runs) - 1
                            and runs[i - 1]["label"] == runs[i + 1]["label"] != run["label"])]
         timeline: list[dict] = []
         for run in cleaned:
@@ -1159,10 +1260,7 @@ class PersonenMixin(StoreBasis):
         # Verzeichnis scannt alle 15.000 Anwesenheitszeilen, und eine
         # Personen-Seite braucht davon genau eine Person. Der Umweg kostete
         # rund 300 ms je Aufruf (gemessen 21.08.2026).
-        im_plenum = self._conn.execute(
-            f"""SELECT 1 FROM council_attendance a JOIN council_sessions cs ON cs.ksinr = a.ksinr
-                WHERE a.name IN ({ph}) AND a.role IN ('member','chair')
-                  AND cs.committee = ? LIMIT 1""", matched + [self.PLENUM]).fetchone()
+        im_plenum = any(r["committee"] == self.PLENUM for r in rows)
         # `slug` ist hier schon die kanonische Namensform (s. Kopf der Methode).
         art = "council" if (im_plenum or slug in self._ris_ratsmitglieder()) else "advisory"
         organisation = None
@@ -1199,9 +1297,11 @@ class PersonenMixin(StoreBasis):
             "current_affiliation": aktuell,
             "kind": art,
             "organisation": organisation,
-            "n_sessions": span["n"], "active_from": span["first"], "active_to": span["last"],
+            "n_sessions": span["n"],
+            "active_from": mandate[0] if art == "council" else span["first"],
+            "active_to": mandate[-1] if art == "council" else span["last"],
             "faction_timeline": timeline,
-            "ris": self.person_stammdaten_for_names(matched),
+            "ris": ris,
             "committees": [{"committee": r["committee"], "n": r["n"], "chair": r["committee"] in chairs}
                            for r in committees],
             "recent": [{"ksinr": r["ksinr"], "committee": r["committee"], "session_date": r["session_date"]}
@@ -1210,6 +1310,33 @@ class PersonenMixin(StoreBasis):
             "speeches_total": wb["overall"],
             "speeches_committees": wb["committees"],
         }
+
+    def _chaired_committees(self, slug: str, matched: list[str], ris: dict | None) -> set[str]:
+        """Die Ausschüsse, die diese Person wirklich leitet oder geleitet hat.
+
+        Als Vorsitz steht in der Anwesenheitsliste auch, wer einen Abend lang
+        vertreten hat (31 Einträge mit einer einzigen Sitzung, 12/2026). Den
+        Vorsitz hat, wen das Ratsinformationssystem so führt, oder wer in einem
+        Ratsjahr (November bis Oktober) öfter geleitet hat als jede andere
+        Person."""
+        from collections import Counter, defaultdict
+        out = {m["committee"] for m in (ris or {}).get("memberships", [])
+               if (m["role"] or "").casefold().startswith("ausschussvorsitz")}
+        ph = ",".join("?" * len(matched))
+        led: dict = defaultdict(Counter)
+        for r in self._conn.execute(
+                f"""SELECT cs.committee, cs.session_date AS day, a.name
+                    FROM council_attendance a JOIN council_sessions cs ON cs.ksinr = a.ksinr
+                    WHERE a.role = 'chair' AND a.name IS NOT NULL AND cs.committee IN (
+                        SELECT c.committee FROM council_attendance b JOIN council_sessions c ON c.ksinr = b.ksinr
+                        WHERE b.role = 'chair' AND b.name IN ({ph}))""", matched):
+            year = int(r["day"][:4]) - (r["day"][5:7] < "11")
+            led[r["committee"], year][self.person_slug(r["name"])] += 1
+        for (committee, _), by in led.items():
+            own = by.pop(slug, 0)
+            if own > max(by.values(), default=0):
+                out.add(committee)
+        return out
 
     def verwaltung_name(self, slug: str) -> str | None:
         """Kanonischer Name einer Verwaltungsperson zu ihrem Slug — schlanke

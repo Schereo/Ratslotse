@@ -906,7 +906,7 @@ def test_verein_ist_keine_ratsgruppe(tmp_path):
     from council.parties import classify_faction, normalize_party
     assert classify_faction("Gemeinsam für Oldenburg e.V.")["kind"] == "unknown"
     # Die Freien Wähler von 2006–2016 sind nicht die Gruppe von 2024.
-    assert classify_faction("FW Bürger Für Oldenburg")["kind"] == "unknown"
+    assert classify_faction("FW Bürger Für Oldenburg")["label"] == "FW-BFO"
     assert normalize_party("FW/Bürger Für Oldenburg") is None
     assert normalize_party("Für Oldenburg") == "Für Oldenburg"
     assert normalize_party("Gruppe CDU/FW-BFO") == "CDU"
@@ -939,5 +939,54 @@ def test_personen_lexikon_blocker_fuer_gaeste(tmp_path):
         assert "council" in arten and "blocker" in arten and len(oltmanns) >= 2
         blocker = [p for p in oltmanns if p["art"] == "blocker"]
         assert all(p["name"] is None for p in blocker)
+    finally:
+        store.close()
+
+
+def test_mandat_beratung_und_amt_bleiben_getrennt(tmp_path):
+    """Durchsicht aller Personen 12/2026: Aus einer SPD-Ratsfrau wurde eine
+    Parteilose, weil sie später als Lehrervertreterin beriet; ein
+    Oberbürgermeister stand als früherer Ratsherr da, ein anderer als
+    Ratsmitglied, weil er Ratssitzungen eröffnete; und Vorsitz hatte, wer
+    einen Abend lang vertreten hatte."""
+    store = CouncilStore(tmp_path / "c.sqlite")
+    rows = [  # (Tag, Gremium, Name, Partei, Rolle, Notiz)
+        ("2012-03-01", "Rat", "Gesine Multhaupt", "SPD", "member", None),
+        ("2012-03-01", "Rat", "Jürgen Krogmann", "SPD", "member", None),
+        ("2012-03-01", "Rat", "Prof. Dr. Gerd Schwandner", "Verwaltung", "chair", None),
+        ("2012-04-01", "Rat", "Prof. Dr. Gerd Schwandner", "Verwaltung", "administration", None),
+        ("2012-04-01", "Schulausschuss", "Prof. Dr. Gerd Schwandner", "Verwaltung", "guest", "Oberbürgermeister"),
+        ("2012-04-01", "Schulausschuss", "Gesine Multhaupt, MdB", "SPD", "chair", None),
+        ("2012-05-01", "Schulausschuss", "Gesine Multhaupt", "SPD", "chair", None),
+        ("2012-06-01", "Schulausschuss", "Rita Schilling", "Grüne", "chair", None),
+        ("2012-06-01", "Rat", "Rita Schilling", "Grüne", "member", None),
+        ("2015-04-01", "Rat", "Jürgen Krogmann", "Verwaltung", "administration", "Oberbürgermeister"),
+        ("2022-03-01", "Schulausschuss", "Gesine Multhaupt", None, "member", "Lehrervertreterin"),
+        ("2022-03-01", "Schulausschuss", "RH Schramm", None, "member", "bis TOP 15"),
+    ]
+    try:
+        with store._conn:
+            for i, (day, committee, name, party, role, note) in enumerate(rows):
+                store._conn.execute(
+                    "INSERT INTO council_sessions (ksinr, committee, session_date, session_time, "
+                    "location, fetched_at) VALUES (?, ?, ?, '', '', datetime('now'))", (i, committee, day))
+                store._conn.execute(
+                    "INSERT INTO council_attendance (ksinr, name, party, role, note) VALUES (?, ?, ?, ?, ?)",
+                    (i, name, party, role, note))
+        members = {m["slug"]: m for m in store.list_members()}
+        assert set(members) == {"gesine-multhaupt", "juergen-krogmann", "rita-schilling"}
+        assert (members["gesine-multhaupt"]["first"], members["gesine-multhaupt"]["last"]) == (
+            "2012-03-01", "2012-05-01")
+
+        gesine = store.member_detail("gesine-multhaupt")
+        assert gesine["party"] == "SPD" and gesine["active_to"] == "2012-05-01"
+        assert {c["committee"]: c["chair"] for c in gesine["committees"]}["Schulausschuss"] is True
+        rita = store.member_detail("rita-schilling")
+        assert {c["committee"]: c["chair"] for c in rita["committees"]}["Schulausschuss"] is False
+
+        for slug, von in (("juergen-krogmann", "2015"), ("gerd-schwandner", "2012")):
+            assert store.member_detail(slug) is None
+            office = store.verwaltung_detail(slug)
+            assert (office["role"], office["von"]) == ("Oberbürgermeister", von)
     finally:
         store.close()
