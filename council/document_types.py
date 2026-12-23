@@ -59,9 +59,24 @@ _KOPF_ANTRAG = re.compile(r"\b(?:Dringlichkeits|Fraktions|Beschluss)?antrag\b|\b
 _KOPF_BERICHT = re.compile(r"Berichtsantrag|bitten\s+(?:die\s+)?Verwaltung[^.]{0,80}\bzu\s+berichten", re.I)
 
 
+#: „Stellungnahme SOG Antrag Zukunft OL": a reply TO a motion names the motion,
+#: but is none. It counts only when the reply word comes first — „Antrag auf
+#: Stellungnahme …" stays a motion.
+_REPLY_TO_MOTION = re.compile(
+    r"^(?:(?!antr[aä]g|anfrage).)*?(?:stellungnahme|beantwortung|\bantwort(?:en)?\b).*(?:antr[aä]g|anfrage)", re.I)
+
+
+def is_reply(label: str | None) -> bool:
+    """Does the label name a reply to a motion rather than a motion? Read at
+    display time too: profiles stored before 12/2026 still say „motion"."""
+    return bool(_REPLY_TO_MOTION.match((label or "").strip()))
+
+
 def classify(label: str | None, text: str | None = None) -> DocType:
     """Art des Dokuments aus dem Label, sonst aus dem Kopf des Textes."""
     lab = (label or "").strip()
+    if is_reply(lab):
+        return "statement"
     kopf = (text or "")[:KOPF_ZEICHEN]
     for art, muster in _LABEL:
         if muster.search(lab):

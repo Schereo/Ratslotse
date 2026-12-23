@@ -35,6 +35,15 @@ def _punkt_nummer(n: str | None) -> list[str]:
     return [re.sub(r"^\D+", "", t).strip() for t in (n or "").split("/") if t.strip()]
 
 
+def _titel_je_nummer(punkte: list[dict]) -> dict[str, str]:
+    """Nummer ohne Präfix → Titel, für ``course.decision_fits``."""
+    out: dict[str, str] = {}
+    for p in punkte:
+        for n in _punkt_nummer(p["item_number"]):
+            out.setdefault(n, p["title"])
+    return out
+
+
 class SitzungenMixin(StoreBasis):
     """Die Sitzungs-Abfragen — nur zum Mitvererben."""
 
@@ -162,7 +171,8 @@ class SitzungenMixin(StoreBasis):
     #: Verfahrens-Anhängsel am Titelende, die auf der Karte nichts erklären.
     _TITEL_ANHANG_RE = re.compile(
         r"\s*[-–]\s*(?:\w*[Aa]ntrag mit Bericht der Verwaltung|Bericht(?:e)? der Verwaltung|"
-        r"Beschlussantrag|Berichtsantrag|Antrag|Bericht|Beschluss|Vorlage|Kenntnisnahme)\s*$",
+        r"Beschlussantrag|Berichtsantrag|Beschlussvorlage|Berichtsvorlage|Antrag|Bericht|Beschluss|Vorlage|"
+        r"Kenntnisnahme)\s*$",
         re.IGNORECASE)
 
     #: „Ö 11.3" → Präfix „Ö", Nummer „11.3". Das Präfix ist zugleich der
@@ -1904,12 +1914,14 @@ class SitzungenMixin(StoreBasis):
                     behandlung[kv] = treffer["result"]
 
         nummer = _punkt_nummer
+        titel_je_nummer = _titel_je_nummer(oeffentlich)
         beschluesse: dict[str, dict] = {}
         for d in self._conn.execute(
-                "SELECT item_number, policy_field, importance, impact_reason, outcome, vote "
+                "SELECT item_number, title, policy_field, importance, outcome, vote "
                 "FROM council_decisions WHERE ksinr = ? AND kind = 'decision'", (int(ksinr),)):
             for n in nummer(d["item_number"]):
-                beschluesse.setdefault(n, dict(d))
+                if course.decision_fits(titel_je_nummer.get(n), d["title"]):
+                    beschluesse.setdefault(n, dict(d))
 
         wichtig: dict[str, str | None] = {}
         protokoll = self.has_protocol(ksinr)
@@ -1922,7 +1934,10 @@ class SitzungenMixin(StoreBasis):
                          for r in oeffentlich if nummer(r["item_number"])}
             for nr, d in kandidaten:
                 if nr in agenda_nr and len(wichtig) < self.KURS_WICHTIG_MAX:
-                    wichtig[agenda_nr[nr]] = d["impact_reason"] or None
+                    # No reason: ``impact_reason`` argues for the score
+                    # („Stärkste Rubrik ist das Geld …“), it is not written
+                    # for readers — the result says why the item matters.
+                    wichtig[agenda_nr[nr]] = None
         else:
             for p in self.sitzungs_highlights([int(ksinr)],
                                               max_je_sitzung=self.KURS_WICHTIG_MAX).get(int(ksinr), []):
@@ -2016,6 +2031,10 @@ class SitzungenMixin(StoreBasis):
         gespeichert = self.session_sentence(int(ksinr))
         if gespeichert and gespeichert["stage"] == ("protocol" if any(ergebnisse.values()) else "agenda"):
             satz, satz_quelle = gespeichert["sentence"], "model"
+            # Der Modell-Satz ist zeitlos („Auf der Tagesordnung stehen …") und
+            # entsteht vor der Sitzung; danach fehlt ihm, was die Regel sagt.
+            if not protokoll and datum and datum < date.today().isoformat():
+                satz = f"{satz} {course.NO_MINUTES_YET}"
         naechste = self._naechste_sitzung_des_gremiums(sitzung["committee"], datum)
         # Wann das Protokoll kommt — nur, solange es fehlt (council/protokoll_erwartung.py).
         erwartung = None
@@ -2084,12 +2103,30 @@ class SitzungenMixin(StoreBasis):
             "(SELECT 1 FROM council_agenda_items a WHERE a.ksinr = s.ksinr AND a.is_public) "
             "ORDER BY s.session_date DESC", (since,))]
 
+    def session_decisions(self, ksinr: int, agenda: list[dict]) -> list[dict]:
+        """The decisions of a session for its page. One that only shares its
+        NUMBER with a procedural item (``course.decision_fits``) loses that
+        number: the page and the app match by it, and would hang the decision
+        on the wrong line."""
+        from council import course  # noqa: PLC0415
+
+        titel = _titel_je_nummer([p for p in agenda if p.get("is_public")])
+        out = self.get_decisions(int(ksinr))
+        for d in out:
+            nummern = _punkt_nummer(d.get("item_number"))
+            if d.get("kind") == "decision" and nummern and not any(
+                    course.decision_fits(titel.get(n), d.get("title")) for n in nummern):
+                d["item_number"] = None
+        return out
+
     def session_item(self, ksinr: int, item_number: str) -> dict | None:
         """Ein Tagesordnungspunkt für seine eigene Seite (Plan Sitzungsseite,
         Schritt 4): der Punkt, seine Angaben aus dem Kurs, die Vorgeschichte,
         die Unterlagen, der Beschluss (wenn es einen gibt) und die Nachbarn
         für Zurück und Weiter. ``None``, wenn es Sitzung oder Punkt nicht gibt
         oder der Punkt nichtöffentlich ist."""
+        from council import course  # noqa: PLC0415
+
         sitzung = self.get_session(int(ksinr))
         if not sitzung:
             return None
@@ -2112,9 +2149,11 @@ class SitzungenMixin(StoreBasis):
             return re.sub(r"^\D+", "", n or "").strip()
 
         beschluss = self._conn.execute(
-            "SELECT id FROM council_decisions WHERE ksinr = ? AND kind = 'decision' "
+            "SELECT id, title FROM council_decisions WHERE ksinr = ? AND kind = 'decision' "
             "AND (item_number = ? OR item_number = ?) ORDER BY position LIMIT 1",
             (int(ksinr), blank(nr), nr)).fetchone()
+        if beschluss and not course.decision_fits(punkt.get("title"), beschluss["title"]):
+            beschluss = None
         return {
             "ksinr": int(ksinr),
             "committee": sitzung["committee"],

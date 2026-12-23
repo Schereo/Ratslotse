@@ -4431,6 +4431,9 @@ class SessionItemDetail(TypedDict):
     next: SessionItemNeighbor | None
     position: int
     count: int
+    #: The provisional result from the recording or the live transcript — only
+    #: while the session has no minutes, and only where one was recognised.
+    video_result: NotRequired[VideoResult]
     #: Nur hinter dem Schalter ``punkt-argumente`` und nur, wenn es etwas zu zeigen gibt.
     arguments: NotRequired[ItemArguments]
     #: Nur hinter dem Schalter ``aenderungsantraege`` und nur mit Anträgen.

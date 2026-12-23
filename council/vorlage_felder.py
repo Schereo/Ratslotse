@@ -15,6 +15,7 @@ import re
 from typing import Literal, TypedDict
 
 from council import ernte
+from council.document_types import is_reply
 from council.vorlagen import ist_antrag
 
 # Ein Betrag in der Kostenangabe: „20.000 Euro", „1,2 Mio. €", „350.000 EUR".
@@ -71,11 +72,13 @@ def build(vorlage: dict | None, vorlage_anlagen: list[dict], punkt_anlagen: list
             continue
         schluessel = a.get("url") or a.get("label") or ""
         gesehen.add(schluessel)
+        if is_reply(a.get("label")):
+            continue
         antraege.append({"label": a.get("label") or "Antrag", "applicants": list(a.get("applicants") or []),
                          "url": a.get("url")})
     for a in punkt_anlagen:
         schluessel = a.get("url") or a.get("label") or ""
-        if schluessel in gesehen or not ist_antrag(a.get("label"), a.get("raw_text")):
+        if schluessel in gesehen or is_reply(a.get("label")) or not ist_antrag(a.get("label"), a.get("raw_text")):
             continue
         gesehen.add(schluessel)
         from council.parties import parties_in_text  # noqa: PLC0415

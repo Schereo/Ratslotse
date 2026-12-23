@@ -83,6 +83,34 @@ def titles(form: str | None) -> list[tuple[str, str]]:
     return [(k, _TITEL_FORM.get((form or "", k), t)) for k, t in _TITEL.items()]
 
 
+# ---- Der Betrag auf der Karte --------------------------------------------------
+
+#: Below this an amount is an allowance, a fee or a unit price — nothing a card
+#: needs to announce.
+COST_LABEL_MIN = 10_000
+#: Sentences whose amount is NOT what the city pays for this item: unit prices,
+#: allowances, income, last year's figures, guarantees, what-ifs.
+_NOT_A_COST = re.compile(
+    r"\b(?:je|pro)\b|sitzungsgeld|gebühr|entgelt|ertrag|erträge|einnahm|einzahlung|eingenommen|einspar|"
+    r"bewilligte|\bbetrug\b|wurden?\b.*(?:aufgewendet|eingesetzt|ausgezahlt|übertragen)|antrag schlägt|"
+    r"im antrag|deckung|bürgschaft|darlehen|kredit|\bwären\b|\bwürden?\b|entstünden|alternativ|variante|"
+    r"fehlbetrag|bis zu", re.IGNORECASE)
+
+
+def cost_label(items: list[dict]) -> str | None:
+    """The one amount a card may show without its sentence, or ``None``."""
+    treffer = [a for a in items
+               if a.get("amount_eur") and float(a["amount_eur"]) >= COST_LABEL_MIN
+               and a.get("borne_by") == "city" and a.get("recurrence") in ("yearly", "once", "total")
+               and not _NOT_A_COST.search(a.get("text") or "")]
+    if len({float(a["amount_eur"]) for a in treffer}) != 1:
+        return None
+    betrag = f"{float(treffer[0]['amount_eur']):,.0f}".replace(",", ".")
+    # „yearly" alone is not enough: the reader also files „für 2026 sind … vorgesehen" there.
+    jaehrlich = re.search(r"jährlich|jedes jahr|pro jahr", treffer[0].get("text") or "", re.IGNORECASE)
+    return f"{betrag} €{' jährlich' if jaehrlich else ''}"
+
+
 # ---- Eingabe -------------------------------------------------------------------
 
 def _mit_seitenmarken(key: str, text: str, offsets: list[int] | None, grenze: int) -> str:

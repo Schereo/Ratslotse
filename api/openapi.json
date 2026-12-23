@@ -44929,6 +44929,9 @@
             },
             "title": "Terms",
             "type": "array"
+          },
+          "video_result": {
+            "$ref": "#/components/schemas/VideoResult"
           }
         },
         "required": [
