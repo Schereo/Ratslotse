@@ -53432,6 +53432,83 @@
         "title": "UnreadTopicHits",
         "type": "object"
       },
+      "UnsubscribePreview": {
+        "description": "What an unsubscribe link from a mail stands for (``POST /api/mail/unsubscribe/preview``).\n\n``kind_label`` is the name of the switch that kind of mail hangs on —\n``None`` for a bundle of several notifications, where only \"all mails\"\nis on offer. Nothing about the account.",
+        "properties": {
+          "kind_label": {
+            "title": "Kind Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "valid": {
+            "title": "Valid",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid",
+          "kind_label"
+        ],
+        "title": "UnsubscribePreview",
+        "type": "object"
+      },
+      "UnsubscribePreviewRequest": {
+        "description": "The token from an unsubscribe link in a mail (``kern/unsubscribe.py``).",
+        "properties": {
+          "token": {
+            "maxLength": 800,
+            "minLength": 20,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "UnsubscribePreviewRequest",
+        "type": "object"
+      },
+      "UnsubscribeRequest": {
+        "description": "``kind``: only the kind of mail the link came with; ``all``: every mail.",
+        "properties": {
+          "scope": {
+            "enum": [
+              "kind",
+              "all"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "token": {
+            "maxLength": 800,
+            "minLength": 20,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "scope"
+        ],
+        "title": "UnsubscribeRequest",
+        "type": "object"
+      },
+      "UnsubscribeResult": {
+        "description": "The answer to switching mails off — the same however often it is asked.",
+        "properties": {
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "title": "UnsubscribeResult",
+        "type": "object"
+      },
       "UserOut": {
         "properties": {
           "access_token": {
@@ -64697,6 +64774,168 @@
         "summary": "Quelle Pruefen",
         "tags": [
           "kommunalwahl"
+        ]
+      }
+    },
+    "/api/mail/unsubscribe": {
+      "post": {
+        "description": "Switch off one kind of mail or all of them — after a click on the page.",
+        "operationId": "switch_off_api_mail_unsubscribe_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnsubscribeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsubscribeResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Switch Off",
+        "tags": [
+          "mail"
+        ]
+      }
+    },
+    "/api/mail/unsubscribe/one-click": {
+      "get": {
+        "description": "The same address opened in a browser: on to the page, nothing changes.",
+        "operationId": "one_click_page_api_mail_unsubscribe_one_click_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "t",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "T",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "One Click Page",
+        "tags": [
+          "mail"
+        ]
+      },
+      "post": {
+        "description": "The unsubscribe button of the mail program (RFC 8058).",
+        "operationId": "one_click_api_mail_unsubscribe_one_click_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "t",
+            "required": true,
+            "schema": {
+              "title": "T",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsubscribeResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "One Click",
+        "tags": [
+          "mail"
+        ]
+      }
+    },
+    "/api/mail/unsubscribe/preview": {
+      "post": {
+        "description": "What the link stands for. Changes nothing.",
+        "operationId": "preview_api_mail_unsubscribe_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnsubscribePreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsubscribePreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview",
+        "tags": [
+          "mail"
         ]
       }
     },

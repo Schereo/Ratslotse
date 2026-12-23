@@ -6239,6 +6239,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/mail/unsubscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Switch Off
+         * @description Switch off one kind of mail or all of them — after a click on the page.
+         */
+        post: operations["switch_off_api_mail_unsubscribe_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mail/unsubscribe/one-click": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One Click Page
+         * @description The same address opened in a browser: on to the page, nothing changes.
+         */
+        get: operations["one_click_page_api_mail_unsubscribe_one_click_get"];
+        put?: never;
+        /**
+         * One Click
+         * @description The unsubscribe button of the mail program (RFC 8058).
+         */
+        post: operations["one_click_api_mail_unsubscribe_one_click_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mail/unsubscribe/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview
+         * @description What the link stands for. Changes nothing.
+         */
+        post: operations["preview_api_mail_unsubscribe_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/mcp": {
         parameters: {
             query?: never;
@@ -30162,6 +30226,49 @@ export interface components {
             /** Total */
             total: number;
         };
+        /**
+         * UnsubscribePreview
+         * @description What an unsubscribe link from a mail stands for (``POST /api/mail/unsubscribe/preview``).
+         *
+         *     ``kind_label`` is the name of the switch that kind of mail hangs on —
+         *     ``None`` for a bundle of several notifications, where only "all mails"
+         *     is on offer. Nothing about the account.
+         */
+        UnsubscribePreview: {
+            /** Kind Label */
+            kind_label: string | null;
+            /** Valid */
+            valid: boolean;
+        };
+        /**
+         * UnsubscribePreviewRequest
+         * @description The token from an unsubscribe link in a mail (``kern/unsubscribe.py``).
+         */
+        UnsubscribePreviewRequest: {
+            /** Token */
+            token: string;
+        };
+        /**
+         * UnsubscribeRequest
+         * @description ``kind``: only the kind of mail the link came with; ``all``: every mail.
+         */
+        UnsubscribeRequest: {
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "kind" | "all";
+            /** Token */
+            token: string;
+        };
+        /**
+         * UnsubscribeResult
+         * @description The answer to switching mails off — the same however often it is asked.
+         */
+        UnsubscribeResult: {
+            /** Ok */
+            ok: boolean;
+        };
         /** UserOut */
         UserOut: {
             /** Access Token */
@@ -37916,6 +38023,132 @@ export interface operations {
             };
         };
     };
+    switch_off_api_mail_unsubscribe_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnsubscribeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnsubscribeResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    one_click_page_api_mail_unsubscribe_one_click_get: {
+        parameters: {
+            query?: {
+                t?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            303: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    one_click_api_mail_unsubscribe_one_click_post: {
+        parameters: {
+            query: {
+                t: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnsubscribeResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_api_mail_unsubscribe_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnsubscribePreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnsubscribePreview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     mcp_api_mcp_post: {
         parameters: {
             query?: never;
@@ -42298,4 +42531,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 4eba4aed1eef272b37823bb76c27c892531309656ade81cfe5ac1601b315ce87
+// vertrag-sha256: 1035f7d6e25e10a8a9884c101bcf2e448a839e9e332b912f36e393419b856b0d

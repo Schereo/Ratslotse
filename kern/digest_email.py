@@ -488,6 +488,7 @@ def render_html_email(
     fusszeile: str | None = None,
     anlass: str | None = None,
     vorschau: str | None = None,
+    abmelde_url: str | None = None,
 ) -> str:
     """Eine fertig formatierte Nachricht in die Ratslotse-Hülle setzen.
 
@@ -512,6 +513,9 @@ def render_html_email(
 
     ``vorschau`` ist der Text, den das Postfach neben dem Betreff zeigt; ohne
     Angabe sind es die ersten Worte der Nachricht.
+
+    ``abmelde_url`` ist der persönliche Link zum Abbestellen ohne Anmeldung
+    (``kern/unsubscribe.py``); ohne ihn führt der Fuß nur in die Einstellungen.
     """
     kopf = ""
     if kicker:
@@ -544,15 +548,19 @@ def render_html_email(
         f"<div style='margin-top:{abstand}px;white-space:pre-wrap;font-size:15px;line-height:1.55'>"
         f"{body_html_or_text}</div>"
         "</div></div>"
-        f"{_fuss(fusszeile if fusszeile is not None or anlass not in _IMMER_HINWEIS else _IMMER_HINWEIS[anlass]())}"
+        f"{_fuss(fusszeile if fusszeile is not None or anlass not in _IMMER_HINWEIS else _IMMER_HINWEIS[anlass](abmelde_url), abmelde_url)}"
         "</div></div>"
     ), anlass, APP_BASE_URL)
 
 
-def _fuss(fusszeile: str | None) -> str:
+def _fuss_link(url: str, text: str) -> str:
+    return f"<a href='{url}' style='color:{_LEISE};text-decoration:underline'>{text}</a>"
+
+
+def _fuss(fusszeile: str | None, abmelde_url: str | None = None) -> str:
     """Unter der Karte: der Rückweg in die App plus Kleingedrucktes."""
     if fusszeile is None:
-        note = _abmelde_hinweis()
+        note = _abmelde_hinweis(abmelde_url)
     elif fusszeile:
         note = (
             f"<div style='margin-top:10px;color:{_LEISE};font-size:12px;line-height:1.5'>"
@@ -569,31 +577,33 @@ def _fuss(fusszeile: str | None) -> str:
     )
 
 
-def _news_hinweis() -> str:
+def _news_hinweis(abmelde_url: str | None = None) -> str:
     """Fußzeile der Release-Ankündigung. Sie kommt per Mail auch an Konten,
     die Benachrichtigungen ausgeschaltet haben (``kern.notify.IMMER_PER_MAIL``)
     — deshalb sagt sie das und führt direkt zum einen Schalter, der sie
     abbestellt (``/account?zeig=n7_news``)."""
+    schalter = _fuss_link(f"{APP_BASE_URL}/account?zeig=n7_news", "„Neu bei Ratslotse“")
+    weg = (f"kannst du sie {_fuss_link(abmelde_url, 'abbestellen')}." if abmelde_url
+           else f"schalte {schalter} in deinen Einstellungen ab.")
     return (
         "Du erhältst diese Mail, weil es bei Ratslotse etwas Neues gibt. Das kommt nur ein "
         "paar Mal im Jahr, deshalb auch dann, wenn deine übrigen Benachrichtigungen aus sind. "
-        f"Wenn du auch diese seltenen Mails nicht möchtest, schalte "
-        f"<a href='{APP_BASE_URL}/account?zeig=n7_news' "
-        f"style='color:{_LEISE};text-decoration:underline'>„Neu bei Ratslotse“</a> "
-        "in deinen Einstellungen ab."
+        f"Wenn du auch diese seltenen Mails nicht möchtest, {weg}"
     )
 
 
-def _einladung_hinweis() -> str:
+def _einladung_hinweis(abmelde_url: str | None = None) -> str:
     """Fußzeile der Einladung zu einer gemeinsamen Notiz — sie kommt wie die
     Release-Ankündigung auch bei ausgeschalteten Benachrichtigungen
     (``kern.notify.IMMER_PER_MAIL``) und führt zu ihrem einen Schalter."""
+    schalter = _fuss_link(f"{APP_BASE_URL}/account?zeig=n8_note_invite",
+                          "„Einladungen zu gemeinsamen Notizen“")
+    weg = (f"kannst du sie {_fuss_link(abmelde_url, 'abbestellen')}." if abmelde_url
+           else f"schalte {schalter} in deinen Einstellungen ab.")
     return (
         "Du erhältst diese Mail, weil dich jemand persönlich eingeladen hat — deshalb auch dann, "
-        "wenn deine übrigen Benachrichtigungen aus sind. Möchtest du keine Einladungen per Mail, schalte "
-        f"<a href='{APP_BASE_URL}/account?zeig=n8_note_invite' "
-        f"style='color:{_LEISE};text-decoration:underline'>„Einladungen zu gemeinsamen Notizen“</a> "
-        "in deinen Einstellungen ab."
+        "wenn deine übrigen Benachrichtigungen aus sind. Möchtest du keine Einladungen per Mail, "
+        f"{weg}"
     )
 
 
@@ -602,14 +612,16 @@ def _einladung_hinweis() -> str:
 _IMMER_HINWEIS = {"n7_news": _news_hinweis, "n8_note_invite": _einladung_hinweis}
 
 
-def _abmelde_hinweis() -> str:
+def _abmelde_hinweis(abmelde_url: str | None = None) -> str:
     """Kleingedruckte Fußzeile mit dem Weg zum Abschalten — „Mein Konto" ist ein
     echter Link auf die Zustellungs-Schalter, kein bloßer Seitenname zum
-    Selbst-Suchen (Tims Wunsch 26.08.2026)."""
+    Selbst-Suchen (Tims Wunsch 26.08.2026). Mit ``abmelde_url`` steht der Weg
+    ohne Anmeldung daneben."""
+    konto = _fuss_link(f"{APP_BASE_URL}/account?zeig=zustellung", "„Mein Konto“")
+    weg = (f"Du kannst sie {_fuss_link(abmelde_url, 'abbestellen')} oder unter {konto} einstellen, "
+           "was du bekommst." if abmelde_url
+           else f"Unter {konto} kannst du das jederzeit ändern.")
     return (
         f"<div style='margin-top:10px;color:{_LEISE};font-size:12px;line-height:1.5'>"
-        "Du erhältst diese Mail, weil du bei Ratslotse den Mailversand aktiviert hast. "
-        f"Unter <a href='{APP_BASE_URL}/account?zeig=zustellung' "
-        f"style='color:{_LEISE};text-decoration:underline'>„Mein Konto“</a> "
-        "kannst du das jederzeit ändern.</div>"
+        f"Du erhältst diese Mail, weil du bei Ratslotse den Mailversand aktiviert hast. {weg}</div>"
     )

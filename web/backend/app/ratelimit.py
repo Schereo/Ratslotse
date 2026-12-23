@@ -132,6 +132,9 @@ public_search_limiter = RateLimiter(max_calls=60, window_seconds=300)
 #: council members, too few to collect everybody's.
 person_contact_limiter = RateLimiter(max_calls=10, window_seconds=3600)
 login_limiter = RateLimiter(max_calls=10, window_seconds=60)
+#: The unsubscribe page (``routers/unsubscribe.py``): a link opened a few times
+#: over, not a search for a valid signature.
+unsubscribe_limiter = RateLimiter(max_calls=30, window_seconds=300)
 # Fehlgeschlagene Anmeldungen je KONTO (die Adresse aus dem Formular). Die
 # Bremse oben zählt je Netzadresse; wer von vielen Adressen aus gegen EIN
 # Konto rät, lief an ihr vorbei (zweite Prüfung 10/2026, F13). Zwanzig in

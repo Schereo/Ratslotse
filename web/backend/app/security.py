@@ -13,6 +13,8 @@ import json
 import os
 import time
 
+from kern import unsubscribe
+
 from .config import get_settings
 
 # --- password hashing (scrypt) ----------------------------------------------
@@ -135,6 +137,19 @@ def decode_magic_token(token: str) -> tuple[str, int] | None:
     if payload.get("exp", 0) < int(time.time()) or payload.get("sub") is None:
         return None
     return str(payload["sub"]), int(payload.get("ver", 0))
+
+
+def decode_unsubscribe_token(token: str) -> tuple[int, str] | None:
+    """``(account, kind of mail)`` from an unsubscribe link in a mail
+    (``kern/unsubscribe.py``) — else ``None``. No expiry on purpose: a mail
+    from last year must still be good for unsubscribing."""
+    payload = _verified_payload(token)
+    if not payload or payload.get("zweck") != unsubscribe.PURPOSE:
+        return None
+    sub, kind = str(payload.get("sub") or ""), payload.get("art")
+    if not sub.isdigit() or not isinstance(kind, str) or not unsubscribe.is_covered(kind):
+        return None
+    return int(sub), kind
 
 
 def token_via(token: str) -> str | None:

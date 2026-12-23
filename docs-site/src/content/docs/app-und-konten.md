@@ -916,6 +916,38 @@ Die Oberfläche pflegt **keine** eigene Anlass-Liste — sie rendert, was der
 Endpunkt liefert. Sonst fiele ein neu dazugekommener Anlass erst auf, wenn sich
 jemand über eine unabschaltbare Meldung ärgert.
 
+#### Abbestellen ohne Anmeldung
+
+Jede Benachrichtigungs-Mail trägt seit 12/2026 einen persönlichen Weg hinaus,
+der kein Passwort braucht (`kern/unsubscribe.py`, angehängt in
+`kern.delivery.deliver_message`): den Link „abbestellen“ im Fuß
+(`/abmelden#<token>`) und die Kopfzeilen `List-Unsubscribe` und
+`List-Unsubscribe-Post`, aus denen Mail-Programme ihren eigenen Knopf bauen
+(RFC 8058). Mails zum Konto selbst (Bestätigung, Passwort) und die Testmail
+tragen ihn nicht.
+
+| Endpunkt | Zweck |
+|---|---|
+| `POST /api/mail/unsubscribe/preview` | wofür der Link steht: gültig oder nicht, Name des Anlasses; ändert nichts |
+| `POST /api/mail/unsubscribe` | nach einem Klick auf der Seite: `scope: kind` nur dieser Anlass, `scope: all` alle Mails |
+| `POST /api/mail/unsubscribe/one-click?t=…` | der Knopf im Mail-Programm, vom Postfach-Anbieter aufgerufen |
+| `GET /api/mail/unsubscribe/one-click?t=…` | dieselbe Adresse im Browser: leitet auf `/abmelden` weiter, ändert nichts |
+
+- **Das Token schaltet nur aus.** Es ist mit `WEB_JWT_SECRET` signiert, trägt
+  `zweck: unsubscribe` und gilt damit nie als Sitzung. Es läuft nicht ab und
+  hängt nicht an `token_version`: Auch eine alte Mail muss nach einem
+  Passwortwechsel noch zum Abbestellen taugen.
+- **„Alle“ heißt alle Mails.** Der Zustellweg `both` wird `push`, `email` wird
+  `off`, und auch die Anlässe aus `IMMER_PER_MAIL` gehen aus. Push auf dem
+  Handy bleibt, wie es war.
+- **Ein Klick im Mail-Programm** heißt ebenfalls alle Mails. Ausnahme sind die
+  seltenen Anlässe aus `IMMER_PER_MAIL`: Wer die Ankündigung „Neu bei
+  Ratslotse“ abbestellt, bekommt weiter, was er aus dem Rat wollte.
+- **Wartendes wird verworfen**, sonst käme es nach dem Abbestellen noch an.
+- Der Link bekommt weder `?von=` noch einen Anmeldelink
+  (`mail_links.PLAIN_PATHS`): Abbestellen ist kein Besuch, den die Mail
+  zurückgeholt hat.
+
 ### Notizen: auf dem Gerät verschlüsselt
 
 Hinter dem Schalter `notizen` gibt es „Meine Notiz“ an Tagesordnungspunkten

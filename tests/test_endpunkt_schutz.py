@@ -63,6 +63,15 @@ OEFFENTLICH = {
     # und gegen Fremdaufrufe geschützt.
     ("post", "/api/auth/magic/preview"),
     ("post", "/api/auth/magic"),
+    # Mails abbestellen ohne Anmeldung (kern/unsubscribe.py): Wer sein Passwort
+    # nicht mehr weiß, muss trotzdem abbestellen können. Das signierte Token
+    # aus der Mail schaltet nur aus und verrät nur, um welche Mail es geht.
+    # Den Ein-Klick-Weg ruft der Postfach-Anbieter auf (RFC 8058); das GET auf
+    # dieselbe Adresse leitet nur auf die Seite weiter und ändert nichts.
+    ("post", "/api/mail/unsubscribe/preview"),
+    ("post", "/api/mail/unsubscribe"),
+    ("post", "/api/mail/unsubscribe/one-click"),
+    ("get", "/api/mail/unsubscribe/one-click"),
     ("post", "/api/auth/logout"),
     ("post", "/api/auth/apple"),
     # Mit Passkey registrieren und anmelden (app/passkeys.py): Der Zweck IST
