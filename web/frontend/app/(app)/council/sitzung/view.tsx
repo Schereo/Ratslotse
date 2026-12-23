@@ -144,7 +144,7 @@ function SitzungInner({ initial }: { initial?: Initial<SessionDetail> }) {
           <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <p className="font-mono text-meta uppercase tracking-[0.06em] text-muted-foreground">Sitzung</p>
             <div className="flex flex-wrap items-center gap-2 text-meta text-muted-foreground">
-              {isLiveNow(data) && <LiveChip />}
+              {isLiveNow(data, now) && <LiveChip />}
               <span>{items.length ? `${items.length} ${items.length === 1 ? "Tagesordnungspunkt" : "Tagesordnungspunkte"}` : "Tagesordnung folgt"}</span>
             </div>
           </div>

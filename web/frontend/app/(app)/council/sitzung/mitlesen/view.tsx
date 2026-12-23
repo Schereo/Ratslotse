@@ -97,7 +97,10 @@ function Mitlesen({ data, ksinr }: { data: SessionWithCourse; ksinr: number }) {
   const course = data.course;
   const alle = useMemo(() => steps(course), [course]);
   const [stored, setStored] = useState<Stored>({ active: null, follow: true });
-  useEffect(() => { setStored(loadStored(speicher(), ksinr)); }, [ksinr]);
+  // Erst lesen, dann schreiben: Der Stand der Übertragung ist beim ersten
+  // Zeichnen schon da und überschrieb sonst beim Neuladen die eigene Stelle.
+  const [geladen, setGeladen] = useState(false);
+  useEffect(() => { setStored(loadStored(speicher(), ksinr)); setGeladen(true); }, [ksinr]);
   const merke = useCallback((neu: Stored) => { setStored(neu); saveStored(speicher(), ksinr, neu); }, [ksinr]);
   // Die Gespräche von „Frag den Rat“ je Punkt: Der Chat verschwindet mit dem
   // Wechsel, sein Gespräch wartet hier, bis man zurückblättert.
@@ -118,8 +121,8 @@ function Mitlesen({ data, ksinr }: { data: SessionWithCourse; ksinr: number }) {
   }, [neuerStand, live, alle, stored, state.index, gespraeche, merke]);
   const gefolgt = followed(alle, state)?.active ?? null;
   useEffect(() => {
-    if (gefolgt && (stored.active !== gefolgt || !stored.follow)) merke({ active: gefolgt, follow: true });
-  }, [gefolgt, stored, merke]);
+    if (geladen && gefolgt && (stored.active !== gefolgt || !stored.follow)) merke({ active: gefolgt, follow: true });
+  }, [geladen, gefolgt, stored, merke]);
   const schritt = alle[state.index];
   const titelRef = useRef<HTMLHeadingElement>(null);
   const vonHand = useRef(false);

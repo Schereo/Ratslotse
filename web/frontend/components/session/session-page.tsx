@@ -762,8 +762,10 @@ function FormalitiesCard({ ctx, nrs, label }: { ctx: Ctx; nrs: string[]; label: 
   if (titel.some((t) => /tagesordnung/i.test(t))) teile.push("Tagesordnung");
   const protokolle = titel.filter((t) => /protokoll/i.test(t) && /Nr\./.test(t)).length;
   if (protokolle || titel.some((t) => /protokoll/i.test(t))) teile.push(protokolle > 1 ? "Protokolle" : "Protokoll");
+  // Der Anker des ersten Punkts sitzt an der Karte: Die Boje „Formalien“ führt
+  // dorthin, auch solange die Karte zu ist und ihre Zeilen fehlen.
   return (
-    <article className={cn(SPRUNGZIEL, "@container rounded-xl border border-dashed border-border bg-card/40 px-4 py-3")}>
+    <article id={topDomId(ctx.ksinr, nrs[0])} className={cn(SPRUNGZIEL, "@container rounded-xl border border-dashed border-border bg-card/40 px-4 py-3")}>
       <div className={KARTE_RASTER}>
         <BigNumber nr={label} />
         <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 @md:mt-0">
@@ -780,8 +782,8 @@ function FormalitiesCard({ ctx, nrs, label }: { ctx: Ctx; nrs: string[]; label: 
       </div>
       <Aufklapp offen={offen}>
         <ul className="mt-2 divide-y divide-border/60 border-t border-border/60">
-          {nrs.map((nr) => (
-            <li key={nr} id={topDomId(ctx.ksinr, nr)}
+          {nrs.map((nr, i) => (
+            <li key={nr} id={i > 0 ? topDomId(ctx.ksinr, nr) : undefined}
               className={cn(SPRUNGZIEL, "flex gap-3 py-2 text-sm", ctx.flashTop === topDomId(ctx.ksinr, nr) && "rounded-lg px-2 ring-2 ring-inset ring-primary")}>
               <span className="w-12 flex-none font-mono text-muted-foreground">{nr}</span>
               <span className="text-foreground">{ctx.itemsByNr.get(nr)?.title}</span>

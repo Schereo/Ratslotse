@@ -23,9 +23,15 @@ export const STAGE_NAV_FROM = 4;
  *  durchgelaufen ist. `null`, solange man noch über der Tagesordnung ist. */
 function useActiveStage(count: number): [number | null, (i: number) => void] {
   const [active, setActive] = useState<number | null>(null);
-  // Nach einem Klick gilt das Ziel, bis wieder von Hand gerollt wird: Die
-  // letzten Etappen erreichen die Oberkante nie.
+  // Nach einem Klick gilt das Ziel, bis der Sprung zu Ende ist: Die letzten
+  // Etappen erreichen die Oberkante nie. Danach misst erst das nächste Rollen
+  // wieder — auch das am Rollbalken oder über „Zurück“.
   const pinned = useRef(false);
+  const settled = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const releaseIn = (ms: number) => {
+    if (settled.current) clearTimeout(settled.current);
+    settled.current = setTimeout(() => { pinned.current = false; }, ms);
+  };
   useEffect(() => {
     let frame = 0;
     const measure = () => {
@@ -38,7 +44,10 @@ function useActiveStage(count: number): [number | null, (i: number) => void] {
       }
       setActive(best);
     };
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    const onScroll = () => {
+      if (pinned.current) releaseIn(200);
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
     const release = () => { pinned.current = false; };
     // `capture`: Am Schreibtisch rollt nicht das Fenster, sondern der Inhaltsbereich.
     document.addEventListener("scroll", onScroll, { capture: true, passive: true });
@@ -48,13 +57,14 @@ function useActiveStage(count: number): [number | null, (i: number) => void] {
     measure();
     return () => {
       if (frame) cancelAnimationFrame(frame);
+      if (settled.current) clearTimeout(settled.current);
       document.removeEventListener("scroll", onScroll, { capture: true });
       window.removeEventListener("wheel", release);
       window.removeEventListener("touchmove", release);
       window.removeEventListener("keydown", release);
     };
   }, [count]);
-  return [active, (i) => { pinned.current = true; setActive(i); }];
+  return [active, (i) => { pinned.current = true; releaseIn(600); setActive(i); }];
 }
 
 const hasImportant = (course: SessionCourse, i: number) =>

@@ -13,7 +13,7 @@ import { FragDenRatChat, type ChatAblage } from "@/components/frag-den-rat-chat"
 import { useVorschlagsfragen } from "@/lib/vorschlagsfragen";
 import { KiStern } from "@/components/ki-stern";
 import { localTodayISO } from "@/lib/live";
-import { againOnAgenda } from "@/lib/session-page";
+import { againOnAgenda, sessionPhase } from "@/lib/session-page";
 import { decisionHref, sitzungHref } from "@/lib/routes";
 import type { ApiAntwort } from "@/lib/vertrag";
 import type { DecisionOutcome } from "@/lib/types";
@@ -236,10 +236,12 @@ export function FragDenRat({ p, ablage }: {
 export function WieEsWeitergeht({ p, now }: { p: Punkt; now: Date }) {
   const naechster = p.course_item.next_on_agenda;
   const tag = p.session_date.slice(0, 10);
-  const heute = localTodayISO(now);
+  const phase = sessionPhase(p, now);
+  const ab = p.session_time ? `${p.session_time.slice(0, 5)} Uhr` : null;
   const erst = p.decision_id != null || p.has_protocol ? null
-    : tag < heute ? "Das Protokoll liegt noch nicht vor. Sobald es da ist, steht das Ergebnis hier."
-    : `${tag === heute ? "Beraten wird heute" : `Beraten wird am ${formatDate(tag)}`}${p.session_time ? ` ab ${p.session_time.slice(0, 5)} Uhr` : ""}. Das Ergebnis steht hier, sobald das Protokoll vorliegt.`;
+    : phase === "past" ? "Das Protokoll liegt noch nicht vor. Sobald es da ist, steht das Ergebnis hier."
+    : phase === "live" ? `Die Sitzung läuft${ab ? ` seit ${ab}` : ""}. Das Ergebnis steht hier, sobald das Protokoll vorliegt.`
+    : `Beraten wird ${tag === localTodayISO(now) ? "heute" : `am ${formatDate(tag)}`}${ab ? ` ab ${ab}` : ""}. Das Ergebnis steht hier, sobald das Protokoll vorliegt.`;
   if (!erst && !naechster) return null;
   return (
     <section className="rounded-2xl border border-border bg-card p-4 text-sm shadow-sm" aria-labelledby="wie-weiter">
