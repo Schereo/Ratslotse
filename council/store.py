@@ -598,6 +598,7 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
                 "WHERE ksinr = ? AND kvonr IS NULL AND template_number IS NOT NULL",
                 (ksinr,),
             )
+        self.refresh_official_text_exact(ksinr)
         self.refresh_abweichung(ksinr=ksinr)
 
 
@@ -648,6 +649,8 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         # kann es eine Änderungsliste sein („Anträge im TOP von").
         if "title" in d:
             d["applicants_named"] = applicants_named(d["factions"], d.get("title"))
+        if d.get("official_text_exact") is not None:
+            d["official_text_exact"] = bool(d["official_text_exact"])
         return d
 
 

@@ -395,7 +395,8 @@ CREATE TABLE IF NOT EXISTS council_decisions (
     importance   INTEGER,                       -- Wichtigkeits-Score 0–100 (council.importance), per Backfill
     simple_summary TEXT,                        -- „Lotti erklärt's einfach": 2–3 bürgernahe Sätze (RL-904)
     interest     INTEGER,                       -- Interessantheit 0–100 (council.interest, LLM), per Backfill
-    interest_reason TEXT                        -- 1-Satz-Begründung des Interest-Scores
+    interest_reason TEXT,                       -- 1-Satz-Begründung des Interest-Scores
+    official_text_exact INTEGER                 -- 1: official_text steht wörtlich im Protokoll (council.decision_text)
 );
 CREATE INDEX IF NOT EXISTS idx_decisions_ksinr ON council_decisions(ksinr);
 -- NB: the policy_field index is created in _migrate(), not here — on an existing
@@ -2172,6 +2173,14 @@ class SchemaMixin(StoreBasis):
                 # (Regex-Ernte, council.ernte): unchanged | slight | strong.
                 if "deviation" not in dec_cols:
                     self._conn.execute("ALTER TABLE council_decisions ADD COLUMN deviation TEXT")
+                # 1: official_text steht wörtlich im Protokoll, 0: zusammengefasst,
+                # NULL: noch nicht verglichen (council.decision_text).
+                if "official_text_exact" not in dec_cols:
+                    self._conn.execute("ALTER TABLE council_decisions ADD COLUMN official_text_exact INTEGER")
+                    # Diese Werte verglichen oft nur die Zusammenfassung des
+                    # Modells; scripts/fix_decision_wording.py rechnet sie neu.
+                    self._conn.execute(
+                        "UPDATE council_decisions SET deviation = NULL WHERE deviation IN ('slight', 'strong')")
                 self._conn.execute(
                     "CREATE INDEX IF NOT EXISTS idx_decisions_field ON council_decisions(policy_field)"
                 )

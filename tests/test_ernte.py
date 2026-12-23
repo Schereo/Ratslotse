@@ -182,7 +182,7 @@ def test_abweichung_containment_statt_ratio():
     # Kürzung darf nicht als Änderung zählen (die symmetrische Ratio täte das).
     assert ernte.deviation(lang, lang[:80]) == "unchanged"
     assert ernte.deviation(lang, lang) == "unchanged"
-    assert ernte.deviation(lang, "Der Tagesordnungspunkt wird auf die nächste Sitzung vertagt.") == "strong"
+    assert ernte.deviation(lang, "Der Tagesordnungspunkt wird auf die nächste Sitzung vertagt.") is None
     assert ernte.deviation(lang, "zu kurz") is None
     assert ernte.deviation(None, lang) is None
 
@@ -237,7 +237,7 @@ def test_save_protocol_setzt_ort_kvonr_und_abweichung(tmp_path):
         "SELECT d.kvonr, d.deviation, s.location FROM council_decisions d "
         "JOIN council_sessions s USING (ksinr)").fetchone()
     assert row["kvonr"] == 7                      # über die Vorlagen-Nr. verknüpft
-    assert row["deviation"] == "strong"           # Vertagung ≠ Beschlussvorschlag
+    assert row["deviation"] is None               # nicht vergleichbar, also keine Aussage
     assert row["location"] == "Kulturzentrum PFL, Peterstraße 3"
     store.close()
 
@@ -268,18 +268,16 @@ def test_qa_kontext_traegt_ernte_felder(tmp_path):
         "outcome": "accepted", "official_text": "Wird beschlossen.",
         "office": "Stadtplanungsamt",
         "climate_impact": "Prüfungsrelevant: Ja, steuert den Verkehr.",
-        "deviation": "strong",
     }])
     assert "Federführung: Stadtplanungsamt" in ctx
     assert "Klima-Check der Verwaltung: Prüfungsrelevant: Ja" in ctx
-    assert "wich deutlich vom Beschlussvorschlag" in ctx
     # „Nein"-Vermerke bleiben draußen — sie helfen keiner Antwort.
     ctx2 = qa._build_context([{
         "id": 6, "title": "Bericht", "committee": "Rat", "session_date": "2026-01-01",
         "outcome": "accepted", "official_text": "Kenntnis.",
-        "climate_impact": "Nein, nicht prüfungsrelevant.", "deviation": "unchanged",
+        "climate_impact": "Nein, nicht prüfungsrelevant.",
     }])
-    assert "Klima-Check" not in ctx2 and "Beschlussvorschlag" not in ctx2
+    assert "Klima-Check" not in ctx2
 
 
 # --- Backfill über den Bestand (scripts/ernte_backfill.py) -------------------

@@ -350,6 +350,9 @@ class DecisionRow(TypedDict):
     impact: NotRequired[int | None]
     impact_reason: NotRequired[str | None]
     deviation: NotRequired[str | None]
+    #: True: ``official_text`` steht wörtlich im Protokoll. False: vom Modell
+    #: zusammengefasst. None: noch nicht verglichen (``council/decision_text.py``).
+    official_text_exact: NotRequired[bool | None]
     # aus den Joins bzw. vom Router angereichert
     parties: NotRequired[list[str]]
     #: True, wenn der Titel jede Fraktion aus ``factions`` selbst nennt — dann

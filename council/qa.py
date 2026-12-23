@@ -4438,8 +4438,6 @@ def _build_context(candidates: list[dict], wortlaut: int | None = None) -> str:
         # den Kontext füllen, ohne einer Antwort je zu helfen (Regex-Ernte).
         if ernte.klima_relevant(c.get("climate_impact")):
             suffix += f" — Klima-Check der Verwaltung: {c['climate_impact'][:200]}"
-        if c.get("deviation") == "strong":
-            suffix += " — Der Rat wich deutlich vom Beschlussvorschlag der Verwaltung ab"
         impact = c.get("impact")
         if impact is not None and impact >= 70:
             # NUR das Label, nie die Begründung: `impact_reason` ist ein von

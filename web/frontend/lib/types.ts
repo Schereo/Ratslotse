@@ -88,8 +88,11 @@ export interface CouncilDecision {
   /** Design 23a: kompakte Zusammenfassung der Änderungsanträge (subvotes),
    *  die zu diesem Beschluss gehören — für die Unterzeile in der Trefferliste. */
   subvote_summary?: { count: number; factions: string[]; outcomes: string[] } | null;
-  /** Regex-Ernte: Wie stark weicht der Beschluss vom Verwaltungsvorschlag ab? */
-  deviation?: "unchanged" | "slight" | "strong" | null;
+  /** Regex-Ernte: Übernimmt der Beschluss den Vorschlag der Verwaltung? */
+  deviation?: "unchanged" | "slight" | null;
+  /** true: `official_text` steht wörtlich im Protokoll; false: zusammengefasst;
+   *  null: noch nicht verglichen (council/decision_text.py). */
+  official_text_exact?: boolean | null;
   /** Beim Ortsfilter: konkrete Treffer samt Fundstelle zur manuellen Prüfung. */
   location_matches?: DecisionLocationMatch[];
 }

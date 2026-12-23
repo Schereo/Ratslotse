@@ -65,7 +65,9 @@ export function BeschlussVorschau({ id, onSchliessen, className }: {
           )}
           {d.official_text && (
             <div className="mt-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Amtlicher Wortlaut</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                {d.official_text_exact ? "Amtlicher Wortlaut" : "Beschluss"}
+              </p>
               {/* Gekappt: Ein Wortlaut läuft bis über eine Bildschirmseite, und
                   die Vorschau klebt neben der Liste — der Rest steht auf der
                   vollen Seite, der Knopf darunter führt hin. */}

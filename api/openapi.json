@@ -10094,6 +10094,13 @@
                   "null"
                 ]
               },
+              "official_text_exact": {
+                "title": "Official Text Exact",
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
               "outcome": {
                 "enum": [
                   "accepted",
@@ -16655,6 +16662,13 @@
             "title": "Official Text",
             "type": [
               "string",
+              "null"
+            ]
+          },
+          "official_text_exact": {
+            "title": "Official Text Exact",
+            "type": [
+              "boolean",
               "null"
             ]
           },

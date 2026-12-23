@@ -3460,6 +3460,7 @@ def decision_detail(
         # decision. Also our only kvonr source: protocols never carry one.
         v = store.get_vorlage_by_nr(d["template_number"])
         if v:
+            proposed = ernte.join_hyphenated(v["proposed_decision"]) if v.get("proposed_decision") else None
             out["template"] = {
                 "template_number": v.get("template_number"), "title": v.get("title"),
                 "kind": v.get("kind"), "document_url": v.get("document_url"),
@@ -3488,16 +3489,16 @@ def decision_detail(
                 # „Was kostet das?" (Design H-21). Amtlicher Wortlaut, deshalb
                 # unverändert und als Zitat gekennzeichnet.
                 "financial_impact": v.get("financial_impact"),
-                "proposed_decision": v.get("proposed_decision"),
+                "proposed_decision": proposed,
             }
             if not out["template_url"] and v.get("kvonr"):
                 out["template_url"] = _vorlage_url(v["kvonr"])
             # Vorgeschlagen ↔ beschlossen: nur, wo die Abweichung messbar ist
-            # (ernte.deviation slight/strong) — Wortdiff ohne Modell.
-            if d.get("deviation") in ("slight", "strong") and v.get("proposed_decision") and d.get("official_text"):
+            # (ernte.deviation slight) — Wortdiff ohne Modell.
+            if d.get("deviation") == "slight" and proposed and d.get("official_text"):
                 from council.motions import word_diff
                 # Geglättet: ganze Absätze, kein Konfetti aus Allerweltswörtern.
-                out["proposal_diff"] = word_diff(v["proposed_decision"], d["official_text"], min_equal=4)
+                out["proposal_diff"] = word_diff(proposed, d["official_text"], min_equal=4)
         out["attachments"] = store.anlagen_for_vorlage_nr(d["template_number"])
         # Wo dieser Beschluss im Haushalts-Bereich wieder auftaucht — belegt
         # über eine echte Verknüpfung, nicht über eine Textsuche. `None` heißt
