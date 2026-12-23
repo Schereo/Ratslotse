@@ -336,7 +336,8 @@ struct NotesManagementView: View {
         // one would replace the way to the notes with one that opens nothing.
         if let dk = model.notesKey(version: keys.keyVersion) { return dk }
         if model.notesOnDevice, await model.unlockNotesOnDevice(), let dk = model.notesKey(version: keys.keyVersion) { return dk }
-        model.dropOutdatedNotesKey(current: keys.keyVersion)
+        await model.settleNotesKey(current: keys.keyVersion)
+        if let dk = model.notesKey(version: keys.keyVersion) { return dk }
         if passkeyWay(state), let passkeys = state?.passkeys {
             return try await model.unlockNotesWithPasskey(passkeys)
         }
@@ -372,7 +373,7 @@ struct NotesManagementView: View {
         do {
             let loaded: NoteKeysState = try await model.api.get("/api/notes/keys")
             state = loaded
-            if let version = loaded.keys?.keyVersion { model.dropOutdatedNotesKey(current: version) }
+            if let version = loaded.keys?.keyVersion { await model.settleNotesKey(current: version) }
             loadError = nil
         } catch {
             loadError = error.localizedDescription
@@ -397,7 +398,7 @@ struct NotesManagementView: View {
                                                           body: NotePasskeyAdd(wrap, keyVersion: keys.keyVersion))
         state = next
         oldPassphrase = ""
-        model.setNotesKey(dk, version: keys.keyVersion)
+        model.setNotesKey(dk, version: keys.keyVersion, owner: owner)
         message = "Eingerichtet."
     }
 
@@ -408,10 +409,22 @@ struct NotesManagementView: View {
         guard let wrapped = NotesCrypto.wrap(dk, kek: NotesCrypto.recoveryKek(raw, salt: salt)) else {
             throw NotesManagementError("Das hat nicht geklappt.")
         }
-        let next: NoteKeysState = try await model.api.send(
-            "/api/notes/keys/recovery", method: .put,
-            body: NoteRecoveryUpdate(keyVersion: keys.keyVersion, wrappedRecovery: wrapped.base64EncodedString()))
-        state = next
+        let sent = wrapped.base64EncodedString()
+        do {
+            state = try await model.api.send(
+                "/api/notes/keys/recovery", method: .put,
+                body: NoteRecoveryUpdate(keyVersion: keys.keyVersion, wrappedRecovery: sent))
+        } catch {
+            // Only the answer may be lost: then the old code is void and this
+            // one the only one that opens anything.
+            if let e = error as? APIError, (400..<500).contains(e.statusCode) { throw error }
+            if let now: NoteKeysState = try? await model.api.get("/api/notes/keys") {
+                guard now.keys?.wrappedRecovery == sent else { throw error }
+                state = now
+            } else {
+                message = "Ob dieser Code schon gilt, ließ sich nicht prüfen. Heb auch den alten auf."
+            }
+        }
         oldPassphrase = ""
         code = NotesCrypto.encodeRecovery(raw)
     }

@@ -24,6 +24,17 @@ const size = (doc: Node) => chars(doc, 0, doc.content.size);
 const arrives = (tr: Transaction) =>
   !!tr.getMeta(ySyncPluginKey) || isHistoryTransaction(tr) || !!tr.getMeta("preventUpdate");
 
+/** Where the change begins. Not the mapped cursor: a heading or a list pasted
+ *  at the start of a paragraph replaces the paragraph's opening too, and the
+ *  cursor from before then maps to the end of what was pasted. */
+function changeStart(tr: Transaction): number {
+  let start = tr.doc.content.size;
+  tr.mapping.maps.forEach((map, i) => map.forEach((_from, _to, newStart) => {
+    start = Math.min(start, tr.mapping.slice(i + 1).map(newStart, -1));
+  }));
+  return start;
+}
+
 /** Cut what is too much off the end of the pasted text — and never more than
  *  that: what stood there before is not the paste's to delete. */
 function trimPaste(tr: Transaction, start: number, excess: number): boolean {
@@ -54,7 +65,7 @@ export const NoteLimit = Extension.create<{ onFull: () => void }>({
         queueMicrotask(onFull);
         // As much of a pasted text as fits; a note that is full already takes none.
         return !!tr.getMeta("paste") && before < NOTE_LIMIT
-          && trimPaste(tr, tr.mapping.map(state.selection.from, -1), next - NOTE_LIMIT);
+          && trimPaste(tr, changeStart(tr), next - NOTE_LIMIT);
       },
     })];
   },

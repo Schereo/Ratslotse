@@ -29,6 +29,8 @@ def b64(n: int, fill: int = 7) -> str:
     return base64.b64encode(bytes([fill]) * n).decode()
 
 
+KEYS = {"key_version": 1, "kdf": "pbkdf2-sha256", "iterations": 600_000, "salt": b64(16),
+        "wrapped_passphrase": b64(40, 1), "wrapped_recovery": b64(40, 2)}
 SCHLUESSEL = {"key_iv": b64(12, 1), "key_ct": b64(48, 2), "key_version": 1}
 
 
@@ -63,7 +65,16 @@ def _konto(email: str, name: str) -> TestClient:
     r = c.post("/api/auth/register", json={"display_name": name, "email": email, "password": "password123"})
     assert r.status_code == 201, r.text
     c.post("/api/auth/login", json={"email": email, "password": "password123", "token": TOKEN})
+    assert c.put("/api/notes/keys", json=KEYS).status_code == 200
     return c
+
+
+def _neu_anfangen(c: TestClient) -> int:
+    """Everything gone, new key — returns its version."""
+    assert c.delete("/api/notes/keys").status_code == 200
+    r = c.put("/api/notes/keys", json=KEYS)
+    assert r.status_code == 200, r.text
+    return r.json()["keys"]["key_version"]
 
 
 def _ich(c: TestClient) -> int:
@@ -425,10 +436,10 @@ def _oeffentlich() -> str:
     return base64.b64encode(roh).decode()
 
 
-def _identitaet(c: TestClient) -> str:
+def _identitaet(c: TestClient, key_version: int = 1) -> str:
     pub = _oeffentlich()
     r = c.put("/api/shared-notes/identity", json={"public_key": pub, "private_iv": b64(12, 3),
-                                                   "private_ct": b64(154, 4), "key_version": 1})
+                                                   "private_ct": b64(154, 4), "key_version": key_version})
     assert r.status_code == 200, r.text
     return pub
 
@@ -546,40 +557,71 @@ def test_ablehnen_und_wer_geht_nimmt_seine_einladungen_mit():
     assert carla.get("/api/shared-notes").json()["invitations"] == []
 
 
-def test_ein_neues_schluesselpaar_setzt_die_uebergabe_zurueck():
+def test_ein_neues_schluesselpaar_nimmt_die_uebergabe_mit():
     anna, ben = _konto("anna@example.org", "Anna"), _konto("ben@example.org", "Ben")
     note = _anlegen(anna)
-    anna.post(f"/api/shared-notes/{note['id']}/address-invites", json={"email": "ben@example.org", "token": TOKEN})
+    pfad = f"/api/shared-notes/{note['id']}"
+    anna.post(f"{pfad}/address-invites", json={"email": "ben@example.org", "token": TOKEN})
     [inv] = ben.get("/api/shared-notes").json()["invitations"]
-    pub = _identitaet(ben)
+    _identitaet(ben)
     ben.post(f"/api/note-invites/address/{inv['id']}/accept")
-    assert anna.post(f"/api/shared-notes/{note['id']}/grants/{inv['id']}", json=_uebergabe(pub)).status_code == 204
-    # Ben fängt mit einem neuen Schlüsselpaar an: Die alte Übergabe öffnet er nicht mehr.
+    # Before the handover the invite survives a new pair: it is sealed for the current one.
     neu = _identitaet(ben)
-    assert ben.get(f"/api/note-invites/address/{inv['id']}").json()["grant"] is None
     [offen] = anna.get("/api/shared-notes").json()["notes"][0]["pending"]
     assert offen["public_key"] == neu
+    assert anna.post(f"{pfad}/grants/{inv['id']}", json=_uebergabe(neu)).status_code == 204
+    # Afterwards nobody would hand it over again: gone, to be invited anew.
+    _identitaet(ben)
+    assert ben.get(f"/api/note-invites/address/{inv['id']}").status_code == 404
 
 
-def test_neu_anfangen_stellt_angenommene_einladungen_an_den_anfang():
-    """Die Übergabe galt dem alten Schlüsselpaar; ohne Zurücksetzen half auch
-    eine zweite Einladung an dieselbe Adresse nicht mehr."""
+def test_mit_dem_alten_schluessel_geht_nichts_mehr_hinein():
+    """A tab left open over „Neu anfangen" wraps with a key that is gone: the
+    note it creates or joins nobody could open later."""
     anna, ben = _konto("anna@example.org", "Anna"), _konto("ben@example.org", "Ben")
     note = _anlegen(anna)
-    anna.post(f"/api/shared-notes/{note['id']}/address-invites", json={"email": "ben@example.org", "token": TOKEN})
-    [inv] = ben.get("/api/shared-notes").json()["invitations"]
-    pfad, grants = f"/api/note-invites/address/{inv['id']}", f"/api/shared-notes/{note['id']}/grants/{inv['id']}"
-    alt = _identitaet(ben)
-    ben.post(f"{pfad}/accept")
-    assert anna.post(grants, json=_uebergabe(alt)).status_code == 204
-    assert ben.delete("/api/notes/keys").status_code == 200
+    link = _einladung(anna, note["id"])
+    v = _neu_anfangen(ben)
+    assert v > 1
+    assert ben.post("/api/shared-notes", json={**ZIEL, **SCHLUESSEL}).status_code == 409
+    assert _annehmen(ben, link["id"]).status_code == 409
+    assert ben.put("/api/shared-notes/identity", json={
+        "public_key": _oeffentlich(), "private_iv": b64(12), "private_ct": b64(154), "key_version": 1}).status_code == 409
+    assert ben.get("/api/shared-notes").json()["notes"] == []
+    assert ben.post("/api/shared-notes", json={**ZIEL, **SCHLUESSEL, "key_version": v}).status_code == 200
 
-    da = ben.get(pfad).json()
-    assert (da["accepted"], da["grant"]) == (False, None)
-    neu = _identitaet(ben)
+
+def test_neu_anfangen_laesst_sich_wieder_einladen():
+    """Accepted under the old key pair. Not handed over yet: open again, the
+    note still knows the invite. Handed over: gone, because the note does not
+    (kept, it hung at „Gleich bist du dabei" for good) — a new one works."""
+    anna, ben = _konto("anna@example.org", "Anna"), _konto("ben@example.org", "Ben")
+    note = _anlegen(anna)
+    einladen = lambda: anna.post(  # noqa: E731
+        f"/api/shared-notes/{note['id']}/address-invites", json={"email": "ben@example.org", "token": TOKEN})
+    offene = lambda: ben.get("/api/shared-notes").json()["invitations"]  # noqa: E731
+    einladen()
+    [inv] = offene()
+    pfad, grants = f"/api/note-invites/address/{inv['id']}", f"/api/shared-notes/{note['id']}/grants/{inv['id']}"
+    _identitaet(ben)
+    ben.post(f"{pfad}/accept")
+    v = _neu_anfangen(ben)
+    assert ben.get(pfad).json()["accepted"] is False
+
+    neu = _identitaet(ben, v)
+    ben.post(f"{pfad}/accept")
+    assert anna.post(grants, json=_uebergabe(neu)).status_code == 204
+    v = _neu_anfangen(ben)
+    assert offene() == []
+
+    einladen()
+    [zweite] = offene()
+    assert zweite["id"] != inv["id"]
+    pfad, grants = f"/api/note-invites/address/{zweite['id']}", f"/api/shared-notes/{note['id']}/grants/{zweite['id']}"
+    neu = _identitaet(ben, v)
     assert ben.post(f"{pfad}/accept").json()["accepted"] is True
     assert anna.post(grants, json=_uebergabe(neu)).status_code == 204
-    assert ben.post(f"{pfad}/join", json=SCHLUESSEL).status_code == 200
+    assert ben.post(f"{pfad}/join", json={**SCHLUESSEL, "key_version": v}).status_code == 200
 
 
 def test_der_einladungs_schalter_steht_nur_mit_dem_feature_in_den_einstellungen(monkeypatch):

@@ -1,4 +1,4 @@
-import { Schema } from "@tiptap/pm/model";
+import { Fragment, Schema, Slice, type Node } from "@tiptap/pm/model";
 import { EditorState, TextSelection } from "@tiptap/pm/state";
 import { history, undo } from "@tiptap/pm/history";
 import { describe, expect, it } from "vitest";
@@ -7,7 +7,8 @@ import { NOTE_LIMIT, NoteLimit } from "./note-limit";
 /* The limit once deleted what others had written (23.12.2026). What counts
    here: whatever is refused or cut, the text from before stays complete. */
 
-const schema = new Schema({ nodes: { doc: { content: "paragraph+" }, paragraph: { content: "text*" }, text: {} } });
+const schema = new Schema({ nodes: { doc: { content: "block+" }, paragraph: { group: "block", content: "text*" },
+  heading: { group: "block", content: "text*", defining: true }, text: {} } });
 const doc = (...zeilen: string[]) => schema.node("doc", null, zeilen.map((z) => schema.node("paragraph", null, z ? [schema.text(z)] : [])));
 
 function feld(...zeilen: string[]) {
@@ -20,6 +21,10 @@ function feld(...zeilen: string[]) {
       const d = doc(...t);
       state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, pos)));
       state = state.apply(state.tr.replaceSelection(d.slice(1, d.content.size - 1)).setMeta("paste", true));
+    },
+    fuegEinKnoten: (knoten: Node[], pos: number) => {
+      state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, pos)));
+      state = state.apply(state.tr.replaceSelection(new Slice(Fragment.from(knoten), 0, 1)).setMeta("paste", true));
     },
     leeren: () => { state = state.apply(state.tr.delete(1, state.doc.content.size - 1)); },
     zurueck: () => undo(state, (tr) => { state = state.apply(tr); }),
@@ -34,6 +39,15 @@ describe("Höchstlänge einer Notiz", () => {
     expect(f.text.startsWith("Anfang erste")).toBe(true);
     expect(f.text).toContain("a".repeat(NOTE_LIMIT - 27));
     expect(f.text.endsWith("Ende")).toBe(true);
+  });
+
+  it("kürzt auch, was am Absatzanfang mit einer Überschrift beginnt", () => {
+    const f = feld(`${"a".repeat(NOTE_LIMIT - 20)}`);
+    f.fuegEinKnoten([schema.node("heading", null, [schema.text("Überschrift")]),
+      schema.node("paragraph", null, [schema.text("und danach noch viel mehr Text")])], 1);
+    expect(f.text.startsWith("Überschrift\nund danac")).toBe(true);
+    expect(f.text.replace(/\n/g, "").length).toBe(NOTE_LIMIT);
+    expect(f.text.endsWith("a".repeat(NOTE_LIMIT - 20))).toBe(true);
   });
 
   it("eine Notiz über der Grenze nimmt nichts an und verliert nichts", () => {

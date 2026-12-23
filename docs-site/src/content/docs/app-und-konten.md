@@ -994,17 +994,21 @@ nennt die Fassung, die gemeint ist. Der letzte Weg zu den Notizen lässt sich ni
 Fenster, eine gemeinsame als unbestätigte Änderungen. Beim nächsten Öffnen
 geht er von selbst hinaus, oder das Feld fragt, wenn inzwischen eine andere
 Fassung da ist. Abmelden löscht ihn, eine abgelaufene Sitzung nicht. Die
-iPhone-App hat diese Ablage noch nicht: Sie speichert beim Verlassen des Felds
-und beim Wechsel in den Hintergrund, braucht dafür aber Netz.
+iPhone-App macht es mit der eigenen Notiz genauso (`NotePending`,
+`UserDefaults`); gemeinsame Notizen brauchen dort Netz.
 
 **Neu anfangen** löscht Schlüssel und Notizen und nimmt das Konto aus allen
 gemeinsamen Notizen heraus, denn deren Schlüssel könnte es nicht mehr
 auspacken. Der nächste Schlüssel trägt eine höhere Nummer als jeder frühere
 (`note_key_versions`); ein Gerät mit dem alten Schlüssel kann deshalb nichts
 mehr speichern, was niemand lesen könnte. Die App legt die Nummer dafür mit dem
-Schlüssel im Schlüsselbund ab (`NoteDataKey`). Angenommene Einladungen per
-Adresse stehen danach wieder offen da, denn die Übergabe galt dem alten
-Schlüsselpaar.
+Schlüssel im Schlüsselbund ab (`NoteDataKey`); ein Eintrag ohne Nummer aus
+einer älteren Fassung muss erst eine Notiz öffnen, sonst gilt er als veraltet
+und die Notizen werden einmal neu geöffnet. Dasselbe prüft der Server für
+gemeinsame Notizen: Anlegen und Beitreten geht nur mit dem gültigen Schlüssel.
+Angenommene Einladungen per Adresse stehen danach wieder offen da;
+wurde der Notizschlüssel schon übergeben, fällt die Einladung weg und muss neu
+ausgesprochen werden, denn die Übergabe galt dem alten Schlüsselpaar.
 
 Grenzen: 16 KB je Geheimtext, 2.000 Notizen und zehn Passkeys je Konto.
 

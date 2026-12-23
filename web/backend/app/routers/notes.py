@@ -289,13 +289,18 @@ def put_note(target_kind: TargetKind, target_key: str, kind: NoteKind, body: Not
                                                    409: {"description": "Version veraltet"}})
 def delete_note(target_kind: TargetKind, target_key: str, kind: NoteKind, request: Request,
                 version: Annotated[int | None, Query(ge=0)] = None,
+                key_version: Annotated[int | None, Query(ge=1)] = None,
                 user: dict = Depends(require_active), store: Store = Depends(get_store)) -> Response:
     """``version``: die Fassung, die gelöscht werden soll — wie beim Schreiben
-    409, wenn inzwischen eine neuere da ist. Ohne sie (App bis 12/2026) löscht
-    es, was da ist."""
+    409, wenn inzwischen eine neuere da ist. ``key_version``: der Schlüssel
+    des Felds; ein älterer konnte die Notiz nicht lesen und löscht sie nicht.
+    Ohne beide (App bis 12/2026) löscht es, was da ist."""
     _an()
     notes_write_limiter.check(request, subject=user["id"])
     _ziel(target_kind, target_key)
+    keys = store.get_note_keys(user["id"]) if key_version is not None else None
+    if keys and keys["key_version"] != key_version:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Die Schlüssel haben sich geändert — bitte neu laden.")
     ok, row = store.delete_note(user["id"], target_kind, target_key, kind, base_version=version)
     if not ok:
         raise HTTPException(status.HTTP_409_CONFLICT,

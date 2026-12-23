@@ -162,15 +162,16 @@ public struct NoteDataKey: Sendable, Equatable {
     }
 
     /// In the keychain: the 32 bytes of the key, then the version (big
-    /// endian). Entries from before 23.12.2026 have the key only — every
-    /// key was version 1 back then.
+    /// endian). Entries from before 23.12.2026 have the key only: version 0,
+    /// which fits no key of the server's. Counted as 1, a key from before
+    /// „Neu anfangen" passed for the new one — both were version 1 then.
     public var stored: Data { key + withUnsafeBytes(of: UInt64(version).bigEndian) { Data($0) } }
 
     public init?(stored: Data) {
         guard stored.count == 32 || stored.count == 40 else { return nil }
         let bytes = Data(stored)
         key = bytes.prefix(32)
-        version = bytes.count == 32 ? 1 : Int(bytes.suffix(8).reduce(UInt64(0)) { $0 << 8 | UInt64($1) })
+        version = bytes.count == 32 ? 0 : Int(bytes.suffix(8).reduce(UInt64(0)) { $0 << 8 | UInt64($1) })
     }
 }
 

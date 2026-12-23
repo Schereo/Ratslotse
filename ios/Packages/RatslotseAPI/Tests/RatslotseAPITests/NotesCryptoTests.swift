@@ -39,7 +39,7 @@ struct NotesCryptoTests {
             let k = NoteDataKey(key: dk, version: version)
             #expect(NoteDataKey(stored: k.stored) == k)
         }
-        #expect(NoteDataKey(stored: dk) == NoteDataKey(key: dk, version: 1))
+        #expect(NoteDataKey(stored: dk) == NoteDataKey(key: dk, version: 0))
         #expect(NoteDataKey(stored: Data(dk.prefix(31))) == nil)
     }
 

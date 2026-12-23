@@ -108,7 +108,7 @@ extension AppModel {
         switch NotesPasskeyPlan.decide(state: state, credentialId: hit.credentialId, kek: kek) {
         case .unlock(let dk):
             guard let version = state.keys?.keyVersion else { return .nothing }
-            setNotesKey(dk, version: version)
+            setNotesKey(dk, version: version, owner: owner)
             return .unlocked
         case .remember:
             pendingNotesPasskey = remember
@@ -122,6 +122,7 @@ extension AppModel {
     /// Anmelde-Passkey — keine Passphrase, kein Pflicht-Code.
     @discardableResult
     func setupNotesWithPasskey(credentialId: String, kek: Data) async throws -> NoteKeysState {
+        let owner = user?.id
         let dk = NotesCrypto.random(32)
         guard let wrap = NotePasskeyWrap(credentialId: credentialId, dk: dk, kek: kek,
                                          label: PasskeyAuthenticator.deviceLabel) else {
@@ -129,7 +130,7 @@ extension AppModel {
         }
         let state: NoteKeysState = try await api.send("/api/notes/keys", method: .put, body: NoteKeysWithPasskey(passkey: wrap))
         // The server assigns the version (higher than any earlier one).
-        if let version = state.keys?.keyVersion { setNotesKey(dk, version: version) }
+        if let version = state.keys?.keyVersion { setNotesKey(dk, version: version, owner: owner) }
         pendingNotesPasskey = nil
         return state
     }

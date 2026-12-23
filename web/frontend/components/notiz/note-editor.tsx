@@ -110,6 +110,13 @@ const NoteHeading = Heading.extend({
   },
 });
 
+/** Put a stored text into the field. Not a step to undo: ⌘Z right after
+ *  loading emptied the field, and an empty note is deleted. */
+function showLoaded(editor: Editor, text: string) {
+  editor.chain().setMeta("addToHistory", false)
+    .setContent(parseNote(text) as JSONContent, { emitUpdate: false }).run();
+}
+
 export default function NoteEditor({ id, label, value, onChange, onBlur, disabled, rows = 5, placeholder, className,
   documents, collab }: NoteEditorProps) {
   const [picking, setPicking] = useState(false);
@@ -173,7 +180,7 @@ export default function NoteEditor({ id, label, value, onChange, onBlur, disable
   useEffect(() => {
     if (collab || !editor || value === last.current) return;
     last.current = value;
-    editor.commands.setContent(parseNote(value) as JSONContent, { emitUpdate: false });
+    showLoaded(editor, value);
   }, [editor, value, collab]);
 
   // Eine neue gemeinsame Notiz beginnt mit der eigenen — einmal, nach dem
@@ -181,7 +188,7 @@ export default function NoteEditor({ id, label, value, onChange, onBlur, disable
   useEffect(() => {
     if (!editor || !collab?.synced || !collab.seed?.trim() || seeded.current) return;
     seeded.current = true;
-    if (editor.isEmpty) editor.commands.setContent(parseNote(collab.seed) as JSONContent, { emitUpdate: false });
+    if (editor.isEmpty) showLoaded(editor, collab.seed);
   }, [editor, collab?.synced, collab?.seed]);
 
   useEffect(() => { editor?.setEditable(!disabled, false); }, [editor, disabled]);

@@ -177,14 +177,14 @@ export async function saveDoc<T>(dk: CryptoKey, keyVersion: number, kind: Target
       { keepalive: true });
     return { ok: true, version: n.version, updatedAt: n.updated_at };
   } catch (e) {
-    return konfliktAus<T>(e, dk, kind, key, art);
+    return konfliktAus<T>(e, dk, keyVersion, kind, key, art);
   }
 }
 
 /** Ein 409 ist eine Frage, kein Fehler: der andere Stand, `null`, wenn die
  *  Notiz inzwischen weg ist — oder nur ein Satz, dann gilt der Schlüssel
  *  nicht mehr (auf einem anderen Gerät neu angefangen). */
-async function konfliktAus<T>(e: unknown, dk: CryptoKey, kind: TargetKind, key: string, art: NoteArt): Promise<SaveResult<T>> {
+async function konfliktAus<T>(e: unknown, dk: CryptoKey, keyVersion: number, kind: TargetKind, key: string, art: NoteArt): Promise<SaveResult<T>> {
   if (!(e instanceof ApiError) || e.status !== 409) throw e;
   let current: NoteEntry | null;
   try {
@@ -193,18 +193,21 @@ async function konfliktAus<T>(e: unknown, dk: CryptoKey, kind: TargetKind, key: 
     return { ok: false, conflict: null, neuerSchluessel: true };
   }
   if (!current) return { ok: false, conflict: null };
+  // Under another key: not to be read here, and so nothing to choose between.
+  if (current.key_version !== keyVersion) return { ok: false, conflict: null, neuerSchluessel: true };
   const alt = await k.decryptNote<T>(dk, k.aad(kind, key, art), current.iv, current.ciphertext);
   return { ok: false, conflict: { doc: alt, version: current.version, updatedAt: current.updated_at, lesbar: alt != null } };
 }
 
 /** Löschen heißt: genau die Fassung, auf der das leere Feld beruht. Hat ein
  *  anderes Gerät inzwischen weitergeschrieben, kommt dessen Stand zurück. */
-export async function deleteDoc<T>(dk: CryptoKey, kind: TargetKind, key: string, art: NoteArt, baseVersion: number): Promise<SaveResult<T>> {
+export async function deleteDoc<T>(dk: CryptoKey, keyVersion: number, kind: TargetKind, key: string, art: NoteArt,
+  baseVersion: number): Promise<SaveResult<T>> {
   try {
-    await api.del<void>(`${pfad(kind, key, art)}?version=${baseVersion}`, undefined, { keepalive: true });
+    await api.del<void>(`${pfad(kind, key, art)}?version=${baseVersion}&key_version=${keyVersion}`, undefined, { keepalive: true });
     return { ok: true, version: 0, updatedAt: null };
   } catch (e) {
-    return konfliktAus<T>(e, dk, kind, key, art);
+    return konfliktAus<T>(e, dk, keyVersion, kind, key, art);
   }
 }
 

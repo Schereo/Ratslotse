@@ -64,8 +64,10 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
   const versionRef = useRef(0);
   /** Das laufende Speichern — das nächste wartet darauf. */
   const kette = useRef<Promise<void>>(Promise.resolve());
-  /** Was dieses Feld schon abgeschickt hat: Liegt genau das beim Server,
-   *  ist es kein fremder Stand (etwa wenn eine Antwort verloren ging). */
+  /** Was dieses Feld seit der letzten Bestätigung abgeschickt hat: Liegt
+   *  genau das beim Server, ist es kein fremder Stand (eine Antwort ging
+   *  verloren). Älteres zählt nicht mehr — kürzt ein anderes Gerät auf einen
+   *  früheren Text zurück, ist das dessen Fassung. */
   const eigene = useRef(new Set<string>());
   /** Der Text von jetzt — auch für den Moment, in dem das Feld verschwindet. */
   const aktuell = useRef<T>(leer);
@@ -85,6 +87,9 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
    *  als `zuletzt`. */
   const laeuft = useRef(false);
   const ungewiss = useRef(false);
+  /** Ein Löschen ging hinaus, dessen Antwort nie kam. Ist die Notiz dann weg,
+   *  waren wir das selbst. */
+  const loeschen = useRef(false);
   /** Steht genau das beim Server? */
   const sauber = (roh: string) => roh === zuletzt.current && !laeuft.current && !ungewiss.current;
 
@@ -130,6 +135,7 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
       setDoc(d);
       zuletzt.current = JSON.stringify(server);
       ungewiss.current = false;
+      loeschen.current = false;
       eigene.current = new Set();
       setUm(n?.updatedAt ?? null);
       setUnlesbar(n != null && !n.lesbar);
@@ -168,18 +174,23 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
         if (!istLeer(wert)) return saveDoc<T>(dk, keyVersion, kind, key, art, wert, auf, fertig);
         // Nie etwas abgeschickt: Dann liegt auch nichts zum Löschen da.
         if (auf === 0 && eigene.current.size === 0) return Promise.resolve({ ok: true, version: 0, updatedAt: null } as const);
-        return deleteDoc<T>(dk, kind, key, art, auf);
+        loeschen.current = true;
+        return deleteDoc<T>(dk, keyVersion, kind, key, art, auf);
       };
       if (!istLeer(wert)) eigene.current.add(roh);
       let r = await senden(b);
       if (!r.ok && r.conflict?.doc != null && eigene.current.has(JSON.stringify(r.conflict.doc))) {
         // Der Stand beim Server ist unser eigener: darauf aufsetzen, nicht fragen.
         r = await senden(r.conflict.version);
+      } else if (!r.ok && !r.neuerSchluessel && !r.conflict && loeschen.current) {
+        r = await senden(0);
       }
+      loeschen.current = false;
       laeuft.current = false;
       ungewiss.current = false;
       if (r.ok) {
         zuletzt.current = roh;
+        eigene.current.clear();
         setzeVersion(r.version);
         setUm(r.updatedAt);
         setStand("gespeichert");
@@ -283,6 +294,7 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
       aktuell.current = d;
       setDoc(d);
       zuletzt.current = JSON.stringify(d);
+      eigene.current.clear();
       setzeVersion(konflikt?.version ?? 0);
       setUm(konflikt?.updatedAt ?? null);
       setKonflikt(null);

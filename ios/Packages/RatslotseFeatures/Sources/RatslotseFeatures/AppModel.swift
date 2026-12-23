@@ -108,10 +108,14 @@ public final class AppModel {
 
     /// Offen — und auf diesem Gerät hinter Face ID gemerkt, wo es einen
     /// Gerätecode gibt (es gibt kein Merken ohne Schutz mehr).
-    public func setNotesKey(_ dk: Data, version: Int) {
+    ///
+    /// `owner`: the account the key was opened for. Face ID, a passkey and the
+    /// passphrase take seconds; if the session ended meanwhile, the key must
+    /// not end up with whoever signs in next.
+    public func setNotesKey(_ dk: Data, version: Int, owner: Int?) {
+        guard let owner, owner == user?.id else { return }
         notesKey = dk
         notesKeyVersion = version
-        guard let owner = user?.id else { return }
         notesOnDevice = noteVault.save(NoteDataKey(key: dk, version: version), owner: owner)
     }
 
@@ -124,8 +128,48 @@ public final class AppModel {
     /// The server has other keys than this device („Neu anfangen" elsewhere):
     /// the old one opens nothing any more.
     public func dropOutdatedNotesKey(current version: Int) {
-        if notesKey != nil, let mine = notesKeyVersion, mine < version { forgetNotesKey() }
+        if notesKey != nil, let mine = notesKeyVersion, mine < version { dropNotesKey() }
     }
+
+    /// The same, but a key stored without a number (before 23.12.2026) first
+    /// proves itself on a note: it may be the only way in left on this device.
+    func settleNotesKey(current version: Int) async {
+        if let dk = notesKey, notesKeyVersion == 0 {
+            let owner = user?.id
+            guard let list: NoteList = try? await api.get("/api/notes") else { return }
+            let fits = list.notes.contains { n in
+                n.keyVersion == version && NotesCrypto.decrypt(
+                    iv: n.iv, ciphertext: n.ciphertext, dk: dk,
+                    aad: NotesCrypto.aad(targetKind: n.targetKind, targetKey: n.targetKey, kind: n.kind)) != nil
+            }
+            if fits { setNotesKey(dk, version: version, owner: owner); return }
+        }
+        dropOutdatedNotesKey(current: version)
+    }
+
+    /// Drafts of notes per account and target. In memory only; what is saved
+    /// goes with the lock, what is not stays until it is.
+    @ObservationIgnored private var noteDrafts: [String: NoteDraft] = [:]
+
+    func noteDraft(targetKind: String, targetKey: String) -> NoteDraft {
+        let owner = user?.id ?? 0
+        let id = "\(owner)|\(targetKind)|\(targetKey)"
+        if let draft = noteDrafts[id] { return draft }
+        let draft = NoteDraft(api: api, owner: owner, defaults: defaults, targetKind: targetKind, targetKey: targetKey)
+        noteDrafts[id] = draft
+        return draft
+    }
+
+    /// Signing out and „Neu anfangen": this account's, in memory and on the
+    /// device. Another account's stay for when it signs in again.
+    private func forgetNoteDrafts() {
+        guard let owner = user?.id else { return }
+        noteDrafts = noteDrafts.filter { !$0.key.hasPrefix("\(owner)|") }
+        NotePending.clear(owner: owner, in: defaults)
+    }
+
+    /// Where „Alle als Datei sichern" writes. Readable text: gone with the lock.
+    static let notesExportFile = FileManager.default.temporaryDirectory.appendingPathComponent("ratslotse-notizen.json")
 
     public func restoreNotesKey(owner: Int) {
 #if DEBUG
@@ -162,6 +206,7 @@ public final class AppModel {
         guard let owner = user?.id else { return false }
         let vault = noteVault
         let dk = await Task.detached { vault.load(owner: owner, reason: "Deine Notizen öffnen") }.value
+        guard user?.id == owner else { return false }
         guard let dk else {
             notesOnDevice = vault.stand(owner: owner) == .protected
             return false
@@ -180,12 +225,24 @@ public final class AppModel {
         }
         if let since = notesBackgroundedAt, Date().timeIntervalSince(since) > Self.notesAutoLock {
             notesKey = nil
+            noteDrafts = noteDrafts.filter { $0.value.offen }
+            try? FileManager.default.removeItem(at: Self.notesExportFile)
         }
         notesBackgroundedAt = nil
+        // Without a connection when it was written: now perhaps with one.
+        // Only this account's — the token is the one signed in now.
+        if let owner = user?.id {
+            for (id, draft) in noteDrafts where id.hasPrefix("\(owner)|") { draft.sichern() }
+        }
     }
 
     /// Vergessen, auch auf dem Gerät — nach „Neu anfangen".
     public func forgetNotesKey() {
+        forgetNoteDrafts()
+        dropNotesKey()
+    }
+
+    private func dropNotesKey() {
         notesKey = nil
         notesKeyVersion = nil
         notesOnDevice = false
@@ -733,6 +790,9 @@ public final class AppModel {
             cookieSpeicher.deleteCookie(cookie)
         }
         pendingPushToken = nil
+        // Not when the server ends the session: signed in again, the person
+        // finds what had not been saved.
+        forgetNoteDrafts()
         forgetLocalAccount()
     }
 
@@ -770,6 +830,7 @@ public final class AppModel {
         notesKey = nil
         notesKeyVersion = nil
         noteVault.delete()
+        try? FileManager.default.removeItem(at: Self.notesExportFile)
         pendingNotesPasskey = nil
         // A mail link opened under this account must not count for the next.
         pendingMailOrigin = nil

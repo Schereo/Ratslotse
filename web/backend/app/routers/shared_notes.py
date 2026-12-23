@@ -252,6 +252,15 @@ def get_identity(user: dict = Depends(require_active), store: Store = Depends(ge
     return {"identity": {k: i[k] for k in ("public_key", "private_iv", "private_ct", "key_version")} if i else None}
 
 
+def _schluessel_gilt(store: Store, user_id: int, key_version: int) -> None:
+    """409, when the wrapping belongs to a key that is gone. A tab left open
+    over „Neu anfangen" otherwise creates or joins a note that nobody can
+    open later — as ``put_note`` refuses for the notes of one's own."""
+    keys = store.get_note_keys(user_id)
+    if not keys or keys["key_version"] != key_version:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Die Schlüssel haben sich geändert — bitte neu laden.")
+
+
 @router.put("/identity")
 def put_identity(body: IdentityIn, request: Request, user: dict = Depends(require_active),
                  store: Store = Depends(get_store)) -> NoteIdentityState:
@@ -263,6 +272,7 @@ def put_identity(body: IdentityIn, request: Request, user: dict = Depends(requir
     _punkt(body.public_key, "public_key")
     _b64(body.private_iv, "private_iv", laenge=12)
     _b64(body.private_ct, "private_ct", hoechstens=256)
+    _schluessel_gilt(store, user["id"], body.key_version)
     store.set_note_identity(user["id"], public_key=body.public_key, private_iv=body.private_iv,
                             private_ct=body.private_ct, key_version=body.key_version)
     return get_identity(user, store)
@@ -281,6 +291,7 @@ def create_shared(body: SharedNoteIn, request: Request, user: dict = Depends(req
     if body.snapshot is not None and body.snapshot_iv is not None:
         _b64(body.snapshot_iv, "snapshot_iv", laenge=12)
         _b64(body.snapshot, "snapshot", hoechstens=SNAPSHOT_MAX)
+    _schluessel_gilt(store, user["id"], body.key_version)
     note_id = store.create_shared_note(user["id"], body.target_kind, body.target_key, key_iv=body.key_iv,
                                        key_ct=body.key_ct, key_version=body.key_version,
                                        snapshot_iv=body.snapshot_iv, snapshot=body.snapshot)
@@ -487,6 +498,7 @@ def accept_invite(invite_id: str, body: AcceptIn, request: Request, user: dict =
     probe = base64.b64encode(hashlib.sha256(base64.b64decode(body.verifier)).digest()).decode()
     if not hmac.compare_digest(probe, i["verifier_hash"]):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Der Link ist unvollständig oder gehört zu einer anderen Einladung.")
+    _schluessel_gilt(store, user["id"], body.key_version)
     if store.join_shared_note(i["note_id"], user["id"], key_iv=body.key_iv, key_ct=body.key_ct,
                               key_version=body.key_version) == "full":
         raise HTTPException(status.HTTP_409_CONFLICT, "Diese Notiz hat schon die höchste Zahl an Mitgliedern.")
@@ -549,6 +561,7 @@ def join_address_invite(invite_id: str, body: AddressJoinIn, request: Request, u
         raise HTTPException(status.HTTP_409_CONFLICT, "Der Schlüssel ist noch nicht übergeben.")
     _b64(body.key_iv, "key_iv", laenge=12)
     _b64(body.key_ct, "key_ct", hoechstens=WRAPPED_KEY_MAX)
+    _schluessel_gilt(store, user["id"], body.key_version)
     if store.join_shared_note(a["note_id"], user["id"], key_iv=body.key_iv, key_ct=body.key_ct,
                               key_version=body.key_version) == "full":
         raise HTTPException(status.HTTP_409_CONFLICT, "Diese Notiz hat schon die höchste Zahl an Mitgliedern.")

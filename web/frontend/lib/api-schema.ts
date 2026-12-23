@@ -6500,8 +6500,9 @@ export interface paths {
         /**
          * Delete Note
          * @description ``version``: die Fassung, die gelöscht werden soll — wie beim Schreiben
-         *     409, wenn inzwischen eine neuere da ist. Ohne sie (App bis 12/2026) löscht
-         *     es, was da ist.
+         *     409, wenn inzwischen eine neuere da ist. ``key_version``: der Schlüssel
+         *     des Felds; ein älterer konnte die Notiz nicht lesen und löscht sie nicht.
+         *     Ohne beide (App bis 12/2026) löscht es, was da ist.
          */
         delete: operations["delete_note_api_notes__target_kind___target_key___kind__delete"];
         options?: never;
@@ -37696,6 +37697,7 @@ export interface operations {
         parameters: {
             query?: {
                 version?: number | null;
+                key_version?: number | null;
             };
             header?: never;
             path: {
@@ -41484,4 +41486,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: f9ae1656bb415945e4bbf908e19def4493467bdf39b593b07332078a2d1593f3
+// vertrag-sha256: e9c6ddfd217d8d7514f8ab5314c4d9f8f3534a5d16e6557308f045d87086a4de

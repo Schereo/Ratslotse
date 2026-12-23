@@ -8614,15 +8614,19 @@ class Store:
         ohnehin nicht mehr zu lesen). Aus gemeinsamen Notizen geht das Konto
         hinaus: Den Notizschlüssel könnte es nicht mehr auspacken, und als
         Mitglied ließe es sich nicht noch einmal einladen. Einladungen per
-        Adresse stehen wieder am Anfang: Angenommen wurden sie mit dem alten
-        Schlüsselpaar, und eine Übergabe dafür öffnet niemand mehr."""
+        Adresse, die schon übergeben waren, fallen weg (die Übergabe öffnet
+        niemand mehr, eine neue Einladung ist gleich gemacht); angenommene
+        ohne Übergabe stehen wieder offen da."""
         with self._conn:
             for (note_id,) in self._conn.execute(
                     "SELECT note_id FROM shared_note_members WHERE user_id = ?", (owner_id,)).fetchall():
                 self._leave_shared_note(note_id, owner_id)
+            # Handed over: the member's device has already dropped the invite
+            # from the note, nobody would hand it over a second time.
             self._conn.execute(
-                "UPDATE shared_note_address_invites SET accepted_at = NULL, grant_epk = NULL, grant_iv = NULL, "
-                "grant_ct = NULL, granted_by = NULL, granted_key = NULL WHERE user_id = ?", (owner_id,))
+                "DELETE FROM shared_note_address_invites WHERE user_id = ? AND grant_ct IS NOT NULL", (owner_id,))
+            self._conn.execute("UPDATE shared_note_address_invites SET accepted_at = NULL WHERE user_id = ?",
+                               (owner_id,))
             # Grown accounts have no row yet: keep the version for the next key.
             self._conn.execute(
                 "INSERT INTO note_key_versions (owner_id, last_version) "
@@ -8944,8 +8948,9 @@ class Store:
     def set_note_identity(self, owner_id: int, *, public_key: str, private_iv: str, private_ct: str,
                           key_version: int) -> None:
         """Anlegen oder ersetzen (etwa wenn sich der alte nicht mehr öffnen ließ).
-        Offene Übergaben an den alten Schlüssel taugen dann nichts mehr — sie
-        werden zurückgesetzt und neu verpackt."""
+        Übergaben an den alten Schlüssel öffnet dann niemand mehr. Die
+        Einladung fällt mit ihnen weg: Die Notiz kennt sie nach der Übergabe
+        nicht mehr, ein zweites Mal übergäbe sie keiner."""
         now = datetime.utcnow().isoformat(timespec="seconds")
         with self._conn:
             alt = self._conn.execute("SELECT public_key FROM note_identities WHERE owner_id = ?",
@@ -8957,9 +8962,8 @@ class Store:
                 "key_version = excluded.key_version, created_at = excluded.created_at",
                 (owner_id, public_key, private_iv, private_ct, key_version, now))
             if alt and alt[0] != public_key:
-                self._conn.execute(
-                    "UPDATE shared_note_address_invites SET grant_epk = NULL, grant_iv = NULL, grant_ct = NULL, "
-                    "granted_by = NULL, granted_key = NULL WHERE user_id = ?", (owner_id,))
+                self._conn.execute("DELETE FROM shared_note_address_invites WHERE user_id = ? AND "
+                                   "grant_ct IS NOT NULL", (owner_id,))
 
     _ADRESSE_SPALTEN = (
         "a.id, a.note_id, a.owner_id, a.user_id, a.created_at, a.expires_at, a.accepted_at, a.grant_epk, "

@@ -14,7 +14,7 @@
 import { useEffect, useState } from "react";
 import { Fingerprint } from "lucide-react";
 import { Card, formatDate } from "@/components/ui";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import * as krypto from "@/lib/notiz-krypto";
 import { mitPasskeyEntsperren, passkeyAnlegen, passkeyMoeglich } from "@/lib/notiz-passkey";
@@ -147,7 +147,18 @@ export function NotizenVerwalten() {
                   const dk = await exportierbar();
                   if (!dk) return;
                   const neuerCode = await krypto.notfallCode(dk, k.salt);
-                  setKeys(await setRecovery(k.key_version, neuerCode.wrapped_recovery));
+                  try {
+                    setKeys(await setRecovery(k.key_version, neuerCode.wrapped_recovery));
+                  } catch (e) {
+                    // Only the answer may be lost: then the old code is void
+                    // and this one the only one that opens anything.
+                    if (e instanceof ApiError && e.status >= 400 && e.status < 500) throw e;
+                    const da = await fetchKeys().catch(() => null);
+                    if (da && da.keys?.wrapped_recovery !== neuerCode.wrapped_recovery) throw e;
+                    if (da) setKeys(da);
+                    setCode(neuerCode.recoveryCode);
+                    return da ? undefined : "Ob dieser Code schon gilt, ließ sich nicht prüfen. Heb auch den alten auf.";
+                  }
                   setCode(neuerCode.recoveryCode);
                 })}>
                 {k.wrapped_recovery ? "Neuen Notfall-Code erzeugen" : "Notfall-Code erstellen"}
