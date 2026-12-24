@@ -123,3 +123,58 @@ def with_years(text: str, marks: list[int]) -> tuple[str, list[int]]:
         out.append(line)
         position += len(lines[i]) + 1
     return "\n".join(out), new_marks
+
+
+# ---- grants to third parties ------------------------------------------------
+
+#: "Zuweisungen und Zuschüsse an Dritte" in the notes to a sub-budget: one
+#: value per line, the heading once on top. "Kriegt das Mädchenhaus, was es
+#: beantragt hat?" stood in the prompt as "116.022 145.300 135.022 10.278" and
+#: was answered with "nichts gefunden" (24.12.2026).
+_GRANTS = re.compile(r"Ansatz\s+(20\d\d)\s+Antrag\s+(20\d\d)\s+Haushalt\s+(20\d\d)"
+                     r"(\s+Änd\.-?\s*Liste\s+\(Verw\. I\))?")
+_NO_MOTION = re.compile(r"-+\*|-{4,}|ohne")
+_AMOUNT = re.compile(rf"\d{{1,3}}(?:\.\d{{3}})*|{_NO_MOTION.pattern}")
+#: More text than this without a row: the table is over.
+_GRANT_LABEL_MAX = 400
+
+
+def with_grant_columns(text: str, marks: list[int]) -> tuple[str, list[int]]:
+    """The same for the grants: every amount gets its column in front. A row
+    counts only with exactly the number of amounts the heading has columns."""
+    inserts: list[tuple[int, int, str]] = []  # start, end, new text
+    for table in _GRANTS.finditer(text):
+        columns = [f"Ansatz {table[1]}", f"beantragt für {table[2]}", f"Haushalt {table[3]}"]
+        more = ["zusätzlich laut Änderungsliste der Verwaltung"] if table[4] else []
+        run: list[re.Match[str]] = []
+        last = table.end()
+        for token in _WORD.finditer(text, table.end()):
+            if _AMOUNT.fullmatch(token.group()):
+                run.append(token)
+                continue
+            if run:
+                if len(run) in (len(columns), len(columns + more)):
+                    for name, amount in zip(columns + more, run, strict=False):
+                        value = "kein Antrag" if _NO_MOTION.fullmatch(amount.group()) else f"{amount.group()} Euro"
+                        inserts.append((*amount.span(), f"· {name}: {value}"))
+                    if len(run) > len(columns):
+                        # The list comes on top of the draft: in ten of eleven rows
+                        # of 2027 both together are exactly what was applied for.
+                        draft, listed = (int(a.group().replace(".", "")) if a.group()[0].isdigit() else 0
+                                         for a in run[2:4])
+                        total = f"{draft + listed:,}".replace(",", ".")
+                        start, end, cell = inserts[-1]
+                        exact = ", genau wie beantragt" if total == run[1].group() else ""
+                        inserts[-1] = (start, end, f"{cell} (zusammen {total} Euro{exact})")
+                    last = token.start()
+                run = []
+            if token.start() - last > _GRANT_LABEL_MAX or _GRANTS.match(text, token.start()):
+                break
+    out, at, new_marks = [], 0, sorted(marks)
+    borders = list(new_marks)
+    for start, end, new in inserts:
+        out += [text[at:start], new]
+        at = end
+        for k in range(bisect.bisect_right(borders, start), len(borders)):
+            new_marks[k] += len(new) - (end - start)
+    return "".join([*out, text[at:]]), new_marks
