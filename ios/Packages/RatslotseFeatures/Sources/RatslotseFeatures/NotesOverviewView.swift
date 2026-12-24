@@ -359,9 +359,7 @@ struct NotesOverviewView: View {
         guard let dk = model.notesKey, let notes else { return }
         var neu: [String: String] = [:]
         for n in notes {
-            let aad = NotesCrypto.aad(targetKind: n.targetKind, targetKey: n.targetKey, kind: n.kind)
-            let document = NotesCrypto.decrypt(iv: n.iv, ciphertext: n.ciphertext, dk: dk, aad: aad)
-                .flatMap { try? JSONDecoder().decode(NoteDocument.self, from: $0) }
+            let document = n.document(dk: dk)
             let text = document?.text.trimmingCharacters(in: .whitespacesAndNewlines)
                 .replacingOccurrences(of: "\n", with: " ") ?? ""
             neu[Self.id(n)] = [document?.outcome.map(OutcomeBadge.label), text.isEmpty ? nil : text]
@@ -379,9 +377,7 @@ struct NotesOverviewView: View {
         await schluesselPruefen()
         guard let dk = model.notesKey, let notes else { return }
         let rows: [NotesExportRow] = notes.map { n in
-            let aad = NotesCrypto.aad(targetKind: n.targetKind, targetKey: n.targetKey, kind: n.kind)
-            let document = NotesCrypto.decrypt(iv: n.iv, ciphertext: n.ciphertext, dk: dk, aad: aad)
-                .flatMap { try? JSONDecoder().decode(NoteDocument.self, from: $0) }
+            let document = n.document(dk: dk)
             let target = n.target?.title
                 ?? (n.targetKind == "decision" ? "Beschluss \(n.targetKey)"
                     : "Punkt \(n.targetKey.replacingOccurrences(of: "|", with: " · "))")

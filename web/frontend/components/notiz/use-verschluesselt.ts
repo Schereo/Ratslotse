@@ -124,7 +124,7 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
     geladen.current = false;
     era.current = pendingEra();
     setStand("lädt");
-    void (unterwegs.get(ziel) ?? Promise.resolve()).then(() => loadDoc<T>(dk, kind, key, art)).then(async (n) => {
+    void (unterwegs.get(ziel) ?? Promise.resolve()).then(() => loadDoc<T>(dk, kind, key, art, title)).then(async (n) => {
       const entwurf = await entwurfLesen();
       if (weg) return;
       const server = n?.doc ?? leer;
@@ -175,7 +175,7 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
         // Nie etwas abgeschickt: Dann liegt auch nichts zum Löschen da.
         if (auf === 0 && eigene.current.size === 0) return Promise.resolve({ ok: true, version: 0, updatedAt: null } as const);
         loeschen.current = true;
-        return deleteDoc<T>(dk, keyVersion, kind, key, art, auf);
+        return deleteDoc<T>(dk, keyVersion, kind, key, art, auf, title);
       };
       if (!istLeer(wert)) eigene.current.add(roh);
       let r = await senden(b);

@@ -159,7 +159,8 @@ Entschieden, wo der Plan offen war:
   verschlüsselt wurde). Lesen und Text ändern kann er weiterhin nicht; wo eine
   Notiz innerhalb ihrer Sitzung steht, ist seine Auskunft, wie die
   Tagesordnung selbst. An eine andere Sitzung oder einen Beschluss gehängt,
-  bleibt sie unlesbar (`noteAad` in `lib/notizen.ts`).
+  bleibt sie unlesbar (`noteAad` in `lib/notizen.ts`, in der App
+  `NoteEntry.document(dk:asked:)`).
 - **„Auf diesem Gerät merken“ ist ein Häkchen, aus als Vorgabe** (Frage 3):
   der Schlüssel liegt dann nicht exportierbar in IndexedDB. Ohne Häkchen
   hält ihn nur der Speicher des Tabs; Abmelden räumt beides.

@@ -6574,6 +6574,7 @@ export interface paths {
          * List Notes
          * @description Die Notizen einer Seite — ohne Filter alle (Übersicht und Export;
          *     entschlüsselt wird auf dem Gerät), dann mit dem Gegenstand in Worten.
+         *     ``title`` as in ``PUT``: whoever asks under an old number means the item.
          */
         get: operations["list_notes_api_notes_get"];
         put?: never;
@@ -18657,6 +18658,8 @@ export interface components {
             stage: string | null;
             /** Summary */
             summary: string | null;
+            /** Title */
+            title: string;
             /** Type Label */
             type_label: string | null;
         };
@@ -38654,6 +38657,7 @@ export interface operations {
             query?: {
                 target_kind?: "agenda_item" | "decision" | null;
                 target_key?: string | null;
+                title?: string | null;
             };
             header?: never;
             path?: never;
@@ -38907,6 +38911,7 @@ export interface operations {
             query?: {
                 version?: number | null;
                 key_version?: number | null;
+                title?: string | null;
             };
             header?: never;
             path: {
@@ -40176,6 +40181,7 @@ export interface operations {
             query?: {
                 target_kind?: "agenda_item" | "decision" | null;
                 target_key?: string | null;
+                title?: string | null;
             };
             header?: never;
             path?: never;
@@ -42746,4 +42752,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 062091774345d87c1afcfb231aeb49b3787ae9439ca762a841a91eeec748b214
+// vertrag-sha256: 981e233145c4d781d9c81366916d81fcb845bea8a46ff6a8c71e96a8af66b18d

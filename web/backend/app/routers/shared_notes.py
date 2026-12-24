@@ -63,11 +63,12 @@ import time
 from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from typing import Annotated
 
 from html import escape
 
 from cryptography.hazmat.primitives.asymmetric import ec
-from fastapi import (APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response, WebSocket,
+from fastapi import (APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, Response, WebSocket,
                      WebSocketDisconnect, status)
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
@@ -231,11 +232,13 @@ def _eine(store: Store, note_id: str, user_id: int) -> SharedNote:
 
 @router.get("")
 def list_shared(target_kind: TargetKind | None = None, target_key: str | None = None,
+                title: Annotated[str | None, Query(max_length=2_000)] = None,
                 user: dict = Depends(require_active), store: Store = Depends(get_store),
                 council: CouncilStore = Depends(get_council_store)) -> SharedNoteList:
     _an()
     if target_key and target_kind:
         _ziel(target_kind, target_key)
+        target_key, _ = place(store, council, target_kind, target_key, title)
     rows = store.shared_notes_for(user["id"], target_kind, target_key)
     notes = [_note_out(n, store) for n in rows]
     if not target_key:
@@ -296,7 +299,7 @@ def create_shared(body: SharedNoteIn, request: Request, user: dict = Depends(req
         _b64(body.snapshot_iv, "snapshot_iv", laenge=12)
         _b64(body.snapshot, "snapshot", hoechstens=SNAPSHOT_MAX)
     _schluessel_gilt(store, user["id"], body.key_version)
-    where, item = place(council, body.target_kind, body.target_key, body.title)
+    where, item = place(store, council, body.target_kind, body.target_key, body.title)
     note_id = store.create_shared_note(user["id"], body.target_kind, where, item=item, key_iv=body.key_iv,
                                        key_ct=body.key_ct, key_version=body.key_version,
                                        snapshot_iv=body.snapshot_iv, snapshot=body.snapshot)

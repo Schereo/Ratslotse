@@ -1,6 +1,6 @@
 {
   "output": "ios/Resources/shared-note.html",
-  "output_sha256": "7f5f93c797323a334415d31ec646d3d3bdc38bafb1ebcf6b57e7a6f06a1986b0",
+  "output_sha256": "d82a34fbdf2cfe0576023848c19f547047c681c86b818b226341a46d3518ea27",
   "inputs": {
     "web/frontend/app/globals.css": "3e6cd744a162b3b8f0600d25eebfaf4dadd9c5349c19c0c854ba8adb92590213",
     "web/frontend/components/aufklapp.tsx": "f3203435544474fdfb10dd2ece05ad31d7f53afcd114aab6b1298921559e78c2",
@@ -14,11 +14,11 @@
     "web/frontend/components/notiz/page-zoom.tsx": "b2f13827cbbb5cfa0192a5963e632dc307863f20bac8c50fdb6fa084baf02954",
     "web/frontend/components/notiz/shared-note.tsx": "a872260a92b4d809c1acb333b823ec03390ee489575e14abf8926644378f4acd",
     "web/frontend/components/ui/segmented.tsx": "54c2b0cb7c4a565f35dad0cfbada0a9b02855c62a218eb9fc6b721bcf0d3c19c",
-    "web/frontend/embed/notiz/bridge.ts": "4f604e6ce400fd52266b0a2eda5c200fe7b570e8b6dccd2db28681219575fccd",
+    "web/frontend/embed/notiz/bridge.ts": "fa8983e022b86d1593dea521cc72c4ef67a5e98d3a40803b61ff48f158355e73",
     "web/frontend/embed/notiz/build.mjs": "f57a482f1d9e9336ec150f05da8082959e4455c132286b1e035ea1447d5e5aa9",
     "web/frontend/embed/notiz/einladung.ts": "a4165003f9eec87ee7836df792e39000a787aaf7970335758a7bad16861909b7",
     "web/frontend/embed/notiz/main.tsx": "2294774b6d3baf1f4ec62736f636f135d755a284e1e20773acfbef25e404812b",
-    "web/frontend/embed/notiz/panel.tsx": "02c1e058c3903856de6f20cd8f0fea0bc04d268ca535b9174188f7c712ead354",
+    "web/frontend/embed/notiz/panel.tsx": "ebff490dcb5470a52d45d082e0f166b20f0d621685ed6c58587a7ce943e03b53",
     "web/frontend/embed/notiz/shims/api.ts": "d48e2cce71e35675af7352692e3617735f0049d8b13849496181f4e8702cd46a",
     "web/frontend/embed/notiz/shims/next-dynamic.tsx": "dc3e919e2a3391243c91b52dbe05e0947571c9a96b077ed719b7ab4b979cf9e0",
     "web/frontend/embed/notiz/shims/page-image.ts": "4f4e578adde5076245cb75795a79702cac4a7870e335e9129f56053f24668b89",

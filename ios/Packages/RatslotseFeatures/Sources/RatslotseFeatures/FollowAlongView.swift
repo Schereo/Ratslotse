@@ -352,12 +352,12 @@ struct FollowAlongView: View {
     private func writingCard(_ number: String, page: SessionPageData, fieldHeight: CGFloat = 110) -> some View {
         if writes(number, page: page) {
             if model.feature("mitschrieb") {
-                TranscriptCard(model: model, ksinr: ksinr, itemNumber: number, fieldHeight: fieldHeight, typing: { typing = $0 }) { outcome in
+                TranscriptCard(model: model, ksinr: ksinr, itemNumber: number, title: page.agendaItem(number)?.title, fieldHeight: fieldHeight, typing: { typing = $0 }) { outcome in
                     if own[number] != outcome { own[number] = outcome }
                 }
             } else {
                 NoteCard(model: model, targetKind: "agenda_item", targetKey: "\(ksinr)|\(number)", wofuer: "Punkt",
-                         title: page.item(number)?.shortTitle)
+                         title: page.item(number)?.shortTitle, itemTitle: page.agendaItem(number)?.title)
             }
         }
     }
@@ -553,9 +553,7 @@ struct FollowAlongView: View {
             model.notesKey == key else { return }
         let prefix = "\(ksinr)|"
         for note in list.notes where note.kind == NoteDraft.transcript && note.targetKey.hasPrefix(prefix) {
-            let aad = NotesCrypto.aad(targetKind: note.targetKind, targetKey: note.targetKey, kind: note.kind)
-            guard let plain = NotesCrypto.decrypt(iv: note.iv, ciphertext: note.ciphertext, dk: key, aad: aad),
-                  let document = try? JSONDecoder().decode(NoteDocument.self, from: plain) else { continue }
+            guard let document = note.document(dk: key) else { continue }
             own[String(note.targetKey.dropFirst(prefix.count))] = document.outcome
         }
     }

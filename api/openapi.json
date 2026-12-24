@@ -24451,6 +24451,10 @@
               "null"
             ]
           },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
           "type_label": {
             "title": "Type Label",
             "type": [
@@ -24462,6 +24466,7 @@
         "required": [
           "item_number",
           "stage",
+          "title",
           "short_title",
           "type_label",
           "important",
@@ -65562,7 +65567,7 @@
     },
     "/api/notes": {
       "get": {
-        "description": "Die Notizen einer Seite — ohne Filter alle (Übersicht und Export;\nentschlüsselt wird auf dem Gerät), dann mit dem Gegenstand in Worten.",
+        "description": "Die Notizen einer Seite — ohne Filter alle (Übersicht und Export;\nentschlüsselt wird auf dem Gerät), dann mit dem Gegenstand in Worten.\n``title`` as in ``PUT``: whoever asks under an old number means the item.",
         "operationId": "list_notes_api_notes_get",
         "parameters": [
           {
@@ -65587,6 +65592,19 @@
             "required": false,
             "schema": {
               "title": "Target Key",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "title",
+            "required": false,
+            "schema": {
+              "maxLength": 2000,
+              "title": "Title",
               "type": [
                 "string",
                 "null"
@@ -65895,6 +65913,19 @@
               "title": "Key Version",
               "type": [
                 "integer",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "title",
+            "required": false,
+            "schema": {
+              "maxLength": 2000,
+              "title": "Title",
+              "type": [
+                "string",
                 "null"
               ]
             }
@@ -67699,6 +67730,19 @@
             "required": false,
             "schema": {
               "title": "Target Key",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "title",
+            "required": false,
+            "schema": {
+              "maxLength": 2000,
+              "title": "Title",
               "type": [
                 "string",
                 "null"

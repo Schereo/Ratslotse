@@ -147,6 +147,10 @@ export type NoteArt = NoteEntry["kind"];
 const pfad = (kind: TargetKind, key: string, art: NoteArt) =>
   `/notes/${kind}/${encodeURIComponent(key)}/${art}`;
 
+/** The item's title beside its key: if the agenda was renumbered since the
+ *  page was loaded, the server finds the item by it. */
+export const titleQuery = (title?: string) => (title ? `&title=${encodeURIComponent(title)}` : "");
+
 export interface Loaded<T> { doc: T | null; version: number; updatedAt: string; lesbar: boolean }
 
 /** What a note is bound to when decrypting. `sealed_key` is the server's word
@@ -157,8 +161,8 @@ export const noteAad = (n: Pick<NoteEntry, "target_kind" | "target_key" | "seale
   k.aad(n.target_kind, n.sealed_key.split("|")[0] === n.target_key.split("|")[0] ? n.sealed_key : n.target_key, n.kind);
 
 /** Eine Notiz (`note`) oder ein Mitschrieb (`transcript`) zu einem Ziel. */
-export async function loadDoc<T>(dk: CryptoKey, kind: TargetKind, key: string, art: NoteArt): Promise<Loaded<T> | null> {
-  const r = await api.get<ApiAntwort<"/notes">>(`/notes?target_kind=${kind}&target_key=${encodeURIComponent(key)}`);
+export async function loadDoc<T>(dk: CryptoKey, kind: TargetKind, key: string, art: NoteArt, title?: string): Promise<Loaded<T> | null> {
+  const r = await api.get<ApiAntwort<"/notes">>(`/notes?target_kind=${kind}&target_key=${encodeURIComponent(key)}${titleQuery(title)}`);
   const n = r.notes.find((x) => x.kind === art);
   if (!n) return null;
   const doc = await k.decryptNote<T>(dk, noteAad({ target_kind: kind, target_key: key, sealed_key: n.sealed_key, kind: art }), n.iv, n.ciphertext);
@@ -176,8 +180,7 @@ export const encryptDoc = <T>(dk: CryptoKey, kind: TargetKind, key: string, art:
 
 /** `fertig`: derselbe Text, schon verschlüsselt (`encryptDoc`) — damit das
  *  Speichern beim Verlassen der Seite nicht auf WebCrypto warten muss.
- *  `title`: what the item is called on this page. If the agenda was renumbered
- *  since it was loaded, the server finds the item by it. */
+ *  `title`: see `titleQuery`. */
 export async function saveDoc<T>(dk: CryptoKey, keyVersion: number, kind: TargetKind, key: string, art: NoteArt,
   doc: T, baseVersion: number, fertig?: NoteBlob, title?: string): Promise<SaveResult<T>> {
   const blob = fertig ?? await encryptDoc(dk, kind, key, art, doc);
@@ -211,9 +214,9 @@ async function konfliktAus<T>(e: unknown, dk: CryptoKey, keyVersion: number, kin
 /** Löschen heißt: genau die Fassung, auf der das leere Feld beruht. Hat ein
  *  anderes Gerät inzwischen weitergeschrieben, kommt dessen Stand zurück. */
 export async function deleteDoc<T>(dk: CryptoKey, keyVersion: number, kind: TargetKind, key: string, art: NoteArt,
-  baseVersion: number): Promise<SaveResult<T>> {
+  baseVersion: number, title?: string): Promise<SaveResult<T>> {
   try {
-    await api.del<void>(`${pfad(kind, key, art)}?version=${baseVersion}&key_version=${keyVersion}`, undefined, { keepalive: true });
+    await api.del<void>(`${pfad(kind, key, art)}?version=${baseVersion}&key_version=${keyVersion}${titleQuery(title)}`, undefined, { keepalive: true });
     return { ok: true, version: 0, updatedAt: null };
   } catch (e) {
     return konfliktAus<T>(e, dk, keyVersion, kind, key, art);

@@ -381,7 +381,8 @@ private struct FolderHead: View {
     }
 
     private func draft(_ number: String) -> NoteDraft {
-        model.noteDraft(targetKind: "agenda_item", targetKey: "\(folder.ksinr)|\(number)")
+        model.noteDraft(targetKind: "agenda_item", targetKey: "\(folder.ksinr)|\(number)",
+                        title: folder.items.first { $0.itemNumber == number }?.title)
     }
 
     private func openNotes() async {

@@ -8,20 +8,22 @@ Punkte bleiben ohne Titel.
 """
 from __future__ import annotations
 
-from council.item_place import GONE, identities, place_of
+from council.item_place import GONE, follow_notes, identities, place_of
 from council.store import CouncilStore
+from kern.store import Store
 
 from .antworten import NoteTarget
 
 
-def place(council: CouncilStore, target_kind: str, target_key: str,
+def place(store: Store, council: CouncilStore, target_kind: str, target_key: str,
           title: str | None) -> tuple[str, dict | None]:
     """Where a note belongs that was written under ``title``, and what makes
     its item recognisable later. Without a title, or when no item carries it,
-    the number counts."""
+    the number counts. The notes of the session are in their place then."""
     if target_kind != "agenda_item":
         return target_key, None
     ksinr, nr = target_key.split("|", 1)
+    follow_notes(store, council, int(ksinr))
     agenda = identities(council.agenda_items(int(ksinr)))
     # Whitespace collapsed first: `strip_result` runs a pattern over it that
     # takes cubic time on a long run of blanks, and this text is a client's.

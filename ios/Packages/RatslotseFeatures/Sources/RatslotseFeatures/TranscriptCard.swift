@@ -12,6 +12,8 @@ struct TranscriptCard: View {
     let model: AppModel
     let ksinr: Int
     let itemNumber: String
+    /// The item's title as the council's system has it (`NoteUpload.title`).
+    let title: String?
     var fieldHeight: CGFloat = 110
     var typing: (Bool) -> Void = { _ in }
     var outcomeChanged: (String?) -> Void = { _ in }
@@ -36,19 +38,20 @@ struct TranscriptCard: View {
             } else {
                 NotesLockGate(model: model, wofuer: "Punkt",
                               einleitung: "Halte fest, was bei diesem Punkt passiert ist. Nur du kannst es lesen.") { dk, keyVersion in
-                    let prepared = model.noteDraft(targetKind: "agenda_item", targetKey: targetKey)
+                    let prepared = model.noteDraft(targetKind: "agenda_item", targetKey: targetKey, title: title)
                     VStack(alignment: .leading, spacing: 14) {
                         PreparedNote(note: prepared, dk: dk, keyVersion: keyVersion, typing: typing)
                         TranscriptFields(
                             model: model,
-                            note: model.noteDraft(targetKind: "agenda_item", targetKey: targetKey, kind: NoteDraft.transcript),
+                            note: model.noteDraft(targetKind: "agenda_item", targetKey: targetKey, title: title,
+                                                  kind: NoteDraft.transcript),
                             dk: dk, keyVersion: keyVersion, fieldHeight: fieldHeight,
                             typing: typing, outcomeChanged: outcomeChanged)
                     }
-                    .id("\(targetKey)|\(keyVersion)")
+                    .id("\(targetKey)|\(keyVersion)|\(title ?? "")")
                     // Not in `PreparedNote`: as long as there is no note it
                     // draws nothing, and nothing has no task.
-                    .task(id: "\(targetKey)|\(keyVersion)") { await prepared.oeffnen(dk: dk, keyVersion: keyVersion) }
+                    .task(id: "\(targetKey)|\(keyVersion)|\(title ?? "")") { await prepared.oeffnen(dk: dk, keyVersion: keyVersion) }
                 }
             }
         }

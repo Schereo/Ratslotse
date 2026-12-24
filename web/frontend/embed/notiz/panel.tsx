@@ -29,7 +29,7 @@ export function Panel({ o, cfg, target }: { o: Offen; cfg: EmbedConfig; target: 
   const laden = useCallback(async () => {
     try {
       const r = await api.get<ApiAntwort<"/shared-notes">>(
-        `/shared-notes?target_kind=${target.kind}&target_key=${encodeURIComponent(target.key)}`);
+        `/shared-notes?target_kind=${target.kind}&target_key=${encodeURIComponent(target.key)}${target.title ? `&title=${encodeURIComponent(target.title)}` : ""}`);
       const offen = r.invitations.filter((i) => !i.already_member);
       setNotes(r.notes);
       setEinladungen(offen);
@@ -41,14 +41,14 @@ export function Panel({ o, cfg, target }: { o: Offen; cfg: EmbedConfig; target: 
       setNotes((n) => n ?? []);
       setFehler(e instanceof Error ? e.message : "Das hat nicht geklappt.");
     }
-  }, [target.kind, target.key]);
+  }, [target.kind, target.key, target.title]);
   useEffect(() => { void laden(); }, [laden]);
 
   const anlegen = useCallback(async (mitText: boolean) => {
     const nk = await newNoteKey();
     const w = await wrapForMe(o.dk, nk);
     const n = await api.post<ApiAntwort<"/shared-notes", "post">>("/shared-notes", {
-      target_kind: target.kind, target_key: target.key,
+      target_kind: target.kind, target_key: target.key, title: target.title,
       key_iv: w.iv, key_ct: w.ct, key_version: o.keyVersion,
     });
     if (mitText && target.ownText?.trim()) setSeed({ id: n.id, text: target.ownText });

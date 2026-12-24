@@ -11,7 +11,7 @@ import RatslotseAPI
 /// Two kinds share it: „Meine Notiz" and „Mein Mitschrieb", which also holds
 /// what happened to the item (`outcome`).
 ///
-/// `AppModel` keeps the drafts (`noteDraft(targetKind:targetKey:kind:)`): text the
+/// `AppModel` keeps the drafts (`noteDraft(targetKind:targetKey:title:kind:)`): text the
 /// server does not have yet survives leaving the page, the automatic lock and
 /// a new key — and, sealed on the device (`NotePending`), the end of the app.
 @MainActor
@@ -54,19 +54,27 @@ final class NoteDraft {
     @ObservationIgnored private var keyVersion = 0
     @ObservationIgnored private let targetKind: String
     @ObservationIgnored private let targetKey: String
+    /// The item's title in the council's system. Number and title together say
+    /// which item is meant: another one may carry the number by tomorrow.
+    @ObservationIgnored private let title: String?
     @ObservationIgnored let kind: String
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let ablage: String
+    /// Where the text waited before the title was part of it (until 12/2026).
+    @ObservationIgnored private let alteAblage: String
 
-    init(api: APIClient, owner: Int, defaults: UserDefaults, targetKind: String, targetKey: String, kind: String = NoteDraft.note) {
+    init(api: APIClient, owner: Int, defaults: UserDefaults, targetKind: String, targetKey: String, title: String? = nil,
+         kind: String = NoteDraft.note) {
         self.api = api
         self.defaults = defaults
         self.kind = kind
         // A note keeps the key it had before there were transcripts: what is
         // waiting on a device under it still finds its field.
-        ablage = NotePending.key(owner: owner, target: "\(targetKind)|\(targetKey)" + (kind == Self.note ? "" : "|\(kind)"))
+        alteAblage = NotePending.key(owner: owner, target: "\(targetKind)|\(targetKey)" + (kind == Self.note ? "" : "|\(kind)"))
+        ablage = alteAblage + (title.map { "#\($0)" } ?? "")
         self.targetKind = targetKind
         self.targetKey = targetKey
+        self.title = title
     }
 
     /// Something here the server does not have (or nobody knows whether it does).
@@ -111,16 +119,18 @@ final class NoteDraft {
     /// every keystroke — sealing 16 KB takes no time.
     func ablegen() {
         guard geladen else { return }
-        guard offen else { defaults.removeObject(forKey: ablage); return }
+        if alteAblage != ablage { NotePending.remove(alteAblage, from: defaults) }
+        guard offen else { NotePending.remove(ablage, from: defaults); return }
         guard let klar = try? JSONEncoder().encode(document),
               let blob = NotesCrypto.encrypt(klar, dk: dk, aad: aad) else { return }
-        NotePending(iv: blob.iv, ciphertext: blob.ciphertext, base: version, keyVersion: keyVersion)
+        NotePending(iv: blob.iv, ciphertext: blob.ciphertext, base: version, keyVersion: keyVersion,
+                    target: .init(kind: targetKind, key: targetKey, title: title, note: kind))
             .write(ablage, to: defaults)
     }
 
     /// Text from an earlier run of the app.
     private func wiederfinden() -> (document: NoteDocument, base: Int)? {
-        guard let p = NotePending.read(ablage, from: defaults), p.keyVersion == keyVersion,
+        guard let p = NotePending.read(ablage, from: defaults) ?? NotePending.read(alteAblage, from: defaults), p.keyVersion == keyVersion,
               let klar = NotesCrypto.decrypt(iv: p.iv, ciphertext: p.ciphertext, dk: dk, aad: aad),
               let doc = try? JSONDecoder().decode(NoteDocument.self, from: klar) else { return nil }
         return (doc, p.base)
@@ -129,12 +139,12 @@ final class NoteDraft {
     private func holen() async throws -> (eintrag: NoteEntry?, klartext: NoteDocument?) {
         let list: NoteList = try await api.get(
             "/api/notes", query: [URLQueryItem(name: "target_kind", value: targetKind),
-                                  URLQueryItem(name: "target_key", value: targetKey)])
+                                  URLQueryItem(name: "target_key", value: targetKey)] + titleQuery)
         let n = list.notes.first { $0.kind == kind }
-        let klar = n.flatMap { NotesCrypto.decrypt(iv: $0.iv, ciphertext: $0.ciphertext, dk: dk, aad: aad) }
-            .flatMap { try? JSONDecoder().decode(NoteDocument.self, from: $0) }
-        return (n, klar)
+        return (n, n?.document(dk: dk, asked: (targetKind, targetKey)))
     }
+
+    private var titleQuery: [URLQueryItem] { title.map { [URLQueryItem(name: "title", value: $0)] } ?? [] }
 
     private var aad: Data { NotesCrypto.aad(targetKind: targetKind, targetKey: targetKey, kind: kind) }
 
@@ -214,7 +224,7 @@ final class NoteDraft {
                     geloescht = true
                     try await api.sendVoid(pfad, method: .delete,
                                            query: [URLQueryItem(name: "version", value: String(version)),
-                                                   URLQueryItem(name: "key_version", value: String(keyVersion))])
+                                                   URLQueryItem(name: "key_version", value: String(keyVersion))] + titleQuery)
                 }
                 version = 0
                 status = "Gelöscht"
@@ -223,7 +233,7 @@ final class NoteDraft {
                 guard let blob = NotesCrypto.encrypt(klar, dk: dk, aad: aad) else { status = "Nicht gespeichert."; return }
                 gesendet.insert(geschickt)
                 let entry: NoteEntry = try await api.send(pfad, method: .put, body: NoteUpload(
-                    iv: blob.iv, ciphertext: blob.ciphertext, keyVersion: keyVersion, version: version))
+                    iv: blob.iv, ciphertext: blob.ciphertext, keyVersion: keyVersion, version: version, title: title))
                 version = entry.version
                 status = "Gespeichert"
                 written = true

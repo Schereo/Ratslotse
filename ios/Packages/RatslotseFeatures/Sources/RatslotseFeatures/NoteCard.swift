@@ -15,6 +15,8 @@ struct NoteCard: View {
     var wofuer = "Beschluss"
     /// What the card belongs to, for the head of the shared notes.
     var title: String?
+    /// The item's title as the council's system has it (`NoteUpload.title`).
+    var itemTitle: String?
 
     /// Gemeinsame Notizen zu diesem Ziel (Schalter `notizen-teilen`) — sie
     /// öffnen sich als Blatt mit dem Code des Webs (`EmbeddedNotesView`).
@@ -44,9 +46,9 @@ struct NoteCard: View {
             } else {
                 NotesLockGate(model: model, wofuer: wofuer) { dk, keyVersion in
                     VStack(alignment: .leading, spacing: 10) {
-                        NoteEditor(note: model.noteDraft(targetKind: targetKind, targetKey: targetKey),
+                        NoteEditor(note: model.noteDraft(targetKind: targetKind, targetKey: targetKey, title: itemTitle),
                                    dk: dk, keyVersion: keyVersion)
-                            .id("\(targetKind)|\(targetKey)|\(keyVersion)")
+                            .id("\(targetKind)|\(targetKey)|\(keyVersion)|\(itemTitle ?? "")")
                         if model.feature("notizen-teilen") {
                             gemeinsamKnopf(dk: dk, keyVersion: keyVersion)
                         }
@@ -61,7 +63,7 @@ struct NoteCard: View {
         .ratsCard()
         .sheet(item: $gemeinsam) { offen in
             SharedNotesSheet(model: model, dk: offen.dk, keyVersion: offen.keyVersion,
-                             targetKind: targetKind, targetKey: targetKey, title: title,
+                             targetKind: targetKind, targetKey: targetKey, title: title, itemTitle: itemTitle,
                              openNote: offen.openNote) { n, i in
                 zaehler = (n, i)
             }
@@ -107,7 +109,8 @@ struct NoteCard: View {
     private func zaehlen() async {
         let r: SharedNotesSummary? = try? await model.api.get(
             "/api/shared-notes", query: [URLQueryItem(name: "target_kind", value: targetKind),
-                                         URLQueryItem(name: "target_key", value: targetKey)])
+                                         URLQueryItem(name: "target_key", value: targetKey),
+                                         URLQueryItem(name: "title", value: itemTitle)].filter { $0.value != nil })
         if let r { zaehler = (r.notes.count, r.invitations.filter { !$0.alreadyMember }.count) }
     }
 

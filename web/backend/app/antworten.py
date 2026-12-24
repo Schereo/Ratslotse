@@ -11753,6 +11753,8 @@ class FolderItem(TypedDict):
     item_number: str
     #: The heading the agenda puts over it („Sport", „Anträge"), else ``None``.
     stage: str | None
+    #: As the council's system has it: what a note written here belongs to.
+    title: str
     short_title: str
     type_label: str | None
     important: bool

@@ -114,9 +114,14 @@ public final class AppModel {
     /// not end up with whoever signs in next.
     public func setNotesKey(_ dk: Data, version: Int, owner: Int?) {
         guard let owner, owner == user?.id else { return }
+        openNotes(dk, version: version)
+        notesOnDevice = noteVault.save(NoteDataKey(key: dk, version: version), owner: owner)
+    }
+
+    private func openNotes(_ dk: Data, version: Int) {
         notesKey = dk
         notesKeyVersion = version
-        notesOnDevice = noteVault.save(NoteDataKey(key: dk, version: version), owner: owner)
+        sendPendingNotes()
     }
 
     /// The open key, if it is the one the server's keys are about. For
@@ -142,9 +147,7 @@ public final class AppModel {
             let owner = user?.id
             guard let list: NoteList = try? await api.get("/api/notes") else { return }
             var fits = list.notes.contains { n in
-                n.keyVersion == version && NotesCrypto.decrypt(
-                    iv: n.iv, ciphertext: n.ciphertext, dk: dk,
-                    aad: NotesCrypto.aad(targetKind: n.targetKind, targetKey: n.targetKey, kind: n.kind)) != nil
+                n.keyVersion == version && n.document(dk: dk) != nil
             }
             // Only shared notes: their keys are wrapped with it.
             if !fits, feature("notizen-teilen") {
@@ -168,13 +171,28 @@ public final class AppModel {
     /// goes with the lock, what is not stays until it is.
     @ObservationIgnored private var noteDrafts: [String: NoteDraft] = [:]
 
-    func noteDraft(targetKind: String, targetKey: String, kind: String = NoteDraft.note) -> NoteDraft {
+    func noteDraft(targetKind: String, targetKey: String, title: String?, kind: String = NoteDraft.note) -> NoteDraft {
         let owner = user?.id ?? 0
-        let id = "\(owner)|\(targetKind)|\(targetKey)|\(kind)"
+        let id = "\(owner)|\(targetKind)|\(targetKey)|\(kind)|\(title ?? "")"
         if let draft = noteDrafts[id] { return draft }
-        let draft = NoteDraft(api: api, owner: owner, defaults: defaults, targetKind: targetKind, targetKey: targetKey, kind: kind)
+        let draft = NoteDraft(api: api, owner: owner, defaults: defaults, targetKind: targetKind, targetKey: targetKey,
+                              title: title, kind: kind)
         noteDrafts[id] = draft
         return draft
+    }
+
+    /// Text written without a connection in an earlier run of the app goes out
+    /// as soon as the notes are open. Not only when its page opens again: the
+    /// item may stand under another number by then.
+    private func sendPendingNotes() {
+        guard let owner = user?.id, let dk = notesKey, let version = notesKeyVersion else { return }
+        for t in NotePending.targets(owner: owner, keyVersion: version, in: defaults) {
+            let draft = noteDraft(targetKind: t.kind, targetKey: t.key, title: t.title, kind: t.note)
+            Task {
+                await draft.oeffnen(dk: dk, keyVersion: version)
+                draft.sichern()
+            }
+        }
     }
 
     /// Signing out and „Neu anfangen": this account's, in memory and on the
@@ -200,8 +218,7 @@ public final class AppModel {
         // Visual QA: a notes key without typing a passphrase (`simctl`
         // cannot type) — `RATSLOTSE_DEBUG_NOTES_KEY=<base64>`.
         if notesKey == nil, let raw = ratsDebugValue("RATSLOTSE_DEBUG_NOTES_KEY"), let dk = Data(base64Encoded: raw) {
-            notesKey = dk
-            notesKeyVersion = 1
+            openNotes(dk, version: 1)
             return
         }
         if ratsDebugValue("RATSLOTSE_DEBUG_NOTES_ON_DEVICE") != nil { notesOnDevice = true; return }
@@ -212,8 +229,7 @@ public final class AppModel {
             // Von vor 12/2026, offen gemerkt: einmal noch ohne Rückfrage
             // öffnen und dabei hinter Face ID verlegen.
             if let dk = noteVault.loadLegacy(owner: owner) {
-                notesKey = dk.key
-                notesKeyVersion = dk.version
+                openNotes(dk.key, version: dk.version)
                 notesOnDevice = noteVault.save(dk, owner: owner)
                 if !notesOnDevice { noteVault.delete(owner: owner) }
             }
@@ -235,8 +251,7 @@ public final class AppModel {
             notesOnDevice = vault.stand(owner: owner) == .protected
             return false
         }
-        notesKey = dk.key
-        notesKeyVersion = dk.version
+        openNotes(dk.key, version: dk.version)
         return true
     }
 
@@ -257,6 +272,7 @@ public final class AppModel {
         // Only this account's — the token is the one signed in now.
         if let owner = user?.id {
             for (id, draft) in noteDrafts where id.hasPrefix("\(owner)|") { draft.sichern() }
+            sendPendingNotes()
         }
     }
 
