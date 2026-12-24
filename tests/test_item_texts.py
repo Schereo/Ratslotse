@@ -120,3 +120,10 @@ def test_notes_follow_their_items(tmp_path):
     row = put("Ö 7.1", "weitergeschrieben", base=first["Ö 7.1"]["version"])
     assert row["target_key"] == "4705|Ö 8.1" and notes()["Ö 8.1"] == ("weitergeschrieben", "Ö 7.1")
     assert notes()["Ö 7.1"] == moved["Ö 7.1"]
+
+    # The agenda is read again, the job has not come to the notes yet, and
+    # somebody opens the page: the session's notes are settled first.
+    _save(council, BEFORE)
+    assert item_place.follow_notes(accounts, council, 4706) == 0
+    assert item_place.follow_notes(accounts, council, 4705) == 6
+    assert notes()["Ö 7.1"] == ("weitergeschrieben", "Ö 7.1")

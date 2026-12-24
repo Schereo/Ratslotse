@@ -131,7 +131,7 @@ struct AgendaItemDetailView: View {
 
         if model.feature("notizen") {
             NoteCard(model: model, targetKind: "agenda_item", targetKey: "\(d.ksinr)|\(d.item.itemNumber)",
-                     wofuer: "Punkt", title: d.courseItem.shortTitle)
+                     wofuer: "Punkt", title: d.courseItem.shortTitle, itemTitle: d.item.title)
         }
     }
 

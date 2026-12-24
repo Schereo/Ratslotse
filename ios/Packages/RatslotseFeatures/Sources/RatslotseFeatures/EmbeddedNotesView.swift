@@ -199,6 +199,8 @@ struct EmbeddedNotesConfig: Encodable {
     struct Target: Encodable {
         let kind: String
         let key: String
+        /// The item's title in the council's system, as in `NoteUpload`.
+        var title: String?
         var ownText: String?
         var openNote: String?
         /// Create a note right away — the app showed the empty state itself.
@@ -219,14 +221,14 @@ struct EmbeddedNotesConfig: Encodable {
     var invite: Invite?
 
     @MainActor
-    static func panel(model: AppModel, dk: Data, keyVersion: Int, kind: String, key: String,
+    static func panel(model: AppModel, dk: Data, keyVersion: Int, kind: String, key: String, title: String?,
                       ownText: String?, openNote: String?, create: Create? = nil,
                       rows: Int = 8) -> EmbeddedNotesConfig? {
         guard let user = model.user else { return nil }
         return EmbeddedNotesConfig(mode: "panel", me: Me(id: user.id, name: user.displayName ?? "Ich"),
                                    keyVersion: keyVersion, dk: dk.base64EncodedString(), rows: rows,
-                                   target: Target(kind: kind, key: key, ownText: ownText, openNote: openNote,
-                                                  create: create))
+                                   target: Target(kind: kind, key: key, title: title, ownText: ownText,
+                                                  openNote: openNote, create: create))
     }
 
     @MainActor
@@ -260,7 +262,10 @@ struct PendingSharedNote: Equatable {
         if kind == "decision" { return Int(key).map { .decision(id: $0) } }
         let parts = key.split(separator: "|", maxSplits: 1).map(String.init)
         guard parts.count == 2, let ksinr = Int(parts[0]) else { return nil }
-        return .agendaItem(ksinr: ksinr, item: parts[1])
+        // Behind the number (`council/item_place.py`): „ (entfallen)" for an
+        // item that is gone — then the session — and „ (2)" for a second note.
+        if parts[1].hasSuffix(" (entfallen)") { return .sessions(ksinr: ksinr, tops: []) }
+        return .agendaItem(ksinr: ksinr, item: parts[1].components(separatedBy: " (")[0])
     }
 }
 
@@ -287,6 +292,7 @@ struct SharedNotesSheet: View {
     let targetKind: String
     let targetKey: String
     var title: String?
+    var itemTitle: String?
     var openNote: String?
     var onChanged: (Int, Int) -> Void = { _, _ in }
 
@@ -308,7 +314,7 @@ struct SharedNotesSheet: View {
                 GeometryReader { geo in
                     if let config = EmbeddedNotesConfig.panel(
                         model: model, dk: dk, keyVersion: keyVersion, kind: targetKind, key: targetKey,
-                        ownText: ownText, openNote: openNote, create: create,
+                        title: itemTitle, ownText: ownText, openNote: openNote, create: create,
                         rows: max(8, Int((geo.size.height - 200) / 26))) {
                         EmbeddedNotesView(model: model, config: config) { event in
                             if case let .changed(notes, invitations) = event { onChanged(notes, invitations) }
@@ -442,13 +448,16 @@ struct SharedNotesSheet: View {
         .accessibilityAddTraits(mitText ? .isSelected : [])
     }
 
+    private var query: [URLQueryItem] {
+        [URLQueryItem(name: "target_kind", value: targetKind), URLQueryItem(name: "target_key", value: targetKey),
+         URLQueryItem(name: "title", value: itemTitle)].filter { $0.value != nil }
+    }
+
     private func gibtEsSchon() async -> Bool {
         #if DEBUG
         if ratsDebugValue("RATSLOTSE_DEBUG_SHARED_EMPTY") != nil { return false }
         #endif
         if openNote != nil { return true }
-        let query = [URLQueryItem(name: "target_kind", value: targetKind),
-                     URLQueryItem(name: "target_key", value: targetKey)]
         guard let summary: SharedNotesSummary = try? await model.api.get("/api/shared-notes", query: query) else {
             return true
         }
@@ -459,14 +468,8 @@ struct SharedNotesSheet: View {
         #if DEBUG
         if let text = ratsDebugValue("RATSLOTSE_DEBUG_SHARED_EMPTY"), !text.isEmpty, text != "1" { return text }
         #endif
-        let aad = NotesCrypto.aad(targetKind: targetKind, targetKey: targetKey, kind: "note")
-        guard let list: NoteList = try? await model.api.get(
-            "/api/notes", query: [URLQueryItem(name: "target_kind", value: targetKind),
-                                  URLQueryItem(name: "target_key", value: targetKey)]),
-              let n = list.notes.first(where: { $0.kind == "note" }),
-              let klar = NotesCrypto.decrypt(iv: n.iv, ciphertext: n.ciphertext, dk: dk, aad: aad),
-              let doc = try? JSONDecoder().decode(NoteDocument.self, from: klar) else { return nil }
-        return doc.text
+        guard let list: NoteList = try? await model.api.get("/api/notes", query: query) else { return nil }
+        return list.notes.first { $0.kind == NoteDraft.note }?.document(dk: dk, asked: (targetKind, targetKey))?.text
     }
 }
 

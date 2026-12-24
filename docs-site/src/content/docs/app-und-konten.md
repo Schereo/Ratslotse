@@ -1045,8 +1045,10 @@ Punkts, und `council/item_place.py` hängt sie um, sobald ein Lauf die
 Tagesordnung neu gelesen hat (ebenso gemeinsame Notizen und die Treffer zu
 eigenen Themen). Der Geheimtext ist an die Nummer von damals gebunden, die
 steht in `sealed_key`; die Clients entschlüsseln damit und nicht mit
-`target_key`. Wer die Seite schon vorher offen hatte, schreibt trotzdem in die
-richtige Notiz: Beim Speichern geht der Titel mit, den die Seite zeigt. Ist der
+`target_key`. Wer die Seite schon vorher offen hatte, trifft trotzdem die
+richtige Notiz: Beim Lesen, Speichern und Löschen geht der Titel mit, den die
+Seite zeigt. Vorher rückt der Server die Notizen dieser Sitzung an ihren Platz
+(`notiz_ziel.place`), falls der Lauf noch nicht so weit war. Ist der
 Punkt ganz weg und seine Nummer neu vergeben, steht die Notiz mit dem Zusatz
 „(entfallen)“ nur noch in „Meine Notizen“. Gelöscht wird dabei nie etwas.
 
@@ -1092,7 +1094,8 @@ Fenster, eine gemeinsame als unbestätigte Änderungen. Beim nächsten Öffnen
 geht er von selbst hinaus, oder das Feld fragt, wenn inzwischen eine andere
 Fassung da ist. Abmelden löscht ihn, eine abgelaufene Sitzung nicht. Die
 iPhone-App macht es mit der eigenen Notiz genauso (`NotePending`,
-`UserDefaults`); gemeinsame Notizen brauchen dort Netz.
+`UserDefaults`), dort geht der Text schon hinaus, sobald die Notizen offen sind,
+mit dem Titel des Punkts. Gemeinsame Notizen brauchen in der App Netz.
 
 **Neu anfangen** löscht Schlüssel und Notizen und nimmt das Konto aus allen
 gemeinsamen Notizen heraus, denn deren Schlüssel könnte es nicht mehr

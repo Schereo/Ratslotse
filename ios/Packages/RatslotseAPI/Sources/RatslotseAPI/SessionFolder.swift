@@ -52,6 +52,9 @@ public struct SessionFolder: Codable, Sendable {
         public let itemNumber: String
         /// The heading the agenda puts over it („Sport"), else `nil`.
         public let stage: String?
+        /// As the council's system has it. Folders kept on the device before
+        /// 12/2026 have none.
+        public let title: String?
         public let shortTitle: String
         public let typeLabel: String?
         public let important: Bool
@@ -64,7 +67,7 @@ public struct SessionFolder: Codable, Sendable {
         public var id: String { itemNumber }
 
         enum CodingKeys: String, CodingKey {
-            case stage, important, summary, facts
+            case stage, title, important, summary, facts
             case itemNumber = "item_number"
             case shortTitle = "short_title"
             case typeLabel = "type_label"

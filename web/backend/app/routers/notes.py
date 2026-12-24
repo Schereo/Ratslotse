@@ -249,15 +249,18 @@ def delete_keys(request: Request, user: dict = Depends(require_active),
 
 @router.get("")
 def list_notes(target_kind: TargetKind | None = None, target_key: str | None = None,
+               title: Annotated[str | None, Query(max_length=2_000)] = None,
                user: dict = Depends(require_active), store: Store = Depends(get_store),
                council: CouncilStore = Depends(get_council_store)) -> NoteList:
     """Die Notizen einer Seite — ohne Filter alle (Übersicht und Export;
-    entschlüsselt wird auf dem Gerät), dann mit dem Gegenstand in Worten."""
+    entschlüsselt wird auf dem Gerät), dann mit dem Gegenstand in Worten.
+    ``title`` as in ``PUT``: whoever asks under an old number means the item."""
     _an()
     if target_key is not None:
         if target_kind is None:
             raise HTTPException(422, "target_key braucht target_kind.")
         _ziel(target_kind, target_key)
+        target_key, _ = place(store, council, target_kind, target_key, title)
     rows = store.get_notes(user["id"], target_kind, target_key)
     notes = [_note(r) for r in rows]
     if target_key is None:
@@ -282,7 +285,7 @@ def put_note(target_kind: TargetKind, target_key: str, kind: NoteKind, body: Not
         raise HTTPException(status.HTTP_409_CONFLICT, "Die Schlüssel haben sich geändert — bitte neu laden.")
     if body.version == 0 and store.count_notes(user["id"]) >= MAX_NOTES:
         raise HTTPException(413, f"Höchstens {MAX_NOTES} Notizen je Konto.")
-    where, item = place(council, target_kind, target_key, body.title)
+    where, item = place(store, council, target_kind, target_key, body.title)
     ok, row = store.put_note(user["id"], target_kind, target_key, kind, iv=body.iv, ciphertext=body.ciphertext,
                              key_version=body.key_version, base_version=body.version, place=where, item=item)
     if not ok:
@@ -299,7 +302,9 @@ def put_note(target_kind: TargetKind, target_key: str, kind: NoteKind, body: Not
 def delete_note(target_kind: TargetKind, target_key: str, kind: NoteKind, request: Request,
                 version: Annotated[int | None, Query(ge=0)] = None,
                 key_version: Annotated[int | None, Query(ge=1)] = None,
-                user: dict = Depends(require_active), store: Store = Depends(get_store)) -> Response:
+                title: Annotated[str | None, Query(max_length=2_000)] = None,
+                user: dict = Depends(require_active), store: Store = Depends(get_store),
+                council: CouncilStore = Depends(get_council_store)) -> Response:
     """``version``: die Fassung, die gelöscht werden soll — wie beim Schreiben
     409, wenn inzwischen eine neuere da ist. ``key_version``: der Schlüssel
     des Felds; ein älterer konnte die Notiz nicht lesen und löscht sie nicht.
@@ -310,7 +315,8 @@ def delete_note(target_kind: TargetKind, target_key: str, kind: NoteKind, reques
     keys = store.get_note_keys(user["id"]) if key_version is not None else None
     if keys and keys["key_version"] != key_version:
         raise HTTPException(status.HTTP_409_CONFLICT, "Die Schlüssel haben sich geändert — bitte neu laden.")
-    ok, row = store.delete_note(user["id"], target_kind, target_key, kind, base_version=version)
+    where, _ = place(store, council, target_kind, target_key, title)
+    ok, row = store.delete_note(user["id"], target_kind, where, kind, base_version=version)
     if not ok:
         raise HTTPException(status.HTTP_409_CONFLICT,
                             detail={"message": "Die Notiz wurde inzwischen woanders geändert.",

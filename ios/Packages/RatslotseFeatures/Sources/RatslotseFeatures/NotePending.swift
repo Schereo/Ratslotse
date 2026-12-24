@@ -13,6 +13,15 @@ struct NotePending: Codable, Equatable {
     /// The version of the note this text was written on.
     let base: Int
     let keyVersion: Int
+    /// What it belongs to, so that it can go out without its page.
+    var target: Target?
+
+    struct Target: Codable, Hashable {
+        let kind: String
+        let key: String
+        let title: String?
+        let note: String
+    }
 
     private static let prefix = "ratslotse.notiz-offen."
 
@@ -23,13 +32,23 @@ struct NotePending: Codable, Equatable {
         defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(NotePending.self, from: $0) }
     }
 
+    static func remove(_ key: String, from defaults: UserDefaults) { defaults.removeObject(forKey: key) }
+
+    /// Everything this account still has to send that was sealed with this key.
+    static func targets(owner: Int, keyVersion: Int, in defaults: UserDefaults) -> [Target] {
+        keys(owner: owner, in: defaults).compactMap { read($0, from: defaults) }
+            .filter { $0.keyVersion == keyVersion }.compactMap(\.target)
+    }
+
+    private static func keys(owner: Int, in defaults: UserDefaults) -> [String] {
+        defaults.dictionaryRepresentation().keys.filter { $0.hasPrefix("\(prefix)\(owner)|") }
+    }
+
     func write(_ key: String, to defaults: UserDefaults) {
         if let data = try? JSONEncoder().encode(self) { defaults.set(data, forKey: key) }
     }
 
     static func clear(owner: Int, in defaults: UserDefaults) {
-        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("\(prefix)\(owner)|") {
-            defaults.removeObject(forKey: key)
-        }
+        for key in keys(owner: owner, in: defaults) { remove(key, from: defaults) }
     }
 }

@@ -25,7 +25,7 @@ import { NoteField } from "@/components/notiz/note-field";
 import { NoteView } from "@/components/notiz/note-view";
 import type { NoteDocument } from "@/lib/doc-ref";
 import { statusText, useVerschluesselt } from "@/components/notiz/use-verschluesselt";
-import type { NoteDoc, TargetKind } from "@/lib/notizen";
+import { titleQuery, type NoteDoc, type TargetKind } from "@/lib/notizen";
 
 const leer: NoteDoc = { text: "" };
 const istLeer = (d: NoteDoc) => !d.text.trim();
@@ -85,7 +85,7 @@ function Editor({ o, targetKind, targetKey, title, wofuer, rows, documents }: {
     if (!teilen) return;
     try {
       const r = await api.get<ApiAntwort<"/shared-notes">>(
-        `/shared-notes?target_kind=${targetKind}&target_key=${encodeURIComponent(targetKey)}`);
+        `/shared-notes?target_kind=${targetKind}&target_key=${encodeURIComponent(targetKey)}${titleQuery(title)}`);
       setGeteilt(r.notes);
       setListeFehlt(false);
       setEinladungen(r.invitations.filter((i) => !i.already_member));
@@ -96,7 +96,7 @@ function Editor({ o, targetKind, targetKey, title, wofuer, rows, documents }: {
       // hinter einem Abruf, der gerade nicht ankam, ging sonst das Feld zu.
       setListeFehlt(true);
     }
-  }, [teilen, targetKind, targetKey]);
+  }, [teilen, targetKind, targetKey, title]);
   useEffect(() => { void laden(); }, [laden]);
 
   const wechseln = (neu: string) => {

@@ -8949,11 +8949,12 @@ class Store:
     def count_notes(self, owner_id: int) -> int:
         return self._conn.execute("SELECT COUNT(*) FROM user_notes WHERE owner_id = ?", (owner_id,)).fetchone()[0]
 
-    def item_note_rows(self) -> list[dict]:
-        """Every note that hangs on an agenda item, own and shared — without
-        its content. For ``council/item_place.py``."""
+    def item_note_rows(self, ksinr: int | None = None) -> list[dict]:
+        """Every note that hangs on an agenda item (of one session), own and
+        shared — without its content. For ``council/item_place.py``."""
         return [{"table": table, **dict(r)} for table in ("user_notes", "shared_notes") for r in self._conn.execute(
-            f"SELECT id, target_key, title, template_number FROM {table} WHERE target_kind = 'agenda_item' ORDER BY id")]
+            f"SELECT id, target_key, title, template_number FROM {table} WHERE target_kind = 'agenda_item' "
+            "AND target_key LIKE ? ORDER BY id", ("%" if ksinr is None else f"{ksinr}|%",))]
 
     def move_item_notes(self, rows: list[dict]) -> None:
         """Put notes on the place their item has today, in two steps: „8.7" →

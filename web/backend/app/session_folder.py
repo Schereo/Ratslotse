@@ -51,6 +51,7 @@ def build(store: CouncilStore, ksinr: int) -> SessionFolder | None:
             items.append({
                 "item_number": nr,
                 "stage": stage["name"] if stage["kind"] in ("section", "motions", "urgent") else None,
+                "title": rows[nr]["title"],
                 "short_title": c["short_title"],
                 "type_label": c["type_label"],
                 "important": c["important"],

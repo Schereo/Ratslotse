@@ -64,7 +64,7 @@ struct FolderSheet: View {
             }
             if model.feature("notizen"), model.user != nil {
                 FolderLine(label: "Meine Notiz", accent: false, wide: wide) {
-                    FolderNote(model: model, targetKey: "\(ksinr)|\(item.itemNumber)", noted: noted, mark: note)
+                    FolderNote(model: model, targetKey: "\(ksinr)|\(item.itemNumber)", title: item.title, noted: noted, mark: note)
                 }
             }
         }
@@ -301,12 +301,13 @@ private struct FolderRowContent: View {
 private struct FolderNote: View {
     let model: AppModel
     let targetKey: String
+    let title: String?
     let noted: Bool
     /// Tells the agenda when a note begins or goes.
     let mark: (Bool) -> Void
     @State private var editing = false
 
-    private var draft: NoteDraft { model.noteDraft(targetKind: "agenda_item", targetKey: targetKey) }
+    private var draft: NoteDraft { model.noteDraft(targetKind: "agenda_item", targetKey: targetKey, title: title) }
 
     var body: some View {
         Group {

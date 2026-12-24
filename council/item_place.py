@@ -84,22 +84,29 @@ def _matches(accounts: Any, agendas: _Agendas) -> dict[str, int]:
     return count
 
 
-def _notes(accounts: Any, agendas: _Agendas) -> int:
+def follow_notes(accounts: Any, council: Any, ksinr: int) -> int:
+    """The same for the notes of one session, before somebody reads or writes
+    one: between reading an agenda again and ``follow_items`` a job may take
+    minutes, and the page already shows the new numbers."""
+    return _notes(accounts, _Agendas(council), ksinr)
+
+
+def _notes(accounts: Any, agendas: _Agendas, ksinr: int | None = None) -> int:
     """A note is somebody's text: it moves or stays, it is never dropped."""
     changes = []
     moved = 0
-    for row in accounts.item_note_rows():
-        ksinr, _, number = row["target_key"].partition("|")
+    for row in accounts.item_note_rows(ksinr):
+        session, _, number = row["target_key"].partition("|")
         number = number.removesuffix(GONE)
-        agenda = agendas(int(ksinr))
+        agenda = agendas(int(session))
         if row["title"]:
             place = place_of(number, row["title"], row["template_number"], agenda)
         else:  # written before 12/2026: today's item is the best there is
             place = number if number in agenda else None
         if place is not None:
-            fresh = {"target_key": f"{ksinr}|{place}", **agenda[place]}
+            fresh = {"target_key": f"{session}|{place}", **agenda[place]}
         else:
-            fresh = {"target_key": f"{ksinr}|{number}{GONE if row['title'] and number in agenda else ''}"}
+            fresh = {"target_key": f"{session}|{number}{GONE if row['title'] and number in agenda else ''}"}
         if any(row[k] != v for k, v in fresh.items()):
             changes.append({**row, **fresh})
             moved += fresh["target_key"] != row["target_key"]
