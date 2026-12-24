@@ -210,3 +210,11 @@ def counted_votes(raw_result: str | None) -> tuple[int | None, int | None]:
             n for m in words.finditer(text) if (n := _number(m[1])) is not None]
         out.append(found[0] if len(found) == 1 else None)
     return out[0], out[1]
+
+
+def with_counted_votes(no_votes: int | None, abstentions: int | None,
+                       raw_result: str | None) -> tuple[int | None, int | None]:
+    """The two numbers, with a missing one read from the wording. Never overwrites a number."""
+    worded_no, worded_abstentions = counted_votes(raw_result)
+    return (worded_no if no_votes is None else no_votes,
+            worded_abstentions if abstentions is None else abstentions)

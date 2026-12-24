@@ -465,13 +465,9 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
     def _insert_decision(self, ksinr, position, kind, parent_item, item_number, title,
                          official_text, outcome, vote, no_votes, abstentions, factions,
                          template_number, kvonr, raw_result) -> None:
-        from council.votes import counted_votes, normalize_outcome, normalize_vote
+        from council.votes import normalize_outcome, normalize_vote, with_counted_votes
         outcome = normalize_outcome(outcome, raw_result, kind)
-        no_votes, abstentions = _int_or_none(no_votes), _int_or_none(abstentions)
-        if no_votes is None or abstentions is None:
-            worded_no, worded_abstentions = counted_votes(raw_result)
-            no_votes = worded_no if no_votes is None else no_votes
-            abstentions = worded_abstentions if abstentions is None else abstentions
+        no_votes, abstentions = with_counted_votes(_int_or_none(no_votes), _int_or_none(abstentions), raw_result)
         cur = self._conn.execute(
             "INSERT INTO council_decisions "
             "(ksinr, position, kind, parent_item, item_number, title, official_text, outcome, "
