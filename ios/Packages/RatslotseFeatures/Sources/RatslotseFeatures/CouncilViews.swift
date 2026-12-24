@@ -86,6 +86,7 @@ struct CouncilBrowserView: View {
     @State private var calendarDraft: CalendarDraft?
     @State private var showCalendarSubscription = false
 
+    private static let columnWidth: CGFloat = 860
     private let pageSize = 50
     /// Nur der erste Bildschirm läuft gestaffelt ein. Zeilen, die beim
     /// Scrollen nachkommen, stehen sofort — ein Versatz dort läse sich als
@@ -94,182 +95,191 @@ struct CouncilBrowserView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(alignment: .center, spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Im Rat stöbern")
-                        .font(RatsFont.title(24))
-                    Text("Beschlüsse, Sitzungen und Orte")
-                        .font(RatsFont.body(12))
-                        .foregroundStyle(RatsColor.secondary)
-                }
-                Spacer(minLength: 0)
-                // Das Kalender-Abo dort, wo man gerade auf Termine schaut —
-                // nur im Sitzungen-Abschnitt, neben Beschlüssen wäre es ein
-                // Rätsel.
-                if model.councilSection == .sessions {
-                    Button { showCalendarSubscription = true } label: {
-                        RatsGlyphView(glyph: .calendarPlus, color: RatsColor.bodyText)
+            VStack(spacing: 0) {
+                HStack(alignment: .center, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        // The sidebar has an entry per section; there the page
+                        // carries its name instead of one for all three.
+                        Text(horizontalSizeClass == .regular ? model.councilSection.rawValue : "Im Rat stöbern")
+                            .font(RatsFont.title(horizontalSizeClass == .regular ? 28 : 24))
+                        if horizontalSizeClass != .regular {
+                            Text("Beschlüsse, Sitzungen und Orte")
+                                .font(RatsFont.body(12))
+                                .foregroundStyle(RatsColor.secondary)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    // Das Kalender-Abo dort, wo man gerade auf Termine schaut —
+                    // nur im Sitzungen-Abschnitt, neben Beschlüssen wäre es ein
+                    // Rätsel.
+                    if model.councilSection == .sessions {
+                        Button { showCalendarSubscription = true } label: {
+                            RatsGlyphView(glyph: .calendarPlus, color: RatsColor.bodyText)
+                                .frame(width: 19, height: 19)
+                                .frame(width: 40, height: 40)
+                                .background(RatsColor.card)
+                                .overlay(Circle().stroke(RatsColor.border))
+                                .clipShape(Circle())
+                        }
+                        .buttonStyle(RatsPlainButtonStyle())
+                        .accessibilityLabel("Im Kalender abonnieren")
+                        .transition(.scale(scale: 0.8).combined(with: .opacity))
+                    }
+                    // Als Route, nicht als eingebettete Ansicht: Nur was auf dem
+                    // Stapel liegt, bekommt Kopfzeile, Zurück-Geste und Lottis
+                    // Knopf mit dem richtigen Seitenkontext (bis 10/2026 hätte
+                    // Lotti hier die Beschlussliste darunter erklärt).
+                    NavigationLink(value: AppRoute.saved) {
+                        RatsGlyphView(glyph: .saved, color: RatsColor.bodyText)
                             .frame(width: 19, height: 19)
                             .frame(width: 40, height: 40)
                             .background(RatsColor.card)
                             .overlay(Circle().stroke(RatsColor.border))
                             .clipShape(Circle())
                     }
-                    .buttonStyle(RatsPlainButtonStyle())
-                    .accessibilityLabel("Im Kalender abonnieren")
-                    .transition(.scale(scale: 0.8).combined(with: .opacity))
+                    .accessibilityLabel("Merkliste")
                 }
-                // Als Route, nicht als eingebettete Ansicht: Nur was auf dem
-                // Stapel liegt, bekommt Kopfzeile, Zurück-Geste und Lottis
-                // Knopf mit dem richtigen Seitenkontext (bis 10/2026 hätte
-                // Lotti hier die Beschlussliste darunter erklärt).
-                NavigationLink(value: AppRoute.saved) {
-                    RatsGlyphView(glyph: .saved, color: RatsColor.bodyText)
-                        .frame(width: 19, height: 19)
-                        .frame(width: 40, height: 40)
-                        .background(RatsColor.card)
-                        .overlay(Circle().stroke(RatsColor.border))
-                        .clipShape(Circle())
+                .animation(.easeOut(duration: 0.18), value: model.councilSection)
+                .sheet(isPresented: $showCalendarSubscription) {
+                    CalendarSubscriptionSheet(model: model)
                 }
-                .accessibilityLabel("Merkliste")
-            }
-            .animation(.easeOut(duration: 0.18), value: model.councilSection)
-            .sheet(isPresented: $showCalendarSubscription) {
-                CalendarSubscriptionSheet(model: model)
-            }
-            .foregroundStyle(RatsColor.text)
-            .padding(.horizontal, 18)
-            .padding(.top, 16)
-            .padding(.bottom, 4)
-
-            if horizontalSizeClass != .regular {
-                RatsSegmentedControl(
-                    selection: $model.councilSection,
-                    options: CouncilSection.allCases,
-                    label: \.rawValue
-                )
+                .foregroundStyle(RatsColor.text)
                 .padding(.horizontal, 18)
-                .padding(.vertical, 12)
-            }
+                .padding(.top, 16)
+                .padding(.bottom, 4)
 
-            if model.councilSection != .map {
-                councilSearchControls
-                    .padding(.horizontal, 13)
-                    .frame(height: 44)
-                    .background(RatsColor.card)
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(RatsColor.border))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                if horizontalSizeClass != .regular {
+                    RatsSegmentedControl(
+                        selection: $model.councilSection,
+                        options: CouncilSection.allCases,
+                        label: \.rawValue
+                    )
                     .padding(.horizontal, 18)
-                    .padding(.top, horizontalSizeClass == .regular ? 12 : 0)
-                    .padding(.bottom, 10)
-            }
+                    .padding(.vertical, 12)
+                }
 
-            if model.councilSection == .decisions {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 7) {
-                        FilterChip(label: "Alle", selected: outcome.isEmpty) { outcome = "" }
-                        FilterChip(label: "Angenommen", selected: outcome == "accepted") { outcome = "accepted" }
-                        FilterChip(label: "Abgelehnt", selected: outcome == "rejected") { outcome = "rejected" }
-                        FilterChip(label: "Vertagt", selected: outcome == "postponed") { outcome = "postponed" }
-                        if !location.isEmpty {
-                            FilterChip(label: "Ort: \(locationName.isEmpty ? location : locationName)", selected: true) {
-                                location = ""
-                                locationName = ""
-                                page = 0
-                                Task { await load() }
+                if model.councilSection != .map {
+                    councilSearchControls
+                        .padding(.horizontal, 13)
+                        .frame(height: 44)
+                        .background(RatsColor.card)
+                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(RatsColor.border))
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .padding(.horizontal, 18)
+                        .padding(.top, horizontalSizeClass == .regular ? 12 : 0)
+                        .padding(.bottom, 10)
+                }
+
+                if model.councilSection == .decisions {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 7) {
+                            FilterChip(label: "Alle", selected: outcome.isEmpty) { outcome = "" }
+                            FilterChip(label: "Angenommen", selected: outcome == "accepted") { outcome = "accepted" }
+                            FilterChip(label: "Abgelehnt", selected: outcome == "rejected") { outcome = "rejected" }
+                            FilterChip(label: "Vertagt", selected: outcome == "postponed") { outcome = "postponed" }
+                            if !location.isEmpty {
+                                FilterChip(label: "Ort: \(locationName.isEmpty ? location : locationName)", selected: true) {
+                                    location = ""
+                                    locationName = ""
+                                    page = 0
+                                    Task { await load() }
+                                }
                             }
                         }
+                        .padding(.horizontal, 18)
+                        .padding(.bottom, 9)
                     }
-                    .padding(.horizontal, 18)
-                    .padding(.bottom, 9)
+                }
+
+                if model.councilSection != .map {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 7) {
+                            if model.councilSection == .decisions {
+                                CouncilQuickFilterMenu(
+                                    title: "Thema",
+                                    glyph: .tag,
+                                    selection: policyField,
+                                    options: [CouncilFilterOption(value: "", label: "Alle Themen")]
+                                        + fields.map {
+                                            CouncilFilterOption(value: $0.key, label: "\($0.label) (\($0.count))")
+                                        },
+                                    onSelect: { value in
+                                        policyField = value
+                                        reloadFromFirstPage()
+                                    }
+                                )
+                            }
+
+                            if model.councilSection == .sessions {
+                                FilterChip(label: "Anstehend", selected: sessionScope == "upcoming" && query.isEmpty && committee.isEmpty) {
+                                    selectSessionScope("upcoming")
+                                }
+                                FilterChip(label: "Vergangen", selected: sessionScope == "recent" && query.isEmpty && committee.isEmpty) {
+                                    selectSessionScope("recent")
+                                }
+                                FilterChip(label: "Alle", selected: sessionScope == "all" && query.isEmpty && committee.isEmpty) {
+                                    selectSessionScope("all")
+                                }
+                            }
+
+                            CouncilQuickFilterMenu(
+                                title: "Ausschuss",
+                                glyph: .committee,
+                                selection: committee,
+                                options: [CouncilFilterOption(value: "", label: "Alle Ausschüsse")]
+                                    + committees.map { CouncilFilterOption(value: $0, label: $0) },
+                                onSelect: { value in
+                                    committee = value
+                                    reloadFromFirstPage()
+                                }
+                            )
+
+                            if model.councilSection == .decisions {
+                                CouncilQuickFilterMenu(
+                                    title: "Ort",
+                                    glyph: .location,
+                                    selection: district,
+                                    options: [CouncilFilterOption(value: "", label: "Alle Orte")]
+                                        + districts.map {
+                                            CouncilFilterOption(value: $0.placeID, label: "\($0.name) (\($0.count))")
+                                        },
+                                    onSelect: { value in
+                                        district = value
+                                        reloadFromFirstPage()
+                                    }
+                                )
+                                CouncilQuickFilterMenu(
+                                    title: "Partei",
+                                    glyph: .people,
+                                    selection: party,
+                                    options: [CouncilFilterOption(value: "", label: "Alle Parteien")]
+                                        + parties.map {
+                                            CouncilFilterOption(value: $0.key, label: "\($0.label) (\($0.count))")
+                                        },
+                                    onSelect: { value in
+                                        party = value
+                                        reloadFromFirstPage()
+                                    }
+                                )
+                            }
+
+                            if model.councilSection == .decisions {
+                                FilterChip(
+                                    label: advancedFilterCount > 0 ? "Weitere · \(advancedFilterCount)" : "Weitere Filter",
+                                    selected: advancedFilterCount > 0,
+                                    action: { showsFilters = true }
+                                )
+                            }
+                        }
+                        .padding(.horizontal, 18)
+                        .padding(.bottom, 10)
+                    }
+                    .accessibilityLabel("Schnellfilter")
                 }
             }
-
-            if model.councilSection != .map {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 7) {
-                        if model.councilSection == .decisions {
-                            CouncilQuickFilterMenu(
-                                title: "Thema",
-                                glyph: .tag,
-                                selection: policyField,
-                                options: [CouncilFilterOption(value: "", label: "Alle Themen")]
-                                    + fields.map {
-                                        CouncilFilterOption(value: $0.key, label: "\($0.label) (\($0.count))")
-                                    },
-                                onSelect: { value in
-                                    policyField = value
-                                    reloadFromFirstPage()
-                                }
-                            )
-                        }
-
-                        if model.councilSection == .sessions {
-                            FilterChip(label: "Anstehend", selected: sessionScope == "upcoming" && query.isEmpty && committee.isEmpty) {
-                                selectSessionScope("upcoming")
-                            }
-                            FilterChip(label: "Vergangen", selected: sessionScope == "recent" && query.isEmpty && committee.isEmpty) {
-                                selectSessionScope("recent")
-                            }
-                            FilterChip(label: "Alle", selected: sessionScope == "all" && query.isEmpty && committee.isEmpty) {
-                                selectSessionScope("all")
-                            }
-                        }
-
-                        CouncilQuickFilterMenu(
-                            title: "Ausschuss",
-                            glyph: .committee,
-                            selection: committee,
-                            options: [CouncilFilterOption(value: "", label: "Alle Ausschüsse")]
-                                + committees.map { CouncilFilterOption(value: $0, label: $0) },
-                            onSelect: { value in
-                                committee = value
-                                reloadFromFirstPage()
-                            }
-                        )
-
-                        if model.councilSection == .decisions {
-                            CouncilQuickFilterMenu(
-                                title: "Ort",
-                                glyph: .location,
-                                selection: district,
-                                options: [CouncilFilterOption(value: "", label: "Alle Orte")]
-                                    + districts.map {
-                                        CouncilFilterOption(value: $0.placeID, label: "\($0.name) (\($0.count))")
-                                    },
-                                onSelect: { value in
-                                    district = value
-                                    reloadFromFirstPage()
-                                }
-                            )
-                            CouncilQuickFilterMenu(
-                                title: "Partei",
-                                glyph: .people,
-                                selection: party,
-                                options: [CouncilFilterOption(value: "", label: "Alle Parteien")]
-                                    + parties.map {
-                                        CouncilFilterOption(value: $0.key, label: "\($0.label) (\($0.count))")
-                                    },
-                                onSelect: { value in
-                                    party = value
-                                    reloadFromFirstPage()
-                                }
-                            )
-                        }
-
-                        if model.councilSection == .decisions {
-                            FilterChip(
-                                label: advancedFilterCount > 0 ? "Weitere · \(advancedFilterCount)" : "Weitere Filter",
-                                selected: advancedFilterCount > 0,
-                                action: { showsFilters = true }
-                            )
-                        }
-                    }
-                    .padding(.horizontal, 18)
-                    .padding(.bottom, 10)
-                }
-                .accessibilityLabel("Schnellfilter")
-            }
+            // The same edges as the list below.
+            .frame(maxWidth: model.councilSection == .map ? .infinity : Self.columnWidth + 36)
+            .frame(maxWidth: .infinity)
 
             if model.councilSection == .map {
                 councilMapStage
@@ -277,7 +287,12 @@ struct CouncilBrowserView: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 12) {
                         HStack {
-                            MonoKicker(model.councilSection.rawValue, trailing: total > 0 ? "\(total) gefunden" : nil)
+                            let found = total > 0 ? "\(total.formatted(.number.locale(Locale(identifier: "de_DE")))) gefunden" : nil
+                            if horizontalSizeClass == .regular, let found {
+                                MonoKicker(found)
+                            } else {
+                                MonoKicker(model.councilSection.rawValue, trailing: found)
+                            }
                             if isLoading { ProgressView().controlSize(.small) }
                         }
                         if let error, !hasVisibleContent {
@@ -332,8 +347,9 @@ struct CouncilBrowserView: View {
                             .padding(.top, 5)
                         }
                     }
-                    .frame(maxWidth: 860, alignment: .leading)
+                    .frame(maxWidth: Self.columnWidth, alignment: .leading)
                     .padding(18)
+                    .frame(maxWidth: .infinity)
                 }
                 .refreshable { await load() }
             }
@@ -963,6 +979,7 @@ private struct CouncilFilterSheet: View {
                     .frame(maxWidth: 620, alignment: .leading)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 22)
+                    .frame(maxWidth: .infinity)
                 }
                 .background(RatsColor.page)
             }
@@ -1150,45 +1167,21 @@ struct SessionRow: View {
             board: Committee.isCouncil(session.committee)
         ) {
             VStack(alignment: .leading, spacing: 10) {
-                if cleanLocation != nil || itemCountLabel != nil {
+                // The place in full: „Alte Fleiwa, Industriestraße 1d,…" says
+                // nothing about the room.
+                ViewThatFits(in: .horizontal) {
                     HStack(alignment: .center, spacing: 8) {
-                        if let cleanLocation {
-                            Label {
-                                Text(cleanLocation)
-                            } icon: {
-                                RatsIcon(.mapPin, size: 12)
-                            }
-                            .font(RatsFont.body(12))
-                            .foregroundStyle(RatsColor.secondary)
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-                        }
+                        location.lineLimit(1).fixedSize()
                         Spacer(minLength: 0)
-                        if let itemCountLabel {
-                            Text(itemCountLabel)
-                                .font(RatsFont.body(11.5, weight: .semibold))
-                                .foregroundStyle(RatsColor.primary)
-                                .padding(.horizontal, 9)
-                                .padding(.vertical, 5)
-                                .background(RatsColor.primary.opacity(0.10))
-                                .clipShape(Capsule())
-                                .fixedSize()
-                        }
+                        agendaState
+                    }
+                    VStack(alignment: .leading, spacing: 7) {
+                        location
+                        agendaState
                     }
                 }
 
-                if session.ksinr == nil {
-                    Text("Noch keine Tagesordnung veröffentlicht")
-                        .font(RatsFont.body(12))
-                        .foregroundStyle(RatsColor.secondary)
-                        .padding(.horizontal, 11)
-                        .padding(.vertical, 9)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 11, style: .continuous)
-                                .strokeBorder(RatsColor.border, style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                        )
-                } else if session.itemCount == 0 {
+                if session.ksinr != nil, session.itemCount == 0 {
                     // Eine Sitzung MIT Nummer, aber ohne einen öffentlichen Punkt:
                     // Das Ratsinfo verlinkt erst mit der Tagesordnung — steht sie
                     // da und ist leer, tagt das Gremium nichtöffentlich.
@@ -1289,6 +1282,36 @@ struct SessionRow: View {
         guard let location = session.location?.trimmingCharacters(in: .whitespacesAndNewlines),
               !location.isEmpty else { return nil }
         return location
+    }
+
+    @ViewBuilder private var location: some View {
+        if let cleanLocation {
+            Label {
+                Text(cleanLocation)
+            } icon: {
+                RatsIcon(.mapPin, size: 12)
+            }
+            .font(RatsFont.body(12))
+            .foregroundStyle(RatsColor.secondary)
+        }
+    }
+
+    @ViewBuilder private var agendaState: some View {
+        if let itemCountLabel {
+            Text(itemCountLabel)
+                .font(RatsFont.body(11.5, weight: .semibold))
+                .foregroundStyle(RatsColor.primary)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 5)
+                .background(RatsColor.primary.opacity(0.10))
+                .clipShape(Capsule())
+                .fixedSize()
+        } else if session.ksinr == nil {
+            Text("Tagesordnung folgt")
+                .font(RatsFont.body(11.5))
+                .foregroundStyle(RatsColor.muted)
+                .fixedSize()
+        }
     }
 
     private var itemCountLabel: String? {
@@ -1599,6 +1622,7 @@ struct DecisionDetailView: View {
             }
             .frame(maxWidth: 1040, alignment: .leading)
             .padding(18)
+            .frame(maxWidth: .infinity)
         }
         .background(RatsColor.page)
         .navigationTitle("Beschluss")
@@ -2811,7 +2835,7 @@ struct SavedCouncilView: View {
                 HStack(alignment: .top, spacing: 12) {
                     VStack(alignment: .leading, spacing: 5) {
                         MonoKicker("Deine Ratsakte")
-                        Text("Gespeichert")
+                        Text("Merkliste")
                             .font(RatsFont.title(28))
                         Text("Beschlüsse und Vorlagen, die du später wiederfinden möchtest.")
                             .font(RatsFont.body(13))
@@ -2898,9 +2922,10 @@ struct SavedCouncilView: View {
             }
             .frame(maxWidth: 760, alignment: .leading)
             .padding(18)
+            .frame(maxWidth: .infinity)
         }
         .background(RatsColor.page)
-        .navigationTitle("Gespeichert")
+        .navigationTitle("Merkliste")
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await load() }
         .task { await load() }
@@ -3302,6 +3327,7 @@ private struct SessionListView: View {
             }
             .frame(maxWidth: 760, alignment: .leading)
             .padding(18)
+            .frame(maxWidth: .infinity)
         }
         .background(RatsColor.page)
         .navigationTitle("Sitzungen")

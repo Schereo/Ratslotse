@@ -1007,10 +1007,16 @@ private struct RatsSidebarNavigation: View {
     /// „Meine Notizen" and the tools lie on top of a section. Then only they
     /// are lit, not the section underneath as well.
     private func isActive(_ destination: MainNavigationDestination) -> Bool {
-        guard active == destination else { return false }
-        return switch model.navigation.last {
+        switch model.navigation.last {
         case .notes, .majorities, .sessionFolder: false
-        default: true
+        // Opened from the start page, from a mail or by a link: its own entry,
+        // not the section it happens to lie on.
+        case .district: destination == .map
+        case .analysis: destination == .analysis
+        case .subscriptions: destination == .subscriptions
+        case .saved: destination == .saved
+        case .quiz: destination == .quiz
+        default: active == destination
         }
     }
 

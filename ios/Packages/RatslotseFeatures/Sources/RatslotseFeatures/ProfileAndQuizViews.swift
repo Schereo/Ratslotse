@@ -2575,6 +2575,7 @@ private struct OwnQuizEditor: View {
                     .frame(maxWidth: 760, alignment: .leading)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 22)
+                    .frame(maxWidth: .infinity)
                 }
                 .background(RatsColor.page)
             }

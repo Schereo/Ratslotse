@@ -12,6 +12,8 @@ struct TopicsView: View {
     @State private var isPresentingEditor = false
     @State private var editing: Topic?
     @State private var error: String?
+    /// Before that the empty page would flash up on every start.
+    @State private var loaded = false
     /// „Steht an" einmal je Besuch melden, nicht bei jedem Neuladen.
     @State private var reportedUpcoming = false
 
@@ -27,14 +29,16 @@ struct TopicsView: View {
                             .foregroundStyle(RatsColor.secondary)
                     }
                     Spacer(minLength: 4)
-                    Button {
-                        editing = nil
-                        isPresentingEditor = true
-                    } label: {
-                        RatsLabel("Neu", .plus)
+                    if !topics.isEmpty {
+                        Button {
+                            editing = nil
+                            isPresentingEditor = true
+                        } label: {
+                            RatsLabel("Neu", .plus)
+                        }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .tint(RatsColor.signal)
                     }
-                    .buttonStyle(PrimaryButtonStyle())
-                    .tint(RatsColor.signal)
                 }
 
                 // Vorschläge als schmale Chip-Zeile statt als Kachelfeld: Sie
@@ -42,7 +46,7 @@ struct TopicsView: View {
                 // 05.09.2026: „oben so groß"). Die Zahl am Chip ist die
                 // Häufigkeit im letzten Jahr; der Satz dazu steht im
                 // Accessibility-Label statt als Fußnote.
-                if !suggestions.isEmpty {
+                if !suggestions.isEmpty, !topics.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
                         MonoKicker("Gerade aktuell im Rat", trailing: "Tipp übernimmt")
                         ScrollView(.horizontal, showsIndicators: false) {
@@ -61,27 +65,15 @@ struct TopicsView: View {
                     }
                 }
 
-                if topics.isEmpty && error == nil {
-                    VStack(spacing: 13) {
-                        Lotti3DView(scene: .questions)
-                            .frame(width: 154, height: 112)
-                            .accessibilityHidden(true)
-                        Text("Noch keine Themen").font(RatsFont.title(22))
-                        Text("Lege ein Thema an. Ratslotse meldet dir neue passende Beschlüsse.")
-                            .font(RatsFont.body(14))
-                            .foregroundStyle(RatsColor.secondary)
-                            .multilineTextAlignment(.center)
-                        Button("Erstes Thema anlegen") {
-                            editing = nil
-                            isPresentingEditor = true
-                        }
-                        .buttonStyle(PrimaryButtonStyle())
+                if topics.isEmpty, error == nil {
+                    if loaded {
+                        firstTopic
+                    } else {
+                        RatsLoadingState(message: "Themen werden geladen …")
                     }
-                    .frame(maxWidth: .infinity)
-                    .ratsCard()
                 }
 
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 330), spacing: 16)], alignment: .leading, spacing: 16) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 330), spacing: 16, alignment: .top)], alignment: .leading, spacing: 16) {
                     ForEach(topics) { topic in
                         TopicCard(
                             topic: topic,
@@ -92,41 +84,55 @@ struct TopicsView: View {
                         )
                     }
 
-                    Button {
-                        editing = nil
-                        isPresentingEditor = true
-                    } label: {
-                        RatsLabel("Neues Thema anlegen", .plus)
-                            .font(RatsFont.body(14, weight: .semibold))
-                            .foregroundStyle(RatsColor.primary)
-                            .frame(maxWidth: .infinity, minHeight: 56)
-                            .background(RatsColor.card.opacity(0.65))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: RatsRadius.card)
-                                    .stroke(RatsColor.primary.opacity(0.32), style: StrokeStyle(lineWidth: 1.5, dash: [7]))
-                            )
-                            .clipShape(RoundedRectangle(cornerRadius: RatsRadius.card))
+                    if !topics.isEmpty {
+                        Button {
+                            editing = nil
+                            isPresentingEditor = true
+                        } label: {
+                            RatsLabel("Neues Thema anlegen", .plus)
+                                .font(RatsFont.body(14, weight: .semibold))
+                                .foregroundStyle(RatsColor.primary)
+                                .frame(maxWidth: .infinity, minHeight: 56)
+                                .background(RatsColor.card.opacity(0.65))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: RatsRadius.card)
+                                        .stroke(RatsColor.primary.opacity(0.32), style: StrokeStyle(lineWidth: 1.5, dash: [7]))
+                                )
+                                .clipShape(RoundedRectangle(cornerRadius: RatsRadius.card))
+                        }
+                        .buttonStyle(RatsPlainButtonStyle())
                     }
-                    .buttonStyle(RatsPlainButtonStyle())
                 }
 
                 if let error { ErrorCard(message: error) { Task { await load() } } }
 
-                HStack(alignment: .top, spacing: 10) {
-                    RatsIcon(.landmark, size: 12)
-                        .foregroundStyle(RatsColor.primary)
-                    Text("Ganze Gremien behältst du im Onboarding oder über die Benachrichtigungseinstellungen im Blick.")
-                        .font(RatsFont.body(12))
-                        .foregroundStyle(RatsColor.secondary)
+                Button { model.navigation.append(.subscriptions) } label: {
+                    HStack(spacing: 12) {
+                        RatsIcon(.landmark, size: 15).foregroundStyle(RatsColor.primary)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Einen ganzen Ausschuss verfolgen")
+                                .font(RatsFont.body(14.5, weight: .semibold)).foregroundStyle(RatsColor.text)
+                            Text("Unter Abos, mit einer Mitteilung zu jeder Tagesordnung.")
+                                .font(RatsFont.body(13)).foregroundStyle(RatsColor.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                        RatsIcon(.chevronRight, size: 14).foregroundStyle(RatsColor.muted)
+                    }
+                    .multilineTextAlignment(.leading)
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RatsColor.card)
+                    .overlay(RoundedRectangle(cornerRadius: RatsRadius.card, style: .continuous).stroke(RatsColor.border))
+                    .clipShape(RoundedRectangle(cornerRadius: RatsRadius.card, style: .continuous))
+                    .contentShape(Rectangle())
                 }
-                .padding(14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RatsColor.primary.opacity(0.05))
-                .clipShape(RoundedRectangle(cornerRadius: RatsRadius.card))
+                .buttonStyle(RatsPlainButtonStyle())
             }
             .frame(maxWidth: 980, alignment: .leading)
             .padding(.horizontal, 18)
             .padding(.vertical, 24)
+            .frame(maxWidth: .infinity)
         }
         .background(RatsColor.page)
         .navigationTitle("Meine Themen")
@@ -144,9 +150,10 @@ struct TopicsView: View {
                     .init(name: "Alte Fleiwa", description: "Entwicklung des früheren Fleiwa-Geländes", n: 7),
                     .init(name: "Quartier am Krusenbusch", description: "Bauleitplanung am Krusenbusch", n: 5),
                 ]
+                loaded = true
                 return
             }
-            if ProcessInfo.processInfo.environment["RATSLOTSE_DEBUG_TOPICS_EMPTY"] == "1" { return }
+            if ProcessInfo.processInfo.environment["RATSLOTSE_DEBUG_TOPICS_EMPTY"] == "1" { loaded = true; return }
 #endif
             if topics.isEmpty { await load() }
         }
@@ -167,7 +174,56 @@ struct TopicsView: View {
         }
     }
 
+    /// The first topic: what the council is busy with, one tap each, or one's
+    /// own words.
+    private var firstTopic: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Dein erstes Thema".uppercased())
+                        .font(RatsFont.mono(9, weight: .semibold)).tracking(1)
+                        .foregroundStyle(RatsColor.signalInk)
+                    Text("Was möchtest du verfolgen?")
+                        .font(RatsFont.title(26)).foregroundStyle(RatsColor.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("Neue Beschlüsse und Tagesordnungen dazu landen direkt hier.")
+                        .font(RatsFont.body(15)).foregroundStyle(RatsColor.bodyText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                LottiSpriteView(animation: .idea)
+                    .frame(width: 78, height: 78)
+                    .accessibilityHidden(true)
+            }
+            if !suggestions.isEmpty {
+                VStack(alignment: .leading, spacing: 9) {
+                    MonoKicker("Gerade aktuell im Rat")
+                    FlowRow(spacing: 8) {
+                        ForEach(suggestions) { suggestion in
+                            TopicSuggestionChip(suggestion: suggestion,
+                                                isWorking: addingSuggestions.contains(suggestion.name),
+                                                action: { add(suggestion) })
+                        }
+                    }
+                }
+            }
+            Button {
+                editing = nil
+                isPresentingEditor = true
+            } label: {
+                RatsLabel(suggestions.isEmpty ? "Thema anlegen" : "Eigenes Thema", .plus)
+            }
+            .buttonStyle(PrimaryButtonStyle())
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RatsColor.board)
+        .overlay(RoundedRectangle(cornerRadius: RatsRadius.panel, style: .continuous).stroke(RatsColor.boardBorder))
+        .clipShape(RoundedRectangle(cornerRadius: RatsRadius.panel, style: .continuous))
+    }
+
     private func load() async {
+        defer { loaded = true }
         do {
             async let topicsRequest: [Topic] = model.api.get("/api/topics")
             async let suggestionsRequest: TopicSuggestionsResponse? = try? await model.api.get("/api/topics/suggestions")
@@ -583,6 +639,7 @@ private struct TopicEditorView: View {
                     .frame(maxWidth: 620, alignment: .leading)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 22)
+                    .frame(maxWidth: .infinity)
                 }
                 .background(RatsColor.page)
             }
@@ -913,6 +970,7 @@ struct AccountView: View {
                 .padding(.horizontal, 18)
                 .padding(.top, 22)
                 .padding(.bottom, 22)
+                .frame(maxWidth: .infinity)
                 }
             }
             .background(RatsColor.page)

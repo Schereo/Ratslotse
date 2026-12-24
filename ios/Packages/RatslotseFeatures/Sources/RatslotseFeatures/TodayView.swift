@@ -18,8 +18,40 @@ struct TodayView: View {
     @State private var news: NewsState?
     @State private var now = Date.now
     @State private var error: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        GeometryReader { geometry in
+            // `ViewThatFits` measured the texts on one line and never found
+            // room for two columns — the iPad showed one, a thousand points wide.
+            page(columns: geometry.size.width >= 760 && !typeSize.isAccessibilitySize ? 2 : 1)
+        }
+        .background(RatsColor.page)
+        .navigationTitle("Heute")
+        .toolbarTitleDisplayMode(.inline)
+        .task {
+            recent = Array(RecentDecisionStore.load().prefix(5))
+#if DEBUG
+            if ProcessInfo.processInfo.environment["RATSLOTSE_DEBUG_TODAY_LIVE"] == "1" {
+                installDebugDashboard()
+                return
+            }
+#endif
+            if today == nil { await load() }
+        }
+        .task {
+            while !Task.isCancelled {
+                // Der Übertragungsstand wechselt alle 30 Sekunden — solange
+                // eine Sitzung läuft, holt die Karte ihn alle 20 s nach,
+                // sonst tickt nur die Uhr im Minutentakt.
+                try? await Task.sleep(for: .seconds(liveSession == nil ? 60 : 20))
+                now = .now
+                if liveSession != nil { await refreshLiveSessions() }
+            }
+        }
+    }
+
+    private func page(columns: Int) -> some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: RatsSpacing.xl) {
                 HStack(alignment: .center, spacing: 14) {
@@ -49,19 +81,14 @@ struct TodayView: View {
                 )
                 .ratsStaggered(1)
 
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .top, spacing: 16) {
-                        VStack(alignment: .leading, spacing: RatsSpacing.xl) {
-                            primaryColumn
-                        }
-                        .frame(minWidth: 350, maxWidth: .infinity, alignment: .topLeading)
-
-                        VStack(alignment: .leading, spacing: RatsSpacing.xl) {
-                            secondaryColumn
-                        }
-                        .frame(minWidth: 350, maxWidth: .infinity, alignment: .topLeading)
+                if columns == 2 {
+                    HStack(alignment: .top, spacing: 18) {
+                        VStack(alignment: .leading, spacing: 18) { primaryColumn }
+                            .frame(maxWidth: .infinity, alignment: .topLeading)
+                        VStack(alignment: .leading, spacing: 18) { secondaryColumn }
+                            .frame(maxWidth: .infinity, alignment: .topLeading)
                     }
-
+                } else {
                     VStack(alignment: .leading, spacing: RatsSpacing.xl) {
                         primaryColumn
                         secondaryColumn
@@ -71,33 +98,11 @@ struct TodayView: View {
             .frame(maxWidth: 980, alignment: .leading)
             .padding(.horizontal, 18)
             .padding(.vertical, 24)
+            .frame(maxWidth: .infinity)
         }
-        .background(RatsColor.page)
-        .navigationTitle("Heute")
-        .toolbarTitleDisplayMode(.inline)
         .refreshable {
             updatesRefresh += 1
             await load()
-        }
-        .task {
-            recent = Array(RecentDecisionStore.load().prefix(5))
-#if DEBUG
-            if ProcessInfo.processInfo.environment["RATSLOTSE_DEBUG_TODAY_LIVE"] == "1" {
-                installDebugDashboard()
-                return
-            }
-#endif
-            if today == nil { await load() }
-        }
-        .task {
-            while !Task.isCancelled {
-                // Der Übertragungsstand wechselt alle 30 Sekunden — solange
-                // eine Sitzung läuft, holt die Karte ihn alle 20 s nach,
-                // sonst tickt nur die Uhr im Minutentakt.
-                try? await Task.sleep(for: .seconds(liveSession == nil ? 60 : 20))
-                now = .now
-                if liveSession != nil { await refreshLiveSessions() }
-            }
         }
     }
 
