@@ -23,13 +23,15 @@ def take_over_unconfirmed(store: Store, user_id: int) -> None:
     valid after that, for 90 days, and they read along. So: the password
     becomes a random value (a new one goes through the reset), all sessions end
     — with them the push devices, open reset links and the calendar address —
-    and the passkeys go, each of them would be a way back in.
+    and the passkeys go, each of them would be a way back in. The name goes as
+    well: the stranger chose it, and every mail would greet the owner with it.
 
     The caller then confirms the address and activates the account.
     """
     store.update_password_hash(user_id, random_password_hash())
     store.increment_token_version(user_id)
     store.delete_web_passkeys(user_id)
+    store.set_display_name(user_id, None)
 
 
 def confirm_address(store: Store, user: dict) -> None:

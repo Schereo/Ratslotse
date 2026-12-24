@@ -102,6 +102,32 @@ def dringlichkeits_boden(item_number: str | None) -> int | None:
     return DRINGLICHKEIT_MIN if ist_dringlichkeitsantrag(item_number) else None
 
 
+#: A sentence about the material instead of the matter: „Konkrete Ergebnisse
+#: nennt der Auszug nicht." The model means the excerpt it was given; readers
+#: know no excerpt.
+_ABOUT_MATERIAL_RE = re.compile(
+    r"\b(?:der|dem|im|laut|diese[mr]|vorliegenden?|vorgelegten?|bereitgestellten?)\s+Auszug\b(?!\s+(?:der|des|aus)\b)"
+    r"|\b(?:ist|sind)\b[^.]{0,40}\bnicht (?:genannt|angegeben)\b"
+    r"|\bgeht aus\b[^.]{0,60}\bnicht hervor\b",
+    re.IGNORECASE)
+_SENTENCE_RE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÄÖÜ„])")
+
+
+def reader_reason(text: str | None) -> str | None:
+    """The reason as readers see it — without sentences about the material.
+
+    Applied when reading, so ratings already stored read right as well.
+    ``None`` when nothing else was said."""
+    kept: list[str] = []
+    for sentence in _SENTENCE_RE.split((text or "").strip()):
+        clauses = sentence.split("; ")
+        said = [c for c in clauses if c and not _ABOUT_MATERIAL_RE.search(c)]
+        if said:
+            cut = said[-1] != clauses[-1]
+            kept.append("; ".join(said) + ("." if cut else ""))
+    return " ".join(kept) or None
+
+
 def _batch_text(decisions: list[dict]) -> str:
     lines: list[str] = []
     for d in decisions:

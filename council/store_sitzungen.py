@@ -1040,12 +1040,12 @@ class SitzungenMixin(StoreBasis):
                     for r in self._conn.execute(
                         f"SELECT ksinr, item_number, impact, reason FROM agenda_item_impact "
                         f"WHERE ksinr IN ({ph})", [s["ksinr"] for s in sitzungen])}
-        from council.impact import dringlichkeits_boden, formalakt_deckel
+        from council.impact import dringlichkeits_boden, formalakt_deckel, reader_reason
 
         for k in kandidaten:
             eintrag = bewertet.get((k["ksinr"], k["item_number"]))
             if eintrag:
-                k["wichtig"], k["wichtig_grund"] = eintrag[0], eintrag[1]
+                k["wichtig"], k["wichtig_grund"] = eintrag[0], reader_reason(eintrag[1])
                 k["wichtig_quelle"] = "tragweite"
             # Straßenrechtliche Formalakte (Widmung, Einziehung, Umstufung)
             # deckeln — egal ob Heuristik oder LLM sie hochgestuft hat: Die

@@ -745,8 +745,10 @@ def reset_password(
         store.set_email_verified(user_id, True)
         # Ein unbestätigtes Konto mit Passkey hat womöglich ein Fremder auf
         # diese Adresse angelegt — sein Passkey bliebe sonst ein zweiter Weg
-        # hinein, nachdem die Besitzerin es sich zurückgeholt hat.
+        # hinein, nachdem die Besitzerin es sich zurückgeholt hat. Den Namen hat
+        # dann auch der Fremde gewählt; sonst grüßte jede Mail damit.
         store.delete_web_passkeys(user_id)
+        store.set_display_name(user_id, None)
         if vorher.get("status") == "pending":
             store.set_web_user_status(user_id, "active")
             background.add_task(_notify_admins_registration, str(vorher.get("email", "")))
