@@ -6446,6 +6446,8 @@ class Store:
         ("agenda_changes_shown", "Tagesordnung: „Zuletzt geändert“ gezeigt"),
         ("agenda_change_jump", "Tagesordnung: zum geänderten Punkt gesprungen"),
         ("agenda_change_attachment", "Tagesordnung: neue Anlage geöffnet"),
+        ("app_session_shown", "App: Sitzung geöffnet"),
+        ("app_session_item", "App: aus der Sitzung einen Punkt geöffnet"),
         # Seit 12/2026: Vorgeschichte, nächste Stationen, genannte Vorlagen und
         # Themenseite am Punkt (Messung ``sitzung-vorbereitung``).
         ("item_path_shown", "Punkt-Seite: Vorgeschichte oder nächste Station gezeigt"),

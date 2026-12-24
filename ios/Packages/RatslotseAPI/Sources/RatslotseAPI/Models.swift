@@ -2107,9 +2107,17 @@ public struct SessionDetail: Codable, Sendable {
     /// Live state from the broadcast (see `LiveState`) — the agenda marks
     /// the running item with it; absent for every other session.
     public let liveState: LiveState?
+    /// End of the live window, only on the day itself (see `CouncilSession`).
+    public let liveUntil: String?
+    /// Stages, signs and what matters (`SessionCourse`) — absent without an agenda.
+    public let course: SessionCourse?
+    /// Provisional results until the minutes are there.
+    public let videoResults: [SessionVideoResult]?
 
     enum CodingKeys: String, CodingKey {
-        case ksinr, committee, location, decisions, url
+        case ksinr, committee, location, decisions, url, course
+        case liveUntil = "live_until"
+        case videoResults = "video_results"
         case sessionDate = "session_date"
         case sessionTime = "session_time"
         case agendaItems = "agenda_items"

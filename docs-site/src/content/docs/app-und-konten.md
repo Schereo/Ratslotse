@@ -34,6 +34,13 @@ lässt sich die Einrichtung nach einem Gerätewechsel oder einer
 Neuinstallation fortsetzen. In den Kontoeinstellungen kann sie erneut
 geöffnet werden.
 
+Die Seite einer Sitzung zeichnet `SessionDetailView` aus demselben Feld
+`course` wie das Web (Etappen, wichtige Punkte, Weg der Vorlagen; siehe
+[Sitzungen](/docs/sitzungen/)). Ab 860 Punkt Breite, also auf dem iPad im
+Querformat, steht die Tagesordnung links und der gewählte Punkt daneben. Ein
+geteilter Link auf einen Punkt öffnet dort dieselbe Ansicht mit diesem Punkt.
+Liefert ein älterer Server kein `course`, zeigt die App eine einzige Etappe.
+
 Der Release-Build behält `de.ratslotse.app`. Debug verwendet
 `de.ratslotse.dev`, damit Entwicklungs- und Release-Build getrennt installiert
 sein können. Vorhandene TestFlight-Anmeldungen werden einmalig aus

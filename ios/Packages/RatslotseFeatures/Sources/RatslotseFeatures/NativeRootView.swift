@@ -1193,7 +1193,7 @@ struct RouteDestinationView: View {
     var body: some View {
         switch route {
         case .decision(let id): DecisionDetailView(model: model, decisionID: id)
-        case let .agendaItem(ksinr, item): AgendaItemDetailView(model: model, ksinr: ksinr, itemNumber: item)
+        case let .agendaItem(ksinr, item): AgendaItemRouteView(model: model, ksinr: ksinr, itemNumber: item)
         case .movement(let id): MovementDetailView(model: model, clusterID: id)
         case .ideas:
             // Derselbe Schalter wie im Mehr-Menü; ohne ihn ist die Seite im

@@ -77,6 +77,9 @@ public struct OutcomeBadge: View {
         case "noted": "Zur Kenntnis"
         case "no_decision": "Kein Beschluss"
         case "settled": "Gilt als behandelt"
+        // Only the broadcast knows these two (lib/course.ts on the web).
+        case "removed": "Abgesetzt"
+        case "withdrawn": "Zurückgezogen"
         default: outcome.replacingOccurrences(of: "_", with: " ").capitalized
         }
     }
