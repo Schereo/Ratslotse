@@ -169,7 +169,7 @@ export function EntitiesTab() {
           {top.length > 0 && (
             <>
               <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Gerade aktiv</p>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {top.map((e) => <TopEntityCard key={e.slug} e={e} maxRecent={maxRecent} />)}
               </div>
             </>
@@ -181,7 +181,7 @@ export function EntitiesTab() {
                   Alle weiteren Themen (nach Gesamtzahl) — klicken für sämtliche Beschlüsse dazu.
                 </p>
               )}
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {rest.map((e) => <EntityChip key={e.slug} e={e} />)}
               </div>
             </>
