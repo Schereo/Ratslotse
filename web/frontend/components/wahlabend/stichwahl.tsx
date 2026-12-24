@@ -41,6 +41,7 @@ import { useFrisch, useTween } from "@/lib/use-tween";
 import { cn } from "@/lib/utils";
 import { fixed, prozent, uhrzeit, zahl } from "@/lib/wahlabend";
 import { ladeWahlbezirke } from "@/lib/wahlgebiete";
+import { istAmtlich } from "@/lib/wahlen";
 import {
   abfragePfad,
   TAKT_LIVE_MS,
@@ -127,12 +128,12 @@ function Tafel({ daten, aktualisiert, probe, counted }: {
         <div className="min-w-0 flex-1 basis-[18rem]">
           <p className={KICKER}>
             Oldenburg · {datumLang(daten.election.date)} ·{" "}
-            <span suppressHydrationWarning>{daten.dataset === "probe" ? "Generalprobe" : daten.phase === "complete" ? "Endstand" : zeit.kicker}</span>
+            <span suppressHydrationWarning>{daten.dataset === "probe" ? "Generalprobe" : istAmtlich(daten.election.result_status) ? "Amtliches Endergebnis" : daten.phase === "complete" ? "Endstand" : zeit.kicker}</span>
           </p>
           <h1 className="mt-1 font-display text-[28px] font-bold leading-none tracking-tight sm:text-[32px]">Stichwahl</h1>
           <p className="mt-3 text-[14px] text-foreground">
             <strong className="font-semibold">{phase}</strong>
-            {daten.fetched_at ? <span className="text-muted-foreground"> · Stand {uhrzeit(daten.fetched_at) ?? "–"} Uhr</span> : null}
+            {daten.fetched_at && !istAmtlich(daten.election.result_status) ? <span className="text-muted-foreground"> · Stand {uhrzeit(daten.fetched_at) ?? "–"} Uhr</span> : null}
           </p>
           <div className="mt-2 h-1.5 w-full max-w-md overflow-hidden rounded-full bg-foreground/10">
             <div
@@ -148,7 +149,9 @@ function Tafel({ daten, aktualisiert, probe, counted }: {
             {daten.dataset === "probe"
               ? "Geprobt wird mit den Zahlen des ersten Wahlgangs — live fragt die Seite alle 15 Sekunden nach."
               : daten.ok
-                ? zeit.phase === "laeuft"
+                ? istAmtlich(daten.election.result_status)
+                  ? null
+                  : zeit.phase === "laeuft"
                   ? daten.phase === "complete"
                     // „fragt jede Minute nach" stand bis 10/2026 noch Wochen
                     // nach der Wahl da — am Abend selbst ist der Satz richtig.
@@ -210,6 +213,7 @@ function Person({
   k,
   fuehrt,
   fertig,
+  amtlich,
   probe,
   hochrechnung,
   frisch,
@@ -218,6 +222,8 @@ function Person({
   k: StichwahlKandidat;
   fuehrt: boolean;
   fertig: boolean;
+  /** Established by the electoral committee: then the leader is elected. */
+  amtlich: boolean;
   probe: boolean;
   hochrechnung: number | null;
   /** Gerade neu gemeldet — die Karte leuchtet 1,6 s auf (§7 Bewegung). */
@@ -259,7 +265,7 @@ function Person({
         </div>
         {fuehrt ? (
           <span className="flex-none rounded-md bg-foreground px-2 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.11em] text-background">
-            {fertig && !probe ? "Vorläufig vorn" : entschieden ? "Uneinholbar vorn" : "Vorn"}
+            {amtlich ? "Gewählt" : fertig && !probe ? "Vorläufig vorn" : entschieden ? "Uneinholbar vorn" : "Vorn"}
           </span>
         ) : null}
       </div>
@@ -379,6 +385,7 @@ function Duell({
             k={k}
             fuehrt={k.slug === vorn}
             fertig={fertig}
+            amtlich={istAmtlich(daten.election.result_status)}
             probe={daten.dataset === "probe"}
             hochrechnung={daten.projection && !fertig ? (daten.projection.shares[k.slug] ?? null) : null}
             frisch={frisch}
@@ -457,6 +464,7 @@ function BuehneVorher({ daten, vorbei }: { daten: Stichwahl; vorbei: () => void 
 function BuehneEntschieden({ daten, p }: { daten: Stichwahl; p: StichwahlHochrechnung }) {
   const wer = daten.candidates.find((k) => k.slug === p.actual_leader);
   const fertig = p.open_ballot + p.open_postal === 0;
+  const amtlich = istAmtlich(daten.election.result_status);
   return (
     <section
       className="mt-5 flex flex-col items-center gap-5 rounded-2xl border border-foreground/25 bg-card p-6 text-center shadow-sm animate-in fade-in-0 zoom-in-95 duration-fluss ease-out-strong sm:flex-row sm:text-left"
@@ -467,20 +475,29 @@ function BuehneEntschieden({ daten, p }: { daten: Stichwahl; p: StichwahlHochrec
       <div className="min-w-0">
         <p className={KICKER}>
           {daten.dataset === "probe" ? "Generalprobe · " : ""}
-          {fertig ? "Vorläufiges Endergebnis" : "Rechnerisch entschieden"}
+          {amtlich ? "Amtliches Endergebnis" : fertig ? "Vorläufiges Endergebnis" : "Rechnerisch entschieden"}
         </p>
         <h2 className="mt-1 font-display text-[24px] font-bold tracking-tight sm:text-[28px]">
-          {fertig
-            ? `${wer?.name ?? p.actual_leader} erhält die meisten Stimmen`
-            : `${wer?.name ?? p.actual_leader} liegt uneinholbar vorn`}
+          {amtlich
+            ? `${wer?.name ?? p.actual_leader} hat die Stichwahl gewonnen`
+            : fertig
+              ? `${wer?.name ?? p.actual_leader} erhält die meisten Stimmen`
+              : `${wer?.name ?? p.actual_leader} liegt uneinholbar vorn`}
         </h2>
-        <p className="mt-2 max-w-[60ch] text-[14px] leading-relaxed text-muted-foreground">
-          Der Vorsprung von <strong className="font-semibold text-signal-ink">{zahl(p.actual_lead_votes)} Stimmen</strong>{" "}
-          {fertig
-            ? "steht — alle Bezirke sind gezählt."
-            : `ist größer als alle Stimmen, die noch offen sind (höchstens ${zahl(p.open_votes_max)}).`}{" "}
-          Dieser Stand ist vorläufig; das amtliche Endergebnis stellt der Wahlausschuss fest.
-        </p>
+        {amtlich ? (
+          <p className="mt-2 max-w-[60ch] text-[14px] leading-relaxed text-muted-foreground">
+            Der Vorsprung beträgt <strong className="font-semibold text-signal-ink">{zahl(p.actual_lead_votes)} Stimmen</strong>.
+            Der Wahlausschuss hat das Ergebnis festgestellt.
+          </p>
+        ) : (
+          <p className="mt-2 max-w-[60ch] text-[14px] leading-relaxed text-muted-foreground">
+            Der Vorsprung von <strong className="font-semibold text-signal-ink">{zahl(p.actual_lead_votes)} Stimmen</strong>{" "}
+            {fertig
+              ? "steht — alle Bezirke sind gezählt."
+              : `ist größer als alle Stimmen, die noch offen sind (höchstens ${zahl(p.open_votes_max)}).`}{" "}
+            Dieser Stand ist vorläufig; das amtliche Endergebnis stellt der Wahlausschuss fest.
+          </p>
+        )}
       </div>
     </section>
   );
@@ -887,8 +904,10 @@ export function StichwahlView() {
           <p className="max-w-[76ch]">
             <strong className="font-semibold text-foreground">Quelle:</strong> Ergebnisdarstellung des Votemanagers der
             Stadt Oldenburg, am Wahlabend alle 15 Sekunden abgerufen. Für die Stichwahl stellt die Stadt — anders als für die
-            Ratswahl — keine Open-Data-Datei bereit. Die gezeigten Zahlen sind vorläufig; das amtliche Endergebnis stellt der
-            Wahlausschuss fest.{" "}
+            Ratswahl — keine Open-Data-Datei bereit.{" "}
+            {istAmtlich(data.election.result_status)
+              ? "Die Zahlen sind das amtliche Endergebnis, vom Wahlausschuss festgestellt."
+              : "Die gezeigten Zahlen sind vorläufig; das amtliche Endergebnis stellt der Wahlausschuss fest."}{" "}
             <a href={data.election.presentation_url} className="font-medium text-primary" target="_blank" rel="noopener noreferrer">
               Zur amtlichen Ergebnispräsentation
             </a>

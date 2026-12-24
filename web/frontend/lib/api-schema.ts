@@ -20574,6 +20574,8 @@ export interface components {
             polls_close: string;
             /** Presentation Url */
             presentation_url: string;
+            /** Result Status */
+            result_status: string;
             /** Short Title */
             short_title: string;
             /** Slug */
@@ -42734,4 +42736,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 0772b468959c0fa016f8fbc51bf589b57a2d5cc7380a2c18b8cb88c34114228b
+// vertrag-sha256: f5c189d598542aaf97a1d75a539344c56c0ad7159b2dcaf5035114c5580cca39

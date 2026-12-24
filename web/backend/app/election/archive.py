@@ -260,6 +260,9 @@ def result_status(wahl: elections.Election) -> str:
     ``scripts/wahl_einfrieren.py --stand amtlich`` vermerkt es nach der
     Feststellung durch den Wahlausschuss: bei einer Ratswahl in der
     Meta-Datei (``quelle.stand``), bei einer Mehrheitswahl in ``quelle.json``.
+    A first round that lies next to a council election has no ``quelle.json``
+    of its own; its status stands in that folder's meta file
+    (``quelle.stand_ob``) — the committee settles the two on different days.
     Ohne Archiv oder ohne Vermerk ist es vorläufig — „amtlich" zu behaupten,
     wo es niemand geprüft hat, wäre der schlimmere Fehler.
     """
@@ -273,8 +276,10 @@ def result_status(wahl: elections.Election) -> str:
         if wahl.kind == "council":
             meta = repo_files.json_file(reference.meta_path(ordner))
             stand = (meta.get("quelle") or {}).get("stand")
-        else:
+        elif (ordner / "quelle.json").is_file():
             stand = repo_files.json_file(ordner / "quelle.json").get("stand")
+        else:
+            stand = (repo_files.json_file(reference.meta_path(ordner)).get("quelle") or {}).get("stand_ob")
     except (OSError, ValueError):
         return "vorlaeufig"
     return "amtlich" if stand == "amtlich" else "vorlaeufig"
