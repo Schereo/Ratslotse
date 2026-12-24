@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { GrosseThemen } from "@/components/grosse-themen";
 import { KICKER, SuchFeld, TITEL, zahl } from "@/components/archiv";
 import { OutcomeDot } from "@/components/decision-ui";
 import { PageFrame } from "@/components/page-frame";
@@ -101,6 +102,7 @@ function Einstieg() {
           </li>
         ))}
       </ul>
+      <GrosseThemen className="mt-8" />
       <p className="mt-6 text-sm text-muted-foreground">
         Oder nach Gremium und Jahr: <Link href={archivHref()} className="textlink">Ratsarchiv</Link>
       </p>

@@ -1237,6 +1237,10 @@ iOS-Schrift.
     (nur der Rat) je Fraktion eine Zeile mit den Namen quer, sonst entstehen
     Löcher. Vorsitz mit Hammer in Signal, wie auf der Personen-Seite.
   - Es steht nur da, was belegt ist: kein Satz „Vorsitz unbekannt“.
+- **Große Themen** (`components/grosse-themen.tsx`, seit 4.0.0): die
+  gestalteten Themenseiten als waagerechte Bilderreihe in der leeren Suche und
+  über der Themenliste. Je Kachel Titelbild und Name, sonst nichts; der
+  Bildnachweis steht auf der Seite dahinter. Mit Suchwort oder Filter weg.
 
 ## 6. Interaktions-Grammatik
 
