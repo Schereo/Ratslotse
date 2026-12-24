@@ -9,8 +9,8 @@ a text on a number that now belongs to another item goes.
 
 Reports by default; ``--write`` changes the database. Only sessions up to
 ``LAST_SESSION``: later ones are kept right by ``save_session``. A second run
-finds nothing — the first one freezes today's agenda of every session it
-touches and dates the moved texts to it.
+finds nothing: moving a text dates it to the day of the move, here as in
+``save_session``, and texts dated ``SETTLED`` or later are left alone.
 
 Topic matches lie in the accounts database and had the same fault. The script
 gives those without one the title their number had back then; from there on
@@ -39,6 +39,10 @@ from kern.store import Store  # noqa: E402
 
 #: The last session before texts began to follow their items.
 LAST_SESSION = "2026-12-24"
+#: From this day on a text was written for the agenda of its day or moved with
+#: its item. The snapshots alone cannot tell: the watcher freezes an agenda
+#: only after the texts have moved, and they would move once more.
+SETTLED = "2026-12-25"
 
 
 def _snapshots(conn) -> dict[int, list[tuple[str, str, dict[str, dict]]]]:
@@ -60,7 +64,7 @@ def realign(store: CouncilStore, *, write: bool) -> dict[str, int]:
 
     count = {"texts": 0, "without snapshot": 0, "moved": 0, "dropped": 0}
     touched: set[int] = set()
-    now = datetime.now(UTC).replace(tzinfo=None).isoformat(timespec="seconds")
+    now = max(datetime.now(UTC).replace(tzinfo=None).isoformat(timespec="seconds"), SETTLED)
     for table in store.ITEM_TEXT_TABLES:
         for ksinr, rows in _by_session(conn.execute(f"SELECT * FROM {table} ORDER BY created_at")).items():
             if ksinr not in today:
@@ -68,6 +72,8 @@ def realign(store: CouncilStore, *, write: bool) -> dict[str, int]:
             moves: list[tuple[dict, str | None]] = []
             for row in rows:
                 count["texts"] += 1
+                if row["created_at"] >= SETTLED:
+                    continue
                 then = _agenda_of(row, snapshots.get(ksinr, []))
                 if then is None or row["item_number"] not in then:
                     count["without snapshot"] += 1

@@ -52,6 +52,8 @@ def test_texts_follow_their_items(tmp_path):
         "Ö 6": "Einwohnerfragestunde", "Ö 7": BEFORE[1][1], "Ö 7.1": BEFORE[2][1], "Ö 7.2": BEFORE[3][1],
         "Ö 8.1": BEFORE[4][1], "Ö 8.2": BEFORE[5][1],
     }
+    # Dated to the move: scripts/realign_item_texts.py leaves them alone.
+    assert set(_texts(store, column="created_at").values()) & {"2026-09-27"} == set()
     # Nothing sits on the new item, and the withdrawn motion's text is gone.
     assert _texts(store) == expected
     assert _texts(store, "agenda_item_summaries", "summary") == expected
