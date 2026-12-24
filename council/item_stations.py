@@ -15,6 +15,7 @@ from datetime import date
 
 from council import course, session_report, videos
 from council.haushaltsdebatte import top_abschnitt
+from kern.foreign_text import defuse
 
 #: Stations named in the prompt, the latest ones.
 STATIONS_MAX = 5
@@ -89,6 +90,12 @@ def later(store, template_number: str | None, ksinr: int, *, reports: bool = Fal
     return out
 
 
+def _quote(text: object, limit: int) -> str:
+    """Text from outside (minutes, recording, press release) for the prompt:
+    one line, cut, and without anything that reads as an instruction."""
+    return defuse(" ".join(str(text or "").split())[:limit])[0]
+
+
 def _day(iso: str) -> str:
     return f"{iso[8:10]}.{iso[5:7]}.{iso[:4]}"
 
@@ -108,7 +115,7 @@ def _line(s: dict, own_template: str | None, today: str) -> str:
     line = f"{where}: {', '.join([word or 'beraten', *votes])}"
     line += " (vorläufig, das Protokoll steht aus)" if s["preliminary"] or (s["report"] and not s["decision_id"]) else ""
     line += f" [{s['decision_id']}]." if s["decision_id"] else "."
-    detail = " ".join(str(s["report"] or s.get("summary") or "").split())[:500]
+    detail = _quote(s["report"] or s.get("summary"), 500)
     return line + (f" „{detail}“" if detail else "")
 
 
@@ -122,8 +129,8 @@ def later_state(stations: list[dict], own_template: str | None, *, changed: str 
         return ""
     known = [s for s in stations if str(s["session_date"]) <= today and (s["outcome"] or s["report"])]
     lines = " ".join(_line(s, own_template, today) for s in stations)
-    press = " ".join(f"Pressemitteilung der Stadt „{str(p.get('title') or '')[:160]}“: "
-                     f"„{' '.join(str(p.get('text') or '').split())[:700]}“" for p in (releases or [])[:1])
+    press = " ".join(f"Pressemitteilung der Stadt „{_quote(p.get('title'), 160)}“: „{_quote(p.get('text'), 700)}“"
+                     for p in (releases or [])[:1])
     out = f"SPÄTERE STATIONEN DERSELBEN SACHE: {lines}{' ' + changed.strip() if changed else ''}{' ' + press if press else ''} "
     if known:
         out += ("Sie sind jünger als diese Seite. Geht es darum, ob etwas beschlossen ist, was gilt, was es kostet oder "

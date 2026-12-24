@@ -7957,7 +7957,7 @@ def later_stations_block(store, subject: dict, stations: list[dict]) -> str:
     elif past:
         releases = session_releases(store, str(past[-1]["session_date"])[:10], [{"title": subject.get("title")}])
     return item_stations.later_state(stations, subject.get("template_number"), changed=changed,
-                                     releases=[{**p, "text": defuse(str(p.get("text") or ""))[0]} for p in releases])
+                                     releases=releases)
 
 
 def gegenstand_regel(screen: dict | None) -> str:
