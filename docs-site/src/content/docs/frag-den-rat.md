@@ -727,7 +727,8 @@ wird ein Block im Prompt (`qa.screen_block`) und eine Zeile für die Analyse
 (`qa.seiten_gegenstand`). Der Beschluss hinter der Kennung wird
 nachgeschlagen und nie aus dem mitgeschickten Text übernommen
 (`qa.screen_decision`). Er steht im Kontext vorn, dazu und nicht statt der
-Suche (`qa.mit_gegenstand_zuerst`).
+Suche (`qa.mit_gegenstand_zuerst`). In der App zeichnet `AskPanel.swift` dieselbe
+Fläche und schickt denselben Gegenstand mit (`AskScreen`).
 
 **Die Unterlagen des Punkts** (`council/item_documents.py`) stehen seit
 12/2026 ganz oben im Prompt, vor allem, was die Suche findet. Bis dahin

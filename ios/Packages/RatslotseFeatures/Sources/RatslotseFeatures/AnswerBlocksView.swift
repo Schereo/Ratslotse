@@ -165,6 +165,8 @@ struct AnswerBlocks: View {
         case answer(withSources: Bool, withEvidence: Bool)
         /// The evidence column of a wide iPad.
         case column
+        /// On the page of an item or a decision: evidence only.
+        case page
     }
 
     let content: AnswerBlockContent
@@ -182,17 +184,20 @@ struct AnswerBlocks: View {
     @Environment(\.answerRowReveal) private var reveal
 
     private var lead: AnswerBlockKey? {
-        if case .column = scope { nil } else { content.lead }
+        if case .answer = scope { content.lead } else { nil }
     }
 
     private var keyFacts: AnswerKeyFacts? {
-        if case .column = scope { nil } else { content.keyFacts }
+        if case .answer = scope { content.keyFacts } else { nil }
     }
 
     private var keys: [AnswerBlockKey] {
         switch scope {
         case .column:
             return content.evidence.filter { $0 != .sources }
+        case .page:
+            // The item's own documents first: they carry the answer here.
+            return content.evidence.filter { $0 == .attachments } + content.evidence.filter { $0 != .attachments }
         case .answer(let withSources, let withEvidence):
             let rest = content.insights.filter { $0 != content.lead }
             guard withEvidence else { return rest }
