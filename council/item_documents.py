@@ -30,6 +30,7 @@ from itertools import zip_longest
 from typing import TYPE_CHECKING, Any
 
 from council.kontaktdaten import maskieren, masked_with_marks
+from council.year_columns import with_years
 
 if TYPE_CHECKING:
     import numpy as np
@@ -237,6 +238,8 @@ def for_item(store: Any, ksinr: int, item_number: str, question: str, terms: str
         # Before anything is cut: a cut through an address leaves two halves
         # that no pattern knows.
         raw, offsets = masked_with_marks(raw, (profiles.get(d["document_id"]) or {}).get("page_offsets") or [])
+        # Before the cut as well: a place without its heading keeps the years.
+        raw, offsets = with_years(raw, offsets)
         docs.append({
             "nr": len(docs) + 1, "document_id": d["document_id"], "label": d["label"], "url": d["url"],
             "is_template": d["doc_type"] == "template", "doc_type": d["doc_type"],
@@ -308,6 +311,17 @@ def rule(docs: list[dict]) -> str:
         "der Vorgeschichte, nach früheren Beschlüssen oder einem Vergleich fragt, oder wenn die Unterlagen die "
         "Antwort nicht hergeben; dann sag, von wann sie sind. Was ein Antrag fordert oder eine Fraktion schreibt, "
         "gibst du als ihre Aussage wieder, nicht als Tatsache und nicht als beschlossen. Namen von Privatpersonen "
-        "nennst du nicht. Geben die Unterlagen und "
-        "der übrige Kontext das Gefragte nicht her, sag im ersten Satz, dass du dazu nichts gefunden hast, und nenne "
-        "das Nächstliegende aus den Unterlagen.")
+        "nennst du nicht.\n"
+        "GEBEN WEDER DIE UNTERLAGEN NOCH DER ÜBRIGE KONTEXT DAS GEFRAGTE HER, sag im ersten Satz, was du nicht "
+        "gefunden hast, und nenne erst im zweiten das Nächstliegende, als das, was es ist. Eine Zahl, die etwas "
+        "anderes misst als gefragt (die Mehreinnahmen statt der einzelnen Gebühr, die Schulden der ganzen Stadt statt "
+        "der des einen Haushalts), ist nicht die gefragte Zahl und steht nie im ersten Satz. Lege dich nicht fest, wo "
+        "die Quellen es nicht tun: Eine Liste ohne Reihenfolge sagt nicht, was zuerst kommt, ein Ziel ist kein "
+        "Termin. Fragt jemand, ob etwas kommt oder gilt, und nichts erwähnt es, antworte weder „Ja“ noch „Nein“, "
+        "sondern: „Dazu habe ich nichts gefunden.“ Umgekehrt: Steht die gefragte Angabe irgendwo, auch als "
+        "Vergleichswert oder in einer älteren Vorlage, beginne mit ihr und schreib nicht, du hättest nichts "
+        "gefunden.\n"
+        "TABELLEN: Steht die gefragte Angabe in einer Zeile, nenne sie, auch wenn die Überschriften der Spalten "
+        "verrutscht sind; steht vor den Werten das Jahr, nimm den Wert des gefragten Jahres. ABSTIMMUNGEN: "
+        "Nenne Gegenstimmen und Enthaltungen, beide, und nenne ein Ergebnis nicht knapp oder deutlich, wenn die "
+        "Ja-Stimmen nicht dastehen.")

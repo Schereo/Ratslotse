@@ -758,7 +758,28 @@ Drei Regeln der offenen Fragen-Seite gelten hier nicht: die Langfassung mit
 den Beschlüssen“ (`qa.MONEY_RULE_ITEM`). Auch der angehängte Satz „Zuletzt:“
 kommt nur bei Fragen nach dem Verlauf.
 
-Gemessen wird mit `eval/run_item_questions.py` gegen einen lokalen Dienst.
+**Was nicht dasteht, sagt die Antwort zuerst.** Eine Zahl, die mehr umfasst
+als gefragt, kommt erst danach und als das, was sie ist: Auf die Frage nach
+der neuen Gebühr im Kfz-Mängelverfahren sind 57.500 Euro die erwartete
+Mehreinnahme, nicht die Gebühr. Aus demselben Grund treten Haushaltsdaten der
+Stadt hier hinter die Unterlagen des Punkts zurück (`qa.geld_regeln` mit
+`own`, `qa_agent.RULE_OWN`). Neben dem Jahresabschluss mit 40,8 Millionen Euro
+Investitionskrediten nannte die Antwort sonst 337 Millionen aus dem
+Statistischen Jahrbuch, die Schulden samt Eigenbetrieben.
+
+**Tabellen** verlieren im Text einer PDF ihre Spalten. `council/year_columns.py`
+schreibt deshalb vor jeden Wert das Jahr aus der Kopfzeile, aber nur, wenn die
+Zeile genau so viele Zahlen hat wie die Kopfzeile Jahre. Sonst bleibt sie, wie
+sie ist.
+
+**Geänderte Beschlüsse:** Hat das Gremium Änderungsanträge angenommen oder
+sagt der Beschlusstext, dass die Fassung geändert ist, erfährt die Antwort das
+(`qa.amended_state`). Beträge und Fristen der Vorlage gelten dann als
+ursprünglicher Vorschlag.
+
+Gemessen wird mit `eval/run_item_questions.py` gegen einen lokalen Dienst:
+112 Fragen, darunter Nachfragen, Beschluss-Seiten und Fragen, auf die die
+Unterlagen keine Antwort geben.
 
 **Vorschlagsfragen** (Schalter `vorschlagsfragen`): Bis 11/2026 standen unter
 dem Eingabefeld feste Fragen wie „Was kostet das?“, bei einer

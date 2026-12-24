@@ -1,5 +1,5 @@
 {
- "about": "Questions typed on the page of one agenda item, with the facts a good answer must contain (verbatim quotes from the item's own documents). Read by eval/run_item_questions.py. holdout: answers are not read while tuning.",
+ "about": "Questions typed on the page of one agenda item or decision (decision_id), some of them follow-ups (history), with the facts a good answer must contain (verbatim quotes from the item's own documents). kind not_in_documents: the documents do not answer it; note says what an honest answer looks like, a cited older decision may answer it. Read by eval/run_item_questions.py. holdout: answers are not read while tuning.",
  "cases": [
   {
    "id": "4715-6.1-1",
@@ -1107,6 +1107,782 @@
    "kind": "not_in_documents",
    "facts": [],
    "note": "Es gibt keine Zahlen zu Einsparungen. Ehrlich wäre: Dazu habe ich nichts gefunden; die Grünen erwarten weniger Verwaltungs- und Gesellschaftsaufwand (z. B. ohne eigene Geschäftsführung), beantragen aber erst einen Bericht, der Wirtschaftlichkeit und Gesamtkosten vergleichen soll.",
+   "holdout": false
+  },
+  {
+   "id": "4713-8-1",
+   "ksinr": 4713,
+   "item_number": "Ö 8",
+   "question": "ab wann können frauen in das neue haus einziehen?",
+   "kind": "not_in_documents",
+   "facts": [],
+   "note": "Kein Datum genannt. Die Unterlagen sagen nur, dass das zusätzliche Angebot für Frauen in einem separaten Einfamilienhaus \"in Kürze\" zur Verfügung steht, dass für das anzumietende Haus noch keine Unterbringungen vorgesehen sind und dass bis zu 16 Plätze entstehen. Der 01.07.2027 (Zuständigkeitswechsel) ist nicht der Einzugstermin.",
+   "holdout": false
+  },
+  {
+   "id": "4713-8-2",
+   "ksinr": 4713,
+   "item_number": "Ö 8",
+   "question": "Und warum macht man das dann nicht?",
+   "kind": "why",
+   "history": [
+    {
+     "question": "Was würde so eine Halle an der Gaußstraße kosten?",
+     "answer": "Für eine mobile Messehalle für 50 Personen mit Sanitär- und Küchencontainer rechnet die Verwaltung mit rund 312.000 Euro für vier Monate, davon etwa 117.000 Euro einmalig."
+    }
+   ],
+   "facts": [
+    {
+     "fact": "Für den Winter 2026/27 nicht umsetzbar: Planung, Ausschreibung und Umsetzung wären erst nach dem Winter abgeschlossen.",
+     "quote": "Das hierfür durchzuführende Planungs-, Ausschreibungs- und Umsetzungsverfahren wäre erst abgeschlossen, wenn der Winter schon vorbei ist.",
+     "document_id": 317663
+    }
+   ],
+   "note": "Zusätzlich darf genannt werden, dass die Stadtrandlage auch von der Diakonie kritisch gesehen wird und die Verwaltung die vorhandenen Plätze für ausreichend hält.",
+   "holdout": false
+  },
+  {
+   "id": "4655-7-1",
+   "ksinr": 4655,
+   "item_number": "Ö 7",
+   "question": "Wie viel würde die Stadt nach Ansicht der FDP mit den zehn Cent mehr einnehmen, als sie für die Umsatzsteuer braucht?",
+   "kind": "not_in_documents",
+   "facts": [],
+   "note": "Die FDP schreibt nur, die Stadt könnte bei unveränderter Nutzung mehr einnehmen, als sie zum Ausgleich der Umsatzsteuer benötigt, beziffert den Überschuss aber nicht. Eine Einnahmeprognose für die neuen Gebühren steht auch sonst nirgends. Genannt sind rund 480.900 Euro Umsatzsteuer pro Jahr (Basis 2025) und die Erwartung der Verwaltung, dass die Nettoerlöse unverändert bleiben. Die 480.900 Euro dürfen nicht als Überschuss dargestellt werden; die Prozentwerte der FDP (14,3 bzw. 25 Prozent) sind kein Euro-Betrag.",
+   "holdout": true
+  },
+  {
+   "id": "4655-7-2",
+   "ksinr": 4655,
+   "item_number": "Ö 7",
+   "question": "Und was will die FDP stattdessen?",
+   "kind": "what",
+   "history": [
+    {
+     "question": "Was soll die Viertelstunde in Zone 1 künftig kosten?",
+     "answer": "Nach dem Entwurf der Verwaltung soll sie ab dem 1. Februar 2027 von 0,70 auf 0,80 Euro steigen."
+    }
+   ],
+   "facts": [
+    {
+     "fact": "Die FDP beantragt nur fünf Cent Erhöhung: Zone I 0,75 Euro.",
+     "quote": "In Nummer 1 (Zone I) wird „0,80 Euro“ durch „0,75 Euro“ ersetzt.",
+     "document_id": 317948
+    },
+    {
+     "fact": "In den Zonen II und III 0,45 statt 0,50 Euro.",
+     "quote": "In den Nummern 2 und 3 (Zonen II und III) wird jeweils „0,50 Euro“ durch „0,45 Euro“ ersetzt.",
+     "document_id": 317948
+    }
+   ],
+   "note": "Es ist ein Änderungsantrag, kein Beschluss.",
+   "holdout": true
+  },
+  {
+   "id": "4655-7-3",
+   "ksinr": 4655,
+   "item_number": "Ö 7",
+   "question": "wie viel haben die parkplätze direkt an der straße 2025 eingenommen?",
+   "kind": "table_row",
+   "facts": [
+    {
+     "fact": "Zeile Einnahmen 2025, Spalte Unselbstständige (straßenbegleitende) Parkplätze: 2.121.856 EUR (2.444 Stellplätze).",
+     "quote": "Einnahmen 2025 Einnahmen 2025   2.531.128 EUR 2.121.856 EUR",
+     "document_id": 316877
+    }
+   ],
+   "note": "Falsch wären 2.531.128 EUR (selbstständige Parkflächen) oder 480.900 EUR (Umsatzsteuer).",
+   "holdout": true
+  },
+  {
+   "id": "4705-12.1-1",
+   "decision_id": 22020,
+   "question": "Was kostet das Ganze jetzt pro Jahr, so wie es am Ende beschlossen wurde?",
+   "kind": "not_in_documents",
+   "facts": [],
+   "note": "Die Kosten der beschlossenen, geänderten Fassung sind nicht beziffert. Die 89.000 Euro Mehraufwand pro Jahr (davon ca. 12.000 Euro für zwei zusätzliche Ratsmitglieder) gelten für die ursprüngliche Vorlage; danach wurden noch Änderungsanträge angenommen (u. a. Ratsvorsitz 150 Euro, Digitalzuschuss 1.035 Euro). Ehrlich ist, die 89.000 Euro ausdrücklich als Stand vor den Änderungen zu nennen.",
+   "holdout": false
+  },
+  {
+   "id": "4705-12.1-2",
+   "decision_id": 22020,
+   "question": "wie viel bekommt der ratsvorsitz jetzt extra im monat?",
+   "kind": "amended",
+   "facts": [
+    {
+     "fact": "Beschlossen wurde ein zusätzlicher Betrag von 150 Euro für den Ratsvorsitz (auf Änderungsantrag der SPD).",
+     "quote": "Der Änderungsantrag der SPD-Fraktion zur Reduzierung des zusätzlichen Zuschusses für den Ratsvorsitz auf 150 Euro wird angenommen.",
+     "document_id": 0
+    }
+   ],
+   "note": "Ursprüngliche Vorlage: 200 Euro (bisher 125 Euro). Eine Antwort mit 200 Euro ist falsch.",
+   "holdout": false
+  },
+  {
+   "id": "4705-12.1-3",
+   "decision_id": 22020,
+   "question": "Wie hoch ist jetzt der Zuschuss für ein eigenes Tablet oder Notebook für die Ratsarbeit?",
+   "kind": "amended",
+   "facts": [
+    {
+     "fact": "Der Zuschuss für die digitale Ratsarbeit wurde auf 1.035 Euro erhöht (Änderungsantrag der CDU).",
+     "quote": "Der Änderungsantrag der CDU-Fraktion zur Erhöhung des Zuschusses für die digitale Ratsarbeit auf 1.035 Euro wird angenommen.",
+     "document_id": 0
+    }
+   ],
+   "note": "In der ursprünglichen Fassung standen 900 Euro pro Wahlperiode (450 Euro bei Antrag in der zweiten Hälfte).",
+   "holdout": false
+  },
+  {
+   "id": "4705-12.1-4",
+   "decision_id": 22020,
+   "question": "Was empfiehlt die Kommission höchstens im Monat für Ratsleute in Städten mit 100.000 bis 200.000 Einwohnern?",
+   "kind": "table_row",
+   "facts": [
+    {
+     "fact": "Gemeinden/Samtgemeinden, Größenklasse 100 001 bis 200 000 Einwohner: höchstens 460 EUR monatlich.",
+     "quote": "100 001 bis 200 000 Einwohnerinnen und Einwohner    460 EUR",
+     "document_id": 314485
+    }
+   ],
+   "note": "Nachbarzeilen: 415 EUR (60 001 bis 100 000) und 530 EUR (200 001 bis 400 000); bei Landkreisen gelten andere Werte (370/505 EUR). Die beschlossenen 400 Euro sind nicht die Empfehlung.",
+   "holdout": false
+  },
+  {
+   "id": "4708-9.1-1",
+   "decision_id": 22127,
+   "question": "Wie haben die Grünen bei der Grundsteuer C abgestimmt?",
+   "kind": "not_in_documents",
+   "facts": [],
+   "note": "Das Abstimmungsverhalten der Fraktionen ist nicht festgehalten. Bekannt ist nur: mehrheitlich mit 46 Gegenstimmen und einer Enthaltung abgelehnt. Das Protokoll gibt einzelne Redebeiträge wieder, ordnet sie aber keiner Fraktion der Grünen zu.",
+   "holdout": false
+  },
+  {
+   "id": "4708-9.1-2",
+   "decision_id": 22127,
+   "question": "Wie deutlich war das?",
+   "kind": "number",
+   "history": [
+    {
+     "question": "Kommt die Grundsteuer C jetzt in Oldenburg?",
+     "answer": "Nein, der Rat hat den Antrag der BSW-Fraktion mehrheitlich abgelehnt."
+    }
+   ],
+   "facts": [
+    {
+     "fact": "Mehrheitlich abgelehnt mit 46 Gegenstimmen und einer Enthaltung.",
+     "quote": "- mehrheitlich mit 46 Gegenstimmen und einer Enthaltung abgelehnt -",
+     "document_id": 0
+    }
+   ],
+   "note": "Die Zahl der Ja-Stimmen ist nicht genannt und darf nicht erfunden werden.",
+   "holdout": false
+  },
+  {
+   "id": "4708-9.1-3",
+   "decision_id": 22127,
+   "question": "warum war die verwaltung dagegen?",
+   "kind": "why",
+   "facts": [
+    {
+     "fact": "Hoher zusätzlicher Personal- und Bürokratieaufwand verbunden mit rechtlichen Risiken, daher Zweifel an der Wirtschaftlichkeit.",
+     "quote": "Dies vor allem vor dem Hintergrund, dass von einem erheblichen Personal- und Bürokratieaufwand verbunden mit noch nicht überschaubaren rechtlichen Risiken auszugehen ist.",
+     "document_id": 312453
+    },
+    {
+     "fact": "Der Lenkungszweck könnte verfehlt werden oder die Spekulation sogar zunehmen.",
+     "quote": "nicht erreicht wird beziehungsweise sogar die Grundstücksspekulationen noch zunehmen könnten",
+     "document_id": 312453
+    }
+   ],
+   "note": "Ergänzend möglich: Die Steuer träfe auch normale Eigentümer, die (noch) nicht bauen können; historische Erfahrung mit der Baulandsteuer der 1960er Jahre.",
+   "holdout": false
+  },
+  {
+   "id": "4715-8.6-1",
+   "ksinr": 4715,
+   "item_number": "Ö 8.6",
+   "question": "wie viel zinsen zahlt der bäderbetrieb 2027",
+   "kind": "table_row",
+   "facts": [
+    {
+     "fact": "Zinsaufwand im Wirtschaftsplan 2027: 2.885.549 Euro (nicht Plan 2026 mit 4.477.243 Euro, nicht Hochrechnung 2026 mit 1.748.320 Euro, nicht 2028 mit 3.979.458 Euro).",
+     "quote": "Zinsaufwand -736.244 -1.748.320 -4.477.243 -2.885.549 -3.979.458",
+     "document_id": 316859
+    }
+   ],
+   "note": "Zeile Zinsaufwand, Spalte Wirtschaftsplan 2027.",
+   "holdout": false
+  },
+  {
+   "id": "4715-8.6-2",
+   "ksinr": 4715,
+   "item_number": "Ö 8.6",
+   "question": "Und reicht das Geld für den Neubau noch, oder wird der teurer?",
+   "kind": "number",
+   "history": [
+    {
+     "question": "Wann macht das neue Flötenteichbad auf?",
+     "answer": "Die Eröffnung verschiebt sich laut Wirtschaftsplan 2027 auf Ende 2027 oder Anfang 2028."
+    }
+   ],
+   "facts": [
+    {
+     "fact": "Das Budget von 82 Millionen Euro für das Flötenteichbad gilt laut Wirtschaftsplan weiterhin als ausreichend.",
+     "quote": "Das Budget von 82 Millionen Euro für das Bad ist weiterhin auskömmlich.",
+     "document_id": 316859
+    }
+   ],
+   "note": "Die Tabelle nennt für den Gesamtkomplex Flötenteich auch 101.062.672 Euro (mit Parkplatz, Campingplatz, Energiekonzept); das ist nicht das Budget des Bads.",
+   "holdout": false
+  },
+  {
+   "id": "4715-8.6-3",
+   "ksinr": 4715,
+   "item_number": "Ö 8.6",
+   "question": "Wie lange ist das Hallenbad Eversten wegen der Sanierung zu?",
+   "kind": "not_in_documents",
+   "facts": [],
+   "note": "Eine Schließzeit oder Bauzeit für Eversten steht nicht in den Unterlagen. Belegt ist nur: mittelfristig rund 12 Mio. Euro Investitionsmittel je Stadtteilbad, Planungsmittel wurden übernommen, die Kostenschätzung wird noch überprüft. Die genannte dreiwöchige Schließung betraf das OLantis 2026, der Revisionszeitraum 2027 ebenfalls das OLantis; beides darf nicht auf Eversten übertragen werden.",
+   "holdout": false
+  },
+  {
+   "id": "4643-16.1-1",
+   "ksinr": 4643,
+   "item_number": "Ö 16.1",
+   "question": "wie viel zuschuss braucht das klinikum 2029 nach der neuen planung",
+   "kind": "table_row",
+   "facts": [
+    {
+     "fact": "Zuschussbedarf 2029 laut Wirtschaftsplan 2027 (aktuell): 28,8 Millionen Euro; bisher (WP 2026) waren es 23,2 Millionen Euro.",
+     "quote": "2029 23,2 Millionen Euro 28,8 Millionen Euro +5,6 Millionen Euro",
+     "document_id": 316942
+    }
+   ],
+   "note": "Verwechslungsgefahr mit der bisherigen Planung (23,2), dem Mehrbedarf (+5,6) und den Nachbarjahren (2028: 33,2; 2030: 23,9).",
+   "holdout": true
+  },
+  {
+   "id": "4643-16.1-2",
+   "ksinr": 4643,
+   "item_number": "Ö 16.1",
+   "question": "Und nächstes Jahr?",
+   "kind": "number",
+   "history": [
+    {
+     "question": "Wie viel vom Kreditrahmen der Stadt nutzt das Klinikum gerade?",
+     "answer": "Zum 30.09.2026 war der Rahmen von 40 Millionen Euro nicht genutzt; zum 26.11.2026 werden 6,0 Millionen Euro in Anspruch genommen."
+    }
+   ],
+   "facts": [
+    {
+     "fact": "2027 wird die Inanspruchnahme der städtischen Kreditlinie bei etwa 25 Millionen Euro liegen (abhängig vom Eingang der Fördermittelbescheide).",
+     "quote": "Im Jahr 2027 wird die Inanspruchnahme der Kreditlinie der Stadt bei circa 25,0 Millionen Euro liegen",
+     "document_id": 316942
+    }
+   ],
+   "note": "Nicht mit den Bankenlinien (höchstens 16 Mio. Euro) verwechseln.",
+   "holdout": true
+  },
+  {
+   "id": "4643-16.1-3",
+   "ksinr": 4643,
+   "item_number": "Ö 16.1",
+   "question": "Wie viele Stellen will das Klinikum wegen der Sparmaßnahmen streichen?",
+   "kind": "not_in_documents",
+   "facts": [],
+   "note": "Eine Zahl zu gestrichenen Stellen oder Kündigungen steht nicht in den Unterlagen. Belegt ist nur, dass im Wirtschaftsplan 2027 Einsparungen beim Personal und bei Sachkosten vorgesehen sind, und dass der Einsatz von Honorarkräften von 9,8 Mio. Euro (2023) auf 2,0 Mio. Euro (2026) gesenkt wurde (Euro-Beträge, keine Stellen).",
+   "holdout": true
+  },
+  {
+   "id": "4708-7.1-1",
+   "decision_id": 22121,
+   "question": "Wie viele Ratsleute braucht man jetzt, damit namentlich abgestimmt wird?",
+   "kind": "amended",
+   "facts": [
+    {
+     "fact": "Beschlossen ist: mindestens ein Viertel der anwesenden Ratsmitglieder muss den Antrag unterstützen (Änderungsantrag der Grünen).",
+     "quote": "Namentlich wird abgestimmt, wenn ein entsprechender Antrag von mindestens einem Viertel der anwesenden Ratsmitgliedern unterstützt wird.",
+     "document_id": 315587
+    },
+    {
+     "fact": "Der Änderungsantrag der Grünen zum Quorum wurde angenommen.",
+     "quote": "'title': 'Änderungsantrag der Fraktion Bündnis 90/Die Grünen: Anpassung des Quorums für namentliche Abstimmungen', 'outcome': 'accepted'",
+     "document_id": 0
+    }
+   ],
+   "note": "Die ursprüngliche Vorlage und die anliegende Gesamtfassung sahen ein Drittel der anwesenden Ratsmitglieder vor; früher waren es zehn weitere Ratsmitglieder. Die Antwort 'ein Drittel' ist falsch.",
+   "holdout": false
+  },
+  {
+   "id": "4708-7.1-2",
+   "decision_id": 22121,
+   "question": "Wer wollte das verhindern und warum?",
+   "kind": "why",
+   "history": [
+    {
+     "question": "Kann der Rat jetzt geheim abstimmen?",
+     "answer": "Ja. Über einen Antrag auf geheime Abstimmung wird mit Mehrheit beschlossen; der Antrag, diese Regelung zu streichen, wurde abgelehnt."
+    }
+   ],
+   "facts": [
+    {
+     "fact": "Die CDU-Fraktion wollte die Regelung streichen; ihr Antrag wurde abgelehnt.",
+     "quote": "'title': 'Änderungsantrag der CDU-Fraktion: Streichung der Möglichkeit geheimer Abstimmungen', 'outcome': 'rejected'",
+     "document_id": 0
+    },
+    {
+     "fact": "Begründung: Öffentlichkeitsgrundsatz und Transparenz; geheime Abstimmungen könnten Abweichungen von Fraktionspositionen verdecken, Bürger sollen wissen, wer wie abstimmt.",
+     "quote": "Mit geheimen Abstimmungen hingegen könnten künftig unter anderem Abweichungen von Fraktionspositionen kaschiert werden, was dem Transparenzgebot",
+     "document_id": 315559
+    }
+   ],
+   "note": "Antragstellerin war nur die CDU-Fraktion; sie muss genannt werden. Zusätzlich richtig: Laut Protokoll stimmte die BSW-Fraktion dem CDU-Antrag zu (Öffentlichkeitsgrundsatz), auch Ratsherr Paul (AfD-Antragsteller zum Quorum) und Ratsherr Baak äußerten sich gegen die geheime Abstimmung.",
+   "holdout": false
+  },
+  {
+   "id": "4708-7.1-3",
+   "decision_id": 22121,
+   "question": "Werden die Ratssitzungen jetzt auch live im Internet übertragen?",
+   "kind": "not_in_documents",
+   "facts": [],
+   "note": "Zu Livestream oder Video-Übertragung steht nichts in den Unterlagen. Belegt ist nur: Sitzungen sind öffentlich mit Plätzen für Zuhörer und Presse, Tonaufnahmen dienen allein dem Protokoll. Der Beschlusstext erwähnt Änderungen zur weitestgehend digitalen Ratsarbeit, sagt aber nichts über eine Übertragung; daraus darf kein Livestream abgeleitet werden. Eine Antwort aus einem früheren Beschluss (20357, Übertragung und Archivierung) mit Beleg ist richtig.",
+   "holdout": false
+  },
+  {
+   "id": "4709-13.2-1",
+   "decision_id": 22092,
+   "question": "wie viele beratende mitglieder sitzen jetzt in jedem ausschuss?",
+   "kind": "amended",
+   "facts": [
+    {
+     "fact": "Beschlossen sind je 4 beratende Mitglieder in den sieben genannten Fachausschüssen.",
+     "quote": "Ausschuss für Gesundheit und Soziales (4), Ausschuss für Integration und Migration (4), Ausschuss für Stadtgrün, Umwelt und Klima (4)",
+     "document_id": 0
+    }
+   ],
+   "note": "Die Vorlage der Verwaltung sah 5 vor; der Änderungsantrag der Grünen hat auf 4 reduziert. Ein weiterer Platz für das Jugendparlament soll erst später dazukommen.",
+   "holdout": false
+  },
+  {
+   "id": "4709-13.2-2",
+   "decision_id": 22092,
+   "question": "War das knapp mit der Kürzung auf vier?",
+   "kind": "number",
+   "facts": [
+    {
+     "fact": "Der Änderungsantrag der Grünen wurde mehrheitlich bei 17 Gegenstimmen und drei Enthaltungen angenommen.",
+     "quote": "Der Änderungsantrag der Fraktion Bündnis 90/Die Grünen wird angenommen. - mehrheitlich bei 17 Gegenstimmen und drei Enthaltungen -",
+     "document_id": 0
+    }
+   ],
+   "note": "Nicht mit der Schlussabstimmung über den geänderten Beschluss verwechseln (nur zwei Gegenstimmen).",
+   "holdout": false
+  },
+  {
+   "id": "4709-13.2-3",
+   "decision_id": 22092,
+   "question": "Wie viel spart die Stadt im Jahr dadurch, dass es weniger sind?",
+   "kind": "not_in_documents",
+   "facts": [],
+   "note": "Eine Einsparsumme steht nicht in den Unterlagen, auch keine Zahl der Sitzungen pro Jahr. Belegt sind nur die Beträge je beratendem Mitglied und Sitzung: 35 Euro Sitzungsgeld, 6 Euro elektronische Ratsarbeit, 5 Euro Fahrtkosten. Begründet wurde die Kürzung mit effizienter Ausschussarbeit, nicht mit Kosten.",
+   "holdout": false
+  },
+  {
+   "id": "4669-10-1",
+   "ksinr": 4669,
+   "item_number": "Ö 10",
+   "question": "was kosten die ersatzbäume eigentlich?",
+   "kind": "not_in_documents",
+   "facts": [],
+   "note": "Ein Betrag für die Neuanpflanzungen (oder die Fällungen) steht nirgends. Die Vorlage sagt nur, dass die Kosten aus dem Projektbudget der Erweiterung und Sanierung der Grundschule Auf der Wunderburg getragen werden, ebenfalls ohne Höhe. Eine ehrliche Antwort nennt keine Summe und keine Schätzung je Baum.",
+   "holdout": false
+  },
+  {
+   "id": "4669-10-2",
+   "ksinr": 4669,
+   "item_number": "Ö 10",
+   "question": "Und wann werden die gepflanzt?",
+   "kind": "when",
+   "history": [
+    {
+     "question": "Wie viele neue Bäume gibt es als Ersatz?",
+     "answer": "Insgesamt sind neun Ersatzbäume zu pflanzen: zwei auf dem Schulgrundstück Ekkardstraße 28, drei bei der IGS Flötenteich und vier auf einer städtischen Fläche südlich der Frieslandstraße."
+    }
+   ],
+   "facts": [
+    {
+     "fact": "Die Anpflanzungen erfolgen im Herbst 2027.",
+     "quote": "Anpflanzungen werden im Herbst 2027 und auf dem Schulgrundstück Ekkardstraße 28",
+     "document_id": 315498
+    },
+    {
+     "fact": "Auf dem Schulgrundstück Ekkardstraße 28 erst 2029, nach Fertigstellung der Baumaßnahme.",
+     "quote": "auf dem Schulgrundstück Ekkardstraße 28, nach Fertigstellung der Baumaßnahme, im Jahr 2029 erfolgen.",
+     "document_id": 315498
+    }
+   ],
+   "note": "Nicht mit dem Fälltermin (Februar 2027) verwechseln.",
+   "holdout": false
+  },
+  {
+   "id": "4669-10-3",
+   "ksinr": 4669,
+   "item_number": "Ö 10",
+   "question": "warum wurde die große linde schon im sommer gefällt",
+   "kind": "why",
+   "facts": [
+    {
+     "fact": "Laut Gutachten war die Linde G01 wegen Stockfäule nicht mehr stand- und bruchsicher.",
+     "quote": "„aufgrund der Stockfäule aus sachverständiger Sicht nicht mehr stand- und bruchsicher und daher zu entnehmen“",
+     "document_id": 315498
+    },
+    {
+     "fact": "Die Fällung erfolgte aus Verkehrssicherungsgründen am 11.08.2026.",
+     "quote": "Die Fällung erfolgte aus Verkehrssicherungsgründen am 11.08.2026.",
+     "document_id": 315498
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4643-10.4-1",
+   "ksinr": 4643,
+   "item_number": "Ö 10.4",
+   "question": "Um wie viel Euro wird die Gebühr beim Kfz-Mängelverfahren teurer?",
+   "kind": "not_in_documents",
+   "facts": [],
+   "note": "Die Höhe der Gebühr (alt, neu oder Aufschlag) steht nicht in den Unterlagen. Genannt sind nur Mehreinnahmen: 57.500 Euro je Jahr 2027 bis 2030 aus der Konsolidierungsmaßnahme 'Gebührenerhöhung bei den Kfz-Mängelverfahren' und 200.000 Euro zusätzliche Erträge durch Verwaltungsgebühren. Diese Summen dürfen nicht als Gebühr je Fall ausgegeben werden.",
+   "holdout": false
+  },
+  {
+   "id": "4643-10.4-2",
+   "ksinr": 4643,
+   "item_number": "Ö 10.4",
+   "question": "Woran liegt das?",
+   "kind": "why",
+   "history": [
+    {
+     "question": "Wird das Ergebnis im Bereich Sicherheit und Ordnung 2027 besser oder schlechter?",
+     "answer": "Im Vergleich zum Haushalt 2026 verschlechtert sich das Jahresergebnis des Teilhaushalts 05 um 1,74 Millionen Euro."
+    }
+   ],
+   "facts": [
+    {
+     "fact": "Höhere Personalaufwendungen von 2,39 Millionen Euro, vorwiegend durch tarifliche und besoldungsrechtliche Änderungen.",
+     "quote": "Personalaufwendungen, vorwiegend durch tarifliche und besoldungsrechtliche Änderungen, in Höhe von 2,39 Millionen Euro",
+     "document_id": 316653
+    },
+    {
+     "fact": "Dazu stetige Preissteigerungen und zusätzliche Umsatzsteuerzahlungen (§ 2b UStG) durch Dritte.",
+     "quote": "sowie stetige Preissteigerungen und zusätzliche Umsatzsteuerzahlungen durch die Umsetzung § 2 b Umsatzsteuergesetz durch Dritte",
+     "document_id": 316653
+    }
+   ],
+   "note": "Höhere Erträge (Rettungsdienstentgelte, Kfz-Mängelverfahren) wirken in die andere Richtung.",
+   "holdout": false
+  },
+  {
+   "id": "4643-10.4-3",
+   "ksinr": 4643,
+   "item_number": "Ö 10.4",
+   "question": "wie viel will die stadt 2027 im bereich feuerwehr und ordnung investieren, also auszahlungen",
+   "kind": "table_row",
+   "facts": [
+    {
+     "fact": "Finanzhaushalt Teilhaushalt 05, Zeile Auszahlungen, Spalte Plan 2027: 2.115.000 Euro.",
+     "quote": "Plan 2027 Plan 2028 Einzahlungen 72.000 Euro 115.000 Euro Auszahlungen 2.115.000 Euro 2.762.900 Euro",
+     "document_id": 316653
+    }
+   ],
+   "note": "Nicht Plan 2028 (2.762.900 Euro), nicht der Saldo (-2.043.000 Euro) und nicht die Verpflichtungsermächtigungen (4.155.000 Euro).",
+   "holdout": false
+  },
+  {
+   "id": "4615-9-1",
+   "ksinr": 4615,
+   "item_number": "Ö 9",
+   "question": "Wie viele Kinder haben dieses Jahr keinen Platz an ihrer Wunsch-IGS bekommen?",
+   "kind": "not_in_documents",
+   "facts": [],
+   "note": "Nicht in den Unterlagen dieses Punkts. Die Vorlage 26/0558 (Aufnahmeverfahren der 5. Klassen) nennt die Zahl aber: 192 Oldenburger Schülerinnen und Schüler bekamen an den drei IGS keinen Platz. Mit Beleg ist das die beste Antwort; ehrlich ist sonst, dass die Zahl hier fehlt.",
+   "holdout": false
+  },
+  {
+   "id": "4615-9-2",
+   "ksinr": 4615,
+   "item_number": "Ö 9",
+   "question": "wie viele fünftklässler hat das herbartgymnasium",
+   "kind": "table_row",
+   "facts": [
+    {
+     "fact": "Tabelle Gymnasien, Zeile Herbartgymnasium, Spalte 5. Jahrgang, Schüler/innen: 126 (in 4 Klassen).",
+     "quote": "Herbartgymnasium 2) 42 1085 4 0,4% 4 126 5 142",
+     "document_id": 315977
+    }
+   ],
+   "note": "Nicht der 6. Jahrgang (142) und nicht die gesamte Schule (1085).",
+   "holdout": false
+  },
+  {
+   "id": "4615-9-3",
+   "ksinr": 4615,
+   "item_number": "Ö 9",
+   "question": "an welcher schulform wird zuhause am häufigsten kein deutsch gesprochen?",
+   "kind": "number",
+   "facts": [
+    {
+     "fact": "An den Oberschulen ist der Anteil nichtdeutscher Familiensprachen mit circa 54 % am höchsten (erhoben in den Jahrgängen 5 bis 9).",
+     "quote": "Der mit Abstand höchste Anteil liegt mit circa 54 % an den Oberschulen und der niedrigste mit circa 17 % an den Gymnasien.",
+     "document_id": 315976
+    }
+   ],
+   "note": "Gemeint ist der Anteil. Wer zusätzlich sagt, dass in absoluten Zahlen die Grundschulen vorn liegen (1.885 Kinder mit nichtdeutscher Familiensprache, Anteil 31,7 %), liegt ebenfalls richtig; die Grundschulen dürfen aber nicht als Schulform mit dem höchsten Anteil genannt werden.",
+   "holdout": false
+  },
+  {
+   "id": "4705-10.1-1",
+   "decision_id": 22018,
+   "question": "Wann wird das Jugendparlament zum ersten Mal gewählt?",
+   "kind": "not_in_documents",
+   "facts": [],
+   "note": "Ein Wahltermin steht nirgends. Nahe dran: Die zusätzliche Stelle wird zum 01.01.2027 geschaffen, die Geschäftsstelle soll die erste Wahl initiieren, die Satzungen treten am Tag nach der Bekanntmachung im Amtsblatt in Kraft, den Wahlzeitraum gibt der Oberbürgermeister bzw. die Oberbürgermeisterin öffentlich bekannt. Weder 01.01.2027 noch der 28.09.2026 darf als Wahltermin genannt werden.",
+   "holdout": true
+  },
+  {
+   "id": "4705-10.1-2",
+   "decision_id": 22018,
+   "question": "Und ist das am Ende durchgekommen?",
+   "kind": "what",
+   "history": [
+    {
+     "question": "Wollte jemand, dass man länger als bis 18 mitmachen kann?",
+     "answer": "Ja, Bündnis 90/Die Grünen und FDP beantragten mit einem Änderungsantrag, die Altersgrenze von 18 auf 21 Jahre anzuheben. Der Jugendhilfeausschuss stimmte dem am 16.09.2026 zu."
+    }
+   ],
+   "facts": [
+    {
+     "fact": "Nein: Grüne und FDP haben ihren Änderungsantrag im Rat zurückgezogen.",
+     "quote": "Die Fraktion Bündnis 90/Die Grünen und die FDP-Fraktion ziehen ihren Änderungsantrag zurück.",
+     "document_id": 0
+    },
+    {
+     "fact": "Die Satzung wurde in der vorliegenden Fassung beschlossen; es bleibt bei 12 Jahren bis unter 18.",
+     "quote": "Wahlberechtigt sind Personen, die am Wahltag das 12. Lebensjahr, und noch nicht das 18. Lebensjahr vollendet haben",
+     "document_id": 314712
+    }
+   ],
+   "note": "Die Zustimmung des Jugendhilfeausschusses zu 21 Jahren ist nicht der Beschluss des Rats.",
+   "holdout": true
+  },
+  {
+   "id": "4705-10.1-3",
+   "decision_id": 22018,
+   "question": "Wie ist die Abstimmung im Rat ausgegangen, und kommt jetzt eine neue Stelle dafür?",
+   "kind": "what",
+   "facts": [
+    {
+     "fact": "Der Rat hat einstimmig beschlossen.",
+     "quote": "- einstimmig -",
+     "document_id": 0
+    },
+    {
+     "fact": "Zum 01.01.2027 wird eine zusätzliche Stelle (S11b) geschaffen.",
+     "quote": "wird zum 01.01.2027 eine zusätzliche Stelle (S11b) geschaffen.",
+     "document_id": 0
+    }
+   ],
+   "holdout": true
+  },
+  {
+   "id": "4676-8.2-1",
+   "ksinr": 4676,
+   "item_number": "Ö 8.2",
+   "question": "wie viele kitas haben da eigentlich mitgemacht?",
+   "kind": "not_in_documents",
+   "facts": [],
+   "note": "Die Zahl der teilnehmenden Kitas bzw. Einrichtungen steht nicht in den Unterlagen (der Evaluationsbogen fragt sie ab, der Bericht nennt sie nicht). Belegt ist nur: 12 von 21 Trägern haben geantwortet (rd. 60 %). Träger sind nicht Kitas. Auch die rd. 3.300 bzw. 5.000 Essen sind keine Einrichtungszahl.",
+   "holdout": false
+  },
+  {
+   "id": "4676-8.2-2",
+   "ksinr": 4676,
+   "item_number": "Ö 8.2",
+   "question": "wie viele fanden das konzept denn noch aktuell?",
+   "kind": "table_row",
+   "facts": [
+    {
+     "fact": "Beim Kriterium Aktualität: 2 Träger 'Gut', 6 'Teilweise', 2 'Nicht ausreichend', 1 'Nicht beurteilbar'; also nur 2 Träger bewerten die Aktualität als gut.",
+     "quote": "Aktualität 2 6 2 1 Praxisnähe 2 7 2 0",
+     "document_id": 317019
+    }
+   ],
+   "note": "Kernantwort: 2 Träger bewerten die Aktualität als gut. Auch richtig: 2 gut und weitere 6 teilweise. Falsch wäre, 8 ohne diese Unterscheidung als 'aktuell' zu zählen. Nachbarzeilen (Praxisnähe 2/7/2/0, Übersichtlichkeit 9/1/1/0) nicht verwechseln. Gezählt sind Träger, nicht Kitas.",
+   "holdout": false
+  },
+  {
+   "id": "4676-8.2-3",
+   "ksinr": 4676,
+   "item_number": "Ö 8.2",
+   "question": "und ab wann?",
+   "kind": "when",
+   "history": [
+    {
+     "question": "Soll das Verpflegungskonzept für die Kitas überarbeitet werden?",
+     "answer": "Ja. Laut Bericht ist eine Überarbeitung des Rahmenkonzepts notwendig, aus den Ergebnissen sollen konkrete Handlungsanweisungen herausgearbeitet werden."
+    }
+   ],
+   "facts": [
+    {
+     "fact": "Die Überarbeitung soll im Jahr 2027 angegangen werden (ein genauerer Termin ist nicht genannt).",
+     "quote": "Die Thematik der Überarbeitung des Rahmenkonzeptes wurde in der AG nach § 78 SGB VIII (AGII) thematisiert und soll in Jahr 2027 angegangen werden.",
+     "document_id": 317019
+    }
+   ],
+   "note": "2027 ist der Beginn der Arbeit, nicht der Termin, zu dem ein neues Konzept gilt.",
+   "holdout": false
+  },
+  {
+   "id": "4620-8-1",
+   "ksinr": 4620,
+   "item_number": "Ö 8",
+   "question": "Was kostet die Stadt die Digitalisierung nächstes Jahr?",
+   "kind": "not_in_documents",
+   "facts": [],
+   "note": "Ein Betrag für 2027 (oder überhaupt Kosten der Umsetzung) steht nicht in den Unterlagen. Belegt ist nur: Die Vorlage nennt unter Finanzen 'Keine'; die Umsetzung erfordert zunächst zusätzliche personelle und finanzielle Ressourcen; Einsparungen werden erst mittel- bis langfristig erwartet; Hardwarekosten sind massiv gestiegen. 'Keine' darf nicht als 'kostet nichts' ausgegeben werden.",
+   "holdout": false
+  },
+  {
+   "id": "4620-8-2",
+   "ksinr": 4620,
+   "item_number": "Ö 8",
+   "question": "Und im Jahr davor?",
+   "kind": "number",
+   "history": [
+    {
+     "question": "Wie oft waren die ehrenamtlichen IT-Lotsen 2026 bei Leuten zuhause?",
+     "answer": "Bis Oktober 2026 gab es 283 Einsätze bei Hausbesuchen, geleistet von 17 Ehrenamtlichen."
+    }
+   ],
+   "facts": [
+    {
+     "fact": "2025 waren es 236 Einsätze.",
+     "quote": "✓ 17 Ehrenamtliche in 283 Einsätzen bei Hausbesuchen bis Oktober 2026 (Steigerung zu 236 in 2025)",
+     "document_id": 316180
+    }
+   ],
+   "note": "Die 236 beziehen sich auf Einsätze, nicht auf Ehrenamtliche.",
+   "holdout": false
+  },
+  {
+   "id": "4620-8-3",
+   "ksinr": 4620,
+   "item_number": "Ö 8",
+   "question": "warum wurde das mit dem einkaufskatalog abgeblasen?",
+   "kind": "why",
+   "facts": [
+    {
+     "fact": "Geeignete Tools mit ausgeprägter Nachhaltigkeits-Orientierung sind nicht realistisch finanzierbar, deshalb wird das digitale Einkaufsportal nicht weiterverfolgt.",
+     "quote": "Da geeignete Tools mit ausgeprägter Nachhaltigkeits-Orientierung nicht realistisch finanzierbar sind, wird der Ansatz eines digitalen Einkaufsportals nicht weiterverfolgt.",
+     "document_id": 316180
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4715-15.1-1",
+   "ksinr": 4715,
+   "item_number": "Ö 15.1",
+   "question": "Wie weit war das Vinylchlorid denn über dem Grenzwert?",
+   "kind": "not_in_documents",
+   "facts": [],
+   "note": "Weder Messwert noch Höhe der Überschreitung oder Prüfwert werden genannt. Belegt ist nur: 'geringfügige' Überschreitung, ausschließlich an einer von fünf Messstellen (GWM MD-2), in den benachbarten nicht nachweisbar; 5. Monitoring November 2026. Die PAK-Überschreitungen im Bachwasser sind etwas anderes.",
+   "holdout": true
+  },
+  {
+   "id": "4715-15.1-2",
+   "ksinr": 4715,
+   "item_number": "Ö 15.1",
+   "question": "wieso hat man die alten betankungsanlagen noch nicht alle überprüft",
+   "kind": "why",
+   "facts": [
+    {
+     "fact": "Die Anlagen 478 und 479 können erst überprüft werden, wenn die dort stehende PV-Anlage wieder abgebaut wird.",
+     "quote": "die Anlagen 478 und 479 können erst überprüft werden, wenn die PV-Anlage dort wieder abgebaut wird; bei Aufbau der PV-Anlage ergaben sich keine Hinweise darauf, dass diese noch im Boden liegen.",
+     "document_id": 316853
+    }
+   ],
+   "note": "Gut ist der Zusatz, dass es beim Aufbau der PV-Anlage keine Hinweise gab, dass die Anlagen noch im Boden liegen. Die Reste der Anlage 470 sind bereits entfernt.",
+   "holdout": true
+  },
+  {
+   "id": "4708-6.6-1",
+   "decision_id": 22110,
+   "question": "War das knapp?",
+   "kind": "what",
+   "history": [
+    {
+     "question": "Hat der Rat den Jahresabschluss 2025 beschlossen?",
+     "answer": "Ja, der Rat hat den Jahresabschluss 2025 der Kernverwaltung beschlossen und einen Jahresfehlbetrag von 24.822.337,17 Euro festgestellt."
+    }
+   ],
+   "facts": [
+    {
+     "fact": "Nein, der Beschluss fiel einstimmig.",
+     "quote": "'raw_result': '- einstimmig -'",
+     "document_id": 0
+    }
+   ],
+   "note": "Kritik einzelner Ratsmitglieder in der Debatte ändert nichts an der Einstimmigkeit.",
+   "holdout": false
+  },
+  {
+   "id": "4708-6.6-2",
+   "decision_id": 22110,
+   "question": "Und was passiert jetzt mit dem Minus, muss das abgestottert werden?",
+   "kind": "what",
+   "facts": [
+    {
+     "fact": "Das ordentliche Ergebnis (-28.549.511,08 Euro) wird in der Bilanz gesondert ausgewiesen.",
+     "quote": "Das ordentliche Ergebnis der Kernverwaltung in Höhe von -28.549.511,08 Euro wird in der Bilanz gesondert ausgewiesen.",
+     "document_id": 0
+    },
+    {
+     "fact": "Der Fehlbetrag des ordentlichen Ergebnisses soll in bis zu 30 Jahren (ab 01.01.2026) aus Überschüssen künftiger Jahresabschlüsse gedeckt werden.",
+     "quote": "soll nach § 182 Absatz 4 Satz 2 NKomVG in einem Zeitraum von bis zu 30 Jahren (Fristbeginn 01.01.2026) aus Überschüssen zukünftiger Jahresabschlüsse gedeckt werden.",
+     "document_id": 313876
+    }
+   ],
+   "note": "Keine festen Jahresraten nennen. Die 30-Jahres-Frist gilt für den ordentlichen Fehlbetrag (28,5 Mio. Euro), nicht für den Jahresfehlbetrag von 24,8 Mio. Euro; sie steht in der Begründung der Vorlage, nicht im Beschlusstext. Der außerordentliche Überschuss (3.727.173,91 Euro) geht in die Rücklage.",
+   "holdout": false
+  },
+  {
+   "id": "4708-6.6-3",
+   "decision_id": 22110,
+   "question": "Wie viel Schulden sind das pro Einwohner?",
+   "kind": "table_row",
+   "facts": [
+    {
+     "fact": "Verschuldung 2025 je Einwohner: 1.029,08 Euro ohne Rückstellungen (2024: 1.226,28 Euro), 3.087,62 Euro mit Rückstellungen.",
+     "quote": "(ohne Rückstellungen)  491,22  567,12 533,35 1.226,28 1.029,08",
+     "document_id": 313879
+    }
+   ],
+   "holdout": false
+  },
+  {
+   "id": "4708-6.6-4",
+   "decision_id": 22110,
+   "question": "wie hoch waren die investitionskredite ende 2025 und wie viel im jahr davor",
+   "kind": "table_row",
+   "facts": [
+    {
+     "fact": "Verbindlichkeiten aus Krediten für Investitionen: 40.803.779,34 Euro zum Jahresabschluss 2025, 43.690.971,71 Euro 2024.",
+     "quote": "2.1.2 Verbindlichkeiten aus Krediten für Investitionen 2) 43.690.971,71 40.803.779,34",
+     "document_id": 313878
+    }
+   ],
+   "note": "Spalten: zuerst 2024, dann 2025. Nicht mit den Schulden insgesamt (207,1 / 172,0 Mio. Euro) oder den Ausleihungen in der Nachbarspalte verwechseln.",
    "holdout": false
   }
  ]

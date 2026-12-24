@@ -117,6 +117,13 @@ RULE_ATTACHMENTS = (
     "Satzungen, Zahlen und Begründungen aus Gutachten: `search_attachments`, mit dem Jahr der "
     "jüngsten Fassung oder des jüngsten Entwurfs — bei Geld zusätzlich zu `budget_search`.\n")
 
+#: Asked about an agenda item, after :data:`RULE`: "for debts always look into
+#: the budget" replaced the 40.8 million of the annual accounts on the page by
+#: 337 million of the whole city (24.12.2026).
+RULE_OWN = """
+7. Die FRAGE kommt von der Seite eines Tagesordnungspunkts, seine Unterlagen stehen oben ([A1] …). Steht die gefragte Angabe dort, ist sie die Antwort: Antworte sofort und ohne Werkzeug, auch bei Geld, Schulden und Listen. Nachgeschlagenes füllt nur Lücken. Eine Zahl, die mehr oder etwas anderes umfasst als gefragt, ersetzt die Zahl aus den Unterlagen nie.
+"""
+
 #: An answer that opens with a gap. Missing minutes are a fact, not a gap.
 _MISS = re.compile(
     r"\b(?:nicht|nichts|keine?[nrs]?\b[^.\n]{0,80}) gefunden\b"
@@ -822,12 +829,13 @@ class Record:
 
 def lookup(store: Any, question: str, decisions: list[dict], speeches: list[dict] | None,
            press: list[dict] | None, attachments: list[dict] | None,
-           templates: list[dict] | None, record: Record,
+           templates: list[dict] | None, record: Record, own_documents: bool = False,
            ) -> Callable[..., Iterator[str | Step | Found | Discard]]:
     """The stand-in for the model call of ``qa.answer_stream``.
 
     ``decisions`` … ``templates`` are what already stands in the prompt; the
-    two last ones carry their marker number ``nr``."""
+    two last ones carry their marker number ``nr``. ``own_documents``: the
+    documents of the item asked about stand at the top."""
     def stream(messages: list[dict], extra: dict, model: str, max_tokens: int,
                ) -> Iterator[str | Step | Found | Discard]:
         from council import qa
@@ -842,7 +850,8 @@ def lookup(store: Any, question: str, decisions: list[dict], speeches: list[dict
         names = {w["function"]["name"] for w in offered}
         history: list[dict] = [*messages[:-1], {
             "role": "user", "content": messages[-1]["content"] + RULE.format(
-                max_calls=MAX_CALLS, attachments=RULE_ATTACHMENTS if passages else "")}]
+                max_calls=MAX_CALLS, attachments=RULE_ATTACHMENTS if passages else "")
+            + (RULE_OWN if own_documents else "")}]
         done: set[str] = set()
         forced = False
         started = time.monotonic()

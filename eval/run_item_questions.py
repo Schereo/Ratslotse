@@ -48,7 +48,11 @@ GAP = re.compile(r"\b(?:nichts|keine?[nrs]?\b[^.\n]{0,80}) gefunden\b|\bgeht\b[^
 
 
 def ask(basis: str, token: str, case: dict) -> dict:
-    body: dict = {"question": case["question"], "history": []}
+    # A follow-up carries the round before it, the way the page sends it.
+    earlier = case.get("history") or []
+    body: dict = {"question": case["question"], "history": earlier}
+    if earlier:
+        body["previous_answer"] = earlier[-1]["answer"]
     # A case with `decision_id` asks from the page of that decision, one with
     # neither from the open question page.
     if case.get("decision_id"):
