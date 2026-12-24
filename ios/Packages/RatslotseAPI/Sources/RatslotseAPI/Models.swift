@@ -2331,17 +2331,29 @@ public struct AskRequest: Codable, Sendable {
     /// the server may let the model write one (flag `antwort-tabellen`).
     /// Shipped versions never send it and keep getting prose.
     public let tables: Bool
+    /// The page the question is asked on (`AskPanel`); nil on the question page.
+    public let screen: AskScreen?
+    /// The last answer in full — „Erklär das einfacher“ rewrites exactly this one.
+    public let previousAnswer: String?
+    /// Tapped, not typed.
+    public let fromSuggestion: Bool
 
     enum CodingKeys: String, CodingKey {
-        case question, history, tables
+        case question, history, tables, screen
         case conversationID = "conversation_id"
+        case previousAnswer = "previous_answer"
+        case fromSuggestion = "from_suggestion"
     }
 
-    public init(question: String, history: [AskRound] = [], conversationID: Int? = nil, tables: Bool = true) {
+    public init(question: String, history: [AskRound] = [], conversationID: Int? = nil, tables: Bool = true,
+                screen: AskScreen? = nil, previousAnswer: String? = nil, fromSuggestion: Bool = false) {
         self.question = question
         self.history = history
         self.conversationID = conversationID
         self.tables = tables
+        self.screen = screen
+        self.previousAnswer = previousAnswer
+        self.fromSuggestion = fromSuggestion
     }
 
     public init(from decoder: Decoder) throws {
@@ -2350,6 +2362,9 @@ public struct AskRequest: Codable, Sendable {
         history = try values.decodeIfPresent([AskRound].self, forKey: .history) ?? []
         conversationID = try values.decodeIfPresent(Int.self, forKey: .conversationID)
         tables = try values.decodeIfPresent(Bool.self, forKey: .tables) ?? false
+        screen = try values.decodeIfPresent(AskScreen.self, forKey: .screen)
+        previousAnswer = try values.decodeIfPresent(String.self, forKey: .previousAnswer)
+        fromSuggestion = try values.decodeIfPresent(Bool.self, forKey: .fromSuggestion) ?? false
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -2362,6 +2377,52 @@ public struct AskRequest: Codable, Sendable {
         // `encodeIfPresent` würde nil unterschlagen und damit das Speichern
         // des allerersten Turns unbemerkt deaktivieren.
         try values.encode(conversationID, forKey: .conversationID)
+        // Only what is set: the question page sends the same body as before.
+        try values.encodeIfPresent(screen, forKey: .screen)
+        try values.encodeIfPresent(previousAnswer, forKey: .previousAnswer)
+        if fromSuggestion { try values.encode(true, forKey: .fromSuggestion) }
+    }
+}
+
+/// The page a question is asked on, for `AskRequest`. The server looks the
+/// item or decision up itself; only identifiers travel, never page text.
+public struct AskScreen: Codable, Sendable, Equatable {
+    public let route: String
+    /// `page` keeps the conversation out of Lotti's window.
+    public let surface: String
+    public let refs: ExplainRefs
+
+    public init(route: String, refs: ExplainRefs, surface: String = "page") {
+        self.route = route
+        self.refs = refs
+        self.surface = surface
+    }
+
+    public static func agendaItem(ksinr: Int, itemNumber: String) -> AskScreen {
+        AskScreen(route: "/council/punkt", refs: ExplainRefs(ksinr: ksinr, itemNumber: itemNumber))
+    }
+
+    public static func decision(id: Int) -> AskScreen {
+        AskScreen(route: "/council/decision", refs: ExplainRefs(decisionID: id))
+    }
+}
+
+/// Questions that fit one agenda item or decision
+/// (`GET /api/council/page-questions`). Empty while there are none.
+public struct PageQuestions: Decodable, Sendable, Equatable {
+    /// The first question stays the same on every page, as on the web
+    /// (`lib/vorschlagsfragen.ts`).
+    public static let first = "Worum geht es dabei in einfachen Worten?"
+
+    public let questions: [String]
+
+    public init(questions: [String]) { self.questions = questions }
+
+    /// The fixed first question, then the fitting ones — or the page's own
+    /// questions while the server has none.
+    public static func mixed(_ fitting: [String], fallback: [String], max: Int = 4) -> [String] {
+        let rest = (fitting.isEmpty ? fallback : fitting).filter { $0 != first }
+        return Array(([first] + rest).prefix(max))
     }
 }
 

@@ -29,13 +29,13 @@ private struct ResearchSnapshot: Codable, Sendable {
     let sources: JSONValue?
 }
 
-private struct ResearchFacet: Identifiable {
+struct ResearchFacet: Identifiable {
     let id = UUID()
     let name: String
     var hits: Int?
 }
 
-private struct ResearchState {
+struct ResearchState {
     var jobID: String?
     var status = "laeuft"
     var phase = "zerlegen"
@@ -44,7 +44,7 @@ private struct ResearchState {
     var partialPossible = false
 }
 
-private struct QuestionTurn: Identifiable {
+struct QuestionTurn: Identifiable {
     let id = UUID()
     let question: String
     var answer = ""
@@ -83,6 +83,56 @@ private struct QuestionTurn: Identifiable {
     }
 }
 
+extension QuestionTurn {
+    /// One frame of the answer stream (`POST /api/council/ask`) — the same on
+    /// the question page and at an agenda item (`AskPanel`). An `error` frame
+    /// throws; what concerns the whole conversation the caller handles.
+    mutating func apply(_ event: SSEEvent) throws {
+        switch event.type {
+        case "step":
+            status = Self.progressText(event.step)
+            trail = SearchTrail.advanced(trail, by: event)
+        case "sources":
+            evidence = event.fields
+            sources = event.fields["sources"]?.array?.compactMap {
+                try? $0.decoded(DecisionSummary.self)
+            } ?? []
+            status = "Antwort formulieren …"
+        case "token":
+            status = nil
+            answer += event.text ?? ""
+        case "replace":
+            status = nil
+            answer = event.text ?? answer
+        case "suggestions": suggestions = event.suggestions
+        case "abbruch":
+            status = "Die Verbindung brach ab. Die bisherige Antwort bleibt sichtbar."
+        case "error":
+            throw APIError(statusCode: 0, message: event.text ?? "Die Antwort ist abgebrochen.", retryAfter: nil)
+        case "done":
+            status = nil
+            answerID = event.answerID
+            // Known only once the answer stands: the reading aids of its
+            // tables (`report_table.analyse_answer`), the Eckdaten, the course
+            // of the matter and which block stays open.
+            // `lead_block: null` is an answer too (none fits).
+            for key in ["table_analysis", "key_facts", "timeline", "lead_block"] {
+                if let value = event.fields[key] { evidence[key] = value }
+            }
+        default: break
+        }
+    }
+
+    static func progressText(_ step: String?) -> String {
+        switch step {
+        case "expand": "Frage einordnen …"
+        case "retrieve": "Protokolle querlesen …"
+        case "rerank": "Die besten Belege auswählen …"
+        default: "Im Rat nachsehen …"
+        }
+    }
+}
+
 struct QuestionPerson: Decodable, Sendable, Hashable {
     let slug: String
     let name: String?
@@ -93,7 +143,7 @@ struct QuestionPerson: Decodable, Sendable, Hashable {
     let aktiv: Bool
 }
 
-private struct QuestionPeopleEnvelope: Decodable, Sendable {
+struct QuestionPeopleEnvelope: Decodable, Sendable {
     let people: [QuestionPerson]
 }
 
@@ -704,42 +754,10 @@ struct QuestionsView: View {
                 )
                 for try await event in model.sse.events(for: request) {
                     guard !Task.isCancelled, turns.indices.contains(index) else { break }
-                    switch event.type {
-                    case "step":
-                        turns[index].status = progressText(event.step)
-                        turns[index].trail = SearchTrail.advanced(turns[index].trail, by: event)
-                    case "sources":
-                        turns[index].evidence = event.fields
-                        turns[index].sources = event.fields["sources"]?.array?.compactMap {
-                            try? $0.decoded(DecisionSummary.self)
-                        } ?? []
-                        turns[index].status = "Antwort formulieren …"
-                    case "token":
-                        turns[index].status = nil
-                        turns[index].answer += event.text ?? ""
-                    case "replace":
-                        turns[index].status = nil
-                        turns[index].answer = event.text ?? turns[index].answer
-                    case "suggestions": turns[index].suggestions = event.suggestions
-                    case "abbruch":
-                        turns[index].status = "Die Verbindung brach ab. Die bisherige Antwort bleibt sichtbar."
-                        input = question
-                    case "error": throw APIError(statusCode: 0, message: event.text ?? "Die Antwort ist abgebrochen.", retryAfter: nil)
-                    case "done":
-                        turns[index].status = nil
-                        turns[index].answerID = event.answerID
-                        // Known only once the answer stands: the reading aids
-                        // of its tables (`report_table.analyse_answer`), the
-                        // Eckdaten, the course of the matter and which block
-                        // stays open.
-                        // `lead_block: null` is an answer too (none fits).
-                        for key in ["table_analysis", "key_facts", "timeline", "lead_block"] {
-                            if let value = event.fields[key] { turns[index].evidence[key] = value }
-                        }
-                        if let conversationID = event.conversationID {
-                            model.setActiveConversationID(conversationID)
-                        }
-                    default: break
+                    try turns[index].apply(event)
+                    if event.type == "abbruch" { input = question }
+                    if event.type == "done", let conversationID = event.conversationID {
+                        model.setActiveConversationID(conversationID)
                     }
                 }
             } catch is CancellationError {
@@ -1026,15 +1044,6 @@ struct QuestionsView: View {
               let running = turns.last(where: { $0.research?.status == "laeuft" })
         else { return }
         reconnectResearch(running.id)
-    }
-
-    private func progressText(_ step: String?) -> String {
-        switch step {
-        case "expand": "Frage einordnen …"
-        case "retrieve": "Protokolle querlesen …"
-        case "rerank": "Die besten Belege auswählen …"
-        default: "Im Rat nachsehen …"
-        }
     }
 
 #if DEBUG
@@ -1477,7 +1486,7 @@ private struct JumpToEndButton: View {
 /// ab, endet die Aufgabe sauber — der Stream-Fehler danach erklärt sich dann
 /// über `interruptedInBackground`.
 @MainActor
-private final class BackgroundGrace {
+final class BackgroundGrace {
     private var identifier: UIBackgroundTaskIdentifier = .invalid
 
     init(name: String) {
@@ -1773,7 +1782,7 @@ private struct ResearchStoppedCard: View {
     }
 }
 
-private struct QuestionTurnView: View {
+struct QuestionTurnView: View {
     let turn: QuestionTurn
     let model: AppModel
     let people: [QuestionPerson]
@@ -1784,6 +1793,9 @@ private struct QuestionTurnView: View {
     let reconnectResearch: (UUID) -> Void
     let showsEvidenceInline: Bool
     let isLatest: Bool
+    /// On the page of an item or a decision (`AskPanel`): under the answer
+    /// only its evidence — decision, amount and course stand on the page.
+    let onPage: Bool
     @State private var parties: PartyOpinionsLoader
     /// The answer text is still growing (`StreamingAnswer`). Until it stands,
     /// what belongs under it waits — as on the web, otherwise the rest of the
@@ -1794,7 +1806,8 @@ private struct QuestionTurnView: View {
         turn: QuestionTurn, model: AppModel, people: [QuestionPerson],
         ask: @escaping (String) -> Void, editQuestion: @escaping (String) -> Void,
         stopResearch: @escaping (UUID) -> Void, requestPartialResearch: @escaping (UUID) -> Void,
-        reconnectResearch: @escaping (UUID) -> Void, showsEvidenceInline: Bool, isLatest: Bool
+        reconnectResearch: @escaping (UUID) -> Void, showsEvidenceInline: Bool, isLatest: Bool,
+        onPage: Bool = false
     ) {
         self.turn = turn
         self.model = model
@@ -1806,6 +1819,7 @@ private struct QuestionTurnView: View {
         self.reconnectResearch = reconnectResearch
         self.showsEvidenceInline = showsEvidenceInline
         self.isLatest = isLatest
+        self.onPage = onPage
         _parties = State(initialValue: PartyOpinionsLoader(known: PartyOpinion.list(turn.evidence["parties"])))
     }
 
@@ -1915,19 +1929,22 @@ private struct QuestionTurnView: View {
             if !holding {
                 let content = AnswerBlockContent(answer: turn.answer, sources: turn.sources, fields: turn.evidence)
                 ThinEvidenceNotice(fields: turn.evidence)
-                QuestionPartyInsight(turn: turn)
+                if !onPage { QuestionPartyInsight(turn: turn) }
                 AnswerBlocks(
                     content: content,
                     model: model,
                     parties: parties,
-                    partyRequest: content.insights.contains(.parties) && !turn.answer.isEmpty
+                    partyRequest: !onPage && content.insights.contains(.parties) && !turn.answer.isEmpty
                         ? PartyOpinionsRequest(question: turn.question, answerID: turn.answerID, index: content.index, sources: turn.sources)
                         : nil,
-                    scope: .answer(withSources: true, withEvidence: showsEvidence),
+                    scope: onPage ? .page : .answer(withSources: true, withEvidence: showsEvidence),
                     isLive: turn.isLive,
-                    counts: isLatest
+                    counts: isLatest && !onPage
                 )
-                if !turn.suggestions.isEmpty {
+                if onPage, !turn.suggestions.isEmpty {
+                    QuestionLines(questions: turn.suggestions, ask: ask)
+                        .ratsStaggered(2, enabled: turn.isLive)
+                } else if !turn.suggestions.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             ForEach(turn.suggestions, id: \.self) { suggestion in

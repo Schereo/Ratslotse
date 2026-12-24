@@ -1480,6 +1480,10 @@ struct DecisionDetailView: View {
     @State private var previewAttachment: CouncilAttachment?
 
     var body: some View {
+        ScrollViewReader { proxy in page(proxy) }
+    }
+
+    private func page(_ proxy: ScrollViewProxy) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 if let detail {
@@ -1498,6 +1502,23 @@ struct DecisionDetailView: View {
                     if let participation = detail.participation,
                        let roh = participation.url, let url = URL(string: roh) {
                         DecisionParticipationBanner(participation: participation, url: url)
+                    }
+
+                    if model.feature("beschluss-chat") {
+                        AskPanel(
+                            model: model,
+                            about: "zu diesem Beschluss",
+                            placeholder: "Deine Frage zu diesem Beschluss …",
+                            screen: .decision(id: decisionID),
+                            fallbackQuestions: [
+                                PageQuestions.first,
+                                decision.amountEUR != nil ? "Was kostet das?" : nil,
+                                decision.vote != nil ? "Wer hat wie abgestimmt?" : nil,
+                                detail.template != nil ? "Wie hat die Verwaltung das begründet?" : nil,
+                            ].compactMap { $0 },
+                            maxSuggestions: 3,
+                            scroll: { id in withAnimation(RatsMotion.travel) { proxy.scrollTo(id, anchor: .top) } }
+                        )
                     }
 
                     DecisionDetailPrimaryLayout(detail: detail) { previewAttachment = $0 }

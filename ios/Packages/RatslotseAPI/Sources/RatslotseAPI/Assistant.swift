@@ -21,21 +21,27 @@ public struct ExplainRefs: Codable, Sendable, Equatable {
     public var placeID: String?
     public var year: Int?
     public var area: String?
+    /// An agenda item of the session `ksinr` („Ö 6.1“) — without it the
+    /// server could not tell which of forty items the page shows.
+    public var itemNumber: String?
 
     enum CodingKeys: String, CodingKey {
         case decisionID = "decision_id"
         case ksinr, slug, year, area
         case placeID = "place_id"
+        case itemNumber = "item_number"
     }
 
     public init(decisionID: Int? = nil, ksinr: Int? = nil, slug: String? = nil,
-                placeID: String? = nil, year: Int? = nil, area: String? = nil) {
+                placeID: String? = nil, year: Int? = nil, area: String? = nil,
+                itemNumber: String? = nil) {
         self.decisionID = decisionID
         self.ksinr = ksinr
         self.slug = slug
         self.placeID = placeID
         self.year = year
         self.area = area
+        self.itemNumber = itemNumber
     }
 
     /// Nur die gesetzten Felder gehen über die Leitung: Das Backend prüft
@@ -49,11 +55,12 @@ public struct ExplainRefs: Codable, Sendable, Equatable {
         try values.encodeIfPresent(placeID, forKey: .placeID)
         try values.encodeIfPresent(year, forKey: .year)
         try values.encodeIfPresent(area, forKey: .area)
+        try values.encodeIfPresent(itemNumber, forKey: .itemNumber)
     }
 
     public var isEmpty: Bool {
         decisionID == nil && ksinr == nil && slug == nil
-            && placeID == nil && year == nil && area == nil
+            && placeID == nil && year == nil && area == nil && itemNumber == nil
     }
 }
 
