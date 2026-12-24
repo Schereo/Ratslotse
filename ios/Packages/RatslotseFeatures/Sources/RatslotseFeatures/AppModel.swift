@@ -50,7 +50,7 @@ public enum AppAppearance: String, CaseIterable, Sendable, Identifiable {
 enum CouncilSection: String, CaseIterable, Identifiable, Sendable {
     case decisions = "Beschlüsse"
     case sessions = "Sitzungen"
-    case map = "Stadtkarte"
+    case map = "Mein Viertel"
 
     var id: String { rawValue }
 }
@@ -718,7 +718,7 @@ public final class AppModel {
             switch councilSection {
             case .decisions: return "Beschlüsse"
             case .sessions: return "Sitzungen"
-            case .map: return "Stadtkarte"
+            case .map: return "Mein Viertel"
             }
         }
     }

@@ -402,6 +402,7 @@ private struct NativeFeedbackView: View {
                     .frame(maxWidth: 680, alignment: .leading)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 22)
+                    .frame(maxWidth: .infinity)
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .background(RatsColor.page)
@@ -801,6 +802,7 @@ struct CalendarSubscriptionSheet: View {
                 }
                 .frame(maxWidth: 700, alignment: .leading)
                 .padding(18)
+                .frame(maxWidth: .infinity)
             }
             .background(RatsColor.page)
             .navigationTitle("Kalender-Abo")
@@ -861,6 +863,7 @@ struct CommitteeSubscriptionsView: View {
             }
             .frame(maxWidth: 700, alignment: .leading)
             .padding(18)
+            .frame(maxWidth: .infinity)
         }
         .background(RatsColor.page)
         .navigationTitle("Ausschuss-Abos")

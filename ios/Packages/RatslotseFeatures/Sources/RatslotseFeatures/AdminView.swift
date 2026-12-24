@@ -57,6 +57,7 @@ struct AdminView: View {
                     }
                     .frame(maxWidth: 980, alignment: .leading)
                     .padding(20)
+                    .frame(maxWidth: .infinity)
                 }
                 .background(RatsColor.page)
             } else {

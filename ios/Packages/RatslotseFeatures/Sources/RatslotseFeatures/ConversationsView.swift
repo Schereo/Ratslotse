@@ -178,6 +178,7 @@ struct ConversationsView: View {
                     .frame(maxWidth: 720, alignment: .leading)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 22)
+                    .frame(maxWidth: .infinity)
                 }
                 .background(RatsColor.page)
             }
