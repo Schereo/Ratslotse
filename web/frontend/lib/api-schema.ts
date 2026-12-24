@@ -12229,6 +12229,8 @@ export interface components {
             item_number: string;
             /** Kvonr */
             kvonr: number | null;
+            /** Report Text */
+            report_text?: string;
             /** Social Text */
             social_text: string | null;
             /** Summary */
@@ -12957,6 +12959,8 @@ export interface components {
                 item_number: string;
                 /** Kvonr */
                 kvonr: number | null;
+                /** Report Text */
+                report_text?: string;
                 /** Social Text */
                 social_text: string | null;
                 /** Summary */
@@ -27448,6 +27452,8 @@ export interface components {
                 type_label: string | null;
             } | null;
             program_stances?: components["schemas"]["ItemProgramStances"];
+            /** Report */
+            report?: components["schemas"]["SessionReportPart"][];
             /** Session Date */
             session_date: string;
             /** Session Time */
@@ -42823,4 +42829,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 3a93f2926c3c304e83597832a25f2a938e8de2622ee8fa224ccb938c629af294
+// vertrag-sha256: 1d9e36f3d73acaa1d2e86ab8740db86fe027d46b3bf1f430be48608532315fe8

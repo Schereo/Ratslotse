@@ -12,7 +12,7 @@ import { HeuteWidget, type WidgetSize } from "@/components/heute-widget";
 import { Aufklapp } from "@/components/aufklapp";
 import { KiStern } from "@/components/ki-stern";
 import { VideoResultChip } from "@/components/video-result";
-import { parteiDot } from "@/components/qa-bausteine";
+import { ParteiText } from "@/components/partei-text";
 
 type Bericht = Extract<ApiAntwort<"/council/session-report">, { found: true }>;
 type Eintrag = Bericht["chosen"][number];
@@ -125,23 +125,8 @@ function Zeile({ ksinr, e }: { ksinr: number; e: Eintrag }) {
       </p>
       {e.result && <VideoResultChip r={e.result} layout="block" />}
       <p className="mt-1.5 text-hinweis text-foreground/85">
-        {e.parts.map((t, i) => (t.party ? <Partei key={i} name={t.text} /> : t.text))}
+        <ParteiText parts={e.parts} />
       </p>
     </li>
-  );
-}
-
-/** Ein Parteiname im Text mit seinem Punkt davor — Farbe nur als Punkt, der
- *  Name bleibt Text (DESIGNSPRACHE.md, „Parteifarben“). Dunkel bekommt der
- *  Punkt einen hellen Rand: Das Schwarz der CDU und das Violett von Volt
- *  gingen auf der dunklen Karte sonst unter. */
-function Partei({ name }: { name: string }) {
-  const { bg, ring } = parteiDot(name);
-  return (
-    <span className="whitespace-nowrap">
-      <span aria-hidden className="mr-1 inline-block h-2 w-2 rounded-full align-[0.05em] dark:outline dark:outline-1 dark:outline-white/40"
-        style={{ background: bg, boxShadow: ring ? "inset 0 0 0 1px rgba(0,0,0,0.15)" : undefined }} />
-      {name}
-    </span>
   );
 }

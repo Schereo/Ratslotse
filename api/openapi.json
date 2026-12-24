@@ -8313,6 +8313,10 @@
               "null"
             ]
           },
+          "report_text": {
+            "title": "Report Text",
+            "type": "string"
+          },
           "social_text": {
             "title": "Social Text",
             "type": [
@@ -9908,6 +9912,10 @@
                   "integer",
                   "null"
                 ]
+              },
+              "report_text": {
+                "title": "Report Text",
+                "type": "string"
               },
               "social_text": {
                 "title": "Social Text",
@@ -46449,6 +46457,13 @@
           },
           "program_stances": {
             "$ref": "#/components/schemas/ItemProgramStances"
+          },
+          "report": {
+            "items": {
+              "$ref": "#/components/schemas/SessionReportPart"
+            },
+            "title": "Report",
+            "type": "array"
           },
           "session_date": {
             "title": "Session Date",

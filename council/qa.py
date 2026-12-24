@@ -7853,10 +7853,21 @@ def _item_state(item: dict) -> str:
             only_if_asked = (" Zahlen und Fristen der Vorlage sind damit nur der ursprüngliche Vorschlag: Nenne sie "
                              "so, und nenne dazu, was die Änderungsanträge in den Unterlagen wollen und was eine "
                              "Pressemitteilung nach der Sitzung berichtet." + only_if_asked)
+        # What the council passed can differ from the template in every figure.
+        report = " ".join(str(item.get("report_text") or "").split())[:600]
+        if report:
+            only_if_asked = (f" Unser geprüfter Bericht aus der Aufzeichnung sagt dazu: „{report}“ Weicht er von der "
+                             "Vorlage ab, gilt er: Nenne seine Zahlen als beschlossen und die der Vorlage "
+                             "nur als ursprünglichen Vorschlag. Weicht er nicht ab, lass den Vorschlag weg. Nennt "
+                             "er nur eine Änderung (etwa „um 5 Cent“), nenne die Änderung; einen neuen Endbetrag nur, "
+                             "wenn er in einer Quelle dasteht oder du ihn aus dem alten Betrag der Unterlagen "
+                             "ableitest und beide nennst. Sonst bleib bei der Änderung."
+                             + only_if_asked)
         return (f"STAND: Das Protokoll liegt noch nicht vor. Vorläufiges Ergebnis aus der Aufzeichnung der Sitzung: "
                 f"{word}{f' ({votes})' if votes else ''}. Es steht so auf der Seite. Fragt jemand, wie "
-                "entschieden wurde, nenne es und sag, dass es vorläufig ist; schreib nicht, es sei noch nicht "
-                "entschieden." + only_if_asked)
+                "entschieden wurde, nenne es und sag, dass das Ergebnis vorläufig ist. Vorläufig ist nur das "
+                "Ergebnis, nicht der Beschluss: „nach dem vorläufigen Ergebnis“, nie „vorläufig beschlossen“. "
+                "Schreib nicht, es sei noch nicht entschieden." + only_if_asked)
     if str(item.get("session_date") or "") >= date.today().isoformat():
         return ("STAND: noch nicht entschieden. Beschreib den Inhalt als Vorhaben („soll“), nicht als beschlossen."
                 + only_if_asked)

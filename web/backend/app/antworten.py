@@ -113,6 +113,10 @@ class AgendaItemRow(TypedDict):
     #: Der Kartentext aus ``agenda_item_social`` — kennt Vorlage UND Anlagen
     #: und ist deshalb der bessere der beiden Texte, wo es ihn gibt.
     social_text: str | None
+    #: What the evening report says about the item (``council/session_report.py``,
+    #: flag ``sitzungsbericht``) — only on ``/session/{ksinr}`` and only while the
+    #: session has no minutes. The two texts above know the template alone.
+    report_text: NotRequired[str]
     #: Abgeleitet (``council.dringlichkeit``), kein amtliches Feld. Es
     #: entscheidet hier und nicht im Frontend, damit Web und App denselben
     #: Punkt hervorheben.
@@ -4582,6 +4586,10 @@ class SessionItemDetail(TypedDict):
     #: The provisional result from the recording or the live transcript — only
     #: while the session has no minutes, and only where one was recognised.
     video_result: NotRequired[VideoResult]
+    #: What the evening report says about this item (``council/session_report.py``,
+    #: flag ``sitzungsbericht``) — as provisional as ``video_result``, and like
+    #: it only while the session has no minutes.
+    report: NotRequired[list[SessionReportPart]]
     #: Nur hinter dem Schalter ``punkt-argumente`` und nur, wenn es etwas zu zeigen gibt.
     arguments: NotRequired[ItemArguments]
     #: Nur hinter dem Schalter ``aenderungsantraege`` und nur mit Anträgen.

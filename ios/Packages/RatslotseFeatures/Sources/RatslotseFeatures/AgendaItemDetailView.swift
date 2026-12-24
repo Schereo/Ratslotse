@@ -100,12 +100,32 @@ struct AgendaItemDetailView: View {
             scroll: { id in withAnimation(RatsMotion.travel) { proxy.scrollTo(id, anchor: .top) } }
         )
 
+        // The short version below only knows the template; the council may have
+        // passed something else (21.12.2026: five cents instead of ten).
+        if let report = d.reportText {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 6) {
+                    Text(d.hasPreliminaryResult ? "So ist es ausgegangen" : "Aus der Sitzung")
+                        .font(RatsFont.body(16, weight: .semibold)).foregroundStyle(RatsColor.text)
+                    RatsIcon(.sparkles, size: 13).foregroundStyle(RatsColor.signal)
+                        .accessibilityLabel("Automatisch erstellt")
+                }
+                Text(report).font(RatsFont.body(16)).foregroundStyle(RatsColor.bodyText)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Automatisch aus der Live-Übertragung geschrieben. Verbindlich ist das Protokoll.")
+                    .font(RatsFont.body(12)).foregroundStyle(RatsColor.muted)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .ratsCard()
+        }
+
         // Der Kartentext kennt Vorlage und Anlagen, `summary` nur den Titel —
         // dieselbe Wahl wie im Web (Plan Vorlagen aufbereiten, Schritt 5).
         if let kurz = (d.item.socialText ?? d.item.summary), !kurz.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 6) {
-                    Text("Das Wichtigste in Kürze").font(RatsFont.body(16, weight: .semibold)).foregroundStyle(RatsColor.text)
+                    Text(d.reportText != nil && d.courseItem.type != "report" ? "Der Vorschlag in Kürze" : "Das Wichtigste in Kürze")
+                        .font(RatsFont.body(16, weight: .semibold)).foregroundStyle(RatsColor.text)
                     RatsIcon(.sparkles, size: 13).foregroundStyle(RatsColor.signal)
                         .accessibilityLabel("Automatisch erstellt")
                 }
