@@ -607,6 +607,27 @@ class AktenMixin(StoreBasis):
                     "UPDATE council_decisions SET factions = ? WHERE id = ?", changed)
         return len(changed)
 
+    def complete_vote_counts(self) -> int:
+        """Fill in the counted votes the wording gives and the column lacks
+        (``council/votes.py: counted_votes``). Never overwrites a number.
+        Returns the number of changed decisions; a second run changes nothing."""
+        from council.votes import counted_votes
+
+        changed: list[tuple[int | None, int | None, int]] = []
+        for r in self._conn.execute(
+                "SELECT id, raw_result, no_votes, abstentions FROM council_decisions "
+                "WHERE raw_result IS NOT NULL AND (no_votes IS NULL OR abstentions IS NULL)"):
+            no_votes, abstentions = counted_votes(r["raw_result"])
+            if (r["no_votes"] is None and no_votes is not None) or (
+                    r["abstentions"] is None and abstentions is not None):
+                changed.append((no_votes, abstentions, r["id"]))
+        if changed:
+            with self._conn:
+                self._conn.executemany(
+                    "UPDATE council_decisions SET no_votes = COALESCE(no_votes, ?), "
+                    "abstentions = COALESCE(abstentions, ?) WHERE id = ?", changed)
+        return len(changed)
+
     def recorded_outcomes(self, ksinrs: list[int]) -> tuple[list[dict], list[dict]]:
         """How the items of these sessions ended: ``(minutes, video)``."""
         ph = ",".join("?" * len(ksinrs))
