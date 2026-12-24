@@ -1,4 +1,4 @@
-"""Recherchen gehören zum Gesprächsverlauf — auch beim Löschen und bei der Frist.
+"""Recherchen und Antwortkopien gehören zum Gesprächsverlauf — auch beim Löschen und bei der Frist.
 
 Befund 03.10.2026: ``deep_research_jobs`` hielt Frage und Bericht jeder
 gründlichen Recherche unbegrenzt mit dem Konto fest, auch wenn das Konto dem
@@ -8,6 +8,7 @@ Speichern von Gesprächen nie zugestimmt hatte; „Alle Gespräche löschen" mel
 from __future__ import annotations
 
 import importlib.util
+import json
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -99,4 +100,45 @@ def test_cron_setzt_die_frist_durch(tmp_path, monkeypatch):
     assert spec and spec.loader
     modul = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modul)
-    assert modul.main() == {"recherchen_geloescht": 1}
+    assert modul.main() == {"recherchen_geloescht": 1, "antwortkopien_geloescht": 0}
+
+
+def _copy(store: Store, uid: int, question: str, *, hours: int, conversation: int | None = None) -> str:
+    record = store.qa_answer_record_save(uid, question, "Antwort", [], {})
+    if conversation is not None:
+        assert store.qa_turn_speichern(conversation, uid, question, "Antwort", json.dumps({"answer_id": record}))
+    stamp = (datetime.utcnow() - timedelta(hours=hours)).isoformat(timespec="seconds")
+    with store._conn:
+        store._conn.execute("UPDATE qa_answer_records SET created_at = ? WHERE id = ?", (stamp, record))
+    return record
+
+
+def test_answer_copies_live_as_long_as_their_conversation(tmp_path):
+    """The consent card says that nothing is kept without saving; until
+    24.12.2026 the copy for the share button stayed for 90 days all the same."""
+    store = Store(tmp_path / "r.sqlite")
+    declined = _konto(store, "ohne@example.org", 0)
+    saves = _konto(store, "mit@example.org", 1)
+    one, two = (store.qa_gespraech_start(saves, t) for t in ("Eins", "Zwei"))
+
+    fresh = _copy(store, declined, "Stadion?", hours=0)
+    kept = _copy(store, saves, "Kitas?", hours=24 * 30, conversation=one)
+    other = _copy(store, saves, "Bäder?", hours=24 * 30, conversation=two)
+    too_old = _copy(store, saves, "Alt?", hours=24 * 91, conversation=one)
+    late = _copy(store, declined, "Radwege?", hours=25)
+    loose = _copy(store, saves, "Ohne Gespräch?", hours=25)
+    # Someone else's turn that names the copy does not keep it alive.
+    store.qa_turn_speichern(one, saves, "Fremd?", "Antwort", json.dumps({"answer_id": late}))
+
+    store.qa_answer_records_expired()  # every save above has already run it, too
+    assert not any(store.qa_answer_record_get(r, u) for r, u in ((too_old, saves), (late, declined), (loose, saves)))
+    assert store.qa_answer_record_get(fresh, declined)
+
+    # Deleting a conversation takes its copies along, and only those.
+    assert store.qa_gespraech_loeschen(one, saves)
+    assert store.qa_answer_record_get(kept, saves) is None
+    assert store.qa_answer_record_get(other, saves)
+    store.qa_gespraeche_loeschen(saves)
+    assert store.qa_answer_record_get(other, saves) is None
+    assert store.qa_answer_record_get(fresh, declined)
+    store.close()

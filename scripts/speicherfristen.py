@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Setzt die Speicherfristen durch, die die Datenschutzerklärung zusagt.
 
-Heute eine: **Recherchen ohne Einwilligung** (``deep_research_jobs`` eines
-Kontos mit ``saves_conversations`` ≠ 1) werden sieben Tage nach ihrem letzten
-Stand gelöscht — Frage und Bericht samt Konto-Bezug. Bis 10/2026 blieben sie
+**Recherchen ohne Einwilligung** (``deep_research_jobs`` eines Kontos mit
+``saves_conversations`` ≠ 1) werden sieben Tage nach ihrem letzten Stand
+gelöscht — Frage und Bericht samt Konto-Bezug. Bis 10/2026 blieben sie
 unbegrenzt liegen, auch wenn das Konto dem Speichern von Gesprächen nie
 zugestimmt hatte. Die Frist und ihre Begründung stehen an
 ``Store.DEEP_JOB_FRIST_TAGE``.
+
+**Kopien gelieferter Antworten** (``qa_answer_records``, für den Teilen-Knopf)
+bleiben 90 Tage, solange die Antwort in einem gespeicherten Gespräch steht,
+sonst 24 Stunden (``Store.qa_answer_records_expired``).
 
 Derselbe Schritt läuft zusätzlich bei jedem Start des Backends
 (``web/backend/app/main.py``). Der tägliche Lauf hier sorgt dafür, dass die
@@ -34,10 +38,12 @@ def main() -> dict:
     store = Store(os.environ.get("RATSLOTSE_DB") or ROOT / "data" / "ratslotse.sqlite")
     try:
         recherchen = store.deep_jobs_frist_abgelaufen()
+        antworten = store.qa_answer_records_expired()
     finally:
         store.close()
     print(f"Recherchen nach Ablauf der Frist gelöscht: {recherchen}")
-    return {"recherchen_geloescht": recherchen}
+    print(f"Kopien von Antworten nach Ablauf der Frist gelöscht: {antworten}")
+    return {"recherchen_geloescht": recherchen, "antwortkopien_geloescht": antworten}
 
 
 if __name__ == "__main__":

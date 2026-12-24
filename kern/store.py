@@ -554,7 +554,8 @@ CREATE TABLE IF NOT EXISTS qa_shares (
 -- Teilen nimmt nur noch diese Kopie, nie die des Clients: Bis dahin ließ sich
 -- unter ratslotse.de/g beliebiger Text samt erfundener Zitate echter
 -- Ratsmitglieder als „Automatische Antwort von Frag den Rat" veröffentlichen
--- (zweite Sicherheitsprüfung, F3). 90 Tage, dann räumt sich die Tabelle selbst.
+-- (zweite Sicherheitsprüfung, F3). 90 Tage, solange die Antwort in einem
+-- gespeicherten Gespräch steht, sonst 24 Stunden (``qa_answer_records_expired``).
 CREATE TABLE IF NOT EXISTS qa_answer_records (
     id         TEXT PRIMARY KEY,      -- unerratbares Token, geht im done-Ereignis an den Client
     owner_id   INTEGER NOT NULL,
@@ -4492,8 +4493,12 @@ class Store:
                  json.dumps(extras, ensure_ascii=False) if extras else None))
         return token
 
-    #: So lange lässt sich eine gelieferte Antwort noch teilen.
+    #: So lange lässt sich eine Antwort aus einem gespeicherten Gespräch teilen.
     QA_ANSWER_RECORD_DAYS = 90
+    #: … and so long one that belongs to no saved conversation: the account
+    #: declined saving, or has deleted the conversation. Enough for the share
+    #: button and the thumbs right below the answer.
+    QA_ANSWER_RECORD_HOURS_UNSAVED = 24
 
     def qa_answer_record_save(self, owner_id: int, question: str, answer: str,
                               sources: list[dict], extras: dict) -> str:
@@ -4502,9 +4507,8 @@ class Store:
 
         record_id = secrets.token_urlsafe(16)
         now = datetime.utcnow()
-        grenze = (now - timedelta(days=self.QA_ANSWER_RECORD_DAYS)).isoformat(timespec="seconds")
+        self.qa_answer_records_expired()
         with self._conn:
-            self._conn.execute("DELETE FROM qa_answer_records WHERE created_at < ?", (grenze,))
             self._conn.execute(
                 "INSERT INTO qa_answer_records (id, owner_id, created_at, question, answer, "
                 "sources, extras) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -4512,6 +4516,29 @@ class Store:
                  answer[:8000], json.dumps(sources, ensure_ascii=False),
                  json.dumps(extras, ensure_ascii=False)))
         return record_id
+
+    def qa_answer_records_expired(self) -> int:
+        """Delete the copies whose time is up — with every new answer, daily
+        (``scripts/speicherfristen.py``) and at every start.
+
+        Until 24.12.2026 every copy stayed for 90 days, question and answer
+        with the account, although the consent card says that nothing is kept
+        without saving, and deleting a conversation left its copies behind."""
+        now = datetime.utcnow()
+        old = (now - timedelta(days=self.QA_ANSWER_RECORD_DAYS)).isoformat(timespec="seconds")
+        unsaved = (now - timedelta(hours=self.QA_ANSWER_RECORD_HOURS_UNSAVED)).isoformat(timespec="seconds")
+        with self._conn:
+            cur = self._conn.execute(
+                "DELETE FROM qa_answer_records WHERE created_at < ? OR (created_at < ? AND NOT EXISTS "
+                f"(SELECT 1 FROM ({self._RECORDS_IN_TURNS}) t "
+                " WHERE t.record_id = qa_answer_records.id AND t.user_id = qa_answer_records.owner_id))",
+                (old, unsaved))
+            return cur.rowcount or 0
+
+    #: Which copy belongs to which saved turn (``answer_id`` in its snapshot).
+    _RECORDS_IN_TURNS = (
+        "SELECT user_id, conversation_id, json_extract(sources, '$.answer_id') AS record_id "
+        "FROM qa_conversation_turns WHERE json_valid(sources)")
 
     def qa_answer_record_get(self, record_id: str, owner_id: int) -> dict | None:
         """Eine gelieferte Antwort — nur für das Konto, dem sie geliefert wurde."""
@@ -4937,6 +4964,11 @@ class Store:
     def qa_gespraech_loeschen(self, conversation_id: int, user_id: int) -> bool:
         with self._conn:
             self._conn.execute(
+                "DELETE FROM qa_answer_records WHERE owner_id = ? AND id IN "
+                f"(SELECT record_id FROM ({self._RECORDS_IN_TURNS}) "
+                " WHERE conversation_id = ? AND user_id = ?)",
+                (user_id, conversation_id, user_id))
+            self._conn.execute(
                 "DELETE FROM qa_conversation_turns WHERE conversation_id = ? AND user_id = ?",
                 (conversation_id, user_id))
             cur = self._conn.execute(
@@ -4947,6 +4979,7 @@ class Store:
     def qa_gespraeche_loeschen(self, user_id: int) -> int:
         """Alle Gespräche eines Kontos löschen (Ausschalt-Dialog „Alle löschen")."""
         with self._conn:
+            self._conn.execute("DELETE FROM qa_answer_records WHERE owner_id = ?", (user_id,))
             self._conn.execute("DELETE FROM qa_conversation_turns WHERE user_id = ?", (user_id,))
             cur = self._conn.execute("DELETE FROM qa_conversations WHERE user_id = ?", (user_id,))
             return cur.rowcount or 0

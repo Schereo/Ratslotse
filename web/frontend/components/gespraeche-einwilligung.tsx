@@ -116,7 +116,8 @@ export function GespraecheEinwilligung({ onEntschieden, kompakt = false, classNa
               </p>
               <p>
                 Gemerkte Gespräche stehen oben unter „Gespräche&#8220;. Ohne Merken wird ein Gespräch
-                gelöscht, sobald du es schließt — auch das, was du Lotti im Fenster fragst.
+                gelöscht, sobald du es schließt — auch das, was du Lotti im Fenster fragst. Nur damit
+                du eine Antwort teilen kannst, bewahren wir sie samt Frage noch höchstens zwei Tage auf.
               </p>
               <p>
                 Deine Wahl kannst du jederzeit unter{" "}
