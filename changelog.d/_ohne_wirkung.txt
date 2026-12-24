@@ -2,7 +2,6 @@
 # Sie brauchen keine Zeile `wirkung:`. Die Liste wird nur kürzer: Der
 # Versionsschnitt (scripts/changelog_schnitt.py) streicht jeden Namen, dessen
 # Fragment er ausliefert. Neue Namen kommen hier nicht hinein.
-anmeldelinks-in-mails.md
 antraege-vergangener-sitzungen.md
 antraege-zeichen.md
 antraege-zeigen.md
@@ -16,10 +15,8 @@ beschluss-aus-der-vorlage.md
 dossier-anlagen-lesen.md
 dossier-berichte-befunde.md
 dossier-viele-anlagen.md
-fachwoerter-am-punkt.md
 folgetexte-aus-dossier.md
 folgeverbraucher-dossier.md
-frag-den-rat-auf-der-seite.md
 gemeinsame-notizen.md
 haushalt-am-punkt.md
 haushaltsentwurf-befunde.md
@@ -28,9 +25,6 @@ ios-bericht-bausteine.md
 ios-dossier.md
 ios-gemeinsame-notizen.md
 ios-punkt-vorlage.md
-karten-nur-mit-ziel.md
-kurs-hover-aufbau-satz.md
-lotti-im-sitzungskopf.md
 meine-notizen-web.md
 mitlesen-antraege.md
 mitlesen.md
@@ -68,7 +62,6 @@ plaene-zeitachse-zoom.md
 plaene-zeitbaender.md
 pruefvermerke-abwaegung.md
 punkt-argumente.md
-punkt-seite.md
 punkt-umfeld.md
 recherche-bausteine-aus-daten.md
 recherche-bausteine-gestaltung.md
@@ -76,13 +69,7 @@ recherche-bausteine-plan-link.md
 recherche-bausteine-tabelle.md
 recherche-fasst-nach.md
 recherche-plus-bausteine.md
-sitzungsliste-einstiege.md
-sitzungssatz-modell.md
-sitzungssatz-ohne-weiteren-punkt.md
-sitzungsseite-kurs.md
 synopse-spaltenleser.md
-unterlagen-bericht-sichtbar.md
 unterlagen-inhaltssaetze.md
-vorschlagsfragen.md
 wahlprogramm-am-punkt.md
 zahl-der-woche-haushaltsentwurf.md
