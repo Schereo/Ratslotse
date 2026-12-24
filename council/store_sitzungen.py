@@ -19,6 +19,7 @@ from council import ris
 from council.scraper import CouncilSession
 from council.store_basis import StoreBasis
 from council.store_wortbeitraege import WortbeitraegeMixin
+from kern import features
 
 if TYPE_CHECKING:
     from council.vorlage_felder import TemplateFields
@@ -395,7 +396,9 @@ class SitzungenMixin(StoreBasis):
         (47 texts in six sessions until 24.12.2026).
 
         ``before`` and ``after``: number → ``title`` (without the result) and
-        ``template_number``. Runs inside the caller's transaction."""
+        ``template_number``. Runs inside the caller's transaction. A moved text
+        is dated to now, or ``scripts/realign_item_texts.py`` would take it for
+        one of the old numbering and move it again."""
         from council.course import renumbered  # noqa: PLC0415
         where = renumbered(before, after)
         moved = {old: new for old, new in where.items() if new and new != old}
@@ -406,6 +409,7 @@ class SitzungenMixin(StoreBasis):
         count = {"moved": 0, "dropped": 0}
         if not moved and not gone:
             return count
+        now = datetime.utcnow().isoformat(timespec="seconds")
         for table in self.ITEM_TEXT_TABLES:
             for old in gone:
                 count["dropped"] += self._conn.execute(
@@ -419,8 +423,8 @@ class SitzungenMixin(StoreBasis):
                 # Whatever still sits there belongs to neither agenda.
                 self._conn.execute(f"DELETE FROM {table} WHERE ksinr = ? AND item_number = ?", (ksinr, new))
                 self._conn.execute(
-                    f"UPDATE {table} SET item_number = ? WHERE ksinr = ? AND item_number = ?",
-                    (new, ksinr, f"→{new}"))
+                    f"UPDATE {table} SET item_number = ?, created_at = ? WHERE ksinr = ? AND item_number = ?",
+                    (new, now, ksinr, f"→{new}"))
         return count
 
     # ---- Anträge und Vorlagen-PDFs nachziehen (docs/plan-vorlagen-aufbereiten.md, PR 2) ----
@@ -2107,6 +2111,10 @@ class SitzungenMixin(StoreBasis):
         nach_nr = {r["item_number"]: r for r in rows}
 
         items: dict[str, dict] = {}
+        # Empty while the flag is off: the app drew both labels without asking
+        # for it, and 4715 Ö 12.1 stood there with the cost of a proposal the
+        # council had replaced (24.12.2026).
+        with_costs, with_amendments = features.an("aus-den-unterlagen"), features.an("aenderungsantraege")
         for nr in in_zellen:
             r = nach_nr[nr]
             titel = course.strip_result(r["title"])
@@ -2136,11 +2144,11 @@ class SitzungenMixin(StoreBasis):
                 "amendments_label": None,
                 "amendment_parties": [],
                 "cost_label": self.dossier_cost_label((nach_nr[nr].get("template_number") or "").strip() or None)
-                if typ not in course.FRAME_TYPES else None,
+                if with_costs and typ not in course.FRAME_TYPES else None,
             }
             # Änderungsanträge am Punkt (docs/plan-vorlagen-aufbereiten.md § 6.2):
             # „2 Änderungsanträge · CDU, Volt" — die Beschriftung setzt das Backend.
-            if typ not in course.FRAME_TYPES:
+            if with_amendments and typ not in course.FRAME_TYPES:
                 zahl, parteien = self.amendment_summary(int(ksinr), nr)
                 if zahl:
                     items[nr]["amendments_label"] = (

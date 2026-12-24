@@ -99,7 +99,7 @@ def admin_news(
                 return False
 
         infrage = [k for k in konten
-                   if (k.get("created_at") or "")[:10] <= release.date]
+                   if (k.get("created_at") or "")[:10] < release.date]
         offen = [k for k in infrage
                  if not erledigt(k.get("news_sent_version"))
                  and not erledigt(k.get("news_seen_version"))]
