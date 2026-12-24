@@ -40,6 +40,7 @@ import { AnalysisTab } from "@/components/council-analysis";
 import { FrageChips, frageLink } from "@/components/frage-chips";
 import { chipMerken } from "@/lib/chip-frage";
 import { highlightQueryFor, isQuestion } from "@/lib/frage-erkennung";
+import { GrosseThemen } from "@/components/grosse-themen";
 import { useFeature } from "@/lib/features";
 import { TableSkeleton } from "@/components/ui/skeleton";
 import { cn, relativerTag, wochentagKurz } from "@/lib/utils";
@@ -930,6 +931,10 @@ function DecisionsTab({ committees }: { committees: string[] }) {
           </button>
         </div>
       )}
+
+      {/* Vor der ersten Eingabe: die gestalteten Themenseiten, die sonst nur
+          findet, wer ihren Namen schon kennt. Mit Suche oder Filter weg. */}
+      {!query && !party && !topicId && activeFilterCount === 0 && page === 1 && <GrosseThemen className="mt-6" />}
 
       {/* `aria-busy` statt eines Skeletts: Solange schon Treffer dastehen,
           bleiben sie stehen und werden nur leiser (s. `.liste-laedt` in

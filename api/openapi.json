@@ -52382,6 +52382,81 @@
         "title": "TopicOut",
         "type": "object"
       },
+      "TopicPageCard": {
+        "properties": {
+          "image": {
+            "properties": {
+              "alt": {
+                "title": "Alt",
+                "type": "string"
+              },
+              "url": {
+                "title": "Url",
+                "type": "string"
+              }
+            },
+            "required": [
+              "url",
+              "alt"
+            ],
+            "title": "TopicPageImage",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "image"
+        ],
+        "title": "TopicPageCard",
+        "type": "object"
+      },
+      "TopicPageImage": {
+        "properties": {
+          "alt": {
+            "title": "Alt",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "alt"
+        ],
+        "title": "TopicPageImage",
+        "type": "object"
+      },
+      "TopicPages": {
+        "description": "The curated topic pages (``council/themenakten.py``); empty with the\nflag ``themenseiten`` off.",
+        "properties": {
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/TopicPageCard"
+            },
+            "title": "Pages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pages"
+        ],
+        "title": "TopicPages",
+        "type": "object"
+      },
       "TopicQuestion": {
         "description": "A start question about one of the account's own topics, for the empty\nquestion page (``council/topic_questions.py``).\n\nThe subject travels with it: ``ksinr`` + ``item_number`` for a coming\nagenda item, ``decision_id`` for a decision. The client sends them back as\n``screen.refs``, so the answer talks about what the line promised.",
         "properties": {
@@ -64336,6 +64411,28 @@
           }
         },
         "summary": "Themenakte Stimmen",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/topic-pages": {
+      "get": {
+        "description": "The curated topic pages with their title picture. Public like the\npages themselves.",
+        "operationId": "topic_pages_api_council_topic_pages_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicPages"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Topic Pages",
         "tags": [
           "council"
         ]

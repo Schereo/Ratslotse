@@ -5909,6 +5909,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/topic-pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Topic Pages
+         * @description The curated topic pages with their title picture. Public like the
+         *     pages themselves.
+         */
+        get: operations["topic_pages_api_council_topic_pages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/trends": {
         parameters: {
             query?: never;
@@ -29907,6 +29928,36 @@ export interface components {
              */
             upcoming: components["schemas"]["TopicUpcomingOut"][];
         };
+        /** TopicPageCard */
+        TopicPageCard: {
+            /** TopicPageImage */
+            image: {
+                /** Alt */
+                alt: string;
+                /** Url */
+                url: string;
+            } | null;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+        };
+        /** TopicPageImage */
+        TopicPageImage: {
+            /** Alt */
+            alt: string;
+            /** Url */
+            url: string;
+        };
+        /**
+         * TopicPages
+         * @description The curated topic pages (``council/themenakten.py``); empty with the
+         *     flag ``themenseiten`` off.
+         */
+        TopicPages: {
+            /** Pages */
+            pages: components["schemas"]["TopicPageCard"][];
+        };
         /**
          * TopicQuestion
          * @description A start question about one of the account's own topics, for the empty
@@ -37733,6 +37784,26 @@ export interface operations {
             };
         };
     };
+    topic_pages_api_council_topic_pages_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicPages"];
+                };
+            };
+        };
+    };
     trends_api_council_trends_get: {
         parameters: {
             query?: never;
@@ -42752,4 +42823,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 981e233145c4d781d9c81366916d81fcb845bea8a46ff6a8c71e96a8af66b18d
+// vertrag-sha256: 3a93f2926c3c304e83597832a25f2a938e8de2622ee8fa224ccb938c629af294

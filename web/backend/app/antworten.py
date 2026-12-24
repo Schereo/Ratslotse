@@ -7903,6 +7903,23 @@ class PublicSearchTopic(TypedDict):
     n: int
 
 
+class TopicPageImage(TypedDict):
+    url: str
+    alt: str
+
+
+class TopicPageCard(TypedDict):
+    slug: str
+    name: str
+    image: TopicPageImage | None
+
+
+class TopicPages(TypedDict):
+    """The curated topic pages (``council/themenakten.py``); empty with the
+    flag ``themenseiten`` off."""
+    pages: list[TopicPageCard]
+
+
 class PublicSearch(TypedDict):
     """Keyword search over the council archive without an account — the plain
     version of the search in the app: no filters, no personal data, no model

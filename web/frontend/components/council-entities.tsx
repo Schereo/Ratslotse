@@ -10,6 +10,7 @@ import { usePrefetchRoute } from "@/lib/route-prefetch";
 import { cn } from "@/lib/utils";
 import { ENTITY_KIND } from "@/lib/entity-kind";
 import { themaHref, karteHref } from "@/lib/routes";
+import { GrosseThemen } from "@/components/grosse-themen";
 import { KIND_COLOR } from "@/components/council-map";
 import { ebenenZuUrl, VORGABE } from "@/lib/karten-ebenen";
 
@@ -166,6 +167,7 @@ export function EntitiesTab() {
         <EmptyState mascot="confused" title="Nichts gefunden" hint="Anderen Suchbegriff probieren oder Filter zurücksetzen." />
       ) : (
         <>
+          {!needle && !kind && <GrosseThemen />}
           {top.length > 0 && (
             <>
               <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Gerade aktiv</p>

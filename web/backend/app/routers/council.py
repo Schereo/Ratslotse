@@ -97,7 +97,7 @@ from ..antworten import (CommitteeProfile, PersonContacts, PersonStatementAnswer
                          SSE_ERKLAERUNG, SSE_FRAGE, SSE_PARTEIEN, SSE_RECHERCHE,
                          TemplateFollowed, TemplateFollows, TemplateUnfollowed, ThemenakteDetail,
                          ThemenakteGrundlageListen, ThemenakteStimmen, ThemenakteWortlaut, ThemenakteWortlaute,
-                         ThisWeek, TodayBriefing, TrendData, TrendsOverview, TrendWord, TrendWordItems)
+                         ThisWeek, TodayBriefing, TopicPageCard, TopicPages, TrendData, TrendsOverview, TrendWord, TrendWordItems)
 from ..clients import client_kind
 from ..election import answer_context as election_answer
 from ..election import elected as elected_mod
@@ -5447,6 +5447,17 @@ def entity(slug: str, store: CouncilStore = Depends(get_council_store)) -> Entit
     else:
         data["themenakte"] = None
     return data
+
+
+@router.get("/topic-pages")
+def topic_pages(store: CouncilStore = Depends(get_council_store)) -> TopicPages:
+    """The curated topic pages with their title picture. Public like the
+    pages themselves."""
+    from council import themenakten as _themenakten
+    pages = _themenakten.topic_pages(store)
+    if not page_images.available():
+        pages = [{**p, "image": None} for p in pages]
+    return {"pages": cast("list[TopicPageCard]", pages)}
 
 
 @router.get("/themenakte/{key}")

@@ -2218,13 +2218,23 @@ def picture_mark(img: DossierImage) -> str:
     return hashlib.sha256(was.encode()).hexdigest()[:8]
 
 
-def preview_image(dossier: Themenakte) -> dict[str, str] | None:
+def preview_image(dossier: Themenakte, *, width: int = 1280) -> dict[str, str] | None:
     """The title picture for the card a messenger shows for a shared link."""
     if not dossier.images:
         return None
     img = dossier.images[dossier.title_image]
     nr = pictures(dossier).index(img) + 1
-    return {"url": f"/api/council/themenakte/{dossier.key}/bild/{nr}?w=1280&v={picture_mark(img)}", "alt": img.alt}
+    return {"url": f"/api/council/themenakte/{dossier.key}/bild/{nr}?w={width}&v={picture_mark(img)}", "alt": img.alt}
+
+
+def topic_pages(store: Any) -> list[dict[str, Any]]:
+    """Every curated page with its title picture, in the order of
+    ``THEMENAKTEN`` — the search shows them before anyone types. Until 4.0.0
+    you had to know a page's name to find it."""
+    if not features.an("themenseiten"):
+        return []
+    return [{"slug": dossier_page_slug(d), "name": d.title, "image": preview_image(d, width=640)}
+            for d in THEMENAKTEN.values() if store.has_curated_dossier(d.key)]
 
 
 def _timeline(phasen: list[dict[str, Any]], stationen: list[dict[str, Any]],
