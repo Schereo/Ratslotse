@@ -374,8 +374,8 @@ _KAPITEL = (
             )),
             ChapterPart("Der zweite Bauabschnitt", (
                 "Danach sollen drei weitere Altbauten an der Von-Halem-Straße abgerissen "
-                "werden:[[sachstand2026]] die Nummer 6 schon 2026, die Nummern 4 und 2 nach der "
-                "Planung 2028.[[entwurf2027:24]] Erst dann wird weiter "
+                "werden,[[sachstand2026]] nach der Planung die Nummer 6 schon 2026 und die Nummern 2 und "
+                "4 im Jahr 2028.[[entwurf2027:24]] Erst dann wird weiter "
                 "geplant; wie viele Wohnungen dort entstehen, steht noch nicht "
                 "fest.[[sachstand2026]] Insgesamt sollen die sechs Häuser durch Neubauten mit "
                 "mehr als 100 Wohnungen ersetzt werden.[[paulklee]]"
@@ -474,8 +474,9 @@ _KAPITEL = (
                 "Geschäfte zwischen Stadt und Stiftung brauchen die Zustimmung der "
                 "Stiftungsaufsicht.[[satzungstext:3]] 2018 kaufte die Stiftung von der Stadt "
                 "ein Grundstück am Stillen Weg, für 527.513 €.[[abschluss2018:72]] Im Dezember "
-                "2026 geht es umgekehrt: Die Stadt will 52 m² Verkehrsfläche am Schramperweg "
-                "kaufen, für 11.856 €.[[flaechen]]"
+                "2026 ging es umgekehrt: Der Rat stimmte zu, dass die Stadt 52 m² Verkehrsfläche "
+                "am Schramperweg kauft, für 11.856 €; das Protokoll steht noch "
+                "aus.[[flaechen]]"
             )),
         ),
         sources=(
@@ -677,7 +678,7 @@ THEMENAKTE = Themenakte(
         Fact("Mieterbeirat", "für alle Quartiere, erste Wahl im März 2017", "v:17/0236"),
     ),
     chapters=_KAPITEL,
-    chapters_checked="2026-12-22",
+    chapters_checked="2026-12-24",
     party_questions=_FRAGEN,
     stances=_HALTUNGEN,
     key_figures=(
