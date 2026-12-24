@@ -23,7 +23,7 @@ from council.cities.store import CitiesStore
 from pathlib import Path
 
 from council import (
-    answer_blocks, indexnow, item_documents, live_agenda, page_images, report_table, ris, week_number,
+    answer_blocks, indexnow, item_documents, item_stations, live_agenda, page_images, report_table, ris, week_number,
 )
 from council.decision_search import keywords_of_question
 from council.store import CouncilStore
@@ -6994,6 +6994,11 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                             store.get_session_report(punkt["ksinr"]), punkt["item_number"])
                 except Exception:  # noqa: BLE001 — an extra, never a blocker
                     _log.exception("Vorläufiges Ergebnis fehlgeschlagen für %s", punkt["ksinr"])
+                try:
+                    punkt["own_state"] = item_stations.own_state(
+                        store, punkt["ksinr"], punkt["item_number"], punkt["title"])
+                except Exception:  # noqa: BLE001 — an extra, never a blocker
+                    _log.exception("Ergebnis der Sitzung fehlgeschlagen für %s", punkt["ksinr"])
                 bildschirm["agenda_item"] = punkt
         # Eine Stelle in einer Unterlage (Verweis aus der Notiz): Ihr Text geht
         # als fester Kontext mit — nachgeschlagen an der Kennung, nie vom
@@ -7200,8 +7205,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # schreibt „im Bauausschuss morgen" gern zu „am morgigen Tag" um —
             # was die Kondensierung an Signalwörtern verschluckt, trägt die
             # Original-Frage noch (Tims Befund 26.08., zweiter Anlauf).
-            sitzungen = [] if person else (qa.finde_sitzungen(store, q_suche)
-                                           or qa.finde_sitzungen(store, q))
+            sitzungen = [] if person else qa.sessions_of_question(
+                store, q, q_suche, page_subject=bool(
+                    bildschirm and (bildschirm.get("agenda_item") or qa.screen_decision(store, bildschirm))))
             # Eine Regelfrage nennt oft „Rat" und „Tagesordnung" — für die
             # Erkennung heißt das „die nächste Sitzung". „Kann der Rat über
             # etwas abstimmen, das nicht auf der Tagesordnung steht?" begann
@@ -7486,6 +7492,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # The decision a start question of the empty question page was built
             # from (``council/topic_questions.py``).
             asked_decision: dict | None = None
+            later_ids: list[int] = []
             if bildschirm:
                 gegenstand = qa.screen_decision(store, bildschirm)
                 if gegenstand:
@@ -7518,6 +7525,19 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     candidates += store.get_decisions_by_ids(
                         [i for i in qa.screen_session_ids(store, bildschirm)
                          if i not in have])
+                # What later sessions made of the same template: the council may
+                # have decided otherwise, or changed the figures.
+                if subject := bildschirm.get("agenda_item") or gegenstand:
+                    try:
+                        stations = item_stations.later(
+                            store, subject.get("template_number"), subject["ksinr"],
+                            reports=features.an("sitzungsbericht"))
+                        bildschirm["later_stations"] = qa.later_stations_block(store, subject, stations)
+                        later_ids = [s["decision_id"] for s in stations if s["decision_id"]]
+                        have = {c["id"] for c in candidates}
+                        candidates += store.get_decisions_by_ids([i for i in later_ids if i not in have])
+                    except Exception:  # noqa: BLE001 — an extra, never a blocker
+                        _log.exception("Spätere Stationen fehlgeschlagen für %s", subject.get("ksinr"))
             # The documents of the item the person has in front of them: the
             # first sources of the answer (council/item_documents.py). Not for
             # a start question of the empty question page — nobody sees them
@@ -8430,6 +8450,10 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 # und genau das Anschneiden ist der Anlass dieses Fragetyps.
                 im_set = set(sitzung_ids)
                 ctx = [c for c in candidates if c["id"] in im_set][:QA_SITZUNG_N]
+            if later_ids and not einfach:
+                # The prompt names them with their number (``qa.later_stations_block``).
+                im_ctx = {c["id"] for c in ctx}
+                ctx = ctx + [c for c in candidates if c["id"] in later_ids and c["id"] not in im_ctx]
             if not einfach:
                 # Änderungs- und GO-Anträge gehören zum Beschluss: „Auf Antrag
                 # der FDP auch Vermietende im Beirat“ stand bisher nur im

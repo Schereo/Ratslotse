@@ -21,7 +21,7 @@ from typing import Any
 from kern import glossar, llm, prompts
 from kern.dbfehler import tabelle_fehlt
 from kern.foreign_text import defuse
-from council import ernte, item_documents
+from council import ernte, item_documents, item_stations, live_agenda
 from council.applicants import applicants_named
 from council import outcome_note
 from council import ris
@@ -3183,6 +3183,20 @@ def nennt_sitzung(*fragen: str) -> bool:
     return False
 
 
+def sessions_of_question(store, question: str, resolved: str, *, page_subject: bool = False) -> list[dict]:
+    """The sessions a question means, read from its resolved and its own wording.
+
+    With an agenda item or a decision in front of the person only their own
+    words count. The analysis resolves "Ist der Neubau damit beschlossen?" with
+    committee and date of the page, that looked like a question about the whole
+    session, and the context shrank to its decisions: the council's No three
+    weeks later (19184) fell out, and the answer said yes (24.12.2026). "Was
+    wurde in der Sitzung noch beschlossen?" still means the session."""
+    if page_subject and not re.search(r"sitzung|tagesordnung", _falte(question)):
+        return finde_sitzungen(store, question)
+    return finde_sitzungen(store, resolved) or finde_sitzungen(store, question)
+
+
 def finde_sitzungen(store, question: str) -> list[dict]:
     """Sitzungs-Fragetyp: Nennt die Frage ein konkretes Sitzungsdatum („am
     17.06.2026", „17. Juni") oder die letzte/nächste Sitzung eines Gremiums?
@@ -3418,6 +3432,8 @@ def _finde_sitzungen(store, question: str) -> list[dict]:
             if s["ksinr"] and not s["kuenftig"]:
                 try:
                     vids = store.get_video_results(s["ksinr"])
+                    # Withdrawn and postponed items are only in the changes.
+                    vids += live_agenda.als_videoergebnisse(store.live_agenda_changes(s["ksinr"]), vids)
                 except sqlite3.OperationalError as fehler:
                     if not tabelle_fehlt(fehler):
                         raise
@@ -7831,6 +7847,14 @@ def question_from_decision(screen: dict | None) -> bool:
             and bool((screen.get("refs") or {}).get("decision_id")))
 
 
+_REPORT_RULE = (
+    " Unser geprüfter Bericht aus der Aufzeichnung sagt dazu: „{report}“ Weicht er von der Vorlage ab, gilt er: "
+    "Nenne seine Zahlen als beschlossen und die der Vorlage nur als ursprünglichen Vorschlag. Weicht er nicht ab, "
+    "lass den Vorschlag weg. Nennt er nur eine Änderung (etwa „um 5 Cent“), nenne die Änderung; einen neuen "
+    "Endbetrag nur, wenn er in einer Quelle dasteht oder du ihn aus dem alten Betrag der Unterlagen ableitest und "
+    "beide nennst. Sonst bleib bei der Änderung.")
+
+
 def _item_state(item: dict) -> str:
     """What is known about the outcome of an agenda item without minutes. The
     page shows the result from the recording as preliminary; the answer said
@@ -7841,6 +7865,8 @@ def _item_state(item: dict) -> str:
     # minutes that nobody had asked about.
     only_if_asked = " Geht die Frage nicht nach dem Ergebnis, lass Stand und Protokoll weg.\n"
     preliminary = item.get("preliminary_result") or {}
+    # What the council passed can differ from the template in every figure.
+    report = defuse(" ".join(str(item.get("report_text") or "").split())[:600])[0]
     word = {**ERGEBNIS_WORT, "removed": "abgesetzt", "withdrawn": "zurückgezogen"}.get(preliminary.get("outcome") or "")
     if word:
         votes = ", ".join(f"{preliminary[k]} {name}" for k, name in (
@@ -7853,16 +7879,8 @@ def _item_state(item: dict) -> str:
             only_if_asked = (" Zahlen und Fristen der Vorlage sind damit nur der ursprüngliche Vorschlag: Nenne sie "
                              "so, und nenne dazu, was die Änderungsanträge in den Unterlagen wollen und was eine "
                              "Pressemitteilung nach der Sitzung berichtet." + only_if_asked)
-        # What the council passed can differ from the template in every figure.
-        report = " ".join(str(item.get("report_text") or "").split())[:600]
         if report:
-            only_if_asked = (f" Unser geprüfter Bericht aus der Aufzeichnung sagt dazu: „{report}“ Weicht er von der "
-                             "Vorlage ab, gilt er: Nenne seine Zahlen als beschlossen und die der Vorlage "
-                             "nur als ursprünglichen Vorschlag. Weicht er nicht ab, lass den Vorschlag weg. Nennt "
-                             "er nur eine Änderung (etwa „um 5 Cent“), nenne die Änderung; einen neuen Endbetrag nur, "
-                             "wenn er in einer Quelle dasteht oder du ihn aus dem alten Betrag der Unterlagen "
-                             "ableitest und beide nennst. Sonst bleib bei der Änderung."
-                             + only_if_asked)
+            only_if_asked = _REPORT_RULE.format(report=report) + only_if_asked
         return (f"STAND: Das Protokoll liegt noch nicht vor. Vorläufiges Ergebnis aus der Aufzeichnung der Sitzung: "
                 f"{word}{f' ({votes})' if votes else ''}. Es steht so auf der Seite. Fragt jemand, wie "
                 "entschieden wurde, nenne es und sag, dass das Ergebnis vorläufig ist. Vorläufig ist nur das "
@@ -7871,6 +7889,25 @@ def _item_state(item: dict) -> str:
     if str(item.get("session_date") or "") >= date.today().isoformat():
         return ("STAND: noch nicht entschieden. Beschreib den Inhalt als Vorhaben („soll“), nicht als beschlossen."
                 + only_if_asked)
+    own = item.get("own_state") or {}
+    # Withdrawn on 21.12.2026, said so in the report on the same page, and the
+    # answer still called the outcome unknown (item 15.1): the recording gives
+    # no result for a motion nobody votes on.
+    if report and not own.get("has_protocol"):
+        return (f"STAND: Das Protokoll liegt noch nicht vor. Wie der Punkt ausging, sagt unser geprüfter Bericht aus "
+                f"der Aufzeichnung: „{report}“ Fragt jemand, wie entschieden wurde, antworte damit und erfinde kein "
+                "anderes Ergebnis. Er gilt auch, wo er von der Vorlage abweicht." + only_if_asked)
+    source = "Das Protokoll liegt vor" if own.get("has_protocol") else "Das Protokoll liegt noch nicht vor"
+    if own.get("note"):
+        return (f"STAND: {source}. {'Es' if own.get('has_protocol') else 'Das Ratsinfo'} hält zu diesem Punkt fest: "
+                f"„{defuse(str(own['note'])[:220])[0]}“. "
+                + ("In dieser Sitzung wurde also NICHT über die Sache entschieden. Fragt jemand, wie es ausging, sag "
+                   "genau das; ein späterer Beschluss hat sein eigenes Datum und gehört nicht in diese Sitzung."
+                   if own.get("nothing_decided") else "Fragt jemand, wie es ausging, nenne das.")
+                + only_if_asked)
+    if own.get("has_protocol"):
+        return ("STAND: Das Protokoll liegt vor, ein Ergebnis zu diesem Punkt haben wir darin nicht gefunden. Fragt "
+                "jemand danach, sag das so, und beschreib den Inhalt als Vorhaben („soll“)." + only_if_asked)
     return ("STAND: Die Sitzung war schon, das Protokoll liegt noch nicht vor. Wie der Punkt ausging, ist nicht "
             "bekannt: Schreib nicht, es sei noch nicht entschieden, und beschreib den Inhalt als Vorhaben („soll“)."
             + only_if_asked)
@@ -7908,6 +7945,21 @@ def amended_state(store, decision: dict) -> str:
             "beschlossene Fassung nennst du nur, wenn sie ausdrücklich dasteht; sonst sag, dass sie fehlt.\n")
 
 
+def later_stations_block(store, subject: dict, stations: list[dict]) -> str:
+    """The later stations of the item or decision on the page, with what
+    changed there (``item_stations.later``): from the minutes the accepted
+    motions, before them what the city published about the session."""
+    today = date.today().isoformat()
+    past = [s for s in stations if str(s["session_date"]) <= today]
+    changed, releases = "", []
+    if past and past[-1]["decision_id"]:
+        changed = amended_state(store, store.get_decision(past[-1]["decision_id"]) or {}).removeprefix("STAND: ")
+    elif past:
+        releases = session_releases(store, str(past[-1]["session_date"])[:10], [{"title": subject.get("title")}])
+    return item_stations.later_state(stations, subject.get("template_number"), changed=changed,
+                                     releases=releases)
+
+
 def gegenstand_regel(screen: dict | None) -> str:
     """Der Gegenstand der Seite, beim Namen genannt.
 
@@ -7941,6 +7993,7 @@ def gegenstand_regel(screen: dict | None) -> str:
                 "nennt. Frühere Beschlüsse zu derselben Sache darfst du nennen, aber nicht an "
                 "seiner Stelle.\n"
                 + _item_state(punkt)
+                + (screen.get("later_stations") or "")
                 # A coming item IS the next consultation. Without saying so the
                 # answer to "Was steht als Nächstes an?" opened with "Dazu habe
                 # ich nichts gefunden" about the very item it was asked for
@@ -7969,6 +8022,7 @@ def gegenstand_regel(screen: dict | None) -> str:
             "anderes nennt; er steht im Kontext an erster Stelle. Andere "
             "Vorgänge darfst du nennen, aber nicht an seiner Stelle.\n"
             + (screen.get("decision_amended") or "")
+            + (screen.get("later_stations") or "")
             # From the empty question page: the question was built from this
             # decision and its line shows the date (``topic_questions``).
             # Without this, "Grundsteuer: Was wurde zuletzt beschlossen?"
