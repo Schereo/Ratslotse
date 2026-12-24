@@ -213,8 +213,6 @@ class UnterlagenMixin(StoreBasis):
         steckbriefe = self.document_profiles(list(docs))
         from council import document_types, motions  # noqa: PLC0415
 
-        from council.parties import parties_in_text  # noqa: PLC0415
-
         out, labels = [], set()
         # An der Vorlage zuerst: Dasselbe Dokument liegt oft unter zwei Kennungen
         # an Vorlage und Punkt („Anlage Geschäftsordnung"); gleiches Label heißt
@@ -226,10 +224,15 @@ class UnterlagenMixin(StoreBasis):
             labels.add(schluessel)
             sb = steckbriefe.get(did) or {}
             art = "template" if d["source"] == "template" else (sb.get("doc_type") or document_types.classify(d["label"]))
+            if art == "other":
+                # The profile keeps what the rules knew when the document came in.
+                art = document_types.classify(d["label"])
             if art in ("motion", "amendment", "report_request") and document_types.is_reply(d["label"]):
                 art = "statement"
             if questions:
                 art, absender = "other", []
+            elif art == "report_request":
+                absender = motions.inquirers(d["label"], self._dokument_text(did)[0])
             elif art in ("motion", "amendment"):
                 # Read from the text each time, not from the stored extract: the
                 # rule was corrected twice in 12/2026, and the stored senders
@@ -238,8 +241,14 @@ class UnterlagenMixin(StoreBasis):
                 absender = motions.applicants(d["label"], self._dokument_text(did)[0], own)
                 if not absender and not motions.ADVISORY_RE.search(own or ""):
                     absender = sb.get("applicants") or []
+            elif art in ("template", "plan") or document_types.is_reply(d["label"]):
+                # The answer of the administration names whom it answers, and
+                # the „Lageplan Grüne Straße" is not by the Greens.
+                absender = []
             else:
-                absender = sb.get("applicants") or parties_in_text(d["label"])
+                # The profile holds every party on the first pages; without
+                # one the text is not worth reading.
+                absender = motions.sender(d["label"], self._dokument_text(did)[0] if sb.get("applicants") else None)
             out.append({**d, "doc_type": art, "applicants": absender,
                         "n_pages": sb.get("n_pages"), "is_scan": bool(sb.get("is_scan"))})
         out.sort(key=lambda d: (document_types.rank(d["doc_type"]), d["first_seen"] or "", d["label"]))

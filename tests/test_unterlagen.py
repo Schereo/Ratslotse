@@ -186,7 +186,9 @@ def test_art_aus_label_und_kopf():
     # Die Antwort der Verwaltung auf einen Antrag ist kein Antrag (stand als „Antrag dazu").
     assert document_types.classify("Stellungnahme der Verwaltung zum Antrag der CDU-Fraktion") == "statement"
     assert document_types.classify("Beantwortung der Anfrage der SPD-Fraktion") == "statement"
+    assert document_types.classify("2. Fraktionsschreiben zur Anfrage zum Rattenmonitoring") == "statement"
     assert not document_types.is_reply("Antrag der FDP auf Stellungnahme der Verwaltung")
+    assert document_types.classify("Ursprungsantrag Unterbrechung Stadion") == "motion"
 
 
 def test_lesestoff_steht_vor_dem_belegmaterial():

@@ -31,7 +31,7 @@ _LABEL: list[tuple[DocType, re.Pattern]] = [
     ("amendment", re.compile(r"(?:ä|ae|a)nderungsantr[aä]g|ergänzungsantr[aä]g|zusatzantr[aä]g|"
                              r"gegenantr[aä]g", re.I)),
     ("report_request", re.compile(r"berichtsantr[aä]g|\banfrage", re.I)),
-    ("motion", re.compile(r"\b(?:dringlichkeits|fraktions|beschluss|verweisungs)?antr[aä]g", re.I)),
+    ("motion", re.compile(r"\b(?:dringlichkeits|fraktions|beschluss|verweisungs|ursprungs|gruppen)?antr[aä]g", re.I)),
     # Vor Synopse und Stellungnahme: „Abwägungssynopse" ist eine Abwägung, und
     # die Abwägung der Stellungnahmen liest ein eigener Leser (council/spezialleser.py).
     ("objection_table", re.compile(r"abwägung|prüfung\s+der\s+stellungnahmen", re.I)),
@@ -64,12 +64,15 @@ _KOPF_BERICHT = re.compile(r"Berichtsantrag|bitten\s+(?:die\s+)?Verwaltung[^.]{0
 #: Stellungnahme …" stays a motion.
 _REPLY_TO_MOTION = re.compile(
     r"^(?:(?!antr[aä]g|anfrage).)*?(?:stellungnahme|beantwortung|\bantwort(?:en)?\b).*(?:antr[aä]g|anfrage)", re.I)
+#: The mayor's letter to the factions, mostly the answer to an „Anfrage".
+_LETTER_TO_FACTIONS = re.compile(r"\bfraktionsschreiben\b", re.I)
 
 
 def is_reply(label: str | None) -> bool:
     """Does the label name a reply to a motion rather than a motion? Read at
     display time too: profiles stored before 12/2026 still say „motion"."""
-    return bool(_REPLY_TO_MOTION.match((label or "").strip()))
+    label = (label or "").strip()
+    return bool(_REPLY_TO_MOTION.match(label) or _LETTER_TO_FACTIONS.search(label))
 
 
 def classify(label: str | None, text: str | None = None) -> DocType:
