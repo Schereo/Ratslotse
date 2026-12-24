@@ -169,3 +169,52 @@ def normalize_vote(vote: str | None, raw_result: str | None) -> str | None:
     if low.startswith("mehrheitlich"):
         return "majority"
     return None
+
+
+# ---- counted votes ----------------------------------------------------------
+
+_COLUMNS = {
+    "no_votes": (re.compile(r"\bnein(?:-?\s*stimmen?)?\s*:\s*(\d+)", re.IGNORECASE),
+                 re.compile(r"(\w+)\s+(?:gegenstimmen?|nein-?\s*stimmen?)\b", re.IGNORECASE)),
+    "abstentions": (re.compile(r"\benthaltung(?:en)?\s*:\s*(\d+)", re.IGNORECASE),
+                    re.compile(r"(\w+)\s+(?:stimm)?enthaltung(?:en)?\b", re.IGNORECASE)),
+}
+_TWO_VOTES = re.compile(r"\beinstimmig\b.*(?:mehrheitlich|gegenstimme|nein)|(?:mehrheitlich|gegenstimme|nein).*\beinstimmig\b",
+                        re.IGNORECASE | re.DOTALL)
+_ALL_ZERO = re.compile(r"\bja\s*:\s*0\b.*\bnein\s*:\s*0\b.*\benthaltung(?:en)?\s*:\s*0\b", re.IGNORECASE)
+
+
+def _number(word: str) -> int | None:
+    from council.session_highlight import NUMBER_WORDS
+
+    if word.isdecimal():
+        return int(word)
+    word = word.lower()
+    return 0 if re.fullmatch(r"keine[rn]?", word) else NUMBER_WORDS.get(word)
+
+
+def counted_votes(raw_result: str | None) -> tuple[int | None, int | None]:
+    """``(no_votes, abstentions)`` as the wording of the vote counts them.
+
+    The extraction prompt never asked for the abstentions on a motion, so the
+    column stayed empty for 436 of the 497 votes whose wording names them
+    (12/2026). ``None`` where the wording gives no number, or more than one:
+    a sentence about two votes does not say which of them the row is."""
+    text = raw_result or ""
+    if _ALL_ZERO.search(text) or _TWO_VOTES.search(text):
+        return None, None  # the Ratsinfo's form for "no vote was taken" / one part unanimous, another not
+    listed = any(form.search(text) for form, _ in _COLUMNS.values())
+    out: list[int | None] = []
+    for form, words in _COLUMNS.values():
+        found = [int(m[1]) for m in form.finditer(text)] if listed else [
+            n for m in words.finditer(text) if (n := _number(m[1])) is not None]
+        out.append(found[0] if len(found) == 1 else None)
+    return out[0], out[1]
+
+
+def with_counted_votes(no_votes: int | None, abstentions: int | None,
+                       raw_result: str | None) -> tuple[int | None, int | None]:
+    """The two numbers, with a missing one read from the wording. Never overwrites a number."""
+    worded_no, worded_abstentions = counted_votes(raw_result)
+    return (worded_no if no_votes is None else no_votes,
+            worded_abstentions if abstentions is None else abstentions)
