@@ -400,6 +400,14 @@ die einzige Stelle, an der Backend-Code die Schlüssel des Frontend-
 Verzeichnisses kennt, und das mit Grund: Welche Zeile aus welchem Dokument
 stammt, weiß nur die Datenbank.
 
+Jede Seite fragt nur ihre Quellen ab (`?keys=…`, die Liste je Seite steht in
+`SEITEN_BELEGE` in `web/frontend/lib/haushalt-ssr.ts`). Die ganze Antwort
+wiegt 470 KB. Für Gäste rendert der Server die Seite damit; der Browser holt
+sie zusammen mit den übrigen Antworten der Seite in einem Abruf
+(`/haushalt-daten`, `web/frontend/lib/haushalt-saat.ts`). Zitiert eine Seite
+eine Quelle, die dort fehlt, lädt `Quellenkontext` sie einzeln nach;
+`tests/test_quellen_dokumente.py` hält die Liste gegen die Seiten.
+
 Drei Regeln, die die Oberfläche daraus ableitet
 (`web/frontend/lib/haushalt-dokumente.ts`):
 

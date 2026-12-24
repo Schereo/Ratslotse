@@ -188,7 +188,7 @@ export default function ChangelogPage() {
             {versions.filter((v, i) => v.version === "Unreleased" || i <= VOLL_VERSIONEN).map((v) => (
               <section key={v.version} className="border-t border-border pt-6">
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <h2 className="text-lg font-semibold text-foreground">{v.version === "Unreleased" ? "Unreleased" : `v${v.version}`}</h2>
+                  <h2 className="text-lg font-semibold text-foreground">{v.version === "Unreleased" ? "Neueste Änderungen" : `v${v.version}`}</h2>
                   {v.date && <span className="text-xs text-muted-foreground">{v.date}</span>}
                 </div>
                 {v.sections.map((s) => (

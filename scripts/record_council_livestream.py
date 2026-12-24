@@ -229,13 +229,22 @@ def _record(ksinr: int, tracker: livetracker.LiveTracker | None,
             transcript: _Transcript | None = None) -> tuple[list[tuple[float, str]], str]:
     """Streamend, wenn möglich; sonst (oder wenn die Streaming-Sitzung nicht
     zustande kommt) in Stücken. Gibt die Segmente und den gegangenen Weg."""
+    listeners = [hook for hook in (transcript and transcript.add, tracker and tracker.on_segment) if hook]
+
+    def on_segment(start: float, end: float, text: str) -> None:
+        for hook in listeners:
+            try:
+                hook(start, end, text)
+            except Exception:  # noqa: BLE001 — one listener must not silence the other
+                log.exception("Utterance at %.0f s not handled by %s", start, hook)
+
     if stream_stt.configured():
         try:
             return stream_stt.record_and_transcribe(
                 on_window=tracker.on_window if tracker else None,
                 people=tracker.people if tracker else None,
                 stop=tracker.session_over if tracker else None,
-                on_segment=transcript.add if transcript else None,
+                on_segment=on_segment if listeners else None,
                 ksinr=ksinr), "gladia"
         except stream_stt.StreamUnavailable as exc:
             log.warning("Streaming nicht möglich (%s) — Rückfall auf Stücke", exc)
@@ -274,10 +283,26 @@ def _report(store: CouncilStore, ksinr: int, transcript_path: Path) -> dict:
         notify.zustellen(accounts)
         log.info("Sitzung %s: Bericht mit %d Texten, %d Meldung(en) eingereiht",
                  ksinr, len(report["items"]), queued)
-        return {"bericht_texte": len(report["items"]), "bericht_gemeldet": queued}
+        return {"bericht_texte": len(report["items"]), "bericht_gemeldet": queued,
+                **_instagram(store, ksinr)}
     except Exception:  # noqa: BLE001 — the report, not the recording
         log.exception("Bericht vom Abend für Sitzung %s gescheitert", ksinr)
         return {"bericht_fehler": 1}
+
+
+def _instagram(store: CouncilStore, ksinr: int) -> dict:
+    """The report in the wording for Instagram
+    (``council/session_instagram.py``), after mail and card are out. Without
+    it the social media bot uses the texts of the mail, so an error here is
+    logged and counted, and raises no alarm."""
+    from council import session_instagram
+
+    try:
+        wording = session_instagram.run(store, ksinr)
+        return {"bericht_instagram": sum(1 for t in (wording or {}).get("chosen") or [] if t)}
+    except Exception:  # noqa: BLE001 — the wording, not the report
+        log.exception("Instagram-Fassung für Sitzung %s gescheitert", ksinr)
+        return {"bericht_instagram_fehler": 1}
 
 
 def main() -> dict:
@@ -343,6 +368,12 @@ def main() -> dict:
         stats["live_staende"] = tracker.updates
         # Hat die Live-Verfolgung die Aufnahme beendet (Sitzung vorbei)?
         stats["sitzung_vorbei"] = int(tracker.session_over.is_set())
+        if tracker.floor is not None:
+            # Selbstkontrolle ohne Goldwerte: Wie oft berichtigte der Dank
+            # der Sitzungsleitung den Namen aus dem Aufruf?
+            stats["live_redner"] = dict(tracker.floor.stats)
+        if tracker.claim_watch is not None:
+            stats["live_claims"] = tracker.claim_watch.stats
     if not segments:
         return stats
 

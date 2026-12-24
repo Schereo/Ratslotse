@@ -73,6 +73,9 @@ struct AssistantTurn: Identifiable {
     /// Stopped with the stop button. Without the flag the cancelled stream
     /// would read like a dropped connection ("Die Verbindung riss ab").
     var stopped = false
+    /// Asked here and now: Lotti writes it in front of the reader
+    /// (`StreamingAnswer`). The fixtures stand there at once.
+    var isLive = false
 }
 
 // MARK: - Das Blatt
@@ -100,6 +103,12 @@ struct AssistantSheet: View {
     @State private var turns: [AssistantTurn] = []
     @State private var input = ""
     @State private var streaming: Task<Void, Never>?
+    /// The round whose answer is still being revealed — its chips wait, as on
+    /// the web (`schreibtKey` in `assistentin/panel.tsx`).
+    @State private var schreibt: UUID?
+    /// Counts every word that became visible: the conversation scrolls along
+    /// with what is shown, not with what arrived.
+    @State private var gewachsen = 0
     @State private var einwilligungLaeuft = false
     @State private var einwilligungFehler: String?
     /// The page's two curated starter questions (empty until loaded, and on
@@ -151,7 +160,9 @@ struct AssistantSheet: View {
                 .modifier(HarteKopfkante())
                 .safeAreaInset(edge: .bottom, spacing: 0) { unterkante }
                 .onChange(of: turns.count) { _, _ in zumEnde(proxy) }
-                .onChange(of: turns.last?.answer) { _, _ in zumEnde(proxy) }
+                .onChange(of: gewachsen) { _, _ in zumEnde(proxy) }
+                // The chips arrive once the text stands.
+                .onChange(of: schreibt) { _, _ in zumEnde(proxy) }
                 .onChange(of: composerFocused) { _, fokus in
                     if fokus { zumEnde(proxy) }
                 }
@@ -179,6 +190,12 @@ struct AssistantSheet: View {
         .task { await startfragenLaden() }
         .onAppear {
 #if DEBUG
+            // A real question without typing — to look at the answer as it
+            // is written, against a local backend (`RATSLOTSE_API_BASE_URL`).
+            if turns.isEmpty, let echt = ratsDebugValue("RATSLOTSE_DEBUG_LOTTI_FRAGE") {
+                frage(echt)
+                return
+            }
             guard fixture, turns.isEmpty else { return }
             // The empty chat with the fixture's starter chips — the live
             // starters need a signed-in account the visual QA doesn't have.
@@ -261,7 +278,18 @@ struct AssistantSheet: View {
             if !turn.answer.isEmpty {
                 lottiZeile {
                     VStack(alignment: .leading, spacing: RatsSpacing.xs) {
-                        LottiAnswerText(text: turn.answer)
+                        StreamingAnswer(
+                            text: turn.answer,
+                            live: turn.isLive,
+                            running: streaming != nil && turn.id == turns.last?.id,
+                            immediate: turn.stopped || turn.error != nil,
+                            onWriting: { laeuft in
+                                if laeuft { schreibt = turn.id } else if schreibt == turn.id { schreibt = nil }
+                            },
+                            onGrow: { gewachsen &+= 1 }
+                        ) { sichtbar, marke in
+                            LottiAnswerText(text: sichtbar, cursor: marke)
+                        }
                         if turn.stopped {
                             Text("Abgebrochen — die Antwort ist unvollständig.")
                                 .font(.footnote)
@@ -294,7 +322,7 @@ struct AssistantSheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            if turn.leadsToCouncilQuestion || turn.error != nil {
+            if (turn.leadsToCouncilQuestion || turn.error != nil) && schreibt != turn.id {
                 HStack(spacing: RatsSpacing.sm) {
                     if turn.leadsToCouncilQuestion {
                         chip(turn.handoff ? "Im Ratsarchiv fragen" : "Im Ratsarchiv nachsehen",
@@ -308,6 +336,7 @@ struct AssistantSheet: View {
                     }
                 }
                 .padding(.leading, Self.avatarSpalte + RatsSpacing.sm)
+                .ratsStaggered(0, enabled: turn.isLive)
             }
         }
     }
@@ -548,7 +577,7 @@ struct AssistantSheet: View {
         let verlauf = turns.suffix(3).map {
             AskRound(question: $0.question, answer: String($0.answer.prefix(600)))
         }
-        turns.append(AssistantTurn(question: frage, status: "Lotti liest die Seite …"))
+        turns.append(AssistantTurn(question: frage, status: "Lotti liest die Seite …", isLive: true))
         let index = turns.count - 1
         streaming = Task {
             defer { streaming = nil }
@@ -637,42 +666,52 @@ private extension String {
 /// (`questionAnswerBlocks`); wer sie ändert, ändert beide Flächen zugleich.
 struct LottiAnswerText: View {
     let text: String
+    /// Still being written: the cursor stands at the end of the last line,
+    /// and every new paragraph fades in (`StreamingAnswer`).
+    var cursor = false
 
     var body: some View {
+        let blocks = questionAnswerBlocks(text)
         VStack(alignment: .leading, spacing: RatsSpacing.sm) {
-            ForEach(Array(questionAnswerBlocks(text).enumerated()), id: \.offset) { _, block in
-                switch block {
-                case .heading(let s), .subheading(let s):
-                    // Überschriften verbietet der Prompt — käme doch eine,
-                    // ist sie ein normaler Satz und keine Zwischenzeile.
-                    absatz(s)
-                case .paragraph(let s):
-                    absatz(s)
-                case .table(let zeilen):
-                    // Lotti schreibt keine Tabellen (nur „Frag den Rat“ mit
-                    // `tables`); käme doch eine, steht jede Zeile als Satz da
-                    // („Jahr: 2025, Wert: 539 %“) statt roher Striche.
-                    if let tabelle = questionAnswerTable(zeilen) {
-                        ForEach(Array(tabelle.rows.enumerated()), id: \.offset) { _, zeile in
-                            absatz(zip(tabelle.head, zeile).map { "\($0): \($1)" }.joined(separator: ", "))
+            ForEach(Array(blocks.enumerated()), id: \.offset) { index, block in
+                let letzter = cursor && index == blocks.count - 1
+                Group {
+                    switch block {
+                    case .heading(let s), .subheading(let s):
+                        // Überschriften verbietet der Prompt — käme doch eine,
+                        // ist sie ein normaler Satz und keine Zwischenzeile.
+                        absatz(s, marke: letzter)
+                    case .paragraph(let s):
+                        absatz(s, marke: letzter)
+                    case .table(let zeilen):
+                        // Lotti schreibt keine Tabellen (nur „Frag den Rat“ mit
+                        // `tables`); käme doch eine, steht jede Zeile als Satz da
+                        // („Jahr: 2025, Wert: 539 %“) statt roher Striche.
+                        if let tabelle = questionAnswerTable(zeilen) {
+                            ForEach(Array(tabelle.rows.enumerated()), id: \.offset) { i, zeile in
+                                absatz(zip(tabelle.head, zeile).map { "\($0): \($1)" }.joined(separator: ", "),
+                                       marke: letzter && i == tabelle.rows.count - 1)
+                            }
                         }
-                    }
-                case .list(let zeilen):
-                    VStack(alignment: .leading, spacing: RatsSpacing.xs) {
-                        ForEach(Array(zeilen.enumerated()), id: \.offset) { _, zeile in
-                            HStack(alignment: .firstTextBaseline, spacing: RatsSpacing.xs) {
-                                Text("·").foregroundStyle(RatsColor.muted)
-                                absatz(zeile)
+                    case .list(let zeilen):
+                        VStack(alignment: .leading, spacing: RatsSpacing.xs) {
+                            ForEach(Array(zeilen.enumerated()), id: \.offset) { i, zeile in
+                                HStack(alignment: .firstTextBaseline, spacing: RatsSpacing.xs) {
+                                    Text("·").foregroundStyle(RatsColor.muted)
+                                    absatz(zeile, marke: letzter && i == zeilen.count - 1)
+                                }
+                                .ratsStaggered(0, enabled: cursor)
                             }
                         }
                     }
                 }
+                .ratsStaggered(0, enabled: cursor)
             }
         }
     }
 
-    private func absatz(_ s: String) -> some View {
-        Text(inline(s))
+    private func absatz(_ s: String, marke: Bool = false) -> some View {
+        Text(marke ? inline(s) + answerCursor() : inline(s))
             .font(.callout)
             .foregroundStyle(RatsColor.text)
             .textSelection(.enabled)

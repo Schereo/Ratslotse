@@ -181,7 +181,7 @@ function bereichAusParam(zeilen: HaushaltZeile[], eingang: string): HaushaltZeil
 
 function BereichInner() {
   const slug = useSearchParams().get("name") ?? "";
-  const { data, loading } = useFetch<Daten>(haushaltUrl(FELDER));
+  const { data, loading } = useFetch<Daten>(haushaltUrl(FELDER, TEILHAUSHALT_POSTEN));
   // Vorbericht, Budgetbericht und Produkte montieren erst mit den
   // Hauptdaten — ihre Abrufe laufen über die feste Tabelle gleich mit.
   usePreload(bereichUrls(slug));
@@ -215,9 +215,9 @@ function BereichInner() {
     const auswahl = bereiche(zeilen);
     return (
       <div className="mx-auto max-w-[64ch] py-12 text-sm text-muted-foreground">
-        <p className="text-center">
+        <h1 className="text-center text-base font-semibold text-foreground">
           {slug.trim() ? "Diesen Bereich kennen wir nicht." : "Welchen Bereich möchtest du sehen?"}
-        </p>
+        </h1>
         {auswahl.length > 0 && (
           <ul className="mt-4 flex flex-wrap justify-center gap-1.5">
             {auswahl.map((r) => (
@@ -349,7 +349,7 @@ function BereichInner() {
       <div className="hh-tafel rounded-2xl p-4 sm:p-6">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
       <div className="min-w-0">
-        <h1 className="font-display text-2xl font-bold tracking-tight sm:text-[25px]">{kanon.name}</h1>
+        <h1 className="font-display text-2xl font-bold tracking-tight sm:text-[25px]">{kanon.name.replaceAll("/", "/\u200b")}</h1>
         {/* Die Zeile Klartext steht überall dort, wo der Name auftaucht — hier
             als Absatz direkt darunter (Wörterbuch, `lib/haushalt-bereiche.ts`). */}
         {kanon.klartext && (
@@ -639,9 +639,7 @@ function BereichInner() {
                   {series.length < years.length
                     ? <>Vor {series[0].year} führte der Plan den Bereich unter anderem Namen — die
                         Reihe beginnt dort, wo der Name belegt ist.</>
-                    : <>Der Bereich heißt seit {series[0].year} unverändert; nur deshalb zeigen wir
-                        die Reihe durchgehend. Wo Teilhaushalte umbenannt oder neu zugeschnitten
-                        wurden, zeigen wir keine Kurve.</>}
+                    : <>Der Bereich heißt seit {series[0].year} unverändert.</>}
                   {" "}Planwerte, nicht Jahresabschluss<Beleg q="plan" />.
                 </p>
               </>
@@ -649,8 +647,8 @@ function BereichInner() {
           })() : (
             <div className="mt-3 rounded-xl border-2 border-dashed border-border bg-muted/40 p-5 text-center">
               <p className="mx-auto max-w-[52ch] text-[12.5px] leading-relaxed text-foreground/80">
-                Für frühere Jahre führte der Haushaltsplan diesen Bereich unter anderem Namen —
-                wir zeigen keine Kurve, bevor wir sie belegen können. Die Gesamtsummen gibt es:{" "}
+                Für frühere Jahre führte der Haushaltsplan diesen Bereich unter anderem Namen.
+                Die Gesamtsummen gibt es:{" "}
                 <Link href="/haushalt" className="font-semibold text-primary">Zeitreihe in der Übersicht</Link>.
               </p>
             </div>
@@ -788,6 +786,9 @@ function BereichInner() {
  *  Feldliste und Typ kommen aus derselben Zeile: Ein Zugriff auf ein
  *  nicht angefordertes Feld ist ein Fehler beim Bauen, kein leerer Block. */
 const FELDER = ["years", "income_statement", "product_years", "variance_reasons"] as const;
+/** Of the area level: the kinds of income (1–11, `EigeneErtraege`) and the
+ *  totals of income and expenses (12, 20) — not the other twenty items. */
+const TEILHAUSHALT_POSTEN = "1,2,3,4,5,6,7,8,9,10,11,12,20";
 
 /** Der Ausschnitt, den diese Seite holt. */
 type Daten = HaushaltAuswahl<typeof FELDER[number]>;

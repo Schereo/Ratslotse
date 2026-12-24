@@ -25,10 +25,12 @@ import { Abschnitte, ANKER_KLASSE } from "@/components/haushalt/abschnitte";
 import { SchrittKicker, SchrittWeiter } from "@/components/haushalt/schritt-weiter";
 import { SchrittPfad } from "@/components/haushalt/schritt-pfad";
 import { Seitenbuehne, SeitenbuehneLaedt, ZaehlZahl } from "@/components/haushalt/seitenbuehne";
-import { InvestitionsplanAbschnitt, planBestand, PROGRAMM_URL } from "@/components/haushalt/section-investitionsplan";
+import { InvestitionsplanAbschnitt, planBestand } from "@/components/haushalt/section-investitionsplan";
+import { INVESTMENTS_URL } from "@/components/haushalt/finanzhaushalt-plan";
 import { ANLAGEN_URL, GebautAbschnitt, gebautBestand } from "@/components/haushalt/section-gebaut";
 import { useFetch } from "@/lib/use-fetch";
-import type { ProgrammDaten } from "@/lib/haushalt-investitionsprogramm";
+import { startJahr, type InvestitionenDaten } from "@/lib/haushalt-investitionen";
+import { useProgramm } from "@/lib/use-programm";
 import type { GebautDaten } from "@/lib/haushalt-gebaut";
 import { FinanzhaushaltPlan } from "@/components/haushalt/finanzhaushalt-plan";
 
@@ -49,9 +51,10 @@ function InvestitionenInner() {
   // NahtSäulen tragen, mit den Funktionen der Abschnitte gerechnet —
   // geteilte Abrufe, schon im Server-HTML.
   // `undefined` = lädt, `null` = entschieden nichts — dann keine Bühne.
-  const programm = useFetch<ProgrammDaten>(PROGRAMM_URL, { shared: true });
+  const investitionen = useFetch<InvestitionenDaten>(INVESTMENTS_URL, { shared: true });
+  const programm = useProgramm(startJahr(investitionen.data));
   const anlagen = useFetch<GebautDaten>(ANLAGEN_URL, { shared: true });
-  const plan = programm.loading ? undefined : planBestand(programm.data);
+  const plan = investitionen.loading || programm.loading ? undefined : planBestand(programm.daten);
   const gebaut = anlagen.loading ? undefined : gebautBestand(anlagen.data);
   return (
     // KEIN gemeinsames `year`: Der Plan zeigt den gewählten Jahrgang (`?year=`),

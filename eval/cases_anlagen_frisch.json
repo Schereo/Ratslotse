@@ -1,0 +1,310 @@
+[
+ {
+  "id": "rettung-kuendigungsfrist",
+  "art": "satzung",
+  "teil": "frisch",
+  "question": "Wie schnell kommt die Stadt aus der Vereinbarung über die Rettungsdienst-Preise ab 2026 wieder heraus?",
+  "fakt": "Die Entgeltvereinbarung kann mit einer Frist von drei Monaten schriftlich gekündigt werden.",
+  "dok": "Entgeltvereinbarung",
+  "stelle": [
+   "Frist von drei Monaten schriftlich"
+  ]
+ },
+ {
+  "id": "fliegerhorst-schuerfe",
+  "art": "bericht",
+  "teil": "frisch",
+  "question": "Wie wurde am alten Schießstand auf dem Fliegerhorst nach Schadstoffen gegraben?",
+  "fakt": "Die Staatsanwaltschaft ließ sechs Baggerschürfe bis zu 3,90 m Tiefe anlegen.",
+  "dok": "Groundsolution|Fliegerhorst",
+  "stelle": [
+   "sechs Baggersch.{0,60}3,90 ?m"
+  ]
+ },
+ {
+  "id": "kinder-schwimmen",
+  "art": "bericht",
+  "teil": "frisch",
+  "question": "Woran liegt es, dass viele Kinder in Oldenburg schlecht schwimmen können?",
+  "fakt": "Genannt werden veränderte Freizeitgestaltung, Bäderschließungen und der dadurch schlechtere Zugang zu Schwimmbädern.",
+  "dok": "Jugendgesundheit",
+  "stelle": [
+   "Bäderschließungen und der damit"
+  ]
+ },
+ {
+  "id": "fluechtlinge-land-personal",
+  "art": "bericht",
+  "teil": "frisch",
+  "question": "Wie viel zahlte das Land 2016 höchstens für eine Personalstelle in der Flüchtlingssozialarbeit?",
+  "fakt": "Finanzhilfen für Personalausgaben bis 38.400 Euro jährlich, dazu Sachausgaben bis 15 %.",
+  "dok": "Haushalt 2016.*Soziales",
+  "stelle": [
+   "38\\.400 EUR"
+  ]
+ },
+ {
+  "id": "sandkruger-hecke",
+  "art": "satzung",
+  "teil": "frisch",
+  "question": "Müssen Parkplätze beim Neubau an der Sandkruger Straße eingegrünt werden?",
+  "fakt": "Ja: Flächen für vier und mehr Kraftfahrzeuge brauchen eine durchgehende, mindestens 1,00 Meter hohe Umpflanzung aus Heckenpflanzen.",
+  "dok": "Sandkruger",
+  "stelle": [
+   "vier und mehr Kraftfahrzeugen"
+  ]
+ },
+ {
+  "id": "haltestelle-helene-lange",
+  "art": "bericht",
+  "teil": "frisch",
+  "question": "Was gab die Stadt 2013 für die neue Bushaltestelle an der Helene-Lange-Schule am Marschweg aus?",
+  "fakt": "10.000 Euro aus dem Rad- und Fußwegeprogramm für die Umfeldgestaltung.",
+  "dok": "Fußwegeprogramm",
+  "stelle": [
+   "Haltestelle IGS Helene Lange.{0,700}10\\.000"
+  ]
+ },
+ {
+  "id": "igs-floetenteich-fassade",
+  "art": "bericht",
+  "teil": "frisch",
+  "question": "Wann sollte die Fassade der IGS Flötenteich fertig saniert sein?",
+  "fakt": "Nach dem Stand Mitte 2024 war das Projekt überwiegend abgeschlossen, vollständige Fertigstellung Ende 2024.",
+  "dok": "Finanz- und Leistungsbericht",
+  "stelle": [
+   "IGS Flötenteich, energetische Sanierung Fassade.{0,200}Ende 2024"
+  ]
+ },
+ {
+  "id": "kultur-eigenmittel",
+  "art": "satzung",
+  "teil": "frisch",
+  "question": "Bekommt ein Kulturverein Geld von der Stadt, ohne vorher woanders gefragt zu haben?",
+  "fakt": "Nein: Vor dem Antrag sind andere Finanzierungs- und Fördermöglichkeiten zu prüfen, das Ergebnis ist auf Nachfrage nachzuweisen.",
+  "dok": "Kultureinrichtungen",
+  "stelle": [
+   "alternative Finanzierungs- und Fördermöglichkeiten zu prüfen"
+  ]
+ },
+ {
+  "id": "heiligengeiststrasse-zentrum",
+  "art": "gutachten",
+  "teil": "frisch",
+  "question": "Gehört die Heiligengeiststraße noch zur Einkaufsinnenstadt?",
+  "fakt": "Das Einzelhandelsentwicklungskonzept 2024 verkürzt den zentralen Versorgungsbereich Innenstadt um die Heiligengeiststraße.",
+  "dok": "Mittlere ?Innenstadt|Einzelhandel",
+  "stelle": [
+   "Verkürzung um die Heiligengeist"
+  ]
+ },
+ {
+  "id": "everstenmoor-strafe",
+  "art": "satzung",
+  "teil": "frisch",
+  "question": "Welche Strafe droht, wenn man sich im Everstenmoor nicht an die Regeln hält?",
+  "fakt": "Eine Geldbuße bis zu 50.000 Euro.",
+  "dok": "Everstenmoor",
+  "stelle": [
+   "Geldbuße bis zu 50\\.000"
+  ]
+ },
+ {
+  "id": "hallensichel-baumscheibe",
+  "art": "satzung",
+  "teil": "frisch",
+  "question": "Wie viel Platz bekommen Bäume auf den Parkplätzen an der Hallensichel im Fliegerhorst?",
+  "fakt": "Die durchwurzelbare, unbefestigte Fläche je Baumscheibe muss mindestens 16 m² betragen.",
+  "dok": "Hallensichel",
+  "stelle": [
+   "mindestens 16 ?m²"
+  ]
+ },
+ {
+  "id": "schulschwaenzer-40-tage",
+  "art": "bericht",
+  "teil": "frisch",
+  "question": "Wie viele Schüler schwänzten in Oldenburg vor zwanzig Jahren richtig lange?",
+  "fakt": "Im Schuljahr 2005/2006 fehlten 49 Schüler mehr als 40 Tage unentschuldigt.",
+  "dok": "Schulverweigerung",
+  "stelle": [
+   "Mehr als 40 Tage fehlten insgesamt 49"
+  ]
+ },
+ {
+  "id": "zirkus-tierarten",
+  "art": "bericht",
+  "teil": "frisch",
+  "question": "Welche Tiere kann ein reisender Zirkus nicht artgerecht halten, laut Bundesrat?",
+  "fakt": "Affen, Bären, Elefanten, Giraffen, Nilpferde und Nashörner.",
+  "dok": "Bundesrat|Zirkus",
+  "stelle": [
+   "Giraffen, Nilpferden und Nashörnern"
+  ]
+ },
+ {
+  "id": "osternburger-markt-wohnungen",
+  "art": "bericht",
+  "teil": "frisch",
+  "question": "Wie viele Wohnungen gibt es rund um den Osternburger Markt?",
+  "fakt": "Im Untersuchungsgebiet liegen 393 Wohngebäude mit insgesamt 1033 Wohnungen.",
+  "dok": "Osternburger Markt",
+  "stelle": [
+   "1033 Wohnungen"
+  ]
+ },
+ {
+  "id": "vereine-eigene-anlagen",
+  "art": "tabelle",
+  "teil": "frisch",
+  "question": "Wie viele Sportvereine in Oldenburg haben eigene Sportplätze oder Hallen?",
+  "fakt": "38 bis 39 Vereine haben vereinseigene Sportanlagen (Haushaltsentwurf 2026).",
+  "dok": "THH06|Haushalt",
+  "stelle": [
+   "Sportvereine mit vereinseigenen Sportanlagen"
+  ]
+ },
+ {
+  "id": "ago-kosten-gruende",
+  "art": "bericht",
+  "teil": "frisch",
+  "question": "Warum wurde der Umbau am Alten Gymnasium 2023 teurer?",
+  "fakt": "Die Kosten steigen auf rund 14,5 Mio. Euro, vor allem wegen Stoffpreissteigerungen und ausgelasteter Firmen.",
+  "dok": "Leistungsbericht",
+  "stelle": [
+   "ca\\. 14,5 Mio"
+  ]
+ },
+ {
+  "id": "korex-stunden",
+  "art": "bericht",
+  "teil": "frisch",
+  "question": "Wie viel Personal hat die Oldenburger Stelle gegen Rechtsextremismus?",
+  "fakt": "Die Mitarbeitenden von KoRex haben insgesamt 25 Wochenstunden.",
+  "dok": "KoReX|Rechtsextremismus",
+  "stelle": [
+   "insgesamt 25 Wochenstunden"
+  ]
+ },
+ {
+  "id": "sporthalle-osternburg-zuschuss",
+  "art": "tabelle",
+  "teil": "frisch",
+  "question": "Wie viel gibt die Stadt zur Sporthalle am Osternburger Markt dazu, nachdem der Bau teurer wurde?",
+  "fakt": "Der städtische Zuschuss soll um 160.000 auf 510.000 Euro steigen.",
+  "dok": "Synopse|Haushalt 2023",
+  "stelle": [
+   "160\\.000 Euro auf 510\\.000"
+  ]
+ },
+ {
+  "id": "schulbegleitung-vertraege",
+  "art": "bericht",
+  "teil": "frisch",
+  "question": "Wie viele Schulen machten 2018 beim gemeinsamen Budget für Schulbegleitung mit?",
+  "fakt": "Bis Herbst 2018 hatten 31 Schulen Kooperationsverträge abgeschlossen.",
+  "dok": "Haushalt 2019.*Soziales",
+  "stelle": [
+   "bereits 31 Schulen"
+  ]
+ },
+ {
+  "id": "windraeder-ellerholtweg",
+  "art": "gutachten",
+  "teil": "frisch",
+  "question": "Wie hoch sollten die Windräder am Ellerholtweg werden?",
+  "fakt": "Vier Anlagen vom Typ Enercon E101 mit einer Gesamthöhe von 150 m.",
+  "dok": "Ellerholtweg|Windkraft",
+  "stelle": [
+   "Gesamthöhe von 150 ?m"
+  ]
+ },
+ {
+  "id": "pakete-letzte-meile",
+  "art": "bericht",
+  "teil": "frisch",
+  "question": "Wie sollen Pakete in die Innenstadt kommen, ohne dass überall Lieferwagen stehen?",
+  "fakt": "Der Städtetag schlägt Micro-Hubs vor, von denen Pakete per Lastenrad, zu Fuß oder E-Scooter verteilt werden.",
+  "dok": "NST|Innenst",
+  "stelle": [
+   "Micro-Hubs anfahren"
+  ]
+ },
+ {
+  "id": "bad-schliessung-2027",
+  "art": "tabelle",
+  "teil": "frisch",
+  "question": "Wann machen die Oldenburger Bäder 2027 zu?",
+  "fakt": "Geplant ist eine Schließung vom 22.11. bis zum 12.12.2027.",
+  "dok": "Wirtschaftsplan 2027",
+  "stelle": [
+   "22\\.11\\. bis zum 12\\.12\\.2027"
+  ]
+ },
+ {
+  "id": "awb-frauen-fuehrerschein",
+  "art": "bericht",
+  "teil": "frisch",
+  "question": "Warum arbeiten so wenige Frauen bei der Müllabfuhr der Stadt?",
+  "fakt": "Ein Problem in vielen Ausschreibungen ist der oft geforderte Berufskraftfahrerführerschein.",
+  "dok": "Gleichstellungsplan",
+  "stelle": [
+   "oft geforderte Voraussetzung des Berufskraft"
+  ]
+ },
+ {
+  "id": "drei-notaerzte",
+  "art": "bericht",
+  "teil": "frisch",
+  "question": "Was passiert, wenn in Oldenburg drei Notärzte gleichzeitig gebraucht werden, laut Bedarfsplan von 2009?",
+  "fakt": "Den dritten gleichzeitigen Einsatz deckt ein Fahrzeug des Rettungsdienstes des Landkreises Oldenburg ab.",
+  "dok": "Bedarfsplan",
+  "stelle": [
+   "benachbarten Rettungsdienstträger"
+  ]
+ },
+ {
+  "id": "kuehlschrank-eigenanteil",
+  "art": "bericht",
+  "teil": "frisch",
+  "question": "Was mussten Haushalte mit wenig Geld 2017 für einen neuen sparsamen Kühlschrank selbst zahlen?",
+  "fakt": "50 Euro je Erwachsenem und 20 Euro je Kind, höchstens 150 Euro je Haushalt.",
+  "dok": "Energieprojekte",
+  "stelle": [
+   "maximale Eigenanteil pro Haushalt"
+  ]
+ },
+ {
+  "id": "burgstrasse-groesse",
+  "art": "bericht",
+  "teil": "frisch",
+  "question": "Wie groß war das Sanierungsgebiet Burgstraße am Anfang?",
+  "fakt": "13.500 m² mit 33 Eigentümern, 2008 um 1.400 m² erweitert.",
+  "dok": "Burgstraße",
+  "stelle": [
+   "13\\.500 ?m²"
+  ]
+ },
+ {
+  "id": "namensaenderung-dauer",
+  "art": "tabelle",
+  "teil": "frisch",
+  "question": "Wie lange dauert es in Oldenburg, seinen Namen amtlich ändern zu lassen?",
+  "fakt": "Im Durchschnitt höchstens 40 Tage vom Antrag bis zum Bescheid, wenn die Unterlagen vollständig sind.",
+  "dok": "THH05|Haushalt",
+  "stelle": [
+   "Namensänderungen von Antragseingang"
+  ]
+ },
+ {
+  "id": "energiebericht-turnus",
+  "art": "tabelle",
+  "teil": "frisch",
+  "question": "Wie oft legt die Stadt einen Bericht über ihren CO2-Ausstoß vor?",
+  "fakt": "Alle zwei Jahre einen gesamtstädtischen Energie- und CO2-Bericht, jeder zweite bilanziert alle Treibhausgase.",
+  "dok": "THH09|Haushalt",
+  "stelle": [
+   "Alle zwei Jahre wird ein regelmäßiger"
+  ]
+ }
+]

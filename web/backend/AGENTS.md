@@ -73,6 +73,9 @@ require_tools = require_permission("council_tools")   # module constant next to 
 _user: dict = Depends(require_tools),
 ```
 
+Admin endpoints take `Depends(require_admin)`: it also refuses a session opened
+from a mail link. `require_permission("admin")` does not start.
+
 `user["role"] == "admin"` in a router is exactly the mistake this was built
 against: since 09/2026 an account carries **several** roles, and every new one
 would otherwise have to be added at every check. Whoever secures a whole

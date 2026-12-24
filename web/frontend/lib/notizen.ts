@@ -20,11 +20,15 @@ export interface NoteDoc { text: string }
 
 // ---- Schlüssel der Sitzung ------------------------------------------------
 
-let sitzung: { owner: number; dk: CryptoKey } | null = null;
+let sitzung: { owner: number; dk: CryptoKey; version: number } | null = null;
 const hoerer = new Set<() => void>();
 
-export function sessionKey(owner: number): CryptoKey | null {
-  return sitzung?.owner === owner ? sitzung.dk : null;
+/** `version`: nur, wenn der Schlüssel zu dieser `key_version` gehört. Wer auf
+ *  einem anderen Gerät neu angefangen hat, hat hier noch den alten — damit
+ *  Geschriebenes ließe sich nie wieder öffnen. */
+export function sessionKey(owner: number, version?: number): CryptoKey | null {
+  if (sitzung?.owner !== owner || (version != null && sitzung.version !== version)) return null;
+  return sitzung.dk;
 }
 
 export function onKeyChange(fn: () => void): () => void {
@@ -63,21 +67,30 @@ function idb<T>(fn: (s: IDBObjectStore) => IDBRequest<T>, modus: IDBTransactionM
   });
 }
 
-export async function setSessionKey(owner: number, dk: CryptoKey, merken: boolean): Promise<void> {
-  sitzung = { owner, dk };
-  if (merken) await idb((s) => s.put(dk, `konto:${owner}`), "readwrite");
+export async function setSessionKey(owner: number, dk: CryptoKey, merken: boolean, version: number): Promise<void> {
+  sitzung = { owner, dk, version };
+  if (merken) await idb((s) => s.put({ dk, version }, `konto:${owner}`), "readwrite");
   melden();
 }
 
-/** Ein gemerkter Schlüssel dieses Geräts, falls es einen gibt. */
-export async function rememberedKey(owner: number): Promise<CryptoKey | null> {
-  if (sessionKey(owner)) return sessionKey(owner);
-  const dk = await idb<CryptoKey>((s) => s.get(`konto:${owner}`) as IDBRequest<CryptoKey>, "readonly");
-  if (dk) {
-    sitzung = { owner, dk };
-    melden();
+type Gemerkt = { dk: CryptoKey; version: number };
+
+/** Ein gemerkter Schlüssel dieses Geräts, falls es einen gibt. Passt er nicht
+ *  zur verlangten `version`, ist er von vor einem Neuanfang und fällt weg. */
+export async function rememberedKey(owner: number, version?: number): Promise<CryptoKey | null> {
+  const offen = sessionKey(owner, version);
+  if (offen) return offen;
+  const roh = await idb<Gemerkt | CryptoKey>((s) => s.get(`konto:${owner}`), "readonly");
+  if (!roh) return null;
+  // Bis 12/2026 lag dort der Schlüssel allein; damals gab es nur Version 1.
+  const g: Gemerkt = "dk" in roh ? roh : { dk: roh, version: 1 };
+  if (version != null && g.version !== version) {
+    await idb((s) => s.delete(`konto:${owner}`), "readwrite");
+    return null;
   }
-  return dk;
+  sitzung = { owner, ...g };
+  melden();
+  return g.dk;
 }
 
 // ---- Anmelde-Passkey dieser Sitzung (lib/passkey.ts) -------------------------
@@ -131,7 +144,7 @@ export const resetNotes = () => api.del<{ deleted: number }>("/notes/keys");
 
 export type NoteArt = NoteEntry["kind"];
 
-const pfad = (kind: TargetKind, key: string, art: NoteArt = "note") =>
+const pfad = (kind: TargetKind, key: string, art: NoteArt) =>
   `/notes/${kind}/${encodeURIComponent(key)}/${art}`;
 
 export interface Loaded<T> { doc: T | null; version: number; updatedAt: string; lesbar: boolean }
@@ -146,22 +159,55 @@ export async function loadDoc<T>(dk: CryptoKey, kind: TargetKind, key: string, a
 }
 
 export type SaveResult<T> =
-  | { ok: true; version: number; updatedAt: string }
-  | { ok: false; conflict: Loaded<T> | null };
+  | { ok: true; version: number; updatedAt: string | null }
+  | { ok: false; conflict: Loaded<T> | null; neuerSchluessel?: boolean };
 
+export type NoteBlob = Awaited<ReturnType<typeof k.encryptNote>>;
+
+export const encryptDoc = <T>(dk: CryptoKey, kind: TargetKind, key: string, art: NoteArt, doc: T): Promise<NoteBlob> =>
+  k.encryptNote(dk, k.aad(kind, key, art), doc);
+
+/** `fertig`: derselbe Text, schon verschlüsselt (`encryptDoc`) — damit das
+ *  Speichern beim Verlassen der Seite nicht auf WebCrypto warten muss. */
 export async function saveDoc<T>(dk: CryptoKey, keyVersion: number, kind: TargetKind, key: string, art: NoteArt,
-  doc: T, baseVersion: number): Promise<SaveResult<T>> {
-  const blob = await k.encryptNote(dk, k.aad(kind, key, art), doc);
+  doc: T, baseVersion: number, fertig?: NoteBlob): Promise<SaveResult<T>> {
+  const blob = fertig ?? await encryptDoc(dk, kind, key, art, doc);
   try {
-    const n = await api.put<NoteEntry>(pfad(kind, key, art), { ...blob, key_version: keyVersion, version: baseVersion });
+    const n = await api.put<NoteEntry>(pfad(kind, key, art), { ...blob, key_version: keyVersion, version: baseVersion },
+      { keepalive: true });
     return { ok: true, version: n.version, updatedAt: n.updated_at };
   } catch (e) {
-    if (!(e instanceof ApiError) || e.status !== 409) throw e;
-    let current: NoteEntry | null = null;
-    try { current = (JSON.parse(e.message) as { current?: NoteEntry | null }).current ?? null; } catch { /* nur Text */ }
-    if (!current) return { ok: false, conflict: null };
-    const alt = await k.decryptNote<T>(dk, k.aad(kind, key, art), current.iv, current.ciphertext);
-    return { ok: false, conflict: { doc: alt, version: current.version, updatedAt: current.updated_at, lesbar: alt != null } };
+    return konfliktAus<T>(e, dk, keyVersion, kind, key, art);
+  }
+}
+
+/** Ein 409 ist eine Frage, kein Fehler: der andere Stand, `null`, wenn die
+ *  Notiz inzwischen weg ist — oder nur ein Satz, dann gilt der Schlüssel
+ *  nicht mehr (auf einem anderen Gerät neu angefangen). */
+async function konfliktAus<T>(e: unknown, dk: CryptoKey, keyVersion: number, kind: TargetKind, key: string, art: NoteArt): Promise<SaveResult<T>> {
+  if (!(e instanceof ApiError) || e.status !== 409) throw e;
+  let current: NoteEntry | null;
+  try {
+    current = (JSON.parse(e.message) as { current?: NoteEntry | null }).current ?? null;
+  } catch {
+    return { ok: false, conflict: null, neuerSchluessel: true };
+  }
+  if (!current) return { ok: false, conflict: null };
+  // Under another key: not to be read here, and so nothing to choose between.
+  if (current.key_version !== keyVersion) return { ok: false, conflict: null, neuerSchluessel: true };
+  const alt = await k.decryptNote<T>(dk, k.aad(kind, key, art), current.iv, current.ciphertext);
+  return { ok: false, conflict: { doc: alt, version: current.version, updatedAt: current.updated_at, lesbar: alt != null } };
+}
+
+/** Löschen heißt: genau die Fassung, auf der das leere Feld beruht. Hat ein
+ *  anderes Gerät inzwischen weitergeschrieben, kommt dessen Stand zurück. */
+export async function deleteDoc<T>(dk: CryptoKey, keyVersion: number, kind: TargetKind, key: string, art: NoteArt,
+  baseVersion: number): Promise<SaveResult<T>> {
+  try {
+    await api.del<void>(`${pfad(kind, key, art)}?version=${baseVersion}&key_version=${keyVersion}`, undefined, { keepalive: true });
+    return { ok: true, version: 0, updatedAt: null };
+  } catch (e) {
+    return konfliktAus<T>(e, dk, keyVersion, kind, key, art);
   }
 }
 
@@ -181,7 +227,9 @@ export async function sessionTranscripts(dk: CryptoKey, ksinr: number): Promise<
  *  nie das amtliche Ergebnis. */
 export interface TranscriptDoc { text: string; outcome: "accepted" | "rejected" | "postponed" | "noted" | null }
 
-export const deleteDoc = (kind: TargetKind, key: string, art: NoteArt = "note") => api.del<void>(pfad(kind, key, art));
+export const OUTCOME_LABEL: Record<NonNullable<TranscriptDoc["outcome"]>, string> = {
+  accepted: "Angenommen", rejected: "Abgelehnt", postponed: "Vertagt", noted: "Zur Kenntnis",
+};
 
 /** Mindestlänge der Passphrase: Sie schützt Notizen gegen jeden, der die
  *  Datenbank bekommt — und lässt sich, anders als ein Login, nicht bremsen. */

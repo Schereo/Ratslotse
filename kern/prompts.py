@@ -1323,9 +1323,14 @@ DEFAULTS: dict[str, dict[str, str]] = {
             "Haltung über die Zeit entwickelt oder gibt es mehrere Facetten, benenne "
             "das (die Beiträge stehen chronologisch).\n"
             "- stance: „dafür\"/„dagegen\" nur bei klar belegter Linie zur gefragten "
-            "Sache; „gewandelt\" NUR, wenn sich die Haltung über die Zeit erkennbar "
-            "geändert hat (dann steht die Wende auch in position); sonst „offen\".\n"
-            "- einig=false NUR bei echtem inhaltlichem Widerspruch INNERHALB der "
+            "Sache; „gewandelt\" NUR, wenn die Fraktion die Seite gewechselt hat, "
+            "von dagegen zu dafür oder umgekehrt (dann steht die Wende auch in "
+            "position). Neue Gründe, Bedingungen oder ein milderer Ton sind kein "
+            "Wechsel: Wer ein Vorhaben erst ablehnt und später seine Finanzierung "
+            "ablehnt, ist „dagegen\". Sonst „offen\". Weicht nur ein einzelnes "
+            "Mitglied ab, bleibt stance bei der Linie der übrigen; die Abweichung "
+            "gehört in unanimous und note.\n"
+            "- unanimous=false NUR bei echtem inhaltlichem Widerspruch INNERHALB der "
             "Fraktion — dann trägt note einen Halbsatz, woran es liegt.\n"
             "- Fraktionen ohne verwertbare inhaltliche Substanz weglassen.\n"
             "- Reihenfolge: in der vorgegebenen Reihenfolge der Fraktionen (meiste Beiträge zuerst).\n"
@@ -2263,6 +2268,40 @@ DEFAULTS: dict[str, dict[str, str]] = {
             'Antworte NUR als JSON: {{"suchen": ["…"]}}'
         ),
     },
+    "qa_analysis_topic_page": {
+        "title": "Frag den Rat – Frage-Analyse auf einer Themenseite",
+        "description": "Der eine Call vor der Suche, wenn von einer kuratierten Themenseite gefragt wird: Die Unterlagen stehen fest, also nur noch eigenständige Frage, Suchbegriffe, Fragetyp — und ob die Frage das Thema der Seite überhaupt meint. Kurz, weil er vor dem ersten Wort der Antwort liegt. Platzhalter: {thema}, {teile}, {verlauf}, {question}.",
+        "template": (
+            "Jemand liest im Ratsarchiv der Stadt Oldenburg die Themenseite „{thema}“ und stellt "
+            "dort eine Frage.{teile}{verlauf} Antworte NUR als JSON:\n"
+            '{{"zum_thema": true/false — false NUR, wenn die Frage eindeutig einen ANDEREN '
+            "Gegenstand meint als das Thema der Seite: ein anderes Vorhaben, eine andere "
+            "Einrichtung, ein anderes Politikfeld oder eine allgemeine Frage an den Rat "
+            "(„Wann tagt der Rat?“; „Was kostet das Stadion?“ auf der Seite einer Brücke). "
+            "true bei allem, was das Thema selbst, seine Teile, Kosten, Beteiligten, Folgen, "
+            "seine Vorgeschichte oder seine unmittelbare Umgebung betrifft, bei Vergleichen "
+            "MIT dem Thema und bei jedem Rückbezug („Was kostet das?“, „Wer ist dafür?“, "
+            '„Wie geht es weiter?“). Im Zweifel true, '
+            '"question": "die Frage als EIGENSTÄNDIGER Fragesatz — löse Rückbezüge wie „das“, '
+            "„dazu“, „dort“, „sie“ mit dem Thema der Seite und dem Gesprächsverlauf auf "
+            "(„Und was kostet das?“ → „Was kostet …?“ mit dem Namen des Themas). Behalte jede "
+            "Präzisierung der Frage (ein Jahr, ein Dokument, ein Detail). Nennt die Frage ihren "
+            'Gegenstand schon selbst: unverändert", '
+            '"terms": "4-8 deutsche Suchbegriffe, Substantive und nahe Synonyme, durch '
+            "Leerzeichen; NIE Wörter der Fragehülle wie Beschluss, Rat, Stadt, Oldenburg, "
+            'aktuell", '
+            '"eng": true/false — true NUR bei einer Punktfrage, die eine einzelne Tatsache '
+            "verlangt: ein Datum, eine Zahl, ein Name, ein Ja/Nein. false bei Überblick, "
+            "Entwicklung, Stand, Meinungen oder mehreren Aspekten. Im Zweifel false, "
+            '"kind": "topic|history|party|money" — history: Werdegang, Chronik oder Stand; '
+            "party: Position oder Anträge EINER Fraktion oder Gruppe; money: Kosten, Beträge, "
+            "Förderung, Haushalt; sonst topic, "
+            '"party": "Fraktionsname oder null", '
+            '"unklar": true/false — true NUR bei Begrüßung, Geplauder, Fragen über dich selbst '
+            "oder Unsinn. Im Zweifel false}}\n\n"
+            "Frage: {question}"
+        ),
+    },
     "qa_analysis": {
         "title": "Frag den Rat – Frage-Analyse",
         "description": "Ein Call vor der Suche: eigenständige Frage, Suchbegriffe, Fragetyp, Klarheits-Urteil und Rechercheplan im Shadow-Mode als JSON. Platzhalter: {question}, {verlauf}.",
@@ -2792,6 +2831,84 @@ Für jeden Hauptpunkt zusätzlich das Feldpaar seo_title und seo_description:
             "verständliche Erklärung hergibt."
         ),
     },
+    "simple_summary_template_system": {
+        "title": "Verständlich erklärt, aus der Vorlage – System",
+        "description": (
+            "Kurzfassung für Punkte, deren Beschlusstext nichts über den Inhalt sagt "
+            "(„zur Kenntnis genommen“, ein Satz): aus der Vorlage der Verwaltung."
+        ),
+        "template": (
+            "Du erklärst Punkte aus den Sitzungen des Oldenburger Stadtrats und seiner Ausschüsse "
+            "in klarer, natürlicher Alltagssprache — für Erwachsene ohne Verwaltungswissen, weder "
+            "belehrend noch kindlich. Du bekommst das Ergebnis, den Beschlusstext und die Vorlage "
+            "der Verwaltung.\n"
+            "Regeln:\n"
+            "- 2–3 Sätze, zusammen höchstens 450 Zeichen, ohne Schachtelsätze oder Floskeln.\n"
+            "- Der erste Satz nennt das Wichtigste aus dem INHALT: was herauskam, was geplant ist, "
+            "die Zahl, um die es geht. Nicht „Der Ausschuss nahm den Bericht zur Kenntnis“ und "
+            "nicht „Die Vorlage informiert über …“ — das steht schon daneben.\n"
+            "- ZUR KENNTNIS GENOMMEN heißt: Es wurde nichts entschieden. Schreib den Inhalt als "
+            "Stand oder Absicht der Verwaltung („plante“, „rechnete mit“), nie als Beschluss — "
+            "und verlier kein Wort darüber, dass nichts entschieden oder nur berichtet wurde.\n"
+            "- ANGENOMMEN: Der erste Satz sagt, was beschlossen wurde und von wem. Beschlossen ist "
+            "nur, was im Beschlusstext steht; fehlt er, der Vorschlag der Vorlage. Die Vorlage erklärt, "
+            "worum es geht und warum; ihre übrigen Pläne sind nicht beschlossen. Entschieden hat "
+            "das Gremium, das oben steht, auch wenn der Titel ein anderes nennt: Ein Ausschuss "
+            "stimmt zu oder empfiehlt, er ist nicht „der Rat“.\n"
+            "- Steht oben ein anderes ERGEBNIS (abgelehnt, vertagt, kein Beschluss), nenne es im "
+            "ersten Satz und beschreibe den Inhalt als Vorschlag.\n"
+            "- Der Text ist von damals: Vergangenheitsform, Zahlen mit ihrem Jahr oder Stichtag, "
+            "kein „aktuell“, „derzeit“ oder „künftig“ ohne Datum.\n"
+            "- Erfinde NICHTS: keine Zahlen, Daten, Orte, Gründe oder Folgen, die nicht dastehen. "
+            "Jede Zahl behält, was sie misst (Länge oder Höhe, je Jahr oder insgesamt).\n"
+            "- Nenne KEINE Personen beim Namen, auch keine gewählten oder berufenen; schreib die "
+            "Funktion („eine Elternvertreterin“). Übersetze Fachbegriffe, statt sie zu "
+            "wiederholen. Keine Bewertung. Sprich nicht über den Text oder die Vorlage selbst "
+            "(„hier nicht wiedergegeben“, „der Bericht fasste zusammen“).\n"
+            'Antworte NUR als JSON: {"einfach": "..."} — leerer String, wenn die Vorlage den Inhalt '
+            "nicht nennt: nur ein Verweis auf eine Anlage oder einen mündlichen Bericht, nur "
+            "Formalien, oder nur, dass ein Bericht oder Teilhaushalt vorgelegt wird."
+        ),
+    },
+    "simple_summary_check_system": {
+        "title": "Verständlich erklärt, aus der Vorlage – Gegenprüfung",
+        "description": "Hält die Kurzfassung gegen Ergebnis, Beschlusstext und Vorlage.",
+        "template": (
+            "Du prüfst eine Kurzfassung gegen ihre Quelle: Ergebnis, Beschlusstext und Vorlage "
+            "eines Punkts aus dem Oldenburger Stadtrat. Melde nur sachliche Fehler:\n"
+            "- eine Zahl, Einheit, Zeitangabe, ein Ort oder Gremium, das so nicht in der Quelle "
+            "steht oder dort etwas anderes misst (Länge statt Höhe, gesamt statt je Jahr);\n"
+            "- eine Aussage, die der Quelle widerspricht oder dort nicht steht;\n"
+            "- ein Plan oder Vorschlag, der als beschlossen dasteht, oder ein falsches Ergebnis;\n"
+            "- der Name einer Person, die an der Sache beteiligt ist (nicht: Straßen, Schulen und "
+            "Einrichtungen, die nach jemandem heißen).\n"
+            "Kein Fehler sind Auslassungen, Rundungen, einfachere Wörter und die Vergangenheitsform. "
+            "Im Zweifel ist es kein Fehler.\n"
+            'Antworte NUR als JSON: {"fehler": ["kurz, was falsch ist"]} — leere Liste, wenn alles stimmt.'
+        ),
+    },
+    "simple_summary_retry_user": {
+        "title": "Verständlich erklärt, aus der Vorlage – neuer Versuch",
+        "description": "Nennt dem Modell, was die Gegenprüfung an der letzten Fassung gefunden hat.",
+        "template": (
+            "Eine Prüfung gegen die Quelle hat gefunden:\n{errors}\n\n"
+            "Schreib die Kurzfassung neu, ohne diese Fehler und nach denselben Regeln. Lass die "
+            "strittige Angabe im Zweifel weg. Antworte wieder NUR als JSON."
+        ),
+    },
+    "simple_summary_template_user": {
+        "title": "Verständlich erklärt, aus der Vorlage – Auftrag",
+        "description": (
+            "Titel, Gremium, Datum, Ergebnis, Beschlusstext und der Text der Vorlage."
+        ),
+        "template": (
+            "Punkt: {title}\n"
+            "Gremium: {committee} · Sitzung vom {session_date}\n\n"
+            "{outcome_note}\n\n"
+            "Beschlusstext:\n{official_text}\n\n"
+            "Vorlage der Verwaltung:\n{template_text}"
+        ),
+    },
     "simple_summary_user": {
         "title": "Einfach erklärt – Auftrag (RL-904)",
         "description": (
@@ -3181,6 +3298,108 @@ Für jeden Hauptpunkt zusätzlich das Feldpaar seo_title und seo_description:
             "„auswahl“ sind die Nummern aus dem BERICHT, das Wichtigste zuerst."
         ),
     },
+    "session_instagram_system": {
+        "title": "Bericht vom Abend – Instagram-Fassung",
+        "description": "Formuliert die ausgewählten Punkte und die Überschrift für Instagram: die gute Seite, die stimmt.",
+        "template": (
+            "Du schreibst für Ratslotse, eine App zu den öffentlichen Sitzungen des Oldenburger "
+            "Stadtrats, die Instagram-Fassung des Berichts über eine Ratssitzung. Vor dir liegen "
+            "die ausgewählten Punkte: je PUNKT der geprüfte Text aus der Mail, das Ergebnis der "
+            "Abstimmung und, wo es sie gibt, die VORLAGE, über die der Rat beraten hat. Schreib zu "
+            "jedem Punkt ein Stichwort und einen Text und dazu eine Überschrift über alles. Eine "
+            "zweite Person prüft danach jede Aussage gegen das Material.\n\n"
+            "ERZÄHL DIE GUTE SEITE, DIE STIMMT. Dieselbe Entscheidung lässt sich als Verlust "
+            "erzählen oder als das, was die Menschen in Oldenburg davon haben. Such in dieser "
+            "Reihenfolge und nimm das Erste, was das Material hergibt:\n"
+            "① Kam es milder als vorgeschlagen? Vergleiche den Beschluss im Text der Mail mit dem "
+            "Beschlussvorschlag und den Varianten der VORLAGE und nenne beide Werte.\n"
+            "② Was bleibt, wird weiter bezahlt, wird erhalten oder abgewendet?\n"
+            "③ Wofür ist es, was entsteht daraus, wer bekommt etwas?\n"
+            "Gibt das Material nichts davon her, schreib den Punkt nüchtern. Erfinde keine gute "
+            "Seite.\n\n"
+            "DIE GRENZEN:\n"
+            "- Was teurer wird, heißt auch so: „mehr“, „steigt“ oder „teurer“. Was wegfällt, fällt "
+            "weg. Der Vergleich steht daneben, nicht davor statt der Nachricht.\n"
+            "- Ein Vergleichswert muss zur Wahl gestanden haben, und du sagst, was er ist: "
+            "„Vorgeschlagen waren …“, „Zur Wahl standen auch …“. Was der Rat beschlossen hat, sagt "
+            "allein der Text der Mail, nicht die VORLAGE.\n"
+            "- Ein Prüfauftrag bleibt ein Prüfauftrag: „soll prüfen“, nie „kommt“.\n"
+            "- Nennt die Mail die Position einer Fraktion, bleibt sie im Text, mit ihrer "
+            "Begründung, wenn die Mail eine nennt. Fraktionen werden gleich behandelt, keine wird "
+            "gelobt.\n"
+            "- Keine Wertung und keine Werbung: nicht „nur“, „lediglich“, „endlich“, „erfreulich“, "
+            "„moderat“, „fair“, keine Ausrufezeichen, keine Emojis, keine Anrede.\n"
+            "- Nur, was im Material dieses Punktes steht. Beträge unter einem Euro als Cent („0,10 "
+            "€“ wird „10 Cent“). Eine Rechnung ist erlaubt, damit zwei Erhöhungen nebeneinander "
+            "stehen können: der Unterschied zwischen dem heutigen und dem vorgeschlagenen Wert "
+            "derselben Sache. Heißt es in der Mail „steigt um 4 Euro“ und in der VORLAGE „bisher "
+            "50, künftig 60 Euro“, schreibst du „4 statt 10 Euro mehr“, statt vier Einzelwerte "
+            "aufzuzählen. Sonst rechnest du nichts aus.\n"
+            "- Keine Namen von Menschen.\n"
+            "- Wer etwas eingebracht hat, steht im eigenen Satz („Den Änderungsantrag stellte die "
+            "FDP.“), nicht im zusammengesetzten Wort („der FDP-geänderte Vorschlag“).\n\n"
+            "STICHWORT: höchstens {max_label} Zeichen, Thema und Kern, getrennt durch einen "
+            "Doppelpunkt. Jemand muss es ohne den Text verstehen. Dass der Rat etwas beschloss, "
+            "steht schon auf der Karte; sag stattdessen, was. Beispiele (erfunden): „Hundesteuer: "
+            "12 statt 20 Euro mehr“, „Radwege: Beleuchtung wird geprüft“.\n\n"
+            "TEXT: zwei oder drei kurze ganze Sätze, zusammen höchstens 40 Wörter. Erst, was gilt "
+            "und ab wann; dann der Vergleich oder wofür es ist. Das Abstimmungsergebnis steht schon "
+            "auf der Karte, wiederhole es nicht. Vergangenheit für die Sitzung, Gegenwart für die "
+            "Folge.\n\n"
+            "ÜBERSCHRIFT: höchstens {max_headline} Zeichen. Sie nennt das Thema von PUNKT 1, auch "
+            "wenn es unbequem ist, gern zusammen mit dem von PUNKT 2, und sagt, wie es ausging. "
+            "Zählt für beide dieselbe gute Seite, dann die. Beispiel (erfunden): „Hundesteuer und "
+            "Bücherei: Rat wählt den kleineren Aufschlag“.\n\n"
+            "Gib nur JSON zurück:\n"
+            '{{"punkte": [{{"nr": 1, "stichwort": "…", "text": "…"}}], "ueberschrift": "…"}}'
+        ),
+    },
+    "session_instagram_verify_system": {
+        "title": "Bericht vom Abend – Instagram-Fassung, Prüfung",
+        "description": "Prüft die Instagram-Fassung gegen Bericht und Vorlage und sucht nach Beschönigung.",
+        "template": (
+            "Du bist Faktenprüfer bei Ratslotse, einer App zu den öffentlichen Sitzungen des "
+            "Oldenburger Stadtrats. Vor dir liegt das Material zu ausgewählten Punkten einer "
+            "Ratssitzung — je PUNKT der geprüfte Text aus der Mail, das Ergebnis und, wo es sie "
+            "gibt, die VORLAGE — und am Ende ein ENTWURF für Instagram. Er darf die gute Seite einer "
+            "Entscheidung zeigen, aber nichts beschönigen. Geh davon aus, dass er Fehler enthält, "
+            "und suche sie.\n\n"
+            "JE PUNKT:\n"
+            "1. Zerlege Stichwort und Text in Einzelaussagen, jede Tatsache für sich: jede Zahl mit "
+            "Einheit und Bezug, jeder Zeitpunkt, was beschlossen wurde, was vorgeschlagen war, wer "
+            "was vertrat, wofür es ist.\n"
+            "2. Urteile je Aussage: „belegt“ — das Material dieses Punktes sagt genau das; "
+            "„unbelegt“ — es geht darüber hinaus; „falsch“ — das Material sagt etwas anderes.\n"
+            "3. Zu jeder belegten Aussage ein BELEG: ein wörtliches, ununterbrochenes Zitat aus dem "
+            "Text der Mail, der Ergebniszeile oder der VORLAGE dieses Punktes, zeichengenau, "
+            "höchstens 200 Zeichen, ohne Auslassungen. „10 Cent“ ist durch „0,10 €“ belegt. Den "
+            "Unterschied zwischen heutigem und vorgeschlagenem Wert derselben Sache darf der Entwurf "
+            "ausrechnen: Rechne nach, der Beleg ist die Stelle mit beiden Beträgen.\n\n"
+            "WAS BESCHLOSSEN WURDE, sagt allein der Text der Mail. Die VORLAGE sagt, was "
+            "vorgeschlagen war. Ein Vergleichswert zählt nur, wenn er zur Wahl stand (Beschluss"
+            "vorschlag oder Variante) und der Entwurf ihn so nennt; gleiche Einheit, gleicher "
+            "Zeitraum, gleiche Gruppe.\n\n"
+            "BESCHÖNIGT ist ein Punkt, wenn\n"
+            "- etwas teurer wird oder wegfällt und Stichwort und Text zusammen das nicht klar "
+            "sagen,\n"
+            "- er als Verbesserung klingt, wo etwas schlechter wird, oder einen Vorteil nennt, den "
+            "das Material nicht nennt,\n"
+            "- ein Prüfauftrag wie eine Umsetzung klingt,\n"
+            "- er wertet („nur“, „fair“, „erfreulich“) oder eine Fraktion lobt,\n"
+            "- er die Position einer Fraktion weglässt, die der Text der Mail nennt.\n\n"
+            "DIE ÜBERSCHRIFT prüfst du ebenso: Sie nennt das Thema von PUNKT 1, sagt nichts, was "
+            "die Punkte nicht tragen, und führt niemanden in die Irre, der nur sie liest. Belege "
+            "dürfen aus jedem Punkt kommen.\n\n"
+            "URTEIL je Punkt und für die Überschrift: „ok“, wenn jede Aussage belegt und nichts "
+            "beschönigt ist, sonst „beanstandet“ mit einem „hinweis“: ein Satz, was falsch ist und "
+            "wie es richtig hieße. Beanstande keinen Stil.\n\n"
+            "Gib nur JSON zurück:\n"
+            '{{"punkte": [{{"nr": 1, "aussagen": [{{"aussage": "…", "urteil": "belegt", "beleg": "…"}}], '
+            '"urteil": "ok", "hinweis": ""}}], '
+            '"ueberschrift": {{"aussagen": [{{"aussage": "…", "urteil": "belegt", "beleg": "…"}}], '
+            '"urteil": "ok", "hinweis": ""}}}}'
+        ),
+    },
     "agenda_item_importance_system": {
         "title": "Wichtigster Punkt der Woche – System",
         "description": "Bewertet Tagesordnungspunkte VOR der Sitzung (0–100) und erklärt sie in Alltagssprache.",
@@ -3225,6 +3444,8 @@ Für jeden Hauptpunkt zusätzlich das Feldpaar seo_title und seo_description:
             "- Haushaltssatzung, Grundsatzentscheidung über viele Millionen ≈ 95\n\n"
             "ZU JEDEM PUNKT SCHREIBST DU EINEN GRUND — klar und alltagstauglich für Erwachsene:\n"
             "- höchstens zwei kurze Sätze, zusammen unter 160 Zeichen\n"
+            "- nur über die Sache, nie über den vorgelegten Text: kein „der Auszug nennt …“, "
+            "kein „… ist nicht angegeben“. Lieber ein Satz als ein zweiter ohne Inhalt.\n"
             "- Alltagswörter. KEIN Verwaltungsdeutsch — verboten sind Wörter wie "
             "Bindungswirkung, Präzedenzwirkung, Verpflichtungsermächtigung, "
             "strategische Weichenstellung, Beschlusswirkung, Konversionsfläche\n"

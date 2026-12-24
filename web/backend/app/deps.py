@@ -8,6 +8,7 @@ from datetime import date
 
 from fastapi import Depends, HTTPException, Request, status
 
+from . import response_cache
 from .clients import client_kind
 from .config import get_settings
 from .security import VIA_LINK, decode_access_token, token_via
@@ -33,6 +34,9 @@ def get_store() -> Iterator[Store]:
 def get_council_store() -> Iterator[CouncilStore]:
     settings = get_settings()
     store = CouncilStore(settings.council_db, einmal=True)
+    # Who is who, once per state of the data instead of once per request.
+    store.name_index_source = lambda: response_cache.cached(
+        "council.name_index", [store], store.read_name_index, per_day=False)
     try:
         yield store
     finally:
@@ -224,6 +228,11 @@ def require_permission(permission: str) -> Callable[[dict], dict]:
         # erfüllt — ein für alle gesperrter Endpunkt, der beim Start nichts
         # sagt. Deshalb hier, zur Importzeit, laut.
         raise ValueError(f"Unbekanntes Recht {permission!r} — bekannt: {rollen.PERMISSIONS}")
+    if permission == "admin":
+        # `require_admin` prüft mehr: Eine Sitzung aus einem Mail-Link kommt
+        # nicht ins Panel. Der Live-Faktencheck (#2291) hing an der Prüfung
+        # hier und war über einen solchen Link offen.
+        raise ValueError("Adminrechte prüft `require_admin`, nicht `require_permission`.")
 
     def pruefen(user: dict = Depends(require_active)) -> dict:
         if permission not in rollen.permissions_for(user.get("roles")):

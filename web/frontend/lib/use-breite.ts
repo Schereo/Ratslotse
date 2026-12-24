@@ -45,7 +45,9 @@ export function useBreite(standard = 640, mindest = 280) {
       const w = Math.max(el.getBoundingClientRect().width, mindest);
       setBreite((alt) => (Math.abs(w - alt) > 0.5 ? w : alt));
     };
-    pruefe();
+    // No first measurement here: the observer reports once after the next
+    // layout, while a read here forced a layout of the whole page in the
+    // middle of hydration — once per chart (12/2026, Lighthouse on /haushalt).
     const ro = new ResizeObserver(pruefe);
     ro.observe(el);
     return () => ro.disconnect();

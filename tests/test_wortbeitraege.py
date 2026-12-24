@@ -555,6 +555,19 @@ def test_search_je_fraktion_filtert_und_deckelt(store, monkeypatch):
     assert parteien.count("CDU") == 1
 
 
+@pytest.mark.parametrize("dates, since", [
+    (["2026-06-01"], "2021-11-01"),
+    (["2026-12-21"], "2021-11-01"),   # two months into a term: the one before counts
+    (["2023-11-01"], "2021-11-01"),
+    (["2023-10-31"], "2016-11-01"),
+    (["2026-06-01", "2014-05-26"], "2011-11-01"),   # the oldest decides
+    ([None], None),
+    ([], None),
+])
+def test_debate_since(dates, since):
+    assert qa.debate_since([{"session_date": d} for d in dates]) == since
+
+
 def test_search_je_fraktion_sammelt_aus_ganzem_feld(store, monkeypatch):
     """Regression (Tims Befund 21.08.2026): Die Auswahl je Fraktion darf NICHT
     hinter einem globalen Top-N stehen. Vorher schnitt der Code das Feld auf
@@ -1084,3 +1097,23 @@ def test_nachextraktion_nur_protokolle_mit_protokollnotiz(tmp_path, monkeypatch)
     assert stats["geplant"] == 1          # erst gefiltert, dann gekappt
     stats = ex.process(db, None, 1, neu_vor="2026-09-23", trocken=True, nur_protokollnotizen=True)
     assert stats["geplant"] == 2
+
+
+@pytest.mark.parametrize("top, official, title", [
+    # Only the number, or cut off at the end of a line: the agenda fills in.
+    ("8.1", "Beteiligungsverfahren Stadtmuseum - Bericht", "Beteiligungsverfahren Stadtmuseum"),
+    ("7 Zuschüsse für Regentonnen zur Stark-", "Zuschüsse für Regentonnen zur Starkregenvorsorge",
+     "Zuschüsse für Regentonnen zur Starkregenvorsorge"),
+    # Old agendas carry the result in the title.
+    ("5", "Haushalt 2010 Beschluss: ungeändert beschlossen Abstimmung: Ja: 11", "Haushalt 2010"),
+    # The protocol's own words stay where the agenda says something else.
+    ("9 Marktgebühren", "Änderung der Satzung über die Erhebung von Marktgebühren", "Marktgebühren"),
+    # Numbers that belong to the title are none of the agenda.
+    ("5 – 100 Jahre Frauenwahlrecht", None, "100 Jahre Frauenwahlrecht"),
+    ("TOP 7 2. Änderung der Satzung", None, "2. Änderung der Satzung"),
+    ("8.4 / 8.5 Kita Nord", None, "Kita Nord"),
+    ("10.2–10.4", None, "Punkt 10.2"),
+])
+def test_speech_title(top, official, title):
+    from council.store_wortbeitraege import speech_title
+    assert speech_title(top, official) == title

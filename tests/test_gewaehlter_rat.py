@@ -47,7 +47,7 @@ def _history(found: dict[str, dict] | None = None):
 
     def history(people, before):
         assert before == "2026-11-01"
-        return [found.get(last, {"slug": None, "terms": []}) for _first, last in people]
+        return [found.get(last, {"slug": None, "terms": [], "years": []}) for _first, last in people]
     return history
 
 
@@ -91,8 +91,8 @@ def test_titel_steht_vor_dem_vornamen():
 def test_bekannte_profile_werden_markiert():
     known = {"susanne-menge": "council", "lena-nzume": "advisory"}
     rat = elected.council(_slug, _history({
-        "Menge": {"slug": "susanne-menge", "terms": [2011, 2021]},
-        "Bernhardt": {"slug": None, "terms": [2016]},
+        "Menge": {"slug": "susanne-menge", "terms": [2011, 2021], "years": []},
+        "Bernhardt": {"slug": None, "terms": [2016], "years": []},
     }), known, WAHL)
     assert rat is not None
     nach_slug = {m["slug"]: m for m in rat["members"]}
@@ -110,7 +110,7 @@ def test_der_treffer_bestimmt_den_slug():
     """Der Stimmzettel sagt „Drügemöller, Ruth", das Profil heißt
     „ruth-regina-druegemoeller" — der Link muss dorthin führen."""
     rat = elected.council(_slug, _history({
-        "Drügemöller": {"slug": "ruth-regina-druegemoeller", "terms": [2021]},
+        "Drügemöller": {"slug": "ruth-regina-druegemoeller", "terms": [2021], "years": []},
     }), {"ruth-regina-druegemoeller": "council"}, WAHL)
     assert rat is not None
     ruth = next(m for m in rat["members"] if m["name"] == "Ruth Drügemöller")
@@ -213,8 +213,8 @@ def test_endpunkt_liefert_denselben_slug_wie_die_personen_seite(monkeypatch):
             return {}
 
         def council_history(self, people, before):
-            return [{"slug": "susanne-menge", "terms": [2021]} if last == "Menge"
-                    else {"slug": None, "terms": []} for _f, last in people]
+            return [{"slug": "susanne-menge", "terms": [2021], "years": [{"first": 2025, "last": None}]} if last == "Menge"
+                    else {"slug": None, "terms": [], "years": []} for _f, last in people]
 
     app.dependency_overrides[get_council_store] = lambda: Store()
     try:
@@ -255,20 +255,25 @@ def test_ratsgeschichte_findet_zweiten_vornamen_und_perioden(tmp_path):
             store._conn.executemany(
                 "INSERT INTO council_memberships (kpenr, committee, role, valid_from, valid_until, "
                 "fetched_at) VALUES (7, 'Rat', 'Ratsmitglied', ?, ?, datetime('now'))",
-                [("2001-11-01", "2011-10-31"), ("2016-11-01", None)])
+                [("2005-09-26", "2011-10-31"), ("2018-05-14", None)])
         h = store.council_history([("Ruth", "Drügemöller"), ("Güzel", "Tulan"), ("Heike", "Boldt"),
                                    ("Kurt", "Bernhardt"), ("Anna", "Maier"), ("Pia", "Schlieker")],
                                   "2026-11-01")
-        assert h[0] == {"slug": "ruth-regina-druegemoeller", "terms": [2021]}
+        assert h[0] == {"slug": "ruth-regina-druegemoeller", "terms": [2021],
+                        "years": [{"first": 2021, "last": None}]}
         assert h[1]["terms"] == [2016]                       # früher, nicht zuletzt
         assert h[2]["terms"] == [] and h[2]["slug"] == "heike-boldt"
         # Offenes Mandat seit 2016 zählt bis zum Tag vor der neuen Periode —
         # nicht in sie hinein.
         assert h[3]["terms"] == [2001, 2006, 2016, 2021]
+        # In Jahren zählt, wann das Mandat wirklich begann: Wer nachrückt, war
+        # nicht seit Beginn der Wahlperiode dabei.
+        assert h[3]["years"] == [{"first": 2005, "last": 2011}, {"first": 2018, "last": None}]
+        assert h[1]["years"] == [{"first": 2016, "last": 2021}]
         # Zwei verschiedene Personen passen: lieber keine Geschichte als die
         # eines Namensvetters.
-        assert h[4] == {"slug": None, "terms": []}
-        assert h[5] == {"slug": None, "terms": []}
+        assert h[4] == {"slug": None, "terms": [], "years": []}
+        assert h[5] == {"slug": None, "terms": [], "years": []}
     finally:
         store.close()
 

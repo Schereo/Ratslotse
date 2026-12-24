@@ -1,23 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useSearchParams, notFound } from "next/navigation";
-import { ArrowLeft, ChevronDown } from "lucide-react";
+import { ArrowLeft, Bell, BellRing } from "lucide-react";
 import Link from "next/link";
 import { EntityDetail, RelatedEntity } from "@/lib/types";
-import { DetailSkeleton } from "@/components/ui";
+import { Button, DetailSkeleton } from "@/components/ui";
 import { reportBadgeEvent } from "@/components/badges";
-import { DecisionLinkCard, PartyBadge, FieldBadge, formatEuro } from "@/components/decision-ui";
-import { ENTITY_KIND } from "@/components/council-entities";
+import { ENTITY_KIND } from "@/lib/entity-kind";
 import { useFetch, type Initial } from "@/lib/use-fetch";
 import { istNichtGefunden } from "@/lib/api";
 import { AbrufFehler } from "@/components/abruf-fehler";
 import { themaHref } from "@/lib/routes";
 import { ShareButton } from "@/components/share-button";
 import { useZurueck } from "@/lib/zurueck";
-import { SchulBlock } from "@/components/schul-block";
-import { ThemenakteSeite, ThemenakteVerweis, type Themenakte } from "@/components/themenakte";
+import { ThemenakteSeite, type Themenakte } from "@/components/themenakte";
+import { TopicPage } from "@/components/topic-page";
+import { FollowByMail } from "@/components/follow-by-mail";
+import { useFollow } from "@/lib/use-follow";
+import { cn } from "@/lib/utils";
 
 // Leaflet needs `window` → load the map client-only.
 const EntityMap = dynamic(() => import("@/components/entity-map").then((m) => m.EntityMap), {
@@ -25,7 +27,12 @@ const EntityMap = dynamic(() => import("@/components/entity-map").then((m) => m.
   loading: () => <div className="h-64 w-full animate-pulse rounded-lg border border-border bg-skeleton/60" />,
 });
 
-/** Verwandte Themen als zwei Chip-Zeilen.
+/** On a curated topic page the map is the head of the fact sheet. */
+const KARTE_STECKBRIEF = "h-44 w-full border-b border-border @4xl/thema:h-52";
+/** Several places all over the city need more of it. */
+const KARTE_ORTE = "h-72 w-full border-b border-border @4xl/thema:h-80";
+
+/** Verwandte Themen als zwei Chip-Zeilen am Fuß einer kuratierten Themenseite.
  *
  *  Die Trennung ist keine Kosmetik: Belegte Nachbarn (gemeinsame Beschlüsse)
  *  liegen messbar näher am Thema als die semantischen Auffüller — beides gleich
@@ -36,13 +43,11 @@ function RelatedThemes({ related }: { related: RelatedEntity[] }) {
   const similar = related.filter((r) => r.rel_type !== "documented");
   if (proven.length === 0 && similar.length === 0) return null;
 
-  const row = (items: RelatedEntity[], heading: string, hint: string, showEvidence: boolean) =>
+  const row = (items: RelatedEntity[], heading: string, showEvidence: boolean) =>
     items.length === 0 ? null : (
-      <div className="mt-4">
-        <h2 className="text-sm font-semibold text-muted-foreground">
-          {heading} <span className="font-normal">· {hint}</span>
-        </h2>
-        <div className="mt-2 flex flex-wrap gap-1.5">
+      <div className="flex flex-col gap-x-4 gap-y-2 @4xl/thema:flex-row @4xl/thema:items-baseline">
+        <h2 className="shrink-0 text-sm font-normal text-muted-foreground @4xl/thema:w-36">{heading}</h2>
+        <div className="flex flex-wrap gap-1.5">
           {items.map((r) => {
             const k = ENTITY_KIND[r.kind] ?? ENTITY_KIND.project;
             return (
@@ -72,9 +77,49 @@ function RelatedThemes({ related }: { related: RelatedEntity[] }) {
     );
 
   return (
-    <div className="mt-6">
-      {row(proven, "Hängt zusammen mit", "gemeinsam behandelt", true)}
-      {row(similar, "Thematisch ähnlich", "inhaltlich verwandt", false)}
+    <div className="mt-7 space-y-3">
+      {row(proven, "Hängt zusammen mit", true)}
+      {row(similar, "Thematisch ähnlich", false)}
+    </div>
+  );
+}
+
+/** Back, follow, share. `folgen` on the curated pages only: the plain topic
+ *  page has a button of its own under the title. */
+function Kopfzeile({ name, slug, folgen, zurueck }: { name: string; slug: string; folgen: boolean; zurueck?: () => void }) {
+  const { signedIn, byMail, followed, href } = useFollow(name);
+  const [offen, setOffen] = useState(false);
+  const knopf = useRef<HTMLButtonElement>(null);
+  const Icon = followed ? BellRing : Bell;
+  const label = signedIn ? undefined : `Neuigkeiten zu „${name}“ kostenlos verfolgen`;
+  const inhalt = <><Icon className={cn(followed && "text-primary")} aria-hidden /> {followed ? "Wird verfolgt" : "Verfolgen"}</>;
+  return (
+    <div className="print-hidden relative" onKeyDown={(e) => {
+      if (e.key !== "Escape" || !offen) return;
+      setOffen(false);
+      knopf.current?.focus();
+    }}>
+      <div className="flex items-center justify-between gap-3">
+        {zurueck ? (
+          <button onClick={zurueck} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="h-4 w-4" /> Zurück
+          </button>
+        ) : (
+          <span />
+        )}
+        <div className="flex items-center gap-2">
+          {folgen && (byMail
+            ? <Button ref={knopf} variant="secondary" size="sm" aria-label={label} aria-expanded={offen} onClick={() => setOffen((o) => !o)}>{inhalt}</Button>
+            : <Button asChild variant="secondary" size="sm"><Link href={href} prefetch={false} aria-label={label}>{inhalt}</Link></Button>)}
+          <ShareButton path={themaHref(slug)} title={`${name} — Ratslotse`} />
+        </div>
+      </div>
+      {folgen && byMail && offen && (
+        // Beside the title there is room for it on the picture: in the flow it
+        // would push the whole opening down and leave a hole on its left.
+        <FollowByMail name={name} target={{ topic_slug: slug }} named
+          className="mt-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 sm:absolute sm:right-0 sm:top-full sm:z-20 sm:mt-2 sm:w-[28rem] sm:border-border sm:bg-popover sm:p-4 sm:shadow-lg" />
+      )}
     </div>
   );
 }
@@ -98,122 +143,35 @@ function EntityInner({ initial, initialDossier }: {
   const dossier = useFetch<Themenakte>(link ? `/council/themenakte/${link.key}` : null,
     { quiet: true, initial: initialDossier });
 
+  // The rows of the fact sheet that are about a place each carry their pin.
+  const steckbrief = dossier.data?.steckbrief;
+  const pins = useMemo(() => (steckbrief ?? []).flatMap((f) => (f.ort ? [{ ...f.ort, name: f.label }] : [])), [steckbrief]);
+
   if (loading || (link && dossier.loading)) return <DetailSkeleton />;
   if (!data) {
     if (error && !istNichtGefunden(error)) return <AbrufFehler error={error} onRetry={refetch} was="Dieses Thema" />;
     notFound();
   }
-  const k = ENTITY_KIND[data.entity.kind] ?? ENTITY_KIND.project;
-  const kopfzeile = (
-    <div className="print-hidden flex items-center justify-between gap-3">
-      {zeigeZurueck ? (
-        <button onClick={() => zurueck("/council?tab=themen")} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-4 w-4" /> Zurück
-        </button>
-      ) : (
-        <span />
-      )}
-      <ShareButton path={themaHref(data.entity.slug)} title={`${data.entity.name} — Ratslotse`} />
-    </div>
+  const kopfzeile = (folgen: boolean) => (
+    <Kopfzeile name={data.entity.name} slug={data.entity.slug} folgen={folgen}
+      zurueck={zeigeZurueck ? () => zurueck("/council?tab=themen") : undefined} />
   );
   // If the dossier did not load, the plain topic page below still stands.
   if (link && dossier.data) {
+    // The place drawn by hand for the page goes before the geocoder's hit,
+    // which for a bridge is the nearest house of that name. Drawn places are
+    // small, so the map goes closer.
+    const lage = dossier.data.lage;
+    const geo = lage ?? data.geo;
     return (
-      <ThemenakteSeite akte={dossier.data} gast={Boolean(initialDossier)} kopfzeile={kopfzeile}>
-        {data.geo && <EntityMap geo={data.geo} name={dossier.data.title} />}
-        <RelatedThemes related={data.related ?? []} />
+      <ThemenakteSeite akte={dossier.data} kopfzeile={kopfzeile(true)}
+        karte={pins.length > 0 ? <EntityMap pins={pins} name={dossier.data.title} className={KARTE_ORTE} />
+          : geo ? <EntityMap geo={geo} name={dossier.data.title} maxZoom={lage ? 17 : undefined} className={KARTE_STECKBRIEF} /> : undefined}>
+        {(data.related ?? []).length > 0 ? <RelatedThemes related={data.related ?? []} /> : undefined}
       </ThemenakteSeite>
     );
   }
-  return (
-    <div className="mx-auto max-w-3xl weit:max-w-[1480px]">
-      {kopfzeile}
-
-      <div className="mt-3 flex items-center gap-2.5">
-        <k.Icon className="h-6 w-6 shrink-0 text-muted-foreground" />
-        <h1 className="text-xl font-semibold text-foreground">{data.entity.name}</h1>
-      </div>
-      <p className="mt-1 text-sm text-muted-foreground">
-        {k.label} · {data.decisions.length} {data.decisions.length === 1 ? "Beschluss" : "Beschlüsse"}
-        {data.money > 0 && <> · <span className="font-medium text-emerald-700 dark:text-emerald-400">{formatEuro(data.money)}</span> erkannt</>}
-      </p>
-      {data.themenakte && data.themenakte.page_slug !== slug && <ThemenakteVerweis akte={data.themenakte} className="mt-4" />}
-
-      {/* Ab `weit` zwei Spalten (docs/plan-breite-schirme.md, PR 6): links
-          das, was den Gegenstand beschreibt; rechts die Beschlussliste, die
-          einspaltig erst nach allem anderen kam. Die DOM-Reihenfolge bleibt,
-          darunter ändert sich nichts. */}
-      <div className="weit:mt-6 weit:grid weit:grid-cols-[minmax(0,560px)_minmax(0,1fr)] weit:items-start weit:gap-x-10">
-      <div className="min-w-0 weit:[&>*:first-child]:mt-0">
-      {data.description && (
-        <p className="mt-4 rounded-lg border border-border bg-muted/40 p-3.5 text-sm leading-relaxed text-foreground/90">
-          {data.description}
-        </p>
-      )}
-
-      {data.geo && (
-        <div className="mt-4">
-          <EntityMap geo={data.geo} name={data.entity.name} />
-        </div>
-      )}
-
-      {data.school && <SchulBlock profil={data.school} />}
-
-      {data.fields.length > 0 && (
-        <div className="mt-4 flex flex-wrap items-center gap-1.5">
-          {data.fields.map((f) => (
-            <span key={f.field} className="inline-flex items-center gap-1">
-              <FieldBadge field={f.field} />
-              <span className="text-xs text-muted-foreground">{f.n}</span>
-            </span>
-          ))}
-        </div>
-      )}
-
-      {data.parties.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-sm text-muted-foreground">Beteiligte Fraktionen:</span>
-          {data.parties.map((p) => <PartyBadge key={p} party={p} />)}
-        </div>
-      )}
-
-      <RelatedThemes related={data.related ?? []} />
-
-      </div>
-      <div className="min-w-0 weit:[&>*:first-child]:mt-0">
-      <h2 className="mt-7 text-sm font-semibold text-muted-foreground">Beschlüsse zu diesem Thema</h2>
-      <ThemaBeschluesse decisions={data.decisions} />
-      </div>
-      </div>
-    </div>
-  );
-}
-
-/** Zwanzig auf einmal, dann auf Wunsch die nächsten zwanzig. Bis 10/2026
- *  standen alle da — beim Fliegerhorst 173 Karten, 24.757 px am Schreibtisch
- *  und fast 40.000 px auf dem Telefon, ohne dass man je ans Ende kam. */
-const SCHRITT = 20;
-function ThemaBeschluesse({ decisions }: { decisions: EntityDetail["decisions"] }) {
-  const [anzahl, setAnzahl] = useState(SCHRITT);
-  const rest = decisions.length - anzahl;
-  return (
-    <div className="mt-3 space-y-2">
-      {decisions.slice(0, anzahl).map((d) => (
-        <DecisionLinkCard key={d.id} id={d.id} title={d.title} committee={d.committee}
-          session_date={d.session_date} field={d.policy_field} amount={d.amount_eur} sub={d.summary} />
-      ))}
-      {rest > 0 && (
-        <button
-          type="button"
-          onClick={() => setAnzahl((n) => n + SCHRITT)}
-          className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-border px-3 py-2.5 text-xs font-medium text-primary transition-colors hover:bg-muted"
-        >
-          <ChevronDown className="h-3.5 w-3.5" />
-          {Math.min(rest, SCHRITT)} weitere anzeigen <span className="text-muted-foreground">· noch {rest}</span>
-        </button>
-      )}
-    </div>
-  );
+  return <TopicPage key={data.entity.slug} data={data} slug={slug ?? data.entity.slug} header={kopfzeile(false)} />;
 }
 
 // Keine Suspense-Grenze um den Inhalt — Begründung an DecisionDetailPage

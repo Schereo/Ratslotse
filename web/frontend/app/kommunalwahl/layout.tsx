@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { VORSCHAUBILD } from "@/lib/share-metadata";
 import { notFound } from "next/navigation";
 import { NachWahlStreifen } from "@/components/kommunalwahl/countdown";
 
@@ -31,6 +32,7 @@ const metadataFrei: Metadata = {
     "Ratswahl Oldenburg am 13. September 2026: alle Wahlprogramme gelesen, 44 Thesen, jede Aussage mit Beleg und Link ins Original. Ohne Empfehlung.",
   openGraph: {
     type: "website",
+    images: [VORSCHAUBILD],
     locale: "de_DE",
     siteName: "Ratslotse",
     title: "Kommunalwahl 2026 — Wahlprogramme, verständlich verglichen",

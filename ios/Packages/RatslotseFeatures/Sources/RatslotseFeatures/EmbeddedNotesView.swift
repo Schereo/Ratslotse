@@ -296,6 +296,8 @@ struct SharedNotesSheet: View {
     @State private var mitText = true
     @State private var create: EmbeddedNotesConfig.Create?
 
+    private var zu: Bool { model.notesKey == nil }
+
     var body: some View {
         VStack(spacing: 0) {
             RatsSheetHeader("Gemeinsam", leadingTitle: "Fertig", leadingAction: { dismiss() })
@@ -319,6 +321,23 @@ struct SharedNotesSheet: View {
                     .padding(18)
                 Spacer(minLength: 0)
             }
+        }
+        // Locked by itself after five minutes: covered, not closed — what was
+        // written without a network is still only in there.
+        .opacity(zu ? 0 : 1)
+        .accessibilityHidden(zu)
+        .overlay(alignment: .top) {
+            if zu {
+                VStack(spacing: 0) {
+                    RatsSheetHeader("Gemeinsam", leadingTitle: "Fertig", leadingAction: { dismiss() })
+                    NotesLockGate(model: model, wofuer: targetKind == "decision" ? "Beschluss" : "Punkt") { _, _ in EmptyView() }
+                        .padding(18)
+                }
+            }
+        }
+        .onChange(of: model.notesKeyVersion) { _, now in
+            // Set up anew elsewhere: this key opens nothing any more.
+            if let now, now != keyVersion { dismiss() }
         }
         .background(RatsColor.page.ignoresSafeArea())
         .task {

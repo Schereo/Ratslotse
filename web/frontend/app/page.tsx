@@ -108,11 +108,8 @@ export default function LandingPage() {
             {/* Die Lotsen-Familie als Hero-Bild (Design „Lotti Hero Familie"):
                 gerechnet statt gezeichnet — sie folgt dem Mauszeiger, blinzelt,
                 atmet und hüpft. Wo die Szene ausbleibt (schmales Fenster,
-                reduzierte Bewegung), steht die Zeichnung, die vorher im
-                Familien-Fries stand — s. lotti-hero.tsx. */}
-            {/* min-w-0: Ohne das trägt die gezeichnete Familie (feste Figurengrößen,
-                rund 430 px breit) ihre Mindestbreite in die Grid-Spalte — auf dem
-                Handy wurde der Hero-Text dadurch rechts abgeschnitten. */}
+                reduzierte Bewegung), steht dieselbe Familie als Bild —
+                s. lotti-hero.tsx. */}
             <div className="mt-8 min-w-0 lg:mt-0">
               <LottiHero className="h-48 w-full sm:h-60 lg:h-[380px]" />
               <p className="mt-2 text-balance text-center text-sm text-muted-foreground lg:mt-0">

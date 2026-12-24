@@ -38,6 +38,7 @@ KEIN_JSON = {
     ("get", "/api/council/deep-research/{job_id}/events"),
     ("get", "/api/council/plan-bild/{document_id}"),
     ("get", "/api/council/documents/{document_id}/page/{page}"),
+    ("get", "/api/council/themenakte/{key}/bild/{nr}"),
     ("get", "/api/calendar/{token}.ics"),
     ("get", "/api/council/indexnow-key/{file}"),
     ("get", "/api/admin/live-probe"),
@@ -45,6 +46,8 @@ KEIN_JSON = {
     ("get", "/api/wahlabend/karte.png"),
     ("get", "/api/wahlabend/stichwahl/bild.png"),
     ("get", "/api/tipp/qr.png"),
+    # Weiterleitung (303) auf die Seite /abmelden, ohne Körper.
+    ("get", "/api/mail/unsubscribe/one-click"),
 }
 
 #: Welchen Medientyp diese Endpunkte liefern MÜSSEN.
@@ -55,6 +58,7 @@ KEIN_JSON_MEDIENTYP = {
     ("get", "/api/council/deep-research/{job_id}/events"): "text/event-stream",
     ("get", "/api/council/plan-bild/{document_id}"): "image/jpeg",
     ("get", "/api/council/documents/{document_id}/page/{page}"): "image/jpeg",
+    ("get", "/api/council/themenakte/{key}/bild/{nr}"): "image/jpeg",
     ("get", "/api/calendar/{token}.ics"): "text/calendar",
     ("get", "/api/council/indexnow-key/{file}"): "text/plain",
     ("get", "/api/admin/live-probe"): "text/event-stream",
@@ -373,6 +377,7 @@ def test_keine_wirkungslosen_migrationspaare():
 OEFFENTLICHE_PFADE = (
     "/api/social/highest-decision-id",
     "/api/social/new-decisions",
+    "/api/social/session-report",
     "/api/social/week-preview",
 )
 

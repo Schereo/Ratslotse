@@ -87,17 +87,35 @@ export function NotizSchloss({ titel, id, angebot, fuss, kopf = true, children }
   const owner = user?.id ?? null;
   const [keys, setKeys] = useState<NoteKeysState | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
+  const [anlauf, setAnlauf] = useState(0);
   const [dk, setDk] = useState<CryptoKey | null>(null);
 
   useEffect(() => {
     if (owner == null) return;
     let weg = false;
-    fetchKeys().then((k) => { if (!weg) setKeys(k); }).catch((e) => { if (!weg) setFehler(String(e?.message ?? e)); });
-    void rememberedKey(owner).then((d) => { if (!weg && d) setDk(d); });
-    setDk(sessionKey(owner));
-    const ab = onKeyChange(() => setDk(sessionKey(owner)));
+    fetchKeys().then((k) => { if (!weg) { setKeys(k); setFehler(null); } })
+      .catch((e) => { if (!weg) setFehler(String(e?.message ?? e)); });
+    return () => { weg = true; };
+  }, [owner, anlauf]);
+  const nochmal = () => setAnlauf((n) => n + 1);
+  useEffect(() => {
+    if (!fehler) return;
+    window.addEventListener("online", nochmal);
+    return () => window.removeEventListener("online", nochmal);
+  }, [fehler]);
+
+  // Erst mit der Version vom Server: Ein gemerkter Schlüssel von vor einem
+  // Neuanfang (auf einem anderen Gerät) öffnet hier nichts mehr.
+  const version = keys?.keys?.key_version ?? null;
+  useEffect(() => {
+    if (owner == null || version == null) return;
+    let weg = false;
+    const lesen = () => { if (!weg) setDk(sessionKey(owner, version)); };
+    lesen();
+    void rememberedKey(owner, version).then(lesen);
+    const ab = onKeyChange(lesen);
     return () => { weg = true; ab(); };
-  }, [owner]);
+  }, [owner, version]);
 
   if (loading) return null;
   const k = { titel, id, kopf };
@@ -110,7 +128,14 @@ export function NotizSchloss({ titel, id, angebot, fuss, kopf = true, children }
       </Karte>
     );
   }
-  if (fehler) return <Karte {...k}><p className="text-sm text-muted-foreground">{fehler}</p></Karte>;
+  if (fehler) {
+    return (
+      <Karte {...k}>
+        <p className="text-sm text-muted-foreground">{fehler}</p>
+        <button type="button" className={LINK} onClick={nochmal}>Nochmal laden</button>
+      </Karte>
+    );
+  }
   if (!keys) return <Karte {...k}><p className="text-sm text-muted-foreground">Lädt …</p></Karte>;
   if (!keys.configured || !keys.keys) {
     return <Einrichten owner={owner} karte={k} angebot={angebot} fuss={fuss} onFertig={(neu, d) => { setKeys(neu); setDk(d); }} />;
@@ -182,7 +207,7 @@ function Einrichten({ owner, karte, angebot, fuss, onFertig }: {
                 : await passkeyAnlegen(dk, owner, user?.email ?? `Konto ${owner}`);
               const k = await createKeysMitPasskey(basis, pk);
               const sitzung = await imSchritt("Sitzungsschlüssel", () => krypto.nurBenutzbar(dk));
-              await setSessionKey(owner, sitzung, merken);
+              await setSessionKey(owner, sitzung, merken, k.keys!.key_version);
               onFertig(k, sitzung);
             } catch (e) {
               if (e instanceof PasskeyFehler && e.art === "nicht-unterstuetzt") {
@@ -287,7 +312,7 @@ function MitPassphrase({ owner, karte, fuss, hinweis, onFertig, onPasskey }: {
           setFehler(null);
           try {
             const k = await createKeys(entwurf.keys);
-            await setSessionKey(owner, entwurf.dk, merken);
+            await setSessionKey(owner, entwurf.dk, merken, k.keys!.key_version);
             onFertig(k, entwurf.dk);
           } catch (e) {
             setFehler(schlossMeldung(e));
@@ -320,7 +345,7 @@ function Entsperren({ owner, karte, fuss, keys, onKeys, onOffen }: {
   useEffect(() => { void passkeyMoeglich().then(setKannPasskey); }, []);
 
   const offen = async (dk: CryptoKey) => {
-    await setSessionKey(owner, dk, merken);
+    await setSessionKey(owner, dk, merken, k.key_version);
     onOffen(dk);
   };
   // Angemeldet per Passkey, der noch keiner für die Notizen ist? Dann den

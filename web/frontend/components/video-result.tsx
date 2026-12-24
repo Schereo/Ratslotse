@@ -68,8 +68,9 @@ export function VideoResultChip({ r, layout = "row" }: {
   r: VideoResult;
   /** "row" — in der TOP-Zeile (Flex-Nachbar von Titel und Merkzeichen);
    *  "block" — in einem eigenen Kasten wie dem Dringlichkeits-Block, wo
-   *  die Umbruch-Regeln der Zeile nichts zu suchen haben. */
-  layout?: "row" | "block";
+   *  die Umbruch-Regeln der Zeile nichts zu suchen haben.
+   *  "inline" — ein Chip unter anderen, ohne eigenen Abstand. */
+  layout?: "row" | "block" | "inline";
 }) {
   // Der äußere Span trägt das Umbruch-Verhalten: Unter 744 px (Variant `mobil:` — max-sm gibt es bei raw-Screens nicht, s. tailwind.config) quetschte der
   // Chip als Flex-Nachbar den TOP-Titel auf Ein-Wort-Zeilen — dort nimmt
@@ -103,7 +104,7 @@ export function VideoResultChip({ r, layout = "row" }: {
   return (
     <span className={layout === "row"
       ? "shrink-0 mobil:order-last mobil:ml-[52px] mobil:basis-full"
-      : "mt-1.5 inline-flex"}>
+      : layout === "block" ? "mt-1.5 inline-flex" : "inline-flex"}>
     {r.video_id ? (
       <a
         href={watchUrl(r)}

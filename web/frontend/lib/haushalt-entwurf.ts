@@ -6,6 +6,7 @@
 import type { ApiAntwort } from "@/lib/vertrag";
 import type { HaushaltZeile } from "@/lib/haushalt";
 import { deMio, mio } from "@/lib/haushalt";
+import { zahlDe } from "./zahlformat";
 
 export const ENTWURF_URL = "/council/budget/draft";
 
@@ -279,10 +280,10 @@ export function tarifName(key: string, label: string): string {
 
 /** Stellen: „823" oder „1.789,5" — Nachkommastelle nur, wo es eine gibt. */
 export function stellen(v: number): string {
-  return v.toLocaleString("de-DE", { maximumFractionDigits: 2 });
+  return zahlDe(v, { maximumFractionDigits: 2 });
 }
 
 /** Ein Tarif in Euro: „75,00 €". */
 export function tarif(v: number): string {
-  return `${v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+  return `${zahlDe(v, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 }

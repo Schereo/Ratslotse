@@ -238,23 +238,35 @@ struct NoteInviteSheet: View {
     }
 
     /// Accepted by address: ask again until a member has handed the note
-    /// over, then join — as the web page does (every 4 s, at most 15 min).
+    /// over, then join — as the web page does (every 4 s, after 15 min every 30 s).
     private func warten() async {
         guard phase == .waiting, let id = NoteInviteID.checked(request.address) else { return }
-        for _ in 0..<225 {
-            try? await Task.sleep(for: .seconds(4))
+        var asked = 0
+        while true {
+            try? await Task.sleep(for: .seconds(asked < 225 ? 4 : 30))
+            asked += 1
             guard !Task.isCancelled, phase == .waiting, !joining else { return }
-            guard let info: NoteInvitation = try? await model.api.get("/api/note-invites/address/\(id)") else { continue }
+            let info: NoteInvitation
+            do {
+                info = try await model.api.get("/api/note-invites/address/\(id)")
+            } catch let e as APIError where e.statusCode == 404 || e.statusCode == 410 {
+                phase = .gone("Lass dich noch einmal einladen.")
+                return
+            } catch { continue }
             facts = InviteFacts(info)
             if info.alreadyMember, let facts {
                 beigetreten(facts.pending(noteID: info.noteID))
                 return
             }
-            if info.grant != nil, let dk = model.notesKey, let k = await keyVersion() {
-                phase = .ready
-                beitreten(dk: dk, keyVersion: k)
-                return
-            }
+            // Open again (started over on another device), or handed over
+            // while the notes are locked here: the lock and the button.
+            if info.accepted && info.grant == nil { continue }
+            // Before the phase changes: that ends this task, and with it a
+            // request still on its way.
+            let k = info.accepted ? await keyVersion() : nil
+            phase = .ready
+            if let k, let dk = model.notesKey(version: k) { beitreten(dk: dk, keyVersion: k) }
+            return
         }
     }
 

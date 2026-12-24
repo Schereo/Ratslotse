@@ -197,7 +197,8 @@ ERLAUBT_ZEILE = {
     # dieselbe Zuordnungstabelle in zwei Sprachen. Vor 09/2026 kannte der
     # Ausdruck nur die erste Schreibweise, und die App-Seite schlug an, obwohl
     # sie dasselbe tat.
-    "sonstiges": re.compile(r'"?sonstiges"?:\s*(Tag|")'),
+    # Dazu der Vergleich mit dem Themenfeld selbst (`r.field !== "sonstiges"`).
+    "sonstiges": re.compile(r'"?sonstiges"?:\s*(Tag|")|\bfield [!=]== "sonstiges"'),
     "wahlbereich": re.compile(r'^\s*\*|//'),
     # `gesamt`, `posten`, `beides`, `stadt`, `entfernt`, `geaendert`, `neu`
     # und `thema` sind daneben ganz gewoehnliche Woerter. Erlaubt sind sie

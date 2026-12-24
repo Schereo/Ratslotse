@@ -112,6 +112,26 @@ def ksinrs_to_report(store, ksinrs: list[int], bookmarked: set[int],
             if k in bookmarked or ((store.get_session(k) or {}).get("session_date") or "") >= since]
 
 
+def complete_applicants(db: Path) -> int:
+    from council.store import CouncilStore
+
+    store = CouncilStore(db)
+    try:
+        return store.complete_applicants()
+    finally:
+        store.close()
+
+
+def complete_vote_counts(db: Path) -> int:
+    from council.store import CouncilStore
+
+    store = CouncilStore(db)
+    try:
+        return store.complete_vote_counts()
+    finally:
+        store.close()
+
+
 def _rebuild_derived(store, fehler: list[str]) -> tuple[int, dict]:
     """Wichtig-Score, Volltextindex und Grundakten nur bei Änderung neu bauen.
 
@@ -261,6 +281,12 @@ def main(fehler: list[str] | None = None) -> dict:
     print(f"Sitzungen neu gelesen: {nachlese['sessions']} ({nachlese['failed']} Fehler, "
           f"{nachlese['kept']} unverändert gelassen), {nachlese['documents']} neue Unterlagen, "
           f"{nachlese['decisions']} Beschlüsse ergänzt.")
+    # Movers the titles name but the model left out — before anything reads them,
+    # and after the decisions the agenda added.
+    movers_added = _schritt(fehler, "Antragsteller", lambda: complete_applicants(COUNCIL_DB), 0)
+    print(f"Antragsteller: {movers_added} Beschlüsse ergänzt.")
+    counts_added = _schritt(fehler, "Stimmenzahlen", lambda: complete_vote_counts(COUNCIL_DB), 0)
+    print(f"Stimmenzahlen: {counts_added} Abstimmungen ergänzt.")
     # Ingest Vorlagen texts for new agenda items (network + pypdf only, no LLM).
     # Newest first + capped, so a normal day fetches a handful; the historic bulk
     # is scripts/backfill_vorlagen.py without limit. Run before classification
@@ -402,6 +428,7 @@ def main(fehler: list[str] | None = None) -> dict:
         "Sitzungen neu gelesen": nachlese["sessions"],
         "Unterlagen nachgetragen": nachlese["documents"],
         "Beschlüsse aus der Tagesordnung": nachlese["decisions"],
+        "Antragsteller ergänzt": movers_added,
         "Beschlüsse klassifiziert": cstats["classified"],
         "Einfach erklärt": sstats["written"],
         "Interessantheit bewertet": irated,

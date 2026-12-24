@@ -76,7 +76,7 @@ function Fuss({ daten }: { daten: Wahlabend | undefined }) {
     <footer className="mt-10 border-t border-border pt-4 text-[12.5px] leading-relaxed text-muted-foreground">
       <p className="max-w-[76ch]">
         <strong className="font-semibold text-foreground">Quelle:</strong> Open-Data-Dateien des Votemanagers der Stadt
-        Oldenburg, alle 60 Sekunden abgerufen. Datenlizenz Deutschland – Namensnennung – 2.0.
+        Oldenburg, am Wahlabend alle 60 Sekunden abgerufen. Datenlizenz Deutschland – Namensnennung – 2.0.
         {daten ? (
           <>
             {" "}

@@ -61,6 +61,38 @@ def test_entity_description_prompt_carries_outcome(monkeypatch):
     assert "nie als Beschluss" in fake.prompt
 
 
+def test_short_version_from_the_template_knows_the_outcome_and_is_checked(monkeypatch):
+    """Without the wording the template is the only source, and it always reads
+    like a decision. The text only counts once it held against its source."""
+    from council import simple_summary
+
+    asked: list[str] = []
+    answers = [
+        {"einfach": "Die Steuer steigt."},                               # outcome missing: thrown away
+        {"einfach": "Abgelehnt wurde, die Steuer auf 940 zu heben."},    # wrong number …
+        {"fehler": ["490, nicht 940"]},                                  # … the check finds it
+        {"einfach": "Abgelehnt wurde, die Steuer auf 490 zu heben."},
+        {"fehler": []},
+    ]
+
+    def fake(**kw):
+        asked.append("\n".join(str(m["content"]) for m in kw["messages"]))
+        return _Mitschnitt(answers[len(asked) - 1])(**kw)
+
+    monkeypatch.setattr(simple_summary.llm, "chat_complete", fake)
+    item = {**ABGELEHNT, "official_text": "Der Hebesatz steigt.", "template_text": "Begründung: " + LANG * 2}
+    assert simple_summary.generate_one(item) == answers[3]["einfach"]
+    assert "ABGELEHNT" in asked[0]
+    assert "490, nicht 940" in asked[3]
+
+    # A report is not a decision, and a cover sheet is no source.
+    asked.clear()
+    simple_summary.generate_one({**item, "outcome": "noted", "raw_result": None})
+    assert "ZUR KENNTNIS GENOMMEN" in asked[0]
+    asked.clear()
+    assert simple_summary.generate_one({**item, "template_text": "Siehe Anlage."}) == "" and not asked
+
+
 def test_every_outcome_has_a_line_label():
     """Ein Ergebnis ohne Etikett hieße im Prompt „unbekannt" — und ein
     abgelehntes stünde wieder ohne Ablehnung da."""

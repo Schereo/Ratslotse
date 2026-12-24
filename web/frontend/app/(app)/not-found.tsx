@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { Button, Card, EmptyState, Input } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
+import { PageFrame } from "@/components/page-frame";
 
 /** 404 **innerhalb** der App (Design 29a, P5).
  *
@@ -56,7 +57,10 @@ export default function AppNotFound() {
     router.push(ziel ? `/council?q=${encodeURIComponent(ziel)}` : "/council");
   };
 
+  // Pages that frame themselves (components/page-frame.tsx) are gone at this
+  // point, and with them the header and the margins of the guest shell.
   return (
+    <PageFrame anonymous={false}>
     <div className="mx-auto max-w-xl py-6">
       <EmptyState mascot="confused" title={title} hint={note} titleAs="h1" />
       {/* Die Suche gibt es nur für Angemeldete: `/council` verlangt ein Konto,
@@ -93,5 +97,6 @@ export default function AppNotFound() {
         </Card>
       )}
     </div>
+    </PageFrame>
   );
 }

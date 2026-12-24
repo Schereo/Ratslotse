@@ -7,6 +7,611 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.9.0] – 2026-12-24
+
+### Hinzugefügt
+- **Neuer Verwaltungsbereich „System“ misst Server-Ressourcen, API-Latenzen und
+  Cron-Last.** Unter Betrieb → System zeigt die Verwaltung live und im Verlauf
+  bis 14 Tage Arbeitsspeicher, Swap, Cgroup-Werte, CPU- und Druckwerte (PSI),
+  Prozessgruppen (Prod-API, Frontend, Crons und Dev-Container getrennt), die
+  Speicher-Aufteilung der laufenden API sowie Routen-Perzentile, langsame
+  Einzelanfragen und den Ressourcenverbrauch der Cron-Jobs. (#2234)
+- **Die Gründliche Recherche findet Zahlen und Begründungen tief in Gutachten.**
+  Sie durchsucht jetzt den ganzen Text der Anlagen statt nur deren erste Seiten
+  und nennt zu jeder Fundstelle Seite und Kapitel. Beim Nachfassen kann sie die
+  Gliederung einer Anlage lesen und gezielt darin suchen. Gibt es von einer
+  Satzung oder einem Tarif mehrere Fassungen, steht die neueste vorn; ältere
+  kommen dazu, wenn die Frage nach einem Jahr oder nach früher fragt. (#2277)
+- **Aus der Mail direkt angemeldet.** Die Links in der Ankündigung „Neu bei
+  Ratslotse“ melden dich zehn Tage lang direkt an, ohne Passwort. Ist ein Link
+  abgelaufen, geht es über die normale Anmeldung zur selben Seite. Um das
+  Passwort oder die E-Mail-Adresse zu ändern oder das Konto zu löschen, braucht
+  es weiterhin die normale Anmeldung, damit eine weitergeleitete Mail kein Konto
+  übergibt. (#1797)
+- **Die App zeigt unter einer Antwort von „Frag den Rat“ jetzt auch die
+  Eckdaten.** Eine Karte nennt den jüngsten Beschluss mit Abstimmung und Betrag,
+  dazu den letzten Stand und den nächsten Termin, auch in geteilten Antworten.
+  (#2346)
+- **„Frag den Rat“ steht in der App jetzt direkt am Tagesordnungspunkt und am
+  Beschluss.** Die Antwort erscheint an Ort und Stelle und kommt zuerst aus den
+  Unterlagen des Punkts. Darunter stehen Fragen, die zum Punkt passen, und du
+  kannst nachfragen, ohne die Seite zu verlassen. (#2404)
+- **Der Rat und jeder Ausschuss haben jetzt eine eigene Seite.** Oben steht, wer
+  den Vorsitz hat und wie sich die Stimmen verteilen, darunter alle Mitglieder
+  nach Fraktion, wichtige Beschlüsse, häufige Themen und die Sitzungen. Von dort
+  geht es zu den Seiten der Ratsmitglieder und zurück. Das Ratsarchiv zeigt die
+  Gremien mit Bild und einem Satz dazu, was sie behandeln. (#2316)
+- **Blau/Grün-Deploys warten vor dem Umschalten auf die Bereitschaft der neuen
+  API.** Der neue Endpunkt `/api/ready` meldet erst `200`, wenn beide
+  Datenbanken erreichbar sind, das Modell-Aufwärmen abgeschlossen ist und bei
+  konfiguriertem ML-Dienst kein lokaler Fallback geladen wurde; vorher bleibt
+  die bestehende Farbe aktiv. (#2261)
+- **Deine Gremien stehen in den Werkzeugen jetzt oben.** Du siehst sie mit
+  deinem Vorsitz und der nächsten Sitzung und kommst von jedem direkt in den
+  passenden Mehrheitsrechner. Welches Ratsmitglied zu deinem Konto gehört, ist
+  meist schon ausgewählt; ändern kannst du es dort jederzeit. Sichtbar für
+  Konten mit Zugang zu den Werkzeugen. (#2330)
+- **Fachwörter auf der Punkt-Seite sind am Wort erklärt.** Begriffe wie
+  „Grundsteuer C“, „Hebesatz“ oder „Veränderungssperre“ sind bei ihrer ersten
+  Nennung unterstrichen; ein Tipp klappt die Erklärung direkt unter dem Satz
+  auf. Alltagswörter wie „Ausschuss“ bleiben ohne Unterstreichung. Sechs
+  Erklärungen sind dabei genauer geworden — „Zuwendung“ meint jetzt auch Spenden
+  an die Stadt, „Entlastung“ und „Jahresabschluss“ auch die Betriebe und
+  Gesellschaften. (#1920)
+- **Im Faktencheck lässt sich ändern, wer gerade spricht.** Fehlt der Name oder
+  ist er falsch, wählt man die Person während der Sitzung aus der Liste. Das
+  gilt für den ganzen Redebeitrag, auch für schon geprüfte Aussagen. In der
+  Einwohnerfragestunde liegen außerdem die Unterlagen der Punkte bereit, nach
+  denen gefragt wird. (#2340)
+- **„Frag den Rat“ antwortet direkt auf der Seite.** Auf der Seite eines
+  Tagesordnungspunkts und eines Beschlusses entsteht die Antwort an Ort und
+  Stelle, mit Belegen und Vorschlägen zum Nachfragen — der Punkt oder Beschluss
+  ist dabei der Gegenstand, „das“ in „Was kostet das?“ meint ihn. Das Gespräch
+  lässt sich auf der Fragen-Seite weiterlesen. (#1860)
+- **Faktencheck während der Ratssitzung, zunächst nur für die Verwaltung.** Sagt
+  jemand im Rat eine Zahl, ein Datum oder einen Beschluss, wird die Aussage
+  wenige Sekunden später mit den Unterlagen des Punkts verglichen. Die Seite
+  unter Admin → Inhalte → Faktencheck stellt bei einem Widerspruch das Gesagte
+  und die Stelle in den Unterlagen nebeneinander und verlinkt die Quelle. Die
+  Unterlagen zu jedem Punkt liegen dort schon vor dem Aufruf bereit. (#2335)
+- **E-Mails abbestellen ohne Anmeldung.** Unter jeder Benachrichtigung per
+  E-Mail steht jetzt ein Link „abbestellen“, der ohne Passwort funktioniert. Du
+  wählst, ob nur diese Art von Meldung wegfällt oder alle. Viele Mail-Programme
+  zeigen dafür zusätzlich einen eigenen Knopf neben dem Absender. (#2400)
+- **Jeder Tagesordnungspunkt hat eine eigene Seite.** Dort stehen die
+  Kurzfassung, die Vorgeschichte mit allen früheren Stationen und ihren
+  Ergebnissen und die Unterlagen im Ratsinfo. „Frag den Rat“ kennt den Punkt:
+  Eine Frage wie „Was kostet das?“ meint ihn, ohne dass man ihn erklären muss.
+  Zurück und Weiter führen durch die Sitzung. (#1842)
+- **Nach jeder Ratssitzung gibt es einen Bericht: per Mail und auf „Heute“.**
+  Wer den Rat abonniert hat, bekommt am Abend der Sitzung oder am Morgen danach
+  das Wichtigste in drei bis vier Punkten und darunter einen kurzen Text zu
+  jedem behandelten Tagesordnungspunkt. Angenommen, abgelehnt und vertagt sind
+  markiert, Fraktionen tragen ihre Farbe. Derselbe Bericht steht fünf Tage lang
+  als Karte „Aus dem Rat“ auf „Heute“. Die erste Mail erklärt kurz, was sie ist
+  und warum sie kommt. Er entsteht aus der Live-Übertragung und ist vorläufig,
+  bis das Protokoll vorliegt; die Mail lässt sich unter „Mein Konto“ abschalten.
+  (#2281)
+- **Aus der Sitzungsliste auf die eigenen Seiten.** Jede Sitzung trägt im Kopf
+  einen deutlichen Knopf „Zur Sitzung“, und ein Tipp auf den Kopf führt
+  ebenfalls auf ihre Seite; aufgeklappt wird über die Zahl der TOPs. Ein
+  Tagesordnungspunkt ohne Beschluss öffnet seine eigene Punkt-Seite, so wie ein
+  Punkt mit Beschluss zum Beschluss führt. Formalien, Fragestunde und
+  Mitteilungen bleiben schlichte Zeilen. (#1859)
+- **Die Seite einer Sitzung zeigt ihren Ablauf.** Oben steht der „Kurs der
+  Sitzung“: eine Linie vom Beginn bis zum nichtöffentlichen Teil, jede Boje ein
+  Tagesordnungspunkt, jedes Band eine Etappe. Die wichtigen Punkte sind groß,
+  schon einmal vertagte tragen einen gelben Punkt, nach der Sitzung zeigt die
+  Farbe das Ergebnis. Darunter stehen die bis zu drei wichtigsten Punkte und die
+  Tagesordnung nach Etappen, mit dem Weg jeder Vorlage und, bei vertagten
+  Punkten, dem Termin, an dem sie wieder anstehen. (#1846)
+- **„Frag den Rat“ beginnt jetzt mit Fragen zu deinen Themen.** Steht eines
+  deiner Themen auf einer kommenden Tagesordnung oder wurde dazu gerade etwas
+  beschlossen, schlägt die leere Fragen-Seite die passende Frage vor, zum
+  Beispiel „Fliegerhorst: Was steht als Nächstes an?“, mit Termin und Gremium
+  darunter. Außerdem geht eine angetippte Beispielfrage nicht mehr verloren,
+  wenn du noch nicht entschieden hast, ob deine Gespräche gemerkt werden: Sie
+  wird gestellt, sobald du gewählt hast. (#2292)
+- **„Meine Themen“ zeigt oben auf jeder Karte, wann das Thema als Nächstes im
+  Rat oder in einem Ausschuss drankommt — im Web und in der App.** Unter „Steht
+  an“ steht jeder passende Tagesordnungspunkt kommender Sitzungen mit Uhrzeit,
+  Gremium und TOP-Nummer, rechts wann („Heute“, „Morgen“, „Nächste Woche“) samt
+  Datum; jeder Punkt führt in die Sitzung an genau diese Stelle. (#2237)
+- **Große Themen direkt auf ihrer Seite verfolgen.** Neben „Teilen“ steht dort
+  jetzt „Verfolgen“: Du bekommst Bescheid, sobald das Thema auf einer
+  Tagesordnung steht oder entschieden ist. (#2402)
+- **Mit Konto kannst du auf einer Themenseite direkt fragen.** „Frag den Rat“
+  steht unter dem Titelbild und bezieht deine Frage auf das ganze Thema, auch
+  kurze Rückfragen wie „Was kostet der Bau?“. Fragst du nach etwas anderem,
+  kommst du mit einem Klick samt deiner Frage zur Seite „Fragen“. Ob eine Frage
+  zum Thema gehört, beurteilt vorab ein Entscheidungsmodell von TypeSafe AI in
+  den USA, ohne Speicherung und ohne Training; die Antwort entsteht weiterhin in
+  der EU. Die Datenschutzerklärung beschreibt das. (#2391)
+- **Wir zählen, welche Themenseiten gefunden werden.** Für Besuche ohne
+  Anmeldung zählt Ratslotse je Tag, welches Thema aufgerufen wurde, ob der
+  Besuch zum Beispiel von einer Suchmaschine kam und ob danach weitergelesen
+  wurde. Es sind nur Summen, ohne Bezug zu einem Gerät oder Konto. Daraus
+  entscheidet sich, welche Themen als Nächstes eine eigene Seite bekommen.
+  (#2297)
+- **Neun große Themen haben jetzt eine eigene Seite: Stadionneubau,
+  Cäcilienbrücke, Fliegerhorst, Klinikum, Flötenteichbad, Bahnübergänge,
+  Mobilitätsplan 2030, Baumschutzsatzung und Klävemann-Stiftung.** Jede Seite
+  sagt, worum es geht, was als Nächstes ansteht, was es kostet und wie sich
+  Termine verschoben haben. Eine Tabelle zeigt, welche Partei wann was dazu
+  gesagt hat, mit der Stelle im Protokoll. Wer mehr wissen will, klappt Kapitel
+  auf, zum Beispiel dazu, was die Stadt für das Stadion zahlt, oder zu Munition
+  und Altlasten auf dem Fliegerhorst. Hinter den Aussagen steht ihre Quelle, und
+  am Ende der Seite steht, welche Debatten und Anlagen dafür gelesen wurden. Die
+  Texte sind auf dem Stand vom 22. Dezember 2026. (#2391)
+- **„Frag den Rat“ schlägt auf Punkt- und Beschluss-Seite passende Fragen vor.**
+  Statt fester Fragen wie „Was kostet das?“ stehen dort Fragen zu genau diesem
+  Gegenstand, die sich aus seinen Unterlagen beantworten lassen. Sie entstehen
+  beim ersten Aufruf der Seite und bleiben gespeichert. (#1878)
+
+### Geändert
+- **Zur Auswahl stehen nur noch Ausschüsse, aus denen auch Meldungen kommen.**
+  Der frühere Sozialausschuss und der Verwaltungsausschuss, der nichtöffentlich
+  tagt, fehlen jetzt in den Ausschuss-Abos und bei der Einrichtung. Wer den
+  Verwaltungsausschuss schon abonniert hat, sieht ihn weiter und kann ihn
+  abbestellen. (#2388)
+- **„Zuletzt geändert“ an einer Sitzung führt jetzt direkt zum Punkt.** Ein Tipp
+  auf eine Zeile springt zum geänderten Tagesordnungspunkt und hebt ihn hervor,
+  neue Anlagen lassen sich gleich dort öffnen. Wechselt nur die Behandlungsart
+  eines Punkts – etwa vom Beschlussantrag zum Bericht –, steht das jetzt so da
+  („Behandlungsart geändert“, „Beschlussantrag → Bericht“), statt den ganzen
+  Titel zweimal als geändert zu zeigen; auch in der Änderungs-Mail. (#2238)
+- **Die Seiten der Analyse zeigen beim Laden gleich ihre Form.** Parteien,
+  Personen, Pläne, „Ideen aus anderen Städten“ und Wahlen springen nicht mehr,
+  wenn die Inhalte kommen, und sind etwas früher da. Auf der Seite „Wahlen“
+  steht beim Öffnen nicht mehr kurz „Gerade nichts zu wählen“. (#2375)
+- **Unter einer Antwort von „Frag den Rat“ steht nur noch, was zur Frage
+  passt.** Offen bleiben die Eckdaten und ein Baustein: bei einer Kostenfrage
+  die Beträge, bei der Frage nach Gegenstimmen die Positionen der Parteien, bei
+  einem laufenden Vorhaben der Verlauf. Alles Weitere steht darunter in einer
+  kurzen Liste und klappt beim Antippen auf. Das gilt auch für geteilte
+  Antworten und für ältere Gespräche. (#2315)
+- **Auch in der App steht unter einer Antwort von „Frag den Rat“ nur noch, was
+  zur Frage passt.** Ein Baustein bleibt offen, alles Weitere klappt in einer
+  kurzen Liste auf. Neu in der App ist der Verlauf: Er zeigt die Stationen eines
+  Vorhabens bis zum aktuellen Stand und die nächsten Termine. Quellen und
+  Parteien erscheinen nicht mehr, bevor die Antwort dasteht, und Beträge heißen
+  wieder „8,9 Mio. €“ statt „8,9 Mio, €“. (#2334)
+- **Auch in der App erscheinen die Antworten von „Frag den Rat“ und Lotti jetzt
+  gleichmäßig Wort für Wort.** Die Schreibmarke steht am Ende der Zeile, neue
+  Absätze blenden ein, und was unter der Antwort steht (Belege, Karte,
+  Vorschläge, Weiterfragen), kommt erst, wenn der Text steht. Web und App sehen
+  dabei gleich aus. (#2256)
+- **Dafür und Dagegen zu einem Punkt entstehen jetzt jede Woche von selbst.**
+  Bisher wurden die Argumente aus den Wortbeiträgen nur von Hand erzeugt; der
+  Block in der Themen-Mail blieb deshalb leer. Der
+  Sonntagslauf wertet nun alle Vorgänge der letzten zwölf Monate aus, zu denen
+  neue Wortbeiträge dazugekommen sind. (#2274)
+- **Die Verwaltung trennt vermutlich automatische Aufrufe von den übrigen.**
+  Besuche ohne Konto, ohne Verweis und mit nur einer Seite stehen jetzt neben
+  den Hauptzahlen statt darin. Unter „Reichweite“ ist außerdem zu sehen, aus
+  welchen Netzen und mit welcher Browserfamilie Besuche ohne Verweis kommen, als
+  Tagessumme und ohne gespeicherte IP-Adresse. Die Datenschutzerklärung
+  beschreibt das. (#2371)
+- **Ratslotse lädt mit weniger Daten.** Skripte und Stylesheets kommen mit
+  Brotli gepackt, auf der Haushaltsübersicht rund 18 % kleiner als bisher.
+  Browser ohne Brotli bekommen weiter gzip. Nach einem Update finden schon
+  geöffnete Seiten ihre Skripte weiterhin. (#2220)
+- **Täglicher Protokoll-Cron überspringt unveränderte Neuaufbauten.**
+  Wichtig-Score, Volltextindex und Grundakten speichern ihren
+  Eingabe-Fingerabdruck in `council_build_meta` und werden im Tageslauf nur dann
+  neu berechnet, wenn sich relevante Quelldaten geändert haben oder das
+  jeweilige Ziel unvollständig ist. (#2266)
+- **Städte-Nachbarschaften und Ideen-Cluster rechnen jetzt inkrementell und
+  blockweise.** Bleiben die Objektvektoren unverändert, überspringt der
+  Nachbarschaftsschritt den Rechenlauf vollständig; bei kleinen Änderungen
+  aktualisiert er nur die betroffenen Vorlagen und ihre Rückverweise mit
+  demselben Ergebnis wie ein Vollneuaufbau. Die Ideen-Gruppierung berechnet
+  Ähnlichkeiten blockweise ohne vollständige N×N-Matrix im Arbeitsspeicher.
+  (#2260)
+- **Datenschutzerklärung ergänzt.** Sie beschreibt jetzt die Anmeldung mit
+  Passkey sowie eigene und gemeinsame Notizen: was auf deinem Gerät bleibt, was
+  verschlüsselt bei uns liegt und was wir trotzdem sehen. (#2358)
+- **„Frag den Rat“ antwortet am Tagesordnungspunkt jetzt aus dessen eigenen
+  Unterlagen.** Vorlage, Antrag und Anlagen des Punkts werden zuerst gelesen und
+  stehen als Beleg an der Antwort. Vorher suchte Ratslotse im ganzen Archiv und
+  übersah mitunter den Antrag auf derselben Seite. Das gilt auch auf der Seite
+  eines Beschlusses. Das Fragefeld ist außerdem größer und farblich abgesetzt:
+  am Handy direkt unter dem Titel, am Rechner bleibt es beim Lesen neben dem
+  Text stehen. (#2390)
+- **Die Antwort in „Frag den Rat“ erscheint gleichmäßig Wort für Wort statt in
+  Schüben.** Halbe Auszeichnungen wie Sternchen, angefangene Belegnummern oder
+  halbe Tabellenzeilen blitzen nicht mehr auf, und was nach der Antwort
+  dazukommt – Eckdaten, Parteien, Verlauf, Karte –, blendet ruhig ein, sobald
+  der Text steht. (#2248)
+- **„Frag den Rat“ schlägt nach, bevor es antwortet.** Fehlt zu einer Frage
+  etwas, sucht es weiter: in Vorlagen, über die der Rat noch nicht entschieden
+  hat, in Anlagen, im Haushalt und in der Besetzung der Ausschüsse. Jeder
+  Schritt steht im Suchweg, und was dabei gefunden wird, erscheint als Quelle.
+  (#2299)
+- **„Frag den Rat“ beantwortet mehr Fragen richtig.** Die Antwort liest jetzt
+  den Wortlaut des Beschlusses und das Abstimmungsergebnis, bleibt bei
+  Anschlussfragen bei der Sache und findet bei Fragen zu einem Ort auch ältere
+  Beschlüsse. (#2225)
+- **„Frag den Rat“ beantwortet Fragen zu Sitzungen und Zuschüssen genauer.** Zu
+  „Worum ging es im Verkehrsausschuss im Dezember?“ findet es die richtige
+  Sitzung und nennt die wichtigen Punkte mit ihren Zahlen, auch wenn das
+  Protokoll noch fehlt. Hat der Rat einen Vorschlag geändert und die Stadt
+  darüber berichtet, gilt die neue Zahl. Zuschüsse an städtische Betriebe wie
+  die VWG oder das Klinikum nennt die Antwort jetzt mit dem Betrag aus dem
+  neuesten Haushalt. (#2406)
+- **Unter „Fragen“ haben deine Frage und die Antwort jetzt dieselbe
+  Schriftgröße.** Anlagen sind in der Quellenliste so gestaltet wie Beschlüsse.
+  (#2339)
+- **Geteilte Read-Only-`mmap`-Vektordateien und echte Kanal-Versionierung senken
+  den Speicherbedarf der API-Prozesse.** Die fünf Embedding-Kanäle (Beschlüsse,
+  Vorlagen, Presse, Anlagen und Wortbeiträge) tragen eigene Generationen in
+  `council_vector_generations` und lassen sich über
+  `scripts/build_vector_mmap.py` als unveränderliche, inhaltsadressierte
+  FP32-Dateien unter `VECTOR_MMAP_DIR` ablegen. Prod-Worker (Blau/Grün) und der
+  Dev-Container binden dieselben Seiten schreibgeschützt im gemeinsamen
+  Seiten-Cache ein; bei fehlenden oder ungültigen Dateien fällt das Laden
+  nahtlos auf das direkte SQLite-Streaming zurück. (#2268)
+- **Die Haushaltsseiten zeigen sich schneller.** Eine Seite schickt ihre Zahlen
+  nicht mehr doppelt mit, auf der Übersicht ist das HTML nur noch halb so groß.
+  Das Investitionsprogramm und die Änderungslisten kommen nur noch für das
+  gezeigte Jahr. Auf der Personalseite springt die Zahl im Kopf beim Hochzählen
+  nicht mehr in eine zweite Zeile. (#2204)
+- **In der App führt „Änderungen an der Tagesordnung“ jetzt direkt zum Punkt.**
+  Ein Tipp auf eine Zeile springt zum geänderten Tagesordnungspunkt und hebt ihn
+  hervor, neue Anlagen öffnen sich gleich aus dem Kasten. (#2242)
+- **Nur Karten mit Ziel lassen sich antippen.** Auf der Seite einer Sitzung
+  führen Tagesordnungspunkte zum Beschluss oder zu ihrer eigenen Seite und
+  tragen dafür einen Pfeil; Formalien, Fragestunde, Anfragen und Mitteilungen
+  stehen flach daneben, statt einen Link zu versprechen. (#1865)
+- **Der Kurs der Sitzung zeigt mehr und baut sich auf.** Unter dem Zeiger zeigt
+  jede Boje sofort eine kleine Karte mit Nummer, Titel und Ergebnis, statt des
+  grauen Systemhinweises. Beim Öffnen läuft der Kurs einmal seinen Weg ab, Punkt
+  für Punkt in der Reihenfolge der Sitzung. Und Lottis Satz über der
+  Tagesordnung nennt jetzt, worum es geht — die wichtigen Punkte beim Namen und
+  was sonst ansteht —, statt nur die Punkte zu zählen. (#1862)
+- **Auch Berichte beginnen jetzt mit dem Wichtigsten in Kürze:** Bei Tausenden
+  Punkten stand bisher nur „Der Bericht wird zur Kenntnis genommen“. Dort steht
+  jetzt in zwei, drei Sätzen, was die Verwaltung berichtet hat, zum Beispiel wie
+  viele Stellen unbesetzt waren oder wann ein Bau beginnen sollte. Dasselbe gilt
+  für Beschlüsse, die nur aus einem kurzen Satz bestehen. Ältere Punkte folgen
+  nach und nach. (#2399)
+- **Lottis Antworten erscheinen jetzt wie in „Frag den Rat“ gleichmäßig Wort für
+  Wort.** Quellen, Vorschläge und Daumen kommen erst, wenn der Text steht, statt
+  unter dem wachsenden Text nach unten zu rutschen. In beiden steht die
+  Schreibmarke jetzt am Ende der Zeile statt darunter. (#2252)
+- **Lotti erzählt die Sitzung.** Im Kopf der Sitzungsseite steht der gezählte
+  Satz zur Sitzung jetzt in einer Sprechblase neben Lotti, darunter, woher er
+  stammt. (#1855)
+- **Lotti sieht plastischer aus.** Auf der Website und in der App haben Lotti
+  und die Küken runde Formen, weiches Licht und richtige Möwenfüße, in jedem
+  Outfit. Die Bewegungen sind dieselben wie vorher. Auf dem Telefon steht auf
+  der Startseite jetzt dieselbe Familie wie auf dem Computer. (#2343)
+- **Links aus Mails heben die passende Einstellung deutlicher hervor.** Wer in
+  einer Mail auf den Link zum Abschalten tippt, landet wie bisher direkt bei der
+  Einstellung in „Mein Konto“. Der Rahmen um die Zeile hat jetzt Abstand zum
+  Text und bleibt vier statt zwei Sekunden stehen. (#2319)
+- **Alle Mails aus dem Rat sehen jetzt aus wie die Themen-Mail: Kalenderkachel,
+  farbige Etiketten, ein Satz je Punkt.** Die neue Tagesordnung nennt jeden
+  Punkt nur noch einmal, geordnet nach „Wird entschieden“, „Ausschuss empfiehlt“
+  und „Berichte“; die drei wichtigsten stehen ausführlich oben. Bei einer
+  Änderung steht zuerst, was neu, verschoben oder abgesetzt ist. Ergebnisse
+  tragen grün oder rot, ob ein Antrag angenommen wurde, und die Mail zu einer
+  verfolgten Vorlage zeigt den ganzen Weg durch die Gremien. Kommen mehrere
+  Meldungen zusammen, steht oben eine Übersicht nach Datum. (#2285)
+- **Gemeinsamer ML-Dienst und komprimierte Sicherungen.** Embedding- und
+  Reranking-Modelle lassen sich künftig einmalig in einem lokalen Dienst
+  (`ratslotse-ml`) vorhalten und von Produktion, Dev-Container und Cron-Läufen
+  gemeinsam über einen Unix-Socket nutzen — mit Priorisierung für
+  Produktionsanfragen und automatischem lokalem Fallback bei Ausfall. Ältere
+  lokale Datenbanksicherungen packt `backup_db.py` ab 1 MB atomar und geprüft
+  mit `zstd`, während der jüngste Stand für `restic`-Deduplizierung
+  unkomprimiert bleibt. (#2245)
+- **Die Seite „Parteien“ zeigt jetzt den Rat von heute.** Zu jeder Fraktion und
+  Gruppe stehen dort die Sitze und alle Anträge seit November, mit den
+  Sitzungen, in denen sie beraten werden. Wer keiner Fraktion angehört, hat eine
+  eigene Zeile. Darunter siehst du, wo die Wahlprogramme auseinandergehen – mit
+  der Textstelle und der Seite im Programm – und wessen Änderungsanträge der Rat
+  von 2021 bis 2026 angenommen hat. Anträge der Gruppe „Zukunft Oldenburg“
+  werden jetzt erkannt. Die alte Themen-Tabelle, die Erfolgsquote und die
+  Uneinigkeit nach Themenfeld sind weggefallen: Sie zählten Anträge mehrfach und
+  stammten überwiegend aus der Zeit vor 2021. (#2323)
+- **Weniger CPU- und Speicherverbrauch im Backend.** Direkte Datenbank-Öffnungen
+  im Web-Backend (`Store`/`CouncilStore`, unter anderem `/api/health`) nutzen
+  jetzt durchgängig `einmal=True`, statt bei jedem Aufruf Schema und Migrationen
+  erneut zu prüfen. Embedding-Matrizen werden ohne Zwischenpuffer direkt in
+  vorallokierte NumPy-Arrays gestreamt und `chunk_text`-Spalten für Vorlagen,
+  Presse und Anlagen nur noch für die Top-Treffer nachgeladen; große gecachte
+  JSON-Antworten (`/api/council/budget`, `/api/council/people-directory`, u. a.)
+  werden vorserialisiert ausgeliefert. (#2258)
+- **Der Rat als Namensschilder.** Unter Analyse → Personen stehen die 52
+  Ratsmitglieder nicht mehr als lange Liste da, sondern als Schilder, die sich
+  umsortieren: nach Zeit im Rat, Wahlbereich, Fraktion, Ausschuss oder Jahrgang.
+  Hast du ein Viertel gespeichert, siehst du zuerst, wer dort gewählt wurde.
+  Unter „Thema“ siehst du je Partei, wer was über Stadion, Radverkehr, Kitas und
+  sieben weitere Themen gesagt hat, mit Link zum Tagesordnungspunkt. Frühere
+  Mitglieder, beratende Personen und die Verwaltung findest du darunter über die
+  Suche. (#2366)
+- **Die Seiten der Ratsmitglieder sind neu gestaltet.** Oben steht, wer das ist
+  und welcher Sitz im Rat dazugehört, darunter zeigt eine Zeitleiste alle
+  Ausschüsse mit Dauer, Vorsitz und besuchten Sitzungen. Wortbeiträge nennen
+  jetzt den vollen Titel des Punkts und führen direkt zum Beschluss. Dort kann
+  jetzt auch ein eigener Text der Person mit Kontaktmöglichkeiten stehen; E-Mail
+  und Telefon erscheinen erst auf Klick. Außerdem behoben: Ausgeschiedene
+  Ratsmitglieder standen dort noch im Amt. (#2293)
+- **Antworten auf den Seiten von Beschlüssen und Tagesordnungspunkten zeigen
+  jetzt alle Quellen.** Zu jeder Antwort gehören Beschlüsse, Wortbeiträge,
+  Anlagen und Pressemitteilungen, wie unter „Fragen“. Bisher standen dort nur
+  die zitierten Beschlüsse. (#2326)
+- **Schnellerer Themenabgleich durch dauerhaften Rerank-Cache.**
+  `match_topics_decisions.py` speichert berechnete Cross-Encoder-Werte für
+  `(Modell, Anfrage, Beschluss, Text-Hash)` in einer eigenen SQLite-Datei
+  (`data/rerank_cache.sqlite`) und verwendet sie bei unveränderten Paaren
+  wieder, statt sie jede Woche neu zu berechnen. Ändern sich Anfrage, Textauszug
+  oder Reranker-Modell, wird das Paar automatisch neu bewertet; alte Einträge
+  werden nach dem Lauf bereinigt, und bei Cache-Fehlern läuft die Bewertung
+  unverändert direkt weiter. (#2262)
+- **Lottis Satz zur Sitzung klingt jetzt wie ein Satz.** Statt einer Zählung
+  („Dazu 12 Entscheidungen, 4 Berichte …“) sagt Lotti in zwei kurzen Sätzen,
+  worum es geht — und nach dem Protokoll, was herauskam. Geschrieben wird er
+  automatisch, wenn Tagesordnung und Protokoll eintreffen; die Zeile darunter
+  sagt das. (#1863)
+- **Lottis Satz zur Sitzung nennt nur, was er beim Namen nennt.** „… und ein
+  weiterer wichtiger Punkt“ entfällt; ein dritter wichtiger Punkt zählt beim
+  Rest mit. (#1863)
+- **Die Seiten einer Sitzung sind kürzer und schneller zu überblicken.** Die
+  wichtigen Punkte nennen ihren Titel und in einem Satz, worum es geht. Bei
+  langen Tagesordnungen springst du über eine Leiste von Etappe zu Etappe. Während
+  einer Sitzung holt die Seite neue Ergebnisse von selbst nach, und deine Fragen
+  an „Frag den Rat“ sind beim Zurückblättern noch da. (#2356)
+- **Die Themen-Mail ist neu gestaltet und zeigt auf einen Blick, worum es bei
+  welchem deiner Themen geht.** Datum, Uhrzeit und Ort der Sitzung stehen in
+  einer Kalenderkachel, die Punkte sind nach deinen Themen gruppiert. Ein
+  farbiges Etikett sagt, ob entschieden, empfohlen oder nur berichtet wird;
+  darunter steht der Weg durch die Ausschüsse mit Datum. Beträge sind
+  hervorgehoben, Berichte ohne Abstimmung stehen kürzer am Ende, und ein
+  Fachwort wird direkt am Punkt erklärt. Der Betreff nennt Thema, Gremium und
+  Termin, etwa „Stadion: Rat entscheidet am 21. Dezember“. (#2283)
+- **Die Themen-Mail sagt über jedem Punkt in einfachen Worten, was passiert, und
+  nennt die letzte Ratsentscheidung zum Vorhaben.** Statt „Entscheidung“ oder
+  „Bericht“ steht dort „Wird entschieden“, „Ausschuss empfiehlt“ oder „Bericht ·
+  keine Abstimmung“; der Satz darunter nennt nur noch die Stationen davor und
+  danach. Gehört ein Punkt zu einem Vorhaben oder Betrieb, über den der Rat in
+  den letzten zwölf Monaten Gewichtiges entschieden hat – etwa den Stadionneubau
+  –, steht diese Entscheidung mit Datum und Link dabei. Treffen drei oder mehr
+  deiner Themen auf einen Punkt, nennt die Mail ihre Zahl statt aller Namen.
+  (#2272)
+- **Die Themen-Mail beginnt mit einem Satz, warum sie kommt.** Vor Gremium und
+  Datum steht jetzt „Zu deinen Themen stehen 3 Punkte auf der Tagesordnung“.
+  (#2276)
+- **Treffen mehrere deiner Themen dieselbe Sitzung, kommt dazu jetzt eine Mail
+  statt einer je Thema.** Jeder Tagesordnungspunkt steht darin einmal, mit den
+  Themen, zu denen er gehört. (#2271)
+- **Die Themen-Mail nennt jetzt zu jedem Punkt, worum es geht und was an dem
+  Abend passiert.** Jeder Punkt trägt eine verständliche Überschrift statt des
+  amtlichen Titels, darunter stehen eine kurze Zusammenfassung, eine Einordnung
+  zur Abstimmung und nächsten Station, höchstens ein erklärter Fachbegriff sowie
+  – wo der Vorgang schon debattiert wurde – der wichtigste Streitpunkt mit Dafür
+  und Dagegen. (#2264)
+- **Die Seite eines Themas zeigt jetzt zuerst, was der Rat dort entschieden
+  hat.** Ob Straße, Schule oder Projekt: Oben stehen die wichtigsten Beschlüsse
+  in einfachen Sätzen, darunter alle Vorgänge nach Jahr. Eine Sache, die durch
+  mehrere Ausschüsse lief, steht nur noch einmal da, mit ihren Stationen. Mit
+  Konto lässt sich direkt auf der Seite eine Frage dazu stellen. Und wer in der
+  Suche ein Thema beim Namen nennt, bekommt seine Seite als ersten Treffer.
+  (#2289)
+- **Die Seite „Trends“ zeigt jetzt, was den Rat gerade häufiger beschäftigt.**
+  Zu jedem Thema stehen dort die Sitzungen des letzten halben Jahres neben denen
+  im Jahr davor, mit den Punkten dahinter. Darunter kannst du ein Wort eingeben
+  und sehen, wie oft es seit 2007 auf Tagesordnungen und in Debatten vorkam. Neu
+  sind außerdem: worüber der Rat uneins ist, worüber am meisten gesprochen
+  wurde, wie lange die Ratssitzungen dauern und welche Orte und Projekte seit
+  Jahren wiederkehren. Am Ende der Seite liegen die wichtigsten Beschlüsse je
+  Themenfeld auf Stapeln: Du blätterst sie durch und kommst mit einem Klick zum
+  Beschluss. Fährst du mit der Maus über eine Grafik oder tippst sie an, siehst
+  du die Zahl zu diesem Jahr und worum es dabei ging. Von dort kommst du mit
+  einem Klick zum Beschluss. (#2347)
+
+### Behoben
+- **Wer den Sozialausschuss abonniert hat, bekommt wieder Meldungen.** Seit der
+  neuen Wahlperiode heißt er „Ausschuss für Gesundheit und Soziales“; bestehende
+  Abos ziehen von selbst um. (#2385)
+- **In der App öffnen Verweise auf Anlagen jetzt das Dokument.** Wer in einer
+  Antwort von „Frag den Rat“ auf einen Verweis wie [A1] tippte, bei dem
+  passierte bisher nichts. Das gilt auch für gespeicherte und geteilte
+  Antworten. (#2338)
+- **Ratslotse bleibt erreichbar, wenn viele Seiten auf einmal abgerufen
+  werden.** Kamen Dutzende Aufrufe von Personenseiten gleichzeitig, antwortete
+  die ganze Seite bis zu eine Minute lang nicht. Personenseiten laden jetzt
+  schneller und halten die anderen Seiten nicht mehr auf. (#2411)
+- **Eingescannte Anträge, die im Ratsinfo als Foto liegen, sind jetzt lesbar.**
+  Rund hundert ältere Anträge waren als Bild statt als PDF abgelegt, deshalb
+  fehlte ihr Text in der Suche. (#2383)
+- **Unter Antworten von „Frag den Rat“ zählen für die Positionen der Parteien
+  nur noch Reden aus der passenden Zeit.** Bei der Frage, wer gegen den
+  Stadionneubau war, flossen auch Reden von 2014 über das alte Stadion ein, und
+  bei den Grünen stand „Haltung gewandelt“. Haushaltszahlen und Grafiken
+  erscheinen nur noch, wenn die Frage die Einnahme oder Ausgabe selbst nennt:
+  Unter „Was kostet das Flötenteichbad?“ hing vorher eine Grafik zu
+  Mietnebenkosten. (#2331)
+- **Rund 50 Beschlüsse aus Reihen mit gleichem Titelanfang sind ergänzt.**
+  Betroffen waren zum Beispiel einzelne Punkte des Leitantrags „Fridays for
+  Future“: Stand ein ähnlicher Punkt schon da, fehlte der nächste. (#2384)
+- **Der amtliche Wortlaut auf der Beschlussseite steht jetzt vollständig da.**
+  Bei rund 1.100 Beschlüssen war er gekürzt; nun steht dort der Text aus dem
+  Sitzungsprotokoll, mit Absätzen und Aufzählungen. Druckt das Protokoll keinen
+  Beschlusstext ab, heißt der Abschnitt „Beschluss — zusammengefasst aus dem
+  Sitzungsprotokoll“. Der Hinweis „Vom Vorschlag abgewichen“ ist entfallen, weil
+  er meist nicht stimmte. Wo Vorschlag und Beschluss sich im Wortlaut
+  unterscheiden, zeigt die Seite weiter den Vergleich. (#2396)
+- **Die „Zahl der Woche“ sagt jetzt, bis wann gezählt wurde.** Beschlüsse kennt
+  Ratslotse erst, wenn das Protokoll einer Sitzung erschienen ist. Unter der
+  Zahl steht deshalb, seit wann sie zählt und bis zu welchem Tag es Protokolle
+  gibt. Außerdem: Bei einem ungültigen Link behalten Gäste die Kopfzeile, die
+  Zeitachse der Pläne lässt sich mit den Pfeiltasten verschieben, und mehrere
+  blasse Beschriftungen sind besser lesbar. (#2389)
+- **Einwohnerfragen ohne den Namen dahinter.** Aus den Formularen der
+  Einwohnerfragestunde speichert Ratslotse nur noch Betreff und Fragen. Name und
+  Anschrift tauchen damit auch nicht mehr in Antworten von „Frag den Rat“ auf.
+  (#2394)
+- **Einwohnerfragen stehen mit ihrem Betreff auf der Sitzungsseite.** Statt
+  „Einwohnerfrage 3“ steht dort „Einwohnerfrage 3: Lärmschutz am Schlossplatz“,
+  und ein Dateiname mit dem Nachnamen der fragenden Person erscheint nicht mehr.
+  Gedruckte Sitzungen tragen jetzt ihren Titel. Bei Änderungen eines
+  Bebauungsplans mit römischer Zahl führt der Kartenausschnitt zum richtigen
+  Plan. (#2364)
+- **Die Ergebnis-Mail bricht Sätze nicht mehr an einem Datum ab.** Aus „ab dem
+  1. Januar gilt …“ wurde bisher „ab dem 1.“. (#2285)
+- **„Frag den Rat“ sagt am Tagesordnungspunkt klarer, was in den Unterlagen
+  fehlt.** Statt einer Zahl, die nur ungefähr passt, steht zuerst, dass die
+  gefragte Angabe nicht zu finden ist. Bei Tabellen über mehrere Jahre nennt die
+  Antwort den Wert des richtigen Jahres. Hat der Rat eine Vorlage geändert
+  beschlossen, gelten deren alte Beträge nicht mehr als beschlossen. (#2403)
+- **Abgelehnte Anträge zeigen die Stimmen jetzt richtig herum.** Schreibt das
+  Protokoll „mit 38 Gegenstimmen abgelehnt“, haben 38 Ratsmitglieder gegen den
+  Antrag gestimmt. Auf der Beschluss-Seite stand dort bisher „38 dafür“. Lässt
+  das Protokoll offen, wen die Gegenstimmen meinen, steht nur noch die Zahl da.
+  Auch die Wichtigkeit rechnet jetzt mit der unterlegenen Seite: Ein Antrag, der
+  mit 41 zu 3 Stimmen scheitert, gilt jetzt als weniger umstritten. (#2386)
+- **Im Haushalt stimmen mehrere Angaben und Links wieder.** Das erwartete Minus
+  für 2026 (64,9 Millionen Euro) stand in der Tabelle „Überschuss oder
+  Fehlbetrag“ als Plan; jetzt steht dort „Prognose“. „Wie sich die Erwartung im
+  Jahr bewegte“ beginnt mit dem 31. März statt mit dem 30. Juni. Links auf
+  „Kultur und Museen“ und „Schule, Bildung und Sport“, wie die Bereiche im
+  Entwurf 2027 heißen, führen zum richtigen Bereich. Lange Bereichsnamen und die
+  Tabelle mit neun Spalten passen wieder auf den Bildschirm. (#2387)
+- **Die Haushaltsseiten erklären sich kürzer.** Beim Personal, bei den einzelnen
+  Bereichen, im Städtevergleich und im Labor sind Sätze gestrichen, die nur
+  beschrieben, was die Seite nicht zeigt. Auf dem Telefon berühren sich die
+  Beschriftungen „geplante Einnahmen“ und „geplante Ausgaben“ nicht mehr.
+  (#2393)
+- **Kleine Fehler behoben.** In der Wochenvorschau und an Beschlüssen spricht
+  keine Begründung mehr von einem „Auszug“, den niemand sieht. Auf der
+  Haushaltsseite steht dabei, warum das Jahresergebnis im Vollzug von der Zahl
+  im Plan abweicht: Es zählt auch außerordentliche Erträge und Aufwendungen mit.
+  Und wer sich ein Konto zurückholt, das jemand anderes auf die eigene Adresse
+  angelegt hat, wird nicht mehr mit dem fremden Namen begrüßt. (#2410)
+- **Die Live-Karte nennt jetzt zuverlässig, wer gerade spricht.** Während der
+  Ratssitzung stand dort manchmal ein falscher Name oder lange gar keiner. Ist
+  nicht klar, wer das Wort hat, bleibt der Name weg. (#2321)
+- **Der ML-Client zerlegt große Embedding-Aufträge jetzt automatisch in kleine
+  Pakete, und der Wochenlauf bettet nur noch geänderte Beschlüsse neu ein.**
+  Hintergrundläufe melden sich standardmäßig mit niedriger Priorität am ML-Gate,
+  damit laufende Nutzeranfragen nicht blockiert werden und `embed_decisions.py`
+  keinen lokalen MiniLM-Rückfall mehr auslöst. (#2263)
+- **Auf der Seite „Parteien“ öffnet ein Klick jetzt genau die Anträge, die
+  gezählt wurden.** Bisher führte die Zahl für 2021 bis 2026 in die Suche, die
+  Beschlüsse statt Anträge zählt und bei vielen die Antragsteller nicht kannte:
+  Bei Volt standen 51 Anträge in der Tabelle, aber nur 47 Treffer in der Liste.
+  Jetzt klappt die Liste unter der Fraktion auf, jeder Antrag einmal, mit allen
+  Sitzungen und Ergebnissen. Auch der Parteifilter der Suche findet mehr: Bei
+  rund 1.000 Beschlüssen seit 2006 sind die Antragsteller aus dem Titel ergänzt.
+  (#2359)
+- **Ältere Wortbeiträge neuer Ratsmitglieder sind erklärt.** Manche saßen schon
+  vor ihrer Wahl in Ausschüssen, zum Beispiel für die Beschäftigten oder einen
+  Verband. Auf ihrer Seite steht jetzt über diesen Beiträgen, in welchem
+  Ausschuss das war und für wen. (#2370)
+- **Personenseiten nennen Partei, Amt und Zeitraum richtig.** Wer nach der Zeit
+  im Rat noch beratend in einem Ausschuss saß, stand dort als parteilos; frühere
+  Oberbürgermeister waren als Ratsmitglieder geführt, und 25 im Oktober
+  Ausgeschiedene galten noch als im Amt. Vorsitz steht nur noch bei Personen,
+  die einen Ausschuss wirklich geleitet haben, nicht bei Vertretungen. (#2365)
+- **Suchmaschinen und KI-Suchen lesen auf den Personen-Seiten jetzt, wer jemand
+  heute ist.** Frühere Ratsmitglieder hießen in den Suchtreffern noch
+  „Ratsmitglied in Oldenburg“. Titel und Beschreibung nennen nun die Zeit im Rat
+  und den Vorsitz in Ausschüssen. Wer während einer Wahlperiode nachgerückt ist,
+  steht außerdem mit dem richtigen Jahr da. (#2310)
+- **„Frag den Rat“ liest Pressemitteilungen der Stadt jetzt richtig aus.** Wer
+  fragte, was sich 2027 beim Gelben Sack ändert, bekam zuerst zu lesen, dazu sei
+  nichts gefunden worden, obwohl eine Mitteilung der Stadt die Frage
+  beantwortet. Nennt eine Mitteilung schon im Titel, worum es in der Frage geht,
+  fließt jetzt ihr Text in die Antwort ein und nicht nur der Anfang. (#2333)
+- **Beschlüsse aus langen Protokollen gehen nicht mehr verloren.** Lange
+  Protokolle werden in Teilen ausgewertet, und der Schnitt lag bisher mitten in
+  einem Tagesordnungspunkt. Dadurch fehlte der Ratsbeschluss vom 30. Juni 2025
+  zur Universitätsmedizin am Klinikum, und zwei Beschlüsse von 2020 standen ohne
+  Punktnummer und Vorlage da. Jetzt wird nur noch zwischen zwei Punkten
+  getrennt, und die drei Beschlüsse sind berichtigt. (#2307)
+- - **Texte von Anlagen werden ohne Kontonummern und Anschriften gespeichert.**
+  Bei Anlagen, die direkt an einem Tagesordnungspunkt hängen, fehlte dieser
+  Schritt bisher. Das gilt jetzt auch für neue Vorlagen, und die vorhandenen
+  Texte lassen sich nachträglich bereinigen. (#2380)
+- - **Vergangene Sitzungen sind vollständiger.** Ratslotse liest alte Sitzungen
+  jetzt regelmäßig noch einmal. Dadurch erscheinen Anträge und Einwohnerfragen,
+  die nur am Tagesordnungspunkt hängen, und Beschlüsse, die bisher fehlten, vor
+  allem vertagte Punkte und Berichte. Jahresabschlüsse zeigen ihre Bilanzsumme
+  nicht mehr als Volumen, und Schreibvarianten desselben Ortes stehen auf der
+  Karte nur noch einmal. (#2379)
+- **Anmeldelinks aus Mails zeigen jetzt vor dem Login kurz das Zielkonto an.**
+  Wer über einen Link aus einer Ratslotse-Mail kommt und nicht angemeldet ist,
+  sieht einen knappen Dialog mit Namen und E-Mail-Adresse samt kurzem Countdown
+  — ein Klick auf „Anmelden“ führt sofort weiter, „Abbrechen“ stoppt die
+  Anmeldung. So kann kein fremder Link mehr unbemerkt in ein anderes Konto
+  anmelden. (#2160)
+- **Geteilte Antworten haben für Screenreader eine Hauptüberschrift.** Wer eine
+  geteilte Antwort aus „Frag den Rat“ öffnet, landet beim Springen von
+  Überschrift zu Überschrift jetzt zuerst auf der Frage. Auch die Seiten des
+  Tippspiels haben eine. (#2397)
+- **Seitenwechsel klappen auch mit Browser-Erweiterungen, die Einblendungen
+  entfernen.** Entfernte eine Erweiterung den Schnee im Hintergrund, endete der
+  nächste Klick auf der Fehlerseite „Ratslotse ist gerade gestolpert“. (#2360)
+- **Angaben auf der Sitzungsseite stimmen jetzt auch in Sonderfällen.**
+  Ergebnisse und Kurztexte landen nicht mehr beim falschen Tagesordnungspunkt,
+  wenn das Protokoll eine zweite Nummerierung hat. Eine Stellungnahme der
+  Verwaltung zu einem Antrag gilt nicht mehr selbst als Antrag, der Absender
+  eines Antrags steht ohne Datum und Floskeln da, und ein Kostenbetrag erscheint
+  nur noch, wenn die Vorlage genau einen für die Stadt nennt. (#2355)
+- **Protokolle, die erst Monate nach der Sitzung erscheinen, kommen jetzt auch
+  an.** Bisher suchte Ratslotse nur 90 Tage zurück. Gemeldet werden Ergebnisse
+  per Mail und Push weiter nur für Sitzungen der letzten 90 Tage, außer du hast
+  dir einen Punkt gemerkt. (#2351)
+- **„Einstimmig“ steht nur noch da, wo es auch so festgehalten ist.** Fehlten
+  bei einem Beschluss die Stimmenzahlen, zeigte die Beschluss-Seite ihn als
+  einstimmig und nannte alle Fraktionen als Zustimmende, auch bei mehrheitlich
+  gefassten Beschlüssen. Jetzt steht dort, was erfasst ist. Gab es Enthaltungen,
+  werden keine Fraktionen mehr als Zustimmende aufgezählt. (#2313)
+- **Themen zu einem Bebauungsplan zeigen nur noch diesen Plan.** Beim Thema
+  „Bebauungsplan 851“ standen bisher auch Beschlüsse zu ganz anderen Plänen wie
+  837 oder 852 in der Liste, und die Karte zeigte „40+“ statt der acht
+  Beschlüsse zum Plan. Pläne, die in den Unterlagen ausdrücklich gemeinsam
+  behandelt werden, bleiben in der Liste – beim Thema 851 etwa der benachbarte
+  Plan 855. (#2239)
+- **Rund hundert Themen hatten zwei Seiten, jetzt steht alles auf einer.** Wer
+  etwa die VWG, den Bäderbetrieb oder eine Schule wie die GS Etzhorn aufruft,
+  sieht dort alle Beschlüsse zusammen. Fünf Themen, die fälschlich in einem
+  anderen steckten, haben wieder eine eigene Seite, darunter der Stadtteil
+  Eversten. (#2317)
+- **Doppelte Themen bleiben zusammengeführt.** Seit Anfang Dezember hatten
+  manche Themen wieder zwei Seiten, etwa die VWG und die Verkehr und Wasser
+  GmbH. Beides steht wieder auf einer Seite. Frag den Rat erkennt außerdem
+  Kurzformen wie „Cäci“ und „HBF“ wieder. (#2312)
+- **Die Suche findet ein Thema auch unter seinem zweiten Namen.** Viele Themen
+  kommen in den Ratsunterlagen unter mehreren Namen vor und haben eine
+  gemeinsame Seite. Wer „VWG“ sucht, bekommt jetzt die Seite der Verkehr und
+  Wasser GmbH. (#2309)
+- **Der Rahmen um den gewählten Beschluss sitzt richtig.** In der Beschlusssuche
+  mit Vorschau blieb der blaue Rahmen stehen, wenn sich die Karte unter dem
+  Mauszeiger anhob. Jetzt ist er Teil der Karte und bewegt sich mit. (#2348)
+- **Berichte stehen in den Unterlagen gleich sichtbar.** Ein Bericht als Anlage,
+  etwa der Quartalsbericht der Beteiligungen, lag eingeklappt unter „Weitere
+  Unterlagen“, obwohl die Aufbereitung des Punkts aus ihm liest. Er steht jetzt
+  neben der Vorlage. Eingeklappt wird nur noch, wenn mindestens drei weitere
+  Unterlagen dazukommen. (#1976)
+- **Geteilte Links auf Suche, Frag den Rat, Wahlen, Wahlabend, Tippspiel und
+  Kommunalwahl zeigen wieder das Vorschaubild.** Die Haushaltsseiten werden auch
+  bei langsamer Verbindung bedienbar, statt auf ihre Daten zu warten. (#2222)
+- **Die OB-Wahl 2026 steht jetzt mit dem amtlichen Endergebnis da.** Bei der
+  Stichwahl kamen nach dem Wahlabend drei Stimmen für Ulf Prange hinzu: 30.792
+  Stimmen für Jascha Rohr, 28.945 für Prange. Beide Wahlgänge waren auf den
+  Wahlseiten noch als vorläufig bezeichnet. (#2409)
+- **Wortbeiträge stehen nur noch bei der Person, die gesprochen hat.** Nennt ein
+  Protokoll nur den Nachnamen, bekamen bisher alle Personen mit diesem Namen den
+  Beitrag, auf ihrer Seite und in „Frag den Rat“. Jetzt entscheidet die
+  Anwesenheitsliste der Sitzung. Bleibt offen, wer gesprochen hat, steht der
+  Beitrag auf keiner Personen-Seite. (#2363)
+- **Bei Abstimmungen über Anträge stehen jetzt auch die Enthaltungen.** In mehr
+  als 400 Fällen fehlten sie, obwohl das Protokoll sie nennt. Auch einige
+  fehlende Gegenstimmen sind ergänzt. (#2413)
+
 ## [3.8.0] – 2026-12-19
 
 ### Hinzugefügt
@@ -11202,7 +11807,8 @@ Open-Source-Go-Live von Ratslotse.
 *Dieser Changelog beginnt mit dem Open-Source-Release von Ratslotse. Die
 Entwicklungshistorie davor ist nicht Teil dieses Repositories.*
 
-[Unreleased]: https://github.com/Schereo/Ratslotse/compare/v3.8.0...main
+[Unreleased]: https://github.com/Schereo/Ratslotse/compare/v3.9.0...main
+[3.9.0]: https://github.com/Schereo/Ratslotse/compare/v3.8.0...v3.9.0
 [3.8.0]: https://github.com/Schereo/Ratslotse/compare/v3.7.0...v3.8.0
 [3.7.0]: https://github.com/Schereo/Ratslotse/compare/v3.6.0...v3.7.0
 [3.6.0]: https://github.com/Schereo/Ratslotse/compare/v3.5.0...v3.6.0

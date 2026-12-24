@@ -8,7 +8,7 @@ from datetime import date, timedelta
 import requests
 from bs4 import BeautifulSoup
 
-from . import ris
+from . import citizen_questions, ris
 from .dringlichkeit import zusatz_punkte
 
 #: Die Adresse steht in ``council/ris.py`` — hier nur der Name, unter dem
@@ -358,6 +358,10 @@ class CouncilScraper:
                     e["label"] = "Anlage"
 
             is_public = num_text.upper().startswith("Ö")
+            # Here, before anything stores or mails it: these file names can
+            # hold the surname of the resident who asks.
+            if citizen_questions.QUESTION_TIME_RE.match(title or ""):
+                anlagen = citizen_questions.neutral(anlagen)
             items.append(AgendaItem(
                 item_number=num_text,
                 title=title,

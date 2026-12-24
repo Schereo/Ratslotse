@@ -62,6 +62,15 @@ WORTBEITRAG_KANDIDATEN = 150
 #: sind fast der Bericht-Deckel von 28 Beschlüssen.
 WORTBEITRAG_PAIR_MAX = 700
 DEBATTEN_TOP = 24
+#: Stellen aus Anlagen im Bericht (Schalter `anlagen-stellen`): je Stelle rund
+#: 900 Zeichen, zusammen etwa so viel wie die sechs Anlagen-Fundstellen vorher.
+ANLAGEN_STELLEN = 8
+
+
+def _hat_stellen_index(store) -> bool:
+    """Ohne gebauten Index bleibt es beim alten Anlagen-Kanal."""
+    from council import attachment_passages as ap
+    return ap.has_index(store)
 MAX_PARALLEL = 4           # globaler Deckel gleichzeitiger Recherchen
 TAGES_KONTINGENT = 5       # je Konto (RG-10: „noch n von 5 heute")
 
@@ -512,6 +521,7 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
         presse_rows: list[dict] = []
         debatten_rows: list[dict] = []
         anlagen_rows: list[dict] = []
+        anlagen_stellen = features.an("anlagen-stellen") and _hat_stellen_index(store)
         # Ab hier lief die Karte bis 11/2026 auf „Teilfragen durchsuchen" weiter,
         # obwohl alle fertig waren — auf dev eine halbe Minute ohne ein
         # sichtbares Zeichen, auf Prod gut zehn Sekunden. Die Zusatzquellen sind
@@ -613,14 +623,25 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
             try:
                 # Task 33: Anlagen (Gutachten, Konzepte). Die schnelle Frage
                 # nutzt denselben Kanal inzwischen gezielt über ihren Plan.
-                hits_a = emb.search_anlagen(store, job.suchfrage, begriffe_alle, top_k=6)
-                anlagen_rows = store.anlagen_by_ids([did for did, _, _ in hits_a])
-                fundstellen = {did: fs for did, _, fs in hits_a}
+                if anlagen_stellen:
+                    # Schalter `anlagen-stellen`: Stellen aus dem ganzen Text
+                    # (council/attachment_passages.py), je Stelle eine Quelle
+                    # mit Seite und Kapitel — statt des besten der ersten acht
+                    # Abschnitte je Anlage.
+                    from council import attachment_passages as ap
+                    anlagen_rows = ap.attachment_rows(store, ap.search(
+                        store, job.suchfrage, k=ANLAGEN_STELLEN, terms=begriffe_alle,
+                        min_relevance=ap.MIN_RELEVANCE))
+                else:
+                    hits_a = emb.search_anlagen(store, job.suchfrage, begriffe_alle, top_k=6)
+                    anlagen_rows = store.anlagen_by_ids([did for did, _, _ in hits_a])
+                    fundstellen = {did: fs for did, _, fs in hits_a}
+                    for a in anlagen_rows:
+                        a["citation"] = fundstellen.get(a["document_id"], "")
                 # nr = Beleg-Nummer der Anlage. Prompt (`[A<nr>]`) und Karten-
                 # Liste im Frontend zählen darüber gemeinsam — ohne sie hinge
                 # die Zuordnung an der Listenreihenfolge zweier Datenwege.
                 for i, a in enumerate(anlagen_rows):
-                    a["citation"] = fundstellen.get(a["document_id"], "")
                     a["nr"] = i + 1
             except Exception:  # noqa: BLE001
                 pass
@@ -635,7 +656,8 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
         notizen = None
         if job.agent and emb is not None and candidates and not job.stop.is_set():
             from council import research_agent
-            pool = research_agent.Pool(candidates, debatten_rows, presse_rows)
+            pool = research_agent.Pool(candidates, debatten_rows, presse_rows,
+                                       attachments=anlagen_rows if anlagen_stellen else None)
             try:
                 notizen = research_agent.run(
                     store, job.suchfrage, facetten, pool,
@@ -645,6 +667,8 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
             except Exception:  # noqa: BLE001 — Zusatz, nie Blocker
                 _log.exception("deep %s: Nachfassen scheiterte", job.id)
             job.agent_done = True
+            for i, a in enumerate(anlagen_rows):   # das Nachfassen hängt Stellen an
+                a["nr"] = i + 1
             for c in candidates:
                 if c["id"] in pool.passages:
                     c["passage"] = pool.passages[c["id"]]

@@ -204,8 +204,8 @@ export default function PersonalPage() {
               minibild={{
                 href: "#waffel",
                 label: besetztAnteil != null
-                  ? "Ausschnitt der Waffel — umrandet ist unbesetzt, klickt zu ihr"
-                  : "Ausschnitt der Waffel — klickt zu ihr",
+                  ? "Ausschnitt aus dem Schaubild unten, umrandet: unbesetzt"
+                  : "Ausschnitt aus dem Schaubild unten",
                 skizze: (
                   <span className="flex flex-wrap gap-[3px]">
                     {Array.from({ length: quadrate }, (_, i) => (
@@ -324,22 +324,6 @@ export default function PersonalPage() {
             </div>
           </div>
         </section>
-
-        {/* Was diese Seite bewusst nicht zeigt — sichtbar, nicht Kleingedrucktes
-            (H3-01); die Chips bleiben auf jedem Gerät stehen (H4-A). */}
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-          <span className="font-mono text-[9.5px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
-            Bewusst nicht auf der Seite
-          </span>
-          {["keine Summe A+B — steht in keinem Dokument",
-            "keine Namen, keine Organigramme",
-            "keine Ist-Personalausgaben je Gruppe"].map((c) => (
-            <span key={c}
-              className="rounded-full border border-dashed border-border px-2.5 py-1 text-[11px] text-muted-foreground">
-              {c}
-            </span>
-          ))}
-        </div>
 
         {/* Die Zahl zur Behauptung im Einstiegstext — aus dem Jahresabschluss
             und dem Haushaltsplan, nicht aus dem Stellenplan. Steht hinter der

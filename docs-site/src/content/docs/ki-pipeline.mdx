@@ -56,7 +56,7 @@ flowchart TD
 | **Ausschuss-Zusammenfassung** | Tagesordnungen | täglich |
 | **Watcher (Themen-Matching)** | Tagesordnungen | mehrmals täglich |
 | **Protokoll-Extraktion + Beschluss-Klassifikation** | Sitzungsprotokolle | täglich |
-| **„Lotti erklärt's einfach"** (bürgernahe Kurzfassung) | Beschlusstext | täglich (neue), wöchentlich (Bestand) |
+| **„Lotti erklärt's einfach"** (bürgernahe Kurzfassung) | Beschlusstext, bei Berichten und kurzen Beschlüssen die Vorlage | täglich (neue), wöchentlich (Bestand) |
 | **Bewertungs-Scores** (Tragweite, Gesprächswert) | Beschlusstext | täglich (neue), wöchentlich (Tranchen) |
 | **Fundstück des Tages** (kuratierte Archivfunde) | bewertete Beschlüsse | wöchentlich, 21 Tage Vorlauf |
 | **Anreicherung** (Entitäten, Embeddings, Rückblicke) | Beschlüsse | wöchentlich |
@@ -194,10 +194,21 @@ exakte Beschluss-Suche für diesen Ort.
 Folgen in zwei bis drei Sätzen ohne Fachbegriffe. Das Modul speichert
 den Text in `simple_summary`.
 
-Eine Kurzfassung setzt einen Beschluss (`kind='decision'`) und einen
-ausreichend langen Beschlusstext voraus. Eine kurze Kenntnisnahme bietet
-zu wenig Inhalt für eine belegbare Erklärung. Der tägliche Protokolllauf
-verarbeitet neue Beschlüsse, der Wochenlauf ergänzt den Bestand in Batches.
+Woraus der Text entsteht, hängt vom Beschluss ab:
+
+- **Beschlusstext ab 200 Zeichen:** Er ist die Quelle
+  (`COUNCIL_SIMPLE_MODEL`).
+- **Kürzer, etwa „Der Bericht wird zur Kenntnis genommen“:** Die Quelle ist
+  die Vorlage der Verwaltung (`COUNCIL_SIMPLE_TEMPLATE_MODEL`). Das Modell
+  bekommt das Ergebnis dazu, damit ein Bericht nicht als Beschluss dasteht.
+  Ein zweiter Aufruf hält jeden Text gegen Beschlusstext und Vorlage; findet
+  er einen Fehler, schreibt das Modell neu, höchstens dreimal.
+
+Nennt die Vorlage den Inhalt nicht (nur ein Verweis auf eine Anlage) oder
+besteht kein Text die Prüfung, bleibt `simple_summary` ein leerer Text. Die
+Seite zeigt dann den Beschlusstext, und der Wochenlauf fragt nicht noch
+einmal. Der tägliche Protokolllauf verarbeitet neue Beschlüsse, der Wochenlauf
+ergänzt den Bestand in Batches, den neuesten zuerst.
 
 ## Wöchentliche Anreicherung
 

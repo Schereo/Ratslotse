@@ -220,6 +220,11 @@ def test_nachname_allein_gehoert_nur_wer_da_war(tmp_path):
         assert texte("Daniel Schilling") == {"daniel"}
         assert texte("Eva Schilling") == set()
 
+        # Das Personen-Bild fragt für den ganzen Rat auf einmal: gleiche Zuordnung.
+        rows = store.speeches_since("2000-01-01")
+        for name in ("Rita Schilling", "Michael Schilling", "Daniel Schilling", "Eva Schilling"):
+            assert {w["text"] for w in store.speeches_of_person(name, among=rows)} == texte(name)
+
         # Die Frage nach „Schilling“ sieht alle, mit vollem Namen, wo er feststeht.
         sprecher = {w["text"]: w["speaker"] for w in store.speeches_of_surname("Schilling")}
         assert sprecher["rita allein im Saal"] == "Rita Schilling"
@@ -353,6 +358,11 @@ def test_ratspartei_label_filtert_verbaende_und_rollen():
         "Bündnis 90/ Die Grünen": "Bündnis 90/Die Grünen",
         "Für Oldenburg": "Für Oldenburg", "FDP/Volt": "FDP/Volt",
         "Volt": "Volt", "AfD": "AfD",
+        # Spellings that had a second line next to their own party (22.12.2026).
+        "Gruppe DIE GRÜNEN": "Bündnis 90/Die Grünen", "Die Linke.Oldenburg": "DIE LINKE",
+        "Gruppe DIE LINKE./Piratenpartei": "DIE LINKE/Piraten",
+        "Die LINKE./Piratenpartei": "DIE LINKE/Piraten",
+        "Fraktion Bündnis Vernunft und Gerechtigkeit Oldenburg": "BSW",
     }
     for roh, kanon in echt.items():
         assert qa.ratspartei_label(roh) == kanon, roh

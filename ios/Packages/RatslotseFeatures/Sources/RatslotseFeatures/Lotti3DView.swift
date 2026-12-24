@@ -1,8 +1,8 @@
 import RatslotseDesign
 import SwiftUI
 
-/// Original renders from the procedural Three.js model in the
-/// `ratslotse-social/studio` repository. Keeping the scene mapping here makes
+/// Renders from the Lotti model in the `ratslotse-social/studio` repository
+/// (scenes and commands: `ios/Resources/LOTTI-SPRITES-SOURCE.md`). Keeping the scene mapping here makes
 /// it explicit which source pose belongs to each app illustration.
 enum Lotti3DScene: Sendable {
     case wave

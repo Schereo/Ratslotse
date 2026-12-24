@@ -52,6 +52,19 @@ Modell eine Ratsperson (`finde_person`), einen Ort aus dem
 [Ortskatalog](/docs/adr/0009-zentraler-ortskatalog/) (`finde_ort`), eine
 bestimmte Sitzung (`finde_sitzungen`) und bekannte Themen
 (`finde_entitaeten`). Diese Erkennung hat Vorrang vor dem Modell.
+
+Eine Sitzung erkennt die Anwendung am Tag („am 14.12.2026“), an „die letzte“
+oder „die nächste Sitzung“, am Monat oder an der Woche („im Verkehrsausschuss
+im Dezember“) und an „die erste Sitzung des neuen Rats“
+(`council/session_periods.py`). Ihre Beschlüsse kommen dann vollständig in den
+Prompt. Ohne Protokoll kommt die ganze Tagesordnung, bei Ratssitzungen mit den
+vorläufigen Ergebnissen aus der Übertragung, dazu die Pressemitteilungen, die in
+den zwei Wochen danach über die Sitzung berichten (`qa.session_releases`): Auf
+der Tagesordnung steht nur der Vorschlag, und der Rat ändert ihn manchmal. Von
+den ähnlichsten Beschlüssen bleiben dann nur frühere Stationen der Vorlagen, die
+auf der Tagesordnung stehen. Nennt die Frage neben Gremium und Monat ein Thema,
+gilt sie als Themenfrage.
+
 Nennt die Frage einen Ort aus dem Katalog, beschränkt die Suche die
 Treffer auf diesen Ort. Vektor- und Volltextsuche holen dann die besten
 Treffer **im** Ort, nicht die besten der ganzen Stadt, die zufällig auch dort
@@ -142,7 +155,81 @@ die Titel der Treffer und fragt: Fehlt etwas, wonach die Frage fragt? Dann
 sucht der Code bis zu dreimal gezielt nach (`qa.nachrecherche_anfragen`,
 `embeddings.nachsuche`) und sortiert die Funde nach ihrem Wert in die erste
 Liste ein. Nicht bei Sitzungsfragen: Dort ist die Sitzung aufgelöst, nicht
-gesucht.
+gesucht. Und nicht, wenn das Nachschlagen folgt (nächster Abschnitt): Dort
+hält das Antwort-Modell selbst die Frage gegen die Treffer.
+
+### A press release about the very subject
+
+What the city tells its residents (waste collection, closures, opening hours)
+often has no decision behind it. Two things went wrong with such questions: the
+analysis did not always switch the press search on, and of a release the prompt
+showed the first 280 characters. "Was ändert sich 2027 beim Gelben Sack?"
+therefore began with "keine aktuelle Änderung gefunden", and only then listed
+the changes.
+
+Now a release of the last twelve months whose **title names the subject of the
+question** always joins (`qa.press_naming`): every noun of the question and at
+least two of its words, matched from the start of a word and without umlauts
+("Säcke" meets "Sack"). The newest two go
+into the prompt with up to 2,400 characters of text, and the evidence counts as
+solid. One shared word is not enough ("Stadtmuseum schon fertig?" would meet
+roadworks "Am Stadtmuseum"), and a question about a past year gets nothing.
+All other releases keep their opening, marked with "…", and the prompt says
+that nobody may conclude from it what the release does not say.
+
+### Nachschlagen vor der Antwort
+
+Flag `frag-nachschlagen`. The first search guesses once what a question needs.
+Where it misses (a figure in the draft budget, the seats of one councillor, a
+template the council has not decided yet), the answer used to say that nothing
+was found. With the flag the answer model holds the question against the
+context first and looks up what is missing before it writes
+(`council/qa_agent.py`). When the context is enough, it answers at once.
+
+| Tool | What it fetches |
+|---|---|
+| `search_decisions`, `search_speeches`, `search_press`, `read_press`, `read_session`, `follow_matter`, `read_debate` | the searches of the deep research (see [Nachfassen](#nachfassen)) |
+| `read_decision`, `read_template`, `read_attachment` | one decision with its template, one template, one attachment in full |
+| `search_open_templates` | templates of the last 120 days and of coming sessions without minutes, searched in title and text; each says what is known about its outcome (still to come, decided according to the broadcast, or open) |
+| `search_attachments` | passages in the whole text of the attachments, newest version first; only with the flag `anlagen-stellen` and a built index |
+| `committee_seats` | who sits in which committee |
+| `budget_search`, `budget_series`, `budget_document` | the budget: search, figures over the years, whole tables |
+
+**What it costs in time.** A round of the model takes about 1.3 seconds; the
+searches take as long as the cross-encoder needs, about 28 ms per pair of
+question and text on the server. Three things keep the wait short:
+
+- The searches hand over what the model would read next: the closest decision
+  with a passage of its template, the first template in full when its title
+  names the search, and up to two press releases whose title does — also those
+  the prompt only shows the opening of. That saves a round.
+- A template whose session is over says itself whether a press release
+  followed, so nobody searches for the outcome.
+- The rules ask for everything needed in one round instead of one call after
+  the other.
+
+At most eight calls in five rounds, and no new call after 15 seconds. The last
+round offers no tools, so the loop always ends in an answer. If a model call
+fails, the router writes the answer from the first context, as without the
+flag.
+
+**No gap and no bare claim without a look.** Before anything was looked up, an
+answer that opens with "nicht gefunden" and a short answer without a single
+source are dropped unseen, and the next round has to use a tool. Without this
+the model gave the population of Bremen from memory.
+
+**What the reader sees.** Every call is a line of the search trail with its
+result. What the loop finds becomes a source: decisions, speeches and press
+releases join the lists; templates without a decision, attachments, budget
+papers and committee pages become `[A<n>]`. The `sources` event therefore comes
+a second time, right before the first word of the answer, and replaces the
+first. Text that turned out to be a remark before another call is taken back
+with an empty `replace`.
+
+It does not run for the "simpler" button, for questions outside the archive
+and where the code answers itself. The counter `ai_lookup` says how often an
+answer needed it; the names of the tools stand in the timings of the answer,
+their arguments nowhere.
 
 ### Debatten im Prompt: wenige und die richtigen
 
@@ -264,6 +351,28 @@ dauerhaft gepflegte, überprüfbare Konfiguration im Code.
   fragebezogenen Auszügen langer offener Vorlagen und Pressemitteilungen aus.
   Alle übrigen Fragen nutzen unverändert die normale Akten-Suche.
 
+### Topic pages without a dossier
+
+`/council/thema?slug=<entity slug>` exists for every recognised place, project
+and organisation. `GET /api/council/entity/{slug}` returns what the page shows
+ready to render; `council/topic_page.py` computes it from the stored decisions,
+without a model call:
+
+- `matters`: one entry per matter instead of one per deliberation. Decisions
+  belong together by template (`store_akten.py::matter_by_decision`); repeated
+  motions without a template are merged by their title stem.
+- `highlights`: at most three decisions with a summary and an importance score
+  of at least 55, only for topics with eight or more matters. The window is the
+  last six years; with fewer than two hits it is the whole time
+  (`since: null`). Routine business (annual accounts, budgets, business
+  plans, formal discharge) is left out.
+- `intro`: the first sentences of the description and the rest separately.
+
+A question asked from such a page via `POST /api/council/ask` carries the topic
+name in the screen context, so "hier" means this topic. The search
+(`GET /api/council/decisions`) names matching topics in `topics` — only with
+search words, on the first page and without filters.
+
 ### Curated topic pages
 
 Flag `themenseiten` (off by default on prod; requires a materialized dossier
@@ -277,11 +386,15 @@ entity route `/council/thema?slug=<page_slug>` without introducing a new URL.
   when `themenseiten` is off, the key is unknown, or the dossier has not been
   materialized (`council/themenakten.py::load_dossier` with
   `allow_compute=False`). Delivers ready-to-render metadata (`key`,
-  `page_slug`, `title`, `description`, `stand`, counts), milestones from
-  `key_matter_keys` (authoritative decision per matter via
-  `_primary_decision`, newest first, with outcome labels and existing
-  summaries), uncapped subtopic lists of public decisions, open templates and
-  press releases (speeches as counts only), and curated `beispielfragen`.
+  `page_slug`, `title`, `description`, `stand`, counts), the years of the topic
+  (`zeitstrahl`: what happened outside the council and in it — the council's
+  side from `stations` ⊂ `key_matter_keys`, with the authoritative decision
+  per matter via `_primary_decision` and its outcome), what every party
+  answered to the curated questions (`fraktionen`), the chapters with their
+  sources, uncapped subtopic lists of public decisions, open templates and
+  press releases, and curated `beispielfragen`. The outline on the map is
+  drawn by hand (`site`) or taken from the city's development plans
+  (`site_plan`, table `council_bplan_outlines`).
   Non-public agenda items and non-public deliberations (`is_public = 0`) are
   excluded. No LLM calls are performed.
 - **Linking metadata:** `GET /api/council/entity/{slug}` and
@@ -300,6 +413,41 @@ entity route `/council/thema?slug=<page_slug>` without introducing a new URL.
   `is_excluded_query` (e.g. Marschwegstadion or LzO) remain unaffected. Both
   `council/page_context.py::entity_lines` and `council/qa.py::screen_block`
   include the dossier's title, description and milestones in the page context.
+- **The page's own question block (`screen.surface == "page"`):** Here the
+  documents are fixed, so the general analysis (search variants, research
+  plan) is replaced by a two-step topic-page analysis in
+  `council/qa.py::analyse_topic_question`. First, OpenRouter's Decisions API
+  (`council/qa.py::TOPIC_DECISION_MODEL`, feature `qa_topic_decision`, under
+  the named US/ZDR exception in
+  [ADR 0002](/docs/adr/0002-dsgvo-provider-routing/#addendum-21122026-named-us-exception-for-topic-page-question-judgement))
+  judges `zum_thema`, `typ`, `eng`, and `unklar` in one fast call. Measured
+  21.12.2026 with `eval/run_themenseite_zuordnung.py` on 100 hand-labelled
+  cases: 0.2 s instead of 1.0 s (median), the same judgement as the LLM
+  analysis in all 100 (both miss four borderline sub-subjects and one
+  namesake), and 79 of 100 questions decided without the LLM call. First word
+  after 1.9 s instead of 3.1–3.8 s (median of twelve questions, two runs each
+  on the same local backend). When
+  that call is undecided, marks the input as unclear, classifies it as a
+  `party` question (which needs the party name extracted), or fails, the short
+  LLM analysis takes over (prompt `qa_analysis_topic_page`, reasoning off):
+  standalone question, terms, kind, `eng`, and whether the question means the
+  topic at all (measured 21.12.2026 on nine questions across the four pages:
+  first word after 2.3 s instead of 4.6 s median; 2.0–4.9 s against 3.1–7.6 s).
+  `eng` (answer in two or three sentences) is meant for a question after one
+  date, one number, one name or a yes/no. Until 22.12.2026 its wording let
+  almost every “Was wurde gefunden?” through; against the general analysis on
+  95 questions, 13 answers were cut short that the question page gives in
+  full, with the present wording 2. The “Zuletzt” sentence is only appended
+  there when the question asks for the state or the course (`typ` =
+  `history`): the page shows both right above the field.
+  Both steps produce a valid decisions-only plan; press releases and speeches
+  come from the dossier. If both steps fail, the general analysis takes over. A
+  question about another subject — judged by the model, or matching
+  `is_excluded_query` — is not answered there: the stream ends with one
+  sentence and `done.other_topic: true`, nothing is stored, and the page offers
+  the question page with the question carried over (activity
+  `themenakte_question_other`). Lotti's window on the same page is unchanged
+  and answers anything.
 
 ## Ausführliche Recherche
 
@@ -343,7 +491,7 @@ mit Werkzeugen (`council/research_agent.py`):
 | `search_decisions` | Beschlüsse und Vorlagen zu einer gezielten Suchfrage |
 | `search_speeches` | Wortbeiträge samt der Beschlüsse, zu denen sie gehören; mit `speaker` die Beiträge einer Person |
 | `search_press`, `read_press` | Pressemitteilungen erst als Liste (Datum, Titel), dann die ausgewählten |
-| `read_session` | alle Beschlüsse einer Sitzung (Gremium und Datum) |
+| `read_session` | alle Beschlüsse einer Sitzung (Gremium und Datum); ohne Protokoll die ganze Tagesordnung, mit vorläufigen Ergebnissen aus der Ratsübertragung |
 | `follow_matter` | die übrigen Stationen eines Vorgangs aus der Akte |
 | `read_debate` | die Aussprache zu einem Beschluss |
 | `read_template` | die Stelle einer Vorlage, an der die Stichwörter stehen |
@@ -361,11 +509,66 @@ Kurzliste, und mit ihnen im Prompt richtete sich der Bericht an ihnen aus und
 ließ Wichtigeres weg (gemessen am 29.11.2026). Das Modell stellt
 `COUNCIL_RESEARCH_AGENT_MODEL`.
 
+With the flag `anlagen-stellen` three tools for attachments join (next
+section): `search_attachments` searches passages in the whole text of all
+attachments, `attachment_outline` shows the chapters of one attachment,
+`read_attachment` searches inside one attachment. What they find goes into the
+report as a source of its own, `[A<n>]`, at most six passages.
+
 Gemessen wird mit `scripts/eval_deep_gold.py --agent`: `--nur-material` zählt
 nur die Belege im Material (ohne Bericht und Richter), `--gepaart` schreibt
 aus demselben Lauf zusätzlich den Bericht ohne das Nachgefasste. Zwei getrennte
 Läufe eignen sich dafür nicht, weil schon die Zerlegung die Suche um mehrere
 Belege schwanken lässt.
+
+### Stellen in Anlagen
+
+Flag `anlagen-stellen`. The old attachment channel (`embeddings.search_anlagen`)
+embeds the first eight chunks of each attachment, about 8,700 characters: a
+fifth of the attachment text, and of a 650,000-character report its cover and
+table of contents. What stands on page 40 it cannot find.
+
+The passage index (`council/attachment_passages.py`) holds the **whole text**:
+
+- every attachment split along its chapters into passages of about 900
+  characters with page and chapter; running heads and footers go, the table
+  of contents becomes the outline, a sheet of numbers carries its table
+  caption; the same text attached to several
+  templates is in it once (`council_attachment_docs`,
+  `council_attachment_doc_ids`, `council_attachment_passages`);
+- a full-text index over the passages (`council_attachment_passages_fts`);
+- a **card** per attachment (title, template, outline) as a vector;
+- optionally vectors per passage as int8, cut to the 128 tokens the
+  embedding model reads (windows of 380 characters). Off: measured on the
+  gold they find no more than full text and cross-encoder, and cost hours of
+  embedding, 360 MB on disk and 1.5 GB of memory.
+
+The search runs in two stages. First the attachments: cards, full text (the
+question and the research's expanded terms), merged by rank; the cross-encoder reads the best passage of each of the top
+30 and ranks along. Then the passages inside the eight chosen attachments: two
+full-text queries (the question alone, the question with the terms), taken
+in turns and ordered by the cross-encoder; the passages next to the eight best
+are read as well; a floor drops passages it scores
+below −1. Citizens' letters
+and weighing tables only come in when the question asks for objections. The
+report gets eight passages, each a source of its own with page, chapter and
+year.
+
+Of a statute, a tariff or a yearly report the holdings carry every version
+since 2006, worded alike. Templates whose titles are the same apart from year
+and procedure, or that name the same statute, count as versions of one paper:
+the newest versions join the chosen attachments, and where a newer and an
+older passage both answer the question, the newer one goes first. A question
+that names a year or asks how things used to be is left alone.
+
+Built by `scripts/attachment_passages.py` (resumable, in batches, steps aside
+for a deploy): text, full text and cards in about 25 minutes for the whole
+holdings (about 500 MB in the database); the passage vectors only for
+measuring, with `--vektoren`, in hours. Both run by hand;
+where the index is built, `weekly_enrich` then adds what is new or changed. The
+nightly mirror keeps it on dev and rebuilds its full text. Measured with `eval/anlagen_stellen.py
+miss-alle` (passage recall on the gold) and `scripts/eval_anlagen_antworten.py` (two
+reports from the same material, only the attachment block differs).
 
 ### Bericht aus Bausteinen
 
@@ -537,7 +740,60 @@ wird ein Block im Prompt (`qa.screen_block`) und eine Zeile für die Analyse
 (`qa.seiten_gegenstand`). Der Beschluss hinter der Kennung wird
 nachgeschlagen und nie aus dem mitgeschickten Text übernommen
 (`qa.screen_decision`). Er steht im Kontext vorn, dazu und nicht statt der
-Suche (`qa.mit_gegenstand_zuerst`).
+Suche (`qa.mit_gegenstand_zuerst`). In der App zeichnet `AskPanel.swift` dieselbe
+Fläche und schickt denselben Gegenstand mit (`AskScreen`).
+
+**Die Unterlagen des Punkts** (`council/item_documents.py`) stehen seit
+12/2026 ganz oben im Prompt, vor allem, was die Suche findet. Bis dahin
+bekam die Antwort nur den Titel und, wo es ein Dossier gibt, dessen geprüfte
+Sätze. Auf die Frage „Was genau will die Fraktion wissen?“ kam „keine
+passende Vorlage gefunden“, während der Antrag auf derselben Seite lag. In 64
+Testfragen zu 16 Punkten (`eval/cases_item_questions.json`) zitierte keine
+Antwort eine Unterlage des Punkts.
+
+Jetzt gehen Vorlage und Anlagen zusammen mit höchstens 32.000 Zeichen hinein,
+im Wortlaut, wo sie passen. Ist es mehr, bleibt die Vorlage bis 12.000 Zeichen
+ganz, von langen Anlagen kommen der Anfang und die Stellen, die zur Frage
+passen; bleibt Platz, folgen die nächsten Seiten der Reihe nach. Gesucht wird
+abwechselnd nach Wörtern und nach Bedeutung. Allein nach Wörtern blieben beim
+Haushaltsentwurf mit seinen 24 Unterlagen die Stellen zu allen vier
+Testfragen draußen. Kontaktdaten sind maskiert, der Text läuft durch den
+Anweisungsfilter. Jede Unterlage hat
+einen festen Marker (`[A1]` …), den die Suche davor und das Nachschlagen
+weiterzählen, sodass auch eine Rückfrage auf dieselbe Quelle zeigt. Die Regel
+dazu steht direkt über der Frage: zuerst dort suchen, ältere Beschlüsse nur
+bei Fragen nach der Vorgeschichte. Solange kein Protokoll vorliegt, erfährt
+die Antwort auch das vorläufige Ergebnis aus der Aufzeichnung
+(`store.preliminary_result`) und nennt es als vorläufig.
+
+Drei Regeln der offenen Fragen-Seite gelten hier nicht: die Langfassung mit
+„Kurz gesagt“ und Zwischentiteln, der Absatz zur Debatte in jeder Antwort
+(nur bei Fragen nach Verlauf oder Haltung) und bei Geldfragen die Summen „aus
+den Beschlüssen“ (`qa.MONEY_RULE_ITEM`). Auch der angehängte Satz „Zuletzt:“
+kommt nur bei Fragen nach dem Verlauf.
+
+**Was nicht dasteht, sagt die Antwort zuerst.** Eine Zahl, die mehr umfasst
+als gefragt, kommt erst danach und als das, was sie ist: Auf die Frage nach
+der neuen Gebühr im Kfz-Mängelverfahren sind 57.500 Euro die erwartete
+Mehreinnahme, nicht die Gebühr. Aus demselben Grund treten Haushaltsdaten der
+Stadt hier hinter die Unterlagen des Punkts zurück (`qa.geld_regeln` mit
+`own`, `qa_agent.RULE_OWN`). Neben dem Jahresabschluss mit 40,8 Millionen Euro
+Investitionskrediten nannte die Antwort sonst 337 Millionen aus dem
+Statistischen Jahrbuch, die Schulden samt Eigenbetrieben.
+
+**Tabellen** verlieren im Text einer PDF ihre Spalten. `council/year_columns.py`
+schreibt deshalb vor jeden Wert das Jahr aus der Kopfzeile, aber nur, wenn die
+Zeile genau so viele Zahlen hat wie die Kopfzeile Jahre. Sonst bleibt sie, wie
+sie ist.
+
+**Geänderte Beschlüsse:** Hat das Gremium Änderungsanträge angenommen oder
+sagt der Beschlusstext, dass die Fassung geändert ist, erfährt die Antwort das
+(`qa.amended_state`). Beträge und Fristen der Vorlage gelten dann als
+ursprünglicher Vorschlag.
+
+Gemessen wird mit `eval/run_item_questions.py` gegen einen lokalen Dienst:
+112 Fragen, darunter Nachfragen, Beschluss-Seiten und Fragen, auf die die
+Unterlagen keine Antwort geben.
 
 **Vorschlagsfragen** (Schalter `vorschlagsfragen`): Bis 11/2026 standen unter
 dem Eingabefeld feste Fragen wie „Was kostet das?“, bei einer
@@ -548,6 +804,56 @@ beantworten lassen (`council/vorschlagsfragen.py`,
 und dann gespeichert (`page_questions`), neu nur bei geänderten Unterlagen.
 Ein Aufruf kostet rund 0,0005 $. Die feste erste Frage „Worum geht es dabei in
 einfachen Worten?“ bleibt.
+
+**Fragen zu den eigenen Themen:** Die leere Fragen-Seite beginnt mit
+höchstens zwei Fragen zu Themen des Kontos, danach folgen die Beispiele für
+alle (`council/example_questions.py`). Ein Thema kommt nur vor, wenn es etwas
+Frisches gibt: einen Punkt auf einer kommenden Tagesordnung oder einen
+Beschluss der letzten 120 Tage (`council/topic_questions.py`,
+`GET /api/topics/questions`). Die Frage trägt ihren Gegenstand mit, den
+Tagesordnungspunkt oder den Beschluss. Ohne ihn widersprach die Antwort
+mitunter der angetippten Zeile. Der Browser merkt sich die Fragen je Konto und
+zeigt sie beim nächsten Besuch sofort. Die App zeigt bisher nur die Beispiele.
+
+## Was unter der Antwort steht
+
+Offen stehen die Eckdaten und ein Baustein, der zur Frage passt. Die übrigen
+liegen darunter in einer Liste, je Baustein eine Zeile, und klappen dort auf.
+Vorher hingen alle offen untereinander: unter „Wie ist der Stand beim
+Stadionneubau?“ am Handy rund 5.400 Pixel, jetzt rund 2.500.
+
+Den offenen Baustein wählt `council/answer_blocks.py` nach festen Regeln, ohne
+Modellaufruf: Wer fragt, wer dafür oder dagegen war, bekommt die Positionen
+der Parteien, eine Kostenfrage die Beträge, eine Frage nach einem Vorgang mit
+mindestens drei Stationen den Verlauf. Parteien und Karte öffnen nur, wenn die
+Frage danach fragt, denn fast jedes Thema wurde einmal debattiert und liegt
+irgendwo. Eine Wo-Frage öffnet die Karte und nie den Verlauf. Passt kein
+Baustein, bleibt nur die Liste. Das
+Ergebnis steht als `lead_block` im Ereignis `done` des Antwort-Stroms, im
+gespeicherten Gespräch und in der geteilten Antwort. Gerechnet wird es beim
+Ausliefern, deshalb gilt es auch für ältere Gespräche. Fehlt das Feld, nimmt
+jede Oberfläche dieselbe feste Reihenfolge.
+
+Web (`components/answer-blocks.tsx`) und App (`AnswerBlocksView.swift`) lesen
+dasselbe Feld, ebenso die Eckdaten (`components/key-facts.tsx`,
+`AnswerKeyFactsView.swift`). Zwei Unterschiede in der App: Die zitierten
+Beschlüsse und „Worum es geht“ sind dort Zeilen der Liste, weil sie am Handy
+sonst die Antwort aus dem Bild drücken. Und was die Eckdaten sagen, steht dort
+nicht ein zweites Mal: Zeigt der offene Verlauf den letzten Stand oder den
+nächsten Termin schon, lässt die Karte ihn weg, und die Beträge entfallen, wenn
+die Karte alle nennt.
+
+Zwei Bausteine sind enger an die Frage gebunden, als es die Suche ist:
+
+- **Parteien:** Die Wortbeiträge stammen aus der Debatte zu den zitierten
+  Beschlüssen, ab Beginn der Ratsperiode, in der sie begann
+  (`qa.debate_since`: zwei Jahre vor dem ältesten zitierten Beschluss, zurück
+  bis zum vorigen 1. November eines Wahljahres). Das Archiv reicht bis 2006,
+  und die Ähnlichkeitssuche kennt keine Zeit: Zum Stadionneubau zählten sonst
+  Reden von 2014 über das alte Stadion mit.
+- **Grafik und Zahlen eines Haushaltskontos:** Es zählt nur ein Konto, das die
+  Frage selbst nennt („Parkgebühren“, „Strom“). Begriffe, die das Suchmodell
+  ergänzt, wählen keines aus.
 
 ## Geteilte Antworten
 
@@ -563,8 +869,9 @@ Tabellen rechnet `GET /qa-share/{token}` beim Lesen aus dem Text, deshalb
 zeigen auch früher geteilte Antworten sie.
 
 Die Seite `/g` (`components/geteilte-antwort.tsx`) zeichnet das mit denselben
-Bausteinen wie das Gespräch, in derselben Reihenfolge; was beide brauchen,
-liegt in `components/antwort-beilagen.tsx`. In der App zeichnet
+Bausteinen wie das Gespräch, ebenfalls einer offen und der Rest in der
+Liste; was beide brauchen, liegt in `components/antwort-beilagen.tsx` und
+`components/answer-blocks.tsx`. In der App zeichnet
 `SharedAnswerView` die geteilte Antwort mit denselben Bausteinen wie eine
 gestellte. Was es nur im Gespräch gibt, bleibt dort: Suchweg, das Angebot
 einer Gründlichen Recherche, Anschlussfragen. Ältere geteilte Antworten haben

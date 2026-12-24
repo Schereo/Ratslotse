@@ -12,6 +12,8 @@ struct TopicsView: View {
     @State private var isPresentingEditor = false
     @State private var editing: Topic?
     @State private var error: String?
+    /// „Steht an" einmal je Besuch melden, nicht bei jedem Neuladen.
+    @State private var reportedUpcoming = false
 
     var body: some View {
         ScrollView {
@@ -84,6 +86,7 @@ struct TopicsView: View {
                         TopicCard(
                             topic: topic,
                             open: { hit in open(hit, in: topic) },
+                            openUpcoming: openUpcoming,
                             edit: { editing = topic; isPresentingEditor = true },
                             remove: { remove(topic) }
                         )
@@ -171,6 +174,10 @@ struct TopicsView: View {
             topics = try await topicsRequest
             suggestions = await suggestionsRequest?.suggestions ?? []
             error = nil
+            if !reportedUpcoming, topics.contains(where: { !$0.upcoming.isEmpty }) {
+                reportedUpcoming = true
+                Task { await model.reportUiEvent("topic_upcoming_shown") }
+            }
             try? await model.api.sendVoid("/api/topics/overview-seen")
         } catch { self.error = error.localizedDescription }
     }
@@ -200,6 +207,17 @@ struct TopicsView: View {
                 topics.removeAll { $0.id == topic.id }
             } catch { self.error = error.localizedDescription }
         }
+    }
+
+    /// Ein Punkt aus „Steht an" öffnet seine Sitzung, an dieser Stelle
+    /// aufgeklappt; `nil` (die Zeile „weitere Punkte") die Sitzungsliste.
+    private func openUpcoming(_ item: TopicUpcoming?) {
+        if let item {
+            model.navigation.append(.sessions(ksinr: item.ksinr, tops: [item.itemNumber]))
+        } else {
+            model.navigation.append(.sessions(ksinr: nil, tops: []))
+        }
+        Task { await model.reportUiEvent("topic_upcoming_opened") }
     }
 
     private func open(_ hit: TopicHit, in topic: Topic) {
@@ -266,10 +284,11 @@ private struct TopicSuggestionChip: View {
 /// Ein Thema als Tide-Widget in Boje-Orange — dieselbe Hülle wie „Neu zu
 /// deinen Themen" auf der Startseite, damit ein Thema überall gleich
 /// aussieht. Kopfleiste: Zeichen, Name, rechts „2 neue" und das Menü;
-/// Körper: Beschreibung und die letzten Treffer.
+/// Körper: Beschreibung, was ansteht, und die letzten Treffer.
 private struct TopicCard: View {
     let topic: Topic
     let open: (TopicHit) -> Void
+    let openUpcoming: (TopicUpcoming?) -> Void
     let edit: () -> Void
     let remove: () -> Void
 
@@ -304,6 +323,10 @@ private struct TopicCard: View {
                         .font(RatsFont.body(12.5))
                         .foregroundStyle(RatsColor.secondary)
                         .lineSpacing(2)
+                }
+
+                if !topic.upcoming.isEmpty {
+                    TopicUpcomingSection(items: topic.upcoming, open: openUpcoming)
                 }
 
                 if !topic.recentHits.isEmpty {
@@ -354,6 +377,131 @@ private struct TopicCard: View {
 
     private var countLabel: String {
         topic.matched ? "\(topic.decisionCount)\(topic.decisionCountCapped ? "+" : "") gesamt" : "wird gezählt"
+    }
+}
+
+/// „Steht an": Tagesordnungspunkte kommender Sitzungen, die zum Thema passen —
+/// damit niemand alle Sitzungen durchsehen muss, um zu wissen, wann das eigene
+/// Thema drankommt (Tim, 21.12.2026). Jede Zeile trägt sich selbst: Titel,
+/// darunter Uhrzeit · Gremium · TOP, rechts das Wort („Nächste Woche") und
+/// darunter das Datum — ein nacktes Datum ließ rechnen. Gleiche Bauform wie
+/// im Web (`components/themen-karte.tsx`).
+private struct TopicUpcomingSection: View {
+    let items: [TopicUpcoming]
+    let open: (TopicUpcoming?) -> Void
+
+    private static let maxItems = 4
+
+    var body: some View {
+        let shown = Array(items.prefix(Self.maxItems))
+        let more = items.count - shown.count
+        VStack(alignment: .leading, spacing: 0) {
+            Text("STEHT AN")
+                .font(RatsFont.metadata())
+                .fontWeight(.semibold)
+                .tracking(0.6)
+                .foregroundStyle(RatsColor.primary)
+                .padding(.top, 10)
+                .padding(.bottom, 2)
+            ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in
+                if index > 0 { divider }
+                Button { open(item) } label: { row(item) }
+                    .buttonStyle(RatsPlainButtonStyle())
+            }
+            if more > 0 {
+                divider
+                Button { open(nil) } label: {
+                    Text("\(more == 1 ? "1 weiterer Punkt" : "\(more) weitere Punkte") in den Sitzungen →")
+                        .font(RatsFont.body(12.5, weight: .medium))
+                        .foregroundStyle(RatsColor.primary)
+                        .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(RatsPlainButtonStyle())
+            }
+        }
+        .padding(.horizontal, 12)
+        .background(RatsColor.primary.opacity(0.05))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(RatsColor.primary.opacity(0.20))
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    private var divider: some View {
+        Rectangle()
+            .fill(RatsColor.primary.opacity(0.12))
+            .frame(height: 1)
+    }
+
+    private func row(_ item: TopicUpcoming) -> some View {
+        let word = SessionClock.dayWord(day: item.sessionDate)
+        let isToday = word == "Heute"
+        let date = Self.shortDate(item.sessionDate)
+        let place = [
+            item.sessionTime.flatMap { $0.isEmpty ? nil : "\($0.prefix(5)) Uhr" },
+            Committee.short(item.committee),
+            "TOP \(item.displayNumber)",
+        ].compactMap { $0 }.joined(separator: " · ")
+        return HStack(alignment: .top, spacing: 10) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(item.title.isEmpty ? "Punkt ohne Titel" : item.title)
+                    .font(RatsFont.body(13.5, weight: .medium))
+                    .foregroundStyle(RatsColor.text)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                // Bricht um statt zu kappen: Das Gremium ist die halbe
+                // Antwort auf „wo kommt es dran?".
+                Text(place.uppercased())
+                    .font(RatsFont.mono(9))
+                    .tracking(0.5)
+                    .foregroundStyle(RatsColor.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 4)
+            VStack(alignment: .trailing, spacing: 4) {
+                // Der Punkt sagt „heute" ohne Wertung (Signal als Marker) —
+                // nicht nur über die Farbe des Worts.
+                HStack(spacing: 5) {
+                    if isToday {
+                        Circle().fill(RatsColor.signal).frame(width: 6, height: 6)
+                    }
+                    Text(word ?? date ?? item.sessionDate)
+                        .font(RatsFont.body(12, weight: .semibold))
+                        .foregroundStyle(RatsColor.primary)
+                }
+                .padding(.horizontal, 9)
+                .padding(.vertical, 3)
+                .background(RatsColor.primary.opacity(0.10))
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+                .fixedSize()
+                if !isToday, let date {
+                    Text(date.uppercased())
+                        .font(RatsFont.mono(9))
+                        .tracking(0.5)
+                        .foregroundStyle(RatsColor.muted)
+                        .fixedSize()
+                }
+            }
+        }
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Öffnet die Sitzung an diesem Punkt")
+    }
+
+    /// „Di 22.12." — fest geschrieben statt über die Locale, damit es auf
+    /// jedem Gerät so aussieht wie im Web.
+    static func shortDate(_ raw: String) -> String? {
+        let parts = raw.prefix(10).split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = SessionClock.zone
+        guard let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12)) else { return nil }
+        let names = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"]
+        let weekday = names[calendar.component(.weekday, from: date) - 1]
+        return weekday + " " + String(format: "%02d.%02d.", parts[2], parts[1])
     }
 }
 
@@ -1295,6 +1443,7 @@ private struct DeleteAccountView: View {
             let apple_authorization_code: String
             let passkey: PasskeyAssertionCredential?
         }
+        let owner = model.user?.id
         Task {
             do {
                 try await model.api.sendVoid(
@@ -1306,7 +1455,7 @@ private struct DeleteAccountView: View {
                         passkey: passkey
                     )
                 )
-                await model.logout()
+                await model.logout(owner: owner)
                 dismiss()
             } catch {
                 self.error = error.localizedDescription

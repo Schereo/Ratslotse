@@ -13,6 +13,8 @@ import json
 import os
 import time
 
+from kern import unsubscribe
+
 from .config import get_settings
 
 # --- password hashing (scrypt) ----------------------------------------------
@@ -135,6 +137,43 @@ def decode_magic_token(token: str) -> tuple[str, int] | None:
     if payload.get("exp", 0) < int(time.time()) or payload.get("sub") is None:
         return None
     return str(payload["sub"]), int(payload.get("ver", 0))
+
+
+def decode_unsubscribe_token(token: str) -> tuple[int, str] | None:
+    """``(account, kind of mail)`` from an unsubscribe link in a mail
+    (``kern/unsubscribe.py``) — else ``None``. No expiry on purpose: a mail
+    from last year must still be good for unsubscribing."""
+    payload = _verified_payload(token)
+    if not payload or payload.get("zweck") != unsubscribe.PURPOSE:
+        return None
+    sub, kind = str(payload.get("sub") or ""), payload.get("art")
+    if not sub.isdigit() or not isinstance(kind, str) or not unsubscribe.is_covered(kind):
+        return None
+    return int(sub), kind
+
+
+#: ``zweck`` of the link that confirms following a topic by mail.
+FOLLOW = "follow"
+#: How long that link is good for.
+FOLLOW_HOURS = 48
+
+
+def create_follow_token(email: str, name: str, decision_id: int | None, topic_slug: str | None) -> str:
+    """The wish to follow a topic, signed — nothing about it is stored until
+    somebody clicks the link in that mailbox (``routers/follow.py``)."""
+    return _signiert({"sub": email, "thema": name, "beschluss": decision_id, "slug": topic_slug,
+                      "exp": int(time.time()) + FOLLOW_HOURS * 3600, "zweck": FOLLOW})
+
+
+def decode_follow_token(token: str) -> dict | None:
+    """``{email, name, decision_id, topic_slug}`` of a valid link — else ``None``."""
+    payload = _verified_payload(token)
+    if not payload or payload.get("zweck") != FOLLOW or payload.get("exp", 0) < int(time.time()):
+        return None
+    if not payload.get("sub") or not payload.get("thema"):
+        return None
+    return {"email": str(payload["sub"]), "name": str(payload["thema"]),
+            "decision_id": payload.get("beschluss"), "topic_slug": payload.get("slug")}
 
 
 def token_via(token: str) -> str | None:

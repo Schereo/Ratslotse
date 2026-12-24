@@ -37,16 +37,57 @@ Konfiguration im Code (wie ``council/plans.py``):
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
+import math
 import re
 import threading
 from collections import defaultdict
-from dataclasses import dataclass, field
 from datetime import date, timedelta
 from functools import cache
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
+
+from council import (
+    bplan,
+    committee_rules,
+    minutes_passages,
+    themenakten_bahnuebergaenge,
+    themenakten_baumschutzsatzung,
+    themenakten_caecilienbruecke,
+    themenakten_fliegerhorst,
+    themenakten_floetenteichbad,
+    themenakten_grundlage,
+    themenakten_klaevemann,
+    themenakten_klinikum,
+    themenakten_mobilitaetsplan,
+    themenakten_stadion,
+)
+from kern import features
+from council.themenakten_modell import (  # noqa: F401 — re-exported: callers use themenakten.Chapter etc.
+    CITATION_MARKER,
+    Chapter,
+    ChapterPart,
+    ChapterSource,
+    Debate,
+    DebatePosition,
+    DossierImage,
+    DossierScope,
+    Fact,
+    FigurePart,
+    KeyFigure,
+    MINUTES_MARKER,
+    ManualOverride,
+    PartyStance,
+    Phase,
+    Shift,
+    ShiftStep,
+    Subtopic,
+    TextBlock,
+    Themenakte,
+)
 
 log = logging.getLogger("council.themenakten")
 
@@ -136,588 +177,20 @@ def _db_fingerprint(store: Any, db_key: str) -> tuple[object, ...]:
     return (stat_sig, built_at, max_press, max_speech)
 
 
-@dataclass(frozen=True)
-class Subtopic:
-    """Ein Teilthema innerhalb einer kuratierten Themenakte."""
-
-    key: str
-    label: str
-    #: Short heading for the public topic page; ``label`` stays the precise
-    #: wording for prompts and audits.
-    short_label: str = ""
-    #: Regex-Muster auf Grundakten-/Presse-Titel zur Einordnung.
-    matter_patterns: tuple[str, ...] = ()
-    #: Regex-Muster auf Nutzerfragen: fragt die Frage nach diesem Teilthema?
-    query_patterns: tuple[str, ...] = ()
-    #: Routine-Teilthema (z. B. monatliche Sachstandsberichte): wird im
-    #: Auswahl-Budget gedeckelt, wenn nicht gezielt danach gefragt wird.
-    is_routine: bool = False
-
-
-@dataclass(frozen=True)
-class ManualOverride:
-    """Ein dauerhafter manueller Einschluss samt Teilthema und Begründung."""
-
-    subtopic: str
-    reason: str
-
-
-@dataclass(frozen=True)
-class KeyFact:
-    """One curated figure for the topic page. No number without provenance:
-    ``matter_key`` names the base file whose decision states it — the page
-    links there, and the fact is dropped when that decision is not public."""
-
-    value: str
-    label: str
-    matter_key: str
-    #: Small word before the value ("bis", "rund").
-    prefix: str = ""
-    #: Small unit after the value ("Mio. €", "Plätze").
-    unit: str = ""
-
-
-@dataclass(frozen=True)
-class Themenakte:
-    """Kuratierte Definition einer Themenakte."""
-
-    key: str
-    title: str
-    description: str
-    aliases: tuple[str, ...]
-    default_subtopic: str
-    subtopics: tuple[Subtopic, ...]
-
-    #: Canonical entity slug that renders this dossier's topic page under
-    #: ``/council/thema?slug=<page_slug>``. Falls back to ``key`` if empty.
-    page_slug: str = ""
-    #: One sober sentence for the public topic page. ``description`` is the
-    #: curator's scope note (it names the exclusions) and only goes to prompts.
-    public_description: str = ""
-    #: Curated background for the topic page, one paragraph per entry: what
-    #: the project is and what the council decided — only what stays true
-    #: between sessions. What is current comes from the data (upcoming agenda,
-    #: stations), never from this text.
-    public_summary: tuple[str, ...] = ()
-    #: Curated key figures, each tied to the decision that states it.
-    key_facts: tuple[KeyFact, ...] = ()
-    #: Curated short example questions for "Frag den Rat" on the topic page.
-    beispielfragen: tuple[str, ...] = ()
-
-    # --- Automatische Zuordnung von Grundakten ---
-    #: Ab welchem Jahr automatische Grundakten-Regeln greifen (frühere
-    #: Anläufe bleiben draußen, sofern nicht manuell eingeschlossen).
-    min_year: int | None = None
-    #: Projekt-/Organisations-Entitäten, deren Grundakten zur Akte gehören.
-    #: Bewusst KEINE breiten Orts-Entitäten (wie ``maastrichter-strasse``).
-    entity_slugs: tuple[str, ...] = ()
-    #: Entitäten, deren Grundakten hart ausgeschlossen werden (Vorrang vor
-    #: automatischen Regeln, nicht vor expliziten manuellen Einschlüssen).
-    exclude_entity_slugs: tuple[str, ...] = ()
-    #: Titelmuster auf Grundakten- und Vorlagentiteln (fängt auch ungetaggte
-    #: oder ganz neue Vorlagen vor dem wöchentlichen Entitäten-Lauf).
-    matter_title_patterns: tuple[str, ...] = ()
-    #: Harte Ausschlussmuster auf Grundakten- und Vorlagentiteln.
-    exclude_matter_patterns: tuple[str, ...] = ()
-    #: Schlüssel zentraler Meilenstein-Grundakten (z. B. ``v:24/0158``), die
-    #: bei großen Akten vor Routine-Vorlagen gesichert werden.
-    key_matter_keys: tuple[str, ...] = ()
-
-    # --- Dauerhafte manuelle Ein- und Ausschlüsse ---
-    include_matter_keys: dict[str, ManualOverride] = field(default_factory=dict)
-    exclude_matter_keys: dict[str, str] = field(default_factory=dict)
-
-    # --- Pressemitteilungen ---
-    press_title_patterns: tuple[str, ...] = ()
-    press_lead_patterns: tuple[str, ...] = ()
-    exclude_press_patterns: tuple[str, ...] = ()
-    include_press_ids: dict[int, ManualOverride] = field(default_factory=dict)
-    exclude_press_ids: dict[int, str] = field(default_factory=dict)
-
-    # --- Wortbeiträge (zusätzliche Erwähnungen außerhalb der Akten-TOPs) ---
-    speech_mention_patterns: tuple[str, ...] = ()
-    #: Einfache SQLite-``LIKE``-Suchbegriffe zur schnellen Vorfilterung von
-    #: ``council_speeches`` vor der Regex-Prüfung.
-    speech_sql_hints: tuple[str, ...] = ()
-    exclude_speech_patterns: tuple[str, ...] = ()
-    include_speech_ids: dict[int, ManualOverride] = field(default_factory=dict)
-    exclude_speech_ids: dict[int, str] = field(default_factory=dict)
-
-    # --- Einzel-Beschluss-Overrides (falls eine einzelne Station abweicht) ---
-    include_decision_ids: dict[int, ManualOverride] = field(default_factory=dict)
-    exclude_decision_ids: dict[int, str] = field(default_factory=dict)
-
-    # --- Aktivierung in „Frag den Rat“ ---
-    #: Eindeutige Fragemuster, die diese Themenakte direkt treffen.
-    query_positive_patterns: tuple[str, ...] = ()
-    #: Weichere Stichworte, die zusammen mit einem Suchtreffer der Akte reichen.
-    query_hint_patterns: tuple[str, ...] = ()
-    #: Harte Abgrenzung auf Frageebene (z. B. Marschwegstadion, LzO,
-    #: Straßenumbenennungen, Stadionsingen). Blockiert, sofern kein starkes
-    #: Positiv-Muster den Neubau zusätzlich ausdrücklich nennt.
-    query_negative_patterns: tuple[str, ...] = ()
-
-    def subtopic_map(self) -> dict[str, Subtopic]:
-        return {s.key: s for s in self.subtopics}
-
-
-@dataclass
-class DossierScope:
-    """Aufgelöster Quellenumfang einer kuratierten Themenakte."""
-
-    dossier: Themenakte
-    #: ``matter_id -> {matter_id, key, kind, title, first_date, last_date, subtopic, source, reason}``
-    matters: dict[int, dict[str, Any]]
-    #: ``(item_type, item_id) -> {item_type, item_id, subtopic, source, reason}``
-    extra_items: dict[tuple[str, int], dict[str, Any]]
-    from_materialized: bool = False
-
-
-# --------------------------------------------------------------------------- #
-# Pilot-Konfiguration: Stadionneubau Maastrichter Straße
-# --------------------------------------------------------------------------- #
-
-STADION_KEY = "stadion-maastrichter-strasse"
-
-STADION_THEMENAKTE = Themenakte(
-    key=STADION_KEY,
-    page_slug=STADION_KEY,
-    title="Stadionneubau Maastrichter Straße",
-    description=(
-        "Gesamtakte zum Neubau des Fußballstadions an der Maastrichter Straße "
-        "(Grundsatzbeschluss, Bauleitplanung B-Plan 831 / FNP-Änderung 82, "
-        "Totalunternehmer-Vergabe, Finanzierung/Bürgschaft/EU-Beihilfe, "
-        "Stadion Oldenburg GmbH & Co. KG, Bürgerbegehren und Vorgeschichte ab 2014). "
-        "Hart abgegrenzt gegen LzO, Straßenumbenennungen, Marschwegstadion und "
-        "andere Vorhaben an der Maastrichter Straße."
-    ),
-    public_description=(
-        "Neubau des Fußballstadions an der Maastrichter Straße: Grundsatzbeschluss, "
-        "Bebauungsplan, Vergabe, Finanzierung und Bürgerbegehren."
-    ),
-    public_summary=(
-        "An der Maastrichter Straße soll ein neues Fußballstadion mit 10.000 Plätzen "
-        "entstehen, ausbaubar auf bis zu 15.000. Bauen und betreiben soll es die "
-        "städtische Stadion Oldenburg GmbH & Co. KG. Der Rat hat den Neubau im April 2024 "
-        "beschlossen und im Juni 2026 dem Bauvertrag zugestimmt, jeweils mit Mehrheit "
-        "gegen 18 Stimmen.",
-        "Der Bauvertrag steht unter einer Bedingung: Er entfällt, wenn das "
-        "Beihilfeverfahren bei der EU-Kommission negativ ausgeht oder die "
-        "Kommunalaufsicht widerspricht. In den Beratungen geht es vor allem um Kosten "
-        "und Haftung der Stadt, den Bebauungsplan 831 mit dem Verkehr rund um das "
-        "Stadion und ein Bürgerbegehren.",
-    ),
-    key_facts=(
-        KeyFact(value="10.000", unit="Plätze", label="ausbaubar auf bis zu 15.000",
-                matter_key="v:24/0158"),
-        KeyFact(value="57,339", unit="Mio. €", label="Pauschalpreis für den Bau, netto",
-                matter_key="v:26/0396"),
-        KeyFact(value="44,699", unit="Mio. €", label="Darlehen, für das die Stadt bürgt",
-                matter_key="v:26/0374"),
-        KeyFact(prefix="bis", value="15", unit="Mio. €", label="Eigenkapitalzuschuss der Stadt",
-                matter_key="v:24/0511"),
-    ),
-    beispielfragen=(
-        "Wie ist der aktuelle Stand beim Stadionneubau?",
-        "Was kostet das neue Stadion und wie hoch ist die Bürgschaft?",
-        "Was wurde aus Bürgerbegehren und Klage gegen den Bebauungsplan 831?",
-    ),
-    aliases=(
-        "Stadionneubau Maastrichter Straße",
-        "Stadion Maastrichter Straße",
-        "Stadion Oldenburg",
-        "Stadion Oldenburg GmbH & Co. KG",
-        "Stadion Oldenburg Beteiligungs-GmbH",
-        "Stadionplanungsgesellschaft mbH",
-        "Stadion-Realisierungsgesellschaft mbH",
-        "Bebauungsplan 831",
-        "Änderung 82 des Flächennutzungsplans",
-        "Nordwest-Stadion",
-        "Nordweststadion",
-    ),
-    default_subtopic="grundsatz_vergabe",
-    min_year=2014,
-    subtopics=(
-        Subtopic(
-            key="sachstandsberichte",
-            label="Laufende Sachstandsberichte Stadionplanung",
-            short_label="Sachstandsberichte",
-            matter_patterns=(
-                r"sachstandsbericht\s+stadionplanung",
-            ),
-            query_patterns=(
-                r"sachstandsbericht",
-            ),
-            is_routine=True,
-        ),
-        Subtopic(
-            key="bauleitplanung_verkehr",
-            label="Bauleitplanung (B-Plan 831, FNP 82), Grundstücke & Verkehr",
-            short_label="Bebauungsplan und Verkehr",
-            matter_patterns=(
-                r"bebauungsplan\s*(?:nr\.?\s*)?831\b",
-                r"änderung\s*(?:nr\.?\s*)?82\s+des\s+flächennutzungsplan",
-                r"bauleitplanung",
-                r"verkehrskonzept|verkehrsgutachten",
-                r"grundstücksübertragung|parkplatzeinnahmen",
-            ),
-            query_patterns=(
-                r"bebauungsplan|b-?plan|831\b|bauleitplan",
-                r"flächennutzungsplan|flaechennutzungsplan|\bfnp\b|änderung\s*82",
-                r"satzungsbeschluss|aufstellungsbeschluss|veröffentlichung",
-                r"verkehr|parkplatz|parkplätze|parkplaetze|stellpl|anfahrt|öpnv|oepnv|lärm|laerm",
-                r"grundstück|grundstueck|weser-?ems-?halle.*parkplatz",
-                r"normenkontroll|gerichtsverfahren|klage|\bovg\b|oberverwaltungsgericht",
-            ),
-        ),
-        Subtopic(
-            key="finanzierung_beihilfe",
-            label="Finanzierung, Kosten, Bürgschaft & EU-Beihilferecht",
-            short_label="Kosten und Finanzierung",
-            matter_patterns=(
-                r"ausfallbürgschaft|bürgschaft",
-                r"notifizierung|prä-?notifizierung|eu-?beihilfe|beihilferahmen|eu\s+und\s+kommunalaufsicht",
-                r"rechtssicherheit|zweite[nr]?\s+anlauf|weg\s+frei|transparenz",
-                r"außerplanmäßige\s+bewilligung|mehraufwendungen",
-                r"nutzungsvertrag|mietgarantie|gesamtkosten|businessplanung|belastung\s+des\s+städtischen\s+haushalts",
-            ),
-            query_patterns=(
-                r"kosten|gesamtkosten|pauschalpreis|teuer|preis|million|mio|euro|geld|finanz",
-                r"bürgschaft|buergschaft|ausfallbürgschaft|kredit|zuschuss|haushalt|schulden",
-                r"\beu\b|europäische|kommission|beihilfe|notifizier|kommunalaufsicht",
-                r"nutzungsvertrag|mietgarantie|pacht|miete|betriebskosten|defizit|businessplan",
-            ),
-        ),
-        Subtopic(
-            key="gesellschaft_haushalt",
-            label="Gesellschaften, Wirtschaftspläne & Jahresabschlüsse",
-            short_label="Gesellschaften",
-            matter_patterns=(
-                r"gründung\s+der\s+stadion",
-                r"gesellschafterversammlung",
-                r"wirtschaftsplan|jahresabschluss",
-                r"geschäftsführer|stefan\s+orth",
-                r"fragen\s+zu\s+der\s+stadion\s+oldenburg\s+gmbh",
-            ),
-            query_patterns=(
-                r"gmbh|gesellschaft|beteiligungs-?gmbh|planungsgesellschaft|realisierungsgesellschaft",
-                r"geschäftsführer|geschaeftsfuehrer|\borth\b|gesellschafter|aufsichtsrat",
-                r"wirtschaftsplan|jahresabschluss|bilanz|eigenkapital",
-            ),
-        ),
-        Subtopic(
-            key="beteiligung_buergerbegehren",
-            label="Bürgerbeteiligung, Einwohnerbefragung & Bürgerbegehren",
-            short_label="Bürgerbeteiligung",
-            matter_patterns=(
-                r"bürgerbegehren|einwohnerbefragung|bürger\*?innen|informationsveranstaltung",
-                r"aula\s+der\s+cäcilienschule",
-            ),
-            query_patterns=(
-                r"bürgerbegehren|buergerbegehren|bürgerentscheid|buergerentscheid",
-                r"einwohnerbefragung|bürgerbeteiligung|buergerbeteiligung|beteiligung",
-                r"zulässigkeit|zulaessigkeit|unzulässig|unterschrift|informationsveranstaltung",
-                r"einwohnerfrage|fragestunde|einwohner",
-            ),
-        ),
-        Subtopic(
-            key="klima_umfeld",
-            label="Klima, Altlasten/Baufeld & Stadionbereisung",
-            short_label="Klima und Baufeld",
-            matter_patterns=(
-                r"klimaneutrale|stadionbereisung|tipps\s+der\s+anderen|klärschlamm",
-            ),
-            query_patterns=(
-                r"klima|klimaneutral|nachhaltig|photovoltaik|energie|umwelt|ökolog",
-                r"stadionbereisung|dienstreise",
-                r"altlast|klärschlamm|klaerschlamm|bodenschutz|nbank|baufeld|entwässerung|starkstrom",
-            ),
-        ),
-        Subtopic(
-            key="grundsatz_vergabe",
-            label="Grundsatzbeschluss, Totalunternehmer & Bau",
-            short_label="Grundsatz und Bau",
-            matter_patterns=(
-                r"totalunternehmer",
-                r"hellmich",
-                r"neue\s+arena",
-                r"hölle\s+des\s+nordens",
-                r"entwurfsvorstellung",
-                r"nächste\s+hürde",
-                r"nächste\s+phase",
-                r"nächster\s+schritt",
-                r"vertrag\s+für\s+bau",
-                r"stadion-?vorlage",
-                r"drittligataugliche",
-                r"^\s*stadionneubau\s+maastrichter\s+stra(?:ß|ss)e(?:\s*[-–]\s*(?:beschluss|bericht))?$",
-                r"stadion\s+oldenburg\s+gmbh\s*&\s*co\.?\s*kg:\s*stadionneubau",
-            ),
-            query_patterns=(
-                r"totalunternehmer",
-                r"hellmich",
-                r"bauvertrag|vergabe|beauftrag",
-                r"baustart|spatenstich|fertigstellung|bauzeit|eröffnung",
-                r"kapazität|kapazitaet|plätze|plaetze|zuschauer|entwurf|aussehen",
-                r"grundsatzbeschluss|grundsatzentscheidung",
-                r"aktuelle[rn]?\s+stand|wie\s+ist\s+der\s+stand|wie\s+weit",
-            ),
-        ),
-        Subtopic(
-            key="vorgeschichte",
-            label="Frühere Machbarkeitsstudien & Standortprüfung (2014–2018)",
-            short_label="Vorgeschichte 2014–2018",
-            matter_patterns=(
-                r"machbarkeitsstudie|albert\s+speer|veränderungssperre|stadionstandort",
-                r"ende\s+des\s+einsatzes\s+öffentlicher\s+mittel",
-            ),
-            query_patterns=(
-                r"machbarkeitsstudie|vorgeschichte|albert\s+speer|veränderungssperre",
-                r"\b201[45678]\b|frühere\s+planungen|historie",
-            ),
-        ),
-    ),
-    entity_slugs=(
-        "stadion",
-        "stadion-maastrichter-strasse",
-        "stadionneubau-maastrichter-strasse",
-        "stadionplanungsgesellschaft",
-        "stadionneubau",
-        "stadionplanung",
-        "bebauungsplan-831",
-        "fussballstadion",
-    ),
-    exclude_entity_slugs=(
-        "marschwegstadion",
-        "stadion-marschweg",
-        "vfb-stadion",
-        "lzo",
-        "sporthalle-maastrichter-strasse",
-        "freizeitmeile-maastrichter-strasse",
-        "kunstrasenplatz-maastrichter-strasse",
-        "bbs-3",
-        "bbs-iii",
-    ),
-    matter_title_patterns=(
-        r"stadion(?:neubau|-?neubau|bau|planung|planungsgesellschaft|realisierungsgesellschaft|"
-        r"bereisung|standort|gesellschaft)",
-        r"stadion\s+oldenburg\b",
-        r"stadion\s+(?:an\s+der\s+)?maastrichter\s+stra(?:ß|ss)e",
-        r"bebauungsplan\s*(?:nr\.?\s*)?831\b",
-        r"änderung\s*(?:nr\.?\s*)?82\s+des\s+flächennutzungsplan",
-        r"nordwest-?stadion",
-        r"drittligataugliche[nsr]?\s+(?:fu(?:ß|ss)ball-?stadion|stadion|spielstätte)",
-        r"neues?\s+fu(?:ß|ss)ball-?stadion",
-        r"machbarkeitsstudie\s+neues?\s+stadion",
-        r"finanzierung\s+des\s+stadions",
-        r"neubau\s+des\s+stadions",
-    ),
-    exclude_matter_patterns=(
-        r"marschweg",
-        r"\blzo\b|landessparkasse",
-        r"stra(?:ß|ss)enumbenennung|namensgebung",
-        r"ehemalige[ns]?\s+vfb-?stadion",
-        r"\bbbs\s*(?:3|iii)\b|\bm-?736\b",
-        r"freizeitmeile|kunstrasenplatz|dreifeldhalle|sporthalle\s+maastrichter",
-        r"beleuchtung\s+sportgelände|baskets4life|stadionsingen",
-        r"altlasten\s+im\s+bereich\s+maastrichter",
-        r"baumfällungen/rodungsmaßnahmen\s+und\s+altlastensanierung",
-        r"aufhebung\s+der\s+baumschutzsatzung",
-        r"^\s*(?:haushalt|stellenplan|beteiligungsbericht|gesamtabschluss)\b",
-    ),
-    # Strukturelle Meilensteine (bleiben bei großen Akten vor Routine gesichert).
-    key_matter_keys=(
-        "v:22/0362",  # B-Plan 831 Aufstellungsbeschluss (05/2022)
-        "v:22/1006",  # Stadionneubau Maastrichter Straße (02/2023)
-        "v:23/0139",  # Gründung Stadionplanungsgesellschaft mbH (03/2023)
-        "v:24/0158",  # Grundsatzbeschluss Stadionneubau 10.000 Plätze — ID 19127 (04/2024)
-        "v:24/0283",  # Gründung Stadion Oldenburg GmbH & Co. KG (05/2024)
-        "v:24/0511",  # Rechtsgutachten Notifizierungsverfahren (10/2024)
-        "v:25/0625",  # Businessplanung & Prä-Notifizierung (10/2025)
-        "v:26/0172",  # B-Plan 831 Satzungsbeschluss — ID 20885 (04/2026)
-        "v:26/0173",  # FNP Änderung 82 Feststellungsbeschluss (04/2026)
-        "v:26/0200",  # Verkehrsgutachten Stadion B-Plan 831 (03/2026)
-        "v:26/0399",  # Bürgerbegehren Vorabentscheidung (05/2026)
-        # Same day (01.06.2026): this order is the order on the topic page —
-        # the award first, then what follows from it.
-        "v:26/0396",  # Stadionneubau Totalunternehmer 57,339 Mio. € — ID 20947 (06/2026)
-        "v:26/0374",  # Ausfallbürgschaft 44,7 Mio. € (06/2026)
-        "v:26/0398",  # Grundstücksübertragungen Stadionbau (06/2026)
-        "v:26/0944",  # Gesamtkosten, EU-Beihilferahmen & Haushaltsbelastung (12/2026)
-    ),
-    # Dauerhafte manuelle Einschlüsse: Vorlagen, deren Titel „Stadion“ nicht
-    # nennt oder die ohne Entität in der Datenbank stehen.
-    include_matter_keys={
-        "v:26/0399": ManualOverride(
-            subtopic="beteiligung_buergerbegehren",
-            reason="Bürgerbegehren zum Stadion-Neubau (Vorabentscheidung VA); Titel nennt Stadion nicht.",
-        ),
-        "v:25/0625": ManualOverride(
-            subtopic="finanzierung_beihilfe",
-            reason="Überarbeitete Businessplanung und Prä-Notifizierung der Stadion Oldenburg GmbH & Co. KG.",
-        ),
-        "v:24/0411": ManualOverride(
-            subtopic="finanzierung_beihilfe",
-            reason="Außerplanmäßige 190.000 € Zuschuss an die Stadion Oldenburg GmbH & Co. KG.",
-        ),
-        "v:26/0360": ManualOverride(
-            subtopic="finanzierung_beihilfe",
-            reason="Berichtsantrag zu Nutzungsvertrag und Mietgarantie für das neue Fußballstadion.",
-        ),
-        "v:26/0944": ManualOverride(
-            subtopic="finanzierung_beihilfe",
-            reason="Bericht zu Gesamtkosten, EU-Beihilferahmen und Belastung des städtischen Haushalts.",
-        ),
-        "v:26/0901": ManualOverride(
-            subtopic="gesellschaft_haushalt",
-            reason="Wirtschaftsplan 2027 der Stadion Oldenburg GmbH & Co. KG (offene Vorlage).",
-        ),
-        "v:25/0648": ManualOverride(
-            subtopic="klima_umfeld",
-            reason=(
-                "1,9 Mio. € außerplanmäßige Mehraufwendungen / Rückstellungserhöhung für "
-                "Altlasten- und Klärschlammbeckensanierung auf dem Stadionbaufeld."
-            ),
-        ),
-    },
-    # Dauerhafte manuelle Ausschlüsse: bekannte Namensvettern und
-    # Maastrichter-Straße-Nachbarvorhaben.
-    exclude_matter_keys={
-        "v:07/0095": "Neubau LzO Straßburger Straße / Maastrichter Straße — anderes Vorhaben (LzO).",
-        "v:08/0223": "Straßenumbenennungen: Berliner Platz, Schlossplatz und Maastrichter Straße.",
-        "v:14/0460": "Marschwegstadion — Bestandsstadion, kein Neubau Maastrichter Straße.",
-        "v:22/0668": "Stadion Marschweg/Ausbau technische Infrastruktur — Marschwegstadion.",
-        "t:herrichtung einer drittligatauglichen spielstätte": (
-            "Kurzfristige Herrichtung am Marschwegstadion nach VfB-Aufstieg 06/2022 — kein Neubau."
-        ),
-        "v:24/0460": "Richtlinien Überlassung/Entgelte Marschwegstadion — Marschwegstadion.",
-        "v:24/0461": "Stadionordnung Marschwegstadion — Marschwegstadion.",
-        "v:25/0875": "Richtlinien Überlassung/Entgelte Marschwegstadion 2025 — Marschwegstadion.",
-        "v:25/0872": "Bürgerbegehren Baumschutzsatzung — kein Stadion-Bürgerbegehren.",
-        "v:26/0053": "Bebauungsplan 428 Swarte Moor/Kunstrasenplatz — erwähnt Stadion nur am Rand.",
-        "v:26/0878": "Treibhausgasbilanz 2024 — stadtweiter Querschnittsbericht.",
-        "v:26/0361": "Auswirkungen internationaler Krisen/Ölkrise — allgemeiner Finanzbericht.",
-        "v:21/0748": "Betriebsausschuss Abfallwirtschaftsbetrieb — sachfremd.",
-        "v:24/0515": "Anmietung Sporthalle Maastrichter Straße (Baskets4Life) — kein Stadion.",
-        "v:17/1029": "Baumfällungen/Altlastensanierung Maastrichter Straße (2018) — Gewerbebereich.",
-    },
-    # Pressemitteilungen: automatische Regeln für laufende Aktualisierung.
-    press_title_patterns=(
-        r"stadion-?neubau",
-        r"stadionbau",
-        r"neues?\s+(?:fu(?:ß|ss)ball)?stadion",
-        r"stadion-?vorlage",
-        r"stadion\s+gmbh",
-        r"nordwest-?stadion",
-        r"hellmich.*arena|arena.*hellmich",
-    ),
-    press_lead_patterns=(
-        r"stadion\s+oldenburg\s+gmbh",
-        r"stadion-?neubau\s+an\s+der\s+maastrichter",
-        r"stadionneubau\s+maastrichter",
-        r"bebauungsplan\s+831\b",
-        r"nordwest-?stadion",
-    ),
-    exclude_press_patterns=(
-        r"marschweg",
-        r"stadionsingen|das\s+stadion\s+singt|advent|weihnachtsgefühle",
-        r"dfb-?pokal|vfb\s+oldenburg\s+gegen|vfb-?heimspiel|vfb-?spiel|hsv\s+zu\s+gast|sv\s+meppen",
-        r"^am\s+(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)\b.*tagt\b",
-        r"sperrung|voll\s+gesperrt|halbseitig\s+gesperrt|stromverlegearbeiten",
-        r"\blzo\b|stra(?:ß|ss)enumbenennung",
-        r"zieht\s+bilanz|oldenburg\s+20\d\d\s+von\s+a\s+bis\s+z|stundenplan|gehwegkante",
-        r"sagt\s+danke|kommunikationsfreudigste|ampel-?wartung|ferienpass",
-    ),
-    include_press_ids={
-        3358: ManualOverride(
-            subtopic="grundsatz_vergabe",
-            reason="„Neue Arena nimmt Gestalt an“ (02.10.2026) — Titel nennt Stadion nicht.",
-        ),
-        250: ManualOverride(
-            subtopic="klima_umfeld",
-            reason=(
-                "NBank-Förderung 1,2 Mio. € für Klärschlammbeckensanierung im südöstlichen "
-                "Bereich des Stadiongrundstücks (vgl. 26/0944 und PM 3358)."
-            ),
-        ),
-        3012: ManualOverride(
-            subtopic="klima_umfeld",
-            reason="„Tipps der Anderen erhöhen die eigene Treffsicherheit“ (18.09.2024) — Stadionbereisung.",
-        ),
-    },
-    exclude_press_ids={
-        3447: "Allgemeine OB-Bilanz (12 Jahre Jürgen Krogmann) — kein Stadion-Einzelbericht.",
-        2819: "Allgemeine OB-Bilanz (10 Jahre Jürgen Krogmann).",
-        966: "Allgemeiner Jahresrückblick Oldenburg 2025 von A bis Z.",
-        1015: "Allgemeines AStoB-Bürgervereinsgespräch zu 38 Themen.",
-        2288: "Allgemeiner Schulbesuch OB am NGO.",
-    },
-    # Wortbeiträge außerhalb der Akten-TOPs (z. B. Einwohnerfragen,
-    # Haushaltsdebatten): nur eindeutige Neubau-Signale, nie Marschweg-only.
-    speech_mention_patterns=(
-        r"stadion-?neubau",
-        r"stadion\s+oldenburg\s+gmbh",
-        r"stadionplanungsgesellschaft",
-        r"stadiongesellschaft",
-        r"stadionplanung",
-        r"stadion-?sachstandsbericht",
-        r"stadionbau",
-        r"stadionprojekt",
-        r"stadion\s+(?:an\s+der\s+)?maastrichter",
-        r"maastrichter\s+stra(?:ß|ss)e.{0,30}stadion",
-        r"neues?\s+(?:fu(?:ß|ss)ball-?)?stadion",
-        r"bebauungsplan\s+831\b|b-?plan\s+831\b",
-        r"nordwest-?stadion",
-        r"\bhellmich\b",
-    ),
-    speech_sql_hints=(
-        "stadion",
-        "hellmich",
-        "maastrichter",
-        "831",
-        "nordwest",
-    ),
-    exclude_speech_patterns=(
-        r"stadionsingen",
-        r"\blzo\b",
-        r"stra(?:ß|ss)enumbenennung",
-    ),
-    # Aktivierung in „Frag den Rat“
-    query_positive_patterns=(
-        r"stadion-?neubau",
-        r"stadionbau",
-        r"stadionplanung",
-        r"stadiongrundstück|stadiongrundstueck",
-        r"neues?\s+(?:fu(?:ß|ss)ball-?)?stadion",
-        r"stadion\s+(?:an\s+der\s+)?maastrichter",
-        r"maastrichter\s+stra(?:ß|ss)e.{0,40}stadion",
-        r"bebauungsplan\s*(?:nr\.?\s*)?831\b|b-?plan\s*(?:nr\.?\s*)?831\b",
-        r"änderung\s*(?:nr\.?\s*)?82\s+des\s+flächennutzungsplan",
-        r"stadion\s+oldenburg\s+gmbh|stadionplanungsgesellschaft|stadiongesellschaft",
-        r"nordwest-?stadion",
-        r"\bhellmich\b.{0,40}(?:stadion|arena)|(?:stadion|arena).{0,40}\bhellmich\b",
-        r"totalunternehmer.{0,40}stadion|stadion.{0,40}totalunternehmer",
-    ),
-    query_hint_patterns=(
-        r"stadion",
-        r"\b831\b",
-        r"\bhellmich\b",
-        r"stefan\s+orth",
-        r"maastrichter",
-        r"fu(?:ß|ss)ballarena|fu(?:ß|ss)ballstadion|nordwest-?stadion|neue\s+arena",
-    ),
-    query_negative_patterns=(
-        r"marschweg",
-        r"\blzo\b|landessparkasse",
-        r"stra(?:ß|ss)enumbenennung|namensgebung",
-        r"stadionsingen",
-        r"ehemalige[ns]?\s+vfb-?stadion",
-        r"\bbbs\s*(?:3|iii)\b|\bm-?736\b",
-        r"freizeitmeile|dreifeldhalle|sporthalle\s+maastrichter|baskets4life",
-    ),
-)
+#: The pilot's key and dossier, under the names the callers know.
+STADION_KEY = themenakten_stadion.KEY
+STADION_THEMENAKTE = themenakten_stadion.THEMENAKTE
 
 THEMENAKTEN: dict[str, Themenakte] = {
     STADION_THEMENAKTE.key: STADION_THEMENAKTE,
+    themenakten_caecilienbruecke.KEY: themenakten_caecilienbruecke.THEMENAKTE,
+    themenakten_mobilitaetsplan.KEY: themenakten_mobilitaetsplan.THEMENAKTE,
+    themenakten_klaevemann.KEY: themenakten_klaevemann.THEMENAKTE,
+    themenakten_baumschutzsatzung.KEY: themenakten_baumschutzsatzung.THEMENAKTE,
+    themenakten_fliegerhorst.KEY: themenakten_fliegerhorst.THEMENAKTE,
+    themenakten_klinikum.KEY: themenakten_klinikum.THEMENAKTE,
+    themenakten_floetenteichbad.KEY: themenakten_floetenteichbad.THEMENAKTE,
+    themenakten_bahnuebergaenge.KEY: themenakten_bahnuebergaenge.THEMENAKTE,
 }
 
 
@@ -766,6 +239,42 @@ def dossier_for_page(store: Any, slug: str) -> Themenakte | None:
     return None
 
 
+def topic_detail(store: Any, slug: str) -> dict[str, Any] | None:
+    """What ``/council/thema?slug=…`` is about: the entity of that name, or a
+    curated dossier no entity stands for (flag ``themenseiten``)."""
+    detail = store.entity_detail(slug)
+    if detail or not features.an("themenseiten"):
+        return detail
+    dossier = dossier_for_page(store, slug)
+    if dossier is None:
+        return None
+    return store.dossier_topic_detail(
+        dossier.key, slug=dossier_page_slug(dossier), name=dossier.title,
+        description=dossier.public_description or dossier.description)
+
+
+def pages_without_entity(store: Any, query: str = "") -> list[dict[str, Any]]:
+    """Curated pages the list of entities does not know, for the sitemap and
+    for the search (then only those whose title or alias has every word of
+    ``query``)."""
+    if not features.an("themenseiten"):
+        return []
+    words = [w for w in query.casefold().split() if len(w) >= 2]
+    if query.strip() and not words:
+        return []
+    out = []
+    for dossier in THEMENAKTEN.values():
+        names = [n.casefold() for n in (dossier.title, *dossier.aliases)]
+        if words and not any(all(w in n for w in words) for n in names):
+            continue
+        slug = dossier_page_slug(dossier)
+        if store.entity_exists(slug) or not store.has_curated_dossier(dossier.key):
+            continue
+        out.append({"slug": slug, "name": dossier.title, "kind": "project",
+                    **store.dossier_decision_stats(dossier.key)})
+    return out
+
+
 def dossier_link_for_entity(store: Any, canonical_slug: str) -> dict[str, str] | None:
     """Return linking metadata if ``canonical_slug`` belongs to a materialized
     curated dossier (either as its ``page_slug`` or in ``entity_slugs``).
@@ -783,6 +292,16 @@ def dossier_link_for_entity(store: Any, canonical_slug: str) -> dict[str, str] |
     return None
 
 
+def related_for_page(slug: str, related: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The neighbours a curated page shows: not the entities the dossier itself
+    is made of (they lead back to it), and none its editor took out."""
+    dossier = get_dossier_by_page_slug(slug)
+    if dossier is None:
+        return related
+    weg = {*dossier.entity_slugs, *dossier.hide_related_slugs}
+    return [r for r in related if r["slug"] not in weg]
+
+
 def dossier_link_for_decision(store: Any, decision_id: int) -> dict[str, str] | None:
     """Return linking metadata if ``decision_id`` belongs to a materialized
     curated dossier.
@@ -798,6 +317,26 @@ def dossier_link_for_decision(store: Any, decision_id: int) -> dict[str, str] | 
     if dossier is None or int(decision_id) in dossier.exclude_decision_ids:
         return None
     return _dossier_link(dossier)
+
+
+def dossier_link_for_title(store: Any, title: str | None) -> dict[str, str] | None:
+    """The topic page an agenda item is about, by its title alone — for an item
+    that has no decision yet.
+
+    Two conditions: the title names the topic (its title or an alias, as whole
+    words) and the dossier's own rules for templates take it. The rules alone
+    are too wide for a link under a headline: they also collect a commercial
+    estate or a noise wall for the background of a dossier.
+    """
+    text = " ".join((title or "").split())
+    if not text:
+        return None
+    for dossier in THEMENAKTEN.values():
+        namen = tuple(rf"(?<!\w){re.escape(n)}(?!\w)" for n in (dossier.title, *dossier.aliases))
+        if (_any_match(namen, text) and _any_match(dossier.matter_title_patterns, text)
+                and not _any_match(dossier.exclude_matter_patterns, text)):
+            return _dossier_link(dossier) if store.has_curated_dossier(dossier.key) else None
+    return None
 
 
 # --------------------------------------------------------------------------- #
@@ -2581,43 +2120,226 @@ def _punkt_href(ksinr: int | None, item_number: str | None) -> str | None:
 
 _WOCHENTAGE = ("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag")
 
+#: "… - Bericht": what the committee is asked to do, behind a dash at the end.
+_PUNKT_ART_RE = re.compile(
+    r"\s+[-–]\s+(Bericht|Beschluss|Kenntnisnahme|Information|Mitteilung|Vorberatung|"
+    r"Empfehlung|Anhörung|Sachstand|Sachstandsbericht|Vorstellung|Beratung)\s*$"
+)
+#: "… (Gruppe Zukunft Oldenburg vom 07.12.2026)": who moved it, and when.
+_PUNKT_ANTRAG_RE = re.compile(r"\s*\(([^()]*\bvom\s+\d{1,2}\.\d{1,2}\.\d{4})\)\s*$")
 
-def _upcoming_sessions(store: Any, scope: DossierScope, today: date) -> list[dict[str, Any]]:
-    """Sessions from today on whose public agenda carries a point of this
-    dossier, soonest first — the first thing the topic page shows."""
+
+def _split_agenda_title(title: str) -> tuple[str, str | None, str | None]:
+    """``(subject, mover, kind)`` of an agenda title. The Ratsinfo writes all
+    three into one line; on the page the subject is the headline and the rest
+    a small line below it."""
+    text = _clean_text(title)
+    kind = mover = None
+    m = _PUNKT_ART_RE.search(text)
+    if m:
+        kind, text = m.group(1), text[:m.start()].rstrip()
+    m = _PUNKT_ANTRAG_RE.search(text)
+    if m and m.start() > 0:
+        mover, text = m.group(1).strip(), text[:m.start()].rstrip()
+    return text, mover, kind
+
+
+def _upcoming_days(store: Any, scope: DossierScope, today: date) -> list[dict[str, Any]]:
+    """Days from today on with a point of this dossier on a public agenda,
+    soonest first — the first thing the topic page shows.
+
+    One entry per day and each matter once: a motion that goes through a
+    committee at 16:00 and the council at 18:00 is one point with two stops,
+    not the same title twice."""
     if not hasattr(store, "upcoming_matter_agenda"):
         return []
     from council import ergebnisse
 
-    sessions: dict[int, dict[str, Any]] = {}
+    days: dict[str, dict[str, Any]] = {}
     for r in store.upcoming_matter_agenda(sorted(scope.matters), today.isoformat()):
         try:
             tag = date.fromisoformat(r["date"])
         except (TypeError, ValueError):
             continue
-        days = (tag - today).days
-        if days < 0:
+        n = (tag - today).days
+        if n < 0:
             continue
-        sess = sessions.setdefault(int(r["ksinr"]), {
-            "ksinr": int(r["ksinr"]),
+        day = days.setdefault(r["date"], {
             "date": r["date"],
             "date_label": f"{_WOCHENTAGE[tag.weekday()]}, {ergebnisse.datum_lang(r['date'])}",
-            "days": days,
-            "when_label": "heute" if days == 0 else "morgen" if days == 1 else f"in {days} Tagen",
-            "time": r.get("time"),
-            "committee": r.get("committee"),
-            "href": f"/council/sitzung?ksinr={int(r['ksinr'])}",
-            "punkte": [],
+            "days": n,
+            "when_label": "heute" if n == 0 else "morgen" if n == 1 else f"in {n} Tagen",
+            "punkte": {},
         })
-        matter = scope.matters.get(int(r["matter_id"])) or {}
-        sess["punkte"].append({
-            "matter_key": str(matter.get("key") or ""),
-            "top": r["item_number"],
-            "title": _clean_text(r.get("title")),
-            "template_number": r.get("template_number"),
+        mid = int(r["matter_id"])
+        punkt = day["punkte"].get(mid)
+        if punkt is None:
+            subject, mover, kind = _split_agenda_title(r.get("title") or "")
+            punkt = day["punkte"][mid] = {
+                "matter_key": str((scope.matters.get(mid) or {}).get("key") or ""),
+                "title": subject,
+                "antragsteller": mover,
+                "art": kind,
+                "template_number": r.get("template_number"),
+                "stationen": [],
+            }
+        punkt["stationen"].append({
+            "ksinr": int(r["ksinr"]),
+            "committee": r.get("committee"),
+            "time": r.get("time"),
+            # "Ö 13.1" → "13.1": every point here is public, the page says "TOP".
+            "top": re.sub(r"^Ö\s*", "", str(r["item_number"])),
             "href": _punkt_href(r["ksinr"], r["item_number"]),
         })
-    return sorted(sessions.values(), key=lambda x: (x["date"], x["ksinr"]))
+    out = []
+    for day in sorted(days.values(), key=lambda d: d["date"]):
+        punkte = list(day["punkte"].values())
+        for p in punkte:
+            p["stationen"].sort(key=lambda s: (s["time"] or "99:99", s["ksinr"]))
+        # The day in the order things happen: by the first stop of each point.
+        punkte.sort(key=lambda p: (p["stationen"][0]["time"] or "99:99", p["stationen"][0]["ksinr"]))
+        out.append({**day, "punkte": punkte})
+    return out
+
+
+def pictures(dossier: Themenakte) -> tuple[DossierImage, ...]:
+    """Every curated picture of a dossier in the order ``…/bild/{nr}`` counts
+    them: the pictures of the head, then those of the chapters. A picture
+    that stands in both places counts once."""
+    return tuple(dict.fromkeys(
+        dossier.images + tuple(ch.image for ch in dossier.chapters if ch.image is not None)))
+
+
+def picture_mark(img: DossierImage) -> str:
+    """Eight characters that change with the picture behind a number. The
+    address carries them (``?v=``): the browser keeps ``…/bild/{nr}`` for a
+    month, and a new order of the pictures would show the old one."""
+    was = f"{img.file}|{img.document_id}|{img.page}|{img.clip}"
+    return hashlib.sha256(was.encode()).hexdigest()[:8]
+
+
+def preview_image(dossier: Themenakte) -> dict[str, str] | None:
+    """The title picture for the card a messenger shows for a shared link."""
+    if not dossier.images:
+        return None
+    img = dossier.images[dossier.title_image]
+    nr = pictures(dossier).index(img) + 1
+    return {"url": f"/api/council/themenakte/{dossier.key}/bild/{nr}?w=1280&v={picture_mark(img)}", "alt": img.alt}
+
+
+def _timeline(phasen: list[dict[str, Any]], stationen: list[dict[str, Any]],
+              today: date) -> list[dict[str, Any]]:
+    """The years of the topic, oldest first, each with what happened outside
+    the council (``projekt``) and in it (``rat``). A planned step stands in
+    the year its plan names; one without a year comes last, under ``None``.
+    Years without an entry are left out."""
+    jahre: dict[str | None, dict[str, Any]] = {}
+
+    def spalte(jahr: str | None) -> dict[str, Any]:
+        return jahre.setdefault(jahr, {
+            "jahr": jahr, "aktuell": jahr == str(today.year),
+            "geplant": jahr is None or int(jahr) > today.year, "projekt": [], "rat": []})
+
+    for ph in phasen:
+        wann = str(ph["date_label"] or "")
+        if ph["erreicht"]:
+            jahr = str(ph["date"])[:4] if ph["date"] else None
+            # The year stands on the axis: "April 2020" → "April".
+            kurz = re.sub(r"\s*\b\d{4}$", "", wann).strip() or wann
+        else:
+            treffer = re.search(r"\b(20\d\d)\b", wann)
+            jahr, kurz = (treffer.group(1) if treffer else None), wann
+        spalte(jahr)["projekt"].append({
+            "title": ph["label"], "wann": kurz or None, "zusatz": ph["detail"],
+            "href": ph["href"], "geplant": not ph["erreicht"], "_iso": ph["date"] or "9999"})
+    for st in stationen:
+        if st["date"]:
+            spalte(st["date"][:4])["rat"].append({
+                "title": st["title"], "wann": f"{st['committee'] or 'Rat'}, {st['date'][8:10]}.{st['date'][5:7]}.",
+                "zusatz": ", ".join(x for x in (st["outcome_label"], st["vote_label"]) if x) or None,
+                "href": st["href"], "geplant": st["date"] > today.isoformat(), "_iso": st["date"]})
+    out = sorted(jahre.values(), key=lambda s: s["jahr"] or "9999")
+    for s in out:
+        for seite in ("projekt", "rat"):
+            s[seite].sort(key=lambda e: e["_iso"])
+            for e in s[seite]:
+                del e["_iso"]
+    return out
+
+
+def _party_key(party: str | None) -> str:
+    """A group name for comparing: the minutes write "Bündnis 90/ Die Grünen"
+    with and without the blank."""
+    return re.sub(r"\s+", "", str(party or "")).lower()
+
+
+def debate_speeches(store: Any, debate: Debate) -> list[dict[str, Any]]:
+    """The speeches of the curated debate in the order of the minutes, each
+    with the speaker's full name and group **of that day** (attendance list
+    of the session — the register of persons only knows today's group), the
+    office for members of the administration, and the passage of the minutes
+    (``wortlaut``, ``None`` where it cannot be assigned). The stored minutes
+    name staff of the administration only as "Die Verwaltung": such a speech
+    stands under "Verwaltung" without a name. Any other speech without a named
+    speaker ("Mehrere Mitglieder …") is nobody's voice and stays out."""
+    if not hasattr(store, "wortbeitraege_am_punkt"):
+        return []
+    reden = []
+    for r in store.wortbeitraege_am_punkt(debate.ksinr, debate.top):
+        text = _clean_text(r.get("text"))
+        if not text:
+            continue
+        if str(r.get("speaker") or "").strip():
+            reden.append((r, str(r["speaker"])))
+        elif text.startswith(minutes_passages.ADMINISTRATION + " "):
+            reden.append((r, minutes_passages.ADMINISTRATION))
+    if not reden:
+        return []
+    anwesend: dict[str, list[dict[str, Any]]] = {}
+    for a in store.get_attendance(debate.ksinr):
+        anwesend.setdefault(minutes_passages.surname(a.get("name")), []).append(a)
+    raw = store.protocol_raw_text(debate.ksinr) or ""
+    wortlaute = minutes_passages.assign(
+        [sprecher for _, sprecher in reden],
+        minutes_passages.passages(minutes_passages.point_section(raw, debate.top)))
+    out: list[dict[str, Any]] = []
+    for nr, ((r, sprecher), wortlaut) in enumerate(zip(reden, wortlaute), start=1):
+        ohne_namen = sprecher == minutes_passages.ADMINISTRATION
+        treffer = [] if ohne_namen else anwesend.get(minutes_passages.surname(sprecher), [])
+        person = treffer[0] if len(treffer) == 1 else None
+        verwaltung = ohne_namen or bool(person and person.get("role") == "administration")
+        out.append({
+            "nr": nr,
+            "name": "Verwaltung" if ohne_namen else str(person["name"]) if person else sprecher,
+            "party": "Verwaltung" if verwaltung else str((person or {}).get("party") or r.get("party") or ""),
+            "amt": minutes_passages.office(wortlaut, sprecher) if verwaltung and not ohne_namen else "",
+            "text": _clean_text(r["text"]),
+            "seite": int(r["page"]) if r.get("page") else minutes_passages.page_of(raw, wortlaut),
+            "wortlaut": wortlaut,
+            "committee": r.get("committee"),
+            "session_date": r.get("session_date"),
+        })
+    return out
+
+
+def debate_silent_groups(store: Any, debate: Debate) -> list[str]:
+    """Council groups that sat in the session, in the order of the attendance
+    list — the caller drops those that spoke."""
+    gruppen: list[str] = []
+    for a in store.get_attendance(debate.ksinr):
+        party = str(a.get("party") or "").strip()
+        if a.get("role") in ("member", "chair") and party and party not in gruppen:
+            gruppen.append(party)
+    return gruppen
+
+
+def debate_passages(store: Any, dossier: Themenakte) -> list[dict[str, Any]]:
+    """The wording of the minutes for the speeches of the curated debate:
+    ``[{nr, wortlaut}]``, numbered like ``debatte.gruppen[].beitraege[].nr``."""
+    if dossier.debate is None:
+        return []
+    return [{"nr": r["nr"], "wortlaut": r["wortlaut"]}
+            for r in debate_speeches(store, dossier.debate) if r["wortlaut"]]
 
 
 def _ordered_subtopics(dossier: Themenakte) -> list[Subtopic]:
@@ -2627,6 +2349,33 @@ def _ordered_subtopics(dossier: Themenakte) -> list[Subtopic]:
     other_non_routine = [s for s in dossier.subtopics if s.key != dossier.default_subtopic and not s.is_routine]
     routine = [s for s in dossier.subtopics if s.is_routine]
     return default_st + other_non_routine + routine
+
+
+def _place(store: Any, dossier: Themenakte) -> dict[str, Any] | None:
+    """The place of a topic page for its map: the outline drawn by hand, or
+    the one of its development plan from the city's geodata."""
+    if dossier.site:
+        ring = [list(p) for p in (*dossier.site, dossier.site[0])]
+        return {"lat": sum(lat for _, lat in dossier.site) / len(dossier.site),
+                "lon": sum(lon for lon, _ in dossier.site) / len(dossier.site),
+                "geojson": {"type": "Polygon", "coordinates": [ring]}, "legende": None}
+    if not dossier.site_plan:
+        return None
+    key = bplan.schluessel(dossier.site_plan)
+    plan = store.bplan_outlines_by_keys([key]).get(key)
+    umriss = json.loads(plan["geojson"]) if plan else {}
+    if umriss.get("type") != "Polygon":
+        return None
+    return {"lat": plan["lat"], "lon": plan["lon"], "geojson": umriss,
+            "legende": f"Umrandet: Bebauungsplan {dossier.site_plan}"}
+
+
+_UNIT_GAP = re.compile(r"(?<=\d) (?=€|Mio\.|Mrd\.|m[²³])|(?<=Mio\.|Mrd\.) (?=€)")
+
+
+def _keep_units(text: str) -> str:
+    """A number stays on one line with its unit ("5 Mio. €")."""
+    return _UNIT_GAP.sub("\u00a0", text)
 
 
 def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
@@ -2645,7 +2394,7 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
     """
     from collections import Counter
 
-    from council import akte_suche, ergebnisse, outcome_note
+    from council import akte_suche, ergebnisse, ris
 
     dossier = scope.dossier
     dec_to_mid, extra_dec_ids, speech_subtopic, press_ids, _delib_to_mid, _matters_with_dec = (
@@ -2661,11 +2410,6 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
     )
     public_dec_ids = [did for did in haupt_ids if did not in non_public]
     all_decisions = store.get_decisions_by_ids(public_dec_ids)
-    simple_map = (
-        store.simple_summaries_by_ids(public_dec_ids)
-        if hasattr(store, "simple_summaries_by_ids")
-        else {}
-    )
 
     decs_by_mid: dict[int, list[dict[str, Any]]] = defaultdict(list)
     for d in all_decisions:
@@ -2684,13 +2428,9 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
     def _outcome_label(outcome: str | None) -> str | None:
         return ergebnisse.ERGEBNIS_WORT.get(str(outcome)) if outcome else None
 
-    def _safe_summary(d: dict[str, Any]) -> str | None:
-        raw = _clean_text(d.get("summary")) or _clean_text(simple_map.get(int(d["id"])))
-        if not raw:
-            return None
-        return outcome_note.as_proposal(d.get("outcome"), raw)
-
-    # Milestones from key_matter_keys, authoritative decision per matter via _primary_decision.
+    # Milestones from key_matter_keys, authoritative decision per matter via
+    # _primary_decision: the council's side of the timeline, and the context
+    # of a question asked on the page (`milestone_lines`).
     key_to_mid = {str(m["key"]): mid for mid, m in scope.matters.items()}
     meilensteine: list[dict[str, Any]] = []
     for mkey in dossier.key_matter_keys:
@@ -2700,7 +2440,6 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         if decs_by_mid.get(mid):
             lead = _primary_decision(decs_by_mid[mid])
             iso = str(lead.get("session_date") or "")[:10] or None
-            outcome = str(lead["outcome"]) if lead.get("outcome") else None
             did = int(lead["id"])
             meilensteine.append({
                 "matter_key": mkey,
@@ -2708,10 +2447,8 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
                 "date_label": ergebnisse.datum_lang(iso) if iso else None,
                 "committee": lead.get("committee") or None,
                 "title": _clean_text(lead.get("title")),
-                "outcome": outcome,
-                "outcome_label": _outcome_label(outcome),
+                "outcome_label": _outcome_label(str(lead["outcome"]) if lead.get("outcome") else None),
                 "vote_label": akte_suche._stimmen_text(lead),
-                "summary": _safe_summary(lead),
                 "decision_id": did,
                 "template_number": lead.get("template_number") or None,
                 "href": f"/council/decision?id={did}",
@@ -2725,10 +2462,8 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
                 "date_label": ergebnisse.datum_lang(iso) if iso else None,
                 "committee": op.get("committee") or None,
                 "title": _clean_text(op.get("title")),
-                "outcome": None,
                 "outcome_label": "noch ohne Protokoll",
                 "vote_label": None,
-                "summary": None,
                 "decision_id": None,
                 "template_number": op.get("template_number") or None,
                 "href": _punkt_href(op.get("ksinr"), op.get("item_number")),
@@ -2814,28 +2549,446 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
 
     all_dates = [e["date"] for st in teilthemen for e in st["eintraege"] if e.get("date")]
     today_d = date.today()
-    anstehend = _upcoming_sessions(store, scope, today_d)
+    anstehend = _upcoming_days(store, scope, today_d)
 
-    # Curated figures: only with a public decision behind them.
-    eckdaten: list[dict[str, Any]] = []
-    for fact in dossier.key_facts:
-        mid = key_to_mid.get(fact.matter_key)
+    def _lead_of(matter_key: str) -> dict[str, Any] | None:
+        """The public decision that stands for a base file, or ``None``."""
+        mid = key_to_mid.get(matter_key)
         if mid is None or not decs_by_mid.get(mid):
-            continue
-        lead = _primary_decision(decs_by_mid[mid])
+            return None
+        return _primary_decision(decs_by_mid[mid])
+
+    def _kurz(iso: str) -> str:
+        return f"{iso[8:10]}.{iso[5:7]}.{iso[:4]}" if len(iso) == 10 else ""
+
+    def _source(lead: dict[str, Any], note: str = "") -> dict[str, str]:
         iso = str(lead.get("session_date") or "")[:10]
-        eckdaten.append({
-            "prefix": fact.prefix or None,
-            "value": fact.value,
-            "unit": fact.unit or None,
-            "label": fact.label,
-            # Short date: the line sits in a tile a quarter of the page wide.
-            "source_label": " · ".join(
-                x for x in (lead.get("committee") or "",
-                            f"{iso[8:10]}.{iso[5:7]}.{iso[:4]}" if len(iso) == 10 else "") if x
-            ),
+        return {
+            "label": note or " · ".join(x for x in (lead.get("committee") or "", _kurz(iso)) if x),
             "href": f"/council/decision?id={int(lead['id'])}",
+        }
+
+    # Curated figures: only with a public decision behind them, and each part
+    # that names its own decision only with that one.
+    # A chapter may also cite a base file outside the dossier (the city's
+    # budget): it resolves to its point on a public agenda.
+    aussen = store.matter_ids_by_key(sorted(
+        {src.matter_key for ch in dossier.chapters for src in ch.sources if src.matter_key} - set(key_to_mid)))
+    aussen_entries = store.public_open_matter_entries(sorted(aussen.values()))
+
+    def _matter_source(matter_key: str) -> dict[str, str] | None:
+        """Label, title and page of ours for a base file: its public
+        decision, or its point on a public agenda. ``None`` when neither is
+        public here."""
+        mid = key_to_mid.get(matter_key, aussen.get(matter_key))
+        if mid is None:
+            return None
+        if decs_by_mid.get(mid):
+            lead = _primary_decision(decs_by_mid[mid])
+            iso = str(lead.get("session_date") or "")[:10]
+            teile = (lead.get("template_number") or "", lead.get("committee") or "", _kurz(iso))
+            return {"label": " · ".join(x for x in teile if x),
+                    "title": _clean_text(lead.get("title")),
+                    "href": f"/council/decision?id={int(lead['id'])}"}
+        op = open_entries.get(mid) or aussen_entries.get(mid)
+        href = _punkt_href(op.get("ksinr"), op.get("item_number")) if op else None
+        if not op or not href:
+            return None
+        teile = (op.get("template_number") or "", op.get("committee") or "", _kurz(str(op.get("date") or "")[:10]))
+        return {"label": " · ".join(x for x in teile if x),
+                "title": _clean_text(op.get("title")), "href": href}
+
+    def _document_href(document_id: int, page: int = 0) -> str:
+        return ris.file_url(document_id) + (f"#page={page}" if page else "")
+
+    # Minutes as a source: what was said in a session and stands in no
+    # decision (an oral report). Public minutes only; the link opens the page.
+    _minutes_ksinrs = sorted(
+        {fig.ksinr for fig in dossier.key_figures if fig.ksinr}
+        | {fact.ksinr for fact in dossier.facts if fact.ksinr}
+        | {src.ksinr for ch in dossier.chapters for src in ch.sources if src.ksinr}
+        | {a.ksinr for q in dossier.party_questions for a in q.answers}
+        | {st.ksinr for sh in dossier.shifts for st in sh.steps if st.ksinr}
+        | {k for stance in dossier.stances for k, _ in stance.sources})
+    _minutes_urls = store.protokoll_urls_fuer(list(_minutes_ksinrs)) if _minutes_ksinrs else {}
+
+    def _minutes_source(ksinr: int, page: int = 0) -> dict[str, str] | None:
+        url = _minutes_urls.get(ksinr)
+        sitzung = store.get_session(ksinr) if url else None
+        if not url or not sitzung:
+            return None
+        iso = str(sitzung.get("session_date") or "")[:10]
+        teile = ("Protokoll", sitzung.get("committee") or "", _kurz(iso))
+        return {"label": " · ".join(x for x in teile if x),
+                "href": url + (f"#page={page}" if page else ""), "basis": url}
+
+    kennzahlen: list[dict[str, Any]] = []
+    for fig in dossier.key_figures:
+        lead = _lead_of(fig.matter_key) if fig.matter_key else None
+        # A figure from an attachment (a business plan) stands as soon as its
+        # template is on a public agenda — it need not be decided yet. The same
+        # holds for a report of the administration (``from_report``).
+        offen = (_matter_source(fig.matter_key)
+                 if lead is None and fig.matter_key and (fig.document_id or fig.from_report) else None)
+        protokoll_q = _minutes_source(fig.ksinr, fig.page) if fig.ksinr and not fig.matter_key else None
+        seite_q = ({"label": fig.source_note or "Quelle", "href": fig.source_url}
+                   if fig.source_url and not fig.matter_key and not fig.ksinr else None)
+        if lead is None and offen is None and protokoll_q is None and seite_q is None:
+            continue
+        if lead is not None:
+            quelle0 = _source(lead, fig.source_note)
+        elif offen is not None:
+            quelle0 = {"label": fig.source_note or offen["label"], "href": offen["href"]}
+        elif protokoll_q is not None:
+            quelle0 = {"label": fig.source_note or protokoll_q["label"], "href": protokoll_q["href"]}
+        else:
+            assert seite_q is not None
+            quelle0 = seite_q
+        if fig.document_id and (lead is not None or offen is not None):
+            quelle0["href"] = _document_href(fig.document_id, fig.page)
+        quellen = [quelle0]
+        teile: list[dict[str, Any]] = []
+        for part in fig.parts:
+            eigen = _lead_of(part.matter_key) if part.matter_key else None
+            if part.matter_key and eigen is None:
+                continue
+            if eigen is not None:
+                quelle = _source(eigen)
+                if part.document_id:
+                    quelle["href"] = _document_href(part.document_id, part.page)
+                # Two decisions of one evening read the same ("Rat · 01.06.2026"):
+                # the line names the session once, each part links its own.
+                if all(q["label"] != quelle["label"] for q in quellen):
+                    quellen.append(quelle)
+            teile.append({
+                "label": part.label, "value": part.value, "value_label": part.value_label,
+                "href": quelle["href"] if eigen is not None else None,
+                "gruppe": part.group or None,
+            })
+        kennzahlen.append({
+            "value": fig.value, "unit": fig.unit, "label": fig.label,
+            "art": fig.kind, "teile": teile, "quellen": quellen,
+            "hinweis": fig.note or None,
         })
+
+    # Where the project stands: a phase is reached once its decision is
+    # public and accepted. The state line names the last reached and the
+    # first open phase that carry a wording.
+    phasen: list[dict[str, Any]] = []
+    for ph in dossier.phases:
+        lead = _lead_of(ph.matter_key) if ph.matter_key else None
+        beschlossen = lead is not None and lead.get("outcome") == "accepted"
+        # A step outside the council is reached on its curated date.
+        extern = not ph.matter_key and bool(ph.date) and ph.date <= today_d.isoformat()
+        erreicht = beschlossen or extern
+        iso = (str(lead.get("session_date") or "")[:10] if beschlossen and lead
+               else ph.date if extern else "")
+        phasen.append({
+            "label": ph.label,
+            "erreicht": erreicht,
+            "aktuell": False,
+            "date": iso or None,
+            # An open step says when it is expected, if anyone has said so.
+            "date_label": ((ph.date_label if extern and ph.date_label else _kurz(iso))
+                           or (ph.plan if not erreicht else "") or None),
+            "detail": (akte_suche._stimmen_text(lead) if beschlossen and lead else None) or ph.note or None,
+            "href": (f"/council/decision?id={int(lead['id'])}" if beschlossen and lead
+                     else ph.source_url if extern and ph.source_url else None),
+            "_status": ph.status, "_matter": ph.matter_key,
+        })
+    letzte = max((i for i, ph in enumerate(phasen) if ph["erreicht"]), default=None)
+    if letzte is not None:
+        phasen[letzte]["aktuell"] = True
+    status_teile = [
+        next((ph["_status"] for ph in reversed(phasen) if ph["erreicht"] and ph["_status"]), ""),
+        next((ph["_status"] for ph in phasen if not ph["erreicht"] and ph["_status"]), ""),
+    ]
+    # A phase that is a council decision stands on the council's side of the
+    # timeline, under the short title of its station. Within a year the order
+    # of ``stations`` decides on one and the same day.
+    nach_akte = {ms["matter_key"]: ms for ms in meilensteine}
+    zeitstrahl = _timeline(
+        [ph for ph in phasen if not ph["_matter"]],
+        [{**nach_akte[k], "title": titel or nach_akte[k]["title"]}
+         for k, titel in dossier.stations or [(k, "") for k in dossier.key_matter_keys] if k in nach_akte],
+        today_d)
+    for ph in phasen:
+        del ph["_status"], ph["_matter"]
+
+    # The fact sheet: a row stands only with its source — the public decision
+    # of its base file (or its point on a public agenda, for a report nobody
+    # votes on), or the official page it names.
+    steckbrief: list[dict[str, Any]] = []
+    for fact in dossier.facts:
+        if fact.matter_key:
+            lead = _lead_of(fact.matter_key)
+            offen = _matter_source(fact.matter_key) if lead is None else None
+            if lead is not None:
+                quelle = _source(lead)
+            elif offen is not None:
+                # "26/0360 · Ausschuss … · 06.05.2026" → without the number,
+                # like the rows around it.
+                quelle = {"label": offen["label"].partition(" · ")[2] or offen["label"], "href": offen["href"]}
+            else:
+                continue
+            if fact.document_id:
+                # The attachment prints it, not the template: open that page.
+                quelle = {"label": fact.source_label or quelle["label"],
+                          "href": _document_href(fact.document_id, fact.page)}
+        elif fact.source_url:
+            quelle = {"label": fact.source_label or "Quelle", "href": fact.source_url}
+        elif fact.ksinr and (pq := _minutes_source(fact.ksinr, fact.page)) is not None:
+            quelle = {"label": pq["label"].partition(" · ")[2], "href": pq["href"]}
+        else:
+            continue
+        ort = None
+        if fact.place:
+            # Numbered in the order of the rows that are shown.
+            lon, lat = fact.place
+            ort = {"nr": sum(1 for f in steckbrief if f["ort"]) + 1, "lat": lat, "lon": lon}
+        steckbrief.append({"label": fact.label, "value": fact.value, "quelle": quelle, "ort": ort})
+
+    # Reading chapters: text as curated, each statement with the numbers of
+    # its sources. A source stands only while it is public here — the decision
+    # of a base file or its point on a public agenda, an attachment of such a
+    # file, or an official page; a marker to anything else is dropped.
+    def _chapter_source(src: ChapterSource) -> dict[str, Any] | None:
+        if src.matter_key:
+            q = _matter_source(src.matter_key)
+            if q is None:
+                return None
+            if src.document_id:
+                return {"label": "Anlage zu " + q["label"], "title": src.title or q["title"],
+                        "href": _document_href(src.document_id), "seiten": _document_href(src.document_id)}
+            return {"label": q["label"], "title": src.title or q["title"], "href": q["href"], "seiten": ""}
+        if src.url:
+            return {"label": src.label or "Quelle", "title": src.title, "href": src.url, "seiten": ""}
+        if src.ksinr:
+            pq = _minutes_source(src.ksinr)
+            if pq is None:
+                return None
+            return {"label": pq["label"], "title": src.title, "href": pq["href"], "seiten": pq["basis"]}
+        return None
+
+    # A picture with the number of its address. A page of an attachment only
+    # while the decision that carries the head's pictures is public; a free
+    # photo from the repo always. The credit of an attachment page leads to
+    # that page of the document.
+    bild_lead = _lead_of(dossier.image_matter_key) if dossier.image_matter_key else None
+    _bilder_frei = not dossier.image_matter_key or bild_lead is not None
+    _bild_nr = {img: nr for nr, img in enumerate(pictures(dossier), start=1)}
+
+    def _bild(img: DossierImage | None) -> dict[str, Any] | None:
+        if img is None or not (img.file or _bilder_frei):
+            return None
+        href = img.credit_url or (_document_href(img.document_id, img.page) if img.document_id else None)
+        return {"nr": _bild_nr[img], "v": picture_mark(img), "alt": img.alt, "hell": img.light,
+                "kurz": img.caption or None,
+                "nachweis": {"text": img.credit, "href": href} if img.credit else None}
+
+    kapitel: list[dict[str, Any]] = []
+    for ch in dossier.chapters:
+        offene = {src.ref: q for src in ch.sources if (q := _chapter_source(src)) is not None}
+        nummern: dict[str, int] = {}
+
+        def _zitate(marke: str, offene: dict[str, dict[str, Any]] = offene,
+                    nummern: dict[str, int] = nummern) -> list[dict[str, Any]]:
+            """``"plan:3, vertrag"`` → the numbered citations, in the order of
+            first use within the chapter."""
+            out: list[dict[str, Any]] = []
+            for roh in marke.split(","):
+                ref, _, seite = roh.strip().partition(":")
+                q = offene.get(ref)
+                if q is None:
+                    continue
+                nr = nummern.setdefault(ref, len(nummern) + 1)
+                # A page only where the source is a document that has pages.
+                page = int(seite) if seite.isdigit() and q["seiten"] else 0
+                out.append({"nr": nr, "seite": page or None,
+                            "href": f"{q['seiten']}#page={page}" if page else q["href"]})
+            return out
+
+        teile_out: list[dict[str, Any]] = []
+        for part in ch.parts:
+            stuecke: list[dict[str, Any]] = []
+            pos = 0
+            for m in CITATION_MARKER.finditer(part.text):
+                stuecke.append({"text": _keep_units(part.text[pos:m.start()].strip()), "quellen": _zitate(m.group(1))})
+                pos = m.end()
+            rest = part.text[pos:].strip()
+            if rest:
+                stuecke.append({"text": _keep_units(rest), "quellen": []})
+            teile_out.append({
+                "title": part.title or None,
+                "text": " ".join(x["text"] for x in stuecke) or None,
+                "stuecke": stuecke,
+                "zeilen": [{"label": a, "value": b, "quellen": _zitate(c)} for a, b, c in part.rows],
+            })
+        # Sources nobody cites keep their place at the end of the list.
+        for ref in offene:
+            nummern.setdefault(ref, len(nummern) + 1)
+        kapitel.append({
+            "key": ch.key, "title": ch.title, "frage": ch.question,
+            "bild": _bild(ch.image),
+            "fakt": {"value": ch.fact[0], "label": ch.fact[1]} if ch.fact[0] else None,
+            "teile": teile_out,
+            "quellen": [{"nr": nr, "label": offene[ref]["label"], "title": offene[ref]["title"] or None,
+                         "href": offene[ref]["href"]}
+                        for ref, nr in sorted(nummern.items(), key=lambda x: x[1])],
+        })
+    kapitel_titel = {ch.key: ch.title for ch in dossier.chapters}
+
+    # Who said what across all sessions: per party and group the lines of
+    # the reading register (generated), and above them the position written
+    # by hand, where the dossier has one — with the pages of the minutes it
+    # rests on. A hand-written position stands only while all its minutes are
+    # public. The page carries the newest lines; the rest is fetched.
+    haltungen: dict[str, dict[str, Any]] = {}
+    for stance in dossier.stances:
+        nummern: dict[int, int] = {}
+        belege: list[dict[str, Any]] = []
+        for ksinr, _ in stance.sources:
+            if ksinr in nummern:
+                continue
+            q = _minutes_source(ksinr)
+            if q is None:
+                break
+            nummern[ksinr] = len(nummern) + 1
+            belege.append({"nr": nummern[ksinr], "label": q["label"], "title": None, "href": q["basis"]})
+        else:
+            stuecke: list[dict[str, Any]] = []
+            pos = 0
+            for m in MINUTES_MARKER.finditer(stance.text):
+                seiten = [x.strip().partition(":") for x in m.group(1).split(",")]
+                stuecke.append({"text": _keep_units(stance.text[pos:m.start()].strip()), "quellen": [
+                    {"nr": nummern[int(k)], "seite": int(seite), "href": f"{_minutes_urls[int(k)]}#page={seite}"}
+                    for k, _, seite in seiten]})
+                pos = m.end()
+            haltungen[stance.party] = {"stuecke": stuecke, "quellen": belege}
+
+    # The council's questions as the columns of the table, and per party its
+    # answer to each — none where the minutes give none, or are not public.
+    antworten: dict[str, list[dict[str, Any] | None]] = defaultdict(lambda: [None] * len(dossier.party_questions))
+    for i, frage in enumerate(dossier.party_questions):
+        for a in frage.answers:
+            q = _minutes_source(a.ksinr, a.page)
+            if q is not None:
+                antworten[a.party][i] = {"art": a.kind, "text": a.text}
+    gruppen_alle = themenakten_grundlage.party_lines(store, dossier.key, _public_templates(teilthemen))
+    fraktionen: dict[str, Any] | None = None
+    if gruppen_alle:
+        zeilen_alle = [z for g in gruppen_alle for z in g["zeilen"]]
+        fraktionen = {
+            "debatten": (themenakten_grundlage.counts(store, dossier.key, _public_templates(teilthemen)) or {}).get("debatten", 0),
+            "von": min(z["date"] for z in zeilen_alle)[:4],
+            "bis": max(z["date"] for z in zeilen_alle)[:4],
+            # Factions change with an election: until the new council has
+            # debated the topic, the page says whose positions these are.
+            "vor_neuem_rat": max(z["date"] for z in zeilen_alle) < committee_rules.TERM_START,
+            "fragen": [{"jahr": f.year, "frage": f.question, "ausgang": f.outcome} for f in dossier.party_questions],
+            "gruppen": [{
+                "key": g["key"], "party": g["party"], "anzahl": g["anzahl"], "von": g["von"], "bis": g["bis"],
+                "haltung": haltungen.get(g["key"]),
+                "antworten": antworten[g["key"]],
+                "zeilen": g["zeilen"][:themenakten_grundlage.ZEILEN_VORAB],
+                "weitere": max(len(g["zeilen"]) - themenakten_grundlage.ZEILEN_VORAB, 0),
+                # Under questions, a party without a single answer comes last.
+            } for g in sorted(gruppen_alle, key=lambda g: bool(dossier.party_questions) and not any(antworten[g["key"]]))],
+        }
+
+    # What moved: every announcement of a date or figure as a stroke on the
+    # scale of its series; lengths start at zero. The page shows one series at
+    # a time, so each has a time axis of its own that fits it closely. A step
+    # stands only with a public source, a series only with two steps.
+    def _jahr(iso: str) -> float:
+        return int(iso[:4]) + (int(iso[5:7]) - 1) / 12 + (int(iso[8:10]) - 1) / 365
+
+    def _shift_href(st: ShiftStep) -> str | None:
+        if st.ksinr:
+            q = _minutes_source(st.ksinr, st.page)
+            return q["href"] if q else None
+        if st.matter_key:
+            quelle = _matter_source(st.matter_key)
+            return quelle["href"] if quelle else None
+        return st.source_url or None
+
+    offene_schritte = [(sh, [(st, href) for st in sh.steps if (href := _shift_href(st)) is not None])
+                       for sh in dossier.shifts]
+    offene_schritte = [(sh, steps) for sh, steps in offene_schritte if len(steps) >= 2]
+    verschiebungen: list[dict[str, Any]] = []
+    for sh, steps in offene_schritte:
+        von, bis = 0.0, max(st.value for st, _ in steps)
+        achse: list[dict[str, Any]] = []
+        heute = None
+        if sh.kind == "dates":
+            werte = [x for st, _ in steps for x in (_jahr(st.said), st.value)]
+            von, bis = float(math.floor(min(werte))), float(math.ceil(max(werte)))
+            schritt = 2 if bis - von <= 14 else 5
+            achse = [{"label": str(j), "pos": round((j - von) / (bis - von) * 100, 1)}
+                     for j in range(int(von) + 1, int(bis)) if j % schritt == 0]
+            jetzt = _jahr(today_d.isoformat())
+            heute = round((jetzt - von) / (bis - von) * 100, 1) if von < jetzt < bis else None
+        legende = (sh.note or None) if sh.kind == "dates" else " ".join(
+            x for x in (f"Balken: {sh.bar_label}.", sh.note) if x)
+        verschiebungen.append({
+            "title": sh.title, "art": sh.kind, "hinweis": legende, "achse": achse, "heute": heute,
+            "schritte": [{
+                "gesagt": st.said_label, "wert": st.value_label, "href": href,
+                "von": round(((_jahr(st.said) if sh.kind == "dates" else 0.0) - von) / (bis - von) * 100, 1),
+                "bis": round((st.value - von) / (bis - von) * 100, 1),
+                "aktuell": i == len(steps) - 1,
+            } for i, (st, href) in enumerate(steps)],
+        })
+
+    # The debate: every speech at the curated point, bundled by group. The
+    # short text is the automatic summary of the minutes — a paraphrase, never
+    # set in quotation marks; the wording of the minutes is fetched on demand
+    # (``debate_passages``).
+    debatte: dict[str, Any] | None = None
+    reden = debate_speeches(store, dossier.debate) if dossier.debate else []
+    if dossier.debate and reden:
+        deb = dossier.debate
+        lead = _lead_of(deb.matter_key) if deb.matter_key else None
+        iso = str(reden[0].get("session_date") or "")[:10]
+        protokoll = (store.protokoll_urls_fuer([deb.ksinr]).get(deb.ksinr)
+                     if hasattr(store, "protokoll_urls_fuer") else None)
+        kuratiert = {_party_key(p.party): p for p in deb.positions}
+        gruppen: dict[str, dict[str, Any]] = {}
+        for r in reden:
+            pos = kuratiert.get(_party_key(r["party"]))
+            g = gruppen.setdefault(_party_key(r["party"]), {
+                "party": r["party"] or "Ohne Fraktion",
+                "stance": pos.stance if pos else "",
+                "position": pos.text if pos else "",
+                "beitraege": [],
+            })
+            g["beitraege"].append({
+                "nr": r["nr"], "name": r["name"], "amt": r["amt"], "text": r["text"],
+                "seite": r["seite"],
+                "href": f"{protokoll}#page={r['seite']}" if protokoll and r["seite"] else protokoll,
+                "wortlaut": bool(r["wortlaut"]),
+            })
+        rang = {_party_key(p.party): i for i, p in enumerate(deb.positions)}
+        debatte = {
+            "source_label": " · ".join(x for x in (reden[0].get("committee") or "", _kurz(iso)) if x),
+            "href": f"/council/decision?id={int(lead['id'])}" if lead else f"/council/sitzung?ksinr={deb.ksinr}",
+            "protokoll_href": protokoll,
+            "anzahl": len(reden),
+            "gruppen": sorted(gruppen.values(),
+                              key=lambda g: rang.get(_party_key(g["party"]), len(rang))),
+            "ohne_beitrag": [p for p in debate_silent_groups(store, deb)
+                             if _party_key(p) not in gruppen],
+        }
+
+    bilder = [b for img in dossier.images if (b := _bild(img)) is not None]
+    titelbild = _bild(dossier.images[dossier.title_image]) if dossier.images else None
+    bildnachweis = None
+    if bilder and dossier.image_credit:
+        vorlage = (bild_lead or {}).get("template_number")
+        bildnachweis = {
+            "text": dossier.image_credit + (f", Anlage zur Vorlage {vorlage}" if vorlage else ""),
+            "href": f"/council/decision?id={int(bild_lead['id'])}" if bild_lead else None,
+        }
 
     # "Stand" is the latest thing that has happened. A template on the agenda
     # of a coming session carries that session's date — without the cut-off
@@ -2845,25 +2998,71 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
     public_matter_ids = set(decs_by_mid) | set(open_entries)
 
     return {
+        "grundlage": themenakten_grundlage.counts(store, dossier.key, _public_templates(teilthemen)),
         "key": dossier.key,
         "page_slug": dossier_page_slug(dossier),
         "title": dossier.title,
         "description": dossier.public_description or dossier.description,
         "stand": stand,
         "stand_label": ergebnisse.datum_lang(stand) if stand else None,
+        "leitsatz": dossier.public_lead or None,
+        "status_label": " · ".join(x for x in status_teile if x) or None,
+        "stand_aktuell": status_teile[0] or next((ph["label"] for ph in phasen if ph["aktuell"]), None),
+        "bilder": bilder,
+        "titelbild": titelbild["nr"] if titelbild else None,
+        "bildnachweis": bildnachweis,
+        "lage": _place(store, dossier),
         "kurzfassung": list(dossier.public_summary),
-        "eckdaten": eckdaten,
+        "abschnitte": [{"title": b.title, "text": _keep_units(b.text),
+                        "kapitel": ({"key": b.chapter, "title": kapitel_titel[b.chapter]}
+                                    if b.chapter in kapitel_titel else None)}
+                       for b in dossier.public_blocks],
+        "steckbrief": steckbrief,
+        "kapitel": kapitel,
+        "kapitel_stand_label": _kurz(dossier.chapters_checked) or None,
         "anstehend": anstehend,
+        "phasen": phasen,
+        "kennzahlen": kennzahlen,
+        "debatte": debatte,
+        "fraktionen": fraktionen,
+        "zeitstrahl": zeitstrahl,
+        # For the prompt context only; the response shape does not carry it.
+        "meilensteine": meilensteine,
+        "projekt_label": dossier.track_label,
+        "verschiebungen": verschiebungen,
         "zaehler": {
             "grundakten": len(public_matter_ids),
             "beschluesse": len(all_decisions),
             "pressemitteilungen": len(press_rows),
             "wortbeitraege": len(speech_subtopic),
         },
-        "meilensteine": meilensteine,
         "teilthemen": teilthemen,
         "beispielfragen": list(dossier.beispielfragen),
+        "beispielfragen_kurz": list(dossier.beispielfragen_kurz or dossier.beispielfragen),
+        "frage_zu": dossier.frage_zu or None,
     }
+
+
+def _public_templates(teilthemen: list[dict[str, Any]]) -> set[str]:
+    """The template numbers that stand publicly on the page."""
+    return {str(e["template_number"]) for t in teilthemen for e in t["eintraege"] if e.get("template_number")}
+
+
+def party_lines(store: Any, scope: DossierScope) -> list[dict[str, Any]]:
+    """Every line of every party and group on the topic (the reading
+    register), for the page to unfold a party — the same public debates the
+    page counts."""
+    view = public_dossier_view(store, scope)
+    return [{"key": g["key"], "zeilen": g["zeilen"]}
+            for g in themenakten_grundlage.party_lines(store, scope.dossier.key, _public_templates(view["teilthemen"]))]
+
+
+def grundlage_lists(store: Any, scope: DossierScope) -> dict[str, list[dict[str, Any]]]:
+    """Every debate and every attachment the page was written from (the
+    reading register, ``council/themenakten_grundlage.py``) — the same public
+    entries the page counts at its foot."""
+    view = public_dossier_view(store, scope)
+    return themenakten_grundlage.lists(store, scope.dossier.key, _public_templates(view["teilthemen"]))
 
 
 def milestone_lines(store: Any, scope: DossierScope) -> list[str]:
@@ -2885,6 +3084,46 @@ def milestone_lines(store: Any, scope: DossierScope) -> list[str]:
     return out
 
 
+def page_lines(view: dict[str, Any]) -> list[str]:
+    """What the topic page says, one statement per line with its source, for a
+    question asked on the page. The answer saw only the milestones until
+    22.12.2026: to the page's own suggested questions it "found nothing" about
+    the number of flats that stands in the page's figures, and it said "ja"
+    where the page says "offen"."""
+
+    def woher(sources: list[dict[str, Any]], labels: dict[int, str] | None = None) -> str:
+        names = []
+        for q in sources:
+            href = q.get("href") or ""
+            nr = re.search(r"/council/decision\?id=(\d+)", href)
+            page = q.get("seite") or (href.partition("#page=")[2] or None)
+            name = f"Nr. {nr[1]}" if nr else (q.get("label") or (labels or {}).get(q.get("nr") or 0) or "")
+            names.append(name + (f", S. {page}" if page and not nr and "Seite" not in name else ""))
+        return f" ({'; '.join(dict.fromkeys(n for n in names if n))})" if any(names) else ""
+
+    out = [f"Stand: {view['status_label']}"] if view.get("status_label") else []
+    for ph in view["phasen"]:
+        out.append(f"{'Erreicht' if ph['erreicht'] else 'Noch offen'}: {ph['label']}"
+                   + "".join(f", {x}" for x in (ph["date_label"], ph["detail"]) if x))
+    out += [f"{b['title']}: {b['text']}" for b in view["abschnitte"]]
+    out += [f"{f['label']}: {f['value']}" + woher([f["quelle"]] if f.get("quelle") else [])
+            for f in view["steckbrief"]]
+    for k in view["kennzahlen"]:
+        teile = "; ".join(f"{t['label']}: {t['value_label']}" for t in k["teile"])
+        out.append(f"{k['value']} {k['unit']} {k['label']} ({teile})"
+                   + (f" — {k['hinweis']}" if k.get("hinweis") else "") + woher(k["quellen"]))
+    for v in view["verschiebungen"]:
+        out.append(f"{v['title']}: " + "; ".join(f"{s['gesagt']}: {s['wert']}" for s in v["schritte"]))
+    for kap in view["kapitel"]:
+        labels = {q["nr"]: q["label"] for q in kap["quellen"]}
+        for teil in kap["teile"]:
+            kopf = f"{kap['title']} / {teil['title']}" if teil["title"] else kap["title"]
+            text = " ".join(st["text"] + woher(st["quellen"], labels) for st in teil["stuecke"])
+            zeilen = "; ".join(f"{z['label']}: {z['value']}" for z in teil["zeilen"])
+            out.append(f"{kopf}: " + " ".join(x for x in (text, zeilen) if x))
+    return out
+
+
 def screen_summary(store: Any, scope: DossierScope) -> dict[str, Any]:
     """Compact dossier summary attached to ``screen['themenakte']`` for Lotti's
     page-context prompt block."""
@@ -2893,4 +3132,10 @@ def screen_summary(store: Any, scope: DossierScope) -> dict[str, Any]:
         "title": scope.dossier.title,
         "description": scope.dossier.description,
         "meilensteine": milestone_lines(store, scope),
+        "page_lines": page_lines(public_dossier_view(store, scope)),
+        "checked": scope.dossier.chapters_checked,
+        # What belongs to the topic, for the judgement whether a question asked
+        # on the page means it at all (``qa.analyse_topic_question``).
+        "teile": list(dict.fromkeys([ch.title for ch in scope.dossier.chapters]
+                                    + [st.label for st in scope.dossier.subtopics])),
     }

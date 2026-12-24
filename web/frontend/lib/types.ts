@@ -88,8 +88,11 @@ export interface CouncilDecision {
   /** Design 23a: kompakte Zusammenfassung der Änderungsanträge (subvotes),
    *  die zu diesem Beschluss gehören — für die Unterzeile in der Trefferliste. */
   subvote_summary?: { count: number; factions: string[]; outcomes: string[] } | null;
-  /** Regex-Ernte: Wie stark weicht der Beschluss vom Verwaltungsvorschlag ab? */
-  deviation?: "unchanged" | "slight" | "strong" | null;
+  /** Regex-Ernte: Übernimmt der Beschluss den Vorschlag der Verwaltung? */
+  deviation?: "unchanged" | "slight" | null;
+  /** true: `official_text` steht wörtlich im Protokoll; false: zusammengefasst;
+   *  null: noch nicht verglichen (council/decision_text.py). */
+  official_text_exact?: boolean | null;
   /** Beim Ortsfilter: konkrete Treffer samt Fundstelle zur manuellen Prüfung. */
   location_matches?: DecisionLocationMatch[];
 }
@@ -147,28 +150,6 @@ export type MoneyDriver = S["MoneyDriver"];
 export type Trends = S["TrendData"];
 
 export type FinanceData = S["Finances"];
-
-export interface PartyAnalysis {
-  coverage: { with_factions: number; total: number };
-  topic_matrix: {
-    parties: string[];
-    fields: string[];
-    matrix: Record<string, Record<string, number>>;
-  };
-  success_rates: {
-    party: string; motions: number;
-    accepted: number; rejected: number; postponed: number; rate: number | null;
-  }[];
-  contention: { field: string; total: number; contested: number; contested_rate: number }[];
-  alliances: { a: string; b: string; count: number }[];
-  field_labels: Record<string, string>;
-  /** Erfolgsquoten der eingereichten Antrags-Dokumente (Anlagen-Ingestion). */
-  antrag_stats?: {
-    parties: { party: string; n: number; accepted: number; rejected: number }[];
-    n_antraege: number;
-    n_mit_beschluss: number;
-  } | null;
-}
 
 export type Attendee = S["Attendance"];
 
@@ -282,6 +263,10 @@ export interface EntityDetail {
   field_labels: Record<string, string>;
   related?: RelatedEntity[];
   school?: SchulProfil | null;
+  /** What the topic page is built from (`council/topic_page.py`). */
+  intro?: S["TopicIntro"] | null;
+  matters?: S["TopicMatter"][];
+  highlights?: S["TopicHighlights"] | null;
 }
 
 export interface Member {
@@ -334,17 +319,19 @@ export interface MemberDetail {
     current_faction: string | null;
     memberships: { kgrnr: number | null; committee: string; role: string | null; valid_from: string | null; valid_until: string | null }[];
   } | null;
-  committees: { committee: string; n: number; chair: boolean }[];
+  /** `first`/`last`: erste und letzte besuchte Sitzung (Datum). */
+  committees: { committee: string; n: number; chair: boolean; first: string; last: string }[];
   recent: { ksinr: number; committee: string; session_date: string }[];
   /** Erste Seite der Wortbeiträge (volle Paraphrase); weitere holt
    *  /council/person/{slug}/speeches. */
-  speeches?: { kind: string; agenda_item: string | null; text: string;
-    committee: string | null; session_date: string }[];
+  speeches?: components["schemas"]["Speech"][];
   /** Wie viele Beiträge die Person insgesamt hat — die erste Seite ist ein
    *  Ausschnitt davon. */
   speeches_total?: number;
   /** Gremien mit Beitrags-Anzahl, Futter für den Filter. */
   speeches_committees?: { committee: string; n: number }[];
+  /** Ausschüsse, in denen die Person vor ihrem ersten Tag im Rat saß, und für wen. */
+  before_council?: components["schemas"]["PersonBeforeCouncil"][];
 }
 
 /** Schmaler Steckbrief für Verwaltungsleute mit erkanntem Amt (Tims Wunsch
@@ -377,6 +364,8 @@ export interface DecisionDetail {
   /** Wortdiff Beschlussvorschlag ↔ Beschlusstext, nur bei Abweichung. */
   proposal_diff?: string[][];
   decision: CouncilDecision;
+  /** Which side the counted votes were on (`council/dissent.py`). */
+  dissent_side?: S["DecisionDetail"]["dissent_side"];
   /** Aufschlüsselung, warum der Beschluss als wichtig gilt. */
   importance_breakdown?: ImportanceBreakdown | null;
   attendance: Attendee[];
@@ -466,16 +455,6 @@ export type TopicHit = S["TopicHitOut"];
 export type CommitteeDetail = S["CommitteeDetail"];
 
 export type TopicDecision = S["TopicDecision"];
-
-export interface FieldRecap {
-  policy_field: string;
-  field_label: string;
-  summary: string;
-  n_decisions: number;
-  period_from: string;
-  period_to: string;
-  generated_at: string;
-}
 
 export type WebUser = S["WebUserOut"];
 

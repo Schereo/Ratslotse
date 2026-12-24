@@ -2,7 +2,7 @@
    was rechnet, steht hier und ist getestet; die Komponenten in
    `components/session/` zeichnen nur. */
 
-import { isLiveNow, localTodayISO, type LiveSession } from "@/lib/live";
+import { isLiveNow, localTodayISO, timeOnDay, type LiveSession } from "@/lib/live";
 import type { DecisionOutcome } from "@/lib/types";
 
 /** Vier Zustände derselben Sitzung (Plan § 4.3). */
@@ -14,7 +14,13 @@ export function sessionPhase(
 ): SessionPhase {
   if (s.has_protocol) return "protocol";
   if (isLiveNow(s, now)) return "live";
-  return String(s.session_date).slice(0, 10) >= localTodayISO(now) ? "before" : "past";
+  const tag = String(s.session_date).slice(0, 10);
+  const heute = localTodayISO(now);
+  if (tag !== heute) return tag > heute ? "before" : "past";
+  // Heute und nicht live: vor dem Beginn oder nach dem Ende. Bis 23.12.2026
+  // stand nach einer Sitzung bis Mitternacht wieder „Kalender“ und „Mitlesen“ da.
+  const beginn = timeOnDay(s.session_time, now);
+  return beginn && now >= beginn ? "past" : "before";
 }
 
 /** „Heute", „Morgen" oder der Wochentag — der Anfang des Kickers. */
@@ -27,19 +33,17 @@ export function dayWord(sessionDate: string, now: Date = new Date()): string {
   return new Date(`${tag}T12:00:00`).toLocaleDateString("de-DE", { weekday: "long" });
 }
 
-/** „Mo · 21.09.2026"-artig: der ganze Kicker in einer Zeile. */
+/** „Montag · 21.09.2026 · 17:00 Uhr": der Kicker in einer Zeile. Der Ort steht
+ *  in der Zeile unter dem Namen — im Kicker schob er die Aktionen in eine
+ *  eigene Reihe (23.12.2026). */
 export function sessionKicker(
-  s: { session_date: string; session_time?: string | null; location?: string | null },
+  s: { session_date: string; session_time?: string | null },
   now: Date = new Date(),
 ): string {
   const tag = String(s.session_date).slice(0, 10);
   const [j, m, d] = tag.split("-");
   const teile = [dayWord(tag, now), `${d}.${m}.${j}`];
   if (s.session_time) teile.push(`${s.session_time.slice(0, 5)} Uhr`);
-  // Der volle Ort samt Straße: Eine eigene Karte „Ort und Zeit" gibt es
-  // nicht mehr, der Kicker ist die einzige Stelle (Tim, 12.11.2026).
-  const ort = s.location?.trim();
-  if (ort) teile.push(ort);
   return teile.join(" · ");
 }
 
@@ -95,9 +99,32 @@ export function splitNumber(nr: string): { prefix: string; rest: string } {
   return m ? { prefix: m[1], rest: m[2] } : { prefix: "", rest: nr };
 }
 
-/** Die Station dieser Sitzung im Weg der Vorlage und die davor. */
+/** Die Stationen vor dieser Sitzung. Der Weg kommt nach Tag und Uhrzeit
+ *  geordnet: Der Ausschuss um 16 Uhr zählt für den Rat um 18 Uhr mit. */
 export function priorStations<T extends { ksinr: number; session_date: string }>(journey: T[], ksinr: number, date: string): T[] {
-  return journey.filter((s) => s.ksinr !== ksinr && s.session_date < date);
+  const hier = journey.findIndex((s) => s.ksinr === ksinr);
+  return hier < 0 ? journey.filter((s) => s.session_date < date) : journey.slice(0, hier);
+}
+
+/** „14.12.“ — with the year where it is not the one of `ref`. */
+export function shortDay(iso: string, ref: string): string {
+  const tag = `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
+  return iso.slice(0, 4) === ref.slice(0, 4) ? tag : `${tag}${iso.slice(0, 4)}`;
+}
+
+/** The stops a card names after „danach“: the next public one and, where it is
+ *  another, the council that decides. Without a public one the administrative
+ *  committee, which meets behind closed doors. `ahead`: only what is still to
+ *  come — once the minutes are there, the past stops stand in the history. */
+export function onwardStops<T extends { committee: string; session_date: string; public: boolean }>(
+  stops: T[] | undefined, ahead: boolean, now: Date = new Date(),
+): T[] {
+  const heute = localTodayISO(now);
+  const folge = (stops ?? []).filter((s) => !ahead || s.session_date.slice(0, 10) >= heute);
+  const offen = folge.filter((s) => s.public);
+  if (!offen.length) return folge.slice(0, 1);
+  const rat = offen.find((s) => /^rat\b/i.test(s.committee.trim()));
+  return rat && rat !== offen[0] ? [offen[0], rat] : [offen[0]];
 }
 
 /** Wie weit ein erwartetes Datum entfernt ist, grob: „in den nächsten
@@ -111,4 +138,27 @@ export function roughlyIn(isoDate: string, now: Date = new Date()): string | nul
   if (tage <= 4) return "in den nächsten Tagen";
   const wochen = Math.round(tage / 7);
   return wochen <= 1 ? "in etwa einer Woche" : `in etwa ${wochen} Wochen`;
+}
+
+const KEIN_SATZENDE = /(?:^|[\s(„"])(?:\p{L}|\d{1,2}|Nr|Abs|Art|Str|St|Dr|Prof|ca|rd|bzw|inkl|zzgl|gem|lfd|ggf|evtl|Mio|Mrd|Tsd|vgl|sog|max|min)\.$/u;
+
+/** Der erste Satz eines Textes. „Ab 1. März …“ und „z. B.“ enden nicht am
+ *  ersten Punkt — auf der Karte stand sonst nur „Ab 1.“. */
+export function firstSentence(text: string | null | undefined): string | null {
+  const t = text?.trim();
+  if (!t) return null;
+  for (const m of t.matchAll(/[.!?](?=\s|$)/g)) {
+    const satz = t.slice(0, m.index + 1);
+    const danach = t.slice(m.index + 1).trimStart();
+    if (!danach) return satz;
+    if (!KEIN_SATZENDE.test(satz) && !/^\p{Ll}/u.test(danach)) return satz;
+  }
+  return t;
+}
+
+/** „steht/stand am 21.09.2026 wieder auf der Tagesordnung" — die spätere
+ *  Sitzung kann inzwischen selbst vorbei sein. */
+export function againOnAgenda(next: { session_date: string; item_number: string }, datum: string, now: Date = new Date()): string {
+  const verb = String(next.session_date).slice(0, 10) >= localTodayISO(now) ? "steht" : "stand";
+  return `${verb} am ${datum} wieder auf der Tagesordnung (${next.item_number})`;
 }

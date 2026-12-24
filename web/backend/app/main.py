@@ -28,7 +28,7 @@ from .antworten import Health, Ready
 from .body_limit import AnfrageGroesseBegrenzen
 from .config import get_settings
 from .schemas import AppConfigOut, AppElectionOut
-from .routers import today, account, admin, auth, auth_apple, auth_passkey, benchmarks, bookmarks, notes, shared_notes, council, districts, feedback, kommunalwahl, news, onboarding, plans, push, quiz, social, topics, badges, calendar, mcp, mcp_oauth, tippspiel, tools, wahlabend
+from .routers import today, account, admin, auth, auth_apple, auth_passkey, benchmarks, bookmarks, notes, shared_notes, council, districts, fact_check, feedback, follow, kommunalwahl, news, onboarding, plans, push, quiz, social, topics, badges, calendar, mcp, mcp_oauth, tippspiel, tools, unsubscribe, wahlabend
 from .session import KeinCacheMitSitzung, SitzungsVerlaengerung
 from . import system_monitor
 
@@ -336,8 +336,10 @@ app.include_router(shared_notes.invites_router)
 app.include_router(today.router)
 app.include_router(topics.router)
 app.include_router(topics.sub_router)
+app.include_router(follow.router)
 app.include_router(admin.router)
 app.include_router(benchmarks.router)
+app.include_router(fact_check.router)
 app.include_router(feedback.router)
 app.include_router(feedback.client_errors_router)
 app.include_router(feedback.page_views_router)
@@ -357,6 +359,7 @@ app.include_router(tippspiel.router)
 app.include_router(mcp.router)
 app.include_router(mcp_oauth.router)
 app.include_router(tools.router)
+app.include_router(unsubscribe.router)
 
 # Die abgelegten Social-Bilder öffentlich ausliefern — Instagram holt sie
 # selbst, also darf hier kein Token davor.

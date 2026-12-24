@@ -81,7 +81,8 @@ import {
 import type { DokumenteAntwort } from "@/lib/haushalt-dokumente";
 import { Zeitstrahl, ZeitstrahlStation } from "@/components/grafik/zeitstrahl";
 import { StationsZeile } from "@/components/haushalt/weg-stationen";
-import { Beleg, DOCUMENTS_URL } from "@/components/haushalt/source";
+import { Beleg } from "@/components/haushalt/source";
+import { ABSCHLUSS_DOKUMENTE } from "@/lib/haushalt-ssr";
 import { OUTCOME_META, voteLabel } from "@/components/decision-ui";
 import type { DecisionOutcome } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -147,9 +148,9 @@ export function termineBestand(data: WegDaten | null, heute: Date): {
 
 export function TermineAbschnitt() {
   const { data, loading } = useFetch<WegDaten>(WEG_URL, { shared: true });
-  // Dieselbe Adresse wie im `Quellenkontext` der Seite — geteilt, sonst
-  // fragte /haushalt/mitreden das Verzeichnis zweimal.
-  const { data: dokumente } = useFetch<DokumenteAntwort>(DOCUMENTS_URL, { shared: true });
+  // Nur der Jahresabschluss: Der Strahl misst daran, wann ein Abschluss
+  // vorlag (seit 12/2026 ein eigener kleiner Ausschnitt statt der ganzen Liste).
+  const { data: dokumente } = useFetch<DokumenteAntwort>(ABSCHLUSS_DOKUMENTE, { shared: true });
   const [gewaehlt, setGewaehlt] = useState<number | null>(null);
   // Einmal gemerkt statt je Render neu: `heute` ist Anker des Strahls.
   // Der Tag in Berlin, mittags UTC — nicht `new Date()`: Seit 12/2026 rendert

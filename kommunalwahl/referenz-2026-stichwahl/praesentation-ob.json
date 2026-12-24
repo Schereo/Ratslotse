@@ -1,5 +1,5 @@
 {
-  "zeitstempel": "27.09.2026 19:23",
+  "zeitstempel": "02.10.2026 09:05",
   "seitentitel": "Stichwahl des Oberbürgermeisters 27.09.2026 - Stadt Oldenburg (Oldenburg)",
   "Komponente": {
     "tabelle": {
@@ -18,7 +18,7 @@
           "label": {
             "labelKurz": "Prange, SPD"
           },
-          "zahl": "28.942",
+          "zahl": "28.945",
           "prozent": "48,45 %",
           "tagged": false
         }
@@ -44,7 +44,7 @@
             "label": {
               "labelKurz": "Wähler/-innen"
             },
-            "zahl": "60.096",
+            "zahl": "60.095",
             "prozent": "44,42 %",
             "tagged": false
           },
@@ -52,7 +52,7 @@
             "label": {
               "labelKurz": "ungültige Stimmen"
             },
-            "zahl": "362",
+            "zahl": "358",
             "prozent": "0,60 %",
             "tagged": false
           },
@@ -60,7 +60,7 @@
             "label": {
               "labelKurz": "gültige Stimmen"
             },
-            "zahl": "59.734",
+            "zahl": "59.737",
             "prozent": "99,40 %",
             "tagged": false
           }
@@ -86,17 +86,17 @@
           "bezeichnung": "Prange, SPD",
           "color": "#d60029",
           "bezeichnungAusfuehrlich": "Ulf Prange, Sozialdemokratische Partei Deutschlands",
-          "wert": 28942,
-          "wertString": "28.942 Stimmen",
+          "wert": 28945,
+          "wertString": "28.945 Stimmen",
           "prozentGerundet": 48.45,
           "prozentString": "48,45 %"
         }
       ],
       "sonstigeBalken": [],
-      "footer": "27.09.2026 19:22 Uhr - 133 von 133 Ergebnissen",
+      "footer": "30.09.2026 10:58 Uhr - 133 von 133 Ergebnissen",
       "isBalkenDarstellung": false,
-      "file_version": "26.09.04",
-      "file_timestamp": "27.09.2026 19:23:54 690",
+      "file_version": "26.10.01",
+      "file_timestamp": "02.10.2026 09:05:35 505",
       "server_hash": "646b1029f537300d28340ce6ec5ea8d7"
     },
     "gewaehlte_kandidaten": {
@@ -115,7 +115,7 @@
       "hinweis": ""
     }
   },
-  "file_version": "26.09.04",
-  "file_timestamp": "27.09.2026 19:23:54 689",
+  "file_version": "26.10.01",
+  "file_timestamp": "02.10.2026 09:05:35 379",
   "server_hash": "646b1029f537300d28340ce6ec5ea8d7"
 }

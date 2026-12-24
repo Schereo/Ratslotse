@@ -67,3 +67,55 @@ def test_visit_source_keeps_only_the_category():
     c.post("/api/page-views", json={"route": "/", "first": False, "ref_host": "www.bing.com"})
     assert sorted(_rows("SELECT source, route, count FROM visit_sources")) == [
         ("chatgpt", "/", 1), ("google", "/council/decision", 1)]
+
+
+def test_topic_page_counts_guests_and_known_topics_only():
+    """The topic is the one query value that is stored: only for visits
+    without an account, and only when a topic of that slug exists — a foreign
+    browser cannot write a text of its own into the table."""
+    c = TestClient(app, client=("198.51.100.4", 50000))
+    seite = {"route": "/council/thema", "first": True, "ref_host": "www.google.de"}
+    c.post("/api/page-views", json={**seite, "topic": "caecilienbruecke"})
+    c.post("/api/page-views", json={**seite, "topic": "caecilienbruecke", "logged_in": True})
+    c.post("/api/page-views", json={**seite, "topic": "wer-das-liest@example.org"})
+    # The second page and the registration page count for the visit's start.
+    c.post("/api/page-views", json={
+        "route": "/register", "second": True, "entry": "other",
+        "topic_entry": {"topic": "caecilienbruecke", "ref_host": "www.google.de"}})
+    assert _rows("SELECT topic, source, curated, views, continued, signup FROM topic_page_visits") == [
+        ("caecilienbruecke", "google", 1, 1, 1, 1)]
+
+
+def test_network_is_counted_without_the_address():
+    """Privacy promise of ``visit_networks``: operator and browser family as a
+    sum, only without account and referrer — and a small network loses its
+    name on the next day."""
+    import gzip
+
+    from kern import ip_networks
+    from kern.store import Store
+    text = ("198.51.100.0\t198.51.100.255\t64500\tDE\tEXAMPLE Example Hosting GmbH\n"
+            "203.0.113.0\t203.0.113.255\t0\tNone\tNot routed\n"
+            "2001:db8::\t2001:db8::ffff\t64501\tDE\tACCESS Example Telekom\n")
+    ip_networks.refresh(lambda: gzip.compress(text.encode()), min_ranges=1)
+    try:
+        assert ip_networks.lookup("2001:db8::7") == ("other", "ACCESS Example Telekom (DE)")
+        assert ip_networks.lookup("198.51.101.1") == ("unknown", "")
+        c = TestClient(app, client=("198.51.100.4", 50000), headers={"User-Agent": SAFARI})
+        view = {"route": "/council/decision", "first": True, "entry": "direct"}
+        c.post("/api/page-views", json=view)
+        c.post("/api/page-views", json={**view, "logged_in": True})
+        c.post("/api/page-views", json={**view, "entry": "other", "ref_host": "www.google.de"})
+        assert _rows("SELECT network, kind, browser, count FROM visit_networks") == [
+            ("EXAMPLE Example Hosting GmbH (DE)", "datacenter", "safari", 1)]
+
+        store = Store(Path(RATSLOTSE_DB))
+        with store._conn:
+            store._conn.execute("UPDATE visit_networks SET day = '2026-01-01'")
+            store._conn.execute("INSERT INTO visit_networks VALUES ('2026-01-01', 'Big', 'other', 'chrome', 10)")
+        assert [n["network"] for n in store.visit_network_stats("2026-01-01")["networks"]] == ["Big", None]
+        store.count_visit_network("New", "other", "chrome")
+        assert sorted(r[0] for r in store._conn.execute("SELECT network FROM visit_networks")) == ["", "Big", "New"]
+        store.close()
+    finally:
+        ip_networks.path().unlink(missing_ok=True)

@@ -14,7 +14,8 @@ What is listed, and what is not:
   item page is switched on (flag ``punkt-seite``; the caller decides).
 - **Topics** — entities with at least one decision, never of kind
   ``person``: the sitemap is not the place to decide about pages that carry
-  names of people.
+  names of people. People have their own list, next to the rest of what we
+  know about them: ``store_personen.sitemap_people``.
 
 ``lastmod`` is a date (``YYYY-MM-DD``), shared by every page of a session:
 the newer of the protocol extraction and the latest agenda snapshot, else

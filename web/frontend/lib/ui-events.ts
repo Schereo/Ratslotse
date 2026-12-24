@@ -21,7 +21,18 @@ export type UiEvent = "palette_desktop" | "palette_mobile"
   | "setup_mail_shown" | "setup_mail_yes" | "setup_mail_no"
   | "mail_ask_shown" | "mail_ask_yes" | "mail_ask_no"
   | "search_question_shown" | "search_question_taken"
-  | "agenda_changes_shown" | "agenda_change_jump" | "agenda_change_attachment";
+  | "agenda_changes_shown" | "agenda_change_jump" | "agenda_change_attachment"
+  | "item_path_shown" | "item_path_opened"
+  | "topic_upcoming_shown" | "topic_upcoming_opened"
+  | "topic_question_shown" | "topic_question_taken"
+  | "answer_more_shown"
+  | "answer_more_timeline" | "answer_more_parties" | "answer_more_chart"
+  | "answer_more_money" | "answer_more_outlook" | "answer_more_map"
+  | "answer_more_speeches" | "answer_more_attachments" | "answer_more_press"
+  | "faction_opened" | "programme_dispute_opened"
+  | "trend_topic_opened" | "trend_word_counted" | "trend_decision_opened"
+  | "trend_example_opened"
+  | "roster_regrouped" | "roster_topic_chosen" | "roster_person_opened";
 
 export function reportUiEvent(kind: UiEvent): void {
   sendAndForget(apiUrl("/activity/event"), {

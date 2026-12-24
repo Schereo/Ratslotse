@@ -337,7 +337,7 @@ neuer Wert sofort in die 50/50-Gewichtung eingeht
 ### Schrittfolge des Wochenlaufs
 
 `weekly_enrich.py` startet seine Schritte als Unterprozesse. Maßgeblich ist die
-`STEPS`-Liste im Skript. Sie hat 24 Einträge, in dieser Reihenfolge:
+`STEPS`-Liste im Skript. Sie hat 25 Einträge, in dieser Reihenfolge:
 
 1. **Regex-Ernte** — `ernte_backfill.py`, ohne Modell und ohne Netz. Sie steht vorn, weil jede Verbesserung an den Mustern in `council/ernte.py` erst durch diesen Schritt auf die schon gespeicherten Vorlagen wirkt.
 2. **Sitzungs-Nachlauf** — `nachlauf_sitzungen.py --monate 24`, holt Sitzungen nach, die der tägliche Kalenderlauf verpasst hat (sein Rückblick reicht drei Monate).
@@ -349,20 +349,21 @@ neuer Wert sofort in die 50/50-Gewichtung eingeht
 8. **Embeddings und Ähnliche** — `embed_decisions.py`, berechnet „Ähnliche Beschlüsse“ neu ([ADR 0003](/docs/adr/0003-fastembed-statt-torch/)).
 9. **Anlagen-Texte** — `backfill_anlagen_texte.py --limit 300`, lädt Volltexte neuer Anlagen nach (ohne Modell).
 10. **Anlagen-Embeddings** — `embed_anlagen.py`, schreibt ihre Vektoren für die ausführliche Recherche.
-11. **Verwandte Themen** — `build_entity_relations.py`, berechnet „Hängt zusammen mit …“ je Thema (ohne Modell). Braucht die Schritte 3 und 8.
-12. **Themen ↔ Beschlüsse** — `match_topics_decisions.py`, gleicht die Themen der Nutzer*innen semantisch mit Beschlüssen ab.
-13. **Themenfeld-Rückblicke** — `generate_field_recaps.py`, erneuert nur veraltete Felder.
-14. **Einfach erklärt** — `generate_simple_summaries.py`, 500er-Tranche, neueste zuerst.
-15. **Personen-Stammdaten** — `backfill_stammdaten.py`, Mandatsträger und Mitgliedschaften aus dem Ratsinformationssystem (ohne Modell).
-16. **Tragweite** — `rate_impact.py --limit 500`, bewusst vor dem Wichtigkeits-Score.
-17. **Wichtigkeits-Score** — `score_importance.py`, Heuristik über den Gesamtbestand.
-18. **Bebauungsplan-Flächen** — `fetch_bplan_outlines.py`, ein Abruf beim Geoportal der Stadt (über den [Heim-Proxy](#heim-proxy-gegen-adress-sperren)).
-19. **Mein Viertel** — `build_district_projects.py`, Richter-Urteil je neuem verorteten Beschluss und Bündelung zu Vorhaben ([Mein Viertel](/docs/mein-viertel/#das-register-der-vorhaben)).
-20. **Quizfragen** — `generate_quiz.py`, füllt nur Gebiete unter der Ziel-Fragenzahl auf.
-21. **Quiz aus Daten** — `build_quiz_formats.py`, Fragen aus Anträgen und Haushaltsprodukten (ohne Modell).
-22. **Interessantheit** — `rate_interest.py --limit 500`, neueste zuerst.
-23. **Fundstücke** — `generate_fundstuecke.py --days 21`, legt fehlende Kalendertage 21 Tage im Voraus an.
-24. **Argumente** — `punkt_argumente.py --schreiben --max-usd 1`, Dafür und Dagegen je Vorgang aus den Wortbeiträgen; nur Vorgänge der letzten zwölf Monate mit neuen Beiträgen, höchstens 1 $ je Lauf.
+11. **Anlagen-Stellen** — `attachment_passages.py --nachziehen`, ergänzt den [Stellen-Index der Anlagen](/docs/frag-den-rat/#stellen-in-anlagen) um neue und geänderte Anlagen (ohne Modell). Tut nichts, wo der Index nicht gebaut ist.
+12. **Verwandte Themen** — `build_entity_relations.py`, berechnet „Hängt zusammen mit …“ je Thema (ohne Modell). Braucht die Schritte 3 und 8.
+13. **Themen ↔ Beschlüsse** — `match_topics_decisions.py`, gleicht die Themen der Nutzer*innen semantisch mit Beschlüssen ab.
+14. **Themenfeld-Rückblicke** — `generate_field_recaps.py`, erneuert nur veraltete Felder.
+15. **Einfach erklärt** — `generate_simple_summaries.py`, 500er-Tranche, neueste zuerst.
+16. **Personen-Stammdaten** — `backfill_stammdaten.py`, Mandatsträger und Mitgliedschaften aus dem Ratsinformationssystem (ohne Modell).
+17. **Tragweite** — `rate_impact.py --limit 500`, bewusst vor dem Wichtigkeits-Score.
+18. **Wichtigkeits-Score** — `score_importance.py`, Heuristik über den Gesamtbestand.
+19. **Bebauungsplan-Flächen** — `fetch_bplan_outlines.py`, ein Abruf beim Geoportal der Stadt (über den [Heim-Proxy](#heim-proxy-gegen-adress-sperren)).
+20. **Mein Viertel** — `build_district_projects.py`, Richter-Urteil je neuem verorteten Beschluss und Bündelung zu Vorhaben ([Mein Viertel](/docs/mein-viertel/#das-register-der-vorhaben)).
+21. **Quizfragen** — `generate_quiz.py`, füllt nur Gebiete unter der Ziel-Fragenzahl auf.
+22. **Quiz aus Daten** — `build_quiz_formats.py`, Fragen aus Anträgen und Haushaltsprodukten (ohne Modell).
+23. **Interessantheit** — `rate_interest.py --limit 500`, neueste zuerst.
+24. **Fundstücke** — `generate_fundstuecke.py --days 21`, legt fehlende Kalendertage 21 Tage im Voraus an.
+25. **Argumente** — `punkt_argumente.py --schreiben --max-usd 1`, Dafür und Dagegen je Vorgang aus den Wortbeiträgen; nur Vorgänge der letzten zwölf Monate mit neuen Beiträgen, höchstens 1 $ je Lauf.
 
 Jeder Schritt läuft **fehlertolerant**: Ein Fehlschlag wird protokolliert und
 gemerkt, stoppt aber die übrigen Schritte nicht. Am Ende gibt der Lauf eine
@@ -807,6 +808,43 @@ Die Datenbankdateien selbst werden vom Deploy **nicht** angefasst: `data/` steht
 in der `--exclude`-Liste des rsync, genau wie `.env` und `.venv/`. Ein Deploy
 kann den Datenbestand also nicht überschreiben.
 
+**Wiederherstellen, geprobt am 24.12.2026.** Aus dem Off-Site-Repository kamen
+die drei Datenbanken (4,2 GB) in einer Minute zurück; die Integritätsprüfung war
+in Ordnung, keine Tabelle fehlte, `env.backup` führte dieselben Variablen und
+`crontab.backup` denselben Inhalt wie der laufende Server, und die Anwendung
+bestand auf den zurückgeholten Dateien alle 52 Rauchproben. Der Weg, erst zur Probe in einen eigenen Ordner:
+
+```bash
+cd ~/app && umask 077
+export RESTIC_REPOSITORY=…            # BACKUP_RESTIC_REPO aus der .env
+export RESTIC_PASSWORD_FILE=…         # nach einem Serververlust: Passwort aus 1Password
+restic snapshots --compact            # liegt in ~/.local/bin; zeigt, welche Stände es gibt
+restic restore latest --target ~/restore-probe \
+  --include /home/<user>/app/data/backups/aktuell
+```
+
+Danach je Datei `PRAGMA quick_check` und die Zeilenzahlen gegen den laufenden
+Bestand halten, dann ein zweites Backend auf den Kopien starten:
+
+```bash
+D=~/restore-probe/home/<user>/app/data/backups/aktuell
+cd ~/app/web/backend
+RATSLOTSE_DB=$D/ratslotse.sqlite COUNCIL_DB=$D/council.sqlite CITIES_DB=$D/cities.sqlite \
+VECTOR_MMAP_DIR=~/restore-probe/mmap RESEND_API_KEY= APNS_KEY_P8= OPENROUTER_API_KEY= \
+  ~/app/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8097
+python ~/app/scripts/rauchprobe.py --basis http://127.0.0.1:8097
+```
+
+- **`VECTOR_MMAP_DIR` immer umlenken.** Der Ordner gehört dem laufenden Dienst;
+  beim Aufwärmen schriebe die Probe dort Vektoren des alten Stands hinein.
+- **Mail-, Push- und Modell-Schlüssel leeren**, sonst verschickt die Probe an
+  echte Konten oder kostet Geld.
+- **Für den Ernstfall** (dieser Teil ist nicht geprobt) kommen dieselben Dateien nach `data/`, dazu
+  `env.backup` als `.env` (Rechte `0600`) und `crontab.backup` per `crontab`.
+  Vorher die Dienste stoppen und die Reste `-wal` und `-shm` der alten
+  Datenbank entfernen: SQLite spielte sie sonst in die neue ein.
+- Den Ordner danach löschen. Er enthält echte Konten.
+
 **Was noch mitgesichert wird:** Nicht alles unter `data/` steht in einer
 Datenbank. `dateien_spiegeln()` legt Ordner per `rsync` in `data/backups/` und
 damit in den Off-Site-Spiegel, `einzeldateien_sichern()` dazu einzelne Dateien
@@ -978,7 +1016,8 @@ Alle Variablen sind optional. Ohne Angabe gilt der Standardwert aus dem Code.
 | `COUNCIL_TOPIC_MODEL` | Themen-Klassifikation | `deepseek/deepseek-v4-pro` |
 | `COUNCIL_GOAL_MODEL` | Bewertung gegen die Stadtziele | `deepseek/deepseek-v4-pro` |
 | `COUNCIL_ENTITY_MODEL` | Entitäten-NER und -Beschreibungen | `deepseek/deepseek-v4-pro` |
-| `COUNCIL_SIMPLE_MODEL` | „Einfach erklärt"-Kurzfassungen | `deepseek/deepseek-v4-pro` |
+| `COUNCIL_SIMPLE_MODEL` | „Einfach erklärt"-Kurzfassungen aus dem Beschlusstext | `deepseek/deepseek-v4-pro` |
+| `COUNCIL_SIMPLE_TEMPLATE_MODEL` | „Einfach erklärt"-Kurzfassungen aus der Vorlage, samt Gegenprüfung | `openai/gpt-6-luna` |
 | `COUNCIL_INTEREST_MODEL` | Gesprächswert-Score | `deepseek/deepseek-v4-pro` |
 | `COUNCIL_IMPACT_MODEL` | Tragweite-Score | `openai/gpt-6-luna` (Flex-Tarif) |
 | `COUNCIL_FUNDSTUECK_MODEL` | Story zum „Fundstück des Tages" | `deepseek/deepseek-v4-pro` |
@@ -1000,7 +1039,8 @@ Alle Variablen sind optional. Ohne Angabe gilt der Standardwert aus dem Code.
 | `COUNCIL_COMMITTEE_MODEL` | Ausschuss-Zusammenfassungen und Kurzfassungen je Tagesordnungspunkt (`council/committee_summary.py`) | `openai/gpt-6-luna` |
 | `COUNCIL_SESSION_SUMMARY_MODEL` | Lottis Satz zur Sitzung (`council/session_summary.py`) | `openai/gpt-6-luna` |
 | `COUNCIL_SESSION_HIGHLIGHT_MODEL` | Bericht vom Abend einer Ratssitzung, aus dem Live-Transkript: Entwurf je Tagesordnungspunkt und Auswahl der Kurzfassung (`council/session_highlight.py`) | `openai/gpt-6-sol` |
-| `COUNCIL_SESSION_HIGHLIGHT_CHECK_MODEL` | Bericht vom Abend: Faktencheck und Gegenprobe | `openai/gpt-6-sol` |
+| `COUNCIL_SESSION_HIGHLIGHT_CHECK_MODEL` | Bericht vom Abend: Faktencheck und Gegenprobe, auch der Fassung für Instagram | `openai/gpt-6-sol` |
+| `COUNCIL_SESSION_INSTAGRAM_MODEL` | Bericht vom Abend in der Fassung für Instagram (`council/session_instagram.py`) | `openai/gpt-6-sol` |
 | `COUNCIL_LOCATION_MODEL` | Ortsbezüge aus Beschlüssen (`council/locations.py`) | `google/gemini-3.1-flash-lite` |
 | `COUNCIL_WORTBEITRAG_MODEL` | Wortbeiträge aus den Protokollen (`council/wortbeitraege.py`) | `openai/gpt-6-luna` |
 | `COUNCIL_KRITIKER_MODEL` | Prüft jeden Kartentext, bevor er gespeichert wird (`council/kritiker.py`) | `openai/gpt-6-luna` |
@@ -1023,6 +1063,12 @@ Alle Variablen sind optional. Ohne Angabe gilt der Standardwert aus dem Code.
 | `COUNCIL_VIDEO_MODEL` | Abstimmungsergebnisse aus Sitzungs-Transkripten (`council/videos.py`) | `openai/gpt-5.6-luna` |
 | `COUNCIL_STT_MODEL` | Transkription der Audio-Stücke, wenn kein Streaming-Schlüssel gesetzt ist (`council/livestream.py`) | `google/gemini-3.1-flash-lite` |
 | `COUNCIL_LIVE_TRACKER_MODEL` | Live-Verfolgung: welcher Punkt läuft, wer spricht (`council/livetracker.py`) | `google/gemini-3.5-flash-lite` |
+| `COUNCIL_CLAIM_GATE_MODEL` | Live-Faktencheck: schnelle Vorprüfung vor der Erkennung über die Decisions-API (`council/claim_check.py`) | `typesafe/jev-1.16` |
+| `COUNCIL_CLAIM_DETECT_MODEL` | Live-Faktencheck: Behauptungen im Transkript-Fenster erkennen (`council/claim_check.py`) | wie `COUNCIL_LIVE_TRACKER_MODEL` |
+| `COUNCIL_CLAIM_CHECK_MODEL` | Live-Faktencheck: Behauptungen gegen die Punkt-Unterlagen prüfen (`council/claim_check.py`) | `openai/gpt-6-luna` |
+| `COUNCIL_CLAIM_CHECK_EFFORT` | Live-Faktencheck: Denkaufwand der Prüfung (`none`, `low`, `default`, …) | `low` |
+| `COUNCIL_CLAIM_CONFIRM_MODEL` | Live-Faktencheck: Zweitprüfung bei Abweichungen (`council/claim_check.py`) | `anthropic/claude-haiku-5.5` |
+| `COUNCIL_CLAIM_CONFIRM_EFFORT` | Live-Faktencheck: Denkaufwand der Zweitprüfung (`none`, `low`, `default`, …) | `low` |
 | `COUNCIL_OCR_MODEL` | Gescannte Anlagen lesen, Seite als Bild (`council/ocr.py`) | `google/gemini-3.1-flash-lite` |
 | `COUNCIL_OCR_MODEL_ZWEIT` | Zweitleser für dieselbe Seite; Uneinigkeit ist ein Prüffall, kein Mittelwert | `anthropic/claude-sonnet-4.6` |
 | `COUNCIL_QUIZ_MOTION_MODEL` | Quizfragen aus Anträgen (`council/quiz_formats.py`) | `openai/gpt-4o-mini` |
@@ -1045,6 +1091,7 @@ gesetzt; wer sie ändert, misst gegen das Gold-Set
 | `COUNCIL_WB_FRAKTION_POOL` | Kandidaten-Wortbeiträge für den Baustein „Das sagen die Parteien“ | `600` |
 | `COUNCIL_WB_FRAKTION_LABELS` | Deckel auf die Zahl der Fraktions-Töpfe darin; mehr kostet Wartezeit | `20` |
 | `COUNCIL_QA_PLAN_HASH_SALT` | Salz für den Hash, unter dem der Rechercheplan einer Frage protokolliert wird, damit das Log keine Frage im Klartext trägt | leer |
+| `COUNCIL_QA_CACHE` | So viele Frage-Analysen und Suchbegriffe merkt sich „Frag den Rat“ je Prozess, damit wortgleiche Fragen (Beispielfragen, Folgefragen-Chips) keinen zweiten Modellaufruf kosten. `0` schaltet das ab; der Messstand (`scripts/messstand.py`) tut das, damit jeder Lauf seine eigene Analyse rechnet | `256` |
 
 ### Vorlagen aufbereiten: Kostengrenzen
 
@@ -1067,6 +1114,7 @@ gesetzt; wer sie ändert, misst gegen das Gold-Set
 | `GLADIA_API_KEY` | Schlüssel für die Streaming-Transkription (`council/stream_stt.py`); leer heißt Audio-Stücke | leer |
 | `GLADIA_REGION` | Region des Transkriptionsdienstes | `eu-west` |
 | `COUNCIL_LIVE_WINDOW_SECONDS` | Takt der Live-Verfolgung beim Streaming | `15` |
+| `COUNCIL_CLAIM_MAX_USD` | Kostengrenze des Live-Faktenchecks in USD je Sitzung (`council/live_claims.py`) | `3` |
 | `COUNCIL_STT_BEHALTEN` | So viele Audio-Stücke je Sitzung bleiben als Referenz für die Transkriptions-Eval erhalten; `0` schaltet das ab | `20` |
 | `RATSLOTSE_STT_AUDIO` | Ablageordner dieser Stücke | unter `data/` |
 
@@ -1100,6 +1148,8 @@ gesetzt; wer sie ändert, misst gegen das Gold-Set
 | `RATSLOTSE_NEXT_DIR` | Blau/Grün: Build-Verzeichnis, aus dem `next start` einer Farbe ausliefert (`.next-blau`/`.next-gruen`). Setzt `/etc/ratslotse/<farbe>.env` (`deploy/blaugruen/`) | nein | `.next` |
 | `NEXT_SKIP_TYPECHECK` | `1`: überspringt die Typprüfung im `next build` (für E2E- und Dev-Builds, da `frontend.yml` parallel `tsc --noEmit` fährt; Prod setzt den Schalter nie) | nein | nicht gesetzt |
 | `RATSLOTSE_ANDERE_API` | Blau/Grün: Adresse der API der anderen Farbe. Antwortet sie beim Start, lässt die API laufende Recherchen in Ruhe (sie gehören der anderen). Setzt `/etc/ratslotse/<farbe>.env` | nein | nicht gesetzt |
+| `RATSLOTSE_KOMPRESSION` | Blau/Grün: `nginx` schaltet die gzip-Kompression von `next start` ab; nginx packt dann mit Brotli oder gzip (`deploy/blaugruen/kompression.conf`). Setzt `/etc/ratslotse/<farbe>.env` | nein | nicht gesetzt (Next komprimiert) |
+| `RATSLOTSE_STATISCH` | Blau/Grün: Ordner, aus dem nginx `/_next/static/` ausliefert; `scripts/blaugruen.py` legt die Dateien jedes Builds dort ab | nein | `/srv/ratslotse/statisch` |
 | `NEXT_PUBLIC_CARTO_API_KEY` | Schlüssel der Kartenkacheln, zur **Bauzeit** des Frontends einkompiliert (`lib/basemap.ts`); ohne ihn tragen die Kacheln ein Wasserzeichen | nein | nicht gesetzt |
 | `GEO_BUNDLE_VERSION` / `LOTTI_BUNDLE_VERSION` | Versionsmarken, die der Frontend-Build an die Adressen der Geodaten und der Lotti-Grafiken hängt, damit der Browser sie lange halten darf (`lib/asset-paths.ts`) | nein | nicht gesetzt |
 

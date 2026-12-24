@@ -147,6 +147,34 @@ Der Ablauf steht in **[`SCHLEIFE.md`](SCHLEIFE.md)**. Die Bausteine:
 - `eval/schleife.py start|darf|runde|stand` — Budget und Protokoll einer
   Schleife (`eval/schleifen/<name>.json`).
 
+- `eval/build_gold_breit.py ziehen|entwerfen|zeigen|schreiben [--art …]` —
+  der breite Satz (`eval/cases_gold_breit.json`, 265 Fälle, 73 im Holdout):
+  Fragen und Fakten aus den Beschlüssen eines Vorgangs entworfen, jedes Zitat
+  und jede Zahl maschinell gegen die Quelle geprüft, von einem zweiten Modell
+  bestätigt. Die Fragen sind in der Sprache echter Nutzerfragen gestellt; 152
+  schwere Fälle (`--art antrag|stand|sitzung|vergleich|folge|irrtum`) fragen
+  nach einem Verlauf, einer ganzen Sitzung, einem Vergleich über Jahre, im
+  Gespräch nach oder gehen von einer falschen Annahme aus. Messen mit `--satz breit` oder `--satz alle`; die 36
+  handgebauten Fälle bleiben der Kern (`--satz kern`, Vorgabe).
+- `eval/cases_gold_nutzer.json` — der Nutzersatz (128 Fälle, 43 im Holdout): Leserfragen, von
+  der Frage her gebaut statt rückwärts aus einem Beschluss, in der Mischung echter Nutzung
+  (Stand, Geld, Folgefragen, Widerspruch im Gespräch, Dokument finden, Behauptung prüfen,
+  Listen, Fehlanzeigen, getippte Schreibweisen). 88 von Hand recherchiert, 40 von
+  Modell-Arbeitern entworfen und von einem zweiten unabhängig gegengeprüft; jedes Zitat gegen
+  die Quelle geprüft, der Holdout unabhängig gegengelesen. Messen mit `--satz nutzer`; der
+  Satz steckt nicht in `--satz alle`. Mehr: `docs/gold-messbuch.md`, „Der Nutzersatz“.
+- `eval/anlagen_stellen.py bau|miss|miss-alle|zeig` — findet die Suche in einem Gutachten die
+  Stelle mit der Antwort? 51 Fragen (`eval/cases_anlagen_stellen.json`): 20 zu den
+  Stadion-Anlagen, 31 aus 22 weiteren Vorgängen (Gutachten, Berichte, Satzungen, Tabellen, eine
+  Abwägung; Feld `art`). `miss` vergleicht auf den Stadion-Anlagen mit dem Probe-Index,
+  `miss-alle` auf dem ganzen Bestand mit dem Stellen-Index (`council/attachment_passages.py`,
+  gebaut von `scripts/attachment_passages.py`). `miss-alle` sucht mit den Begriffen der
+  Gründlichen Recherche (`qa.deep_zerlege`, ein Aufruf je Frage, zwischengespeichert in
+  `data/eval_gold/anlagen_stellen_begriffe.json`). Mehr: `docs/gold-messbuch.md`,
+  „Stellen in Anlagen finden“.
+- `eval/cases_anlagen_frisch.json` — 28 Anlagen-Fragen aus zufällig gezogenen Dokumenten, nie zum
+  Einstellen benutzen (`miss-alle --frisch`, `scripts/eval_anlagen_antworten.py --satz frisch`).
+  Dasselbe Skript mit `--satz nutzer` ist die Gegenprobe an den Leserfragen.
 - `scripts/messstand.py ask --label … --richter abo` — der Faktenrichter über
   die Antigravity-CLI auf dem Abo statt je Aufruf über die API
   (`scripts/abo_richter.py`; geeicht am 19.12.2026: Claude Opus 5.5 urteilt

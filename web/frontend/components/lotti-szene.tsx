@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { baueKueken, baueLotti } from "@/lib/lotti/modell";
 import { kuekenAnziehen, lichtStimmung, lottiAnziehen, wetterBauen } from "@/lib/lotti/jahreszeit";
+import { bodenSchatten, studioUmgebung, veredeln } from "@/lib/lotti/oberflaeche";
 import { getMascotTheme } from "@/lib/mascot-theme";
 
 /* Lotti live: die Lotsenmöwe und drei Küken, gerechnet statt gezeichnet.
@@ -137,8 +138,8 @@ export default function LottiSzene({ className, onFehler }: {
     renderer.setClearAlpha(0);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    renderer.toneMapping = THREE.NeutralToneMapping;   // wie die Bilder aus Blender
+    renderer.toneMappingExposure = 1.0;
 
     /* Jahreszeit einmal beim Aufbau bestimmen — dieselbe Logik wie beim
        gezeichneten Fallback (mascot-theme). Kein Hydration-Thema: Diese
@@ -149,37 +150,36 @@ export default function LottiSzene({ className, onFehler }: {
        dieser Grenzfall wert ist. */
     const jahreszeit = getMascotTheme();
 
-    /* Die vier Lichter behalten Ort und Stärke; nur die FARBEN wandern mit
-       der Jahreszeit (kühles Winterlicht, goldener Herbst — s. jahreszeit.ts). */
+    /* Das meiste Licht kommt aus der Umgebung (große weiche Flächen, s.
+       lib/lotti/oberflaeche.ts); die Lampe darüber gibt nur die Richtung und
+       die Schatten der Figuren aufeinander. Die FARBEN wandern mit der
+       Jahreszeit (kühles Winterlicht, goldener Herbst — s. jahreszeit.ts). */
     const licht = lichtStimmung(jahreszeit.season);
     const scene = new THREE.Scene();
-    scene.add(new THREE.HemisphereLight(licht.hemiHimmel, licht.hemiBoden, 1.9));
-    const key = new THREE.DirectionalLight(licht.key, 2.5);
-    key.position.set(0.40, 0.70, 0.55);
+    const umgebung = studioUmgebung(THREE, renderer, licht);
+    scene.environment = umgebung;
+    const key = new THREE.DirectionalLight(licht.key, 0.9);
+    key.position.set(-0.42, 0.95, 0.62);
     key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.mapSize.set(2048, 2048);
     key.shadow.camera.near = 0.05; key.shadow.camera.far = 3;
     key.shadow.camera.left = -0.42; key.shadow.camera.right = 0.42;
     key.shadow.camera.top = 0.40; key.shadow.camera.bottom = -0.40;
     key.shadow.bias = -0.0009;
+    key.shadow.normalBias = 0.002;
+    key.shadow.radius = 9;
     scene.add(key);
-    const fill = new THREE.DirectionalLight(licht.fill, 1.0);
-    fill.position.set(-0.60, 0.28, 0.42);
-    scene.add(fill);
-    const rim = new THREE.DirectionalLight(licht.rim, 1.5);
-    rim.position.set(-0.30, 0.42, -0.62);
-    scene.add(rim);
-
-    const boden = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.ShadowMaterial({ opacity: 0.26 }));
-    boden.rotation.x = -Math.PI / 2;
-    boden.receiveShadow = true;
-    scene.add(boden);
 
     /* ── Figuren ── */
-    const lotti = baueLotti(THREE);
+    const lotti = baueLotti(THREE, { fein: true });
     lotti.position.set(-0.030, 0, 0);
     lottiAnziehen(THREE, lotti, jahreszeit);
+    veredeln(THREE, lotti);
     scene.add(lotti);
+    const schatten = bodenSchatten(THREE);
+    schatten.position.set(lotti.position.x, 0.0004, 0.006);
+    schatten.scale.set(0.27, 0.215, 1);
+    scene.add(schatten);
 
     /* Seit dem Studio-Stand vom 28.08. sind die Gelenke echte Knochen
        (THREE.Bone) mit unveränderten Namen; Rumpf und Flügel sind gehäutet
@@ -212,19 +212,24 @@ export default function LottiSzene({ className, onFehler }: {
     const AUGE0 = augen.map((a) => a.position.clone());
 
     type Kueken = typeof KUEKEN[number] & {
-      obj: THREE.Group; gier: number; basis: number;
+      obj: THREE.Group; schatten: ReturnType<typeof bodenSchatten>; gier: number; basis: number;
       fl: (THREE.Object3D | null)[]; augen: THREE.Object3D[]; augen0: THREE.Vector3[]; flatterBis: number;
     };
     const kuekenGruppe = new THREE.Group();
     const kueken: Kueken[] = KUEKEN.map((k) => {
       const g = baueKueken(THREE, { ton: k.ton });
       kuekenAnziehen(THREE, g, jahreszeit);
+      veredeln(THREE, g);
       g.position.set(k.x, 0, k.z);
       g.scale.setScalar(k.s);
       const augenG = ["links", "rechts"].map((s) => g.getObjectByName("kueken-auge-gelenk-" + s)!);
       kuekenGruppe.add(g);
+      const fleck = bodenSchatten(THREE);
+      fleck.position.set(k.x, 0.0006, k.z + 0.004);
+      fleck.scale.set(0.108 * k.s, 0.092 * k.s, 1);
+      scene.add(fleck);
       return {
-        ...k, obj: g, gier: k.dreh, basis: k.dreh,
+        ...k, obj: g, schatten: fleck, gier: k.dreh, basis: k.dreh,
         fl: ["links", "rechts"].map((s) => g.getObjectByName("kueken-schulter-" + s) ?? null),
         augen: augenG, augen0: augenG.map((a) => a.position.clone()), flatterBis: -1,
       };
@@ -450,10 +455,12 @@ export default function LottiSzene({ className, onFehler }: {
           k.obj.position.y = Math.pow(h, 1.35) * 0.021;
           k.obj.scale.set(k.s * (1 - h * 0.07), k.s * (1 + h * 0.12), k.s * (1 - h * 0.07));
           k.obj.rotation.z = Math.sin(u * Math.PI * 2) * 0.07;
+          k.schatten.material.opacity = 1 - h * 0.35;    // in der Luft blasser
           k.fl.forEach((f, j) => { if (f) f.rotation.z = (j ? 1 : -1) * h * 0.75; });
         } else {
           const nach = Math.max(0, 1 - (u - 1) * 7);   // kurzes Nachfedern beim Landen
           k.obj.position.y = 0;
+          k.schatten.material.opacity = 1;
           k.obj.scale.set(k.s * (1 + nach * 0.05), k.s * (1 - nach * 0.09), k.s * (1 + nach * 0.05));
           k.obj.rotation.z = 0;
           const flattern = uhr < k.flatterBis;
@@ -546,6 +553,8 @@ export default function LottiSzene({ className, onFehler }: {
         if ((o as THREE.SkinnedMesh).isSkinnedMesh) (o as THREE.SkinnedMesh).skeleton.dispose();
       });
       seitenTexturen.forEach((t) => t.dispose());
+      [schatten, ...kueken.map((k) => k.schatten)].forEach((f) => f.material.map?.dispose());
+      umgebung.dispose();
       renderer.dispose();
     };
   }, []);

@@ -20,9 +20,9 @@ from __future__ import annotations
 import base64
 import binascii
 import re
-from typing import Literal
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from pydantic import BaseModel, Field
 
 from council.store import CouncilStore
@@ -53,7 +53,8 @@ MAX_PASSKEYS = 10
 TargetKind = Literal["agenda_item", "decision"]
 NoteKind = Literal["note", "transcript"]
 #: ``ksinr|Nummer`` („4654|Ö 11.1") bzw. die Beschluss-Kennung.
-_KEY_RE = {"agenda_item": re.compile(r"^\d{1,9}\|[ÖN]? ?\d{1,3}(?:\.\d{1,3}){0,3}$"),
+#: „DZT 1" sind die Dezernats-Punkte mancher Fachausschüsse.
+_KEY_RE = {"agenda_item": re.compile(r"^\d{1,9}\|(?:DZT |[ÖN]? ?)\d{1,3}(?:\.\d{1,3}){0,3}$"),
            "decision": re.compile(r"^\d{1,9}$")}
 
 
@@ -235,7 +236,8 @@ def delete_passkey(passkey_id: int, request: Request, user: dict = Depends(requi
 @router.delete("/keys")
 def delete_keys(request: Request, user: dict = Depends(require_active),
                 store: Store = Depends(get_store)) -> NotesDeleted:
-    """Neu anfangen: Schlüssel und alle Notizen weg."""
+    """Neu anfangen: Schlüssel und alle Notizen weg, aus gemeinsamen hinaus
+    (eine offene Live-Verbindung schließt deren Wächter)."""
     _an()
     notes_write_limiter.check(request, subject=user["id"])
     return {"deleted": store.delete_all_notes(user["id"])}
@@ -283,11 +285,25 @@ def put_note(target_kind: TargetKind, target_key: str, kind: NoteKind, body: Not
 
 
 @router.delete("/{target_kind}/{target_key}/{kind}", status_code=status.HTTP_204_NO_CONTENT,
-               response_class=Response, responses={204: {"description": "Gelöscht"}})
+               response_class=Response, responses={204: {"description": "Gelöscht"},
+                                                   409: {"description": "Version veraltet"}})
 def delete_note(target_kind: TargetKind, target_key: str, kind: NoteKind, request: Request,
+                version: Annotated[int | None, Query(ge=0)] = None,
+                key_version: Annotated[int | None, Query(ge=1)] = None,
                 user: dict = Depends(require_active), store: Store = Depends(get_store)) -> Response:
+    """``version``: die Fassung, die gelöscht werden soll — wie beim Schreiben
+    409, wenn inzwischen eine neuere da ist. ``key_version``: der Schlüssel
+    des Felds; ein älterer konnte die Notiz nicht lesen und löscht sie nicht.
+    Ohne beide (App bis 12/2026) löscht es, was da ist."""
     _an()
     notes_write_limiter.check(request, subject=user["id"])
     _ziel(target_kind, target_key)
-    store.delete_note(user["id"], target_kind, target_key, kind)
+    keys = store.get_note_keys(user["id"]) if key_version is not None else None
+    if keys and keys["key_version"] != key_version:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Die Schlüssel haben sich geändert — bitte neu laden.")
+    ok, row = store.delete_note(user["id"], target_kind, target_key, kind, base_version=version)
+    if not ok:
+        raise HTTPException(status.HTTP_409_CONFLICT,
+                            detail={"message": "Die Notiz wurde inzwischen woanders geändert.",
+                                    "current": _note(row) if row else None})
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -293,19 +293,12 @@ def test_kein_hijacking_bei_generischen_ratsfragen(tmp_path):
         matters.build(store)
 
         # Ein einzelner Stadion-Treffer auf Rang 3 darf eine Baumschutzsatzungs-Frage
-        # weder in material() noch in kern() kapern.
-        assert themenakten.match_dossier(
-            store,
-            "Was wurde beim Bürgerbegehren zur Baumschutzsatzung beschlossen?",
-            [21871, 21872, 21118],
-            for_kern=False,
-        ) is None
-        assert themenakten.match_dossier(
-            store,
-            "Was wurde beim Bürgerbegehren zur Baumschutzsatzung beschlossen?",
-            [21871, 21118],
-            for_kern=True,
-        ) is None
+        # weder in material() noch in kern() kapern. Zuständig ist allein die
+        # eigene Akte der Baumschutzsatzung.
+        frage = "Was wurde beim Bürgerbegehren zur Baumschutzsatzung beschlossen?"
+        for ids, for_kern in (([21871, 21872, 21118], False), ([21871, 21118], True)):
+            treffer = themenakten.match_dossier(store, frage, ids, for_kern=for_kern)
+            assert treffer is None or treffer[0].dossier.key == "baumschutzsatzung"
     finally:
         store.close()
 

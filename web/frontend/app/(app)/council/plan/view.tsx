@@ -54,6 +54,7 @@ function PlanInner() {
   // Im Durchlauf, in dem der Schalter angeht, hat `useFetch` den neuen Pfad
   // noch nicht gesehen und meldet kein Laden — ein `notFound()` dort trifft
   // jede Seite beim ersten Aufruf.
+  if (!key) notFound();
   if (config.isPending || (enabled && (loading || (!data && !error)))) return <DetailSkeleton />;
   if (!enabled) notFound();
   if (!data) {

@@ -150,6 +150,16 @@ The export is gone; these rules stay:
   of a pixel off and broke hydration. If a page changes an address, the list
   goes stale silently: that component then fetches in the browser again and
   is missing for crawlers only — re-record after larger changes.
+  **The answers do not travel in the RSC payload** (19.12.2026): as props
+  they sat in the HTML a second time, as escaped JSON — 61 of 102 KB gzip on
+  the overview. Lighthouse charges the whole document to the first paint;
+  the six heaviest pages stood at FCP 1.4–1.5 s and tipped between 99 and
+  100. Now the server render takes them from a per-request store
+  (`lib/haushalt-saat.ts`), and the browser loads them in one preloaded
+  request from `/haushalt-daten` and waits for it before hydrating
+  (`components/haushalt/saat.tsx`). Measure Lighthouse locally through HTTP/2
+  (as on prod), not against plain `next start`: over HTTP/1.1 every
+  stylesheet costs its own connection, and FCP comes out 0.5 s too slow.
 
 ## Shared notes also run in the app
 

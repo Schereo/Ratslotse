@@ -270,7 +270,7 @@ function TippKarte({ kante, nummer, text, buoy }: { kante: Kante; nummer: string
     merkmale.push(
       <span key="e" className="inline-flex items-center gap-1.5">
         <span aria-hidden className={cn("h-2 w-2 rounded-full", OUTCOME_DOT_CLS[buoy.outcome])} />
-        {OUTCOME_WORD[buoy.outcome]}{buoy.provisional ? " · vorläufig, aus der Übertragung" : ""}
+        {buoy.outcomeWord ?? OUTCOME_WORD[buoy.outcome]}{buoy.provisional ? " · vorläufig, aus der Übertragung" : ""}
       </span>,
     );
   }
@@ -288,8 +288,9 @@ function TippKarte({ kante, nummer, text, buoy }: { kante: Kante; nummer: string
       aria-hidden
       className={cn(
         "pointer-events-none absolute bottom-full z-30 mb-2 w-max max-w-[min(18rem,80vw)] rounded-xl border border-border bg-popover px-3 py-2 text-left shadow-lg",
-        "invisible opacity-0 transition-[opacity,visibility] duration-tipp ease-out-strong",
-        "maus:group-hover/tipp:visible maus:group-hover/tipp:opacity-100 group-has-[:focus-visible]/tipp:visible group-has-[:focus-visible]/tipp:opacity-100",
+        // `hidden`, nicht `invisible` (wie am KI-Stern): Eine unsichtbare Karte
+        // nimmt weiter Platz ein und schob die Seite auf dem Telefon 14 px seitwärts.
+        "hidden maus:group-hover/tipp:block group-has-[:focus-visible]/tipp:block",
         kante === "start" ? "left-0" : kante === "end" ? "right-0" : "left-1/2 -translate-x-1/2",
       )}
     >

@@ -296,6 +296,7 @@ def council(slug_of, history, known: dict[str, str], election: str | None = None
             area_roman=e["area_roman"], area_name=e["area_name"], position=e["position"],
             votes=e["votes"], mandate=e["mandate"], occupation=e["occupation"], born=e["born"],
             has_profile=slug in known, council_status=status, council_terms=terms,
+            council_years=h["years"],
             affiliation=e["affiliation"],
         ))
     return ElectedCouncil(

@@ -18,9 +18,10 @@ import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { Landmark } from "lucide-react";
 
-import { AkteZeitleiste, type AkteZeitleisteDaten } from "@/components/akte-zeitleiste";
+import { AkteZeitleiste, STATIONEN_KURZ, type AkteZeitleisteDaten } from "@/components/akte-zeitleiste";
+import { AnswerBlocks, counted, splitBlocks, StationsHint, UNFOLD_MS, type AnswerBlock, type AnswerBlockKey } from "@/components/answer-blocks";
 import {
-  AlterStand, Baustein, DuenneBeleglage, OUTCOME_BADGE, OUTCOME_LABEL, SteckbriefBaustein,
+  AlterStand, Baustein, bausteinArt, DuenneBeleglage, OUTCOME_BADGE, OUTCOME_LABEL, SteckbriefBaustein,
   type AktenStand, type Steckbrief,
 } from "@/components/antwort-beilagen";
 import { BerichtBausteine } from "@/components/bericht-bausteine";
@@ -38,7 +39,8 @@ import { anlagenBuchstaben } from "@/lib/qa-belege";
 import type { QaSource } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const QaOrteKarte = dynamic(() => import("@/components/qa-orte-karte"), { ssr: false });
+const QaOrteKarte = dynamic(() => import("@/components/qa-orte-karte"),
+  { ssr: false, loading: () => <div className="h-44" aria-hidden /> });
 
 /** `GET /api/council/qa-share/{token}` — older shares lack the newer fields. */
 export type GeteilteAntwortDaten = {
@@ -59,6 +61,8 @@ export type GeteilteAntwortDaten = {
   research?: boolean;
   bausteine?: BerichtBaustein[];
   table_analysis?: unknown[] | null;
+  /** Der Baustein, der offen bleibt (council/answer_blocks.py). */
+  lead_block?: string | null;
 };
 
 const fmtDatum = (d?: string | null) =>
@@ -91,6 +95,84 @@ export function GeteilteAntwort({ share }: { share: GeteilteAntwortDaten }) {
     return pins;
   }, [share.sources, idToNum]);
   const steckbriefe = share.steckbriefe ?? [];
+  const [offen, setOffen] = useState<ReadonlySet<AnswerBlockKey>>(new Set());
+  const klappe = (key: AnswerBlockKey, auf: boolean) => setOffen((alt) => {
+    const neu = new Set(alt);
+    if (auf) neu.add(key); else neu.delete(key);
+    return neu;
+  });
+  const fragetypTurn = { qtype: share.qtype, timeline: share.timeline, sources: share.sources };
+  const fragetyp = bausteinArt(fragetypTurn, share.sources);
+
+  // Dieselben Bausteine in derselben Reihenfolge wie im Gespräch.
+  const alleBausteine: AnswerBlock[] = [];
+  if ((share.sessions ?? []).some((s) => s.n_agenda > 0)) {
+    alleBausteine.push({ key: "agenda", print: true,
+      render: () => <TagesordnungBlock sessions={share.sessions ?? []} /> });
+  }
+  if (share.timeline && share.timeline.stations.length >= 2) {
+    const daten = share.timeline;
+    alleBausteine.push({ key: "timeline", hint: <StationsHint count={daten.count} span={daten.span} />, print: true,
+      render: (lead) => (
+        <AkteZeitleiste daten={daten} idToNum={idToNum} onJump={springe}
+          sichtbar={lead ? STATIONEN_KURZ : undefined} />
+      ) });
+  } else if (fragetyp === "history") {
+    alleBausteine.push({ key: "timeline", print: true,
+      render: () => <Baustein turn={fragetypTurn} idToNum={idToNum} onJump={springe} /> });
+  }
+  if ((share.parties?.length ?? 0) >= 2) {
+    // RG-09: Die verdichteten Fraktions-Positionen gehören zur Antwort.
+    alleBausteine.push({ key: "parties", hint: counted(share.parties?.length ?? 0, "Position", "Positionen"), print: true,
+      render: () => <ParteienListe parties={share.parties ?? []} /> });
+  }
+  if (share.chart && share.chart.series.length >= 2) {
+    const chart = share.chart;
+    alleBausteine.push({ key: "chart", hint: <span className="block truncate">{chart.title}</span>, print: true, render: () => <GrafikKarte chart={chart} /> });
+  }
+  if (fragetyp === "money") {
+    alleBausteine.push({ key: "money", print: true,
+      render: () => <Baustein turn={fragetypTurn} idToNum={idToNum} onJump={springe} /> });
+  }
+  if ((share.planning_procedures?.length ?? 0) > 0) {
+    alleBausteine.push({ key: "outlook", print: true,
+      hint: counted(Math.min(share.planning_procedures?.length ?? 0, 5), "Beratung", "Beratungen"),
+      render: () => <WieEsWeitergeht planning_procedures={share.planning_procedures ?? []} /> });
+  }
+  if (ortsPins.length > 0) {
+    alleBausteine.push({ key: "map", hint: counted(ortsPins.length, "Ort", "Orte"), lazy: true,
+      render: () => (
+        <div data-block-frame className="overflow-hidden rounded-xl border border-border print:hidden">
+          <QaOrteKarte pins={ortsPins} onPin={springe} />
+          <p className="border-t border-border bg-muted/30 px-3 py-1.5 text-[11px] text-muted-foreground">
+            {ortsPins.length === 1 ? "1 Ort" : `${ortsPins.length} Orte`} aus den zitierten Beschlüssen
+          </p>
+        </div>
+      ) });
+  }
+  const { open: offenerBaustein, rest } = splitBlocks(alleBausteine, share.lead_block);
+  // Dieselben Belege-Bausteine wie im Gespräch (Debatten, Anlagen, Presse) —
+  // Externes gestrichelt gerahmt.
+  const belege: AnswerBlock[] = [];
+  if ((share.debates?.length ?? 0) > 0) {
+    belege.push({ key: "speeches", hint: share.debates?.length, print: true,
+      render: () => <DebattenBlock debates={share.debates ?? []} /> });
+  }
+  if ((share.attachments?.length ?? 0) > 0) {
+    belege.push({ key: "attachments", hint: share.attachments?.length, print: true,
+      render: () => <AnlagenBlock attachments={share.attachments ?? []} ankerPrefix="anlage" buchstaben={anlBuchstaben} /> });
+  }
+  if ((share.press_releases?.length ?? 0) > 0) {
+    belege.push({ key: "press", hint: `${share.press_releases?.length} · extern`, print: true,
+      render: () => <PresseBlock press_releases={share.press_releases ?? []} /> });
+  }
+  // Eine Anlagen-Fußnote klappt die Anlagen auf und springt zur Karte.
+  const zurAnlage = (nr: number) => {
+    const faehrt = !offen.has("attachments");
+    if (faehrt) klappe("attachments", true);
+    window.setTimeout(() => document.getElementById(`anlage-${nr}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" }), faehrt ? UNFOLD_MS : 0);
+  };
 
   return (
     <div className="mt-4 flex flex-col gap-3.5">
@@ -99,11 +181,11 @@ export function GeteilteAntwort({ share }: { share: GeteilteAntwortDaten }) {
 
       {bausteine.length > 0 ? (
         <BerichtBausteine bausteine={bausteine} idToNum={idToNum} onJump={springe}
-          anlBuchstaben={anlBuchstaben} />
+          anlBuchstaben={anlBuchstaben} onAnlage={zurAnlage} />
       ) : (
         <div className="whitespace-pre-wrap text-lese text-foreground">
           <AntwortText text={share.answer} idToNum={idToNum} onJump={springe}
-            anlBuchstaben={anlBuchstaben} anlageHref={(nr) => `#anlage-${nr}`}
+            anlBuchstaben={anlBuchstaben} onAnlage={zurAnlage}
             berichtKoepfe={share.research} tabellenHilfen={share.table_analysis} />
         </div>
       )}
@@ -113,24 +195,8 @@ export function GeteilteAntwort({ share }: { share: GeteilteAntwortDaten }) {
         <DuenneBeleglage mitSteckbrief={steckbriefe.length > 0} />
       )}
       {share.key_facts && <KeyFactsCard facts={share.key_facts} idToNum={idToNum} onJump={springe} />}
-      {(share.sessions?.length ?? 0) > 0 && <TagesordnungBlock sessions={share.sessions ?? []} />}
-      {/* RG-09: Die verdichteten Fraktions-Positionen gehören zur Antwort. */}
-      {(share.parties?.length ?? 0) >= 2 && <ParteienListe parties={share.parties ?? []} />}
-      {share.chart && <GrafikKarte chart={share.chart} />}
-      {share.timeline && <AkteZeitleiste daten={share.timeline} idToNum={idToNum} onJump={springe} />}
-      <Baustein turn={{ qtype: share.qtype, timeline: share.timeline, sources: share.sources }}
-        idToNum={idToNum} onJump={springe} />
-      {(share.planning_procedures?.length ?? 0) > 0 && (
-        <WieEsWeitergeht planning_procedures={share.planning_procedures ?? []} />
-      )}
-      {ortsPins.length > 0 && (
-        <div className="overflow-hidden rounded-xl border border-border print:hidden">
-          <QaOrteKarte pins={ortsPins} onPin={springe} />
-          <p className="border-t border-border bg-muted/30 px-3 py-1.5 text-[11px] text-muted-foreground">
-            {ortsPins.length === 1 ? "1 Ort" : `${ortsPins.length} Orte`} aus den zitierten Beschlüssen
-          </p>
-        </div>
-      )}
+      {offenerBaustein?.render(true)}
+      {fragetyp === "party" && <Baustein turn={fragetypTurn} idToNum={idToNum} onJump={springe} />}
 
       {/* Für eine Verfahrensfrage IST die Geschäftsordnung der Beleg — wie im
           Gespräch vor den Beschlüssen, die nur Beispiele sind. */}
@@ -138,13 +204,8 @@ export function GeteilteAntwort({ share }: { share: GeteilteAntwortDaten }) {
         <div className="mt-2.5"><RulesOfProcedureBlock card={share.rules_of_procedure} /></div>
       )}
       <GeteilteQuellen share={share} idToNum={idToNum} />
-      {/* Dieselben Belege-Bausteine wie im Gespräch (Debatten, Anlagen,
-          Presse) — Externes gestrichelt gerahmt. */}
-      {(share.debates?.length ?? 0) > 0 && <DebattenBlock debates={share.debates ?? []} />}
-      {(share.attachments?.length ?? 0) > 0 && (
-        <AnlagenBlock attachments={share.attachments ?? []} ankerPrefix="anlage" buchstaben={anlBuchstaben} />
-      )}
-      {(share.press_releases?.length ?? 0) > 0 && <PresseBlock press_releases={share.press_releases ?? []} />}
+      {/* Alles Weitere wie im Gespräch zum Aufklappen (`answer-blocks.tsx`). */}
+      <AnswerBlocks blocks={[...rest, ...belege]} open={offen} onToggle={klappe} />
     </div>
   );
 }

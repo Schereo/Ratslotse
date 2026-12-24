@@ -22,6 +22,7 @@ from council.store_fundstuecke import FundstueckeMixin
 from council.store_bplan import BplanMixin
 from council.store_haushalt import HaushaltMixin
 from council.store_orte import OrteMixin
+from council.store_outlook import OutlookMixin
 from council.store_personen import PersonenMixin
 from council.store_presse import PresseMixin
 from council.store_plaene import PlaeneMixin
@@ -46,6 +47,7 @@ from council.store_sitemap import SitemapMixin
 from council.store_sitzungen import SitzungenMixin
 from council.store_akten import AktenMixin
 from council.store_themen import ThemenMixin
+from council.store_trends import TrendsMixin
 from council.store_unterlagen import UnterlagenMixin
 from council.store_viertel import ViertelMixin
 from council.store_wortbeitraege import WortbeitraegeMixin
@@ -174,9 +176,9 @@ def _produkt_stufe(begriffe: list[str]) -> str | None:
 # Methode `(woerter, year=None)`, die mit `_conn`, `_trifft` und `_beleg`
 # arbeitet. Der Stern ist Absicht — wer eine Facette baut, fasst diese
 # Datei nicht an.
-class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, OrteMixin, PersonenMixin,
+class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, OrteMixin, OutlookMixin, PersonenMixin,
                    PlaeneMixin, PresseMixin, PruefungMixin, QuizMixin, SchemaMixin, SchulenMixin, SitemapMixin, SitzungenMixin,
-                   RueckmeldungenMixin, ThemenMixin, UnterlagenMixin, ViertelMixin, WortbeitraegeMixin,
+                   RueckmeldungenMixin, ThemenMixin, TrendsMixin, UnterlagenMixin, ViertelMixin, WortbeitraegeMixin,
                    *_geld.MIXINS):
     def __init__(self, path: str | Path, ratslotse_db_path: str | Path | None = None,
                  *, einmal: bool = False):
@@ -218,8 +220,6 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         einmal_einrichten(self._conn, path, _einrichten, einmal=einmal)
         #: Läuft gerade eine geklammerte Transaktion (siehe ``transaktion``)?
         self._sammelt = False
-        #: Zwischenspeicher für ``personen_kanon`` — je Instanz, also je Anfrage.
-        self._kanon: dict[str, str] | None = None
         # Namensvarianten derselben Person (s. _personen_varianten): einmal je
         # Store-Instanz gebaut, also einmal je Web-Anfrage.
         self._varianten_cache: dict[str, str] | None = None
@@ -465,15 +465,16 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
     def _insert_decision(self, ksinr, position, kind, parent_item, item_number, title,
                          official_text, outcome, vote, no_votes, abstentions, factions,
                          template_number, kvonr, raw_result) -> None:
-        from council.votes import normalize_outcome, normalize_vote
+        from council.votes import normalize_outcome, normalize_vote, with_counted_votes
         outcome = normalize_outcome(outcome, raw_result, kind)
+        no_votes, abstentions = with_counted_votes(_int_or_none(no_votes), _int_or_none(abstentions), raw_result)
         cur = self._conn.execute(
             "INSERT INTO council_decisions "
             "(ksinr, position, kind, parent_item, item_number, title, official_text, outcome, "
             " vote, no_votes, abstentions, factions, template_number, kvonr, raw_result) "
             "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (ksinr, position, kind, parent_item, item_number, title, official_text, outcome,
-             normalize_vote(vote, raw_result), _int_or_none(no_votes), _int_or_none(abstentions),
+             normalize_vote(vote, raw_result), no_votes, abstentions,
              json.dumps(factions or [], ensure_ascii=False),
              template_number, _int_or_none(kvonr), raw_result),
         )
@@ -596,6 +597,7 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
                 "WHERE ksinr = ? AND kvonr IS NULL AND template_number IS NOT NULL",
                 (ksinr,),
             )
+        self.refresh_official_text_exact(ksinr)
         self.refresh_abweichung(ksinr=ksinr)
 
 
@@ -628,9 +630,6 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
     # ------------------------------------------------------------------
     # Vorläufige Ergebnisse aus der Videoaufzeichnung (council/videos.py)
 
-
-
-
     @staticmethod
     def _decision_row(r) -> dict:
         d = dict(r)
@@ -646,8 +645,11 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         # kann es eine Änderungsliste sein („Anträge im TOP von").
         if "title" in d:
             d["applicants_named"] = applicants_named(d["factions"], d.get("title"))
+        if d.get("official_text_exact") is not None:
+            d["official_text_exact"] = bool(d["official_text_exact"])
+        if d.get("simple_summary") == "":  # „nothing to tell“ (council.simple_summary)
+            d["simple_summary"] = None
         return d
-
 
     def decision_ids_for_party(self, party: str) -> list[int]:
         """IDs of main decisions whose Antragsteller includes ``party`` —
@@ -820,7 +822,7 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         ``kvonr``). Idempotent; gibt die Zahl aktualisierter Zeilen zurück.
         Läuft in ``scripts/weekly_enrich.py`` (nach dem Scrapen von Beschlüssen
         und Beratungen) und im Erstlauf-Skript ``scripts/score_importance.py``."""
-        from council import importance as _imp
+        from council import dissent, importance as _imp
         where = "WHERE d.importance IS NULL" if only_missing else ""
         rows = self._conn.execute(
             f"""SELECT d.*, cs.committee,
@@ -829,11 +831,19 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
                 JOIN council_sessions cs ON cs.ksinr = d.ksinr
                 {where}"""
         ).fetchall()
+        # Only a rejected motion needs to know who was there: its counted
+        # Gegenstimmen can be the majority (``council.dissent``).
+        rejected = {r["ksinr"] for r in rows if r["outcome"] == "rejected" and r["no_votes"]}
+        present: dict[int, list[dict]] = {k: [] for k in rejected}
+        for a in self._conn.execute("SELECT ksinr, party, role FROM council_attendance"):
+            if a["ksinr"] in rejected:
+                present[a["ksinr"]].append(dict(a))
         n = 0
         with self._conn:
             for r in rows:
                 d = dict(r)
-                score = _imp.importance_score(d, n_beratungen=(d.get("n_beratungen") or None))
+                score = _imp.importance_score(d, n_beratungen=(d.get("n_beratungen") or None),
+                                              outvoted=dissent.outvoted(d, present.get(d["ksinr"], [])))
                 # RL-U16: Tragweite (LLM) mischt 50/50 in den Wichtig-Wert,
                 # sobald sie befüllt ist — die Heuristik bleibt der Boden.
                 # Vor dem ersten rate_impact-Lauf ändert sich damit nichts.
@@ -861,17 +871,18 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         _w, _p, n, _corrected = resolve_search_where(self._conn, where_for, query)
         return n
 
-
     def decisions_needing_simple_summary(self, limit: int | None = None) -> list[dict]:
-        """Beschlüsse ohne „einfach erklärt"-Kurzfassung (RL-904): nur echte
-        Beschlüsse mit substanziellem Beschlusstext, neueste zuerst — so holt
-        ein limitierter Backfill die relevantesten zuerst nach."""
+        """Decisions without a short version that have something to tell, the
+        newest first: a wording of substance, or a template that carries the
+        content („zur Kenntnis genommen" says nothing about the report)."""
         sql = """SELECT d.id, d.title, d.official_text, d.summary, d.outcome, d.raw_result,
-                        cs.committee, cs.session_date
+                        cs.committee, cs.session_date, t.raw_text AS template_text
                  FROM council_decisions d
                  JOIN council_sessions cs ON cs.ksinr = d.ksinr
+                 LEFT JOIN council_templates t ON t.kvonr = d.kvonr AND t.kind NOT LIKE 'Personal%'
                  WHERE d.kind = 'decision' AND d.simple_summary IS NULL
-                   AND d.official_text IS NOT NULL AND length(d.official_text) >= 200
+                   AND (length(d.official_text) >= 200 OR length(t.raw_text) >= 1200)
+                   AND d.title NOT LIKE 'Beratung von nichtöffentlichen%'
                  ORDER BY cs.session_date DESC, d.id"""
         args: tuple = ()
         if limit is not None:

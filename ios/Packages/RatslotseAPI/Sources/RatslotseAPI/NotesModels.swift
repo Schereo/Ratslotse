@@ -149,6 +149,32 @@ public struct NoteDocument: Codable, Sendable, Equatable {
     public init(text: String) { self.text = text }
 }
 
+/// The data key and the version the server gave it. The two belong together:
+/// after „Neu anfangen" elsewhere the server has a new key under a higher
+/// version, and what this device sealed with the old one nobody could open.
+public struct NoteDataKey: Sendable, Equatable {
+    public let key: Data
+    public let version: Int
+
+    public init(key: Data, version: Int) {
+        self.key = key
+        self.version = version
+    }
+
+    /// In the keychain: the 32 bytes of the key, then the version (big
+    /// endian). Entries from before 23.12.2026 have the key only: version 0,
+    /// which fits no key of the server's. Counted as 1, a key from before
+    /// „Neu anfangen" passed for the new one — both were version 1 then.
+    public var stored: Data { key + withUnsafeBytes(of: UInt64(version).bigEndian) { Data($0) } }
+
+    public init?(stored: Data) {
+        guard stored.count == 32 || stored.count == 40 else { return nil }
+        let bytes = Data(stored)
+        key = bytes.prefix(32)
+        version = bytes.count == 32 ? 0 : Int(bytes.suffix(8).reduce(UInt64(0)) { $0 << 8 | UInt64($1) })
+    }
+}
+
 /// Der entsperrte Datenschlüssel in der Keychain — nur auf diesem Gerät, nie
 /// in iCloud oder im Backup, und seit 12/2026 **nur hinter Face ID, Touch ID
 /// oder dem Gerätecode** (`.userPresence`).
@@ -201,32 +227,32 @@ public struct NoteKeyVault: Sendable {
     }
 
     /// Nur einen alten, offen liegenden Schlüssel — ohne Rückfrage.
-    public func loadLegacy(owner: Int) -> Data? {
+    public func loadLegacy(owner: Int) -> NoteDataKey? {
         let context = LAContext()
         context.interactionNotAllowed = true
         let (status, data) = read(owner, context: context)
-        return status == errSecSuccess ? data : nil
+        return status == errSecSuccess ? data.flatMap(NoteDataKey.init(stored:)) : nil
     }
 
     /// Fragt nach Face ID, Touch ID oder dem Gerätecode. **Blockiert** bis zur
     /// Antwort — nicht auf dem Haupt-Thread aufrufen.
-    public func load(owner: Int, reason: String) -> Data? {
+    public func load(owner: Int, reason: String) -> NoteDataKey? {
         let context = LAContext()
         context.localizedReason = reason
         let (status, data) = read(owner, context: context)
-        return status == errSecSuccess ? data : nil
+        return status == errSecSuccess ? data.flatMap(NoteDataKey.init(stored:)) : nil
     }
 
     /// `false`, wenn das Gerät keinen Code hat — dann bleibt der Schlüssel nur
     /// bis zum nächsten automatischen Sperren im Speicher.
     @discardableResult
-    public func save(_ dk: Data, owner: Int) -> Bool {
+    public func save(_ dk: NoteDataKey, owner: Int) -> Bool {
         let q = query(owner)
         SecItemDelete(q as CFDictionary)
         guard let access = SecAccessControlCreateWithFlags(
             nil, kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly, .userPresence, nil) else { return false }
         var insert = q
-        insert[kSecValueData as String] = dk
+        insert[kSecValueData as String] = dk.stored
         insert[kSecAttrAccessControl as String] = access
         insert[kSecAttrSynchronizable as String] = false
         return SecItemAdd(insert as CFDictionary, nil) == errSecSuccess

@@ -36,9 +36,11 @@ import os
 import re
 import statistics
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
@@ -98,13 +100,19 @@ def befreien(basis: str, token: str, info: str) -> bool:
         return False
 
 
-def fragen(basis: str, token: str, frage: str) -> dict:
-    """Eine Frage über den Ereignis-Strom → Antwort, Quellen-Ereignis, Dauer."""
+def fragen(basis: str, token: str, frage: str, verlauf: list[dict] | None = None) -> dict:
+    """Eine Frage über den Ereignis-Strom → Antwort, Quellen-Ereignis, Dauer.
+
+    ``verlauf`` sind die Runden davor (``question``/``answer``), wie die Seite
+    sie mitschickt: Vier von zehn echten Fragen sind Folgefragen („Und 2025?“),
+    die ohne das Gespräch davor nichts bedeuten."""
     t0 = time.time()
     text: list[str] = []
     quellen: dict = {}
+    quellen_vorher: dict = {}
+    schritte: list[str] = []
     zeiten: dict = {}
-    with _post(basis, token, "/api/council/ask", {"question": frage, "history": []},
+    with _post(basis, token, "/api/council/ask", {"question": frage, "history": verlauf or []},
                strom=True) as antwort:
         for roh in antwort:
             zeile = roh.decode("utf-8", "replace").strip()
@@ -116,11 +124,22 @@ def fragen(basis: str, token: str, frage: str) -> dict:
                 continue
             if e.get("type") == "token":
                 text.append(e.get("text") or "")
+            elif e.get("type") == "replace":
+                text = [e.get("text") or ""]
+            elif e.get("type") == "step":
+                if e.get("text"):
+                    schritte.append(e["text"])
+                elif schritte and e.get("detail"):
+                    schritte[-1] += f" → {e['detail']}"
             elif e.get("type") == "sources":
+                # Mit Nachschlagen kommt das Ereignis zweimal: vor und nach
+                # den Werkzeugen (``council/qa_agent.py``).
+                quellen_vorher = quellen_vorher or e
                 quellen = e
             elif e.get("type") == "done":
                 zeiten = e.get("timings") or {}
-    return {"antwort": "".join(text), "quellen": quellen, "zeiten": zeiten,
+    return {"antwort": "".join(text), "quellen": quellen, "quellen_vorher": quellen_vorher,
+            "schritte": schritte, "zeiten": zeiten,
             "dauer_s": round(time.time() - t0, 1)}
 
 
@@ -212,6 +231,7 @@ def material_form(quellen: dict, debatten: list[dict] | None = None,
         "candidates": quellen_liste,
         "debates": [{"session_date": d.get("date") or d.get("session_date"),
                      "text": d.get("excerpt") or d.get("text") or "",
+                     "answer": d.get("answer"),
                      "speaker": d.get("speaker")} for d in deb],
         "press_releases": quellen.get("press_releases") or [],
         "attachments": quellen.get("attachments") or [],
@@ -225,7 +245,8 @@ def material_form(quellen: dict, debatten: list[dict] | None = None,
 
 
 def lauf(basis: str, label: str, nur: str | None, konto: str | None,
-         frei_machen: bool = False, ohne_richter: bool = False) -> Path:
+         frei_machen: bool = False, ohne_richter: bool = False, satz: str = "kern",
+         parallel: int = 1) -> Path:
     from scripts import eval_deep_gold as gold
 
     rauchprobe = importlib.import_module("rauchprobe")
@@ -234,11 +255,22 @@ def lauf(basis: str, label: str, nur: str | None, konto: str | None,
         raise SystemExit(f"Kein Token: {info}")
     frei = befreien(basis, token, info) if frei_machen else False
     start = datetime.now()
-    cases = json.loads(CASES.read_text(encoding="utf-8"))
-    cases = gold.faelle_waehlen(cases, "ask", nur)
+    cases = gold.faelle_waehlen(gold.faelle_laden(satz), "ask", nur)
     ergebnisse = []
     gestellt: list[float] = []
-    for case in cases:
+    # A run over the wide set takes an hour. Stopped on the way (a time limit,
+    # a closed terminal) it used to leave nothing: the result was written once
+    # at the end. Now every case lands in ``….teil.json`` as it is judged.
+    ZIEL.mkdir(parents=True, exist_ok=True)
+    teil = ZIEL / f"ask-{label}.teil.json"
+    # All 301 cases one after the other take two and a half hours, and a loop
+    # round needs four such runs. Several cases at once only where the account
+    # is freed from the rate limit: the window below counts questions in order.
+    if not frei:
+        parallel = 1
+    schloss = threading.Lock()
+
+    def ein_fall(case: dict) -> None:
         # /ask erlaubt einem Konto 10 Fragen je 10 Minuten
         # (``ratelimit.qa_limiter``). Sieben Fälle passten hinein, zwanzig
         # nicht: Der Grundlinien-Lauf vom 02.10.2026 brach nach zehn Fällen mit
@@ -258,7 +290,7 @@ def lauf(basis: str, label: str, nur: str | None, konto: str | None,
                 raise SystemExit(f"Kein Token: {info}")
             try:
                 gestellt.append(time.time())
-                r = fragen(basis, token, case["question"])
+                r = fragen(basis, token, case["question"], case.get("verlauf"))
                 break
             except urllib.error.HTTPError as exc:
                 if exc.code != 429 or versuch == 2:
@@ -269,6 +301,16 @@ def lauf(basis: str, label: str, nur: str | None, konto: str | None,
         zeiten = r.get("zeiten") or {}
         material = gold._material_pruefen(case, material_form(
             q, kontext_ids=zeiten.get("kontext_ids"), debatten_ids=zeiten.get("kontext_debatten_ids")))
+        # The first context alone — the gain of the look-up, paired within one run.
+        lookup = zeiten.get("lookup") or {}
+        added = zeiten.get("lookup_added") or {}
+
+        def without(ids: list[int] | None, new: list[int] | None) -> list[int] | None:
+            return None if ids is None else [i for i in ids if i not in set(new or [])]
+
+        material_vorher = gold._material_pruefen(case, material_form(
+            r["quellen_vorher"], kontext_ids=without(zeiten.get("kontext_ids"), added.get("decisions")),
+            debatten_ids=without(zeiten.get("kontext_debatten_ids"), added.get("speeches")))) if lookup else None
         material_gefunden = gold._material_pruefen(case, material_form(q))
         baustein: list[dict] = []
         try:
@@ -290,7 +332,7 @@ def lauf(basis: str, label: str, nur: str | None, konto: str | None,
         else:
             urteil = gold._judge(case, r["antwort"])
             wertung = gold._bewerten(case, urteil, punktregel=True)
-        ergebnisse.append({
+        ergebnis = {
             "id": case["id"], "question": case["question"], "dauer_s": r["dauer_s"],
             "wertung": wertung, "material": material, "material_baustein": material_baustein,
             "material_gefunden": material_gefunden,
@@ -309,13 +351,31 @@ def lauf(basis: str, label: str, nur: str | None, konto: str | None,
                         # keinem Schritt zuordnen (17.10.2026).
                         "nachrecherche": (r.get("zeiten") or {}).get("nachrecherche"),
                         "ort_hinweis": (r.get("zeiten") or {}).get("ort_hinweis")},
-        })
+        }
+        if lookup:
+            ergebnis["material_vorher"] = material_vorher
+            ergebnis["lookup"] = {**lookup, "added": added, "steps": r["schritte"],
+                                  "ttft_ms": zeiten.get("ttft_ms")}
+        with schloss:
+            ergebnisse.append(ergebnis)
+            teil.write_text(json.dumps({"label": label, "judge": gold.JUDGE_MODEL, "satz": satz,
+                                        "cases": ergebnisse}, ensure_ascii=False),
+                            encoding="utf-8")
         fehlt = [x["id"] for x in material if not x["vorhanden"]]
         fehlt_b = [x["id"] for x in material_baustein if not x["vorhanden"]]
         print(f"{case['id']}: Abdeckung {wertung['abdeckung']:.0%}, verfehlt {wertung['verfehlt']}, "
               f"Verstöße {wertung['verstoesse']}, Material fehlt {fehlt} (im Baustein: {fehlt_b}) → "
               f"{'BESTANDEN' if wertung['bestanden'] else 'NICHT bestanden'} ({r['dauer_s']} s)",
               flush=True)
+
+    if parallel > 1:
+        with ThreadPoolExecutor(max_workers=parallel) as pool:
+            list(pool.map(ein_fall, cases))
+        platz = {c["id"]: i for i, c in enumerate(cases)}
+        ergebnisse.sort(key=lambda e: platz[e["id"]])
+    else:
+        for case in cases:
+            ein_fall(case)
     n = len(ergebnisse) or 1
     for zeile in fehlerbild_zeilen(ergebnisse, cases):
         print(zeile, flush=True)
@@ -323,24 +383,25 @@ def lauf(basis: str, label: str, nur: str | None, konto: str | None,
           f"bestanden {sum(e['wertung']['bestanden'] for e in ergebnisse)}/{len(ergebnisse)}, "
           f"Verstöße {sum(len(e['wertung']['verstoesse']) for e in ergebnisse)}, "
           f"Richter-Kosten ${llm.session_cost()['usd']:.3f}", flush=True)
-    ZIEL.mkdir(parents=True, exist_ok=True)
     out = ZIEL / f"ask-{label}.json"
     # ``kosten_usd``: what this run booked itself — the judge. The answers are
     # written by the service and counted there; ``eval/schleife.py`` adds them.
-    out.write_text(json.dumps({"label": label, "judge": gold.JUDGE_MODEL,
+    out.write_text(json.dumps({"label": label, "judge": gold.JUDGE_MODEL, "satz": satz,
                                "kosten_usd": round(float(llm.session_cost()["usd"] or 0.0), 4),
                                "cases": ergebnisse},
                               ensure_ascii=False, indent=1), encoding="utf-8")
+    teil.unlink(missing_ok=True)
     print(f"→ {out}")
     karte = laufkarte_schreiben(label, ergebnisse, out, nur=nur, ohne_richter=ohne_richter,
                                 judge=gold.JUDGE_MODEL, richter_usd=llm.session_cost()["usd"],
-                                start=start)
+                                start=start, satz=satz)
     print(f"→ {karte} (Lauf für den Benchmark-Bereich im Admin-Panel)")
     return out
 
 
 def laufkarte_schreiben(label: str, ergebnisse: list[dict], roh: Path, *, nur: str | None,
-                        ohne_richter: bool, judge: str, richter_usd: float, start: datetime) -> Path:
+                        ohne_richter: bool, judge: str, richter_usd: float, start: datetime,
+                        satz: str = "kern") -> Path:
     """Den Lauf im Format von ``kern/benchmarks.py`` ablegen — auf dem Server unter
     ``data/eval_runs/ask-gold/`` (``data/`` überlebt den Deploy, ``eval/`` nicht).
 
@@ -387,7 +448,9 @@ def laufkarte_schreiben(label: str, ergebnisse: list[dict], roh: Path, *, nur: s
         models={"qa_analysis": qa.EXPAND_MODEL, "qa_query_expansion": qa.EXPAND_MODEL,
                 "qa_nachrecherche": qa.EXPAND_MODEL, "qa_answer": qa.MODEL},
         judge=None if ohne_richter else judge, flags=features.aktive(),
-        sample=n if nur else None, comparable=not nur,
+        # Only a full run over the core set belongs to the series of the
+        # log; the wide set is another yardstick.
+        sample=n if nur else None, comparable=not nur and satz == "kern",
         cost_usd=None if ohne_richter else richter_usd,
         duration_s=round((datetime.now() - start).total_seconds()),
         purpose=os.environ.get("GOLD_ZWECK") or None,
@@ -395,6 +458,7 @@ def laufkarte_schreiben(label: str, ergebnisse: list[dict], roh: Path, *, nur: s
         note=" · ".join(t for t in (
             "nur Suche gemessen (ohne Richter)" if ohne_richter else None,
             f"Teillauf: {nur}" if nur else None,
+            f"Satz: {satz}" if satz != "kern" else None,
             "Kosten = Richter; die Antworten zählen im Betrieb (llm_usage)" if not ohne_richter else None,
         ) if t) or None,
         source="scripts/eval_ask_gold.py")
@@ -413,9 +477,16 @@ def main() -> None:
                          "auch über GOLD_OHNE_RICHTER=true")
     ap.add_argument("--befreien", action="store_true",
                     help="Messkonto von den Rate-Limitern befreien (Admin-Endpunkt)")
+    ap.add_argument("--satz", choices=("kern", "breit", "alle", "nutzer"), default="kern",
+                    help="kern: die handgebauten Fälle (Vorgabe); breit: die aus Dokumenten "
+                         "entworfenen (eval/build_gold_breit.py); alle: beide; nutzer: die "
+                         "Leserfragen (eval/cases_gold_nutzer.json)")
+    ap.add_argument("--parallel", type=int, default=1,
+                    help="so viele Fälle gleichzeitig (nur mit befreitem Messkonto)")
     a = ap.parse_args()
     ohne = a.ohne_richter or os.environ.get("GOLD_OHNE_RICHTER", "").lower() == "true"
-    lauf(a.basis, a.label, a.nur, a.konto, frei_machen=a.befreien, ohne_richter=ohne)
+    lauf(a.basis, a.label, a.nur, a.konto, frei_machen=a.befreien, ohne_richter=ohne,
+         satz=a.satz, parallel=max(1, a.parallel))
 
 
 if __name__ == "__main__":

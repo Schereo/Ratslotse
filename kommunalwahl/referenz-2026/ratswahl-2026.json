@@ -4,7 +4,8 @@
     "url": "https://votemanager.kdo.de/20260913/03403000/praesentation/opendata.html",
     "abgerufen": "2026-09-24",
     "stand": "amtlich",
-    "nachgerechnet": "Sitzverteilung aus den Open-Data-CSVs, NKWG §§ 36/37 (scripts/wahl_einfrieren.py)"
+    "nachgerechnet": "Sitzverteilung aus den Open-Data-CSVs, NKWG §§ 36/37 (scripts/wahl_einfrieren.py)",
+    "stand_ob": "amtlich"
   },
   "sitze_gesamt": 52,
   "parteien": [

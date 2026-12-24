@@ -8,20 +8,21 @@ import { KiStern } from "@/components/ki-stern";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter, notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Bell, ChevronDown, ChevronUp, ExternalLink, FileText, FileDown, GitCompareArrows, Leaf, Tag, Euro } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bell, ChevronDown, ChevronUp, ExternalLink, FileText, FileDown, Leaf, Tag, Euro } from "lucide-react";
 import { DecisionDetail, CouncilDecision } from "@/lib/types";
 import { Card, DetailSkeleton, formatDate } from "@/components/ui";
 import { MeineNotiz } from "@/components/notiz/meine-notiz";
 import { useFeature } from "@/lib/features";
 import { OutcomeDot, OUTCOME_META, voteLabel, VoteBar, isUnanimous, voteRecorded, FieldBadge, PartyBadge, DecisionLinkCard, ImportanceMeter, formatEuro, normalizeParty, PartyAttendanceBadge } from "@/components/decision-ui";
 import { decisionHref, fragenHref, themaHref, sitzungHref } from "@/lib/routes";
-import { FragDenRatChat } from "@/components/frag-den-rat-chat";
+import { FragTafel } from "@/components/frag-den-rat-chat";
 import { ThemenakteVerweis } from "@/components/themenakte";
 import { apiUrl, istNichtGefunden } from "@/lib/api";
 import { shortCommittee } from "@/lib/committees";
 import { ShareButton } from "@/components/share-button";
 import { PrintButton } from "@/components/print-button";
 import { FollowButton } from "@/components/follow-button";
+import { FollowByMail } from "@/components/follow-by-mail";
 import { BookmarkButton } from "@/components/bookmark-button";
 import { trackRecentDecision } from "@/lib/recent";
 import { useZurueck } from "@/lib/zurueck";
@@ -39,8 +40,10 @@ import { mitRuecksprung } from "@/lib/public-routes";
  *  popularity across the archive, not relevance to this decision. */
 function ThemaFolgenGast({ detail }: { detail: DecisionDetail }) {
   const { user, loading, authFehler } = useAuth();
+  const byMail = useFeature("folgen-per-mail");
+  const [open, setOpen] = useState(false);
   if (loading || user || authFehler) return null;
-  const { title, policy_tags } = detail.decision;
+  const { id, title, policy_tags } = detail.decision;
   const subject = title?.toLocaleLowerCase("de") ?? "";
   const names = [...detail.entities.map((e) => e.name), ...policy_tags]
     .map((name) => name.trim()).filter((name) => name.length >= 2 && name.length <= 80);
@@ -49,25 +52,37 @@ function ThemaFolgenGast({ detail }: { detail: DecisionDetail }) {
     .sort((a, b) => position(a) - position(b) || b.length - a.length)[0] ?? names[0];
   if (!thema) return null;
   const ziel = `/topics?neu=${encodeURIComponent(thema)}`;
+  const button = "inline-flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:min-h-9";
+  const label = (
+    <>
+      <span className="sm:hidden">Verfolgen</span>
+      <span className="hidden sm:inline">Kostenlos verfolgen</span>
+    </>
+  );
   return (
-    <div className="flex items-center justify-between gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3 py-[7px] sm:px-4 sm:py-2.5 print:hidden">
-      <div className="flex min-w-0 flex-1 items-center gap-2">
-        <Bell className="h-[18px] w-[18px] shrink-0 text-primary" aria-hidden="true" />
-        <p className="min-w-0 text-sm font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">
-          <span className="hidden sm:inline">Neuigkeiten zu „</span>
-          {thema}
-          <span className="hidden sm:inline">“</span>
-        </p>
+    <div className="rounded-xl border border-primary/20 bg-primary/5 px-3 py-[7px] sm:px-4 sm:py-2.5 print:hidden">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <Bell className="h-[18px] w-[18px] shrink-0 text-primary" aria-hidden="true" />
+          <p className="min-w-0 text-sm font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">
+            <span className="hidden sm:inline">Neuigkeiten zu „</span>
+            {thema}
+            <span className="hidden sm:inline">“</span>
+          </p>
+        </div>
+        {!byMail ? (
+          <Link href={mitRuecksprung("/register", ziel)} prefetch={false}
+            aria-label={`Neuigkeiten zu „${thema}“ kostenlos verfolgen`} className={button}>
+            {label}
+          </Link>
+        ) : !open && (
+          <button type="button" onClick={() => setOpen(true)}
+            aria-label={`Neuigkeiten zu „${thema}“ kostenlos verfolgen`} className={button}>
+            {label}
+          </button>
+        )}
       </div>
-      <Link
-        href={mitRuecksprung("/register", ziel)}
-        prefetch={false}
-        aria-label={`Neuigkeiten zu „${thema}“ kostenlos verfolgen`}
-        className="inline-flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:min-h-9"
-      >
-        <span className="sm:hidden">Verfolgen</span>
-        <span className="hidden sm:inline">Kostenlos verfolgen</span>
-      </Link>
+      {byMail && open && <FollowByMail name={thema} target={{ decision_id: id }} className="pb-1.5 pt-2" />}
     </div>
   );
 }
@@ -153,7 +168,7 @@ function SimpleSummaryHero({ text }: { text: string }) {
         <p className="text-lese text-foreground"><Erklaert text={text} /></p>
       </ErklaerBereich>
       <p className="mt-2.5 text-hinweis text-muted-foreground">
-        Automatische Kurzfassung — verbindlich ist der amtliche Wortlaut.
+        Automatische Kurzfassung — verbindlich sind Vorlage und Protokoll.
       </p>
     </div>
   );
@@ -162,13 +177,16 @@ function SimpleSummaryHero({ text }: { text: string }) {
 /** Design 25a: Der amtliche Beschlusstext — verbindlich, aber sperrig. Er steht
  *  jetzt unter der Kurzfassung und lässt sich zuklappen. Bewusst **offen**
  *  voreingestellt: Was rechtlich gilt, versteckt man nicht hinter einem Klick;
- *  wer die Kurzfassung gelesen hat, klappt selbst zu. */
-function OfficialTextCard({ text }: { text: string }) {
+ *  wer die Kurzfassung gelesen hat, klappt selbst zu.
+ *
+ *  „Amtlicher Wortlaut“ heißt er nur, wenn er wörtlich im Protokoll steht
+ *  (`official_text_exact`); sonst ist es ein Satz des Modells. */
+function OfficialTextCard({ text, exact }: { text: string; exact: boolean | null | undefined }) {
   const [open, setOpen] = useState(true);
   // Erklär-Anker am sperrigsten Text der Seite. Er trägt ausdrücklich FREMDEN
   // Text (den Wortlaut aus der Vorlage) — genau der Fall, für den die Marker
   // im Prompt gebaut sind (council/assistant.py).
-  const anker = useErklaerAnker("wortlaut", "Amtlicher Wortlaut");
+  const anker = useErklaerAnker("wortlaut", exact ? "Amtlicher Wortlaut" : "Beschluss");
   return (
     <div {...anker} className="overflow-hidden rounded-2xl border border-border bg-card">
       <button
@@ -179,8 +197,10 @@ function OfficialTextCard({ text }: { text: string }) {
       >
         <span className="inline-flex flex-wrap items-center gap-x-1.5 text-[13px] font-semibold text-foreground">
           <FileText className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-          Amtlicher Wortlaut
-          <span className="font-normal text-muted-foreground">— aus dem Sitzungsprotokoll</span>
+          {exact ? "Amtlicher Wortlaut" : "Beschluss"}
+          <span className="font-normal text-muted-foreground">
+            — {exact === false ? "zusammengefasst " : ""}aus dem Sitzungsprotokoll
+          </span>
         </span>
         {open ? (
           <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -191,7 +211,7 @@ function OfficialTextCard({ text }: { text: string }) {
       {open && (
         <div className="border-t border-border px-4 pb-4">
           <ErklaerBereich className="mt-3">
-            <p className="text-lese text-foreground"><Erklaert text={text} /></p>
+            <p className="whitespace-pre-line text-lese text-foreground"><Erklaert text={text} /></p>
           </ErklaerBereich>
         </div>
       )}
@@ -254,7 +274,7 @@ function GlanceCard({
         {hasVote ? (
           <div className="mt-1.5">
             {voteRecorded(d) ? (
-              <VoteBar d={d} presentCount={present || undefined} />
+              <VoteBar d={d} presentCount={present || undefined} dissentSide={data.dissent_side} />
             ) : (
               <p className="text-sm leading-relaxed text-muted-foreground">
                 Das Stimmenverhältnis ist nicht erfasst.
@@ -287,19 +307,9 @@ function GlanceCard({
         </GlanceRow>
       )}
 
-      {/* Regex-Ernte, minimiert (Feedback-Runde 3): beide nur als Zeile mit
+      {/* Regex-Ernte, minimiert (Feedback-Runde 3): nur als Zeile mit
           Symbol — die Erklärung öffnet sich erst auf Klick, die Erzählspalte
           links bleibt clean. */}
-      {d.deviation === "strong" && d.official_text && (
-        <GlanceDisclosure
-          icon={<GitCompareArrows className="h-3.5 w-3.5 text-signal-ink" />}
-          label="Vom Vorschlag abgewichen"
-        >
-          Der Rat hat hier nicht den Beschlussvorschlag der Verwaltung übernommen,
-          sondern deutlich anders entschieden — das kommt nur bei rund 6 % der
-          angenommenen Beschlüsse vor.
-        </GlanceDisclosure>
-      )}
       {data.template?.climate_impact && (
         <GlanceDisclosure
           icon={<Leaf className={cn("h-3.5 w-3.5", data.template.klima_relevant ? "text-primary" : "text-muted-foreground")} />}
@@ -386,11 +396,12 @@ function GlanceCard({
 }
 
 /** Kurze Ergebnis-Zeile aus vote/no_votes/abstentions (z. B.
- *  „mehrheitlich · 18 dagegen · 2 Enth."). */
+ *  „mehrheitlich · 18 Gegenstimmen · 2 Enth."). The minutes' own word: on a
+ *  rejected motion a "no" label would claim a side they do not always mean. */
 function voteSummary(d: CouncilDecision): string {
   const parts: string[] = [];
   if (d.vote) parts.push(voteLabel(d.vote));
-  if (d.no_votes) parts.push(`${d.no_votes} dagegen`);
+  if (d.no_votes) parts.push(d.no_votes === 1 ? "1 Gegenstimme" : `${d.no_votes} Gegenstimmen`);
   if (d.abstentions) parts.push(`${d.abstentions} Enth.`);
   return parts.join(" · ");
 }
@@ -936,7 +947,7 @@ function DecisionDetailInner({ initial }: { initial?: Initial<DecisionDetail> })
           </span>
           {d.template_number && <span className="font-mono text-meta">{d.template_number}</span>}
           {d.kind !== "subvote" && (data.importance_breakdown?.score ?? 0) >= 55 && (
-            <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+            <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
               Wichtig · {data.importance_breakdown!.score}/100
             </span>
           )}
@@ -958,7 +969,7 @@ function DecisionDetailInner({ initial }: { initial?: Initial<DecisionDetail> })
 
           {d.simple_summary && d.kind !== "subvote" && <ThemaFolgenGast detail={data} />}
 
-          {d.official_text && <OfficialTextCard text={d.official_text} />}
+          {d.official_text && <OfficialTextCard text={d.official_text} exact={d.official_text_exact} />}
           {!d.simple_summary && d.kind !== "subvote" && <ThemaFolgenGast detail={data} />}
 
           {/* P1: Die Planzeichnung aus der Vorlage — ein B-Plan-Beschluss lebt
@@ -1141,18 +1152,11 @@ function FragZumBeschluss({ d, hatVorlage }: { d: CouncilDecision; hatVorlage: b
   ].filter((x): x is string => !!x);
   const vorschlaege = useVorschlagsfragen(`/council/page-questions?decision_id=${d.id}`, rueckfall, 3);
   return (
-    <section aria-labelledby="frag-zum-beschluss" className="mt-6 rounded-2xl border border-border bg-card shadow-sm">
-      <div className="border-b border-border p-4">
-        <h2 id="frag-zum-beschluss" className="font-display text-base font-semibold text-foreground">
-          Frag den Rat
-          <KiStern className="ml-1" text="Automatische Antwort aus dem Ratsarchiv. Kann unvollständig sein — Quellen prüfen." />
-        </h2>
-        <p className="text-sm text-muted-foreground">zu diesem Beschluss</p>
-      </div>
-      <FragDenRatChat seite={{ route: "/council/decision", refs: { decision_id: d.id } }}
-        vorschlaege={vorschlaege} platzhalter="Deine Frage zu diesem Beschluss …"
-        fallbackHref={(q) => `${fragenHref({ q })}&chip=1`} />
-    </section>
+    <FragTafel id="frag-zum-beschluss" className="mt-6" zu="zu diesem Beschluss"
+      hinweis="Automatische Antwort aus dem Ratsarchiv. Kann unvollständig sein — Quellen prüfen."
+      seite={{ route: "/council/decision", refs: { decision_id: d.id } }}
+      vorschlaege={vorschlaege} platzhalter="Deine Frage zu diesem Beschluss …"
+      fallbackHref={(q) => `${fragenHref({ q })}&chip=1`} />
   );
 }
 

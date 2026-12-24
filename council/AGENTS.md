@@ -138,6 +138,7 @@ into the corner whose data it reads:
 | `council/store_themen.py` | Entities, aliases, profiles, relations |
 | `council/store_orte.py` | Catalogue, geocoding, districts, map points |
 | `council/store_wortbeitraege.py` | Speeches and videos |
+| `council/store_trends.py` | Raw rows for the page "Trends" (rules in `council/trends.py`, shapes in `web/backend/app/trends_page.py`) |
 | `council/store_akten.py` | Base files and files (phase 1+2): raw data for assembly (`council/matters.py`), entities and mentions, queries |
 | `council/store_pruefung.py` | The standing data checks (rules in `council/datenpruefung.py`, called by the heartbeat) |
 | `council/store_quiz.py` | The quiz queries |

@@ -29,7 +29,7 @@ def store(tmp_path):
     s.close()
 
 
-def _beschluss(store, i: int, betrag: float, outcome: str = "accepted", tag: date = HEUTE - timedelta(days=2)):
+def _beschluss(store, i: int, betrag: float | None, outcome: str = "accepted", tag: date = HEUTE - timedelta(days=2)):
     store.save_session(CouncilSession(100 + i, "Ausschuss für Finanzen und Beteiligungen", tag.isoformat(),
                                       "17:00", "Rathaus"))
     with store._conn:
@@ -51,7 +51,6 @@ def test_kandidaten_aus_allen_quellen(store, monkeypatch):
 @pytest.mark.parametrize("raw, grund", [
     ({"id": "d1", "value": 59000, "unit": "Euro", "sentence": "So viel gibt die Stadt zusätzlich für StartJob aus."},
      None),
-    ({"id": "c7", "value": 1, "unit": "Beschlüsse", "sentence": "So viele Beschlüsse gab es diese Woche."}, None),
     ({"id": "d1", "value": 59000, "unit": "€", "sentence": "So viel wurde überplanmäßig bewilligt."}, "Fachwort"),
     ({"id": "d1", "value": 59000, "unit": "€", "sentence": "So viel, also 59.000 €, für StartJob."}, "wiederholt"),
     ({"id": "d1", "value": 60000, "unit": "€", "sentence": "So viel gibt die Stadt für StartJob aus."}, "steht nicht"),
@@ -60,8 +59,6 @@ def test_kandidaten_aus_allen_quellen(store, monkeypatch):
     ({"id": "d1", "value": 59000, "unit": "€", "sentence": "So viel gibt die Stadt 2025 für StartJob aus."},
      "Jahr steht nicht"),
     ({"id": "d1", "value": 59000, "unit": "€", "sentence": "Die Stadt gibt mehr für StartJob aus."}, "So viel"),
-    ({"id": "c7", "value": 1, "unit": "Beschlüsse",
-      "sentence": "So viele Beschlüsse fassten Rat und Ausschüsse in den letzten 7 Tagen."}, None),
     ({"id": "c7", "value": 1, "unit": "Beschlüsse",
       "sentence": "So viele Beschlüsse fassten Rat und Ausschüsse in den letzten 14 Tagen."}, "steht nicht"),
     ({"id": "x9", "value": 1, "unit": "€", "sentence": "So viel."}, "unbekannt"),
@@ -73,6 +70,23 @@ def test_satz_wird_im_code_geprueft(store, monkeypatch, raw, grund):
         assert warum is None and karte["sentence"] == raw["sentence"]
     else:
         assert karte is None and grund in warum
+
+
+def test_anzahl_sagt_bis_wohin_die_protokolle_reichen(store, monkeypatch):
+    """Prod, 23.12.2026: „88 Beschlüsse in den letzten 90 Tagen“ — die 18
+    Sitzungen seit dem 2. November hatten noch keine Protokolle. Den Satz
+    schreibt deshalb der Code, und ohne andere Kandidaten fragt niemand das
+    Modell."""
+    monkeypatch.setenv("FEATURE_FLAGS", "")
+    _beschluss(store, 1, None, tag=date(2026, 11, 2))
+    _beschluss(store, 2, None, tag=date(2026, 10, 30))
+    store.save_session(CouncilSession(300, "Rat", "2026-11-23", "18:00", "Rathaus"))   # noch ohne Protokoll
+    aufrufe = _antworten(monkeypatch)
+    assert wn.run(store, HEUTE) == {"kandidaten": 1, "neu": 1, "quelle": "count", "kosten_usd": 0.0}
+    assert not aufrufe
+    karte = store.latest_week_number(HEUTE.isoformat())["payload"]
+    assert karte == {"kind": "count", "count": 2, "window_days": 30, "date_from": "2026-10-26",
+                     "sentence": "Beschlüsse seit dem 26. Oktober. Protokolle gibt es bis zum 2. November."}
 
 
 def test_karten_behalten_die_arten_der_app(store, monkeypatch):

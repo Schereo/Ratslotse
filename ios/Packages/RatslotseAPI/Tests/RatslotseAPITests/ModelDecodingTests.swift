@@ -291,6 +291,23 @@ import Testing
     #expect(object["tables"] as? Bool == true)
 }
 
+/// Without `item_number` the server cannot tell which item the page shows and
+/// answers from the archive; without `page` the conversation lands in Lotti's window.
+@Test func aQuestionAtAnAgendaItemCarriesTheItem() throws {
+    let data = try JSONEncoder().encode(AskRequest(
+        question: "Was kostet das?", screen: .agendaItem(ksinr: 4715, itemNumber: "Ö 6.1"), fromSuggestion: true))
+    let object = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    let screen = try #require(object["screen"] as? [String: Any])
+    let refs = try #require(screen["refs"] as? [String: Any])
+
+    #expect(screen["route"] as? String == "/council/punkt")
+    #expect(screen["surface"] as? String == "page")
+    #expect(refs["ksinr"] as? Int == 4715)
+    #expect(refs["item_number"] as? String == "Ö 6.1")
+    #expect(refs.count == 2)
+    #expect(object["from_suggestion"] as? Bool == true)
+}
+
 @Test func newDeepResearchRequestEncodesAnExplicitNullConversationID() throws {
     let data = try JSONEncoder().encode(
         DeepResearchRequest(question: "Wie entwickelt sich der Radverkehr?", conversationID: nil)
@@ -659,6 +676,29 @@ import Testing
     #expect(try decoder.decode(Topic.self, from: Data(with.utf8)).imageAssetName == "ThemeCycling")
     #expect(try decoder.decode(Topic.self, from: Data(without.utf8)).imageAssetName == nil)
     #expect(try decoder.decode(Topic.self, from: Data(missing.utf8)).imageAssetName == nil)
+}
+
+@Test func topicCarriesUpcomingAgendaItems() throws {
+    // „Steht an" (12/2026): Punkte kommender Sitzungen am Thema. Ein älterer
+    // Server schickt das Feld nicht — dann steht nichts an, die Antwort bricht nicht.
+    let json = #"""
+    {"id": 4, "name": "Stadion Oldenburg", "description": "Neubau",
+     "upcoming": [{"ksinr": 4715, "item_number": "Ö 8.8", "title": "Stadion: Finanzierung",
+                   "committee": "Rat der Stadt Oldenburg", "session_date": "2026-12-21",
+                   "session_time": "18:00"},
+                  {"ksinr": 4720, "item_number": "N 3", "title": "Grundstück",
+                   "committee": "Verwaltungsausschuss", "session_date": "2027-01-11",
+                   "session_time": null}]}
+    """#
+    let topic = try JSONDecoder().decode(Topic.self, from: Data(json.utf8))
+    #expect(topic.upcoming.count == 2)
+    #expect(topic.upcoming[0].displayNumber == "8.8")
+    #expect(topic.upcoming[0].sessionTime == "18:00")
+    #expect(topic.upcoming[1].displayNumber == "N 3")
+    #expect(topic.upcoming[1].sessionTime == nil)
+
+    let alt = #"{"id": 3, "name": "Eigenes", "description": "Ohne Feld"}"#
+    #expect(try JSONDecoder().decode(Topic.self, from: Data(alt.utf8)).upcoming.isEmpty)
 }
 
 @Test func antragstellerBeschriftungFolgtDemServer() throws {

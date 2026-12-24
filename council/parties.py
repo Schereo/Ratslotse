@@ -44,6 +44,10 @@ _RULES: list[tuple[tuple[str, ...], str]] = [
     (("linke",), "Die Linke"),               # joint group + solo Linke (→ BSW 2024)
     (("piraten",), "Piraten"),               # Piraten after the Linke split
     (("für oldenburg",), "Für Oldenburg"),   # new group (2024)
+    # Group of three single seats since 11/2026. Without the rule its motions
+    # counted for nobody — in the first weeks of the new council it had moved
+    # more than any other faction (22.12.2026).
+    (("zukunft oldenburg",), "Zukunft Oldenburg"),
     (("ibo", "live"), "IBO/LiVe"),
     (("afd",), "AfD"),
     (("spd",), "SPD"),
@@ -65,7 +69,7 @@ AUFLOESBARE_GRUPPEN = frozenset({"FDP/Volt", "Die Linke/Piraten", "FDP/WFO", "CD
 # Display order (current / most active first), then historical.
 CANONICAL_ORDER = [
     "Grüne", "SPD", "CDU", "BSW", "FDP", "Für Oldenburg", "Volt", "AfD",
-    "Die Linke", "Piraten", "IBO/LiVe",
+    "Die Linke", "Zukunft Oldenburg", "Piraten", "IBO/LiVe",
 ]
 
 
@@ -116,6 +120,8 @@ _GROUPS: list[tuple[tuple[str, ...], str, tuple[str, ...]]] = [
     (("linke", "piraten"), "Die Linke/Piraten", ("Die Linke", "Piraten")),
     (("für oldenburg",), "Für Oldenburg", ("parteilos", "Piraten")),  # Finke (parteilos) + Sander (Piraten)
     (("ibo", "live"), "IBO/LiVe", ("IBO", "LiVe")),
+    # Since 11/2026: Wilkens (Bürger Bündnis), Butzin (Echt Oldenburg), Wittfoot (Piraten).
+    (("zukunft oldenburg",), "Zukunft Oldenburg", ("Bürger Bündnis", "Echt Oldenburg", "Piraten")),
 ]
 
 
@@ -197,16 +203,14 @@ def parties_in_text(text: str | None) -> list[str]:
     word boundaries — "Begrünung" must NOT count as "Grüne". Non-party context is
     not filtered here; callers use this on Antrag documents where a party mention
     means authorship."""
-    if not text:
-        return []
-    low = text.lower()
-    found: list[str] = []
-    for needles, label in _RULES:
-        if label in found:
-            continue
-        for n in needles:
-            # "wfo"/"lkr" style tuples: any needle counts on its own.
-            if re.search(rf"(?<![a-zäöüß]){re.escape(n)}(?![a-zäöüß])", low):
-                found.append(label)
-                break
-    return sorted(found, key=order_key)
+    return list(_parties_in(text.lower())) if text else []
+
+
+# "wfo"/"lkr" style tuples: any needle counts on its own.
+_WORDS = [(re.compile(rf"(?<![a-zäöüß])(?:{'|'.join(map(re.escape, needles))})(?![a-zäöüß])"), label)
+          for needles, label in _RULES]
+
+
+@functools.lru_cache(maxsize=4096)
+def _parties_in(low: str) -> tuple[str, ...]:
+    return tuple(sorted({label for word, label in _WORDS if word.search(low)}, key=order_key))

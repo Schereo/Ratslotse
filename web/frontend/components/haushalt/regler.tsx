@@ -80,7 +80,7 @@ export function Regler({
           )}
           {ist && (
             <span aria-hidden
-              className="absolute -translate-x-1/2 whitespace-nowrap font-mono text-[10px] text-foreground/55"
+              className="absolute -translate-x-1/2 whitespace-nowrap font-mono text-[10px] text-muted-foreground"
               style={{ left: `${anteil(ist.value)}%` }}>
               {ist.label}
             </span>

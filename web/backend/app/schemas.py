@@ -168,6 +168,32 @@ class MagicLinkRequest(BaseModel):
     token: str = Field(min_length=20, max_length=800)
 
 
+class FollowRequest(BaseModel):
+    """Follow a topic with nothing but an address (``routers/follow.py``).
+
+    The name is not free text: it has to be one the named page carries, or the
+    mail would be a way to send strangers a message of one's own."""
+    email: EmailStr
+    decision_id: int | None = Field(default=None, ge=1)
+    topic_slug: str | None = Field(default=None, max_length=200)
+    name: str = Field(min_length=2, max_length=120)
+
+
+class FollowLinkRequest(BaseModel):
+    """The token from the link in the mail."""
+    token: str = Field(min_length=20, max_length=2000)
+
+
+class UnsubscribePreviewRequest(BaseModel):
+    """The token from an unsubscribe link in a mail (``kern/unsubscribe.py``)."""
+    token: str = Field(min_length=20, max_length=800)
+
+
+class UnsubscribeRequest(UnsubscribePreviewRequest):
+    """``kind``: only the kind of mail the link came with; ``all``: every mail."""
+    scope: Literal["kind", "all"]
+
+
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str
@@ -378,6 +404,25 @@ class TopicHitOut(BaseModel):
     is_new: bool
 
 
+class TopicUpcomingOut(BaseModel):
+    """An agenda item of a coming session that matches the topic — "Steht an"
+    on the topic card.
+
+    Same source as "n zu deinen Themen" in the session list
+    (``council_agenda_matches``). Until 12/2026 "Meine Themen" only knew what
+    had been decided; whoever wanted to know whether a topic comes up today
+    had to go through every session (Tim, 21.12.2026)."""
+
+    ksinr: int
+    item_number: str
+    # Shortened like in the weekly preview: the subject, not who filed it.
+    title: str
+    committee: str
+    session_date: str
+    # "16:30" — None for a session without a time.
+    session_time: str | None = None
+
+
 class TopicOut(BaseModel):
     id: int
     name: str
@@ -415,6 +460,9 @@ class TopicOut(BaseModel):
     # einzigen Titel, man musste also jedes Thema öffnen, um zu sehen, was
     # drinsteht.
     recent_hits: list[TopicHitOut] = []
+    # Agenda items of coming sessions (today included) that match the topic,
+    # in the order they come up. Empty when nothing is scheduled.
+    upcoming: list[TopicUpcomingOut] = []
     # Treffer des letzten halben Jahres — die zweite Hälfte der Zeile
     # „12 gesamt · 3 in 6 Monaten". Sie sagt, ob ein Thema gerade läuft oder
     # ruht; die Gesamtzahl allein kann beides bedeuten. Bis zum 28.08.2026
@@ -761,6 +809,15 @@ class SetupUpdate(BaseModel):
     done: bool = False
 
 
+class TopicEntryIn(BaseModel):
+    """A visit that started on a topic page: the topic and what the first page
+    of the tab reported about its source (see ``PageViewIn``)."""
+    topic: str = Field(max_length=120)
+    ref_host: str | None = Field(default=None, max_length=100)
+    utm: str | None = Field(default=None, max_length=60)
+    mail: bool = False
+
+
 class PageViewIn(BaseModel):
     """Ein Seitenaufruf, gemeldet vom Browser.
 
@@ -806,6 +863,13 @@ class PageViewIn(BaseModel):
     #: Only with ``second``: was someone signed in when the tab started? The
     #: second page is counted in the row its first page was counted in.
     entry_logged_in: bool = False
+    #: Only on ``/council/thema`` and only without an account: the slug of the
+    #: topic. Kept when a topic of that slug exists, otherwise dropped.
+    topic: str | None = Field(default=None, max_length=120)
+    #: The tab started on a topic page without an account: which one and how
+    #: it was reached. Sent with the second page of the tab and with the
+    #: registration page, never stored as such.
+    topic_entry: TopicEntryIn | None = None
 
 
 class BotHitIn(BaseModel):

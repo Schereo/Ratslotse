@@ -42,6 +42,13 @@ Unterpunkten; daraus wären elf Etappen mit zwei Bojen geworden. Solche
 Berichte“ und tragen die Gruppe als Feld. Eine Etappe eröffnen nur Rubriken
 wie „Anträge der Fraktionen“ oder die Ausschuss-Abschnitte im Rat.
 
+**Beschluss und Punkt gehören über die Nummer zusammen — mit einer Ausnahme.**
+In 15 Sitzungen seit 2018 enthält das Protokoll eine zweite Liste mit eigener
+Nummerierung. Allein über die Nummer bekam „Genehmigung des Protokolls“ am
+18.12.2023 den Beschluss zum Haushalt 2024. Verfahrenspunkte und
+Ausschuss-Überschriften nehmen deshalb nur einen Beschluss an, der ein Wort mit
+ihnen teilt (`course.py::decision_fits`).
+
 **Lottis Satz zur Sitzung.** Den Kopf der Seite trägt ein Satz, der sagt, was
 ansteht. Es gibt ihn zweimal: gerechnet (`course.py::summary_sentence`,
 zuverlässig, klingt aber wie ein Formular) und von einem Modell geschrieben
@@ -59,22 +66,74 @@ nächsten Sitzung (gemessen am 12.11.2026). Ferien stecken damit schon im
 Kalender. Steht die nächste Sitzung noch nicht fest, schätzt der Code ihren
 Abstand aus derselben Jahreszeit früherer Jahre.
 
+**Fragen in der Einwohnerfragestunde** heißen auf der Seite nach ihrem Betreff
+(„Einwohnerfrage 3: Lärmschutz am Schlossplatz“). Die Stadt nennt die Dateien
+manchmal nach der Person, die fragt. Dieser Name kommt nicht in die Datenbank:
+Der Scraper ersetzt ihn beim Einlesen (`council/citizen_questions.py`), also
+fehlt er auch im MCP-Dienst, in Änderungsmails und in „Frag den Rat“. Ohne
+lesbaren Betreff bleibt „Einwohnerfrage 3“.
+
 ## Die Punkt-Seite
 
 Jeder Tagesordnungspunkt hat eine eigene Seite (`/council/punkt`) mit
 Kurzfassung, Vorgeschichte, Unterlagen und „Frag den Rat“ zu genau diesem
-Punkt. Die Karten der Sitzungsseite führen dorthin.
+Punkt. Die Karten der Sitzungsseite führen dorthin. Beide Seiten lassen sich
+drucken; der Titel trägt dafür die Klasse `print-keep`, weil der Druck sonst
+jede Kopfzeile ausblendet.
 
 Die Lesespalte steht in Reitern: Überblick (Kurzfassung, Dossier, Haushalt,
 Wahlprogramme, Ähnliches), Argumente, Fraktionen, Vorgeschichte, Unterlagen
-und, hinter dem Schalter `notizen`, Meine Notiz. „Frag den Rat“ bleibt in der
-Seitenspalte. So stehen Notiz und Chat nebeneinander, und die Notiz bleibt
+und, hinter dem Schalter `notizen`, Meine Notiz. „Frag den Rat“ steht am
+Handy direkt unter dem Titel, auf breiten Bildschirmen in der Seitenspalte, die
+beim Lesen mitläuft. Es antwortet zuerst aus den
+[Unterlagen des Punkts](/docs/frag-den-rat/#auf-der-seite-eines-beschlusses-oder-punkts).
+So stehen Notiz und Chat nebeneinander, und die Notiz bleibt
 beim Scrollen neben einem langen Chat stehen. Nur der Notiz-Reiter wird
 gemerkt (`sessionStorage`): Wer eine Sitzung Punkt für Punkt mitschreibt,
 landet mit „Weiter“ wieder in der Notiz. Die folgenden Abschnitte sind die
 Bausteine dieser Seite. Sie haben eine gemeinsame Regel: Was ein
 Modell schreibt, wird im Code gegen die Quelle geprüft, und was sich nicht
 belegen lässt, erscheint nicht.
+
+### Was vor und nach der Sitzung liegt
+
+Schalter `sitzung-vorbereitung`, Daten aus `council/store_outlook.py`. Der
+Kurs bekommt sie nur auf Nachfrage (`session_course(ksinr, outlook=True)`);
+Mails und der Satz zur Sitzung rechnen weiter ohne sie.
+
+- **Nächste Stationen** (`next_stops`): Steht dieselbe Sache schon auf einer
+  späteren Tagesordnung, führt die Station dorthin. Sonst gilt der Plan aus
+  dem Kopf der Vorlage („Beratungsfolge“, `report_facts.planned_sequence`),
+  aber nur, wenn die Sitzung selbst darin steht, der Punkt hier weder vertagt
+  noch zurückgezogen wurde und nichts dagegen spricht, was seitdem geschah:
+  eine Vertagung unterwegs, eine andere Tagesordnung desselben Gremiums, ein
+  Beschluss des Rats, der Sitzungskalender. Ein geplanter Termin, der schon
+  vorbei ist, erscheint nie als Plan. Nachgerechnet an den Sitzungen von 2026:
+  192 von 198 geplanten öffentlichen Stationen kamen so, sechs wurden vertagt
+  oder umgelenkt. Der Verwaltungsausschuss steht als nichtöffentlich da. Im
+  Kalender fehlt er fast immer; er tagt am Abend des Rats und fällt mit dessen
+  Termin weg.
+- **Vorgeschichte über Nummern hinweg**: „26/0681“ und „26/0681/1“ sind eine
+  Sache, ebenso ein Antrag ohne Vorlage, der mit gleichem Titel, Absender und
+  Datum in mehreren Gremien steht (`course.motion_stem`). Zwei Monatsberichte
+  teilen sich das Jahr über eine Nummer (26/0019, 26/0019/1 …) und werden am
+  Titel erkannt und nicht verbunden. Die Zahl der Fassungen taugt dafür nicht:
+  Der Neubau der Grundschule Wechloy (24/0264) hat vier und ist eine Sache.
+  Innerhalb eines Tages entscheidet die Uhrzeit, der Ausschuss um 16 Uhr steht
+  vor dem Rat um 18 Uhr.
+- **In der Vorlage genannt** (`cited_templates`): frühere Vorlagen, deren
+  Nummer im Text dieser Vorlage steht, höchstens drei, mit dem festgehaltenen
+  Ergebnis. Ähnliches wird hier nicht gesucht.
+- **Themenseite**: Der Verweis erscheint, wenn der Titel das Thema beim Namen
+  nennt und die Regeln der Themenakte ihn annehmen
+  (`themenakten.dossier_link_for_title`).
+- **Nächste Sitzung** (`next_scheduled`): der Termin aus dem Kalender, solange
+  es zu ihm noch keine Tagesordnung gibt. `next_session` bleibt der Verweis
+  auf eine Sitzung mit Kennung; die App liest dort eine Nummer.
+
+Steht ein Termin schon als Station da, lässt das Dossier seinen Satz dazu weg
+(„Der Rat berät am …“). Nennt der Satz ein Gremium, das an dem Tag nicht unter
+den Stationen ist, bleibt er stehen.
 
 ### Aus den Unterlagen: das Dossier
 
@@ -165,6 +224,9 @@ Text), gilt die neuere Lesung (`item_dossier_view`).
 Gespeichert wird je Quellenlage eine Zeile in `template_dossiers`
 (Schlüssel: Gegenstand plus Hash der Quellen). Kommt eine Anlage dazu,
 entsteht eine neue Fassung, die alte bleibt als Geschichte stehen.
+„Danach dazugekommen“ nennt, was die gezeigte Fassung nicht kannte: Verglichen
+werden die Dokumente mit ihrer Liste `material`, nicht Daten. Ältere Dossiers
+ohne diese Liste zeigen die Zeile nicht.
 
 Der Cron `scripts/vorlagen_dossiers.py` baut die Dossiers für die Vorlagen von
 drei Tagen zurück bis 21 Tage voraus, mit einer Kostengrenze je Lauf
@@ -187,8 +249,22 @@ Basis, gegen die geändert wird, löst der Code auf, wo er kann:
   ist dann kein Modelltext, und der Wortvergleich zeigt die Änderung Wort für
   Wort („zwei Tage“ wird „eine Woche“).
 - **Beschlussvorschlag.** Ersetzt der Antrag ihn, steht er als Quelle daneben.
-- **Andere Fassung.** Nennt der Antrag eine andere Vorlagennummer als die des
-  Punkts, ist sie die Basis, und das Ergebnis sagt das.
+- **Andere Fassung.** Nennt der Antrag eine andere Fassung derselben Vorlage
+  („26/0351/1“ am Punkt 26/0351/2) oder nennt er eine Nummer selbst als seinen
+  Gegenstand („Änderungsantrag zur Vorlage …“, „… (Vorlage 16/0667) wird wie
+  folgt ergänzt“), ist sie die Basis, und das Ergebnis sagt das. Jede andere Nummer im Text ist nur ein Verweis.
+
+Zwei Angaben liest der Code bei jeder Anzeige frisch aus dem Text, ohne Modell:
+
+- **Absender** (`applicants`): der Name der Datei, sonst Briefkopf und
+  Unterschrift. Eine Fraktion, die der Antrag nur erwähnt oder auf deren Antrag
+  er antwortet, ist kein Absender. Stellt laut Tagesordnung ein beratendes
+  Mitglied den Antrag, steht dort keine Fraktion.
+  Bei gemeinsamen Anträgen zählt der ganze Anfang, und eine Ratsgruppe steht
+  für ihre Mitglieder.
+- **Beschlussvorschlag im Wortlaut** (`wording`): von der Überschrift bis zur
+  Zeile „Begründung“, ein Punkt je Zeile. Fehlt eine der beiden Zeilen, gibt es
+  keinen Wortlaut, sondern nur das belegte Zitat und den Link zum PDF.
 
 Jede Aussage des Modells geht durch dieselbe Belegprüfung wie das Dossier.
 Lieber ein leeres Feld als ein falsches Alt-neu-Paar.
@@ -234,6 +310,47 @@ Vorlage ausdrücklich nennt:
 - eine Steuer, die Schulden oder den Haushalt als Ganzes im Titel.
 
 Der Kasten ist für alle sichtbar, wie der ganze Haushalt seit 12/2026.
+
+**Entwurf und Ergebnis** (Schalter `sitzung-vorbereitung`). Im Herbst 2026 war
+jeder zweite Punkt zu einem Teilhaushalt der Entwurf für 2027 selbst, und der
+Kasten endete bei 2026. Mit dem Schalter kommt dazu:
+
+- **Die Zeile des Entwurfs**, als solche gekennzeichnet. Sie stammt aus den
+  gedruckten Summenzeilen des Teilhaushaltsplans
+  (`budget_accounts.printed_totals`), nicht aus der Summe der Konten: Der
+  Parser lässt Posten mit uneindeutigen Spalten weg, und beim
+  Teilhaushalt 02 fehlten dadurch 200.000 €. Die Zeile erscheint nur, wenn der
+  Entwurf für das Vorjahr denselben Ansatz druckt wie der beschlossene
+  Haushalt. Ist der Haushalt beschlossen, ersetzt ihn die normale Planzeile.
+- **Was umgezogen ist.** „Kultur, Museen, Sport“ heißt im Entwurf 2027
+  „Kultur und Museen“ und fällt von 39,7 auf 27,4 Mio. €. Das sähe nach einer
+  Kürzung aus, tatsächlich steht der Sport jetzt im Teilhaushalt 12.
+  `sub_budget_renamed` liest das aus den Namen: Ein Wort verschwindet hier und
+  taucht im selben Jahr bei genau einem anderen auf. Ändert sich nur die
+  Schreibweise, steht nichts da.
+- **Was aus dem Plan wurde**, unter der Tabelle: für abgeschlossene Jahre die
+  Aufwendungen aus dem Jahresabschluss, für offene die jüngste Prognose aus den
+  Finanz- und Leistungsberichten. Die Abweichung kommt aus der Quelle.
+  Vergleicht sie mit einem anderen Plan als dem in der Tabelle (die Abschlüsse
+  2018 und 2020 zählen Nachträge und Reste mit), nennt der Satz diesen Plan.
+
+Alle Zahlen des Kastens zu einem Teilhaushalt sind **ordentliche**
+Aufwendungen. Die Übersichtstabelle der Finanz- und Leistungsberichte
+(`council_budget_execution`) zählt außerordentliche mit und taugt deshalb nicht
+zum Vergleich: Am 30.09.2026 lag Teilhaushalt 06 dort genau im Plan, auf seiner
+eigenen Seite im selben Bericht eine halbe Million darüber. Der Kasten liest
+daher die Zeile „ordentliche Aufwendungen“ von dieser Seite
+(`budgetberichte.printed_ordinary_expenses`) und zeigt sie nur, wenn der Ansatz
+darin der beschlossene ist.
+
+Zahlen zu einem **Produkt** stammen in jedem Jahr aus dem Entwurf der
+Verwaltung, nicht aus dem beschlossenen Haushalt; die Zeile unter der
+Überschrift sagt das.
+
+Die Nummer eines Teilhaushalts steht nur in den Produktlisten, der
+Haushaltsplan führt Namen. `teilhaushalt_plan` ordnet sie über alle Jahre zu
+und gleicht Schreibweisen an („Personal- u.“ und „Personal- und“). Von 2020 bis
+2026 findet so jede der dreizehn Nummern genau einen Bereich.
 
 ### Fachwörter aus der Vorlage
 
@@ -350,6 +467,36 @@ gibt ihn dem Modell als feste Stelle mit (`qa.stelle_block`). Fehlt der Text
 Weg in der Notiz beschreibt
 [Notizen](/docs/app-und-konten/#notizen-auf-dem-gerät-verschlüsselt).
 
+## Die Sitzungsmappe
+
+`/werkzeuge/mappe` stellt eine Sitzung als ein Dokument zusammen, für Konten
+mit dem Recht `council_tools`: oben die Tagesordnung mit Art und Kosten je
+Punkt, darunter ein Blatt je Punkt mit dem Vorschlag, den Kosten, den
+Änderungsanträgen, den offenen Fragen, der Vorgeschichte, den nächsten
+Stationen und den Unterlagen. Formalien wie die Genehmigung der Tagesordnung
+stehen nur in der Übersicht, der nichtöffentliche Teil gar nicht.
+
+Die Mappe erzeugt keinen eigenen Text. `web/backend/app/session_folder.py`
+liest dieselben Quellen wie die [Punkt-Seite](#die-punkt-seite): das
+[Dossier](#aus-den-unterlagen-das-dossier), die
+[Änderungsanträge](#änderungsanträge) und die Felder der Vorlage. Fehlt das
+Dossier, stehen der Beschlussvorschlag und die Kostenzeile der Vorlage da. Die
+Klammer hinter einem Satz, etwa `[1, S. 9]`, nennt die Nummer in der Liste der
+Unterlagen und die Seite, sofern das Dossier sie kennt.
+
+`GET /api/tools/session-folders` listet die kommenden Sitzungen mit
+Tagesordnung, die eigenen Gremien zuerst; steht gerade keine an, die letzten
+sechs. `GET /api/tools/session-folders/{ksinr}` liefert eine Mappe.
+
+„Drucken oder als PDF“ öffnet den Druckdialog des Browsers. Die Druckfassung
+liegt als Stilblock in `components/werkzeuge/session-folder.tsx`: A4 mit
+Seitenzahlen, ohne Karten und Knöpfe, auf Wunsch mit Linien für Notizen nach
+jedem Punkt.
+
+Der Weg in die Mappe steht auf der Übersicht der Werkzeuge, an den eigenen
+Gremien und auf der Seite einer Sitzung, dort bis das Protokoll vorliegt.
+Alles steht hinter dem Schalter `sitzungsmappe`.
+
 ## Mitlesen
 
 Die Ansicht `/council/sitzung/mitlesen` geht die Sitzung Punkt für Punkt
@@ -363,6 +510,13 @@ Gerät verschlüsselt wie die
 [Notizen](/docs/app-und-konten/#notizen-auf-dem-gerät-verschlüsselt): Der
 Server speichert nur Geheimtext. Die Einschätzung färbt die Bojen, aber nur
 im eigenen Kurs.
+
+Wer zu einem Punkt schon eine Notiz hat, sieht sie beim Mitlesen darüber,
+sobald der Punkt dran ist (`components/notiz/notiz-beim-mitlesen.tsx`). Sie
+liegt hinter demselben Schloss wie der Mitschrieb und ist zuerst nur zu
+lesen; „Bearbeiten“ setzt die Notizkarte der Punkt-Seite an ihre Stelle.
+Lesen und Bearbeiten laufen nie nebeneinander, weil jede Karte ihre eigene
+Fassung des Texts hält.
 
 ## Live-Verfolgung der Ratssitzung
 
@@ -411,11 +565,35 @@ Karte, die Verfolgung kostete 1,06 $ für die ganze Sitzung. Die Grenze ist
 die Zeitauflösung: Formalien, die im Block in einer Minute durchlaufen,
 erscheinen nicht einzeln. Die Karte sagt dann „TOP 9.4–9.8“.
 
-Wer spricht, liest das Modell nicht aus der Stimme, sondern aus der Ansage
-der Sitzungsleitung („Herr Ellberg, dann Herr Paul“). Ohne Verzeichnis riet es
-die Fraktion in rund 30 % der Fälle falsch; mit der Anwesenheitsliste der
-vorigen Ratssitzung und einem unscharfen Abgleich der Nachnamen stehen Name
-und Fraktion.
+Wer spricht, liest `council/live_floor.py` ohne Modell aus den festen
+Formeln der Sitzungsleitung. Der Aufruf („jetzt wäre Herr Peusch dran“) setzt
+den Namen, der Dank danach („Besten Dank, Herr Peusch“) bestätigt oder
+berichtigt ihn, auch rückwirkend für schon geprüfte Aussagen. Widersprechen
+sich beide, steht kein Name da. „Herr“ und „Frau“ müssen zur Person passen;
+die Anrede kommt aus den Anwesenheitslisten der Protokolle. Verhörte Namen
+findet ein Abgleich nach Schreibweise und Klang („Barg“ für Baak).
+Einwohnerinnen und Einwohner nennt die Karte nie.
+
+Gemessen an drei Sitzungen mit von Hand notierten Rednern, gewichtet nach
+Redezeit (`eval/run_live_speakers.py`, ohne Modellaufruf):
+
+| Sitzung | Modell allein, richtig / falsch | Formeln, richtig / falsch |
+|---|---|---|
+| 21.12.2026 | 59 / 11 % | 92 / 1,5 % |
+| 30.11.2026 | 52 / 11 % | 100 / 0 % |
+| 02.11.2026 | 48 / 7 % | 85 / 0 % |
+
+Die Regeln entstanden an den ersten beiden Sitzungen. Die dritte lag beim
+ersten Versuch bei 74 / 8 %, bevor auch ihre Fehler behoben waren.
+Gesichter oder Stimmen erkennt Ratslotse nicht: Das wären biometrische Daten,
+und am selben Pult stehen Einwohnerinnen und Einwohner.
+
+**Wortliste der Spracherkennung.** Gladia bekommt die Nachnamen des
+Verzeichnisses mit (`council/stream_stt.py::vocabulary`), mehr nicht. Jeder
+Eintrag zieht auch ähnlich Klingendes an sich: Mit Wendungen in der Liste
+stand „der VfB Für Oldenburg“ im Transkript, mit dem Namen Rohr
+„400.000 Rohr“ statt Euro. Namen, die wie Alltagssprache klingen, stehen
+deshalb in `MAGNET_NAMES` und fehlen in der Liste.
 
 **Nur eine Ratssitzung wird verfolgt.** Am 28.09.2026 fiel die Übertragung
 aus, der Sender zeigte sechs Stunden Ersatzprogramm, und der Tracker machte
@@ -524,8 +702,8 @@ erfasstes Ergebnis). Die Überschrift fällt auf die Stichwörter der ersten
 beiden Punkte zurück, wenn sie eine Zahl oder einen Beschluss nennt, den die
 gewählten Texte nicht haben.
 
-Die Spracherkennung läuft mit einem Wortschatz aus Namen und Fraktionen und
-setzt sie an falsche Stellen („2,73 Rohr im Monat“ für Euro). Beide Prompts
+Die Spracherkennung läuft mit einer Namensliste und setzt Namen mitunter an
+falsche Stellen („2,73 Rohr im Monat“ für Euro). Beide Prompts
 nennen das Muster. Wer gewählt, benannt oder bestätigt wird, steht deshalb nie
 mit Namen im Text: Solche Namen fallen nur einmal, und in der Sitzung vom
 30.11.2026 stand an genau so einer Stelle ein Ratsmitglied einer anderen
@@ -546,3 +724,183 @@ ersten Punkt steht der Vorbehalt: vorläufig, aus der Übertragung, das Protokol
 folgt. `python scripts/sitzungs_highlight.py --ksinr <nr>` schreibt den Bericht
 von Hand, ohne ihn zu speichern; `--mail <datei>` legt die Mail als Datei ab,
 `--speichern` und `--melden` holen einen ausgefallenen Lauf nach.
+
+### Fassung für Instagram
+
+Der Social-Media-Bot (Repo `ratslotse-social`) macht aus dem Bericht ein
+Karussell. Dafür schreibt `council/session_instagram.py` die ausgewählten Punkte
+und die Überschrift noch einmal, nachdem Mail und Karte draußen sind. Die Mail
+sagt nüchtern „Parkgebühren und Grundschulessen werden teurer“, Instagram zeigt
+an derselben Entscheidung die gute Seite, wo es eine gibt: „Parken: 5 statt 10
+Cent mehr“. Der Vergleichswert steht in der Vorlage, deshalb liest diese Stufe
+sie mit.
+
+- **Schreiben und prüfen.** Ein Aufruf formuliert, ein zweiter mit frischem
+  Kontext belegt jede Aussage wörtlich aus Mailtext, Ergebnis oder Vorlage und
+  sucht nach Beschönigung: Heißt eine Erhöhung noch Erhöhung? Stand der
+  Vergleichswert zur Wahl? Steht der wichtigste Beschluss in der Überschrift?
+  Fehlt die Gegenposition einer Fraktion?
+- **Der Code** verlangt, dass jeder Beleg und jede Zahl im Material des Punkts
+  steht (gerechnet werden darf nur der Unterschied zweier benachbarter
+  Beträge), dass der Ausgang stimmt, dass eine Erhöhung so heißt, und lässt
+  keine lobenden Wörter durch.
+- **Was zweimal durchfällt**, behält den Text der Mail, Punkt für Punkt.
+  Scheitert die ganze Stufe, bleibt es bei der Mailfassung; der Bericht selbst
+  hängt nicht daran.
+
+Gemessen an der Ratssitzung vom 21.12.2026: 0,03 bis 0,08 $ und rund 30
+Sekunden, in vier Läufen bestanden alle vier Punkte. Von vier absichtlich
+beschönigten Texten beanstandete die Prüfung vier, von zwei richtigen keinen.
+
+Die Fassung steht in `council_session_reports.instagram`. Der Bot holt sie mit
+dem Bericht über `GET /api/social/session-report` und legt daraus einen Entwurf
+an; veröffentlicht wird er erst, wenn ein Mensch ihn freigibt.
+`python scripts/sitzungs_highlight.py --ksinr <nr> --instagram` schreibt die
+Fassung zum gespeicherten Bericht von Hand, mit `--speichern` legt sie sie ab.
+
+## Live-Faktencheck
+
+Während eine Ratssitzung über oldenburg eins läuft, prüft der Live-Faktencheck
+(Schalter `live-faktencheck`, nur für Admins sichtbar) Tatsachenbehauptungen
+aus den Redebeiträgen binnen Sekunden gegen die Unterlagen des laufenden
+Tagesordnungspunkts. Die geprüften Aussagen landen in `council_live_claims`,
+der Stand des Laufs (gehörte Fenster, Fehler, Kosten, zu Ende oder nicht) in
+`council_live_claim_runs`.
+
+**Die Seite** steht unter Admin → Inhalte → Faktencheck (`/admin/faktencheck`,
+Endpunkte `/api/admin/fact-check/*` in `routers/fact_check.py`). Oben der Stand:
+laufender Punkt, wer spricht, wie viele Widersprüche, Hinweise, Bestätigungen
+und Aussagen ohne Fund. Jeder Widerspruch ist eine Karte mit dem Gesagten und
+der Stelle in den Unterlagen, die entscheidenden Zahlen sind markiert
+(`claim_check.figure_marks`). „Richtig erkannt“ und „Fehlalarm“ speichern die
+Bewertung, aus der die Wirkungsmessung zählt. Daneben liegen die Unterlagen je
+Punkt schon vor dem Aufruf bereit. Während der Sitzung fragt die Seite alle drei
+Sekunden nach.
+
+**Sprecher von Hand.** Wer spricht, liest die Aufnahme aus den Worten der
+Sitzungsleitung (`live_floor.ChairFloor`). Fehlt der Name oder ist er falsch,
+lässt er sich auf der Seite setzen: ein Ratsmitglied, die Sitzungsleitung, ein
+Gast oder niemand. Seite und Aufnahme teilen sich nur die Datenbank: Die Seite
+legt die Änderung in `council_live_speaker_fixes` ab, die Aufnahme übernimmt sie
+mit den nächsten gehörten Worten und schreibt den Stand in `council_live_floor`.
+Die Änderung gilt für den ganzen Redebeitrag, auch für schon geprüfte Aussagen
+daraus; hat die Sitzungsleitung unbemerkt gewechselt, erst ab dem letzten Dank.
+Mit dem nächsten Aufruf zählt wieder, was die Sitzungsleitung sagt. An der
+Sitzung vom 21.12.2026 nachgespielt (`eval/run_live_speakers.py --by-hand 20`):
+Sieben Änderungen heben den Anteil der Redezeit mit richtigem Namen von 92 auf
+98 Prozent, der falsche Name fällt von 1,5 auf 0,3 Prozent.
+
+**Vorbereitung je Punkt.** `council/item_brief.py` stellt für jeden
+öffentlichen Punkt eine Mappe aus vier Quellenkreisen zusammen: die eigenen
+Unterlagen des Punkts (`item`), Nachbarpunkte desselben Fachamts unter
+demselben Oberpunkt (`sibling`), im Text genannte Vorlagen (`referenced`, bis
+zu fünf) und die Vorjahresfassung derselben wiederkehrenden Vorlage
+(`predecessor`). Die Einwohnerfragestunde bekommt zusätzlich die Unterlagen der
+Punkte, nach denen gefragt wird: genannt („zu TOP 15.5“) oder am Betreff der
+eingereichten Frage erkannt, höchstens drei. Alle Mappen einer Sitzung entstehen zu Beginn der Aufnahme in
+unter einer Sekunde im Speicher und werden bei neuen Punkten (etwa
+Dringlichkeitsanträgen) sowie höchstens alle zehn Minuten nachgebaut.
+
+**Vier Schritte je Transkript-Fenster** (`council/claim_check.py`, im
+Hintergrund-Faden `council/live_claims.py::ClaimWatch`). Ein Fenster endet mit
+dem Satz, sobald genug gesagt ist, oder wenn der Redner eine Pause macht
+(`live_floor.SentenceWindows`, gefüttert aus `LiveTracker.on_segment`). Ein Satz
+über zwei Fenster wird mitgenommen. Was die Sitzungsleitung sagt, etwa
+vorgelesene Titel und Mehrheiten, wird nicht geprüft:
+
+1. **Vorfilter (`live_claim_gate`):** Jedes Fenster mit mindestens 40 Zeichen
+   Text geht direkt an die Decisions-API (`COUNCIL_CLAIM_GATE_MODEL`), die
+   bewertet, ob überhaupt eine konkrete, prüfbare Tatsachenbehauptung enthalten
+   ist. Unter dem Schwellenwert 0,1 entfällt die Erkennung; fällt der Filter
+   aus (`None`), greift als Rückfall der Wort- und Zahlentreffer
+   (`is_candidate`).
+2. **Erkennung (`live_claim_detect`):** `COUNCIL_CLAIM_DETECT_MODEL` zieht
+   prüfbare Aussagen (Beträge, Anteile, Anzahlen, Termine, Beschlüsse,
+   Abstimmungen) mit wörtlichem Zitat aus dem Fenster; Meinungen, Forderungen,
+   Verfahrensansagen und abgebrochene Sätze bleiben außen vor.
+3. **Prüfung (`live_claim_check`):** `COUNCIL_CLAIM_CHECK_MODEL` (Denkaufwand
+   `COUNCIL_CLAIM_CHECK_EFFORT`) prüft jede Behauptung parallel gegen den
+   Text der Mappe und urteilt `matches`, `partly`, `differs` oder `not_found`
+   samt Dokument-Kennung und wörtlichen Belegstellen.
+4. **Zweitprüfung (`live_claim_confirm`):** Nur ein `differs` fragt ein
+   zweites Modell einer anderen Familie (`COUNCIL_CLAIM_CONFIRM_MODEL`,
+   Denkaufwand `COUNCIL_CLAIM_CONFIRM_EFFORT`) vier getrennte Ja/Nein-Fragen
+   (`satz_vollstaendig`, `gleicher_gegenstand`, `gleicher_bezug`,
+   `werte_verschieden`). Es sieht dazu Dokumenttitel, Tabellenkopf und den
+   Text um die Fundstelle, denn das Jahr steht oft zwei Sätze davor. Drei
+   Stimmen parallel; nur mit Mehrheit überlebt `differs`.
+
+**Schutz gegen falsche Korrekturen.** Kein Urteil überlebt ungeprüft:
+
+- In der Erkennung fliegen Aussagen ohne wörtliches Zitat im Fenster oder mit
+  `complete: false` raus.
+- Jede Belegstelle muss im genannten Dokument stehen (wörtlich, unscharf oder
+  als Tabellenzellen in einer Zeile). Silbentrennung und ein Seitenumbruch
+  mitten im Satz zählen nicht als Abweichung. Steht sie vollständig in einem anderen
+  Dokument der Mappe, gilt dieses als Quelle, nie aber die
+  Vorjahresfassung. Fehlt sie überall, wird das Urteil zu `not_found`
+  (`guard="quote"`).
+- Bei numerischen Aussagen prüft ein mechanischer Zahlenabgleich über die
+  gefundenen Belegstellen (inklusive Spannen und „über/unter“-Schranken), ob
+  die Zahlen tatsächlich passen oder abweichen. Ein `matches`, dessen eigene
+  Notiz „steht dort aber nicht“ sagt oder sich nur auf das Transkript beruft,
+  wird zu `not_found` (`note_denies`).
+- **Nur eine falsche Zahl ist ein Widerspruch.** Ein `differs` wird zum Hinweis
+  (`partly`), wenn die Aussage keine Zahl und kein Jahr trägt (`no_figure`:
+  Rechtsansichten, verhörte Namen), wenn die Zahl stimmt und nur etwas drum
+  herum nicht (`numbers_agree`), wenn der Redner eine fremde Zahl selbst
+  zurückweist (`speaker_disputes`: „die 700 waren völlig überzogen“) oder wenn
+  die Fundstelle nur sagt, wie viele das Gesetz höchstens zulässt, nicht wie
+  viele es gab (`legal_limit`).
+- Verneint die Zweitprüfung bei `differs` dieselbe Größe (`not_same_fact`) oder
+  antwortet sie gar nicht (`confirm_failed`, mit Warnung im Log), bleibt
+  ebenfalls nur ein Hinweis mit Quelle.
+
+Ein zweiter Anlauf der Prüfung folgt nur, wenn die Belegstelle nirgends steht,
+eine Zahl als „nicht belegt“ durchfällt oder die Prüfung nichts gefunden haben
+will, obwohl die Zahl in der Mappe steht. Der Anlauf bekommt diese Stelle dann
+genannt.
+
+**Treffsicherheit** (22.12.2026). Zehn Aussagen mit eingebautem Fehler, drei
+Läufe: 30 von 30 erkannt. Acht verfälschte Zahlen in einer echten Debatte: 6
+gefunden. Zwei Stunden unveränderte Debatte, aus denen keine der Regeln stammt:
+62 Aussagen, kein Widerspruch gemeldet, also auch kein falscher; zu 58 davon
+stand nichts in der Mappe, vor allem in der aktuellen Stunde und bei Personalien.
+In hundert weiteren Minuten, aus denen die letzten Regeln stammen, blieb ein
+Widerspruch: „über 3,5 Millionen“, in der Vorlage 3.389.100 €. Vom letzten Wort
+eines Fensters bis zum Urteil vergehen im Mittel ein bis zwei Sekunden, in jedem
+zehnten Fenster mehr als zwei bis neun. Dazu kommt die Spracherkennung.
+
+Die ganze Sitzung vom 21.12.2026 nachgespielt (18:24 bis zum Ende, 0,75 $): 205
+Aussagen, 61 bestätigt, 29 Hinweise, 114 ohne Fund und ein Widerspruch. Der war
+richtig: „10 Prozent“ statt 10 Cent, sechs Minuten später im Rat selbst
+berichtigt. Zwei der 61 Bestätigungen tragen nicht: eine Wertung, und die Aussage,
+die Beihilfen für das Stadion seien EU-Mittel. Die EU hat sie nur genehmigt.
+
+In einer laufenden Sitzung ist das noch nicht gemessen, deshalb bleibt der Faktencheck
+intern.
+
+**Kostengrenze und Entkopplung.** `ClaimWatch` arbeitet in einem eigenen
+Daemon-Faden mit eigener Datenbankverbindung und einer Warteschlange von
+höchstens 40 Fenstern (bei Rückstau fällt das älteste weg); Fehler dort
+stören weder Aufnahme noch Live-Verfolgung. Sobald die Modellkosten der
+Sitzung `COUNCIL_CLAIM_MAX_USD` erreichen (Vorgabe `3` USD), stoppt die Wache
+weitere Modellaufrufe; die Seite sagt es, das Log auch. Die Grenze gilt für die
+Sitzung, auch wenn die Aufnahme zwischendurch neu startet. Doppelte
+Zitate derselben Sitzung (`UNIQUE (ksinr, quote_key)`) werden vor der Prüfung
+übersprungen.
+
+**Replay an alten Mitschnitten.** Zum Messen und Prüfen ohne Live-Stream
+spielt `eval/run_live_claims.py` gespeicherte Transkripte aus
+`data/transkripte/` gegen die gespeicherten Live-Wechsel ab — mit `--dry`
+vollständig offline, mit `--through-watch` über `ClaimWatch` in eine
+temporäre Kopie der Datenbank, und mit Abgleich gegen die handgeprüften Fälle
+in `eval/cases_live_claims.json`:
+
+```bash
+python eval/run_live_claims.py data/transkripte/rat-2026-11-30-4712.txt --dry
+python eval/run_live_claims.py data/transkripte/rat-2026-11-30-4712.txt --from 19:44 --to 20:05 --through-watch
+python eval/run_live_claims.py --planted     # zehn Aussagen mit eingebautem Fehler
+python eval/run_live_claims.py --confirm     # die Zweitprüfung an markierten Paaren
+python eval/run_live_speakers.py             # wer hatte das Wort
+```

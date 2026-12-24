@@ -357,7 +357,10 @@ export function AbosView() {
   const perName = new Map(details.map((d) => [d.name, d]));
   const alle: CommitteeDetail[] = namen.map((n) =>
     perName.get(n) ?? { name: n, next_date: null, next_time: null, decisions_year: 0,
-                        sessions_year: 0 });
+                        sessions_year: 0, subscribable: true })
+    // What can never report a session is not on offer — unless it is already
+    // subscribed: then it stays here so that it can be switched off.
+    .filter((d) => d.subscribable !== false || abos.includes(d.name));
 
   // Alltagsbezug zuerst, wie im Einrichtungs-Assistenten (Design 28a/R3).
   const sortiert = alle.slice().sort((a, b) =>

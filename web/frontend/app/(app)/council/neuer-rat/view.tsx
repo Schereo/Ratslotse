@@ -14,7 +14,7 @@ import Link from "next/link";
 
 import { Punkt } from "@/components/wahlabend/bausteine";
 import {
-  MANDAT, StandHinweis, langesDatum, letztePeriode, steckbrief, useGewaehlt,
+  MANDAT, StandHinweis, langesDatum, steckbrief, useGewaehlt,
   type Gewaehlt, type GewaehlterRat,
 } from "@/components/neuer-rat";
 import { Card, DetailSkeleton, PageHeader, Segmented } from "@/components/ui";
@@ -27,9 +27,9 @@ type Filter = "all" | Gewaehlt["council_status"];
 
 const zahl = (n: number) => n.toLocaleString("de-DE");
 
-function PersonKarte({ g, letzte }: { g: Gewaehlt; letzte: number }) {
+function PersonKarte({ g }: { g: Gewaehlt }) {
   const info = steckbrief(g);
-  const jahre = ratsjahre(g.council_terms, letzte);
+  const jahre = ratsjahre(g.council_years).join(", ");
   return (
     <Link href={personHref(g.slug)} prefetch={false} className="block">
       <Card className="card-interactive h-full p-3.5">
@@ -95,7 +95,6 @@ export default function View() {
 
   const zahl_ = (st: Gewaehlt["council_status"]) => data.members.filter((m) => m.council_status === st).length;
   const neu = zahl_("new"), wieder = zahl_("current"), zurueck = zahl_("former");
-  const letzte = letztePeriode(data.term_start);
 
   return (
     <div className="space-y-6">
@@ -133,7 +132,7 @@ export default function View() {
                 {v.successor ? <>; nachgerückt ist {v.successor}</> : <>; die Nachfolge steht noch nicht fest</>}
                 {v.source && (
                   <>
-                    {" "}(<a href={v.source} target="_blank" rel="noreferrer" className="text-primary underline-offset-2 hover:underline">Quelle</a>)
+                    {" "}(<a href={v.source} target="_blank" rel="noreferrer" className="textlink">Quelle</a>)
                   </>
                 )}.
               </li>
@@ -167,7 +166,7 @@ export default function View() {
               </span>
             </div>
             <div className="mt-2.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {g.members.map((m) => <PersonKarte key={m.slug} g={m} letzte={letzte} />)}
+              {g.members.map((m) => <PersonKarte key={m.slug} g={m} />)}
             </div>
           </section>
         ))}
@@ -176,7 +175,7 @@ export default function View() {
       <p className="max-w-3xl border-t border-border pt-4 text-hinweis text-muted-foreground">
         Quelle: das Wahlergebnis der Stadt Oldenburg (Open Data des Votemanagers), die Sitze nach
         §§ 36/37 NKWG nachgerechnet wie am Wahlabend. Beruf und Jahrgang aus der{" "}
-        <a className="text-primary underline-offset-2 hover:underline" target="_blank" rel="noreferrer"
+        <a className="textlink" target="_blank" rel="noreferrer"
           href="https://www.oldenburg.de/fileadmin/oldenburg/Benutzer/Dateien/22_Rechtsamt/Bekanntmachungen/20260724-Zulassung_Wahlvorschlaege.pdf">
           Bekanntmachung der zugelassenen Wahlvorschläge
         </a>. Wer schon im Rat saß, steht in den Ratsprotokollen (ab 2018) oder mit seinen Mandaten im

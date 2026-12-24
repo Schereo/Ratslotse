@@ -65,6 +65,10 @@ AUSNAHMEN = {
     # Eigene Cache-Datenbank (`data/rerank_cache.sqlite`) mit eigenem Schema,
     # bewusst getrennt von `council.sqlite`, damit Backups und Spiegel frei bleiben.
     ("council/rerank_cache.py", "rerank_scores"),
+    # A file of its own (`data/ip_networks.db`), a public list rebuilt from
+    # scratch every month; its schema stands in the same module.
+    ("kern/ip_networks.py", "ranges"),
+    ("kern/ip_networks.py", "networks"),
 }
 
 

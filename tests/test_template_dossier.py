@@ -96,8 +96,18 @@ def test_ansicht_mit_beleg_seite_und_pdf_sprung(tmp_path):
         for sec in v["sections"]:
             for x in sec["statements"]:
                 assert x["url"] and "getfile.php?id=" in x["url"] and "vo0050" not in x["url"]
-        assert store.dossier_cost_label("26/0796") == "35 € jährlich"
+        # Ein Sitzungsgeld je Kopf und Sitzung ist nicht, was der Punkt kostet („35 € jährlich").
+        assert store.dossier_cost_label("26/0796") is None
         assert store.dossier_lines(4709, "Ö 13.2") == ["Was es kostet: Das Sitzungsgeld beträgt 35 Euro je Sitzung. (Vorlage 26/0796, S. 1)"]
+        # „Danach dazugekommen" compares documents, not dates: the session lies
+        # ahead of the reading, and the dossier called its own source new.
+        with store._conn:
+            store._conn.execute("INSERT INTO council_agenda_attachments (ksinr, item_number, label, url, document_id) "
+                                "VALUES (4709, 'Ö 13.2', 'Anlage', 'https://buergerinfo.oldenburg.de/getfile.php?id=7&type=do', 7)")
+        for material, expected in (([315090, 7], []), ([315090], ["Anlage"])):
+            store.save_template_dossier("tn:26/0796", h, status="ok", form="F1", payload={**payload, "material": material},
+                                        model="m", cost_usd=0.001, prompt_version=1)
+            assert store.item_dossier_view(4709, "Ö 13.2")["added_after"] == expected
     finally:
         store.close()
 
@@ -482,3 +492,15 @@ def test_dossier_nennt_sein_material():
     finally:
         mp.undo()
     assert payload["material"] == [99, 315090]
+
+
+def test_kostenschild_nur_bei_genau_einem_betrag_der_stadt():
+    """Der Betrag steht groß auf der Karte: lieber keiner als der falsche."""
+    def posten(betrag, text="Kosten von … Euro", *, traeger="city", takt="once"):
+        return {"amount_eur": betrag, "borne_by": traeger, "recurrence": takt, "text": text}
+    kosten = template_dossier.cost_label
+    assert kosten([posten(120000)]) == "120.000 €"
+    assert kosten([posten(120000, "Jährlich entstehen 120.000 Euro.", takt="yearly")]) == "120.000 € jährlich"
+    assert kosten([posten(120000), posten(80000)]) is None
+    assert kosten([posten(120000, traeger="other")]) is None
+    assert kosten([]) is None

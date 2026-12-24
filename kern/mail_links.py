@@ -61,6 +61,17 @@ ACTIVITY_PREFIX = "mail:"
 _HREF = re.compile(r"""href=(["'])(.*?)\1""", re.IGNORECASE | re.DOTALL)
 
 
+#: Own pages whose links stay as they are: following the unsubscribe link is
+#: no visit the mail brought back, and it must not sign anybody in either.
+PLAIN_PATHS = ("/abmelden",)
+
+
+def is_plain_link(url: str, base: str) -> bool:
+    """Does this own link go out without any parameter of ours?"""
+    path = url.removeprefix(base).partition("#")[0].partition("?")[0]
+    return path in PLAIN_PATHS
+
+
 def markiere_link(url: str, anlass: str, basis: str) -> str:
     """Einen einzelnen Link markieren, sofern er auf die eigene Domäne zeigt.
 
@@ -73,7 +84,7 @@ def markiere_link(url: str, anlass: str, basis: str) -> str:
         return url
     if not ziel.startswith(basis):
         return url
-    if re.search(rf"[?&]{PARAM}=", ziel):
+    if re.search(rf"[?&]{PARAM}=", ziel) or is_plain_link(ziel, basis):
         return url
     rest, _, fragment = ziel.partition("#")
     trenner = "&" if "?" in rest else "?"

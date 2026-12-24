@@ -278,11 +278,12 @@ def test_die_sitzungs_kurs_abschrift_kennt_jedes_feld(ksinr):
 
     d = json.loads((FIXTURES / f"sitzung-kurs-{ksinr}.json").read_text())
     kurs = d["course"]
-    assert set(kurs) == set(get_type_hints(SessionCourse))
+    # ``next_scheduled`` und ``next_stops`` stehen nur hinter ``sitzung-vorbereitung``
+    assert set(kurs) == set(get_type_hints(SessionCourse)) - {"next_scheduled"}
     for st in kurs["stages"]:
         assert set(st) == set(get_type_hints(CourseStage))
     for it in kurs["items"].values():
-        assert set(it) == set(get_type_hints(CourseItem))
+        assert set(it) == set(get_type_hints(CourseItem)) - {"next_stops"}
 
 
 def test_die_punkt_abschrift_kennt_jedes_feld():
@@ -295,8 +296,9 @@ def test_die_punkt_abschrift_kennt_jedes_feld():
     from app.antworten import SessionItemDetail
 
     d = json.loads((FIXTURES / "punkt-4654-11-1.json").read_text())
-    # ohne Schalter; ``terms`` steht nur, wenn die Texte ein Fachwort tragen (Abzug davor)
-    assert set(d) == set(get_type_hints(SessionItemDetail)) - {"arguments", "amendments", "dossier", "terms", "budget_context", "surroundings", "program_stances", "budget_findings"}
+    # ohne Schalter; ``terms`` steht nur, wenn die Texte ein Fachwort tragen (Abzug davor),
+    # ``video_result`` nur ohne Protokoll und mit erkanntem Ergebnis
+    assert set(d) == set(get_type_hints(SessionItemDetail)) - {"arguments", "amendments", "dossier", "terms", "budget_context", "surroundings", "program_stances", "budget_findings", "video_result", "cited_templates", "themenakte"}
 
 
 def test_die_argumente_abschrift_kennt_jedes_feld():
@@ -313,7 +315,7 @@ def test_die_argumente_abschrift_kennt_jedes_feld():
 
     d = json.loads((FIXTURES / "punkt-4702-8-1.json").read_text())
     # ohne Anträge und Dossier; ``terms`` kam nach dem Abzug dazu
-    assert set(d) == set(get_type_hints(SessionItemDetail)) - {"amendments", "dossier", "terms", "budget_context", "surroundings", "program_stances", "budget_findings"}
+    assert set(d) == set(get_type_hints(SessionItemDetail)) - {"amendments", "dossier", "terms", "budget_context", "surroundings", "program_stances", "budget_findings", "video_result", "cited_templates", "themenakte"}
     a = d["arguments"]
     assert set(a) == set(get_type_hints(ItemArguments))
     aussagen = [*a["further"]["pro"], *a["further"]["contra"]]

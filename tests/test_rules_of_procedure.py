@@ -194,7 +194,16 @@ def test_inhaltsfragen_ziehen_nichts(frage):
 def test_eval_fragen_ziehen_fast_nie():
     """Die Fragen aus den Eval-Sätzen sind echte Formulierungen über den
     ganzen Bestand. Gemessen am 03.10.2026: eine von 496 zog die
-    Geschäftsordnung, und zu Recht („Was ist der Verwaltungsausschuss?")."""
+    Geschäftsordnung, und zu Recht („Was ist der Verwaltungsausschuss?").
+    Seit dem Nutzersatz (21.12.2026) kommt eine zweite dazu, ebenfalls zu
+    Recht: die Frage nach der Einwohnerfragestunde ist eine Verfahrensfrage.
+    Die dritte kommt aus dem Stellen-Gold für Anlagen (21.12.2026): die
+    Antragsfrist steht in der Geschäftsordnung selbst. Drei getippte
+    Fassungen aus dem Nutzersatz (21.12.2026) ziehen ebenfalls zu Recht: die
+    Frage nach der Geschäftsordnung selbst, die Einwohnerfrage mit
+    Tippfehler und „wer leitet ratssitzung" (§ 7, Sitzungsleitung). Zwei
+    Fragen von der Seite des Beschlusses zur Geschäftsordnung (24.12.2026)
+    fragen nach ihr: geheime und namentliche Abstimmung."""
     fragen: set[str] = set()
 
     def sammle(o):
@@ -212,7 +221,14 @@ def test_eval_fragen_ziehen_fast_nie():
         sammle(json.loads(datei.read_text(encoding="utf-8")))
     ziehen = sorted(f for f in fragen if rop.find(f))
     assert len(fragen) > 300
-    assert ziehen == ["Was ist der Verwaltungsausschuss?"], (
+    assert ziehen == ["Kann der Rat jetzt geheim abstimmen?",
+                      "Kann ich als normaler Bürger im Rat eine Frage stellen?",
+                      "Was ist der Verwaltungsausschuss?",
+                      "Wie lange vor der Sitzung muss ein Ausschussmitglied seinen Antrag einreichen?",
+                      "Wie viele Ratsleute braucht man jetzt, damit namentlich abgestimmt wird?",
+                      "geschäftsordnung vom rat wo finde ich die",
+                      "kann man als bürger im rat fragen stelen",
+                      "wer leitet ratssitzung"], (
         "Neue Fehlauslöser in echten Fragen — Auslöser in "
         f"council/rules_of_procedure.py::TRIGGERS enger fassen:\n{ziehen}")
 

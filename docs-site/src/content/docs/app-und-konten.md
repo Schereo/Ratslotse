@@ -204,6 +204,7 @@ den Beschluss lesen konnten.
 | `GET /api/council/decision/{decision_id}` | Beschluss |
 | `GET /api/council/entity/{slug}` | Thema |
 | `GET /api/council/person/{slug}` | Person |
+| `GET /api/council/person/{slug}/statement` | eigener Text der Person, `null` ohne |
 | `GET /api/council/member-directory` | Ratsmitglieder (Personen-Seite ohne `slug`) |
 | `GET /api/council/session/{ksinr}` | Sitzung (die Beschluss-Seite zieht Gremium + Datum daraus) |
 | `GET /api/council/preview/{kind}/{key}` | nur Titel + Kurzfassung für die Link-Vorschau |
@@ -257,7 +258,7 @@ wie Google sie liest (die längste passende Regel gewinnt).
 |---|---|
 | `/council/decision`, `/council/sitzung`, `/council/punkt`, `/council/thema`, `/council/archiv`, `/suche` | offen (Suchergebnisse mit `noindex, follow`) |
 | `/haushalt` und Unterseiten | offen seit 12/2026 — rendern für Gäste auf dem Server mit den Daten ihres ersten Abrufs (`lib/haushalt-ssr.ts`); je Bereich eine Seite in `pages.xml` |
-| `/council/person` | offen seit 12/2026 — Ratsmandate und Ämter der Verwaltung; Seiten beratender Ausschussmitglieder tragen `noindex`, die Sitemap (`people.xml`) nennt nur Ratsmandate. Kontaktdaten aus dem Ratsinfo stehen dort ohnehin nicht |
+| `/council/person` | offen seit 12/2026 — Ratsmandate und Ämter der Verwaltung; Seiten beratender Ausschussmitglieder tragen `noindex`, die Sitemap (`people.xml`) zieht dieselbe Grenze. Kontaktdaten aus dem Ratsinfo stehen dort ohnehin nicht |
 | `/council/sitzung/mitlesen`, alles Übrige unter `/council` | gesperrt — Live-Ansicht bzw. nur mit Konto |
 | Varianten mit `?suche=` (Beschluss) und `&top=` (Sitzung) | gesperrt — dieselbe Seite mit Rücksprung bzw. Sprungziel |
 | App-Bereiche hinter der Anmeldung, Konto-Seiten, `/tipp`, `/api/` | gesperrt |
@@ -278,10 +279,27 @@ Auf dev sperrt `robots.ts` weiterhin alles.
   oder nicht (`other`); beides hält der Browser nur in der Tab-Marke. Daraus
   entsteht je Tag die Zahl der Besuche und derer mit zweiter Seite (Tabelle
   `visit_depth`). Der Überblick im Admin-Panel (`GET /api/admin/overview`)
-  zeigt Besuche mit einer Seite ohne Verweis neben den Seitenaufrufen ohne
-  Konto: So sehen ein Lesezeichen und ein nicht erkanntes Programm aus, die
-  Zahl wird deshalb ausgewiesen und nicht herausgerechnet. Ein Browser, der
+  und die Ansichten *Nutzung* und *Reichweite* rechnen Besuche mit einer Seite
+  ohne Verweis und ohne Konto aus den Hauptzahlen heraus und weisen sie
+  daneben als „vermutlich automatisch“ aus: So sieht ein nicht erkanntes
+  Programm aus, aber auch ein Lesezeichen. Die Liste der Seiten enthält sie
+  weiterhin, Tage vor dem 19.12.2026 ebenso. Ein Browser, der
   sich als automatisiert ausweist (`navigator.webdriver`), meldet nichts.
+- **Aus welchem Netz?** Nur für Besuche ohne Konto und ohne Verweis zählt
+  `visit_networks` je Tag den Netzbetreiber und die Browserfamilie. Der Server
+  schlägt die Adresse in einer lokalen Liste nach (`kern/ip_networks.py`,
+  Quelle iptoasn.com, gemeinfrei) und verwirft sie; kein fremder Dienst erfährt
+  von einem Besuch. `check_herzschlag` holt die Liste alle 30 Tage nach
+  `data/ip_networks.db`; ohne sie steht dort „Netz unbekannt“. „Rechenzentrum“
+  ist eine Deutung des Betreibernamens. Betreiber mit weniger als zehn Besuchen
+  am Tag verlieren ihren Namen mit dem ersten gezählten Besuch eines späteren Tages.
+- **Welche Themenseite?** Nur für Besuche ohne Konto zählt
+  `topic_page_visits` je Tag, Thema und Herkunft: Aufrufe, wie viele danach
+  eine zweite Seite öffneten und wie viele die Registrierung. Dafür kommt der
+  `slug` von `/council/thema` mit; der Server behält ihn nur, wenn es das
+  Thema gibt. Das Admin-Panel zeigt es unter *Nutzung → Themenseiten*
+  (`GET /api/admin/usage`): jede kuratierte Seite, auch die ohne Besuch, und
+  die meistbesuchten Themen ohne eigene Seite.
 - **Crawler-Abrufe.** Crawler führen kein JavaScript aus, der Zähler im
   Browser sieht sie also nie. Der Next-Proxy sieht jeden Abruf der offenen
   Ratsseiten, von `robots.txt`, den Sitemaps und `llms.txt`
@@ -390,6 +408,9 @@ in die er ein Stichwort einsetzen konnte.
   (`GET /api/council/member-directory`). Beratende Ausschussmitglieder fehlen
   dort wie in der Sitemap. Das Archiv verlinkt es, `people.xml` nennt es
   zuerst.
+- Mit `slug` steht dort die Person: ihr Sitz im Rat, die Ämter als Zeitleiste,
+  Wortbeiträge mit Link zum Beschluss, zuletzt besuchte Sitzungen und unten
+  der Hinweis auf eigene Angaben (nächster Abschnitt).
 - `/feed.xml` ist ein Atom-Feed der 50 neuesten Beschlüsse (nach
   Sitzungsdatum, je mit Ergebnis und Kurzfassung), `?gremium=…` der eines
   Gremiums (`GET /api/council/feed`, `council/store_sitemap.py`; ein
@@ -423,10 +444,23 @@ Stadt Oldenburg, 11.05.2026 | Ratslotse“): Eine Trefferliste zeigt von der
 Seite nichts anderes, und Agenten wählen danach aus. Beide kommen aus
 `GET /api/council/preview/…` (`title`, `page_title`).
 
+**Personen-Seiten sagen, wer jemand heute ist** (`app/person_preview.py`).
+Titel und Beschreibung nennen Liste, Zeit im Rat und Vorsitze in der
+richtigen Zeitform („… · bis 2026 im Rat der Stadt Oldenburg“); bis 12/2026
+hießen auch 147 frühere Mitglieder „Ratsmitglied in Oldenburg“. Das JSON-LD
+ist eine `ProfilePage` mit den Ämtern samt Beginn und Ende
+(`OrganizationRole`) und dem Eintrag im Ratsinformationssystem als `sameAs`;
+Beruf und Jahrgang stehen dort nicht. Die Jahre im Rat kommen aus den Daten
+der Mandate, nicht aus ganzen Wahlperioden (`council_years`): Wer nachrückt,
+war nicht seit Beginn der Periode dabei. `people.xml` nennt als `lastmod` den
+Tag, an dem das letzte Protokoll mit der Person gelesen wurde oder ein Amt
+begann oder endete.
+
 **Neues geht per IndexNow an die Suchmaschinen** (`council/indexnow.py`).
 Nach `check_committees` und `check_protocols` meldet der Lauf die Adressen
 der Sitzungen, deren Tagesordnung sich geändert hat oder deren Protokoll
-gelesen wurde, samt ihrer Beschlüsse und Punkte, an `api.indexnow.org`; Bing
+gelesen wurde, samt ihrer Beschlüsse und Punkte und der Seiten der Personen,
+die das Protokoll nennt, an `api.indexnow.org`; Bing
 und die übrigen teilnehmenden Suchmaschinen holen sie dann, statt auf den
 nächsten Abruf der Sitemap zu warten. Ein Konto braucht es dafür nicht: Der
 Schlüssel aus `INDEXNOW_KEY` antwortet unter `https://ratslotse.de/<Schlüssel>.txt`
@@ -438,6 +472,36 @@ ebenso ein Lauf mit mehr als 10.000 Adressen: Der Bestand ist Sache der
 Sitemap. Die Kennzahl „IndexNow gemeldet“ steht im Lauf unter
 *Statistik → Cron-Jobs*; ein abgelehnter Versuch (`IndexNow Status`) lässt
 den Stand stehen und wird beim nächsten Lauf wiederholt.
+
+### Eigene Angaben auf der Personen-Seite
+
+Auf einer Seite unter `/council/person` kann ein eigener Text der Person mit
+Kontaktmöglichkeiten stehen. Der Weg geht **per E-Mail**: Der Hinweis am Ende
+der Seite öffnet eine vorbereitete Nachricht (auf den Seiten der AfD steht er
+nicht, `WITHOUT_NOTE` in `lib/person-page.ts`). Es gibt keine Eingabemaske und
+keinen Schreib-Endpunkt; eingetragen wird auf dem Server:
+
+```bash
+.venv/bin/python scripts/person_statement.py set <slug> --text text.md \
+    --email … --phone … --web https://…
+.venv/bin/python scripts/person_statement.py show
+.venv/bin/python scripts/person_statement.py remove <slug>
+```
+
+- **Text:** ein wenig Markdown (Absätze, `##`, Listen, fett, kursiv, Links),
+  höchstens 2.000 Zeichen. `lib/plain-markdown.ts` liest ihn in Daten ein, HTML
+  entsteht dabei nie. Eine E-Mail-Adresse oder Telefonnummer im Text lehnt das
+  Skript ab, sie stünde dort für jeden Bot lesbar.
+- **Speicher:** `person_statements` in `data/ratslotse.sqlite`, nicht im Repo:
+  Das ist öffentlich.
+- **Kontaktdaten gegen Abgreifen:** Die Seite und
+  `GET /api/council/person/{slug}/statement` nennen nur, **welche** Wege es
+  gibt. E-Mail und Telefon kommen erst auf Klick über
+  `POST /api/council/person/{slug}/contact`: höchstens zehn Abrufe je Stunde und
+  Anschluss, keine für Programme, die sich als solche ausweisen. Wer einen echten
+  Browser fernsteuert, bekommt sie einzeln trotzdem; ganz verhindern lässt sich
+  das nicht, solange Menschen sie sehen sollen. Webseiten stehen offen da.
+- **iOS:** Die App zeigt die Angaben noch nicht.
 
 ### Sign in with Apple
 
@@ -715,7 +779,7 @@ Ausschuss-Abos liegen daneben in `committee_subscriptions`.
 
 | Endpunkt | Zweck |
 |---|---|
-| `GET /api/topics` | Themen inkl. Trefferzahl, jüngstem Treffer und `unread_count` |
+| `GET /api/topics` | Themen inkl. Trefferzahl, jüngstem Treffer, `unread_count` und `upcoming` (kommende Tagesordnungspunkte) |
 | `POST /api/topics` · `PUT /api/topics/{id}` · `DELETE /api/topics/{id}` | anlegen, ändern, löschen |
 | `GET /api/topics/suggestions` | anklickbare Vorschläge aus echten Entitäten mit jüngster Ratsaktivität (Ähnlichkeits-Dedupe gegen vorhandene Themen) |
 | `GET /api/topics/{id}/decisions` | gematchte Beschlüsse mit Score |
@@ -729,6 +793,18 @@ Der **„Neu"-Zähler** speist sich aus `topic_hits_seen` (`owner_id`, `topic_id
 Navigation pollt `unread-count` im Minutentakt und zeigt die Zahl an „Meine
 Themen" bzw. einen orangen Punkt am Themen-Tab; das Öffnen der Beschlussliste
 eines Themas ruft `/seen` (`components/nav.tsx`).
+
+**„Steht an"** oben auf jeder Themenkarte kommt aus `upcoming`: die Punkte
+kommender Sitzungen (heute eingeschlossen), die die Tagesordnungs-Klassifikation
+dem Thema zugeordnet hat (`council_agenda_matches`, dieselben Zeilen wie
+„n zu deinen Themen" in der Sitzungsliste). Datum, Uhrzeit, Gremium und Titel
+liefert der Rats-Store (`kommende_punkte`); jede Zeile führt in die Sitzung,
+aufgeklappt am Punkt. Ein **neu angelegtes** Thema bekommt dort erst Treffer,
+wenn sich die Tagesordnung der Sitzung ändert — der Wächter klassifiziert je
+Konto nur einen neuen Tagesordnungsstand (`council_agenda_classified`).
+Die iOS-App zeigt denselben Block (`TopicUpcomingSection` in
+`TopicsAndAccountViews.swift`); das Wort am Tag („Nächste Woche") rechnet dort
+`SessionClock.dayWord` nach denselben Kalenderwochen wie `lib/termin.ts`.
 
 Wie Themen gegen Tagesordnungen und Beschlüsse gematcht werden, steht in
 [KI-Pipeline](/docs/ki-pipeline/) und
@@ -840,6 +916,74 @@ Die Oberfläche pflegt **keine** eigene Anlass-Liste — sie rendert, was der
 Endpunkt liefert. Sonst fiele ein neu dazugekommener Anlass erst auf, wenn sich
 jemand über eine unabschaltbare Meldung ärgert.
 
+#### Abbestellen ohne Anmeldung
+
+Jede Benachrichtigungs-Mail trägt seit 12/2026 einen persönlichen Weg hinaus,
+der kein Passwort braucht (`kern/unsubscribe.py`, angehängt in
+`kern.delivery.deliver_message`): den Link „abbestellen“ im Fuß
+(`/abmelden#<token>`) und die Kopfzeilen `List-Unsubscribe` und
+`List-Unsubscribe-Post`, aus denen Mail-Programme ihren eigenen Knopf bauen
+(RFC 8058). Mails zum Konto selbst (Bestätigung, Passwort) und die Testmail
+tragen ihn nicht.
+
+| Endpunkt | Zweck |
+|---|---|
+| `POST /api/mail/unsubscribe/preview` | wofür der Link steht: gültig oder nicht, Name des Anlasses; ändert nichts |
+| `POST /api/mail/unsubscribe` | nach einem Klick auf der Seite: `scope: kind` nur dieser Anlass, `scope: all` alle Mails |
+| `POST /api/mail/unsubscribe/one-click?t=…` | der Knopf im Mail-Programm, vom Postfach-Anbieter aufgerufen |
+| `GET /api/mail/unsubscribe/one-click?t=…` | dieselbe Adresse im Browser: leitet auf `/abmelden` weiter, ändert nichts |
+
+- **Das Token schaltet nur aus.** Es ist mit `WEB_JWT_SECRET` signiert, trägt
+  `zweck: unsubscribe` und gilt damit nie als Sitzung. Es läuft nicht ab und
+  hängt nicht an `token_version`: Auch eine alte Mail muss nach einem
+  Passwortwechsel noch zum Abbestellen taugen.
+- **„Alle“ heißt alle Mails.** Der Zustellweg `both` wird `push`, `email` wird
+  `off`, und auch die Anlässe aus `IMMER_PER_MAIL` gehen aus. Push auf dem
+  Handy bleibt, wie es war.
+- **Ein Klick im Mail-Programm** heißt ebenfalls alle Mails. Ausnahme sind die
+  seltenen Anlässe aus `IMMER_PER_MAIL`: Wer die Ankündigung „Neu bei
+  Ratslotse“ abbestellt, bekommt weiter, was er aus dem Rat wollte.
+- **Wartendes wird verworfen**, sonst käme es nach dem Abbestellen noch an.
+- Der Link bekommt weder `?von=` noch einen Anmeldelink
+  (`mail_links.PLAIN_PATHS`): Abbestellen ist kein Besuch, den die Mail
+  zurückgeholt hat.
+
+### Verfolgen nur mit E-Mail-Adresse
+
+Hinter dem Schalter `folgen-per-mail` fragt „Kostenlos verfolgen“ auf
+Beschluss- und Themenseiten Gäste nur nach der E-Mail-Adresse, nicht mehr nach
+einem Konto (`web/backend/app/routers/follow.py`,
+`web/frontend/components/follow-by-mail.tsx`). Eine Mail geht raus, der Klick
+darin startet es.
+
+| Endpunkt | Zweck |
+|---|---|
+| `POST /api/follow` | Adresse, Name des Themas und die Seite, auf der es steht; verschickt die Bestätigung und speichert nichts |
+| `POST /api/follow/preview` | wofür der Link aus der Mail steht; ändert nichts |
+| `POST /api/follow/confirm` | nach einem Klick auf `/folgen`: legt das Thema an |
+
+- **Vor dem Klick gibt es kein Konto.** Adresse und Thema stehen nur im
+  signierten Link (`zweck: follow`, 48 Stunden gültig, nie eine Sitzung). Er
+  liegt hinter dem `#`, also in keinem Server-Log. Im Mailprotokoll steht der
+  Versand ohne Adresse.
+- **Der Name muss auf der Seite stehen.** Sonst ließe sich über das Formular
+  ein beliebiger Text an fremde Adressen schicken. Je Adresse gehen höchstens
+  drei Mails am Tag raus, insgesamt 60 in der Stunde; die Antwort ist immer
+  dieselbe und verrät nicht, ob es zu einer Adresse ein Konto gibt.
+- **Der Klick legt ein Konto ohne Anmeldung an** (`password_set = 0`, keine
+  Apple-ID, kein Passkey; `Store.has_sign_in`). An sind nur Tagesordnung und
+  Ergebnis zum Thema; Wochenvorschau, „Neu bei Ratslotse“ und
+  Notiz-Einladungen bleiben aus. Der Klick meldet nicht an.
+- **Zu einer vorhandenen Adresse** kommt nur das Thema hinzu; Passwort und
+  Zustellweg bleiben. War der Zustellweg aus, geht er auf E-Mail. Ein nie
+  bestätigtes Konto wird übernommen wie beim Zurücksetzen des Passworts. Ein
+  gesperrtes antwortet mit 403.
+- **Wer alle Mails abbestellt, wird gelöscht**, wenn sich niemand an dem Konto
+  anmelden kann (`_delete_if_mail_only` in `routers/unsubscribe.py`). Gesperrte
+  Konten bleiben, sonst höbe eine alte Mail die Sperre auf.
+- **Ein richtiges Konto daraus machen:** Wer sich mit der Adresse registriert,
+  bekommt eine Mail mit dem Weg zum ersten Passwort. Die Themen bleiben.
+
 ### Notizen: auf dem Gerät verschlüsselt
 
 Hinter dem Schalter `notizen` gibt es „Meine Notiz“ an Tagesordnungspunkten
@@ -920,7 +1064,30 @@ Zwei Geräte, eine Notiz: Jede Notiz trägt eine Version. Wer eine ältere
 schickt, bekommt 409 und den neuen Stand, und der Client fragt, statt still
 zu überschreiben. Ein Feld speichert dafür nie zweimal zugleich, und die
 Version gilt ab dem Absenden (`use-verschluesselt.ts`): Sonst hielte es den
-eigenen Text von eben für den Stand eines anderen Geräts. Der letzte Weg zu den Notizen lässt sich nicht löschen.
+eigenen Text von eben für den Stand eines anderen Geräts. Auch das Löschen
+nennt die Fassung, die gemeint ist. Der letzte Weg zu den Notizen lässt sich nicht löschen.
+
+**Bis der Server bestätigt, liegt der Text verschlüsselt im Browser**
+(`lib/note-pending.ts`, `localStorage`): eine eigene Notiz als letzter Stand je
+Fenster, eine gemeinsame als unbestätigte Änderungen. Beim nächsten Öffnen
+geht er von selbst hinaus, oder das Feld fragt, wenn inzwischen eine andere
+Fassung da ist. Abmelden löscht ihn, eine abgelaufene Sitzung nicht. Die
+iPhone-App macht es mit der eigenen Notiz genauso (`NotePending`,
+`UserDefaults`); gemeinsame Notizen brauchen dort Netz.
+
+**Neu anfangen** löscht Schlüssel und Notizen und nimmt das Konto aus allen
+gemeinsamen Notizen heraus, denn deren Schlüssel könnte es nicht mehr
+auspacken. Der nächste Schlüssel trägt eine höhere Nummer als jeder frühere
+(`note_key_versions`); ein Gerät mit dem alten Schlüssel kann deshalb nichts
+mehr speichern, was niemand lesen könnte. Die App legt die Nummer dafür mit dem
+Schlüssel im Schlüsselbund ab (`NoteDataKey`); ein Eintrag ohne Nummer aus
+einer älteren Fassung muss erst eine Notiz öffnen, sonst gilt er als veraltet
+und die Notizen werden einmal neu geöffnet. Dasselbe prüft der Server für
+gemeinsame Notizen: Anlegen und Beitreten geht nur mit dem gültigen Schlüssel.
+Angenommene Einladungen per Adresse stehen danach wieder offen da;
+wurde der Notizschlüssel schon übergeben, fällt die Einladung weg und muss neu
+ausgesprochen werden, denn die Übergabe galt dem alten Schlüsselpaar.
+
 Grenzen: 16 KB je Geheimtext, 2.000 Notizen und zehn Passkeys je Konto.
 
 Was man dazu sagen muss, steht auf der Seite und nicht im Kleingedruckten:
@@ -1252,7 +1419,7 @@ selbst entstehen:
 |---|---|
 | E-Mail-Adresse, Passwort-Hash (scrypt), Anzeigename | `web_users` |
 | Apple-Kennung (`apple_sub`) und die von Apple bestätigte Adresse — bei „E-Mail verbergen" eine Weiterleitungsadresse | `web_users` |
-| Themen und Ausschuss-Abos (frei formulierte Interessen) | `topics`, `committee_subscriptions` |
+| Themen und Ausschuss-Abos (frei formulierte Interessen; bei [Verfolgen nur mit E-Mail-Adresse](#verfolgen-nur-mit-e-mail-adresse) erst nach dem Klick in der Mail) | `topics`, `committee_subscriptions` |
 | gesehene Treffer, im Rückblick „Seit deinem letzten Besuch“ abgehakte Einträge, Onboarding-Fortschritt, Abzeichen-Stand | `topic_hits_seen`, `today_updates_seen`, `web_users.onboarding`, `web_users.badges` |
 | Ratsmitglied, dessen Gremien in den Werkzeugen zuerst stehen (selbst gewählt oder von einem Admin gesetzt; andere Konten sehen es nicht) | `web_users.council_person_id` |
 | Quiz-Antworten (Punkte je Gebiet) | `quiz_answers` |
@@ -1268,7 +1435,8 @@ in der App das Anmelde-Token und der oben beschriebene Cache für Inhalte.
 **Nicht** übernommen werden die **Kontaktdaten der Mandatsträger*innen** aus dem
 Ratsinformationssystem (Adresse, Telefon, Beruf auf den Personenseiten) — das
 ist eine bewusste Entscheidung der Stammdaten-Auswertung, siehe
-[Ratsdokumente & Beschlüsse](/docs/beschluesse/).
+[Ratsdokumente & Beschlüsse](/docs/beschluesse/). Auf einer Personen-Seite steht
+nur, was die Person selbst dafür geschickt hat.
 
 Die vollständige, verbindliche Fassung steht auf der Datenschutzseite der App:
 [ratslotse.de/datenschutz](https://ratslotse.de/datenschutz) (Quelle:

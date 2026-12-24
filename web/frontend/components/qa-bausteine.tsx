@@ -453,6 +453,10 @@ export type ParteiMeinung = {
 
 /* --------------------------- Antworttext ---------------------------- */
 
+/** The small numbered chip that marks a source at a statement — in the
+ *  answers of „Frag den Rat“ and in the reading chapters of a topic page. */
+export const ZITAT_CHIP = "mx-0.5 inline-flex h-4 min-w-4 -translate-y-[3px] items-center justify-center rounded bg-primary/10 px-1 align-baseline text-[10px] font-semibold leading-none text-primary no-underline transition-colors hover:bg-primary/20";
+
 /**
  * Antworttext mit Fußnoten und SPARSAMEM Markdown: "[id]" → nummerierte Chips;
  * "**fett**" → <strong>; "*kursiv*" → <em> (lib/kursiv.ts); "- "-Zeilen → echte Liste; "## " → Zwischen-
@@ -463,14 +467,13 @@ export type ParteiMeinung = {
  * Seite gibt es kein Peek — dort verlinkt `quelleHref` auf die Quellenliste.
  */
 export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
-  anlBuchstaben, onAnlage, anlageHref, ankerPrefix, berichtKoepfe, personen, tabellenHilfen }: {
+  anlBuchstaben, onAnlage, ankerPrefix, berichtKoepfe, personen, tabellenHilfen, ende }: {
   text: string; idToNum: Map<number, number>;
   onJump?: (id: number) => void;
   quelleHref?: (nummer: number) => string;
   /** Anlagen-Belege des Recherche-Berichts: nr → a/b/c. */
   anlBuchstaben?: Map<number, string>;
   onAnlage?: (nr: number) => void;
-  anlageHref?: (nr: number) => string;
   /** RG-10: „## "-Köpfe bekommen ids `${ankerPrefix}-${i}` für Sprungmarken. */
   ankerPrefix?: string;
   /** RG-10: Bericht-Köpfe größer (Display-Font) statt der kompakten Task-32-Optik. */
@@ -481,6 +484,9 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
   /** Je Markdown-Tabelle ihre Lesehilfen vom Server, in Lesereihenfolge
    *  (`table_analysis`, council/report_table.analyse_answer). */
   tabellenHilfen?: unknown[] | null;
+  /** Steht am Ende der letzten Zeile, nicht in einer eigenen — die
+   *  Schreibmarke, solange die Antwort wächst (components/strom-text.tsx). */
+  ende?: React.ReactNode;
 }) {
   const lexikon = usePersonenLexikon();
   const personenEff = personen ?? lexikon;
@@ -603,13 +609,13 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
         return onAnlage ? (
           <button key={`${keyBase}-${i}`} type="button" onClick={() => onAnlage(nr)}
             title="Zur Anlage springen (Gutachten, Konzept, Stellungnahme)"
-            aria-label={`Anlage ${b} anzeigen`} className={anlClass}>
+            aria-label={`Anlage ${b} anzeigen`} data-beleg={b} className={anlClass}>
             {b}
           </button>
         ) : (
-          <a key={`${keyBase}-${i}`} href={anlageHref ? anlageHref(nr) : `#anlage-${nr}`}
+          <a key={`${keyBase}-${i}`} href={`#anlage-${nr}`}
             title="Zur Anlage springen (Gutachten, Konzept, Stellungnahme)"
-            aria-label={`Anlage ${b} anzeigen`} className={anlClass}>
+            aria-label={`Anlage ${b} anzeigen`} data-beleg={b} className={anlClass}>
             {b}
           </a>
         );
@@ -621,17 +627,17 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
           <span key={`${keyBase}-${i}`} className="whitespace-nowrap">
             {ids.map((id) => {
               const nummer = idToNum.get(id)!;
-              const chipClass = "mx-0.5 inline-flex h-4 min-w-4 -translate-y-[3px] items-center justify-center rounded bg-primary/10 px-1 align-baseline text-[10px] font-semibold leading-none text-primary no-underline transition-colors hover:bg-primary/20";
+              const chipClass = ZITAT_CHIP;
               return onJump ? (
                 <button key={id} type="button" onClick={() => onJump(id)}
                   title="Zur zitierten Quelle springen" aria-label={`Quelle ${nummer} anzeigen`}
-                  className={chipClass}>
+                  data-beleg={nummer} className={chipClass}>
                   {nummer}
                 </button>
               ) : (
                 <a key={id} href={quelleHref ? quelleHref(nummer) : `#source-${nummer}`}
                   title="Zur zitierten Quelle springen" aria-label={`Quelle ${nummer} anzeigen`}
-                  className={chipClass}>
+                  data-beleg={nummer} className={chipClass}>
                   {nummer}
                 </a>
               );
@@ -674,6 +680,9 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
           else if (g && g.art === art && art === "text") g.zeilen.push(z);
           else gruppen.push({ art, zeilen: [z] });
         }
+        // Die Schreibmarke gehört in die letzte Gruppe des letzten Blocks.
+        const amEnde = (gi: number) =>
+          ende != null && bi === bloecke.length - 1 && gi === gruppen.length - 1 ? ende : null;
         return (
           <span key={bi} className="block [&:not(:first-child)]:mt-2.5">
             {gruppen.map((g, gi) =>
@@ -684,7 +693,7 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
                     berichtKoepfe
                       ? "mt-4 font-display text-lg font-bold tracking-tight"
                       : "mt-3 text-lese font-bold tracking-tight")}>
-                  {inline(g.zeilen[0].trim().replace(/^##\s+/, ""), `${bi}-${gi}`)}
+                  {inline(g.zeilen[0].trim().replace(/^##\s+/, ""), `${bi}-${gi}`)}{amEnde(gi)}
                 </span>
               ) : g.art === "unterkopf" ? (
                 <span key={gi}
@@ -692,15 +701,18 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
                     berichtKoepfe
                       ? "mt-3 font-display text-lese font-bold tracking-tight"
                       : "mt-2.5 text-lese font-semibold tracking-tight")}>
-                  {inline(g.zeilen[0].trim().replace(/^#{1,6}\s+/, ""), `${bi}-${gi}`)}
+                  {inline(g.zeilen[0].trim().replace(/^#{1,6}\s+/, ""), `${bi}-${gi}`)}{amEnde(gi)}
                 </span>
               ) : g.art === "tabelle" ? (
-                <AntwortTabelleBlock key={gi} zeilen={g.zeilen}
-                  hilfen={tabellenHilfen?.[++tabellenIndex]}
-                  zelle={(t, k) => inline(t, `${bi}-${gi}-${k}`)} />
+                <Fragment key={gi}>
+                  <AntwortTabelleBlock zeilen={g.zeilen}
+                    hilfen={tabellenHilfen?.[++tabellenIndex]}
+                    zelle={(t, k) => inline(t, `${bi}-${gi}-${k}`)} />
+                  {amEnde(gi)}
+                </Fragment>
               ) : g.art === "liste" ? (
                 <ul key={gi} className="my-1.5 space-y-1 pl-1">
-                  {g.zeilen.filter((z) => z.trim()).map((z, zi) => (
+                  {g.zeilen.filter((z) => z.trim()).map((z, zi, alle) => (
                     <li key={zi} className="flex gap-2">
                       <span aria-hidden className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-primary/60" />
                       <span className="min-w-0 whitespace-normal">{(() => {
@@ -709,12 +721,12 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
                         const knoten = inline(zeile, `${bi}-${gi}-${zi}`);
                         parteiHinweis = null;
                         return knoten;
-                      })()}</span>
+                      })()}{zi === alle.length - 1 ? amEnde(gi) : null}</span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <span key={gi}>{inline(g.zeilen.join("\n"), `${bi}-${gi}`)}</span>
+                <span key={gi}>{inline(g.zeilen.join("\n"), `${bi}-${gi}`)}{amEnde(gi)}</span>
               ))}
           </span>
         );
@@ -831,14 +843,14 @@ export function QuellenAbschnitt({ icon: Icon, titel, zusatz, extern = false, ch
   return (
     <section className={cn("rounded-xl border p-3",
       extern ? "border-dashed border-border" : "border-border bg-card", className)}>
-      <div className="flex items-center justify-between gap-2">
+      <div data-block-head className="flex items-center justify-between gap-2">
         <h3 className="flex min-w-0 items-center gap-1.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.1em] text-foreground/80">
           <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
           <span className="truncate">{titel}</span>
         </h3>
         {zusatz && <span className="shrink-0 whitespace-nowrap text-[11.5px] text-muted-foreground">{zusatz}</span>}
       </div>
-      <div className="mt-2">{children}</div>
+      <div className="mt-2" data-block-content>{children}</div>
     </section>
   );
 }
@@ -896,53 +908,70 @@ export function MehrKnopf({ offen, anzahl, onClick, einheit }: {
   );
 }
 
-/** Task 33: Anlagen-Treffer der Gründlichen Recherche — Gutachten und
- *  Konzepte, verlinkt aufs öffentliche PDF im Ratsinformationssystem. */
+/** One attachment, set like a cited decision (`quellen-block.tsx`): mark,
+ *  title, one line of data. Until 22.12.2026 the title stood two sizes larger
+ *  than that of a decision, with the number in a column of its own. */
+export function AnlageZeile({ a, buchstabe, id, hervor = false }: {
+  a: AnlagenHinweis; buchstabe?: string; id?: string;
+  /** The reader points at this attachment in the text. */
+  hervor?: boolean;
+}) {
+  return (
+    <a id={id} href={nurHttps(a.url)} target="_blank" rel="noopener noreferrer"
+      className={cn("group flex w-full scroll-mt-16 items-start gap-2.5 rounded-lg px-1.5 py-1.5 text-left transition-colors hover:bg-muted",
+        hervor && "bg-primary/10 ring-1 ring-primary/40")}>
+      {buchstabe && (
+        <span aria-hidden className="mt-px flex h-5 min-w-5 shrink-0 items-center justify-center rounded-md border border-primary/40 px-1 text-[11px] font-bold text-primary">
+          {buchstabe}
+        </span>
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="block break-words text-sm font-medium leading-snug">{a.label || "Anlage"}</span>
+        {a.template_number && (
+          <span className="mt-0.5 block break-words font-mono text-[11.5px] text-muted-foreground">Vorlage {a.template_number}</span>
+        )}
+        {a.template_title && (
+          <span className="mt-0.5 block break-words text-[13px] leading-snug text-muted-foreground">zu: {a.template_title}</span>
+        )}
+        {a.excerpt && (
+          <span className="mt-0.5 block break-words text-[13px] leading-snug text-muted-foreground">
+            {a.excerpt}{a.excerpt.length >= 220 ? "…" : ""}
+          </span>
+        )}
+      </span>
+      <ExternalLink className="mt-1 h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
+    </a>
+  );
+}
+
+/** So viele Anlagen stehen da, solange keine belegt ist. */
+const ANLAGEN_SICHTBAR = 3;
+
+/** Attachments, templates and budget papers behind an answer, linked to the
+ *  public document. The cited ones stand open; what was only read waits
+ *  behind the button — a look-up before the answer can bring ten of them. */
 export function AnlagenBlock({ attachments, ankerPrefix, buchstaben }: {
   attachments: AnlagenHinweis[]; ankerPrefix: string;
   /** nr → a/b/c für die im Bericht belegten Anlagen. */
   buchstaben: Map<number, string>;
 }) {
-  const belegt = [...buchstaben.keys()].length;
+  const [alle, setAlle] = useState(false);
+  const nummeriert = attachments.map((a, i) => ({ a, nr: anlageNummer(a, i) }));
+  const belegt = nummeriert.filter(({ nr }) => buchstaben.has(nr));
+  const vorn = belegt.length > 0 ? belegt : nummeriert.slice(0, ANLAGEN_SICHTBAR);
+  const rest = nummeriert.filter((x) => !vorn.includes(x));
   return (
     <QuellenAbschnitt icon={FileText} titel="Anlagen" zusatz={attachments.length}>
-      <ul className="space-y-2">
-        {attachments.map((a, i) => {
-          const nr = anlageNummer(a, i);
-          const b = buchstaben.get(nr);
-          return (
-          <li key={i} id={`${ankerPrefix}-${nr}`}
-            className="scroll-mt-16 text-hinweis">
-            <a href={nurHttps(a.url)} target="_blank" rel="noopener noreferrer"
-              className="group flex flex-wrap items-baseline gap-2">
-              {b && (
-                <span aria-hidden
-                  className="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded border border-primary/25 px-1 text-[10px] font-semibold leading-none text-primary/90">
-                  {b}
-                </span>
-              )}
-              <span className="min-w-0 flex-1 break-words text-quelle font-medium group-hover:underline">
-                {a.label || "Anlage"}
-              </span>
-              {a.template_number && (
-                <span className="font-mono text-meta text-muted-foreground">{a.template_number}</span>
-              )}
-              <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
-            </a>
-            {a.template_title && (
-              <p className="mt-1 break-words text-meta text-muted-foreground">zu: {a.template_title}</p>
-            )}
-            {a.excerpt && (
-              <p className="mt-0.5 text-muted-foreground">{a.excerpt}{a.excerpt.length >= 220 ? "…" : ""}</p>
-            )}
+      <ul className="-mx-1.5 flex flex-col">
+        {(alle ? [...vorn, ...rest] : vorn).map(({ a, nr }) => (
+          <li key={nr}>
+            <AnlageZeile a={a} buchstabe={buchstaben.get(nr)} id={`${ankerPrefix}-${nr}`} />
           </li>
-          );
-        })}
+        ))}
       </ul>
-      {belegt > 0 && belegt < attachments.length && (
-        <p className="mt-2 text-hinweis text-muted-foreground">
-          Die übrigen wurden gelesen, aber im Bericht nicht belegt.
-        </p>
+      {rest.length > 0 && (
+        <MehrKnopf offen={alle} anzahl={rest.length} onClick={() => setAlle((v) => !v)}
+          einheit={belegt.length > 0 ? "weitere gelesen" : undefined} />
       )}
     </QuellenAbschnitt>
   );
@@ -1002,7 +1031,7 @@ export function RulesOfProcedureBlock({ card }: { card: RulesOfProcedureCard }) 
   const veraltet = card.state !== "current";
   return (
     <div className="rounded-xl border border-dashed border-border p-3">
-      <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+      <p data-block-head className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
         Aus der Geschäftsordnung des Rates
       </p>
       {card.sections.length > 0 && (
@@ -1199,13 +1228,15 @@ function ladeDebatten(question: string, decisionIds: number[]): Promise<Debatten
  *  (`POST /council/debates`, ohne Sprachmodell) und hängt an, was fehlt.
  *  Anlass: Die Aussage der Verwaltung vom 16.04.2026 zum Schlossplatz-
  *  Spielplatz stand weder in der Antwort noch sonst irgendwo zum Nachlesen. */
-export function DebattenBaustein({ question, beschlussIds, debates, nachladen = true, wartet = false }: {
+export function DebattenBaustein({ question, beschlussIds, debates, nachladen = true, wartet = false, onStand }: {
   question: string; beschlussIds: number[]; debates: DebattenHinweis[];
   /** Aus, solange die Antwort noch streamt — erst danach lohnt es. */
   nachladen?: boolean;
   /** Die Antwort läuft noch, das Nachladen kommt erst danach: Bis dahin
    *  steht der Platzhalter da, statt dass der Kasten später hineinspringt. */
   wartet?: boolean;
+  /** Meldet, wie viele Beiträge da sind — für die Zeile in „Mehr dazu“. */
+  onStand?: (stand: { laedt: boolean; n: number }) => void;
 }) {
   const [weitere, setWeitere] = useState<DebattenHinweis[] | null>(
     () => debattenCache.get(question) ?? null);
@@ -1227,6 +1258,10 @@ export function DebattenBaustein({ question, beschlussIds, debates, nachladen = 
     const neu = (weitere ?? []).filter((d) => !gesehen.has(debatteSchluessel(d)));
     return { liste: [...debates, ...neu], neu: neu.length };
   }, [debates, weitere]);
+
+  const anzahl = alle.liste.length;
+  const laedtNoch = nachladen && weitere === null;
+  useEffect(() => { onStand?.({ laedt: laedtNoch, n: anzahl }); }, [onStand, laedtNoch, anzahl]);
 
   if (alle.liste.length === 0) {
     return wartet || (nachladen && weitere === null)
@@ -1375,7 +1410,7 @@ function DebattenZeile({ d, artLabel }: { d: DebattenHinweis; artLabel: Record<s
 
 /** Haltungs-Badge: Wort statt Grafik (RG-05-Verbot von Stimm-Balken gilt
  *  weiter); „offen" bekommt kein Badge — Grau neben Grau wäre nur Rauschen. */
-const HALTUNG_BADGE: Record<string, { label: string; cls: string }> = {
+export const HALTUNG_BADGE: Record<string, { label: string; cls: string }> = {
   "dafür": { label: "dafür", cls: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300" },
   "dagegen": { label: "dagegen", cls: "bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300" },
   "gewandelt": { label: "Haltung gewandelt", cls: "bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300" },
@@ -1443,7 +1478,7 @@ export function ParteienListe({
     <div className="rounded-xl border border-border bg-card p-3.5 shadow-sm print:break-inside-avoid">
       {/* Umbrechen statt quetschen: Bei 320 px passen Kicker und Zählung
           nicht nebeneinander — sonst zerfielen beide in je zwei Zeilen. */}
-      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+      <div data-block-head className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
         <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
           Aus den Ratsdebatten
         </p>

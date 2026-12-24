@@ -187,10 +187,8 @@ export function EinnahmenWerkbank({
           <div className="rounded-xl border border-dashed border-border p-3">
             <p className="text-[12.5px] font-semibold">Grundsteuer B</p>
             <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">
-              Hier fehlt uns gerade die Grundlage: Der offene Datensatz führt Grundsteuer A
-              und B in einer Spalte, und die belegte Aufteilung aus dem Realsteuervergleich
-              des Landes liegt nicht vor. Wir schätzen nicht — sobald die Reihe da ist,
-              steht der Regler hier.
+              Der offene Datensatz führt Grundsteuer A und B in einer Spalte, und die
+              Aufteilung aus dem Realsteuervergleich des Landes liegt gerade nicht vor.
             </p>
           </div>
         ) : (

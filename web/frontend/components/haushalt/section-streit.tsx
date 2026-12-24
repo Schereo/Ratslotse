@@ -78,7 +78,7 @@ import {
 import { Beleg } from "@/components/haushalt/source";
 import { StreitListenInhalt } from "@/components/haushalt/streit-listeninhalt";
 import { StreitFinanzhaushalt } from "@/components/haushalt/streit-finanzhaushalt";
-import type { AenderungslistenDaten } from "@/lib/haushalt-aenderungslisten";
+import { aenderungslistenUrl, type AenderungslistenDaten } from "@/lib/haushalt-aenderungslisten";
 import { PunkteBilanz, PunkteZeile } from "@/components/grafik/punkte-bilanz";
 import { LottiErklaert } from "@/components/haushalt/lotti-erklaert";
 import { OutcomeBadge, OutcomeDot } from "@/components/decision-ui";
@@ -304,13 +304,14 @@ export function StreitAbschnitt() {
   useEffect(() => { if (fetched) setPrevious(fetched); }, [fetched]);
   const data = fetched ?? previous;
 
-  // Die Inhalts-Ebene lädt getrennt: Die Streit-Antwort trägt schon den
-  // Wortlaut einer ganzen Debatte, und die Listen braucht erst, wer bis zu
-  // ihrem Block liest.
-  const { data: listen } = useFetch<AenderungslistenDaten>("/council/budget/amendment-lists");
-
   const years = useMemo(() => jahrgaenge(data ?? null), [data]);
   const year = gewaehltesJahr && years.includes(gewaehltesJahr) ? gewaehltesJahr : years[0] ?? null;
+
+  // Die Inhalts-Ebene lädt getrennt, und nur für den gewählten Jahrgang: Die
+  // Streit-Antwort trägt schon den Wortlaut einer ganzen Debatte, und beide
+  // Listen-Blöcke zeigen nur diesen einen Jahrgang.
+  const { data: listen } = useFetch<AenderungslistenDaten>(
+    year != null ? aenderungslistenUrl(year) : null, { shared: true });
   const r = useMemo(() => runde(data ?? null, year), [data, year]);
 
   const debatte = debattenStation(r);

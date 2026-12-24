@@ -12,6 +12,7 @@ import json
 import os
 import time
 from collections.abc import Generator, Iterator
+from types import SimpleNamespace
 from typing import Any
 
 from openai import (
@@ -223,6 +224,13 @@ WEB_DENKAUFWAND: dict[tuple[str, str], str] = {
     # Treffer, die Zerlegung trägt die Facetten der gründlichen Recherche.
     ("openai/gpt-5.6-luna", "qa_analysis"): "low",
     ("openai/gpt-5.6-luna", "qa_query_expansion"): "low",
+    # The short analysis on a topic page (``qa.analyse_topic_question``): six
+    # fields, no plan. Measured 21.12.2026 on eight questions of the
+    # Cäcilienbrücke page: ``none`` 0.97–1.3 s (median 1.05), ``low`` 0.93–6.5 s
+    # (median 1.65) — the same judgement on every question, ``low`` only
+    # thinks for 50 to 90 tokens on some of them. Only a lookup key here: the
+    # call itself stays the feature ``qa_analysis`` (routing, cost tracking).
+    ("openai/gpt-5.6-luna", "qa_analysis_topic_page"): "none",
     ("openai/gpt-5.6-luna", "deep_decomposition"): "low",
     # Die Antwort von „Frag den Rat“ (Begründung im Kopf dieser Tabelle).
     # Nur ``qa_answer``: das Vereinfachen (``qa_simple``) schreibt eine
@@ -336,12 +344,13 @@ OHNE_NUTZEREINGABE: frozenset[str] = frozenset({
     # Bewertungen und Kurzfassungen von Beschlüssen und Tagesordnungen
     "impact_rating", "impact_rating_agenda", "interest_rating", "goal_rating",
     "simple_summary", "session_summary", "session_highlight", "session_highlight_verify",
-    "session_highlight_select",
+    "session_highlight_select", "session_instagram", "session_instagram_verify",
     "committee_summary", "topic_classification", "field_recap",
     "daily_find_story", "week_number", "quiz_generation", "quiz_verify", "quiz_appeal", "quiz_motion_context",
     # Protokolle, Anlagen, Sitzungs-Mitschnitt
     "minutes_extraction", "attachment_ocr", "speeches", "video_results",
     "livestream_transcript", "live_top_tracker", "live_agenda_changes",
+    "live_claim_gate", "live_claim_detect", "live_claim_check", "live_claim_confirm",
     # Entitäten, Orte, Viertel
     "entity_ner", "entity_duplicates", "entity_description", "decision_places",
     "district_projects",
@@ -477,6 +486,31 @@ EU_ZUERST: dict[str, tuple[str, ...]] = {
     "anthropic/claude-haiku-5.5": ("google-vertex/europe", "amazon-bedrock/eu-west-1"),
     # Nur der Richter der Gold-Evals (`quality_judge`) — keine echten Nutzerfragen.
     "anthropic/claude-opus-5.5": ("google-vertex/europe", "amazon-bedrock/eu-west-1"),
+}
+
+#: **Named US exception for OpenRouter's Decisions API** — strictly one
+#: ``(feature, model)`` pair, not a general relaxation of :data:`EU_ZUERST`.
+#:
+#: **Tim's decision 21.12.2026:** The topic-page question judgement
+#: (``qa_topic_decision``) may run on TypeSafe in the US
+#: (``typesafe/jev-1.16`` via ``typesafe/zdr``). Reason: none of the 48
+#: decision models on OpenRouter offered an EU endpoint (checked 21.12.2026),
+#: and ``typesafe/jev-1.16`` answered 21 of 22 test questions right with a
+#: median latency of 231–263 ms (compared with ~1.1 s for the chat-based
+#: ``qa.analyse_topic_question``).
+#:
+#: **What leaves the EU:** only the user's question, the last turns of the
+#: conversation, and the topic page's title and chapter titles — no account
+#: data. **What stays:** the answer itself runs on Azure EU as before, and
+#: TypeSafe runs with Zero Data Retention (``zdr: true``), no training
+#: (``data_collection: deny``), and the China exclusion list unchanged.
+#: :func:`decide` rejects every other user-input feature or model with
+#: :class:`KeinEuAnbieter` before sending any request; ``tests/test_llm.py``
+#: guards this exact map.
+ENTSCHEIDUNG_AUSNAHME: dict[str, dict[str, tuple[str, ...]]] = {
+    "qa_topic_decision": {
+        "typesafe/jev-1.16": ("typesafe/zdr",),
+    },
 }
 
 #: **Der Notausgang aus „nur EU".** Gesetzt (``1``), darf ein Aufruf mit
@@ -757,6 +791,16 @@ class InhaltsfilterTreffer(RuntimeError):
 
     Als Fehler kann der Aufrufer neu anlaufen (die Recherche tut das ohnehin
     dreimal) oder den Datensatz überspringen (:func:`is_content_filter`).
+    """
+
+
+class EntscheidungFehler(RuntimeError):
+    """OpenRouter's Decisions API failed or returned an unusable response.
+
+    Raised on HTTP/network errors, timeouts, invalid JSON, or a response body
+    without an ``answers`` dict. :func:`decide` runs inside a web request and
+    deliberately does neither patient retries nor a fallback model — the caller
+    owns the slower fallback path.
     """
 
 
@@ -1317,3 +1361,101 @@ def chat_stream_events(**kwargs: Any) -> Generator[tuple[str, Any], None, None]:
             _mitschnitt(feature, kwargs, "".join(teile), antwort_modell=antwort_modell,
                         abgebrochen=not fertig, finish_reason=grund, usage_obj=verbrauch,
                         anbieter=antwort_anbieter, rueckfall=rueckfall)
+
+
+def _decide_routing(feature: str, model: str) -> dict[str, Any]:
+    """Provider routing block for :func:`decide`.
+
+    - Features without user input (:data:`OHNE_NUTZEREINGABE`): standard
+      non-ZDR routing (``data_collection: deny``, China ignore list, no
+      ``zdr``, no ``only``).
+    - Features with user input: allowed only when ``(feature, model)`` is
+      listed in :data:`ENTSCHEIDUNG_AUSNAHME` (pinned ``only`` endpoints,
+      ``zdr: true``, ``data_collection: deny``, China ignore list); otherwise
+      raises :class:`KeinEuAnbieter` before any request.
+    - ``NWZ_OPENROUTER_ROUTING=off`` disables routing and the EU gate, as for
+      chat calls; :data:`AUSSERHALB_EU_ENV` lifts the :class:`KeinEuAnbieter`
+      gate while keeping ``data_collection: deny``, China ignore list and
+      :func:`zdr_pflicht`.
+    """
+    if not nutzereingabe(feature):
+        return _routing_extra_body(zdr=False)
+    if os.environ.get("NWZ_OPENROUTER_ROUTING", "on").strip().lower() == "off":
+        return {}
+    anbieter = ENTSCHEIDUNG_AUSNAHME.get(feature, {}).get(model)
+    if anbieter:
+        return _routing_extra_body(zdr=True, only=anbieter)
+    if ausserhalb_eu_erlaubt():
+        return _routing_extra_body(zdr=zdr_pflicht(feature))
+    raise KeinEuAnbieter(
+        f"{model!r} ist für Entscheidungen nicht freigegeben (Feature {feature!r}). "
+        f"Nutzereingaben über /decisions sind nur für benannte Ausnahmen in "
+        f"ENTSCHEIDUNG_AUSNAHME erlaubt (oder vorübergehend mit {AUSSERHALB_EU_ENV}=1).")
+
+
+def _decisions_usage(raw: dict[str, Any]) -> Any:
+    """Adapt the Decisions API ``usage`` dict to the object shape expected by :func:`_record_usage`."""
+    pin = raw.get("input_tokens") if raw.get("input_tokens") is not None else raw.get("prompt_tokens", 0)
+    pout = raw.get("output_tokens") if raw.get("output_tokens") is not None else raw.get("completion_tokens", 0)
+    return SimpleNamespace(
+        prompt_tokens=pin,
+        completion_tokens=pout,
+        cost=raw.get("cost"),
+        prompt_tokens_details=raw.get("input_tokens_details") or raw.get("prompt_tokens_details"),
+    )
+
+
+def decide(
+    *,
+    model: str,
+    state: Any,
+    questions: dict[str, dict[str, Any]],
+    _feature: str,
+    timeout: float = 2.5,
+) -> dict[str, dict[str, Any]]:
+    """Call OpenRouter's Decisions API (``POST /decisions``) with GDPR routing.
+
+    Returns ``answers`` filtered to the requested keys whose returned ``type``
+    matches what was asked for; refusals, missing keys and mismatched types are
+    omitted so the caller decides what a missing answer means.
+
+    Raises :class:`KeinEuAnbieter` before any request for unapproved user-input
+    ``(feature, model)`` pairs, and :class:`EntscheidungFehler` on HTTP/network
+    errors, timeouts, invalid JSON or a body without ``answers``. No retries
+    and no fallback model.
+    """
+    routing = _decide_routing(_feature, model)
+    body: dict[str, Any] = {
+        "model": model,
+        "state": state,
+        "questions": questions,
+        **routing,
+    }
+    client = get_client()
+    try:
+        data = client.post(
+            "/decisions",
+            body=body,
+            cast_to=object,
+            options={"timeout": timeout},
+        )
+    except (APIError, httpx.HTTPError, ValueError) as exc:
+        raise EntscheidungFehler(f"{model}: /decisions fehlgeschlagen ({_feature}): {exc}") from exc
+    if not isinstance(data, dict):
+        raise EntscheidungFehler(
+            f"{model}: /decisions lieferte kein JSON-Objekt ({type(data).__name__})")
+    raw_answers = data.get("answers")
+    if not isinstance(raw_answers, dict):
+        fehler = data.get("error")
+        hinweis = f" — {fehler}" if fehler else ""
+        raise EntscheidungFehler(f"{model}: /decisions-Antwort ohne answers{hinweis}")
+    raw_usage = data.get("usage")
+    if isinstance(raw_usage, dict):
+        _record_usage(_feature, model, _decisions_usage(raw_usage))
+    out: dict[str, dict[str, Any]] = {}
+    for key, spec in questions.items():
+        ans = raw_answers.get(key)
+        expected = spec.get("type") if isinstance(spec, dict) else None
+        if isinstance(ans, dict) and expected is not None and ans.get("type") == expected:
+            out[key] = ans
+    return out

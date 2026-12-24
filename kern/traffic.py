@@ -53,6 +53,10 @@ SOURCES: dict[str, str] = {
     "direct": "direkt",
 }
 
+#: Visits someone's search brought here — by a search engine or an AI service.
+SEARCH_SOURCES = frozenset({"google", "bing", "duckduckgo", "ecosia", "search_other"})
+AI_SOURCES = frozenset({"chatgpt", "perplexity", "claude", "gemini", "copilot", "ai_other"})
+
 #: (pattern on the host, category) — first match wins, so the more specific
 #: hosts stand first (gemini.google.com before google, copilot before bing).
 _HOSTS: tuple[tuple[re.Pattern[str], str], ...] = tuple(
@@ -230,6 +234,34 @@ BOT_CATEGORIES: dict[str, tuple[str, str]] = {
 }
 
 
+#: Browser family → German label (``visit_networks``). Families only, no
+#: version and no system: together with the network they must not single
+#: anyone out.
+BROWSERS: dict[str, str] = {
+    "chrome": "Chrome", "safari": "Safari", "firefox": "Firefox", "edge": "Edge",
+    "samsung": "Samsung Internet", "opera": "Opera",
+    "headless": "ferngesteuerter Browser", "bot": "Bot", "other": "anderer Browser",
+}
+
+#: First match wins — nearly every browser also calls itself Chrome or Safari.
+_BROWSER_MARKS: tuple[tuple[str, str], ...] = (
+    ("headless", "headless"), ("phantomjs", "headless"),
+    ("edg/", "edge"), ("edga/", "edge"), ("edgios/", "edge"),
+    ("opr/", "opera"), ("samsungbrowser/", "samsung"),
+    ("firefox/", "firefox"), ("fxios/", "firefox"),
+    ("chrome/", "chrome"), ("crios/", "chrome"), ("safari/", "safari"),
+)
+
+
+def classify_browser(user_agent: str | None) -> str:
+    """The browser family, always a key of ``BROWSERS``. The user agent
+    itself ends here."""
+    if classify_bot(user_agent):
+        return "bot"
+    ua = (user_agent or "").lower()[:400]
+    return next((family for mark, family in _BROWSER_MARKS if mark in ua), "other")
+
+
 def classify_bot(user_agent: str | None) -> str | None:
     """A category from ``BOT_CATEGORIES``, or ``None`` for anything that is
     not recognisably a bot (and is then not counted at all)."""
@@ -240,6 +272,19 @@ def classify_bot(user_agent: str | None) -> str | None:
         if needle in ua:
             return category
     return "other_bot" if _GENERIC_BOT.search(ua) else None
+
+
+#: Libraries and tools that name themselves — no browser somebody reads with.
+_TOOL = re.compile(
+    r"^$|headless|phantomjs|selenium|puppeteer|playwright|scrapy|curl/|wget|python|aiohttp|httpx|"
+    r"node-fetch|axios|undici|go-http-client|okhttp|libwww|java/|ruby|perl|httpclient", re.I)
+
+
+def is_automated(user_agent: str | None) -> bool:
+    """Says of itself that it is a program: a known bot, a library, a browser
+    under remote control — or it says nothing. Courtesy, not protection:
+    whoever wants to pretend sends another name."""
+    return classify_bot(user_agent) is not None or bool(_TOOL.search((user_agent or "").strip()))
 
 
 #: page kind → German label; what a crawler fetched.

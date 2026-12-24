@@ -14,7 +14,7 @@ from kern.store import Store
 
 from ..config import get_settings
 from ..antworten import Ok
-from ..deps import get_store, require_active
+from ..deps import get_council_store, get_store, require_active
 from ..ratelimit import (
     client_error_limiter, feedback_limiter, page_view_limiter, support_limiter, ui_event_limiter,
 )
@@ -224,7 +224,9 @@ def seitenaufruf(payload: PageViewIn, request: Request,
     **Was gespeichert wird.** Tag, Seitenmuster aus der Positivliste, Client
     und das Ja/Nein „war jemand angemeldet". Kein Konto, keine Kennung, keine
     Query, kein Referrer, keine IP — ``kern/seitenaufrufe.py`` begründet jedes
-    Feld einzeln, ``tests/test_seitenaufrufe.py`` hält die Liste fest.
+    Feld einzeln, ``tests/test_seitenaufrufe.py`` hält die Liste fest. For
+    visits without account and referrer the network operator and the browser
+    family are counted as sums per day (``visit_networks``).
 
     **Ohne Cookie, ohne Kontoauflösung.** Ob jemand angemeldet war, sagt der
     Client selbst (``logged_in``); der Server schaut dafür in kein Token und
@@ -259,14 +261,35 @@ def seitenaufruf(payload: PageViewIn, request: Request,
                 route)
         # Did the visit go on? The first page counts a visit, the second page
         # of the same tab counts it as continued (``visit_depth``). The admin
-        # overview shows visits of exactly one page with no referrer next to
-        # the guest count — people with a bookmark and unrecognised programs
-        # look alike there, so the number is shown, not removed.
+        # panel shows visits of exactly one page with no referrer next to the
+        # main figures, not in them — people with a bookmark and unrecognised
+        # programs look alike there.
         if payload.entry and payload.first:
             store.count_visit_depth(payload.entry, angemeldet=bool(payload.logged_in))
+            # Without account and referrer also the network and the browser
+            # family — the group programs hide in. The address ends in the
+            # local lookup, the user agent in its family (``visit_networks``).
+            if payload.entry == "direct" and not payload.logged_in:
+                from kern import ip_networks
+                kind, network = ip_networks.lookup(request.client.host if request.client else None)
+                store.count_visit_network(network, kind,
+                                          traffic.classify_browser(request.headers.get("user-agent")))
         elif payload.entry and payload.second:
             store.count_visit_depth(payload.entry, angemeldet=bool(payload.entry_logged_in),
                                     second=True)
+        # Which topic page — only without an account (``topic_page_visits``).
+        # A view that is not the first of its tab came from a page of ours.
+        if payload.topic and not payload.logged_in:
+            _count_topic_page(store, payload.topic, (
+                traffic.classify_source(payload.ref_host, payload.utm, from_mail=bool(payload.von))
+                if payload.first else "internal"))
+        if payload.topic_entry and (payload.second or route == "/register"):
+            e = payload.topic_entry
+            quelle = traffic.classify_source(e.ref_host, e.utm, from_mail=e.mail)
+            if payload.second:
+                _count_topic_page(store, e.topic, quelle, step="continued")
+            if route == "/register":
+                _count_topic_page(store, e.topic, quelle, step="signup")
         # Kam der Aufruf aus einer Mail, wird er ZUSÄTZLICH gezählt — in einer
         # eigenen Tabelle, wieder ohne Konto. Erst diese Zahl neben der oberen
         # beantwortet, ob die Mails jemanden zurückholen oder ob die Leute
@@ -276,6 +299,26 @@ def seitenaufruf(payload: PageViewIn, request: Request,
     except Exception:  # noqa: BLE001 — die Zählung bleibt folgenlos
         logger.exception("Seitenaufruf ließ sich nicht zählen")
     return {"ok": True}
+
+
+def _count_topic_page(store: Store, slug: str, source: str, step: str = "views") -> None:
+    """Count a view of a topic page under the topic's own slug: a merged or
+    neighbouring slug counts for the page it leads to, a slug nothing in the
+    council archive carries is dropped — no foreign text becomes a row."""
+    from contextlib import contextmanager
+
+    from council import themenakten
+
+    dossier = themenakten.get_dossier_by_page_slug(slug)
+    if dossier is not None:
+        store.count_topic_page(themenakten.dossier_page_slug(dossier), source, curated=True, step=step)
+        return
+    with contextmanager(get_council_store)() as council:
+        kanonisch = council.entity_aliases().get(slug, slug)
+        if council.entity_name(kanonisch) is None:
+            return
+        link = themenakten.dossier_link_for_entity(council, kanonisch)
+    store.count_topic_page(link["page_slug"] if link else kanonisch, source, curated=bool(link), step=step)
 
 
 def _from_this_host(request: Request) -> bool:
@@ -388,6 +431,47 @@ UI_EVENTS: dict[str, str] = {
     "agenda_changes_shown": "agenda_changes_shown",
     "agenda_change_jump": "agenda_change_jump",
     "agenda_change_attachment": "agenda_change_attachment",
+    # "Steht an" on the topic cards (impact measurement `themen-steht-an`):
+    # shown once per visit with at least one coming item, opened per click.
+    "topic_upcoming_shown": "topic_upcoming_shown",
+    "topic_upcoming_opened": "topic_upcoming_opened",
+    # Start questions about the own topics on the empty question page (impact
+    # measurement `themen-fragen`): shown once per visit, taken per tap.
+    "topic_question_shown": "topic_question_shown",
+    # The page "Parteien" (impact measurement `parteien-seite`): once per visit
+    # each — a faction's row opened, a passage of a programme opened.
+    "faction_opened": "faction_opened",
+    "programme_dispute_opened": "programme_dispute_opened",
+    # The page "Trends" (impact measurement `trends-seite`): another
+    # topic than the first chosen, another word counted through the years, a
+    # decision opened from the piles or from what a chart names.
+    "trend_topic_opened": "trend_topic_opened",
+    "trend_word_counted": "trend_word_counted",
+    "trend_decision_opened": "trend_decision_opened",
+    "trend_example_opened": "trend_example_opened",
+    # The page "Personen" (impact measurement `personen-uebersicht`): the plates
+    # sorted another way, a topic chosen, somebody's page opened from a plate.
+    "roster_regrouped": "roster_regrouped",
+    "roster_topic_chosen": "roster_topic_chosen",
+    "roster_person_opened": "roster_person_opened",
+    "topic_question_taken": "topic_question_taken",
+    # Where an agenda item comes from and goes to (impact measurement
+    # `sitzung-vorbereitung`): shown once per item page that has any of it, and
+    # followed — a station, a template named in the text, the topic page.
+    "item_path_shown": "item_path_shown",
+    "item_path_opened": "item_path_opened",
+    # The list "Mehr dazu" under an answer (impact measurement
+    # `antwort-aufgeraeumt`): shown once per answer, and which block was opened.
+    "answer_more_shown": "answer_more_shown",
+    "answer_more_timeline": "answer_more_timeline",
+    "answer_more_parties": "answer_more_parties",
+    "answer_more_chart": "answer_more_chart",
+    "answer_more_money": "answer_more_money",
+    "answer_more_outlook": "answer_more_outlook",
+    "answer_more_map": "answer_more_map",
+    "answer_more_speeches": "answer_more_speeches",
+    "answer_more_attachments": "answer_more_attachments",
+    "answer_more_press": "answer_more_press",
 }
 
 

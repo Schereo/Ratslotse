@@ -23,7 +23,8 @@ Merkmale, alle grob, alle nur als Summe.
   welchen Beschluss jemand gelesen hat, ``?q=…`` wäre eine Suchanfrage.
   Deshalb kommt sie gar nicht erst mit; der Pfad allein ist stumpf genug.
 * **Kein Referrer, kein User-Agent, keine IP.** Der Referrer verriete die
-  Herkunft, der User-Agent ist ein guter Teil eines Fingerabdrucks.
+  Herkunft, der User-Agent ist ein guter Teil eines Fingerabdrucks. Was aus
+  ihnen abgeleitet und als Summe gezählt wird, steht in den Absätzen unten.
 * **Kein Konto.** Nur das Ja/Nein „war jemand angemeldet" — das trennt
   Besucher von Nutzer*innen, ohne zu sagen, wer.
 
@@ -34,9 +35,29 @@ identifier — the browser keeps "how this tab started" in its tab marker and
 sends two yes/no values. The reason: visits of exactly one page with no
 referrer jumped on single days (16. and 19.12.2026), which is what an
 unrecognised program looks like, but also a person with a bookmark. The admin
-overview shows that share instead of removing it. A browser that identifies
+panel keeps those visits out of its main figures and shows them next to
+them as "vermutlich automatisch" (Tim's decision, 23.12.2026). A browser that identifies
 itself as driven by a program reports nothing at all
 (``web/frontend/lib/aufrufe-melden.ts``).
+
+**Since 12/2026: which network, which browser family?** Only for visits
+without an account AND without a referrer (``visit_networks``): the name of
+the network operator and one of nine browser families, as sums per day. On
+20./21.12.2026 a program opened about 2,800 pages, and nothing could say from
+where. The address is looked up in a local list (``kern/ip_networks.py``) and
+dropped, the User-Agent ends in its family (``kern/traffic.py``). An operator
+with fewer than ten visits a day loses its name the next day — a small
+company network could otherwise point at a person.
+
+**Since 12/2026: which topic page?** ``/council/thema?slug=…`` is the one
+page whose query is counted, in a table of its own (``topic_page_visits``)
+and only for visits WITHOUT an account: the topic pages exist to bring people
+who look something up about Oldenburg, and one row for all of them cannot say
+which topic does. The slug names a topic of the council archive, not a
+person; the server keeps it only when such a topic exists. With it goes the
+category of the source, whether the visit opened a second page, and whether
+it opened the registration page — sums per day, nothing links two of them.
+For signed-in readers the topic is not sent at all.
 
 **Warum eine Positivliste und keine Maskierung.** ``kern/fehler.py``
 maskiert Zahlen im Pfad und lässt den Rest durch; das reicht dort, weil die
@@ -69,7 +90,7 @@ PLATZHALTER = "{slug}"
 ROUTEN: frozenset[str] = frozenset({
     # öffentlich
     "/", "/login", "/register", "/forgot-password", "/reset-password",
-    "/verify-email", "/hilfe", "/impressum", "/datenschutz", "/oauth/freigeben", "/notiz-einladung",
+    "/verify-email", "/hilfe", "/impressum", "/datenschutz", "/oauth/freigeben", "/notiz-einladung", "/abmelden", "/folgen",
     "/barrierefreiheit", "/changelog", "/g",
     "/kommunalwahl", "/kommunalwahl/check", "/kommunalwahl/methodik",
     "/kommunalwahl/naehe", f"/kommunalwahl/liste/{PLATZHALTER}",
@@ -85,7 +106,7 @@ ROUTEN: frozenset[str] = frozenset({
     # sie sind /council mit einem ?tab=, siehe COUNCIL_TABS.
     "/dashboard", "/fragen", "/karte", "/viertel",
     "/topics", "/abos", "/bookmarks", "/notizen", "/quiz", "/quiz/stats",
-    "/account", "/admin", "/tipp/admin",
+    "/account", "/admin", "/admin/faktencheck", "/tipp/admin",
     # Haushalt
     "/haushalt", "/haushalt/bereich", "/haushalt/einnahmen",
     "/haushalt/investitionen", "/haushalt/konzern", "/haushalt/labor",
@@ -93,7 +114,7 @@ ROUTEN: frozenset[str] = frozenset({
     "/haushalt/plan-ist", "/haushalt/produkte", "/haushalt/pruefung",
     "/haushalt/schulden", "/haushalt/steuer", "/haushalt/vergleich",
     # Werkzeuge (Recht council_tools)
-    "/werkzeuge", "/werkzeuge/mehrheiten",
+    "/werkzeuge", "/werkzeuge/mehrheiten", "/werkzeuge/mappe",
     ANDERE,
 } | {f"/council?tab={t}" for t in ("decisions", "sessions", "themen", "analysis")})
 

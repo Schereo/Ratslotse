@@ -15,23 +15,27 @@ export function KiStern({ text = "Automatisch aus den Unterlagen erstellt. Verbi
   text?: string;
   className?: string;
 }) {
+  // Der Wortverbinder (U+2060) in einem Bereich ohne Umbruch hält den Stern am
+  // letzten Wort: Bei jeder fünfzehnten Breite stand er sonst allein in der
+  // nächsten Zeile (gemessen in Chromium, Firefox und WebKit). Ohne den
+  // Bereich darum brechen alle drei Browser trotzdem davor um.
   return (
-    <span className={cn("group/ki relative inline-flex align-[-0.15em]", className)}>
+    <span className="whitespace-nowrap">{"\u2060"}<span className={cn("group/ki relative inline-flex align-[-0.15em]", className)}>
       <button type="button" aria-label={text}
         onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-        className="relative z-[2] inline-flex h-5 w-5 items-center justify-center rounded-full text-signal-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        className="relative z-[2] inline-flex h-6 w-6 items-center justify-center rounded-full text-signal-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <Sparkles className="h-3.5 w-3.5" aria-hidden />
       </button>
       <span role="tooltip" aria-hidden
         className={cn(
           "pointer-events-none absolute bottom-full left-1/2 z-30 mb-1.5 w-max max-w-[min(16rem,70vw)] -translate-x-1/2 rounded-lg border border-border bg-popover px-2.5 py-1.5",
-          "text-left text-xs font-normal leading-snug text-popover-foreground shadow-lg",
+          "whitespace-normal text-left text-xs font-normal leading-snug text-popover-foreground shadow-lg",
           // `hidden`, nicht `invisible`: Eine unsichtbare Karte nimmt weiter
           // Platz ein und schob am rechten Rand die ganze Seite seitwärts.
           "hidden maus:group-hover/ki:block group-focus-within/ki:block",
         )}>
         {text}
       </span>
-    </span>
+    </span></span>
   );
 }

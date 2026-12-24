@@ -10,7 +10,8 @@
    der Breite, die nur der Client kennt. */
 
 import type { components } from "@/lib/api-schema";
-import type { DecisionOutcome } from "@/lib/types";
+import { videoKey } from "@/lib/ergebnisse";
+import type { DecisionOutcome, VideoResult } from "@/lib/types";
 
 export type SessionCourse = components["schemas"]["SessionCourse"];
 export type CourseStage = components["schemas"]["CourseStage"];
@@ -30,6 +31,8 @@ export interface Buoy {
   important: boolean;
   postponed: boolean;
   outcome: DecisionOutcome | null;
+  /** Das Wort dazu — die Übertragung kennt mehr als das Protokoll („Abgesetzt“). */
+  outcomeWord?: string | null;
   /** Ergebnis nur aus der Übertragung, noch ohne Protokoll. */
   provisional: boolean;
   /** Ziel des Links, wenn die Boje einer ist. */
@@ -256,7 +259,7 @@ export function layoutCourse(
       && (!compact || c.kind !== "buoy" || stageBegins || isActive);
     const rawNumber = c.kind === "start" ? (input.start ?? "") : (c.buoy?.label ?? "");
     const number = showNumber && rawNumber
-      ? (compact ? rawNumber.replace(/^Ö\s+/, "") : rawNumber)
+      ? (compact ? rawNumber.replace(/^[ÖN]\s+/, "") : rawNumber)
       : null;
     const counts = c.kind === "buoy" || c.kind === "important" || c.kind === "lock";
     if (counts) buoyIndex += 1;
@@ -315,7 +318,7 @@ export interface CourseResults {
   /** Ergebnis je Tagesordnungsnummer ohne Präfix („9", „15.1") — aus dem Protokoll. */
   outcomeByItem?: Record<string, DecisionOutcome | null>;
   /** Vorläufiges Ergebnis aus der Übertragung, wo das Protokoll fehlt. */
-  provisionalByItem?: Record<string, DecisionOutcome | null>;
+  provisionalByItem?: Record<string, VideoResult["outcome"] | null>;
   /** Das EIGENE Ergebnis aus dem Mitschrieb (Schalter `mitschrieb`) — nur im
    *  eigenen Kurs, und nur wo weder Protokoll noch Übertragung etwas sagen. */
   ownByItem?: Record<string, DecisionOutcome | null>;
@@ -324,6 +327,12 @@ export interface CourseResults {
 const OUTCOME_WORD: Record<DecisionOutcome, string> = {
   accepted: "Angenommen", rejected: "Abgelehnt", postponed: "Vertagt",
   noted: "Zur Kenntnis", no_decision: "Kein Beschluss", settled: "Gilt als behandelt",
+};
+
+/** Was nur die Übertragung kennt: heute nicht dran. Die Boje bleibt grau wie
+ *  bei „Kein Beschluss“, das Wort sagt es genau (vorher stand dort „undefined“). */
+const NUR_VORLAEUFIG: Partial<Record<VideoResult["outcome"], string>> = {
+  removed: "Abgesetzt", withdrawn: "Zurückgezogen",
 };
 
 /** „Ö 9" → „9" (wie `topKey` in `components/tagesordnung.tsx`). */
@@ -354,19 +363,23 @@ export function courseInput(
           const formal = !!cell.title;
           const key = plainNumber(first);
           const outcome = formal ? null : (outcomes[key] ?? null);
-          const prov = formal || outcome ? null : (provisional[key] ?? null);
+          // `videoKey`, nicht `key`: „DZT 1" ist nicht „Ö 1" (lib/ergebnisse.ts).
+          const roh = formal || outcome ? null : (provisional[videoKey(first)] ?? null);
+          const prov: DecisionOutcome | null = roh === "removed" || roh === "withdrawn" ? "no_decision" : roh;
           const eigen = formal || outcome || prov ? null : (own[key] ?? null);
           const shown = outcome ?? prov ?? eigen;
+          const word = shown ? (roh && NUR_VORLAEUFIG[roh]) || OUTCOME_WORD[shown] : null;
           const name = formal ? cell.title! : (item?.short_title ?? first);
           return {
             label: cell.label,
             items: cell.items,
-            title: `${cell.label} · ${name}${shown ? ` · ${OUTCOME_WORD[shown]}${prov ? " (vorläufig)" : eigen ? " (mein Mitschrieb)" : ""}` : ""}`,
+            title: `${cell.label} · ${name}${word ? ` · ${word}${prov ? " (vorläufig)" : eigen ? " (mein Mitschrieb)" : ""}` : ""}`,
             shortTitle: name,
             icon: item?.icon ?? "statute",
             important: !formal && !!item?.important,
             postponed: !formal && (item?.postponed ?? 0) > 0,
             outcome: shown,
+            outcomeWord: word,
             provisional: !!(prov || eigen),
             href: hrefFor?.(first),
           };

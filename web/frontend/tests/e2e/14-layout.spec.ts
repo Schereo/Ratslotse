@@ -187,7 +187,8 @@ const ANTWORT_STROM = [
       "Welche Fraktionen haben gegen den Stadionneubau gestimmt?",
     ],
   },
-  { type: "done", cited: [8679] },
+  // Der Server nennt den Baustein, der offen steht — hier der breiteste.
+  { type: "done", cited: [8679], lead_block: "parties" },
 ].map((e) => `data: ${JSON.stringify(e)}\n\n`).join("");
 
 /** Die Zeilen, an denen es eng wird: langer Name, Haltung, Zähler — und

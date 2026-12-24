@@ -158,10 +158,13 @@ def bereich_nutzung(
     days: int = 30,
     _admin: dict = Depends(require_admin),
     store: Store = Depends(get_store),
+    council: CouncilStore = Depends(get_council_store),
 ) -> AdminNutzung:
     """The start page of the usage area (``app/bereiche.py::nutzung``):
     accounts per week, the steps of new accounts, activity by group,
-    functions, mail reasons and reach. No account is named."""
+    functions, mail reasons, reach and the topic pages. No account is named."""
+    from council import themenakten
+
     from .. import bereiche
 
     tage = max(1, min(days, 365))
@@ -169,7 +172,11 @@ def bereich_nutzung(
     return cast("AdminNutzung", bereiche.nutzung(
         store.admin_wochen(8, domains), store.admin_kohorten(8, domains),
         store.admin_konten_nutzung(tage, domains), store.mail_statistik(tage),
-        store.traffic_stats(tage)))
+        store.traffic_stats(tage),
+        bereiche.themenseiten(
+            store.topic_page_stats(tage),
+            [(themenakten.dossier_page_slug(d), d.title) for d in themenakten.THEMENAKTEN.values()],
+            council.entity_name)))
 
 
 @router.get("/quality")

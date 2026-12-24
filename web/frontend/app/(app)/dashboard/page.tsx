@@ -215,7 +215,7 @@ export default function DashboardPage() {
               </p>
               <p className="mt-2 flex-1 text-hinweis text-muted-foreground">
                 {zahl.count > 0
-                  ? zahl.sentence ?? `${zahl.count === 1 ? "Beschluss" : "Beschlüsse"} in den letzten ${zahl.window_days} Tagen.`
+                  ? zahl.sentence
                   : "Noch keine neuen Beschlüsse — die Protokolle erscheinen meist ein bis drei Wochen nach einer Sitzung."}
               </p>
               {/* Design 28a/S5: Die auffälligste Zahl des Screens war in dieser

@@ -17,6 +17,8 @@ def test_antraege_aus_vorlage_und_punkt_ohne_dubletten():
                "climate_impact": "Prüfungsrelevant: Nein"}
     an_vorlage = [{"label": "Änderungsantrag CDU", "url": "a1", "is_motion": 1, "applicants": ["CDU"]},
                   {"label": "Lageplan", "url": "a2", "is_motion": 0, "applicants": []}]
+    # Eine Antwort der Verwaltung trägt das Wort „Antrag" im Namen, ist aber keiner.
+    an_vorlage.append({"label": "Stellungnahme zum Antrag der CDU", "url": "a5", "is_motion": 1, "applicants": ["CDU"]})
     am_punkt = [{"label": "Änderungsantrag CDU", "url": "a1", "raw_text": ""},
                 {"label": "2026-10-31 Reduzierung", "url": "a3",
                  "raw_text": "Fraktion Bündnis 90/Die Grünen\nÄnderungsantrag zu TOP 13.2"},

@@ -17,6 +17,7 @@
 //     nebeneinanderstellt, sagt es dazu — `plan_basis_note` liefert den Satz.
 
 import type { Herkunft } from "@/lib/herkunft";
+import { zahlDe } from "./zahlformat";
 
 export type VollzugHaushalt = "result" | "cash";
 export type VollzugArt = "revenue" | "expense" | "inflow" | "outflow" | "result";
@@ -148,6 +149,6 @@ export function ergebnisWort(budget: VollzugHaushalt): string {
 /** Mio. € mit Vorzeichen, eine Nachkommastelle — für die Sätze. */
 export function deMioSigned(euro: number): string {
   const v = euro / 1e6;
-  const s = Math.abs(v).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const s = zahlDe(Math.abs(v), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   return `${v < 0 ? "−" : v > 0 ? "+" : ""}${s}`;
 }

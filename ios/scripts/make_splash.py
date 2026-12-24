@@ -15,8 +15,8 @@ Instagram-Karten in ``ratslotse-social``: leiser Wellengrund, weiches
 Licht, Möwen als zwei Bögen, Wogen am unteren Rand — gezeichnet mit Pillow
 in den Farben der Designsprache, kein Bildgenerator. Lotti selbst ist ein
 Render aus demselben Studio: die Szene ``splash`` (Hero-Ansicht, zugewandt,
-mit den gewölbten Freude-Brauen, ihre beiden Küken davor), über
-``studio/marke.py`` nach ``assets/marke/lotti-splash.png`` gelegt. Die
+ihre beiden Küken davor), seit 12/2026 aus Blender über ``studio/portraet.mjs``
+nach ``assets/marke/lotti-splash.png`` gelegt. Die
 Jubel-Szene der App war der erste Stand; die Helden-Pose der Karten wirkte
 mit ihrem „hört zu" auf dem Splash traurig (Tim, 06.09.26).
 
@@ -283,7 +283,7 @@ def main() -> int:
     figur = (Path(args.figur).expanduser() if args.figur
              else social / "assets" / "marke" / "lotti-splash.png")
     if not figur.exists():
-        sys.exit(f"Figur fehlt: {figur} — drüben `python3 studio/marke.py splash` laufen lassen")
+        sys.exit(f"Figur fehlt: {figur} — drüben `node studio/portraet.mjs splash --px 2400 --ohne-brauen --nach assets/marke/lotti-splash.png` laufen lassen")
     print(f"Bausteine aus {social}")
     print(f"Figur: {figur}")
 

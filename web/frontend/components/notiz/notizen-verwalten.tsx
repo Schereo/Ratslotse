@@ -14,16 +14,17 @@
 import { useEffect, useState } from "react";
 import { Fingerprint } from "lucide-react";
 import { Card, formatDate } from "@/components/ui";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import * as krypto from "@/lib/notiz-krypto";
 import { mitPasskeyEntsperren, passkeyAnlegen, passkeyMoeglich } from "@/lib/notiz-passkey";
+import { clearPending } from "@/lib/note-pending";
 import { schlossMeldung } from "@/components/notiz/notiz-schloss";
 import { notizVerpackungMitKontoPasskey } from "@/lib/passkey";
 import { useFeature } from "@/lib/features";
 import {
-  addPasskey, deletePasskey, fetchKeys, lock, MIN_PASSPHRASE, resetNotes, rewrapKeys, sessionKey, setRecovery,
-  type NoteDoc, type NoteKeysState,
+  addPasskey, deletePasskey, fetchKeys, lock, MIN_PASSPHRASE, OUTCOME_LABEL, resetNotes, rewrapKeys, sessionKey, setRecovery,
+  type NoteKeysState, type TranscriptDoc,
 } from "@/lib/notizen";
 import type { ApiAntwort } from "@/lib/vertrag";
 
@@ -35,6 +36,7 @@ export function NotizenVerwalten() {
   const { user } = useAuth();
   const owner = user?.id ?? null;
   const mitAnmeldung = useFeature("passkey-anmeldung");
+  const teilen = useFeature("notizen-teilen");
   const [keys, setKeys] = useState<NoteKeysState | null>(null);
   const [alt, setAlt] = useState("");
   const [neu, setNeu] = useState("");
@@ -145,7 +147,18 @@ export function NotizenVerwalten() {
                   const dk = await exportierbar();
                   if (!dk) return;
                   const neuerCode = await krypto.notfallCode(dk, k.salt);
-                  setKeys(await setRecovery(k.key_version, neuerCode.wrapped_recovery));
+                  try {
+                    setKeys(await setRecovery(k.key_version, neuerCode.wrapped_recovery));
+                  } catch (e) {
+                    // Only the answer may be lost: then the old code is void
+                    // and this one the only one that opens anything.
+                    if (e instanceof ApiError && e.status >= 400 && e.status < 500) throw e;
+                    const da = await fetchKeys().catch(() => null);
+                    if (da && da.keys?.wrapped_recovery !== neuerCode.wrapped_recovery) throw e;
+                    if (da) setKeys(da);
+                    setCode(neuerCode.recoveryCode);
+                    return da ? undefined : "Ob dieser Code schon gilt, ließ sich nicht prüfen. Heb auch den alten auf.";
+                  }
                   setCode(neuerCode.recoveryCode);
                 })}>
                 {k.wrapped_recovery ? "Neuen Notfall-Code erzeugen" : "Notfall-Code erstellen"}
@@ -183,14 +196,19 @@ export function NotizenVerwalten() {
 
           <div className="flex flex-wrap gap-2">
             <button type="button" className={KNOPF} disabled={arbeit} onClick={() => schritt(async () => {
-              const dk = sessionKey(owner) ?? await exportierbar();
+              const dk = sessionKey(owner, k.key_version) ?? await exportierbar();
               if (!dk) return;
               const { notes } = await api.get<ApiAntwort<"/notes">>("/notes");
-              const klar = await Promise.all(notes.map(async (n) => ({
-                ziel: n.target_kind === "decision" ? `Beschluss ${n.target_key}` : `Punkt ${n.target_key.replace("|", " · ")}`,
-                geaendert: n.updated_at,
-                text: (await krypto.decryptNote<NoteDoc>(dk, krypto.aad(n.target_kind, n.target_key, n.kind), n.iv, n.ciphertext))?.text ?? null,
-              })));
+              const klar = await Promise.all(notes.map(async (n) => {
+                const doc = await krypto.decryptNote<Partial<TranscriptDoc>>(dk, krypto.aad(n.target_kind, n.target_key, n.kind), n.iv, n.ciphertext);
+                return {
+                  ziel: n.target_kind === "decision" ? `Beschluss ${n.target_key}` : `Punkt ${n.target_key.replace("|", " · ")}`,
+                  art: n.kind === "transcript" ? "Mitschrieb" : "Notiz",
+                  geaendert: n.updated_at,
+                  text: doc?.text ?? null,
+                  ...(doc?.outcome ? { ergebnis: OUTCOME_LABEL[doc.outcome] } : {}),
+                };
+              }));
               const url = URL.createObjectURL(new Blob([JSON.stringify(klar, null, 2)], { type: "application/json" }));
               const a = Object.assign(document.createElement("a"), { href: url, download: "ratslotse-notizen.json" });
               a.click();
@@ -201,6 +219,7 @@ export function NotizenVerwalten() {
               setMeldung("Auf diesem Gerät gesperrt.");
             }}>Auf diesem Gerät sperren</button>
           </div>
+          {teilen && <p className="text-hinweis text-muted-foreground">Gemeinsame Notizen sind in der Datei nicht dabei.</p>}
 
           <div className="border-t border-border pt-4">
             {!loeschen ? (
@@ -210,18 +229,19 @@ export function NotizenVerwalten() {
             ) : (
               <div className="space-y-2">
                 <p className="text-sm text-foreground">
-                  Löscht alle Notizen und alle Schlüssel. Das lässt sich nicht rückgängig machen — gedacht für den Fall,
-                  dass kein Weg mehr zu den Notizen führt.
+                  Löscht alle Notizen und alle Schlüssel{teilen && "; gemeinsame Notizen verlässt du dabei"}. Das lässt sich
+                  nicht rückgängig machen — gedacht für den Fall, dass kein Weg mehr zu den Notizen führt.
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" className="inline-flex min-h-11 items-center rounded-xl bg-destructive px-4 text-sm font-medium text-destructive-foreground hover:bg-destructive/90"
-                    onClick={async () => {
+                    disabled={arbeit} onClick={() => schritt(async () => {
                       const r = await resetNotes();
+                      clearPending();
                       await lock(owner);
                       setKeys({ configured: false, keys: null, passkeys: [] });
                       setLoeschen(false);
-                      setMeldung(r.deleted === 1 ? "Eine Notiz gelöscht." : `${r.deleted} Notizen gelöscht.`);
-                    }}>Alles löschen</button>
+                      return r.deleted === 1 ? "Eine Notiz gelöscht." : `${r.deleted} Notizen gelöscht.`;
+                    })}>Alles löschen</button>
                   <button type="button" className={KNOPF} onClick={() => setLoeschen(false)}>Abbrechen</button>
                 </div>
               </div>

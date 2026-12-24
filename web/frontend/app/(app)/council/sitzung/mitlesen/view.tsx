@@ -11,12 +11,12 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { notFound, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ExternalLink, List, Radio } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, ExternalLink, List, Radio } from "lucide-react";
 import { DetailSkeleton } from "@/components/ui";
 import { AbrufFehler } from "@/components/abruf-fehler";
 import { Course } from "@/components/session/course";
 import { LottiErklaert } from "@/components/haushalt/lotti-erklaert";
-import { FragDenRat, Unterlagen, Vorgeschichte, type Punkt } from "@/components/session/item-sections";
+import { FragDenRat, GenannteVorlagen, Unterlagen, Vorgeschichte, type Punkt } from "@/components/session/item-sections";
 import { JetztZurAbstimmung } from "@/components/session/aus-den-unterlagen";
 import { Mitschrieb } from "@/components/notiz/mitschrieb";
 import { ChatBridgeProvider } from "@/components/notiz/chat-bridge";
@@ -26,20 +26,29 @@ import { useAuth } from "@/lib/auth";
 import { onKeyChange, rememberedKey, sessionKey, sessionTranscripts } from "@/lib/notizen";
 import { ergebnisseJeTop, kurzfassung, sessionUrl } from "@/components/tagesordnung";
 import { normalizeParty, partyBrand } from "@/components/decision-ui";
+import type { ChatAblage } from "@/components/frag-den-rat-chat";
 import { useFetch } from "@/lib/use-fetch";
+import { useNow } from "@/lib/use-now";
 import { istNichtGefunden } from "@/lib/api";
 import { useFeature } from "@/lib/features";
 import { shortCommittee } from "@/lib/committees";
 import { LIVE_REFRESH_MS, isStadtrat, type LiveState } from "@/lib/live";
-import { loadStored, mitlesenState, move, saveStored, steps, type Stored } from "@/lib/mitlesen";
+import { followed, loadStored, mitlesenState, move, saveStored, steps, type Stored } from "@/lib/mitlesen";
 import { sessionKicker, splitNumber } from "@/lib/session-page";
 import { punktHref, sitzungHref } from "@/lib/routes";
 import type { SessionWithCourse } from "@/components/session/session-page";
-import type { DecisionOutcome } from "@/lib/types";
+import type { DecisionOutcome, VideoResult } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const KICKER = "font-mono text-meta uppercase tracking-[0.06em] text-muted-foreground";
-const NICHTOEFFENTLICH = "Nichtöffentlich berät ein Ausschuss, wenn das öffentliche Wohl oder berechtigte Interessen Einzelner es verlangen, zum Beispiel bei Grundstücken, Personal oder Verträgen.";
+const NICHTOEFFENTLICH = "Nichtöffentlich wird beraten, wenn das öffentliche Wohl oder berechtigte Interessen Einzelner es verlangen, zum Beispiel bei Grundstücken, Personal oder Verträgen.";
+
+/** Tippt hier gerade jemand? Dann bleibt der Punkt stehen, auch wenn die
+ *  Übertragung weiterzieht: Der Wechsel nahm sonst Feld und Cursor mit. */
+function schreibtGerade(): boolean {
+  const el = document.activeElement as HTMLElement | null;
+  return !!el && (el.isContentEditable || el.matches("textarea, input, select"));
+}
 
 function speicher(): Storage | null {
   try { return typeof window !== "undefined" ? window.localStorage : null; } catch { return null; }
@@ -88,14 +97,40 @@ function Mitlesen({ data, ksinr }: { data: SessionWithCourse; ksinr: number }) {
   const course = data.course;
   const alle = useMemo(() => steps(course), [course]);
   const [stored, setStored] = useState<Stored>({ active: null, follow: true });
-  useEffect(() => { setStored(loadStored(speicher(), ksinr)); }, [ksinr]);
-  const state = mitlesenState(alle, stored, (data as unknown as { live_state?: LiveState }).live_state ?? null);
+  // Erst lesen, dann schreiben: Der Stand der Übertragung ist beim ersten
+  // Zeichnen schon da und überschrieb sonst beim Neuladen die eigene Stelle.
+  const [geladen, setGeladen] = useState(false);
+  useEffect(() => { setStored(loadStored(speicher(), ksinr)); setGeladen(true); }, [ksinr]);
+  const merke = useCallback((neu: Stored) => { setStored(neu); saveStored(speicher(), ksinr, neu); }, [ksinr]);
+  // Die Gespräche von „Frag den Rat“ je Punkt: Der Chat verschwindet mit dem
+  // Wechsel, sein Gespräch wartet hier, bis man zurückblättert.
+  const [gespraeche] = useState<ChatAblage>(() => new Map());
+  useNow(); // „Stand vor 3 Min.“ altert auch ohne neue Daten.
+  // Der Stand der Übertragung, wie die Seite ihn zeigt. Ein neuer kommt erst
+  // über den Effekt an: Wer gerade tippt oder auf eine Antwort wartet, bleibt
+  // beim Punkt, und der Knopf „Zur Übertragung“ holt ihn später zurück.
+  const neuerStand = (data as unknown as { live_state?: LiveState }).live_state ?? null;
+  const [live, setLive] = useState(neuerStand);
+  const state = mitlesenState(alle, stored, live);
+  useEffect(() => {
+    if (neuerStand === live) return;
+    const dann = mitlesenState(alle, stored, neuerStand);
+    const hier = alle[state.index].key;
+    if (dann.index !== state.index && (schreibtGerade() || gespraeche.get(hier)?.laedt)) merke({ active: hier, follow: false });
+    setLive(neuerStand);
+  }, [neuerStand, live, alle, stored, state.index, gespraeche, merke]);
+  const gefolgt = followed(alle, state)?.active ?? null;
+  useEffect(() => {
+    if (geladen && gefolgt && (stored.active !== gefolgt || !stored.follow)) merke({ active: gefolgt, follow: true });
+  }, [geladen, gefolgt, stored, merke]);
   const schritt = alle[state.index];
   const titelRef = useRef<HTMLHeadingElement>(null);
+  const vonHand = useRef(false);
   const ersterLauf = useRef(true);
   // Mein Mitschrieb (Schalter `mitschrieb`): die eigenen Ergebnisse färben die
   // Bojen im EIGENEN Kurs — geladen, sobald der Notiz-Schlüssel offen ist.
-  const mitMitschrieb = useFeature("mitschrieb");
+  const mitNotizen = useFeature("notizen");
+  const mitMitschrieb = useFeature("mitschrieb") && mitNotizen;
   const { user } = useAuth();
   const owner = user?.id ?? null;
   const [eigen, setEigen] = useState<Record<string, DecisionOutcome | null>>({});
@@ -138,25 +173,32 @@ function Mitlesen({ data, ksinr }: { data: SessionWithCourse; ksinr: number }) {
   }, []);
 
   const gehe = useCallback((i: number) => {
-    const neu = move(alle, state, i);
-    setStored(neu);
-    saveStored(speicher(), ksinr, neu);
-  }, [alle, state, ksinr]);
+    vonHand.current = i !== state.index;
+    merke(move(alle, state, i));
+  }, [alle, state, merke]);
 
-  // Beim Wechsel an den Anfang der Karte, Fokus auf ihren Titel — ohne Gleiten
-  // bei reduzierter Bewegung. Nicht beim ersten Aufruf: Da steht man oben.
+  // Beim Wechsel an den Anfang der Karte — ohne Gleiten bei reduzierter
+  // Bewegung, und nicht beim ersten Aufruf: Da steht man oben. Den Fokus nimmt
+  // nur ein eigener Schritt mit; zieht die Übertragung weiter, bleibt er, wo
+  // er ist (Vorleseprogramme erfahren es aus der Zeile `role="status"`).
   useEffect(() => {
+    const selbst = vonHand.current;
+    vonHand.current = false;
     if (ersterLauf.current) { ersterLauf.current = false; return; }
     const el = titelRef.current;
-    if (!el) return;
+    const karte = el?.closest("article");
+    if (!el || !karte) return;
     const ruhig = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    el.closest("article")?.scrollIntoView({ behavior: ruhig ? "auto" : "smooth", block: "start" });
-    el.focus({ preventScroll: true });
+    if (selbst || karte.getBoundingClientRect().top < 0) {
+      karte.scrollIntoView({ behavior: ruhig ? "auto" : "smooth", block: "start" });
+    }
+    if (selbst) el.focus({ preventScroll: true });
   }, [state.index]);
 
   const { outcomeByItem, videoByItem } = useMemo(() => ergebnisseJeTop(data), [data]);
   const provisional = useMemo(
-    () => Object.fromEntries(Object.entries(videoByItem).map(([k, v]) => [k, v.outcome as DecisionOutcome])),
+    (): Record<string, VideoResult["outcome"] | null> =>
+      Object.fromEntries(Object.entries(videoByItem).map(([k, v]) => [k, v.outcome])),
     [videoByItem]);
   const results = useMemo(() => ({ outcomeByItem, provisionalByItem: provisional, ownByItem: eigen }),
     [outcomeByItem, provisional, eigen]);
@@ -167,13 +209,13 @@ function Mitlesen({ data, ksinr }: { data: SessionWithCourse; ksinr: number }) {
 
   const vorher = state.index > 0 ? alle[state.index - 1] : null;
   const nachher = state.index < alle.length - 1 ? alle[state.index + 1] : null;
-  const etappe = course.stages[schritt.stage];
+  const [kursOffen, setKursOffen] = useState(false);
   const punktSeite = useFeature("punkt-seite");
 
   return (
     <div className="mx-auto max-w-[1240px] pb-24 breit:pb-0">
       <header aria-labelledby="mitlesen-titel" className="hh-tafel mt-3 rounded-[18px] p-4 sm:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
           <div className="min-w-0">
             <p className={KICKER}>{sessionKicker(data)}</p>
             <div className="mt-1.5 flex flex-wrap items-center gap-3">
@@ -190,18 +232,29 @@ function Mitlesen({ data, ksinr }: { data: SessionWithCourse; ksinr: number }) {
           </Link>
         </div>
 
-        <div className="mt-4 border-t border-border pt-4">
-          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <h2 className={KICKER}>Kurs der Sitzung</h2>
-            <p className={KICKER}>
-              Etappe {schritt.stage + 1} von {course.stages.length} · {etappe.name} · Boje {state.index + 1} von {alle.length}
-            </p>
+        <div className="mt-3 border-t border-border pt-3 breit:mt-4 breit:pt-4">
+          <div className="flex items-center justify-between gap-4 breit:mb-2 breit:items-baseline">
+            <h2 className={KICKER}>
+              {/* Auf dem Telefon schob der Kurs den laufenden Punkt unter den
+                  Bildrand; dort klappt er auf Wunsch auf. */}
+              <button type="button" onClick={() => setKursOffen((o) => !o)} aria-expanded={kursOffen} aria-controls="kurs"
+                className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 uppercase hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring breit:hidden">
+                Kurs der Sitzung
+                <ChevronDown className={cn("h-4 w-4 transition-transform duration-fluss", kursOffen && "rotate-180")} aria-hidden />
+              </button>
+              <span className="hidden breit:inline">Kurs der Sitzung</span>
+            </h2>
+            <p className={KICKER}>Boje {state.index + 1} von {alle.length}</p>
           </div>
+          <div id="kurs" className={cn(!kursOffen && "hidden breit:block")}>
           <Course course={course} results={results} active={schritt.closed ? null : schritt.key} onSelect={waehle} />
+          </div>
         </div>
 
-        <div className="mt-4 hidden flex-wrap items-center gap-3 breit:flex">
-          <Steuerung vorher={vorher} nachher={nachher} onZurueck={() => gehe(state.index - 1)} onWeiter={() => gehe(state.index + 1)} />
+        <div className="mt-2 flex flex-wrap items-center gap-3 breit:mt-4">
+          <div className="hidden breit:block">
+            <Steuerung vorher={vorher} nachher={nachher} onZurueck={() => gehe(state.index - 1)} onWeiter={() => gehe(state.index + 1)} />
+          </div>
           <p className="text-hinweis text-muted-foreground">{state.note}</p>
           {state.source === "paused" && state.broadcastIndex >= 0 && (
             <button type="button" onClick={() => gehe(state.broadcastIndex)}
@@ -209,8 +262,10 @@ function Mitlesen({ data, ksinr }: { data: SessionWithCourse; ksinr: number }) {
               <Radio className="h-4 w-4" aria-hidden /> Zur Übertragung: {alle[state.broadcastIndex].label}
             </button>
           )}
+          <p role="status" className="sr-only">
+            {state.source === "broadcast" ? `Jetzt dran: ${schritt.label}, ${schritt.title}` : ""}
+          </p>
         </div>
-        <p className="mt-3 text-hinweis text-muted-foreground breit:hidden">{state.note}</p>
       </header>
 
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-6 breit:grid-cols-[minmax(0,1fr)_360px]">
@@ -225,7 +280,9 @@ function Mitlesen({ data, ksinr }: { data: SessionWithCourse; ksinr: number }) {
             <MitschriebMitUnterlagen ksinr={ksinr} itemNumber={schritt.key} label={schritt.label}
               onOutcome={(nr, o) => setEigen((alt) => ({ ...alt, [splitNumber(nr).rest]: o }))} />
           )}
-          {!schritt.closed && <FragDenRatKurz ksinr={ksinr} nr={schritt.key} />}
+          {!schritt.closed && !course.items[schritt.key]?.formality && (
+            <FragDenRatKurz key={schritt.key} ksinr={ksinr} nr={schritt.key} ablage={gespraeche} />
+          )}
           <AlsNaechstes alle={alle} ab={state.index + 1} onWaehle={gehe} />
           <a href={sessionUrl(ksinr)} target="_blank" rel="noreferrer"
             className="block rounded-xl border border-dashed border-border p-3 hover:bg-accent">
@@ -261,7 +318,7 @@ function Steuerung({ vorher, nachher, onZurueck, onWeiter }: {
         <button type="button" onClick={onWeiter}
           className="inline-flex min-h-[52px] min-w-0 flex-1 items-center justify-between gap-3 rounded-xl bg-primary px-4 text-left text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring breit:w-[360px] breit:flex-none">
           <span className="min-w-0">
-            <span className="block text-xs opacity-90">Weiter</span>
+            <span className="block text-xs">Weiter</span>
             <span className="block truncate font-semibold">{nachher.label} · {nachher.title}</span>
           </span>
           <ArrowRight className="h-5 w-5 flex-none" aria-hidden />
@@ -321,7 +378,10 @@ function JetztDran({ ksinr, schritt, course, titelRef, fuss, punktSeite }: {
         {schritt.items.length > 1 && (
           <ul className="mt-3 space-y-1 text-sm text-foreground">
             {schritt.items.map((n) => (
-              <li key={n}><span className="mr-2 font-mono text-muted-foreground">{n}</span>{course.items[n]?.short_title}</li>
+              <li key={n} className="flex gap-3">
+                <span className="w-12 flex-none font-mono text-muted-foreground">{n}</span>
+                <span className="min-w-0 [overflow-wrap:anywhere]">{course.items[n]?.short_title}</span>
+              </li>
             ))}
           </ul>
         )}
@@ -335,7 +395,12 @@ function JetztDran({ ksinr, schritt, course, titelRef, fuss, punktSeite }: {
         )}
       </div>
       {zurAbstimmung && <div className="border-t border-border p-5 empty:hidden sm:p-6">{zurAbstimmung}</div>}
-      {p && p.history.length > 0 && <div className="border-t border-border p-5 sm:p-6"><Vorgeschichte p={p} titel="Vorgeschichte" bare /></div>}
+      {p && (p.history.length > 0 || !!p.cited_templates?.length) && (
+        <div className="border-t border-border p-5 sm:p-6">
+          {p.history.length > 0 && <Vorgeschichte p={p} titel="Vorgeschichte" bare />}
+          <GenannteVorlagen p={p} bare />
+        </div>
+      )}
       {p && p.documents.length > 0 && <div className="border-t border-border p-5 sm:p-6"><Unterlagen p={p} titel="Unterlagen" bare /></div>}
       {nr && punktSeite && (
         <p className="border-t border-border px-5 py-3 sm:px-6">
@@ -343,7 +408,8 @@ function JetztDran({ ksinr, schritt, course, titelRef, fuss, punktSeite }: {
             Eigene Seite zu diesem Punkt <ArrowRight className="h-4 w-4" aria-hidden /></Link>
         </p>
       )}
-      <div className="hidden justify-end border-t border-border bg-muted/30 p-4 breit:flex">{fuss}</div>
+      {/* Kurze Karten brauchen den Knopf nicht: Oben am Kurs steht er schon. */}
+      {nr && <div className="hidden justify-end border-t border-border bg-muted/30 p-4 breit:flex">{fuss}</div>}
     </article>
   );
 }
@@ -356,10 +422,10 @@ function MitschriebMitUnterlagen(props: Omit<React.ComponentProps<typeof Mitschr
   return <Mitschrieb {...props} documents={p ? noteDocuments(p.documents, istRis) : undefined} />;
 }
 
-function FragDenRatKurz({ ksinr, nr }: { ksinr: number; nr: string }) {
+function FragDenRatKurz({ ksinr, nr, ablage }: { ksinr: number; nr: string; ablage: ChatAblage }) {
   const { data: p } = useFetch<Punkt>(`/council/session/${ksinr}/item?nr=${encodeURIComponent(nr)}`, { quiet: true, shared: true });
   if (!p) return null;
-  return <FragDenRat p={p} />;
+  return <FragDenRat p={p} ablage={ablage} />;
 }
 
 function AlsNaechstes({ alle, ab, onWaehle }: {

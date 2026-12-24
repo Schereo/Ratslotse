@@ -53,6 +53,13 @@ GLADIA_REGION=eu-west                       # Gladia region (EU)
 COUNCIL_STT_BEHALTEN=20                     # chunks per session kept for the transcription eval (council/stt_retain.py); 0 = off
 COUNCIL_LIVE_WINDOW_SECONDS=15              # interval of the live tracking when streaming
 COUNCIL_LIVE_TRACKER_MODEL=google/gemini-3.5-flash-lite  # model of the live tracking (which agenda item is running)
+COUNCIL_CLAIM_GATE_MODEL=typesafe/jev-1.16               # live fact check: fast Decisions-API gate before claim detection
+COUNCIL_CLAIM_DETECT_MODEL=google/gemini-3.5-flash-lite  # live fact check: detect claims in transcript windows (default: COUNCIL_LIVE_TRACKER_MODEL)
+COUNCIL_CLAIM_CHECK_MODEL=openai/gpt-6-luna              # live fact check: verify claims against item documents
+COUNCIL_CLAIM_CHECK_EFFORT=low                           # live fact check: reasoning effort for check (`none`, `low`, `default`, …)
+COUNCIL_CLAIM_CONFIRM_MODEL=anthropic/claude-haiku-5.5   # live fact check: second-opinion confirmation on differs verdicts
+COUNCIL_CLAIM_CONFIRM_EFFORT=low                         # live fact check: reasoning effort for differs confirmation (`none`, `low`, `default`, …)
+COUNCIL_CLAIM_MAX_USD=3                                  # live fact check: cost cap in USD per recorded session (council/live_claims.py)
 COUNCIL_ASSISTANT_MODEL=openai/gpt-6-luna        # Lotti's explanations (without ZDR: llm.ZDR_VERZICHT; default fits)
 COUNCIL_QA_MODEL=openai/gpt-6-luna               # answer model of the AI question (accurate over fast; default fits)
 COUNCIL_QA_EXPAND_MODEL=openai/gpt-5.6-luna  # question analysis of the AI question (Azure EU, with ZDR; default fits)

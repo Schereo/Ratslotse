@@ -52,6 +52,9 @@ export type AkteZeitleisteDaten = {
 
 /** So viele Stationen stehen offen; die früheren hinter einem Knopf. */
 const SICHTBAR = 8;
+/** Und so viele, wenn der Verlauf ohne Zutun unter der Antwort steht
+ *  (`answer-blocks.tsx`): Acht Stationen sind am Telefon gut zwei Bildschirme. */
+export const STATIONEN_KURZ = 4;
 
 /** Die Leiste geht chronologisch auf (`.zeitleiste-auf` in app/globals.css):
  *  jede Zeile — Station oder Abstand — eine Stufe später, ab der 16. gemeinsam. */
@@ -159,13 +162,14 @@ function Titel({ station, idToNum, onJump }: {
   return <p className={titelCls}>{station.title}</p>;
 }
 
-export function AkteZeitleiste({ daten, idToNum, onJump }: {
+export function AkteZeitleiste({ daten, idToNum, onJump, sichtbar = SICHTBAR }: {
   daten: AkteZeitleisteDaten; idToNum: Map<number, number>; onJump: (id: number) => void;
+  sichtbar?: number;
 }) {
   const [alle, setAlle] = useState(false);
   const stationen = daten.stations;
   if (stationen.length < 2) return null;
-  const verborgen = alle ? 0 : Math.max(0, stationen.length - SICHTBAR);
+  const verborgen = alle ? 0 : Math.max(0, stationen.length - sichtbar);
   // „Aktueller Stand“ ist die jüngste Station mit Ergebnis oder Meldung —
   // ein angekündigter Termin ist noch keiner.
   let stand = -1;
@@ -173,7 +177,7 @@ export function AkteZeitleiste({ daten, idToNum, onJump }: {
 
   return (
     <section aria-label="Verlauf des Vorgangs" className="rounded-xl border border-border bg-card p-3.5">
-      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+      <div data-block-head className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
         <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Verlauf</p>
         <p className="font-mono text-meta text-muted-foreground">
           {daten.span} · {daten.count} Stationen
