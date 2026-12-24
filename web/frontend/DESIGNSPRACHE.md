@@ -1195,8 +1195,9 @@ iOS-Schrift.
   Nachname.
   - **Es sind immer dieselben 52 Schilder.** Jede Frage (seit wann, wo gewählt,
     welcher Ausschuss, wer redet worüber) ist eine neue Ordnung; die Schilder
-    gleiten an ihren Platz (`useFlip`, Bühnentakt). Nie eines ausblenden: Wer
-    nicht dazugehört, steht unter „Übrige“ flach mit gestrichelter Kontur.
+    gleiten an ihren Platz (`useFlip`, Bühnentakt). Nie jemanden ausblenden:
+    Wer nicht dazugehört, steht unter „Übrige“ flach mit gestrichelter Kontur
+    oder, bei den Ausschüssen, als Punkt an den anderen Tischen.
   - **Keine Rangfolge von Menschen**: keine Zahl der Wortbeiträge, keine
     Anwesenheit.
   - **Karte am Schild**: Die Maus sieht sie beim Zeigen und geht mit dem Klick
@@ -1208,6 +1209,20 @@ iOS-Schrift.
     gehört dem gehobenen Schild und wechselt beim Zeigen oder Tippen an Ort und
     Stelle. Nie eine Auswahl mit „mehr anzeigen“: Wer dahinter steht, zählt
     weniger.
+  - **Ausschuss und Wahlbereich: ein Bild zum Zeigen statt einer Auswahlreihe**
+    (`tables.tsx`, `area-map.tsx`). Alle Ausschüsse stehen als runde Tische
+    nebeneinander: das Gremienbild in der Mitte, ein Punkt je Ratsmitglied
+    außen herum, nach Partei geordnet, Vorsitz mit Ring, beratend hohl. Die
+    Karte zeigt die Gewählten als Punkte in ihrem Wahlbereich, in Reihen, denn
+    wo jemand wohnt, sagt sie nicht. Parteifarben bleiben Punkte, die Flächen
+    der Karte sind neutral oder in `primary` getönt.
+  - **Schild und Punkt sind dieselbe Person** (`dots.tsx`): Wer auf eines von
+    beiden zeigt, sieht alle Plätze dieser Person, der Rest tritt zurück.
+    Dasselbe tut ein Zeigen auf eine Partei in der Legende. Am Punkt steht nur
+    der Name; eine große Karte würde die übrigen Punkte verdecken.
+  - **Der Tisch bleibt unter dem Finger.** Ab `@4xl` stehen die Schilder rechts
+    neben dem Bild, darunter klappen sie unter der angetippten Reihe auf.
+    Schließt sich dabei weiter oben eine, rückt der Rollstand nach.
   - **Zitate** aus Protokollen sind kursiv und ohne Anführungszeichen, sie sind
     Zusammenfassungen. Wer damals für jemand anderen saß, trägt „damals CDU“.
 - **Personen-Seite** (`/council/person`, `components/person/`, seit 12/2026).
