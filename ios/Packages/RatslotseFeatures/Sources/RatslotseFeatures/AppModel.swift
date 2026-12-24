@@ -188,6 +188,13 @@ public final class AppModel {
     /// Where „Alle als Datei sichern" writes. Readable text: gone with the lock.
     static let notesExportFile = FileManager.default.temporaryDirectory.appendingPathComponent("ratslotse-notizen.json")
 
+    /// What stands on the device in plain text for sharing. Also at the start:
+    /// the app may have been ended with the share sheet open.
+    private static func clearReadableNotes() {
+        try? FileManager.default.removeItem(at: notesExportFile)
+        FolderPaper.clear()
+    }
+
     public func restoreNotesKey(owner: Int) {
 #if DEBUG
         // Visual QA: a notes key without typing a passphrase (`simctl`
@@ -243,7 +250,7 @@ public final class AppModel {
         if let since = notesBackgroundedAt, Date().timeIntervalSince(since) > Self.notesAutoLock {
             notesKey = nil
             noteDrafts = noteDrafts.filter { $0.value.offen }
-            try? FileManager.default.removeItem(at: Self.notesExportFile)
+            Self.clearReadableNotes()
         }
         notesBackgroundedAt = nil
         // Without a connection when it was written: now perhaps with one.
@@ -345,6 +352,7 @@ public final class AppModel {
             Task { @MainActor in self?.isOffline = !available }
         }
         network.start()
+        Self.clearReadableNotes()
         // Ein 401 mitten in der Sitzung meldet der Client hier — einmal, s.
         // `APIClient.onUnauthorized`.
         let client = api
@@ -696,6 +704,7 @@ public final class AppModel {
             case .analysis: return "Auswertung"
             case .saved: return "Merkliste"
             case .majorities: return "Mehrheitsrechner"
+            case .sessionFolder: return "Sitzungsmappe"
             case .notes: return "Meine Notizen"
             default: break
             }
@@ -858,7 +867,7 @@ public final class AppModel {
         knownNoteKeys = nil
         notesKeyVersion = nil
         noteVault.delete()
-        try? FileManager.default.removeItem(at: Self.notesExportFile)
+        Self.clearReadableNotes()
         pendingNotesPasskey = nil
         // A mail link opened under this account must not count for the next.
         pendingMailOrigin = nil

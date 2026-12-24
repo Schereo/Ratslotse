@@ -731,13 +731,32 @@ struct SessionHead: View {
             || (page.phase == .before && page.detail.sessionDate.prefix(10) == SessionPageData.isoDay(page.now))
     }
     private var showsLotti: Bool { page.course.summary != nil && !typeSize.isAccessibilitySize }
+    /// To prepare from, until the minutes are there.
+    private var folder: Bool { model.hasSessionFolder && page.phase != .minutes && !page.itemNumbers.isEmpty }
+    /// Before the meeting it is what one comes for, afterwards one of three.
+    private var folderLeads: Bool { folder && page.phase != .past }
+
+    private var folderButton: some View {
+        Button { model.navigation.append(.sessionFolder(ksinr: page.detail.ksinr)) } label: {
+            RatsLabel("Mappe", .folderOpen).frame(maxWidth: .infinity)
+        }
+        .accessibilityLabel("Sitzungsmappe")
+        .accessibilityHint("Die ganze Sitzung als ein Dokument")
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 6) {
                 kicker
-                HStack(alignment: .bottom, spacing: 8) {
-                    title
+                // „Angelegenheiten" needs the whole width of the phone; Lotti
+                // then stands one line lower.
+                if hasLongWord { title }
+                HStack(alignment: hasLongWord ? .top : .bottom, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        if !hasLongWord { title }
+                        location
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     if speaksDown, showsLotti {
                         LottiSpriteView(animation: .explain)
                             .frame(width: 66, height: 66)
@@ -748,14 +767,21 @@ struct SessionHead: View {
             }
             .padding(.horizontal, 18)
 
-            if follows {
-                Button { model.navigation.append(.followAlong(ksinr: page.detail.ksinr)) } label: {
-                    RatsLabel("Mitlesen", .notebookPen).frame(maxWidth: .infinity)
+            if follows || folderLeads {
+                HStack(spacing: 10) {
+                    if follows {
+                        Button { model.navigation.append(.followAlong(ksinr: page.detail.ksinr)) } label: {
+                            RatsLabel("Mitlesen", .notebookPen).frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .accessibilityHint("Geht die Sitzung Punkt für Punkt mit")
+                        if folderLeads { folderButton.buttonStyle(SecondaryButtonStyle()) }
+                    } else {
+                        folderButton.buttonStyle(PrimaryButtonStyle())
+                    }
                 }
-                .buttonStyle(PrimaryButtonStyle())
                 .frame(maxWidth: 480)
                 .padding(.horizontal, 18)
-                .accessibilityHint("Geht die Sitzung Punkt für Punkt mit")
             }
             actions.padding(.horizontal, 18)
 
@@ -794,21 +820,25 @@ struct SessionHead: View {
     }
 
     private var title: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(Committee.short(page.detail.committee))
-                .font(RatsFont.title(32))
-                .foregroundStyle(RatsColor.text)
+        Text(Committee.short(page.detail.committee))
+            .font(RatsFont.title(32))
+            .foregroundStyle(RatsColor.text)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityLabel(page.detail.committee)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var hasLongWord: Bool {
+        Committee.short(page.detail.committee).split(separator: " ").contains { $0.count > 12 }
+    }
+
+    @ViewBuilder private var location: some View {
+        if let location = page.detail.location, !location.isEmpty {
+            Text(location)
+                .font(RatsFont.body(14))
+                .foregroundStyle(RatsColor.bodyText)
                 .fixedSize(horizontal: false, vertical: true)
-                .accessibilityLabel(page.detail.committee)
-                .accessibilityAddTraits(.isHeader)
-            if let location = page.detail.location, !location.isEmpty {
-                Text(location)
-                    .font(RatsFont.body(14))
-                    .foregroundStyle(RatsColor.bodyText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func sentence(_ text: String) -> some View {
@@ -839,7 +869,10 @@ struct SessionHead: View {
     }
 
     private var actions: some View {
-        HStack(spacing: 10) {
+        // Three words side by side break in the middle on the phone.
+        let crowded = speaksDown && (folder && !folderLeads || page.phase == .before && !follows)
+        return HStack(spacing: 10) {
+            if folder, !folderLeads { folderButton.buttonStyle(SecondaryButtonStyle()) }
             if page.phase == .before, !follows {
                 Button(action: prepareCalendar) { RatsLabel("Kalender", .calendarPlus).frame(maxWidth: .infinity) }
                     .buttonStyle(SecondaryButtonStyle())
@@ -848,8 +881,7 @@ struct SessionHead: View {
             // The shared address is the page that reads without an account.
             if let link = model.router.universalLink(for: .sessions(ksinr: page.detail.ksinr, tops: [])) {
                 ShareLink(item: link) {
-                    // Three words side by side break in the middle on the phone.
-                    if page.phase == .before, !follows, speaksDown {
+                    if crowded {
                         RatsIcon(.share, size: 17)
                     } else {
                         RatsLabel("Teilen", .share).frame(maxWidth: .infinity)
