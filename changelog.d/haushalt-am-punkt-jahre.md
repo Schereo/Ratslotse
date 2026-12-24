@@ -1,4 +1,5 @@
 ---
+schalter: haushalt-am-punkt
 kategorie: behoben
 wirkung: keine — Fehlerbehebung an der Zuordnung
 ---
