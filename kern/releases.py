@@ -238,6 +238,147 @@ class Release:
 #: denselben Commit.
 RELEASES: tuple[Release, ...] = (
     Release(
+        version="4.0.0",
+        date="2027-01-01",
+        title="Das Neujahrs-Update",
+        # Alle sechs gehen nach dem Release von Hand an; bis dahin wartet die
+        # Karte (``freigeschaltet``).
+        schalter=("punkt-seite", "sitzung-kurs", "beschluss-chat", "vorschlagsfragen",
+                  "themenseiten", "themenakten"),
+        teaser="Neues rund um die Sitzungen des Rats, je ein kurzes Video.",
+        highlights=(
+            Highlight(
+                mail_image="/neuigkeiten/4.0.0/sitzung-szene.jpg",
+                title="Die ganze Sitzung auf einen Blick",
+                text="Öffne unter „Sitzungen“ eine Sitzung des Rats oder eines Ausschusses. Der "
+                     "Verlauf zeigt jeden Punkt von Beginn bis Schluss, darunter stehen die "
+                     "wichtigsten Punkte und die Tagesordnung. Nach einer Ratssitzung findest "
+                     "du dort auch die vorläufigen Ergebnisse, lange bevor das Protokoll da ist.",
+                url="/council/sitzung?ksinr=4715",
+                tagline="Verlauf, wichtige Punkte und Ergebnisse.",
+                action="Sitzung ansehen",
+                color="primary",
+                media=Media(
+                    kind="video", src="/neuigkeiten/4.0.0/sitzung.mp4", poster="/neuigkeiten/4.0.0/sitzung.webp",
+                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=26.7,
+                    alt="Die Ratssitzung vom 21. Dezember 2026: der Verlauf mit einer "
+                        "Station je Punkt, darunter die wichtigsten Punkte und die "
+                        "Tagesordnung mit Ergebnissen.",
+                ),
+                media_narrow=Media(
+                    kind="video", aspect="6/13",
+                    src="/neuigkeiten/4.0.0/sitzung-mobil.mp4", poster="/neuigkeiten/4.0.0/sitzung-mobil.webp",
+                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=20.4,
+                    alt="Dieselbe Ratssitzung am Telefon: der Verlauf, die wichtigsten "
+                        "Punkte und die Tagesordnung mit Ergebnissen.",
+                ),
+                media_ios=Media(
+                    kind="video", aspect="1080/2350",
+                    src="/neuigkeiten/4.0.0/sitzung-ios.mp4", poster="/neuigkeiten/4.0.0/sitzung-ios.webp",
+                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=24.8,
+                    alt="In der App: Unter „Sitzungen“ öffnet sich die Ratssitzung vom "
+                        "21. Dezember 2026 mit dem Verlauf, den wichtigsten Punkten "
+                        "und den Ergebnissen.",
+                ),
+            ),
+            Highlight(
+                mail_image="/neuigkeiten/4.0.0/punkt-szene.jpg",
+                title="Jeder Punkt hat seine eigene Seite",
+                text="Tipp in der Tagesordnung auf einen Punkt. Auf seiner Seite steht, was "
+                     "beschlossen wurde und was vorher vorgeschlagen war. Dazu siehst du, wo "
+                     "der Punkt schon beraten wurde, und findest alle Unterlagen.",
+                url="/council/punkt?ksinr=4715&top=%C3%96%2012.1",
+                tagline="Beschluss, Vorschlag und Unterlagen.",
+                action="Punkt ansehen",
+                color="primary",
+                media=Media(
+                    kind="video", src="/neuigkeiten/4.0.0/punkt.mp4", poster="/neuigkeiten/4.0.0/punkt.webp",
+                    cover="/neuigkeiten/4.0.0/punkt-titel.webp", duration=25.5,
+                    alt="Der Punkt zu den Parkgebühren: oben, was der Rat beschlossen hat, "
+                        "darunter der Vorschlag, dann die Vorgeschichte und die Unterlagen.",
+                ),
+                media_narrow=Media(
+                    kind="video", aspect="6/13",
+                    src="/neuigkeiten/4.0.0/punkt-mobil.mp4", poster="/neuigkeiten/4.0.0/punkt-mobil.webp",
+                    cover="/neuigkeiten/4.0.0/punkt-titel.webp", duration=26.0,
+                    alt="Derselbe Punkt am Telefon: der Beschluss zu den Parkgebühren, der "
+                        "Vorschlag, die Vorgeschichte und die Unterlagen.",
+                ),
+                media_ios=Media(
+                    kind="video", aspect="1080/2350",
+                    src="/neuigkeiten/4.0.0/punkt-ios.mp4", poster="/neuigkeiten/4.0.0/punkt-ios.webp",
+                    cover="/neuigkeiten/4.0.0/punkt-titel.webp", duration=21.5,
+                    alt="In der App: Von der Sitzung führt ein Tipp zum Punkt über "
+                        "die Parkgebühren, mit Beschluss, Vorschlag, Vorgeschichte "
+                        "und Unterlagen.",
+                ),
+            ),
+            Highlight(
+                mail_image="/neuigkeiten/4.0.0/frage-szene.jpg",
+                title="Frag den Rat direkt am Punkt",
+                text="Auf der Seite eines Punkts kannst du gleich nachfragen, zum Beispiel was "
+                     "etwas kostet oder ab wann es gilt. Die Antwort stützt sich auf die "
+                     "Unterlagen dieses Punkts, und zu jeder Quelle kommst du mit einem Tipp.",
+                url="/council/punkt?ksinr=4715&top=%C3%96%207.1",
+                tagline="Antworten aus den Unterlagen dieses Punkts.",
+                action="Frage stellen",
+                color="signal",
+                media=Media(
+                    kind="video", src="/neuigkeiten/4.0.0/frage.mp4", poster="/neuigkeiten/4.0.0/frage.webp",
+                    cover="/neuigkeiten/4.0.0/frage-titel.webp", duration=23.0,
+                    alt="Am Punkt zu den Mensen der Grundschulen wird gefragt, was das "
+                        "Mittagessen künftig kostet. Die Antwort nennt den Betrag, ein "
+                        "Klick auf die Quelle zeigt die Stelle in der Anlage.",
+                ),
+                media_narrow=Media(
+                    kind="video", aspect="6/13",
+                    src="/neuigkeiten/4.0.0/frage-mobil.mp4", poster="/neuigkeiten/4.0.0/frage-mobil.webp",
+                    cover="/neuigkeiten/4.0.0/frage-titel.webp", duration=21.6,
+                    alt="Dieselbe Frage am Telefon: Die Antwort nennt den Preis des "
+                        "Mittagessens, ein Tipp auf die Quelle zeigt die Stelle in der "
+                        "Anlage.",
+                ),
+                media_ios=Media(
+                    kind="video", aspect="1080/2350",
+                    src="/neuigkeiten/4.0.0/frage-ios.mp4", poster="/neuigkeiten/4.0.0/frage-ios.webp",
+                    cover="/neuigkeiten/4.0.0/frage-titel.webp", duration=27.6,
+                    alt="In der App: Am Punkt zu den Mensen der Grundschulen wird "
+                        "gefragt, was das Mittagessen künftig kostet. Unter der "
+                        "Antwort lässt sich die Liste der Unterlagen aufklappen.",
+                ),
+            ),
+            Highlight(
+                mail_image="/neuigkeiten/4.0.0/thema-szene.jpg",
+                title="Neun große Themen auf einen Blick",
+                text="Stadion, Cäcilienbrücke, Klinikum und sechs weitere Themen haben jetzt eine "
+                     "ausführliche Seite. Dort steht, was geplant ist, was bisher geschah und wie "
+                     "die Fraktionen dazu standen. Du findest sie in der Suche, bevor du etwas "
+                     "eingibst.",
+                url="/council?tab=decisions",
+                tagline="Was geplant ist, was geschah, wer wofür stand.",
+                action="Themen ansehen",
+                color="green",
+                # Die gestalteten Themenseiten gibt es in der App noch nicht.
+                only=NUR_WEB,
+                media=Media(
+                    kind="video", src="/neuigkeiten/4.0.0/thema.mp4", poster="/neuigkeiten/4.0.0/thema.webp",
+                    cover="/neuigkeiten/4.0.0/thema-titel.webp", duration=26.9,
+                    alt="In der Suche führt die Bilderreihe „Große Themen“ zur "
+                        "Cäcilienbrücke: Titelbild, Stand des Neubaus, der Verlauf seit den "
+                        "ersten Beratungen und die Haltungen der Fraktionen.",
+                ),
+                media_narrow=Media(
+                    kind="video", aspect="6/13",
+                    src="/neuigkeiten/4.0.0/thema-mobil.mp4", poster="/neuigkeiten/4.0.0/thema-mobil.webp",
+                    cover="/neuigkeiten/4.0.0/thema-titel.webp", duration=27.0,
+                    alt="Dasselbe am Telefon: über „Mehr“ und „Suche“ zur Bilderreihe "
+                        "„Große Themen“, dann zur Seite der Cäcilienbrücke mit Stand, "
+                        "Verlauf und Haltungen.",
+                ),
+            ),
+        ),
+    ),
+    Release(
         version="3.0.0",
         # Der Release-Tag — das Datum entscheidet, wer die Karte sieht
         # (``pending_for``).
