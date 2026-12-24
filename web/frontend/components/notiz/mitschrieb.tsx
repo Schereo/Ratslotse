@@ -25,8 +25,10 @@ const leer: TranscriptDoc = { text: "", outcome: null };
 const istLeer = (d: TranscriptDoc) => !d.text.trim() && !d.outcome;
 const WAHL = ["accepted", "rejected", "postponed", "noted"] as const;
 
-export function Mitschrieb({ ksinr, itemNumber, label, onOutcome, documents }: {
+export function Mitschrieb({ ksinr, itemNumber, title, label, onOutcome, documents }: {
   ksinr: number; itemNumber: string; label: string;
+  /** Der Titel des Punkts im Ratsinfo (s. `MeineNotiz`). */
+  title?: string;
   onOutcome?: (itemNumber: string, outcome: TranscriptDoc["outcome"]) => void;
   /** Unterlagen des Punkts, auf deren Seiten der Mitschrieb verweisen kann. */
   documents?: NoteDocument[];
@@ -37,20 +39,20 @@ export function Mitschrieb({ ksinr, itemNumber, label, onOutcome, documents }: {
       angebot="Halte fest, was bei diesem Punkt passiert ist. Nur du kannst es lesen.">
       {(o) => (
         <>
-          <NotizBeimMitlesen key={`notiz|${itemNumber}`} o={o} ksinr={ksinr} itemNumber={itemNumber} label={label} documents={documents} />
-          <Editor key={itemNumber} o={o} ksinr={ksinr} itemNumber={itemNumber} titel={titel} onOutcome={onOutcome} documents={documents} />
+          <NotizBeimMitlesen key={`notiz|${itemNumber}|${title ?? ""}`} o={o} ksinr={ksinr} itemNumber={itemNumber} title={title} label={label} documents={documents} />
+          <Editor key={`${itemNumber}|${title ?? ""}`} o={o} ksinr={ksinr} itemNumber={itemNumber} title={title} titel={titel} onOutcome={onOutcome} documents={documents} />
         </>
       )}
     </NotizSchloss>
   );
 }
 
-function Editor({ o, ksinr, itemNumber, titel, onOutcome, documents }: {
-  o: Offen; ksinr: number; itemNumber: string; titel: string;
+function Editor({ o, ksinr, itemNumber, title, titel, onOutcome, documents }: {
+  o: Offen; ksinr: number; itemNumber: string; title?: string; titel: string;
   onOutcome?: (itemNumber: string, outcome: TranscriptDoc["outcome"]) => void;
   documents?: NoteDocument[];
 }) {
-  const v = useVerschluesselt<TranscriptDoc>(o, "agenda_item", `${ksinr}|${itemNumber}`, "transcript", leer, istLeer);
+  const v = useVerschluesselt<TranscriptDoc>(o, "agenda_item", `${ksinr}|${itemNumber}`, "transcript", leer, istLeer, title);
   const setze = (neu: TranscriptDoc) => {
     v.setDoc(neu);
     if (neu.outcome !== v.doc.outcome) onOutcome?.(itemNumber, neu.outcome);

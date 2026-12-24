@@ -398,12 +398,12 @@ def main(fehler: list[str] | None = None) -> dict:
     # das Sitzungsdatum. Zugestellt wird direkt danach, unter den Grenzen aus
     # kern/notify.py.
     from kern.store import Store as NwzStore
-    from council import item_matches
+    from council import item_place
     from council.ergebnisse import melde_ergebnisse
 
     ratslotse = NwzStore(RATSLOTSE_DB)
     # The result belongs to the item a topic matched, not to its old number.
-    _schritt(fehler, "Themen-Treffer nachziehen", lambda: item_matches.follow_items(ratslotse, _store), {})
+    _schritt(fehler, "Themen-Treffer nachziehen", lambda: item_place.follow_items(ratslotse, _store), {})
     to_report = ksinrs_to_report(_store, stats.get("ksinrs") or [], bookmarked)
     ergebnisse = _schritt(fehler, "Ergebnis-Meldungen",
                           lambda: melde_ergebnisse(_store, ratslotse, to_report), 0)

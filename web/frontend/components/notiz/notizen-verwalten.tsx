@@ -200,7 +200,7 @@ export function NotizenVerwalten() {
               if (!dk) return;
               const { notes } = await api.get<ApiAntwort<"/notes">>("/notes");
               const klar = await Promise.all(notes.map(async (n) => {
-                const doc = await krypto.decryptNote<Partial<TranscriptDoc>>(dk, krypto.aad(n.target_kind, n.target_key, n.kind), n.iv, n.ciphertext);
+                const doc = await krypto.decryptNote<Partial<TranscriptDoc>>(dk, krypto.aad(n.target_kind, n.sealed_key, n.kind), n.iv, n.ciphertext);
                 return {
                   ziel: n.target_kind === "decision" ? `Beschluss ${n.target_key}` : `Punkt ${n.target_key.replace("|", " · ")}`,
                   art: n.kind === "transcript" ? "Mitschrieb" : "Notiz",

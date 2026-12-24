@@ -278,6 +278,7 @@ function Mitlesen({ data, ksinr }: { data: SessionWithCourse; ksinr: number }) {
         <aside className="flex flex-col gap-4" aria-label="Neben der Sitzung">
           {mitMitschrieb && !schritt.closed && !course.items[schritt.key]?.formality && (
             <MitschriebMitUnterlagen ksinr={ksinr} itemNumber={schritt.key} label={schritt.label}
+              title={data.agenda_items.find((i) => i.item_number === schritt.key)?.title}
               onOutcome={(nr, o) => setEigen((alt) => ({ ...alt, [splitNumber(nr).rest]: o }))} />
           )}
           {!schritt.closed && !course.items[schritt.key]?.formality && (

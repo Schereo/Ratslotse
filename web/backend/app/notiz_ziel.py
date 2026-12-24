@@ -8,12 +8,35 @@ Punkte bleiben ohne Titel.
 """
 from __future__ import annotations
 
+from council.item_place import GONE, identities, place_of
 from council.store import CouncilStore
 
 from .antworten import NoteTarget
 
 
-def ziel(council: CouncilStore, target_kind: str, target_key: str) -> NoteTarget | None:
+def place(council: CouncilStore, target_kind: str, target_key: str,
+          title: str | None) -> tuple[str, dict | None]:
+    """Where a note belongs that was written under ``title``, and what makes
+    its item recognisable later. Without a title, or when no item carries it,
+    the number counts."""
+    if target_kind != "agenda_item":
+        return target_key, None
+    ksinr, nr = target_key.split("|", 1)
+    agenda = identities(council.agenda_items(int(ksinr)))
+    # Whitespace collapsed first: `strip_result` runs a pattern over it that
+    # takes cubic time on a long run of blanks, and this text is a client's.
+    if title := " ".join((title or "").split()):
+        flat = {n: {**i, "title": " ".join(i["title"].split())} for n, i in agenda.items()}
+        nr = place_of(nr, title, "", flat) or nr
+    return f"{ksinr}|{nr}", agenda.get(nr)
+
+
+def ziel(council: CouncilStore, target_kind: str, target_key: str, title: str = "") -> NoteTarget | None:
+    """``title``: what the item was called, for one that is gone."""
+    if target_key.endswith(GONE):
+        s = council.get_session(int(target_key.split("|", 1)[0])) or {}
+        return {"title": title, "committee": s.get("committee"), "session_date": s.get("session_date")}
+    target_key = target_key.partition(" (")[0]
     try:
         if target_kind == "agenda_item":
             ksinr, nr = target_key.split("|", 1)

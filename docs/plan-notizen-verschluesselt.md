@@ -51,7 +51,7 @@ Ratsdaten):
 ```
 id, owner_id, target_kind ('agenda_item' | 'decision'), target_key,
 kind ('note' | 'transcript'), iv, ciphertext, key_version, version,
-created_at, updated_at
+created_at, updated_at, sealed_key, title, template_number
 UNIQUE(owner_id, target_kind, target_key, kind)
 ```
 
@@ -153,6 +153,11 @@ Entschieden, wo der Plan offen war:
   `ratslotse-notizen-wiederherstellung`), verpackt wird mit AES-KW.
 - **Ziel als Zusatzdaten:** AES-GCM bindet `agenda_item|4654|Ö 11.1|note` —
   der Server kann eine Notiz nicht unbemerkt an einen anderen Punkt hängen.
+  **Seit 24.12.2026 eingeschränkt:** Kommt am Sitzungstag ein Punkt dazu,
+  rücken die Nummern weiter, und die Notiz muss mit. Der Server liefert dafür
+  neben `target_key` (wo der Punkt heute steht) auch `sealed_key` (wofür
+  verschlüsselt wurde). Lesen und Text ändern kann er weiterhin nicht; wo eine
+  Notiz steht, ist seine Auskunft, wie die Tagesordnung selbst.
 - **„Auf diesem Gerät merken“ ist ein Häkchen, aus als Vorgabe** (Frage 3):
   der Schlüssel liegt dann nicht exportierbar in IndexedDB. Ohne Häkchen
   hält ihn nur der Speicher des Tabs; Abmelden räumt beides.

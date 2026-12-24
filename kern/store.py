@@ -1254,6 +1254,13 @@ CREATE TABLE IF NOT EXISTS user_notes (
     version     INTEGER NOT NULL DEFAULT 1,
     created_at  TEXT NOT NULL,
     updated_at  TEXT NOT NULL,
+    -- `target_key` is where the item stands today, `sealed_key` the key the
+    -- text was encrypted for (AES-GCM binds it; '' = the same). Title and
+    -- template say which item is meant when the agenda is renumbered
+    -- (council/item_place.py, since 12/2026) — public data, nothing of the note.
+    sealed_key      TEXT NOT NULL DEFAULT '',
+    title           TEXT NOT NULL DEFAULT '',
+    template_number TEXT NOT NULL DEFAULT '',
     UNIQUE(owner_id, target_kind, target_key, kind)
 );
 -- Gemeinsame Notizen (Schalter `notizen-teilen`, seit 11/2026): mehrere Konten
@@ -1275,7 +1282,10 @@ CREATE TABLE IF NOT EXISTS shared_notes (
     snapshot_seq INTEGER NOT NULL DEFAULT 0,
     next_seq     INTEGER NOT NULL DEFAULT 1,
     created_at   TEXT NOT NULL,
-    updated_at   TEXT NOT NULL
+    updated_at   TEXT NOT NULL,
+    -- Which item is meant, as in `user_notes`. The content is not bound to it.
+    title           TEXT NOT NULL DEFAULT '',
+    template_number TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS idx_shared_notes_target ON shared_notes(target_kind, target_key);
 CREATE TABLE IF NOT EXISTS shared_note_members (
@@ -2410,12 +2420,14 @@ class Store:
         if mcp_cols and "arg_values" not in mcp_cols:
             with self._conn:
                 self._conn.execute("ALTER TABLE mcp_calls ADD COLUMN arg_values TEXT")
-        match_cols = self._table_cols("council_agenda_matches")
-        for column in ("title", "template_number"):
-            if match_cols and column not in match_cols:
-                with self._conn:
-                    self._conn.execute(
-                        f"ALTER TABLE council_agenda_matches ADD COLUMN {column} TEXT NOT NULL DEFAULT ''")
+        for table, columns in (("council_agenda_matches", ("title", "template_number")),
+                               ("user_notes", ("sealed_key", "title", "template_number")),
+                               ("shared_notes", ("title", "template_number"))):
+            there = self._table_cols(table)
+            for column in columns:
+                if there and column not in there:
+                    with self._conn:
+                        self._conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} TEXT NOT NULL DEFAULT ''")
         self._kontostand_disabled_nachziehen()
         # Die Rollen ziehen aus der Spalte in die Tabelle um (09/2026).
         # `web_user_roles` legt das SCHEMA selbst an (CREATE TABLE IF NOT
@@ -8937,40 +8949,86 @@ class Store:
     def count_notes(self, owner_id: int) -> int:
         return self._conn.execute("SELECT COUNT(*) FROM user_notes WHERE owner_id = ?", (owner_id,)).fetchone()[0]
 
+    def item_note_rows(self) -> list[dict]:
+        """Every note that hangs on an agenda item, own and shared — without
+        its content. For ``council/item_place.py``."""
+        return [{"table": table, **dict(r)} for table in ("user_notes", "shared_notes") for r in self._conn.execute(
+            f"SELECT id, target_key, title, template_number FROM {table} WHERE target_kind = 'agenda_item' ORDER BY id")]
+
+    def move_item_notes(self, rows: list[dict]) -> None:
+        """Put notes on the place their item has today, in two steps: „8.7" →
+        „8.8" while „8.8" → „8.9". An own note that finds its place taken gets
+        „ (2)" behind it instead of replacing the other one."""
+        with self._conn:
+            own = [r for r in rows if r["table"] == "user_notes"]
+            for r in own:
+                self._conn.execute("UPDATE user_notes SET sealed_key = CASE sealed_key WHEN '' THEN target_key "
+                                   "ELSE sealed_key END, target_key = '→' || id WHERE id = ?", (r["id"],))
+            for r in own:
+                key, n = r["target_key"], 1
+                while self._conn.execute(
+                        "SELECT 1 FROM user_notes a JOIN user_notes b ON b.id = ? WHERE a.owner_id = b.owner_id AND "
+                        "a.target_kind = b.target_kind AND a.kind = b.kind AND a.target_key = ?", (r["id"], key)).fetchone():
+                    n += 1
+                    key = f"{r['target_key']} ({n})"
+                self._conn.execute("UPDATE user_notes SET target_key = ?, title = ?, template_number = ? WHERE id = ?",
+                                   (key, r["title"], r["template_number"], r["id"]))
+            for r in rows:
+                if r["table"] == "shared_notes":
+                    self._conn.execute(
+                        "UPDATE shared_notes SET target_key = ?, title = ?, template_number = ? WHERE id = ?",
+                        (r["target_key"], r["title"], r["template_number"], r["id"]))
+
     def put_note(self, owner_id: int, target_kind: str, target_key: str, kind: str, *, iv: str,
-                 ciphertext: str, key_version: int, base_version: int) -> tuple[bool, dict | None]:
+                 ciphertext: str, key_version: int, base_version: int, place: str | None = None,
+                 item: dict | None = None) -> tuple[bool, dict | None]:
         """Schreibt eine Notiz, wenn ``base_version`` die gespeicherte ist (0 =
         neu). Sonst ``(False, gespeicherter Stand)`` — der Client fragt, statt
         still zu überschreiben.
+
+        ``target_key`` is the key the text was encrypted for. ``place``: where
+        that item stands today, if the writer's page is older than the agenda;
+        ``item``: its ``title`` and ``template_number``.
 
         A new note starts at the current time in milliseconds, not at 1: after
         „deleted here, written again there" version 1 came back, and a tab that
         still held the old version 1 overwrote the new note without asking."""
         now = datetime.utcnow().isoformat(timespec="seconds")
         with self._conn:
-            alt = self._note_row(owner_id, target_kind, target_key, kind)
+            alt = self._note_row(owner_id, target_kind, place or target_key, kind, target_key, base_version)
             if alt is None:
                 if base_version != 0:
                     return False, None
+                item = item or {}
                 self._conn.execute(
                     "INSERT INTO user_notes (owner_id, target_kind, target_key, kind, iv, ciphertext, key_version, "
-                    "version, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    (owner_id, target_kind, target_key, kind, iv, ciphertext, key_version,
-                     time.time_ns() // 1_000_000, now, now))
+                    "version, created_at, updated_at, sealed_key, title, template_number) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (owner_id, target_kind, place or target_key, kind, iv, ciphertext, key_version,
+                     time.time_ns() // 1_000_000, now, now, target_key, item.get("title") or "",
+                     item.get("template_number") or ""))
             else:
                 # The version belongs in the UPDATE as well: reading takes no
                 # lock, so another request may have written since.
                 if alt["version"] != base_version or self._conn.execute(
                         "UPDATE user_notes SET iv = ?, ciphertext = ?, key_version = ?, version = version + 1, "
-                        "updated_at = ? WHERE id = ? AND version = ?",
-                        (iv, ciphertext, key_version, now, alt["id"], base_version)).rowcount != 1:
-                    return False, self._note_row(owner_id, target_kind, target_key, kind)
-        return True, self._note_row(owner_id, target_kind, target_key, kind)
+                        "updated_at = ?, sealed_key = ? WHERE id = ? AND version = ?",
+                        (iv, ciphertext, key_version, now, target_key, alt["id"], base_version)).rowcount != 1:
+                    return False, self._note_row(owner_id, target_kind, place or target_key, kind)
+                return True, dict(self._conn.execute("SELECT * FROM user_notes WHERE id = ?", (alt["id"],)).fetchone())
+        return True, self._note_row(owner_id, target_kind, place or target_key, kind)
 
-    def _note_row(self, owner_id: int, target_kind: str, target_key: str, kind: str) -> dict | None:
-        r = self._conn.execute(
-            "SELECT * FROM user_notes WHERE owner_id = ? AND target_kind = ? AND target_key = ? AND kind = ?",
-            (owner_id, target_kind, target_key, kind)).fetchone()
+    def _note_row(self, owner_id: int, target_kind: str, target_key: str, kind: str,
+                  sealed_key: str | None = None, version: int | None = None) -> dict | None:
+        """The note at this place. A page opened before the agenda was
+        renumbered still names the old number: with ``version`` the note counts
+        that was encrypted for ``sealed_key`` and carries exactly this version."""
+        where = "SELECT * FROM user_notes WHERE owner_id = ? AND target_kind = ? AND kind = ? AND "
+        r = None
+        if version:
+            r = self._conn.execute(where + "sealed_key = ? AND version = ?",
+                                   (owner_id, target_kind, kind, sealed_key or target_key, version)).fetchone()
+        r = r or self._conn.execute(where + "target_key = ?", (owner_id, target_kind, kind, target_key)).fetchone()
         return dict(r) if r else None
 
     def delete_note(self, owner_id: int, target_kind: str, target_key: str, kind: str,
@@ -8979,7 +9037,7 @@ class Store:
         sonst ``(False, gespeicherter Stand)`` wie bei ``put_note``: Wer hier
         den Text leert, löscht nicht, was woanders inzwischen dazukam."""
         with self._conn:
-            alt = self._note_row(owner_id, target_kind, target_key, kind)
+            alt = self._note_row(owner_id, target_kind, target_key, kind, None, base_version)
             if alt is None:
                 return True, None
             if base_version is None:
@@ -9019,7 +9077,8 @@ class Store:
             self._conn.execute(f"DELETE FROM {table} WHERE {column} = ?", (note_id,))
 
     def create_shared_note(self, owner_id: int, target_kind: str, target_key: str, *, key_iv: str, key_ct: str,
-                           key_version: int, snapshot_iv: str | None = None, snapshot: str | None = None) -> str | None:
+                           key_version: int, snapshot_iv: str | None = None, snapshot: str | None = None,
+                           item: dict | None = None) -> str | None:
         """Neue gemeinsame Notiz, das Konto als erstes Mitglied. ``None`` über
         der Grenze."""
         if self._conn.execute("SELECT COUNT(*) FROM shared_note_members WHERE user_id = ?",
@@ -9027,11 +9086,13 @@ class Store:
             return None
         note_id = secrets.token_hex(16)
         now = datetime.utcnow().isoformat(timespec="seconds")
+        item = item or {}
         with self._conn:
             self._conn.execute(
                 "INSERT INTO shared_notes (id, owner_id, target_kind, target_key, snapshot_iv, snapshot, "
-                "created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (note_id, owner_id, target_kind, target_key, snapshot_iv, snapshot, now, now))
+                "created_at, updated_at, title, template_number) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (note_id, owner_id, target_kind, target_key, snapshot_iv, snapshot, now, now,
+                 item.get("title") or "", item.get("template_number") or ""))
             self._conn.execute(
                 "INSERT INTO shared_note_members (note_id, user_id, role, key_iv, key_ct, key_version, joined_at) "
                 "VALUES (?, ?, 'owner', ?, ?, ?, ?)", (note_id, owner_id, key_iv, key_ct, key_version, now))
@@ -9056,7 +9117,7 @@ class Store:
                          target_key: str | None = None) -> list[dict]:
         """Die gemeinsamen Notizen, in denen das Konto Mitglied ist — mit dem
         eigenen verpackten Notizschlüssel und den Mitgliedern."""
-        sql = ("SELECT n.id, n.owner_id, n.target_kind, n.target_key, n.created_at, n.updated_at, "
+        sql = ("SELECT n.id, n.owner_id, n.target_kind, n.target_key, n.title, n.created_at, n.updated_at, "
                "m.role, m.key_iv, m.key_ct, m.key_version FROM shared_notes n "
                "JOIN shared_note_members m ON m.note_id = n.id AND m.user_id = ?")
         args: list[object] = [user_id]

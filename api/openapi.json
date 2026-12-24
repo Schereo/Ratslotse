@@ -30365,6 +30365,10 @@
             "title": "Kind",
             "type": "string"
           },
+          "sealed_key": {
+            "title": "Sealed Key",
+            "type": "string"
+          },
           "target": {
             "description": "Wozu eine Notiz gehört, in Worten — öffentliche Ratsdaten, damit eine\nÜbersicht aller Notizen sagt, worum es jeweils geht.",
             "properties": {
@@ -30422,6 +30426,7 @@
         "required": [
           "target_kind",
           "target_key",
+          "sealed_key",
           "kind",
           "iv",
           "ciphertext",
@@ -30543,6 +30548,14 @@
             "minimum": 1.0,
             "title": "Key Version",
             "type": "integer"
+          },
+          "title": {
+            "maxLength": 2000,
+            "title": "Title",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "version": {
             "minimum": 0.0,
@@ -47258,6 +47271,14 @@
             ],
             "title": "Target Kind",
             "type": "string"
+          },
+          "title": {
+            "maxLength": 2000,
+            "title": "Title",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -65903,6 +65924,7 @@
         ]
       },
       "put": {
+        "description": "``target_key`` is the key the text was encrypted for. The answer says\nwhere the note lies: under today's number of the item.",
         "operationId": "put_note_api_notes__target_kind___target_key___kind__put",
         "parameters": [
           {

@@ -26,7 +26,7 @@
     "web/frontend/lib/note-limit.ts": "3233ff95c9859d4910a735fb9ec4ff7c7c48789a1d713154bed23e7a0e15a66c",
     "web/frontend/lib/note-markdown.ts": "28b52e0fb5158b0032df014c3c3e10a012ced769f288c80206a712eed5712e70",
     "web/frontend/lib/note-pending.ts": "6fb0e178eb70b87d23c44cae787da28e766082e2e497a17855b5fc9d054b8510",
-    "web/frontend/lib/notiz-krypto.ts": "56cb94c40450cb2bf3b46277fa8c2fc3a839058021550e5661083172783e239e",
+    "web/frontend/lib/notiz-krypto.ts": "736022605b00547c602ace911ed6c11e571d47e1d2d880947f8e710ac01ab48d",
     "web/frontend/lib/ris.ts": "646bb8e8151f648d9c14e5dfb3f093d6fd0c93e16de00372e6950b1bf92321e1",
     "web/frontend/lib/shared-note-crypto.ts": "63ba5c2763604941c545aec7bf3346ca13b77011f1ebffcece0163a00ccab9a4",
     "web/frontend/lib/shared-note-invite.ts": "1d89421a8b3bfe603442ff3f1a3585f04d7f072ea10b643076c038efffb2a915",

@@ -49,9 +49,13 @@ function klartext(text: string): string {
 
 function zielHref(kind: string, key: string, punktSeite: boolean): string {
   if (kind === "decision") return decisionHref(key);
-  const [ksinr, top] = key.split("|", 2);
+  // Behind the number: „ (entfallen)" for an item that is gone — then the
+  // session — and „ (2)" for a second note on the same item.
+  const [ksinr, rest = ""] = key.split("|", 2);
+  const top = rest.split(" (")[0];
   const nr = Number(ksinr);
   if (!Number.isFinite(nr) || !top) return "/notizen";
+  if (rest.endsWith(" (entfallen)")) return sessionHref(nr);
   return punktSeite ? punktHref(nr, top) : sessionHref(nr, [top]);
 }
 
@@ -96,7 +100,7 @@ export default function NotizenSeite() {
     if (!offen || notes.length === 0) return;
     let weg = false;
     void Promise.all(notes.map(async (n) => {
-      const doc = await k.decryptNote<NoteDoc>(offen.dk, k.aad(n.target_kind, n.target_key, n.kind), n.iv, n.ciphertext);
+      const doc = await k.decryptNote<NoteDoc>(offen.dk, k.aad(n.target_kind, n.sealed_key, n.kind), n.iv, n.ciphertext);
       return [`${n.target_kind}|${n.target_key}|${n.kind}`, doc ? klartext(doc.text ?? "") : ""] as const;
     })).then((paare) => { if (!weg) setVorschau(Object.fromEntries(paare)); });
     return () => { weg = true; };

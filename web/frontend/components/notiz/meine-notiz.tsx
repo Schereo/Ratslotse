@@ -32,15 +32,18 @@ const istLeer = (d: NoteDoc) => !d.text.trim();
 
 /** `rows`: Höhe des Felds — in der Seitenspalte knapp, als eigener Reiter
  *  der Punkt-Seite (neben dem Chat) mit Platz zum Schreiben. */
-export function MeineNotiz({ targetKind, targetKey, wofuer = "Punkt", rows = 5, documents }: {
+export function MeineNotiz({ targetKind, targetKey, title, wofuer = "Punkt", rows = 5, documents }: {
   targetKind: TargetKind; targetKey: string; wofuer?: "Punkt" | "Beschluss"; rows?: number;
+  /** Der Titel des Punkts, wie das Ratsinfo ihn führt: Rückt die Nummer
+   *  weiter, während die Seite offen ist, gehört die Notiz trotzdem zu ihm. */
+  title?: string;
   /** Unterlagen, auf deren Seiten die Notiz verweisen kann (`doc-ref.tsx`). */
   documents?: NoteDocument[];
 }) {
   return (
     <NotizSchloss titel="Meine Notiz" id="meine-notiz"
       angebot={`Notiere dir, was du zu diesem ${wofuer} wissen oder nachfragen willst. Nur du kannst es lesen.`}>
-      {(o) => <Editor key={`${targetKind}|${targetKey}`} o={o} targetKind={targetKind} targetKey={targetKey} wofuer={wofuer}
+      {(o) => <Editor key={`${targetKind}|${targetKey}|${title ?? ""}`} o={o} targetKind={targetKind} targetKey={targetKey} title={title} wofuer={wofuer}
         rows={rows} documents={documents} />}
     </NotizSchloss>
   );
@@ -54,10 +57,10 @@ const SharedNoteView = dynamic(() => import("@/components/notiz/shared-note"), {
 /** Nach dem Beitreten über eine Einladung: diese Notiz gleich öffnen. */
 export const OFFEN_KEY = "ratslotse:geteilte-notiz-offen";
 
-function Editor({ o, targetKind, targetKey, wofuer, rows, documents }: {
-  o: Offen; targetKind: TargetKind; targetKey: string; wofuer: string; rows: number; documents?: NoteDocument[];
+function Editor({ o, targetKind, targetKey, title, wofuer, rows, documents }: {
+  o: Offen; targetKind: TargetKind; targetKey: string; title?: string; wofuer: string; rows: number; documents?: NoteDocument[];
 }) {
-  const v = useVerschluesselt<NoteDoc>(o, targetKind, targetKey, "note", leer, istLeer);
+  const v = useVerschluesselt<NoteDoc>(o, targetKind, targetKey, "note", leer, istLeer, title);
   const teilen = useFeature("notizen-teilen");
   const { user } = useAuth();
   const [geteilt, setGeteilt] = useState<SharedNote[] | null>(null);
@@ -127,7 +130,7 @@ function Editor({ o, targetKind, targetKey, wofuer, rows, documents }: {
         <Anlegen eigenerText={v.doc.text} onAnlegen={async (mitText) => {
           const nk = await newNoteKey();
           const w = await wrapForMe(o.dk, nk);
-          const n = await api.post<ApiAntwort<"/shared-notes", "post">>("/shared-notes", { target_kind: targetKind, target_key: targetKey,
+          const n = await api.post<ApiAntwort<"/shared-notes", "post">>("/shared-notes", { target_kind: targetKind, target_key: targetKey, title,
             key_iv: w.iv, key_ct: w.ct, key_version: o.keyVersion });
           if (mitText && v.doc.text.trim()) setSeed({ id: n.id, text: v.doc.text });
           setGeteilt((g) => [n, ...(g ?? [])]);

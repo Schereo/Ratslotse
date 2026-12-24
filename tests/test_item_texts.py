@@ -3,7 +3,7 @@ renumbered (``CouncilStore._texts_follow_items``). On 28.09.2026 an urgent
 motion moved the council's agenda by one after the last run of the models:
 from then on the page explained donations with the building department's
 statutes, and „wichtig" sat on the wrong items."""
-from council import item_matches
+from council import item_place
 from council.scraper import AgendaItem, CouncilSession
 from council.store import CouncilStore
 from kern.store import Store
@@ -78,11 +78,45 @@ def test_topic_matches_follow_their_items(tmp_path):
     _save(council, BEFORE)
     budget, schools = (accounts.add_topic(7, name, name).id for name in ("Finanzen", "Schulen"))
     accounts.replace_agenda_matches(7, 4705, "h", {budget: ["Ö 6.1", "Ö 7.1"], schools: ["Ö 7.2", "Ö 7.3"]},
-                                    item_matches.identities(council.agenda_items(4705)))
+                                    item_place.identities(council.agenda_items(4705)))
 
     _save(council, AFTER)
-    item_matches.follow_items(accounts, council)
+    item_place.follow_items(accounts, council)
     # „Ö 7.3" was withdrawn; its number belongs to nobody, so the match stays.
     expected = {budget: [(4705, "Ö 7.1"), (4705, "Ö 8.1")], schools: [(4705, "Ö 7.3"), (4705, "Ö 8.2")]}
     assert {k: sorted(v) for k, v in accounts.agenda_matches_by_topic(7).items()} == expected
-    assert item_matches.follow_items(accounts, council) == {"moved": 0, "dropped": 0}
+    assert not any(item_place.follow_items(accounts, council).values())
+
+
+def test_notes_follow_their_items(tmp_path):
+    """A note is somebody's text and encrypted for its number: it moves with
+    the item, keeps the key it was sealed with, and is never dropped."""
+    council, accounts = CouncilStore(tmp_path / "council.sqlite"), Store(tmp_path / "accounts.sqlite")
+    _save(council, BEFORE)
+    agenda = item_place.identities(council.agenda_items(4705))
+
+    def put(number, text, base=0, place=None):
+        ok, row = accounts.put_note(7, "agenda_item", f"4705|{number}", "note", iv="i", ciphertext=text, key_version=1,
+                                    base_version=base, place=place, item=agenda[number])
+        assert ok
+        return row
+
+    first = {number: put(number, title) for number, title, _ in BEFORE if number != "Ö 5"}
+
+    def notes():
+        return {n["target_key"].split("|")[1]: (n["ciphertext"], n["sealed_key"].split("|")[1])
+                for n in accounts.get_notes(7)}
+
+    _save(council, [*AFTER, ("Ö 7.3", "Neuer Punkt auf alter Nummer", "26/2222")])
+    item_place.follow_items(accounts, council)
+    moved = {"Ö 7": (BEFORE[1][1], "Ö 6"), "Ö 7.1": (BEFORE[2][1], "Ö 6.1"), "Ö 7.2": (BEFORE[3][1], "Ö 6.2"),
+             "Ö 8.1": (BEFORE[4][1], "Ö 7.1"), "Ö 8.2": (BEFORE[5][1], "Ö 7.2"),
+             # Withdrawn, and the number belongs to another item now.
+             f"Ö 7.3{item_place.GONE}": (BEFORE[6][1], "Ö 7.3")}
+    assert notes() == moved
+    assert not any(item_place.follow_items(accounts, council).values())
+
+    # A page opened before that still saves under the old number.
+    row = put("Ö 7.1", "weitergeschrieben", base=first["Ö 7.1"]["version"])
+    assert row["target_key"] == "4705|Ö 8.1" and notes()["Ö 8.1"] == ("weitergeschrieben", "Ö 7.1")
+    assert notes()["Ö 7.1"] == moved["Ö 7.1"]

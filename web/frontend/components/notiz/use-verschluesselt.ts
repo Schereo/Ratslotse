@@ -50,7 +50,7 @@ interface Entwurf extends NoteBlob { base: number; keyVersion: number; at: numbe
 const unterwegs = new Map<string, Promise<void>>();
 
 export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: TargetKind, key: string, art: NoteArt,
-  leer: T, istLeer: (d: T) => boolean) {
+  leer: T, istLeer: (d: T) => boolean, title?: string) {
   const [doc, setDoc] = useState<T>(leer);
   const [stand, setStand] = useState<Stand>("lädt");
   const [version, setVersion] = useState(0);
@@ -171,7 +171,7 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
     try {
       const fertig = bereitliegend.current?.roh === roh ? bereitliegend.current.blob : undefined;
       const senden = (auf: number) => {
-        if (!istLeer(wert)) return saveDoc<T>(dk, keyVersion, kind, key, art, wert, auf, fertig);
+        if (!istLeer(wert)) return saveDoc<T>(dk, keyVersion, kind, key, art, wert, auf, fertig, title);
         // Nie etwas abgeschickt: Dann liegt auch nichts zum Löschen da.
         if (auf === 0 && eigene.current.size === 0) return Promise.resolve({ ok: true, version: 0, updatedAt: null } as const);
         loeschen.current = true;
@@ -210,7 +210,7 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
       setStand(zulang ? "zulang" : "fehler");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dk, keyVersion, kind, key, art, istLeer]);
+  }, [dk, keyVersion, kind, key, art, istLeer, title]);
 
   /** Hinten anstellen: Wer während eines Speicherns kommt, wartet und setzt
    *  dann auf dessen Version auf. Doppelte Anläufe (Zeitgeber und Verlassen

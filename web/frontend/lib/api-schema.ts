@@ -6682,7 +6682,11 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Put Note */
+        /**
+         * Put Note
+         * @description ``target_key`` is the key the text was encrypted for. The answer says
+         *     where the note lies: under today's number of the item.
+         */
         put: operations["put_note_api_notes__target_kind___target_key___kind__put"];
         post?: never;
         /**
@@ -21068,6 +21072,8 @@ export interface components {
              * @enum {string}
              */
             kind: "note" | "transcript";
+            /** Sealed Key */
+            sealed_key: string;
             /**
              * NoteTarget
              * @description Wozu eine Notiz gehört, in Worten — öffentliche Ratsdaten, damit eine
@@ -21147,6 +21153,8 @@ export interface components {
             iv: string;
             /** Key Version */
             key_version: number;
+            /** Title */
+            title?: string | null;
             /** Version */
             version: number;
         };
@@ -27767,6 +27775,8 @@ export interface components {
              * @enum {string}
              */
             target_kind: "agenda_item" | "decision";
+            /** Title */
+            title?: string | null;
         };
         /**
          * SharedNoteInvite
@@ -42736,4 +42746,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: f5c189d598542aaf97a1d75a539344c56c0ad7159b2dcaf5035114c5580cca39
+// vertrag-sha256: 062091774345d87c1afcfb231aeb49b3787ae9439ca762a841a91eeec748b214

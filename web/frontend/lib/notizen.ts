@@ -154,7 +154,7 @@ export async function loadDoc<T>(dk: CryptoKey, kind: TargetKind, key: string, a
   const r = await api.get<ApiAntwort<"/notes">>(`/notes?target_kind=${kind}&target_key=${encodeURIComponent(key)}`);
   const n = r.notes.find((x) => x.kind === art);
   if (!n) return null;
-  const doc = await k.decryptNote<T>(dk, k.aad(kind, key, art), n.iv, n.ciphertext);
+  const doc = await k.decryptNote<T>(dk, k.aad(kind, n.sealed_key, art), n.iv, n.ciphertext);
   return { doc, version: n.version, updatedAt: n.updated_at, lesbar: doc != null };
 }
 
@@ -168,12 +168,14 @@ export const encryptDoc = <T>(dk: CryptoKey, kind: TargetKind, key: string, art:
   k.encryptNote(dk, k.aad(kind, key, art), doc);
 
 /** `fertig`: derselbe Text, schon verschlüsselt (`encryptDoc`) — damit das
- *  Speichern beim Verlassen der Seite nicht auf WebCrypto warten muss. */
+ *  Speichern beim Verlassen der Seite nicht auf WebCrypto warten muss.
+ *  `title`: what the item is called on this page. If the agenda was renumbered
+ *  since it was loaded, the server finds the item by it. */
 export async function saveDoc<T>(dk: CryptoKey, keyVersion: number, kind: TargetKind, key: string, art: NoteArt,
-  doc: T, baseVersion: number, fertig?: NoteBlob): Promise<SaveResult<T>> {
+  doc: T, baseVersion: number, fertig?: NoteBlob, title?: string): Promise<SaveResult<T>> {
   const blob = fertig ?? await encryptDoc(dk, kind, key, art, doc);
   try {
-    const n = await api.put<NoteEntry>(pfad(kind, key, art), { ...blob, key_version: keyVersion, version: baseVersion },
+    const n = await api.put<NoteEntry>(pfad(kind, key, art), { ...blob, key_version: keyVersion, version: baseVersion, title },
       { keepalive: true });
     return { ok: true, version: n.version, updatedAt: n.updated_at };
   } catch (e) {
@@ -195,7 +197,7 @@ async function konfliktAus<T>(e: unknown, dk: CryptoKey, keyVersion: number, kin
   if (!current) return { ok: false, conflict: null };
   // Under another key: not to be read here, and so nothing to choose between.
   if (current.key_version !== keyVersion) return { ok: false, conflict: null, neuerSchluessel: true };
-  const alt = await k.decryptNote<T>(dk, k.aad(kind, key, art), current.iv, current.ciphertext);
+  const alt = await k.decryptNote<T>(dk, k.aad(kind, current.sealed_key, art), current.iv, current.ciphertext);
   return { ok: false, conflict: { doc: alt, version: current.version, updatedAt: current.updated_at, lesbar: alt != null } };
 }
 
@@ -217,7 +219,7 @@ export async function sessionTranscripts(dk: CryptoKey, ksinr: number): Promise<
   const out: Record<string, TranscriptDoc> = {};
   for (const n of r.notes) {
     if (n.kind !== "transcript" || !n.target_key.startsWith(`${ksinr}|`)) continue;
-    const doc = await k.decryptNote<TranscriptDoc>(dk, k.aad(n.target_kind, n.target_key, n.kind), n.iv, n.ciphertext);
+    const doc = await k.decryptNote<TranscriptDoc>(dk, k.aad(n.target_kind, n.sealed_key, n.kind), n.iv, n.ciphertext);
     if (doc) out[n.target_key.slice(String(ksinr).length + 1)] = doc;
   }
   return out;
