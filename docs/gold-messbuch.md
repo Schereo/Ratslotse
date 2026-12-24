@@ -1949,3 +1949,73 @@ Teil kommt aus Fällen, die mit der Presse nichts zu tun haben. Der Verstoß
   Titel die Frage nicht trifft, weiter nur den Anfang. „Brauche ich noch einen
   Coupon?“ bleibt dort widersprüchlich.
 - Kosten: rund 0,45 $, davon 0,31 $ für den vollen Lauf.
+
+## Geld und Sitzungen (24.12.2026)
+
+Die beiden schwächsten Arten des Nutzersatzes: Fragen zu einer Sitzung („Worum
+ging es im Verkehrsausschuss im Dezember?“) und zu dem, was die Stadt für etwas
+zahlt („Wie viel zahlt die Stadt für die VWG-Busse dazu?“). Gemessen an 22
+Fällen der Optimierungsmenge, dazu zehn neue Fragen von Hand gelesen.
+
+### Was fehlte
+
+- Eine Sitzung erkannte die Anwendung nur am Tag oder an „die letzte“ und „die
+  nächste“. „Im Dezember“, „diese Woche“ und „die erste Sitzung des neuen Rats“
+  liefen als Themenfrage und fanden irgendetwas.
+- War die Sitzung erkannt, aber ohne Protokoll, begann die Antwort mit vier
+  Zeilen über das fehlende Protokoll oder mit einem ähnlichen Beschluss von
+  2023. Die 80 Cent Parkgebühr standen im Kontext, in der Antwort stand
+  „mögliche höhere Parkgebühren“.
+- Auf der Tagesordnung steht der **Vorschlag**. Der Rat senkte die 80 am
+  21.12. auf 75 Cent; die Antwort gab die 80 als beschlossen aus.
+- „Zahlt … dazu“ ist kein „Zuschuss“. Die Übersicht der Zuschüsse (VWG 21,5
+  Millionen Euro) kam deshalb nicht in den Prompt.
+
+### Was geändert ist
+
+- **`council/session_periods.py`:** Monat, Woche und erste Sitzung einer
+  Ratsperiode. Über 1.750 Fragen der Messreihen sechs neue Treffer, alle
+  richtig, keine falsche Auslösung.
+- **`qa.session_releases`:** Die Pressemitteilungen der zwei Wochen nach einer
+  Sitzung, die ihren Tag neben Rat oder Ausschuss nennen und im Titel ein
+  längeres Wort der Tagesordnung tragen. An 114 Sitzungen des Jahres 2026: 27
+  Verweise, alle zur Sache; je Tagesordnungspunkt 31, einer daneben. Ihre Zahl
+  gilt vor der des Vorschlags, auch im Nachschlagen (`search_open_templates`).
+- Ohne Protokoll bleiben von den ähnlichsten Beschlüssen nur frühere Stationen
+  der Vorlagen auf der Tagesordnung.
+- **Zuschüsse:** Eine städtische Gesellschaft plus „zahlt“, „kostet die Stadt“
+  oder „Ausgleich“ zieht die Übersicht. Fünf neue Auslösungen von 1.750, alle
+  richtig. Mit „Verlust“ und „Defizit“ wären es 42 gewesen, fast alle falsch.
+- **Wer zahlt wem:** „Die Stadt zahlt der GSG eine Dividende“ stand in zwei von
+  fünf Antworten. Mit einem Satz im Baustein in null von sechs.
+
+### Zwei Goldwerte berichtigt
+
+`parkgebuehren-2027` verlangte die 80 Cent des Vorschlags und wertete die
+richtige Antwort (75) als falsch. `haushalt-2027-defizit` ließ nur die 184
+Millionen der Pressemitteilung gelten, nicht die 170,1 des Vorberichts. Beide
+Grundlinien sind danach neu bewertet.
+
+### Ergebnis (Richter Gemini Neon, je zwei Läufe auf dev)
+
+| Stand | bestanden | Abdeckung | Verstöße |
+|---|---:|---:|---:|
+| vorher | 14 / 13 von 22 | 59 / 56 % | 0 / 1 |
+| nachher | 19 / 18 von 22 | 74 / 72 % | 0 / 1 |
+
+Die übrigen 63 Fälle der Optimierungsmenge: 53 bestanden (ein Lauf mit der
+vorletzten Fassung). Die zehn durchgefallenen gelesen: keiner hat mit Sitzungen
+oder Zuschüssen zu tun.
+
+Ein Zwischenstand kam auf 15 und 15. Läufe derselben Fassung teilen sich die
+gespeicherte Frage-Analyse und irren deshalb oft gemeinsam: Zwei Läufe sind
+weniger als zwei unabhängige Messungen.
+
+### Was offen bleibt
+
+- `radverkehr-beschluesse-2026` und `schwimmen-vereine-2027` fallen weiter
+  durch: eine Liste über ein ganzes Jahr und eine Vorlage, die Preis, Zuschuss
+  und Eigenanteil in einer Tabelle verschränkt.
+- An den 22 Fällen ist entwickelt worden, die Verbesserung ist dort also eher zu
+  hoch gemessen. Die Holdout-Fälle sind nicht gelaufen.
+- Kosten: rund 0,90 $ für neun Läufe und die Einzelfragen.

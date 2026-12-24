@@ -7381,6 +7381,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     candidates += store.get_decisions_by_ids([i for i in extra_ids if i not in have])
                 except Exception:  # noqa: BLE001 — Anreicherung ist best-effort
                     pass
+            nur_tagesordnung = False
             if sitzung_ids:
                 # Die aufgelöste Sitzung VOLLSTÄNDIG in den Kandidatenpool —
                 # beim Sitzungs-Fragetyp in Tagesordnungs-Reihenfolge nach
@@ -7399,6 +7400,16 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     candidates = eigene + [c for c in candidates if c["id"] not in pos]
                 else:
                     candidates += nachgeladen
+            elif typ == "session":
+                # Noch kein Protokoll: Die Antwort steht in der Tagesordnung.
+                # Von den ähnlichsten Beschlüssen bleiben nur frühere Stationen
+                # der Vorlagen, um die es dort ging — „Was war im Schulausschuss
+                # los?" begann sonst mit einem Budgetbericht von 2023 (24.12.2026).
+                agenda_nrs = {(a.get("template_number") or "").strip()
+                              for s in sitzungen for a in s.get("agenda") or []} - {""}
+                nur_tagesordnung = bool(candidates) and any(s.get("agenda") for s in sitzungen)
+                candidates = [c for c in candidates
+                              if (c.get("template_number") or "").strip() in agenda_nrs]
             # Letzte harte Schranke nach allen Anreicherungen: Kein später
             # nachgeladener Partei- oder Sitzungsbeschluss darf den expliziten
             # Ortsfilter umgehen.
@@ -8179,7 +8190,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             nichts_da = (not candidates and not feste_anlagen and not hat_geld and not rules_sel
                          and not election_block and not spiel_block
                          and not direkte_ohne_beschluss and not aktuelle_vorlagen
-                         and not hat_video_ergebnisse
+                         and not hat_video_ergebnisse and not nur_tagesordnung
                          and not qa.fundortfrage(q, q_suche)
                          and not ausserhalb_hinweis)
             # Mit Nachschlagen ist „nichts gefunden" erst der Anfang — außer

@@ -475,6 +475,12 @@ class SitzungenMixin(StoreBasis):
             "SELECT * FROM council_sessions WHERE session_date = ? ORDER BY session_time",
             (tag,))]
 
+    def sessions_between(self, first: str, last: str) -> list[dict]:
+        """All sessions in a range of days (ISO, both ends included), oldest first."""
+        return [dict(r) for r in self._conn.execute(
+            "SELECT * FROM council_sessions WHERE session_date BETWEEN ? AND ? "
+            "ORDER BY session_date, session_time", (first, last))]
+
     def letzte_beschluss_sitzung(self) -> str | None:
         """Datum der jüngsten Sitzung, in der überhaupt etwas entschieden wurde.
 

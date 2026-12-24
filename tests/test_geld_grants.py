@@ -20,6 +20,9 @@ ECHTE_DB = Path(os.environ.get("RATSLOTSE_MESS_DB")
     "Wie hoch ist der Zuschuss für das Theater?",
     "Welche Vereine bekommen die höchsten Zuschüsse?",
     "Wird das Jugendzentrum von der Stadt bezuschusst?",
+    # Die größten Zeilen: der Ausgleich für die eigenen Gesellschaften.
+    "Wie viel Geld zahlt die Stadt für die VWG-Busse dazu?",
+    "Was kostet die Stadt das Klinikum?",
 ])
 def test_diese_fragen_ziehen_die_zuschuesse(frage):
     assert "grants" in qa.geld_facetten(frage, "topic"), frage
@@ -31,6 +34,9 @@ def test_diese_fragen_ziehen_die_zuschuesse(frage):
     "Wie viel Geld hat die Stadt 2024 an Spenden angenommen?",
     "Wie hoch sind die Schlüsselzuweisungen?",
     "Wie ist der Stand beim Stadion?",
+    # Der Abschluss der Gesellschaft, nicht der Haushalt der Stadt.
+    "Wie viel Minus hat die OTM 2023 gemacht?",
+    "Wem gehört die GSG?",
 ])
 def test_diese_fragen_ziehen_sie_nicht(frage):
     assert "grants" not in qa.geld_facetten(frage, "topic"), frage

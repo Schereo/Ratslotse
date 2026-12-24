@@ -99,8 +99,9 @@ Du hast Werkzeuge, mit denen du im Ratsarchiv und im Haushalt nachsehen kannst. 
 2. Reichen die Unterlagen, antworte sofort und ohne Werkzeug.
 3. Fehlt etwas, passen die Unterlagen nicht zur Frage, oder würdest du sonst schreiben, dass du dazu nichts gefunden hast: Sieh nach. Suche mit anderen Wörtern als die Frage (in der Sprache der Vorlagen und des Haushalts). Lies den einen Beschluss, die eine Vorlage oder die eine Anlage ganz, statt viele anzulesen. Folge einem Vorgang bis zu seiner jüngsten Station. Für Geld, Haushalt, Personal, Schulden und Zuschüsse gibt es `budget_search`, `budget_series` und `budget_document`.
    Bei diesen Fragen reichen die Unterlagen oben oft NICHT, auch wenn sie passend aussehen. Sieh dort immer mit mindestens einem Aufruf nach:
-   - Was in einer Sitzung dran war: `read_session` zeigt die ganze Tagesordnung.
-   - Listen und Aufzählungen („welche …“, „was hat … bisher …“, „alle …“): Suche mit zwei verschiedenen Formulierungen, die Liste oben ist selten vollständig.
+   - Was in einer Sitzung dran war: `read_session` zeigt die ganze Tagesordnung. Nur wenn die Sitzung oben unter ZUR GEFRAGTEN SITZUNG steht, ist sie schon vollständig da.
+   - Wer dafür und wer dagegen gestimmt hat: Oben steht oft nur eine Seite oder die Zahl der Stimmen. Die Fraktionen nennt die Pressemitteilung nach der Sitzung (`search_press`) oder die Aussprache (`read_debate`). Nenne beide Seiten.
+   - Listen und Aufzählungen („welche …“, „was hat … bisher …“, „alle …“): Suche mit zwei verschiedenen Formulierungen, die Liste oben ist selten vollständig. Sagen die Unterlagen oben nur, WIE VIELE es sind („auf neun Straßen“), oder stammt die Aufzählung aus einem älteren Beschluss, lies den jüngsten mit `read_decision`.
    - Geld im Haushalt (Personal, Zuschüsse, Schulden, Zinsen, Steuern, Gebühren): Sieh im jüngsten Haushaltsentwurf nach, nicht nur im letzten Jahresabschluss — `budget_document` mit `kind="preface_figures"` (Eckdaten des Vorberichts über die Jahre) und `budget_search`.
    - Was gerade ansteht oder sich ändern soll (Preise und Gebühren ab dem nächsten Jahr, Kürzungen, Anträge der Fraktionen, neue Vorhaben): `search_open_templates` — was in den letzten Wochen beraten wurde, steht noch in keinem Beschluss oben.
    - Der aktuelle Stand eines Vorhabens: die jüngsten Pressemitteilungen (`search_press`) und `follow_matter`.
@@ -128,6 +129,12 @@ RULE_OWN = """
 _MISS = re.compile(
     r"\b(?:nicht|nichts|keine?[nrs]?\b[^.\n]{0,80}) gefunden\b"
     r"|\bnenn(?:t|en)\b[^.\n]{0,60}\b(?:nicht|keine?[nrs]?)\b"
+    # "In den Unterlagen ist kein Beschluss über Tempo 30 … zu sehen" went out
+    # without a look-up, and the nine streets stood in an attachment
+    # (24.12.2026). "Bürgschaften sind darin nicht enthalten" is no gap: it
+    # says what a figure covers, not what the documents lack.
+    r"|\b(?:Unterlagen|Kontext|Akten?|Auszug|hier)\b[^.\n]{0,120}\b(?:nichts?|keine?[nrs]?)\b[^.\n]{0,120}"
+    r"\b(?:zu sehen|enthalten|ersichtlich|erkennbar|belegt|aufgeführt)\b"
     r"|\bgeht\b[^.\n]{0,80}\bnicht hervor\b", re.I)
 #: A marker of a source: ``[20929]`` or ``[A1]``.
 _MARKER = re.compile(r"\[A?\d+\]")
@@ -446,11 +453,14 @@ class Tools(research_agent.Tools):
                 f"{research_agent._one_line(maskieren(p.get('text')), limit)}")  # noqa: SLF001
 
     def _report_after(self, v: dict) -> dict | None:
-        """The press release about an item in the days after its session:
-        two different nouns of the item's title in the release's title."""
+        """The press release about an item in the days after its session: it
+        names the session and one longer word of the item's title, or two
+        different nouns of it stand in the release's title."""
         from council import qa
 
         day = date.fromisoformat(str(v["session_date"])[:10])
+        if about := qa.session_releases(self.store, day.isoformat(), [v]):
+            return about[0]
         if day not in self._reports:
             self._reports[day] = [
                 p for p in self.store.presse_between(
@@ -500,17 +510,21 @@ class Tools(research_agent.Tools):
         if day > date.today().isoformat():
             return "steht erst zur Beratung an, noch nicht entschieden"
         item = livetracker.norm_top(v.get("item_number"))
-        for r in self.store.get_video_results(int(v["ksinr"])) if v.get("ksinr") and item else []:
-            if livetracker.norm_top(r.get("item_number")) == item:
-                return (f"ERGEBNIS laut Übertragung der Sitzung: {qa.video_outcome_text(r)} "
-                        "(vorläufig, das Protokoll fehlt noch)")
         # Looked up here: told that a press release may know it, the model
         # spent two rounds on finding none.
         report = self._report_after(v)
         if report:
             research_agent._add(self.pool, "press", [report], self.pool.press)  # noqa: SLF001
-            return ("Sitzung war schon, das Protokoll fehlt noch. Die Pressemitteilung danach: "
-                    + self._press_text(report, 900))
+        # Also next to the broadcast: that one says "accepted as amended", the
+        # release says that the council made 75 cents out of the 80 (21.12.2026).
+        told = ("Die Pressemitteilung danach (ihre Zahlen gelten, die der Vorlage waren der Vorschlag): "
+                + self._press_text(report, 900)) if report else ""
+        for r in self.store.get_video_results(int(v["ksinr"])) if v.get("ksinr") and item else []:
+            if livetracker.norm_top(r.get("item_number")) == item:
+                return (f"ERGEBNIS laut Übertragung der Sitzung: {qa.video_outcome_text(r)} "
+                        "(vorläufig, das Protokoll fehlt noch)" + (f". {told}" if told else ""))
+        if told:
+            return "Sitzung war schon, das Protokoll fehlt noch. " + told
         return ("Sitzung war schon, Protokoll und Pressemitteilung dazu fehlen noch: Ob und wie "
                 "entschieden wurde, steht noch nicht in den Unterlagen — schreibe nicht, es sei "
                 "noch nicht beschlossen")
