@@ -229,7 +229,7 @@ function PunktView({ p }: { p: Punkt }) {
           {ci.applicant && (
             <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
               {brand && <span className="h-2 w-2 rounded-full" style={{ backgroundColor: brand.bg }} aria-hidden />}
-              Antrag von <span className="font-semibold text-foreground">{ci.applicant}</span>
+              Antrag: <span className="font-semibold text-foreground">{ci.applicant}</span>
             </p>
           )}
           {(p.video_result || video) && (

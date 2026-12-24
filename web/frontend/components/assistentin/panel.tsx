@@ -21,6 +21,7 @@ import {
   type Anker, type Bildschirm, type NaechsteSeite,
 } from "@/lib/assistentin";
 import { useAuth } from "@/lib/auth";
+import { FrageZaehler } from "@/components/frage-zaehler";
 import { GespraecheEinwilligung } from "@/components/gespraeche-einwilligung";
 import { decisionHref, fragenHref } from "@/lib/routes";
 import type { ElementFrage } from "./index";
@@ -1262,15 +1263,7 @@ export function LottiPanel({
           aria-describedby={zaehler ? "lotti-zaehler" : undefined}
           className="min-w-0 flex-1 bg-transparent text-[13.5px] text-foreground outline-none placeholder:text-muted-foreground"
         />
-        {/* Erst nahe der Grenze, und dann ruhig: Mono, gedämpft — am Ende
-            in der Signalfarbe, weil dort jedes weitere Zeichen wegfällt. */}
-        {zaehler && (
-          <span id="lotti-zaehler" aria-live="polite"
-                className={cn("flex-none font-mono text-[10.5px] tabular-nums",
-                              [...frage].length >= FRAGE_MAX ? "text-signal-ink" : "text-muted-foreground")}>
-            {zaehler}
-          </span>
-        )}
+        <FrageZaehler id="lotti-zaehler" frage={frage} />
         {laden ? (
           <button
             type="button"
