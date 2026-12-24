@@ -32,6 +32,8 @@ private let router = AppRouter()
     (.analysis, "/council?tab=analysis"),
     (.saved, "/bookmarks"),
     (.majorities, "/werkzeuge/mehrheiten"),
+    (.sessionFolder(ksinr: nil), "/werkzeuge/mappe"),
+    (.sessionFolder(ksinr: 123), "/werkzeuge/mappe"),
     (.notes, "/notizen"),
     (.admin, "/admin"),
 ])

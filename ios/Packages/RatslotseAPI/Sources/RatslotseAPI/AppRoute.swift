@@ -64,6 +64,10 @@ public enum AppRoute: Sendable, Hashable {
     /// not claim `/werkzeuge`, so links from outside still open the web; this
     /// case is for the app's own stack (and for Lotti, who explains it).
     case majorities
+    /// The session folder (`/werkzeuge/mappe`, permission `council_tools`,
+    /// flag `sitzungsmappe`): without a session the choice. The universal-link
+    /// file claims the address only once the app that knows it is out.
+    case sessionFolder(ksinr: Int?)
     /// Joining a shared note (`/notiz-einladung`): by LINK the invite id
     /// (`?i=`) plus the secret from the fragment (`#…`, never sent to any
     /// server), by ADDRESS only the id (`?a=`, from mail or push).
@@ -129,6 +133,8 @@ public struct AppRouter: Sendable {
             return .agendaItem(ksinr: ksinr, item: top)
         case "/council/ideen": return .ideas
         case "/werkzeuge/mehrheiten": return .majorities
+        case "/werkzeuge/mappe":
+            return .sessionFolder(ksinr: value("ksinr").flatMap(Int.init).flatMap { $0 > 0 ? $0 : nil })
         case "/notiz-einladung":
             let id = value("i"), address = value("a")
             let secret = url.fragment.flatMap { $0.isEmpty ? nil : $0 }
@@ -252,6 +258,9 @@ public struct AppRouter: Sendable {
             components.path = "/council"; components.queryItems = [.init(name: "tab", value: "analysis")]
         case .saved: components.path = "/bookmarks"
         case .majorities: components.path = "/werkzeuge/mehrheiten"
+        case .sessionFolder(let ksinr):
+            components.path = "/werkzeuge/mappe"
+            if let ksinr { components.queryItems = [.init(name: "ksinr", value: String(ksinr))] }
         case let .noteInvite(id, address, secret):
             components.path = "/notiz-einladung"
             components.queryItems = [URLQueryItem(name: "i", value: id), URLQueryItem(name: "a", value: address)]

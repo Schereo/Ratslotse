@@ -497,6 +497,16 @@ Der Weg in die Mappe steht auf der Übersicht der Werkzeuge, an den eigenen
 Gremien und auf der Seite einer Sitzung, dort bis das Protokoll vorliegt.
 Alles steht hinter dem Schalter `sitzungsmappe`.
 
+Die App baut die Mappe aus derselben Antwort selbst
+(`ios/Packages/RatslotseFeatures/Sources/RatslotseFeatures/SessionFolderView.swift`).
+Auf dem iPad im Querformat steht die Tagesordnung links neben den Blättern, auf
+dem iPhone darüber. Die Klammer hinter einem Satz öffnet das Dokument auf der
+genannten Seite, und unter jedem Punkt steht die eigene Notiz. „Als PDF“ setzt
+die Mappe als A4-Dokument (`SessionFolderPaper.swift`): mit Schreiblinien, mit
+den eigenen Notizen oder ohne beides. Die Datei entsteht auf dem Gerät. Weil
+eigene Notizen lesbar darin stehen, löscht die App sie nach dem Teilen, beim
+Sperren der Notizen und beim nächsten Start.
+
 ## Mitlesen
 
 Die Ansicht `/council/sitzung/mitlesen` geht die Sitzung Punkt für Punkt

@@ -258,6 +258,7 @@ private extension AppRoute {
         case .saved: "Merkliste"
         case .quiz: "Oldenburg-Quiz"
         case .majorities: "Mehrheitsrechner"
+        case .sessionFolder: "Sitzungsmappe"
         case .notes: "Meine Notizen"
         default: "Ratslotse"
         }
@@ -942,6 +943,9 @@ private struct RatsSidebarNavigation: View {
                         // row in the phone's "Mehr" sheet (`MoreHubView.haushaltURL`).
                         sidebarLink("Haushalt", .euro) { openURL(MoreHubView.haushaltURL) }
                         if model.user?.can("council_tools") ?? false {
+                            if model.hasSessionFolder {
+                                sidebarRouteButton("Sitzungsmappe", .folderOpen, route: .sessionFolder(ksinr: nil))
+                            }
                             sidebarRouteButton("Mehrheitsrechner", .wrench, route: .majorities)
                         }
                     }
@@ -1003,11 +1007,16 @@ private struct RatsSidebarNavigation: View {
     /// „Meine Notizen" and the tools lie on top of a section. Then only they
     /// are lit, not the section underneath as well.
     private func isActive(_ destination: MainNavigationDestination) -> Bool {
-        active == destination && model.navigation.last != .notes && model.navigation.last != .majorities
+        guard active == destination else { return false }
+        return switch model.navigation.last {
+        case .notes, .majorities, .sessionFolder: false
+        default: true
+        }
     }
 
     private func sidebarRouteButton(_ label: String, _ glyph: RatsGlyph, route: AppRoute) -> some View {
-        let on = model.navigation.last == route
+        // One entry for the choice and for every folder.
+        let on = if case .sessionFolder = route, case .sessionFolder = model.navigation.last { true } else { model.navigation.last == route }
         return Button {
             model.tabletPage = nil
             model.navigation = [route]
@@ -1253,6 +1262,7 @@ struct RouteDestinationView: View {
         case .saved: SavedCouncilView(model: model)
         case .admin: AdminView(model: model)
         case .majorities: MajorityCalculatorView(model: model)
+        case .sessionFolder(let ksinr): SessionFolderRouteView(model: model, ksinr: ksinr)
         case .notes: NotesOverviewView(model: model)
         case .sharedAnswer(let token): SharedAnswerView(model: model, token: token)
         case .web(let url): ExternalWebView(url: url)
