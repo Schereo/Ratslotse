@@ -201,7 +201,9 @@ def test_eval_fragen_ziehen_fast_nie():
     Antragsfrist steht in der Geschäftsordnung selbst. Drei getippte
     Fassungen aus dem Nutzersatz (21.12.2026) ziehen ebenfalls zu Recht: die
     Frage nach der Geschäftsordnung selbst, die Einwohnerfrage mit
-    Tippfehler und „wer leitet ratssitzung" (§ 7, Sitzungsleitung)."""
+    Tippfehler und „wer leitet ratssitzung" (§ 7, Sitzungsleitung). Zwei
+    Fragen von der Seite des Beschlusses zur Geschäftsordnung (24.12.2026)
+    fragen nach ihr: geheime und namentliche Abstimmung."""
     fragen: set[str] = set()
 
     def sammle(o):
@@ -219,9 +221,11 @@ def test_eval_fragen_ziehen_fast_nie():
         sammle(json.loads(datei.read_text(encoding="utf-8")))
     ziehen = sorted(f for f in fragen if rop.find(f))
     assert len(fragen) > 300
-    assert ziehen == ["Kann ich als normaler Bürger im Rat eine Frage stellen?",
+    assert ziehen == ["Kann der Rat jetzt geheim abstimmen?",
+                      "Kann ich als normaler Bürger im Rat eine Frage stellen?",
                       "Was ist der Verwaltungsausschuss?",
                       "Wie lange vor der Sitzung muss ein Ausschussmitglied seinen Antrag einreichen?",
+                      "Wie viele Ratsleute braucht man jetzt, damit namentlich abgestimmt wird?",
                       "geschäftsordnung vom rat wo finde ich die",
                       "kann man als bürger im rat fragen stelen",
                       "wer leitet ratssitzung"], (

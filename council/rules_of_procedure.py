@@ -203,7 +203,9 @@ TRIGGERS: dict[str, _Trigger] = {
         with_context=r"(?:muss|muessen) .{0,40}(?:teilnehmen|anwesend sein|da sein|erscheinen)"),
     "6": _Trigger(own=r"\bbefangen|\bmitwirkungsverbot|\binteresse\w*konflikt"),
     "7": _Trigger(
-        own=r"\bratsvorsitz|\bhausrecht|wer leitet (?:die |eine )?(?:rats)?sitzung",
+        # What the chair earns stands in the allowance statute, not here.
+        own=r"^(?!.*(?:bekomm|verdien|entschaedigung|zulage|\beuro\b)).*\bratsvorsitz"
+            r"|\bhausrecht|wer leitet (?:die |eine )?(?:rats)?sitzung",
         with_context=r"\bsitzungsleitung"),
     "8": _Trigger(
         own=r"\bbeschlussfaehig|\bbeschlussunfaehig|\bquorum",
