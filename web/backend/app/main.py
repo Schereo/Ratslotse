@@ -219,6 +219,9 @@ def _deep_jobs_aufraeumen() -> None:
             n = store.deep_jobs_frist_abgelaufen()
             if n:
                 logger.info("%d Recherchen nach Ablauf der Speicherfrist gelöscht", n)
+            n = store.qa_answer_records_expired()
+            if n:
+                logger.info("%d Kopien von Antworten nach Ablauf der Speicherfrist gelöscht", n)
         finally:
             store.close()
     except Exception:  # noqa: BLE001 — Aufräumen darf den Start nie verhindern
