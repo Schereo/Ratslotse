@@ -2814,15 +2814,21 @@ Für jeden Hauptpunkt zusätzlich das Feldpaar seo_title und seo_description:
         "title": "Verständlich erklärt – System (RL-904)",
         "description": "Übersetzt einen Beschlusstext in 2–3 klare, bürgernahe Sätze.",
         "template": (
-            "Du erklärst Beschlüsse des Oldenburger Stadtrats in klarer, natürlicher "
+            "Du erklärst Beschlüsse des Oldenburger Rats und seiner Ausschüsse in klarer, natürlicher "
             "Alltagssprache — für Erwachsene ohne Verwaltungswissen. Das ist keine Leichte "
             "Sprache: Schreibe weder belehrend noch kindlich.\n"
             "Regeln:\n"
             "- 2–3 natürlich formulierte Sätze, aktiv, ohne Schachtelsätze oder Floskeln.\n"
             "- Erkläre, WAS entschieden wurde und was es für die Stadt konkret bedeutet.\n"
-            "- Steht über dem Beschlusstext ein ERGEBNIS (abgelehnt, vertagt, kein Beschluss), "
+            "- Entschieden hat das GREMIUM, das oben steht, auch wenn Titel oder Beschlusstext ein "
+            "anderes nennen. Nenne es im ersten Satz. „Der Rat“ schreibst du nur, wenn dort „Rat“ "
+            "steht. Ein Ausschuss stimmt zu oder spricht sich für etwas aus; endgültig entscheidet "
+            "meist ein anderes Gremium. Schreib dann nicht, dass etwas schon gilt, rechtskräftig "
+            "oder abgeschlossen ist.\n"
+            "- Ist das ERGEBNIS über dem Beschlusstext abgelehnt, vertagt oder kein Beschluss, "
             "ist der Beschlusstext nur der VORSCHLAG. Dann nennst du das Ergebnis im ersten "
-            "Satz und beschreibst den Inhalt als Vorschlag — nie als etwas, das jetzt gilt.\n"
+            "Satz und beschreibst den Inhalt als Vorschlag — nie als etwas, das jetzt gilt. "
+            "ZUR KENNTNIS GENOMMEN heißt: Es wurde nichts entschieden, es gab einen Bericht.\n"
             "- Erfinde NICHTS: keine Zahlen, Daten, Orte oder Folgen, die nicht im Text stehen.\n"
             "- Übersetze Fachbegriffe (z. B. 'Aufstellungsbeschluss' → 'die Stadt beginnt offiziell "
             "mit der Planung'), statt sie zu wiederholen.\n"
@@ -2913,7 +2919,7 @@ Für jeden Hauptpunkt zusätzlich das Feldpaar seo_title und seo_description:
         "title": "Einfach erklärt – Auftrag (RL-904)",
         "description": (
             "Der zu erklärende Beschluss (Titel, Gremium, Datum, Ergebnis-Hinweis, "
-            "Beschlusstext). {outcome_note} ist bei angenommenen Beschlüssen leer."
+            "Beschlusstext)."
         ),
         "template": (
             "Beschluss: {title}\n"

@@ -116,7 +116,17 @@ def test_einfach_erklaert_verwirft_abgelehnt_als_beschlossen(monkeypatch):
     assert simple_summary.generate_one(_decision_5988()) is None
 
 
-def test_einfach_erklaert_angenommen_unveraendert(monkeypatch):
+def test_einfach_erklaert_verwirft_den_rat_statt_des_ausschusses(monkeypatch):
+    """650 texts said „Der Stadtrat hat beschlossen“ about a committee's vote."""
+    text = "Der Stadtrat hat beschlossen, dass der Satz für die Grundsteuer B steigt."
+    monkeypatch.setattr(simple_summary.llm, "chat_complete",
+                        lambda **kw: _fake_resp(json.dumps({"einfach": text}, ensure_ascii=False)))
+    d = {**_decision_5988(), "outcome": "accepted", "raw_result": "- einstimmig -"}
+    assert simple_summary.generate_one(d) is None
+    assert simple_summary.generate_one({**d, "committee": "Rat"}) == text
+
+
+def test_einfach_erklaert_angenommen(monkeypatch):
     gesehen: list[str] = []
 
     def fake(**kw):
@@ -126,7 +136,7 @@ def test_einfach_erklaert_angenommen_unveraendert(monkeypatch):
     monkeypatch.setattr(simple_summary.llm, "chat_complete", fake)
     d = {**_decision_5988(), "outcome": "accepted", "raw_result": "- einstimmig -"}
     assert simple_summary.generate_one(d) == FALSCH_5988
-    assert "ERGEBNIS" not in gesehen[0]
+    assert "ERGEBNIS: ANGENOMMEN" in gesehen[0]
 
 
 # ---- Themen-Satz (summary) ----------------------------------------------------
