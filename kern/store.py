@@ -459,6 +459,11 @@ CREATE TABLE IF NOT EXISTS council_agenda_matches (
   topic_id    INTEGER NOT NULL,
   item_number TEXT NOT NULL,
   matched_at  TEXT NOT NULL,
+  -- Which item the number meant (since 12/2026): a motion added on the day
+  -- moves everything below it by one, and the match has to follow
+  -- (council/item_matches.py). Empty: matched before that.
+  title           TEXT NOT NULL DEFAULT '',
+  template_number TEXT NOT NULL DEFAULT '',
   PRIMARY KEY (owner_id, ksinr, topic_id, item_number)
 );
 CREATE INDEX IF NOT EXISTS idx_cam_owner ON council_agenda_matches(owner_id, ksinr);
@@ -2405,6 +2410,12 @@ class Store:
         if mcp_cols and "arg_values" not in mcp_cols:
             with self._conn:
                 self._conn.execute("ALTER TABLE mcp_calls ADD COLUMN arg_values TEXT")
+        match_cols = self._table_cols("council_agenda_matches")
+        for column in ("title", "template_number"):
+            if match_cols and column not in match_cols:
+                with self._conn:
+                    self._conn.execute(
+                        f"ALTER TABLE council_agenda_matches ADD COLUMN {column} TEXT NOT NULL DEFAULT ''")
         self._kontostand_disabled_nachziehen()
         # Die Rollen ziehen aus der Spalte in die Tabelle um (09/2026).
         # `web_user_roles` legt das SCHEMA selbst an (CREATE TABLE IF NOT
@@ -7818,14 +7829,20 @@ class Store:
         return row["agenda_hash"] if row else None
 
     def replace_agenda_matches(
-        self, owner_id: int, ksinr: int, agenda_hash: str, matches: dict[int, list[str]]
+        self, owner_id: int, ksinr: int, agenda_hash: str, matches: dict[int, list[str]],
+        items: dict[str, dict] | None = None,
     ) -> None:
         """Treffer einer Sitzung für eine Nutzer*in komplett ersetzen und den
         klassifizierten Stand festhalten. matches: {topic_id: [item_numbers]}.
         Voller Austausch, damit bei geänderter Tagesordnung keine veralteten
-        Treffer stehen bleiben (RL-902)."""
+        Treffer stehen bleiben (RL-902).
+
+        ``items``: number → ``title`` and ``template_number`` of the agenda the
+        matches were made for, so that they can follow their item later
+        (``council/item_matches.py``)."""
         from datetime import datetime
         now = datetime.now(UTC).isoformat(timespec="seconds")
+        items = items or {}
         with self._conn:
             self._conn.execute(
                 "DELETE FROM council_agenda_matches WHERE owner_id = ? AND ksinr = ?",
@@ -7833,10 +7850,12 @@ class Store:
             )
             self._conn.executemany(
                 """INSERT OR IGNORE INTO council_agenda_matches
-                   (owner_id, ksinr, topic_id, item_number, matched_at)
-                   VALUES (?, ?, ?, ?, ?)""",
+                   (owner_id, ksinr, topic_id, item_number, matched_at, title, template_number)
+                   VALUES (?, ?, ?, ?, ?, ?, ?)""",
                 [
-                    (owner_id, ksinr, topic_id, item_number, now)
+                    (owner_id, ksinr, topic_id, item_number, now,
+                     items.get(item_number, {}).get("title") or "",
+                     items.get(item_number, {}).get("template_number") or "")
                     for topic_id, item_numbers in matches.items()
                     for item_number in item_numbers
                 ],
@@ -7846,6 +7865,25 @@ class Store:
                    (owner_id, ksinr, agenda_hash, classified_at) VALUES (?, ?, ?, ?)""",
                 (owner_id, ksinr, agenda_hash, now),
             )
+
+    def agenda_match_rows(self) -> list[dict]:
+        """Every agenda match with the item it was made for — for
+        ``council/item_matches.py``."""
+        return [dict(r) for r in self._conn.execute(
+            "SELECT m.*, c.agenda_hash FROM council_agenda_matches m LEFT JOIN council_agenda_classified c "
+            "ON c.owner_id = m.owner_id AND c.ksinr = m.ksinr ORDER BY m.ksinr, m.owner_id")]
+
+    def replace_match_rows(self, old: list[dict], new: list[dict]) -> None:
+        """Put matches on another item: ``old`` goes, ``new`` comes, in one
+        transaction — „Ö 7.1" → „Ö 8.1" while „Ö 8.1" → „Ö 9.1"."""
+        with self._conn:
+            self._conn.executemany(
+                "DELETE FROM council_agenda_matches WHERE owner_id = ? AND ksinr = ? AND topic_id = ? "
+                "AND item_number = ?", [(r["owner_id"], r["ksinr"], r["topic_id"], r["item_number"]) for r in old])
+            self._conn.executemany(
+                "INSERT OR IGNORE INTO council_agenda_matches (owner_id, ksinr, topic_id, item_number, matched_at, "
+                "title, template_number) VALUES (:owner_id, :ksinr, :topic_id, :item_number, :matched_at, :title, "
+                ":template_number)", new)
 
     def has_agenda_match(self, owner_id: int, ksinr: int) -> bool:
         """Hat diese Nutzer*in für diese Sitzung schon einen Themen-Treffer?

@@ -7,7 +7,7 @@ from pathlib import Path
 import logging
 
 from kern import digest_email, llm, notify, prompts
-from . import ris, themen_mail
+from . import item_matches, ris, themen_mail
 from .ergebnisse import sitzung_href
 from .scraper import CouncilScraper, CouncilSession
 from .store import CouncilStore
@@ -712,6 +712,7 @@ def run_watcher(
                     ratslotse_store.replace_agenda_matches(
                         owner["owner_id"], ksinr, stand,
                         {topics[idx]["id"]: nums for idx, nums in matches.items()},
+                        item_matches.identities(vars(i) for i in session.agenda_items),
                     )
 
             # Ging für diese Sitzung schon die Gremien-Meldung (N1) raus, keine
@@ -763,5 +764,7 @@ def run_watcher(
             # welcher TOP ihn betrifft, braucht nicht zusätzlich die Meldung,
             # dass das Haus überhaupt tagt.
 
+    if ratslotse_store is not None:
+        item_matches.follow_items(ratslotse_store, store)
     store.close()
     return alerts_sent

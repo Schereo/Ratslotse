@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Put the texts of agenda items back on the item they were written for.
+"""Put texts and topic matches back on the agenda item they were made for.
 
 Until 24.12.2026 ``save_session`` left them behind when an agenda was
 renumbered (``CouncilStore._texts_follow_items``). ``agenda_snapshots`` still
@@ -12,7 +12,11 @@ Reports by default; ``--write`` changes the database. Only sessions up to
 finds nothing — the first one freezes today's agenda of every session it
 touches and dates the moved texts to it.
 
-    .venv/bin/python scripts/realign_item_texts.py [--db data/council.sqlite] [--write]
+Topic matches lie in the accounts database and had the same fault. The script
+gives those without one the title their number had back then; from there on
+``council/item_matches.py`` keeps them right.
+
+    .venv/bin/python scripts/realign_item_texts.py [--db …] [--accounts …] [--write]
 """
 from __future__ import annotations
 
@@ -27,17 +31,23 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from council.course import renumbered, strip_result  # noqa: E402
+from council.course import renumbered  # noqa: E402
+from council.item_matches import follow_items, identities  # noqa: E402
 from council.store import CouncilStore  # noqa: E402
 from council.watcher import _agenda_hash  # noqa: E402
+from kern.store import Store  # noqa: E402
 
 #: The last session before texts began to follow their items.
 LAST_SESSION = "2026-12-24"
 
 
-def _items(rows: list[dict]) -> dict[str, dict]:
-    return {r["item_number"]: {"title": strip_result(r["title"]), "template_number": r["template_number"] or ""}
-            for r in rows if r.get("item_number")}
+def _snapshots(conn) -> dict[int, list[tuple[str, str, dict[str, dict]]]]:
+    out: dict[int, list[tuple[str, str, dict[str, dict]]]] = defaultdict(list)
+    for r in conn.execute("SELECT ksinr, agenda_hash, items_json, created_at FROM agenda_snapshots ORDER BY created_at"):
+        rows = [{"item_number": i.get("item_number") or i.get("number"), "title": i.get("title"),
+                 "template_number": i.get("template_number")} for i in json.loads(r["items_json"])]
+        out[r["ksinr"]].append((r["created_at"], r["agenda_hash"], identities(rows)))
+    return out
 
 
 def realign(store: CouncilStore, *, write: bool) -> dict[str, int]:
@@ -45,12 +55,8 @@ def realign(store: CouncilStore, *, write: bool) -> dict[str, int]:
     agendas = _by_session(conn.execute(
         "SELECT a.ksinr, a.item_number, a.title, a.template_number, a.is_public FROM council_agenda_items a "
         "JOIN council_sessions s USING (ksinr) WHERE s.session_date <= ? ORDER BY a.id", (LAST_SESSION,)))
-    today = {ksinr: _items(rows) for ksinr, rows in agendas.items()}
-    snapshots: dict[int, list[tuple[str, str, dict[str, dict]]]] = defaultdict(list)
-    for r in conn.execute("SELECT ksinr, agenda_hash, items_json, created_at FROM agenda_snapshots ORDER BY created_at"):
-        rows = [{"item_number": i.get("item_number") or i.get("number"), "title": i.get("title"),
-                 "template_number": i.get("template_number")} for i in json.loads(r["items_json"])]
-        snapshots[r["ksinr"]].append((r["created_at"], r["agenda_hash"], _items(rows)))
+    today = {ksinr: identities(rows) for ksinr, rows in agendas.items()}
+    snapshots = _snapshots(conn)
 
     count = {"texts": 0, "without snapshot": 0, "moved": 0, "dropped": 0}
     touched: set[int] = set()
@@ -92,6 +98,47 @@ def realign(store: CouncilStore, *, write: bool) -> dict[str, int]:
     return count
 
 
+def realign_matches(accounts: Store, store: CouncilStore, *, write: bool) -> dict[str, int]:
+    """Give every old match the title its number had when it was made, then let
+    it follow. Without a frozen agenda the item of today counts."""
+    snapshots = _snapshots(store._conn)
+    exact = {}
+    for r in store._conn.execute("SELECT ksinr, items_json FROM agenda_snapshots"):
+        items = [{"template_number": "", "is_public": True, **i} for i in json.loads(r["items_json"])]
+        if all("item_number" in i for i in items):
+            exact[r["ksinr"], _agenda_hash([SimpleNamespace(**i) for i in items])] = identities(items)
+    count = {"matches": 0, "without snapshot": 0}
+    old, new = [], []
+    for row in accounts.agenda_match_rows():
+        count["matches"] += 1
+        if row["title"]:
+            continue
+        number = row["item_number"]
+        # The agenda that was matched, else the latest one frozen before.
+        then = (exact.get((row["ksinr"], (row["agenda_hash"] or "").split(":")[0]))
+                or _agenda_of({**row, "created_at": row["matched_at"]}, snapshots.get(row["ksinr"], [])) or {})
+        if number not in then:
+            count["without snapshot"] += 1
+            then = identities(store.agenda_items(row["ksinr"]))
+        if number in then:
+            old.append(row)
+            new.append({**row, **then[number]})
+    if write:
+        accounts.replace_match_rows(old, new)
+        return {**count, **follow_items(accounts, store)}
+    return {**count, **follow_items(_Preview(new), store)}
+
+
+class _Preview:
+    """What ``follow_items`` would do, without doing it."""
+
+    def __init__(self, rows: list[dict]):
+        self.agenda_match_rows = lambda: rows
+
+    def replace_match_rows(self, old: list[dict], new: list[dict]) -> None:
+        pass
+
+
 def _by_session(rows) -> dict[int, list[dict]]:
     out: dict[int, list[dict]] = defaultdict(list)
     for r in rows:
@@ -112,10 +159,13 @@ def _agenda_of(row: dict, snapshots: list[tuple[str, str, dict[str, dict]]]) -> 
 def main() -> None:
     ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     ap.add_argument("--db", default=str(ROOT / "data" / "council.sqlite"))
+    ap.add_argument("--accounts", default=str(ROOT / "data" / "ratslotse.sqlite"))
     ap.add_argument("--write", action="store_true", help="change the database, not only report")
     args = ap.parse_args()
-    count = realign(CouncilStore(args.db), write=args.write)
-    print(", ".join(f"{k}: {v}" for k, v in count.items()) + ("" if args.write else "  (nur Bericht)"))
+    store = CouncilStore(args.db)
+    for count in (realign(store, write=args.write),
+                  realign_matches(Store(args.accounts), store, write=args.write)):
+        print(", ".join(f"{k}: {v}" for k, v in count.items()) + ("" if args.write else "  (nur Bericht)"))
 
 
 if __name__ == "__main__":
