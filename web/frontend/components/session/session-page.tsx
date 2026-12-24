@@ -621,7 +621,7 @@ function ItemCard({ ctx, nr, onVorschau, gewaehlt }: {
                 {vote && <span className="text-sm text-muted-foreground">· {voteLabel(vote)}</span>}
               </span>
             )}
-            {video && <VideoResultChip r={video} />}
+            {video && <VideoResultChip r={video} layout="inline" />}
             {item.type_label && !frame && <Chip tone="outline">{item.type_label}</Chip>}
             {item.important && (
               // Kräftig statt zartblau: der Hinweis ging neben „Entscheidung"
