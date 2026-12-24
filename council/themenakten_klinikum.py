@@ -269,9 +269,9 @@ _KAPITEL = (
             ChapterPart("Was in den nächsten Jahren geplant ist", (
                 "Für 2027 stehen 35 Mio. € im Entwurf für den Haushalt der Stadt.[[antworten:2]] Der Rat "
                 "entscheidet Anfang 2027 darüber.[[entwurf2027]] Die Gruppe Zukunft Oldenburg beantragte im Dezember 2026 "
-                "einen Bericht bis Ende März 2027 und ein Urteil von unabhängigen Fachleuten.[[zukunft]] Der Rat gab "
-                "den Antrag am 21.12.2026 in den Finanzausschuss, dort geht es im Februar 2027 weiter; das Protokoll "
-                "steht noch aus. Die Tabelle zeigt, womit das Klinikum selbst rechnet: Ende 2026 war es für jedes "
+                "einen Bericht bis Ende März 2027 und ein Urteil von unabhängigen Fachleuten.[[zukunft]] Der "
+                "Antrag wurde am 21.12.2026 in den Finanzausschuss verwiesen, dort geht es im Februar 2027 weiter; das "
+                "Protokoll steht noch aus. Die Tabelle zeigt, womit das Klinikum selbst rechnet: Ende 2026 war es für jedes "
                 "Jahr mehr als Ende 2025.[[antworten:2]]"
             ), rows=(
                 ("2027", "34,2 statt 27,8 Mio. €", "antworten:2"),
@@ -680,7 +680,7 @@ THEMENAKTE = Themenakte(
         Fact("Medizinstudium", "seit 2012", _M_UNI, source_label="Vorlage 25/0421"),
     ),
     chapters=_KAPITEL,
-    chapters_checked="2026-12-22",
+    chapters_checked="2026-12-24",
     party_questions=_FRAGEN,
     shifts=_VERSCHIEBUNGEN,
     stances=_HALTUNGEN,

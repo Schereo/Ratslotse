@@ -43,6 +43,7 @@ _PM_BEGEHREN = _PRESSE + "angezeigtes-buergerbegehren-zum-stadion-neubau-ist-unz
 _PM_VERTRAG = _PRESSE + "vertrag-fuer-bau-des-neuen-stadions-unter-dach-und-fach.html"  # 05.06.2026
 _PM_EU = _PRESSE + "stadion-neubau-eu-und-kommunalaufsicht-geben-endgueltig-gruenes-licht.html"  # 12.08.2026
 _PM_SPATENSTICH = _PRESSE + "neue-arena-nimmt-gestalt-an.html"  # 02.10.2026
+_PM_VERWEISUNG = _PRESSE + "stadion-neubau-beschaeftigt-den-rat-auch-ohne-eigenen-tagesordnungspunkt.html"  # 22.12.2026
 
 _WIRTSCHAFTSPLAN = 316389  # attachment to 26/0901, tables on pages 3 and 8
 
@@ -63,6 +64,8 @@ _Q_ENTWURF = ChapterSource("entwurf", url=_PM_ENTWURF, label="Stadt Oldenburg ·
                            title="Neue „Hölle des Nordens“: So soll der Stadion-Neubau aussehen")
 _Q_RECHTSKRAFT = ChapterSource("rechtskraft", url=_PM_VERTRAG, label="Stadt Oldenburg · 05.06.2026",
                                title="Vertrag für Bau des neuen Stadions unter Dach und Fach")
+_Q_VERWEISUNG = ChapterSource("verweisung", url=_PM_VERWEISUNG, label="Stadt Oldenburg · 22.12.2026",
+                              title="Stadion-Neubau beschäftigt den Rat auch ohne eigenen Tagesordnungspunkt")
 _Q_SPATENSTICH = ChapterSource("spatenstich", url=_PM_SPATENSTICH, label="Stadt Oldenburg · 02.10.2026",
                                title="Neue Arena nimmt Gestalt an")
 
@@ -129,7 +132,8 @@ _KAPITEL = (
                 "die Steigerung darüber für 70 % des Pauschalpreises.[[vertrag]] Nachträge "
                 "sind außerdem möglich, wenn Risiken eintreten, die vorher nicht erkennbar "
                 "waren, etwa im Boden.[[vertrag]] Im Dezember 2026 beantragte die Gruppe Zukunft "
-                "Oldenburg, die Arbeiten zu unterbrechen und alle Kosten aufzustellen.[[pause]] "
+                "Oldenburg, alle Kosten aufzustellen, auch die einer Unterbrechung und eines "
+                "Ausstiegs.[[pause, verweisung]] "
                 "Bis Ende Februar 2027 sind nach Angaben der Gesellschaft rund 18,96 Mio. € "
                 "ausgegeben oder fest gebunden; ein Ausstieg würde darüber hinaus "
                 "voraussichtlich einen zweistelligen Millionenbetrag kosten.[[ausstieg:5]]"
@@ -142,6 +146,7 @@ _KAPITEL = (
             _Q_ANFRAGE,
             ChapterSource("grund", "v:26/0398"),
             _Q_PAUSE,
+            _Q_VERWEISUNG,
             _Q_AUSSTIEG,
         ),
     ),
@@ -729,8 +734,10 @@ THEMENAKTE = Themenakte(
             "Einwohner abstimmen sollen. Ein Bürgerbegehren zu den Kosten hat der "
             "Verwaltungsausschuss im Mai 2026 für unzulässig erklärt; gegen den "
             "Bebauungsplan läuft seit Oktober 2026 ein Verfahren vor Gericht. Im Dezember 2026 "
-            "beantragte die Gruppe Zukunft Oldenburg, die Arbeiten zu unterbrechen. Der Rat verwies den Antrag in den "
-            "Finanzausschuss; das Protokoll steht noch aus.",
+            "beantragte die Gruppe Zukunft Oldenburg zunächst, die Arbeiten zu unterbrechen. Das zog sie vor der "
+            "Sitzung zurück und verlangt nun eine Aufstellung aller Kosten. Der Ausschuss für Allgemeine "
+            "Angelegenheiten verwies den Antrag am 21. Dezember in den Finanzausschuss, der ihn am 3. Februar 2027 "
+            "behandeln soll.",
             chapter="beteiligung",
         ),
     ),
@@ -746,7 +753,7 @@ THEMENAKTE = Themenakte(
         Fact("Ausbau", "Reserve für bis zu 15.000 Plätze", "v:24/0158"),
     ),
     chapters=_KAPITEL,
-    chapters_checked="2026-12-22",
+    chapters_checked="2026-12-24",
     party_questions=_FRAGEN,
     shifts=_VERSCHIEBUNGEN,
     stances=_HALTUNGEN,
@@ -1100,7 +1107,7 @@ THEMENAKTE = Themenakte(
         "v:26/0398",  # Grundstücksübertragungen Stadionbau (06/2026)
         "v:26/0944",  # Gesamtkosten, EU-Beihilferahmen & Haushaltsbelastung (12/2026)
         "v:26/0901",  # Wirtschaftsplan 2027 der Stadiongesellschaft (12/2026)
-        "v:26/1009",  # Antrag der Gruppe Zukunft Oldenburg, Arbeiten unterbrechen (12/2026)
+        "v:26/1009",  # Antrag der Gruppe Zukunft Oldenburg, Kostenaufstellung (12/2026)
     ),
     stations=(
         ("v:22/0362", "Bebauungsplan 831 begonnen"),
@@ -1116,7 +1123,7 @@ THEMENAKTE = Themenakte(
         ("v:26/0374", "Ausfallbürgschaft"),
         ("v:26/0944", "Bericht zu Gesamtkosten und EU-Beihilfe"),
         ("v:26/0901", "Wirtschaftsplan 2027 der Stadiongesellschaft"),
-        ("v:26/1009", "Antrag, die Arbeiten zu unterbrechen"),
+        ("v:26/1009", "Antrag auf eine Aufstellung aller Kosten"),
     ),
     # Dauerhafte manuelle Einschlüsse: Vorlagen, deren Titel „Stadion“ nicht
     # nennt oder die ohne Entität in der Datenbank stehen.
