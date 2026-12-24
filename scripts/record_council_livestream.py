@@ -211,10 +211,23 @@ def _refresh_agenda(store: CouncilStore, ksinr: int) -> int:
         if not session or not session.agenda_items:
             return 0
         store.save_session(session)
+        _matches_follow(store)
         return len(session.agenda_items)
     except Exception:  # noqa: BLE001 — Zugabe, s. Docstring
         log.exception("Tagesordnung für Sitzung %s nicht neu gelesen", ksinr)
         return 0
+
+
+def _matches_follow(store: CouncilStore) -> None:
+    """Topic matches move along with the items that were just read again."""
+    from council import item_matches
+    from kern.store import Store
+
+    accounts = Store(RATSLOTSE_DB)
+    try:
+        item_matches.follow_items(accounts, store)
+    finally:
+        accounts.close()
 
 
 def _tracker(store: CouncilStore, ksinr: int, window_seconds: int,

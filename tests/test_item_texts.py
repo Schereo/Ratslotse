@@ -3,8 +3,10 @@ renumbered (``CouncilStore._texts_follow_items``). On 28.09.2026 an urgent
 motion moved the council's agenda by one after the last run of the models:
 from then on the page explained donations with the building department's
 statutes, and „wichtig" sat on the wrong items."""
+from council import item_matches
 from council.scraper import AgendaItem, CouncilSession
 from council.store import CouncilStore
+from kern.store import Store
 
 BEFORE = [
     ("Ö 5", "Einwohnerfragestunde", ""),
@@ -66,3 +68,21 @@ def test_a_page_read_halfway_costs_no_text(tmp_path):
     _save(store, BEFORE)
 
     assert _texts(store) == {number: title for number, title, _ in BEFORE}
+
+
+def test_topic_matches_follow_their_items(tmp_path):
+    """The matches lie in the accounts database. „Es ist entschieden" reports
+    the result under the number a match carries: on 24.12.2026 23 of 783 on
+    prod would have named another item's."""
+    council, accounts = CouncilStore(tmp_path / "council.sqlite"), Store(tmp_path / "accounts.sqlite")
+    _save(council, BEFORE)
+    budget, schools = (accounts.add_topic(7, name, name).id for name in ("Finanzen", "Schulen"))
+    accounts.replace_agenda_matches(7, 4705, "h", {budget: ["Ö 6.1", "Ö 7.1"], schools: ["Ö 7.2", "Ö 7.3"]},
+                                    item_matches.identities(council.agenda_items(4705)))
+
+    _save(council, AFTER)
+    item_matches.follow_items(accounts, council)
+    # „Ö 7.3" was withdrawn; its number belongs to nobody, so the match stays.
+    expected = {budget: [(4705, "Ö 7.1"), (4705, "Ö 8.1")], schools: [(4705, "Ö 7.3"), (4705, "Ö 8.2")]}
+    assert {k: sorted(v) for k, v in accounts.agenda_matches_by_topic(7).items()} == expected
+    assert item_matches.follow_items(accounts, council) == {"moved": 0, "dropped": 0}
