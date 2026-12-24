@@ -2293,8 +2293,6 @@ class SitzungenMixin(StoreBasis):
         für Zurück und Weiter. ``None``, wenn es Sitzung oder Punkt nicht gibt
         oder der Punkt nichtöffentlich ist. ``kurs``: the finished
         ``session_course`` for callers that go through a whole session."""
-        from council import course  # noqa: PLC0415
-
         sitzung = self.get_session(int(ksinr))
         if not sitzung:
             return None
@@ -2313,15 +2311,7 @@ class SitzungenMixin(StoreBasis):
             return {"item_number": n, "short_title": kurs["items"][n]["short_title"],
                     "type_label": kurs["items"][n]["type_label"]}
 
-        def blank(n: str | None) -> str:
-            return re.sub(r"^\D+", "", n or "").strip()
-
-        beschluss = self._conn.execute(
-            "SELECT id, title FROM council_decisions WHERE ksinr = ? AND kind = 'decision' "
-            "AND (item_number = ? OR item_number = ?) ORDER BY position LIMIT 1",
-            (int(ksinr), blank(nr), nr)).fetchone()
-        if beschluss and not course.decision_fits(punkt.get("title"), beschluss["title"]):
-            beschluss = None
+        beschluss = self.decision_of_item(int(ksinr), nr, punkt.get("title"))
         return {
             "ksinr": int(ksinr),
             "committee": sitzung["committee"],
@@ -2605,13 +2595,48 @@ class SitzungenMixin(StoreBasis):
             "WHERE a.ksinr = ? AND a.item_number = ?", (int(ksinr), (item_number or "").strip())).fetchone()
         if not r or not r["is_public"]:
             return None
-        d = self._conn.execute(
-            "SELECT id FROM council_decisions WHERE ksinr = ? AND kind = 'decision' AND item_number = ?",
-            (int(ksinr), re.sub(r"^\D+", "", r["item_number"]).strip())).fetchone()
+        d = self.decision_of_item(int(ksinr), r["item_number"], r["title"])
         return {"item_number": r["item_number"], "title": r["title"],
                 "template_number": (r["template_number"] or "").strip() or None,
                 "committee": r["committee"], "session_date": r["session_date"],
                 "decision_id": d["id"] if d else None}
+
+    def decision_of_item(self, ksinr: int, item_number: str, title: str | None) -> dict | None:
+        """The decision the minutes carry for an agenda item: by its number,
+        joint votes ("10.2/10.3") included, and never one that only shares the
+        number with a procedural item (``course.decision_fits``). The page and
+        the questions asked on it have to mean the same one."""
+        from council import course  # noqa: PLC0415
+
+        wanted = _punkt_nummer(item_number)
+        rows = [dict(r) for r in self._conn.execute(
+            "SELECT id, ksinr, item_number, title, outcome, vote, no_votes, abstentions, summary, official_text "
+            "FROM council_decisions WHERE ksinr = ? AND kind = 'decision' ORDER BY position", (int(ksinr),))]
+        for match in (lambda d: _punkt_nummer(d["item_number"]) == wanted,
+                      lambda d: bool(set(wanted) & set(_punkt_nummer(d["item_number"])))):
+            for d in rows:
+                if wanted and match(d) and course.decision_fits(title, d["title"]):
+                    return d
+        return None
+
+    def template_stations_after(self, base: str, ksinr: int) -> list[dict]:
+        """The public agenda items after the session ``ksinr`` that carry the
+        template ``base`` or a revision of it ("26/0891" → "26/0891/1"), one
+        per session, in the order of the sessions. Within a day the hour
+        decides: a committee sits at 16:00, the council at 18:00."""
+        rows = [dict(r) for r in self._conn.execute(
+            "SELECT a.item_number, a.title, a.template_number, s.ksinr, s.committee, s.session_date "
+            "FROM council_agenda_items a JOIN council_sessions s ON s.ksinr = a.ksinr "
+            "WHERE a.is_public = 1 AND (a.template_number = ? OR a.template_number LIKE ? || '/%') "
+            "ORDER BY s.session_date, s.session_time, s.committee = 'Rat', a.id", (base, base))]
+        own = next((i for i, r in enumerate(rows) if r["ksinr"] == int(ksinr)), None)
+        if own is None:
+            return []
+        out: dict[int, dict] = {}
+        for r in rows[own + 1:]:
+            if r["ksinr"] != int(ksinr):
+                out.setdefault(r["ksinr"], r)
+        return list(out.values())
 
     def public_item_number(self, ksinr: int | None, item_number: str | None) -> str | None:
         """The number of an item as the agenda writes it ("Ö 6.1") for the one
