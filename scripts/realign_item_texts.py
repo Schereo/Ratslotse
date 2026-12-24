@@ -134,7 +134,7 @@ class _Preview:
 
     def __init__(self, matches: list[dict], notes: list[dict]):
         self.agenda_match_rows = lambda: matches
-        self.item_note_rows = lambda: notes
+        self.item_note_rows = lambda ksinr=None: notes
         self.replace_match_rows = lambda old, new: None
         self.move_item_notes = lambda rows: None
 
