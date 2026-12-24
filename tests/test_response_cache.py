@@ -316,6 +316,30 @@ def test_gleichzeitige_anfragen_rechnen_einmal(db):
     assert len(ergebnisse) == 8 and all(e is ergebnisse[0] for e in ergebnisse)
 
 
+def test_verschachtelt_und_mehr_anfragen_als_plaetze_blockiert_nicht(db):
+    """Mehr Anfragen als Plätze, jede braucht dieselbe innere Antwort. Nähme
+    jemand den Platz erst nach dem Schloss, hielten alle Plätze Threads, die
+    auf das innere Schloss warten — und Prod stünde."""
+    fertig: list[int] = []
+
+    def aussen(i: int) -> None:
+        def bauen() -> int:
+            time.sleep(0.01)
+            return i + rc.cached("innen", [db], lambda: time.sleep(0.05) or 1)
+        fertig.append(rc.cached("aussen", [db], bauen, key=i, maxsize=64))
+
+    def innen() -> None:
+        fertig.append(rc.cached("innen", [db], lambda: time.sleep(0.05) or 1))
+
+    faeden = [threading.Thread(target=aussen, args=(i,), daemon=True) for i in range(rc.BUILD_SLOTS * 3)]
+    faeden += [threading.Thread(target=innen, daemon=True) for _ in range(rc.BUILD_SLOTS * 2)]
+    for f in faeden:
+        f.start()
+    for f in faeden:
+        f.join(timeout=10)
+    assert len(fertig) == len(faeden)
+
+
 def test_varianten_sind_begrenzt(db):
     for slug in ("a", "b", "c"):
         rc.cached("person", [db], lambda s=slug: s, key=slug, maxsize=2)
