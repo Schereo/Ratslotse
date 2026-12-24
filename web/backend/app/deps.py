@@ -8,6 +8,7 @@ from datetime import date
 
 from fastapi import Depends, HTTPException, Request, status
 
+from . import response_cache
 from .clients import client_kind
 from .config import get_settings
 from .security import VIA_LINK, decode_access_token, token_via
@@ -33,6 +34,9 @@ def get_store() -> Iterator[Store]:
 def get_council_store() -> Iterator[CouncilStore]:
     settings = get_settings()
     store = CouncilStore(settings.council_db, einmal=True)
+    # Who is who, once per state of the data instead of once per request.
+    store.name_index_source = lambda: response_cache.cached(
+        "council.name_index", [store], store.read_name_index, per_day=False)
     try:
         yield store
     finally:

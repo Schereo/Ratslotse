@@ -585,6 +585,7 @@ CREATE TABLE IF NOT EXISTS council_attendance (
     note    TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_attendance_ksinr ON council_attendance(ksinr);
+CREATE INDEX IF NOT EXISTS idx_attendance_name ON council_attendance(name);
 
 -- Goal tracking: which decisions concern an overarching city goal, and whether
 -- they advance / hinder / are neutral toward it (council.goals).

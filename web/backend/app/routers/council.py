@@ -5708,7 +5708,7 @@ def _person_preview(store: CouncilStore, slug: str) -> SharePreview:
     canon, elected = _elected_lookup(store)
     seat = elected.get(canon.get(slug, slug))
     try:
-        p: dict | None = dict(_person(store, slug))
+        p: dict | None = dict(person(slug, store))
     except HTTPException:
         # Elected and in no protocol yet: the page exists, so does its title.
         if not seat:
@@ -5792,7 +5792,7 @@ def _person(store: CouncilStore, slug: str) -> PersonDetail:
     if data:
         data["type"] = "council"
         return data
-    data = store.verwaltung_detail(slug)
+    data = store.verwaltung_detail(slug, _personen_lexikon(store))
     if data:
         return data
     raise HTTPException(status.HTTP_404_NOT_FOUND, "Person nicht gefunden.")

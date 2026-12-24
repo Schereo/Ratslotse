@@ -220,8 +220,6 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         einmal_einrichten(self._conn, path, _einrichten, einmal=einmal)
         #: Läuft gerade eine geklammerte Transaktion (siehe ``transaktion``)?
         self._sammelt = False
-        #: Zwischenspeicher für ``personen_kanon`` — je Instanz, also je Anfrage.
-        self._kanon: dict[str, str] | None = None
         # Namensvarianten derselben Person (s. _personen_varianten): einmal je
         # Store-Instanz gebaut, also einmal je Web-Anfrage.
         self._varianten_cache: dict[str, str] | None = None
