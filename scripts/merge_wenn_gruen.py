@@ -7,7 +7,7 @@ vorherigen Commit prüft") — sie war nur nirgends ausgeführt. Jede Sitzung
 tippte ihre eigene Warteschleife, und meine hatte eine Bedingung falsch herum.
 Es ging gut aus; darauf kommt es nicht an.
 
-**Die drei Fallen, die eine Handschleife übersieht.**
+**Die Fallen, die eine Handschleife übersieht.**
 
 1. *Noch nicht fertig.* ``gh pr checks`` zeigt nach einem Force-Push
    minutenlang den Stand des VORHERIGEN Commits. Deshalb wird hier immer gegen
@@ -24,6 +24,12 @@ Es ging gut aus; darauf kommt es nicht an.
    später den neuen, für den noch keine einzige gestartet war (#1949). Deshalb
    bindet der Merge sich an die geprüfte SHA (``--match-head-commit``): Hat
    der Kopf sich bewegt, lehnt GitHub ab.
+5. *A restarted run is missing from the list.* After ``gh run rerun`` GitHub
+   drops the old check at once and adds the new one a moment later (measured
+   on 24.12.2026: 1 to 2 seconds). In between, everything listed is green.
+   That is how #2415 was merged on 24.12.2026 without a finished app build.
+   The workflow run itself already says ``queued`` in that moment, so the
+   runs of the commit have to be finished and green as well.
 
 Aufruf im Zweig des Pull Requests::
 
@@ -86,10 +92,42 @@ def pruefungen(sha: str) -> list[tuple[str, str, str]]:
     dann ungemergt, obwohl alles grün ist, und der nächste Anlauf müsste von
     vorn warten.
     """
-    roh = gh("api", f"repos/{{owner}}/{{repo}}/commits/{sha}/check-runs",
-             "-q", ".check_runs[] | [.name, .status, (.conclusion // \"—\")] | @tsv",
+    return _rows(f"commits/{sha}/check-runs?per_page=100", ".check_runs[]")
+
+
+def workflow_runs(sha: str) -> list[tuple[str, str, str]]:
+    """The workflow runs of a commit, in the same shape as the checks.
+
+    A run is there before its jobs are, and it stays there while a restart
+    swaps them (trap 5 at the top of this file). It also shows a workflow that
+    failed to start and therefore never produced a check.
+    """
+    rows = _rows(f"actions/runs?head_sha={sha}&per_page=100", ".workflow_runs[]")
+    return [(f"Lauf {name}", status, result) for name, status, result in rows]
+
+
+def _rows(path: str, items: str) -> list[tuple[str, str, str]]:
+    """Name, status and result of every entry — all pages, not the first 30.
+
+    30 is GitHub's default page size, and the release pull request #2405 had
+    34 checks: four would have been left out without a word.
+    """
+    raw = gh("api", "--paginate", f"repos/{{owner}}/{{repo}}/{path}",
+             "-q", f"{items} | [.name, .status, (.conclusion // \"—\")] | @tsv",
              versuche=3)
-    return [tuple(z.split("\t")) for z in roh.splitlines() if z]
+    return [tuple(line.split("\t")) for line in raw.splitlines() if line]
+
+
+def commit_state(sha: str) -> list[tuple[str, str, str]]:
+    """Everything that has to be green: first the checks, then the runs.
+
+    The order matters. If a restart happens after the checks were read, they
+    still show the old result; if it happened before, the run read afterwards
+    is ``queued``. The other way round, a restart between the two calls would
+    pair the finished run with the shortened list.
+    """
+    checks = pruefungen(sha)
+    return checks + workflow_runs(sha)
 
 
 def bericht(zeilen) -> str:
@@ -144,7 +182,7 @@ def main(argv: list[str] | None = None) -> int:
 
     frist = time.time() + args.warten
     while True:
-        zeilen = pruefungen(sha)
+        zeilen = commit_state(sha)
         stand = urteil(zeilen)
         if stand != "wartet":
             break
