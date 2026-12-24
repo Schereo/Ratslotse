@@ -608,6 +608,9 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
   Beitrag, auf ihrer Seite und in „Frag den Rat“. Jetzt entscheidet die
   Anwesenheitsliste der Sitzung. Bleibt offen, wer gesprochen hat, steht der
   Beitrag auf keiner Personen-Seite. (#2363)
+- **Bei Abstimmungen über Anträge stehen jetzt auch die Enthaltungen.** In mehr
+  als 400 Fällen fehlten sie, obwohl das Protokoll sie nennt. Auch einige
+  fehlende Gegenstimmen sind ergänzt. (#2413)
 
 ## [3.8.0] – 2026-12-19
 
