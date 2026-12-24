@@ -2,6 +2,25 @@ import RatslotseAPI
 import RatslotseDesign
 import SwiftUI
 
+/// The route of an item: where there is room (iPad in landscape), it opens
+/// beside the agenda of its session instead of alone on a wide page.
+struct AgendaItemRouteView: View {
+    let model: AppModel
+    let ksinr: Int
+    let itemNumber: String
+
+    var body: some View {
+        GeometryReader { geometry in
+            if geometry.size.width >= SessionDetailView.splitWidth, model.feature("punkt-seite") {
+                SessionDetailView(model: model, ksinr: ksinr, tops: [],
+                                  route: .agendaItem(ksinr: ksinr, item: itemNumber), selected: itemNumber)
+            } else {
+                AgendaItemDetailView(model: model, ksinr: ksinr, itemNumber: itemNumber)
+            }
+        }
+    }
+}
+
 /// Ein Tagesordnungspunkt auf seiner eigenen Seite — wie im Web
 /// (`app/(app)/council/punkt/`, Schalter `punkt-seite`): Kurzfassung,
 /// Vorgeschichte, Unterlagen und „Meine Notiz" (Schalter `notizen`). Hat der
@@ -34,7 +53,9 @@ struct AgendaItemDetailView: View {
                             RatsLoadingState(message: "Punkt wird geladen …")
                         }
                     }
+                    .frame(maxWidth: 760, alignment: .leading)
                     .padding(20)
+                    .frame(maxWidth: .infinity)
                 }
                 .scrollDismissesKeyboard(.interactively)
             }

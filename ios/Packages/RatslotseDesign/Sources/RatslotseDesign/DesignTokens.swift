@@ -71,6 +71,11 @@ public enum RatsDate {
         )
     }
 
+    /// „Montag".
+    public static func weekdayName(_ raw: String?) -> String? {
+        date(raw)?.formatted(.dateTime.locale(Locale(identifier: "de_DE")).weekday(.wide))
+    }
+
     private static func date(_ raw: String?) -> Date? {
         guard let raw, raw.count >= 10 else { return nil }
         let parts = raw.prefix(10).split(separator: "-").compactMap { Int($0) }

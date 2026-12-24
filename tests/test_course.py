@@ -560,6 +560,20 @@ def test_piktogramme_im_web():
         f"anders {sorted(k for k in im_web if k in pascal and im_web[k] != pascal[k])}")
 
 
+def test_piktogramme_in_der_app():
+    """Dieselbe Tabelle in der App: ``CourseIcon.glyphs`` nennt je Schlüssel
+    ein ``RatsGlyph``, und dessen Bild ist das Lucide-Zeichen aus ``ICONS``."""
+    pakete = WURZEL / "ios" / "Packages"
+    seite = (pakete / "RatslotseFeatures/Sources/RatslotseFeatures/SessionPageData.swift").read_text()
+    block = seite.split("static let glyphs: [String: RatsGlyph] = [", 1)[1].split("\n    ]", 1)[0]
+    in_der_app = dict(re.findall(r'"([a-z_]+)":\s*\.([A-Za-z0-9]+)', block))
+    zeichen = (pakete / "RatslotseDesign/Sources/RatslotseDesign/RatsIconography.swift").read_text()
+    bilder = dict(re.findall(r'case \.([A-Za-z0-9]+):\s*"Lucide([A-Za-z0-9]+)"', zeichen))
+    pascal = {k: "".join(t.capitalize() for t in v.split("-")) for k, v in course.ICONS.items()}
+    assert {k: bilder.get(g) for k, g in in_der_app.items()} == pascal, (
+        "SessionPageData.swift::CourseIcon.glyphs an council/course.py::ICONS angleichen")
+
+
 # ---- Satz zur Sitzung, Weg der Vorlage, wie es weitergeht (Schritt 3) ----
 
 def test_satz_vor_dem_protokoll_sagt_was_ansteht(store):
