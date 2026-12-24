@@ -16,12 +16,6 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
   Prozessgruppen (Prod-API, Frontend, Crons und Dev-Container getrennt), die
   Speicher-Aufteilung der laufenden API sowie Routen-Perzentile, langsame
   Einzelanfragen und den Ressourcenverbrauch der Cron-Jobs. (#2234)
-- **Die Gründliche Recherche findet Zahlen und Begründungen tief in Gutachten.**
-  Sie durchsucht jetzt den ganzen Text der Anlagen statt nur deren erste Seiten
-  und nennt zu jeder Fundstelle Seite und Kapitel. Beim Nachfassen kann sie die
-  Gliederung einer Anlage lesen und gezielt darin suchen. Gibt es von einer
-  Satzung oder einem Tarif mehrere Fassungen, steht die neueste vorn; ältere
-  kommen dazu, wenn die Frage nach einem Jahr oder nach früher fragt. (#2277)
 - **Aus der Mail direkt angemeldet.** Die Links in der Ankündigung „Neu bei
   Ratslotse“ melden dich zehn Tage lang direkt an, ohne Passwort. Ist ein Link
   abgelaufen, geht es über die normale Anmeldung zur selben Seite. Um das
@@ -32,10 +26,6 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
   Eckdaten.** Eine Karte nennt den jüngsten Beschluss mit Abstimmung und Betrag,
   dazu den letzten Stand und den nächsten Termin, auch in geteilten Antworten.
   (#2346)
-- **„Frag den Rat“ steht in der App jetzt direkt am Tagesordnungspunkt und am
-  Beschluss.** Die Antwort erscheint an Ort und Stelle und kommt zuerst aus den
-  Unterlagen des Punkts. Darunter stehen Fragen, die zum Punkt passen, und du
-  kannst nachfragen, ohne die Seite zu verlassen. (#2404)
 - **Der Rat und jeder Ausschuss haben jetzt eine eigene Seite.** Oben steht, wer
   den Vorsitz hat und wie sich die Stimmen verteilen, darunter alle Mitglieder
   nach Fraktion, wichtige Beschlüsse, häufige Themen und die Sitzungen. Von dort
@@ -51,38 +41,10 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
   passenden Mehrheitsrechner. Welches Ratsmitglied zu deinem Konto gehört, ist
   meist schon ausgewählt; ändern kannst du es dort jederzeit. Sichtbar für
   Konten mit Zugang zu den Werkzeugen. (#2330)
-- **Fachwörter auf der Punkt-Seite sind am Wort erklärt.** Begriffe wie
-  „Grundsteuer C“, „Hebesatz“ oder „Veränderungssperre“ sind bei ihrer ersten
-  Nennung unterstrichen; ein Tipp klappt die Erklärung direkt unter dem Satz
-  auf. Alltagswörter wie „Ausschuss“ bleiben ohne Unterstreichung. Sechs
-  Erklärungen sind dabei genauer geworden — „Zuwendung“ meint jetzt auch Spenden
-  an die Stadt, „Entlastung“ und „Jahresabschluss“ auch die Betriebe und
-  Gesellschaften. (#1920)
-- **Im Faktencheck lässt sich ändern, wer gerade spricht.** Fehlt der Name oder
-  ist er falsch, wählt man die Person während der Sitzung aus der Liste. Das
-  gilt für den ganzen Redebeitrag, auch für schon geprüfte Aussagen. In der
-  Einwohnerfragestunde liegen außerdem die Unterlagen der Punkte bereit, nach
-  denen gefragt wird. (#2340)
-- **„Frag den Rat“ antwortet direkt auf der Seite.** Auf der Seite eines
-  Tagesordnungspunkts und eines Beschlusses entsteht die Antwort an Ort und
-  Stelle, mit Belegen und Vorschlägen zum Nachfragen — der Punkt oder Beschluss
-  ist dabei der Gegenstand, „das“ in „Was kostet das?“ meint ihn. Das Gespräch
-  lässt sich auf der Fragen-Seite weiterlesen. (#1860)
-- **Faktencheck während der Ratssitzung, zunächst nur für die Verwaltung.** Sagt
-  jemand im Rat eine Zahl, ein Datum oder einen Beschluss, wird die Aussage
-  wenige Sekunden später mit den Unterlagen des Punkts verglichen. Die Seite
-  unter Admin → Inhalte → Faktencheck stellt bei einem Widerspruch das Gesagte
-  und die Stelle in den Unterlagen nebeneinander und verlinkt die Quelle. Die
-  Unterlagen zu jedem Punkt liegen dort schon vor dem Aufruf bereit. (#2335)
 - **E-Mails abbestellen ohne Anmeldung.** Unter jeder Benachrichtigung per
   E-Mail steht jetzt ein Link „abbestellen“, der ohne Passwort funktioniert. Du
   wählst, ob nur diese Art von Meldung wegfällt oder alle. Viele Mail-Programme
   zeigen dafür zusätzlich einen eigenen Knopf neben dem Absender. (#2400)
-- **Jeder Tagesordnungspunkt hat eine eigene Seite.** Dort stehen die
-  Kurzfassung, die Vorgeschichte mit allen früheren Stationen und ihren
-  Ergebnissen und die Unterlagen im Ratsinfo. „Frag den Rat“ kennt den Punkt:
-  Eine Frage wie „Was kostet das?“ meint ihn, ohne dass man ihn erklären muss.
-  Zurück und Weiter führen durch die Sitzung. (#1842)
 - **Nach jeder Ratssitzung gibt es einen Bericht: per Mail und auf „Heute“.**
   Wer den Rat abonniert hat, bekommt am Abend der Sitzung oder am Morgen danach
   das Wichtigste in drei bis vier Punkten und darunter einen kurzen Text zu
@@ -92,19 +54,6 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
   und warum sie kommt. Er entsteht aus der Live-Übertragung und ist vorläufig,
   bis das Protokoll vorliegt; die Mail lässt sich unter „Mein Konto“ abschalten.
   (#2281)
-- **Aus der Sitzungsliste auf die eigenen Seiten.** Jede Sitzung trägt im Kopf
-  einen deutlichen Knopf „Zur Sitzung“, und ein Tipp auf den Kopf führt
-  ebenfalls auf ihre Seite; aufgeklappt wird über die Zahl der TOPs. Ein
-  Tagesordnungspunkt ohne Beschluss öffnet seine eigene Punkt-Seite, so wie ein
-  Punkt mit Beschluss zum Beschluss führt. Formalien, Fragestunde und
-  Mitteilungen bleiben schlichte Zeilen. (#1859)
-- **Die Seite einer Sitzung zeigt ihren Ablauf.** Oben steht der „Kurs der
-  Sitzung“: eine Linie vom Beginn bis zum nichtöffentlichen Teil, jede Boje ein
-  Tagesordnungspunkt, jedes Band eine Etappe. Die wichtigen Punkte sind groß,
-  schon einmal vertagte tragen einen gelben Punkt, nach der Sitzung zeigt die
-  Farbe das Ergebnis. Darunter stehen die bis zu drei wichtigsten Punkte und die
-  Tagesordnung nach Etappen, mit dem Weg jeder Vorlage und, bei vertagten
-  Punkten, dem Termin, an dem sie wieder anstehen. (#1846)
 - **„Frag den Rat“ beginnt jetzt mit Fragen zu deinen Themen.** Steht eines
   deiner Themen auf einer kommenden Tagesordnung oder wurde dazu gerade etwas
   beschlossen, schlägt die leere Fragen-Seite die passende Frage vor, zum
@@ -117,36 +66,6 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
   an“ steht jeder passende Tagesordnungspunkt kommender Sitzungen mit Uhrzeit,
   Gremium und TOP-Nummer, rechts wann („Heute“, „Morgen“, „Nächste Woche“) samt
   Datum; jeder Punkt führt in die Sitzung an genau diese Stelle. (#2237)
-- **Große Themen direkt auf ihrer Seite verfolgen.** Neben „Teilen“ steht dort
-  jetzt „Verfolgen“: Du bekommst Bescheid, sobald das Thema auf einer
-  Tagesordnung steht oder entschieden ist. (#2402)
-- **Mit Konto kannst du auf einer Themenseite direkt fragen.** „Frag den Rat“
-  steht unter dem Titelbild und bezieht deine Frage auf das ganze Thema, auch
-  kurze Rückfragen wie „Was kostet der Bau?“. Fragst du nach etwas anderem,
-  kommst du mit einem Klick samt deiner Frage zur Seite „Fragen“. Ob eine Frage
-  zum Thema gehört, beurteilt vorab ein Entscheidungsmodell von TypeSafe AI in
-  den USA, ohne Speicherung und ohne Training; die Antwort entsteht weiterhin in
-  der EU. Die Datenschutzerklärung beschreibt das. (#2391)
-- **Wir zählen, welche Themenseiten gefunden werden.** Für Besuche ohne
-  Anmeldung zählt Ratslotse je Tag, welches Thema aufgerufen wurde, ob der
-  Besuch zum Beispiel von einer Suchmaschine kam und ob danach weitergelesen
-  wurde. Es sind nur Summen, ohne Bezug zu einem Gerät oder Konto. Daraus
-  entscheidet sich, welche Themen als Nächstes eine eigene Seite bekommen.
-  (#2297)
-- **Neun große Themen haben jetzt eine eigene Seite: Stadionneubau,
-  Cäcilienbrücke, Fliegerhorst, Klinikum, Flötenteichbad, Bahnübergänge,
-  Mobilitätsplan 2030, Baumschutzsatzung und Klävemann-Stiftung.** Jede Seite
-  sagt, worum es geht, was als Nächstes ansteht, was es kostet und wie sich
-  Termine verschoben haben. Eine Tabelle zeigt, welche Partei wann was dazu
-  gesagt hat, mit der Stelle im Protokoll. Wer mehr wissen will, klappt Kapitel
-  auf, zum Beispiel dazu, was die Stadt für das Stadion zahlt, oder zu Munition
-  und Altlasten auf dem Fliegerhorst. Hinter den Aussagen steht ihre Quelle, und
-  am Ende der Seite steht, welche Debatten und Anlagen dafür gelesen wurden. Die
-  Texte sind auf dem Stand vom 22. Dezember 2026. (#2391)
-- **„Frag den Rat“ schlägt auf Punkt- und Beschluss-Seite passende Fragen vor.**
-  Statt fester Fragen wie „Was kostet das?“ stehen dort Fragen zu genau diesem
-  Gegenstand, die sich aus seinen Unterlagen beantworten lassen. Sie entstehen
-  beim ersten Aufruf der Seite und bleiben gespeichert. (#1878)
 
 ### Geändert
 - **Zur Auswahl stehen nur noch Ausschüsse, aus denen auch Meldungen kommen.**
@@ -211,23 +130,11 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 - **Datenschutzerklärung ergänzt.** Sie beschreibt jetzt die Anmeldung mit
   Passkey sowie eigene und gemeinsame Notizen: was auf deinem Gerät bleibt, was
   verschlüsselt bei uns liegt und was wir trotzdem sehen. (#2358)
-- **„Frag den Rat“ antwortet am Tagesordnungspunkt jetzt aus dessen eigenen
-  Unterlagen.** Vorlage, Antrag und Anlagen des Punkts werden zuerst gelesen und
-  stehen als Beleg an der Antwort. Vorher suchte Ratslotse im ganzen Archiv und
-  übersah mitunter den Antrag auf derselben Seite. Das gilt auch auf der Seite
-  eines Beschlusses. Das Fragefeld ist außerdem größer und farblich abgesetzt:
-  am Handy direkt unter dem Titel, am Rechner bleibt es beim Lesen neben dem
-  Text stehen. (#2390)
 - **Die Antwort in „Frag den Rat“ erscheint gleichmäßig Wort für Wort statt in
   Schüben.** Halbe Auszeichnungen wie Sternchen, angefangene Belegnummern oder
   halbe Tabellenzeilen blitzen nicht mehr auf, und was nach der Antwort
   dazukommt – Eckdaten, Parteien, Verlauf, Karte –, blendet ruhig ein, sobald
   der Text steht. (#2248)
-- **„Frag den Rat“ schlägt nach, bevor es antwortet.** Fehlt zu einer Frage
-  etwas, sucht es weiter: in Vorlagen, über die der Rat noch nicht entschieden
-  hat, in Anlagen, im Haushalt und in der Besetzung der Ausschüsse. Jeder
-  Schritt steht im Suchweg, und was dabei gefunden wird, erscheint als Quelle.
-  (#2299)
 - **„Frag den Rat“ beantwortet mehr Fragen richtig.** Die Antwort liest jetzt
   den Wortlaut des Beschlusses und das Abstimmungsergebnis, bleibt bei
   Anschlussfragen bei der Sache und findet bei Fragen zu einem Ort auch ältere
@@ -259,16 +166,6 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 - **In der App führt „Änderungen an der Tagesordnung“ jetzt direkt zum Punkt.**
   Ein Tipp auf eine Zeile springt zum geänderten Tagesordnungspunkt und hebt ihn
   hervor, neue Anlagen öffnen sich gleich aus dem Kasten. (#2242)
-- **Nur Karten mit Ziel lassen sich antippen.** Auf der Seite einer Sitzung
-  führen Tagesordnungspunkte zum Beschluss oder zu ihrer eigenen Seite und
-  tragen dafür einen Pfeil; Formalien, Fragestunde, Anfragen und Mitteilungen
-  stehen flach daneben, statt einen Link zu versprechen. (#1865)
-- **Der Kurs der Sitzung zeigt mehr und baut sich auf.** Unter dem Zeiger zeigt
-  jede Boje sofort eine kleine Karte mit Nummer, Titel und Ergebnis, statt des
-  grauen Systemhinweises. Beim Öffnen läuft der Kurs einmal seinen Weg ab, Punkt
-  für Punkt in der Reihenfolge der Sitzung. Und Lottis Satz über der
-  Tagesordnung nennt jetzt, worum es geht — die wichtigen Punkte beim Namen und
-  was sonst ansteht —, statt nur die Punkte zu zählen. (#1862)
 - **Auch Berichte beginnen jetzt mit dem Wichtigsten in Kürze:** Bei Tausenden
   Punkten stand bisher nur „Der Bericht wird zur Kenntnis genommen“. Dort steht
   jetzt in zwei, drei Sätzen, was die Verwaltung berichtet hat, zum Beispiel wie
@@ -279,9 +176,6 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
   Wort.** Quellen, Vorschläge und Daumen kommen erst, wenn der Text steht, statt
   unter dem wachsenden Text nach unten zu rutschen. In beiden steht die
   Schreibmarke jetzt am Ende der Zeile statt darunter. (#2252)
-- **Lotti erzählt die Sitzung.** Im Kopf der Sitzungsseite steht der gezählte
-  Satz zur Sitzung jetzt in einer Sprechblase neben Lotti, darunter, woher er
-  stammt. (#1855)
 - **Lotti sieht plastischer aus.** Auf der Website und in der App haben Lotti
   und die Küken runde Formen, weiches Licht und richtige Möwenfüße, in jedem
   Outfit. Die Bewegungen sind dieselben wie vorher. Auf dem Telefon steht auf
@@ -338,10 +232,6 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
   jetzt auch ein eigener Text der Person mit Kontaktmöglichkeiten stehen; E-Mail
   und Telefon erscheinen erst auf Klick. Außerdem behoben: Ausgeschiedene
   Ratsmitglieder standen dort noch im Amt. (#2293)
-- **Antworten auf den Seiten von Beschlüssen und Tagesordnungspunkten zeigen
-  jetzt alle Quellen.** Zu jeder Antwort gehören Beschlüsse, Wortbeiträge,
-  Anlagen und Pressemitteilungen, wie unter „Fragen“. Bisher standen dort nur
-  die zitierten Beschlüsse. (#2326)
 - **Schnellerer Themenabgleich durch dauerhaften Rerank-Cache.**
   `match_topics_decisions.py` speichert berechnete Cross-Encoder-Werte für
   `(Modell, Anfrage, Beschluss, Text-Hash)` in einer eigenen SQLite-Datei
@@ -350,19 +240,6 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
   oder Reranker-Modell, wird das Paar automatisch neu bewertet; alte Einträge
   werden nach dem Lauf bereinigt, und bei Cache-Fehlern läuft die Bewertung
   unverändert direkt weiter. (#2262)
-- **Lottis Satz zur Sitzung klingt jetzt wie ein Satz.** Statt einer Zählung
-  („Dazu 12 Entscheidungen, 4 Berichte …“) sagt Lotti in zwei kurzen Sätzen,
-  worum es geht — und nach dem Protokoll, was herauskam. Geschrieben wird er
-  automatisch, wenn Tagesordnung und Protokoll eintreffen; die Zeile darunter
-  sagt das. (#1863)
-- **Lottis Satz zur Sitzung nennt nur, was er beim Namen nennt.** „… und ein
-  weiterer wichtiger Punkt“ entfällt; ein dritter wichtiger Punkt zählt beim
-  Rest mit. (#1863)
-- **Die Seiten einer Sitzung sind kürzer und schneller zu überblicken.** Die
-  wichtigen Punkte nennen ihren Titel und in einem Satz, worum es geht. Bei
-  langen Tagesordnungen springst du über eine Leiste von Etappe zu Etappe. Während
-  einer Sitzung holt die Seite neue Ergebnisse von selbst nach, und deine Fragen
-  an „Frag den Rat“ sind beim Zurückblättern noch da. (#2356)
 - **Die Themen-Mail ist neu gestaltet und zeigt auf einen Blick, worum es bei
   welchem deiner Themen geht.** Datum, Uhrzeit und Ort der Sitzung stehen in
   einer Kalenderkachel, die Punkte sind nach deinen Themen gruppiert. Ein
@@ -461,11 +338,6 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
   Plan. (#2364)
 - **Die Ergebnis-Mail bricht Sätze nicht mehr an einem Datum ab.** Aus „ab dem
   1. Januar gilt …“ wurde bisher „ab dem 1.“. (#2285)
-- **„Frag den Rat“ sagt am Tagesordnungspunkt klarer, was in den Unterlagen
-  fehlt.** Statt einer Zahl, die nur ungefähr passt, steht zuerst, dass die
-  gefragte Angabe nicht zu finden ist. Bei Tabellen über mehrere Jahre nennt die
-  Antwort den Wert des richtigen Jahres. Hat der Rat eine Vorlage geändert
-  beschlossen, gelten deren alte Beträge nicht mehr als beschlossen. (#2403)
 - **Abgelehnte Anträge zeigen die Stimmen jetzt richtig herum.** Schreibt das
   Protokoll „mit 38 Gegenstimmen abgelehnt“, haben 38 Ratsmitglieder gegen den
   Antrag gestimmt. Auf der Beschluss-Seite stand dort bisher „38 dafür“. Lässt
@@ -591,11 +463,6 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 - **Der Rahmen um den gewählten Beschluss sitzt richtig.** In der Beschlusssuche
   mit Vorschau blieb der blaue Rahmen stehen, wenn sich die Karte unter dem
   Mauszeiger anhob. Jetzt ist er Teil der Karte und bewegt sich mit. (#2348)
-- **Berichte stehen in den Unterlagen gleich sichtbar.** Ein Bericht als Anlage,
-  etwa der Quartalsbericht der Beteiligungen, lag eingeklappt unter „Weitere
-  Unterlagen“, obwohl die Aufbereitung des Punkts aus ihm liest. Er steht jetzt
-  neben der Vorlage. Eingeklappt wird nur noch, wenn mindestens drei weitere
-  Unterlagen dazukommen. (#1976)
 - **Geteilte Links auf Suche, Frag den Rat, Wahlen, Wahlabend, Tippspiel und
   Kommunalwahl zeigen wieder das Vorschaubild.** Die Haushaltsseiten werden auch
   bei langsamer Verbindung bedienbar, statt auf ihre Daten zu warten. (#2222)
