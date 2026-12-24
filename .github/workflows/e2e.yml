@@ -147,12 +147,25 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-chromium-${{ steps.pw-ver.outputs.version }}
 
+      # `hashFiles` blieb hier am 24.12.2026 dreimal hängen und brach nach
+      # 120 Sekunden ab, während die übrigen Läufer eine Sekunde brauchten.
+      # Git hat die Prüfsummen derselben Dateien schon.
+      - name: Schlüssel für den Next-Build
+        id: next-key
+        run: |
+          set -o pipefail
+          key="$(git ls-tree -r HEAD -- \
+            web/frontend/{app,components,lib,public,patches} \
+            web/frontend/{proxy.ts,next.config.mjs,package-lock.json,tailwind.config.ts,tsconfig.json} \
+            | sha256sum | cut -d' ' -f1)"
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+
       - name: Cache Next-Build
         id: next-cache
         uses: actions/cache@v6
         with:
           path: web/frontend/.next
-          key: e2e-next-${{ runner.os }}-node22-${{ hashFiles('web/frontend/app/**', 'web/frontend/components/**', 'web/frontend/lib/**', 'web/frontend/public/**', 'web/frontend/proxy.ts', 'web/frontend/next.config.mjs', 'web/frontend/package-lock.json', 'web/frontend/tailwind.config.ts', 'web/frontend/tsconfig.json', 'web/frontend/patches/**') }}
+          key: e2e-next-${{ runner.os }}-node22-${{ steps.next-key.outputs.key }}
           restore-keys: |
             e2e-next-${{ runner.os }}-node22-
 
