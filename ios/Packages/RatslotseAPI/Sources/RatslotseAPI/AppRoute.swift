@@ -65,8 +65,7 @@ public enum AppRoute: Sendable, Hashable {
     /// case is for the app's own stack (and for Lotti, who explains it).
     case majorities
     /// The session folder (`/werkzeuge/mappe`, permission `council_tools`,
-    /// flag `sitzungsmappe`): without a session the choice. The universal-link
-    /// file claims the address only once the app that knows it is out.
+    /// flag `sitzungsmappe`): without a session the choice.
     case sessionFolder(ksinr: Int?)
     /// Joining a shared note (`/notiz-einladung`): by LINK the invite id
     /// (`?i=`) plus the secret from the fragment (`#…`, never sent to any
