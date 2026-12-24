@@ -4582,6 +4582,10 @@ class SessionItemDetail(TypedDict):
     #: The provisional result from the recording or the live transcript — only
     #: while the session has no minutes, and only where one was recognised.
     video_result: NotRequired[VideoResult]
+    #: What the evening report says about this item (``council/session_report.py``,
+    #: flag ``sitzungsbericht``) — as provisional as ``video_result``, and like
+    #: it only while the session has no minutes.
+    report: NotRequired[list[SessionReportPart]]
     #: Nur hinter dem Schalter ``punkt-argumente`` und nur, wenn es etwas zu zeigen gibt.
     arguments: NotRequired[ItemArguments]
     #: Nur hinter dem Schalter ``aenderungsantraege`` und nur mit Anträgen.

@@ -27448,6 +27448,8 @@ export interface components {
                 type_label: string | null;
             } | null;
             program_stances?: components["schemas"]["ItemProgramStances"];
+            /** Report */
+            report?: components["schemas"]["SessionReportPart"][];
             /** Session Date */
             session_date: string;
             /** Session Time */
@@ -42823,4 +42825,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 3a93f2926c3c304e83597832a25f2a938e8de2622ee8fa224ccb938c629af294
+// vertrag-sha256: 55797106fed681606eec75600ffdf45a2f38ef90c3f44b88431cdafc1cfc89c2

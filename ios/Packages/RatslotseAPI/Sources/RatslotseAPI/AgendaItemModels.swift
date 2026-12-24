@@ -19,13 +19,27 @@ public struct AgendaItemDetail: Decodable, Sendable {
     public let dossier: Dossier?
     /// Gelesene Anträge (Schalter `aenderungsantraege`).
     public let amendments: [Amendment]?
+    /// How the item ended, from the report of the evening — only until the
+    /// minutes are there (flag `sitzungsbericht`).
+    let report: [ReportPart]?
+    public var reportText: String? {
+        let text = (report ?? []).map(\.text).joined()
+        return text.isEmpty ? nil : text
+    }
+
+    struct ReportPart: Decodable, Sendable { let text: String }
+
+    /// Did the council decide here? A question hour has a report, but no result.
+    public var hasPreliminaryResult: Bool { videoResult != nil }
+    let videoResult: SessionVideoResult?
 
     enum CodingKeys: String, CodingKey {
-        case ksinr, committee, item, history, documents, dossier, amendments
+        case ksinr, committee, item, history, documents, dossier, amendments, report
         case sessionDate = "session_date"
         case courseItem = "course_item"
         case decisionId = "decision_id"
         case templateFields = "template_fields"
+        case videoResult = "video_result"
     }
 
     public struct Row: Decodable, Sendable {
@@ -46,13 +60,14 @@ public struct AgendaItemDetail: Decodable, Sendable {
 
     public struct Course: Decodable, Sendable {
         public let shortTitle: String
+        public let type: String?
         public let typeLabel: String?
         public let applicant: String?
         public let important: Bool?
         public let importantReason: String?
 
         enum CodingKeys: String, CodingKey {
-            case applicant, important
+            case type, applicant, important
             case shortTitle = "short_title"
             case typeLabel = "type_label"
             case importantReason = "important_reason"

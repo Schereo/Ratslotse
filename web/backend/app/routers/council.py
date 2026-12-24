@@ -2258,6 +2258,10 @@ def session_item(
             treffer = store.preliminary_result(ksinr, punkt["item"]["item_number"])
             if treffer:
                 punkt["video_result"] = treffer
+            if features.an("sitzungsbericht"):
+                text = session_report.item_text(store.get_session_report(ksinr), punkt["item"]["item_number"])
+                if text:
+                    punkt["report"] = session_report.party_parts(text)
         except Exception:  # noqa: BLE001 — Zusatz, nie ein 500er der Punkt-Seite
             _log.exception("Vorläufiges Ergebnis fehlgeschlagen für %s %s", ksinr, nr)
     # „Aus den Unterlagen": das belegte Dossier (council/template_dossier.py).
@@ -6979,6 +6983,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 punkt["ksinr"] = int(refs["ksinr"])
                 try:
                     punkt["preliminary_result"] = store.preliminary_result(punkt["ksinr"], punkt["item_number"])
+                    if features.an("sitzungsbericht"):
+                        punkt["report_text"] = session_report.item_text(
+                            store.get_session_report(punkt["ksinr"]), punkt["item_number"])
                 except Exception:  # noqa: BLE001 — an extra, never a blocker
                     _log.exception("Vorläufiges Ergebnis fehlgeschlagen für %s", punkt["ksinr"])
                 bildschirm["agenda_item"] = punkt

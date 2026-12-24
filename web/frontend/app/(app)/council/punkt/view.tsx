@@ -41,6 +41,7 @@ import { useNow } from "@/lib/use-now";
 import { useAuth } from "@/lib/auth";
 import { reportUiEvent } from "@/lib/ui-events";
 import { VideoResultChip } from "@/components/video-result";
+import { ParteiText } from "@/components/partei-text";
 import { dayWord } from "@/lib/session-page";
 import { decisionHref, punktHref, sitzungHref } from "@/lib/routes";
 import { cn } from "@/lib/utils";
@@ -144,7 +145,7 @@ function PunktView({ p }: { p: Punkt }) {
   const genannt = p.cited_templates?.length ?? 0;
   const stationen = bisherigeStationen(p, now);
   const frueher = stationen.length + genannt;
-  const hasOverview = Boolean(kurz) || Boolean(p.budget_context?.blocks.length) || Boolean(p.program_stances?.parties.length)
+  const hasOverview = Boolean(kurz) || Boolean(p.report) || Boolean(p.budget_context?.blocks.length) || Boolean(p.program_stances?.parties.length)
     || similar.length > 0 || (ausDenUnterlagen && Boolean(p.template_fields || p.dossier))
     || (mitAntraegen && Boolean(p.amendments?.length));
   const { user } = useAuth();
@@ -259,12 +260,28 @@ function PunktView({ p }: { p: Punkt }) {
 
             {panel("overview", (
               <div className="[&>*:first-child]:mt-0">
+                {/* Die Kurzfassung darunter kennt nur die Vorlage. Der Rat kann etwas
+                    anderes beschlossen haben: am 21.12.2026 fünf Cent mehr fürs
+                    Parken, während hier weiter zehn standen. */}
+                {p.report && (
+                  <section aria-labelledby="ergebnis" className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                    <h2 id="ergebnis" className="font-display text-base font-semibold text-foreground">
+                      {p.video_result ? "So ist es ausgegangen" : "Aus der Sitzung"}
+                    </h2>
+                    <p className="mt-2 text-lese text-foreground">
+                      <ParteiText parts={p.report} />
+                      <KiStern className="ml-1" text="Automatisch aus der Live-Übertragung der Sitzung geschrieben. Verbindlich ist das Protokoll." />
+                    </p>
+                  </section>
+                )}
                 {kurz && (
-                  <section aria-labelledby="kurz" className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                  <section aria-labelledby="kurz" className="mt-4 rounded-2xl border border-border bg-card p-5 shadow-sm">
                     {/* Eine Überschrift statt Kicker „Kurzfassung" plus „Das Wichtigste
                         in Kürze" — beides sagte dasselbe (Tim, 12.11.2026). Dass der
                         Text automatisch entstand, sagt der Stern an seinem Ende. */}
-                    <h2 id="kurz" className="font-display text-base font-semibold text-foreground">Das Wichtigste in Kürze</h2>
+                    <h2 id="kurz" className="font-display text-base font-semibold text-foreground">
+                      {p.report && ci.type !== "report" ? "Der Vorschlag in Kürze" : "Das Wichtigste in Kürze"}
+                    </h2>
                     <ErklaerBereich className="mt-2">
                       <p className="text-lese text-foreground">
                         <Erklaert text={kurz} />

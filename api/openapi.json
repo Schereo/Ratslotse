@@ -46450,6 +46450,13 @@
           "program_stances": {
             "$ref": "#/components/schemas/ItemProgramStances"
           },
+          "report": {
+            "items": {
+              "$ref": "#/components/schemas/SessionReportPart"
+            },
+            "title": "Report",
+            "type": "array"
+          },
           "session_date": {
             "title": "Session Date",
             "type": "string"
