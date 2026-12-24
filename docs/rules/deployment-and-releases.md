@@ -122,6 +122,11 @@ is compiled in at BUILD time, so flipping a flag would need a rebuild and a
 deploy, which is exactly what the flag is meant to avoid (the same trap as
 with the CARTO key, see below).
 
+**A new flag is off on prod until Tim releases it by name** (24.12.2026). A
+release alone does not switch anything on: big features go on together with
+their card, clips and mail ([`RECIPES.md`](../../RECIPES.md), "Cutting a
+release", steps 3 and 6).
+
 **A flag is not a permission check.** It says whether something is *ready*,
 not *who* may see it — that is what permissions are for, and the backend
 enforces them. **And a flag is a debt:** every entry names under
