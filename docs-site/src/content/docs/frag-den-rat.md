@@ -52,6 +52,19 @@ Modell eine Ratsperson (`finde_person`), einen Ort aus dem
 [Ortskatalog](/docs/adr/0009-zentraler-ortskatalog/) (`finde_ort`), eine
 bestimmte Sitzung (`finde_sitzungen`) und bekannte Themen
 (`finde_entitaeten`). Diese Erkennung hat Vorrang vor dem Modell.
+
+Eine Sitzung erkennt die Anwendung am Tag („am 14.12.2026“), an „die letzte“
+oder „die nächste Sitzung“, am Monat oder an der Woche („im Verkehrsausschuss
+im Dezember“) und an „die erste Sitzung des neuen Rats“
+(`council/session_periods.py`). Ihre Beschlüsse kommen dann vollständig in den
+Prompt. Ohne Protokoll kommt die ganze Tagesordnung, bei Ratssitzungen mit den
+vorläufigen Ergebnissen aus der Übertragung, dazu die Pressemitteilungen, die in
+den zwei Wochen danach über die Sitzung berichten (`qa.session_releases`): Auf
+der Tagesordnung steht nur der Vorschlag, und der Rat ändert ihn manchmal. Von
+den ähnlichsten Beschlüssen bleiben dann nur frühere Stationen der Vorlagen, die
+auf der Tagesordnung stehen. Nennt die Frage neben Gremium und Monat ein Thema,
+gilt sie als Themenfrage.
+
 Nennt die Frage einen Ort aus dem Katalog, beschränkt die Suche die
 Treffer auf diesen Ort. Vektor- und Volltextsuche holen dann die besten
 Treffer **im** Ort, nicht die besten der ganzen Stadt, die zufällig auch dort
@@ -478,7 +491,7 @@ mit Werkzeugen (`council/research_agent.py`):
 | `search_decisions` | Beschlüsse und Vorlagen zu einer gezielten Suchfrage |
 | `search_speeches` | Wortbeiträge samt der Beschlüsse, zu denen sie gehören; mit `speaker` die Beiträge einer Person |
 | `search_press`, `read_press` | Pressemitteilungen erst als Liste (Datum, Titel), dann die ausgewählten |
-| `read_session` | alle Beschlüsse einer Sitzung (Gremium und Datum) |
+| `read_session` | alle Beschlüsse einer Sitzung (Gremium und Datum); ohne Protokoll die ganze Tagesordnung, mit vorläufigen Ergebnissen aus der Ratsübertragung |
 | `follow_matter` | die übrigen Stationen eines Vorgangs aus der Akte |
 | `read_debate` | die Aussprache zu einem Beschluss |
 | `read_template` | die Stelle einer Vorlage, an der die Stichwörter stehen |

@@ -25,6 +25,7 @@ from council import ernte, item_documents
 from council.applicants import applicants_named
 from council import outcome_note
 from council import ris
+from council import session_periods
 from council import geld as _geld
 from council.geld import alltag as _alltag
 from council.kontaktdaten import maskieren
@@ -3107,10 +3108,17 @@ _SITZUNG_FUELLWOERTER = frozenset({
     "tagesordnung", "ergebnis", "ergebnisse", "abgestimmt", "beraten", "getagt",
     "oldenburg", "oldenburger", "rathaus", "dinge", "themen", "thema", "sachen",
     "punkte", "alles", "eigentlich", "genau", "ueberhaupt",
+    # Fragewörter am Satzanfang sind großgeschrieben und kamen als Substantiv durch.
+    "worum", "wofür", "worüber", "worueber",
+    # Klein geschriebene Fragen haben keine Substantive; dann liefert
+    # `extract_keywords` jedes längere Wort, auch das Verb.
+    "ging", "gings", "steht", "stand", "stehen", "passiert", "besprochen",
+    "behandelt", "diskutiert", "gelaufen",
 })
 
 
-def sitzungsfrage_ohne_thema(question: str, committee: str | None) -> bool:
+def sitzungsfrage_ohne_thema(question: str, committee: str | None,
+                             auch: frozenset[str] = frozenset()) -> bool:
     """Meint „Was hat der Rat zuletzt beschlossen?" die SITZUNG — oder mit
     „… zuletzt zum Radverkehr …" ein Thema?
 
@@ -3129,10 +3137,13 @@ def sitzungsfrage_ohne_thema(question: str, committee: str | None) -> bool:
     und das Datum entscheidet die Reihenfolge (``latest_intent``), nicht die
     Sitzungsgrenze. Die ausdrückliche Phrase „in der letzten Ratssitzung"
     bleibt davon unberührt: Wer sie sagt, meint die Sitzung, auch mit Thema.
+
+    ``auch``: weitere (gefaltete) Wörter, die der Aufrufer schon verstanden
+    hat — bei „im Dezember 2026" ist der Monat die Zeit und kein Gegenstand.
     """
     gremium = _falte(committee or "")
     for kw in extract_keywords(question or ""):
-        if kw in _SITZUNG_FUELLWOERTER:
+        if kw in _SITZUNG_FUELLWOERTER or _falte(kw) in auch:
             continue
         if "sitzung" in kw or kw.endswith(("ausschuss", "ausschusses", "ausschuesse")):
             continue
@@ -3241,6 +3252,77 @@ def _kommende_am(store, passt_tag) -> list[dict]:
     return [r for r in kommend if passt_tag(str(r.get("session_date") or "")[:10])]
 
 
+#: How long after a session the city still reports about it, and how many of
+#: those releases an answer gets to read.
+_RELEASE_DAYS = 14
+_RELEASES_MAX = 4
+
+
+#: Long words that name no subject: "Kommunales Toilettenkonzept" met the
+#: release on "kommunale Mandatsträger".
+_NO_SUBJECT = ("kommunal", "bebauungspla", "tagesordnung", "ehrenamtl", "stadtisch")
+
+
+def session_releases(store, day: str, agenda: list[dict]) -> list[dict]:
+    """What the city published about a session that has no minutes yet, newest
+    first — for a committee also about the council session after it.
+
+    The agenda carries the PROPOSAL. On 21.12.2026 the council lowered the new
+    parking fees from 80 to 75 cents; the release said so the next morning,
+    and the answer still gave 80. A release counts when its text names the day
+    of the session next to the council or a committee and its title carries one
+    longer word of the agenda. Checked on all 114 sessions of 2026: 27 links to
+    a session, all on the subject; item by item 31, one of them off (a grant
+    for a film archive met the study on crimes of 1945)."""
+    from datetime import date as _date, timedelta as _timedelta
+
+    from .store import CouncilStore
+    first = _date.fromisoformat(day)
+    last = first + _timedelta(days=_RELEASE_DAYS)
+    days = {day} | {str(r["session_date"])[:10] for r in store.sessions_between(day, last.isoformat())
+                    if r.get("committee") == "Rat"}
+    months = {n: name for name, n in _MONATE.items()}
+    names_day = re.compile(r"\b(?:" + "|".join(
+        f"{int(d[8:10])} {months[int(d[5:7])]}" for d in sorted(days)) + r")\b")
+    body = re.compile(r"\b\w*(?:rat|rates|ratssitzung|ausschuss|ausschusses)\b")
+
+    def about_session(text: str) -> bool:
+        return any(body.search(text, max(0, m.start() - 110), m.end() + 110)
+                   for m in names_day.finditer(text))
+
+    titles = " ".join(a.get("title") or "" for a in agenda
+                      if not CouncilStore._FORMALIE_RE.search(a.get("title") or ""))
+    stems = {s for s in subject_stems(" ".join(re.findall(r"\b[A-ZÄÖÜ][\wäöüß-]{3,}", titles)))
+             if len(s) >= 8 and not s.startswith(_NO_SUBJECT)}
+    return [p for p in store.presse_between(day, last.isoformat())
+            if not AGENDA_NOTICE.search(str(p.get("title") or ""))
+            and about_session(_falte(str(p.get("text") or "")))
+            and shared_stems(stems, str(p.get("title") or ""))][:_RELEASES_MAX]
+
+
+def _sitzungen_zwischen(store, von: str, bis: str, committee: str) -> list[dict]:
+    """Die Sitzungen eines Gremiums in einem Zeitraum, älteste zuerst — auch
+    die, die erst im Terminkalender stehen."""
+    rows = [r for r in store.sessions_between(von, bis) if _gremium_passt(committee, r.get("committee"))]
+    bekannt = {(r.get("committee"), str(r.get("session_date") or "")[:10]) for r in rows}
+    rows += [r for r in _kommende_am(store, lambda d: von <= d <= bis)
+             if _gremium_passt(committee, r.get("committee"))
+             and (r.get("committee"), str(r.get("session_date") or "")[:10]) not in bekannt]
+    return sorted(rows, key=lambda r: str(r.get("session_date") or ""))
+
+
+def _zeitraeume(question: str, frage_f: str, committee: str) -> list[tuple[str, str]]:
+    """Der Zeitraum einer Sitzungsfrage („im Dezember 2026", „letzte Woche").
+    Leer, sobald die Frage einen Gegenstand nennt: „Was hat der Rat im
+    September zum Radverkehr beschlossen?" sucht das Thema, nicht die Sitzung."""
+    if not sitzungsfrage_ohne_thema(question, committee, session_periods.TIME_WORDS):
+        return []
+    from datetime import date as _date
+    zeitform = ("past" if _SITZUNG_GEWESEN_RE.search(frage_f) or re.search(r"\b(ging|gab|hatte)\b", frage_f)
+                else "future" if _SITZUNG_KOMMEND_RE.search(frage_f) else "")
+    return session_periods.periods_in(question, _date.today(), zeitform)
+
+
 def _finde_sitzungen(store, question: str) -> list[dict]:
     from datetime import date as _date
     heute = _date.today().isoformat()
@@ -3271,6 +3353,16 @@ def _finde_sitzungen(store, question: str) -> list[dict]:
             tag = str(rows[0]["session_date"])[:10]
             rows = store.sessions_on(tag) or [
                 r for r in alle if str(r.get("session_date") or "")[:10] == tag]
+    elif seit := session_periods.first_session_since(question, _date.today()):
+        # „In der ersten Sitzung des neuen Rats", „in der konstituierenden
+        # Sitzung" — ohne Gremium ist das Plenum gemeint.
+        rows = _sitzungen_zwischen(store, seit, "9999-12-31", committee or "rat")[:1]
+    elif committee and (zeitraeume := _zeitraeume(question, frage_f, committee)):
+        # „Worum ging es im Verkehrsausschuss im Dezember 2026?"
+        for von, bis in zeitraeume:
+            rows = _sitzungen_zwischen(store, von, bis, committee)
+            if rows:
+                break
     elif committee and (
             _SITZUNG_ZURUECK_RE.search(frage_f)
             or (_SITZUNG_ZURUECK_KURZ_RE.search(frage_f)
@@ -3315,8 +3407,11 @@ def _finde_sitzungen(store, question: str) -> list[dict]:
             # um — als Antwortgrundlage ist das der schwächere Satz.
             s["agenda"] = [{"item_number": a.get("item_number"),
                             "title": a.get("title"),
+                            "template_number": a.get("template_number"),
                             "summary": a.get("social_text") or a.get("summary")}
                            for a in agenda]
+            if s["ksinr"] and not s["kuenftig"]:
+                s["releases"] = session_releases(store, str(s["session_date"])[:10], s["agenda"])
             # Vorläufige Ergebnisse aus der Ratsübertragung (`council_video_results`):
             # liegen oft schon Stunden nach einer Ratssitzung vor, Wochen vor
             # dem offiziellen Protokoll.
@@ -3350,9 +3445,21 @@ def _finde_sitzungen(store, question: str) -> list[dict]:
     return out
 
 
-#: Tagesordnungen großer Rats-Sitzungen haben >40 TOPs — mehr Zeilen braucht
-#: der Block nicht, um die Frage nach dem Anstehenden zu beantworten.
-_SITZUNG_AGENDA_MAX = 40
+#: Die längste Tagesordnung im Bestand (Rat 21.12.2026) hat 55 Punkte. Bis
+#: 12/2026 lag die Grenze bei 40, und der Rest fiel ohne ein Wort weg.
+_SITZUNG_AGENDA_MAX = 60
+
+
+def agenda_inhalt(agenda: list[dict], grenze: int = _SITZUNG_AGENDA_MAX) -> tuple[list[dict], str]:
+    """Die Punkte einer Tagesordnung für den Prompt, ohne Formalien
+    (Beschlussfähigkeit, Protokoll) — und der Satz darüber, was fehlt. Ohne
+    ihn hält das Modell eine gekürzte Liste für die ganze Sitzung."""
+    from .store import CouncilStore
+    inhalt = [a for a in agenda if not CouncilStore._FORMALIE_RE.search(a.get("title") or "")] or agenda
+    rest = len(inhalt) - grenze
+    hinweis = (f"… und {rest} weitere Punkte, die hier nicht stehen. Sage in der Antwort, dass "
+               "deine Aufzählung nicht vollständig ist.") if rest > 0 else ""
+    return inhalt[:grenze], hinweis
 _VIDEO_OUTCOME_DE = {
     "accepted": "angenommen", "rejected": "abgelehnt", "postponed": "vertagt",
     "noted": "zur Kenntnis genommen", "removed": "abgesetzt", "withdrawn": "zurückgezogen",
@@ -3371,6 +3478,10 @@ def video_outcome_text(v: dict) -> str:
         details.append(f"{v['no_votes']} Gegenstimmen")
     if v.get("abstentions") is not None:
         details.append(f"{v['abstentions']} Enthaltungen")
+    # „… dass wir den so geänderten Beschluss … beschlossen haben": Was der
+    # Punkt laut Vorlage vorschlug, gilt dann nicht mehr.
+    if _AMENDED.search(v.get("quote") or ""):
+        details.append("in GEÄNDERTER Fassung")
     return ", ".join(details)
 
 
@@ -3420,27 +3531,50 @@ def _sitzungen_block(sitzungen: list[dict] | None) -> str:
             kopf += (": Zu dieser Sitzung liegt noch kein ausgewertetes "
                      "Protokoll vor — die Stadt veröffentlicht Protokolle in "
                      "der Regel erst einige Wochen bis ein, zwei Monate nach "
-                     "dem Termin. Erkläre in der Antwort ausdrücklich, dass "
-                     "das der normale Ablauf und kein Fehler ist.")
+                     "dem Termin. Sage in EINEM Satz, dass das der normale "
+                     "Ablauf und kein Fehler ist.")
         zeilen.append(kopf)
         if vids:
             zeilen.append("  Vorläufige Ergebnisse aus der Ratsübertragung (noch kein Protokoll):")
             for v in vids[:_SITZUNG_AGENDA_MAX]:
                 zeilen.append(_video_ergebnis_zeile(v))
-        for a in (s.get("agenda") or [])[:_SITZUNG_AGENDA_MAX]:
+        punkte, hinweis_rest = agenda_inhalt(s.get("agenda") or [])
+        for a in punkte:
             row = f"  · TOP {a.get('item_number') or '?'}: {(a.get('title') or '')[:160]}"
             if a.get("summary"):
                 row += f" — {' '.join(a['summary'].split())[:200]}"
             zeilen.append(row)
+        if hinweis_rest:
+            zeilen.append(f"  · {hinweis_rest}")
+        for i, p in enumerate(s.get("releases") or []):
+            if not i:
+                zeilen.append("  Was die Stadt danach dazu mitgeteilt hat (gilt vor dem Vorschlag der Tagesordnung; "
+                              "im Satz als „laut Pressemitteilung vom …“ nennen):")
+            zeilen.append(f"  · {_datum_de(str(p['date'])[:10])}: „{p['title']}“ — "
+                          f"{' '.join(maskieren(p.get('text') or '').split())[:800]}")
     hinweis = (
         "Nenne die vorläufigen Video-Ergebnisse ausdrücklich als vorläufig laut "
         "Ratsübertragung (offizielles Protokoll steht noch aus) und erfinde NIE "
         "eine [id]. Beschlüsse ANDERER Sitzungen aus dem Kontext sind nicht die Antwort.\n"
         if hat_video else
-        "Liegen zur gefragten Sitzung noch keine Beschlüsse vor, sage das "
-        "ehrlich als Erstes — Beschlüsse ANDERER Sitzungen aus dem Kontext "
-        "sind dann NICHT die Antwort.\n"
+        "Fragt die Frage, was BESCHLOSSEN wurde, und liegen noch keine Beschlüsse vor, "
+        "sage als Erstes, dass die Ergebnisse noch nicht veröffentlicht sind — nie, das "
+        "Gremium habe nichts beschlossen: Das weißt du nicht. Fragt sie, worum es geht oder ging oder was ansteht, "
+        "beginne mit dem Inhalt; der Satz zum Protokoll steht dann am Ende. Beschlüsse "
+        "ANDERER Sitzungen aus dem Kontext sind NICHT die Antwort.\n"
     )
+    if any(s.get("agenda") for s in sitzungen):
+        # „Worum ging es im Verkehrsausschuss?" bekam am 24.12.2026 vier Zeilen
+        # über das fehlende Protokoll und dann „mögliche höhere Parkgebühren" —
+        # die 80 statt 70 Cent standen daneben im Kontext.
+        hinweis += (
+            "Aus der Tagesordnung: Nenne die wichtigen Punkte als Liste, jeden mit dem, was "
+            "vorgeschlagen ist, und seinen Zahlen (stehen hinter dem Strich) — nicht nur den "
+            "Titel. Gleichartiges und Formales fasst du in einem Satz zusammen, Vorlagennummern "
+            "zählst du nicht auf. Was nur auf der "
+            "Tagesordnung steht, ist vorgeschlagen oder beantragt, nie beschlossen. Wurde ein Punkt "
+            "in GEÄNDERTER Fassung angenommen, gelten die Zahlen des Vorschlags nicht mehr: Nimm sie "
+            "aus der Pressemitteilung, oder sage, dass die Änderung noch nicht vorliegt.\n")
     return ("\nZUR GEFRAGTEN SITZUNG (aus dem Sitzungskalender — Termin und "
             "Tagesordnung als „Laut Sitzungskalender …“ nennen, NIE mit [id]):\n"
             + "\n".join(zeilen) + "\n" + hinweis)
@@ -7307,7 +7441,10 @@ def geld_regeln(geld: dict | None, eng: bool = False, own: bool = False) -> str:
     if eng:
         return ("\n\nDie Haushaltszahl im Kontext bekommt IMMER ihr Jahr und ihre "
                 "Quelle mit („laut Jahresabschluss 2024“) — sonst behauptet der "
-                "eine Satz eine Aktualität, die die Daten nicht haben.")
+                "eine Satz eine Aktualität, die die Daten nicht haben. Nennt die Frage "
+                "kein Jahr, nimm die JÜNGSTE Zahl. Steht neben dem letzten Ist-Betrag "
+                "ein Plan für ein späteres Jahr, nenne beide, jeden mit seinem Jahr und "
+                "als „geplant“ oder „gezahlt“.")
     # Live gemessen am 02.09.2026: „Wie viel Geld hat die Stadt auf dem
     # Konto?“ bekam „Die Ratsunterlagen geben keine direkte Auskunft … Der
     # Liquiditätsstand betrug 136,1 Millionen Euro“ — die Zahl stand im

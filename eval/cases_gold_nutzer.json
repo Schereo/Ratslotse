@@ -3768,7 +3768,7 @@
   "wege": [
    "ask"
   ],
-  "note": "Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Vorlage 26/0971 mit Anlage 316916 (Parkgebührenverordnung), Verkehrsausschuss 14.12.2026 TOP 7, Rat 21.12.2026 TOP 12.1. Im Abzug steht die Vorlage nur auf der Tagesordnung, ein Ergebnis liegt noch nicht vor.",
+  "note": "Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Vorlage 26/0971 mit Anlage 316916 (Parkgebührenverordnung), Verkehrsausschuss 14.12.2026 TOP 7, Rat 21.12.2026 TOP 12.1. Im Abzug steht die Vorlage nur auf der Tagesordnung, ein Ergebnis liegt noch nicht vor. Am 24.12.2026 nachgezogen: Der Rat hat den Vorschlag am 21.12. geändert beschlossen (0,75/0,45 statt 0,80/0,50 Euro). Bis dahin wertete der Richter die richtige neue Antwort als falsch.",
   "stand": "2026-12-19 (lokaler Abzug von Prod)",
   "question": "Wird das Parken in der Innenstadt teurer?",
   "varianten": [
@@ -3778,9 +3778,9 @@
    {
     "id": "F1",
     "gewicht": 3,
-    "fakt": "Ja, die Verwaltung schlägt eine Erhöhung zum 1. Februar 2027 vor: in Zone I von 0,70 auf 0,80 Euro je angefangene Viertelstunde, in den Zonen II und III von 0,40 auf 0,50 Euro. Erfüllt nur, wenn die Antwort die geplante Erhöhung zum Februar 2027 mit mindestens einem der neuen Sätze nennt.",
-    "beleg": "Vorlage 26/0971, Anlage Parkgebührenverordnung (Dokument 316916)",
-    "zitat": "Ab dem 1. Februar 2027 0,80 Euro"
+    "fakt": "Ja, zum 1. Februar 2027: Der Rat hat am 21. Dezember 2026 beschlossen, die Gebühr in Zone I von 0,70 auf 0,75 Euro je angefangene Viertelstunde und in den Zonen II und III von 0,40 auf 0,45 Euro anzuheben (die Verwaltung hatte 0,80 und 0,50 Euro vorgeschlagen). Erfüllt nur, wenn die Antwort die Erhöhung zum Februar 2027 mit mindestens einem der beschlossenen Sätze nennt — oder einen der vorgeschlagenen Sätze, klar als Vorschlag gekennzeichnet.",
+    "beleg": "Pressemitteilung der Stadt vom 22.12.2026 (Rat 21.12.2026 TOP 12.1, Kompromissantrag der FDP); Vorschlag: Vorlage 26/0971, Anlage 316916",
+    "zitat": "von bislang 0,70 auf 0,75 Euro je angefangene Viertelstunde"
    },
    {
     "id": "F2",
@@ -3828,6 +3828,16 @@
     "session_date": "2026-12-21",
     "committee": "Rat",
     "titel_enthaelt": "Parkgebühren"
+   },
+   {
+    "id": "M3",
+    "fuer": [
+     "F1",
+     "F3"
+    ],
+    "art": "presse",
+    "date": "2026-12-22",
+    "titel_enthaelt": "Parkgebühren steigen"
    }
   ]
  },
@@ -3889,7 +3899,7 @@
   "wege": [
    "ask"
   ],
-  "note": "Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Pressemitteilung 3600 vom 23.11.2026 zum Verwaltungsentwurf; der Haushalt 2027 ist im Abzug noch nicht beschlossen.",
+  "note": "Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Pressemitteilung 3600 vom 23.11.2026 zum Verwaltungsentwurf; der Haushalt 2027 ist im Abzug noch nicht beschlossen. Am 24.12.2026 ergänzt: Der Vorbericht nennt 170,1 Millionen Euro (ordentliches und außerordentliches Ergebnis zusammen, 170.145.721 Euro), die Pressemitteilung rund 184 Millionen. Beide Zahlen sind amtlich.",
   "stand": "2026-12-19 (lokaler Abzug von Prod)",
   "question": "Wie schlimm steht es um den Haushalt der Stadt für 2027?",
   "varianten": [
@@ -3899,8 +3909,8 @@
    {
     "id": "F1",
     "gewicht": 3,
-    "fakt": "Der Haushaltsentwurf 2027 weist einen Fehlbetrag von rund 184 Millionen Euro aus. Erfüllt nur, wenn die Antwort rund 184 Millionen Euro nennt.",
-    "beleg": "Pressemitteilung der Stadt vom 23.11.2026",
+    "fakt": "Der Haushaltsentwurf 2027 weist einen Fehlbetrag von rund 184 Millionen Euro (Pressemitteilung vom 23.11.2026) beziehungsweise rund 170,1 Millionen Euro (Jahresergebnis laut Vorbericht zum Entwurf) aus. Erfüllt nur, wenn die Antwort eine der beiden Zahlen für 2027 nennt.",
+    "beleg": "Pressemitteilung der Stadt vom 23.11.2026; Vorbericht zum Entwurf 2027 (Vorlage 26/0835, Dokument 316689), Abschnitt 2.1",
     "zitat": "Für 2027 weist der Haushaltsentwurf einen Fehlbetrag von rund 184 Millionen Euro aus."
    },
    {
