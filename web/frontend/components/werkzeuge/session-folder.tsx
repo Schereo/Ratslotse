@@ -45,7 +45,7 @@ const PRINT = `
 @media print {
   .mappe { zoom: 0.76; max-width: none !important; }
   .mappe a { color: inherit !important; text-decoration: none !important; }
-  .mappe-kopf { break-after: avoid; }
+  .mappe-kopf { break-inside: avoid; break-after: avoid; }
   .mappe-blatt { border: 0 !important; box-shadow: none !important; border-radius: 0 !important; background: none !important; }
   .mappe-zeile, .mappe-uebersicht li { break-inside: avoid; }
 }`;
@@ -235,8 +235,8 @@ function ItemSheet({ item, ksinr, lines }: { item: Item & { facts: Facts }; ksin
           <Link href={punktHref(ksinr, item.item_number)} prefetch={false} className="hover:text-primary hover:underline">{item.short_title}</Link>
         </h2>
         {(f.applicant ?? f.office) && <p className="mt-1 text-meta text-muted-foreground">Von: {f.applicant ?? f.office}</p>}
+        {item.summary && <p className={cn(TEXT, "mt-2")}>{item.summary}{f.sections.length > 0 && <span className="print:hidden"><KiStern /></span>}</p>}
       </div>
-      {item.summary && <p className={cn(TEXT, "mt-2")}>{item.summary}{f.sections.length > 0 && <span className="print:hidden"><KiStern /></span>}</p>}
       {item.important_reason && <Row label="Warum wichtig" accent><p className={TEXT}>{item.important_reason}</p></Row>}
       {f.proposal && <Row label="Beschlussvorschlag"><p className={cn(TEXT, "whitespace-pre-line")}>{f.proposal}</p></Row>}
       {f.sections.slice(0, 1).map((s) => <Section key={s.key} s={s} />)}
@@ -391,7 +391,7 @@ function Documents({ f }: { f: Facts }) {
         <li key={d.list_no} className="flex items-baseline gap-2 text-sm leading-snug text-foreground">
           <span className="shrink-0 font-mono text-[11px] text-muted-foreground">[{d.list_no}]</span>
           <span className="min-w-0">
-            <a href={d.url} target="_blank" rel="noreferrer" className="inline-block py-0.5 hover:text-primary hover:underline">{ohneDatum(d.label)}</a>
+            <a href={d.url} target="_blank" rel="noreferrer" className="py-0.5 hover:text-primary hover:underline">{ohneDatum(d.label)}</a>
             {d.pages ? <span className="text-muted-foreground"> · {d.pages === 1 ? "1 Seite" : `${d.pages.toLocaleString("de-DE")} Seiten`}</span> : null}
           </span>
         </li>
