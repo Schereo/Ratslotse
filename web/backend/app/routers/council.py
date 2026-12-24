@@ -2201,6 +2201,12 @@ def session_detail(
     # Punkte, zu denen Mitschnitt und Aufzeichnung noch nichts sagen.
     session["video_results"] += live_agenda.als_videoergebnisse(
         store.live_agenda_changes(ksinr), session["video_results"])
+    if features.an("sitzungsbericht") and not session["has_protocol"]:
+        report = store.get_session_report(ksinr)
+        for item in session["agenda_items"]:
+            text = session_report.item_text(report, item["item_number"]) if item["is_public"] else None
+            if text:
+                item["report_text"] = text
     session["url"] = _ratsinfo_url(ksinr)
     # „Zuletzt geändert" (Tims Wunsch 18.08.): Die Push zur Änderungsmeldung
     # sagt nur noch den Satz — die Einzelheiten stehen hier, aus der Chronik.

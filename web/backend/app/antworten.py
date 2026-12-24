@@ -113,6 +113,10 @@ class AgendaItemRow(TypedDict):
     #: Der Kartentext aus ``agenda_item_social`` — kennt Vorlage UND Anlagen
     #: und ist deshalb der bessere der beiden Texte, wo es ihn gibt.
     social_text: str | None
+    #: What the evening report says about the item (``council/session_report.py``,
+    #: flag ``sitzungsbericht``) — only on ``/session/{ksinr}`` and only while the
+    #: session has no minutes. The two texts above know the template alone.
+    report_text: NotRequired[str]
     #: Abgeleitet (``council.dringlichkeit``), kein amtliches Feld. Es
     #: entscheidet hier und nicht im Frontend, damit Web und App denselben
     #: Punkt hervorheben.

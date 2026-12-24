@@ -71,6 +71,7 @@ const TEXT = {
   // Am KI-Stern statt als Zeile über der Tagesordnung (Tim, 12.11.2026).
   kiVorher: "Automatisch aus Vorlage und Antrag erstellt. Verbindlich sind die Unterlagen im Ratsinfo.",
   kiNachher: "Automatisch erstellt. Verbindlich ist das Protokoll.",
+  kiBericht: "Automatisch aus der Live-Übertragung der Sitzung geschrieben. Verbindlich ist das Protokoll.",
   kiWichtig: "Automatisch eingeschätzt: welche Punkte die meisten Menschen in Oldenburg betreffen.",
   anfragen: "Fragen der Mitglieder an die Verwaltung. Ein Beschluss kommt dabei nicht heraus.",
   einwohnerfragen: "Hier können Einwohner*innen dem Ausschuss Fragen stellen.",
@@ -356,8 +357,11 @@ function ImportantCard({ ctx, nr }: { ctx: Ctx; nr: string }) {
   const Icon = courseIcon(item.icon);
   const key = topKey(nr);
   const outcome = ctx.outcomeByItem[key] ?? null;
-  const grund = outcome ? null : item.important_reason ?? null;
-  const text = grund ?? firstSentence(ctx.decisionTextByItem[key] ?? (agenda ? kurzfassung(agenda) : null));
+  // Bis zum Protokoll sagt der Bericht des Abends, wie es ausging; Kurzfassung
+  // und Begründung kennen nur die Vorlage.
+  const bericht = outcome ? null : agenda?.report_text ?? null;
+  const grund = outcome || bericht ? null : item.important_reason ?? null;
+  const text = grund ?? firstSentence(bericht ?? ctx.decisionTextByItem[key] ?? (agenda ? kurzfassung(agenda) : null));
   const kopf = [nr, outcome ? OUTCOME_WORD[outcome] : item.type_label].filter(Boolean).join(" · ");
   return (
     <article className="group/karte relative flex w-[78%] max-w-[300px] flex-none snap-start flex-col rounded-xl border border-border bg-card p-4 shadow-sm transition-[border-color,box-shadow] duration-weg maus:hover:border-primary/45 maus:hover:shadow-md sm:w-auto sm:max-w-none">
@@ -377,7 +381,7 @@ function ImportantCard({ ctx, nr }: { ctx: Ctx; nr: string }) {
       </h3>
       {text && text !== item.short_title && (
         <p className="mt-1.5 text-hinweis text-muted-foreground">
-          {text}<KiStern className="ml-1" text={grund ? TEXT.kiWichtig : outcome ? TEXT.kiNachher : TEXT.kiVorher} />
+          {text}<KiStern className="ml-1" text={bericht ? TEXT.kiBericht : grund ? TEXT.kiWichtig : outcome ? TEXT.kiNachher : TEXT.kiVorher} />
         </p>
       )}
     </article>
@@ -574,10 +578,13 @@ function ItemCard({ ctx, nr, onVorschau, gewaehlt }: {
   const offen = item.important && nachher;
   const frame = item.type === "question_time" || item.type === "inquiries" || item.type === "announcement";
   const gremium = /^rat\b/i.test(ctx.data.committee.trim()) ? "dem Rat" : "dem Ausschuss";
-  const text = frame
+  // Neben „Angenommen“ stand der Vorschlag der Vorlage: 80 statt 70 Cent fürs
+  // Parken, beschlossen waren 75 (Rat 21.12.2026).
+  const bericht = outcome ? null : agenda.report_text ?? null;
+  const text = bericht ?? (frame
     ? (item.type === "question_time" ? TEXT.einwohnerfragen.replace("dem Ausschuss", gremium)
       : item.type === "inquiries" ? TEXT.anfragen : kurzfassung(agenda))
-    : (ctx.decisionTextByItem[key] ?? kurzfassung(agenda));
+    : (ctx.decisionTextByItem[key] ?? kurzfassung(agenda)));
   const frueher = priorStations(item.journey, ctx.ksinr, ctx.data.session_date);
   const anlagen = agenda.anlagen?.length ?? 0;
   const vorlageUrl = agenda.kvonr ? risVorlage(agenda.kvonr) : null;
@@ -674,11 +681,11 @@ function ItemCard({ ctx, nr, onVorschau, gewaehlt }: {
             <ErklaerBereich nurKlick className="mt-2">
               <p className={cn("text-foreground", offen ? "text-lese" : "text-[15px] leading-relaxed text-foreground")}>
                 {frame ? text : <Erklaert text={text} punkt={nr} />}
-                {!frame && <KiStern className="ml-1" text={nachher ? TEXT.kiNachher : TEXT.kiVorher} />}
+                {(bericht || !frame) && <KiStern className="ml-1" text={bericht ? TEXT.kiBericht : nachher ? TEXT.kiNachher : TEXT.kiVorher} />}
               </p>
             </ErklaerBereich>
           )}
-          {item.important && item.important_reason && !nachher && (
+          {item.important && item.important_reason && !nachher && !bericht && (
             <ErklaerBereich nurKlick className="mt-3">
               <p className="rounded-lg border-l-[3px] border-primary bg-primary/[0.07] px-3 py-2 text-hinweis text-foreground">
                 <strong className="font-semibold text-primary">Warum wichtig:</strong> <Erklaert text={item.important_reason} punkt={nr} />
@@ -860,7 +867,7 @@ function FormalActCard({ ctx, nrs, onVorschau }: { ctx: Ctx; nrs: string[]; onVo
                     Ankündigung („Der Ausschuss berät …"). */}
                 <span className="line-clamp-2 text-sm text-muted-foreground">
                   {[agenda?.template_number ? `Vorlage ${agenda.template_number}` : null, gemeinsam ? null : danach[i],
-                    ctx.decisionTextByItem[topKey(nr)] ?? (agenda ? kurzfassung(agenda) : null)].filter(Boolean).join(" · ")}
+                    ctx.decisionTextByItem[topKey(nr)] ?? agenda?.report_text ?? (agenda ? kurzfassung(agenda) : null)].filter(Boolean).join(" · ")}
                 </span>
               </span>
               {!alleGleich && ergebnisse[i] && <OutcomeDot outcome={ergebnisse[i]} />}

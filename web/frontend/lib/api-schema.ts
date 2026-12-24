@@ -12229,6 +12229,8 @@ export interface components {
             item_number: string;
             /** Kvonr */
             kvonr: number | null;
+            /** Report Text */
+            report_text?: string;
             /** Social Text */
             social_text: string | null;
             /** Summary */
@@ -12957,6 +12959,8 @@ export interface components {
                 item_number: string;
                 /** Kvonr */
                 kvonr: number | null;
+                /** Report Text */
+                report_text?: string;
                 /** Social Text */
                 social_text: string | null;
                 /** Summary */
@@ -42825,4 +42829,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 55797106fed681606eec75600ffdf45a2f38ef90c3f44b88431cdafc1cfc89c2
+// vertrag-sha256: 1d9e36f3d73acaa1d2e86ab8740db86fe027d46b3bf1f430be48608532315fe8

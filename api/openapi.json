@@ -8313,6 +8313,10 @@
               "null"
             ]
           },
+          "report_text": {
+            "title": "Report Text",
+            "type": "string"
+          },
           "social_text": {
             "title": "Social Text",
             "type": [
@@ -9908,6 +9912,10 @@
                   "integer",
                   "null"
                 ]
+              },
+              "report_text": {
+                "title": "Report Text",
+                "type": "string"
               },
               "social_text": {
                 "title": "Social Text",

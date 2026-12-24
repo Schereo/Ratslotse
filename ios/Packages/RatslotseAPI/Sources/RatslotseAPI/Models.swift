@@ -2006,6 +2006,9 @@ public struct AgendaItem: Codable, Sendable, Hashable, Identifiable {
     public let templateNumber: String?
     public let isPublic: Int
     public let summary: String?
+    /// What the report of the evening says about the item — only until the
+    /// minutes are there. `summary` knows the template alone.
+    public let reportText: String?
     public let attachments: [AgendaAttachment]
     /// Dringlichkeitsantrag — nachgereicht, nicht in der ursprünglichen
     /// Tagesordnung. Das Web markiert ihn an der Zeile; die App tat es nicht.
@@ -2016,6 +2019,7 @@ public struct AgendaItem: Codable, Sendable, Hashable, Identifiable {
         case itemNumber = "item_number"
         case templateNumber = "template_number"
         case isPublic = "is_public"
+        case reportText = "report_text"
         // Der Server nennt das Feld `anlagen`. Die App las bis 09/2026
         // `attachments` — ein Name, den es auf der Leitung nie gab, also
         // immer eine leere Liste und nie eine Fehlermeldung. Genau der Fall,
@@ -2033,6 +2037,7 @@ public struct AgendaItem: Codable, Sendable, Hashable, Identifiable {
         templateNumber = try values.decodeIfPresent(String.self, forKey: .templateNumber)
         isPublic = try values.decodeIfPresent(Int.self, forKey: .isPublic) ?? 1
         summary = try values.decodeIfPresent(String.self, forKey: .summary)
+        reportText = try values.decodeIfPresent(String.self, forKey: .reportText)
         attachments = try values.decodeIfPresent([AgendaAttachment].self, forKey: .attachments) ?? []
         isUrgent = try values.decodeIfPresent(Bool.self, forKey: .isUrgent) ?? false
     }

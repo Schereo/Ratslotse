@@ -359,11 +359,11 @@ struct AgendaItemRow: View {
 
     @ViewBuilder
     private var summary: some View {
-        if let text = row?.summary, !text.isEmpty {
+        if let text = row?.reportText ?? row?.summary, !text.isEmpty {
             Text(text)
                 .font(RatsFont.body(14))
                 .foregroundStyle(RatsColor.bodyText)
-                .lineLimit(leads ? 3 : nil)
+                .lineLimit(leads && row?.reportText == nil ? 3 : nil)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -608,7 +608,7 @@ struct ImportantItemCard: View {
                 .foregroundStyle(RatsColor.text)
                 .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
-            if let text = item?.importantReason ?? page.agendaItem(number)?.summary {
+            if let text = page.agendaItem(number)?.reportText ?? item?.importantReason ?? page.agendaItem(number)?.summary {
                 Text(text)
                     .font(RatsFont.body(14))
                     .foregroundStyle(RatsColor.secondary)
@@ -691,7 +691,7 @@ struct ImportantItemRow: View {
                 Text(item?.shortTitle ?? number)
                     .font(RatsFont.body(17, weight: .semibold))
                     .foregroundStyle(RatsColor.text)
-                if let text = item?.importantReason ?? page.agendaItem(number)?.summary {
+                if let text = page.agendaItem(number)?.reportText ?? item?.importantReason ?? page.agendaItem(number)?.summary {
                     Text(text)
                         .font(RatsFont.body(14.5))
                         .foregroundStyle(RatsColor.secondary)
