@@ -808,6 +808,43 @@ Die Datenbankdateien selbst werden vom Deploy **nicht** angefasst: `data/` steht
 in der `--exclude`-Liste des rsync, genau wie `.env` und `.venv/`. Ein Deploy
 kann den Datenbestand also nicht überschreiben.
 
+**Wiederherstellen, geprobt am 24.12.2026.** Aus dem Off-Site-Repository kamen
+die drei Datenbanken (4,2 GB) in einer Minute zurück; die Integritätsprüfung war
+in Ordnung, keine Tabelle fehlte, `env.backup` führte dieselben Variablen und
+`crontab.backup` denselben Inhalt wie der laufende Server, und die Anwendung
+bestand auf den zurückgeholten Dateien alle 52 Rauchproben. Der Weg, erst zur Probe in einen eigenen Ordner:
+
+```bash
+cd ~/app && umask 077
+export RESTIC_REPOSITORY=…            # BACKUP_RESTIC_REPO aus der .env
+export RESTIC_PASSWORD_FILE=…         # nach einem Serververlust: Passwort aus 1Password
+restic snapshots --compact            # liegt in ~/.local/bin; zeigt, welche Stände es gibt
+restic restore latest --target ~/restore-probe \
+  --include /home/<user>/app/data/backups/aktuell
+```
+
+Danach je Datei `PRAGMA quick_check` und die Zeilenzahlen gegen den laufenden
+Bestand halten, dann ein zweites Backend auf den Kopien starten:
+
+```bash
+D=~/restore-probe/home/<user>/app/data/backups/aktuell
+cd ~/app/web/backend
+RATSLOTSE_DB=$D/ratslotse.sqlite COUNCIL_DB=$D/council.sqlite CITIES_DB=$D/cities.sqlite \
+VECTOR_MMAP_DIR=~/restore-probe/mmap RESEND_API_KEY= APNS_KEY_P8= OPENROUTER_API_KEY= \
+  ~/app/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8097
+python ~/app/scripts/rauchprobe.py --basis http://127.0.0.1:8097
+```
+
+- **`VECTOR_MMAP_DIR` immer umlenken.** Der Ordner gehört dem laufenden Dienst;
+  beim Aufwärmen schriebe die Probe dort Vektoren des alten Stands hinein.
+- **Mail-, Push- und Modell-Schlüssel leeren**, sonst verschickt die Probe an
+  echte Konten oder kostet Geld.
+- **Für den Ernstfall** (dieser Teil ist nicht geprobt) kommen dieselben Dateien nach `data/`, dazu
+  `env.backup` als `.env` (Rechte `0600`) und `crontab.backup` per `crontab`.
+  Vorher die Dienste stoppen und die Reste `-wal` und `-shm` der alten
+  Datenbank entfernen: SQLite spielte sie sonst in die neue ein.
+- Den Ordner danach löschen. Er enthält echte Konten.
+
 **Was noch mitgesichert wird:** Nicht alles unter `data/` steht in einer
 Datenbank. `dateien_spiegeln()` legt Ordner per `rsync` in `data/backups/` und
 damit in den Off-Site-Spiegel, `einzeldateien_sichern()` dazu einzelne Dateien
