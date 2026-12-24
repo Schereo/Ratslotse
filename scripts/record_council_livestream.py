@@ -54,6 +54,7 @@ load_dotenv(ROOT / ".env")
 from council import livestream, livetracker, stream_stt, stt_retain, videos  # noqa: E402
 from council.scraper import CouncilScraper  # noqa: E402
 from council.store import CouncilStore  # noqa: E402
+from kern import maintenance  # noqa: E402
 
 # Für den gewählten Rat (``_roster``); importiert wird erst dort, damit ein
 # Fehler im Wahl-Code nie den Mitschnitt verhindert.
@@ -70,6 +71,8 @@ LEAD_MINUTES = 5
 #: gegen kaputte session_time; der 13-Uhr-UTC-Cron läuft in Oldenburg je nach
 #: Sommerzeit um 14 oder 15 Uhr und wartet z. B. bis zur 17-Uhr-Sitzung).
 MAX_WAIT_HOURS = 5
+#: A longer wait leaves the Python process (``_wait_outside_python``).
+HANDOVER_SECONDS = 60
 #: Jeder Lauf bekommt darunter ein eigenes temporäres Verzeichnis. Ein
 #: abgebrochener Vorgängerlauf darf seine ``chunk_*.mp3`` nie in einen Retry
 #: hineinreichen.
@@ -254,6 +257,34 @@ def _record(ksinr: int, tracker: livetracker.LiveTracker | None,
                          stop=tracker.session_over if tracker else None), "chunks"
 
 
+def _wait_outside_python(seconds: float) -> None:
+    """Hand the wait to ``sh``/``sleep`` and start over afterwards. Never returns.
+
+    The cron starts hours before the session. A waiting Python process counts
+    as a running cron for the deploy
+    (``verify_release_runtime.running_repo_python_processes``): on 21.12.2026
+    it blocked four prod deploys in a row until somebody ended it by hand, and
+    the council session in the evening started without a recording. A shell
+    does not count, and the restart loads the code that is live by then.
+    While recording, the job still blocks deploys, on purpose.
+
+    If a release holds the databases when the wait ends, the shell waits for
+    that as well: opening the store would fail, and the recording with it.
+    """
+    logging.shutdown()
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os.execv("/bin/sh", [
+        "sh", "-c", 'sleep "$1"; while [ -e "$2" ]; do sleep 5; done; shift 2; exec "$@"', "sh",
+        str(max(0, int(seconds))), str(_release_marker()),
+        sys.executable, str(Path(__file__).resolve()),
+    ])
+
+
+def _release_marker() -> Path:
+    return Path(COUNCIL_DB).resolve().parent / maintenance.MARKER_NAME
+
+
 def _report(store: CouncilStore, ksinr: int, transcript_path: Path) -> dict:
     """The evening report (``council/session_highlight.py``) and its
     notification to everybody who subscribed to the council — behind the
@@ -307,6 +338,9 @@ def _instagram(store: CouncilStore, ksinr: int) -> dict:
 
 def main() -> dict:
     """Gibt die Kennzahlen des Laufs für die Cron-Übersicht zurück."""
+    if _release_marker().exists():
+        log.info("Release läuft — Start, sobald die Datenbank wieder frei ist")
+        _wait_outside_python(0)
     store = CouncilStore(COUNCIL_DB)
     today = datetime.now(TZ).date().isoformat()
     candidates = [
@@ -336,9 +370,11 @@ def main() -> dict:
         log.warning("Sitzungsbeginn %s liegt > %d h voraus — abgebrochen",
                     start, MAX_WAIT_HOURS)
         return {**stats, "abgebrochen": "startzeit"}
-    if wait.total_seconds() > 0:
+    if wait.total_seconds() > HANDOVER_SECONDS:
         log.info("Warte %d min bis Aufnahmebeginn (Sitzung %s um %s)",
                  wait.total_seconds() // 60, s["ksinr"], s["session_time"])
+        _wait_outside_python(wait.total_seconds())
+    if wait.total_seconds() > 0:
         time.sleep(wait.total_seconds())
 
     stats["tagesordnung_neu"] = _refresh_agenda(store, s["ksinr"])
