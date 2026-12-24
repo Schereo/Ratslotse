@@ -1038,6 +1038,18 @@ Zeilenumbrüche mit Umschalt+Enter: Was keine eigene Zeile im Text hat, ginge
 auf dem Rückweg verloren.
 Dasselbe Feld trägt „Mein Mitschrieb“.
 
+**Notizen bleiben bei ihrem Punkt.** Eine Notiz hängt an `ksinr|Nummer`. Kommt
+am Sitzungstag ein Dringlichkeitsantrag dazu, rücken alle Nummern dahinter um
+eine weiter. Jede Zeile merkt sich deshalb Titel und Vorlagennummer ihres
+Punkts, und `council/item_place.py` hängt sie um, sobald ein Lauf die
+Tagesordnung neu gelesen hat (ebenso gemeinsame Notizen und die Treffer zu
+eigenen Themen). Der Geheimtext ist an die Nummer von damals gebunden, die
+steht in `sealed_key`; die Clients entschlüsseln damit und nicht mit
+`target_key`. Wer die Seite schon vorher offen hatte, schreibt trotzdem in die
+richtige Notiz: Beim Speichern geht der Titel mit, den die Seite zeigt. Ist der
+Punkt ganz weg und seine Nummer neu vergeben, steht die Notiz mit dem Zusatz
+„(entfallen)“ nur noch in „Meine Notizen“. Gelöscht wird dabei nie etwas.
+
 **Verweise auf Unterlagen.** Über die Büroklammer in der Leiste verweist eine
 Notiz auf eine Unterlage des Punkts oder auf eine Seite davon (Vorlage,
 Anlage, Protokoll — alles mit getfile-Kennung). Im Text steht ein Link aufs

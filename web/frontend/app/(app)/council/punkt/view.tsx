@@ -306,7 +306,7 @@ function PunktView({ p }: { p: Punkt }) {
             ))}
             {panel("documents", <>{mitReitern && <DruckTitel>Unterlagen</DruckTitel>}<Unterlagen p={p} titel={mitReitern ? null : "Unterlagen"} /></>)}
             {panel("note", (
-              <MeineNotiz targetKind="agenda_item" targetKey={`${p.ksinr}|${it.item_number}`} rows={14}
+              <MeineNotiz targetKind="agenda_item" targetKey={`${p.ksinr}|${it.item_number}`} title={it.title} rows={14}
               documents={noteDocuments(p.documents, istRis)} />
             ), "breit:sticky breit:top-[calc(env(safe-area-inset-top)+4.75rem)] desk:top-6")}
             {!current && (

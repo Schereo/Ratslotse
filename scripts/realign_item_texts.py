@@ -14,7 +14,7 @@ touches and dates the moved texts to it.
 
 Topic matches lie in the accounts database and had the same fault. The script
 gives those without one the title their number had back then; from there on
-``council/item_matches.py`` keeps them right.
+``council/item_place.py`` keeps them right.
 
     .venv/bin/python scripts/realign_item_texts.py [--db …] [--accounts …] [--write]
 """
@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from council.course import renumbered  # noqa: E402
-from council.item_matches import follow_items, identities  # noqa: E402
+from council.item_place import follow_items, identities  # noqa: E402
 from council.store import CouncilStore  # noqa: E402
 from council.watcher import _agenda_hash  # noqa: E402
 from kern.store import Store  # noqa: E402
@@ -126,17 +126,17 @@ def realign_matches(accounts: Store, store: CouncilStore, *, write: bool) -> dic
     if write:
         accounts.replace_match_rows(old, new)
         return {**count, **follow_items(accounts, store)}
-    return {**count, **follow_items(_Preview(new), store)}
+    return {**count, **follow_items(_Preview(new, accounts.item_note_rows()), store)}
 
 
 class _Preview:
     """What ``follow_items`` would do, without doing it."""
 
-    def __init__(self, rows: list[dict]):
-        self.agenda_match_rows = lambda: rows
-
-    def replace_match_rows(self, old: list[dict], new: list[dict]) -> None:
-        pass
+    def __init__(self, matches: list[dict], notes: list[dict]):
+        self.agenda_match_rows = lambda: matches
+        self.item_note_rows = lambda: notes
+        self.replace_match_rows = lambda old, new: None
+        self.move_item_notes = lambda rows: None
 
 
 def _by_session(rows) -> dict[int, list[dict]]:

@@ -3,6 +3,7 @@ import {
   aad, decryptNote, encodeRecovery, encryptNote, fromB64, parseRecovery, rewrap, setup, toB64,
   unlockWithPassphrase, unlockWithRecovery,
 } from "./notiz-krypto";
+import { noteAad } from "./notizen";
 
 const fill = (n: number, b: number) => new Uint8Array(n).fill(b);
 const hex = (s: string) => new Uint8Array(s.match(/../g)!.map((h) => parseInt(h, 16)));
@@ -89,6 +90,15 @@ describe("Notizen", () => {
     const dk = await unlockWithPassphrase({ ...VEKTOR, iterations: 600_000 }, PASS);
     const fremd = aad("agenda_item", "4654|Ö 9", "note");
     expect(await decryptNote(dk!, fremd, VEKTOR.iv, VEKTOR.ciphertext)).toBeNull();
+  });
+
+  it("der Server darf sie nur innerhalb ihrer Sitzung verschieben", async () => {
+    const dk = await unlockWithPassphrase({ ...VEKTOR, iterations: 600_000 }, PASS);
+    const lies = (target_key: string, target_kind: "agenda_item" | "decision" = "agenda_item") => decryptNote(dk!,
+      noteAad({ target_kind, target_key, sealed_key: "4654|Ö 11.1", kind: "note" }), VEKTOR.iv, VEKTOR.ciphertext);
+    expect(await lies("4654|Ö 12.1")).not.toBeNull();
+    expect(await lies("4715|Ö 11.1")).toBeNull();
+    expect(await lies("4654", "decision")).toBeNull();
   });
 });
 

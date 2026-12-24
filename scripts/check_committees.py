@@ -21,7 +21,7 @@ from council.scraper import CouncilScraper
 from council.agenda_diff import (anlagen_schluessel, diff_satz,
                                  diff_tagesordnung, hat_aenderungen,
                                  nur_nummern_versatz)
-from council import indexnow, item_matches, social_text
+from council import indexnow, item_place, social_text
 from council.committee_rules import RENAMED
 from council.committee_summary import summarize_agenda_items
 from council.ergebnisse import sitzung_href
@@ -481,7 +481,7 @@ def main() -> dict:
     stats: dict = {}
     zugestellt = notify.zustellen(ratslotse_store, stats=stats)
     try:
-        item_matches.follow_items(ratslotse_store, council_store)
+        item_place.follow_items(ratslotse_store, council_store)
     except Exception as exc:  # noqa: BLE001 — Zusatz, nie Blocker des Laufs
         print(f"  ⚠️ Themen-Treffer nicht nachgezogen: {exc!r}")
     ratslotse_store.close()

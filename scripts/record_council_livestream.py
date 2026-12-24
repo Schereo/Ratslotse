@@ -220,12 +220,12 @@ def _refresh_agenda(store: CouncilStore, ksinr: int) -> int:
 
 def _matches_follow(store: CouncilStore) -> None:
     """Topic matches move along with the items that were just read again."""
-    from council import item_matches
+    from council import item_place
     from kern.store import Store
 
     accounts = Store(RATSLOTSE_DB)
     try:
-        item_matches.follow_items(accounts, store)
+        item_place.follow_items(accounts, store)
     finally:
         accounts.close()
 

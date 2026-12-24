@@ -22,7 +22,7 @@ import type { NoteDoc } from "@/lib/notizen";
 const leer: NoteDoc = { text: "" };
 const istLeer = (d: NoteDoc) => !d.text.trim();
 
-interface Ziel { ksinr: number; itemNumber: string; label: string }
+interface Ziel { ksinr: number; itemNumber: string; title?: string; label: string }
 
 /** Mit `key` je Punkt: Der nächste Punkt beginnt wieder beim Lesen. */
 export function NotizBeimMitlesen({ o, documents, ...ziel }: Ziel & { o: Offen; documents?: NoteDocument[] }) {
@@ -33,7 +33,7 @@ export function NotizBeimMitlesen({ o, documents, ...ziel }: Ziel & { o: Offen; 
   if (!bearbeiten) return <Gelesen o={o} {...ziel} onBearbeiten={() => setBearbeiten(true)} />;
   return (
     <div ref={feld} tabIndex={-1} className="outline-none">
-      <MeineNotiz targetKind="agenda_item" targetKey={`${ziel.ksinr}|${ziel.itemNumber}`} documents={documents} />
+      <MeineNotiz targetKind="agenda_item" targetKey={`${ziel.ksinr}|${ziel.itemNumber}`} title={ziel.title} documents={documents} />
     </div>
   );
 }

@@ -793,7 +793,11 @@ class NoteTarget(TypedDict):
 class NoteEntry(TypedDict):
     """Eine Notiz, wie der Server sie kennt: Ziel, IV, Geheimtext, Version."""
     target_kind: Literal["agenda_item", "decision"]
+    #: Where the item stands today (``ksinr|number``).
     target_key: str
+    #: The key the text was encrypted for — goes into the additional data when
+    #: decrypting. Another one than ``target_key`` once the agenda was renumbered.
+    sealed_key: str
     kind: Literal["note", "transcript"]
     iv: str
     ciphertext: str
