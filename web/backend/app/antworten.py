@@ -10598,6 +10598,9 @@ class MayorElectionInfo(TypedDict):
     #: das Ergebnis des ersten Wahlgangs.
     is_runoff: bool
     presentation_url: str
+    #: "amtlich" | "vorlaeufig" — the electoral committee's finding, once every
+    #: district is in (``archive.result_status``). A trial run is never official.
+    result_status: str
 
 
 class MayorDistrictEntry(TypedDict):

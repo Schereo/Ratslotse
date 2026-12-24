@@ -29236,6 +29236,10 @@
             "title": "Presentation Url",
             "type": "string"
           },
+          "result_status": {
+            "title": "Result Status",
+            "type": "string"
+          },
           "short_title": {
             "title": "Short Title",
             "type": "string"
@@ -29256,7 +29260,8 @@
           "date",
           "polls_close",
           "is_runoff",
-          "presentation_url"
+          "presentation_url",
+          "result_status"
         ],
         "title": "MayorElectionInfo",
         "type": "object"

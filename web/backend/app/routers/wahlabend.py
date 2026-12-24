@@ -404,6 +404,17 @@ def _pfad_zu(w: elections.Election) -> str:
 
 # ------------------------------------------------------------------ OB-Wahl und Stichwahl
 
+def _mayor_election(w: elections.Election, *, official: bool) -> MayorElectionInfo:
+    """``official``: may this state be the committee's result at all? Not a
+    trial run, and not a count that is still open."""
+    return MayorElectionInfo(
+        slug=w.slug, title=w.title, short_title=w.short_title, date=w.date,
+        polls_close=w.polls_close.isoformat(), is_runoff=bool(w.first_round),
+        presentation_url=mayor.base_url(w) + votemanager.PRESENTATION_PATH,
+        result_status=archive.result_status(w) if official else "vorlaeufig",
+    )
+
+
 def _mayor_night(w: elections.Election, probe: str | None, counted: int | None) -> MayorNight:
     """Ein Stand einer Mehrheitswahl als Antwort.
 
@@ -424,11 +435,7 @@ def _mayor_night(w: elections.Election, probe: str | None, counted: int | None) 
         history=[], lead_changes=[], recent_districts=[],
         dataset="probe" if probe else "live",
         phase=stand.phase,
-        election=MayorElectionInfo(
-            slug=w.slug, title=w.title, short_title=w.short_title, date=w.date,
-            polls_close=w.polls_close.isoformat(), is_runoff=bool(w.first_round),
-            presentation_url=mayor.base_url(w) + votemanager.PRESENTATION_PATH,
-        ),
+        election=_mayor_election(w, official=not probe and stand.phase == "complete"),
         reports_expected=stand.reports_expected, reports_received=stand.reports_received,
         turnout_pct=stand.turnout_pct, valid_votes=stand.valid_votes,
         invalid_ballots=stand.invalid_ballots,
@@ -871,11 +878,7 @@ def stichwahl_bezirke(probe: str | None = Query(default=None, description="geset
     ) for d in stand.districts]
     return MayorDistrictList(
         dataset="probe" if probe else "live", phase=stand.phase,
-        election=MayorElectionInfo(
-            slug=w.slug, title=w.title, short_title=w.short_title, date=w.date,
-            polls_close=w.polls_close.isoformat(), is_runoff=bool(w.first_round),
-            presentation_url=mayor.base_url(w) + votemanager.PRESENTATION_PATH,
-        ),
+        election=_mayor_election(w, official=not probe and stand.phase == "complete"),
         total=len(zeilen), counted=sum(1 for z in zeilen if z["counted"]), districts=zeilen,
     )
 
