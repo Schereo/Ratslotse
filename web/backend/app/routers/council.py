@@ -7474,6 +7474,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     bildschirm["decision_when"] = ", ".join(
                         str(gegenstand[k]) for k in ("committee", "session_date") if gegenstand.get(k))
                     bildschirm["decision_outcome"] = gegenstand.get("outcome") or ""
+                    bildschirm["decision_amended"] = qa.amended_state(store, gegenstand)
                 elif not allowed_place_ids:
                     # Sitzungsseite: die ganze Tagesordnung sicher in den Pool,
                     # aber ohne Vorrang (qa.screen_session_ids sagt, warum).
@@ -8595,7 +8596,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                               feste_anlagen,
                                               [s for s, d in zip(own_sources, own_documents, strict=True)
                                                if d["is_template"]] + belege_anlagen[len(feste_anlagen):],
-                                              lookup_record) if nachschlagen_an else None))
+                                              lookup_record, own_documents=bool(own_documents),
+                                          ) if nachschlagen_an else None))
             try:
                 for delta in strom:
                     if isinstance(delta, qa_agent.Step):

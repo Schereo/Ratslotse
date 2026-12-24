@@ -7280,7 +7280,7 @@ def geld_belege(geld: dict | None, max_chars: int | None = None,
     return aus
 
 
-def geld_regeln(geld: dict | None, eng: bool = False) -> str:
+def geld_regeln(geld: dict | None, eng: bool = False, own: bool = False) -> str:
     """Antwort-Regeln für den Haushalts-Kontext — nur, wenn welcher da ist.
 
     Bewusst getrennt von ``EXTRA_REGELN["money"]``: Die Regel dort ist für
@@ -7292,6 +7292,17 @@ def geld_regeln(geld: dict | None, eng: bool = False) -> str:
     """
     if not geld_block(geld):
         return ""
+    # Asked about an agenda item, "the budget data ARE the answer" beat the
+    # item's own documents: next to the annual accounts with 40.8 million the
+    # answer took 337 million from the statistical yearbook (24.12.2026).
+    if own:
+        return (
+            "\n\nIM KONTEXT STEHEN AUCH HAUSHALTSDATEN DER STADT (eigene Abschnitte unten). Sie sind hier nur zweite "
+            "Wahl: Steht die Zahl in den Unterlagen dieses Punkts, nimm sie von dort und lass die Haushaltsdaten weg. "
+            "Nur wenn die Unterlagen sie nicht nennen, nimm eine Haushaltszahl, die genau das Gefragte misst: mit Jahr, "
+            "Quelle („laut Jahresabschluss 2024“) und dem Hinweis, dass sie nicht aus den Unterlagen des Punkts "
+            "stammt. Geplantes und Tatsächliches nicht vermischen, nichts selbst ausrechnen. Haushaltszahlen sind "
+            "keine Beschlüsse und bekommen nie eine [id].")
     # Punktfrage: Die Kürze-Regel gewinnt, es bleibt die Belegpflicht.
     if eng:
         return ("\n\nDie Haushaltszahl im Kontext bekommt IMMER ihr Jahr und ihre "
@@ -7717,6 +7728,38 @@ def _item_state(item: dict) -> str:
             + only_if_asked)
 
 
+_AMENDED = re.compile(
+    r"geändert\w* (?:Fassung|Beschluss)|so geändert|(?:inkl\.|inklusive|einschließlich|mit) (?:der|den) "
+    r"(?:\w+ ){0,2}Änderungen", re.I)
+
+
+def amended_state(store, decision: dict) -> str:
+    """Was the template changed before the council passed it? Then its figures
+    are the original proposal: "Was kostet das?" on the page of the amended
+    allowance statute answered with the costs of the draft (24.12.2026).
+
+    ``deviation`` does not tell (it reads "unchanged" there); the wording and
+    the accepted motions of the same item do."""
+    if decision.get("outcome") != "accepted" or not decision.get("item_number"):
+        return ""
+    changes = []
+    for v in store.get_subvotes(decision["ksinr"], decision["item_number"]):
+        if v.get("outcome") != "accepted" or not re.match(r"(?:Änderung|Ergänzung)s", v.get("title") or ""):
+            continue
+        # The wording, not the columns: ``abstentions`` is empty for most votes on motions.
+        vote = re.search(r"(?:einstimmig|mehrheitlich)[^.\n]*", v.get("raw_result") or "")
+        changes.append(defuse(f"„{str(v.get('title') or '')[:200]}“ "
+                              f"({vote.group(0)[:120].strip(' -') if vote else 'angenommen'})")[0])
+    if not changes and not _AMENDED.search(decision.get("official_text") or ""):
+        return ""
+    return ("STAND: Die Vorlage wurde nicht unverändert beschlossen. "
+            + (f"Angenommene Änderungen: {'; '.join(changes[:8])}. " if changes else "")
+            + "Es gilt der Beschlusstext mit diesen Änderungen. Beträge, Kosten und Fristen aus der Vorlage und ihren "
+            "Anlagen sind nur der ursprüngliche Vorschlag: Fragt jemand danach, nenne zuerst, was die Änderungen "
+            "daran festlegen, und die Zahl der Vorlage nur als „ursprünglich vorgesehen“. Eine Summe für die "
+            "beschlossene Fassung nennst du nur, wenn sie ausdrücklich dasteht; sonst sag, dass sie fehlt.\n")
+
+
 def gegenstand_regel(screen: dict | None) -> str:
     """Der Gegenstand der Seite, beim Namen genannt.
 
@@ -7777,6 +7820,7 @@ def gegenstand_regel(screen: dict | None) -> str:
             "Beschluss“ und „dabei“ meinen ihn, solange die Frage nichts "
             "anderes nennt; er steht im Kontext an erster Stelle. Andere "
             "Vorgänge darfst du nennen, aber nicht an seiner Stelle.\n"
+            + (screen.get("decision_amended") or "")
             # From the empty question page: the question was built from this
             # decision and its line shows the date (``topic_questions``).
             # Without this, "Grundsteuer: Was wurde zuletzt beschlossen?"
@@ -8062,7 +8106,7 @@ def _answer_messages(question: str, candidates: list[dict], typ: str = "topic",
                                                if gross else ""))
                             + (DUENN_REGEL if duenn else "")
                             + (ZUKUNFT_LEER_REGEL if zukunft_leer else "")
-                            + geld_regeln(geld, eng)
+                            + geld_regeln(geld, eng, own=bool(own))
                             # Zuletzt, damit die Zeit-Tatsachen direkt über der
                             # FRAGE stehen und nicht zwischen den Fachregeln
                             # verschwinden.
