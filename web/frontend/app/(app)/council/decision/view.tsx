@@ -1156,7 +1156,7 @@ function FragZumBeschluss({ d, hatVorlage }: { d: CouncilDecision; hatVorlage: b
       hinweis="Automatische Antwort aus dem Ratsarchiv. Kann unvollständig sein — Quellen prüfen."
       seite={{ route: "/council/decision", refs: { decision_id: d.id } }}
       vorschlaege={vorschlaege} platzhalter="Deine Frage zu diesem Beschluss …"
-      fallbackHref={(q) => `${fragenHref({ q })}&chip=1`} />
+      fallbackHref={(q) => `${fragenHref({ q })}&chip=1`} zurueck={decisionHref(d.id)} />
   );
 }
 

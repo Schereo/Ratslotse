@@ -14,6 +14,10 @@
  * Browsertest kaum herstellbar und hier eine Zeile.
  */
 
+import { FRAGE_MAX, FRAGE_ZAEHLER_AB, frageZaehler } from "./frage-limit";
+
+export { FRAGE_MAX, FRAGE_ZAEHLER_AB, frageZaehler };
+
 /** Die Kennungen, die eine Seite über ihre Query trägt. */
 export type Refs = {
   decision_id?: number;
@@ -816,25 +820,6 @@ export function belegName(beleg: { label: string; year?: number | null }): strin
   const jahr = beleg.year != null && !ohneUntertitel.includes(String(beleg.year))
     ? ` ${beleg.year}` : "";
   return kuerze(ohneUntertitel + jahr, BELEG_NAME_MAX);
-}
-
-/** So lang darf eine Frage an Lotti sein — `council.assistant.QUESTION_MAX`.
- *
- *  **Hier gespiegelt, weil der Server sonst still ablehnt.** Bis 03.10.2026
- *  kannte das Eingabefeld keine Grenze: Eine längere Frage kam als 422
- *  zurück, das Fenster schrieb „Dazu kann ich gerade nichts sagen.“, und die
- *  Frage war weg. Das Feld schneidet jetzt bei derselben Zahl ab, und der
- *  Zähler erscheint, bevor es so weit ist. */
-export const FRAGE_MAX = 300;
-
-/** Ab so vielen Zeichen zeigt das Feld den Zähler — vorher wäre er Rauschen. */
-export const FRAGE_ZAEHLER_AB = 240;
-
-/** „262/300“ nahe der Grenze, sonst `null`. Gezählt in Zeichen, nicht in
- *  UTF-16-Einheiten — wie Pydantic auf dem Server: Ein Emoji ist EIN Zeichen. */
-export function frageZaehler(frage: string): string | null {
-  const n = [...frage].length;
-  return n >= FRAGE_ZAEHLER_AB ? `${n}/${FRAGE_MAX}` : null;
 }
 
 /** Der Satz für eine abgelehnte Erklärung — nach Status, nie Pydantics

@@ -19,8 +19,10 @@ import { GespraecheEinwilligung } from "@/components/gespraeche-einwilligung";
 import { reportBadgeEvent } from "@/components/badges";
 import { apiUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { chipMerken } from "@/lib/chip-frage";
-import { limitArt } from "@/lib/frage-limit";
+import { FrageZaehler } from "@/components/frage-zaehler";
+import { chipEinloesen, chipMerken } from "@/lib/chip-frage";
+import { FRAGE_MAX, frageZaehler, limitArt } from "@/lib/frage-limit";
+import { mitRuecksprung } from "@/lib/public-routes";
 import { anlagenBuchstaben, zitatNummern } from "@/lib/qa-belege";
 import { ASK_SCHRITTE, type AskSchritt } from "@/lib/qa-schritte";
 import { decisionHref } from "@/lib/routes";
@@ -59,7 +61,8 @@ type Runde = {
   /** Je Tabelle der Antwort ihre Lesehilfen (report_table.analyse_answer). */
   tabellenHilfen?: unknown[] | null;
   schritt: AskSchritt | null;
-  fehler?: "netz" | "server" | "limit" | "tag";
+  /** `stopp`: halted by the reader before the first word — no failure. */
+  fehler?: "netz" | "server" | "limit" | "tag" | "stopp";
   fehlerText?: string;
   abgebrochen?: boolean;
   /** The server judged the question to be about something else than this page
@@ -88,14 +91,21 @@ function abgelegteRunden(runden: Runde[]): Runde[] {
  * weiterlesen" öffnet es dort mit allem, was nur die große Fläche kann
  * (Gründliche Recherche, Verlauf, Teilen).
  *
- * Ohne Konto bleiben Vorschläge und Feld Links auf die Fragen-Seite: Die
- * schickt zur Anmeldung und stellt die Frage danach (`fallbackHref`).
+ * Ohne Konto sind Vorschläge und Feld Links: über die Anmeldung zurück auf
+ * diese Seite, wo die Frage dann gestellt wird (`zurueck`) — oder auf die
+ * Fragen-Seite, die selbst zur Anmeldung schickt (`fallbackHref`).
  */
-export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, rollen = false, gross = false, tafel = false, fuss, kompakt = false, neben, ablage }: {
+export function FragDenRatChat({ seite, vorschlaege, fallbackHref, zurueck, platzhalter, rollen = false, gross = false, tafel = false, fuss, kompakt = false, neben, ablage }: {
   seite: ChatSeite;
   vorschlaege: ChatVorschlag[];
-  /** Ohne Konto: wohin eine Frage führt. */
+  /** The question page with this question: for guests without `zurueck`, and
+   *  for a question about something else than this page. */
   fallbackHref: (frage: string) => string;
+  /** The address of this page. A guest comes back here after signing in and
+   *  gets the answer here, where „das“ still means this page: the question
+   *  page knew nothing of the decision, and answered „Worum geht es dabei?“
+   *  with a housing directive from 2015 (24.12.2026). */
+  zurueck?: string;
   platzhalter: string;
   /** Das Gespräch bekommt eine feste Höchsthöhe und rollt in sich, statt die
    *  Seite mit jeder Antwort länger zu machen (Themenseite, Tim 19.12.2026). */
@@ -270,25 +280,48 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
     }
   };
 
+  // Back from signing in with the question asked as a guest (`zurueck`). It is
+  // asked at once only if it was tapped in this very tab (lib/chip-frage.ts);
+  // any other link just fills the field.
+  const fragenRef = useRef(fragen);
+  useEffect(() => { fragenRef.current = fragen; });
+  const angemeldet = Boolean(user);
+  useEffect(() => {
+    if (!angemeldet || !zurueck) return;
+    const uhr = window.setTimeout(() => {
+      const adresse = new URL(window.location.href);
+      const q = (adresse.searchParams.get("frage") ?? "").trim().slice(0, FRAGE_MAX);
+      if (!q) return;
+      adresse.searchParams.delete("frage");
+      window.history.replaceState(window.history.state, "", adresse);
+      formRef.current?.scrollIntoView({ block: "center" });
+      if (chipEinloesen(q)) void fragenRef.current(q, true);
+      else setFrage((da) => da || q);
+    }, 0);
+    return () => window.clearTimeout(uhr);
+  }, [angemeldet, zurueck]);
+
   const stopp = () => {
     abbruch.current?.abort();
     abbruch.current = null;
     setLaedt(false);
     patchLetzte((r) => ({ abgebrochen: Boolean(r.answer) || undefined, schritt: null,
-      ...(r.answer ? {} : { fehler: "netz" as const }) }));
+      ...(r.answer ? {} : { fehler: "stopp" as const }) }));
   };
 
-  // Ohne Konto: Links wie bisher — die Fragen-Seite führt durch die Anmeldung.
   if (!user) {
+    const gastHref = (q: string) => (zurueck
+      ? mitRuecksprung("/login", `${zurueck}${zurueck.includes("?") ? "&" : "?"}frage=${encodeURIComponent(q)}`)
+      : fallbackHref(q));
     return (
       <>
-        {!gross && !tafel && <Vorschlaege fragen={vorschlaege} href={fallbackHref} />}
+        {!gross && !tafel && <Vorschlaege fragen={vorschlaege} href={gastHref} />}
         <form className={gross ? GROSS_FELD : tafel ? TAFEL_FELD : "flex gap-2 px-4 pb-4"} onSubmit={(e) => {
           e.preventDefault();
           const q = frage.trim();
           if (q.length < 4) return;
           chipMerken(q);
-          window.location.assign(fallbackHref(q));
+          window.location.assign(gastHref(q));
         }}>
           <Feld wert={frage} setzen={setFrage} platzhalter={platzhalter} gross={gross} tafel={tafel} />
           <Senden gross={gross} />
@@ -296,7 +329,7 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
         {tafel && (
           <TafelFragen>
             {vorschlaege.map(vorschlag).map((v) => (
-              <Link key={v.frage} href={fallbackHref(v.frage)} prefetch={false} onClick={() => chipMerken(v.frage)}
+              <Link key={v.frage} href={gastHref(v.frage)} prefetch={false} onClick={() => chipMerken(v.frage)}
                 className={TAFEL_FRAGE}>{v.label} <TafelPfeil /></Link>
             ))}
           </TafelFragen>
@@ -304,7 +337,7 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
         {gross && (
           <Pillen fuss={fuss}>
             {vorschlaege.map(vorschlag).map((v) => (
-              <Link key={v.frage} href={fallbackHref(v.frage)} prefetch={false} onClick={() => chipMerken(v.frage)}
+              <Link key={v.frage} href={gastHref(v.frage)} prefetch={false} onClick={() => chipMerken(v.frage)}
                 title={v.frage} className={PILLE}>{v.label}</Link>
             ))}
           </Pillen>
@@ -545,6 +578,7 @@ function RundeAnsicht({ r, gross, stern, nochmal, woanders }: {
           {r.fehler && (
             <div className="mt-1 text-sm text-muted-foreground">
               <p>{r.fehler === "limit" ? "Gerade kamen viele Fragen — bitte einen Moment warten."
+                : r.fehler === "stopp" ? "Gestoppt."
                 : r.fehler === "tag" ? (r.fehlerText || "Für heute sind keine Fragen mehr frei.")
                 : r.fehlerText || "Das hat gerade nicht geklappt."}</p>
               {r.fehler !== "tag" && (
@@ -629,7 +663,7 @@ export function FragTafel({ id, zu, hinweis, className, ...chat }: {
   /** Behind the AI star of the headline. */
   hinweis: string;
   className?: string;
-} & Pick<Parameters<typeof FragDenRatChat>[0], "seite" | "vorschlaege" | "fallbackHref" | "platzhalter" | "ablage">) {
+} & Pick<Parameters<typeof FragDenRatChat>[0], "seite" | "vorschlaege" | "fallbackHref" | "zurueck" | "platzhalter" | "ablage">) {
   return (
     <section aria-labelledby={id} className={cn("hh-seitenbuehne min-w-0 overflow-clip rounded-[20px]", className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 px-4 pb-3 pt-3.5 breit:block breit:pt-4">
@@ -679,9 +713,11 @@ function Feld({ wert, setzen, platzhalter, gross = false, tafel = false, classNa
     <>
       <label className="sr-only" htmlFor="seiten-frage">{platzhalter}</label>
       <input id="seiten-frage" value={wert} onChange={(e) => setzen(e.target.value)} placeholder={platzhalter}
+        maxLength={FRAGE_MAX} aria-describedby={frageZaehler(wert) ? "seiten-frage-zaehler" : undefined}
         className={gross || tafel
           ? cn("h-full min-w-0 flex-1 text-ellipsis bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:outline-none", gross && "ab-tablet:text-lg")
           : cn("min-h-11 min-w-0 flex-1 rounded-xl border border-input bg-background px-3 text-sm", className)} />
+      <FrageZaehler id="seiten-frage-zaehler" frage={wert} className="self-center" />
     </>
   );
 }

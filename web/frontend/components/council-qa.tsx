@@ -35,10 +35,11 @@ import type { QaOrtPin } from "@/components/qa-orte-karte";
 // das Bild scrollt dabei auf ihre Unterkante.
 const QaOrteKarte = dynamic(() => import("@/components/qa-orte-karte"),
   { ssr: false, loading: () => <div className="h-44" aria-hidden /> });
-import { limitArt } from "@/lib/frage-limit";
+import { FRAGE_MAX, frageZaehler, limitArt } from "@/lib/frage-limit";
 import { tabellenAlsSaetze } from "@/lib/antwort-tabelle";
 import { QaSource } from "@/lib/types";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { FrageZaehler } from "@/components/frage-zaehler";
 import { chipEinloesen } from "@/lib/chip-frage";
 import { api, apiUrl } from "@/lib/api";
 import { sendAndForget } from "@/lib/send-and-forget";
@@ -2314,6 +2315,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
                 className="h-11 rounded-2xl border-0 bg-transparent px-3.5 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
                 placeholder={rechercheModus ? "Gründlich recherchieren …"
                   : turns.length > 0 ? "Anschlussfrage stellen …" : "Deine Frage …"}
+                maxLength={FRAGE_MAX} aria-describedby={frageZaehler(q) ? "qa-zaehler" : undefined}
                 value={q} onChange={(e) => setQ(e.target.value)} />
               <div className="flex items-center gap-2 px-2 pb-2">
                 <RechercheToggle aktiv={rechercheModus} frei={deepFrei} onToggle={toggleRecherche} />
@@ -2323,6 +2325,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
                   </span>
                 )}
                 <span className="flex-1" />
+                <FrageZaehler id="qa-zaehler" frage={q} />
                 {loading ? (
                   <Button type="button" variant="secondary" className="h-10 rounded-xl" onClick={stopAsking} aria-label="Antwort abbrechen">
                     <Square className="fill-current" /> Stopp

@@ -31,3 +31,8 @@ export function useWeit(): boolean {
 export function useTelefonBreite(): boolean {
   return useMedia("(max-width: 639.98px)");
 }
+
+/** A window with little height — a phone held sideways. */
+export function useFlachesFenster(): boolean {
+  return useMedia("(max-height: 500px)");
+}

@@ -41,7 +41,7 @@ import {
   kachelFarbe, nachDemEnde, seitenVerhaeltnis, ZWISCHENBILD_SEKUNDEN, type Highlight,
 } from "@/lib/neuigkeiten";
 import { cn } from "@/lib/utils";
-import { useTelefonBreite } from "@/lib/use-ultra";
+import { useFlachesFenster, useTelefonBreite } from "@/lib/use-ultra";
 
 /** Läuft die Person mit abgeschalteter Bewegung? Dann steht das Standbild
  *  statt des Clips, und am Ende schaltet nichts weiter. */
@@ -83,6 +83,12 @@ export function NeuigkeitenSpieler({ offen, folge, start, nebenbei, onGesehen, o
   // leert — Radix fragt erst NACH dem Ausblenden, wohin der Fokus soll.
   const ziel = useRef<HTMLElement | null>(null);
   useEffect(() => { if (rueckkehr) ziel.current = rueckkehr; }, [rueckkehr]);
+  // The keys hang on the dialog itself: focus leaves the content whenever a
+  // focused button goes away (the play button once the clip runs, the board
+  // between two clips), and Radix then parks it on the dialog. On an element
+  // inside it, the arrow keys and the space bar were dead from there on.
+  const flaeche = useRef<HTMLDivElement>(null);
+  const tasten = useRef<((e: React.KeyboardEvent) => void) | null>(null);
   return (
     <DialogPrimitive.Root open={offen} onOpenChange={(o) => { if (!o) onSchliessen(); }}>
       <DialogPrimitive.Portal>
@@ -93,6 +99,12 @@ export function NeuigkeitenSpieler({ offen, folge, start, nebenbei, onGesehen, o
           className="fixed inset-0 z-[var(--level-dialog)] bg-[hsl(213_50%_7%)] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-buehne data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-abgang"
         />
         <DialogPrimitive.Content
+          ref={flaeche}
+          onKeyDown={(e) => tasten.current?.(e)}
+          // Not on the first button, which is „Schließen“: the space bar
+          // belongs to a focused button and would close the player instead of
+          // pausing the clip.
+          onOpenAutoFocus={(e) => { e.preventDefault(); flaeche.current?.focus({ preventScroll: true }); }}
           onCloseAutoFocus={(e) => {
             const el = ziel.current;
             if (!el?.isConnected) return;
@@ -105,7 +117,7 @@ export function NeuigkeitenSpieler({ offen, folge, start, nebenbei, onGesehen, o
             <Inhalt
               key={`${start}-${nebenbei}-${folge.length}`}
               folge={folge} start={start} nebenbei={nebenbei}
-              onGesehen={onGesehen} onSchliessen={onSchliessen}
+              onGesehen={onGesehen} onSchliessen={onSchliessen} tastenRef={tasten}
             />
           )}
         </DialogPrimitive.Content>
@@ -114,7 +126,9 @@ export function NeuigkeitenSpieler({ offen, folge, start, nebenbei, onGesehen, o
   );
 }
 
-function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen }: Omit<Props, "offen" | "rueckkehr">) {
+function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen, tastenRef }: Omit<Props, "offen" | "rueckkehr"> & {
+  tastenRef: React.RefObject<((e: React.KeyboardEvent) => void) | null>;
+}) {
   const ruhig = useRuhigeBewegung();
   const [i, setI] = useState(() => Math.max(0, Math.min(start, folge.length - 1)));
   const [spielt, setSpielt] = useState(false);
@@ -132,9 +146,13 @@ function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen }: Omit<Props,
   // (07.10.2026). Hochkant füllt er die Breite, und der Fuß wird schmal —
   // Titel und Text sagt der Clip selbst (Intro, Untertitel je Schritt).
   const telefon = useTelefonBreite();
-  const media = telefon && h.media_narrow ? h.media_narrow : h.media;
+  // Held sideways, a phone has no height to give away: the wide clip, and the
+  // same narrow foot as upright. With title and text below it the clip was
+  // 118 px high on 390 px, less than a third of the window.
+  const flach = useFlachesFenster();
+  const media = telefon && !flach && h.media_narrow ? h.media_narrow : h.media;
   const ratio = seitenVerhaeltnis(media?.aspect);
-  const hochkant = ratio < 1;
+  const hochkant = ratio < 1 || flach;
   const kurzerKnopf = hochkant && h.action.length > 16;
 
   // Aufgeschlagen = angesehen (s. lib/neuigkeiten.ts).
@@ -206,6 +224,10 @@ function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen }: Omit<Props,
       umschalten();
     }
   };
+  useEffect(() => {
+    tastenRef.current = tasten;
+    return () => { tastenRef.current = null; };
+  });
 
   // Finger: Tipp links/rechts blättert, Mitte hält an; nach unten wischen
   // schließt, seitwärts wischen blättert. Die Maus klickt nur an und aus —
@@ -250,7 +272,7 @@ function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen }: Omit<Props,
   const letzte = i >= n - 1;
 
   return (
-    <div onKeyDown={tasten} className="flex h-full flex-col px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-8 breit:px-14">
+    <div className="flex h-full flex-col px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-8 breit:px-14">
       {/* Kopf: Balken je Clip, darunter „2 von 3 · Mein Viertel" und ×. */}
       <div className="mx-auto w-full max-w-[1480px]">
         <div aria-hidden className="flex gap-1.5">
@@ -321,7 +343,7 @@ function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen }: Omit<Props,
             <>
               {zwischen && i < n - 1 && (
                 <Zwischenbild
-                  gesehen={h} naechstes={folge[i + 1]} farbe={farbe} schmal={hochkant || telefon}
+                  gesehen={h} naechstes={folge[i + 1]} farbe={farbe} schmal={hochkant || telefon} flach={flach}
                   onWeiter={() => zeige(i + 1)} onNochmal={umschalten} onAusprobieren={onSchliessen}
                 />
               )}
@@ -361,14 +383,14 @@ function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen }: Omit<Props,
         {/* Schmal steht der Weg zum Feature allein in der ersten Zeile, Zurück
             und Weiter teilen sich die zweite: Drei Knöpfe nebeneinander
             brachen „Mein Viertel ausprobieren" auf 375 px in zwei Zeilen. */}
-        <div className={cn("flex items-center justify-center gap-2.5 sm:mt-4 sm:flex-nowrap sm:gap-3.5", hochkant ? "flex-nowrap" : "mt-3 flex-wrap")}>
+        <div className={cn("flex items-center justify-center gap-2.5 sm:mt-4 sm:flex-nowrap sm:gap-3.5", hochkant ? "flex-nowrap sm:mt-0" : "mt-3 flex-wrap")}>
           {!nebenbei && (
             <button
               type="button"
               onClick={zurueck}
               disabled={i === 0}
               aria-label={hochkant ? "Zurück" : undefined}
-              className={cn(KNOPF_LEISE, hochkant ? "w-12 px-0" : "order-2 flex-1 sm:order-none sm:flex-none")}
+              className={cn(KNOPF_LEISE, hochkant ? "w-12 px-0 sm:px-0" : "order-2 flex-1 sm:order-none sm:flex-none")}
             >
               <ChevronLeft aria-hidden className="h-5 w-5" />
               {!hochkant && "Zurück"}
@@ -392,7 +414,7 @@ function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen }: Omit<Props,
             type="button"
             onClick={weiter}
             aria-label={hochkant && !letzte ? "Weiter" : undefined}
-            className={cn(KNOPF_LEISE, hochkant ? (letzte ? "px-4" : "w-12 px-0") : "order-3 flex-1 sm:order-none sm:flex-none")}
+            className={cn(KNOPF_LEISE, hochkant ? (letzte ? "px-4" : "w-12 px-0 sm:px-0") : "order-3 flex-1 sm:order-none sm:flex-none")}
           >
             {(!hochkant || letzte) && (letzte ? "Fertig" : "Weiter")}
             {!letzte && <ChevronRight aria-hidden className="h-5 w-5" />}
@@ -413,8 +435,10 @@ function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen }: Omit<Props,
  *  unter dem Zeiger wechseln. Bewusst nicht die ganze Tafel: Die Maus ruht
  *  am Schreibtisch oft dort, wo man auf „Abspielen" geklickt hat, und der
  *  Balken stünde dann für immer still. */
-function Zwischenbild({ gesehen, naechstes, farbe, schmal, onWeiter, onNochmal, onAusprobieren }: {
+function Zwischenbild({ gesehen, naechstes, farbe, schmal, flach, onWeiter, onNochmal, onAusprobieren }: {
   gesehen: Highlight; naechstes: Highlight; farbe: string; schmal: boolean;
+  /** Little height: the two ways on side by side, without the title above. */
+  flach: boolean;
   onWeiter: () => void; onNochmal: () => void; onAusprobieren: () => void;
 }) {
   const [halt, setHalt] = useState(false);
@@ -437,16 +461,16 @@ function Zwischenbild({ gesehen, naechstes, farbe, schmal, onWeiter, onNochmal, 
       // helle Seite, und darauf trügen die weißen Knöpfe nicht.
       style={{ backgroundColor: "hsl(213 50% 7% / 0.86)" }}
     >
-      <div className="max-w-md">
+      <div className={cn("max-w-md", flach && "sr-only")}>
         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-white/70">Das war</p>
         <p className="mt-1 font-display text-[19px] font-bold leading-snug text-white sm:text-[22px]">{gesehen.title}</p>
       </div>
-      <div className={cn("flex w-full max-w-md flex-col items-stretch gap-2.5", !schmal && "sm:max-w-lg")}>
+      <div className={cn("w-full max-w-md items-stretch gap-2.5", flach ? "grid grid-cols-2" : "flex flex-col", !schmal && "sm:max-w-lg")}>
         <Link
           href={gesehen.url}
           onClick={onAusprobieren}
           {...anhalten}
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-[16px] font-bold text-white transition-[filter] duration-tipp maus:hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[28px] px-5 text-[16px] font-bold leading-tight text-white transition-[filter] duration-tipp maus:hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
           style={{ backgroundColor: farbe }}
         >
           {gesehen.action}
@@ -457,7 +481,7 @@ function Zwischenbild({ gesehen, naechstes, farbe, schmal, onWeiter, onNochmal, 
           type="button"
           onClick={onWeiter}
           aria-label={`Als Nächstes: ${naechstes.title}`}
-          className="relative inline-flex min-h-14 items-center justify-center gap-2 overflow-hidden rounded-[28px] bg-white/[0.14] px-6 py-2 text-white transition-colors duration-tipp maus:hover:bg-white/[0.22] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          className="relative inline-flex min-h-14 items-center justify-center gap-2 overflow-hidden rounded-[28px] bg-white/[0.14] px-5 py-2 text-white transition-colors duration-tipp maus:hover:bg-white/[0.22] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
           {/* Der Balken: läuft einmal durch und löst dann den Wechsel aus. */}
           <span
@@ -481,7 +505,7 @@ function Zwischenbild({ gesehen, naechstes, farbe, schmal, onWeiter, onNochmal, 
           type="button"
           onClick={onNochmal}
           {...anhalten}
-          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-[14px] font-medium text-white/80 transition-colors duration-tipp maus:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          className={cn("inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-[14px] font-medium text-white/80 transition-colors duration-tipp maus:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white", flach && "col-span-2")}
         >
           <RotateCcw aria-hidden className="h-4 w-4" /> Nochmal ansehen
         </button>

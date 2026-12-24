@@ -61,6 +61,7 @@ import {
   highlightSchluessel, kachelFarbe, mitKacheln, zaehleGesehen,
   type Highlight, type NewsState, type Release,
 } from "@/lib/neuigkeiten";
+import { useTelefonBreite } from "@/lib/use-ultra";
 import { cn } from "@/lib/utils";
 
 const NEWS_QUERY_KEY = ["news"] as const;
@@ -101,8 +102,10 @@ function Kachel({
   h, nummer, gesehen, schmal, onOeffnen,
 }: { h: Highlight; nummer: number; gesehen: boolean; schmal: boolean; onOeffnen: (von: HTMLElement) => void }) {
   const farbe = kachelFarbe(h.color);
-  const dauer = formatDauer(h.media?.duration);
-  const gesprochen = dauerGesprochen(h.media?.duration);
+  // The length of the clip the player will show here (`media_narrow` on a phone).
+  const clip = useTelefonBreite() && h.media_narrow ? h.media_narrow : h.media;
+  const dauer = formatDauer(clip?.duration);
+  const gesprochen = dauerGesprochen(clip?.duration);
   return (
     <button
       type="button"
