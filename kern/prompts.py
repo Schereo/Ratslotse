@@ -3444,6 +3444,8 @@ Für jeden Hauptpunkt zusätzlich das Feldpaar seo_title und seo_description:
             "- Haushaltssatzung, Grundsatzentscheidung über viele Millionen ≈ 95\n\n"
             "ZU JEDEM PUNKT SCHREIBST DU EINEN GRUND — klar und alltagstauglich für Erwachsene:\n"
             "- höchstens zwei kurze Sätze, zusammen unter 160 Zeichen\n"
+            "- nur über die Sache, nie über den vorgelegten Text: kein „der Auszug nennt …“, "
+            "kein „… ist nicht angegeben“. Lieber ein Satz als ein zweiter ohne Inhalt.\n"
             "- Alltagswörter. KEIN Verwaltungsdeutsch — verboten sind Wörter wie "
             "Bindungswirkung, Präzedenzwirkung, Verpflichtungsermächtigung, "
             "strategische Weichenstellung, Beschlusswirkung, Konversionsfläche\n"

@@ -31,6 +31,7 @@ from council.store_outlook import without_known_stops
 from council.topics import POLICY_FIELDS
 from council.goals import GOALS
 from council.example_questions import TOP_QUESTIONS
+from council.impact import reader_reason
 from council import gesellschaft_abschluss, holding_quarterly
 from council import shareholding_handbook
 from council.parties import faction_label, order_key
@@ -3423,8 +3424,8 @@ def decision_detail(
     if d.get("impact") is not None:
         bd["impact"] = int(d["impact"])
         bd["score"] = round((bd["base_score"] + bd["impact"]) / 2)
-        if d.get("impact_reason"):
-            bd["impact_reason"] = d["impact_reason"]
+        if reason := reader_reason(d.get("impact_reason")):
+            bd["impact_reason"] = reason
     if d.get("kind") == "decision" and d.get("item_number"):
         out["sub_votes"] = store.get_subvotes(d["ksinr"], d["item_number"])
         # „Aus der Vorlage" (Plan Vorlagen § 6.3): das Dossier des Punkts, wie es
