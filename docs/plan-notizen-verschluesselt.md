@@ -157,7 +157,9 @@ Entschieden, wo der Plan offen war:
   rücken die Nummern weiter, und die Notiz muss mit. Der Server liefert dafür
   neben `target_key` (wo der Punkt heute steht) auch `sealed_key` (wofür
   verschlüsselt wurde). Lesen und Text ändern kann er weiterhin nicht; wo eine
-  Notiz steht, ist seine Auskunft, wie die Tagesordnung selbst.
+  Notiz innerhalb ihrer Sitzung steht, ist seine Auskunft, wie die
+  Tagesordnung selbst. An eine andere Sitzung oder einen Beschluss gehängt,
+  bleibt sie unlesbar (`noteAad` in `lib/notizen.ts`).
 - **„Auf diesem Gerät merken“ ist ein Häkchen, aus als Vorgabe** (Frage 3):
   der Schlüssel liegt dann nicht exportierbar in IndexedDB. Ohne Häkchen
   hält ihn nur der Speicher des Tabs; Abmelden räumt beides.

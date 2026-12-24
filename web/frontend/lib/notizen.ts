@@ -149,12 +149,19 @@ const pfad = (kind: TargetKind, key: string, art: NoteArt) =>
 
 export interface Loaded<T> { doc: T | null; version: number; updatedAt: string; lesbar: boolean }
 
+/** What a note is bound to when decrypting. `sealed_key` is the server's word
+ *  and counts only within the same session: an item may move in its agenda, a
+ *  note never to another session or decision — then it stays unreadable.
+ *  Where the page knows what it asked for, it passes that, not the answer's. */
+export const noteAad = (n: Pick<NoteEntry, "target_kind" | "target_key" | "sealed_key" | "kind">) =>
+  k.aad(n.target_kind, n.sealed_key.split("|")[0] === n.target_key.split("|")[0] ? n.sealed_key : n.target_key, n.kind);
+
 /** Eine Notiz (`note`) oder ein Mitschrieb (`transcript`) zu einem Ziel. */
 export async function loadDoc<T>(dk: CryptoKey, kind: TargetKind, key: string, art: NoteArt): Promise<Loaded<T> | null> {
   const r = await api.get<ApiAntwort<"/notes">>(`/notes?target_kind=${kind}&target_key=${encodeURIComponent(key)}`);
   const n = r.notes.find((x) => x.kind === art);
   if (!n) return null;
-  const doc = await k.decryptNote<T>(dk, k.aad(kind, n.sealed_key, art), n.iv, n.ciphertext);
+  const doc = await k.decryptNote<T>(dk, noteAad({ target_kind: kind, target_key: key, sealed_key: n.sealed_key, kind: art }), n.iv, n.ciphertext);
   return { doc, version: n.version, updatedAt: n.updated_at, lesbar: doc != null };
 }
 
@@ -197,7 +204,7 @@ async function konfliktAus<T>(e: unknown, dk: CryptoKey, keyVersion: number, kin
   if (!current) return { ok: false, conflict: null };
   // Under another key: not to be read here, and so nothing to choose between.
   if (current.key_version !== keyVersion) return { ok: false, conflict: null, neuerSchluessel: true };
-  const alt = await k.decryptNote<T>(dk, k.aad(kind, current.sealed_key, art), current.iv, current.ciphertext);
+  const alt = await k.decryptNote<T>(dk, noteAad({ target_kind: kind, target_key: key, sealed_key: current.sealed_key, kind: art }), current.iv, current.ciphertext);
   return { ok: false, conflict: { doc: alt, version: current.version, updatedAt: current.updated_at, lesbar: alt != null } };
 }
 
@@ -219,7 +226,7 @@ export async function sessionTranscripts(dk: CryptoKey, ksinr: number): Promise<
   const out: Record<string, TranscriptDoc> = {};
   for (const n of r.notes) {
     if (n.kind !== "transcript" || !n.target_key.startsWith(`${ksinr}|`)) continue;
-    const doc = await k.decryptNote<TranscriptDoc>(dk, k.aad(n.target_kind, n.sealed_key, n.kind), n.iv, n.ciphertext);
+    const doc = await k.decryptNote<TranscriptDoc>(dk, noteAad(n), n.iv, n.ciphertext);
     if (doc) out[n.target_key.slice(String(ksinr).length + 1)] = doc;
   }
   return out;

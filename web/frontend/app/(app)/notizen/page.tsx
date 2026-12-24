@@ -23,7 +23,7 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useFeature } from "@/lib/features";
 import { parseNote, type NoteNode } from "@/lib/note-markdown";
-import type { NoteDoc, NoteEntry } from "@/lib/notizen";
+import { noteAad, type NoteDoc, type NoteEntry } from "@/lib/notizen";
 import * as k from "@/lib/notiz-krypto";
 import { decisionHref, punktHref, sessionHref } from "@/lib/routes";
 import { formatDate } from "@/lib/utils";
@@ -100,7 +100,7 @@ export default function NotizenSeite() {
     if (!offen || notes.length === 0) return;
     let weg = false;
     void Promise.all(notes.map(async (n) => {
-      const doc = await k.decryptNote<NoteDoc>(offen.dk, k.aad(n.target_kind, n.sealed_key, n.kind), n.iv, n.ciphertext);
+      const doc = await k.decryptNote<NoteDoc>(offen.dk, noteAad(n), n.iv, n.ciphertext);
       return [`${n.target_kind}|${n.target_key}|${n.kind}`, doc ? klartext(doc.text ?? "") : ""] as const;
     })).then((paare) => { if (!weg) setVorschau(Object.fromEntries(paare)); });
     return () => { weg = true; };
