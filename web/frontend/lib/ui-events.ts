@@ -22,6 +22,8 @@ export type UiEvent = "palette_desktop" | "palette_mobile"
   | "mail_ask_shown" | "mail_ask_yes" | "mail_ask_no"
   | "search_question_shown" | "search_question_taken"
   | "agenda_changes_shown" | "agenda_change_jump" | "agenda_change_attachment"
+  // Reported by the iOS app only.
+  | "app_session_shown" | "app_session_item"
   | "item_path_shown" | "item_path_opened"
   | "topic_upcoming_shown" | "topic_upcoming_opened"
   | "topic_question_shown" | "topic_question_taken"
