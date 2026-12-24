@@ -205,7 +205,7 @@ struct FollowAlongView: View {
             }
             .padding(.horizontal, 20)
             if !compact {
-                CourseStrip(page: page, active: step.items.first ?? step.key, own: own) { number in
+                CourseStrip(page: page, active: step.items.first ?? step.key, own: model.notesKey == nil ? [:] : own) { number in
                     if let target = plan.index(of: number) { go(to: target, plan, place) }
                 }
             }
@@ -546,9 +546,11 @@ struct FollowAlongView: View {
 
     /// The outcomes from the own transcripts, once the notes are open.
     private func loadOwn() async {
-        guard model.feature("mitschrieb"), let key = model.notesKey else { return }
+        // Locked again (`AppModel.notesAutoLock`): what was read with the key goes with it.
+        guard model.feature("mitschrieb"), let key = model.notesKey else { return own = [:] }
         guard let list: NoteList = try? await model.api.get(
-            "/api/notes", query: [URLQueryItem(name: "target_kind", value: "agenda_item")]) else { return }
+            "/api/notes", query: [URLQueryItem(name: "target_kind", value: "agenda_item")]),
+            model.notesKey == key else { return }
         let prefix = "\(ksinr)|"
         for note in list.notes where note.kind == NoteDraft.transcript && note.targetKey.hasPrefix(prefix) {
             let aad = NotesCrypto.aad(targetKind: note.targetKind, targetKey: note.targetKey, kind: note.kind)
