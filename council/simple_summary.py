@@ -42,6 +42,20 @@ _NOTHING_DECIDED = re.compile(
     r"|keine Beschlüsse|kein(?:en)? Beschluss", re.IGNORECASE)
 
 
+#: The council as the one who acted, at the start of the text.
+_COUNCIL_ACTS = re.compile(
+    r"(?:Der|Oldenburgs) (?:Oldenburger )?(?:Stadtrat|Rat)(?: der Stadt Oldenburg)? "
+    r"(?:hat|will|beschl|genehmig|stimm|lehn|befürwort|bewillig)")
+
+
+def credits_wrong_body(committee: str | None, text: str) -> bool:
+    """Is a committee's vote told as the council's? Until 12/2026 the prompt
+    spoke of decisions „des Oldenburger Stadtrats“, and 650 of the 15,994
+    texts began that way although a committee had voted — some 80 of them
+    called a development plan binding that the council had yet to adopt."""
+    return bool(committee) and committee != "Rat" and bool(_COUNCIL_ACTS.match(text))
+
+
 def _from_wording(decision: dict) -> bool:
     return len((decision.get("official_text") or "").strip()) >= MIN_WORDING_CHARS
 
@@ -58,7 +72,8 @@ def _prompt(decision: dict) -> tuple[str, str] | None:
     }
     if _from_wording(decision):
         system = prompts.get("simple_summary_system")
-        user = prompts.render("simple_summary_user", **head, outcome_note=f"{note}\n\n" if note else "",
+        result = note or _ADOPTED.get(decision.get("outcome") or "", "")
+        user = prompts.render("simple_summary_user", **head, outcome_note=f"{result}\n\n" if result else "",
                               official_text=wording[:MAX_BESCHLUSS_CHARS])
     else:
         template = vorlagen.excerpt(decision.get("template_text") or "", None)
@@ -108,7 +123,7 @@ def _from_template(decision: dict, system: str, user: str) -> str | None:
         if data.get("einfach") == "":
             return ""
         if not text or len(text) > MAX_TEMPLATE_SUMMARY_CHARS or not outcome_note.states_outcome(
-                decision.get("outcome"), text):
+                decision.get("outcome"), text) or credits_wrong_body(decision.get("committee"), text):
             continue
         check = _ask(TEMPLATE_MODEL, prompts.get("simple_summary_check_system"), [
             {"role": "user", "content": f"{user}\n\nKURZFASSUNG, die du prüfst:\n{text}"}], **extra)
@@ -157,6 +172,6 @@ def generate_one(decision: dict) -> str | None:
     # Plausibilitäts-Leitplanken: leere oder ausufernde Antworten verwerfen.
     if not text or len(text) > 700:
         return None
-    if not outcome_note.states_outcome(outcome, text):
+    if not outcome_note.states_outcome(outcome, text) or credits_wrong_body(decision.get("committee"), text):
         return None
     return text
