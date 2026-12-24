@@ -50,6 +50,10 @@
 // wird (gemessen 07.10.2026: Untertitel ~11 px). Statt des Zeigers zeigt der
 // Schnitt dort nur die Tipp-Welle; `click` tippt, ohne hinzufahren.
 //                   (nur im Remotion-Schnitt, `release_clips.py web --remotion`)
+// `datum: '2027-01-04T10:00:00+01:00'` stellt die Uhr des Browsers vor: Eine
+// Ausgabe zum Jahresanfang wird im Dezember aufgenommen und trüge sonst
+// Schnee, Kugeln und Lottis Weihnachtsmütze (4.0.0). Der Server behält sein
+// Datum; was davon abhängt, muss das Drehbuch selbst bedenken und sagen.
 // `target` ist ein Selektor oder ein Locator.
 import { chromium } from 'playwright';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
@@ -122,6 +126,16 @@ const ctx = await browser.newContext({
 // ist sichtbar („Link kopiert.“). Mit ihr öffnet Chrome das Blatt des
 // Betriebssystems, das in der Aufnahme nicht vorkommt: Der Klick sähe aus wie nichts.
 await ctx.addInitScript(() => { try { delete Navigator.prototype.share; } catch { /* egal */ } });
+if (storyboard.datum) {
+  await ctx.addInitScript((ziel) => {
+    const Echt = Date;
+    const vor = new Echt(ziel).getTime() - Echt.now();
+    window.Date = class extends Echt {
+      constructor(...a) { if (a.length) super(...a); else super(Echt.now() + vor); }
+      static now() { return Echt.now() + vor; }
+    };
+  }, storyboard.datum);
+}
 const page = await ctx.newPage();
 const groesse = await page.evaluate(() => [innerWidth, innerHeight, devicePixelRatio]);
 if (groesse[0] !== viewport.width || groesse[1] !== viewport.height || groesse[2] !== PIXELDICHTE) {

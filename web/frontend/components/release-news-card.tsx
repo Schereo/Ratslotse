@@ -82,24 +82,24 @@ export function kickerText(versionen: string[]): string {
   return `Neu seit deinem letzten Besuch · ${versionen.map(kurzVersion).join(" und ")}`;
 }
 
-/** Der Abdunkler über dem Titelbild: die Textfarbe des hellen Themes,
- *  hsl(212 55% 11%), halb deckend — darauf die Farbe der Kachel. Ab gut der
- *  Hälfte der Höhe deckt die Farbe zu 95 %, ab drei Vierteln ganz; dort steht
- *  die Schrift, und ihr Kontrast hängt nicht am Bild darunter (gemessen mit
- *  einem Browserfenster als Bild: Bei 70 % lief Text aus dem Clip durch den
- *  Titel). */
+/** Der Übergang vom Titelbild in die Farbe der Kachel. Er hängt am Textblock,
+ *  nicht an der Höhe der Kachel: Die Schrift steht immer auf der vollen Farbe,
+ *  auch wenn der Titel drei Zeilen braucht. */
 function verlauf(farbe: string): string {
-  return `linear-gradient(180deg, hsl(212 55% 11% / 0) 20%, hsl(212 55% 11% / 0.5) 40%, ${farbe}f2 58%, ${farbe} 74%)`;
+  return `linear-gradient(180deg, ${farbe}00, ${farbe}b3 55%, ${farbe})`;
 }
 
 /** Eine Video-Kachel: Titelbild, Farbe, Titel, eine Zeile, Länge, Abspielen.
  *
  *  Die ganze Kachel ist EIN Knopf — er öffnet den Spieler. Der Name sagt,
  *  was passiert und wie lange es dauert, statt die Bausteine einzeln
- *  vorzulesen. */
+ *  vorzulesen.
+ *
+ *  Knopf und Text teilen sich die Höhe, statt übereinander zu liegen: Bei vier
+ *  Kacheln nebeneinander (4.0.0) deckte der Knopf sonst den Titel zu. */
 function Kachel({
-  h, nummer, gesehen, onOeffnen,
-}: { h: Highlight; nummer: number; gesehen: boolean; onOeffnen: (von: HTMLElement) => void }) {
+  h, nummer, gesehen, schmal, onOeffnen,
+}: { h: Highlight; nummer: number; gesehen: boolean; schmal: boolean; onOeffnen: (von: HTMLElement) => void }) {
   const farbe = kachelFarbe(h.color);
   const dauer = formatDauer(h.media?.duration);
   const gesprochen = dauerGesprochen(h.media?.duration);
@@ -109,10 +109,11 @@ function Kachel({
       onClick={(e) => onOeffnen(e.currentTarget)}
       aria-label={`Video ansehen: ${h.title}${gesprochen ? `, ${gesprochen}` : ""}${gesehen ? " (schon angesehen)" : ""}`}
       className={cn(
-        "group relative block aspect-[4/5] w-full overflow-hidden rounded-[18px] bg-[hsl(212_55%_11%)] text-left",
+        "group relative flex aspect-[4/5] h-full w-full flex-col overflow-clip rounded-[18px] bg-[hsl(212_55%_11%)] text-left",
         "shadow-[0_18px_36px_-24px_rgba(2,32,64,0.6)] outline-none",
         "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
-        "@3xl:aspect-[20/19]",
+        // Vier nebeneinander bleiben hochkant, sonst fehlt über dem Text der Platz.
+        !schmal && "@3xl:aspect-[20/19]",
         // Unter der Maus hebt sich die Kachel und der Knopf wächst — nur
         // `transform`, nur mit Bewegung (DESIGNSPRACHE §7), nur mit Zeiger.
         "transition-[transform,box-shadow] duration-fluss ease-out-strong",
@@ -129,8 +130,6 @@ function Kachel({
           className="absolute inset-0 h-full w-full object-cover object-top"
         />
       )}
-      <span aria-hidden className="absolute inset-0" style={{ background: verlauf(farbe) }} />
-
       {/* Oben links die Nummer — oder der Haken, wenn sie schon dran war. */}
       <span
         aria-hidden
@@ -148,14 +147,20 @@ function Kachel({
         </span>
       )}
 
+      {/* Der Platz über dem Text; der Knopf steht in jeder Kachel gleich hoch. */}
+      <span aria-hidden className="min-h-[6.5rem] flex-1" />
       <span
         aria-hidden
-        className="absolute left-1/2 top-[40%] grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/[0.94] shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] transition-transform duration-fluss ease-out-strong motion-safe:maus:group-hover:scale-[1.06]"
+        className={cn(
+          "absolute left-1/2 top-[34%] z-10 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/[0.94] shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] transition-transform duration-fluss ease-out-strong motion-safe:maus:group-hover:scale-[1.06]",
+          schmal && "@3xl:h-14 @3xl:w-14",
+        )}
       >
         <Play className="ml-1 h-7 w-7" style={{ color: farbe, fill: farbe }} />
       </span>
 
-      <span className="absolute inset-x-0 bottom-0 block p-4 @3xl:p-5">
+      <span className={cn("relative block p-4", !schmal && "@3xl:p-5")} style={{ background: farbe }}>
+        <span aria-hidden className={cn("absolute inset-x-0 bottom-full -mb-px h-28", schmal && "@3xl:h-20")} style={{ background: verlauf(farbe) }} />
         <span className="block font-display text-[22px] font-extrabold leading-[1.1] text-white">
           {h.title}
         </span>
@@ -231,7 +236,7 @@ function Kacheln({
       >
         {kacheln.map((h, i) => (
           <li key={highlightSchluessel(h)} className="w-[78%] max-w-[300px] shrink-0 snap-start @3xl:w-auto @3xl:max-w-none">
-            <Kachel h={h} nummer={i + 1} gesehen={gesehen.has(highlightSchluessel(h))} onOeffnen={(von) => onOeffnen(i, von)} />
+            <Kachel h={h} nummer={i + 1} gesehen={gesehen.has(highlightSchluessel(h))} schmal={kacheln.length > 3} onOeffnen={(von) => onOeffnen(i, von)} />
           </li>
         ))}
       </ul>

@@ -154,9 +154,10 @@ Clips selbst wechselt ein Titelbild mit dem Theme nicht die Farbe.
 
 Ein vierter Wert kommt zuerst hierher: `tests/test_releases.py` hält Registry,
 Web (`lib/neuigkeiten.ts`) und App (`ReleaseNewsCard.swift`) gegen diese
-Tabelle. Über dem Titelbild liegt die helle Textfarbe hsl(212 55% 11%) halb
-deckend, ab 58 % der Höhe die Kachelfarbe zu 95 %, ab 74 % ganz — dort steht
-die Schrift, und ihr Kontrast hängt nicht am Bild darunter.
+Tabelle. Der Text steht immer auf der vollen Kachelfarbe, darüber läuft sie ins
+Titelbild aus — so hängt der Kontrast nicht am Bild darunter. Knopf und Text
+teilen sich die Höhe der Kachel; bei vier Kacheln nebeneinander bleibt sie
+hochkant, sonst deckt der Knopf den Titel zu.
 
 ## 3. Typografie
 
