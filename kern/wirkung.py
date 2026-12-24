@@ -163,6 +163,18 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ),
     ),
     Messung(
+        key="app-mitlesen",
+        titel="Mitlesen und Mitschrieb in der App",
+        frage=("Sitzen Leute mit der App in einer Sitzung und schreiben darin mit?"),
+        ziel=("Mindestens fünf Konten öffnen das Mitlesen, und mindestens zwei davon schreiben "
+              "zu einem Punkt etwas mit. Die Zahl ist klein, weil es um die geht, die im Saal "
+              "sitzen. Vorher: in der App nicht möglich."),
+        pruefen_am="2027-03-31",
+        trichter=(
+            Trichter("Vom Mitlesen zum Mitschrieb", ("app_follow_shown", "app_transcript_saved")),
+        ),
+    ),
+    Messung(
         key="frag-am-punkt",
         titel="„Frag den Rat“ am Tagesordnungspunkt",
         frage=("Fragt jemand dort, wo die Unterlagen liegen — und antwortet Ratslotse "

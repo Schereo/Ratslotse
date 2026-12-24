@@ -124,7 +124,7 @@ struct NotesOverviewView: View {
             VStack(spacing: 0) {
                 ForEach(Array(notes.enumerated()), id: \.offset) { index, note in
                     if index > 0 { Rectangle().fill(RatsColor.separator).frame(height: 1).padding(.leading, 50) }
-                    Button { open(kind: note.targetKind, key: note.targetKey) } label: {
+                    Button { open(note) } label: {
                         row(glyph: glyph(note.targetKind), title: note.target?.title ?? fallback(note.targetKind),
                             meta: meta(note.target, kind: note.targetKind, updatedAt: note.updatedAt,
                                        transcript: note.kind == "transcript")) {
@@ -308,6 +308,16 @@ struct NotesOverviewView: View {
 
     // MARK: Steps
 
+    /// A transcript stands where it was written: in „Mitlesen", at its item.
+    private func open(_ note: NoteEntry) {
+        if note.kind == NoteDraft.transcript, model.feature("mitlesen"), model.feature("mitschrieb"),
+           case let .agendaItem(ksinr, item)? = PendingSharedNote.route(kind: note.targetKind, key: note.targetKey) {
+            model.navigation.append(.followAlong(ksinr: ksinr, item: item))
+        } else {
+            open(kind: note.targetKind, key: note.targetKey)
+        }
+    }
+
     private func open(kind: String, key: String) {
         guard let route = PendingSharedNote.route(kind: kind, key: key) else { return }
         model.navigation.append(route)
@@ -350,10 +360,12 @@ struct NotesOverviewView: View {
         var neu: [String: String] = [:]
         for n in notes {
             let aad = NotesCrypto.aad(targetKind: n.targetKind, targetKey: n.targetKey, kind: n.kind)
-            let text = NotesCrypto.decrypt(iv: n.iv, ciphertext: n.ciphertext, dk: dk, aad: aad)
-                .flatMap { try? JSONDecoder().decode(NoteDocument.self, from: $0) }?.text ?? ""
-            neu[Self.id(n)] = text.trimmingCharacters(in: .whitespacesAndNewlines)
-                .replacingOccurrences(of: "\n", with: " ")
+            let document = NotesCrypto.decrypt(iv: n.iv, ciphertext: n.ciphertext, dk: dk, aad: aad)
+                .flatMap { try? JSONDecoder().decode(NoteDocument.self, from: $0) }
+            let text = document?.text.trimmingCharacters(in: .whitespacesAndNewlines)
+                .replacingOccurrences(of: "\n", with: " ") ?? ""
+            neu[Self.id(n)] = [document?.outcome.map(OutcomeBadge.label), text.isEmpty ? nil : text]
+                .compactMap { $0 }.joined(separator: " · ")
         }
         previews = neu
     }
@@ -368,12 +380,14 @@ struct NotesOverviewView: View {
         guard let dk = model.notesKey, let notes else { return }
         let rows: [NotesExportRow] = notes.map { n in
             let aad = NotesCrypto.aad(targetKind: n.targetKind, targetKey: n.targetKey, kind: n.kind)
-            let text = NotesCrypto.decrypt(iv: n.iv, ciphertext: n.ciphertext, dk: dk, aad: aad)
-                .flatMap { try? JSONDecoder().decode(NoteDocument.self, from: $0) }?.text
+            let document = NotesCrypto.decrypt(iv: n.iv, ciphertext: n.ciphertext, dk: dk, aad: aad)
+                .flatMap { try? JSONDecoder().decode(NoteDocument.self, from: $0) }
             let target = n.target?.title
                 ?? (n.targetKind == "decision" ? "Beschluss \(n.targetKey)"
                     : "Punkt \(n.targetKey.replacingOccurrences(of: "|", with: " · "))")
-            return NotesExportRow(ziel: target, geaendert: n.updatedAt, text: text)
+            return NotesExportRow(ziel: target, art: n.kind == NoteDraft.transcript ? "Mitschrieb" : "Notiz",
+                                  geaendert: n.updatedAt, text: document?.text,
+                                  ergebnis: document?.outcome.map(OutcomeBadge.label))
         }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .withoutEscapingSlashes]
@@ -389,6 +403,9 @@ struct NotesOverviewView: View {
 
 private struct NotesExportRow: Encodable {
     let ziel: String
+    let art: String
     let geaendert: String
     let text: String?
+    /// Only in a transcript: what happened, in words.
+    let ergebnis: String?
 }

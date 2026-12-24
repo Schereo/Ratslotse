@@ -225,6 +225,8 @@ func knopfAbstand() {
     // Knopf in ihrer Höhe schwebte mitten im Inhalt.
     #expect(LottiPlacement.bottomClearance(stackDepth: 1, tabBarHeight: 72, keyboardVisible: false) == 0)
     #expect(LottiPlacement.bottomClearance(stackDepth: 3, tabBarHeight: 72, keyboardVisible: false) == 0)
+    // „Mitlesen" hat unten eine eigene Leiste: Der Knopf steht darüber.
+    #expect(LottiPlacement.bottomClearance(stackDepth: 2, tabBarHeight: 72, pageBarHeight: 80, keyboardVisible: false) == 80)
     // Tastatur offen: Die Leiste weicht.
     #expect(LottiPlacement.bottomClearance(stackDepth: 0, tabBarHeight: 72, keyboardVisible: true) == 0)
 }

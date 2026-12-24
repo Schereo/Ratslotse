@@ -22,6 +22,7 @@ private let router = AppRouter()
     (.ideas, "/council/ideen"),
     (.sessions(ksinr: nil, tops: []), "/council?tab=sessions"),
     (.sessions(ksinr: 123, tops: ["Ö 6"]), "/council/sitzung"),
+    (.followAlong(ksinr: 123, item: "Ö 6"), "/council/sitzung/mitlesen"),
     (.person(slug: "anna-muster"), "/council/person"),
     (.topic(slug: "radverkehr"), "/council/thema"),
     (.place(id: "stadtteil:eversten"), "/council/ort"),

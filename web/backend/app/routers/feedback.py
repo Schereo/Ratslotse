@@ -435,6 +435,10 @@ UI_EVENTS: dict[str, str] = {
     # an item opened from its agenda.
     "app_session_shown": "app_session_shown",
     "app_session_item": "app_session_item",
+    # Following along in the iOS app (impact measurement `app-mitlesen`): the
+    # page opened, a transcript of one item saved — never what it says.
+    "app_follow_shown": "app_follow_shown",
+    "app_transcript_saved": "app_transcript_saved",
     # "Steht an" on the topic cards (impact measurement `themen-steht-an`):
     # shown once per visit with at least one coming item, opened per click.
     "topic_upcoming_shown": "topic_upcoming_shown",

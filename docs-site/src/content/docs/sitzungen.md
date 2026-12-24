@@ -518,6 +518,12 @@ lesen; „Bearbeiten“ setzt die Notizkarte der Punkt-Seite an ihre Stelle.
 Lesen und Bearbeiten laufen nie nebeneinander, weil jede Karte ihre eigene
 Fassung des Texts hält.
 
+In der App ist die Ansicht nativ (`FollowAlongView`, Schritte in
+`ios/Packages/RatslotseAPI/Sources/RatslotseAPI/FollowAlong.swift`). Während der Sitzung bleibt der Bildschirm
+an. Wer gerade schreibt oder auf eine Antwort wartet, bleibt beim Punkt, auch
+wenn die Übertragung weiterzieht. Von „Meine Notizen“ führt ein Mitschrieb
+zurück an seinen Punkt im Mitlesen.
+
 ## Live-Verfolgung der Ratssitzung
 
 Nur der Rat wird übertragen (oldenburg eins, O1). Daraus entstehen zwei

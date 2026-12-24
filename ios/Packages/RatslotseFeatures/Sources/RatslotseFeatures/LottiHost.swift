@@ -69,6 +69,7 @@ struct LottiHost: ViewModifier {
         LottiPlacement.bottomClearance(
             stackDepth: model.navigation.count,
             tabBarHeight: presence.tabBarHeight,
+            pageBarHeight: model.pageBarHeight,
             keyboardVisible: presence.keyboardVisible)
     }
 

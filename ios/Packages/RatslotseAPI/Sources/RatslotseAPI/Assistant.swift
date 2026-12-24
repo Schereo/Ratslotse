@@ -340,9 +340,13 @@ public enum LottiPlacement {
     /// verdeckt sie. Ein Knopf, der über einer Leiste schwebt, die es nicht
     /// gibt, stünde mitten im Inhalt. Bei offener Tastatur ist die Leiste
     /// ohnehin weggeräumt.
-    public static func bottomClearance(stackDepth: Int, tabBarHeight: Double,
+    ///
+    /// `pageBarHeight`: a pushed page with a bar of its own at the bottom
+    /// („Mitlesen") — the button floats above that one.
+    public static func bottomClearance(stackDepth: Int, tabBarHeight: Double, pageBarHeight: Double = 0,
                                        keyboardVisible: Bool) -> Double {
-        stackDepth == 0 && !keyboardVisible ? tabBarHeight : 0
+        guard !keyboardVisible else { return 0 }
+        return stackDepth == 0 ? tabBarHeight : pageBarHeight
     }
 
     /// Steht der schwebende Knopf auf diesem Screen?
@@ -365,7 +369,10 @@ public enum LottiPlacement {
     /// Adressen nicht).
     public static func pageInset(for route: AppRoute, enabled: Bool,
                                  keyboardVisible: Bool) -> Double {
-        enabled && !keyboardVisible && showsButton(on: ExplainScreen.from(route)) ? pageInset : 0
+        // „Mitlesen" has a bar of its own at the bottom, and the button floats
+        // above it: the page keeps the space inside, above its bar.
+        if case .followAlong = route { return 0 }
+        return enabled && !keyboardVisible && showsButton(on: ExplainScreen.from(route)) ? pageInset : 0
     }
 
     /// Derselbe Rand für die Seite eines Tabs (über der Tab-Leiste).

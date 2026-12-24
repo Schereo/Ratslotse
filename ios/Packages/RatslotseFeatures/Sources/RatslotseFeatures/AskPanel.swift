@@ -2,6 +2,25 @@ import RatslotseAPI
 import RatslotseDesign
 import SwiftUI
 
+/// The conversation of an `AskPanel`, apart from the panel: where one pages
+/// through items („Mitlesen"), the panel goes with its item, and what was
+/// asked there waits until one comes back.
+@MainActor
+@Observable
+final class AskConversation {
+    var input = ""
+    var turns: [QuestionTurn] = []
+    var conversationID: Int?
+    var streamTask: Task<Void, Never>?
+    /// Asked before the choice about storing conversations was made.
+    var waiting: (question: String, tapped: Bool)?
+    var rateLimitUntil: Date?
+    var isTyping = false
+
+    /// Someone is writing or waiting for an answer: the page stays put.
+    var isBusy: Bool { isTyping || streamTask != nil }
+}
+
 /// „Frag den Rat“ on the page of an agenda item or a decision — the same
 /// surface as on the web (`FragTafel` in `components/frag-den-rat-chat.tsx`):
 /// a tinted panel with the field first, fitting questions below it and the
@@ -22,18 +41,49 @@ struct AskPanel: View {
     /// Brings a round to the top of the page's scroll view.
     var scroll: (UUID) -> Void = { _ in }
 
-    @State private var input = ""
-    @State private var turns: [QuestionTurn] = []
+    @State private var talk: AskConversation
     @State private var suggestions: [String] = []
     @State private var people: [QuestionPerson] = []
-    @State private var conversationID: Int?
-    @State private var streamTask: Task<Void, Never>?
-    /// Asked before the choice about storing conversations was made.
-    @State private var waiting: (question: String, tapped: Bool)?
     @State private var isSavingPreference = false
     @State private var preferenceError: String?
-    @State private var rateLimitUntil: Date?
     @FocusState private var focused: Bool
+
+    init(model: AppModel, about: String, placeholder: String, screen: AskScreen, fallbackQuestions: [String],
+         maxSuggestions: Int = 4, conversation: AskConversation? = nil, scroll: @escaping (UUID) -> Void = { _ in }) {
+        self.model = model
+        self.about = about
+        self.placeholder = placeholder
+        self.screen = screen
+        self.fallbackQuestions = fallbackQuestions
+        self.maxSuggestions = maxSuggestions
+        self.scroll = scroll
+        _talk = State(initialValue: conversation ?? AskConversation())
+    }
+
+    private var input: String {
+        get { talk.input }
+        nonmutating set { talk.input = newValue }
+    }
+    private var turns: [QuestionTurn] {
+        get { talk.turns }
+        nonmutating set { talk.turns = newValue }
+    }
+    private var conversationID: Int? {
+        get { talk.conversationID }
+        nonmutating set { talk.conversationID = newValue }
+    }
+    private var streamTask: Task<Void, Never>? {
+        get { talk.streamTask }
+        nonmutating set { talk.streamTask = newValue }
+    }
+    private var waiting: (question: String, tapped: Bool)? {
+        get { talk.waiting }
+        nonmutating set { talk.waiting = newValue }
+    }
+    private var rateLimitUntil: Date? {
+        get { talk.rateLimitUntil }
+        nonmutating set { talk.rateLimitUntil = newValue }
+    }
 
     private var trimmed: String { input.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var isSending: Bool { streamTask != nil }
@@ -96,6 +146,8 @@ struct AskPanel: View {
         // Not cancelled on `onDisappear`: that also fires when a source is
         // opened, and the answer would be cut off on the way back.
         .task { await loadSuggestions() }
+        .onChange(of: focused) { _, now in talk.isTyping = now }
+        .onDisappear { talk.isTyping = false }
 #if DEBUG
         // A real question without tapping, for the visual check against a
         // local backend (`RATSLOTSE_API_BASE_URL`); several with `|` between.
@@ -111,7 +163,7 @@ struct AskPanel: View {
 
     private var field: some View {
         HStack(spacing: 8) {
-            TextField("", text: $input,
+            TextField("", text: Bindable(talk).input,
                       prompt: Text(turns.isEmpty ? placeholder : "Nachfragen …").foregroundStyle(RatsColor.muted),
                       axis: .vertical)
                 .font(RatsFont.body(16))

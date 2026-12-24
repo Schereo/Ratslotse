@@ -168,11 +168,11 @@ public final class AppModel {
     /// goes with the lock, what is not stays until it is.
     @ObservationIgnored private var noteDrafts: [String: NoteDraft] = [:]
 
-    func noteDraft(targetKind: String, targetKey: String) -> NoteDraft {
+    func noteDraft(targetKind: String, targetKey: String, kind: String = NoteDraft.note) -> NoteDraft {
         let owner = user?.id ?? 0
-        let id = "\(owner)|\(targetKind)|\(targetKey)"
+        let id = "\(owner)|\(targetKind)|\(targetKey)|\(kind)"
         if let draft = noteDrafts[id] { return draft }
-        let draft = NoteDraft(api: api, owner: owner, defaults: defaults, targetKind: targetKind, targetKey: targetKey)
+        let draft = NoteDraft(api: api, owner: owner, defaults: defaults, targetKind: targetKind, targetKey: targetKey, kind: kind)
         noteDrafts[id] = draft
         return draft
     }
@@ -669,6 +669,10 @@ public final class AppModel {
     /// Gesetzt über `lottiPageTitle(_:for:model:)`.
     public var pageTitles: [AppRoute: String] = [:]
 
+    /// Height of the bar a pushed page has at its bottom (`FollowAlongView`);
+    /// Lotti's button floats above it.
+    var pageBarHeight: Double = 0
+
     /// Die Überschrift, die im Lotti-Blatt als „Du bist auf: …" steht.
     ///
     /// Erst der geladene Name der Seite, wie im Web (dort die `h1`); die
@@ -682,6 +686,7 @@ public final class AppModel {
             case .movement: return "Eine Idee aus anderen Städten"
             case .ideas: return "Ideen aus anderen Städten"
             case .sessions: return "Eine Sitzung"
+            case .followAlong: return "Mitlesen"
             case .person: return "Eine Person im Rat"
             case .topic: return "Ein Themenfeld"
             case .place: return "Ein Ort in Oldenburg"
@@ -955,6 +960,11 @@ public final class AppModel {
             selectedTab = .council
             councilSection = .sessions
             navigation = [route]
+        case let .followAlong(ksinr, _):
+            // The way back leads to the agenda, as when one came from there.
+            selectedTab = .council
+            councilSection = .sessions
+            navigation = [.sessions(ksinr: ksinr, tops: []), route]
         default:
             selectedTab = tab(for: route)
             navigation = [route]
@@ -1104,7 +1114,7 @@ public final class AppModel {
 
     private func tab(for route: AppRoute) -> AppTab {
         switch route {
-        case .decision, .movement, .ideas, .sessions, .person, .topic, .place: .council
+        case .decision, .movement, .ideas, .sessions, .followAlong, .person, .topic, .place: .council
         case .quiz, .subscriptions: .today
         case .analysis: .council
         case .admin: .account
