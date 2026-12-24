@@ -330,14 +330,18 @@ class SitzungenMixin(StoreBasis):
                 "SELECT id, item_number, template_number, title FROM council_agenda_items WHERE ksinr = ?",
                 (session.ksinr,))}
 
+            def same(old, i) -> bool:
+                return (old[2] == i.template_number if old[2] and i.template_number
+                        else strip_result(old[3]) == strip_result(i.title))
+
             def same_id(i) -> int | None:
                 old = stored.get(i.item_number)
-                if old is None:
-                    return None
-                same = (old[2] == i.template_number if old[2] and i.template_number
-                        else strip_result(old[3]) == strip_result(i.title))
-                return old[0] if same else None
+                return old[0] if old is not None and same(old, i) else None
 
+            self._texts_follow_items(session.ksinr, {
+                nr: {"title": strip_result(r[3]), "template_number": r[2] or ""} for nr, r in stored.items()
+            }, {i.item_number: {"title": strip_result(i.title), "template_number": i.template_number or ""}
+                for i in session.agenda_items})
             self._conn.execute(
                 "DELETE FROM council_agenda_items WHERE ksinr = ?", (session.ksinr,)
             )
@@ -375,6 +379,49 @@ class SitzungenMixin(StoreBasis):
                     if a.get("url")
                 ],
             )
+
+    #: Texts written per agenda item. They cost a model call and survive
+    #: ``save_session``, which replaces the items themselves.
+    ITEM_TEXT_TABLES = ("agenda_item_summaries", "agenda_item_impact", "agenda_item_social")
+
+    def _texts_follow_items(self, ksinr: int, before: dict[str, dict], after: dict[str, dict]) -> dict[str, int]:
+        """An item that got another number takes its texts along; a number that
+        now belongs to another item loses them.
+
+        An urgent motion added on the day moves everything below it by one. The
+        texts hang on the number, and nobody writes new ones for a session that
+        is over: on 28.09.2026 the council's donations carried the sentence on
+        the building department's statutes, and „wichtig" sat on the wrong items
+        (47 texts in six sessions until 24.12.2026).
+
+        ``before`` and ``after``: number → ``title`` (without the result) and
+        ``template_number``. Runs inside the caller's transaction."""
+        from council.course import renumbered  # noqa: PLC0415
+        where = renumbered(before, after)
+        moved = {old: new for old, new in where.items() if new and new != old}
+        # An agenda that lost most of its items is more likely a page read
+        # halfway than a changed agenda: then only what is certainly wrong goes.
+        complete = sum(1 for new in where.values() if new) * 2 >= len(before)
+        gone = [old for old, new in where.items() if new is None and (complete or old in after)]
+        count = {"moved": 0, "dropped": 0}
+        if not moved and not gone:
+            return count
+        for table in self.ITEM_TEXT_TABLES:
+            for old in gone:
+                count["dropped"] += self._conn.execute(
+                    f"DELETE FROM {table} WHERE ksinr = ? AND item_number = ?", (ksinr, old)).rowcount
+            # Two steps: „Ö 7.1" → „Ö 8.1" while „Ö 8.1" → „Ö 9.1".
+            for old, new in moved.items():
+                count["moved"] += self._conn.execute(
+                    f"UPDATE {table} SET item_number = ? WHERE ksinr = ? AND item_number = ?",
+                    (f"→{new}", ksinr, old)).rowcount
+            for new in moved.values():
+                # Whatever still sits there belongs to neither agenda.
+                self._conn.execute(f"DELETE FROM {table} WHERE ksinr = ? AND item_number = ?", (ksinr, new))
+                self._conn.execute(
+                    f"UPDATE {table} SET item_number = ? WHERE ksinr = ? AND item_number = ?",
+                    (new, ksinr, f"→{new}"))
+        return count
 
     # ---- Anträge und Vorlagen-PDFs nachziehen (docs/plan-vorlagen-aufbereiten.md, PR 2) ----
 
