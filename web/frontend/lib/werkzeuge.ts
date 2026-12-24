@@ -12,10 +12,11 @@
  *  für das Untermenü der Seitenleiste. Kommt ein Werkzeug dazu, steht es
  *  hier; die Übersicht verlangt dann seine Karte (der Typ dort hängt an
  *  diesen Adressen). */
-export type CouncilTool = { href: string; title: string };
+export type CouncilTool = { href: string; title: string; /** Only while this flag is on (`kern/features.py`). */ feature?: string };
 
 export const COUNCIL_TOOLS = [
   { href: "/werkzeuge/mehrheiten", title: "Mehrheitsrechner" },
+  { href: "/werkzeuge/mappe", title: "Sitzungsmappe", feature: "sitzungsmappe" },
 ] as const satisfies readonly CouncilTool[];
 
 export type Wahl = "dabei" | "ohne";
@@ -49,6 +50,10 @@ export function auswahlQuery(a: Auswahl): string {
   if (a.ohne.length) q.set("ohne", a.ohne.join(","));
   return q.toString();
 }
+
+/** The calculator, set to one committee (`key` from the backend). */
+export const calculatorHref = (key: string) =>
+  `/werkzeuge/mehrheiten?${auswahlQuery({ gremium: key, dabei: [], ohne: [] })}`;
 
 /** Der Wert, den ein Block gerade hat. */
 export function wahlVon(a: Auswahl, key: string): Wahl | null {

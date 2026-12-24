@@ -101,9 +101,15 @@ export function ZaehlZahl({ value, nachkomma = 0, dauerMs = 600, verzoegerungMs 
   const fmt = new Intl.NumberFormat("de-DE", {
     minimumFractionDigits: nachkomma, maximumFractionDigits: nachkomma,
   });
+  // The invisible end value holds the width while the tween counts: "0" is
+  // narrower than "823", and in a sentence that wraps ("823 Stellen hält die
+  // Stadt vor") the shorter number pulled the line up and back — a layout
+  // shift of 0.05 on /haushalt/personal, measured with Lighthouse.
+  const ende = fmt.format(value);
   return (
-    <span ref={knoten} className={cn("tabular-nums", className)}>
-      {fmt.format(value)}
+    <span className={cn("inline-grid tabular-nums", className)}>
+      <span aria-hidden className="invisible [grid-area:1/1]">{ende}</span>
+      <span ref={knoten} className="text-right [grid-area:1/1]">{ende}</span>
     </span>
   );
 }

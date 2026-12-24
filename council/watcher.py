@@ -4,12 +4,15 @@ import json
 import os
 import re
 from pathlib import Path
+import logging
 
 from kern import digest_email, llm, notify, prompts
-from . import ris
+from . import ris, themen_mail
 from .ergebnisse import sitzung_href
 from .scraper import CouncilScraper, CouncilSession
 from .store import CouncilStore
+
+logger = logging.getLogger("council.watcher")
 
 BASE_URL = ris.BASE  # die Adresse steht in council/ris.py
 # Themen-Zuordnung ist Klassifikation mit kleinem JSON — hier zählt Präzision
@@ -441,31 +444,43 @@ def _einzeilig(text: str, grenze: int = 90) -> str:
     return sauber if len(sauber) <= grenze else sauber[: grenze - 1].rstrip() + "…"
 
 
-def _titel_thema(session: CouncilSession, topic_name: str) -> str:
-    return f"„{_einzeilig(topic_name)}“ kommt auf den Tisch"
+def _titel_themen(namen: list[str]) -> str:
+    """Subject of the plain fallback alert; the enriched one says more
+    (``themen_mail.titel``)."""
+    if len(namen) == 1:
+        return f"„{_einzeilig(namen[0])}“ kommt auf den Tisch"
+    if len(namen) == 2:
+        return (f"„{_einzeilig(namen[0], 40)}“ und „{_einzeilig(namen[1], 40)}“ "
+                f"kommen auf den Tisch")
+    return f"{len(namen)} deiner Themen kommen auf den Tisch"
 
 
-def _format_alert(session: CouncilSession, topic_matches: dict[int, list[str]], topics: list[dict]) -> str:
-    """N2 — dein Thema steht auf einer Tagesordnung.
+def _punkte_und_themen(session: CouncilSession, topic_matches: dict[int, list[str]],
+                       topics: list[dict]) -> tuple[list[str], dict[str, list[str]]]:
+    """The matched items once each, in agenda order, and the topics per item.
 
-    Design 30a: das Ereignis berichten, nicht die App vorführen.
-
-    Die Tagesordnungspunkte stehen als Liste, nicht als semikolon-verkettete
-    Zeile: Bei einem Thema, das ein halbes Dutzend TOPs trifft, wurde daraus
-    ein Absatz, in dem der eigene Punkt nicht mehr auffindbar war.
-
-    Der Knopf führt in die App auf genau diese Sitzung (der ksinr-Deep-Link
-    klappt ihre Tagesordnung auf); das Ratsinformationssystem bleibt als
-    leiser Nebenlink erreichbar — es ist die Quelle, aber nicht der Ort, an dem
-    man weiterliest.
+    Two topics that hit the same item used to put it into the mail twice.
     """
+    je_punkt: dict[str, list[str]] = {}
+    for topic_idx, nums in topic_matches.items():
+        name = _einzeilig(str(topics[topic_idx].get("name") or ""), 40)
+        for num in nums:
+            namen = je_punkt.setdefault(num, [])
+            if name and name not in namen:
+                namen.append(name)
+    folge = {i.item_number: n for n, i in enumerate(session.agenda_items)}
+    nummern = sorted(je_punkt, key=lambda num: folge.get(num, len(folge)))
+    return nummern, je_punkt
+
+
+def _format_alert_basis(session: CouncilSession, topic_matches: dict[int, list[str]], topics: list[dict]) -> str:
+    """Fallback N2 alert without store enrichment — identical to the original mail."""
     item_map = {i.item_number: i for i in session.agenda_items}
     zeilen = []
-    for topic_idx, item_numbers in topic_matches.items():
-        for num in item_numbers:
-            item = item_map.get(num)
-            title = _esc(item.title) if item else _esc(num)
-            zeilen.append(f"<b>TOP {_esc(num)}</b> — {title}")
+    for num in _punkte_und_themen(session, topic_matches, topics)[0]:
+        item = item_map.get(num)
+        title = _esc(item.title) if item else _esc(num)
+        zeilen.append(f"<b>TOP {_esc(num)}</b> — {title}")
 
     wann = _datum(session.session_date)
     if session.session_time:
@@ -480,6 +495,36 @@ def _format_alert(session: CouncilSession, topic_matches: dict[int, list[str]], 
     )
 
 
+def _n2_meldung(session: CouncilSession, topic_matches: dict[int, list[str]], topics: list[dict],
+                store=None) -> tuple[str, str, str]:
+    """N2 — dein Thema steht auf einer Tagesordnung: ``(title, body, push)``.
+
+    Design 30a: das Ereignis berichten, nicht die App vorführen.
+
+    Enrichment (card text, stations, stored arguments, glossary) is best
+    effort: any failure falls back to ``_format_alert_basis`` and the plain
+    title, so no alert is ever lost and the cron never stops.
+    """
+    item_numbers, je_punkt = _punkte_und_themen(session, topic_matches, topics)
+    if store is not None:
+        try:
+            ctx = themen_mail.kontext_laden(session, item_numbers, store)
+            for it in ctx.items:
+                it.topics = je_punkt.get(it.item_number, [])
+            return (themen_mail.titel(session, ctx), themen_mail.render_body(session, ctx),
+                    themen_mail.push_kurz(session, item_numbers, ctx=ctx))
+        except Exception:  # noqa: BLE001 — enrichment is best effort, never block an alert
+            logger.exception("N2 enrichment failed for ksinr=%s — falling back to plain alert",
+                             getattr(session, "ksinr", None))
+    return (_titel_themen([str(topics[idx].get("name") or "") for idx in topic_matches]),
+            _format_alert_basis(session, topic_matches, topics),
+            themen_mail.push_kurz(session, item_numbers))
+
+
+def _format_alert(session: CouncilSession, topic_matches: dict[int, list[str]], topics: list[dict],
+                  store=None) -> str:
+    """Only the body of ``_n2_meldung``."""
+    return _n2_meldung(session, topic_matches, topics, store)[1]
 
 
 def _esc(text: str) -> str:
@@ -487,7 +532,7 @@ def _esc(text: str) -> str:
 
 
 def _melden(ratslotse_store, owner: dict, art: str, title: str, html: str, url: str,
-            deliver_message) -> None:
+            deliver_message, push_text: str | None = None) -> None:
     """Eine Meldung abgeben — über die Warteschlange, wenn es sie gibt.
 
     Design 30a: Alle Anlässe laufen durch ``kern.notify``, sonst greifen die
@@ -496,9 +541,11 @@ def _melden(ratslotse_store, owner: dict, art: str, title: str, html: str, url: 
     weiter ohne Datenbank prüfbar ist.
     """
     if ratslotse_store is None:
-        deliver_message(owner, html, email_subject=title, push_url=url, anlass=art)
+        deliver_message(owner, html, email_subject=title, push_url=url,
+                        push_text=push_text, anlass=art)
         return
-    notify.einreihen(ratslotse_store, owner["owner_id"], art, title, html, url)
+    notify.einreihen(ratslotse_store, owner["owner_id"], art, title, html, url,
+                     push_text=push_text)
 
 
 #: Stand der Zuordnungs-Logik. Klassifiziert wird nur, wenn sich die
@@ -675,6 +722,11 @@ def run_watcher(
             # Die Treffer bleiben gespeichert (Chips in der App); nur die
             # Meldung entfällt, und die Marke verhindert sie auch später.
             n1_schon = store.get_last_notified_hash(ksinr, owner["owner_id"]) is not None
+            # One mail per session, not one per topic: in 60 days 152 of 272
+            # topic alerts on prod came in groups for the same session from the
+            # same run — up to eight mails that each opened with the same
+            # committee and date and repeated the items two topics shared.
+            neu: dict[int, list[str]] = {}
             for topic_idx, item_numbers in matches.items():
                 topic_id = topics[topic_idx]["id"]
                 if store.alert_already_sent(ksinr, topic_id):
@@ -685,8 +737,12 @@ def run_watcher(
                         stats["N2 entfällt (N1 ging schon)"] = \
                             stats.get("N2 entfällt (N1 ging schon)", 0) + 1
                     continue
-                msg = _format_alert(session, {topic_idx: item_numbers}, topics)
-                print(f"    Match: topic={topics[topic_idx]['name']!r} items={item_numbers}")
+                neu[topic_idx] = item_numbers
+            if neu:
+                namen = [topics[idx]["name"] for idx in neu]
+                alle_punkte = _punkte_und_themen(session, neu, topics)[0]
+                titel, msg, push = _n2_meldung(session, neu, topics, store=store)
+                print(f"    Match: topics={namen!r} items={alle_punkte}")
                 # Pfad, nicht session.url: Die App springt beim Antippen nur
                 # bei einem /-Pfad (lib/push.ts) — mit der Ratsinfo-Adresse
                 # passierte schlicht nichts. Die getroffenen TOPs gehen mit ins
@@ -694,10 +750,12 @@ def run_watcher(
                 # springt zu genau diesen Zeilen. Ohne das landete man am
                 # Sitzungskopf und musste die Tagesordnung selbst suchen.
                 _melden(ratslotse_store, owner, notify.N2_THEMA,
-                        _titel_thema(session, topics[topic_idx]["name"]), msg,
-                        sitzung_href(ksinr, item_numbers), deliver_message)
+                        titel, msg,
+                        sitzung_href(ksinr, alle_punkte), deliver_message,
+                        push_text=push)
                 alerts_sent.append(msg)
-                store.mark_alert_sent(ksinr, topic_id)
+                for idx in neu:
+                    store.mark_alert_sent(ksinr, topics[idx]["id"])
 
             # N1 (Design 30a): Tagesordnung in einem abonnierten Gremium.
             # Reiner Stringabgleich VOR jedem Sprachmodell — kein Token, keine

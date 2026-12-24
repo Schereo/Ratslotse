@@ -215,6 +215,12 @@ def proposed_decision(vorlagen_text: str) -> str | None:
     return _saeubern(m.group("v"), max_len=8000)
 
 
+def join_hyphenated(text: str) -> str:
+    """"Olden- burg" → "Oldenburg": hyphens left over from the line breaks of
+    the PDF. "Rad- und Fußweg" stays."""
+    return re.sub(r"([a-zäöüß])- (?!(?:und|oder|bzw|sowie|als|bis)\b)(?=[a-zäöüß])", r"\1", text)
+
+
 def _norm(s: str) -> str:
     return re.sub(r"[^a-zäöüß0-9 ]", "", re.sub(r"\s+", " ", (s or "").lower())).strip()
 
@@ -222,8 +228,8 @@ def _norm(s: str) -> str:
 def deviation(vorschlag: str | None, official_text: str | None) -> str | None:
     """Wie stark weicht der gefasste Beschluss vom Verwaltungsvorschlag ab?
 
-    → "unchanged" | "slight" | "strong" | None (eine Seite fehlt oder ist zu
-    kurz). Maß ist Containment, nicht die symmetrische difflib-Ratio: der aus
+    → "unchanged" | "slight" | None (eine Seite fehlt, ist zu kurz, oder die
+    Texte sind nicht vergleichbar). Maß ist Containment, nicht die symmetrische difflib-Ratio: der aus
     dem Protokoll extrahierte Beschluss ist oft eine Kurzfassung des Vorschlags
     — Kürzung allein ist keine inhaltliche Änderung. Gezählt wird, welcher
     Anteil des kürzeren Texts als gemeinsame Blöcke (ab 12 Zeichen, gegen
@@ -234,8 +240,15 @@ def deviation(vorschlag: str | None, official_text: str | None) -> str | None:
     angefügt („… unter Berücksichtigung des Änderungsantrages der SPD",
     ein zusätzlicher Satz zur auflösenden Bedingung beim Stadionneubau) —
     das Containment allein nannte das „unchanged". Gemessen am 14.11.2026:
-    24 Beschlüsse im Bestand, zwölf gelesen, alle zwölf echte Ergänzungen."""
-    v, b = _norm(vorschlag or "")[:2000], _norm(official_text or "")[:2000]
+    24 Beschlüsse im Bestand, zwölf gelesen, alle zwölf echte Ergänzungen.
+
+    **Wenig gemeinsamer Text ist keine Aussage.** Bis 12/2026 hieß das
+    „strong“, und die Seite sagte „deutlich anders entschieden“. Von 146
+    solchen Beschlüssen, am 23.12.2026 alle gelesen, hatten rund 20 wirklich
+    anders entschieden; die übrigen lauteten „Dem Beschlussvorschlag wird
+    einstimmig zugestimmt“ oder nannten dieselbe Sache mit anderen Worten."""
+    v = _norm(join_hyphenated(vorschlag or ""))[:2000]
+    b = _norm(join_hyphenated(official_text or ""))[:2000]
     if len(v) < 25 or len(b) < 25:
         return None
     kurz, lang = (v, b) if len(v) <= len(b) else (b, v)
@@ -246,6 +259,4 @@ def deviation(vorschlag: str | None, official_text: str | None) -> str | None:
         if len(b) - len(v) >= max(60, 0.2 * len(v)):
             return "slight"
         return "unchanged"
-    if anteil >= 0.55:
-        return "slight"
-    return "strong"
+    return "slight" if anteil >= 0.55 else None

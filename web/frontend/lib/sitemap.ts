@@ -95,6 +95,8 @@ export function archiveEntries(a: ArchiveIndex): SitemapEntry[] {
   return [
     { loc: SITE + archivHref(), lastmod: newest || null },
     ...a.committees.map((c) => ({ loc: SITE + archivHref({ gremium: c.name }), lastmod: c.last_date })),
+    // Members, but no public session: no date to give.
+    ...a.closed.map((name) => ({ loc: SITE + archivHref({ gremium: name }) })),
     ...a.years.map((y) => ({ loc: SITE + archivHref({ jahr: y.year }) })),
   ];
 }

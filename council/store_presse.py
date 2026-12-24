@@ -304,6 +304,21 @@ class PresseMixin(StoreBasis):
         by_id = {r["id"]: dict(r) for r in rows}
         return [by_id[i] for i in ids if i in by_id]
 
+    def presse_between(self, first: str, last: str) -> list[dict]:
+        """Press releases of the days ``first`` to ``last`` (ISO, both
+        included), newest first, with their full ``text``."""
+        rows = self._conn.execute(
+            "SELECT id, url, title, date, substr(text, 1, 600) AS auszug, text FROM council_press "
+            "WHERE date >= ? AND date < date(?, '+1 day') ORDER BY date DESC, id DESC",
+            (first, last)).fetchall()
+        return [dict(r) for r in rows]
+
+    def press_titles(self, since: str) -> list[dict]:
+        """``id``, ``date`` and ``title`` of the releases from ``since`` (ISO) on, newest first."""
+        return [dict(r) for r in self._conn.execute(
+            "SELECT id, date, title FROM council_press WHERE date >= ? ORDER BY date DESC, id DESC",
+            (since,)).fetchall()]
+
     # Titel ohne Bindestriche: „Stadion-Neubau“ soll auf „stadionneubau“ passen.
     _TITEL_OHNE_STRICH = "REPLACE(title, '-', '')"
 

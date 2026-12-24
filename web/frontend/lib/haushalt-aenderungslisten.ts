@@ -8,6 +8,7 @@
 // bewiesen (council/aenderungslisten.py) — hier wird nur noch angeordnet.
 
 import type { Herkunft } from "@/lib/herkunft";
+import { zahlDe } from "./zahlformat";
 
 export type { Herkunft };
 
@@ -107,6 +108,14 @@ export type AenderungslistenDaten = {
   cash_budget_totals?: FhhSumme[];
   provenance: Record<string, Herkunft>;
 };
+
+/** The lists of one budget year — everything /haushalt/mitreden shows of
+ *  them hangs on the selected year. The whole holdings were 567 KB in the
+ *  HTML of the page (12/2026); the server seeds the latest year
+ *  (lib/haushalt-ssr.ts). */
+export function aenderungslistenUrl(budgetYear: number): string {
+  return `/council/budget/amendment-lists?budget_year=${budgetYear}`;
+}
 
 export function herkunftVon(
   daten: AenderungslistenDaten | null, id: number | null | undefined,
@@ -346,7 +355,7 @@ export function deltaBetrag(euro: number | null): string {
   if (euro == null) return "—";
   const abs = Math.abs(euro);
   const zahl = abs >= 1_000_000
-    ? `${(abs / 1e6).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Mio. €`
+    ? `${zahlDe(abs / 1e6, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Mio. €`
     : `${Math.round(abs).toLocaleString("de-DE")} €`;
   return `${euro < 0 ? "−" : "+"}${zahl}`;
 }

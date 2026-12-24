@@ -2,14 +2,16 @@
 metadata, pinned Lotti context, and flag gating."""
 from __future__ import annotations
 
+import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "web" / "backend"))
 
-from council import akte_suche, matters, page_context, themenakten
+from council import akte_suche, matters, page_context, themenakten, themenakten_grundlage, themenakten_modell
 from council.store import CouncilStore
 
 
@@ -26,6 +28,7 @@ def _build_store(tmp_path) -> CouncilStore:
             (105, "Rat", "2026-04-13"),
             (107, "Rat", "2026-06-01"),
             (110, "Ausschuss für Finanzen", "2026-12-02"),
+            (111, "Rat", "2026-12-02"),
         ],
     )
     c.executemany(
@@ -57,6 +60,9 @@ def _build_store(tmp_path) -> CouncilStore:
             (901, 110, "Ö 16.4", "Stadionneubau: Gesamtkosten", "26/0944", 19, 1),
             (902, 110, "N 1", "Stadionneubau: Vertrauliche Vertragsverhandlung", "26/0999", 20, 0),
             (903, 107, "N 2", "Stadionneubau: Nichtöffentlicher Einzelpunkt", None, None, 0),
+            # The same template again, later that day in the council.
+            (904, 111, "Ö 7", "Stadionneubau: Gesamtkosten (Gruppe Beispiel vom 18.11.2026) - Bericht",
+             "26/0944", 19, 1),
         ],
     )
     c.executemany(
@@ -160,14 +166,16 @@ def test_endpoint_visibility_outcomes_and_linking(tmp_path, monkeypatch):
         assert data["stand"] == "2026-12-02"
         assert len(data["beispielfragen"]) == 3
 
-        # Milestones are ordered newest first.
-        ms_dates = [m["date"] for m in data["meilensteine"] if m["date"]]
-        assert ms_dates == sorted(ms_dates, reverse=True)
-        ms_ids = {m["decision_id"] for m in data["meilensteine"]}
-        assert {19127, 20885, 20947} <= ms_ids
+        # The timeline runs from the oldest year to the newest, each station once.
+        jahre = [j["jahr"] for j in data["zeitstrahl"]]
+        assert jahre == sorted(jahre, key=lambda j: j or "9999") and len(jahre) == len(set(jahre))
+        stationen = [e["href"] for j in data["zeitstrahl"] for e in j["rat"]]
+        assert {f"/council/decision?id={i}" for i in (19127, 20885, 20947)} <= set(stationen)
+        assert len(stationen) == len(set(stationen))
+        assert "/council/decision?id=29999" not in stationen
 
         # Non-public template (kvonr=20 / 26/0999) and non-public decision (29999)
-        # must never leak into milestones or subtopic entries.
+        # must never leak into the timeline or subtopic entries.
         all_entries = [e for st in data["teilthemen"] for e in st["eintraege"]]
         all_entry_ids = {(e["art"], e["id"]) for e in all_entries}
         assert ("template", 20) not in all_entry_ids
@@ -338,17 +346,398 @@ def test_upcoming_only_public_points_and_stand_not_in_future(tmp_path, monkeypat
         scope = themenakten.load_dossier(store, "stadion-maastrichter-strasse", allow_compute=False)
         view = themenakten.public_dossier_view(store, scope)
 
-        assert [(s["ksinr"], s["when_label"], s["date_label"]) for s in view["anstehend"]] == [
-            (110, "in 2 Tagen", "Mittwoch, 2. Dezember 2026"),
+        assert [(t["date"], t["when_label"], t["date_label"]) for t in view["anstehend"]] == [
+            ("2026-12-02", "in 2 Tagen", "Mittwoch, 2. Dezember 2026"),
         ]
-        assert [p["top"] for p in view["anstehend"][0]["punkte"]] == ["Ö 16.4"]
+        # One template in two sessions of the day is one point with two stops;
+        # the non-public point of session 110 appears nowhere.
+        assert [(p["title"], [(s["ksinr"], s["top"]) for s in p["stationen"]])
+                for p in view["anstehend"][0]["punkte"]] == [
+            ("Stadionneubau: Gesamtkosten", [(110, "16.4"), (111, "7")]),
+        ]
         assert view["stand"] == "2026-08-12"
 
-        # Key figures only with a public decision behind them: two of the four
-        # curated ones have theirs in this fixture.
-        assert [(e["value"], e["href"]) for e in view["eckdaten"]] == [
-            ("10.000", "/council/decision?id=19127"),
-            ("57,339", "/council/decision?id=20947"),
+        # Figures only with a public decision behind them: of the cost figure
+        # the two parts whose decision this fixture holds (loan and grant have
+        # their own), and no yearly deficits without the business plan.
+        assert [(k["value"], [t["label"] for t in k["teile"]]) for k in view["kennzahlen"]] == [
+            ("10.604", ["Sitzplätze", "Stehplätze", "Business-Seats", "Logenplätze", "Rollstuhlplätze"]),
+            ("59,7", ["Pauschalpreis der Baufirma", "Baunebenkosten"]),
         ]
+        # The state line follows the steps: last reached, first open. The
+        # approval from Brussels is no council decision — reached by its date.
+        assert view["status_label"] == "Vorarbeiten begonnen · Baubeginn geplant für Juli 2027"
+        assert [(ph["label"], ph["date"]) for ph in view["phasen"] if ph["erreicht"]] == [
+            ("Neubau beschlossen", "2024-04-15"), ("Bebauungsplan 831", "2026-04-13"),
+            ("Bauvertrag", "2026-06-01"), ("EU-Beihilfe genehmigt", "2026-08-12"),
+            ("Erster Spatenstich", "2026-10-01"),
+        ]
+        # A fact stands only with its source: the rows whose decision this
+        # fixture lacks (company, tenant, plot) are left out, not shown bare.
+        assert [(f["label"], f["quelle"]["label"]) for f in view["steckbrief"]] == [
+            ("Ort", "Rat · 15.04.2024"), ("Baufirma", "Stadt Oldenburg · 05.06.2026"),
+            ("Ausbau", "Rat · 15.04.2024"),
+        ]
+        # Chapters: sources are numbered in the order the text first cites
+        # them, and only those that are public here — the guarantee and the plot
+        # transfer are not in this fixture.
+        kosten = next(k for k in view["kapitel"] if k["key"] == "kosten")
+        assert [(q["nr"], q["label"]) for q in kosten["quellen"]] == [
+            (1, "26/0396 · Rat · 01.06.2026"), (2, "Stadt Oldenburg · 08.05.2026"),
+            (3, "26/0944 · Ausschuss für Finanzen · 02.12.2026"),
+        ]
+        zitiert = {z["nr"] for t in kosten["teile"] for x in (*t["stuecke"], *t["zeilen"]) for z in x["quellen"]}
+        assert zitiert == {1, 2, 3}
+        # No marker reaches the page as text.
+        assert not [t["text"] for k in view["kapitel"] for t in k["teile"] if "[[" in (t["text"] or "")]
     finally:
+        store.close()
+
+
+def test_chapters_name_a_source_for_every_statement():
+    """Guard for "no statement without its source": in every curated chapter
+    each paragraph ends on a marker, each marker names a source of its
+    chapter, a page only for an attachment or minutes, and no source stands
+    unused. The same for a party's position, its answer in the table and the
+    steps of a series that moved."""
+    fehler: list[str] = []
+    for dossier in themenakten.THEMENAKTEN.values():
+        for ch in dossier.chapters:
+            quellen = {src.ref: src for src in ch.sources}
+            if len(quellen) != len(ch.sources):
+                fehler.append(f"{dossier.key}/{ch.key}: two sources share a ref")
+            benutzt: set[str] = set()
+            for part in ch.parts:
+                marken = [m.group(1) for m in themenakten.CITATION_MARKER.finditer(part.text)]
+                marken += [c for _a, _b, c in part.rows]
+                if part.text and not part.text.rstrip().endswith("]]"):
+                    fehler.append(f"{dossier.key}/{ch.key}/{part.title!r}: the last sentence names no source")
+                if "[[" in themenakten.CITATION_MARKER.sub("", part.text):
+                    fehler.append(f"{dossier.key}/{ch.key}/{part.title!r}: a marker the pattern does not read")
+                for marke in marken:
+                    for roh in marke.split(","):
+                        ref, _, seite = roh.strip().partition(":")
+                        if ref not in quellen:
+                            fehler.append(f"{dossier.key}/{ch.key}/{part.title!r}: [[{ref}]] is no source of the chapter")
+                            continue
+                        benutzt.add(ref)
+                        if seite and not (seite.isdigit() and (quellen[ref].document_id or quellen[ref].ksinr)):
+                            fehler.append(f"{dossier.key}/{ch.key}/{part.title!r}: [[{roh.strip()}]] names a page, "
+                                          "but the source is neither an attachment (document_id) nor minutes (ksinr)")
+            fehler += [f"{dossier.key}/{ch.key}: source {ref!r} is cited nowhere" for ref in quellen if ref not in benutzt]
+            # What grows beyond three parts is split — on a page with many chapters.
+            if len(dossier.chapters) > 4 and len(ch.parts) > 3:
+                fehler.append(f"{dossier.key}/{ch.key}: {len(ch.parts)} parts, at most three with this many chapters")
+            # The figure on a tile is one of the chapter's text, where its source is.
+            text = " ".join([p.text for p in ch.parts] + [r[1] for p in ch.parts for r in p.rows])
+            fehler += [f"{dossier.key}/{ch.key}: the tile says {ch.fact[0]!r}, the text does not name {zahl}"
+                       for zahl in re.findall(r"\d[\d.]*", ch.fact[0]) if zahl not in text]
+        kapitel = {ch.key for ch in dossier.chapters}
+        for shift in dossier.shifts:
+            fehler += [f"{dossier.key}/{shift.title!r}: the step of {st.said_label} names no source"
+                       for st in shift.steps if not (st.ksinr and st.page) and not st.source_url and not st.matter_key]
+        fehler += [f"{dossier.key}: block {b.title!r} points to chapter {b.chapter!r}, which does not exist"
+                   for b in dossier.public_blocks if b.chapter and b.chapter not in kapitel]
+        # A position by hand names the page behind each statement and a party
+        # the register knows; an answer in the table rests on one of these pages.
+        seiten = {stance.party: set(stance.sources) for stance in dossier.stances}
+        for frage in dossier.party_questions:
+            for a in frage.answers:
+                if a.kind not in themenakten_modell.ANSWER_KINDS or not (a.ksinr and a.page):
+                    fehler.append(f"{dossier.key}/{frage.year}/{a.party}: answer without kind or page of the minutes")
+                if a.party in seiten and (a.ksinr, a.page) not in seiten[a.party]:
+                    fehler.append(f"{dossier.key}/{frage.year}/{a.party}: page {a.page} of {a.ksinr} is not in the position")
+                if themenakten_grundlage._partei(a.party) != a.party:
+                    fehler.append(f"{dossier.key}/{frage.year}/{a.party}: not a party label of council.parties")
+        for stance in dossier.stances:
+            if not stance.text.rstrip().endswith("]]") or "[[" in themenakten_modell.MINUTES_MARKER.sub("", stance.text):
+                fehler.append(f"{dossier.key}/{stance.party}: the position needs [[ksinr:page]] behind its statements")
+            if themenakten_grundlage._partei(stance.party) != stance.party:
+                fehler.append(f"{dossier.key}/{stance.party}: not a party label of council.parties")
+        doppelt = [p for p, n in Counter(s.party for s in dossier.stances).items() if n > 1]
+        fehler += [f"{dossier.key}/{p}: two positions for one party" for p in doppelt]
+        # The timeline names stations by their key: a typo would drop one silently.
+        stationen = {k for k, _ in dossier.stations}
+        fehler += [f"{dossier.key}: station {k!r} is not in key_matter_keys" for k in stationen - set(dossier.key_matter_keys)]
+        fehler += [f"{dossier.key}: phase {ph.label!r} is a council decision without a station"
+                   for ph in dossier.phases if stationen and ph.matter_key and ph.matter_key not in stationen]
+        if len(dossier.beispielfragen_kurz) != len(dossier.beispielfragen):
+            fehler.append(f"{dossier.key}: every example question needs its short form")
+        # A place drawn by hand is an outline in Oldenburg, written as (lon, lat).
+        if dossier.site and (len(dossier.site) < 3 or any(
+                not (8.0 < lon < 8.4 and 53.0 < lat < 53.3) for lon, lat in dossier.site)):
+            fehler.append(f"{dossier.key}: site needs at least three points as (lon, lat) inside Oldenburg")
+        if dossier.site and dossier.site_plan:
+            fehler.append(f"{dossier.key}: either site or site_plan")
+    assert not fehler, "Chapter sources in council/themenakten.py:\n" + "\n".join(fehler)
+
+
+def test_every_topic_page_has_a_title_picture_and_a_free_photo_names_its_licence():
+    """Guard for two rules: a topic page never goes out without a title
+    picture, and a photo from outside the council documents — at the head or
+    in a chapter — lies in the repo in both widths, names author and licence at the picture and links its
+    source — the licence asks for exactly that."""
+    ordner = Path(themenakten.__file__).parent / "themenbilder"
+    quellen = (ordner / "QUELLEN.md").read_text(encoding="utf-8")
+    fehler: list[str] = []
+    for dossier in themenakten.THEMENAKTEN.values():
+        if not dossier.images:
+            fehler.append(f"{dossier.key}: no title picture")
+        for ch in dossier.chapters:
+            if ch.image is None and not all(ch.fact):
+                fehler.append(f"{dossier.key}/{ch.key}: a tile needs a picture or a fact")
+            # The credit of the dossier stands at the head; a chapter picture brings its own.
+            if ch.image is not None and not ch.image.credit:
+                fehler.append(f"{dossier.key}/{ch.key}: chapter picture without credit")
+        for img in themenakten.pictures(dossier):
+            if not img.file:
+                if not img.document_id or img.page < 1:
+                    fehler.append(f"{dossier.key}: picture without attachment page or file")
+                continue
+            for w in (640, 1280):
+                if not (ordner / f"{img.file}-{w}.jpg").is_file():
+                    fehler.append(f"{dossier.key}: {img.file}-{w}.jpg is missing")
+            if "CC" not in img.credit and "gemeinfrei" not in img.credit.lower():
+                fehler.append(f"{dossier.key}: {img.file} names no licence in its credit")
+            if not img.credit_url.startswith("https://"):
+                fehler.append(f"{dossier.key}: {img.file} links no source")
+            if f"`{img.file}`" not in quellen:
+                fehler.append(f"{dossier.key}: {img.file} has no line in QUELLEN.md")
+    assert not fehler, "\n".join(fehler)
+
+
+def test_page_foot_counts_only_what_the_register_holds_and_what_is_public():
+    """Guard for "Grundlage dieser Seite": the foot states how much was read
+    for a topic page. A number there must come from the entries of the
+    reading register, a page counts as read only inside an attachment's
+    outline, and an attachment of a template that is not public on the page
+    is neither listed nor counted."""
+    from council import themenakten_grundlage as grundlage
+
+    fehler: list[str] = []
+    for datei in sorted((Path(themenakten.__file__).parent / "themenakten_sichtung").glob("*.json")):
+        key = datei.stem
+        if key not in themenakten.THEMENAKTEN:
+            fehler.append(f"{key}: register without a topic page")
+            continue
+        reg = grundlage.register(key)
+        assert reg is not None
+        for a in reg["anlagen"]:
+            gedeckt = {s for g in a["gliederung"] for s in range(g["von"], g["bis"] + 1)}
+            if not 0 <= a["doppelt"] <= a["gelesen"] <= len(gedeckt) or (gedeckt and max(gedeckt) > a["seiten"]):
+                fehler.append(f"{key}: attachment {a['document_id']} counts {a['gelesen']} pages read, "
+                              f"outline covers {len(gedeckt)} of {a['seiten']}")
+            if not a["vorlagen"] or not a["worum"]:
+                fehler.append(f"{key}: attachment {a['document_id']} without template or summary")
+        for d in reg["debatten"]:
+            if d["beitraege"] < 1 or not d["positionen"] or not all(p["fraktion"] and p["satz"] for p in d["positionen"]):
+                fehler.append(f"{key}: debate {d['ksinr']}-{d['top']} without speeches or positions")
+    assert not fehler, "\n".join(fehler)
+
+    class _Store:
+        def protokoll_urls_fuer(self, ksinrs):
+            return {k: f"https://example.org/protokoll/{k}" for k in ksinrs}
+
+    key = "caecilienbruecke"
+    reg = grundlage.register(key)
+    alle = {v for a in reg["anlagen"] for v in a["vorlagen"]}
+    voll = grundlage.counts(_Store(), key, alle)
+    listen = grundlage.lists(_Store(), key, alle)
+    assert voll["anlagen"] == len(listen["anlagen"]) == len(reg["anlagen"])
+    assert voll["debatten"] == len(listen["debatten"]) == len(reg["debatten"])
+    # A page that repeats one of an older attachment is counted once.
+    assert voll["seiten_gelesen"] == sum(a["gelesen"] - a["doppelt"] for a in reg["anlagen"])
+    assert voll["seiten"] == voll["seiten_gelesen"] + voll["seiten_doppelt"] + voll["seiten_ohne_text"]
+    assert voll["wortbeitraege"] == sum(d["beitraege"] for d in listen["debatten"])
+    # One template taken off the page: its attachments leave list and count.
+    eine = sorted(alle)[0]
+    weniger = grundlage.counts(_Store(), key, alle - {eine})
+    weg = [a for a in reg["anlagen"] if set(a["vorlagen"]) <= {eine}]
+    assert weg and weniger["anlagen"] == voll["anlagen"] - len(weg)
+    assert weniger["seiten"] == voll["seiten"] - sum(a["seiten"] for a in weg)
+    # No template public and no minutes: nothing to state.
+
+    class _Leer:
+        def protokoll_urls_fuer(self, ksinrs):
+            return {}
+
+    assert grundlage.counts(_Leer(), key, set()) is None
+    assert grundlage.counts(_Store(), "gibts-nicht", alle) is None
+
+
+def _model_says(monkeypatch, content: str) -> list[dict]:
+    """Let the analysis model answer ``content``; returns the calls it got."""
+    from types import SimpleNamespace
+
+    from council import qa
+
+    calls: list[dict] = []
+
+    def chat_complete(**kwargs):
+        calls.append(kwargs)
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=content))])
+
+    qa._ANALYSE_CACHE.clear()
+    monkeypatch.setattr(qa.llm, "chat_complete", chat_complete)
+    return calls
+
+
+def _decision_says(monkeypatch, result):
+    from council import qa
+
+    calls: list[dict] = []
+
+    def decide(**kwargs):
+        calls.append(kwargs)
+        if isinstance(result, BaseException):
+            raise result
+        return result
+
+    qa._ANALYSE_CACHE.clear()
+    monkeypatch.setattr(qa.llm, "decide", decide)
+    return calls
+
+
+def test_topic_page_analysis_reads_the_judgement_and_searches_decisions_only(monkeypatch):
+    """Topic-page analysis runs ``llm.decide`` first and falls through to the
+    short chat analysis only when undecided, unclear, a party question or on
+    error; both paths emit a valid decisions-only plan."""
+    from council import qa
+    from kern import llm
+
+    # Confident no -> on_topic False, no chat call at all.
+    chat_calls = _model_says(monkeypatch, "{}")
+    dec_calls = _decision_says(monkeypatch, {
+        "zum_thema": {"type": "noul", "noul": 0.03},
+        "typ": {"type": "choice", "choice": "money"},
+        "eng": {"type": "noul", "noul": 0.9},
+        "unklar": {"type": "noul", "noul": 0.02},
+    })
+    fremd = qa.analyse_topic_question("Was kostet das Stadion?", topic="Cäcilienbrücke — Neubau")
+    assert fremd["on_topic"] is False
+    assert fremd["weg"] == "entscheidung"
+    assert len(dec_calls) == 1 and chat_calls == []
+
+    # Confident yes -> typed result, valid decisions-only plan, no chat call;
+    # with history, the topic title is added to `terms`.
+    chat_calls = _model_says(monkeypatch, "{}")
+    dec_calls = _decision_says(monkeypatch, {
+        "zum_thema": {"type": "noul", "noul": 0.95},
+        "typ": {"type": "choice", "choice": "money"},
+        "eng": {"type": "noul", "noul": 0.85},
+        "unklar": {"type": "noul", "noul": 0.05},
+    })
+    ja = qa.analyse_topic_question("Was kostet das?", topic="Cäcilienbrücke — Neubau")
+    assert ja["on_topic"] is True
+    assert ja["weg"] == "entscheidung"
+    assert (ja["question"], ja["terms"], ja["kind"], ja["party"], ja["variants"],
+            ja["eng"], ja["unklar"]) == ("Was kostet das?", "Was kostet das?",
+                                         "money", None, [], True, False)
+    plan = ja["rechercheplan"]
+    assert plan["valid"] is True
+    assert qa.research_channel_enabled(plan, "decisions", fallback=False) is True
+    assert qa.research_channel_enabled(plan, "press", fallback=True) is False
+    assert qa.research_channel_enabled(plan, "debates", fallback=True) is False
+    assert len(dec_calls) == 1 and chat_calls == []
+
+    mit_verlauf = qa.analyse_topic_question(
+        "Was kostet das?", topic="Cäcilienbrücke — Neubau",
+        verlauf=[{"question": "Wann wird gebaut?", "answer": "2027"}],
+    )
+    assert mit_verlauf["terms"] == "Was kostet das? Cäcilienbrücke"
+    assert mit_verlauf["weg"] == "entscheidung" and chat_calls == []
+
+    # Undecided (0.4), unclear (0.9), `typ` party, and `decide` raising ->
+    # each falls through to the chat path, whose stubbed answer comes back.
+    fallbacks = [
+        {"zum_thema": {"type": "noul", "noul": 0.4}, "typ": {"type": "choice", "choice": "topic"},
+         "eng": {"type": "noul", "noul": 0.1}, "unklar": {"type": "noul", "noul": 0.05}},
+        {"zum_thema": {"type": "noul", "noul": 0.9}, "typ": {"type": "choice", "choice": "topic"},
+         "eng": {"type": "noul", "noul": 0.1}, "unklar": {"type": "noul", "noul": 0.9}},
+        {"zum_thema": {"type": "noul", "noul": 0.9}, "typ": {"type": "choice", "choice": "party"},
+         "eng": {"type": "noul", "noul": 0.1}, "unklar": {"type": "noul", "noul": 0.05}},
+        llm.EntscheidungFehler("timeout"),
+    ]
+    for antwort in fallbacks:
+        chat_calls = _model_says(
+            monkeypatch,
+            '{"zum_thema": true, "question": "Wie steht die SPD zur Cäcilienbrücke?", '
+            '"terms": "Cäcilienbrücke SPD", "kind": "party", "party": "SPD", "eng": false}',
+        )
+        _decision_says(monkeypatch, antwort)
+        res = qa.analyse_topic_question("Wie steht die SPD dazu?", topic="Cäcilienbrücke — Neubau")
+        assert len(chat_calls) == 1
+        assert res["weg"] == "llm"
+        assert (res["kind"], res["party"], res["on_topic"]) == ("party", "SPD", True)
+
+    # On the chat path a missing field is a yes: the page must not turn a
+    # reader away on a model that forgot a key.
+    _decision_says(monkeypatch, llm.EntscheidungFehler("timeout"))
+    _model_says(monkeypatch, '{"question": "Wann wird gebaut?", "terms": "Baubeginn", "kind": "history"}')
+    assert qa.analyse_topic_question("Wann wird gebaut?", topic="Cäcilienbrücke")["on_topic"] is True
+
+    # No JSON on the LLM fallback -> caller takes the general analysis.
+    _model_says(monkeypatch, "Das kann ich nicht beurteilen.")
+    _decision_says(monkeypatch, llm.EntscheidungFehler("timeout"))
+    assert qa.analyse_topic_question("Wann wird gebaut?", topic="Cäcilienbrücke") is None
+
+
+def test_question_block_sends_another_subject_on_and_lottis_window_does_not(tmp_path, monkeypatch):
+    """Asked in the question block of a topic page (``surface: page``), a
+    question about something else ends with ``done.other_topic`` — no search,
+    nothing stored. A hard exclusion of the dossier gets there without a model
+    call of either kind."""
+    import json
+
+    from app.deps import get_council_store
+    from app.main import app
+    from council import qa
+
+    store = _build_store(tmp_path)
+    matters.build(store)
+    themenakten.load_dossier(store, themenakten.STADION_KEY)
+    monkeypatch.setenv("FEATURE_FLAGS", "akten-suche,themenakten,themenseiten")
+    app.dependency_overrides[get_council_store] = lambda: store
+    monkeypatch.setattr(qa, "analyse_query", lambda *a, **k: (_ for _ in ()).throw(
+        AssertionError("the general analysis must not run for the question block")))
+
+    def ask(client, question: str, surface: str) -> list[dict]:
+        screen = {"route": "/council/thema", "surface": surface,
+                  "refs": {"slug": "stadion-maastrichter-strasse"}}
+        with client.stream("POST", "/api/council/ask", json={"question": question, "screen": screen}) as r:
+            assert r.status_code == 200
+            text = "".join(r.iter_text())
+        return [json.loads(line[6:]) for line in text.splitlines() if line.startswith("data: ")]
+
+    try:
+        client = TestClient(app)
+        client.post("/api/auth/register", json={
+            "display_name": "Testkonto", "email": "frage@example.org", "password": "password123"})
+
+        chat_calls = _model_says(monkeypatch, "{}")
+        dec_calls = _decision_says(monkeypatch, {
+            "zum_thema": {"type": "noul", "noul": 0.04},
+            "typ": {"type": "choice", "choice": "topic"},
+            "eng": {"type": "noul", "noul": 0.2},
+            "unklar": {"type": "noul", "noul": 0.05},
+        })
+        events = ask(client, "Wann tagt der Rat das nächste Mal?", "page")
+        assert len(dec_calls) == 1 and chat_calls == []
+        assert not {"sources", "suggestions"} & {e["type"] for e in events}
+        assert events[-1]["other_topic"] is True
+        assert "conversation_id" not in events[-1]
+
+        chat_calls = _model_says(monkeypatch, "{}")
+        dec_calls = _decision_says(monkeypatch, {})
+        events = ask(client, "Was wurde zum Marschwegstadion beschlossen?", "page")
+        assert dec_calls == [] and chat_calls == []
+        assert events[-1].get("other_topic") is True
+
+        # Lotti's window on the same page answers anything: the same question
+        # takes the general path there (which this test forbids, hence the error
+        # event instead of an answer — but never `other_topic`).
+        events = ask(client, "Wann tagt der Rat das nächste Mal?", "lotti")
+        assert not any(e.get("other_topic") for e in events)
+    finally:
+        app.dependency_overrides.pop(get_council_store, None)
         store.close()

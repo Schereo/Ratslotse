@@ -5,7 +5,6 @@ Run daily via cron: 0 7 * * *
 from __future__ import annotations
 
 import hashlib
-import re
 import sys
 from pathlib import Path
 
@@ -17,16 +16,17 @@ load_dotenv(ROOT / ".env")
 
 from kern import notify
 from kern.store import Store
-from kern import digest_email
 from council.store import CouncilStore
 from council.scraper import CouncilScraper
-from council.agenda_diff import (anlagen_schluessel, diff_html, diff_satz,
+from council.agenda_diff import (anlagen_schluessel, diff_satz,
                                  diff_tagesordnung, hat_aenderungen,
                                  nur_nummern_versatz)
 from council import indexnow, social_text
-from council.committee_summary import sitzungskopf, summarize_agenda_items
+from council.committee_rules import RENAMED
+from council.committee_summary import summarize_agenda_items
 from council.ergebnisse import sitzung_href
 from council import tagesordnung_mail
+from kern import digest_email
 
 RATSLOTSE_DB = ROOT / "data" / "ratslotse.sqlite"
 COUNCIL_DB = ROOT / "data" / "council.sqlite"
@@ -70,21 +70,15 @@ def _stunden_bis(session_date: str, session_time: str) -> float:
     return (beginn - datetime.now()).total_seconds() / 3600
 
 
-_ALT_LINK = re.compile(r"\s*<a href=\"[^\"]*si0057[^\"]*\">[^<]*</a>\s*$")
-_ALT_KOPF = re.compile(r"\A<b>[^<]*</b>\n📅[^\n]*\n(?:📍[^\n]*\n)?\n")
-
-
-def _kartentexte(council_store: CouncilStore, ksinr: int) -> dict[str, str]:
-    """Kartentexte dieser Sitzung — fehlende sofort schreiben.
+def _kartentexte(council_store: CouncilStore, ksinr: int) -> None:
+    """Fehlende Kartentexte dieser Sitzung sofort schreiben.
 
     Warum hier und nicht erst im Nachtlauf (Tims Auftrag 30.08.26): Diese Mail
     geht raus, sobald eine Tagesordnung erscheint. ``social_kartentexte.py``
     läuft am nächsten Morgen um 7:45 — die Mail trüge bis dahin die
     titelbasierte Kurzfassung („Der Ausschuss berät über den Bebauungsplan
     837") statt des Satzes aus Vorlage und Anlagen („Geplant ist ein
-    Wohngebiet auf 8,6 Hektar nördlich Eßkamp mit 110 Wohneinheiten"). Und
-    weil der Block der Mail gecacht wird (``save_summary``), stünde die
-    schwächere Fassung dort dauerhaft fest.
+    Wohngebiet auf 8,6 Hektar nördlich Eßkamp mit 110 Wohneinheiten").
 
     Teurer wird es dadurch nicht: Die Texte würden ohnehin geschrieben, nur
     später — ``agenda_item_social`` ist der Zwischenspeicher für beide Wege.
@@ -105,10 +99,6 @@ def _kartentexte(council_store: CouncilStore, ksinr: int) -> dict[str, str]:
     except Exception as exc:  # noqa: BLE001 — Anreicherung ist Kür, nie Blocker
         print(f"  ⚠️ Kartentexte für {ksinr} fehlgeschlagen: {exc!r} — "
               f"die Mail nimmt die Kurzfassungen")
-    try:
-        return council_store.agenda_social_texts(ksinr)
-    except Exception:  # noqa: BLE001
-        return {}
 
 
 #: Höchstens so viele Punkte bewertet der Mail-Lauf nach. Drei Tranchen zu 20
@@ -117,22 +107,20 @@ def _kartentexte(council_store: CouncilStore, ksinr: int) -> dict[str, str]:
 _TRAGWEITE_MAIL_MAX = 60
 
 
-def _tragweite_der_sitzung(council_store: CouncilStore, ksinr: int) -> dict[str, int]:
-    """Die Tragweite dieser Sitzung — fehlende sofort bewerten.
+def _tragweite_der_sitzung(council_store: CouncilStore, ksinr: int) -> None:
+    """Fehlende Bewertungen der Tragweite dieser Sitzung sofort nachholen.
 
     Dasselbe Muster und derselbe Grund wie bei ``_kartentexte``: Der
     Tranchen-Lauf am Ende dieses Skripts steht HINTER der Meldeschleife, eine
     frisch erschienene Tagesordnung wäre also noch unbewertet, wenn ihre Mail
-    gebaut wird — und weil der Block gecacht wird (``save_summary``), bekäme
-    sie ihre Hervorhebung auch später nie.
+    gebaut wird.
 
     Teurer wird es dadurch nicht: Diese Punkte stünden ohnehin auf der Liste
     des Laufs unten, sie sind hier nur früher dran; ``agenda_item_impact`` ist
     der Zwischenspeicher für beide Wege.
 
-    Best effort. Reißt das Modell, kommt ein leeres Verzeichnis zurück und die
-    Mail bleibt die lange Liste, die sie vorher war — das ist der ehrliche
-    Rückfall, keine geratene Rangfolge.
+    Best effort. Reißt das Modell, kommt die Mail ohne „Das Wichtigste“ — das
+    ist der ehrliche Rückfall, keine geratene Rangfolge.
     """
     try:
         from council.impact import BATCH_SIZE, rate_agenda_batch  # noqa: PLC0415
@@ -157,11 +145,7 @@ def _tragweite_der_sitzung(council_store: CouncilStore, ksinr: int) -> dict[str,
                   f"den Rest bewertet der Tranchen-Lauf")
     except Exception as exc:  # noqa: BLE001 — Hervorhebung ist Kür, nie Blocker
         print(f"  ⚠️ Tragweite für {ksinr} fehlgeschlagen: {exc!r} — "
-              f"die Mail bleibt bei der reinen Liste")
-    try:
-        return council_store.agenda_wichtigkeit(ksinr)
-    except Exception:  # noqa: BLE001
-        return {}
+              f"die Mail kommt ohne Hervorhebung")
 
 
 def _sitzung_ist_wichtig(council_store: CouncilStore, ksinr: int) -> bool:
@@ -173,71 +157,57 @@ def _sitzung_ist_wichtig(council_store: CouncilStore, ksinr: int) -> bool:
     return any(w >= CouncilStore.TOP_MINDEST for w in werte)
 
 
-def _aufzaehlung(council_store: CouncilStore, ksinr: int, punkte: list[dict]) -> str:
-    """Die Aufzählung der Mail — je Punkt der bessere der beiden Sätze,
-    das Wichtigste vorweg.
+def _gespeicherte_punkte(council_store: CouncilStore, ksinr: int,
+                         agenda_hash: str) -> list[dict] | None:
+    """The items of this agenda state with their sentences, if already written.
 
-    Der Kartentext schlägt die Kurzfassung, weil er Vorlage UND Anlagen
-    gesehen hat; die Kurzfassung entsteht allein aus dem Titel und bleibt der
-    Rückfall (dieselbe Reihenfolge wie in der App, ``store.agenda_items``).
-
-    Und die Kennung eines Dringlichkeitsantrags heißt in der Mail, was sie
-    ist: „DZT 1" ist eine Nummer, die wir selbst vergeben haben — im
-    Ratsinformationssystem sucht man sie vergeblich.
-
-    Gesetzt wird der Block in ``council/tagesordnung_mail.py`` — dort stehen
-    auch die Regeln für „Das Wichtigste". Die Vorabend-Erinnerung (N5) baut
-    ihn aus denselben Teilen; hier kommt nur dazu, dass fehlende Sätze und
-    Bewertungen vorher noch geschrieben werden.
+    ``[]`` = formalities only, ``None`` = not written yet for this state. Until
+    12/2026 the finished HTML was cached instead; every change of the layout
+    then needed a rule for the blocks from before. The mail is now built from
+    the stored sentences each time, which costs no model call.
     """
-    kartentexte = _kartentexte(council_store, ksinr)
-    titel = {i["item_number"]: i["title"] for i in council_store.agenda_items(ksinr)}
-    return tagesordnung_mail.aufzaehlung(
-        [{"number": p["number"], "title": titel.get(p["number"]),
-          "text": kartentexte.get(p["number"]) or p["summary"]} for p in punkte],
-        _tragweite_der_sitzung(council_store, ksinr))
+    fertig = council_store.get_cached_summary(ksinr, agenda_hash)
+    if fertig is None:
+        return None
+    if fertig == "":
+        return []
+    return council_store.item_summaries(ksinr, agenda_hash) or None
 
 
-def _gecachte_aufzaehlung(council_store: CouncilStore, ksinr: int,
-                          agenda_hash: str) -> str | None:
-    """Der gecachte Mail-Block — und wo er noch aus der Zeit ohne Überschriften
-    stammt, ein frischer aus den gespeicherten Sätzen.
+def _punkte_schreiben(council_store: CouncilStore, session, agenda_hash: str) -> list[dict] | None:
+    """Have the sentences of a new agenda written and stored; ``None`` on failure."""
+    try:
+        # Strukturiert holen: dieselben Sätze stehen in der Mail UND (seit Tims
+        # Wunsch 12.08.) unter den TOPs in der App.
+        punkte = summarize_agenda_items(
+            committee=session.committee,
+            session_date=session.session_date,
+            agenda_items=session.agenda_items,
+        )
+    except Exception as exc:  # noqa: BLE001
+        # Ein LLM-Fehler bei EINER Sitzung (Provider-Content-Filter, ein
+        # unretrybarer API-Fehler, kaputte Antwort) darf nicht den ganzen
+        # Lauf für alle Konten abbrechen. Die Benachrichtigung geht dann ohne
+        # Zusammenfassung raus (nur mit Link), und die nächste Runde versucht
+        # es erneut.
+        print(f"  ⚠️ summarize_agenda fehlgeschlagen für {session.committee} "
+              f"am {session.session_date}: {exc!r} — Meldung geht ohne Zusammenfassung raus")
+        return None
+    if punkte is None:
+        # LLM-Antwort unbrauchbar → NICHT merken, sonst stünde für diese
+        # Tagesordnung dauerhaft eine falsche Aussage fest.
+        return None
+    council_store.save_item_summaries(session.ksinr, agenda_hash, punkte)
+    # The marker that this state is done; '' = formalities only.
+    council_store.save_summary(session.ksinr, agenda_hash, "punkte" if punkte else "")
+    if punkte:
+        _kartentexte(council_store, session.ksinr)
+        _tragweite_der_sitzung(council_store, session.ksinr)
+    return punkte
 
-    Der Block wird je Tagesordnung EINMAL gebaut und dann jedem weiteren
-    Abonnenten unverändert geschickt. Ohne diesen Schritt bekäme, wer den Rat
-    heute abonniert, für die Sitzung am 28.09. noch die Liste ohne Titel —
-    obwohl die Sätze dazu längst gespeichert sind (``agenda_item_summaries``).
-    Kostet nichts: kein Modell, nur ein Neubau aus der Datenbank. Wo die
-    Sätze fehlen, bleibt der alte Block stehen — lieber der als keiner.
-    """
-    summary = _ohne_altkopf(_ohne_altlink(council_store.get_cached_summary(ksinr, agenda_hash)))
-    if not summary or tagesordnung_mail.TOP_MARKE in summary:
-        return summary
-    punkte = council_store.item_summaries(ksinr, agenda_hash)
-    if not punkte:
-        return summary
-    summary = _aufzaehlung(council_store, ksinr, punkte)
-    council_store.save_summary(ksinr, agenda_hash, summary)
-    return summary
 
-
-def _ohne_altlink(summary: str | None) -> str | None:
-    """Gecachte Zusammenfassungen aus der Zeit, als `summarize_agenda` den
-    Ratsinfo-Link selbst anhängte. Ohne diesen Schnitt stünden in der Mail zwei
-    Wege zur Tagesordnung — der alte im Text, der neue als Knopf darunter.
-    Neu erzeugte Zusammenfassungen enthalten den Link nicht mehr, der Ausdruck
-    trifft dann einfach nichts."""
-    return summary if summary is None else _ALT_LINK.sub("", summary)
-
-
-def _ohne_altkopf(summary: str | None) -> str | None:
-    """Dasselbe für den Kopf, den `summarize_agenda` früher mitcachte.
-
-    In diesen Altbeständen steckt eine Ortsmarke ohne Ort (der Ort fehlte in
-    den Sitzungsdaten). Der Kopf kommt jetzt frisch vom Aufrufer — der alte
-    muss also weg, sonst stünde er zweimal in der Mail, einmal davon falsch.
-    """
-    return summary if summary is None else _ALT_KOPF.sub("", summary)
+def _mail_punkte(punkte: list[dict] | None) -> list[dict] | None:
+    return None if punkte is None else [{"number": p["number"], "text": p["summary"]} for p in punkte]
 
 
 def _diff_fuer(alt: list[dict] | None, jetzt: list[dict]) -> dict | None:
@@ -259,25 +229,12 @@ def _diff_fuer(alt: list[dict] | None, jetzt: list[dict]) -> dict | None:
     return diff_tagesordnung(alt, jetzt)
 
 
-def _aenderungs_teil(alt: list[dict] | None, jetzt: list[dict]) -> str | None:
-    """Der Diff-Block einer Änderungsmeldung — drei Ausgänge:
-
-    * ``None`` — keine Vergleichsbasis (Stand von vor der Snapshot-Zeit).
-      Dann geht die vollständige Tagesordnung raus, wie eh und je.
-    * ``""`` — der Hash ist anders, die Tagesordnung liest sich aber gleich
-      (etwa nur eine andere Reihenfolge im Quelltext). Dazu gibt es nichts zu
-      sagen; der Aufrufer meldet dann gar nicht.
-    * sonst die farbmarkierte Liste der Unterschiede.
-    """
-    d = _diff_fuer(alt, jetzt)
-    if d is None:
-        return None
-    return diff_html(d) if hat_aenderungen(d) else ""
-
-
 def main() -> dict:
     """Gibt die Kennzahlen des Laufs für die Cron-Übersicht zurück."""
     ratslotse_store = Store(RATSLOTSE_DB)
+    moved = ratslotse_store.move_subscriptions(RENAMED)
+    if moved:
+        print(f"Moved {moved} subscriptions to renamed committees")
     all_subs = ratslotse_store.get_all_subscriptions()       # {owner_id: [committee_name]}
     targets = ratslotse_store.get_subscription_targets()     # {owner_id: {channel, chat, email}}
 
@@ -378,67 +335,24 @@ def main() -> dict:
         if not pending_new and not pending_update:
             continue
 
-        # The summary depends only on the session — compute once and cache.
-        # A cached '' means "only routine TOPs" (still a valid cache hit).
-        summary = _gecachte_aufzaehlung(council_store, ksinr, agenda_hash)
-        if summary is None:
-            try:
-                # Strukturiert holen: dieselben Sätze stehen in der Mail UND
-                # (seit Tims Wunsch 12.08.) unter den TOPs in der App.
-                punkte = summarize_agenda_items(
-                    committee=session.committee,
-                    session_date=session.session_date,
-                    agenda_items=session.agenda_items,
-                )
-                if punkte is None:
-                    summary = None
-                else:
-                    council_store.save_item_summaries(ksinr, agenda_hash, punkte)
-                    summary = _aufzaehlung(council_store, ksinr, punkte)
-            except Exception as exc:  # noqa: BLE001
-                # Ein LLM-Fehler bei EINER Sitzung (Provider-Content-Filter, ein
-                # unretrybarer API-Fehler, kaputte Antwort) darf nicht den ganzen
-                # Lauf für alle Konten abbrechen. summary=None ist ein gültiger
-                # Zustand: Die Benachrichtigung geht dann ohne Zusammenfassung
-                # raus (nur mit Link), und die nächste Runde versucht es erneut.
-                print(f"  ⚠️ summarize_agenda fehlgeschlagen für {session.committee} "
-                      f"am {session.session_date}: {exc!r} — Meldung geht ohne Zusammenfassung raus")
-                summary = None
-            # None = LLM-Antwort unbrauchbar → NICHT cachen (sonst stünde für
-            # diese Tagesordnung dauerhaft eine falsche Aussage fest); die
-            # Benachrichtigung geht trotzdem raus, nur ohne Zusammenfassung.
-            if summary is not None:
-                council_store.save_summary(ksinr, agenda_hash, summary)
+        # The sentences depend only on the session — written once, then stored.
+        punkte = _gespeicherte_punkte(council_store, ksinr, agenda_hash)
+        if punkte is None:
+            punkte = _punkte_schreiben(council_store, session, agenda_hash)
+        punkte = _mail_punkte(punkte)
 
-        # Der Weg zurück in die App ist derselbe, egal ob die Zusammenfassung
-        # geklappt hat: Knopf auf die Sitzung, Ratsinfo als leiser Nebenlink.
-        wege = (digest_email.knopf(sitzung_href(ksinr), "Tagesordnung ansehen")
-                + digest_email.nebenlink(session.url, "Im Ratsinformationssystem öffnen"))
         # „Warum bekommst du das?" — mit Direktlink auf den Schalter, um den es
         # geht. Die Änderungs-Meldung nennt zusätzlich ihren eigenen
         # Abschalt-Weg: Abo behalten, nur die Änderungs-Meldungen loswerden.
         reason = digest_email.gremium_abo_begruendung(session.committee)
         grund_update = digest_email.gremium_abo_begruendung(
             session.committee, mit_aenderungs_schalter=True)
-        # Ein Kopf für alle drei Fälle, aus frischen Sitzungsdaten — vorher gab
-        # es zwei: einen aus der Zusammenfassung (mit deutschem Datum) und
-        # einen hier (mit ISO-Datum), je nachdem, ob das LLM geliefert hatte.
-        kopf = sitzungskopf(session.committee, session.session_date,
-                            session.session_time, session.location)
-
-        if summary:
-            base_message = kopf + "\n\n" + summary + wege
-        elif summary == "":
-            base_message = kopf + "<p>Die Tagesordnung enthält nur Routine-Punkte.</p>" + wege
-        else:  # Zusammenfassung fehlgeschlagen — nichts behaupten, nur verlinken.
-            base_message = kopf + wege
 
         subject = f"{session.committee}: Tagesordnung ist da"
-        # Push-Vorschau ohne den Mail-Kopf (Tims Wunsch 18.08.): Datum und
-        # Sitzungsort stehen dort nur im Weg — die Sache zuerst.
-        push_neu = (tagesordnung_mail.push_kurz(summary) if summary
-                    else "Die Tagesordnung enthält nur Routine-Punkte." if summary == ""
-                    else None)
+        # Die Push-Vorschau nennt die Sache; Datum und Ort stehen im Weg (Tims
+        # Wunsch 18.08.).
+        mail_neu, push_neu = (tagesordnung_mail.neu(session, punkte, council_store)
+                              if pending_new else ("", None))
         # Trägt die Sitzung einen Punkt mit großer Tragweite, darf die Meldung
         # an der Tagesgrenze vorbei (Tims Regel 06.09.2026) — dieselbe
         # Schwelle wie „Das Wichtigste" der Wochen-Karte. Ohne Bewertung keine
@@ -449,7 +363,7 @@ def main() -> dict:
                 continue
             print(f"  {session.session_date} {session.committee} → owner {owner_id} (neu)")
             notify.einreihen(ratslotse_store, owner_id, notify.N1_TAGESORDNUNG,
-                             subject, base_message + reason, sitzung_href(ksinr),
+                             subject, mail_neu + reason, sitzung_href(ksinr),
                              push_text=push_neu, wichtig=wichtig)
             council_store.mark_notified(ksinr, owner_id, agenda_hash)
             notifications_sent += 1
@@ -459,9 +373,8 @@ def main() -> dict:
         # Entferntes rot. Die Vergleichsbasis ist der Snapshot des Standes,
         # über den der jeweilige Owner zuletzt informiert wurde; Owner können
         # verschiedene Stände kennen, deshalb je last_hash ein eigenes Diff.
-        # Ohne Snapshot (Bestand von vor diesem Feature) kommt die
-        # bisherige Voll-Mail.
-        update_prefix = "<p><b>Die Tagesordnung hat sich geändert.</b></p>\n"
+        # Ohne Snapshot (Bestand von vor diesem Feature) kommt die ganze
+        # Tagesordnung.
         update_subject = f"{session.committee}: Tagesordnung geändert"
         diff_je_hash: dict[str, dict | None] = {}   # Diff je Vorher-Stand; None = keine Basis
         for owner_id in pending_update:
@@ -493,7 +406,7 @@ def main() -> dict:
                 council_store.mark_notified(ksinr, owner_id, agenda_hash)
                 continue
             if d is not None:
-                nachricht = update_prefix + kopf + diff_html(d) + wege + grund_update
+                nachricht = tagesordnung_mail.geaendert(session, d, council_store) + grund_update
                 # Die Push-Vorschau nennt die Änderungsart statt Datum und
                 # Ort; die Einzelheiten zeigt die Sitzungsseite hinterm Tap
                 # (Tims Wunsch 18.08.).
@@ -503,10 +416,8 @@ def main() -> dict:
                 # kommt die volle Liste — dann soll die Mail aber SAGEN, dass
                 # sie den ganzen Stand zeigt, statt so zu tun, als wäre alles
                 # davon neu (Tims Befund 18.08. an der Jugendhilfe-Mail).
-                ohne_basis = ("<p>Was genau sich geändert hat, lässt sich für diese "
-                              "Sitzung nicht mehr nachvollziehen — hier ist der "
-                              "aktuelle Stand der Tagesordnung.</p>\n")
-                nachricht = update_prefix + ohne_basis + base_message + grund_update
+                nachricht = tagesordnung_mail.geaendert_ohne_basis(
+                    session, punkte, council_store)[0] + grund_update
                 push_kurz = "Tippe für den aktuellen Stand der Tagesordnung."
             print(f"  {session.session_date} {session.committee} → owner {owner_id} "
                   f"(Änderung{', Diff' if d is not None else ''})")

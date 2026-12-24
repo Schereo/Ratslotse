@@ -14,6 +14,7 @@ place, and the detail tabs keep their own endpoints.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from datetime import datetime, timedelta
 
 #: Visit sources folded into the groups of the reach card; everything else
@@ -56,14 +57,57 @@ CRAWLER_OBEN = 4
 FEHLER_ALT_TAGE = 30
 
 
-def nutzung(wochen: dict, kohorten: dict, konten: dict, mails: dict, herkunft: dict) -> dict:
+#: Topics without a curated page named on the usage page — the candidates for
+#: the next one.
+WEITERE_THEMEN = 5
+
+
+def themenseiten(stats: dict, kuratiert: list[tuple[str, str]], namen: Callable[[str], str | None]) -> dict:
+    """The topic pages: every curated one with its visits from outside — also
+    the ones nobody opened — and the topics without a curated page that were
+    opened most.
+
+    ``stats`` is ``Store.topic_page_stats``, ``kuratiert`` the slug and title
+    of each curated page, ``namen`` gives the name of any other topic.
+    """
+    je_thema = {t["topic"]: t for t in stats["topics"]}
+    leer = {"visits": 0, "previous": 0 if stats["compared"] else None, "internal": 0,
+            "continued": 0, "signup": 0, "sources": []}
+
+    def zeile(slug: str, titel: str) -> dict:
+        t = je_thema.get(slug, leer)
+        return {"slug": slug, "title": titel, **{k: t[k] for k in leer}}
+
+    seiten = sorted((zeile(slug, titel) for slug, titel in kuratiert),
+                    key=lambda z: (-z["visits"], -z["internal"], z["title"]))
+    eigene = {slug for slug, _ in kuratiert}
+    andere = [t for t in stats["topics"] if t["topic"] not in eigene and t["visits"] + t["internal"]]
+    andere.sort(key=lambda t: -(t["visits"] + t["internal"]))
+    summe: dict[str, dict] = {}
+    for z in seiten:
+        for q in z["sources"]:
+            summe.setdefault(q["key"], {**q, "n": 0})["n"] += q["n"]
+    return {
+        "days": stats["days"],
+        "since": stats["since"],
+        "visits": sum(z["visits"] for z in seiten),
+        "sources": sorted(summe.values(), key=lambda q: -q["n"]),
+        "pages": seiten,
+        "other": [zeile(t["topic"], namen(t["topic"]) or t["topic"]) for t in andere[:WEITERE_THEMEN]],
+        "other_topics": len(andere),
+        "other_visits": sum(t["visits"] for t in andere),
+    }
+
+
+def nutzung(wochen: dict, kohorten: dict, konten: dict, mails: dict, herkunft: dict,
+            themen: dict) -> dict:
     """Usage: accounts per week, the steps of new accounts, activity per
     group, features, mail reasons and reach.
 
     ``wochen`` is ``Store.admin_wochen``, ``kohorten`` ``Store.admin_kohorten``,
     ``konten`` ``Store.admin_konten_nutzung``, ``mails``
     ``Store.mail_statistik`` and ``herkunft`` ``Store.traffic_stats`` — the
-    last three over the same span.
+    last three over the same span. ``themen`` comes from ``themenseiten``.
     """
     stufen = {s["key"]: s for s in kohorten["total"]}
     neu = stufen.get("registriert", {}).get("n", 0)
@@ -107,6 +151,7 @@ def nutzung(wochen: dict, kohorten: dict, konten: dict, mails: dict, herkunft: d
         "page_views": konten["page_views"],
         "sources": gruppen,
         "ai_services": dienste,
+        "topic_pages": themen,
         "pages": konten["pages"],
     }
 

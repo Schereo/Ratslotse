@@ -16,7 +16,7 @@
 // Text IM Balken ist Zusatz, kein Ersatz — und opt-in je Zeile
 // (`imBalken`), weil er nur auf Segmenten trägt, deren Farbe gegen
 // `--hh-seg-text` 4,5 : 1 hält (DESIGNSPRACHE § 4, Tafel-Regel). Gemessen
-// wird er im unsichtbaren Zwilling (`SegmentText`): nie verkleinert, nie
+// wird er in der Schrift des Segments (`SegmentText`): nie verkleinert, nie
 // abgeschnitten — eine gekappte 169,2 liest sich als 16.
 //
 // FARBEN: nur Rampen-Token. Ohne eigene Angabe verteilt die Zeile ihre
@@ -27,7 +27,7 @@
 // MATHE: pure Prozentrechnung. Keine d3-Abhängigkeit — die Form ist die
 // redaktionelle Aussage, nicht die Geometrie (Entscheidungsregel GB-15).
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { deZahl } from "@/components/grafik/format";
 import { cn } from "@/lib/utils";
 
@@ -61,8 +61,24 @@ const LETZTE_STUFE = { ein: 6, aus: 9 } as const;
 /** Unter diesem Anteil der Basis steht die Beschriftung außerhalb (GB-04). */
 const MINDEST_ANTEIL = 0.1;
 
+/** One canvas for every label. Until 12/2026 the text was measured in an
+ *  invisible twin in the DOM: each candidate written into it and read back,
+ *  which forced a layout of the whole page per candidate and segment — 471
+ *  of them in one task while /haushalt hydrated, 47 of its 117 ms. The
+ *  canvas measures with the same font and touches no layout. */
+let leinwand: CanvasRenderingContext2D | null | undefined;
+
+function textBreite(text: string, stil: CSSStyleDeclaration, groesse: string): number {
+  if (leinwand === undefined) leinwand = document.createElement("canvas").getContext("2d");
+  if (!leinwand) return Number.POSITIVE_INFINITY;
+  leinwand.font = `${stil.fontStyle} ${stil.fontWeight} ${groesse} ${stil.fontFamily}`;
+  leinwand.letterSpacing = stil.letterSpacing === "normal" ? "0px" : stil.letterSpacing;
+  // Rounded up like `scrollWidth`, which the twin read.
+  return Math.ceil(leinwand.measureText(text).width);
+}
+
 /** Beschriftungsregel wörtlich aus H-03: Ein Segment trägt seinen Text nur,
- *  wenn er WIRKLICH hineinpasst — gemessen im unsichtbaren Zwilling, nicht
+ *  wenn er WIRKLICH hineinpasst — gemessen in der Schrift des Segments, nicht
  *  geschätzt. Der Reihe nach probiert: „Name · Wert", „Kurzname · Wert",
  *  Kurzname, nichts. Nie verkleinern, nie abschneiden.
  *
@@ -70,10 +86,15 @@ const MINDEST_ANTEIL = 0.1;
  *  nur gesetzt, wenn sich das Ergebnis ändert — sonst stößt jeder Wechsel
  *  den ResizeObserver erneut an (Dauerflackern, Tim 16.08.). Nach dem
  *  Font-Swap wird noch einmal gemessen: Die Elementbreite ändert sich dabei
- *  nicht, der Observer schlüge also nie an. */
+ *  nicht, der Observer schlüge also nie an.
+ *
+ *  Gemessen wird nur LESEND und erst im ResizeObserver, also nach dem Layout
+ *  des Browsers: Gemessen im Effekt erzwang jedes Segment ein Layout mitten
+ *  in der Hydrierung, und seine Zustandsänderung zog ein synchrones
+ *  Neu-Rendern der ganzen Seite nach sich. Der Text steht deshalb einen Frame
+ *  später — der Server rendert ihn ohnehin leer. */
 export function SegmentText({ stufen }: { stufen: string[] }) {
   const box = useRef<HTMLSpanElement>(null);
-  const mess = useRef<HTMLSpanElement>(null);
   const [text, setText] = useState("");
   /** Breite Segmente setzen ihren Text größer (die Regel der Kacheln:
    *  Schrift folgt der Fläche). Gemessen, nicht geraten — ab 180 px. */
@@ -83,37 +104,36 @@ export function SegmentText({ stufen }: { stufen: string[] }) {
   // Trennzeichens, weil die Kandidaten selbst Mittelpunkte und Kommata tragen.
   const key = JSON.stringify(stufen);
 
-  useLayoutEffect(() => {
-    const el = box.current, m = mess.current;
-    if (!el || !m) return;
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
     const kandidaten = JSON.parse(key) as string[];
     const entscheide = () => {
-      // clientWidth SCHLIESST das Padding ein, der Zwilling misst nur den
-      // Text — ohne Abzug hielten wir einen Namen für passend, obwohl die
-      // 16 px Innenabstand fehlten und er doch überlief.
+      // clientWidth SCHLIESST das Padding ein, gemessen wird nur der Text —
+      // ohne Abzug hielten wir einen Namen für passend, obwohl die 16 px
+      // Innenabstand fehlten und er doch überlief.
       const stil = getComputedStyle(el);
       const platz = el.clientWidth
         - parseFloat(stil.paddingLeft || "0") - parseFloat(stil.paddingRight || "0");
       const gr = platz >= 180;
       setGross((alt) => (alt === gr ? alt : gr));
       // Gemessen wird in der Schrift, die der Text DANACH trägt: Wuchs ein
-      // Segment über 180 px, maß der Zwilling noch klein, der Text stand dann
+      // Segment über 180 px, maß die Messung noch klein, der Text stand dann
       // groß da und lief über — und weil sich die Breite nicht mehr änderte,
       // maß niemand nach (gesehen beim Jahreswechsel auf /haushalt, 04.12.2026).
-      m.style.fontSize = gr ? "12.5px" : getComputedStyle(el.parentElement ?? el).fontSize;
-      let passend = "";
-      for (const k of kandidaten) {
-        m.textContent = k;
-        if (m.scrollWidth <= platz) { passend = k; break; }
-      }
-      m.textContent = "";
+      const groesse = gr ? "12.5px" : getComputedStyle(el.parentElement ?? el).fontSize;
+      const passend = kandidaten.find((k) => textBreite(k, stil, groesse) <= platz) ?? "";
       setText((alt) => (alt === passend ? alt : passend));
     };
-    entscheide();
+    // Observing reports the size once at the next layout, so this is the
+    // first measurement too.
     const ro = new ResizeObserver(entscheide);
     ro.observe(el);
     let lebt = true;
-    document.fonts?.ready.then(() => { if (lebt) entscheide(); });
+    // After the font swap, observe afresh: that reports once more.
+    if (document.fonts && document.fonts.status !== "loaded") {
+      document.fonts.ready.then(() => { if (lebt) { ro.unobserve(el); ro.observe(el); } });
+    }
     return () => { lebt = false; ro.disconnect(); };
   }, [key]);
 
@@ -121,7 +141,6 @@ export function SegmentText({ stufen }: { stufen: string[] }) {
     <span ref={box} className={cn("relative block w-full overflow-hidden whitespace-nowrap px-2",
                                   gross && "text-[12.5px]")}>
       {text}
-      <span ref={mess} aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 whitespace-nowrap" />
     </span>
   );
 }

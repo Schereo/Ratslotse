@@ -9,11 +9,12 @@ import Link from "next/link";
 import { ArrowRight, ChevronDown, ExternalLink } from "lucide-react";
 import { formatDate } from "@/components/ui";
 import { OUTCOME_DOT_CLS, OUTCOME_WORD, normalizeParty, partyBrand, voteLabel } from "@/components/decision-ui";
-import { FragDenRatChat } from "@/components/frag-den-rat-chat";
+import { FragTafel, type ChatAblage } from "@/components/frag-den-rat-chat";
 import { useVorschlagsfragen } from "@/lib/vorschlagsfragen";
 import { KiStern } from "@/components/ki-stern";
-import { shortCommittee } from "@/lib/committees";
-import { decisionHref, sitzungHref } from "@/lib/routes";
+import { localTodayISO } from "@/lib/live";
+import { againOnAgenda, sessionPhase } from "@/lib/session-page";
+import { decisionHref, punktHref, sitzungHref } from "@/lib/routes";
 import type { ApiAntwort } from "@/lib/vertrag";
 import type { DecisionOutcome } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -23,12 +24,33 @@ export type Punkt = ApiAntwort<"/council/session/{ksinr}/item">;
 
 const KICKER = "font-mono text-meta uppercase tracking-[0.06em] text-muted-foreground";
 
-export function Vorgeschichte({ p, titel, bare }: { p: Punkt; titel: string | null; bare?: boolean }) {
+/** Wohin es von hier geht — solange davon noch etwas kommt. */
+export function kommendeStationen(p: Punkt, now: Date) {
+  const stopps = p.course_item.next_stops ?? [];
+  const heute = localTodayISO(now);
+  return stopps.some((s) => s.session_date.slice(0, 10) >= heute) ? stopps : [];
+}
+
+/** Was hinter dem Punkt liegt: Was „Wie es weitergeht“ schon zeigt, steht hier
+ *  nicht noch einmal, und „diese Sitzung“ allein ist keine Vorgeschichte. */
+export function bisherigeStationen(p: Punkt, now: Date): Punkt["history"] {
+  const kommt = new Set(kommendeStationen(p, now).map((s) => s.ksinr));
+  if (!kommt.size) return p.history;
+  const bisher = p.history.filter((s) => s.current || !kommt.has(s.ksinr));
+  return bisher.length > 1 ? bisher : [];
+}
+
+export function Vorgeschichte({ p, stationen = p.history, titel, bare }: {
+  p: Punkt; stationen?: Punkt["history"]; titel: string | null; bare?: boolean;
+}) {
+  // Lag dieselbe Sache unter mehreren Nummern vor („26/0681“ im Ausschuss,
+  // „26/0681/1“ im Rat), steht an jeder Station ihre Nummer.
+  const mitNummer = stationen.some((s) => s.template_number);
   return (
     <section className={bare ? undefined : "rounded-2xl border border-border bg-card p-5 shadow-sm"}>
       {titel && <h2 className="mb-3 font-display text-base font-semibold text-foreground">{titel}</h2>}
       <ol className="relative space-y-5 border-l-2 border-primary/25 pl-5">
-        {p.history.map((s, i) => {
+        {stationen.map((s, i) => {
           const o = s.outcome as DecisionOutcome | null;
           return (
             <li key={`${s.ksinr}-${i}`} className="relative">
@@ -37,6 +59,8 @@ export function Vorgeschichte({ p, titel, bare }: { p: Punkt; titel: string | nu
               <p className={cn("text-sm text-muted-foreground", s.current && "text-primary")}>
                 <span className={cn("font-semibold tabular-nums", s.current ? "text-primary" : "text-foreground")}>{formatDate(s.session_date)}</span>
                 {" · "}{s.committee}{s.current ? " · diese Sitzung" : ""}
+                {mitNummer && (s.template_number ?? p.item.template_number)
+                  ? ` · Vorlage\u00a0${s.template_number ?? p.item.template_number}` : ""}
               </p>
               {o && (
                 <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-foreground">
@@ -57,6 +81,42 @@ export function Vorgeschichte({ p, titel, bare }: { p: Punkt; titel: string | nu
           );
         })}
       </ol>
+    </section>
+  );
+}
+
+/** Frühere Vorlagen, die der Text dieser Vorlage selbst nennt — keine Suche
+ *  nach Ähnlichem (`cited_templates` in `council/store_outlook.py`). */
+export function GenannteVorlagen({ p, bare }: { p: Punkt; bare?: boolean }) {
+  const liste = p.cited_templates ?? [];
+  if (!liste.length) return null;
+  return (
+    <section aria-labelledby="genannt" className={bare ? cn(p.history.length > 0 && "mt-5") : "rounded-2xl border border-border bg-card p-5 shadow-sm"}>
+      <h2 id="genannt" className="font-display text-base font-semibold text-foreground">In der Vorlage genannt</h2>
+      <ul className="divide-y divide-border/60">
+        {liste.map((v) => {
+          const o = v.outcome as DecisionOutcome | null;
+          return (
+            <li key={v.template_number} className="pt-3 [&:not(:last-child)]:pb-2">
+              <p className="text-sm text-muted-foreground">
+                <span className="font-semibold tabular-nums text-foreground">{formatDate(v.session_date)}</span>
+                {" · "}{v.committee}{" · "}Vorlage{"\u00a0"}{v.template_number}
+              </p>
+              <p className="mt-1 text-[15px] font-medium leading-snug text-foreground">{v.title}</p>
+              {o && (
+                <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-foreground">
+                  <span className={cn("h-2 w-2 rounded-full", OUTCOME_DOT_CLS[o])} aria-hidden />
+                  {OUTCOME_WORD[o]}{v.vote ? <span className="font-normal text-muted-foreground"> · {voteLabel(v.vote)}</span> : null}
+                </p>
+              )}
+              <Link href={v.decision_id != null ? decisionHref(v.decision_id) : sitzungHref(v.ksinr, [v.item_number])}
+                className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+                {v.decision_id != null ? "Zum Beschluss" : `${v.item_number} in dieser Sitzung`} <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }
@@ -192,7 +252,12 @@ export function Unterlagen({ p, titel, bare }: { p: Punkt; titel: string | null;
  *  als Gegenstand (`ksinr` + `top` → `screen.refs`, Plan 3.10) — seit
  *  11.11.2026 direkt auf der Seite (`FragDenRatChat`). Ohne Konto führt eine
  *  Frage wie jeder Frage-Chip zur Anmeldung und danach zur Fragen-Seite. */
-export function FragDenRat({ p }: { p: Punkt }) {
+export function FragDenRat({ p, ablage, className }: {
+  p: Punkt;
+  className?: string;
+  /** Mitlesen: hebt das Gespräch je Punkt auf (s. `ChatAblage`). */
+  ablage?: ChatAblage;
+}) {
   const nr = p.item.item_number;
   const hat = (k: string) => p.documents.some((d) => d.kind === k);
   // Die festen Fragen sind nur noch der Rückfall: Passende zu genau diesem
@@ -209,50 +274,70 @@ export function FragDenRat({ p }: { p: Punkt }) {
     `/fragen?q=${encodeURIComponent(q)}&chip=1&ksinr=${p.ksinr}&top=${encodeURIComponent(nr)}`;
   const an = p.documents.length;
   return (
-    <section aria-labelledby="frag-den-rat" className="rounded-2xl border border-border bg-card shadow-sm">
-      <div className="border-b border-border p-4">
-        <h2 id="frag-den-rat" className="font-display text-base font-semibold text-foreground">
-          Frag den Rat
-          <KiStern className="ml-1" text="Automatische Antwort aus den Unterlagen zu diesem Punkt. Kann unvollständig sein — Quellen prüfen." />
-        </h2>
-        <p className="text-sm text-muted-foreground">zu diesem Punkt · {nr}</p>
-      </div>
-      {an > 0 && (
-        <p className="border-b border-border bg-primary/[0.06] px-4 py-2.5 text-sm text-foreground">
-          <span className={cn(KICKER, "mr-1")}>An Bord · {an} {an === 1 ? "Unterlage" : "Unterlagen"}</span>
-          Die Frage kennt diesen Punkt — du musst nichts erklären.
+    <FragTafel id="frag-den-rat" className={className}
+      zu={`zu ${nr}${an > 0 ? ` und ${an === 1 ? "seiner Unterlage" : `seinen ${an} Unterlagen`}` : ""}`}
+      hinweis="Automatische Antwort aus den Unterlagen zu diesem Punkt. Kann unvollständig sein — Quellen prüfen."
+      seite={{ route: "/council/punkt", refs: { ksinr: p.ksinr, item_number: nr } }}
+      vorschlaege={vorschlaege} fallbackHref={ziel} platzhalter="Deine Frage zu diesem Punkt …"
+      ablage={ablage && { map: ablage, key: nr }} />
+  );
+}
+
+/** Was als Nächstes passiert. Stand, Vorlage und Antragsteller stehen schon im
+ *  Kopf der Seite; hier wiederholten sie sich nur (23.12.2026). */
+export function WieEsWeitergeht({ p, now }: { p: Punkt; now: Date }) {
+  const naechster = p.course_item.next_on_agenda;
+  const tag = p.session_date.slice(0, 10);
+  const phase = sessionPhase(p, now);
+  const ab = p.session_time ? `${p.session_time.slice(0, 5)} Uhr` : null;
+  const erst = p.decision_id != null || p.has_protocol ? null
+    : phase === "past" ? `Das Protokoll liegt noch nicht vor. ${p.video_result ? "Das Ergebnis oben ist bis dahin vorläufig." : "Sobald es da ist, steht das Ergebnis hier."}`
+    : phase === "live" ? `Die Sitzung läuft${ab ? ` seit ${ab}` : ""}. Das Ergebnis steht hier, sobald das Protokoll vorliegt.`
+    : `Beraten wird ${tag === localTodayISO(now) ? "heute" : `am ${formatDate(tag)}`}${ab ? ` ab ${ab}` : ""}. Das Ergebnis steht hier, sobald das Protokoll vorliegt.`;
+  // Sind alle späteren Stationen vorbei, stehen sie in der Vorgeschichte.
+  const danach = kommendeStationen(p, now);
+  const geplant = danach.some((s) => s.ksinr == null) && p.item.template_number;
+  if (!erst && !naechster && !danach.length) return null;
+  return (
+    <section className="rounded-2xl border border-border bg-card p-4 text-sm shadow-sm" aria-labelledby="wie-weiter">
+      <h2 id="wie-weiter" className="font-display text-base font-semibold text-foreground">Wie es weitergeht</h2>
+      {erst && <p className="mt-1.5 text-foreground">{erst}</p>}
+      {naechster && (
+        <p className="mt-1.5 text-foreground">
+          <Link href={sitzungHref(naechster.ksinr, [naechster.item_number])} className="textlink">
+            Der Punkt {againOnAgenda(naechster, formatDate(naechster.session_date), now)}
+          </Link>.
         </p>
       )}
-      <FragDenRatChat seite={{ route: "/council/punkt", refs: { ksinr: p.ksinr, item_number: nr } }}
-        vorschlaege={vorschlaege} fallbackHref={ziel} platzhalter="Deine Frage zu diesem Punkt …" />
+      {danach.length > 0 && (
+        <>
+          <ol className="relative ml-1.5 mt-3 space-y-3 border-l-2 border-primary/25 pl-5">
+            <Station tag={tag} hier>{p.committee} · diese Sitzung</Station>
+            {danach.map((s) => (
+              <Station key={`${s.committee}|${s.session_date}`} tag={s.session_date}>
+                {s.ksinr != null && s.item_number
+                  ? <Link href={punktHref(s.ksinr, s.item_number)} className="textlink">{s.committee}</Link>
+                  : `${s.committee}${s.public ? "" : ", nichtöffentlich"}`}
+              </Station>
+            ))}
+          </ol>
+          {geplant && <p className="mt-3 text-meta text-muted-foreground">Geplant laut Vorlage {p.item.template_number}</p>}
+        </>
+      )}
     </section>
   );
 }
 
-export function AufEinenBlick({ p }: { p: Punkt }) {
-  const ci = p.course_item;
-  const kommend = p.session_date >= new Date().toISOString().slice(0, 10);
-  const zeilen: [string, string][] = [];
-  zeilen.push(["Stand", `${ci.type_label ?? "Punkt"} · ${shortCommittee(p.committee)} · ${formatDate(p.session_date)} · ${p.item.item_number}`]);
-  if (p.item.template_number) zeilen.push(["Vorlage", p.item.template_number]);
-  if (ci.applicant) zeilen.push(["Antrag von", ci.applicant]);
-  const weiter = ci.next_on_agenda
-    ? `Steht am ${formatDate(ci.next_on_agenda.session_date)} wieder auf der Tagesordnung (${ci.next_on_agenda.item_number}).`
-    : kommend ? "Ergebnisse stehen hier, sobald das Protokoll der Sitzung vorliegt." : null;
-  if (weiter) zeilen.push(["Wie es weitergeht", weiter]);
+/** Eine Station auf der Linie, ohne Ergebnis — wie in der Vorgeschichte. */
+function Station({ tag, hier, children }: { tag: string; hier?: boolean; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-border bg-card p-4 shadow-sm" aria-labelledby="auf-einen-blick">
-      <h2 id="auf-einen-blick" className="font-display text-base font-semibold text-foreground">Auf einen Blick</h2>
-      <dl className="mt-2 divide-y divide-border/60">
-        {zeilen.map(([k, v]) => (
-          <div key={k} className="py-2.5">
-            <dt className={KICKER}>{k}</dt>
-            <dd className="mt-0.5 text-sm text-foreground [overflow-wrap:anywhere]">{v}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+    <li className="relative">
+      <span aria-hidden className={cn("absolute -left-[27px] top-1 h-3 w-3 rounded-full",
+        hier ? "bg-primary" : "border-2 border-primary/50 bg-card")} />
+      <p className={hier ? "text-primary" : "text-muted-foreground"}>
+        <span className={cn("font-semibold tabular-nums", hier ? "text-primary" : "text-foreground")}>{formatDate(tag)}</span>
+        {" · "}{children}
+      </p>
+    </li>
   );
 }
-
-

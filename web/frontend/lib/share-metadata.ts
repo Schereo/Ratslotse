@@ -58,6 +58,7 @@ export async function vorschauMetadata(
   if (!key) return {};
   const v = await holeVorschau(art, key);
   if (!v) return { alternates: { canonical: pfad } };
+  const images = [v.image ?? VORSCHAUBILD];
   return {
     // Keep the search copy separate from the official messenger card.
     title: v.page_title ?? v.title,
@@ -65,17 +66,19 @@ export async function vorschauMetadata(
     alternates: { canonical: pfad },
     openGraph: {
       title: v.title, description: v.description, url: pfad, type: "article",
-      siteName: "Ratslotse", locale: "de_DE", images: [VORSCHAUBILD],
+      siteName: "Ratslotse", locale: "de_DE", images,
     },
-    twitter: { card: "summary_large_image", title: v.title, description: v.description, images: [VORSCHAUBILD] },
+    twitter: { card: "summary_large_image", title: v.title, description: v.description, images },
   };
 }
 
 /** The site's card picture (app/opengraph-image.png), named again here: a
  *  page that sets its own `openGraph` replaces the root layout's whole object,
  *  and with it the picture the file convention puts there — until 12/2026
- *  every shared decision, session, topic and person went out without one. */
-const VORSCHAUBILD = {
+ *  every shared decision, session, topic and person went out without one.
+ *  Every page with an `openGraph` of its own names it, unless it has a picture
+ *  of its own. */
+export const VORSCHAUBILD = {
   url: "/opengraph-image.png", width: 1200, height: 630,
   alt: "Ratslotse — Lotti, die Lotsenmöwe, mit Küken: Beschlüsse des Oldenburger Stadtrats, durchsuchbar, verständlich und mit KI-Antworten.",
 };

@@ -58,7 +58,7 @@ export function Summe({ label, value, ton, beleg, plan }: {
   return (
     <div className="min-w-0">
       <p className={cn(
-        "text-[11.5px] leading-none",
+        "text-[11.5px] leading-tight",
         ton === "signal" ? "text-signal-ink" : "text-muted-foreground",
       )}>
         {label}{beleg}

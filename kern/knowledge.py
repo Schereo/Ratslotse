@@ -194,14 +194,33 @@ PAGES: dict[str, PageKnowledge] = dict([
 
     # ── Werkzeuge (Recht council_tools) ─────────────────────────────────
     _p("/werkzeuge", "Werkzeuge",
-       "Werkzeuge für die Arbeit im Rat. Als erstes steht hier der "
-       "Mehrheitsrechner.",
+       "Werkzeuge für die Arbeit im Rat. Oben stehen die eigenen Gremien. "
+       "Welches Ratsmitglied zum Konto gehört, ist vorausgewählt, wenn der "
+       "Name es sagt, und lässt sich dort ändern. Von jedem Gremium geht es zu seiner Seite und in den "
+       "Mehrheitsrechner, der darunter steht.",
        "Die Werkzeuge rechnen mit Daten aus dem Ratsinformationssystem der Stadt.",
        "Der Bereich ist für Konten mit der Rolle Ratsmitglied gedacht.",
        requires="council_tools",
        starters=(
            "Was kann der Mehrheitsrechner?",
-           "Für wen sind die Werkzeuge gedacht?",
+           "Wie kommen meine Gremien nach oben?",
+       ),
+    ),
+    _p("/werkzeuge/mappe", "Sitzungsmappe",
+       "Eine Sitzung als ein Dokument: oben die Tagesordnung mit Art und Kosten "
+       "je Punkt, ein Stern steht an den wichtigen. Darunter zu jedem Punkt, was "
+       "beschlossen werden soll, was es kostet, was die Änderungsanträge wollen, "
+       "was noch offen ist, was frühere Sitzungen dazu ergeben haben und welche "
+       "Unterlagen es gibt. „Drucken oder als PDF“ öffnet den Druckdialog; dort "
+       "lässt sich die Mappe auch als PDF sichern, auf Wunsch mit Platz für Notizen.",
+       "Die Sätze stammen aus den Vorlagen und Anlagen im Ratsinformationssystem. "
+       "Die Zahl in Klammern nennt die Unterlage und meist auch die Seite; ein Tipp darauf öffnet sie.",
+       "Eine Mappe gibt es, sobald die Tagesordnung im Ratsinfo steht. Der "
+       "nichtöffentliche Teil ist nicht dabei.",
+       requires="council_tools",
+       starters=(
+           "Wie bekomme ich die Mappe als PDF?",
+           "Was bedeuten die Zahlen in Klammern?",
        ),
     ),
     _p("/werkzeuge/mehrheiten", "Mehrheitsrechner",
@@ -343,8 +362,10 @@ PAGES: dict[str, PageKnowledge] = dict([
     # der Fliegerhorst-Seite einen Rückblick, den es dort nicht gibt.
     _p("/council/thema", "Themenfeld",
        "Ein Thema, das den Rat beschäftigt — ein Projekt, eine Organisation oder "
-       "ein Ort — mit allen Beschlüssen dazu, neueste zuerst, einer kurzen "
-       "Beschreibung, den darin erkannten Beträgen und verwandten Themen.",
+       "ein Ort — mit einer kurzen Beschreibung, den wichtigsten Beschlüssen "
+       "und allen Vorgängen nach Jahr. Ein Vorgang ist eine Sache mit allen "
+       "Stationen in Ausschüssen und Rat; dazu die Themen, die oft zusammen "
+       "beraten wurden.",
        "Welche Beschlüsse zu einem Thema gehören, wird maschinell aus ihrem Text "
        "erkannt; die Beschreibung ist eine maschinelle Zusammenfassung.",
        "Die Zuordnung kann einen Beschluss übersehen oder einen zu viel "
@@ -675,6 +696,7 @@ PAGES: dict[str, PageKnowledge] = dict([
 #: des angeklickten Elements mitwandern.
 OHNE_ERKLAERUNG: dict[str, str] = {
     "/admin": "Auf der Seite stehen fremde Konten und ihre Adressen.",
+    "/admin/faktencheck": "Nur für Admins; die Urteile nennen Personen und sind noch von niemandem gelesen.",
     "/account": "Auf der Seite stehen die eigene Adresse und Kontodaten.",
     "/notizen": "Auf der Seite stehen die eigenen Notizen, die nur das Konto lesen kann.",
 }
@@ -687,7 +709,7 @@ OHNE_ERKLAERUNG: dict[str, str] = {
 #: kann. Die Wahlseiten stehen seit 10/2026 in ``PAGES``.
 OEFFENTLICH: frozenset[str] = frozenset({
     "/", "/login", "/register", "/forgot-password", "/reset-password",
-    "/verify-email", "/hilfe", "/impressum", "/datenschutz", "/oauth/freigeben", "/notiz-einladung",
+    "/verify-email", "/hilfe", "/impressum", "/datenschutz", "/oauth/freigeben", "/notiz-einladung", "/abmelden", "/folgen",
     "/barrierefreiheit", "/changelog", "/g",
     "/kommunalwahl", "/kommunalwahl/check", "/kommunalwahl/methodik",
     "/kommunalwahl/naehe", "/kommunalwahl/liste/{slug}",

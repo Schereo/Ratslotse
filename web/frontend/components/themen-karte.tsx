@@ -5,8 +5,12 @@ import { Check, Pencil, Trash2 } from "lucide-react";
 import { Mascot } from "@/components/mascot";
 import { OutcomeBadge } from "@/components/decision-ui";
 import { formatDate } from "@/components/ui";
-import { decisionHref } from "@/lib/routes";
+import { decisionHref, sessionHref } from "@/lib/routes";
 import { shortCommittee } from "@/lib/committees";
+import { localTodayISO } from "@/lib/live";
+import { splitNumber } from "@/lib/session-page";
+import { kurzDatum, terminWort } from "@/lib/termin";
+import { reportUiEvent } from "@/lib/ui-events";
 import type { Topic } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { STAFFEL, staffelStil } from "@/components/staffel";
@@ -142,6 +146,8 @@ export function ThemenKarte({
         </div>
       )}
 
+      {(topic.upcoming ?? []).length > 0 && <StehtAn punkte={topic.upcoming ?? []} />}
+
       <div className="mt-4 flex items-baseline justify-between gap-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-muted-foreground">
         <span>Zuletzt gefunden</span>
         <span className="text-right">{bilanz}</span>
@@ -215,5 +221,104 @@ export function ThemenKarte({
         </div>
       )}
     </article>
+  );
+}
+
+type Kommend = NonNullable<Topic["upcoming"]>[number];
+
+/** Höchstens so viele Punkte; der Rest steht hinter einem Link in die
+ *  Sitzungsliste. Tagesordnungen erscheinen etwa zwei Wochen vorher, mehr als
+ *  vier passende Punkte je Thema sind selten. */
+const MAX_PUNKTE = 4;
+
+/** „Ö 6" → „6": In der kleinen Mono-Schrift las sich das Ö wie ein ö, und
+ *  fast jeder kommende Punkt ist öffentlich. Ein nichtöffentlicher behält
+ *  sein „N". */
+function nummer(itemNumber: string): string {
+  const { prefix, rest } = splitNumber(itemNumber);
+  return prefix === "Ö" ? rest : itemNumber;
+}
+
+/** „Steht an": die Tagesordnungspunkte kommender Sitzungen, die zum Thema
+ *  passen — oben auf der Karte, vor dem, was schon beschlossen ist.
+ *
+ *  Bis 12/2026 sagte „Meine Themen" nur, was entschieden war. Dass ein Thema
+ *  heute im Rat drankommt, stand in der Sitzungsliste („n zu deinen Themen"),
+ *  und wer es wissen wollte, musste jede Sitzung durchsehen (Tim, 21.12.2026).
+ *
+ *  Jede Zeile ist gebaut wie die unter „Zuletzt gefunden": Titel, darunter
+ *  Uhrzeit · Gremium · TOP, rechts statt des Ergebnisses der Termin in Worten
+ *  („Morgen", „Nächste Woche", `lib/termin.ts`), darunter das Datum. Die erste
+ *  Fassung stellte eine Kopfzeile je Sitzung über die Punkte und davor nur die
+ *  nackte Nummer — Tim las weder, zu welcher Sitzung ein Punkt gehört, noch was
+ *  die „6" bedeutet. Jetzt sagt jede Zeile für sich, wann, wo und welcher
+ *  Punkt. Sie führt in die Sitzung, aufgeklappt an genau dieser Stelle. */
+function StehtAn({ punkte }: { punkte: Kommend[] }) {
+  const gezeigt = punkte.slice(0, MAX_PUNKTE);
+  const weitere = punkte.length - gezeigt.length;
+  const heuteIso = localTodayISO();
+
+  return (
+    <section className="mt-3 rounded-xl border border-primary/20 bg-primary/[0.05] px-3 pt-2.5">
+      <h3 className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-primary">Steht an</h3>
+      <ul className="mt-0.5">
+        {gezeigt.map((p, i) => {
+          const datum = p.session_date.slice(0, 10);
+          const heute = datum === heuteIso;
+          const wo = [
+            p.session_time ? `${p.session_time.slice(0, 5)} Uhr` : null,
+            shortCommittee(p.committee),
+            `TOP ${nummer(p.item_number)}`,
+          ].filter(Boolean).join(" · ");
+          return (
+            <li key={`${p.ksinr}-${p.item_number}`} className={cn(i > 0 && "border-t border-primary/[0.12]")}>
+              <Link
+                href={sessionHref(p.ksinr, [p.item_number])}
+                onClick={() => reportUiEvent("topic_upcoming_opened")}
+                className="group flex items-start justify-between gap-2.5 py-2.5"
+              >
+                <span className="min-w-0">
+                  <span className="line-clamp-2 text-[13.5px] font-medium leading-snug text-foreground group-hover:underline">
+                    {p.title || "Punkt ohne Titel"}
+                  </span>
+                  {/* Bricht um statt zu kappen: Das Gremium ist die halbe
+                      Antwort auf „wo kommt es dran?". */}
+                  <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+                    {wo}
+                  </span>
+                </span>
+                {/* Vorn das Wort („Nächste Woche"), darunter das Datum: Ein
+                    nacktes „Do 08.01." ließ rechnen, ob das diese oder nächste
+                    Woche ist (Tim, 21.12.2026). Heute braucht kein Datum. Der
+                    Punkt sagt „heute" ohne Wertung (Signal als Marker,
+                    Designsprache § 2) — nicht nur über die Farbe des Worts. */}
+                <span className="flex shrink-0 flex-col items-end gap-1">
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                    {heute && <span className="h-1.5 w-1.5 rounded-full bg-signal" aria-hidden />}
+                    {terminWort(datum) ?? kurzDatum(datum)}
+                  </span>
+                  {!heute && (
+                    <span className="whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+                      {kurzDatum(datum)}
+                    </span>
+                  )}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      {weitere > 0 && (
+        <div className="border-t border-primary/[0.12] py-2">
+          <Link
+            href="/council?tab=sessions"
+            onClick={() => reportUiEvent("topic_upcoming_opened")}
+            className="inline-flex min-h-6 items-center text-[12.5px] font-medium text-primary hover:underline"
+          >
+            {weitere === 1 ? "1 weiterer Punkt" : `${weitere} weitere Punkte`} in den Sitzungen →
+          </Link>
+        </div>
+      )}
+    </section>
   );
 }

@@ -3,9 +3,11 @@ import Link from "next/link";
 import { ArrowRight, Check, Mail } from "lucide-react";
 import { Button, Card, PageHeader } from "@/components/ui";
 import { Mascot } from "@/components/mascot";
-import { MehrheitenVorschau } from "@/components/werkzeuge/vorschau";
+import { OwnCommittees } from "@/components/werkzeuge/own-committees";
+import { ToolGate } from "@/components/werkzeuge/tool-gate";
+import { MappeVorschau, MehrheitenVorschau } from "@/components/werkzeuge/vorschau";
 import { KONTAKT_EMAIL, KONTAKT_MAILTO } from "@/lib/kontakt";
-import { COUNCIL_TOOLS, vorschlagMailto } from "@/lib/werkzeuge";
+import { COUNCIL_TOOLS, type CouncilTool, vorschlagMailto } from "@/lib/werkzeuge";
 
 export const metadata: Metadata = {
   title: "Werkzeuge",
@@ -15,7 +17,8 @@ export const metadata: Metadata = {
 /**
  * Die Übersicht der Werkzeuge (Tims Wunsch 22.11.2026): je Werkzeug eine
  * Karte mit einem kleinen Bild, was es tut, und dem Weg hinein — dahinter ein
- * Platz für das nächste, mit der Einladung, eines vorzuschlagen.
+ * Platz für das nächste, mit der Einladung, eines vorzuschlagen. Davor stehen
+ * seit 12/2026 die eigenen Gremien (`OwnCommittees`).
  *
  * Welche Werkzeuge es gibt, steht in `COUNCIL_TOOLS` (`lib/werkzeuge.ts`) —
  * dieselbe Liste speist das Untermenü der Seitenleiste. Hier kommt je Adresse
@@ -34,18 +37,28 @@ const KARTEN: Record<(typeof COUNCIL_TOOLS)[number]["href"], {
       "Zeigt, wer einer Auswahl noch zur Mehrheit fehlt",
     ],
   },
+  "/werkzeuge/mappe": {
+    bild: MappeVorschau,
+    text: "Eine Sitzung als ein Dokument zum Vorbereiten.",
+    punkte: [
+      "Je Punkt: Vorschlag, Kosten, Anträge und offene Fragen",
+      "Jede Angabe mit Verweis auf die Unterlage",
+      "Zum Ausdrucken, mit Platz für Notizen",
+    ],
+  },
 };
 
-const WERKZEUGE = COUNCIL_TOOLS.map((w) => ({ ...w, ...KARTEN[w.href] }));
+const WERKZEUGE = COUNCIL_TOOLS.map((w) => ({ ...(w as CouncilTool), ...KARTEN[w.href] }));
 
 export default function WerkzeugePage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Werkzeuge" description="Für die Arbeit im Rat — sichtbar für Ratsmitglieder." />
+      <OwnCommittees />
       <div className="@container">
         <div className="grid gap-4 @3xl:grid-cols-2 @6xl:grid-cols-3">
           {WERKZEUGE.map((w) => (
-            <Link key={w.href} href={w.href} className="group block">
+            <ToolGate key={w.href} feature={w.feature}><Link href={w.href} className="group block">
               <Card className="card-interactive flex h-full flex-col overflow-hidden">
                 <div className="flex items-center justify-center border-b border-border/70 bg-primary/[0.04] px-6 pb-3 pt-5">
                   <w.bild className="w-full max-w-[250px]" />
@@ -67,7 +80,7 @@ export default function WerkzeugePage() {
                   </span>
                 </div>
               </Card>
-            </Link>
+            </Link></ToolGate>
           ))}
 
           {/* Gestrichelt = noch nicht fertig (DESIGNSPRACHE § 4). */}

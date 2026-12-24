@@ -61,6 +61,38 @@ def test_entity_description_prompt_carries_outcome(monkeypatch):
     assert "nie als Beschluss" in fake.prompt
 
 
+def test_short_version_from_the_template_knows_the_outcome_and_is_checked(monkeypatch):
+    """Without the wording the template is the only source, and it always reads
+    like a decision. The text only counts once it held against its source."""
+    from council import simple_summary
+
+    asked: list[str] = []
+    answers = [
+        {"einfach": "Die Steuer steigt."},                               # outcome missing: thrown away
+        {"einfach": "Abgelehnt wurde, die Steuer auf 940 zu heben."},    # wrong number …
+        {"fehler": ["490, nicht 940"]},                                  # … the check finds it
+        {"einfach": "Abgelehnt wurde, die Steuer auf 490 zu heben."},
+        {"fehler": []},
+    ]
+
+    def fake(**kw):
+        asked.append("\n".join(str(m["content"]) for m in kw["messages"]))
+        return _Mitschnitt(answers[len(asked) - 1])(**kw)
+
+    monkeypatch.setattr(simple_summary.llm, "chat_complete", fake)
+    item = {**ABGELEHNT, "official_text": "Der Hebesatz steigt.", "template_text": "Begründung: " + LANG * 2}
+    assert simple_summary.generate_one(item) == answers[3]["einfach"]
+    assert "ABGELEHNT" in asked[0]
+    assert "490, nicht 940" in asked[3]
+
+    # A report is not a decision, and a cover sheet is no source.
+    asked.clear()
+    simple_summary.generate_one({**item, "outcome": "noted", "raw_result": None})
+    assert "ZUR KENNTNIS GENOMMEN" in asked[0]
+    asked.clear()
+    assert simple_summary.generate_one({**item, "template_text": "Siehe Anlage."}) == "" and not asked
+
+
 def test_every_outcome_has_a_line_label():
     """Ein Ergebnis ohne Etikett hieße im Prompt „unbekannt" — und ein
     abgelehntes stünde wieder ohne Ablehnung da."""
@@ -199,3 +231,21 @@ def test_classifier_sees_the_agenda_result_when_there_is_no_decision_text():
     zeile = topics._render_items([{"id": 7, "title": "Erweiterung des Alten Gymnasiums", "official_text": None,
                                    "outcome": "noted", "raw_result": "zur Kenntnis genommen", "committee": "Schulausschuss"}])
     assert "Ergebnis laut Tagesordnung: zur Kenntnis genommen" in zeile
+
+
+def test_session_report_material_carries_every_outcome():
+    """Der Bericht vom Abend (``council/session_highlight.py``) schreibt über
+    Punkte, bevor es ein Protokoll gibt. Der Ausgang steht im Material als
+    eigener Block, und der Prompt bindet jedes Ergebnis-Wort an ihn — sonst
+    stünde ein abgelehnter Antrag als Beschluss in der Mail."""
+    from council import session_highlight
+    from kern import prompts
+
+    head = session_highlight.material_head(
+        "Rat", "2023-12-11", {"7": "Hebesatzung 2024", "8": "Radweg"},
+        {"7": {"outcome": "rejected", "vote": "unanimous"}, "8": {"outcome": "accepted"}}, [], [])
+    assert "7 | abgelehnt · einstimmig" in head and "8 | angenommen" in head
+    prompt = prompts.render("session_highlight_system", max_entries=30, per_item=3)
+    assert "steht NUR im Block ERGEBNISSE" in prompt and "schreib ihn nie als Beschluss" in prompt
+    # Und der Code hält es fest, falls das Modell es trotzdem tut.
+    assert session_highlight._outcome_problem("Der Rat beschloss die Hebesatzung.", {"outcome": "rejected"})

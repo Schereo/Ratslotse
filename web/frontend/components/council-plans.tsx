@@ -27,15 +27,22 @@
 // Ein Tipp auf eine Zeile klappt auf, worum es im Plan geht — Zweck, zwei
 // Kernpunkte, der letzte Bericht —, der Titel führt zum Plan.
 
+import { PLANS_URL } from "@/lib/analysis-urls";
 import { PlanZoomProvider, ZoomButtons, ZoomLane, useZoomTicks } from "@/components/plans/plan-zoom";
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronDown, ChevronRight, CircleDashed, Info, MessageCircleQuestion } from "lucide-react";
 import { Aufklapp } from "@/components/aufklapp";
-import { ChartSkeleton, EmptyState, ScrollZeile } from "@/components/ui";
+import { AbrufFehler } from "@/components/abruf-fehler";
+import { EmptyState, ScrollZeile } from "@/components/ui";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  CHIPS, COLUMNS, COUNT, COUNT_LABEL, COUNTER_LABELS, COUNTERS, FIELD, GROUP, HEAD_ROW, HeadBox, LANE, LANE_CELL, LANE_ROWS, Legend, LISTS,
+  ONLY_WIDE, PAGE, REPORT_CELL, STAGE, StageHead, TITLE_CELL, ViewLabel, WHEN,
+} from "@/components/plans/frame";
 import { Kicker, StatusBadge } from "@/components/plans/parts";
-import { AxisGrid, Diamond, MarkGlyph, TimeAxis, TimeBand } from "@/components/plans/time-band";
+import { PlansSkeleton } from "@/components/plans/skeleton";
+import { AxisGrid, TimeAxis, TimeBand } from "@/components/plans/time-band";
 import { STAFFEL, staffelStil } from "@/components/staffel";
 import { useFetch } from "@/lib/use-fetch";
 import { bandTransition } from "@/components/plans/band-transition";
@@ -43,13 +50,6 @@ import { useFlip } from "@/lib/flip";
 import { decisionHref, fragenHref, planHref } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { byField, formatDate, reportCount, type PlanAxis, type PlanCard, type PlanGroup, type PlanOverview, type PlanView, statusSummary } from "@/lib/plans";
-
-/** Text · Zeitband · Berichtslage. Schmal untereinander, ab Tablet-Breite
- *  steht das Band neben dem Text, breit bekommt die Berichtslage ihre Spalte.
- *  Kopfzeile, Feld-Zeilen und Plan-Zeilen teilen sich diese Spalten — nur so
- *  liegen die Jahreslinien von Zeile zu Zeile übereinander. */
-const COLUMNS = "grid grid-cols-1 @2xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] @5xl:grid-cols-[minmax(0,23rem)_minmax(0,1fr)_17.5rem]";
-const LANE_CELL = "px-4 @2xl:col-start-2 @2xl:row-start-1 @2xl:px-3";
 
 /** Der Weg von der Zeile zur Planseite: Das Band der Zeile wird zum Band im Kopf des Plans
  *  (components/plans/band-transition.ts). Wo der Browser das nicht kann, ist es ein gewöhnlicher Link. */
@@ -83,59 +83,39 @@ type HeadRow = { key: string; planKey: string; when: string; plan: string; what:
 function HeadList({ kicker, rows }: { kicker: string; rows: HeadRow[] }) {
   if (rows.length === 0) return null;
   return (
-    <div className="min-w-0 rounded-xl border border-border bg-card">
-      <Kicker className="px-3.5 pt-3">{kicker}</Kicker>
-      <ul className="mt-1 divide-y divide-border/70">
-        {rows.map((row, i) => (
-          // Schmal nur die ersten zwei: Auf dem Handy ist der Kopf sonst länger als ein Bildschirm.
-          <li key={row.key} className={cn(i >= 2 && "hidden @3xl/head:block")}>
-            <Link href={planHref(row.planKey)} prefetch={false}
-              className="flex gap-3 px-3.5 py-2 hover:bg-primary/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
-              <span className="w-[5.25rem] shrink-0 pt-px font-mono text-meta text-muted-foreground">{row.when}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block break-words text-[14px] font-medium leading-snug text-foreground">{row.plan}</span>
-                <span className="block break-words text-meta text-muted-foreground">{row.what}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <HeadBox kicker={kicker}>
+      {rows.map((row, i) => (
+        <li key={row.key} className={cn(i >= 2 && ONLY_WIDE)}>
+          <Link href={planHref(row.planKey)} prefetch={false}
+            className={cn(HEAD_ROW, "hover:bg-primary/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring")}>
+            <span className={WHEN}>{row.when}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block break-words text-[14px] font-medium leading-snug text-foreground">{row.plan}</span>
+              <span className="block break-words text-meta text-muted-foreground">{row.what}</span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </HeadBox>
   );
 }
 
-const COUNTER_LABELS: Record<PlanGroup["key"], string> = {
-  running: "laufen",
-  preparing: "in Arbeit",
-  ended: "abgelaufen oder abgelöst",
-};
-
 function Stage({ data }: { data: PlanOverview }) {
   return (
-    <section aria-labelledby="plans-title" className="@container/head rounded-[18px] border border-primary/15 bg-primary/[0.04] p-4 sm:p-6">
-      <Kicker>Pläne der Stadt · Stand {data.as_of_label}</Kicker>
-      <div className="mt-2 grid gap-x-10 gap-y-4 @4xl/head:grid-cols-[minmax(0,1fr)_auto] @4xl/head:items-end">
-        <div className="min-w-0">
-          <h2 id="plans-title" className="font-display text-[22px] font-bold leading-tight text-foreground sm:text-[28px]">
-            Was sich Oldenburg vorgenommen hat
-          </h2>
-          <p className="mt-1.5 max-w-[60ch] text-hinweis text-muted-foreground">
-            Zu jedem Plan: wann er beschlossen wurde, wie lange er läuft und was die Verwaltung dem
-            Rat seither berichtet hat. <HowCounted />
-          </p>
-        </div>
-        <ul className="flex flex-wrap gap-x-7 gap-y-2">
+    <section aria-labelledby="plans-title" className={STAGE}>
+      <StageHead date={data.as_of_label} howCounted={<HowCounted />}>
+        <ul className={COUNTERS}>
           {data.groups.filter((g) => g.plans.length > 0).map((g) => (
             <li key={g.key}>
               <a href={`#plans-${g.key}`} className="group block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                <span className="block font-display text-[30px] font-bold tabular-nums leading-none text-foreground">{g.plans.length}</span>
-                <span className="mt-1 block text-meta text-muted-foreground group-hover:text-primary">{COUNTER_LABELS[g.key]}</span>
+                <span className={COUNT}>{g.plans.length}</span>
+                <span className={cn(COUNT_LABEL, "group-hover:text-primary")}>{COUNTER_LABELS[g.key]}</span>
               </a>
             </li>
           ))}
         </ul>
-      </div>
-      <div className="mt-5 grid gap-3 @3xl/head:grid-cols-2">
+      </StageHead>
+      <div className={LISTS}>
         <HeadList kicker="Zuletzt im Rat berichtet" rows={data.recent.map((r) => ({
           key: `${r.plan_key}-${r.date}-${r.template_number ?? r.title}`, planKey: r.plan_key,
           when: formatDate(r.date), plan: r.plan_title,
@@ -156,14 +136,14 @@ function FieldChips({ data, field, setField }: {
   const on = "bg-primary text-primary-foreground";
   const off = "border border-input bg-card text-foreground hover:bg-accent";
   return (
-    <ScrollZeile role="group" aria-label="Nach Themenfeld filtern" className="-mx-1 flex gap-1.5 px-1 py-1 sm:flex-wrap">
+    <ScrollZeile role="group" aria-label="Nach Themenfeld filtern" className={CHIPS}>
       <button type="button" aria-pressed={field === null} onClick={() => setField(null)} className={cn(chip, field === null ? on : off)}>
-        Alle <span className="font-mono text-[10.5px] opacity-80">{data.count}</span>
+        Alle <span className="font-mono text-[10.5px]">{data.count}</span>
       </button>
       {data.fields.map((f) => (
         <button key={f.key} type="button" aria-pressed={field === f.key}
           onClick={() => setField(field === f.key ? null : f.key)} className={cn(chip, field === f.key ? on : off)}>
-          {f.label} <span className="font-mono text-[10.5px] opacity-80">{f.count}</span>
+          {f.label} <span className="font-mono text-[10.5px]">{f.count}</span>
         </button>
       ))}
     </ScrollZeile>
@@ -182,8 +162,8 @@ function ViewChips({ views, view, setView }: {
   const off = "border border-input bg-card text-foreground hover:bg-accent";
   const options: { key: ViewKey; label: string }[] = [{ key: "status", label: "Nach Status" }, ...views.map((v) => ({ key: v.key, label: v.label }))];
   return (
-    <ScrollZeile role="group" aria-label="Reihenfolge der Pläne" className="-mx-1 flex items-center gap-1.5 px-1 py-1 sm:flex-wrap">
-      <span className="shrink-0 pr-0.5 font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted-foreground">Ansicht</span>
+    <ScrollZeile role="group" aria-label="Reihenfolge der Pläne" className={cn(CHIPS, "items-center")}>
+      <ViewLabel />
       {options.map((o) => (
         <button key={o.key} type="button" aria-pressed={view === o.key} onClick={() => setView(o.key)}
           className={cn(chip, view === o.key ? on : off)}>
@@ -191,28 +171,6 @@ function ViewChips({ views, view, setView }: {
         </button>
       ))}
     </ScrollZeile>
-  );
-}
-
-/** Die Zeichen des Zeitbands, einmal erklärt — mit denselben Formen wie im Band. */
-function Legend() {
-  const item = "inline-flex items-center gap-1.5 whitespace-nowrap";
-  const band = "inline-block h-2.5 w-5 rounded-full";
-  return (
-    <ul aria-label="Legende der Zeitbänder" className="flex flex-wrap gap-x-4 gap-y-1 text-meta text-muted-foreground">
-      <li className={item}><span className={cn(band, "border border-primary/45 bg-primary/20")} aria-hidden /> beschlossen</li>
-      <li className={item}><span className={cn(band, "border border-muted-foreground/45 bg-muted-foreground/15")} aria-hidden /> zur Kenntnis genommen</li>
-      <li className={item}><span className={cn(band, "border-[1.5px] border-dashed border-primary/60")} aria-hidden /> in Arbeit</li>
-      <li className={item}>
-        <span className={cn(band, "rounded-r-none border border-r-0 border-primary/45 bg-primary/20 [mask-image:linear-gradient(to_right,black,transparent)]")} aria-hidden />
-        ohne Enddatum
-      </li>
-      <li className={item}><MarkGlyph kind="report" oral={false} look="adopted" /> Bericht</li>
-      <li className={item}><MarkGlyph kind="report" oral look="adopted" /> mündlich, ohne Text</li>
-      <li className={item}><MarkGlyph kind="adoption" oral={false} look="adopted" className="h-3" /> Beschluss</li>
-      <li className={item}><Diamond /> Überprüfung vorgesehen</li>
-      <li className={item}><span className="inline-block h-px w-5 bg-muted-foreground/60" aria-hidden /> Vorgänger</li>
-    </ul>
   );
 }
 
@@ -325,10 +283,10 @@ function PlanRow({ plan, axis, showField, index, stagger, extra }: {
     <li data-flip={plan.key} className={cn(stagger && STAFFEL, "group relative border-t border-border/70", open ? "bg-primary/[0.02]" : "hover:bg-primary/[0.04]")}
       style={stagger ? staffelStil(index) : undefined}>
       <div className={COLUMNS}>
-        <div className="min-w-0 px-4 pb-1.5 pt-3 @2xl:col-start-1 @2xl:row-start-1 @5xl:pb-3">
+        <div className={TITLE_CELL}>
           <h4 className="flex items-start gap-2">
             <Link href={planHref(plan.key)} prefetch={false} onClick={goto}
-              className={cn("min-w-0 flex-1 break-words text-quelle font-semibold leading-snug text-foreground hover:text-primary focus-visible:outline-none",
+              className={cn("min-w-0 flex-1 break-words py-px text-quelle font-semibold leading-snug text-foreground hover:text-primary focus-visible:outline-none",
                 expandable ? "relative z-[1] rounded-sm hover:underline focus-visible:ring-2 focus-visible:ring-ring"
                   : "after:absolute after:inset-0 after:content-[''] group-hover:text-primary focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring")}>
               {plan.title}
@@ -339,12 +297,12 @@ function PlanRow({ plan, axis, showField, index, stagger, extra }: {
             {[showField ? plan.kicker : plan.timing, extra, plan.measure_count ? `${plan.measure_count} Maßnahmen` : null].filter(Boolean).join(" · ")}
           </Kicker>
         </div>
-        <div className={cn(LANE_CELL, "relative z-[1] cursor-pointer @2xl:row-span-2 @5xl:row-span-1")} onClick={tapRow}>
-          <ZoomLane className="h-7 @2xl:h-full @2xl:min-h-11">
+        <div className={cn(LANE_CELL, LANE_ROWS, "relative z-[1] cursor-pointer")} onClick={tapRow}>
+          <ZoomLane className={LANE}>
             <TimeBand lane={plan.lane} ticks={ticks} today={axis.today} fade={axis.fade} className="h-full" />
           </ZoomLane>
         </div>
-        <div className="flex min-w-0 items-start gap-2 px-4 pb-3 pt-1.5 @2xl:col-start-1 @2xl:row-start-2 @2xl:pt-0 @5xl:col-start-3 @5xl:row-start-1 @5xl:pt-3">
+        <div className={REPORT_CELL}>
           <div className="min-w-0 flex-1"><ReportState plan={plan} /></div>
           <Chevron className={cn(chevron, "hidden @5xl:block")} aria-hidden />
         </div>
@@ -387,7 +345,7 @@ function GroupCard({ group, axis, splitByField, showField, stagger, hint, remain
   let index = 0;
   return (
     <section id={`plans-${group.key}`} aria-labelledby={`plans-${group.key}-title`}
-      className="@container scroll-mt-20 overflow-clip rounded-2xl border border-border bg-card shadow-sm">
+      className={GROUP}>
       {/* Die Achse bleibt beim Scrollen stehen: 31 Zeilen ohne Jahreszahlen wären nur noch Striche. */}
       <div className={cn(COLUMNS, "sticky top-[calc(env(safe-area-inset-top)+3.8125rem)] z-10 bg-card/95 backdrop-blur desk:top-0")}>
         <div className="flex items-baseline gap-2.5 px-4 pb-1 pt-3.5 @2xl:pb-3">
@@ -395,7 +353,7 @@ function GroupCard({ group, axis, splitByField, showField, stagger, hint, remain
           <span className="font-mono text-meta text-muted-foreground">{group.plans.length}</span>
         </div>
         <div className={cn(LANE_CELL, "@container/axis relative")}>
-          <ZoomLane><ZoomedAxis axis={axis} /></ZoomLane>
+          <ZoomLane label="Zeitachse, mit den Pfeiltasten verschieben"><ZoomedAxis axis={axis} /></ZoomLane>
           {/* Am Schreibtisch die Lupen auf der Achse; auf dem Telefon zoomen zwei Finger. */}
           <ZoomButtons className="absolute inset-y-0 right-0 hidden desk:flex" />
         </div>
@@ -412,7 +370,7 @@ function GroupCard({ group, axis, splitByField, showField, stagger, hint, remain
         <div key={f.key}>
           {f.label && (
             <div className={cn(COLUMNS, "border-t border-border/70 bg-muted/40")}>
-              <h4 className="px-4 py-1.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.1em] text-muted-foreground">
+              <h4 className={FIELD}>
                 {f.label} <span className="font-normal">· {f.plans.length}</span>
               </h4>
               <div aria-hidden className={cn(LANE_CELL, "hidden @2xl:block")}>
@@ -468,14 +426,15 @@ function FollowUps({ items, caveat }: { items: PlanOverview["follow_ups"]; cavea
 }
 
 export function PlansView() {
-  const { data, loading } = useFetch<PlanOverview>("/council/plans");
+  const { data, loading, error, refetch } = useFetch<PlanOverview>(PLANS_URL, { shared: true });
   const [field, setField] = useState<string | null>(null);
   const [view, setView] = useState<ViewKey>("status");
   // Sobald einmal sortiert oder gefiltert wurde, gleiten die Zeilen; gestaffelt einlaufen sie nur beim ersten Auftritt.
   const [moved, setMoved] = useState(false);
   const { root, capture } = useFlip<HTMLDivElement>(`${view}|${field ?? ""}`);
-  if (loading) return <div className="py-4"><ChartSkeleton bars={6} /></div>;
-  if (!data || data.count === 0) {
+  if (loading) return <PlansSkeleton />;
+  if (!data) return <AbrufFehler error={error} onRetry={refetch} was="Diese Übersicht" />;
+  if (data.count === 0) {
     return <EmptyState mascot="sleep" title="Noch keine Pläne" hint="Das Register der Pläne ist leer." />;
   }
   const change = (apply: () => void) => { capture(); setMoved(true); apply(); };
@@ -491,14 +450,14 @@ export function PlansView() {
   const years = Number(data.axis.end.slice(0, 4)) - Number(data.axis.start.slice(0, 4)) + 1;
   return (
     <PlanZoomProvider years={years} today={data.axis.today}>
-    <div className="space-y-5">
+    <div className={PAGE}>
       <Stage data={data} />
       <div className="space-y-1.5">
         <FieldChips data={data} field={field} setField={(f) => change(() => setField(f))} />
         <ViewChips views={data.views} view={view} setView={(v) => change(() => setView(v))} />
         <div className="pt-1"><Legend /></div>
       </div>
-      <div ref={root} className="space-y-5">
+      <div ref={root} className={PAGE}>
         {chosen ? (
           <GroupCard key={chosen.key} group={{ key: chosen.key, label: chosen.label, plans: ordered }} axis={data.axis}
             splitByField={false} showField={!field} stagger={false} hint={chosen.hint} remaining={chosen.key === "ending"} />

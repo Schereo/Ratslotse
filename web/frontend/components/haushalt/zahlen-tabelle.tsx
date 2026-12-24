@@ -85,10 +85,12 @@ export function ZahlenTabelle({ spalten, fuss, children, className }: {
             (s. `BetragZelle`). */}
         <thead className="hidden breit:table-header-group">
           <tr>
-            {spalten.map((s, i) => (
-              <th
+            {spalten.map((s, i) => {
+              // A column without a title has nothing to announce as a header.
+              const Zelle = s.title ? "th" : "td";
+              return <Zelle
                 key={s.title}
-                scope="col"
+                scope={s.title ? "col" : undefined}
                 className={cn(
                   "sticky z-[5] border-b border-border/60 bg-card px-3 py-1.5 font-mono text-[9.5px] font-medium uppercase tracking-[0.11em] text-muted-foreground",
                   KLEBE_AB,
@@ -98,8 +100,8 @@ export function ZahlenTabelle({ spalten, fuss, children, className }: {
                 )}
               >
                 {s.title}
-              </th>
-            ))}
+              </Zelle>;
+            })}
           </tr>
         </thead>
         {/* Gestapelt wird jede Zeile ein Block. Die Trennlinie wandert dabei

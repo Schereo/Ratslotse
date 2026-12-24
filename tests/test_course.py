@@ -17,7 +17,7 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
-from typing import get_type_hints
+from typing import NotRequired, get_origin, get_type_hints
 
 import pytest
 
@@ -419,7 +419,8 @@ def test_wichtig_nach_dem_protokoll_sind_die_wichtigsten_beschluesse(store):
     k = store.session_course(4652)["items"]
     wichtig = {n: it["important_reason"] for n, it in k.items() if it["important"]}
     # Die drei höchsten über der Schwelle; „Ö15.1" ohne Leerzeichen findet trotzdem seinen Punkt.
-    assert wichtig == {"Ö 6": "Warum 6", "Ö 8": "Warum 8", "Ö 9": "Warum 9"}
+    # Ohne Begründung: ``impact_reason`` begründet die Wertung und ist nicht für Leser*innen geschrieben.
+    assert wichtig == {"Ö 6": None, "Ö 8": None, "Ö 9": None}
     assert k["Ö 15.1"]["important"] is False
 
 
@@ -491,6 +492,11 @@ def test_ein_antrag_ein_stamm_in_jeder_sitzung():
 
 # ---- Vertrag -------------------------------------------------------------
 
+def _pflicht(form) -> set[str]:
+    """The keys a response shape promises — without the optional ones."""
+    return {k for k, t in get_type_hints(form, include_extras=True).items() if get_origin(t) is not NotRequired}
+
+
 def test_form_ist_die_des_vertrags(store):
     """Nicht gegen eine eigene Kopie prüfen: Die Schlüssel kommen aus den
     Antwortformen, die das Backend zusagt."""
@@ -499,16 +505,16 @@ def test_form_ist_die_des_vertrags(store):
 
     for ksinr in SITZUNGEN:
         k = store.session_course(ksinr)
-        assert set(k) == set(get_type_hints(SessionCourse))
+        assert set(k) == _pflicht(SessionCourse)
         for st in k["stages"]:
             assert set(st) == set(get_type_hints(CourseStage))
             for z in st["cells"]:
                 assert set(z) == set(get_type_hints(CourseCell))
         for it in k["items"].values():
-            assert set(it) == set(get_type_hints(CourseItem))
+            assert set(it) == _pflicht(CourseItem)
             assert it["type_label"] == course.TYPE_LABELS[it["type"]]
             for station in it["journey"]:
-                assert set(station) == set(get_type_hints(CourseStation))
+                assert set(station) == _pflicht(CourseStation)
         # Jeder Punkt in einer Boje hat Angaben, und es gibt keine ohne Boje.
         in_zellen = {nr for st in k["stages"] for z in st["cells"] for nr in z["items"]}
         assert in_zellen == set(k["items"])
@@ -841,7 +847,8 @@ def test_satz_vom_modell_mit_rueckfall_und_nur_bei_neuen_angaben(store, monkeypa
     assert store.session_course(4652)["summary_source"] == "rule"
     assert session_summary.nachziehen(store, [4652])["geschrieben"] == 1
     k = store.session_course(4652)
-    assert (k["summary"], k["summary_source"]) == ("Satz vor dem Protokoll.", "model")
+    # Die Sitzung ist vorbei: Der zeitlose Satz des Modells bekommt dazu, was ihm fehlt.
+    assert (k["summary"], k["summary_source"]) == (f"Satz vor dem Protokoll. {course.NO_MINUTES_YET}", "model")
     # Nichts geändert: kein zweiter Aufruf.
     assert session_summary.nachziehen(store, [4652])["aktuell"] == 1 and len(aufrufe) == 1
 
@@ -861,3 +868,21 @@ def test_satz_vom_modell_mit_rueckfall_und_nur_bei_neuen_angaben(store, monkeypa
     # Ein Bericht schreibt nichts.
     assert session_summary.nachziehen(store, [4652], schreiben=False) == {
         "geschrieben": 0, "offen": 0, "aktuell": 1, "ohne_satz": 0, "fehler": 0, "usd": 0.0}
+
+
+def test_beschluss_mit_gleicher_nummer_gehoert_nicht_immer_zum_punkt():
+    """Manche Protokolle tragen eine zweite Liste mit eigener Nummerierung —
+    am 18.12.2023 bekam „Genehmigung des Protokolls" den Haushaltsbeschluss."""
+    passt = course.decision_fits
+    assert not passt("Genehmigung des Protokolls Nr. 17/2023", "Haushaltssatzung und Haushaltsplan 2024")
+    assert passt("Genehmigung der Tagesordnung", "Feststellung und Genehmigung der Tagesordnung")
+    # Sonst zählt die Nummer: Titel im Protokoll lauten oft anders.
+    assert passt("Weißenmoorstraße", "Tempo 30 auf der Straße am Moor")
+
+
+def test_absender_ist_nur_wer_ihn_stellt():
+    von = course._clean_sender
+    assert von("Antrag der SPD-Fraktion") == "SPD-Fraktion"
+    assert von("CDU-Fraktion vom 05.112025") == "CDU-Fraktion"
+    assert von("Antrag des Ratsherrn Lükermann vom 14.04.2021, vertagt aus dem ASB") == "Ratsherr Lükermann"
+    assert von("vom 14.04.2021") is None

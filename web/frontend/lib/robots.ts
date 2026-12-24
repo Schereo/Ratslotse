@@ -50,6 +50,9 @@ export const OPEN_COUNCIL_PAGES = [
   // members say `noindex` on their page and are not in the sitemap
   // (app/(app)/council/person/page.tsx).
   "/council/person",
+  // The pictures of the topic pages, the one thing under /api: a link card
+  // shows them, and X fetches a card's picture only if robots.txt lets it.
+  "/api/council/themenakte/*/bild/",
 ];
 
 export const CLOSED_PATHS = [
@@ -63,7 +66,7 @@ export const CLOSED_PATHS = [
   "/council/sitzung/mitlesen",
   // Accounts and personal links.
   "/login", "/register", "/forgot-password", "/reset-password", "/verify-email",
-  "/notiz-einladung", "/oauth",
+  "/notiz-einladung", "/abmelden", "/folgen", "/oauth",
   // The betting game: its scoreboards carry the names players gave themselves.
   "/tipp",
   // The internal twins of the open council pages (lib/full-page.ts) — the

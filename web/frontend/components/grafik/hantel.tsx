@@ -42,7 +42,9 @@
 //    Zeile nicht" und muss hingeschrieben werden; vergessen geht nicht.
 //    Gerendert wird der Satz über <Einordnung> (GB-00), nie abgeschnitten.
 //  * `sortierung`: |Abweichung| absteigend ist die Voreinstellung (H4-07),
-//    `alpha` sortiert nach Label — für Jahres-Zeilen die Chronologie.
+//    `alpha` sortiert nach Label — für Jahres-Zeilen die Chronologie,
+//    `given` lässt die Reihenfolge stehen (Stichtage: „31. März“ steht
+//    im Alphabet hinter dem 30. September).
 //  * `schwelle`: alles hinter Rang N steht hinter „alle N zeigen" — Zeilen
 //    verschwinden nie ersatzlos (H4-A).
 //  * Die Achse trägt ihre Einheit selbst („Mio. €" an den Skalenenden) —
@@ -72,7 +74,7 @@ export type HantelZeile = {
 };
 
 export type HantelMassstab = "percent" | "amount";
-export type HantelSortierung = "deviation" | "alpha";
+export type HantelSortierung = "deviation" | "alpha" | "given";
 
 /** Der Satz, der die Nicht-Wertung ausschreibt, wenn die Zeilen AUSGABEN sind.
  *
@@ -146,7 +148,7 @@ export function Hantel({
   // Zeilen kürzer als zwei Prozent der Breite.
   const skala = (z: HantelZeile) => (massstab === "percent" ? anteil(z) ?? 0 : diff(z));
 
-  const sortiert = [...gueltig].sort((a, b) =>
+  const sortiert = sortierung === "given" ? gueltig : [...gueltig].sort((a, b) =>
     sortierung === "alpha"
       ? a.label.localeCompare(b.label, "de")
       : Math.abs(skala(b)) - Math.abs(skala(a)));

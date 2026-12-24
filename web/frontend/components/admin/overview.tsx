@@ -138,7 +138,7 @@ export function AdminOverview() {
             positioned absolutely; without a positioned scroll container it
             escapes the clipping and widens the whole page (measured at 390 px:
             432 px wide). */}
-        <div className="relative mt-3 overflow-x-auto">
+        <div tabIndex={0} className="relative mt-3 overflow-x-auto rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <table className="w-full min-w-[40rem] border-collapse text-sm">
             <thead>
               <tr className="border-b border-border">
@@ -158,8 +158,8 @@ export function AdminOverview() {
                     {z.key === "guest_views" && (
                       <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
                         {d.single_page_direct == null
-                          ? "Besuche mit einer Seite ohne Verweis: noch keine Grundlage"
-                          : `davon ${deZahl(d.single_page_direct)} aus Besuchen mit einer Seite ohne Verweis`}
+                          ? "Vermutlich automatische Aufrufe: noch keine Grundlage"
+                          : `ohne ${deZahl(d.single_page_direct)} vermutlich automatische (eine Seite, ohne Verweis)`}
                       </span>
                     )}
                   </th>

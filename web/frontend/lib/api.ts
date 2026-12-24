@@ -3,6 +3,7 @@
 import { toast } from "sonner";
 import { entwurfSichern, entwurfZiel } from "./draft";
 import { takeEarlyAuth } from "./early-auth";
+import { takeEarlyData } from "./early-data";
 import { apiUrl } from "./api-url";
 
 /** Feldnamen aus Pydantics ``loc`` in etwas, das man vorlesen kann. */
@@ -129,8 +130,9 @@ function zurWartungsseite(): void {
 async function request<T>(path: string, options: RequestInit & { grenzeMs?: number } = {}): Promise<T> {
   const { grenzeMs = ANFRAGE_GRENZE_MS, ...rest } = options;
   const grenze = mitGrenze(rest.signal, grenzeMs);
-  // Der erste `/auth/me` der Seite läuft schon seit dem <head> (lib/early-auth.ts).
-  const vorab = path === "/auth/me" && !rest.method ? takeEarlyAuth() : null;
+  // Der erste `/auth/me` der Seite läuft schon seit dem <head> (lib/early-auth.ts),
+  // auf manchen Seiten auch der Abruf ihrer Daten (lib/early-data.ts).
+  const vorab = rest.method ? null : path === "/auth/me" ? takeEarlyAuth() : takeEarlyData(path);
   let res: Response;
   try {
     res = vorab ? await mitAbbruch(vorab, grenze.signal) : await fetch(apiUrl(path), {
@@ -214,10 +216,11 @@ export const api = {
   get: <T>(path: string, opts: { signal?: AbortSignal } = {}) => request<T>(path, opts),
   post: <T>(path: string, body?: unknown) =>
     request<T>(path, { method: "POST", body: body ? JSON.stringify(body) : undefined }),
-  put: <T>(path: string, body?: unknown) =>
-    request<T>(path, { method: "PUT", body: body ? JSON.stringify(body) : undefined }),
-  del: <T>(path: string, body?: unknown) =>
-    request<T>(path, { method: "DELETE", body: body ? JSON.stringify(body) : undefined }),
+  /** `keepalive`: the request survives leaving the page (body up to 64 KB). */
+  put: <T>(path: string, body?: unknown, opts: { keepalive?: boolean } = {}) =>
+    request<T>(path, { ...opts, method: "PUT", body: body ? JSON.stringify(body) : undefined }),
+  del: <T>(path: string, body?: unknown, opts: { keepalive?: boolean } = {}) =>
+    request<T>(path, { ...opts, method: "DELETE", body: body ? JSON.stringify(body) : undefined }),
 };
 
 /** URL for a backend path, for manual fetches (e.g. SSE streaming) that bypass

@@ -2,7 +2,9 @@
 
 import { usePreload } from "@/lib/use-fetch";
 import { FortschrittMerker } from "@/components/haushalt/fortschritt-merker";
-import { DOCUMENTS_URL } from "@/components/haushalt/source";
+import { usePathname } from "next/navigation";
+import { seitenDokumenteUrl } from "@/lib/haushalt-ssr";
+import { pfad } from "@/lib/utils";
 
 /** What all pages of the budget section share in the browser — moved out of
  *  haushalt/layout.tsx in 12/2026, so the layout can be a server component
@@ -14,7 +16,8 @@ export function HaushaltHuelle({ children }: { children: React.ReactNode }) {
   // startet er zusammen mit den Hauptdaten und gilt danach für alle Schritte.
   // Für Gäste liegt es schon vom Server bei (lib/haushalt-ssr.ts); dann fragt
   // `usePreload` nicht noch einmal.
-  usePreload([DOCUMENTS_URL]);
+  // Seit 12/2026 der Ausschnitt der Seite (`SEITEN_BELEGE`), nicht alles.
+  usePreload([seitenDokumenteUrl(pfad(usePathname()))]);
 
   return (
     <>

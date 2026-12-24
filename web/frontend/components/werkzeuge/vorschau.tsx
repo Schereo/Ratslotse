@@ -1,3 +1,4 @@
+import { Star } from "lucide-react";
 import { halbkreis } from "@/lib/wahlabend";
 import { cn } from "@/lib/utils";
 
@@ -16,5 +17,27 @@ export function MehrheitenVorschau({ className }: { className?: string }) {
         <circle key={i} cx={q.x} cy={q.y} r={q.r} className={i < gefuellt ? "fill-primary" : "fill-foreground/15"} />
       ))}
     </svg>
+  );
+}
+
+/** The small picture of the session folder: a stack of sheets, on top the
+ *  overview with one item marked. No words — it shows what comes out. */
+export function MappeVorschau({ className }: { className?: string }) {
+  return (
+    <div aria-hidden className={cn("relative mx-auto h-[128px]", className)}>
+      <div className="absolute left-1/2 top-2 h-[118px] w-[92px] -translate-x-[34%] rotate-6 rounded-md border border-border bg-card" />
+      <div className="absolute left-1/2 top-1 h-[118px] w-[92px] -translate-x-[44%] rotate-2 rounded-md border border-border bg-card" />
+      <div className="absolute left-1/2 top-0 flex h-[118px] w-[92px] -translate-x-[56%] flex-col gap-[7px] rounded-md border border-border bg-card p-3 shadow-sm">
+        <span className="h-2 w-3/5 rounded-sm bg-foreground/80" />
+        {[70, 90, 60, 80, 50].map((w, i) => (
+          <span key={i} className="flex items-center gap-1.5">
+            {i === 1
+              ? <Star className="h-2 w-2 shrink-0 fill-signal text-signal" />
+              : <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />}
+            <span className="h-1 rounded-full bg-foreground/20" style={{ width: `${w}%` }} />
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }

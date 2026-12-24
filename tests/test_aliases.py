@@ -199,8 +199,45 @@ def test_manuelle_zuordnung_wird_nicht_ueberschrieben(tmp_path):
     store.save_entity_aliases([("baederbetrieb-oldenburg", "fliegerhorst",
                                 "manuell", "von Hand", "2026-07-23T10:00:00")])
     store.save_entity_aliases([("baederbetrieb-oldenburg", "baederbetrieb-der-stadt-oldenburg",
-                                "llm", "LLM meint anders", "2026-07-24T10:00:00")], replace=True)
+                                "llm", "LLM meint anders", "2026-07-24T10:00:00")])
     assert store.entity_aliases()["baederbetrieb-oldenburg"] == "fliegerhorst"
+    store.close()
+
+
+def test_a_later_run_keeps_the_earlier_merges(tmp_path):
+    """The run of 06.12.2026 deleted 62 merges, "VWG" among them: a merged pair is
+    one topic already, so the next run cannot propose it again."""
+    store = _store_with_obs(tmp_path)
+    store.save_entity_aliases([
+        ("baederbetrieb-oldenburg", "baederbetrieb-der-stadt-oldenburg", "llm", "Ortszusatz", "2026-07-24"),
+        ("caeci", "fliegerhorst", "glossar", "Kurzform", "2026-08-10")])
+    store.save_entity_aliases([("etwas-anderes", "fliegerhorst", "llm", "zweiter Lauf", "2026-12-06")])
+    assert set(store.entity_aliases()) == {"baederbetrieb-oldenburg", "caeci", "etwas-anderes"}
+    store.close()
+
+
+def test_checked_pairs_fit_together():
+    """A circle or a pair on both lists would bring back two pages without a sound."""
+    target = aliases.resolve_chains(aliases.CURATED)
+    assert set(target) == set(aliases.CURATED)
+    joined = [sorted(p) for p in aliases.APART if len({target.get(s, s) for s in p}) == 1]
+    assert joined == []
+
+
+def test_checked_pairs_undo_the_model_but_not_the_hand(tmp_path):
+    """On 22.12.2026 "Eversten" was a page of the Catholic primary school there."""
+    store = CouncilStore(tmp_path / "council.sqlite")
+    names = ["eversten", "kath-grundschule-eversten", "schloss", "schlossplatz", "vwg",
+             "verkehr-und-wasser", "egh", "gebaeudewirtschaft-und-hochbau"]
+    store.add_entity_observations([(i, n, n, "ort") for i, n in enumerate(names * 2)], range(16))
+    store.save_entity_aliases([
+        ("eversten", "kath-grundschule-eversten", "llm", "", "2026-12-06"),
+        ("schloss", "schlossplatz", "manuell", "", "2026-12-06"),
+        ("verkehr-und-wasser", "vwg", "manuell", "", "2026-12-06")])
+    store.apply_checked_aliases()
+    store.rebuild_entities_from_obs()
+    assert {e["slug"] for e in store.entity_rows()} == {
+        "eversten", "kath-grundschule-eversten", "schlossplatz", "vwg", "gebaeudewirtschaft-und-hochbau"}
     store.close()
 
 

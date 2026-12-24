@@ -75,6 +75,14 @@ if ! command -v nginx >/dev/null; then
   apt-get update -q
   DEBIAN_FRONTEND=noninteractive apt-get install -y -q nginx
 fi
+# Brotli (README.md, "Kompression"): Ubuntu's modules for the nginx from the
+# archive. Before any configuration below uses `brotli`, or `nginx -t` fails.
+brotli_pakete="libnginx-mod-http-brotli-filter libnginx-mod-http-brotli-static"
+# shellcheck disable=SC2086
+if ! dpkg -s $brotli_pakete >/dev/null 2>&1; then
+  DEBIAN_FRONTEND=noninteractive apt-get install -y -q $brotli_pakete \
+    || { apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q $brotli_pakete; }
+fi
 # Die Beispielseite auf :80 braucht niemand.
 rm -f /etc/nginx/sites-enabled/default
 
@@ -90,6 +98,11 @@ map \$host \$ratslotse_farbe { default $f; }
 EOF
 done
 install -m 644 "$quelle/durchreichen.conf" "$weiche/durchreichen.conf"
+install -m 644 "$quelle/kompression.conf" "$weiche/kompression.conf"
+# The builds' static files for nginx (scripts/blaugruen.py fills it). Outside
+# the home directory, which stays closed to nginx.
+install -d -m 755 /srv/ratslotse
+install -d -m 755 -o "$nutzer" -g "$nutzer" /srv/ratslotse/statisch
 [ -L "$weiche/aktiv.conf" ] || ln -s upstream-blau.conf "$weiche/aktiv.conf"
 install -m 644 "$quelle/nginx-ratslotse.conf" /etc/nginx/sites-available/ratslotse
 install -m 755 "$quelle/ratslotse-umschalten" /usr/local/sbin/ratslotse-umschalten

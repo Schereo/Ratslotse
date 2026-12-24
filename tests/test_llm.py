@@ -313,6 +313,7 @@ def test_ersatz_fuer_kennt_luna_und_sonst_nichts():
 #: Features, die Text verarbeiten, den eine Nutzerin selbst geschrieben hat:
 #: Fragen, Themen, Lottis Kontext. Sie dürfen NIE ohne ZDR laufen.
 NUTZER_PFADE = ("qa_answer", "qa_simple", "qa_analysis", "qa_query_expansion",
+                "qa_topic_decision",
                 "deep_report", "deep_decomposition", "party_opinions",
                 "assistant_explain", "topic_auto_description", "vagueness_check",
                 "qa_nachrecherche")
@@ -655,7 +656,13 @@ def test_zdr_verzicht_ist_genau_die_benannte_liste():
     assert llm.ZDR_VERZICHT == {"assistant_explain", "qa_answer", "qa_simple",
                                 "deep_report", "party_opinions"}
     assert llm.ZDR_VERZICHT <= set(NUTZER_PFADE)
-    for f in ("qa_analysis", "qa_query_expansion", "deep_decomposition",
+    # Benannte US-Ausnahme für die Decisions-API (Tims Entscheidung 21.12.2026):
+    # genau ein (Feature, Modell)-Paar, mit ZDR-Pflicht.
+    assert llm.ENTSCHEIDUNG_AUSNAHME == {
+        "qa_topic_decision": {"typesafe/jev-1.16": ("typesafe/zdr",)},
+    }
+    assert set(llm.ENTSCHEIDUNG_AUSNAHME) <= set(NUTZER_PFADE)
+    for f in ("qa_analysis", "qa_query_expansion", "qa_topic_decision", "deep_decomposition",
               "topic_auto_description", "vagueness_check", "council_watcher", None):
         assert llm.zdr_pflicht(f), f
 
@@ -1219,3 +1226,148 @@ def test_absage_im_einzelaufruf_wird_zum_fehler(monkeypatch):
         llm.chat_complete(model="m", messages=[{"role": "user", "content": "x"}], _feature="qa_analysis")
     # Batch-Jobs überspringen dann den Datensatz statt den Lauf (kern/CLAUDE.md).
     assert llm.is_content_filter(exc.value)
+
+
+# --------------------------------------------------------------------------- #
+# OpenRouter Decisions API (kern/llm.py::decide)
+# --------------------------------------------------------------------------- #
+
+def _stub_decisions_transport(monkeypatch, handler):
+    import httpx
+    from openai import OpenAI
+
+    client = OpenAI(
+        api_key="test-key",
+        base_url=llm.OPENROUTER_BASE_URL,
+        max_retries=0,
+        http_client=httpx.Client(transport=httpx.MockTransport(handler)),
+    )
+    monkeypatch.setattr(llm, "get_client", lambda: client)
+
+
+def test_decide_ausnahme_traegt_exakten_provider_block_und_zaehlt_kosten(_nur_eu, monkeypatch):
+    import json
+    import httpx
+
+    for var in ("NWZ_OPENROUTER_ROUTING", "NWZ_OPENROUTER_IGNORE", "NWZ_OPENROUTER_ZDR"):
+        monkeypatch.delenv(var, raising=False)
+    gesendet = []
+    aufgezeichnet = []
+    monkeypatch.setattr(
+        llm,
+        "_record_usage",
+        lambda f, m, u: aufgezeichnet.append((f, m, u.prompt_tokens, u.completion_tokens, u.cost)),
+    )
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        gesendet.append((str(req.url), json.loads(req.content)))
+        return httpx.Response(200, json={
+            "id": "dec_1",
+            "model": "typesafe/jev-1.16",
+            "provider": "TypeSafe",
+            "answers": {"zum_thema": {"type": "noul", "noul": 0.97}},
+            "usage": {"input_tokens": 110, "output_tokens": 6, "cost": 0.000042},
+        })
+
+    _stub_decisions_transport(monkeypatch, handler)
+    out = llm.decide(
+        model="typesafe/jev-1.16",
+        state={"themenseite": "Cäcilienbrücke", "frage": "Was kostet das?"},
+        questions={"zum_thema": {"type": "noul", "instructions": "Passt zur Seite."}},
+        _feature="qa_topic_decision",
+    )
+    assert out == {"zum_thema": {"type": "noul", "noul": 0.97}}
+    assert len(gesendet) == 1
+    url, body = gesendet[0]
+    assert url == "https://openrouter.ai/api/v1/decisions"
+    assert body["provider"] == {
+        "data_collection": "deny",
+        "zdr": True,
+        "only": ["typesafe/zdr"],
+        "ignore": ["deepseek", "baidu", "streamlake", "siliconflow", "alibaba"],
+    }
+    assert aufgezeichnet == [("qa_topic_decision", "typesafe/jev-1.16", 110, 6, 0.000042)]
+
+
+def test_decide_sperrt_nicht_freigegebene_nutzereingaben(_nur_eu, monkeypatch):
+    import json
+    import httpx
+
+    for var in ("NWZ_OPENROUTER_ROUTING", "NWZ_OPENROUTER_IGNORE", "NWZ_OPENROUTER_ZDR"):
+        monkeypatch.delenv(var, raising=False)
+    gesendet = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        gesendet.append(json.loads(req.content))
+        return httpx.Response(200, json={"answers": {"ok": {"type": "noul", "noul": 0.8}}})
+
+    _stub_decisions_transport(monkeypatch, handler)
+    q = {"ok": {"type": "noul", "instructions": "x"}}
+    with pytest.raises(llm.KeinEuAnbieter):
+        llm.decide(model="typesafe/jev-1.16", state="s", questions=q, _feature="qa_analysis")
+    with pytest.raises(llm.KeinEuAnbieter):
+        llm.decide(model="typesafe/anderes-modell", state="s", questions=q, _feature="qa_topic_decision")
+    assert gesendet == []
+
+    # Feature ohne Nutzereingabe: übliches Nicht-ZDR-Routing ohne `only`.
+    out = llm.decide(model="typesafe/jev-1.16", state="s", questions=q, _feature="impact_rating")
+    assert out == {"ok": {"type": "noul", "noul": 0.8}}
+    assert gesendet[0]["provider"] == {
+        "data_collection": "deny",
+        "ignore": ["deepseek", "baidu", "streamlake", "siliconflow", "alibaba"],
+    }
+
+
+def test_decide_filtert_antworten_und_wirft_bei_fehlern(_nur_eu, monkeypatch):
+    import httpx
+
+    for var in ("NWZ_OPENROUTER_ROUTING", "NWZ_OPENROUTER_IGNORE", "NWZ_OPENROUTER_ZDR"):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setattr(llm, "_record_usage", lambda *a, **k: None)
+
+    antworten = [
+        httpx.Response(200, json={
+            "id": "dec_2",
+            "model": "typesafe/jev-1.16",
+            "provider": "TypeSafe",
+            "answers": {
+                "zum_thema": {"type": "noul", "noul": 0.97},
+                "typ": {"type": "choice", "choice": "money"},
+                "verweigert": {"type": "refusal"},
+                "falscher_typ": {"type": "choice", "choice": "other"},
+            },
+            "usage": {"input_tokens": 50, "output_tokens": 4, "cost": 0.00001},
+        }),
+        httpx.Response(200, json={"id": "dec_3", "error": {"message": "upstream"}}),
+        httpx.Response(503, text="upstream unavailable"),
+        httpx.Response(200, text="{kaputt", headers={"content-type": "application/json"}),
+    ]
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        if not antworten:
+            raise httpx.ReadTimeout("timeout", request=req)
+        return antworten.pop(0)
+
+    _stub_decisions_transport(monkeypatch, handler)
+    fragen = {
+        "zum_thema": {"type": "noul", "instructions": "Passt?"},
+        "typ": {"type": "choice", "instructions": "Art?", "criteria": {"money": "Geld", "topic": "Thema"}},
+        "verweigert": {"type": "noul", "instructions": "Verweigert?"},
+        "falscher_typ": {"type": "noul", "instructions": "Falscher Typ?"},
+        "fehlt": {"type": "noul", "instructions": "Fehlt ganz?"},
+    }
+    out = llm.decide(
+        model="typesafe/jev-1.16",
+        state={"themenseite": "Cäcilienbrücke", "frage": "Was kostet das?"},
+        questions=fragen,
+        _feature="qa_topic_decision",
+    )
+    assert out == {
+        "zum_thema": {"type": "noul", "noul": 0.97},
+        "typ": {"type": "choice", "choice": "money"},
+    }
+    # Ohne `answers`, HTTP 503, kaputtes JSON, Timeout -> jeweils EntscheidungFehler.
+    for _ in range(4):
+        with pytest.raises(llm.EntscheidungFehler):
+            llm.decide(model="typesafe/jev-1.16", state="s", questions=fragen,
+                       _feature="qa_topic_decision")

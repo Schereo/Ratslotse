@@ -89,7 +89,9 @@ export function Schlangenpfad({
       }
       setPfad({ d, w: basis.width, h: basis.height });
     };
-    messen();
+    // Only from the observer, which reports once after the next layout: a
+    // first measurement here forced a layout in the middle of hydration
+    // (12/2026, the longest task of /haushalt).
     const ro = new ResizeObserver(messen);
     ro.observe(el);
     return () => ro.disconnect();

@@ -22,12 +22,16 @@ from council.cities.model import display_title
 from council.cities.store import CitiesStore
 from pathlib import Path
 
-from council import indexnow, live_agenda, page_images, report_table, ris
+from council import (
+    answer_blocks, indexnow, item_documents, live_agenda, page_images, report_table, ris, week_number,
+)
 from council.decision_search import keywords_of_question
 from council.store import CouncilStore
+from council.store_outlook import without_known_stops
 from council.topics import POLICY_FIELDS
 from council.goals import GOALS
 from council.example_questions import TOP_QUESTIONS
+from council.impact import reader_reason
 from council import gesellschaft_abschluss, holding_quarterly
 from council import shareholding_handbook
 from council.parties import faction_label, order_key
@@ -36,28 +40,33 @@ from council import expense_series as ausgabenreihe_mod
 from council import indicators as kennzahlen_mod
 from council import supplementary_approvals as nachbewilligungen_mod
 from council import donations as spenden_mod
-from council import spielplaetze, steuertabellen
+from council import dissent, spielplaetze, steuertabellen
 from council import trade_tax_statistics as gewst
 from council import assistant as lotti
 from council import self_check
+from council import qa_agent
 from starlette.background import BackgroundTask
 from council import akte_suche, beteiligungsbericht, qa
 from council import rules_of_procedure
+from council import session_highlight, session_report
 from council import search_trail as trail
 from council import ernte
 from kern import features, knowledge, seitenaufrufe
 from kern import roles as rollen
-from council import importance
+from council import committee_rules, importance
 from council import live as live_mod
 from council import sitzungspause as pause_mod
 from council import vorlagen as vorlagen_mod
 from council import places
+from council import topic_page
+from council.trends import Word, parse_word
 
 from kern.store import Store
+from kern.traffic import is_automated
 
 from .. import deepresearch, response_cache
 from ..config import get_settings
-from ..antworten import (SitemapPeople, DecisionFeed, FeedDecision, MemberDirectory, DirectoryPerson, DirectoryOfficial, ArchiveIndex, ArchiveSessions, PublicSearch, PublicSearchDecision, PublicSearchTopic, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
+from ..antworten import (CommitteeProfile, PersonContacts, PersonStatementAnswer, SitemapPeople, DecisionFeed, FeedDecision, MemberDirectory, DirectoryPerson, DirectoryOfficial, ArchiveIndex, ArchiveSessions, PublicSearch, PublicSearchDecision, PublicSearchTopic, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, FactionOverview, PreviousMotions, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, Roster, RosterTopic, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
                          BudgetBalanceSheet, BudgetComparison, BudgetDataState, BudgetDebt, BudgetLiquidity, BudgetLoans,
                          BudgetDispute, BudgetDocuments, BudgetExecution, BudgetGrants, GrantRow, GrantTotal, BudgetGrantsReceived, BudgetFederalComparison, BudgetDebtComparison, CityDebt, CityDebtYear, FederalCity, FederalGroup, FederalIndicator, FederalStats, FederalYear, GrantReceivedList, GrantReceivedRow, GrantReceivedTotal, GrantTemplate, BudgetSourceStats, Provenance,
                          BudgetNote, BudgetNotes, BudgetPrefaceFigures, PrefaceFigure, PrefacePlan, BudgetMeasure, BudgetMeasureReport, BudgetMeasures,
@@ -77,23 +86,26 @@ from ..antworten import (SitemapPeople, DecisionFeed, FeedDecision, MemberDirect
                          OldenburgVerdict, TimeAxis, TimelinePoint,
                          IdeaSearchResponse, IdeasResponse,
                          EventStreamResponse, Finances, GoalDetail,
-                         Goals, JpegResponse, NumberOfTheWeek, Ok,
+                         Goals, JpegResponse,
+                         NumberOfTheWeek, Ok,
                          PartyFilter, PartyOpinions, DebatesMore, PeopleDirectory, PersonDetail, PlaceCatalog,
-                         PlaceDetail, PLANZEICHNUNG_JPEG, SEITENBILD_JPEG, DocumentPages, PolicyFieldRecaps, PolicyFields,
+                         PlaceDetail, PLANZEICHNUNG_JPEG, SEITENBILD_JPEG, THEMENBILD_JPEG, DocumentPages, PolicyFieldRecaps, PolicyFields,
                          PublicNumbers, QaExampleSession, QaExamples,
                          QaShare, QaShareToken, ResearchCurrent, ResearchSnapshot, ResearchStarted,
-                         ResearchStopped, SessionDetail, SessionList, SharePreview, SitemapIndex, SitemapTopics,
+                         PreviewImage, ResearchStopped, SessionDetail, SessionList, SessionReport, SharePreview, SitemapIndex, SitemapTopics,
                          SitemapYearPages, Speeches,
                          SSE_ERKLAERUNG, SSE_FRAGE, SSE_PARTEIEN, SSE_RECHERCHE,
                          TemplateFollowed, TemplateFollows, TemplateUnfollowed, ThemenakteDetail,
-                         ThisWeek, TodayBriefing, TrendData)
+                         ThemenakteGrundlageListen, ThemenakteStimmen, ThemenakteWortlaut, ThemenakteWortlaute,
+                         ThisWeek, TodayBriefing, TrendData, TrendsOverview, TrendWord, TrendWordItems)
 from ..clients import client_kind
 from ..election import answer_context as election_answer
 from ..election import elected as elected_mod
-from .. import fehlersammler
-from ..deps import (get_cities_store, get_council_store, get_store,
+from .. import committee_page, faction_overview, fehlersammler, person_preview, roster_page, trends_page
+from ..deps import (get_cities_store, get_council_store, get_store, kein_fremder_aufruf,
                     optional_user, require_active)
 from ..ratelimit import (
+    person_contact_limiter,
     public_search_limiter,
     page_image_limiter,
     assistant_event_limiter,
@@ -101,6 +113,7 @@ from ..ratelimit import (
     assistant_limiter,
     partei_meinungen_limiter,
     debatten_limiter,
+    trend_word_limiter,
     qa_feedback_limiter,
     page_questions_limiter,
     qa_limiter,
@@ -221,6 +234,7 @@ def committees(_user: dict = Depends(require_active), store: CouncilStore = Depe
             "next_time": naechste.get(name, {}).get("session_time"),
             "decisions_year": beschluesse.get(name, 0),
             "sessions_year": sitzungen.get(name, 0),
+            "subscribable": committee_rules.subscribable(name),
         }
         for name in names
     ]
@@ -555,6 +569,52 @@ def fundstueck(
     }
 
 
+#: How long after the session "Heute" shows its evening report (Tim,
+#: 21.12.2026: "für 5 Tage oder so dort stehen lassen und dann nicht mehr
+#: anzeigen"). The next thing a reader gets is the minutes, weeks later.
+REPORT_DAYS = 5
+
+
+@router.get("/session-report")
+def sitzungsbericht(
+    _user: dict = Depends(require_active),
+    store: CouncilStore = Depends(get_council_store),
+) -> SessionReport:
+    """The evening report of the latest council session for "Heute"
+    (``council/session_highlight.py`` writes it after the live recording,
+    flag ``sitzungsbericht``) — while the session is at most ``REPORT_DAYS``
+    days old. The layout is the mail's (``session_report.layout``): the short
+    version in ``chosen``, every other entry in ``more``, what was taken off
+    the agenda in ``off``. ``first`` marks the very first report there is —
+    the card then says "Neu" and what it is. ``{"found": false}`` without
+    one: the card is simply left out."""
+    if not features.an("sitzungsbericht"):
+        return {"found": False}
+    report = store.latest_session_report((date.today() - timedelta(days=REPORT_DAYS)).isoformat())
+    if not report:
+        return {"found": False}
+    ksinr = int(report["ksinr"])
+    view = session_report.layout(report, store.agenda_items(ksinr), store.get_video_results(ksinr),
+                                 store.live_agenda_changes(ksinr))
+    if len(view["chosen"]) < session_highlight.MIN_POINTS:
+        return {"found": False}
+
+    def entry(e: dict) -> dict:
+        out = {"item_number": e["item_number"], "label": e["label"],
+               "parts": session_report.party_parts(e["text"])}
+        if e.get("result"):
+            out["result"] = e["result"]
+        return out
+
+    off = [{"item_number": o["item_number"], "title": o["title"], "result": r}
+           for o in view["off"] for r in live_agenda.als_videoergebnisse([o["change"]], [])]
+    return {"found": True, "ksinr": ksinr, "committee": report["committee"],
+            "session_date": report["session_date"], "first": bool(report["first"]),
+            "headline": view["headline"],
+            "chosen": [entry(e) for e in view["chosen"]], "more": [entry(e) for e in view["more"]],
+            "off": off}
+
+
 #: Kürzel, hinter denen ein Punkt keinen Satz beendet („9,5 Mio. Euro“).
 _KUERZEL_RE = re.compile(r"(?:\b(?:Mio|Mrd|Tsd|Nr|Abs|bzw|ca|Dr|St|vgl|ggf|inkl|zzgl|Std|Min)|\d|\b[a-zA-Z]\.[a-zA-Z])$")
 
@@ -602,18 +662,12 @@ def zahl_der_woche(
                     "sentence": _erster_satz(top.get("simple_summary")),
                     "session_date": top["session_date"], "window_days": days}
     # Ohne Betrag die Zahl der Beschlüsse — im kleinsten Fenster, in dem es
-    # überhaupt welche gibt. Bis 10/2026 immer 7 Tage: Nach Sommerpause und
-    # Wahl stand wochenlang eine orange „0" oben auf „Heute", obwohl die
-    # Ausschüsse längst wieder tagten (ihre Protokolle kommen ein bis drei
-    # Wochen später). Die App liest `window_days` mit (TodayView.swift).
-    # `date_from` geht mit: Der Link „Diese N ansehen“ filtert die Liste ab
-    # genau diesem Tag. Rechnete das Frontend ihn selbst (in UTC), lag er um
-    # Mitternacht einen Tag neben dem gezählten Fenster.
-    for days in (7, 30, 90):
-        seit = (today - timedelta(days=days)).isoformat()
-        anzahl = store.count_decisions_since(seit)
-        if anzahl:
-            return {"kind": "count", "count": anzahl, "window_days": days, "date_from": seit, "sentence": None}
+    # überhaupt welche gibt, mit dem Stand der Protokolle im Satz. `date_from`
+    # geht mit: Der Link „Diese N ansehen“ filtert die Liste ab genau diesem
+    # Tag. Rechnete das Frontend ihn selbst (in UTC), lag er um Mitternacht
+    # einen Tag neben dem gezählten Fenster.
+    if card := week_number.count_card(store, today):
+        return cast("NumberOfTheWeek", card)     # built in council/, which does not know the contract types
     return {"kind": "count", "count": 0, "window_days": 90,
             "date_from": (today - timedelta(days=90)).isoformat(), "sentence": None}
 
@@ -1398,7 +1452,9 @@ def haushalt_investitionsprogramm(
     für Seiten, die nur ihn zeigen: Das Labor braucht die Vorhaben des
     jüngsten Programms, nicht alle acht (161 statt 1.057 KB). ``years`` bleibt
     die volle Liste, ``latest`` ist also ``years[-1]``. Ohne ``year`` kommt
-    alles wie bisher — ``/haushalt/investitionen`` zählt über die Jahrgänge.
+    alles wie bisher. ``measure_count`` zählt die Vorhaben über alle
+    Jahrgänge, auch im Schnitt — damit holt ``/haushalt/investitionen`` seit
+    12/2026 nur den gezeigten Jahrgang statt aller acht (1,2 MB im HTML).
     """
     years = store.investitionsprogramm_jahre()
     if year is None:
@@ -1413,6 +1469,7 @@ def haushalt_investitionsprogramm(
         "sub_budgets": [z for z in zeilen if z["level"] == "sub_budget"],
         "totals": [z for z in zeilen if z["level"] == "total"],
         "provenance": {str(h["id"]): h for h in store.get_herkunft(ids)},
+        "measure_count": store.investitionsmassnahmen_anzahl(),
     }
 
 
@@ -1460,6 +1517,7 @@ def haushalt_quellenzahlen(
 
 @router.get("/budget/documents", response_model=BudgetDocuments)
 def haushalt_dokumente(
+    keys: Annotated[str | None, Query(pattern=r"^[a-z0-9_]+(,[a-z0-9_]+)*$")] = None,
     store: CouncilStore = Depends(get_council_store),
 ) -> Response:
     """Je Quelle des Haushalts-Bereichs das **Dokument** — Jahrgang für Jahrgang.
@@ -1488,13 +1546,32 @@ def haushalt_dokumente(
     Es beantwortet die Nachbarfrage („welche Jahrgänge deckt diese Quelle
     ab?"), wird an derselben Stelle gebraucht — im Quellenverzeichnis — und
     ist eine Abfrage je Quelle, keine je Zeile. Zwei Endpunkte dafür hießen
-    zwei Rundreisen für einen Seitenfuß."""
+    zwei Rundreisen für einen Seitenfuß.
+
+    ``keys`` (kommagetrennt) schneidet auf die Quellen einer Seite: Jede zitiert
+    zwei bis vierzehn der rund dreißig, die ganze Liste sind 470 KB, und für
+    Gäste lädt jede Haushaltsseite sie beim ersten Aufruf mit
+    (``web/frontend/lib/haushalt-ssr.ts``). ``editions`` bleibt vollständig,
+    sie ist klein. Ein unbekannter Schlüssel fehlt einfach, wie oben."""
     # Läuft auf jeder der 15 Haushalts-Seiten mit und ändert sich nur mit dem
     # Ingest — einmal je Datenstand (app/response_cache.py).
-    return response_cache.cached_json("council.budget_documents", [store], BudgetDocuments,
-                                      lambda: {
-                                          "documents": store.haushalt_dokumente(),
-                                          "editions": store.haushalt_jahrgaenge()})
+    def _build_docs() -> BudgetDocuments:
+        alles = response_cache.cached("council.budget_documents", [store], lambda: BudgetDocuments(
+            documents=store.haushalt_dokumente(),
+            editions=store.haushalt_jahrgaenge()))
+        if keys is None:
+            return alles
+        gewuenscht = set(keys.split(","))
+        dokumente: dict[str, object] = alles["documents"]
+        return BudgetDocuments(
+            documents={k: v for k, v in dokumente.items() if k in gewuenscht},
+            editions=alles["editions"])
+
+    cache_key = tuple(sorted(set(keys.split(",")))) if keys is not None else None
+    return response_cache.cached_json(
+        "council.budget_documents.json", [store], BudgetDocuments, _build_docs,
+        key=cache_key, maxsize=32,
+    )
 
 
 @router.get("/budget", response_model=BudgetOverview)
@@ -1880,7 +1957,7 @@ def _ergebnisrechnung(store: CouncilStore, sub_budget_item: str | None) -> list[
     ``sub_budget_item`` sagt, welche Posten von der **Teilhaushalts-Ebene** gebraucht
     werden; die Kernverwaltung kommt immer vollständig:
 
-    * ohne Angabe — alles, wie bisher (``/haushalt/plan-ist`` braucht es),
+    * ohne Angabe — alles, wie bisher,
     * ``keine`` — nur die Kernverwaltung (185 Zeilen, 87 KB),
     * ``20`` oder ``12,20`` — nur diese Posten je Teilhaushalt.
 
@@ -2034,6 +2111,7 @@ _AMENDMENT_PARTS = ("rows", "totals", "cash_budget_rows", "cash_budget_totals")
 @router.get("/budget/amendment-lists")
 def haushalt_aenderungslisten(
     fields: Annotated[str | None, Query(pattern=r"^[a-z_]+(,[a-z_]+)*$")] = None,
+    budget_year: Annotated[int | None, Query(ge=1900, le=2999)] = None,
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetAmendmentLists:
     """Der Inhalt der Änderungslisten — die Ebene unter ``/haushalt/streit``.
@@ -2069,15 +2147,19 @@ def haushalt_aenderungslisten(
     bleiben als leere Listen stehen, ``provenance`` trägt nur, worauf die
     gelieferten Zeilen zeigen. Das Labor braucht für seinen Maßstab allein die
     Summen (``fields=totals``: 56 statt 554 KB). Ohne ``fields`` kommt alles
-    wie bisher — ``/haushalt/mitreden`` zeigt die Positionen.
+    wie bisher.
+
+    ``budget_year`` schneidet alle vier Teile auf einen Haushaltsjahrgang —
+    ``/haushalt/mitreden`` zeigt die Listen nur des gewählten Jahrgangs und
+    holt seit 12/2026 nur ihn (der ganze Bestand waren 567 KB im HTML).
     """
     parts = set(_AMENDMENT_PARTS) if fields is None else set(fields.split(","))
     if unknown := parts - set(_AMENDMENT_PARTS):
         raise HTTPException(400, f"fields kennt nur {', '.join(_AMENDMENT_PARTS)}: "
                                  f"{', '.join(sorted(unknown))}")
     empty: dict = {"zeilen": [], "summen": []}
-    d = store.get_haushalt_aenderungen() if parts & {"rows", "totals"} else empty
-    f = (store.get_haushalt_aenderungen_fhh()
+    d = store.get_haushalt_aenderungen(budget_year) if parts & {"rows", "totals"} else empty
+    f = (store.get_haushalt_aenderungen_fhh(budget_year)
          if parts & {"cash_budget_rows", "cash_budget_totals"} else empty)
     zeilen = ([z for z in d["zeilen"] if z["year"] == z["budget_year"]]
               if "rows" in parts else [])
@@ -2106,7 +2188,7 @@ def session_detail(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Sitzung nicht gefunden.")
     session["agenda_items"] = store.agenda_items(ksinr)
     # Past sessions may have a parsed protocol → enrich with decisions + attendance.
-    session["decisions"] = store.get_decisions(ksinr)
+    session["decisions"] = store.session_decisions(ksinr, session["agenda_items"])
     session["attendance"] = store.get_attendance(ksinr)
     session["has_protocol"] = store.has_protocol(ksinr)
     # Vorläufige Ergebnisse aus der O1-Videoaufzeichnung (council/videos.py) —
@@ -2123,6 +2205,9 @@ def session_detail(
     # „Zuletzt geändert" (Tims Wunsch 18.08.): Die Push zur Änderungsmeldung
     # sagt nur noch den Satz — die Einzelheiten stehen hier, aus der Chronik.
     session["agenda_changes"] = _agenda_aenderungen(store, ksinr, session["agenda_items"])
+    # When the live window closes — as in the lists: without it a committee
+    # stayed LIVE on its own page while the Rat was already meeting.
+    _stamp_live_windows([session], store)
     # Live-Stand aus der Übertragung — die Tagesordnung hebt damit den
     # laufenden Punkt hervor (und sagt nach der Sitzung, dass sie vorbei ist).
     live_state = store.get_live_state(ksinr)
@@ -2132,7 +2217,7 @@ def session_detail(
     # Piktogramm, „wichtig" und „schon vertagt" je Punkt. Ein Zusatz — fällt
     # er aus, bleibt die Seite mit der Tagesordnung von oben stehen.
     try:
-        course = store.session_course(ksinr)
+        course = store.session_course(ksinr, outlook=features.an("sitzung-vorbereitung"))
     except Exception:  # noqa: BLE001 — Zusatz, nie 500 der Sitzung
         _log.exception("session_course fehlgeschlagen für %s", ksinr)
         course = None
@@ -2163,15 +2248,26 @@ def session_item(
     store: CouncilStore = Depends(get_council_store),
     user: dict | None = Depends(optional_user),
 ) -> SessionItemDetail:
-    punkt = store.session_item(ksinr, nr)
+    punkt = store.session_item(ksinr, nr, outlook=features.an("sitzung-vorbereitung"))
     if not punkt:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Tagesordnungspunkt nicht gefunden.")
+    # The provisional result, as on the session page — only until the minutes
+    # are there (lib/ergebnisse.ts holds the same rule for the session).
+    if not punkt["has_protocol"]:
+        try:
+            treffer = store.preliminary_result(ksinr, punkt["item"]["item_number"])
+            if treffer:
+                punkt["video_result"] = treffer
+        except Exception:  # noqa: BLE001 — Zusatz, nie ein 500er der Punkt-Seite
+            _log.exception("Vorläufiges Ergebnis fehlgeschlagen für %s %s", ksinr, nr)
     # „Aus den Unterlagen": das belegte Dossier (council/template_dossier.py).
     # Fehlt es, holt ein angemeldeter Besuch es im Hintergrund nach — mit
     # Tagesdeckel und Sperre; die Seite zeigt solange die Felder ohne Modell.
     if features.an("aus-den-unterlagen"):
         try:
             dossier = store.item_dossier_view(ksinr, punkt["item"]["item_number"])
+            if dossier and punkt["course_item"].get("next_stops"):
+                dossier = without_known_stops(dossier, punkt["course_item"]["next_stops"])
             if dossier:
                 punkt["dossier"] = dossier
             elif user is not None and (punkt["item"].get("template_number") or "").strip():
@@ -2181,6 +2277,14 @@ def session_item(
                                     punkt["item"]["template_number"].strip())
         except Exception:  # noqa: BLE001 — Zusatz, nie ein 500er der Punkt-Seite
             _log.exception("Dossier fehlgeschlagen für %s %s", ksinr, nr)
+    if features.an("sitzung-vorbereitung") and features.an("themenseiten"):
+        try:
+            from council import themenakten  # noqa: PLC0415
+            akte = themenakten.dossier_link_for_title(store, punkt["item"].get("title"))
+            if akte:
+                punkt["themenakte"] = akte
+        except Exception:  # noqa: BLE001 — Zusatz, nie ein 500er der Punkt-Seite
+            _log.exception("Themenseite fehlgeschlagen für %s %s", ksinr, nr)
     if features.an("aenderungsantraege"):
         try:
             antraege = store.item_amendments(ksinr, punkt["item"]["item_number"])
@@ -2223,7 +2327,8 @@ def session_item(
         try:
             from council import punkt_haushalt  # noqa: PLC0415
             haushalt = punkt_haushalt.item_budget_context(
-                store, punkt, store.get_vorlage_by_nr(punkt["item"].get("template_number") or ""))
+                store, punkt, store.get_vorlage_by_nr(punkt["item"].get("template_number") or ""),
+                outlook=features.an("sitzung-vorbereitung"))
             if haushalt:
                 punkt["budget_context"] = haushalt
         except Exception:  # noqa: BLE001 — Zusatz, nie ein 500er der Punkt-Seite
@@ -2451,6 +2556,18 @@ def decisions(
             corr = ds_mod.suggest_typo_correction(store._conn, q)  # noqa: SLF001
             if corr:
                 out["corrected_query"] = corr
+    # "Alexanderstraße" is a page of its own before it is 147 hits. Only for the
+    # words themselves: whoever filters is already past the overview.
+    if q.strip() and offset == 0 and not preview and not (
+            committee or outcome or faction or date_from or date_to or kind or category
+            or field or party or district or location or topic):
+        words = keywords_of_question(out.get("corrected_query") or q)
+        hits = _topics_by_name(store, words, limit=2, at_least=2)
+        # The topic called exactly that is what was meant; next to it
+        # "Schulzentrum Alexanderstraße" is only in the way.
+        if hits and hits[0]["name"].casefold() == words.casefold():
+            hits = hits[:1]
+        out["topics"] = cast(list[PublicSearchTopic], hits)
     return out
 
 
@@ -3266,6 +3383,7 @@ def decision_detail(
         "attendance": attendance,
         "present_parties": sorted((p for p in present if p), key=order_key),
         "ratsinfo_url": _ratsinfo_url(d["ksinr"]),
+        "dissent_side": dissent.dissent_side(d, attendance),
         "sub_votes": [],
         "template_journey": [],
         "similar": store.get_similar(decision_id, limit=5),
@@ -3293,7 +3411,8 @@ def decision_detail(
     # Wichtigkeits-Aufschlüsselung (welche Signale trieben den Score) — erklärt
     # transparent, warum ein Beschluss als wichtig gilt.
     n_ber = len(store.get_beratungen(d["kvonr"])) if d.get("kvonr") else None
-    out["importance_breakdown"] = importance.importance_breakdown(d, n_beratungen=n_ber)
+    out["importance_breakdown"] = importance.importance_breakdown(
+        d, n_beratungen=n_ber, outvoted=dissent.outvoted(d, attendance))
     # RL-U16: gleiche 50/50-Mischung wie beim persistierten Wichtig-Wert —
     # sonst zeigten Liste (DB) und Detail (Live-Heuristik) verschiedene Zahlen.
     # `base_score` (Heuristik) und `impact` bleiben einzeln erhalten, damit die
@@ -3305,8 +3424,8 @@ def decision_detail(
     if d.get("impact") is not None:
         bd["impact"] = int(d["impact"])
         bd["score"] = round((bd["base_score"] + bd["impact"]) / 2)
-        if d.get("impact_reason"):
-            bd["impact_reason"] = d["impact_reason"]
+        if reason := reader_reason(d.get("impact_reason")):
+            bd["impact_reason"] = reason
     if d.get("kind") == "decision" and d.get("item_number"):
         out["sub_votes"] = store.get_subvotes(d["ksinr"], d["item_number"])
         # „Aus der Vorlage" (Plan Vorlagen § 6.3): das Dossier des Punkts, wie es
@@ -3340,6 +3459,7 @@ def decision_detail(
         # decision. Also our only kvonr source: protocols never carry one.
         v = store.get_vorlage_by_nr(d["template_number"])
         if v:
+            proposed = ernte.join_hyphenated(v["proposed_decision"]) if v.get("proposed_decision") else None
             out["template"] = {
                 "template_number": v.get("template_number"), "title": v.get("title"),
                 "kind": v.get("kind"), "document_url": v.get("document_url"),
@@ -3368,16 +3488,16 @@ def decision_detail(
                 # „Was kostet das?" (Design H-21). Amtlicher Wortlaut, deshalb
                 # unverändert und als Zitat gekennzeichnet.
                 "financial_impact": v.get("financial_impact"),
-                "proposed_decision": v.get("proposed_decision"),
+                "proposed_decision": proposed,
             }
             if not out["template_url"] and v.get("kvonr"):
                 out["template_url"] = _vorlage_url(v["kvonr"])
             # Vorgeschlagen ↔ beschlossen: nur, wo die Abweichung messbar ist
-            # (ernte.deviation slight/strong) — Wortdiff ohne Modell.
-            if d.get("deviation") in ("slight", "strong") and v.get("proposed_decision") and d.get("official_text"):
+            # (ernte.deviation slight) — Wortdiff ohne Modell.
+            if d.get("deviation") == "slight" and proposed and d.get("official_text"):
                 from council.motions import word_diff
                 # Geglättet: ganze Absätze, kein Konfetti aus Allerweltswörtern.
-                out["proposal_diff"] = word_diff(v["proposed_decision"], d["official_text"], min_equal=4)
+                out["proposal_diff"] = word_diff(proposed, d["official_text"], min_equal=4)
         out["attachments"] = store.anlagen_for_vorlage_nr(d["template_number"])
         # Wo dieser Beschluss im Haushalts-Bereich wieder auftaucht — belegt
         # über eine echte Verknüpfung, nicht über eine Textsuche. `None` heißt
@@ -3504,6 +3624,14 @@ def gespraech_detail(conversation_id: int, user: dict = Depends(require_active),
             t["sources"] = ris.current_in(json.loads(t["sources"])) if t["sources"] else None
         except ValueError:
             t["sources"] = None
+        if isinstance(t["sources"], dict) and t["sources"].get("attachments"):
+            t["sources"]["attachments"] = _attachments_with_nr(t["sources"]["attachments"])
+        if isinstance(t["sources"], dict):
+            # Which block stays open — computed on reading, so that older
+            # conversations are tidy as well (council/answer_blocks.py).
+            t["sources"]["lead_block"] = answer_blocks.lead_block(
+                f"{t['question']}\n{t['sources'].get('context') or ''}",
+                t["sources"], t["sources"].get("sources") or [])
         t["answer"] = ris.current(t.get("answer"))
     return g
 
@@ -3660,12 +3788,21 @@ class PartyOpinionsBody(BaseModel):
     decision_ids: list[int] = Field(default_factory=list, max_length=20)
 
 
+def _cited_decisions(store: CouncilStore, ids: list[int]) -> list[dict]:
+    """The decisions the party block hangs on — an extra, never a blocker."""
+    try:
+        return store.get_decisions_by_ids(ids[:10]) if ids else []
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def _partei_meinungen_cache_key(question: str, alle_ids: list[int]) -> str:
-    """Cache key over sorted speech IDs + normalized question (v4, see F16)."""
+    """Cache key over sorted speech IDs + normalized question (v5: the
+    speeches come from the debate of the cited decisions)."""
     import hashlib
 
     frage_norm = " ".join(re.findall(r"\w+", question.lower()))
-    return "v4:" + hashlib.sha1(  # Cache-Schlüssel, keine Sicherheitsfunktion
+    return "v5:" + hashlib.sha1(  # Cache-Schlüssel, keine Sicherheitsfunktion
         (",".join(str(wid) for wid in alle_ids) + "|" + frage_norm).encode(),
         usedforsecurity=False).hexdigest()
 
@@ -3728,14 +3865,15 @@ def partei_meinungen_endpoint(
         # Fraktions-bewusst sammeln (je Fraktion bis 5 Beiträge) — das globale
         # Top-24 bestand zur Hälfte aus Verwaltungs-Beiträgen ohne Fraktion,
         # die „Parteimeinung" war real eine Einzel-Paraphrase (Befund 10.08.).
-        hits = emb.search_wortbeitraege_je_fraktion(store, body.question, body.question)
+        decisions = _cited_decisions(store, body.decision_ids)
+        hits = emb.search_wortbeitraege_je_fraktion(
+            store, body.question, body.question, since=qa.debate_since(decisions))
         # ZWEITER KANAL: die Aussprache, die zu den belegten Beschlüssen GEHÖRT.
         anker: list[dict] = []
-        if body.decision_ids:
+        if decisions:
             try:
                 anker = store.wortbeitraege_zu_beschluessen(
-                    store.get_decisions_by_ids(body.decision_ids[:10]),
-                    max_gesamt=60, max_je_top=12)
+                    decisions, max_gesamt=60, max_je_top=12)
             except Exception:  # noqa: BLE001 — Anker ist Zusatz, nie Blocker
                 anker = []
         alle_ids = sorted({wid for wid, _ in hits} | {r["id"] for r in anker})
@@ -3783,7 +3921,9 @@ def partei_meinungen_stream_endpoint(
             from council import embeddings as emb
 
             yield _sse(trail.start("search", "Wortbeiträge nach Fraktionen durchsuchen"))
-            hits = emb.search_wortbeitraege_je_fraktion(store, body.question, body.question)
+            decisions = _cited_decisions(store, body.decision_ids)
+            hits = emb.search_wortbeitraege_je_fraktion(
+                store, body.question, body.question, since=qa.debate_since(decisions))
             hit_ids = {wid for wid, _ in hits}
             yield _sse(trail.result(
                 "search",
@@ -3792,12 +3932,11 @@ def partei_meinungen_stream_endpoint(
             ))
 
             anker: list[dict] = []
-            if body.decision_ids:
+            if decisions:
                 yield _sse(trail.start("anchor", "Aussprache zu den belegten Beschlüssen laden"))
                 try:
                     anker = store.wortbeitraege_zu_beschluessen(
-                        store.get_decisions_by_ids(body.decision_ids[:10]),
-                        max_gesamt=60, max_je_top=12)
+                        decisions, max_gesamt=60, max_je_top=12)
                 except Exception:  # noqa: BLE001 — Anker ist Zusatz, nie Blocker
                     anker = []
                 neu_anker = [r for r in anker if r["id"] not in hit_ids]
@@ -4132,10 +4271,16 @@ def qa_share_lesen(token: str, ratslotse: Store = Depends(get_store)) -> QaShare
     share = ratslotse.qa_share_get(token)
     if not share:
         raise HTTPException(status_code=404, detail="Nicht gefunden.")
+    share["attachments"] = _attachments_with_nr(share["attachments"])
     # Die Lesehilfen der Tabellen aus dem Text — beim Lesen gerechnet, damit
     # auch Antworten sie zeigen, die vor ihnen geteilt wurden.
     share["table_analysis"] = (report_table.analyse_answer(share["answer"])
                                if qa.hat_tabelle(share["answer"]) else None)
+    # The shared page shows the condensed positions, not the raw speeches.
+    share["lead_block"] = answer_blocks.lead_block(
+        share["question"],
+        {**share, "debates": share["parties"] if len(share["parties"]) >= 2 else []},
+        share["sources"])
     return ris.current_in(share)  # geteilt vor dem Umzug des Ratsinfos
 
 
@@ -4311,7 +4456,7 @@ def _deep_research_anlegen(body: DeepResearchBody, request: Request, user: dict,
         return JSONResponse(  # pyright: ignore[reportReturnType] — wie /api/health
             {"detail": qa.RUECKFRAGE_TEXT, "unclear": True, "questions": vorschlaege},
             status_code=status.HTTP_400_BAD_REQUEST)
-    ratslotse.record_activity(user["id"], "research")
+    ratslotse.record_activity(user["id"], "research", client_kind(request))
     if body.from_offer:
         ratslotse.record_activity(user["id"], "research_offer_taken", client_kind(request))
     # Recherche Plus: Das Recht wird HIER am Konto geprüft und mit dem Job
@@ -4634,14 +4779,38 @@ def unfollow_vorlage(
 
 
 @router.get("/analysis", response_model=AnalysisData)
-def analysis(user: dict = Depends(require_active),
+def analysis(request: Request, user: dict = Depends(require_active),
              store: CouncilStore = Depends(get_council_store),
              ratslotse: Store = Depends(get_store)) -> Response:
-    """Party behaviour: topic heatmap, success rates, contention, alliances —
+    """For the iOS app only; the web page reads ``/factions`` since 12/2026.
+    Party behaviour: topic heatmap, success rates, contention, alliances —
     plus Erfolgsquoten der eingereichten Fraktions-Anträge (aus den Anlagen)."""
-    ratslotse.record_activity(user["id"], "analysis")  # Admin-Statistik (20a)
+    ratslotse.record_activity(user["id"], "analysis", client_kind(request))  # Admin-Statistik (20a)
     return response_cache.cached_json("council.analysis", [store], AnalysisData,
                                       lambda: _analysis(store))
+
+
+@router.get("/factions", response_model=FactionOverview)
+def factions(request: Request, user: dict = Depends(require_active),
+             store: CouncilStore = Depends(get_council_store),
+             ratslotse: Store = Depends(get_store)) -> Response:
+    """The council faction by faction: seats, motions, where the programmes
+    disagree, amendments of the last term (``app/faction_overview.py``)."""
+    ratslotse.record_activity(user["id"], "analysis", client_kind(request))
+    return response_cache.cached_json("council.factions", [store], FactionOverview,
+                                      lambda: faction_overview.build(store))
+
+
+@router.get("/factions/previous/{key}")
+def previous_faction_motions(key: str, user: dict = Depends(require_active),
+                             store: CouncilStore = Depends(get_council_store)) -> PreviousMotions:
+    """The motions one faction made in the last term — exactly those the table
+    in ``/factions`` counts."""
+    by_key = response_cache.cached("council.previous_motions", [store],
+                                   lambda: faction_overview.previous_motions(store))
+    if key not in by_key:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Fraktion nicht gefunden.")
+    return {"motions": by_key[key]}
 
 
 def _party_analysis(store: CouncilStore) -> dict:
@@ -4685,6 +4854,54 @@ def trends(_user: dict = Depends(require_active), store: CouncilStore = Depends(
     return data
 
 
+@router.get("/trends/overview", response_model=TrendsOverview)
+def trends_overview(request: Request, user: dict = Depends(require_active),
+                    store: CouncilStore = Depends(get_council_store),
+                    ratslotse: Store = Depends(get_store)) -> Response:
+    """What comes up more and less often, what stays, where the council is
+    divided, how long it sits (``app/trends_page.py``)."""
+    ratslotse.record_activity(user["id"], "trends", client_kind(request))
+    return response_cache.cached_json("council.trends_overview", [store], TrendsOverview,
+                                      lambda: trends_page.build(store))
+
+
+def _trend_word(q: str) -> Word:
+    word = parse_word(q)
+    if word is None:
+        raise HTTPException(422, "Gib ein Wort ein, das für ein Thema steht, zum Beispiel „Stadion“.")
+    return word
+
+
+@router.get("/trends/word", response_model=TrendWord)
+def trend_word(request: Request, q: str = Query(max_length=80), user: dict = Depends(require_active),
+               store: CouncilStore = Depends(get_council_store)) -> Response:
+    """One word year by year: on the agendas and in the debates."""
+    word = _trend_word(q)
+    trend_word_limiter.check(request, subject=user["id"])
+    try:
+        return response_cache.cached_json("council.trend_word", [store], TrendWord,
+                                          lambda: trends_page.word_history(store, word),
+                                          key=word.text.lower(), maxsize=64)
+    except trends_page.TooCommon:
+        raise HTTPException(422, "Dieses Wort steht fast überall. Nimm ein genaueres.") from None
+
+
+@router.get("/trends/word/items", response_model=TrendWordItems)
+def trend_word_items(request: Request, year: int, q: str = Query(max_length=80),
+                     source: Literal["agenda", "debate"] = "agenda",
+                     user: dict = Depends(require_active),
+                     store: CouncilStore = Depends(get_council_store)) -> Response:
+    """The agenda items behind one bar of the word search."""
+    word = _trend_word(q)
+    trend_word_limiter.check(request, subject=user["id"])
+    try:
+        return response_cache.cached_json("council.trend_word_items", [store], TrendWordItems,
+                                          lambda: trends_page.word_items(store, word, source, year),
+                                          key=(word.text.lower(), source, year), maxsize=64)
+    except trends_page.TooCommon:
+        raise HTTPException(422, "Dieses Wort steht fast überall. Nimm ein genaueres.") from None
+
+
 @router.get("/field-recaps")
 def field_recaps(_user: dict = Depends(require_active), store: CouncilStore = Depends(get_council_store)) -> PolicyFieldRecaps:
     """Auto-generated plain-language recaps per policy field ("Was bewegte den Rat im Bereich X?")."""
@@ -4702,11 +4919,11 @@ def entities_list(kind: str = "", _user: dict = Depends(require_active),
 
 
 @router.get("/entities-map")
-def entities_map(user: dict = Depends(require_active),
+def entities_map(request: Request, user: dict = Depends(require_active),
                  store: CouncilStore = Depends(get_council_store),
                  ratslotse: Store = Depends(get_store)) -> EntitiesMap:
     """Geocodierte Themen und belastbare Beschlussorte für die Stadtkarte."""
-    ratslotse.record_activity(user["id"], "map")  # Admin-Statistik (20a)
+    ratslotse.record_activity(user["id"], "map", client_kind(request))  # Admin-Statistik (20a)
     return {"entities": store.city_map_points()}
 
 
@@ -4724,7 +4941,8 @@ def public_stats(store: CouncilStore = Depends(get_council_store)) -> PublicNumb
 # beide — das Lexikon rechnet mit „zwölf Monate zurück".
 def _personen_lexikon(store: CouncilStore) -> list[dict]:
     """``personen_lexikon()`` einmal je Datenstand. Geteilt: nicht verändern."""
-    return response_cache.cached("council.people_directory", [store], store.personen_lexikon)
+    return response_cache.cached("council.people_directory", [store],
+                                 lambda: store.personen_lexikon(_list_members(store)))
 
 
 @router.get("/people-directory", response_model=PeopleDirectory)
@@ -4919,34 +5137,7 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
         }
 
     if kind == "person":
-        p = store.member_detail(key)
-        if not p:
-            # An office in the administration has a page too (`_person`); it
-            # fell back to the generic title until 12/2026.
-            v = store.verwaltung_detail(key)
-            if not v:
-                raise HTTPException(status.HTTP_404_NOT_FOUND, "Person nicht gefunden.")
-            card = f"{v['name']} ({v['role']})" if v.get("role") else v["name"]
-            return {
-                "title": card,
-                "page_title": f"{card} · Stadt Oldenburg | Ratslotse",
-                "description": f"{v.get('role') or 'Verwaltung'} der Stadt Oldenburg. Wortbeiträge aus den Ratsprotokollen im Ratslotse.",
-            }
-        party = p.get("party")
-        committees = len(p.get("committees") or [])
-        card = f"{p['name']} ({party})" if party else p["name"]
-        # Until 12/2026 this said "Ratsmitglied" for advisory committee members
-        # too, and counted `sessions` — a key the profile does not have (always 0).
-        rolle = "Ratsmitglied" if p.get("kind") == "council" else "Beratendes Ausschussmitglied"
-        return {
-            "title": card,
-            "page_title": f"{card} · {rolle} in Oldenburg | Ratslotse",
-            "description": (
-                f"{rolle} in Oldenburg · {p.get('n_sessions', 0)} Sitzungen"
-                + (f" · {committees} Gremien" if committees else "")
-                + ". Gremien, Sitzungen und Wortbeiträge aus den Ratsprotokollen im Ratslotse."
-            ),
-        }
+        return _person_preview(store, key)
 
     if kind == "ort":
         place = places.resolve(key)
@@ -4964,11 +5155,11 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
         }
 
     if kind == "thema":
-        e = store.entity_detail(key)
+        from council import themenakten as _themenakten
+        e = _themenakten.topic_detail(store, key)
         if not e:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Thema nicht gefunden.")
         if features.an("themenseiten"):
-            from council import themenakten as _themenakten
             dossier = _themenakten.dossier_for_page(store, key)
             if dossier is not None:
                 title = dossier.title
@@ -4977,11 +5168,14 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
                     if "oldenburg" in title.casefold()
                     else f"{title} · Oldenburger Stadtrat"
                 )
-                return {
+                karte: SharePreview = {
                     "title": title,
                     "page_title": _page_title(page_lead),
                     "description": dossier.public_description or dossier.description,
                 }
+                if bild := _themenakten.preview_image(dossier):
+                    karte["image"] = cast(PreviewImage, bild)
+                return karte
         ent = e["entity"]
         n = ent.get("n") or 0
         count = f"{n} {'Beschluss' if n == 1 else 'Beschlüsse'}"
@@ -5038,20 +5232,35 @@ def sitemap_index(store: CouncilStore = Depends(get_council_store)) -> SitemapIn
         key=items, maxsize=2, per_day=False))
 
 
+def _topics_by_name(store: CouncilStore, query: str, *, limit: int = 6, at_least: int = 1) -> list[dict]:
+    """The topic pages a search shows above its hits; a curated page no entity
+    stands for comes first — it covers what the single entities are part of."""
+    from council import themenakten as _themenakten
+    own = [{k: p[k] for k in ("slug", "name", "kind", "n")}
+           for p in _themenakten.pages_without_entity(store, query)] if query.strip() else []
+    return (own + store.topics_by_name(query, limit=limit, at_least=at_least))[:limit]
+
+
 @router.get("/sitemap/topics")
 def sitemap_topics(store: CouncilStore = Depends(get_council_store)) -> SitemapTopics:
-    """Topic pages (entities with at least one decision, never people)."""
-    return cast(SitemapTopics, response_cache.cached(
-        "council.sitemap_topics", [store], lambda: {"topics": store.sitemap_topics()}, per_day=False))
+    """Topic pages (entities with at least one decision, never people) and the
+    curated pages no entity stands for."""
+    from council import themenakten as _themenakten
+
+    def pages() -> dict:
+        own = [{"slug": p["slug"], "lastmod": p["lastmod"]}
+               for p in _themenakten.pages_without_entity(store) if p["lastmod"]]
+        return {"topics": sorted(store.sitemap_topics() + own, key=lambda t: t["slug"])}
+
+    return cast(SitemapTopics, response_cache.cached("council.sitemap_topics", [store], pages, per_day=False))
 
 
 @router.get("/sitemap/people")
 def sitemap_people(store: CouncilStore = Depends(get_council_store)) -> SitemapPeople:
-    """Person pages of everyone who held a council mandate (``art`` council in
-    the member directory). Advisory committee members — associations,
-    advisory boards, experts — are left out; their pages say ``noindex``."""
-    return {"people": [{"slug": m["slug"], "lastmod": str(m["last"])[:10]}
-                       for m in _list_members(store) if m.get("art") == "council" and m.get("last")]}
+    """Person pages of everyone who held a council mandate or an office in the
+    administration (``CouncilStore.public_people``)."""
+    return cast(SitemapPeople, response_cache.cached(
+        "council.sitemap_people", [store], lambda: {"people": store.sitemap_people()}))
 
 
 @router.get("/sitemap/{year}")
@@ -5098,8 +5307,27 @@ def archive_index(store: CouncilStore = Depends(get_council_store)) -> ArchiveIn
     """Every committee and every year with sessions — public."""
     return cast(ArchiveIndex, response_cache.cached(
         "council.archive", [store],
-        lambda: {"committees": store.archive_committees(), "years": store.archive_years()},
+        lambda: {"committees": store.archive_committees(), "years": store.archive_years(),
+                 "closed": committee_page.closed_committees(store),
+                 "renamed": sorted(committee_page.RENAMED)},
         per_day=False))
+
+
+@router.get("/committee")
+def committee_detail(
+    name: str = Query(..., min_length=1, max_length=200),
+    store: CouncilStore = Depends(get_council_store),
+) -> CommitteeProfile:
+    """Who sits in a committee, what it decided lately and when it meets next —
+    public (page `/council/archiv?gremium=…`)."""
+    key = name.strip()
+
+    def build() -> CommitteeProfile:
+        detail = committee_page.committee_detail(store, key, date.today())
+        if detail is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Gremium nicht gefunden.")
+        return detail
+    return response_cache.cached("council.committee", [store], build, key=(key,), maxsize=64)
 
 
 @router.get("/feed")
@@ -5185,7 +5413,7 @@ def public_search(
         "ksinr": r.get("ksinr"),
         "summary": _kurz(r.get("simple_summary") or r.get("summary")),
     } for r in rows]
-    topics = cast(list[PublicSearchTopic], store.topics_by_name(searched)) if offset == 0 else []
+    topics = cast(list[PublicSearchTopic], _topics_by_name(store, searched)) if offset == 0 else []
     return {"q": q, "searched": searched, "total": total, "offset": offset, "limit": PUBLIC_SEARCH_LIMIT,
             "decisions": decisions, "topics": topics}
 
@@ -5197,7 +5425,8 @@ def entity(slug: str, store: CouncilStore = Depends(get_council_store)) -> Entit
     Ohne Anmeldung lesbar — es ist eine der geteilten Detailseiten, und alles
     hier ist eine Aggregation öffentlicher Ratsdaten (s. `decision_detail`).
     """
-    data = store.entity_detail(slug)
+    from council import themenakten as _themenakten
+    data = _themenakten.topic_detail(store, slug)
     if not data:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Thema nicht gefunden.")
     data["field_labels"] = {f["field"]: POLICY_FIELDS[f["field"]][0]
@@ -5208,9 +5437,13 @@ def entity(slug: str, store: CouncilStore = Depends(get_council_store)) -> Entit
     # Ist das Thema eine Schule der Schulstatistik, kommen ihre Zahlen mit
     # (kuratierte Zuordnung `schulstatistik.THEMEN`); sonst bleibt das Feld leer.
     data["school"] = store.school_profile(data["entity"]["slug"])
+    rows = data["decisions"]
+    data["intro"] = topic_page.intro(data["description"])
+    data["matters"] = topic_page.matters(rows, store.matter_by_decision([d["id"] for d in rows]))
+    data["highlights"] = topic_page.highlights(rows, data["matters"], data["entity"]["name"], date.today())
     if features.an("themenseiten"):
-        from council import themenakten as _themenakten
         data["themenakte"] = _themenakten.dossier_link_for_entity(store, data["entity"]["slug"])
+        data["related"] = _themenakten.related_for_page(data["entity"]["slug"], data["related"])
     else:
         data["themenakte"] = None
     return data
@@ -5234,7 +5467,124 @@ def themenakte(key: str, store: CouncilStore = Depends(get_council_store)) -> Th
     scope = _themenakten.load_dossier(store, dossier.key, allow_compute=False)
     if scope is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Themenakte nicht gefunden.")
-    return cast(ThemenakteDetail, _themenakten.public_dossier_view(store, scope))
+    data = _themenakten.public_dossier_view(store, scope)
+    # Without the renderer there is no picture to show; the page then starts
+    # with its plain title instead of an empty frame.
+    if not page_images.available():
+        data["bilder"], data["titelbild"], data["bildnachweis"] = [], None, None
+    return cast(ThemenakteDetail, data)
+
+
+@router.get("/themenakte/{key}/debatte")
+def themenakte_debatte(key: str, store: CouncilStore = Depends(get_council_store)) -> ThemenakteWortlaute:
+    """The wording of the minutes for the speeches under "Stimmen aus dem
+    Rat" — the page fetches it when someone opens a speech, so the topic
+    payload stays small (23 passages are about 28 KB).
+
+    Public like the page itself: the text comes from the public part of the
+    minutes, and only for the one debate curated in
+    ``council/themenakten.py`` — no client names a session or a point.
+    """
+    if not features.an("themenseiten"):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Themenakte nicht gefunden.")
+    from council import themenakten as _themenakten
+
+    dossier = _themenakten.get_dossier(key) or _themenakten.get_dossier_by_page_slug(key)
+    if dossier is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Themenakte nicht gefunden.")
+    return {"beitraege": cast("list[ThemenakteWortlaut]", _themenakten.debate_passages(store, dossier))}
+
+
+@router.get("/themenakte/{key}/grundlage")
+def themenakte_grundlage(key: str, store: CouncilStore = Depends(get_council_store)) -> ThemenakteGrundlageListen:
+    """Every debate and every attachment a topic page was written from, with
+    what was said and what stands where — the page fetches it when someone
+    opens one of the two lists at its foot (the Stadion register is about
+    450 KB).
+
+    Public like the page: only attachments of templates that stand on the
+    page and debates with public minutes; the summaries are generated and
+    marked as such there.
+    """
+    if not features.an("themenseiten"):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Themenakte nicht gefunden.")
+    from council import themenakten as _themenakten
+
+    dossier = _themenakten.get_dossier(key) or _themenakten.get_dossier_by_page_slug(key)
+    scope = _themenakten.load_dossier(store, dossier.key, allow_compute=False) if dossier else None
+    if scope is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Themenakte nicht gefunden.")
+    return cast(ThemenakteGrundlageListen, _themenakten.grundlage_lists(store, scope))
+
+
+@router.get("/themenakte/{key}/stimmen")
+def themenakte_stimmen(key: str, store: CouncilStore = Depends(get_council_store)) -> ThemenakteStimmen:
+    """Every position of every party and group on a topic page, across all
+    debates of its reading register — the page carries the three newest per
+    party and fetches the rest when someone unfolds one (the Stadion has
+    about 500 lines).
+
+    Public like the page: only debates with public minutes. The lines are
+    generated summaries and marked as such there.
+    """
+    if not features.an("themenseiten"):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Themenakte nicht gefunden.")
+    from council import themenakten as _themenakten
+
+    dossier = _themenakten.get_dossier(key) or _themenakten.get_dossier_by_page_slug(key)
+    scope = _themenakten.load_dossier(store, dossier.key, allow_compute=False) if dossier else None
+    if scope is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Themenakte nicht gefunden.")
+    return cast(ThemenakteStimmen, {"gruppen": _themenakten.party_lines(store, scope)})
+
+
+#: Widths of a topic picture: 640 for a phone and the small views, 1280 for
+#: the title picture.
+_THEMENBILD_WIDTHS = (640, 1280)
+
+
+@router.get("/themenakte/{key}/bild/{nr}", response_class=JpegResponse, responses=THEMENBILD_JPEG)
+def themenakte_bild(key: str, nr: int, w: int = 1280,
+                    store: CouncilStore = Depends(get_council_store)) -> FileResponse:
+    """A curated picture of a topic page: one page of a public Ratsinfo
+    attachment, rendered once and kept (``council/page_images.py``) — or a
+    freely licensed photo from ``council/themenbilder/``.
+
+    Public like the page itself. No client names a document: ``nr`` counts
+    the pictures curated in ``council/themenakten.py``, so this renders a
+    handful of fixed pages and nothing else. They live in a folder of their
+    own, outside the ceiling of the note previews.
+    """
+    if not features.an("themenseiten"):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kein Bild zu diesem Thema.")
+    if w not in _THEMENBILD_WIDTHS:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"w muss {_THEMENBILD_WIDTHS} sein.")
+    from council import themenakten as _themenakten
+    from ..config import get_settings
+
+    dossier = _themenakten.get_dossier(key) or _themenakten.get_dossier_by_page_slug(key)
+    bilder = _themenakten.pictures(dossier) if dossier else ()
+    if not 1 <= nr <= len(bilder):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kein Bild zu diesem Thema.")
+    bild = bilder[nr - 1]
+    if bild.file:
+        # A freely licensed photo from the repo, stored in both widths.
+        datei = Path(_themenakten.__file__).parent / "themenbilder" / f"{bild.file}-{w}.jpg"
+        if not datei.is_file():
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Kein Bild zu diesem Thema.")
+        return FileResponse(datei, media_type="image/jpeg",
+                            headers={"Cache-Control": "public, max-age=2592000, immutable"})
+    quelle = store.document_source(bild.document_id)
+    if not quelle:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kein Bild zu diesem Thema.")
+    cache = Path(get_settings().council_db).parent / "themenbilder"
+    try:
+        pfad = page_images.page_image(cache, quelle["document_id"], quelle["url"], bild.page, w,
+                                      clip=bild.clip)
+    except page_images.NoPreview as exc:
+        raise _keine_vorschau(exc) from exc
+    return FileResponse(pfad, media_type="image/jpeg",
+                        headers={"Cache-Control": "public, max-age=2592000, immutable"})
 
 
 @router.get("/members")
@@ -5266,6 +5616,33 @@ def member_directory(response: Response,
                                  lambda: _member_directory(store))
 
 
+@router.get("/roster", response_model=Roster)
+def roster(request: Request, user: dict = Depends(require_active),
+           store: CouncilStore = Depends(get_council_store),
+           ratslotse: Store = Depends(get_store)) -> Response:
+    """Today's council as name plates to regroup, and everybody else with a
+    page (``app/roster_page.py``). Behind the sign-in like ``/members``: the
+    list also names advisory committee members."""
+    ratslotse.record_activity(user["id"], "roster", client_kind(request))
+    return response_cache.cached_json("council.roster", [store], Roster, lambda: roster_page.build(
+        store, _elected(store), _member_directory(store), _list_members(store), date.today()))
+
+
+@router.get("/roster/topic/{key}")
+def roster_topic(key: str, _user: dict = Depends(require_active),
+                 store: CouncilStore = Depends(get_council_store)) -> RosterTopic:
+    """Who of today's council last said what about a topic, per the minutes."""
+    today = date.today()
+    council = _elected(store)
+    seated = council["members"] if council and council["term_start"] <= today.isoformat() else []
+    sayings = response_cache.cached("council.roster_sayings", [store], lambda: roster_page.sayings(
+        store, [(m["slug"], m["name"]) for m in seated], roster_page.factions(store, seated), today))
+    found = roster_page.topic(key, sayings, today)
+    if found is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Unbekanntes Thema.")
+    return found
+
+
 def _years(first: object, last: object) -> str | None:
     a, b = str(first or "")[:4], str(last or "")[:4]
     if not a or not b:
@@ -5285,6 +5662,7 @@ def _member_directory(store: CouncilStore) -> MemberDirectory:
         # names someone.
         current = [{"slug": e["slug"], "name": e["name"], "party": e["list_short"],
                     "area": e["area_name"], "years": None,
+                    "affiliation": (e.get("affiliation") or {}).get("label"),
                     "color": e["color"], "color_dark": e["color_dark"]}
                    for e in elected["members"]]
         former_until = term_start
@@ -5293,7 +5671,7 @@ def _member_directory(store: CouncilStore) -> MemberDirectory:
         former_until = (date.today() - timedelta(days=365)).isoformat()
         current = [{"slug": m["slug"], "name": m["name"], "party": m.get("party"),
                     "area": None, "years": _years(m.get("first"), m.get("last")),
-                    "color": None, "color_dark": None}
+                    "affiliation": None, "color": None, "color_dark": None}
                    for m in members if str(m.get("last") or "") >= former_until]
     # Re-elected and not yet in a protocol of the new term: current, not
     # former — the election names some people differently than the
@@ -5302,7 +5680,8 @@ def _member_directory(store: CouncilStore) -> MemberDirectory:
     seated = {kanon.get(c["slug"], c["slug"]) for c in current}
     former: list[DirectoryPerson] = [
         {"slug": m["slug"], "name": m["name"], "party": m.get("party"), "area": None,
-         "years": _years(m.get("first"), m.get("last")), "color": None, "color_dark": None}
+         "years": _years(m.get("first"), m.get("last")), "affiliation": None,
+         "color": None, "color_dark": None}
         for m in members if m.get("last") and str(m["last"]) < former_until
         and kanon.get(m["slug"], m["slug"]) not in seated]
     administration: list[DirectoryOfficial] = [
@@ -5323,6 +5702,26 @@ def _elected(store: CouncilStore) -> ElectedCouncil | None:
 def _elected_build(store: CouncilStore) -> ElectedCouncil | None:
     known = {m["slug"]: m.get("art") or "council" for m in _list_members(store)}
     return elected_mod.council(store.person_slug, store.council_history, known)
+
+
+def _person_preview(store: CouncilStore, slug: str) -> SharePreview:
+    canon, elected = _elected_lookup(store)
+    seat = elected.get(canon.get(slug, slug))
+    try:
+        p: dict | None = dict(person(slug, store))
+    except HTTPException:
+        # Elected and in no protocol yet: the page exists, so does its title.
+        if not seat:
+            raise
+        p = None
+    if p and p["type"] == "administration":
+        return person_preview.administration_preview(p)
+    if p and p["kind"] != "council" and not seat:
+        return person_preview.advisory_preview(p)
+    council = _elected(store)
+    return person_preview.council_preview(
+        (p or seat or {})["name"], person=p, seat=seat,
+        term_start=person_preview.in_force(council["term_start"] if council else None))
 
 
 def _elected_lookup(store: CouncilStore) -> tuple[dict[str, str], dict[str, ElectedMember]]:
@@ -5393,10 +5792,64 @@ def _person(store: CouncilStore, slug: str) -> PersonDetail:
     if data:
         data["type"] = "council"
         return data
-    data = store.verwaltung_detail(slug)
+    data = store.verwaltung_detail(slug, _personen_lexikon(store))
     if data:
         return data
     raise HTTPException(status.HTTP_404_NOT_FOUND, "Person nicht gefunden.")
+
+
+def _person_statement(slug: str, store: CouncilStore, accounts: Store) -> dict | None:
+    statements = accounts.person_statements()
+    if not statements:
+        return None
+    # Both sides folded: the canonical spelling of a name can change with a
+    # new protocol, the text must not vanish with it.
+    kanon = _elected_lookup(store)[0]
+    ziel = kanon.get(slug, slug)
+    return next((s for k, s in statements.items() if kanon.get(k, k) == ziel), None)
+
+
+@router.get("/person/{slug}/statement")
+def person_statement(slug: str, store: CouncilStore = Depends(get_council_store),
+                     accounts: Store = Depends(get_store)) -> PersonStatementAnswer:
+    """What the person wrote about themselves for this page. Public like the
+    page: they sent it in to be shown here (``scripts/person_statement.py``).
+
+    A route of its own instead of a field of ``/person/{slug}``: that answer
+    is cached per state of the council data and does not exist for someone
+    elected who is in no protocol yet. An unknown slug gets ``None``, not 404
+    — the page around it already says when there is nobody.
+    """
+    s = _person_statement(slug, store, accounts)
+    if s is None:
+        return {"statement": None}
+    return {"statement": {
+        "text": s["text"], "updated_at": s["updated_at"],
+        "links": [c["value"] for c in s["contacts"] if c["kind"] == "web"],
+        "contact": [k for k in ("email", "phone") if any(c["kind"] == k for c in s["contacts"])],
+    }}
+
+
+@router.post("/person/{slug}/contact")
+def person_contact(slug: str, request: Request, response: Response,
+                   _own: None = Depends(kein_fremder_aufruf),
+                   store: CouncilStore = Depends(get_council_store),
+                   accounts: Store = Depends(get_store)) -> PersonContacts:
+    """E-mail and phone of a person who wants to be reached — on a click.
+
+    Kept out of the page so nobody harvests them by reading HTML: not in the
+    server-rendered text, not in ``/statement``, only by POST (crawlers send
+    none), few per connection, and none for programs that say what they are.
+    Someone who drives a real browser still gets them one by one; that is
+    the price of being reachable at all.
+    """
+    if is_automated(request.headers.get("user-agent")):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Kontaktdaten gibt es nur auf der Seite selbst.")
+    person_contact_limiter.check(request)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Robots-Tag"] = "noindex"
+    s = _person_statement(slug, store, accounts)
+    return cast(PersonContacts, {"contacts": [c for c in (s or {}).get("contacts", []) if c["kind"] != "web"]})
 
 
 @router.get("/person/{slug}/speeches")
@@ -6091,6 +6544,9 @@ class AskBody(BaseModel):
 # the near-irrelevant tail from the displayed sources (sigmoid relevance).
 QA_TOP_K = 40
 QA_ANSWER_N = 20
+#: So many leading search hits stay in the prompt even where a curated file
+#: would drop them as routine decisions of its matter.
+QA_AKTE_SUCHKOPF = 10
 QA_MIN_SCORE = 0.2
 # Sitzungs-Fragetyp: der Antwort-Kontext trägt die GANZE Sitzung — der Deckel
 # schützt nur vor Ausreißern (größte Rats-Tagesordnung im Bestand: 47 TOPs).
@@ -6105,11 +6561,18 @@ def _qa_retrieve(store: CouncilStore, q: str, expanded: str,
                  timings: dict | None = None,
                  varianten: list[str] | None = None,
                  place_ids: list[int] | None = None,
-                 hinweis_ids: list[int] | None = None) -> tuple[list[dict], str]:
+                 hinweis_ids: list[int] | None = None,
+                 allowed_ids: list[int] | None = None) -> tuple[list[dict], str]:
     """Hybrid retrieval + cross-encoder rerank → candidates in relevance order, each
     with an *absolute* relevance score: the sigmoid of the reranker logit, NOT a
     min-max normalisation (which forced the weakest hit to a misleading 0 %). Falls
-    back to keyword retrieval when embeddings/the reranker are unavailable."""
+    back to keyword retrieval when embeddings/the reranker are unavailable.
+
+    ``place_ids`` are the newest decisions of the asked place (anchors);
+    ``allowed_ids`` is everything the place holds (the filter). Without it the
+    filter is ``place_ids``, as before."""
+    if allowed_ids is None:
+        allowed_ids = place_ids
     try:
         from council import embeddings as emb
         # Akkuratheits-Paket: deterministische Signale neben der Semantik —
@@ -6123,7 +6586,7 @@ def _qa_retrieve(store: CouncilStore, q: str, expanded: str,
         hits = emb.hybrid_search(store, q, expanded, top_k=QA_TOP_K, pool=55, timings=timings,
                                  varianten=varianten,
                                  anker_ids=anchors,
-                                 allowed_ids=place_ids,
+                                 allowed_ids=allowed_ids,
                                  recency=qa.recency_intent(q))
         if hits:
             candidates = store.get_decisions_by_ids([h[0] for h in hits])  # preserves order
@@ -6139,11 +6602,11 @@ def _qa_retrieve(store: CouncilStore, q: str, expanded: str,
         pass
     cands = store.get_goal_candidates(qa.extract_keywords(q), limit=QA_TOP_K)
     ids = [c["id"] for c in cands]
-    if place_ids is not None:
-        allowed = set(place_ids)
+    if allowed_ids is not None:
+        allowed = set(allowed_ids)
         ids = [decision_id for decision_id in ids if decision_id in allowed]
         if not ids:
-            ids = place_ids[:QA_TOP_K]
+            ids = (place_ids or allowed_ids)[:QA_TOP_K]
     return store.get_decisions_by_ids(ids), "keyword"
 
 
@@ -6235,11 +6698,29 @@ def _anlagen_kompakt(rows: list[dict]) -> list[dict]:
     ``nr`` verbindet den Marker [A1] im Antworttext stabil mit der Karte. Der
     längere Fundstellen-Text bleibt nur im Modellkontext; die Oberfläche zeigt
     einen kurzen, prüfbaren Anriss und verlinkt auf das Originaldokument.
+
+    Die Nummer steht unter beiden Namen: Das Web liest ``number``, die
+    ausgelieferte iOS-App nur ``nr``.
     """
-    return [{"number": a.get("nr"), "label": a.get("label"), "url": a.get("url"),
+    return [{"number": a.get("nr"), "nr": a.get("nr"),
+             "label": a.get("label"), "url": a.get("url"),
              "template_number": a.get("template_number"),
              "template_title": a.get("template_title"),
-             "excerpt": (a.get("citation") or "")[:220]} for a in rows]
+             "excerpt": (a.get("citation") or "")[:220],
+             # A document of the item the question was asked at.
+             **({"own": True} if a.get("own") else {})} for a in rows]
+
+
+def _attachments_with_nr(attachments: list | None) -> list:
+    """Attachments of a saved answer, readable for the iOS app.
+
+    The app finds the document behind [A1] by ``nr``. Answers saved before
+    22.12.2026 only carry ``number``; without this the marker in them opens
+    nothing.
+    """
+    return [{**a, "nr": a["number"]}
+            if isinstance(a, dict) and a.get("nr") is None and a.get("number") is not None
+            else a for a in attachments or []]
 
 
 def _share_quelle(c: dict) -> dict:
@@ -6296,7 +6777,10 @@ def _antwort_festhalten(ratslotse: Store, user: dict, frage: str, answer_text: s
                               if c["id"] not in zitiert][:30],
              "debates": _debatten_kompakt(debatten_rows or [])[:20],
              "press_releases": _links_pruefen(_presse_kompakt(presse_rows or []))[:10],
-             "attachments": _links_pruefen(_anlagen_kompakt(anlagen_rows or []))[:10],
+             # Zitierte zuerst: Was beim Nachschlagen dazukam, steht hinten —
+             # hinter den ersten zehn fehlte sonst der Beleg zum Marker.
+             "attachments": _links_pruefen(_anlagen_kompakt(sorted(
+                 anlagen_rows or [], key=lambda a: f"[A{a.get('nr')}]" not in answer_text)))[:10],
              "chart": _grafik_pruefen(grafik),
              # Die Karte „Aus der Geschäftsordnung": Bei Verfahrensfragen oft
              # der einzige Beleg. Sie stammt aus DIESEM Server
@@ -6435,7 +6919,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
         # ausgelieferte App zeigt bei jedem Fehler genau diesen Text.
         if ratslotse.aktivitaet_heute(user["id"], qa.KONTINGENT_MERKMAL) >= qa.TAGES_KONTINGENT:
             raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, qa.KONTINGENT_TEXT)
-    ratslotse.record_activity(user["id"], "ai_question")  # Admin-Statistik (20a)
+    ratslotse.record_activity(user["id"], "ai_question", client_kind(request))  # Admin-Statistik (20a)
     # Tabellen in der Antwort (Schalter ``antwort-tabellen``): im Web und in
     # App-Ständen, die sie zeichnen (``AskBody.tables``).
     tabellen = features.an("antwort-tabellen") and (client_kind(request) == "web" or body.tables)
@@ -6447,17 +6931,31 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Bitte eine etwas längere Frage stellen.")
     bildschirm = body.screen.model_dump() if body.screen else None
     pinned_dossier: str | None = None
+    # The question block of a topic page ("Frag den Rat zu diesem Thema") — not
+    # Lotti's window on that page, which answers anything. Only here a question
+    # about another subject is sent on to the open question page.
+    page_block = False
+    other_topic = False
+    #: Asked in the box on the page of an agenda item or a decision.
+    item_page = False
     if bildschirm:
         # Derselbe Riegel wie bei `/explain`: Die Überschrift der Seite kann
         # den Anzeigenamen tragen („Moin, <Name>!" auf `/dashboard`), und von
         # hier geht sie in `qa.screen_block` — also in den Prompt.
         bildschirm["heading"] = lotti.ueberschrift_ohne_konto(
             bildschirm.get("heading") or "", user.get("display_name"))
-        ratslotse.record_activity(user["id"], "assistant_to_ask", client_kind(request))
+        # Nur Lottis Fenster: Fragt die Seite selbst (`surface: "page"`), ist
+        # niemand aus einer Erklärung ins Archiv gegangen.
+        if bildschirm.get("surface") != "page":
+            ratslotse.record_activity(user["id"], "assistant_to_ask", client_kind(request))
         # Von der Seite eines Tagesordnungspunkts: den Punkt nachschlagen, nie
         # raten. Hat er einen Beschluss, ist DER der Gegenstand (wie auf der
         # Beschluss-Seite); sonst nennt der Prompt den Punkt beim Namen.
         refs = bildschirm.get("refs") or {}
+        item_page = (bildschirm.get("surface") == "page"
+                     and str(bildschirm.get("route") or "").rstrip("/") in ("/council/punkt", "/council/decision"))
+        if item_page:
+            ratslotse.record_activity(user["id"], "item_question", client_kind(request))
         if refs.get("ksinr") and refs.get("item_number") and not refs.get("decision_id"):
             punkt = store.agenda_item_subject(int(refs["ksinr"]), str(refs["item_number"]))
             if punkt and punkt.get("decision_id"):
@@ -6467,6 +6965,11 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 # Erst damit stimmt „An Bord · N Unterlagen".
                 if features.an("aus-den-unterlagen"):
                     punkt["dossier_lines"] = store.dossier_lines(int(refs["ksinr"]), str(refs["item_number"]))
+                punkt["ksinr"] = int(refs["ksinr"])
+                try:
+                    punkt["preliminary_result"] = store.preliminary_result(punkt["ksinr"], punkt["item_number"])
+                except Exception:  # noqa: BLE001 — an extra, never a blocker
+                    _log.exception("Vorläufiges Ergebnis fehlgeschlagen für %s", punkt["ksinr"])
                 bildschirm["agenda_item"] = punkt
         # Eine Stelle in einer Unterlage (Verweis aus der Notiz): Ihr Text geht
         # als fester Kontext mit — nachgeschlagen an der Kennung, nie vom
@@ -6479,23 +6982,49 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
         # `themenseiten`): pin the materialized dossier as fixed Lotti context
         # (unless the question matches `is_excluded_query`). Requires existing
         # `themenakten` and `akten-suche` flags to stay enabled as well.
-        if (features.an("themenseiten")
+        on_topic_page = (str(bildschirm.get("route") or "").rstrip("/") == "/council/thema"
+                         and bool(refs.get("slug")))
+        curated = False
+        if (on_topic_page
+                and features.an("themenseiten")
                 and features.an("themenakten")
-                and features.an("akten-suche")
-                and str(bildschirm.get("route") or "").rstrip("/") == "/council/thema"
-                and refs.get("slug")):
+                and features.an("akten-suche")):
             from council import themenakten as _themenakten
             _dossier = _themenakten.get_dossier_by_page_slug(str(refs["slug"]))
+            curated = _dossier is not None
+            page_block = _dossier is not None and bildschirm.get("surface") == "page"
             if _dossier is not None and not _themenakten.is_excluded_query(_dossier, q):
                 _scope = _themenakten.load_dossier(store, _dossier.key, allow_compute=False)
                 if _scope is not None:
                     pinned_dossier = _dossier.key
                     bildschirm["themenakte"] = _themenakten.screen_summary(store, _scope)
                     ratslotse.record_activity(user["id"], "themenakte_question", client_kind(request))
+            elif page_block:
+                # A hard exclusion of the dossier (Marschwegstadion on the page
+                # of the new stadium): another subject, known without a model.
+                # Counted as a question from the page all the same — the
+                # counter of turned-away questions is read as a share of it.
+                other_topic = True
+                ratslotse.record_activity(user["id"], "themenakte_question", client_kind(request))
+        # A topic page without a dossier: its name is the subject, so that
+        # "Was wurde hier beschlossen?" does not come back as unclear.
+        if on_topic_page and not curated:
+            topic_name = store.entity_name(str(refs["slug"]))
+            if topic_name:
+                bildschirm["topic"] = {"name": topic_name}
     # ZUSÄTZLICH, nicht statt: `ai_question` bleibt die Gesamtzahl, sonst
     # verlören alle bestehenden Auswertungen die Chip-Fragen.
     if body.from_suggestion:
         ratslotse.record_activity(user["id"], "ai_question_chip", client_kind(request))
+
+    def anderes_thema():
+        """Asked in the question block of a topic page, about another subject:
+        no search and no answer here. The page shows the sentence and the way
+        to the open question page (`other_topic`); nothing is stored, and
+        without `conversation_id` the page keeps its conversation."""
+        ratslotse.record_activity(user["id"], "themenakte_question_other", client_kind(request))
+        yield _sse({"type": "token", "text": qa.OTHER_TOPIC_TEXT})
+        yield _sse({"type": "done", "cited": [], "other_topic": True})
 
     def gen():
         try:
@@ -6504,6 +7033,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # (expand_ms misst seit dem Fragetyp-Routing den EINEN Analyse-Call
             # — Begriffe + Typ —, der Schlüssel bleibt für Vergleichbarkeit.)
             zeiten: dict = {}
+            if other_topic:
+                yield from anderes_thema()
+                return
             # Eine Runde mit DERSELBEN Frage ist keine Vorgeschichte, sondern
             # eine Dublette — sie machte aus der Weiterreichung aus Lottis
             # Fenster eine leere Anschlussfrage (`qa.verlauf_ohne_dieselbe_frage`).
@@ -6527,7 +7059,21 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             seite = qa.seiten_gegenstand(store, bildschirm) if bildschirm else None
             verlauf_analyse = verlauf or ([{"question": f"Ich bin auf der Seite zu: {seite}", "answer": ""}]
                                           if seite else [])
-            analyse = qa.analyse_query(q, verlauf=verlauf_analyse, orte=orte, themen=themen)
+            # From the question block of a topic page the documents are fixed:
+            # a short analysis that also says whether the question means the
+            # topic at all (`qa.analyse_topic_question`, measured there). If
+            # it fails, the general one takes over.
+            analyse = None
+            if page_block and pinned_dossier and bildschirm:
+                _ta = bildschirm.get("themenakte") or {}
+                analyse = qa.analyse_topic_question(
+                    q, topic=" — ".join(t for t in (_ta.get("title"), _ta.get("description")) if t),
+                    parts=_ta.get("teile"), verlauf=verlauf)
+                zeiten["themenseite"] = analyse is not None
+                if analyse is not None:
+                    zeiten["analyse_weg"] = analyse.get("weg")
+            if analyse is None:
+                analyse = qa.analyse_query(q, verlauf=verlauf_analyse, orte=orte, themen=themen)
             expanded, typ = analyse["terms"], analyse["kind"]
             # Punktfrage (Datum/Zahl/Name)? Dann antwortet das Modell knapp —
             # der Befund kam aus einer echten Nutzer-Frage, der nach dem
@@ -6552,7 +7098,14 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             if active_dossier:
                 from council import themenakten as _themenakten
                 _pd = _themenakten.get_dossier(active_dossier)
-                if _pd is not None and _themenakten.is_excluded_query(_pd, q_suche):
+                _fremd = _pd is not None and _themenakten.is_excluded_query(_pd, q_suche)
+                # Another subject, asked in the page's question block: no
+                # answer here. Not for a greeting — that gets the query back.
+                if page_block and not analyse.get("unklar") and (
+                        _fremd or analyse.get("on_topic") is False):
+                    yield from anderes_thema()
+                    return
+                if _fremd:
                     active_dossier = None
                     if bildschirm:
                         bildschirm.pop("themenakte", None)
@@ -6736,7 +7289,17 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     place_ids = (place_ids or []) + [
                         i for i, _s, _snip in store.search_decisions_fts(ort["name"], limit=40)
                         if i not in schon]
-            allowed_place_ids = set(place_ids or []) if ort else None
+            # The filter is the whole place, not its newest 120 decisions:
+            # ``place_ids`` stays the short list for anchors, the chronological
+            # answer and the overview. As the filter it hid every older decision
+            # of a large place — the Fliegerhorst holds 610, the Innenstadt
+            # 1,108. "Wurde das Sanierungsgebiet am Fliegerhorst mal vergrößert?"
+            # (decided in 2022) searched 120 decisions from 2025 and 2026 (loop
+            # ``dez19-pipeline``, 19.12.2026: five gold cases).
+            place_filter = (list(dict.fromkeys([*(place_ids or []),
+                                                *store.decision_ids_for_place(ort["id"])]))
+                            if ort else None)
+            allowed_place_ids = set(place_filter or []) if ort else None
             # Bei einem kleinen Ort kommt ohnehin alles in die Auswahl.
             overview = overview and len(place_ids or []) >= qa.OVERVIEW_MIN_DECISIONS
             if latest_place:
@@ -6756,6 +7319,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 candidates, mode = _qa_retrieve(store, q_suche, expanded, timings=zeiten,
                                                 varianten=analyse.get("variants"),
                                                 place_ids=place_ids,
+                                                allowed_ids=place_filter,
                                                 hinweis_ids=(
                                                     (store.decision_ids_for_place(
                                                         ort_hinweis["id"], limit=40)
@@ -6776,8 +7340,15 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # Nicht bei Sitzungsfragen (die Sitzung ist aufgelöst, nicht
             # gesucht), nicht beim reinen „zuletzt an Ort X“ (chronologisch)
             # und nicht beim Vereinfachen (schreibt die vorige Antwort um).
-            if (features.an("nachrecherche") and not latest_place and typ != "session"
-                    and not einfach and mode == "semantisch"):
+            # Auch nicht, wenn das Nachschlagen folgt: Dann hält das
+            # Antwort-Modell selbst die Frage gegen die Treffer, mit mehr
+            # Material und mehr Werkzeugen. Beides zusammen kostete vor jeder
+            # Antwort gut 2,5 s (22.12.2026).
+            ausserhalb_hinweis = qa.ausserhalb_block(q, q_suche)
+            nachschlagen_an = qa_agent.active(simplify=einfach, latest_place=latest_place,
+                                              outside=bool(ausserhalb_hinweis))
+            if (features.an("nachrecherche") and not nachschlagen_an and not latest_place
+                    and typ != "session" and not einfach and mode == "semantisch"):
                 yield _sse(trail.start("search", "Treffer auf Lücken prüfen"))
                 t_nach = time.perf_counter()
                 anfragen = qa.nachrecherche_anfragen(q_suche, candidates)
@@ -6785,7 +7356,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 if anfragen:
                     from council import embeddings as emb
                     ranked = emb.nachsuche(store, q_suche, anfragen,
-                                           {c["id"] for c in candidates}, place_ids)
+                                           {c["id"] for c in candidates}, place_filter)
                     neue = store.get_decisions_by_ids([i for i, _ in ranked])
                     logit = dict(ranked)
                     for c in neue:
@@ -6811,6 +7382,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     candidates += store.get_decisions_by_ids([i for i in extra_ids if i not in have])
                 except Exception:  # noqa: BLE001 — Anreicherung ist best-effort
                     pass
+            nur_tagesordnung = False
             if sitzung_ids:
                 # Die aufgelöste Sitzung VOLLSTÄNDIG in den Kandidatenpool —
                 # beim Sitzungs-Fragetyp in Tagesordnungs-Reihenfolge nach
@@ -6829,6 +7401,16 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     candidates = eigene + [c for c in candidates if c["id"] not in pos]
                 else:
                     candidates += nachgeladen
+            elif typ == "session":
+                # Noch kein Protokoll: Die Antwort steht in der Tagesordnung.
+                # Von den ähnlichsten Beschlüssen bleiben nur frühere Stationen
+                # der Vorlagen, um die es dort ging — „Was war im Schulausschuss
+                # los?" begann sonst mit einem Budgetbericht von 2023 (24.12.2026).
+                agenda_nrs = {(a.get("template_number") or "").strip()
+                              for s in sitzungen for a in s.get("agenda") or []} - {""}
+                nur_tagesordnung = bool(candidates) and any(s.get("agenda") for s in sitzungen)
+                candidates = [c for c in candidates
+                              if (c.get("template_number") or "").strip() in agenda_nrs]
             # Letzte harte Schranke nach allen Anreicherungen: Kein später
             # nachgeladener Partei- oder Sitzungsbeschluss darf den expliziten
             # Ortsfilter umgehen.
@@ -6877,6 +7459,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # ist kein nachgeladener Fund, sondern das, was die Person
             # nachweislich vor sich hat. Ihn hier zu streichen, hieße genau den
             # Fehler zu wiederholen, für den dieser Block gebaut ist (B1).
+            # The decision a start question of the empty question page was built
+            # from (``council/topic_questions.py``).
+            asked_decision: dict | None = None
             if bildschirm:
                 gegenstand = qa.screen_decision(store, bildschirm)
                 if gegenstand:
@@ -6888,12 +7473,20 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     # echten Beschluss der Liste als Antwort, und ein
                     # vorangestellter Seiten-Beschluss von 2020 wäre eine
                     # falsche Tatsachenbehauptung im Prompt.
-                    if not (qa.latest_intent(q_suche) or qa.latest_intent(q)):
+                    # Anders bei einer Frage, die aus dem Beschluss gebildet
+                    # ist: Da IST er der jüngste, die Zeile nennt sein Datum.
+                    if qa.question_from_decision(bildschirm):
+                        asked_decision = gegenstand
+                    if asked_decision or not (qa.latest_intent(q_suche) or qa.latest_intent(q)):
                         candidates = qa.mit_gegenstand_zuerst(candidates, gegenstand)
                     # Der Titel gehört in den Prompt-Block: „das" und „dieser
                     # Beschluss" sollen ihn meinen, nicht den ähnlichsten Fund.
                     bildschirm["decision_id"] = gegenstand["id"]
                     bildschirm["decision_title"] = gegenstand.get("title") or ""
+                    bildschirm["decision_when"] = ", ".join(
+                        str(gegenstand[k]) for k in ("committee", "session_date") if gegenstand.get(k))
+                    bildschirm["decision_outcome"] = gegenstand.get("outcome") or ""
+                    bildschirm["decision_amended"] = qa.amended_state(store, gegenstand)
                 elif not allowed_place_ids:
                     # Sitzungsseite: die ganze Tagesordnung sicher in den Pool,
                     # aber ohne Vorrang (qa.screen_session_ids sagt, warum).
@@ -6901,6 +7494,28 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     candidates += store.get_decisions_by_ids(
                         [i for i in qa.screen_session_ids(store, bildschirm)
                          if i not in have])
+            # The documents of the item the person has in front of them: the
+            # first sources of the answer (council/item_documents.py). Not for
+            # a start question of the empty question page — nobody sees them
+            # there. When simplifying they only keep their markers readable.
+            own_documents: list[dict] = []
+            own_sources: list[dict] = []
+            if bildschirm and not asked_decision and (bildschirm.get("agenda_item") or gegenstand):
+                yield _sse(trail.start("search", "Unterlagen dieses Punkts lesen"))
+                try:
+                    item = bildschirm.get("agenda_item") or gegenstand or {}
+                    if bildschirm.get("agenda_item"):
+                        own_documents = item_documents.for_item(
+                            store, item["ksinr"], item["item_number"], q_suche, expanded, q)
+                    elif gegenstand:
+                        own_documents = item_documents.of_decision(store, gegenstand, q_suche, expanded, q)
+                    own_sources = item_documents.as_sources(
+                        own_documents, item.get("template_number"), item.get("title"))
+                    if not einfach:
+                        bildschirm["own_documents"] = own_documents
+                except Exception:  # noqa: BLE001 — an extra, never a blocker
+                    _log.exception("Unterlagen des Punkts nicht geladen")
+                yield _sse(trail.result("search", trail.count(len(own_documents), "Unterlage", "Unterlagen")))
             # Steht im Archiv eine NEUERE Geschäftsordnung als die gespeicherte
             # (der neue Rat beschließt seine in der ersten Sitzung), kommt der
             # Beschluss nach vorn — die Antwort sagt dann, dass der Wortlaut
@@ -6948,9 +7563,11 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     hits_a = emb.search_anlagen(store, q_suche, expanded, top_k=4)
                     anlagen_rows = store.anlagen_by_ids([did for did, _, _ in hits_a])
                     fundstellen = {did: fs for did, _, fs in hits_a}
+                    eigene = {d["document_id"] for d in own_documents}
+                    anlagen_rows = [a for a in anlagen_rows if a["document_id"] not in eigene]
                     for i, a in enumerate(anlagen_rows):
                         a["citation"] = fundstellen.get(a["document_id"], "")
-                        a["nr"] = i + 1
+                        a["nr"] = len(own_documents) + i + 1
 
                     # Ein Anlagenfund bekommt seinen entscheidungsbezogenen
                     # Quellenanker dazu. Bei explizitem Ortsfilter darf auch
@@ -6995,6 +7612,18 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     pass
                 yield _sse(trail.result("search", trail.count(
                     len(presse_rows), "Pressemitteilung", "Pressemitteilungen")))
+            # Eine Meldung, deren Titel die Sache der Frage nennt, gehört immer
+            # dazu, mit ihrem Text und unabhängig vom Rechercheplan: Beim
+            # Gelben Sack ließ der Plan die Presse aus, und die Antwort begann
+            # mit „keine aktuelle Änderung gefunden“ (22.12.2026).
+            press_named: list[dict] = []
+            if not einfach:
+                try:
+                    press_named = qa.press_naming(store, q_suche)
+                except Exception:  # noqa: BLE001 — Presse ist Zusatz, nie Blocker
+                    _log.warning("press_naming failed", exc_info=True)
+                named_ids = {p["id"] for p in press_named}
+                presse_rows = press_named + [p for p in presse_rows if p["id"] not in named_ids]
             # „Wie machen das andere Städte?" — nur wenn der Plan danach fragt.
             # Hinter dem Schalter `andere-staedte`, wie der Block auf der
             # Beschluss-Seite: Ohne aufgebauten Städte-Speicher gibt es hier
@@ -7056,7 +7685,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                         orts_candidates = store.get_decisions_by_ids(place_ids or [])
                         debatten_rows = store.wortbeitraege_zu_beschluessen(
                             orts_candidates, max_gesamt=10, max_je_top=4,
-                            speaker=person["nachname"])
+                            speaker=person["nachname"], person=person["name"])
                         linked_ids = list(dict.fromkeys(
                             row["zu_beschluss"] for row in debatten_rows))
                         have = {c["id"] for c in candidates}
@@ -7368,8 +7997,14 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # sonst mit alten Beschlüssen im Futur — am 21.09.2026 mit einem
             # Bebauungsplan von 2018 („ist geplant"). Deterministisch am
             # Fragewortlaut, nicht am Bedarf des Analysemodells.
+            # Not when the question carries a coming agenda item: that item IS
+            # the coming consultation. An item without a template number shows
+            # up in neither list, and the answer then said "keine kommende
+            # Beratung" about the very item it was asked for (21.12.2026).
+            pinned_item = (bildschirm or {}).get("agenda_item") or {}
             zukunft_leer = (qa.zukunftsfrage(q_suche)
-                            and not planungen and not aktuelle_vorlagen)
+                            and not planungen and not aktuelle_vorlagen
+                            and (pinned_item.get("session_date") or "") < date.today().isoformat())
             # A question about a time before the archive (02/2012 while the
             # sessions start in 2018) gets said so, not just "nothing found".
             try:
@@ -7422,11 +8057,18 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             if active_dossier and akte and akte.get("curated"):
                 # Pinned topic-page dossier is a direct curated source.
                 lage = "solide"
+            if own_documents:
+                # The template and the motion of the item itself.
+                lage = "solide"
             if direkte or any(v.get("anchored") for v in aktuelle_vorlagen):
                 # Direkt per Vorlagennummer aufgelöste Vorlagen und aktuelle
                 # Vorlagen der genannten Sitzung oder des genannten Gremiums sind
                 # unmittelbare Primärbelege. Ein bloßer Titeltreffer ist es nicht:
                 # Er setzte bis 12/2026 bei fast jeder zweiten Frage „solide“.
+                lage = "solide"
+            if any(p.get("reading") for p in presse_rows):
+                # Die Mitteilung der Stadt zu genau dieser Sache ist ein
+                # direkter Beleg, auch wenn kein Beschluss dazu passt.
                 lage = "solide"
             zeiten["retrieve_ms"] = round((time.perf_counter() - t0) * 1000)
             # Haushalts-Kontext: welche der zehn Geld-Quellen diese Frage
@@ -7492,53 +8134,70 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             steckbrief_karte = ([{"name": s["name"], "slug": s.get("slug") or s["name"],
                                   "beschreibung": s["description"]} for s in steckbriefe]
                                 if qa.steckbrief_karte_zeigen(q_suche) else [])
-            belege_anlagen = anlagen_rows + qa.vorlagen_als_belege(
+            if any(d["is_template"] for d in own_documents):
+                # Its template already stands at the top, in full.
+                eigene_nr = own_sources[0]["template_number"]
+                direkte_ohne_beschluss = [v for v in direkte_ohne_beschluss
+                                          if v.get("template_number") != eigene_nr]
+                aktuelle_vorlagen = [v for v in aktuelle_vorlagen if v.get("template_number") != eigene_nr]
+            feste_anlagen = own_sources + anlagen_rows
+            belege_anlagen = feste_anlagen + qa.vorlagen_als_belege(
                 direkte_ohne_beschluss, aktuelle_vorlagen,
-                start=max([int(a.get("nr") or 0) for a in anlagen_rows] + [len(anlagen_rows)]))
-            yield _sse({"type": "sources", "mode": mode, "qtype": typ,
-                        "question": q_suche,
-                        "sources": [_qa_source(c) for c in candidates],
-                        "press_releases": _presse_kompakt(presse_rows),
-                        "debates": _debatten_kompakt(debatten_rows),
-                        "attachments": _anlagen_kompakt(belege_anlagen),
-                        "planning_procedures": planungen,
-                        # Tagesordnungs-Baustein: die aufgelösten Sitzungen des
-                        # Sitzungs-Fragetyps — deterministisch, nie vom Modell.
-                        "sessions": _sitzungen_kompakt(sitzungen),
-                        # Die Karte „Aus der Geschäftsordnung" — Paragrafen
-                        # samt Wortlaut und Seitensprung ins PDF; None, wenn
-                        # die Frage keine Regel meint.
-                        "rules_of_procedure": rules_card,
-                        "evidence_level": lage,
-                        # Alter des jüngsten Belegs samt Sitzungskalender —
-                        # dieselbe Rolle wie die Beleglage, nur für die Zeit.
-                        "records_state": stand or None,
-                        # Welche Haushalts-Quellen diese Frage gezogen hat.
-                        # Steht im Ereignis, damit im Log ohne Rätselraten zu
-                        # sehen ist, warum eine Antwort eine Zahl kannte —
-                        # oder eben nicht.
-                        "geldquellen": geld.get("facets") or [],
-                        "chart": grafik,
-                        "steckbriefe": steckbrief_karte})
-            yield _sse(trail.start("answer", "Antwort schreiben"))
+                start=max([int(a.get("nr") or 0) for a in feste_anlagen] + [len(feste_anlagen)]))
+            def quellen_rahmen() -> str:
+                # A function, because the look-up before the answer
+                # (council/qa_agent.py) brings in more: the event then goes
+                # out a second time, and the clients replace the first.
+                return _sse({"type": "sources", "mode": mode, "qtype": typ,
+                             "question": q_suche,
+                             "sources": [_qa_source(c) for c in candidates],
+                             "press_releases": _presse_kompakt(presse_rows),
+                             "debates": _debatten_kompakt(debatten_rows),
+                             "attachments": _anlagen_kompakt(belege_anlagen),
+                             "planning_procedures": planungen,
+                             # Tagesordnungs-Baustein: die aufgelösten Sitzungen des
+                             # Sitzungs-Fragetyps — deterministisch, nie vom Modell.
+                             "sessions": _sitzungen_kompakt(sitzungen),
+                             # Die Karte „Aus der Geschäftsordnung" — Paragrafen
+                             # samt Wortlaut und Seitensprung ins PDF; None, wenn
+                             # die Frage keine Regel meint.
+                             "rules_of_procedure": rules_card,
+                             "evidence_level": lage,
+                             # Alter des jüngsten Belegs samt Sitzungskalender —
+                             # dieselbe Rolle wie die Beleglage, nur für die Zeit.
+                             "records_state": stand or None,
+                             # Welche Haushalts-Quellen diese Frage gezogen hat.
+                             # Steht im Ereignis, damit im Log ohne Rätselraten zu
+                             # sehen ist, warum eine Antwort eine Zahl kannte —
+                             # oder eben nicht.
+                             "geldquellen": geld.get("facets") or [],
+                             "chart": grafik,
+                             "steckbriefe": steckbrief_karte})
+
+            yield quellen_rahmen()
+            if not nachschlagen_an:   # sonst meldet die Schleife ihre Schritte selbst
+                yield _sse(trail.start("answer", "Antwort schreiben"))
             # Eine Haushaltsfrage ohne passenden Beschluss ist KEIN Leerlauf: Die
             # Geld-Bausteine tragen die Antwort („Was kostet eine Restmülltonne?“
             # trifft keinen Beschluss, aber die Gebührensätze). Bis 09/2026 kam
             # hier „keine Beschlüsse gefunden“, obwohl der Kontext die Zahl hatte.
             hat_geld = bool(geld.get("facets")) and any(
                 v for k, v in geld.items() if k != "facets")
-            ausserhalb_hinweis = qa.ausserhalb_block(q, q_suche)
             if qa.ist_selbstauskunft(ausserhalb_hinweis):
                 # Wirkungsmessung `selbstauskunft`: Springt sie bei vielen
                 # Fragen an, greift sie auch bei Ratsfragen — das wäre fatal.
                 ratslotse.record_activity(user["id"], "ai_self_question", client_kind(request))
             hat_video_ergebnisse = any(s.get("video_results") for s in sitzungen)
-            if (not candidates and not anlagen_rows and not hat_geld and not rules_sel
-                    and not election_block and not spiel_block
-                    and not direkte_ohne_beschluss and not aktuelle_vorlagen
-                    and not hat_video_ergebnisse
-                    and not qa.fundortfrage(q, q_suche)
-                    and not ausserhalb_hinweis):
+            nichts_da = (not candidates and not feste_anlagen and not hat_geld and not rules_sel
+                         and not election_block and not spiel_block
+                         and not direkte_ohne_beschluss and not aktuelle_vorlagen
+                         and not hat_video_ergebnisse and not nur_tagesordnung
+                         and not qa.fundortfrage(q, q_suche)
+                         and not ausserhalb_hinweis)
+            # Mit Nachschlagen ist „nichts gefunden" erst der Anfang — außer
+            # der Grund steht schon fest: Die Sitzung hat noch kein Protokoll,
+            # oder die Frage gilt einer Zeit vor dem Archiv.
+            if nichts_da and not (nachschlagen_an and not sitzungen and not archive_years):
                 leer_text = "Dazu habe ich keine passenden Beschlüsse gefunden."
                 if sitzungen and ort:
                     leer_text = (f"In der gefragten Sitzung habe ich keine Beschlüsse mit "
@@ -7599,7 +8258,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # spannen oft Jahre, die Frage ist trotzdem eine nach einem
             # Absatz (Messung 03.10.2026: „Warum tagt der Verwaltungsausschuss
             # nicht öffentlich?" bekam „Kurz gesagt" und Zwischentitel).
-            gross = (len(candidates) >= 25 or spanne >= 3) and not einfach and not rules_sel
+            # Nor in the box beside an agenda item: "Kurz gesagt" and headings in
+            # a column of 400 px, for a question its documents answer.
+            gross = (len(candidates) >= 25 or spanne >= 3) and not einfach and not rules_sel and not item_page
             if typ == "session":
                 # Länge nach Sitzungsgröße statt Kandidatenzahl — die zählt
                 # nach dem Voll-Merge der Sitzung immer hoch.
@@ -7616,6 +8277,14 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 if zeitleiste_an:
                     all_dos_ids = set(akte.get("all_decision_ids") or ())
                     drop_ids = all_dos_ids - curated_sel_ids
+                    # Not what the search itself ranked first: "Wie viel Minus
+                    # stand im ersten Wirtschaftsplan der Stadiongesellschaft?"
+                    # found that decision on rank 1, and this line removed it
+                    # because the file's 16 core decisions do not include it
+                    # (loop ``dez19-pipeline``, 19.12.2026: five gold cases
+                    # with the asked decision on ranks 1 to 9, none in the prompt). Ten
+                    # is the upper half of the answer context (``QA_ANSWER_N``).
+                    drop_ids -= {c["id"] for c in candidates[:QA_AKTE_SUCHKOPF]}
                     if drop_ids:
                         ctx = [c for c in ctx if c["id"] not in drop_ids]
                 im_ctx = {c["id"] for c in ctx}
@@ -7660,6 +8329,13 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 if latest_real:
                     ctx = [latest_real] + [c for c in ctx
                                            if c["id"] != latest_real["id"]]
+            if asked_decision:
+                # Otherwise two rules of the prompt contradict each other: the
+                # subject names this decision, CHRONOLOGIE the one computed
+                # above. "Grundsteuer" then opened with December 2025 under a
+                # line that said 26.10.2026 (dev, 21.12.2026).
+                ctx = qa.mit_gegenstand_zuerst(ctx, asked_decision)
+                latest_topic_override = asked_decision
             if vorher_ids:
                 # Beim Vereinfachen sieht das Modell NUR die Beschlüsse, die die
                 # vorige Antwort belegt haben. Das ist keine Sparmaßnahme,
@@ -7688,7 +8364,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     # zitierte trotzdem die Tannen an der Wehdestraße von
                     # Platz 0 (dev, 20.09.2026). Nur die deterministisch
                     # gesetzte neueste Entscheidung bleibt davor.
-                    anker = 1 if (latest_place or latest_topic) and ctx else 0
+                    anker = 1 if (latest_place or latest_topic or asked_decision) and ctx else 0
                     ctx = ctx[:anker] + nach + ctx[anker:QA_ANSWER_N - len(nach)]
             if akte_beschluesse and not vorher_ids:
                 # Die Akten-Beschlüsse KOMMEN DAZU, statt Plätze der Suche zu
@@ -7890,6 +8566,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # ganz gefragt) und nicht für Personenfragen (dort SIND die
             # Beiträge die Antwort).
             debatten_prompt = debatten_rows
+            lookup_record = qa_agent.Record()
             # Auch nicht bei Fraktionsfragen: Deren Reden je Fraktion (#1704)
             # SIND die Antwort; in vier Gold-Läufen mit Diät wurden beide
             # Fraktions-Fälle schlechter (Stadion 31/19 → 12–25 %,
@@ -7924,21 +8601,70 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                           extra_block=extra_block,
                                           overview=overview, archive=archive_prompt,
                                           latest_override=latest_topic_override,
-                                          tabellen=tabellen))
+                                          tabellen=tabellen,
+                                          gemeint=q_suche if verlauf else "",
+                                          nachschlagen=qa_agent.lookup(
+                                              store, q_suche, ctx, debatten_prompt, presse_rows,
+                                              feste_anlagen,
+                                              [s for s, d in zip(own_sources, own_documents, strict=True)
+                                               if d["is_template"]] + belege_anlagen[len(feste_anlagen):],
+                                              lookup_record, own_documents=bool(own_documents),
+                                          ) if nachschlagen_an else None))
             try:
                 for delta in strom:
+                    if isinstance(delta, qa_agent.Step):
+                        yield _sse(delta.frame)
+                        continue
+                    if isinstance(delta, qa_agent.Discard):
+                        # Was dastand, war eine Bemerkung vor dem nächsten Nachsehen.
+                        buf, sent = "", 0
+                        yield _sse({"type": "replace", "text": ""})
+                        continue
+                    if isinstance(delta, qa_agent.Found):
+                        # Was beim Nachschlagen dazukam, wird Quelle wie alles
+                        # andere: Zitate, gespeichertes Gespräch und geteilte
+                        # Antwort lesen dieselben Listen. Reden und Meldungen
+                        # nach vorn — sie wurden gezielt geholt, und die
+                        # geteilte Antwort nimmt nur die ersten.
+                        bekannt = {c["id"] for c in candidates}
+                        candidates = candidates + [c for c in delta.decisions if c["id"] not in bekannt]
+                        ctx = ctx + delta.decisions
+                        neue_reden = {w["id"] for w in delta.speeches}
+                        debatten_rows = delta.speeches + [w for w in debatten_rows
+                                                          if w["id"] not in neue_reden]
+                        presse_rows = delta.press + presse_rows
+                        belege_anlagen = belege_anlagen + delta.attachments
+                        zeiten["kontext_ids"] = [c["id"] for c in ctx]
+                        if "kontext_debatten_ids" in zeiten:
+                            zeiten["kontext_debatten_ids"] += sorted(neue_reden)
+                        zeiten["lookup_added"] = {
+                            "decisions": [c["id"] for c in delta.decisions],
+                            "speeches": sorted(neue_reden),
+                            "press": len(delta.press), "attachments": len(delta.attachments)}
+                        if delta.direct and lage == "duenn":
+                            # Eine ganz gelesene Vorlage oder Anlage ist ein
+                            # direkter Beleg wie ein Anlagenfund oben.
+                            lage = "solide"
+                        yield quellen_rahmen()
+                        continue
                     if not buf and delta:
                         zeiten["ttft_ms"] = round((time.perf_counter() - t0) * 1000)
                     buf += delta
                     cut = buf.find(marker)
                     # Vor dem Marker: senden. Ab dem Marker: nur noch sammeln
                     # (die Vorschläge stehen dahinter — nicht abbrechen).
-                    limit = cut if cut != -1 else max(0, len(buf) - len(marker))
+                    # Eine offene eckige Klammer wartet auf ihr Ende: Steht eine
+                    # Pressemitteilung darin, wird sie rund (qa.plain_press_notes).
+                    limit = (cut if cut != -1 else
+                             qa.open_bracket(buf[:max(0, len(buf) - len(marker))]))
                     if limit > sent:
-                        yield _sse({"type": "token", "text": buf[sent:limit]})
-                        sent = limit
+                        stueck = qa.plain_press_notes(buf[sent:limit], end=cut != -1)
+                        buf = buf[:sent] + stueck + buf[limit:]
+                        yield _sse({"type": "token", "text": stueck})
+                        sent += len(stueck)
                 # Ohne Marker bleibt der zurückgehaltene Rest übrig.
                 if marker not in buf and len(buf) > sent:
+                    buf = buf[:sent] + qa.plain_press_notes(buf[sent:], end=True)
                     yield _sse({"type": "token", "text": buf[sent:]})
                     sent = len(buf)
             except Exception:  # noqa: BLE001 — Stream riss mitten in der Antwort
@@ -7968,8 +8694,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                           extra_block=extra_block,
                                           overview=overview, archive=archive_prompt,
                                           latest_override=latest_topic_override,
-                                          tabellen=tabellen))
-                    buf = ans
+                                          tabellen=tabellen,
+                                          gemeint=q_suche if verlauf else ""))
+                    buf = ans = qa.plain_press_notes(ans)
                     yield _sse({"type": "replace", "text": qa.split_followups(ans)[0]})
                     sent = len(ans)
                 except Exception:  # noqa: BLE001
@@ -8000,7 +8727,13 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                         [d for d in kern["decisions"] if d["id"] in im_ctx],
                         kern["press"], kern["announced"])
                     angehaengt = None
-                    if station and not akte_suche.nennt(answer_text, station):
+                    # On a topic page the latest stop and the next date stand
+                    # right above the question. Under „Was wurde am Schießstand
+                    # gefunden?“ the sentence named a street naming; only who
+                    # asks for the state or the course gets it there. The same
+                    # on the page of an agenda item: its state stands beside it.
+                    if (station and (not (page_block or item_page) or typ == "history")
+                            and not akte_suche.nennt(answer_text, station)):
                         zuletzt = akte_suche.zuletzt_satz(station)
                         yield _sse({"type": "token", "text": zuletzt})
                         answer_text += zuletzt
@@ -8027,6 +8760,14 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                                   client_kind(request))
                 except Exception:  # noqa: BLE001 — Zusatz, nie Blocker
                     _log.exception("Kern-Akte nicht gebaut")
+            if nichts_da and not candidates and not belege_anlagen:
+                # Auch das Nachschlagen fand nichts: Folgefragen ohne
+                # Grundlage wären geraten — besser die nächstliegende Frage,
+                # zu der es etwas gibt (wie im Zweig „nichts gefunden" oben).
+                try:
+                    followups = qa.alternativ_fragen(store, q) or followups
+                except Exception:  # noqa: BLE001 — ein Ausweg darf nie die Antwort brechen
+                    _log.exception("Ausweg-Fragen nicht gebaut")
             if not followups:
                 followups = qa.fallback_followups(ctx)
             if followups:
@@ -8054,6 +8795,11 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             zeiten["antwort_ms"] = round((time.perf_counter() - t0) * 1000)
             zeiten["total_ms"] = (zeiten.get("expand_ms", 0) + zeiten.get("retrieve_ms", 0)
                                   + zeiten.get("antwort_ms", 0))
+            if nachschlagen_an:
+                zeiten["lookup"] = {"rounds": lookup_record.rounds, "calls": lookup_record.calls,
+                                    "tools": lookup_record.tools}
+                if lookup_record.calls:
+                    ratslotse.record_activity(user["id"], "ai_lookup", client_kind(request))
             _log.info("qa_timings mode=%s typ=%s %s", mode, typ,
                       " ".join(f"{k}={v}" for k, v in sorted(zeiten.items())))
             # Abstand, Veränderung, kleinster und größter Wert je Tabelle —
@@ -8089,10 +8835,12 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             if not qa.antwort_belegt(
                     answer_text, cited, geld=geld,
                     weitere=bool(rules_sel or sitzungen or election_block
-                                 or direkte_ohne_beschluss or aktuelle_vorlagen
+                                 or direkte_ohne_beschluss or aktuelle_vorlagen or own_documents
                                  or spiel_block or ausserhalb_hinweis
                                  or qa.fundortfrage(q, q_suche))):
                 ratslotse.record_activity(user["id"], "ai_answer_empty", client_kind(request))
+            if item_page and any(f"[A{d['nr']}]" in answer_text for d in own_documents):
+                ratslotse.record_activity(user["id"], "item_question_own", client_kind(request))
             if tabellen and qa.hat_tabelle(answer_text):
                 ratslotse.record_activity(user["id"], "ai_answer_table", client_kind(request))
             yield _sse({"type": "done", "cited": cited, "timings": zeiten,
@@ -8111,6 +8859,12 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                         "table_analysis": tabellen_hilfen,
                         # Ein langer Vorgang: die Gründliche Recherche anbieten.
                         "research_offer": recherche_angebot,
+                        # Welcher Baustein offen bleibt; den Rest klappt die
+                        # Oberfläche in eine Liste (council/answer_blocks.py).
+                        "lead_block": answer_blocks.lead_block(
+                            f"{body.question}\n{q_suche}",
+                            {**beilagen, "chart": grafik, "debates": debatten_rows},
+                            [_qa_source(c) for c in candidates if c["id"] in set(cited)]),
                         # Die Kennung der Server-Kopie dieser Antwort — Teilen
                         # geht nur über sie (_antwort_festhalten).
                         "answer_id": answer_id,

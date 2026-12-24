@@ -554,6 +554,15 @@ class ThemenMixin(StoreBasis):
             "JOIN council_entities e ON e.id = el.entity_id WHERE el.decision_id = ? ORDER BY e.n DESC",
             (decision_id,))]
 
+    def entity_name(self, slug: str) -> str | None:
+        """The name of a topic, also under a slug merged into another one."""
+        for key in (slug, self.entity_aliases().get(slug)):
+            row = key and self._conn.execute(
+                "SELECT name FROM council_entities WHERE slug = ?", (key,)).fetchone()
+            if row:
+                return row["name"]
+        return None
+
     def entity_detail(self, slug: str) -> dict | None:
         """An entity with all its decisions (newest first) and aggregates.
 
@@ -561,8 +570,6 @@ class ThemenMixin(StoreBasis):
         and bookmarks from before the merge keep working instead of 404-ing. The
         result carries ``merged_from`` in that case, for a redirect in the UI.
         """
-        from collections import Counter
-
         ent = self._conn.execute(
             "SELECT id, slug, name, kind, n FROM council_entities WHERE slug = ?", (slug,)).fetchone()
         merged_from = None
@@ -581,6 +588,54 @@ class ThemenMixin(StoreBasis):
                JOIN council_sessions cs ON cs.ksinr = d.ksinr
                LEFT JOIN council_protocols p ON p.ksinr = d.ksinr
                WHERE el.entity_id = ? ORDER BY cs.session_date DESC""", (ent["id"],)).fetchall()
+        meta = self._conn.execute(
+            "SELECT description, lat, lon, geojson FROM council_entity_meta WHERE slug = ?", (slug,)).fetchone()
+        geo = None
+        if meta and meta["lat"] is not None and meta["lon"] is not None:
+            geo = {"lat": meta["lat"], "lon": meta["lon"],
+                   "geojson": json.loads(meta["geojson"]) if meta["geojson"] else None}
+        return self._topic_detail(
+            {"slug": ent["slug"], "name": ent["name"], "kind": ent["kind"], "n": ent["n"]}, rows,
+            description=meta["description"] if meta else None, geo=geo, merged_from=merged_from)
+
+    def dossier_topic_detail(self, dossier_key: str, *, slug: str, name: str, description: str) -> dict:
+        """The same page for a curated dossier no entity stands for
+        ("Bahnübergänge": the entities are the single crossings). Its decisions
+        are those of the materialized dossier, without the votes on amendments."""
+        rows = self._conn.execute(
+            """SELECT d.*, cs.committee, cs.session_date, p.document_url AS protocol_url
+               FROM council_decisions d JOIN council_sessions cs ON cs.ksinr = d.ksinr
+               LEFT JOIN council_protocols p ON p.ksinr = d.ksinr
+               WHERE d.kind <> 'subvote' AND d.id IN (
+                   SELECT i.item_id FROM council_matter_items i
+                   JOIN council_curated_dossier_matters m ON m.matter_id = i.matter_id
+                   WHERE i.item_type = 'decision' AND m.dossier_key = ?)
+               ORDER BY cs.session_date DESC""", (dossier_key,)).fetchall()
+        return self._topic_detail({"slug": slug, "name": name, "kind": "project", "n": len(rows)}, rows,
+                                  description=description, geo=None, merged_from=None)
+
+    def entity_exists(self, slug: str) -> bool:
+        """Whether the page of this slug is an entity's (or one merged into it)."""
+        return bool(self._conn.execute("SELECT 1 FROM council_entities WHERE slug = ?", (slug,)).fetchone()
+                    or self.entity_aliases().get(slug))
+
+    def dossier_decision_stats(self, dossier_key: str) -> dict:
+        """How many decisions a materialized dossier has and when the page last
+        changed (``n``, ``lastmod``)."""
+        row = self._conn.execute(
+            """SELECT COUNT(DISTINCT d.id) AS n, MAX(cs.session_date) AS lastmod
+               FROM council_curated_dossier_matters m
+               JOIN council_matter_items i ON i.matter_id = m.matter_id AND i.item_type = 'decision'
+               JOIN council_decisions d ON d.id = i.item_id
+               JOIN council_sessions cs ON cs.ksinr = d.ksinr
+               WHERE m.dossier_key = ? AND d.kind <> 'subvote'""", (dossier_key,)).fetchone()
+        return {"n": row["n"] or 0, "lastmod": row["lastmod"]}
+
+    def _topic_detail(self, entity: dict, rows: list, *, description: str | None, geo: dict | None,
+                      merged_from: str | None) -> dict:
+        """What a topic page reads, built from the rows of its decisions."""
+        from collections import Counter
+
         decisions = [self._decision_row(r) for r in rows]
         # Recognised € deduped: the same matter decided in Ausschuss + Rat (shared
         # Vorlage / title) counts ONCE, and accounting/treasury docs (balance-sheet
@@ -598,15 +653,9 @@ class ThemenMixin(StoreBasis):
             money += d["amount_eur"]
         parties = sorted({p for d in decisions for p in d.get("parties", [])}, key=order_key)
         fieldc = Counter(d["policy_field"] for d in decisions if d.get("policy_field"))
-        meta = self._conn.execute(
-            "SELECT description, lat, lon, geojson FROM council_entity_meta WHERE slug = ?", (slug,)).fetchone()
-        geo = None
-        if meta and meta["lat"] is not None and meta["lon"] is not None:
-            geo = {"lat": meta["lat"], "lon": meta["lon"],
-                   "geojson": json.loads(meta["geojson"]) if meta["geojson"] else None}
         return {
-            "entity": {"slug": ent["slug"], "name": ent["name"], "kind": ent["kind"], "n": ent["n"]},
-            "description": meta["description"] if meta else None,
+            "entity": entity,
+            "description": description,
             "geo": geo,
             "decisions": decisions,
             "money": round(money) if money else 0,
@@ -684,9 +733,9 @@ class ThemenMixin(StoreBasis):
         dieselbe Tabelle wie die Themen-Dubletten des Admin-Panels."""
         rows = [(r["id"], r["name"], r["n"]) for r in self._conn.execute(
             "SELECT id, name, n FROM council_entities")]
-        rows += [(r["id"], r["alias"], r["n"]) for r in self._conn.execute(
-            "SELECT e.id, a.slug AS alias, e.n FROM council_entity_aliases a "
-            "JOIN council_entities e ON e.slug = a.canonical_slug")]
+        topics = {r["slug"]: (r["id"], r["n"]) for r in self.entity_rows()}
+        rows += [(topics[canon][0], alias, topics[canon][1])
+                 for alias, canon in self.entity_aliases().items() if canon in topics]
         return rows
 
     def entity_steckbriefe(self, entity_ids: list[int]) -> list[dict]:
@@ -788,14 +837,14 @@ class ThemenMixin(StoreBasis):
                 (slug, name, 1 if verdict.get("vague") else 0, verdict.get("hint") or "",
                  verdict.get("suggestion") or "", datetime.utcnow().isoformat(timespec="seconds")))
 
-    def save_entity_aliases(self, rows: list[tuple], replace: bool = False) -> int:
+    def save_entity_aliases(self, rows: list[tuple]) -> int:
         """Upsert merges. ``rows`` = (slug, canonical_slug, source, reason, created_at).
 
         Manual decisions win: an automatic run never overwrites source='manuell'.
+        Rows not named here stay: a merged pair is one topic already, no later run
+        would find it again.
         """
         with self._conn:
-            if replace:
-                self._conn.execute("DELETE FROM council_entity_aliases WHERE source <> 'manuell'")
             self._conn.executemany(
                 "INSERT INTO council_entity_aliases "
                 "(slug, canonical_slug, source, reason, created_at) VALUES (?,?,?,?,?) "
@@ -804,6 +853,42 @@ class ThemenMixin(StoreBasis):
                 "  reason = excluded.reason, created_at = excluded.created_at "
                 "WHERE council_entity_aliases.source <> 'manuell'", rows)
         return len(rows)
+
+    def checked_alias_changes(self) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+        """(to add, to undo) so that the merges match the checked pairs in
+        ``council.aliases``. Entries made by hand win: they are neither undone nor
+        turned into a circle, which would bring both pages back."""
+        from council.aliases import APART, CURATED, resolve_chains
+        topics = self.known_entity_slugs()
+        raw, undo = {}, []
+        for r in self._conn.execute("SELECT slug, canonical_slug, source FROM council_entity_aliases"):
+            if r["source"] == "llm" and frozenset((r["slug"], r["canonical_slug"])) in APART:
+                undo.append((r["slug"], r["canonical_slug"]))
+            else:
+                raw[r["slug"]] = r["canonical_slug"]
+        add = []
+        for alias, topic in CURATED.items():
+            if alias in raw or topic not in topics:
+                continue
+            if alias in resolve_chains({**raw, alias: topic}):
+                raw[alias] = topic
+                add.append((alias, topic))
+        return add, undo
+
+    def apply_checked_aliases(self) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+        """Save :meth:`checked_alias_changes`. Takes effect with the next
+        ``rebuild_entities_from_obs``."""
+        from datetime import datetime
+        add, undo = self.checked_alias_changes()
+        now = datetime.now().isoformat(timespec="seconds")
+        with self._conn:
+            self._conn.executemany(
+                "DELETE FROM council_entity_aliases WHERE slug = ? AND canonical_slug = ?", undo)
+            self._conn.executemany(
+                "INSERT INTO council_entity_aliases "
+                "(slug, canonical_slug, source, reason, created_at) VALUES (?,?,'glossar',?,?)",
+                [(a, t, "geprüft und fest hinterlegt, kommt nach dem Trennen wieder", now) for a, t in add])
+        return add, undo
 
     def delete_entity_alias(self, slug: str) -> bool:
         """Undo one merge. The entity reappears on the next rebuild from observations."""

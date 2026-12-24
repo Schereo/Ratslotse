@@ -40,23 +40,25 @@ from __future__ import annotations
 import re
 import logging
 from datetime import date, timedelta
-from typing import Annotated
+from typing import Annotated, cast
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, status
 
 from kern.store import Store
 from council.city_topics import bild_key
+from council.committee_rules import RENAMED
 from council.store import CouncilStore
 
 from ..antworten import (CityTopicMatch, MarkedHits, Ok, SubscriptionRemoved, SubscriptionSet,
                          Subscriptions, TopicDecisions, TopicDescription, TopicHit, TopicHitList,
-                         TopicSuggestions, UnreadTopicHits)
+                         TopicQuestion, TopicSuggestions, UnreadTopicHits)
 from .. import response_cache
 from ..clients import client_kind
 from ..config import get_settings
 from ..deps import get_council_store, get_store, require_active
 from ..ratelimit import topic_describe_limiter, topic_match_limiter
-from ..schemas import SubscriptionIn, TopicDescribeIn, TopicHitOut, TopicIn, TopicOut, TopicSeenIn
+from ..schemas import (SubscriptionIn, TopicDescribeIn, TopicHitOut, TopicIn, TopicOut, TopicSeenIn,
+                       TopicUpcomingOut)
 
 logger = logging.getLogger("ratslotse.web.topics")
 
@@ -250,12 +252,19 @@ def list_topics(
     # „Mein Viertel" führt auf eine Tafel, und Tafeln gibt es nur für sie.
     districts = ({p.name.lower(): p.id for p in council.all_places() if p.is_primary}
                  if topics else {})
+    # "Steht an": what of each topic is on a coming agenda. The matches come
+    # from the agenda classification (the same rows as "n zu deinen Themen" in
+    # the session list); which session is still ahead only the council store
+    # knows. Two queries for all topics together, not one per card.
+    tagesordnung = store.agenda_matches_by_topic(owner_id) if topics else {}
+    kommend = council.kommende_punkte(sorted({k for ks in tagesordnung.values() for k in ks}))
     out = []
     for t in topics:
         hits = sorted((by_id[d] for d in cand.get(t.id, []) if d in by_id),
                       key=lambda d: d.get("session_date") or "", reverse=True)
         last = hits[0] if hits else None
         neu = unseen_ids.get(t.id, set())
+        eigene_punkte = set(tagesordnung.get(t.id, ()))
         out.append(
             TopicOut(
                 id=t.id,
@@ -285,6 +294,8 @@ def list_topics(
                     )
                     for d in hits[:5]
                 ],
+                upcoming=[TopicUpcomingOut(**p) for p in kommend
+                          if (p["ksinr"], p["item_number"]) in eigene_punkte],
                 hits_6m=sum(1 for d in hits if (d.get("session_date") or "") >= as_of_date),
                 hits_12m=sum(1 for d in hits if (d.get("session_date") or "") >= as_of_12m),
             )
@@ -748,6 +759,36 @@ def topic_match(
     }
 
 
+@router.get("/questions")
+def topic_questions(
+    user: dict = Depends(require_active),
+    store: Store = Depends(get_store),
+    council: CouncilStore = Depends(get_council_store),
+) -> list[TopicQuestion]:
+    """Start questions about the own topics for the empty question page — only
+    topics with a coming agenda item or a fresh decision, possibly none.
+
+    Selection and wording: ``council/topic_questions.py``. The matches are the
+    same rows as on the topic cards (``list_topics``)."""
+    from council import places, topic_questions as tq
+
+    owner_id = user["id"]
+    topics = store.get_topics(owner_id)
+    if not topics:
+        return []
+    agenda = store.agenda_matches_by_topic(owner_id)
+    items = {(p["ksinr"], p["item_number"]): p
+             for p in council.kommende_punkte(sorted({k for ks in agenda.values() for k in ks}))}
+    ids = {t.id: [m["decision_id"] for m in store.get_topic_decision_matches(t.id)] for t in topics}
+    by_id = {d["id"]: d for d in council.get_decisions_by_ids([d for ks in ids.values() for d in ks])}
+    catalog = council.all_places()
+    return cast("list[TopicQuestion]", tq.build(
+        [(t.id, t.name) for t in topics],
+        {tid: [items[k] for k in ks if k in items] for tid, ks in agenda.items()},
+        {tid: [by_id[d] for d in ds if d in by_id] for tid, ds in ids.items()},
+        lambda name: bool(places.find_mentions(name, max_n=1, catalog_places=catalog))))
+
+
 @router.get("/suggestions")
 def topic_suggestions(
     district: Annotated[list[str], Query()] = [],  # noqa: B006 — FastAPI liest die Vorgabe nur
@@ -1186,8 +1227,10 @@ def list_subscriptions(user: dict = Depends(require_active), store: Store = Depe
 
 @sub_router.post("", status_code=status.HTTP_201_CREATED)
 def subscribe(body: SubscriptionIn, user: dict = Depends(require_active), store: Store = Depends(get_store)) -> SubscriptionSet:
-    ok = store.subscribe(user["id"], body.committee_name)
-    return {"subscribed": ok, "committee_name": body.committee_name}
+    # The app may still offer a former name; it would never match a session.
+    name = RENAMED.get(body.committee_name, body.committee_name)
+    ok = store.subscribe(user["id"], name)
+    return {"subscribed": ok, "committee_name": name}
 
 
 @sub_router.delete("")

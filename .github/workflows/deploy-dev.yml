@@ -112,6 +112,9 @@ jobs:
           npm run build
           # Gebraucht hat ihn nur der Build; ausgeliefert wäre er Ballast.
           rm -rf .next-build/cache/webpack
+          # `.br`/`.gz` next to every script: nginx serves them from disk
+          # (deploy/blaugruen/README.md, "Kompression").
+          node scripts/vorkomprimieren.mjs .next-build/static
           cd "$app"
           # Ist der Build in sich stimmig — jede Datei da, jede Schriftklasse
           # im verlinkten CSS? Scheitert das, erreicht der Lauf die VM gar

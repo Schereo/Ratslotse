@@ -282,3 +282,50 @@ def test_dokument_quellen_kennen_ihre_tabellen():
                         f"{key}: {tabelle} hat keine Alt-URL-Spalte {alt}.")
         finally:
             store.close()
+
+
+SSR_TS = FRONTEND / "lib" / "haushalt-ssr.ts"
+
+
+def _seiten_belege() -> dict[str, set[str]]:
+    """`SEITEN_BELEGE` aus lib/haushalt-ssr.ts: je Route die Schlüssel."""
+    text = SSR_TS.read_text(encoding="utf-8")
+    block = text[text.index("export const SEITEN_BELEGE"):]
+    block = block[:block.index("\n};")]
+    return {route: set(re.findall(r'"(\w+)"', keys))
+            for route, keys in re.findall(r'"(/haushalt[^"]*)": \[(.*?)\]', block, re.S)}
+
+
+def _zitierbar() -> dict[str, set[str]]:
+    """Je Route, was die Seite zitieren kann: jeder erreichbare Chip und jeder
+    Quellenschlüssel, der in ihrer `view.tsx` als Literal steht (die Seiten
+    mit berechneter Liste setzen sie aus solchen Literalen zusammen)."""
+    gueltig = set(re.findall(r"^  (\w+): \{", QUELLEN_TS.read_text(encoding="utf-8"), re.M))
+    aus = {}
+    for pfad in sorted(SEITEN.rglob("view.tsx")):
+        name = str(pfad.parent.relative_to(SEITEN))
+        route = "/haushalt" if name in (".", "(uebersicht)") else f"/haushalt/{name}"
+        literale = set(re.findall(r'"(\w+)"', pfad.read_text(encoding="utf-8"))) & gueltig
+        aus[route] = _erreichbare_chips(pfad) | literale
+    return aus
+
+
+def test_seiten_belege_decken_die_seiten():
+    """Für Gäste steckt die Dokumentliste im HTML — seit 12/2026 nur der
+    Ausschnitt, den `SEITEN_BELEGE` nennt. Fehlt dort eine Quelle, lädt
+    `Quellenkontext` sie im Browser nach; im Server-HTML (und für Crawler)
+    fehlt dann ihr Dokument. Umgekehrt bläht ein überflüssiger Eintrag jede
+    Seite wieder auf."""
+    soll, ist = _zitierbar(), _seiten_belege()
+    fehler = []
+    for route in sorted(soll.keys() | ist.keys()):
+        fehlt = sorted(soll.get(route, set()) - ist.get(route, set()))
+        zuviel = sorted(ist.get(route, set()) - soll.get(route, set()))
+        if fehlt:
+            fehler.append(f"{route}: fehlt {', '.join(fehlt)}")
+        if zuviel:
+            fehler.append(f"{route}: überflüssig {', '.join(zuviel)}")
+    assert not fehler, (
+        "SEITEN_BELEGE in web/frontend/lib/haushalt-ssr.ts passt nicht zu den "
+        "Seiten:\n  " + "\n  ".join(fehler)
+        + "\nDie Liste je Route auf die genannten Schlüssel bringen (alphabetisch).")

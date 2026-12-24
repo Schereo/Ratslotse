@@ -18,6 +18,7 @@ from kern.store import Store
 from council.cities.store import CitiesStore
 from council.store import CouncilStore
 
+from ..account_lifecycle import delete_everywhere
 from ..config import get_settings
 from ..antworten import DeliveryAsk, NotifySettings, Ok, TestDelivery
 from ..deps import (
@@ -479,9 +480,7 @@ def delete_account(
             get_settings().apple_bundle_id,
         )
     email = str(user.get("email", ""))
-    council.delete_owner_data(user["id"])
-    cities.delete_owner_data(int(user["id"]))
-    store.delete_web_user(user["id"])
+    delete_everywhere(int(user["id"]), store, council, cities)
     background.add_task(_send_goodbye_email, email)
     settings = get_settings()
     response.delete_cookie("access_token", path="/", httponly=True,

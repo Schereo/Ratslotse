@@ -7,7 +7,7 @@
    Hinweis mit Link zur Beschluss-Seite — der Inhalt bleibt lesbar, niemand
    landet woanders als erwartet (Plan 3.9). */
 
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useState, type MouseEvent } from "react";
 import { notFound, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Printer } from "lucide-react";
@@ -17,7 +17,10 @@ import { AbrufFehler } from "@/components/abruf-fehler";
 import { BookmarkButton } from "@/components/bookmark-button";
 import { ShareButton } from "@/components/share-button";
 import { normalizeParty, partyBrand } from "@/components/decision-ui";
-import { AufEinenBlick, FragDenRat, Unterlagen, Vorgeschichte, type Punkt } from "@/components/session/item-sections";
+import {
+  bisherigeStationen, FragDenRat, GenannteVorlagen, kommendeStationen, Unterlagen, Vorgeschichte, WieEsWeitergeht, type Punkt,
+} from "@/components/session/item-sections";
+import { ThemenakteVerweis } from "@/components/themenakte";
 import { MeineNotiz } from "@/components/notiz/meine-notiz";
 import { ChatBridgeProvider } from "@/components/notiz/chat-bridge";
 import { noteDocuments } from "@/lib/doc-ref";
@@ -34,7 +37,10 @@ import { ErklaerBereich, Erklaert, SeitenBegriffe } from "@/components/session/b
 import { useFetch, type Initial } from "@/lib/use-fetch";
 import { istNichtGefunden } from "@/lib/api";
 import { useFeature } from "@/lib/features";
-import { shortCommittee } from "@/lib/committees";
+import { useNow } from "@/lib/use-now";
+import { useAuth } from "@/lib/auth";
+import { reportUiEvent } from "@/lib/ui-events";
+import { VideoResultChip } from "@/components/video-result";
 import { dayWord } from "@/lib/session-page";
 import { decisionHref, punktHref, sitzungHref } from "@/lib/routes";
 import { cn } from "@/lib/utils";
@@ -56,7 +62,7 @@ function PunktInner({ initial }: { initial?: Initial<Punkt> }) {
     ksinr > 0 && nr ? `/council/session/${ksinr}/item?nr=${encodeURIComponent(nr)}` : null, { quiet: true, initial });
 
   if (ksinr <= 0 || !nr) notFound();
-  if (loading) return <DetailSkeleton />;
+  if (loading && !data) return <DetailSkeleton />;
   if (!data) {
     if (error && !istNichtGefunden(error)) return <AbrufFehler error={error} onRetry={refetch} was="Dieser Tagesordnungspunkt" />;
     notFound();
@@ -98,37 +104,68 @@ function rememberTab(t: Tab) {
   } catch { /* privat */ }
 }
 
+/** Vor dem ersten Zeichnen im Browser, auf dem Server gar nicht. */
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/** Auf Papier fehlt die Reiterleiste, die den Abschnitt sonst benennt. */
+function DruckTitel({ children }: { children: string }) {
+  return <h2 className="mb-3 hidden font-display text-base font-semibold text-foreground print:block">{children}</h2>;
+}
+
+/** Zählt für die Messung `sitzung-vorbereitung`, ob jemand vom Punkt zu einer
+ *  anderen Station, einer genannten Vorlage oder der Themenseite weitergeht:
+ *  einmal je Seite „gezeigt“ — sobald davon wirklich etwas dasteht —, und je
+ *  Tipp auf einen Link „geöffnet“. */
+function useWegGezaehlt(p: Punkt, sichtbar: boolean): (e: MouseEvent) => void {
+  const { user } = useAuth();
+  const an = useFeature("sitzung-vorbereitung") && !!user;
+  const seite = `${p.ksinr}|${p.item.item_number}`;
+  useEffect(() => { if (an && sichtbar) reportUiEvent("item_path_shown"); }, [an, sichtbar, seite]);
+  return (e) => { if (an && (e.target as HTMLElement).closest("a")) reportUiEvent("item_path_opened"); };
+}
+
 function PunktView({ p }: { p: Punkt }) {
   const it = p.item;
   const ci = p.course_item;
   const titel = ci.short_title;
   const kurz = kurzfassung(it);
-  const jetzt = new Date();
-  const heute = jetzt.toISOString().slice(0, 10);
-  const kommend = p.session_date >= heute;
-  const wann = kommend ? `${dayWord(p.session_date, jetzt)} im ${p.committee}`
-    : `${formatDate(p.session_date)} im ${p.committee}`;
-  const kicker = [it.item_number, ci.type_label, it.template_number ? `Vorlage ${it.template_number}` : null, wann]
-    .filter(Boolean).join(" · ");
+  const now = useNow();
+  // Gremium und Datum stehen in der Zeile darüber; hier nur, wenn es bald ist.
+  const tag = dayWord(p.session_date, now);
+  const kicker = [it.item_number, ci.type_label, it.template_number ? `Vorlage ${it.template_number}` : null,
+    tag === "Heute" || tag === "Morgen" ? tag : null].filter(Boolean).join(" · ");
   const mitNotizen = useFeature("notizen");
   const mitArgumenten = useFeature("punkt-argumente");
   const ausDenUnterlagen = useFeature("aus-den-unterlagen");
   const mitAntraegen = useFeature("aenderungsantraege");
   const args = mitArgumenten ? p.arguments ?? null : null;
   const similar = p.surroundings?.similar ?? [];
+  const video = p.surroundings?.video;
+  const genannt = p.cited_templates?.length ?? 0;
+  const stationen = bisherigeStationen(p, now);
+  const frueher = stationen.length + genannt;
   const hasOverview = Boolean(kurz) || Boolean(p.budget_context?.blocks.length) || Boolean(p.program_stances?.parties.length)
     || similar.length > 0 || (ausDenUnterlagen && Boolean(p.template_fields || p.dossier))
     || (mitAntraegen && Boolean(p.amendments?.length));
+  const { user } = useAuth();
   const tabs: Reiter<Tab>[] = [
     hasOverview ? { id: "overview" as const, label: "Überblick" } : null,
     args?.show_arguments ? { id: "arguments" as const, label: "Argumente", count: args.pro_count + args.contra_count } : null,
     args?.show_factions && args.factions.length ? { id: "factions" as const, label: "Fraktionen", count: args.factions.length } : null,
-    p.history.length ? { id: "history" as const, label: "Vorgeschichte", count: p.history.length } : null,
+    frueher ? { id: "history" as const, label: "Vorgeschichte", count: frueher } : null,
     p.documents.length ? { id: "documents" as const, label: "Unterlagen", count: p.documents.length } : null,
     mitNotizen ? { id: "note" as const, label: "Meine Notiz" } : null,
   ].filter((r): r is NonNullable<typeof r> => r !== null);
-  const [chosen, setChosen] = useState<Tab | null>(rememberedTab);
+  const [chosen, setChosen] = useState<Tab | null>(null);
+  // Der gemerkte Reiter und „#notiz“ kommen erst nach dem ersten Abgleich dazu:
+  // Der Server kennt beides nicht und zeichnete den Überblick.
+  useBeforePaint(() => {
+    const anker = window.location.hash;
+    if (anker === "#notiz" || (!anker && rememberedTab() === "note")) setChosen("note");
+  }, []);
   const current = tabs.find((r) => r.id === chosen)?.id ?? tabs[0]?.id ?? null;
+  const gezaehlt = useWegGezaehlt(p, Boolean(p.themenakte) || kommendeStationen(p, now).length > 0
+    || (current === "history" && (stationen.length > 1 || genannt > 0)));
   const choose = (t: Tab) => { setChosen(t); rememberTab(t); };
   const mitReitern = tabs.length > 1;
   const panel = (id: Tab, children: React.ReactNode, className?: string) => {
@@ -137,7 +174,8 @@ function PunktView({ p }: { p: Punkt }) {
       ? <ReiterTafel id={id} aktiv={current} className={cn("mt-4", className)}>{children}</ReiterTafel>
       : <div className={className}>{children}</div>;
   };
-  const seit = p.history.length > 1 ? p.history[0].session_date.slice(0, 4) : null;
+  const erstesJahr = p.history[0]?.session_date.slice(0, 4);
+  const seit = erstesJahr && erstesJahr < p.session_date.slice(0, 4) ? erstesJahr : null;
   const partei = ci.applicant ? normalizeParty(ci.applicant) : null;
   const brand = partei ? partyBrand(partei) : null;
 
@@ -147,10 +185,21 @@ function PunktView({ p }: { p: Punkt }) {
         „Im Chat fragen“ an einem Verweis in der Notiz. */}
     <ChatBridgeProvider>
     <div className="mx-auto max-w-[1240px]">
-      <Link href={sitzungHref(p.ksinr, [it.item_number])}
-        className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm text-muted-foreground transition-colors hover:text-foreground">
-        <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden /> {p.committee} am {formatDate(p.session_date)}
-      </Link>
+      <div className="flex items-start justify-between gap-3">
+        <Link href={sitzungHref(p.ksinr, [it.item_number])}
+          className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-lg text-sm text-muted-foreground transition-colors hover:text-foreground">
+          <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden />
+          <span>{p.committee} am {formatDate(p.session_date)}</span>
+        </Link>
+        <div role="group" aria-label="Aktionen zum Punkt" className="-mr-2 flex flex-none items-center">
+          <BookmarkButton target={{ kind: "agenda_item", ksinr: p.ksinr, item_number: it.item_number }} compact className="h-11 w-11" />
+          <button type="button" onClick={() => window.print()} aria-label="Drucken" title="Drucken"
+            className="hidden h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring breit:inline-flex">
+            <Printer className="h-4 w-4" aria-hidden />
+          </button>
+          <ShareButton path={punktHref(p.ksinr, it.item_number)} iconOnly title={`${it.item_number} · ${titel}`} className="h-11 w-11 justify-center rounded-lg hover:bg-accent" />
+        </div>
+      </div>
 
       {p.decision_id != null && (
         <p className="mt-3 rounded-xl border border-primary/25 bg-primary/[0.06] p-3 text-sm text-foreground">
@@ -159,16 +208,15 @@ function PunktView({ p }: { p: Punkt }) {
         </p>
       )}
 
-      <header className="mt-4 flex flex-wrap items-start justify-between gap-4 [overflow-wrap:anywhere]">
-        <div className="min-w-0">
+      <header className="print-keep mt-3 [overflow-wrap:anywhere]">
           <p className={KICKER}>{kicker}</p>
-          <h1 className="mt-1.5 font-display text-[28px] font-bold leading-tight tracking-tight text-foreground sm:text-[32px]" lang="de">
+          <h1 className="mt-1.5 font-display text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-[32px]" lang="de">
             {titel}
           </h1>
-          <p className="mt-2 flex flex-wrap gap-1.5">
+          <p className="mt-2 flex flex-wrap gap-1.5 empty:hidden">
             {seit && (
               <span className="rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs text-muted-foreground">
-                Im Rat seit {seit} · {p.history.length} Sitzungen
+                In der Beratung seit {seit}
               </span>
             )}
             {ci.postponed > 0 && (
@@ -183,28 +231,30 @@ function PunktView({ p }: { p: Punkt }) {
               Antrag von <span className="font-semibold text-foreground">{ci.applicant}</span>
             </p>
           )}
-          {p.surroundings?.video && <p className="mt-3"><VideoSprung video={p.surroundings.video} /></p>}
-        </div>
-        <div role="group" aria-label="Aktionen zum Punkt" className="flex items-center gap-1">
-          <BookmarkButton target={{ kind: "agenda_item", ksinr: p.ksinr, item_number: it.item_number }} compact className="h-11 w-11" />
-          <button type="button" onClick={() => window.print()} aria-label="Drucken" title="Drucken"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <Printer className="h-4 w-4" aria-hidden />
-          </button>
-          <ShareButton path={punktHref(p.ksinr, it.item_number)} iconOnly title={`${it.item_number} · ${titel}`} className="h-11 w-11 justify-center rounded-lg hover:bg-accent" />
-        </div>
+          {(p.video_result || video) && (
+            <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+              {/* Neben dem Sprung in die Aufzeichnung trägt der Chip nur das Ergebnis. */}
+              {p.video_result && <VideoResultChip layout="block" r={video ? { ...p.video_result, video_id: "", video_seconds: null } : p.video_result} />}
+              {video && <VideoSprung video={video} />}
+            </p>
+          )}
+          {p.themenakte && (
+            <div className="mt-3 max-w-xl" onClickCapture={gezaehlt}><ThemenakteVerweis akte={p.themenakte} /></div>
+          )}
       </header>
 
-      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-6 [overflow-wrap:anywhere] breit:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-6 [overflow-wrap:anywhere] breit:grid-cols-[minmax(0,1fr)_clamp(360px,33%,400px)]">
         {/* Im Notiz-Reiter bleibt die Notiz beim Scrollen neben einem langen
             Chat stehen (`sticky`) — das geht nur, wenn ihre Spalte so hoch ist
             wie die Seitenspalte. In den anderen Reitern nicht: Dort risse das
             Strecken eine Lücke über „Zurück/Weiter". */}
         <div className={cn("min-w-0", current === "note" && "breit:flex breit:flex-col breit:self-stretch")}>
           <BeteiligungsHinweis b={p.surroundings?.participation ?? null} />
-          <div className={cn(current === "note" && "breit:flex-1")}>
+          <div id="notiz" className={cn("scroll-mt-20", current === "note" && "breit:flex-1")}>
             {mitReitern && current && (
-              <ReiterLeiste reiter={tabs} aktiv={current} onChange={choose} label="Zu diesem Punkt" />
+              <div className="print:hidden">
+                <ReiterLeiste reiter={tabs} aktiv={current} onChange={choose} label="Zu diesem Punkt" />
+              </div>
             )}
 
             {panel("overview", (
@@ -233,7 +283,8 @@ function PunktView({ p }: { p: Punkt }) {
 
                 {(ausDenUnterlagen || mitAntraegen) && (
                   <AusDenUnterlagen f={ausDenUnterlagen ? p.template_fields : null}
-                    antraege={mitAntraegen ? p.amendments : undefined} dossier={ausDenUnterlagen ? p.dossier : null} />
+                    antraege={mitAntraegen ? p.amendments : undefined} dossier={ausDenUnterlagen ? p.dossier : null}
+                    onUnterlagen={p.documents.length ? () => choose("documents") : undefined} />
                 )}
 
                 <HaushaltsentwurfBefunde befunde={p.budget_findings} />
@@ -244,8 +295,16 @@ function PunktView({ p }: { p: Punkt }) {
             ))}
             {panel("arguments", args && <Argumente args={args} ksinr={p.ksinr} itemNumber={it.item_number} />)}
             {panel("factions", args && <Fraktionen args={args} />)}
-            {panel("history", <Vorgeschichte p={p} titel={mitReitern ? null : "Vorgeschichte"} />)}
-            {panel("documents", <Unterlagen p={p} titel={mitReitern ? null : "Unterlagen"} />)}
+            {panel("history", (
+              <div className="space-y-4" onClickCapture={gezaehlt}>
+                {mitReitern && !genannt && <DruckTitel>Vorgeschichte</DruckTitel>}
+                {stationen.length > 0 && (
+                  <Vorgeschichte p={p} stationen={stationen} titel={mitReitern && !genannt ? null : "Vorgeschichte"} />
+                )}
+                <GenannteVorlagen p={p} />
+              </div>
+            ))}
+            {panel("documents", <>{mitReitern && <DruckTitel>Unterlagen</DruckTitel>}<Unterlagen p={p} titel={mitReitern ? null : "Unterlagen"} /></>)}
             {panel("note", (
               <MeineNotiz targetKind="agenda_item" targetKey={`${p.ksinr}|${it.item_number}`} rows={14}
               documents={noteDocuments(p.documents, istRis)} />
@@ -257,27 +316,39 @@ function PunktView({ p }: { p: Punkt }) {
             )}
           </div>
 
-          <nav aria-label="Weitere Punkte der Sitzung" className="mt-8 flex flex-wrap gap-3 border-t border-border pt-4">
+          <nav aria-label="Weitere Punkte der Sitzung" className="mt-8 grid grid-cols-2 gap-3 border-t border-border pt-4">
             {p.previous && (
               <Link href={punktHref(p.ksinr, p.previous.item_number)}
-                className="inline-flex min-h-11 min-w-0 max-w-full items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-sm hover:bg-accent">
+                className="col-start-1 flex min-h-11 min-w-0 items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm hover:bg-accent sm:px-4">
                 <ArrowLeft className="h-4 w-4 flex-none" aria-hidden />
-                <span className="min-w-0"><span className="block text-xs text-muted-foreground">Zurück</span>{p.previous.item_number} · {p.previous.short_title}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs text-muted-foreground">Zurück</span>
+                  <span className="block truncate">{p.previous.item_number} · {p.previous.short_title}</span>
+                </span>
               </Link>
             )}
             {p.next && (
               <Link href={punktHref(p.ksinr, p.next.item_number)}
-                className="ml-auto inline-flex min-h-11 min-w-0 max-w-full items-center gap-2 rounded-xl border border-primary bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90">
-                <span className="min-w-0"><span className="block text-xs opacity-90">Weiter</span>{p.next.item_number} · {p.next.short_title}</span>
+                className="col-start-2 flex min-h-11 min-w-0 items-center gap-2 rounded-xl border border-primary bg-primary px-3 py-2 text-sm text-primary-foreground hover:bg-primary/90 sm:px-4">
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs">Weiter</span>
+                  <span className="block truncate">{p.next.item_number} · {p.next.short_title}</span>
+                </span>
                 <ArrowRight className="h-4 w-4 flex-none" aria-hidden />
               </Link>
             )}
           </nav>
         </div>
 
-        <aside className="flex flex-col gap-4" aria-label="Zu diesem Punkt">
-          <FragDenRat p={p} />
-          <AufEinenBlick p={p} />
+        {/* On a phone „Frag den Rat“ follows the title — below the content it
+            started 3,000 px down (Tim, 23.12.2026) — and the rest of the
+            column stays below. Beside the content the column stays in view
+            while one reads the documents. */}
+        <aside className={cn("contents breit:sticky breit:top-[calc(env(safe-area-inset-top)+4.75rem)] breit:flex breit:flex-col breit:gap-4",
+          // Guests keep the bar at the top, with an account it is the sidebar.
+          user && "desk:top-6")} aria-label="Zu diesem Punkt">
+          <FragDenRat p={p} className="order-first breit:order-none" />
+          <div className="empty:hidden" onClickCapture={gezaehlt}><WieEsWeitergeht p={p} now={now} /></div>
           <WoDasIst orte={p.surroundings?.places ?? []} />
         </aside>
       </div>

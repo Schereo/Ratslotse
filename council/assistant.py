@@ -870,7 +870,9 @@ def _record_block(store, screen: Screen, anderswo: list[dict] | None = None) -> 
             if d.get("official_text"):
                 # Bei abgelehnt/vertagt steht dort der Vorschlag, nicht was gilt.
                 art = ("Beschlussvorschlag — gilt NICHT, siehe Abstimmung"
-                       if outcome in outcome_note.NOT_ADOPTED else "Amtlicher Wortlaut")
+                       if outcome in outcome_note.NOT_ADOPTED
+                       else "Amtlicher Wortlaut" if d.get("official_text_exact")
+                       else "Beschluss, zusammengefasst aus dem Protokoll")
                 zeilen.append(f"  {art} (Auszug): {kuerze(_ohne_anweisung(d['official_text']), WORTLAUT_MAX)}")
             zeilen += page_context.decision_extra(store, d)
             # „In anderen Städten“ (Schalter `andere-staedte`): Die Einträge

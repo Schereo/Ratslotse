@@ -1,8 +1,30 @@
 "use client";
 
+import type { ComponentType } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { TABLEISTE_HOEHE } from "@/components/nav";
 import { CardListSkeleton, Skeleton } from "@/components/ui";
+import { pfad } from "@/lib/utils";
+
+function Content() {
+  return (
+    <>
+      <Skeleton className="h-7 w-52" />
+      <Skeleton className="mt-2 h-3.5 w-72" />
+      <div className="mt-6"><CardListSkeleton rows={3} /></div>
+    </>
+  );
+}
+
+/** Pages that show their own shape from the first moment on. Each in a file of
+ *  its own: this shell is part of every page. */
+const SHAPES: Record<string, ComponentType> = {
+  "/council": dynamic(() => import("@/components/council-placeholder").then((m) => m.CouncilPlaceholder), { loading: Content }),
+  "/council/ideen": dynamic(() => import("@/components/ideen/skeleton").then((m) => m.IdeasSkeleton), { loading: Content }),
+  "/wahlen": dynamic(() => import("@/components/wahlen/frame").then((m) => m.ElectionsSkeleton), { loading: Content }),
+};
 
 /** Die App-Hülle, solange die Anmeldung geprüft wird (Design 29a, P3).
  *
@@ -12,6 +34,7 @@ import { CardListSkeleton, Skeleton } from "@/components/ui";
  *  springt, wenn der Inhalt eintrifft, und die Marke im ersten Moment da ist.
  */
 export function ShellSkeleton() {
+  const Shape = SHAPES[pfad(usePathname())] ?? Content;
   return (
     <div className="flex min-h-screen flex-col desk:flex-row" aria-busy="true" aria-live="polite">
       <span className="sr-only">Ratslotse wird geladen …</span>
@@ -47,11 +70,7 @@ export function ShellSkeleton() {
             Lesetext deckeln sich weiterhin selbst — hier wächst nur der
             Rahmen, den z. B. die Fragen-Seite für ihre Spalten nutzt. */}
         <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8 weit:max-w-[1600px]">
-          <Skeleton className="h-7 w-52" />
-          <Skeleton className="mt-2 h-3.5 w-72" />
-          <div className="mt-6">
-            <CardListSkeleton rows={3} />
-          </div>
+          <Shape />
         </div>
       </main>
 

@@ -55,10 +55,14 @@ def send_email(
     reply_to: str | None = None,
     api_key: str | None = None,
     sender: str | None = None,
+    headers: dict[str, str] | None = None,
 ) -> str | None:
     """Send a single transactional email. Returns the Resend message id, or
     ``None`` if email is not configured or every recipient is a disposable
     address (those are dropped silently, see ``kern/disposable_email.py``).
+
+    ``headers`` are extra headers of the mail itself — the way out for mail
+    programs (``List-Unsubscribe``, see ``kern/unsubscribe.py``).
 
     ``api_key`` / ``sender`` override the ``RESEND_API_KEY`` / ``EMAIL_FROM``
     env vars — the cron jobs rely on the env (via ``load_dotenv``) and omit
@@ -99,6 +103,8 @@ def send_email(
     reply_to = reply_to or _antwort_an()
     if reply_to:
         payload["reply_to"] = reply_to
+    if headers:
+        payload["headers"] = headers
 
     resp = requests.post(
         RESEND_API,

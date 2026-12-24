@@ -16,7 +16,7 @@ from types import SimpleNamespace
 import requests
 from bs4 import BeautifulSoup
 
-from council import anlagentext, ris
+from council import anlagentext, decision_text, ris
 from kern import llm
 
 BASE = ris.BASE  # die Adresse steht in council/ris.py
@@ -42,6 +42,13 @@ _NICHTOEFFENTLICH = re.compile(r"nicht[-\s]?öffentlich")
 #: is the protocol itself.
 _ANNEX = re.compile(r"anlage")
 _WITH_ANNEX = re.compile(r"(mit|inkl\.?|inklusive|einschl\.?|einschließlich|samt|nebst|und)\s+anlage")
+#: The word itself, with the typos the city makes: "Protkoll öffentlicher Teil"
+#: (Rat 27.04.2015), "Protokol 05/16" (Rat 22.08.2016). Measured on 23.12.2026
+#: on every session without minutes: five published minutes were never read.
+_PROTOCOL_WORD = re.compile(r"proto?ko?ll?|niederschrift")
+#: "zu TOP 3 Protokoll 15/15 vom 21.12.15" is the minutes of ANOTHER session,
+#: put up for approval under item 3.
+_ITEM_FILE = re.compile(r"^\s*zu\s+top\b")
 
 
 def is_public_protocol_label(label: str) -> bool:
@@ -66,7 +73,7 @@ def is_public_protocol_label(label: str) -> bool:
     Zusatz ist eine Beschriftung, keine Zugangskontrolle.
     """
     l = label.lower()
-    if not re.search(r"protokoll|niederschrift", l):
+    if not _PROTOCOL_WORD.search(l) or _ITEM_FILE.match(l):
         return False
     if _NICHTOEFFENTLICH.search(l):
         return False
@@ -257,14 +264,30 @@ _TOP_LINE_RE = re.compile(r"^[ \t]*(?:TOP\s+)?(?:Ö\s?|N\s?)?\d{1,2}(?:\.\d{1,2}
                           re.MULTILINE)
 
 
+# The heading Oldenburg's minutes really print above every item: "zu 14.3", the
+# title on the same or the next line. Lower case only: "Zu 3: Der Antrag …" is
+# an answer inside an item, and "zu 50 Prozent" is running text. The pattern
+# above misses this form and matches any line that starts with a number —
+# measured on 22.12.2026, all 197 cuts in the 176 long minutes lay inside an
+# item ("1. Stellvertreter für …"). The half without a heading lost its
+# number, or the item was not stored at all (Rat 30.06.2025, item 14.3,
+# Universitätsmedizin).
+_ITEM_HEADING_RE = re.compile(
+    r"^[ \t]*zu[ \t]+(?:TOP[ \t]+)?(?:Ö[ \t]*)?\d{1,2}(?:\.\d{1,2}){0,3}[ \t]*"
+    r"(?:$|(?!Prozent|Euro|Uhr|Jahr|Tage|Meter|Stunde|Person|Mi[ol])(?=[A-ZÄÖÜ„\"(]))",
+    re.MULTILINE)
+
+
 def _split_protocol(text: str, max_chars: int | None = None) -> list[str]:
-    """Langen Protokolltext in extrahierbare Teile zerlegen, geschnitten an
-    TOP-Kopfzeilen (Notnagel: harter Schnitt). Ersetzt die frühere stille
+    """Langen Protokolltext in extrahierbare Teile zerlegen, geschnitten vor
+    der Überschrift eines Punkts (``_ITEM_HEADING_RE``). Ohne eine solche im
+    Fenster an einer TOP-Zeile, als Notnagel hart. Ersetzt die frühere stille
     Kappung bei MAX_INPUT_CHARS, die alle späteren TOPs verschluckte —
     Rats-Niederschriften überschreiten die Grenze regelmäßig."""
     max_chars = max_chars or MAX_INPUT_CHARS
     if len(text) <= max_chars:
         return [text]
+    headings = [m.start() for m in _ITEM_HEADING_RE.finditer(text)]
     breaks = [m.start() for m in _TOP_LINE_RE.finditer(text)]
     parts, start = [], 0
     while start < len(text):
@@ -272,9 +295,11 @@ def _split_protocol(text: str, max_chars: int | None = None) -> list[str]:
         if end >= len(text):
             parts.append(text[start:])
             break
-        # Letzte TOP-Kopfzeile im Fenster — aber nicht im ersten Drittel, sonst
-        # entstehen Mini-Teile, wenn direkt nach dem Start ein TOP beginnt.
-        cut = max((b for b in breaks if start + max_chars // 3 <= b <= end), default=end)
+        # Letzte Überschrift im Fenster. Eine im ersten Drittel macht einen
+        # kleinen Teil, zerschneidet aber keinen Punkt; eine TOP-Zeile zählt
+        # dort nicht, sonst entstehen Mini-Teile ohne Gewinn.
+        cut = max((h for h in headings if start < h <= end), default=0) or max(
+            (b for b in breaks if start + max_chars // 3 <= b <= end), default=end)
         parts.append(text[start:cut])
         start = cut
     return parts
@@ -484,7 +509,7 @@ def extract_protocol(text: str, model: str = MODEL):
         logger.warning(
             "Protokoll: %d Beschlüsse ohne Beleg im Text verworfen (z. B. „%s“) — "
             "vom Modell erfunden?", len(verworfen), (verworfen[0].get("title") or "")[:80])
-    data["decisions"] = drop_repeated_items(behalten, text)
+    data["decisions"] = decision_text.exact(drop_repeated_items(behalten, text), text)
     data["unsupported_dropped"] = [
         {"item_number": d.get("item_number"), "title": d.get("title")} for d in verworfen]
     return data, SimpleNamespace(prompt_tokens=tok_in, completion_tokens=tok_out)

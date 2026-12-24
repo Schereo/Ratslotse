@@ -160,7 +160,7 @@ export function Vollzug({ daten, year, onYear, beleg }: {
             Wie sich die Erwartung im Jahr bewegte · {ergebnisWort(budget)}
           </p>
           <div className="mt-2">
-            <Hantel zeilen={verlaufHantel} unit="Mio. €" massstab="amount" sortierung="alpha"
+            <Hantel zeilen={verlaufHantel} unit="Mio. €" massstab="amount" sortierung="given"
               wovon="die Erwartung" istLabel="erwartet" istKurz="erwartet"
               keineWertung={
                 <>Die Farbe bewertet nicht. Eine Erwartung, die im Jahr besser wird, kann
@@ -234,6 +234,7 @@ export function VollzugKarte({ daten, beleg }: {
         {Math.abs(abw) >= 50_000 && (
           <> — <span className="tabular-nums text-signal-ink">{deMio(Math.abs(abw) / 1e6)}&nbsp;Mio.&nbsp;€ {abw > 0 ? "mehr" : "weniger"}</span></>
         )}.
+        {budget === "result" && <> Es zählt auch außerordentliche Erträge und Aufwendungen mit.</>}
       </p>
       <a href="/haushalt/plan-ist#vollzug"
         className="mt-1.5 inline-block text-[12px] font-semibold text-primary hover:underline">

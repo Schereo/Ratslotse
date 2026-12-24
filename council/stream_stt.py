@@ -28,8 +28,9 @@ Was anders ist:
 
 - **Wortliste.** Gladia nimmt ein eigenes Vokabular an (phonetischer
   Abgleich). Hinein gehen die Nachnamen aus der Anwesenheitsliste der
-  vorigen Ratssitzung und die Fraktionsnamen — genau die Wörter, die die
-  Erkennung sonst verschreibt („Bark" statt Baak, „BSC" statt BSW).
+  vorigen Ratssitzung — genau die Wörter, die die Erkennung sonst
+  verschreibt („Bark" statt Baak, „Hohwart" statt Howad). Mehr nicht: Jeder
+  Eintrag zieht auch ähnlich Klingendes an sich (``VOCABULARY_INTENSITY``).
 - **Sitzungsgrenze.** Eine Gladia-Sitzung darf höchstens drei Stunden
   dauern, eine Ratssitzung dauert bis zu fünf. Nach ``SESSION_MAX_SECONDS``
   wird neu verbunden; die Zeitmarken der neuen Sitzung bekommen den
@@ -79,10 +80,26 @@ SESSION_MAX_SECONDS = int(2.5 * 3600)
 SAMPLE_RATE = 16_000
 FRAME_SECONDS = 0.1
 FRAME_BYTES = int(SAMPLE_RATE * 2 * FRAME_SECONDS)  # 16 bit mono
-#: Fraktionen und Gruppen im Rat — die Erkennung hört sonst „BSC".
-PARTY_TERMS = ["SPD", "CDU", "FDP", "AfD", "BSW", "Volt", "Grünen", "Bündnis 90",
-               "Für Oldenburg", "Die Linke", "Fraktion", "Tagesordnungspunkt",
-               "Beschlussvorschlag", "Dringlichkeitsantrag", "Veränderungssperre"]
+#: Parteien, die die Erkennung ohne Hilfe verhört („BSC" statt BSW). Alle
+#: anderen versteht sie von selbst. Gewöhnliche Wörter und Wendungen gehören
+#: NICHT hierher: Bis 12/2026 standen hier auch „Für Oldenburg",
+#: „Tagesordnungspunkt" und „Fraktion" — die Erkennung setzte sie dann überall
+#: ein, wo etwas Ähnliches fiel („der VfB Für Oldenburg", „die
+#: Tagesordnungspunkt festgestellt").
+PARTY_TERMS = ["BSW"]
+#: Nachnamen, die nicht in die Liste gehören, weil sie dort mehr verfälschen
+#: als richten. Erste Zeile: gewöhnliche Wörter — die Erkennung kennt sie
+#: ohnehin, und in der Liste verdrängen sie Ähnliches (aus „400.000 Euro"
+#: wurde „400.000 Rohr"). Zweite Zeile: klingen wie Alltagssprache. In drei
+#: Sitzungen stand „Denckmann" 54-mal für „wenn man" und 9-mal für die Person,
+#: „Woltmann" 11- zu 11-mal. ``live_floor`` erkennt auch „Denkmann".
+MAGNET_NAMES = frozenset({
+    "Brauer", "Figura", "Menge", "Paul", "Rohr", "Schacht", "Schilling", "Unruh", "Wolf",
+    "Berends", "Denckmann", "Düman", "Onnen", "Woltmann"})
+#: Wie stark die Liste zieht (0–1). Mit 0,5 wurden „wilde Abfalllagerungen"
+#: zu „Wilkens Abfalllagerungen"; mit 0,3 nicht mehr, und die Namen bleiben
+#: richtig. Gemessen 22.12.2026 an 15 min Originalton aus drei Sitzungen.
+VOCABULARY_INTENSITY = 0.3
 
 
 class StreamUnavailable(RuntimeError):
@@ -94,12 +111,13 @@ def configured() -> bool:
 
 
 def vocabulary(people: list[dict]) -> list[str]:
-    """Nachnamen des Verzeichnisses plus Fraktionen — ohne Dubletten,
-    Reihenfolge stabil (Tests und Logs sollen lesbar bleiben)."""
+    """Nachnamen des Verzeichnisses plus schwierige Parteinamen — ohne
+    Dubletten und ``MAGNET_NAMES``, Reihenfolge stabil (Tests und Logs sollen
+    lesbar bleiben)."""
     seen: dict[str, None] = {}
     for p in people or []:
         name = (p.get("name") or "").strip()
-        if name:
+        if name and name.split()[-1] not in MAGNET_NAMES:
             seen.setdefault(name.split()[-1], None)
     for term in PARTY_TERMS:
         seen.setdefault(term, None)
@@ -116,7 +134,7 @@ def session_config(vocab: list[str]) -> dict:
         "endpointing": 0.3, "maximum_duration_without_endpointing": 15,
         "realtime_processing": {
             "custom_vocabulary": bool(vocab),
-            "custom_vocabulary_config": {"vocabulary": vocab, "default_intensity": 0.5},
+            "custom_vocabulary_config": {"vocabulary": vocab, "default_intensity": VOCABULARY_INTENSITY},
         },
         "messages_config": {
             "receive_partial_transcripts": False, "receive_final_transcripts": True,

@@ -63,6 +63,22 @@ OEFFENTLICH = {
     # und gegen Fremdaufrufe geschützt.
     ("post", "/api/auth/magic/preview"),
     ("post", "/api/auth/magic"),
+    # Verfolgen nur mit E-Mail-Adresse (Schalter `folgen-per-mail`): Der Zweck
+    # IST, ohne Konto zu folgen. Die Anfrage schickt höchstens eine Mail an die
+    # genannte Adresse und antwortet immer gleich; erst der Klick auf den
+    # signierten Link darin legt etwas an.
+    ("post", "/api/follow"),
+    ("post", "/api/follow/preview"),
+    ("post", "/api/follow/confirm"),
+    # Mails abbestellen ohne Anmeldung (kern/unsubscribe.py): Wer sein Passwort
+    # nicht mehr weiß, muss trotzdem abbestellen können. Das signierte Token
+    # aus der Mail schaltet nur aus und verrät nur, um welche Mail es geht.
+    # Den Ein-Klick-Weg ruft der Postfach-Anbieter auf (RFC 8058); das GET auf
+    # dieselbe Adresse leitet nur auf die Seite weiter und ändert nichts.
+    ("post", "/api/mail/unsubscribe/preview"),
+    ("post", "/api/mail/unsubscribe"),
+    ("post", "/api/mail/unsubscribe/one-click"),
+    ("get", "/api/mail/unsubscribe/one-click"),
     ("post", "/api/auth/logout"),
     ("post", "/api/auth/apple"),
     # Mit Passkey registrieren und anmelden (app/passkeys.py): Der Zweck IST
@@ -114,8 +130,31 @@ OEFFENTLICH = {
     # the same guest accessibility as entity pages (public council records,
     # gated behind flag `themenseiten`, 404 when off or unmaterialized).
     ("get", "/api/council/themenakte/{key}"),
+    # The pictures of that page: a handful of pages of public Ratsinfo
+    # attachments, named by curation (`themenakten.images`) — no client ever
+    # names a document, so this is no open PDF renderer.
+    ("get", "/api/council/themenakte/{key}/bild/{nr}"),
+    # The wording of the minutes for "Stimmen aus dem Rat": passages from the
+    # public part of the minutes (the PDF is public in the Ratsinfo), and only
+    # for the one debate named by curation (`themenakten.debate`) — no client
+    # names a session or an agenda point.
+    ("get", "/api/council/themenakte/{key}/debatte"),
+    # What the page was written from ("Grundlage dieser Seite"): summaries of
+    # the debates and attachments of the dossier, from the register in the
+    # repo (`council/themenakten_sichtung/`). Only attachments of templates
+    # that stand publicly on the page and debates with public minutes; a
+    # resident who asked a question is not named.
+    ("get", "/api/council/themenakte/{key}/grundlage"),
+    # What every party and group said on the topic, across all debates of
+    # the same register: generated one-sentence summaries of public minutes.
+    ("get", "/api/council/themenakte/{key}/stimmen"),
     ("get", "/api/council/person/{slug}"),
     ("get", "/api/council/person/{slug}/speeches"),
+    # What a person sent in to be shown on their public page.
+    ("get", "/api/council/person/{slug}/statement"),
+    # Their e-mail and phone, if they want to be reached: only on a click,
+    # ten per hour and connection.
+    ("post", "/api/council/person/{slug}/contact"),
     ("get", "/api/council/people-directory"),
     # Der gewählte Rat: das bekannt gemachte Wahlergebnis mit Angaben aus der
     # amtlichen Bekanntmachung der Wahlvorschläge — die Personen-Seite braucht
@@ -233,6 +272,8 @@ OEFFENTLICH = {
     # and agents. Nothing personal; the search is rate-limited per address.
     ("get", "/api/council/archive"),
     ("get", "/api/council/archive/sessions"),
+    # One committee: members with a council mandate, decisions, next session.
+    ("get", "/api/council/committee"),
     ("get", "/api/council/public-search"),
     # The directory of people in a public function (page /council/person
     # without a slug): council members and the administration with an

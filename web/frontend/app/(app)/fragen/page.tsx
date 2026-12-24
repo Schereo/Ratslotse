@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { VORSCHAUBILD } from "@/lib/share-metadata";
 import View from "./view";
 
 /** Die KI-Frage als eigene Seite (Tims Go 12.08.): Suchen und Fragen sind
@@ -10,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const text =
     "Stell dem Oldenburger Stadtrat eine Frage in deinen eigenen Worten — "
     + "Ratslotse antwortet mit Beschlüssen, Wortbeiträgen und Quellenangabe.";
-  return { title: title, description: text, openGraph: { title: title, description: text } };
+  return { title: title, description: text, openGraph: { title: title, description: text, images: [VORSCHAUBILD] } };
 }
 
 export default function Page() {

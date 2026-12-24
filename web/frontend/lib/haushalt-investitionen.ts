@@ -42,6 +42,13 @@ export type InvestitionenDaten = {
   provenance: Record<string, Herkunft>;
 };
 
+/** The year /haushalt/investitionen opens with: the latest the finance
+ *  budget has. The server seeds the investment programme for exactly this
+ *  year (lib/haushalt-ssr.ts). */
+export function startJahr(data: { years: number[] } | null): number | null {
+  return data?.years.length ? Math.max(...data.years) : null;
+}
+
 export function herkunftVon(
   daten: InvestitionenDaten | null,
   id: number | null | undefined,

@@ -11,8 +11,9 @@
  * - Zitierte Quellen sind einzeilige Pills (Titel + Jahr); Gremium & Datum
  *   stehen im Ausklapper und im Beschluss-Detail.
  * - Desktop: Chat-Spalte + 320-px-Belege-Spalte rechts (Quellen, Presse,
- *   Aktionen des jüngsten Turns); ältere Turns zeigen inline die Kompaktzeile
- *   „Quellen (N) · Presse (M)", aufklappbar.
+ *   Aktionen des jüngsten Turns).
+ * - Unter der Antwort: Eckdaten und EIN Baustein; alles Weitere hält die Zeile
+ *   „Mehr dazu" (`answer-blocks.tsx`), bei älteren Turns auch die Belege.
  */
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -22,7 +23,7 @@ import Link from "next/link";
 import { Sparkles, ArrowUp, Loader2, ChevronDown, ChevronRight, ChevronUp, ArrowRight, Plus,
   Square, CircleSlash, ExternalLink, FlaskConical, History, Pencil, RotateCcw, ChevronLeft,
   MessageSquarePlus, MoreHorizontal, Share2, Trash2, Volume2, X,
-  BookOpen, Check, MapPin, SearchX, Bell, Landmark } from "lucide-react";
+  BookOpen, Check, MapPin, SearchX, Bell } from "lucide-react";
 import dynamic from "next/dynamic";
 import { Mascot } from "@/components/mascot";
 import { openLotti } from "@/components/assistentin";
@@ -30,7 +31,10 @@ import { FeedbackDaumen } from "@/components/feedback-daumen";
 import type { QaOrtPin } from "@/components/qa-orte-karte";
 
 // 5a/I-10: Leaflet kennt kein SSR — die Mini-Karte kommt nur im Browser.
-const QaOrteKarte = dynamic(() => import("@/components/qa-orte-karte"), { ssr: false });
+// Der Platzhalter hat ihre Höhe: Sie klappt in „Mehr dazu“ auf, und
+// das Bild scrollt dabei auf ihre Unterkante.
+const QaOrteKarte = dynamic(() => import("@/components/qa-orte-karte"),
+  { ssr: false, loading: () => <div className="h-44" aria-hidden /> });
 import { limitArt } from "@/lib/frage-limit";
 import { tabellenAlsSaetze } from "@/lib/antwort-tabelle";
 import { QaSource } from "@/lib/types";
@@ -48,9 +52,13 @@ import { ASK_SCHRITTE, suchwegWeiter, type AskSchritt, type SuchwegEintrag } fro
 import { SuchwegKlappe, SuchwegListe } from "@/components/suchweg";
 import { GespraecheEinwilligung } from "@/components/gespraeche-einwilligung";
 import {
-  advanceExampleOffset, exampleWindow, leseHatGespraeche, merkeHatGespraeche, readExampleOffset,
-  readExampleQuestions, storeExampleQuestions,
+  advanceExampleOffset, advanceTopicOffset, exampleWindow, leseHatGespraeche, merkeHatGespraeche,
+  readExampleOffset, readExampleQuestions, readTopicOffset, readTopicQuestions, storeExampleQuestions,
+  storeTopicQuestions, topicWindow, type TopicQuestion,
 } from "@/lib/qa-zuletzt";
+import { kurzDatum, terminWort } from "@/lib/termin";
+import { shortCommittee } from "@/lib/committees";
+import { reportUiEvent } from "@/lib/ui-events";
 import { Button, Input, toast } from "@/components/ui";
 // Die beiden Kanten, an denen der fixierte Composer und die Belege-Spalte
 // hängen, gehören der Navigation — deshalb kommen sie von dort und werden
@@ -58,12 +66,15 @@ import { Button, Input, toast } from "@/components/ui";
 import { KOPFLEISTE_HOEHE, TABLEISTE_HOEHE } from "@/components/nav";
 import { decisionHref, themaHref } from "@/lib/routes";
 import { PrintButton } from "@/components/print-button";
-import { AkteZeitleiste, type AkteZeitleisteDaten } from "@/components/akte-zeitleiste";
+import { QuellenBlock } from "@/components/quellen-block";
+import { AkteZeitleiste, STATIONEN_KURZ, type AkteZeitleisteDaten } from "@/components/akte-zeitleiste";
+import { AnswerBlocks, counted, splitBlocks, StationsHint, UNFOLD_MS, type AnswerBlock, type AnswerBlockKey } from "@/components/answer-blocks";
 import { KeyFactsCard, type KeyFacts } from "@/components/key-facts";
 import { ResearchOffer, type ResearchOfferData } from "@/components/research-offer";
 import { pfad, cn } from "@/lib/utils";
 import { reportBadgeEvent } from "@/components/badges";
 import { useLaengerAls } from "@/lib/use-laenger";
+import { StromText } from "@/components/strom-text";
 import {
   berichtAbschnitte, RechercheFehlerKarte, RechercheFortschritt, RechercheGestoppt,
   RechercheHinweisKarte, RechercheLimitKarte, RechercheToggle, Sprungmarken, WieEsWeitergeht,
@@ -72,19 +83,19 @@ import {
 import { nextTiming, type DeepTiming } from "@/lib/recherche-zeit";
 import { folgtDemEnde } from "@/lib/recherche-schritte";
 import { BerichtBausteine } from "@/components/bericht-bausteine";
-import { AlterStand, Baustein, DuenneBeleglage, OUTCOME_LABEL, SteckbriefBaustein } from "@/components/antwort-beilagen";
+import { AlterStand, Baustein, bausteinArt, DuenneBeleglage, OUTCOME_LABEL, SteckbriefBaustein } from "@/components/antwort-beilagen";
 import { abschnitteAusBausteinen, sichtbareBausteine, type BerichtBaustein } from "@/lib/bausteine";
 // Antworttext und Belege-Bausteine teilen sich Gespräch und Teilen-Seite
 // (app/g) — sonst driften die beiden Ansichten auseinander.
 import {
-  AnlagenBlock, AntwortText, BelegeSkelett, DebattenBaustein, GrafikKarte, MehrKnopf, ParteienListe, PresseBlock,
-  QuellenAbschnitt, TagesordnungBlock,
+  AnlagenBlock, AntwortText, BelegeSkelett, DebattenBaustein, GrafikKarte, ParteienListe, PresseBlock,
+  TagesordnungBlock,
   type AnlagenHinweis, type DebattenHinweis, type ParteiMeinung, type PresseHinweis,
   type QaGrafik, type SitzungsInfo,
   RulesOfProcedureBlock, type RulesOfProcedureCard,
 } from "@/components/qa-bausteine";
 import {
-  anlageNummer, anlagenBuchstaben, ANL_RE, belegeSichtbar, CITE_RE, citationIds, fmtDatumKurz,
+  anlageNummer, anlagenBuchstaben, ANL_RE, belegeSichtbar, CITE_RE, citationIds, fmtDatum, fmtDatumKurz,
   zitatNummern,
 } from "@/lib/qa-belege";
 
@@ -121,6 +132,11 @@ const GESPRAECHE_SEITE = 30;
 type Turn = {
   /** Eindeutiger React-Key (monotone Nummer) — nie der Array-Index. */
   key: number;
+  /** Hier gerade gefragt, nicht aus einem Gespräch geladen: Nur dann wird
+   *  der Text aufgedeckt und blendet ein, was dazukommt (lib/glatter-text.ts). */
+  live?: boolean;
+  /** Worauf sich die Frage bezog, damit „Nochmal versuchen“ dasselbe fragt. */
+  bezug?: Bezug | null;
   question: string;
   answer: string;
   qtype: string | null;
@@ -201,6 +217,9 @@ type Turn = {
   suchweg?: SuchwegEintrag[];
   /** Die Eckdaten dazu: Abstimmung, Betrag, Stand, nächster Termin. */
   key_facts?: KeyFacts | null;
+  /** Der Baustein, der offen bleibt — das Backend wählt ihn nach der Frage
+   *  (council/answer_blocks.py); den Rest hält „Mehr dazu“. */
+  lead_block?: string | null;
   /** Je Tabelle der Antwort ihre Lesehilfen (report_table.analyse_answer). */
   table_analysis?: unknown[] | null;
   /** Ein langer Vorgang — die Gründliche Recherche anbieten (Backend entscheidet). */
@@ -502,6 +521,29 @@ function ThemenBruecke({ frage }: { frage: string }) {
   );
 }
 
+/** Mini-Karte der zitierten Orte mit dem Weg zur Stadtkarte. */
+function OrteKarte({ pins, onPin }: { pins: QaOrtPin[]; onPin: (id: number) => void }) {
+  return (
+    <div data-block-frame className="overflow-hidden rounded-xl border border-border print:hidden">
+      <QaOrteKarte pins={pins} onPin={onPin} />
+      <div className="flex items-center justify-between gap-2 border-t border-border bg-muted/30 px-3 py-1.5">
+        <p className="text-[11px] text-muted-foreground">
+          {pins.length === 1 ? "1 Ort" : `${pins.length} Orte`} aus den zitierten Beschlüssen
+        </p>
+        {/* V-05: Nicht mehr nur „irgendwohin zur Karte" — der Link nimmt
+            GENAU die gezeigten Orte mit, die Stadtkarte (Ebene
+            „Themen-Orte") filtert danach und sagt es mit einem
+            abwählbaren Chip. */}
+        <Link
+          href={`/karte?orte=${encodeURIComponent(pins.map((p) => p.name).filter(Boolean).join(","))}`}
+          className="shrink-0 text-[11px] font-medium text-primary hover:underline">
+          Auf der Stadtkarte öffnen →
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 /** 5a/I-02: „stützt sich auf N Beschlüsse von X bis Y" — Zeitraum-Ehrlichkeit
  *  in der Meta-Zeile; leer, wenn nichts zitiert wurde. */
 function stuetztAuf(zitierte: QaSource[]): string {
@@ -514,8 +556,6 @@ function stuetztAuf(zitierte: QaSource[]): string {
   return `stützt sich auf ${n} ${n === 1 ? "Beschluss" : "Beschlüsse"} ${period}`;
 }
 
-const fmtDatum = (d?: string | null) =>
-  d ? new Date(d).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }) : "";
 /** Naives UTC-ISO aus dem Backend (ohne „Z") als UTC deuten — sonst rutscht
  *  ein 00:30-Uhr-Gespräch aufs Vortagsdatum (Befund F14). */
 const fmtUtcKurz = (d: string) =>
@@ -582,7 +622,44 @@ function jumpZuAnlage(turnIdx: number, nr: number, spalte: boolean) {
 /** Der Tagesordnungspunkt, auf den sich die Fragen beziehen — und, vom Knopf
  *  „Dazu fragen“ eines Streitpunkts, der Streitpunkt selbst als Baustein
  *  (`screen.element_title`/`element_text`, Plan Punkt-Argumente § 6). */
-type Bezug = { ksinr: number; item_number: string; streit?: { title: string; text: string } };
+type PunktBezug = { ksinr: number; item_number: string; streit?: { title: string; text: string } };
+/** Oder ein Beschluss: So kommen Fragen zu eigenen Themen, zu denen gerade
+ *  etwas entschieden wurde. */
+type Bezug = PunktBezug | { decision_id: number };
+
+/** Der Bezug als `screen` der Anfrage. Der Server schlägt den Gegenstand nach
+ *  (s. AskBody); `surface: "page"` heißt: Die Seite fragt, nicht Lottis
+ *  Fenster — es bleibt ein `ask`-Gespräch. */
+function bezugScreen(b: Bezug) {
+  if ("decision_id" in b) {
+    return { route: "/fragen", surface: "page", refs: { decision_id: b.decision_id } };
+  }
+  return {
+    route: "/council/punkt",
+    surface: "page",
+    refs: { ksinr: b.ksinr, item_number: b.item_number },
+    ...(b.streit ? { element_title: `Streitpunkt: ${b.streit.title}`, element_text: b.streit.text } : {}),
+  };
+}
+
+function topicBezug(t: TopicQuestion): Bezug | undefined {
+  if (t.ksinr != null && t.item_number) return { ksinr: t.ksinr, item_number: t.item_number };
+  return t.decision_id != null ? { decision_id: t.decision_id } : undefined;
+}
+
+/** Warum diese Frage hier steht: „Dein Thema · Heute · Rat“, „Dein Thema ·
+ *  Nächste Woche, Mo 11.01. · Verkehr“, nach einem Beschluss „Dein Thema ·
+ *  Mo 26.10. · Rat“. */
+function topicAnlass(t: TopicQuestion): string {
+  const wort = t.kind === "upcoming" ? terminWort(t.session_date) : null;
+  const wann = wort === "Heute" ? wort : [wort, kurzDatum(t.session_date)].filter(Boolean).join(", ");
+  return ["Dein Thema", wann, shortCommittee(t.committee)].filter(Boolean).join(" · ");
+}
+
+/** Höchstens zwei der drei Zeilen: Die dritte zeigt, was man sonst fragen kann. */
+const MAX_TOPIC_ROWS = 2;
+
+const BEISPIEL_ZEILE = "flex items-center gap-2.5 rounded-[13px] border border-primary/25 bg-primary/[0.04] px-3 py-2 text-left text-[13.5px] text-foreground transition-[background-color,transform] duration-150 ease-out-strong hover:bg-primary/[0.09] active:scale-[0.99]";
 
 export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
   // Das Konto ist beim Öffnen des Tabs längst geladen (App-Hülle) — es trägt
@@ -590,11 +667,12 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
   const { user: konto } = useAuth();
   const [q, setQ] = useState("");
   /** Eine Chip-Frage, die auf die Einwilligung wartet (s. den ?q=-Effekt). */
-  const chipFrageRef = useRef<string | null>(null);
+  const chipFrageRef = useRef<{ text: string; bezug?: Bezug } | null>(null);
+  const einwilligungRef = useRef<HTMLDivElement | null>(null);
   /** Der Tagesordnungspunkt, von dessen Seite die Frage kam (`?ksinr=&top=`,
    *  Plan Sitzungsseite 3.10). Er reist als `screen.refs` mit, bis man ihn
    *  am Bezug-Chip entfernt — „Und was kostet das?" meint dann ihn. */
-  const [bezug, setBezug] = useState<Bezug | null>(null);
+  const [bezug, setBezug] = useState<PunktBezug | null>(null);
   const sp = useSearchParams();
   const pathname = pfad(usePathname());
   const router = useRouter();
@@ -610,7 +688,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
     const bezugKsinr = Number(sp.get("ksinr") || 0);
     const bezugTop = (sp.get("top") || "").trim().slice(0, 20);
     const streit = (sp.get("streit") || "").trim().slice(0, 200);
-    const neuerBezug: Bezug | null = bezugKsinr > 0 && bezugTop
+    const neuerBezug: PunktBezug | null = bezugKsinr > 0 && bezugTop
       ? { ksinr: bezugKsinr, item_number: bezugTop,
           ...(streit ? { streit: { title: streit, text: (sp.get("streit_text") || "").slice(0, 600) } } : {}) }
       : null;
@@ -631,7 +709,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
       // (lokal gemessen: leerer Composer unter der Einwilligungs-Karte).
       // Also vorbelegen und merken; sobald die Einwilligung steht, geht
       // sie von selbst raus (Effekt weiter unten).
-      chipFrageRef.current = urlQ;
+      chipFrageRef.current = { text: urlQ, bezug: neuerBezug ?? undefined };
       setQ(urlQ);
     } else void ask(urlQ, true, neuerBezug);
     const params = new URLSearchParams(sp.toString());
@@ -775,7 +853,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
       ...t, followups: [],
       abgebrochen: t.abgebrochen || (unterbrochen && i === ts.length - 1 && !t.fehler) || undefined,
     })), {
-      key: naechsterKey(),
+      key: naechsterKey(), live: true, bezug: bezugJetzt,
       question: text, answer: "", qtype: null, mode: null,
       sources: [], press_releases: [], debates: [], cited: [], followups: [],
     }]);
@@ -789,16 +867,8 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
         body: JSON.stringify({ question: text, history: verlauf, conversation_id: gespraechId,
                                previous_answer: vorherigeAntwort,
                                from_suggestion: ausVorschlag,
-                               // Von der Seite eines Tagesordnungspunkts: der Punkt als
-                               // Gegenstand (der Server schlägt ihn nach, s. AskBody).
-                               ...(bezugJetzt ? { screen: {
-                                 route: "/council/punkt",
-                                 // Die Seite fragt, nicht Lottis Fenster → `ask`-Gespräch.
-                                 surface: "page",
-                                 refs: { ksinr: bezugJetzt.ksinr, item_number: bezugJetzt.item_number },
-                                 ...(bezugJetzt.streit ? { element_title: `Streitpunkt: ${bezugJetzt.streit.title}`,
-                                                          element_text: bezugJetzt.streit.text } : {}),
-                               } } : {}) }),
+                               // Der Punkt oder Beschluss, um den es geht.
+                               ...(bezugJetzt ? { screen: bezugScreen(bezugJetzt) } : {}) }),
         signal: ctrl.signal,
       });
       if (!res.ok || !res.body) {
@@ -880,6 +950,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
                         ...(msg.key_facts !== undefined
                           ? { key_facts: (msg.key_facts as KeyFacts | null) ?? null }
                           : {}),
+                        lead_block: msg.lead_block as string | null | undefined,
                         ...(Array.isArray(msg.table_analysis)
                           ? { table_analysis: msg.table_analysis as unknown[] }
                           : {}),
@@ -1177,7 +1248,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
     setDeepLimit(false);
     const key = naechsterKey();
     setTurns((ts) => [...ts.map((t) => ({ ...t, followups: [] })), {
-      key, question: text, answer: "", qtype: "deep", mode: "research",
+      key, live: true, question: text, answer: "", qtype: "deep", mode: "research",
       sources: [], press_releases: [], debates: [], cited: [], followups: [],
       research: true, deepStatus: "laeuft" as const, deepPhase: "zerlegen" as const,
       deepFacetten: [], deepFacettenFertig: 0,
@@ -1327,7 +1398,19 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
    *  Versuch nach einem Fehler und „stattdessen schnell fragen" — die meinen
    *  jeweils genau einen Weg. */
   /** Ein Klick auf einen Vorschlag — im Unterschied zum Tippen ins Feld. */
-  const frageStellen = (text: string) => void (rechercheModus ? askDeep(text) : ask(text, true));
+  /** Eine angetippte Frage stellen. `einmal`: ein Bezug nur für diese Frage. */
+  const frageStellen = (text: string, einmal?: Bezug) => {
+    if (einstellung === null || einstellung === undefined) {
+      // Die Einwilligung steht noch aus. `ask` schwiege, und der Tipp bliebe
+      // ohne jede Wirkung (gemessen 21.12.2026: 0 Anfragen). Also ins Feld
+      // damit, zur offenen Wahl blättern und nach ihr stellen (Effekt unten).
+      chipFrageRef.current = { text, bezug: einmal };
+      setQ(text);
+      einwilligungRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    void (rechercheModus ? askDeep(text) : ask(text, true, einmal));
+  };
 
   const neuesGespraech = () => {
     abortRef.current?.abort();
@@ -1362,9 +1445,10 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
   useEffect(() => {
     // Die wartende Chip-Frage stellen, sobald die Einwilligung da ist.
     if (einstellung === null || einstellung === undefined || !chipFrageRef.current) return;
-    const frage = chipFrageRef.current;
+    const wartend = chipFrageRef.current;
     chipFrageRef.current = null;
-    void ask(frage, true);
+    // Wer sie im Feld inzwischen umgeschrieben hat, schickt sie selbst ab.
+    if (q.trim() === wartend.text.trim()) frageStellen(wartend.text, wartend.bezug);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [einstellung]);
   const [gespraeche, setGespraeche] = useState<GespraechEintrag[]>([]);
@@ -1508,7 +1592,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
         bausteine?: BerichtBaustein[] | null;
         chart?: QaGrafik | null; timeline?: AkteZeitleisteDaten | null;
         key_facts?: KeyFacts | null; table_analysis?: unknown[] | null;
-        qtype?: string | null; steckbriefe?: Turn["steckbriefe"];
+        qtype?: string | null; lead_block?: string | null; steckbriefe?: Turn["steckbriefe"];
         rules_of_procedure?: RulesOfProcedureCard | null } | null };
       setTurns((g.turns as DbTurn[]).map((t) => ({
         key: naechsterKey(),
@@ -1525,6 +1609,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
         chart: t.sources?.chart ?? null,
         timeline: t.sources?.timeline ?? null,
         key_facts: t.sources?.key_facts ?? null,
+        lead_block: t.sources?.lead_block,
         table_analysis: t.sources?.table_analysis ?? null,
         rules_of_procedure: t.sources?.rules_of_procedure ?? null,
         records_state: t.sources?.records_state ?? null,
@@ -1731,7 +1816,41 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
     return () => { lebt = false; clearTimeout(bremse); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showIntro]);
-  const beispiele = exampleWindow(fragen, rotation, beispielAnzahl);
+  // Fragen zu den eigenen Themen stehen vor den Beispielen, aber nur, wenn es
+  // zu einem Thema etwas Frisches gibt (`council/topic_questions.py`). Dieselbe
+  // Regel wie bei den Beispielen: Der Stand vom letzten Besuch steht sofort,
+  // der Abruf frischt ihn für den nächsten auf.
+  const [themenGemerkt] = useState(() => (konto ? readTopicQuestions(konto.id) : null));
+  const [themenFragen, setThemenFragen] = useState<TopicQuestion[]>(() => themenGemerkt ?? []);
+  const [themenLaden, setThemenLaden] = useState(() => themenGemerkt === null);
+  const [themenRotation] = useState(readTopicOffset);
+  useEffect(() => {
+    if (!showIntro || !konto) return;
+    let lebt = true;
+    let zuSpaet = false;
+    const bremse = setTimeout(() => { zuSpaet = true; if (lebt) setThemenLaden(false); }, 1200);
+    vertrag.get("/topics/questions")
+      .then((neu) => {
+        storeTopicQuestions(konto.id, neu);
+        // Nach der Notbremse stehen schon Beispiele da — dann erst beim
+        // nächsten Besuch, sonst tauschte der Text unter dem Blick.
+        if (lebt && !zuSpaet && themenGemerkt === null) setThemenFragen(neu);
+      })
+      .catch(() => {})
+      .finally(() => { clearTimeout(bremse); if (lebt) setThemenLaden(false); });
+    return () => { lebt = false; clearTimeout(bremse); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showIntro]);
+  const eigene = topicWindow(themenFragen, themenRotation, MAX_TOPIC_ROWS);
+  const eigeneGezeigt = useRef(false);
+  useEffect(() => {
+    if (!showIntro || eigene.length === 0 || eigeneGezeigt.current) return;
+    eigeneGezeigt.current = true;
+    advanceTopicOffset(eigene.length);
+    reportUiEvent("topic_question_shown");
+  }, [showIntro, eigene.length]);
+  const beispiele = exampleWindow(fragen, rotation, beispielAnzahl - eigene.length);
+  const zeilenLaden = fragenLaden || themenLaden;
   // Weiterfragen leben im Composer (Design 2②) — nur vom jüngsten Turn.
   const composerFollowups = !loading && letzter && !letzter.fehler ? letzter.followups.slice(0, 3) : [];
 
@@ -1864,7 +1983,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
           <div className="flex flex-1 flex-col items-center pb-2 pt-1 text-center before:flex-1 after:flex-1">
             {/* 6a①: Erstnutzungs-Frage — einmalig, solange nie beantwortet. */}
             {einstellung === null && (
-              <div className="mb-5 w-full max-w-md rounded-2xl border border-primary/25 bg-primary/[0.04] p-4 text-left">
+              <div ref={einwilligungRef} className="mb-5 w-full max-w-md rounded-2xl border border-primary/25 bg-primary/[0.04] p-4 text-left">
                 {/* Die Karte steht in `components/gespraeche-einwilligung.tsx`:
                     Lottis Fenster stellt dieselbe Frage, und es ist wirklich
                     DIESELBE — ein Schalter am Konto, eine Tabelle. Zwei Texte
@@ -1927,7 +2046,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
             )}
             {/* Ohne Liste (Abruf beim allerersten Besuch gescheitert) kein
                 leerer Kicker — die Seite funktioniert auch ohne Beispiele. */}
-            {(fragenLaden || beispiele.length > 0) && (
+            {(zeilenLaden || beispiele.length + eigene.length > 0) && (
             <div className="mt-4 w-full max-w-md text-left">
             {/* Design 15a: EIN Funkel im Kicker statt eines je Zeile. */}
             <p className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
@@ -1943,7 +2062,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
                 em statt px, damit größere Systemschrift die Zeilen mitwachsen
                 lässt statt den Text abzuschneiden. */}
             <div className="flex flex-col gap-1.5">
-              {fragenLaden
+              {zeilenLaden
                 ? Array.from({ length: beispielAnzahl }, (_, i) => (
                     <div key={`skelett-${i}`} aria-hidden
                       /* text-[13.5px] MUSS hier stehen, obwohl kein Text drin
@@ -1958,9 +2077,22 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
                       </div>
                     </div>
                   ))
-                : beispiele.map((ex) => (
+                : <>
+                  {/* Eigene Themen: die Frage auf einer Zeile, darunter der
+                      Anlass — zusammen dieselben zwei Zeilen wie ein Beispiel. */}
+                  {eigene.map((t) => (
+                    <button key={`thema-${t.topic_id}`} type="button" title={t.question}
+                      onClick={() => { reportUiEvent("topic_question_taken"); frageStellen(t.question, topicBezug(t)); }}
+                      className={BEISPIEL_ZEILE}>
+                      <span className="flex min-h-[3em] min-w-0 flex-1 flex-col justify-center">
+                        <span className="truncate font-medium">{t.question}</span>
+                        <span className="truncate text-[11.5px] leading-[1.5] text-muted-foreground">{topicAnlass(t)}</span>
+                      </span>
+                    </button>
+                  ))}
+                  {beispiele.map((ex) => (
                     <button key={ex} type="button" onClick={() => frageStellen(ex)} title={ex}
-                      className="flex items-center gap-2.5 rounded-[13px] border border-primary/25 bg-primary/[0.04] px-3 py-2 text-left text-[13.5px] text-foreground transition-[background-color,transform] duration-150 ease-out-strong hover:bg-primary/[0.09] active:scale-[0.99]">
+                      className={BEISPIEL_ZEILE}>
                       {/* Zwei Ebenen: außen die reservierte Höhe samt
                           Zentrierung, innen das Klemmen — `line-clamp` setzt
                           selbst `display:-webkit-box` und verträgt sich
@@ -1970,6 +2102,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
                       </span>
                     </button>
                   ))}
+                  </>}
             </div>
             </div>
             )}
@@ -1990,7 +2123,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
                 word={word}
                 flashId={flashId}
                 onJump={(id) => { jumpZuQuelle(ti, id, ti === turns.length - 1); flash(id); }}
-                onRetry={() => { setTurns((ts) => ts.slice(0, -1)); void ask(t.question); }}
+                onRetry={() => { setTurns((ts) => ts.slice(0, -1)); void ask(t.question, false, t.bezug); }}
                 onEigeneFrage={() => inputRef.current?.focus()}
                 onDazuFragen={(title) => frageStellen(`Erzähl mir mehr zu „${title}".`)}
                 onFrageStellen={(text) => frageStellen(text)}
@@ -2153,7 +2286,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
               {/* Ausweg statt Sackgasse (Befund F8): Der Neuversuch ersetzt den
                   Limit-Turn; schlägt er erneut an, erscheint das Banner wieder. */}
               <button type="button"
-                onClick={() => { const t = letzter; setTurns((ts) => ts.slice(0, -1)); void ask(q || t?.question || ""); }}
+                onClick={() => { const t = letzter; setTurns((ts) => ts.slice(0, -1)); const frage = q || t?.question || ""; void ask(frage, false, frage === t?.question ? t?.bezug : undefined); }}
                 className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-amber-500/50 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-amber-500/15">
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Nochmal versuchen
               </button>
@@ -2309,8 +2442,16 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
   rechercheFrei?: number | null;
 }) {
   const [showAll, setShowAll] = useState(false);
-  // Ältere Turns beruhigen (Design 2⑤): Belege hinter der Kompaktzeile.
-  const [aufgeklappt, setAufgeklappt] = useState(false);
+  // „Mehr dazu“: welche Bausteine gerade aufgeklappt sind.
+  const [offen, setOffen] = useState<ReadonlySet<AnswerBlockKey>>(new Set());
+  const klappe = (key: AnswerBlockKey, auf: boolean) => setOffen((alt) => {
+    const neu = new Set(alt);
+    if (auf) neu.add(key); else neu.delete(key);
+    return neu;
+  });
+  // Zwei Bausteine laden nach; ihre Knöpfe zeigen, was daraus geworden ist.
+  const [parteienStand, setParteienStand] = useState({ laedt: true, n: 0 });
+  const [redenStand, setRedenStand] = useState({ laedt: true, n: turn.debates?.length ?? 0 });
   // 5a/I-01: welcher Zitat-Chip gerade sein Peek zeigt.
   const [peekId, setPeekId] = useState<number | null>(null);
   const idToNum = useIdToNum(turn);
@@ -2332,8 +2473,10 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
   const zitierte = useMemo(() => zitierteVon(turn, idToNum), [turn, idToNum]);
 
   const hatAntwort = turn.answer.length > 0;
-  // 20 s ohne ein Wort: sagen, dass es ungewöhnlich lange dauert (FS-12).
-  const dauertLaenger = useLaengerAls(Boolean(loading && !hatAntwort && !turn.fehler), 20_000);
+  // 20 s ohne ein Wort UND ohne neuen Schritt: sagen, dass es ungewöhnlich
+  // lange dauert (FS-12). Wer gerade nachschlägt, hängt nicht.
+  const dauertLaenger = useLaengerAls(
+    Boolean(loading && !hatAntwort && !turn.fehler), 20_000, turn.suchweg?.length ?? 0);
   // RG-10: Recherche-Turns haben einen eigenen Lebenszyklus neben `loading`
   // (das nur den /ask-Stream spiegelt) — der Job läuft server-seitig weiter.
   const deepLaeuft = Boolean(turn.research && turn.deepStatus === "laeuft");
@@ -2341,7 +2484,12 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
   const deepGescheitert = Boolean(turn.research && turn.deepStatus === "fehler");
   // Auch der Fehler-Torso zählt als „nicht abgeschlossen": Meta-Zeile und
   // Bausteine würden ihn sonst wie einen fertigen Bericht aussehen lassen.
-  const beschaeftigt = loading || deepLaeuft || deepGescheitert;
+  // Der Text deckt sich gleichmäßig auf und liegt dabei bis zu einer halben
+  // Sekunde hinter dem Strom (lib/glatter-text.ts). Was unter der Antwort
+  // steht, kommt erst, wenn er ganz dasteht — sonst schöbe der restliche
+  // Text die eben erschienenen Bausteine noch nach unten.
+  const [schreibt, setSchreibt] = useState(false);
+  const beschaeftigt = loading || deepLaeuft || deepGescheitert || schreibt;
   const bausteine = useMemo(
     () => (turn.research ? sichtbareBausteine(turn.bausteine) : []),
     [turn.research, turn.bausteine]);
@@ -2359,25 +2507,153 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
     && turn.press_releases.length === 0 && (turn.debates?.length ?? 0) === 0
     && (turn.attachments?.length ?? 0) === 0 && !turn.rules_of_procedure
     && !turn.fehler && !turn.unclear;
-  // Einspaltig zeigt der jüngste Turn seine Belege inline; sobald die
+  // Einspaltig zeigt der jüngste Turn seine Beschlüsse inline; sobald die
   // Belege-Spalte danebensteht (`breit`, also auch iPad quer), übernimmt sie —
-  // sonst stünden dieselben Quellen zweimal auf dem Schirm. Ältere Turns
-  // bleiben in beiden Fällen hinter ihrer Kompaktzeile.
+  // sonst stünden dieselben Quellen zweimal auf dem Schirm. Bei älteren Turns
+  // stecken sie in „Mehr dazu“, denn die Spalte gehört dem jüngsten.
   // `print:flex` ist kein Schmuck: Die Spalte selbst ist `print:hidden`, und
   // eine quer gedruckte Seite ist breiter als 1024 px — ohne das fiele der
   // Ausdruck genau um seine Quellen kürzer aus.
-  const belegeInline = istLetzter ? "breit:hidden print:flex" : aufgeklappt ? "" : "hidden";
+  const belegeInline = "breit:hidden print:flex";
   // Eine Regelfrage, beantwortet aus der Geschäftsordnung allein: Darunter
   // gehören weder „Daraus ein Thema machen" (ein Thema „Redezeit" meldet sich
   // nie) noch nachgeladene Ratsdebatten — die Suche danach fände Beiträge zu
   // irgendetwas, das zufällig „reden" heißt.
   const nurGeschaeftsordnung = !!turn.rules_of_procedure && zitierte.length === 0;
 
+  const zeigbar = !turn.fehler && !turn.abgebrochen;
+  const fragetyp = bausteinArt(turn, zitierte);
+  const peek = (id: number) => setPeekId(id);
+  const quellenBlock = turn.sources.length > 0 && (
+    <QuellenBlock turn={turn} idToNum={idToNum} zitierte={zitierte}
+      showAll={showAll} setShowAll={setShowAll} flashId={flashId} ankerPrefix={`qa-source-${turnIdx}`}
+      onDazuFragen={onDazuFragen} />
+  );
+  // Was unter der Antwort stehen KANN, in der Reihenfolge der Liste „Mehr
+  // dazu“. Welcher Baustein offen bleibt, sagt das Backend (`lead_block`).
+  const alleBausteine: AnswerBlock[] = [];
+  if ((turn.sessions ?? []).some((s) => s.n_agenda > 0)) {
+    // Sitzungs-Fragetyp: Fragt jemand nach einer konkreten Sitzung ohne
+    // (bislang) Beschlüsse, ist die Tagesordnung die eigentliche Beilage.
+    // Deterministisch aus dem Sitzungskalender, nie vom Modell.
+    alleBausteine.push({ key: "agenda", print: true,
+      render: () => <TagesordnungBlock sessions={turn.sessions ?? []} /> });
+  }
+  if (zeigbar && (turn.timeline?.stations.length ?? 0) >= 2 && turn.timeline) {
+    // Der Verlauf des Vorgangs (Plan „Akte“) — Stationen, Abstände und Links
+    // kommen fertig vom Backend (council/akte_suche.py).
+    const daten = turn.timeline;
+    alleBausteine.push({ key: "timeline", hint: <StationsHint count={daten.count} span={daten.span} />, print: true,
+      render: (lead) => (
+        <AkteZeitleiste daten={daten} idToNum={idToNum} onJump={peek}
+          sichtbar={lead ? STATIONEN_KURZ : undefined} />
+      ) });
+  } else if (fragetyp === "history") {
+    alleBausteine.push({ key: "timeline", print: true,
+      render: () => <Baustein turn={turn} idToNum={idToNum} onJump={peek} /> });
+  }
+  if (turn.answer && zeigbar && turn.qtype !== "person" && (turn.debates?.length ?? 0) >= 1) {
+    // RG-09: „Das sagen die Parteien". Gate ≥1 statt ≥2: Sachstands-Fragen
+    // ließen oft nur einen Debatten-Beleg durch, obwohl der Baustein mit
+    // seiner eigenen Fraktions-Suche liefert (Tims Befund 10.08.) — ob es
+    // reicht, entscheidet der Endpoint. Bei Personen-Fragen zielt alles auf
+    // EINE Person, die Meinung aller Parteien wäre Rauschen (ebenso 10.08.).
+    alleBausteine.push({ key: "parties", print: true,
+      loading: parteienStand.laedt, hint: counted(parteienStand.n, "Position", "Positionen"),
+      empty: !parteienStand.laedt && parteienStand.n < 2,
+      render: () => (
+        <ParteienBaustein question={turn.context || turn.question}
+          beschlussIds={turn.sources.slice(0, 20).map((q) => q.id)}
+          answerId={turn.answerId} onFrageStellen={onFrageStellen} onStand={setParteienStand} />
+      ) });
+  }
+  if (zeigbar && (turn.chart?.series?.length ?? 0) >= 2 && turn.chart) {
+    // Rohreihen aus dem Store, nie vom Modell.
+    const chart = turn.chart;
+    alleBausteine.push({ key: "chart", hint: <span className="block truncate">{chart.title}</span>, print: true, render: () => <GrafikKarte chart={chart} /> });
+  }
+  if (fragetyp === "money") {
+    alleBausteine.push({ key: "money", print: true,
+      render: () => <Baustein turn={turn} idToNum={idToNum} onJump={peek} /> });
+  }
+  if ((turn.planning_procedures?.length ?? 0) > 0) {
+    // RG-10 (8b): künftige Beratungsstationen aus dem Sitzungskalender.
+    alleBausteine.push({ key: "outlook", print: true,
+      hint: counted(Math.min(turn.planning_procedures?.length ?? 0, 5), "Beratung", "Beratungen"),
+      render: () => <WieEsWeitergeht planning_procedures={turn.planning_procedures ?? []} /> });
+  }
+  if (ortsPins.length > 0) {
+    // 5a/I-10: Mini-Karte der zitierten Orte — deterministisch aus den
+    // geocodierten Entitäten der Quellen; Pin-Klick öffnet das Peek.
+    alleBausteine.push({ key: "map", hint: counted(ortsPins.length, "Ort", "Orte"), lazy: true,
+      render: () => <OrteKarte pins={ortsPins} onPin={peek} /> });
+  }
+  const { open: offenerBaustein, rest } = splitBlocks(alleBausteine, turn.lead_block);
+  // Die Belege: Am jüngsten Turn stehen sie ab `breit` in der Spalte daneben,
+  // einspaltig hier. Die Beschlüsse bleiben dort offen — auf sie zeigen die
+  // Fußnoten im Text.
+  const belege: AnswerBlock[] = [];
+  if (!istLetzter && turn.rules_of_procedure) {
+    const card = turn.rules_of_procedure;
+    belege.push({ key: "rules", render: () => <RulesOfProcedureBlock card={card} /> });
+  }
+  if (!istLetzter && quellenBlock) {
+    belege.push({ key: "sources",
+      hint: zitierte.length > 0 ? `${zitierte.length} zitiert · ${turn.sources.length}` : `${turn.sources.length} gefunden`, render: () => quellenBlock });
+  }
+  if (!turn.unclear && (!turn.research || (turn.debates?.length ?? 0) > 0)) {
+    belege.push({ key: "speeches", narrowOnly: istLetzter, print: istLetzter,
+      loading: redenStand.laedt, hint: redenStand.n, empty: redenStand.n === 0,
+      render: () => (turn.research ? (
+        <DebattenBaustein question={turn.question} beschlussIds={[]} debates={turn.debates ?? []}
+          nachladen={false} onStand={setRedenStand} />
+      ) : (
+        <DebattenBaustein question={turn.context || turn.question}
+          beschlussIds={turn.sources.slice(0, 40).map((q) => q.id)}
+          debates={turn.debates ?? []}
+          nachladen={!beschaeftigt && !!turn.answer && zeigbar && !nurGeschaeftsordnung}
+          onStand={setRedenStand} />
+      )) });
+  }
+  if ((turn.attachments?.length ?? 0) > 0) {
+    belege.push({ key: "attachments", hint: turn.attachments?.length,
+      narrowOnly: istLetzter, print: istLetzter,
+      render: () => (
+        <AnlagenBlock attachments={turn.attachments ?? []} buchstaben={anlBuchstaben}
+          ankerPrefix={`qa-anlage-${turnIdx}`} />
+      ) });
+  }
+  if (turn.press_releases.length > 0) {
+    belege.push({ key: "press", hint: `${turn.press_releases.length} · extern`,
+      narrowOnly: istLetzter, print: istLetzter,
+      render: () => <PresseBlock press_releases={turn.press_releases} /> });
+  }
+  const weitere = [...rest, ...belege];
+  // Eine Anlagen-Fußnote springt zur Karte der Anlage. Liegt die in „Mehr
+  // dazu“ (einspaltig oder bei älteren Turns), geht sie dafür erst auf.
+  const zurAnlage = (nr: number) => {
+    const inZeile = !istLetzter || !window.matchMedia("(min-width: 1024px)").matches;
+    const faehrt = inZeile && !offen.has("attachments");
+    if (faehrt) klappe("attachments", true);
+    window.setTimeout(() => jumpZuAnlage(turnIdx, nr, istLetzter), faehrt ? UNFOLD_MS : 0);
+  };
+  // Einmal je Antwort: Die Zeile war zu sehen (Messung `antwort-aufgeraeumt`).
+  // Ab `breit` stehen die Belege in der Spalte und zählen nicht als Zeile.
+  const zeileDa = !beschaeftigt && istLetzter && weitere.some((b) => !b.empty);
+  const zeileNurSchmal = weitere.every((b) => b.empty || b.narrowOnly);
+  const gemeldet = useRef(false);
+  useEffect(() => {
+    if (!zeileDa || gemeldet.current) return;
+    if (zeileNurSchmal && window.matchMedia("(min-width: 1024px)").matches) return;
+    gemeldet.current = true;
+    reportUiEvent("answer_more_shown");
+  }, [zeileDa, zeileNurSchmal]);
+
   return (
-    <div className="flex flex-col gap-3">
+    <div className={cn("flex flex-col gap-3", turn.live && "antwort-live")}>
       {/* Nutzer-Turn: rechtsbündig, stille Bubble (RG-01). */}
       <div className="flex flex-col items-end gap-1">
-        <div className="max-w-[78%] rounded-[18px] rounded-br-[6px] border border-primary/[0.18] bg-primary/[0.07] px-3.5 py-2.5 text-[14.5px] leading-[1.55] sm:max-w-[60%]">
+        <div className="max-w-[78%] rounded-[18px] rounded-br-[6px] border border-primary/[0.18] bg-primary/[0.07] px-4 py-2.5 text-lese sm:max-w-[60%]">
           {turn.question}
         </div>
         {/* RG-10: Modus-Zeile unter der Bubble — nach Abschluss mit Umfang. */}
@@ -2457,7 +2733,7 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
           <Mascot regung="denkt" className="h-12 w-12 shrink-0 self-start" />
           <div className="min-w-0 flex-1">
             {(turn.suchweg?.length ?? 0) > 0 ? (
-              <SuchwegListe eintraege={turn.suchweg ?? []} laeuft />
+              <SuchwegListe eintraege={turn.suchweg ?? []} laeuft nurLetzte={4} />
             ) : (
               <>
                 <span className="flex items-center gap-2 font-medium text-foreground">
@@ -2477,7 +2753,7 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
       )}
 
       {hatAntwort && (
-        <div aria-busy={beschaeftigt} className="flex flex-col gap-3.5">
+        <div aria-busy={beschaeftigt} className={cn("flex flex-col gap-3.5", turn.live && "antwort-live")}>
           {/* Wie die Antwort zustande kam — zugeklappt, sobald sie schreibt. */}
           {!turn.research && (turn.suchweg?.length ?? 0) > 0 && (
             <SuchwegKlappe eintraege={turn.suchweg ?? []} laeuft={Boolean(loading && istLetzter)} />
@@ -2498,18 +2774,25 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
             // Recherche Plus: the report as blocks, same citations and anchors.
             <BerichtBausteine bausteine={bausteine} idToNum={idToNum} onJump={(id) => setPeekId(id)}
               anlBuchstaben={anlBuchstaben}
-              onAnlage={(nr) => jumpZuAnlage(turnIdx, nr, istLetzter)}
+              onAnlage={zurAnlage}
               ankerPrefix={`qa-section-${turnIdx}`} />
           ) : (
           /* div statt p: die Antwort darf Listen (ul) enthalten. */
           <div className="whitespace-pre-wrap text-lese text-foreground">
             {/* 5a/I-01: Der Chip öffnet erst das Peek — nicht sofort wegspringen. */}
-            <AntwortText text={turn.answer} idToNum={idToNum} onJump={(id) => setPeekId(id)}
-              anlBuchstaben={anlBuchstaben}
-              onAnlage={(nr) => jumpZuAnlage(turnIdx, nr, istLetzter)}
-              ankerPrefix={turn.research ? `qa-section-${turnIdx}` : undefined}
-              berichtKoepfe={turn.research} tabellenHilfen={turn.table_analysis} />
-            {((loading && step === "answer") || deepLaeuft) && <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-primary align-text-bottom" />}
+            <StromText text={turn.answer} live={Boolean(turn.live)}
+              laeuft={Boolean(loading || deepLaeuft)}
+              sofort={Boolean(turn.abgebrochen || turn.fehler || deepGescheitert)}
+              onSchreibt={setSchreibt}>
+              {(sichtbar, schreibmarke) => (
+                <AntwortText text={sichtbar} idToNum={idToNum} onJump={(id) => setPeekId(id)}
+                  anlBuchstaben={anlBuchstaben}
+                  onAnlage={zurAnlage}
+                  ankerPrefix={turn.research ? `qa-section-${turnIdx}` : undefined}
+                  berichtKoepfe={turn.research} tabellenHilfen={turn.table_analysis}
+                  ende={schreibmarke} />
+              )}
+            </StromText>
           </div>
           )}
 
@@ -2520,11 +2803,11 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
               <BelegPeek source={q} nummer={idToNum.get(id)}
                 onClose={() => setPeekId(null)}
                 onListe={() => {
-                  // Bei älteren Turns liegt die Quellenliste hinter der
-                  // Kompaktzeile — erst aufklappen, dann springen (Befund F9).
-                  if (!istLetzter && !aufgeklappt) {
-                    setAufgeklappt(true);
-                    requestAnimationFrame(() => onJump(id));
+                  // Bei älteren Turns liegt die Quellenliste in „Mehr dazu“ —
+                  // erst aufklappen, dann springen (Befund F9).
+                  if (!istLetzter) {
+                    klappe("sources", true);
+                    window.setTimeout(() => onJump(id), UNFOLD_MS);
                   } else {
                     onJump(id);
                   }
@@ -2563,125 +2846,35 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
             <KeyFactsCard facts={turn.key_facts} idToNum={idToNum} onJump={(id) => setPeekId(id)} />
           )}
 
-          {/* RG-09: „Das sagen die Parteien" — direkt unter dem Antworttext,
-              vor Zeitstrahl/Geld/Karte. Lädt nach der Antwort nach; bei dünner
-              Lage verschwindet er ganz (kein Leerzustand). Gate ≥1 statt ≥2:
-              Sachstands-Fragen ließen oft nur einen Debatten-Beleg durch,
-              obwohl der Baustein mit seiner eigenen Fraktions-Suche liefert
-              (Tims Befund 10.08.) — ob es reicht, entscheidet der Endpoint. */}
-          {/* Bei Personen-Fragen zielt alles auf EINE Person — die Meinung
-              aller Parteien daneben wäre Rauschen (Tims Befund 10.08.). */}
-          {/* Tagesordnungs-Baustein (Sitzungs-Fragetyp): Fragt jemand nach
-              einer konkreten Sitzung ohne (bislang) Beschlüsse — kommender
-              Termin oder Protokoll-Verzug —, reißt die Karte die Tagesordnung
-              an. Deterministisch aus dem Sitzungskalender, nie vom Modell.
-              Sie steht ZUOBERST: Für diese Fragen ist sie die eigentliche
-              Antwort-Beilage — unter dem Parteien-Baustein rutschte sie
-              unter die Falz und blieb unbemerkt (Tims Befund 26.08.). */}
-          {!beschaeftigt && (turn.sessions?.length ?? 0) > 0 && (
-            <TagesordnungBlock sessions={turn.sessions ?? []} />
+          {/* Ein Baustein bleibt offen — der, der zur Frage passt. */}
+          {!beschaeftigt && offenerBaustein && offenerBaustein.render(true)}
+
+          {/* „Anträge der X-Fraktion …“ ist eine Zeile — nichts zum Zuklappen. */}
+          {!beschaeftigt && fragetyp === "party" && (
+            <Baustein turn={turn} idToNum={idToNum} onJump={(id) => setPeekId(id)} />
           )}
 
-          {!beschaeftigt && turn.answer && !turn.fehler && !turn.abgebrochen
-            && turn.qtype !== "person" && (turn.debates?.length ?? 0) >= 1 && (
-            <ParteienBaustein question={turn.context || turn.question}
-              beschlussIds={turn.sources.slice(0, 20).map((q) => q.id)}
-              answerId={turn.answerId}
-              onFrageStellen={onFrageStellen} />
-          )}
-
-          {/* Die Grafik zur Antwort — Rohreihen aus dem Store, nie vom
-              Modell. Sie steht VOR dem Quellen-Baustein: Sie gehört zu den
-              Zahlen im Text, nicht zu den Fundstellen darunter. */}
-          {!beschaeftigt && turn.chart && !turn.fehler && !turn.abgebrochen && (
-            <GrafikKarte chart={turn.chart} />
-          )}
-
-          {/* Der Verlauf des Vorgangs (Plan „Akte“) — Stationen, Abstände und
-              Links kommen fertig vom Backend (council/akte_suche.py). */}
-          {!beschaeftigt && turn.timeline && !turn.fehler && !turn.abgebrochen && (
-            <AkteZeitleiste daten={turn.timeline} idToNum={idToNum} onJump={(id) => setPeekId(id)} />
-          )}
-
-          {/* Ein langer Vorgang: die Gründliche Recherche anbieten — direkt
-              unter dem Verlauf, auf den sie sich bezieht. Nur am jüngsten
-              Turn: Nach einer Anschlussfrage wäre das Angebot veraltet. */}
-          {!beschaeftigt && istLetzter && turn.research_offer && onRechercheAngebot
-            && !turn.fehler && !turn.abgebrochen && (
-            <ResearchOffer offer={turn.research_offer} frei={rechercheFrei}
-              onStart={onRechercheAngebot} />
-          )}
-
-          {!beschaeftigt && <Baustein turn={turn} idToNum={idToNum} onJump={(id) => setPeekId(id)} />}
-
-          {/* RG-10 (8b): „Wie es weitergeht" — künftige Beratungsstationen
-              aus dem Sitzungskalender, deterministisch, nie vom Modell. Seit
-              Paket 1 auch unter der SCHNELLEN Antwort: Sachstands-Fragen sind
-              der häufigste Fragetyp, und bisher blickte die Antwort nur zurück. */}
-          {!beschaeftigt && (turn.planning_procedures?.length ?? 0) > 0 && (
-            <WieEsWeitergeht planning_procedures={turn.planning_procedures ?? []} />
-          )}
-
-          {/* 5a/I-10: Mini-Karte der zitierten Orte — deterministisch aus den
-              geocodierten Entitäten der Quellen; Pin-Klick öffnet das Peek. */}
-          {!beschaeftigt && ortsPins.length > 0 && (
-            <div className="overflow-hidden rounded-xl border border-border print:hidden">
-              <QaOrteKarte pins={ortsPins} onPin={(id) => setPeekId(id)} />
-              <div className="flex items-center justify-between gap-2 border-t border-border bg-muted/30 px-3 py-1.5">
-                <p className="text-[11px] text-muted-foreground">
-                  {ortsPins.length === 1 ? "1 Ort" : `${ortsPins.length} Orte`} aus den zitierten Beschlüssen
-                </p>
-                {/* V-05: Nicht mehr nur „irgendwohin zur Karte" — der Link nimmt
-                    GENAU die gezeigten Orte mit, die Stadtkarte (Ebene
-                    „Themen-Orte") filtert danach und sagt es mit einem
-                    abwählbaren Chip. */}
-                <Link
-                  href={`/karte?orte=${encodeURIComponent(
-                    ortsPins.map((p) => p.name).filter(Boolean).join(","))}`}
-                  className="shrink-0 text-[11px] font-medium text-primary hover:underline">
-                  Auf der Stadtkarte öffnen →
-                </Link>
-              </div>
+          {istLetzter && (turn.sources.length > 0 || turn.rules_of_procedure) && (
+            <div className={cn("flex flex-col gap-3.5", belegeInline)}>
+              {/* Für eine Verfahrensfrage IST die Geschäftsordnung der Beleg —
+                  deshalb vor den Beschlüssen, die nur Beispiele sind. */}
+              {turn.rules_of_procedure && <RulesOfProcedureBlock card={turn.rules_of_procedure} />}
+              {quellenBlock}
             </div>
           )}
 
-          {/* Kompaktzeile älterer Turns (Design 2⑤). */}
-          {/* turn.debates defensiv (?.) — Fast-Refresh/alte States kennen das Feld nicht. */}
-          {!istLetzter && !aufgeklappt && (turn.sources.length > 0 || turn.press_releases.length > 0 || (turn.debates?.length ?? 0) > 0 || (turn.attachments?.length ?? 0) > 0 || !!turn.rules_of_procedure) && (
-            <button type="button" onClick={() => setAufgeklappt(true)}
-              className="flex w-fit items-center gap-1.5 rounded-full border border-border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
-              <ChevronDown className="h-3 w-3" aria-hidden />
-              Quellen ({turn.sources.length}){turn.press_releases.length > 0 ? ` · Presse (${turn.press_releases.length})` : ""}{(turn.debates?.length ?? 0) > 0 ? ` · Debatten (${turn.debates.length})` : ""}{(turn.attachments?.length ?? 0) > 0 ? ` · Anlagen (${turn.attachments?.length})` : ""}{turn.rules_of_procedure ? " · Geschäftsordnung" : ""}
-            </button>
+          {!beschaeftigt && (
+            <AnswerBlocks blocks={weitere} open={offen}
+              onToggle={(key, auf) => {
+                klappe(key, auf);
+                if (auf && key !== "sources" && key !== "rules" && key !== "agenda") reportUiEvent(`answer_more_${key}`);
+              }}
+              // Ein langer Vorgang: die Gründliche Recherche anbieten. Nur am
+              // jüngsten Turn — nach einer Anschlussfrage wäre das Angebot veraltet.
+              action={istLetzter && turn.research_offer && onRechercheAngebot && zeigbar
+                ? <ResearchOffer offer={turn.research_offer} frei={rechercheFrei} onStart={onRechercheAngebot} />
+                : undefined} />
           )}
-
-          <div className={cn("flex flex-col gap-3.5", belegeInline)}>
-            {/* Für eine Verfahrensfrage IST die Geschäftsordnung der Beleg —
-                deshalb vor den Beschlüssen, die nur Beispiele sind. */}
-            {turn.rules_of_procedure && <RulesOfProcedureBlock card={turn.rules_of_procedure} />}
-            {turn.sources.length > 0 && (
-              <QuellenBlock turn={turn} turnIdx={turnIdx} idToNum={idToNum} zitierte={zitierte}
-                showAll={showAll} setShowAll={setShowAll} flashId={flashId} ankerPrefix={`qa-source-${turnIdx}`}
-                onDazuFragen={onDazuFragen} />
-            )}
-            {!turn.research && !turn.unclear && (
-              <DebattenBaustein question={turn.context || turn.question}
-                beschlussIds={turn.sources.slice(0, 40).map((q) => q.id)}
-                debates={turn.debates ?? []}
-                wartet={beschaeftigt && !turn.fehler}
-                nachladen={!beschaeftigt && !!turn.answer && !turn.fehler && !turn.abgebrochen
-                  && !nurGeschaeftsordnung} />
-            )}
-            {turn.research && (turn.debates?.length ?? 0) > 0 && (
-              <DebattenBaustein question={turn.question} beschlussIds={[]}
-                debates={turn.debates ?? []} nachladen={false} />
-            )}
-            {(turn.attachments?.length ?? 0) > 0 && (
-              <AnlagenBlock attachments={turn.attachments ?? []} buchstaben={anlBuchstaben}
-                ankerPrefix={`qa-anlage-${turnIdx}`} />
-            )}
-            {turn.press_releases.length > 0 && <PresseBlock press_releases={turn.press_releases} />}
-          </div>
 
           {nichtsGefunden && (
             <div className="flex flex-wrap gap-2">
@@ -3046,7 +3239,7 @@ function BelegeSpalte({ turn, flashId, onFlash, onDazuFragen, fertig = true }: {
     <div className="flex flex-col gap-3.5">
       {turn.rules_of_procedure && <RulesOfProcedureBlock card={turn.rules_of_procedure} />}
       {turn.sources.length > 0 && (
-        <QuellenBlock turn={turn} turnIdx={-1} idToNum={idToNum} zitierte={zitierte}
+        <QuellenBlock turn={turn} idToNum={idToNum} zitierte={zitierte}
           showAll={showAll} setShowAll={setShowAll} flashId={flashId} ankerPrefix="qa-col"
           onDazuFragen={onDazuFragen} />
       )}
@@ -3065,122 +3258,6 @@ function BelegeSpalte({ turn, flashId, onFlash, onDazuFragen, fertig = true }: {
           Bewertung) bei JEDEM Turn direkt unter der Antwort steht, wäre sie
           hier nur ein Duplikat mit eigenem Daumen-State (Befund 10.08.). */}
     </div>
-  );
-}
-
-/* --------------------------- Quellen (RG-02, v2) --------------------------- */
-
-function QuellenBlock({ turn, turnIdx, idToNum, zitierte, showAll, setShowAll, flashId, ankerPrefix, onDazuFragen }: {
-  turn: Turn; turnIdx: number; idToNum: Map<number, number>; zitierte: QaSource[];
-  showAll: boolean; setShowAll: (fn: (v: boolean) => boolean) => void; flashId: number | null;
-  ankerPrefix: string; onDazuFragen?: (title: string) => void;
-}) {
-  const router = useRouter();
-  // Der Ausklapper zeigt NUR die noch nicht gelisteten Treffer. Vorher lief
-  // `turn.sources` komplett durch: die zitierten standen zweimal da — oben als
-  // Pills in Fußnoten-Reihenfolge, unten nochmal in Relevanz-Reihenfolge, also
-  // mit „durcheinandergewürfelten" Nummern (Tims Befund 10.08.).
-  const weitere = useMemo(
-    () => turn.sources.filter((s) => !idToNum.has(s.id)),
-    [turn.sources, idToNum]);
-  return (
-    <QuellenAbschnitt icon={Landmark} titel="Beschlüsse"
-      zusatz={zitierte.length > 0 ? `${zitierte.length} zitiert · ${turn.sources.length}` : `${turn.sources.length} gefunden`}>
-      {/* Titel, Gremium und Datum bleiben vollständig lesbar — gerade der
-          Projektname steht in amtlichen Titeln oft erst am Ende. Eine Stufe
-          leiser als bis 11/2026 (16 px fett, je eine eigene Karte): Drei
-          zitierte Beschlüsse füllten die halbe Spalte, und darunter sah man
-          die Wortbeiträge kaum noch (Tim 08.11.2026). */}
-      {zitierte.length > 0 && (
-        <div className="-mx-1.5 flex flex-col">
-          {zitierte.map((s) => (
-            <button key={s.id} type="button" id={`${ankerPrefix}-${s.id}`}
-              onClick={() => router.push(decisionHref(s.id))}
-              title={`${s.title ?? ""} — ${s.committee} · ${fmtDatum(s.session_date)}`}
-              className={cn(
-                "flex w-full items-start gap-2.5 rounded-lg px-1.5 py-1.5 text-left transition-[background-color,box-shadow] hover:bg-muted",
-                flashId === s.id && "ring-2 ring-primary",
-              )}>
-              <span aria-hidden className="mt-px flex h-5 min-w-5 shrink-0 items-center justify-center rounded-md bg-primary px-1 text-[11px] font-bold text-primary-foreground">
-                {idToNum.get(s.id)}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block break-words text-sm font-medium leading-snug">{s.title}</span>
-                <span className="mt-0.5 block break-words font-mono text-[11.5px] text-muted-foreground">
-                  {[s.committee, fmtDatum(s.session_date)].filter(Boolean).join(" · ")}
-                </span>
-                {turn.qtype === "party" && s.factions && s.factions.length > 0 && (
-                  <span className="mt-1 inline-block rounded bg-muted px-1.5 text-meta font-medium text-muted-foreground">
-                    {s.factions[0]}
-                  </span>
-                )}
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
-      {/* Partei-Ehrlichkeit (RG-05). */}
-      {turn.qtype === "party" && (
-        <p className="mt-2 text-hinweis text-muted-foreground">
-          Abstimmungsergebnisse einzelner Fraktionen erfasst das Ratsinformationssystem nicht —
-          deshalb zeigt Ratslotse hier bewusst keine Stimm-Grafik.
-        </p>
-      )}
-      {/* Ausklapper: die übrigen Treffer in Relevanz-Reihenfolge, mit Gremium ·
-          Datum + Score. */}
-      {weitere.length > 0 && (
-        <MehrKnopf offen={showAll} anzahl={weitere.length} einheit={zitierte.length > 0 ? "weitere" : "gefunden"}
-          onClick={() => setShowAll((v) => !v)} />
-      )}
-      {/* Wie gesucht wurde („Suchweg: …“), stand bis 23.11.2026 unter den
-          Quellen — Tims Entscheidung: braucht niemand. `turn.mode` bleibt im
-          Zustand, der Server schickt ihn weiter mit. */}
-      {showAll && weitere.length > 0 && (
-        <div className="-mx-1.5 mt-2 space-y-0.5">
-          {zitierte.length > 0 && (
-            <p className="px-1.5 pb-1 text-[12.5px] text-muted-foreground">
-              Gefunden und gelesen, in der Antwort aber nicht zitiert:
-            </p>
-          )}
-          {weitere.map((s) => (
-            <div key={s.id} id={`${ankerPrefix}-alle-${s.id}`}
-              className={cn(
-                "group flex w-full items-start gap-2 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-muted",
-                flashId === s.id && "ring-2 ring-primary",
-              )}>
-              <button type="button" onClick={() => router.push(decisionHref(s.id))}
-                className="flex min-w-0 flex-1 items-baseline gap-2 text-left">
-                <span aria-hidden className="mt-[7px] h-1 w-1 shrink-0 self-start rounded-full bg-border" />
-                <span className="min-w-0 flex-1">
-                  <span className="block break-words text-sm font-medium leading-snug">{s.title}</span>
-                  {/* Die Trefferstärke leise in der Zeile darunter — als eigene
-                      Spalte neben dem Titel drückte „Score 96" den Titel
-                      zusammen und las sich wie ein Teil davon. */}
-                  <span className="mt-0.5 block break-words font-mono text-[11.5px] text-muted-foreground">
-                    {s.committee} · {fmtDatum(s.session_date)}
-                    {typeof s.score === "number" && <> · Treffer {Math.round(s.score * 100)}&thinsp;%</>}
-                  </span>
-                  {s.location_matches?.[0] && (
-                    <span className="mt-1 flex items-center gap-1 text-[11.5px] text-muted-foreground">
-                      <MapPin className="h-3 w-3" aria-hidden />
-                      Ortsbezug: {s.location_matches[0].name}
-                    </span>
-                  )}
-                </span>
-              </button>
-              {/* 5a/I-08: das Gespräch direkt an einer Quelle weiterführen. */}
-              {onDazuFragen && (
-                <button type="button" onClick={() => onDazuFragen(s.title ?? "")}
-                  title="Dazu fragen" aria-label={`Zu „${s.title}" weiterfragen`}
-                  className="shrink-0 self-center rounded-md p-1 text-muted-foreground opacity-60 transition-opacity hover:bg-background hover:text-primary focus:opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden />
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-    </QuellenAbschnitt>
   );
 }
 
@@ -3271,9 +3348,11 @@ export const parteiMeinungenCache = new Map<string, {
 /** Lädt die verdichteten Fraktions-Positionen nach und übergibt sie an
  *  `ParteienListe` — die Darstellung teilt sich diese Seite mit app/g. */
 
-function ParteienBaustein({ question, beschlussIds, answerId, onFrageStellen }: {
+function ParteienBaustein({ question, beschlussIds, answerId, onFrageStellen, onStand }: {
   question: string; beschlussIds: number[]; answerId?: string | null;
   onFrageStellen?: (text: string) => void;
+  /** Meldet, ob noch geladen wird und wie viele Positionen da sind. */
+  onStand?: (stand: { laedt: boolean; n: number }) => void;
 }) {
   const [parties, setParteien] = useState<ParteiMeinung[]>(
     () => parteiMeinungenCache.get(question)?.parties ?? []);
@@ -3388,6 +3467,9 @@ function ParteienBaustein({ question, beschlussIds, answerId, onFrageStellen }: 
       ctrl.abort();
     };
   }, [question, idsKey, answerId]);
+
+  const anzahl = parties.length;
+  useEffect(() => { onStand?.({ laedt, n: anzahl }); }, [onStand, laedt, anzahl]);
 
   if (!laedt && parties.length < 2) return null; // dünne Lage: gar nicht
   return (

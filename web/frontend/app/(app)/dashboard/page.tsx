@@ -15,6 +15,7 @@ import { SitzungspauseBanner } from "@/components/sitzungspause-banner";
 import { LiveBanner } from "@/components/live-banner";
 import { FundstueckCard } from "@/components/fundstueck-card";
 import { SeitBesuchWidget } from "@/components/seit-besuch-widget";
+import { SitzungsberichtWidget } from "@/components/sitzungsbericht-widget";
 import { HeuteWidget, HeuteWidgetGrid } from "@/components/heute-widget";
 import { useUltra } from "@/lib/use-ultra";
 import { MeinViertelWidget } from "@/components/mein-viertel-widget";
@@ -214,7 +215,7 @@ export default function DashboardPage() {
               </p>
               <p className="mt-2 flex-1 text-hinweis text-muted-foreground">
                 {zahl.count > 0
-                  ? zahl.sentence ?? `${zahl.count === 1 ? "Beschluss" : "Beschlüsse"} in den letzten ${zahl.window_days} Tagen.`
+                  ? zahl.sentence
                   : "Noch keine neuen Beschlüsse — die Protokolle erscheinen meist ein bis drei Wochen nach einer Sitzung."}
               </p>
               {/* Design 28a/S5: Die auffälligste Zahl des Screens war in dieser
@@ -243,6 +244,9 @@ export default function DashboardPage() {
             </div>
           </div>}
         </HeuteWidget>
+        {/* Der Bericht vom Abend, in der Woche nach einer Ratssitzung: erst
+            was war, dann die Woche, die kommt. */}
+        <SitzungsberichtWidget size="wide" />
         {!ultra && woche}
         <MeinViertelWidget topics={topicsQuery.data} heuteIso={heuteIso} size="wide" />
         <RecentDecisions size="wide" />

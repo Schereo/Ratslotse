@@ -16,9 +16,61 @@ import re
 import sqlite3
 from collections.abc import Iterator
 from datetime import datetime
+from pathlib import Path
 
 from kern.dbfehler import tabelle_fehlt
+from council.agenda_results import RESULT_SUFFIX
+from council.matters import top_nummer
 from council.store_basis import StoreBasis
+
+#: The number before an item's title: "14.13 ", "TOP 6 – ", also several
+#: ("8.4 / 8.5 ", "4 und 5", "10.2–10.4"). After a dash only what is clearly a
+#: number of the agenda — "5 – 100 Jahre Frauenwahlrecht" keeps its hundred.
+_NUMMER_VORN = re.compile(
+    r"^\s*(?:TOP\s*)?\d+(?:\.\d+)*\.?"
+    r"(?:\s*(?:/|,|\bund\b|\bbis\b)\s*\d+(?:\.\d+)*(?![\d.])"
+    r"|\s*[–-]\s*(?:\d+(?:\.\d+)+(?![\d.])|\d+\s*$))*"
+    r"\s*[–—:-]?\s*")
+#: What the administration puts behind a title: "… - Bericht".
+_ART_HINTEN = re.compile(
+    r"\s+[-–]\s+(?:(?:mündl\w*\.?|schriftl\w*\.?)\s+)?"
+    r"(?:Beschluss|Bericht|Beschlussantrag|Antrag)(?:\s+mit\s+Bericht)?(?:\s+der\s+Verwaltung)?\s*$")
+
+
+def speech_title(top: str | None, official: str | None) -> str:
+    """The title of the agenda item someone spoke to, without its number.
+
+    The protocol often gives only the number or breaks off at the end of a
+    line ("… zur Stark-"); then the official title fills in."""
+    eigen = _NUMMER_VORN.sub("", top or "").strip()
+    amtlich = _ART_HINTEN.sub("", RESULT_SUFFIX.sub("", official or "")).strip()
+
+    def kern(t: str) -> str:
+        return re.sub(r"[\W_]+", "", t.lower())
+    if amtlich and kern(amtlich).startswith(kern(eigen)):
+        return amtlich
+    if eigen:
+        return eigen
+    nummer = top_nummer(top)
+    return f"Punkt {nummer}" if nummer else "Ohne Tagesordnungspunkt"
+
+
+def live_claim_quote_key(quote: str | None) -> str:
+    """Normalise a transcript quote into the per-session dedup key.
+
+    Lowercase, collapsed whitespace, capped at 200 characters.
+    """
+    return " ".join((quote or "").lower().split())[:200]
+
+
+def _clean_live_item_number(value: str | None) -> str | None:
+    """Strip public/non-public prefix (``Ö``/``N``) from an agenda item number."""
+    text = " ".join(str(value or "").split())
+    if not text:
+        return None
+    m = re.match(r"^(?:ö|n|ö\.|n\.)?\s*(\d+(?:\.\d+)*)$", text, re.I)
+    return m.group(1) if m else text
+
 
 class WortbeitraegeMixin(StoreBasis):
     """Die Wortbeitrags-Abfragen — nur zum Mitvererben."""
@@ -208,11 +260,243 @@ class WortbeitraegeMixin(StoreBasis):
             (ksinr,)).fetchall()
         return [dict(r) for r in rows]
 
+    def save_session_report(self, ksinr: int, headline: str | None, items: list[dict],
+                            version: int, model: str) -> None:
+        """Replace the evening report of one session
+        (``council/session_highlight.py``). Its wording for Instagram goes with
+        it: that belonged to the texts that are replaced."""
+        now = datetime.now().isoformat(timespec="seconds")
+        with self.transaktion():
+            self._conn.execute(
+                "INSERT OR REPLACE INTO council_session_reports "
+                "(ksinr, headline, items, version, model, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                (ksinr, headline, json.dumps(items, ensure_ascii=False), version, model, now))
+
+    def get_session_report(self, ksinr: int) -> dict | None:
+        """The stored evening report: ``headline``, ``items`` (parsed),
+        ``version``, ``model``, ``created_at``, ``instagram`` (parsed, or
+        ``None``) — or ``None``."""
+        row = self._conn.execute(
+            "SELECT * FROM council_session_reports WHERE ksinr = ?", (ksinr,)).fetchone()
+        if not row:
+            return None
+        return self._session_report(row)
+
+    @staticmethod
+    def _session_report(row) -> dict:
+        d = dict(row)
+        return {**d, "items": json.loads(d["items"]),
+                "instagram": json.loads(d["instagram"]) if d.get("instagram") else None}
+
+    def save_session_report_instagram(self, ksinr: int, wording: dict) -> None:
+        """Keep the wording for Instagram (``council/session_instagram.py``)
+        with the stored report of the session."""
+        with self.transaktion():
+            self._conn.execute("UPDATE council_session_reports SET instagram = ? WHERE ksinr = ?",
+                               (json.dumps(wording, ensure_ascii=False), int(ksinr)))
+
+    def latest_session_report(self, since: str) -> dict | None:
+        """The evening report of the latest session held on or after ``since``
+        (ISO date), with ``committee`` and ``session_date`` — or ``None``.
+        ``first`` says that no earlier session has a report: the very first
+        one may introduce itself."""
+        row = self._conn.execute(
+            "SELECT r.*, s.committee, s.session_date FROM council_session_reports r "
+            "JOIN council_sessions s ON s.ksinr = r.ksinr WHERE s.session_date >= ? "
+            "ORDER BY s.session_date DESC, r.ksinr DESC LIMIT 1", (since,)).fetchone()
+        if not row:
+            return None
+        earlier = self._conn.execute(
+            "SELECT 1 FROM council_session_reports r JOIN council_sessions s ON s.ksinr = r.ksinr "
+            "WHERE s.session_date < ? LIMIT 1", (row["session_date"],)).fetchone()
+        return {**self._session_report(row), "first": earlier is None}
+
     def live_events(self, ksinr: int) -> list[dict]:
         rows = self._conn.execute(
             "SELECT * FROM council_live_events WHERE ksinr = ? ORDER BY at_seconds, id",
             (ksinr,)).fetchall()
         return [dict(r) for r in rows]
+
+    def db_path(self) -> str | Path:
+        """Return the path of the underlying council SQLite database."""
+        return self._path
+
+    # ------------------------------------------------------- Live fact check
+
+    _LIVE_CLAIM_REVIEWS = (None, "ok", "false_alarm")
+    _LIVE_CLAIM_SOURCE_KEYS = ("document_id", "label", "url", "page", "quote", "scope")
+
+    def add_live_claim(self, ksinr: int, row: dict) -> int | None:
+        """Store one checked live claim for ``ksinr``.
+
+        Returns its id, or ``None`` when a claim with the same normalised
+        ``quote_key`` already exists for this session.
+        """
+        quote = str(row.get("quote") or "").strip()
+        quote_key = live_claim_quote_key(quote)
+        if not quote_key:
+            return None
+        raw_source = row.get("source")
+        source_json: str | None = None
+        if isinstance(raw_source, dict):
+            trimmed = {k: raw_source.get(k) for k in self._LIVE_CLAIM_SOURCE_KEYS}
+            source_json = json.dumps(trimmed, ensure_ascii=False)
+        elif isinstance(raw_source, str) and raw_source.strip():
+            source_json = raw_source.strip()
+        now = datetime.now().isoformat(timespec="seconds")
+        with self.transaktion():
+            cur = self._conn.execute(
+                """INSERT OR IGNORE INTO council_live_claims
+                   (ksinr, at_seconds, item_number, speaker, party, quote, quote_key,
+                    statement, kind, verdict, guard, note, source, verdict_ms, model,
+                    created_at, said_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    int(ksinr),
+                    int(row.get("at_seconds") or 0),
+                    _clean_live_item_number(row.get("item_number")),
+                    row.get("speaker") or None,
+                    row.get("party") or None,
+                    quote,
+                    quote_key,
+                    str(row.get("statement") or "").strip(),
+                    str(row.get("kind") or "other").strip(),
+                    str(row.get("verdict") or "not_found").strip(),
+                    row.get("guard") or None,
+                    row.get("note") or None,
+                    source_json,
+                    int(row["verdict_ms"]) if row.get("verdict_ms") is not None else None,
+                    row.get("model") or None,
+                    str(row.get("created_at") or now),
+                    row.get("said_at") or None,
+                ),
+            )
+        return int(cur.lastrowid) if cur.rowcount > 0 and cur.lastrowid else None
+
+    def set_live_claim_speaker(self, claim_id: int, speaker: str | None, party: str | None) -> None:
+        """Rename a stored claim after the chair's thanks corrected who spoke."""
+        with self.transaktion():
+            self._conn.execute(
+                "UPDATE council_live_claims SET speaker = ?, party = ? WHERE id = ?",
+                (speaker or None, party or None, int(claim_id)))
+
+    def live_claims(self, ksinr: int) -> list[dict]:
+        """Return all checked live claims of ``ksinr``, newest first, with ``source`` decoded."""
+        rows = self._conn.execute(
+            "SELECT * FROM council_live_claims WHERE ksinr = ? "
+            "ORDER BY said_at DESC, at_seconds DESC, id DESC",
+            (int(ksinr),),
+        ).fetchall()
+        out: list[dict] = []
+        for r in rows:
+            d = dict(r)
+            raw_source = d.get("source")
+            if isinstance(raw_source, str) and raw_source.strip():
+                try:
+                    decoded = json.loads(raw_source)
+                    d["source"] = decoded if isinstance(decoded, dict) else None
+                except (ValueError, TypeError):
+                    d["source"] = None
+            else:
+                d["source"] = None
+            out.append(d)
+        return out
+
+    def live_claim_quote_keys(self, ksinr: int) -> set[str]:
+        """Return the set of normalised ``quote_key`` values already stored for ``ksinr``."""
+        rows = self._conn.execute(
+            "SELECT quote_key FROM council_live_claims WHERE ksinr = ?",
+            (int(ksinr),),
+        ).fetchall()
+        return {str(r[0]) for r in rows if r[0]}
+
+    def save_live_claim_run(self, ksinr: int, *, started_at: str, updated_at: str, windows: int,
+                            errors: int, usd: float, capped: bool, finished: bool) -> None:
+        """Write how far the live fact check of ``ksinr`` has come (replaces the row)."""
+        with self.transaktion():
+            self._conn.execute(
+                "INSERT OR REPLACE INTO council_live_claim_runs "
+                "(ksinr, started_at, updated_at, windows, errors, usd, capped, finished) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (int(ksinr), started_at, updated_at, windows, errors, usd, int(capped), int(finished)))
+
+    def live_claim_run(self, ksinr: int) -> dict | None:
+        """The state written by ``save_live_claim_run`` — or ``None``."""
+        row = self._conn.execute(
+            "SELECT * FROM council_live_claim_runs WHERE ksinr = ?", (int(ksinr),)).fetchone()
+        return {**dict(row), "capped": bool(row["capped"]), "finished": bool(row["finished"])} if row else None
+
+    def save_live_floor(self, ksinr: int, *, kind: str, speaker: str | None, party: str | None,
+                        since: str, by_hand: bool, queue: list[str], people: list[dict]) -> None:
+        """Write who has the floor in the running session (replaces the row)."""
+        with self.transaktion():
+            self._conn.execute(
+                "INSERT OR REPLACE INTO council_live_floor "
+                "(ksinr, kind, speaker, party, since, by_hand, queue, people, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (int(ksinr), kind, speaker, party, since, int(by_hand),
+                 json.dumps(queue, ensure_ascii=False), json.dumps(people, ensure_ascii=False),
+                 datetime.now().astimezone().isoformat(timespec="seconds")))
+
+    def live_floor(self, ksinr: int) -> dict | None:
+        """The row of ``save_live_floor`` with ``queue`` and ``people`` parsed — or ``None``."""
+        row = self._conn.execute(
+            "SELECT * FROM council_live_floor WHERE ksinr = ?", (int(ksinr),)).fetchone()
+        if not row:
+            return None
+        return {**dict(row), "by_hand": bool(row["by_hand"]),
+                "queue": json.loads(row["queue"]), "people": json.loads(row["people"])}
+
+    def add_speaker_fix(self, ksinr: int, kind: str, name: str | None, at: str) -> int:
+        """Hand a speaker set by hand to the recorder."""
+        with self.transaktion():
+            cur = self._conn.execute(
+                "INSERT INTO council_live_speaker_fixes (ksinr, kind, name, at) VALUES (?, ?, ?, ?)",
+                (int(ksinr), kind, name, at))
+        return int(cur.lastrowid or 0)
+
+    def open_speaker_fixes(self, ksinr: int, since: str) -> list[dict]:
+        """Fixes set at or after ``since`` that the recorder has not taken over, oldest first."""
+        rows = self._conn.execute(
+            "SELECT * FROM council_live_speaker_fixes WHERE ksinr = ? AND taken_at IS NULL AND at >= ? "
+            "ORDER BY id", (int(ksinr), since)).fetchall()
+        return [dict(r) for r in rows]
+
+    def take_speaker_fix(self, fix_id: int) -> None:
+        """Mark a fix as taken over."""
+        with self.transaktion():
+            self._conn.execute("UPDATE council_live_speaker_fixes SET taken_at = ? WHERE id = ?",
+                               (datetime.now().astimezone().isoformat(timespec="seconds"), int(fix_id)))
+
+    def live_claim_sessions(self, limit: int = 20) -> list[dict]:
+        """Sessions with a live fact check, latest first: claims, corrections and
+        corrections nobody has looked at yet."""
+        rows = self._conn.execute(
+            "SELECT s.ksinr, s.committee, s.session_date, s.session_time, COUNT(c.id) AS claims, "
+            "COALESCE(SUM(c.verdict = 'differs'), 0) AS corrections, "
+            "COALESCE(SUM(c.verdict = 'differs' AND c.review IS NULL), 0) AS open "
+            "FROM council_sessions s LEFT JOIN council_live_claims c ON c.ksinr = s.ksinr "
+            "WHERE s.ksinr IN (SELECT ksinr FROM council_live_claims "
+            "                  UNION SELECT ksinr FROM council_live_claim_runs) "
+            "GROUP BY s.ksinr ORDER BY s.session_date DESC, s.session_time DESC LIMIT ?",
+            (int(limit),)).fetchall()
+        return [dict(r) for r in rows]
+
+    def review_live_claim(self, claim_id: int, review: str | None) -> bool:
+        """Set or clear the admin review on a stored live claim.
+
+        ``review`` must be ``"ok"``, ``"false_alarm"`` or ``None``.
+        Returns ``False`` if no claim with ``claim_id`` exists.
+        """
+        if review not in self._LIVE_CLAIM_REVIEWS:
+            raise ValueError(f"Invalid review value: {review!r}")
+        reviewed_at = datetime.now().isoformat(timespec="seconds") if review is not None else None
+        with self.transaktion():
+            cur = self._conn.execute(
+                "UPDATE council_live_claims SET review = ?, reviewed_at = ? WHERE id = ?",
+                (review, reviewed_at, int(claim_id)),
+            )
+        return cur.rowcount > 0
 
     def wortbeitraege_von_sprecher(self, nachname: str, limit: int = 120) -> list[dict]:
         """Alle Wortbeiträge, deren Sprecher-Feld den Nachnamen trägt —
@@ -235,13 +519,49 @@ class WortbeitraegeMixin(StoreBasis):
             [f"%{v}%" for v in varianten] + [limit]).fetchall()
         return [dict(r) for r in rows]
 
-    def speeches_of_person(self, name: str) -> list[dict]:
+    def speeches_since(self, since: str) -> list[dict]:
+        """Every speech from ``since`` (ISO date) on, whoever held it — the
+        rows ``speeches_of_person(among=…)`` picks from. Without the questions
+        of residents."""
+        rows = self._conn.execute(
+            # CROSS JOIN: the few hundred sessions first, then their speeches.
+            "SELECT w.id, w.ksinr, w.page, w.speaker, w.party, w.kind, w.top, w.text, "
+            "       cs.committee, cs.session_date "
+            "FROM council_sessions cs CROSS JOIN council_speeches w ON w.ksinr = cs.ksinr "
+            "WHERE cs.session_date >= ? AND w.kind != 'citizen_question'", (since,)).fetchall()
+        return [dict(r) for r in rows]
+
+    def items_of(self, speeches: list[dict]) -> list[dict]:
+        """For each speech the item it belongs to: ``title`` and
+        ``decision_id`` (``None`` while there is no decision)."""
+        found = self._items_at(speeches)
+        out: list[dict] = []
+        for w in speeches:
+            item = found.get((w["ksinr"], top_nummer(w["top"]))) or {}
+            out.append({"decision_id": item.get("decision_id"), "title": speech_title(w["top"], item.get("title"))})
+        return out
+
+    def speeches_of_person(self, name: str, among: list[dict] | None = None) -> list[dict]:
         """ALLE Wortbeiträge genau dieser Person, neueste zuerst.
 
-        Über alle Namensformen (s. :data:`council.namensformen.GRUPPEN`) und
-        ohne Namensvettern mit anderem Vornamen (``_spricht_diese_person``).
-        Die Personen-Seite blättert darin; die KI-Frage wählt daraus die zur
-        Frage passenden (``embeddings.search_wortbeitraege_von_person``).
+        ``among``: pick from these rows (:meth:`speeches_since`) instead of
+        searching the whole table. Whoever asks for the whole council saves 52
+        searches through 109,000 speeches (4 s).
+
+        Über alle Namensformen (s. :data:`council.namensformen.GRUPPEN`). Die
+        Personen-Seite blättert darin; die KI-Frage wählt daraus die zur Frage
+        passenden (``embeddings.search_wortbeitraege_von_person``).
+
+        **Der Nachname allein ist keine Person.** „Schilling" sind im Bestand
+        Rita, Michael und Daniel Schilling. Bis 12/2026 bekam jeder von ihnen
+        jeden solchen Beitrag: Auf der Seite von Daniel Schilling (Volt), eine
+        Sitzung im Rat, standen 1.490 — fast alle von Rita Schilling (Grüne).
+        Über alle Ratsmitglieder waren es rund 6.500 Beiträge von jemand
+        anderem. Wer gemeint ist, sagt die Anwesenheitsliste der Sitzung
+        (:meth:`_bare_speaker`).
+
+        Einwohnerfragen zählen nicht mit: Ein Ratsmitglied fragt dort nicht,
+        ein gleichnamiger Einwohner schon.
         """
         def zerlegen(n: str) -> tuple[str, str] | None:
             teile = [t for t in n.replace(".", " ").replace(",", " ").split()
@@ -263,15 +583,40 @@ class WortbeitraegeMixin(StoreBasis):
                 bekannte_teile.add(self._falte_namen(t))
         bekannt = frozenset(bekannte_teile)
 
-        roh: dict = {}
+        slug = self.person_slug(name)
+        meine: dict[int, dict] = {}
         for nachname in dict.fromkeys(n for n, _ in formen):
-            for w in self.wortbeitraege_von_sprecher(nachname, limit=5000):
-                roh[w["id"]] = w
-        meine = [w for w in roh.values()
-                 if any(self._spricht_diese_person(w.get("speaker") or "", v, n, bekannt)
-                        for n, v in formen)]
-        meine.sort(key=lambda w: (w.get("session_date") or "", w["id"]), reverse=True)
-        return meine
+            vornamen = [v for n, v in formen if n == nachname]
+            namesakes = self._people_named(nachname)
+            # Ein paar Dutzend Schreibweisen auf Tausende Beiträge: je
+            # Schreibweise einmal vergleichen.
+            arten: dict[str, set[str | None]] = {}
+            rows = self.wortbeitraege_von_sprecher(nachname, limit=5000) if among is None else among
+            for w in rows:
+                if w["kind"] == "citizen_question":
+                    continue
+                speaker = w.get("speaker") or ""
+                if speaker not in arten:
+                    arten[speaker] = {self._name_match(speaker, v, nachname, bekannt) for v in vornamen}
+                if "full" in arten[speaker] or (
+                        "bare" in arten[speaker] and self._bare_speaker(w, namesakes, slug)):
+                    meine[w["id"]] = w
+        return sorted(meine.values(), key=lambda w: (w.get("session_date") or "", w["id"]), reverse=True)
+
+    def speeches_of_surname(self, surname: str) -> list[dict]:
+        """Die Beiträge aller mit diesem Nachnamen, neueste zuerst — für eine
+        Frage, die nur „Schilling" sagt. Wo die Anwesenheitsliste es hergibt,
+        trägt ``speaker`` den vollen Namen: So kann die Antwort die
+        Namensvettern auseinanderhalten."""
+        rows = self.wortbeitraege_von_sprecher(surname, limit=5000)
+        namesakes = self._people_named(surname)
+        for w in rows:
+            if self._name_match(w.get("speaker") or "", "", surname) != "bare":
+                continue
+            who = [slug for slug in namesakes.people if self._bare_speaker(w, namesakes, slug)]
+            if len(who) == 1:
+                w["speaker"] = namesakes.names[who[0]]
+        return rows
 
     def wortbeitraege_person(self, name: str, committee: str | None = None,
                              offset: int = 0, limit: int = 20) -> dict:
@@ -298,14 +643,43 @@ class WortbeitraegeMixin(StoreBasis):
         zaehler = Counter(w["committee"] for w in meine if w.get("committee"))
         gefiltert = [w for w in meine if not committee or w.get("committee") == committee]
         page = gefiltert[max(0, offset): max(0, offset) + max(1, min(limit, 100))]
+        items = [{"kind": w["kind"], "agenda_item": w["top"], "text": w["text"],
+                  "committee": w["committee"], "session_date": w["session_date"],
+                  "ksinr": w["ksinr"], **item}
+                 for w, item in zip(page, self.items_of(page))]
         return {
-            "items": [{"kind": w["kind"], "agenda_item": w["top"], "text": w["text"],
-                       "committee": w["committee"], "session_date": w["session_date"]}
-                      for w in page],
+            "items": items,
             "total": len(gefiltert),
             "overall": len(meine),
             "committees": [{"committee": k, "n": n} for k, n in zaehler.most_common()],
         }
+
+    def _items_at(self, speeches: list[dict]) -> dict[tuple[int, str], dict]:
+        """(session, item number) → decision and official title, for the
+        sessions of these speeches: the way from what someone said to what
+        came of it. About four fifths of all speeches have a decision
+        (measured 21.12.2026: 87,107 of 109,208); of the 19,314 that carry
+        nothing but a number, 106 find no title."""
+        sitzungen = sorted({int(w["ksinr"]) for w in speeches})
+        if not sitzungen:
+            return {}
+        ph = ",".join("?" * len(sitzungen))
+        out: dict[tuple[int, str], dict] = {}
+        # Decisions first: they carry the numbering of the protocol, like the
+        # speeches; the agenda may have been renumbered in the session.
+        for r in self._conn.execute(
+                f"SELECT id, ksinr, item_number, title FROM council_decisions "
+                f"WHERE ksinr IN ({ph}) ORDER BY id", sitzungen):
+            nummer = top_nummer(r["item_number"])
+            if nummer:
+                out.setdefault((r["ksinr"], nummer), {"decision_id": r["id"], "title": r["title"]})
+        for r in self._conn.execute(
+                f"SELECT ksinr, item_number, title FROM council_agenda_items "
+                f"WHERE ksinr IN ({ph}) AND is_public = 1 ORDER BY id", sitzungen):
+            nummer = top_nummer(r["item_number"])
+            if nummer:
+                out.setdefault((r["ksinr"], nummer), {"decision_id": None, "title": r["title"]})
+        return out
 
     def save_wortbeitraege(self, ksinr: int, rows: list[dict]) -> int:
         """Beiträge einer Sitzung ersetzen (ein Protokoll = eine Wahrheit) —
@@ -330,10 +704,19 @@ class WortbeitraegeMixin(StoreBasis):
                 "UPDATE council_protocols SET contributions_extracted_at = ? WHERE ksinr = ?",
                 (now, ksinr))
             n = 0
+            # Nennt das Protokoll beim Beitrag keine Fraktion, steht sie in der
+            # Anwesenheitsliste desselben Protokolls. Bis 12/2026 füllte das nur
+            # die Punkt-Seite beim Lesen; Personenseite, Frag den Rat und Quiz
+            # sahen 5.460 Beiträge von Ratsmitgliedern ohne Partei.
+            from council.arguments import faction_from_roster
+            roster = [dict(a) for a in self._conn.execute(
+                "SELECT name, party, role FROM council_attendance WHERE ksinr = ?", (ksinr,))]
             for pos, r in enumerate(rows):
                 text = (r.get("text") or "").strip()
                 if not text:
                     continue
+                if not (r.get("party") or "").strip() and r.get("kind") in (None, "", "speech", "inquiry"):
+                    r = {**r, "party": faction_from_roster(r.get("speaker"), roster)}
                 cur = self._conn.execute(
                     "INSERT INTO council_speeches "
                     "(ksinr, position, kind, top, speaker, party, text, answer, extracted_at) "
@@ -348,6 +731,29 @@ class WortbeitraegeMixin(StoreBasis):
                     (cur.lastrowid, inhalt))
                 n += 1
             return n
+
+    def speeches_containing(self, ksinr: int, top_number: str, speaker: str, part: str) -> list[dict]:
+        """The speeches of one speaker at one agenda item whose summary
+        contains ``part`` word for word."""
+        return [dict(r) for r in self._conn.execute(
+            "SELECT id, speaker, party, top, text, answer FROM council_speeches "
+            "WHERE ksinr = ? AND top LIKE ? AND speaker LIKE ? AND instr(text, ?) > 0",
+            (ksinr, f"{top_number} %", f"%{speaker}%", part))]
+
+    def correct_speech(self, speech: dict, text: str) -> None:
+        """Give a speech (row of ``speeches_containing``) a new summary, with
+        its search row. The vector is dropped; ``embeddings.
+        embed_wortbeitraege_missing`` computes it anew."""
+        content = " ".join(x for x in (speech["speaker"], speech["party"], speech["top"],
+                                       text, speech["answer"]) if x)
+        with self._conn:
+            self._conn.execute("UPDATE council_speeches SET text = ? WHERE id = ?",
+                               (text, speech["id"]))
+            self._conn.execute(
+                "UPDATE council_speeches_fts SET content = REPLACE(?, 'ß', 'ss') WHERE rowid = ?",
+                (content, speech["id"]))
+            self._conn.execute("DELETE FROM council_speeches_embeddings WHERE contribution_id = ?",
+                               (speech["id"],))
 
     def protocol_raw_text(self, ksinr: int) -> str | None:
         row = self._conn.execute(
@@ -413,6 +819,31 @@ class WortbeitraegeMixin(StoreBasis):
                 WHERE w.id IN ({ph})""", ids).fetchall()
         by_id = {r["id"]: dict(r) for r in rows}
         return [by_id[i] for i in ids if i in by_id]
+
+    def speech_ids_since(self, day: str) -> set[int]:
+        """The ids of all speeches held on or after ``day`` (ISO date)."""
+        return {r[0] for r in self._conn.execute(
+            """SELECT w.id FROM council_sessions cs
+               JOIN council_speeches w ON w.ksinr = cs.ksinr
+               WHERE cs.session_date >= ?""", (day,))}
+
+    def wortbeitraege_am_punkt(self, ksinr: int, top: str) -> list[dict]:
+        """The speeches of one session at one agenda point, in the order of
+        the minutes. ``top`` is the bare number ("6.1"); the minutes write it
+        in front of the title ("6.1 Stadion Oldenburg …")."""
+        nummer = str(top or "").strip()
+        if not nummer:
+            return []
+        rows = self._conn.execute(
+            """SELECT w.id, w.ksinr, w.top, w.speaker, w.party, w.text, w.page,
+                      cs.committee, cs.session_date
+               FROM council_speeches w
+               LEFT JOIN council_sessions cs ON cs.ksinr = w.ksinr
+               WHERE w.ksinr = ? AND w.kind = 'speech'
+               ORDER BY w.position""", (int(ksinr),)).fetchall()
+        return [dict(r) for r in rows
+                if str(r["top"] or "").strip() == nummer
+                or str(r["top"] or "").strip().startswith(nummer + " ")]
 
     def protokoll_seiten_grundlage(self, ksinr: int) -> tuple[str, list[int]] | None:
         """(raw_text, page_offsets) eines Protokolls — oder None, wenn die
@@ -493,7 +924,7 @@ class WortbeitraegeMixin(StoreBasis):
 
     def wortbeitraege_zu_beschluessen(self, decisions: list[dict], max_gesamt: int = 6,
                                       max_je_top: int = 4,
-                                      speaker: str = "") -> list[dict]:
+                                      speaker: str = "", person: str = "") -> list[dict]:
         """Die Debatte, die zu diesen Beschlüssen GEHÖRT — über die Station,
         nicht über Wortähnlichkeit.
 
@@ -534,6 +965,10 @@ class WortbeitraegeMixin(StoreBasis):
                 LEFT JOIN council_sessions cs ON cs.ksinr = w.ksinr
                 WHERE w.ksinr IN ({ph}) AND w.top IS NOT NULL{sprecher_filter}
                 ORDER BY cs.session_date DESC, w.id""", params).fetchall()
+        if person:
+            # Der Nachname allein nähme die Namensvettern mit.
+            eigene = {w["id"] for w in self.speeches_of_person(person)}
+            rows = [r for r in rows if r["id"] in eigene]
         treffer: list[dict] = []
         je_top: dict[tuple[int, str], int] = {}
         for r in rows:

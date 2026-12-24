@@ -38,8 +38,10 @@ function StatsInner() {
           />
         </div>
       ) : (
-        <EmptyState mascot="sleep" title="Noch keine gespielten Fragen"
-          hint="Spiel eine Runde im Quiz — danach siehst du hier deinen Fortschritt je Gebiet." />
+        <div className="mt-6">
+          <EmptyState mascot="sleep" title="Noch keine gespielten Fragen"
+            hint="Spiel eine Runde im Quiz — danach siehst du hier deinen Fortschritt je Gebiet." />
+        </div>
       )}
     </div>
   );

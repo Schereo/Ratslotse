@@ -1,0 +1,446 @@
+{
+ "name": "dez19-pipeline",
+ "started": "2026-12-19T21:45:32",
+ "budget_usd": 25.0,
+ "weg": "ask",
+ "goal": "Trefferquote und Abdeckung im breiten Satz: Einzelheit am Beschluss, Folgefragen, Suche bei vielen Beschlüssen, Vergleiche",
+ "measurements": [
+  {
+   "file": "ask-s1-basis-a.json",
+   "usd": 0.903
+  },
+  {
+   "file": "ask-s1-basis-b.json",
+   "usd": 0.903
+  },
+  {
+   "file": "ask-s1-r2-a.json",
+   "usd": 0.903
+  },
+  {
+   "file": "ask-s1-r2-b.json",
+   "usd": 0.903
+  },
+  {
+   "file": "ask-s1-r5-a.json",
+   "usd": 0.903
+  },
+  {
+   "file": "ask-s1-r5-b.json",
+   "usd": 0.903
+  },
+  {
+   "file": "ask-s1-r5-c.json",
+   "usd": 0.903
+  },
+  {
+   "file": "ask-s1-r5-d.json",
+   "usd": 0.903
+  },
+  {
+   "file": "ask-s1-r6-a.json",
+   "usd": 0.903
+  },
+  {
+   "file": "ask-s1-r6-b.json",
+   "usd": 0.903
+  },
+  {
+   "file": "nachtrag: abgebrochener Einzellauf (163 Fälle), sechs Proben (109 Fälle), Differenz der Schätzung zum gemessenen Verbrauch (llm_usage, 11.38 $)",
+   "usd": 2.35
+  },
+  {
+   "file": "nachtrag 2: nach dem Abschluss 24 Antworten in drei Proben (Altstand-Regel neutral formuliert) und zwölf für die Suchränge der abgeschnittenen Fälle (llm_usage, 11.49 $)",
+   "usd": 0.11
+  },
+  {
+   "file": "ask-s1-r8-a.json",
+   "usd": 1.0535
+  },
+  {
+   "file": "ask-s1-r8-b.json",
+   "usd": 1.0535
+  },
+  {
+   "file": "ask-s1-r8-c.json",
+   "usd": 1.0535
+  },
+  {
+   "file": "ask-s1-r8-d.json",
+   "usd": 1.0535
+  },
+  {
+   "file": "nachtrag 3: Runde 4 kostet gemessen 1,17 $ je Lauf statt der geschätzten 1,05 $ (breiterer Prompt), dazu zwei Proben mit vier und drei Antworten (llm_usage, 16.21 $)",
+   "usd": 0.5
+  }
+ ],
+ "rounds": [
+  {
+   "n": 1,
+   "when": "2026-12-20T00:46:54",
+   "change": "Bündel: Beschlusstext und Abstimmung in der Kontextzeile; Folgefrage aufgelöst an das Antwortmodell; Themenakte lässt den Suchkopf stehen; Ortsfrage sucht im ganzen Ort",
+   "branch": "schleife-r2-buendel",
+   "commit": "719165b76",
+   "base": [
+    "ask-s1-basis-a.json",
+    "ask-s1-basis-b.json"
+   ],
+   "candidate": [
+    "ask-s1-r2-a.json",
+    "ask-s1-r2-b.json"
+   ],
+   "verdict": "annehmen",
+   "reasons": [
+    "Kontext-Recall besser (+4 Pp, Schwelle 3 Pp)",
+    "Kernfakten besser (+12 Pp, Schwelle 5 Pp)",
+    "Abdeckung besser (+12 Pp, Schwelle 3 Pp)"
+   ],
+   "measures": {
+    "optimierung": {
+     "recall": {
+      "n": 213,
+      "base": 0.8976,
+      "cand": 0.938,
+      "diff": 0.0404,
+      "margin": 0.0334,
+      "signal": "besser"
+     },
+     "kern": {
+      "n": 216,
+      "base": 0.799,
+      "cand": 0.9155,
+      "diff": 0.1165,
+      "margin": 0.0458,
+      "signal": "besser"
+     },
+     "abdeckung": {
+      "n": 216,
+      "base": 0.5315,
+      "cand": 0.6546,
+      "diff": 0.1231,
+      "margin": 0.031,
+      "signal": "besser"
+     },
+     "lesewert": {
+      "n": 0,
+      "base": null,
+      "cand": null,
+      "diff": null,
+      "margin": null,
+      "signal": "offen"
+     }
+    },
+    "holdout": {
+     "recall": {
+      "n": 85,
+      "base": 0.9033,
+      "cand": 0.9462,
+      "diff": 0.0429,
+      "margin": 0.0535,
+      "signal": "offen"
+     },
+     "kern": {
+      "n": 85,
+      "base": 0.8138,
+      "cand": 0.9186,
+      "diff": 0.1049,
+      "margin": 0.0809,
+      "signal": "besser"
+     },
+     "abdeckung": {
+      "n": 85,
+      "base": 0.5476,
+      "cand": 0.6916,
+      "diff": 0.144,
+      "margin": 0.0568,
+      "signal": "besser"
+     },
+     "lesewert": {
+      "n": 0,
+      "base": null,
+      "cand": null,
+      "diff": null,
+      "margin": null,
+      "signal": "offen"
+     }
+    }
+   },
+   "usd": 3.612
+  },
+  {
+   "n": 2,
+   "when": "2026-12-20T02:33:49",
+   "change": "Annahmen der Frage prüfen; Altstand-Regel nennt das Gremium aus der Beschlusszeile statt „der Rat“",
+   "branch": "schleife-r5-annahme",
+   "commit": "393a07cad",
+   "base": [
+    "ask-s1-r2-a.json",
+    "ask-s1-r2-b.json"
+   ],
+   "candidate": [
+    "ask-s1-r5-a.json",
+    "ask-s1-r5-b.json",
+    "ask-s1-r5-c.json",
+    "ask-s1-r5-d.json"
+   ],
+   "verdict": "nicht lesbar",
+   "reasons": [
+    "kein Maß liegt über der Streuung"
+   ],
+   "measures": {
+    "optimierung": {
+     "recall": {
+      "n": 213,
+      "base": 0.938,
+      "cand": 0.9445,
+      "diff": 0.0065,
+      "margin": 0.0171,
+      "signal": "offen"
+     },
+     "kern": {
+      "n": 216,
+      "base": 0.9155,
+      "cand": 0.923,
+      "diff": 0.0075,
+      "margin": 0.0223,
+      "signal": "offen"
+     },
+     "abdeckung": {
+      "n": 216,
+      "base": 0.6546,
+      "cand": 0.651,
+      "diff": -0.0036,
+      "margin": 0.0158,
+      "signal": "offen"
+     },
+     "lesewert": {
+      "n": 0,
+      "base": null,
+      "cand": null,
+      "diff": null,
+      "margin": null,
+      "signal": "offen"
+     }
+    },
+    "holdout": {
+     "recall": {
+      "n": 85,
+      "base": 0.9462,
+      "cand": 0.951,
+      "diff": 0.0048,
+      "margin": 0.0266,
+      "signal": "offen"
+     },
+     "kern": {
+      "n": 85,
+      "base": 0.9186,
+      "cand": 0.9231,
+      "diff": 0.0044,
+      "margin": 0.0359,
+      "signal": "offen"
+     },
+     "abdeckung": {
+      "n": 85,
+      "base": 0.6916,
+      "cand": 0.6859,
+      "diff": -0.0058,
+      "margin": 0.0238,
+      "signal": "offen"
+     },
+     "lesewert": {
+      "n": 0,
+      "base": null,
+      "cand": null,
+      "diff": null,
+      "margin": null,
+      "signal": "offen"
+     }
+    }
+   },
+   "usd": 3.612
+  },
+  {
+   "n": 3,
+   "when": "2026-12-20T03:28:02",
+   "change": "Altstand-Regel nennt das Gremium aus der Beschlusszeile statt „der Rat“",
+   "branch": "schleife-r6-gremium",
+   "commit": "393a07cad",
+   "base": [
+    "ask-s1-r2-a.json",
+    "ask-s1-r2-b.json"
+   ],
+   "candidate": [
+    "ask-s1-r6-a.json",
+    "ask-s1-r6-b.json"
+   ],
+   "verdict": "nicht lesbar",
+   "reasons": [
+    "kein Maß liegt über der Streuung"
+   ],
+   "measures": {
+    "optimierung": {
+     "recall": {
+      "n": 213,
+      "base": 0.938,
+      "cand": 0.9429,
+      "diff": 0.0049,
+      "margin": 0.015,
+      "signal": "offen"
+     },
+     "kern": {
+      "n": 216,
+      "base": 0.9155,
+      "cand": 0.9178,
+      "diff": 0.0023,
+      "margin": 0.0248,
+      "signal": "offen"
+     },
+     "abdeckung": {
+      "n": 216,
+      "base": 0.6546,
+      "cand": 0.6602,
+      "diff": 0.0056,
+      "margin": 0.0172,
+      "signal": "offen"
+     },
+     "lesewert": {
+      "n": 0,
+      "base": null,
+      "cand": null,
+      "diff": null,
+      "margin": null,
+      "signal": "offen"
+     }
+    },
+    "holdout": {
+     "recall": {
+      "n": 85,
+      "base": 0.9462,
+      "cand": 0.948,
+      "diff": 0.0018,
+      "margin": 0.0269,
+      "signal": "offen"
+     },
+     "kern": {
+      "n": 85,
+      "base": 0.9186,
+      "cand": 0.9128,
+      "diff": -0.0059,
+      "margin": 0.0422,
+      "signal": "offen"
+     },
+     "abdeckung": {
+      "n": 85,
+      "base": 0.6916,
+      "cand": 0.6853,
+      "diff": -0.0064,
+      "margin": 0.0272,
+      "signal": "offen"
+     },
+     "lesewert": {
+      "n": 0,
+      "base": null,
+      "cand": null,
+      "diff": null,
+      "margin": null,
+      "signal": "offen"
+     }
+    }
+   },
+   "usd": 1.806
+  },
+  {
+   "n": 4,
+   "when": "2026-12-20T05:57:26",
+   "change": "30 Suchtreffer im Antwort-Kontext statt 20; Nachzügler und Partei-Anträge kommen dazu statt Plätze zu nehmen; Themenakte lässt die obersten 20 stehen",
+   "branch": "schleife-r8-schnitt",
+   "commit": "ce52e0877",
+   "base": [
+    "ask-s1-r2-a.json",
+    "ask-s1-r2-b.json"
+   ],
+   "candidate": [
+    "ask-s1-r8-a.json",
+    "ask-s1-r8-b.json",
+    "ask-s1-r8-c.json",
+    "ask-s1-r8-d.json"
+   ],
+   "verdict": "annehmen",
+   "reasons": [
+    "Kontext-Recall besser (+2 Pp, Schwelle 2 Pp)"
+   ],
+   "measures": {
+    "optimierung": {
+     "recall": {
+      "n": 213,
+      "base": 0.938,
+      "cand": 0.9583,
+      "diff": 0.0203,
+      "margin": 0.0184,
+      "signal": "besser"
+     },
+     "kern": {
+      "n": 216,
+      "base": 0.9155,
+      "cand": 0.9197,
+      "diff": 0.0042,
+      "margin": 0.0216,
+      "signal": "offen"
+     },
+     "abdeckung": {
+      "n": 216,
+      "base": 0.6546,
+      "cand": 0.6569,
+      "diff": 0.0022,
+      "margin": 0.0158,
+      "signal": "offen"
+     },
+     "lesewert": {
+      "n": 0,
+      "base": null,
+      "cand": null,
+      "diff": null,
+      "margin": null,
+      "signal": "offen"
+     }
+    },
+    "holdout": {
+     "recall": {
+      "n": 85,
+      "base": 0.9462,
+      "cand": 0.9621,
+      "diff": 0.0159,
+      "margin": 0.0248,
+      "signal": "offen"
+     },
+     "kern": {
+      "n": 85,
+      "base": 0.9186,
+      "cand": 0.9294,
+      "diff": 0.0108,
+      "margin": 0.0396,
+      "signal": "offen"
+     },
+     "abdeckung": {
+      "n": 85,
+      "base": 0.6916,
+      "cand": 0.6984,
+      "diff": 0.0067,
+      "margin": 0.0262,
+      "signal": "offen"
+     },
+     "lesewert": {
+      "n": 0,
+      "base": null,
+      "cand": null,
+      "diff": null,
+      "margin": null,
+      "signal": "offen"
+     }
+    }
+   },
+   "usd": 4.214,
+   "note": "nicht gemergt — Entwurf #2230 bei Tim: nur der Kontext-Recall liegt über der Streuung, die Antwort wird 13 % teurer"
+  }
+ ]
+}

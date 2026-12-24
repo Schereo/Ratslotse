@@ -106,7 +106,7 @@ export function JumpBar({ sections }: { sections: readonly PlanSection[] }) {
               className={cn("gleit-knopf relative inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] font-medium active:scale-[0.97]",
                 on ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground")}>
               {s.label}
-              {s.count != null && <span className="font-mono text-[10.5px] tabular-nums opacity-80">{s.count}</span>}
+              {s.count != null && <span className="font-mono text-[10.5px] tabular-nums">{s.count}</span>}
             </button>
           );
         })}

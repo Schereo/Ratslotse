@@ -59,6 +59,50 @@ def test_wortdiff_geglaettet_laesst_lange_gleiche_strecken_und_die_raender_stehe
 def test_fassungsbezug():
     assert motions.base_reference("Änderungsantrag für die Beschlussvorlage 26/0351/1 zur Studie", "26/0714") == "26/0351/1"
     assert motions.base_reference("Antrag zu TOP 9 der Vorlage 26/0792", "26/0792") is None
+    # A cited paper is no base: the FDP motion of 14.12.2026 mentions an accident report.
+    assert motions.base_reference("Laut Bericht (Vorlage 26/0602) gab es dort keine Unfälle.", "26/0950") is None
+    # The decision it adds to is one, even from another year (CDU, 08.10.2026).
+    assert motions.base_reference("Der Ratsbeschluss von 2016 (Vorlage 16/0667) wird wie folgt ergänzt: …", "26/0813") == "16/0667"
+    # Another version of the item's own template is one.
+    assert motions.base_reference("Der Punkt 2 der Vorlage 26/0351/1 wird gestrichen.", "26/0351/2") == "26/0351/1"
+
+
+def test_applicants_are_the_senders_not_whoever_the_motion_mentions():
+    body = "Die Kreuzung ist übersichtlich. " * 30
+    fdp = f"FDP-Fraktion im Rat der Stadt Oldenburg\n{body}Der Antrag der Fraktion Bündnis 90/Die Grünen. {body}"
+    assert motions.applicants("Änderungsantrag abknickende Vorfahrt", fdp) == ["FDP"]
+    # The group is the sender; its letterhead lists the members with their party.
+    group = "Gruppe Zukunft Oldenburg\nHolger Muster (Piraten)\n" + body
+    assert motions.applicants("Antrag DaZ", group) == ["Zukunft Oldenburg"]
+    assert motions.applicants("Antrag der Gruppe Zukunft für Oldenburg", "") == ["Zukunft Oldenburg"]
+    # „für Oldenburg" is the city, and the answered motion is not the sender's.
+    assert motions.applicants("Antrag Einführung einer App für Oldenburg", fdp) == ["FDP"]
+    assert motions.applicants("Antrag der Gruppe Für Oldenburg", "") == ["Für Oldenburg"]
+    assert motions.applicants("Änderungsantrag zum Änderungsantrag der Fraktion Die Linke zum AAA (Grüne)", "") == ["Grüne"]
+    # An advisory member moves alone, whoever the letter mentions.
+    letter = f"Prof. Dr. Muster\n{body}Die Grünen haben 2025 einen Wettbewerb für Oldenburg angeregt."
+    title = "Entsiegelung (Beratendes Mitglied Herr Prof. Dr. Muster vom 27.08.2026) - Beschlussantrag"
+    assert motions.applicants("Antrag Entsiegelung", letter, title) == []
+    # A joint motion names its senders below the letterhead of the one who typed it.
+    joint = "SPD-Fraktion\nGemeinsamer Antrag\n" + body + "Für die Fraktion Die Linke. " + body
+    assert motions.applicants("Antrag Winterquartier", joint) == ["SPD", "Die Linke"]
+
+
+def test_wording_has_every_point_and_stops_at_the_reasoning():
+    text = ("SPD-Fraktion\nBeschlussantrag für die Sitzung am 21.12.2026\nBeschlussvorschlag:\n"
+            "1. Die Verwaltung legt eine Kosten-\naufstellung vor.\n2.\nDer Rat entscheidet danach.\n"
+            "Begründung:\nDie Zahlen sind alt.")
+    assert motions.wording(text) == "1. Die Verwaltung legt eine Kostenaufstellung vor.\n2. Der Rat entscheidet danach."
+    # Without the line that ends it, the reasoning would read as part of the request.
+    assert motions.wording(text.replace("Begründung:\n", "")) is None
+    assert motions.wording("Die SPD beantragt einen Bericht.\nBegründung:\nDarum.") is None
+    # The Symbol font's bullet is a point; a letterhead in the cut spoils it.
+    assert motions.wording("Beschlussvorschlag:\nZu prüfen ist\n\uf0b7 der Bedarf\n\uf0b7 die Miete\nBegründung:") \
+        == "Zu prüfen ist\n• der Bedarf\n• die Miete"
+    assert motions.wording("Beschlussvorschlag:\n1. Es wird geprüft.\nAn den Oberbürgermeister\nBegründung:") is None
+    # Stored texts have the page number „-2-" glued to the letterhead's line.
+    glued = "Büro FDP-Fraktion\nBeschlussvorschlag:\n1. Es wird geprüft.\n-2Büro FDP-Fraktion\n2. Es wird berichtet.\nBegründung:"
+    assert motions.wording(glued) == "1. Es wird geprüft.\n2. Es wird berichtet."
 
 
 def _material():

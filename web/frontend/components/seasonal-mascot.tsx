@@ -3,6 +3,8 @@
 import * as React from "react";
 import { useEffect, useState } from "react";
 import { MascotFamily } from "@/components/mascot";
+import { useSeasonSource } from "@/components/lotti";
+import { cn } from "@/lib/utils";
 import { getMascotTheme, type MascotTheme } from "@/lib/mascot-theme";
 
 /**
@@ -26,8 +28,35 @@ export function useMascotTheme(): MascotTheme | null {
   return theme;
 }
 
-/** Die ganze Familie, automatisch der Jahreszeit entsprechend gekleidet. */
-export function SeasonalFamily(props: Omit<React.ComponentProps<typeof MascotFamily>, "theme">) {
+/** Lotti mit den Küken, der Jahreszeit entsprechend gekleidet: ein Bild aus
+ *  dem Lotti-Studio je Outfit (`familie.webp` im Bündel-Ordner), dieselben
+ *  Figuren wie in der bewegten Szene der Startseite. Gezeichnet ist die
+ *  Familie nur noch an Ostern, zum CSD und an Halloween, für deren Kostüme es
+ *  kein Bild gibt. Die Höhe kommt von außen, sie steht also schon, bevor
+ *  Datum und Bild da sind. */
+export function SeasonalFamily({ className }: { className?: string }) {
   const theme = useMascotTheme();
-  return <MascotFamily {...props} theme={theme} />;
+  const source = useSeasonSource();
+  if (theme?.holiday && theme.holiday !== "christmas") {
+    return (
+      <div className={cn("flex items-center justify-center overflow-hidden", className)}>
+        <MascotFamily theme={theme} className="shrink-0 scale-[0.62] sm:scale-90 lg:scale-100" />
+      </div>
+    );
+  }
+  return (
+    <div className={cn("aspect-[960/708]", className)}>
+      {source && (
+        // eslint-disable-next-line @next/next/no-img-element -- fertig verkleinert, eigener Zwischenspeicher
+        <img loading="lazy"
+          src={`${source}familie.webp`}
+          width={960}
+          height={708}
+          alt="Lotti, die Lotsenmöwe, mit drei Küken"
+          className="h-full w-full object-contain"
+          draggable={false}
+        />
+      )}
+    </div>
+  );
 }

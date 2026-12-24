@@ -18,6 +18,7 @@
 // Tarifbeschäftigte.
 
 import type { Herkunft } from "@/lib/haushalt-konzern";
+import { zahlDe } from "./zahlformat";
 
 export type StellenTeil = "A" | "B";
 
@@ -137,7 +138,7 @@ export function groessteLuecken(zeilen: StellenZeile[], part: StellenTeil,
  *  Zahlen stehen deshalb ganz da, gebrochene mit zwei Nachkommastellen. */
 export function deStellen(n: number): string {
   const ganz = Math.abs(n - Math.round(n)) < 0.005;
-  return n.toLocaleString("de-DE", {
+  return zahlDe(n, {
     minimumFractionDigits: ganz ? 0 : 2,
     maximumFractionDigits: ganz ? 0 : 2,
   });

@@ -782,7 +782,7 @@ def get_attachment(store, args: dict, base: str) -> str:
                "ksinr": top["ksinr"], "item_number": top["item_number"], "url": url}
         if text is None:
             text, seiten = _pdf_laden(did, url, konto_id=konto_id)
-            store.top_anlage_text_ablegen(url, text)
+            text = store.set_punkt_anlagentext(url, text)
             aus["loaded_now"] = True
             aus["pages"] = seiten
     if not text:

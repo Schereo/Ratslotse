@@ -10,15 +10,95 @@ allowed to do:
 
 - **It never judges its own change by eye.** Only `gold_urteil.py` says
   "annehmen", and only above the run-to-run noise.
-- **It never sees the holdout.** Twelve of the 36 gold cases carry
-  `"teil": "holdout"`. Changes are derived from the other 24;
-  `gold_urteil.py fehlfaelle` prints no holdout case.
+- **It never sees the holdout.** Twelve of the 36 core cases and 73 of the
+  265 wide cases carry `"teil": "holdout"`. Changes are derived from the
+  other 216; `gold_urteil.py fehlfaelle` prints no holdout case.
 - **It never spends past its budget.** Tim approves a sum per loop;
   `schleife.py darf` refuses the measurement that would exceed it.
 - **It never merges unread.** An accepted change becomes a pull request
   against `dev`, with the answers of the changed cases read by hand
   (`docs/gold-messbuch.md`, "Benchmarks auch von Hand lesen"). Production
   only gets it with the release Tim cuts.
+
+## The sets
+
+| Set | File | Cases (holdout) | Built how | Measures |
+|---|---|---:|---|---|
+| core (`--satz kern`) | `eval/cases_deep_gold.json` | 36 (12) | by hand, 15 from real questions | the hard cases: several documents, vague wording, traps that production fell into |
+| wide (`--satz breit`) | `eval/cases_gold_breit.json` | 265 (73) | drafted from documents, checked three times (`eval/build_gold_breit.py`); questions worded the way users ask | width — 113 cases on one decision each, across eleven policy fields — and 152 hard cases: a motion's way through the committees, a project's state, a whole meeting, a comparison over years, a follow-up in a conversation, a question resting on a false assumption |
+| reader (`--satz nutzer`) | `eval/cases_gold_nutzer.json` | 128 (43) | starting from the question: what a politically interested reader of the local paper asks about city politics. 88 cases by hand; 40 after patterns of real questions (pushback in a conversation, budget in depth, edge cases, typed spellings), drafted by model workers and cross-checked by a second, independent one. Every quote checked against its source; the holdout was read by an independent session | the mix of real usage that the wide set lacks — short questions, mostly without a year, follow-ups, "where do I find …", claims to check, lists, and questions the council papers do not answer. Not part of `--satz alle`, so the 301-case runs of earlier loops stay comparable |
+
+36 cases are too few to tune on: a loop reaches 100 % on 24 cases by learning
+those 24 (Tim, 19.12.2026). The wide set is what keeps a change honest — a
+rule that helps three core cases and breaks the answer to ordinary decision
+questions shows up there.
+
+A wide case is one matter (a template with its decisions since 2022, drawn by
+the interest score, spread over the policy fields). A model on the
+subscription drafts the question, the facts and one or two false claims from
+the decision texts; the draft stays only if every fact's verbatim quote
+stands in its source, every date and number of the fact stands in the
+sources, and a second model confirms each fact, each false claim and the
+question. Of 115 matters 114 became a case; one was taken out by hand because
+it names a private person (a bequest).
+
+**The questions are worded the way users ask.** The drafts asked like a file
+("Was hat der Stadtrat 2023 zum Jobticket beschlossen?"). Read against the
+questions stored in production (`docs/gold-messbuch.md`, "Wie echte Nutzer
+fragen"), all 113 were rewritten by hand: short, everyday words instead of
+the title, often no year, some typed in lower case or half remembered. The
+drafted question stays as the first entry of `varianten`. Measured with the
+same judge, the rewrite costs 15 points of coverage (62 % → 47 %) and five
+passes (96 → 91 of 113) — that is the room the plain questions were hiding.
+
+**Hard cases** (`"art"` in the case, `ziehen --art …` in the builder) are the
+shapes real questions have and one decision per question does not:
+
+| `art` | Sources | Asks | Core facts |
+|---|---|---|---|
+| `antrag` | a faction's motion in every committee it went through | what became of it | what the motion wanted, and the last word on it |
+| `stand` | the decisions of one district project | how things stand | what holds after the latest decision |
+| `sitzung` | the decisions of one committee meeting | what was decided that day | the one or two main decisions |
+| `vergleich` | the same yearly matter in two or three years | how it changed | one figure per year |
+| `folge` | one matter, plus the turn before (`verlauf`) | a follow-up that does not name the matter | the one answer |
+| `irrtum` | one matter | a question resting on one false assumption | the correction; repeating the assumption is the forbidden claim |
+
+What a follow-up asks for and which assumption is false are drawn per case
+(`FOLLOW`, `WRONG` in the builder): left to itself the drafting model asks
+"woher kam das Geld?" and assumes "abgelehnt" almost every time. The turn
+before a follow-up is part of the case (`verlauf`), so the case measures the
+second answer, not the first.
+
+Every wide case passes on its core facts (point rule): the drafts list every
+detail of the decision text, and a short correct answer must not fail for
+leaving out which budget line covers an extra payment. The hard cases
+started on the full rule (60 % coverage on top); the first baseline failed
+seven good answers with it — they told what became of a motion or a project
+and left out the wording of the decision. A hard case keeps few core facts
+(`limit_core`), because each one alone fails the case. Coverage stays the
+graded measure next to the pass count.
+
+The last word must be the last word. Two cases had a committee's vote as
+their core fact where the council decided days later under a title that the
+bundle did not catch; the answer was right and the case was not. The builder
+now adds every decision on the same template, and whoever reads a draft
+checks for a later decision.
+
+Whoever rewrites a question checks that it still names what the core fact
+answers. Five rewritten questions had lost their anchor: without the year
+"Was kostet ein Bewohnerparkausweis?" is answered — correctly — from the
+decision that replaced the one in the case.
+
+The log (`docs/gold-messbuch.md`) keeps its series on the core set. A run of
+the wide set or of both is marked as not comparable with it.
+
+To grow the wide set: `python eval/build_gold_breit.py ziehen --n <more>
+[--art …]`, `entwerfen [--art …]`, read them (`zeigen`), `schreiben`. Matters
+that already have a case are skipped; the holdout hangs on the case id, so no
+case changes sides. A draft thrown out by hand gets a record with
+`"verworfen"` in the work folder (`~/.cache/ratslotse/gold-breit/entwurf/`) —
+otherwise the next `schreiben` brings it back, as it did with the bequest
+case; `schreiben` and a test now refuse cases on bequests and donations.
 
 ## What counts as better
 
@@ -32,8 +112,9 @@ In this order (`gold_urteil.py`, module docstring):
 "Clearly" is two standard errors of the paired difference per case. Single
 cases swing by up to 30 points between two runs of the same code (the same
 question gave 62 %, 38 % and 100 % on 19.12.2026), so **every side is
-measured twice**. With 24 cases and two runs per side the loop can read gains
-of roughly 7 to 10 points in coverage, not less.
+measured twice**. With the 24 core cases alone and two runs per side the loop
+can read gains of roughly 7 to 10 points in coverage, not less; with the wide
+set added (216 cases in the optimisation part) less than half of that.
 
 Reading value (`eval/lesewert.py`) is the measure for *how* an answer reads —
 answer first, structure, length. Coverage alone rewards length.
@@ -48,14 +129,16 @@ python scripts/lokale_daten.py hol --voll      # once, ~1.5 GB, without user tab
 python scripts/lokale_daten.py setz --voll     # into data/ of THIS worktree
 python scripts/saat_konten.py                  # made-up accounts for the token
 python scripts/messstand.py stand              # ready?
-python scripts/messstand.py ask  --label <name> [--nur id,id] [--ohne-richter]   # Frag den Rat
+python scripts/messstand.py ask  --label <name> [--satz kern|breit|alle] [--nur id,id] [--ohne-richter] [--parallel 4]
 python scripts/messstand.py deep --label <name> [--nur id,id]                    # Recherche
 ```
 
 `messstand.py` starts the backend of this worktree, switches all feature flags
 on (as on dev — a plain local backend runs with none and found 7 of 22
 evidence items where dev finds 15), refuses a copy without embeddings and
-signs the token. Checked on 19.12.2026 on the nine cases from real questions:
+signs the token. It also starts the backend with `COUNCIL_QA_CACHE=0`: the
+service remembers the question analysis per process, and two runs against
+one server would otherwise share one routing draw. Checked on 19.12.2026 on the nine cases from real questions:
 context recall 15 of 22 locally, 15 and 14 of 22 on dev.
 
 Baseline and candidate are two worktrees (or two commits measured one after
@@ -72,8 +155,14 @@ measure locally.
 Local runs write a run card into `eval/runs/<benchmark>/`. Commit the cards
 of an accepted round with its pull request; delete the others.
 
+`--parallel` asks several cases at once (the measuring account is exempt from
+the rate limit). It saves waiting, not work: the reranker runs on the CPU, and
+measured on 19.12.2026 three servers on one notebook answered about ten cases
+a minute together, however the runs were spread. A pair of runs over all 301
+cases takes a good hour; a worktree per side lets both sides run at once.
+
 The local key pays for these runs. Measured on 19.12.2026: an answer of
-"Frag den Rat" costs 0.3 ct, the fact judge (Claude Opus) 2.5 ct per case, a
+"Frag den Rat" costs 0.35 ct (1.04 $ for a run over all 301 cases), the fact judge (Claude Opus) 2.5 ct per case, a
 research report with judge about 7 ct. One full run of "Frag den Rat" over the
 36 cases is therefore about 1 $ with the judge and about 0.11 $ without
 (`--ohne-richter`: context recall only). A first round with two runs per side
@@ -112,6 +201,18 @@ default is Opus, the same model as the paid judge. Neon is the fallback when
 the weekly quota is used up — as a different instrument: **never compare a
 run of one judge with a run of the other**, the result file names its judge.
 
+**The wide set is judged by Gemini Neon** (`--richter
+abo:gemini-4-neon-medium`). All 301 cases, twice per side, are 1,204 verdicts —
+more than the Opus quota of a week, and the five-hour window of the Claude
+pool ran dry on 19.12.2026 in the middle of building cases. Measured on the
+113 baseline answers of the wide set: Opus passes 101, Neon medium 96 and, in
+a second pass over the same answers, 97 (of 488 facts 98.4 % judged the same
+both times, four stricter, four milder; none of 226 claims differed); Neon
+high passes 96 and takes 37 s per answer instead of 17. Neon medium is a
+stable and somewhat stricter instrument — good enough for a set that is
+compared with itself. The rule above holds without exception: baseline and
+candidate under the same judge.
+
 It runs only on a machine where someone has signed in (`agy login`), never on
 the server, and only public council data and our own gold facts go through
 it — no prompt with user input.
@@ -129,6 +230,10 @@ it — no prompt with user input.
 4. **One hypothesis, one change.** A cause that explains several failures, and
    the smallest change that addresses it. Not a fix for one case: a rule that
    names a case's street or person is overfitting by construction.
+   Several narrow changes may share a round when each alone would stay under
+   the noise (three to five cases of 216 are less than two points). Then say
+   which cases each one is meant for and read exactly those afterwards — the
+   verdict is on the bundle, the attribution is by hand.
 5. **Candidate.** Two runs of the changed code on the same data copy.
 6. **Verdict.**
    `python eval/schleife.py runde <loop> --aenderung "…" --zweig <branch> --basis … --kandidat … [--lesewert]`

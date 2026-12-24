@@ -2,12 +2,13 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { MapPin, Building2, Boxes, Search, Map as MapIcon } from "lucide-react";
+import { Search, Map as MapIcon } from "lucide-react";
 import { Entity } from "@/lib/types";
 import { Card, Input, TableSkeleton, EmptyState } from "@/components/ui";
 import { useFetch } from "@/lib/use-fetch";
 import { usePrefetchRoute } from "@/lib/route-prefetch";
 import { cn } from "@/lib/utils";
+import { ENTITY_KIND } from "@/lib/entity-kind";
 import { themaHref, karteHref } from "@/lib/routes";
 import { KIND_COLOR } from "@/components/council-map";
 import { ebenenZuUrl, VORGABE } from "@/lib/karten-ebenen";
@@ -20,12 +21,6 @@ import { ebenenZuUrl, VORGABE } from "@/lib/karten-ebenen";
 
 /** Die Karte mit der Ebene „Themen-Orte" — die Vorgabe plus diese eine. */
 export const THEMEN_KARTE_HREF = `${karteHref()}?ebenen=${ebenenZuUrl(new Set([...VORGABE, "themen-orte"]))}`;
-
-export const ENTITY_KIND: Record<string, { label: string; plural: string; Icon: typeof MapPin }> = {
-  place: { label: "Ort", plural: "Orte", Icon: MapPin },
-  organisation: { label: "Organisation", plural: "Organisationen", Icon: Building2 },
-  project: { label: "Projekt", plural: "Projekte", Icon: Boxes },
-};
 
 export function EntityChip({ e }: { e: Entity }) {
   const k = ENTITY_KIND[e.kind] ?? ENTITY_KIND.project;

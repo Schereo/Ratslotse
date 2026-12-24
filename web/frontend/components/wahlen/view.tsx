@@ -21,15 +21,14 @@ import { Mascot } from "@/components/mascot";
 import { Reveal } from "@/components/reveal";
 import { STAFFEL, staffelStil } from "@/components/staffel";
 import { PageHeader } from "@/components/ui/page-header";
-import { AnalyseReiter } from "@/components/analyse-reiter";
+import { ELECTIONS_URL } from "@/lib/analysis-urls";
 import { api, lohntWiederholen } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { useFeature } from "@/lib/features";
+import { featureAktiv, useAppConfig } from "@/lib/features";
 import { cn } from "@/lib/utils";
 import { datumLang, wahlabendZeit, type WahlabendZeit } from "@/lib/wahlabend";
 import { geteilt, gesperrtesTippspiel, istAmtlich, nachJahren, type Wahlliste, type Wahlpunkt, type Wahlzeile } from "@/lib/wahlen";
-
-const KICKER = "font-mono text-[10px] font-medium uppercase tracking-[0.11em] text-muted-foreground";
+import { KICKER, PAGE, PageHead, ROW, ROWS, RowsSkeleton, Source } from "./frame";
 
 /** Parteifarben nur als 8-px-Punkt, nie als Fläche (Designsprache § 2). Helle
  *  Farben (FDP) bekommen den Inset-Ring, sonst verschwinden sie auf Weiß. */
@@ -216,7 +215,7 @@ function Zeile({ z, i }: { z: Wahlzeile; i: number }) {
   );
   const klasse = cn(
     STAFFEL,
-    "flex items-center gap-4 rounded-2xl border border-border bg-card px-4 py-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
+    ROW,
     z.path && "transition-[transform,background-color] duration-fluss ease-out-strong hover:bg-primary/[0.04] [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5",
   );
   return z.path ? (
@@ -238,22 +237,25 @@ function Zeile({ z, i }: { z: Wahlzeile; i: number }) {
 /* ── Seite ──────────────────────────────────────────────────────────────── */
 
 export function WahlenView() {
-  const frei = useFeature("wahlabend");
+  const config = useAppConfig();
+  const frei = featureAktiv(config.data, "wahlabend");
   const { user, loading } = useAuth();
   // Gewartet wird nur auf das Konto (der Schlüssel hängt daran, sonst ginge
   // die Abfrage zweimal), nicht mehr auf `/api/app-config`: Ist der Schalter
-  // aus, antwortet das Backend 404, und der Zweig `!frei` steht zuerst.
-  const { data, isLoading } = useQuery({
+  // aus, antwortet das Backend 404, und der Zweig `!frei` steht zuerst — aber
+  // erst, wenn die Antwort da ist. Bis 12/2026 galt „noch nicht geladen“ als
+  // aus, und bei jedem direkten Aufruf blitzte „Gerade nichts zu wählen“ auf.
+  const { data, isPending } = useQuery({
     queryKey: ["wahlen", user?.id ?? null],
-    queryFn: () => api.get<Wahlliste>("/wahlen"),
+    queryFn: () => api.get<Wahlliste>(ELECTIONS_URL),
     enabled: !loading,
     staleTime: 15 * 60_000,
     retry: (n, e) => n < 1 && lohntWiederholen(e),
   });
 
-  if (!frei) {
+  if (!frei && !config.isPending) {
     return (
-      <div className="mx-auto w-full max-w-3xl pb-6">
+      <div className={PAGE}>
         <PageHeader title="Wahlen" />
           <div className="mx-auto mt-16 flex max-w-md flex-col items-center text-center">
             <Mascot pose="sleep" className="h-28 w-28" decorative />
@@ -283,25 +285,10 @@ export function WahlenView() {
   const gesperrt = !loading && !user ? gesperrtesTippspiel(zeilen) : null;
 
   return (
-    <div className="mx-auto w-full max-w-3xl pb-6">
-      {/* Angemeldet ist „Wahlen“ ein Reiter der Analyse — dieselbe Kopfzeile
-          und Leiste wie dort, sonst verschwand sie beim Wechsel hierher (Tims
-          Befund 09.11.2026). Ohne Konto gibt es die Analyse nicht; dann
-          bleibt die Seite für sich. */}
-      {user ? (
-        <>
-          <PageHeader title="Analyse" description="Trends, Parteien, Personen und Ziele im Überblick." />
-          <div className="mt-4">
-            <AnalyseReiter aktiv="wahlen" />
-          </div>
-          <h2 className="mt-6 font-display text-[22px] font-bold tracking-tight">Wahlen in Oldenburg</h2>
-          <p className="mt-1 text-hinweis text-muted-foreground">Die gelaufenen Wahlen mit ihrem Ergebnis, die nächste, sobald sie ansteht.</p>
-        </>
-      ) : (
-        <PageHeader title="Wahlen" description="Die nächste Wahl in Oldenburg und die gelaufenen mit ihrem Ergebnis." />
-      )}
+    <div className={PAGE}>
+      <PageHead account={!!user} />
       <div className="mt-6">
-        {isLoading ? <div className="h-56 animate-pulse rounded-3xl bg-skeleton" /> : null}
+        {isPending ? <RowsSkeleton /> : null}
         {fokus ? <Buehne z={fokus} /> : null}
         {gesperrt ? <Anreiz z={gesperrt} /> : null}
 
@@ -311,7 +298,7 @@ export function WahlenView() {
             {nachJahren(weitere).map((g, gi) => (
               <div key={g.jahr} className={fokus || gi > 0 ? "mt-4" : undefined}>
                 <p className={KICKER}>{g.jahr}</p>
-                <ol className="mt-2 flex flex-col gap-2.5">
+                <ol className={ROWS}>
                   {g.zeilen.map((z, i) => (
                     <Zeile key={z.slug} z={z} i={gi * 3 + i} />
                   ))}
@@ -321,14 +308,7 @@ export function WahlenView() {
           </section>
         ) : null}
 
-        <footer className="mt-10 border-t border-border pt-4 text-[12.5px] leading-relaxed text-muted-foreground">
-          <p className="max-w-[76ch]">
-            <strong className="font-semibold text-foreground">Quelle:</strong> Die Zahlen stammen aus den
-            Open-Data-Dateien und der Ergebnisdarstellung des Votemanagers der Stadt Oldenburg. Gelaufene Wahlen
-            liegen bei uns eingefroren — sie brauchen keinen Abruf mehr. „Amtlich“ steht dort, wo wir den Stand nach
-            der Feststellung durch den Wahlausschuss eingefroren haben; „vorläufig“ ist der Stand vom Wahlabend.
-          </p>
-        </footer>
+        <Source />
       </div>
     </div>
   );

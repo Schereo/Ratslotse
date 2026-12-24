@@ -57,10 +57,11 @@ export const OFFEN_KEY = "ratslotse:geteilte-notiz-offen";
 function Editor({ o, targetKind, targetKey, wofuer, rows, documents }: {
   o: Offen; targetKind: TargetKind; targetKey: string; wofuer: string; rows: number; documents?: NoteDocument[];
 }) {
-  const v = useVerschluesselt<NoteDoc>(o.dk, o.keyVersion, targetKind, targetKey, "note", leer, istLeer);
+  const v = useVerschluesselt<NoteDoc>(o, targetKind, targetKey, "note", leer, istLeer);
   const teilen = useFeature("notizen-teilen");
   const { user } = useAuth();
   const [geteilt, setGeteilt] = useState<SharedNote[] | null>(null);
+  const [listeFehlt, setListeFehlt] = useState(false);
   const [einladungen, setEinladungen] = useState<Invitation[]>([]);
   const ansichtKey = `ratslotse:notiz-ansicht:${targetKind}|${targetKey}`;
   // Gleich beim Anlegen: nach dem Beitreten die neue Notiz, sonst die zuletzt
@@ -83,13 +84,14 @@ function Editor({ o, targetKind, targetKey, wofuer, rows, documents }: {
       const r = await api.get<ApiAntwort<"/shared-notes">>(
         `/shared-notes?target_kind=${targetKind}&target_key=${encodeURIComponent(targetKey)}`);
       setGeteilt(r.notes);
+      setListeFehlt(false);
       setEinladungen(r.invitations.filter((i) => !i.already_member));
       try { sessionStorage.removeItem(OFFEN_KEY); } catch { /* privat */ }
       setAnsicht((a) => (a === "private" || a === "new" || r.notes.some((n) => n.id === a) ? a : "private"));
     } catch {
-      // Ohne Liste bleibt die eigene Notiz.
-      setGeteilt([]);
-      setAnsicht("private");
+      // Die offene Notiz bleibt offen: Sie hat ihre eigene Verbindung, und
+      // hinter einem Abruf, der gerade nicht ankam, ging sonst das Feld zu.
+      setListeFehlt(true);
     }
   }, [teilen, targetKind, targetKey]);
   useEffect(() => { void laden(); }, [laden]);
@@ -132,7 +134,9 @@ function Editor({ o, targetKind, targetKey, wofuer, rows, documents }: {
           setAnsicht(n.id);
         }} />
       ) : wartet ? (
-        <p className="min-h-11 text-sm text-muted-foreground" role="status">Öffnet …</p>
+        <p className="min-h-11 text-sm text-muted-foreground" role="status">
+          {listeFehlt ? <>Die gemeinsame Notiz ist gerade nicht erreichbar. <button type="button" className="textlink" onClick={() => void laden()}>Nochmal laden</button></> : "Öffnet …"}
+        </p>
       ) : aktiv ? (
         <SharedNoteView note={aktiv} dk={o.dk} keyVersion={o.keyVersion} meId={o.owner} meName={user?.display_name || "Ich"} rows={rows}
           documents={documents} seed={seed?.id === aktiv.id ? seed.text : undefined} onChanged={() => void laden()} />
@@ -155,24 +159,41 @@ function PrivatesFeld({ v, wofuer, rows, documents }: {
         </p>
       )}
       <NoteField id="notiz-text" label={`Meine Notiz zu diesem ${wofuer}`} value={v.doc.text}
-        disabled={v.stand === "lädt"} rows={rows} documents={documents}
+        disabled={v.zu} rows={rows} documents={documents}
         onChange={(text) => v.setDoc({ text })} onBlur={() => { void v.jetztSpeichern(); }}
         placeholder={`Was willst du dir zu diesem ${wofuer} merken?`} />
       {v.stand === "konflikt" && (
         <Konflikt text={v.konflikt?.doc?.text ?? ""} onUebernehmen={v.uebernehmen} onBehalten={v.behalten} was="Notiz" />
       )}
-      <p className="mt-1 min-h-5 text-meta text-muted-foreground" aria-live="polite">{statusText(v.stand, v.version, v.um)}</p>
+      <Speicherstand v={v} was="Deine Notiz" />
     </>
   );
 }
 
-export function Konflikt({ text, onUebernehmen, onBehalten, was }: {
-  text: string; onUebernehmen: () => void; onBehalten: () => void; was: string;
+/** Die Zeile unter dem Feld: gespeichert, unterwegs — oder nicht geladen,
+ *  dann mit dem Knopf, der es noch einmal versucht. */
+export function Speicherstand({ v, was }: {
+  v: Pick<ReturnType<typeof useVerschluesselt>, "stand" | "version" | "um" | "nochmalLaden">; was: string;
+}) {
+  return (
+    <p className="mt-1 min-h-5 text-meta text-muted-foreground" aria-live="polite">
+      {v.stand === "ladefehler" ? (
+        <>{was} ist gerade nicht erreichbar. <button type="button" className="textlink" onClick={v.nochmalLaden}>Nochmal laden</button></>
+      ) : statusText(v.stand, v.version, v.um)}
+    </p>
+  );
+}
+
+/** `ergebnis`: beim Mitschrieb die Einschätzung, die dort steht — zwei
+ *  Fassungen können sich nur darin unterscheiden. */
+export function Konflikt({ text, ergebnis, onUebernehmen, onBehalten, was }: {
+  text: string; ergebnis?: string; onUebernehmen: () => void; onBehalten: () => void; was: "Notiz" | "Mitschrieb";
 }) {
   return (
     <div className="mt-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
-      <p>Auf einem anderen Gerät wurde diese {was} inzwischen geändert.</p>
-      {text.trim() ? <NoteView text={text} className="mt-1 text-sm" /> : <p className="mt-1 italic">(leer)</p>}
+      <p>Auf einem anderen Gerät wurde {was === "Notiz" ? "diese Notiz" : "dieser Mitschrieb"} inzwischen geändert.</p>
+      {ergebnis && <p className="mt-1 font-medium">{ergebnis}</p>}
+      {text.trim() ? <NoteView text={text} className="mt-1 text-sm" /> : !ergebnis && <p className="mt-1 italic">(leer)</p>}
       <div className="mt-2 flex flex-wrap gap-3">
         <button type="button" className={LINK} onClick={onUebernehmen}>Diese Fassung übernehmen</button>
         <button type="button" className={LINK} onClick={onBehalten}>Meine behalten</button>

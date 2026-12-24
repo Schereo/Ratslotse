@@ -95,6 +95,17 @@ FEATURES: dict[str, Feature] = {
                     "Fällen als ohne, Laufzeit auf Prod gemessen; dann ist sie der Normalweg.",
         docs="frag-den-rat#nachrecherche",
     ),
+    "frag-nachschlagen": Feature(
+        key="frag-nachschlagen",
+        description="„Frag den Rat“ hält die Frage vor der Antwort gegen das Gefundene und "
+                    "schlägt nach, was fehlt: weitere Beschlüsse, eine Vorlage oder Anlage ganz, "
+                    "Vorlagen ohne Beschluss, Haushalt, Besetzung der Gremien. Jeder Schritt "
+                    "steht im Suchweg, jeder Fund wird Quelle (council/qa_agent.py).",
+        fertig_wenn="Tim hat Antworten und Wartezeit auf dev gesehen, und zwei Gold-Läufe mit "
+                    "Nachschlagen liegen über zweien ohne; nach vier Wochen auf Prod ohne "
+                    "Rückschritt bei den Antworten ohne Quelle ist es der Normalweg.",
+        docs="frag-den-rat#nachschlagen-vor-der-antwort",
+    ),
     "akten-suche": Feature(
         key="akten-suche",
         description="„Frag den Rat“ liest zu den besten Treffern die ganze Akte des "
@@ -143,6 +154,18 @@ FEATURES: dict[str, Feature] = {
                     "Abdeckung als ohne (zwei Läufe je Seite, über der Streuung) und keinen "
                     "Verstoß mehr; dann ist das Nachfassen der Normalweg.",
         docs="frag-den-rat#nachfassen",
+    ),
+    "anlagen-stellen": Feature(
+        key="anlagen-stellen",
+        description="Die Gründliche Recherche sucht in Anlagen über den ganzen Text: Stellen "
+                    "mit Seite und Kapitel statt der ersten Seiten jeder Anlage, und das "
+                    "Nachfassen kann in einer Anlage suchen und ihre Gliederung lesen "
+                    "(council/attachment_passages.py).",
+        fertig_wenn="Tim hat die Zahlen vorher/nachher gesehen (Stellen-Recall am Gold "
+                    "eval/cases_anlagen_stellen.json, Antworten, Laufzeit, Speicher) und "
+                    "entschieden, ob der Index auf Prod gebaut und auch in die schnelle "
+                    "Frage gehängt wird.",
+        docs="frag-den-rat#stellen-in-anlagen",
     ),
     "recherche-bausteine": Feature(
         key="recherche-bausteine",
@@ -354,7 +377,7 @@ FEATURES: dict[str, Feature] = {
         description="„Meine Notiz“ an Tagesordnungspunkten und Beschlüssen — auf dem Gerät "
                     "verschlüsselt, mit eigener Notiz-Passphrase und Wiederherstellungscode "
                     "(docs/plan-notizen-verschluesselt.md).",
-        fertig_wenn="Datenschutzerklärung von Tim abgenommen, auf dev zwei Wochen ohne Befund "
+        fertig_wenn="Datenschutzerklärung abgenommen (Tim, 23.12.2026), auf dev zwei Wochen ohne Befund "
                     "(Einrichten, zweites Gerät, Passphrase wechseln, Wiederherstellung), App liest "
                     "dieselben Testvektoren; dann mit dem Release auf Prod an.",
         docs="app-und-konten#notizen-auf-dem-gerät-verschlüsselt",
@@ -364,7 +387,7 @@ FEATURES: dict[str, Feature] = {
         description="Gemeinsame Notizen: per Link einladen und live zusammen schreiben, Ende-zu-Ende "
                     "verschlüsselt (eigener Notizschlüssel je Notiz, Yjs über eine Live-Verbindung). "
                     "Braucht auch `notizen`.",
-        fertig_wenn="Datenschutzerklärung um gemeinsame Notizen ergänzt und von Tim abgenommen, auf dev "
+        fertig_wenn="Datenschutzerklärung zu gemeinsamen Notizen abgenommen (Tim, 23.12.2026), auf dev "
                     "zwei Wochen mit mindestens zwei Konten ohne Befund (einladen, gleichzeitig schreiben, "
                     "Verbindung weg und wieder da, Mitglied entfernen), App liest gemeinsame Notizen; dann "
                     "mit dem Release auf Prod an.",
@@ -375,7 +398,7 @@ FEATURES: dict[str, Feature] = {
         description="„Mit Passkey anmelden“ und „Mit Passkey registrieren“ neben Passwort und Apple; "
                     "Passkeys im Konto. Derselbe Passkey schließt die Notizen auf — eine Abfrage für "
                     "beides (web/backend/app/passkeys.py).",
-        fertig_wenn="Datenschutzerklärung von Tim abgenommen, auf dev zwei Wochen ohne Befund (Registrieren, "
+        fertig_wenn="Datenschutzerklärung abgenommen (Tim, 23.12.2026), auf dev zwei Wochen ohne Befund (Registrieren, "
                     "Anmelden, zweites Gerät, Entfernen, Löschen ohne Passwort) und zusammen mit `notizen` "
                     "auf Prod an.",
         docs="app-und-konten#mit-passkey-anmelden",
@@ -489,6 +512,34 @@ FEATURES: dict[str, Feature] = {
                     "ohne Rückschritt, von Tim abgenommen und auf Prod angeschaltet.",
         docs="sitzungen#die-punkt-seite",
     ),
+    "sitzung-vorbereitung": Feature(
+        key="sitzung-vorbereitung",
+        description="Was Sitzungs- und Punkt-Seite über die eigene Tagesordnung hinaus zeigen: wohin ein "
+                    "Punkt danach geht, seine Vorgeschichte über alle Gremien und Vorlagenfassungen, "
+                    "frühere Vorlagen aus dem Text, die Themenseite dazu und der nächste Termin des "
+                    "Gremiums aus dem Kalender (council/store_outlook.py).",
+        fertig_wenn="Zwei Tagesordnungen lang auf dev ohne falsche Station oder falschen Termin, von "
+                    "Tim abgenommen und auf Prod angeschaltet.",
+        docs="sitzungen#was-vor-und-nach-der-sitzung-liegt",
+    ),
+    "folgen-per-mail": Feature(
+        key="folgen-per-mail",
+        description="„Kostenlos verfolgen“ auf Beschluss- und Themenseiten fragt Gäste nur nach der "
+                    "E-Mail-Adresse statt nach einem Konto; bestätigt wird mit einem Klick in der "
+                    "Mail (web/backend/app/routers/follow.py).",
+        fertig_wenn="Tim hat den Absatz in der Datenschutzerklärung gelesen, der Schalter ist auf Prod "
+                    "an und die Messung vom 31.03.2027 entschieden.",
+        docs="app-und-konten#verfolgen-nur-mit-e-mail-adresse",
+    ),
+    "sitzungsmappe": Feature(
+        key="sitzungsmappe",
+        description="Die Sitzungsmappe unter Werkzeuge: eine Sitzung als ein Dokument, je Punkt Vorschlag, "
+                    "Kosten, Anträge, offene Fragen, Vorgeschichte und Unterlagen, zum Lesen "
+                    "und Ausdrucken (web/backend/app/session_folder.py).",
+        fertig_wenn="Für zwei echte Sitzungen von Tim angesehen und auf Prod angeschaltet, vor dem Rat "
+                    "am 22.02.2027.",
+        docs="sitzungen#die-sitzungsmappe",
+    ),
     "sitzung-kurs": Feature(
         key="sitzung-kurs",
         description="Die neue Seite einer einzelnen Sitzung: Kopf auf der Anzeigetafel mit dem "
@@ -511,6 +562,29 @@ FEATURES: dict[str, Feature] = {
                     "entschieden, und der App-Stand, der `tables` schickt, ist ausgeliefert. "
                     "Dann ist die Regel der Normalweg.",
         docs="frag-den-rat#tabellen-in-der-antwort",
+    ),
+    "sitzungsbericht": Feature(
+        key="sitzungsbericht",
+        description="Bericht vom Abend einer Ratssitzung: Nach dem Mitschnitt schreibt "
+                    "`council/session_highlight.py` aus dem Live-Transkript je behandeltem "
+                    "Tagesordnungspunkt einen geprüften Kurztext und wählt daraus das Wichtigste; "
+                    "wer den Rat abonniert hat, bekommt beides als Meldung (`n9_session_report`), "
+                    "und „Heute“ zeigt es fünf Tage lang als Karte. "
+                    "Ohne den Schalter wird weder geschrieben noch gemeldet noch gezeigt.",
+        fertig_wenn="Tim hat die Berichte zu drei Ratssitzungen gegen das Transkript gelesen und "
+                    "ohne sachlichen Fehler gefunden, und die Messung `sitzungsbericht` ist am "
+                    "Prüfdatum entschieden. Dann läuft der Bericht nach jeder Sitzung ohne Schalter.",
+        docs="sitzungen#bericht-vom-abend",
+    ),
+    "live-faktencheck": Feature(
+        key="live-faktencheck",
+        description="Live-Faktencheck im Sitzungs-Mitschnitt: prüft Tatsachenbehauptungen "
+                    "aus der Übertragung gegen die Unterlagen des laufenden Punkts; nur für "
+                    "Admins sichtbar.",
+        fertig_wenn="Zwei echte Ratssitzungen auf Prod mitgelaufen (nur für Admins sichtbar), "
+                    "jedes `differs` von Hand gelesen und keine falsche Korrektur dabei; danach "
+                    "entscheidet Tim, ob neben Admins noch jemand die Ergebnisse sieht.",
+        docs="sitzungen#live-faktencheck",
     ),
 }
 
@@ -561,7 +635,9 @@ EREIGNIS_SCHALTER: dict[str, str] = {
     "assistant_nudge_accepted": "lotti-anstupser",
     "assistant_nudge_dismissed": "lotti-anstupser",
     "ai_answer_table": "antwort-tabellen",
+    "ai_lookup": "frag-nachschlagen",
     "themenakte_question": "themenseiten",
+    "themenakte_question_other": "themenseiten",
 }
 
 #: Bereiche, deren Freischaltungsstand in Logs und Admin-Statistik explizit

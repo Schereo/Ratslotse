@@ -137,8 +137,7 @@ def compare(case: dict, old: dict, new: dict) -> dict:
 def calibrate(paths: list[Path], model: str, parallel: int = 3) -> dict:
     from scripts import eval_deep_gold as gold
 
-    cases = {c["id"]: c for c in json.loads(
-        (ROOT / "eval" / "cases_deep_gold.json").read_text(encoding="utf-8"))}
+    cases = {c["id"]: c for c in gold.faelle_laden("alle")}
     stored = [s for s in _stored(paths) if s["id"] in cases]
     gold.JUDGE_MODEL = PREFIX + model
 

@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import json
 import logging
-import secrets
 import time
 import base64
 import urllib.parse
@@ -29,12 +28,13 @@ from pydantic import BaseModel, Field
 
 from kern.store import Store
 
+from ..account_lifecycle import confirm_address, random_password_hash, take_over_unconfirmed
 from ..clients import client_kind, is_app_client
 from ..config import get_settings
 from ..deps import get_store
 from ..ratelimit import login_limiter
 from ..schemas import UserOut, name_zulaessig
-from ..security import decode_rs256_token, hash_password
+from ..security import decode_rs256_token
 from .auth import _app_access_token, _promote_configured_admin, _set_auth_cookie, _to_out
 
 logger = logging.getLogger("ratslotse.web.auth_apple")
@@ -226,28 +226,14 @@ def apple_login(
             # sobald die Apple-ID dieselbe bestätigte Adresse trug.
             war_unbestaetigt = not existing.get("email_verified")
             if war_unbestaetigt:
-                # **Ein unbestätigtes Konto gehört noch niemandem.** Wer eine
-                # fremde Adresse mit eigenem Passwort registriert, kommt nicht
-                # weiter als bis zur Bestätigungs-Wand — bis die echte Person
-                # sich mit Apple anmeldet und das Konto damit bestätigt. Bis
-                # 10/2026 galten danach Passwort und Sitzung des Anmeldenden
-                # weiter (90 Tage), und er las mit, was die Person speicherte.
-                # Deshalb: Passwort durch einen Zufallswert ersetzen (das Konto
-                # gilt als Apple-only, ein eigenes geht über den Reset-Weg),
-                # alle Sitzungen beenden und die Push-Geräte des Vorbesitzers
-                # abmelden.
-                store.update_password_hash(existing["id"], hash_password(secrets.token_urlsafe(32)))
-                # Beendet auch die Push-Geräte, offene Reset-Links und die
-                # Kalender-Adresse des Vorbesitzers (s. Store).
-                store.increment_token_version(existing["id"])
-                # Und seine Passkeys — jeder davon wäre ein Weg zurück.
-                store.delete_web_passkeys(existing["id"])
+                # Ein unbestätigtes Konto gehört noch niemandem — womöglich hat
+                # es ein Fremder auf diese Adresse angelegt. Das Konto gilt
+                # danach als Apple-only, ein Passwort geht über den Reset-Weg.
+                take_over_unconfirmed(store, existing["id"])
             store.link_apple_sub(existing["id"], sub,
                                  password_set=False if war_unbestaetigt else None)
             if war_unbestaetigt:
-                store.set_email_verified(existing["id"])
-                if existing.get("status") == "pending":
-                    store.set_web_user_status(existing["id"], "active")
+                confirm_address(store, existing)
             user = store.get_web_user_by_id(existing["id"])
             logger.info("Apple-Konto mit bestehendem Konto %s verknüpft", existing["id"])
     if user is None:
@@ -270,7 +256,7 @@ def apple_login(
         # Bedingung: Ein bewusst herabgestuftes Admin-Konto löschte sich und
         # meldete sich mit Apple neu an — und war wieder Admin (F13).
         user_id = store.create_web_user(
-            email, hash_password(secrets.token_urlsafe(32)),
+            email, random_password_hash(),
             "user", "active", email_verified=True,
             signup_client=client_kind(request),
         )

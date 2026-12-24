@@ -4,13 +4,13 @@
    Schritt 3, Schalter `sitzung-kurs`). Drei Ansichten derselben Sitzung —
    vorher, währenddessen, nachher —, ein Aufbau:
 
-   1. Tafel (`.hh-tafel`): Kicker, Kurzname, Aktionen, der gerechnete Satz,
-      der „Kurs der Sitzung", „Wichtig in dieser Sitzung".
+   1. Tafel (`.hh-tafel`): Kicker, Kurzname, Ort, Aktionen, der gerechnete
+      Satz, der „Kurs der Sitzung", „Wichtig in dieser Sitzung".
    2. Tagesordnung als Linie mit Etappen-Bändern und Karten.
-   3. Rechts „Wie es weitergeht" und „Quellen" — auf sehr
+   3. Rechts „Wie es weitergeht", „Quellen" und die Etappen zum Springen
+      (`stage-nav.tsx`; schmal eine Leiste über den Karten) — auf sehr
       breiten Schirmen mit Beschlüssen hat die `BeschlussVorschau` Vorrang
-      (Plan 3.7) und die Karten rücken unter die Liste. Ort und Zeit stehen
-      nur im Kicker der Tafel, nicht noch einmal als Karte.
+      (Plan 3.7) und die Karten rücken unter die Liste.
 
    Alles, was die heutige Seite trägt, bleibt (Plan 3.6): Zurück, Merken,
    Ratsinfo, Protokoll, LiveChip, Änderungen, Video-Hinweis, Dringliches,
@@ -19,10 +19,11 @@
 import { LottiSatz } from "@/components/session/lotti-satz";
 import { KiStern } from "@/components/ki-stern";
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
-  ArrowDown, ArrowLeft, ArrowRight, ChevronDown, ExternalLink, Navigation, Star,
+  ArrowLeft, ArrowRight, ChevronDown, ExternalLink, FolderOpen, Navigation, NotebookPen, Star,
 } from "lucide-react";
+import { STAGE_NAV_FROM, StageBar, StageList, stageDomId } from "@/components/session/stage-nav";
 import { Course } from "@/components/session/course";
 import { LottiErklaert } from "@/components/haushalt/lotti-erklaert";
 import { BookmarkButton } from "@/components/bookmark-button";
@@ -40,13 +41,17 @@ import { Aufklapp } from "@/components/aufklapp";
 import { courseIcon, COURSE_LOCK_ICON, COURSE_START_ICON } from "@/lib/course-icons";
 import type { CourseItem, CourseStage, SessionCourse } from "@/lib/course";
 import {
-  formalActTitle, groupFormalActs, outcomeCounts, priorStations, roughlyIn, sessionKicker, sessionPhase,
-  splitNumber, type SessionPhase,
+  againOnAgenda, firstSentence, formalActTitle, groupFormalActs, onwardStops, outcomeCounts, priorStations,
+  roughlyIn, sessionKicker, type SessionPhase, sessionPhase, shortDay, splitNumber,
 } from "@/lib/session-page";
-import { archivHref, decisionHref, mitlesenHref, punktHref, sitzungHref, sessionHref } from "@/lib/routes";
+import { archivHref, decisionHref, mappeHref, mitlesenHref, punktHref, sitzungHref } from "@/lib/routes";
+import { useAuth } from "@/lib/auth";
+import { darfWerkzeuge } from "@/lib/rechte";
 import { localTodayISO } from "@/lib/live";
+import { useNow } from "@/lib/use-now";
+import { useOwnNotes } from "@/lib/own-notes";
 import { useFeature } from "@/lib/features";
-import { shortCommittee } from "@/lib/committees";
+import { committeeLink, shortCommittee } from "@/lib/committees";
 import { formatDate } from "@/components/ui";
 import type { AgendaItem, DecisionOutcome, SessionDetail, VideoResult } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -72,7 +77,7 @@ const TEXT = {
   widmung: "Mit einer Widmung wird eine Straße oder ein Weg offiziell zur öffentlichen Straße.",
   formalakt: "Widmung, Einziehung und Umstufung machen einen Zustand amtlich, den es meist schon gibt.",
   gesperrt: "Das Ratsinfo sperrt hier auch die Überschriften. Mehr als die Zahl der Punkte ist nicht öffentlich.",
-  nichtoeffentlich: "Nichtöffentlich berät ein Ausschuss, wenn das öffentliche Wohl oder berechtigte Interessen Einzelner es verlangen, zum Beispiel bei Grundstücken, Personal oder Verträgen.",
+  nichtoeffentlich: "Nichtöffentlich wird beraten, wenn das öffentliche Wohl oder berechtigte Interessen Einzelner es verlangen, zum Beispiel bei Grundstücken, Personal oder Verträgen.",
 };
 
 interface Ctx {
@@ -93,14 +98,36 @@ interface Ctx {
   punktSeite: boolean;
   antraege: boolean;
   ausDenUnterlagen: boolean;
+  /** Flag `sitzung-vorbereitung`: next stops and the date from the calendar. */
+  vorbereitung: boolean;
   /** Schalter `mitlesen`: der Einstieg im Kopf (während der Sitzung als Primäraktion). */
   mitlesen: boolean;
+  now: Date;
+  /** Punkte mit eigener Notiz (nur dass es eine gibt, `lib/own-notes.ts`). */
+  notizen: ReadonlySet<string>;
+  /** Die Punkte aus dem Link (`?top=`): Karten, die sie einklappen, gehen auf. */
+  tops: string[];
 }
 
-export function SessionPage({ data, ksinr, flashTop, weit, zurueckHref, onSprung }: {
+/** Wohin ein Punkt führt — nur, wo es etwas zu sehen gibt (Tims Wunsch
+ *  11.11.2026): zum Beschluss, sonst zur Seite des Punkts, wenn das Backend
+ *  eine verspricht (`own_page`: nicht Formalien, Fragestunde, Anfragen,
+ *  Mitteilungen). */
+function zielVon(ctx: Ctx, nr: string): string | null {
+  const decisionId = ctx.decisionByItem[topKey(nr)];
+  if (decisionId != null) return decisionHref(decisionId);
+  return ctx.punktSeite && ctx.course.items[nr]?.own_page ? punktHref(ctx.ksinr, nr) : null;
+}
+
+/** Unter die Kopfzeile und die Etappen-Leiste, nicht dahinter. */
+const SPRUNGZIEL = "scroll-mt-32 breit:scroll-mt-20";
+
+export function SessionPage({ data, ksinr, flashTop, tops, weit, zurueckHref, onSprung }: {
   data: SessionWithCourse;
   ksinr: number;
   flashTop: string | null;
+  /** Die Punkte aus dem Link — ihr Beschluss steht zuerst in der Vorschau. */
+  tops: string[];
   /** Ab `weit` (1680 px) — dann hat die Beschluss-Vorschau rechts Vorrang. */
   weit: boolean;
   /** Ziel von „Zurück zu den Sitzungen“ — fest die Liste, nicht die History:
@@ -110,7 +137,8 @@ export function SessionPage({ data, ksinr, flashTop, weit, zurueckHref, onSprung
   onSprung?: (top: string) => void;
 }) {
   const course = data.course;
-  const phase = sessionPhase(data);
+  const now = useNow();
+  const phase = sessionPhase(data, now);
   const { outcomeByItem, decisionByItem, videoByItem } = useMemo(() => ergebnisseJeTop(data), [data]);
   const { voteByItem, decisionTextByItem } = useMemo(() => {
     const votes: Record<string, string | null> = {};
@@ -127,12 +155,20 @@ export function SessionPage({ data, ksinr, flashTop, weit, zurueckHref, onSprung
   const punktSeite = useFeature("punkt-seite");
   const antraege = useFeature("aenderungsantraege");
   const ausDenUnterlagen = useFeature("aus-den-unterlagen");
+  const vorbereitung = useFeature("sitzung-vorbereitung");
   const mitlesen = useFeature("mitlesen");
-  const ctx: Ctx = { data, ksinr, phase, itemsByNr, course, outcomeByItem, decisionByItem, videoByItem, voteByItem, decisionTextByItem, flashTop, punktSeite, antraege, ausDenUnterlagen, mitlesen };
+  const notizen = useOwnNotes(ksinr);
+  const ctx: Ctx = { data, ksinr, phase, itemsByNr, course, outcomeByItem, decisionByItem, videoByItem, voteByItem, decisionTextByItem, flashTop, punktSeite, antraege, ausDenUnterlagen, vorbereitung, mitlesen, now, notizen, tops };
   const [gewaehlt, setGewaehlt] = useState<number | null>(null);
-  const mitBeschluss = Object.values(decisionByItem);
-  const vorschauId = weit && mitBeschluss.length > 0 ? (gewaehlt ?? mitBeschluss[0]) : null;
+  const topsKey = tops.join(",");
+  useEffect(() => { setGewaehlt(null); }, [topsKey]);
+  const beschlussVon = (nr: string) => decisionByItem[topKey(nr)];
+  // Der Punkt aus dem Link, sonst der erste mit Beschluss in der Reihenfolge der Tagesordnung.
+  const vorgabe = [...tops, ...course.stages.flatMap((s) => s.cells.flatMap((c) => c.items))]
+    .map(beschlussVon).find((id) => id != null) ?? null;
+  const vorschauId = weit ? (gewaehlt ?? vorgabe) : null;
   const videoCount = Object.keys(videoByItem).length;
+  const mitEtappen = course.stages.length >= STAGE_NAV_FROM;
 
   return (
     <SeitenBegriffe begriffe={data.terms}>
@@ -155,10 +191,8 @@ export function SessionPage({ data, ksinr, flashTop, weit, zurueckHref, onSprung
         vorschauId != null ? "breit:grid-cols-[minmax(0,1fr)_minmax(0,560px)]" : "breit:grid-cols-[minmax(0,1fr)_300px]",
       )}>
         <section aria-labelledby="tagesordnung-titel" className="min-w-0">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <h2 id="tagesordnung-titel" className="font-display text-xl font-bold text-foreground">Tagesordnung</h2>
-            <p className={KICKER}>{zaehlung(course)}</p>
-          </div>
+          <h2 id="tagesordnung-titel" className="scroll-mt-24 font-display text-xl font-bold text-foreground">Tagesordnung</h2>
+          {mitEtappen && <StageBar course={course} className={cn("mt-2", vorschauId == null && "breit:hidden")} />}
           {videoCount > 0 && phase !== "protocol" && (
             <div className="mt-3">
               <VideoResultsNotice count={videoCount} videoId={Object.values(videoByItem)[0].video_id} />
@@ -171,12 +205,24 @@ export function SessionPage({ data, ksinr, flashTop, weit, zurueckHref, onSprung
         {vorschauId != null ? (
           <BeschlussVorschau key={vorschauId} id={vorschauId} className="sticky top-6" />
         ) : (
-          <aside className="flex flex-col gap-4" aria-label="Zur Sitzung"><SideCards ctx={ctx} /></aside>
+          // `self-stretch`: Nur in einer Spalte so hoch wie die Tagesordnung
+          // bleibt die Etappenliste beim Rollen stehen.
+          <aside className="flex flex-col gap-4 breit:self-stretch" aria-label="Zur Sitzung">
+            <SideCards ctx={ctx} />
+            {mitEtappen && <StageList course={course} className="hidden breit:block" />}
+          </aside>
         )}
       </div>
     </div>
     </SeitenBegriffe>
   );
+}
+
+/** The way into the session folder, for accounts with the council tools. */
+function FolderLink({ ksinr }: { ksinr: number }) {
+  const { user } = useAuth();
+  if (!useFeature("sitzungsmappe") || !darfWerkzeuge(user)) return null;
+  return <Link href={mappeHref(ksinr)} prefetch={false} className={AKTION_SEKUNDAER}><FolderOpen aria-hidden /> Mappe</Link>;
 }
 
 function zaehlung(course: SessionCourse): string {
@@ -195,50 +241,56 @@ function Board({ ctx }: { ctx: Ctx }) {
   const items = data.agenda_items ?? [];
   const hrefFor = useMemo(() => (nr: string) => `#${topDomId(ksinr, nr)}`, [ksinr]);
   const provisional = useMemo(
-    () => Object.fromEntries(Object.entries(ctx.videoByItem).map(([k, v]) => [k, v.outcome as DecisionOutcome])),
+    () => Object.fromEntries(Object.entries(ctx.videoByItem).map(([k, v]) => [k, v.outcome])),
     [ctx.videoByItem]);
   const results = useMemo(() => ({ outcomeByItem: ctx.outcomeByItem, provisionalByItem: provisional }),
     [ctx.outcomeByItem, provisional]);
   const alleNummern = course.stages.flatMap((s) => s.cells.flatMap((c) => c.items));
   const zaehl = phase === "protocol" ? outcomeCounts(alleNummern, ctx.outcomeByItem) : null;
   const wichtig = alleNummern.filter((nr) => course.items[nr]?.important);
+  const mitlesen = ctx.mitlesen && (phase === "live" || (phase === "before" && data.session_date === localTodayISO(ctx.now)));
 
   return (
-    <header aria-labelledby="sitzung-titel" className="hh-tafel mt-3 rounded-[18px] p-4 [overflow-wrap:anywhere] sm:p-8">
-      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+    <header aria-labelledby="sitzung-titel" className="print-keep hh-tafel mt-3 rounded-[18px] p-4 [overflow-wrap:anywhere] sm:p-8">
+      <div className="flex flex-col gap-x-6 gap-y-4 breit:flex-row breit:items-start breit:justify-between">
         <div className="min-w-0">
-          <p className={KICKER}>{sessionKicker(data)}</p>
+          <p className={KICKER}>{sessionKicker(data, ctx.now)}</p>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
             <h1 id="sitzung-titel" className="font-display text-[28px] font-bold leading-tight tracking-tight text-foreground sm:text-[32px]">
               {kurzname}
             </h1>
             {phase === "live" && <LiveChip />}
           </div>
+          {data.location?.trim() && <p className="mt-1 text-sm text-foreground">{data.location.trim()}</p>}
           {/* Full name and the way to every other session of the committee
               (council archive) — see council/sitzung/view.tsx. */}
-          <p className="mt-1 text-meta text-muted-foreground">
+          <p className="mt-0.5 text-meta text-muted-foreground">
             {kurzname !== data.committee.trim() && <><span>{data.committee}</span> · </>}
             <Link href={archivHref({ gremium: data.committee.trim() })} prefetch={false}
               className="inline-flex min-h-6 items-center text-primary hover:underline">
-              Alle Sitzungen
+              {committeeLink(data.committee)}
             </Link>
           </p>
         </div>
-        <div role="group" aria-label="Aktionen zur Sitzung" className="flex flex-wrap gap-2">
-          {(phase === "before" || phase === "live") && (
-            <CalendarButton session={data} agenda={items.map((it) => `${it.item_number} ${it.title}`)}
-              className={phase === "before" && !(ctx.mitlesen && data.session_date === localTodayISO()) ? AKTION_PRIMAER : AKTION_SEKUNDAER} />
-          )}
-          {/* Mitlesen: während der Sitzung die Primäraktion, am Tag davor
-              daneben, sonst gar nicht (Plan, Schritt 5). */}
-          {ctx.mitlesen && (phase === "live" || (phase === "before" && data.session_date === localTodayISO())) && (
-            <a href={mitlesenHref(ksinr)} className={phase === "live" ? AKTION_PRIMAER : AKTION_SEKUNDAER}>
+        {/* Schmal zwei je Reihe, sonst nebeneinander rechts oben. */}
+        <div role="group" aria-label="Aktionen zur Sitzung"
+          className="flex flex-wrap gap-2 *:grow *:basis-[calc(50%-4px)] print:hidden sm:*:grow-0 sm:*:basis-auto breit:flex-none breit:justify-end">
+          {/* Mitlesen am Tag der Sitzung und währenddessen, davor der Kalender
+              (Plan, Schritt 5). */}
+          {mitlesen && (
+            <a href={mitlesenHref(ksinr)} className={AKTION_PRIMAER}>
               <Navigation aria-hidden /> Mitlesen
             </a>
           )}
+          {phase === "before" && (
+            <CalendarButton session={data} agenda={items.map((it) => `${it.item_number} ${it.title}`)}
+              className={mitlesen ? AKTION_SEKUNDAER : AKTION_PRIMAER} />
+          )}
+          {/* For preparing — once the minutes are out, the page itself says more. */}
+          {phase !== "protocol" && <FolderLink ksinr={ksinr} />}
           <BookmarkButton target={{ kind: "session", ksinr }} className={AKTION_SEKUNDAER} />
           {/* Teilen ist nie die Hauptaktion: Sitzungen teilt man selten. */}
-          <ShareButton path={sitzungHref(ksinr)} label="Sitzung teilen" still className={AKTION_SEKUNDAER}
+          <ShareButton path={sitzungHref(ksinr)} label="Teilen" still className={AKTION_SEKUNDAER}
             title={`${data.committee} am ${formatDate(data.session_date)}`} />
           {protokollUrl && (
             <a href={protokollUrl} target="_blank" rel="noreferrer" className={AKTION_EXTERN}>
@@ -285,7 +337,7 @@ function Board({ ctx }: { ctx: Ctx }) {
             <h2 className={KICKER}>Wichtig in dieser Sitzung</h2>
             <p className={KICKER}>{wichtig.length} von {course.substantive_count}</p>
           </div>
-          <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-3 sm:overflow-visible sm:px-0">
+          <div className="scrollbar-none -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-3 sm:overflow-visible sm:px-0">
             {wichtig.map((nr) => <ImportantCard key={nr} ctx={ctx} nr={nr} />)}
           </div>
         </div>
@@ -294,41 +346,46 @@ function Board({ ctx }: { ctx: Ctx }) {
   );
 }
 
+/** Was der Punkt ist (Titel) und worum es geht (ein Satz) — die ganze Karte
+ *  ist der Link. Bis 23.12.2026 stand der erste Satz der Kurzfassung als
+ *  Überschrift da, ohne den Titel: „Der Plan sieht ein Minus vor.“ — welcher
+ *  Plan, stand nirgends. */
 function ImportantCard({ ctx, nr }: { ctx: Ctx; nr: string }) {
   const item = ctx.course.items[nr];
   const agenda = ctx.itemsByNr.get(nr);
   const Icon = courseIcon(item.icon);
-  const outcome = ctx.outcomeByItem[topKey(nr)] ?? null;
-  const text = erstSatz(ctx.decisionTextByItem[topKey(nr)] ?? (agenda ? kurzfassung(agenda) : null)) ?? item.short_title;
-  const unten = ctx.phase === "protocol" ? item.short_title : (item.important_reason ?? null);
+  const key = topKey(nr);
+  const outcome = ctx.outcomeByItem[key] ?? null;
+  const grund = outcome ? null : item.important_reason ?? null;
+  const text = grund ?? firstSentence(ctx.decisionTextByItem[key] ?? (agenda ? kurzfassung(agenda) : null));
   const kopf = [nr, outcome ? OUTCOME_WORD[outcome] : item.type_label].filter(Boolean).join(" · ");
   return (
-    <article className="flex w-[78%] max-w-[300px] flex-none snap-start flex-col rounded-xl border border-border bg-card p-4 shadow-sm sm:w-auto sm:max-w-none">
+    <article className="group/karte relative flex w-[78%] max-w-[300px] flex-none snap-start flex-col rounded-xl border border-border bg-card p-4 shadow-sm transition-[border-color,box-shadow] duration-weg maus:hover:border-primary/45 maus:hover:shadow-md sm:w-auto sm:max-w-none">
       <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.07em] text-muted-foreground">
         <span className={cn("flex h-6 w-6 flex-none items-center justify-center rounded-full",
           outcome ? OUTCOME_FILL_CLS[outcome] : "bg-primary text-primary-foreground")}>
           <Icon className="h-3.5 w-3.5" aria-hidden />
         </span>
-        {kopf}
+        <span className="min-w-0 flex-1">{kopf}</span>
+        <ArrowRight aria-hidden className={KARTENPFEIL} />
       </p>
-      <p className="mt-3 text-[15px] font-semibold leading-snug text-foreground">
-        {text}
-        {text !== item.short_title && <KiStern className="ml-1" text={ctx.phase === "protocol" ? TEXT.kiNachher : TEXT.kiVorher} />}
-      </p>
-      {unten && unten !== text && <p className="mt-2 text-hinweis text-muted-foreground">{unten}</p>}
-      <a href={ctx.punktSeite && ctx.decisionByItem[topKey(nr)] == null && item.own_page ? punktHref(ctx.ksinr, nr) : `#${topDomId(ctx.ksinr, nr)}`}
-        className="mt-auto inline-flex min-h-11 items-center gap-1.5 pt-3 text-sm font-medium text-primary hover:underline">
-        Zum Punkt {ctx.phase === "protocol" ? <ArrowDown className="h-4 w-4" aria-hidden /> : <ArrowRight className="h-4 w-4" aria-hidden />}
-      </a>
+      <h3 className="mt-3 text-[15px] font-semibold leading-snug text-foreground [hyphens:auto]" lang="de">
+        <a href={zielVon(ctx, nr) ?? `#${topDomId(ctx.ksinr, nr)}`} title={item.short_title}
+          className="line-clamp-3 after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring">
+          {item.short_title}
+        </a>
+      </h3>
+      {text && text !== item.short_title && (
+        <p className="mt-1.5 text-hinweis text-muted-foreground">
+          {text}<KiStern className="ml-1" text={grund ? TEXT.kiWichtig : outcome ? TEXT.kiNachher : TEXT.kiVorher} />
+        </p>
+      )}
     </article>
   );
 }
 
-function erstSatz(text: string | null | undefined): string | null {
-  if (!text) return null;
-  const m = text.match(/^(.+?[.!?])(\s|$)/);
-  return (m ? m[1] : text).trim();
-}
+/** Das Zeichen, dass eine Karte irgendwohin führt. */
+const KARTENPFEIL = "h-4 w-4 flex-none text-muted-foreground transition-[transform,color] duration-fluss ease-out-strong maus:group-hover/karte:text-primary motion-safe:maus:group-hover/karte:translate-x-0.5";
 
 // ---------------------------------------------------------------------------
 // 2. Tagesordnung als Linie
@@ -348,7 +405,7 @@ function Track({ ctx, onVorschau, gewaehltId }: {
         </p>
       </Row>
       {stages.map((st, si) => (
-        <StageBlock key={si} ctx={ctx} stage={st} index={si} total={stages.length}
+        <StageBlock key={si} ctx={ctx} stage={st} index={si}
           lastOpen={si === offen - 1} onVorschau={onVorschau} gewaehltId={gewaehltId} />
       ))}
     </ol>
@@ -361,7 +418,7 @@ function Row({ rail, line, first, last, children, dashedAfter }: {
   children: ReactNode;
 }) {
   return (
-    <li className="grid grid-cols-[40px_minmax(0,1fr)] gap-x-3 sm:grid-cols-[44px_minmax(0,1fr)] sm:gap-x-4">
+    <li className="grid grid-cols-[32px_minmax(0,1fr)] gap-x-2.5 sm:grid-cols-[44px_minmax(0,1fr)] sm:gap-x-4">
       <div className="relative flex justify-center">
         {!first && <span aria-hidden className={cn("absolute left-1/2 top-0 h-6 -translate-x-1/2 border-l-2",
           line === "dashed" ? "border-dashed border-primary/30" : "border-primary/30")} />}
@@ -383,14 +440,14 @@ function RailMark({ kind, icon, important, outcome, provisional, postponed }: {
       <COURSE_START_ICON className="h-4 w-4" strokeWidth={2.5} aria-hidden /></span>;
   }
   if (kind === "stage") {
-    return <span className="mt-3 block h-3.5 w-3.5 rounded-full border-2 border-primary bg-background" aria-hidden />;
+    return <span className="mt-2 block h-3.5 w-3.5 rounded-full border-2 border-primary bg-background" aria-hidden />;
   }
   if (kind === "lock") {
     return <span className="flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-muted-foreground/55 bg-background text-muted-foreground">
       <COURSE_LOCK_ICON className="h-4 w-4" aria-hidden /></span>;
   }
   const Icon = courseIcon(icon);
-  const size = important ? "h-10 w-10 sm:h-11 sm:w-11" : "h-8 w-8";
+  const size = important ? "h-8 w-8 sm:h-11 sm:w-11" : "h-8 w-8";
   return (
     <span className={cn("relative flex items-center justify-center rounded-full", size,
       important
@@ -405,15 +462,15 @@ function RailMark({ kind, icon, important, outcome, provisional, postponed }: {
 
 const ringFor = (o: DecisionOutcome) => OUTCOME_RING_CLS[o];
 
-function StageBlock({ ctx, stage, index, total, lastOpen, onVorschau, gewaehltId }: {
-  ctx: Ctx; stage: CourseStage; index: number; total: number; lastOpen: boolean;
+function StageBlock({ ctx, stage, index, lastOpen, onVorschau, gewaehltId }: {
+  ctx: Ctx; stage: CourseStage; index: number; lastOpen: boolean;
   onVorschau?: (id: number) => void; gewaehltId: number | null;
 }) {
   if (stage.kind === "closed") {
     return (
       <Row rail={<RailMark kind="lock" />} line="dashed" last>
         <div className="rounded-xl border border-dashed border-border p-4">
-          <StageHead stage={stage} index={index} total={total} count={`${stage.range} · ${stage.count} ${stage.count === 1 ? "Punkt" : "Punkte"}`} bare />
+          <StageHead ctx={ctx} stage={stage} index={index} count={`${stage.range} · ${stage.count} ${stage.count === 1 ? "Punkt" : "Punkte"}`} bare />
           <p className="mt-2 text-hinweis text-foreground">{TEXT.gesperrt}</p>
           <LottiErklaert className="mt-3" title="Lotti erklärt's einfach" text={TEXT.nichtoeffentlich} />
         </div>
@@ -422,8 +479,8 @@ function StageBlock({ ctx, stage, index, total, lastOpen, onVorschau, gewaehltId
   }
   const nummern = stage.cells.flatMap((c) => c.items);
   const zaehl = stage.kind === "motions"
-    ? `${stage.range} · ${nummern.length} ${nummern.length === 1 ? "Antrag" : "Anträge"}`
-    : `${stage.range} · ${stage.count} ${stage.count === 1 ? "Punkt" : "Punkte"}`;
+    ? `${nummern.length} ${nummern.length === 1 ? "Antrag" : "Anträge"}`
+    : `${stage.count} ${stage.count === 1 ? "Punkt" : "Punkte"}`;
   // Karten der Etappe: die Formalien als eine (so kommen sie vom Server),
   // gleichartige Formalakte direkt hintereinander zusammen.
   const zusammen: string[][] = stage.cells.some((c) => c.title)
@@ -434,7 +491,7 @@ function StageBlock({ ctx, stage, index, total, lastOpen, onVorschau, gewaehltId
   return (
     <>
       <Row rail={<RailMark kind="stage" />} line="solid">
-        <StageHead stage={stage} index={index} total={total} count={zaehl} />
+        <StageHead ctx={ctx} stage={stage} index={index} count={zaehl} />
       </Row>
       {zusammen.map((g, gi) => {
         const formal = g.length > 1 && !!ctx.course.items[g[0]]?.formality;
@@ -457,28 +514,33 @@ function StageBlock({ ctx, stage, index, total, lastOpen, onVorschau, gewaehltId
   );
 }
 
-function StageHead({ stage, index, total, count, bare }: {
-  stage: CourseStage; index: number; total: number; count: string; bare?: boolean;
+/** Das Band einer Etappe: Name, Herkunft, Zahl der Punkte. Ihre Nummer trägt
+ *  die Kennung — ein Link auf „Ö 6" (nur Überschrift) landet hier. */
+function StageHead({ ctx, stage, index, count, bare }: {
+  ctx: Ctx; stage: CourseStage; index: number; count: string; bare?: boolean;
 }) {
+  const nurUeberschrift = !/–/.test(stage.range) && !ctx.course.items[stage.range];
   return (
-    <div className={cn(!bare && "rounded-xl border border-primary/20 bg-primary/[0.07] px-4 py-3")}>
-      <p className={KICKER}>Etappe {index + 1} von {total}</p>
-      <div className="mt-0.5 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-        <div className="min-w-0">
-          <h3 className="font-display text-lg font-semibold leading-snug text-foreground">{stage.name}</h3>
-          {stage.subtitle && <p className="text-hinweis text-muted-foreground">{stage.subtitle}</p>}
-        </div>
+    <div id={stageDomId(index)} className={cn(SPRUNGZIEL, !bare && "rounded-lg border border-primary/20 bg-primary/[0.07] px-4 py-2")}>
+      <div id={nurUeberschrift ? topDomId(ctx.ksinr, stage.range) : undefined}
+        className={cn(SPRUNGZIEL, "flex flex-wrap items-baseline justify-between gap-x-4")}>
+        <h3 className="font-display text-base font-semibold leading-snug text-foreground sm:text-lg">{stage.name}</h3>
         <p className={KICKER}>{count}</p>
       </div>
+      {stage.subtitle && <p className="text-meta text-muted-foreground">{stage.subtitle}</p>}
     </div>
   );
 }
+
+/** Der Aufbau einer Karte: schmal Nummer und Zeichen in einer Reihe, der Text
+ *  darunter über die ganze Breite; ab `@md` die Nummer als eigene Spalte. */
+const KARTE_RASTER = "@md:grid @md:grid-cols-[78px_minmax(0,1fr)] @md:items-baseline @md:gap-x-4";
 
 /** Die große Nummer: „Ö" in Muted, die Zahl in Text (Bricolage 26). */
 function BigNumber({ nr, strong }: { nr: string; strong?: boolean }) {
   const { prefix, rest } = splitNumber(nr);
   return (
-    <p className="font-display text-[26px] font-bold leading-none tabular-nums" aria-hidden>
+    <p className="flex-none whitespace-nowrap font-display text-[22px] font-bold leading-none tabular-nums @md:text-[26px]" aria-hidden>
       {prefix && <span className="text-muted-foreground">{prefix} </span>}
       <span className={strong ? "text-primary" : "text-foreground"}>{rest}</span>
     </p>
@@ -521,17 +583,23 @@ function ItemCard({ ctx, nr, onVorschau, gewaehlt }: {
   const vorlageUrl = agenda.kvonr ? risVorlage(agenda.kvonr) : null;
   const partei = item.applicant ? normalizeParty(item.applicant) : null;
   const brand = partei ? partyBrand(partei) : null;
-  // Wohin die Karte führt — nur, wo es etwas zu sehen gibt (Tims Wunsch
-  // 11.11.2026): zum Beschluss, sonst zur Seite des Punkts, wenn das Backend
-  // eine verspricht (`own_page`: nicht Formalien, Fragestunde, Anfragen,
-  // Mitteilungen). Alles andere ist eine flache Karte ohne Ziel — und sieht
-  // auch so aus, statt beim Überfahren etwas zu versprechen.
-  const ziel = decisionId != null ? decisionHref(decisionId)
-    : ctx.punktSeite && item.own_page ? punktHref(ctx.ksinr, nr) : null;
+  // Ohne Ziel ist es eine flache Karte — und sieht auch so aus, statt beim
+  // Überfahren etwas zu versprechen.
+  const ziel = zielVon(ctx, nr);
+  const notiz = ctx.punktSeite && ctx.notizen.has(nr);
+  // Leise am Fuß statt als Chips im Kopf: Vorlage, wo es schon war, Unterlagen.
+  const fuss = [
+    agenda.template_number ? `Vorlage ${agenda.template_number}` : null,
+    nachher || !frueher.length ? null
+      : frueher.length === 1 ? `vorher ${shortCommittee(frueher[0].committee)} ${shortDay(frueher[0].session_date, ctx.data.session_date)}`
+      : `vorher in ${frueher.length}\u00a0Sitzungen`,
+    nachher || frame || !anlagen ? null : `${anlagen}\u00a0${anlagen === 1 ? "Unterlage" : "Unterlagen"}`,
+  ].filter(Boolean).join(" · ");
+  const danach = danachText(ctx, nr);
 
   return (
     <article id={domId}
-      className={cn("@container relative rounded-xl border p-4 transition-[border-color,box-shadow] duration-weg",
+      className={cn(SPRUNGZIEL, "@container relative rounded-xl border p-4 transition-[border-color,box-shadow] duration-weg",
         ziel
           ? "group/karte bg-card shadow-sm maus:hover:border-primary/45 maus:hover:shadow-md"
           : "border-dashed bg-card/40 shadow-none",
@@ -541,19 +609,19 @@ function ItemCard({ ctx, nr, onVorschau, gewaehlt }: {
       {ziel && (
         // Das Zeichen, dass die Karte irgendwohin führt — rechts oben, unter
         // dem Zeiger rückt es ein Stück vor.
-        <ArrowRight aria-hidden className="absolute right-4 top-4 h-4 w-4 text-muted-foreground transition-[transform,color] duration-fluss ease-out-strong maus:group-hover/karte:text-primary motion-safe:maus:group-hover/karte:translate-x-0.5" />
+        <ArrowRight aria-hidden className={cn("absolute right-4 top-[1.1rem]", KARTENPFEIL)} />
       )}
-      <div className="flex flex-col gap-2 @md:flex-row @md:gap-4">
-        <div className="whitespace-nowrap @md:min-w-[78px] @md:flex-none"><BigNumber nr={nr} strong={item.important} /></div>
-        <div className={cn("min-w-0 flex-1", ziel && "pr-6")}>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <div className={KARTE_RASTER}>
+        <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1.5 @md:contents", ziel && "pr-7")}>
+          <BigNumber nr={nr} strong={item.important} />
+          <div className={cn("flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 empty:hidden", ziel && "@md:pr-7")}>
             {outcome && (
               <span className="inline-flex items-center gap-1 text-sm">
                 <OutcomeDot outcome={outcome} />
                 {vote && <span className="text-sm text-muted-foreground">· {voteLabel(vote)}</span>}
               </span>
             )}
-            {video && <VideoResultChip r={video} />}
+            {video && <VideoResultChip r={video} layout="inline" />}
             {item.type_label && !frame && <Chip tone="outline">{item.type_label}</Chip>}
             {item.important && (
               // Kräftig statt zartblau: der Hinweis ging neben „Entscheidung"
@@ -569,7 +637,7 @@ function ItemCard({ ctx, nr, onVorschau, gewaehlt }: {
               // Der Weg zu den Anträgen (Plan Vorlagen § 6.2) — über der
               // gestreckten Kartenfläche, damit er selbst antippbar bleibt.
               <a href={`${punktHref(ctx.ksinr, nr)}#antraege`}
-                className="relative z-[1] inline-flex items-center gap-1 rounded-md border border-signal/40 bg-signal/[0.06] px-2 py-0.5 text-xs font-medium text-foreground hover:bg-signal/10">
+                className="relative z-[1] inline-flex min-h-6 items-center gap-1 rounded-md border border-signal/40 bg-signal/[0.06] px-2 text-xs font-medium text-foreground hover:bg-signal/10">
                 {item.amendments_label}
               </a>
             )}
@@ -578,10 +646,11 @@ function ItemCard({ ctx, nr, onVorschau, gewaehlt }: {
                 {item.cost_label}
               </span>
             )}
-            {agenda.template_number && <span className={KICKER}>Vorlage {agenda.template_number}</span>}
             {agenda.dringlich && <span className={cn(KICKER, "text-signal-ink")}>Dringlichkeitsantrag</span>}
           </div>
-          <h4 className={cn("mt-1.5 leading-snug text-foreground [hyphens:auto] [overflow-wrap:anywhere] [hyphenate-limit-chars:14_5_5]",
+        </div>
+        <div className="mt-2 min-w-0 @md:col-start-2 @md:mt-0">
+          <h4 className={cn("@md:mt-1.5 leading-snug text-foreground [hyphens:auto] [overflow-wrap:anywhere] [hyphenate-limit-chars:14_5_5]",
             ziel ? "text-[17px] font-semibold" : "text-base font-medium")} lang="de">
             {ziel ? (
               // Die ganze Karte ist der Link (Plan § 4.2) — über eine
@@ -617,48 +686,42 @@ function ItemCard({ ctx, nr, onVorschau, gewaehlt }: {
               </p>
             </ErklaerBereich>
           )}
-          {offen && item.journey.length > 1 && <Journey ctx={ctx} item={item} />}
+          {offen && item.journey.length > 1 && <Journey ctx={ctx} item={item} antrag={!agenda.template_number} />}
           {item.next_on_agenda && (
-            <div className="mt-3 rounded-xl border border-primary/20 bg-primary/[0.06] p-3">
-              <p className={KICKER}>Wie es weitergeht</p>
-              <p className="mt-1 text-sm text-foreground">
-                Der Punkt steht am {formatDate(item.next_on_agenda.session_date)} wieder auf der Tagesordnung
-                {" "}({item.next_on_agenda.item_number}).
+            <div className="mt-3 rounded-xl border border-primary/20 bg-primary/[0.06] px-3 pt-2.5 text-sm">
+              <p className="text-foreground">
+                Der Punkt {againOnAgenda(item.next_on_agenda, formatDate(item.next_on_agenda.session_date), ctx.now)}.
               </p>
               <a href={sitzungHref(item.next_on_agenda.ksinr, [item.next_on_agenda.item_number])}
-                className="relative z-[1] mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+                className="relative z-[1] inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary hover:underline">
                 Zur Sitzung am {formatDate(item.next_on_agenda.session_date)} <ArrowRight className="h-4 w-4" aria-hidden />
               </a>
             </div>
           )}
-          {!nachher && (frueher.length > 0 || anlagen > 0) && (
-            <p className="mt-3 flex flex-wrap gap-1.5">
-              {frueher.length > 0 && <Chip>Vorgeschichte <strong className="font-semibold text-foreground">{frueher.length} {frueher.length === 1 ? "Station" : "Stationen"}</strong></Chip>}
-              {anlagen > 0 && <Chip>Unterlagen <strong className="font-semibold text-foreground">{anlagen} {anlagen === 1 ? "Dokument" : "Dokumente"}</strong></Chip>}
-            </p>
-          )}
           {agenda.anlagen && agenda.anlagen.length > 0 && frame && (
-            <ul className="mt-2 space-y-1">
+            <ul className="mt-1 flex flex-wrap gap-x-5">
               {agenda.anlagen.map((a, i) => (
                 <li key={i}><a href={a.url} target="_blank" rel="noreferrer"
-                  className="relative z-[1] inline-flex min-h-11 items-center gap-1.5 text-sm text-primary hover:underline">
-                  {a.label} <ExternalLink className="h-3.5 w-3.5" aria-hidden /></a></li>
+                  className="relative z-[1] inline-flex min-h-9 items-center gap-1.5 text-sm text-primary hover:underline">
+                  {a.label} <ExternalLink className="h-3.5 w-3.5 flex-none" aria-hidden /></a></li>
               ))}
             </ul>
           )}
-          {(decisionId != null || (item.type === "motion" && vorlageUrl)) && (
-            <p className="mt-2 flex flex-wrap gap-x-5">
-              {decisionId != null && (
-                <a href={decisionHref(decisionId)}
-                  onClick={onVorschau ? (e) => { if (!e.metaKey && !e.ctrlKey) { e.preventDefault(); onVorschau(decisionId); } } : undefined}
-                  className="relative z-[1] inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-                  Zum Beschluss <ArrowRight className="h-4 w-4" aria-hidden />
-                </a>
+          {!ziel && item.type === "motion" && vorlageUrl && (
+            <a href={vorlageUrl} target="_blank" rel="noreferrer"
+              className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+              Antrag im Ratsinfo <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+            </a>
+          )}
+          {(fuss || danach || notiz) && (
+            <p className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted-foreground">
+              {(fuss || danach) && (
+                <span>{fuss}{fuss && danach && " · "}{danach && <span className="font-medium text-foreground">{fuss ? danach : satzanfang(danach)}</span>}</span>
               )}
-              {item.type === "motion" && vorlageUrl && (
-                <a href={vorlageUrl} target="_blank" rel="noreferrer"
-                  className="relative z-[1] inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-                  Antrag im Ratsinfo <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+              {notiz && (
+                <a href={`${punktHref(ctx.ksinr, nr)}#notiz`}
+                  className="relative z-[1] inline-flex min-h-6 items-center gap-1 font-medium text-primary hover:underline">
+                  <NotebookPen className="h-3.5 w-3.5" aria-hidden /> Deine Notiz
                 </a>
               )}
             </p>
@@ -669,11 +732,23 @@ function ItemCard({ ctx, nr, onVorschau, gewaehlt }: {
   );
 }
 
-function Journey({ ctx, item }: { ctx: Ctx; item: CourseItem }) {
+const satzanfang = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** „danach Finanzen & Beteiligungen 03.02., Rat 22.02.“ — where the item goes
+ *  next. The minutes phase names only what is still ahead. */
+function danachText(ctx: Ctx, nr: string): string | null {
+  const stopps = onwardStops(ctx.course.items[nr]?.next_stops, ctx.phase === "protocol", ctx.now);
+  if (!stopps.length) return null;
+  return `danach\u00a0${stopps.map((s) =>
+    // Gremium und Tag gehören zusammen in eine Zeile.
+    `${shortCommittee(s.committee)}\u00a0${shortDay(s.session_date, ctx.data.session_date)}${s.public ? "" : ", nichtöffentlich"}`).join(", ")}`;
+}
+
+function Journey({ ctx, item, antrag }: { ctx: Ctx; item: CourseItem; antrag: boolean }) {
   return (
     <div className="mt-3 border-t border-border/60 pt-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <p className={KICKER}>Der Weg dieser Vorlage</p>
+        <p className={KICKER}>{antrag ? "Der Weg dieses Antrags" : "Der Weg dieser Vorlage"}</p>
         <p className={KICKER}>{item.journey.length} Stationen</p>
       </div>
       <ol className="mt-2 flex flex-wrap items-center gap-2">
@@ -683,14 +758,16 @@ function Journey({ ctx, item }: { ctx: Ctx; item: CourseItem }) {
           return (
             <li key={`${s.ksinr}-${i}`} className="flex items-center gap-2">
               {i > 0 && <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />}
-              <a href={hier ? undefined : sessionHref(s.ksinr)}
-                className={cn("block rounded-lg border px-3 py-1.5 text-sm",
+              {/* `z-[1]`: über der gestreckten Kartenfläche, sonst öffnete
+                  der Tipp den Beschluss der Karte statt der Station. */}
+              <a href={hier ? undefined : sitzungHref(s.ksinr)}
+                className={cn("relative z-[1] block rounded-lg border px-3 py-1.5 text-sm",
                   hier ? "border-primary/30 bg-primary/[0.08]" : "border-border bg-card hover:bg-accent")}>
                 <span className="block font-medium text-foreground">{shortCommittee(s.committee)}</span>
                 <span className="flex items-center gap-1.5 text-meta text-muted-foreground">
                   {formatDate(s.session_date)}
                   {hier ? <span className="text-primary">· diese Sitzung</span>
-                    : o && <><span className={cn("h-1.5 w-1.5 rounded-full", OUTCOME_DOT_CLS[o])} aria-hidden />{OUTCOME_WORD[o].toLowerCase()}</>}
+                    : o && <><span className={cn("h-1.5 w-1.5 rounded-full", OUTCOME_DOT_CLS[o])} aria-hidden />{OUTCOME_WORD[o]}</>}
                 </span>
               </a>
             </li>
@@ -702,31 +779,39 @@ function Journey({ ctx, item }: { ctx: Ctx; item: CourseItem }) {
 }
 
 function FormalitiesCard({ ctx, nrs, label }: { ctx: Ctx; nrs: string[]; label: string }) {
-  const [offen, setOffen] = useState(false);
+  // Ein Link auf „Ö 2" meint eine Zeile IN der Karte: Sie geht dafür auf.
+  const verlinkt = nrs.some((nr) => ctx.tops.includes(nr));
+  const [offen, setOffen] = useState(verlinkt);
+  useEffect(() => { if (verlinkt) setOffen(true); }, [verlinkt]);
   const titel = nrs.map((nr) => ctx.itemsByNr.get(nr)?.title ?? "");
   const teile: string[] = [];
   if (titel.some((t) => /beschlussf/i.test(t))) teile.push("Beschlussfähigkeit");
   if (titel.some((t) => /tagesordnung/i.test(t))) teile.push("Tagesordnung");
   const protokolle = titel.filter((t) => /protokoll/i.test(t) && /Nr\./.test(t)).length;
   if (protokolle || titel.some((t) => /protokoll/i.test(t))) teile.push(protokolle > 1 ? "Protokolle" : "Protokoll");
+  // Der Anker des ersten Punkts sitzt an der Karte: Die Boje „Formalien“ führt
+  // dorthin, auch solange die Karte zu ist und ihre Zeilen fehlen.
   return (
-    <article id={topDomId(ctx.ksinr, nrs[0])} className="@container rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
-      <div className="flex flex-col gap-x-4 gap-y-1 @md:flex-row @md:items-center">
-        <div className="whitespace-nowrap @md:min-w-[78px]"><BigNumber nr={label} /></div>
-        <div className="min-w-0 flex-1">
-          <h4 className="text-[17px] font-semibold text-foreground">Formalien</h4>
-          <p className="text-sm text-muted-foreground">{teile.join(", ")}.</p>
+    <article id={topDomId(ctx.ksinr, nrs[0])} className={cn(SPRUNGZIEL, "@container rounded-xl border border-dashed border-border bg-card/40 px-4 py-3")}>
+      <div className={KARTE_RASTER}>
+        <BigNumber nr={label} />
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 @md:mt-0">
+          <div className="min-w-0">
+            <h4 className="text-base font-medium text-foreground">Formalien</h4>
+            <p className="text-sm text-muted-foreground">{teile.join(", ")}</p>
+          </div>
+          <button type="button" onClick={() => setOffen((o) => !o)} aria-expanded={offen}
+            className="-mx-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium text-primary hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            {nrs.length} Punkte {offen ? "verbergen" : "zeigen"}
+            <ChevronDown className={cn("h-4 w-4 transition-transform duration-fluss", offen && "rotate-180")} aria-hidden />
+          </button>
         </div>
-        <button type="button" onClick={() => setOffen((o) => !o)} aria-expanded={offen}
-          className="-ml-2 inline-flex min-h-11 items-center gap-1 self-start rounded-lg px-2 text-sm font-medium text-primary hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @md:ml-0 @md:self-auto">
-          {nrs.length} Punkte {offen ? "verbergen" : "zeigen"}
-          <ChevronDown className={cn("h-4 w-4 transition-transform duration-fluss", offen && "rotate-180")} aria-hidden />
-        </button>
       </div>
       <Aufklapp offen={offen}>
         <ul className="mt-2 divide-y divide-border/60 border-t border-border/60">
-          {nrs.map((nr) => (
-            <li key={nr} id={nr === nrs[0] ? undefined : topDomId(ctx.ksinr, nr)} className="flex gap-3 py-2 text-sm">
+          {nrs.map((nr, i) => (
+            <li key={nr} id={i > 0 ? topDomId(ctx.ksinr, nr) : undefined}
+              className={cn(SPRUNGZIEL, "flex gap-3 py-2 text-sm", ctx.flashTop === topDomId(ctx.ksinr, nr) && "rounded-lg px-2 ring-2 ring-inset ring-primary")}>
               <span className="w-12 flex-none font-mono text-muted-foreground">{nr}</span>
               <span className="text-foreground">{ctx.itemsByNr.get(nr)?.title}</span>
             </li>
@@ -742,6 +827,9 @@ function FormalActCard({ ctx, nrs, onVorschau }: { ctx: Ctx; nrs: string[]; onVo
   const erste = ctx.course.items[nrs[0]];
   const ergebnisse = nrs.map((nr) => ctx.outcomeByItem[topKey(nr)] ?? null);
   const alleGleich = ergebnisse.every((o) => o && o === ergebnisse[0]);
+  // Meist gehen alle zusammen weiter; dann steht es einmal, sonst je Zeile.
+  const danach = nrs.map((nr) => danachText(ctx, nr));
+  const gemeinsam = danach[0] && danach.every((d) => d === danach[0]) ? danach[0] : null;
   const nurWidmung = titel.every((t) => /widmung/i.test(t)) && !titel.some((t) => /einziehung/i.test(t));
   return (
     <article className="rounded-xl border border-border bg-card p-4 shadow-sm">
@@ -752,12 +840,14 @@ function FormalActCard({ ctx, nrs, onVorschau }: { ctx: Ctx; nrs: string[]; onVo
       </div>
       <h4 className="mt-1.5 text-[17px] font-semibold text-foreground">{formalActTitle(titel)}</h4>
       <p className="mt-1 text-sm text-muted-foreground">{nurWidmung ? TEXT.widmung : TEXT.formalakt}</p>
+      {gemeinsam && <p className="mt-1.5 text-meta font-medium text-foreground">{satzanfang(gemeinsam)}</p>}
       <ul className="mt-3 divide-y divide-border/60 border-t border-border/60">
         {nrs.map((nr, i) => {
           const agenda = ctx.itemsByNr.get(nr);
           const item = ctx.course.items[nr];
           const decisionId = ctx.decisionByItem[topKey(nr)];
           const domId = topDomId(ctx.ksinr, nr);
+          const ziel = zielVon(ctx, nr);
           const inhalt = (
             <>
               <span className="w-11 flex-none whitespace-nowrap font-display text-lg font-bold text-foreground sm:w-14">
@@ -769,19 +859,19 @@ function FormalActCard({ ctx, nrs, onVorschau }: { ctx: Ctx; nrs: string[]; onVo
                     Text — nach dem Protokoll, was beschlossen wurde, statt der
                     Ankündigung („Der Ausschuss berät …"). */}
                 <span className="line-clamp-2 text-sm text-muted-foreground">
-                  {[agenda?.template_number ? `Vorlage ${agenda.template_number}` : null,
+                  {[agenda?.template_number ? `Vorlage ${agenda.template_number}` : null, gemeinsam ? null : danach[i],
                     ctx.decisionTextByItem[topKey(nr)] ?? (agenda ? kurzfassung(agenda) : null)].filter(Boolean).join(" · ")}
                 </span>
               </span>
               {!alleGleich && ergebnisse[i] && <OutcomeDot outcome={ergebnisse[i]} />}
-              {decisionId != null && <ArrowRight className="h-4 w-4 flex-none text-muted-foreground" aria-hidden />}
+              {ziel && <ArrowRight className="mt-1.5 h-4 w-4 flex-none text-muted-foreground" aria-hidden />}
             </>
           );
           return (
-            <li key={nr} id={domId} className={cn(ctx.flashTop === domId && "rounded-lg ring-2 ring-primary")}>
-              {decisionId != null ? (
-                <a href={decisionHref(decisionId)}
-                  onClick={onVorschau ? (e) => { if (!e.metaKey && !e.ctrlKey) { e.preventDefault(); onVorschau(decisionId); } } : undefined}
+            <li key={nr} id={domId} className={cn(SPRUNGZIEL, ctx.flashTop === domId && "rounded-lg ring-2 ring-primary")}>
+              {ziel ? (
+                <a href={ziel}
+                  onClick={decisionId != null && onVorschau ? (e) => { if (!e.metaKey && !e.ctrlKey) { e.preventDefault(); onVorschau(decisionId); } } : undefined}
                   className="flex min-h-11 items-start gap-3 py-2 hover:bg-accent/50">{inhalt}</a>
               ) : (
                 <div className="flex min-h-11 items-start gap-3 py-2">{inhalt}</div>
@@ -799,77 +889,109 @@ function FormalActCard({ ctx, nrs, onVorschau }: { ctx: Ctx; nrs: string[]; onVo
 
 /** Wann das Protokoll kommt — gerechnet im Backend
  *  (`council/protokoll_erwartung.py`), hier nur in Worte gefasst. */
-function protokollErwartung(e: Ctx["course"]["protocol_estimate"]): string {
+function protokollErwartung(e: Ctx["course"]["protocol_estimate"], now: Date, terminSteht: boolean): string {
   if (!e) return "Kommt meist erst einige Wochen später.";
-  const wann = roughlyIn(e.expected);
-  if (!wann || !roughlyIn(e.latest)) {
-    return `Müsste inzwischen da sein: Genehmigt wird es in der Sitzung am ${formatDate(e.approval_date)}. Manchmal erst eine Sitzung später.`;
-  }
+  const wann = roughlyIn(e.expected, now);
+  if (!wann) return "Liegt noch nicht vor.";
   const satz = wann.charAt(0).toUpperCase() + wann.slice(1);
+  // Steht der Termin schon daneben oder ist er vorbei, sagt der Satz nur, wann
+  // das Protokoll kommt.
+  if (e.basis === "next_session" && (terminSteht || e.approval_date.slice(0, 10) < localTodayISO(now))) return `${satz}.`;
   return e.basis === "next_session"
-    ? `${satz}, voraussichtlich. Es wird in der nächsten Sitzung am ${formatDate(e.approval_date)} genehmigt und erscheint meist wenige Tage danach.`
-    : `${satz}, grob geschätzt. Es wird in der nächsten Sitzung genehmigt; die steht noch nicht im Kalender.`;
+    ? `${satz}. Genehmigt wird es am ${formatDate(e.approval_date)}.`
+    : `${satz}, grob geschätzt.`;
 }
 
+const SEITENKARTE = "rounded-xl border border-border bg-card p-4 shadow-sm";
+
 function SideCards({ ctx }: { ctx: Ctx }) {
-  const { data, phase, ksinr, course } = ctx;
+  const { data, phase, ksinr, course, now } = ctx;
   const protokollUrl = data.decisions?.find((d) => d.protocol_url)?.protocol_url ?? null;
-  const next = course.next_session;
-  const karte = "rounded-xl border border-border bg-card p-4 shadow-sm";
+  // The calendar knows the date before there is an agenda (and a session to
+  // link to) for it.
+  const next = course.next_scheduled ? { ...course.next_scheduled, ksinr: null, has_agenda: false } : course.next_session;
+  const uhr = next?.session_time ? ` · ${next.session_time.slice(0, 5)} Uhr` : "";
+  const termin = ctx.vorbereitung ? next : null;
+  // Nur solange die Sitzung noch kommt: Danach ist es keine Ankündigung mehr.
+  const genehmigt = course.protocol_estimate?.basis === "next_session"
+    && course.protocol_estimate.approval_date.slice(0, 10) === termin?.session_date.slice(0, 10)
+    && termin.session_date.slice(0, 10) >= localTodayISO(now);
+  const punkt = "absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full";
+  const vorbei = phase === "past" || phase === "live";
   return (
     <>
-      <section className={karte} aria-labelledby="wie-weiter">
-        <p className={KICKER}>Wie es weitergeht</p>
-        {phase === "protocol" ? (
-          <>
-            <h2 id="wie-weiter" className="mt-1 font-display text-base font-semibold text-foreground">
-              Nächste Sitzung {next ? `des Gremiums` : ""}
-            </h2>
-            {next ? (
-              <div className="mt-2 text-sm">
-                <p className="text-foreground">{formatDate(next.session_date)}{next.session_time ? ` · ${next.session_time.slice(0, 5)} Uhr` : ""}</p>
-                {next.location && <p className="text-muted-foreground">{next.location}</p>}
-                <p className="mt-2 text-muted-foreground">{next.has_agenda ? "Die Tagesordnung liegt vor." : "Die Tagesordnung liegt noch nicht vor."}</p>
-                <a href={sessionHref(next.ksinr)} className="mt-1 inline-flex min-h-11 items-center gap-1.5 font-medium text-primary hover:underline">
-                  Zur Sitzung <ArrowRight className="h-4 w-4" aria-hidden /></a>
-              </div>
-            ) : (
-              <p className="mt-2 text-sm text-muted-foreground">Eine weitere Sitzung dieses Gremiums steht noch nicht im Kalender.</p>
+      <section className={SEITENKARTE} aria-labelledby="wie-weiter">
+        <h2 id="wie-weiter" className={KICKER}>Wie es weitergeht</h2>
+        {phase === "protocol" ? (next ? (
+          <div className="mt-2 text-sm">
+            <p className="text-muted-foreground">Nächste Sitzung</p>
+            <p className="font-medium text-foreground">
+              {formatDate(next.session_date)}{uhr}
+            </p>
+            {next.location && <p className="text-muted-foreground">{next.location}</p>}
+            {next.ksinr != null && (
+              <Link href={sitzungHref(next.ksinr)}
+                className="mt-1 inline-flex min-h-11 items-center gap-1.5 font-medium text-primary hover:underline">
+                {next.has_agenda ? "Zur Tagesordnung" : "Zur Sitzung"} <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
             )}
-          </>
+          </div>
         ) : (
-          <>
-            <h2 id="wie-weiter" className="mt-1 font-display text-base font-semibold text-foreground">Wann es Ergebnisse gibt</h2>
-            <ol className="mt-3 space-y-3 border-l-2 border-primary/30 pl-4 text-sm">
-              <li className="relative"><span aria-hidden className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full bg-primary" />
-                <span className="block font-medium text-foreground">Sitzung am {formatDate(data.session_date)}</span>
-                <span className="text-muted-foreground">{phase === "past" ? "Bis zum Protokoll erklärt diese Seite, worum es ging." : "Bis dahin erklärt diese Seite, worum es geht."}</span></li>
-              <li className="relative"><span aria-hidden className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full border-2 border-primary/50 bg-card" />
-                <span className="block font-medium text-foreground">Protokoll</span>
-                <span className="text-muted-foreground">{protokollErwartung(course.protocol_estimate)}</span></li>
-              <li className="relative"><span aria-hidden className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full border-2 border-primary/50 bg-card" />
-                <span className="block font-medium text-foreground">Ergebnisse auf dieser Seite</span>
-                <span className="text-muted-foreground">Dann steht an jedem Punkt, was beschlossen wurde.</span></li>
-            </ol>
-          </>
+          <p className="mt-2 text-sm text-muted-foreground">Die nächste Sitzung steht noch nicht im Kalender.</p>
+        )) : (
+          <ol className="mt-3 space-y-3 border-l-2 border-primary/30 pl-4 text-sm">
+            <li className="relative">
+              <span aria-hidden className={cn(punkt, vorbei ? "bg-primary" : "border-2 border-primary bg-card")} />
+              <span className="block font-medium text-foreground">Sitzung</span>
+              <span className="text-muted-foreground">{phase === "live" ? "Läuft gerade." : formatDate(data.session_date)}</span>
+            </li>
+            {termin && (
+              <li className="relative">
+                <span aria-hidden className={cn(punkt, "border-2 border-primary/50 bg-card")} />
+                <span className="block font-medium text-foreground">Nächste Sitzung</span>
+                <span className="text-muted-foreground">
+                  {termin.ksinr != null
+                    ? <Link href={sitzungHref(termin.ksinr)} className="textlink">{formatDate(termin.session_date)}{uhr}</Link>
+                    : `${formatDate(termin.session_date)}${uhr}`}
+                  {genehmigt ? ". Dort wird das Protokoll genehmigt." : ""}
+                </span>
+              </li>
+            )}
+            <li className="relative">
+              <span aria-hidden className={cn(punkt, "border-2 border-primary/50 bg-card")} />
+              <span className="block font-medium text-foreground">Protokoll</span>
+              <span className="text-muted-foreground">{protokollErwartung(course.protocol_estimate, now, genehmigt)}</span>
+            </li>
+            <li className="relative">
+              <span aria-hidden className={cn(punkt, "border-2 border-primary/50 bg-card")} />
+              <span className="block font-medium text-foreground">Ergebnisse</span>
+              <span className="text-muted-foreground">Stehen dann hier an jedem Punkt.</span>
+            </li>
+          </ol>
         )}
       </section>
 
-      <section className={karte} aria-labelledby="quellen">
-        <p id="quellen" className={KICKER}>Quellen</p>
+      <section className={SEITENKARTE} aria-labelledby="quellen">
+        <h2 id="quellen" className={KICKER}>Quellen</h2>
         <ul className="mt-2 space-y-2">
-          {protokollUrl && (
-            <li><a href={protokollUrl} target="_blank" rel="noreferrer"
-              className="block rounded-lg border border-dashed border-border p-3 hover:bg-accent">
-              <span className="flex items-center justify-between gap-2 text-quelle font-medium text-foreground">Protokoll der Sitzung <ExternalLink className="h-4 w-4 text-muted-foreground" aria-hidden /></span>
-              <span className="text-meta text-muted-foreground">PDF im Ratsinfo der Stadt Oldenburg</span></a></li>
-          )}
-          <li><a href={sessionUrl(ksinr)} target="_blank" rel="noreferrer"
-            className="block rounded-lg border border-dashed border-border p-3 hover:bg-accent">
-            <span className="flex items-center justify-between gap-2 text-quelle font-medium text-foreground">Sitzung im Ratsinfo <ExternalLink className="h-4 w-4 text-muted-foreground" aria-hidden /></span>
-            <span className="text-meta text-muted-foreground">Tagesordnung, Vorlagen und Anlagen</span></a></li>
+          {protokollUrl && <Quelle href={protokollUrl} titel="Protokoll der Sitzung" text="PDF im Ratsinfo der Stadt Oldenburg" />}
+          <Quelle href={sessionUrl(ksinr)} titel="Sitzung im Ratsinfo" text="Tagesordnung, Vorlagen und Anlagen" />
         </ul>
       </section>
     </>
+  );
+}
+
+function Quelle({ href, titel, text }: { href: string; titel: string; text: string }) {
+  return (
+    <li>
+      <a href={href} target="_blank" rel="noreferrer"
+        className="block rounded-lg border border-dashed border-border p-3 hover:bg-accent">
+        <span className="flex items-center justify-between gap-2 text-quelle font-medium text-foreground">
+          {titel} <ExternalLink className="h-4 w-4 flex-none text-muted-foreground" aria-hidden />
+        </span>
+        <span className="text-meta text-muted-foreground">{text}</span>
+      </a>
+    </li>
   );
 }

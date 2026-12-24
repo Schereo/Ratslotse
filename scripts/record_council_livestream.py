@@ -54,6 +54,7 @@ load_dotenv(ROOT / ".env")
 from council import livestream, livetracker, stream_stt, stt_retain, videos  # noqa: E402
 from council.scraper import CouncilScraper  # noqa: E402
 from council.store import CouncilStore  # noqa: E402
+from kern import maintenance  # noqa: E402
 
 # Für den gewählten Rat (``_roster``); importiert wird erst dort, damit ein
 # Fehler im Wahl-Code nie den Mitschnitt verhindert.
@@ -62,6 +63,7 @@ sys.path.insert(0, str(ROOT / "web" / "backend"))
 log = logging.getLogger(__name__)
 
 COUNCIL_DB = ROOT / "data" / "council.sqlite"
+RATSLOTSE_DB = os.environ.get("RATSLOTSE_DB") or str(ROOT / "data" / "ratslotse.sqlite")
 TZ = ZoneInfo("Europe/Berlin")
 #: Aufnahme beginnt etwas vor der angesetzten Zeit — der Stream läuft eh.
 LEAD_MINUTES = 5
@@ -69,8 +71,7 @@ LEAD_MINUTES = 5
 #: gegen kaputte session_time; der 13-Uhr-UTC-Cron läuft in Oldenburg je nach
 #: Sommerzeit um 14 oder 15 Uhr und wartet z. B. bis zur 17-Uhr-Sitzung).
 MAX_WAIT_HOURS = 5
-#: Ab dieser Wartezeit wartet nicht mehr der Python-Prozess selbst
-#: (``_wait_outside_python``); darunter lohnt der Neustart nicht.
+#: A longer wait leaves the Python process (``_wait_outside_python``).
 HANDOVER_SECONDS = 60
 #: Jeder Lauf bekommt darunter ein eigenes temporäres Verzeichnis. Ein
 #: abgebrochener Vorgängerlauf darf seine ``chunk_*.mp3`` nie in einen Retry
@@ -231,13 +232,22 @@ def _record(ksinr: int, tracker: livetracker.LiveTracker | None,
             transcript: _Transcript | None = None) -> tuple[list[tuple[float, str]], str]:
     """Streamend, wenn möglich; sonst (oder wenn die Streaming-Sitzung nicht
     zustande kommt) in Stücken. Gibt die Segmente und den gegangenen Weg."""
+    listeners = [hook for hook in (transcript and transcript.add, tracker and tracker.on_segment) if hook]
+
+    def on_segment(start: float, end: float, text: str) -> None:
+        for hook in listeners:
+            try:
+                hook(start, end, text)
+            except Exception:  # noqa: BLE001 — one listener must not silence the other
+                log.exception("Utterance at %.0f s not handled by %s", start, hook)
+
     if stream_stt.configured():
         try:
             return stream_stt.record_and_transcribe(
                 on_window=tracker.on_window if tracker else None,
                 people=tracker.people if tracker else None,
                 stop=tracker.session_over if tracker else None,
-                on_segment=transcript.add if transcript else None,
+                on_segment=on_segment if listeners else None,
                 ksinr=ksinr), "gladia"
         except stream_stt.StreamUnavailable as exc:
             log.warning("Streaming nicht möglich (%s) — Rückfall auf Stücke", exc)
@@ -248,31 +258,89 @@ def _record(ksinr: int, tracker: livetracker.LiveTracker | None,
 
 
 def _wait_outside_python(seconds: float) -> None:
-    """Die Wartezeit an ``sleep`` abgeben und danach frisch neu starten.
+    """Hand the wait to ``sh``/``sleep`` and start over afterwards. Never returns.
 
-    Der Cron startet Stunden vor der Sitzung. Wartet der Job so lange als
-    Python-Prozess, zählt ihn die Deploy-Vorprüfung
-    (``verify_release_runtime.running_repo_python_processes``) als laufenden
-    Cron und bricht jeden Prod-Deploy ab: am 21.12.2026 vier hintereinander,
-    bis der wartende Prozess von Hand beendet wurde — die Ratssitzung am
-    Abend lief dann ohne Mitschnitt an. Ein ``sh``/``sleep`` zählt die
-    Prüfung nicht, und der Neustart danach lädt den dann ausgelieferten Code.
-    Während der Aufnahme selbst blockiert der Job den Deploy weiter — mit
-    Absicht.
+    The cron starts hours before the session. A waiting Python process counts
+    as a running cron for the deploy
+    (``verify_release_runtime.running_repo_python_processes``): on 21.12.2026
+    it blocked four prod deploys in a row until somebody ended it by hand, and
+    the council session in the evening started without a recording. A shell
+    does not count, and the restart loads the code that is live by then.
+    While recording, the job still blocks deploys, on purpose.
 
-    Kehrt nicht zurück: ``exec`` ersetzt den Prozess.
+    If a release holds the databases when the wait ends, the shell waits for
+    that as well: opening the store would fail, and the recording with it.
     """
     logging.shutdown()
     sys.stdout.flush()
     sys.stderr.flush()
     os.execv("/bin/sh", [
-        "sh", "-c", 'sleep "$1"; shift; exec "$@"', "sh",
-        str(int(seconds)), sys.executable, str(Path(__file__).resolve()),
+        "sh", "-c", 'sleep "$1"; while [ -e "$2" ]; do sleep 5; done; shift 2; exec "$@"', "sh",
+        str(max(0, int(seconds))), str(_release_marker()),
+        sys.executable, str(Path(__file__).resolve()),
     ])
+
+
+def _release_marker() -> Path:
+    return Path(COUNCIL_DB).resolve().parent / maintenance.MARKER_NAME
+
+
+def _report(store: CouncilStore, ksinr: int, transcript_path: Path) -> dict:
+    """The evening report (``council/session_highlight.py``) and its
+    notification to everybody who subscribed to the council — behind the
+    switch ``sitzungsbericht``.
+
+    Runs last and never costs the results: they are stored before, and an
+    error here is counted, not raised — ``main`` reports the run as a partial
+    failure afterwards (``JobFehler``: alarm mail, the metrics stay). Queued
+    reports go out right away when the session ended before the quiet hours,
+    otherwise with the first delivery in the morning.
+    """
+    from kern import features
+
+    if not features.an("sitzungsbericht"):
+        return {}
+    from council import session_highlight, session_highlight_mail
+    from kern import notify
+    from kern.store import Store
+
+    try:
+        report = session_highlight.write(store, ksinr, transcript_path)
+        if not report:
+            log.info("Sitzung %s: kein Bericht (zu wenig hat die Prüfung bestanden)", ksinr)
+            return {"bericht_texte": 0}
+        accounts = Store(RATSLOTSE_DB)
+        queued = session_highlight_mail.notify_subscribers(store, accounts, ksinr)
+        notify.zustellen(accounts)
+        log.info("Sitzung %s: Bericht mit %d Texten, %d Meldung(en) eingereiht",
+                 ksinr, len(report["items"]), queued)
+        return {"bericht_texte": len(report["items"]), "bericht_gemeldet": queued,
+                **_instagram(store, ksinr)}
+    except Exception:  # noqa: BLE001 — the report, not the recording
+        log.exception("Bericht vom Abend für Sitzung %s gescheitert", ksinr)
+        return {"bericht_fehler": 1}
+
+
+def _instagram(store: CouncilStore, ksinr: int) -> dict:
+    """The report in the wording for Instagram
+    (``council/session_instagram.py``), after mail and card are out. Without
+    it the social media bot uses the texts of the mail, so an error here is
+    logged and counted, and raises no alarm."""
+    from council import session_instagram
+
+    try:
+        wording = session_instagram.run(store, ksinr)
+        return {"bericht_instagram": sum(1 for t in (wording or {}).get("chosen") or [] if t)}
+    except Exception:  # noqa: BLE001 — the wording, not the report
+        log.exception("Instagram-Fassung für Sitzung %s gescheitert", ksinr)
+        return {"bericht_instagram_fehler": 1}
 
 
 def main() -> dict:
     """Gibt die Kennzahlen des Laufs für die Cron-Übersicht zurück."""
+    if _release_marker().exists():
+        log.info("Release läuft — Start, sobald die Datenbank wieder frei ist")
+        _wait_outside_python(0)
     store = CouncilStore(COUNCIL_DB)
     today = datetime.now(TZ).date().isoformat()
     candidates = [
@@ -336,6 +404,12 @@ def main() -> dict:
         stats["live_staende"] = tracker.updates
         # Hat die Live-Verfolgung die Aufnahme beendet (Sitzung vorbei)?
         stats["sitzung_vorbei"] = int(tracker.session_over.is_set())
+        if tracker.floor is not None:
+            # Selbstkontrolle ohne Goldwerte: Wie oft berichtigte der Dank
+            # der Sitzungsleitung den Namen aus dem Aufruf?
+            stats["live_redner"] = dict(tracker.floor.stats)
+        if tracker.claim_watch is not None:
+            stats["live_claims"] = tracker.claim_watch.stats
     if not segments:
         return stats
 
@@ -348,6 +422,12 @@ def main() -> dict:
         s["ksinr"], "", stt_label + "+" + videos.MODEL, results)
     log.info("Sitzung %s: %d vorläufige Ergebnisse aus dem Livestream",
              s["ksinr"], stats["ergebnisse"])
+    stats.update(_report(store, s["ksinr"], transcript.path))
+    if stats.get("bericht_fehler"):
+        from kern.alerts import JobFehler
+
+        raise JobFehler(f"Bericht vom Abend für Sitzung {s['ksinr']} gescheitert — "
+                        "Mitschnitt und Ergebnisse sind gespeichert.", stats)
     return stats
 
 

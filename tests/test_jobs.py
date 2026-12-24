@@ -134,7 +134,7 @@ UNTERSCHRITTE = {
     "ingest_holding_quarterly",
     # Einmal-/Ops-Läufe von Hand, kein Takt
     "backfill_anlagen_ocr", "backfill_protokoll_seiten", "extract_wortbeitraege",
-    "bereinige_kontaktdaten",
+    "bereinige_kontaktdaten", "attachment_passages",
 }
 
 
@@ -240,7 +240,7 @@ def test_gewoehnlicher_absturz_bleibt_ohne_kennzahlen(tmp_path, monkeypatch):
 
 
 def test_weekly_enrich_protokolliert_jeden_schritt(monkeypatch):
-    """Die Schritt-Bilanz entsteht im Lauf selbst — 21 der 23 Schritte rufen
+    """Die Schritt-Bilanz entsteht im Lauf selbst — 22 der 25 Schritte rufen
     kein ``run_guarded`` und haben deshalb keine eigene ``job_runs``-Zeile."""
     import subprocess
 

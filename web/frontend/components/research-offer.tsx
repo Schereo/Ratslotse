@@ -12,8 +12,15 @@
 // sechs Stationen im Verlauf, nicht bei einer engen Zahlfrage. Hier wird nur
 // dargestellt. Ob jemand annimmt, zählt die Nutzungsstatistik
 // (research_offer_shown / research_offer_taken).
+//
+// Bis 12/2026 war das eine eigene Karte mit drei Zeilen Text: in 60 Tagen
+// 23-mal gezeigt, einmal angenommen. Jetzt ist das Angebot die letzte Zeile
+// in „Mehr dazu“ (`answer-blocks.tsx`).
 
-import { FlaskConical } from "lucide-react";
+import { ArrowRight, FlaskConical } from "lucide-react";
+
+import { ROW_CLASS } from "@/components/answer-blocks";
+import { cn } from "@/lib/utils";
 
 export type ResearchOfferData = { stations: number; span: string };
 
@@ -21,28 +28,15 @@ export function ResearchOffer({ offer, frei, onStart }: {
   offer: ResearchOfferData; frei?: number | null; onStart: () => void;
 }) {
   return (
-    <section aria-label="Gründliche Recherche anbieten"
-      className="rounded-xl border border-border bg-card px-3.5 py-3">
-      <p className="flex items-start gap-2 text-hinweis text-muted-foreground">
-        <FlaskConical className="mt-1 h-4 w-4 shrink-0 text-primary" aria-hidden />
-        <span>
-          <span className="font-semibold text-foreground">Ein langer Vorgang:</span>{" "}
-          {offer.stations} Stationen{offer.span ? ` über ${offer.span}` : ""}. Die Gründliche
-          Recherche liest ihn ausführlich — alle Beratungen, Debatten und Mitteilungen — und
-          schreibt einen Bericht mit Abschnitten.
-        </span>
-      </p>
-      <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 pl-6">
-        <button type="button" onClick={onStart}
-          className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/5 px-3 py-1.5 text-[13px] font-medium text-primary transition-colors hover:bg-primary/10">
-          {/* Nicht „Gründlich recherchieren": So heißt der Umschalter im Eingabefeld,
-              der erst die NÄCHSTE Frage betrifft. Dieser Knopf legt sofort los. */}
-          <FlaskConical className="h-3.5 w-3.5" aria-hidden /> Diese Frage gründlich recherchieren
-        </button>
-        <span className="text-meta text-muted-foreground">
-          ~1 Min{frei != null ? ` · noch ${frei} heute` : ""}
-        </span>
-      </div>
-    </section>
+    // Nicht „Gründlich recherchieren": So heißt der Umschalter im Eingabefeld,
+    // der erst die NÄCHSTE Frage betrifft. Dieser Knopf legt sofort los.
+    <button type="button" onClick={onStart}
+      title={`${offer.stations} Stationen${offer.span ? ` über ${offer.span}` : ""}: Die Gründliche Recherche liest sie alle${frei != null ? ` · noch ${frei} heute` : ""}`}
+      className={cn(ROW_CLASS, "text-primary")}>
+      <FlaskConical className="h-4 w-4 shrink-0" aria-hidden />
+      <span className="font-medium">Bericht recherchieren</span>
+      <span className="min-w-0 flex-1 text-right text-[12px] text-muted-foreground">~1 Min</span>
+      <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
+    </button>
   );
 }

@@ -1,0 +1,1032 @@
+[
+  {
+    "id": "stadion-01",
+    "slug": "stadion-maastrichter-strasse",
+    "question": "Wie hoch sind die Baukosten für das neue Stadion an der Maastrichter Straße?",
+    "history": [],
+    "on_topic": true,
+    "kind": "money",
+    "note": "direct cost question naming the subject"
+  },
+  {
+    "id": "stadion-02",
+    "slug": "stadion-maastrichter-strasse",
+    "question": "Wann soll der Stadionneubau beginnen und wann ist er fertig?",
+    "history": [],
+    "on_topic": true,
+    "kind": "history",
+    "note": "timeline and milestones naming the subject"
+  },
+  {
+    "id": "stadion-03",
+    "slug": "stadion-maastrichter-strasse",
+    "question": "Wie haben die Grünen beim Bauvertrag für das neue Stadion abgestimmt?",
+    "history": [],
+    "on_topic": true,
+    "kind": "party",
+    "note": "party vote on the building contract"
+  },
+  {
+    "id": "stadion-04",
+    "slug": "stadion-maastrichter-strasse",
+    "question": "Was sagt das Schallgutachten zum Lärm beim neuen Stadion nach 22 Uhr?",
+    "history": [],
+    "on_topic": true,
+    "kind": "topic",
+    "note": "noise report covered in chapter standort"
+  },
+  {
+    "id": "stadion-05",
+    "slug": "stadion-maastrichter-strasse",
+    "question": "Warum wurde das Bürgerbegehren zum Stadionneubau für unzulässig erklärt?",
+    "history": [],
+    "on_topic": true,
+    "kind": "topic",
+    "note": "citizen petition covered in chapter beteiligung"
+  },
+  {
+    "id": "stadion-06",
+    "slug": "stadion-maastrichter-strasse",
+    "question": "Warum baut die Stadt ein neues Stadion statt das Marschwegstadion auszubauen?",
+    "history": [],
+    "on_topic": true,
+    "kind": "topic",
+    "note": "comparison naming the new stadium, covered in chapter betrieb"
+  },
+  {
+    "id": "stadion-07",
+    "slug": "stadion-maastrichter-strasse",
+    "question": "Wer trägt die Kosten für die Altlastensanierung auf dem Stadiongrundstück?",
+    "history": [],
+    "on_topic": true,
+    "kind": "money",
+    "note": "remediation costs covered in chapter kosten and subtopic klima_umfeld"
+  },
+  {
+    "id": "stadion-08",
+    "slug": "stadion-maastrichter-strasse",
+    "question": "Warum wird nicht einfach am Marschweg ausgebaut?",
+    "history": [],
+    "on_topic": true,
+    "kind": "topic",
+    "borderline": true,
+    "note": "borderline: Kapitel 'Betreiberin, VfB und Marschwegstadion' stellt und beantwortet genau diese Frage, aber is_excluded_query schließt 'marschweg' ohne Nennung des Neubaus hart aus"
+  },
+  {
+    "id": "stadion-09",
+    "slug": "stadion-maastrichter-strasse",
+    "question": "Was kostet das insgesamt?",
+    "history": [],
+    "on_topic": true,
+    "kind": "money",
+    "note": "short cost question without naming the subject"
+  },
+  {
+    "id": "stadion-10",
+    "slug": "stadion-maastrichter-strasse",
+    "question": "Wann wird gebaut?",
+    "history": [],
+    "on_topic": true,
+    "kind": "history",
+    "note": "short timeline question without naming the subject"
+  },
+  {
+    "id": "stadion-11",
+    "slug": "stadion-maastrichter-strasse",
+    "question": "Welche Fraktionen waren dagegen?",
+    "history": [],
+    "on_topic": true,
+    "kind": "party",
+    "note": "short party question without naming the subject"
+  },
+  {
+    "id": "stadion-12",
+    "slug": "stadion-maastrichter-strasse",
+    "question": "Wie viele Plätze gibt es?",
+    "history": [],
+    "on_topic": true,
+    "kind": "topic",
+    "note": "short capacity question without naming the subject"
+  },
+  {
+    "id": "stadion-13",
+    "slug": "stadion-maastrichter-strasse",
+    "question": "Wie ist der aktuelle Stand?",
+    "history": [],
+    "on_topic": true,
+    "kind": "history",
+    "note": "short status question without naming the subject"
+  },
+  {
+    "id": "stadion-14",
+    "slug": "stadion-maastrichter-strasse",
+    "question": "Und wer bezahlt das laufende Defizit im Betrieb?",
+    "history": [
+      {
+        "question": "Wie teuer ist der Bau des neuen Stadions?",
+        "answer": "Der Bau kostet 59,7 Mio. € netto, davon 57,339 Mio. € Pauschalpreis und 2,36 Mio. € Baunebenkosten."
+      }
+    ],
+    "on_topic": true,
+    "kind": "money",
+    "note": "follow-up from history about operating deficit"
+  },
+  {
+    "id": "stadion-15",
+    "slug": "stadion-maastrichter-strasse",
+    "question": "Wie viele Parkplätze sieht der Plan vor?",
+    "history": [
+      {
+        "question": "Wann wurde der Bebauungsplan 831 beschlossen?",
+        "answer": "Der Rat hat den Bebauungsplan 831 im April 2026 beschlossen, seit dem 4. Juni 2026 ist er rechtskräftig."
+      }
+    ],
+    "on_topic": true,
+    "kind": "topic",
+    "note": "follow-up referencing the zoning plan from history"
+  },
+  {
+    "id": "stadion-16",
+    "slug": "stadion-maastrichter-strasse",
+    "question": "Und wie sah die CDU das?",
+    "history": [
+      {
+        "question": "Welche Firma baut das Stadion?",
+        "answer": "Die Stadion Oldenburg GmbH & Co. KG hat im Juni 2026 die Baugesellschaft Walter Hellmich mbH als Totalunternehmer beauftragt."
+      },
+      {
+        "question": "Wie hat die SPD damals abgestimmt?",
+        "answer": "Die SPD stimmte dem Bauvertrag zu und nannte den Preis vertretbar."
+      }
+    ],
+    "on_topic": true,
+    "kind": "party",
+    "note": "two-turn follow-up asking about another party's stance"
+  },
+  {
+    "id": "stadion-17",
+    "slug": "stadion-maastrichter-strasse",
+    "question": "Wie ist der Stand beim Neubau der Cäcilienbrücke?",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "note": "off-topic: another curated topic page"
+  },
+  {
+    "id": "stadion-18",
+    "slug": "stadion-maastrichter-strasse",
+    "question": "Welche Entgelte gelten laut Richtlinien für das Marschwegstadion?",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "note": "off-topic: excluded existing stadium (is_excluded_query)"
+  },
+  {
+    "id": "stadion-19",
+    "slug": "stadion-maastrichter-strasse",
+    "question": "Was hat der Rat zum Neubau der LzO an der Maastrichter Straße beschlossen?",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "note": "off-topic: excluded neighbouring project on Maastrichter Straße"
+  },
+  {
+    "id": "stadion-20",
+    "slug": "stadion-maastrichter-strasse",
+    "question": "Wie viele Parkplätze gibt es insgesamt an den Weser-Ems-Hallen?",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "borderline": true,
+    "note": "borderline: der Parkplatz an den Weser-Ems-Hallen berührt Grundstücks- und Verkehrskapitel der Akte, die Frage zielt aber allgemein auf die Hallen ohne Stadionbezug"
+  },
+  {
+    "id": "stadion-21",
+    "slug": "stadion-maastrichter-strasse",
+    "question": "Welche Parteien sitzen aktuell im Oldenburger Stadtrat?",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "note": "off-topic: council in general"
+  },
+  {
+    "id": "stadion-22",
+    "slug": "stadion-maastrichter-strasse",
+    "question": "Wann spielt der VfB Oldenburg am Wochenende?",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "note": "off-topic: football schedule unrelated to city council"
+  },
+  {
+    "id": "stadion-23",
+    "slug": "stadion-maastrichter-strasse",
+    "question": "Und was ist eigentlich mit der Cäcilienbrücke, wann ist die fertig?",
+    "history": [
+      {
+        "question": "Wann soll der Bau des neuen Stadions starten?",
+        "answer": "Der Baubeginn ist für den 1. Juli 2027 geplant, die Fertigstellung für Anfang 2029."
+      }
+    ],
+    "on_topic": false,
+    "kind": null,
+    "note": "topic switch to another curated page after on-topic history"
+  },
+  {
+    "id": "stadion-24",
+    "slug": "stadion-maastrichter-strasse",
+    "question": "Ach ja, und wie hoch sind dieses Jahr die Kitagebühren in Oldenburg?",
+    "history": [
+      {
+        "question": "Wie hoch ist die Bürgschaft der Stadt für das Stadion?",
+        "answer": "Die Stadt übernimmt eine Ausfallbürgschaft über 44,699 Mio. € für die Darlehen der Stadiongesellschaft."
+      }
+    ],
+    "on_topic": false,
+    "kind": null,
+    "note": "topic switch to unrelated municipal fee after on-topic history"
+  },
+  {
+    "id": "stadion-25",
+    "slug": "stadion-maastrichter-strasse",
+    "question": "Hallo",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "unclear": true,
+    "note": "greeting, no question"
+  },
+  {
+    "id": "bruecke-01",
+    "slug": "caecilienbruecke",
+    "question": "Warum musste die alte Cäcilienbrücke gesperrt und abgerissen werden?",
+    "history": [],
+    "on_topic": true,
+    "kind": "topic",
+    "note": "damage and closure covered in chapter schaeden"
+  },
+  {
+    "id": "bruecke-02",
+    "slug": "caecilienbruecke",
+    "question": "Wer bezahlt den Neubau der Cäcilienbrücke und was zahlt die Stadt Oldenburg?",
+    "history": [],
+    "on_topic": true,
+    "kind": "money",
+    "note": "cost split between federal government and city"
+  },
+  {
+    "id": "bruecke-03",
+    "slug": "caecilienbruecke",
+    "question": "Wann soll der Bau der neuen Cäcilienbrücke starten und wie lange dauert er?",
+    "history": [],
+    "on_topic": true,
+    "kind": "history",
+    "note": "construction schedule and duration"
+  },
+  {
+    "id": "bruecke-04",
+    "slug": "caecilienbruecke",
+    "question": "Wie stehen die Fraktionen dazu, ob wieder Autos über die Cäcilienbrücke fahren dürfen?",
+    "history": [],
+    "on_topic": true,
+    "kind": "party",
+    "note": "party positions on car traffic covered in chapter autos and disputes"
+  },
+  {
+    "id": "bruecke-05",
+    "slug": "caecilienbruecke",
+    "question": "Darf man auf den Rampen der Behelfsbrücke am Küstenkanal Fahrrad fahren?",
+    "history": [],
+    "on_topic": true,
+    "kind": "topic",
+    "note": "temporary bridge rules covered in chapter abriss"
+  },
+  {
+    "id": "bruecke-06",
+    "slug": "caecilienbruecke",
+    "question": "Wie wirkt sich die Sperrung der Cäcilienbrücke auf den Verkehr an der Amalienbrücke aus?",
+    "history": [],
+    "on_topic": true,
+    "kind": "topic",
+    "note": "detour traffic on Amalienbrücke covered in chapter amalienbruecke"
+  },
+  {
+    "id": "bruecke-07",
+    "slug": "caecilienbruecke",
+    "question": "Wann wird das Teilkonzept für die Straße Damm beauftragt?",
+    "history": [],
+    "on_topic": true,
+    "kind": "history",
+    "borderline": true,
+    "note": "borderline: Kapitel 'Autos auf der neuen Brücke' nennt 2027 als Zeitplan für das Teilkonzept Damm, weil dort die Autofreigabe geprüft wird; sachlich gehört das Teilkonzept aber primär zum Mobilitätsplan 2030"
+  },
+  {
+    "id": "bruecke-08",
+    "slug": "caecilienbruecke",
+    "question": "Wann wird die Amalienbrücke saniert?",
+    "history": [],
+    "on_topic": true,
+    "kind": "history",
+    "borderline": true,
+    "note": "borderline: Kapitel 'Die Amalienbrücke als Ausweichstrecke' nennt ausdrücklich die Sanierungen 2027 und 2028, aber query_negative_patterns der Akte schließt 'amalienbrücke' ohne Nennung der Cäcilienbrücke aus"
+  },
+  {
+    "id": "bruecke-09",
+    "slug": "caecilienbruecke",
+    "question": "Was kostet das?",
+    "history": [],
+    "on_topic": true,
+    "kind": "money",
+    "note": "short cost question without naming the subject"
+  },
+  {
+    "id": "bruecke-10",
+    "slug": "caecilienbruecke",
+    "question": "Wer ist dafür zuständig?",
+    "history": [],
+    "on_topic": true,
+    "kind": "topic",
+    "note": "short responsibility question without naming the subject"
+  },
+  {
+    "id": "bruecke-11",
+    "slug": "caecilienbruecke",
+    "question": "Wie ist der aktuelle Stand?",
+    "history": [],
+    "on_topic": true,
+    "kind": "history",
+    "note": "short status question without naming the subject"
+  },
+  {
+    "id": "bruecke-12",
+    "slug": "caecilienbruecke",
+    "question": "Was forderte die FDP dazu?",
+    "history": [],
+    "on_topic": true,
+    "kind": "party",
+    "note": "short party question without naming the subject"
+  },
+  {
+    "id": "bruecke-13",
+    "slug": "caecilienbruecke",
+    "question": "Fahren da später wieder Autos drüber?",
+    "history": [],
+    "on_topic": true,
+    "kind": "topic",
+    "note": "short question on future car traffic without naming the bridge"
+  },
+  {
+    "id": "bruecke-14",
+    "slug": "caecilienbruecke",
+    "question": "Wie stimmte die AfD bei der Fachaufsichtsbeschwerde ab?",
+    "history": [
+      {
+        "question": "Was hat der Rat im Juni 2026 gegen die Verzögerungen beschlossen?",
+        "answer": "Der Rat beschloss am 29. Juni 2026, eine Dienst- und Fachaufsichtsbeschwerde gegen das Wasserstraßenamt einzulegen."
+      }
+    ],
+    "on_topic": true,
+    "kind": "party",
+    "note": "follow-up from history asking about party position"
+  },
+  {
+    "id": "bruecke-15",
+    "slug": "caecilienbruecke",
+    "question": "Wie hoch war der Kostenunterschied damals?",
+    "history": [
+      {
+        "question": "Warum wurde die alte Hubbrücke nicht als Denkmal erhalten?",
+        "answer": "Das Wasserstraßenamt kam 2015 zu dem Ergebnis, dass ein Teilerhalt teurer und wegen der Gründung riskanter wäre als ein Neubau."
+      }
+    ],
+    "on_topic": true,
+    "kind": "money",
+    "note": "follow-up from history asking about 2015 cost comparison"
+  },
+  {
+    "id": "bruecke-16",
+    "slug": "caecilienbruecke",
+    "question": "Wann soll sie dann endlich fertig sein?",
+    "history": [
+      {
+        "question": "Wann wurden die Türme der alten Brücke abgerissen?",
+        "answer": "Der Rückbau der Türme war nach einer Schadstoffsanierung bis August 2025 abgeschlossen."
+      },
+      {
+        "question": "Wann wurden die Bundesmittel freigegeben?",
+        "answer": "Das Bundesverkehrsministerium gab die Mittel am 10. Juli 2026 frei, am selben Tag begann die Ausschreibung."
+      }
+    ],
+    "on_topic": true,
+    "kind": "history",
+    "note": "two-turn follow-up asking about completion date"
+  },
+  {
+    "id": "bruecke-17",
+    "slug": "caecilienbruecke",
+    "question": "Was steht im Mobilitätsplan 2030 zum Wallring?",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "note": "off-topic: another curated topic page"
+  },
+  {
+    "id": "bruecke-18",
+    "slug": "caecilienbruecke",
+    "question": "Was hat der Rat zur Sanierung der Cäcilienschule beschlossen?",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "note": "off-topic: excluded namesake (cäcilienschule)"
+  },
+  {
+    "id": "bruecke-19",
+    "slug": "caecilienbruecke",
+    "question": "Wie ist der Stand beim Neubau der Eisenbahnklappbrücke über die Hunte?",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "note": "off-topic: another bridge in Oldenburg"
+  },
+  {
+    "id": "bruecke-20",
+    "slug": "caecilienbruecke",
+    "question": "Gilt am Damm wegen des Lärmaktionsplans Tempo 30?",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "borderline": true,
+    "note": "borderline: Tempo 30 wird im Amalienbrücken-Kapitel gestreift, der Modulkommentar schließt die 30-km/h-Regel des Lärmaktionsplans aber ausdrücklich aus der Akte aus"
+  },
+  {
+    "id": "bruecke-21",
+    "slug": "caecilienbruecke",
+    "question": "Wie hoch ist der Gewerbesteuerhebesatz in Oldenburg?",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "note": "off-topic: municipal finance in general"
+  },
+  {
+    "id": "bruecke-22",
+    "slug": "caecilienbruecke",
+    "question": "Wann fährt heute der nächste Zug von Oldenburg nach Bremen?",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "note": "off-topic: train timetable unrelated to city council"
+  },
+  {
+    "id": "bruecke-23",
+    "slug": "caecilienbruecke",
+    "question": "Und was kostet das neue Stadion?",
+    "history": [
+      {
+        "question": "Wie breit werden die Wege auf der neuen Cäcilienbrücke?",
+        "answer": "Die Geh- und Radwege neben der Fahrbahn sollen 2,00 Meter breit werden statt der ursprünglich geplanten 1,46 Meter."
+      }
+    ],
+    "on_topic": false,
+    "kind": null,
+    "note": "topic switch to Stadion after on-topic bridge history"
+  },
+  {
+    "id": "bruecke-24",
+    "slug": "caecilienbruecke",
+    "question": "Übrigens, wie viele Wohnungen gehören der Klävemann-Stiftung?",
+    "history": [
+      {
+        "question": "Seit wann ist die Cäcilienbrücke gesperrt?",
+        "answer": "Die alte Brücke wurde im April 2020 für den städtischen Verkehr stillgelegt."
+      }
+    ],
+    "on_topic": false,
+    "kind": null,
+    "note": "topic switch to Klävemann-Stiftung after on-topic bridge history"
+  },
+  {
+    "id": "bruecke-25",
+    "slug": "caecilienbruecke",
+    "question": "Danke!",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "unclear": true,
+    "note": "acknowledgement, no question"
+  },
+  {
+    "id": "mobilitaet-01",
+    "slug": "mobilitaetsplan-2030",
+    "question": "Welche Ziele verfolgt der Mobilitätsplan Oldenburg 2030?",
+    "history": [],
+    "on_topic": true,
+    "kind": "topic",
+    "note": "core goals of the mobility plan"
+  },
+  {
+    "id": "mobilitaet-02",
+    "slug": "mobilitaetsplan-2030",
+    "question": "Was kostete die Erarbeitung des Mobilitätsplans 2030 und wie viel zahlte der Bund?",
+    "history": [],
+    "on_topic": true,
+    "kind": "money",
+    "note": "plan creation costs and federal grant"
+  },
+  {
+    "id": "mobilitaet-03",
+    "slug": "mobilitaetsplan-2030",
+    "question": "Wie ist der aktuelle Stand bei den Premiumrouten im Mobilitätsplan 2030?",
+    "history": [],
+    "on_topic": true,
+    "kind": "history",
+    "note": "implementation status of cycle routes"
+  },
+  {
+    "id": "mobilitaet-04",
+    "slug": "mobilitaetsplan-2030",
+    "question": "Warum hat die CDU gegen den Mobilitätsplan 2030 gestimmt?",
+    "history": [],
+    "on_topic": true,
+    "kind": "party",
+    "note": "CDU debate position from 2023"
+  },
+  {
+    "id": "mobilitaet-05",
+    "slug": "mobilitaetsplan-2030",
+    "question": "Wie teilen sich Fahrrad, Auto, Fußverkehr und Bus laut Erhebung SrV 2023 in Oldenburg auf?",
+    "history": [],
+    "on_topic": true,
+    "kind": "topic",
+    "note": "modal split survey covered in chapter ziele and subtopic erhebung"
+  },
+  {
+    "id": "mobilitaet-06",
+    "slug": "mobilitaetsplan-2030",
+    "question": "Was sieht der Mobilitätsplan für den Wallring vor?",
+    "history": [],
+    "on_topic": true,
+    "kind": "topic",
+    "note": "Wallring bus lane and traffic concept in chapter teilkonzepte"
+  },
+  {
+    "id": "mobilitaet-07",
+    "slug": "mobilitaetsplan-2030",
+    "question": "Warum verzögern sich viele Maßnahmen beim Fachdienst Mobilität?",
+    "history": [],
+    "on_topic": true,
+    "kind": "topic",
+    "note": "staffing bottlenecks covered in chapter umsetzung"
+  },
+  {
+    "id": "mobilitaet-08",
+    "slug": "mobilitaetsplan-2030",
+    "question": "Was wurde bei der Fahrradstraße Quellenweg umgesetzt?",
+    "history": [],
+    "on_topic": true,
+    "kind": "history",
+    "borderline": true,
+    "note": "borderline: Kapitel 'Die Teilkonzepte und was daraus wurde' nennt die Fertigstellung der Fahrradstraße Quellenweg 2024, aber die Aktenbeschreibung schließt einzelne Fahrradstraßen grundsätzlich aus"
+  },
+  {
+    "id": "mobilitaet-09",
+    "slug": "mobilitaetsplan-2030",
+    "question": "Was kostet die Umsetzung?",
+    "history": [],
+    "on_topic": true,
+    "kind": "money",
+    "note": "short cost question without naming the plan"
+  },
+  {
+    "id": "mobilitaet-10",
+    "slug": "mobilitaetsplan-2030",
+    "question": "Wann wurde das beschlossen?",
+    "history": [],
+    "on_topic": true,
+    "kind": "history",
+    "note": "short date question without naming the plan"
+  },
+  {
+    "id": "mobilitaet-11",
+    "slug": "mobilitaetsplan-2030",
+    "question": "Wie stand die Linke dazu?",
+    "history": [],
+    "on_topic": true,
+    "kind": "party",
+    "note": "short party question without naming the plan"
+  },
+  {
+    "id": "mobilitaet-12",
+    "slug": "mobilitaetsplan-2030",
+    "question": "Welche Teilkonzepte gibt es?",
+    "history": [],
+    "on_topic": true,
+    "kind": "topic",
+    "note": "short structure question without naming the plan"
+  },
+  {
+    "id": "mobilitaet-13",
+    "slug": "mobilitaetsplan-2030",
+    "question": "Wer prüft den Fortschritt?",
+    "history": [],
+    "on_topic": true,
+    "kind": "topic",
+    "note": "short oversight question without naming the plan"
+  },
+  {
+    "id": "mobilitaet-14",
+    "slug": "mobilitaetsplan-2030",
+    "question": "Und welche davon haben höchste Priorität?",
+    "history": [
+      {
+        "question": "Wie viele Maßnahmen wurden für den Mobilitätsplan ausgewählt?",
+        "answer": "Der Rat wählte im Mai 2024 rund 70 Maßnahmen aus mehr als 250 Vorschlägen aus."
+      }
+    ],
+    "on_topic": true,
+    "kind": "topic",
+    "note": "follow-up from history on prioritisation"
+  },
+  {
+    "id": "mobilitaet-15",
+    "slug": "mobilitaetsplan-2030",
+    "question": "Wie viel stand dafür 2026 ursprünglich im Haushalt?",
+    "history": [
+      {
+        "question": "Wird das Umgestaltungskonzept für den Wallring teurer als geplant?",
+        "answer": "Ja, die Verwaltung beantragte 104.525,16 € zusätzlich, gedeckt aus dem Ansatz für die Premiumrouten."
+      }
+    ],
+    "on_topic": true,
+    "kind": "money",
+    "note": "follow-up from history on 2026 budget allocation"
+  },
+  {
+    "id": "mobilitaet-16",
+    "slug": "mobilitaetsplan-2030",
+    "question": "Wie stimmten die Grünen 2023 beim Beschluss ab?",
+    "history": [
+      {
+        "question": "Bis wann braucht Oldenburg einen Mobilitätsplan nach EU-Leitlinien?",
+        "answer": "Als Verkehrsknoten im transeuropäischen Netz muss die Stadt bis Ende 2027 einen solchen Plan vorlegen."
+      },
+      {
+        "question": "Erfüllt der Mobilitätsplan 2030 diese Vorgaben schon?",
+        "answer": "Die Stadt geht davon aus, dass er die wesentlichen Anforderungen erfüllt, aber die Prüf-Checkliste lag im Frühjahr 2026 noch nicht vor."
+      }
+    ],
+    "on_topic": true,
+    "kind": "party",
+    "note": "two-turn follow-up asking about party vote on the plan"
+  },
+  {
+    "id": "mobilitaet-17",
+    "slug": "mobilitaetsplan-2030",
+    "question": "Warum verkauft die Klävemann-Stiftung einzelne Häuser?",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "note": "off-topic: another curated topic page"
+  },
+  {
+    "id": "mobilitaet-18",
+    "slug": "mobilitaetsplan-2030",
+    "question": "Was steht im Lärmaktionsplan der Stadt Oldenburg?",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "note": "off-topic: another municipal plan"
+  },
+  {
+    "id": "mobilitaet-19",
+    "slug": "mobilitaetsplan-2030",
+    "question": "Warum wurden im Februar 2023 die Parkgebühren in Oldenburg erhöht?",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "borderline": true,
+    "note": "borderline: Kapitel 'Die Teilkonzepte' stellt klar, dass die Parkgebühren-Änderung von Februar 2023 ausdrücklich nicht Teil des Plans ist, erwähnt sie aber neben der Ratsdebatte im Text"
+  },
+  {
+    "id": "mobilitaet-20",
+    "slug": "mobilitaetsplan-2030",
+    "question": "Wie beantrage ich einen Bewohnerparkausweis für das Haareneschviertel?",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "borderline": true,
+    "note": "borderline: die Bewohnerparkzone Haarenesch wird im Kapitel erwähnt, aber die Frage ist eine allgemeine Bürgerdienst-Frage und kein Gegenstand des Mobilitätsplans"
+  },
+  {
+    "id": "mobilitaet-21",
+    "slug": "mobilitaetsplan-2030",
+    "question": "Wer ist aktuell Oberbürgermeister von Oldenburg?",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "note": "off-topic: city politics in general"
+  },
+  {
+    "id": "mobilitaet-22",
+    "slug": "mobilitaetsplan-2030",
+    "question": "Wie wird das Wetter morgen in Oldenburg?",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "note": "off-topic: weather unrelated to city council"
+  },
+  {
+    "id": "mobilitaet-23",
+    "slug": "mobilitaetsplan-2030",
+    "question": "Und wer baut jetzt eigentlich das neue Fußballstadion?",
+    "history": [
+      {
+        "question": "Wie viele Ladepunkte für Elektroautos will die Stadt ausbauen?",
+        "answer": "Angestrebt sind 20 neue öffentliche Ladepunkte je Quartal."
+      }
+    ],
+    "on_topic": false,
+    "kind": null,
+    "note": "topic switch to Stadion after on-topic mobility history"
+  },
+  {
+    "id": "mobilitaet-24",
+    "slug": "mobilitaetsplan-2030",
+    "question": "Ganz anderes Thema: Welche Grundschulen werden in Oldenburg gerade saniert?",
+    "history": [
+      {
+        "question": "Wie hoch ist der Fahrradanteil in Oldenburg?",
+        "answer": "Laut der Befragung SrV 2023 werden 47 % der Wege innerhalb der Stadt mit dem Fahrrad zurückgelegt."
+      }
+    ],
+    "on_topic": false,
+    "kind": null,
+    "note": "explicit topic switch to schools after on-topic history"
+  },
+  {
+    "id": "mobilitaet-25",
+    "slug": "mobilitaetsplan-2030",
+    "question": "Guten Tag, wer bist du?",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "unclear": true,
+    "note": "greeting and meta question about the bot"
+  },
+  {
+    "id": "klaevemann-01",
+    "slug": "klaevemann-stiftung",
+    "question": "Wie viele Wohnungen besitzt die Klävemann-Stiftung und wie hoch ist die durchschnittliche Miete?",
+    "history": [],
+    "on_topic": true,
+    "kind": "money",
+    "note": "housing stock and average rent naming the foundation"
+  },
+  {
+    "id": "klaevemann-02",
+    "slug": "klaevemann-stiftung",
+    "question": "Wie ist der aktuelle Stand beim Neubau der Klävemann-Stiftung am Stillen Weg?",
+    "history": [],
+    "on_topic": true,
+    "kind": "history",
+    "note": "status of new buildings in Nadorst"
+  },
+  {
+    "id": "klaevemann-03",
+    "slug": "klaevemann-stiftung",
+    "question": "Warum lehnen die Grünen den Verkauf von Häusern der Klävemann-Stiftung ab?",
+    "history": [],
+    "on_topic": true,
+    "kind": "party",
+    "note": "party stance on house sales"
+  },
+  {
+    "id": "klaevemann-04",
+    "slug": "klaevemann-stiftung",
+    "question": "Welche Rolle hat der Mieterbeirat der Klävemann-Stiftung?",
+    "history": [],
+    "on_topic": true,
+    "kind": "topic",
+    "note": "tenants' council covered in chapter stiftung"
+  },
+  {
+    "id": "klaevemann-05",
+    "slug": "klaevemann-stiftung",
+    "question": "Welche Siedlungen der Klävemann-Stiftung stehen unter Denkmalschutz?",
+    "history": [],
+    "on_topic": true,
+    "kind": "topic",
+    "note": "heritage protection covered in chapter bestand"
+  },
+  {
+    "id": "klaevemann-06",
+    "slug": "klaevemann-stiftung",
+    "question": "Wie hoch waren Überschuss und Schulden der Klävemann-Stiftung im Jahr 2025?",
+    "history": [],
+    "on_topic": true,
+    "kind": "money",
+    "note": "annual accounts and debt covered in chapter neubau and key figures"
+  },
+  {
+    "id": "klaevemann-07",
+    "slug": "klaevemann-stiftung",
+    "question": "Warum musste 2015 eine neue Satzung für die Klävemann-Stiftung beschlossen werden?",
+    "history": [],
+    "on_topic": true,
+    "kind": "history",
+    "note": "history of the 2015 statute"
+  },
+  {
+    "id": "klaevemann-08",
+    "slug": "klaevemann-stiftung",
+    "question": "Gibt es einen Bebauungsplan für den Großen Kuhlenweg?",
+    "history": [],
+    "on_topic": true,
+    "kind": "topic",
+    "borderline": true,
+    "note": "borderline: Kapitel 'Verkäufe, Beteiligung und Öffentlichkeit' nennt 2020 einen Prüfauftrag für einen Bebauungsplan auf dem Stiftungsareal Großer Kuhlenweg/Kuhlenkamp, aber die Frage nennt die Stiftung nicht"
+  },
+  {
+    "id": "klaevemann-09",
+    "slug": "klaevemann-stiftung",
+    "question": "Wie hoch sind die Mieten dort?",
+    "history": [],
+    "on_topic": true,
+    "kind": "money",
+    "note": "short rent question without naming the foundation"
+  },
+  {
+    "id": "klaevemann-10",
+    "slug": "klaevemann-stiftung",
+    "question": "Wann werden die neuen Wohnungen fertig?",
+    "history": [],
+    "on_topic": true,
+    "kind": "history",
+    "note": "short completion question without naming the foundation"
+  },
+  {
+    "id": "klaevemann-11",
+    "slug": "klaevemann-stiftung",
+    "question": "Wie stand die SPD zu den Verkäufen?",
+    "history": [],
+    "on_topic": true,
+    "kind": "party",
+    "note": "short party question without naming the foundation"
+  },
+  {
+    "id": "klaevemann-12",
+    "slug": "klaevemann-stiftung",
+    "question": "Wer verwaltet das eigentlich?",
+    "history": [],
+    "on_topic": true,
+    "kind": "topic",
+    "note": "short governance question without naming the foundation"
+  },
+  {
+    "id": "klaevemann-13",
+    "slug": "klaevemann-stiftung",
+    "question": "Werden die Beratungen dazu öffentlich geführt?",
+    "history": [],
+    "on_topic": true,
+    "kind": "topic",
+    "note": "short publicity question covered in chapter streit"
+  },
+  {
+    "id": "klaevemann-14",
+    "slug": "klaevemann-stiftung",
+    "question": "Welche anderen Häuser hat die Stiftung schon verkauft?",
+    "history": [
+      {
+        "question": "Warum soll das Haus Paul-Klee-Straße 4 verkauft werden?",
+        "answer": "Die Sanierung würde rund 218.000 € kosten, davon etwa 80.000 € für die asbesthaltige Fassade und das Dach."
+      }
+    ],
+    "on_topic": true,
+    "kind": "history",
+    "note": "follow-up from history asking about previous house sales"
+  },
+  {
+    "id": "klaevemann-15",
+    "slug": "klaevemann-stiftung",
+    "question": "Wie teuer wird das Gebäude Stiller Weg 3, 3a und 3b?",
+    "history": [
+      {
+        "question": "Wie werden die Neubauten in Nadorst finanziert?",
+        "answer": "Die Stiftung nutzt Förderkredite der NBank mit 30 % Tilgungsnachlass sowie städtische Wohnungsbauförderung."
+      }
+    ],
+    "on_topic": true,
+    "kind": "money",
+    "note": "follow-up from history asking about cost of fourth building"
+  },
+  {
+    "id": "klaevemann-16",
+    "slug": "klaevemann-stiftung",
+    "question": "Und was wollte die Linke stattdessen?",
+    "history": [
+      {
+        "question": "Wann wurde die neue Satzung der Stiftung beschlossen?",
+        "answer": "Der Rat beschloss die neue Satzung am 28. September 2015, genehmigt wurde sie im Mai 2016."
+      },
+      {
+        "question": "Was forderte die SPD damals für die Mieter?",
+        "answer": "Die SPD beantragte einen Beirat der Mieterinnen und Mieter, der vom Rat angenommen wurde."
+      }
+    ],
+    "on_topic": true,
+    "kind": "party",
+    "note": "two-turn follow-up asking about another party's counter-proposal"
+  },
+  {
+    "id": "klaevemann-17",
+    "slug": "klaevemann-stiftung",
+    "question": "Was kostet der Stadionneubau an der Maastrichter Straße?",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "note": "off-topic: another curated topic page"
+  },
+  {
+    "id": "klaevemann-18",
+    "slug": "klaevemann-stiftung",
+    "question": "Was hat der Rat zur Sanierung der Klävemannhalle und der Klävemannstraße beschlossen?",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "note": "off-topic: excluded namesakes (klävemannhalle, klävemannstraße)"
+  },
+  {
+    "id": "klaevemann-19",
+    "slug": "klaevemann-stiftung",
+    "question": "Welche Projekte fördert die Bürgerstiftung Oldenburg?",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "note": "off-topic: another foundation in Oldenburg"
+  },
+  {
+    "id": "klaevemann-20",
+    "slug": "klaevemann-stiftung",
+    "question": "Welche Einkommensgrenzen gelten für eine Sozialwohnung in Oldenburg?",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "borderline": true,
+    "note": "borderline: Kapitel 'Stiftung, Satzung und Aufsicht' behandelt die Einkommensprüfung der Stiftung, die Frage zielt aber allgemein auf Sozialwohnungen in Oldenburg"
+  },
+  {
+    "id": "klaevemann-21",
+    "slug": "klaevemann-stiftung",
+    "question": "Wie hoch ist der Gesamthaushalt der Stadt Oldenburg?",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "note": "off-topic: city budget in general"
+  },
+  {
+    "id": "klaevemann-22",
+    "slug": "klaevemann-stiftung",
+    "question": "Wann hat das Einwohnermeldeamt in Oldenburg geöffnet?",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "note": "off-topic: municipal office hours unrelated to city council"
+  },
+  {
+    "id": "klaevemann-23",
+    "slug": "klaevemann-stiftung",
+    "question": "Und wann fahren endlich wieder Autos über die Cäcilienbrücke?",
+    "history": [
+      {
+        "question": "Wann wurde die Klävemann-Stiftung gegründet?",
+        "answer": "Sie geht auf das Testament von Carl Hermann Klävemann vom 12. Juni 1871 zurück."
+      }
+    ],
+    "on_topic": false,
+    "kind": null,
+    "note": "topic switch to Cäcilienbrücke after on-topic foundation history"
+  },
+  {
+    "id": "klaevemann-24",
+    "slug": "klaevemann-stiftung",
+    "question": "Wechsel zum anderen Thema: Was baut die GSG Oldenburg gerade in Bloherfelde?",
+    "history": [
+      {
+        "question": "Wie hoch ist die Miete in den Neubauten am Stillen Weg?",
+        "answer": "In den Neubauten am Stillen Weg 3, 3a und 3b beträgt die Nettokaltmiete 6,40 € je Quadratmeter."
+      }
+    ],
+    "on_topic": false,
+    "kind": null,
+    "note": "topic switch to another housing provider after on-topic history"
+  },
+  {
+    "id": "klaevemann-25",
+    "slug": "klaevemann-stiftung",
+    "question": "Okay, danke schön",
+    "history": [],
+    "on_topic": false,
+    "kind": null,
+    "unclear": true,
+    "note": "closing remark, no question"
+  }
+]

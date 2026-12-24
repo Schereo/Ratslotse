@@ -34,4 +34,52 @@ public enum SessionClock {
             .flatMap { $0.isEmpty ? nil : $0 } ?? fallbackTime
         return parser.date(from: "\(day.prefix(10)) \(uhr)")
     }
+
+    /// Wie weit ein Sitzungstag entfernt ist, in Worten: „Heute", „Morgen",
+    /// „Übermorgen", „Diese Woche", „Nächste Woche", „In 3 Wochen" — `nil`
+    /// für einen vergangenen Tag oder ein unlesbares Datum.
+    ///
+    /// Für „Steht an" auf den Themenkarten, wie `terminWort` im Web
+    /// (`web/frontend/lib/termin.ts`): Ein nacktes Datum lässt rechnen, ob das
+    /// diese oder nächste Woche ist (Tim, 21.12.2026). Gezählt wird in
+    /// Kalenderwochen ab Montag, nicht in Tagen durch sieben — am Freitag ist
+    /// der Montag in drei Tagen „Nächste Woche", der Donnerstag in sechs Tagen
+    /// auch. „Heute" ist der Tag in Oldenburg, nicht in der Zone des Geräts.
+    public static func dayWord(day: String, now: Date = Date()) -> String? {
+        let parts = day.prefix(10).split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        var local = Calendar(identifier: .gregorian)
+        local.timeZone = zone
+        let today = local.dateComponents([.year, .month, .day], from: now)
+        guard let heute = dayNumber(today.year, today.month, today.day),
+              let ziel = dayNumber(parts[0], parts[1], parts[2]) else { return nil }
+        let tage = ziel - heute
+        switch tage {
+        case ..<0: return nil
+        case 0: return "Heute"
+        case 1: return "Morgen"
+        case 2: return "Übermorgen"
+        default: break
+        }
+        switch (monday(ziel) - monday(heute)) / 7 {
+        case 0: return "Diese Woche"
+        case 1: return "Nächste Woche"
+        case let wochen: return "In \(wochen) Wochen"
+        }
+    }
+
+    /// Tage seit 1970-01-01 für einen Kalendertag, ohne Uhrzeit und Zone.
+    private static func dayNumber(_ year: Int?, _ month: Int?, _ day: Int?) -> Int? {
+        guard let year, let month, let day, month >= 1, month <= 12, day >= 1, day <= 31 else { return nil }
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC")!
+        guard let date = utc.date(from: DateComponents(year: year, month: month, day: day)) else { return nil }
+        return Int((date.timeIntervalSince1970 / 86_400).rounded(.down))
+    }
+
+    /// Montag derselben Kalenderwoche, als Tageszahl — 1970-01-01 war ein
+    /// Donnerstag, `(t + 3) % 7` ist 0 am Montag.
+    private static func monday(_ t: Int) -> Int {
+        t - (((t + 3) % 7) + 7) % 7
+    }
 }

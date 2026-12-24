@@ -20,7 +20,7 @@ import re
 
 from .email import email_ready, send_email
 from .push import push_ready, send_push
-from . import zugangslink
+from . import unsubscribe, zugangslink
 from .digest_email import APP_BASE_URL, render_html_email
 
 logger = logging.getLogger("kern.delivery")
@@ -159,14 +159,19 @@ def deliver_message(owner: dict, message_html: str, email_subject: str,
     sent: list[str] = []
     if wants_email(owner):
         try:
+            owner_id = owner.get("owner_id") or owner.get("id")
+            # Der Weg hinaus ohne Anmeldung (kern/unsubscribe.py): im Fuß und
+            # als Kopfzeile, aus der Mail-Programme ihren Knopf bauen.
+            tok = unsubscribe.token_for(owner_id, anlass)
             html = render_html_email(email_subject, message_html,
-                                     greeting_name=owner.get("display_name"), anlass=anlass)
+                                     greeting_name=owner.get("display_name"), anlass=anlass,
+                                     vorschau=push_text,
+                                     abmelde_url=unsubscribe.page_url(tok, APP_BASE_URL) if tok else None)
             # Anmeldelinks je Empfänger*in (kern/zugangslink.py) — nach der
-            # Hülle, damit auch ihr Fuß sie trägt (der Abmeldelink führt auf
-            # einen Schalter, den eine Link-Sitzung umlegen darf).
-            html = zugangslink.fuer_mail(store, owner.get("owner_id") or owner.get("id"),
-                                         anlass, html, APP_BASE_URL)
-            message_id = send_email(owner["email"], email_subject, html, text=None)
+            # Hülle, damit auch ihr Fuß sie trägt.
+            html = zugangslink.fuer_mail(store, owner_id, anlass, html, APP_BASE_URL)
+            message_id = send_email(owner["email"], email_subject, html, text=None,
+                                    headers=unsubscribe.headers(tok, APP_BASE_URL) if tok else None)
             sent.append("email")
             _protokoll(store, owner, anlass, email_subject, True, message_id)
         except Exception:

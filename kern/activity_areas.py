@@ -53,7 +53,7 @@ AREAS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("district", "Mein Viertel", ("/viertel",)),
     ("ideas", "Ideen anderer Städte", ("/council/ideen", "/council/ideen/bewegung")),
     ("budget", "Haushalt", tuple(r for r in sorted(seitenaufrufe.ROUTEN) if r.startswith("/haushalt"))),
-    ("tools", "Werkzeuge", ("/werkzeuge", "/werkzeuge/mehrheiten")),
+    ("tools", "Werkzeuge", ("/werkzeuge", "/werkzeuge/mehrheiten", "/werkzeuge/mappe")),
     ("topics", "Themen", ("/topics",)),
     ("subscriptions", "Abos", ("/abos",)),
     ("bookmarks", "Merkliste", ("/bookmarks",)),
@@ -64,7 +64,7 @@ AREAS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
                                   or r in ("/tipp", "/tipp/live"))),
     ("help", "Hilfe und Neuigkeiten", ("/hilfe", "/changelog")),
     ("account", "Konto", ("/account",)),
-    ("admin", "Admin", ("/admin", "/tipp/admin")),
+    ("admin", "Admin", ("/admin", "/admin/faktencheck", "/tipp/admin")),
 )
 
 #: Page patterns that deliberately count for no area: the way in (start page,
@@ -72,7 +72,7 @@ AREAS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
 #: page for agents, a shared answer and the catch-all row. None of them says
 #: what an account did with Ratslotse.
 NO_AREA: frozenset[str] = frozenset({
-    "/", "/login", "/register", "/forgot-password", "/reset-password", "/verify-email",
+    "/", "/login", "/register", "/forgot-password", "/reset-password", "/verify-email", "/abmelden", "/folgen",
     "/impressum", "/datenschutz", "/barrierefreiheit", "/oauth/freigeben", "/g",
     seitenaufrufe.ANDERE,
 })

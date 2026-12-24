@@ -11,7 +11,9 @@ import { Search, ExternalLink, ArrowRight, ChevronDown, ChevronRight, Scale, Sli
 import { AbrufFehler } from "@/components/abruf-fehler";
 import { api, qs, ApiError } from "@/lib/api";
 import { reportUiEvent } from "@/lib/ui-events";
-import { fragenHref, decisionHref, ortHref, punktHref, sitzungHref } from "@/lib/routes";
+import { fragenHref, decisionHref, ortHref, punktHref, sitzungHref, themaHref } from "@/lib/routes";
+import { ENTITY_KIND } from "@/lib/entity-kind";
+import type { components } from "@/lib/api-schema";
 import { ownPageItems, type SessionCourse } from "@/lib/course";
 import { STAFFEL, staffelStil } from "@/components/staffel";
 import { Aufklapp } from "@/components/aufklapp";
@@ -34,12 +36,12 @@ import { isLiveNow, isStadtrat, liveItemKeys, liveSpeakerText, liveStateFresh, L
 import { reportBadgeEvent } from "@/components/badges";
 import { ChipPopover, DateRangeChip } from "@/components/filter-chips";
 import { SitzungspauseBanner } from "@/components/sitzungspause-banner";
-import { AnalyseReiter, ANALYSE_FRAGEN, analysisSub } from "@/components/analyse-reiter";
+import { AnalysisTab } from "@/components/council-analysis";
 import { FrageChips, frageLink } from "@/components/frage-chips";
 import { chipMerken } from "@/lib/chip-frage";
 import { highlightQueryFor, isQuestion } from "@/lib/frage-erkennung";
 import { useFeature } from "@/lib/features";
-import { ChartSkeleton, TableSkeleton } from "@/components/ui/skeleton";
+import { TableSkeleton } from "@/components/ui/skeleton";
 import { cn, relativerTag, wochentagKurz } from "@/lib/utils";
 import { useHeute } from "@/lib/use-heute";
 import { usePrefetchRoute } from "@/lib/route-prefetch";
@@ -54,34 +56,13 @@ import {
   useTopsAusLink,
 } from "@/components/tagesordnung";
 
-/* Analyse und Themen kommen erst, wenn ihr Reiter offen ist. Statisch
-   eingebunden lud und parste die Suche — der Standard-Reiter — den Code aller
-   Reiter mit (11/2026: rund 17 KB gzip). Solange der Code lädt, steht schon
-   da, was der Reiter selbst zuerst zeigt: Reiterleiste samt Fragen bzw. das
-   Listen-Skeleton. */
-const AnalysisTab = dynamic(
-  () => import("@/components/council-analysis").then((m) => m.AnalysisTab),
-  { loading: () => <AnalyseReiterPlatzhalter /> },
-);
+/* Themen kommt erst, wenn der Reiter offen ist: Statisch eingebunden lud und
+   parste die Suche — der Standard-Reiter — den Code aller Reiter mit (11/2026:
+   rund 17 KB gzip). Die Analyse teilt sich selbst auf (council-analysis.tsx). */
 const EntitiesTab = dynamic(
   () => import("@/components/council-entities").then((m) => m.EntitiesTab),
   { loading: () => <div className="mt-4"><TableSkeleton rows={8} cols={3} /></div> },
 );
-
-function AnalyseReiterPlatzhalter() {
-  const sub = analysisSub(useSearchParams().get("sub"));
-  return (
-    // Derselbe Aufbau wie `AnalysisTab` — sonst spränge der Inhalt, wenn der
-    // Code des Reiters da ist.
-    <div className="mt-4">
-      <AnalyseReiter aktiv={sub} className="mb-4" />
-      <div className="space-y-4">
-        <FrageChips fragen={ANALYSE_FRAGEN[sub]} />
-        <ChartSkeleton />
-      </div>
-    </div>
-  );
-}
 
 type Scope = "all" | "upcoming" | "recent";
 type Tab = "sessions" | "decisions" | "themen" | "analysis";
@@ -97,7 +78,7 @@ function CardFooter({ d }: { d: CouncilDecision }) {
   const factions = Array.isArray(d.factions) ? d.factions : [];
   const parts: string[] = [];
   if (d.vote) parts.push(voteLabel(d.vote));
-  if (d.no_votes) parts.push(`${d.no_votes} dagegen`);
+  if (d.no_votes) parts.push(d.no_votes === 1 ? "1 Gegenstimme" : `${d.no_votes} Gegenstimmen`);
   if (d.abstentions) parts.push(`${d.abstentions} Enth.`);
   const hasAmount = d.kind !== "subvote" && d.amount_eur != null;
   if (parts.length === 0 && factions.length === 0 && !hasAmount) return null;
@@ -190,14 +171,20 @@ function DecisionCard({ d, query, rang = 0, suchadresse, onVorschau, gewaehlt = 
         merkeSuchtreffer(suchadresse, e.currentTarget);
       }}
       aria-current={gewaehlt || undefined}
-      className={cn("block rounded-xl", STAFFEL, gewaehlt && "ring-2 ring-primary")} style={staffelStil(rang)}
+      className={cn("block rounded-xl", STAFFEL)} style={staffelStil(rang)}
     >
       {/* Design 22a: drei feste Zonen statt verstreuter Elemente — Statuszeile
           (Ergebnis-Punkt + „Wichtig" zusammen, Chevron rechts; Gremium·Datum·TOP
           als ruhige zweite Zeile) → Titel + 2-Zeilen-Auszug → Fußzeile
           (Abstimmung + Antrag links, Betrag als betonter rechter Anker). Subvote
           bleibt ohne Akzent-Border (RL-102), nur „Teilabstimmung"-Zeile + Tönung. */}
-      <Card className={cn("card-interactive group overflow-hidden p-0", isSub && "bg-muted/30")}>
+      {/* The selection frame sits on the card, not on the link: the card lifts on
+          hover, and a frame around the link would stay behind. */}
+      <Card className={cn(
+        "card-interactive group overflow-hidden p-0",
+        isSub && "bg-muted/30",
+        gewaehlt && "border-primary ring-1 ring-primary hover:border-primary",
+      )}>
         <div className="p-4">
           {/* Zone 1 — Statuszeile */}
           <div className="flex items-start justify-between gap-3">
@@ -464,6 +451,28 @@ function FilterChip({ label, onClear }: { label: string; onClear: () => void }) 
   );
 }
 
+type TopicHit = components["schemas"]["PublicSearchTopic"];
+
+/** A topic page the search words name, above the single decisions: until
+ *  12/2026 nothing in the signed-in search led there, and hardly anyone knew
+ *  these pages (seven visits with an account in three months). */
+function TopicHitCard({ hit }: { hit: TopicHit }) {
+  const kind = ENTITY_KIND[hit.kind ?? ""] ?? ENTITY_KIND.project;
+  return (
+    <Link href={themaHref(hit.slug)} prefetch={false}
+      className="card-interactive group flex min-h-14 items-center gap-3 rounded-xl border border-primary/25 bg-primary/[0.04] px-3.5 py-2.5">
+      <kind.Icon className="h-[18px] w-[18px] flex-none text-primary" aria-hidden />
+      <span className="min-w-0 flex-1">
+        <span className="block break-words text-quelle font-semibold text-foreground">{hit.name}</span>
+        <span className="block text-meta text-muted-foreground">
+          {kind.label} · {hit.n.toLocaleString("de-DE")} Beschlüsse und Berichte
+        </span>
+      </span>
+      <ChevronRight className="h-4 w-4 flex-none text-muted-foreground group-hover:text-primary" aria-hidden />
+    </Link>
+  );
+}
+
 function DecisionsTab({ committees }: { committees: string[] }) {
   const { parameter: sp, adresse: suchadresse, bereit, setzen: setUrlParams } = useSuchparameter();
   const q = sp.get("q") ?? "";
@@ -494,6 +503,7 @@ function DecisionsTab({ committees }: { committees: string[] }) {
   const [total, setTotal] = useState(0);
   const [otherCategoryTotal, setOtherCategoryTotal] = useState(0);
   const [correctedQuery, setCorrectedQuery] = useState<string | null>(null);
+  const [topicHits, setTopicHits] = useState<TopicHit[]>([]);
   const [loading, setLoading] = useState(true);
   // Kam die Liste nicht an? Dann ist „Keine Beschlüsse gefunden" eine Lüge —
   // bis 10/2026 sah ein Ausfall genau wie eine erfolglose Suche aus.
@@ -571,6 +581,7 @@ function DecisionsTab({ committees }: { committees: string[] }) {
       decisions: CouncilDecision[];
       other_category_total?: number;
       corrected_query?: string | null;
+      topics?: TopicHit[];
     }>(
       `/council/decisions${qs({
         q: debouncedQ, committee, category: mode === "all" ? "" : mode, sort, field, party,
@@ -584,6 +595,7 @@ function DecisionsTab({ committees }: { committees: string[] }) {
       setTotal(data.total);
       setOtherCategoryTotal(data.other_category_total ?? 0);
       setCorrectedQuery(data.corrected_query ?? null);
+      setTopicHits(data.topics ?? []);
       setGeladenFuer(suchadresse);
     }).catch((err) => {
       if (verworfen) return;
@@ -645,7 +657,7 @@ function DecisionsTab({ committees }: { committees: string[] }) {
     ? (topicId ? (einer ? "Beschluss" : "Beschlüsse") : einer ? "Vorgang" : "Vorgänge")
     : isReport ? (einer ? "Bericht" : "Berichte") : (einer ? "Beschluss" : "Beschlüsse");
   /* „40+" statt „40": s. topicCapped. Steht überall dort, wo die Zahl steht. */
-  const totalLabel = `${total}${topicCapped ? "+" : ""}`;
+  const totalLabel = `${total.toLocaleString("de-DE")}${topicCapped ? "+" : ""}`;
   const districtCount = (item: typeof districts[number]) =>
     mode === "vote" ? item.vote_count : mode === "report" ? item.report_count : item.count;
   const primaryPlaces = districts.filter((item) => item.kind === "local_area");
@@ -1026,6 +1038,7 @@ function DecisionsTab({ committees }: { committees: string[] }) {
               <Pagination compact page={page} totalPages={totalPages}
                 onChange={(p) => changePage(p, false)} className="ml-auto" />
             </div>
+            {topicHits.map((t) => <TopicHitCard key={t.slug} hit={t} />)}
             {decisions.map((d, i) => <DecisionCard key={d.id} d={d} query={highlightQueryFor(query, correctedQuery)} rang={i} suchadresse={suchadresse}
               onVorschau={vorschauId != null ? setGewaehlt : undefined} gewaehlt={d.id === vorschauId} />)}
             <Pagination page={page} totalPages={totalPages} onChange={changePage} className="pt-2" />
@@ -1410,9 +1423,9 @@ function SessionsTab({ committees }: { committees: string[] }) {
               {`${total} ${total === 1 ? "Sitzung" : "Sitzungen"} gefunden`
                 + (totalPages > 1 ? `, Seite ${page} von ${totalPages}` : "")}
             </p>
-            <div aria-hidden className="flex flex-wrap items-center gap-2">
-              <p className="text-sm font-medium text-muted-foreground">
-                {total} {total === 1 ? "Sitzung" : "Sitzungen"}
+            <div className="flex flex-wrap items-center gap-2">
+              <p aria-hidden className="text-sm font-medium text-muted-foreground">
+                {total.toLocaleString("de-DE")} {total === 1 ? "Sitzung" : "Sitzungen"}
               </p>
               {/* Blättern klein rechts in der Zählerzeile — siehe Beschluss-
                   Suche. Der „Seite X von Y"-Text wäre damit doppelt; für
@@ -1755,14 +1768,13 @@ function FragenBruecke() {
 
 // Navigation between these views now lives in the left sidebar (Ratsinfo section),
 // so the page only needs a per-view title/description instead of an in-page tab bar.
-const TAB_META: Record<Tab, { title: string; description: string }> = {
+const TAB_META: Record<Exclude<Tab, "analysis">, { title: string; description: string }> = {
   decisions: { title: "Suche", description: "Beschlüsse und Berichte des Stadtrats durchsuchen — nach Stichwort, Ausschuss, Ergebnis und Zeitraum." },
   sessions: { title: "Sitzungen", description: "Sitzungen und Tagesordnungen von Rat und Ausschüssen." },
   // Bis 10/2026 „Themen" — genau wie „Meine Themen" (Tab-Leiste: „Themen"),
   // aber etwas anderes: Hier stehen die Orte, Projekte und Organisationen,
   // die in Beschlüssen vorkommen (gemessen: 527 / 241 / 232).
   themen: { title: "Orte, Projekte & Organisationen", description: "Was den Rat beschäftigt — als Liste; verortet liegt es auf der Stadtkarte unter „Mein Viertel“." },
-  analysis: { title: "Analyse", description: "Trends, Parteien, Personen und Ziele im Überblick." },
 };
 
 function CouncilInner() {
@@ -1777,8 +1789,6 @@ function CouncilInner() {
     : param === "sessions" || param === "themen" || param === "analysis" ? param
     : "decisions";
   const [committees, setCommittees] = useState<string[]>([]);
-  // „Pläne der Stadt“ statt „Ziele“ (Schalter `plaene`, docs/plan-ziele-plaene.md).
-  const plaene = useFeature("plaene");
 
   // Keep old links working by redirecting them to their new home. Seit dem
   // Split (12.08.) gilt das vor allem für den früheren Fragen-Modus: Links
@@ -1800,12 +1810,13 @@ function CouncilInner() {
     api.get<{ committees: string[] }>("/council/committees").then((d) => setCommittees(d.committees)).catch(() => {});
   }, []);
 
-  const meta = TAB_META[tab];
   // Während der Umleitung nichts rendern: Die Suche synchronisiert ihre
   // Filter in die URL und überschrieb sonst den Alt-Link, BEVOR der
   // Redirect lief — q und share (Composer-Vorbefüllung, geteilte Antwort)
   // gingen dabei verloren (im Browser gemessen, nicht geraten).
   if (umleitungZuFragen) return null;
+  if (tab === "analysis") return <AnalysisTab />;
+  const meta = TAB_META[tab];
   return (
     <div>
       {/* Design 9a: Die mobile Ansichtsleiste (28a/S3) ist wieder weg — ihre
@@ -1814,13 +1825,12 @@ function CouncilInner() {
           Suchen/Fragen) waren der Kern von Tims Mobil-Befund. */}
       <PageHeader
         title={meta.title}
-        description={tab === "analysis" && plaene ? meta.description.replace("Ziele", "Pläne") : meta.description}
+        description={meta.description}
         action={tab === "decisions" ? <FragenBruecke /> : undefined}
       />
       {tab === "decisions" ? <DecisionsTab committees={committees} />
         : tab === "sessions" ? <SessionsTab committees={committees} />
-        : tab === "themen" ? <EntitiesTab />
-        : <AnalysisTab />}
+        : <EntitiesTab />}
     </div>
   );
 }

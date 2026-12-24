@@ -15,6 +15,7 @@ press links and "Ähnliche Beschlüsse" are heavier and run here, once a week, i
      4. Embeddings/Ähnliche    embed_decisions.py          — re-embeds for "Ähnliche Beschlüsse"
     4b. Anlagen-Texte          backfill_anlagen_texte.py   — lädt Volltexte neuer Anlagen nach (Netz + pypdf, kein LLM)
     4c. Anlagen-Embeddings     embed_anlagen.py            — Chunk-Vektoren der Anlagen für die Gründliche Recherche
+    4d. Anlagen-Stellen        attachment_passages.py      — zieht den Stellen-Index der Anlagen nach, wo er gebaut ist (kein LLM)
      5. Verwandte Themen       build_entity_relations.py   — "Hängt zusammen mit…" je Entität
      6. Themen ↔ Beschlüsse    match_topics_decisions.py   — matcht Nutzer-Themen gegen Beschlüsse
      7. Themenfeld-Rückblicke  generate_field_recaps.py    — LLM-Kurzrückblick je Politikfeld (≈ monatlich)
@@ -28,6 +29,7 @@ press links and "Ähnliche Beschlüsse" are heavier and run here, once a week, i
    12b. Quiz aus Daten        build_quiz_formats.py       — Anträge (angenommen/abgelehnt?) und Haushaltsvergleiche (kein LLM)
     13. Interessantheit        rate_interest.py            — 500er-Tranche, speist das Fundstück
     14. Fundstücke             generate_fundstuecke.py     — 21 Tage Vorlauf, idempotent
+   14b. Argumente              punkt_argumente.py          — Dafür/Dagegen je Vorgang, nur neue oder gewachsene, höchstens 1 $
 
 Diese Liste MUSS zu STEPS unten passen — und seit 09/2026 hält das
 ``tests/test_weekly_enrich_liste.py`` fest, statt es nur zu verlangen. Der Satz stand
@@ -159,6 +161,9 @@ STEPS: list[tuple[str, str]] = [
     # den Anlagen-Kanal der Gründlichen Recherche schreiben (hash-idempotent).
     ("Anlagen-Texte", "backfill_anlagen_texte.py --limit 300"),
     ("Anlagen-Embeddings", "embed_anlagen.py"),
+    # Stellen-Index der Anlagen (Schalter `anlagen-stellen`, kein LLM): nur neue
+    # und geänderte Anlagen, und nur dort, wo der Index von Hand gebaut wurde.
+    ("Anlagen-Stellen", "attachment_passages.py --nachziehen"),
     # "Hängt zusammen mit…" je Thema (kein LLM, Sekunden) — muss NACH dem
     # Entitäten-Rebuild und den Embeddings laufen, es liest beide.
     ("Verwandte Themen", "build_entity_relations.py"),
@@ -198,6 +203,13 @@ STEPS: list[tuple[str, str]] = [
     ("Interessantheit", "rate_interest.py --limit 500"),
     # Fundstücke 21 Tage im Voraus (nur fehlende Tage, idempotent).
     ("Fundstücke", "generate_fundstuecke.py --days 21"),
+    # Dafür/Dagegen je Vorgang (LLM, rund 0,0008 $ je Vorgang): nur Vorgänge
+    # der letzten zwölf Monate, deren Wortbeiträge seit der letzten Auswertung
+    # gewachsen sind. Bis 12/2026 lief das Skript nur von Hand — auf Prod war
+    # die Tabelle leer, und weder der Reiter „Argumente" noch der Block in der
+    # Themen-Mail konnten je erscheinen. Die Kostengrenze deckt auch den
+    # ersten Lauf über den ganzen Bestand (296 Vorgänge am 10.11.2026).
+    ("Argumente", "punkt_argumente.py --schreiben --max-usd 1"),
 ]
 
 
@@ -209,7 +221,7 @@ def main(stopp: Stopp | None = None, step_max: float | None = -1.0,
     hier nur die Namen der Fehlschläge, und in der Cron-Übersicht stand
     entsprechend eine einzige Zahl („16 Schritte, 0 fehlgeschlagen"). Welcher
     Schritt zwei Stunden brauchte und welcher stumm nichts tat, sah man nur im
-    Log auf dem Server — obwohl der Lauf es die ganze Zeit wusste. 21 der 23
+    Log auf dem Server — obwohl der Lauf es die ganze Zeit wusste. 22 der 25
     Schritte rufen kein ``run_guarded``, schreiben also auch keine eigene
     ``job_runs``-Zeile; ihre Bilanz kann nur von hier kommen.
 

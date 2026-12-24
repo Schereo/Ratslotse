@@ -30,6 +30,9 @@ Jeder Lauf misst einen Schritt gegen feste Fälle, damit eine Änderung an Promp
 | `eval/run_dossier.py` | Messlauf: Dossier je Vorlage gegen eval/dossier_gold.json (Plan Vorlagen § 7.2). |
 | `eval/run_ergebnis_texte.py` | Kennen die erzeugten Beschlusstexte das Ergebnis? — buchstäbliche Prüfung. |
 | `eval/run_fakten.py` | Fakten-Eval für Lotti und Frag den Rat: Kontextfehler und Modellfehler getrennt. |
+| `eval/run_item_questions.py` | How well does "Frag den Rat" answer questions about ONE agenda item? |
+| `eval/run_live_claims.py` | Replay a council session transcript through the live fact-check pipeline. |
+| `eval/run_live_speakers.py` | Who spoke when: `council/live_floor.py` against hand labels. No model, no cost. |
 | `eval/run_live_tracker.py` | Live-Verfolgung: Erkennt das Modell, welcher Tagesordnungspunkt gerade läuft? |
 | `eval/run_locations.py` | Ortszuordnung gegen feste positive und negative Goldfälle messen. |
 | `eval/run_motions.py` | Messlauf: Änderungsanträge lesen gegen eval/motions_gold.json (Plan Vorlagen § 7.3). |
@@ -47,13 +50,15 @@ Jeder Lauf misst einen Schritt gegen feste Fälle, damit eine Änderung an Promp
 | `eval/run_spezialleser.py` | Messlauf: Spezialleser gegen eval/spezialleser_gold.json (Plan Vorlagen, Schritt 17). |
 | `eval/run_stt.py` | Transkription des Sitzungs-Mitschnitts — die Suite, der das Audio fehlt. |
 | `eval/run_themen_echt.py` | Themen-Zuordnung an ECHTEN Themen und echten Tagesordnungen messen. |
+| `eval/run_themenseite_zuordnung.py` | Themenseiten-Zuordnung: Misst, ob eine Frage im Frageblock einer Themenseite wirklich deren Thema meint. |
 | `eval/run_video.py` | Video-Ergebnisse: Liest das Modell die Abstimmungen richtig aus dem Transkript? |
 | `eval/run_watcher.py` | Evaluate the council watcher's agenda→topic matching (_classify_agenda). |
 | `eval/run_zuordnung.py` | Zuordnung Antrag ↔ Teilabstimmung ohne Modell (Plan Vorlagen § 7.3): bis zu 30 Anträge an Punkten mit Teilabstimmungen; jede getroffene Zuordnung wird zur Handprüfung ausgegeben (Label gegen Titel), dazu die Trefferquote. |
 | `scripts/eval_agenda_impact.py` | Wochen-Karte gegenprüfen: Wen hätte sie hervorgehoben — und wen jetzt? |
 | `scripts/eval_ai.py` | Score the AI features against the fixed gold set in `tests/eval/\*.jsonl`. |
+| `scripts/eval_anlagen_antworten.py` | Do the answers get better with the passage index? |
 | `scripts/eval_ask_gold.py` | Gold-Fälle für „Frag den Rat“: dieselben Fälle wie die Gründliche Recherche. |
 | `scripts/eval_deep_gold.py` | Gold-Fälle für die Gründliche Recherche: Faktenliste statt A/B-Gefühl. |
 | `scripts/eval_impact.py` | Golden-Set-Prüfung für den Tragweite-Score (RL-U16). |
 
-42 Läufe.
+47 Läufe.

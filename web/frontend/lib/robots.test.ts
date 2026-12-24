@@ -47,6 +47,8 @@ describe("robots — search engines", () => {
     // Open since 12/2026 — advisory members carry `noindex` on the page itself.
     "/council/person?slug=jane-doe",
     // Open since 12/2026 — the budget pages render on the server for guests.
+    // The pictures of the topic pages; everything else under /api stays shut.
+    "/api/council/themenakte/klinikum/bild/1?w=1280&v=10bba8ca",
     "/haushalt", "/haushalt/schulden", "/haushalt/bereich?name=kultur",
   ])("reads %s", (url) => expect(allowed(r, url)).toBe(true));
 
@@ -56,7 +58,7 @@ describe("robots — search engines", () => {
     "/council/ort?id=bloherfelde",
     "/council/decision?id=15001&suche=%2Fcouncil%3Fq%3DRadweg",
     "/council/sitzung?ksinr=4481&top=%C3%96%206",
-    "/api/council/decision/15001",
+    "/api/council/decision/15001", "/api/council/themenakte/klinikum",
     "/dashboard", "/fragen?q=Radweg", "/login?weiter=%2Fdashboard", "/tipp/live",
     "/full-page/decision?id=15001",
   ])("not %s", (url) => expect(allowed(r, url)).toBe(false));

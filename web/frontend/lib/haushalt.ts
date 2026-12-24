@@ -11,6 +11,7 @@ import {
   BEREICHE, bereichSchluessel, type BereichSchluessel,
 } from "@/lib/haushalt-bereiche";
 import type { Herkunft } from "@/lib/herkunft";
+import { zahlDe } from "./zahlformat";
 
 export type HaushaltZeile = {
   area: string;
@@ -404,8 +405,9 @@ export function haushaltUrl(
    *  * `"keine"` — nur die Kernverwaltung (`/haushalt/labor` rechnet nur mit ihr),
    *  * `"20"` — dazu die Aufwendungen je Teilhaushalt; das Flussbild der
    *    Übersicht zeichnet rechts genau diesen einen Posten,
-   *  * weglassen — alles (`/haushalt/plan-ist` und `/haushalt/bereich`
-   *    brauchen die volle Ebene).
+   *  * `"12,20"` — Erträge und Aufwendungen je Teilhaushalt
+   *    (`/haushalt/plan-ist`; `/haushalt/bereich` dazu die Ertragsarten 1–11),
+   *  * weglassen — alles.
    *
    *  Bewusst eine Aussage über die DATEN, nicht über die Ansicht: Wer morgen
    *  einen zweiten Posten zeichnet, ändert hier eine Zahl statt am Endpunkt. */
@@ -1349,8 +1351,10 @@ export function mio(euro: number | null | undefined): number | null {
 /** Deutsche Anzeige „283,1" — Zahlen kommen bereits als Mio.-Wert. */
 export function deMio(v: number | null | undefined): string {
   if (v == null) return "—";
-  return v.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return zahlDe(v, EINE_STELLE);
 }
+
+const EINE_STELLE = { minimumFractionDigits: 1, maximumFractionDigits: 1 } as const;
 
 /** Betrag mit PASSENDER Einheit — Millionen nur, wo es welche sind.
  *

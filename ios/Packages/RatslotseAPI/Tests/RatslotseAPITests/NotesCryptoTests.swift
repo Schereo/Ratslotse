@@ -30,6 +30,19 @@ struct NotesCryptoTests {
         return d
     }
 
+    /// The version travels with the key on the device. Without it, an iPhone
+    /// with an old key wrote notes under the server's new version that nobody
+    /// could open. Entries from before then hold the 32 bytes only.
+    @Test func schluesselMitVersionImSchluesselbund() throws {
+        let dk = Data(repeating: 0x11, count: 32)
+        for version in [1, 2, 70_000] {
+            let k = NoteDataKey(key: dk, version: version)
+            #expect(NoteDataKey(stored: k.stored) == k)
+        }
+        #expect(NoteDataKey(stored: dk) == NoteDataKey(key: dk, version: 0))
+        #expect(NoteDataKey(stored: Data(dk.prefix(31))) == nil)
+    }
+
     @Test func pbkdf2NachRFC7914() {
         let out = NotesCrypto.passphraseKek("passwd", salt: Data("salt".utf8), iterations: 1)
         // RFC 7914 § 11 nennt 64 Byte; die ersten 32 sind dieselben.

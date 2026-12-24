@@ -39,6 +39,18 @@ def test_gilt_als_behandelt_als_angenommen_wird_gefunden():
     assert dp.ergebnis_gegen_rohtext(store) == [1]
 
 
+def test_ergebnis_steht_im_ratsinfo_andersherum():
+    titel = "Radweg Beschluss: {}"
+    zeilen = [
+        {"id": 1, "outcome": "rejected", "item_number": "Ö 5", "title": titel.format("geändert beschlossen")},
+        {"id": 2, "outcome": "accepted", "item_number": "Ö 6", "title": titel.format("abgelehnt")},
+        {"id": 3, "outcome": "accepted", "item_number": "Ö 7", "title": titel.format("ungeändert beschlossen")},
+        {"id": 4, "outcome": "noted", "item_number": "Ö 8", "title": titel.format("ungeändert beschlossen")},
+        {"id": 5, "outcome": "rejected", "item_number": "Ö 9", "title": "Radweg"},   # noch kein Ergebnis gedruckt
+    ]
+    assert dp.ergebnis_gegen_ratsinfo(zeilen) == [1, 2]
+
+
 def test_kurzfassung_die_ein_abgelehntes_wie_beschlossen_erzaehlt():
     store = FakeStore([
         _beschluss(1, "rejected", summary="Änderung des Grundsatzbeschlusses zum Bau-Turbo."),

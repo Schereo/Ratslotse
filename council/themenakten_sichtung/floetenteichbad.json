@@ -1,0 +1,4238 @@
+{
+ "key": "floetenteichbad",
+ "anlagen": [
+  {
+   "document_id": 241450,
+   "titel": "Konzept zur Erweiterung und Angebotsoptimierung der Sauna im OLantis Huntebad Oldenburg",
+   "art": "Betriebs- und Investitionskonzept",
+   "urheber": "Bäderbetriebsgesellschaft Oldenburg mbH (BBGO) im Auftrag des BBO",
+   "stand": "2021-07-08",
+   "seiten": 78,
+   "gelesen": 78,
+   "doppelt": 0,
+   "vorlagen": [
+    "21/0782",
+    "21/0782/1"
+   ],
+   "worum": "Das Betriebs- und Investitionskonzept der BBGO plant die Neugestaltung und Erweiterung der Saunalandschaft im OLantis Huntebad unter dem Leitmotiv Stadt-Land-Fluss als Baustein der Oldenburger Bäderstrategie.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 11,
+     "thema": "Impressum, Ausgangssituation und Situationsanalyse",
+     "inhalt": "Überblick über die 3.500 m² große OLantis-Saunalandschaft seit 2005, bisherige Einzelmaßnahmen ohne Masterplan sowie Stärken-Schwächen-Profil."
+    },
+    {
+     "von": 12,
+     "bis": 27,
+     "thema": "Konkurrenzanalyse, Einzugsgebiet und Besucherpotenzial",
+     "inhalt": "Bewertung regionaler Wettbewerber (u. a. GraftTherme, SaunaHuus Ganderkesee, Bad Zwischenahn, Lilienthal) und Berechnung eines theoretischen Primärmarktpotenzials von 126.307 Besuchen im 45-Minuten-Radius."
+    },
+    {
+     "von": 28,
+     "bis": 40,
+     "thema": "Markttrends, Zielgruppen und Leitmotiv Stadt-Land-Fluss",
+     "inhalt": "Entwicklungen im deutschen Saunamarkt, Abgrenzung von Textilsauna und gesundheitsorientierten Angeboten zum neuen Sport- und Gesundheitsbad am Flötenteich sowie Herleitung des Leitmotivs Stadt-Land-Fluss."
+    },
+    {
+     "von": 41,
+     "bis": 58,
+     "thema": "Gestaltungsgrundsätze und Basismaßnahmen (OG, EG, Saunagarten)",
+     "inhalt": "Nachhaltigkeits- und Gestaltungsprinzipien sowie detaillierte Umbaumaßnahmen und Einzelkosten für Obergeschoss (989.556 €), Erdgeschoss (185.034 €) und Saunagarten inklusive Fluss-Sauna und Kamingastronomie (1.083.700 €)."
+    },
+    {
+     "von": 59,
+     "bis": 65,
+     "thema": "Erweiterungsoptionen, Kapazitäten und Investitionszusammenfassung",
+     "inhalt": "Optionen Bootsdeck (323.000 €) und Dachterrasse mit Panoramasauna (623.000 €), Kapazitätszuwachs von 800 auf bis zu 1.200 Tagesgäste sowie Gesamtkosten von 2.961.000 € (Szenario 1) und 4.104.000 € (Szenario 2)."
+    },
+    {
+     "von": 66,
+     "bis": 70,
+     "thema": "Marketing- und Zielgruppenstrategie",
+     "inhalt": "Positionierung nach Zielgruppen (Saunaflat, 10er-Karten, SportWelt-Mitglieder, Firmenfitness, Senioren, Studierende), Tarifanpassungen und geplante Kombi-Angebote mit dem neuen Sport- und Gesundheitsbad am Flötenteich."
+    },
+    {
+     "von": 71,
+     "bis": 78,
+     "thema": "Wirtschaftlichkeitsbetrachtung und Zeitplan",
+     "inhalt": "Spartenrechnung 2024–2028 für Szenario 1 und 2 mit positiven Deckungsbeiträgen II von 532.101 € bzw. 624.366 € im Jahr 2028 sowie Projektzeitplan mit Baubeginn September 2022 und Fertigstellung Oktober 2023."
+    }
+   ]
+  },
+  {
+   "document_id": 267746,
+   "titel": "BBGO Energiekonzept Sport- und Gesundheitsbad",
+   "art": "Energiekonzept",
+   "urheber": "Bäderbetriebsgesellschaft Oldenburg mbH (BBGO) in Zusammenarbeit mit HSCONCEPT GmbH & Co. KG",
+   "stand": "2022-12-30",
+   "seiten": 35,
+   "gelesen": 35,
+   "doppelt": 0,
+   "vorlagen": [
+    "23/0716"
+   ],
+   "worum": "Das Energiekonzept beschreibt, wie das neue Sport- und Gesundheitsbad am Flötenteich durch Energievermeidung, mitteltiefe Geothermie und Photovoltaik (Dach und Floating-PV) bilanziell CO2-neutral betrieben werden soll, und kalkuliert Investitionskosten, Förderung und Wirtschaftlichkeit.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 8,
+     "thema": "Ausgangssituation, Klimaziel 2035 und CO2-Bilanz der Oldenburger Bäder",
+     "inhalt": "Einordnung des Neubaus in die Bäderstrategie und das Oldenburger Klimaziel 2035; die Bestandsbäder verursachten 2019 rund 4.600 t CO2, ein konventioneller Neubau würde mindestens 1.500 t CO2 pro Jahr hinzufügen."
+    },
+    {
+     "von": 9,
+     "bis": 14,
+     "thema": "Konzept zur Energievermeidung (baulich und technisch)",
+     "inhalt": "Verzicht auf Cabriodach, Reduktion der Fensteröffnungen auf 3 m, Effizienzklasse 40, nächtliche Entleerung der Außenbecken in Zisternen (-609 MWh/a), Ozon-Brom-Desinfektion sowie Abluft- (-352,8 MWh/a) und Abwasser-Wärmerückgewinnung (-317 MWh/a)."
+    },
+    {
+     "von": 15,
+     "bis": 25,
+     "thema": "Konzept zur nachhaltigen Energiegewinnung (Geothermie und Photovoltaik)",
+     "inhalt": "Ermittlung des Jahresbedarfs (4.164 MWh Wärme, 2.508,8 MWh Strom), vollständige Wärmedeckung durch mitteltiefe Geothermie (800-m-Dublette) sowie Stromerzeugung durch Dach-PV (2.730 m²), Floating-PV auf dem Flötenteich (7.500 m²) und 2.200-kWh-Batteriespeicher."
+    },
+    {
+     "von": 26,
+     "bis": 32,
+     "thema": "Investitionskosten, Förderprogramme und Wirtschaftlichkeitsvergleich",
+     "inhalt": "Kostenaufstellung über 9.570.750 € netto (611.500 € Vermeidung, 4.276.250 € PV, 4.683.000 € Geothermie), Förderoptionen (KfW 464, KfW 272, NKI-Modellprojekt) und Vergleich der Jahresbetriebskosten gegenüber konventioneller Gasversorgung."
+    },
+    {
+     "von": 33,
+     "bis": 35,
+     "thema": "Zusammenfassung, Fazit und Anlagenverzeichnis",
+     "inhalt": "Bilanzierung der 80–85 % CO2-freien Eigenproduktion, Mehrkosten von rund 8,3 Mio. € gegenüber der 29,65-Mio.-€-Schätzung vom 11.07.2022 und Empfehlung zur politischen Beschlussfassung im 1. Quartal 2023."
+    }
+   ]
+  },
+  {
+   "document_id": 209203,
+   "titel": "Präsentation Strategie für die Entwicklung der Bäderlandschaft in Oldenburg / Prüfung möglicher Szenarien Sport- und Gesundheitsbad am Flötenteich",
+   "art": "Präsentation",
+   "urheber": "Geschäftsführung BBGO",
+   "stand": "2019-05",
+   "seiten": 26,
+   "gelesen": 26,
+   "doppelt": 0,
+   "vorlagen": [
+    "19/0832",
+    "19/0832/1"
+   ],
+   "worum": "Die Präsentation vergleicht vier bauliche und betriebliche Szenarien für den Neubau des Sport- und Gesundheitsbads am Flötenteich hinsichtlich Investitionskosten, Besucherzahlen und jährlichem Betriebsergebnis sowie den Nutzen eines Außenbeckens.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 3,
+     "thema": "Deckblatt, Agenda und Szenarienvergleich",
+     "inhalt": "Überblick über die vier geprüften Varianten (drei Sport- und Gesundheitsvarianten sowie eine reine Sportvariante) und deren Vergleich nach Investitionskosten und Jahresergebnis."
+    },
+    {
+     "von": 4,
+     "bis": 7,
+     "thema": "Szenario 1: Sport- und Gesundheitsvariante I",
+     "inhalt": "Lageplan, Kostenschätzung (21.307.436 €) und Wirtschaftlichkeitsrechnung mit separatem Freibad, neun Bahnen, allen Gesundheitsmodulen, 217.592 zahlenden Gästen und 1.358.887 € Jahresfehlbetrag."
+    },
+    {
+     "von": 8,
+     "bis": 11,
+     "thema": "Szenario 2: Sport- und Gesundheitsvariante II",
+     "inhalt": "Lageplan, Kostenschätzung (19.900.500 €) und Wirtschaftlichkeitsrechnung ohne Freibad, dafür mit Außenbecken und Cabriodach über dem Bewegungsbad, 170.368 Gästen und 928.029 € Jahresfehlbetrag."
+    },
+    {
+     "von": 12,
+     "bis": 15,
+     "thema": "Szenario 3: Sportvariante",
+     "inhalt": "Lageplan, Kostenschätzung (15.405.436 €) und Wirtschaftlichkeitsrechnung nur für Sport-/Lernbereich, separates Freibad und Camping ohne Gesundheitsbad; 108.745 Gäste und 1.634.339 € Jahresfehlbetrag."
+    },
+    {
+     "von": 16,
+     "bis": 19,
+     "thema": "Szenario 4: Sport- und Gesundheitsvariante III",
+     "inhalt": "Lageplan, Kostenschätzung (20.650.500 €) und Wirtschaftlichkeitsrechnung ohne separates Freibad, aber mit Cabriodach und beweglichen Wänden im Sportbecken sowie Außenbecken; 187.733 Gäste und 1.014.685 € Jahresfehlbetrag."
+    },
+    {
+     "von": 20,
+     "bis": 23,
+     "thema": "Cabriodach-Referenzen, Szenarienüberblick und Zuschussprognose",
+     "inhalt": "Referenzbäder mit Cabriodach (Grünstadt, Neumünster, Karlsruhe), tabellarischer Vergleich aller Bausteine und Wirtschaftlichkeitsdaten der vier Szenarien sowie Zuschussprognose ab 2026."
+    },
+    {
+     "von": 24,
+     "bis": 26,
+     "thema": "Exkurs zum Mehrwert des Außenbeckens",
+     "inhalt": "Qualitative und finanzielle Bewertung des Warmwasser-Außenbeckens: Ein Verzicht spart 1.043.000 € Investitionen, verschlechtert das Jahresergebnis durch niedrigere Tarife und weniger Gäste jedoch um 96.000 €."
+    }
+   ]
+  },
+  {
+   "document_id": 189529,
+   "titel": "Anlage 1 - Bäderstrategiekonzept Oldenburg",
+   "art": "Gutachten",
+   "urheber": "PROFUND Consult GmbH",
+   "stand": "2018-05-09",
+   "seiten": 24,
+   "gelesen": 24,
+   "doppelt": 0,
+   "vorlagen": [
+    "18/0391"
+   ],
+   "worum": "Das im Auftrag des Amtes für Controlling und Finanzen erstellte Gutachten analysiert die Oldenburger Bäderlandschaft und entwickelt fünf Handlungsszenarien für die Stadtteilbäder Eversten und Kreyenbrück, das Freibad Flötenteich und das OLantis.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 4,
+     "thema": "Deckblatt, Vorbemerkung, Bedarfsanalyse, räumliche Betrachtung und Wettbewerb",
+     "inhalt": "Auftrag seit November 2015 und Vorstellung der Studie im Oktober 2017; Oldenburg ist mit rund 2,5 Bädern je 100.000 Einwohner weder über- noch unterversorgt, doch fehlt im Oldenburger Norden ein ganzjähriges Hallenbad für 14 Schulen und rund 40.000 Einwohner; im Wettbewerb besteht eine Marktlücke für ein Vitalbad."
+    },
+    {
+     "von": 5,
+     "bis": 7,
+     "thema": "Standort- und Produktportfolioanalyse sowie Zwischenfazit",
+     "inhalt": "Bewertung der Standorte OLantis, Freibad Flötenteich, Eversten, Kreyenbrück und Bischof Stählin; das Areal des Freibads Flötenteich bietet die besten Entwicklungsvoraussetzungen im Norden, während die Besucherzahlen des Freibads rückläufig sind."
+    },
+    {
+     "von": 8,
+     "bis": 12,
+     "thema": "Fünf Handlungsszenarien und Konzeptbausteine eines Vitalbads",
+     "inhalt": "Darstellung von Szenario I (Bestandserhalt), II (Minimalvariante), III (Maximalvariante), IV (Profilierte Weiterentwicklung) und V (Profilierte Weiterentwicklung mit Freibaderhalt) sowie potenzieller Angebote eines Vitalbads am Flötenteich."
+    },
+    {
+     "von": 13,
+     "bis": 17,
+     "thema": "Besuchsprognose und Meilensteine je Szenario",
+     "inhalt": "Methodik der Nachfrageprognose sowie zeitliche Meilensteine (2019 bis 2022) und Auswirkungen auf Besucherzahlen sowie Schul- und Vereinssport in den fünf Szenarien."
+    },
+    {
+     "von": 18,
+     "bis": 23,
+     "thema": "Wirtschaftlichkeitsberechnung und Investitionskosten",
+     "inhalt": "Gegenüberstellung von Investitionsvolumina (4 bis 20,8 Mio. €) und jährlichem Zuschussbedarf (2 bis 3,8 Mio. €) für alle fünf Szenarien sowie Wirtschaftlichkeit des Vitalbads mit über 80 % Kostendeckung."
+    },
+    {
+     "von": 24,
+     "bis": 24,
+     "thema": "Abschließendes Fazit",
+     "inhalt": "Empfehlung eines Vitalbad-Neubaus am Standort Flötenteich mit klarer Abgrenzung zum OLantis; je nach Erhalt oder Schließung von Bestandsbädern liegen die Investitionen zwischen 15 und 21 Mio. € und der jährliche Zuschuss zwischen 3,2 und 3,8 Mio. €."
+    }
+   ]
+  },
+  {
+   "document_id": 300473,
+   "titel": "Lagebericht der Bäderbetriebsgesellschaft (BBGO) für 2024",
+   "art": "Lagebericht",
+   "urheber": "Bäderbetriebsgesellschaft Oldenburg",
+   "stand": "2025",
+   "seiten": 24,
+   "gelesen": 24,
+   "doppelt": 0,
+   "vorlagen": [
+    "25/0821"
+   ],
+   "worum": "Gästezahlen, Ergebnis und Risiken für 2024: 793.367 Besuche, 5,7 Mio. € Verlust, Betriebskonzepte für die Bäder in Kreyenbrück und Eversten.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 3,
+     "thema": "Betrieb und Rahmen",
+     "inhalt": "Standorte, Wirtschaftslage, Umbau der Sauna; das Freibad am Flötenteich blieb wegen des Neubaus zu."
+    },
+    {
+     "von": 4,
+     "bis": 7,
+     "thema": "Gästezahlen je Bad",
+     "inhalt": "6 Prozent mehr Besuche als 2023, vor allem durch die Sauna. In Eversten fiel der Hubboden monatelang aus."
+    },
+    {
+     "von": 8,
+     "bis": 10,
+     "thema": "Projekte und Ergebnis",
+     "inhalt": "Energiekonzept am Flötenteich, Betriebskonzepte für die Stadtteilbäder, Kleiner Bornhorster See als Ersatz für das Freibad. Verlust 5,7 Mio. €."
+    },
+    {
+     "von": 11,
+     "bis": 24,
+     "thema": "Ausblick, Chancen und Risiken",
+     "inhalt": "Plan für 2025, acht Risiken von ausbleibendem Zuschuss bis zu steigenden Baukosten am Flötenteich."
+    }
+   ]
+  },
+  {
+   "document_id": 196430,
+   "titel": "Anlage - Präsentation (Die Strategie für die Entwicklung der Bäderlandschaft in Oldenburg)",
+   "art": "Präsentation",
+   "urheber": "Geschäftsführung BBGO",
+   "stand": "2018-09-26",
+   "seiten": 18,
+   "gelesen": 18,
+   "doppelt": 0,
+   "vorlagen": [
+    "18/0889"
+   ],
+   "worum": "Die Präsentation der BBGO-Geschäftsführung für die 2. Sitzung der interfraktionellen Arbeitsgruppe stellt Ausgangslage, Vision, modulare Kostenschätzungen und Zuschussprognosen für die Oldenburger Bäderstrategie 2019–2030 vor.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 4,
+     "thema": "Ausgangssituation der Bäder und Nutzergruppen 2017/2018",
+     "inhalt": "Besucherzahlen 2017 aller BBGO-Standorte (OLantis 463.440, Freibad Flötenteich 50.666, Kreyenbrück 51.928, Eversten 42.835, Bischof Stählin 13.611) sowie Engpässe und Wartezeiten bei Schulen, Vereinen und Gesundheitssport."
+    },
+    {
+     "von": 5,
+     "bis": 7,
+     "thema": "Vision, Zielsetzung und strategische Ausrichtung",
+     "inhalt": "Zielbild einer ganzjährigen Bäderlandschaft mit dem Ziel von einer Million Besuchen sowie strategische Ausrichtung der vier Standorte OLantis, Flötenteich, Kreyenbrück und Eversten."
+    },
+    {
+     "von": 8,
+     "bis": 10,
+     "thema": "Investitionskosten Basisvariante und Zusatzbausteine Flötenteich",
+     "inhalt": "Kostenschätzung des Architekturbüros Janßen Bär für die Basisvariante des Sport- und Gesundheitsbads (16.208.000 €) und optionale Zusatzbausteine wie 8-Bahnen-Becken, Tribüne, Hubboden, Freibad und Campinggebäude."
+    },
+    {
+     "von": 11,
+     "bis": 14,
+     "thema": "Investitionskosten Bestandsbäder und Alternativentwurf Simply Swimming",
+     "inhalt": "Sanierungskosten für Kreyenbrück (4,35 Mio. €) und Eversten (4,10 Mio. €), Saunaerweiterung im OLantis (2,50 Mio. €), Investitionsverlauf 2019–2030 sowie alternative Kostenschätzung von Slangen + Koenis für ein reines Sportbad."
+    },
+    {
+     "von": 15,
+     "bis": 18,
+     "thema": "Zuschussentwicklung bis 2030 und Beschlussvorschlag",
+     "inhalt": "Prognose des jährlichen Zuschussbedarfs bis 2030 (3,12 bis 3,41 Mio. € je nach Besucherzahl am Flötenteich) sowie Entwurf der Beschlussvorlage zur Bäderstrategie 2019–2030."
+    }
+   ]
+  },
+  {
+   "document_id": 300203,
+   "titel": "2.) Wirtschaftsplan 2026 BBGO",
+   "art": "Wirtschaftsplan",
+   "urheber": "Bäderbetriebsgesellschaft Oldenburg mbH (BBGO)",
+   "stand": "2025-11-13",
+   "seiten": 11,
+   "gelesen": 11,
+   "doppelt": 0,
+   "vorlagen": [
+    "25/0819"
+   ],
+   "worum": "Der Wirtschaftsplan 2026 der BBGO umfasst Vorbericht, Ergebnis-, Liquiditäts-, Bilanz-, Sparten- und Vermögensplanung bis 2029 und weist steigende Jahresfehlbeträge bis 12,50 Mio. € aus.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 3,
+     "thema": "Deckblatt, Vorbericht, Rückblick 2025 und Ausblick 2026",
+     "inhalt": "Überblick über alle von der BBGO betriebenen Bäder (inkl. Bewegungsbecken im Klinikum Oldenburg seit November 2019), Rückblick auf 2025 (-6,0 Mio. €) sowie die Mehrbelastungen 2026 und die dreiwöchige OLantis-Schließung (31.08.–20.09.2026, ca. 500.000 € Umsatzausfall)."
+    },
+    {
+     "von": 4,
+     "bis": 6,
+     "thema": "Ergebnis-, Liquiditäts- und Bilanzplanung 2024–2029",
+     "inhalt": "Mehrjahresplanung der BBGO mit Anstieg der Umsatzerlöse auf 15,50 Mio. € (2029), der Gesamtkosten auf 26,25 Mio. € und des Jahresfehlbetrags auf 12,50 Mio. € im Jahr 2029."
+    },
+    {
+     "von": 7,
+     "bis": 11,
+     "thema": "Spartenrechnung 2026, Vermögensplanung und Erläuterungen",
+     "inhalt": "Spartenrechnung 2026 (Bad -10,37 Mio. € DB II, Sauna +58.051 €, Sport +147.800 €, Wellness +108.275 €, Gastro -141.698 €), Netto-Investitionen 2026 von 185.000 € ohne Kreditaufnahme sowie ausführliche Erläuterungen zu Personal und Sparten."
+    }
+   ]
+  },
+  {
+   "document_id": 314572,
+   "titel": "Lagebericht der Bäderbetriebsgesellschaft (BBGO) für 2025",
+   "art": "Lagebericht",
+   "urheber": "Bäderbetriebsgesellschaft Oldenburg",
+   "stand": "2026-09-09",
+   "seiten": 11,
+   "gelesen": 11,
+   "doppelt": 0,
+   "vorlagen": [
+    "26/0737"
+   ],
+   "worum": "Der Bericht nennt Gästezahlen je Bad, erklärt den Verlust von 10,4 Mio. € und beschreibt den Stand des Neubaus und der Stadtteilbäder.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 3,
+     "thema": "Betrieb und Gästezahlen",
+     "inhalt": "855.847 Besuche, 8 Prozent mehr als 2024. Mehr im OLantis, weniger in Eversten und Kreyenbrück."
+    },
+    {
+     "von": 3,
+     "bis": 4,
+     "thema": "Flötenteichbad und Stadtteilbäder",
+     "inhalt": "Auftrag an die Baufirma Ende 2023, Energiekonzept mit Bohrung nach Erdwärme. Kreyenbrück wird erst nach dem Flötenteichbad saniert, danach Eversten."
+    },
+    {
+     "von": 5,
+     "bis": 6,
+     "thema": "Plan und Ergebnis",
+     "inhalt": "Verlust 4,2 Mio. € höher als geplant. Ein Gutachten senkt den Wert des Neubaus, der Ende 2025 zu 72 Prozent fertig war."
+    },
+    {
+     "von": 6,
+     "bis": 11,
+     "thema": "Ausblick, Chancen und Risiken",
+     "inhalt": "Prüfung einzelner Bauabschnitte, Risiken beim Neubau durch Verzögerungen und Nachforderungen, dauerhafter Zuschuss der Stadt."
+    }
+   ]
+  },
+  {
+   "document_id": 316701,
+   "titel": "Wirtschaftsplan der Bäderbetriebsgesellschaft (BBGO) für 2027",
+   "art": "Wirtschaftsplan",
+   "urheber": "Bäderbetriebsgesellschaft Oldenburg",
+   "stand": "2026-10-30",
+   "seiten": 11,
+   "gelesen": 11,
+   "doppelt": 0,
+   "vorlagen": [
+    "26/0899"
+   ],
+   "worum": "Plan für 2027 mit Ausblick bis 2030: 10,5 Mio. € Umsatz und 9,6 Mio. € Verlust im Jahr 2027, 13,9 Mio. € Verlust im Jahr 2028.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 3,
+     "thema": "Rückblick und Ausblick",
+     "inhalt": "2026 weniger Umsatz als geplant, trotzdem 2,2 Mio. € weniger Verlust. 2027 steigt die Pacht um 2,3 Mio. €, das OLantis schließt im Herbst für drei Wochen."
+    },
+    {
+     "von": 4,
+     "bis": 6,
+     "thema": "Ergebnis, Geldfluss und Bilanz bis 2030",
+     "inhalt": "Umsatz und Verlust je Jahr, nach der Eröffnung mehr Einnahmen und mehr Verlust."
+    },
+    {
+     "von": 7,
+     "bis": 11,
+     "thema": "Rechnung je Bereich",
+     "inhalt": "Bad, Sauna, Wellness, Gastronomie und Sport einzeln, dazu Stellen und Erläuterungen."
+    }
+   ]
+  },
+  {
+   "document_id": 270632,
+   "titel": "BBGO-Wirtschaftsplan 2024",
+   "art": "Wirtschaftsplan",
+   "urheber": "Bäderbetriebsgesellschaft Oldenburg mbH (BBGO)",
+   "stand": "2023-11-14",
+   "seiten": 10,
+   "gelesen": 10,
+   "doppelt": 0,
+   "vorlagen": [
+    "23/0755"
+   ],
+   "worum": "Der Wirtschaftsplan 2024 der BBGO enthält Ergebnis-, Liquiditäts-, Bilanz-, Monats-, Vermögens- und Spartenrechnungsplanung bis 2027 einschließlich der Auswirkungen der steigenden Pacht- und Betriebskosten.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 4,
+     "thema": "Deckblatt, Ergebnis-, Liquiditäts- und Bilanzplanung 2022–2027",
+     "inhalt": "Mehrjahresplanung der BBGO mit starkem Umsatz- und Kostensprung ab 2026 sowie Ausweis des Pachtanteils am Raum- und Energieaufwand."
+    },
+    {
+     "von": 5,
+     "bis": 8,
+     "thema": "Monatsplanung 2024 und Vermögensplanung 2023–2027",
+     "inhalt": "Monatsweise Ergebnis-, Liquiditäts- und Bilanzplanung 2024 sowie Netto-Investitionen von 300.000 € in 2024 und je 160.000 € bis 2027 ohne Kreditaufnahme."
+    },
+    {
+     "von": 9,
+     "bis": 10,
+     "thema": "Spartenrechnungsplanung 2024 und Umlageschlüssel",
+     "inhalt": "Aufgliederung des Jahresfehlbetrags 2024 nach den Sparten Bad (-5.824.574 € DB II), Sauna (+236.013 €), Wellness, Gastronomie, Sport und Sonstige samt Verteilungsschlüsseln der Nebenkostenstellen."
+    }
+   ]
+  },
+  {
+   "document_id": 285480,
+   "titel": "Wirtschaftsplan 2025 BBGO",
+   "art": "Wirtschaftsplan",
+   "urheber": "Bäderbetriebsgesellschaft Oldenburg mbH (BBGO)",
+   "stand": "2024-10-30",
+   "seiten": 10,
+   "gelesen": 10,
+   "doppelt": 0,
+   "vorlagen": [
+    "24/0801"
+   ],
+   "worum": "Der Wirtschaftsplan 2025 der BBGO enthält Ergebnis-, Liquiditäts-, Bilanz-, Monats-, Vermögens- und Spartenrechnungsplanung für 2025 bis 2028 einschließlich der erwarteten Ausweitung des Betriebs ab 2026.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 4,
+     "thema": "Deckblatt, Ergebnis-, Liquiditäts- und Bilanzplanung 2023–2028",
+     "inhalt": "Mehrjahresplanung der BBGO mit starkem Umsatz- und Kostensprung ab 2026 sowie Jahresfehlbeträgen bis 8,26 Mio. € im Jahr 2027."
+    },
+    {
+     "von": 5,
+     "bis": 8,
+     "thema": "Monatsplanung 2025 und Vermögensplanung 2024–2028",
+     "inhalt": "Monatsweise Ergebnis-, Liquiditäts- und Bilanzplanung 2025 sowie Netto-Investitionen von 310.000 € in 2025 (darunter 150.000 € für den OLantis-Freibadspielplatz) ohne Kreditaufnahme."
+    },
+    {
+     "von": 9,
+     "bis": 10,
+     "thema": "Spartenrechnungsplanung 2025 und Umlageschlüssel",
+     "inhalt": "Aufgliederung des Jahresfehlbetrags 2025 nach Sparten (Bad -5,90 Mio. €, Sauna +526.285 €, Gastronomie -309.698 €) samt Verteilungsschlüsseln der Nebenkostenstellen."
+    }
+   ]
+  },
+  {
+   "document_id": 300253,
+   "titel": "Wirtschaftsplan BBO 2026 (Fassung 13.11.2025)",
+   "art": "Wirtschaftsplan",
+   "urheber": "Bäderbetrieb der Stadt Oldenburg (BBO)",
+   "stand": "2025-11-13",
+   "seiten": 10,
+   "gelesen": 10,
+   "doppelt": 0,
+   "vorlagen": [
+    "25/0818"
+   ],
+   "worum": "Der Entwurf des BBO-Wirtschaftsplans 2026 vom November 2025 enthält Vorbericht, Erfolgs-, Investitions-, Finanz- und Stellenplan bis 2029 sowie Sachstandsberichte zum Flötenteichbad, zum OLantis und zu den Stadtteilbädern.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 3,
+     "thema": "Deckblatt, Vorbericht, Organe, Rückblick 2025 und Ausblick 2026",
+     "inhalt": "Dokumentation der Betriebsleitungswechsel (Jens Hackbart bis 31.01.2025, Karl Hendrik van de Sandt 10.02.–14.08.2025, Berthold Schmitt seit 15.08.2025) und Verschiebung der Flötenteichbad-Eröffnung von 2026 ins Jahr 2027."
+    },
+    {
+     "von": 4,
+     "bis": 7,
+     "thema": "Erfolgs-, Investitions-, Finanz- und Stellenplan 2026–2029",
+     "inhalt": "Steigende BBO-Zinslast bis 6,56 Mio. € (2029), Investitionsplan 2020–2029 über 156,13 Mio. € (15,90 Mio. € Neuansatz 2026), Kredittilgungen bis 5,19 Mio. € (2029) und unverändert 7 Beschäftigtenstellen."
+    },
+    {
+     "von": 8,
+     "bis": 10,
+     "thema": "Erläuterungen zum Investitionsplan (OLantis, Flötenteichbad, Stadtteilbäder)",
+     "inhalt": "Auftragsstand Flötenteichbad zum 30.09.2025 (49,7 Mio. € beauftragt, 39,6 Mio. € gezahlt), Liste offener Leistungen und Nachträge sowie jeweils rund 12 Mio. € für die abgängigen Stadtteilbäder Kreyenbrück (Eröffnung 2028) und Eversten (Eröffnung 2029)."
+    }
+   ]
+  },
+  {
+   "document_id": 302503,
+   "titel": "Wirtschaftsplan BBO 2026 (aktualisierte Fassung 09.01.2026)",
+   "art": "Wirtschaftsplan",
+   "urheber": "Bäderbetrieb der Stadt Oldenburg (BBO)",
+   "stand": "2026-01-09",
+   "seiten": 10,
+   "gelesen": 10,
+   "doppelt": 8,
+   "vorlagen": [
+    "25/0818/1"
+   ],
+   "worum": "Die aktualisierte Fassung des BBO-Wirtschaftsplans 2026 vom 09.01.2026 (zu Vorlage 25/0818/1) korrigiert den Vermögensplan 2026 bei Vorträgen, Kreditbedarf (10,70 Mio. € statt 15,85 Mio. €) und objektbezogener Deckungsfähigkeit.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 4,
+     "thema": "Deckblatt, Vorbericht, Ausblick 2026 und Erfolgsplan 2024–2029",
+     "inhalt": "Unveränderter Vorbericht und Erfolgsplan gegenüber der Fassung vom 13.11.2025 mit Ziel Inbetriebnahme Flötenteichbad 2027, Pachtanstieg auf 10,18 Mio. € und Zinsaufwand bis 6,56 Mio. € (2029)."
+    },
+    {
+     "von": 5,
+     "bis": 7,
+     "thema": "Aktualisierter Vermögensplan 2026–2029, Finanzplan und Stellenplan",
+     "inhalt": "Korrigierte Vorträge aus 2025 (60,46 Mio. €), gesenkter Neuansatz 2026 auf 10,75 Mio. € (10,70 Mio. € Kredite), Gesamtinvestitionen 2020–2029 von 156,52 Mio. € sowie Beschränkung der gegenseitigen Deckungsfähigkeit auf Positionen je Objekt."
+    },
+    {
+     "von": 8,
+     "bis": 10,
+     "thema": "Erläuterungen zu Investitions-, Finanz- und Stellenplan",
+     "inhalt": "Erläuterungen zu Kapitalmarktfinanzierung, OLantis-Sanierung und Sauna-Fertigstellung (Tauchbecken, Whirlpool), offenen FTB-Leistungen, Verwaltungsanbau (1,6 Mio. €) sowie Stadtteilbädern Eversten und Kreyenbrück."
+    }
+   ]
+  },
+  {
+   "document_id": 316859,
+   "titel": "Wirtschaftsplan des Bäderbetriebs (BBO) für 2027",
+   "art": "Wirtschaftsplan",
+   "urheber": "Bäderbetrieb der Stadt Oldenburg",
+   "stand": "2026-10-30",
+   "seiten": 10,
+   "gelesen": 10,
+   "doppelt": 0,
+   "vorlagen": [
+    "26/0898"
+   ],
+   "worum": "Plan für 2027 mit Ausblick bis 2030: Das Flötenteichbad soll Ende 2027 oder Anfang 2028 öffnen, das Geld für das Bad reicht aus, neue Kredite kommen kaum dazu.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 3,
+     "thema": "Rückblick und Ausblick",
+     "inhalt": "Neue Leitung ab April 2026, Projektleitung von außen, mögliche Zusammenlegung der Betriebe, Eröffnung verschoben."
+    },
+    {
+     "von": 4,
+     "bis": 4,
+     "thema": "Erträge und Kosten bis 2030",
+     "inhalt": "Kosten des Betriebs, Verlust der Tochter und Zinsen je Jahr; 2028 rund 4 Mio. € Zinsen."
+    },
+    {
+     "von": 5,
+     "bis": 5,
+     "thema": "Investitionen bis 2030",
+     "inhalt": "Flötenteichbad 101,1 Mio. €, Stadtteilbäder je rund 12 Mio. €, OLantis 31,9 Mio. €."
+    },
+    {
+     "von": 6,
+     "bis": 7,
+     "thema": "Finanzplan und Stellen",
+     "inhalt": "Kredite, Tilgung und fünf Stellen."
+    },
+    {
+     "von": 8,
+     "bis": 10,
+     "thema": "Erläuterungen",
+     "inhalt": "Energiekonzept und Dach im OLantis, letzte Arbeiten am Flötenteichbad, neue Schätzung für Eversten und Kreyenbrück."
+    }
+   ]
+  },
+  {
+   "document_id": 209209,
+   "titel": "Anlage - Wirtschaftsplan 2020 (BBGO)",
+   "art": "Wirtschaftsplan",
+   "urheber": "Bäderbetriebsgesellschaft Oldenburg mbH (BBGO)",
+   "stand": "2019-10-16",
+   "seiten": 8,
+   "gelesen": 8,
+   "doppelt": 0,
+   "vorlagen": [
+    "19/0838"
+   ],
+   "worum": "Der Wirtschaftsplan 2020 der Bäderbetriebsgesellschaft Oldenburg mbH umfasst Ergebnis-, Liquiditäts-, Bilanz-, Monats- und Vermögensplanung für 2020 sowie die Mittelfristplanung bis 2023.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 4,
+     "thema": "Deckblatt, Ergebnis-, Liquiditäts- und Bilanzplanung 2018–2023",
+     "inhalt": "Mehrjahresplanung der BBGO mit Umsätzen, Kosten, Jahresfehlbeträgen, Verlustausgleichszahlungen der Stadt und Bilanzentwicklung bis 2023."
+    },
+    {
+     "von": 5,
+     "bis": 8,
+     "thema": "Monatsplanung 2020 und Vermögensplanung 2019–2023",
+     "inhalt": "Monatliche Ergebnis-, Liquiditäts- und Bilanzplanung für 2020 sowie Netto-Investitionen der BBGO von 190.000 € in 2020 und je 150.000 € in 2021–2023 ohne Kreditaufnahme."
+    }
+   ]
+  },
+  {
+   "document_id": 223833,
+   "titel": "Geänderter Wirtschaftsplan 2020 (BBGO)",
+   "art": "Wirtschaftsplan",
+   "urheber": "Bäderbetriebsgesellschaft Oldenburg mbH (BBGO)",
+   "stand": "2020-09-21",
+   "seiten": 8,
+   "gelesen": 8,
+   "doppelt": 0,
+   "vorlagen": [
+    "20/0575"
+   ],
+   "worum": "Der geänderte Wirtschaftsplan 2020 der BBGO passt Ergebnis-, Liquiditäts- und Bilanzplanung für 2020 an die Umsatzeinbrüche der Corona-Pandemie an.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 4,
+     "thema": "Deckblatt, Ergebnis-, Liquiditäts- und Bilanzplanung 2019–2023",
+     "inhalt": "Gegenüberstellung von Ist 2019, ursprünglichem und geändertem Plan 2020 sowie Mittelfristplanung bis 2023 samt Verlustausgleich und Bilanzentwicklung."
+    },
+    {
+     "von": 5,
+     "bis": 8,
+     "thema": "Monatliche Entwicklung 2020 und Vermögensplanung 2019–2023",
+     "inhalt": "Monatsweise Ergebnis-, Liquiditäts- und Bilanzentwicklung 2020 mit starkem Einbruch ab März 2020 sowie unveränderter Vermögensplanung von 190.000 € Netto-Investitionen im OLantis."
+    }
+   ]
+  },
+  {
+   "document_id": 225393,
+   "titel": "Wirtschaftsplan 2021 (BBGO)",
+   "art": "Wirtschaftsplan",
+   "urheber": "Bäderbetriebsgesellschaft Oldenburg mbH (BBGO)",
+   "stand": "2020-10-26",
+   "seiten": 8,
+   "gelesen": 8,
+   "doppelt": 0,
+   "vorlagen": [
+    "20/0680"
+   ],
+   "worum": "Der Wirtschaftsplan 2021 der BBGO plant die Ergebnis-, Liquiditäts-, Bilanz- und Investitionsentwicklung der Oldenburger Bäderbetriebsgesellschaft für 2021 und die Folgejahre bis 2024.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 4,
+     "thema": "Deckblatt, Ergebnis-, Liquiditäts- und Bilanzplanung 2019–2024",
+     "inhalt": "Mehrjahresplanung der BBGO mit stark erhöhtem Verlustbedarf 2021, schrittweiser Umsatzerholung bis 2024 und städtischen Verlustausgleichszahlungen."
+    },
+    {
+     "von": 5,
+     "bis": 8,
+     "thema": "Monatsplanung 2021 und Vermögensplanung 2020–2024",
+     "inhalt": "Monatliche Ergebnis-, Liquiditäts- und Bilanzplanung für 2021 sowie Netto-Investitionen der BBGO von 230.000 € in 2021 und je 150.000 € in 2022–2024 ausschließlich im OLantis."
+    }
+   ]
+  },
+  {
+   "document_id": 241343,
+   "titel": "Wirtschaftsplan BBGO 2022",
+   "art": "Wirtschaftsplan",
+   "urheber": "Bäderbetriebsgesellschaft Oldenburg mbH (BBGO)",
+   "stand": "2021-11-08",
+   "seiten": 8,
+   "gelesen": 8,
+   "doppelt": 0,
+   "vorlagen": [
+    "21/0780"
+   ],
+   "worum": "Der Wirtschaftsplan 2022 der BBGO enthält die Ergebnis-, Liquiditäts-, Bilanz-, Monats- und Vermögensplanung für 2022 bis 2025 einschließlich des erwarteten Betriebsbeginns neuer Angebote ab 2024.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 4,
+     "thema": "Deckblatt, Ergebnis-, Liquiditäts- und Bilanzplanung 2020–2025",
+     "inhalt": "Mehrjahresplanung der BBGO mit Umsatzerlösen, Kosten, Jahresfehlbeträgen, Verlustausgleich und Bilanzentwicklung bis 2025."
+    },
+    {
+     "von": 5,
+     "bis": 8,
+     "thema": "Monatsplanung 2022 und Vermögensplanung 2021–2025",
+     "inhalt": "Monatsweise Ergebnis-, Liquiditäts- und Bilanzplanung 2022 sowie Netto-Investitionen von 230.000 € in 2022 und je 150.000 € bis 2025 im OLantis."
+    }
+   ]
+  },
+  {
+   "document_id": 255523,
+   "titel": "Geänderter Wirtschaftsplan 2022 BBGO",
+   "art": "Wirtschaftsplan",
+   "urheber": "Bäderbetriebsgesellschaft Oldenburg mbH (BBGO)",
+   "stand": "2022-11-10",
+   "seiten": 8,
+   "gelesen": 8,
+   "doppelt": 0,
+   "vorlagen": [
+    "22/0896"
+   ],
+   "worum": "Der geänderte Wirtschaftsplan 2022 der BBGO passt Ergebnis-, Liquiditäts-, Bilanz- und Vermögensplanung an die Erholung der Umsatzerlöse sowie die stark gestiegenen Energie- und Raumkosten des Jahres 2022 an.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 4,
+     "thema": "Deckblatt, Ergebnis-, Liquiditäts- und Bilanzplanung 2021–2025",
+     "inhalt": "Vergleich von Ist 2021, ursprünglichem und geändertem Plan 2022 sowie Folgejahren bis 2025 mit deutlich höheren Umsätzen und massiv gestiegenen Energiekosten."
+    },
+    {
+     "von": 5,
+     "bis": 8,
+     "thema": "Monatsentwicklung 2022 und Vermögensplanung 2021–2025",
+     "inhalt": "Monatsweise Ergebnis-, Liquiditäts- und Bilanzentwicklung 2022 sowie reduzierte Netto-Investitionen der BBGO von 200.000 € in 2022 (statt 230.000 €)."
+    }
+   ]
+  },
+  {
+   "document_id": 255530,
+   "titel": "Wirtschaftsplan 2023 BBGO",
+   "art": "Wirtschaftsplan",
+   "urheber": "Bäderbetriebsgesellschaft Oldenburg mbH (BBGO)",
+   "stand": "2022-11-16",
+   "seiten": 8,
+   "gelesen": 8,
+   "doppelt": 0,
+   "vorlagen": [
+    "22/0894"
+   ],
+   "worum": "Der Wirtschaftsplan 2023 der BBGO umfasst Ergebnis-, Liquiditäts-, Bilanz-, Monats- und Vermögensplanung bis 2026 unter Berücksichtigung der Energiekrise und der geplanten Betriebsausweitung ab 2024/2025.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 4,
+     "thema": "Deckblatt, Ergebnis-, Liquiditäts- und Bilanzplanung 2021–2026",
+     "inhalt": "Mehrjahresplanung der BBGO mit weiter steigenden Jahresfehlbeträgen von 5,30 Mio. € (2023) bis 5,92 Mio. € (2024) sowie dem deutlichen Umsatz- und Kostensprung ab 2024/2025."
+    },
+    {
+     "von": 5,
+     "bis": 8,
+     "thema": "Monatsplanung 2023 und Vermögensplanung 2022–2026",
+     "inhalt": "Monatsweise Ergebnis-, Liquiditäts- und Bilanzplanung 2023 sowie Netto-Investitionen der BBGO von 307.000 € in 2023 (darunter 157.000 € für den Kleinen Bornhorster See) und je 150.000 € bis 2026."
+    }
+   ]
+  },
+  {
+   "document_id": 293974,
+   "titel": "Anlage 3 - Angepasster Wirtschaftsplan 2025 des BBO",
+   "art": "Wirtschaftsplan",
+   "urheber": "Bäderbetrieb der Stadt Oldenburg (BBO)",
+   "stand": "2025-05-26",
+   "seiten": 8,
+   "gelesen": 8,
+   "doppelt": 0,
+   "vorlagen": [
+    "25/0339"
+   ],
+   "worum": "Der angepasste Wirtschaftsplan 2025 des BBO bildet die Neuberechnung des Flötenteichbads auf 101,08 Mio. € sowie den OLantis-Instandhaltungsstau im Erfolgs-, Investitions-, Finanz- und Stellenplan bis 2028 ab.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 3,
+     "thema": "Deckblatt, Vorbericht, Organe und Wirtschaftsbericht",
+     "inhalt": "Überblick über den Eigenbetrieb, Führungswechsel von Jens Hackbart (bis 31.01.2025) auf Karl Hendrik van de Sandt (ab 10.02.2025), Zusammensetzung des Betriebsausschusses und genehmigungspflichtige Kreditaufnahme 2025 von 58.557.404 €."
+    },
+    {
+     "von": 4,
+     "bis": 5,
+     "thema": "Angepasster Erfolgsplan und Investitionsplan 2020–2028",
+     "inhalt": "Anstieg der BBO-Gesamtinvestitionen 2020–2028 auf 147,84 Mio. € (Flötenteichbad 81,18 Mio. € plus 1 Mio. € Ausstattung, 2,18 Mio. € Parkplatz, 4,24 Mio. € Campingplatz, 12,48 Mio. € Energiekonzept; OLantis Sauna 8,24 Mio. €; Kreyenbrück 13,53 Mio. €; Eversten 3,23 Mio. €) sowie Sprung der BBGO-Defizite auf über 10 Mio. € ab 2027."
+    },
+    {
+     "von": 6,
+     "bis": 8,
+     "thema": "Finanzplan, Verpflichtungsermächtigungen und Stellenübersicht",
+     "inhalt": "Steigender Schuldendienst (Tilgung 6,03 Mio. € in 2027 und 6,18 Mio. € in 2028; Zinsen 3,74 Mio. € in 2027) sowie Erweiterung des Stellenplans um eine stellvertretende Betriebsleitung (EG 14) auf 7 Stellen."
+    }
+   ]
+  },
+  {
+   "document_id": 300494,
+   "titel": "Lagebericht des Bäderbetriebs (BBO) für 2024",
+   "art": "Lagebericht",
+   "urheber": "Bäderbetrieb der Stadt Oldenburg",
+   "stand": "2025-11-11",
+   "seiten": 8,
+   "gelesen": 8,
+   "doppelt": 0,
+   "vorlagen": [
+    "25/0820"
+   ],
+   "worum": "Der Bericht beschreibt die Geschichte des Neubaus seit 2016 und kündigt für 2025 einen angepassten Plan mit mehr Geld für den Flötenteich an.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 3,
+     "thema": "Betrieb und Verlauf 2024",
+     "inhalt": "Aufbau der beiden Betriebe, Schwerpunkte Neubau, Sauna und Arbeiten im OLantis."
+    },
+    {
+     "von": 4,
+     "bis": 6,
+     "thema": "Ausblick und Risiken",
+     "inhalt": "Mehr Geld für Nachforderungen am Neubau, höhere Zinsen, ältere Technik in den Stadtteilbädern."
+    },
+    {
+     "von": 6,
+     "bis": 8,
+     "thema": "Bäderstrategie und Neubau",
+     "inhalt": "Gutachten 2017, Beschlüsse 2019, Bauantrag 2022, Baubeginn Februar 2024, Rohbau November 2024, Eröffnung damals für Sommer 2026 geplant."
+    }
+   ]
+  },
+  {
+   "document_id": 241452,
+   "titel": "Wertung des Saunakonzeptes durch das Investitionscontrolling vom 23.08.2021",
+   "art": "Stellungnahme",
+   "urheber": "Investitionscontrolling (Stadt Oldenburg)",
+   "stand": "2021-08-23",
+   "seiten": 6,
+   "gelesen": 6,
+   "doppelt": 0,
+   "vorlagen": [
+    "21/0782",
+    "21/0782/1"
+   ],
+   "worum": "Das Investitionscontrolling prüft gemeinsam mit dem Beteiligungscontrolling die Wirtschaftlichkeitsberechnungen der BBGO für das OLantis-Saunastrategiekonzept und empfiehlt eine zweistufige Umsetzung.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 3,
+     "thema": "Auftrag, Szenarienvergleich und Wirtschaftlichkeitszahlen",
+     "inhalt": "Einordnung der Ratsdeckelung auf 2,7 Mio. €, Ergänzung der Vergleichsszenarien 0 und -1 sowie Gegenüberstellung von Fallzahlen, Erlösen und Deckungsbeiträgen I und II bis 2028."
+    },
+    {
+     "von": 4,
+     "bis": 6,
+     "thema": "Cross-Selling, Marktbewertung und Empfehlung",
+     "inhalt": "Bewertung von Cross-Selling-Effekten, Konkurrenzsituation und Pandemiefolgen; Warnung vor nicht einhaltbaren Kostenschätzungen wegen Baukostensteigerungen und Klimaneutralität 2035 sowie Empfehlung für eine Aufteilung in zwei Bauabschnitte."
+    }
+   ]
+  },
+  {
+   "document_id": 248674,
+   "titel": "Anlage 1 Präsentationsfolien Geising + Böker (Vorentwurf Sport- und Gesundheitsbad am Flötenteich)",
+   "art": "Präsentation",
+   "urheber": "Geising + Böker",
+   "stand": "2022",
+   "seiten": 6,
+   "gelesen": 6,
+   "doppelt": 0,
+   "vorlagen": [
+    "22/0365",
+    "22/0488",
+    "22/0488/1"
+   ],
+   "worum": "Die Präsentationsfolien des Architekturbüros Geising + Böker zeigen Ansichten, Lageplan sowie die Grundrisse von Erd- und Obergeschoss des Vorentwurfs für das Sport- und Gesundheitsbad am Flötenteich.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 4,
+     "thema": "Ansichten und Lageplan",
+     "inhalt": "Visualisierungen von Vorplatz, Seeseite (Variante 2) und Freibad (Variante 2) sowie der Gesamtlageplan des Bades am Flötenteich."
+    },
+    {
+     "von": 5,
+     "bis": 5,
+     "thema": "Grundriss Erdgeschoss mit Becken- und Raumflächen",
+     "inhalt": "Detaillierte Flächenangaben für Sport-, Lehr-, Kurs-, Eltern-Kind-, Sommer-, Ganzjahres-Außen- und Bewegungsbecken, Gesundheitsbad, Textilsauna, Dampfbad, Gastronomie, Umkleiden und Campingservice."
+    },
+    {
+     "von": 6,
+     "bis": 6,
+     "thema": "Grundriss Obergeschoss Physiotherapie, Verwaltung und Technik",
+     "inhalt": "Raumaufteilung im Obergeschoss mit sechs Behandlungsräumen für Physiotherapie, Multifunktionsraum, Schulungsraum, Verwaltungsbüros, Personalbereich und Lüftungstechnik."
+    }
+   ]
+  },
+  {
+   "document_id": 270631,
+   "titel": "BBO-Wirtschaftsplan 2024",
+   "art": "Wirtschaftsplan",
+   "urheber": "Bäderbetrieb der Stadt Oldenburg (BBO)",
+   "stand": "2023-11-14",
+   "seiten": 6,
+   "gelesen": 6,
+   "doppelt": 0,
+   "vorlagen": [
+    "23/0756"
+   ],
+   "worum": "Der Wirtschaftsplan 2024 des BBO umfasst Erfolgs-, Investitions-, Finanz-, Verpflichtungsermächtigungs- und Stellenplan bis 2027 und weist erstmals die deutlich gestiegenen Baukosten für Flötenteichbad und Stadtteilbäder aus.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 2,
+     "thema": "Deckblatt und Erfolgsplan BBO 2022–2027",
+     "inhalt": "Steigende Weiterberechnung der Pacht an die BBGO (von 2,03 Mio. € in 2024 auf 5,98 Mio. € in 2027) infolge höherer Abschreibungen und Zinsen bei ausgeglichenem BBO-Jahresergebnis."
+    },
+    {
+     "von": 3,
+     "bis": 6,
+     "thema": "Investitions-, Finanz-, Verpflichtungsermächtigungs- und Stellenplan",
+     "inhalt": "Investitionsplanung 2020–2027 über 84,96 Mio. € (davon 46,80 Mio. € für das Flötenteichbad, 1,35 Mio. € für den Parkplatz, 11,21 Mio. € für Kreyenbrück und 7,05 Mio. € für Eversten), Kreditfinanzierung und 6 Beschäftigtenstellen."
+    }
+   ]
+  },
+  {
+   "document_id": 241353,
+   "titel": "Wirtschaftsplan BBO 2022",
+   "art": "Wirtschaftsplan",
+   "urheber": "Bäderbetrieb der Stadt Oldenburg (BBO)",
+   "stand": "2021-11-08",
+   "seiten": 5,
+   "gelesen": 5,
+   "doppelt": 0,
+   "vorlagen": [
+    "21/0781"
+   ],
+   "worum": "Der Wirtschaftsplan 2022 des Eigenbetriebs BBO enthält Erfolgs-, Investitions-, Finanz- und Stellenplan bis 2025 einschließlich der Investitionsansätze für das Sport- und Gesundheitsbad am Flötenteich sowie die Stadtteilbäder.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 2,
+     "thema": "Deckblatt und Erfolgsplan BBO 2020–2025",
+     "inhalt": "Weiterberechnung von Pacht und Personal an die BBGO, Sachanlagen- und Finanzanlagenabschreibungen sowie ausgeglichenes Jahresergebnis von 0 €."
+    },
+    {
+     "von": 3,
+     "bis": 5,
+     "thema": "Investitionsplan, Finanzplan und Stellenübersicht 2022",
+     "inhalt": "Investitionsplanung 2020–2025 über insgesamt 38.304.399 € (darunter Flötenteichbad, OLantis-Sauna, Eversten und Kreyenbrück), Kreditfinanzierung, Schuldendienst und 6 Beschäftigtenstellen."
+    }
+   ]
+  },
+  {
+   "document_id": 255688,
+   "titel": "Liste der zu entfernenden Bäume (Sport- und Gesundheitsbad am Flötenteich)",
+   "art": "Baumkataster",
+   "urheber": "Braukmann GmbH Co. KG (Jan Dreß, FLL-zertifizierter Baumkontrolleur)",
+   "stand": "2022-10-14",
+   "seiten": 5,
+   "gelesen": 5,
+   "doppelt": 0,
+   "vorlagen": [
+    "22/0935"
+   ],
+   "worum": "Die Baumliste erfasst die im Zuge der Neubauplanung am Flötenteich (Mühlenhofsweg 80) begutachteten Bäume und Gehölze hinsichtlich Baumart, Stammdurchmesser, Vitalität, Habitatstrukturen, Verkehrssicherheit und Betroffenheit durch das Bauprojekt.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 2,
+     "thema": "Kopfdaten und Bäume Nr. 1018 bis 1140",
+     "inhalt": "Auftrags- und Methodikhinweise sowie Bewertung von 17 Bäumen (darunter drei als besonders erhaltenswürdig eingestufte Stiel-Eichen mit 62 bis 83 cm Stammdurchmesser sowie durch den Neubau voraussichtlich nicht erhaltbare Hainbuchen, Rot-Buchen und Spitz-Ahorne)."
+    },
+    {
+     "von": 3,
+     "bis": 5,
+     "thema": "Bäume Nr. 1141 bis 1407 (u. a. Graben, Buswendeplatz, Zufahrt)",
+     "inhalt": "Weitere 35 Einträge (darunter vier noch aufzunehmende Bäume Nr. 1149–1152, zwei Bäume mit Vogelnestern, Stiel-Eichen am Graben, acht Sumpf-Eichen am Buswendeplatz sowie eine Hainbuchenhecke an der neuen Geländezufahrt)."
+    }
+   ]
+  },
+  {
+   "document_id": 284420,
+   "titel": "Angepasster Wirtschaftsplan 2024 BBO",
+   "art": "Wirtschaftsplan",
+   "urheber": "Bäderbetrieb der Stadt Oldenburg (BBO)",
+   "stand": "2024-10-29",
+   "seiten": 5,
+   "gelesen": 5,
+   "doppelt": 1,
+   "vorlagen": [
+    "24/0640"
+   ],
+   "worum": "Der angepasste Wirtschaftsplan 2024 des BBO aktualisiert Erfolgs-, Investitions- und Finanzplan bis 2027 und bildet die deutlichen Kostensteigerungen beim Flötenteichbad und der OLantis-Sauna ab.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 2,
+     "thema": "Deckblatt und angepasster Erfolgsplan 2023–2027",
+     "inhalt": "Aktualisierte Pacht-, Abschreibungs- und Zinsplanung bis 2027 mit Anstieg des BBGO-Jahresfehlbetrags auf 7,94 Mio. € (2026) und 8,26 Mio. € (2027)."
+    },
+    {
+     "von": 3,
+     "bis": 5,
+     "thema": "Angepasster Investitions-, Finanz- und Stellenplan",
+     "inhalt": "Anhebung des Gesamtinvestitionsvolumens 2020–2027 auf 95,79 Mio. €, darunter 57,62 Mio. € für das Flötenteichbad, 1,49 Mio. € für den Parkplatz, 378.000 € Grundstücksübertragung und 6,77 Mio. € für die OLantis-Sauna."
+    }
+   ]
+  },
+  {
+   "document_id": 285479,
+   "titel": "Wirtschaftsplan 2025 BBO",
+   "art": "Wirtschaftsplan",
+   "urheber": "Bäderbetrieb der Stadt Oldenburg (BBO)",
+   "stand": "2024-10-30",
+   "seiten": 5,
+   "gelesen": 5,
+   "doppelt": 0,
+   "vorlagen": [
+    "24/0800"
+   ],
+   "worum": "Der Wirtschaftsplan 2025 des BBO schreibt Erfolgs-, Investitions-, Finanz- und Stellenplan bis 2028 fort und weist Gesamtinvestitionen von 98,05 Mio. € für 2020 bis 2028 aus.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 2,
+     "thema": "Deckblatt und Erfolgsplan BBO 2023–2028",
+     "inhalt": "Weiterberechnung des Pachtaufwands an die BBGO (Anstieg auf 5,80 Mio. € in 2028) und Entwicklung des BBGO-Jahresfehlbetrags auf 7,94 Mio. € (2026), 8,26 Mio. € (2027) und 8,08 Mio. € (2028)."
+    },
+    {
+     "von": 3,
+     "bis": 5,
+     "thema": "Investitions-, Finanz- und Stellenplan 2025–2028",
+     "inhalt": "Investitionsplanung über 98,05 Mio. € (darunter 57,62 Mio. € Flötenteichbad, 12,60 Mio. € Kreyenbrück, 2,98 Mio. € Eversten), Kreditaufnahmen von 95,90 Mio. € sowie Tilgungssprung auf über 4,4 Mio. € ab 2027."
+    }
+   ]
+  },
+  {
+   "document_id": 300202,
+   "titel": "1.) Bericht der Interimsgeschäftsführung (zur Wirtschaftsplanung 2026 BBGO)",
+   "art": "Bericht",
+   "urheber": "Berthold Schmitt, Interimsgeschäftsführer BBGO",
+   "stand": "2025-11",
+   "seiten": 4,
+   "gelesen": 4,
+   "doppelt": 0,
+   "vorlagen": [
+    "25/0819"
+   ],
+   "worum": "Der Bericht der Interimsgeschäftsführung begründet den Anstieg des geplanten BBGO-Jahresfehlbetrags 2026 auf 10,13 Mio. €, erläutert Pacht-, Personal- und Spartenentwicklungen und nennt das zweite Halbjahr 2027 als Inbetriebnahmezeitraum für das Flötenteichbad.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 2,
+     "thema": "Begründung des Defizitanstiegs 2026 und Personalplanung",
+     "inhalt": "Vergleich der Hochrechnung 2025 (-6,01 Mio. €) mit Plan 2026 (-10,13 Mio. €): Treiber sind rund 3,4 Mio. € höhere Pacht an den BBO (bis 10,2 Mio. € bis 2029), Interimsgeschäftsführung, Rechtsberatung sowie 1,2 Mio. € höhere Personalkosten inklusive erstem Betriebspersonal für das Flötenteichbad ab Q4 2026."
+    },
+    {
+     "von": 3,
+     "bis": 4,
+     "thema": "Erläuterungen zur Spartenrechnung 2026 und finanzielle Auswirkungen",
+     "inhalt": "Erstmals rund 4 Mio. € Aufwand für das Flötenteichbad in der Sparte Bad (Inbetriebnahme 2. Halbjahr 2027), Auswirkungen der OLantis-Schließung vom 31.08. bis 20.09.2026 und Ausgleich des Fehlbetrags von 10.128.335 € durch die Stadt Oldenburg."
+    }
+   ]
+  },
+  {
+   "document_id": 314577,
+   "titel": "Lagebericht des Bäderbetriebs (BBO) für 2025",
+   "art": "Lagebericht",
+   "urheber": "Bäderbetrieb der Stadt Oldenburg",
+   "stand": "2026",
+   "seiten": 4,
+   "gelesen": 4,
+   "doppelt": 0,
+   "vorlagen": [
+    "26/0736"
+   ],
+   "worum": "Der Bericht erklärt, warum die Kosten des Bäderbetriebs 2025 fast auf das Dreifache stiegen: Korrekturen aus der Prüfung des Abschlusses, der gesenkte Wert des Flötenteichbads und höhere Zinsen.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Aufgabe des Betriebs",
+     "inhalt": "Standorte, Verpachtung an die Bäderbetriebsgesellschaft und Wechsel in der Leitung seit 2017."
+    },
+    {
+     "von": 2,
+     "bis": 3,
+     "thema": "Verlauf des Jahres",
+     "inhalt": "Kosten 6,2 statt 2,1 Mio. €, davon 3,5 Mio. € einmalige Korrekturen: Nutzungsdauer der Technik, Wert des Flötenteichbads, Sauna, Rückstellung für drohende Verluste."
+    },
+    {
+     "von": 3,
+     "bis": 4,
+     "thema": "Ausblick",
+     "inhalt": "Der Neubau bleibt 2026 der Schwerpunkt. Nach der Eröffnung beginnt die Abschreibung, der Verlust für die Stadt wächst. Beide Betriebe sollen zusammengeführt werden."
+    }
+   ]
+  },
+  {
+   "document_id": 189530,
+   "titel": "Anlage 2 - Ermittlung der Grundbedarfe (Wasserflächen)",
+   "art": "Bedarfsermittlung",
+   "urheber": "Stadt Oldenburg",
+   "stand": "2018",
+   "seiten": 3,
+   "gelesen": 3,
+   "doppelt": 0,
+   "vorlagen": [
+    "18/0391"
+   ],
+   "worum": "Die Anlage ermittelt den Wasserflächenbedarf für Kindertagesstätten, städtische Schulen, Schwimmvereine, Institutionen und die Öffentlichkeit in Oldenburg als Grundlage für die Dimensionierung des Bades am Flötenteich.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Kindertagesstätten und Berechnungsgrundlagen für Schulen",
+     "inhalt": "Nur 13 von 68 befragten Kitas bieten Schwimmunterricht an und nutzen Lehrschwimmbecken; für Schulen werden die Curricula-Vorgaben nach Möllering und die Schulstatistik 2017/2018 zugrunde gelegt."
+    },
+    {
+     "von": 2,
+     "bis": 2,
+     "thema": "Bahnstundenbedarf von Schulen und Vereinen",
+     "inhalt": "Gegenüberstellung von 245 Bahnstunden Grundbedarf und 245 verfügbaren Bahnstunden für Schulen sowie 430,75 belegten Bahnstunden und 213,75 gewünschten zusätzlichen Bahnstunden der Vereine."
+    },
+    {
+     "von": 3,
+     "bis": 3,
+     "thema": "Institutionen und öffentliches Schwimmen",
+     "inhalt": "Kein wesentlicher Mehrbedarf bei Polizei, Feuerwehr und nichtstädtischen Schulen; das öffentliche Schwimmen belegt rund 46 % der Wasserflächen und leistet den höchsten Kostenbeitrag bei zuletzt 2,4 Mio. € städtischem Defizitausgleich."
+    }
+   ]
+  },
+  {
+   "document_id": 293972,
+   "titel": "Anlage 1 - Bericht der Betriebsleitung zur Anpassung des Wirtschaftsplanes 2025",
+   "art": "Bericht",
+   "urheber": "Karl van de Sandt, Betriebsleiter BBO",
+   "stand": "2025-05",
+   "seiten": 3,
+   "gelesen": 3,
+   "doppelt": 0,
+   "vorlagen": [
+    "25/0339"
+   ],
+   "worum": "Der Bericht der neuen Interimsbetriebsleitung legt nach dem Ausscheiden des früheren Betriebsleiters Ende Januar 2025 die Gründe für den Kostensprung beim Sport- und Gesundheitsbad am Flötenteich auf rund 101 Mio. € sowie den dringenden Sanierungsstau im OLantis dar.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Veranlassung und Neukalkulation des Flötenteichbads",
+     "inhalt": "Aufhebung des Anstellungsverhältnisses Ende Januar 2025, kaufmännische und bautechnische Prüfung des Projekts SGF, unvollständiges Leistungsverzeichnis, über 30 Nachträge (rund 10 Mio. € plus 8–12 Mio. € erwartet), zuvor fehlende Komponenten (Campingplatz, Stellplätze, Erstausstattung) und Anstieg auf rund 101 Mio. €."
+    },
+    {
+     "von": 2,
+     "bis": 3,
+     "thema": "Instandhaltungsstau im OLantis Huntebad und Personalaufwand BBO",
+     "inhalt": "Auflistung dringender Instandhaltungen im OLantis (3.490.000 € in 2025 und 810.000 € in 2026, darunter Beckenkopf, Gebäudeleittechnik, Eltern-Kind-Becken, BHKW und Kelo-Sauna nach Brand) sowie 163.850 € Personalmehraufwand durch städtische Unterstützung im BBO."
+    }
+   ]
+  },
+  {
+   "document_id": 316860,
+   "titel": "Bericht der Geschäftsführung zum Wirtschaftsplan 2027",
+   "art": "Bericht",
+   "urheber": "Bäderbetriebsgesellschaft Oldenburg",
+   "stand": "2026-10",
+   "seiten": 3,
+   "gelesen": 3,
+   "doppelt": 0,
+   "vorlagen": [
+    "26/0899"
+   ],
+   "worum": "Die Geschäftsführung erklärt den Plan für 2027: Der Verlust steigt von 7,9 auf 9,6 Mio. €, vor allem durch Zinsen und Abschreibungen für den Neubau.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Zahlen und Personal",
+     "inhalt": "Umsatz plus 12,6 Prozent, Kosten plus 17,4 Prozent. Die Pacht steigt bis 2030 auf rund 10,8 Mio. €."
+    },
+    {
+     "von": 2,
+     "bis": 3,
+     "thema": "Bereiche und Investitionen",
+     "inhalt": "Nur Wellness bleibt nach allen Umlagen im Plus. Neue Anschaffungen nur, wo sie nötig sind. Den Verlust gleicht die Stadt aus."
+    }
+   ]
+  },
+  {
+   "document_id": 241451,
+   "titel": "Investitionskostenschätzung für die Saunalandschaft (OLantis Relaunch Saunawelt, Rev 4.2)",
+   "art": "Kostenschätzung",
+   "urheber": "Bäderbetrieb der Stadt Oldenburg / Bäderbetriebsgesellschaft Oldenburg mbH",
+   "stand": "2021-08-19",
+   "seiten": 2,
+   "gelesen": 2,
+   "doppelt": 0,
+   "vorlagen": [
+    "21/0782",
+    "21/0782/1"
+   ],
+   "worum": "Die revidierte Investitionskostenschätzung (Rev 4.2) unterteilt den Umbau der OLantis-Saunawelt in zwei Bauabschnitte und reduziert das Gesamtvolumen durch Verzicht auf Bootshaus, Ponton-Flusssauna und Bootsdeck.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Baukosten 1. Bauabschnitt (OG, EG, Außenbereich)",
+     "inhalt": "Bauteilbezogene Kostenaufstellung im Vergleich zu Rev 4.1 und Rev 03; Wegfall von Bootshaus (-66.000 €) und Ponton-Flusssauna (-414.000 €), stattdessen Sanierung Panoramasauna und Ruhehaus zum Freibad."
+    },
+    {
+     "von": 2,
+     "bis": 2,
+     "thema": "Zusammenfassung 1. und 2. Bauabschnitt inkl. Nebenkosten",
+     "inhalt": "Summierung des 1. Bauabschnitts auf 2.822.000 € netto und des 2. Bauabschnitts (Dachgeschoss ohne Bootsdeck) auf 673.000 € netto, zusammen 3.495.000 € netto auf Kostenstand Jahreswechsel 2020/2021."
+    }
+   ]
+  },
+  {
+   "document_id": 248675,
+   "titel": "Anlage 2 Flächenentwicklung und Projektkosten (Vorentwurf Geising + Böker)",
+   "art": "Kosten- und Flächenaufstellung",
+   "urheber": "Geising + Böker / BBO",
+   "stand": "2022-01",
+   "seiten": 2,
+   "gelesen": 2,
+   "doppelt": 0,
+   "vorlagen": [
+    "22/0365",
+    "22/0488",
+    "22/0488/1"
+   ],
+   "worum": "Die Anlage vergleicht die Flächen des Vorentwurfs von Geising + Böker mit der früheren BBGO-Entwicklungsstudie und weist die Projektkosten nach Kostengruppen (Stand Januar 2022) aus.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Flächenentwicklung Entwicklungsstudie vs. Vorentwurf",
+     "inhalt": "Gegenüberstellung von 13 Funktionsbereichen: Die Bruttogeschossfläche steigt um 492 m² (+6 %) von 8.147 m² auf 8.639 m², vor allem bei Keller, Umkleiden/Duschen und Gastronomie."
+    },
+    {
+     "von": 2,
+     "bis": 2,
+     "thema": "Projektkosten des Vorentwurfs nach Kostengruppen",
+     "inhalt": "Kostenschätzung (KG 200–700, zzgl. MwSt., Stand 01/2022) getrennt nach Sport- und Gesundheitsbad (26.638.500 €), Photovoltaikanlage (1.340.200 €) und Campingplatz (1.267.700 €)."
+    }
+   ]
+  },
+  {
+   "document_id": 294230,
+   "titel": "Anlage 1 - Anfrage zum AFB am 30.06.2025 - Bauprojekt SGF (Fraktion Bündnis 90/Die Grünen)",
+   "art": "Anfrage",
+   "urheber": "Ratsfraktion BÜNDNIS 90/DIE GRÜNEN",
+   "stand": "2025-06-17",
+   "seiten": 2,
+   "gelesen": 2,
+   "doppelt": 0,
+   "vorlagen": [
+    "25/0447"
+   ],
+   "worum": "Die Anfrage der Grünen-Ratsfraktion an den Oberbürgermeister und den Ausschuss für Finanzen und Beteiligungen stellt fünf Fragen zu Personal, Auftragsvergaben, BHKW-Bestellungen und fehlender Interner Revision beim BBO.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 2,
+     "thema": "Fragenkatalog und Begründung zur Kontrolle des BBO",
+     "inhalt": "Fragen zu Personalzahl und Organigramm des BBO, Bestellung zweier BHKW für das Flötenteichbad ohne Betriebsausschuss-Genehmigung, Einhaltung der Wertgrenzen nach § 4 Betriebssatzung (150.000 € / 10.000 €) und fehlender Interner Revision laut Jahresabschlussprüfung 2023 (INTECON)."
+    }
+   ]
+  },
+  {
+   "document_id": 297141,
+   "titel": "Geänderter Wirtschaftsplan 2025 (BBGO)",
+   "art": "Wirtschaftsplan",
+   "urheber": "Bäderbetriebsgesellschaft Oldenburg mbH (BBGO)",
+   "stand": "2025-09-22",
+   "seiten": 2,
+   "gelesen": 2,
+   "doppelt": 0,
+   "vorlagen": [
+    "25/0614"
+   ],
+   "worum": "Der angepasste Wirtschaftsplan 2025 der BBGO aktualisiert die Ergebnisplanung 2025 um 562.522 € Mehraufwand, insbesondere für Rechts- und Beratungskosten, Raum/Energie und Fremdleistungen.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 2,
+     "thema": "Deckblatt und angepasste Ergebnisplanung 2025",
+     "inhalt": "Gegenüberstellung von Ist 2023, Plan und vorläufigem Ist 2024 sowie ursprünglichem und angepasstem Plan 2025 mit Ausweis der Einzelabweichungen."
+    }
+   ]
+  },
+  {
+   "document_id": 101431,
+   "titel": "Anlage - Wirtschaftsplan (Wirtschaftsplan 2012 BBO)",
+   "art": "Wirtschaftsplan",
+   "urheber": "Bäderbetrieb der Stadt Oldenburg (BBO)",
+   "stand": "2011",
+   "seiten": 1,
+   "gelesen": 1,
+   "doppelt": 0,
+   "vorlagen": [
+    "11/0823"
+   ],
+   "worum": "Der Erfolgsplan des Eigenbetriebs Bäderbetrieb der Stadt Oldenburg (BBO) für das Wirtschaftsjahr 2012 stellt Ist-Zahlen 2010, Prognose 2011 und Planwerte bis 2015 gegenüber.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Erfolgsplan BBO 2012 und Vorschau bis 2015",
+     "inhalt": "Tabellarische Übersicht über Erlöse aus Badverpachtung, Personalweiterberechnung und Vermietung sowie Kostenarten, Abschreibungen, Zinsaufwand und das jeweils ausgeglichene Ergebnis vor Steuern von 2010 bis 2015."
+    }
+   ]
+  },
+  {
+   "document_id": 101432,
+   "titel": "Anlage - Finanzplan (Finanzplan 2012 BBO)",
+   "art": "Finanzplan",
+   "urheber": "Bäderbetrieb der Stadt Oldenburg (BBO)",
+   "stand": "2011",
+   "seiten": 1,
+   "gelesen": 1,
+   "doppelt": 0,
+   "vorlagen": [
+    "11/0823"
+   ],
+   "worum": "Der Finanzplan 2012 des Bäderbetriebs der Stadt Oldenburg (BBO) zeigt die laufenden Ein- und Auszahlungen, den Schuldendienst und die operative Liquidität von 2011 bis 2015.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Finanzplan BBO 2011 bis 2015",
+     "inhalt": "Aufstellung der laufenden Einnahmen, Ausgaben, Zins- und Tilgungszahlungen sowie der Liquidität aus laufendem Betrieb für die Jahre 2011 bis 2015."
+    }
+   ]
+  },
+  {
+   "document_id": 101433,
+   "titel": "Anlage - Vermögensplan (Vermögensplan 2012 BBO)",
+   "art": "Vermögensplan",
+   "urheber": "Bäderbetrieb der Stadt Oldenburg (BBO)",
+   "stand": "2011",
+   "seiten": 1,
+   "gelesen": 1,
+   "doppelt": 0,
+   "vorlagen": [
+    "11/0823"
+   ],
+   "worum": "Der Vermögensplan 2012 des BBO führt die geplanten Investitionen in das OLantis Huntebad sowie die übrigen städtischen Bäder und deren Finanzierung im Vergleich zu 2010 und 2011 auf.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Investitionen und Finanzierung BBO 2012",
+     "inhalt": "Auflistung der Investitionen je Bad (OLantis, Hallenbad Eversten, Hallenbad Kreyenbrück, Freibad Flötenteich) sowie der Finanzierung aus Abschreibungen und Krediten für 2010 bis 2012."
+    }
+   ]
+  },
+  {
+   "document_id": 101434,
+   "titel": "Anlage - Stellenübersicht (Stellenübersicht 2012 BBO)",
+   "art": "Stellenübersicht",
+   "urheber": "Bäderbetrieb der Stadt Oldenburg (BBO)",
+   "stand": "2011",
+   "seiten": 1,
+   "gelesen": 1,
+   "doppelt": 0,
+   "vorlagen": [
+    "11/0823"
+   ],
+   "worum": "Die Stellenübersicht 2012 des Eigenbetriebs BBO weist die Beamten- und Beschäftigtenstellen im Vergleich zu 2011 und 2010 aus.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Stellenplan BBO 2012",
+     "inhalt": "Auflistung der Stellen nach Laufbahngruppen und Entgeltgruppen sowie Erläuterung zur Doppelfunktion des Betriebs- und Geschäftsführers."
+    }
+   ]
+  },
+  {
+   "document_id": 210877,
+   "titel": "Anlage 2 - Änderungsantrag der Grünen vom 06.11.2019",
+   "art": "Änderungsantrag",
+   "urheber": "Ratsfraktion BÜNDNIS 90/DIE GRÜNEN",
+   "stand": "2019-11-06",
+   "seiten": 1,
+   "gelesen": 1,
+   "doppelt": 0,
+   "vorlagen": [
+    "19/0832/1"
+   ],
+   "worum": "Der Änderungsantrag der Ratsfraktion Bündnis 90/Die Grünen zur Vorlage 19/0832 verlangt für den Neubau am Flötenteich ein umfassendes Konzept zur vollständig regenerativen Energieversorgung.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Änderungsantrag zum Energiekonzept des Neubaus",
+     "inhalt": "Antrag an den Oberbürgermeister zur Neufassung des letzten Absatzes von Vorlage 19/0832 mit Prüfauftrag für maximale Dämmung, Wärmerückgewinnung, Wärmepumpe, Photovoltaik, Erdkollektor und Varianten mit oder ohne Cabriodach."
+    }
+   ]
+  },
+  {
+   "document_id": 248676,
+   "titel": "Anlage 3 Wirtschaftlichkeitsbetrachtung Sport- und Gesundheitsbad – Szenario 2 ohne Cabriodach, mit zusätzlichem Außenbecken",
+   "art": "Wirtschaftlichkeitsberechnung",
+   "urheber": "Bäderbetriebsgesellschaft Oldenburg mbH (BBGO)",
+   "stand": "2022-05-10",
+   "seiten": 1,
+   "gelesen": 1,
+   "doppelt": 0,
+   "vorlagen": [
+    "22/0365",
+    "22/0488",
+    "22/0488/1"
+   ],
+   "worum": "Die Wirtschaftlichkeitsbetrachtung vergleicht die kalkulierten Investitionskosten und laufenden Betriebsergebnisse des Flötenteichbads (ohne Cabriodach, mit zusätzlichem Außenbecken) auf dem Stand Mai 2022 mit Juni 2019.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Vergleich der Wirtschaftlichkeit Stand 06/2019 vs. Stand 05/2022",
+     "inhalt": "Aufstellung von Investitionssumme, Umsatzerlösen, Personal-, Energie-, Kapital- und Sachkosten sowie DAWI- und Nicht-DAWI-Ergebnis nach den fünf Modulen Bad, Physiotherapie, Bewegungsbad, Gastronomie und Camping."
+    }
+   ]
+  },
+  {
+   "document_id": 255687,
+   "titel": "Lageplan Außenanlage Sport- und Gesundheitsbad",
+   "art": "Lageplan",
+   "urheber": "BN Umwelt GmbH in Kooperation mit Wagner Landschaftsarchitektur",
+   "stand": "2022-11-18",
+   "seiten": 1,
+   "gelesen": 1,
+   "doppelt": 0,
+   "vorlagen": [
+    "22/0935"
+   ],
+   "worum": "Der CAD-Lageplan (Maßstab 1:500) für den naturschutzrechtlichen Antrag zeigt die Außenanlagen des Neubaus am Flötenteich mit Baumbestand, geplanter Wallhecke, Ausgleichspflanzungen, Feuerwehrzufahrt und Dach-PV-Flächen.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Lageplan Außenanlage zum naturschutzrechtlichen Antrag",
+     "inhalt": "Zeichnerischer Lageplan (Textschicht mit Vermessungspunkten, Baumnummern, Dachhöhen, PV-Flächen, Ausgleichspflanzung, geplanter Wallhecke, Feuerwehrzufahrt, Legende und Plankopf vom 18.11.2022)."
+    }
+   ]
+  },
+  {
+   "document_id": 283458,
+   "titel": "Lageplan zum Tausch von Grundstücken am Flötenteich",
+   "art": "Lageplan",
+   "urheber": "Planungsbüro HSC für den Bäderbetrieb",
+   "stand": "2024-10-16",
+   "seiten": 1,
+   "gelesen": 1,
+   "doppelt": 0,
+   "vorlagen": [
+    "24/0634"
+   ],
+   "worum": "Lageplan vom 16.10.2024 zum Tausch von Grundstücken am Flötenteich für das neue Sport- und Gesundheitsbad.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Tausch zwischen Bäderbetrieb und Stadt",
+     "inhalt": "Der Plan zeigt die neue Grenze des Grundstücks der Bäderbetriebsgesellschaft, das Bad und den Parkplatz."
+    }
+   ]
+  },
+  {
+   "document_id": 293973,
+   "titel": "Anlage 2 - SGF Kostenentwicklung (Sport- und Gesundheitsbad am Flötenteich)",
+   "art": "Kostenübersicht",
+   "urheber": "Bäderbetrieb der Stadt Oldenburg (BBO)",
+   "stand": "2025-05",
+   "seiten": 1,
+   "gelesen": 1,
+   "doppelt": 0,
+   "vorlagen": [
+    "25/0339"
+   ],
+   "worum": "Die einseitige Kostentabelle dokumentiert sämtliche Stände der Projektkosten für das Sport- und Gesundheitsbad am Flötenteich vom Grundsatzbeschluss September 2018 (20,65 Mio. €) bis zur Neuberechnung Mai 2025 (101,08 Mio. €).",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Historische Kostenentwicklung 2018–2025 und Aufschlüsselung Neuberechnung Mai 2025",
+     "inhalt": "Gegenüberstellung von neun Kostenständen (ohne MwSt.), bereits beauftragter (52,70 Mio. €) und abgerechneter (33,96 Mio. €) Summen sowie detaillierte Zusammensetzung der 101.083.233 € nach Bad, Stellplatzanlage, Campingplatz und Energiekonzept."
+    }
+   ]
+  },
+  {
+   "document_id": 314570,
+   "titel": "Bilanz der Bäderbetriebsgesellschaft (BBGO) zum 31.12.2025",
+   "art": "Bilanz",
+   "urheber": "Bäderbetriebsgesellschaft Oldenburg",
+   "stand": "2025-12-31",
+   "seiten": 1,
+   "gelesen": 1,
+   "doppelt": 0,
+   "vorlagen": [
+    "26/0737"
+   ],
+   "worum": "Bilanz der Bäderbetriebsgesellschaft für 2025: Ein Fehlbetrag von 4,2 Mio. € ist nicht durch Eigenkapital gedeckt.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Aktiva und Passiva",
+     "inhalt": "Bilanzsumme 8,5 Mio. € (Vorjahr 3,9), nicht gedeckter Fehlbetrag 4,2 Mio. €, Schulden beim Bäderbetrieb 6,2 Mio. €."
+    }
+   ]
+  },
+  {
+   "document_id": 314571,
+   "titel": "Gewinn- und Verlustrechnung der Bäderbetriebsgesellschaft (BBGO) für 2025",
+   "art": "Jahresabschluss",
+   "urheber": "Bäderbetriebsgesellschaft Oldenburg",
+   "stand": "2025-12-31",
+   "seiten": 1,
+   "gelesen": 1,
+   "doppelt": 0,
+   "vorlagen": [
+    "26/0737"
+   ],
+   "worum": "Erträge und Aufwendungen der Bäderbetriebsgesellschaft 2025: 9,3 Mio. € Umsatz, 10,4 Mio. € Verlust.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Erträge und Aufwendungen",
+     "inhalt": "Umsatz 9,3 Mio. € (Vorjahr 7,8), Personal 7,4 Mio. € (Vorjahr 6,9), sonstige Aufwendungen mit der Pacht 9,4 Mio. € (Vorjahr 3,7), Verlust 10,4 Mio. € (Vorjahr 5,7)."
+    }
+   ]
+  },
+  {
+   "document_id": 314575,
+   "titel": "Bilanz des Bäderbetriebs (BBO) zum 31.12.2025",
+   "art": "Bilanz",
+   "urheber": "Bäderbetrieb der Stadt Oldenburg",
+   "stand": "2025-12-31",
+   "seiten": 1,
+   "gelesen": 1,
+   "doppelt": 0,
+   "vorlagen": [
+    "26/0736"
+   ],
+   "worum": "Bilanz des Bäderbetriebs für 2025 im Vergleich zu 2024: Die Bilanzsumme steigt durch den Neubau von 56,6 auf 79,8 Mio. €, die Bankkredite von 9,5 auf 35,7 Mio. €.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Aktiva und Passiva",
+     "inhalt": "Anlagen im Bau 47,5 Mio. € (Vorjahr 25,1), Kredite bei Banken 35,7 Mio. € (Vorjahr 9,5), Kredite der Stadt 32,5 Mio. €, Eigenkapital unverändert 10,2 Mio. €."
+    }
+   ]
+  },
+  {
+   "document_id": 314576,
+   "titel": "Gewinn- und Verlustrechnung des Bäderbetriebs (BBO) für 2025",
+   "art": "Jahresabschluss",
+   "urheber": "Bäderbetrieb der Stadt Oldenburg",
+   "stand": "2025-12-31",
+   "seiten": 1,
+   "gelesen": 1,
+   "doppelt": 0,
+   "vorlagen": [
+    "26/0736"
+   ],
+   "worum": "Erträge und Aufwendungen des Bäderbetriebs 2025: Die Pacht, die er von der Bäderbetriebsgesellschaft bekommt, deckt seine Kosten, das Ergebnis ist null.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Erträge und Aufwendungen",
+     "inhalt": "Umsatz 6,2 Mio. € (Vorjahr 2,1), Abschreibungen 3,4 Mio. € (Vorjahr 0,9), Zinsen 0,7 Mio. € (Vorjahr 0,6), Ausgleich des Verlusts der Tochter 6,2 Mio. €."
+    }
+   ]
+  },
+  {
+   "document_id": 316481,
+   "titel": "Antrag der CDU auf einen Bericht zu den Stadtteilbädern",
+   "art": "Antrag",
+   "urheber": "CDU-Ratsfraktion",
+   "stand": "2026-11-18",
+   "seiten": 1,
+   "gelesen": 1,
+   "doppelt": 0,
+   "vorlagen": [
+    "26/0939"
+   ],
+   "worum": "Die CDU fragt, wie weit die Planung für Kreyenbrück und Eversten ist, was die Verzögerung am Flötenteich ausmacht und welche Kosten heute angesetzt sind.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Fragen der CDU",
+     "inhalt": "Drei Fragen zu Planungsstand, Zeitplan von 2019 (Kreyenbrück 2024, Eversten 2026) und Kosten."
+    }
+   ]
+  },
+  {
+   "document_id": 316628,
+   "titel": "Preisliste für Bahnen und Becken 2027",
+   "art": "Preisliste",
+   "urheber": "Bäderbetriebsgesellschaft Oldenburg",
+   "stand": "2026",
+   "seiten": 1,
+   "gelesen": 1,
+   "doppelt": 0,
+   "vorlagen": [
+    "26/0922"
+   ],
+   "worum": "Alte und neue Preise, die Schulen und Vereine je Bahn und Stunde zahlen, erstmals auch für das Flötenteichbad.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Alte und neue Preise",
+     "inhalt": "25-Meter-Bahn 54 statt 21,40 €, 50-Meter-Bahn 64 statt 32,10 €, Lehrbecken 75 statt 48,15 €; im Flötenteichbad 59 € je Bahn und 84 € für Lehr- und Kursbecken."
+    }
+   ]
+  }
+ ],
+ "debatten": [
+  {
+   "ksinr": 4708,
+   "top": "6.8",
+   "punkt": "Ö 6.8",
+   "seite": 11,
+   "datum": "2026-10-26",
+   "gremium": "Rat",
+   "titel": "Jahresabschluss 2025 der Bäderbetriebsgesellschaft",
+   "beitraege": 8,
+   "worum": "Der Rat beriet den Jahresabschluss 2025 der Bäderbetriebsgesellschaft mit einem Verlust von 10,4 Mio. €.",
+   "positionen": [
+    {
+     "fraktion": "Oberbürgermeister",
+     "satz": "Der Bau sei richtig, und der Wert des Bades entspreche den gezahlten Kosten."
+    },
+    {
+     "fraktion": "BSW",
+     "satz": "Der Lagebericht nenne die Ursachen der Kostensteigerung nicht konkret."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Stimmte zu, wollte aber geklärt wissen, ob eine Person als Geschäftsführung genügt."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Das Bad sei günstiger geplant worden, die jetzige Summe sei nicht vorgesehen gewesen."
+    },
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Im Bereich der Bäder sei geschäftlich versagt worden."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Das Thema sei in den vergangenen Monaten aufgearbeitet worden."
+    }
+   ],
+   "ergebnis": "einstimmig, der Geschäftsführung bis Januar 2025 wurde keine Entlastung erteilt"
+  },
+  {
+   "ksinr": 4708,
+   "top": "6.14",
+   "punkt": "Ö 6.14",
+   "seite": 14,
+   "datum": "2026-10-26",
+   "gremium": "Rat",
+   "titel": "Zusammenführung der beiden Bäderbetriebe",
+   "beitraege": 3,
+   "worum": "Der Rat beriet, den Bäderbetrieb und die Bäderbetriebsgesellschaft zusammenzuführen.",
+   "positionen": [
+    {
+     "fraktion": "BSW",
+     "satz": "Wollte die Zusammenlegung der beiden Bäderbetriebe vertagen, weil Angaben zu Kosten und Gesellschafterin fehlten."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Doppelte Abschlüsse fielen weg. Steuerliche Fragen seien noch zu klären."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Verstand den Beschluss, die beiden Bäderbetriebe zusammenzulegen, als sinnvollen Prüfauftrag."
+    }
+   ],
+   "ergebnis": "mehrheitlich bei vier Gegenstimmen"
+  },
+  {
+   "ksinr": 4702,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 5,
+   "datum": "2026-08-31",
+   "gremium": "Rat",
+   "titel": "Einwohnerfrage: Was mit der Katastrophe gemeint war",
+   "beitraege": 3,
+   "worum": "Ein Einwohner fragte die SPD, warum sie im Zusammenhang mit dem Flötenteichbad von einer Vollkatastrophe gesprochen hatte.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Beim Flötenteichbad seien viele Fehler gemacht worden, die zu einem Verlust an Vertrauen geführt hätten.",
+     "seite": 8
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
+   "ksinr": 4639,
+   "top": "7",
+   "punkt": "Ö 7",
+   "seite": 5,
+   "datum": "2026-06-03",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Neue Kredite für das Flötenteichbad",
+   "beitraege": 3,
+   "worum": "Für Oldenburg fragte, wofür die Stadt im Bäderbereich weitere Kredite aufnimmt.",
+   "positionen": [
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Fragte, wofür die noch offene Kreditermächtigung von rund 48 Mio. € bei den Bädern gedacht ist."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die 8 Mio. € seien ausschließlich für das Flötenteichbad bestimmt."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4692,
+   "top": "13.2",
+   "punkt": "Ö 13.2",
+   "seite": 26,
+   "datum": "2026-06-01",
+   "gremium": "Rat",
+   "titel": "Zuschuss für das Schwimmbad des BTB",
+   "beitraege": 3,
+   "worum": "Der Rat beschloss über den Zuschuss für das Vereinsbad des BTB bis 2030.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Die Förderung des BTB-Bads schaffe dem Verein Planungssicherheit."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bis zur Fertigstellung des Flötenteichbads sei das Bad des BTB sehr wichtig.",
+     "seite": 27
+    }
+   ],
+   "ergebnis": "einstimmig"
+  },
+  {
+   "ksinr": 4592,
+   "top": "6",
+   "punkt": "Ö 6",
+   "seite": 4,
+   "datum": "2026-05-13",
+   "gremium": "Sportausschuss",
+   "titel": "Zuschuss für das Schwimmbad des BTB",
+   "beitraege": 10,
+   "worum": "Der Sportausschuss beriet, das Vereinsbad des BTB bis 2030 zu unterstützen, das auch für Schulen und Kurse gebraucht wird.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Das Bad des BTB brauche viel Energie. Ein Sonderkündigungsrecht erlaube neue Verhandlungen."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Der Zuschuss für das BTB-Bad bis 2030 gebe dem Verein Planungssicherheit."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Der Zuschuss für das BTB-Bad helfe dem Schulschwimmen und der Ausbildung."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Jede zusätzliche Wasserzeit sei wichtig.",
+     "seite": 5
+    },
+    {
+     "fraktion": "BSW",
+     "satz": "Kinder müssten früh schwimmen lernen.",
+     "seite": 5
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Vorlage sichere das Bad des BTB für die nächsten Jahre.",
+     "seite": 5
+    }
+   ],
+   "ergebnis": "einstimmig"
+  },
+  {
+   "ksinr": 4664,
+   "top": "12",
+   "punkt": "Ö 12",
+   "seite": 20,
+   "datum": "2026-04-16",
+   "gremium": "Ausschuss für Stadtgrün, Umwelt und Klima",
+   "titel": "Ufer des Flötenteichs und zwei gefällte Bäume",
+   "beitraege": 11,
+   "worum": "Gefragt wurde, wann das Ufer des Flötenteichs wieder hergerichtet wird und warum zwei Bäume ohne Genehmigung gefällt wurden.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Das Ufer werde nach der Bohrung wiederhergestellt. Der Bäderbetrieb pflanze mehr als zwei Bäume nach."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Ein Bußgeld gegen eine Tochter der Stadt hätte Wirkung gezeigt."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Gab die Frage eines Einwohners nach dem Schilf am Ufer weiter."
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
+   "ksinr": 4637,
+   "top": "12.1",
+   "punkt": "Ö 12.1",
+   "seite": 10,
+   "datum": "2026-04-08",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Controlling von Großprojekten",
+   "beitraege": 19,
+   "worum": "Die CDU hatte beantragt, große Bauprojekte der Stadt enger zu überwachen. Anlass war auch das Flötenteichbad.",
+   "positionen": [
+    {
+     "fraktion": "CDU",
+     "satz": "Hielt an regelmäßigen Berichten fest.",
+     "seite": 11
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Sah beim Bad Mängel im Aufbau und schlug Aufträge in Stufen vor.",
+     "seite": 11
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Gegen kriminelles Verhalten einzelner Personen helfe auch Controlling kaum.",
+     "seite": 11
+    },
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Die Probleme auf eine einzelne Person zu schieben, greife zu kurz.",
+     "seite": 12
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Ein Auftrag an ein einziges Unternehmen biete eine gewisse Kostensicherheit.",
+     "seite": 12
+    }
+   ],
+   "ergebnis": "einstimmig mit Änderungen"
+  },
+  {
+   "ksinr": 4636,
+   "top": "11",
+   "punkt": "Ö 11",
+   "seite": 9,
+   "datum": "2026-02-25",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Anregung: Photovoltaik an den Lärmschutzwänden",
+   "beitraege": 10,
+   "worum": "Die Grünen regten an, Photovoltaik an den Lärmschutzwänden zusätzlich zur schwimmenden Anlage zu planen.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Regte die Anlage zusätzlich zur schwimmenden Photovoltaik an."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Nannte das Vorhaben zukunftsweisend."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Fragte nach Wartungswegen für die Solarmodule an der Lärmschutzwand und hielt die Kosten für ihre Reinigung für zu niedrig."
+    },
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Bezweifelte, dass 900.000 € reichen.",
+     "seite": 10
+    }
+   ],
+   "ergebnis": "beraten, kein Beschluss"
+  },
+  {
+   "ksinr": 4648,
+   "top": "7",
+   "punkt": "Ö 7",
+   "seite": 7,
+   "datum": "2026-02-16",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Lärmschutzwände an der Nordtangente: Strom für das Bad",
+   "beitraege": 25,
+   "worum": "Der Verkehrsausschuss sprach über neue Lärmschutzwände mit Photovoltaik, die Strom für das Flötenteichbad liefern könnten.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Sanierung sei ohnehin nötig. Mit Photovoltaik entstehe ein zusätzlicher Nutzen."
+    },
+    {
+     "fraktion": "Ausschussmitglieder",
+     "satz": "Fragten nach Alternativen, Fundamenten, Graffiti, Bauzeit und dem Verhältnis zur schwimmenden Anlage."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4635,
+   "top": "16.3",
+   "punkt": "Ö 16.3",
+   "seite": 17,
+   "datum": "2026-02-04",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Controlling von Großprojekten (Antrag der CDU)",
+   "beitraege": 11,
+   "worum": "Die CDU wollte große Bauprojekte besser überwachen lassen, damit sich Kostensteigerungen wie beim Flötenteichbad nicht wiederholen.",
+   "positionen": [
+    {
+     "fraktion": "CDU",
+     "satz": "Berichte allein reichten nicht, es brauche weitere Mittel zur Kontrolle der Kosten."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Wollte mehr Transparenz beim Flötenteichbad und Aufträge in Stufen."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Politik müsse jederzeit wissen, wie es um große Projekte steht.",
+     "seite": 18
+    },
+    {
+     "fraktion": "Rechnungsprüfungsamt",
+     "satz": "Das Controlling gehöre in die Kernverwaltung. Bei Gesellschaften der Stadt dürfe das Amt nicht unmittelbar prüfen."
+    }
+   ],
+   "ergebnis": "als behandelt erklärt"
+  },
+  {
+   "ksinr": 4516,
+   "top": "19",
+   "punkt": "Ö 19",
+   "seite": 30,
+   "datum": "2025-12-15",
+   "gremium": "Rat",
+   "titel": "Erklärung zum Wirtschaftsplan der Bäderbetriebsgesellschaft",
+   "beitraege": 2,
+   "worum": "Das BSW trug nach, dass es den Wirtschaftsplan 2026 der Bäderbetriebsgesellschaft ablehnt.",
+   "positionen": [
+    {
+     "fraktion": "BSW",
+     "satz": "Lehnte den Wirtschaftsplan ab. Das Projekt gehe zulasten des OLantis."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Dankte der Übergangsleitung und den Beschäftigten."
+    }
+   ],
+   "ergebnis": "zu Protokoll genommen"
+  },
+  {
+   "ksinr": 4432,
+   "top": "12",
+   "punkt": "Ö 12",
+   "seite": 10,
+   "datum": "2025-12-03",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Jahresabschluss 2024 des Bäderbetriebs",
+   "beitraege": 30,
+   "worum": "Die Wirtschaftsprüfer bestätigten den Abschluss 2024 nur eingeschränkt. Der Ausschuss fragte, warum die Fehler so spät auffielen.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Vorlagen kämen von der Geschäftsführung. Alle Betriebe unter Verdacht zu stellen, führe nicht weiter."
+    },
+    {
+     "fraktion": "Rechnungsprüfungsamt",
+     "satz": "Erst im Ganzen sei das Ausmaß erkennbar geworden."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Fragte, warum es so lange dauerte und wer für das Vier-Augen-Prinzip verantwortlich war."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Regte an, beide Betriebe zusammenzuführen und die Prüfung in Vorlagen auszuweisen.",
+     "seite": 11
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Unterstützte die Forderung, die Abläufe künftig zu kontrollieren.",
+     "seite": 12
+    },
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Verwies auf ein Risikomanagement, das nicht funktioniert habe."
+    }
+   ],
+   "ergebnis": "einstimmig, der damaligen Betriebsleitung wurde für 2024 keine Entlastung erteilt"
+  },
+  {
+   "ksinr": 4432,
+   "top": "11",
+   "punkt": "Ö 11",
+   "seite": 9,
+   "datum": "2025-12-03",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Bäderbetriebsgesellschaft Oldenburg mbH (BBGO): Wirtschaftsplan 2026",
+   "beitraege": 1,
+   "worum": "Der Ausschuss für Finanzen und Beteiligungen beschloss mehrheitlich bei einer Gegenstimme des BSW den Wirtschaftsplan 2026 der BBGO mit einem ausgewiesenen Jahresfehlbetrag von 10.128.335 € (Vorlage 25/0819).",
+   "positionen": [
+    {
+     "fraktion": "BSW",
+     "satz": "BSW erklärte sich mit der vorliegenden Wirtschaftsplanung der BBGO nicht einverstanden und stimmte dagegen."
+    }
+   ],
+   "ergebnis": "mehrheitlich bei einer Gegenstimme beschlossen (Jahresfehlbetrag -10.128.335 €)"
+  },
+  {
+   "ksinr": 4441,
+   "top": "9",
+   "punkt": "Ö 9",
+   "seite": 10,
+   "datum": "2025-09-11",
+   "gremium": "Ausschuss für Stadtgrün, Umwelt und Klima",
+   "titel": "Genehmigungsverfahren Tiefengeothermie am Flötenteichbad: ausführlicher Sachstandsbericht",
+   "beitraege": 24,
+   "worum": "Der Ausschuss für Stadtgrün, Umwelt und Klima erörterte im Detail Risiken, Dauer und Zuständigkeiten des bergrechtlichen Genehmigungsverfahrens für die Tiefengeothermie am Flötenteichbad.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Verwaltung stellte fest, der Vorhabenträger habe Komplexität und UVP-Bedeutung unterschätzt, verwies auf VWG-Bedenken zur Grundwasserbildung, bezifferte die Aufsuchungsphase auf erfahrungsgemäß drei bis fünf Jahre (inklusive 6–12 Monate UVP) und nannte das Durchstechen des Grundwasserkörpers und das Fündigkeitsrisiko als Kernprobleme."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD zeigte unterschiedliche Akzente: Ein Mitglied zweifelte mangels Erfahrungswerten und fragte nach Gebäudebeweissicherung, andere hielten am Ratsbeschluss und der 1.200-Meter-Prüfung fest, sahen Chancen für Bad und Nachbarschule und regten Luftwärmepumpen für die Übergangszeit an."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen fragte nach der Übertragbarkeit der bergrechtlichen UVP auf Nachbarregionen und plädierte dafür, vor Alternativvorschlägen zunächst das Ergebnis abzuwarten.",
+     "seite": 12
+    },
+    {
+     "fraktion": "BSW",
+     "satz": "BSW stellte das Vorhaben mangels Beispielverfahren in Niedersachsen infrage, betonte aber, grundsätzlich für Geothermie an einem geeigneten Ort zu sein, und fragte nach den Kosten des UVP-Verfahrens.",
+     "seite": 12
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU kritisierte die späte Information und fehlende frühzeitige Abstimmung mit dem LBEG, teilte Zweifel an Sinn und Standort, hielt aber nach der Feststellung, das Verfahren werde bis zur Baderöffnung nicht fertig, ein Weiterverfolgen des Prozesses fest.",
+     "seite": 11
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Die FDP schloss sich den skeptischen Stimmen an, erklärte, bei Kenntnis der Risiken hätte die Entscheidung anders ausfallen können, forderte eine Wirtschaftlichkeitsberechnung und kündigte eine Anfrage zu seismischen Schäden an.",
+     "seite": 11
+    },
+    {
+     "fraktion": "Energieberater",
+     "satz": "Der beratende Energieberater fragte angesichts des langen Zeithorizonts, ob die Zeit für eine neue Energietechnikplanung beziehungsweise Konzeptfindung genutzt werden sollte."
+    },
+    {
+     "fraktion": "Jägerschaft Oldenburg",
+     "satz": "Der Vertreter der Jägerschaft hielt einen positiven Verfahrensverlauf für die beste Option und verwies auf ein startendes Tiefengeothermieprojekt der Öffentlichen Versicherung auf schlechter geeigneter Fläche."
+    },
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Für Oldenburg erinnerte an ihre Anfrage, wofür bisher fast 3 Mio. € verwendet worden seien.",
+     "seite": 12
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4388,
+   "top": "6",
+   "punkt": "Ö 6",
+   "seite": 7,
+   "datum": "2025-09-10",
+   "gremium": "Sportausschuss",
+   "titel": "Schwimmfähigkeit der Oldenburger Grundschulkinder",
+   "beitraege": 14,
+   "worum": "Der Sportausschuss sprach darüber, warum viele Grundschulkinder kein Schwimmabzeichen haben und ob das neue Bad hilft.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Das neue Bad bringe mehr Wasserfläche. Es brauche auch ausgebildetes Personal."
+    },
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Zwei kleinere Stadtteilbäder wären sinnvoller gewesen als der große Neubau.",
+     "seite": 9
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bekannte sich zum Neubau. Die Stadtteilbäder würden nacheinander saniert.",
+     "seite": 9
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Teilte die Kritik nicht, weil das Bad das ganze Jahr nutzbar ist.",
+     "seite": 9
+    },
+    {
+     "fraktion": "BSW",
+     "satz": "Am Flötenteich entstehe kein Wellnessbad.",
+     "seite": 9
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Alle Kinder sollten am Ende der Grundschule ein Abzeichen haben."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Fragte, ob einzelne Klassen besonders betroffen sind.",
+     "seite": 8
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4440,
+   "top": "7",
+   "punkt": "Ö 7",
+   "seite": 12,
+   "datum": "2025-08-14",
+   "gremium": "Ausschuss für Stadtgrün, Umwelt und Klima",
+   "titel": "Genehmigungsverfahren Tiefengeothermie am Flötenteichbad: Sachstand",
+   "beitraege": 12,
+   "worum": "Der Ausschuss für Stadtgrün, Umwelt und Klima nahm den Sachstandsbericht zur UVP-Pflicht für die Tiefengeothermie im Wasserschutzgebiet sowie zur ungenehmigten Fällung zweier Stieleichen zur Kenntnis.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Verwaltung teilte mit, das LBEG verlange für die Tiefengeothermie im Wasserschutzgebiet UVP, Planfeststellungsverfahren und Rahmenbetriebsplan (Info an BBO am 25.06.2025, auch nach Bedenken der Verkehr und Wasser GmbH), und bestätigte 25 Baumfällungen mit zwei ungenehmigten Stieleichen samt Ordnungswidrigkeitenverfahren."
+    },
+    {
+     "fraktion": "Bund für Umwelt und Naturschutz",
+     "satz": "Der BUND hakte nach, ob und warum Bäume bereits vor Baubeginn gefällt worden seien und wie viele sowie welche Baumarten illegal entfernt worden seien."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen fragte nach dem Untersuchungsinhalt der UVP, erinnerte an den Beschluss für ein energieautarkes Bad mit Tiefengeothermie und Wärmepumpe und bekräftigte das Ziel möglichst erneuerbarer Energieversorgung.",
+     "seite": 13
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU fragte, weshalb Gespräche mit dem LBEG nicht frühzeitiger gesucht worden seien und ob das LBEG oder die Stadt Oldenburg die UVP durchführe.",
+     "seite": 13
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD stellte klar, dass der BBO Investor sei und das Thema daher federführend im Ausschuss für Finanzen und Beteiligungen beraten werde.",
+     "seite": 13
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4552,
+   "top": "6",
+   "punkt": "Ö 6",
+   "seite": 3,
+   "datum": "2025-06-30",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Bäderbetrieb der Stadt Oldenburg (BBO): Anpassung Wirtschaftsplan 2025",
+   "beitraege": 20,
+   "worum": "Der Ausschuss für Finanzen und Beteiligungen empfahl in einer Sondersitzung den angepassten BBO-Wirtschaftsplan 2025 (Vorlage 25/0339) mehrheitlich bei einer Gegenstimme und debattierte die Aufarbeitung des Korruptionsfalls sowie das Energiekonzept.",
+   "positionen": [
+    {
+     "fraktion": "BBO",
+     "satz": "Die Vertreter des BBO stellten den angepassten Wirtschaftsplan vor, bestätigten den LBEG-Bescheid vom 26. Juni mit ein bis zwei Jahren Prüfdauer und erklärten, der Generalunternehmer habe wegen Platzmangels drei kleinere statt zwei großer BHKW ohne AFB-Beteiligung beauftragt."
+    },
+    {
+     "fraktion": "BSW",
+     "satz": "BSW nannte Kostensteigerungen am Flötenteichbad (nach eigener Darstellung eine Vervierfachung) und OLantis-Instandhaltungen als Gründe, kritisierte unzureichende Information des Ausschusses sowie den Korruptionsfall, unterstützte den CDU-Antrag gegen das Energiekonzept und lehnte den Wirtschaftsplan ab.",
+     "seite": 4
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU stimmte dem Wirtschaftsplan gegen eine Bauruine für eine Eröffnung im kommenden Jahr zu, lehnte Geothermie und Photovoltaik im Naturschutzgebiet ab, mahnte bezahlbare Eintrittspreise an und bat um Auskunft zu Informationsrechten einzelner Gremienmitglieder nach dem Beteiligungshandbuch.",
+     "seite": 4
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen unterstützte den Wirtschaftsplan zur Baufortführung, hielt am Energiekonzept fest, kritisierte das fehlende Vier-Augen-Prinzip durch die Personalunion von BBO und BBGO, forderte bessere Personalkonzepte, AFB-Beteiligung ab 250.000 € und verlässliche Kostenrechnungen.",
+     "seite": 5
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD stimmte dem Wirtschaftsplan zu, forderte Aufarbeitung ohne Vorwurf einer Informationsverschleierung an die Verwaltung, lehnte ein Pausieren der Geothermie ab und verwies auf Übergangslösungen bis zur Betriebsreife von Geothermie und Photovoltaik.",
+     "seite": 4
+    },
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Für Oldenburg hielt die beschlossene Geothermie langfristig für eine gute Idee, lehnte aber Photovoltaik im Naturschutzgebiet ab und forderte bessere Kommunikation sowie stärkere Überprüfung von Leistungsverzeichnissen.",
+     "seite": 5
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Oberbürgermeister Krogmann führte die negative Entwicklung auf kriminelle Energie und bewusste Informationsverschleierung zurück, kündigte Prüfungen zur gemeinsamen BBO/BBGO-Geschäftsführung und Kontrollinstanzen an, betonte das Ziel der Dekarbonisierung und sagte der CDU das gewünschte Fraktionsschreiben zu."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Die FDP betonte die Informationspflicht der Verwaltung gegenüber den Ratsmitgliedern und stimmte dem Wirtschaftsplan im Interesse der Versorgung der Bevölkerung zu.",
+     "seite": 6
+    }
+   ],
+   "ergebnis": "mehrheitlich bei einer Gegenstimme angenommen"
+  },
+  {
+   "ksinr": 4499,
+   "top": "14.2",
+   "punkt": "Ö 14.2",
+   "seite": 24,
+   "datum": "2025-06-30",
+   "gremium": "Rat",
+   "titel": "Bäderbetrieb der Stadt Oldenburg (BBO): Anpassung Wirtschaftsplan 2025",
+   "beitraege": 8,
+   "worum": "Der Rat beschloss mehrheitlich bei vier Gegenstimmen den angepassten Wirtschaftsplan 2025 des BBO (Vorlage 25/0339) mit aktualisierten Baukosten für das Flötenteichbad und stritt über die Zukunft von Tiefengeothermie und schwimmender Photovoltaik.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD sah die aktualisierte Kostenaufstellung nach den Ereignissen zum Jahresbeginn als Grundlage, nannte Lücken in früheren Leistungsbeschreibungen rückblickend unerklärlich und setzte Priorität auf die fristgerechte Fertigstellung."
+    },
+    {
+     "fraktion": "BSW",
+     "satz": "BSW bewertete die Aufgabe des gut besuchten alten Freibads als Fehler, hielt schon die ursprüngliche Kalkulation für zu hoch, sah neben der früheren Geschäftsführung auch andere Beteiligte in der Verantwortung und nannte Tiefengeothermie und schwimmende Photovoltaik ein Prestigeprojekt."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Die FDP warnte vor weitreichenden Folgen des CDU-Antrags und forderte zunächst eine belastbare Kosten- und Zeitanalyse sowie die Klärung der technischen Risiken der Alternativen."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU unterstützte den geänderten Wirtschaftsplan, um bis zum kommenden Jahr ein funktionsfähiges Bad statt einer Bauruine zu erhalten, warb aber für ihren Antrag gegen Tiefengeothermie und schwimmende Photovoltaik wegen zwei Jahren Verzögerung."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen verteidigte den Abriss des alten Freibads sowie Geothermie und Photovoltaik als Bedingung für ihre Zustimmung zum Neubau, kritisierte fehlende CDU-Alternativen und forderte künftig externe Expertise und zusätzliche Kontrollmechanismen."
+    },
+    {
+     "fraktion": "AfD",
+     "satz": "Die AfD äußerte Zweifel am Klimanutzen des Energiekonzepts, verwies auf ihre frühe Kritik an den hohen Kosten und bemängelte, dass eine Kostenkontrolle wie beim Stadionneubau fehle.",
+     "seite": 25
+    },
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Für Oldenburg stimmte dem Wirtschaftsplan zu, hielt die weit fortgeschrittene Geothermie für sinnvoll zur Senkung der Betriebskosten, lehnte aber die schwimmende Photovoltaik aus Naturschutzgründen ab und bewertete den Abriss des alten Freibads weiterhin als Fehler."
+    }
+   ],
+   "ergebnis": "mehrheitlich bei vier Gegenstimmen angenommen"
+  },
+  {
+   "ksinr": 4416,
+   "top": "18",
+   "punkt": "Ö 18",
+   "seite": 13,
+   "datum": "2025-06-04",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Bäderbetrieb der Stadt Oldenburg (BBO): Anpassung Wirtschaftsplan 2025",
+   "beitraege": 32,
+   "worum": "Der Ausschuss beriet den angepassten BBO-Wirtschaftsplan 2025 (Vorlage 25/0339), Verzögerungen und 3,1 Mio. € Vorauszahlungen bei der Tiefengeothermie sowie fehlende interne Kontrollen und vertagte auf den 30.06.2025.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Verwaltung berichtete, die schwimmende PV pausiere bis zur Fertigstellung, für die Tiefengeothermie über 1.000 Meter sei eine ein- bis zweijährige LBEG-UVP nötig, 3,1 Mio. € seien vorab an das Bohrunternehmen gezahlt worden (4,4 Mio. € Restmittel), vorerst seien drei Gas-BHKW geplant und eine interne Revision werde geprüft."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen lehnte einen vollständigen Verzicht auf das Energiekonzept ab, hielt die schwimmende Photovoltaik für verzichtbar, aber die Geothermie beziehungsweise einen dauerhaften gasfreien Plan B für unverzichtbar, und verlangte Auskunft zu Mängeln im OLantis, Aufträgen über 100.000 € und einer fehlenden internen Revision."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU bedauerte Versäumnisse des ehemaligen Betriebsleiters, forderte Priorität für die Fertigstellung des Schwimmbads bis 2027 und verlangte, das Energiekonzept wegen der enormen Kostenentwicklung zu verwerfen."
+    },
+    {
+     "fraktion": "BSW",
+     "satz": "BSW zeigte sich verärgert über das Fehlverhalten des ehemaligen Betriebsleiters und lehnte das Energiekonzept aus Kostengründen ab."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD verwies darauf, dass erst die Erweiterung der Bohrtiefe von 800 auf über 1.000 bis 1.200 Meter die umfangreiche UVP ausgelöst habe, regte eine flachere Bohrung als Alternative sowie Photovoltaik an den Lärmschutzwänden der Nordtangente an und bestätigte die Zuständigkeit des Finanzausschusses.",
+     "seite": 14
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Die FDP erkundigte sich nach der Verwendung der bereits verausgabten 3,1 Mio. € und forderte, sich zunächst stärker mit den finanziellen Auswirkungen als mit technischen Details der Tiefengeothermie zu befassen.",
+     "seite": 15
+    }
+   ],
+   "ergebnis": "einstimmig vertagt (auf den 30.06.2025)"
+  },
+  {
+   "ksinr": 4413,
+   "top": "14",
+   "punkt": "Ö 14",
+   "seite": 9,
+   "datum": "2025-05-07",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Nachfrage zu den Baukosten",
+   "beitraege": 2,
+   "worum": "Für Oldenburg fragte im Mai 2025 nach den Baukosten des Bades, kurz bevor die neue Berechnung öffentlich wurde.",
+   "positionen": [
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Fragte nach der Entwicklung der Baukosten."
+    }
+   ],
+   "ergebnis": "nichtöffentlich beraten"
+  },
+  {
+   "ksinr": 4434,
+   "top": "10.2",
+   "punkt": "Ö 10.2",
+   "seite": 9,
+   "datum": "2025-02-13",
+   "gremium": "Ausschuss für Stadtgrün, Umwelt und Klima",
+   "titel": "Baumfällungen im Rahmen des Neubaus des Sport- und Gesundheitsbades am Flötenteich",
+   "beitraege": 5,
+   "worum": "Der Ausschuss für Stadtgrün, Umwelt und Klima nahm den Bericht der Verwaltung über 20 erforderliche Baumfällungen und 42 geplante Ersatzpflanzungen beim Neubau des Flötenteichbades zur Kenntnis (Vorlage 25/0063).",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Verwaltung präsentierte die Baumfällungen; Stadtbaurätin Schacht wog Naturschutz und Klimaneutralität 2035 ab und erklärte, der Platz auf dem Gelände reiche nach aktuellem Kenntnisstand nicht vollständig für alle Ersatzpflanzungen aus."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen bewertete die Baumfällungen als Abwägungsfrage zwischen klimafreundlichem Betrieb des Bades und Baumbestand, die zu Lasten des Baumbestandes ausfalle."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU nannte 20 zu fällende und 42 nachzupflanzende Bäume und fragte nach den Auswirkungen des Landschaftsschutzgebiets und danach, ob die Ersatzpflanzungen nur auf dem Gelände erfolgen könnten."
+    },
+    {
+     "fraktion": "Fridays for Future Oldenburg",
+     "satz": "Fridays for Future Oldenburg wies auf eine bei Cottbus gesunkene schwimmende Photovoltaikanlage hin und regte an, dies bei der Planung am Flötenteich zu berücksichtigen."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4308,
+   "top": "21.1",
+   "punkt": "Ö 21.1",
+   "seite": 15,
+   "datum": "2024-11-06",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Bäderbetrieb der Stadt Oldenburg (BBO): Anpassung Wirtschaftsplan 2024",
+   "beitraege": 1,
+   "worum": "Der Ausschuss für Finanzen und Beteiligungen stimmte einstimmig dem angepassten Wirtschaftsplan 2024 des BBO mit höheren Kreditverpflichtungen für die Baufinanzierung des Flötenteichbades zu (Vorlage 24/0640).",
+   "positionen": [
+    {
+     "fraktion": "BBO",
+     "satz": "Der Betriebsleiter des BBO begründete die höheren Kreditverpflichtungen im Vermögensplan mit der jahresübergreifenden Finanzierung des Sport- und Gesundheitsbades und monatlichen Abschlägen an den Generalunternehmer."
+    }
+   ],
+   "ergebnis": "einstimmig beschlossen"
+  },
+  {
+   "ksinr": 4234,
+   "top": "6.1",
+   "punkt": "Ö 6.1",
+   "seite": 4,
+   "datum": "2024-10-24",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "Bebauungsplan 864 (Flötenteich): schwimmende Photovoltaik",
+   "beitraege": 14,
+   "worum": "Ein Planer stellte die schwimmende Photovoltaikanlage vor, die auf dem Flötenteich Strom für das Bad erzeugen soll.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Zeigte sich beeindruckt von der Seerosenform und der möglichen Ersparnis."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Nannte die Gestaltung gelungen und fragte nach Zaun, Speicher und Erdwärme."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Begrüßte die Lösung und die runde Form der Anlage."
+    },
+    {
+     "fraktion": "BSW",
+     "satz": "War vom Konzept beeindruckt und fragte nach starkem Wetter.",
+     "seite": 5
+    }
+   ],
+   "ergebnis": "einstimmig"
+  },
+  {
+   "ksinr": 4322,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 3,
+   "datum": "2024-01-31",
+   "gremium": "Sportausschuss",
+   "titel": "Bericht zur Schwimmausbildung",
+   "beitraege": 25,
+   "worum": "Stadt und Bäderbetriebsgesellschaft berichteten, wie viele Bahnen, Kurse und Lehrkräfte es für das Schwimmenlernen gibt.",
+   "positionen": [
+    {
+     "fraktion": "Bäderbetriebsgesellschaft",
+     "satz": "Kreyenbrück werde erst nach dem Flötenteich saniert. Für mehr Kurse fehlen etwa 50 Personen."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Fragte nach fehlendem Personal und nach Bahnen in Nachbarorten.",
+     "seite": 5
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Fragte, wann die Sanierung in Kreyenbrück beginnt.",
+     "seite": 4
+    },
+    {
+     "fraktion": "BSW",
+     "satz": "Alle Kinder sollen nach der vierten Klasse schwimmen können.",
+     "seite": 4
+    },
+    {
+     "fraktion": "Piratenpartei",
+     "satz": "Bezweifelte, dass alle Schulen Schwimmunterricht anbieten.",
+     "seite": 5
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4105,
+   "top": "9.3",
+   "punkt": "Ö 9.3",
+   "seite": 13,
+   "datum": "2023-12-18",
+   "gremium": "Rat",
+   "titel": "Bäderbetriebsgesellschaft Oldenburg mbH (BBGO): Wirtschaftsplan 2024",
+   "beitraege": 3,
+   "worum": "Der Rat beschloss einstimmig bei einer Enthaltung den Wirtschaftsplan 2024 der BBGO mit 5.824.574 € Fehlbedarf im DAWI-Bereich und 75.426 € im Nicht-DAWI-Bereich (Vorlage 23/0755).",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD stimmte dem Wirtschaftsplan zu, verwies auf die Weitergabe der BBO-Investitionen über die Pacht an die BBGO und brachte eine mögliche Preisanpassung zur Bezuschussung der Bäder ins Gespräch."
+    },
+    {
+     "fraktion": "Piratenpartei",
+     "satz": "Zum Plan der Bäderbetriebsgesellschaft für 2024: Die Piratenpartei kritisierte stark steigende Schulden sowie Energie- und Raumkosten bis 2027, hielt das Preisniveau bereits für sehr hoch und enthielt sich.",
+     "seite": 14
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Stadtkämmerin Dr. Figura erläuterte, dass Bäder regelmäßig defizitär seien, städtische Zuschüsse das Defizit ausglichen und zwischen den Wirtschaftsplänen der Beteiligungen und der Kernverwaltung unterschieden werden müsse."
+    }
+   ],
+   "ergebnis": "einstimmig bei einer Enthaltung beschlossen (DAWI 5.824.574 €, Nicht-DAWI 75.426 €)"
+  },
+  {
+   "ksinr": 4097,
+   "top": "13.14",
+   "punkt": "Ö 13.14",
+   "seite": 28,
+   "datum": "2023-10-09",
+   "gremium": "Rat",
+   "titel": "Bäderbetrieb der Stadt Oldenburg (BBO): Umsetzung des Energiekonzeptes des Sport- und Gesundheitsbades am Flötenteich",
+   "beitraege": 8,
+   "worum": "Der Rat beschloss einstimmig bei einer Enthaltung die Umsetzung des Energiekonzepts mit Geothermie, Dach-Photovoltaik und schwimmender Photovoltaikanlage auf dem Flötenteich (Vorlage 23/0716).",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen sah die eigenen Erwartungen übertroffen, hob den laut eigener Angabe um 10 bis 15 % höheren Ertrag der schwimmenden Photovoltaik und eine Stromdeckung von etwa zwei Dritteln bis 70 % hervor und forderte das Ausschöpfen von Fördermitteln."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD begrüßte die laut eigenem Beitrag lokale Deckung von 100 % des Wärme- und 70 % des Strombedarfs sowie die Senkung des Fremdenergiebedarfs auf ein Viertel und stimmte zu."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU mahnte steigende Kosten an, bezeichnete die nach ihrer Angabe 3 Mio. € teure schwimmende Photovoltaikanlage als fragwürdig samt Natureingriff, erinnerte an das gestrichene Cabriodach und erschwingliche Eintrittspreise, stimmte dem Energiekonzept aber dennoch zu."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Oberbürgermeister Krogmann begründete die Anpassung des Neubaus mit dem Klimaneutralitätsbeschluss und betonte, dass wichtige Ziele des Sports und des Klimaschutzes zusammengeführt würden."
+    },
+    {
+     "fraktion": "DIE LINKE.",
+     "satz": "DIE LINKE. erinnerte daran, gegen den Neubau des Flötenteichbads gewesen zu sein, fand das Energiekonzept jedoch überzeugend und stimmte zu.",
+     "seite": 29
+    },
+    {
+     "fraktion": "Piratenpartei",
+     "satz": "Die Piratenpartei war wegen der riesigen Kostenentwicklung nicht für den Bau in dieser Form und kritisierte, dass die längst etablierte Geothermie erst spät berücksichtigt wurde.",
+     "seite": 29
+    }
+   ],
+   "ergebnis": "einstimmig bei einer Enthaltung beschlossen"
+  },
+  {
+   "ksinr": 4129,
+   "top": "22.1",
+   "punkt": "Ö 22.1",
+   "seite": 4,
+   "datum": "2023-10-04",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Bäderbetrieb der Stadt Oldenburg (BBO): Umsetzung des Energiekonzeptes des Sport- und Gesundheitsbades am Flötenteich",
+   "beitraege": 6,
+   "worum": "Der Ausschuss für Finanzen und Beteiligungen empfahl einstimmig die Umsetzung des Energiekonzepts mit Wärmedämmung, Geothermie sowie Dach- und schwimmender Photovoltaikanlage für das Flötenteichbad (Vorlage 23/0716).",
+   "positionen": [
+    {
+     "fraktion": "BBGO",
+     "satz": "Der BBGO-Geschäftsführer stellte das Energiekonzept aus Dämmung, Geothermie, Dach-PV und schwimmender PV auf dem Flötenteich als Beitrag zur Klimaneutralität 2035 und für deutlich geringere Bezugskosten vor, konnte jedoch wegen unterschiedlicher Abschreibungsdauern keine exakte Amortisationsdauer in Jahren nennen."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU fragte, wie viele Jahre es dauere, bis die Investitionsmehrkosten wieder ausgeglichen seien, und stimmte dem Beschluss zu."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen bewertete das Energiekonzept sehr positiv und als richtige Entscheidung.",
+     "seite": 11
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD nannte das Energiekonzept sehr ausgereift und zukunftssicher, hob die Geothermie-Prognosen sowie die schwimmende Photovoltaikanlage auf dem Flötenteich hervor und stimmte zu.",
+     "seite": 11
+    },
+    {
+     "fraktion": "DIE LINKE.",
+     "satz": "DIE LINKE. betonte neben den Klimavorteilen auch die finanziellen Vorteile durch Energieeinsparung und stimmte dem Beschluss zu.",
+     "seite": 11
+    }
+   ],
+   "ergebnis": "einstimmig beschlossen"
+  },
+  {
+   "ksinr": 4092,
+   "top": "6.9",
+   "punkt": "Ö 6.9",
+   "seite": 9,
+   "datum": "2023-09-04",
+   "gremium": "Rat",
+   "titel": "Förderantrag für das Hallenbad Kreyenbrück",
+   "beitraege": 4,
+   "worum": "Der Rat beriet, ob sich die Stadt um Bundesgeld für die Sanierung des Hallenbads Kreyenbrück bewirbt.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Die Sanierung sei auch ohne Förderung nötig, damit Schulen und Vereine verlässliche Flächen haben."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Nannte die Stadtteilbäder in Eversten und Kreyenbrück unverzichtbar."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Stimmte dem Erhalt des Stadtteilbads zu."
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Alle Kinder müssten schwimmen lernen, dafür brauche es Wasser und Personal."
+    }
+   ],
+   "ergebnis": "einstimmig"
+  },
+  {
+   "ksinr": 4124,
+   "top": "14.2",
+   "punkt": "Ö 14.2",
+   "seite": 8,
+   "datum": "2023-08-23",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Förderantrag für das Hallenbad Kreyenbrück",
+   "beitraege": 8,
+   "worum": "Der Finanzausschuss beriet, ob sich der Bäderbetrieb um Bundesgeld für die Sanierung des Hallenbads Kreyenbrück bewirbt.",
+   "positionen": [
+    {
+     "fraktion": "Bäderbetrieb",
+     "satz": "Kreyenbrück solle nach der Eröffnung am Flötenteich zeitnah saniert werden."
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Lehnte die Bäderstrategie insgesamt ab, war aber für den Erhalt der Hallenbäder."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Dankte für den Vorschlag und fragte nach der Dauer der Entscheidung."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Fragte, wann die Sanierung beginnt und wie lange sie dauert."
+    }
+   ],
+   "ergebnis": "einstimmig"
+  },
+  {
+   "ksinr": 4117,
+   "top": "4",
+   "punkt": "Ö 4",
+   "seite": 3,
+   "datum": "2023-05-10",
+   "gremium": "Sportausschuss",
+   "titel": "Einwohnerfrage: Schwimmen lernen in Oldenburg",
+   "beitraege": 20,
+   "worum": "Eine Schwimmausbilderin fragte, was nötig ist, damit alle Kinder bis zur vierten Klasse sicher schwimmen.",
+   "positionen": [
+    {
+     "fraktion": "Oberbürgermeister",
+     "satz": "Das neue Bad koste rund 30 Mio. € und biete mehr Wasserfläche für Schwimmkurse."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Verwies auf die Bäder in Kreyenbrück, Eversten und am Flötenteich.",
+     "seite": 5
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Nannte die Schwimmausbildung eine Herzensangelegenheit.",
+     "seite": 5
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Erinnerte an eigene Anträge für mehr Schwimmangebote.",
+     "seite": 6
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Fragte nach der Baugenehmigung und nach der Bezahlung der Ausbilder.",
+     "seite": 4
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Begrüßte die zusätzliche Wasserfläche im ganzen Jahr.",
+     "seite": 5
+    },
+    {
+     "fraktion": "Piratenpartei",
+     "satz": "Wollte kurze Wege und Wasserflächen in den Stadtteilen.",
+     "seite": 5
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
+   "ksinr": 4113,
+   "top": "6",
+   "punkt": "Ö 6",
+   "seite": 4,
+   "datum": "2023-04-12",
+   "gremium": "Sportausschuss",
+   "titel": "Neubau des Sport- und Gesundheitsbades am Flötenteich – Sachstandsbericht",
+   "beitraege": 21,
+   "worum": "Der BBGO-Geschäftsführer erstattete dem Sportausschuss Bericht zum Stand von Baugenehmigung, Zeitplan, Ausschreibung und dem neuen Geothermie- und Photovoltaik-Energiekonzept für das Flötenteichbad.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "BBGO-Geschäftsführer Hackbart nannte Frühjahr 2025 als Eröffnungsziel nach 18 bis 20 Monaten Bauzeit, bezifferte die Mehrkosten der Tiefengeothermie aus rund 1.000 Metern Tiefe auf etwa 7 Mio. € bei sinkenden Betriebskosten und sah rund zehn Prozent des Flötenteichs für Photovoltaik vor; Oberbürgermeister Krogmann betonte die reguläre baurechtliche Prüfung."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU fragte, ob der gefasste Ratsbeschluss unverändert umgesetzt werde oder es aus technischen Gründen zu Änderungen gekommen sei."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen hinterfragte die Einhaltung des Zeitplans und der Baugenehmigung wegen Folgen für die Bäderstrategie, erkundigte sich nach Ausbaubarkeit von Geothermie und Photovoltaik auf dem Flötenteich und bezeichnete die Geothermie-Mehrkosten als gut investiert."
+    },
+    {
+     "fraktion": "Piratenpartei",
+     "satz": "Die Piratenpartei fragte, ob der geplante Geothermie-Einsatz zu Mehrkosten führe und ob es bereits Probebohrungen gegeben habe.",
+     "seite": 5
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD betonte die enge Begleitung durch die Gesellschafterversammlung und erkundigte sich nach dem Sachstand zur möglichen Beauftragung eines General- oder Totalunternehmers.",
+     "seite": 5
+    },
+    {
+     "fraktion": "DIE LINKE.",
+     "satz": "DIE LINKE. hakte nach, ob die Umstellung der Planung auf Geothermie das Bauvorhaben teurer mache.",
+     "seite": 5
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 3853,
+   "top": "9",
+   "punkt": "Ö 9",
+   "seite": 6,
+   "datum": "2022-12-08",
+   "gremium": "Ausschuss für Stadtgrün, Umwelt und Klima",
+   "titel": "Neubau Sport- und Gesundheitsbad am Flötenteich – erforderliche Baumfällung und Eingriff in die Wallhecken",
+   "beitraege": 1,
+   "worum": "Der Ausschuss für Stadtgrün, Umwelt und Klima nahm den Bericht der Verwaltung über erforderliche Baumfällungen und den Eingriff in Wallhecken für das Flötenteichbad (Vorlage 22/0935) zur Kenntnis.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Verwaltung teilte mit, dass die betroffene Wallhecke nicht auf dem Gelände selbst kompensiert werden könne und der Ausgleich daher auf einer anderen Fläche erfolge."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 3944,
+   "top": "9",
+   "punkt": "Ö 9",
+   "seite": 6,
+   "datum": "2022-12-07",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Bäderbetriebsgesellschaft Oldenburg mbH (BBGO): Anpassung Wirtschaftsplan 2022",
+   "beitraege": 2,
+   "worum": "Der Ausschuss für Finanzen und Beteiligungen beschloss einstimmig den angepassten Wirtschaftsplan 2022 der BBGO mit einem maximalen Fehlbedarf von 5.150.149 €.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD fragte nach der Bedeutung der im Wirtschaftsplan aufgeführten Kleinbeihilfe."
+    },
+    {
+     "fraktion": "BBGO",
+     "satz": "Der BBGO-Geschäftsführer erläuterte, bei der Kleinbeihilfe handle es sich um eine städtische Fixkostenhilfe für Bereiche, die nicht der Daseinsvorsorge zuzuordnen seien."
+    }
+   ],
+   "ergebnis": "einstimmig beschlossen (maximaler Fehlbedarf 5.150.149 €)"
+  },
+  {
+   "ksinr": 3894,
+   "top": "6",
+   "punkt": "Ö 6",
+   "seite": 0,
+   "datum": "2022-11-07",
+   "gremium": "Rat",
+   "titel": "Einwohnerfragen zu Bäumen und Grundwasser",
+   "beitraege": 7,
+   "worum": "Eine Einwohnerin fragte nach der Fällung von Bäumen, dem Grundwasser und dem Verkehr am neuen Bad.",
+   "positionen": [
+    {
+     "fraktion": "Oberbürgermeister",
+     "satz": "Der Baumbestand sei vermessen, das Grundwasser müsse nicht abgesenkt werden."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Es würden vor allem schon genutzte Flächen bebaut und gefällte Bäume ersetzt.",
+     "seite": 6
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Das neue Gebäude entstehe am Platz des alten, nur wenige Bäume seien betroffen.",
+     "seite": 6
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
+   "ksinr": 3938,
+   "top": "17.1",
+   "punkt": "Ö 17.1",
+   "seite": 9,
+   "datum": "2022-11-02",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Bäderbetrieb der Stadt Oldenburg (BBO): Stadtteilbäder Eversten und Kreyenbrück – Schließung in den Weihnachtsferien zur Energieeinsparung",
+   "beitraege": 10,
+   "worum": "Der Ausschuss für Finanzen und Beteiligungen lehnte die auf die Weihnachtsferien beschränkte Schließung der Stadtteilbäder Eversten und Kreyenbrück zur Energieeinsparung (Vorlage 22/0720) knapp mit 5 zu 6 Stimmen ab.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen stimmte nun für die Schließung in den Weihnachtsferien, hielt sie trotz sozialer Härte für zumutbar und sah in der Energiekrise eine Vorbildfunktion der Stadt.",
+     "seite": 12
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD blieb grundsätzlich gegen eine Schließung der Stadtteilbäder, verwies auf gut gefüllte Gasspeicher, die nach ihrer Angabe geringe Einsparung in Höhe eines Einfamilienhauses pro Jahr und die soziale Bedeutung von Freizeitangeboten.",
+     "seite": 12
+    },
+    {
+     "fraktion": "Fraktion DIE LINKE.",
+     "satz": "Die Fraktion DIE LINKE. lehnte die Schließung ab und wandte sich gegen Symbolpolitik auf Kosten von Kindern."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "FDP/Volt bewertete den Verwaltungsvorschlag als vertretbaren Beitrag zur Gesamtsituation und stimmte zu.",
+     "seite": 13
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU lehnte die Schließung ab, da die Schwimmbäder der Bevölkerung gerade in den Ferien zur Verfügung stehen müssten.",
+     "seite": 13
+    },
+    {
+     "fraktion": "BBGO",
+     "satz": "Der Geschäftsführer der BBGO schätzte den Verwaltungsvorschlag als zumutbar ein, weil die Bahnnutzung überschaubar sei und das Schwimmen nicht beeinträchtigt werde."
+    }
+   ],
+   "ergebnis": "mit fünf Ja-Stimmen und sechs Nein-Stimmen abgelehnt"
+  },
+  {
+   "ksinr": 3934,
+   "top": "4",
+   "punkt": "Ö 4",
+   "seite": 3,
+   "datum": "2022-10-12",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Einwohnerfragen zu Kosten und Zuschuss",
+   "beitraege": 5,
+   "worum": "Zwei Einwohner fragten, ob die Stadt einen Puffer für das Bad eingeplant hat und ob der jährliche Zuschuss begrenzt ist.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Sagte schriftliche Antworten zu."
+    }
+   ],
+   "ergebnis": "schriftliche Antwort zugesagt"
+  },
+  {
+   "ksinr": 3889,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 8,
+   "datum": "2022-09-26",
+   "gremium": "Rat",
+   "titel": "Einwohnerfragen zum Abriss des Freibads",
+   "beitraege": 19,
+   "worum": "Mehrere Einwohnerinnen fragten nach den Kosten, dem Klimaschutz und dem Verlust des Freibads. Alle Fraktionen nahmen Stellung.",
+   "positionen": [
+    {
+     "fraktion": "Oberbürgermeister",
+     "satz": "Die Stadt brauche mehr Wasserfläche im ganzen Jahr. Auch eine Sanierung des Freibads berge Kostenrisiken."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Das alte Bad war nur an 123 Tagen nutzbar."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Der Bedarf sei öffentlich beraten worden, das Konzept beim Dach und bei der Photovoltaik weiterentwickelt.",
+     "seite": 9
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Die Vorteile des Neubaus überwögen, die Preise müssten sozialverträglich bleiben.",
+     "seite": 9
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Der Besuch im Freibad sei ein Ritual im Stadtnorden. Mit den Liegewiesen gehe der Freibadcharakter verloren.",
+     "seite": 9
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Forderte einen Stopp und eine neue Prüfung der Bäderstrategie.",
+     "seite": 9
+    },
+    {
+     "fraktion": "Piratenpartei",
+     "satz": "Wollte das Freibad erhalten und ein Hallenbad an anderer Stelle bauen.",
+     "seite": 10
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
+   "ksinr": 3931,
+   "top": "7",
+   "punkt": "Ö 7",
+   "seite": 8,
+   "datum": "2022-09-14",
+   "gremium": "Sportausschuss",
+   "titel": "Anregung, das Projekt zu überdenken",
+   "beitraege": 6,
+   "worum": "Im Sportausschuss kam die Frage auf, ob die Stadt das Projekt nach den gestiegenen Kosten noch einmal überdenken soll.",
+   "positionen": [
+    {
+     "fraktion": "Piratenpartei",
+     "satz": "Regte an, das Projekt Flötenteichbad zu überdenken."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Sprach sich deutlich für ein Ganzjahresbad aus."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Ganzjähriger Schwimmunterricht sei der richtige Weg."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Wollte eine Veranstaltung, die das Projekt genau erklärt."
+    }
+   ],
+   "ergebnis": "beraten, kein Beschluss"
+  },
+  {
+   "ksinr": 3930,
+   "top": "21.1",
+   "punkt": "Ö 21.1",
+   "seite": 14,
+   "datum": "2022-09-07",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Bäderbetrieb der Stadt Oldenburg (BBO): Stadtteilbäder Eversten und Kreyenbrück – Schließung in den Ferien 2022/2023 zur Energieeinsparung",
+   "beitraege": 10,
+   "worum": "Der Ausschuss für Finanzen und Beteiligungen lehnte die geplante Ferienschließung der Stadtteilbäder Eversten und Kreyenbrück zur Energieeinsparung (Vorlage 22/0656) mehrheitlich bei einer Gegenstimme ab.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Stadtkämmerin Dr. Figura wies darauf hin, dass Kurse der Initiative Oldenburg lernt Schwimmen an anderer Stelle durchgeführt werden sollten, damit sie nicht abgesagt werden müssten."
+    },
+    {
+     "fraktion": "BBGO",
+     "satz": "Der BBGO-Geschäftsführer erläuterte die Kompensation über zwei Bahnen im OLantis für Leistungsschwimmen und Schwimmkurse und bat wegen der Kurs- und Vereinsplanung um eine erste Tendenz für die Herbstferien."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD lehnte Einschränkungen im Schwimmbetrieb und damit die Ferienschließung ab, betonte aber die politische Handlungsfähigkeit bei gravierenden Veränderungen im Winter.",
+     "seite": 15
+    },
+    {
+     "fraktion": "DIE LINKE.",
+     "satz": "DIE LINKE. lehnte die Schließung ab und sah keine Notwendigkeit für derartige Maßnahmen, vor allem in den Ferien."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen lehnte die Schließung vor allem für die Herbstferien ab, rechnete aber im Winter möglicherweise mit neuen Entwicklungen und erneutem Beratungsbedarf.",
+     "seite": 15
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "FDP/Volt hielt die Vorlage wegen der nicht geringen Gas- und Stromeinsparungen bei gleichzeitiger Berücksichtigung von Vereinsschwimmen und Schwimmenlernen für abgewogen und stimmte zu.",
+     "seite": 15
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU fragte nach den verfügbaren Bahnen für den Schwimmunterricht, lehnte die Schließung mangels aktueller Gasmangellage und wegen des Verlusts von Freizeitmöglichkeiten ab, blieb aber für den Winter gesprächsbereit.",
+     "seite": 15
+    }
+   ],
+   "ergebnis": "mehrheitlich bei einer Gegenstimme abgelehnt"
+  },
+  {
+   "ksinr": 3882,
+   "top": "9.3",
+   "punkt": "Ö 9.3",
+   "seite": 10,
+   "datum": "2022-07-11",
+   "gremium": "Rat",
+   "titel": "Bäderbetrieb der Stadt Oldenburg (BBO): Sport- und Gesundheitsbad am Flötenteich – Bestätigung des vorgestellten Vorentwurfes",
+   "beitraege": 12,
+   "worum": "Der Rat beschloss mehrheitlich bei 14 Gegenstimmen die Vorentwurfsplanung von Geising + Böker (Stand 04/2022) in Szenario 2 mit zusätzlichem Sommeraußenbecken und ohne Cabriodach (Vorlage 22/0488/1).",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Oberbürgermeister Krogmann begründete das feste Dach mit Photovoltaik mit dem Klimaneutralitätsbeschluss bis 2035, und Stadtkämmerin Dr. Figura wies den Vorwurf einseitiger Information mit Verweis auf mehrheitliche Variantenbeschlüsse der Gesellschafterversammlung zurück."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen begrüßte das Umdenken zugunsten von Photovoltaik und Klimaneutralität, verwies nach eigenen Angaben auf 27 % Mehrverbrauch durch ein Cabriodach, sah Schiebetüren zwischen Innen- und Außenbecken als guten Kompromiss und betonte den Erhalt der Stadtteilbäder.",
+     "seite": 12
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD stimmte dem geänderten Vorentwurf für ganzjährige Wasserflächen, erschwingliche Schwimmausbildung und geringere Energiekosten durch ein festes Dach mit Photovoltaik zu, regte die Einbindung von Geothermie an und kritisierte die CDU."
+    },
+    {
+     "fraktion": "DIE LINKE.",
+     "satz": "DIE LINKE. äußerte Unverständnis für die Planungsänderung, sah das Cabriodach als guten Kompromiss für den von Bürgerinnen und Bürgern erwarteten Freibadcharakter und befürchtete, der Rat diskutiere an der Bevölkerung vorbei."
+    },
+    {
+     "fraktion": "Piratenpartei",
+     "satz": "Die Piratenpartei lehnte das Bad mit Blick auf Klima und Finanzen als überdimensioniert und nicht vertretbar ab, bemängelte den Verlust des Freibadcharakters und beobachtete eine Entfremdung des Rates von der Bevölkerung.",
+     "seite": 11
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU lehnte den Beschlussvorschlag ab, weil der Entwurf den Ratsbeschluss von 2019 zum Cabriodach missachte und das Freibad mit seinen günstigeren Eintrittspreisen abschaffe, warf der Verwaltung einseitige Information vor und sorgte sich um die Stadtteilbäder.",
+     "seite": 11
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "FDP/Volt stimmte dem Verzicht auf das Cabriodach angesichts gestiegener Baukosten und Energiepreise zu, begrüßte mehr Photovoltaik zur Senkung der laufenden Kosten und drängte auf rasche Umsetzung der Bäderstrategie.",
+     "seite": 11
+    }
+   ],
+   "ergebnis": "mehrheitlich bei 14 Gegenstimmen beschlossen (Vorentwurfsplanung Geising + Böker Stand 04/2022, Szenario 2 mit Sommeraußenbecken ohne Cabriodach)"
+  },
+  {
+   "ksinr": 3927,
+   "top": "6",
+   "punkt": "Ö 6",
+   "seite": 8,
+   "datum": "2022-06-29",
+   "gremium": "Sportausschuss",
+   "titel": "Sachstand Sport- und Gesundheitsbad am Flötenteich",
+   "beitraege": 18,
+   "worum": "Der Sportausschuss beriet nach der Verweisung aus dem Ausschuss für Allgemeine Angelegenheiten den Vorentwurf von Geising + Böker ohne Cabriodach und erklärte den Punkt auf Antrag der CDU für behandelt.",
+   "positionen": [
+    {
+     "fraktion": "BBGO",
+     "satz": "Der BBGO-Geschäftsführer empfahl Variante 2 ohne Cabriodach mit über 2.000 m² Wasserfläche, großem Außenbecken und mehr als 1.000 m² zusätzlicher Photovoltaikfläche, erklärte Verzögerungen mit der Corona-Pandemie und schätzte, ein vollständiger Verzicht auf Gas sei aktuell nicht möglich."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU äußerte Erstaunen über die starke Abweichung vom Beschluss von November 2019, betonte den Erhalt des Freibadgefühls, fragte nach dem Zeitverlust sowie einer Beheizung durch Wärmepumpen und beantragte wegen weiteren Beratungsbedarfs, den Punkt als behandelt gelten zu lassen.",
+     "seite": 9
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen unterstützte die Abkehr vom Cabriodach angesichts von Energiekrise und Klimaneutralitätsziel, verwies auf den hohen Bedarf an ganzjährigen Wasserflächen für Schulen und Kinder und nannte den Bornhorster See als Ausweichmöglichkeit während der Bauzeit.",
+     "seite": 10
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD kündigte ihre Zustimmung zum geänderten Entwurf wegen veränderter Rahmenbedingungen an, verwies auf den ermittelten Bedarf aus der Bäderstrategie und trug trotz Bedenken mit, den Punkt als behandelt gelten zu lassen."
+    },
+    {
+     "fraktion": "Piratenpartei",
+     "satz": "Die Piratenpartei kritisierte die Umfunktionierung des gut laufenden Freibads sowie steigende Kosten und sprach sich dafür aus, den Weg abzubrechen und nur ein einfaches Hallenbad für den Schwimm- und Schulsport zu bauen.",
+     "seite": 10
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "FDP/Volt konnte den Verzicht auf das Cabriodach zugunsten einer Photovoltaikanlage mittragen und kündigte Zustimmung zum Vorschlag an.",
+     "seite": 10
+    },
+    {
+     "fraktion": "Stadtsportbund Oldenburg e.V. (SSB)",
+     "satz": "Der Vertreter des Stadtsportbunds erklärte, für Vereins- und Schulsport bestehe kein Bedarf an einem Cabriodach, und sah geringere Betriebskosten mit voraussichtlich niedrigeren Eintrittspreisen als Vorteil."
+    }
+   ],
+   "ergebnis": "als behandelt erklärt"
+  },
+  {
+   "ksinr": 3877,
+   "top": "7.1",
+   "punkt": "Ö 7.1",
+   "seite": 4,
+   "datum": "2022-06-27",
+   "gremium": "Ausschuss für Allgemeine Angelegenheiten",
+   "titel": "Akteneinsicht Sport- und Gesundheitsbad Flötenteich",
+   "beitraege": 1,
+   "worum": "Der Ausschuss für Allgemeine Angelegenheiten beschloss auf Antrag der CDU einstimmig Akteneinsicht der Fraktionen und Gruppen in die Planungs- und Vertragskommunikation zum Flötenteichbad.",
+   "positionen": [
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU begründete ihren Antrag vom 13.06.2022 auf Akteneinsicht in die Planungs- und Vertragskommunikation zum Sport- und Gesundheitsbad am Flötenteich."
+    }
+   ],
+   "ergebnis": "einstimmig beschlossen"
+  },
+  {
+   "ksinr": 3877,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 3,
+   "datum": "2022-06-27",
+   "gremium": "Ausschuss für Allgemeine Angelegenheiten",
+   "titel": "Sport- und Gesundheitsbad am Flötenteich – Bestätigung des vorgestellten Vorentwurfes",
+   "beitraege": 3,
+   "worum": "Der Ausschuss für Allgemeine Angelegenheiten vertagte die Entscheidung über den Vorentwurf für das Flötenteichbad (Vorlage 22/0488) einstimmig in den Sportausschuss und die Ratssitzung am 11.07.2022.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Oberbürgermeister Krogmann verwies auf die enge Abstimmung mit der BBGO und Verständnis für den Wunsch nach breitem Konsens und befürwortete bei Vertagungswunsch eine sofortige Abstimmung."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU beantragte, die Entscheidung auf den 11.07.2022 zu vertagen, die Vorlage zuvor im Sportausschuss zu beraten und eine vergleichende klimapolitische und sportpolitische Abwägung von altem Ausbauplan und neuem Entwurf vorlegen zu lassen."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Die Ausschussvorsitzende (FDP/Volt) fasste den Änderungsantrag der CDU zusammen und ließ darüber abstimmen."
+    }
+   ],
+   "ergebnis": "einstimmig vertagt in den Rat am 11.07.2022 nach vorheriger Beratung im Sportausschuss"
+  },
+  {
+   "ksinr": 3923,
+   "top": "19.1",
+   "punkt": "Ö 19.1",
+   "seite": 16,
+   "datum": "2022-06-01",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Bäderbetrieb der Stadt Oldenburg (BBO): Sport- und Gesundheitsbad am Flötenteich – Bestätigung des vorgestellten Vorentwurfes",
+   "beitraege": 7,
+   "worum": "Der Ausschuss für Finanzen und Beteiligungen stimmte der Vorentwurfsplanung von Geising + Böker (Stand 04/2022) für das Flötenteichbad mit einem zusätzlichen Sommeraußenbecken und dem Verzicht auf das 2019 beschlossene Cabriodach mehrheitlich gegen die CDU zu.",
+   "positionen": [
+    {
+     "fraktion": "BBGO",
+     "satz": "Der Geschäftsführer der BBGO stellte den Vorentwurf von Geising + Böker und die Projektkosten anhand einer Präsentation vor."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU bedauerte die Aufgabe des 2019 beschlossenen Cabriodachs zugunsten von Photovoltaik, kritisierte den Eindruck eines reinen Hallenbads und stimmte auf Fraktionsauftrag gegen den Beschlussvorschlag.",
+     "seite": 17
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Stadtkämmerin Dr. Figura begründete den Verzicht auf das Cabriodach mit dem Klimaneutralitätsbeschluss, Photovoltaikflächen, hohen Wärmeverlusten, wenigen Öffnungstagen sowie fehlenden Linien und Lichtblendungen für Rückenschwimmer."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen zeigte sich vom Entwurf überzeugt und hielt den Verzicht auf das Cabriodach angesichts des zweiten Außenbeckens, des Klimaschutzes und weniger Öffnungstage für gerechtfertigt.",
+     "seite": 17
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD sah erhebliche Argumente gegen ein Cabriodach, erinnerte an die auf CDU-Vorschlag aufgenommenen zusätzlichen Bahnen mit Steg und stimmte dem Vorentwurf zu.",
+     "seite": 17
+    }
+   ],
+   "ergebnis": "mehrheitlich bei einer Gegenstimme beschlossen (Vorentwurfsplanung Geising + Böker Stand 04/2022, Szenario 2 mit Sommeraußenbecken ohne Cabriodach)"
+  },
+  {
+   "ksinr": 3904,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 3,
+   "datum": "2022-02-09",
+   "gremium": "Sportausschuss",
+   "titel": "Einwohnerfrage zum Zeitplan des neuen Bades",
+   "beitraege": 2,
+   "worum": "Ein Einwohner fragte nach dem Stand der Planung für das Sport- und Gesundheitsbad.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Nannte den Abriss im Herbst 2022 und eine Bauzeit von 18 bis 24 Monaten."
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
+   "ksinr": 3713,
+   "top": "8.19",
+   "punkt": "Ö 8.19",
+   "seite": 16,
+   "datum": "2021-12-20",
+   "gremium": "Rat",
+   "titel": "Bäderbetrieb der Stadt Oldenburg (BBO): Saunastrategiekonzept – Erweiterung und Angebotsoptimierung der Saunalandschaft im OLantis Huntebad",
+   "beitraege": 3,
+   "worum": "Der Rat beschloss einstimmig das Saunastrategiekonzept „Stadt Land Fluss“ für das OLantis Huntebad (Vorlage 21/0782/1).",
+   "positionen": [
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU begrüßte das Saunastrategiekonzept als wirtschaftlich attraktive Investition und Bekenntnis zum Erhalt und zur Weiterentwicklung der Oldenburger Bäderinfrastruktur."
+    },
+    {
+     "fraktion": "AfD",
+     "satz": "Die AfD stimmte zu, um die Saunalandschaft gegen regionale Konkurrenz attraktiv zu halten und zu verhindern, dass das OLantis bei sinkenden Besucherzahlen zur Kostenfalle werde.",
+     "seite": 17
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD unterstützte das von der Belegschaft des Bäderbetriebs mitentwickelte Konzept zur langfristigen Sicherung der Bäderinfrastruktur.",
+     "seite": 17
+    }
+   ],
+   "ergebnis": "einstimmig beschlossen"
+  },
+  {
+   "ksinr": 3766,
+   "top": "31.2",
+   "punkt": "Ö 31.2",
+   "seite": 20,
+   "datum": "2021-12-01",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Bäderbetrieb der Stadt Oldenburg (BBO): Saunastrategiekonzept – Erweiterung und Angebotsoptimierung der Saunalandschaft im OLantis Huntebad",
+   "beitraege": 7,
+   "worum": "Der Ausschuss für Finanzen und Beteiligungen beschloss mehrheitlich bei einer Enthaltung das Saunastrategiekonzept „Stadt Land Fluss“ für das OLantis Huntebad (Vorlage 21/0782) mit einem SPD-Änderungsantrag zum Genehmigungsvorbehalt für den zweiten Bauabschnitt.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen begrüßte das Saunastrategiekonzept, mahnte wegen der unsicheren Pandemieentwicklung zur Kostenperspektive und unterstützte den SPD-Änderungsantrag für einen einheitlichen Beschluss."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Stadtkämmerin Dr. Figura betonte, dass der zweite Bauabschnitt 2024 oder 2025 erneut genehmigt werden müsse, warb aber für einen Gesamtbeschluss zur Planungssicherheit und verwies auf die Wirtschaftlichkeitsberechnung im Wirtschaftsplan."
+    },
+    {
+     "fraktion": "Die LINKE./Piratenpartei",
+     "satz": "Die LINKE./Piratenpartei fragte nach, ob das Konzept angesichts der Pandemielage und wirtschaftlicher Faktoren noch zeitgemäß sei."
+    },
+    {
+     "fraktion": "BBO/BBGO",
+     "satz": "Der Betriebsleiter des BBO und Geschäftsführer der BBGO bestätigte pandemiebedingte Einbrüche im Saunabereich, plädierte aber optimistisch für Zukunftsinvestitionen zur Sicherung der Aufenthaltsqualität."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU kündigte ihre Zustimmung an, weil die Sauna ein wesentlicher Faktor für die Einnahmen sei."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD ergänzte den Beschlussvorschlag um Punkt 5, dass die Fortführung der Baumaßnahmen im zweiten Abschnitt 2024 oder 2025 der Zustimmung beider Gremien bedürfe."
+    }
+   ],
+   "ergebnis": "SPD-Änderungsantrag einstimmig angenommen; geänderter Beschlussvorschlag mehrheitlich bei einer Enthaltung angenommen"
+  },
+  {
+   "ksinr": 3766,
+   "top": "30",
+   "punkt": "Ö 30",
+   "seite": 19,
+   "datum": "2021-12-01",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Bäderbetriebsgesellschaft Oldenburg mbH (BBGO): Wirtschaftsplan 2022",
+   "beitraege": 1,
+   "worum": "Der Ausschuss für Finanzen und Beteiligungen beschloss einstimmig den Wirtschaftsplan 2022 der BBGO mit einem maximalen Fehlbedarf von 4.944.551 € und erhielt eine Erläuterung der Aufgabenteilung zwischen BBO und BBGO.",
+   "positionen": [
+    {
+     "fraktion": "BBGO",
+     "satz": "Der BBGO-Geschäftsführer bezeichnete den Wirtschaftsplan 2022 bei Personal und Raum/Energie als wesentlich geprägt und erläuterte, dass der BBO als Eigentümer aller Bäderimmobilien diese zu Selbstkosten an die BBGO verpachte."
+    }
+   ],
+   "ergebnis": "einstimmig beschlossen (maximaler Fehlbedarf 4.944.551 €)"
+  },
+  {
+   "ksinr": 3626,
+   "top": "7.1",
+   "punkt": "Ö 7.1",
+   "seite": 6,
+   "datum": "2021-09-08",
+   "gremium": "Sportausschuss",
+   "titel": "Tarifsysteme Freibad am Flötenteich und OLantis Freibad",
+   "beitraege": 4,
+   "worum": "Auf Antrag der CDU berichtete der BBGO-Geschäftsführer im Sportausschuss über den damaligen Zeitplan für Abriss und Neubau am Flötenteich sowie die Gültigkeit von Freibad-Wertkarten.",
+   "positionen": [
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU erläuterte ihren Antrag zu Schließungszeiten des Freibads am Flötenteich, zur Einlösbarkeit der Wertkarten und zur möglichen Einführung von Wertkarten im OLantis Freibad."
+    },
+    {
+     "fraktion": "BBGO",
+     "satz": "Der BBGO-Geschäftsführer nannte den 29.08.2022 als Abrissbeginn, Oktober 2022 als Baustart und Ende 2023/Anfang 2024 als geplante Fertigstellung, sagte die Einlösbarkeit der Flötenteich-Wertkarten während der Bauzeit in Eversten, Kreyenbrück und im OLantis Freibad sowie die Auszahlung von Restguthaben zu."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen fragte nochmals nach den genauen Abrissdaten und ob die Schwimmflächen am Flötenteich tatsächlich nur im Sommer 2023 nicht zur Verfügung stünden.",
+     "seite": 7
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 3728,
+   "top": "14.1",
+   "punkt": "Ö 14.1",
+   "seite": 9,
+   "datum": "2021-06-02",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Bäderbetrieb der Stadt Oldenburg (BBO): Neubau des Sport- und Gesundheitsbades am Flötenteich – Verfahren zur Bindung eines Architekturbüros",
+   "beitraege": 4,
+   "worum": "Der Ausschuss für Finanzen und Beteiligungen beschloss mehrheitlich ein Verhandlungsverfahren ohne Planungswettbewerb zur Vergabe der Architektenleistungen für das Flötenteichbad (Vorlage 21/0402).",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen lehnte die Vorlage ab, vermisste die klare Betonung des erneuerbaren Energiekonzepts, forderte einen Planungswettbewerb für die gestalterisch und finanziell beste Lösung und kritisierte, die Politik sei zweieinhalb Jahre nicht aktiv beteiligt worden."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD unterstützte das Verhandlungsverfahren, verwies auf ein bereits mit Mitarbeitenden erarbeitetes Betriebskonzept samt regenerativen Energiebausteinen und drängte auf schnellstmögliche Schaffung zusätzlicher Wasserflächen."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei lehnte ein Totalunternehmerverfahren wegen befürchteter Nachteile für Arbeitsbedingungen ab, trug den Verzicht auf einen Planungswettbewerb jedoch mit."
+    }
+   ],
+   "ergebnis": "mehrheitlich bei drei Gegenstimmen und einer Enthaltung beschlossen"
+  },
+  {
+   "ksinr": 3550,
+   "top": "7",
+   "punkt": "Ö 7",
+   "seite": 5,
+   "datum": "2020-10-07",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Änderung des Wirtschaftsplanes 2020 der Bäderbetriebsgesellschaft Oldenburg mbH (BBGO)",
+   "beitraege": 2,
+   "worum": "Der Ausschuss für Finanzen und Beteiligungen beschloss einstimmig den geänderten Wirtschaftsplan 2020 der BBGO mit einem maximalen Fehlbedarf von 4.843.336 €.",
+   "positionen": [
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "WFO-LKR fragte, weshalb der Zuschussbedarf der BBGO gestiegen sei und welche Gegenmaßnahmen bereits ergriffen worden seien."
+    },
+    {
+     "fraktion": "BBGO",
+     "satz": "Der Geschäftsführer der BBGO erklärte den höheren Zuschussbedarf mit pandemiebedingten Besuchereinbrüchen vor allem im Erlebnisbad und in der Sauna und verwies auf Schließung, Kurzarbeit, Hygienekonzepte und Online-Eintrittskarten."
+    }
+   ],
+   "ergebnis": "einstimmig beschlossen (maximaler Fehlbedarf 4.843.336 €)"
+  },
+  {
+   "ksinr": 3184,
+   "top": "9.14",
+   "punkt": "Ö 9.14",
+   "seite": 22,
+   "datum": "2019-11-25",
+   "gremium": "Rat",
+   "titel": "Bäderbetrieb Oldenburg (BBO) – Sport- und Gesundheitsbad am Flötenteich",
+   "beitraege": 6,
+   "worum": "Der Rat beschloss einstimmig das konkretisierte Raumprogramm für den rund 20 Mio. € teuren Neubau des Sport- und Gesundheitsbades am Flötenteich (Vorlage 19/0832/1) einschließlich Cabriodach und dem Auftrag für ein regeneratives Energiekonzept.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Oberbürgermeister Krogmann nannte das Investitionsvolumen von rund 20 Mio. € sowie steigende Betriebskosten gerechtfertigt für mehr Schwimmzeiten, Kinderschwimmausbildung und Lebensqualität im Stadtnorden und sagte zu, die Ideen von Bündnis 90/Die Grünen zur energetischen Optimierung mitzudenken und deren Mehrkosten zu beziffern."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU befürwortete die Investition von rund 20 Mio. € als notwendig für Sportvereine, Familien und Schwimmausbildung, verteidigte die Cabriovariante gegen hohe Freibad-Betriebskosten bei schlechtem Wetter und betonte den gleichzeitigen Erhalt und die Sanierung der Stadtteilbäder Eversten und Kreyenbrück.",
+     "seite": 23
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD wertete den Beschluss als zweiten Meilenstein der Bäderlandschaft für mehr Wasserfläche, Schwimmausbildung, Gastronomie und Camping-Servicegebäude und stimmte zu.",
+     "seite": 23
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen unterstützte den Neubau grundsätzlich, forderte angesichts des Energiebedarfs von mehr als 1.000 Haushalten jedoch verbindliche Vorgaben für maximale Dämmung, Wärmerückgewinnung, Erdwärme mit Wärmepumpe, Erdkollektor und Photovoltaik.",
+     "seite": 24
+    },
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "WFO-LKR begrüßte den Grundsatzbeschluss zum Sport- und Gesundheitsbad am Flötenteich.",
+     "seite": 25
+    }
+   ],
+   "ergebnis": "einstimmig beschlossen (Absätze 2 und 3 des Änderungsantrags Bündnis 90/Die Grünen jeweils mehrheitlich bei 16 Gegenstimmen abgelehnt)"
+  },
+  {
+   "ksinr": 3159,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 3,
+   "datum": "2019-11-13",
+   "gremium": "Sportausschuss",
+   "titel": "Bäderbetrieb Oldenburg (BBO) – Strategie für die Entwicklung der Bäderlandschaft in Oldenburg – Sport- und Gesundheitsbad am Flötenteich",
+   "beitraege": 10,
+   "worum": "Der Sportausschuss konkretisierte einstimmig das Raum- und Beckenprogramm des Neubaus am Flötenteich (Vorlage 19/0832) einschließlich Cabriodach, Freibadelementen und Auftrag für ein regeneratives Energiekonzept.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Oberbürgermeister Krogmann bezeichnete das Ganzjahresbad als wichtigen Teil der Bäderstrategie, und die Verwaltung betonte, nach dem Grundsatzbeschluss würden Feinheiten Schritt für Schritt geklärt."
+    },
+    {
+     "fraktion": "BBGO",
+     "satz": "Der Geschäftsführer der BBGO stellte die Präsentation vor und teilte auf Nachfrage mit, eine Begrenzung der Öffnungstage für ein Cabriodach sei ihm nicht bekannt."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD unterstützte den Beschlussvorschlag, beantragte die Gestaltung der Freibadelemente analog zum Nichtschwimmerbecken im OLantis und sprach sich für die Berücksichtigung des Grünen-Antrags aus.",
+     "seite": 4
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU zeigte sich erfreut über das Ergebnis, unterstützte den SPD-Antrag zum Freibadelement sowie Absatz 1 des Grünen-Antrags, lehnte jedoch die Absätze 2 und 3 des Grünen-Antrags ab.",
+     "seite": 4
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen erläuterte den eigenen Änderungsantrag zur regenerativen Energieversorgung als Prüfanregung und stimmte dem geänderten Gesamtbeschluss zu.",
+     "seite": 4
+    },
+    {
+     "fraktion": "Stadtsportbund Oldenburg e.V. (SSB)",
+     "satz": "Der Stadtsportbund favorisierte Szenario 4 als ausgewogene Lösung, die den Ansprüchen von Vereinen und Schulen gerecht werde."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei sprach sich für Szenario 4 sowie den Änderungsantrag von Bündnis 90/Die Grünen aus und bewertete den langwierigen Prozess als lohnend.",
+     "seite": 4
+    },
+    {
+     "fraktion": "Vertr. für den Frauensport / Gleichstellung",
+     "satz": "Die Vertreterin für den Frauensport fragte nach, ob die Zahl der möglichen Öffnungstage bei einem Cabriodach begrenzt sei."
+    }
+   ],
+   "ergebnis": "einstimmig beschlossen (SPD-Änderungsantrag und Absatz 1 des Grünen-Antrags einstimmig angenommen; Absätze 2 und 3 des Grünen-Antrags mit 4 Nein-Stimmen und 3 Enthaltungen abgelehnt)"
+  },
+  {
+   "ksinr": 3321,
+   "top": "16",
+   "punkt": "Ö 16",
+   "seite": 11,
+   "datum": "2019-11-06",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Bäderbetrieb Oldenburg (BBO) – Strategie für die Entwicklung der Bäderlandschaft in Oldenburg – Sport- und Gesundheitsbad am Flötenteich",
+   "beitraege": 8,
+   "worum": "Der Ausschuss für Finanzen und Beteiligungen ließ sich die Szenarien für das Sport- und Gesundheitsbad am Flötenteich (Vorlage 19/0832) vorstellen, erörterte Baukosten und das Energiekonzept und erklärte den Punkt einstimmig für behandelt.",
+   "positionen": [
+    {
+     "fraktion": "BBO/BBGO",
+     "satz": "Der Betriebsleiter von BBO und Geschäftsführer der BBGO stellte die Szenarien für das Bad am Flötenteich vor und erklärte, die Darstellungen des Außenbeckens seien nur Platzhalter vor der zu beschließenden Planung."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD fragte nach der künftigen Gestaltung des zusätzlichen, bis 1,20 m tiefen Außenbeckens und ob Freibadelemente analog zum Nichtschwimmerbecken im OLantis vorgesehen seien.",
+     "seite": 12
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU verwies auf die um 4,4 % gestiegenen Baukosten laut Baukostenindex seit September 2018, hielt den allgemeinen Auftrag für ein regeneratives Energiekonzept für ausreichend und beantragte, den Punkt als behandelt gelten zu lassen.",
+     "seite": 12
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen stellte einen Änderungsantrag als Tischvorlage für ein umfassendes Konzept zur Nutzung regenerativer Energien beim Neubau vor.",
+     "seite": 12
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Oberbürgermeister Krogmann erklärte, es spreche nichts dagegen, den Änderungsantrag von Bündnis 90/Die Grünen als Prüfauftrag anzusehen."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei hielt den Änderungsantrag von Bündnis 90/Die Grünen für sinnvoll, befürwortete Variante 4 und begrüßte den Erhalt des Campingplatzes in seiner bisherigen Größe.",
+     "seite": 12
+    }
+   ],
+   "ergebnis": "als behandelt erklärt (11 Ja-Stimmen)"
+  },
+  {
+   "ksinr": 3157,
+   "top": "6.1",
+   "punkt": "Ö 6.1",
+   "seite": 4,
+   "datum": "2019-06-12",
+   "gremium": "Sportausschuss",
+   "titel": "Bäderstrategiekonzept: Stand der Planung",
+   "beitraege": 17,
+   "worum": "Auf Antrag der CDU berichtete die Bäderbetriebsgesellschaft über den Stand der Planung.",
+   "positionen": [
+    {
+     "fraktion": "Bäderbetriebsgesellschaft",
+     "satz": "Rechnete mit dem Baubeginn 2021 und drei weiteren Sommern im alten Freibad."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Fragte nach dem Zeitplan für das neue Bad.",
+     "seite": 5
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Fragte nach der größeren Variante und wollte den Behindertenbeirat beteiligen.",
+     "seite": 5
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Wollte die Arbeitsgruppe wie geplant tagen lassen und danach die Verbände beteiligen.",
+     "seite": 5
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Eine andere Zusammensetzung der Arbeitsgruppe müsse der Rat beschließen.",
+     "seite": 5
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Fragte nach den Plänen für das Bewegungsbad des Klinikums.",
+     "seite": 5
+    },
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "Erinnerte an die Zusage, den Turmspringer aus dem alten Hallenbad wieder anzubringen.",
+     "seite": 5
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 3221,
+   "top": "23.1",
+   "punkt": "Ö 23.1",
+   "seite": 16,
+   "datum": "2019-06-05",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Sachstand der Planungen für den Bäderneubau am Flötenteich",
+   "beitraege": 2,
+   "worum": "Auf Antrag von Bündnis 90/Die Grünen fragte der Ausschuss nach dem Sachstand der Planungen für den Bäderneubau am Flötenteich.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen stellte seinen Antrag vom 03.05.2019 zum Sachstand der Planungen für den Bäderneubau am Flötenteich vor."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Verwaltung konnte noch keine Auskünfte geben und verwies auf das dritte Treffen der interfraktionellen Arbeitsgruppe am 27.06.2019 sowie konkrete Ergebnisse nach den Sommerferien."
+    }
+   ],
+   "ergebnis": ""
+  },
+  {
+   "ksinr": 3217,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 5,
+   "datum": "2019-01-14",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Bäderbetrieb Oldenburg (BBO) – Strategie für die Entwicklung der Bäderlandschaft in Oldenburg",
+   "beitraege": 15,
+   "worum": "Der Ausschuss für Finanzen und Beteiligungen beriet in einer Sondersitzung die Bäderstrategie (Vorlage 18/0889/1) und empfahl den detaillierten Änderungsantrag von SPD und CDU mit 9 zu 2 Stimmen.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Verwaltung erinnerte daran, aus Kostengründen eine deutlich kleinere Variante als den SPD/CDU-Antrag zu bevorzugen, räumte ein, dass auf dieser Basis geplant werde und Kosten erst danach feststünden, und Oberbürgermeister Krogmann erklärte konkrete Kostenangaben noch für zu früh."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen kritisierte, dass der SPD/CDU-Vorschlag bereits Details statt nur Grundsätze festlege, und beantragte, das OLantis erst nach Erneuerung der Stadtteilbäder Kreyenbrück und Eversten weiterzuentwickeln.",
+     "seite": 6
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD stellte den gemeinsamen Antrag mit der CDU vor, begründete den Verzicht auf das 80-m²-Außenbecken mit hohen Energiekosten, verwies auf den voraussichtlichen Wegfall der Bewegungsbäder Bischof Stählin und Klinikum und bezeichnete die Stadtteilbäder als gegenwärtig funktionsfähig."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU nahm höhere Kosten als Teil der öffentlichen Daseinsvorsorge bewusst in Kauf, bat um parallele Prüfung von Neubaukonzepten für Eversten und Kreyenbrück und hielt die zeitliche Reihenfolge im Grünen-Antrag für entbehrlich."
+    },
+    {
+     "fraktion": "DIE LINKE./Piratenpartei",
+     "satz": "DIE LINKE./Piratenpartei begrüßte den gemeinsamen Antrag von SPD und CDU, sprach sich für die Sanierung der Stadtteilbäder aus und lehnte die zeitliche Reihenfolge im Antrag von Bündnis 90/Die Grünen als problematisch ab.",
+     "seite": 6
+    },
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "WFO-LKR unterstützte den SPD/CDU-Antrag trotz höherer Kosten, da Vielfalt und insbesondere ein Freibad für die Bevölkerung sehr wichtig seien.",
+     "seite": 6
+    },
+    {
+     "fraktion": "BBO",
+     "satz": "Der Betriebsleiter des BBO bezifferte die Investitionskosten für den Saunaumbau im OLantis auf 2,5 Mio. € bei rund 15 Jahren Abschreibungszeitraum und dem Ziel von 25.000 zusätzlichen Besuchern und warnte vor einem Beginn erst 2025/2026."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Die FDP fragte nach der Rentabilitätsdauer der 2,5 Mio. € Investitionskosten für die OLantis-Sauna.",
+     "seite": 6
+    }
+   ],
+   "ergebnis": "Änderungsantrag SPD/CDU mit 9 Ja-Stimmen und 2 Nein-Stimmen angenommen; Änderungsantrag Bündnis 90/Die Grünen mit 2 Ja-Stimmen, 8 Nein-Stimmen und 1 Enthaltung abgelehnt"
+  },
+  {
+   "ksinr": 3175,
+   "top": "6.1",
+   "punkt": "Ö 6.1",
+   "seite": 6,
+   "datum": "2019-01-14",
+   "gremium": "Rat",
+   "titel": "Bäderbetrieb Oldenburg (BBO) – Strategie für die Entwicklung der Bäderlandschaft in Oldenburg",
+   "beitraege": 10,
+   "worum": "Der Rat beschloss die Bäderstrategie 2019–2030 (Vorlage 18/0889/1) in der Fassung des gemeinsamen Änderungsantrags von SPD und CDU für die große Lösung am Flötenteich und den Erhalt der Stadtteilbäder.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD unterstützte mit der CDU die große Lösung für den Stadtnorden nach dem Verlust des Bewegungsbads Bischof Stählin, befürwortete den Erhalt der Stadtteilbäder, stellte ein Solebad zunächst zurück und hielt laufende Investitionen ins OLantis für notwendig.",
+     "seite": 7
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU warb für die große Lösung als ausgewogenes Angebot der Daseinsvorsorge mit wettkampftauglichem Hallenbad, separatem Freibad mit sechs 25-Meter-Bahnen, Erhalt beziehungsweise Neubauprüfung der Stadtteilbäder sowie Aufwertung der OLantis-Saunen.",
+     "seite": 7
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen lehnte den SPD/CDU-Antrag wegen fehlender Folgekostenberechnung und vermuteter 30 Mio. € Investitionskosten ab, forderte den Substanzerhalt der Stadtteilbäder vor der OLantis-Weiterentwicklung und verlangte modulare Flexibilität angesichts unsicherer Steuereinnahmen.",
+     "seite": 8
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei unterstützte den Antrag von SPD und CDU für das Ganzjahresbad am Flötenteich und die Sanierung der Stadtteilbäder, um mehr Wasserflächen für Kinder und Schwimmsport zu schaffen, und befürwortete lediglich Ziffer 3 des Grünen-Antrags.",
+     "seite": 8
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Die FDP stimmte dem Antrag von SPD und CDU einschließlich 8-Bahnen-Hallenbad, 6-Bahnen-Außenbecken und Stadtteilbädern zu, bezweifelte aber die öffentliche Daseinsvorsorge bei einem Solebad (über 5 Mio. € Einsparpotenzial laut FDP bei privatem Investor) und hielt 2,5 Mio. € für die OLantis-Sauna nicht für dringend.",
+     "seite": 8
+    },
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "WFO-LKR unterstützte die große Lösung von SPD und CDU für ein breites Angebot aus Sport, Wellness und Gesundheit und hielt den nach ihrer Angabe von 2,4 Mio. € auf 3,25 Mio. € steigenden Zuschuss für verkraftbar.",
+     "seite": 8
+    }
+   ],
+   "ergebnis": "mehrheitlich bei 12 Gegenstimmen beschlossen (Änderungsantrag SPD/CDU mehrheitlich bei 12 Gegenstimmen angenommen; Änderungsanträge Bündnis 90/Die Grünen abgelehnt)"
+  },
+  {
+   "ksinr": 2985,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 6,
+   "datum": "2018-12-12",
+   "gremium": "Sportausschuss",
+   "titel": "Bäderbetrieb Oldenburg (BBO) – Strategie für die Entwicklung der Bäderlandschaft in Oldenburg",
+   "beitraege": 15,
+   "worum": "Der Sportausschuss beriet die Bäderstrategie 2019–2030 (Vorlage 18/0889) und empfahl nach Streichung einzelner Formulierungen einstimmig den Grundsatzbeschluss für das Sport- und Gesundheitsbad am Flötenteich sowie den Erhalt der Stadtteilbäder.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Verwaltung drängte auf ein politisches Signal noch vor Jahresende, verwies auf den Wegfall des Bades im Bischof-Stählin-Haus und die Auslastung des OLantis, sagte die Streichung der Begriffe Basisvariante und bei Bedarf zu und kündigte vertiefte Planungen für das erste Quartal 2019 an."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU sprach sich nach einer Klausurtagung für acht 25-Meter-Bahnen, einen verschiebbaren Steg, ein Freibad, einen größeren Randbereich für Wettkämpfe und einen Hubboden aus, beantragte zunächst eine Vertagung wegen der Begriffe Basisvariante und bei Bedarf und stimmte nach deren Streichung zu."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen priorisierte ein Schwimmbad am Flötenteich vor den Stadtteilbädern und der OLantis-Sanierung, hielt eine Investition von 30 Mio. € für nicht finanzierbar, erwog zunächst den Verzicht auf Module und stimmte nach der Streichung der beanstandeten Begriffe ebenfalls zu."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Die FDP sah im Grundsatzbeschluss noch alle Optionen offen, äußerte Vertrauen in BBGO und Verwaltung, warnte vor Verzögerungen und bat die CDU um Rücknahme des Vertagungsantrags."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD trug den geänderten Beschlussvorschlag mit und lehnte eine Vertagung nach monatelanger Beratung ab.",
+     "seite": 7
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei sprach sich gegen eine Vertagung aus, sofern die Begriffe Basisvariante und bei Bedarf gestrichen würden.",
+     "seite": 7
+    }
+   ],
+   "ergebnis": "einstimmig beschlossen (geänderter Beschlussvorschlag unter Streichung von „Basisvariante“ und „bei Bedarf“)"
+  },
+  {
+   "ksinr": 2985,
+   "top": "4",
+   "punkt": "Ö 4",
+   "seite": 4,
+   "datum": "2018-12-12",
+   "gremium": "Sportausschuss",
+   "titel": "Einwohnerfragen zur Bäderstrategie",
+   "beitraege": 9,
+   "worum": "Eine Einwohnerfrage zielte darauf, wie verbindlich die Sanierung der Stadtteilbäder beschlossen wird.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Sagte zu, nötige Sanierungen in Kreyenbrück bei Bedarf vorzuziehen."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Wenn eine Sanierung technisch nötig ist, müsse sie gemacht werden.",
+     "seite": 5
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Hätte die Fragen gern vorab bekommen.",
+     "seite": 5
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
+   "ksinr": 2968,
+   "top": "12",
+   "punkt": "Ö 12",
+   "seite": 9,
+   "datum": "2018-12-05",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Bäderbetrieb Oldenburg (BBO) – Strategie für die Entwicklung der Bäderlandschaft in Oldenburg",
+   "beitraege": 10,
+   "worum": "Der Ausschuss für Finanzen und Beteiligungen beriet über die Bäderstrategie des Bäderbetriebs Oldenburg (Vorlage 18/0889) und vertagte den Beschluss einstimmig in eine Sondersitzung am 14.01.2019.",
+   "positionen": [
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei lehnte eine Abstimmung an diesem Tag ab, kritisierte die erst für 2023 bis 2026 vorgesehene Sanierung der Stadtteilbäder als zu spät und verlangte gleiche Priorität für Flötenteich und Stadtteilbäder."
+    },
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "WFO-LKR erkundigte sich nach neuen Erkenntnissen zum nach einem Brand im Mai 2017 geschlossenen und zuvor kostendeckend betriebenen Bad im Altenzentrum Bischof Stählin."
+    },
+    {
+     "fraktion": "Bäderbetrieb Oldenburg (BBO)",
+     "satz": "Der Betriebsleiter des BBO teilte mit, die Diakonie Oldenburg habe den Pachtvertrag für das Bad im Altenzentrum Bischof Stählin trotz angebotener höherer Pacht gekündigt, weil andere bauliche Maßnahmen wie Brandschutz Vorrang hätten und die Sanierungskosten zu hoch seien."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU regte eine Vertagung im Rahmen der Haushaltsberatungen 2019 an, kritisierte den Begriff Basisvariante als Festlegung und wollte die Worte bei Bedarf bei der Sanierung der Stadtteilbäder streichen.",
+     "seite": 10
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD sah die Stadtteilbäder Kreyenbrück und Eversten nicht als so marode an, dass sie geschlossen werden müssten, betonte den Bedarf an ausreichenden Wasserkapazitäten und verwies auf die eigenständige Entscheidungsbefugnis des Sportausschusses.",
+     "seite": 10
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen sprach sich für eine Vertagung aus, wertete den Begriff Basisvariante als klare Vorgabe der Verwaltung und verwies wegen des reduzierten Finanzausgleichs auf weiteren Beratungsbedarf zur Finanzierbarkeit.",
+     "seite": 10
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Die FDP fragte nach, ob der Sportausschuss trotz einer Vertagung im Finanzausschuss am 12.12.2018 über die Vorlage abstimmen werde.",
+     "seite": 10
+    }
+   ],
+   "ergebnis": "einstimmig vertagt"
+  },
+  {
+   "ksinr": 2984,
+   "top": "7",
+   "punkt": "Ö 7",
+   "seite": 5,
+   "datum": "2018-11-14",
+   "gremium": "Sportausschuss",
+   "titel": "Neubau eines Sport- und Gesundheitsbades am Flötenteich",
+   "beitraege": 20,
+   "worum": "Die Verwaltung stellte das Ergebnis der Arbeitsgruppe aller Fraktionen vor: ein Ganzjahresbad am Flötenteich und den Erhalt der beiden Stadtteilbäder.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Schlug ein Ganzjahresbad am Flötenteich und den Erhalt beider Stadtteilbäder vor."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Kündigte Zustimmung zum Grundsatzbeschluss an.",
+     "seite": 6
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Stand hinter dem Konzept und fragte, ob einzelne Teile nacheinander gebaut werden können.",
+     "seite": 6
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Unterstützte den Vorschlag der Verwaltung im Ausschuss.",
+     "seite": 7
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Wollte in der eigenen Klausur darüber beraten.",
+     "seite": 6
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Verwies auf die große Investition und fragte, was sofort nötig ist und was warten kann.",
+     "seite": 6
+    },
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "Sprach sich für eine vernünftige Bäderlandschaft aus und fragte nach dem Bad im Bischof Stählin.",
+     "seite": 7
+    }
+   ],
+   "ergebnis": "beraten, kein Beschluss"
+  },
+  {
+   "ksinr": 2983,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 4,
+   "datum": "2018-09-12",
+   "gremium": "Sportausschuss",
+   "titel": "Neubau eines Sport- und Gesundheitsbades am Flötenteich",
+   "beitraege": 4,
+   "worum": "Die Verwaltung berichtete im Sportausschuss mündlich über den Stand der interfraktionellen Arbeitsgruppe zum Neubau des Sport- und Gesundheitsbades und zum Erhalt der Stadtteilbäder.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Verwaltung berichtete von grundsätzlicher Verständigung der Fraktionen über Neubau und Erhalt der Stadtteilbäder, kündigte das nächste Gespräch für den 26.09.2018 an und erläuterte, dass die BBGO Bauherrin wäre und die Mittel über deren vom Rat zu beschließenden Wirtschaftsplan veranschlagt würden."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei forderte, das Einvernehmen bereits zum Verwaltungsentwurf 2019 und nicht erst mit dem Haushaltsbeschluss im Rat herzustellen."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD sprach sich für den Neubau eines Sport- und Gesundheitsbades und die Sanierung der Stadtteilbäder aus und sah die Investition im Wirtschaftsplan der BBGO statt im originären Stadthaushalt."
+    }
+   ],
+   "ergebnis": ""
+  },
+  {
+   "ksinr": 2917,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 4,
+   "datum": "2018-06-25",
+   "gremium": "Rat",
+   "titel": "Einwohnerfrage: Erhalt des Hallenbads Eversten",
+   "beitraege": 9,
+   "worum": "Eine Einwohnerin übergab eine Liste mit Namen von Menschen, die das Hallenbad Eversten behalten wollten. Alle Fraktionen antworteten.",
+   "positionen": [
+    {
+     "fraktion": "Oberbürgermeister",
+     "satz": "Die Stadtteilbäder sollten bleiben, im Stadtnorden denke man über ein Ganzjahresbad nach."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Unterstützte ein Bad am Flötenteich, aber nicht auf Kosten von Eversten und Kreyenbrück.",
+     "seite": 6
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Unterstützte ein Bad im Norden und den Erhalt der Stadtteilbäder.",
+     "seite": 6
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Wollte die Stadtteilbäder erhalten und Sanierung gegen Neubau abwägen.",
+     "seite": 7
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Wandte sich gegen die Schließung von Bädern.",
+     "seite": 7
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Begrüßte ein Bad im Stadtnorden, wenn das Freibad erhalten bleibt, und wollte die Stadtteilbäder behalten.",
+     "seite": 7
+    },
+    {
+     "fraktion": "AfD",
+     "satz": "Schwimmkurse und Zeiten für Vereine müssten Vorrang vor einem Gesundheitsbad haben. Eversten solle bleiben.",
+     "seite": 7
+    },
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "Hielt eine große Lösung für reizvoll, warnte aber vor einem deutlich höheren Zuschuss.",
+     "seite": 7
+    }
+   ],
+   "ergebnis": "beantwortet"
+  },
+  {
+   "ksinr": 2963,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 6,
+   "datum": "2018-06-06",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Neubau eines Sport- und Gesundheitsbades am Flötenteich",
+   "beitraege": 33,
+   "worum": "Der Ausschuss für Finanzen und Beteiligungen beriet gemeinsam mit dem Schulausschuss über den Neubau eines Sport- und Gesundheitsbades am Flötenteich sowie den Erhalt der Stadtteilbäder und vertagte die Entscheidung zugunsten eines gemeinsamen Beschlussvorschlags.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Verwaltung plädierte für den Neubau eines Sport- und Gesundheitsbades am Flötenteich ohne automatische Schließung eines Stadtteilbads, warnte vor einer zweijährigen Schließung fast aller Bäder bei einem CDU-Junktim und berichtete von einer bereits durch die BBGO beauftragten Vorstudie mit Ergebnissen ab Mitte September."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU war nicht gegen den Neubau am Flötenteich, gab aber dem Erhalt der Stadtteilbäder Priorität, hielt den SPD-Zusatz für nicht akzeptabel und forderte ein Gesamtkonzept mit gesicherten Finanzmitteln für alle Standorte."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Bündnis 90/Die Grünen lehnte den Verwaltungsvorschlag ab, forderte ein gesamtstädtisches Konzept samt Kostenschätzungen für etwaige Neubauten in Eversten und Kreyenbrück sowie Planungsmitteln im Haushalt und wünschte sich zeitnah weitere Zahlen."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD unterstützte den zügigen Neubau mit Planungsmitteln im Haushalt 2019, lehnte eine Priorisierung ab und beantragte die Ergänzung des Beschlussvorschlags um den Erhalt der Stadtteilbäder beziehungsweise ihrer Wasserflächen in Kreyenbrück und Eversten.",
+     "seite": 8
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe DIE LINKE./Piratenpartei lehnte den Verwaltungsvorschlag ab, sah Neubau am Flötenteich und Sanierung sowie Erhalt der Stadtteilbäder als gleichgewichtig an und bevorzugte ein verbindliches Gesamtkonzept auf Basis von CDU- und Grünen-Antrag."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Die FDP sah Konsens über den Neubau am Flötenteich, bewertete den CDU-Antrag als verzögerndes Junktim und befürwortete den Verwaltungsvorschlag.",
+     "seite": 7
+    },
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "WFO-LKR unterstützte den Verwaltungsvorschlag und ein vorheriges Gesamtkonzept, schätzte laut eigenem Beitrag aber einen Anstieg des jährlichen Zuschusses von bisher 2,4 Mio. € auf mindestens 4 Mio. € und schlug einen Bürgerentscheid vor.",
+     "seite": 8
+    },
+    {
+     "fraktion": "Schülervertreter",
+     "satz": "Die Schülervertreter lehnten den Verwaltungsvorschlag ab und machten eine Zustimmung zum SPD-Ergänzungsantrag davon abhängig, dass Standorte und Wasserflächen der Stadtteilbäder in Eversten und Kreyenbrück erhalten bleiben."
+    }
+   ],
+   "ergebnis": "einstimmig vertagt (im AFB und im Schulausschuss getrennt einstimmig)"
+  },
+  {
+   "ksinr": 2980,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 3,
+   "datum": "2018-04-11",
+   "gremium": "Sportausschuss",
+   "titel": "Bäderstrategiekonzept: Besuch der Bäder in Rees und Osnabrück",
+   "beitraege": 11,
+   "worum": "Der Sportausschuss wertete den Besuch von zwei Bädern aus, die als Vorbild für Oldenburg infrage kamen.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Wollte vor der Sommerpause eine Vorlage zum Beschluss vorlegen."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Das Bad in Rees solle Vorbild sein. Beschlossen werden solle ein Gesamtkonzept.",
+     "seite": 4
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Das Konzept aus Rees solle in die Planung einfließen."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Wollte abwarten, wie die Eindrücke in die Planung einfließen.",
+     "seite": 4
+    }
+   ],
+   "ergebnis": "beraten, kein Beschluss"
+  },
+  {
+   "ksinr": 2979,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 4,
+   "datum": "2018-03-14",
+   "gremium": "Sportausschuss",
+   "titel": "Bäderstrategiekonzept: Stellungnahme der Schulen",
+   "beitraege": 19,
+   "worum": "Ein Sprecher der Gymnasien und Gesamtschulen stellte dar, was die Schulen vom Bäderkonzept brauchen.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Zuerst sei zu klären, ob ein neues Bad im Stadtnorden gebraucht wird und bezahlbar ist."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Hielt das OLantis für ungeeignet für den Schulsport und wollte alle Bäder zusammen bewerten."
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Begrüßte die Stellungnahme und vermisste im Gutachten eine Aussage zum OLantis."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Fragte, ob das Land die Stadt verpflichten könne, Hallenbäder bereitzustellen."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Der Bedarf der Schulen sei deutlich geworden."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Berichtete von täglichen Mails für und gegen eine 50-Meter-Bahn.",
+     "seite": 5
+    },
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "Mehr Kinder müssten schwimmen können, dafür fehle es nicht nur an Wasserzeiten."
+    },
+    {
+     "fraktion": "AfD",
+     "satz": "Fragte, wie in den zwei Jahren zuvor ohne die Angaben der Schulen gearbeitet worden sei.",
+     "seite": 5
+    }
+   ],
+   "ergebnis": "beraten, kein Beschluss"
+  },
+  {
+   "ksinr": 2978,
+   "top": "5.2",
+   "punkt": "Ö 5.2",
+   "seite": 4,
+   "datum": "2018-02-14",
+   "gremium": "Sportausschuss",
+   "titel": "Schwimmunterricht an Oldenburger Grundschulen",
+   "beitraege": 27,
+   "worum": "Der Sportausschuss sprach über einen Bericht zum Schwimmunterricht an Grundschulen, der in das Bäderkonzept einfließen sollte.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Oldenburg brauche mehr überdachte Wasserfläche mit Schwerpunkt Sport, kein weiteres Spaßbad."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Nannte den Befund gravierend. Das Land müsse mehr Lehrkräfte stellen."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Wollte bei den Schulen nachfragen und den Verfasser der Stellungnahme der Gymnasien einladen.",
+     "seite": 5
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Sah die Sitzung als Auftakt. Es fehlten noch viele Zahlen, entscheiden müsse die Politik Mitte 2018.",
+     "seite": 5
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Nannte den Bericht eine gute Grundlage und bezweifelte die Zahl der Schulen.",
+     "seite": 5
+    }
+   ],
+   "ergebnis": "beraten, kein Beschluss"
+  },
+  {
+   "ksinr": 2623,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 4,
+   "datum": "2017-12-13",
+   "gremium": "Sportausschuss",
+   "titel": "Bäderstrategiekonzept: fünf Varianten des Gutachters",
+   "beitraege": 38,
+   "worum": "Das Büro PROFUND stellte fünf Wege für die Oldenburger Bäder vor und empfahl ein neues Gesundheitsbad statt des Freibads Flötenteich und des Hallenbads Eversten.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Stellte Varianten vor, keine Entscheidung. Der Rat solle Mitte 2018 einen Grundsatzbeschluss fassen."
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Schlug vor, das Freibad Flötenteich mit einem Cabriodach zu überdecken, und wünschte sich 50-Meter-Bahnen.",
+     "seite": 5
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Wollte die Stadtteilbäder erhalten, damit Kinder im Stadtteil schwimmen lernen, und bezweifelte die Rechnung zur Wasserfläche.",
+     "seite": 7
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Wünschte sich den Erhalt der Stadtteilbäder und konnte sich einen Ausbau des OLantis vorstellen.",
+     "seite": 7
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Sah im Vorschlag nicht mehr Wasserfläche und wollte das Gespräch mit den Vereinen abwarten.",
+     "seite": 6
+    },
+    {
+     "fraktion": "AfD",
+     "satz": "Sah im Sanierungsbedarf des Freibads den Grund für weniger Gäste.",
+     "seite": 5
+    },
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "Hoffte auf eine günstigere Lösung.",
+     "seite": 5
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 2619,
+   "top": "7.4",
+   "punkt": "Ö 7.4",
+   "seite": 9,
+   "datum": "2017-06-14",
+   "gremium": "Sportausschuss",
+   "titel": "Bedarfsgerechtes Hallenbad für Oldenburg (Antrag des Stadtsportbundes)",
+   "beitraege": 20,
+   "worum": "Der Stadtsportbund beantragte ein neues, bedarfsgerechtes Bad für 2020, weil die Hallenbäder in Eversten und Kreyenbrück in schlechtem Zustand waren.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die beiden Stadtteilbäder müssen saniert werden. Erst soll die Machbarkeitsstudie fertig sein, dann wird beraten."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Aus den Unterlagen müsse ein gemeinsames Ziel werden. Bekannt seien die Mängel der Stadtteilbäder."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Wollte die Studie abwarten und sie dann mit dem Antrag zusammen beraten, im Finanz- und im Sportausschuss.",
+     "seite": 10
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Nannte die Lage unbefriedigend und fragte nach der Haltung der Verwaltung."
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Hielt es für schwierig, den Bau mit Badetoten zu begründen, und fragte nach der Lage in Oldenburg."
+    },
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "Entscheidend sei ein klares Ziel.",
+     "seite": 10
+    }
+   ],
+   "ergebnis": "beraten, kein Beschluss"
+  },
+  {
+   "ksinr": 2325,
+   "top": "10.1",
+   "punkt": "Ö 10.1",
+   "seite": 8,
+   "datum": "2015-09-02",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Zustand der Hallenbäder Kreyenbrück und Eversten",
+   "beitraege": 8,
+   "worum": "Die Fraktion FDP/WFO fragte nach dem Zustand der beiden Stadtteilbäder, nachdem Reparaturen aus Spargründen verschoben worden waren.",
+   "positionen": [
+    {
+     "fraktion": "Bäderbetrieb",
+     "satz": "Die Bäder seien funktionsfähig. Ein Fachbüro untersuche den Bedarf."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Der Rat habe sich klar für den Erhalt der Stadtteilbäder ausgesprochen.",
+     "seite": 10
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Begrüßte die Untersuchung der Bäder."
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Wollte sich für das nötige Geld einsetzen."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Bei gut 40 Jahre alten Bädern seien Reparaturen unverzichtbar.",
+     "seite": 9
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 1692,
+   "top": "14.11",
+   "punkt": "Ö 14.11",
+   "seite": 32,
+   "datum": "2011-12-19",
+   "gremium": "Rat",
+   "titel": "Geplante Erhöhung der Eintrittspreise 2011",
+   "beitraege": 5,
+   "worum": "Die Gruppe Die Linke/Piraten wollte verhindern, dass die Eintrittspreise der Bäder weiter steigen.",
+   "positionen": [
+    {
+     "fraktion": "Die Linke",
+     "satz": "Die Preise seien für Menschen mit wenig Geld schon zu hoch."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Forderte ein Konzept für sozialverträgliche Preise."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Unterstützte den Antrag der SPD."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Das OLantis mache jedes Jahr 2 Mio. € Verlust."
+    }
+   ],
+   "ergebnis": "geändert angenommen, mehrheitlich bei 14 Enthaltungen"
+  },
+  {
+   "ksinr": 1318,
+   "top": "15.2",
+   "punkt": "Ö 15.2",
+   "seite": 14,
+   "datum": "2009-11-30",
+   "gremium": "Rat",
+   "titel": "Preiserhöhungen in den Oldenburger Schwimmbädern",
+   "beitraege": 20,
+   "worum": "Die Linke wollte die zweite Preiserhöhung des Jahres 2009 stoppen und über Eintrittspreise im Haushalt entscheiden.",
+   "positionen": [
+    {
+     "fraktion": "Die Linke",
+     "satz": "Höhere Preise schlössen Menschen mit wenig Geld aus. Entscheiden solle der Rat im Haushalt.",
+     "seite": 15
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Trug weitere Erhöhungen nicht mehr mit und wollte die Deckelung des Zuschusses prüfen.",
+     "seite": 15
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Wünschte sich einen Preisstopp, der bezahlbar sein müsse.",
+     "seite": 16
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Hielt die Erhöhung für unvermeidlich, wichtiger sei der Erhalt der Stadtteilbäder.",
+     "seite": 15
+    },
+    {
+     "fraktion": "WFO",
+     "satz": "Schwimmen müsse bezahlbar bleiben, die Stadt aber auch auf den Haushalt achten."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Bäder brauchten über 2 Mio. € Zuschuss im Jahr."
+    }
+   ],
+   "ergebnis": "abgelehnt, mehrheitlich bei 19 Gegenstimmen"
+  },
+  {
+   "ksinr": 1143,
+   "top": "7.5",
+   "punkt": "Ö 7.5",
+   "seite": 5,
+   "datum": "2008-05-08",
+   "gremium": "Ausschuss für Stadtgrün, Umwelt und Klima",
+   "titel": "Energieeinsparung Freibad Flötenteich",
+   "beitraege": 1,
+   "worum": "Der Ausschuss nahm auf Antrag von Bündnis 90/Die Grünen einen Bericht der Verwaltung zur Energieeinsparung im Freibad Flötenteich zur Kenntnis.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Verwaltung berichtete über Möglichkeiten zur Energieeinsparung im Freibad Flötenteich."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 1032,
+   "top": "15.4",
+   "punkt": "Ö 15.4",
+   "seite": 26,
+   "datum": "2007-11-12",
+   "gremium": "Rat",
+   "titel": "Stadtteilbäder",
+   "beitraege": 6,
+   "worum": "Der Rat debattierte über die Sorge vor einer Schließung der Stadtteilbäder und den Sanierungsbedarf.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Die SPD sah eindeutigen nachhaltigen Sanierungsbedarf bei den Stadtteilbädern, erkannte im Verwaltungsbericht nur Teilsanierungen und bat um konkretere Angaben zu den finanziellen Auswirkungen."
+    },
+    {
+     "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
+     "satz": "BÜNDNIS 90/DIE GRÜNEN nahm die Sorgen vor einer Schließung der Stadtteilbäder wahr, verwies auf einen eigenen Antrag im zuständigen Fachausschuss und kritisierte frühere Fehler beim OLantis Huntebad."
+    },
+    {
+     "fraktion": "Die Linke.Oldenburg",
+     "satz": "Die Linke.Oldenburg erinnerte an die beim Bau des OLantis Huntebads gegebene Zusage zum Erhalt der Stadtteilbäder und warnte davor, deren Schließung durch verzögerte Sanierungen herbeizuführen.",
+     "seite": 27
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die CDU hielt die Debatte im Rat für überflüssig, verwies auf die Zuständigkeit des Fachausschusses und berief sich auf den Grundsatzbeschluss zum Erhalt der Stadtteilbäder."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Verwaltung wies Befürchtungen vor einer Schließung als völlig unbegründet zurück, kündigte eine Beratung in den Fachausschüssen an und verwies auf das Bischof-Stählin-Bad sowie die Sanierung des Bades in Eversten."
+    }
+   ],
+   "ergebnis": ""
+  }
+ ]
+}

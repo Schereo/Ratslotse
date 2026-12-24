@@ -3,7 +3,7 @@
   "datum": "27.09.2026",
   "ergebnisstatus": [
     {
-      "status": "Vorläufiges Ergebnis",
+      "status": "Amtliches Endergebnis",
       "gebiet_ids": [
         "ebene_-7935_id_13001"
       ]
@@ -30,7 +30,7 @@
   ],
   "geografik_ebenen": [],
   "hasHochrechnung": false,
-  "file_version": "26.09.04",
-  "file_timestamp": "25.09.2026 13:20:49 258",
+  "file_version": "26.10.01",
+  "file_timestamp": "02.10.2026 09:05:34 981",
   "server_hash": "646b1029f537300d28340ce6ec5ea8d7"
 }

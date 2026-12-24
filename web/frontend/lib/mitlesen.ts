@@ -91,12 +91,21 @@ export function mitlesenState(
     if (stored.follow || stored.active == null) {
       return { index: bi, source: "broadcast", broadcastIndex: bi, note: stand };
     }
-    return { index: own, source: own === bi ? "broadcast" : "paused", broadcastIndex: bi, note: stand };
+    if (own === bi) return { index: own, source: "broadcast", broadcastIndex: bi, note: stand };
+    return { index: own, source: "paused", broadcastIndex: bi, note: `Die Übertragung ist bei ${all[bi].label}.` };
   }
   return { index: own, source: "self", broadcastIndex: -1, note: SELBST };
 }
 
-export const SELBST = "Ratslotse weiß nicht, wo die Sitzung gerade ist. Du gibst den Takt vor.";
+export const SELBST = "Blättere mit, wenn die Sitzung weitergeht.";
+
+/** Was nach einem Schritt der Übertragung gespeichert wird: der Punkt, dem die
+ *  Seite gerade folgt. Endet die Übertragung oder verstummt sie, bleibt man
+ *  dort stehen — vorher sprang die Seite zurück auf die Formalien. */
+export function followed(all: Step[], state: MitlesenState): Stored | null {
+  if (state.source !== "broadcast" || state.broadcastIndex < 0) return null;
+  return { active: all[state.broadcastIndex].key, follow: true };
+}
 
 /** „Stand vor 3 Min." — dieselbe Zusage wie `liveAgoText`, als Satzteil. */
 export function agoText(asOf: string, now: Date = new Date()): string {

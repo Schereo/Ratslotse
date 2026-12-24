@@ -352,7 +352,9 @@ export function Flussbild({
     const el = box.current;
     if (!el) return;
     const pruefe = () => setBreite(Math.max(el.clientWidth, 280));
-    pruefe();
+    // No first measurement here: the observer reports once after the next
+    // layout, while a read here forced a layout in the middle of hydration
+    // (12/2026, lib/use-breite.ts).
     const ro = new ResizeObserver(pruefe);
     ro.observe(el);
     return () => ro.disconnect();

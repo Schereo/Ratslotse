@@ -137,16 +137,26 @@ _TRENNSTRICH = re.compile(r"(?<=[A-Za-z0-9])-[^\S\n]*+\n\s*+(?=[A-Za-z0-9])")
 _MUSTER = HART + NUR_INDEX
 
 
+def _ohne(muster: tuple[re.Pattern[str], ...], text: str) -> str:
+    for m in muster:
+        text = m.sub(PLATZHALTER, text)
+    return text
+
+
 def entfernen(text: str | None) -> str:
     """Kontonummern und Anschriften **aus dem Bestand** nehmen.
 
     Läuft beim SPEICHERN, nicht beim Indexieren — was hier herausfällt, ist
     ohne erneutes Laden des PDF weg. Deshalb nur :data:`HART`.
+
+    Trennstriche am Zeilenende zieht sie nur zusammen, wo sich dahinter noch
+    eine Angabe versteckt. Bis 23.12.2026 tat sie es überall: Aus „SPD-⏎
+    Fraktion“ wurde im Bestand „SPDFraktion“, und an solchen Wörtern hängt,
+    wer einen Antrag gestellt hat.
     """
-    aus = _TRENNSTRICH.sub("", text or "")
-    for muster in HART:
-        aus = muster.sub(PLATZHALTER, aus)
-    return aus
+    aus = _ohne(HART, text or "")
+    flach = _TRENNSTRICH.sub("", aus)
+    return _ohne(HART, flach) if any(muster.search(flach) for muster in HART) else aus
 
 
 def maskieren(text: str | None) -> str:
@@ -156,13 +166,36 @@ def maskieren(text: str | None) -> str:
     schadet aber nicht) und zusätzlich Telefon und E-Mail, die im Bestand
     bleiben dürfen.
     """
+    return masked_with_marks(text, [])[0]
+
+
+def _replaced(pattern: re.Pattern[str], new: str, text: str, marks: list[int]) -> tuple[str, list[int]]:
+    """``pattern.sub(new, text)``, with the positions ``marks`` (ascending)
+    moved along. A mark inside a replaced piece moves to its beginning."""
+    parts, moved, last, k, shift = [], [], 0, 0, 0
+    for m in pattern.finditer(text):
+        while k < len(marks) and marks[k] < m.end():
+            moved.append(min(marks[k], m.start()) + shift)
+            k += 1
+        parts += [text[last:m.start()], new]
+        last = m.end()
+        shift += len(new) - (m.end() - m.start())
+    return "".join([*parts, text[last:]]), moved + [mark + shift for mark in marks[k:]]
+
+
+def masked_with_marks(text: str | None, marks: list[int]) -> tuple[str, list[int]]:
+    """:func:`maskieren` for a text that is cut afterwards: ``marks`` are
+    positions in it (page borders), returned for the masked text.
+
+    Whoever cuts first and masks the pieces keeps half an address on both
+    sides of the cut."""
     # ZUERST die Trennstriche zusammenziehen, DANN maskieren: Der Index sieht
     # die zusammengezogene Fassung (s. `_TRENNSTRICH`), und was er sieht, muss
     # geprüft sein.
-    aus = _TRENNSTRICH.sub("", text or "")
+    out, marks = _replaced(_TRENNSTRICH, "", text or "", sorted(marks))
     for muster in _MUSTER:
-        aus = muster.sub(PLATZHALTER, aus)
-    return aus
+        out, marks = _replaced(muster, PLATZHALTER, out, marks)
+    return out, marks
 
 
 def enthaelt_kontaktdaten(text: str | None) -> bool:

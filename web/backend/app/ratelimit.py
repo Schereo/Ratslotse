@@ -128,7 +128,22 @@ client_error_limiter = RateLimiter(max_calls=20, window_seconds=300)
 # for a loop. The page forwards the reader's address (X-Forwarded-For) —
 # without it every guest would share the bucket of the Next server.
 public_search_limiter = RateLimiter(max_calls=60, window_seconds=300)
+#: E-mail and phone on the person page: plenty for somebody who looks up a few
+#: council members, too few to collect everybody's.
+person_contact_limiter = RateLimiter(max_calls=10, window_seconds=3600)
 login_limiter = RateLimiter(max_calls=10, window_seconds=60)
+#: Following a topic by mail (``routers/follow.py``): each request sends a mail
+#: to an address nobody has proven to be theirs. Per connection; per address,
+#: whoever asks; and all together, so that a flood from many connections ends
+#: before it hurts the mail delivery of everybody else.
+follow_limiter = RateLimiter(max_calls=5, window_seconds=600)
+follow_target_limiter = RateLimiter(max_calls=3, window_seconds=24 * 3600)
+follow_total_limiter = RateLimiter(max_calls=60, window_seconds=3600)
+#: Opening and confirming the link sends nothing.
+follow_link_limiter = RateLimiter(max_calls=30, window_seconds=300)
+#: The unsubscribe page (``routers/unsubscribe.py``): a link opened a few times
+#: over, not a search for a valid signature.
+unsubscribe_limiter = RateLimiter(max_calls=30, window_seconds=300)
 # Fehlgeschlagene Anmeldungen je KONTO (die Adresse aus dem Formular). Die
 # Bremse oben zählt je Netzadresse; wer von vielen Adressen aus gegen EIN
 # Konto rät, lief an ihr vorbei (zweite Prüfung 10/2026, F13). Zwanzig in
@@ -167,9 +182,6 @@ change_email_notice_limiter = RateLimiter(max_calls=1, window_seconds=3600)
 # war jeder dieser Endpunkte ein unbegrenztes Rate-Orakel dafür
 # (Sicherheitsprüfung 10/2026, F15). Pro Konto, aus demselben Grund wie oben.
 reauth_limiter = RateLimiter(max_calls=10, window_seconds=900)
-# „Gehört nicht hierher" in Mein Viertel: pro Konto. Eine Schleife über alle
-# Vorhaben-Nummern soll schon an der Tür hängen bleiben (F19).
-district_report_limiter = RateLimiter(max_calls=10, window_seconds=3600)
 # „Frag den Rat" ist der einzige Endpoint, der pro Aufruf LLM-Kosten erzeugt —
 # großzügig genug für echtes Nachfragen, aber kein offener Geldhahn.
 qa_limiter = RateLimiter(max_calls=10, window_seconds=600)
@@ -204,6 +216,8 @@ cities_feedback_limiter = RateLimiter(max_calls=60, window_seconds=600)
 partei_meinungen_limiter = RateLimiter(max_calls=15, window_seconds=600)
 #: Nachladen des Debatten-Bausteins: je Antwort einmal, automatisch.
 debatten_limiter = RateLimiter(max_calls=30, window_seconds=600)
+#: The word search of the page "Trends" reads every debate (up to 0.5 s).
+trend_word_limiter = RateLimiter(max_calls=60, window_seconds=600)
 qa_share_limiter = RateLimiter(max_calls=10, window_seconds=600)
 # Öffentliche Share-Links brauchen nach App-Store-Richtlinie 1.2 einen
 # Meldeweg ohne Konto. Drei Meldungen in zehn Minuten reichen für einen
@@ -212,9 +226,10 @@ qa_share_limiter = RateLimiter(max_calls=10, window_seconds=600)
 qa_share_report_limiter = RateLimiter(max_calls=3, window_seconds=600)
 # „Gehört nicht hierher" in Mein Viertel: je Konto gezählt. Die erste Meldung
 # zu einem Vorhaben schickt eine Mail an die Redaktion — ohne Bremse ließe
-# sich das Postfach mit einem Konto und 199 Vorhaben fluten. Zehn in zehn
-# Minuten deckt jede ehrliche Durchsicht eines Viertels.
-district_report_limiter = RateLimiter(max_calls=10, window_seconds=600)
+# sich das Postfach mit einem Konto und 199 Vorhaben fluten. The hour is the
+# finding of the security check of 08.10.2026 (F19); a second definition with
+# ten minutes further down had overridden it until 12/2026.
+district_report_limiter = RateLimiter(max_calls=10, window_seconds=3600)
 # Das Kontaktformular auf /hilfe ist der einzige Schreib-Endpoint ganz ohne
 # Konto — also der einzige, den ein Bot ohne Vorleistung findet. Eng wie
 # „Passwort vergessen": Wer ehrlich schreibt, braucht keinen zweiten Versuch

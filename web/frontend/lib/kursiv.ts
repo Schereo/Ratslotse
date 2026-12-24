@@ -29,3 +29,21 @@ export function teileKursiv(text: string): KursivTeil[] {
   if (pos < text.length) teile.push({ text: text.slice(pos), kursiv: false });
   return teile.length ? teile : [{ text, kursiv: false }];
 }
+
+/**
+ * Wo im Text ein `*kursiv` beginnt, dessen Gegenstück noch fehlt — oder -1.
+ *
+ * Für den Strom (lib/glatter-text.ts): Ein offenes Sternchen stünde sonst
+ * als Zeichen da und verschwände einen Moment später. Gefragt wird dieselbe
+ * Regel wie oben, indem das fehlende Gegenstück probehalber angehängt wird:
+ * Schließt es eine Kursivstelle, war sie offen.
+ */
+export function offenesKursiv(text: string): number {
+  const probe = text.trimEnd();
+  let start = -1;
+  for (const m of `${probe}*`.matchAll(KURSIV)) {
+    const ende = (m.index ?? 0) + m[0].length;
+    if (ende === probe.length + 1) start = (m.index ?? 0) + m[1].length;
+  }
+  return start;
+}

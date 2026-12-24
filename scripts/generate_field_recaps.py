@@ -2,8 +2,8 @@
 """Generate a plain-language recap per policy field ("Was bewegte den Rat im Bereich X?").
 
 For each policy field, takes its most recent decisions and asks the LLM for a compact
-3–5 sentence prose recap, stored in ``council_field_recaps``. The web Trends page shows
-them. Skips fields with too few decisions, and fields whose recap is still fresh — so the
+3–5 sentence prose recap, stored in ``council_field_recaps``. The app shows them under
+Trends (the web page shows the decisions themselves). Skips fields with too few decisions, and fields whose recap is still fresh — so the
 weekly enrich cron effectively regenerates each field roughly monthly. ``--force`` ignores
 freshness and regenerates everything.
 

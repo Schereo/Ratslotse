@@ -113,6 +113,57 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ),
     ),
     Messung(
+        key="sitzungsbericht",
+        titel="Bericht nach der Ratssitzung",
+        frage=("Lesen die, die den Rat abonniert haben, am Abend der Sitzung nach, "
+               "was entschieden wurde — statt Wochen auf das Protokoll zu warten?"),
+        ziel=("Mindestens ein Aufruf über einen Link der Mail je drei verschickten Berichten "
+              "(0,33 je Mail). Vorher: Bis zum Protokoll gab es zu einer Ratssitzung keine "
+              "Meldung."),
+        pruefen_am="2027-03-31",
+        ergebnis="sitzungsbericht",
+    ),
+    Messung(
+        key="sitzungsseite",
+        titel="Sitzungsseite mit Kurs und Punkt-Seiten",
+        frage=("Liest, wer ohne Konto auf einer Sitzung landet, auch zu einem einzelnen "
+               "Punkt weiter — statt nach der Liste zu gehen?"),
+        ziel=("Auf vier Aufrufe der Sitzungsseite ohne Konto kommt mindestens einer einer "
+              "Punkt-Seite. Vorher: 475 Aufrufe der Sitzungsseite ohne Konto vom 25.11. bis "
+              "22.12.2026 in 470 Besuchen, also fast immer nur die eine Seite; Punkt-Seiten "
+              "gab es nicht."),
+        pruefen_am="2027-03-01",
+        seiten=("/council/sitzung", "/council/punkt"),
+    ),
+    Messung(
+        key="sitzung-vorbereitung",
+        titel="Tagesordnungspunkt: woher er kommt, wohin er geht",
+        frage=("Hilft beim Vorbereiten, was vor und nach der Sitzung liegt — geht jemand "
+               "von einem Punkt zu einer früheren Station, einer genannten Vorlage oder "
+               "der Themenseite weiter?"),
+        ziel=("Mindestens jedes fünfte Konto, das auf einer Punkt-Seite Vorgeschichte oder "
+              "nächste Station sieht, öffnet etwas daraus. Vorher: 237 von 393 Punkten der "
+              "Sitzungen von September bis Dezember 2026 kannten nur diese eine Sitzung."),
+        pruefen_am="2027-03-31",
+        trichter=(
+            Trichter("Weg eines Punkts", ("item_path_shown", "item_path_opened")),
+        ),
+    ),
+    Messung(
+        key="frag-am-punkt",
+        titel="„Frag den Rat“ am Tagesordnungspunkt",
+        frage=("Fragt jemand dort, wo die Unterlagen liegen — und antwortet Ratslotse "
+               "dann auch aus ihnen?"),
+        ziel=("Mindestens jedes fünfte Konto, das fragt, fragt auch an einem Punkt oder "
+              "Beschluss, und bei drei von vier dieser Konten steht eine Unterlage des "
+              "Punkts als Beleg. Vorher: In 64 Testfragen zitierte keine Antwort eine "
+              "Unterlage des Punkts, vor dem man stand."),
+        pruefen_am="2027-03-31",
+        trichter=(
+            Trichter("Fragen am Punkt", ("ai_question", "item_question", "item_question_own")),
+        ),
+    ),
+    Messung(
         key="aenderungen-verlinkt",
         titel="Geänderte Tagesordnung: Zeilen führen zum Punkt",
         frage=("Kommt, wer an einer anstehenden Sitzung „Zuletzt geändert“ sieht, "
@@ -136,6 +187,69 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         pruefen_am="2027-01-18",
         seiten=("/council/person",),
         crawler_seiten=("person",),
+    ),
+    Messung(
+        key="personenseiten",
+        titel="Personenseiten neu gestaltet, mit eigenen Angaben",
+        frage=("Kommen mehr Menschen ohne Konto auf die Seiten der Ratsmitglieder — "
+               "und schicken die Ratsmitglieder eigene Texte und Kontaktwege?"),
+        ziel=("Mindestens 400 Aufrufe ohne Konto in 30 Tagen (vorher: 98 in den zwölf "
+              "Tagen vom 10. bis 21.12.2026, 93 davon als erste Seite des Besuchs) und "
+              "mindestens fünf Personen mit eigenen Angaben (vorher: keine)."),
+        pruefen_am="2027-03-01",
+        ergebnis="personenseiten_texte",
+        seiten=("/council/person",),
+    ),
+    Messung(
+        key="ausschussseiten",
+        titel="Seiten für Rat und Ausschüsse",
+        frage=("Finden mehr Menschen ohne Konto über die Ausschüsse zu Ratslotse, seit dort "
+               "steht, wer darin sitzt?"),
+        ziel=("Mindestens 200 Aufrufe des Ratsarchivs ohne Konto in 30 Tagen (vorher: 36 in "
+              "den 13 Tagen vom 09. bis 21.12.2026)."),
+        pruefen_am="2027-03-01",
+        seiten=("/council/archiv",),
+        crawler_seiten=("archive",),
+    ),
+    Messung(
+        key="eigene-gremien",
+        titel="Werkzeuge: eigene Gremien zuerst",
+        frage=("Rechnen Ratsmitglieder häufiger Mehrheiten in ihren Ausschüssen, seit diese "
+               "in den Werkzeugen oben stehen?"),
+        ziel=("Mindestens 50 Aufrufe des Mehrheitsrechners in 30 Tagen (vorher: 26 vom "
+              "22.11. bis 21.12.2026, bei 15 Konten mit Zugang)."),
+        pruefen_am="2027-03-01",
+        seiten=("/werkzeuge", "/werkzeuge/mehrheiten"),
+    ),
+    Messung(
+        key="sitzungsmappe",
+        titel="Sitzungsmappe",
+        frage="Bereiten sich Ratsmitglieder mit der Mappe auf ihre Sitzungen vor?",
+        ziel=("Mindestens 40 Aufrufe der Mappe in 30 Tagen, bei 15 Konten mit Zugang und rund 15 "
+              "Sitzungen im Februar und März. Vorher gab es nur die Seiten der einzelnen Punkte."),
+        pruefen_am="2027-03-31",
+        seiten=("/werkzeuge/mappe",),
+    ),
+    Messung(
+        key="kurzantwort",
+        titel="Kurzfassung oben auf jeder Beschluss-Seite",
+        frage=("Lesen Besucher aus der Suche eher weiter, seit auch Berichte und kurze Beschlüsse "
+               "mit einer Erklärung beginnen?"),
+        ziel=("Mindestens 25 Prozent der Gäste, die über Suche oder Link kommen, öffnen eine "
+              "zweite Seite (19. bis 23.12.2026: 23 von 146, 16 Prozent)."),
+        pruefen_am="2027-03-01",
+        ergebnis="gaeste_zweite_seite",
+    ),
+    Messung(
+        key="folgen-per-mail",
+        titel="Verfolgen nur mit E-Mail-Adresse",
+        frage=("Verfolgen mehr Besucher ein Thema, wenn eine Adresse genügt und kein Konto "
+               "nötig ist?"),
+        ziel=("Mindestens 15 bestätigte Themen in 30 Tagen, und mindestens die Hälfte der "
+              "verschickten Mails wird bestätigt. Vorher (07. bis 23.12.2026): 14 Gäste auf der "
+              "Registrierung, 4 Themen von Beschluss-Seiten aus."),
+        pruefen_am="2027-03-31",
+        ergebnis="folgen_per_mail",
     ),
     Messung(
         key="beschluesse-feed",
@@ -175,18 +289,170 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
     ),
     Messung(
         key="themenseite",
-        titel="Themenseiten (Pilot: Stadion)",
-        frage=("Werden kuratierte Themenseiten über Suchmaschinen und Verlinkungen "
-               "aufgerufen — und stellen angemeldete Nutzer*innen dort Fragen an Lotti?"),
-        ziel=("Mindestens 50 Aufrufe von /council/thema ohne Konto in 30 Tagen, "
-              "regelmäßige Suchmaschinen-Abrufe und mindestens 10 % der fragenden "
-              "Konten stellen eine Frage direkt von einer Themenseite."),
+        titel="Kuratierte Themenseiten",
+        frage=("Bringen die Themenseiten Leute zu Ratslotse, die etwas über Oldenburg "
+               "suchen — und stellen angemeldete Nutzer*innen dort Fragen?"),
+        ziel=("Mindestens 50 Besuche von außen ohne Konto in 30 Tagen, die Hälfte davon "
+              "über Suchmaschinen oder KI-Dienste, und ein Viertel der Besuche liest auf "
+              "einer zweiten Seite weiter. Außerdem stellen mindestens 10 % der fragenden "
+              "Konten eine Frage direkt von einer Themenseite."),
         pruefen_am="2027-02-01",
         trichter=(
             Trichter("Fragen von der Themenseite", ("ai_question", "themenakte_question")),
+            # How often the page's question block sends a question on to the
+            # open question page (`qa.analyse_topic_question`). A high share
+            # means readers expect the block to answer anything.
+            Trichter("Davon zu einem anderen Thema", ("themenakte_question", "themenakte_question_other")),
         ),
+        ergebnis="themenseiten",
         seiten=("/council/thema",),
         crawler_seiten=("topic",),
+    ),
+    Messung(
+        key="frag-nachschlagen",
+        titel="„Frag den Rat“ schlägt vor der Antwort nach",
+        frage=("Findet „Frag den Rat“ mit dem Nachschlagen Antworten, die es vorher "
+               "nicht fand?"),
+        ziel=("Der Anteil der Antworten ohne Quelle (Nutzung → Fragen) liegt nach vier "
+              "Wochen auf Prod unter dem der vier Wochen davor, und höchstens zwei von drei "
+              "Fragen brauchen das Nachschlagen (am Gold 62 %) — sonst findet die erste "
+              "Suche zu wenig. Gold am 22.12.2026: 63 und 64 statt 58 und 56 von 85 Fällen "
+              "bestanden."),
+        pruefen_am="2027-02-15",
+        trichter=(
+            Trichter("Fragende Konten", ("ai_question", "ai_lookup")),
+        ),
+    ),
+    Messung(
+        key="themenseite-treffer",
+        titel="Themenseite in der Suche",
+        frage=("Finden angemeldete Nutzer*innen über die Suche zur Seite eines Themas — "
+               "und stellen sie dort Fragen?"),
+        ziel=("Mindestens 40 Aufrufe von /council/thema mit Konto in 30 Tagen. Vorher "
+              "waren es 7 in gut drei Monaten (09.09. bis 20.12.2026), weil von der "
+              "Suche kein Weg dorthin führte."),
+        pruefen_am="2027-02-15",
+        seiten=("/council/thema",),
+    ),
+    Messung(
+        key="themen-steht-an",
+        titel="„Steht an“ auf Meine Themen",
+        frage=("Sehen Nutzer*innen auf „Meine Themen“, wann ihr Thema als Nächstes im "
+               "Rat oder in einem Ausschuss drankommt — und öffnen sie den Punkt von dort?"),
+        ziel=("Mindestens ein Drittel der Konten, denen „Steht an“ gezeigt wird, öffnet "
+              "daraus einen Punkt. Vorher stand auf der Seite nur, was schon "
+              "beschlossen war (Tims Befund 21.12.2026)."),
+        pruefen_am="2027-02-15",
+        trichter=(
+            Trichter("Meine Themen", ("topic_upcoming_shown", "topic_upcoming_opened")),
+        ),
+    ),
+    Messung(
+        key="parteien-seite",
+        titel="Parteien-Seite: der Rat von heute",
+        frage=("Zeigt die neue Parteien-Seite etwas, wofür Leute wiederkommen: wer was "
+               "beantragt und worin sich die Programme unterscheiden?"),
+        ziel=("Mindestens zehn Konten öffnen die Seite in 30 Tagen (vorher 4 von 36 aktiven, "
+              "22.12.2026), und mindestens die Hälfte klappt eine Fraktion oder eine "
+              "Streitfrage auf."),
+        pruefen_am="2027-03-01",
+        trichter=(
+            Trichter("Anträge", ("analysis", "faction_opened")),
+            Trichter("Wahlprogramme", ("analysis", "programme_dispute_opened")),
+        ),
+    ),
+    Messung(
+        key="trends-seite",
+        titel="Trends: was zunimmt, ein Wort durch die Jahre",
+        frage=("Schauen Leute genauer hin, was im Rat gerade häufiger wird, und "
+               "zählen sie eigene Wörter nach?"),
+        ziel=("Mindestens zehn Konten öffnen die Seite in 30 Tagen, und mindestens "
+              "die Hälfte wählt ein anderes Thema oder Wort als das vorgegebene. "
+              "Einen Zähler für die alte Seite gab es nicht."),
+        pruefen_am="2027-03-01",
+        trichter=(
+            Trichter("Was gerade zunimmt", ("trends", "trend_topic_opened")),
+            Trichter("Ein Wort durch die Jahre", ("trends", "trend_word_counted")),
+            Trichter("Zuletzt entschieden", ("trends", "trend_decision_opened")),
+            Trichter("Von der Grafik zum Beschluss", ("trends", "trend_example_opened")),
+        ),
+    ),
+    Messung(
+        key="personen-uebersicht",
+        titel="Personen: der Rat als Namensschilder",
+        frage=("Schauen Leute sich an, wer im Rat sitzt, wenn sie ihn umsortieren können, "
+               "statt eine lange Liste zu überfliegen?"),
+        ziel=("Mindestens zehn Konten öffnen die Seite in 30 Tagen, und mindestens die "
+              "Hälfte sortiert um, wählt ein Thema oder öffnet eine Person. Einen Zähler "
+              "für die alte Liste gab es nicht."),
+        pruefen_am="2027-03-01",
+        trichter=(
+            Trichter("Umsortieren", ("roster", "roster_regrouped")),
+            Trichter("Wer redet über …", ("roster", "roster_topic_chosen")),
+            Trichter("Zur Person", ("roster", "roster_person_opened")),
+        ),
+    ),
+    Messung(
+        key="themen-fragen",
+        titel="Frag den Rat: Fragen zu den eigenen Themen",
+        frage=("Fragen Konten mit eigenen Themen eher etwas, wenn die leere "
+               "Fragen-Seite mit ihren Themen beginnt statt mit Beispielen für alle?"),
+        ziel=("Mindestens ein Viertel der Konten, die eine solche Frage sehen, tippt "
+              "sie an. Vorher: 9 von 117 Fragen in 90 Tagen kamen aus einem "
+              "Vorschlag, und 18 von 29 aktiven Konten mit Thema fragten in 30 "
+              "Tagen nichts (21.12.2026)."),
+        pruefen_am="2027-02-15",
+        trichter=(
+            Trichter("Leere Fragen-Seite", ("topic_question_shown", "topic_question_taken")),
+        ),
+    ),
+    Messung(
+        key="antwort-aufgeraeumt",
+        titel="Frag den Rat: ein Baustein offen, der Rest in einer Liste",
+        frage=("Bleibt unter der Antwort der richtige Baustein offen, oder klappen "
+               "Leser*innen ständig denselben anderen auf?"),
+        ziel=("Kein Baustein wird von mehr als jedem zweiten Konto aufgeklappt, das die "
+              "Liste „Mehr dazu“ sieht; sonst gehört er offen unter die Antwort. Vorher "
+              "standen unter 52 von 97 gespeicherten Antworten mindestens drei "
+              "Bausteine offen (22.12.2026)."),
+        pruefen_am="2027-02-15",
+        trichter=(
+            Trichter("„Mehr dazu“ unter der Antwort",
+                     ("answer_more_shown", "answer_more_timeline", "answer_more_parties",
+                      "answer_more_chart", "answer_more_money", "answer_more_outlook",
+                      "answer_more_map", "answer_more_speeches",
+                      "answer_more_attachments", "answer_more_press")),
+        ),
+    ),
+    Messung(
+        key="themen-mail-kontext",
+        titel="Themen-Mail mit Kontext",
+        frage=("Öffnen mehr Leser*innen den Tagesordnungspunkt aus der Themen-Mail "
+               "als vorher?"),
+        ziel=("Beide Anteile steigen gegenüber der vorherigen Spanne: mehr "
+              "erreichte Konten klicken auf den Mail-Link, und je Einzel-Themen-Mail "
+              "kommen mehr Aufrufe zurück."),
+        pruefen_am="2027-02-01",
+        ergebnis="themen_mail_oeffnungen",
+    ),
+    Messung(
+        key="live-faktencheck",
+        titel="Live-Faktencheck im Sitzungs-Mitschnitt",
+        frage="Stimmen die Abweichungen, die der Faktencheck meldet?",
+        ziel="Keine von Hand gesichtete Abweichung (`differs`) ist ein Fehlalarm (`false_alarm`).",
+        pruefen_am="2027-03-22",
+        ergebnis="live_faktencheck",
+    ),
+    Messung(
+        key="mails-neu-gestaltet",
+        titel="Rats-Mails neu gestaltet",
+        frage=("Öffnen mehr Leser*innen aus den Mails zu Tagesordnung, Ergebnissen, "
+               "Vorabend und verfolgten Vorlagen einen Punkt als vorher?"),
+        ziel=("Beide Anteile steigen gegenüber der vorherigen Spanne: mehr erreichte "
+              "Konten klicken auf einen Mail-Link, und je Mail kommen mehr Aufrufe "
+              "zurück."),
+        pruefen_am="2027-02-15",
+        ergebnis="rats_mail_oeffnungen",
     ),
 )}
 

@@ -61,7 +61,9 @@ import type { Herkunft } from "@/lib/herkunft";
 import { datumLang, gremiumKurz } from "@/lib/haushalt-streit";
 import { GlossaryText } from "@/components/glossary-text";
 import { useFetch } from "@/lib/use-fetch";
-import { cn } from "@/lib/utils";
+import { SEITEN_BELEGE, dokumenteUrl, seitenDokumenteUrl } from "@/lib/haushalt-ssr";
+import { cn, pfad } from "@/lib/utils";
+import { usePathname } from "next/navigation";
 
 type Kontext = {
   keys: QuellenSchluessel[];
@@ -100,10 +102,6 @@ function zeigeImVerzeichnis(k: QuellenSchluessel) {
   eintrag?.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
-/** Das Belegverzeichnis des Bereichs — eine Adresse für `Quellenkontext`, den
- *  Haushaltsweg und das Vorladen im Layout (`usePreload`). */
-export const DOCUMENTS_URL = "/council/budget/documents";
-
 /** Klammert die Seite: legt fest, welche Quellen sie nutzt, in welcher
  *  Reihenfolge sie nummeriert werden — und welchen Jahrgang sie zeigt.
  *
@@ -132,15 +130,33 @@ export function Quellenkontext({ keys, jeDokument = LEER, year = null, children 
   // und die eine, die es vergisst, zeigt wieder auf die Startseite.
   //
   // Geteilt (11/2026): Das Haushalt-Layout stößt den Abruf schon zusammen mit
-  // den Hauptdaten an, und beim Weiterklicken durch die Schritte kommt das
-  // Verzeichnis aus dem Speicher statt jedes Mal neu (383 KB entpackt).
-  const { data } = useFetch<DokumenteAntwort>(DOCUMENTS_URL, { shared: true });
+  // den Hauptdaten an. Seit 12/2026 nur die Quellen DIESER Seite
+  // (`SEITEN_BELEGE` in lib/haushalt-ssr.ts) statt aller 470 KB — für Gäste
+  // steckt die Antwort im HTML jeder Haushaltsseite.
+  const route = pfad(usePathname());
+  const { data } = useFetch<DokumenteAntwort>(seitenDokumenteUrl(route), { shared: true });
+  // Was die Seite zitiert, ihre Liste aber nicht kennt, kommt einzeln nach —
+  // es fehlt dann nur im Server-HTML. Die Liste gehört trotzdem ergänzt.
+  const bekannt = SEITEN_BELEGE[route];
+  const fehlend = bekannt ? keys.filter((k) => !bekannt.includes(k)).join(",") : "";
+  useEffect(() => {
+    if (fehlend && process.env.NODE_ENV !== "production") {
+      // eslint-disable-next-line no-console
+      console.warn(`[Quellenkontext] ${route} zitiert ${fehlend}, `
+        + "SEITEN_BELEGE in lib/haushalt-ssr.ts kennt das nicht — bitte ergänzen.");
+    }
+  }, [route, fehlend]);
+  const { data: nachgeladen } = useFetch<DokumenteAntwort>(
+    fehlend ? dokumenteUrl(fehlend.split(",")) : null, { shared: true });
+  const dokumente = useMemo(
+    () => (data && nachgeladen ? { ...data.documents, ...nachgeladen.documents } : data?.documents),
+    [data, nachgeladen]);
   const eintraege = useMemo(
-    () => nummerierung(keys, jeDokument, data?.documents, year),
-    [keys, jeDokument, data?.documents, year]);
+    () => nummerierung(keys, jeDokument, dokumente, year),
+    [keys, jeDokument, dokumente, year]);
   return (
     <SeitenQuellen.Provider value={{
-      keys, dokumente: data?.documents, jahrgaenge: data?.editions, year,
+      keys, dokumente, jahrgaenge: data?.editions, year,
       eintraege,
     }}>
       {children}

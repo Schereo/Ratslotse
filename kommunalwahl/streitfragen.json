@@ -1,0 +1,86 @@
+{
+  "_hinweis": "Fragen, zu denen die Wahlprogramme der Fraktionen im Rat sich ausdrücklich widersprechen — für die Seite „Parteien“ (council/wahlprogramme.py: disputes). Aufgenommen ist nur, was ein Programm wörtlich sagt: keine herausgelesenen Positionen, kein „teils“, weil etwas fehlt. Von Hand gegen programme/<slug>.txt gelesen; tests/test_streitfragen.py hält jedes Zitat gegen Programm und Seite. Lehnt ein Programm nur die beschlossene Fassung ab (Stadion: Die Grünen wollen anteilig zahlen), fragt die Frage nach dem Beschluss, und `decision` sagt, was beschlossen ist. Die ersten drei stehen offen auf der Seite.",
+  "stand": "2026-12-22",
+  "fragen": [
+    {
+      "key": "tempo-30",
+      "question": "Tempo 30 im ganzen Stadtgebiet?",
+      "positions": [
+        {"slug": "gruene", "stance": "for", "page": 11, "quote": "Flankiert wird dies durch Tempo 30 im gesamten Stadtgebiet"},
+        {"slug": "volt", "stance": "for", "page": 11, "quote": "daher werden wir Tempo 30 als Regelgeschwindigkeit im gesamten Stadtgebiet (außer auf einigen Zufahrtsstraßen) einführen"},
+        {"slug": "spd", "stance": "partly", "page": 12, "quote": "Überwiegen die beobachteten Vorteile die Nachteile, werden wir weitere Geschwindigkeitsanpassungen dort umsetzen, wo sie die Verkehrssicherheit erhöhen und die Lebensqualität verbessern."},
+        {"slug": "linke", "stance": "partly", "page": 24, "quote": "Ausbau von autofreien und Tempo-30-Zonen"},
+        {"slug": "cdu", "stance": "against", "page": null, "quote": "Tempo-30 auf Hauptverkehrsstraßen und vor allem den Flickenteppich aus wechselnden Geschwindigkeitsbegrenzungen lehnen wir strikt ab."},
+        {"slug": "afd", "stance": "against", "page": 27, "quote": "Die flächendeckende Ausweitung von Tempo-30-Zonen auf Hauptverkehrsadern (wie der Nadorster oder Alexanderstraße) ist ideologisch motiviert und führt zu massiven Fahrzeitverlusten"},
+        {"slug": "fdp", "stance": "against", "page": 4, "quote": "Eine grundsätzliche Geschwindigkeitsbegrenzung im Stadtgebiet auf Tempo 30 sowie einen Rückbau der Hauptverkehrsstraßen und Parkplätze lehnen wir ab."},
+        {"slug": "bsw", "stance": "against", "page": 23, "quote": "Keine flächendeckenden Tempo-30-Zonen, aber gezielte Verkehrsberuhigung mit vereinfachten Verfahren an Kitas, Schulen, Altenheimen und in Wohngebieten."}
+      ]
+    },
+    {
+      "key": "stadion",
+      "question": "Soll das Stadion so gebaut werden wie beschlossen?",
+      "decision": {"date": "2026-06-01", "ksinr": 4692, "item_number": "Ö 6.1", "text": "Die Stadt gibt 15 Mio. € und bürgt für 44,7 Mio. € Kredit. Verluste gleicht sie aus."},
+      "positions": [
+        {"slug": "spd", "stance": "for", "page": 36, "quote": "Wir stehen zu dieser Entscheidung, da sie Oldenburg als Fußballstadt stärkt"},
+        {"slug": "cdu", "stance": "for", "page": null, "quote": "Die CDU bekennt sich klar zum Bau eines neuen Stadions an der Maastrichter Straße"},
+        {"slug": "gruene", "stance": "against", "page": 15, "quote": "Wir sprechen uns in der Debatte weiterhin für eine anteilige, gedeckelte Finanzierung des Stadions aus. Wir fordern eine verbindliche Beteiligung des VfB Oldenburg und von Sponsoren."},
+        {"slug": "volt", "stance": "against", "page": 46, "quote": "Volt Oldenburg spricht sich gegen einen Stadionneubau aus: Wir ziehen eine klare Grenze zwischen kommunaler Daseinsvorsorge und der Unterstützung des Profifußballs als privatwirtschaftlichem Angebot."}
+      ]
+    },
+    {
+      "key": "gewerbesteuer",
+      "question": "Soll die Gewerbesteuer steigen?",
+      "positions": [
+        {"slug": "linke", "stance": "for", "page": 18, "quote": "Gewerbesteuerhebesatz von 439% auf 460% anheben"},
+        {"slug": "spd", "stance": "against", "page": 53, "quote": "Wir wollen die Hebesätze für die Grundsteuer A und B sowie für die Gewerbesteuer stabil halten."},
+        {"slug": "cdu", "stance": "against", "page": null, "quote": "Keine Erhöhung von Gewerbe- und Grundsteuern in Oldenburg."},
+        {"slug": "afd", "stance": "against", "page": 11, "quote": "Wir fordern eine Senkung der Hebesätze, um unsere mittelständischen Betriebe in Zeiten von Inflation und Krise zu stützen."},
+        {"slug": "fdp", "stance": "against", "page": 6, "quote": "Steuererhöhungen (z. B. der Gewerbesteuer, Grundsteuer) oder Einführung neuer Steuern (z. B. der Verpackungssteuer) lehnen wir ab"}
+      ]
+    },
+    {
+      "key": "fliegerhorststrasse",
+      "question": "Soll die Fliegerhorststraße gebaut werden?",
+      "positions": [
+        {"slug": "spd", "stance": "for", "page": 12, "quote": "Wir stehen zum Bau der Fliegerhorststraße, um sinnlose Umwege zu minimieren und die Anwohner*innen der Alexanderstraße und der nördlichen Innenstadt zu entlasten."},
+        {"slug": "cdu", "stance": "for", "page": null, "quote": "Die Entlastungsstraße Fliegerhorst fordern wir schnell umzusetzen, um Verkehr und Anwohner zu entlasten."},
+        {"slug": "gruene", "stance": "against", "page": 7, "quote": "Den Bau der Fliegerhorststraße lehnen wir entschieden ab."},
+        {"slug": "volt", "stance": "against", "page": 23, "quote": "Wir sprechen uns gegen den Bau der Fliegerhorststraße aus, da es bereits genügend Anbindung für die Anwohner*innen gibt."}
+      ]
+    },
+    {
+      "key": "klimaneutral-2035",
+      "question": "Klimaneutral schon bis 2035?",
+      "positions": [
+        {"slug": "gruene", "stance": "for", "page": 7, "quote": "Mit dem Ziel der Klimaneutralität Oldenburg 2035 wollen wir alle städtischen Gebäude mit Photovoltaik, Speichern, Ladestationen und Wärmepumpen ausgerüstet haben."},
+        {"slug": "spd", "stance": "for", "page": 4, "quote": "Unser Oldenburg soll bis 2035 eine klimaneutrale Stadt sein."},
+        {"slug": "linke", "stance": "for", "page": 19, "quote": "Oldenburg muss bis 2035 klimaneutral werden."},
+        {"slug": "volt", "stance": "for", "page": 18, "quote": "Oldenburg hat sich das Ziel gesetzt, bis 2035 klimaneutral zu werden. Dieses Ziel werden wir konsequent und ambitioniert umsetzen"},
+        {"slug": "cdu", "stance": "against", "page": null, "quote": "Insbesondere soll das derzeitige Ziel der Klimaneutralität bis 2035 überprüft und an die nationale Zielsetzung einer Klimaneutralität bis 2045 angeglichen werden."},
+        {"slug": "fdp", "stance": "against", "page": 6, "quote": "Es sollen nicht durch ideologisch geprägten Aktionismus Ausgaben verursacht werden, nur um die Klimaziele früher als geplant zu erreichen."}
+      ]
+    },
+    {
+      "key": "wohnungsgesellschaft",
+      "question": "Eine städtische Wohnungsgesellschaft neben der GSG?",
+      "positions": [
+        {"slug": "gruene", "stance": "for", "page": 12, "quote": "Die neue städtische Wohnungsgesellschaft wird zum Motor für sozialen und klimafreundlichen Wohnraum."},
+        {"slug": "spd", "stance": "for", "page": 5, "quote": "Diese neue Gesellschaft soll in enger Zusammenarbeit mit der GSG bezahlbaren Wohnraum schaffen und dabei hohe soziale und ökologische Standards setzen."},
+        {"slug": "cdu", "stance": "against", "page": null, "quote": "Die Gründung einer zusätzlichen städtischen Wohnungsbaugesellschaft lehnen wir weiterhin ab."},
+        {"slug": "fdp", "stance": "against", "page": 8, "quote": "Eine weitere Wohnungsgesellschaft halten wir für nicht notwendig."}
+      ]
+    },
+    {
+      "key": "zweckentfremdung",
+      "question": "Eine Zweckentfremdungssatzung gegen leere Wohnungen?",
+      "positions": [
+        {"slug": "gruene", "stance": "for", "page": 11, "quote": "Daher führen wir eine Zweckentfremdungssatzung ein."},
+        {"slug": "spd", "stance": "for", "page": 6, "quote": "Mit einer Zweckentfremdungssatzung wollen wir Leerstand bekämpfen und Eigentümer stärker in die Pflicht nehmen, ihre Gebäude als Wohnraum zu nutzen."},
+        {"slug": "linke", "stance": "for", "page": 6, "quote": "Kommunales Leerstandsregister und Zweckentfremdungssatzung einführen"},
+        {"slug": "volt", "stance": "for", "page": 32, "quote": "Ferienwohnungsplattformen wie Airbnb werden durch konsequente Zweckentfremdungssatzungen eingeschränkt."},
+        {"slug": "bsw", "stance": "for", "page": 27, "quote": "Durch die Einführung kommunaler Zweckentfremdungssatzungen können Städte und Gemeinden wirksam gegen Leerstand und gegen die Umwandlung von Wohnraum in Ferien- oder Kurzzeitvermietungen vorgehen"},
+        {"slug": "fdp", "stance": "against", "page": 8, "quote": "Wir setzen uns für die Rechte von Eigentümern ein und lehnen jede Form von Enteignung durch eine Zweckentfremdungssatzung ab."}
+      ]
+    }
+  ]
+}

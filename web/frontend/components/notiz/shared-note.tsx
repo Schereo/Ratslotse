@@ -93,7 +93,7 @@ function Live({ note, nk, dk, keyVersion, meId, meName, rows, documents, seed, o
     const doc = new Y.Doc();
     const awareness = new Awareness(doc);
     const live = new SharedNoteLive({
-      noteId: note.id, nk, doc, awareness,
+      noteId: note.id, owner: meId, nk, doc, awareness,
       ticket: async () => {
         try {
           return (await api.post<Ticket>(`/shared-notes/${note.id}/ticket`)).ticket;
@@ -117,7 +117,7 @@ function Live({ note, nk, dk, keyVersion, meId, meName, rows, documents, seed, o
       awareness.destroy();
       doc.destroy();
     };
-  }, [note.id, nk]);
+  }, [note.id, nk, meId]);
 
   // Das eigene Schlüsselpaar gleich anlegen: Dann kann einen jemand per
   // Adresse einladen, ohne dass man vorher etwas tun muss.

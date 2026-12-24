@@ -324,6 +324,9 @@ const AENDERUNG_FARBE: Record<string, string> = {
   removed: "border-rose-400",
 };
 
+/** So viele Zeilen zeigt „Zuletzt geändert“, bevor der Rest einklappt. */
+const AENDERUNGEN_KURZ = 3;
+
 function fmtAenderungsDatum(iso: string): string {
   return iso.length >= 10 ? `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}` : iso;
 }
@@ -348,9 +351,20 @@ export function AenderungenSection({ aenderungen, ksinr, onSprung }: {
     reportUiEvent("agenda_changes_shown");
   }, [user]);
   const melde = (art: "agenda_change_jump" | "agenda_change_attachment") => { if (user) reportUiEvent(art); };
+  // Vor einer Ratssitzung sind es leicht zwanzig Zeilen, und sie stehen über
+  // der Tagesordnung: drei davon, der Rest auf Wunsch.
+  const [alle, setAlle] = useState(false);
+  const anzahl = aenderungen.reduce((n, a) => n + a.zeilen.length, 0);
+  const kurz = !alle && anzahl > AENDERUNGEN_KURZ + 1;
+  let frei = kurz ? AENDERUNGEN_KURZ : anzahl;
+  const gezeigt = aenderungen.map((a) => {
+    const zeilen = a.zeilen.slice(0, frei);
+    frei -= zeilen.length;
+    return { ...a, zeilen };
+  }).filter((a) => a.zeilen.length > 0);
   return (
     <div className="mb-3 rounded-lg bg-muted/50 p-3">
-      {aenderungen.map((a, i) => (
+      {gezeigt.map((a, i) => (
         <div key={i} className={cn(i > 0 && "mt-3 border-t border-border pt-3")}>
           <p className="font-mono text-[10px] uppercase tracking-[0.11em] text-muted-foreground">
             {i === 0 ? "Zuletzt geändert" : "Davor"} · {fmtAenderungsDatum(a.changed_at)}
@@ -412,6 +426,12 @@ export function AenderungenSection({ aenderungen, ksinr, onSprung }: {
           </ul>
         </div>
       ))}
+      {kurz && (
+        <button type="button" onClick={() => setAlle(true)}
+          className="mt-1 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary hover:underline">
+          Alle {anzahl} Änderungen zeigen
+        </button>
+      )}
     </div>
   );
 }

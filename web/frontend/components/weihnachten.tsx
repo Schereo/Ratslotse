@@ -77,8 +77,10 @@ export function Eiszapfen({ className, laengste = LAENGSTE }: {
   useEffect(() => {
     const el = ref.current;
     if (!an || !el) return;
+    // Only from the observer: it reports once at the next layout, while a
+    // read here forced a layout of the whole page in the middle of hydration
+    // (31 ms of the longest task on /haushalt, 12/2026).
     const messen = () => setBreite(Math.round(el.getBoundingClientRect().width));
-    messen();
     const beobachter = new ResizeObserver(messen);
     beobachter.observe(el);
     return () => beobachter.disconnect();

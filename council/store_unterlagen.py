@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 from datetime import datetime, UTC
 
+from council.kontaktdaten import maskieren
 from council.store_basis import StoreBasis
 
 
@@ -52,6 +53,47 @@ class UnterlagenMixin(StoreBasis):
             out[d["document_id"]] = d
         return out
 
+    def document_texts(self, ids: list[int]) -> dict[int, str]:
+        """Return stored raw text per ``document_id`` from templates, template
+        attachments, or agenda attachments. First non-empty text wins; only
+        document IDs with text are included."""
+        clean = sorted({int(i) for i in ids if i})
+        if not clean:
+            return {}
+        out: dict[int, str] = {}
+        for i in range(0, len(clean), 400):
+            batch = clean[i:i + 400]
+            ph = ",".join("?" * len(batch))
+            for sql in (
+                f"SELECT document_id, raw_text FROM council_templates "  # noqa: S608
+                f"WHERE document_id IN ({ph}) AND raw_text IS NOT NULL AND raw_text != '' ORDER BY kvonr DESC",
+                f"SELECT document_id, raw_text FROM council_attachments "  # noqa: S608
+                f"WHERE document_id IN ({ph}) AND raw_text IS NOT NULL AND raw_text != ''",
+                f"SELECT document_id, raw_text FROM council_agenda_attachments "  # noqa: S608
+                f"WHERE document_id IN ({ph}) AND raw_text IS NOT NULL AND raw_text != '' ORDER BY id DESC",
+            ):
+                for r in self._conn.execute(sql, batch):
+                    did = int(r["document_id"])
+                    text = r["raw_text"]
+                    if did not in out and text and text.strip():
+                        out[did] = text
+        return out
+
+    def templates_with_title_words(self, words: list[str]) -> list[dict]:
+        """Return ``kvonr, template_number, document_id, title`` for templates whose
+        title contains all given words (cheap SQL pre-filter for predecessor lookup)."""
+        clean = [w.strip() for w in words if w and w.strip()]
+        if not clean:
+            return []
+        conds = " AND ".join("title LIKE ?" for _ in clean)
+        params = [f"%{w}%" for w in clean]
+        rows = self._conn.execute(
+            f"SELECT kvonr, template_number, document_id, title FROM council_templates "  # noqa: S608
+            f"WHERE {conds} AND template_number IS NOT NULL ORDER BY kvonr DESC",
+            params,
+        ).fetchall()
+        return [dict(r) for r in rows]
+
     def punkt_anlagen_ohne_text(self, seit: str, bis: str | None = None) -> list[dict]:
         """Punkt-Anlagen kommender und jüngster Sitzungen, deren Text noch nie
         geladen wurde (``raw_text IS NULL``; ``""`` heißt „geladen, aber Scan").
@@ -64,11 +106,57 @@ class UnterlagenMixin(StoreBasis):
             f"WHERE s.session_date >= ? {grenze}AND aa.raw_text IS NULL AND aa.document_id IS NOT NULL "
             f"AND aa.label != 'Vorlage' ORDER BY s.session_date {folge}", (seit, bis) if bis else (seit,))]
 
-    def set_punkt_anlagentext(self, url: str, text: str) -> None:
+    def session_documents_without_text(self, ksinr: int) -> list[dict]:
+        """The same for one session, whatever its date — for the sessions
+        ``council/session_refresh.py`` reads again. Not the ones already read
+        at their template (three in five): every reader looks there first."""
+        return [dict(r) for r in self._conn.execute(
+            "SELECT DISTINCT document_id, label, url FROM council_agenda_attachments aa "
+            "WHERE ksinr = ? AND raw_text IS NULL AND document_id IS NOT NULL AND label != 'Vorlage' "
+            "AND NOT EXISTS (SELECT 1 FROM council_attachments t WHERE t.document_id = aa.document_id "
+            "AND t.status IN ('ok', 'empty')) ORDER BY id", (ksinr,))]
+
+    def set_punkt_anlagentext(self, url: str, text: str) -> str:
         """Den Text einer Punkt-Anlage setzen — an jeder Zeile mit dieser URL.
-        ``save_session`` übernimmt ihn beim nächsten Abgleich (je URL)."""
+        ``save_session`` übernimmt ihn beim nächsten Abgleich (je URL).
+
+        Returns what is stored: of a resident's question only subject and
+        questions, never who asks (``council/citizen_questions.py``)."""
+        from council import citizen_questions as cq  # noqa: PLC0415
+
         with self._conn:
+            if any(cq.is_question(r["label"]) for r in self._conn.execute(
+                    "SELECT label FROM council_agenda_attachments WHERE url = ?", (url,))):
+                text = cq.without_sender(text)
             self._conn.execute("UPDATE council_agenda_attachments SET raw_text = ? WHERE url = ?", (text, url))
+        return text
+
+    def _question_texts_without_sender(self) -> None:
+        """The same for the texts stored before 12/2026 — once."""
+        from council import citizen_questions as cq  # noqa: PLC0415
+
+        mark = "question_texts_without_sender"
+        if self._conn.execute("SELECT 1 FROM council_migration_marks WHERE marke = ?", (mark,)).fetchone():
+            return
+        rows: list = []
+        if "raw_text" in {r[1] for r in self._conn.execute("PRAGMA table_info(council_agenda_attachments)")}:
+            rows = [(cq.without_sender(r["raw_text"]), r["id"]) for r in self._conn.execute(
+                "SELECT id, label, raw_text FROM council_agenda_attachments "
+                "WHERE label LIKE 'Einwohnerfrage%' AND raw_text != ''") if cq.is_question(r["label"])]
+        with self._conn:
+            if rows:
+                self._conn.executemany("UPDATE council_agenda_attachments SET raw_text = ? WHERE id = ?", rows)
+            self._conn.execute("INSERT OR REPLACE INTO council_migration_marks (marke, gesetzt_am) "
+                               "VALUES (?, datetime('now'))", (mark,))
+
+    def _labelled_questions(self, ksinr: int, item_number: str, files: list[dict]) -> list[dict]:
+        """The files of a question time, named by subject (council/citizen_questions.py)."""
+        from council import citizen_questions  # noqa: PLC0415
+
+        return citizen_questions.label_questions(files, {
+            r["url"]: r["raw_text"] for r in self._conn.execute(
+                "SELECT url, raw_text FROM council_agenda_attachments WHERE ksinr = ? AND item_number = ?",
+                (ksinr, item_number))})
 
     def item_documents(self, ksinr: int, item_number: str) -> list[dict]:
         """Alle Unterlagen eines Punkts über alle Stationen seiner Vorlage:
@@ -76,11 +164,16 @@ class UnterlagenMixin(StoreBasis):
         sie beraten wird — je Dokument einmal, mit Steckbrief und dem Datum,
         an dem es zuerst an einem Punkt auftauchte."""
         punkt = self._conn.execute(
-            "SELECT template_number FROM council_agenda_items WHERE ksinr = ? AND item_number = ?",
+            "SELECT template_number, title FROM council_agenda_items WHERE ksinr = ? AND item_number = ?",
             (int(ksinr), item_number)).fetchone()
         if not punkt:
             return []
         tn = (punkt["template_number"] or "").strip()
+        from council.citizen_questions import QUESTION_TIME_RE  # noqa: PLC0415
+
+        # What residents ask is no motion, even where it quotes one: the stored
+        # profile says „motion" for a question about „Beschlussantrag der Gruppe …".
+        questions = bool(QUESTION_TIME_RE.search(punkt["title"] or ""))
         docs: dict[int, dict] = {}
 
         def merke(did: int | None, label: str | None, url: str | None, quelle: str, datum: str | None = None) -> None:
@@ -110,13 +203,15 @@ class UnterlagenMixin(StoreBasis):
                 "SELECT aa.document_id, aa.label, aa.url, s.session_date FROM council_agenda_attachments aa "
                 "JOIN council_sessions s ON s.ksinr = aa.ksinr WHERE aa.ksinr = ? AND aa.item_number = ?",
                 (int(ksinr), item_number)).fetchall()
+        if questions:
+            stationen = self._labelled_questions(int(ksinr), item_number, [dict(a) for a in stationen])
         for a in stationen:
             # Die Punkt-Anlage „Vorlage" ist das Vorlagen-PDF selbst (498 von 504).
             if a["label"] == "Vorlage" and tn:
                 continue
             merke(a["document_id"], a["label"], a["url"], "item_attachment", a["session_date"])
         steckbriefe = self.document_profiles(list(docs))
-        from council import document_types  # noqa: PLC0415
+        from council import document_types, motions  # noqa: PLC0415
 
         from council.parties import parties_in_text  # noqa: PLC0415
 
@@ -131,7 +226,21 @@ class UnterlagenMixin(StoreBasis):
             labels.add(schluessel)
             sb = steckbriefe.get(did) or {}
             art = "template" if d["source"] == "template" else (sb.get("doc_type") or document_types.classify(d["label"]))
-            out.append({**d, "doc_type": art, "applicants": sb.get("applicants") or parties_in_text(d["label"]),
+            if art in ("motion", "amendment", "report_request") and document_types.is_reply(d["label"]):
+                art = "statement"
+            if questions:
+                art, absender = "other", []
+            elif art in ("motion", "amendment"):
+                # Read from the text each time, not from the stored extract: the
+                # rule was corrected twice in 12/2026, and the stored senders
+                # stayed wrong („Piraten" for the group Zukunft Oldenburg).
+                own = punkt["title"] if art == "motion" else None
+                absender = motions.applicants(d["label"], self._dokument_text(did)[0], own)
+                if not absender and not motions.ADVISORY_RE.search(own or ""):
+                    absender = sb.get("applicants") or []
+            else:
+                absender = sb.get("applicants") or parties_in_text(d["label"])
+            out.append({**d, "doc_type": art, "applicants": absender,
                         "n_pages": sb.get("n_pages"), "is_scan": bool(sb.get("is_scan"))})
         out.sort(key=lambda d: (document_types.rank(d["doc_type"]), d["first_seen"] or "", d["label"]))
         return out
@@ -165,6 +274,23 @@ class UnterlagenMixin(StoreBasis):
             "SELECT raw_text, label, url FROM council_agenda_attachments WHERE document_id = ? "
             "AND raw_text IS NOT NULL AND raw_text != '' LIMIT 1", (int(document_id),)).fetchone()
         return (r["raw_text"], r["label"], r["url"]) if r else (None, None, None)
+
+    def readable_attachment(self, document_id: int) -> dict | None:
+        """One attachment with its full text and the template it belongs to —
+        at the template or directly at the agenda item. ``None`` without a
+        stored text: a scan, or a PDF nobody has loaded yet."""
+        r = self._conn.execute(
+            "SELECT a.document_id, a.label, a.url, a.raw_text, a.n_pages, v.template_number, "
+            "v.title AS template_title FROM council_attachments a "
+            "LEFT JOIN council_templates v ON v.kvonr = a.kvonr "
+            "WHERE a.document_id = ? AND a.raw_text IS NOT NULL AND a.raw_text != ''",
+            (int(document_id),)).fetchone() or self._conn.execute(
+            "SELECT document_id, label, url, raw_text, NULL AS n_pages, NULL AS template_number, "
+            "NULL AS template_title FROM council_agenda_attachments "
+            "WHERE document_id = ? AND raw_text IS NOT NULL AND raw_text != '' "
+            "AND upper(item_number) NOT LIKE 'N%' LIMIT 1",  # N: closed part of the agenda
+            (int(document_id),)).fetchone()
+        return dict(r) if r else None
 
     #: So viel Seitentext geht höchstens in den Prompt — eine Seite ist selten
     #: länger; eine Planlegende oder Tabelle soll den Rest nicht verdrängen.
@@ -220,12 +346,14 @@ class UnterlagenMixin(StoreBasis):
                      "page": page, "n_pages": len(seiten) if seiten else None, "text": None, "whole": False}
         if not text:
             return out
+        # Phone numbers and e-mail addresses stay in the stored text but do not
+        # leave it, as in the search index (council/kontaktdaten.py).
         if page and seiten:
             if 1 <= page <= len(seiten):
-                out["text"] = seiten[page - 1].strip()[:self.SEITE_MAX] or None
+                out["text"] = maskieren(seiten[page - 1]).strip()[:self.SEITE_MAX] or None
             return out
         # Ohne Seite (oder ohne Seitengrenzen): der Anfang der ganzen Unterlage.
-        out["text"] = text.strip()[:self.SEITE_MAX]
+        out["text"] = maskieren(text).strip()[:self.SEITE_MAX]
         out["whole"] = True
         return out
 
@@ -306,6 +434,9 @@ class UnterlagenMixin(StoreBasis):
 
         docs = [d for d in self.item_documents(int(ksinr), item_number) if d.get("url")]
         nummer = {d["document_id"]: n for n, d in enumerate(docs, 1)}
+        punkt = self._conn.execute("SELECT template_number, title FROM council_agenda_items WHERE ksinr = ? "
+                                   "AND item_number = ?", (int(ksinr), item_number)).fetchone()
+        tn = (punkt["template_number"] or "").strip() if punkt else ""
         subs = None
         out = []
         for d in docs:
@@ -313,13 +444,19 @@ class UnterlagenMixin(StoreBasis):
                 continue
             ex = self.motion_extract(d["document_id"])
             p = (ex or {}).get("payload") if ex and ex.get("status") == "ok" else None
+            alone = d["doc_type"] == "motion" and motions.ADVISORY_RE.search((punkt["title"] if punkt else "") or "")
             eintrag = {"document_id": d["document_id"], "list_no": nummer[d["document_id"]], "label": d["label"],
                        "url": d["url"], "doc_type": d["doc_type"],
-                       "applicants": (p or {}).get("applicants") or d["applicants"],
+                       "applicants": d["applicants"] or (not alone and (p or {}).get("applicants")) or [],
                        "read": p is not None, "outcome": None, "decision_id": None}
             if p:
                 for k in ("target", "pattern", "before", "after", "diff", "meaning", "reason", "base_template", "base_missing"):
                     eintrag[k] = p.get(k)
+                text = self._dokument_text(d["document_id"])[0]
+                if text:
+                    # Without a model, so always by today's rule.
+                    eintrag["wording"] = motions.wording(text)
+                    eintrag["base_template"] = motions.base_reference(text, tn)
             # Nur ÄNDERUNGSanträge haben eine eigene Teilabstimmung: Über einen
             # Hauptantrag stimmt die Hauptabstimmung ab, die Teilabstimmungen an
             # seinem Punkt sind die Änderungen der anderen (13.11.2026: drei
@@ -683,27 +820,46 @@ class UnterlagenMixin(StoreBasis):
             aussagen = []
             for liste_name in ("plain", "not_included", "items", "coverage", "points", "dates", "open"):
                 for a in feld.get(liste_name) or []:
+                    # „Was danach passiert": the template lists its own route
+                    # through the committees. Stations up to this session are
+                    # not „danach" (seen 12/2026: 02.12. on a page for 21.12.).
+                    if (key_ == "next" and liste_name == "dates" and a.get("date")
+                            and r["session_date"] and a["date"][:10] <= r["session_date"]):
+                        continue
                     aussagen.append({**beleg(a), "kind": liste_name})
             if aussagen or feld.get("status") in ("stated_none",):
                 abschnitte.append({"key": key_, "title": titel, "status": feld.get("status"),
                                    "stance": feld.get("stance"), "statements": aussagen})
-        stand = (d.get("created_at") or "")[:10]
-        danach = [x["label"] for x in liste if x.get("first_seen") and x["first_seen"] > stand]
+        # New is what the reading did not know — compared by document, not by
+        # date: the only date at hand is that of the first SESSION a document
+        # hangs on, so until 12/2026 nearly every dossier written before its
+        # session called its own sources „danach dazugekommen" (68 of 90 notes).
+        # Motions stay out of the dossier on purpose and have their own cards.
+        # Older dossiers without the list ("material") cannot answer that.
+        bekannt = p.get("material") if isinstance(p.get("material"), list) else None
+        danach = [] if bekannt is None else [
+            x["label"] for x in liste
+            if x["document_id"] not in bekannt and x["doc_type"] not in ("template", "motion", "amendment")]
         return {"form": p.get("form"), "created_at": d.get("created_at"), "sections": abschnitte,
                 "documents_read": len(p.get("sources") or {}), "added_after": danach,
                 "gists": [{**beleg(g["gist"]), "source": g.get("source")} for g in p.get("documents") or []]}
 
     def dossier_cost_label(self, template_number: str | None) -> str | None:
-        """„89.000 € jährlich" — nur, wenn ein Betrag belegt ist (Plan § 6.2)."""
+        """„89.000 € jährlich" — only when ONE amount is clearly what the city
+        pays for this item (Plan § 6.2).
+
+        The chip stands without the sentence it comes from, so it has to be
+        right on its own. Until 12/2026 it was the first amount of the dossier:
+        „30 €" (attendance fee), „6 €" (rent per m²), „400 € einmalig" (what
+        the applicants wanted to charge). Now several candidates, or none,
+        mean no chip — the item page has every amount with its sentence.
+        Measured on 384 dossiers with amounts: 74 keep a chip."""
+        from council import template_dossier  # noqa: PLC0415
+
         if not template_number:
             return None
         d = self.template_dossier(f"tn:{template_number}")
-        for a in ((d or {}).get("payload") or {}).get("costs", {}).get("items") or []:
-            if a.get("amount_eur"):
-                betrag = f"{float(a['amount_eur']):,.0f}".replace(",", ".")
-                art = {"yearly": " jährlich", "once": " einmalig"}.get(a.get("recurrence") or "", "")
-                return f"{betrag} €{art}"
-        return None
+        return template_dossier.cost_label(((d or {}).get("payload") or {}).get("costs", {}).get("items") or [])
 
     def dossier_lines(self, ksinr: int, item_number: str, limit: int = 30) -> list[str]:
         """Das Dossier als Kontextzeilen für Frag den Rat und Lotti (Plan § 6.5):

@@ -183,6 +183,10 @@ public enum NotesCrypto {
         Data("\(targetKind)|\(targetKey)|\(kind)".utf8)
     }
 
+    /// The key of a shared note, wrapped with the data key (`KEY_AAD` in
+    /// `web/frontend/lib/shared-note-crypto.ts`).
+    public static let sharedKeyAAD = Data("ratslotse-geteilter-schluessel-v1".utf8)
+
     /// `(iv, ciphertext)` als Base64; der Klartext ist das JSON-Dokument.
     public static func encrypt(_ plaintext: Data, dk: Data, aad: Data, iv: Data? = nil) -> (iv: String, ciphertext: String)? {
         let ivData = iv ?? random(12)

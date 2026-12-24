@@ -23,17 +23,20 @@ struct AgendaItemDetailView: View {
         } else if !model.feature("punkt-seite") {
             SessionRouteView(model: model, ksinr: ksinr, tops: [itemNumber])
         } else {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    if let detail {
-                        inhalt(detail)
-                    } else if let error {
-                        ErrorCard(message: error) { Task { await load() } }
-                    } else {
-                        RatsLoadingState(message: "Punkt wird geladen …")
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 18) {
+                        if let detail {
+                            inhalt(detail, proxy: proxy)
+                        } else if let error {
+                            ErrorCard(message: error) { Task { await load() } }
+                        } else {
+                            RatsLoadingState(message: "Punkt wird geladen …")
+                        }
                     }
+                    .padding(20)
                 }
-                .padding(20)
+                .scrollDismissesKeyboard(.interactively)
             }
             .background(RatsColor.page)
             .task(id: "\(ksinr)|\(itemNumber)") { await load() }
@@ -41,7 +44,7 @@ struct AgendaItemDetailView: View {
     }
 
     @ViewBuilder
-    private func inhalt(_ d: AgendaItemDetail) -> some View {
+    private func inhalt(_ d: AgendaItemDetail, proxy: ScrollViewProxy) -> some View {
         let kicker = [d.item.itemNumber, d.courseItem.typeLabel, d.item.templateNumber.map { "Vorlage \($0)" },
                       "\(RatsDate.short(d.sessionDate) ?? d.sessionDate) · \(d.committee)"].compactMap { $0 }.joined(separator: " · ")
         VStack(alignment: .leading, spacing: 6) {
@@ -67,6 +70,15 @@ struct AgendaItemDetailView: View {
             .buttonStyle(RatsPlainButtonStyle())
         }
 
+        AskPanel(
+            model: model,
+            about: Self.askAbout(d),
+            placeholder: "Deine Frage zu diesem Punkt …",
+            screen: .agendaItem(ksinr: d.ksinr, itemNumber: d.item.itemNumber),
+            fallbackQuestions: Self.askFallback(d),
+            scroll: { id in withAnimation(RatsMotion.travel) { proxy.scrollTo(id, anchor: .top) } }
+        )
+
         // Der Kartentext kennt Vorlage und Anlagen, `summary` nur den Titel —
         // dieselbe Wahl wie im Web (Plan Vorlagen aufbereiten, Schritt 5).
         if let kurz = (d.item.socialText ?? d.item.summary), !kurz.isEmpty {
@@ -90,6 +102,7 @@ struct AgendaItemDetailView: View {
                 Text("Automatisch erstellt. Verbindlich sind die Unterlagen im Ratsinfo.")
                     .font(RatsFont.body(12)).foregroundStyle(RatsColor.muted)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .ratsCard()
         }
 
@@ -161,6 +174,22 @@ struct AgendaItemDetailView: View {
             NoteCard(model: model, targetKind: "agenda_item", targetKey: "\(d.ksinr)|\(d.item.itemNumber)",
                      wofuer: "Punkt", title: d.courseItem.shortTitle)
         }
+    }
+
+    /// „zu Ö 6.1 und seinen 5 Unterlagen“ — as on the web (`FragDenRat`).
+    static func askAbout(_ d: AgendaItemDetail) -> String {
+        let n = d.documents.count
+        let documents = n == 0 ? "" : n == 1 ? " und seiner Unterlage" : " und seinen \(n) Unterlagen"
+        return "zu \(d.item.itemNumber)\(documents)"
+    }
+
+    static func askFallback(_ d: AgendaItemDetail) -> [String] {
+        [
+            PageQuestions.first,
+            d.history.count > 1 ? "Was wurde dazu früher beschlossen?" : nil,
+            d.courseItem.applicant != nil ? "Was sagt die Verwaltung zu diesem Antrag?" : nil,
+            d.documents.contains { $0.kind == "template" } ? "Was kostet das?" : nil,
+        ].compactMap { $0 }
     }
 
     private func load() async {

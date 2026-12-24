@@ -395,7 +395,8 @@ CREATE TABLE IF NOT EXISTS council_decisions (
     importance   INTEGER,                       -- Wichtigkeits-Score 0–100 (council.importance), per Backfill
     simple_summary TEXT,                        -- „Lotti erklärt's einfach": 2–3 bürgernahe Sätze (RL-904)
     interest     INTEGER,                       -- Interessantheit 0–100 (council.interest, LLM), per Backfill
-    interest_reason TEXT                        -- 1-Satz-Begründung des Interest-Scores
+    interest_reason TEXT,                       -- 1-Satz-Begründung des Interest-Scores
+    official_text_exact INTEGER                 -- 1: official_text steht wörtlich im Protokoll (council.decision_text)
 );
 CREATE INDEX IF NOT EXISTS idx_decisions_ksinr ON council_decisions(ksinr);
 -- NB: the policy_field index is created in _migrate(), not here — on an existing
@@ -479,6 +480,91 @@ CREATE TABLE IF NOT EXISTS council_live_agenda_changes (
     UNIQUE (ksinr, item_number)
 );
 
+-- The evening report of a council session (council/session_highlight.py):
+-- one checked short text per agenda item that was dealt with, written from
+-- the live transcript the same evening. ``items`` is the long version as
+-- JSON in agenda order; an entry with a ``rank`` belongs to the short version
+-- (1 = most important), ``headline`` is its title. ONE row per session; a new
+-- run replaces it. Preliminary like council_video_results — the minutes win.
+CREATE TABLE IF NOT EXISTS council_session_reports (
+    ksinr      INTEGER PRIMARY KEY,
+    headline   TEXT,
+    items      TEXT NOT NULL,                -- JSON list, see session_highlight.build
+    version    INTEGER NOT NULL,             -- session_highlight.VERSION of the run
+    model      TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    instagram  TEXT                          -- JSON, the wording for Instagram (council/session_instagram.py)
+);
+
+-- Live fact check of speaker statements during council sessions
+-- (council/live_claims.py): one row per checked claim, deduplicated per
+-- session by normalised quote key so recorder restarts or overlapping windows
+-- never check the same sentence twice.
+CREATE TABLE IF NOT EXISTS council_live_claims (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    ksinr        INTEGER NOT NULL,
+    at_seconds   INTEGER NOT NULL DEFAULT 0,
+    item_number  TEXT,                       -- without Ö-/N- prefix, like council_live_events
+    speaker      TEXT,
+    party        TEXT,
+    quote        TEXT NOT NULL,
+    quote_key    TEXT NOT NULL,              -- lowercase, collapsed whitespace, first 200 chars
+    statement    TEXT NOT NULL,
+    kind         TEXT NOT NULL,
+    verdict      TEXT NOT NULL,              -- matches|partly|differs|not_found
+    guard        TEXT,
+    note         TEXT,
+    source       TEXT,                       -- JSON ({document_id, label, url, page, quote, scope}) or NULL
+    verdict_ms   INTEGER,
+    model        TEXT,
+    created_at   TEXT NOT NULL,
+    review       TEXT,                       -- NULL|ok|false_alarm
+    reviewed_at  TEXT,
+    said_at      TEXT,                       -- when it was said (ISO); at_seconds starts anew with the recorder
+    UNIQUE (ksinr, quote_key)
+);
+CREATE INDEX IF NOT EXISTS idx_live_claims_ksinr ON council_live_claims(ksinr, at_seconds);
+
+-- How the live fact check of a session is doing: without it an empty list can
+-- mean "nothing wrong said" as well as "not running". One row per session,
+-- rewritten after every window; a restarted recorder adds to it, so the cost
+-- cap holds for the session and not for each start.
+CREATE TABLE IF NOT EXISTS council_live_claim_runs (
+    ksinr        INTEGER PRIMARY KEY,
+    started_at   TEXT NOT NULL,
+    updated_at   TEXT NOT NULL,              -- last window worked through
+    windows      INTEGER NOT NULL DEFAULT 0,
+    errors       INTEGER NOT NULL DEFAULT 0,
+    usd          REAL NOT NULL DEFAULT 0,
+    capped       INTEGER NOT NULL DEFAULT 0, -- cost cap reached: nothing is checked any more
+    finished     INTEGER NOT NULL DEFAULT 0
+);
+
+-- Who has the floor right now, written the moment the recorder hears a change
+-- (council_live_state follows with the next window). One row per session.
+CREATE TABLE IF NOT EXISTS council_live_floor (
+    ksinr        INTEGER PRIMARY KEY,
+    kind         TEXT NOT NULL,              -- member | guest | chair | unknown
+    speaker      TEXT,
+    party        TEXT,
+    since        TEXT NOT NULL,
+    by_hand      INTEGER NOT NULL DEFAULT 0,
+    queue        TEXT NOT NULL DEFAULT '[]', -- names the chair announced as next
+    people       TEXT NOT NULL DEFAULT '[]', -- everybody the recorder can name: [{name, party}]
+    updated_at   TEXT NOT NULL
+);
+
+-- A speaker set by hand on the fact check page, on its way to the recorder.
+CREATE TABLE IF NOT EXISTS council_live_speaker_fixes (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    ksinr        INTEGER NOT NULL,
+    kind         TEXT NOT NULL,
+    name         TEXT,
+    at           TEXT NOT NULL,              -- when it was set
+    taken_at     TEXT                        -- when the recorder took it over
+);
+CREATE INDEX IF NOT EXISTS idx_live_speaker_fixes ON council_live_speaker_fixes(ksinr, taken_at);
+
 -- Fundstück des Tages (RL-U11): je Ausspiel-Tag EIN kuratierter Archiv-Fund
 -- mit 1-Satz-Story — vorab generiert von scripts/generate_fundstuecke.py.
 CREATE TABLE IF NOT EXISTS council_daily_finds (
@@ -499,6 +585,7 @@ CREATE TABLE IF NOT EXISTS council_attendance (
     note    TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_attendance_ksinr ON council_attendance(ksinr);
+CREATE INDEX IF NOT EXISTS idx_attendance_name ON council_attendance(name);
 
 -- Goal tracking: which decisions concern an overarching city goal, and whether
 -- they advance / hinder / are neutral toward it (council.goals).
@@ -1794,6 +1881,8 @@ class SchemaMixin(StoreBasis):
         self._herkunft_schluessel_neu("herkunft_key_city")
         self._doppelte_bildspalte_aufloesen()
         self._agenda_diff_schluessel_neu()
+        self._question_files_renamed()
+        self._question_texts_without_sender()
         # Der Parteien-Cache hält die ROHE Modellantwort als JSON; sie trug
         # bis zum Umbau den Schlüssel `partei`. Ein Cache darf man wegwerfen —
         # die nächste Frage baut ihn neu, und zwar mit `party`.
@@ -2085,6 +2174,14 @@ class SchemaMixin(StoreBasis):
                 # (Regex-Ernte, council.ernte): unchanged | slight | strong.
                 if "deviation" not in dec_cols:
                     self._conn.execute("ALTER TABLE council_decisions ADD COLUMN deviation TEXT")
+                # 1: official_text steht wörtlich im Protokoll, 0: zusammengefasst,
+                # NULL: noch nicht verglichen (council.decision_text).
+                if "official_text_exact" not in dec_cols:
+                    self._conn.execute("ALTER TABLE council_decisions ADD COLUMN official_text_exact INTEGER")
+                    # Diese Werte verglichen oft nur die Zusammenfassung des
+                    # Modells; scripts/fix_decision_wording.py rechnet sie neu.
+                    self._conn.execute(
+                        "UPDATE council_decisions SET deviation = NULL WHERE deviation IN ('slight', 'strong')")
                 self._conn.execute(
                     "CREATE INDEX IF NOT EXISTS idx_decisions_field ON council_decisions(policy_field)"
                 )
@@ -4442,6 +4539,51 @@ class SchemaMixin(StoreBasis):
             "vector BLOB NOT NULL, "
             "PRIMARY KEY (document_id, chunk_idx))"
         )
+        # Passages of attachments (council/attachment_passages.py): the whole
+        # text of every attachment, split along its chapters, with full text
+        # and int8 vectors. The same text attached twice is one `text_hash`;
+        # `council_attachment_doc_ids` maps the document numbers to it.
+        # Built by scripts/attachment_passages.py.
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS council_attachment_docs ("
+            "text_hash TEXT PRIMARY KEY, label TEXT NOT NULL DEFAULT '', "
+            "template_number TEXT NOT NULL DEFAULT '', template_title TEXT NOT NULL DEFAULT '', "
+            "chars INTEGER NOT NULL DEFAULT 0, outline TEXT NOT NULL DEFAULT '[]', "
+            "card TEXT NOT NULL DEFAULT '', version INTEGER NOT NULL DEFAULT 1, "
+            "built_at TEXT NOT NULL DEFAULT '')"
+        )
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS council_attachment_doc_ids ("
+            "document_id INTEGER PRIMARY KEY, text_hash TEXT NOT NULL, "
+            "chars INTEGER NOT NULL DEFAULT 0)"
+        )
+        self._conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_attachment_doc_ids_hash "
+            "ON council_attachment_doc_ids(text_hash)")
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS council_attachment_passages ("
+            "id INTEGER PRIMARY KEY, text_hash TEXT NOT NULL, nr INTEGER NOT NULL, "
+            "start INTEGER NOT NULL DEFAULT 0, page INTEGER, chapter TEXT NOT NULL DEFAULT '', "
+            "label TEXT NOT NULL DEFAULT '', text TEXT NOT NULL)"
+        )
+        self._conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_attachment_passages_hash "
+            "ON council_attachment_passages(text_hash, nr)")
+        self._conn.execute(
+            "CREATE VIRTUAL TABLE IF NOT EXISTS council_attachment_passages_fts "
+            "USING fts5(text, chapter, label, content='council_attachment_passages', "
+            "content_rowid='id', tokenize=\"unicode61 remove_diacritics 2\")"
+        )
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS council_attachment_cards ("
+            "text_hash TEXT NOT NULL, nr INTEGER NOT NULL, vector BLOB NOT NULL, "
+            "PRIMARY KEY (text_hash, nr))"
+        )
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS council_attachment_vectors ("
+            "passage_id INTEGER NOT NULL, nr INTEGER NOT NULL, vector BLOB NOT NULL, "
+            "PRIMARY KEY (passage_id, nr))"
+        )
         # Pressemitteilungen der Stadt (council/presse.py): Volltext intern für
         # Suche/Embedding, angezeigt werden Titel/Datum/Auszug/Link. Dazu ein
         # eigener FTS-Index und Chunk-Vektoren analog den Vorlagen.
@@ -4568,9 +4710,46 @@ class SchemaMixin(StoreBasis):
             "stance TEXT NOT NULL, "                    # against | abstention
             "PRIMARY KEY (decision_id, faction, stance))"
         )
+        if not self._conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'council_live_claims'"
+        ).fetchone():
+            with self._conn:
+                self._conn.execute(
+                    "CREATE TABLE IF NOT EXISTS council_live_claims ("
+                    "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                    "ksinr INTEGER NOT NULL, "
+                    "at_seconds INTEGER NOT NULL DEFAULT 0, "
+                    "item_number TEXT, "
+                    "speaker TEXT, "
+                    "party TEXT, "
+                    "quote TEXT NOT NULL, "
+                    "quote_key TEXT NOT NULL, "
+                    "statement TEXT NOT NULL, "
+                    "kind TEXT NOT NULL, "
+                    "verdict TEXT NOT NULL, "
+                    "guard TEXT, "
+                    "note TEXT, "
+                    "source TEXT, "
+                    "verdict_ms INTEGER, "
+                    "model TEXT, "
+                    "created_at TEXT NOT NULL, "
+                    "review TEXT, "
+                    "reviewed_at TEXT, "
+                    "said_at TEXT, "
+                    "UNIQUE (ksinr, quote_key))"
+                )
+                self._conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_live_claims_ksinr "
+                    "ON council_live_claims(ksinr, at_seconds)"
+                )
+        claim_cols = {r[1] for r in self._conn.execute("PRAGMA table_info(council_live_claims)")}
+        if "said_at" not in claim_cols:
+            with self._conn:
+                self._conn.execute("ALTER TABLE council_live_claims ADD COLUMN said_at TEXT")
         self._migrate_quiz_estimate()
         self._migrate_quiz_media()
         self._migrate_qa_feedback_source()
+        self._migrate_session_report_instagram()
         self._migrate_quiz_hint()
         self._migrate_quiz_appeal()
         self._migrate_quiz_format()
@@ -4858,6 +5037,14 @@ class SchemaMixin(StoreBasis):
             if cols and col not in cols:
                 with self._conn:
                     self._conn.execute(f"ALTER TABLE council_qa_feedback ADD COLUMN {col} TEXT")
+
+    def _migrate_session_report_instagram(self) -> None:
+        """The evening report's wording for Instagram (12/2026)."""
+        cols = {r[1] for r in self._conn.execute(
+            "PRAGMA table_info(council_session_reports)").fetchall()}
+        if cols and "instagram" not in cols:
+            with self._conn:
+                self._conn.execute("ALTER TABLE council_session_reports ADD COLUMN instagram TEXT")
 
     def _migrate_quiz_hint(self) -> None:
         """„Tipp" (vor dem Auflösen) + „topic" (Such-Stichwort für „Beschlüsse

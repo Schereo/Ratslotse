@@ -23,7 +23,10 @@ Rubriken: „Anträge der Fraktionen …", die Ausschuss-Abschnitte im Rat und
 from __future__ import annotations
 
 import re
+from difflib import SequenceMatcher
 from typing import Any
+
+from .citizen_questions import QUESTION_TIME_RE
 
 #: „Ö 11.3" → Präfix „Ö", Nummer „11.3" (dieselbe Form wie im Store).
 NUMBER_RE = re.compile(r"^\s*([A-Za-zÖÄÜöäü]+)\s+([\d.]+?)\.?\s*$")
@@ -51,7 +54,6 @@ FRAME_RE = re.compile(
 #: Was ohne jeden Inhalt trotzdem ans Ende gehört.
 END_RE = re.compile(r"Anfragen und Anregungen|^\s*Verschiedenes", re.IGNORECASE)
 
-QUESTION_TIME_RE = re.compile(r"Einwohnerfragestunde", re.IGNORECASE)
 INQUIRIES_RE = re.compile(r"Anfragen und Anregungen|^\s*Verschiedenes", re.IGNORECASE)
 ANNOUNCEMENT_RE = re.compile(r"^\s*Mitteilung|^\s*Berichte? der Verwaltung\s*$", re.IGNORECASE)
 
@@ -328,6 +330,50 @@ def strip_result(title: str | None) -> str:
     return (t[:m.start()] if m else t).strip()
 
 
+def renumbered(before: dict[str, dict], after: dict[str, dict]) -> dict[str, str | None]:
+    """Where each item of an agenda stands in a later version of it: its number
+    there, or ``None``. Items are ``number → {"title", "template_number"}``.
+
+    The same number counts first. Then the template, then the title — each only
+    where it names ONE item on both sides: „gesperrte Information" says nothing,
+    and one template can stand on an agenda twice. What is left keeps its number
+    if the title was only reworded. „26/0846/1" is the revised „26/0846": the
+    same matter."""
+    def matter(number: str) -> str:
+        return "/".join(number.split("/")[:2])
+
+    before, after = ({nr: {"title": p["title"], "template_number": matter(p["template_number"])}
+                      for nr, p in agenda.items()} for agenda in (before, after))
+
+    def same(a: dict, b: dict) -> bool:
+        if a["template_number"] and b["template_number"]:
+            return a["template_number"] == b["template_number"]
+        return a["title"] == b["title"]
+
+    where: dict[str, str | None] = {nr: nr if nr in after and same(p, after[nr]) else None
+                                    for nr, p in before.items()}
+    for key in (("template_number", "title"), ("template_number",), ("title",)):
+        free = [nr for nr in after if nr not in where.values()]
+        lost = [nr for nr, new in where.items() if new is None]
+        old_by, new_by = ({}, {})
+        for numbers, items, by in ((lost, before, old_by), (free, after, new_by)):
+            for nr in numbers:
+                value = tuple(items[nr][k] for k in key)
+                if all(value):
+                    by.setdefault(value, []).append(nr)
+        for value, numbers in old_by.items():
+            if len(numbers) == 1 and len(new_by.get(value, [])) == 1 and same(before[numbers[0]], after[new_by[value][0]]):
+                where[numbers[0]] = new_by[value][0]
+    taken = set(where.values())
+    for nr, new in where.items():
+        if new is None and nr in after and nr not in taken:
+            a, b = before[nr], after[nr]
+            if not (a["template_number"] and b["template_number"]) and SequenceMatcher(
+                    None, a["title"].lower(), b["title"].lower()).ratio() >= 0.7:
+                where[nr] = nr
+    return where
+
+
 def _applicant_match(title: str) -> re.Match[str] | None:
     """Die Klammer mit dem Absender: mit Datum („… vom 22.05.2026") oder mit
     einem, der Anträge stellen kann („(beratendes Mitglied Herr Lucks)").
@@ -392,16 +438,67 @@ def is_motion(title: str | None, under_motions: bool = False) -> bool:
                             re.IGNORECASE))
 
 
+#: „(Antrag der SPD-Fraktion)" — the page already says „Antrag von …".
+_SENDER_PREFIX_RE = re.compile(
+    r"^(?:gemeinsamer?\s+|mündlicher?\s+|mdl\.\s+)?(?:Änderungs|Ergänzungs|Zusatz|Dringlichkeits)?"
+    r"(?:anträge?|antrag|anfrage)\s+(?:(?P<des>des)\s+|(?:der|von)\s+(?:der\s+)?)?(?=\S)", re.IGNORECASE)
+#: „CDU-Fraktion vom 05.112025", „… vom 14.04.2021, vertagt aus dem ASB".
+_SENDER_TAIL_RE = re.compile(
+    r"(?:\s*,)?\s*(?:vo[mn]\s+|v\.\s*)?\d{1,2}\s?\.\s?(?:\d{1,2}\.?\s?\d{2,4}|[A-Zä-ü]+\s+\d{4})(?:\s*-\s*bericht)?$"
+    r"|\s*,\s*(?:vertagt|ver?wiesen|verweisung|mündl)\b.*$|\s+auf der sitzung\b.*$|[\s;-]+antrag$", re.IGNORECASE)
+
+
+def _clean_sender(who: str) -> str | None:
+    """Just WHO: without „Antrag der …", a leftover date, a declined „Herrn"."""
+    w = " ".join(who.split())
+    if re.search(r"übergreifend", w, re.IGNORECASE):
+        return w or None
+    m = _SENDER_PREFIX_RE.match(w)
+    if m:
+        w = w[m.end():]
+        if m.group("des"):
+            w = re.sub(r"(rat|amt|bund|verband|verein)e?s\b", r"\1", w, count=1)
+    for _ in range(2):  # „… vom 14.04.2021, vertagt aus dem ASB": the date comes loose second
+        w = _SENDER_TAIL_RE.sub("", w).strip(" ,;-")
+    w = re.sub(r"^beratenden Mitglieds\b", "beratendes Mitglied", w)
+    w = re.sub(r"^beratenden Mitglieder\b", "beratende Mitglieder", w)
+    w = re.sub(r"\b(Rats|Aussch(?:uss|uß))?([Hh])errn\b", r"\1\2err", w)
+    return None if not w or re.match(r"vom?\b|\d", w, re.IGNORECASE) else w
+
+
 def applicant(title: str | None) -> str | None:
     """„Weißenmoorstraße (beratendes Mitglied Herr Pieper vom 22.05.2026)" →
     „beratendes Mitglied Herr Pieper". Nur für Anträge sinnvoll."""
     t = strip_result(title)
     m = _applicant_match(t)
     if m:
-        return " ".join(m.group("who").split()) or None
+        return _clean_sender(m.group("who"))
     m = re.match(r"^\s*(?:Änderungs|Ergänzungs|Zusatz)?antrag\s+(?:der|des|von)\s+(?P<who>.+?)\s+"
                  r"vom\s+\d", t, re.IGNORECASE)
-    return " ".join(m.group("who").split()) if m else None
+    return _clean_sender(m.group("who")) if m else None
+
+
+_FILLER = frozenset("beschluss bericht antrag vorlage stadt oldenburg nach über unter eine einer eines "
+                    "beim gemäß sowie durch gegen".split())
+
+
+def _stems(title: str | None) -> set[str]:
+    return {w[:6] for w in re.findall(r"[a-zäöüß]{4,}", strip_result(title).lower()) if w not in _FILLER}
+
+
+def decision_fits(agenda_title: str | None, decision_title: str | None) -> bool:
+    """Does a decision with the same number belong to this agenda item?
+
+    In 15 sessions since 2018 the minutes carry a second list with a numbering
+    of its own; matched by number alone, „Genehmigung des Protokolls" got the
+    decision on the 2024 budget and was the session's most important item
+    (Rat 18.12.2023). Procedural items and committee headings therefore only
+    take a decision that shares a word with them. Everything else keeps the
+    number as before: titles in the minutes are often worded differently."""
+    t = strip_result(agenda_title)
+    if not (FRAME_RE.search(t) or SECTION_RE.match(t)):
+        return True
+    return bool(_stems(t) & _stems(decision_title))
 
 
 def item_type(title: str | None, template_kind: str | None, deliberation: str | None,
@@ -803,6 +900,10 @@ def _zusammensetzung(punkte: list[dict]) -> str | None:
     return _aufzaehlen(teile)
 
 
+#: Ends the sentence of a session that is over but has no minutes yet.
+NO_MINUTES_YET = "Das Protokoll liegt noch nicht vor."
+
+
 def summary_sentence(items: dict[str, dict], outcomes: dict[str, str | None],
                      votes: dict[str, str | None], *, rat: bool, vorbei: bool = False) -> str | None:
     """Der Satz zur Sitzung — gerechnet, ohne Modell (Plan 3.1, Schritt 3.6).
@@ -844,7 +945,7 @@ def summary_sentence(items: dict[str, dict], outcomes: dict[str, str | None],
             saetze.append(f"{'Einer stand' if v == 1 else _zahl(v).capitalize() + ' standen'} schon einmal "
                           f"hier und {'wurde' if v == 1 else 'wurden'} vertagt.")
         if vorbei:
-            saetze.append("Das Protokoll liegt noch nicht vor.")
+            saetze.append(NO_MINUTES_YET)
         return " ".join(saetze) or None
 
     wer = "Der Rat" if rat else "Der Ausschuss"

@@ -1480,6 +1480,10 @@ struct DecisionDetailView: View {
     @State private var previewAttachment: CouncilAttachment?
 
     var body: some View {
+        ScrollViewReader { proxy in page(proxy) }
+    }
+
+    private func page(_ proxy: ScrollViewProxy) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 if let detail {
@@ -1498,6 +1502,23 @@ struct DecisionDetailView: View {
                     if let participation = detail.participation,
                        let roh = participation.url, let url = URL(string: roh) {
                         DecisionParticipationBanner(participation: participation, url: url)
+                    }
+
+                    if model.feature("beschluss-chat") {
+                        AskPanel(
+                            model: model,
+                            about: "zu diesem Beschluss",
+                            placeholder: "Deine Frage zu diesem Beschluss …",
+                            screen: .decision(id: decisionID),
+                            fallbackQuestions: [
+                                PageQuestions.first,
+                                decision.amountEUR != nil ? "Was kostet das?" : nil,
+                                decision.vote != nil ? "Wer hat wie abgestimmt?" : nil,
+                                detail.template != nil ? "Wie hat die Verwaltung das begründet?" : nil,
+                            ].compactMap { $0 },
+                            maxSuggestions: 3,
+                            scroll: { id in withAnimation(RatsMotion.travel) { proxy.scrollTo(id, anchor: .top) } }
+                        )
                     }
 
                     DecisionDetailPrimaryLayout(detail: detail) { previewAttachment = $0 }
@@ -1677,7 +1698,7 @@ struct DecisionDetailView: View {
             "policy_tags": ["Haushalt", "Investitionen"],
             "amount_eur": 12400000,
             "importance": 82,
-            "deviation": "strong"
+            "official_text_exact": true
           },
           "attendance": [
             {"name":"A","party":"SPD","role":"member"},
@@ -1958,7 +1979,7 @@ private struct DecisionNarrativeColumn: View {
                 LottiDecisionSummary(text: summary)
             }
             if let officialText = detail.decision.officialText, !officialText.isEmpty {
-                DecisionOfficialText(text: officialText)
+                DecisionOfficialText(text: officialText, exact: detail.decision.officialTextExact)
             }
             if let imageID = detail.planImageID {
                 DecisionPlanImage(documentID: imageID)
@@ -2260,7 +2281,7 @@ private struct LottiDecisionSummary: View {
                 .font(RatsFont.reading())
                 .foregroundStyle(RatsColor.bodyText)
                 .lineSpacing(6)
-            RatsLabel("Automatische Kurzfassung – verbindlich ist der amtliche Wortlaut.", .sparkles)
+            RatsLabel("Automatische Kurzfassung – verbindlich sind Vorlage und Protokoll.", .sparkles)
                 .font(RatsFont.notice())
                 .foregroundStyle(RatsColor.muted)
                 .fixedSize(horizontal: false, vertical: true)
@@ -2277,6 +2298,7 @@ private struct LottiDecisionSummary: View {
 
 private struct DecisionOfficialText: View {
     let text: String
+    let exact: Bool?
     @State private var isExpanded = true
 
     var body: some View {
@@ -2289,10 +2311,10 @@ private struct DecisionOfficialText: View {
         } label: {
             Label {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Amtlicher Wortlaut")
+                    Text(exact == true ? "Amtlicher Wortlaut" : "Beschluss")
                         .font(RatsFont.body(13.5, weight: .semibold))
                         .foregroundStyle(RatsColor.text)
-                    Text("Aus dem Sitzungsprotokoll")
+                    Text(exact == false ? "Zusammengefasst aus dem Sitzungsprotokoll" : "Aus dem Sitzungsprotokoll")
                         .font(RatsFont.metadata())
                         .foregroundStyle(RatsColor.muted)
                 }
@@ -2336,7 +2358,7 @@ private struct DecisionGlanceCard: View {
                         .padding(.top, 3)
                 }
                 HStack(spacing: 7) {
-                    if let noVotes = decision.noVotes { Pill("\(noVotes) dagegen", symbol: .thumbsDown) }
+                    if let noVotes = decision.noVotes { Pill(countedVotes(noVotes, outcome: decision.outcome), symbol: .thumbsDown) }
                     if let abstentions = decision.abstentions { Pill("\(abstentions) enthalten", symbol: .minus) }
                 }
                 if let result = decision.rawResult, !result.isEmpty {
@@ -2353,13 +2375,6 @@ private struct DecisionGlanceCard: View {
                 Text(decision.applicantLabel.uppercased()).font(RatsFont.mono(9.5)).foregroundStyle(RatsColor.muted)
                 DecisionPartyGrid(parties: decision.parties)
                     .padding(.top, 5)
-            }
-
-            if decision.deviation == "strong" {
-                DecisionGlanceDivider()
-                RatsLabel("Vom Vorschlag deutlich abgewichen", .gitBranch)
-                    .font(RatsFont.body(12, weight: .semibold))
-                    .foregroundStyle(RatsColor.primary)
             }
 
             if let importance = detail.importance, let score = importance.score {

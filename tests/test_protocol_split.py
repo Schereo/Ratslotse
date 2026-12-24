@@ -25,6 +25,19 @@ def test_langer_text_schneidet_an_top_grenzen():
     assert all(p.lstrip().startswith("TOP ") for p in parts[1:])
 
 
+def test_cut_before_the_item_heading_not_at_a_numbered_line():
+    """Rat 24.02.2020, item 10.1: the cut fell at "1. Stellvertreter für …"
+    inside the decision, and the second half was stored as item "1"."""
+    text = ("zu 9.1 \nSachstand \n" + "Inhaltszeile. \n" * 60
+            + "zu 10.1 \nBerufung von Elternvertretern \nBeschluss: \nHerr A wird als \n"
+            "1. Stellvertreter für Frau B berufen. \n"
+            "zu 50 Prozent sei das bekannt. \n- einstimmig - \n"
+            "zu 10.2 \nLehrervertreter \n" + "Inhaltszeile. \n" * 10)
+    parts = _split_protocol(text, max_chars=text.index("- einstimmig") + 5)
+    assert "".join(parts) == text
+    assert [p[:8] for p in parts] == ["zu 9.1 \n", "zu 10.1 "]
+
+
 def test_hard_cut_fallback_ohne_topzeilen():
     text = "x" * 5000
     parts = _split_protocol(text, max_chars=2000)

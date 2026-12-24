@@ -47,6 +47,13 @@ load_dotenv(ROOT / ".env")
 from kern import llm  # noqa: E402
 
 CASES = ROOT / "eval" / "cases_deep_gold.json"
+#: Der breite Satz: aus Dokumenten entworfen und dreifach geprüft
+#: (``eval/build_gold_breit.py``), nur für „Frag den Rat“.
+CASES_BREIT = ROOT / "eval" / "cases_gold_breit.json"
+# Leserfragen: von der Frage her gebaut, in der Mischung echter Nutzung
+# (docs/gold-messbuch.md, „Der Nutzersatz“).
+CASES_NUTZER = ROOT / "eval" / "cases_gold_nutzer.json"
+SAETZE = ("kern", "breit", "alle", "nutzer")
 RESULTS = ROOT / "eval" / "results" / "deep_gold"
 #: Auf den Servern: neben den Läufen von Frag den Rat (``data/`` überlebt den Deploy).
 SERVER_RESULTS = ROOT / "data" / "eval_gold"
@@ -98,6 +105,18 @@ def _bericht_aus(events: list[dict]) -> str:
         elif e.get("type") == "token":
             buf += e.get("text") or ""
     return buf
+
+
+def faelle_laden(satz: str = "kern") -> list[dict]:
+    """``kern``: die handgebauten Fälle — der Satz, an dem das Messbuch hängt.
+    ``breit``: die aus Dokumenten entworfenen. ``alle``: beide.
+    ``nutzer``: die Leserfragen — ein eigener Maßstab, der nicht in ``alle``
+    steckt, damit die Läufe der Schleifen über 301 Fälle vergleichbar bleiben."""
+    kern = json.loads(CASES.read_text(encoding="utf-8"))
+    breit = json.loads(CASES_BREIT.read_text(encoding="utf-8")) if CASES_BREIT.exists() else []
+    if satz == "nutzer":
+        return json.loads(CASES_NUTZER.read_text(encoding="utf-8"))
+    return {"kern": kern, "breit": breit, "alle": kern + breit}[satz]
 
 
 def faelle_waehlen(alle: list[dict], weg: str, nur: str | None) -> list[dict]:
@@ -182,7 +201,11 @@ def _richter_roh(prompt: str) -> str:
 def _judge(case: dict, bericht: str) -> dict:
     pflicht = "\n".join(f"{p['id']}: {p['fakt']}" for p in case["pflicht"])
     verboten = "\n".join(f"{v['id']}: {v['behauptung']}" for v in case["verboten"])
-    prompt = JUDGE_PROMPT.format(frage=case["question"], bericht=bericht[:24000],
+    # Eine Folgefrage („Und was kostet das?“) versteht auch der Richter nur
+    # mit dem Gespräch davor.
+    davor = "".join(f"[Im Gespräch davor — Frage: {r['question']} Antwort: {r['answer']}] "
+                    for r in case.get("verlauf") or [])
+    prompt = JUDGE_PROMPT.format(frage=davor + case["question"], bericht=bericht[:24000],
                                  pflicht=pflicht, verboten=verboten)
     for versuch in range(2):
         try:

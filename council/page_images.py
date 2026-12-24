@@ -174,11 +174,17 @@ def page_count(cache: Path, document_id: int, url: str) -> int:
         return doc.page_count
 
 
-def page_image(cache: Path, document_id: int, url: str, page: int, width: int) -> Path:
-    """The page as a JPEG file — rendered once, then from the cache."""
+def page_image(cache: Path, document_id: int, url: str, page: int, width: int,
+               clip: tuple[float, float, float, float] | None = None) -> Path:
+    """The page as a JPEG file — rendered once, then from the cache. ``clip``
+    cuts out a part, given as fractions of the page (left, top, right,
+    bottom); the part is then ``width`` wide."""
     if width not in WIDTHS:
         raise ValueError(f"width {width} not in {WIDTHS}")
-    out = cache / "img" / f"{int(document_id)}-{int(page)}-{width}.jpg"
+    if clip is not None and not (0 <= clip[0] < clip[2] <= 1 and 0 <= clip[1] < clip[3] <= 1):
+        raise ValueError(f"clip {clip} is not a part of the page")
+    schnitt = "-" + "_".join(f"{round(x * 1000):04d}" for x in clip) if clip else ""
+    out = cache / "img" / f"{int(document_id)}-{int(page)}-{width}{schnitt}.jpg"
     if out.is_file():
         out.touch()
         return out
@@ -188,8 +194,12 @@ def page_image(cache: Path, document_id: int, url: str, page: int, width: int) -
         import pymupdf  # noqa: PLC0415 — _open hat den Import schon geprüft
 
         p = doc[page - 1]
-        zoom = width / max(p.rect.width, 1)
-        pix = p.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), alpha=False)
+        r = p.rect
+        teil = (pymupdf.Rect(r.x0 + clip[0] * r.width, r.y0 + clip[1] * r.height,
+                             r.x0 + clip[2] * r.width, r.y0 + clip[3] * r.height)
+                if clip else r)
+        zoom = width / max(teil.width, 1)
+        pix = p.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=teil, alpha=False)
         _write(out, pix.tobytes(output="jpg", jpg_quality=82))
     _trim(out.parent, IMG_CACHE_MAX)
     return out

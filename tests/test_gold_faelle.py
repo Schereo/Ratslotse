@@ -19,9 +19,27 @@ def _faelle():
     return json.loads(FAELLE.read_text(encoding="utf-8"))
 
 
+BREIT = FAELLE.with_name("cases_gold_breit.json")
+
+
+def _breit():
+    return json.loads(BREIT.read_text(encoding="utf-8")) if BREIT.exists() else []
+
+
+NUTZER = FAELLE.with_name("cases_gold_nutzer.json")
+
+
+def _nutzer():
+    return json.loads(NUTZER.read_text(encoding="utf-8"))
+
+
 def test_gold_faelle_sind_wohlgeformt():
     faelle = _faelle()
     assert len(faelle) >= 7
+    _wohlgeformt(faelle + _breit() + _nutzer())
+
+
+def _wohlgeformt(faelle):
     ids = [f["id"] for f in faelle]
     assert len(ids) == len(set(ids))
     for f in faelle:
@@ -32,6 +50,11 @@ def test_gold_faelle_sind_wohlgeformt():
         assert f["verboten"], f"{f['id']}: keine verbotene Behauptung"
         assert set(f.get("wege", ["ask", "deep"])) <= {"ask", "deep"} and f.get("wege", [1]), f["id"]
         assert f.get("teil", "optimierung") in ("optimierung", "holdout"), f["id"]
+        # Das Gespräch vor einer Folgefrage geht so an /api/council/ask — die
+        # Grenzen sind die von AskTurn, ein längerer Eintrag wäre dort ein 422.
+        for runde in f.get("verlauf", []):
+            assert 0 < len(runde["question"]) <= 300 and 0 < len(runde["answer"]) <= 600, f["id"]
+        assert len(f.get("verlauf", [])) <= 4, f["id"]
         for m in f.get("material", []):
             assert set(m["fuer"]) <= fakten, f"{f['id']}/{m['id']}: zeigt auf unbekannte Fakten"
             assert m["art"] in ("beschluss", "debatte", "presse", "vorlage", "beratung",
@@ -53,6 +76,62 @@ def test_holdout_ist_ein_drittel_und_gemischt():
     assert 0.25 <= len(holdout) / len(faelle) <= 0.4
     echte = [f for f in holdout if f.get("herkunft") == "nutzerfrage"]
     assert echte and len(echte) < len(holdout)
+
+
+def test_breiter_satz_bleibt_vom_kern_getrennt():
+    """Die aus Dokumenten entworfenen Fälle (eval/build_gold_breit.py) sind ein
+    anderer Maßstab als die handgebauten: eigene Datei, eigene Herkunft, jeder
+    Fakt mit dem Zitat, an dem er geprüft wurde — und ihr eigener Holdout."""
+    breit = _breit()
+    if not breit:
+        pytest.skip("kein breiter Satz")
+    assert not [f["id"] for f in _faelle() if f.get("herkunft") == "dokument"]
+    from eval.build_gold_breit import PRIVATE
+    for f in breit:
+        assert f["herkunft"] == "dokument" and f["wege"] == ["ask"], f["id"]
+        # Vermächtnisse und Spenden nennen Privatpersonen mit Namen und
+        # Adresse; das Repo ist öffentlich. Ein solcher Fall stand am
+        # 19.12.2026 kurz auf einem Zweig und kam beim nächsten `schreiben`
+        # aus dem Arbeitsordner zurück.
+        assert not PRIVATE.search(json.dumps(f, ensure_ascii=False)), (
+            f"{f['id']}: Vorgang mit Privatperson — Fall aus eval/cases_gold_breit.json nehmen")
+        assert f.get("art", "beschluss") in ("beschluss", "stand", "antrag", "sitzung",
+                                             "vergleich", "folge", "irrtum"), f["id"]
+        assert bool(f.get("verlauf")) == (f.get("art") == "folge"), f["id"]
+        assert all(p.get("zitat", "").strip() for p in f["pflicht"]), f["id"]
+    # Der Holdout hängt an der id (sha256), damit ein Fall nie die Seite
+    # wechselt, wenn der Satz wächst — der Anteil schwankt deshalb um ein Drittel.
+    assert 0.2 <= sum(1 for f in breit if f.get("teil") == "holdout") / len(breit) <= 0.45
+
+
+def test_nutzersatz_ist_von_der_frage_her_gebaut():
+    """Der Nutzersatz (docs/gold-messbuch.md, „Der Nutzersatz“) misst die Fragen,
+    die der breite Satz nicht stellt: kurz, meist ohne Jahr, im Gespräch, nach
+    einem Dokument, mit einer falschen Annahme — und solche, auf die es in den
+    Ratsunterlagen keine Antwort gibt. Wächst er rückwärts aus Beschlüssen
+    nach, misst er wieder das, was der breite Satz schon misst."""
+    nutzer = _nutzer()
+    assert len(nutzer) >= 40
+    ids = {f["id"] for f in _faelle() + _breit()}
+    arten = {}
+    for f in nutzer:
+        assert f["id"] not in ids, f["id"]
+        assert f["herkunft"] == "leserfrage" and f["wege"] == ["ask"], f["id"]
+        assert f["art"] in ("stand", "geld", "sitzung", "liste", "dokument", "folge", "pruefen",
+                            "wer", "verfahren", "fehlanzeige"), f["id"]
+        assert bool(f.get("verlauf")) == (f["art"] == "folge"), f["id"]
+        # Eine Fehlanzeige hat keinen Beleg — ihr Fakt ist, dass nichts da ist;
+        # die Notiz sagt, wo nachgezählt wurde.
+        assert not (f["art"] == "fehlanzeige" and f["material"]), f["id"]
+        assert "Handgeprüft" in f["note"], f["id"]
+        # Eine Leserfrage ist ein Satz, kein Aktenzeichen: keine Vorlagennummer
+        # und höchstens 25 Wörter.
+        assert not re.search(r"\d{2}/\d{4}", f["question"]) and len(f["question"].split()) <= 25, f["id"]
+        arten[f["art"]] = arten.get(f["art"], 0) + 1
+    # Die Sorten, die im breiten Satz fehlen, bleiben vertreten.
+    assert arten.get("folge", 0) >= 6 and arten.get("fehlanzeige", 0) >= 3
+    assert arten.get("dokument", 0) >= 3 and arten.get("liste", 0) >= 3
+    assert 0.2 <= sum(1 for f in nutzer if f.get("teil") == "holdout") / len(nutzer) <= 0.45
 
 
 def test_ask_runner_liest_die_debatten_im_web_vertrag():

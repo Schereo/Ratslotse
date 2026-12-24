@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { notFound, useSearchParams } from "next/navigation";
 import { ArrowLeft, CalendarDays, ExternalLink, MapPin } from "lucide-react";
 import type { SessionDetail } from "@/lib/types";
 import { Card, DetailSkeleton, formatDate } from "@/components/ui";
-import { shortCommittee } from "@/lib/committees";
+import { committeeLink, shortCommittee } from "@/lib/committees";
 import { VideoResultsNotice } from "@/components/video-result";
 import { BookmarkButton } from "@/components/bookmark-button";
 import { ShareButton } from "@/components/share-button";
@@ -14,11 +14,13 @@ import {
   ergebnisseJeTop, hasAgendaChildren, sessionUrl, topDomId, topKey, useTopSprung, useTopsAusLink, videoKey,
 } from "@/components/tagesordnung";
 import { archivHref, sitzungHref, sitzungslisteHref } from "@/lib/routes";
-import { isLiveNow } from "@/lib/live";
+import { LIVE_REFRESH_MS, isLiveNow, isStadtrat } from "@/lib/live";
 import { useFetch, type Initial } from "@/lib/use-fetch";
 import { istNichtGefunden } from "@/lib/api";
 import { AbrufFehler } from "@/components/abruf-fehler";
 import { useHeute } from "@/lib/use-heute";
+import { useNow } from "@/lib/use-now";
+import { sessionPhase } from "@/lib/session-page";
 import Link from "next/link";
 import { useZurueck } from "@/lib/zurueck";
 import { useWeit } from "@/lib/use-ultra";
@@ -60,7 +62,8 @@ function SitzungInner({ initial }: { initial?: Initial<SessionDetail> }) {
   // Erst hervorheben, wenn die Punkte im DOM stehen können — die Mechanik
   // dahinter (und ihre drei Fallen) steckt im Hook. Die Markierung bleibt hier
   // stehen: Der geteilte Punkt ist der Grund, warum diese Seite offen ist.
-  const flashTop = useTopSprung(ksinr, tops, Boolean(data), true);
+  // Führt die Tagesordnung den Punkt nicht mehr, geht es zu ihrem Anfang.
+  const flashTop = useTopSprung(ksinr, tops, Boolean(data), true, "tagesordnung-titel");
   // „Zuletzt geändert": A click jumps to the item on THIS page, through
   // `?top=` — the same jump and mark as a shared link, and the address can be
   // passed on. The item already marked only needs scrolling back to.
@@ -80,9 +83,18 @@ function SitzungInner({ initial }: { initial?: Initial<SessionDetail> }) {
   // Die neue Seite mit dem „Kurs der Sitzung" (docs/plan-sitzungsseite-kurs.md,
   // Schritt 3). Aus: die Seite wie bisher.
   const kursSeite = useFeature("sitzung-kurs");
+  // Während der Sitzung kommen Ergebnisse dazu, die offene Seite holt sie nach.
+  const now = useNow();
+  const laeuft = kursSeite && data != null && sessionPhase(data, now) === "live";
+  const takt = data && isStadtrat(data.committee) ? LIVE_REFRESH_MS : 60_000;
+  useEffect(() => {
+    if (!laeuft) return;
+    const t = window.setInterval(() => { if (document.visibilityState !== "hidden") refetch(); }, takt);
+    return () => window.clearInterval(t);
+  }, [laeuft, takt, refetch]);
 
   if (ksinr <= 0) notFound();
-  if (loading) return <DetailSkeleton />;
+  if (loading && !data) return <DetailSkeleton />;
   if (!data) {
     if (error && !istNichtGefunden(error)) return <AbrufFehler error={error} onRetry={refetch} was="Diese Sitzung" />;
     notFound();
@@ -90,7 +102,7 @@ function SitzungInner({ initial }: { initial?: Initial<SessionDetail> }) {
 
   if (kursSeite && (data as Partial<SessionWithCourse>).course && (data.agenda_items?.length ?? 0) > 0) {
     return (
-      <SessionPage data={data as SessionWithCourse} ksinr={ksinr} flashTop={flashTop} weit={weit} onSprung={springe}
+      <SessionPage data={data as SessionWithCourse} ksinr={ksinr} flashTop={flashTop} tops={tops} weit={weit} onSprung={springe}
         zurueckHref={zeigeZurueck ? sitzungslisteHref(ksinr) : undefined} />
     );
   }
@@ -127,12 +139,12 @@ function SitzungInner({ initial }: { initial?: Initial<SessionDetail> }) {
         </Link>
       )}
 
-      <header aria-labelledby="sitzung-titel" className="mt-3 overflow-hidden rounded-xl border border-border bg-card shadow-sm [overflow-wrap:anywhere]">
+      <header aria-labelledby="sitzung-titel" className="print-keep mt-3 overflow-hidden rounded-xl border border-border bg-card shadow-sm [overflow-wrap:anywhere]">
         <div className="p-4 sm:p-5">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <p className="font-mono text-meta uppercase tracking-[0.06em] text-muted-foreground">Sitzung</p>
             <div className="flex flex-wrap items-center gap-2 text-meta text-muted-foreground">
-              {isLiveNow(data) && <LiveChip />}
+              {isLiveNow(data, now) && <LiveChip />}
               <span>{items.length ? `${items.length} ${items.length === 1 ? "Tagesordnungspunkt" : "Tagesordnungspunkte"}` : "Tagesordnung folgt"}</span>
             </div>
           </div>
@@ -146,7 +158,7 @@ function SitzungInner({ initial }: { initial?: Initial<SessionDetail> }) {
             {kurzname !== data.committee.trim() && <><span>{data.committee}</span> · </>}
             <Link href={archivHref({ gremium: data.committee.trim() })} prefetch={false}
               className="inline-flex min-h-6 items-center text-primary hover:underline">
-              Alle Sitzungen
+              {committeeLink(data.committee)}
             </Link>
           </p>
 
@@ -172,7 +184,7 @@ function SitzungInner({ initial }: { initial?: Initial<SessionDetail> }) {
             </div>
           </dl>
         </div>
-        <div role="group" aria-label="Aktionen zur Sitzung" className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-1 border-t border-border/60 bg-muted/20 p-2 sm:flex sm:flex-wrap">
+        <div role="group" aria-label="Aktionen zur Sitzung" className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-1 border-t border-border/60 bg-muted/20 p-2 print:hidden sm:flex sm:flex-wrap sm:print:hidden">
           <CalendarButton session={data} agenda={items.map((it) => `${it.item_number} ${it.title}`)} className={`${KOPF_AKTION} text-foreground`} />
           <BookmarkButton target={{ kind: "session", ksinr }} className={KOPF_AKTION} />
           <ShareButton path={sitzungHref(ksinr)} label="Sitzung teilen" still className={`${KOPF_AKTION} text-foreground`}

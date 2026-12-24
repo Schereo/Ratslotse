@@ -2,11 +2,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { speicherStub } from "./__testhilfen/speicher";
 
 let sitzung: ReturnType<typeof speicherStub>;
+let dauerhaft: ReturnType<typeof speicherStub>;
 let k: typeof import("./konto-raeumen");
+const NOTIZ = "ratslotse:notiz-offen:1:mitschrieb:7";
 
 beforeEach(async () => {
   sitzung = speicherStub();
   vi.stubGlobal("sessionStorage", sitzung);
+  dauerhaft = speicherStub();
+  vi.stubGlobal("localStorage", dauerhaft);
+  dauerhaft.setItem(NOTIZ, "{…}");
   vi.resetModules();
   k = await import("./konto-raeumen");
   sitzung.setItem("ratslotse:lotti-verlauf", "[…]");
@@ -21,12 +26,15 @@ describe("kontoDatenRaeumen", () => {
     expect(sitzung.getItem("ratslotse:lotti-verlauf")).toBeNull();
     expect(sitzung.getItem("ratslotse:qa-gespraech")).toBeNull();
     expect(sitzung.getItem("ratslotse:entwurf")).toBeNull();
+    expect(dauerhaft.getItem(NOTIZ)).toBeNull();
     // Was nicht am Konto hängt, bleibt.
     expect(sitzung.getItem("ratslotse:theme")).toBe("dunkel");
   });
   it("behält beim Ablauf der Sitzung den geretteten Entwurf", () => {
     k.kontoDatenRaeumen({ mitEntwurf: false });
     expect(sitzung.getItem("ratslotse:entwurf")).toBe("{…}");
+    // Die noch nicht gespeicherte Notiz erst recht: dieselbe Person kommt gleich wieder.
+    expect(dauerhaft.getItem(NOTIZ)).toBe("{…}");
     expect(sitzung.getItem("ratslotse:lotti-verlauf")).toBeNull();
   });
   it("ein gesperrter Speicher ist kein Absturz", () => {

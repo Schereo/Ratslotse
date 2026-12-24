@@ -159,7 +159,8 @@ def schluessel(nr: str | None) -> str:
 
 _AENDERUNG_RE = re.compile(
     r"Änderung\s+(?:Nr\.?\s*|Nummer\s+)?(\d+)\s+(?:des|zum|der)\s+(?:vorhabenbezogenen\s+)?"
-    r"Bebauungsplan(?:e?s)?\s+(?:Nr\.?\s*)?([NSWO]-)?(\d+\s?[a-zA-Z]?(?:\s[IVX]+)?)",
+    # The lookahead: without it „232 II" was read as 232 I, the plan next to it.
+    r"Bebauungsplan(?:e?s)?\s+(?:Nr\.?\s*)?([NSWO]-)?(\d+\s?[a-zA-Z]?(?:\s[IVX]+)?)(?![\w-])",
     re.IGNORECASE)
 _VHB_RE = re.compile(
     r"Vorhabenbezogene[rn]?\s+Bebauungsplan(?:e?s)?\s+(?:Nr\.?\s*)?(\d+\s?[a-zA-Z]?)(?![\w-])",

@@ -34,6 +34,12 @@ went out and the account was active that day"; it now says which kind of mail
 brought the account back. Still not stored: which single mail, which link,
 what time. The privacy policy names the count.
 
+**One link counted on its own (Tim's decision, 22.12.2026).** The link to the
+switch in the first evening report carries a value of its own
+(``kern.store.MAIL_LINKS_EIGENS``) and gets a separate row in
+``mail_returns`` — an anonymous sum. For the account it stays the kind of
+mail, as the policy says.
+
 **Nur eigene Links.** Ein Ratsinfo-Link zum Originaldokument bleibt
 unangetastet; eine fremde Seite bekommt weder unseren Parameter noch das
 Wissen, dass sie aus einer Mail heraus geöffnet wurde.
@@ -55,6 +61,17 @@ ACTIVITY_PREFIX = "mail:"
 _HREF = re.compile(r"""href=(["'])(.*?)\1""", re.IGNORECASE | re.DOTALL)
 
 
+#: Own pages whose links stay as they are: following the unsubscribe link is
+#: no visit the mail brought back, and it must not sign anybody in either.
+PLAIN_PATHS = ("/abmelden",)
+
+
+def is_plain_link(url: str, base: str) -> bool:
+    """Does this own link go out without any parameter of ours?"""
+    path = url.removeprefix(base).partition("#")[0].partition("?")[0]
+    return path in PLAIN_PATHS
+
+
 def markiere_link(url: str, anlass: str, basis: str) -> str:
     """Einen einzelnen Link markieren, sofern er auf die eigene Domäne zeigt.
 
@@ -67,7 +84,7 @@ def markiere_link(url: str, anlass: str, basis: str) -> str:
         return url
     if not ziel.startswith(basis):
         return url
-    if re.search(rf"[?&]{PARAM}=", ziel):
+    if re.search(rf"[?&]{PARAM}=", ziel) or is_plain_link(ziel, basis):
         return url
     rest, _, fragment = ziel.partition("#")
     trenner = "&" if "?" in rest else "?"

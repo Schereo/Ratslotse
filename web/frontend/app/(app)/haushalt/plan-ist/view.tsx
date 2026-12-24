@@ -163,7 +163,8 @@ type Bereich = {
 
 function PlanIstInner() {
   const gewaehltesJahr = Number(useSearchParams().get("year")) || null;
-  const { data, loading } = useFetch<HaushaltAuswahl<typeof FELDER[number]>>(haushaltUrl(FELDER));
+  const { data, loading } = useFetch<HaushaltAuswahl<typeof FELDER[number]>>(
+    haushaltUrl(FELDER, TEILHAUSHALT_POSTEN));
   // Prüfungs-Hinweis und Vorbericht-Karte hängen nicht an den Hauptdaten.
   usePreload([AUDIT_REPEATED_URL, prefaceFiguresUrl(RESULT_SERIES.map((r) => r.key))]);
   const [zahlenOffen, setZahlenOffen] = useState(false);
@@ -884,6 +885,9 @@ function PlanIstInner() {
  *  Feldliste und Typ kommen aus derselben Zeile: Ein Zugriff auf ein
  *  nicht angefordertes Feld ist ein Fehler beim Bauen, kein leerer Block. */
 const FELDER = ["years", "income_statement", "variance_reasons", "supplementary_approvals", "plan_actual_years", "cash_flow_statement", "audit_report_sources"] as const;
+/** The areas show income (12) and expenses (20) only — the whole area level
+ *  of the income statement was 1 MB in the HTML of this page (12/2026). */
+const TEILHAUSHALT_POSTEN = "12,20";
 
 /** Without a Suspense boundary since 12/2026: the page renders on the
  *  server for guests (components/haushalt/server-seite.tsx), and a boundary

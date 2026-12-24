@@ -65,7 +65,15 @@ struct NotesOverviewView: View {
         }
         .lottiPageTitle("Meine Notizen", for: .notes, model: model)
         .task { await load() }
-        .task(id: model.notesKey) { await entschluesseln() }
+        .task(id: model.notesKey) {
+            if model.notesKey == nil { exportWeg() }
+            // Opened with a newer key than this list knows: load it again.
+            if let v = model.notesKeyVersion, notes?.contains(where: { $0.keyVersion < v }) == true {
+                await load()
+            } else {
+                await entschluesseln()
+            }
+        }
         .sheet(isPresented: $showsAccess) {
             NotesManagementView(model: model).ratsLargeSheet()
         }
@@ -315,10 +323,25 @@ struct NotesOverviewView: View {
             }
             notes = list.notes.sorted { $0.updatedAt > $1.updatedAt }
             error = nil
+            exportWeg()
+            await schluesselPruefen()
             await entschluesseln()
         } catch {
             self.error = (error as? APIError)?.message ?? "Die Notizen lassen sich gerade nicht laden."
         }
+    }
+
+    /// All notes are sealed with the current key. If the one on this device is
+    /// older („Neu anfangen" elsewhere), it opens none of them.
+    private func schluesselPruefen() async {
+        if let current = notes?.map(\.keyVersion).max() { await model.settleNotesKey(current: current) }
+    }
+
+    /// The file is a copy from the moment it was made, in plain text: it goes
+    /// with the lock and as soon as the list is loaded again.
+    private func exportWeg() {
+        export = nil
+        try? FileManager.default.removeItem(at: AppModel.notesExportFile)
     }
 
     /// The first lines of each note — decrypted here, never sent anywhere.
@@ -341,6 +364,7 @@ struct NotesOverviewView: View {
         exporting = true
         defer { exporting = false }
         if model.notesKey == nil, model.notesOnDevice { _ = await model.unlockNotesOnDevice() }
+        await schluesselPruefen()
         guard let dk = model.notesKey, let notes else { return }
         let rows: [NotesExportRow] = notes.map { n in
             let aad = NotesCrypto.aad(targetKind: n.targetKind, targetKey: n.targetKey, kind: n.kind)
@@ -353,7 +377,7 @@ struct NotesOverviewView: View {
         }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .withoutEscapingSlashes]
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("ratslotse-notizen.json")
+        let url = AppModel.notesExportFile
         do {
             try encoder.encode(rows).write(to: url, options: [.atomic, .completeFileProtection])
             export = url

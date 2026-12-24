@@ -74,6 +74,20 @@
     --sys-fe: 152 68% 32%;
     --sys-cron: 262 55% 48%;
     --sys-dev: 182 72% 32%;
+    /* One colour per policy field (Analyse → Trends). White text on each of them
+       holds 5 : 1; always together with the field's sign or name. The keys are
+       those of `council/topics.py: POLICY_FIELDS`. */
+    --field-verkehr: 205 92% 34%;
+    --field-klima_umwelt: 152 68% 28%;
+    --field-bauen_wohnen: 34 95% 32%;
+    --field-soziales_gesundheit: 346 84% 34%;
+    --field-bildung: 258 60% 48%;
+    --field-finanzen: 186 95% 24%;
+    --field-kultur_sport: 328 80% 44%;
+    --field-wirtschaft: 215 24% 42%;
+    --field-sicherheit_ordnung: 232 56% 54%;
+    --field-verwaltung_digital: 66 75% 28%;
+    --field-migration_integration: 12 64% 42%;
     /* Starke Easing-Kurven (animations.dev): die CSS-Standardkurven sind zu
        schwach. out = Eintritte/Feedback, in-out = Bewegung auf dem Screen,
        drawer = iOS-artige Sheet-Kurve (Ionic), back-out = kurzes Überschwingen
@@ -154,6 +168,17 @@
     --sys-fe: 152 65% 55%;
     --sys-cron: 262 75% 72%;
     --sys-dev: 182 70% 56%;
+    --field-verkehr: 202 90% 60%;
+    --field-klima_umwelt: 152 52% 52%;
+    --field-bauen_wohnen: 40 88% 58%;
+    --field-soziales_gesundheit: 350 90% 64%;
+    --field-bildung: 256 85% 80%;
+    --field-finanzen: 180 65% 42%;
+    --field-kultur_sport: 330 85% 66%;
+    --field-wirtschaft: 213 28% 68%;
+    --field-sicherheit_ordnung: 230 85% 75%;
+    --field-verwaltung_digital: 66 60% 60%;
+    --field-migration_integration: 18 62% 66%;
   }
 }
 
@@ -349,6 +374,23 @@
   .bg-waves-light {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='24' viewBox='0 0 120 24'%3E%3Cpath d='M0 12c10-8 20-8 30 0s20 8 30 0 20-8 30 0 20 8 30 0' fill='none' stroke='%23ffffff' stroke-opacity='0.06' stroke-width='2'/%3E%3C/svg%3E");
   }
+}
+
+/* Auswahlfelder: der Winkel unserer Icons (Lucide `chevron-down`) statt des
+   Pfeils, den jeder Browser anders und dicht am Rand zeichnet. Hier für JEDES
+   `<select>`, auch ohne `components/ui` — die Maße hängen an der Schrift des
+   Feldes. Zwei `:not` heben die Regel über die `px-*` der Aufrufstellen. */
+select:not([multiple]):not([size]) {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23516474' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75em center;
+  background-size: 1.15em;
+  padding-right: 2.4em;
+  text-overflow: ellipsis;
+}
+.dark select:not([multiple]):not([size]) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9bbc9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 /* Konfetti (components/confetti.tsx): von oben einregnen und dabei drehen. */
@@ -664,7 +706,9 @@ lotti-placeholder {
    lassen sich so sauber ausdrucken oder als PDF weitergeben. */
 @media print {
   aside,
-  header,
+  /* The page bar — not the title of the page, which sits in a <header> too:
+     until 12/2026 a printed agenda item did not say which item it was. */
+  header:not(.print-keep),
   nav,
   footer,
   .print-hidden {
@@ -831,6 +875,38 @@ lotti-placeholder {
   transform-origin: 0 50%;
   animation: gb-balken-auf 560ms var(--ease-out-strong) backwards;
 }
+/* Something is pushed out from behind an edge (its parent cuts it off): ends
+   stay round, which a scaled bar loses. `--from-x`/`--from-y` is where it
+   starts; it ends where the element's own `transform` puts it. */
+@keyframes gb-schub {
+  from { transform: translate(var(--from-x, 0), var(--from-y, 0)); }
+}
+.gb-schub { animation: gb-schub 700ms var(--ease-out-strong) backwards; }
+/* A curtain that opens from left to right at an even pace, for what runs along
+   a time axis: the box moves in, its content moves against it and so stands
+   still. Both layers need the same duration. */
+@keyframes gb-vorhang { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes gb-vorhang-gegen { from { transform: translateX(100%); } to { transform: none; } }
+.gb-vorhang { overflow: hidden; animation: gb-vorhang var(--vorhang, 1100ms) linear var(--vorhang-ab, 0ms) backwards; }
+.gb-vorhang > * { animation: gb-vorhang-gegen var(--vorhang, 1100ms) linear var(--vorhang-ab, 0ms) backwards; }
+/* A small thing appears with a slight overshoot — up to about 40 px. */
+@keyframes gb-tupfen { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: none; } }
+.gb-tupfen { animation: gb-tupfen 340ms var(--ease-back-out) backwards; }
+/* A card grows out of the thing it belongs to: the element sets
+   `transform-origin` to that place. The next one in a row (`-weiter`) comes
+   without the fade, so that moving along the row does not flicker. */
+@keyframes gb-heraus { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
+@keyframes gb-heraus-weiter { from { transform: scale(0.9); } to { transform: none; } }
+.gb-heraus { animation: gb-heraus var(--takt-fluss) var(--ease-out-strong) backwards; }
+.gb-heraus-weiter { animation: gb-heraus-weiter var(--takt-fluss) var(--ease-out-strong) backwards; }
+/* Three dots before a speech bubble opens, as while somebody is typing. */
+@keyframes gb-tippen {
+  0%, 100% { opacity: 0; transform: none; }
+  15%, 85% { opacity: 1; }
+  35% { transform: translateY(-3px); }
+  55% { transform: none; }
+}
+.gb-tippen { opacity: 0; animation: gb-tippen 620ms ease-in-out; }
 
 /* Honour users who prefer fewer animations. */
 @media (prefers-reduced-motion: reduce) {
@@ -839,6 +915,11 @@ lotti-placeholder {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+  /* A staggered part would otherwise stay invisible until its turn. */
+  [class*="gb-"], .gb-vorhang > * {
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
   }
 }
 
@@ -1154,6 +1235,18 @@ lotti-placeholder {
   --hh-aus-6: hsl(211 22% 37%); --hh-aus-7: hsl(212 24% 33%);
   --hh-aus-8: hsl(212 26% 29%); --hh-aus-9: hsl(213 28% 26%);
   --hh-seg-text: hsl(213 48% 9%);
+}
+
+/* The stage of Analyse → Trends (together with `.hh-tafel`, whose tokens it
+   keeps): its ground takes the colour of the chosen topic's policy field. */
+.trend-stage {
+  background-color: color-mix(in srgb, hsl(var(--field)) 11%, hsl(204 45% 98%));
+  border-color: color-mix(in srgb, hsl(var(--field)) 24%, hsl(204 45% 96%));
+  transition: background-color var(--takt-buehne) ease-out, border-color var(--takt-buehne) ease-out;
+}
+.dark .trend-stage {
+  background-color: color-mix(in srgb, hsl(var(--field)) 12%, hsl(212 44% 10%));
+  border-color: color-mix(in srgb, hsl(var(--field)) 26%, hsl(212 44% 12%));
 }
 
 /* ── Seitenbühne: der Kopf-Blickfang der Schritt-Seiten (Design H5-02/H5-09) ─
@@ -1485,6 +1578,39 @@ lotti-placeholder {
   grid-template-rows: 1fr;
 }
 
+/* ── „Mehr dazu“ unter einer Antwort (`components/answer-blocks.tsx`) ───────
+   Eine Karte, je Baustein eine Zeile. Zugeklapptes bleibt eingehängt, ist
+   aber unsichtbar (und damit weder fokussierbar noch vorgelesen). Aufgeklappt
+   verliert der Baustein Rahmen und Kopf, sonst stünde Karte in Karte und
+   jeder Name zweimal. Auf Papier ist es umgekehrt: keine Liste, sondern die
+   Bausteine als Karten untereinander. */
+.answer-row-fold {
+  visibility: hidden;
+  transition: grid-template-rows 300ms var(--ease-in-out-strong), visibility 0s 300ms;
+}
+.answer-row-fold[data-offen="true"] {
+  visibility: visible;
+  transition: grid-template-rows 300ms var(--ease-in-out-strong), visibility 0s;
+}
+@media screen {
+  .answer-row-body > :not([data-block-frame]) {
+    border: 0;
+    background: none;
+    padding: 0;
+    box-shadow: none;
+  }
+  .answer-row-body [data-block-head] { display: none; }
+  .answer-row-body [data-block-content] { margin-top: 0; }
+}
+@media print {
+  .answer-rows { border: 0; background: none; overflow: visible; }
+  .answer-row { border: 0; }
+  .answer-row:not([data-print]) { display: none; }
+  .answer-row-fold { grid-template-rows: 1fr; visibility: visible; }
+  .answer-row-fold > *, .answer-row-body { overflow: visible; padding: 0; }
+  .answer-row-body { margin-bottom: 14px; }
+}
+
 /* ── Liste lädt nach (Seitenwechsel, Filterwechsel) ────────────────────────
    Beim Blättern wurde die Liste bis 09/2026 durch ein Skelett ERSETZT. Die
    Seite wurde dadurch schlagartig kürzer, der gleichzeitig laufende
@@ -1515,6 +1641,33 @@ lotti-placeholder {
   to { transform: none; opacity: 1; }
 }
 .animate-pop-in { animation: pop-in var(--takt-weg) var(--ease-back-out) both; }
+
+/* ── Was zur laufenden Antwort dazukommt, blendet ein ─────────────────────
+   (`.antwort-live`: „Frag den Rat" in components/council-qa.tsx und Lottis
+   Fenster in components/assistentin/panel.tsx). Die Frage, der Ladezustand, der
+   Antworttext und danach Eckdaten, Parteien, Verlauf, Karte und Fußzeile
+   standen bis 12/2026 schlagartig da — zusammen mit dem Text, der in
+   Schüben kam, wirkte die Antwort, als stolpere sie herein (Tim).
+
+   `@starting-style` greift nur, wenn ein Element EINGEFÜGT wird: Was schon
+   dasteht, bleibt stehen, und nur das Neue kommt mit vier Pixeln Weg herein.
+   Die Klasse sitzt nur an Turns, die gerade gefragt wurden — ein geladenes
+   Gespräch steht sofort da (§ 7: „Der erste Auftritt bewegt sich nicht").
+   `translate` statt `transform` und kein `fill-mode`: Nach dem Übergang ist
+   nichts verschoben, also auch kein Containing Block für `position: fixed`. */
+@media (prefers-reduced-motion: no-preference) {
+  .antwort-live > * {
+    transition:
+      opacity var(--takt-buehne) var(--ease-out-strong),
+      translate var(--takt-buehne) var(--ease-out-strong);
+  }
+  @starting-style {
+    .antwort-live > * {
+      opacity: 0;
+      translate: 0 4px;
+    }
+  }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   /* ── Gestaffelter Listen-Einstieg ────────────────────────────────────────

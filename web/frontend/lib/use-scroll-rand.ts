@@ -31,10 +31,12 @@ export function useScrollRand(ref: RefObject<HTMLElement | null>): string | unde
     const anstossen = () => {
       if (!laeuft) laeuft = window.requestAnimationFrame(messen);
     };
-    messen();
     el.addEventListener("scroll", anstossen, { passive: true });
     const beobachter = typeof ResizeObserver !== "undefined" ? new ResizeObserver(anstossen) : null;
-    beobachter?.observe(el);
+    // The observer reports once on its own after the next layout; measuring
+    // here forced a layout in the middle of hydration (12/2026).
+    if (beobachter) beobachter.observe(el);
+    else messen();
     // Kinder, die später laden (Chips aus einer Antwort), ändern die
     // Scrollbreite, ohne dass sich das Element selbst vergrößert.
     const kinder = typeof MutationObserver !== "undefined" ? new MutationObserver(anstossen) : null;

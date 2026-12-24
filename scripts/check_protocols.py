@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Pick up newly published council protocols.
 
-Protocols appear days–weeks after a session. This re-scans the last ~90 days and
-parses any session whose public protocol is now available but not yet stored.
-Idempotent — already-parsed sessions are skipped.
+Protocols appear weeks after a session, some only after months. This re-scans
+the last year (``SEARCH_DAYS``) and parses any session whose public protocol is
+now available but not yet stored. Result mails go out for sessions of the last
+90 days only (``LOOKBACK_DAYS``). Idempotent — already-parsed sessions are
+skipped.
 
 Run daily via cron, e.g. ``0 9 * * *``.
 """
@@ -38,6 +40,13 @@ from kern import notify  # noqa: E402
 
 COUNCIL_DB = ROOT / "data" / "council.sqlite"
 RATSLOTSE_DB = ROOT / "data" / "ratslotse.sqlite"
+#: How far back the run looks for protocols. Until 22.12.2026 it was
+#: ``LOOKBACK_DAYS``: a protocol published later than 90 days after its session
+#: was never fetched. Six were missing on prod by then, the oldest from May.
+#: A session costs one request until its protocol is there.
+SEARCH_DAYS = 365
+#: How old a session may be for its results to go out by mail. The same window
+#: as ``topic_intel.MELDEFENSTER_TAGE`` — older protocols are filled in quietly.
 LOOKBACK_DAYS = 90
 
 #: Kennzahl-Schlüssel: wie viele Schritte dieses Laufs gescheitert sind.
@@ -76,6 +85,51 @@ def _schritt(fehler: list[str], name: str, fn, leer=None):
         traceback.print_exc()
         fehler.append(name)
         return _Leer() if leer is None else leer
+
+
+def _refresh_sessions(fresh: list[int]) -> dict:
+    from council import session_refresh
+    from council.scraper import CouncilScraper
+    from council.store import CouncilStore
+    from kern.stopp import Stopp
+    store = CouncilStore(COUNCIL_DB)
+    try:
+        added = sum(session_refresh.fill_decisions(store, k) for k in fresh)
+        out = session_refresh.refresh(store, CouncilScraper(delay=1.0), stopp=Stopp(COUNCIL_DB.parent))
+        out["decisions"] += added
+        return out
+    finally:
+        store.close()
+
+
+def ksinrs_to_report(store, ksinrs: list[int], bookmarked: set[int],
+                     today: date | None = None) -> list[int]:
+    """The freshly parsed sessions whose results may go out by mail: those of
+    the last ``LOOKBACK_DAYS``, and any session with a bookmarked agenda item —
+    whoever asked for a result gets it however late it comes."""
+    since = ((today or date.today()) - timedelta(days=LOOKBACK_DAYS)).isoformat()
+    return [k for k in ksinrs
+            if k in bookmarked or ((store.get_session(k) or {}).get("session_date") or "") >= since]
+
+
+def complete_applicants(db: Path) -> int:
+    from council.store import CouncilStore
+
+    store = CouncilStore(db)
+    try:
+        return store.complete_applicants()
+    finally:
+        store.close()
+
+
+def complete_vote_counts(db: Path) -> int:
+    from council.store import CouncilStore
+
+    store = CouncilStore(db)
+    try:
+        return store.complete_vote_counts()
+    finally:
+        store.close()
 
 
 def _rebuild_derived(store, fehler: list[str]) -> tuple[int, dict]:
@@ -194,11 +248,11 @@ def main(fehler: list[str] | None = None) -> dict:
     ``fehler`` sammelt die Namen gescheiterter Schritte (s. ``_schritt``).
     """
     fehler = [] if fehler is None else fehler
-    since = (date.today() - timedelta(days=LOOKBACK_DAYS)).isoformat()
+    since = (date.today() - timedelta(days=SEARCH_DAYS)).isoformat()
     # Ein ausdrücklich abonnierter TOP bleibt offen, auch wenn ein Ausschuss
-    # sein Protokoll später als nach 90 Tagen veröffentlicht. Das normale
-    # Fenster bleibt der schnelle Standard; nur echte offene Merker ziehen es
-    # bei Bedarf bis zu ihrer ältesten Sitzung auf.
+    # sein Protokoll später als nach einem Jahr veröffentlicht: Offene Merker
+    # ziehen das Suchfenster bis zu ihrer ältesten Sitzung auf.
+    bookmarked: set[int] = set()
     try:
         from kern.store import Store as _BookmarkStore
         from council.store import CouncilStore as _BookmarkCouncilStore
@@ -206,6 +260,7 @@ def main(fehler: list[str] | None = None) -> dict:
         _bookmarks = _BookmarkStore(RATSLOTSE_DB)
         _pending = _bookmarks.pending_bookmark_ksinrs()
         _bookmarks.close()
+        bookmarked = set(_pending)
         if _pending:
             _council_for_bookmarks = _BookmarkCouncilStore(COUNCIL_DB)
             _dates = [s["session_date"] for k in _pending
@@ -219,6 +274,19 @@ def main(fehler: list[str] | None = None) -> dict:
     stats = _schritt(fehler, "Protokolle", lambda: process_range(COUNCIL_DB, since=since))
     print(f"Done — {stats['parsed']} newly parsed, {stats['no_protocol']} still without "
           f"protocol, {stats['failed']} failed.")
+    # What the minutes left out but the Ratsinfo prints, and the sessions read
+    # longest ago once more — BEFORE the enrichment, so that added decisions
+    # are classified on the same day (council/session_refresh.py).
+    nachlese = _schritt(fehler, "Sitzungen neu lesen", lambda: _refresh_sessions(stats.get("ksinrs") or []))
+    print(f"Sitzungen neu gelesen: {nachlese['sessions']} ({nachlese['failed']} Fehler, "
+          f"{nachlese['kept']} unverändert gelassen), {nachlese['documents']} neue Unterlagen, "
+          f"{nachlese['decisions']} Beschlüsse ergänzt.")
+    # Movers the titles name but the model left out — before anything reads them,
+    # and after the decisions the agenda added.
+    movers_added = _schritt(fehler, "Antragsteller", lambda: complete_applicants(COUNCIL_DB), 0)
+    print(f"Antragsteller: {movers_added} Beschlüsse ergänzt.")
+    counts_added = _schritt(fehler, "Stimmenzahlen", lambda: complete_vote_counts(COUNCIL_DB), 0)
+    print(f"Stimmenzahlen: {counts_added} Abstimmungen ergänzt.")
     # Ingest Vorlagen texts for new agenda items (network + pypdf only, no LLM).
     # Newest first + capped, so a normal day fetches a handful; the historic bulk
     # is scripts/backfill_vorlagen.py without limit. Run before classification
@@ -333,8 +401,9 @@ def main(fehler: list[str] | None = None) -> dict:
     from council.ergebnisse import melde_ergebnisse
 
     ratslotse = NwzStore(RATSLOTSE_DB)
+    to_report = ksinrs_to_report(_store, stats.get("ksinrs") or [], bookmarked)
     ergebnisse = _schritt(fehler, "Ergebnis-Meldungen",
-                          lambda: melde_ergebnisse(_store, ratslotse, stats.get("ksinrs") or []), 0)
+                          lambda: melde_ergebnisse(_store, ratslotse, to_report), 0)
     zugestellt = _schritt(fehler, "Zustellung", lambda: notify.zustellen(ratslotse), 0)
     ratslotse.close()
     print(f"Ergebnis-Meldungen: {ergebnisse} eingereiht, {zugestellt} zugestellt.")
@@ -356,6 +425,10 @@ def main(fehler: list[str] | None = None) -> dict:
         # hat (council/protocols.py::split_unsupported). Dauerhaft 0 ist gut;
         # eine Zahl hier heißt: das Protokoll einmal ansehen.
         "Beschlüsse ohne Beleg verworfen": stats.get("unsupported", 0),
+        "Sitzungen neu gelesen": nachlese["sessions"],
+        "Unterlagen nachgetragen": nachlese["documents"],
+        "Beschlüsse aus der Tagesordnung": nachlese["decisions"],
+        "Antragsteller ergänzt": movers_added,
         "Beschlüsse klassifiziert": cstats["classified"],
         "Einfach erklärt": sstats["written"],
         "Interessantheit bewertet": irated,

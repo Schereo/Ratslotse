@@ -15,11 +15,18 @@
      updates applied the other way round would still merge, but the sequence
      numbers would no longer tell what is missing).
 
+   - What the server has not confirmed outlives this connection: closing the
+     field waits for the last confirmation, and whatever is still open then
+     lies sealed on the device (`lib/note-pending.ts`) and goes out with the
+     next connection to this note (23.12.2026: switching to one's own note
+     while offline used to throw it away).
+
    The socket and the ticket are injected, so the tests run two clients and a
    relay in memory. */
 
 import * as Y from "yjs";
 import { Awareness, applyAwarenessUpdate, encodeAwarenessUpdate } from "y-protocols/awareness";
+import { dropPending, parsePending, pendingEra, pendingKeys, rawPending, writePending } from "@/lib/note-pending";
 import { openBlob, sealBlob, type NoteKey, type Sealed } from "@/lib/shared-note-crypto";
 
 export type LiveStatus = "connecting" | "online" | "offline" | "removed" | "closed";
@@ -36,6 +43,8 @@ export class TicketRefused extends Error {}
 
 export interface LiveOptions {
   noteId: string;
+  /** Whose changes these are — another account on this device gets none of them. */
+  owner: number;
   nk: NoteKey;
   doc: Y.Doc;
   awareness: Awareness;
@@ -50,10 +59,17 @@ export interface LiveOptions {
   compactAfter?: number;
   flushMs?: number;
   retryMs?: number[];
+  /** Unconfirmed for this long: keep a copy on the device. */
+  keepMs?: number;
+  /** After closing the field, wait this long for the last confirmation. */
+  lingerMs?: number;
 }
 
 /** Herkunft entfernter Änderungen — sie gehen nicht noch einmal hinaus. */
 export const REMOTE = Symbol("remote");
+
+/** Copies being sealed right now, by note: whoever reopens the field at once waits for them. */
+const sealing = new Map<string, Promise<void>>();
 
 function defaultSocket(url: string): SocketLike {
   return new WebSocket(url) as unknown as SocketLike;
@@ -81,31 +97,109 @@ export class SharedNoteLive {
   private awChanged = new Set<number>();
   private retry = 0;
   private stopped = false;
+  private leaving: ReturnType<typeof setTimeout> | null = null;
+  private keepTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly keepPrefix: string;
+  private readonly keepKey: string;
+  /** Copies of earlier connections, taken over and not confirmed yet — as
+   *  they were read: another window may still be writing to its own. */
+  private inherited: { key: string; raw: string }[] = [];
+  private readonly era = pendingEra();
+  private kept = false;
   private compacting = false;
   private inbox: Promise<void> = Promise.resolve();
   private outbox: Promise<void> = Promise.resolve();
   private readonly compactAfter: number;
   private readonly flushMs: number;
   private readonly retryMs: number[];
+  private readonly keepMs: number;
+  private readonly lingerMs: number;
 
   constructor(private readonly o: LiveOptions) {
     this.compactAfter = o.compactAfter ?? 200;
     this.flushMs = o.flushMs ?? 60;
     this.retryMs = o.retryMs ?? [1000, 2000, 5000, 10000];
+    this.keepMs = o.keepMs ?? 1000;
+    this.lingerMs = o.lingerMs ?? 3000;
+    this.keepPrefix = `shared:${o.owner}:${o.noteId}:`;
+    // One place per connection: a field that is still closing must not clear
+    // the copy of the one just opened.
+    this.keepKey = this.keepPrefix + Math.random().toString(36).slice(2, 10);
     o.doc.on("update", this.onDoc);
     o.awareness.on("update", this.onAwareness);
-    void this.connect();
+    void this.takeOver().catch(() => {}).then(() => this.connect());
   }
 
   destroy(): void {
-    this.stopped = true;
+    if (this.stopped && this.status !== "removed") return;
     this.o.doc.off("update", this.onDoc);
     this.o.awareness.off("update", this.onAwareness);
     if (this.flushTimer) clearTimeout(this.flushTimer);
     if (this.awTimer) clearTimeout(this.awTimer);
+    if (this.status !== "removed" && this.unsent().length) {
+      // The document goes away with the field; what is typed is in the
+      // updates. Send the rest, and keep a copy in case it does not arrive.
+      this.flush();
+      sealing.set(this.keepPrefix, this.keep().catch(() => {}));
+      if (this.ws && this.synced) this.leaving = setTimeout(() => this.hangUp(), this.lingerMs);
+    }
+    this.stopped = true;
+    if (!this.leaving) this.hangUp();
+    this.setStatus("closed");
+  }
+
+  private hangUp() {
+    if (this.leaving) clearTimeout(this.leaving);
+    if (this.keepTimer) clearTimeout(this.keepTimer);
+    this.leaving = null;
     this.ws?.close(1000);
     this.ws = null;
-    this.setStatus("closed");
+  }
+
+  /** Changes the server has not confirmed, oldest first. */
+  private unsent(): Uint8Array[] {
+    return [...this.unacked.values(), ...this.pending];
+  }
+
+  /** Seal the unconfirmed changes into the device's storage. */
+  private async keep(): Promise<void> {
+    if (this.keepTimer) clearTimeout(this.keepTimer);
+    this.keepTimer = null;
+    const open = this.unsent();
+    if (!open.length) return;
+    this.kept = true;
+    const s = await sealBlob(this.o.nk, this.o.noteId, "update", open.length === 1 ? open[0] : Y.mergeUpdates(open));
+    if (this.unsent().length) writePending(this.keepKey, s, this.era);
+  }
+
+  /** Everything has arrived: clear the copies, and hang up if the field is gone. */
+  private confirmed() {
+    if (this.unsent().length) return;
+    if (this.keepTimer) clearTimeout(this.keepTimer);
+    this.keepTimer = null;
+    if (this.kept) dropPending(this.keepKey);
+    for (const { key, raw } of this.inherited) dropPending(key, raw);
+    this.kept = false;
+    this.inherited = [];
+    if (this.leaving) this.hangUp();
+  }
+
+  /** What an earlier connection to this note could not deliver: into the
+   *  document and in line for sending. Always the whole update — what the
+   *  document can take in already is only part of it when an earlier change
+   *  is missing here. Twice does no harm. */
+  private async takeOver(): Promise<void> {
+    await sealing.get(this.keepPrefix);
+    for (const key of pendingKeys(this.keepPrefix)) {
+      const raw = rawPending(key);
+      const s = parsePending<Sealed>(raw);
+      const u = s && await openBlob(this.o.nk, this.o.noteId, "update", s);
+      if (this.stopped) return;
+      if (!u || raw == null) { dropPending(key, raw ?? undefined); continue; }
+      this.inherited.push({ key, raw });
+      Y.applyUpdate(this.o.doc, u, REMOTE);
+      this.pending.push(u);
+    }
   }
 
   private setStatus(s: LiveStatus) {
@@ -122,8 +216,7 @@ export class SharedNoteLive {
       ticket = await this.o.ticket();
     } catch (e) {
       if (e instanceof TicketRefused) {
-        this.stopped = true;
-        this.setStatus("removed");
+        this.removed();
         return;
       }
       this.later();
@@ -141,9 +234,9 @@ export class SharedNoteLive {
       this.ws = null;
       this.synced = false;
       this.compacting = false;
+      if (this.leaving) { this.hangUp(); return; }
       if (ev.code === 4403 || ev.code === 4404) {
-        this.stopped = true;
-        this.setStatus("removed");
+        this.removed();
         return;
       }
       if (!this.stopped) {
@@ -151,6 +244,16 @@ export class SharedNoteLive {
         this.later();
       }
     };
+  }
+
+  /** Not a member any more: nothing of ours goes there again. */
+  private removed() {
+    this.stopped = true;
+    this.pending = [];
+    this.unacked.clear();
+    this.kept = true;
+    this.confirmed();
+    this.setStatus("removed");
   }
 
   private later() {
@@ -182,6 +285,8 @@ export class SharedNoteLive {
     } catch {
       return;
     }
+    // The field is gone, only what gets the rest delivered still counts.
+    if (this.stopped && m.t !== "ack" && m.t !== "snapshot") return;
     switch (m.t) {
       case "hello":
         this.you = typeof m.you === "number" ? m.you : null;
@@ -221,7 +326,8 @@ export class SharedNoteLive {
       case "ack":
         this.unacked.delete(m.c as number);
         this.mark(m.seq as number);
-        this.maybeCompact();
+        this.confirmed();
+        if (!this.stopped) this.maybeCompact();
         break;
       case "full": {
         // Die Liste beim Server ist voll: erst ein Stand, dann diese Änderung noch einmal.
@@ -255,6 +361,7 @@ export class SharedNoteLive {
   private onDoc = (update: Uint8Array, origin: unknown) => {
     if (origin === REMOTE) return;
     this.pending.push(update);
+    this.keepTimer ??= setTimeout(() => void this.keep(), this.keepMs);
     if (this.flushTimer) return;
     this.flushTimer = setTimeout(() => {
       this.flushTimer = null;
