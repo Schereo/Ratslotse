@@ -49,8 +49,12 @@ struct CourseMark: View {
 /// on it. A tap leads to the item. Long sessions scroll sideways.
 struct CourseStrip: View {
     let page: SessionPageData
-    /// The buoy that is open or running.
+    /// The buoy that is open or running: an item number, or
+    /// `FollowAlong.closedKey` for the closed part.
     var active: String?
+    /// What someone wrote down themselves („Mein Mitschrieb") — only where
+    /// neither the minutes nor the broadcast says anything.
+    var own: [String: String] = [:]
     let select: (String) -> Void
 
     var body: some View {
@@ -131,7 +135,8 @@ struct CourseStrip: View {
         if let number = cell.items.first {
             let item = page.item(number)
             let important = item?.important == true && cell.items.count == 1
-            let entry = cell.items.count == 1 ? page.results[number] : nil
+            let entry = cell.items.count == 1
+                ? page.results[number] ?? own[number].map { SessionResults.Entry(own: $0) } : nil
             let isActive = active.map(cell.items.contains) ?? false
             let running = cell.items.contains(where: page.isRunning)
             Button { select(number) } label: {
@@ -185,6 +190,11 @@ struct CourseStrip: View {
                 .frame(width: 28, height: 28)
                 .overlay(Circle().strokeBorder(RatsColor.muted.opacity(0.6), style: StrokeStyle(lineWidth: 1.2, dash: [3, 2.5])))
                 .frame(height: Self.lane)
+                .overlay {
+                    if active == FollowAlong.closedKey {
+                        Circle().strokeBorder(RatsColor.signal, lineWidth: 2.5).frame(width: 38, height: 38)
+                    }
+                }
             Text(LiveStateText.itemKey(stage.cells.first?.label ?? ""))
                 .font(RatsFont.mono(9.5))
                 .foregroundStyle(RatsColor.muted)
@@ -192,6 +202,7 @@ struct CourseStrip: View {
         }
         .padding(.vertical, 7)
         .padding(.horizontal, 4)
+        .id(Self.buoyID(FollowAlong.closedKey))
     }
 }
 
@@ -333,13 +344,7 @@ struct AgendaItemRow: View {
     }
 
     private func tag(_ text: String, _ color: Color, filled: Bool = false) -> some View {
-        Text(text)
-            .font(RatsFont.body(11, weight: .semibold))
-            .foregroundStyle(filled ? RatsColor.primaryText : color)
-            .padding(.horizontal, 7)
-            .padding(.vertical, 2.5)
-            .background(filled ? color : color.opacity(0.1), in: Capsule())
-            .fixedSize()
+        ItemTag(text: text, color: color, filled: filled)
     }
 
     private func applicantLine(_ applicant: String) -> some View {
@@ -437,6 +442,23 @@ struct AgendaItemRow: View {
                 }
             }
         }
+    }
+}
+
+/// „Wichtig", „Dringlich", „Läuft gerade" beside the number of an item.
+struct ItemTag: View {
+    let text: String
+    let color: Color
+    var filled = false
+
+    var body: some View {
+        Text(text)
+            .font(RatsFont.body(11, weight: .semibold))
+            .foregroundStyle(filled ? RatsColor.primaryText : color)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 2.5)
+            .background(filled ? color : color.opacity(0.1), in: Capsule())
+            .fixedSize()
     }
 }
 
@@ -702,6 +724,12 @@ struct SessionHead: View {
     /// On the phone Lotti stands beside the title and speaks downwards: a
     /// bubble next to it would be a narrow column of eight lines.
     private var speaksDown: Bool { sizeClass != .regular }
+    /// While it runs, and on its day already before it starts.
+    private var follows: Bool {
+        guard model.feature("mitlesen"), page.detail.course != nil else { return false }
+        return page.phase == .live
+            || (page.phase == .before && page.detail.sessionDate.prefix(10) == SessionPageData.isoDay(page.now))
+    }
     private var showsLotti: Bool { page.course.summary != nil && !typeSize.isAccessibilitySize }
 
     var body: some View {
@@ -720,6 +748,15 @@ struct SessionHead: View {
             }
             .padding(.horizontal, 18)
 
+            if follows {
+                Button { model.navigation.append(.followAlong(ksinr: page.detail.ksinr)) } label: {
+                    RatsLabel("Mitlesen", .notebookPen).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .frame(maxWidth: 480)
+                .padding(.horizontal, 18)
+                .accessibilityHint("Geht die Sitzung Punkt für Punkt mit")
+            }
             actions.padding(.horizontal, 18)
 
             if page.course.stages.count > 1 || page.itemNumbers.count > 3 {
@@ -803,7 +840,7 @@ struct SessionHead: View {
 
     private var actions: some View {
         HStack(spacing: 10) {
-            if page.phase == .before {
+            if page.phase == .before, !follows {
                 Button(action: prepareCalendar) { RatsLabel("Kalender", .calendarPlus).frame(maxWidth: .infinity) }
                     .buttonStyle(SecondaryButtonStyle())
                     .accessibilityLabel("In den Kalender")
@@ -812,7 +849,7 @@ struct SessionHead: View {
             if let link = model.router.universalLink(for: .sessions(ksinr: page.detail.ksinr, tops: [])) {
                 ShareLink(item: link) {
                     // Three words side by side break in the middle on the phone.
-                    if page.phase == .before, speaksDown {
+                    if page.phase == .before, !follows, speaksDown {
                         RatsIcon(.share, size: 17)
                     } else {
                         RatsLabel("Teilen", .share).frame(maxWidth: .infinity)

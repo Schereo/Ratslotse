@@ -82,13 +82,12 @@ struct SessionDetailView: View {
             await model.reportUiEvent("app_session_shown")
         }
         .task {
-            // While the broadcast delivers a fresh state, the agenda fetches it
-            // every 20 s — the running item then moves on by itself.
+            // While the council sits, the agenda fetches the state of the
+            // broadcast every 20 s — the running item then moves on by itself.
             while !Task.isCancelled {
-                let live = detail?.liveState.map { LiveStateText.isFresh($0, now: .now) } ?? false
-                try? await Task.sleep(for: .seconds(live ? 20 : 60))
+                try? await Task.sleep(for: .seconds(20))
                 now = .now
-                if let state = detail?.liveState, LiveStateText.isFresh(state, now: now) { await load() }
+                if let detail, SessionPageData(detail: detail, now: now).hasNews { await load() }
             }
         }
         .sheet(item: $calendarDraft) { draft in CalendarEditSheet(draft: draft, isPresented: Binding(
@@ -493,7 +492,7 @@ struct SessionDetailView: View {
 
     /// Eine laufende Ratssitzung mit Übertragungsstand: TOP 9.3 läuft, eine
     /// Rednerin hat das Wort — für Screenshots der Hervorhebung.
-    private static func debugSessionLive(now: Date) -> SessionDetail? {
+    static func debugSessionLive(now: Date) -> SessionDetail? {
         let iso = ISO8601DateFormatter()
         let raw = #"""
         {

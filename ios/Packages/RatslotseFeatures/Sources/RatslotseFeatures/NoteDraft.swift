@@ -8,20 +8,33 @@ import RatslotseAPI
 /// request the server had already answered, and the save after it ran into
 /// a "conflict" with the person's own text.
 ///
-/// `AppModel` keeps the drafts (`noteDraft(targetKind:targetKey:)`): text the
+/// Two kinds share it: „Meine Notiz" and „Mein Mitschrieb", which also holds
+/// what happened to the item (`outcome`).
+///
+/// `AppModel` keeps the drafts (`noteDraft(targetKind:targetKey:kind:)`): text the
 /// server does not have yet survives leaving the page, the automatic lock and
 /// a new key — and, sealed on the device (`NotePending`), the end of the app.
 @MainActor
 @Observable
 final class NoteDraft {
-    var text = ""
+    nonisolated static let note = "note"
+    nonisolated static let transcript = "transcript"
+
+    /// What stands in the field: text, and in a transcript the outcome.
+    var document = NoteDocument(text: "")
+    var text: String {
+        get { document.text }
+        set { document.text = newValue }
+    }
     private(set) var status: String?
     private(set) var geladen = false
     private(set) var konflikt = false
     /// There is a note, but this key does not open it.
     private(set) var unlesbar = false
+    /// Something from this field reached the server in this run of the app.
+    private(set) var written = false
 
-    @ObservationIgnored private var gespeichert = ""
+    @ObservationIgnored private var gespeichert = NoteDocument(text: "")
     @ObservationIgnored private var version = 0
     /// Set up anew elsewhere: nothing sealed with this key goes out any more.
     @ObservationIgnored private var neuerSchluessel = false
@@ -29,7 +42,7 @@ final class NoteDraft {
     /// lies on the server, it is no other device's text (an answer got lost on
     /// the way). Older texts do not count: another device that cut the note
     /// back to one of them meant to.
-    @ObservationIgnored private var gesendet: Set<String> = []
+    @ObservationIgnored private var gesendet: Set<NoteDocument> = []
     /// On its way, or the answer got lost: the server may hold something else
     /// than `gespeichert` — or nothing any more, if it was a deletion.
     @ObservationIgnored private var ungewiss = false
@@ -41,19 +54,23 @@ final class NoteDraft {
     @ObservationIgnored private var keyVersion = 0
     @ObservationIgnored private let targetKind: String
     @ObservationIgnored private let targetKey: String
+    @ObservationIgnored let kind: String
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let ablage: String
 
-    init(api: APIClient, owner: Int, defaults: UserDefaults, targetKind: String, targetKey: String) {
+    init(api: APIClient, owner: Int, defaults: UserDefaults, targetKind: String, targetKey: String, kind: String = NoteDraft.note) {
         self.api = api
         self.defaults = defaults
-        ablage = NotePending.key(owner: owner, target: "\(targetKind)|\(targetKey)")
+        self.kind = kind
+        // A note keeps the key it had before there were transcripts: what is
+        // waiting on a device under it still finds its field.
+        ablage = NotePending.key(owner: owner, target: "\(targetKind)|\(targetKey)" + (kind == Self.note ? "" : "|\(kind)"))
         self.targetKind = targetKind
         self.targetKey = targetKey
     }
 
     /// Something here the server does not have (or nobody knows whether it does).
-    var offen: Bool { geladen && (text != gespeichert || ungewiss || konflikt) }
+    var offen: Bool { geladen && (document != gespeichert || ungewiss || konflikt) }
 
     var ungespeichert: Bool { offen && !konflikt && !neuerSchluessel }
 
@@ -71,10 +88,10 @@ final class NoteDraft {
     /// Another key: every note under the old one is gone. The person's own
     /// text comes along and goes out as a new note.
     private func wechseln(dk: Data, keyVersion: Int) {
-        let mitnehmen = offen && !leer(text)
+        let mitnehmen = offen && !document.isEmpty
         self.dk = dk
         self.keyVersion = keyVersion
-        gespeichert = ""
+        gespeichert = NoteDocument(text: "")
         version = 0
         gesendet = []
         ungewiss = false
@@ -84,7 +101,7 @@ final class NoteDraft {
         unlesbar = false
         status = nil
         if !mitnehmen {
-            text = ""
+            document = NoteDocument(text: "")
             geladen = false
         }
         ablegen()
@@ -95,64 +112,62 @@ final class NoteDraft {
     func ablegen() {
         guard geladen else { return }
         guard offen else { defaults.removeObject(forKey: ablage); return }
-        guard let klar = try? JSONEncoder().encode(NoteDocument(text: text)),
+        guard let klar = try? JSONEncoder().encode(document),
               let blob = NotesCrypto.encrypt(klar, dk: dk, aad: aad) else { return }
         NotePending(iv: blob.iv, ciphertext: blob.ciphertext, base: version, keyVersion: keyVersion)
             .write(ablage, to: defaults)
     }
 
     /// Text from an earlier run of the app.
-    private func wiederfinden() -> (text: String, base: Int)? {
+    private func wiederfinden() -> (document: NoteDocument, base: Int)? {
         guard let p = NotePending.read(ablage, from: defaults), p.keyVersion == keyVersion,
               let klar = NotesCrypto.decrypt(iv: p.iv, ciphertext: p.ciphertext, dk: dk, aad: aad),
               let doc = try? JSONDecoder().decode(NoteDocument.self, from: klar) else { return nil }
-        return (doc.text, p.base)
+        return (doc, p.base)
     }
 
-    private func holen() async throws -> (eintrag: NoteEntry?, klartext: String?) {
+    private func holen() async throws -> (eintrag: NoteEntry?, klartext: NoteDocument?) {
         let list: NoteList = try await api.get(
             "/api/notes", query: [URLQueryItem(name: "target_kind", value: targetKind),
                                   URLQueryItem(name: "target_key", value: targetKey)])
-        let n = list.notes.first { $0.kind == "note" }
+        let n = list.notes.first { $0.kind == kind }
         let klar = n.flatMap { NotesCrypto.decrypt(iv: $0.iv, ciphertext: $0.ciphertext, dk: dk, aad: aad) }
-            .flatMap { try? JSONDecoder().decode(NoteDocument.self, from: $0) }?.text
+            .flatMap { try? JSONDecoder().decode(NoteDocument.self, from: $0) }
         return (n, klar)
     }
 
-    private var aad: Data { NotesCrypto.aad(targetKind: targetKind, targetKey: targetKey, kind: "note") }
-
-    private func leer(_ t: String) -> Bool { t.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    private var aad: Data { NotesCrypto.aad(targetKind: targetKind, targetKey: targetKey, kind: kind) }
 
     /// `ersetzen`: the person asked for the server's version.
     private func laden(ersetzen: Bool = false) async {
-        let vorher = text
+        let vorher = document
         do {
             let (n, klar) = try await holen()
             // Written while this was loading: that stays, and goes out against
             // the version it was written on.
-            guard ersetzen || !geladen || text == vorher else { return }
+            guard ersetzen || !geladen || document == vorher else { return }
             let entwurf = geladen ? nil : wiederfinden()
             unlesbar = n != nil && klar == nil
             version = n?.version ?? 0
-            gespeichert = klar ?? ""
-            text = gespeichert
+            gespeichert = klar ?? NoteDocument(text: "")
+            document = gespeichert
             gesendet = []
             ungewiss = false
             geloescht = false
             konflikt = false
             status = nil
             geladen = true
-            if let entwurf, entwurf.text != gespeichert {
+            if let entwurf, entwurf.document != gespeichert {
                 // Goes out by itself, like typed text. If another version
                 // came in between, the base stays the old one: then it asks,
                 // also the next time.
-                text = entwurf.text
+                document = entwurf.document
                 konflikt = entwurf.base != version
                 version = entwurf.base
             }
             ablegen()
         } catch {
-            status = "Die Notiz lässt sich gerade nicht laden."
+            status = kind == Self.transcript ? "Dein Mitschrieb lässt sich gerade nicht laden." : "Die Notiz lässt sich gerade nicht laden."
         }
     }
 
@@ -185,14 +200,14 @@ final class NoteDraft {
     }
 
     private func senden(nochmal: Bool = true) async {
-        let geschickt = text
+        let geschickt = document
         let vorherUngewiss = ungewiss
         // From here on the server may hold either: whoever undoes a word now
         // has something unsaved again.
         ungewiss = true
         status = "Speichert …"
         do {
-            if leer(geschickt) {
+            if geschickt.isEmpty {
                 // Only the version this field knows: another device may have
                 // added to the note since.
                 if version > 0 || !gesendet.isEmpty {
@@ -204,13 +219,14 @@ final class NoteDraft {
                 version = 0
                 status = "Gelöscht"
             } else {
-                let klar = try JSONEncoder().encode(NoteDocument(text: geschickt))
+                let klar = try JSONEncoder().encode(geschickt)
                 guard let blob = NotesCrypto.encrypt(klar, dk: dk, aad: aad) else { status = "Nicht gespeichert."; return }
                 gesendet.insert(geschickt)
                 let entry: NoteEntry = try await api.send(pfad, method: .put, body: NoteUpload(
                     iv: blob.iv, ciphertext: blob.ciphertext, keyVersion: keyVersion, version: version))
                 version = entry.version
                 status = "Gespeichert"
+                written = true
             }
             gespeichert = geschickt
             gesendet = []
@@ -255,5 +271,5 @@ final class NoteDraft {
         status = nil
     }
 
-    private var pfad: String { "/api/notes/\(targetKind)/\(targetKey)/note" }
+    private var pfad: String { "/api/notes/\(targetKind)/\(targetKey)/\(kind)" }
 }

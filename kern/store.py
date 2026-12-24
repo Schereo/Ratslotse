@@ -6459,6 +6459,8 @@ class Store:
         ("agenda_change_attachment", "Tagesordnung: neue Anlage geöffnet"),
         ("app_session_shown", "App: Sitzung geöffnet"),
         ("app_session_item", "App: aus der Sitzung einen Punkt geöffnet"),
+        ("app_follow_shown", "App: Mitlesen geöffnet"),
+        ("app_transcript_saved", "App: beim Mitlesen etwas mitgeschrieben"),
         # Seit 12/2026: Vorgeschichte, nächste Stationen, genannte Vorlagen und
         # Themenseite am Punkt (Messung ``sitzung-vorbereitung``).
         ("item_path_shown", "Punkt-Seite: Vorgeschichte oder nächste Station gezeigt"),

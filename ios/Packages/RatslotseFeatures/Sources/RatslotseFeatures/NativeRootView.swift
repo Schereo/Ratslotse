@@ -67,7 +67,7 @@ public struct NativeRootView: View {
             .navigationDestination(for: AppRoute.self) { route in
                 RatsRouteScaffold(
                     model: model,
-                    title: route.scaffoldTitle,
+                    title: route.scaffoldTitle(model),
                     lottiInset: LottiPlacement.pageInset(
                         for: route,
                         enabled: showsMainTabs && model.feature("lotti-assistentin"),
@@ -240,12 +240,14 @@ private extension AppRoute {
     /// Die Detailseiten nennen hier, WAS sie sind, nicht wovon sie handeln —
     /// der Name steht als Überschrift direkt darunter. Bis 10/2026 standen
     /// Beschluss, Idee, Sitzung und Profile als „Ratslotse" da.
-    var scaffoldTitle: String {
+    @MainActor func scaffoldTitle(_ model: AppModel) -> String {
         switch self {
         case .decision: "Beschluss"
         case .agendaItem: "Tagesordnungspunkt"
         case .movement: "Idee aus anderen Städten"
         case .sessions(let ksinr, _): ksinr == nil ? "Sitzungen" : "Sitzung"
+        // Without the feature the address shows the session page.
+        case .followAlong: model.feature("mitlesen") || !model.featuresLoaded ? "Mitlesen" : "Sitzung"
         case .person: "Person"
         case .topic: "Thema im Rat"
         case .place: "Ort in Oldenburg"
@@ -923,46 +925,54 @@ private struct RatsSidebarNavigation: View {
             .padding(.top, 12)
             .padding(.bottom, 15)
 
-            MonoKicker("Bereiche")
-                .padding(.horizontal, 17)
-                .padding(.bottom, 7)
+            // Scrolls where it does not fit: above the keyboard, in a small
+            // window, with large type. Fixed, it was taller than the space
+            // left and pushed the whole page up behind the status bar.
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    MonoKicker("Bereiche")
+                        .padding(.horizontal, 17)
+                        .padding(.bottom, 7)
 
-            VStack(spacing: 4) {
-                ForEach(MainNavigationDestination.tabletCouncilCases) { destination in
-                    sidebarButton(destination)
+                    VStack(spacing: 4) {
+                        ForEach(MainNavigationDestination.tabletCouncilCases) { destination in
+                            sidebarButton(destination)
+                        }
+                        // Not a destination: the budget opens on the web, like the
+                        // row in the phone's "Mehr" sheet (`MoreHubView.haushaltURL`).
+                        sidebarLink("Haushalt", .euro) { openURL(MoreHubView.haushaltURL) }
+                        if model.user?.can("council_tools") ?? false {
+                            sidebarRouteButton("Mehrheitsrechner", .wrench, route: .majorities)
+                        }
+                    }
+                    .padding(.horizontal, 10)
+
+                    MonoKicker("Für dich")
+                        .padding(.horizontal, 17)
+                        .padding(.top, 13)
+                        .padding(.bottom, 7)
+
+                    VStack(spacing: 4) {
+                        ForEach(MainNavigationDestination.tabletPersonalCases) { destination in
+                            sidebarButton(destination)
+                        }
+                        if model.feature("notizen") && model.user != nil {
+                            sidebarRouteButton("Meine Notizen", .squarePen, route: .notes)
+                        }
+                    }
+                    .padding(.horizontal, 10)
                 }
-                // Not a destination: the budget opens on the web, like the
-                // row in the phone's "Mehr" sheet (`MoreHubView.haushaltURL`).
-                sidebarLink("Haushalt", .euro) { openURL(MoreHubView.haushaltURL) }
-                if model.user?.can("council_tools") ?? false {
-                    sidebarRouteButton("Mehrheitsrechner", .wrench, route: .majorities)
-                }
+                .padding(.bottom, 14)
             }
-            .padding(.horizontal, 10)
-
-            MonoKicker("Für dich")
-                .padding(.horizontal, 17)
-                .padding(.top, 13)
-                .padding(.bottom, 7)
-
-            VStack(spacing: 4) {
-                ForEach(MainNavigationDestination.tabletPersonalCases) { destination in
-                    sidebarButton(destination)
-                }
-                if model.feature("notizen") && model.user != nil {
-                    sidebarRouteButton("Meine Notizen", .squarePen, route: .notes)
-                }
-            }
-            .padding(.horizontal, 10)
-
-            Spacer(minLength: 14)
+            .scrollIndicators(.hidden)
+            .scrollBounceBehavior(.basedOnSize)
 
             Button { select(.account) } label: {
                 HStack(spacing: 10) {
                     LottiProfileAvatar(
                         accountID: model.user?.id ?? 0,
                         size: 38,
-                        isSelected: active == .account
+                        isSelected: isActive(.account)
                     )
                     VStack(alignment: .leading, spacing: 2) {
                         Text(model.user?.displayName ?? "Mein Konto")
@@ -977,8 +987,8 @@ private struct RatsSidebarNavigation: View {
                     Spacer(minLength: 0)
                 }
                 .padding(10)
-                .background(active == .account ? RatsColor.primary.opacity(0.08) : RatsColor.stage)
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(active == .account ? RatsColor.primary.opacity(0.22) : RatsColor.border))
+                .background(isActive(.account) ? RatsColor.primary.opacity(0.08) : RatsColor.stage)
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(isActive(.account) ? RatsColor.primary.opacity(0.22) : RatsColor.border))
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
             .buttonStyle(RatsNavigationButtonStyle())
@@ -990,6 +1000,12 @@ private struct RatsSidebarNavigation: View {
 
     /// A sidebar row for a page on the stack (no tab of its own) — same shape
     /// as a destination; marked while that page is on top.
+    /// „Meine Notizen" and the tools lie on top of a section. Then only they
+    /// are lit, not the section underneath as well.
+    private func isActive(_ destination: MainNavigationDestination) -> Bool {
+        active == destination && model.navigation.last != .notes && model.navigation.last != .majorities
+    }
+
     private func sidebarRouteButton(_ label: String, _ glyph: RatsGlyph, route: AppRoute) -> some View {
         let on = model.navigation.last == route
         return Button {
@@ -1054,31 +1070,31 @@ private struct RatsSidebarNavigation: View {
             HStack(spacing: 11) {
                 RatsGlyphView(
                     glyph: destination.glyph,
-                    color: active == destination ? RatsColor.primaryText : RatsColor.secondary
+                    color: isActive(destination) ? RatsColor.primaryText : RatsColor.secondary
                 )
                 .frame(width: 20, height: 20)
                 .frame(width: 34, height: 34)
-                .background(active == destination ? RatsColor.primary : RatsColor.stage)
+                .background(isActive(destination) ? RatsColor.primary : RatsColor.stage)
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 Text(destination.label)
-                    .font(RatsFont.body(13.5, weight: active == destination ? .semibold : .medium))
-                    .foregroundStyle(active == destination ? RatsColor.text : RatsColor.bodyText)
+                    .font(RatsFont.body(13.5, weight: isActive(destination) ? .semibold : .medium))
+                    .foregroundStyle(isActive(destination) ? RatsColor.text : RatsColor.bodyText)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
-                if active == destination {
+                if isActive(destination) {
                     Circle().fill(RatsColor.signal).frame(width: 6, height: 6)
                 }
             }
             .padding(.horizontal, 8)
             .frame(minHeight: 45)
-            .background(active == destination ? RatsColor.primary.opacity(0.08) : Color.clear)
+            .background(isActive(destination) ? RatsColor.primary.opacity(0.08) : Color.clear)
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(RatsNavigationButtonStyle())
         .accessibilityLabel(destination.label)
-        .accessibilityAddTraits(active == destination ? .isSelected : [])
+        .accessibilityAddTraits(isActive(destination) ? .isSelected : [])
     }
 }
 
@@ -1211,6 +1227,7 @@ struct RouteDestinationView: View {
                 .padding(20)
             }
         case let .sessions(ksinr, tops): SessionRouteView(model: model, ksinr: ksinr, tops: tops)
+        case let .followAlong(ksinr, item): FollowAlongRouteView(model: model, ksinr: ksinr, item: item)
         case .person(let slug): PublicProfileView(model: model, kind: .person, key: slug)
         case .topic(let slug): PublicProfileView(model: model, kind: .topic, key: slug)
         case .place(let id): PublicProfileView(model: model, kind: .place, key: id)

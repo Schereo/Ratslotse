@@ -144,9 +144,21 @@ public struct NotesDeleted: Decodable, Sendable, Equatable {
 
 /// Das Dokument einer Notiz. Kodiert genau wie `JSON.stringify({ text })` im
 /// Web — die Schlüssel sind dieselben, die Reihenfolge spielt beim Lesen keine Rolle.
-public struct NoteDocument: Codable, Sendable, Equatable {
+public struct NoteDocument: Codable, Sendable, Hashable {
     public var text: String
-    public init(text: String) { self.text = text }
+    /// Only in a transcript („Mein Mitschrieb"): what happened to the item, as
+    /// its owner saw it — accepted, rejected, postponed, noted. Never the
+    /// official result.
+    public var outcome: String?
+
+    public init(text: String, outcome: String? = nil) {
+        self.text = text
+        self.outcome = outcome
+    }
+
+    public var isEmpty: Bool {
+        outcome == nil && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
 }
 
 /// The data key and the version the server gave it. The two belong together:

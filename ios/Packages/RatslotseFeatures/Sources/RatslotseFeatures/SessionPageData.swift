@@ -48,6 +48,11 @@ struct SessionPageData {
         return now < end ? .live : .past
     }
 
+    /// The council is broadcast: while it sits, the state comes anew every 20 s.
+    /// Pages ask after each pause, not before — before the first one the session
+    /// is not there yet, and one opened early only turns live later.
+    var hasNews: Bool { phase == .live && Committee.isCouncil(detail.committee) }
+
     func item(_ number: String) -> SessionCourse.Item? { course.items[number] }
     func agendaItem(_ number: String) -> AgendaItem? { agenda[number] }
 

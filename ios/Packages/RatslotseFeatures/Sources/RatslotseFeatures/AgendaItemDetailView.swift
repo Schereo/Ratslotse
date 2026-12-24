@@ -127,6 +127,51 @@ struct AgendaItemDetailView: View {
             .ratsCard()
         }
 
+        AgendaItemPapers(model: model, detail: d)
+
+        if model.feature("notizen") {
+            NoteCard(model: model, targetKind: "agenda_item", targetKey: "\(d.ksinr)|\(d.item.itemNumber)",
+                     wofuer: "Punkt", title: d.courseItem.shortTitle)
+        }
+    }
+
+    /// „zu Ö 6.1 und seinen 5 Unterlagen“ — as on the web (`FragDenRat`).
+    static func askAbout(_ d: AgendaItemDetail) -> String {
+        let n = d.documents.count
+        let documents = n == 0 ? "" : n == 1 ? " und seiner Unterlage" : " und seinen \(n) Unterlagen"
+        return "zu \(d.item.itemNumber)\(documents)"
+    }
+
+    static func askFallback(_ d: AgendaItemDetail) -> [String] {
+        [
+            PageQuestions.first,
+            d.history.count > 1 ? "Was wurde dazu früher beschlossen?" : nil,
+            d.courseItem.applicant != nil ? "Was sagt die Verwaltung zu diesem Antrag?" : nil,
+            d.documents.contains { $0.kind == "template" } ? "Was kostet das?" : nil,
+        ].compactMap { $0 }
+    }
+
+    private func load() async {
+        error = nil
+        do {
+            let d: AgendaItemDetail = try await model.api.get("/api/council/session/\(ksinr)/item",
+                                                              query: [URLQueryItem(name: "nr", value: itemNumber)])
+            detail = d
+        } catch {
+            self.error = (error as? APIError)?.message ?? "Dieser Tagesordnungspunkt lässt sich gerade nicht laden."
+        }
+    }
+}
+
+
+/// What the documents of an item say, where it was before, and the documents
+/// themselves — on its own page and while following the session.
+struct AgendaItemPapers: View {
+    let model: AppModel
+    let detail: AgendaItemDetail
+
+    var body: some View {
+        let d = detail
         if model.feature("aus-den-unterlagen"), let dossier = d.dossier, !dossier.sections.isEmpty {
             DossierCard(dossier: dossier, amendments: model.feature("aenderungsantraege") ? (d.amendments ?? []) : [])
         } else if model.feature("aus-den-unterlagen"), let f = d.templateFields {
@@ -189,38 +234,6 @@ struct AgendaItemDetailView: View {
                 }
             }
             .ratsCard()
-        }
-
-        if model.feature("notizen") {
-            NoteCard(model: model, targetKind: "agenda_item", targetKey: "\(d.ksinr)|\(d.item.itemNumber)",
-                     wofuer: "Punkt", title: d.courseItem.shortTitle)
-        }
-    }
-
-    /// „zu Ö 6.1 und seinen 5 Unterlagen“ — as on the web (`FragDenRat`).
-    static func askAbout(_ d: AgendaItemDetail) -> String {
-        let n = d.documents.count
-        let documents = n == 0 ? "" : n == 1 ? " und seiner Unterlage" : " und seinen \(n) Unterlagen"
-        return "zu \(d.item.itemNumber)\(documents)"
-    }
-
-    static func askFallback(_ d: AgendaItemDetail) -> [String] {
-        [
-            PageQuestions.first,
-            d.history.count > 1 ? "Was wurde dazu früher beschlossen?" : nil,
-            d.courseItem.applicant != nil ? "Was sagt die Verwaltung zu diesem Antrag?" : nil,
-            d.documents.contains { $0.kind == "template" } ? "Was kostet das?" : nil,
-        ].compactMap { $0 }
-    }
-
-    private func load() async {
-        error = nil
-        do {
-            let d: AgendaItemDetail = try await model.api.get("/api/council/session/\(ksinr)/item",
-                                                              query: [URLQueryItem(name: "nr", value: itemNumber)])
-            detail = d
-        } catch {
-            self.error = (error as? APIError)?.message ?? "Dieser Tagesordnungspunkt lässt sich gerade nicht laden."
         }
     }
 }

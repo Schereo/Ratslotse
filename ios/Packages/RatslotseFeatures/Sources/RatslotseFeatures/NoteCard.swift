@@ -44,7 +44,8 @@ struct NoteCard: View {
             } else {
                 NotesLockGate(model: model, wofuer: wofuer) { dk, keyVersion in
                     VStack(alignment: .leading, spacing: 10) {
-                        NoteEditor(model: model, dk: dk, keyVersion: keyVersion, targetKind: targetKind, targetKey: targetKey)
+                        NoteEditor(note: model.noteDraft(targetKind: targetKind, targetKey: targetKey),
+                                   dk: dk, keyVersion: keyVersion)
                             .id("\(targetKind)|\(targetKey)|\(keyVersion)")
                         if model.feature("notizen-teilen") {
                             gemeinsamKnopf(dk: dk, keyVersion: keyVersion)
@@ -129,6 +130,8 @@ struct NotesLockGate<Content: View>: View {
     var einleitung: String?
     @ViewBuilder let content: (Data, Int) -> Content
 
+    /// Until this place has asked the server itself, what another one was told
+    /// a moment ago holds: paging from item to item would flicker otherwise.
     @State private var keys: NoteKeysState?
     @State private var fehler: String?
 
@@ -142,7 +145,7 @@ struct NotesLockGate<Content: View>: View {
                         .font(RatsFont.body(14, weight: .medium)).foregroundStyle(RatsColor.primary)
                         .frame(minHeight: 44)
                 }
-            } else if let keys {
+            } else if let keys = keys ?? model.knownNoteKeys {
                 if let k = keys.keys, keys.configured {
                     if let dk = model.notesKey(version: k.keyVersion) {
                         content(dk, k.keyVersion)
@@ -463,33 +466,61 @@ enum DeviceUnlock {
     }
 }
 
-private struct NoteEditor: View {
+/// The field of a note or a transcript: saves by itself, asks when another
+/// device was faster. What it holds lives in `NoteDraft`.
+struct NoteEditor: View {
     let dk: Data
     let keyVersion: Int
+    let name: String
+    var placeholder: String?
+    var minHeight: CGFloat = 110
+    var typing: (Bool) -> Void = { _ in }
     @State private var note: NoteDraft
+    @FocusState private var focused: Bool
     @Environment(\.scenePhase) private var scenePhase
 
-    init(model: AppModel, dk: Data, keyVersion: Int, targetKind: String, targetKey: String) {
+    init(note: NoteDraft, dk: Data, keyVersion: Int, placeholder: String? = nil, minHeight: CGFloat = 110,
+         typing: @escaping (Bool) -> Void = { _ in }) {
         self.dk = dk
         self.keyVersion = keyVersion
-        _note = State(initialValue: model.noteDraft(targetKind: targetKind, targetKey: targetKey))
+        name = note.kind == NoteDraft.transcript ? "Mein Mitschrieb" : "Meine Notiz"
+        self.placeholder = placeholder
+        self.minHeight = minHeight
+        self.typing = typing
+        _note = State(initialValue: note)
     }
+
+    private var isTranscript: Bool { note.kind == NoteDraft.transcript }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if note.unlesbar {
-                Text("Diese Notiz lässt sich mit dem jetzigen Schlüssel nicht lesen. Was du schreibst, ersetzt sie.")
+                Text("\(isTranscript ? "Dieser Mitschrieb" : "Diese Notiz") lässt sich mit dem jetzigen Schlüssel nicht lesen. Was du schreibst, ersetzt \(isTranscript ? "ihn" : "sie").")
                     .font(RatsFont.body(13)).foregroundStyle(RatsColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             TextEditor(text: $note.text)
-                .font(RatsFont.body(14)).frame(minHeight: 110).padding(6)
-                .overlay(feld.stroke(RatsColor.border))
+                .font(RatsFont.body(isTranscript ? 16 : 14))
+                // The system's own ground is a black box on the dark card.
+                .scrollContentBackground(.hidden)
+                .frame(minHeight: minHeight).padding(6)
+                .overlay(alignment: .topLeading) {
+                    if let placeholder, note.text.isEmpty {
+                        // Where the text field puts its first line.
+                        Text(placeholder)
+                            .font(RatsFont.body(isTranscript ? 16 : 14)).foregroundStyle(RatsColor.muted)
+                            .padding(.horizontal, 11).padding(.vertical, 14)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .overlay(feld.stroke(focused ? RatsColor.primary.opacity(0.5) : RatsColor.border))
                 .disabled(!note.geladen)
-                .accessibilityLabel("Meine Notiz")
+                .focused($focused)
+                .accessibilityLabel(name)
             if note.konflikt {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Auf einem anderen Gerät wurde diese Notiz inzwischen geändert.").font(RatsFont.body(13))
+                    Text("Auf einem anderen Gerät wurde \(isTranscript ? "dieser Mitschrieb" : "diese Notiz") inzwischen geändert.").font(RatsFont.body(13))
                     HStack {
                         Button("Diese Fassung laden") { note.uebernehmen() }
                         Button("Meine behalten") { note.behalten() }
@@ -504,7 +535,7 @@ private struct NoteEditor: View {
             }
         }
         .task { await note.oeffnen(dk: dk, keyVersion: keyVersion) }
-        .task(id: note.text) {
+        .task(id: note.document) {
             note.ablegen()
             // 1,5 s Ruhe nach dem Tippen, dann verschlüsselt hinaus.
             guard note.ungespeichert else { return }
@@ -512,8 +543,12 @@ private struct NoteEditor: View {
             guard !Task.isCancelled else { return }
             note.sichern()
         }
+        .onChange(of: focused) { _, now in typing(now) }
         // Wer in dieser Pause weiterging, verlor den letzten Satz.
-        .onDisappear { note.sichern() }
+        .onDisappear {
+            typing(false)
+            note.sichern()
+        }
         .onChange(of: scenePhase) { _, neu in if neu == .background { note.sichern() } }
     }
 }

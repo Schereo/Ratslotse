@@ -204,6 +204,19 @@ public struct SessionCourse: Codable, Sendable, Hashable {
         }
     }
 
+    /// Only the stages — for the tests of what is worked out from them.
+    init(stages: [Stage]) {
+        self.stages = stages
+        publicCount = 0
+        closedCount = 0
+        substantiveCount = 0
+        summary = nil
+        nextSession = nil
+        nextScheduled = nil
+        protocolEstimate = nil
+        items = [:]
+    }
+
     /// An agenda without a course (an older server): one stage, every public
     /// row a plain item — so the page has one way to draw it.
     public init(plain agenda: [AgendaItem]) {
@@ -244,6 +257,18 @@ public struct SessionResults: Sendable, Equatable {
         public let vote: String?
         public let provisional: Bool
         public let decisionID: Int?
+
+        init(outcome: String, vote: String?, provisional: Bool, decisionID: Int?) {
+            self.outcome = outcome
+            self.vote = vote
+            self.provisional = provisional
+            self.decisionID = decisionID
+        }
+
+        /// Written down in one's own transcript — drawn like a provisional one.
+        public init(own outcome: String) {
+            self.init(outcome: outcome, vote: nil, provisional: true, decisionID: nil)
+        }
     }
 
     private var minutes: [String: Entry] = [:]

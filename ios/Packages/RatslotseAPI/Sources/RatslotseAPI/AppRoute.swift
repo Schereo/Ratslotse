@@ -35,6 +35,10 @@ public enum AppRoute: Sendable, Hashable {
     /// `.web` und damit aus der App heraus.
     case ideas
     case sessions(ksinr: Int?, tops: [String])
+    /// „Mitlesen": the session buoy by buoy while it runs
+    /// (`/council/sitzung/mitlesen`, flag `mitlesen`). With `item` it opens
+    /// there — the way back to an own transcript.
+    case followAlong(ksinr: Int, item: String? = nil)
     case person(slug: String)
     case topic(slug: String)
     case place(id: String)
@@ -113,6 +117,9 @@ public struct AppRouter: Sendable {
             let sitzung = value("ksinr").flatMap(Int.init)
             let punkte = value("top")?.split(separator: ",").map(String.init) ?? []
             return .sessions(ksinr: sitzung, tops: punkte)
+        case "/council/sitzung/mitlesen":
+            guard let ksinr = value("ksinr").flatMap(Int.init), ksinr > 0 else { return .tab(.council) }
+            return .followAlong(ksinr: ksinr)
         case "/council/decision":
             guard let raw = value("id"), let id = Int(raw), id > 0 else { return .tab(.council) }
             return .decision(id: id)
@@ -222,6 +229,9 @@ public struct AppRouter: Sendable {
             components.path = "/council/sitzung"
             components.queryItems = [.init(name: "ksinr", value: String(ksinr))]
             if !tops.isEmpty { components.queryItems?.append(.init(name: "top", value: tops.joined(separator: ","))) }
+        case let .followAlong(ksinr, _):
+            components.path = "/council/sitzung/mitlesen"
+            components.queryItems = [.init(name: "ksinr", value: String(ksinr))]
         case .person(let slug):
             components.path = "/council/person"; components.queryItems = [.init(name: "slug", value: slug)]
         case .topic(let slug):
