@@ -384,10 +384,10 @@ def test_upcoming_only_public_points_and_stand_not_in_future(tmp_path, monkeypat
         kosten = next(k for k in view["kapitel"] if k["key"] == "kosten")
         assert [(q["nr"], q["label"]) for q in kosten["quellen"]] == [
             (1, "26/0396 · Rat · 01.06.2026"), (2, "Stadt Oldenburg · 08.05.2026"),
-            (3, "26/0944 · Ausschuss für Finanzen · 02.12.2026"),
+            (3, "26/0944 · Ausschuss für Finanzen · 02.12.2026"), (4, "Stadt Oldenburg · 22.12.2026"),
         ]
         zitiert = {z["nr"] for t in kosten["teile"] for x in (*t["stuecke"], *t["zeilen"]) for z in x["quellen"]}
-        assert zitiert == {1, 2, 3}
+        assert zitiert == {1, 2, 3, 4}
         # No marker reaches the page as text.
         assert not [t["text"] for k in view["kapitel"] for t in k["teile"] if "[[" in (t["text"] or "")]
     finally:
