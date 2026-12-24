@@ -73,7 +73,14 @@ struct AgendaItemDetailView: View {
             Text(d.courseItem.shortTitle).font(RatsFont.title(26)).foregroundStyle(RatsColor.text)
                 .fixedSize(horizontal: false, vertical: true)
             if let applicant = d.courseItem.applicant {
-                Text("Antrag von \(applicant)").font(RatsFont.body(14)).foregroundStyle(RatsColor.secondary)
+                Text("Antrag: \(applicant)").font(RatsFont.body(14)).foregroundStyle(RatsColor.secondary)
+            }
+            // Not every result has a text in the report below: „Vertagt" and
+            // „Zurückgezogen" often have none.
+            if let result = d.videoResult {
+                ResultLine(outcome: result.outcome, vote: result.vote, provisional: true)
+                    .padding(.top, 2)
+                    .accessibilityElement(children: .combine)
             }
         }
 

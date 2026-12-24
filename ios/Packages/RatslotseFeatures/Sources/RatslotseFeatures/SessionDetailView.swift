@@ -191,7 +191,7 @@ struct SessionDetailView: View {
     private func row(_ number: String, page: SessionPageData, isFirst: Bool, isLast: Bool, marked: Bool) -> some View {
         let target = target(number, page: page)
         let content = AgendaItemRow(
-            page: page, number: number, isFirst: isFirst, isLast: isLast,
+            model: model, page: page, number: number, isFirst: isFirst, isLast: isLast,
             highlighted: marked, leads: target != nil,
             openAttachment: { previewAttachment = $0 })
         Group {
@@ -326,7 +326,7 @@ struct SessionDetailView: View {
 
     private func chooser(_ number: String, page: SessionPageData, isFirst: Bool, isLast: Bool) -> some View {
         Button { choose(number) } label: {
-            AgendaItemRow(page: page, number: number, isFirst: isFirst, isLast: isLast,
+            AgendaItemRow(model: model, page: page, number: number, isFirst: isFirst, isLast: isLast,
                           highlighted: selected == number, compact: true)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }

@@ -217,8 +217,12 @@ struct RatsLoadingState: View {
 
 /// Ein Balken, der langsam hin und her gleitet — 1,4 s je Richtung, keine
 /// Dauer-Unruhe im Blickfeld; bei reduzierter Bewegung steht er still.
+///
+/// `phaseAnimator` instead of `withAnimation` in `onAppear`: that one set its
+/// endless animation on everything the same update moved. On a page opened
+/// cold from a link this was the header, which then floated over the status
+/// bar for good (24.12.2026).
 private struct RatsLoadingBar: View {
-    @State private var toRight = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -228,14 +232,12 @@ private struct RatsLoadingBar: View {
                 Capsule()
                     .fill(RatsColor.primary)
                     .frame(width: geometry.size.width * 0.38)
-                    .offset(x: toRight ? geometry.size.width * 0.62 : 0)
+                    .phaseAnimator(reduceMotion ? [false] : [false, true]) { bar, toRight in
+                        bar.offset(x: toRight ? geometry.size.width * 0.62 : 0)
+                    } animation: { _ in .easeInOut(duration: 1.4) }
             }
         }
         .frame(height: 4)
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) { toRight = true }
-        }
     }
 }
 

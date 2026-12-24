@@ -257,12 +257,15 @@ public struct SessionResults: Sendable, Equatable {
         public let vote: String?
         public let provisional: Bool
         public let decisionID: Int?
+        /// What was decided, in plain words — only from the minutes.
+        public let text: String?
 
-        init(outcome: String, vote: String?, provisional: Bool, decisionID: Int?) {
+        init(outcome: String, vote: String?, provisional: Bool, decisionID: Int?, text: String? = nil) {
             self.outcome = outcome
             self.vote = vote
             self.provisional = provisional
             self.decisionID = decisionID
+            self.text = text
         }
 
         /// Written down in one's own transcript — drawn like a provisional one.
@@ -283,7 +286,8 @@ public struct SessionResults: Sendable, Equatable {
             guard let number = decision.itemNumber, let outcome = decision.outcome else { continue }
             let key = Self.minutesKey(number)
             guard minutes[key] == nil else { continue }
-            minutes[key] = Entry(outcome: outcome, vote: decision.vote, provisional: false, decisionID: decision.id)
+            minutes[key] = Entry(outcome: outcome, vote: decision.vote, provisional: false, decisionID: decision.id,
+                                 text: [decision.simpleSummary, decision.summary].compactMap { $0 }.first { !$0.isEmpty })
         }
         guard !hasProtocol else { return }
         for result in videoResults {

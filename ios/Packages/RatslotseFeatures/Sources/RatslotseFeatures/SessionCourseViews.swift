@@ -254,6 +254,7 @@ struct StageBand: View {
 /// One item of the agenda. The whole row leads to it; what is not the title
 /// stays quiet.
 struct AgendaItemRow: View {
+    let model: AppModel
     let page: SessionPageData
     let number: String
     /// First and last of their stage: the line does not run beyond them.
@@ -359,18 +360,22 @@ struct AgendaItemRow: View {
 
     @ViewBuilder
     private var summary: some View {
-        if let text = row?.reportText ?? row?.summary, !text.isEmpty {
+        let outcome = page.outcomeText(number)
+        if let text = outcome ?? row?.summary, !text.isEmpty {
             Text(text)
                 .font(RatsFont.body(14))
                 .foregroundStyle(RatsColor.bodyText)
-                .lineLimit(leads && row?.reportText == nil ? 3 : nil)
+                .lineLimit(leads && outcome == nil ? 3 : nil)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 
     @ViewBuilder
     private var chips: some View {
-        let labels = [item?.amendmentsLabel, item?.costLabel].compactMap { $0 }
+        // The server leaves both empty while their flags are off (#2437); an
+        // older server still sends them.
+        let labels = [model.feature("aenderungsantraege") ? item?.amendmentsLabel : nil,
+                      model.feature("aus-den-unterlagen") ? item?.costLabel : nil].compactMap { $0 }
         if !labels.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(labels, id: \.self) { label in
@@ -395,29 +400,16 @@ struct AgendaItemRow: View {
                     Text(OutcomeBadge.label(for: entry.outcome))
                         .font(RatsFont.body(12, weight: .medium))
                         .foregroundStyle(outcomeColor(entry.outcome))
+                    if entry.provisional {
+                        Text("· vorläufig")
+                            .font(RatsFont.body(12))
+                            .foregroundStyle(RatsColor.secondary)
+                    }
                 }
             } else {
-                // With large type the vote goes below the badge.
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 6) { badge(entry); vote(entry).lineLimit(1) }
-                    VStack(alignment: .leading, spacing: 4) { badge(entry); vote(entry) }
-                }
-                .padding(.top, 2)
+                ResultLine(outcome: entry.outcome, vote: entry.vote, provisional: entry.provisional)
+                    .padding(.top, 2)
             }
-        }
-    }
-
-    private func badge(_ entry: SessionResults.Entry) -> some View {
-        OutcomeBadge(entry.outcome).fixedSize()
-    }
-
-    @ViewBuilder
-    private func vote(_ entry: SessionResults.Entry) -> some View {
-        let note = [entry.vote.map(voteLabel), entry.provisional ? "vorläufig" : nil].compactMap { $0 }
-        if !note.isEmpty {
-            Text(note.joined(separator: " · "))
-                .font(RatsFont.body(12.5))
-                .foregroundStyle(RatsColor.secondary)
         }
     }
 
@@ -441,6 +433,33 @@ struct AgendaItemRow: View {
                     .accessibilityLabel("Anlage öffnen: \(file.label)")
                 }
             }
+        }
+    }
+}
+
+/// The result with the vote, and „vorläufig" as long as it is only read from
+/// the broadcast. With large type the vote goes below the badge.
+struct ResultLine: View {
+    let outcome: String
+    let vote: String?
+    let provisional: Bool
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) { badge; note.lineLimit(1) }
+            VStack(alignment: .leading, spacing: 4) { badge; note }
+        }
+    }
+
+    private var badge: some View { OutcomeBadge(outcome).fixedSize() }
+
+    @ViewBuilder
+    private var note: some View {
+        let words = [vote.map(voteLabel), provisional ? "vorläufig" : nil].compactMap { $0 }
+        if !words.isEmpty {
+            Text(words.joined(separator: " · "))
+                .font(RatsFont.body(12.5))
+                .foregroundStyle(RatsColor.secondary)
         }
     }
 }
@@ -588,27 +607,35 @@ struct ClosedStageCard: View {
 struct ImportantItemCard: View {
     let page: SessionPageData
     let number: String
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let item = page.item(number)
         let entry = page.results[number]
         VStack(alignment: .leading, spacing: 9) {
-            HStack(spacing: 8) {
+            HStack(alignment: typeSize.isAccessibilitySize ? .top : .center, spacing: 8) {
                 CourseMark(glyph: CourseIcon.glyph(item?.icon), important: true, size: 28)
-                Text([number, entry.map { OutcomeBadge.label(for: $0.outcome) } ?? item?.typeLabel]
-                    .compactMap { $0 }.joined(separator: " · "))
-                    .font(RatsFont.mono(11.5))
-                    .foregroundStyle(entry.map { outcomeColor($0.outcome) } ?? RatsColor.muted)
-                    .lineLimit(1)
+                // The card is too narrow for one line with „vorläufig", with
+                // large type even for the number and the result.
+                let word = entry.map { OutcomeBadge.label(for: $0.outcome) } ?? item?.typeLabel
+                VStack(alignment: .leading, spacing: 1) {
+                    Text([number, word].compactMap { $0 }.joined(separator: typeSize.isAccessibilitySize ? "\n" : " · "))
+                        .foregroundStyle(entry.map { outcomeColor($0.outcome) } ?? RatsColor.muted)
+                    if entry?.provisional == true {
+                        Text("vorläufig").foregroundStyle(RatsColor.muted)
+                    }
+                }
+                .font(RatsFont.mono(11.5))
+                .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 RatsIcon(.chevronRight, size: 13).foregroundStyle(RatsColor.muted)
             }
             Text(item?.shortTitle ?? number)
                 .font(RatsFont.body(16, weight: .semibold))
                 .foregroundStyle(RatsColor.text)
-                .lineLimit(3)
+                .lineLimit(typeSize.isAccessibilitySize ? 6 : 3)
                 .fixedSize(horizontal: false, vertical: true)
-            if let text = page.agendaItem(number)?.reportText ?? item?.importantReason ?? page.agendaItem(number)?.summary {
+            if let text = page.outcomeText(number) ?? item?.importantReason ?? page.agendaItem(number)?.summary {
                 Text(text)
                     .font(RatsFont.body(14))
                     .foregroundStyle(RatsColor.secondary)
@@ -684,14 +711,15 @@ struct ImportantItemRow: View {
         HStack(alignment: .top, spacing: 14) {
             CourseMark(glyph: CourseIcon.glyph(item?.icon), important: true, size: 34)
             VStack(alignment: .leading, spacing: 4) {
-                Text([number, entry.map { OutcomeBadge.label(for: $0.outcome) } ?? item?.typeLabel]
+                Text([number, entry.map { OutcomeBadge.label(for: $0.outcome) } ?? item?.typeLabel,
+                      entry?.provisional == true ? "vorläufig" : nil]
                     .compactMap { $0 }.joined(separator: " · "))
                     .font(RatsFont.mono(12))
                     .foregroundStyle(entry.map { outcomeColor($0.outcome) } ?? RatsColor.muted)
                 Text(item?.shortTitle ?? number)
                     .font(RatsFont.body(17, weight: .semibold))
                     .foregroundStyle(RatsColor.text)
-                if let text = page.agendaItem(number)?.reportText ?? item?.importantReason ?? page.agendaItem(number)?.summary {
+                if let text = page.outcomeText(number) ?? item?.importantReason ?? page.agendaItem(number)?.summary {
                     Text(text)
                         .font(RatsFont.body(14.5))
                         .foregroundStyle(RatsColor.secondary)
@@ -731,6 +759,10 @@ struct SessionHead: View {
             || (page.phase == .before && page.detail.sessionDate.prefix(10) == SessionPageData.isoDay(page.now))
     }
     private var showsLotti: Bool { page.course.summary != nil && !typeSize.isAccessibilitySize }
+    /// With large type the buttons stand below each other.
+    private var buttonRow: AnyLayout {
+        typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+    }
     /// To prepare from, until the minutes are there.
     private var folder: Bool { model.hasSessionFolder && page.phase != .minutes && !page.itemNumbers.isEmpty }
     /// Before the meeting it is what one comes for, afterwards one of three.
@@ -768,7 +800,7 @@ struct SessionHead: View {
             .padding(.horizontal, 18)
 
             if follows || folderLeads {
-                HStack(spacing: 10) {
+                buttonRow {
                     if follows {
                         Button { model.navigation.append(.followAlong(ksinr: page.detail.ksinr)) } label: {
                             RatsLabel("Mitlesen", .notebookPen).frame(maxWidth: .infinity)
@@ -870,8 +902,8 @@ struct SessionHead: View {
 
     private var actions: some View {
         // Three words side by side break in the middle on the phone.
-        let crowded = speaksDown && (folder && !folderLeads || page.phase == .before && !follows)
-        return HStack(spacing: 10) {
+        let crowded = speaksDown && !typeSize.isAccessibilitySize && (folder && !folderLeads || page.phase == .before && !follows)
+        return buttonRow {
             if folder, !folderLeads { folderButton.buttonStyle(SecondaryButtonStyle()) }
             if page.phase == .before, !follows {
                 Button(action: prepareCalendar) { RatsLabel("Kalender", .calendarPlus).frame(maxWidth: .infinity) }
@@ -988,11 +1020,13 @@ struct SessionFooter: View {
     private var rows: [Row] {
         var out: [Row] = []
         let time = { (raw: String?) in raw.map { ", \($0.prefix(5)) Uhr" } ?? "" }
-        if let next = page.course.nextSession {
+        // Before the minutes the next date belongs to a flag, as on the web.
+        let showsNext = page.phase == .minutes || model.feature("sitzung-vorbereitung")
+        if showsNext, let next = page.course.nextSession {
             out.append(Row(id: "Nächste Sitzung", glyph: .calendarDays,
                            text: (RatsDate.short(next.sessionDate) ?? next.sessionDate) + time(next.sessionTime),
                            ksinr: next.ksinr))
-        } else if let next = page.course.nextScheduled {
+        } else if showsNext, let next = page.course.nextScheduled {
             out.append(Row(id: "Nächste Sitzung", glyph: .calendarDays,
                            text: (RatsDate.short(next.sessionDate) ?? next.sessionDate) + time(next.sessionTime)))
         }

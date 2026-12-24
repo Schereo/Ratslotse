@@ -21,7 +21,7 @@ import SwiftUI
 /// (`news_seen_version`) setzt erstens „alle Kacheln angesehen" (die Karte
 /// bleibt dann bis zum nächsten Laden stehen, alle abgehakt) und zweitens das
 /// kleine × in der Ecke. Welche Kacheln angesehen sind, merkt sich nur dieses
-/// Gerät (`UserDefaults`).
+/// Gerät, je Konto (`UserDefaults`).
 ///
 /// **Die ausgelieferte App** kennt keines der neuen Felder und zeigt weiter
 /// ihre Bühne: Alles Neue im Vertrag ist optional (`ios_vertrag.py
@@ -110,7 +110,7 @@ struct ReleaseNewsCard: View {
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .shadow(color: .black.opacity(0.04), radius: 2, y: 1)
         .accessibilityElement(children: .contain)
-        .onAppear { watched = ReleaseWatchStore.load(newest.version) }
+        .onAppear { watched = ReleaseWatchStore.load(newest.version, account: model.user?.id) }
         .onChange(of: watchedCount) { _, _ in reportIfComplete() }
         .fullScreenCover(item: $request, onDismiss: {
             if let path = pendingPath {
@@ -219,7 +219,7 @@ struct ReleaseNewsCard: View {
         let size = CGSize(width: width, height: (width * 1.25).rounded())
         return VStack(spacing: 10) {
             ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(spacing: 12) {
+                HStack(alignment: .top, spacing: 12) {
                     ForEach(Array(tiles.enumerated()), id: \.element.id) { position, highlight in
                         ReleaseTile(
                             highlight: highlight,
@@ -233,13 +233,13 @@ struct ReleaseNewsCard: View {
                         .id(highlight.id)
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 .scrollTargetLayout()
                 .padding(.vertical, 6)
             }
             .contentMargins(.horizontal, 16, for: .scrollContent)
             .scrollTargetBehavior(.viewAligned)
             .scrollPosition(id: $visibleTile)
-            .frame(height: size.height + 12)
             if tiles.count > 1 { dots }
         }
         .background {
@@ -353,7 +353,7 @@ struct ReleaseNewsCard: View {
 
     private func markWatched(_ highlight: ReleaseHighlight) {
         guard !highlight.aside else { return } // Nebenbei zählt nicht.
-        watched = ReleaseWatchStore.mark(newest.version, highlight.id)
+        watched = ReleaseWatchStore.mark(newest.version, highlight.id, account: model.user?.id)
     }
 
     /// Alle angesehen → die Marke am Konto, einmal je Karte.
@@ -415,19 +415,24 @@ enum ReleaseTileColor {
 
 /// Welche Kacheln auf diesem Gerät schon angesehen sind — je Ausgabe. Eine
 /// Lesehilfe, keine Entscheidung: Ob die Karte erscheint, sagt die Marke am
-/// Konto. Derselbe Schlüssel wie im Web (`localStorage`).
+/// Konto.
+///
+/// Per account: with three ticks of someone else's the card counted as
+/// watched, and the second account never saw it again (24.12.2026).
 enum ReleaseWatchStore {
-    static func key(_ version: String) -> String { "ratslotse.neuigkeiten.gesehen.\(version)" }
-
-    static func load(_ version: String, defaults: UserDefaults = .standard) -> Set<String> {
-        Set(defaults.stringArray(forKey: key(version)) ?? [])
+    static func key(_ version: String, account: Int?) -> String {
+        "ratslotse.neuigkeiten.gesehen.\(version).\(account ?? 0)"
     }
 
-    static func mark(_ version: String, _ id: String, defaults: UserDefaults = .standard) -> Set<String> {
-        var current = load(version, defaults: defaults)
+    static func load(_ version: String, account: Int?, defaults: UserDefaults = .standard) -> Set<String> {
+        Set(defaults.stringArray(forKey: key(version, account: account)) ?? [])
+    }
+
+    static func mark(_ version: String, _ id: String, account: Int?, defaults: UserDefaults = .standard) -> Set<String> {
+        var current = load(version, account: account, defaults: defaults)
         guard !current.contains(id) else { return current }
         current.insert(id)
-        defaults.set(Array(current).sorted(), forKey: key(version))
+        defaults.set(Array(current).sorted(), forKey: key(version, account: account))
         return current
     }
 }
@@ -435,7 +440,8 @@ enum ReleaseWatchStore {
 // MARK: - Kachel
 
 /// Eine Video-Kachel: Titelbild, Farbe, Titel, eine Zeile, Länge, Abspielen.
-/// Die ganze Kachel ist EIN Knopf.
+/// Die ganze Kachel ist EIN Knopf. With large type the text does not fit on
+/// the picture; it then stands below it, and the tile grows.
 private struct ReleaseTile: View {
     let highlight: ReleaseHighlight
     let number: Int
@@ -443,59 +449,27 @@ private struct ReleaseTile: View {
     let size: CGSize
     let resolve: (String) -> URL
     let open: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var tint: Color { ReleaseTileColor.color(highlight.color) }
 
     var body: some View {
         Button(action: open) {
-            ZStack(alignment: .bottomLeading) {
-                ReleaseTileColor.shade
-                if let media = highlight.media {
-                    AsyncImage(url: resolve(media.tileImage)) { phase in
-                        if case .success(let image) = phase {
-                            // Oben angeschlagen wie im Web (`object-top`): Die
-                            // untere Hälfte deckt ohnehin die Kachelfarbe.
-                            image.resizable().scaledToFill()
-                                .frame(width: size.width, height: size.height, alignment: .top)
-                                .clipped()
-                        } else {
-                            Color.clear
-                        }
+            Group {
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 0) {
+                        // The upper part, down to where the tile takes its colour.
+                        picture.frame(height: size.height * 0.62, alignment: .top).clipped()
+                        words
+                        Spacer(minLength: 0)
                     }
-                    .frame(width: size.width, height: size.height)
-                    .clipped()
+                    .frame(maxHeight: .infinity)
+                    .background(tint)
+                } else {
+                    picture.overlay(alignment: .bottomLeading) { words }
                 }
-                // Ab gut der Hälfte deckt die Farbe zu 95 %, ab drei Vierteln
-                // ganz — dort steht die Schrift (DESIGNSPRACHE § 2).
-                LinearGradient(
-                    stops: [
-                        .init(color: ReleaseTileColor.shade.opacity(0), location: 0.20),
-                        .init(color: ReleaseTileColor.shade.opacity(0.5), location: 0.40),
-                        .init(color: tint.opacity(0.95), location: 0.58),
-                        .init(color: tint, location: 0.74),
-                    ],
-                    startPoint: .top, endPoint: .bottom
-                )
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(highlight.title)
-                        .font(RatsFont.title(22, weight: .heavy))
-                        .foregroundStyle(.white)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let tagline = highlight.tagline {
-                        Text(tagline)
-                            .font(RatsFont.body(14))
-                            .foregroundStyle(.white.opacity(0.9))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .multilineTextAlignment(.leading)
-                .padding(16)
-                .frame(width: size.width, alignment: .leading)
             }
-            .overlay(alignment: .topLeading) { badge.padding(12) }
-            .overlay(alignment: .topTrailing) { durationPill.padding(12) }
-            .overlay { playButton }
-            .frame(width: size.width, height: size.height)
+            .frame(width: size.width)
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .shadow(color: Color(red: 2 / 255, green: 32 / 255, blue: 64 / 255).opacity(0.28), radius: 14, y: 10)
             .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -504,6 +478,60 @@ private struct ReleaseTile: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
         .accessibilityAddTraits(.isButton)
+    }
+
+    private var picture: some View {
+        ZStack {
+            ReleaseTileColor.shade
+            if let media = highlight.media {
+                AsyncImage(url: resolve(media.tileImage)) { phase in
+                    if case .success(let image) = phase {
+                        // Oben angeschlagen wie im Web (`object-top`): Die
+                        // untere Hälfte deckt ohnehin die Kachelfarbe.
+                        image.resizable().scaledToFill()
+                            .frame(width: size.width, height: size.height, alignment: .top)
+                            .clipped()
+                    } else {
+                        Color.clear
+                    }
+                }
+                .frame(width: size.width, height: size.height)
+                .clipped()
+            }
+            // Ab gut der Hälfte deckt die Farbe zu 95 %, ab drei Vierteln
+            // ganz — dort steht die Schrift (DESIGNSPRACHE § 2).
+            LinearGradient(
+                stops: [
+                    .init(color: ReleaseTileColor.shade.opacity(0), location: 0.20),
+                    .init(color: ReleaseTileColor.shade.opacity(0.5), location: 0.40),
+                    .init(color: tint.opacity(0.95), location: 0.58),
+                    .init(color: tint, location: 0.74),
+                ],
+                startPoint: .top, endPoint: .bottom
+            )
+        }
+        .overlay(alignment: .topLeading) { badge.padding(12) }
+        .overlay(alignment: .topTrailing) { durationPill.padding(12) }
+        .overlay { playButton }
+        .frame(width: size.width, height: size.height)
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(highlight.title)
+                .font(RatsFont.title(22, weight: .heavy))
+                .foregroundStyle(.white)
+                .fixedSize(horizontal: false, vertical: true)
+            if let tagline = highlight.tagline {
+                Text(tagline)
+                    .font(RatsFont.body(14))
+                    .foregroundStyle(.white.opacity(0.9))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .padding(16)
+        .frame(width: size.width, alignment: .leading)
     }
 
     private var accessibilityText: String {
