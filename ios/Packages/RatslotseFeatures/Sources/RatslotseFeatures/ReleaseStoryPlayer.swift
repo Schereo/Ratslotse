@@ -36,6 +36,7 @@ struct ReleaseStoryPlayer: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var index: Int
     @State private var playback = StoryPlayback()
     @State private var dragOffset: CGFloat = 0
@@ -165,24 +166,34 @@ struct ReleaseStoryPlayer: View {
         .accessibilityHidden(interlude)
         // Nach dem Clip-Element, damit VoiceOver die Knöpfe der Tafel einzeln
         // erreicht; innerhalb der Rundung, damit sie auf dem Clip liegt.
-        .overlay {
-            if interlude, !isLast {
-                StoryInterlude(
-                    seen: current,
-                    next: sequence[index + 1],
-                    tint: tint,
-                    onNext: { index += 1 },
-                    onReplay: replay,
-                    onTry: { playback.stop(); onTry(current) }
-                )
-                .transition(.opacity)
-            }
-        }
+        .overlay { if !typeSize.isAccessibilitySize { board } }
         .aspectRatio(ratio, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .shadow(color: .black.opacity(0.6), radius: 30, y: 20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // With large type the clip is a narrow strip: the board then takes
+        // the whole width of the stage.
+        .overlay {
+            if typeSize.isAccessibilitySize {
+                board.clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            }
+        }
         .padding(.vertical, 12)
+    }
+
+    @ViewBuilder
+    private var board: some View {
+        if interlude, !isLast {
+            StoryInterlude(
+                seen: current,
+                next: sequence[index + 1],
+                tint: tint,
+                onNext: { index += 1 },
+                onReplay: replay,
+                onTry: { playback.stop(); onTry(current) }
+            )
+            .transition(.opacity)
+        }
     }
 
     /// Links zurück, rechts weiter, die Mitte hält an. Die Knöpfe unten
@@ -333,17 +344,21 @@ struct ReleaseStoryPlayer: View {
     // MARK: Gesten
 
     /// Nach unten wischen schließt, seitwärts blättert.
+    ///
+    /// With the largest type the board between two clips scrolls. Scrolling
+    /// back up is the same movement as closing, so there only × closes.
     private var swipe: some Gesture {
-        DragGesture(minimumDistance: 24)
+        let boardScrolls = interlude && !isLast && typeSize.isAccessibilitySize
+        return DragGesture(minimumDistance: 24)
             .onChanged { value in
-                guard !reduceMotion else { return }
+                guard !reduceMotion, !boardScrolls else { return }
                 let dy = value.translation.height
                 if dy > 0, dy > abs(value.translation.width) { dragOffset = dy * 0.6 }
             }
             .onEnded { value in
                 let dx = value.translation.width, dy = value.translation.height
                 withAnimation(reduceMotion ? nil : RatsMotion.flow) { dragOffset = 0 }
-                if dy > 100, dy > abs(dx) { dismiss(); return }
+                if dy > 100, dy > abs(dx), !boardScrolls { dismiss(); return }
                 if abs(dx) > 60, abs(dx) > abs(dy) { dx < 0 ? advanceByUser() : previous() }
             }
     }
@@ -407,6 +422,7 @@ struct StoryInterlude: View {
 
     private enum Target: Hashable { case tryIt, next, replay }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var progress: Double = 0
     @State private var hovered: Target?
     @AccessibilityFocusState private var focus: Target?
@@ -419,13 +435,21 @@ struct StoryInterlude: View {
         ZStack {
             // Nachtblau wie der Spieler über dem unscharfen letzten Bild: Das
             // ist meist eine helle Seite, und darauf trügen die weißen Knöpfe
-            // nicht.
-            ReleaseStoryPlayer.stage.opacity(0.86)
+            // nicht. With large type the clip is narrower than the board, and
+            // its edges would run through the text.
+            ReleaseStoryPlayer.stage.opacity(typeSize.isAccessibilitySize ? 1 : 0.86)
             // Hochkant passt alles untereinander; ein Clip im Querformat ist
             // auf dem Telefon kaum 200 pt hoch — dann die knappe Fassung.
             ViewThatFits(in: .vertical) {
                 full
-                compact
+                if typeSize.isAccessibilitySize {
+                    // Never side by side: two letters fit on a button. The
+                    // title stands in the head of the player anyway.
+                    buttons
+                    ScrollView { buttons }
+                } else {
+                    compact
+                }
             }
             .padding(20)
         }
@@ -449,13 +473,17 @@ struct StoryInterlude: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityElement(children: .combine)
-            VStack(spacing: 10) {
-                tryButton
-                nextButton
-                replayButton
-            }
-            .frame(maxWidth: 420)
+            buttons
         }
+    }
+
+    private var buttons: some View {
+        VStack(spacing: 10) {
+            tryButton
+            nextButton
+            replayButton
+        }
+        .frame(maxWidth: 420)
     }
 
     private var compact: some View {
@@ -477,7 +505,7 @@ struct StoryInterlude: View {
         Button(action: onTry) {
             HStack(spacing: 8) {
                 Text(seen.action ?? "Ausprobieren")
-                    .lineLimit(2)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                     .multilineTextAlignment(.center)
                 RatsIcon(.arrowRight, size: 16)
             }
@@ -507,7 +535,7 @@ struct StoryInterlude: View {
                     Text(next.title)
                         .font(RatsFont.body(15, weight: .semibold))
                         .foregroundStyle(.white)
-                        .lineLimit(2)
+                        .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                         .multilineTextAlignment(.center)
                 }
                 RatsIcon(.chevronRight, size: 18)

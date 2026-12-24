@@ -981,7 +981,9 @@ public final class AppModel {
         // Beschluss — dorthin führt erst das Blatt.
         case let .noteInvite(id, address, secret):
             noteInvite = NoteInviteRequest(inviteID: id, address: address, secret: secret)
-        case .sessions:
+        // An item belongs to its session: the iPad sidebar marks „Sitzungen",
+        // and going back leads there instead of to „Start".
+        case .sessions, .agendaItem:
             selectedTab = .council
             councilSection = .sessions
             navigation = [route]

@@ -56,6 +56,13 @@ struct SessionPageData {
     func item(_ number: String) -> SessionCourse.Item? { course.items[number] }
     func agendaItem(_ number: String) -> AgendaItem? { agenda[number] }
 
+    /// How the item ended, in words: the text of the decision, until the
+    /// minutes the report of the evening (as in `session-page.tsx`). What the
+    /// agenda says beforehand knows the proposal alone.
+    func outcomeText(_ number: String) -> String? {
+        results[number]?.text ?? agenda[number]?.reportText
+    }
+
     func isRunning(_ number: String) -> Bool {
         runningKeys.contains(LiveStateText.itemKey(number))
     }

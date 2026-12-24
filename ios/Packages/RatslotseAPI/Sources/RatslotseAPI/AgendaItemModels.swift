@@ -31,7 +31,8 @@ public struct AgendaItemDetail: Decodable, Sendable {
 
     /// Did the council decide here? A question hour has a report, but no result.
     public var hasPreliminaryResult: Bool { videoResult != nil }
-    let videoResult: SessionVideoResult?
+    /// The provisional result — only until the minutes are there.
+    public let videoResult: SessionVideoResult?
 
     enum CodingKeys: String, CodingKey {
         case ksinr, committee, item, history, documents, dossier, amendments, report
