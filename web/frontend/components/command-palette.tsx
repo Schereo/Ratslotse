@@ -66,13 +66,18 @@ type Item = {
 
 const fold = (text: string) => falte(text).replace(/ +/g, " ").trim();
 
-/** Does the input name this page or command — in full (2) or its beginning (1)?
+/** Does the input name this page or command — in full (3) or by its beginning?
+ *  The beginning of a name you can read in the row (2) goes before one you
+ *  cannot (1): "fra" is "Frag den Rat", not "Parteien" by way of "Fraktionen".
  *  "karte" is "Mein Viertel — Stadtkarte"; "rat" is not "Der neue Rat" —
  *  whoever types that is searching. */
-function named(item: Item, input: string): 0 | 1 | 2 {
-  const names = [item.label, ...(item.names ?? [])].map(fold);
+function named(item: Item, input: string): 0 | 1 | 2 | 3 {
   if (!input) return 0;
-  return names.includes(input) ? 2 : names.some((n) => n.startsWith(input)) ? 1 : 0;
+  const label = fold(item.label);
+  const names = [label, ...(item.names ?? []).map(fold)];
+  if (names.includes(input)) return 3;
+  const begun = names.filter((n) => n.startsWith(input));
+  return begun.length === 0 ? 0 : begun.some((n) => label.includes(n)) ? 2 : 1;
 }
 
 /** Topic pages whose name contains every word of the input — "stadion" is
@@ -111,6 +116,8 @@ function findPeople(directory: Directory | undefined, input: string): { slug: st
   return found.filter((p, i) => found.findIndex((q) => q.slug === p.slug) === i).slice(0, 3);
 }
 
+const NOTHING_FOUND = { query: "", decisions: [] };
+
 export function CommandPalette() {
   const router = useRouter();
   const { user } = useAuth();
@@ -135,8 +142,8 @@ export function CommandPalette() {
   /** The chosen row by its key: results arriving above it do not move the
    *  choice. `null` is the first row — what Enter does without looking. */
   const [chosen, setChosen] = useState<string | null>(null);
-  const [decisions, setDecisions] = useState<CouncilDecision[]>([]);
-  const [searching, setSearching] = useState(false);
+  /** The latest hits and the input they answer. */
+  const [found, setFound] = useState<{ query: string; decisions: CouncilDecision[] }>(NOTHING_FOUND);
   const listRef = useRef<HTMLDivElement>(null);
   const debounced = useDebounce(query.trim(), 250);
   // Wirkungsmessung `suche-frage-uebergabe`: einmal je Öffnen zählen, dass
@@ -187,32 +194,28 @@ export function CommandPalette() {
   useEffect(() => {
     if (open) {
       setQuery("");
-      setDecisions([]);
+      setFound(NOTHING_FOUND);
       setChosen(null);
     }
   }, [open]);
 
   // Live-Suche über die Beschlüsse (ab 3 Zeichen).
   useEffect(() => {
+    const answer = (decisions: CouncilDecision[]) => setFound({ query: debounced, decisions });
     if (!open || debounced.length < 3) {
-      setDecisions([]);
-      setSearching(false);
+      answer([]);
       return;
     }
     let cancelled = false;
-    setSearching(true);
     api
       .get<{ total: number; decisions: CouncilDecision[] }>(
         `/council/decisions${qs({ q: debounced, limit: 5, offset: 0, preview: "true" })}`,
       )
       .then((d) => {
-        if (!cancelled) setDecisions(d.decisions.filter((x) => x.kind !== "subvote"));
+        if (!cancelled) answer(d.decisions.filter((x) => x.kind !== "subvote"));
       })
       .catch(() => {
-        if (!cancelled) setDecisions([]);
-      })
-      .finally(() => {
-        if (!cancelled) setSearching(false);
+        if (!cancelled) answer([]);
       });
     return () => {
       cancelled = true;
@@ -322,6 +325,15 @@ export function CommandPalette() {
             run: () => { setzeDekoAus(deko); toast.success(deko ? "Festtagsdeko aus" : "Festtagsdeko an"); },
           } as Item]
         : []),
+      // Der Weg zu Lotti, der auch dann bleibt, wenn der Knopf ausgeblendet
+      // ist (Konto → Lotti). Ausblenden heißt wegräumen, nicht abschalten.
+      ...(lotti
+        ? [{
+            key: "act-lotti", section: "Aktionen", label: "Lotti fragen", names: ["Lotti"],
+            sub: "Sie erklärt, was gerade auf der Seite steht",
+            icon: MessageCircleQuestion, run: () => { close(); openLotti(); },
+          } as Item]
+        : []),
       {
         key: "act-tour", section: "Aktionen", label: "Lotti-Tour starten", names: ["Tour"], sub: "Einmal durch alles, was Ratslotse kann",
         icon: Play, run: () => { close(); startGuidedTour(); },
@@ -330,15 +342,6 @@ export function CommandPalette() {
         key: "act-feedback", section: "Aktionen", label: "Feedback geben", names: ["Fehler melden"], sub: "Lob, Fehler, Wünsche — direkt an uns",
         icon: MessageCircle, run: () => { close(); openFeedback(); },
       },
-      // Der Weg zu Lotti, der auch dann bleibt, wenn der Knopf ausgeblendet
-      // ist (Konto → Lotti). Ausblenden heißt wegräumen, nicht abschalten.
-      ...(lotti
-        ? [{
-            key: "act-lotti", section: "Aktionen", label: "Lotti fragen",
-            sub: "Sie erklärt, was gerade auf der Seite steht",
-            icon: MessageCircleQuestion, run: () => { close(); openLotti(); },
-          } as Item]
-        : []),
     ];
 
     if (!typed) {
@@ -362,7 +365,7 @@ export function CommandPalette() {
     }
 
     const all = [...pages, ...actions];
-    const strong = [2, 1].flatMap((rank) => all.filter((i) => named(i, input) === rank))
+    const strong = [3, 2, 1].flatMap((rank) => all.filter((i) => named(i, input) === rank))
       .map((i) => (i.section === "Navigation" ? { ...i, section: "Springen" } : i));
     // Aktionen auch über ihre Unterzeile finden: „schnee“ findet die
     // Festtagsdeko, „dunkel“ den Design-Wechsel.
@@ -402,22 +405,23 @@ export function CommandPalette() {
           })),
         ]
       : [];
-    const found: Item[] = decisions.map((d) => ({
+    const decisions: Item[] = found.decisions.map((d) => ({
       key: `dec-${d.id}`, section: "Beschlüsse", label: d.title ?? "Beschluss",
       sub: `${d.committee} · ${formatDate(d.session_date)}`, icon: Scale,
       run: () => go(decisionHref(d.id)),
     }));
 
     return question
-      ? [...askRat, results, ...lists, ...found, ...strong, ...weak]
-      : [...strong, results, ...lists, ...found, ...askRat, ...weak];
-  }, [query, decisions, topicPages, directory, user, lotti, ideen, neuerRat, notizen, mappe, plaene, festtage, deko, go, close]);
+      ? [...askRat, results, ...lists, ...decisions, ...strong, ...weak]
+      : [...strong, results, ...lists, ...decisions, ...askRat, ...weak];
+  }, [query, found, topicPages, directory, user, lotti, ideen, neuerRat, notizen, mappe, plaene, festtage, deko, go, close]);
 
   const active = Math.max(0, items.findIndex((i) => i.key === chosen));
+  useEffect(() => { listRef.current?.scrollTo({ top: 0 }); }, [query]);
+  // Also when results push it down: Enter must never run a row out of sight.
   useEffect(() => {
     if (chosen) listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
-    else listRef.current?.scrollTo({ top: 0 });
-  }, [chosen, query]);
+  }, [chosen, items]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") { e.preventDefault(); setChosen(items[Math.min(active + 1, items.length - 1)].key); }
@@ -432,7 +436,10 @@ export function CommandPalette() {
     if (last?.section === item.section) last.items.push(item);
     else groups.push({ section: item.section, items: [item] });
   }
-  const waiting = searching && decisions.length === 0;
+  // Hits of an earlier input stay until the new ones are here, so the list does
+  // not jump — but faded, and the row above them says that the search is on.
+  const stale = found.query !== query.trim();
+  const waiting = stale && query.trim().length >= 3;
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
@@ -491,6 +498,7 @@ export function CommandPalette() {
                       className={cn(
                         "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors",
                         isActive ? "bg-primary/10 text-foreground" : "text-foreground/90",
+                        stale && item.section === "Beschlüsse" && "opacity-50",
                       )}
                     >
                       <Icon className={cn("h-4 w-4 shrink-0", isActive ? "text-primary" : "text-muted-foreground", spinning && "animate-spin")} />

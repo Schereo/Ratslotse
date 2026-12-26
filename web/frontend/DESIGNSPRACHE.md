@@ -1362,7 +1362,10 @@ einem. Oben steht immer das, was Enter tut:
 
 - **Name einer Seite oder eines Befehls** (ganz oder Wortanfang, auch der
   geläufige Zweitname: „Karte“, „Notizen“, „Einstellungen“) → diese Zeile
-  zuerst. Ein Fund mitten im Wort zählt nicht, er steht unten.
+  zuerst. Der ganze Name schlägt den Wortanfang, und ein Name, der in der Zeile
+  steht, schlägt einen, der nicht dort steht: „fra“ ist „Frag den Rat“, nicht
+  „Parteien“ über „Fraktionen“. Ein Fund mitten im Wort zählt nicht, er steht
+  unten.
 - **Eine ganze Frage** → „Frag den Rat“ zuerst.
 - **Alles andere** → „Alle Ergebnisse für „…““ zuerst, danach Themenseiten,
   Personen, Beschlüsse, Frag den Rat und zuletzt entfernte Treffer unter
@@ -1372,8 +1375,9 @@ Die erste Zeile hängt nur an der Eingabe, nie an einer Antwort des Servers:
 Wer tippt und sofort Enter drückt, landet dort, wo er mit Warten landet. Eine
 mit den Pfeilen gewählte Zeile bleibt gewählt, wenn darüber Treffer eintreffen.
 Zeilen sind 44 px hoch, Titel haben bis zu zwei Zeilen, die Unterzeile eine.
-Während der Suche dreht sich das Zeichen der Ergebnis-Zeile — kein eigener
-Lade-Satz, der die Liste verschiebt.
+Solange die Antwort zur aktuellen Eingabe fehlt, dreht sich das Zeichen der
+Ergebnis-Zeile, und die Beschlüsse der vorigen Eingabe bleiben blass stehen —
+kein eigener Lade-Satz und keine Lücke, die die Liste verschieben.
 
 ### Seitenleiste: Untermenü eines Bereichs (seit 11/2026)
 

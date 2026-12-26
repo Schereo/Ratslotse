@@ -40,6 +40,8 @@ _KINDS_OF_THINGS = frozenset({
     "oldenburger straßennamen", "regenrückhaltebecken", "rettungsboot",
     "schienenpersonennahverkehr", "schulbegleitung", "sechsfeldhalle", "sprachförderschulen",
     "stadtkasse", "straßensozialarbeit", "windkraftanlagen", "ökomedien", "öpnv",
+    # a street in Osternburg — and any street closed to cars at the school gate
+    "schulstraße",
     # the whole city, and places outside it
     "berlin", "bremen", "edewecht", "elsfleth", "hannover", "hude", "nordsee", "nordwestregion",
     "oldenburger innenstadt", "osnabrück", "rastede", "wardenburg", "wiefelstede", "wilhelmshaven",

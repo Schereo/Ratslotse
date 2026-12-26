@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, ExternalLink, X } from "lucide-react";
 import { api } from "@/lib/api";
 import { Card, formatDate, toast } from "@/components/ui";
+import { imBlickHalten } from "@/components/scroll-memory";
 import { shortCommittee } from "@/lib/committees";
 
 type Station = {
@@ -41,10 +42,7 @@ function stationLine(s: Station): string {
  * Abschnitt nichts: Ein leerer Kasten mit Erklärtext stünde hier dauerhaft im
  * Weg, angelegt wird ein Follow ohnehin auf der Beschluss-Seite.
  */
-export function FollowedVorgaenge({ settled }: {
-  /** What stands above has its final height — from then on jumping here holds. */
-  settled: boolean;
-}) {
+export function FollowedVorgaenge() {
   const qc = useQueryClient();
   const { data } = useQuery({
     queryKey: ["vorlage-follows"],
@@ -63,12 +61,19 @@ export function FollowedVorgaenge({ settled }: {
   const follows = data ?? [];
 
   /* `/topics#vorgaenge` comes from mail and push (`kern/notify.py`). The list
-     is fetched, so the browser has long looked for the anchor in vain. */
+     is fetched, so the browser has long looked for the anchor in vain. The
+     anchor counts once and leaves the address: whoever comes back here later
+     gets the place they left, not the jump again. */
   const heading = useRef<HTMLHeadingElement>(null);
-  const ready = settled && follows.length > 0;
+  const wanted = useRef(false);
+  const listed = follows.length > 0;
   useEffect(() => {
-    if (ready && window.location.hash === "#vorgaenge") heading.current?.scrollIntoView({ block: "start" });
-  }, [ready]);
+    if (window.location.hash === "#vorgaenge") {
+      wanted.current = true;
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    if (wanted.current && listed && heading.current) return imBlickHalten(heading.current);
+  }, [listed]);
 
   if (follows.length === 0) return null;
 
