@@ -157,7 +157,7 @@ def select_sessions(*, council, ratslotse, owner_id: int, today: date | None = N
     ``my_topic_items`` und ``highlights`` wie in der Sitzungsliste."""
     today = today or date.today()
     since = (today - timedelta(days=PAST_DAYS)).isoformat()
-    recent = [s for s in council.recent_sessions(limit=200) if (s.get("session_date") or "") >= since]
+    recent = [s for s in council.recent_sessions(limit=200, today=today) if (s.get("session_date") or "") >= since]
     upcoming = council.upcoming_sessions(limit=UPCOMING_LIMIT, today=today)
     sessions = list(reversed(recent)) + upcoming
     ksinrs = [s["ksinr"] for s in sessions if s.get("ksinr")]
@@ -287,10 +287,10 @@ def _description(s: dict, *, committee: str, url: str, base_url: str, is_past: b
             f"{nr} ({', '.join(n for n in names if n)})" for nr, names in rest
         ))
 
-    n_items = int(s.get("n_items") or 0)
+    n_public = int(s.get("n_public") or 0)
     if s.get("ksinr"):
-        if n_items:
-            parts.append(f"{n_items} öffentliche Punkte insgesamt.")
+        if n_public:
+            parts.append(f"{n_public} öffentliche Punkte insgesamt." if n_public != 1 else "Ein öffentlicher Punkt.")
     else:
         parts.append("Die Tagesordnung veröffentlicht das Ratsinfo einige Tage vor der Sitzung.")
 

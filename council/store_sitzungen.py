@@ -102,14 +102,14 @@ class SitzungenMixin(StoreBasis):
     _UPCOMING_FROM = """
         FROM (
             SELECT cs.ksinr, cs.committee, cs.session_date, cs.session_time, cs.location,
-                   COUNT(ci.id) AS n_items
+                   COUNT(ci.id) AS n_items, COUNT(CASE WHEN ci.is_public THEN 1 END) AS n_public
             FROM council_sessions cs
             LEFT JOIN council_agenda_items ci ON ci.ksinr = cs.ksinr
             WHERE cs.session_date >= ?
             GROUP BY cs.ksinr
             UNION ALL
             SELECT NULL AS ksinr, ss.committee, ss.session_date, ss.session_time, ss.location,
-                   0 AS n_items
+                   0 AS n_items, 0 AS n_public
             FROM council_scheduled_sessions ss
             WHERE ss.session_date >= ?
               AND NOT EXISTS (
@@ -1360,7 +1360,8 @@ class SitzungenMixin(StoreBasis):
             return {}
         ph = ",".join("?" * len(gueltig))
         return {r[0]: r[1] for r in self._conn.execute(
-            f"SELECT ksinr, COUNT(*) FROM council_decisions WHERE ksinr IN ({ph}) GROUP BY ksinr",
+            f"SELECT ksinr, COUNT(*) FROM council_decisions WHERE ksinr IN ({ph}) "
+            "AND kind != 'subvote' GROUP BY ksinr",
             gueltig)}
 
     def count_upcoming_sessions(self) -> int:
@@ -1370,19 +1371,20 @@ class SitzungenMixin(StoreBasis):
             f"SELECT COUNT(*) {self._UPCOMING_FROM}", (today, today)
         ).fetchone()[0]
 
-    def recent_sessions(self, limit: int = 10, offset: int = 0) -> list[dict]:
-        from datetime import date
-        today = date.today().isoformat()
+    def recent_sessions(self, limit: int = 10, offset: int = 0, today: date | None = None) -> list[dict]:
+        """Sessions before ``today`` — pass the same day as to
+        ``upcoming_sessions``, or a session falls between the two."""
+        before = (today or date.today()).isoformat()
         rows = self._conn.execute(
             """SELECT cs.ksinr, cs.committee, cs.session_date, cs.session_time, cs.location,
-                      COUNT(ci.id) AS n_items
+                      COUNT(ci.id) AS n_items, COUNT(CASE WHEN ci.is_public THEN 1 END) AS n_public
                FROM council_sessions cs
                LEFT JOIN council_agenda_items ci ON ci.ksinr = cs.ksinr
                WHERE cs.session_date < ?
                GROUP BY cs.ksinr
                ORDER BY cs.session_date DESC
                LIMIT ? OFFSET ?""",
-            (today, limit, offset),
+            (before, limit, offset),
         ).fetchall()
         return [dict(r) for r in rows]
 

@@ -131,8 +131,8 @@ def _classify_agenda(session: CouncilSession, topics: list[dict],
         data = json.loads(roh)
     except json.JSONDecodeError as exc:
         raise UnusableAnswerError(f"unbrauchbares JSON ({exc.msg})") from exc
-    if not isinstance(data, dict):
-        raise UnusableAnswerError(f"{type(data).__name__} statt Objekt")
+    if not isinstance(data, dict) or not isinstance(data.get("matches") or [], list):
+        raise UnusableAnswerError("kein Objekt mit einer Trefferliste")
 
     auszuege = _vorlagen_auszuege(store, session)
     per_nr = {i.item_number: i for i in session.agenda_items}
@@ -144,14 +144,16 @@ def _classify_agenda(session: CouncilSession, topics: list[dict],
     for m in data.get("matches") or []:
         try:
             idx = int(m["topic_index"]) - 1
-        except (KeyError, TypeError, ValueError):
+        except (KeyError, TypeError, ValueError, OverflowError):
             continue
         # Neues Format: [{"number", "title"}]. Der Rückfall auf ["Ö 6.1", …]
         # ohne Titel-Anker bleibt: Modelle antworten gelegentlich in der
         # älteren Form, und ein Treffer ohne Anker ist besser als keiner.
         roh = m.get("items")
         if roh is None:
-            roh = [{"number": n} for n in m.get("item_numbers") or []]
+            roh = m.get("item_numbers")
+        # A stray number or list among the items must not stop the run for all.
+        roh = [e for e in roh if isinstance(e, (str, dict))] if isinstance(roh, list) else []
         nums = _ohne_strassenbenennungen(
             session, _ohne_sammelpunkte(session, _verifiziere_items(session, roh)))
         if 0 <= idx < len(topics) and nums:

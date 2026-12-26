@@ -4,13 +4,15 @@ import hmac
 import json
 import logging
 import os
+import re
 import secrets
 import sqlite3
 import time
 from dataclasses import dataclass
 from pathlib import Path
 from datetime import date, datetime, timedelta, UTC
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
+from contextlib import contextmanager
 from types import EllipsisType
 from kern.dbfehler import neue_id, tabelle_fehlt
 from kern.maintenance import require_database_available
@@ -1719,6 +1721,23 @@ def vorhandene_werte(conn: sqlite3.Connection, tabelle: str, spalte: str,
         werte)}
 
 
+#: An answer that rests on an attachment cites it as [A4] (``council/qa.py``).
+_CITED_ATTACHMENT = re.compile(r"\[A\d+\]")
+
+
+def _without_source(answer: str | None, sources: str | None) -> bool | None:
+    """Does a stored answer name no source? ``None`` where the question does
+    not arise: Lotti's explanations of a page carry no ``cited`` at all, and a
+    counter-question has not searched yet."""
+    try:
+        stored = json.loads(sources or "{}") or {}
+    except (ValueError, TypeError):
+        return True
+    if stored and ("cited" not in stored or stored.get("unclear")):
+        return None
+    return not stored.get("cited") and not _CITED_ATTACHMENT.search(answer or "")
+
+
 class Store:
     def __init__(self, path: str | Path, *, einmal: bool = False):
         self.path = Path(path)
@@ -2952,6 +2971,17 @@ class Store:
 
     def close(self) -> None:
         self._conn.close()
+
+    @contextmanager
+    def _write_lock(self) -> Iterator[None]:
+        """A transaction that holds the write lock before its first read —
+        ``with self._conn`` alone takes it with the first write, and two
+        requests then decide on the same old row."""
+        if self._conn.in_transaction:
+            self._conn.commit()
+        with self._conn:
+            self._conn.execute("BEGIN IMMEDIATE")
+            yield
 
     # ---- web accounts ----
 
@@ -5773,18 +5803,10 @@ class Store:
         ende = datetime.now(UTC) - timedelta(days=versatz)
         seit = (ende - timedelta(days=tage)).date().isoformat()
         bis = ende.date().isoformat()
-        rows = self._conn.execute(
-            "SELECT sources FROM qa_conversation_turns WHERE created >= ? AND created < ?",
-            (seit, bis + "T99")).fetchall()
-        leer = 0
-        for r in rows:
-            try:
-                zitiert = (json.loads(r["sources"] or "{}") or {}).get("cited")
-            except (ValueError, TypeError):
-                zitiert = None
-            if not zitiert:
-                leer += 1
-        return (leer, len(rows))
+        ohne = [v for r in self._conn.execute(
+            "SELECT answer, sources FROM qa_conversation_turns WHERE created >= ? AND created < ?",
+            (seit, bis + "T99")) if (v := _without_source(r["answer"], r["sources"])) is not None]
+        return (sum(ohne), len(ohne))
 
     def sackgassen_quote(self, tage: int = 90, versatz: int = 0) -> float | None:
         """Anteil der Antworten, die keine einzige Quelle nennen.
@@ -7370,11 +7392,7 @@ class Store:
         for r in self._conn.execute(
                 "SELECT question, answer, sources, created FROM qa_conversation_turns "
                 "WHERE created >= ? ORDER BY created DESC", (seit,)).fetchall():
-            try:
-                zitiert = (json.loads(r["sources"] or "{}") or {}).get("cited")
-            except (ValueError, TypeError):
-                zitiert = None
-            if zitiert:
+            if not _without_source(r["answer"], r["sources"]):
                 continue
             raus.append({"question": r["question"][:300],
                          "answer": (r["answer"] or "")[:400],
@@ -8316,10 +8334,13 @@ class Store:
         try:
             with self._conn:
                 self._conn.executemany(
+                    # Calls wait in memory; an account may be gone by now, and
+                    # its search text must not come back after the deletion.
                     "INSERT INTO mcp_calls (ts, owner_id, source, client, tool, outcome, "
-                    "duration_ms, args, arg_values, query, result_count) VALUES (:ts, :owner_id, "
+                    "duration_ms, args, arg_values, query, result_count) SELECT :ts, :owner_id, "
                     ":source, :client, :tool, :outcome, :duration_ms, :args, :arg_values, :query, "
-                    ":result_count)",
+                    ":result_count WHERE :owner_id IS NULL "
+                    "OR EXISTS (SELECT 1 FROM web_users WHERE id = :owner_id)",
                     [{"arg_values": None, **z} for z in zeilen])
             return True
         except sqlite3.Error:
@@ -8598,7 +8619,7 @@ class Store:
         schon benutzt war."""
         if not code or len(code) > 200:
             return None
-        with self._conn:
+        with self._write_lock():
             row = self._conn.execute(
                 "SELECT * FROM mcp_oauth_codes WHERE code_hash = ?",
                 (self._mcp_hash(code),)).fetchone()
@@ -8633,7 +8654,7 @@ class Store:
         access = self.MCP_ACCESS_PRAEFIX + secrets.token_urlsafe(32)
         refresh = self.MCP_REFRESH_PRAEFIX + secrets.token_urlsafe(32)
         jetzt = datetime.now(UTC)
-        with self._conn:
+        with self._write_lock():
             row = self._conn.execute(
                 "SELECT owner_id, refresh_hash FROM mcp_oauth_grants WHERE id = ?",
                 (grant_id,)).fetchone()
@@ -9177,7 +9198,7 @@ class Store:
         """Eine verschlüsselte Änderung anhängen; liefert ihre Nummer. ``None``,
         wenn die Liste voll ist — dann muss erst ein Stand her."""
         now = datetime.utcnow().isoformat(timespec="seconds")
-        with self._conn:
+        with self._write_lock():
             r = self._conn.execute("SELECT next_seq, snapshot_seq FROM shared_notes WHERE id = ?",
                                    (note_id,)).fetchone()
             if not r or r["next_seq"] - 1 - r["snapshot_seq"] >= self.SHARED_MAX_UPDATES:
@@ -9211,7 +9232,7 @@ class Store:
         """Ein Stand, der alle Änderungen bis ``upto`` enthält, ersetzt sie.
         Nur vorwärts: Ein älterer Stand als der gespeicherte zählt nicht."""
         now = datetime.utcnow().isoformat(timespec="seconds")
-        with self._conn:
+        with self._write_lock():
             r = self._conn.execute("SELECT next_seq, snapshot_seq FROM shared_notes WHERE id = ?",
                                    (note_id,)).fetchone()
             if not r or not (r["snapshot_seq"] < upto < r["next_seq"]):
