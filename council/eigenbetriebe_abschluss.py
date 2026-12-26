@@ -435,7 +435,11 @@ def text_aus_wortrahmen(pdf_bytes: bytes) -> str:
             "pymupdf fehlt — die Wortrahmen brauchen das Paket. "
             "Einmalig installieren: .venv/bin/pip install pymupdf") from e
     seiten: list[str] = []
-    with pymupdf.open(stream=pdf_bytes, filetype="pdf") as doc:
+    try:
+        geoeffnet = pymupdf.open(stream=pdf_bytes, filetype="pdf")
+    except RuntimeError as e:  # FileDataError: empty, truncated or no PDF at all
+        raise AbschlussFehler(f"PDF lässt sich nicht öffnen ({e}).") from e
+    with geoeffnet as doc:
         for page in doc:
             # Querformat-Seiten mit /Rotate 90 (die Bilanzen der Gesellschaften
             # 2020–2023) liefern ihre Wörter im UNGEDREHTEN Koordinatensystem:

@@ -6737,6 +6737,9 @@ class BudgetDraft(TypedDict):
     ``None`` und jede Liste leer — die Form bleibt dieselbe."""
     year: int | None
     previous_year: int | None
+    #: Der Tag (ISO), an dem der Rat den Haushalt beschlossen hat — die Zahlen
+    #: bleiben bis zum veröffentlichten Plan die des Entwurfs.
+    adopted_on: str | None
     source: BudgetDraftSource | None
     rows: list[BudgetDraftRow]
     totals: BudgetDraftTotals | None

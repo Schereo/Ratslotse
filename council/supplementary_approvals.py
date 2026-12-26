@@ -192,6 +192,12 @@ _VERPFLICHTUNG = re.compile(r"Verpflichtungserm(?:ä|ae)chtigung", re.IGNORECASE
 _EINSCHLAG = re.compile(r"(?:über|ueber|außer|ausser)planmäßig", re.IGNORECASE)
 
 
+#: Where the series starts. The council archive was filled back to 2006 in
+#: autumn 2026; the older templates often carry no amount in the title, and the
+#: page and the docs describe a series since 2018.
+SINCE = 2018
+
+
 def ist_nachbewilligung(title: str) -> bool:
     """Trägt dieser Vorlagentitel eine Nachbewilligung nach § 117 NKomVG?"""
     return bool(_EINSCHLAG.search(title or ""))

@@ -6697,7 +6697,8 @@ def _produkte_block(p: dict | None) -> str:
             s += f" — Spielraum der Stadt (Selbstauskunft des Plans): {r['controllability']}"
         zeilen.append(s + _beleg_text(r.get("beleg")))
     return (f"\nAUFGABEN DER STADT MIT KOSTEN UND RECHTSGRUNDLAGE (Produktebene der\n"
-            f"Teilhaushalts-Pläne, Stand {p['year']} — PLAN-Zahlen). Die\n"
+            f"Teilhaushalts-Pläne, {p['year']} — PLAN-Zahlen aus dem\n"
+            "ENTWURF der Verwaltung, nicht der beschlossene Plan). Die\n"
             "„Rechtsgrundlage“ sagt, ob eine Aufgabe pflichtig oder freiwillig ist;\n"
             "sie ist die Selbstauskunft des Haushaltsplans, kein Rechtsgutachten —\n"
             "gib sie als solche wieder und NIE mit [id]:\n" + "\n".join(zeilen) + "\n" + _jahr_hinweis(p))

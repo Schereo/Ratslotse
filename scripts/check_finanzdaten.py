@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """Neue Haushalts-Jahrgänge von allein nachziehen (wöchentlich).
 
-Der Haushalts-Bereich lebt von vierunddreißig Datenschichten (``finanzquellen.
+Der Haushalts-Bereich lebt von sechsunddreißig Datenschichten (``finanzquellen.
 REIHENFOLGE``), die bis 08/2026 alle von Hand eingelesen wurden. Dieser Job
 holt die **zehn**, die als Anlage im Ratsinformationssystem liegen UND einen
-eigenen Leser mitbringen (``einlesen``). Von den vierundzwanzig übrigen kommen elf von
+eigenen Leser mitbringen (``einlesen``). Von den sechsundzwanzig übrigen kommen elf von
 außerhalb und haben eigene Wege — ausdrücklich so, denn „lädt nichts herunter"
-ist die Regel, an der dieser Job hängt. Die restlichen dreizehn liegen zwar im
+ist die Regel, an der dieser Job hängt. Die restlichen fünfzehn liegen zwar im
 Ratsinformationssystem, werden aber von eigenen Skripten eingelesen
 (``ingest_wirtschaftsplaene.py``, ``ingest_haushaltssatzung.py``,
 ``ingest_gebuehren.py``, ``ingest_haushaltsvollzug.py``, ``ingest_holding_quarterly.py``,
 ``ingest_liquiditaet.py``, ``ingest_kredite.py``, ``ingest_eigenbetriebe_abschluss.py``,
-``ingest_finanzhaushalt.py``, ``ingest_gesellschaft_abschluss.py``, ``ingest_uebersichten.py``, ``ingest_vorbericht.py``, ``ingest_budgetberichte.py``). Bis 09/2026 hat
+``ingest_finanzhaushalt.py``, ``ingest_gesellschaft_abschluss.py``, ``ingest_uebersichten.py``, ``ingest_vorbericht.py``, ``ingest_budgetberichte.py``,
+``ingest_nachbewilligungen.py``, ``ingest_spenden.py``). Bis 09/2026 hat
 dieser Job sie nur beobachtet; seit Tims Punkt 5 („Frische automatisieren")
 **ruft er ihre Skripte auf, sobald ein neues Dokument im Bestand liegt** —
 gemessen an der Dokumentmarke (``Finanzquelle.dokumentmarke``), die sich der
@@ -314,10 +315,10 @@ def _skriptlauf(q, store: CouncilStore, p: finanzquellen.Protokoll,
                 trocken: bool, fehlgeschlagen: dict[str, str]) -> int:
     """Das Ingest-Skript einer Datenart aufrufen — wenn ein neues Dokument da ist.
 
-    Verglichen wird die Dokumentmarke (jüngstes lesbares Dokument im Bestand)
-    mit der Marke des letzten Laufs. Gleich heißt: nichts Neues, kein Lauf.
-    Größer heißt: Ein Dokument liegt vor, das das Skript noch nie gesehen hat
-    — der Aufruf folgt, und die Marke wird nur bei Erfolg als „erledigt"
+    Verglichen wird die Dokumentmarke (jüngstes lesbares Dokument im Bestand
+    oder eine Zählung) mit der Marke des letzten Laufs. Gleich heißt: nichts
+    Neues, kein Lauf. Ungleich heißt: Ein Dokument liegt vor, das das Skript
+    noch nie gesehen hat — der Aufruf folgt, und die Marke wird nur bei Erfolg als „erledigt"
     gewertet, damit ein gescheiterter Lauf beim nächsten Mal wiederholt wird
     (und gemeldet, s. ``ausbleibend``). Gibt 1 zurück, wenn ein Skript lief."""
     import subprocess
@@ -328,7 +329,7 @@ def _skriptlauf(q, store: CouncilStore, p: finanzquellen.Protokoll,
         p.sagen(f"{q.label}: kein Dokument im Bestand — Skript ({q.lauf[0]}) nicht gerufen")
         return 0
     letzter = store.ingest_marke(q.key)
-    if letzter and letzter["ok"] and letzter["marke"] >= marke:
+    if letzter and letzter["ok"] and letzter["marke"] == marke:
         p.sagen(f"{q.label}: nichts Neues seit dem letzten Skriptlauf (Marke {marke})")
         return 0
     p.sagen(f"{q.label}: neues Dokument (Marke {marke}, zuletzt "

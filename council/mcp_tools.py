@@ -1073,7 +1073,7 @@ def budget_product(store, args: dict, base: str) -> str:
         return _json({"product": name, "matches": namen[:30],
                       "hint": "Mehrere Produkte passen — mit einem dieser Namen erneut fragen."})
     q = _Quellen(store)
-    aus = {"product": name, "kind": "Plan (Haushaltsplan des jeweiligen Jahres)", "unit": "EUR",
+    aus = {"product": name, "kind": lw.PRODUCT_FIGURES, "unit": "EUR",
            "values": [{"year": int(j), "product": p, "expenses": _betrag(a),
                        "revenues": _betrag(e), "source": q.nr(h)}
                       for j, p, a, e, h in zeilen],

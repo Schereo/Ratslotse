@@ -1061,6 +1061,7 @@ def test_haushalt_datenstand_nennt_alle_schichten(client):
                               "enterprise_accounts", "company_accounts",
                               "holding_quarterly",
                               "schulden", "loans", "liquidity",
+                              "supplementary_approvals", "donations",
                               "lsn_steuerkraft", "lsn_realsteuern",
                               "lsn_gewerbesteuer", "bundesvergleich", "regionalstatistik"}
     # Die Wirtschaftspläne der Eigenbetriebe: die einzige Schicht, deren

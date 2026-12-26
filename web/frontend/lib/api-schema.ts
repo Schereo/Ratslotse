@@ -13475,6 +13475,8 @@ export interface components {
          *     ``None`` und jede Liste leer — die Form bleibt dieselbe.
          */
         BudgetDraft: {
+            /** Adopted On */
+            adopted_on: string | null;
             /** Areas */
             areas: components["schemas"]["BudgetDraftArea"][];
             /** BudgetDraftBridge */
@@ -42829,4 +42831,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 1d9e36f3d73acaa1d2e86ab8740db86fe027d46b3bf1f430be48608532315fe8
+// vertrag-sha256: 91aa9e210c88374100ecdca030387a104706c197c5784247c6d164143678d140

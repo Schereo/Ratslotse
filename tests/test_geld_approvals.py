@@ -46,6 +46,7 @@ def _store(tmp_path) -> CouncilStore:
                 ("24/0100", 2024, "Überplanmäßige Bewilligung in Höhe von 11.200.000 Euro für Sozialleistungen - Beschluss -", "approval", "excess", 11_200_000.0, 1),
                 ("24/0200", 2024, "Außerplanmäßige Bewilligung in Höhe von 500.000 Euro für die Klävemann-Stiftung - Beschluss -", "approval", "unbudgeted", 500_000.0, 1),
                 ("24/0300", 2024, "Verpflichtungsermächtigung 3.000.000 Euro Schulbau - Beschluss", "commitment_authorization", "excess", 3_000_000.0, 0),
+                ("24/0400", 2024, "Überplanmäßige Bewilligung 1.200.000 Euro Siel - Beschluss", "approval", "excess", 1_200_000.0, 0),
                 ("23/0900", 2023, "Überplanmäßige Bewilligung 800.000 Euro Feuerwehr - Beschluss", "approval", "excess", 800_000.0, 1)):
             store._conn.execute(
                 "INSERT INTO council_supplementary_approvals (template_number, year, title, kind, "
@@ -59,10 +60,11 @@ def test_posten_groesste_zuerst_summe_ohne_ve(tmp_path):
     store = _store(tmp_path)
     try:
         d = store.approvals_context(["stadt", "geld"], 2024)
-        assert d["count"] == 3 and d["sum_approvals"] == 11_700_000.0
+        assert d["count"] == 4 and d["sum_approvals"] == 11_700_000.0
         assert d["items"][0]["template_number"] == "24/0100"
         b = approvals.block(d)
-        assert "3 Vorlagen im Jahr 2024, Bewilligungen mit Betrag zusammen 11,7 Mio. €" in b
+        assert "4 Vorlagen im Jahr 2024; vom Rat beschlossene Bewilligungen zusammen 11,7 Mio. €" in b
+        assert "nicht darin: 1 ohne bestätigten Beschluss, zusammen 1,2 Mio. €" in b
         assert "11,2 Mio. € — Überplanmäßige Bewilligung in Höhe von 11.200.000 Euro für Sozialleistungen (Vorlage 24/0100; überplanmäßig Bewilligung, vom Rat beschlossen)" in b
         assert "Verpflichtungsermächtigung, Beschluss nicht bestätigt" in b
     finally:
