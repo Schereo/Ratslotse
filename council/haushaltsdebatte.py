@@ -451,10 +451,25 @@ def _fraktion_von(person: dict) -> str | None:
 # gehört auf der Seite in eine eigene Zeile — sonst sieht es aus, als hätte
 # eine Fraktion neun Anträge gestellt und alle gewonnen.
 _VERWALTUNGSLISTE = re.compile(r"\bVerwaltung\b", re.I)
-# Zeilen, die nicht ein Antrag sind, sondern die Schlussabstimmung darüber.
+# Zeilen, die nicht ein Antrag sind, sondern die Schlussabstimmung darüber —
+# über den ganzen Haushalt oder Plan, meist samt den angenommenen Listen. Eine
+# „Abstimmung über die Änderungsliste …" bleibt dagegen ein Antrag.
 _SAMMELABSTIMMUNG = re.compile(
-    r"^\s*(?:Abstimmung über den |So geänderte[rns]?\b|Der so geänderte)", re.I
+    r"^\s*(?:(?:Gesamt)?abstimmung über (?!(?:d\w+ )?Änderung)"
+    r"|So geänderte[rns]?\b|Der so geänderte"
+    r"|(?:Ergebnishaushalt|Finanzhaushalt|Erfolgsplan|Vermögensplan) einschließlich\b"
+    r"|(?:Haushalts|Wirtschafts)plan de[rs]\b|Haushaltssatzung und\b)", re.I
 )
+# Motions on the procedure, not on the money. Seven identical "Vertagungsantrag
+# der SPD-Fraktion" of December 2013 counted as seven amendment lists.
+_VERFAHREN = re.compile(
+    r"^\s*(?:(?:Vertagungs|Verweisungs|Geschäftsordnungs)antrag\b|Antrag auf Vertagung\b"
+    r"|[^:]*:\s*Vertagung\b)", re.I
+)
+
+
+#: Where a title turns from who filed it to what it is about.
+_GEGENSTAND = re.compile(r":|\bzu (?:den )?lfd\.")
 
 
 @dataclass
@@ -487,7 +502,8 @@ _URHEBER_MUSTER: list[tuple[re.Pattern, str]] = [
     (re.compile(r"FDP\s*/\s*Volt", re.I), "FDP/Volt"),
     (re.compile(r"Linke\.?\s*/\s*Piraten|Linke\.?\s*und\s*Piraten", re.I), "Die Linke/Piraten"),
     (re.compile(r"Für\s+Oldenburg", re.I), "Für Oldenburg"),
-    (re.compile(r"WFO[- ]?LKR", re.I), "WFO-LKR"),
+    (re.compile(r"ALFA\s*[-/]\s*WFO", re.I), "ALFA-WFO"),
+    (re.compile(r"WFO\s*[-/ ]?\s*LKR", re.I), "WFO-LKR"),
     (re.compile(r"Bündnis\s*90\s*/?\s*Die\s+Grünen|Grüne[rn]?\b", re.I), "Grüne"),
     (re.compile(r"\bBSW\b", re.I), "BSW"),
     (re.compile(r"\bDie\s+Linke\b|\bLinke\b", re.I), "Die Linke"),
@@ -526,12 +542,16 @@ def author(title: str) -> list[str]:
 
 def antrag_aus_zeile(row: dict) -> Antrag | None:
     """Macht aus einer ``subvote``-Zeile einen Antrag — oder ``None``, wenn die
-    Zeile die Schlussabstimmung über das Ganze ist."""
+    Zeile die Schlussabstimmung über das Ganze oder ein Verfahrensantrag ist."""
     title = (row.get("title") or "").strip()
-    if not title or _SAMMELABSTIMMUNG.match(title):
+    if not title or _SAMMELABSTIMMUNG.match(title) or _VERFAHREN.match(title):
         return None
-    ist_verw = bool(_VERWALTUNGSLISTE.search(title))
-    entity = [] if ist_verw else author(title)
+    # Who filed it stands before the colon, what it wants behind: "… der Gruppe
+    # DIE LINKE.: Stellen bei Feuerwehr und Verwaltung" is no list of the
+    # administration, "Ermäßigung für Oldenburg-Pass-Inhaber" no group.
+    kopf = _GEGENSTAND.split(title, maxsplit=1)[0]
+    ist_verw = bool(_VERWALTUNGSLISTE.search(kopf))
+    entity = [] if ist_verw else author(kopf)
     return Antrag(
         title=title,
         outcome=row.get("outcome"),
