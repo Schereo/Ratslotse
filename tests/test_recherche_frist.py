@@ -8,6 +8,7 @@ Speichern von Gesprächen nie zugestimmt hatte; „Alle Gespräche löschen" mel
 from __future__ import annotations
 
 import importlib.util
+import json
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -38,6 +39,13 @@ def _job(store: Store, uid: int, frage: str, status: str = "fertig", tage: int =
     return job
 
 
+def _gespraech(store: Store, uid: int, frage: str, job_id: str) -> int:
+    gid = store.qa_gespraech_start(uid, frage)
+    assert gid is not None
+    store.qa_turn_speichern(gid, uid, frage, "Bericht", json.dumps({"deep_job_id": job_id}))
+    return gid
+
+
 def _ids(store: Store) -> set[str]:
     return {r[0] for r in store._conn.execute("SELECT id FROM deep_research_jobs")}
 
@@ -51,10 +59,14 @@ def test_frist_loescht_nur_ohne_einwilligung_und_erst_nach_sieben_tagen(tmp_path
     alt_ohne = _job(store, ohne, "Stadion?", tage=8)
     alt_nie = _job(store, nie_gefragt, "Radwege?", tage=8)
     frisch_ohne = _job(store, ohne, "Kitas?", tage=6)
+    # With consent the report stays as long as its conversation shows it.
     alt_mit = _job(store, mit, "Bäder?", tage=30)
+    _gespraech(store, mit, "Bäder?", alt_mit)
+    gestrandet = _job(store, mit, "Gespräch schon weg?", tage=30)
     laeuft = _job(store, ohne, "Läuft noch?", status="laeuft", tage=8)
 
-    assert store.deep_jobs_frist_abgelaufen() == 2
+    assert store.deep_jobs_frist_abgelaufen() == 3
+    assert gestrandet not in _ids(store)
     assert _ids(store) == {frisch_ohne, alt_mit, laeuft}
     assert alt_ohne not in _ids(store) and alt_nie not in _ids(store)
     # Ein zweiter Lauf findet nichts mehr.
@@ -85,6 +97,28 @@ def test_alle_loeschen_raeumt_recherchen_ohne_das_kontingent_zurueckzugeben(tmp_
     assert store.deep_job_get(fremd, andere)["report"] == "Bericht zu Fremd?"
     # Zweiter Klick: nichts mehr zu tun.
     assert store.deep_jobs_inhalt_loeschen(uid) == 0
+    store.close()
+
+
+def test_ein_gespraech_loeschen_nimmt_seinen_bericht_mit(tmp_path):
+    """Until 12/2026 question and report outlived the deleted conversation for good."""
+    store = Store(tmp_path / "r.sqlite")
+    uid = _konto(store, "nutzerin@example.org", 1)
+    andere = _konto(store, "andere@example.org", 1)
+    gestern, heute = _job(store, uid, "Gestern?", tage=2), _job(store, uid, "Heute?")
+    bleibt, fremd = _job(store, uid, "Bleibt?", tage=2), _job(store, andere, "Fremd?", tage=2)
+    g_gestern, g_heute = _gespraech(store, uid, "Gestern?", gestern), _gespraech(store, uid, "Heute?", heute)
+    _gespraech(store, uid, "Bleibt?", bleibt)
+    g_fremd = _gespraech(store, andere, "Fremd?", fremd)
+    vorher = store.deep_jobs_heute(uid)
+
+    assert store.qa_gespraech_loeschen(g_fremd, uid) is False
+    assert store.qa_gespraech_loeschen(g_gestern, uid) and store.qa_gespraech_loeschen(g_heute, uid)
+    assert _ids(store) == {heute, bleibt, fremd}
+    assert store.deep_job_get(heute, uid)["question"] == ""
+    assert store.deep_job_get(heute, uid)["report"] is None
+    assert store.deep_job_get(fremd, andere)["report"] == "Bericht zu Fremd?"
+    assert store.deep_jobs_heute(uid) == vorher
     store.close()
 
 

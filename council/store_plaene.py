@@ -109,10 +109,16 @@ class PlaeneMixin(StoreBasis):
 
     # ── Lesen ──────────────────────────────────────────────────────────────
     def plan_items(self, plan_key: str | None = None) -> list[dict]:
-        """Die Tagesordnungspunkte eines Plans (oder aller), ältester zuerst."""
-        where, args = ("WHERE plan_key = ?", (plan_key,)) if plan_key else ("", ())
+        """Die Tagesordnungspunkte eines Plans (oder aller), ältester zuerst.
+
+        Without the reports that were taken off the agenda: nobody reported
+        anything there, and every reader counts these rows as reports given.
+        Postponed motions and drafts stay, their pages name the outcome."""
+        where, args = ("AND plan_key = ?", (plan_key,)) if plan_key else ("", ())
         return [dict(r) for r in self._conn.execute(
-            f"SELECT * FROM council_plan_items {where} ORDER BY date, committee, agenda_item_id", args)]
+            "SELECT * FROM council_plan_items "
+            "WHERE NOT (role IN ('report', 'evaluation') AND COALESCE(outcome, '') = 'postponed') "
+            f"{where} ORDER BY date, committee, agenda_item_id", args)]
 
     def plan_mentions(self, plan_key: str) -> list[dict]:
         """Beschlüsse, deren Vorlage den Plan über seine Nummer erwähnt — je Vorlage der jüngste."""

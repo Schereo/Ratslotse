@@ -465,6 +465,49 @@ def _public_number(item_number: str | None) -> str:
     return str(item_number or "").strip().removeprefix("Ö").strip()
 
 
+def _by_number(council_store, ksinr: int) -> tuple[dict[str, dict], dict[str, str | None]]:
+    """The decisions and the public agenda titles of a session, by item number.
+
+    One decision can carry several items ("10.2/10.3")."""
+    decisions = {_public_number(nr): d
+                 for d in council_store.get_decisions(ksinr) if d.get("kind") != "subvote"
+                 for nr in str(d.get("item_number") or "").split("/")}
+    titles = {_public_number(i["item_number"]): i.get("title")
+              for i in council_store.agenda_items(ksinr) if i.get("is_public")}
+    return decisions, titles
+
+
+def _matched_decisions(ratslotse_store, owner_id: int, ksinr: int, decisions: dict[str, dict],
+                       titles: dict[str, str | None]) -> list[tuple[str, dict]]:
+    """``[(topic name, decision)]`` for the agenda items this account was told about."""
+    out = []
+    for m in ratslotse_store.agenda_matches_for_owner(owner_id, [ksinr]).get(ksinr, []):
+        nr = _public_number(m["item_number"])
+        d = decisions.get(nr)
+        if d and d.get("outcome") and course.decision_fits(titles.get(nr), d.get("title")):
+            out.append(((m.get("topic_name") or "Dein Thema").strip(), d))
+    return out
+
+
+def already_reported(council_store, ratslotse_store, owner_id: int, decisions: list[dict]) -> set[int]:
+    """Ids of those ``decisions`` that ``melde_ergebnisse`` already told this account about.
+
+    The marker of a sent result notice holds for a whole session, the notice
+    itself only named the matched and the bookmarked items. So the marker alone
+    must not silence the other decisions of that session."""
+    out: set[int] = set()
+    for ksinr in {d["ksinr"] for d in decisions}:
+        if not ratslotse_store.result_already_sent(ksinr, owner_id):
+            continue
+        out |= {d["id"] for _, d in _matched_decisions(
+            ratslotse_store, owner_id, ksinr, *_by_number(council_store, ksinr))}
+        for bookmark in ratslotse_store.bookmarks_notified(owner_id, ksinr):
+            d = bookmark_logic.resolve_bookmark(bookmark, council_store).get("decision")
+            if d:
+                out.add(d["id"])
+    return out
+
+
 def melde_ergebnisse(council_store, ratslotse_store, ksinrs: list[int]) -> int:
     """Für frisch geparste Sitzungen die Ergebnis-Briefe einreihen.
 
@@ -490,12 +533,7 @@ def melde_ergebnisse(council_store, ratslotse_store, ksinrs: list[int]) -> int:
         sitzung = council_store.get_session(ksinr)
         if not sitzung:
             continue
-        # One decision can carry several items ("10.2/10.3").
-        alle = {_public_number(nr): d
-                for d in council_store.get_decisions(ksinr) if d.get("kind") != "subvote"
-                for nr in str(d.get("item_number") or "").split("/")}
-        punkt_titel = {_public_number(i["item_number"]): i.get("title")
-                       for i in council_store.agenda_items(ksinr) if i.get("is_public")}
+        alle, punkt_titel = _by_number(council_store, ksinr)
 
         # Ein ausdrücklich abonnierter Merkeintrag ist ein zweiter, engerer
         # Weg zum selben Ereignis. Beide Wege hier zusammenführen, damit ein
@@ -529,13 +567,9 @@ def melde_ergebnisse(council_store, ratslotse_store, ksinrs: list[int]) -> int:
             gefunden = 0
             # Themen-Treffer: je Thema eine Gruppe. Derselbe Beschluss kann
             # zu zwei Themen passen — er steht dann beim ersten.
-            for m in ratslotse_store.agenda_matches_for_owner(owner_id, [ksinr]).get(ksinr, []):
-                nr = _public_number(m["item_number"])
-                d = alle.get(nr)
-                if not d or not d.get("outcome") or d["id"] in e["gesehen"] \
-                        or not course.decision_fits(punkt_titel.get(nr), d.get("title")):
+            for name, d in _matched_decisions(ratslotse_store, owner_id, ksinr, alle, punkt_titel):
+                if d["id"] in e["gesehen"]:
                     continue
-                name = (m.get("topic_name") or "Dein Thema").strip()
                 e["gruppen"].setdefault(name, {"name": name, "beschluesse": []})["beschluesse"].append(d)
                 e["gesehen"].add(d["id"])
                 gefunden += 1
