@@ -5140,7 +5140,7 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
         return _person_preview(store, key)
 
     if kind == "ort":
-        place = places.resolve(key)
+        place = store.resolve_place(key)
         if not place:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Ort nicht gefunden.")
         n = store.count_decisions(district=place.id)

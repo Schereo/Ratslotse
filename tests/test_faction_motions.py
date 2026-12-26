@@ -55,7 +55,8 @@ def _item(ksinr, committee, day, top, matter, title):
 def test_one_motion_through_three_sessions_counts_once():
     title = "Altlasten (FDP-Fraktion vom 12.11.2026) - Beschlussantrag"
     motions = collect([
-        _item(3, "Rat", "2026-12-21", "Ö 15.1", 7, title),
+        # Without a template the council's item has a file of its own.
+        _item(3, "Rat", "2026-12-21", "Ö 15.1", 9, title.replace("Altlasten", "„Altlas-ten“")),
         _item(2, "Umweltausschuss", "2026-12-21", "Ö 19.1", 7, title),
         _item(1, "Hauptausschuss", "2026-11-30", "Ö 9.1", 7, title),
         _item(1, "Hauptausschuss", "2026-11-30", "Ö 9.2", 8, "Alt (FDP-Fraktion vom 27.08.2026)"),
