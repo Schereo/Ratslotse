@@ -538,12 +538,11 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
                  json.dumps(page_offsets) if page_offsets else None, model, now, status,
                  ksinr, now if status == "ok" else None),
             )
-            # Teilvoten hängen an den decision-ids — vor dem Ersetzen der
-            # Beschlüsse mitlöschen, sonst bleiben Waisen zurück (dieselbe
-            # Falle wie bei den Themen-Treffern, #340).
-            self._conn.execute(
-                "DELETE FROM council_decision_votes WHERE decision_id IN "
-                "(SELECT id FROM council_decisions WHERE ksinr = ?)", (ksinr,))
+            # Beide hängen an den decision-ids: vorher löschen, sonst Waisen (#340).
+            for table in ("council_decision_votes", "council_goal_links"):
+                self._conn.execute(
+                    f"DELETE FROM {table} WHERE decision_id IN "
+                    "(SELECT id FROM council_decisions WHERE ksinr = ?)", (ksinr,))
             self._conn.execute("DELETE FROM council_decisions WHERE ksinr = ?", (ksinr,))
             self._conn.execute("DELETE FROM council_attendance WHERE ksinr = ?", (ksinr,))
             from council.applicants import main_item_factions
@@ -2898,7 +2897,8 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         """Per goal: counts of relevant decisions by stance."""
         agg: dict[str, dict] = {}
         for goal, stance, c in self._conn.execute(
-            "SELECT goal, stance, COUNT(*) FROM council_goal_links WHERE relevant = 1 GROUP BY goal, stance"
+            "SELECT gl.goal, gl.stance, COUNT(*) FROM council_goal_links gl JOIN council_decisions d "
+            "ON d.id = gl.decision_id WHERE gl.relevant = 1 GROUP BY gl.goal, gl.stance"
         ):
             g = agg.setdefault(goal, {"advances": 0, "hinders": 0, "neutral": 0, "total": 0})
             g[stance] = c

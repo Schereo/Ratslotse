@@ -77,8 +77,11 @@ import re
 
 _NUM = r"(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?"
 _CUR = r"(?:€|EUR|Euro)"
-# "1,2 Mio. €" / "3 Millionen Euro" / "1,5 Mrd"
-_SCALED = re.compile(rf"({_NUM})\s*(Mio\.?|Mrd\.?|Mill?\.?|Millionen|Milliarden)\s*{_CUR}?", re.IGNORECASE)
+# "1,2 Mio. €" / "3 Millionen Euro" / "1,5 Mrd. EUR". The currency is required:
+# „2,5 Mio. Einwohner" and „BBS 3 Milchstraße" are not money, and „Mil" would
+# make millions out of „20 Milliarden".
+_SCALED = re.compile(
+    rf"({_NUM})\s*(Millionen|Milliarden|Mio\.?|Mrd\.?|Mill?\.?)\s*{_CUR}(?![a-zA-Z])", re.IGNORECASE)
 # "250.000 €" / "12.500,00 EUR" — Nicht-Buchstabe als Vorschau (nicht \b, das
 # scheitert nach €).
 _PLAIN = re.compile(rf"({_NUM})\s*{_CUR}(?![a-zA-Z])", re.IGNORECASE)
@@ -165,9 +168,8 @@ _WERTGRENZE = re.compile(r"\bwertgrenzen?\b", re.IGNORECASE)
 #: Betrag.
 #:
 #: Gegenprobe, die dieselbe Regel am **ganzen Text** verwarf: Dort träfe sie
-#: acht Beschlüsse und kostete fünf echte Beträge, darunter einen über
-#: 20 Mio. € („Rettungsschirm für die Kommunen", in dem „Gebühren" beiläufig
-#: vorkommt). Der Titel weiß, worum es geht; der Fließtext nicht.
+#: acht Beschlüsse und kostete echte Beträge, weil „Gebühren" in Begründungen
+#: beiläufig vorkommt. Der Titel weiß, worum es geht; der Fließtext nicht.
 _TARIF_TITEL = re.compile(
     r"\w*(?:gebühr|entgelt|tarif|eintrittspreis|fahrpreis|verpflegung)\w*",
     re.IGNORECASE)

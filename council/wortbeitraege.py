@@ -67,6 +67,10 @@ LEER_VERDAECHTIG_AB = 20_000
 _TOP_KOPF = re.compile(r"(?m)^[ \t]*zu\s+(?:[ÖN]\s*)?(\d{1,2}(?:\.\d{1,2}){0,2})\b[ \t]*(.*)$")
 
 
+#: The longest title in the minutes takes seven lines, then comes the empty one.
+_TITLE_LINES = 8
+
+
 def _hart_teilen(text: str) -> list[str]:
     teile = []
     start = 0
@@ -107,7 +111,24 @@ def _fenster(text: str) -> list[str]:
     return teile
 
 
-def _top_titel(text: str) -> dict[str, str]:
+def _title_below(text: str) -> str:
+    """The title when ``zu 7`` stands alone on its line, as PyMuPDF reads the
+    minutes since 12/2026: the lines below, up to the empty one. Where that
+    never comes, or the lines are a sentence, the title is missing and the
+    debate begins — then nothing rather than a sentence as a title."""
+    title = ""
+    for line in map(str.strip, text.split("\n")[:_TITLE_LINES]):
+        if not line or line.startswith("Vorlage:") or _TOP_KOPF.match(line):
+            break
+        # „Olden-" + „burg", but not „Hude -" + „Oldenburg".
+        hyphenated = title[-1:] == "-" and title[-2:-1].isalpha() and line[0].islower()
+        title = title[:-1] + line if hyphenated else f"{title} {line}".strip()
+    else:
+        return ""
+    return "" if ", dass " in title else title
+
+
+def titles_by_number(text: str) -> dict[str, str]:
     """TOP-Nummer → „Nummer Titel" aus den Kopfzeilen des Protokolls.
 
     Das Modell schreibt ``top`` mal als „7 Spielleitplanung - Beschluss", mal
@@ -117,7 +138,9 @@ def _top_titel(text: str) -> dict[str, str]:
     titel: dict[str, str] = {}
     for m in _TOP_KOPF.finditer(text or ""):
         rest = m.group(2).strip()
-        if rest.endswith("-"):  # Silbentrennung am Zeilenende: „Vorstel-" + „lung …"
+        if not rest and not text[:m.start()].rstrip("\n").rpartition("\n")[2].strip():
+            rest = _title_below(text[m.end() + 1:m.end() + 1 + 800])
+        elif rest.endswith("-"):  # Silbentrennung am Zeilenende: „Vorstel-" + „lung …"
             folgezeile = text[m.end() + 1:].split("\n", 1)[0].strip()
             rest = rest[:-1] + folgezeile
         if rest:
@@ -125,7 +148,7 @@ def _top_titel(text: str) -> dict[str, str]:
     return titel
 
 
-def _top_ergaenzen(top: str | None, titel: dict[str, str]) -> str | None:
+def with_title(top: str | None, titel: dict[str, str]) -> str | None:
     t = re.sub(r"^zu\s+", "", (top or "").strip(), flags=re.I)
     if re.fullmatch(r"(?:[ÖN]\s*)?\d{1,2}(?:\.\d{1,2}){0,2}\.?", t):
         nummer = re.sub(r"^[ÖN]\s*", "", t).rstrip(".")
@@ -207,7 +230,7 @@ def extract_wortbeitraege(raw_text: str, model: str = MODEL) -> list[dict]:
     auf das erwartete Schema geprüft (unbekannte Arten → 'rede')."""
     gesehen: set[tuple] = set()
     contributions: list[dict] = []
-    titel = _top_titel(raw_text or "")
+    titel = titles_by_number(raw_text or "")
     for part in _fenster(raw_text or ""):
         for r in _ein_fenster(part, model):
             if not isinstance(r, dict):
@@ -237,7 +260,7 @@ def extract_wortbeitraege(raw_text: str, model: str = MODEL) -> list[dict]:
                 return value or None
 
             art = art if art in ARTEN else "speech"
-            top = _top_ergaenzen(field("top", 120), titel)
+            top = with_title(field("top", 120), titel)
             answer = field("answer")
             contributions.append({
                 "kind": art,
