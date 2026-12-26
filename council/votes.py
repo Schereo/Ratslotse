@@ -31,7 +31,9 @@ _MARKERS: list[tuple[re.Pattern, str, str]] = [
     (re.compile(r"enthielt(?:en)?\s+sich|enthält\s+sich", re.IGNORECASE), "abstention", "davor"),
 ]
 
-_SENTENCE_BOUND = re.compile(r"[.;]")
+# A dash standing free separates two votes: „- mehrheitlich bei einer
+# Gegenstimme - Die Änderungsanträge der SPD-Fraktion …" (25497).
+_SENTENCE_BOUND = re.compile(r"[.;]|(?<=\s)[-–—](?=\s)")
 
 
 def _factions_in_segment(segment: str) -> list[str]:

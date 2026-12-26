@@ -336,6 +336,7 @@ def test_parties_for_faction_gruppen_multi_mapping():
     """Gruppen-Anträge zählen für jede beteiligte Partei; Non-Parteien nicht."""
     from council.parties import parties_for_faction
     assert parties_for_faction("Gruppe FDP/Volt") == ["FDP", "Volt"]
+    assert parties_for_faction("Gruppe DIE LINKE./Piratenpartei") == ["Die Linke", "Piraten"]
     assert parties_for_faction("FDP/Volt-Gruppe") == ["FDP", "Volt"]
     assert parties_for_faction("SPD-Fraktion") == ["SPD"]
     assert parties_for_faction("Verwaltung") == []

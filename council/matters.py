@@ -54,8 +54,10 @@ _VORLAGE = re.compile(r"\d{2}/\d{4}")
 _ANTRAG = re.compile(r"\(([^()]*?)\s+vom\s+(\d{1,2})\.(\d{1,2})\.(\d{2,4})\)")
 #: Zusätze, unter denen derselbe Punkt in verschiedenen Gremien läuft.
 _ZUSATZ = re.compile(
-    r"\s*[-–]\s*(antrag mit bericht der verwaltung|antrag mit bericht|bericht der verwaltung|"
-    r"sachstandsbericht|bericht|beschluss|antrag|vorlage|sachstand)\s*$", re.IGNORECASE)
+    r"\s*[-–]\s*((?:beschluss|berichts)?antrag"
+    r"(?: mit (?:(?:mündl|schriftl)(?:ichem|\.) )?bericht(?: der verwaltung)?)?|bericht der verwaltung|"
+    r"sachstandsbericht|bericht|beschluss|vorlage|sachstand)\s*$",
+    re.IGNORECASE)
 #: Wörter, die einen Titel nicht unterscheiden. Bleibt nach ihrem Abzug kein
 #: Wort mit mindestens sechs Buchstaben übrig, ist der Titel zu allgemein für
 #: einen Schlüssel („Bericht der Verwaltung“ wäre sonst EINE Akte über Jahre).

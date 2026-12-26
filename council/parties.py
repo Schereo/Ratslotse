@@ -41,8 +41,9 @@ _NON_PARTY = (
 _RULES: list[tuple[tuple[str, ...], str]] = [
     (("grüne", "grünen"), "Grüne"),
     (("bsw",), "BSW"),                       # ex-Die-Linke members (2024)
-    (("linke",), "Die Linke"),               # joint group + solo Linke (→ BSW 2024)
-    (("piraten",), "Piraten"),               # Piraten after the Linke split
+    # Needles are matched as whole words, so the long forms count on their own.
+    (("linke", "linkspartei"), "Die Linke"),  # joint group + solo Linke (→ BSW 2024)
+    (("piraten", "piratenpartei"), "Piraten"),  # Piraten after the Linke split
     (("für oldenburg",), "Für Oldenburg"),   # new group (2024)
     # Group of three single seats since 11/2026. Without the rule its motions
     # counted for nobody — in the first weeks of the new council it had moved
