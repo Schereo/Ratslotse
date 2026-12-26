@@ -942,7 +942,7 @@ iOS-Schrift.
   (`LottiPlacement.showsButton`; ohne Knopf klopft Lotti dort auch nicht an).
   56 px rund, darin der **Kopf der 3D-Lotti**
   (`public/lotti/kopf.png`, aus der Ruhe-Pose geschnitten) auf Hafenblau,
-  `shadow-lifted`, `z-50`. Das Bild ist größer als der Kreis und wird von ihm
+  `shadow-lifted`, `z-[45]`. Das Bild ist größer als der Kreis und wird von ihm
   beschnitten wie ein Porträt; die runde Fläche kommt aus dem CSS und nicht
   aus dem Bild, damit sie im Dunkelmodus den dortigen Primärton nimmt. Er liegt
   über Tab-Leiste und Andock-Composer, deren Höhen als Variablen
@@ -950,8 +950,22 @@ iOS-Schrift.
   Zahl. Offen wird er zum Schließen-Kreuz. **Design 9a③ steht dem nicht
   entgegen:** Es hat den *Navigations*-FAB aus der Tab-Leiste genommen; ein
   Chat-Knopf ist keine Navigation, sondern die Bauform, die man von
-  Hilfe-Seiten kennt (Tim, 21.09.2026). `BackToTop` rückt über ihn, das
-  Küken hält die rechte Ecke frei.
+  Hilfe-Seiten kennt (Tim, 21.09.2026). Das Küken hält die rechte Ecke frei.
+  **Beim Lesen macht Lotti Platz** (Tim, 26.12.2026; nur mit Tab-Leiste, am
+  Rechner steht sie still): Beim Runterscrollen rückt sie als 38-px-Kreis zu
+  drei Vierteln um den rechten Rand, 44 px bleiben zu treffen; beim
+  Hochscrollen und am Seitenanfang ist sie wieder 56 px groß (`duration-weg`,
+  nur `transform`). Sie verschwindet nie. Groß bleibt sie mit offenem Fenster,
+  unter dem Anstupser und mit Tastatur-Fokus. `BackToTop` (40 px, 44 zu
+  treffen) steht am Handy links neben ihr statt darüber und kommt erst beim
+  Hochscrollen oder am Seitenende; am Rechner steht er über ihr und rückt nur
+  am Seitenende daneben. Beide lesen dieselbe Scrollrichtung
+  (`lib/scroll-phase.ts`), der Abstand steht in `--rl-lotti-x`/`-y`.
+  **Jede Seite endet mit Platz für beide** (`lib/page-end.ts`, in der
+  App-Hülle): Zwischen dem letzten Element und der Tab-Leiste bleiben 76 px, am
+  Rechner 88 px bis zum Fensterrand. Eine Seite legt dafür nichts Eigenes an.
+  Eine eigene Leiste am unteren Rand meldet ihre Höhe mit `useDockedBar`
+  (`lib/docked-bar.ts`), dann steht Lotti darüber statt auf ihren Knöpfen.
   **Unter dem Zeiger schaut Lotti auf**: Der Knopf hebt sich 2 px, der
   Schatten öffnet sich (`shadow-knopf-hover`), und der Kopf darin richtet sich
   auf — aus seinen +3 px auf 0, 6° geneigt, 5 % größer; `duration-fluss`,

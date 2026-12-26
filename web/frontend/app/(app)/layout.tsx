@@ -34,6 +34,8 @@ import { framesItself } from "@/lib/self-framed";
 import { pruefeZugangslink, useZugangAusAdresseRaeumen, zugangAus } from "@/lib/zugangslink";
 import { ZugangslinkDialog } from "@/components/zugangslink-dialog";
 import { abmeldenAbholen, abmeldenMerken } from "@/lib/abmelden";
+import { pageEndClass } from "@/lib/page-end";
+import { cn } from "@/lib/utils";
 import { breiteFuer, huellenKlasse } from "@/lib/vollbreit";
 import type { User } from "@/lib/types";
 
@@ -300,8 +302,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <PeekingChick />
       <DesktopSidebar />
       <MobileTopbar />
-      {/* Design 9a: Freiraum = Tab-Bar-Höhe + Luft (der angehobene FAB ist
-          weg, 5,5rem hinterließen nur totes Ende unter jeder Seite).
+      {/* Der Freiraum am Seitenende steht in lib/page-end.ts: Tab-Leiste plus
+          so viel, dass das letzte Bedienelement über Lotti steht (12/2026).
           KEIN overflow-y-auto: Der Root ist min-h-screen, gescrollt wird immer
           am Window — ein overflow-Container, der nie selbst scrollt, macht
           nur jede sticky-Leiste in main wirkungslos (Composer 2①, RG-10-
@@ -313,12 +315,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           dadurch 1228 px breit bei 834 px Fenster — die Karten rechts waren
           abgeschnitten, die Seite ließ sich seitlich wegschieben. */}
       {/* Der Platzhalter unter dem Inhalt rechnet mit derselben Leistenhöhe wie
-          die Leiste selbst (TABLEISTE_HOEHE aus components/nav.tsx) plus etwas
-          Luft — vorher stand hier eine eigene Zahl, und genau solche zweiten
-          Zahlen sind am 16.08. auseinandergelaufen. Als Variable, nicht als
-          Inline-Höhe: `desk:pb-0` muss weiter gewinnen, wo es keine Leiste gibt. */}
+          die Leiste selbst (TABLEISTE_HOEHE aus components/nav.tsx) — vorher
+          stand hier eine eigene Zahl, und genau solche zweiten Zahlen sind am
+          16.08. auseinandergelaufen. Als Variable, nicht als Inline-Höhe: Die
+          `desk:`-Klasse muss weiter gewinnen, wo es keine Leiste gibt. */}
       <main id="main" tabIndex={-1} style={{ "--rl-unten": TABLEISTE_HOEHE } as React.CSSProperties}
-        className="flex min-w-0 flex-1 flex-col outline-none pb-[calc(var(--rl-unten)+0.75rem)] desk:pb-0">
+        className={cn("flex min-w-0 flex-1 flex-col outline-none", pageEndClass(pathname))}>
         {/* Design 11a: Inhalt läuft breiter (~1280 px statt 1024) — die Karten
             atmen wie im Mock; Text-Detailseiten begrenzen sich weiter selbst. */}
         {/* weit (21:9): Der 1280er-Deckel ließ auf Ultrawide-Monitoren den

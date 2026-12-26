@@ -147,6 +147,7 @@ function LottiInner() {
   const sp = useSearchParams();
   const router = useRouter();
   const [offen, setOffen] = useState(false);
+  const [klopftAn, setKlopftAn] = useState(false);
   // Eine Markierung, zu der gerade gefragt wurde („Lotti fragen" an der
   // Auswahl). Gesetzt heißt: Das Fenster stellt die Frage sofort.
   //
@@ -276,10 +277,12 @@ function LottiInner() {
       <Anstupser
         erlaubt={!versteckt && anstupserErlaubt(routeAus(pathname, sp.toString()))}
         onJa={() => setOffen(true)}
+        onSichtbar={setKlopftAn}
       />
       {(!versteckt || offen) && tastatur === 0 && (
         <LottiKnopf
           offen={offen}
+          klopftAn={klopftAn}
           onToggle={() => setOffen((o) => !o)}
         />
       )}

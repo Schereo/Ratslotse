@@ -6,7 +6,8 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { TABLEISTE_HOEHE } from "@/components/nav";
 import { CardListSkeleton, Skeleton } from "@/components/ui";
-import { pfad } from "@/lib/utils";
+import { pageEndClass } from "@/lib/page-end";
+import { cn, pfad } from "@/lib/utils";
 
 function Content() {
   return (
@@ -34,7 +35,8 @@ const SHAPES: Record<string, ComponentType> = {
  *  springt, wenn der Inhalt eintrifft, und die Marke im ersten Moment da ist.
  */
 export function ShellSkeleton() {
-  const Shape = SHAPES[pfad(usePathname())] ?? Content;
+  const pathname = pfad(usePathname());
+  const Shape = SHAPES[pathname] ?? Content;
   return (
     <div className="flex min-h-screen flex-col desk:flex-row" aria-busy="true" aria-live="polite">
       <span className="sr-only">Ratslotse wird geladen …</span>
@@ -64,7 +66,7 @@ export function ShellSkeleton() {
       </header>
 
       <main style={{ "--rl-unten": TABLEISTE_HOEHE } as React.CSSProperties}
-        className="flex min-w-0 flex-1 flex-col pb-[calc(var(--rl-unten)+0.75rem)] desk:pb-0">
+        className={cn("flex min-w-0 flex-1 flex-col", pageEndClass(pathname))}>
         {/* weit (21:9): Der 1280er-Deckel ließ auf Ultrawide-Monitoren den
             halben Schirm brachliegen (Tims Befund 18.08.). Seiten mit
             Lesetext deckeln sich weiterhin selbst — hier wächst nur der
