@@ -4551,7 +4551,10 @@ def deep_research_stop(job_id: str, user: dict = Depends(require_active),
         job.cond.notify_all()
     return {"facets_done": job.facetten_fertig,
             "facets_total": job.facetten_gesamt,
-            "partial_report_possible": bool(job.material and job.material.get("candidates"))}
+            # The material of the finished facets is only put together when the
+            # thread reaches the stop; its „gestoppt“ frame has the last word.
+            "partial_report_possible": job.facetten_fertig > 0
+            or bool(job.material and job.material.get("candidates"))}
 
 
 @router.post("/deep-research/{job_id}/partial-report")
@@ -7241,7 +7244,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # Beträge, eine Personen- oder Fraktionsfrage ihre Belege.
             latest_place = bool(
                 ort and typ not in ("money", "person", "party", "session")
-                and (qa.latest_intent(q_suche) or qa.latest_intent(q)))
+                and (qa.latest_intent(q_suche) or qa.latest_intent(q))
+                and qa.latest_without_subject(ort["name"], q_suche, q))
             # Überblick über einen Ort („Was plant die Stadt für die
             # Innenstadt?“): Die Frage nennt außer dem Ort kein Thema, und der
             # Reranker zog dann die Titel nach vorn, die den Ortsnamen tragen —
@@ -8398,6 +8402,12 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     if vorgang:
                         ctx = ctx + vorgang
                         zeiten["vorgang"] = len(vorgang)
+                        # Citations and sources are read from the candidates;
+                        # without this a cited one led nowhere. At the end:
+                        # these rows carry no score.
+                        known = {c["id"] for c in candidates}
+                        candidates = candidates + [c for c in vorgang if c["id"] not in known]
+                        yield quellen_rahmen()
             if typ == "history":
                 ctx = qa.sort_verlauf(ctx)
             if typ == "session" and sitzung_ids and not einfach:

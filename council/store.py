@@ -2499,10 +2499,10 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
 
     def neueste_stationen_fuer(self, kvonrs: list[int],
                                vorlage_basen: list[str]) -> list[dict]:
-        """Alle Beschlüsse (id, kvonr, template_number, session_date, committee, outcome) der
-        genannten Vorlagen-Familien — Grundlage für den „ältere Station"-Marker:
+        """Alle Beschlüsse (id, kvonr, template_number, title, session_date, committee, outcome)
+        der genannten Vorlagen-Familien — Grundlage für den „ältere Station"-Marker:
         derselbe Text durchläuft mehrere Gremien (gleiches kvonr), Revisionen
-        hängen ein Suffix an die Vorlagen-Nummer (26/0100 → 26/0100-1)."""
+        hängen ein Suffix an die Vorlagen-Nummer (26/0100 → 26/0100/1)."""
         kvonrs = sorted({k for k in kvonrs if k})
         basen = sorted({(b or "").strip() for b in vorlage_basen if b and str(b).strip()})
         if not kvonrs and not basen:
@@ -2513,9 +2513,9 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
             params += kvonrs
         for b in basen[:60]:
             teile.append("d.template_number = ? OR d.template_number LIKE ?")
-            params += [b, b + "-%"]
+            params += [b, b + "/%"]
         rows = self._conn.execute(
-            "SELECT d.id, d.kvonr, d.template_number, cs.session_date, cs.committee, d.outcome "
+            "SELECT d.id, d.kvonr, d.template_number, d.title, cs.session_date, cs.committee, d.outcome "
             "FROM council_decisions d JOIN council_sessions cs ON cs.ksinr = d.ksinr "
             "WHERE " + " OR ".join(teile), params).fetchall()
         return [dict(r) for r in rows]

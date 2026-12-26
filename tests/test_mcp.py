@@ -84,7 +84,8 @@ def _beschluss() -> int:
     cs = CouncilStore(COUNCIL_DB)
     cs.save_session(CouncilSession(4711, "Rat", "2026-06-29", "18:00", "PFL",
                                    agenda_items=[AgendaItem("Ö 5", "Radweg Ammerländer Heerstraße")]))
-    cs._insert_decision(4711, 0, "decision", None, "Ö 5", "Radweg Ammerländer Heerstraße",
+    # The minutes write the number without the „Ö“ of the agenda.
+    cs._insert_decision(4711, 0, "decision", None, "5", "Radweg Ammerländer Heerstraße",
                         "Der Rat beschließt den Ausbau.", "accepted", None, None, None,
                         ["SPD"], "26/0101", None, None)
     cs._conn.commit()
@@ -276,6 +277,14 @@ def test_alle_werkzeuge_antworten_als_json(client):
     assert [x["ksinr"] for x in s["sessions"]] == [4711, 4712]
     assert s["sessions"][0]["status"] == "past"
     assert s["sessions"][0]["url"].endswith("/council/sitzung?ksinr=4711")
+
+    # „Rat“ is part of „Integration“ — the exact name wins, in any case.
+    cs = CouncilStore(COUNCIL_DB)
+    cs.save_session(CouncilSession(4713, "Ausschuss für Integration und Migration", "2026-07-07",
+                                   "17:00", "PFL", agenda_items=[AgendaItem("Ö 1", "Bericht")]))
+    cs.close()
+    neu = _rufe(token, "whats_new", since="2026-07-01", committee="rat")
+    assert {x["committee"] for x in neu["sessions"]} == {"Rat"}
 
     a = _rufe(token, "get_agenda", ksinr=4712)
     # Der Titel kommt GANZ — Lottis Tagesordnung schnitt bei 160 Zeichen
