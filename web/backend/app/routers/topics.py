@@ -129,7 +129,8 @@ def _erstabgleich(store: Store, council: CouncilStore, topic, owner_id: int) -> 
 
     Eine Meldung löst das nicht aus, und zwar aus demselben Grund wie im Cron:
     Der Erst-Abgleich eines Themas hat keinen Vorgänger, gegen den er sich als
-    „neu" abheben könnte (``match_topics_decisions`` prüft dafür ``old_ids``).
+    „neu" abheben könnte (``match_topics_decisions`` prüft dafür die Zeile, die
+    dieser Abgleich hinterlässt: ``topic_match_caps``).
 
     ``abgeglichen=False`` heißt „ließ sich hier gerade nicht rechnen" — dann
     bleibt es beim Wochenlauf, und die Karte sagt „wird noch gezählt" statt
@@ -1043,13 +1044,19 @@ def update_topic(
     council: CouncilStore = Depends(get_council_store),
 ) -> TopicOut:
     owner_id = user["id"]
-    _own_topic(store, owner_id, topic_id)
+    before = _own_topic(store, owner_id, topic_id)
     from council import city_topics
 
     if city_topics.zu_thema(body.name, body.description) is None:
         topic_match_limiter.check(request)
     store.update_topic(topic_id, body.name, body.description)
-    t = store.get_topic_for_owner(owner_id, topic_id)
+    t = _own_topic(store, owner_id, topic_id)
+    if (t.name, t.description) != (before.name, before.description):
+        # The agenda items of coming sessions were matched against the old text,
+        # and the watcher only looks again when an agenda changes. The new text
+        # needs a look at every coming session, matched before or not.
+        store.forget_agenda_matches(owner_id, topic_id,
+                                    [s["ksinr"] for s in council.upcoming_sessions(limit=500)])
     # Wer die Beschreibung ändert, ändert die Trefferliste — deshalb wird auch
     # hier sofort neu abgeglichen. Sonst zeigte das Blatt beim Tippen eine
     # Vorschau, und die Karte behielt bis Sonntag die Zahl zum alten Text.

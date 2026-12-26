@@ -2125,6 +2125,39 @@ def test_geaenderte_beschreibung_rechnet_sofort_neu(client, monkeypatch):
     assert client.get("/api/topics").json()[0]["decision_count"] == len(ids)
 
 
+def test_geaendertes_thema_vergisst_die_tagesordnung_zum_alten_text(client, monkeypatch):
+    """"Steht an" and, weeks later, the result mail hung on the matches of the
+    old text until that agenda happened to change (12/2026). Another topic and
+    past sessions keep theirs."""
+    from council.scraper import AgendaItem, CouncilSession
+    from council.store import CouncilStore
+    from kern.store import Store
+
+    owner_id = _register(client).json()["id"]
+    _abgleich_liefert(monkeypatch, [])
+    alt, anderes = (client.post("/api/topics", json={"name": n, "description": "d"}).json()["id"]
+                    for n in ("Radwege", "Theater"))
+    council = CouncilStore(COUNCIL_DB)
+    for ksinr, tag in ((9101, "2099-01-10"), (9102, "2020-01-10")):
+        council.save_session(CouncilSession(ksinr, "Verkehrsausschuss", tag, "17:00", "Fleiwa", agenda_items=[
+            AgendaItem("Ö 3", "Radweg an der Hunte"), AgendaItem("Ö 4", "Theater")]))
+    council.close()
+    st = Store(RATSLOTSE_DB)
+    for ksinr in (9101, 9102):
+        st.replace_agenda_matches(owner_id, ksinr, "h", {alt: ["Ö 3"], anderes: ["Ö 4"]})
+
+    # The same text again changes nothing.
+    client.put(f"/api/topics/{alt}", json={"name": "Radwege", "description": "d"})
+    assert len(st.agenda_matches_by_topic(owner_id)[alt]) == 2
+    assert client.put(f"/api/topics/{alt}", json={"name": "Schwimmbad", "description": "d"}).status_code == 200
+    assert st.agenda_matches_by_topic(owner_id) == {alt: [(9102, "Ö 3")],
+                                                    anderes: [(9101, "Ö 4"), (9102, "Ö 4")]}
+    # The watcher looks at the coming agenda again, at the past one it does not.
+    assert st.agenda_classified_hash(owner_id, 9101) is None
+    assert st.agenda_classified_hash(owner_id, 9102) == "h"
+    st.close()
+
+
 def test_gescheiterter_abgleich_laesst_den_bestand_stehen(client, monkeypatch):
     """Fällt die Rechnung beim Speichern aus, darf die Karte nicht auf 0
     fallen: Die gespeicherten Treffer sind unberührt und bleiben die Antwort."""
