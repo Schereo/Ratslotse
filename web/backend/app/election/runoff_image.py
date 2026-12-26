@@ -19,7 +19,6 @@ nicht über eine Person, und klatscht, solange gezählt wird.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
 
 from ..antworten import MayorCandidate, MayorNight
 from .image import (
@@ -33,9 +32,11 @@ from .image import (
     TEXT,
     _color,
     _date,
-    _local,
+    _fetch_time,
     _number,
     _Sheet,
+    as_of,
+    is_official,
 )
 from .rounding import pct_text
 from .share import CARD, TRACK, _ellipsis, _fit, _lines, _lotti, _rounded, _wrap
@@ -143,13 +144,8 @@ def _nach_stimmen(night: MayorNight) -> list[MayorCandidate]:
 
 
 def _clock(night: MayorNight) -> str | None:
-    raw = night["fetched_at"]
-    if not raw:
-        return None
-    try:
-        return _local(datetime.fromisoformat(raw)).strftime("%H:%M")
-    except ValueError:
-        return None
+    when = _fetch_time(night["fetched_at"])
+    return when.strftime("%H:%M") if when else None
 
 
 def _entschieden(night: MayorNight) -> MayorCandidate | None:
@@ -169,7 +165,7 @@ def _kicker(night: MayorNight) -> str:
     if night["dataset"] == "probe":
         teile.append("GENERALPROBE")
     elif night["phase"] == "complete":
-        teile.append("VORLÄUFIGER ENDSTAND")
+        teile.append("AMTLICHES ENDERGEBNIS" if is_official(night) else "VORLÄUFIGER ENDSTAND")
     elif (uhr := _clock(night)) is not None:
         teile.append(f"STAND {uhr} UHR")
     return " · ".join(teile)
@@ -179,7 +175,8 @@ def _titel(night: MayorNight) -> str:
     gewaehlt = _entschieden(night)
     if gewaehlt is not None:
         if night["phase"] == "complete":
-            return f"{gewaehlt['name']} erhält die meisten Stimmen"
+            return (f"{gewaehlt['name']} hat die Stichwahl gewonnen" if is_official(night)
+                    else f"{gewaehlt['name']} erhält die meisten Stimmen")
         return f"{gewaehlt['name']} liegt uneinholbar vorn"
     if night["phase"] == "before":
         return "Stichwahl — ab 18 Uhr live"
@@ -201,7 +198,7 @@ def _blasentext(night: MayorNight) -> str:
     gewaehlt = _entschieden(night)
     if gewaehlt is not None:
         if night["phase"] == "complete":
-            return f"{gewaehlt['name']} erhält die meisten Stimmen — danke an alle, die gewählt haben!"
+            return f"{_titel(night)} — danke an alle, die gewählt haben!"
         return f"{gewaehlt['name']} liegt uneinholbar vorn. Noch sind nicht alle Bezirke ausgezählt."
     if night["phase"] == "before":
         return f"Am {_date(night['election']['date']).title()} ab 18 Uhr zählt Oldenburg aus. Live auf ratslotse.de!"
@@ -252,9 +249,10 @@ def render(night: MayorNight, fmt: str = "beitrag") -> bytes:
            L.lotti_x, L.lotti_y, L.lotti_size)
 
     fuss = sheet.font(INTER, L.footer_size, 400)
-    uhr = _clock(night)
-    stand = f" · Stand {uhr} Uhr" if uhr and night["dataset"] != "probe" else ""
-    text = f"ratslotse.de/wahlabend/stichwahl · Quelle: Votemanager der Stadt Oldenburg{stand} · vorläufiges Ergebnis"
+    stand = as_of(night, _fetch_time(night["fetched_at"]))
+    text = f"ratslotse.de/wahlabend/stichwahl · Quelle: Votemanager der Stadt Oldenburg{stand}"
+    if not is_official(night):
+        text += " · vorläufiges Ergebnis"
     _lines(sheet, L.margin, L.footer_y, text, fuss, MUTED, breite, L.footer_size * 1.3, 2)
     return sheet.png(L.width, L.height)
 

@@ -673,7 +673,7 @@ class WatchIn(BaseModel):
 
 @router.get("/api/wahlabend/beobachtet")
 def wahlabend_beobachtet(
-    wahl: str | None = Query(default=None, description="Slug der Wahl; ohne ihn die Wahl im Fokus"),
+    wahl: str | None = Query(default=None, description="Slug der Wahl; ohne ihn die Ratswahl, die /api/wahlabend zeigt"),
     probe: str | None = Query(default=None, description="gesetzt = Generalprobe"),
     counted: int | None = Query(default=None, ge=0, le=500),
     user: dict = Depends(require_active),
@@ -685,8 +685,11 @@ def wahlabend_beobachtet(
     für fünf Namen — die App soll nicht die ganze Rangliste holen müssen.
     """
     _frei()
-    slug = wahl or elections.focus().slug
     night = _night(probe, counted, wahl)
+    # Not the election in focus: that was the mayoral runoff for two weeks in
+    # 2026 while the council ranking still stood on the page, and every star
+    # in it was gone.
+    slug = night["election"]["slug"]
     zeilen = {(z["party"], z["area"], z["position"]): z
               for z in candidates.ranking(night)["rows"]}
     eintraege: list[ElectionWatchEntry] = []
@@ -715,7 +718,7 @@ def wahlabend_beobachten(
 ) -> ElectionWatchEntry:
     """Eine Kandidatur merken — quer über alle Listen, das ist der Punkt."""
     _frei()
-    night = _night(None, None, payload.election if payload.election != elections.focus().slug else None)
+    night = _night(None, None, payload.election if payload.election != elections.active().slug else None)
     zeile = next((z for z in candidates.ranking(night)["rows"]
                   if z["party"] == payload.party and z["area"] == payload.area
                   and z["position"] == payload.position), None)

@@ -62,11 +62,13 @@ from .image import (
     SCALE,
     TEXT,
     AnyFont,
-    _clock,
     _color,
     _date,
     _number,
     _Sheet,
+    _source_time,
+    as_of,
+    is_official,
     semicircle,
 )
 from .rounding import half_up, pct_text
@@ -326,13 +328,31 @@ def _kicker(data: ElectionNight, sel: Selection) -> str:
         vorwahl = data["election"].get("previous_label") or "der Vorwahl"
         parts.append(f"GENERALPROBE MIT ZAHLEN VON {vorwahl.upper()}")
     elif data["phase"] == "complete":
-        parts.append("VORLÄUFIGES ERGEBNIS")
+        parts.append("AMTLICHES ENDERGEBNIS" if is_official(data) else "VORLÄUFIGES ERGEBNIS")
     else:
         p = data["progress"]
         parts.append(f"ZWISCHENSTAND · {p['districts_counted']} VON {p['districts_total']} BEZIRKEN")
     if sel.area is not None:
         parts.append(f"WAHLBEREICH {sel.area['roman']}")
     return " · ".join(x for x in parts if x)
+
+
+def _has_seat(sel: Selection, data: ElectionNight) -> bool:
+    """Congratulate only once everything is counted: in the rehearsal, 28 of
+    the 52 people seated after 40 districts were without a seat in the end."""
+    return data["phase"] == "complete" and sel.candidate is not None and bool(sel.candidate["elected"])
+
+
+def _seats_shown(data: ElectionNight) -> tuple[dict[str, int], str]:
+    """Seats per list and what they are. While counting it is the projection,
+    as on the page; the seats of the counted districts alone are another
+    number, and only stand in where there is no projection."""
+    parties = data["parties"]
+    projected = {q["slug"]: q["projected_seats"] for q in parties if q["projected_seats"] is not None}
+    if data["phase"] == "counting" and len(projected) == len(parties):
+        return projected, "Hochrechnung"
+    label = "Zwischenstand" if data["phase"] == "counting" else "ausgezählter Stand"
+    return {q["slug"]: q["seats"] or 0 for q in parties}, label
 
 
 def _thanks(data: ElectionNight, sel: Selection) -> str:
@@ -342,7 +362,7 @@ def _thanks(data: ElectionNight, sel: Selection) -> str:
         voters = sel.area["totals"]["voters"]
         where = sel.area["name"]
         if sel.candidate is not None:
-            head = "Glückwunsch zum Sitz im Rat! " if sel.candidate["elected"] else "Danke fürs Antreten! "
+            head = "Glückwunsch zum Sitz im Rat! " if _has_seat(sel, data) else "Danke fürs Antreten! "
             if voters:
                 return f"{head}Und danke an die {_number(voters)} Menschen, die in {where} gewählt haben."
             return f"{head}Und danke an alle, die in {where} gewählt haben."
@@ -361,7 +381,7 @@ def _thanks(data: ElectionNight, sel: Selection) -> str:
 
 def _pose(sel: Selection, data: ElectionNight) -> str:
     if sel.candidate is not None:
-        return "jubelt" if sel.candidate["elected"] else "winkt"
+        return "jubelt" if _has_seat(sel, data) else "winkt"
     if sel.area is None and _rank(data, sel.party).startswith("Stärkste"):
         return "jubelt"
     return "klatscht"
@@ -625,7 +645,8 @@ def _header(sheet: _Sheet, L: Layout, data: ElectionNight, sel: Selection) -> No
 
 def _party(sheet: _Sheet, L: Layout, data: ElectionNight, sel: Selection, compare: bool = True) -> None:
     p = sel.party
-    seats = p["seats"] or 0
+    seats_of, stand = _seats_shown(data)
+    seats = seats_of[p["slug"]]
     total = int(data["election"]["seats"])
     x = L.margin
     # Wie die Vorwahl heißt, sagt die Antwort — bis 09/2026 stand „2021" hier
@@ -650,7 +671,7 @@ def _party(sheet: _Sheet, L: Layout, data: ElectionNight, sel: Selection, compar
     parties = sorted(data["parties"], key=lambda q: q["index"])
     seated: list[str | None] = []
     for q in parties:
-        seated += [q["slug"]] * (q["seats"] or 0)
+        seated += [q["slug"]] * seats_of[q["slug"]]
     seated = (seated + [None] * total)[:total]
     for i, seat in enumerate(semicircle(total)):
         mine = seated[i] == p["slug"]
@@ -658,7 +679,6 @@ def _party(sheet: _Sheet, L: Layout, data: ElectionNight, sel: Selection, compar
         sheet.circle(cx + (seat.x - 1) * radius, cy - (1 - seat.y) * radius, seat.r * radius, fill)
     tx, ty = L.arc_text_x, L.arc_text_y
     big = L.rank_size * 1.5
-    stand = "Hochrechnung" if data["phase"] == "counting" else "ausgezählter Stand"
     majority = total // 2 + 1
     if L.arc_text_below:
         # Story: die Zeile unter dem Halbkreis, alles hintereinander.
@@ -691,7 +711,8 @@ def _area(sheet: _Sheet, L: Layout, data: ElectionNight, sel: Selection) -> None
 
     sheet.text(L.margin, L.list_head_y, "Die Bewerber*innen nach Personenstimmen",
                sheet.font(INTER, L.list_head_size, 600), TEXT)
-    sheet.text(L.margin, L.list_head_y + L.list_head_size * 1.55, "Blau: zieht in den Rat ein",
+    blue = "Blau: zieht in den Rat ein" if data["phase"] == "complete" else "Blau: nach jetzigem Stand mit Sitz"
+    sheet.text(L.margin, L.list_head_y + L.list_head_size * 1.55, blue,
                sheet.font(INTER, L.list_head_size - 2, 400), MUTED)
     _bars(sheet, L, ap["candidates"], L.area_bars_y, None)
 
@@ -734,8 +755,7 @@ def _lotti_and_bubble(sheet: _Sheet, L: Layout, data: ElectionNight, sel: Select
 
 def _footer(sheet: _Sheet, L: Layout, data: ElectionNight) -> None:
     font = sheet.font(INTER, L.footer_size, 400)
-    clock = _clock(data["source"])
-    stand = f" · Stand {clock} Uhr" if clock and data["dataset"] != "probe" else ""
+    stand = as_of(data, _source_time(data["source"]))
     first = f"ratslotse.de/wahlabend · Quelle: Open Data des Votemanagers Oldenburg{stand}"
     second = "Sitze von uns nach NKWG gerechnet — maßgeblich ist die amtliche Präsentation"
     width = L.width - 2 * L.margin

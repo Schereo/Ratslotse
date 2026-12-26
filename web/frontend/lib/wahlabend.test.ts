@@ -62,7 +62,8 @@ describe("Status einer Kandidatur", () => {
     expect(kandidatenStatus({ ...k, projected_elected: "direct" }, "counting", true).ton).toBe("projected");
     expect(kandidatenStatus({ ...k, votes_to_seat: 120 }, "counting", true)).toEqual({ ton: "close", text: "120 Stimmen bis zum Sitz" });
     expect(kandidatenStatus(k, "counting", true).ton).toBe("open");
-    expect(kandidatenStatus({ ...k, votes_to_seat: null }, "counting", true).ton).toBe("out");
+    expect(kandidatenStatus({ ...k, votes_to_seat: null }, "counting", true)).toEqual({ ton: "out", text: "derzeit ohne Sitz" });
+    expect(kandidatenStatus({ ...k, votes_to_seat: null }, "complete", true)).toEqual({ ton: "out", text: "nicht gewählt" });
   });
 });
 
