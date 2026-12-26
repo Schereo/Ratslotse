@@ -366,8 +366,12 @@ function QuizSetup({ catalog, starting, onStart, onCancel }: {
         </>
       )}
 
-      {/* Live-Zusammenfassung + Start — mobil als schwebende Leiste. */}
-      <div ref={startLeiste} className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] z-30 rounded-xl border border-border bg-background/95 p-3 shadow-lg backdrop-blur md:sticky md:inset-x-auto md:bottom-4 md:mt-6 md:border-t md:bg-background/90 md:shadow-none">
+      {/* Live-Zusammenfassung + Start — mobil als schwebende Leiste, ab `md`
+          klebend. Dort klebt sie ÜBER der Tab-Leiste (hinter ihr war der Knopf
+          auf dem iPad quer nicht zu treffen) und endet vor Lottis Ecke: Der
+          Deckel ist die Breite, die bei 768 und bei 1024 px (mit Seitenleiste)
+          noch 16 px bis zu ihr frei lässt. */}
+      <div ref={startLeiste} className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] z-30 rounded-xl border border-border bg-background/95 p-3 shadow-lg backdrop-blur md:sticky md:inset-x-auto md:bottom-[calc(var(--rl-unten,0px)+0.75rem)] md:mt-6 md:max-w-[41rem] desk:bottom-4 md:border-t md:bg-background/90 md:shadow-none">
         <div className="flex items-center gap-3">
           <Mascot decorative pose="point" className="hidden h-11 w-11 shrink-0 sm:block" />
           <p className="min-w-0 flex-1 text-sm text-muted-foreground">

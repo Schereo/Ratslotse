@@ -11,8 +11,10 @@ import { cn, pfad } from "@/lib/utils";
  *
  * **Am Handy steht er NEBEN dem Lotti-Knopf, nicht über ihm**, und er weicht
  * wie sie beim Runterscrollen: Wer weiterliest, will nicht nach oben. Er kommt
- * beim Hochscrollen und am Ende der Seite. Übereinander belegten die beiden
- * zwei Zeilen, und am Seitenende lag immer einer auf dem letzten Bedienelement.
+ * beim Hochscrollen und am Ende der Seite, dazwischen nicht: Auf den letzten
+ * Zeilen läge er auf der Blätterleiste (lib/scroll-phase.ts). Übereinander
+ * belegten die beiden zwei Zeilen, und am Seitenende lag immer einer auf dem
+ * letzten Bedienelement.
  *
  * **Am Rechner steht er wie bisher über Lotti** und rückt nur am Seitenende
  * neben sie, in den Freiraum aus lib/page-end.ts. Dauernd daneben lag er dort

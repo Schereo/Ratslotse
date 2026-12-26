@@ -212,16 +212,21 @@ function LottiInner() {
     router.replace(ohneOeffnen(rohPfad, sp.toString(), window.location.hash), { scroll: false });
   }, [an, vollbild, sp, rohPfad, router]);
 
-  // Das Küken tritt beiseite, solange das Fenster offen ist: Zwei Möwen in
-  // derselben Ecke sind eine zu viel.
+  const gesperrt = OHNE_LOTTI.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+
+  // Das Küken und der Pfeil nach oben treten beiseite, solange das Fenster zu
+  // SEHEN ist. `offen` allein sagt das nicht: Auf einer Seite ohne Lotti
+  // bleibt es gemerkt, damit das Gespräch danach weitergeht — der Pfeil fehlte
+  // dort sonst, obwohl nichts im Weg steht.
+  const zuSehen = offen && !gesperrt && !vollbild;
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent("ratslotse:lotti-offen", { detail: { offen } }));
-    // Wer das Fenster geöffnet hat, braucht heute kein Anklopfen mehr — und
-    // in dieser Sitzung gar keins.
+    window.dispatchEvent(new CustomEvent("ratslotse:lotti-offen", { detail: { offen: zuSehen } }));
+  }, [zuSehen]);
+  // Wer das Fenster geöffnet hat, braucht heute kein Anklopfen mehr — und in
+  // dieser Sitzung gar keins.
+  useEffect(() => {
     if (offen) merkeBenutzung();
   }, [offen]);
-
-  const gesperrt = OHNE_LOTTI.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   // Das Fenster wird eingehängt, sobald sein Bündel da ist — im Leerlauf oder
   // beim ersten Öffnen, was früher kommt — und bleibt es dann: Der Verlauf

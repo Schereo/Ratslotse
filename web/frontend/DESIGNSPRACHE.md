@@ -956,7 +956,10 @@ iOS-Schrift.
   drei Vierteln um den rechten Rand, 44 px bleiben zu treffen; beim
   Hochscrollen und am Seitenanfang ist sie wieder 56 px groß (`duration-weg`,
   nur `transform`). Sie verschwindet nie. Groß bleibt sie mit offenem Fenster,
-  unter dem Anstupser und mit Tastatur-Fokus. `BackToTop` (40 px, 44 zu
+  unter dem Anstupser und mit Tastatur-Fokus. **Auf den letzten 120 px einer
+  Seite bleibt sie auch beim Hochscrollen klein** und der Pfeil weg: Dort zieht
+  die letzte Zeile (Blätterleiste, Quellen) unter beiden durch, und wer ein
+  Stück zurückzieht, liest nur den letzten Eintrag nach. `BackToTop` (40 px, 44 zu
   treffen) steht am Handy links neben ihr statt darüber und kommt erst beim
   Hochscrollen oder am Seitenende; am Rechner steht er über ihr und rückt nur
   am Seitenende daneben. Beide lesen dieselbe Scrollrichtung
@@ -965,7 +968,10 @@ iOS-Schrift.
   App-Hülle): Zwischen dem letzten Element und der Tab-Leiste bleiben 76 px, am
   Rechner 88 px bis zum Fensterrand. Eine Seite legt dafür nichts Eigenes an.
   Eine eigene Leiste am unteren Rand meldet ihre Höhe mit `useDockedBar`
-  (`lib/docked-bar.ts`), dann steht Lotti darüber statt auf ihren Knöpfen.
+  (`lib/docked-bar.ts`), dann steht Lotti darüber statt auf ihren Knöpfen. Eine
+  **klebende** Leiste (`sticky`) steht neben Lotti: Sie klebt 12 px über der
+  Tab-Leiste (`--rl-unten`, nie eine eigene Zahl) und ist so breit gedeckelt,
+  dass sie vor Lottis Ecke endet (Quiz-Start: 656 px).
   **Unter dem Zeiger schaut Lotti auf**: Der Knopf hebt sich 2 px, der
   Schatten öffnet sich (`shadow-knopf-hover`), und der Kopf darin richtet sich
   auf — aus seinen +3 px auf 0, 6° geneigt, 5 % größer; `duration-fluss`,

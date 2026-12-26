@@ -6,9 +6,10 @@ import { useSyncExternalStore } from "react";
  *  (Lotti, "back to top") get out of the way with it:
  *
  *  - `top`: at the start of the page, or a page that does not scroll
- *  - `down`: reading on — nothing may lie on the content
+ *  - `down`: reading on, or anywhere on the last rows — nothing may lie on
+ *    the content
  *  - `up`: coming back — whoever scrolls up is looking for something
- *  - `end`: at the last pixel; the page keeps free space there (lib/page-end.ts)
+ *  - `end`: at the end; the page keeps free space there (lib/page-end.ts)
  *
  *  One listener for all of them: with one each, Lotti and the arrow would
  *  measure on their own and could disagree for a frame. */
@@ -16,8 +17,14 @@ export type ScrollPhase = "top" | "down" | "up" | "end";
 
 /** Still the start of the page: a small nudge is no reading. */
 const TOP_PX = 48;
-/** Rounding and the last pixel of a bounce. */
-const END_PX = 4;
+/** The end reaches as far as both buttons still stand in the free space of the
+ *  page: 76 px of it, the arrow takes 49, small Lotti 48. */
+const END_PX = 24;
+/** Above that, the last rows pass right under the buttons — the pager of the
+ *  search, for one. Whoever nudges the page back there is rereading the last
+ *  hit, not leaving: Lotti stays small and the arrow away until those rows are
+ *  below the tab bar. */
+const LAST_ROWS_PX = 120;
 /** A change of direction counts after this much — a resting finger trembles. */
 const TRAVEL_PX = 8;
 
@@ -35,6 +42,7 @@ function measure() {
   let next = phase;
   if (y < TOP_PX) next = "top";
   else if (y >= max - END_PX) next = "end";
+  else if (y > max - LAST_ROWS_PX) next = "down";
   else if (Math.abs(y - lastY) >= TRAVEL_PX) next = y > lastY ? "down" : "up";
   else return;
   lastY = y;
