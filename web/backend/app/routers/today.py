@@ -1,4 +1,5 @@
 """Der Rückblick auf Ergänzungen seit dem letzten sichtbaren Besuch."""
+from collections import Counter
 from datetime import datetime, UTC
 from typing import Literal
 
@@ -7,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from council.store import CouncilStore
 from kern.store import Store
-from ..antworten import TodayUpdates, VisitWindow
+from ..antworten import TodayTopicHit, TodayTopicHits, TodayUpdates, VisitWindow
 from ..deps import get_council_store, get_store, require_active
 
 router = APIRouter(prefix="/api/today", tags=["today"])
@@ -138,3 +139,38 @@ def unmark_seen(
     rows = council.updates_since(window["since"], window["until"], 0, None)["items"]
     store.unmark_updates_seen(user["id"], [row["id"] for row in rows])
     return _first_page(window, user["id"], store, council)
+
+
+@router.get("/topic-hits")
+def topic_hits(
+    offset: int = Query(0, ge=0),
+    limit: int = Query(FIRST_PAGE_LIMIT, ge=1, le=50),
+    user: dict = Depends(require_active),
+    store: Store = Depends(get_store),
+    council: CouncilStore = Depends(get_council_store),
+) -> TodayTopicHits:
+    """New hits for the account's own topics, for the line in the review.
+
+    The same set the menu counts (``GET /topics/unread-count``): everything
+    since the last look at the topics overview. Reading them here changes
+    nothing; opening one marks it read (``POST /topics/decisions/{id}/seen``),
+    as on the topic cards.
+    """
+    names = {t.id: t.name for t in store.get_topics(user["id"])}
+    topics_of: dict[int, list[int]] = {}
+    new = store.new_hits_since_overview(user["id"])
+    for topic_id, decision_id in new:
+        topics_of.setdefault(decision_id, []).append(topic_id)
+    rows = [d for d in council.get_decisions_by_ids(list(topics_of)) if d["id"] in topics_of]
+    rows.sort(key=lambda d: (d["session_date"] or "", d["id"]), reverse=True)
+    return TodayTopicHits(
+        total=len(new),
+        decisions=len(rows),
+        topic_count=len(names),
+        topics=[{"id": t, "name": names[t]} for t, _ in Counter(t for t, _ in new).most_common()],
+        hits=[TodayTopicHit(
+            id=d["id"], title=(d["title"] or "").strip(), committee=d["committee"],
+            session_date=d["session_date"], outcome=d.get("outcome"),
+            topics=[{"id": t, "name": names[t]} for t in sorted(topics_of[d["id"]], key=lambda t: names[t])],
+        ) for d in rows[offset:offset + limit]],
+    )

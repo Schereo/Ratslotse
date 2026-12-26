@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { Sparkles, ArrowRight, Check, Play, Hash } from "lucide-react";
@@ -36,6 +36,10 @@ import { useCountUp } from "@/lib/use-countup";
 import { STAFFEL, staffelStil } from "@/components/staffel";
 import { cn } from "@/lib/utils";
 import { ChanukkaZeile } from "@/components/festtagsschmuck";
+import { AskField } from "@/components/today/ask-field";
+import { BigTopics } from "@/components/today/big-topics";
+import { featureAktiv, useAppConfig } from "@/lib/features";
+import { reportUiEvent } from "@/lib/ui-events";
 
 const FRAGEN_HREF = fragenHref();
 
@@ -87,6 +91,19 @@ export default function DashboardPage() {
 
   const zahl = zahlQuery.data;
 
+  const config = useAppConfig();
+  const neu = featureAktiv(config.data, "heute-neu");
+  // Denominator of the measurement `heute-neu`, once per visit to the page.
+  const reported = useRef(false);
+  useEffect(() => {
+    if (!neu || reported.current) return;
+    reported.current = true;
+    reportUiEvent("today_shown");
+  }, [neu]);
+  // The pair of small cards, side by side from two columns on: same height, so
+  // no gap under the shorter one.
+  const paired = neu ? "@3xl/widgets:self-stretch @3xl/widgets:[&>div]:h-full" : undefined;
+
   // Solange die Woche lädt, hält ein Skelett ihren Platz — sonst erschien die
   // Karte erst mit den Daten und schob alles darunter weg. Ohne Sitzungen
   // (`found: false`) und bei einem Fehler entfällt sie wie bisher.
@@ -96,6 +113,93 @@ export default function DashboardPage() {
     ? <WocheImRat vorschau={vorschau} heuteIso={heuteIso} size="wide" />
     : vorschauQuery.isPending ? <WocheImRatSkelett size="wide" />
     : vorschauQuery.isSuccess ? <NaechsteSitzungKarte size="wide" heute={heute} /> : null;
+
+  // Zahl der Woche (RL-905) — eine Zahl und ein Satz, braucht am wenigsten Breite.
+  const zahlDerWoche = (
+    <HeuteWidget id="zahl-der-woche" title="Zahl der Woche" icon={Hash} className={paired}>
+      {/* In der Woche, in der ein Haushaltsentwurf beraten wird, kann die
+          Zahl aus ihm kommen (Lauf zahl_der_woche, Schalter
+          haushaltsentwurf-befunde). Das Vorzeichen steckt im Satz. */}
+      {zahl?.kind === "budget_draft" && (
+        <div className="inhalt-auf">
+          <p className="font-display text-[40px] font-extrabold leading-none tracking-tight tabular-nums text-signal-ink">
+            {deZahl(zahl.value, Number.isInteger(zahl.value) ? 0 : 1)}
+            {zahl.unit && <span className="ml-1.5 text-[26px]">{zahl.unit}</span>}
+          </p>
+          <p className="mt-2 line-clamp-3 text-hinweis text-muted-foreground">{zahl.sentence}</p>
+          <p className="mt-1 flex-1 text-xs text-muted-foreground">
+            {zahl.budget_year ? `Haushaltsentwurf ${zahl.budget_year}` : "Haushaltsentwurf"}
+          </p>
+          <Link
+            href={punktHref(zahl.ksinr, zahl.item_number)}
+            className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+          >
+            Was der Entwurf zeigt <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      )}
+      {zahl?.kind === "amount" && (
+        <div className="inhalt-auf">
+          <p className="font-display text-[40px] font-extrabold leading-none tracking-tight text-signal-ink">
+            <CountUpEuro amount={zahl.amount_eur} /></p>
+          {/* Wofür das Geld ist, in Alltagssprache (Lauf zahl_der_woche,
+              sonst erster Satz der Kurzfassung) — statt des Vorlagentitels.
+              Tim, 25.11.2026: „beschlossen für: Überplanmäßige Bewilligung
+              … Teilhaushalt 02, Budget 10“ sagt niemandem etwas. */}
+          <p className="mt-2 line-clamp-3 flex-1 text-hinweis text-muted-foreground">
+            {zahl.sentence ?? `beschlossen für: ${zahl.title}`}
+          </p>
+          <Link
+            href={decisionHref(zahl.decision_id)}
+            className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+          >
+            Zum Beschluss <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      )}
+      {zahl?.kind === "count" && (
+        <div className="inhalt-auf">
+          {/* Eine Null in Signal-Orange las sich wie „Achtung" — sie steht
+              jetzt gedämpft, und der Satz erklärt sie. Das Fenster wählt
+              der Server (7/30/90 Tage, das kleinste mit Beschlüssen); bis
+              10/2026 stand hier fest „7 Tage — in der Sitzungspause",
+              auch wenn die Ausschüsse längst wieder tagten. */}
+          <p className={cn("font-display text-[40px] font-extrabold leading-none tracking-tight",
+            zahl.count > 0 ? "text-signal-ink" : "text-muted-foreground")}>
+            <CountUpNumber value={zahl.count} />
+          </p>
+          <p className="mt-2 flex-1 text-hinweis text-muted-foreground">
+            {zahl.count > 0
+              ? zahl.sentence
+              : "Noch keine neuen Beschlüsse — die Protokolle erscheinen meist ein bis drei Wochen nach einer Sitzung."}
+          </p>
+          {/* Design 28a/S5: Die auffälligste Zahl des Screens war in dieser
+              Variante der einzige Inhalt ohne Ziel. `cat=vote` ist hier
+              ausdrücklich gesetzt, weil die Karte nur Beschlüsse zählt,
+              während die Suche standardmäßig Beschlüsse und Berichte zeigt. */}
+          {zahl.count > 0 && (
+            <Link
+              href={`/council?tab=decisions&cat=vote&date_from=${zahl.date_from ?? lastWeekIso(zahl.window_days)}`}
+              className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+            >
+              Diese {zahl.count} ansehen <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
+        </div>
+      )}
+      {/* Formgleich mit der Karte: Zahl und zwei Zeilen Satz. Vorher
+          stand hier ein 40-px-Balken, und die Karte wuchs beim Eintreffen
+          auf das Dreifache. */}
+      {zahlQuery.isPending && <div aria-busy="true">
+        <span role="status" className="sr-only">Die Zahl der Woche wird geladen.</span>
+        <div aria-hidden>
+          <Skeleton className="h-10 w-40 rounded-lg bg-signal/10" />
+          <Skeleton className="mt-4 h-3.5 w-full" />
+          <Skeleton className="mt-2 h-3.5 w-3/4" />
+        </div>
+      </div>}
+    </HeuteWidget>
+  );
 
   return (
     <div>
@@ -115,11 +219,13 @@ export default function DashboardPage() {
             <p className="min-h-5 text-sm text-muted-foreground">{today}{today && <ChanukkaZeile />}</p>
           </div>
         </div>
-        <Button variant="signal" asChild className="w-full shrink-0 sm:w-auto" data-tour="frag-den-rat">
+        {config.isPending ? <div aria-hidden className="h-12 w-full sm:w-[21rem]" />
+        : neu ? <AskField className="w-full sm:w-[21rem] lg:w-[26rem]" />
+        : <Button variant="signal" asChild className="w-full shrink-0 sm:w-auto" data-tour="frag-den-rat">
           <Link href={FRAGEN_HREF}>
             <Sparkles /> Frag den Rat
           </Link>
-        </Button>
+        </Button>}
       </div>
 
       {/* Design 28a/R4: ein Platz für Hinweise statt bis zu vier gestapelter
@@ -157,100 +263,32 @@ export default function DashboardPage() {
           per Hook statt doppelt per CSS, weil jede Karte selbst lädt. */}
       <div className={cn("mt-6", ultra && "grid grid-cols-2 items-start gap-4", STAFFEL)} style={staffelStil(2)}>
       {ultra && woche}
-      <HeuteWidgetGrid>
-        <SeitBesuchWidget />
-        {/* Zahl der Woche (RL-905) — eine Zahl und ein Satz, braucht am
-            wenigsten Breite. */}
-        <HeuteWidget id="zahl-der-woche" title="Zahl der Woche" icon={Hash}>
-          {/* In der Woche, in der ein Haushaltsentwurf beraten wird, kann die
-              Zahl aus ihm kommen (Lauf zahl_der_woche, Schalter
-              haushaltsentwurf-befunde). Das Vorzeichen steckt im Satz. */}
-          {zahl?.kind === "budget_draft" && (
-            <div className="inhalt-auf">
-              <p className="font-display text-[40px] font-extrabold leading-none tracking-tight tabular-nums text-signal-ink">
-                {deZahl(zahl.value, Number.isInteger(zahl.value) ? 0 : 1)}
-                {zahl.unit && <span className="ml-1.5 text-[26px]">{zahl.unit}</span>}
-              </p>
-              <p className="mt-2 line-clamp-3 text-hinweis text-muted-foreground">{zahl.sentence}</p>
-              <p className="mt-1 flex-1 text-xs text-muted-foreground">
-                {zahl.budget_year ? `Haushaltsentwurf ${zahl.budget_year}` : "Haushaltsentwurf"}
-              </p>
-              <Link
-                href={punktHref(zahl.ksinr, zahl.item_number)}
-                className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-              >
-                Was der Entwurf zeigt <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-          )}
-          {zahl?.kind === "amount" && (
-            <div className="inhalt-auf">
-              <p className="font-display text-[40px] font-extrabold leading-none tracking-tight text-signal-ink">
-                <CountUpEuro amount={zahl.amount_eur} /></p>
-              {/* Wofür das Geld ist, in Alltagssprache (Lauf zahl_der_woche,
-                  sonst erster Satz der Kurzfassung) — statt des Vorlagentitels.
-                  Tim, 25.11.2026: „beschlossen für: Überplanmäßige Bewilligung
-                  … Teilhaushalt 02, Budget 10“ sagt niemandem etwas. */}
-              <p className="mt-2 line-clamp-3 flex-1 text-hinweis text-muted-foreground">
-                {zahl.sentence ?? `beschlossen für: ${zahl.title}`}
-              </p>
-              <Link
-                href={decisionHref(zahl.decision_id)}
-                className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-              >
-                Zum Beschluss <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-          )}
-          {zahl?.kind === "count" && (
-            <div className="inhalt-auf">
-              {/* Eine Null in Signal-Orange las sich wie „Achtung" — sie steht
-                  jetzt gedämpft, und der Satz erklärt sie. Das Fenster wählt
-                  der Server (7/30/90 Tage, das kleinste mit Beschlüssen); bis
-                  10/2026 stand hier fest „7 Tage — in der Sitzungspause",
-                  auch wenn die Ausschüsse längst wieder tagten. */}
-              <p className={cn("font-display text-[40px] font-extrabold leading-none tracking-tight",
-                zahl.count > 0 ? "text-signal-ink" : "text-muted-foreground")}>
-                <CountUpNumber value={zahl.count} />
-              </p>
-              <p className="mt-2 flex-1 text-hinweis text-muted-foreground">
-                {zahl.count > 0
-                  ? zahl.sentence
-                  : "Noch keine neuen Beschlüsse — die Protokolle erscheinen meist ein bis drei Wochen nach einer Sitzung."}
-              </p>
-              {/* Design 28a/S5: Die auffälligste Zahl des Screens war in dieser
-                  Variante der einzige Inhalt ohne Ziel. `cat=vote` ist hier
-                  ausdrücklich gesetzt, weil die Karte nur Beschlüsse zählt,
-                  während die Suche standardmäßig Beschlüsse und Berichte zeigt. */}
-              {zahl.count > 0 && (
-                <Link
-                  href={`/council?tab=decisions&cat=vote&date_from=${zahl.date_from ?? lastWeekIso(zahl.window_days)}`}
-                  className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-                >
-                  Diese {zahl.count} ansehen <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              )}
-            </div>
-          )}
-          {/* Formgleich mit der Karte: Zahl und zwei Zeilen Satz. Vorher
-              stand hier ein 40-px-Balken, und die Karte wuchs beim Eintreffen
-              auf das Dreifache. */}
-          {zahlQuery.isPending && <div aria-busy="true">
-            <span role="status" className="sr-only">Die Zahl der Woche wird geladen.</span>
-            <div aria-hidden>
-              <Skeleton className="h-10 w-40 rounded-lg bg-signal/10" />
-              <Skeleton className="mt-4 h-3.5 w-full" />
-              <Skeleton className="mt-2 h-3.5 w-3/4" />
-            </div>
-          </div>}
-        </HeuteWidget>
-        {/* Der Bericht vom Abend, in der Woche nach einer Ratssitzung: erst
-            was war, dann die Woche, die kommt. */}
-        <SitzungsberichtWidget size="wide" />
-        {!ultra && woche}
-        <MeinViertelWidget topics={topicsQuery.data} heuteIso={heuteIso} size="wide" />
-        <RecentDecisions size="wide" />
-        <FundstueckCard size="wide" />
+      {/* Until the flag is known the grid loads out of sight: both arrangements
+          use the same data, so nothing is lost and nothing jumps. */}
+      <HeuteWidgetGrid className={config.isPending ? "invisible" : undefined}>
+        {neu ? <>
+          {/* What is new comes over the whole width, so its lists have two
+              columns and nothing stands empty beside them. The two small cards
+              go together further down. */}
+          <SeitBesuchWidget size="wide" />
+          <SitzungsberichtWidget size="wide" />
+          {!ultra && woche}
+          <BigTopics own={topicsQuery.data} ownFailed={topicsQuery.isError} className="mt-1 @3xl/widgets:col-span-2" />
+          {zahlDerWoche}
+          <FundstueckCard className={paired} />
+          <MeinViertelWidget topics={topicsQuery.data} heuteIso={heuteIso} size="wide" />
+          <RecentDecisions size="wide" />
+        </> : <>
+          <SeitBesuchWidget />
+          {zahlDerWoche}
+          {/* Der Bericht vom Abend, in der Woche nach einer Ratssitzung: erst
+              was war, dann die Woche, die kommt. */}
+          <SitzungsberichtWidget size="wide" />
+          {!ultra && woche}
+          <MeinViertelWidget topics={topicsQuery.data} heuteIso={heuteIso} size="wide" />
+          <RecentDecisions size="wide" />
+          <FundstueckCard size="wide" />
+        </>}
       </HeuteWidgetGrid>
       </div>
 

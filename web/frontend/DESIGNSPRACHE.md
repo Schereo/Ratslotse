@@ -1782,6 +1782,20 @@ es nicht. Nur der allererste Bericht stellt sich vor: ein Kasten über der
 -Rahmen wie das neu errungene Abzeichen), darin die Marke „NEU“ (Bricolage
 15/800, Signal-Fläche), eine Überschrift und ein Satz. Er geht mit der Karte.
 
+**Anordnung mit Schalter `heute-neu`** (12/2026): Im Kopf steht statt des
+Signal-Knopfs ein Eingabefeld (48 px hoch, Funken vorn, Senden in Signal), am
+Telefon über die volle Breite, sonst neben der Begrüßung. Der Rückblick ist
+breit, seine Listen haben dort zwei Spalten; dann Bericht und Woche, „Große
+Themen“ als Bildkacheln ohne Kasten, danach „Zahl der Woche“ und Fundstück als
+gleich hohes Paar. Neben einer Karte, die aufklappt, steht keine kurze: Dort
+entstünde ein Loch. „Neu bei Ratslotse“ ist ab dem zweiten Besuch eine Zeile
+(Vorschaubild 64 × 48, Titel, „Ansehen“, ×), beim ersten immer groß.
+
+Die Treffer zu den eigenen Themen sind die erste Zeile im Rückblick, gebaut wie
+die Arten darunter, aber in Signal-Tint und mit der Zahl in `signal-ink`: Es ist
+dieselbe Zahl wie die orange im Menü. Bis drei Treffer (breit: vier) steht sie
+offen da. Zugeklappt zeigt sie breit die zwei jüngsten.
+
 „Seit deinem letzten Besuch“ ersetzt die frühere Themen-Karte auf Heute.
 Der Rückblick zeigt allgemeine Ergänzungen, unabhängig von Abos: neue und
 geänderte Tagesordnungen sowie erstmals ergänzte Protokolle mit Ergebnissen.

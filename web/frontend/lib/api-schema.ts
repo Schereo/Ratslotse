@@ -8134,6 +8134,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/today/topic-hits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Topic Hits
+         * @description New hits for the account's own topics, for the line in the review.
+         *
+         *     The same set the menu counts (``GET /topics/unread-count``): everything
+         *     since the last look at the topics overview. Reading them here changes
+         *     nothing; opening one marks it read (``POST /topics/decisions/{id}/seen``),
+         *     as on the topic cards.
+         */
+        get: operations["topic_hits_api_today_topic_hits_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/today/updates": {
         parameters: {
             query?: never;
@@ -29561,6 +29586,48 @@ export interface components {
             /** Tops */
             tops: string[];
         };
+        /**
+         * TodayTopicHit
+         * @description A new hit in the review on „Heute": one row per decision, with every
+         *     topic of the account it is new in.
+         */
+        TodayTopicHit: {
+            /** Committee */
+            committee: string;
+            /** Id */
+            id: number;
+            /**
+             * Outcome
+             * @enum {string|null}
+             */
+            outcome: "accepted" | "rejected" | "postponed" | "noted" | "no_decision" | "settled" | null;
+            /** Session Date */
+            session_date: string;
+            /** Title */
+            title: string;
+            /** Topics */
+            topics: components["schemas"]["TodayTopicName"][];
+        };
+        /** TodayTopicHits */
+        TodayTopicHits: {
+            /** Decisions */
+            decisions: number;
+            /** Hits */
+            hits: components["schemas"]["TodayTopicHit"][];
+            /** Topic Count */
+            topic_count: number;
+            /** Topics */
+            topics: components["schemas"]["TodayTopicName"][];
+            /** Total */
+            total: number;
+        };
+        /** TodayTopicName */
+        TodayTopicName: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+        };
         /** TodayUpdate */
         TodayUpdate: {
             /** Arrived */
@@ -41447,6 +41514,38 @@ export interface operations {
             };
         };
     };
+    topic_hits_api_today_topic_hits_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodayTopicHits"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     updates_api_today_updates_get: {
         parameters: {
             query?: {
@@ -42831,4 +42930,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 91aa9e210c88374100ecdca030387a104706c197c5784247c6d164143678d140
+// vertrag-sha256: 8e5fcdaf4f53399702b7f85f96100769d8a3e04aa4a18fd9c6805126875de7b3

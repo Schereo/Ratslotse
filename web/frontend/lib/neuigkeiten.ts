@@ -160,6 +160,34 @@ export function gesehenMerken(version: string, schluessel: string): Set<string> 
   return stand;
 }
 
+const SHOWN_PREFIX = "ratslotse.neuigkeiten.gezeigt.";
+/** As long as a visit lasts without use, like the review on „Heute". */
+const VISIT_MS = 30 * 60 * 1000;
+
+/** Was the card on screen in an EARLIER visit on this device? Then it starts
+ *  as one line (flag `heute-neu`). A visit ends with the tab or after 30
+ *  minutes. Whoever has never seen it, or whose browser keeps nothing, gets it
+ *  large: for them it is the announcement. */
+export function shownBefore(version: string, now = Date.now()): boolean {
+  try {
+    const first = Number(speicher()?.getItem(SHOWN_PREFIX + version));
+    if (!Number.isFinite(first) || first <= 0) return false;
+    return now - first > VISIT_MS || window.sessionStorage.getItem(SHOWN_PREFIX + version) === null;
+  } catch {
+    return false;
+  }
+}
+
+/** The card was really on screen — not merely loaded behind another note. */
+export function markShown(version: string, now = Date.now()): void {
+  try {
+    window.sessionStorage.setItem(SHOWN_PREFIX + version, "1");
+    if (!speicher()?.getItem(SHOWN_PREFIX + version)) speicher()?.setItem(SHOWN_PREFIX + version, String(now));
+  } catch {
+    // Private window: it starts large again next time.
+  }
+}
+
 /** „16/9" → 1,78; „1206/2622" → 0,46. Unlesbares wird 16:9 — die Form der
  *  Browser-Clips, die das Web bekommt. */
 export function seitenVerhaeltnis(aspect: string | null | undefined): number {

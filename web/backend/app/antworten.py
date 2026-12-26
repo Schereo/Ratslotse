@@ -79,6 +79,35 @@ class TodayUpdates(VisitWindow):
     groups: list[TodayUpdateGroup]
 
 
+class TodayTopicName(TypedDict):
+    id: int
+    name: str
+
+
+class TodayTopicHit(TypedDict):
+    """A new hit in the review on „Heute": one row per decision, with every
+    topic of the account it is new in."""
+    id: int
+    title: str
+    committee: str
+    session_date: str
+    outcome: Beschlussergebnis | None
+    topics: list[TodayTopicName]
+
+
+class TodayTopicHits(TypedDict):
+    #: The number at „Meine Themen" in the menu. A decision that is new in two
+    #: topics counts twice there, but is one row here.
+    total: int
+    #: How many rows there are in all.
+    decisions: int
+    #: How many topics the account has; 0 = there is nothing to say about hits.
+    topic_count: int
+    #: The topics with new hits, the one with the most first.
+    topics: list[TodayTopicName]
+    hits: list[TodayTopicHit]
+
+
 class OkWithId(TypedDict):
     ok: bool
     id: int

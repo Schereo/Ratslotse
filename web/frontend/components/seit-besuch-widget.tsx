@@ -10,6 +10,8 @@ import { sitzungHref } from "@/lib/routes";
 import { shortCommittee } from "@/lib/committees";
 import { Button, Skeleton, formatDate } from "@/components/ui";
 import { HeuteWidget, useWidgetDetail, type WidgetSize } from "@/components/heute-widget";
+import { TopicHits, useHitsSeen, useTopicHits } from "@/components/today/topic-hits";
+import { useFeature } from "@/lib/features";
 import { cn } from "@/lib/utils";
 import styles from "./seit-besuch-widget.module.css";
 
@@ -30,8 +32,11 @@ function range(first: string, last: string) {
   return first === last ? formatDate(first) : `${formatDate(first)} – ${formatDate(last)}`;
 }
 
-export function SeitBesuchWidget({ size }: { size?: WidgetSize }) {
+export function SeitBesuchWidget({ size, className }: { size?: WidgetSize; className?: string }) {
   const { user } = useAuth();
+  const withHits = useFeature("heute-neu") && !!user;
+  const topics = useTopicHits(withHits);
+  const hitsSeen = useHitsSeen();
   const queryClient = useQueryClient();
   const queryKey = ["today-updates", user?.id];
   const query = useQuery({
@@ -63,11 +68,12 @@ export function SeitBesuchWidget({ size }: { size?: WidgetSize }) {
     mutationFn: () => vertrag.del(`/today/updates/seen?since=${encodeURIComponent(data!.since)}&until=${encodeURIComponent(data!.until)}`),
     onSuccess: apply,
   });
-  const busy = markSeen.isPending || restore.isPending;
+  const busy = markSeen.isPending || restore.isPending || hitsSeen.isPending;
+  const loading = query.isPending || topics.pending;
   // "Alles gesehen" lives in the footer, not the header: next to the long
   // title it wrapped into a second header line on phones (Tim, 03.12.2026).
-  const footer = data && (data.total > 0 || data.hidden > 0) && <div className="flex flex-wrap items-center justify-between gap-x-4">
-    {data.total > 0 && <button type="button" onClick={() => markSeen.mutate({})} disabled={busy}
+  const footer = data && !loading && (data.total > 0 || data.hidden > 0) && <div className="flex flex-wrap items-center justify-between gap-x-4">
+    {data.total > 0 && <button type="button" onClick={() => { markSeen.mutate({}); if (topics.news) hitsSeen.mutate(); }} disabled={busy}
       className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-primary transition-colors hover:bg-primary/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60">
       <CircleCheck className="h-[18px] w-[18px]" aria-hidden />Alles gesehen
     </button>}
@@ -82,23 +88,30 @@ export function SeitBesuchWidget({ size }: { size?: WidgetSize }) {
     // im Hinweis-Slot direkt darüber, und zwei gleiche Überschriften auf
     // einer Seite meinen zwei verschiedene Dinge (Review 07.10.2026).
     <HeuteWidget id="seit-besuch" title={data?.first_visit ? "Dein erster Rückblick" : "Seit deinem letzten Besuch"}
-      icon={History} size={size} footer={footer || undefined}>
-      {query.isPending && <RueckblickSkelett />}
+      icon={History} size={size} footer={footer || undefined} className={className}>
+      {loading && <RueckblickSkelett />}
       {query.isError && <div role="alert">
         <p className="text-hinweis text-muted-foreground">Der Rückblick konnte nicht {data ? "aktualisiert" : "geladen"} werden.</p>
         <Button variant="ghost" onClick={() => query.refetch()} disabled={query.isFetching} className="min-h-11 h-auto whitespace-normal">Erneut versuchen</Button>
       </div>}
-      {data && <div className="inhalt-auf">
+      {data && !loading && <div className="inhalt-auf">
         <p className="text-hinweis text-muted-foreground">
           {data.first_visit ? "Zum Einstieg: die letzten sieben Tage." : `Seit ${formatDate(data.since)} – auch außerhalb deiner Themen.`}
         </p>
+        {topics.failed && <div role="alert" className="mt-3">
+          <p className="text-hinweis text-muted-foreground">Die Treffer zu deinen Themen konnten nicht geladen werden.</p>
+          <Button variant="ghost" onClick={() => topics.query.refetch()} disabled={topics.query.isFetching} className="-ml-4 min-h-11 h-auto whitespace-normal">Erneut versuchen</Button>
+        </div>}
+        {topics.news && <div className="@container/rueckblick mt-3"><TopicHits news={topics.news} query={topics.query} /></div>}
         <SeenContext.Provider value={{ markSeen: selection => markSeen.mutate(selection), busy }}>
-          {data.total > 0 ? <div className="@container/rueckblick mt-3 space-y-2">
+          {data.total > 0 ? <div className={cn("@container/rueckblick space-y-2", topics.news ? "mt-2" : "mt-3")}>
             {order.map(kind => {
               const groups = data.groups.filter(group => group.kind === kind);
               return groups.length > 0 && <UpdateSection key={`${data.until}-${kind}`} kind={kind} groups={groups} window={data} userId={user!.id} />;
             })}
-          </div> : data.hidden > 0 ? <p className="mt-3 text-quelle font-medium">Alles gesehen.</p> : <div className="mt-3">
+          </div> : topics.news || topics.failed ? <p className="mt-3 text-hinweis text-muted-foreground">Sonst keine neuen Unterlagen.</p>
+          : data.hidden > 0 ? <p className="mt-3 text-quelle font-medium">Alles gesehen.</p>
+          : topics.quiet ? <p className="mt-3 text-quelle font-medium">Nichts Neues, auch nicht zu deinen Themen.</p> : <div className="mt-3">
             <p className="text-quelle font-medium">Keine neuen relevanten Ratsunterlagen in diesem Zeitraum.</p>
             <p className="mt-1 text-hinweis text-muted-foreground">Hier erscheinen Tagesordnungen für Sitzungen ab heute und ergänzte Protokolle mit ihren Ergebnissen.</p>
           </div>}
