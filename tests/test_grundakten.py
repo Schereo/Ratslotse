@@ -92,6 +92,8 @@ def test_jeder_beschluss_genau_eine_akte_und_neuaufbau_ist_stabil(store):
      "trinkwasserspender|spd fraktion|2026-03-17"),
     ("Antrag der Fraktion BSW: Einführung eines Schulfachs Gesundheit",
      "einführung eines schulfachs gesundheit|antrag der fraktion bsw"),
+    ("Trinkwasserspender (SPD-Fraktion vom 17.03.2026) - Beschlussantrag mit mündlichem Bericht der Verwaltung",
+     "trinkwasserspender|spd fraktion|2026-03-17"),
     ("Bericht der Verwaltung", ""),
     ("Sachstandsbericht Stadionplanung", "sachstandsbericht stadionplanung"),
     # Alte Tagesordnungen tragen das Ergebnis am Titel — es gehört nicht zum Kern.

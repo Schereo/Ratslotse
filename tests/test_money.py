@@ -27,6 +27,11 @@ def test_plain_decimal():
 def test_scaled_millions():
     assert largest_amount("Investition von 1,2 Mio. €") == 1_200_000
     assert largest_amount("rund 3 Millionen Euro") == 3_000_000
+    assert largest_amount("1,2 Milliarden Euro") == 1_200_000_000
+    # Three stored decisions: a street, inhabitants, and a sum above the cap.
+    assert largest_amount("BBS 3 Milchstraße/Willersstraße") is None
+    assert largest_amount("für die 2.5 Mio. Einwohner*innen des Nordwestens") is None
+    assert largest_amount("bei mindestens 20 Milliarden Euro in diesem Jahr") is None
 
 
 def test_scaled_billions():
