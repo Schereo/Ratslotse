@@ -151,4 +151,4 @@ def choices(store: CouncilStore, user: dict, today: date) -> SessionFolders:
         return sorted((choice(s) for s in sessions if s["n_items"]), key=lambda c: not c["own"])
 
     upcoming = own_first([s for s in store.upcoming_sessions(limit=60, today=today) if s["ksinr"]])
-    return {"upcoming": upcoming, "recent": [] if upcoming else own_first(store.recent_sessions(limit=RECENT_POOL))[:RECENT]}
+    return {"upcoming": upcoming, "recent": [] if upcoming else own_first(store.recent_sessions(limit=RECENT_POOL, today=today))[:RECENT]}

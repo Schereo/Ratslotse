@@ -1,6 +1,7 @@
 """Persönliche Merkliste für Sitzungen, Tagesordnungspunkte und Beschlüsse."""
 from __future__ import annotations
 
+import re
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -38,7 +39,14 @@ def _subtitle(session: dict | None, item_number: str | None = None) -> str:
 
 
 def _existing_agenda_bookmark(rows: list[dict], ksinr: int, item: dict) -> dict | None:
-    """Denselben TOP trotz geänderter Nummer wiedererkennen."""
+    """Denselben TOP trotz geänderter Nummer wiedererkennen.
+
+    Two items with different templates are never the same, whatever their title
+    ("Annahme von Zuwendungen durch den Rat" stands on an agenda twice); without
+    a template, title and number decide. "DZT 1" is not "Ö 1"."""
+    def prefix(nr: str | None) -> str:
+        return re.sub(r"[\d.\s]", "", str(nr or "")).upper()
+
     for row in rows:
         if row.get("kind") not in ("agenda_item", "decision") or row.get("ksinr") != ksinr:
             continue
@@ -46,9 +54,13 @@ def _existing_agenda_bookmark(rows: list[dict], ksinr: int, item: dict) -> dict 
             return row
         if item.get("template_number") and row.get("template_number") == item["template_number"]:
             return row
+        if item.get("template_number") and row.get("template_number") \
+                and not bookmark_logic.same_template(item["template_number"], row["template_number"]):
+            continue
         if bookmark_logic.normalized_title(row.get("title")) == bookmark_logic.normalized_title(item.get("title")):
             return row
-        if bookmark_logic.top_number(row.get("item_number")) == bookmark_logic.top_number(item.get("item_number")):
+        if bookmark_logic.top_number(row.get("item_number")) == bookmark_logic.top_number(item.get("item_number")) \
+                and prefix(row.get("item_number")) == prefix(item.get("item_number")):
             return row
     return None
 

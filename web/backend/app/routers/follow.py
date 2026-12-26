@@ -229,10 +229,13 @@ def _promise_mail(store: Store, user_id: int, is_fresh: bool) -> None:
     An account that had mails switched off gets them back for this, without
     the weekly overview coming along uninvited. Push stays push."""
     prefs = store.get_notify_prefs(user_id)
+    # Not tied to the channel: an unconfirmed sign-up from the app starts with
+    # mails on and is taken over here like any other.
+    quiet: tuple[str, ...] = NOT_ASKED_FOR if is_fresh else ()
     if store.get_delivery_channel(user_id) == notify.KANAL_AUS:
         store.set_delivery_channel(user_id, "email")
-        quiet = NOT_ASKED_FOR if is_fresh else (notify.N6_WOCHE,)
-        prefs = {**dict.fromkeys(quiet, False), **prefs}
+        quiet = quiet or (notify.N6_WOCHE,)
+    prefs = {**dict.fromkeys(quiet, False), **prefs}
     store.set_notify_prefs(user_id, {**prefs, **dict.fromkeys(PROMISED, True)})
     store.mark_delivery_decided(user_id)
 
