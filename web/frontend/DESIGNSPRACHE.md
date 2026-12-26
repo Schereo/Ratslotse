@@ -1183,6 +1183,29 @@ iOS-Schrift.
   Darunter mono 9 px „SCHRITT N VON 12 · ETAPPE". Der Pfad ist ein Link zum
   Wegweiser (`/haushalt#wegweiser`), verschwindet unter 640 px ersatzlos und
   rendert auf Steckbriefen nichts.
+  **Mit `haushalt-kompakt` ist er ein Bedienelement** (`step-nav.tsx`):
+  „Schritt 3 von 12“ öffnet alle Schritte, die blaue Fläche rechts führt zum
+  nächsten; am letzten Schritt fehlt sie. Am Handy eine eigene Zeile ÜBER der
+  Überschrift, die Liste klappt im Fluss auf und schiebt die Seite; ab 640 px
+  neben der Überschrift, die Liste liegt nicht-modal darunter (zwei Spalten,
+  schließt mit Escape, Klick daneben oder Verlassen per Tab). Die Punkte
+  bleiben ab 1024 px und sind dort nur noch Anzeige.
+- **Kapitel-Kacheln (Haushalt, `overview-ways.tsx`)**: sechs Ziele direkt
+  unter der Tafel. Am Handy 3 × 2, das Zeichen über dem Wort, ohne Unterzeile;
+  ab 896 px eine Reihe aus sechs mit Unterzeile. Es sind Fragen, keine
+  Schritte: Die vollständige Reihenfolge steht hinter „Alle 12 Schritte“
+  darunter. Höchstens sechs — eine siebte Kachel macht aus dem Einstieg ein
+  Menü.
+- **Suche vor Erklärung (`task-search.tsx`)**: Eine Seite, auf der man etwas
+  Bestimmtes sucht, beginnt mit dem Suchfeld in der Tafel-Fläche, dann Filter,
+  Zahl der Treffer, Liste. Was erklärt, steht am Handy darunter, ab 1024 px
+  Inhaltsbreite als ruhiger Text ohne Karte daneben (320 px) — neben einer
+  kurzen Trefferliste bliebe sonst ein leerer Rahmen. Die Liste zeigt zehn
+  Zeilen, der Rest klappt auf und steht schon im HTML. Passt ein Treffer nicht
+  sichtbar zum Wort, trägt seine Zeile die Fundstelle mit dem Wort in halbfett;
+  heißt die Sache im Plan anders, steht das als ein Satz über der Liste. Die
+  Balken vergleichen, was in der Liste steht; bei einem einzigen Treffer gibt
+  es keinen.
 - **Seitenbühne (Haushalt, H5-02/H5-09)**: der Kopf-Blickfang jeder
   Schritt-Seite (`components/haushalt/seitenbuehne.tsx`, Fläche
   `.hh-seitenbuehne` in `app/globals.css`) — die dritte benannte Fläche neben

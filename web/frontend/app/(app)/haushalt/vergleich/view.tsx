@@ -158,7 +158,7 @@ export default function VergleichSeite() {
     <Quellenkontext keys={[...QUELLEN]}>
       <div className="flex flex-col gap-4">
         <div className="flex items-start justify-between gap-5">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <SchrittKicker href="/haushalt/vergleich" />
             <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-[27px]">
               Oldenburg im Städtevergleich
