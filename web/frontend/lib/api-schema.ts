@@ -3740,6 +3740,14 @@ export interface paths {
          *     Abdeckungs-Badge der Trefferliste (H4-04): Ein Produkt, das erst ab 2021
          *     vorliegt, soll das sagen, statt wie eine durchgehende Reihe auszusehen.
          *
+         *     ``everyday=true`` searches ``q`` with everyday words
+         *     (``council/budget_words.py``): „Standesamt“ finds „Personenstandswesen“,
+         *     „Theater“ the grant for the state theatre. Each product then says in
+         *     ``evidence`` where the word was found, and ``search`` names the plan's own
+         *     words, the municipal company responsible („Schwimmbad“) and grants whose
+         *     task is not in the list. ``earlier_description`` is the text of an older
+         *     plan where the shown one has none.
+         *
          *     Ohne ``year`` gilt das jüngste Jahr mit Produktebene (``all_years[-1]``,
          *     dieselbe Liste wie ``product_years`` der Übersicht; 404, wenn es keines
          *     gibt). Seiten, die nur den jüngsten Stand zeigen, müssen so nicht erst die
@@ -14418,6 +14426,36 @@ export interface components {
                 [key: string]: components["schemas"]["Herkunft"];
             };
         };
+        /** BudgetProductCompany */
+        BudgetProductCompany: {
+            /** Amount */
+            amount: number | null;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+        };
+        /** BudgetProductGrant */
+        BudgetProductGrant: {
+            /** Amount */
+            amount: number;
+            /** Area */
+            area: string | null;
+            /** Description */
+            description: string;
+        };
+        /**
+         * BudgetProductSearch
+         * @description What an everyday word meant (``council/budget_words.py``).
+         */
+        BudgetProductSearch: {
+            /** Companies */
+            companies: components["schemas"]["BudgetProductCompany"][];
+            /** Grants */
+            grants: components["schemas"]["BudgetProductGrant"][];
+            /** Plan Words */
+            plan_words: string[];
+        };
         /** BudgetProducts */
         BudgetProducts: {
             /** All Years */
@@ -14434,6 +14472,18 @@ export interface components {
             product: unknown;
             /** Products */
             products: unknown;
+            /**
+             * BudgetProductSearch
+             * @description What an everyday word meant (``council/budget_words.py``).
+             */
+            search: {
+                /** Companies */
+                companies: components["schemas"]["BudgetProductCompany"][];
+                /** Grants */
+                grants: components["schemas"]["BudgetProductGrant"][];
+                /** Plan Words */
+                plan_words: string[];
+            } | null;
             /** Year */
             year: unknown;
         };
@@ -35090,6 +35140,7 @@ export interface operations {
                 office?: string | null;
                 controllability?: string | null;
                 number?: string | null;
+                everyday?: boolean;
             };
             header?: never;
             path?: never;
@@ -42993,4 +43044,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 666def1dde250186eed96ac44b9bd5a6193dfec888806fc80ae37d9da1906ab3
+// vertrag-sha256: 8e375841ac4e30ab030e901ab7dca89c7361684a59336c17bc4f9fb1933d28bc

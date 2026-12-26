@@ -35,7 +35,7 @@ from council.impact import reader_reason
 from council import gesellschaft_abschluss, holding_quarterly
 from council import shareholding_handbook
 from council.parties import faction_label, order_key
-from council import budget_draft
+from council import budget_draft, budget_words
 from council import expense_series as ausgabenreihe_mod
 from council import indicators as kennzahlen_mod
 from council import supplementary_approvals as nachbewilligungen_mod
@@ -72,7 +72,8 @@ from ..antworten import (CommitteeProfile, PersonContacts, PersonStatementAnswer
                          BudgetNote, BudgetNotes, BudgetPrefaceFigures, PrefaceFigure, PrefacePlan, BudgetMeasure, BudgetMeasureReport, BudgetMeasures,
                          BudgetFixedAssets, BudgetGroup,
                          BudgetHoldings, BudgetInvestmentProgram, BudgetInvestments,
-                         BudgetDraft, BudgetOverview, BudgetPath, BudgetProducts, BudgetStaffPlan, Committees,
+                         BudgetDraft, BudgetOverview, BudgetPath,
+                         BudgetProducts, BudgetProductSearch, BudgetStaffPlan, Committees,
                          ConversationDetail, ConversationList, ConversationSetting,
                          ConversationsDeleted, CouncilMembers, CouncilRecess, CouncilWeekPreview,
                          DecisionDetail, DecisionList, DiscoveryOfTheDay, Districts, Entities,
@@ -680,6 +681,7 @@ def haushalt_produkte(
     office: str | None = None,
     controllability: str | None = None,
     number: str | None = None,
+    everyday: bool = False,
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetProducts:
     """Produktebene eines Haushaltsjahres — was einzelne Aufgaben kosten,
@@ -707,6 +709,14 @@ def haushalt_produkte(
     Abdeckungs-Badge der Trefferliste (H4-04): Ein Produkt, das erst ab 2021
     vorliegt, soll das sagen, statt wie eine durchgehende Reihe auszusehen.
 
+    ``everyday=true`` searches ``q`` with everyday words
+    (``council/budget_words.py``): „Standesamt“ finds „Personenstandswesen“,
+    „Theater“ the grant for the state theatre. Each product then says in
+    ``evidence`` where the word was found, and ``search`` names the plan's own
+    words, the municipal company responsible („Schwimmbad“) and grants whose
+    task is not in the list. ``earlier_description`` is the text of an older
+    plan where the shown one has none.
+
     Ohne ``year`` gilt das jüngste Jahr mit Produktebene (``all_years[-1]``,
     dieselbe Liste wie ``product_years`` der Übersicht; 404, wenn es keines
     gibt). Seiten, die nur den jüngsten Stand zeigen, müssen so nicht erst die
@@ -716,14 +726,28 @@ def haushalt_produkte(
         if not years:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Keine Produktebene im Bestand.")
         year = years[-1]
-    produkte = store.get_produkte(year, sub_budget, suche=q, office=office,
+    by_word = bool(everyday and q and q.strip())
+    produkte = store.get_produkte(year, sub_budget, suche=None if by_word else q, office=office,
                                   controllability=controllability)
-    abdeckung = store.produkt_abdeckung()
-    for p in produkte:
-        p["years"] = abdeckung.get(p["product_no"], [])
     einzeln = store.product(year, number) if number else None
-    if einzeln:
-        einzeln["years"] = abdeckung.get(einzeln["product_no"], [])
+    abdeckung, earlier = store.produkt_abdeckung(), store.earlier_product_descriptions(year)
+    for p in [*produkte, *([einzeln] if einzeln else [])]:
+        p["years"] = abdeckung.get(p["product_no"], [])
+        p["earlier_description"] = None if p["short_description"] else earlier.get(p["product_no"])
+    search: BudgetProductSearch | None = None
+    if by_word:
+        produkte, meant = budget_words.search_tasks(produkte, store.get_zuschuesse(year), q or "")
+        # A filter by office or room for manoeuvre is a question about tasks;
+        # loose grants have neither.
+        loose = [] if office or controllability or sub_budget else meant["other_grants"]
+        areas, companies = store.sub_budget_names(year), store.company_names()
+        search = {
+            "plan_words": meant["plan_words"],
+            "companies": [{"key": c["key"], "name": companies[c["key"]], "amount": c["amount"]}
+                          for c in meant["companies"] if c["key"] in companies],
+            "grants": [{"description": g["description"], "amount": g["amount"],
+                        "area": areas.get(g["sub_budget_no"])} for g in loose],
+        }
     summe = sum(p["expenses"] or 0 for p in store.get_produkte(year))
     plan = next((z for z in store.get_haushalt(year) if z["is_total"]), None)
     quote = round(summe / plan["expenses"] * 100, 1) if plan and plan["expenses"] else None
@@ -732,7 +756,7 @@ def haushalt_produkte(
             "matches": len(produkte),
             "all_years": store.produkte_jahre(),
             "facets": store.produkt_facetten(year),
-            "product": einzeln}
+            "product": einzeln, "search": search}
 
 
 @router.get("/budget/draft")

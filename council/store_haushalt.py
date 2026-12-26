@@ -1785,6 +1785,34 @@ class HaushaltMixin(StoreBasis):
                 for feld in ("product_name", "product_no", "office", "short_description"))]
         return rows[:limit] if limit else rows
 
+    def earlier_product_descriptions(self, year: int) -> dict[str, dict]:
+        """Per product number the latest description from a plan BEFORE
+        ``year``: ``{"year": …, "text": …}``.
+
+        About 15 of 89 products have no description in the 2027 draft but had
+        one in the plan of 2026 (registry office, city archive, residents'
+        affairs). What the task covers is still known — with the year it is
+        from."""
+        out: dict[str, dict] = {}
+        for r in self._conn.execute(
+                "SELECT product_no, year, short_description FROM council_products "
+                "WHERE year < ? AND short_description IS NOT NULL AND short_description != '' "
+                "ORDER BY year", (year,)):
+            out[r["product_no"]] = {"year": r["year"], "text": r["short_description"]}
+        return out
+
+    def company_names(self) -> dict[str, str]:
+        """``{key: name}`` of the municipal companies in the latest report —
+        the ones the page about the companies has a profile for."""
+        try:
+            return {r["company"]: r["name"] for r in self._conn.execute(
+                "SELECT company, name FROM council_companies "
+                "WHERE report_year = (SELECT MAX(report_year) FROM council_companies)")}
+        except sqlite3.OperationalError as fehler:
+            if not tabelle_fehlt(fehler):
+                raise
+            return {}
+
     def product(self, year: int, product_no: str) -> dict | None:
         """Ein Produkt samt Steckbrief — die Steckbrief-Ansicht braucht es
         auch dann, wenn es durch Suche oder Filter gerade nicht in der Liste
