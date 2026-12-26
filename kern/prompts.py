@@ -2762,6 +2762,9 @@ Für JEDEN Eintrag liefere:
   Ist "Beschluss" leer und steht dort "Ergebnis laut Tagesordnung:", kennst du nur den Titel
   und das Ergebnis. Dann sagt "summary", worum es ging und wie es ausging ("… zur Kenntnis
   genommen", "… beschlossen"), ohne Einzelheiten zu erfinden.
+  In eckigen Klammern steht das Gremium, das abgestimmt hat. Steht dort nicht „Rat", schreib
+  nie „Der Rat beschließt …", auch wenn der Beschluss selbst so beginnt: Ein Ausschuss
+  stimmt zu, befürwortet oder nimmt zur Kenntnis („Der Finanzausschuss stimmt … zu").
 
 Antworte mit NUR JSON in dieser Form:
 {{"results": [{{"id": <id>, "field": "<schlüssel>", "tags": ["..."], "summary": "...", "seo_title": "...", "seo_description": "..."}}]}}
