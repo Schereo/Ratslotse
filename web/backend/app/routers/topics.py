@@ -1050,7 +1050,7 @@ def update_topic(
     if city_topics.zu_thema(body.name, body.description) is None:
         topic_match_limiter.check(request)
     store.update_topic(topic_id, body.name, body.description)
-    t = store.get_topic_for_owner(owner_id, topic_id)
+    t = _own_topic(store, owner_id, topic_id)
     if (t.name, t.description) != (before.name, before.description):
         # The agenda items of coming sessions were matched against the old text,
         # and the watcher only looks again when an agenda changes. The new text
