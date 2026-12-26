@@ -28,12 +28,12 @@ import { useAuth } from "@/lib/auth";
 import { courseIcon, COURSE_LOCK_ICON } from "@/lib/course-icons";
 import type { CourseStage } from "@/lib/course";
 import { risVorlage } from "@/lib/ris";
-import { sucheHref } from "@/lib/routes";
+import { punktHref, sucheHref } from "@/lib/routes";
 import { firstSentence, listTitle, shortDay, splitNumber } from "@/lib/session-page";
 import { reportUiEvent } from "@/lib/ui-events";
 import { cn } from "@/lib/utils";
 
-/** From this many public items on the agenda has a search field. */
+/** From this many items on the agenda has a search field. */
 export const AGENDA_SEARCH_FROM = 10;
 
 /** The items that match, with the reason where the row does not show it.
@@ -43,13 +43,14 @@ export function useAgendaSearch(ctx: Ctx, query: string): Map<string, AgendaHit>
   return useMemo(() => {
     if (!query.trim()) return null;
     const hits = new Map<string, AgendaHit>();
-    for (const nr of course.stages.flatMap((s) => s.cells.flatMap((c) => c.items))) {
+    for (const stage of course.stages) for (const nr of stage.cells.flatMap((c) => c.items)) {
       const item = course.items[nr];
       const agenda = itemsByNr.get(nr);
       if (!agenda) continue;
       const hit = agendaHit({
-        plain: [listTitle(item?.short_title ?? agenda.title, !!item?.applicant), nr, item?.applicant],
-        texts: [agenda.title, itemText(ctx, nr).text, item?.important_reason, item?.type_label, item?.group],
+        plain: [listTitle(item?.short_title ?? agenda.title, !!item?.applicant), nr, item?.applicant, stage.name, stage.subtitle],
+        official: [agenda.title, item?.type_label],
+        generated: [itemText(ctx, nr).text, item?.important_reason],
         documents: [agenda.template_number && `Vorlage ${agenda.template_number}`, ...(agenda.anlagen ?? []).map((a) => a.label)],
       }, query);
       if (hit) hits.set(nr, hit);
@@ -142,8 +143,8 @@ function StageSection({ ctx, stage, index, searching, children }: {
       <div id={headingOnly ? topDomId(ctx.ksinr, stage.range) : undefined}
         className={cn(SPRUNGZIEL, "flex items-baseline justify-between gap-x-4 px-1 pb-1.5")}>
         <h3 id={`${stageDomId(index)}-name`} className="min-w-0 font-display text-base font-semibold leading-snug text-foreground">
-          {stage.name}
-          {stage.subtitle && <span className="ml-2 hidden font-sans text-meta font-normal text-muted-foreground @2xl:inline">{stage.subtitle}</span>}
+          {stage.name}{" "}
+          {stage.subtitle && <span className="ml-1 hidden font-sans text-meta font-normal text-muted-foreground @2xl:inline">{stage.subtitle}</span>}
         </h3>
         {!searching && (
           <p className={cn(KICKER, "flex-none tabular-nums")}>
@@ -158,11 +159,17 @@ function StageSection({ ctx, stage, index, searching, children }: {
   );
 }
 
+/** The whole row is the link: it lies stretched over it, so the smaller links
+ *  in the details stay reachable on top (as on the cards). */
+const STRETCHED = "after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring";
+const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+const DETAIL_LINK = "relative z-[1] inline-flex min-h-6 items-center gap-1 text-primary hover:underline";
+
 /** Phone: number | title over details | mark | arrow. From `@2xl`: number |
  *  mark | title over one sentence | details at the right | arrow. */
-const ROW = "grid w-full grid-cols-[2.375rem_minmax(0,1fr)_auto_1rem] content-center gap-x-2.5 px-3 py-2.5 min-h-12 text-left "
+const ROW = "relative grid w-full grid-cols-[2.375rem_minmax(0,1fr)_auto_1rem] content-center gap-x-2.5 px-3 py-2.5 min-h-12 text-left "
   + "@2xl:grid-cols-[3rem_1.75rem_minmax(0,1fr)_auto_1rem] @2xl:gap-x-3 @2xl:px-4";
-const ROW_LINK = "group/zeile transition-colors maus:hover:bg-accent/60 active:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+const ROW_LINK = "group/zeile transition-colors maus:hover:bg-accent/60 active:bg-accent";
 const CELL = {
   number: "col-start-1 row-start-1 whitespace-nowrap font-mono text-[13px] font-medium leading-[1.375rem] tabular-nums text-muted-foreground",
   title: "col-start-2 row-start-1 min-w-0 self-center text-[15px] leading-[1.375rem] text-foreground [hyphens:auto] [hyphenate-limit-chars:14_5_5] @2xl:col-start-3",
@@ -203,45 +210,43 @@ function ItemRow({ ctx, nr, query, hit, onVorschau, gewaehlt }: {
   const line = outcome === "noted" ? kurzfassung(agenda) ?? text : text;
   const sentence = line && line !== item.short_title ? firstSentence(line) : null;
 
-  const row = (
-    <>
-      <ItemNumber nr={nr} />
-      <span className={cn(CELL.title, !query && "line-clamp-4 @2xl:line-clamp-2", item.important ? "font-semibold" : ziel && "font-medium")} lang="de">
-        <Highlight text={title} query={query} />
-      </span>
-      <Details ctx={ctx} nr={nr} />
-      {hit?.passage || hit?.document ? (
-        <span className="col-start-2 row-start-3 min-w-0 text-[13px] leading-5 text-muted-foreground @2xl:col-start-3 @2xl:row-start-2">
-          {hit.document && <FileText className="mr-1 inline h-3.5 w-3.5 align-[-0.15em]" aria-hidden />}
-          <Highlight text={hit.document ?? hit.passage ?? ""} query={query} />
-        </span>
-      ) : sentence && (
-        <span className="col-start-3 row-start-2 hidden min-w-0 truncate text-[13px] leading-5 text-muted-foreground @2xl:block">{sentence}</span>
-      )}
-      <span className={CELL.mark}>
-        {item.important ? (
-          <span className={cn("flex h-7 w-7 items-center justify-center rounded-full", outcome ? OUTCOME_FILL_CLS[outcome] : "bg-primary text-primary-foreground")}>
-            <Icon className="h-4 w-4" aria-hidden /><span className="sr-only">Wichtiger Punkt</span>
-          </span>
-        ) : <Icon className="hidden h-4 w-4 text-muted-foreground @2xl:block" aria-hidden />}
-      </span>
-      {ziel ? <ChevronRight className={cn(CELL.arrow, "transition-transform duration-fluss motion-safe:maus:group-hover/zeile:translate-x-0.5")} aria-hidden />
-        : expandable && <ChevronDown className={cn(CELL.arrow, "transition-transform duration-fluss", offen && "rotate-180")} aria-hidden />}
-    </>
-  );
+  const name = <Highlight text={title} query={query} />;
 
   return (
-    // `target:` marks the row a buoy or a chip of the course jumped to: among
-    // 46 rows one is not found by position alone.
-    <li id={domId} className={cn(SPRUNGZIEL, "target:bg-primary/[0.08]", (flash || gewaehlt) && "bg-primary/[0.08] shadow-[inset_3px_0_0_hsl(var(--primary))]")}>
-      {ziel ? (
-        <a href={ziel} className={cn(ROW, ROW_LINK)} onClick={(e) => {
-          reportUiEvent("agenda_list_opened");
-          if (decisionId != null && onVorschau && !e.metaKey && !e.ctrlKey) { e.preventDefault(); onVorschau(decisionId); }
-        }}>{row}</a>
-      ) : expandable ? (
-        <button type="button" aria-expanded={offen} onClick={() => setOffen((o) => !o)} className={cn(ROW, ROW_LINK)}>{row}</button>
-      ) : <div className={ROW}>{row}</div>}
+    <li id={domId} className={cn(SPRUNGZIEL, (flash || gewaehlt) && "bg-primary/[0.08] shadow-[inset_3px_0_0_hsl(var(--primary))]")}>
+      <div className={cn(ROW, (ziel || expandable) && ROW_LINK)}>
+        <ItemNumber nr={nr} />
+        <h4 className={cn(CELL.title, !query && "line-clamp-4 @2xl:line-clamp-2", item.important ? "font-semibold" : ziel ? "font-medium" : "font-normal")} lang="de">
+          {ziel ? (
+            <a href={ziel} className={STRETCHED} onClick={(e) => {
+              reportUiEvent("agenda_list_opened");
+              if (decisionId != null && onVorschau && !e.metaKey && !e.ctrlKey) { e.preventDefault(); onVorschau(decisionId); }
+            }}>{name}</a>
+          ) : expandable ? (
+            <button type="button" aria-expanded={offen} onClick={() => setOffen((o) => !o)} className={cn(STRETCHED, "text-left")}>{name}</button>
+          ) : name}
+        </h4>
+        <Details ctx={ctx} nr={nr} />
+        {hit?.passage || hit?.document ? (
+          <p className="col-start-2 row-start-3 min-w-0 text-[13px] leading-5 text-muted-foreground @2xl:col-start-3 @2xl:row-start-2">
+            {hit.document && <FileText className="mr-1 inline h-3.5 w-3.5 align-[-0.15em]" aria-hidden />}
+            <Highlight text={hit.document ?? hit.passage ?? ""} query={query} />
+            {/* From tablet width on the star stands at the heading, for all rows. */}
+            {hit.generated && <span className="ab-tablet:hidden"><KiStern text={report ? TEXT.kiBericht : ctx.phase === "protocol" ? TEXT.kiNachher : TEXT.kiVorher} /></span>}
+          </p>
+        ) : sentence && (
+          <p className="col-start-3 row-start-2 hidden min-w-0 truncate text-[13px] leading-5 text-muted-foreground @2xl:block">{sentence}</p>
+        )}
+        <span className={CELL.mark}>
+          {item.important ? (
+            <span className={cn("flex h-7 w-7 items-center justify-center rounded-full", outcome ? OUTCOME_FILL_CLS[outcome] : "bg-primary text-primary-foreground")}>
+              <Icon className="h-4 w-4" aria-hidden /><span className="sr-only">Wichtiger Punkt</span>
+            </span>
+          ) : <Icon className="hidden h-4 w-4 text-muted-foreground @2xl:block" aria-hidden />}
+        </span>
+        {ziel ? <ChevronRight className={cn(CELL.arrow, "transition-transform duration-fluss motion-safe:maus:group-hover/zeile:translate-x-0.5")} aria-hidden />
+          : expandable && <ChevronDown className={cn(CELL.arrow, "transition-transform duration-fluss", offen && "rotate-180")} aria-hidden />}
+      </div>
       {expandable && (
         <Aufklapp offen={offen}>
           <div className="space-y-1 px-3 pb-3 pl-[3.75rem] text-sm @2xl:pl-[7.25rem]">
@@ -284,15 +289,18 @@ function Details({ ctx, nr }: { ctx: Ctx; nr: string }) {
   const video = outcome ? undefined : ctx.videoByItem[videoKey(nr)];
   const vote = ctx.voteByItem[key];
   const brand = item.applicant ? partyBrand(normalizeParty(item.applicant)) : null;
+  // After the minutes the row leads to the decision; motions and the own note
+  // stay on the page of the item.
+  const page = ctx.punktSeite && item.own_page ? punktHref(ctx.ksinr, nr) : null;
   return (
-    <span className={CELL.details}>
+    <div className={CELL.details}>
       {outcome && (
         <span className="inline-flex flex-wrap items-center gap-x-1 @2xl:justify-end">
           <OutcomeDot outcome={outcome} />{vote && <span>· {voteLabel(vote)}</span>}
         </span>
       )}
-      {/* Without the time stamp: it leads nowhere from here. */}
-      {video && <VideoResultChip r={{ ...video, video_seconds: null }} layout="inline" />}
+      {/* The chip links into the recording — above the link of the row. */}
+      {video && <span className="relative z-[1] inline-flex"><VideoResultChip r={video} layout="inline" /></span>}
       {agenda?.dringlich && <span className="font-medium text-signal-ink">Dringlichkeitsantrag</span>}
       {item.applicant && (
         <span className="inline-flex min-w-0 items-center gap-1.5 text-foreground">
@@ -301,13 +309,15 @@ function Details({ ctx, nr }: { ctx: Ctx; nr: string }) {
         </span>
       )}
       {ctx.ausDenUnterlagen && item.cost_label && !listTitle(item.short_title, false).includes(item.cost_label) && <span className="text-foreground">{item.cost_label}</span>}
-      {ctx.antraege && item.amendments_label && <span className="text-foreground">{item.amendments_label}</span>}
+      {ctx.antraege && item.amendments_label && (page
+        ? <a href={`${page}#antraege`} className={cn(DETAIL_LINK, "@2xl:text-right")}>{item.amendments_label}</a>
+        : <span className="text-foreground">{item.amendments_label}</span>)}
       {item.postponed > 0 && <span>{item.postponed === 1 ? "schon einmal vertagt" : `${item.postponed}-mal vertagt`}</span>}
       {item.next_on_agenda && <span>wieder am {shortDay(item.next_on_agenda.session_date, ctx.data.session_date)}</span>}
-      {ctx.punktSeite && ctx.notizen.has(nr) && (
-        <span className="inline-flex items-center gap-1 text-primary"><NotebookPen className="h-3.5 w-3.5" aria-hidden /> Deine Notiz</span>
+      {page && ctx.notizen.has(nr) && (
+        <a href={`${page}#notiz`} className={DETAIL_LINK}><NotebookPen className="h-3.5 w-3.5" aria-hidden /> Deine Notiz</a>
       )}
-    </span>
+    </div>
   );
 }
 
@@ -317,7 +327,7 @@ function FormalitiesRow({ ctx, label, nrs }: { ctx: Ctx; label: string; nrs: str
   useEffect(() => { if (linked) setOffen(true); }, [linked]);
   return (
     <li id={topDomId(ctx.ksinr, nrs[0])} className={SPRUNGZIEL}>
-      <button type="button" aria-expanded={offen} onClick={() => setOffen((o) => !o)} className={cn(ROW, ROW_LINK)}>
+      <button type="button" aria-expanded={offen} onClick={() => setOffen((o) => !o)} className={cn(ROW, ROW_LINK, FOCUS)}>
         <ItemNumber nr={label} />
         <span className={CELL.title}>Formalien</span>
         <span className="col-start-2 row-start-2 min-w-0 truncate text-[13px] leading-5 text-muted-foreground @2xl:col-start-3">
@@ -345,7 +355,7 @@ function ClosedRow({ stage }: { stage: CourseStage }) {
   const [offen, setOffen] = useState(false);
   return (
     <li>
-      <button type="button" aria-expanded={offen} onClick={() => setOffen((o) => !o)} className={cn(ROW, ROW_LINK)}>
+      <button type="button" aria-expanded={offen} onClick={() => setOffen((o) => !o)} className={cn(ROW, ROW_LINK, FOCUS)}>
         <span className="col-start-1 row-start-1 self-center text-muted-foreground"><COURSE_LOCK_ICON className="h-4 w-4" aria-hidden /></span>
         <span className={cn(CELL.title, "@2xl:col-start-2 @2xl:col-span-3")}>
           {stage.count === 1 ? "Ein Punkt" : `${stage.count} Punkte`} ohne öffentliche Überschrift

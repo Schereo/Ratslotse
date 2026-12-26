@@ -88,9 +88,11 @@ Punkt (`components/session/agenda-list.tsx`). Was beide brauchen, steht in
   `stageDomId`). Geteilte Punkte, die Bojen des Kurses und die Etappenleiste
   führen deshalb in beiden Ansichten ans Ziel.
 - **Suche**: ab zehn öffentlichen Punkten, im Browser und ohne eigene Abfrage.
-  Alle Wörter müssen vorkommen, in Titel, Nummer, Antragsteller, Kurzfassung,
-  Vorlagennummer oder im Titel einer Unterlage; den Text der Unterlagen liest
-  sie nicht. Steht das Wort nicht im Titel, zeigt die Zeile die Fundstelle.
+  Alle Wörter müssen vorkommen, in Titel, Nummer, Antragsteller, Etappe,
+  Kurzfassung, Vorlagennummer oder im Titel einer Unterlage; den Text der
+  Unterlagen liest sie nicht. Steht das Wort nicht in der Zeile, zeigt sie die
+  Fundstelle. Das Suchwort steht in der Adresse (`?suche=`), damit die Treffer
+  nach dem Zurück aus einem Punkt wieder da sind.
 - **Titel**: `listTitle` lässt weg, was an jedem Punkt gleich ist („der Stadt
   Oldenburg (Oldb)“), und stellt bei über- und außerplanmäßigen Ausgaben den
   Betrag voran. Karten und Punkt-Seiten behalten den vollen Titel.

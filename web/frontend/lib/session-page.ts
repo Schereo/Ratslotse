@@ -105,9 +105,10 @@ export function splitNumber(nr: string): { prefix: string; rest: string } {
  *  amount instead of six words that they all share. The pages keep the full
  *  title. */
 export function listTitle(title: string, withApplicant: boolean): string {
-  let t = title
-    // „… in der Stadt Oldenburg“ stays: the sentence needs it.
-    .replace(/(\p{L}+)\s+der Stadt Oldenburg \(Oldb\)/gu, (all, before: string) =>
+  // Not where the sentence needs it („… in der Stadt Oldenburg“, „der Stadt
+  // Oldenburg und der Stiftungen“) and not where it is about the name itself.
+  let t = /\bNamens\b/.test(title) ? title : title
+    .replace(/(\p{L}+)\s+der Stadt Oldenburg \(Oldb\)(?!\s*(?:,|und der|und des|sowie))/gu, (all, before: string) =>
       /^(?:in|von|mit|bei|an|aus|zu|zwischen|gegenüber)$/i.test(before) ? all : before)
     .replace(/\s*\(Oldb\)/g, "");
   if (withApplicant) t = t.replace(/^(?:Gemeinsamer\s+)?Antrag\s.{2,80}?\bvom \d{1,2}\.\d{1,2}\.\d{2,4}\s*[:–-]\s*/u, "");

@@ -19,7 +19,7 @@
 import { LottiSatz } from "@/components/session/lotti-satz";
 import { KiStern } from "@/components/ki-stern";
 import Link from "next/link";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from "react";
 import {
   ArrowLeft, ArrowRight, ChevronDown, ExternalLink, FolderOpen, LayoutList, List, Navigation, NotebookPen, Star,
 } from "lucide-react";
@@ -29,7 +29,7 @@ import {
   type Ctx, danachText, formalitiesLabel, itemText, KICKER, satzanfang, type SessionWithCourse, SPRUNGZIEL, TEXT, zielVon,
 } from "@/components/session/agenda-context";
 import { AGENDA_SEARCH_FROM, AgendaList, AgendaSearch, AgendaSearchResult, useAgendaSearch } from "@/components/session/agenda-list";
-import { type AgendaView, useAgendaView, visibleStages } from "@/lib/agenda-view";
+import { type AgendaHit, type AgendaView, useAgendaQuery, useAgendaView, visibleStages } from "@/lib/agenda-view";
 import { LottiErklaert } from "@/components/haushalt/lotti-erklaert";
 import { BookmarkButton } from "@/components/bookmark-button";
 import { ShareButton } from "@/components/share-button";
@@ -118,25 +118,29 @@ export function SessionPage({ data, ksinr, flashTop, tops, weit, zurueckHref, on
   // List or cards, and a search over the agenda (flag `tagesordnung-liste`).
   const mitListe = useFeature("tagesordnung-liste");
   const [ansicht, setAnsicht] = useAgendaView();
-  const [suche, setSuche] = useState("");
+  const [suche, setSuche] = useAgendaQuery();
   const treffer = useAgendaSearch(ctx, mitListe ? suche : "");
-  // A buoy or a chip of the course may lead to an item the search hides.
-  useEffect(() => {
-    if (!suche) return;
-    const zeigen = () => {
-      const id = decodeURIComponent(window.location.hash.slice(1));
-      if (!id || document.getElementById(id)) return;
-      setSuche("");
-      setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: "start" }), 0);
-    };
-    window.addEventListener("hashchange", zeigen);
-    return () => window.removeEventListener("hashchange", zeigen);
-  }, [suche]);
+  const durchsuchbar = course.stages.reduce((n, s) => n + s.cells.reduce((m, c) => m + c.items.length, 0), 0);
+  // Whatever jumps to an item — a buoy, a chip of the course, „Zuletzt
+  // geändert“ — ends a search that hides it, and the list marks the row: among
+  // 46 one is not found by its position alone.
+  const [markiert, setMarkiert] = useState<string | null>(null);
+  useEffect(() => { setMarkiert(null); }, [topsKey]);
+  const zumPunkt = (e: MouseEvent<HTMLElement>) => {
+    if (!mitListe) return;
+    const id = (e.target as Element).closest('a[href^="#top-"]')?.getAttribute("href")?.slice(1);
+    if (!id) return;
+    setMarkiert(id);
+    if (document.getElementById(id)) return;
+    setSuche("");
+    setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: "start" }), 0);
+  };
+  const sprung = onSprung && ((top: string) => { setSuche(""); onSprung(top); });
   const vorschauWaehlen = vorschauId != null ? setGewaehlt : undefined;
 
   return (
     <SeitenBegriffe begriffe={data.terms}>
-    <div className={vorschauId != null ? "mx-auto max-w-[1600px]" : "mx-auto max-w-[1240px]"}>
+    <div className={vorschauId != null ? "mx-auto max-w-[1600px]" : "mx-auto max-w-[1240px]"} onClick={zumPunkt}>
       {zurueckHref && (
         <Link href={zurueckHref}
           className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
@@ -147,7 +151,7 @@ export function SessionPage({ data, ksinr, flashTop, tops, weit, zurueckHref, on
       <Board ctx={ctx} />
 
       {phase === "before" && (data.agenda_changes?.length ?? 0) > 0 && (
-        <div className="mt-5"><AenderungenSection aenderungen={data.agenda_changes!} ksinr={ksinr} onSprung={onSprung} /></div>
+        <div className="mt-5"><AenderungenSection aenderungen={data.agenda_changes!} ksinr={ksinr} onSprung={sprung} /></div>
       )}
 
       <div className={cn(
@@ -157,11 +161,11 @@ export function SessionPage({ data, ksinr, flashTop, tops, weit, zurueckHref, on
         <section aria-labelledby="tagesordnung-titel" className="min-w-0">
           {mitListe ? (
             <AgendaHead view={ansicht} onView={setAnsicht} query={suche} ki={phase === "protocol" ? TEXT.kiNachher : TEXT.kiVorher}
-              onQuery={course.public_count >= AGENDA_SEARCH_FROM ? setSuche : undefined} />
+              onQuery={durchsuchbar >= AGENDA_SEARCH_FROM ? setSuche : undefined} />
           ) : (
             <h2 id="tagesordnung-titel" className="scroll-mt-24 font-display text-xl font-bold text-foreground">Tagesordnung</h2>
           )}
-          {treffer && <AgendaSearchResult query={suche} hits={treffer.size} total={course.public_count} />}
+          {treffer && <AgendaSearchResult query={suche} hits={treffer.size} total={durchsuchbar} />}
           {mitEtappen && !treffer && <StageBar course={course} className={cn("mt-2", vorschauId == null && "breit:hidden")} />}
           {videoCount > 0 && phase !== "protocol" && (
             <div className="mt-3">
@@ -169,9 +173,9 @@ export function SessionPage({ data, ksinr, flashTop, tops, weit, zurueckHref, on
             </div>
           )}
           {mitListe && ansicht === "list" ? (
-            <AgendaList ctx={ctx} query={suche} hits={treffer} onVorschau={vorschauWaehlen} gewaehltId={vorschauId} />
+            <AgendaList ctx={{ ...ctx, flashTop: markiert ?? flashTop }} query={suche} hits={treffer} onVorschau={vorschauWaehlen} gewaehltId={vorschauId} />
           ) : treffer?.size === 0 ? null : (
-            <Track ctx={ctx} only={treffer && new Set(treffer.keys())} onVorschau={vorschauWaehlen} gewaehltId={vorschauId} />
+            <Track ctx={ctx} hits={treffer} onVorschau={vorschauWaehlen} gewaehltId={vorschauId} />
           )}
           <div className="mt-4"><AttendanceSection detail={data} /></div>
           {vorschauId != null && <div className="mt-6 grid gap-4 md:grid-cols-3"><SideCards ctx={ctx} /></div>}
@@ -203,7 +207,7 @@ function AgendaHead({ view, onView, query, onQuery, ki }: {
         {/* One star for the sentences of all rows; a phone shows none. */}
         {view === "list" && <span className="mobil:hidden"><KiStern className="ml-1" text={ki} /></span>}
       </div>
-      <Segmented value={view} onChange={onView} className="ml-auto p-0.5 print:hidden winzig:[&_svg]:hidden breit:order-last breit:ml-0 [&_button]:min-h-10 maus:[&_button]:min-h-9"
+      <Segmented value={view} onChange={onView} className="ml-auto p-0.5 print:hidden winzig:[&_svg]:hidden breit:order-last breit:ml-0 [&_button]:min-h-11 maus:[&_button]:min-h-9"
         options={[{ value: "cards", label: "Karten", icon: LayoutList }, { value: "list", label: "Liste", icon: List }]} />
       {onQuery && <AgendaSearch value={query} onChange={onQuery} className="w-full print:hidden breit:ml-auto breit:w-72" />}
     </div>
@@ -385,24 +389,24 @@ const KARTENPFEIL = "h-4 w-4 flex-none text-muted-foreground transition-[transfo
 // ---------------------------------------------------------------------------
 // 2. Tagesordnung als Linie
 
-function Track({ ctx, only, onVorschau, gewaehltId }: {
+function Track({ ctx, hits, onVorschau, gewaehltId }: {
   ctx: Ctx; onVorschau?: (id: number) => void; gewaehltId: number | null;
   /** While searching the agenda: just these items, with the line between them. */
-  only?: ReadonlySet<string> | null;
+  hits: Map<string, AgendaHit> | null;
 }) {
   const { course, data } = ctx;
-  const stages = visibleStages(course.stages, only ?? null);
+  const stages = visibleStages(course.stages, hits && new Set(hits.keys()));
   const offen = course.stages.filter((s) => s.kind !== "closed").length;
   return (
     <ol className="mt-5 [overflow-wrap:anywhere]" aria-label="Tagesordnung nach Etappen">
-      {!only && <Row rail={<RailMark kind="start" />} line="solid" first>
+      {!hits && <Row rail={<RailMark kind="start" />} line="solid" first>
         <p className="flex min-h-11 items-center gap-2 text-sm">
           <span className="font-mono text-meta uppercase tracking-[0.06em] text-primary">Leinen los</span>
           <span className="text-foreground">{data.session_time ? `Beginn ${data.session_time.slice(0, 5)} Uhr` : "Beginn noch nicht angegeben"}</span>
         </p>
       </Row>}
       {stages.map(({ stage, index }) => (
-        <StageBlock key={index} ctx={ctx} stage={stage} index={index} searching={!!only}
+        <StageBlock key={index} ctx={ctx} stage={stage} index={index} hits={hits}
           lastOpen={index === offen - 1} onVorschau={onVorschau} gewaehltId={gewaehltId} />
       ))}
     </ol>
@@ -459,8 +463,8 @@ function RailMark({ kind, icon, important, outcome, provisional, postponed }: {
 
 const ringFor = (o: DecisionOutcome) => OUTCOME_RING_CLS[o];
 
-function StageBlock({ ctx, stage, index, searching, lastOpen, onVorschau, gewaehltId }: {
-  ctx: Ctx; stage: CourseStage; index: number; searching: boolean; lastOpen: boolean;
+function StageBlock({ ctx, stage, index, hits, lastOpen, onVorschau, gewaehltId }: {
+  ctx: Ctx; stage: CourseStage; index: number; hits: Map<string, AgendaHit> | null; lastOpen: boolean;
   onVorschau?: (id: number) => void; gewaehltId: number | null;
 }) {
   if (stage.kind === "closed") {
@@ -475,7 +479,7 @@ function StageBlock({ ctx, stage, index, searching, lastOpen, onVorschau, gewaeh
     );
   }
   const nummern = stage.cells.flatMap((c) => c.items);
-  const zaehl = searching ? "" : stage.kind === "motions"
+  const zaehl = hits ? "" : stage.kind === "motions"
     ? `${nummern.length} ${nummern.length === 1 ? "Antrag" : "Anträge"}`
     : `${stage.count} ${stage.count === 1 ? "Punkt" : "Punkte"}`;
   // Karten der Etappe: die Formalien als eine (so kommen sie vom Server),
@@ -504,6 +508,10 @@ function StageBlock({ ctx, stage, index, searching, lastOpen, onVorschau, gewaeh
             {formal ? <FormalitiesCard ctx={ctx} nrs={g} label={formalLabel ?? g[0]} />
               : akte ? <FormalActCard ctx={ctx} nrs={g} onVorschau={onVorschau} />
               : <ItemCard ctx={ctx} nr={g[0]} onVorschau={onVorschau} gewaehlt={gewaehltId != null && ctx.decisionByItem[topKey(g[0])] === gewaehltId} />}
+            {/* The cards do not list their documents: say which one it was. */}
+            {hits && g.map((nr) => hits.get(nr)?.document).filter(Boolean).map((d) => (
+              <p key={d} className="mt-1.5 px-1 text-meta text-muted-foreground [overflow-wrap:anywhere]">Gefunden in „{d}“</p>
+            ))}
           </Row>
         );
       })}

@@ -51,6 +51,8 @@ describe("listTitle", () => {
   it.each([
     ["Änderung der \"Satzung der Stadt Oldenburg (Oldb) über die Mittagsverpflegung\": Ausgabepreis", "Änderung der „Satzung über die Mittagsverpflegung“: Ausgabepreis"],
     ["Änderung der Satzung über die Abfallwirtschaft in der Stadt Oldenburg (Oldb)", "Änderung der Satzung über die Abfallwirtschaft in der Stadt Oldenburg"],
+    ["Jahresrechnung der Stadt Oldenburg (Oldb) und der selbständigen Stiftungen", "Jahresrechnung der Stadt Oldenburg und der selbständigen Stiftungen"],
+    ["Feststellung des Namens Stadt Oldenburg (Oldb)", "Feststellung des Namens Stadt Oldenburg (Oldb)"],
     ["Überplanmäßige Bewilligung von Mehrauszahlungen in Höhe von 104.525,16 Euro für den Wallring", "104.525,16 € überplanmäßig für den Wallring"],
     ["Antrag FDP-Fraktion vom 12.11.2026: Ehemaliger Fliegerhorst", "Ehemaliger Fliegerhorst"],
   ])("%s", (title, short) => expect(listTitle(title, true)).toBe(short));

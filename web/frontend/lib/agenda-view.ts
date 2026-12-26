@@ -7,14 +7,15 @@
    cards stay the default. Whoever switches keeps the choice, on this device
    and for every session. */
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CourseStage } from "@/lib/course";
 
 export type AgendaView = "cards" | "list";
 
 const KEY = "ratslotse.agenda-view";
-/** Same width as `mobil` in tailwind.config.ts. */
-const PHONE = "(max-width: 743.98px)";
+/** Same width as `mobil` in tailwind.config.ts. `screen`: a printed A4 page is
+ *  as narrow as a phone, but gets what the screen shows. */
+const PHONE = "screen and (max-width: 743.98px)";
 
 const listeners = new Set<() => void>();
 /** Holds the choice for this visit where the browser keeps nothing. */
@@ -52,15 +53,54 @@ export function useAgendaView(): [AgendaView, (v: AgendaView) => void] {
 // ---------------------------------------------------------------------------
 // Searching the agenda
 
-/** What can be searched on an item. Only `detail` fields are quoted back:
- *  the title is on the row anyway. */
+const QUERY = "suche";
+
+/** The search word, kept in the address (`?suche=`): back from an item, the
+ *  hits are there again. Read after mounting — the server does not know it. */
+export function useAgendaQuery(): [string, (q: string) => void] {
+  const [query, setQuery] = useState("");
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const pending = useRef<string | null>(null);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get(QUERY);
+    if (q) setQuery(q);
+    // Whoever types and taps a hit at once leaves before the timer fires.
+    const flush = () => writeQuery(pending);
+    window.addEventListener("click", flush, true);
+    return () => { window.removeEventListener("click", flush, true); clearTimeout(timer.current); };
+  }, []);
+  return [query, (q) => {
+    setQuery(q);
+    pending.current = q.trim();
+    clearTimeout(timer.current);
+    // Safari allows 100 changes in 30 seconds, typing makes more.
+    timer.current = setTimeout(() => writeQuery(pending), 400);
+  }];
+}
+
+function writeQuery(pending: { current: string | null }) {
+  const q = pending.current;
+  if (q === null) return;
+  pending.current = null;
+  const url = new URL(window.location.href);
+  if ((url.searchParams.get(QUERY) ?? "") === q) return;
+  if (q) url.searchParams.set(QUERY, q); else url.searchParams.delete(QUERY);
+  try { window.history.replaceState(null, "", url); } catch { /* too many: the next one catches up */ }
+}
+
+type Texts = (string | null | undefined)[];
+
+/** What can be searched on an item. Whatever the list does not show anyway is
+ *  quoted back as the reason for the hit. */
 export interface Searchable {
-  /** Title, number, template, applicant — visible on the row or its page. */
-  plain: (string | null | undefined)[];
-  /** Summaries, in the order they are shown. */
-  texts: (string | null | undefined)[];
+  /** On the row or above it: title, number, applicant, name of the stage. */
+  plain: Texts;
+  /** The full title from the council information system. */
+  official: Texts;
+  /** Generated summaries, in the order they are shown. */
+  generated: Texts;
   /** Titles of the attachments. */
-  documents: (string | null | undefined)[];
+  documents: Texts;
 }
 
 export interface AgendaHit {
@@ -68,26 +108,34 @@ export interface AgendaHit {
   document: string | null;
   /** Passage around the hit in a summary. */
   passage: string | null;
+  /** The passage is from a generated text (and gets the AI star). */
+  generated: boolean;
 }
 
 const norm = (s: string) => s.toLocaleLowerCase("de");
 
 export const searchWords = (query: string) => norm(query).split(/\s+/).filter(Boolean);
 
-/** Every word has to occur, anywhere in the item (so „bad sport“ finds the
- *  pool prices in the sports committee). Null: no hit. */
+/** Every word has to occur, anywhere in the item (so „gebühren verkehr“ finds
+ *  the parking fees in the traffic stage). Null: no hit. */
 export function agendaHit(item: Searchable, query: string): AgendaHit | null {
   const words = searchWords(query);
   if (!words.length) return null;
   const has = (s: string | null | undefined, w: string) => !!s && norm(s).includes(w);
-  const inAny = (list: (string | null | undefined)[], w: string) => list.some((s) => has(s, w));
-  if (!words.every((w) => inAny(item.plain, w) || inAny(item.texts, w) || inAny(item.documents, w))) return null;
+  const inAny = (list: Texts, w: string) => list.some((s) => has(s, w));
+  const all = [item.plain, item.official, item.generated, item.documents];
+  if (!words.every((w) => all.some((list) => inAny(list, w)))) return null;
   // Explain the hit only where the row itself does not.
   const hidden = words.filter((w) => !inAny(item.plain, w));
-  if (!hidden.length) return { document: null, passage: null };
-  const text = item.texts.find((s) => hidden.some((w) => has(s, w)));
-  if (text) return { document: null, passage: passageAround(text, hidden) };
-  return { document: item.documents.find((s) => hidden.some((w) => has(s, w))) ?? null, passage: null };
+  const first = (list: Texts) => list.find((s) => hidden.some((w) => has(s, w))) ?? null;
+  const official = first(item.official);
+  const generated = official ? null : first(item.generated);
+  const text = official ?? generated;
+  return {
+    document: text ? null : first(item.documents),
+    passage: text ? passageAround(text, hidden) : null,
+    generated: !!generated,
+  };
 }
 
 /** About 90 characters around the first hit, cut at spaces. */
