@@ -171,8 +171,35 @@ def _ocr_pages(data: bytes) -> list[str]:
     return pages
 
 
+#: The heading that opens the closed part of the minutes, directly followed by
+#: its first item. Without the item it is only the agenda list on page one or
+#: the "gesperrter Bereich" at the end; both stay.
+_CLOSED_PART = re.compile(r"^[ \t]*nicht[-\s]?öffentlicher[ \t]+teil[ \t]*:?[ \t]*\n\s*(?=zu\s+\d)", re.I | re.M)
+_OPEN_PART = re.compile(r"^[ \t]*öffentlicher[ \t]+teil[ \t]*:?[ \t]*$", re.I | re.M)
+
+
+def closed_part(text: str) -> tuple[int, int] | None:
+    """Where the closed part of the minutes lies in ``text``."""
+    start = _CLOSED_PART.search(text)
+    if not start:
+        return None
+    end = _OPEN_PART.search(text, start.end())
+    return start.start(), end.start() if end else len(text)
+
+
+def public_part(text: str, offsets: list[int]) -> tuple[str, list[int]]:
+    """Minutes without their closed part, page offsets moved along. The label
+    says "öffentlich", the file can hold more than that."""
+    closed = closed_part(text)
+    if not closed:
+        return text, offsets
+    start, end = closed
+    logger.warning("Protokoll enthält einen nichtöffentlichen Teil (%d Zeichen), abgeschnitten", end - start)
+    return text[:start] + text[end:], [o if o <= start else max(start, o - (end - start)) for o in offsets]
+
+
 def extract_pdf_text(url: str) -> tuple[str, int, list[int]]:
-    """Download a PDF and return (text, n_pages, page_offsets)."""
+    """Download a PDF and return (text, n_pages, page_offsets) of its public part."""
     r = ris.fetch(_session, url, timeout=45)
     # PyMuPDF: pypdf riss hier Wörter auf („R atsherr“, „S eite“, 519 Fälle in
     # 25 Protokollen), der TOP-Schnitt trifft mit beiden gleich oft
@@ -183,7 +210,8 @@ def extract_pdf_text(url: str) -> tuple[str, int, list[int]]:
         if not is_scan(gelesen):
             logger.info("Protokoll ohne Textebene per OCR gelesen (%d Seiten): %s", len(gelesen), url)
             seiten = gelesen
-    return "\n".join(seiten), len(seiten), page_offsets(seiten)
+    text, offsets = public_part("\n".join(seiten), page_offsets(seiten))
+    return text, len(seiten), offsets
 
 
 _SYSTEM = """Du extrahierst strukturierte Daten aus dem Protokoll einer Stadtrats- oder \
