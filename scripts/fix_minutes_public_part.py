@@ -8,9 +8,10 @@ everything that hangs on them (embeddings, search index, links, bookmarks).
 Decisions and speeches on public items keep their ids.
 
 Reports by default and names numbers only, never titles. ``--write`` changes
-the databases; a second run finds nothing. It refuses while a decision or
-speech is worded only in the cut part but carries a public item number, and it
-names the tables whose derived texts still quote a deleted title.
+the databases; a second run finds nothing. The item number decides; the script
+refuses while a decision or speech has none, or is worded more like the cut
+part than its public item. Speeches are reworded, so that second look is a
+weak one: read the report before ``--write``. It also names the tables whose derived texts still quote a deleted title.
 
     .venv/bin/python scripts/fix_minutes_public_part.py [--db …] [--accounts …] [--write]
 """
@@ -46,8 +47,16 @@ def _numbers(value: str | None) -> set[str]:
     return set(m.group(1).split("/")) if m else set()
 
 
-def _only_in(closed: str, public: str, row: dict) -> bool:
-    return protocols.decision_supported(row, closed) and not protocols.decision_supported(row, public)
+def _share(text: str | None, norm: str) -> float:
+    """How much of ``text`` stands in ``norm``, counted in runs of four words."""
+    words = protocols._norm_support(text).split()  # noqa: SLF001
+    runs = [" ".join(words[i:i + 4]) for i in range(max(1, len(words) - 3))] if words else []
+    return sum(r in norm for r in runs) / len(runs) if runs else 0.0
+
+
+def _closer_to(closed: str, public: str, *texts: str | None) -> bool:
+    """A tenth is noise: one common phrase in a reworded speech."""
+    return any(_share(t, closed) > max(0.1, _share(t, public)) for t in texts)
 
 
 def affected(conn) -> list[dict]:
@@ -66,12 +75,12 @@ def affected(conn) -> list[dict]:
             if (own := _numbers(d["item_number"] or d["parent_item"])) and own <= numbers:
                 row["decisions"].append(d["id"])
                 row["titles"].append(d["title"] or "")
-            elif _only_in(*norm, dict(d)):
+            elif not own or _closer_to(*norm, d["title"], d["official_text"]):
                 row["unclear"] += 1
-        for s in conn.execute("SELECT id, top, text FROM council_speeches WHERE ksinr = ?", (p["ksinr"],)):
+        for s in conn.execute("SELECT id, top, text, answer FROM council_speeches WHERE ksinr = ?", (p["ksinr"],)):
             if (own := _numbers(s["top"])) and own <= numbers:
                 row["speeches"].append(s["id"])
-            elif _only_in(*norm, {"title": s["text"]}):
+            elif not own or _closer_to(*norm, s["text"], s["answer"]):
                 row["unclear"] += 1
         out.append(row)
     return out
@@ -112,7 +121,7 @@ def main() -> None:
         print(f"{len(rows)} Protokolle, {sum(len(r['decisions']) for r in rows)} Beschlüsse, "
               f"{sum(len(r['speeches']) for r in rows)} Wortbeiträge, {sum(r['cut'] for r in rows)} Zeichen"
               + ("" if args.write else "  (nur Bericht)"))
-        print("Abgeleitete Texte mit einem der Titel:",
+        print("Abgeleitete Texte mit einem der Titel (kurze Titel und Wortbeiträge ungeprüft):",
               find_traces(store._conn, [t for r in rows for t in r["titles"]]) or "keine")  # noqa: SLF001
         unclear = {r["ksinr"]: r["unclear"] for r in rows if r["unclear"]}
         if unclear:

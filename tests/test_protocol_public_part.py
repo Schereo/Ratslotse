@@ -1,6 +1,8 @@
 """Only the public part of the minutes is read (council/protocols.py::public_part)."""
 from __future__ import annotations
 
+import pytest
+
 from council.protocols import page_offsets, public_part
 
 AGENDA = "Tagesordnung\nÖffentlicher Teil\n1 Eröffnung\nNichtöffentlicher Teil\n7 gesperrte Information\n"
@@ -26,6 +28,7 @@ def test_minutes_without_a_closed_part_stay_as_they_are():
     assert public_part(text, [0, 5]) == (text, [0, 5])
 
 
-def test_every_closed_part_goes_even_with_a_page_header_before_its_first_item():
-    header = "Nichtöffentlicher Teil\nSeite 7 von 9\nzu N 8 Beispielpunkt\nVertraulich.\n"
-    assert public_part(CLOSED + OPEN + header, [0])[0] == OPEN
+@pytest.mark.parametrize("item", ["zu 8 Beispielpunkt", "zu N 8 Beispielpunkt", "Zu\n8 Beispielpunkt",
+                                  "zu\u00a08 Beispielpunkt", "Seite 7 von 9\nTOP 8 Beispielpunkt"])
+def test_every_closed_part_goes_however_its_first_item_is_set(item):
+    assert public_part(CLOSED + OPEN + f"Nichtöffentlicher Teil\n{item}\nVertraulich.\n", [0])[0] == OPEN

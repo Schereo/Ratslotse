@@ -173,7 +173,7 @@ def _ocr_pages(data: bytes) -> list[str]:
 
 _CLOSED_HEADING = re.compile(r"^[ \t]*nicht[-\s]?öffentlicher[ \t]+teil\b", re.I | re.M)
 _OPEN_HEADING = re.compile(r"^[ \t]*öffentlicher[ \t]+teil[ \t]*:?[ \t]*$", re.I | re.M)
-_ITEM_START = re.compile(r"^[ \t]*zu[ \t]+(?:TOP[ \t]+)?(?:[ÖN][ \t]*)?\d", re.M)
+_ITEM_START = re.compile(r"^\s*(?:zu|TOP)\s+(?:TOP\s+)?(?:[ÖN]\s*)?\d", re.I | re.M)
 
 
 def closed_parts(text: str) -> list[tuple[int, int]]:
