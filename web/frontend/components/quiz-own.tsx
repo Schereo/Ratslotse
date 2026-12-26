@@ -7,6 +7,7 @@ import { Card, Button, Input, toast } from "@/components/ui";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { CATEGORY_LABEL } from "@/components/quiz-play";
 import { loadOrtsbereichCatalog } from "@/lib/districts";
+import { formatEstimate, isCalendarYear } from "@/lib/quiz-number";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -16,8 +17,6 @@ import { cn } from "@/lib/utils";
 
 const CATEGORIES = ["history", "places", "people", "council_politics", "estimation"];
 
-const nf = new Intl.NumberFormat("de-DE");
-
 function practiceLabel(q: UserQuizQuestion): string {
   if (!q.practiced) return "noch nie geübt";
   const quote = Math.round((q.correct_count / q.practiced) * 100);
@@ -26,23 +25,33 @@ function practiceLabel(q: UserQuizQuestion): string {
 
 const YEAR_SPAN = 50;  // ± Jahre um eine Jahreszahl (muss zu quiz.py passen)
 
-/** Jahreszahl: Einheit Jahr/Jahre UND >= 100 (kleine Werte = Dauer). */
-function isYear(unit: string, value: number): boolean {
-  return ["year", "years"].includes(unit.trim().toLowerCase()) && Math.abs(value) >= 100;
-}
-
 /** Slider-Grenzen aus der Antwort ableiten (Spiegel von `_auto_range` im
  *  Backend): 0 bis ~2× der Zahl, auf zwei signifikante Stellen gerundet — bei
  *  Jahreszahlen stattdessen ein enges Fenster (±50 Jahre) um die Zahl. */
 function autoRange(value: number, unit: string): [number, number] {
-  if (isYear(unit, value)) {
+  if (isCalendarYear(unit, value)) {
     const v = Math.round(value);
     return [Math.max(0, v - YEAR_SPAN), v + YEAR_SPAN];
   }
+  return doubleRange(value);
+}
+
+function doubleRange(value: number): [number, number] {
   const raw = Math.max(Math.abs(value) * 2, 1);
   const step = Math.pow(10, Math.max(0, Math.floor(Math.log10(raw)) - 1));
   const hi = Math.round(raw / step) * step;
   return [0, Math.max(hi, Math.abs(value) + step)];
+}
+
+/** Did somebody set these limits? Everything the automatic rule would not have
+ *  produced counts as set by hand and survives an edit. The one exception: until
+ *  12/2026 the web gave years the plain 0–2× range (0 to 4000); that is no choice. */
+function rangeSetByHand(q: UserQuizQuestion): boolean {
+  if (q.answer_value == null || q.range_min == null || q.range_max == null) return false;
+  const stored = [q.range_min, q.range_max];
+  const same = (r: [number, number]) => r[0] === stored[0] && r[1] === stored[1];
+  if (same(autoRange(q.answer_value, q.unit ?? ""))) return false;
+  return !(isCalendarYear(q.unit, q.answer_value) && same(doubleRange(q.answer_value)));
 }
 
 type Draft = {
@@ -71,7 +80,7 @@ function draftOf(q: UserQuizQuestion): Draft {
            correct_index: q.correct_index, district: q.district ?? "", category: q.category,
            explanation: q.explanation ?? "",
            answerValue: estimate && q.answer_value != null ? String(q.answer_value) : "",
-           unit: q.unit ?? "", rangeManual: false,
+           unit: q.unit ?? "", rangeManual: estimate && rangeSetByHand(q),
            rangeMin: q.range_min != null ? String(q.range_min) : "",
            rangeMax: q.range_max != null ? String(q.range_max) : "" };
 }
@@ -113,7 +122,7 @@ function QuestionEditor({ open, initial, editId, onClose, onSaved }: {
   const isEstimate = draft.category === "estimation";
   const av = Number(draft.answerValue.replace(",", "."));
   const hasAv = draft.answerValue.trim() !== "" && Number.isFinite(av);
-  const yearRange = hasAv && isYear(draft.unit, av);
+  const yearRange = hasAv && isCalendarYear(draft.unit, av);
   const [autoLo, autoHi] = hasAv ? autoRange(av, draft.unit) : [0, 0];
   const lo = draft.rangeManual ? Number(draft.rangeMin.replace(",", ".")) : autoLo;
   const hi = draft.rangeManual ? Number(draft.rangeMax.replace(",", ".")) : autoHi;
@@ -214,9 +223,9 @@ function QuestionEditor({ open, initial, editId, onClose, onSaved }: {
                   </>
                 ) : (
                   <>
-                    <div className="rounded-lg border border-border bg-card px-3 py-2 text-sm tabular-nums text-muted-foreground">{nf.format(lo)}</div>
+                    <div className="rounded-lg border border-border bg-card px-3 py-2 text-sm tabular-nums text-muted-foreground">{formatEstimate(lo, yearRange)}</div>
                     <span className="text-xs text-muted-foreground">bis</span>
-                    <div className="rounded-lg border border-border bg-card px-3 py-2 text-sm tabular-nums text-muted-foreground">{hasAv ? nf.format(hi) : "—"}</div>
+                    <div className="rounded-lg border border-border bg-card px-3 py-2 text-sm tabular-nums text-muted-foreground">{hasAv ? formatEstimate(hi, yearRange) : "—"}</div>
                   </>
                 )}
               </div>
