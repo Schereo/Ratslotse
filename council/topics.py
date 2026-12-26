@@ -89,6 +89,8 @@ def _render_items(decisions: list[dict]) -> str:
         line += f"\n  Sitzung: {d.get('session_date') or 'ohne Datum'}"
         if outcome in ("accepted", "noted"):
             line += " – " + ("angenommen" if outcome == "accepted" else "zur Kenntnis genommen")
+            if committee and committee != "Rat":
+                line += f" im {committee} (nicht im Rat)"
         if d.get("kind") == "subvote":
             line += " (Teilabstimmung)"
         lines.append(line)
@@ -231,6 +233,8 @@ def classify_batch(decisions: list[dict], model: str = MODEL):
             source = sources[rid]
             if not outcome_note.states_outcome(source.get("outcome"), summary):
                 summary = outcome_note.plain_summary(source.get("title"), source.get("outcome"))
+            if summary:
+                summary = outcome_note.name_committee(source.get("committee"), summary)
             out[rid] = {"field": field, "tags": tags, "summary": summary,
                         **search_metadata(source, r)}
         if out:
