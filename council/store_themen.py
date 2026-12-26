@@ -589,7 +589,8 @@ class ThemenMixin(StoreBasis):
                LEFT JOIN council_protocols p ON p.ksinr = d.ksinr
                WHERE el.entity_id = ? ORDER BY cs.session_date DESC""", (ent["id"],)).fetchall()
         meta = self._conn.execute(
-            "SELECT description, lat, lon, geojson FROM council_entity_meta WHERE slug = ?", (slug,)).fetchone()
+            "SELECT description, lat, lon, geojson FROM council_entity_meta WHERE slug = ?",
+            (ent["slug"],)).fetchone()
         geo = None
         if meta and meta["lat"] is not None and meta["lon"] is not None:
             geo = {"lat": meta["lat"], "lon": meta["lon"],

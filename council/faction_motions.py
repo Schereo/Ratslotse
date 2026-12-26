@@ -156,6 +156,12 @@ def read_title(title: str, faction_of: FactionOf = _nobody) -> Mover | None:
     return Mover(subject, tuple(movers), day)
 
 
+def _plain(title: str) -> str:
+    """The words alone: committees set quotes, dashes and line breaks
+    ("Digitalisie-rung") differently."""
+    return " ".join(re.findall(r"\w+", re.sub(r"(?<=\w)-(?=[a-zäöüß])", "", title).lower()))
+
+
 def _station_order(s: Station) -> tuple[str, bool]:
     # On a day with both, the council meets after its committee.
     return s.day, s.committee == "Rat"
@@ -177,9 +183,17 @@ def collect(items: Iterable[dict[str, Any]], *, day_from: str, day_to: str,
         motion.stations.append(Station(
             int(r["ksinr"]), r["committee"], r["session_date"], r["item_number"],
             outcome_of(printed.group("result")) if printed else None))
+    # A motion without a template often gets one file per session: the same
+    # movers, day and subject are the same motion all the same.
+    merged: dict[tuple[Any, ...], Motion] = {}
     for m in found.values():
+        first = merged.setdefault((m.day, m.movers, _plain(m.title)), m)
+        if first is not m:
+            first.stations += m.stations
+            first.matter_id = m.matter_id if first.matter_id is None else first.matter_id
+    for m in merged.values():
         m.stations.sort(key=_station_order)
-    return sorted(found.values(), key=lambda m: (m.day, m.title), reverse=True)
+    return sorted(merged.values(), key=lambda m: (m.day, m.title), reverse=True)
 
 
 def add_outcomes(motions: list[Motion], recorded: Iterable[dict[str, Any]],
