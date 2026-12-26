@@ -50,7 +50,7 @@ def test_push_quittung_ignoriert_den_kanal_aber_nicht_das_aus(monkeypatch):
     gesendet = []
     monkeypatch.setattr(delivery, "push_ready", lambda: True)
     monkeypatch.setattr(delivery, "_send_push_and_prune",
-                        lambda d, t, b, data: gesendet.append((d, t, b, data)))
+                        lambda d, t, b, data: gesendet.append((d, t, b, data)) or True)
 
     # „nur E-Mail" meinte Neuigkeiten aus dem Rat, nicht die eigene Quittung.
     assert delivery.push_quittung(_owner("email"), "T", "B", "/council") is True
@@ -81,7 +81,7 @@ def welt(tmp_path, monkeypatch):
     gesendet: list[tuple] = []
     monkeypatch.setattr(delivery, "push_ready", lambda: True)
     monkeypatch.setattr(delivery, "_send_push_and_prune",
-                        lambda d, t, b, data: gesendet.append((t, b, data)))
+                        lambda d, t, b, data: gesendet.append((t, b, data)) or True)
     job = DEEP.DeepJob(id=job_id, user_id=uid, question="Wie ist der Stand beim Stadionneubau?")
     return db, job, gesendet, uid
 

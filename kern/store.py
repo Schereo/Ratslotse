@@ -3920,7 +3920,13 @@ class Store:
                 tuple(ids),
             )
 
-    def drop_pending_notifications(self, owner_id: int, ausser: tuple[str, ...] = ()) -> int:
+    def pending_notification_kinds(self, owner_id: int) -> list[str]:
+        return [r[0] for r in self._conn.execute(
+            "SELECT DISTINCT kind FROM notification_queue WHERE owner_id = ? AND sent_at IS NULL",
+            (owner_id,))]
+
+    def drop_pending_notifications(self, owner_id: int, ausser: tuple[str, ...] = (),
+                                   kinds: tuple[str, ...] = ()) -> int:
         """Alles Unzugestellte dieses Kontos verwerfen. Gibt die Anzahl zurück.
 
         Gedacht für den Moment, in dem jemand Benachrichtigungen abschaltet:
@@ -3933,13 +3939,14 @@ class Store:
 
         ``ausser``: Anlässe, die trotzdem bleiben (die Release-Ankündigung
         geht auch bei ausgeschalteter Zustellung per Mail raus).
+        ``kinds``: only these kinds.
         """
-        platz = ",".join("?" * len(ausser))
-        bedingung = f" AND kind NOT IN ({platz})" if ausser else ""
+        bedingung = f" AND kind NOT IN ({','.join('?' * len(ausser))})" if ausser else ""
+        bedingung += f" AND kind IN ({','.join('?' * len(kinds))})" if kinds else ""
         with self._conn:
             cur = self._conn.execute(
                 "DELETE FROM notification_queue WHERE owner_id = ? AND sent_at IS NULL"
-                + bedingung, (owner_id, *ausser))
+                + bedingung, (owner_id, *ausser, *kinds))
         return cur.rowcount or 0
 
     def undeliverable_notifications(self, limit: int = 50) -> list[dict]:

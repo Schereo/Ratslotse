@@ -910,9 +910,11 @@ notification_queue
   created_at, deliver_after, sent_at, bundled
 ```
 
-Zwei Regeln verhindern Dubletten: `check_committees` überspringt ein Konto, das
-für dieselbe Sitzung schon einen Themen-Treffer hat (**Themen-Treffer gewinnt**),
-und eine Änderungsmeldung geht nur noch **≤ 48 h vor der Sitzung** raus.
+Zwei Regeln verhindern Dubletten: `check_committees` schickt die Tagesordnung
+nicht an ein Konto, das für dieselbe Sitzung schon einen Themen-Treffer gemeldet
+bekam (**Themen-Treffer gewinnt**), und eine Änderungsmeldung geht nur noch
+**≤ 48 h vor der Sitzung** raus. Sie kommt bei allen an, die die Tagesordnung
+bekommen haben, auch mit einem Themen-Treffer.
 
 | Endpunkt | Zweck |
 |---|---|
