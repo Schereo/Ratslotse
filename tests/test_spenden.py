@@ -231,6 +231,14 @@ def test_ein_abgesetzter_punkt_ist_keine_einnahme():
     assert erg["probes"]["nicht_beschlossen"] == 1
 
 
+def test_an_item_without_a_template_number_does_not_stop_the_run():
+    """Six postponed items of the finance committee carry none in the minutes;
+    until 12/2026 the first of them ended every run with a TypeError."""
+    ohne = row("21/0694", None, "Vertagt.", outcome="postponed") | {"template_number": None}
+    mit = row("21/0695", None, "Vertagt.", outcome="postponed")
+    assert donations.lies([ohne, mit])["erledigt"] == ["21/0695"]
+
+
 def test_ueber_den_rat_gezaehlt_fehlt_nicht():
     """21/0003: Das Ausschuss-Protokoll nennt keinen Betrag, das des Rates
     schon. Die Vorlage steht in der Summe — und darf dann nicht zugleich

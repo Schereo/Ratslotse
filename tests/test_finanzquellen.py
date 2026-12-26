@@ -1175,6 +1175,8 @@ ZAHLWORT = {
     "zweiunddreißig": 32,
     "dreiunddreißig": 33,
     "vierunddreißig": 34,
+    "fünfunddreißig": 35,
+    "sechsunddreißig": 36,
 }
 
 DOKU = ROOT / "docs-site" / "src" / "content" / "docs" / "haushalt.md"

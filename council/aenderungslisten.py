@@ -214,7 +214,7 @@ def seiten_woerter(pdf_bytes: bytes) -> list[list[Wort]]:
         ) from e
 
     aus: list[list[Wort]] = []
-    with pymupdf.open(stream=pdf_bytes, filetype="pdf") as doc:
+    with _pdf(pdf_bytes) as doc:
         for page in doc:
             mat = page.rotation_matrix
             woerter: list[Wort] = []
@@ -230,6 +230,16 @@ def seiten_woerter(pdf_bytes: bytes) -> list[list[Wort]]:
 Linien = tuple[list[float], list[float]]
 
 
+def _pdf(pdf_bytes: bytes):
+    """The opened document; a damaged one is a ``ListenFehler`` like any other."""
+    import pymupdf  # noqa: PLC0415 — bewusst optional, s. Modulkopf
+
+    try:
+        return pymupdf.open(stream=pdf_bytes, filetype="pdf")
+    except RuntimeError as e:  # FileDataError: empty, truncated or no PDF at all
+        raise ListenFehler(f"PDF lässt sich nicht öffnen ({e}).") from e
+
+
 def seiten_linien(pdf_bytes: bytes) -> list[Linien]:
     """Je Seite die gezeichneten Tabellenlinien, derotiert wie die Wörter.
 
@@ -241,10 +251,9 @@ def seiten_linien(pdf_bytes: bytes) -> list[Linien]:
     ``l``-Strecken, teils als hauchdünne ``re``-Rechtecke (beide Kanten
     einer 1-pt-Linie); ``_linien_buendeln`` legt die Doppel zusammen.
     """
-    import pymupdf  # noqa: PLC0415 — bewusst optional, s. Modulkopf
 
     aus: list[Linien] = []
-    with pymupdf.open(stream=pdf_bytes, filetype="pdf") as doc:
+    with _pdf(pdf_bytes) as doc:
         for page in doc:
             mat = page.rotation_matrix
             waagerecht: list[float] = []

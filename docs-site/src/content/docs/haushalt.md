@@ -571,12 +571,13 @@ auswählen und die Auswahl vorhandener Quellen nicht unbeabsichtigt ändern.
 
 ## Aktualisierung der Haushaltsdaten
 
-Alle **vierunddreißig** Datenschichten wurden anfangs manuell eingelesen.
+Alle **sechsunddreißig** Datenschichten wurden anfangs manuell eingelesen.
 `check_finanzdaten.py` überwacht die Aktualität am Sonntag. Für **zehn**
 Schichten verarbeitet der Job bereits gespeicherte Anlagen aus dem
-Ratsinformationssystem. Bei den übrigen **vierundzwanzig** meldet er fällige Jahrgänge
+Ratsinformationssystem. Bei den übrigen **sechsundzwanzig** meldet er fällige Jahrgänge
 und nennt Quelle und Skript. Elf stammen aus externen Quellen. Die anderen
-dreizehn liegen im Ratsinformationssystem und haben eigene Importskripte.
+fünfzehn liegen im Ratsinformationssystem und haben eigene Importskripte; der
+Job startet sie, sobald sich der Bestand ihrer Dokumente geändert hat.
 Der Job lädt selbst keine Dateien herunter. Maßgeblich für die Liste ist
 `finanzquellen.REIHENFOLGE`.
 

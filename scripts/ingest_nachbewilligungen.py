@@ -48,7 +48,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from council import herkunft as h  # noqa: E402
+from council import herkunft as h, ris  # noqa: E402
 from council import supplementary_approvals as nb  # noqa: E402
 from council.store import CouncilStore  # noqa: E402
 
@@ -82,9 +82,16 @@ BERICHT_LABEL = ("Rechenschaftsbericht zum Jahresabschluss {year} der "
                  "Kernverwaltung und ihrer nicht rechtsfähigen Stiftungen")
 
 
+def _vorlagen(store: CouncilStore) -> tuple[list[dict], dict[str, list[dict]]]:
+    """Templates and decisions of the series, without the years before it."""
+    vorlagen, beschluesse = store.nachbewilligungs_vorlagen()
+    return ([v for v in vorlagen
+             if (nb.haushaltsjahr(v["template_number"]) or 0) >= nb.SINCE], beschluesse)
+
+
 def _serie(store: CouncilStore, trocken: bool) -> dict:
     """Die RIS-Serie lesen, prüfen, schreiben."""
-    vorlagen, beschluesse = store.nachbewilligungs_vorlagen()
+    vorlagen, beschluesse = _vorlagen(store)
     volltexte = {v["template_number"]: v.get("raw_text") or "" for v in vorlagen}
     serie = nb.aus_vorlagen(vorlagen, beschluesse)
     if not serie:
@@ -133,7 +140,7 @@ def _serie(store: CouncilStore, trocken: bool) -> dict:
                 f"wiedergefunden worden")
     store.save_nachbewilligungen(zeilen, h.Herkunft(
         kind="ris",
-        url="https://www.oldenburg-kreis.de/bi/",
+        url=ris.SEARCH_URL,
         label="Vorlagen im Ratsinformationssystem der Stadt Oldenburg",
         citation="Titel und Beschlussvorschlag der Vorlage",
         probe=nb.PROBE_VOLLTEXT,
@@ -213,8 +220,7 @@ def main() -> dict:
 
         # Für den Abgleich wird die Serie noch einmal als Objekte gebraucht —
         # aus derselben Lesung, damit Probe und Bestand dasselbe meinen.
-        vorlagen, beschluesse = store.nachbewilligungs_vorlagen()
-        serie = nb.aus_vorlagen(vorlagen, beschluesse)
+        serie = nb.aus_vorlagen(*_vorlagen(store))
 
         print("Rechenschaftsberichte, Kapitel 3:")
         result |= _berichte(store, serie, args.trockenlauf)

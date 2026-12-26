@@ -80,6 +80,12 @@ _WAS_SIE_TUN = {
 }
 
 
+#: Dissolved for good. Only here is a missing plan the end of the series; the
+#: others hand in one by one every autumn, so for weeks the newest year exists
+#: for some of them only.
+_DISSOLVED = frozenset({"hafen", "stadion_planung"})
+
+
 def recognize(text: str, typ: str, facets: set[str]) -> bool:
     """Fragt der Wortlaut nach einem Eigenbetrieb oder seinem Plan?"""
     return bool(_TRIFFT.search(text))
@@ -123,9 +129,10 @@ class Store(StoreBasis):
                 # Der Überblick zeigt den JAHRGANG, nicht den Bestand: Ein
                 # Betrieb, den es 2026 nicht mehr gibt, gehört nicht in die
                 # Antwort auf „Was planen die Eigenbetriebe?" — sein letzter
-                # Plan stünde dort neben lauter aktuellen.
-                plaene = [p for p in (self._plan(r["enterprise"], jahr)
-                                      for r in alle) if p and p["year"] == jahr]
+                # Plan stünde dort neben lauter aktuellen. Wer nur noch nicht
+                # vorgelegt hat, steht mit dem Plan des Vorjahres da.
+                plaene = [p for p in (self._plan(r["enterprise"], jahr) for r in alle)
+                          if p and (p["year"] == jahr or p["pending"])]
                 # Ohne Begriffstreffer zählt die Größe des Ausschlags: Wer
                 # allgemein nach den Eigenbetrieben fragt, will zuerst den,
                 # der am weitesten von der Null entfernt ist.
@@ -157,9 +164,10 @@ class Store(StoreBasis):
             "SELECT MAX(year) FROM council_business_plans WHERE enterprise = ?",
             (enterprise,)).fetchone()[0]
         return {**dict(zeile), "prior": dict(davor) if davor else None,
-                # Endet die Reihe VOR dem Jahrgang des Bereichs, ist das keine
+                # Endet die Reihe eines aufgelösten Betriebs, ist das keine
                 # Lücke im Bestand: Dann gibt es schlicht keinen weiteren Plan.
-                "ended": letztes < jahr,
+                "ended": enterprise in _DISSOLVED and letztes < jahr,
+                "pending": jahr if enterprise not in _DISSOLVED and letztes == jahr - 1 else None,
                 "duty": _WAS_SIE_TUN.get(enterprise),
                 "actual": self._abschluss(enterprise, zeile["year"])}
 
@@ -223,6 +231,8 @@ def _plan_zeilen(p: dict, detail: bool) -> list[str]:
         if p.get("prior"):
             kopf += (f"; im Plan {p['prior']['year']} waren es "
                      f"{geld.de_betrag(p['prior']['result'])} Ergebnis")
+        if p.get("pending"):
+            kopf += f"; der Plan {p['pending']} liegt hier noch nicht vor"
         return [kopf]
     zeilen = [f"- {p['enterprise_name']}:"]
     if p.get("duty"):
@@ -243,6 +253,9 @@ def _plan_zeilen(p: dict, detail: bool) -> list[str]:
     if p.get("prior"):
         zeilen.append(f"  - Wirtschaftsplan {p['prior']['year']} (der Plan davor): "
                       f"Ergebnis {geld.de_betrag(p['prior']['result'])}")
+    if p.get("pending"):
+        zeilen.append(f"  - Der Wirtschaftsplan {p['pending']} dieses Betriebs liegt hier "
+                      "noch nicht vor.")
     if p.get("ended"):
         zeilen.append("  - Danach legte dieser Betrieb keinen Wirtschaftsplan mehr "
                       "vor — das ist keine Lücke im Bestand, sondern das Ende der "
@@ -280,8 +293,8 @@ def block(data: dict | None) -> str:
                       f"gibt es nicht; oben steht der jüngste ({data['year']}). Sag das "
                       f"ausdrücklich dazu und gib die Zahlen nicht für "
                       f"{data['year_asked']} aus.")
-    return (f"\nWIRTSCHAFTSPLÄNE DER EIGENBETRIEBE (Jahrgang {data['year']}, je eine "
-            "eigene\nRatsvorlage). Nutze das, wenn nach einem Eigenbetrieb, seinem "
+    return (f"\nWIRTSCHAFTSPLÄNE DER EIGENBETRIEBE (jüngster Jahrgang hier: "
+            f"{data['year']}; je eine eigene\nRatsvorlage). Nutze das, wenn nach einem Eigenbetrieb, seinem "
             "Plan oder seinem\nErgebnis gefragt ist. JEDER „Wirtschaftsplan“ IST EIN "
             "PLAN, KEIN\nJAHRESABSCHLUSS — der Vorsatz für ein Jahr, nicht sein Ergebnis; "
             "wo eine\nZeile „IST laut geprüftem Jahresabschluss“ dabeisteht, ist DAS das "
