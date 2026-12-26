@@ -387,6 +387,23 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ),
     ),
     Messung(
+        key="heute-neu",
+        titel="Heute: neue Treffer, Frage-Feld, große Themen",
+        frage=("Führt „Heute“ weiter — zu den neuen Treffern der eigenen Themen, zu einer "
+               "Frage, zu einem großen Thema?"),
+        ziel=("Mindestens jedes dritte Konto, dem neue Treffer gezeigt werden, öffnet einen "
+              "davon, und mindestens jedes zehnte Konto auf „Heute“ stellt von dort eine Frage. "
+              "Vorher nicht gezählt: Die Seite nannte die Treffer nicht, „Frag den Rat“ war ein "
+              "Knopf auf die Fragen-Seite."),
+        pruefen_am="2027-03-31",
+        trichter=(
+            Trichter("Weiter von Heute", ("today_shown", "today_opened")),
+            Trichter("Neue Treffer", ("today_hits_shown", "today_hits_opened")),
+            Trichter("Frage von Heute aus", ("today_shown", "today_question_asked")),
+            Trichter("Große Themen", ("today_shown", "today_topic_opened")),
+        ),
+    ),
+    Messung(
         key="parteien-seite",
         titel="Parteien-Seite: der Rat von heute",
         frage=("Zeigt die neue Parteien-Seite etwas, wofür Leute wiederkommen: wer was "

@@ -17,7 +17,7 @@ describe("chip-frage", () => {
   });
   it("angetippt: genau einmal", () => {
     c.chipMerken("Was kostet das Stadion?");
-    expect(c.chipEinloesen("Was kostet das Stadion?")).toBe(true);
+    expect(c.chipEinloesen("Was kostet das Stadion?")).toBe("tapped");
     expect(c.chipEinloesen("Was kostet das Stadion?")).toBe(false);
   });
   it("eine andere Frage als die angetippte gilt nicht", () => {

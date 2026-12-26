@@ -540,6 +540,15 @@ FEATURES: dict[str, Feature] = {
                     "an und die Messung vom 31.03.2027 entschieden.",
         docs="app-und-konten#verfolgen-nur-mit-e-mail-adresse",
     ),
+    "heute-neu": Feature(
+        key="heute-neu",
+        description="„Heute“ sagt, was zu den eigenen Themen neu ist, und führt schneller weiter: "
+                    "neue Treffer im Rückblick, ein Eingabefeld für „Frag den Rat“, die großen "
+                    "Themen mit Bild; „Neu bei Ratslotse“ ist ab dem zweiten Besuch eine Zeile.",
+        fertig_wenn="Von Tim auf dev abgenommen und auf Prod angeschaltet, frühestens zwei Wochen "
+                    "nach 4.0.0; die Messung vom 31.03.2027 entscheidet über Feld und Bilderreihe.",
+        docs="app-und-konten#was-auf-heute-steht",
+    ),
     "sitzungsmappe": Feature(
         key="sitzungsmappe",
         description="Die Sitzungsmappe unter Werkzeuge: eine Sitzung als ein Dokument, je Punkt Vorschlag, "

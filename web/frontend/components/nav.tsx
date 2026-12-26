@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { UNREAD_HITS } from "@/lib/unread-hits";
 import { vertrag } from "@/lib/vertrag";
 import { useAuth } from "@/lib/auth";
 import { useFeature } from "@/lib/features";
@@ -67,12 +68,7 @@ export { TABLEISTE_HOEHE, KOPFLEISTE_HOEHE } from "@/lib/tableiste";
 /** RL-903: Zahl ungesehener Themen-Treffer — der Orange-Zähler an
  *  „Meine Themen". Ruhig gepollt (60 s), 0 blendet aus. */
 function useUnreadTopicHits(): number {
-  const { data } = useQuery({
-    queryKey: ["topics-unread"],
-    queryFn: () => vertrag.get("/topics/unread-count"),
-    refetchInterval: 60_000,
-    staleTime: 30_000,
-  });
+  const { data } = useQuery(UNREAD_HITS);
   return data?.total ?? 0;
 }
 

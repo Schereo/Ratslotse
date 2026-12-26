@@ -817,6 +817,30 @@ Wie Themen gegen Tagesordnungen und Beschlüsse gematcht werden, steht in
 [KI-Pipeline](/docs/ki-pipeline/) und
 [Ratsdokumente & Beschlüsse](/docs/beschluesse/).
 
+### Was auf „Heute“ steht
+
+Schalter `heute-neu`. Ohne ihn gilt die bisherige Anordnung.
+
+- **Neue Treffer im Rückblick**: Die Zeile „Neue Treffer zu deinen Themen“ in
+  „Seit deinem letzten Besuch“ trägt dieselbe Zahl wie das Menü. Beide lesen
+  `new_topic_decisions` (`routers/topics.py`): die Beschlüsse seit dem letzten
+  Blick auf die Themen-Übersicht, jeder einmal, auch wenn er zu zwei Themen
+  passt; die Liste liefert `GET /api/today/topic-hits`. Aufklappen ändert nichts
+  am Zähler. Wer einen Treffer öffnet, hat ihn gelesen, wie auf den
+  Themen-Karten. Der Haken an der Zeile und „Alles gesehen“ wirken wie ein Blick
+  auf die Übersicht; „Wieder einblenden“ nimmt ihn zurück, solange die Seite
+  offen ist (`POST /api/topics/overview-seen/undo`).
+- **Eingabefeld „Frag den Rat“**: Die Frage geht mit auf `/fragen` und wird dort
+  gestellt (`components/today/ask-field.tsx`, Marke aus `lib/chip-frage.ts`).
+  Leer abgeschickt öffnet es die Seite, `/` setzt den Fokus hinein.
+- **Große Themen**: die gestalteten Themenseiten als Bilder, ohne die, denen das
+  Konto schon folgt (`components/today/big-topics.tsx`; braucht den Schalter
+  `themenseiten`).
+- **„Neu bei Ratslotse“** steht beim ersten Besuch groß da und ab dem nächsten
+  als eine Zeile; „Ansehen“ klappt sie auf. Ob sie schon zu sehen war, merkt
+  sich der Browser je Konto (`shownBefore` in `lib/neuigkeiten.ts`). Kann er das nicht,
+  bleibt sie groß.
+
 ### Benachrichtigungen: sechs Anlässe, vier Grenzen
 
 Der Zustellkanal sagt **wo**, die Anlässe sagen **wofür**. Beides steht in

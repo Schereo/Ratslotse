@@ -468,6 +468,14 @@ UI_EVENTS: dict[str, str] = {
     "agenda_list_shown": "agenda_list_shown",
     "agenda_list_opened": "agenda_list_opened",
     "agenda_searched": "agenda_searched",
+    # „Heute" (impact measurement `heute-neu`): the page, the line with new
+    # hits, and the three ways on from there.
+    "today_shown": "today_shown",
+    "today_opened": "today_opened",
+    "today_hits_shown": "today_hits_shown",
+    "today_hits_opened": "today_hits_opened",
+    "today_question_asked": "today_question_asked",
+    "today_topic_opened": "today_topic_opened",
     # Where an agenda item comes from and goes to (impact measurement
     # `sitzung-vorbereitung`): shown once per item page that has any of it, and
     # followed — a station, a template named in the text, the topic page.

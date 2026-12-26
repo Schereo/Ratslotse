@@ -668,7 +668,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
   const { user: konto } = useAuth();
   const [q, setQ] = useState("");
   /** Eine Chip-Frage, die auf die Einwilligung wartet (s. den ?q=-Effekt). */
-  const chipFrageRef = useRef<{ text: string; bezug?: Bezug } | null>(null);
+  const chipFrageRef = useRef<{ text: string; bezug?: Bezug; typed?: boolean } | null>(null);
   const einwilligungRef = useRef<HTMLDivElement | null>(null);
   /** Der Tagesordnungspunkt, von dessen Seite die Frage kam (`?ksinr=&top=`,
    *  Plan Sitzungsseite 3.10). Er reist als `screen.refs` mit, bis man ihn
@@ -710,9 +710,9 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
       // (lokal gemessen: leerer Composer unter der Einwilligungs-Karte).
       // Also vorbelegen und merken; sobald die Einwilligung steht, geht
       // sie von selbst raus (Effekt weiter unten).
-      chipFrageRef.current = { text: urlQ, bezug: neuerBezug ?? undefined };
+      chipFrageRef.current = { text: urlQ, bezug: neuerBezug ?? undefined, typed: ausChip === "typed" };
       setQ(urlQ);
-    } else void ask(urlQ, true, neuerBezug);
+    } else void ask(urlQ, ausChip === "tapped", neuerBezug);
     const params = new URLSearchParams(sp.toString());
     params.delete("q");
     params.delete("chip");
@@ -1400,17 +1400,17 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
    *  jeweils genau einen Weg. */
   /** Ein Klick auf einen Vorschlag — im Unterschied zum Tippen ins Feld. */
   /** Eine angetippte Frage stellen. `einmal`: ein Bezug nur für diese Frage. */
-  const frageStellen = (text: string, einmal?: Bezug) => {
+  const frageStellen = (text: string, einmal?: Bezug, typed = false) => {
     if (einstellung === null || einstellung === undefined) {
       // Die Einwilligung steht noch aus. `ask` schwiege, und der Tipp bliebe
       // ohne jede Wirkung (gemessen 21.12.2026: 0 Anfragen). Also ins Feld
       // damit, zur offenen Wahl blättern und nach ihr stellen (Effekt unten).
-      chipFrageRef.current = { text, bezug: einmal };
+      chipFrageRef.current = { text, bezug: einmal, typed };
       setQ(text);
       einwilligungRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    void (rechercheModus ? askDeep(text) : ask(text, true, einmal));
+    void (rechercheModus ? askDeep(text) : ask(text, !typed, einmal));
   };
 
   const neuesGespraech = () => {
@@ -1449,7 +1449,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
     const wartend = chipFrageRef.current;
     chipFrageRef.current = null;
     // Wer sie im Feld inzwischen umgeschrieben hat, schickt sie selbst ab.
-    if (q.trim() === wartend.text.trim()) frageStellen(wartend.text, wartend.bezug);
+    if (q.trim() === wartend.text.trim()) frageStellen(wartend.text, wartend.bezug, wartend.typed);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [einstellung]);
   const [gespraeche, setGespraeche] = useState<GespraechEintrag[]>([]);

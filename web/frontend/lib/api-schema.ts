@@ -8134,6 +8134,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/today/topic-hits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Topic Hits
+         * @description New hits for the account's own topics, for the line in the review.
+         *
+         *     The same decisions the menu counts (``GET /topics/unread-count``):
+         *     everything since the last look at the topics overview. Reading them here
+         *     changes nothing; opening one marks it read
+         *     (``POST /topics/decisions/{id}/seen``), as on the topic cards.
+         */
+        get: operations["topic_hits_api_today_topic_hits_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/today/updates": {
         parameters: {
             query?: never;
@@ -8497,6 +8522,27 @@ export interface paths {
          *     für sie bleibt es beim bisherigen Verhalten.
          */
         post: operations["uebersicht_gesehen_api_topics_overview_seen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/topics/overview-seen/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Overview Unseen
+         * @description Takes the last look back: the hits it silenced count as new again.
+         *     ``previous`` is what ``POST /topics/overview-seen`` answered.
+         */
+        post: operations["overview_unseen_api_topics_overview_seen_undo_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -21712,6 +21758,17 @@ export interface components {
             steps?: string[];
         };
         /**
+         * OverviewSeen
+         * @description ``previous``: when the overview was last looked at before this call,
+         *     null for never. Sent back it takes the look back.
+         */
+        OverviewSeen: {
+            /** Ok */
+            ok: boolean;
+            /** Previous */
+            previous: string | null;
+        };
+        /**
          * PageQuestions
          * @description Vorschlagsfragen unter „Frag den Rat“ (``council/vorschlagsfragen.py``):
          *     bis zu drei, zu genau dieser Seite. Leer, wenn der Schalter aus ist, das
@@ -29560,6 +29617,46 @@ export interface components {
             session_time: string;
             /** Tops */
             tops: string[];
+        };
+        /**
+         * TodayTopicHit
+         * @description A new hit in the review on „Heute": one row per decision, with every
+         *     topic of the account it is new in.
+         */
+        TodayTopicHit: {
+            /** Committee */
+            committee: string;
+            /** Id */
+            id: number;
+            /**
+             * Outcome
+             * @enum {string|null}
+             */
+            outcome: "accepted" | "rejected" | "postponed" | "noted" | "no_decision" | "settled" | null;
+            /** Session Date */
+            session_date: string;
+            /** Title */
+            title: string;
+            /** Topics */
+            topics: components["schemas"]["TodayTopicName"][];
+        };
+        /** TodayTopicHits */
+        TodayTopicHits: {
+            /** Hits */
+            hits: components["schemas"]["TodayTopicHit"][];
+            /** Topic Count */
+            topic_count: number;
+            /** Topics */
+            topics: components["schemas"]["TodayTopicName"][];
+            /** Total */
+            total: number;
+        };
+        /** TodayTopicName */
+        TodayTopicName: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
         };
         /** TodayUpdate */
         TodayUpdate: {
@@ -41447,6 +41544,38 @@ export interface operations {
             };
         };
     };
+    topic_hits_api_today_topic_hits_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodayTopicHits"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     updates_api_today_updates_get: {
         parameters: {
             query?: {
@@ -41923,7 +42052,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/json": components["schemas"]["OverviewSeen"];
+                };
+            };
+        };
+    };
+    overview_unseen_api_topics_overview_seen_undo_post: {
+        parameters: {
+            query?: {
+                previous?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
                     "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -42831,4 +42991,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 91aa9e210c88374100ecdca030387a104706c197c5784247c6d164143678d140
+// vertrag-sha256: a32022d8153e9e980e9dec5881a41c7566a15cfed13e295267fb0ae7e4ae1875

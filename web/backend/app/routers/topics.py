@@ -39,7 +39,7 @@ from __future__ import annotations
 
 import re
 import logging
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, cast
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, status
@@ -49,8 +49,8 @@ from council.city_topics import bild_key
 from council.committee_rules import RENAMED
 from council.store import CouncilStore
 
-from ..antworten import (CityTopicMatch, MarkedHits, Ok, SubscriptionRemoved, SubscriptionSet,
-                         Subscriptions, TopicDecisions, TopicDescription, TopicHit, TopicHitList,
+from ..antworten import (CityTopicMatch, MarkedHits, Ok, OverviewSeen, SubscriptionRemoved,
+                         SubscriptionSet, Subscriptions, TopicDecisions, TopicDescription, TopicHit, TopicHitList,
                          TopicQuestion, TopicSuggestions, UnreadTopicHits)
 from .. import response_cache
 from ..clients import client_kind
@@ -1080,23 +1080,50 @@ def update_topic(
     )
 
 
+def new_topic_decisions(store: Store, council: CouncilStore, owner_id: int) -> list[tuple[dict, list[int]]]:
+    """What is new for the account since the last look at the overview: the
+    decisions, latest first, each with the topics it matched.
+
+    One count for the menu and for „Heute". A decision that matches two topics
+    is one new thing, and one that no longer exists (re-reading the minutes
+    gives new ids) is none: the number promised rows nobody could open."""
+    topics_of: dict[int, list[int]] = {}
+    for topic_id, decision_id in store.new_hits_since_overview(owner_id):
+        topics_of.setdefault(decision_id, []).append(topic_id)
+    rows = council.get_decisions_by_ids(list(topics_of))
+    rows.sort(key=lambda d: (d["session_date"] or "", d["id"]), reverse=True)
+    return [(d, topics_of[d["id"]]) for d in rows]
+
+
 @router.get("/unread-count")
-def unread_count(user: dict = Depends(require_active), store: Store = Depends(get_store)) -> UnreadTopicHits:
+def unread_count(user: dict = Depends(require_active), store: Store = Depends(get_store),
+                 council: CouncilStore = Depends(get_council_store)) -> UnreadTopicHits:
     """RL-903: der Zähler an „Meine Themen" (Seitenleiste und Punkt in der
     Tab-Leiste) — Treffer, die seit dem letzten Blick auf die Übersicht
     dazugekommen sind. Die Bubble kündigt Neues an; wer nachgesehen hat, soll
     sie nicht erst durch Öffnen jedes einzelnen Themas loswerden (Tims Wunsch
     18.08.). Welches Thema neue Treffer hat, sagt weiter das „n neu" dort."""
-    return {"total": store.neue_treffer_seit_uebersicht(user["id"])}
+    return {"total": len(new_topic_decisions(store, council, user["id"]))}
 
 
 @router.post("/overview-seen")
 def uebersicht_gesehen(user: dict = Depends(require_active),
-                       store: Store = Depends(get_store)) -> Ok:
+                       store: Store = Depends(get_store)) -> OverviewSeen:
     """Die Themen-Übersicht wurde geöffnet — ab jetzt zählt für die Bubble
     nur noch, was danach dazukommt. Ältere App-Versionen rufen das nie auf;
     für sie bleibt es beim bisherigen Verhalten."""
-    store.topics_uebersicht_gesehen(user["id"])
+    return {"ok": True, "previous": store.topics_uebersicht_gesehen(user["id"])}
+
+
+@router.post("/overview-seen/undo")
+def overview_unseen(previous: datetime | None = None, user: dict = Depends(require_active),
+                    store: Store = Depends(get_store)) -> Ok:
+    """Takes the last look back: the hits it silenced count as new again.
+    ``previous`` is what ``POST /topics/overview-seen`` answered."""
+    if previous and previous.tzinfo is None:
+        raise HTTPException(422, "Der Zeitpunkt braucht eine Zeitzone.")
+    store.topics_overview_unseen(
+        user["id"], previous.astimezone(UTC).isoformat(timespec="seconds") if previous else None)
     return {"ok": True}
 
 

@@ -34,7 +34,7 @@ const fmtDate = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString(
  * (Jahrestage zuerst); ohne freigegebenes Fundstück entfällt die Karte
  * ersatzlos. Ein Fund pro Tag, morgen wartet der nächste.
  */
-export function FundstueckCard({ size }: { size?: WidgetSize }) {
+export function FundstueckCard({ size, className }: { size?: WidgetSize; className?: string }) {
   const { data } = useQuery({
     queryKey: ["fundstueck"],
     queryFn: () => api.get<Fundstueck>("/council/daily-find"),
@@ -43,7 +43,7 @@ export function FundstueckCard({ size }: { size?: WidgetSize }) {
   if (!data?.found) return null;
 
   return (
-    <HeuteWidget id="fundstueck" title="Fundstück des Tages" icon={Lightbulb} size={size}
+    <HeuteWidget id="fundstueck" title="Fundstück des Tages" icon={Lightbulb} size={size} className={className}
       footer={<div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <Button size="sm" asChild>
           <Link href={decisionHref(data.decision_id)}>Zum Beschluss <ArrowRight className="!size-3.5" /></Link>
@@ -58,7 +58,7 @@ export function FundstueckCard({ size }: { size?: WidgetSize }) {
           <OutcomeDot outcome={data.outcome} />
           <span>
             {detail !== "compact" && `${data.committee} · `}{fmtDate(data.session_date)}
-            {detail === "expanded" && data.vote && ` · ${voteLabel(data.vote)}`}
+            {(detail === "expanded" || (detail === "standard" && size !== "wide")) && data.vote && ` · ${voteLabel(data.vote)}`}
           </span>
         </div>
       </>}

@@ -6582,6 +6582,14 @@ class Store:
         ("agenda_list_shown", "Sitzung: Tagesordnung als Liste gezeigt"),
         ("agenda_list_opened", "Sitzung: Punkt aus der Liste geöffnet"),
         ("agenda_searched", "Sitzung: in der Tagesordnung gesucht"),
+        # Seit 12/2026: „Heute" (Messung ``heute-neu``) — die Seite, die Zeile
+        # mit neuen Treffern, und was man von dort öffnet.
+        ("today_shown", "Heute: Seite gezeigt"),
+        ("today_opened", "Heute: etwas geöffnet"),
+        ("today_hits_shown", "Heute: neue Treffer gezeigt"),
+        ("today_hits_opened", "Heute: neuen Treffer geöffnet"),
+        ("today_question_asked", "Heute: Frage gestellt"),
+        ("today_topic_opened", "Heute: großes Thema geöffnet"),
         # Seit 12/2026: „Steht an" auf den Themenkarten (Messung
         # ``themen-steht-an``) — gezeigt, und ein Punkt daraus geöffnet.
         ("topic_upcoming_shown", "Meine Themen: „Steht an“ gezeigt"),
@@ -7850,11 +7858,19 @@ class Store:
         Ein leeres ``matched_at`` ist der Vorgabewert der Spalte und heißt
         „schon lange bekannt" (s. ``_reparatur_matched_at``); nach dem ersten
         Besuch zählen solche Zeilen deshalb nicht mehr mit.
+
+        Dieser Store kennt die Beschlüsse nicht: Das Menü und „Heute" lassen
+        verschwundene weg (``topics.new_topic_decisions`` im Backend).
         """
+        return len(self.new_hits_since_overview(owner_id))
+
+    def new_hits_since_overview(self, owner_id: int) -> list[tuple[int, int]]:
+        """The hits behind ``neue_treffer_seit_uebersicht`` as (topic_id,
+        decision_id)."""
         as_of = self._conn.execute(
             "SELECT topics_seen_at FROM web_users WHERE id = ?", (owner_id,)).fetchone()
         seit = as_of["topics_seen_at"] if as_of else None
-        sql = """SELECT COUNT(*) FROM council_topic_matches m
+        sql = """SELECT m.topic_id, m.decision_id FROM council_topic_matches m
                  JOIN topics t ON t.id = m.topic_id AND t.owner_id = m.owner_id
                  LEFT JOIN topic_hits_seen s
                    ON s.owner_id = m.owner_id AND s.topic_id = m.topic_id
@@ -7864,16 +7880,29 @@ class Store:
         if seit:
             sql += " AND m.matched_at > ?"
             params.append(seit)
-        return self._conn.execute(sql, params).fetchone()[0]
+        return [(r["topic_id"], r["decision_id"]) for r in self._conn.execute(sql, params)]
 
-    def topics_uebersicht_gesehen(self, owner_id: int) -> None:
+    def topics_uebersicht_gesehen(self, owner_id: int) -> str | None:
         """Merkt sich, dass die Themen-Übersicht gerade offen war — ab hier
-        zählt für die Bubble nur noch, was danach dazukommt."""
+        zählt für die Bubble nur noch, was danach dazukommt. Rückgabe: der
+        Zeitpunkt davor, für ``topics_overview_unseen``."""
         from datetime import datetime
         now = datetime.now(UTC).isoformat(timespec="seconds")
         with self._conn:
+            row = self._conn.execute("SELECT topics_seen_at FROM web_users WHERE id = ?",
+                                     (owner_id,)).fetchone()
             self._conn.execute("UPDATE web_users SET topics_seen_at = ? WHERE id = ?",
                                (now, owner_id))
+        return row["topics_seen_at"] if row else None
+
+    def topics_overview_unseen(self, owner_id: int, previous: str | None) -> None:
+        """Takes ``topics_uebersicht_gesehen`` back („Wieder einblenden" on
+        „Heute"). Only ever backwards: a later look at the overview from another
+        device stays, and nobody can silence what is still to come."""
+        with self._conn:
+            self._conn.execute(
+                "UPDATE web_users SET topics_seen_at = ? WHERE id = ? AND topics_seen_at > ?",
+                (previous, owner_id, previous or ""))
 
     def mark_topic_hits_seen(self, owner_id: int, topic_id: int) -> int:
         """Alle aktuellen Treffer eines Themas als gesehen markieren (RL-903).

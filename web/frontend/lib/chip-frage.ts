@@ -13,21 +13,25 @@
 const SCHLUESSEL = "ratslotse:chip-frage";
 const GUELTIG_MS = 10 * 60 * 1000;
 
-export function chipMerken(frage: string): void {
+/** `typed`: written in a field on another page and sent from there — asked at
+ *  once as well, but not counted as a tapped suggestion. */
+export function chipMerken(frage: string, typed = false): void {
   try {
-    sessionStorage.setItem(SCHLUESSEL, JSON.stringify({ frage, zeit: Date.now() }));
+    sessionStorage.setItem(SCHLUESSEL, JSON.stringify({ frage, zeit: Date.now(), typed }));
   } catch { /* privates Fenster: dann eben nur vorbelegen */ }
 }
 
-/** Wurde GENAU diese Frage eben angetippt? Löst die Marke ein (einmalig). */
-export function chipEinloesen(frage: string): boolean {
+/** Wurde GENAU diese Frage eben angetippt oder drüben abgeschickt? Löst die
+ *  Marke ein (einmalig). */
+export function chipEinloesen(frage: string): "tapped" | "typed" | false {
   try {
     const roh = sessionStorage.getItem(SCHLUESSEL);
     if (!roh) return false;
     sessionStorage.removeItem(SCHLUESSEL);
-    const marke = JSON.parse(roh) as { frage?: unknown; zeit?: unknown };
-    return marke.frage === frage && typeof marke.zeit === "number"
+    const marke = JSON.parse(roh) as { frage?: unknown; zeit?: unknown; typed?: unknown };
+    const gilt = marke.frage === frage && typeof marke.zeit === "number"
       && Date.now() - marke.zeit < GUELTIG_MS;
+    return gilt && (marke.typed === true ? "typed" : "tapped");
   } catch {
     return false;
   }
