@@ -34,7 +34,7 @@ def sent(monkeypatch) -> list[tuple[str, str]]:
     and the model stays out of it."""
     mails: list[tuple[str, str]] = []
     monkeypatch.setattr(follow, "_send_confirmation", lambda email, _name, token: mails.append((email, token)))
-    monkeypatch.setattr(follow, "_describe_and_match", lambda *_: None)
+    monkeypatch.setattr(follow, "describe_and_match", lambda *_: None)
     monkeypatch.setattr(follow, "_names_on_page", lambda _council, _body: [TOPIC])
     return mails
 
@@ -95,6 +95,22 @@ def test_a_decision_offers_its_place_and_never_a_kind_of_paper():
     names = ["Bebauungsplan", "Bebauungsplan N-777 E", "Alexanderstraße", "Fliegerhorst", "Beirat für Inklusion"]
     assert topic_of(plan, [{"name": n, "kind": "ort"} for n in names]) == "Fliegerhorst"
     assert topic_of({"title": "Jahresabschluss 2025"}, [{"name": "Jahresabschluss", "kind": "projekt"}]) is None
+
+
+def test_the_bell_offers_what_the_title_is_about_never_who_asked():
+    """The first tap follows without asking. Until 12/2026 it took the name
+    that stood first as a string: "NABU" from a motion on patio heaters."""
+    def offer(title: str, **entities: str) -> str | None:
+        return topic_of({"title": title, "summary": "Der NABU stellt den Antrag vor."},
+                        [{"name": n.replace("_", " "), "kind": k} for n, k in entities.items()], title_only=True)
+
+    assert offer("Verbot von Heizpilzen in der Außengastronomie - NABU, 22.09.2020", NABU="organisation") is None
+    assert offer("Klimaanpassung 2018 Bäume Mikroklima (BUND, 26.08.2018)", BUND="organisation") is None
+    assert offer("Erinnerungszeichen zur Geschichte des Stadthafens", Hafen="place") is None
+    assert offer("Änderung 84 des Flächennutzungsplanes 1996 (nördlich Eßkamp/östlich Südbäke)",
+                 Flächennutzungsplan="project", Eßkamp="place") == "Eßkamp"
+    assert offer("Sachstand IGS Flötenteich (CDU-Fraktion vom 28.02.2017)", IGS_Flötenteich="organisation") \
+        == "IGS Flötenteich"
 
 
 def test_a_forged_link_follows_nothing(client, store, sent):

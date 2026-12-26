@@ -54,11 +54,9 @@ export function nachfrageSatz(f: Pick<Nachfrage, "topics" | "committees" | "miss
   return `Soll Lotti dir per E-Mail Bescheid sagen, wenn sich ${worueber} etwas tut?`;
 }
 
-export function MeldungenNachfrage({ className }: { className?: string }) {
-  const { user, refresh } = useAuth();
-  const qc = useQueryClient();
+function useNachfrage() {
+  const { user } = useAuth();
   const aus = user?.delivery_channel === "off";
-
   const frage = useQuery({
     queryKey: NACHFRAGE_KEY,
     queryFn: () => api.get<Nachfrage>("/account/delivery-ask"),
@@ -67,7 +65,16 @@ export function MeldungenNachfrage({ className }: { className?: string }) {
     staleTime: 5 * 60_000,
     retry: false,
   });
-  const zeigen = aus && frage.data?.ask === true;
+  return { frage, zeigen: aus && frage.data?.ask === true };
+}
+
+/** Is Lotti asking this account right now? */
+export const useDeliveryAsk = (): boolean => useNachfrage().zeigen;
+
+export function MeldungenNachfrage({ className }: { className?: string }) {
+  const { user, refresh } = useAuth();
+  const qc = useQueryClient();
+  const { frage, zeigen } = useNachfrage();
 
   // „Gezeigt" einmal je Seitenaufbau — der Nenner zu Ja und Nein.
   const gemeldet = useRef(false);

@@ -1,5 +1,7 @@
 "use client";
 
+/** The pieces of the saved list: what "Merkliste" and the tab "Gemerkt" share. */
+
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -9,17 +11,23 @@ import {
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import type { BookmarkEntry, CouncilSession } from "@/lib/types";
-import {
-  Badge, Button, Card, CardListSkeleton, EmptyState, ErrorState, Input, PageHeader,
-  Segmented, Switch, formatDate, toast,
-} from "@/components/ui";
+import { Badge, Button, Card, EmptyState, Input, Segmented, Switch, formatDate, toast } from "@/components/ui";
 import { OutcomeDot, OUTCOME_META } from "@/components/decision-ui";
+import { cn } from "@/lib/utils";
+
+/** What the button does since the list is called "Gemerkt" (flag `bescheid`). */
+export const UNSAVE = "Nicht mehr merken";
+export const UNSAVED = "Nicht mehr gemerkt.";
 
 type Filter = "all" | "open" | "decided" | "sessions";
-type Actions = {
+export type BookmarkActions = {
   onDelete: (id: number) => void;
   onNotify: (id: number, enabled: boolean) => void;
   busy: boolean;
+  /** The card in "Was du verfolgst" (flag `bescheid`): the switch says
+   *  "Bescheid" as everywhere, its whole row takes the tap, and the outcome
+   *  stands there once. */
+  inTab?: boolean;
 };
 
 function status(entry: BookmarkEntry): { label: string; color: "slate" | "blue" | "green" | "amber" } {
@@ -49,10 +57,14 @@ function category(entry: BookmarkEntry): Exclude<Filter, "all"> | "other" {
   return "other";
 }
 
-function BookmarkCard({ entry, onDelete, onNotify, busy, showSession = true }: {
+export function BookmarkCard({ entry, onDelete, onNotify, busy, inTab = false, showSession = true }: {
   entry: BookmarkEntry;
   showSession?: boolean;
-} & Actions) {
+} & BookmarkActions) {
+  const Row = inTab ? "label" : "div";
+  const away = inTab ? UNSAVE : "Aus der Merkliste entfernen";
+  const hint = inTab ? "Bescheid beim Ergebnis" : "Beim Ergebnis benachrichtigen";
+  const icon = cn("h-8 w-8", inTab && "relative after:absolute after:-inset-1.5 after:content-['']");
   const meta = status(entry);
   const canNotify = entry.kind === "agenda_item" && !entry.decision && !entry.is_group;
   return (
@@ -61,7 +73,7 @@ function BookmarkCard({ entry, onDelete, onNotify, busy, showSession = true }: {
         <Link href={entry.url} className="group min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             {entry.item_number && <span className="font-mono text-xs font-semibold text-muted-foreground">{entry.item_number}</span>}
-            <Badge color={meta.color}>{meta.label}</Badge>
+            {!(inTab && entry.decision?.outcome) && <Badge color={meta.color}>{meta.label}</Badge>}
             {entry.kind === "session" && <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />}
             {entry.decision?.outcome && <OutcomeDot outcome={entry.decision.outcome} />}
           </div>
@@ -79,11 +91,11 @@ function BookmarkCard({ entry, onDelete, onNotify, busy, showSession = true }: {
         </Link>
         <div className="flex shrink-0 items-center gap-1">
           <Button variant="ghost" size="icon" onClick={() => onDelete(entry.id)} disabled={busy}
-            aria-label="Aus der Merkliste entfernen" title="Aus der Merkliste entfernen"
-            className="h-8 w-8 text-muted-foreground hover:text-destructive">
+            aria-label={away} title={away}
+            className={cn(icon, "text-muted-foreground hover:text-destructive")}>
             <Trash2 />
           </Button>
-          <Button asChild variant="ghost" size="icon" className="h-8 w-8">
+          <Button asChild variant="ghost" size="icon" className={icon}>
             <Link href={entry.url} aria-label="Eintrag öffnen" title="Eintrag öffnen"><ChevronRight /></Link>
           </Button>
         </div>
@@ -95,16 +107,16 @@ function BookmarkCard({ entry, onDelete, onNotify, busy, showSession = true }: {
         </div>
       )}
       {canNotify && (
-        <div data-notification-row className="mt-auto flex items-center gap-3 border-t border-border bg-muted/30 px-4 py-3">
+        <Row data-notification-row className={cn("mt-auto flex items-center gap-3 border-t border-border bg-muted/30 px-4 py-3", inTab && "cursor-pointer")}>
           <Bell className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-foreground">Beim Ergebnis benachrichtigen</p>
+            <p className="text-sm font-medium text-foreground">{hint}</p>
             <p className="text-xs text-muted-foreground">Sobald das öffentliche Protokoll verarbeitet ist.</p>
           </div>
           <Switch checked={entry.notify_result}
             onCheckedChange={(enabled) => onNotify(entry.id, enabled)}
-            disabled={busy} aria-label="Beim Ergebnis benachrichtigen" />
-        </div>
+            disabled={busy} aria-label={hint} />
+        </Row>
       )}
     </Card>
   );
@@ -121,12 +133,12 @@ function sessionSummary(entries: BookmarkEntry[]): string {
   ].filter(Boolean).join(" · ");
 }
 
-function SessionCluster({ groupKey, session, entries, forceExpanded, ...actions }: {
+export function SessionCluster({ groupKey, session, entries, forceExpanded, ...actions }: {
   groupKey: string;
   session: CouncilSession | null;
   entries: BookmarkEntry[];
   forceExpanded: boolean;
-} & Actions) {
+} & BookmarkActions) {
   const [open, setOpen] = useState(false);
   const expanded = forceExpanded || open;
   const panelId = `bookmark-group-${groupKey.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
@@ -169,7 +181,9 @@ function SessionCluster({ groupKey, session, entries, forceExpanded, ...actions 
   );
 }
 
-function groupBySession(entries: BookmarkEntry[]) {
+export type SessionGroup = { key: string; session: CouncilSession | null; entries: BookmarkEntry[] };
+
+function groupBySession(entries: BookmarkEntry[]): SessionGroup[] {
   const groups = new Map<string, { session: CouncilSession | null; entries: BookmarkEntry[] }>();
   for (const entry of entries) {
     const key = entry.ksinr != null ? `session-${entry.ksinr}` : `entry-${entry.id}`;
@@ -180,7 +194,8 @@ function groupBySession(entries: BookmarkEntry[]) {
   return Array.from(groups, ([key, value]) => ({ key, ...value }));
 }
 
-export default function BookmarksPage() {
+/** Loading, searching and switching the saved entries. */
+export function useBookmarkList({ inTab = false }: { inTab?: boolean } = {}) {
   const qc = useQueryClient();
   const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
@@ -190,7 +205,7 @@ export default function BookmarksPage() {
   });
   const remove = useMutation({
     mutationFn: (id: number) => api.del(`/bookmarks/${id}`),
-    onSuccess: () => { toast.success("Aus der Merkliste entfernt."); qc.invalidateQueries({ queryKey: ["bookmarks"] }); },
+    onSuccess: () => { toast.success(inTab ? UNSAVED : "Aus der Merkliste entfernt."); qc.invalidateQueries({ queryKey: ["bookmarks"] }); },
     onError: () => toast.error("Entfernen hat nicht geklappt."),
   });
   const notification = useMutation({
@@ -225,85 +240,69 @@ export default function BookmarksPage() {
   }, [entries, filter, search]);
   const grouped = useMemo(() => groupBySession(filtered), [filtered]);
   const busy = remove.isPending || notification.isPending;
-  const actions: Actions = {
+  const actions: BookmarkActions = {
     busy,
     onDelete: (id) => remove.mutate(id),
     onNotify: (id, enabled) => notification.mutate({ id, enabled }),
   };
+  const leeren = () => { setSearch(""); setFilter("all"); };
+  return { query, entries, filter, setFilter, search, setSearch, leeren, counts, filtered, grouped, actions };
+}
+type BookmarkList = ReturnType<typeof useBookmarkList>;
 
-  if (query.isPending) return <><PageHeader title="Merkliste" description="Deine gespeicherten Ratsinhalte an einem Ort." /><div className="mt-6"><CardListSkeleton rows={4} /></div></>;
-  if (query.isError) return <><PageHeader title="Merkliste" description="Deine gespeicherten Ratsinhalte an einem Ort." /><div className="mt-6"><ErrorState title="Merkliste konnte nicht geladen werden" onRetry={() => void query.refetch()} busy={query.isFetching} /></div></>;
-
+export function BookmarkFilter({ list, inline = false, className }: {
+  list: BookmarkList;
+  /** In the tab: search and filter side by side as soon as there is room. */
+  inline?: boolean;
+  className?: string;
+}) {
+  const { search, setSearch, filter, setFilter, counts } = list;
   return (
-    <div className="mx-auto max-w-5xl">
-      <PageHeader title="Merkliste" description="Nach Sitzung gebündelt – damit auch viele gemerkte TOPs übersichtlich bleiben." />
-      {!entries.length ? (
-        <div className="mt-6">
-          {/* Lotti statt grauem Symbol, und beide Wege zum Merken: Meist merkt
-              man sich einen Beschluss aus der Suche — der Knopf führte bis
-              10/2026 nur zu den Sitzungen. */}
-          <EmptyState mascot="search" title="Deine Merkliste ist noch leer"
-            hint="Tippe auf das Lesezeichen an einem Beschluss, einer Sitzung oder einem Tagesordnungspunkt — hier findest du alles wieder."
-            action={
-              <div className="flex flex-wrap justify-center gap-2">
-                <Button asChild variant="primary"><Link href="/council">Beschlüsse durchsuchen</Link></Button>
-                <Button asChild variant="secondary"><Link href="/council?tab=sessions">Sitzungen ansehen</Link></Button>
-              </div>
-            } />
-        </div>
-      ) : (
-        <>
-          <Card className="mt-6 p-3 sm:p-4">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-              <Input data-search value={search} onChange={(event) => setSearch(event.target.value)}
-                placeholder="Merkliste durchsuchen …" aria-label="Merkliste durchsuchen" className="pl-9 pr-10" />
-              {search && (
-                <button type="button" onClick={() => setSearch("")} aria-label="Suche leeren"
-                  className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground">
-                  <X className="h-4 w-4" aria-hidden />
-                </button>
-              )}
-            </div>
-            <div className="mt-3">
-              <Segmented value={filter} onChange={setFilter} tone="primary" className="grid w-full grid-cols-2 sm:flex"
-                options={[
-                  { value: "all", label: <>Alle <span className="tabular-nums opacity-75">{counts.all}</span></>, icon: Bookmark },
-                  { value: "open", label: <>Offen <span className="tabular-nums opacity-75">{counts.open}</span></>, icon: Bell },
-                  { value: "decided", label: <>Entschieden <span className="tabular-nums opacity-75">{counts.decided}</span></>, icon: FileCheck2 },
-                  { value: "sessions", label: <>Sitzungen <span className="tabular-nums opacity-75">{counts.sessions}</span></>, icon: CalendarDays },
-                ]} />
-            </div>
-          </Card>
+    <Card className={cn("p-3 sm:p-4", inline && "sm:p-3 desk:flex desk:items-center desk:gap-3", className)}>
+      <div className={cn("relative", inline && "desk:min-w-0 desk:flex-1")}>
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+        <Input data-search value={search} onChange={(event) => setSearch(event.target.value)}
+          placeholder={`${inline ? "Gemerktes" : "Merkliste"} durchsuchen …`} aria-label={`${inline ? "Gemerktes" : "Merkliste"} durchsuchen`} className="pl-9 pr-10" />
+        {search && (
+          <button type="button" onClick={() => setSearch("")} aria-label="Suche leeren"
+            className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground">
+            <X className="h-4 w-4" aria-hidden />
+          </button>
+        )}
+      </div>
+      <div className={cn("mt-3", inline && "desk:mt-0 desk:flex-none")}>
+        <Segmented value={filter} onChange={setFilter} tone="primary" className="grid w-full grid-cols-2 sm:flex"
+          options={[
+            { value: "all", label: <>Alle <span className="tabular-nums opacity-75">{counts.all}</span></>, icon: Bookmark },
+            { value: "open", label: <>Offen <span className="tabular-nums opacity-75">{counts.open}</span></>, icon: Bell },
+            { value: "decided", label: <>Entschieden <span className="tabular-nums opacity-75">{counts.decided}</span></>, icon: FileCheck2 },
+            { value: "sessions", label: <>Sitzungen <span className="tabular-nums opacity-75">{counts.sessions}</span></>, icon: CalendarDays },
+          ]} />
+      </div>
+    </Card>
+  );
+}
 
-          {filtered.length ? (
-            <section className="mt-6" aria-label="Gefilterte Merkliste">
-              <div className="mb-3 flex items-baseline justify-between gap-3">
-                <h2 className="font-display text-lg font-bold text-foreground">
-                  {filtered.length} {filtered.length === 1 ? "gemerkter Eintrag" : "gemerkte Einträge"}
-                </h2>
-                <p className="text-xs text-muted-foreground">
-                  {grouped.length} {grouped.length === 1 ? "Sitzung" : "Sitzungen"}
-                </p>
-              </div>
-              <div className="space-y-3">
-                {grouped.map((group) => group.session || group.entries[0]?.ksinr != null ? (
-                  <SessionCluster key={group.key} groupKey={group.key} session={group.session}
-                    entries={group.entries} forceExpanded={Boolean(search.trim())} {...actions} />
-                ) : (
-                  <BookmarkCard key={group.key} entry={group.entries[0]} {...actions} />
-                ))}
-              </div>
-            </section>
-          ) : (
-            <div className="mt-6">
-              <EmptyState icon={Search} title="Nichts Passendes in deiner Merkliste"
-                hint="Ändere den Filter oder suche mit einem anderen Begriff."
-                action={<Button variant="secondary" onClick={() => { setSearch(""); setFilter("all"); }}>Filter zurücksetzen</Button>} />
-            </div>
-          )}
-        </>
-      )}
-    </div>
+/** Lotti statt grauem Symbol, und beide Wege zum Merken: Meist merkt
+ *  man sich einen Beschluss aus der Suche — der Knopf führte bis
+ *  10/2026 nur zu den Sitzungen. */
+export function BookmarksEmpty({ title = "Deine Merkliste ist noch leer" }: { title?: string }) {
+  return (
+    <EmptyState mascot="search" title={title}
+      hint="Tippe auf das Lesezeichen an einem Beschluss, einer Sitzung oder einem Tagesordnungspunkt — hier findest du alles wieder."
+      action={
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button asChild variant="primary"><Link href="/council">Beschlüsse durchsuchen</Link></Button>
+          <Button asChild variant="secondary"><Link href="/council?tab=sessions">Sitzungen ansehen</Link></Button>
+        </div>
+      } />
+  );
+}
+
+export function BookmarksNoMatch({ onReset, title = "Nichts Passendes in deiner Merkliste" }: { onReset: () => void; title?: string }) {
+  return (
+    <EmptyState icon={Search} title={title}
+      hint="Ändere den Filter oder suche mit einem anderen Begriff."
+      action={<Button variant="secondary" onClick={onReset}>Filter zurücksetzen</Button>} />
   );
 }

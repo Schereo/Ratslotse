@@ -661,7 +661,8 @@ iOS-Schrift.
   - **„Verfolgen“ steht in der Kopfzeile neben „Teilen“**, in derselben
     stillen Form. Für Gäste klappt dort das Feld für die E-Mail-Adresse auf:
     auf dem Handy im Fluss, ab `sm` als kleine Fläche über dem Bild, sonst
-    schöbe es den ganzen Auftakt nach unten.
+    schöbe es den ganzen Auftakt nach unten. Mit dem Schalter `bescheid` steht
+    dort die Pille „Bescheid“ (§ 6).
   - **Frag den Rat ist der Fuß des Auftakts** (`FragDenRatChat gross rollen`),
     für Gäste wie für Angemeldete: das Feld in voller Breite, darunter drei
     Fragen als Pillen — kurz beschriftet (`beispielfragen_kurz`), gestellt
@@ -768,7 +769,9 @@ iOS-Schrift.
     steht immer im Dokument). Darunter **eine** Reihe mit dem, was man hier
     tun kann: mit Konto das Fragefeld und „Verfolgen“, für Gäste nur
     „Kostenlos verfolgen“. Kein Fragefeld für Gäste — es führte nur zur
-    Anmeldung (Tim, 21.12.2026).
+    Anmeldung (Tim, 21.12.2026). Mit dem Schalter `bescheid` ist „Verfolgen“
+    die Pille „Bescheid“ in der Kopfzeile; der große Knopf der Gäste heißt
+    „Kostenlos Bescheid bekommen“ und klappt dieselbe Auswahl auf.
   - **Wichtige Beschlüsse** erst ab acht Vorgängen, höchstens drei, der erste
     in Bricolage groß. Der Text ist die Kurzfassung, der amtliche Titel
     darunter der Link. Findet sich nichts, das trägt, fehlt der Abschnitt.
@@ -1322,8 +1325,8 @@ iOS-Schrift.
     Löcher. Vorsitz mit Hammer in Signal, wie auf der Personen-Seite.
   - Es steht nur da, was belegt ist: kein Satz „Vorsitz unbekannt“.
 - **Große Themen** (`components/grosse-themen.tsx`, seit 4.0.0): die
-  gestalteten Themenseiten als waagerechte Bilderreihe in der leeren Suche und
-  über der Themenliste. Je Kachel Titelbild und Name, sonst nichts; der
+  gestalteten Themenseiten als waagerechte Bilderreihe in der leeren Suche,
+  über der Themenliste und (Schalter `bescheid`) unter den eigenen Themen. Je Kachel Titelbild und Name, sonst nichts; der
   Bildnachweis steht auf der Seite dahinter. Mit Suchwort oder Filter weg.
   - **Als Kacheln** (`GrosseThemenKacheln`, Startseite und „Heute“): Die Themen
     kommen als Eigenschaft. Schmal die Reihe zum Wischen, ab dem breiten
@@ -1415,7 +1418,8 @@ eigene Seite klappen an Ort und Stelle auf. Die Etappen sind dort eine kleine
 
 Gefüllt ist genau eine Aktion: vor der Sitzung „Kalender“, am Tag selbst
 „Mitlesen“, danach „Teilen“. Merken, Teilen, Protokoll und Ratsinfo stehen
-daneben, Externes gestrichelt. Alle mindestens 44 px hoch, sie brechen um. Die Rücknavigation liegt oberhalb
+daneben, Externes gestrichelt; mit dem Schalter `bescheid` auch „Bescheid“ in
+derselben Form. Alle mindestens 44 px hoch, sie brechen um. Die Rücknavigation liegt oberhalb
 der Tafel. Ohne Schalter gilt die bisherige Karte: leiser Kicker „Sitzung“,
 Kurzname, eine Informationszeile mit Termin und Ort, darunter die
 Aktionsleiste.
@@ -1494,6 +1498,70 @@ Solange die Antwort zur aktuellen Eingabe fehlt, dreht sich das Zeichen der
 Ergebnis-Zeile, und die Beschlüsse der vorigen Eingabe bleiben blass stehen —
 kein eigener Lade-Satz und keine Lücke, die die Liste verschieben.
 
+### Bescheid: ein Knopf für jede Meldung (seit 12/2026, Schalter `bescheid`)
+
+„Sag mir, wie das weitergeht“ heißt überall **Bescheid** und sieht überall
+gleich aus (`components/bescheid/`). Kein Knopf heißt mehr Verfolgen,
+Abonnieren oder Benachrichtigen. **Merken bleibt daneben:** Das Lesezeichen ist
+zum Wiederfinden, die Glocke für die Meldung.
+
+- **Die Pille:** Glocke und „Bescheid“, 36 px hoch, Tippfläche 44 px. Ist etwas
+  an, steht „Bescheid an“ in Primär auf getönter Fläche, die Glocke klingelt.
+  **„Bescheid an“ ist ein Versprechen:** Sind Meldungen dieser Art im Konto aus
+  oder Mail und Push abgestellt, bleibt es bei „Bescheid“.
+  In engen Köpfen bleibt die Glocke allein (`compact`); in einer Reihe gleicher
+  Knöpfe nimmt sie deren Form (`look="action"`).
+- **Der erste Tipp schaltet das Naheliegende ein** und zeigt darunter, worüber
+  es Bescheid gibt: je Zeile Titel, kurzer Zusatz, Schalter. War die Art der
+  Meldung im Konto aus, geht sie mit an; meldet dadurch noch anderes, sagt das
+  ein Toast mit „Rückgängig“. Danach klappt die
+  Pille nur noch auf und zu; aus geht es am Schalter.
+- **Reihenfolge der Zeilen:** Ergebnis des Punkts · Vorgang · Thema · Gremium,
+  das Engste zuerst. Eine Zeile gibt es nur, wenn es die Sache gibt: ein Thema
+  nur mit eigenem Namen (Themenakte, Ort, Projekt), nie aus einem Allerweltswort
+  und nie der Absender eines Antrags. Ohne Themenakte nennt ihn das Backend
+  (`title_topic`); steht keiner im Titel, fehlt die Zeile. Der Vorgang heißt
+  überall „Dieser Vorgang“.
+- **Wo es aufklappt:** auf dem Handy im Fluss in voller Breite, ab `sm` als
+  Feld am Knopf (360 px, nicht modal; Esc und ein Klick daneben schließen).
+- **Die letzte Zeile sagt, wie es ankommt** („Per Mail und Push · Ändern“), und
+  wenn nichts ankommt, sagt sie das und schaltet es mit einem Tipp ein.
+- **Gäste sehen dieselbe Pille.** Sie klappt auf, was ohne Konto geht (Feld für
+  die E-Mail-Adresse), sonst den Weg zum kostenlosen Konto. Danach steht die
+  Auswahl offen; eingeschaltet wird nichts von selbst.
+- **Ein Zustand für alle Orte** (`useSwitchState`): Die Glocke, „Bescheid zu
+  diesem Vorgang“ am Weg der Vorlage und die Schalter in „Was du verfolgst“
+  zeigen immer dasselbe.
+
+### Was du verfolgst: eine Seite, vier Reiter (seit 12/2026, Schalter `bescheid`)
+
+**Themen · Gremien · Vorgänge · Gemerkt**, je mit Zahl (`components/following/`,
+Liste in `lib/following.ts`). Die Adressen sind die alten (`/topics`, `/abos`,
+`/bookmarks`, dazu `/topics/vorgaenge`).
+
+- **Der Rahmen bleibt stehen.** Überschrift, die Zeile zum Zustellweg, „Neues
+  Thema“ und die Reiterleiste gehören dem Layout der Gruppe; beim Wechsel
+  tauscht nur der Inhalt darunter. Deshalb ist der Kopf auf allen vier Reitern
+  gleich, auch der Knopf. Die Daten der Nachbarn sind schon da.
+- **Am Schreibtisch** steht statt der Reiterleiste das Untermenü der
+  Seitenleiste, dort mit den Zahlen; über dem Inhalt der Name des Reiters.
+- **Je Eintrag ein Schalter**, kein Knopf mit wechselnder Aufschrift. Was man
+  ausschaltet, bleibt bis zum Verlassen der Seite an seinem Platz: Derselbe
+  Schalter ist der Weg zurück, und nichts springt unter dem Finger weg.
+- **Themen:** eigene zuerst, Vorschläge und Große Themen darunter. Ein Vorgang
+  ist eine Zeile, auch wenn Ausschuss und Rat ihn hatten („24.02.2025 · Rat und
+  Jugendhilfe“); der Titel hat zwei Zeilen, das Ergebnis steht breit rechts,
+  schmal neben Datum und Gremium.
+- **Vorgänge:** Tabelle mit „Zuletzt“ und „Als Nächstes“, auf dem Handy
+  untereinander. Der Titel führt zur letzten Station in Ratslotse.
+- **Gemerkt:** bis acht Einträge liegen offen, mit dem Schalter „Bescheid beim
+  Ergebnis“ an der Karte; darüber hinaus nach Sitzung gebündelt. Die Liste heißt
+  auch in Meldungen und Beschriftungen „Gemerkt“, nicht mehr „Merkliste“.
+- **⌘K** nennt die vier wie das Menü („Was ich verfolge · Gremien“) und findet
+  sie weiter unter ihren alten Namen.
+- **Solange der Schalterstand lädt,** steht da, was dieser Browser zuletzt
+  kannte (`useKnownFeature`): Menü und Rahmen tauschen sich nicht aus.
+
 ### Seitenleiste: Untermenü eines Bereichs (seit 11/2026)
 
 Ein Bereich mit Unterseiten zeigt sie **in der Seitenleiste**, eingerückt unter
@@ -1521,6 +1589,9 @@ seinem Punkt — die Analyse ihre Auswertungen, der Haushalt seine vier Etappen
 - **Kein Auffahren.** Die Zeilen stehen sofort da, die gleitende Markierung
   fährt den Weg. Ein animiertes Aufklappen ließ sie springen und hängen
   (gemessen 22.11.2026, Begründung an `NavSection`).
+- **Zahlen nur, wo sie sonst fehlten:** Trägt die Reiterleiste eines Bereichs
+  Zahlen, stehen sie rechts an den Unterzeilen (`SubItem.count`, 12 px, nicht
+  fett) — am Schreibtisch gibt es die Leiste ja nicht.
 - **Höchstens eine Handvoll Zeilen.** Der Haushalt zeigt deshalb die vier
   Etappen und nicht die zwölf Schritte — die stehen im Schritt-Pfad der Seite.
   Ein Untermenü mit EINER Zeile gibt es nicht (Werkzeuge: erst ab dem zweiten).

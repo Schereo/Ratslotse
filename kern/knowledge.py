@@ -152,6 +152,16 @@ PAGES: dict[str, PageKnowledge] = dict([
            "Woher kommen die Treffer zu meinen Themen?",
        ),
     ),
+    _p("/topics/vorgaenge", "Verfolgte Vorgänge",
+       "Die Vorlagen, zu denen dieses Konto Bescheid bekommt: je Vorgang die letzte "
+       "und die nächste Beratung.",
+       "Die Stationen kommen aus der Beratungsfolge im Ratsinformationssystem der Stadt.",
+       "Ein nächster Termin steht erst da, wenn die Stadt ihn veröffentlicht hat.",
+       starters=(
+           "Wie bekomme ich Bescheid zu einem Vorgang?",
+           "Wann meldet sich Ratslotse zu einem verfolgten Vorgang?",
+       ),
+    ),
     _p("/abos", "Abos",
        "Welche Gremien man abonniert hat und welche Benachrichtigungen dieses "
        "Konto bekommt — je Anlass einzeln einstellbar.",

@@ -216,11 +216,16 @@ def get_dossier_by_page_slug(slug: str) -> Themenakte | None:
     return None
 
 
-def _dossier_link(dossier: Themenakte) -> dict[str, str]:
+def _dossier_link(store: Any, dossier: Themenakte) -> dict[str, str]:
+    slug = dossier_page_slug(dossier)
     return {
         "key": dossier.key,
         "title": dossier.title,
-        "page_slug": dossier_page_slug(dossier),
+        "page_slug": slug,
+        # The name the topic page itself offers to follow. Two of the titles
+        # say more ("Neubau der Cäcilienbrücke"): whoever follows from a
+        # decision must not end up with a second topic beside the one from there.
+        "topic_name": store.entity_name(slug) or dossier.title,
     }
 
 
@@ -341,7 +346,7 @@ def dossier_link_for_entity(store: Any, canonical_slug: str) -> dict[str, str] |
     for dossier in THEMENAKTEN.values():
         if slug == dossier_page_slug(dossier) or slug in dossier.entity_slugs:
             if hasattr(store, "has_curated_dossier") and store.has_curated_dossier(dossier.key):
-                return _dossier_link(dossier)
+                return _dossier_link(store, dossier)
             return None
     return None
 
@@ -370,7 +375,7 @@ def dossier_link_for_decision(store: Any, decision_id: int) -> dict[str, str] | 
     dossier = get_dossier(dkey)
     if dossier is None or int(decision_id) in dossier.exclude_decision_ids:
         return None
-    return _dossier_link(dossier)
+    return _dossier_link(store, dossier)
 
 
 def dossier_link_for_title(store: Any, title: str | None) -> dict[str, str] | None:
@@ -389,7 +394,7 @@ def dossier_link_for_title(store: Any, title: str | None) -> dict[str, str] | No
         namen = tuple(rf"(?<!\w){re.escape(n)}(?!\w)" for n in (dossier.title, *dossier.aliases))
         if (_any_match(namen, text) and _any_match(dossier.matter_title_patterns, text)
                 and not _any_match(dossier.exclude_matter_patterns, text)):
-            return _dossier_link(dossier) if store.has_curated_dossier(dossier.key) else None
+            return _dossier_link(store, dossier) if store.has_curated_dossier(dossier.key) else None
     return None
 
 

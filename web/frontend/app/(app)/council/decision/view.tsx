@@ -22,6 +22,7 @@ import { shortCommittee } from "@/lib/committees";
 import { ShareButton } from "@/components/share-button";
 import { PrintButton } from "@/components/print-button";
 import { FollowButton } from "@/components/follow-button";
+import { MatterButton, NotifyButton, NotifyPanel, NotifyScope, topicTarget, type NotifyTargets } from "@/components/bescheid";
 import { FollowByMail } from "@/components/follow-by-mail";
 import { BookmarkButton } from "@/components/bookmark-button";
 import { trackRecentDecision } from "@/lib/recent";
@@ -42,18 +43,21 @@ import { mitRuecksprung } from "@/lib/public-routes";
 function ThemaFolgenGast({ detail }: { detail: DecisionDetail }) {
   const { user, loading, authFehler } = useAuth();
   const byMail = useFeature("folgen-per-mail");
+  const bell = useFeature("bescheid");
   const [open, setOpen] = useState(false);
   const thema = detail.follow_topic;
   if (loading || user || authFehler || !thema) return null;
   const { id } = detail.decision;
   const ziel = `/topics?neu=${encodeURIComponent(thema)}`;
   const button = "inline-flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:min-h-9";
-  const label = (
+  // The same word as the bell above, where there is one.
+  const label = bell ? "Bescheid" : (
     <>
       <span className="sm:hidden">Verfolgen</span>
       <span className="hidden sm:inline">Kostenlos verfolgen</span>
     </>
   );
+  const spoken = bell ? `Bescheid: Neuigkeiten zu „${thema}“` : `Neuigkeiten zu „${thema}“ kostenlos verfolgen`;
   return (
     <div className="rounded-xl border border-primary/20 bg-primary/5 px-3 py-[7px] sm:px-4 sm:py-2.5 print:hidden">
       <div className="flex items-center justify-between gap-2">
@@ -67,12 +71,12 @@ function ThemaFolgenGast({ detail }: { detail: DecisionDetail }) {
         </div>
         {!byMail ? (
           <Link href={mitRuecksprung("/register", ziel)} prefetch={false}
-            aria-label={`Neuigkeiten zu „${thema}“ kostenlos verfolgen`} className={button}>
+            aria-label={spoken} className={button}>
             {label}
           </Link>
         ) : !open && (
           <button type="button" onClick={() => setOpen(true)}
-            aria-label={`Neuigkeiten zu „${thema}“ kostenlos verfolgen`} className={button}>
+            aria-label={spoken} className={button}>
             {label}
           </button>
         )}
@@ -716,6 +720,7 @@ function DecisionDetailInner({ initial }: { initial?: Initial<DecisionDetail> })
   const { zeigen: zeigeZurueck, zurueck } = useZurueck();
   const mitNotizen = useFeature("notizen");
   const mitChat = useFeature("beschluss-chat");
+  const mitBescheid = useFeature("bescheid");
   const { data, loading, error, refetch } = useFetch<DecisionDetail>(id ? `/council/decision/${id}` : null,
     // Still: Die Seite zeigt den Fehler selbst (<AbrufFehler>) — der Toast
     // daneben sagte denselben Satz ein zweites Mal.
@@ -770,6 +775,11 @@ function DecisionDetailInner({ initial }: { initial?: Initial<DecisionDetail> })
     } else {
       router.push(suche, { scroll: false });
     }
+  };
+  const bescheid: NotifyTargets = {
+    matter: d.kvonr ? { kvonr: d.kvonr, title: "Dieser Vorgang", note: "jede weitere Beratung der Vorlage" } : null,
+    topic: topicTarget({ dossier: data.themenakte, name: data.title_topic, decisionId: d.id }),
+    committee: d.committee,
   };
   const nachbarHref = (nr: number) => decisionHref(nr)
     + (suche ? `&suche=${encodeURIComponent(suche)}` : "");
@@ -838,7 +848,9 @@ function DecisionDetailInner({ initial }: { initial?: Initial<DecisionDetail> })
               Wunsch entsteht — man sieht, dass es weitergeht, und will
               Bescheid wissen. Der Knopf steht deshalb hier und nicht in
               einer Aktionsleiste. */}
-          {data.follow && <FollowButton kvonr={data.follow.kvonr} initial={data.follow.following} />}
+          {data.follow && (mitBescheid
+            ? <MatterButton kvonr={data.follow.kvonr} initial={data.follow.following} />
+            : <FollowButton kvonr={data.follow.kvonr} initial={data.follow.following} />)}
         </MetaCard>
       ) : null}
 
@@ -852,6 +864,7 @@ function DecisionDetailInner({ initial }: { initial?: Initial<DecisionDetail> })
     // leer, während man für die Nachbarn scrollen musste. Ab `ultra` wachsen
     // nur die beiden Seitenspalten; die Lesespalte bleibt um 900 px.
     <SeitenBegriffe begriffe={data.terms}>
+    <NotifyScope targets={bescheid}>
     <div className="mx-auto max-w-5xl weit:max-w-[1480px] ultra:max-w-[1800px]">
       <div className="print-hidden flex flex-wrap items-center justify-between gap-3">
         {zeigeZurueck ? (
@@ -865,6 +878,8 @@ function DecisionDetailInner({ initial }: { initial?: Initial<DecisionDetail> })
         ) : (
           <span />
         )}
+        {/* On a phone beside "Zurück": four buttons do not fit one row. */}
+        <NotifyButton className="ml-auto" />
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <BookmarkButton target={{ kind: "decision", decision_id: d.id }} />
           {/* Design 28a/W3: Das Druck-Stylesheet (globals.css) blendet Navigation
@@ -876,6 +891,7 @@ function DecisionDetailInner({ initial }: { initial?: Initial<DecisionDetail> })
           <ShareButton path={decisionHref(d.id)} title={d.title ?? "Beschluss des Oldenburger Stadtrats"} />
         </div>
       </div>
+      <NotifyPanel className="mt-3" />
 
       {/* Stufe 3b: Läuft zu diesem Bauleitplan GERADE eine Beteiligung, ist die
           Stellungnahme-Frist die eine Sache, die Bürger*innen JETZT tun können —
@@ -1115,6 +1131,7 @@ function DecisionDetailInner({ initial }: { initial?: Initial<DecisionDetail> })
         </div>
       </div>
     </div>
+    </NotifyScope>
     </SeitenBegriffe>
   );
 }

@@ -1060,6 +1060,58 @@ darin startet es.
 - **Ein richtiges Konto daraus machen:** Wer sich mit der Adresse registriert,
   bekommt eine Mail mit dem Weg zum ersten Passwort. Die Themen bleiben.
 
+### Bescheid und Was du verfolgst
+
+Hinter dem Schalter `bescheid` steht an Tagesordnungspunkt, Beschluss,
+Themenseite und Sitzung derselbe Knopf „Bescheid“
+(`web/frontend/components/bescheid/`). Er bringt keine neue Art von Meldung,
+sondern schaltet die vorhandenen:
+
+| Zeile | gespeichert als | meldet über |
+|---|---|---|
+| Ergebnis dieses Punkts | gemerkter Punkt mit `notify_result` (`POST /api/bookmarks` mit `notify_result: true`) | `n3_result` |
+| Vorgang | `template_follows` (`/api/council/template/{kvonr}/follow`) | `n4_vorgang` |
+| Thema | eigenes Thema (`POST /api/topics` mit `describe: true`, die Beschreibung schreibt das Modell) | `n2_thema` |
+| Gremium | Abo (`/api/subscriptions`) | `n1_tagesordnung` |
+
+- **Der erste Tipp schaltet die erste Zeile ein**, weitere Tipps klappen nur
+  auf und zu. Der Zustand kommt an allen Orten aus denselben Abfragen
+  (`state.ts`); ein laufender Tipp liegt als Überlagerung darüber und
+  verschwindet bei einem Fehler von selbst.
+- **„Bescheid an“ steht nur da, wenn auch etwas kommt.** Dafür muss die Art der
+  Meldung im Konto an sein und ein Zustellweg gesetzt. Meldungen zu
+  Tagesordnungen sind ab Werk aus: Wer an der Glocke einschaltet, schaltet die
+  Art mit ein. Hat das Konto schon andere Gremien, melden die dann auch; ein
+  Toast sagt das und nimmt es auf Wunsch zurück. In der Liste der Gremien gilt
+  das nur für das erste, darüber bietet eine Zeile „Einschalten“ an.
+- **Welches Thema ein Beschluss anbietet,** entscheidet `council/follow_topic.py`
+  (Feld `title_topic`): der Ort, das Projekt oder die Einrichtung im Titel.
+  Amtswörter („Flächennutzungsplan“) und der Absender eines Antrags
+  („- NABU, 22.09.2020“) sind keines; dann gibt es die Zeile nicht.
+- **Gezählt wird, was bleibt.** `template_follow` und `result_hint` gehen wieder
+  ab, wenn der Schalter am selben Tag zurückgeht (`Store.take_back_activity`),
+  `bescheid_on` zählt je Ziel und Seitenaufruf einmal.
+- **Ausschalten an der Glocke** entfernt den gemerkten Punkt nur, wenn die
+  Glocke ihn im selben Besuch angelegt hat. Was jemand selbst gemerkt hat,
+  bleibt gemerkt.
+- **Gäste** bekommen das Mail-Feld (siehe
+  [Verfolgen nur mit E-Mail-Adresse](#verfolgen-nur-mit-e-mail-adresse)) oder
+  den Weg zum Konto. Der Rücksprung trägt `?bescheid=1`: Die Auswahl steht dann
+  offen, eingeschaltet wird nichts.
+
+**„Was du verfolgst“** fasst „Meine Themen“, „Ausschuss-Abos“, „Merkliste“ und
+die verfolgten Vorgänge zu einer Seite mit vier Reitern zusammen
+(`web/frontend/components/following/`). Die Adressen bleiben: `/topics`,
+`/abos`, `/bookmarks`, neu `/topics/vorgaenge`. `/topics?zeig=abos`,
+`/topics?zeig=vorgaenge` und `/topics#vorgaenge` leiten weiter. Die Mail zu
+einem Vorgang führt zum Punkt in seiner letzten Sitzung
+(`council/vorgang_mail.py`) und nur ohne einen solchen zur Liste.
+
+`GET /api/council/follows` nennt dafür je Vorgang `matter_title` (ohne
+Antragsteller und Beratungsart) und mit `last_page` und `next_page`, wo die
+letzte und die nächste Station in Ratslotse stehen. `GET /api/topics` fasst mit
+`recent_matters` die Beratungen eines Vorgangs in Ausschuss und Rat zusammen.
+
 ### Notizen: auf dem Gerät verschlüsselt
 
 Hinter dem Schalter `notizen` gibt es „Meine Notiz“ an Tagesordnungspunkten

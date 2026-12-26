@@ -480,6 +480,10 @@ UI_EVENTS: dict[str, str] = {
     "today_hits_opened": "today_hits_opened",
     "today_question_asked": "today_question_asked",
     "today_topic_opened": "today_topic_opened",
+    # The bell "Bescheid" (impact measurement `bescheid`): drawn for an account,
+    # once per page load, and a report switched on there.
+    "bescheid_shown": "bescheid_shown",
+    "bescheid_on": "bescheid_on",
     # Where an agenda item comes from and goes to (impact measurement
     # `sitzung-vorbereitung`): shown once per item page that has any of it, and
     # followed — a station, a template named in the text, the topic page.

@@ -194,6 +194,7 @@ def test_endpoint_visibility_outcomes_and_linking(tmp_path, monkeypatch):
             "key": "stadion-maastrichter-strasse",
             "title": themenakten.STADION_THEMENAKTE.title,
             "page_slug": "stadion-maastrichter-strasse",
+            "topic_name": "Stadion Maastrichter Straße",
         }
         assert client.get("/api/council/entity/stadion-maastrichter-strasse").json()["themenakte"] == expected_link
         assert client.get("/api/council/entity/stadionneubau-maastrichter-strasse").json()["themenakte"] == expected_link

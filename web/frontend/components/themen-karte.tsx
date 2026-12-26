@@ -47,17 +47,7 @@ export function ThemenKarte({
   const treffer = topic.recent_hits ?? [];
   const gesamt = topic.decision_count;
   const gedeckelt = !!topic.decision_count_capped;
-  const neu = topic.unread_count ?? 0;
-
-  /* Die rechte Hälfte des Kickers beantwortet „wie viel und wie frisch?" —
-     und muss dabei die drei Zustände auseinanderhalten, die auf der alten
-     Karte alle gleich aussahen: gerechnet mit Treffern, gerechnet ohne
-     Treffer, noch nicht gerechnet (Tims Befund 28.08.2026). */
-  const bilanz = !topic.matched && gesamt === 0
-    ? "Wird noch gezählt"
-    : gesamt > 0
-      ? `${gesamt}${gedeckelt ? "+" : ""} gesamt · ${topic.hits_6m ?? 0} in 6 Monaten`
-      : `Beobachtet seit ${formatDate(topic.created_at)}`;
+  const bilanz = topicBalance(topic);
 
   return (
     <article
@@ -70,14 +60,7 @@ export function ThemenKarte({
             wie auf den Ausschuss-Abos und leicht herangezoomt: Bei 36 px in
             der Titelzeile war Lotti samt Requisit kaum zu erkennen (Tim
             08.11.2026). Es steht deshalb neben Titel UND Beschreibung. */}
-        {topic.image_key && (
-          <span aria-hidden className="block h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-muted">
-            {/* Feste 256-px-Dateien aus dem Repo; `next/image` optimiert hier nichts (s. next.config.mjs). */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/themen/${topic.image_key}.webp`} alt="" width={64} height={64}
-              loading="lazy" decoding="async" className="h-full w-full scale-[1.1] object-cover" />
-          </span>
-        )}
+        <TopicPicture topic={topic} />
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2.5">
             <div className="flex min-w-0 items-center gap-2">
@@ -87,20 +70,7 @@ export function ThemenKarte({
                   der Karte gelesen hatte, trug es weiter vor sich her (Tims Frage
                   28.08.2026). Einzelne Zeilen abzuhaken wäre die feinere, aber
                   mühsamere Lösung; gemeint ist ja „ich habe das hier gesehen". */}
-              {neu > 0 && (
-                <button
-                  type="button" onClick={onAlleGelesen}
-                  title="Alle als gelesen markieren"
-                  aria-label={neu === 1
-                    ? `1 neuen Treffer bei ${topic.name} als gelesen markieren`
-                    : `${neu} neue Treffer bei ${topic.name} als gelesen markieren`}
-                  className="group inline-flex shrink-0 items-center gap-1.5 rounded-full bg-signal/[0.12] px-2 py-0.5 text-[11px] font-semibold text-signal-ink transition-colors hover:bg-signal/20"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-signal group-hover:hidden" aria-hidden />
-                  <Check className="hidden h-3 w-3 group-hover:block" aria-hidden />
-                  {neu} {neu === 1 ? "neuer" : "neue"}
-                </button>
-              )}
+              <NewHits topic={topic} onSeen={onAlleGelesen} />
             </div>
             <div className="flex shrink-0 gap-0.5">
               <button
@@ -124,27 +94,7 @@ export function ThemenKarte({
       {/* Die Rückfrage steht IN der Karte, nicht in einem Dialog über der
           Seite: Sie betrifft genau dieses Thema, und man sieht beim Antworten
           noch, was man löscht. */}
-      {loeschFrage && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 dark:border-red-900/50 dark:bg-red-950/30">
-          <span className="text-[12.5px] font-medium text-red-700 dark:text-red-300">
-            Thema löschen? Du bekommst dazu keine Treffer mehr.
-          </span>
-          <div className="flex shrink-0 gap-1.5">
-            <button
-              type="button" onClick={onDelete}
-              className="inline-flex h-[26px] items-center rounded-full bg-red-700 px-2.5 text-xs font-semibold text-white"
-            >
-              Löschen
-            </button>
-            <button
-              type="button" onClick={() => onLoeschFrage(false)}
-              className="inline-flex h-[26px] items-center rounded-full border border-border bg-card px-2.5 text-xs font-medium text-foreground"
-            >
-              Behalten
-            </button>
-          </div>
-        </div>
-      )}
+      {loeschFrage && <DeleteQuestion onDelete={onDelete} onKeep={() => onLoeschFrage(false)} />}
 
       {(topic.upcoming ?? []).length > 0 && <StehtAn punkte={topic.upcoming ?? []} />}
 
@@ -189,21 +139,7 @@ export function ThemenKarte({
             </li>
           ))}
         </ul>
-      ) : (
-        <div className="flex flex-col items-center gap-2.5 px-3 pb-2.5 pt-4 text-center">
-          <Mascot pose="search" decorative className="h-16 w-16" />
-          <div>
-            <p className="text-[13.5px] font-semibold text-foreground">
-              {topic.matched || gesamt > 0 ? "Noch nichts gefunden." : "Treffer werden noch gezählt."}
-            </p>
-            <p className="mx-auto mt-0.5 max-w-[260px] text-[13px] leading-relaxed text-muted-foreground">
-              {topic.matched || gesamt > 0
-                ? "Sobald der Rat zu diesem Thema etwas beschließt, sagen wir dir Bescheid."
-                : "Gleich steht hier, was der Rat dazu schon entschieden hat."}
-            </p>
-          </div>
-        </div>
-      )}
+      ) : <NoHits topic={topic} />}
 
       {gesamt > 0 && (
         <div className="mt-2.5 border-t border-border/60 pt-3">
@@ -221,6 +157,95 @@ export function ThemenKarte({
         </div>
       )}
     </article>
+  );
+}
+
+/** Wie viel und wie frisch — die rechte Hälfte des Kickers. Sie hält die drei
+ *  Zustände auseinander, die auf der alten Karte alle gleich aussahen:
+ *  gerechnet mit Treffern, gerechnet ohne Treffer, noch nicht gerechnet (Tims
+ *  Befund 28.08.2026). */
+export function topicBalance(topic: Topic): string {
+  const n = topic.decision_count;
+  if (!topic.matched && n === 0) return "Wird noch gezählt";
+  return n > 0
+    ? `${n}${topic.decision_count_capped ? "+" : ""} gesamt · ${topic.hits_6m ?? 0} in 6 Monaten`
+    : `Beobachtet seit ${formatDate(topic.created_at)}`;
+}
+
+export function TopicPicture({ topic }: { topic: Topic }) {
+  if (!topic.image_key) return null;
+  return (
+    <span aria-hidden className="block h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-muted">
+      {/* Feste 256-px-Dateien aus dem Repo; `next/image` optimiert hier nichts (s. next.config.mjs). */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`/themen/${topic.image_key}.webp`} alt="" width={64} height={64}
+        loading="lazy" decoding="async" className="h-full w-full scale-[1.1] object-cover" />
+    </span>
+  );
+}
+
+/** „2 neue": Das Abzeichen ist der Knopf, der es wegräumt. */
+export function NewHits({ topic, onSeen, className }: { topic: Topic; onSeen: () => void; className?: string }) {
+  const neu = topic.unread_count ?? 0;
+  if (neu <= 0) return null;
+  return (
+    <button
+      type="button" onClick={onSeen}
+      title="Alle als gelesen markieren"
+      aria-label={neu === 1
+        ? `1 neuen Treffer bei ${topic.name} als gelesen markieren`
+        : `${neu} neue Treffer bei ${topic.name} als gelesen markieren`}
+      className={cn("group inline-flex shrink-0 items-center gap-1.5 rounded-full bg-signal/[0.12] px-2 py-0.5 text-[11px] font-semibold text-signal-ink transition-colors hover:bg-signal/20", className)}
+    >
+      <span className="h-1.5 w-1.5 rounded-full bg-signal group-hover:hidden" aria-hidden />
+      <Check className="hidden h-3 w-3 group-hover:block" aria-hidden />
+      {neu} {neu === 1 ? "neuer" : "neue"}
+    </button>
+  );
+}
+
+export function DeleteQuestion({ onDelete, onKeep }: { onDelete: () => void; onKeep: () => void }) {
+  // Die Tippfläche reicht über die kleinen Knöpfe hinaus (44 px).
+  const tap = "relative after:absolute after:inset-x-0 after:-inset-y-[9px] after:content-['']";
+  return (
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 dark:border-red-900/50 dark:bg-red-950/30">
+      <span className="text-[12.5px] font-medium text-red-700 dark:text-red-300">
+        Thema löschen? Du bekommst dazu keine Treffer mehr.
+      </span>
+      <div className="flex shrink-0 gap-1.5">
+        <button
+          type="button" onClick={onDelete}
+          className={cn("inline-flex h-[26px] items-center rounded-full bg-red-700 px-2.5 text-xs font-semibold text-white", tap)}
+        >
+          Löschen
+        </button>
+        <button
+          type="button" onClick={onKeep}
+          className={cn("inline-flex h-[26px] items-center rounded-full border border-border bg-card px-2.5 text-xs font-medium text-foreground", tap)}
+        >
+          Behalten
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function NoHits({ topic }: { topic: Topic }) {
+  const gezaehlt = topic.matched || topic.decision_count > 0;
+  return (
+    <div className="flex flex-col items-center gap-2.5 px-3 pb-2.5 pt-4 text-center">
+      <Mascot pose="search" decorative className="h-16 w-16" />
+      <div>
+        <p className="text-[13.5px] font-semibold text-foreground">
+          {gezaehlt ? "Noch nichts gefunden." : "Treffer werden noch gezählt."}
+        </p>
+        <p className="mx-auto mt-0.5 max-w-[260px] text-[13px] leading-relaxed text-muted-foreground">
+          {gezaehlt
+            ? "Sobald der Rat zu diesem Thema etwas beschließt, sagen wir dir Bescheid."
+            : "Gleich steht hier, was der Rat dazu schon entschieden hat."}
+        </p>
+      </div>
+    </div>
   );
 }
 
@@ -253,14 +278,19 @@ function nummer(itemNumber: string): string {
  *  nackte Nummer — Tim las weder, zu welcher Sitzung ein Punkt gehört, noch was
  *  die „6" bedeutet. Jetzt sagt jede Zeile für sich, wann, wo und welcher
  *  Punkt. Sie führt in die Sitzung, aufgeklappt an genau dieser Stelle. */
-function StehtAn({ punkte }: { punkte: Kommend[] }) {
+export function StehtAn({ punkte, plain = false }: {
+  punkte: Kommend[];
+  /** Angaben in der Textschrift, 12 px — die Karte in „Was du verfolgst". */
+  plain?: boolean;
+}) {
+  const klein = plain ? "text-xs tabular-nums text-muted-foreground" : "font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground";
   const gezeigt = punkte.slice(0, MAX_PUNKTE);
   const weitere = punkte.length - gezeigt.length;
   const heuteIso = localTodayISO();
 
   return (
     <section className="mt-3 rounded-xl border border-primary/20 bg-primary/[0.05] px-3 pt-2.5">
-      <h3 className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-primary">Steht an</h3>
+      <h3 className={plain ? "text-xs font-semibold text-primary" : "font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-primary"}>Steht an</h3>
       <ul className="mt-0.5">
         {gezeigt.map((p, i) => {
           const datum = p.session_date.slice(0, 10);
@@ -278,12 +308,12 @@ function StehtAn({ punkte }: { punkte: Kommend[] }) {
                 className="group flex items-start justify-between gap-2.5 py-2.5"
               >
                 <span className="min-w-0">
-                  <span className="line-clamp-2 text-[13.5px] font-medium leading-snug text-foreground group-hover:underline">
+                  <span lang="de" className={cn("line-clamp-2 text-[13.5px] font-medium leading-snug text-foreground group-hover:underline", plain && "[hyphens:auto] [overflow-wrap:anywhere]")}>
                     {p.title || "Punkt ohne Titel"}
                   </span>
                   {/* Bricht um statt zu kappen: Das Gremium ist die halbe
                       Antwort auf „wo kommt es dran?". */}
-                  <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+                  <span className={cn("mt-0.5 block", klein)}>
                     {wo}
                   </span>
                 </span>
@@ -298,7 +328,7 @@ function StehtAn({ punkte }: { punkte: Kommend[] }) {
                     {terminWort(datum) ?? kurzDatum(datum)}
                   </span>
                   {!heute && (
-                    <span className="whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+                    <span className={cn("whitespace-nowrap", klein)}>
                       {kurzDatum(datum)}
                     </span>
                   )}

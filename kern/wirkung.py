@@ -318,6 +318,17 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ergebnis="folgen_per_mail",
     ),
     Messung(
+        key="bescheid",
+        titel="Knopf „Bescheid“ und „Was du verfolgst“",
+        frage=("Lassen sich mehr Leute Bescheid geben, wenn ein Tipp auf der Seite selbst genügt?"),
+        ziel=("Mindestens 20 Prozent der Konten, die den Knopf sehen, schalten dort eine Meldung ein. "
+              "Und je Woche kommen mindestens doppelt so viele verfolgte Vorgänge und "
+              "Ergebnis-Hinweise dazu wie in den vier Wochen vor dem Einschalten."),
+        pruefen_am="2027-03-31",
+        trichter=(Trichter("Knopf „Bescheid“", ("bescheid_shown", "bescheid_on")),),
+        ergebnis="bescheid",
+    ),
+    Messung(
         key="beschluesse-feed",
         titel="Atom-Feed neuer Beschlüsse (#2113)",
         frage="Wird der Feed abonniert und regelmäßig abgerufen?",

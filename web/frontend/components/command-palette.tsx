@@ -7,7 +7,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
   BarChart3, Bookmark, CalendarDays, CornerDownLeft, Gavel, History, Home, Landmark,
   Play, Scale, Search, Settings, Sparkles, SunMoon, Tag, Tags, UserCircle, type LucideIcon,
-  Lightbulb, MapPinned, MessageCircleQuestion, Euro, Bell, Trophy, Vote, LifeBuoy, MessageCircle, Wrench, NotebookPen,
+  Lightbulb, MapPinned, MessageCircleQuestion, Route, Euro, Bell, Trophy, Vote, LifeBuoy, MessageCircle, Wrench, NotebookPen,
   Loader2, Newspaper, Snowflake, User,
 } from "lucide-react";
 import { api, qs } from "@/lib/api";
@@ -17,6 +17,7 @@ import { openFeedback } from "@/components/feedback";
 import { analysisSections, type AnalysisSection } from "@/lib/analysis-nav";
 import { falte } from "@/lib/assistentin";
 import { useFeature } from "@/lib/features";
+import { FOLLOWING_SECTIONS, type FollowingKey } from "@/lib/following";
 import { vertrag, type ApiAntwort } from "@/lib/vertrag";
 import { COUNCIL_TOOLS, type CouncilTool } from "@/lib/werkzeuge";
 import { ANALYSIS_ICONS } from "@/components/analyse-icons";
@@ -117,6 +118,12 @@ function findPeople(directory: Directory | undefined, input: string): { slug: st
 }
 
 const NOTHING_FOUND = { query: "", decisions: [] };
+/** The four tabs of "Was du verfolgst" under the name they had before: whoever
+ *  types "Merkliste" still gets there. */
+const FOLLOWING_BEFORE: Record<FollowingKey, { names: string[]; icon: LucideIcon }> = {
+  topics: { names: ["Meine Themen"], icon: Tags }, committees: { names: ["Ausschuss-Abos", "Abos"], icon: Landmark },
+  matters: { names: ["Verfolgte Vorgänge"], icon: Route }, saved: { names: ["Merkliste"], icon: Bookmark },
+};
 
 export function CommandPalette() {
   const router = useRouter();
@@ -137,6 +144,7 @@ export function CommandPalette() {
   const notizen = useFeature("notizen");
   const plaene = useFeature("plaene");
   const themenseiten = useFeature("themenseiten");
+  const following = useFeature("bescheid");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   /** The chosen row by its key: results arriving above it do not move the
@@ -287,9 +295,16 @@ export function CommandPalette() {
         ? (COUNCIL_TOOLS as readonly CouncilTool[]).filter((t) => !t.feature || mappe)
             .map((t) => ({ key: `nav-${t.href}`, section: "Navigation", label: `Werkzeuge · ${t.title}`, names: [t.title], icon: Wrench, run: () => go(t.href) }) as Item)
         : []),
-      { key: "nav-meine", section: "Navigation", label: "Meine Themen", names: ["Themen"], icon: Tags, run: () => go("/topics") },
-      { key: "nav-abos", section: "Navigation", label: "Ausschuss-Abos", names: ["Abos"], icon: Bell, run: () => go("/abos") },
-      { key: "nav-merkliste", section: "Navigation", label: "Merkliste", icon: Bookmark, run: () => go("/bookmarks") },
+      ...(following
+        ? FOLLOWING_SECTIONS.map((s) => ({
+            key: `nav-${s.href}`, section: "Navigation", label: `Was ich verfolge · ${s.label}`,
+            names: [s.label, ...FOLLOWING_BEFORE[s.key].names, "Was du verfolgst"], icon: FOLLOWING_BEFORE[s.key].icon, run: () => go(s.href),
+          }) as Item)
+        : [
+            { key: "nav-meine", section: "Navigation", label: "Meine Themen", names: ["Themen"], icon: Tags, run: () => go("/topics") } as Item,
+            { key: "nav-abos", section: "Navigation", label: "Ausschuss-Abos", names: ["Abos"], icon: Bell, run: () => go("/abos") } as Item,
+            { key: "nav-merkliste", section: "Navigation", label: "Merkliste", icon: Bookmark, run: () => go("/bookmarks") } as Item,
+          ]),
       ...(notizen && user
         ? [{ key: "nav-notizen", section: "Navigation", label: "Meine Notizen", names: ["Notizen"], icon: NotebookPen, run: () => go("/notizen") } as Item]
         : []),
@@ -414,7 +429,7 @@ export function CommandPalette() {
     return question
       ? [...askRat, results, ...lists, ...decisions, ...strong, ...weak]
       : [...strong, results, ...lists, ...decisions, ...askRat, ...weak];
-  }, [query, found, topicPages, directory, user, lotti, ideen, neuerRat, notizen, mappe, plaene, festtage, deko, go, close]);
+  }, [query, found, topicPages, directory, user, lotti, ideen, neuerRat, notizen, following, mappe, plaene, festtage, deko, go, close]);
 
   const active = Math.max(0, items.findIndex((i) => i.key === chosen));
   useEffect(() => { listRef.current?.scrollTo({ top: 0 }); }, [query]);

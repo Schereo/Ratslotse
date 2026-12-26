@@ -54,7 +54,7 @@ AREAS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("ideas", "Ideen anderer Städte", ("/council/ideen", "/council/ideen/bewegung")),
     ("budget", "Haushalt", tuple(r for r in sorted(seitenaufrufe.ROUTEN) if r.startswith("/haushalt"))),
     ("tools", "Werkzeuge", ("/werkzeuge", "/werkzeuge/mehrheiten", "/werkzeuge/mappe")),
-    ("topics", "Themen", ("/topics",)),
+    ("topics", "Themen", ("/topics", "/topics/vorgaenge")),
     ("subscriptions", "Abos", ("/abos",)),
     ("bookmarks", "Merkliste", ("/bookmarks",)),
     ("notes", "Notizen", ("/notizen", "/notiz-einladung")),

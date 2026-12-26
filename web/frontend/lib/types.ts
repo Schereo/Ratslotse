@@ -59,6 +59,8 @@ export interface CouncilDecision {
   kind: "decision" | "subvote";
   parent_item: string | null;
   item_number: string | null;
+  /** The template behind it in the council information system — on the page of one decision. */
+  kvonr?: number | null;
   title: string | null;
   official_text: string | null;
   outcome: DecisionOutcome | null;
@@ -391,6 +393,8 @@ export interface DecisionDetail {
   entities: Entity[];
   /** What a guest can follow from here (`council/follow_topic.py`). */
   follow_topic?: S["DecisionDetail"]["follow_topic"];
+  /** What the bell offers as a topic (`council/follow_topic.py`). */
+  title_topic?: S["DecisionDetail"]["title_topic"];
   ratsinfo_url: string;
   template_url?: string | null;
   /** Eingelesener Vorlagen-Text (Sachverhalt/Begründung) zum Beschluss. */

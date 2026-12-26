@@ -15,10 +15,12 @@ import { cn } from "@/lib/utils";
 /** The page the topic stands on — the backend only follows names of that page. */
 export type FollowTarget = { decision_id: number } | { topic_slug: string };
 
-export function FollowByMail({ name, target, named = false, className }: {
+export function FollowByMail({ name, target, named = false, signInHref, className }: {
   name: string; target: FollowTarget; className?: string;
   /** Say the name in the sentence, where it does not stand right above. */
   named?: boolean;
+  /** Where "Ich habe ein Konto" leads; without it to a new topic of this name. */
+  signInHref?: string;
 }) {
   const id = useId();
   const [email, setEmail] = useState("");
@@ -66,7 +68,7 @@ export function FollowByMail({ name, target, named = false, className }: {
         Jederzeit abbestellbar ·{" "}
         <Link href="/datenschutz" prefetch={false} className="underline underline-offset-2 hover:text-foreground">Datenschutz</Link>
         {" · "}
-        <Link href={mitRuecksprung("/login", `/topics?neu=${encodeURIComponent(name)}`)} prefetch={false}
+        <Link href={signInHref ?? mitRuecksprung("/login", `/topics?neu=${encodeURIComponent(name)}`)} prefetch={false}
           className="underline underline-offset-2 hover:text-foreground">Ich habe ein Konto</Link>
       </p>
     </form>

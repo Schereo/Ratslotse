@@ -12,6 +12,7 @@ import { Button, Input, toast } from "@/components/ui";
 import { Mascot, type MascotPose } from "@/components/mascot";
 import { committeeExplains, committeeIcon, committeeImage, committeeRank, shortCommittee } from "@/lib/committees";
 import { useAuth } from "@/lib/auth";
+import { useFeature } from "@/lib/features";
 import { TopicSheet, type Described } from "@/components/topic-sheet";
 import { merkeEinladung } from "@/lib/tour-einladung";
 import { StadtteilKarteGrund } from "@/components/stadtteil-karte-grund";
@@ -1742,6 +1743,8 @@ function HakenStep({ onDone }: { onDone: () => void }) {
   const qc = useQueryClient();
   const [busy, setBusy] = useState<string | null>(null);
   const [gewaehlt, setGewaehlt] = useState<string[]>([]);
+  // The name of the place where topics live, as the page itself says it.
+  const topicsPage = useFeature("bescheid") ? "Was du verfolgst" : "Meine Themen";
   const stadt = useQuery({
     queryKey: ["topic-suggestions", "city"],
     queryFn: () => api.get<VorschlagsAntwort>("/topics/suggestions?citywide=0&city=1").then((d) => d.city),
@@ -1777,7 +1780,7 @@ function HakenStep({ onDone }: { onDone: () => void }) {
         <div className="flex items-center justify-between gap-6">
           <span className="min-w-0 text-[12px] text-muted-foreground">
             {gewaehlt.length === 0
-              ? "Kein Zwang — unter „Meine Themen“ geht es jederzeit."
+              ? `Kein Zwang — unter „${topicsPage}“ geht es jederzeit.`
               : gewaehlt.length === 1
                 ? `„${gewaehlt[0]}“ ist angelegt.`
                 : `${gewaehlt.length} Themen sind angelegt.`}
@@ -1803,7 +1806,7 @@ function HakenStep({ onDone }: { onDone: () => void }) {
         </div>
       ) : vorschlaege.length === 0 ? (
         <p className="mt-3 text-[13px] text-muted-foreground">
-          Unter „Meine Themen" legst du jederzeit eines an.
+          Unter „{topicsPage}“ legst du jederzeit eines an.
         </p>
       ) : (
         <ul className="mt-3 flex flex-col gap-2">

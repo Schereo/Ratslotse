@@ -13227,6 +13227,8 @@ export interface components {
             kind: "session" | "agenda_item" | "decision";
             /** Ksinr */
             ksinr?: number | null;
+            /** Notify Result */
+            notify_result?: boolean | null;
         };
         /** BookmarkList */
         BookmarkList: {
@@ -15648,7 +15650,11 @@ export interface components {
                 page_slug: string;
                 /** Title */
                 title: string;
+                /** Topic Name */
+                topic_name: string;
             } | null;
+            /** Title Topic */
+            title_topic: string | null;
         };
         /**
          * DecisionEntity
@@ -17953,6 +17959,8 @@ export interface components {
                 page_slug: string;
                 /** Title */
                 title: string;
+                /** Topic Name */
+                topic_name: string;
             } | null;
         };
         /** EntityFieldCount */
@@ -18958,6 +18966,26 @@ export interface components {
             name: string;
             /** Topic Slug */
             topic_slug?: string | null;
+        };
+        /**
+         * FollowStationPage
+         * @description Where a station of a followed template stands on Ratslotse: a decision,
+         *     an agenda item, or — with neither — just the session.
+         */
+        FollowStationPage: {
+            /** Decision Id */
+            decision_id: number | null;
+            /** Has Protocol */
+            has_protocol: boolean;
+            /** Item Number */
+            item_number: string | null;
+            /** Ksinr */
+            ksinr: number;
+            /**
+             * Outcome
+             * @enum {string|null}
+             */
+            outcome: "accepted" | "rejected" | "postponed" | "noted" | "no_decision" | "settled" | null;
         };
         /** ForgotPasswordRequest */
         ForgotPasswordRequest: {
@@ -28643,6 +28671,26 @@ export interface components {
             /** Kvonr */
             kvonr: number;
             /**
+             * FollowStationPage
+             * @description Where a station of a followed template stands on Ratslotse: a decision,
+             *     an agenda item, or — with neither — just the session.
+             */
+            last_page: {
+                /** Decision Id */
+                decision_id: number | null;
+                /** Has Protocol */
+                has_protocol: boolean;
+                /** Item Number */
+                item_number: string | null;
+                /** Ksinr */
+                ksinr: number;
+                /**
+                 * Outcome
+                 * @enum {string|null}
+                 */
+                outcome: "accepted" | "rejected" | "postponed" | "noted" | "no_decision" | "settled" | null;
+            } | null;
+            /**
              * DeliberationStop
              * @description Eine Station der Beratungsfolge, wie ``get_beratungen`` sie liefert.
              */
@@ -28660,6 +28708,8 @@ export interface components {
                 /** Top */
                 top: string | null;
             } | null;
+            /** Matter Title */
+            matter_title: string;
             /** N Stationen */
             n_stationen: number;
             /**
@@ -28679,6 +28729,26 @@ export interface components {
                 result: string | null;
                 /** Top */
                 top: string | null;
+            } | null;
+            /**
+             * FollowStationPage
+             * @description Where a station of a followed template stands on Ratslotse: a decision,
+             *     an agenda item, or — with neither — just the session.
+             */
+            next_page: {
+                /** Decision Id */
+                decision_id: number | null;
+                /** Has Protocol */
+                has_protocol: boolean;
+                /** Item Number */
+                item_number: string | null;
+                /** Ksinr */
+                ksinr: number;
+                /**
+                 * Outcome
+                 * @enum {string|null}
+                 */
+                outcome: "accepted" | "rejected" | "postponed" | "noted" | "no_decision" | "settled" | null;
             } | null;
             /** Notified At */
             notified_at: string | null;
@@ -29395,6 +29465,8 @@ export interface components {
             page_slug: string;
             /** Title */
             title: string;
+            /** Topic Name */
+            topic_name: string;
         };
         /**
          * ThemenakteOrt
@@ -29990,6 +30062,26 @@ export interface components {
             /** Person */
             person: string | null;
         };
+        /**
+         * TopicCreateIn
+         * @description ``POST /topics``. With ``describe`` the name is enough: the answer comes
+         *     at once, the description is written from the decisions afterwards — the
+         *     bell on a page has nobody waiting in front of a form.
+         */
+        TopicCreateIn: {
+            /**
+             * Describe
+             * @default false
+             */
+            describe: boolean;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Name */
+            name: string;
+        };
         /** TopicDecision */
         TopicDecision: {
             /** Committee */
@@ -30203,6 +30295,29 @@ export interface components {
             /** Title */
             title: string;
         };
+        /**
+         * TopicMatterOut
+         * @description One row of the topic card since 12/2026: a matter with all its stations
+         *     that match the topic. Committee and council decide the same thing within a
+         *     week; as two rows it read like a repetition.
+         */
+        TopicMatterOut: {
+            /** Committees */
+            committees: string[];
+            /** Id */
+            id: number;
+            /** New Ids */
+            new_ids: number[];
+            /**
+             * Outcome
+             * @enum {string|null}
+             */
+            outcome?: "accepted" | "rejected" | "postponed" | "noted" | "no_decision" | "settled" | null;
+            /** Session Date */
+            session_date: string;
+            /** Title */
+            title: string;
+        };
         /** TopicOut */
         TopicOut: {
             /** Created At */
@@ -30253,6 +30368,11 @@ export interface components {
              * @default []
              */
             recent_hits: components["schemas"]["TopicHitOut"][];
+            /**
+             * Recent Matters
+             * @default []
+             */
+            recent_matters: components["schemas"]["TopicMatterOut"][];
             /**
              * Unread Count
              * @default 0
@@ -42154,7 +42274,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TopicIn"];
+                "application/json": components["schemas"]["TopicCreateIn"];
             };
         };
         responses: {
@@ -43259,4 +43379,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: dbdabfd99eca6d09ee3a534a66e196e195f3d34bce57cfb972bbd06cea20c6e7
+// vertrag-sha256: ccbc3f6df0df46b345a535a280b0fa065b363ba985563aa8ef0bceacbf31da7d
