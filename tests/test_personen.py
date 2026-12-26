@@ -45,6 +45,9 @@ def test_finde_person_namen_titel_und_faltung():
     assert qa.finde_person(store, "Position von Niewerth-Baumann zum Haushalt?")["party"] == "CDU"
     # Keine Person genannt → None (kein Fehlmatch über kurze Wortteile).
     assert qa.finde_person(store, "Was kostet das neue Stadion?") is None
+    # The hyphen decides: a street or district named after somebody is no person.
+    assert qa.finde_person(store, "Was wird aus der Lükermann-Schule?") is None
+    assert qa.finde_person(store, "Bebauungsplan Lükermann Ring") is None
 
 
 def test_wortbeitraege_von_sprecher_umlaut_varianten(tmp_path):

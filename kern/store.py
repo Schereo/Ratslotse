@@ -4689,6 +4689,15 @@ class Store:
             (user_id, _tagesbeginn_utc())).fetchone()
         return int(row[0])
 
+    def deep_partial_reports_today(self, user_id: int) -> int:
+        """Today's partial reports that cost no quota. They are full report
+        runs all the same, so they get a cap of their own."""
+        row = self._conn.execute(
+            "SELECT COUNT(*) FROM deep_research_jobs WHERE user_id = ? "
+            "AND status = 'teilbericht' AND counts_against_quota = 0 AND created >= ?",
+            (user_id, _tagesbeginn_utc())).fetchone()
+        return int(row[0])
+
     def deep_job_mark_counted(self, job_id: str) -> None:
         """Ab jetzt zählt der Job zum Kontingent — der Bericht ist unterwegs."""
         with self._conn:

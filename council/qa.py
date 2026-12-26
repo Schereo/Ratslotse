@@ -1706,8 +1706,9 @@ def latest_place_answer(candidates: list[dict], ort_name: str | None = None) -> 
             f"abgelehnt, also nicht beschlossen [{decision['id']}]."
         )
     else:
-        answer = (f"Zuletzt{wo} hat der Rat am {date} „{title}“ beschlossen "
-                  f"[{decision['id']}].")
+        # Every body has a masculine name ("der Verkehrsausschuss").
+        body = f"hat der {decision['committee']}" if decision.get("committee") else "wurde"
+        answer = f"Zuletzt{wo} {body} am {date} „{title}“ beschlossen [{decision['id']}]."
 
     # Ein neuerer Bericht ist nützlich, darf aber nie als neuerer „Beschluss“
     # erscheinen. Höchstens einen nennen, damit die Antwort kurz bleibt.
@@ -1780,6 +1781,25 @@ PLACE_OVERVIEW_RULE = (
     "Kontext nicht nennt — und schreibe auch nicht, es gebe keinen, nur weil der "
     "Kontext aus einzelnen Vorgängen besteht."
 )
+
+
+#: Words of "Was wurde in Osternburg zuletzt beschlossen?" that name no
+#: subject either. "stand" is missing for the same reason as above.
+_LATEST_FILLER = frozenset("""
+    zuletzt neueste neuesten neuester neuestes juengst juengste juengsten juengster
+    letzte letzten letzter letztes beschluss gefasst worden war waren hat haben hatte
+    noch oertlich ortsteil stadtteil viertel
+""".split())
+
+
+def latest_without_subject(place_name: str, *fragen: str) -> bool:
+    """Does "zuletzt" ask for the newest decision of a place, or for the
+    newest about something there? "Was wurde zuletzt zum Hallenbad in Eversten
+    beschlossen?" got the newest decision of Eversten, whatever its subject.
+    Every version of the question counts: the analysis may drop the subject."""
+    known = set(_falte(place_name or "").split()) | _OVERVIEW_FILLER | _LATEST_FILLER
+    return not [w for f in fragen for w in _falte(f or "").split()
+                if w not in known and not w.isdigit()]
 
 
 def place_overview_question(question: str, place_name: str) -> bool:
@@ -2035,6 +2055,36 @@ def protokolle_verlinken(store, rows: list[dict]) -> None:
         r["minutes_url"] = urls.get(r.get("ksinr"))
 
 
+#: Surnames of council members that are everyday words or first names: "Ist
+#: das Stadion zu klein?" is no question about Thomas Klein. They need a sign
+#: that a person is meant.
+_SURNAME_ALSO_WORD = frozenset({"adler", "ellen", "klein", "menge", "paul", "wolf"})
+_PERSON_BEFORE = (
+    r"(?:herrn?|frau|ratsherrn?|ratsfrau|ratsmitglied|buergermeister(?:in)?|dr|prof"
+    r"|sag\w*|mein\w*|forder\w*|find\w*|denk\w*|sprich\w*|sprach|steh\w*|kritisier\w*|stimmt\w*"
+    r"|(?:position|meinung|haltung|aussagen?|reden?|beitraege|beitrag|antrag|antraege)\s+von)")
+#: "Behrens Ring", "Paul Maar Schule": the name belongs to a street or house.
+_NAMED_AFTER = (r"(?:strasse|str|weg|ring|platz|allee|damm|gasse|ufer|schulen?|haus|bruecke|park|hof"
+                r"|stiftung|kita)")
+
+
+def _names_surname(question: str, surname: str) -> bool:
+    """Does the question mean the person of that (folded) surname?
+
+    The hyphen decides, and ``_falte`` drops it: "Paul-Klee-Straße" and
+    "Klein-Bornhorst" name places, "Niewerth-Baumann" names a person."""
+    text = question.lower()
+    for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
+        text = text.replace(a, b)
+    text = re.sub(r"[^a-z0-9-]+", " ", text).strip()
+    name = rf"(?<![a-z0-9]){surname}(?!-?[a-z0-9])(?! {_NAMED_AFTER}\b)"
+    if surname not in _SURNAME_ALSO_WORD:
+        return re.search(name, text) is not None
+    if text == surname or re.search(rf"\b{_PERSON_BEFORE}\s+{name}", text):
+        return True
+    return any(normalize_party(m.group(1)) for m in re.finditer(rf"{name} ([a-z]+)", text))
+
+
 def finde_person(store, question: str) -> dict | None:
     """Personen-Fragetyp: Nennt die Frage eine Ratsperson (Voll- oder
     Nachname, umlaut-gefaltet, ganze Wörter)? Liefert
@@ -2057,7 +2107,7 @@ def finde_person(store, question: str) -> dict | None:
             continue
         if f" {name_f} " in frage_f:
             laenge = len(name_f)
-        elif f" {nachname_f} " in frage_f:
+        elif f" {nachname_f} " in frage_f and _names_surname(question, nachname_f):
             laenge = len(nachname_f)
         else:
             continue
@@ -3142,8 +3192,8 @@ def sitzungsfrage_ohne_thema(question: str, committee: str | None,
     hat — bei „im Dezember 2026" ist der Monat die Zeit und kein Gegenstand.
     """
     gremium = _falte(committee or "")
-    for kw in extract_keywords(question or ""):
-        if kw in _SITZUNG_FUELLWOERTER or _falte(kw) in auch:
+    for kw in map(_falte, extract_keywords(question or "")):
+        if kw in _SITZUNG_FUELLWOERTER or kw in auch:
             continue
         if "sitzung" in kw or kw.endswith(("ausschuss", "ausschusses", "ausschuesse")):
             continue
@@ -4392,10 +4442,10 @@ FINANZEN_ZEICHEN = 450
 
 
 def _vorlage_basis(nr: str | None) -> str | None:
-    """„26/0100-1" → „26/0100": Revisionen hängen ein Zähler-Suffix an."""
-    if not nr or not str(nr).strip():
-        return None
-    return re.sub(r"-\d+$", "", str(nr).strip())
+    """„26/0100/1" → „26/0100": Revisionen hängen ein Zähler-Suffix an."""
+    from council.matters import vorlagen_basen
+
+    return next(iter(vorlagen_basen(nr)), None) or (nr or "").strip() or None
 
 
 def markiere_veraltete(store, candidates: list[dict],
@@ -4417,14 +4467,20 @@ def markiere_veraltete(store, candidates: list[dict],
         rows = store.neueste_stationen_fuer(kvonrs, basen)
     except Exception:  # noqa: BLE001 — Marker ist Zusatz, nie Blocker
         return
+    from council.matters import titelkern
+
     for c in candidates:
         eigenes_datum = str(c.get("session_date") or "")
         if not eigenes_datum:
             continue
+        # Der Zähler allein reicht nicht: Unter Sammelnummern („14/0031/5")
+        # laufen verschiedene Sachen — der Titel muss derselbe sein.
+        basis, kern = _vorlage_basis(c.get("template_number")), titelkern(c.get("title"))
         gruppe = [r for r in rows if r["id"] != c["id"] and (
             (c.get("kvonr") and r.get("kvonr") == c.get("kvonr"))
-            or (_vorlage_basis(c.get("template_number"))
-                and _vorlage_basis(r.get("template_number")) == _vorlage_basis(c.get("template_number"))))]
+            or (basis and _vorlage_basis(r.get("template_number")) == basis
+                and (r.get("template_number") == c.get("template_number")
+                     or titelkern(r.get("title")) == kern)))]
         juengere = [r for r in gruppe if str(r.get("session_date") or "") > eigenes_datum]
         if not juengere:
             continue
@@ -4433,6 +4489,9 @@ def markiere_veraltete(store, candidates: list[dict],
             "id": top["id"] if top["id"] in kandidaten_ids else None,
             "date": top.get("session_date"), "committee": top.get("committee"),
             "outcome": top.get("outcome"),
+            # Eine neue Fassung bestätigt nicht, sie ändert.
+            "revised": bool(c.get("template_number")
+                            and top.get("template_number") != c.get("template_number")),
         }
 
 
@@ -4596,7 +4655,8 @@ def _build_context(candidates: list[dict], wortlaut: int | None = None) -> str:
             # trotzdem; der Prompt kennt ihn nicht als Aussage des Rates.
             verweis = f" [{ns['id']}]" if ns.get("id") else ""
             wo = f"im {ns['committee']}" if ns.get("committee") else "in einem späteren Gremium"
-            wie = "ebenso zur Kenntnis genommen" if ns.get("outcome") == "noted" else "bestätigt"
+            wie = ("ebenso zur Kenntnis genommen" if ns.get("outcome") == "noted"
+                   else "in geänderter Fassung angenommen" if ns.get("revised") else "bestätigt")
             suffix += f" — {wo} am {_datum_de(ns['date'])}{verweis} {wie}"
         elif ns and ns.get("date"):
             verweis = f", siehe [{ns['id']}]" if ns.get("id") else ""
@@ -6610,8 +6670,10 @@ def _produkte_block(p: dict | None) -> str:
         s = f"- {r['product_name']} ({p['year']}"
         if r.get("office"):
             s += f", {r['office']}"
-        s += f"): Aufwendungen {_eur(r.get('expenses'))}, Zuschussbedarf " \
-             f"{_eur(abs(r['result']) if r.get('result') is not None else None)}"
+        result = r.get("result")
+        s += f"): Aufwendungen {_eur(r.get('expenses'))}, " + (
+            f"Überschuss {_eur(result)} (Erträge höher als Aufwendungen)" if result and result > 0
+            else f"Zuschussbedarf {_eur(abs(result) if result is not None else None)}")
         if r.get("legal_basis"):
             s += f" — Rechtsgrundlage laut Haushaltsplan: " \
                  f"{' '.join(r['legal_basis'].split())[:220]}"

@@ -302,7 +302,7 @@ def whats_new(store, args: dict, base: str) -> str:
     since = _datum(args, "since") or (date.today() - timedelta(days=14)).isoformat()
     committee = str(args.get("committee") or "").strip()[:120]
     limit = _int(args, "limit", 25, 1, 50)
-    comm_like = f"%{committee.lower()}%" if committee else ""
+    comm_like = lw.committee_pattern(store, committee).lower() if committee else ""
 
     if comm_like:
         sess_rows = store._conn.execute(  # noqa: SLF001

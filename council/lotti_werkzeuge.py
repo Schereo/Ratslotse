@@ -36,6 +36,7 @@ from datetime import date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from council.matters import top_nummer
 from kern import foreign_text
 
 #: Der Tag gilt in Oldenburg, nicht in UTC — kurz nach Mitternacht wäre
@@ -635,6 +636,15 @@ def _gremien_zum_kurznamen(store, gremium: str) -> list[str]:
     return sorted(n for n in namen if all(s in n.lower() for s in staemme))
 
 
+def committee_pattern(store, name: str) -> str:
+    """The LIKE pattern for a committee asked for by name. „Rat“ is part of
+    „Integration“: if a committee has exactly this name, only that one counts,
+    otherwise the name is a part („Verkehr“)."""
+    exact = store._conn.execute(  # noqa: SLF001
+        "SELECT 1 FROM council_sessions WHERE committee LIKE ? LIMIT 1", (name,)).fetchone()
+    return name if exact else f"%{name}%"
+
+
 def sitzungen_daten(store, gremium: str, von: str = "", bis: str = "",
                     tag: date | None = None) -> dict:
     """Die Sitzungen eines Gremiums als Daten — für Lotti (``sitzungen``) und
@@ -647,11 +657,7 @@ def sitzungen_daten(store, gremium: str, von: str = "", bis: str = "",
     bis = _datum(bis) or (tag + timedelta(days=SITZUNGEN_VORAUS_TAGE)).isoformat()
     if von > bis:
         von, bis = bis, von
-    # „Rat“ steckt in „Integration“: Gibt es das Gremium unter genau diesem
-    # Namen, gilt nur es; sonst das Namensstück.
-    genau = store._conn.execute(  # noqa: SLF001
-        "SELECT 1 FROM council_sessions WHERE committee = ? LIMIT 1", (gremium,)).fetchone()
-    muster = gremium if genau else f"%{gremium}%"
+    muster = committee_pattern(store, gremium)
     zeilen = store._conn.execute(  # noqa: SLF001
         _SITZUNGEN_SQL, (muster, von, bis, muster, von, bis)).fetchall()
     # **Die nächste Sitzung ab heute steht IMMER dabei** — auch wenn der
@@ -718,13 +724,19 @@ def tagesordnung_daten(store, ksinr: int) -> tuple[dict, list[tuple]] | None:
     sitzung = store.get_session(ksinr) if ksinr else None
     if not sitzung:
         return None
-    ergebnisse = {r[0]: r[1] for r in store._conn.execute(  # noqa: SLF001
-        "SELECT item_number, outcome FROM council_decisions WHERE ksinr = ?", (ksinr,))}
+    # The minutes write „7.1“, the agenda „Ö 7.1“. Partial votes carry the
+    # number of their item too, but not its result.
+    ergebnisse = {top_nummer(r[0]): r[1] for r in store._conn.execute(  # noqa: SLF001
+        "SELECT item_number, outcome FROM council_decisions "
+        "WHERE ksinr = ? AND kind = 'decision' AND TRIM(COALESCE(item_number, '')) <> ''", (ksinr,))}
     tops = []
     for nr, titel, vorlage in store._conn.execute(  # noqa: SLF001
             "SELECT item_number, title, template_number FROM council_agenda_items "
             "WHERE ksinr = ? ORDER BY id", (ksinr,)).fetchall():
-        tops.append((nr, foreign_text.defuse(titel or "")[0], ergebnisse.get(nr), vorlage))
+        # „N 8“ is another item than the „8“ of the public minutes.
+        oeffentlich = not str(nr or "").startswith("N")
+        tops.append((nr, foreign_text.defuse(titel or "")[0],
+                     ergebnisse.get(top_nummer(nr)) if oeffentlich else None, vorlage))
     return sitzung, tops
 
 
@@ -823,7 +835,7 @@ def beschluesse_zaehlen_daten(store, jahr: int, feld: str = "",
         werte.append(feld)
     if gremium:
         sql += " AND s.committee LIKE ?"
-        werte.append(f"%{gremium}%")
+        werte.append(committee_pattern(store, gremium))
     return [(o, int(n)) for o, n in
             store._conn.execute(sql + " GROUP BY d.outcome", werte).fetchall()]  # noqa: SLF001
 

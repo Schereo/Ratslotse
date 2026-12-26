@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
+from fastapi import HTTPException
 
 _BACKEND = Path(__file__).resolve().parents[1] / "web" / "backend"
 sys.path.insert(0, str(_BACKEND))
@@ -22,6 +23,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 from app import deepresearch  # noqa: E402
 from app.main import app  # noqa: E402
 from app.routers.council import (  # noqa: E402
+    _partial_reports_check,
     _grafik_pruefen,
     _share_text_is_objectionable,
     _stadt_link,
@@ -162,6 +164,24 @@ def test_f17_ein_teilbericht_aus_vollem_material_ist_ein_bericht():
     assert deepresearch.material_vollstaendig(job)
     job.facetten_fertig = 4
     assert not deepresearch.material_vollstaendig(job)
+
+
+def test_partial_reports_have_a_daily_cap_of_their_own():
+    """They cost no quota, but each one is a report run of the same model."""
+    store = Store(RATSLOTSE_DB)
+    try:
+        uid = store.create_web_user("teil@test.de", "x", "user", "active", email_verified=True)
+        user = {"id": uid, "deep_limit": 2}
+        for _ in range(2):
+            _partial_reports_check(store, user)
+            store.deep_job_update(store.deep_job_anlegen(uid, "Frage"), "teilbericht")
+        assert store.deep_jobs_heute(uid) == 0
+        with pytest.raises(HTTPException) as zu_viele:
+            _partial_reports_check(store, user)
+        assert zu_viele.value.status_code == 429
+        _partial_reports_check(store, {"id": uid, "deep_limit": 0})  # unlimited
+    finally:
+        store.close()
 
 
 # --- F7/F23: der Stadt-Link ---------------------------------------------------
