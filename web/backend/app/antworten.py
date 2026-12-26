@@ -336,6 +336,18 @@ class SessionRow(TypedDict):
     highlights: NotRequired[list[WeekPreviewItem]]
 
 
+class DecisionStation(TypedDict):
+    """One committee's decision on a matter, in the search with ``group=matter``."""
+    id: int
+    committee: str | None
+    session_date: str | None
+    item_number: str | None
+    outcome: str | None
+    #: False: the filters of the search did not find this one. It stands on the
+    #: card because it belongs to the matter.
+    matched: bool
+
+
 class DecisionRow(TypedDict):
     """Ein Beschluss aus ``CouncilStore._decision_row``.
 
@@ -398,6 +410,9 @@ class DecisionRow(TypedDict):
     subvote_summary: NotRequired[Any]
     #: An einer Teilabstimmung: der gelesene Antrag dazu (Schalter ``aenderungsantraege``).
     amendment: NotRequired[ItemAmendment]
+    #: Only with ``group=matter``: every decision on the same matter, this one
+    #: first, then the others from newest to oldest.
+    stations: NotRequired[list[DecisionStation]]
 
 
 #: Was aus einem Tagesordnungspunkt geworden ist.
@@ -7362,6 +7377,12 @@ class DecisionList(TypedDict):
     corrected_query: NotRequired[str | None]
     #: Topic pages the search words name, above the hits of the first page.
     topics: NotRequired[list[PublicSearchTopic]]
+    #: Only with ``group=matter``: number of matters — what the pages count.
+    #: ``total`` stays the number of decisions.
+    matters_total: NotRequired[int]
+    #: Only with ``group=matter``, on the first page: the curated topic page
+    #: the words mean.
+    topic_page: NotRequired[SearchTopicPage | None]
 
 
 class PartyOpinions(TypedDict):
@@ -7970,6 +7991,8 @@ class PublicSearchDecision(TypedDict):
     ksinr: int | None
     #: The short summary in plain language, else the summary — at most ~300 characters.
     summary: str | None
+    #: Only with ``group=matter``, see ``DecisionRow.stations``.
+    stations: NotRequired[list[DecisionStation]]
 
 
 class PublicSearchTopic(TypedDict):
@@ -7994,6 +8017,11 @@ class TopicPageCard(TypedDict):
     slug: str
     name: str
     image: TopicPageImage | None
+
+
+class SearchTopicPage(TopicPageCard):
+    """The curated topic page a search means, with one sentence on what it is."""
+    lead: str
 
 
 class TopicPages(TypedDict):
@@ -8046,6 +8074,9 @@ class PublicSearch(TypedDict):
     #: `topics` also holds names that only contain the letters. Not everything
     #: names a topic, and only the first page asks.
     topic: PublicSearchTopic | None
+    #: Only with ``group=matter``, see ``DecisionList``.
+    matters_total: NotRequired[int]
+    topic_page: NotRequired[SearchTopicPage | None]
 
 
 class CouncilMembers(TypedDict):

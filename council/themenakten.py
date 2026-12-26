@@ -65,6 +65,7 @@ from council import (
     themenakten_mobilitaetsplan,
     themenakten_stadion,
 )
+from council.decision_search import keywords_of_question
 from kern import features
 from council.themenakten_modell import (  # noqa: F401 — re-exported: callers use themenakten.Chapter etc.
     CITATION_MARKER,
@@ -273,6 +274,59 @@ def pages_without_entity(store: Any, query: str = "") -> list[dict[str, Any]]:
         out.append({"slug": slug, "name": dossier.title, "kind": "project",
                     **store.dossier_decision_stats(dossier.key)})
     return out
+
+
+_UMLAUT = str.maketrans({"ä": "a", "ö": "o", "ü": "u", "ß": "ss"})
+
+
+def _search_words(text: str) -> tuple[str, ...]:
+    """The words of a search or a term without question words, city and
+    council, spelled so that "Cäcilienbrücke", "Caecilienbruecke" and
+    "caecilienbrucke" are the same."""
+    text = keywords_of_question(text).lower().translate(_UMLAUT)
+    text = text.replace("ae", "a").replace("oe", "o").replace("ue", "u")
+    return tuple(re.findall(r"[0-9a-z]+", text))
+
+
+@cache
+def _search_terms() -> tuple[tuple[tuple[str, ...], str], ...]:
+    """``(words, dossier key)`` of every name a curated page goes by, longest first."""
+    terms = {(words, d.key) for d in THEMENAKTEN.values()
+             for name in (d.title, *d.aliases, *d.search_terms) if (words := _search_words(name))}
+    return tuple(sorted(terms, key=lambda t: (-len("".join(t[0])), t)))
+
+
+def _term_fits(term: tuple[str, ...], typed: tuple[str, ...]) -> bool:
+    """Does every word of the term begin a typed word ("stadion" in
+    "Stadionneubau")? Numbers and single letters have to be the whole word. A
+    single typed word may also stop early, from half of the term's length on:
+    the search runs while someone is still typing."""
+    if all(any(w == t if t.isdigit() or len(t) < 3 else w.startswith(t) for w in typed) for t in term):
+        return True
+    return (len(typed) == len(term) == 1 and len(typed[0]) >= 5 and 2 * len(typed[0]) >= len(term[0])
+            and term[0].startswith(typed[0]))
+
+
+def page_for_search(store: Any, query: str) -> dict[str, Any] | None:
+    """The one curated topic page a search means, for the card above the hits:
+    title, picture and one sentence.
+
+    The list of entities cannot answer this. It sorts by number of decisions,
+    so "Stadion" led to the Marschwegstadion (45) and never to the new stadium
+    (18), and it knows neither "Stadionneubau" nor "Bebauungsplan 831".
+    """
+    if not features.an("themenseiten"):
+        return None
+    typed = _search_words(query)
+    for term, key in _search_terms():
+        dossier = THEMENAKTEN[key]
+        if (_term_fits(term, typed) and not is_excluded_query(dossier, query)
+                and store.has_curated_dossier(key)):
+            lead = dossier.public_lead or dossier.public_description
+            return {"slug": dossier_page_slug(dossier), "name": dossier.title,
+                    "lead": re.split(r"(?<=\w\.)\s", lead, maxsplit=1)[0],
+                    "image": preview_image(dossier, width=640)}
+    return None
 
 
 def dossier_link_for_entity(store: Any, canonical_slug: str) -> dict[str, str] | None:

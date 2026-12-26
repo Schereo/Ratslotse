@@ -26,6 +26,12 @@ export function useWeit(): boolean {
   return useMedia(WEIT_MEDIA);
 }
 
+/** Room for a preview next to a list of hits: beside the sidebar that leaves
+ *  about 600 px for the list and 430 px for the preview. */
+export function useVorschauPlatz(): boolean {
+  return useMedia("(min-width: 1360px)");
+}
+
 /** Telefonbreite (unter `sm`, 640 px). Der Spieler „Neu bei Ratslotse"
  *  nimmt dort die hochkante Fassung der Clips (`media_narrow`). */
 export function useTelefonBreite(): boolean {

@@ -10201,6 +10201,13 @@
                   "null"
                 ]
               },
+              "stations": {
+                "items": {
+                  "$ref": "#/components/schemas/DecisionStation"
+                },
+                "title": "Stations",
+                "type": "array"
+              },
               "subvote_summary": {
                 "title": "Subvote Summary"
               },
@@ -16492,9 +16499,74 @@
             "title": "Decisions",
             "type": "array"
           },
+          "matters_total": {
+            "title": "Matters Total",
+            "type": "integer"
+          },
           "other_category_total": {
             "title": "Other Category Total",
             "type": "integer"
+          },
+          "topic_page": {
+            "description": "The curated topic page a search means, with one sentence on what it is.",
+            "properties": {
+              "image": {
+                "properties": {
+                  "alt": {
+                    "title": "Alt",
+                    "type": "string"
+                  },
+                  "credit": {
+                    "title": "Credit",
+                    "type": "string"
+                  },
+                  "credit_url": {
+                    "title": "Credit Url",
+                    "type": "string"
+                  },
+                  "small": {
+                    "title": "Small",
+                    "type": "string"
+                  },
+                  "url": {
+                    "title": "Url",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "url",
+                  "alt"
+                ],
+                "title": "TopicPageImage",
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "lead": {
+                "title": "Lead",
+                "type": "string"
+              },
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "slug": {
+                "title": "Slug",
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug",
+              "name",
+              "image",
+              "lead"
+            ],
+            "title": "SearchTopicPage",
+            "type": [
+              "object",
+              "null"
+            ]
           },
           "topics": {
             "items": {
@@ -16931,6 +17003,13 @@
               "null"
             ]
           },
+          "stations": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionStation"
+            },
+            "title": "Stations",
+            "type": "array"
+          },
           "subvote_summary": {
             "title": "Subvote Summary"
           },
@@ -16967,6 +17046,57 @@
           "id"
         ],
         "title": "DecisionRow",
+        "type": "object"
+      },
+      "DecisionStation": {
+        "description": "One committee's decision on a matter, in the search with ``group=matter``.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "matched": {
+            "title": "Matched",
+            "type": "boolean"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "committee",
+          "session_date",
+          "item_number",
+          "outcome",
+          "matched"
+        ],
+        "title": "DecisionStation",
         "type": "object"
       },
       "DecisionTemplate": {
@@ -40819,6 +40949,10 @@
             "title": "Limit",
             "type": "integer"
           },
+          "matters_total": {
+            "title": "Matters Total",
+            "type": "integer"
+          },
           "offset": {
             "title": "Offset",
             "type": "integer"
@@ -40860,6 +40994,67 @@
               "n"
             ],
             "title": "PublicSearchTopic",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "topic_page": {
+            "description": "The curated topic page a search means, with one sentence on what it is.",
+            "properties": {
+              "image": {
+                "properties": {
+                  "alt": {
+                    "title": "Alt",
+                    "type": "string"
+                  },
+                  "credit": {
+                    "title": "Credit",
+                    "type": "string"
+                  },
+                  "credit_url": {
+                    "title": "Credit Url",
+                    "type": "string"
+                  },
+                  "small": {
+                    "title": "Small",
+                    "type": "string"
+                  },
+                  "url": {
+                    "title": "Url",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "url",
+                  "alt"
+                ],
+                "title": "TopicPageImage",
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "lead": {
+                "title": "Lead",
+                "type": "string"
+              },
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "slug": {
+                "title": "Slug",
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug",
+              "name",
+              "image",
+              "lead"
+            ],
+            "title": "SearchTopicPage",
             "type": [
               "object",
               "null"
@@ -40930,6 +41125,13 @@
               "string",
               "null"
             ]
+          },
+          "stations": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionStation"
+            },
+            "title": "Stations",
+            "type": "array"
           },
           "summary": {
             "title": "Summary",
@@ -46138,6 +46340,64 @@
           "route"
         ],
         "title": "ScreenContext",
+        "type": "object"
+      },
+      "SearchTopicPage": {
+        "description": "The curated topic page a search means, with one sentence on what it is.",
+        "properties": {
+          "image": {
+            "properties": {
+              "alt": {
+                "title": "Alt",
+                "type": "string"
+              },
+              "credit": {
+                "title": "Credit",
+                "type": "string"
+              },
+              "credit_url": {
+                "title": "Credit Url",
+                "type": "string"
+              },
+              "small": {
+                "title": "Small",
+                "type": "string"
+              },
+              "url": {
+                "title": "Url",
+                "type": "string"
+              }
+            },
+            "required": [
+              "url",
+              "alt"
+            ],
+            "title": "TopicPageImage",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "lead": {
+            "title": "Lead",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "image",
+          "lead"
+        ],
+        "title": "SearchTopicPage",
         "type": "object"
       },
       "SeenIn": {
@@ -61990,6 +62250,17 @@
           },
           {
             "in": "query",
+            "name": "group",
+            "required": false,
+            "schema": {
+              "default": "",
+              "pattern": "^(|matter)$",
+              "title": "Group",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "limit",
             "required": false,
             "schema": {
@@ -63863,7 +64134,7 @@
     },
     "/api/council/public-search": {
       "get": {
-        "description": "Keyword search without an account — decisions (newest first, unless\n``sort`` says otherwise) and topic pages whose name matches. Public,\nrate-limited per address.",
+        "description": "Keyword search without an account — decisions (newest first, unless\n``sort`` says otherwise) and topic pages whose name matches. Public,\nrate-limited per address. With ``group=matter`` one entry per matter, see\n``decisions``.",
         "operationId": "public_search_api_council_public_search_get",
         "parameters": [
           {
@@ -63890,18 +64161,30 @@
             }
           },
           {
-            "description": "`date`: newest first. `importance`: for a preview with room for three — the words in the title first, then what reaches far, older ones losing weight. Not for paging.",
+            "description": "`date_desc`: newest first. `importance`: what reaches far first, older ones losing weight. `preview`: for a list with room for three — the words in the title first, then by importance; not for paging.",
             "in": "query",
             "name": "sort",
             "required": false,
             "schema": {
-              "default": "date",
-              "description": "`date`: newest first. `importance`: for a preview with room for three — the words in the title first, then what reaches far, older ones losing weight. Not for paging.",
+              "default": "date_desc",
+              "description": "`date_desc`: newest first. `importance`: what reaches far first, older ones losing weight. `preview`: for a list with room for three — the words in the title first, then by importance; not for paging.",
               "enum": [
-                "date",
-                "importance"
+                "date_desc",
+                "importance",
+                "preview"
               ],
               "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "group",
+            "required": false,
+            "schema": {
+              "default": "",
+              "pattern": "^(|matter)$",
+              "title": "Group",
               "type": "string"
             }
           }

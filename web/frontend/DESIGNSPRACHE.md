@@ -782,6 +782,31 @@ iOS-Schrift.
   Nennt die Suche ein Thema beim Namen, steht seine Karte über den
   Beschlüssen („Ort · 147 Beschlüsse und Berichte“), höchstens zwei, nur auf
   der ersten Seite ohne Filter.
+- **Kopf der Suche** (`components/council-search/`, Schalter
+  `suche-vorgaenge`): Feld, Filter, dann höchstens **eine** gestaltete
+  Themenseite mit Bild, Name und einem Satz (`ThemenseiteKarte`), daneben am
+  Rechner bzw. darunter am Handy die Zeile „Frag den Rat: …“ (`FragZeile`) mit
+  der Frage, die sie stellt. Es gibt nur diesen einen Weg zu Frag den Rat;
+  eine ganze Frage im Feld geht wörtlich mit, dann steht die Zeile getönt
+  zuoberst. Weitere Themen mit dem Wort im Namen teilen sich die Zeile „Auch:“.
+  - **Zahl und Reihenfolge stehen direkt über der Liste:** „136 Vorgänge · 189
+    Beratungen“, gegenüber der Umschalter Neueste | Wichtigste, alles Seltene
+    hinter „Mehr“. Der KI-Stern hängt einmal an der Zahl, er steht für alle
+    Kurztexte darunter.
+  - **Am Handy** öffnet ein Zeichen im Feld die Filter an Ort und Stelle, kein
+    Blatt von unten. Was gefiltert ist, steht als Chip mit × unter dem Feld.
+- **Vorgangskarte** (`MatterCard`, seit 4.0.0): ein Treffer je Vorgang, nicht je
+  Beratung. Titel, Kurzfassung (amtlicher Text nur ohne sie), eine Zeile mit
+  Vorlage, Betrag und Abstimmung, dazu die **Stationen**: Punkt in der
+  Ergebnisfarbe, Ausschuss, Datum und Ergebnis als Wort. Vorn die Station, die
+  entschieden hat; dorthin führt die Karte, jede andere Station zu ihrem eigenen
+  Beschluss. Ab 42 rem Kartenbreite stehen sie als rechte Spalte hinter einer
+  Haarlinie, darunter als Zeilen (Handy 44 px hoch). Mehr als vier weitere
+  klappen auf.
+  - Trifft ein Filter nur eine Station, spricht die Karte für diese; die anderen
+    bleiben mit hohlem Punkt und „nicht im Filter“ stehen.
+  - Die Vorschau daneben (ab 1360 px) zeigt die angeklickte Station; Karte und
+    Station sind dann markiert.
 - **Bericht aus Bausteinen** (Recherche Plus, `components/bericht-bausteine.tsx`,
   seit 12/2026): Das Modell wählt die Form, die Komponenten folgen den Mustern
   hier. **Kopf jedes Abschnitts:** Zeichen in einer 28-px-Kachel (Radius 8,

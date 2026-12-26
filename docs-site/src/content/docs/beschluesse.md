@@ -242,6 +242,38 @@ letzten Wochen erneut.
   Fraktion / Themenfeld), sortierbar auch nach **Wichtigkeit** („Wichtigste
   zuerst"). Bedeutende Beschlüsse tragen ein „Wichtig"-Zeichen.
 
+### Suche nach Vorgängen
+
+Hinter dem Schalter `suche-vorgaenge` zeigt die Suche eine Karte je Vorlage,
+mit und ohne Konto (`/council`, `/suche`). Ausschuss und Rat stehen darin als
+Stationen mit Tag und Ergebnis; jede führt zu ihrem Beschluss, die Karte zu dem,
+der den Stand sagt. Ohne den Schalter bleibt es bei einer Karte je Beschluss.
+
+**Was zusammengehört**, steht in `council/decision_groups.py`. Grundlage ist die
+[Vorgeschichte über Nummern hinweg](/docs/sitzungen/#was-vor-und-nach-der-sitzung-liegt)
+aus `council/matters.py`: die Vorlagennummer mit allen Fassungen, bei Anträgen
+ohne Nummer Titel, Absender und Datum. Enger ist die Suche an drei Stellen:
+
+- Reihen, die sich eine Nummer im Jahr teilen (Monatsberichte), gehören nur je
+  Fassung zusammen.
+- Nummern, die mehrere Punkte bündeln (der Haushalt mit den Wirtschaftsplänen der
+  Betriebe), trennt der Titel.
+- Titel ohne Nummer und ohne Datum bleiben einzeln; jeder ist ein neuer Bericht.
+
+**Zählen und Blättern** rechnet das Backend über den ganzen Bestand:
+`GET /api/council/decisions?group=matter` und
+`GET /api/council/public-search?group=matter` liefern je Vorgang eine Zeile mit
+`stations`, dazu `matters_total` (danach wird geblättert) und wie bisher `total`
+(die Beschlüsse). Ohne `group` antworten beide wie zuvor, die App liest sie weiter.
+Trifft ein Filter nur eine Station, führt die Karte zu dieser; die übrigen tragen
+`matched: false` und stehen als „nicht im Filter“ da.
+
+**Die Themenseite zuerst.** Passen die Suchwörter zu einer der gestalteten
+Themenseiten, liefert die Antwort sie als `topic_page` (Bild, Titel, ein Satz).
+`themenakten.page_for_search` vergleicht mit Titel, `aliases` und `search_terms`
+der Seite. Ein Begriff passt am Wortanfang: „Stadion“ findet auch
+„Stadionneubau“, „Marschwegstadion“ nicht.
+
 Die Beschluss-Detailseite zeigt Abstimmung, Anwesenheit, „Aus der Vorlage",
 das Anlagen-Dossier und Links zu den Original-PDFs; die Analyse rechnet daraus
 u. a. Erfolgsquoten je Fraktion.

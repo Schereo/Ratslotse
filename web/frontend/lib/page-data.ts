@@ -128,12 +128,13 @@ export const loadTopicPages = cache(() => load<TopicPages>("/council/topic-pages
  *  from. Without forwarding it, all guests would share the bucket of this
  *  server (the backend trusts X-Forwarded-For from localhost only, as it
  *  does for the /api rewrite). */
-export const loadPublicSearch = cache(async (q: string, offset: number):
+export const loadPublicSearch = cache(async (q: string, offset: number, byMatter = false, mostImportant = false):
     Promise<PublicSearch | "busy" | undefined> => {
   const forwarded = (await headers()).get("x-forwarded-for");
   try {
     const res = await fetch(
-      `${BACKEND}/api/council/public-search?q=${encodeURIComponent(q)}&offset=${offset}`,
+      `${BACKEND}/api/council/public-search?q=${encodeURIComponent(q)}&offset=${offset}`
+        + (byMatter ? "&group=matter" : "") + (mostImportant ? "&sort=importance" : ""),
       { cache: "no-store", signal: AbortSignal.timeout(5000),
         headers: forwarded ? { "x-forwarded-for": forwarded } : {} },
     );

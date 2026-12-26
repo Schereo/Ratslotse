@@ -80,10 +80,10 @@ export const archivHref = (opts: { gremium?: string | null; jahr?: number | null
   return s ? `/council/archiv?${s}` : "/council/archiv";
 };
 /** The search without an account (page `/suche`); `seite` counts from 1. */
-export const sucheHref = (q?: string | null, seite?: number) => {
+export const sucheHref = (q?: string | null, seite?: number, wichtigste = false) => {
   const term = (q ?? "").trim();
   if (!term) return "/suche";
-  return `/suche?q=${encodeURIComponent(term)}${seite && seite > 1 ? `&seite=${seite}` : ""}`;
+  return `/suche?q=${encodeURIComponent(term)}${wichtigste ? "&sortierung=wichtigste" : ""}${seite && seite > 1 ? `&seite=${seite}` : ""}`;
 };
 export const punktHref = (ksinr: number, itemNumber: string) =>
   `/council/punkt?ksinr=${ksinr}&top=${encodeURIComponent(itemNumber.trim())}`;

@@ -6579,6 +6579,7 @@ class Store:
         ("mail_ask_no", "Nachfrage E-Mail: abgelehnt"),
         ("search_question_shown", "Suche: Frage-Hinweis gezeigt"),
         ("search_question_taken", "Suche: an „Frag den Rat“ übergeben"),
+        ("search_hit_opened", "Suche: Treffer geöffnet"),
         ("agenda_changes_shown", "Tagesordnung: „Zuletzt geändert“ gezeigt"),
         ("agenda_change_jump", "Tagesordnung: zum geänderten Punkt gesprungen"),
         ("agenda_change_attachment", "Tagesordnung: neue Anlage geöffnet"),

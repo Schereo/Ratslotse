@@ -653,6 +653,7 @@ THEMENAKTE = Themenakte(
         "Baumschutzsatzung in Oldenburg: welche Bäume geschützt sind, wie eine Fällung genehmigt "
         "wird und wie der Bürgerentscheid ausging."
     ),
+    search_terms=("Baumschutz",),
     public_lead="Regeln für große Bäume in der ganzen Stadt, auch in privaten Gärten.",
     public_summary=(
         "Seit Juli 2025 sind in Oldenburg große Laubbäume sowie Eiben, Lärchen und Kiefern "

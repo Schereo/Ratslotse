@@ -742,3 +742,25 @@ def test_question_block_sends_another_subject_on_and_lottis_window_does_not(tmp_
     finally:
         app.dependency_overrides.pop(get_council_store, None)
         store.close()
+
+
+def test_search_finds_the_topic_page_and_only_a_meant_one(monkeypatch):
+    """"Stadion" led to the Marschwegstadion, never to the stadium page: the
+    list of entities sorts by number of decisions. Every page must answer to its
+    own title, and none may claim a neighbour's name."""
+    monkeypatch.setenv("FEATURE_FLAGS", "themenseiten")
+
+    class Store:
+        def has_curated_dossier(self, _key: str) -> bool:
+            return True
+
+    def page(query: str) -> str | None:
+        return (themenakten.page_for_search(Store(), query) or {}).get("slug")
+
+    for dossier in themenakten.THEMENAKTEN.values():
+        assert page(dossier.title) == themenakten.dossier_page_slug(dossier)
+    stadium = page("Stadionneubau Maastrichter Straße")
+    assert {page(q) for q in ("Stadion", "stadionneubau", "Bebauungsplan 831", "Was kostet das Stadion?")} == {stadium}
+    assert page("Caecilienbruecke") == page("Neubau der Cäcilienbrücke")
+    for other in ("Marschwegstadion", "Bebauungsplan", "Klävemannstraße", "Cäcilienplatz", "Haushalt", ""):
+        assert page(other) is None, other

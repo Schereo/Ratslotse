@@ -81,7 +81,7 @@ export function LandingSearch({ keywords, themen }: {
     const bekannt = merken.current.get(schluessel);
     if (bekannt) { setStand({ q, antwort: bekannt }); return; }
     const abbruch = new AbortController();
-    api.get<SearchAnswer>(`/council/public-search?sort=importance&q=${encodeURIComponent(suche)}`, { signal: abbruch.signal })
+    api.get<SearchAnswer>(`/council/public-search?sort=preview&q=${encodeURIComponent(suche)}`, { signal: abbruch.signal })
       .then((antwort) => {
         merken.current.set(schluessel, antwort);
         setStand({ q, antwort });
