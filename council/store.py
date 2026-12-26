@@ -538,8 +538,7 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
                  json.dumps(page_offsets) if page_offsets else None, model, now, status,
                  ksinr, now if status == "ok" else None),
             )
-            # Beide hängen an den decision-ids — vor den Beschlüssen mitlöschen,
-            # sonst bleiben Waisen zurück (wie bei den Themen-Treffern, #340).
+            # Beide hängen an den decision-ids: vorher löschen, sonst Waisen (#340).
             for table in ("council_decision_votes", "council_goal_links"):
                 self._conn.execute(
                     f"DELETE FROM {table} WHERE decision_id IN "
