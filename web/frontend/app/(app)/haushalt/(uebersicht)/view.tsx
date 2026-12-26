@@ -4,7 +4,8 @@
 // H2-12 dunkel; die Bereichstabelle ist H2-03).
 //
 // Leserichtung: Jahr wählen → Anzeigetafel mit der Kernzahl und dem
-// Kern-Visual (Gegenbalken, umschaltbar auf die 100-Euro-Ansicht) → was der
+// Kern-Visual (Gegenbalken, umschaltbar auf die 100-Euro-Ansicht; am Handy eine
+// Rangliste, `board-chart.tsx`) → was der
 // Haushalt überhaupt ist → der große Weg durch die Unterseiten → der
 // Kassenzettel pro Kopf samt Ersparten (die eigentliche Story) → Bereiche als
 // Tabelle → woher das Geld kommt (Flussbild) → Zeitreihe. Jede Karte trägt
@@ -28,7 +29,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
-import { Segmented } from "@/components/ui";
 import { Beleg, Quellenkontext, Quellenverzeichnis } from "@/components/haushalt/source";
 import type { QuellenSchluessel } from "@/lib/haushalt-quellen";
 import { LottiErklaert } from "@/components/haushalt/lotti-erklaert";
@@ -40,10 +40,9 @@ import { Tafel, type TafelJahr } from "@/components/haushalt/tafel";
 import { VollzugKarte } from "@/components/haushalt/vollzug";
 import { berichteUrls, type VollzugDaten } from "@/lib/haushalt-vollzug";
 import { Bereichstabelle } from "@/components/haushalt/bereichstabelle";
-import { Gegenbalken } from "@/components/haushalt/gegenbalken";
+import { BoardChart } from "@/components/haushalt/board-chart";
 import { Flussbild, flussbildQuellen } from "@/components/haushalt/flussbild";
 import { Kassenzettel, kassenzettelQuellen } from "@/components/haushalt/kassenzettel";
-import { Steuereuro } from "@/components/haushalt/steuereuro";
 import { Zeitreihe } from "@/components/haushalt/zeitreihe";
 import { EntwurfAuswertung } from "@/components/haushalt/entwurf-auswertung";
 import { ENTWURF_URL, entwurfZeilen, offenerEntwurf, type Entwurf } from "@/lib/haushalt-entwurf";
@@ -109,7 +108,6 @@ export default function HaushaltPage() {
   // möchte jetzt keinen Togglebutton haben"). Ein Klick auf das Vergleichsjahr
   // tauscht die beiden.
   const [vergleich, setVergleich] = useState<number | null>(null);
-  const [visual, setVisual] = useState<"balken" | "euro">("balken");
   // Die Leiste blendet am verdeckten Ende aus (`ScrollZeile`, Designsprache
   // § 6) — sie stand auf dem Telefon 73 px über den Rand, hart angeschnitten.
   const jahrLeiste = useRef<HTMLDivElement>(null);
@@ -351,19 +349,8 @@ export default function HaushaltPage() {
 
       {/* Anzeigetafel (H2-01/H2-11/H2-12): Kernzahl, die drei Summen und das
           Kern-Visual auf einer Fläche, die in beiden Themes dunkel ist. */}
-      <Tafel
-        jahre={tafelJahre}
-        year={aktJahr}
-        aktion={
-          <Segmented value={visual} onChange={setVisual} options={[
-            { value: "balken", label: "Balken" },
-            { value: "euro", label: "100-Euro-Ansicht" },
-          ]} />
-        }
-      >
-        {visual === "balken"
-          ? <Gegenbalken jahre={tafelJahre} year={aktJahr} vergleich={vergleich} entwurf={istEntwurf} />
-          : <Steuereuro zeilen={zeilen} year={aktJahr} />}
+      <Tafel jahre={tafelJahre} year={aktJahr}>
+        <BoardChart jahre={tafelJahre} year={aktJahr} vergleich={vergleich} entwurf={istEntwurf} />
       </Tafel>
       {!istEntwurf && vollzugKarte}
       {source && (

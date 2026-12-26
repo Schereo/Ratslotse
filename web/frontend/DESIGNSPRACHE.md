@@ -243,6 +243,16 @@ iOS-Schrift.
     Rampen neu — je Theme einmal. Wer eine Grafik auf eine solche Fläche
     stellt, schreibt keine Sonderfarben in die Komponente, sondern verlässt
     sich auf die Token — und prüft die Fläche in beiden Themes.
+  - **Wo der Balken nicht reicht, steht eine Rangliste** (seit 12/2026,
+    `board-chart.tsx`). Unter 896 px Tafelbreite tragen die Segmente des
+    Gegenbalkens keine Namen mehr; statt einer Legende aus Farbpunkten steht
+    dort je Bereich eine Zeile (`<RankingLinks>`): Name links, Betrag rechts,
+    darunter ein 6-px-Balken auf seiner Schiene in den Tönen der Tafel-Rampe,
+    die ganze Zeile führt zum Steckbrief. Fünf Zeilen, dann „Alle 13
+    Bereiche“ mit der Summe des Rests. Beide Formen stehen im Dokument, CSS
+    zeigt eine davon — gemessen wird nichts, sonst spränge die ausgelieferte
+    Seite. Ergeben die Zeilen die Gesamtsumme nicht, sagt eine letzte Zeile,
+    wie viel keinem Bereich zugeordnet ist.
   - **Zwei Maße, beide messen, keines schätzen.** Das ferne Rampenende hält
     mindestens **14 Helligkeitspunkte** Abstand zum Grund *und* mindestens
     **1,65 : 1** WCAG-Kontrast. Die zweite Zahl braucht es, weil dieselbe

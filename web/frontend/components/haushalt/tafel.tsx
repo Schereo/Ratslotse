@@ -110,13 +110,11 @@ export type TafelJahr = {
   thh?: Teilhaushalte | null;
 };
 
-export function Tafel({ jahre, year, aktion, children }: {
+export function Tafel({ jahre, year, children }: {
   jahre: TafelJahr[];
   /** Das gezeigte Jahr. */
   year: number;
-  /** Umschalter o. Ä., sitzt im Fuß der Tafel. */
-  aktion?: ReactNode;
-  /** Das Kern-Visual (Gegenbalken bzw. 100-Euro-Ansicht). */
+  /** Das Kern-Visual samt Umschalter (`board-chart.tsx`). */
   children?: ReactNode;
 }) {
   const anker = useErklaerAnker("tafel", "Die Anzeigetafel");
@@ -136,10 +134,6 @@ export function Tafel({ jahre, year, aktion, children }: {
         .map((j) => ({ key: j.year, inhalt: <TafelKopf j={j} geist={j.year !== year} /> }))} />
 
       {children && <div className="mt-5">{children}</div>}
-
-      {aktion && (
-        <div className="mt-5 flex justify-end border-t border-border pt-4">{aktion}</div>
-      )}
     </div>
   );
 }
