@@ -66,6 +66,15 @@ INDIKATOREN = {
 }
 BEVOELKERUNG = "Bevölkerung (Anzahl)"
 
+#: Where a 0 means "no figure": no city collects nothing at all, and the portal
+#: writes Bremerhaven 2023 that way (341, 322, 351, 347, 0). Not the liquidity
+#: loans — there about half of the cities, Oldenburg among them, really have none.
+ZERO_IS_MISSING = frozenset({"income_tax", "property_tax_b"})
+
+
+def is_missing(kennzahl: str, value: float | None) -> bool:
+    return value is None or (value == 0 and kennzahl in ZERO_IS_MISSING)
+
 
 def export_url(thema: str, slugs: list[str]) -> str:
     return f"{BASIS}/data-api/rest/export/{thema}+{'+'.join(slugs)}+{JAHRE}+tabelle.csv"
@@ -106,12 +115,13 @@ def lies_export(text: str, slugs: list[str], namen: dict[str, str],
             raise VergleichFehler(f"Spalte {i + 1}: „{name}“ statt {erwartet}")
         spalten.append((slug, int(jahr)))
     aus: dict[tuple[str, str, int], float] = {}
+    kennzahl_von = {kopf: k for k, kopf in INDIKATOREN.items()}
     for z in zeilen:
         if not z or z[0] not in zeilen_koepfe:
             continue
         for (slug, jahr), roh in zip(spalten, z[1:]):
             wert = _zahl(roh)
-            if wert is not None:
+            if wert is not None and not is_missing(kennzahl_von.get(z[0], ""), wert):
                 aus[(slug, z[0], jahr)] = wert
     return aus
 

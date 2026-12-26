@@ -33,6 +33,14 @@ def test_export_wird_nach_reihenfolge_und_name_zugeordnet():
     assert {s for (s, _, _) in w} == set(EXPORT["slugs"])
 
 
+def test_null_ist_bei_steuern_eine_luecke_bei_kassenkrediten_ein_wert():
+    text = EXPORT["finanzen"].replace("\"527\"", "\"0\"").replace(";527;", ";0;")
+    w = bv.lies_export(text, EXPORT["slugs"], NAMEN, KOEPFE)
+    ol = "oldenburg-oldenburg"
+    assert (ol, bv.INDIKATOREN["income_tax"], 2023) not in w
+    assert w[(ol, bv.INDIKATOREN["liquidity_loans"], 2023)] == 0
+
+
 def test_verschobene_spalten_fallen_auf():
     """Eine andere Reihenfolge als angefragt: Der Name in der Spalte passt
     nicht mehr — dann wird nichts gelesen, statt Werte zu vertauschen."""
