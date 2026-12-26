@@ -116,7 +116,7 @@ def _notify_new_matches(ratslotse, council, owner_id: int,
     die Mail, die es hier abzustellen galt.
     """
     from kern import notify
-    from council.ergebnisse import ANLASS_ABGLEICH, kurztitel, schubbrief
+    from council.ergebnisse import ANLASS_ABGLEICH, already_reported, kurztitel, schubbrief
 
     if not ratslotse.get_web_user_by_id(owner_id):
         return 0                      # Konto zwischenzeitlich gelöscht
@@ -132,6 +132,9 @@ def _notify_new_matches(ratslotse, council, owner_id: int,
         aktuell = council.meldewuerdige_beschluss_ids(
             new_ids, sitzung_seit=stichtage[0], protokoll_seit=stichtage[1])
         decisions = [d for d in decisions if d["id"] in aktuell and d["id"] not in gesehen]
+        # What the result notice after the minutes import already told them.
+        reported = already_reported(council, ratslotse, owner_id, decisions)
+        decisions = [d for d in decisions if d["id"] not in reported]
         if not decisions:
             continue
         gesehen.update(d["id"] for d in decisions)
@@ -191,12 +194,19 @@ def process(top_k: int = DECKEL, threshold: float = SCHWELLE, *, ohne_meldungen:
             notified = 0
             gedeckelte = 0
             for owner_id, topics in by_owner.items():
+                # Read before anything is saved: saving writes the row that says
+                # "matched before".
+                matched_before = set(ratslotse.topic_match_caps(owner_id))
                 # Neue Treffer je Thema einsammeln — EIN Brief je Konto am Ende.
                 neu_je_thema: list[tuple[str, list[int]]] = []
                 for t in topics:
                     # RL-U15 (13a-D): „neu" = Diff gegen den letzten Lauf. Beim
                     # allerersten Matching eines Themas wird nicht gepusht (der
                     # „Neu"-Zähler in der App zeigt die Erst-Treffer ohnehin).
+                    # Creating a topic matches it right away, so "first matching"
+                    # is the missing meta row, not an empty list: a topic without
+                    # any hit was matched, and its first decision is the very one
+                    # the card promises to announce.
                     old_ids = {m["decision_id"] for m in ratslotse.get_topic_decision_matches(t.id)}
                     name = (t.name or "").strip()
                     text = f"{name}. {t.description}".strip()
@@ -232,7 +242,7 @@ def process(top_k: int = DECKEL, threshold: float = SCHWELLE, *, ohne_meldungen:
                     if ohne_meldungen and t.id in gesehen_vorher:
                         ratslotse.mark_topic_hits_seen(owner_id, t.id)
                     new_ids = [int(did) for did, _ in hits if int(did) not in old_ids]
-                    if new_ids and old_ids and not ohne_meldungen:
+                    if new_ids and t.id in matched_before and not ohne_meldungen:
                         neu_je_thema.append((t.name, new_ids))
                 if neu_je_thema:
                     notified += _notify_new_matches(ratslotse, council, owner_id, neu_je_thema,

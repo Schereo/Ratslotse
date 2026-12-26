@@ -4820,15 +4820,29 @@ class Store:
     #: Gespräch da (``_gespraech_anhaengen``).
     DEEP_JOB_FRIST_TAGE = 7
 
+    #: The research jobs a saved conversation points at. The id sits in the
+    #: turn's ``sources`` (``deepresearch._gespraech_anhaengen``).
+    _DEEP_JOBS_IN_TURNS = (
+        "SELECT user_id, conversation_id, json_extract(sources, '$.deep_job_id') AS job_id "
+        "FROM qa_conversation_turns WHERE json_valid(sources)")
+
     def deep_jobs_frist_abgelaufen(self, tage: int | None = None) -> int:
-        """Recherchen ohne Einwilligung nach Ablauf der Frist löschen
-        (täglich über ``scripts/speicherfristen.py`` und bei jedem Start)."""
+        """Delete finished research past its time limit (daily through
+        ``scripts/speicherfristen.py`` and at every start).
+
+        Without consent every job goes. With consent a job stays exactly as
+        long as a conversation of the account shows it: sharing a reopened
+        report reads the server copy. One without a turn was deleted together
+        with its conversation, or its conversation was gone before the report
+        was ready, and nobody can reach it any more."""
         tage = self.DEEP_JOB_FRIST_TAGE if tage is None else tage
         grenze = (datetime.utcnow() - timedelta(days=tage)).isoformat(timespec="seconds")
         with self._conn:
             cur = self._conn.execute(
                 "DELETE FROM deep_research_jobs WHERE status != 'laeuft' AND updated < ? "
-                "AND user_id NOT IN (SELECT id FROM web_users WHERE saves_conversations = 1)",
+                "AND (user_id NOT IN (SELECT id FROM web_users WHERE saves_conversations = 1) "
+                f"     OR id NOT IN (SELECT job_id FROM ({self._DEEP_JOBS_IN_TURNS}) t "
+                "                   WHERE job_id IS NOT NULL AND t.user_id = deep_research_jobs.user_id))",
                 (grenze,))
             return cur.rowcount or 0
 
@@ -5008,7 +5022,23 @@ class Store:
             return (cur.rowcount or 0) > 0
 
     def qa_gespraech_loeschen(self, conversation_id: int, user_id: int) -> bool:
+        """Delete one conversation, and with it the research reports it shows.
+
+        Until 12/2026 question and report stayed in ``deep_research_jobs`` for
+        good. Today's jobs are only emptied, as in
+        :meth:`deep_jobs_inhalt_loeschen`: the row still counts for the quota."""
         with self._conn:
+            jobs = [r[0] for r in self._conn.execute(
+                f"SELECT job_id FROM ({self._DEEP_JOBS_IN_TURNS}) "
+                "WHERE conversation_id = ? AND user_id = ? AND job_id IS NOT NULL",
+                (conversation_id, user_id))]
+            for job_id in jobs:
+                self._conn.execute(
+                    "DELETE FROM deep_research_jobs WHERE id = ? AND user_id = ? AND created < ?",
+                    (job_id, user_id, _tagesbeginn_utc()))
+                self._conn.execute(
+                    "UPDATE deep_research_jobs SET question = '', report = NULL, sources = NULL, "
+                    "seen = 1 WHERE id = ? AND user_id = ?", (job_id, user_id))
             self._conn.execute(
                 "DELETE FROM qa_answer_records WHERE owner_id = ? AND id IN "
                 f"(SELECT record_id FROM ({self._RECORDS_IN_TURNS}) "
@@ -7970,6 +8000,19 @@ class Store:
                 "title, template_number) VALUES (:owner_id, :ksinr, :topic_id, :item_number, :matched_at, :title, "
                 ":template_number)", new)
 
+    def forget_agenda_matches(self, owner_id: int, topic_id: int, ksinrs: list[int]) -> None:
+        """After a changed topic: drop its matches in these (coming) sessions
+        and have the account's agendas classified again by the next watcher
+        run. Past sessions keep theirs, the result notice hangs on them."""
+        with self._conn:
+            for ksinr in ksinrs:
+                self._conn.execute(
+                    "DELETE FROM council_agenda_matches "
+                    "WHERE owner_id = ? AND topic_id = ? AND ksinr = ?", (owner_id, topic_id, ksinr))
+                self._conn.execute(
+                    "DELETE FROM council_agenda_classified WHERE owner_id = ? AND ksinr = ?",
+                    (owner_id, ksinr))
+
     def has_agenda_match(self, owner_id: int, ksinr: int) -> bool:
         """Hat diese Nutzer*in für diese Sitzung schon einen Themen-Treffer?
 
@@ -9556,6 +9599,13 @@ class Store:
                 (item_number, decision_id, kvonr, template_number or "", title or "",
                  subtitle or "", bookmark_id),
             )
+
+    def bookmarks_notified(self, owner_id: int, ksinr: int) -> list[dict]:
+        """The account's bookmarked items of this session whose result was announced."""
+        return [dict(r) for r in self._conn.execute(
+            "SELECT * FROM bookmarks WHERE owner_id = ? AND ksinr = ? "
+            "AND kind = 'agenda_item' AND result_notified_at IS NOT NULL ORDER BY id",
+            (owner_id, ksinr))]
 
     def bookmark_result_targets(self, ksinr: int) -> list[dict]:
         """Noch nicht abgeschlossene, ausdrücklich abonnierte TOP-Merker."""

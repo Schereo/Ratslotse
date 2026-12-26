@@ -234,15 +234,19 @@ class QuizMixin(StoreBasis):
         random.shuffle(fast)
         return [self._quiz_row(r, with_answer=False) for r in fast[:limit]]
 
-    def pick_quiz_questions_by_ids(self, ids: list[int], limit: int, *, web: bool = True) -> list[dict]:
-        """Aktive Fragen (OHNE Lösung) zu einer Id-Liste, gemischt und gedeckelt —
-        für den „Meine Fehler"-Wiederholmodus. Retirte Fragen fallen raus."""
+    def playable_quiz_rows(self, ids: list[int], *, web: bool = True) -> list[sqlite3.Row]:
+        """Those of ``ids`` that can still be asked: active, and known to this client."""
         if not ids:
             return []
         ph = ",".join("?" * len(ids))
-        rows = [r for r in self._conn.execute(
+        return [r for r in self._conn.execute(
             f"SELECT * FROM council_quiz_questions WHERE id IN ({ph}) AND status = 'active'",
             ids).fetchall() if web or r["qtype"] not in self.WEB_ONLY_QTYPES]
+
+    def pick_quiz_questions_by_ids(self, ids: list[int], limit: int, *, web: bool = True) -> list[dict]:
+        """Aktive Fragen (OHNE Lösung) zu einer Id-Liste, gemischt und gedeckelt —
+        für den „Meine Fehler"-Wiederholmodus. Retirte Fragen fallen raus."""
+        rows = self.playable_quiz_rows(ids, web=web)
         import random
         random.shuffle(rows)
         return [self._quiz_row(r, with_answer=False) for r in rows[:limit]]
