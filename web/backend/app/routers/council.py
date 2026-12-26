@@ -9095,7 +9095,8 @@ def haushalt_bundesvergleich(
     bestanden hat, stehen im Bestand."""
     from council import bundesvergleich as bv
 
-    werte = store.get_staedtevergleich(bv.SERIES)
+    werte = [w for w in store.get_staedtevergleich(bv.SERIES)
+             if not bv.is_missing(w["indicator"], w["value"])]
     ew = {(w["key"], w["year"]): w["value"] for w in werte if w["indicator"] == "population"}
     ol_key = next((w["key"] for w in werte if w["city"].startswith("Oldenburg (Oldenburg)")), None)
     indicators: list[FederalIndicator] = []
@@ -9519,7 +9520,7 @@ def haushalt_schulden(
         "integrated_debt": {
             "as_of_date": juengste,
             "share_below_50": _i.anteil_unter_50(juengste) if juengste else None,
-            "scope_note": _i.ABGRENZUNG,
+            "scope_note": _i.scope_note(juengste),
             "no_series_note": _i.KEINE_REIHE,
         } if juengste else None,
         # Leer, solange kein Jahresabschluss eingelesen ist — die Seite lässt

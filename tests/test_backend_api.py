@@ -8072,6 +8072,8 @@ def test_haushalt_schulden_liefert_die_dritte_zahl_mit_ihren_warnsaetzen(client)
     # Zahl gelesen werden darf, und ändert sich mit jeder Ausgabe.
     assert 0.58 < i["share_below_50"] < 0.59
     assert "haftet sie nicht" in i["scope_note"]
+    # The sentence warns of the number that stands beside it, not of an old one.
+    assert "740 Millionen Euro" in i["scope_note"]
     assert "keine Zeitreihe" in i["no_series_note"]
 
 
