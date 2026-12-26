@@ -6539,6 +6539,10 @@ class Store:
         # Themenseite am Punkt (Messung ``sitzung-vorbereitung``).
         ("item_path_shown", "Punkt-Seite: Vorgeschichte oder nächste Station gezeigt"),
         ("item_path_opened", "Punkt-Seite: Station, Vorlage oder Thema daraus geöffnet"),
+        # Seit 12/2026: Tagesordnung als Liste (Messung ``tagesordnung-liste``).
+        ("agenda_list_shown", "Sitzung: Tagesordnung als Liste gezeigt"),
+        ("agenda_list_opened", "Sitzung: Punkt aus der Liste geöffnet"),
+        ("agenda_searched", "Sitzung: in der Tagesordnung gesucht"),
         # Seit 12/2026: „Steht an" auf den Themenkarten (Messung
         # ``themen-steht-an``) — gezeigt, und ein Punkt daraus geöffnet.
         ("topic_upcoming_shown", "Meine Themen: „Steht an“ gezeigt"),

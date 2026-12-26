@@ -73,6 +73,28 @@ Der Scraper ersetzt ihn beim Einlesen (`council/citizen_questions.py`), also
 fehlt er auch im MCP-Dienst, in Änderungsmails und in „Frag den Rat“. Ohne
 lesbaren Betreff bleibt „Einwohnerfrage 3“.
 
+### Die Tagesordnung als Liste
+
+Schalter `tagesordnung-liste`. Dieselbe Tagesordnung in zwei Ansichten: die
+Karten auf der Linie (`session-page.tsx`) und eine Liste mit einer Zeile je
+Punkt (`components/session/agenda-list.tsx`). Was beide brauchen, steht in
+`components/session/agenda-context.ts`.
+
+- **Vorgabe**: unter 744 px die Liste, darüber die Karten. Die eigene Wahl
+  liegt im Browser (`ratslotse.agenda-view`) und gilt für jede Sitzung
+  (`lib/agenda-view.ts`). Der Server liefert immer die Karten aus, weil in
+  ihnen der Text steht, den Suchmaschinen lesen.
+- **Sprünge**: Zeilen und Karten tragen dieselben Kennungen (`topDomId`,
+  `stageDomId`). Geteilte Punkte, die Bojen des Kurses und die Etappenleiste
+  führen deshalb in beiden Ansichten ans Ziel.
+- **Suche**: ab zehn öffentlichen Punkten, im Browser und ohne eigene Abfrage.
+  Alle Wörter müssen vorkommen, in Titel, Nummer, Antragsteller, Kurzfassung,
+  Vorlagennummer oder im Titel einer Unterlage; den Text der Unterlagen liest
+  sie nicht. Steht das Wort nicht im Titel, zeigt die Zeile die Fundstelle.
+- **Titel**: `listTitle` lässt weg, was an jedem Punkt gleich ist („der Stadt
+  Oldenburg (Oldb)“), und stellt bei über- und außerplanmäßigen Ausgaben den
+  Betrag voran. Karten und Punkt-Seiten behalten den vollen Titel.
+
 ## Die Punkt-Seite
 
 Jeder Tagesordnungspunkt hat eine eigene Seite (`/council/punkt`) mit

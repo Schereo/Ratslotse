@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  dayWord, firstSentence, formalActTitle, groupFormalActs, outcomeCounts, priorStations,
-  roughlyIn, sessionPhase, splitNumber,
+  dayWord, firstSentence, formalActTitle, groupFormalActs, listTitle, outcomeCounts,
+  priorStations, roughlyIn, sessionPhase, splitNumber,
 } from "./session-page";
 
 // Die Tabelle aus Plan § 4.3: vorher, läuft, vorbei ohne Protokoll, vorbei mit.
@@ -45,6 +45,15 @@ describe("firstSentence", () => {
     expect(firstSentence("Ohne Punkt am Ende")).toBe("Ohne Punkt am Ende");
     expect(firstSentence(null)).toBeNull();
   });
+});
+
+describe("listTitle", () => {
+  it.each([
+    ["Änderung der \"Satzung der Stadt Oldenburg (Oldb) über die Mittagsverpflegung\": Ausgabepreis", "Änderung der „Satzung über die Mittagsverpflegung“: Ausgabepreis"],
+    ["Änderung der Satzung über die Abfallwirtschaft in der Stadt Oldenburg (Oldb)", "Änderung der Satzung über die Abfallwirtschaft in der Stadt Oldenburg"],
+    ["Überplanmäßige Bewilligung von Mehrauszahlungen in Höhe von 104.525,16 Euro für den Wallring", "104.525,16 € überplanmäßig für den Wallring"],
+    ["Antrag FDP-Fraktion vom 12.11.2026: Ehemaliger Fliegerhorst", "Ehemaliger Fliegerhorst"],
+  ])("%s", (title, short) => expect(listTitle(title, true)).toBe(short));
 });
 
 describe("Zählung und Gruppen", () => {

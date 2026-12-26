@@ -99,6 +99,23 @@ export function splitNumber(nr: string): { prefix: string; rest: string } {
   return m ? { prefix: m[1], rest: m[2] } : { prefix: "", rest: nr };
 }
 
+/** The title for a row of the agenda list: without what is the same on every
+ *  item („der Stadt Oldenburg (Oldb)“) and, where the applicant stands beside
+ *  it, without „Antrag … vom 12.11.2026:“. Extra budget grants start with the
+ *  amount instead of six words that they all share. The pages keep the full
+ *  title. */
+export function listTitle(title: string, withApplicant: boolean): string {
+  let t = title
+    // „… in der Stadt Oldenburg“ stays: the sentence needs it.
+    .replace(/(\p{L}+)\s+der Stadt Oldenburg \(Oldb\)/gu, (all, before: string) =>
+      /^(?:in|von|mit|bei|an|aus|zu|zwischen|gegenüber)$/i.test(before) ? all : before)
+    .replace(/\s*\(Oldb\)/g, "");
+  if (withApplicant) t = t.replace(/^(?:Gemeinsamer\s+)?Antrag\s.{2,80}?\bvom \d{1,2}\.\d{1,2}\.\d{2,4}\s*[:–-]\s*/u, "");
+  t = t.replace(/^(Über|Außer)planmäßige Bewilligung von Mehr(?:aufwendungen|auszahlungen|ausgaben)(?: und Mehr\p{L}+)? in Höhe von (?:rund )?([\d.,]+) (?:Euro|€) /u,
+    (_, art: string, betrag: string) => `${betrag} € ${art.toLowerCase()}planmäßig `);
+  return t.replace(/"([^"]+)"/g, "„$1“").trim() || title;
+}
+
 /** Die Stationen vor dieser Sitzung. Der Weg kommt nach Tag und Uhrzeit
  *  geordnet: Der Ausschuss um 16 Uhr zählt für den Rat um 18 Uhr mit. */
 export function priorStations<T extends { ksinr: number; session_date: string }>(journey: T[], ksinr: number, date: string): T[] {

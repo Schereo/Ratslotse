@@ -21,10 +21,15 @@ import { KiStern } from "@/components/ki-stern";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
-  ArrowLeft, ArrowRight, ChevronDown, ExternalLink, FolderOpen, Navigation, NotebookPen, Star,
+  ArrowLeft, ArrowRight, ChevronDown, ExternalLink, FolderOpen, LayoutList, List, Navigation, NotebookPen, Star,
 } from "lucide-react";
 import { STAGE_NAV_FROM, StageBar, StageList, stageDomId } from "@/components/session/stage-nav";
 import { Course } from "@/components/session/course";
+import {
+  type Ctx, danachText, formalitiesLabel, itemText, KICKER, satzanfang, type SessionWithCourse, SPRUNGZIEL, TEXT, zielVon,
+} from "@/components/session/agenda-context";
+import { AGENDA_SEARCH_FROM, AgendaList, AgendaSearch, AgendaSearchResult, useAgendaSearch } from "@/components/session/agenda-list";
+import { type AgendaView, useAgendaView, visibleStages } from "@/lib/agenda-view";
 import { LottiErklaert } from "@/components/haushalt/lotti-erklaert";
 import { BookmarkButton } from "@/components/bookmark-button";
 import { ShareButton } from "@/components/share-button";
@@ -52,76 +57,16 @@ import { useNow } from "@/lib/use-now";
 import { useOwnNotes } from "@/lib/own-notes";
 import { useFeature } from "@/lib/features";
 import { committeeLink, shortCommittee } from "@/lib/committees";
-import { formatDate } from "@/components/ui";
+import { formatDate, Segmented } from "@/components/ui";
 import type { AgendaItem, DecisionOutcome, SessionDetail, VideoResult } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { risVorlage } from "@/lib/ris";
 import { ErklaerBereich, Erklaert, SeitenBegriffe } from "@/components/session/begriffe";
 
-export type SessionWithCourse = SessionDetail & { course: SessionCourse; live_until?: string | null };
-
 const AKTION = "inline-flex min-h-11 items-center justify-center gap-2 rounded-[11px] border px-4 py-2 text-sm font-medium transition-colors duration-fluss focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:h-4 [&_svg]:w-4 [&_svg]:shrink-0";
 const AKTION_PRIMAER = cn(AKTION, "border-primary bg-primary text-primary-foreground hover:bg-primary/90");
 const AKTION_SEKUNDAER = cn(AKTION, "border-border bg-card text-foreground hover:bg-accent");
 const AKTION_EXTERN = cn(AKTION, "border-dashed border-border bg-card/60 text-foreground hover:bg-accent");
-const KICKER = "font-mono text-meta uppercase tracking-[0.06em] text-muted-foreground";
-
-/** Feste Texte (Plan § 4.6). */
-const TEXT = {
-  // Am KI-Stern statt als Zeile über der Tagesordnung (Tim, 12.11.2026).
-  kiVorher: "Automatisch aus Vorlage und Antrag erstellt. Verbindlich sind die Unterlagen im Ratsinfo.",
-  kiNachher: "Automatisch erstellt. Verbindlich ist das Protokoll.",
-  kiBericht: "Automatisch aus der Live-Übertragung der Sitzung geschrieben. Verbindlich ist das Protokoll.",
-  kiWichtig: "Automatisch eingeschätzt: welche Punkte die meisten Menschen in Oldenburg betreffen.",
-  anfragen: "Fragen der Mitglieder an die Verwaltung. Ein Beschluss kommt dabei nicht heraus.",
-  einwohnerfragen: "Hier können Einwohner*innen dem Ausschuss Fragen stellen.",
-  widmung: "Mit einer Widmung wird eine Straße oder ein Weg offiziell zur öffentlichen Straße.",
-  formalakt: "Widmung, Einziehung und Umstufung machen einen Zustand amtlich, den es meist schon gibt.",
-  gesperrt: "Das Ratsinfo sperrt hier auch die Überschriften. Mehr als die Zahl der Punkte ist nicht öffentlich.",
-  nichtoeffentlich: "Nichtöffentlich wird beraten, wenn das öffentliche Wohl oder berechtigte Interessen Einzelner es verlangen, zum Beispiel bei Grundstücken, Personal oder Verträgen.",
-};
-
-interface Ctx {
-  data: SessionWithCourse;
-  ksinr: number;
-  phase: SessionPhase;
-  itemsByNr: Map<string, AgendaItem>;
-  course: SessionCourse;
-  outcomeByItem: Record<string, DecisionOutcome | null>;
-  decisionByItem: Record<string, number>;
-  videoByItem: Record<string, VideoResult>;
-  voteByItem: Record<string, string | null>;
-  /** Nach dem Protokoll: was beschlossen wurde, in einfachen Worten — vor dem
-   *  Kartentext, der die Sitzung noch ankündigt („Der Ausschuss berät …"). */
-  decisionTextByItem: Record<string, string | null>;
-  flashTop: string | null;
-  /** Schalter `punkt-seite`: Karten ohne Beschluss führen auf die Seite des Punkts. */
-  punktSeite: boolean;
-  antraege: boolean;
-  ausDenUnterlagen: boolean;
-  /** Flag `sitzung-vorbereitung`: next stops and the date from the calendar. */
-  vorbereitung: boolean;
-  /** Schalter `mitlesen`: der Einstieg im Kopf (während der Sitzung als Primäraktion). */
-  mitlesen: boolean;
-  now: Date;
-  /** Punkte mit eigener Notiz (nur dass es eine gibt, `lib/own-notes.ts`). */
-  notizen: ReadonlySet<string>;
-  /** Die Punkte aus dem Link (`?top=`): Karten, die sie einklappen, gehen auf. */
-  tops: string[];
-}
-
-/** Wohin ein Punkt führt — nur, wo es etwas zu sehen gibt (Tims Wunsch
- *  11.11.2026): zum Beschluss, sonst zur Seite des Punkts, wenn das Backend
- *  eine verspricht (`own_page`: nicht Formalien, Fragestunde, Anfragen,
- *  Mitteilungen). */
-function zielVon(ctx: Ctx, nr: string): string | null {
-  const decisionId = ctx.decisionByItem[topKey(nr)];
-  if (decisionId != null) return decisionHref(decisionId);
-  return ctx.punktSeite && ctx.course.items[nr]?.own_page ? punktHref(ctx.ksinr, nr) : null;
-}
-
-/** Unter die Kopfzeile und die Etappen-Leiste, nicht dahinter. */
-const SPRUNGZIEL = "scroll-mt-32 breit:scroll-mt-20";
 
 export function SessionPage({ data, ksinr, flashTop, tops, weit, zurueckHref, onSprung }: {
   data: SessionWithCourse;
@@ -170,6 +115,24 @@ export function SessionPage({ data, ksinr, flashTop, tops, weit, zurueckHref, on
   const vorschauId = weit ? (gewaehlt ?? vorgabe) : null;
   const videoCount = Object.keys(videoByItem).length;
   const mitEtappen = course.stages.length >= STAGE_NAV_FROM;
+  // List or cards, and a search over the agenda (flag `tagesordnung-liste`).
+  const mitListe = useFeature("tagesordnung-liste");
+  const [ansicht, setAnsicht] = useAgendaView();
+  const [suche, setSuche] = useState("");
+  const treffer = useAgendaSearch(ctx, mitListe ? suche : "");
+  // A buoy or a chip of the course may lead to an item the search hides.
+  useEffect(() => {
+    if (!suche) return;
+    const zeigen = () => {
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      if (!id || document.getElementById(id)) return;
+      setSuche("");
+      setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: "start" }), 0);
+    };
+    window.addEventListener("hashchange", zeigen);
+    return () => window.removeEventListener("hashchange", zeigen);
+  }, [suche]);
+  const vorschauWaehlen = vorschauId != null ? setGewaehlt : undefined;
 
   return (
     <SeitenBegriffe begriffe={data.terms}>
@@ -192,14 +155,24 @@ export function SessionPage({ data, ksinr, flashTop, tops, weit, zurueckHref, on
         vorschauId != null ? "breit:grid-cols-[minmax(0,1fr)_minmax(0,560px)]" : "breit:grid-cols-[minmax(0,1fr)_300px]",
       )}>
         <section aria-labelledby="tagesordnung-titel" className="min-w-0">
-          <h2 id="tagesordnung-titel" className="scroll-mt-24 font-display text-xl font-bold text-foreground">Tagesordnung</h2>
-          {mitEtappen && <StageBar course={course} className={cn("mt-2", vorschauId == null && "breit:hidden")} />}
+          {mitListe ? (
+            <AgendaHead view={ansicht} onView={setAnsicht} query={suche} ki={phase === "protocol" ? TEXT.kiNachher : TEXT.kiVorher}
+              onQuery={course.public_count >= AGENDA_SEARCH_FROM ? setSuche : undefined} />
+          ) : (
+            <h2 id="tagesordnung-titel" className="scroll-mt-24 font-display text-xl font-bold text-foreground">Tagesordnung</h2>
+          )}
+          {treffer && <AgendaSearchResult query={suche} hits={treffer.size} total={course.public_count} />}
+          {mitEtappen && !treffer && <StageBar course={course} className={cn("mt-2", vorschauId == null && "breit:hidden")} />}
           {videoCount > 0 && phase !== "protocol" && (
             <div className="mt-3">
               <VideoResultsNotice count={videoCount} videoId={Object.values(videoByItem)[0].video_id} />
             </div>
           )}
-          <Track ctx={ctx} onVorschau={vorschauId != null ? setGewaehlt : undefined} gewaehltId={vorschauId} />
+          {mitListe && ansicht === "list" ? (
+            <AgendaList ctx={ctx} query={suche} hits={treffer} onVorschau={vorschauWaehlen} gewaehltId={vorschauId} />
+          ) : treffer?.size === 0 ? null : (
+            <Track ctx={ctx} only={treffer && new Set(treffer.keys())} onVorschau={vorschauWaehlen} gewaehltId={vorschauId} />
+          )}
           <div className="mt-4"><AttendanceSection detail={data} /></div>
           {vorschauId != null && <div className="mt-6 grid gap-4 md:grid-cols-3"><SideCards ctx={ctx} /></div>}
         </section>
@@ -210,12 +183,30 @@ export function SessionPage({ data, ksinr, flashTop, tops, weit, zurueckHref, on
           // bleibt die Etappenliste beim Rollen stehen.
           <aside className="flex flex-col gap-4 breit:self-stretch" aria-label="Zur Sitzung">
             <SideCards ctx={ctx} />
-            {mitEtappen && <StageList course={course} className="hidden breit:block" />}
+            {mitEtappen && !treffer && <StageList course={course} className="hidden breit:block" />}
           </aside>
         )}
       </div>
     </div>
     </SeitenBegriffe>
+  );
+}
+
+/** Heading, view switch and search. Narrow: the search below, wide: in a row. */
+function AgendaHead({ view, onView, query, onQuery, ki }: {
+  view: AgendaView; onView: (v: AgendaView) => void; query: string; onQuery?: (q: string) => void; ki: string;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 winzig:gap-x-2 print:block">
+      <div className="flex items-center">
+        <h2 id="tagesordnung-titel" className="scroll-mt-24 font-display text-xl font-bold text-foreground">Tagesordnung</h2>
+        {/* One star for the sentences of all rows; a phone shows none. */}
+        {view === "list" && <span className="mobil:hidden"><KiStern className="ml-1" text={ki} /></span>}
+      </div>
+      <Segmented value={view} onChange={onView} className="ml-auto p-0.5 print:hidden winzig:[&_svg]:hidden breit:order-last breit:ml-0 [&_button]:min-h-10 maus:[&_button]:min-h-9"
+        options={[{ value: "cards", label: "Karten", icon: LayoutList }, { value: "list", label: "Liste", icon: List }]} />
+      {onQuery && <AgendaSearch value={query} onChange={onQuery} className="w-full print:hidden breit:ml-auto breit:w-72" />}
+    </div>
   );
 }
 
@@ -394,23 +385,25 @@ const KARTENPFEIL = "h-4 w-4 flex-none text-muted-foreground transition-[transfo
 // ---------------------------------------------------------------------------
 // 2. Tagesordnung als Linie
 
-function Track({ ctx, onVorschau, gewaehltId }: {
+function Track({ ctx, only, onVorschau, gewaehltId }: {
   ctx: Ctx; onVorschau?: (id: number) => void; gewaehltId: number | null;
+  /** While searching the agenda: just these items, with the line between them. */
+  only?: ReadonlySet<string> | null;
 }) {
   const { course, data } = ctx;
-  const stages = course.stages;
-  const offen = stages.filter((s) => s.kind !== "closed").length;
+  const stages = visibleStages(course.stages, only ?? null);
+  const offen = course.stages.filter((s) => s.kind !== "closed").length;
   return (
     <ol className="mt-5 [overflow-wrap:anywhere]" aria-label="Tagesordnung nach Etappen">
-      <Row rail={<RailMark kind="start" />} line="solid" first>
+      {!only && <Row rail={<RailMark kind="start" />} line="solid" first>
         <p className="flex min-h-11 items-center gap-2 text-sm">
           <span className="font-mono text-meta uppercase tracking-[0.06em] text-primary">Leinen los</span>
           <span className="text-foreground">{data.session_time ? `Beginn ${data.session_time.slice(0, 5)} Uhr` : "Beginn noch nicht angegeben"}</span>
         </p>
-      </Row>
-      {stages.map((st, si) => (
-        <StageBlock key={si} ctx={ctx} stage={st} index={si}
-          lastOpen={si === offen - 1} onVorschau={onVorschau} gewaehltId={gewaehltId} />
+      </Row>}
+      {stages.map(({ stage, index }) => (
+        <StageBlock key={index} ctx={ctx} stage={stage} index={index} searching={!!only}
+          lastOpen={index === offen - 1} onVorschau={onVorschau} gewaehltId={gewaehltId} />
       ))}
     </ol>
   );
@@ -466,8 +459,8 @@ function RailMark({ kind, icon, important, outcome, provisional, postponed }: {
 
 const ringFor = (o: DecisionOutcome) => OUTCOME_RING_CLS[o];
 
-function StageBlock({ ctx, stage, index, lastOpen, onVorschau, gewaehltId }: {
-  ctx: Ctx; stage: CourseStage; index: number; lastOpen: boolean;
+function StageBlock({ ctx, stage, index, searching, lastOpen, onVorschau, gewaehltId }: {
+  ctx: Ctx; stage: CourseStage; index: number; searching: boolean; lastOpen: boolean;
   onVorschau?: (id: number) => void; gewaehltId: number | null;
 }) {
   if (stage.kind === "closed") {
@@ -482,7 +475,7 @@ function StageBlock({ ctx, stage, index, lastOpen, onVorschau, gewaehltId }: {
     );
   }
   const nummern = stage.cells.flatMap((c) => c.items);
-  const zaehl = stage.kind === "motions"
+  const zaehl = searching ? "" : stage.kind === "motions"
     ? `${nummern.length} ${nummern.length === 1 ? "Antrag" : "Anträge"}`
     : `${stage.count} ${stage.count === 1 ? "Punkt" : "Punkte"}`;
   // Karten der Etappe: die Formalien als eine (so kommen sie vom Server),
@@ -576,15 +569,7 @@ function ItemCard({ ctx, nr, onVorschau, gewaehlt }: {
   const domId = topDomId(ctx.ksinr, nr);
   const nachher = ctx.phase === "protocol";
   const offen = item.important && nachher;
-  const frame = item.type === "question_time" || item.type === "inquiries" || item.type === "announcement";
-  const gremium = /^rat\b/i.test(ctx.data.committee.trim()) ? "dem Rat" : "dem Ausschuss";
-  // Neben „Angenommen“ stand der Vorschlag der Vorlage: 80 statt 70 Cent fürs
-  // Parken, beschlossen waren 75 (Rat 21.12.2026).
-  const bericht = outcome ? null : agenda.report_text ?? null;
-  const text = bericht ?? (frame
-    ? (item.type === "question_time" ? TEXT.einwohnerfragen.replace("dem Ausschuss", gremium)
-      : item.type === "inquiries" ? TEXT.anfragen : kurzfassung(agenda))
-    : (ctx.decisionTextByItem[key] ?? kurzfassung(agenda)));
+  const { text, report: bericht, frame } = itemText(ctx, nr);
   const frueher = priorStations(item.journey, ctx.ksinr, ctx.data.session_date);
   const anlagen = agenda.anlagen?.length ?? 0;
   const vorlageUrl = agenda.kvonr ? risVorlage(agenda.kvonr) : null;
@@ -739,18 +724,6 @@ function ItemCard({ ctx, nr, onVorschau, gewaehlt }: {
   );
 }
 
-const satzanfang = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-
-/** „danach Finanzen & Beteiligungen 03.02., Rat 22.02.“ — where the item goes
- *  next. The minutes phase names only what is still ahead. */
-function danachText(ctx: Ctx, nr: string): string | null {
-  const stopps = onwardStops(ctx.course.items[nr]?.next_stops, ctx.phase === "protocol", ctx.now);
-  if (!stopps.length) return null;
-  return `danach\u00a0${stopps.map((s) =>
-    // Gremium und Tag gehören zusammen in eine Zeile.
-    `${shortCommittee(s.committee)}\u00a0${shortDay(s.session_date, ctx.data.session_date)}${s.public ? "" : ", nichtöffentlich"}`).join(", ")}`;
-}
-
 function Journey({ ctx, item, antrag }: { ctx: Ctx; item: CourseItem; antrag: boolean }) {
   return (
     <div className="mt-3 border-t border-border/60 pt-3">
@@ -790,12 +763,7 @@ function FormalitiesCard({ ctx, nrs, label }: { ctx: Ctx; nrs: string[]; label: 
   const verlinkt = nrs.some((nr) => ctx.tops.includes(nr));
   const [offen, setOffen] = useState(verlinkt);
   useEffect(() => { if (verlinkt) setOffen(true); }, [verlinkt]);
-  const titel = nrs.map((nr) => ctx.itemsByNr.get(nr)?.title ?? "");
-  const teile: string[] = [];
-  if (titel.some((t) => /beschlussf/i.test(t))) teile.push("Beschlussfähigkeit");
-  if (titel.some((t) => /tagesordnung/i.test(t))) teile.push("Tagesordnung");
-  const protokolle = titel.filter((t) => /protokoll/i.test(t) && /Nr\./.test(t)).length;
-  if (protokolle || titel.some((t) => /protokoll/i.test(t))) teile.push(protokolle > 1 ? "Protokolle" : "Protokoll");
+  const teile = formalitiesLabel(nrs.map((nr) => ctx.itemsByNr.get(nr)?.title ?? ""));
   // Der Anker des ersten Punkts sitzt an der Karte: Die Boje „Formalien“ führt
   // dorthin, auch solange die Karte zu ist und ihre Zeilen fehlen.
   return (
@@ -805,7 +773,7 @@ function FormalitiesCard({ ctx, nrs, label }: { ctx: Ctx; nrs: string[]; label: 
         <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 @md:mt-0">
           <div className="min-w-0">
             <h4 className="text-base font-medium text-foreground">Formalien</h4>
-            <p className="text-sm text-muted-foreground">{teile.join(", ")}</p>
+            <p className="text-sm text-muted-foreground">{teile}</p>
           </div>
           <button type="button" onClick={() => setOffen((o) => !o)} aria-expanded={offen}
             className="-mx-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium text-primary hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
