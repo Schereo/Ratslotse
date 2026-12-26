@@ -171,31 +171,37 @@ def _ocr_pages(data: bytes) -> list[str]:
     return pages
 
 
-#: The heading that opens the closed part of the minutes, directly followed by
-#: its first item. Without the item it is only the agenda list on page one or
-#: the "gesperrter Bereich" at the end; both stay.
-_CLOSED_PART = re.compile(r"^[ \t]*nicht[-\s]?öffentlicher[ \t]+teil[ \t]*:?[ \t]*\n\s*(?=zu\s+\d)", re.I | re.M)
-_OPEN_PART = re.compile(r"^[ \t]*öffentlicher[ \t]+teil[ \t]*:?[ \t]*$", re.I | re.M)
+_CLOSED_HEADING = re.compile(r"^[ \t]*nicht[-\s]?öffentlicher[ \t]+teil\b", re.I | re.M)
+_OPEN_HEADING = re.compile(r"^[ \t]*öffentlicher[ \t]+teil[ \t]*:?[ \t]*$", re.I | re.M)
+_ITEM_START = re.compile(r"^[ \t]*zu[ \t]+(?:TOP[ \t]+)?(?:[ÖN][ \t]*)?\d", re.M)
 
 
-def closed_part(text: str) -> tuple[int, int] | None:
-    """Where the closed part of the minutes lies in ``text``."""
-    start = _CLOSED_PART.search(text)
-    if not start:
-        return None
-    end = _OPEN_PART.search(text, start.end())
-    return start.start(), end.start() if end else len(text)
+def closed_parts(text: str) -> list[tuple[int, int]]:
+    """Where the closed parts of the minutes lie in ``text``.
+
+    A closed heading counts once an item follows before the next open heading.
+    Without one it is only the agenda list on page one or the "gesperrter
+    Bereich" at the end; both stay.
+    """
+    parts: list[tuple[int, int]] = []
+    for heading in _CLOSED_HEADING.finditer(text):
+        if parts and heading.start() < parts[-1][1]:
+            continue
+        reopened = _OPEN_HEADING.search(text, heading.end())
+        end = reopened.start() if reopened else len(text)
+        if _ITEM_START.search(text, heading.end(), end):
+            parts.append((heading.start(), end))
+    return parts
 
 
 def public_part(text: str, offsets: list[int]) -> tuple[str, list[int]]:
-    """Minutes without their closed part, page offsets moved along. The label
+    """Minutes without their closed parts, page offsets moved along. The label
     says "öffentlich", the file can hold more than that."""
-    closed = closed_part(text)
-    if not closed:
-        return text, offsets
-    start, end = closed
-    logger.warning("Protokoll enthält einen nichtöffentlichen Teil (%d Zeichen), abgeschnitten", end - start)
-    return text[:start] + text[end:], [o if o <= start else max(start, o - (end - start)) for o in offsets]
+    for start, end in reversed(closed_parts(text)):
+        logger.warning("Protokoll enthält einen nichtöffentlichen Teil (%d Zeichen), abgeschnitten", end - start)
+        text = text[:start] + text[end:]
+        offsets = [o if o <= start else max(start, o - (end - start)) for o in offsets]
+    return text, offsets
 
 
 def extract_pdf_text(url: str) -> tuple[str, int, list[int]]:

@@ -24,3 +24,8 @@ def test_a_public_part_after_the_closed_one_is_kept():
 def test_minutes_without_a_closed_part_stay_as_they_are():
     text = AGENDA + OPEN + "Nichtöffentlicher Teil\ngesperrter Bereich\n"
     assert public_part(text, [0, 5]) == (text, [0, 5])
+
+
+def test_every_closed_part_goes_even_with_a_page_header_before_its_first_item():
+    header = "Nichtöffentlicher Teil\nSeite 7 von 9\nzu N 8 Beispielpunkt\nVertraulich.\n"
+    assert public_part(CLOSED + OPEN + header, [0])[0] == OPEN

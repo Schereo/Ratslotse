@@ -8,7 +8,9 @@ everything that hangs on them (embeddings, search index, links, bookmarks).
 Decisions and speeches on public items keep their ids.
 
 Reports by default and names numbers only, never titles. ``--write`` changes
-the databases; a second run finds nothing.
+the databases; a second run finds nothing. It refuses while a decision or
+speech is worded only in the cut part but carries a public item number, and it
+names the tables whose derived texts still quote a deleted title.
 
     .venv/bin/python scripts/fix_minutes_public_part.py [--db …] [--accounts …] [--write]
 """
@@ -30,10 +32,11 @@ load_dotenv(ROOT / ".env")
 
 from council import protocols  # noqa: E402
 from council.store import CouncilStore  # noqa: E402
-from fix_unsupported_decisions import delete_references  # noqa: E402
+from fix_unsupported_decisions import delete_references, find_traces  # noqa: E402
 from kern.store import Store  # noqa: E402
 
-_SECTION = re.compile(r"^zu\s+(\d+(?:\.\d+)*)", re.M)
+#: Not "zu TOP 15": that is an attendance note, no section.
+_SECTION = re.compile(r"^[ \t]*zu\s+(?:[ÖN]\s*)?(\d+(?:\.\d+)*)", re.M)
 _NUMBER = re.compile(r"\s*(?:[ÖN]\s*)?(\d+(?:\.\d+)*(?:/\d+(?:\.\d+)*)*)")
 
 
@@ -43,24 +46,34 @@ def _numbers(value: str | None) -> set[str]:
     return set(m.group(1).split("/")) if m else set()
 
 
+def _only_in(closed: str, public: str, row: dict) -> bool:
+    return protocols.decision_supported(row, closed) and not protocols.decision_supported(row, public)
+
+
 def affected(conn) -> list[dict]:
     out = []
     for p in conn.execute("SELECT ksinr, raw_text, page_offsets FROM council_protocols WHERE raw_text IS NOT NULL"):
-        closed = protocols.closed_part(p["raw_text"])
+        closed = "\n".join(p["raw_text"][a:b] for a, b in protocols.closed_parts(p["raw_text"]))
         if not closed:
             continue
-        start, end = closed
-        numbers = (set(_SECTION.findall(p["raw_text"][start:end]))
-                   - set(_SECTION.findall(p["raw_text"][:start] + p["raw_text"][end:])))
         text, offsets = protocols.public_part(p["raw_text"], json.loads(p["page_offsets"] or "[]"))
-        decisions = [r["id"] for r in conn.execute(
-            "SELECT id, item_number, parent_item FROM council_decisions WHERE ksinr = ?", (p["ksinr"],))
-            if (own := _numbers(r["item_number"] or r["parent_item"])) and own <= numbers]
-        speeches = [r["id"] for r in conn.execute(
-            "SELECT id, top FROM council_speeches WHERE ksinr = ?", (p["ksinr"],))
-            if (own := _numbers(r["top"])) and own <= numbers]
-        out.append({"ksinr": p["ksinr"], "text": text, "offsets": offsets, "cut": end - start,
-                    "decisions": decisions, "speeches": speeches})
+        numbers = set(_SECTION.findall(closed)) - set(_SECTION.findall(text))
+        norm = protocols._norm_support(closed), protocols._norm_support(text)  # noqa: SLF001
+        row = {"ksinr": p["ksinr"], "text": text, "offsets": offsets, "cut": len(p["raw_text"]) - len(text),
+               "decisions": [], "titles": [], "speeches": [], "unclear": 0}
+        for d in conn.execute("SELECT id, item_number, parent_item, title, official_text "
+                              "FROM council_decisions WHERE ksinr = ?", (p["ksinr"],)):
+            if (own := _numbers(d["item_number"] or d["parent_item"])) and own <= numbers:
+                row["decisions"].append(d["id"])
+                row["titles"].append(d["title"] or "")
+            elif _only_in(*norm, dict(d)):
+                row["unclear"] += 1
+        for s in conn.execute("SELECT id, top, text FROM council_speeches WHERE ksinr = ?", (p["ksinr"],)):
+            if (own := _numbers(s["top"])) and own <= numbers:
+                row["speeches"].append(s["id"])
+            elif _only_in(*norm, {"title": s["text"]}):
+                row["unclear"] += 1
+        out.append(row)
     return out
 
 
@@ -99,7 +112,12 @@ def main() -> None:
         print(f"{len(rows)} Protokolle, {sum(len(r['decisions']) for r in rows)} Beschlüsse, "
               f"{sum(len(r['speeches']) for r in rows)} Wortbeiträge, {sum(r['cut'] for r in rows)} Zeichen"
               + ("" if args.write else "  (nur Bericht)"))
-        if not rows or not args.write:
+        print("Abgeleitete Texte mit einem der Titel:",
+              find_traces(store._conn, [t for r in rows for t in r["titles"]]) or "keine")  # noqa: SLF001
+        unclear = {r["ksinr"]: r["unclear"] for r in rows if r["unclear"]}
+        if unclear:
+            print("Nicht zuzuordnen (Sitzung: Zeilen), erst von Hand klären:", unclear)
+        if not rows or not args.write or unclear:
             return
         with store.transaktion():
             clean(store._conn, rows)  # noqa: SLF001
