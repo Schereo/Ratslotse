@@ -1355,6 +1355,26 @@ Komponente, nicht in `globals.css` (12/2026).
   ohne Datenverlust („Frage steht wieder im Eingabefeld").
 - Ehrliche Mengen: nie „viele", immer Zahl + Zeitraum.
 
+### Lupe und ⌘K: Springen oder suchen (seit 12/2026)
+
+Die Palette (`components/command-palette.tsx`) ist Suche und Befehlsliste in
+einem. Oben steht immer das, was Enter tut:
+
+- **Name einer Seite oder eines Befehls** (ganz oder Wortanfang, auch der
+  geläufige Zweitname: „Karte“, „Notizen“, „Einstellungen“) → diese Zeile
+  zuerst. Ein Fund mitten im Wort zählt nicht, er steht unten.
+- **Eine ganze Frage** → „Frag den Rat“ zuerst.
+- **Alles andere** → „Alle Ergebnisse für „…““ zuerst, danach Themenseiten,
+  Personen, Beschlüsse, Frag den Rat und zuletzt entfernte Treffer unter
+  Navigation und Aktionen.
+
+Die erste Zeile hängt nur an der Eingabe, nie an einer Antwort des Servers:
+Wer tippt und sofort Enter drückt, landet dort, wo er mit Warten landet. Eine
+mit den Pfeilen gewählte Zeile bleibt gewählt, wenn darüber Treffer eintreffen.
+Zeilen sind 44 px hoch, Titel haben bis zu zwei Zeilen, die Unterzeile eine.
+Während der Suche dreht sich das Zeichen der Ergebnis-Zeile — kein eigener
+Lade-Satz, der die Liste verschiebt.
+
 ### Seitenleiste: Untermenü eines Bereichs (seit 11/2026)
 
 Ein Bereich mit Unterseiten zeigt sie **in der Seitenleiste**, eingerückt unter
