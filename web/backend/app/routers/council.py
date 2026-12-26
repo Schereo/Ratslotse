@@ -4403,6 +4403,16 @@ def _deep_kontingent_pruefen(ratslotse: Store, user: dict) -> None:
                             "Deine Recherchen für heute sind aufgebraucht — ab morgen geht es weiter.")
 
 
+def _partial_reports_check(ratslotse: Store, user: dict) -> None:
+    """A partial report costs no quota, but it is a report run of the same
+    model: at most as many of them per day as whole reports. Without this cap
+    "stop after the first sub-question, take the partial report" had no end."""
+    limit = _deep_limit(user)
+    if limit is not None and ratslotse.deep_partial_reports_today(user["id"]) >= limit:
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS,
+                            "Deine Teilberichte für heute sind aufgebraucht — ab morgen geht es weiter.")
+
+
 def _deep_platz_belegen(user: dict) -> None:
     grund = deepresearch.platz_reservieren(user["id"])
     if grund == "konto":
@@ -4579,6 +4589,8 @@ def deep_research_teilbericht(job_id: str, user: dict = Depends(require_active),
     # für „eine je Konto" und global wie beim Start (F17).
     if deepresearch.material_vollstaendig(job):
         _deep_kontingent_pruefen(ratslotse, user)
+    else:
+        _partial_reports_check(ratslotse, user)
     _deep_platz_belegen(user)
     try:
         # Status VOR dem Thread-Start zurück auf laeuft — andersherum könnte der
