@@ -31785,6 +31785,28 @@
         "title": "OnboardingUpdate",
         "type": "object"
       },
+      "OverviewSeen": {
+        "description": "``previous``: when the overview was last looked at before this call,\nnull for never. Sent back it takes the look back.",
+        "properties": {
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "previous": {
+            "title": "Previous",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "previous"
+        ],
+        "title": "OverviewSeen",
+        "type": "object"
+      },
       "PageQuestions": {
         "description": "Vorschlagsfragen unter „Frag den Rat“ (``council/vorschlagsfragen.py``):\nbis zu drei, zu genau dieser Seite. Leer, wenn der Schalter aus ist, das\nModell nichts lieferte oder (ohne Konto) noch nichts gespeichert ist —\ndann bleiben die festen Fragen der Seite.",
         "properties": {
@@ -51580,10 +51602,6 @@
       },
       "TodayTopicHits": {
         "properties": {
-          "decisions": {
-            "title": "Decisions",
-            "type": "integer"
-          },
           "hits": {
             "items": {
               "$ref": "#/components/schemas/TodayTopicHit"
@@ -51609,7 +51627,6 @@
         },
         "required": [
           "total",
-          "decisions",
           "topic_count",
           "topics",
           "hits"
@@ -69773,7 +69790,7 @@
     },
     "/api/today/topic-hits": {
       "get": {
-        "description": "New hits for the account's own topics, for the line in the review.\n\nThe same set the menu counts (``GET /topics/unread-count``): everything\nsince the last look at the topics overview. Reading them here changes\nnothing; opening one marks it read (``POST /topics/decisions/{id}/seen``),\nas on the topic cards.",
+        "description": "New hits for the account's own topics, for the line in the review.\n\nThe same decisions the menu counts (``GET /topics/unread-count``):\neverything since the last look at the topics overview. Reading them here\nchanges nothing; opening one marks it read\n(``POST /topics/decisions/{id}/seen``), as on the topic cards.",
         "operationId": "topic_hits_api_today_topic_hits_get",
         "parameters": [
           {
@@ -70544,7 +70561,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Ok"
+                  "$ref": "#/components/schemas/OverviewSeen"
                 }
               }
             },
@@ -70552,6 +70569,53 @@
           }
         },
         "summary": "Uebersicht Gesehen",
+        "tags": [
+          "topics"
+        ]
+      }
+    },
+    "/api/topics/overview-seen/undo": {
+      "post": {
+        "description": "Takes the last look back: the hits it silenced count as new again.\n``previous`` is what ``POST /topics/overview-seen`` answered.",
+        "operationId": "overview_unseen_api_topics_overview_seen_undo_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "previous",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "title": "Previous",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Overview Unseen",
         "tags": [
           "topics"
         ]

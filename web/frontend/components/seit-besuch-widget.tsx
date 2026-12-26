@@ -10,7 +10,7 @@ import { sitzungHref } from "@/lib/routes";
 import { shortCommittee } from "@/lib/committees";
 import { Button, Skeleton, formatDate } from "@/components/ui";
 import { HeuteWidget, useWidgetDetail, type WidgetSize } from "@/components/heute-widget";
-import { TopicHits, useHitsSeen, useTopicHits } from "@/components/today/topic-hits";
+import { TopicHits, focusReviewTitle, useHitsSeen, useTopicHits } from "@/components/today/topic-hits";
 import { useFeature } from "@/lib/features";
 import { cn } from "@/lib/utils";
 import styles from "./seit-besuch-widget.module.css";
@@ -36,7 +36,7 @@ export function SeitBesuchWidget({ size, className }: { size?: WidgetSize; class
   const { user } = useAuth();
   const withHits = useFeature("heute-neu") && !!user;
   const topics = useTopicHits(withHits);
-  const hitsSeen = useHitsSeen();
+  const hitsSeen = useHitsSeen(topics.news?.total ?? 0);
   const queryClient = useQueryClient();
   const queryKey = ["today-updates", user?.id];
   const query = useQuery({
@@ -55,10 +55,7 @@ export function SeitBesuchWidget({ size, className }: { size?: WidgetSize; class
   const apply = async (next: Updates) => {
     await queryClient.invalidateQueries({ queryKey: ["today-update-group"] });
     queryClient.setQueryData(queryKey, next);
-    // The focused button disappeared together with its row.
-    requestAnimationFrame(() => {
-      if (document.activeElement === document.body) document.getElementById("seit-besuch-title")?.focus();
-    });
+    focusReviewTitle();
   };
   const markSeen = useMutation({
     mutationFn: (selection: Selection) => vertrag.post("/today/updates/seen", { since: data!.since, until: data!.until, ...selection }),
@@ -68,19 +65,39 @@ export function SeitBesuchWidget({ size, className }: { size?: WidgetSize; class
     mutationFn: () => vertrag.del(`/today/updates/seen?since=${encodeURIComponent(data!.since)}&until=${encodeURIComponent(data!.until)}`),
     onSuccess: apply,
   });
-  const busy = markSeen.isPending || restore.isPending || hitsSeen.isPending;
+  const busy = markSeen.isPending || restore.isPending || hitsSeen.busy;
+  // Both answers usually arrive together, so the card fills once. After a
+  // second whatever is there shows, and a line holds the place of the rest.
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setWaited(true), 1000);
+    return () => clearTimeout(timer);
+  }, []);
   const loading = query.isPending || topics.pending;
+  const hold = loading && !waited;
+  const hidden = (data?.hidden ?? 0) + hitsSeen.hidden;
+  const hits = <>
+    {topics.pending && <div className="mt-3"><ZeilenSkelett breite="w-1/2" /></div>}
+    {topics.failed && <div role="alert" className="mt-3">
+      <p className="text-hinweis text-muted-foreground">Die Treffer zu deinen Themen konnten nicht geladen werden.</p>
+      <Button variant="ghost" onClick={() => topics.query.refetch()} disabled={topics.query.isFetching} className="-ml-4 min-h-11 h-auto whitespace-normal">Erneut versuchen</Button>
+    </div>}
+    {topics.news && <div className="@container/rueckblick mt-3">
+      <TopicHits news={topics.news} query={topics.query} onSeen={() => hitsSeen.seen.mutate()} busy={busy} />
+    </div>}
+  </>;
   // "Alles gesehen" lives in the footer, not the header: next to the long
   // title it wrapped into a second header line on phones (Tim, 03.12.2026).
-  const footer = data && !loading && (data.total > 0 || data.hidden > 0) && <div className="flex flex-wrap items-center justify-between gap-x-4">
-    {data.total > 0 && <button type="button" onClick={() => { markSeen.mutate({}); if (topics.news) hitsSeen.mutate(); }} disabled={busy}
+  const footer = data && !hold && (data.total > 0 || hidden > 0) && <div className="flex flex-wrap items-center justify-between gap-x-4">
+    {data.total > 0 && <button type="button" onClick={() => { markSeen.mutate({}); if (topics.news) hitsSeen.seen.mutate(); }} disabled={busy}
       className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-primary transition-colors hover:bg-primary/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60">
       <CircleCheck className="h-[18px] w-[18px]" aria-hidden />Alles gesehen
     </button>}
-    {data.hidden > 0 && <button type="button" onClick={() => restore.mutate()} disabled={busy}
-      aria-label={data.hidden === 1 ? "1 gesehenen Eintrag wieder einblenden" : `${data.hidden} gesehene Einträge wieder einblenden`}
+    {hidden > 0 && <button type="button" disabled={busy}
+      onClick={() => { if (data.hidden > 0) restore.mutate(); if (hitsSeen.hidden > 0) hitsSeen.back.mutate(); }}
+      aria-label={hidden === 1 ? "1 gesehenen Eintrag wieder einblenden" : `${hidden} gesehene Einträge wieder einblenden`}
       className="-mr-2 ml-auto inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60">
-      Wieder einblenden ({data.hidden})
+      Wieder einblenden ({hidden})
     </button>}
   </div>;
   return (
@@ -89,34 +106,32 @@ export function SeitBesuchWidget({ size, className }: { size?: WidgetSize; class
     // einer Seite meinen zwei verschiedene Dinge (Review 07.10.2026).
     <HeuteWidget id="seit-besuch" title={data?.first_visit ? "Dein erster Rückblick" : "Seit deinem letzten Besuch"}
       icon={History} size={size} footer={footer || undefined} className={className}>
-      {loading && <RueckblickSkelett />}
+      {(hold || (query.isPending && !topics.news)) && <RueckblickSkelett />}
       {query.isError && <div role="alert">
         <p className="text-hinweis text-muted-foreground">Der Rückblick konnte nicht {data ? "aktualisiert" : "geladen"} werden.</p>
         <Button variant="ghost" onClick={() => query.refetch()} disabled={query.isFetching} className="min-h-11 h-auto whitespace-normal">Erneut versuchen</Button>
       </div>}
-      {data && !loading && <div className="inhalt-auf">
+      {!hold && !data && hits}
+      {!hold && query.isPending && topics.news && <div className="mt-2"><ZeilenSkelett breite="w-2/5" /></div>}
+      {data && !hold && <div className="inhalt-auf">
         <p className="text-hinweis text-muted-foreground">
           {data.first_visit ? "Zum Einstieg: die letzten sieben Tage." : `Seit ${formatDate(data.since)} – auch außerhalb deiner Themen.`}
         </p>
-        {topics.failed && <div role="alert" className="mt-3">
-          <p className="text-hinweis text-muted-foreground">Die Treffer zu deinen Themen konnten nicht geladen werden.</p>
-          <Button variant="ghost" onClick={() => topics.query.refetch()} disabled={topics.query.isFetching} className="-ml-4 min-h-11 h-auto whitespace-normal">Erneut versuchen</Button>
-        </div>}
-        {topics.news && <div className="@container/rueckblick mt-3"><TopicHits news={topics.news} query={topics.query} /></div>}
+        {hits}
         <SeenContext.Provider value={{ markSeen: selection => markSeen.mutate(selection), busy }}>
           {data.total > 0 ? <div className={cn("@container/rueckblick space-y-2", topics.news ? "mt-2" : "mt-3")}>
             {order.map(kind => {
               const groups = data.groups.filter(group => group.kind === kind);
               return groups.length > 0 && <UpdateSection key={`${data.until}-${kind}`} kind={kind} groups={groups} window={data} userId={user!.id} />;
             })}
-          </div> : topics.news || topics.failed ? <p className="mt-3 text-hinweis text-muted-foreground">Sonst keine neuen Unterlagen.</p>
-          : data.hidden > 0 ? <p className="mt-3 text-quelle font-medium">Alles gesehen.</p>
+          </div> : topics.pending ? null : topics.news || topics.failed ? <p className="mt-3 text-hinweis text-muted-foreground">Sonst keine neuen Unterlagen.</p>
+          : hidden > 0 ? <p className="mt-3 text-quelle font-medium">Alles gesehen.</p>
           : topics.quiet ? <p className="mt-3 text-quelle font-medium">Nichts Neues, auch nicht zu deinen Themen.</p> : <div className="mt-3">
             <p className="text-quelle font-medium">Keine neuen relevanten Ratsunterlagen in diesem Zeitraum.</p>
             <p className="mt-1 text-hinweis text-muted-foreground">Hier erscheinen Tagesordnungen für Sitzungen ab heute und ergänzte Protokolle mit ihren Ergebnissen.</p>
           </div>}
         </SeenContext.Provider>
-        {(markSeen.isError || restore.isError) && <p role="alert" className="mt-1 text-hinweis text-muted-foreground">Das hat nicht geklappt. Bitte versuch es noch einmal.</p>}
+        {(markSeen.isError || restore.isError || hitsSeen.seen.isError || hitsSeen.back.isError) && <p role="alert" className="mt-1 text-hinweis text-muted-foreground">Das hat nicht geklappt. Bitte versuch es noch einmal.</p>}
       </div>}
     </HeuteWidget>
   );
@@ -131,14 +146,18 @@ function RueckblickSkelett() {
     <div aria-hidden>
       <Skeleton className="h-3.5 w-3/5" />
       <div className="mt-3 space-y-2">
-        {["w-2/5", "w-1/2"].map(breite => <div key={breite} className="flex items-center gap-2.5 rounded-xl bg-primary/[0.045] px-3 py-2.5">
-          <Skeleton className="h-7 w-5 shrink-0" />
-          <div className="min-w-0 flex-1">
-            <Skeleton className={`h-4 ${breite}`} />
-            <Skeleton className="mt-1.5 h-3 w-3/4" />
-          </div>
-        </div>)}
+        {["w-2/5", "w-1/2"].map(breite => <ZeilenSkelett key={breite} breite={breite} />)}
       </div>
+    </div>
+  </div>;
+}
+
+function ZeilenSkelett({ breite }: { breite: string }) {
+  return <div aria-hidden className="flex items-center gap-2.5 rounded-xl bg-primary/[0.045] px-3 py-2.5">
+    <Skeleton className="h-7 w-5 shrink-0" />
+    <div className="min-w-0 flex-1">
+      <Skeleton className={`h-4 ${breite}`} />
+      <Skeleton className="mt-1.5 h-3 w-3/4" />
     </div>
   </div>;
 }

@@ -10,6 +10,7 @@ from council.store import CouncilStore
 from kern.store import Store
 from ..antworten import TodayTopicHit, TodayTopicHits, TodayUpdates, VisitWindow
 from ..deps import get_council_store, get_store, require_active
+from .topics import new_topic_decisions
 
 router = APIRouter(prefix="/api/today", tags=["today"])
 
@@ -151,26 +152,21 @@ def topic_hits(
 ) -> TodayTopicHits:
     """New hits for the account's own topics, for the line in the review.
 
-    The same set the menu counts (``GET /topics/unread-count``): everything
-    since the last look at the topics overview. Reading them here changes
-    nothing; opening one marks it read (``POST /topics/decisions/{id}/seen``),
-    as on the topic cards.
+    The same decisions the menu counts (``GET /topics/unread-count``):
+    everything since the last look at the topics overview. Reading them here
+    changes nothing; opening one marks it read
+    (``POST /topics/decisions/{id}/seen``), as on the topic cards.
     """
     names = {t.id: t.name for t in store.get_topics(user["id"])}
-    topics_of: dict[int, list[int]] = {}
-    new = store.new_hits_since_overview(user["id"])
-    for topic_id, decision_id in new:
-        topics_of.setdefault(decision_id, []).append(topic_id)
-    rows = [d for d in council.get_decisions_by_ids(list(topics_of)) if d["id"] in topics_of]
-    rows.sort(key=lambda d: (d["session_date"] or "", d["id"]), reverse=True)
+    new = new_topic_decisions(store, council, user["id"])
     return TodayTopicHits(
         total=len(new),
-        decisions=len(rows),
         topic_count=len(names),
-        topics=[{"id": t, "name": names[t]} for t, _ in Counter(t for t, _ in new).most_common()],
+        topics=[{"id": t, "name": names[t]}
+                for t, _ in Counter(t for _, topics in new for t in topics).most_common()],
         hits=[TodayTopicHit(
             id=d["id"], title=(d["title"] or "").strip(), committee=d["committee"],
             session_date=d["session_date"], outcome=d.get("outcome"),
-            topics=[{"id": t, "name": names[t]} for t in sorted(topics_of[d["id"]], key=lambda t: names[t])],
-        ) for d in rows[offset:offset + limit]],
+            topics=[{"id": t, "name": names[t]} for t in sorted(topics, key=lambda t: names[t])],
+        ) for d, topics in new[offset:offset + limit]],
     )

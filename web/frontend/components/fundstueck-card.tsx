@@ -58,7 +58,7 @@ export function FundstueckCard({ size, className }: { size?: WidgetSize; classNa
           <OutcomeDot outcome={data.outcome} />
           <span>
             {detail !== "compact" && `${data.committee} · `}{fmtDate(data.session_date)}
-            {detail === "expanded" && data.vote && ` · ${voteLabel(data.vote)}`}
+            {(detail === "expanded" || (detail === "standard" && size !== "wide")) && data.vote && ` · ${voteLabel(data.vote)}`}
           </span>
         </div>
       </>}

@@ -91,15 +91,22 @@ export default function DashboardPage() {
 
   const zahl = zahlQuery.data;
 
+  // Known from the first render on (`layout.tsx` brings it along).
   const config = useAppConfig();
   const neu = featureAktiv(config.data, "heute-neu");
-  // Denominator of the measurement `heute-neu`, once per visit to the page.
+  // The measurement `heute-neu`: how many visits to the page lead on from it.
   const reported = useRef(false);
+  const opened = useRef(false);
   useEffect(() => {
     if (!neu || reported.current) return;
     reported.current = true;
     reportUiEvent("today_shown");
   }, [neu]);
+  const reportOpened = (e: React.MouseEvent) => {
+    if (!neu || opened.current || !(e.target as Element).closest("a[href]")) return;
+    opened.current = true;
+    reportUiEvent("today_opened");
+  };
   // The pair of small cards, side by side from two columns on: same height, so
   // no gap under the shorter one.
   const paired = neu ? "@3xl/widgets:self-stretch @3xl/widgets:[&>div]:h-full" : undefined;
@@ -201,13 +208,15 @@ export default function DashboardPage() {
     </HeuteWidget>
   );
 
+  const grosseThemen = <BigTopics own={topicsQuery.data} ownFailed={topicsQuery.isError} className="mt-1 @3xl/widgets:col-span-2" />;
+
   return (
-    <div>
+    <div onClickCapture={reportOpened}>
       {/* Kopf: Begrüßung + DIE Signal-Handlung des Screens („Frag den Rat").
           Die vier Blöcke des Briefings laufen versetzt ein (s.
           components/staffel.tsx) — man liest die Seite in der Reihenfolge,
           in der sie gemeint ist, statt vor einem fertigen Block zu stehen. */}
-      <div className={cn("flex flex-wrap items-center justify-between gap-4", STAFFEL)} style={staffelStil(0)}>
+      <div className={cn("flex flex-wrap items-center justify-between gap-4", neu && "sm:flex-nowrap", STAFFEL)} style={staffelStil(0)}>
         <div className="flex min-w-0 items-center gap-4">
           <Mascot pose="wave" className="h-[72px] w-[72px] shrink-0 sm:h-[88px] sm:w-[88px]" />
           <div className="min-w-0">
@@ -219,8 +228,7 @@ export default function DashboardPage() {
             <p className="min-h-5 text-sm text-muted-foreground">{today}{today && <ChanukkaZeile />}</p>
           </div>
         </div>
-        {config.isPending ? <div aria-hidden className="h-12 w-full sm:w-[21rem]" />
-        : neu ? <AskField className="w-full sm:w-[21rem] lg:w-[26rem]" />
+        {neu ? <AskField className="w-full sm:w-64 sm:shrink-0 md:w-[21rem] xl:w-[26rem]" />
         : <Button variant="signal" asChild className="w-full shrink-0 sm:w-auto" data-tour="frag-den-rat">
           <Link href={FRAGEN_HREF}>
             <Sparkles /> Frag den Rat
@@ -262,20 +270,20 @@ export default function DashboardPage() {
           sie auf ~700 px und damit eine Stufe kürzer gezogen. Umgehängt wird
           per Hook statt doppelt per CSS, weil jede Karte selbst lädt. */}
       <div className={cn("mt-6", ultra && "grid grid-cols-2 items-start gap-4", STAFFEL)} style={staffelStil(2)}>
-      {ultra && woche}
-      {/* Until the flag is known the grid loads out of sight: both arrangements
-          use the same data, so nothing is lost and nothing jumps. */}
-      <HeuteWidgetGrid className={config.isPending ? "invisible" : undefined}>
+      {ultra && !neu && woche}
+      <HeuteWidgetGrid>
         {neu ? <>
           {/* What is new comes over the whole width, so its lists have two
               columns and nothing stands empty beside them. The two small cards
               go together further down. */}
           <SeitBesuchWidget size="wide" />
           <SitzungsberichtWidget size="wide" />
-          {!ultra && woche}
-          <BigTopics own={topicsQuery.data} ownFailed={topicsQuery.isError} className="mt-1 @3xl/widgets:col-span-2" />
-          {zahlDerWoche}
-          <FundstueckCard className={paired} />
+          {!ultra && <>
+            {woche}
+            {grosseThemen}
+            {zahlDerWoche}
+            <FundstueckCard className={paired} />
+          </>}
           <MeinViertelWidget topics={topicsQuery.data} heuteIso={heuteIso} size="wide" />
           <RecentDecisions size="wide" />
         </> : <>
@@ -290,6 +298,14 @@ export default function DashboardPage() {
           <FundstueckCard size="wide" />
         </>}
       </HeuteWidgetGrid>
+      {/* Two columns: one's own on the left, the council on the right — also in
+          the break, when there is no week to show. */}
+      {ultra && neu && <HeuteWidgetGrid>
+        {woche}
+        {grosseThemen}
+        {zahlDerWoche}
+        <FundstueckCard className={paired} />
+      </HeuteWidgetGrid>}
       </div>
 
     </div>

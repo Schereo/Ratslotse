@@ -26,7 +26,7 @@ export function AskField({ className }: { className?: string }) {
     if (question.length < SHORTEST) { router.push(fragenHref(question ? { q: question } : undefined)); return; }
     reportUiEvent("today_question_asked");
     // The mark says the question was really asked here (`lib/chip-frage.ts`).
-    chipMerken(question);
+    chipMerken(question, true);
     router.push(frageLink(question));
   }
 

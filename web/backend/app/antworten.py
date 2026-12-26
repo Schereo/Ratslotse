@@ -96,11 +96,8 @@ class TodayTopicHit(TypedDict):
 
 
 class TodayTopicHits(TypedDict):
-    #: The number at „Meine Themen" in the menu. A decision that is new in two
-    #: topics counts twice there, but is one row here.
+    #: The number at „Meine Themen" in the menu, and how many rows there are.
     total: int
-    #: How many rows there are in all.
-    decisions: int
     #: How many topics the account has; 0 = there is nothing to say about hits.
     topic_count: int
     #: The topics with new hits, the one with the most first.
@@ -1078,6 +1075,13 @@ class TopicDescription(TypedDict):
 
 class UnreadTopicHits(TypedDict):
     total: int
+
+
+class OverviewSeen(TypedDict):
+    """``previous``: when the overview was last looked at before this call,
+    null for never. Sent back it takes the look back."""
+    ok: bool
+    previous: str | None
 
 
 class DeliveryAsk(TypedDict):

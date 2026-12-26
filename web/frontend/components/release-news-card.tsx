@@ -61,7 +61,7 @@ import {
   highlightSchluessel, kachelFarbe, markShown, mitKacheln, shownBefore, zaehleGesehen,
   type Highlight, type NewsState, type Release,
 } from "@/lib/neuigkeiten";
-import { useFeature } from "@/lib/features";
+import { featureAktiv, useAppConfig } from "@/lib/features";
 import { useTelefonBreite } from "@/lib/use-ultra";
 import { cn } from "@/lib/utils";
 
@@ -347,10 +347,12 @@ function NewsLine({ release, tiles, seen, onOpen, onHide, hiding }: {
   return (
     <Card className="@container relative rounded-2xl">
       <div className="flex items-center gap-3 py-2 pl-2 pr-1.5 sm:pr-2">
+        {/* Narrow — a small phone, or a large type size — „Ansehen" goes below
+            the text, and at the narrowest the picture makes room for it. */}
         <button type="button" onClick={onOpen} aria-expanded={false}
           className="group flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-xl text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
           {next?.media?.cover ? (
-            <span className="relative block h-12 w-16 shrink-0 overflow-hidden rounded-[10px]" style={{ background: kachelFarbe(next.color) }}>
+            <span className="relative hidden h-12 w-16 shrink-0 overflow-hidden rounded-[10px] @[15rem]:block" style={{ background: kachelFarbe(next.color) }}>
               {/* eslint-disable-next-line @next/next/no-img-element -- s. o. */}
               <img src={next.media.cover} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
               <span aria-hidden className="absolute inset-0 m-auto grid h-6 w-6 place-items-center rounded-full bg-white/[0.94]">
@@ -363,8 +365,9 @@ function NewsLine({ release, tiles, seen, onOpen, onHide, hiding }: {
             <span className="block text-meta text-muted-foreground">
               {tiles.length > 0 && <span className="hidden @lg:inline">{release.title} · </span>}{what}
             </span>
+            <span className="mt-0.5 block text-sm font-semibold text-primary @[20rem]:hidden">Ansehen</span>
           </span>
-          <span className="inline-flex shrink-0 items-center gap-1 px-1 text-sm font-semibold text-primary maus:group-hover:underline">Ansehen</span>
+          <span className="hidden shrink-0 items-center gap-1 px-1 text-sm font-semibold text-primary maus:group-hover:underline @[20rem]:inline-flex">Ansehen</span>
         </button>
         <button type="button" onClick={onHide} disabled={hiding} aria-label="Neuigkeiten ausblenden" title="Ausblenden"
           className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors duration-tipp maus:hover:bg-muted maus:hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -448,27 +451,29 @@ export function ReleaseNewsCard() {
 
   // Flag `heute-neu`: large on the first visit, one line from then on. Decided
   // once per load, so the card never shrinks under someone reading it.
-  const canShrink = useFeature("heute-neu");
+  const config = useAppConfig();
+  const canShrink = featureAktiv(config.data, "heute-neu");
+  const account = user?.id;
   const [small, setSmall] = useState<boolean | null>(null);
-  useEffect(() => { if (version) setSmall(shownBefore(version)); }, [version]);
+  useEffect(() => { if (version && account) setSmall(shownBefore(version, account)); }, [version, account]);
   const card = useRef<HTMLDivElement>(null);
   const line = canShrink && small === true && !!neuestes;
   const watch = canShrink && small === false && !!neuestes;
   useEffect(() => {
     const heading = card.current?.querySelector("h2");
-    if (!watch || !version || !heading) return;
+    if (!watch || !version || !account || !heading) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const observer = new IntersectionObserver(([entry]) => {
       clearTimeout(timer);
-      if (entry.isIntersecting) timer = setTimeout(() => markShown(version), 1000);
+      if (entry.isIntersecting) timer = setTimeout(() => markShown(version, account), 1000);
     });
     observer.observe(heading);
     return () => { clearTimeout(timer); observer.disconnect(); };
-  }, [watch, version]);
+  }, [watch, version, account]);
 
   // Which of the two it will be is known one tick after the data; until then
   // nothing, instead of a large card that folds up.
-  if (!neuestes || (canShrink && small === null)) return null;
+  if (!neuestes || config.isPending || (canShrink && small === null)) return null;
   if (line) {
     return <NewsLine release={neuestes} tiles={mitBildern ? kacheln : []} seen={gesehen}
       onOpen={() => { setSmall(false); requestAnimationFrame(() => card.current?.querySelector("h2")?.focus()); }}

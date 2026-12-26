@@ -397,6 +397,7 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
               "Knopf auf die Fragen-Seite."),
         pruefen_am="2027-03-31",
         trichter=(
+            Trichter("Weiter von Heute", ("today_shown", "today_opened")),
             Trichter("Neue Treffer", ("today_hits_shown", "today_hits_opened")),
             Trichter("Frage von Heute aus", ("today_shown", "today_question_asked")),
             Trichter("Große Themen", ("today_shown", "today_topic_opened")),

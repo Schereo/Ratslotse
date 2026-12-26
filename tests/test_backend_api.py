@@ -1901,18 +1901,36 @@ def test_themen_bubble_verstummt_nach_uebersichtsbesuch(client):
     _register(client)
     tid = client.post("/api/topics",
                       json={"name": "Radwege", "description": "Ausbau in Oldenburg"}).json()["id"]
+    other = client.post("/api/topics",
+                        json={"name": "Schulweg", "description": "Sicher zur Schule"}).json()["id"]
+    first, second = _seed_schulbegleitung(2)
     from kern.store import Store
     store = Store(RATSLOTSE_DB)
     try:
-        store.save_topic_decision_matches(tid, 1, [(101, 0.9), (102, 0.8)])
+        # 999999 does not exist (any more), `second` matches both topics.
+        store.save_topic_decision_matches(tid, 1, [(first, 0.9), (second, 0.8), (999999, 0.8)])
+        store.save_topic_decision_matches(other, 1, [(second, 0.8)])
     finally:
         store.close()
 
-    assert client.get("/api/topics/unread-count").json()["total"] == 2
-    assert client.post("/api/topics/overview-seen", json={}).status_code == 200
-    assert client.get("/api/topics/unread-count").json()["total"] == 0
-    # Das Thema selbst meldet weiterhin seine zwei neuen Treffer.
-    assert client.get("/api/topics").json()[0]["unread_count"] == 2
+    def new() -> int:
+        """The menu and the list on „Heute" — always the same number."""
+        hits = client.get("/api/today/topic-hits").json()
+        assert hits["total"] == len(hits["hits"]) == client.get("/api/topics/unread-count").json()["total"]
+        return hits["total"]
+
+    assert new() == 2
+    previous = client.post("/api/topics/overview-seen", json={}).json()["previous"]
+    assert previous is None and new() == 0
+    # Das Thema selbst meldet weiterhin seine neuen Treffer.
+    assert {t["name"]: t["unread_count"] for t in client.get("/api/topics").json()}["Schulweg"] == 1
+    # „Wieder einblenden" nimmt den Blick zurück; ein zweiter Blick bleibt.
+    assert client.post("/api/topics/overview-seen/undo").status_code == 200
+    assert new() == 2
+    client.post("/api/topics/overview-seen", json={})
+    later = client.post("/api/topics/overview-seen", json={}).json()["previous"]
+    client.post("/api/topics/overview-seen/undo", params={"previous": later})
+    assert new() == 0
     # Ohne Login geht gar nichts.
     client.cookies.clear()
     assert client.post("/api/topics/overview-seen", json={}).status_code in (401, 403)

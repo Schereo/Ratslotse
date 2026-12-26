@@ -471,6 +471,7 @@ UI_EVENTS: dict[str, str] = {
     # „Heute" (impact measurement `heute-neu`): the page, the line with new
     # hits, and the three ways on from there.
     "today_shown": "today_shown",
+    "today_opened": "today_opened",
     "today_hits_shown": "today_hits_shown",
     "today_hits_opened": "today_hits_opened",
     "today_question_asked": "today_question_asked",

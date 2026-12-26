@@ -160,7 +160,8 @@ export function gesehenMerken(version: string, schluessel: string): Set<string> 
   return stand;
 }
 
-const SHOWN_PREFIX = "ratslotse.neuigkeiten.gezeigt.";
+/** Per account: two people at one computer each get their own first look. */
+const shownKey = (version: string, account: number) => `ratslotse.neuigkeiten.gezeigt.${account}.${version}`;
 /** As long as a visit lasts without use, like the review on „Heute". */
 const VISIT_MS = 30 * 60 * 1000;
 
@@ -168,21 +169,22 @@ const VISIT_MS = 30 * 60 * 1000;
  *  as one line (flag `heute-neu`). A visit ends with the tab or after 30
  *  minutes. Whoever has never seen it, or whose browser keeps nothing, gets it
  *  large: for them it is the announcement. */
-export function shownBefore(version: string, now = Date.now()): boolean {
+export function shownBefore(version: string, account: number, now = Date.now()): boolean {
   try {
-    const first = Number(speicher()?.getItem(SHOWN_PREFIX + version));
+    const first = Number(speicher()?.getItem(shownKey(version, account)));
     if (!Number.isFinite(first) || first <= 0) return false;
-    return now - first > VISIT_MS || window.sessionStorage.getItem(SHOWN_PREFIX + version) === null;
+    return now - first > VISIT_MS || window.sessionStorage.getItem(shownKey(version, account)) === null;
   } catch {
     return false;
   }
 }
 
 /** The card was really on screen — not merely loaded behind another note. */
-export function markShown(version: string, now = Date.now()): void {
+export function markShown(version: string, account: number, now = Date.now()): void {
   try {
-    window.sessionStorage.setItem(SHOWN_PREFIX + version, "1");
-    if (!speicher()?.getItem(SHOWN_PREFIX + version)) speicher()?.setItem(SHOWN_PREFIX + version, String(now));
+    const key = shownKey(version, account);
+    window.sessionStorage.setItem(key, "1");
+    if (!speicher()?.getItem(key)) speicher()?.setItem(key, String(now));
   } catch {
     // Private window: it starts large again next time.
   }

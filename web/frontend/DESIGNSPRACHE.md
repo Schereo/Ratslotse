@@ -1788,7 +1788,8 @@ Telefon über die volle Breite, sonst neben der Begrüßung. Der Rückblick ist
 breit, seine Listen haben dort zwei Spalten; dann Bericht und Woche, „Große
 Themen“ als Bildkacheln ohne Kasten, danach „Zahl der Woche“ und Fundstück als
 gleich hohes Paar. Neben einer Karte, die aufklappt, steht keine kurze: Dort
-entstünde ein Loch. „Neu bei Ratslotse“ ist ab dem zweiten Besuch eine Zeile
+entstünde ein Loch. Ab `ultra` stehen zwei Spalten: links das Eigene (Rückblick,
+Bericht, Viertel, zuletzt angesehen), rechts die Stadt, auch ohne Woche. „Neu bei Ratslotse“ ist ab dem zweiten Besuch eine Zeile
 (Vorschaubild 64 × 48, Titel, „Ansehen“, ×), beim ersten immer groß.
 
 Die Treffer zu den eigenen Themen sind die erste Zeile im Rückblick, gebaut wie
