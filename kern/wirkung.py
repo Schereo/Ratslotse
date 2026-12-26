@@ -150,6 +150,20 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ),
     ),
     Messung(
+        key="tagesordnung-liste",
+        titel="Tagesordnung als Liste, am Handy von selbst",
+        frage=("Kommt man mit der Liste schneller zu einem Punkt — öffnen Leute aus ihr heraus "
+               "etwas, statt die Sitzung wieder zu verlassen?"),
+        ziel=("Mindestens jedes dritte Konto, das die Liste sieht, öffnet daraus einen Punkt. "
+              "Vorher: nicht gezählt; die Tagesordnung des Rats vom 21.12.2026 mit 46 "
+              "öffentlichen Punkten war am Handy rund 16 Bildschirme lang."),
+        pruefen_am="2027-03-31",
+        trichter=(
+            Trichter("Von der Liste zum Punkt", ("agenda_list_shown", "agenda_list_opened")),
+            Trichter("Suche in der Tagesordnung", ("agenda_list_shown", "agenda_searched")),
+        ),
+    ),
+    Messung(
         key="app-sitzung",
         titel="Sitzung in der App: Kurs, Etappen, zwei Spalten auf dem iPad",
         frage=("Gehen Leute mit der App eine Tagesordnung durch — öffnen sie aus der Sitzung "

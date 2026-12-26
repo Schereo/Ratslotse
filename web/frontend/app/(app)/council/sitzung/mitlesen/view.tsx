@@ -36,7 +36,7 @@ import { LIVE_REFRESH_MS, isStadtrat, type LiveState } from "@/lib/live";
 import { followed, loadStored, mitlesenState, move, saveStored, steps, type Stored } from "@/lib/mitlesen";
 import { sessionKicker, splitNumber } from "@/lib/session-page";
 import { punktHref, sitzungHref } from "@/lib/routes";
-import type { SessionWithCourse } from "@/components/session/session-page";
+import type { SessionWithCourse } from "@/components/session/agenda-context";
 import type { DecisionOutcome, VideoResult } from "@/lib/types";
 import { cn } from "@/lib/utils";
 

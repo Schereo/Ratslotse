@@ -25,7 +25,8 @@ import Link from "next/link";
 import { useZurueck } from "@/lib/zurueck";
 import { useWeit } from "@/lib/use-ultra";
 import { BeschlussVorschau } from "@/components/beschluss-vorschau";
-import { SessionPage, type SessionWithCourse } from "@/components/session/session-page";
+import type { SessionWithCourse } from "@/components/session/agenda-context";
+import { SessionPage } from "@/components/session/session-page";
 import { useFeature } from "@/lib/features";
 
 const KOPF_AKTION = "min-h-11 h-auto min-w-0 justify-start gap-2 whitespace-normal rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-fluss hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:h-4 [&_svg]:w-4 [&_svg]:shrink-0";

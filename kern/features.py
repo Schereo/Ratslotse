@@ -522,6 +522,15 @@ FEATURES: dict[str, Feature] = {
                     "Tim abgenommen und auf Prod angeschaltet.",
         docs="sitzungen#was-vor-und-nach-der-sitzung-liegt",
     ),
+    "tagesordnung-liste": Feature(
+        key="tagesordnung-liste",
+        description="Die Tagesordnung einer Sitzung lässt sich als Liste oder als Karten ansehen und "
+                    "durchsuchen, auch über die Titel der Unterlagen. Am Handy ist die Liste die "
+                    "Vorgabe; die eigene Wahl bleibt gemerkt.",
+        fertig_wenn="Von Tim auf dev an einer Ratssitzung abgenommen und auf Prod angeschaltet; die "
+                    "Messung vom 31.03.2027 entscheidet, ob die Liste am Handy die Vorgabe bleibt.",
+        docs="sitzungen#die-tagesordnung-als-liste",
+    ),
     "folgen-per-mail": Feature(
         key="folgen-per-mail",
         description="„Kostenlos verfolgen“ auf Beschluss- und Themenseiten fragt Gäste nur nach der "

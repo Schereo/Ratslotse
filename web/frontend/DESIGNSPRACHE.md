@@ -1287,6 +1287,17 @@ in der Seitenspalte als Liste, die mitrollt, sonst als Leiste über den Karten,
 die oben stehen bleibt. Die laufende Etappe ist markiert, Etappen mit einem
 wichtigen Punkt tragen einen Stern.
 
+**Karten oder Liste** (Schalter `tagesordnung-liste`, 12/2026): Neben
+„Tagesordnung“ steht der Umschalter, dazu ab zehn Punkten ein Suchfeld (schmal
+darunter, breit in derselben Reihe). Unter 744 px ist die Liste die Vorgabe,
+darüber sind es die Karten. Eine Zeile trägt Nummer (Mono 13), Titel (15 px,
+500) und darunter leise, was den Punkt unterscheidet: Ergebnis, Antragsteller,
+Kosten, Änderungsanträge, vertagt. Wichtige Punkte zeigen ihr rundes Zeichen aus
+dem Kurs und den Titel in 600. Ab 672 px Breite der Liste bekommt sie Spalten:
+Zeichen links, ein Satz unter dem Titel, die Angaben rechtsbündig. Punkte ohne
+eigene Seite klappen an Ort und Stelle auf. Die Etappen sind dort eine kleine
+Überschrift über einer Karte, kein Band.
+
 Gefüllt ist genau eine Aktion: vor der Sitzung „Kalender“, am Tag selbst
 „Mitlesen“, danach „Teilen“. Merken, Teilen, Protokoll und Ratsinfo stehen
 daneben, Externes gestrichelt. Alle mindestens 44 px hoch, sie brechen um. Die Rücknavigation liegt oberhalb
