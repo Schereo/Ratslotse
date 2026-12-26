@@ -51,7 +51,7 @@ def _same_title(a: str | None, b: str | None) -> bool:
     return na == nb or (min(len(na), len(nb)) >= 24 and (na in nb or nb in na))
 
 
-def _same_vorlage(a: str | None, b: str | None) -> bool:
+def same_template(a: str | None, b: str | None) -> bool:
     aa, bb = str(a or "").strip(), str(b or "").strip()
     if not aa or not bb:
         return False
@@ -64,7 +64,7 @@ def _find_agenda_item(bookmark: dict, items: list[dict]) -> dict | None:
         found = next((i for i in items if i.get("kvonr") == kvonr), None)
         if found:
             return found
-    found = next((i for i in items if _same_vorlage(i.get("template_number"),
+    found = next((i for i in items if same_template(i.get("template_number"),
                                                     bookmark.get("template_number"))), None)
     if found:
         return found
@@ -84,7 +84,7 @@ def _find_decision(bookmark: dict, decisions: list[dict], item: dict | None = No
         if found:
             return found
     vorlage = wanted.get("template_number") or bookmark.get("template_number")
-    found = next((d for d in rows if _same_vorlage(d.get("template_number"), vorlage)), None)
+    found = next((d for d in rows if same_template(d.get("template_number"), vorlage)), None)
     if found:
         return found
     nr = top_number(wanted.get("item_number"))

@@ -203,12 +203,13 @@ def test_auswertung_im_admin_panel():
 def test_pause_trennt_sitzungen():
     store = Store(RATSLOTSE_DB)
     try:
+        owner = store.create_web_user("pause@example.org", "x", status="active")
         jetzt = datetime.now(UTC)
         zeilen = []
         for minuten, tool in ((0, "search_decisions"), (5, "get_decision"),
                               (120, "list_committees")):
             zeilen.append({"ts": (jetzt - timedelta(minutes=200 - minuten)).isoformat(timespec="seconds"),
-                           "owner_id": 1, "source": "oauth:1", "client": "ChatGPT", "tool": tool,
+                           "owner_id": owner, "source": "oauth:1", "client": "ChatGPT", "tool": tool,
                            "outcome": "ok", "duration_ms": 10, "args": "[]", "query": None,
                            "result_count": None})
         assert store.record_mcp_calls(zeilen)
@@ -222,11 +223,12 @@ def test_pause_trennt_sitzungen():
 def test_suchtext_nach_90_tagen_weg_zeile_nach_einem_jahr():
     store = Store(RATSLOTSE_DB)
     try:
+        owner = store.create_web_user("neunzig@example.org", "x", status="active")
         jetzt = datetime.now(UTC)
 
         def zeile(tage: int) -> dict:
             return {"ts": (jetzt - timedelta(days=tage)).isoformat(timespec="seconds"),
-                    "owner_id": 1, "source": "key:1", "client": "x", "tool": "search_decisions",
+                    "owner_id": owner, "source": "key:1", "client": "x", "tool": "search_decisions",
                     "outcome": "ok", "duration_ms": 1, "args": "[]", "query": f"vor {tage}",
                     "arg_values": f'{{"date_from": "vor {tage}"}}', "result_count": 0}
         store.record_mcp_calls([zeile(10), zeile(100), zeile(400)])
@@ -282,3 +284,17 @@ def test_suchtext_kuerzt_vor_dem_maskieren_und_bleibt_schnell():
     # Keine abgeschnittene Teil-Adresse am Rand des Vorlaufs durchrutschen lassen.
     rand = "Radweg" + " " * (mcp_router._SUCHTEXT_VORLAUF - 12) + "max@example.org"
     assert "max@" not in mcp_router._suchtext(rand)
+
+
+def test_a_call_of_a_deleted_account_is_not_written_afterwards():
+    """Calls wait in memory; the account may be deleted before they are written."""
+    store = Store(RATSLOTSE_DB)
+    try:
+        call = {"ts": datetime.now(UTC).isoformat(timespec="seconds"), "source": "key:9", "client": "x",
+                "tool": "search_decisions", "outcome": "ok", "duration_ms": 1, "args": "[]",
+                "query": "Musterweg 7", "result_count": 0}
+        before = store._conn.execute("SELECT COUNT(*) FROM mcp_calls").fetchone()[0]
+        assert store.record_mcp_calls([{**call, "owner_id": 987654}])
+        assert store._conn.execute("SELECT COUNT(*) FROM mcp_calls").fetchone()[0] == before
+    finally:
+        store.close()
