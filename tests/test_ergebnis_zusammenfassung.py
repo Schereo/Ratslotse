@@ -148,6 +148,8 @@ def test_themen_satz_bekommt_ergebnis_und_verwirft_falschen_satz(monkeypatch):
         {"id": 5914, "field": "verkehr", "tags": [],
          "summary": "Die Zustimmung zur VBN-Tarifanpassung wurde abgelehnt."},
         {"id": 1, "field": "finanzen", "tags": [], "summary": "Der Haushalt wird beschlossen."},
+        {"id": 2, "field": "finanzen", "tags": [], "summary": "Der Rat nimmt 500 Euro an."},
+        {"id": 3, "field": "finanzen", "tags": [], "summary": "Der Rat nimmt 500 Euro an."},
     ]}
 
     def fake(**kw):
@@ -163,6 +165,8 @@ def test_themen_satz_bekommt_ergebnis_und_verwirft_falschen_satz(monkeypatch):
          "outcome": "rejected", "raw_result": "- mehrheitlich bei zwei Ja-Stimmen abgelehnt -"},
         {"id": 1, "title": "Haushalt", "official_text": "Der Haushalt wird beschlossen.",
          "outcome": "accepted", "raw_result": "- einstimmig -"},
+        {"id": 2, "title": "Spende", "committee": "Schulausschuss", "outcome": "accepted"},
+        {"id": 3, "title": "Spende", "committee": "Rat", "outcome": "accepted"},
     ]
     out, _usage = topics.classify_batch(decisions)
     assert "Ergebnis: ABGELEHNT (- einstimmig abgelehnt -)" in gesehen[0]
@@ -172,6 +176,9 @@ def test_themen_satz_bekommt_ergebnis_und_verwirft_falschen_satz(monkeypatch):
     assert out[5988]["field"] == "finanzen"
     assert "abgelehnt" in out[5914]["summary"]
     assert out[1]["summary"] == "Der Haushalt wird beschlossen."
+    # A committee's vote is not told as the council's.
+    assert out[2]["summary"] == "Der Ausschuss nimmt 500 Euro an."
+    assert out[3]["summary"] == "Der Rat nimmt 500 Euro an."
 
 
 # ---- die Auswahl liefert das Ergebnis mit ---------------------------------------

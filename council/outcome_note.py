@@ -169,6 +169,26 @@ def plain_summary(title: str | None, outcome: str | None, max_len: int = 200) ->
     return kern + rest
 
 
+#: The council as the one who acts, at the start of a summary. Not „Der Rat
+#: soll …“: there a committee asks the council for something. And not „Der
+#: Stadtrat Müller …“: that is a head of department.
+_COUNCIL_ACTS = re.compile(
+    r"(?:Der|Oldenburgs) (?:Oldenburger )?(?:Stadtrat|Rat)(?: der Stadt Oldenburg(?: \(Oldb\))?)? (?!der Stadt|soll|führt|tagt)(?=[a-zäöü])")
+
+
+def credits_wrong_body(committee: str | None, text: str | None) -> bool:
+    """Is a committee's vote told as the council's? The template says „Der Rat
+    beschließt …“ in every committee it passes through, and until 12/2026 the
+    prompts spoke of the „Stadtrat“: 650 of 15,994 simple explanations and 104
+    of 19,634 one-line summaries credited the council with a committee's vote."""
+    return bool(committee) and committee != "Rat" and bool(_COUNCIL_ACTS.match(text or ""))
+
+
+def name_committee(committee: str | None, text: str) -> str:
+    """The same sentence with the committee as the one who acts."""
+    return _COUNCIL_ACTS.sub("Der Ausschuss ", text, count=1) if credits_wrong_body(committee, text) else text
+
+
 def states_outcome(outcome: str | None, text: str | None) -> bool:
     """Nennt ``text`` das Ergebnis? Bei angenommen/zur Kenntnis immer ``True``.
 
