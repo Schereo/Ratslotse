@@ -166,7 +166,7 @@ def _n6_text(themen: list[tuple[str, list[dict]]], titel: dict[int, str]) -> tup
         wort = ergebnisse.ERGEBNIS_WORT.get(d.get("outcome") or "", "entschieden")
         zaehler[wort] = zaehler.get(wort, 0) + 1
     n = len(alle)
-    anzahl = f"{n} {'Beschluss' if n == 1 else 'Beschlüsse'}"
+    anzahl = ergebnisse.anzahl(alle)
     bilanz = ", ".join(f"{k} {w}" for w, k in sorted(zaehler.items(), key=lambda x: -x[1]))
     gruppen, frei = [], _N6_MAX
     for name, liste in themen:
@@ -192,7 +192,9 @@ def wochenueberblick(council_store, ratslotse_store, heute: date | None = None) 
     von 2019 unter „Diese Woche: 13 Beschlüsse zu deinen Themen".
     """
     heute = heute or date.today()
-    seit = (heute - timedelta(days=7)).isoformat()
+    # From the hour of the last run: the weekly matching stamps its hits on
+    # Sunday morning, and a bare date would report last Sunday's once more.
+    seit = f"{heute - timedelta(days=7)}T18:00"
     sitzung_seit, protokoll_seit = meldestichtage(heute)
     jahr, woche, _ = heute.isocalendar()
     wochen_key = f"{jahr}-W{woche:02d}"

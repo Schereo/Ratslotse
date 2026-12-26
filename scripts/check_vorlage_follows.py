@@ -69,9 +69,9 @@ def main() -> dict:
         except Exception as exc:  # noqa: BLE001 — ein kaputter Vorgang stoppt den Lauf nicht
             fehler += 1
             print(f"  kvonr={kvonr} FEHLER: {exc!r}")
-            # Ohne frische Daten lieber der gespeicherte Stand: nichts melden,
-            # statt beim nächsten Lauf eine Station doppelt zu schicken.
-            aktuell[kvonr] = signature(council.get_beratungen(kvonr))
+            # Nothing is reported and no state is kept. The stored stations may
+            # hold one the weekly run found; reporting it here would name no
+            # station, and the next run with fresh data does it properly.
 
     gemeldet = 0
     for f in follows:

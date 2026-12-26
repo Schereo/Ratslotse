@@ -245,7 +245,9 @@ def set_notifications(
     user: dict = Depends(require_active),
     store: Store = Depends(get_store),
 ) -> NotifySettings:
-    store.set_notify_prefs(user["id"], body.prefs)
+    # Merged, not replaced: a client only sends the switches it knows, and a
+    # kind behind a feature flag is not among them.
+    store.set_notify_prefs(user["id"], {**store.get_notify_prefs(user["id"]), **body.prefs})
     return get_notifications(user=user, store=store)
 
 

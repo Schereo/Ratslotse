@@ -81,11 +81,9 @@ def single_kind(kind: str) -> str | None:
 
 
 def switch_off_kind(store, owner_id: int, kind: str) -> None:
-    """Switch one kind off, and drop what of it is still waiting: the queue
-    does not ask again before it sends."""
+    """Switch one kind off, and drop what of it is still waiting."""
     store.set_notify_prefs(owner_id, {**store.get_notify_prefs(owner_id), kind: False})
-    others = tuple(k for k in notify.NOTIFY_DEFAULTS if k != kind)
-    store.drop_pending_notifications(owner_id, ausser=others)
+    store.drop_pending_notifications(owner_id, kinds=(kind,))
 
 
 def switch_off_all_mail(store, owner_id: int) -> None:
