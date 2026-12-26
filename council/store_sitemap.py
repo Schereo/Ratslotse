@@ -11,7 +11,8 @@ What is listed, and what is not:
 - **Decisions** — only ``kind = 'decision'``. Sub-votes (amendments voted on
   separately) live on their decision's page; on their own they are thin.
 - **Agenda items** — only public ones (``is_public = 1``), and only when the
-  item page is switched on (flag ``punkt-seite``; the caller decides).
+  item page is switched on (flag ``punkt-seite``; the caller decides). Section
+  headings have no page of their own (``_ITEM_WITH_PAGE``).
 - **Topics** — entities with at least one decision, never of kind
   ``person``: the sitemap is not the place to decide about pages that carry
   names of people. People have their own list, next to the rest of what we
@@ -60,6 +61,15 @@ LEFT JOIN council_protocols p ON p.ksinr = s.ksinr AND p.status = 'ok'
 LEFT JOIN snap ON snap.ksinr = s.ksinr
 """
 
+# A heading ("Anträge der Fraktionen …") is a row without a template that has
+# sub-items, closed ones included — the rule of ``course.sections``. Its page
+# answers 404.
+_ITEM_WITH_PAGE = """a.is_public = 1 AND TRIM(a.item_number) <> ''
+    AND (TRIM(COALESCE(a.template_number, '')) <> '' OR NOT EXISTS (
+        SELECT 1 FROM council_agenda_items sub WHERE sub.ksinr = a.ksinr
+         AND substr(sub.item_number, instr(sub.item_number, ' ') + 1)
+             LIKE substr(a.item_number, instr(a.item_number, ' ') + 1) || '.%'))"""
+
 
 class SitemapMixin(StoreBasis):
     """The sitemap queries — only for inheriting into ``CouncilStore``."""
@@ -77,9 +87,9 @@ class SitemapMixin(StoreBasis):
                FROM council_decisions d JOIN council_sessions s ON s.ksinr = d.ksinr
                WHERE d.kind = 'decision' GROUP BY year""")}
         items = {r["year"]: r["n"] for r in self._conn.execute(
-            """SELECT substr(s.session_date, 1, 4) AS year, COUNT(*) AS n
+            f"""SELECT substr(s.session_date, 1, 4) AS year, COUNT(*) AS n
                FROM council_agenda_items a JOIN council_sessions s ON s.ksinr = a.ksinr
-               WHERE a.is_public = 1 AND TRIM(a.item_number) <> '' GROUP BY year""")} if with_items else {}
+               WHERE {_ITEM_WITH_PAGE} GROUP BY year""")} if with_items else {}
         out = [{"year": int(r["year"]), "lastmod": r["lastmod"],
                 "pages": r["n"] + decisions.get(r["year"], 0) + items.get(r["year"], 0)}
                for r in sessions if str(r["year"]).isdigit()]
@@ -103,7 +113,7 @@ class SitemapMixin(StoreBasis):
             f"""WITH pages AS ({_SESSION_PAGES})
                 SELECT a.ksinr AS ksinr, a.item_number AS item_number, pg.lastmod AS lastmod
                 FROM council_agenda_items a JOIN pages pg ON pg.ksinr = a.ksinr
-                WHERE a.is_public = 1 AND TRIM(a.item_number) <> ''
+                WHERE {_ITEM_WITH_PAGE}
                   AND pg.session_date >= ? AND pg.session_date < ?
                 ORDER BY pg.session_date, a.ksinr, a.id""", (start, end)).fetchall() if with_items else []
         return {
@@ -148,8 +158,8 @@ class SitemapMixin(StoreBasis):
                 """SELECT id FROM council_decisions WHERE ksinr = ? AND kind = 'decision'
                    ORDER BY position, id""", (s["ksinr"],)).fetchall()
             items = self._conn.execute(
-                """SELECT item_number FROM council_agenda_items
-                   WHERE ksinr = ? AND is_public = 1 AND TRIM(item_number) <> ''
+                f"""SELECT item_number FROM council_agenda_items a
+                   WHERE ksinr = ? AND {_ITEM_WITH_PAGE}
                    ORDER BY id""", (s["ksinr"],)).fetchall() if with_items else []
             out.append({"ksinr": s["ksinr"], "changed_at": s["changed_at"],
                         "decisions": [r["id"] for r in decisions],

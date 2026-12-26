@@ -2757,7 +2757,8 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         """Count of classified decisions per policy field, most frequent first."""
         rows = self._conn.execute(
             "SELECT policy_field AS field, COUNT(*) AS count FROM council_decisions "
-            "WHERE policy_field IS NOT NULL GROUP BY policy_field ORDER BY count DESC"
+            "WHERE policy_field IS NOT NULL AND kind = 'decision' "
+            "GROUP BY policy_field ORDER BY count DESC"
         ).fetchall()
         return [dict(r) for r in rows]
 

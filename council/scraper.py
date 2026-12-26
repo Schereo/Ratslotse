@@ -137,17 +137,19 @@ def _extract_location(soup: BeautifulSoup) -> str:
 
 def _extract_scheduled(soup: BeautifulSoup, year: int, month: int) -> list[ScheduledSession]:
     """Kalenderzeilen parsen: <td class="silink"> trägt Gremium/Zeit/Ort,
-    der Tag steht in <td class="smc_fct_day"> derselben Zeile."""
+    der Tag steht in <td class="smc_fct_day"> derselben Zeile.
+
+    Only the first session of a day carries the number, the cell of the next
+    ones is empty — on a council day that is the council itself."""
     out: list[ScheduledSession] = []
+    day_text = ""
     for cell in soup.find_all("td", class_="silink"):
-        header = cell.find("div", class_="smc-el-h")
-        committee = header.get_text(" ", strip=True) if header else ""
-        if not committee:
-            continue
         row = cell.find_parent("tr")
         day_cell = row.find("td", class_="smc_fct_day") if row else None
-        day_text = day_cell.get_text(strip=True) if day_cell else ""
-        if not day_text.isdigit():
+        day_text = (day_cell.get_text(strip=True) if day_cell else "") or day_text
+        header = cell.find("div", class_="smc-el-h")
+        committee = header.get_text(" ", strip=True) if header else ""
+        if not committee or not day_text.isdigit():
             continue
         session_time = ""
         location_parts: list[str] = []
