@@ -435,6 +435,12 @@ def _zustellen_fuer(store, owner_id: int, heute: str, jetzt_iso: str) -> int:
             logger.info("owner %s hat abgeschaltet — %d wartende Meldung(en) verworfen",
                         owner_id, weg)
         # Was bleibt, ist nur noch Post aus IMMER_PER_MAIL — die geht weiter.
+    # A kind switched off since its message was queued: deleted, not skipped,
+    # or it would arrive once the kind is switched on again.
+    unwanted = tuple(kind for kind in store.pending_notification_kinds(owner_id)
+                     if not gewuenscht(store, owner_id, kind))
+    if unwanted:
+        store.drop_pending_notifications(owner_id, kinds=unwanted)
     # Reservieren statt bloß lesen: Ein zweiter, gleichzeitiger Lauf sieht die
     # Posten dann nicht mehr und verschickt sie nicht ein zweites Mal.
     token = uuid.uuid4().hex

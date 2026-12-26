@@ -51,14 +51,17 @@ def _plain(text_html: str, limit: int = 180) -> str:
     return (t[: limit - 1] + "…") if len(t) > limit else t
 
 
-def _send_push_and_prune(devices: list[dict], title: str, body: str, data: dict[str, str]) -> None:
-    """Send a push and drop the device tokens APNs/FCM reported as gone (app
+def _send_push_and_prune(devices: list[dict], title: str, body: str, data: dict[str, str]) -> bool:
+    """Send a push; did at least one device get it?
+
+    Also drops the device tokens APNs/FCM reported as gone (app
     deleted, token rotated), so future sends stop retrying them. Opens its own
     Store handle — same RATSLOTSE_DB-env/repo default as the cron scripts — because
     callers only pass owner dicts, not their DB connection. Best-effort."""
-    stale = send_push(devices, title, body, data)
+    accepted: list[str] = []
+    stale = send_push(devices, title, body, data, accepted)
     if not stale:
-        return
+        return bool(accepted)
     try:
         import os
         from pathlib import Path
@@ -77,6 +80,7 @@ def _send_push_and_prune(devices: list[dict], title: str, body: str, data: dict[
         logger.info("pruned %d stale push token(s)", len(stale))
     except Exception:
         logger.exception("pruning stale push tokens failed")
+    return bool(accepted)
 
 
 def wants_email(owner: dict) -> bool:
@@ -112,15 +116,14 @@ def push_quittung(owner: dict, title: str, text: str, url: str) -> bool:
     Briefanlass.
 
     Einzige Ausnahme ist das ausdrückliche ``off``: Wer alles abgeschaltet hat,
-    hört auch hier nichts. Rückgabe: wurde ein Push abgeschickt?
+    hört auch hier nichts. Rückgabe: hat mindestens ein Gerät ihn bekommen?
     """
     if owner.get("delivery_channel") == "off":
         return False
     devices = owner.get("push_tokens") or []
     if not devices or not push_ready():
         return False
-    _send_push_and_prune(devices, title, text, {"url": url})
-    return True
+    return _send_push_and_prune(devices, title, text, {"url": url})
 
 
 def _protokoll(store, owner: dict, anlass: str | None, subject: str,
@@ -177,8 +180,8 @@ def deliver_message(owner: dict, message_html: str, email_subject: str,
         except Exception:
             logger.exception("email message send failed for %s", owner.get("email"))
             _protokoll(store, owner, anlass, email_subject, False, None)
-    if wants_push(owner):
-        _send_push_and_prune(owner["push_tokens"], email_subject,
-                             push_text or _plain(message_html), {"url": push_url})
+    if wants_push(owner) and _send_push_and_prune(
+            owner["push_tokens"], email_subject,
+            push_text or _plain(message_html), {"url": push_url}):
         sent.append("push")
     return sent

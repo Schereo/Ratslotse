@@ -323,11 +323,13 @@ def main() -> dict:
                 continue
             # „Themen-Treffer gewinnt": Wer für diese Sitzung schon weiß, welcher
             # TOP ihn betrifft (aus check_council), braucht die Gremien-Meldung
-            # nicht zusätzlich.
-            if ratslotse_store.has_agenda_match(owner_id, ksinr):
-                continue
+            # nicht zusätzlich. Only where that alert is wanted, and only for the
+            # first notice: whoever got the agenda also hears about its changes.
             last_hash = council_store.get_last_notified_hash(ksinr, owner_id)
             if last_hash is None:
+                if (ratslotse_store.has_agenda_match(owner_id, ksinr)
+                        and notify.gewuenscht(ratslotse_store, owner_id, notify.N2_THEMA)):
+                    continue
                 pending_new.append(owner_id)
             elif last_hash and last_hash != agenda_hash and nah_dran:
                 pending_update.append(owner_id)

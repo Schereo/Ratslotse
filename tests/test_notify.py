@@ -649,7 +649,7 @@ def test_ergebnis_meldung_nennt_das_sitzungsdatum(store, monkeypatch, tmp_path):
     council.save_session(CouncilSession(4652, "Verkehrsausschuss", "2026-06-08", "17:00", "Fleiwa",
                                         agenda_items=[AgendaItem("Ö 6", "Radweg Nadorster Straße")]))
     with council._conn:
-        council._insert_decision(4652, 0, "decision", None, "Ö 6", "Radweg Nadorster Straße",
+        council._insert_decision(4652, 0, "decision", None, "6", "Radweg Nadorster Straße",
                                  "Wird ausgebaut.", "accepted", "majority", 11, 0,
                                  ["SPD"], None, None, None)
 
@@ -696,13 +696,13 @@ def test_ein_protokoll_schub_wird_ein_brief(store, tmp_path):
                                         "17:00", "Rathaus",
                                         agenda_items=[AgendaItem("Ö 3", "Parkplätze am Stadion")]))
     with council._conn:
-        council._insert_decision(4692, 0, "decision", None, "Ö 6.1", "Stadionneubau", "x",
+        council._insert_decision(4692, 0, "decision", None, "6.1", "Stadionneubau", "x",
                                  "accepted", "majority", 18, 0, ["SPD"], None, None, None)
-        council._insert_decision(4692, 1, "decision", None, "Ö 6.2", "Bürgschaft", "x",
+        council._insert_decision(4692, 1, "decision", None, "6.2", "Bürgschaft", "x",
                                  "accepted", "majority", 18, 0, ["SPD"], None, None, None)
-        council._insert_decision(4692, 2, "decision", None, "Ö 8.1", "Wärmeplan", "x",
+        council._insert_decision(4692, 2, "decision", None, "8.1", "Wärmeplan", "x",
                                  "accepted", "majority", 5, 0, [], None, None, None)
-        council._insert_decision(4606, 0, "decision", None, "Ö 3", "Parkplätze am Stadion", "x",
+        council._insert_decision(4606, 0, "decision", None, "3", "Parkplätze am Stadion", "x",
                                  "rejected", "unanimous", None, None, [], None, None, None)
     ids = {d["title"]: d["id"] for d in council.decisions_needing_impact()}
     with council._conn:
@@ -747,7 +747,7 @@ def test_ohne_vorherige_meldung_kein_ergebnis(store, tmp_path):
     council = CouncilStore(tmp_path / "council.sqlite")
     council.save_session(CouncilSession(4652, "Verkehrsausschuss", "2026-06-08", "17:00", "Fleiwa"))
     with council._conn:
-        council._insert_decision(4652, 0, "decision", None, "Ö 6", "Radweg", "x",
+        council._insert_decision(4652, 0, "decision", None, "6", "Radweg", "x",
                                  "accepted", None, None, None, [], None, None, None)
     assert melde_ergebnisse(council, store, [4652]) == 0
     council.close()
@@ -1381,3 +1381,29 @@ def test_einrichtungs_erinnerung_auch_ohne_zustellweg(store):
     # Und trotzdem keine Ratsmeldung an dasselbe Konto — der Aus-Schalter
     # wirkt dort, wo er hingehört.
     assert not notify.gewuenscht(store, still, notify.N2_THEMA)
+
+
+def test_a_kind_switched_off_while_its_message_waits_is_not_delivered(store, monkeypatch):
+    """The queue asks again before it sends, for the kind and for its parent."""
+    owner = _konto(store)
+    for kind in (notify.N1_AENDERUNG, notify.N2_THEMA, notify.N3_ERGEBNIS):
+        notify.einreihen(store, owner, kind, kind, "<p>x</p>", "/topics", jetzt=_zeit("2026-08-17", 22))
+    store.set_notify_prefs(owner, {notify.N1_TAGESORDNUNG: False, notify.N2_THEMA: False})
+    sent = []
+    monkeypatch.setattr("kern.delivery.deliver_message",
+                        lambda *a, **k: sent.append(k["anlass"]) or ["email"])
+    assert notify.zustellen(store, _zeit("2026-08-18", 8)) == 1 and sent == [notify.N3_ERGEBNIS]
+    assert store.pending_notification_kinds(owner) == []
+
+
+def test_a_push_no_device_accepted_stays_in_the_queue(store, monkeypatch):
+    from kern import delivery
+
+    owner = _konto(store)
+    store.set_delivery_channel(owner, "push")
+    store.add_push_token(owner, "tok", "ios")
+    monkeypatch.setattr(delivery, "push_ready", lambda: True)
+    monkeypatch.setattr(delivery, "send_push", lambda devices, title, body, data, accepted: [])
+    notify.einreihen(store, owner, notify.N3_ERGEBNIS, "t", "<p>x</p>", "/topics", jetzt=_zeit("2026-08-17", 22))
+    assert notify.zustellen(store, _zeit("2026-08-18", 8)) == 0
+    assert store.pending_notification_kinds(owner) == [notify.N3_ERGEBNIS]

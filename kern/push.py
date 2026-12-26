@@ -147,9 +147,11 @@ def _apns_post(client, host: str, tok: str, jwt: str, topic: str, payload: dict)
     return "error", f"{resp.status_code} {reason}"
 
 
-def _send_apns(client, tokens: list[str], title: str, body: str, data: dict[str, str]) -> list[str]:
+def _send_apns(client, tokens: list[str], title: str, body: str, data: dict[str, str],
+               accepted: list[str] | None = None) -> list[str]:
     """POST one alert per device over the shared HTTP/2 client. Returns tokens
-    Apple reports as gone or invalid, so the caller can prune them.
+    Apple reports as gone or invalid, so the caller can prune them; tokens Apple
+    accepted are appended to ``accepted``.
 
     Devices from Xcode debug builds carry *sandbox* tokens, TestFlight/App-Store
     builds *production* ones — and the server can't tell them apart. APNs rejects
@@ -175,6 +177,9 @@ def _send_apns(client, tokens: list[str], title: str, body: str, data: dict[str,
             continue
         if status == "gone":
             stale.append(tok)
+        elif status == "ok":
+            if accepted is not None:
+                accepted.append(tok)
         elif status == "error":
             logger.warning("APNs rejected a device (%s)", detail)
     return stale
@@ -198,9 +203,11 @@ def _fcm_access_token() -> str:
     return _fcm_creds.token
 
 
-def _send_fcm(client, tokens: list[str], title: str, body: str, data: dict[str, str]) -> list[str]:
+def _send_fcm(client, tokens: list[str], title: str, body: str, data: dict[str, str],
+              accepted: list[str] | None = None) -> list[str]:
     """POST one message per device to FCM HTTP v1. Returns tokens FCM reports as
-    unregistered (404 / UNREGISTERED) so the caller can prune them."""
+    unregistered (404 / UNREGISTERED) so the caller can prune them; ``accepted``
+    as in ``_send_apns``."""
     project = os.environ["FCM_PROJECT_ID"]
     url = f"https://fcm.googleapis.com/v1/projects/{project}/messages:send"
     access = _fcm_access_token()
@@ -221,6 +228,8 @@ def _send_fcm(client, tokens: list[str], title: str, body: str, data: dict[str, 
             logger.exception("FCM send failed for a device")
             continue
         if resp.status_code == 200:
+            if accepted is not None:
+                accepted.append(tok)
             continue
         status_str = ""
         try:
@@ -240,12 +249,15 @@ def send_push(
     title: str,
     body: str,
     data: dict[str, str] | None = None,
+    accepted: list[str] | None = None,
 ) -> list[str]:
     """Send one notification to every device in ``devices`` ([{token, platform}]).
 
     Routes iOS tokens to APNs and Android tokens to FCM (skipping a platform that
     isn't configured). Returns the tokens the gateways reported as stale/invalid,
-    so the caller can drop them from the store. Never raises.
+    so the caller can drop them from the store. Never raises: whoever needs to
+    know whether anything arrived passes ``accepted``, a list that receives the
+    tokens the gateways took.
     """
     if not devices or not push_ready():
         return []
@@ -264,14 +276,14 @@ def send_push(
     if ios and apns_ready():
         try:
             with httpx.Client(http2=True, timeout=10) as client:
-                stale += _send_apns(client, ios, title, body, data)
+                stale += _send_apns(client, ios, title, body, data, accepted)
         except Exception:  # noqa: BLE001 — e.g. h2 missing, or key load error
             logger.exception("APNs batch failed (missing http2 support or bad key?)")
 
     if android and fcm_ready():
         try:
             with httpx.Client(timeout=10) as client:
-                stale += _send_fcm(client, android, title, body, data)
+                stale += _send_fcm(client, android, title, body, data, accepted)
         except Exception:  # noqa: BLE001
             logger.exception("FCM batch failed")
 

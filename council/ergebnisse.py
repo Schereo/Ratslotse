@@ -32,7 +32,7 @@ import logging
 
 from kern import digest_email, notify
 from council import bookmarks as bookmark_logic
-from council import dissent, mail_bausteine, outcome_note
+from council import course, dissent, mail_bausteine, outcome_note
 
 logger = logging.getLogger("council.ergebnisse")
 
@@ -95,7 +95,8 @@ def _stimmen(d: dict) -> str:
     if d.get("no_votes"):
         teile.append(dissent.counted(d))
     if d.get("abstentions"):
-        teile.append(f"{d['abstentions']} Enthaltungen")
+        n = d["abstentions"]
+        teile.append("1 Enthaltung" if n == 1 else f"{n} Enthaltungen")
     return ", ".join(teile)
 
 
@@ -131,6 +132,19 @@ def _betrag(d: dict) -> str:
     if betrag >= 1_000_000:
         return f"{betrag / 1_000_000:.1f}".replace(".", ",") + " Mio. €"
     return f"{int(betrag):,}".replace(",", ".") + " €"
+
+
+def _entschieden(d: dict) -> bool:
+    """Was it decided, or only noted, postponed or closed without a decision?"""
+    return (d.get("outcome") or "accepted") in ("accepted", "rejected")
+
+
+def anzahl(liste: list[dict]) -> str:
+    """"2 Beschlüsse" — "2 Ergebnisse" as soon as one of them was not decided."""
+    n = len(liste)
+    if all(_entschieden(d) for d in liste):
+        return "1 Beschluss" if n == 1 else f"{n} Beschlüsse"
+    return "1 Ergebnis" if n == 1 else f"{n} Ergebnisse"
 
 
 def _satz(d: dict) -> str:
@@ -228,7 +242,7 @@ def gruppen_html(gruppen: list[dict], titel: dict[int, str] | None = None, *, wo
             continue
         n = len(liste)
         if g.get("name"):
-            teile.append(digest_email.gruppenkopf(g["name"], "1 Beschluss" if n == 1 else f"{n} Beschlüsse"))
+            teile.append(digest_email.gruppenkopf(g["name"], anzahl(liste)))
         teile.append(_voran(liste[0], titel, wo=wo))
         if n > 1:
             teile.append("<div style='margin-top:14px'>" + "".join(
@@ -254,7 +268,7 @@ def _wozu(gruppen: list[dict]) -> str:
     return " und ".join(teile)
 
 
-def _einleitung(gruppen: list[dict], protokolle: list[tuple[str, str]], n: int) -> str:
+def _einleitung(gruppen: list[dict], protokolle: list[tuple[str, str]], alle: list[dict]) -> str:
     """Who decided how much on what, and which minutes brought it."""
     # In session order, not in that of the run. The date stands there because
     # minutes appear weeks later — nothing here may sound like yesterday.
@@ -264,18 +278,22 @@ def _einleitung(gruppen: list[dict], protokolle: list[tuple[str, str]], n: int) 
     def wann(iso: str) -> str:
         return _datum(iso) if str(iso)[:4] == dieses_jahr else datum_lang(iso)
 
-    beschluesse = "einen Beschluss" if n == 1 else f"{n} Beschlüsse"
+    n = len(alle)
     if len(folge) == 1:
         gremium, tag = folge[0]
         if not n:
             return f"Das Protokoll ist da: <b>{html.escape(gremium)}</b> vom {wann(tag)}."
-        return (f"Der {html.escape(gremium)} hat {_wozu(gruppen)} {beschluesse} gefasst. "
+        if all(_entschieden(d) for d in alle):
+            was = f"{'einen Beschluss' if n == 1 else f'{n} Beschlüsse'} gefasst"
+        else:
+            was = f"{'einen Punkt' if n == 1 else f'{n} Punkte'} behandelt"
+        return (f"Der {html.escape(gremium)} hat {_wozu(gruppen)} {was}. "
                 f"Das Protokoll vom <b>{wann(tag)}</b> ist da.")
     namen = _aufzaehlen([f"<b>{html.escape(g)}</b> vom {wann(t)}" for g, t in folge])
     if not n:
         return f"Neue Protokolle sind da: {namen}."
     return f"Neue Protokolle: {namen}. Darin {'steht' if n == 1 else 'stehen'} {_wozu(gruppen)} " \
-           f"{'ein Beschluss' if n == 1 else beschluesse}."
+           f"{anzahl(alle).replace('1 ', 'ein ', 1) if n == 1 else anzahl(alle)}."
 
 
 def _push_zeile(gruppen: list[dict], n: int, protokolle: int | None) -> str:
@@ -351,7 +369,7 @@ def schubbrief(gruppen: list[dict], protokolle: list[tuple[str, str]],
         themen = ", ".join(f"\u201e{_kurz(x, 40)}\u201c" for x in namen[:3])
         if len(namen) > 3:
             themen += f" und {len(namen) - 3} weitere"
-        betreff = f"Neu zu {themen}" + (f" \u2014 {n} Beschl\u00fcsse" if n > 1 else "")
+        betreff = f"Neu zu {themen}" + (f" \u2014 {anzahl(alle)}" if n > 1 else "")
         ziel = "/topics"
         push = _push_zeile(gruppen, n, None)
     elif n == 1:
@@ -362,7 +380,7 @@ def schubbrief(gruppen: list[dict], protokolle: list[tuple[str, str]],
         push = _satz(lead)
     elif n:
         kopf = " und ".join(namen[:2]) + (" u. a." if len(namen) > 2 else "")
-        betreff = f"Entschieden: {kopf} — {n} Ergebnisse"
+        betreff = f"{'Entschieden' if any(_entschieden(d) for d in alle) else 'Behandelt'}: {kopf} — {n} Ergebnisse"
         ziel = "/topics"
         push = _push_zeile(gruppen, n, len(protokolle))
     else:
@@ -377,7 +395,7 @@ def schubbrief(gruppen: list[dict], protokolle: list[tuple[str, str]],
         einleitung = (f"{'Ein neuer Treffer' if n == 1 else f'{n} neue Treffer'} {_wozu(gruppen)} "
                       "aus gerade veröffentlichten Protokollen.")
     else:
-        einleitung = _einleitung(gruppen, protokolle, n)
+        einleitung = _einleitung(gruppen, protokolle, alle)
     teile_html = [digest_email.einzel_absatz(einleitung, "Neue Ergebnisse", bleibt=True), 
                   gruppen_html(gruppen, titel, wo=abgleich or len(set(protokolle)) > 1)]
     for o in ohne_beschluss:
@@ -397,7 +415,7 @@ def schubbrief(gruppen: list[dict], protokolle: list[tuple[str, str]],
     elif n > 1:
         teile_html.append(digest_email.knopf("/topics", "Alle Ergebnisse ansehen"))
     elif n == 1:
-        teile_html.append(digest_email.knopf(ziel, "Zum Beschluss"))
+        teile_html.append(digest_email.knopf(ziel, "Zum Beschluss" if _entschieden(alle[0]) else "Zum Ergebnis"))
     # Ohne Zeilenumbrüche: die Hülle rendert mit white-space:pre-wrap.
     return betreff, "".join(teile_html), ziel, push, wichtig
 
@@ -442,6 +460,11 @@ def sitzung_href(ksinr: int, tops: list[str] | None = None) -> str:
     return ziel
 
 
+def _public_number(item_number: str | None) -> str:
+    """"Ö 6.1" → "6.1", the number the minutes use. Closed items keep their prefix."""
+    return str(item_number or "").strip().removeprefix("Ö").strip()
+
+
 def melde_ergebnisse(council_store, ratslotse_store, ksinrs: list[int]) -> int:
     """Für frisch geparste Sitzungen die Ergebnis-Briefe einreihen.
 
@@ -467,8 +490,12 @@ def melde_ergebnisse(council_store, ratslotse_store, ksinrs: list[int]) -> int:
         sitzung = council_store.get_session(ksinr)
         if not sitzung:
             continue
-        alle = {str(d.get("item_number") or ""): d
-                for d in council_store.get_decisions(ksinr) if d.get("kind") != "subvote"}
+        # One decision can carry several items ("10.2/10.3").
+        alle = {_public_number(nr): d
+                for d in council_store.get_decisions(ksinr) if d.get("kind") != "subvote"
+                for nr in str(d.get("item_number") or "").split("/")}
+        punkt_titel = {_public_number(i["item_number"]): i.get("title")
+                       for i in council_store.agenda_items(ksinr) if i.get("is_public")}
 
         # Ein ausdrücklich abonnierter Merkeintrag ist ein zweiter, engerer
         # Weg zum selben Ereignis. Beide Wege hier zusammenführen, damit ein
@@ -503,8 +530,10 @@ def melde_ergebnisse(council_store, ratslotse_store, ksinrs: list[int]) -> int:
             # Themen-Treffer: je Thema eine Gruppe. Derselbe Beschluss kann
             # zu zwei Themen passen — er steht dann beim ersten.
             for m in ratslotse_store.agenda_matches_for_owner(owner_id, [ksinr]).get(ksinr, []):
-                d = alle.get(str(m["item_number"]))
-                if not d or not d.get("outcome") or d["id"] in e["gesehen"]:
+                nr = _public_number(m["item_number"])
+                d = alle.get(nr)
+                if not d or not d.get("outcome") or d["id"] in e["gesehen"] \
+                        or not course.decision_fits(punkt_titel.get(nr), d.get("title")):
                     continue
                 name = (m.get("topic_name") or "Dein Thema").strip()
                 e["gruppen"].setdefault(name, {"name": name, "beschluesse": []})["beschluesse"].append(d)
@@ -513,25 +542,27 @@ def melde_ergebnisse(council_store, ratslotse_store, ksinrs: list[int]) -> int:
             # Gemerkte TOPs gegen den aktuellen Stand auflösen — nicht stumpf
             # über die gespeicherte Nummer, denn die kann sich bis zur Sitzung
             # verschoben haben.
+            offen = []
             for bookmark in eigene_bookmarks:
                 d = bookmark_logic.resolve_bookmark(bookmark, council_store).get("decision")
-                if d and d.get("outcome") and d["id"] not in e["gesehen"]:
+                if not d or not d.get("outcome"):
+                    offen.append(bookmark)
+                elif d["id"] not in e["gesehen"]:
                     # Keyed apart from the topics: a topic may carry any name.
                     e["gruppen"].setdefault(("gemerkt",), {"name": "Gemerkte Punkte", "gemerkt": True,
                                                            "beschluesse": []})["beschluesse"].append(d)
                     e["gesehen"].add(d["id"])
                     gefunden += 1
-            if not gefunden and eigene_bookmarks:
+            for bookmark in offen:
                 # Für einen ausdrücklich gemerkten TOP ist auch „Protokoll da,
                 # aber kein eigener Beschluss erkannt" eine nützliche und
                 # ehrliche Antwort. Themen-Treffer allein bleiben still, wenn
                 # keine belastbare Entscheidung vorliegt.
-                erster = eigene_bookmarks[0]
                 e["ohne"].append({
-                    "title": erster.get("title") or "Gemerkter Tagesordnungspunkt",
+                    "title": bookmark.get("title") or "Gemerkter Tagesordnungspunkt",
                     "ksinr": ksinr, "committee": sitzung["committee"],
                     "session_date": sitzung["session_date"],
-                    "tops": [str(b.get("item_number") or "") for b in eigene_bookmarks],
+                    "tops": [str(bookmark.get("item_number") or "")],
                 })
             if gefunden or eigene_bookmarks:
                 e["protokolle"].append((sitzung["committee"], sitzung["session_date"]))
