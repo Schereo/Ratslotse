@@ -40,7 +40,7 @@ from council import expense_series as ausgabenreihe_mod
 from council import indicators as kennzahlen_mod
 from council import supplementary_approvals as nachbewilligungen_mod
 from council import donations as spenden_mod
-from council import dissent, spielplaetze, steuertabellen
+from council import dissent, follow_topic, spielplaetze, steuertabellen
 from council import trade_tax_statistics as gewst
 from council import assistant as lotti
 from council import self_check
@@ -3436,6 +3436,7 @@ def decision_detail(
         bd["score"] = round((bd["base_score"] + bd["impact"]) / 2)
         if reason := reader_reason(d.get("impact_reason")):
             bd["impact_reason"] = reason
+    out["follow_topic"] = follow_topic.topic_of(d, out["entities"])
     if d.get("kind") == "decision" and d.get("item_number"):
         out["sub_votes"] = store.get_subvotes(d["ksinr"], d["item_number"])
         # „Aus der Vorlage" (Plan Vorlagen § 6.3): das Dossier des Punkts, wie es

@@ -87,8 +87,8 @@ def main() -> dict:
             # Design 30a (N4): einreihen statt senden — sonst gälten weder
             # Nachtruhe noch Tagesgrenze, und der Schalter „Verfolgte Vorgänge"
             # in „Mein Konto" hätte keine Wirkung.
-            title, body = vorgang_mail.vorgang(f, neu, stationen.get(f["kvonr"], []), council)
-            if not notify.einreihen(ratslotse, f["owner_id"], notify.N4_VORGANG, title, body, "/topics"):
+            title, body, url = vorgang_mail.vorgang(f, neu, stationen.get(f["kvonr"], []), council)
+            if not notify.einreihen(ratslotse, f["owner_id"], notify.N4_VORGANG, title, body, url):
                 # Anlass abgeschaltet — Stand trotzdem fortschreiben, sonst
                 # käme beim Einschalten die ganze Historie auf einmal.
                 ratslotse.mark_vorlage_follow_notified(f["id"], json.dumps(jetzt, ensure_ascii=False))

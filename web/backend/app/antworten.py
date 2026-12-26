@@ -4817,6 +4817,9 @@ class DecisionDetail(TypedDict):
     template_journey: list[JourneyStop]
     similar: list[SimilarDecision]
     entities: list[DecisionEntity]
+    #: The place, project or institution a visitor can follow from here
+    #: (``council/follow_topic.py``); ``None`` offers nothing.
+    follow_topic: str | None
     participation: DecisionParticipation | None
     importance_breakdown: ImportanceBreakdown
     template: NotRequired[DecisionTemplate]

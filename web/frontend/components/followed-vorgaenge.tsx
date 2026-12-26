@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, ExternalLink, X } from "lucide-react";
 import { api } from "@/lib/api";
@@ -40,7 +41,10 @@ function stationLine(s: Station): string {
  * Abschnitt nichts: Ein leerer Kasten mit Erklärtext stünde hier dauerhaft im
  * Weg, angelegt wird ein Follow ohnehin auf der Beschluss-Seite.
  */
-export function FollowedVorgaenge() {
+export function FollowedVorgaenge({ settled }: {
+  /** What stands above has its final height — from then on jumping here holds. */
+  settled: boolean;
+}) {
   const qc = useQueryClient();
   const { data } = useQuery({
     queryKey: ["vorlage-follows"],
@@ -57,11 +61,20 @@ export function FollowedVorgaenge() {
   });
 
   const follows = data ?? [];
+
+  /* `/topics#vorgaenge` comes from mail and push (`kern/notify.py`). The list
+     is fetched, so the browser has long looked for the anchor in vain. */
+  const heading = useRef<HTMLHeadingElement>(null);
+  const ready = settled && follows.length > 0;
+  useEffect(() => {
+    if (ready && window.location.hash === "#vorgaenge") heading.current?.scrollIntoView({ block: "start" });
+  }, [ready]);
+
   if (follows.length === 0) return null;
 
   return (
     <>
-      <h2 className="mt-10 flex items-center gap-2 text-lg font-bold text-foreground">
+      <h2 ref={heading} id="vorgaenge" className="mt-10 flex scroll-mt-20 items-center gap-2 text-lg font-bold text-foreground">
         <Bell className="h-4 w-4 text-primary" /> Verfolgte Vorgänge
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">

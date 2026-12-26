@@ -30,7 +30,7 @@ import sqlite3
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 
-from council import themenakten, topic_intel
+from council import follow_topic, themenakten, topic_intel
 from council.store import CouncilStore
 from kern import features, notify
 from kern.digest_email import knopf, render_html_email
@@ -75,8 +75,8 @@ def _names_on_page(council: CouncilStore, body: FollowRequest) -> list[str]:
         decision = council.get_decision(body.decision_id)
         if not decision:
             return []
-        return [e["name"] for e in council.entities_for_decision(body.decision_id)] \
-            + list(decision.get("policy_tags") or [])
+        topic = follow_topic.topic_of(decision, council.entities_for_decision(body.decision_id))
+        return [topic] if topic else []
     if body.topic_slug:
         name = council.entity_name(body.topic_slug)
         if name:

@@ -19,6 +19,7 @@ from app import security  # noqa: E402
 from app.config import get_settings  # noqa: E402
 from app.main import app  # noqa: E402
 from app.routers import follow  # noqa: E402
+from council.follow_topic import topic_of  # noqa: E402
 from kern import notify, unsubscribe  # noqa: E402
 from kern.store import Store  # noqa: E402
 
@@ -85,6 +86,15 @@ def test_nothing_exists_before_the_click_and_nobody_is_signed_in(client, store, 
 def test_the_form_sends_no_text_of_its_own_to_strangers(client, sent):
     assert _ask(client, name="Dein Konto ist gesperrt, ruf an") == 404
     assert not sent
+
+
+def test_a_decision_offers_its_place_and_never_a_kind_of_paper():
+    """What is offered here decides whose mails a stranger gets from then on:
+    "Bebauungsplan" would be every development plan in the city."""
+    plan = {"title": "Bebauungsplan N-777 E (Fliegerhorst/Alexanderstraße) - Aufstellungsbeschluss"}
+    names = ["Bebauungsplan", "Bebauungsplan N-777 E", "Alexanderstraße", "Fliegerhorst", "Beirat für Inklusion"]
+    assert topic_of(plan, [{"name": n, "kind": "ort"} for n in names]) == "Fliegerhorst"
+    assert topic_of({"title": "Jahresabschluss 2025"}, [{"name": "Jahresabschluss", "kind": "projekt"}]) is None
 
 
 def test_a_forged_link_follows_nothing(client, store, sent):

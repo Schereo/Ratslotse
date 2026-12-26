@@ -96,6 +96,8 @@ func mapsHistoricalUniversalLinks(input: String, expected: AppRoute) throws {
     let link = try #require(router.universalLink(for: .saved))
     #expect(link.path == "/bookmarks")
     #expect(router.route(for: link) == .web(link))
+    // A tapped notification is no universal link: it stays in the app.
+    #expect(router.route(forPath: "/bookmarks") == .saved)
 }
 
 /** „Lotti-Chat ausprobieren" auf der Karte „Neu bei Ratslotse" (3.0.0) führt

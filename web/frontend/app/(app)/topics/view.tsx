@@ -387,7 +387,7 @@ export function TopicsView() {
       {/* Design 28a/W1: Verfolgte Vorgänge sind eine dritte Art von Abo neben
           Themen (breit, semantisch) und Ausschüssen (institutionell) — die
           engste: EINE Vorlage auf ihrem Weg durch die Gremien. */}
-      <FollowedVorgaenge />
+      <FollowedVorgaenge settled={!topicsQuery.isPending && !suggestionsQuery.isPending} />
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-muted/60 px-4 py-3.5">
         <p className="text-[13.5px] text-muted-foreground">
