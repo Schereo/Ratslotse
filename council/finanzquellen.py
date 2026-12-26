@@ -309,12 +309,18 @@ class Finanzquelle:
         return budget_year
 
     def dokumentmarke(self, store: CouncilStore) -> int | None:
-        """Die Marke des jüngsten Dokuments dieser Datenart im Bestand.
+        """Die Marke des Bestands dieser Datenart.
 
-        Eine Zahl, die nur wächst, wenn etwas Neues da ist — die
+        Eine Zahl, die sich nur ändert, wenn etwas Neues da ist — die
         ``document_id`` der jüngsten Anlage (bzw. was ``marke`` liefert).
         Der Cron vergleicht sie mit der Marke seines letzten Skriptlaufs;
-        steigt sie, gibt es ein Dokument, das noch niemand gelesen hat."""
+        ist sie eine andere, gibt es ein Dokument, das noch niemand gelesen
+        hat.
+
+        The highest number misses a document that is published late but got its
+        number early: the plan of the EGH for 2027 (template 30331) came after
+        that of the stadium (30373) and started no run. A source where that
+        happens counts instead (:func:`_marke_wirtschaftsplan`)."""
         if self.marke is not None:
             return self.marke(store)
         if self.erkennung is None:
@@ -839,6 +845,52 @@ def _marke_gesellschaft_abschluss(store: CouncilStore) -> int | None:
             raise
         return None
     return r[0] if r and r[0] is not None else None
+
+
+def _count_mark(store: CouncilStore, sql: str) -> int | None:
+    """A mark that counts: whatever arrives changes it, whatever its number."""
+    reihen = _jahre(store, sql)
+    return (reihen[0][0] or None) if reihen else None
+
+
+def _marke_wirtschaftsplan(store: CouncilStore) -> int | None:
+    """Templates with „Wirtschaftsplan" in the title plus their readable
+    attachments — the selection of the ingest script. The attachment labels do
+    not help: the EGH calls its plan „Haushaltsplan 2027 Verwaltungsentwurf"."""
+    vorlagen = ("SELECT kvonr FROM council_templates WHERE title LIKE '%Wirtschaftsplan%' "
+                "AND COALESCE(raw_text, '') != ''")
+    return _count_mark(store, f"SELECT (SELECT COUNT(*) FROM ({vorlagen})) + (SELECT COUNT(*) "
+                              f"FROM council_attachments WHERE status = 'ok' AND kvonr IN ({vorlagen}))")
+
+
+def _bestand_nachbewilligungen(store: CouncilStore) -> set[tuple]:
+    return {(r[0],) for r in _jahre(
+        store, "SELECT DISTINCT year FROM council_supplementary_approvals")}
+
+
+def _marke_nachbewilligungen(store: CouncilStore) -> int | None:
+    """Templates plus the decisions on them: an approval that is only requested
+    stands in the holdings as „not confirmed" until the minutes arrive."""
+    titel = "(t.title LIKE '%planmäßig%' OR t.title LIKE '%planmässig%')"
+    return _count_mark(store, f"SELECT (SELECT COUNT(*) FROM council_templates t WHERE {titel}) "
+                              "+ (SELECT COUNT(*) FROM council_decisions d JOIN council_templates t "
+                              f"ON t.template_number = d.template_number WHERE {titel} "
+                              "AND d.kind = 'decision' AND d.outcome = 'accepted')")
+
+
+def _bestand_spenden(store: CouncilStore) -> set[tuple]:
+    return {(int(r[0]),) for r in _jahre(
+        store, "SELECT DISTINCT substr(session_date, 1, 4) FROM council_donations "
+               "WHERE session_date IS NOT NULL")}
+
+
+def _marke_spenden(store: CouncilStore) -> int | None:
+    """Accepted decisions whose template has a text — without the text there is
+    no second mention, and without that no row."""
+    return _count_mark(store, "SELECT COUNT(*) FROM council_decisions d JOIN council_templates t "
+                              "ON t.template_number = d.template_number WHERE d.kind = 'decision' "
+                              "AND d.outcome = 'accepted' AND d.title LIKE 'Annahme%Zuwendung%' "
+                              "AND COALESCE(t.raw_text, '') != ''")
 
 
 def _bestand_schulden(store: CouncilStore) -> set[tuple]:
@@ -3111,6 +3163,39 @@ for _q in (
         balance=_bestand_loans,
     ),
     Finanzquelle(
+        key="supplementary_approvals",
+        label="Nachbewilligungen",
+        was="Wofür der Rat Geld bewilligt hat, das nicht im Haushaltsplan stand: "
+            "über- und außerplanmäßige Ausgaben nach § 117 NKomVG, je Vorlage mit "
+            "Betrag und Beschluss.",
+        tabelle="council_supplementary_approvals",
+        nebentabellen=("council_supplementary_approvals_year",),
+        # Seit 2018 lag die erste Bewilligung jedes Jahres im Februar im Rat.
+        erwarteter_monat=2,
+        versatz=0,
+        herkunft="ris",
+        marke=_marke_nachbewilligungen,
+        nachschub="scripts/ingest_nachbewilligungen.py (liest Vorlagen und Beschlüsse)",
+        lauf=("scripts/ingest_nachbewilligungen.py",),
+        balance=_bestand_nachbewilligungen,
+    ),
+    Finanzquelle(
+        key="donations",
+        label="Spenden an die Stadt",
+        was="Was Bürger*innen, Firmen und Stiftungen der Stadt spenden: je Vorlage "
+            "„Annahme von Zuwendungen“ der Betrag, den der Rat angenommen hat.",
+        tabelle="council_donations",
+        nebentabellen=("council_donations_rejected",),
+        # Wie die Nachbewilligungen: die erste im Januar oder Februar.
+        erwarteter_monat=2,
+        versatz=0,
+        herkunft="ris",
+        marke=_marke_spenden,
+        nachschub="scripts/ingest_spenden.py (liest Vorlagen und Beschlüsse)",
+        lauf=("scripts/ingest_spenden.py",),
+        balance=_bestand_spenden,
+    ),
+    Finanzquelle(
         key="budget_bylaw",
         label="Haushaltssatzung",
         was="Der Rahmen, den der Haushaltsplan bekommt: wie viel die Stadt "
@@ -3179,6 +3264,7 @@ for _q in (
                           "%Wirtschafts-und Finanzplan%"),
             oder=True,
         ),
+        marke=_marke_wirtschaftsplan,
         nachschub="liegt schon im Bestand (council_templates), "
                   "scripts/ingest_wirtschaftsplaene.py",
         balance=_bestand_wirtschaftsplan,
@@ -3477,6 +3563,7 @@ REIHENFOLGE = ("haushaltsplan", "budget_notes", "income_budget", "finance_budget
                "wirtschaftsplan", "enterprise_accounts", "company_accounts",
                "holding_quarterly",
                "schulden", "loans", "liquidity",
+               "supplementary_approvals", "donations",
                "lsn_steuerkraft", "lsn_realsteuern", "lsn_gewerbesteuer", "bundesvergleich",
                "regionalstatistik")
 

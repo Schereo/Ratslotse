@@ -1761,7 +1761,7 @@ class HaushaltMixin(StoreBasis):
         Steckbrief trägt jede Zeile mehrere hundert Zeichen Fließtext — knapp
         400 davon über die Leitung zu schicken, damit der Browser sie filtert,
         wäre Verschwendung. Gesucht wird über Name, Nummer, Amt und
-        Kurzbeschreibung; ``LIKE`` genügt bei dieser Menge (kein FTS nötig)."""
+        Kurzbeschreibung; bei dieser Menge braucht es kein FTS."""
         wo = ["year = ?"]
         args: list = [year]
         if sub_budget_no is not None:
@@ -1773,18 +1773,17 @@ class HaushaltMixin(StoreBasis):
         if controllability:
             wo.append("controllability = ?")
             args.append(controllability)
-        if suche and suche.strip():
-            # Jeder Begriff muss irgendwo vorkommen (UND über die Begriffe,
-            # ODER über die Felder) — so grenzt „archiv stadt" wirklich ein.
-            for wort in suche.split()[:6]:
-                wo.append("(product_name LIKE ? OR product_no LIKE ? OR office LIKE ? "
-                          "OR short_description LIKE ?)")
-                args.extend([f"%{wort}%"] * 4)
-        sql = ("SELECT * FROM council_products WHERE " + " AND ".join(wo)
-               + " ORDER BY result ASC" + (" LIMIT ?" if limit else ""))
-        if limit:
-            args.append(limit)
-        return [dict(r) for r in self._conn.execute(sql, args)]
+        rows = [dict(r) for r in self._conn.execute(
+            "SELECT * FROM council_products WHERE " + " AND ".join(wo) + " ORDER BY result ASC", args)]
+        # Jeder Begriff muss irgendwo vorkommen (UND über die Begriffe, ODER
+        # über die Felder) — so grenzt „archiv stadt" wirklich ein. Verglichen
+        # wird hier und nicht mit ``LIKE``: SQLite faltet nur ASCII, „öpnv"
+        # fand deshalb „ÖPNV" nicht.
+        for wort in (suche or "").casefold().split()[:6]:
+            rows = [r for r in rows if any(
+                wort in str(r[feld] or "").casefold()
+                for feld in ("product_name", "product_no", "office", "short_description"))]
+        return rows[:limit] if limit else rows
 
     def product(self, year: int, product_no: str) -> dict | None:
         """Ein Produkt samt Steckbrief — die Steckbrief-Ansicht braucht es

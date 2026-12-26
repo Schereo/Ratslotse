@@ -154,7 +154,8 @@ REIHEN: dict[str, tuple[str, str, str]] = {
     "ertraege_plan": ("Erträge des Stadthaushalts (Plan)",
                       "SELECT year, revenues, herkunft_id FROM council_budget WHERE is_total = 1",
                       "€"),
-    "einwohner": ("Einwohner*innen (Jahresende)",
+    "einwohner": ("Einwohner*innen je Haushaltsjahr (Stichtag ist der 31.12. des VORJAHRES: "
+                  "2025 = Ende 2024)",
                   "SELECT year, population, herkunft_id FROM council_einwohner", ""),
     "grundschueler": ("Schüler*innen an allen Grundschulen zusammen (Schuljahresbeginn; "
                       "das Jahr ist der Beginn des Schuljahrs, 2025 = 2025/26)",
@@ -442,14 +443,25 @@ def zeitreihe(store, args: dict) -> Ergebnis:
     return Ergebnis("\n".join(text), _sauber(belege), f"Lotti sieht die Reihe „{_kurz(titel)}“ an")
 
 
+#: The product lists of every year are read from the administration's draft
+#: (``council_provenance``: „Stand der Einbringung"), never from the adopted plan.
+PRODUCT_FIGURES = "Entwurf des Haushaltsplans für das jeweilige Jahr, nicht der beschlossene Plan"
+
+
+def _named(text: str, name: str) -> bool:
+    """``LIKE '%name%'`` that also ignores the case of umlauts (SQLite folds
+    only ASCII: „öpnv“ found nothing)."""
+    return name.casefold() in (text or "").casefold()
+
+
 def produkt_daten(store, name: str, von: int, bis: int) -> list[tuple]:
     """``(jahr, produkt, aufwendungen, ertraege, herkunft_id)`` je Planjahr."""
     if not name:
         return []
     return [tuple(z) for z in store._conn.execute(  # noqa: SLF001
         "SELECT year, product_name, expenses, revenues, herkunft_id FROM council_products "
-        "WHERE product_name LIKE ? AND year BETWEEN ? AND ? ORDER BY product_name, year",
-        (f"%{name}%", von, bis)).fetchall()]
+        "WHERE year BETWEEN ? AND ? ORDER BY product_name, year", (von, bis)).fetchall()
+        if _named(z[1], name)]
 
 
 def produkt_zeitreihe(store, args: dict) -> Ergebnis:
@@ -466,7 +478,7 @@ def produkt_zeitreihe(store, args: dict) -> Ergebnis:
     belege: list[dict] = []
     text = []
     for n in namen:
-        text.append(f"{n} (geplant laut Haushaltsplan des jeweiligen Jahres):")
+        text.append(f"{n} ({PRODUCT_FIGURES}):")
         for jahr, pname, aufwand, ertrag, herkunft in zeilen:
             if pname != n:
                 continue
@@ -475,7 +487,7 @@ def produkt_zeitreihe(store, args: dict) -> Ergebnis:
                 teile.append(f"Aufwendungen {_zahl(float(aufwand), '€')}")
             if ertrag is not None:
                 teile.append(f"Erträge {_zahl(float(ertrag), '€')}")
-            text.append(f"- Plan {int(jahr)}: " + ", ".join(teile))
+            text.append(f"- Entwurf {int(jahr)}: " + ", ".join(teile))
             b = _beleg(store, herkunft)
             if b and all(b["url"] != x["url"] for x in belege):
                 belege.append(b)
@@ -537,7 +549,8 @@ def rechnen(store, args: dict, bekannt: str) -> Ergebnis:
                             schritt=schritt)
         e = werte[0] / zeile[0]
         text = (f"Je Einwohner*in: {_zahl(e, '')} ({_zahl(werte[0], '')} geteilt durch "
-                f"{_zahl(float(zeile[0]), '')} Einwohner*innen Ende {jahr})")
+                f"{_zahl(float(zeile[0]), '')} Einwohner*innen am 31.12.{jahr - 1}, der "
+                f"Bezugsgröße der Stadt für das Haushaltsjahr {jahr})")
         b = _beleg(store, zeile[1])
         if b:
             belege.append(b)
@@ -845,12 +858,11 @@ def betrieb_daten(store, name: str, von: int, bis: int) -> list[tuple]:
     Wirtschaftsplänen (PLAN des jeweiligen Jahres)."""
     if not name:
         return []
-    return [tuple(z) for z in store._conn.execute(  # noqa: SLF001
-        """SELECT enterprise_name, year, revenues, expenses, result, herkunft_id
-           FROM council_business_plans
-           WHERE (enterprise = ? OR enterprise_name LIKE ?) AND year BETWEEN ? AND ?
-           ORDER BY enterprise_name, year""",
-        (name.lower(), f"%{name}%", von, bis)).fetchall()]
+    return [tuple(z)[:6] for z in store._conn.execute(  # noqa: SLF001
+        """SELECT enterprise_name, year, revenues, expenses, result, herkunft_id, enterprise
+           FROM council_business_plans WHERE year BETWEEN ? AND ?
+           ORDER BY enterprise_name, year""", (von, bis)).fetchall()
+        if z[6] == name.lower() or _named(z[0], name)]
 
 
 def betrieb_zeitreihe(store, args: dict) -> Ergebnis:
@@ -885,10 +897,11 @@ def gebuehren_daten(store, name: str, von: int, bis: int) -> list[tuple]:
     """``(bereich, jahr, zu_deckende_kosten, gebuehr, bezugseinheit, herkunft_id)``."""
     if not name:
         return []
-    return [tuple(z) for z in store._conn.execute(  # noqa: SLF001
-        """SELECT area_name, year, costs_to_cover, fee, reference_unit, herkunft_id
-           FROM council_fees WHERE (area = ? OR area_name LIKE ?) AND year BETWEEN ? AND ?
-           ORDER BY area_name, year""", (name.lower(), f"%{name}%", von, bis)).fetchall()]
+    return [tuple(z)[:6] for z in store._conn.execute(  # noqa: SLF001
+        """SELECT area_name, year, costs_to_cover, fee, reference_unit, herkunft_id, area
+           FROM council_fees WHERE year BETWEEN ? AND ?
+           ORDER BY area_name, year""", (von, bis)).fetchall()
+        if z[6] == name.lower() or _named(z[0], name)]
 
 
 def gebuehren_zeitreihe(store, args: dict) -> Ergebnis:

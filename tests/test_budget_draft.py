@@ -109,7 +109,7 @@ def test_ohne_entwurf_bleibt_die_form_vollstaendig(tmp_path):
     leer = budget_draft.overview(store)
     store.close()
     assert leer["year"] is None and leer["rows"] == [] and leer["bridge"] is None
-    assert set(leer) == {"year", "previous_year", "source", "rows", "totals", "previous",
+    assert set(leer) == {"year", "previous_year", "adopted_on", "source", "rows", "totals", "previous",
                          "areas", "bridge", "movers", "outlook", "upcoming", "security",
                          "investments", "staff", "fees"}
 

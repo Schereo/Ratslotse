@@ -124,7 +124,7 @@ class Store(StoreBasis):
         rest = sorted((m for m in alle if m not in passend),
                       key=lambda m: -m["amounts"][0]["amount"])
         gezeigt = (passend + rest)[:max(MASSNAHMEN, len(passend))] if voll else passend
-        return {"year": d["year"], "full": voll,
+        return {"year": d["year"], "full": voll, "adopted_on": d.get("adopted_on"),
                 "statement": s["statement"], "source": s["source"],
                 "reserve": s["reserve"] if voll else None,
                 "concept": ({"source": s["concept"]["source"],
@@ -153,13 +153,18 @@ def block(data: dict | None) -> str:
         return ""
     j = data["year"]
     liste = data.get("measures") or []
+    # The council adopts the concept together with the budget.
+    tag = geld.de_tag(data.get("adopted_on"))
     if not data.get("full"):
         if not liste:
             return ""
         k = data.get("concept") or {}
         return (f"\nMASSNAHMEN AUS DEM HAUSHALTSSICHERUNGSKONZEPT AB {j} — VORSCHLÄGE der "
-                "Verwaltung, Stand der Einbringung:\nDer Rat hat darüber NOCH NICHT "
-                "beschlossen. Schreibe „die Verwaltung schlägt vor“, nie „wird erhöht“ oder\n"
+                "Verwaltung, Stand der Einbringung:\n"
+                + (f"Der Rat hat den Haushalt {j} am {tag} beschlossen; ob mit genau diesen "
+                   "Maßnahmen, steht hier nicht. " if tag else
+                   "Der Rat hat darüber NOCH NICHT beschlossen. ")
+                + "Schreibe „die Verwaltung schlägt vor“, nie „wird erhöht“ oder\n"
                 "„wird gestrichen“. Der Betrag ist die erwartete Verbesserung je Jahr. Jahr immer "
                 "nennen, NIE mit [id]"
                 f"{geld.beleg_text({'label': (k.get('source') or {}).get('label')})}:\n"
@@ -198,8 +203,10 @@ def block(data: dict | None) -> str:
     beleg = geld.beleg_text({"label": quelle.get("label")})
     konzept = (f"; Tabelle: {k['source']['label']}" if k and k.get("source", {}).get("label") else "")
     return (f"\nHAUSHALTSSICHERUNG AB {j} — aus dem Vorbericht zum Haushaltsentwurf {j} und dem "
-            "Haushaltssicherungskonzept,\nStand der Einbringung: Der Rat hat weder Haushalt noch "
-            "Konzept beschlossen. Bedeutung: Reicht die\nÜberschussrücklage nicht mehr, um ein "
+            "Haushaltssicherungskonzept,\nStand der Einbringung: "
+            + (f"Der Rat hat den Haushalt am {tag} beschlossen; seine Änderungen stehen hier nicht. "
+               if tag else "Der Rat hat weder Haushalt noch Konzept beschlossen. ")
+            + "Bedeutung: Reicht die\nÜberschussrücklage nicht mehr, um ein "
             "geplantes Minus zu decken, muss die Stadt nach § 110 NKomVG ein\n"
             "Haushaltssicherungskonzept aufstellen — einen Plan, wie der Haushalt wieder "
             "ausgeglichen wird. Der Rat\nbeschließt es mit dem Haushalt, danach geht beides an "

@@ -57,8 +57,8 @@ def test_juengstes_jahr_mit_fuenfjahresvergleich(tmp_path):
         d = store.population_context([], None)
         assert d["latest"]["year"] == 2025 and d["five_years_ago"]["year"] == 2020
         b = population.block(d)
-        assert "Einwohner*innen Ende 2025: 176.614" in b
-        assert "Fünf Jahre zuvor (2020): 169.077 — plus 7.537 (4,5 %)" in b
+        assert "Einwohner*innen am 31.12.2024: 176.614 (damit rechnet die Stadt im Haushaltsjahr 2025)" in b
+        assert "Fünf Jahre zuvor (31.12.2019): 169.077 — plus 7.537 (4,5 %)" in b
         assert "Beleg: Datensatz 1102, Einwohner-Spalte" in b
     finally:
         store.close()
@@ -68,8 +68,9 @@ def test_gefragtes_jahr_und_fehlendes_jahr(tmp_path):
     store = _store(tmp_path)
     try:
         b = population.block(store.population_context([], 2020))
-        assert "Für das gefragte Jahr 2020: 169.077" in b
+        # The row of the budget year 2020 holds the count of 31.12.2019.
+        assert "Für das gefragte Jahr, am 31.12.2020: 169.605" in b
         b = population.block(store.population_context([], 2005))
-        assert "Für 2005 gibt es keinen Wert in der Reihe (2019–2025)" in b
+        assert "Für 2005 gibt es keinen Wert in der Reihe (2018–2024)" in b
     finally:
         store.close()

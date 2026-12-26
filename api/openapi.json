@@ -11236,6 +11236,13 @@
       "BudgetDraft": {
         "description": "Der Haushaltsentwurf, solange es für sein Jahr keinen beschlossenen\nPlan gibt (``council/budget_draft.py``). Ohne offenen Entwurf ist ``year``\n``None`` und jede Liste leer — die Form bleibt dieselbe.",
         "properties": {
+          "adopted_on": {
+            "title": "Adopted On",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "areas": {
             "items": {
               "$ref": "#/components/schemas/BudgetDraftArea"
@@ -11547,6 +11554,7 @@
         "required": [
           "year",
           "previous_year",
+          "adopted_on",
           "source",
           "rows",
           "totals",
