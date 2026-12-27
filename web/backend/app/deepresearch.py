@@ -152,6 +152,8 @@ class DeepJob:
     material: dict | None = None
     facetten_fertig: int = 0
     facetten_gesamt: int = 0
+    #: Decisions found so far, over all sub-questions.
+    found: int = 0
     #: Wie viele Clients gerade per SSE am Job hängen — entscheidet, ob es zum
     #: Schluss eine Push-Meldung gibt (wer zusieht, braucht kein Banner).
     zuschauer: int = 0
@@ -323,6 +325,27 @@ def start_job(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
                      daemon=True, name=f"deep-{job.id}").start()
 
 
+#: How long the request for a partial report waits for the thread to reach the
+#: stop: one sub-question or one source, no more is begun after a stop.
+STOP_WAIT_SECONDS = 15
+
+
+def wait_for_stop(job: DeepJob, timeout: float = STOP_WAIT_SECONDS) -> bool:
+    """The clients offer the partial report as soon as the stop is accepted,
+    the thread notices the stop a little later."""
+    with job.cond:
+        return job.cond.wait_for(lambda: job.done, timeout=timeout)
+
+
+class _Stopped(Exception):
+    """Skips a source that has not been read yet."""
+
+
+def _unless_stopped(job: DeepJob) -> None:
+    if job.stop.is_set():
+        raise _Stopped
+
+
 def teilbericht_starten(job: DeepJob, ratslotse_db: str, council_db: str) -> bool:
     """Nach einem Stopp: aus dem gesicherten Material doch noch den
     (Teil-)Bericht schreiben. False, wenn kein Material da ist."""
@@ -330,6 +353,14 @@ def teilbericht_starten(job: DeepJob, ratslotse_db: str, council_db: str) -> boo
         return False
     with job.cond:
         job.done = False
+        # The app leaves the stream when it stops a research and comes back
+        # where it left: it would read the old „gestoppt“ first and leave again.
+        # Replaced in place, so that every counter of a client stays valid.
+        for i, event in enumerate(job.events):
+            if event.get("type") == "gestoppt":
+                job.events[i] = {"type": "phase", "phase": "schreiben",
+                                 "remaining": remaining_seconds(job, "schreiben"),
+                                 "elapsed": event.get("elapsed")}
     job.stop.clear()
     threading.Thread(target=_schreiben_und_abschliessen,
                      args=(job, ratslotse_db, council_db, True),
@@ -595,6 +626,7 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
                 elif s > beste[did]:
                     beste[did] = s
             job.facetten_fertig += 1
+            job.found = len(beste)
             job.per_facet = (time.monotonic() - (job.facets_started or job.start)) / job.facetten_fertig
             _emit(job, {"type": "facette", "name": f["name"], "treffer": len(hits),
                         "neu": neu, "fertig": job.facetten_fertig,
@@ -643,6 +675,7 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
 
         if emb is not None:
             try:
+                _unless_stopped(job)
                 # Volltext statt Begriffsliste, und breiter als der UI-Block:
                 # siehe PRESSE_TOP.
                 hits_p = emb.search_presse(store, job.suchfrage, job.suchfrage,
@@ -652,6 +685,7 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
                 pass
             channel_done("press", len(presse_rows))
             try:
+                _unless_stopped(job)
                 hits_w = emb.search_wortbeitraege(store, job.suchfrage, begriffe_alle, top_k=DEBATTEN_TOP,
                                                  kandidaten=WORTBEITRAG_KANDIDATEN,
                                                  pair_max=WORTBEITRAG_PAIR_MAX,
@@ -672,7 +706,7 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
             # passende Wortbeiträge samt jüngster Aussagen der Verwaltung,
             # neueste Pressemitteilungen (council/akte_suche.py).
             akte: dict | None = None
-            if features.an("akten-suche") and candidates:
+            if features.an("akten-suche") and candidates and not job.stop.is_set():
                 try:
                     from council import akte_suche
                     if direkte or not akte_suche.sammlungsfrage(job.suchfrage):
@@ -726,6 +760,7 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
             # (deckungsgleich mit /ask, damit beide Wege gleich rendern).
             qa.protokolle_verlinken(store, debatten_rows)
             try:
+                _unless_stopped(job)
                 # Task 33: Anlagen (Gutachten, Konzepte). Die schnelle Frage
                 # nutzt denselben Kanal inzwischen gezielt über ihren Plan.
                 if anlagen_stellen:

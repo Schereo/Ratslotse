@@ -4563,7 +4563,7 @@ def deep_research_stop(job_id: str, user: dict = Depends(require_active),
             "facets_total": job.facetten_gesamt,
             # The material of the finished facets is only put together when the
             # thread reaches the stop; its „gestoppt“ frame has the last word.
-            "partial_report_possible": job.facetten_fertig > 0
+            "partial_report_possible": job.found > 0
             or bool(job.material and job.material.get("candidates"))}
 
 
@@ -4577,6 +4577,8 @@ def deep_research_teilbericht(job_id: str, user: dict = Depends(require_active),
     if not row:
         raise HTTPException(status_code=404, detail="Nicht gefunden.")
     job = deepresearch.get_job(job_id)
+    if job is not None and job.stop.is_set() and deepresearch.wait_for_stop(job):
+        row = ratslotse.deep_job_get(job_id, user["id"]) or row
     if job is None or row["status"] != "gestoppt":
         raise HTTPException(status.HTTP_409_CONFLICT,
                             "Kein Teilbericht möglich — die Recherche ist nicht gestoppt.")
