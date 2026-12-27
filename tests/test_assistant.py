@@ -1922,7 +1922,8 @@ def test_die_pro_kopf_zahl_wird_gerechnet_und_nennt_beide_jahre():
     schulden = next(z for z in zeilen if "Schuldenstand" in z)
     assert "1.908 € je Einwohner*in" in schulden
     # Beide Jahre: das der Summe und das des Nenners.
-    assert "2025:" in schulden and "Ende 2025" in schulden
+    # The row of 2025 holds the count of 31.12.2024.
+    assert "2025:" in schulden and "Stand 31.12.2024" in schulden
     assert "," not in schulden.split("= ")[1].split(" €")[0]  # keine Nachkommastellen
 
 
@@ -1940,7 +1941,7 @@ def test_der_nenner_kommt_aus_dem_jahr_der_summe():
     einen Wert, den die Stadt nirgends so ausweist."""
     zeilen = lotti._einordnung(_GELD_ATTRAPPE, _GELD_ATTRAPPE["population"])
     konzern = next(z for z in zeilen if "Konzern" in z)
-    assert "176.242" in konzern and "Ende 2024" in konzern
+    assert "176.242" in konzern and "Stand 31.12.2023" in konzern
     assert "7.004 € je Einwohner*in" in konzern
 
 
@@ -2350,7 +2351,7 @@ def test_stellen_je_tausend_einwohner_mit_beiden_jahren():
     zeilen = lotti._einordnung({"stellenplan": _stellenplan()}, _EINWOHNER)
     assert len(zeilen) == 2
     assert "815,0 Stellen" in zeilen[0] and "4,6 Stellen je 1.000" in zeilen[0]
-    assert "Ende 2025" in zeilen[0] and "Stellenplan 2026" in zeilen[0]
+    assert "Stand 31.12.2024" in zeilen[0] and "Stellenplan 2026" in zeilen[0]
     assert "1.769,0 Stellen" in zeilen[1] and "10,0 Stellen je 1.000" in zeilen[1]
 
 
