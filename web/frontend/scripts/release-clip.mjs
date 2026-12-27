@@ -42,6 +42,11 @@
 //   lupe(target, {dauer})  die Stelle vergrößert danebenstellen (Aha-Moment,
 //                   im Remotion-Schnitt), so lange stehen lassen; `target`
 //                   darf eine Liste sein (gemeinsamer Umriss)
+//   opener(target)  the next good second also opens the finished clip, before
+//                   the title, with the camera on `target`: the strongest picture
+//                   first, not the start page everybody knows
+//   cover()         this moment becomes the tile's picture (`<name>-titel.webp`)
+//   slide(target, {to, dauer})  a row that scrolls sideways glides to `to` (0–1)
 //   ohne(fn)        was `fn` abwartet (Laden einer Seite), fällt aus dem Clip
 // Im Drehbuch selbst (neben `run`): `vorwaermen: [pfade]` ruft diese Seiten vor
 // der Aufnahme einmal auf (der Dev-Server übersetzt sonst mitten im Clip).
@@ -175,7 +180,7 @@ await cdp.send('Page.startScreencast', {
   maxWidth: viewport.width * PIXELDICHTE, maxHeight: viewport.height * PIXELDICHTE,
 });
 
-const marks = { begin: null, beats: [], navigations: [], steps: [], cuts: [], pointer: [], presses: [], keys: [] };
+const marks = { begin: null, opener: null, cover: null, beats: [], navigations: [], steps: [], cuts: [], pointer: [], presses: [], keys: [] };
 // Jede Navigation mit Zeitstempel — im JSON sichtbar, damit sich ein Clip,
 // in dem „die Seite zu früh wechselt“, ohne Raten erklären lässt.
 page.on('framenavigated', (frame) => {
@@ -372,6 +377,32 @@ const stage = {
       lupe: dauer, box: { x: b.x, y: b.y, w: b.width, h: b.height } });
     await page.waitForTimeout(dauer * 1000);
   },
+  /** The picture that opens the clip (web/clips/src/WebClip.tsx, `Opener`).
+   *  Marked where it happens: a time written down by hand would be wrong
+   *  after the next recording. */
+  async opener(target) {
+    const b = await locate(target).boundingBox();
+    if (!b) throw new Error('Opener: target not visible');
+    marks.opener = { t: clock(), box: { x: b.x, y: b.y, w: b.width, h: b.height } };
+  },
+  cover() { marks.cover = clock(); },
+  /** Let a sideways row glide, evenly enough to read every tile. The row
+   *  snaps to its tiles, which would turn the glide into steps. */
+  async slide(target, { to = 1, dauer = 3 } = {}) {
+    await stage.hover(target);
+    await locate(target).evaluate((el, { to, dauer }) => new Promise((fertig) => {
+      const von = el.scrollLeft, weg = to * (el.scrollWidth - el.clientWidth) - von, start = performance.now();
+      el.style.scrollSnapType = 'none';
+      const bild = (jetzt) => {
+        const p = Math.min(1, (jetzt - start) / (dauer * 1000));
+        el.scrollLeft = von + weg * (0.5 - 0.5 * Math.cos(Math.PI * p));
+        if (p < 1) return requestAnimationFrame(bild);
+        el.style.scrollSnapType = '';
+        fertig();
+      };
+      requestAnimationFrame(bild);
+    }), { to, dauer });
+  },
   /** Warten, ohne dass es im Clip steht: Was `fn` abwartet (eine Seite
    *  lädt, Daten kommen), schneidet der Schnitt heraus. Gemessen 07.10.2026:
    *  bis zu drei Sekunden leere Ladeseite je Seitenwechsel. `zeige` lässt den
@@ -466,6 +497,8 @@ const result = {
     ...(b.lupe ? { lupe: b.lupe } : {}) })),
   steps: marks.steps,
   cuts: marks.cuts,
+  opener: marks.opener,
+  cover: marks.cover,
   pointer: marks.pointer,
   presses: marks.presses.map((p) => ({ a: p.a, b: p.b ?? end })),
   keys: marks.keys,

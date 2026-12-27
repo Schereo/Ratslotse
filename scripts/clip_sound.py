@@ -249,11 +249,21 @@ def music(timeline: dict, rng: np.random.Generator) -> np.ndarray:
     track = Track(timeline["duration"])
     human = lambda: float(rng.normal(0, 0.004))  # noqa: E731
 
+    # Opener: a run up the dominant, which the title answers.
+    opener = timeline.get("opener", 0.0)
+    if opener:
+        root, chord = PHRASE_B[3]
+        for note in chord:
+            track.add(pad(hertz(note - 12), opener, rng), 0.0, 0.026, room=0.5)
+        for i, note in enumerate(chord):
+            track.add(marimba(hertz(note + 12), 0.9), 0.06 + i * (opener - 0.1) / len(chord), 0.10 + 0.012 * i,
+                      pan=0.2 - 0.1 * i, room=0.5)
+        track.add(bass(hertz(root), opener * 0.8), 0.06, 0.08)
     # Intro: the motif over a chord that opens.
     for hz in PHRASE_A[0][1]:
-        track.add(pad(hertz(hz - 12), bars.intro, rng), 0.05, 0.030, room=0.5)
+        track.add(pad(hertz(hz - 12), bars.intro - opener, rng), opener + 0.05, 0.030, room=0.5)
     for i, note in enumerate(MOTIF):
-        track.add(marimba(hertz(note), 1.4), 0.32 + i * beat / 2, 0.16, pan=-0.15 + 0.15 * i, room=0.6)
+        track.add(marimba(hertz(note), 1.4), opener + 0.32 + i * beat / 2, 0.16, pan=-0.15 + 0.15 * i, room=0.6)
 
     pattern = [0, 2, 1, 3, 2, 1, 3, 2]      # which chord note on which eighth
     for bar in range(bars.count):
@@ -306,7 +316,10 @@ def effects(timeline: dict, rng: np.random.Generator) -> np.ndarray:
     bars = Bars.fit(timeline["intro"], timeline["outro"] + 0.25)
     track = Track(timeline["duration"])
     # Lotti says hello, and goodbye at the end.
-    track.add(chirp([(0.0, 700, 930), (0.15, 880, 1180), (0.32, 1050, 860)]), 0.10, 0.075, pan=-0.35, room=0.3)
+    opener = timeline.get("opener", 0.0)
+    if opener:                              # the first picture leaves for the title
+        track.add(whoosh(rng, 0.55, rising=False), opener - 0.25, 0.110, room=0.2)
+    track.add(chirp([(0.0, 700, 930), (0.15, 880, 1180), (0.32, 1050, 860)]), opener + 0.10, 0.075, pan=-0.35, room=0.3)
     track.add(chirp([(0.0, 820, 1060), (0.16, 980, 1240)]), timeline["outro"] + 1.55, 0.065, pan=-0.3, room=0.3)
     # The window comes in, and goes.
     track.add(whoosh(rng, 0.7), timeline["intro"] - 0.6, 0.120, room=0.2)

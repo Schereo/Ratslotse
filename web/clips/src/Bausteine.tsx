@@ -4,7 +4,7 @@ import {
   AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig,
 } from "remotion";
 import { BRICOLAGE, C, INTER, MONO, farbe } from "./theme";
-import type { Meta } from "./typen";
+import type { Meta, Zeitachse } from "./typen";
 
 export const ease = Easing.bezier(0.33, 0, 0.2, 1);
 
@@ -16,6 +16,33 @@ export function huelle(t: number, beat: number, vor: number, halt: number, nach:
     interpolate(t, [beat + halt, beat + halt + nach], [1, 0], opt),
   );
 }
+
+/** Seconds the opener stands before the title (``OPENER`` in release_clips.py). */
+export const OPENER = 1.2;
+export const openerSeconds = (z: Zeitachse) => (z.opener ? OPENER : 0);
+
+/** The opener leaves (0 → 1) while the title comes in (0 → 1). */
+export function openerExit(t: number) {
+  const opt = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+  return {
+    weg: interpolate(t, [OPENER - 0.3, OPENER + 0.2], [0, 1], { ...opt, easing: Easing.in(Easing.cubic) }),
+    titel: interpolate(t, [OPENER - 0.05, OPENER + 0.25], [0, 1], opt),
+  };
+}
+/** Where the camera zooms from, so that the target stays whole in the picture. */
+export function openerFocus(z: Zeitachse, zoom: number) {
+  const axis = (from: number, size: number, full: number) => {
+    const rim = 0.015 * full;
+    const low = ((from + size) * zoom - full + rim) / (zoom - 1);
+    const high = (from * zoom - rim) / (zoom - 1);
+    const middle = from + size / 2;
+    return Math.max(0, Math.min(full, low <= high ? Math.min(high, Math.max(low, middle)) : (low + high) / 2));
+  };
+  const b = z.opener?.box ?? { x: 0, y: 0, w: z.width, h: z.height };
+  return `${axis(b.x, b.w, z.width)}px ${axis(b.y, b.h, z.height)}px`;
+}
+/** Frames the opener is on screen, and the frame the title starts at. */
+export const openerFrames = (fps: number) => ({ dauer: Math.ceil((OPENER + 0.2) * fps), titelAb: Math.round((OPENER - 0.05) * fps) });
 
 export function Hintergrund() {
   return (

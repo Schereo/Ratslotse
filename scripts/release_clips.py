@@ -427,6 +427,9 @@ def remotion_timeline(aufnahme: Recording) -> dict:
         "navigations": [{"t": rel(n["t"]), "url": n["url"]}
                         for n in m.get("navigations", []) if n["t"] > start],
         "startUrl": davor[-1] if davor else "",
+        # The good second that also opens the clip (`opener()`), if marked.
+        **({"opener": {**m["opener"], "t": rel(m["opener"]["t"])}} if m.get("opener") else {}),
+        **({"cover": rel(m["cover"])} if m.get("cover") else {}),
         # Der Zeiger kommt nicht mehr mit der Aufnahme, Remotion zeichnet ihn
         # aus seiner Bahn (web/clips/src/Zeiger.tsx).
         "pointer": [{"t": rel(p["t"]), "x": round(p["x"], 1), "y": round(p["y"], 1)}
@@ -441,6 +444,16 @@ def remotion_timeline(aufnahme: Recording) -> dict:
 #: gegen die fertige Länge: Wer sie dort ändert, merkt es hier.
 INTRO = {"WebClip": 2.2, "HochClip": 2.4}
 OUTRO = 2.6
+#: A clip with a marked ``opener`` starts with that picture, so much before the
+#: title (``OPENER`` in web/clips/src/Bausteine.tsx).
+OPENER = 1.2
+
+
+def poster_frame(zeitachse: dict) -> int:
+    """The still before playing: the first picture of the clip if it has an
+    opener (the player starts by itself, and a title card before it would only
+    flash), otherwise the title card."""
+    return 0 if zeitachse.get("opener") else 45
 
 
 def timeline_path(version: str, name: str) -> Path:
@@ -450,13 +463,14 @@ def timeline_path(version: str, name: str) -> Path:
 def save_timeline(version: str, name: str, komposition: str, zeitachse: dict, mp4: Path) -> None:
     """Was wann im fertigen Clip passiert, für den Ton (``release_clips.py ton``):
     Musik und Geräusche lassen sich so ändern, ohne neu aufzunehmen."""
-    intro, laenge = INTRO[komposition], duration(mp4)
+    opener = OPENER if zeitachse.get("opener") else 0.0
+    intro, laenge = round(INTRO[komposition] + opener, 3), duration(mp4)
     if abs(laenge - (intro + zeitachse["duration"] + OUTRO)) > 0.1:
         raise SystemExit(f"{mp4.name}: {laenge:.2f} s, erwartet {intro + zeitachse['duration'] + OUTRO:.2f} s — "
                          "stimmen INTRO/OUTRO hier noch mit web/clips/src überein?")
     ab = lambda t: round(t + intro, 3)  # noqa: E731
     daten = {
-        "duration": round(laenge, 3), "intro": intro, "outro": ab(zeitachse["duration"]),
+        "duration": round(laenge, 3), "opener": opener, "intro": intro, "outro": ab(zeitachse["duration"]),
         "steps": [ab(x["t"]) for x in zeitachse["steps"]],
         "taps": [ab(b["t"]) for b in zeitachse["beats"] if b.get("tap")],
         "lupen": [ab(b["t"]) for b in zeitachse["beats"] if b.get("lupe")],
@@ -586,15 +600,16 @@ def schnitt_remotion(version: str, name: str, aufnahme: Recording, ziel: Path, t
     remotion("WebClip", {**meta, "video": "roh.mp4", "letztesBild": "letztes-bild.png", "timeline": zeitachse},
              mp4, oeffentlich)
     save_timeline(version, name, "WebClip", zeitachse, mp4)
-    # Standbild: das Intro (Titel + „So kommst du hin“) — es steht vor dem
-    # Abspielen und bei reduzierter Bewegung statt des Clips.
+    # Standbild: steht vor dem Abspielen und bei reduzierter Bewegung statt
+    # des Clips (``poster_frame``).
     png = tmp / "standbild.png"
     remotion("WebClip", {**meta, "video": "roh.mp4", "letztesBild": "letztes-bild.png", "timeline": zeitachse},
-             png, oeffentlich, still=True, frame=45)
+             png, oeffentlich, still=True, frame=poster_frame(zeitachse))
     Image.open(png).convert("RGB").save(ziel / f"{name}.webp", "WEBP", quality=82, method=6)
     # Titelbild: ein Bild aus der Aufnahme (Vorgabe: das letzte — dort steht,
     # worauf es hinauslief), gerahmt, in der Farbe des Highlights.
-    bei = (aufnahme.manifest or {}).get("meta", {}).get("titelbild")
+    # `cover()` marks it in the storyboard, `titelbild` names it in seconds.
+    bei = zeitachse.get("cover") or (aufnahme.manifest or {}).get("meta", {}).get("titelbild")
     quelle = "letztes-bild.png"
     if bei is not None:
         quelle = "titel-quelle.png"
@@ -629,7 +644,7 @@ def schnitt_remotion_hoch(version: str, name: str, aufnahme: Recording, ziel: Pa
     remotion("HochClip", props, mp4, oeffentlich)
     save_timeline(version, name, "HochClip", props["timeline"], mp4)
     png = tmp / "standbild.png"
-    remotion("HochClip", props, png, oeffentlich, still=True, frame=45)
+    remotion("HochClip", props, png, oeffentlich, still=True, frame=poster_frame(props["timeline"]))
     Image.open(png).convert("RGB").save(ziel / f"{name}.webp", "WEBP", quality=82, method=6)
     return duration(mp4)
 
@@ -723,7 +738,7 @@ def _point(text: str) -> tuple[float, float]:
 
 
 def schnitt_remotion_ios(version: str, name: str, roh: Path, beats: list[Beat], starts: list[float],
-                         schritte: list[str], meta_roh: dict, tmp: Path) -> float:
+                         schritte: list[str], meta_roh: dict, tmp: Path, opener: float | None = None) -> float:
     """Die zusammengesetzte iPhone-Aufnahme → ``<name>-ios.mp4`` + ``-ios.webp``.
     Schritt i beginnt mit Segment i."""
     oeffentlich = tmp / "public-ios"
@@ -741,6 +756,7 @@ def schnitt_remotion_ios(version: str, name: str, roh: Path, beats: list[Beat], 
         "steps": [{"t": round(starts[i], 3), "text": text} for i, text in enumerate(schritte)
                   if i < len(starts) and text],
         "navigations": [], "startUrl": "",
+        **({"opener": {"t": opener, "box": None}} if opener is not None else {}),
     }
     ziel = MEDIA / version
     ziel.mkdir(parents=True, exist_ok=True)
@@ -752,7 +768,7 @@ def schnitt_remotion_ios(version: str, name: str, roh: Path, beats: list[Beat], 
     remotion("HochClip", props, mp4, oeffentlich)
     save_timeline(version, f"{name}-ios", "HochClip", zeitachse, mp4)
     png = tmp / "standbild-ios.png"
-    remotion("HochClip", props, png, oeffentlich, still=True, frame=45)
+    remotion("HochClip", props, png, oeffentlich, still=True, frame=poster_frame(zeitachse))
     Image.open(png).convert("RGB").save(ziel / f"{name}-ios.webp", "WEBP", quality=82, method=6)
     return duration(mp4)
 
@@ -820,7 +836,8 @@ def cmd_ios(args: argparse.Namespace) -> int:
             # Remotion: Telefon-Rahmen, Intro mit dem Weg in der App,
             # Untertitel je Segment (`--schritt`), Outro.
             concat_with_tail(stuecke, roh, 0.6)
-            sekunden = schnitt_remotion_ios(version, args.name, roh, beats, starts, args.schritt or [], meta, Path(tmp))
+            sekunden = schnitt_remotion_ios(version, args.name, roh, beats, starts, args.schritt or [], meta, Path(tmp),
+                                             opener=args.opener)
             print(f"✓ {args.name}-ios.mp4 ({sekunden:.1f} s, Remotion) + {args.name}-ios.webp")
             return 0
         concat_with_tail(stuecke, roh, tail)
@@ -994,6 +1011,8 @@ def main() -> int:
                         "oder ohne (Blättern); mehrfach")
     i.add_argument("--focus", type=_point, metavar="X:Y",
                    help="Schluss-Blick: Zoom ohne Tipp auf diese Stelle im letzten Bild")
+    i.add_argument("--opener", type=float, metavar="SEKUNDE",
+                   help="dieser Moment der Aufnahme (ohne Intro) steht auch ganz am Anfang, vor dem Titel")
     i.add_argument("--tail", type=float, default=TAIL, help="eingefrorener Schluss in Sekunden")
     i.add_argument("--schritt", action="append", metavar="TEXT",
                    help="Untertitel je Segment, in derselben Reihenfolge (nur Remotion-Schnitt); "

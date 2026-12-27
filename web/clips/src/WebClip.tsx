@@ -7,10 +7,12 @@
 // ein Spotlight hervor, das den Rest nur abdunkelt.
 import React from "react";
 import {
-  AbsoluteFill, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig,
+  AbsoluteFill, Freeze, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig,
 } from "remotion";
 import { C, INTER } from "./theme";
-import { Hintergrund, Intro, Outro, Untertitel, ease, huelle } from "./Bausteine";
+import {
+  Hintergrund, Intro, Outro, Untertitel, ease, huelle, openerExit, openerFocus, openerFrames, openerSeconds,
+} from "./Bausteine";
 import { Klicks } from "./Klick";
 import { Zeiger } from "./Zeiger";
 import type { Beat, ClipProps } from "./typen";
@@ -151,25 +153,76 @@ function Adresse({ props, t }: { props: ClipProps; t: number }) {
   );
 }
 
+/** The browser window, sized to the height of the picture; the recording stands almost 1:1 in it. */
+function Fenster({ props, t, stil, children }: {
+  props: ClipProps; t: number; stil?: React.CSSProperties; children: React.ReactNode;
+}) {
+  const { width: W, height: H } = props.timeline;
+  const { breite, hoehe, innen, s } = fenster(W, H);
+  return (
+    <div style={{
+      position: "absolute", left: (1600 - breite) / 2, top: (900 - hoehe) / 2, width: breite, height: hoehe,
+      borderRadius: 18, overflow: "hidden", background: C.card,
+      boxShadow: "0 40px 90px -40px rgba(2,32,64,.55), 0 0 0 1px rgba(2,32,64,.08)", ...stil,
+    }}>
+      <Adresse props={props} t={t} />
+      <div style={{ position: "relative", width: breite, height: innen }}>
+        <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, transform: `scale(${s})`, transformOrigin: "0 0" }}>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function fenster(W: number, H: number) {
+  const innen = 900 - 2 * 26 - CHROME;
+  const s = innen / H;
+  return { innen, s, breite: W * s, hoehe: innen + CHROME };
+}
+
+/** The strongest picture of the clip for a good second, before the title: the
+ *  first seconds decide whether somebody keeps watching, and until 27.12.2026
+ *  they showed a line of text and then the start page. The window leaves to
+ *  the right, as it does at the end. */
+function Opener({ props }: { props: ClipProps }) {
+  const { fps } = useVideoConfig();
+  const t = useCurrentFrame() / fps;
+  const { width: W, height: H, opener } = props.timeline;
+  if (!opener) return null;
+  const { weg } = openerExit(t);
+  return (
+    <Fenster props={props} t={opener.t} stil={{ transform: `translateX(${weg * 1500}px) scale(${1 - 0.12 * weg})` }}>
+      <div style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
+        <div style={{
+          position: "absolute", width: W, height: H, transformOrigin: openerFocus(props.timeline, 1.2),
+          transform: `scale(${1.12 + 0.07 * t})`,
+        }}>
+          <OffthreadVideo src={staticFile(props.video)} trimBefore={Math.round(opener.t * fps)} style={{ width: W, height: H }} muted />
+        </div>
+      </div>
+    </Fenster>
+  );
+}
+
 export const WebClip: React.FC<ClipProps> = (props) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
   const { width: W, height: H, duration } = props.timeline;
 
-  // Das Fenster füllt die Höhe; die Aufnahme steht fast 1:1.
-  const innenH = 900 - 2 * 26 - CHROME;
-  const s = innenH / H;
-  const fensterW = W * s;
-  const fensterH = innenH + CHROME;
+  const { s, breite: fensterW, hoehe: fensterH } = fenster(W, H);
+  const intro = INTRO + openerSeconds(props.timeline);
+  const { dauer: openerDauer, titelAb } = openerFrames(fps);
+  const mitOpener = Boolean(props.timeline.opener);
 
-  const tv = t - INTRO;   // Zeit in der Aufnahme
-  const ende = INTRO + duration;
+  const tv = t - intro;   // Zeit in der Aufnahme
+  const ende = intro + duration;
   // Die Aufnahme läuft in ganzen Bildern, und das Schlussbild übernimmt im
   // ersten Bild danach. Bis 11/2026 kam es erst ab `t >= ende`: Bei krummer
   // Länge lag ein Bild dazwischen, in dem keins von beiden stand — ein
   // leeres Fenster, Tims „Flackern“ (08.11.2026).
-  const aufnahmeVon = Math.round(INTRO * fps);
+  const aufnahmeVon = Math.round(intro * fps);
   const aufnahmeBilder = Math.round(duration * fps);
   const schlussbild = frame >= aufnahmeVon + aufnahmeBilder;
   // The subtitle never covers what is clicked: It moves to the top for a step
@@ -186,34 +239,33 @@ export const WebClip: React.FC<ClipProps> = (props) => {
     return verdeckt ? fy + 14 : null;
   };
   const opt = { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease } as const;
-  const rein = interpolate(t, [INTRO - 0.55, INTRO + 0.1], [0, 1], opt);
+  const rein = interpolate(t, [intro - 0.55, intro + 0.1], [0, 1], opt);
   const raus = interpolate(t, [ende, ende + 0.6], [0, 1], opt);
-  const introWeg = interpolate(t, [INTRO - 0.5, INTRO], [1, 0], opt);
+  const introWeg = interpolate(t, [intro - 0.5, intro], [1, 0], opt) * (mitOpener ? openerExit(t).titel : 1);
 
   return (
     <AbsoluteFill style={{ fontFamily: INTER }}>
       <Hintergrund />
-      {t < INTRO + 0.1 && <Intro meta={props} deckkraft={introWeg} />}
+      {t < intro + 0.1 && (
+        <Sequence from={mitOpener ? titelAb : 0} layout="none"><Intro meta={props} deckkraft={introWeg} /></Sequence>
+      )}
+      {mitOpener && <Sequence durationInFrames={openerDauer} layout="none"><Opener props={props} /></Sequence>}
 
-      {t >= INTRO - 0.6 && (
-        <div style={{
-          position: "absolute", left: fx, top: (900 - fensterH) / 2,
-          width: fensterW, height: fensterH, borderRadius: 18, overflow: "hidden", background: C.card,
-          boxShadow: "0 40px 90px -40px rgba(2,32,64,.55), 0 0 0 1px rgba(2,32,64,.08)",
+      {t >= intro - 0.6 && (
+        <Fenster props={props} t={Math.max(0, Math.min(tv, duration))} stil={{
           transform: `translateX(${raus * 380}px) scale(${0.94 + 0.06 * rein - 0.42 * raus})`, opacity: rein,
         }}>
-          <Adresse props={props} t={Math.max(0, Math.min(tv, duration))} />
-          <div style={{ position: "relative", width: fensterW, height: innenH }}>
-            <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, transform: `scale(${s})`, transformOrigin: "0 0" }}>
-              <Sequence from={aufnahmeVon} durationInFrames={aufnahmeBilder} layout="none">
-                <Aufnahme props={props} t={tv} />
-              </Sequence>
-              {schlussbild && (
-                <Img src={staticFile(props.letztesBild)} style={{ position: "absolute", inset: 0, width: W, height: H }} />
-              )}
-            </div>
-          </div>
-        </div>
+          {/* Until it runs, its first frame: the window came in empty and white. */}
+          {frame < aufnahmeVon && (
+            <Freeze frame={0}><OffthreadVideo src={staticFile(props.video)} style={{ width: W, height: H }} muted /></Freeze>
+          )}
+          <Sequence from={aufnahmeVon} durationInFrames={aufnahmeBilder} layout="none">
+            <Aufnahme props={props} t={tv} />
+          </Sequence>
+          {schlussbild && (
+            <Img src={staticFile(props.letztesBild)} style={{ position: "absolute", inset: 0, width: W, height: H }} />
+          )}
+        </Fenster>
       )}
 
       {/* Lupen über allem außer dem Untertitel — in derselben Zeit wie die Aufnahme */}
