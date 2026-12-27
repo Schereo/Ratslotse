@@ -7,11 +7,12 @@ Klick ist markiert, das Bild zoomt auf die Stelle. Dieses Skript macht aus
 einem Drehbuch den fertigen Clip samt Standbild — und legt beides dort ab, wo
 die Registry es erwartet (``web/frontend/public/neuigkeiten/<version>/``).
 
-Drei Aufrufe, in dieser Reihenfolge beim Release::
+Die Aufrufe, in dieser Reihenfolge beim Release::
 
     scripts/release_clips.py skeleton 2.3.0                 # Drehbuch-Gerüst aus der Registry
     scripts/release_clips.py web 2.3.0 [--only teilen]      # Browser-Clips aufnehmen + schneiden
     scripts/release_clips.py ios 2.3.0 teilen --segment a.mov:X:Y …   # iPhone-Aufnahmen zusammensetzen
+    scripts/release_clips.py ton 4.0.0 [--only sitzung]     # nur Musik und Geräusche neu
     scripts/release_clips.py check 2.3.0                    # jedes Video hat ein Drehbuch, jedes Drehbuch ein Video
 
 **Browser:** ``web/frontend/scripts/release-clip.mjs`` spielt das Drehbuch aus
@@ -41,6 +42,11 @@ Schritt (``say()``), Wartezeiten herausgeschnitten (``ohne()``), Outro „So
 findest du es“. Dazu ein Titelbild je Clip (``<name>-titel.webp``) für die
 Kachel der Karte. App-Clips: ``ios … --schritt TEXT`` je Segment, Telefon-Rahmen.
 
+**Seit 4.0.0: Ton** (``clip_sound.py``). Musik und Geräusche werden gerechnet,
+nicht eingekauft, und liegen genau auf Klicks, Seitenwechseln und Lupen. Wann
+die passieren, steht nach dem Schnitt in ``release-clips/<version>/<name>.json``;
+``ton`` legt daraus eine neue Tonspur unter das vorhandene Bild.
+
 Warum Drehbücher als Code und nicht eine Aufnahme-App: Das Drehbuch löst den
 Klick selbst aus und **kennt** Zeit und Ort. Eine App müsste beides aus der
 Mausbewegung raten — und beim nächsten Release ginge alles von vorn los.
@@ -63,6 +69,7 @@ from PIL import Image, ImageChops, ImageStat
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from kern import releases  # noqa: E402
+from scripts import clip_sound  # noqa: E402
 from scripts.highlight_clip import Beat, Timing, polish  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -425,7 +432,58 @@ def remotion_timeline(aufnahme: Recording) -> dict:
         "pointer": [{"t": rel(p["t"]), "x": round(p["x"], 1), "y": round(p["y"], 1)}
                     for p in m.get("pointer", [])],
         "presses": [{"a": rel(p["a"]), "b": rel(p["b"])} for p in m.get("presses", [])],
+        "keys": [rel(t) for t in m.get("keys", [])],
     }
+
+
+#: Intro und Outro der Kompositionen in Sekunden (``INTRO``/``OUTRO`` in
+#: web/clips/src/WebClip.tsx und HochClip.tsx). ``save_timeline`` hält sie
+#: gegen die fertige Länge: Wer sie dort ändert, merkt es hier.
+INTRO = {"WebClip": 2.2, "HochClip": 2.4}
+OUTRO = 2.6
+
+
+def timeline_path(version: str, name: str) -> Path:
+    return STORYBOARDS / version / f"{name}.json"
+
+
+def save_timeline(version: str, name: str, komposition: str, zeitachse: dict, mp4: Path) -> None:
+    """Was wann im fertigen Clip passiert, für den Ton (``release_clips.py ton``):
+    Musik und Geräusche lassen sich so ändern, ohne neu aufzunehmen."""
+    intro, laenge = INTRO[komposition], duration(mp4)
+    if abs(laenge - (intro + zeitachse["duration"] + OUTRO)) > 0.1:
+        raise SystemExit(f"{mp4.name}: {laenge:.2f} s, erwartet {intro + zeitachse['duration'] + OUTRO:.2f} s — "
+                         "stimmen INTRO/OUTRO hier noch mit web/clips/src überein?")
+    ab = lambda t: round(t + intro, 3)  # noqa: E731
+    daten = {
+        "duration": round(laenge, 3), "intro": intro, "outro": ab(zeitachse["duration"]),
+        "steps": [ab(x["t"]) for x in zeitachse["steps"]],
+        "taps": [ab(b["t"]) for b in zeitachse["beats"] if b.get("tap")],
+        "lupen": [ab(b["t"]) for b in zeitachse["beats"] if b.get("lupe")],
+        "pages": [ab(n["t"]) for n in zeitachse.get("navigations", [])],
+        "keys": [ab(t) for t in zeitachse.get("keys", [])],
+    }
+    ziel = timeline_path(version, name)
+    ziel.parent.mkdir(parents=True, exist_ok=True)
+    ziel.write_text(json.dumps(daten, indent=1) + "\n", encoding="utf-8")
+    add_sound(mp4, daten)
+
+
+def has_sound(video: Path) -> bool:
+    aus = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=codec_name",
+                          "-of", "csv=p=0", str(video)], capture_output=True, text=True, check=True).stdout
+    return bool(aus.strip())
+
+
+def add_sound(mp4: Path, zeitachse: dict) -> None:
+    """Musik und Geräusche unter das fertige Video legen (``clip_sound.py``).
+    Das Bild wird kopiert, nicht neu gerechnet; eine alte Tonspur fällt weg."""
+    with tempfile.TemporaryDirectory() as tmp:
+        ton, neu = Path(tmp) / "ton.wav", Path(tmp) / mp4.name
+        clip_sound.write_wav(ton, clip_sound.soundtrack(zeitachse))
+        ffmpeg("-i", str(mp4), "-i", str(ton), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+               "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(neu))
+        shutil.move(neu, mp4)
 
 
 def remotion_meta(version: str, meta: dict) -> dict:
@@ -527,6 +585,7 @@ def schnitt_remotion(version: str, name: str, aufnahme: Recording, ziel: Path, t
     mp4 = ziel / f"{name}.mp4"
     remotion("WebClip", {**meta, "video": "roh.mp4", "letztesBild": "letztes-bild.png", "timeline": zeitachse},
              mp4, oeffentlich)
+    save_timeline(version, name, "WebClip", zeitachse, mp4)
     # Standbild: das Intro (Titel + „So kommst du hin“) — es steht vor dem
     # Abspielen und bei reduzierter Bewegung statt des Clips.
     png = tmp / "standbild.png"
@@ -568,6 +627,7 @@ def schnitt_remotion_hoch(version: str, name: str, aufnahme: Recording, ziel: Pa
     ziel.mkdir(parents=True, exist_ok=True)
     mp4 = ziel / f"{name}.mp4"
     remotion("HochClip", props, mp4, oeffentlich)
+    save_timeline(version, name, "HochClip", props["timeline"], mp4)
     png = tmp / "standbild.png"
     remotion("HochClip", props, png, oeffentlich, still=True, frame=45)
     Image.open(png).convert("RGB").save(ziel / f"{name}.webp", "WEBP", quality=82, method=6)
@@ -690,6 +750,7 @@ def schnitt_remotion_ios(version: str, name: str, roh: Path, beats: list[Beat], 
     # den Inhalt noch einmal halbiert (ein Telefon-Rahmen, bis 08.10.2026).
     props = {**meta, "ort": "app", "video": "roh.mp4", "letztesBild": "letztes-bild.png", "timeline": zeitachse}
     remotion("HochClip", props, mp4, oeffentlich)
+    save_timeline(version, f"{name}-ios", "HochClip", zeitachse, mp4)
     png = tmp / "standbild-ios.png"
     remotion("HochClip", props, png, oeffentlich, still=True, frame=45)
     Image.open(png).convert("RGB").save(ziel / f"{name}-ios.webp", "WEBP", quality=82, method=6)
@@ -838,6 +899,22 @@ def missing_and_stale(release: releases.Release) -> tuple[list[str], list[str]]:
     return sorted(videos - buecher), sorted(buecher - videos)
 
 
+def cmd_ton(args: argparse.Namespace) -> int:
+    """Den Ton aller Clips eines Release neu legen — ohne neue Aufnahme."""
+    zeiten = sorted((STORYBOARDS / args.version).glob("*.json"))
+    if args.only:
+        zeiten = [z for z in zeiten if z.stem in args.only]
+    if not zeiten:
+        print(f"Keine Zeitachse unter {STORYBOARDS / args.version} — die schreibt `web` bzw. `ios` beim Aufnehmen.",
+              file=sys.stderr)
+        return 2
+    for zeit in zeiten:
+        mp4 = MEDIA / args.version / f"{zeit.stem}.mp4"
+        add_sound(mp4, json.loads(zeit.read_text(encoding="utf-8")))
+        print(f"  ♪ {mp4.name}")
+    return 0
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     release = releases.get(args.version)
     if release is None:
@@ -860,7 +937,27 @@ def cmd_check(args: argparse.Namespace) -> int:
               f"die sich gleichen) — neu schneiden: {abhilfe}")
     if not flackert:
         print(f"✓ {release.version}: kein Video blitzt auf")
-    return 1 if (fehlend or verwaist or flackert) else 0
+    falscher_ton = sound_mismatches(release)
+    for zeile in falscher_ton:
+        print(f"✗ {zeile}")
+    if not falscher_ton:
+        print(f"✓ {release.version}: Ton wie in der Registry")
+    return 1 if (fehlend or verwaist or flackert or falscher_ton) else 0
+
+
+def sound_mismatches(release: releases.Release) -> list[str]:
+    """Clips, deren Tonspur nicht zu ``Media.sound`` passt. Ein Ton-Knopf über
+    einem stummen Video tut nichts, und Ton ohne Knopf lässt sich nicht abstellen."""
+    befund: list[str] = []
+    for h in release.highlights:
+        for m in (h.media, h.media_narrow, h.media_ios):
+            if m is None or m.kind != "video":
+                continue
+            datei = FRONTEND / "public" / m.src.lstrip("/")
+            if datei.exists() and has_sound(datei) != m.sound:
+                befund.append(f"{m.src}: Datei {'mit' if not m.sound else 'ohne'} Ton, in kern/releases.py "
+                              f"steht sound={m.sound}")
+    return befund
 
 
 def flickering_videos(release: releases.Release) -> dict[str, list[int]]:
@@ -902,6 +999,11 @@ def main() -> int:
                    help="Untertitel je Segment, in derselben Reihenfolge (nur Remotion-Schnitt); "
                         "leer = der vorige läuft weiter")
     i.set_defaults(func=cmd_ios)
+
+    t = sub.add_parser("ton", help="Musik und Geräusche neu rechnen, ohne neu aufzunehmen")
+    t.add_argument("version")
+    t.add_argument("--only", nargs="+", metavar="NAME", help="nur diese Videos (Dateistamm)")
+    t.set_defaults(func=cmd_ton)
 
     s = sub.add_parser("skeleton", help="Drehbuch-Gerüst aus kern/releases.py anlegen")
     s.add_argument("version")

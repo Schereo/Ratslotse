@@ -974,7 +974,7 @@ iOS-Schrift.
   auf heller Seite (die lehnt Tim ab), sondern ein Videoplayer, der die Seite
   ersetzt; halb durchsichtig schimmerte die Startseite als graue Schrift neben
   dem Clip durch. Oben je Clip ein 4-px-Balken, der **mit der Videozeit**
-  läuft (nur `transform`), darunter „2 von 3 · Mein Viertel" und ×. Der Clip
+  läuft (nur `transform`), darunter „2 von 3 · Mein Viertel", Ton-Knopf und ×. Der Clip
   so groß, wie Kopf und Fuß es lassen (Radius 16), Wiedergabe-Knopf unten
   links, steht er, ein großer Abspielknopf in der Mitte. Fuß: Titel Bricolage
   19/22, der ganze `text` in Weiß 86 %, dann „‹ Zurück" · **„<Feature>
@@ -988,8 +988,15 @@ iOS-Schrift.
   Fokus auf den anderen beiden Knöpfen halten den Balken an. **In der App
   fehlt die Tafel noch** — `ReleaseStoryPlayer.reachedEnd()` schaltet
   direkt weiter; nachziehen, wenn die App das nächste Mal angefasst wird.
+  **Ton** (seit 4.0.0, `scripts/clip_sound.py`): leise Musik, deutlich darüber
+  Geräusche genau auf Klick, Tastendruck, Seitenwechsel und Lupe. Er läuft
+  sofort, weil ein Klick den Clip gestartet hat; der Knopf neben × (Taste `m`)
+  stellt ihn ab, das Gerät merkt sich das. Lässt der Browser keinen Ton zu,
+  läuft der Clip stumm und der Knopf zeigt es. In der App gilt der
+  Stummschalter, und wer gerade Musik hört, bekommt den Clip stumm. Nichts
+  Wichtiges steckt nur im Ton: Was passiert, sagen die Untertitel.
   Bedienung: ein echter Dialog (Fokusfalle, `Esc`, Fokus zurück auf die
-  Kachel), `←`/`→`, Leertaste; am Telefon Tipp links/rechts (je 30 %) blättert,
+  Kachel), `←`/`→`, Leertaste, `m`; am Telefon Tipp links/rechts (je 30 %) blättert,
   Mitte hält an, seitwärts wischen blättert, **nach unten wischen schließt**.
   Ein Kachel-Clip gilt als angesehen, sobald er aufgeschlagen ist (Haken je
   Gerät); sind alle angesehen, setzt die Karte die Marke am Konto, bleibt aber

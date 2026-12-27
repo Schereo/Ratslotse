@@ -160,6 +160,27 @@ export function gesehenMerken(version: string, schluessel: string): Set<string> 
   return stand;
 }
 
+const SOUND_KEY = "ratslotse.neuigkeiten.ton";
+
+/** Whether clips play with sound on this device. On until someone switches it
+ *  off in the player: a clip only ever starts on a click. */
+export function clipSoundWanted(): boolean {
+  try {
+    return speicher()?.getItem(SOUND_KEY) !== "aus";
+  } catch {
+    return true;
+  }
+}
+
+export function rememberClipSound(on: boolean): void {
+  try {
+    if (on) speicher()?.removeItem(SOUND_KEY);
+    else speicher()?.setItem(SOUND_KEY, "aus");
+  } catch {
+    // Locked storage: the choice holds for as long as the player is open.
+  }
+}
+
 /** Per account: two people at one computer each get their own first look. */
 const shownKey = (version: string, account: number) => `ratslotse.neuigkeiten.gezeigt.${account}.${version}`;
 /** As long as a visit lasts without use, like the review on „Heute". */

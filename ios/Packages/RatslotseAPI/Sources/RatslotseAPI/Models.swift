@@ -2637,14 +2637,17 @@ public struct ReleaseMedia: Codable, Sendable, Equatable {
     public let cover: String?
     /// Länge des Clips in Sekunden („▶ 0:24" auf der Kachel).
     public let duration: Double?
+    /// Has the clip a sound track? Only then the player shows a sound button.
+    /// Since 4.0.0; an older server does not send it.
+    public let sound: Bool?
 
     enum CodingKeys: String, CodingKey {
-        case kind, src, alt, aspect, poster, cover, duration
+        case kind, src, alt, aspect, poster, cover, duration, sound
     }
 
     public init(
         kind: String, src: String, alt: String, aspect: String, poster: String?,
-        cover: String? = nil, duration: Double? = nil
+        cover: String? = nil, duration: Double? = nil, sound: Bool? = nil
     ) {
         self.kind = kind
         self.src = src
@@ -2653,6 +2656,7 @@ public struct ReleaseMedia: Codable, Sendable, Equatable {
         self.poster = poster
         self.cover = cover
         self.duration = duration
+        self.sound = sound
     }
 
     public init(from decoder: Decoder) throws {
@@ -2664,6 +2668,7 @@ public struct ReleaseMedia: Codable, Sendable, Equatable {
         poster = try values.decodeIfPresent(String.self, forKey: .poster)
         cover = try values.decodeIfPresent(String.self, forKey: .cover)
         duration = try values.decodeIfPresent(Double.self, forKey: .duration)
+        sound = try values.decodeIfPresent(Bool.self, forKey: .sound)
     }
 }
 

@@ -78,7 +78,7 @@ export default function BarrierefreiheitPage() {
               <li>Klick- und Tippflächen sind mindestens 24 × 24 Pixel groß (Ausnahmen unten).</li>
               <li>Bewegungen und Animationen richten sich nach der Systemeinstellung „Bewegung reduzieren“ — die Lotti-Szenen, Aufbau-Animationen und das automatische Scrollen halten dann still.</li>
               <li>Text lässt sich per Browser- bzw. Systemeinstellung vergrößern, ohne dass Inhalte verloren gehen; die Layouts sind auf 320 px Breite ausgelegt.</li>
-              <li>Keine Zeitbegrenzung, kein automatisches Abspielen von Ton oder Video, kein Blinken.</li>
+              <li>Keine Zeitbegrenzung, kein automatisches Abspielen von Ton oder Video, kein Blinken. Die Videos zu Neuerungen starten erst auf Klick; ihr Ton lässt sich abschalten, und was zu sehen ist, steht als Untertitel im Bild.</li>
             </ul>
           </Section>
 
