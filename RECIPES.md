@@ -238,7 +238,8 @@ The things people forget:
    `test_releases.py` holds 40 characters). Sending happens later by hand in
    the admin panel under *Neuigkeiten*; minor and patch versions get no entry
    at all. **Name `schalter=(…)`** for what the card announces: until all of
-   those are on in prod, it stays invisible there.
+   those are on in prod, it stays invisible there. If the app shows fewer
+   highlights than the web (`only`), it gets its own line: `teaser_native`.
 
    **One clip per highlight in which you see the feature being used** — the
    pointer moves there, the click is marked, the picture zooms in on the spot

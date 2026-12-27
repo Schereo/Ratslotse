@@ -230,8 +230,9 @@ def test_die_kachel_texte_passen_auf_die_kachel():
     Kachel bzw. in einem Knopf. Längeres gehört in ``text``, das im Spieler
     unter dem Clip steht."""
     for release in releases.RELEASES:
-        if release.teaser is not None:
-            assert 0 < len(release.teaser) <= 80, f"{release.version}: Teaser zu lang"
+        for teaser in (release.teaser, release.teaser_native):
+            if teaser is not None:
+                assert 0 < len(teaser) <= 80, f"{release.version}: Teaser zu lang"
         for h in release.highlights:
             if h.tagline is not None:
                 assert 0 < len(h.tagline) <= 60, f"{h.title}: Tagline zu lang"
@@ -335,9 +336,12 @@ def test_ein_nur_web_highlight_erscheint_in_der_app_nicht():
     beide = releases.Highlight("Überall", "…", "/dashboard", media=web)
     nur_web = releases.Highlight("Nur Browser", "…", "/fragen", media=web,
                                  only=releases.NUR_WEB)
-    rel = releases.Release("9.7.0", "2026-01-01", "x", (beide, nur_web))
-    assert [h["title"] for h in releases.as_dict(rel, "web")["highlights"]] == ["Überall", "Nur Browser"]
-    assert [h["title"] for h in releases.as_dict(rel, "ios")["highlights"]] == ["Überall"]
+    rel = releases.Release("9.7.0", "2026-01-01", "x", (beide, nur_web), teaser="Zwei", teaser_native="Eins")
+    web_karte, app_karte = releases.as_dict(rel, "web"), releases.as_dict(rel, "ios")
+    assert [h["title"] for h in web_karte["highlights"]] == ["Überall", "Nur Browser"]
+    assert [h["title"] for h in app_karte["highlights"]] == ["Überall"]
+    # Der Teaser zählt auf, was kommt: In der App ist das weniger.
+    assert (web_karte["teaser"], app_karte["teaser"]) == ("Zwei", "Eins")
 
 
 def test_die_app_fassung_ist_ganz_oder_gar_nicht():
