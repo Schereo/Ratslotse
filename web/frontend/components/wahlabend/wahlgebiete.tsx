@@ -136,7 +136,7 @@ function Bezirkstafel({ zeile, daten, schliessen }: {
           </ol>
           <p className="mt-2.5 text-[11.5px] text-muted-foreground">
             {zahl(zeile.totals.valid_votes)} gültige Stimmen
-            {zeile.totals.turnout_pct !== null ? <> · Wahlbeteiligung {prozent(zeile.totals.turnout_pct)}</> : null}
+            {zeile.totals.turnout_pct !== null ? <> · Beteiligung im Wahllokal {prozent(zeile.totals.turnout_pct)}, ohne Briefwahl</> : null}
           </p>
         </>
       )}

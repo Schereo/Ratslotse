@@ -33,7 +33,7 @@ from typing import Any, Literal
 
 from PIL import Image, ImageDraw, ImageFont
 
-from ..antworten import ElectionNight, ElectionParty, ElectionSource
+from ..antworten import ElectionNight, ElectionParty, ElectionSource, MayorNight
 
 #: Welches Sitzfeld gezeigt wird: der ausgezählte Stand oder die Hochrechnung.
 SeatField = Literal["seats", "projected_seats"]
@@ -245,22 +245,44 @@ def _local(dt: datetime) -> datetime:
         return dt.astimezone(timezone(timedelta(hours=2)))
 
 
-def _clock(source: ElectionSource) -> str | None:
-    """Die Uhrzeit des Standes, deutsche Zeit — der Stand der CSV geht vor
+def _source_time(source: ElectionSource) -> datetime | None:
+    """Der Zeitpunkt des Standes, deutsche Zeit — der Stand der CSV geht vor
     unserem Abruf."""
     raw = source.get("last_modified")
     if raw:
         try:
-            return _local(parsedate_to_datetime(raw)).strftime("%H:%M")
+            return _local(parsedate_to_datetime(raw))
         except (TypeError, ValueError):
             pass
-    raw = source.get("fetched_at")
-    if raw:
-        try:
-            return _local(datetime.fromisoformat(raw)).strftime("%H:%M")
-        except ValueError:
-            pass
-    return None
+    return _fetch_time(source.get("fetched_at"))
+
+
+def _fetch_time(raw: str | None) -> datetime | None:
+    if not raw:
+        return None
+    try:
+        return _local(datetime.fromisoformat(raw))
+    except ValueError:
+        return None
+
+
+def is_official(night: ElectionNight | MayorNight) -> bool:
+    """The electoral committee has established the result. A rehearsal never is."""
+    return night["dataset"] != "probe" and night["election"]["result_status"] == "amtlich"
+
+
+def as_of(night: ElectionNight | MayorNight, when: datetime | None) -> str:
+    """" · Stand 20:14 Uhr" on election day, with the date on any later one: a
+    picture made months afterwards must not look like tonight's. An official
+    result has no "as of", a rehearsal none worth naming."""
+    if night["dataset"] == "probe":
+        return ""
+    if is_official(night):
+        return " · amtliches Endergebnis"
+    if when is None:
+        return ""
+    day = "" if when.date().isoformat() == night["election"]["date"][:10] else f"{when:%d.%m.}, "
+    return f" · Stand {day}{when:%H:%M} Uhr"
 
 
 def _seats_of(party: ElectionParty, field: SeatField) -> int:
@@ -301,9 +323,7 @@ def _header(sheet: _Sheet, data: ElectionNight, field: SeatField) -> None:
         vorwahl = data["election"].get("previous_label") or "der Vorwahl"
         line += f" · Generalprobe mit Zahlen von {vorwahl}"
     else:
-        clock = _clock(data["source"])
-        if clock:
-            line += f" · Stand {clock} Uhr"
+        line += as_of(data, _source_time(data["source"]))
     sheet.text(MARGIN, 132, line, sheet.font(INTER, 19, 400), MUTED)
     sheet.line(MARGIN, 178, WIDTH - MARGIN, 178, BORDER, 1)
 

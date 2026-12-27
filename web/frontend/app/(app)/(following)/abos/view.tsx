@@ -120,7 +120,7 @@ function Kachel({ d, abonniert, onToggle, busy, laeutet }: {
 export function AbosView() {
   const qc = useQueryClient();
 
-  const { gremienQuery, sortiert, abos, anzahlAbos, sitzungenGesamt } = useCommitteeList();
+  const { gremienQuery, subsQuery, sortiert, abos, anzahlAbos, sitzungenGesamt } = useCommitteeList();
 
   /* Welches Gremium gerade läutet. Nur beim Abonnieren, nicht beim Abbestellen
      — die Bewegung feiert die Zusage, und eine Glocke beim Abschalten hieße
@@ -148,7 +148,9 @@ export function AbosView() {
     "Benachrichtigungen, sobald ein Gremium eine Tagesordnung veröffentlicht — "
     + "und noch einmal, wenn sie sich danach ändert.";
 
-  if (gremienQuery.isPending) {
+  // Without the subscriptions every committee would read "Abonnieren" and the
+  // head "0 abonniert" — a claim, not a loading state.
+  if (gremienQuery.isPending || subsQuery.isPending) {
     return (
       <div>
         <PageHeader title="Ausschuss-Abos" description={HEADER_DESC} />
@@ -156,13 +158,16 @@ export function AbosView() {
       </div>
     );
   }
-  if (gremienQuery.isError) {
+  const failed = gremienQuery.isError ? gremienQuery
+    : subsQuery.isError && !subsQuery.data ? subsQuery : null;
+  if (failed) {
     return (
       <div>
         <PageHeader title="Ausschuss-Abos" description={HEADER_DESC} />
         <div className="mt-6">
-          <ErrorState title="Ausschüsse konnten nicht geladen werden"
-            onRetry={() => void gremienQuery.refetch()} busy={gremienQuery.isFetching} />
+          <ErrorState title={failed === gremienQuery
+            ? "Ausschüsse konnten nicht geladen werden" : "Deine Abos konnten nicht geladen werden"}
+            onRetry={() => void failed.refetch()} busy={failed.isFetching} />
         </div>
       </div>
     );

@@ -3752,6 +3752,11 @@ export interface paths {
          *     dieselbe Liste wie ``product_years`` der Übersicht; 404, wenn es keines
          *     gibt). Seiten, die nur den jüngsten Stand zeigen, müssen so nicht erst die
          *     Jahresliste abwarten, bevor sie fragen dürfen.
+         *
+         *     ``adopted`` nimmt stattdessen das jüngste Jahr, dessen Haushalt
+         *     beschlossen ist: Der Entwurf für 2027 bringt seine Produkte schon mit,
+         *     während die Seite eines Bereichs noch den Plan 2026 zeigt. Gibt es ein
+         *     solches Jahr nicht, bleibt es beim jüngsten.
          */
         get: operations["haushalt_produkte_api_council_budget_products_get"];
         put?: never;
@@ -35344,6 +35349,7 @@ export interface operations {
                 controllability?: string | null;
                 number?: string | null;
                 everyday?: boolean;
+                adopted?: boolean;
             };
             header?: never;
             path?: never;
@@ -42587,7 +42593,7 @@ export interface operations {
     wahlabend_beobachtet_api_wahlabend_beobachtet_get: {
         parameters: {
             query?: {
-                /** @description Slug der Wahl; ohne ihn die Wahl im Fokus */
+                /** @description Slug der Wahl; ohne ihn die Ratswahl, die /api/wahlabend zeigt */
                 wahl?: string | null;
                 /** @description gesetzt = Generalprobe */
                 probe?: string | null;
@@ -43240,4 +43246,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 2f9f5b57055a2c86735e38c71285bf70580f4ac8e4487a460a183c724b0d1549
+// vertrag-sha256: b89138fe5cad1acf1f572a0a0b9e6b8e42e3402bb1b25eec2b2c6c6aa718f208

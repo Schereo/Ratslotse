@@ -92,7 +92,9 @@ def _load(folder: Path) -> Reference:
     meta = json.loads(_read(datei))
     slug_by_index = {int(p["index"]): p.get("slug") for p in meta["parteien"]}
     label_to_slug = {p["label"]: p.get("slug") for p in meta["parteien"]}
-    seats: dict[str, int] = {}
+    # Every list that ran starts at 0: no entry means "did not run", and a list
+    # without a seat was called "neu angetreten" on its share card.
+    seats: dict[str, int] = {slug: 0 for slug in slug_by_index.values() if slug}
     for s in meta["sitzverteilung"]:
         slug = label_to_slug.get(s["party"])
         if slug:

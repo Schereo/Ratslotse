@@ -226,12 +226,7 @@ function useTimelineReveal() {
  *  erfundener alt/neu-Diff — gezeigt wird nur, was in den Daten steht.
  *  Der Antragsinhalt steckt bei Teilabstimmungen in `title` (die Extraktion
  *  legt ihn dort ab, `beschluss` bleibt für sie leer). */
-export function SubvoteTimeline({ d, subVotes, coloured = false }: {
-  d: CouncilDecision; subVotes: CouncilDecision[];
-  /** The last node in the colour of the result. Without it, it is green
-   *  whatever came out — also under "Abgelehnt". */
-  coloured?: boolean;
-}) {
+export function SubvoteTimeline({ d, subVotes }: { d: CouncilDecision; subVotes: CouncilDecision[] }) {
   const shown = useTimelineReveal();
   // Die Linie begleitet alle Knoten (inkl. Endknoten) und läuft kurz nach.
   const lineMs = 240 + (subVotes.length + 1) * TIMELINE_STEP_MS;
@@ -294,8 +289,10 @@ export function SubvoteTimeline({ d, subVotes, coloured = false }: {
           </li>
         );
       })}
-      {/* Abschluss: der endgültige Beschluss (Volltext steht oben im
+      {/* Abschluss: das Ergebnis dieser Sitzung (Volltext steht oben im
           Beschlusstext-Block — hier nur Ergebnis + optionale Kurzfassung).
+          Not "endgültiger Beschluss": the item may be postponed, and a
+          committee is followed by the council. The dot carries the outcome.
           Rastet als Letzter ein — das Ziel der Zeitachse. */}
       <li
         style={{ transitionDelay: `${subVotes.length * TIMELINE_STEP_MS}ms` }}
@@ -307,14 +304,13 @@ export function SubvoteTimeline({ d, subVotes, coloured = false }: {
         <span
           style={{ transitionDelay: `${subVotes.length * TIMELINE_STEP_MS + 80}ms` }}
           className={cn(
-            "absolute -left-[26px] top-1 h-3.5 w-3.5 rounded-full border-2 border-card bg-[#22c55e] transition-transform duration-300 ease-back-out",
-            coloured && OUTCOME_DOT_CLS[d.outcome ?? "no_decision"],
+            "absolute -left-[26px] top-1 h-3.5 w-3.5 rounded-full border-2 border-card transition-transform duration-300 ease-back-out",
+            OUTCOME_DOT_CLS[d.outcome ?? "no_decision"],
             shown ? "scale-100" : "scale-0",
           )}
           aria-hidden
         />
-        <p className={cn("text-[11px] font-semibold uppercase tracking-wider text-green-700 dark:text-green-400",
-          coloured && "text-foreground dark:text-foreground")}>Endgültiger Beschluss</p>
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Ergebnis in dieser Sitzung</p>
         <p className="mt-1 text-sm leading-relaxed text-foreground">
           {(OUTCOME_META[d.outcome ?? "no_decision"]?.label ?? "Beschlossen")}
           {voteSummary(d) ? ` — ${voteSummary(d)}` : ""}

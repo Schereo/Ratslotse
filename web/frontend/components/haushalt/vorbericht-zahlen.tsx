@@ -41,6 +41,13 @@ export function prefaceFiguresUrl(keys: readonly string[]): string {
   return `/council/budget/preface-figures?${keys.map((k) => `series=${k}`).join("&")}`;
 }
 
+/** The plan year the card opens with (the newest one). The page hands it to its
+ *  `Quellenkontext`, so the source list names the same edition as the card. */
+export function usePrefacePlanYear(series: readonly { key: string }[]): number | null {
+  const { data } = useFetch<Antwort>(prefaceFiguresUrl(series.map((r) => r.key)), { shared: true });
+  return data?.plans[0]?.plan_budget_year ?? null;
+}
+
 export function VorberichtZahlen({ reihen, titel, kicker, genau = false, children }: {
   /** Reihen-Schlüssel mit Zeilenbeschriftung, in Anzeigefolge. */
   reihen: { key: string; label: string }[];
@@ -81,7 +88,7 @@ export function VorberichtZahlen({ reihen, titel, kicker, genau = false, childre
             {kicker} · Vorbericht zum Haushaltsplan {plan.plan_budget_year}
           </p>
           <h2 className="mt-1 text-[17px] font-semibold leading-snug text-foreground">
-            {titel}<Beleg q="budget_preface" />
+            {titel}<Beleg q="budget_preface" year={plan.plan_budget_year} />
           </h2>
         </div>
         {data.plans.length > 1 && (

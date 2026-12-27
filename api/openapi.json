@@ -60859,7 +60859,7 @@
     },
     "/api/council/budget/products": {
       "get": {
-        "description": "Produktebene eines Haushaltsjahres — was einzelne Aufgaben kosten,\nsamt Steckbrief (Kurzbeschreibung, Rechtsgrundlage, Spielraum,\nWirkungskreis, Zielgruppe) aus den Teilhaushalts-Plänen.\n\nAus den Teilhaushalts-Plänen des Ratsinformationssystems. Die Abdeckung\nist unvollständig (nicht jeder Teilhaushalt liegt für jedes Jahr als\nauslesbares Dokument vor); ``coverage_percent`` sagt, wie viel der\ngeplanten Aufwendungen die gefundenen Produkte erklären — damit die\nOberfläche das nicht als Vollbild ausgeben kann.\n\n``q``/``office``/``controllability`` filtern **serverseitig**: Mit dem Steckbrief\nträgt jede der knapp 400 Zeilen mehrere hundert Zeichen Fließtext, die\nniemand im Browser sortieren muss. ``number`` holt zusätzlich ein einzelnes\nProdukt — die Steckbrief-Ansicht braucht es auch dann, wenn der gerade\ngesetzte Filter es aus der Liste nähme.\n\n``facets`` liefert die Filterwerte mit Anzahl und dazu, wie viele\nProdukte überhaupt welches Steckbrief-Feld tragen: Die Seite weist die\nLücke aus, statt sie zu verschweigen.\n\nJedes Produkt trägt zusätzlich ``years`` — die Jahrgänge, in denen es im\nBestand steht. Gegen ``all_years`` gehalten wird daraus das\nAbdeckungs-Badge der Trefferliste (H4-04): Ein Produkt, das erst ab 2021\nvorliegt, soll das sagen, statt wie eine durchgehende Reihe auszusehen.\n\n``everyday=true`` searches ``q`` with everyday words\n(``council/budget_words.py``): „Standesamt“ finds „Personenstandswesen“,\n„Theater“ the grant for the state theatre. Each product then says in\n``evidence`` where the word was found, and ``search`` names the plan's own\nwords, the municipal company responsible („Schwimmbad“) and grants whose\ntask is not in the list. ``earlier_description`` is the text of an older\nplan where the shown one has none.\n\nOhne ``year`` gilt das jüngste Jahr mit Produktebene (``all_years[-1]``,\ndieselbe Liste wie ``product_years`` der Übersicht; 404, wenn es keines\ngibt). Seiten, die nur den jüngsten Stand zeigen, müssen so nicht erst die\nJahresliste abwarten, bevor sie fragen dürfen.",
+        "description": "Produktebene eines Haushaltsjahres — was einzelne Aufgaben kosten,\nsamt Steckbrief (Kurzbeschreibung, Rechtsgrundlage, Spielraum,\nWirkungskreis, Zielgruppe) aus den Teilhaushalts-Plänen.\n\nAus den Teilhaushalts-Plänen des Ratsinformationssystems. Die Abdeckung\nist unvollständig (nicht jeder Teilhaushalt liegt für jedes Jahr als\nauslesbares Dokument vor); ``coverage_percent`` sagt, wie viel der\ngeplanten Aufwendungen die gefundenen Produkte erklären — damit die\nOberfläche das nicht als Vollbild ausgeben kann.\n\n``q``/``office``/``controllability`` filtern **serverseitig**: Mit dem Steckbrief\nträgt jede der knapp 400 Zeilen mehrere hundert Zeichen Fließtext, die\nniemand im Browser sortieren muss. ``number`` holt zusätzlich ein einzelnes\nProdukt — die Steckbrief-Ansicht braucht es auch dann, wenn der gerade\ngesetzte Filter es aus der Liste nähme.\n\n``facets`` liefert die Filterwerte mit Anzahl und dazu, wie viele\nProdukte überhaupt welches Steckbrief-Feld tragen: Die Seite weist die\nLücke aus, statt sie zu verschweigen.\n\nJedes Produkt trägt zusätzlich ``years`` — die Jahrgänge, in denen es im\nBestand steht. Gegen ``all_years`` gehalten wird daraus das\nAbdeckungs-Badge der Trefferliste (H4-04): Ein Produkt, das erst ab 2021\nvorliegt, soll das sagen, statt wie eine durchgehende Reihe auszusehen.\n\n``everyday=true`` searches ``q`` with everyday words\n(``council/budget_words.py``): „Standesamt“ finds „Personenstandswesen“,\n„Theater“ the grant for the state theatre. Each product then says in\n``evidence`` where the word was found, and ``search`` names the plan's own\nwords, the municipal company responsible („Schwimmbad“) and grants whose\ntask is not in the list. ``earlier_description`` is the text of an older\nplan where the shown one has none.\n\nOhne ``year`` gilt das jüngste Jahr mit Produktebene (``all_years[-1]``,\ndieselbe Liste wie ``product_years`` der Übersicht; 404, wenn es keines\ngibt). Seiten, die nur den jüngsten Stand zeigen, müssen so nicht erst die\nJahresliste abwarten, bevor sie fragen dürfen.\n\n``adopted`` nimmt stattdessen das jüngste Jahr, dessen Haushalt\nbeschlossen ist: Der Entwurf für 2027 bringt seine Produkte schon mit,\nwährend die Seite eines Bereichs noch den Plan 2026 zeigt. Gibt es ein\nsolches Jahr nicht, bleibt es beim jüngsten.",
         "operationId": "haushalt_produkte_api_council_budget_products_get",
         "parameters": [
           {
@@ -60941,6 +60941,16 @@
             "schema": {
               "default": false,
               "title": "Everyday",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "adopted",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Adopted",
               "type": "boolean"
             }
           }
@@ -71620,12 +71630,12 @@
         "operationId": "wahlabend_beobachtet_api_wahlabend_beobachtet_get",
         "parameters": [
           {
-            "description": "Slug der Wahl; ohne ihn die Wahl im Fokus",
+            "description": "Slug der Wahl; ohne ihn die Ratswahl, die /api/wahlabend zeigt",
             "in": "query",
             "name": "wahl",
             "required": false,
             "schema": {
-              "description": "Slug der Wahl; ohne ihn die Wahl im Fokus",
+              "description": "Slug der Wahl; ohne ihn die Ratswahl, die /api/wahlabend zeigt",
               "title": "Wahl",
               "type": [
                 "string",

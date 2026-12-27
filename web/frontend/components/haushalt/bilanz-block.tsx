@@ -50,7 +50,7 @@ import { Gegenbalken } from "@/components/grafik/gegenbalken";
 import { Einordnung } from "@/components/grafik/einordnung";
 import { Beleg } from "@/components/haushalt/source";
 import {
-  BilanzDaten, cashPoolingHinweis, juengsterStichtag, segmente, vielfaches,
+  BilanzDaten, cashPoolingHinweis, juengsterStichtag, schuldenVerlauf, segmente, vielfaches,
 } from "@/lib/haushalt-bilanz";
 
 /** Ein Vielfaches als Wort — „das Siebenfache". Nur bis zwölf und nur, wenn
@@ -87,6 +87,7 @@ export function BilanzBlock() {
   const kredite = p.financial_liabilities?.value ?? null;
   const v = vielfaches(s);
   const cash = cashPoolingHinweis(data, s.year);
+  const verlauf = schuldenVerlauf(data, s.year);
 
   return (
     <>
@@ -192,14 +193,21 @@ export function BilanzBlock() {
       {cash && p.liabilities && (
         <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
           <p className="font-mono text-[10px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
-            Warum die Bilanz {s.year} plötzlich {deMio(p.liabilities.value / 1e6)}&#8239;Mio.&nbsp;€
+            Warum die Bilanz {s.year} {verlauf?.sprung ? "plötzlich " : ""}{deMio(p.liabilities.value / 1e6)}&#8239;Mio.&nbsp;€
             Schulden ausweist
           </p>
           <p className="mt-2 max-w-[76ch] text-[13px] leading-relaxed text-foreground/90">
             Die Bilanz zählt unter „Schulden" alle Verbindlichkeiten, nicht nur
-            Kredite — und dieser Posten ist {s.year} sprunghaft gewachsen, ohne dass
-            die Stadt Geld aufgenommen hätte. Was dahintersteckt, schreibt der
-            Jahresabschluss selbst:
+            Kredite.{" "}
+            {verlauf?.sprung ? (
+              <>Dieser Posten ist {s.year} sprunghaft gewachsen, ohne dass die Stadt Geld
+              aufgenommen hätte. </>
+            ) : verlauf && (
+              <>Dieser Posten ist gegenüber {verlauf.vorjahr}{" "}
+              {verlauf.jetzt < verlauf.davor ? "gesunken" : "gestiegen"}, von{" "}
+              {deMio(verlauf.davor / 1e6)} auf {deMio(verlauf.jetzt / 1e6)}&#8239;Mio.&nbsp;€. </>
+            )}
+            Was dahintersteckt, schreibt der Jahresabschluss selbst:
           </p>
           {/* Der Wortlaut der Verwaltung, nicht unsere Zusammenfassung — dieselbe
               Machart wie <Warum> auf /haushalt/plan-ist. Gekürzt wäre er schnell

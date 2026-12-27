@@ -57,13 +57,16 @@ function SitzungsDatum({ date, className }: { date: string; className?: string }
   </time>;
 }
 
-/** „13.–20. AUGUST" (Desktop) bzw. „13.–20. AUG" (iPad). */
+/** „13.–20. AUGUST" (Desktop) bzw. „13.–20. AUG" (iPad); über einen
+ *  Monatswechsel „26. DEZ – 2. JAN". */
 function zeitraum(von: string, bis: string, kurz: boolean) {
   const a = new Date(von + "T12:00:00");
   const b = new Date(bis + "T12:00:00");
-  const monat = b.toLocaleDateString("de-DE", { month: kurz ? "short" : "long" })
+  const monat = (d: Date) => d.toLocaleDateString("de-DE", { month: kurz ? "short" : "long" })
     .toUpperCase().replace(".", "");
-  return `${a.getDate()}.–${b.getDate()}. ${monat}`;
+  return a.getMonth() === b.getMonth()
+    ? `${a.getDate()}.–${b.getDate()}. ${monat(b)}`
+    : `${a.getDate()}. ${monat(a)} – ${b.getDate()}. ${monat(b)}`;
 }
 
 /** Gremiumsname je Stufe (Matrix 14d): volle Bezeichnung → ohne „Ausschuss

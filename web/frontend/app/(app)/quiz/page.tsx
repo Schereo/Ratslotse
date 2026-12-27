@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Search, Play, MapPin, Sparkles, Check, X, ChevronDown, ChevronUp, PencilLine, Zap, Flame, RotateCcw, Timer, Crosshair, Newspaper } from "lucide-react";
 import { QuizAreas, QuizAreaEntry, QuizQuestion, QuizStats, QuizDaily, UserQuizQuestion } from "@/lib/types";
 import { Button, Input, Spinner, EmptyState, toast } from "@/components/ui";
+import { AbrufFehler } from "@/components/abruf-fehler";
 import { Mascot } from "@/components/mascot";
 import { useDockedBar } from "@/lib/docked-bar";
 import { useFetch } from "@/lib/use-fetch";
@@ -240,7 +241,7 @@ function QuizSetup({ catalog, starting, onStart, onCancel }: {
   const areaCount = stSel.size + thSel.size;
   const catStr = cats.size ? [...cats].map((c) => CATEGORY_LABEL[c] ?? c).join(", ") : null;
   const summary = areaCount
-    ? `in ${stSel.size ? `${stSel.size} Ort${stSel.size === 1 ? "" : "en"}` : ""}${stSel.size && thSel.size ? " + " : ""}${thSel.size ? `${thSel.size} Thema${thSel.size === 1 ? "" : "en"}` : ""}${catStr ? ` · ${catStr}` : ""}`
+    ? `in ${stSel.size ? `${stSel.size} Ort${stSel.size === 1 ? "" : "en"}` : ""}${stSel.size && thSel.size ? " + " : ""}${thSel.size ? `${thSel.size} ${thSel.size === 1 ? "Thema" : "Themen"}` : ""}${catStr ? ` · ${catStr}` : ""}`
     : "Noch kein Gebiet gewählt — Schnellwahl oder Orte antippen.";
 
   const start = () => onStart(
@@ -392,7 +393,7 @@ function QuizInner() {
   // reloadKey bumpt nach jeder Runde die Datenpfade → Punkte/Fortschritt aktuell.
   const [reloadKey, setReloadKey] = useState(0);
   const params = useSearchParams();
-  const { data, loading } = useFetch<QuizAreas>(`/quiz/areas?v=${reloadKey}`);
+  const { data, loading, error, refetch } = useFetch<QuizAreas>(`/quiz/areas?v=${reloadKey}`);
   const { data: stats } = useFetch<QuizStats>(`/quiz/stats?v=${reloadKey}`);
   const { data: daily } = useFetch<QuizDaily>(`/quiz/daily?v=${reloadKey}`);
   const { data: own } = useFetch<{ questions: UserQuizQuestion[] }>(`/quiz/own?v=${reloadKey}`);
@@ -700,7 +701,9 @@ function QuizInner() {
         )}
       </div>
 
-      {empty ? (
+      {empty && error ? (
+        <AbrufFehler error={error} onRetry={refetch} was="Das Quiz" />
+      ) : empty ? (
         <EmptyState mascot="sleep" title="Das Quiz wird gerade vorbereitet"
           hint="Die Fragen werden aus Wikipedia, der Stadt-Website und den Ratsdaten erzeugt. Schau bald wieder vorbei." />
       ) : (

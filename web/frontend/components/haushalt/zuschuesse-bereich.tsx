@@ -21,6 +21,7 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { useFetch } from "@/lib/use-fetch";
+import { grantsUrl } from "@/lib/haushalt-bereich-urls";
 import type { ApiAntwort } from "@/lib/vertrag";
 import { deMio } from "@/lib/haushalt";
 import { deZahl } from "@/components/grafik/format";
@@ -32,6 +33,14 @@ type Antwort = ApiAntwort<"/council/budget/grants">;
 type Zeile = Antwort["rows"][number];
 
 const euro = (v: number | null | undefined) => (v == null ? "—" : `${deZahl(v, 0)} €`);
+
+/** The edition the table is from. The page hands it to its `Quellenkontext`, so
+ *  the source list names the same document as the chips here. `null`: not
+ *  needed yet. */
+export function useGrantsPlanYear(subBudget: number | null): number | null {
+  const { data } = useFetch<Antwort>(subBudget == null ? null : grantsUrl(subBudget), { shared: true });
+  return data?.year ?? null;
+}
 
 /** Die Veränderung zum Vorjahr als kurzer Text — oder nichts, wo sie keine ist. */
 function veraenderung(z: Zeile): string | null {
@@ -47,7 +56,7 @@ export function ZuschuesseBereich({ subBudget, bereichName }: {
   subBudget: number;
   bereichName: string;
 }) {
-  const { data, loading } = useFetch<Antwort>(`/council/budget/grants?sub_budget=${subBudget}`);
+  const { data, loading } = useFetch<Antwort>(grantsUrl(subBudget), { shared: true });
   const [suche, setSuche] = useState("");
 
   const zeilen = useMemo(() => {
@@ -67,7 +76,7 @@ export function ZuschuesseBereich({ subBudget, bereichName }: {
     return (
       <p className="rounded-2xl border border-dashed border-border bg-card p-4 text-[12.5px] leading-relaxed text-muted-foreground">
         Für diesen Bereich führt die Übersicht der Zuschüsse an Dritte im Haushaltsplan
-        {jahr ? ` ${jahr}` : ""} keine Zeile.<Beleg q="grants" />
+        {jahr ? ` ${jahr}` : ""} keine Zeile.<Beleg q="grants" year={jahr} />
       </p>
     );
   }
@@ -91,7 +100,7 @@ export function ZuschuesseBereich({ subBudget, bereichName }: {
           </h2>
           <p className="mt-2 text-[13px] leading-relaxed text-foreground/90">
             So viel will die Stadt {jahr} aus dem Bereich „{bereichName}“ an Vereine, Träger und
-            Gesellschaften geben<Beleg q="grants" />; für {jahr - 1} standen{" "}
+            Gesellschaften geben<Beleg q="grants" year={jahr} />; für {jahr - 1} standen{" "}
             {deMio(summeVor / 1e6)}&#8239;Mio.&nbsp;€ im Plan.
             {anteil != null && anteil >= 30 && (
               <> Der größte Posten — {groesste.description} — macht allein {anteil}&nbsp;% davon aus.</>

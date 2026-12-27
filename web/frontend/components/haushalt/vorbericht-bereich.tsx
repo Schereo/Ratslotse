@@ -52,6 +52,14 @@ function Wortlaut({ titel, a }: { titel: string; a: Abschnitt }) {
 import { notesUrl } from "@/lib/haushalt-bereich-urls";
 export { notesUrl };
 
+/** The edition the card opens with (the newest one) — for the source list of
+ *  the page, see `useGrantsPlanYear`. */
+export function useNotesPlanYear(subBudget: number | null): number | null {
+  const { data } = useFetch<Antwort>(subBudget == null ? null : notesUrl(subBudget), { shared: true });
+  const years = (data?.notes ?? []).map((n) => n.budget_year);
+  return years.length ? Math.max(...years) : null;
+}
+
 export function VorberichtBereich({ subBudget }: { subBudget: number }) {
   const { data } = useFetch<Antwort>(notesUrl(subBudget), { shared: true });
   const jahre = useMemo(
@@ -72,7 +80,7 @@ export function VorberichtBereich({ subBudget }: { subBudget: number }) {
             Vorbericht zum Haushaltsplan {jahr} · Wortlaut
           </p>
           <h2 className="mt-1 text-[17px] font-semibold leading-snug text-foreground">
-            Was die Verwaltung zu diesem Bereich schreibt<Beleg q="budget_notes" />
+            Was die Verwaltung zu diesem Bereich schreibt<Beleg q="budget_notes" year={jahr} />
           </h2>
         </div>
         {jahre.length > 1 && (

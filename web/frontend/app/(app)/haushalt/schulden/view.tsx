@@ -50,10 +50,10 @@ import { ArrowRight, FileText } from "lucide-react";
 import { Segmented } from "@/components/ui";
 import { useFetch, usePreload } from "@/lib/use-fetch";
 import { KrediteBlock } from "@/components/haushalt/kredite";
-import { DEBT_URL, SchuldenLautPlan } from "@/components/haushalt/schulden-laut-plan";
+import { DEBT_URL, SchuldenLautPlan, useDebtPlanYear } from "@/components/haushalt/schulden-laut-plan";
 import { LiquiditaetsBlock } from "@/components/haushalt/liquiditaet";
 import type { LiquiditaetsDaten } from "@/lib/haushalt-liquiditaet";
-import type { KrediteDaten } from "@/lib/haushalt-kredite";
+import { juengsteZinssaetze, type KrediteDaten } from "@/lib/haushalt-kredite";
 import { deMio, haushaltUrl, type HaushaltAuswahl,
   type HaushaltssatzungZeile, type SatzungVeroeffentlicht } from "@/lib/haushalt";
 import { formatDate } from "@/lib/utils";
@@ -553,6 +553,7 @@ export default function SchuldenPage() {
   // Geteilt mit `SchuldenLautPlan` weiter unten — eine Anfrage statt zwei.
   const { data, loading } = useFetch<SchuldenDaten>(DEBT_URL, { shared: true });
   usePreload([BALANCE_SHEET_URL]);
+  const planJahr = useDebtPlanYear();
   const { data: krediteDaten } = useFetch<KrediteDaten>("/council/budget/loans");
   const { data: liquiDaten } = useFetch<LiquiditaetsDaten>("/council/budget/liquidity");
   const { data: satzungDaten } = useFetch<
@@ -574,6 +575,17 @@ export default function SchuldenPage() {
     () => (satzung ? (satzungDaten?.budget_bylaw_published ?? [])
       .find((z) => z.year === satzung.year) ?? null : null),
     [satzung, satzungDaten]);
+
+  // The loan reports and the cash position quote one report each: the one of
+  // their newest row, the same the chips there point at.
+  const jeDokument = useMemo(() => {
+    const zins = krediteDaten ? juengsteZinssaetze(krediteDaten)[0] : null;
+    const urlVon = (d: KrediteDaten | LiquiditaetsDaten | undefined | null, id?: number | null) =>
+      (d && id != null ? d.provenance[String(id)]?.url : null) ?? null;
+    const loans = urlVon(krediteDaten, zins?.herkunft_id);
+    const liquidity = urlVon(liquiDaten, liquiDaten?.latest?.herkunft_id);
+    return { ...(loans ? { loans: [loans] } : {}), ...(liquidity ? { liquidity: [liquidity] } : {}) };
+  }, [krediteDaten, liquiDaten]);
 
   const series = data?.series ?? [];
   const kurve = useMemo(() => punkte(series, ansicht), [series, ansicht]);
@@ -621,8 +633,17 @@ export default function SchuldenPage() {
   // für jedes Jahr gedeckt, und der Kopf soll dann nicht leer bleiben.
   const jTeilung = teilung.at(-1) ?? null;
 
+  // The page shows the last year with a closed debt series; bylaw, plan,
+  // loan reports and cash position are newer. Each keeps its own edition.
+  const ausgaben = {
+    budget_bylaw: satzung?.year ?? null,
+    budget_bylaw_published: beschlossen?.year ?? null,
+    debt_plan: planJahr,
+  };
+
   return (
-    <Quellenkontext keys={[...QUELLEN]} year={letzter.year}>
+    <Quellenkontext keys={[...QUELLEN]} year={letzter.year} ausgaben={ausgaben}
+      jeDokument={jeDokument}>
       <div className="flex flex-col gap-4">
         {/* items-start statt items-end (24.08.): Rechts steht jetzt das
             Schritt-Zeichen über dem Quelle-Knopf — die Spalte ist so hoch wie

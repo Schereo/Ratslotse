@@ -21,12 +21,15 @@ export function useTopicForm() {
   /** Teile eines Namens, der in Wahrheit eine Aufzählung ist. */
   const [teile, setTeile] = useState<string[]>([]);
   const nameInputRef = useRef<HTMLInputElement>(null);
+  /** The name as it stands now, for answers that arrive later. */
+  const nameRef = useRef(name);
+  nameRef.current = name;
 
   const addMutation = useMutation({
     mutationFn: (body: { name: string; description: string }) => api.post("/topics", body),
     onSuccess: () => {
       toast.success("Thema hinzugefügt.");
-      setName(""); setDescription(""); setKiText(""); setFormOffen(false);
+      setName(""); setDescription(""); setKiText(""); setTeile([]); setFormOffen(false);
       qc.invalidateQueries({ queryKey: ["topics"] });
       qc.invalidateQueries({ queryKey: ["topic-suggestions"] });
     },
@@ -38,7 +41,10 @@ export function useTopicForm() {
      dem Nichts formulieren. Derselbe Endpunkt wie im Bearbeiten-Blatt. */
   const beschreibungMutation = useMutation({
     mutationFn: (n: string) => api.post<Described>("/topics/describe", { name: n }),
-    onSuccess: (d) => {
+    onSuccess: (d, asked) => {
+      // The answer belongs to the name it was asked for. Cancelled, saved or
+      // renamed in the meantime: neither its text nor its parts fit any more.
+      if (asked !== nameRef.current.trim()) return;
       if (d.description) setDescription(d.description);
       // Eine Liste in einem Feld: Das Produkt nahm sie bisher stillschweigend
       // an. Sieben Stadtteile in einem Thema ergaben elf Treffer mit durchweg
@@ -49,7 +55,10 @@ export function useTopicForm() {
         ? "Zu diesem Thema hat der Rat bisher nichts entschieden — du bekommst Bescheid, sobald es so weit ist."
         : "Vorschlag — kurz prüfen und anpassen.");
     },
-    onError: () => setKiText("Der Vorschlag konnte nicht erstellt werden. Schreib die Beschreibung selbst."),
+    onError: (_err, asked) => {
+      if (asked !== nameRef.current.trim()) return;
+      setKiText("Der Vorschlag konnte nicht erstellt werden. Schreib die Beschreibung selbst.");
+    },
   });
 
   const [aufteilenLaeuft, setAufteilenLaeuft] = useState(false);
@@ -105,7 +114,7 @@ export function TopicFormCard({ form, className }: { form: ReturnType<typeof use
     <div className={cn("rounded-2xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]", className)}>
       <form onSubmit={(e) => { e.preventDefault(); anlegen(); }} className="flex flex-col gap-3">
         <Input ref={nameInputRef} autoFocus placeholder="Name (z. B. Radwege)"
-          value={name} onChange={(e) => setName(e.target.value)} required />
+          value={name} onChange={(e) => { setName(e.target.value); setTeile([]); }} required />
         <Textarea
           placeholder="Beschreibung — je konkreter, desto besser (z. B. Ausbau und Planung von Radwegen in Oldenburg)"
           value={description} onChange={(e) => { setDescription(e.target.value); setKiText(""); }}
@@ -172,7 +181,7 @@ export function TopicFormCard({ form, className }: { form: ReturnType<typeof use
             {addMutation.isPending ? "Hinzufügen…" : "Thema hinzufügen"}
           </Button>
           <Button type="button" variant="secondary"
-            onClick={() => { setFormOffen(false); setName(""); setDescription(""); setKiText(""); }}>
+            onClick={() => { setFormOffen(false); setName(""); setDescription(""); setKiText(""); setTeile([]); }}>
             Abbrechen
           </Button>
         </div>

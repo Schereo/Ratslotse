@@ -6,12 +6,13 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { QuizStats, QuizAreas } from "@/lib/types";
 import { PageHeader, Spinner, EmptyState } from "@/components/ui";
+import { AbrufFehler } from "@/components/abruf-fehler";
 import { useFetch } from "@/lib/use-fetch";
 import { QuizProgress } from "@/components/quiz-progress";
 
 function StatsInner() {
   const router = useRouter();
-  const { data: stats, loading } = useFetch<QuizStats>("/quiz/stats");
+  const { data: stats, loading, error, refetch } = useFetch<QuizStats>("/quiz/stats");
   const { data: areas } = useFetch<QuizAreas>("/quiz/areas");
   const themeLabels = useMemo(
     () => Object.fromEntries((areas?.topics ?? []).map((t) => [t.key, t.label ?? t.key])),
@@ -27,6 +28,8 @@ function StatsInner() {
 
       {loading ? (
         <div className="py-10"><Spinner /></div>
+      ) : error && !stats ? (
+        <AbrufFehler error={error} onRetry={refetch} was="Deine Statistik" />
       ) : stats && stats.total.answered > 0 ? (
         <div className="mt-2">
           {/* Von hier aus startet Üben/Fehler auf der Quiz-Seite (per Query). */}

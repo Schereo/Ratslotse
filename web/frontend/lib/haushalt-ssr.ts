@@ -20,6 +20,7 @@
  */
 
 import type { QuellenSchluessel } from "./haushalt-quellen";
+import { ADOPTED_PRODUCTS_URL } from "./haushalt-bereich-urls";
 import { aenderungslistenUrl } from "./haushalt-aenderungslisten";
 import { startJahr } from "./haushalt-investitionen";
 import { programmUrl } from "./haushalt-investitionsprogramm";
@@ -95,7 +96,7 @@ export const HAUSHALT_SEEDS: Record<string, readonly string[]> = {
     DOKUMENTE("/haushalt"),
   ],
   "/haushalt/bereich": [
-    "/council/budget?felder=years,income_statement,product_years,variance_reasons&sub_budget_item=1,2,3,4,5,6,7,8,9,10,11,12,20",
+    "/council/budget?felder=years,income_statement,variance_reasons&sub_budget_item=1,2,3,4,5,6,7,8,9,10,11,12,20",
     DOKUMENTE("/haushalt/bereich"),
   ],
   "/haushalt/einnahmen": [
@@ -125,6 +126,7 @@ export const HAUSHALT_SEEDS: Record<string, readonly string[]> = {
   ],
   "/haushalt/mitreden": [
     "/council/budget/journey",
+    "/council/budget/draft",
     "/council/budget/debate?texts=latest",
     DOKUMENTE("/haushalt/mitreden"),
     ABSCHLUSS_DOKUMENTE,
@@ -137,7 +139,7 @@ export const HAUSHALT_SEEDS: Record<string, readonly string[]> = {
   ],
   "/haushalt/pflicht": [
     "/council/budget?felder=years,product_years",
-    "/council/budget/products",
+    ADOPTED_PRODUCTS_URL,
     DOKUMENTE("/haushalt/pflicht"),
   ],
   "/haushalt/plan-ist": [

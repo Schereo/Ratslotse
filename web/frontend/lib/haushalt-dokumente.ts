@@ -109,6 +109,9 @@ export function belegziel(
   dokumente: HaushaltDokumente | undefined,
   q: QuellenSchluessel,
   year: number | null | undefined,
+  /** The year the page shows, where the number comes from another edition:
+   *  that edition is looked up, and it is named because it is not the page's. */
+  seitenjahr: number | null | undefined = year,
 ): Belegziel | null {
   const liste = dokumente?.[q] ?? [];
   if (!liste.length) return null;
@@ -123,7 +126,7 @@ export function belegziel(
   return {
     dokument,
     budget_year: dokument.year,
-    abweichend: year == null || dokument.year !== year,
+    abweichend: seitenjahr == null || dokument.year !== seitenjahr,
     weitere: Math.max(0, gleicherJahrgang.length - 1),
   };
 }
@@ -201,6 +204,7 @@ export function nummerierung(
   jeDokument: JeDokument,
   dokumente: HaushaltDokumente | undefined,
   year: number | null | undefined,
+  ausgaben: Ausgaben = {},
 ): NummerEintrag[] {
   const aus: NummerEintrag[] = [];
   for (const q of key) {
@@ -218,7 +222,10 @@ export function nummerierung(
       // trugen deshalb alle die Ziffer 1 — die des AWB-Plans 2026.
       const alle = dokumente?.[q] ?? [];
       for (const url of benutzte) {
-        const d = alle.find((x) => x.url === url);
+        // One paper can cover several years (the cash position report names
+        // four): the page's year if it is among them, otherwise the newest.
+        const selbe = alle.filter((x) => x.url === url);
+        const d = selbe.find((x) => x.year === year) ?? neuester(selbe);
         if (d) aus.push({ nr: aus.length + 1, q, dokument: d, dokumente: [] });
       }
       // Die Papiere der Gruppe stehen erst fest, wenn alle gefunden sind.
@@ -229,7 +236,7 @@ export function nummerierung(
     }
     aus.push({
       nr: aus.length + 1, q, dokument: null,
-      dokumente: belegzieleAlle(dokumente, q, year),
+      dokumente: belegzieleAlle(dokumente, q, ausgaben[q] ?? year),
     });
   }
   return aus;
@@ -238,6 +245,10 @@ export function nummerierung(
 /** Je Quellenart die Adressen der Papiere, auf denen einzelne Aussagen der
  *  Seite ruhen — in der Reihenfolge, in der sie nummeriert werden sollen. */
 export type JeDokument = Partial<Record<QuellenSchluessel, string[]>>;
+
+/** Je Quellenart der Jahrgang, aus dem die Seite zitiert, wo es nicht ihr
+ *  eigener ist. */
+export type Ausgaben = Partial<Record<QuellenSchluessel, number | null>>;
 
 /** Die Nummer, die an einer Zahl stehen soll.
  *

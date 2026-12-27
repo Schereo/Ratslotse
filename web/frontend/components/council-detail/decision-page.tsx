@@ -148,7 +148,7 @@ function Vote({ data }: { data: DecisionDetail }) {
     <section aria-labelledby="abstimmung" className={CARD}>
       <h2 id="abstimmung" className={CARD_TITLE}>{data.sub_votes.length > 0 ? "Anträge und Abstimmung" : "Abstimmung"}</h2>
       {data.sub_votes.length > 0
-        ? <div className="mt-4"><SubvoteTimeline d={d} subVotes={data.sub_votes} coloured /></div>
+        ? <div className="mt-4"><SubvoteTimeline d={d} subVotes={data.sub_votes} /></div>
         : hasVote && (
           <p className="mt-2 text-lese text-foreground">
             <span className="font-semibold">{OUTCOME_WORD[d.outcome ?? "no_decision"]}</span>{words && ` · ${words}`}

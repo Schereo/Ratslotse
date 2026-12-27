@@ -684,6 +684,7 @@ def haushalt_produkte(
     controllability: str | None = None,
     number: str | None = None,
     everyday: bool = False,
+    adopted: bool = False,
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetProducts:
     """Produktebene eines Haushaltsjahres — was einzelne Aufgaben kosten,
@@ -722,12 +723,19 @@ def haushalt_produkte(
     Ohne ``year`` gilt das jüngste Jahr mit Produktebene (``all_years[-1]``,
     dieselbe Liste wie ``product_years`` der Übersicht; 404, wenn es keines
     gibt). Seiten, die nur den jüngsten Stand zeigen, müssen so nicht erst die
-    Jahresliste abwarten, bevor sie fragen dürfen."""
+    Jahresliste abwarten, bevor sie fragen dürfen.
+
+    ``adopted`` nimmt stattdessen das jüngste Jahr, dessen Haushalt
+    beschlossen ist: Der Entwurf für 2027 bringt seine Produkte schon mit,
+    während die Seite eines Bereichs noch den Plan 2026 zeigt. Gibt es ein
+    solches Jahr nicht, bleibt es beim jüngsten."""
     if year is None:
         years = store.produkte_jahre()
         if not years:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Keine Produktebene im Bestand.")
-        year = years[-1]
+        newest_plan = max(store.haushalt_years(), default=None) if adopted else None
+        closed = [y for y in years if newest_plan is not None and y <= newest_plan]
+        year = (closed or years)[-1]
     by_word = bool(everyday and q and q.strip())
     produkte = store.get_produkte(year, sub_budget, suche=None if by_word else q, office=office,
                                   controllability=controllability)
