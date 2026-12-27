@@ -12,13 +12,13 @@ from __future__ import annotations
 
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
 
 from council.store import CouncilStore
 from kern.store import Store
 
-from .. import majorities, own_committees, session_folder, session_preparation
-from ..antworten import MajorityCalculator, SessionFolder, SessionFolders, SessionPreparation, ToolCommittees
+from .. import majorities, own_committees, session_preparation
+from ..antworten import MajorityCalculator, SessionPreparation, ToolCommittees
 from ..deps import get_council_store, get_store, require_permission
 from ..schemas import CouncilPersonChoice
 
@@ -63,28 +63,6 @@ def preparation(
 ) -> SessionPreparation:
     """The coming sessions of one's own committees, to prepare for."""
     return session_preparation.build(store, user, date.today())
-
-
-@router.get("/session-folders")
-def session_folders(
-    user: dict = Depends(require_tools),
-    store: CouncilStore = Depends(get_council_store),
-) -> SessionFolders:
-    """The sessions to choose from, those of one's own committees first."""
-    return session_folder.choices(store, user, date.today())
-
-
-@router.get("/session-folders/{ksinr}")
-def one_session_folder(
-    ksinr: int,
-    _user: dict = Depends(require_tools),
-    store: CouncilStore = Depends(get_council_store),
-) -> SessionFolder:
-    """A session with everything known about its items, to read or print."""
-    folder = session_folder.build(store, ksinr)
-    if not folder:
-        raise HTTPException(status_code=404, detail="Zu dieser Sitzung gibt es noch keine Tagesordnung.")
-    return folder
 
 
 @router.put("/person")

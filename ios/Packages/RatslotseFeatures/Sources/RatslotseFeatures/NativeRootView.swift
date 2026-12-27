@@ -258,7 +258,7 @@ private extension AppRoute {
         case .saved: "Merkliste"
         case .quiz: "Oldenburg-Quiz"
         case .majorities: "Mehrheitsrechner"
-        case .sessionFolder: "Sitzungsmappe"
+        case .sessionPreparation: "Sitzungsvorbereitung"
         case .notes: "Meine Notizen"
         default: "Ratslotse"
         }
@@ -943,8 +943,8 @@ private struct RatsSidebarNavigation: View {
                         // row in the phone's "Mehr" sheet (`MoreHubView.haushaltURL`).
                         sidebarLink("Haushalt", .euro) { openURL(MoreHubView.haushaltURL) }
                         if model.user?.can("council_tools") ?? false {
-                            if model.hasSessionFolder {
-                                sidebarRouteButton("Sitzungsmappe", .folderOpen, route: .sessionFolder(ksinr: nil))
+                            if model.hasSessionPreparation {
+                                sidebarRouteButton("Sitzungsvorbereitung", .clipboardList, route: .sessionPreparation)
                             }
                             sidebarRouteButton("Mehrheitsrechner", .wrench, route: .majorities)
                         }
@@ -1008,7 +1008,7 @@ private struct RatsSidebarNavigation: View {
     /// are lit, not the section underneath as well.
     private func isActive(_ destination: MainNavigationDestination) -> Bool {
         switch model.navigation.last {
-        case .notes, .majorities, .sessionFolder: false
+        case .notes, .majorities, .sessionPreparation: false
         // Opened from the start page, from a mail or by a link: its own entry,
         // not the section it happens to lie on.
         case .district: destination == .map
@@ -1021,8 +1021,7 @@ private struct RatsSidebarNavigation: View {
     }
 
     private func sidebarRouteButton(_ label: String, _ glyph: RatsGlyph, route: AppRoute) -> some View {
-        // One entry for the choice and for every folder.
-        let on = if case .sessionFolder = route, case .sessionFolder = model.navigation.last { true } else { model.navigation.last == route }
+        let on = model.navigation.last == route
         return Button {
             model.tabletPage = nil
             model.navigation = [route]
@@ -1268,7 +1267,7 @@ struct RouteDestinationView: View {
         case .saved: SavedCouncilView(model: model)
         case .admin: AdminView(model: model)
         case .majorities: MajorityCalculatorView(model: model)
-        case .sessionFolder(let ksinr): SessionFolderRouteView(model: model, ksinr: ksinr)
+        case .sessionPreparation: SessionPreparationView(model: model)
         case .notes: NotesOverviewView(model: model)
         case .sharedAnswer(let token): SharedAnswerView(model: model, token: token)
         case .web(let url): ExternalWebView(url: url)

@@ -540,6 +540,10 @@ Admin gesetzt oder hier gewählt. Die Seite steht hinter dem Schalter
 `eigene-sitzungen`. `/werkzeuge/mappe` leitet hierher um, mit `?ksinr=` auf die
 Seite der Sitzung.
 
+In der App ist die Seite nativ (`SessionPreparationView`, unter „Mehr“ und in der
+Seitenleiste des iPads). Sie holt dieselben zwei Antworten und zeichnet die
+Zeilen wie ihre Sitzungsseite.
+
 ## Mitlesen
 
 Die Ansicht `/council/sitzung/mitlesen` geht die Sitzung Punkt für Punkt

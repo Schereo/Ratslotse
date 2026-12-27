@@ -210,7 +210,6 @@ public final class AppModel {
     /// the app may have been ended with the share sheet open.
     private static func clearReadableNotes() {
         try? FileManager.default.removeItem(at: notesExportFile)
-        FolderPaper.clear()
     }
 
     public func restoreNotesKey(owner: Int) {
@@ -720,7 +719,7 @@ public final class AppModel {
             case .analysis: return "Auswertung"
             case .saved: return "Merkliste"
             case .majorities: return "Mehrheitsrechner"
-            case .sessionFolder: return "Sitzungsmappe"
+            case .sessionPreparation: return "Sitzungsvorbereitung"
             case .notes: return "Meine Notizen"
             default: break
             }
