@@ -53,8 +53,8 @@ import { Warum } from "@/components/haushalt/warum";
 import { Summe } from "@/components/haushalt/tafel";
 import { ReiterLeiste, ReiterTafel, type Reiter } from "@/components/ui/reiter";
 import { Datenstand } from "@/components/haushalt/datenstand";
-import { ZuschuesseBereich } from "@/components/haushalt/zuschuesse-bereich";
-import { VorberichtBereich } from "@/components/haushalt/vorbericht-bereich";
+import { ZuschuesseBereich, useGrantsPlanYear } from "@/components/haushalt/zuschuesse-bereich";
+import { VorberichtBereich, useNotesPlanYear } from "@/components/haushalt/vorbericht-bereich";
 import { bereichUrls, productsUrl } from "@/lib/haushalt-bereich-urls";
 import { BudgetberichtBereich } from "@/components/haushalt/budgetbericht-bereich";
 import { cn } from "@/lib/utils";
@@ -200,6 +200,11 @@ function BereichInner() {
   const { data: produkte } = useFetch<ProdukteAntwort>(
     kanon?.sub_budget != null ? productsUrl(kanon.sub_budget) : null, { shared: true });
   const produktJahr = produkte?.year ?? null;
+  // Preface and grants come with the draft, a year ahead of the page: chips and
+  // source list open that edition. The grants load with the tabs that need them.
+  const vorberichtJahr = useNotesPlanYear(kanon?.sub_budget ?? null);
+  const zuschussJahr = useGrantsPlanYear(
+    reiter === "zuschuesse" || reiter === "source" ? kanon?.sub_budget ?? null : null);
 
   if (loading || !data) {
     return <div className="py-16 text-center text-sm text-muted-foreground">Haushalt wird geladen …</div>;
@@ -326,7 +331,8 @@ function BereichInner() {
   const aktiv = reiterListe.some((r) => r.id === reiter) ? reiter : "ueberblick";
 
   return (
-    <Quellenkontext keys={quellen} year={year} ausgaben={{ teilhaushalt: produktJahr }}>
+    <Quellenkontext keys={quellen} year={year}
+      ausgaben={{ teilhaushalt: produktJahr, budget_notes: vorberichtJahr, grants: zuschussJahr }}>
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-muted-foreground">
         <Link href="/haushalt" className="hover:text-foreground">Haushalt {year}</Link>

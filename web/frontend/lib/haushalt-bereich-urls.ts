@@ -11,6 +11,7 @@ import { BEREICHE, type Bereich } from "./haushalt-bereiche";
 import { bereichSlug } from "./haushalt";
 
 export const notesUrl = (subBudget: number) => `/council/budget/notes?sub_budget=${subBudget}`;
+export const grantsUrl = (subBudget: number) => `/council/budget/grants?sub_budget=${subBudget}`;
 export const measuresUrl = (subBudget: number) => `/council/budget/measures?sub_budget=${subBudget}`;
 /** The products of the newest ADOPTED budget — the same year the pages show.
  *  The endpoint picks it (`adopted`), so nobody has to wait for the list of
