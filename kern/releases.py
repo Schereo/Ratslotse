@@ -278,7 +278,7 @@ RELEASES: tuple[Release, ...] = (
                 only=NUR_WEB,
                 media=Media(
                     kind="video", src="/neuigkeiten/4.0.0/analyse.mp4", poster="/neuigkeiten/4.0.0/analyse.webp",
-                    cover="/neuigkeiten/4.0.0/analyse-titel.webp", duration=35.3,
+                    cover="/neuigkeiten/4.0.0/analyse-titel.webp", duration=39.4,
                     alt="In der Analyse zeigt „Trends“ die Kurve zum Klinikum und wie oft "
                         "„Fahrrad“ auf der Tagesordnung stand. „Parteien“ zeigt Sitze, Anträge "
                         "und Streitfragen, „Personen“ die Ratsmitglieder nach Ausschuss.",
@@ -286,7 +286,7 @@ RELEASES: tuple[Release, ...] = (
                 media_narrow=Media(
                     kind="video", aspect="6/13",
                     src="/neuigkeiten/4.0.0/analyse-mobil.mp4", poster="/neuigkeiten/4.0.0/analyse-mobil.webp",
-                    cover="/neuigkeiten/4.0.0/analyse-titel.webp", duration=33.7,
+                    cover="/neuigkeiten/4.0.0/analyse-titel.webp", duration=34.8,
                     alt="Dasselbe am Telefon: Trends mit Kurve und Wortsuche, die Sitze "
                         "und Anträge der Parteien und die Ratsmitglieder nach Ausschuss.",
                 ),

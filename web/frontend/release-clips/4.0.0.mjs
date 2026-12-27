@@ -128,7 +128,12 @@ async function analyse({ page, goto, begin, click, look, type, pause, say, lupe,
   await ohne(async () => { await ordnung('Ausschuss').waitFor(); await geladen(page); });
   await pause(1.0);
   await click(ordnung('Ausschuss'));
-  if (mobil) { await pause(0.8); await obenAn(ordnung('Ausschuss'), 100, pause); }
+  // Fünfzehn runde Tische, ein Punkt je Mitglied; ein Klick zeigt, wer dort sitzt.
+  const tisch = page.locator('main button:visible', { hasText: /^Verkehr/ }).first();
+  await ohne(async () => { await tisch.waitFor(); await geladen(page); });
+  await obenAn(ordnung('Ausschuss'), mobil ? 100 : 40, pause);
+  await pause(1.3);
+  await click(tisch);
   await pause(2.4);
 }
 
