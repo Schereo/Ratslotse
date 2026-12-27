@@ -220,6 +220,7 @@ export default function HaushaltPage() {
       // hier `years`, und 2026 hieß im November „Für 2026 plante Oldenburg".
       aktuell: y === beschlossen[beschlossen.length - 1],
       entwurf: imEntwurf,
+      beschlossenAm: imEntwurf ? entwurf.adopted_on : null,
       ist: imEntwurf ? null : abschluss(data, y),
       // Der Entwurf kennt neue Bereichsnamen, die das Wörterbuch nicht kennt —
       // seine eigene Liste trägt die Teilhaushalte dazu.

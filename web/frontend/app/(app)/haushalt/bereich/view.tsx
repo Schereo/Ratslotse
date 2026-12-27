@@ -194,17 +194,12 @@ function BereichInner() {
   const z = bereichAusParam(zeilen, slug);
   const kanon = z ? bereichKanon(z.area) : null;
 
-  // Produktebene: das jüngste Jahr, für das sie vorliegt — und nur für diesen
-  // Teilhaushalt. Ohne Nummer (unbekannter Bereich) fragen wir gar nicht erst.
-  const produktJahr = useMemo(() => {
-    const js = (data?.product_years ?? []).slice().sort((a, b) => a - b);
-    return js[js.length - 1] ?? null;
-  }, [data]);
-  // Ohne `year`: der Endpunkt nimmt das jüngste Jahr — benutzt wird die
-  // Antwort nur, wenn es das der Übersicht ist.
-  const { data: latestProducts } = useFetch<ProdukteAntwort>(
+  // Produktebene: das jüngste beschlossene Jahr, für das sie vorliegt — und nur
+  // für diesen Teilhaushalt. Ohne Nummer (unbekannter Bereich) fragen wir gar
+  // nicht erst. Welches Jahr es ist, sagt die Antwort selbst.
+  const { data: produkte } = useFetch<ProdukteAntwort>(
     kanon?.sub_budget != null ? productsUrl(kanon.sub_budget) : null, { shared: true });
-  const produkte = latestProducts && latestProducts.year === produktJahr ? latestProducts : null;
+  const produktJahr = produkte?.year ?? null;
 
   if (loading || !data) {
     return <div className="py-16 text-center text-sm text-muted-foreground">Haushalt wird geladen …</div>;
@@ -331,7 +326,7 @@ function BereichInner() {
   const aktiv = reiterListe.some((r) => r.id === reiter) ? reiter : "ueberblick";
 
   return (
-    <Quellenkontext keys={quellen} year={year}>
+    <Quellenkontext keys={quellen} year={year} ausgaben={{ teilhaushalt: produktJahr }}>
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-muted-foreground">
         <Link href="/haushalt" className="hover:text-foreground">Haushalt {year}</Link>
@@ -552,9 +547,11 @@ function BereichInner() {
               {produktZeilen.length === 1
                 ? <>Die teuerste Aufgabe dieses Bereichs nach Zuschussbedarf,</>
                 : <>Die {produktZeilen.length} teuersten Aufgaben dieses Bereichs nach Zuschussbedarf,</>}
-              {" "}aus dem Teilhaushaltsplan {produktJahr}<Beleg q="teilhaushalt" />. Für das
-              Haushaltsjahr {year} gibt es die Produktebene noch nicht — die Stadt
-              veröffentlicht sie mit den Teilplänen, und unser Bestand endet {produktJahr}.
+              {" "}aus dem Teilhaushaltsplan {produktJahr}<Beleg q="teilhaushalt" />.
+              {produktJahr < year && (
+                <> Für das Haushaltsjahr {year} gibt es die Produktebene noch nicht — die Stadt
+                  veröffentlicht sie mit den Teilplänen, und unser Bestand endet {produktJahr}.</>
+              )}
             </p>
             <Link href="/haushalt/produkte"
               className="mt-2 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-primary">
@@ -785,7 +782,7 @@ function BereichInner() {
 /** Was diese Seite rendert — und damit alles, was sie holt.
  *  Feldliste und Typ kommen aus derselben Zeile: Ein Zugriff auf ein
  *  nicht angefordertes Feld ist ein Fehler beim Bauen, kein leerer Block. */
-const FELDER = ["years", "income_statement", "product_years", "variance_reasons"] as const;
+const FELDER = ["years", "income_statement", "variance_reasons"] as const;
 /** Of the area level: the kinds of income (1–11, `EigeneErtraege`) and the
  *  totals of income and expenses (12, 20) — not the other twenty items. */
 const TEILHAUSHALT_POSTEN = "1,2,3,4,5,6,7,8,9,10,11,12,20";

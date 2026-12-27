@@ -55,6 +55,7 @@ import {
 import { Anteilsbalken, type Anteil } from "@/components/haushalt/anteilsbalken";
 import { Gegenbalken } from "@/components/grafik/gegenbalken";
 import { Beleg, Quellenkontext, Quellenverzeichnis } from "@/components/haushalt/source";
+import { ADOPTED_PRODUCTS_URL } from "@/lib/haushalt-bereich-urls";
 import type { QuellenSchluessel } from "@/lib/haushalt-quellen";
 import { LottiErklaert } from "@/components/haushalt/lotti-erklaert";
 import { cn } from "@/lib/utils";
@@ -120,19 +121,16 @@ const FELDER = ["years", "product_years"] as const;
 export default function PflichtPage() {
   const { data, loading } = useFetch<HaushaltAuswahl<typeof FELDER[number]>>(haushaltUrl(FELDER));
 
-  // Die Produktebene reicht nicht bis ins Planjahr — welches Jahr sie trägt,
-  // sagt die Übersicht.
-  const produktJahr = data?.product_years?.length ? Math.max(...data.product_years) : null;
   // Der erste Jahrgang kommt ebenfalls aus den Daten. „2018" als feste Zahl in
   // den Satz zu schreiben hieße, beim nächsten Nachzug still zu lügen.
   const produktVon = data?.product_years?.length ? Math.min(...data.product_years) : null;
-  // Ohne `year` liefert der Endpunkt das jüngste Jahr mit Produktebene —
-  // dieselbe Liste wie `product_years`. Der Abruf startet damit zusammen mit
-  // der Übersicht statt erst nach ihr (eine Wasserfall-Stufe weniger); ohne
-  // Produktebene kommt ein 404 und `produktdaten` bleibt leer. Benutzt wird
-  // die Antwort nur, wenn ihr Jahr das der Übersicht ist.
-  const { data: latestProducts } = useFetch<ProdukteAntwort>("/council/budget/products");
-  const produktdaten = latestProducts && latestProducts.year === produktJahr ? latestProducts : null;
+  // Der Endpunkt nimmt das jüngste beschlossene Jahr mit Produktebene — das
+  // Jahr, dessen Plan diese Seite zeigt, nicht den Entwurf des kommenden. Der
+  // Abruf startet damit zusammen mit der Übersicht statt erst nach ihr (eine
+  // Wasserfall-Stufe weniger); ohne Produktebene kommt ein 404 und
+  // `produktdaten` bleibt leer.
+  const { data: produktdaten } = useFetch<ProdukteAntwort>(ADOPTED_PRODUCTS_URL);
+  const produktJahr = produktdaten?.year ?? null;
 
   const befunde = useMemo<Map<BereichSchluessel, SpielraumBefund>>(
     () => (produktdaten && produktJahr
@@ -212,7 +210,7 @@ export default function PflichtPage() {
   const weicht = geprueft.filter((r) => r.urteil === "weicht");
 
   return (
-    <Quellenkontext keys={QUELLEN} year={year}>
+    <Quellenkontext keys={QUELLEN} year={year} ausgaben={{ teilhaushalt: produktJahr }}>
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
         <Link href="/haushalt" className="hover:text-foreground">Haushalt</Link>

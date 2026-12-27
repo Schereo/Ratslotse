@@ -3744,6 +3744,11 @@ export interface paths {
          *     dieselbe Liste wie ``product_years`` der Übersicht; 404, wenn es keines
          *     gibt). Seiten, die nur den jüngsten Stand zeigen, müssen so nicht erst die
          *     Jahresliste abwarten, bevor sie fragen dürfen.
+         *
+         *     ``adopted`` nimmt stattdessen das jüngste Jahr, dessen Haushalt
+         *     beschlossen ist: Der Entwurf für 2027 bringt seine Produkte schon mit,
+         *     während die Seite eines Bereichs noch den Plan 2026 zeigt. Gibt es ein
+         *     solches Jahr nicht, bleibt es beim jüngsten.
          */
         get: operations["haushalt_produkte_api_council_budget_products_get"];
         put?: never;
@@ -34921,6 +34926,7 @@ export interface operations {
                 office?: string | null;
                 controllability?: string | null;
                 number?: string | null;
+                adopted?: boolean;
             };
             header?: never;
             path?: never;
@@ -42738,4 +42744,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 90e4519072eff11b8241c515016275d6ea81548b95fabd59dffd62c42c1a5af9
+// vertrag-sha256: 7d3d58f0b85378731b44d62493865f644999db2b643065e46953aac68680d642

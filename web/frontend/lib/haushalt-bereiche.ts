@@ -243,12 +243,39 @@ const NACH_ALIAS: Map<string, Bereich> = new Map(
   ),
 );
 
+/** Schreibweisen, hinter denen ein ANDERER ZUSCHNITT steht: Mit dem Haushalt
+ *  2027 wandert der Sport von der Kultur zur Schule. Schlüssel und Nummer
+ *  bleiben (Links, Jahresvergleich), Name und Klartext nicht — sonst verliert
+ *  „Kultur, Museen, Sport" zwölf Millionen, die der Sport nur mitnimmt. */
+const ZUSCHNITT: Map<string, Pick<Bereich, "name" | "kurz" | "klartext">> = new Map([
+  {
+    name: "Kultur und Museen",
+    kurz: "Kultur & Museen",
+    klartext: "Museen, Bibliothek, Musikschule und Stadtarchiv sowie die Kulturförderung.",
+  },
+  {
+    name: "Schule, Bildung und Sport",
+    kurz: "Schulen & Sport",
+    klartext:
+      "Schulgebäude, Ausstattung und Ganztagsangebote der Stadt als " +
+      "Schulträgerin, dazu Sportstätten und Sportförderung — die Lehrkräfte " +
+      "bezahlt das Land.",
+  },
+].map((z) => [normalisiereBereich(z.name), z]));
+
+/** Steht hinter zwei Bereichsnamen derselbe Name? Reine Schreibweisen („u.",
+ *  doppelte Leerzeichen) zählen als gleich, ein neuer Name nicht. */
+export function gleicherBereichsname(a: string, b: string): boolean {
+  return normalisiereBereich(a) === normalisiereBereich(b);
+}
+
 /** Ergebnis der Auflösung — immer gefüllt, auch für unbekannte Namen. */
 export type BereichKanon = {
   /** `null`, wenn der Name im Wörterbuch fehlt (neuer Jahrgang). */
   key: BereichSchluessel | null;
   sub_budget: number | null;
-  /** Anzeigename; bei unbekanntem Namen der Rohname aus der Datenbank. */
+  /** Anzeigename; bei unbekanntem Namen der Rohname aus der Datenbank, bei
+   *  einem anderen Zuschnitt (`ZUSCHNITT`) der Name dieses Zuschnitts. */
   name: string;
   kurz: string;
   klartext: string | null;
@@ -278,12 +305,13 @@ export function bereichKanon(name: string): BereichKanon {
       bekannt: false,
     };
   }
+  const zuschnitt = ZUSCHNITT.get(normalisiereBereich(name)) ?? b;
   return {
     key: b.key,
     sub_budget: b.sub_budget,
-    name: b.name,
-    kurz: b.kurz,
-    klartext: b.klartext,
+    name: zuschnitt.name,
+    kurz: zuschnitt.kurz,
+    klartext: zuschnitt.klartext,
     bekannt: true,
   };
 }

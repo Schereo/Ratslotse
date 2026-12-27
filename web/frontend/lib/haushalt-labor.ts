@@ -17,8 +17,10 @@ import type { VergleichDaten } from "@/lib/haushalt-vergleich";
 
 /** Der geltende Hebesatz einer Art — und seit wann er gilt.
  *
- *  Tabelle 1105 führt nur Änderungsjahre; die jüngste Zeile ist der geltende
- *  Satz, ihr Jahr sein Beginn. Fehlt die Reihe, gibt es keinen Ersatzwert —
+ *  Tabelle 1105 führt Änderungsjahre, aber je Zeile ALLE Steuerarten: 2025
+ *  änderte sich die Grundsteuer, und die Gewerbesteuer steht mit ihren 439 %
+ *  von 2015 noch einmal daneben. Der Beginn ist deshalb das erste Jahr, seit
+ *  dem der jüngste Satz ununterbrochen gilt. Fehlt die Reihe, gibt es keinen Ersatzwert —
  *  dann verschwindet der Regler lieber, als mit einer geratenen Ausgangslage
  *  zu rechnen (dieselbe Regel wie seit dem 21.08., jetzt je Steuerart). */
 export function hebesatzHeute(
@@ -28,7 +30,10 @@ export function hebesatzHeute(
     .filter((z) => z.kind === art && z.rate != null)
     .sort((a, b) => a.year - b.year);
   const letzte = series.at(-1);
-  return letzte ? { satz: letzte.rate as number, seit: letzte.year } : null;
+  if (!letzte) return null;
+  let i = series.length - 1;
+  while (i > 0 && series[i - 1].rate === letzte.rate) i -= 1;
+  return { satz: letzte.rate as number, seit: series[i].year };
 }
 
 /** Der jüngste Ist-Betrag einer Steuerart aus dem Open-Data-Satz. */
@@ -155,9 +160,31 @@ export function planjahrErgebnisse(
 
 export type PfadPunkt = { year: number; as_of: number };
 
+/** One year on the path. `fest`: the year is as good as over — what somebody
+ *  changes in the lab does not reach it any more. */
+export type PfadJahr = { year: number; ergebnisMio: number; fest?: boolean };
+
+/** The years between the audited reserve and the first plan year. The reserve
+ *  is as of the end of 2025, the draft begins with 2027: without the year in
+ *  between its deficit was skipped and the reserve lasted a year too long.
+ *  `null` if a year has no figure — then there is no path to draw. */
+export function jahreDazwischen(
+  bestandJahr: number, erstesPlanjahr: number, ergebnisMio: (year: number) => number | null,
+): PfadJahr[] | null {
+  const aus: PfadJahr[] = [];
+  for (let year = bestandJahr + 1; year < erstesPlanjahr; year++) {
+    const wert = ergebnisMio(year);
+    if (wert == null) return null;
+    aus.push({ year, ergebnisMio: wert, fest: true });
+  }
+  return aus;
+}
+
 export type RuecklagenPfad = {
-  /** Geprüfter Bestand vor dem ersten Planjahr, in Mio. €. */
+  /** Geprüfter Bestand vor dem ersten Jahr des Pfads, in Mio. €. */
   start: number;
+  /** Das Jahr, an dessen ENDE dieser Bestand geprüft wurde. */
+  startJahr: number;
   /** Der Stand am ENDE jedes Planjahres, in Mio. € — Startpunkt ist die
    *  Rücklage vor dem ersten Jahr. Nie unter 0 gezeichnet. */
   punkte: PfadPunkt[];
@@ -176,20 +203,21 @@ export type RuecklagenPfad = {
  *  hebt ihn für alle Planjahre. Das ist eine Fortschreibung, keine Prognose,
  *  und steht so an der Grafik. */
 export function ruecklagenPfad(
-  ergebnisse: { year: number; ergebnisMio: number }[],
+  ergebnisse: PfadJahr[],
   wirkungMio: number,
   startMio: number,
+  startJahr: number,
 ): RuecklagenPfad {
   let as_of = startMio;
   let kippjahr: number | null = null;
   const punkte: PfadPunkt[] = [];
   for (const e of ergebnisse) {
-    const minus = Math.max(0, -e.ergebnisMio - wirkungMio);
+    const minus = Math.max(0, -e.ergebnisMio - (e.fest ? 0 : wirkungMio));
     as_of -= minus;
     if (as_of < 0 && kippjahr == null) kippjahr = e.year;
     punkte.push({ year: e.year, as_of: Math.max(0, as_of) });
   }
-  return { start: startMio, punkte, kippjahr, letztesPlanjahr: ergebnisse.at(-1)?.year ?? 0 };
+  return { start: startMio, startJahr, punkte, kippjahr, letztesPlanjahr: ergebnisse.at(-1)?.year ?? 0 };
 }
 
 /** Die Zinssätze, die die Stadt zuletzt WIRKLICH gezahlt hat — Zinsaufwand

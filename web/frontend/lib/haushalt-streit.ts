@@ -147,10 +147,11 @@ export function redenJeFraktion(station: StreitStation | null): { label: string;
   return [...zaehler].map(([label, n]) => ({ label, n })).sort((a, b) => b.n - a.n || a.label.localeCompare(b.label));
 }
 
-/** Label der Zeile für Listen ohne erkannte Fraktion im Titel — in der
- *  Praxis Änderungslisten einzelner Ratsmitglieder. Sie bleiben in der
- *  Bilanz sichtbar: Wer sie wegließe, zählte nur die Fraktionen. */
-export const EINZELNE = "Einzelne Ratsmitglieder";
+/** Label of the row for lists whose title names nobody. It said "Einzelne
+ *  Ratsmitglieder", which nobody had written: the lists of single members are
+ *  recognised by name (`council/haushaltsdebatte.py`), what is left over simply
+ *  carries no author. They stay in the count. */
+export const EINZELNE = "Ohne Angabe";
 
 export type BilanzStand = { ein: number; durch: number };
 export type BilanzZeile = { author: string; fa: BilanzStand; rat: BilanzStand };

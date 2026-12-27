@@ -15,7 +15,7 @@ import { X } from "lucide-react";
 import { Gleichhoch } from "@/components/gleichhoch";
 import { Hinweis } from "@/components/haushalt/hinweis";
 import { SegmentText } from "@/components/grafik/gegenbalken";
-import { bereichKanon } from "@/lib/haushalt-bereiche";
+import { bereichKanon, gleicherBereichsname } from "@/lib/haushalt-bereiche";
 import { mitVorzeichen } from "@/components/grafik/format";
 import { HaushaltZeile, bereichSlug, deMio, mio } from "@/lib/haushalt";
 import {
@@ -119,7 +119,7 @@ function Detail({ z, gepinnt, onClose, onOpen, year, vergleich }: {
 }) {
   if (!z) return null;
   const v = vergleich?.zeile ?? null;
-  const umbenannt = v && bereichKanon(v.area).name !== bereichKanon(z.area).name;
+  const umbenannt = v && !gleicherBereichsname(v.area, z.area);
   return (
     <div className="mt-2.5 inline-block rounded-xl border border-border bg-card px-3 py-2.5 shadow-[0_12px_32px_-10px_rgba(2,32,71,0.28)]">
       <div className="flex items-start gap-3">
@@ -161,7 +161,7 @@ function Detail({ z, gepinnt, onClose, onOpen, year, vergleich }: {
           </table>
           {umbenannt && (
             <p className="mt-1 max-w-[46ch] text-[11px] leading-snug text-muted-foreground">
-              {vergleich.year} hieß der Bereich „{bereichKanon(v.area).name}“ – der Zuschnitt kann sich geändert haben.
+              {vergleich.year} hieß der Bereich „{v.area.trim()}“ – der Zuschnitt kann sich geändert haben.
             </p>
           )}
         </>

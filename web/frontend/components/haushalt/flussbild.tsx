@@ -368,6 +368,10 @@ export function Flussbild({ daten, year, onJahrWechsel }: {
 
   const echterStand: "plan" | "ist" = zeigBild.as_of;
   const beideStaende = !!istBild && !!planBild;
+  // The sentence below the picture follows the picture: 2023 was planned with a
+  // deficit and closed with a surplus — "geplanter Überschuss" was wrong twice.
+  const geplant = echterStand === "plan";
+  const woher = geplant ? "" : ` laut Jahresabschluss ${zeigBild.year}`;
 
   const saldoMio = mio(zeigBild.balance) ?? 0;
   // Nur die Seite benennen, die WIRKLICH klemmt: „792,6 statt 792,6 bei den
@@ -419,7 +423,7 @@ export function Flussbild({ daten, year, onJahrWechsel }: {
 
       <div className="mb-1.5 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
         <p className="font-mono text-[10px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
-          Woher das Geld kommt und wofür es eingeplant ist
+          Woher das Geld kommt und wofür es {echterStand === "ist" ? "ausgegeben wurde" : "eingeplant ist"}
         </p>
         <span className="font-mono text-[10px] uppercase text-muted-foreground">
           {echterStand === "ist" ? `Jahresabschluss ${zeigBild.year}` : `Haushaltsplan ${zeigBild.year}`} · Mio. Euro
@@ -506,10 +510,10 @@ export function Flussbild({ daten, year, onJahrWechsel }: {
           Beide Seiten verwenden dieselbe Skala von
           {" "}{deMio(mio(zeigBild.summeLinks))}&#8239;Mio.&nbsp;€.{" "}
           {saldoMio < 0
-            ? `Das zusätzliche schraffierte Band zeigt das geplante Minus von ${deMio(-saldoMio)} Mio. €; es ist keine weitere Einnahmeart.`
+            ? `Das zusätzliche schraffierte Band zeigt das ${geplant ? "geplante " : ""}Minus von ${deMio(-saldoMio)} Mio. €${woher}; es ist keine weitere Einnahmeart.`
             : saldoMio > 0
-              ? `Das zusätzliche Band auf der Ausgabenseite zeigt den geplanten Überschuss von ${deMio(saldoMio)} Mio. €.`
-              : "Die geplanten Einnahmen und Ausgaben sind gleich hoch."}
+              ? `Das zusätzliche Band auf der Ausgabenseite zeigt den ${geplant ? "geplanten " : ""}Überschuss von ${deMio(saldoMio)} Mio. €${woher}.`
+              : `Die ${geplant ? "geplanten" : "tatsächlichen"} Einnahmen und Ausgaben sind gleich hoch.`}
           {!zeigBild.stimmt && " Die Einzelposten stimmen nicht mit der Gesamtsumme überein; die Grafik macht diese Abweichung sichtbar."}
         </p>
       )}

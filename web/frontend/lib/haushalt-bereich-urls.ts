@@ -12,9 +12,12 @@ import { bereichSlug } from "./haushalt";
 
 export const notesUrl = (subBudget: number) => `/council/budget/notes?sub_budget=${subBudget}`;
 export const measuresUrl = (subBudget: number) => `/council/budget/measures?sub_budget=${subBudget}`;
-/** The products of a sub-budget in the latest year with a product level —
- *  without `year` the endpoint picks it (the same list as `product_years`). */
-export const productsUrl = (subBudget: number) => `/council/budget/products?sub_budget=${subBudget}`;
+/** The products of the newest ADOPTED budget — the same year the pages show.
+ *  The endpoint picks it (`adopted`), so nobody has to wait for the list of
+ *  years. Without the switch the draft of the coming year answered: its tasks
+ *  stood on a page about 2026, next to "for 2026 there are none yet". */
+export const ADOPTED_PRODUCTS_URL = "/council/budget/products?adopted=true";
+export const productsUrl = (subBudget: number) => `${ADOPTED_PRODUCTS_URL}&sub_budget=${subBudget}`;
 
 /** The sub-budget of the address, from the fixed table alone — to load ahead
  *  before the main data is there. If the name only matches via the rows of the
