@@ -4694,6 +4694,18 @@ class Store:
                 "report = COALESCE(?, report), sources = COALESCE(?, sources), "
                 "updated = ? WHERE id = ?", (status, bericht, quellen_json, now, job_id))
 
+    def deep_job_resume(self, job_id: str) -> None:
+        """A stopped job goes on writing its partial report — from now on.
+
+        ``created`` moves along because both daily caps count by it: a job
+        stopped yesterday can still be continued (the registry keeps it in
+        memory), and its report was counted neither yesterday nor today."""
+        now = datetime.utcnow().isoformat(timespec="seconds")
+        with self._conn:
+            self._conn.execute(
+                "UPDATE deep_research_jobs SET status = 'laeuft', created = ?, updated = ? "
+                "WHERE id = ?", (now, now, job_id))
+
     def deep_job_get(self, job_id: str, user_id: int) -> dict | None:
         """Job-Zeile — nur für den Eigentümer."""
         row = self._conn.execute(

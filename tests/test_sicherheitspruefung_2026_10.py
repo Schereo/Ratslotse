@@ -172,9 +172,16 @@ def test_partial_reports_have_a_daily_cap_of_their_own():
     try:
         uid = store.create_web_user("teil@test.de", "x", "user", "active", email_verified=True)
         user = {"id": uid, "deep_limit": 2}
-        for _ in range(2):
-            _partial_reports_check(store, user)
-            store.deep_job_update(store.deep_job_anlegen(uid, "Frage"), "teilbericht")
+        store.deep_job_update(store.deep_job_anlegen(uid, "Frage"), "teilbericht")
+        _partial_reports_check(store, user)
+        # One stopped yesterday counts on the day its report is written.
+        yesterday = store.deep_job_anlegen(uid, "Frage")
+        store.deep_job_update(yesterday, "gestoppt")
+        with store._conn:
+            store._conn.execute("UPDATE deep_research_jobs SET created = ? WHERE id = ?", (
+                (datetime.utcnow() - timedelta(days=1)).isoformat(timespec="seconds"), yesterday))
+        store.deep_job_resume(yesterday)
+        store.deep_job_update(yesterday, "teilbericht")
         assert store.deep_jobs_heute(uid) == 0
         with pytest.raises(HTTPException) as zu_viele:
             _partial_reports_check(store, user)
