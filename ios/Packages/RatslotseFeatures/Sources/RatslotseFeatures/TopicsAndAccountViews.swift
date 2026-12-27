@@ -687,6 +687,8 @@ struct AccountView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var notifications: NotificationSettings?
     @State private var prefs: [String: Bool] = [:]
+    @State private var notificationSave: Task<Void, Never>?
+    @State private var notificationSaveCount = 0
     @State private var displayName = ""
     @State private var isSavingDisplayName = false
     @State private var displayNameSaved = false
@@ -1061,7 +1063,7 @@ struct AccountView: View {
         displayName = model.user?.displayName ?? ""
         do {
             notifications = try await model.api.get("/api/account/notifications")
-            prefs = Dictionary(uniqueKeysWithValues: notifications?.kinds.map { ($0.key, $0.enabled) } ?? [])
+            prefs = Self.switches(notifications)
         } catch { self.error = error.localizedDescription }
     }
 
@@ -1071,16 +1073,21 @@ struct AccountView: View {
                 struct Body: Codable, Sendable { let delivery_channel: String }
                 do {
                     if channel == "push" || channel == "both" {
-                        guard await model.requestPushPermission() else { return }
+                        guard await model.requestPushPermission() else {
+                            model.alertMessage = Self.pushDenied
+                            return
+                        }
                     }
                     let updated: User = try await model.api.send(
                         "/api/account/delivery", method: .put, body: Body(delivery_channel: channel)
                     )
                     try await model.adopt(user: updated)
-                } catch { self.error = error.localizedDescription }
+                } catch { model.alertMessage = error.localizedDescription }
             }
         })
     }
+
+    private static let pushDenied = "Push-Mitteilungen sind nicht erlaubt. Öffne die Systemeinstellungen, um sie einzuschalten."
 
     private func deliveryLabel(_ channel: String) -> String {
         switch channel {
@@ -1116,21 +1123,37 @@ struct AccountView: View {
         }
     }
 
+    /// One request after the other, each with all switches as they stand then.
+    /// If the last one fails, they go back to what the server has: a switch
+    /// showing „aus“ while the mails keep coming is worse than none.
     private func saveNotifications() {
         struct Body: Codable, Sendable { let prefs: [String: Bool] }
-        Task {
+        let before = notificationSave
+        notificationSaveCount += 1
+        let save = notificationSaveCount
+        notificationSave = Task {
+            await before?.value
+            guard save == notificationSaveCount else { return }
             do {
                 notifications = try await model.api.send(
                     "/api/account/notifications", method: .put, body: Body(prefs: prefs)
                 )
-            } catch { self.error = error.localizedDescription }
+            } catch {
+                guard save == notificationSaveCount else { return }
+                withAnimation { prefs = Self.switches(notifications) }
+                model.alertMessage = "Die Einstellung konnte nicht gespeichert werden. Bitte versuche es noch einmal."
+            }
         }
+    }
+
+    private static func switches(_ settings: NotificationSettings?) -> [String: Bool] {
+        Dictionary(uniqueKeysWithValues: settings?.kinds.map { ($0.key, $0.enabled) } ?? [])
     }
 
     private func requestPush() {
         Task {
             let granted = await model.requestPushPermission()
-            if !granted { error = "Push-Mitteilungen sind nicht erlaubt. Öffne die Systemeinstellungen, um sie einzuschalten." }
+            if !granted { model.alertMessage = Self.pushDenied }
         }
     }
 

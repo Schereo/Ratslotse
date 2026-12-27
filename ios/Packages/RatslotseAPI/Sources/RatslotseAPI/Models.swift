@@ -2330,9 +2330,16 @@ public struct AskRound: Codable, Sendable {
     public let question: String
     public let answer: String
 
+    /// Cut here, for every caller: the server accepts 300 and 600 characters
+    /// of an earlier round (`AskTurn`) and rejects the whole new question
+    /// otherwise. It counts code points, a Swift `prefix` counts graphemes.
     public init(question: String, answer: String) {
-        self.question = question
-        self.answer = answer
+        self.question = Self.cut(question, to: 300)
+        self.answer = Self.cut(answer, to: 600)
+    }
+
+    private static func cut(_ text: String, to limit: Int) -> String {
+        String(String.UnicodeScalarView(text.unicodeScalars.prefix(limit)))
     }
 }
 
