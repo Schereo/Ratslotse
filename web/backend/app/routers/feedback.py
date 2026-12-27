@@ -466,6 +466,11 @@ UI_EVENTS: dict[str, str] = {
     "roster_regrouped": "roster_regrouped",
     "roster_topic_chosen": "roster_topic_chosen",
     "roster_person_opened": "roster_person_opened",
+    # The page "Pläne" (impact measurement `plaene`): a row opened, a decision
+    # opened from the time band, the prepared question taken.
+    "plan_row_opened": "plan_row_opened",
+    "plan_mark_opened": "plan_mark_opened",
+    "plan_question_taken": "plan_question_taken",
     "topic_question_taken": "topic_question_taken",
     # The agenda as a list (impact measurement `tagesordnung-liste`): shown,
     # an item opened from it, and the search over the agenda used.

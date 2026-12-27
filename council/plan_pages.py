@@ -85,6 +85,11 @@ def _month(iso: str | None) -> str | None:
     return teile[0] if len(teile) == 1 else f"{teile[1]}/{teile[0]}"
 
 
+def _day(iso: str) -> str:
+    year, month, day = iso.split("-")
+    return f"{day}.{month}.{year}"
+
+
 def _end_date(iso: str) -> str:
     teile = iso.split("-")
     if len(teile) == 1:
@@ -184,6 +189,31 @@ def report_note(plan: register.Plan, latest: dict | None, state: str, today: str
     return None
 
 
+def report_brief(plan: register.Plan, latest: dict | None, count: int, state: str, today: str,
+                 report_state: dict) -> dict:
+    """The state of the reports in two short lines, the same shape in every row
+    of the overview. Like :func:`report_note` it speaks of the report, never of
+    the work; why nothing is due yet stands in the opened row."""
+    over = state in ("superseded", "concluded")
+    head = "Noch kein Bericht"
+    detail = None
+    if count:
+        head = "1 Bericht" if count == 1 else f"{count} Berichte"
+        if latest is None:
+            detail = "vor dem Beschluss"
+        elif not over and _days_between(latest["date"], today) > STALE_DAYS:
+            detail = f"keiner seit {_month(latest['date'])}"
+        else:
+            detail = f"zuletzt {_day(latest['date'])}"
+    elif plan.adopted and report_state["state"] == "not_yet_due":
+        young = _days_between(_start_date(plan.adopted.date), today) <= STALE_DAYS
+        detail = f"neu seit {_month(plan.adopted.date)}" if young else f"Überprüfung {_month(plan.review_due)}"
+    elif plan.adopted:
+        head = "Kein Bericht gefunden"
+        detail = f"seit {_month(plan.adopted.date)}" if plan.adopted.template else "im Ratsinformationssystem"
+    return {"head": head, "detail": detail}
+
+
 # ── Zeitband ──────────────────────────────────────────────────────────────
 #
 # Ein Plan ist eine Strecke in der Zeit: vom Beschluss bis zum Laufzeitende,
@@ -275,7 +305,8 @@ def lane(plan: register.Plan, items: list[dict], state: str, today: str) -> dict
             continue
         x = _pos(_mark_date(s), start, end)
         if 0 <= x <= 1:
-            marks.append({"x": x, "date": _mark_date(s), "kind": s["kind"], "oral": s["oral"]})
+            marks.append({"x": x, "date": _mark_date(s), "kind": s["kind"], "oral": s["oral"],
+                          "title": s["title"], "decision_id": s["decision_id"]})
     tail = None
     if plan.predecessor and begin:
         before = register.PLANS[plan.predecessor]
@@ -420,7 +451,10 @@ def _recent_reports(by_plan: dict[str, list[dict]], limit: int = 4) -> list[dict
 
 
 def _upcoming(today: str, limit: int = 4) -> list[dict]:
-    """Was die Pläne selbst als Nächstes vorsehen: Laufzeitende, Überprüfung oder Fortschreibung."""
+    """Was die Pläne selbst als Nächstes vorsehen: Laufzeitende, Überprüfung oder Fortschreibung.
+
+    Each plan once, with its next date: a plan that ends in the year it is to
+    be reviewed would take two of four places."""
     out = []
     for plan in register.PLANS.values():
         if plan.kind == "reference" or status(plan, today) != "running":
@@ -433,8 +467,11 @@ def _upcoming(today: str, limit: int = 4) -> list[dict]:
             out.append({"plan_key": plan.key, "plan_title": plan.title, "kind": "review",
                         "date": _end_date(plan.review_due), "date_label": _month(plan.review_due),
                         "text": "Überprüfung oder Fortschreibung vorgesehen"})
-    out.sort(key=lambda u: (u["date"], u["plan_title"]))
-    return out[:limit]
+    out.sort(key=lambda u: (u["date"], u["plan_title"], u["kind"]))
+    first: dict[str, dict] = {}
+    for u in out:
+        first.setdefault(u["plan_key"], u)
+    return list(first.values())[:limit]
 
 
 # ── Die Einordnung (§ 3.3a): Berichtsstand und Stand laut Stadt ────────────
@@ -548,6 +585,8 @@ def _card(plan: register.Plan, items: list[dict], today: str) -> dict:
     state = status(plan, today)
     latest = _latest_report(plan, items)
     note = report_note(plan, latest, state, today)
+    count = len({_stem(i["template_number"]) or f"top{i['agenda_item_id']}" for i in items if i["role"] in REPORT_ROLES})
+    report_state = report_state_block(plan, items, today)
     return {
         "key": plan.key,
         "title": plan.title,
@@ -565,11 +604,11 @@ def _card(plan: register.Plan, items: list[dict], today: str) -> dict:
         "latest_report": latest,
         "report_note": note,
         "lane": lane(plan, items, state, today),
-        "report_count": len({_stem(i["template_number"]) or f"top{i['agenda_item_id']}"
-                             for i in items if i["role"] in REPORT_ROLES}),
+        "report_count": count,
+        "report_brief": report_brief(plan, latest, count, state, today, report_state),
         "successor": _neighbour(plan.successor),
         "measure_count": len(m["measures"]) if (m := register.measures(plan.key)) else None,
-        "report_state": report_state_block(plan, items, today),
+        "report_state": report_state,
         "status_brief": status_brief(plan.key),
         "brief": content_brief(plan),
         "ends_on": _end_date(plan.end) if plan.end and state == "running" else None,

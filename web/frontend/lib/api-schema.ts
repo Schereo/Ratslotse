@@ -22683,6 +22683,7 @@ export interface components {
             office: string | null;
             /** Policy Field */
             policy_field: string;
+            report_brief: components["schemas"]["PlanReportBrief"];
             /** Report Count */
             report_count: number;
             /** Report Note */
@@ -23295,6 +23296,7 @@ export interface components {
                 /** Value */
                 value: string;
             } | null;
+            report_brief: components["schemas"]["PlanReportBrief"];
             /** Report Count */
             report_count: number;
             /** Report Note */
@@ -23665,6 +23667,8 @@ export interface components {
         PlanLaneMark: {
             /** Date */
             date: string;
+            /** Decision Id */
+            decision_id: number | null;
             /**
              * Kind
              * @enum {string}
@@ -23672,6 +23676,8 @@ export interface components {
             kind: "adoption" | "amendment" | "evaluation" | "report" | "preparation";
             /** Oral */
             oral: boolean;
+            /** Title */
+            title: string;
             /** X */
             x: number;
         };
@@ -24035,6 +24041,16 @@ export interface components {
             template_number: string | null;
             /** Title */
             title: string;
+        };
+        /**
+         * PlanReportBrief
+         * @description Two short lines per row: "12 Berichte" / "zuletzt 08.10.2026".
+         */
+        PlanReportBrief: {
+            /** Detail */
+            detail: string | null;
+            /** Head */
+            head: string;
         };
         /**
          * PlanReportState
@@ -43372,4 +43388,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: b33dfa653974be5a4924de0bd3eb7c242e2a041f8eeeabd9441ffb5b4f0d4064
+// vertrag-sha256: 71ecc666f731b9737213e660e79e6a81ed80389c321edc2635e2ccd234e1cff5

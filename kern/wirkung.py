@@ -501,6 +501,22 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ),
     ),
     Messung(
+        key="plaene",
+        titel="Pläne der Stadt auf einer Zeitachse",
+        frage=("Lesen Leute nach, was aus einem Plan geworden ist, wenn Beschluss, "
+               "Laufzeit und Berichte auf einer Achse stehen?"),
+        ziel=("Mindestens zehn Konten öffnen die Seite in 30 Tagen, und mindestens die "
+              "Hälfte klappt eine Zeile auf oder öffnet einen Plan. Die alte "
+              "Ziel-Seite hatte keinen Zähler."),
+        pruefen_am="2027-03-01",
+        trichter=(
+            Trichter("Zeile aufgeklappt", ("plans", "plan_row_opened")),
+            Trichter("Zum Plan", ("plans", "plan_opened")),
+            Trichter("Vom Zeitband zum Beschluss", ("plans", "plan_mark_opened")),
+            Trichter("Den Rat fragen", ("plans", "plan_question_taken")),
+        ),
+    ),
+    Messung(
         key="themen-fragen",
         titel="Frag den Rat: Fragen zu den eigenen Themen",
         frage=("Fragen Konten mit eigenen Themen eher etwas, wenn die leere "

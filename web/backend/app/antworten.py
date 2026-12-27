@@ -8530,6 +8530,14 @@ class PlanLaneMark(TypedDict):
     date: str
     kind: PlanItemRole
     oral: bool
+    title: str
+    decision_id: int | None
+
+
+class PlanReportBrief(TypedDict):
+    """Two short lines per row: "12 Berichte" / "zuletzt 08.10.2026"."""
+    head: str
+    detail: str | None
 
 
 class PlanLane(TypedDict):
@@ -8691,6 +8699,7 @@ class PlanCard(TypedDict):
     #: Der Satz daneben: Die Lücke sagt etwas über die Berichte, nicht über die Arbeit (§ 3.3a).
     lane: PlanLane
     report_count: int
+    report_brief: PlanReportBrief
     successor: PlanNeighbour | None
     #: Zahl der Maßnahmen laut geprüfter Liste; ``None``: keine Liste.
     measure_count: int | None

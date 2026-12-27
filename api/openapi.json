@@ -33795,6 +33795,9 @@
             "title": "Policy Field",
             "type": "string"
           },
+          "report_brief": {
+            "$ref": "#/components/schemas/PlanReportBrief"
+          },
           "report_count": {
             "title": "Report Count",
             "type": "integer"
@@ -33922,6 +33925,7 @@
           "report_note",
           "lane",
           "report_count",
+          "report_brief",
           "successor",
           "measure_count",
           "report_state",
@@ -35521,6 +35525,9 @@
               "null"
             ]
           },
+          "report_brief": {
+            "$ref": "#/components/schemas/PlanReportBrief"
+          },
           "report_count": {
             "title": "Report Count",
             "type": "integer"
@@ -35971,6 +35978,7 @@
           "report_note",
           "lane",
           "report_count",
+          "report_brief",
           "successor",
           "measure_count",
           "report_state",
@@ -36556,6 +36564,13 @@
             "title": "Date",
             "type": "string"
           },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "kind": {
             "enum": [
               "adoption",
@@ -36571,6 +36586,10 @@
             "title": "Oral",
             "type": "boolean"
           },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
           "x": {
             "title": "X",
             "type": "number"
@@ -36580,7 +36599,9 @@
           "x",
           "date",
           "kind",
-          "oral"
+          "oral",
+          "title",
+          "decision_id"
         ],
         "title": "PlanLaneMark",
         "type": "object"
@@ -37557,6 +37578,28 @@
           "decision_id"
         ],
         "title": "PlanReport",
+        "type": "object"
+      },
+      "PlanReportBrief": {
+        "description": "Two short lines per row: \"12 Berichte\" / \"zuletzt 08.10.2026\".",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "head": {
+            "title": "Head",
+            "type": "string"
+          }
+        },
+        "required": [
+          "head",
+          "detail"
+        ],
+        "title": "PlanReportBrief",
         "type": "object"
       },
       "PlanReportState": {
