@@ -51,7 +51,7 @@ load_dotenv(ROOT / ".env")
 
 from council import anlagentext, finanzquellen  # noqa: E402
 from council.haushaltsdebatte import saeubern, top_abschnitt  # noqa: E402
-from council.protocols import page_offsets  # noqa: E402
+from council.protocols import page_offsets, public_part  # noqa: E402
 from council.store import CouncilStore  # noqa: E402
 from council.vorlagen import _session  # noqa: E402
 from kern.stopp import Stopp  # noqa: E402
@@ -110,11 +110,14 @@ def pruefen(store: CouncilStore, art: str, z: dict, daten: bytes) -> dict:
     (``neu``), oder warum nicht (``gesperrt``)."""
     seiten = anlagentext.pdf_seiten(daten, anlagentext.PYMUPDF)
     neu = "\n".join(seiten)
+    offsets = page_offsets(seiten)
     if art == "anlagen":
         neu = anlagentext.beurteilen(neu)
+    elif art == "protokolle":
+        neu, offsets = public_part(neu, offsets)
     alt = z["raw_text"] or ""
     # Die Offsets gelten für GENAU diesen Text — aus denselben Seiten.
-    e = {"seiten": len(seiten), "offsets": page_offsets(seiten), "neu": neu,
+    e = {"seiten": len(seiten), "offsets": offsets, "neu": neu,
          "risse_vorher": wortrisse(alt, neu),
          "risse_nachher": wortrisse(neu, alt), "zeichen_alt": len(alt), "zeichen_neu": len(neu),
          "gesperrt": None}
