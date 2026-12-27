@@ -867,6 +867,9 @@ Schalter `heute-neu`. Ohne ihn gilt die bisherige Anordnung.
   Themen-Karten. Der Haken an der Zeile und „Alles gesehen“ wirken wie ein Blick
   auf die Übersicht; „Wieder einblenden“ nimmt ihn zurück, solange die Seite
   offen ist (`POST /api/topics/overview-seen/undo`).
+- **Protokolle im Rückblick**: Ein Protokoll zählt mit, wenn seine Sitzung beim
+  Eingang höchstens ein Jahr zurücklag (`updates_since`, `ARCHIVE_DAYS`). Ältere
+  kommen nur, wenn wir das Archiv auffüllen. Das gilt auch ohne den Schalter.
 - **Eingabefeld „Frag den Rat“**: Die Frage geht mit auf `/fragen` und wird dort
   gestellt (`components/today/ask-field.tsx`, Marke aus `lib/chip-frage.ts`).
   Leer abgeschickt öffnet es die Seite, `/` setzt den Fokus hinein.
