@@ -4595,7 +4595,7 @@ def deep_research_teilbericht(job_id: str, user: dict = Depends(require_active),
     try:
         # Status VOR dem Thread-Start zurück auf laeuft — andersherum könnte der
         # (schnelle) Thread sein „teilbericht" schreiben und würde überschrieben.
-        ratslotse.deep_job_update(job_id, "laeuft")
+        ratslotse.deep_job_resume(job_id)
         settings = get_settings()
         deepresearch.teilbericht_starten(job, settings.ratslotse_db, settings.council_db)
     finally:
