@@ -61,7 +61,7 @@ function Row({ s, firstYear, inView, year, read, locked, onRead, field }: {
   const layers = field === undefined ? s.layers : s.layers.filter((l) => l.field === field);
   const inYear = (y: number) => layers.reduce((n, l) => n + l.counts[y], 0);
   const all = Array.from({ length: years }, (_, y) => s.layers.reduce((n, l) => n + l.counts[y], 0));
-  const shown = year !== null ? inYear(year) : field === undefined ? s.total : layers.reduce((n, l) => n + l.counts.reduce((a, b) => a + b, 0), 0);
+  const shown = year !== null ? inYear(year) : layers.reduce((n, l) => n + l.total, 0);
   const example = year === null ? null : s.examples[year];
   const parts = (y: number) => s.layers.filter((l) => l.counts[y] > 0);
   const { box, slider } = useReading({

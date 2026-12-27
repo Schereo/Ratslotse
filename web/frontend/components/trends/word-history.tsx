@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type CSSProperties, type FormEvent } from "react";
+import { Fragment, useState, type CSSProperties, type FormEvent } from "react";
+import Link from "next/link";
 import { ArrowRight, Search } from "lucide-react";
 import { Aufklapp } from "@/components/aufklapp";
 import { Card, ChartSkeleton, Input, Segmented, Skeleton } from "@/components/ui";
@@ -12,7 +13,7 @@ import { cn, formatDate } from "@/lib/utils";
 import type { ApiAntwort } from "@/lib/vertrag";
 import { fieldColour } from "./field-icon";
 import { Head, NEW_WORDS, WORD_CHART } from "./frame";
-import { ItemLink } from "./item-link";
+import { ItemLink, useItemHref } from "./item-link";
 import { ReadCard, useSpot } from "./reading";
 import { YearColumns } from "./year-columns";
 import type { Overview } from "./view";
@@ -28,7 +29,32 @@ const UNIT = { agenda: ["Sitzung", "Sitzungen"], debate: ["Wortbeitrag", "Wortbe
 const counted = (n: number, s: Source) => `${n} ${UNIT[s][n === 1 ? 0 : 1]}`;
 const peak = (values: number[]) => values.indexOf(Math.max(...values));
 
-function YearItems({ word, source, year }: { word: string; source: Source; year: number }) {
+/** A subject the agenda of several sessions named: one line per committee with
+ *  every date as a link, so that the sessions the column counts can be found
+ *  again. The year stands above the list. */
+function ItemWithSessions({ item }: { item: Items["items"][number] }) {
+  const href = useItemHref();
+  const committees = [...new Set(item.sessions.map((s) => s.committee))];
+  return (
+    <div className="py-2">
+      <Link href={href(item)} prefetch={false} className="block text-sm leading-snug text-foreground hover:text-primary hover:underline">{item.title}</Link>
+      {committees.map((committee) => (
+        <p key={committee} className="mt-0.5 text-meta text-muted-foreground">
+          {committee}:{" "}
+          {item.sessions.filter((s) => s.committee === committee).map((s, i) => (
+            <Fragment key={s.ksinr}>
+              {i > 0 && ", "}
+              <Link href={href({ ...s, title: item.title })} prefetch={false} aria-label={`${committee}, ${formatDate(s.date)}`} className="tabular-nums hover:text-primary hover:underline">{formatDate(s.date).slice(0, 6)}</Link>
+            </Fragment>
+          ))}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+/** `total`: what the column of the year counts. */
+function YearItems({ word, source, year, total }: { word: string; source: Source; year: number; total: number }) {
   const [all, setAll] = useState(false);
   const { data, loading } = useFetch<Items>(`/council/trends/word/items?q=${encodeURIComponent(word)}&source=${source}&year=${year}`);
   if (loading) return <div className="space-y-3 py-3"><Skeleton className="h-9" /><Skeleton className="h-9" /></div>;
@@ -36,10 +62,15 @@ function YearItems({ word, source, year }: { word: string; source: Source; year:
   const shown = all ? data.items : data.items.slice(0, FIRST);
   return (
     <div className="pt-3">
+      <p className="pb-2 text-meta text-muted-foreground">
+        {data.items.length} {data.items.length === 1 ? "Punkt" : "Punkte"} {source === "agenda" ? `in ${counted(total, "agenda")}` : `mit ${total} ${total === 1 ? "Wortbeitrag" : "Wortbeiträgen"}`}
+      </p>
       <ul className="grid gap-x-8 @3xl:grid-cols-2">
         {shown.map((i) => (
           <li key={`${i.ksinr}-${i.item_number}-${i.title}`} className="border-t border-border/60">
-            <ItemLink item={i} extra={i.contributions ? counted(i.contributions, "debate") : undefined} />
+            {i.sessions.length > 1
+              ? <ItemWithSessions item={i} />
+              : <ItemLink item={i} extra={i.contributions ? counted(i.contributions, "debate") : undefined} />}
           </li>
         ))}
       </ul>
@@ -105,7 +136,7 @@ function Chart({ h, source, note }: { h: History; source: Source; note: string |
         </p>
       )}
       <Aufklapp offen={listed && values[year] > 0}>
-        <YearItems key={`${subject}-${year}`} word={h.word} source={source} year={h.first_year + year} />
+        <YearItems key={`${subject}-${year}`} word={h.word} source={source} year={h.first_year + year} total={values[year]} />
       </Aufklapp>
     </div>
   );

@@ -2427,6 +2427,9 @@ class MovementsResponse(TypedDict):
     #: Je Oldenburg-Status die Zahl der Bewegungen unter den übrigen Filtern,
     #: für die Filter-Chips; ``unjudged`` zählt die noch unbeurteilten.
     counts: dict[str, int]
+    #: Je Themenfeld die Zahl der Bewegungen unter den übrigen Filtern (Stand
+    #: und Suche), für die Feld-Chips. Ein Feld ohne Treffer fehlt.
+    field_counts: dict[str, int]
 
 
 class MovementDocument(TypedDict):
@@ -7690,12 +7693,15 @@ class TrendLayer(TypedDict):
     field: str | None
     #: One number per year from ``first_year`` to ``last_year``.
     counts: list[int]
+    #: All of them, also from before ``first_year``.
+    total: int
 
 
 class TrendSubject(TypedDict):
     """A place or project and what was decided or reported on it, year by year."""
     slug: str
     name: str
+    #: As many as the page of the subject lists, also from before ``first_year``.
     total: int
     years: int
     #: Most frequent field first, the rest last.
@@ -7736,6 +7742,13 @@ class TrendWord(TypedDict):
     minutes_until: str | None
 
 
+class TrendWordSession(TypedDict):
+    date: str
+    committee: str
+    ksinr: int
+    item_number: str | None
+
+
 class TrendsOverview(TypedDict):
     #: First day of the running half-year.
     since: str
@@ -7763,6 +7776,9 @@ class TrendsOverview(TypedDict):
 class TrendWordItem(TrendItem):
     #: Contributions with the word; ``None`` for the agenda.
     contributions: int | None
+    #: Every session of the year with this subject, newest first. Over all
+    #: items these are the sessions the column counts.
+    sessions: list[TrendWordSession]
 
 
 class TrendWordItems(TypedDict):

@@ -2881,7 +2881,9 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
             "SELECT decision_id FROM council_goal_links WHERE goal = ?", (goal,))}
 
     def goal_summary(self) -> dict:
-        """Per goal: counts of relevant decisions by stance."""
+        """Per goal: counts of relevant decisions by stance — of those that
+        still exist. Minutes read anew give their decisions new ids; the links
+        of the old ones stay behind and made 643 of 355 (23.12.2026)."""
         agg: dict[str, dict] = {}
         for goal, stance, c in self._conn.execute(
             "SELECT gl.goal, gl.stance, COUNT(*) FROM council_goal_links gl JOIN council_decisions d "

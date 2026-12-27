@@ -12,7 +12,7 @@ const HEADS = {
   divided: ["Worüber der Rat uneins ist", ""],
   debates: ["Worüber am meisten gesprochen wurde", "Wortbeiträge zu einem Punkt in einer Sitzung, letzte zwölf Monate."],
   evenings: ["Wie lange der Rat tagt", ""],
-  subjects: ["Was immer wiederkommt", "Orte und Projekte, zu denen fast jedes Jahr etwas beschlossen oder berichtet wurde. Wo das Band am breitesten ist, ging es am häufigsten darum."],
+  subjects: ["Was immer wiederkommt", "Orte und Projekte, zu denen fast jedes Jahr etwas beschlossen oder berichtet wurde. Wo das Band am breitesten ist, ging es am häufigsten darum. Die Zahl rechts zählt alle seit 2006."],
   piles: ["Zuletzt entschieden", "Die wichtigsten Beschlüsse je Themenfeld, letzte zwölf Monate."],
 } as const;
 
