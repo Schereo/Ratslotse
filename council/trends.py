@@ -449,6 +449,113 @@ NEW_WORDS: tuple[tuple[int, str, str], ...] = (
 )
 
 
+# --- One word takes the place of another ----------------------------------------
+
+@dataclass(frozen=True)
+class Spelling:
+    """A word as the page writes it, and how to find it in a text. `sure` is in
+    every hit: looking for plain letters first is ten times faster than the pattern."""
+    text: str
+    sure: str
+    pattern: re.Pattern[str]
+
+    def stands_in(self, text: str) -> bool:
+        return self.sure in text and bool(self.pattern.search(text))
+
+
+def _spelling(text: str, sure: str, pattern: str) -> Spelling:
+    return Spelling(text, sure, re.compile(rf"\b{pattern}"))
+
+
+#: Two words for much the same thing, the second of which took over. Read by
+#: hand (27.12.2026) from the original text of the minutes. Not taken: "Bürger"
+#: and "Einwohner" (how questions are recorded, not how people speak),
+#: "Radfahrer" and "Radfahrende" (it turned back), "Energiewende" and
+#: "Wärmewende" (a handful of minutes a year).
+WORD_CHANGES: tuple[tuple[Spelling, Spelling], ...] = (
+    (_spelling("behindertengerecht", "ehindertengerecht", "[bB]ehindertengerecht"),
+     _spelling("barrierefrei", "arrierefrei", "[bB]arrierefrei")),
+    (_spelling("Hauptschule", "Hauptschul", "Hauptschul"), _spelling("Oberschule", "Oberschul", "Oberschul")),
+    (_spelling("Internet", "Internet", "Internet"), _spelling("digital", "igital", "[dD]igital")),
+    (_spelling("Lehrer", "Lehrer", r"Lehrer(?:n|s|in|innen)?\b"), _spelling("Lehrkräfte", "Lehrkr", "Lehrkr[aä]ft")),
+    (_spelling("Studenten", "Student", r"Student(?:en|in|innen)?\b"),
+     _spelling("Studierende", "Studierende", "Studierende")),
+    (_spelling("Mitarbeiter", "Mitarbeiter", r"Mitarbeiter(?:n|s|in|innen)?\b"),
+     _spelling("Mitarbeitende", "Mitarbeitende", "Mitarbeitende")),
+)
+_BROKEN_WORD = re.compile(r"-\s?\n(?=[a-zäöü])")
+
+
+def count_changes(minutes: Iterable[tuple[int, str]], years: Sequence[int]) -> list[tuple[list[int], list[int]]]:
+    """Per pair of :data:`WORD_CHANGES` in how many minutes of each year the
+    two words stand. Minutes, not mentions: "Mitarbeiterinnen und Mitarbeiter"
+    says it twice, and one long debate would make a year."""
+    seen: Counter[tuple[str, int]] = Counter()
+    for year, text in minutes:
+        whole = _BROKEN_WORD.sub("", text)
+        seen.update((word.text, year) for pair in WORD_CHANGES for word in pair if word.stands_in(whole))
+    return [([seen[before.text, y] for y in years], [seen[after.text, y] for y in years]) for before, after in WORD_CHANGES]
+
+
+def ahead_since(before: Sequence[int], after: Sequence[int]) -> int | None:
+    """Index of the year from which on the new word was never behind again,
+    ``None`` while it still is."""
+    since = None
+    for i in range(len(after) - 1, -1, -1):
+        if after[i] < before[i]:
+            break
+        if after[i] > before[i]:
+            since = i
+    return since
+
+
+# --- Council and committee ------------------------------------------------------
+
+def council_and_committee(decisions: Iterable[dict[str, Any]]) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+    """Per template the last word of a committee before the council's, and the
+    council's own, oldest first. ``decisions`` carry ``template``, ``committee``,
+    ``day`` and ``id``; templates that only one of the two voted on are left out."""
+    by_template: dict[str, list[dict[str, Any]]] = {}
+    for d in decisions:
+        by_template.setdefault(d["template"], []).append(d)
+
+    def when(d: dict[str, Any]) -> tuple[str, int]:
+        return d["day"], d["id"]
+    out: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    for rows in by_template.values():
+        council = max((d for d in rows if d["committee"] == "Rat"), key=when, default=None)
+        committee = council and max((d for d in rows if d["committee"] != "Rat" and d["day"] <= council["day"]),
+                                    key=when, default=None)
+        if council and committee:
+            out.append((committee, council))
+    return sorted(out, key=lambda pair: when(pair[1]))
+
+
+@dataclass(frozen=True)
+class SecondTry:
+    """A matter the council rejected and later adopted. Both decisions as
+    ``(session, item number)``: their ids change when minutes are read again."""
+    title: str
+    note: str
+    rejected: tuple[int, str]
+    accepted: tuple[int, str]
+
+
+#: Read by hand from all 95 rejections of the council (27.12.2026), the newest first.
+SECOND_TRIES: tuple[SecondTry, ...] = (
+    SecondTry("Öffentliche Toiletten", "Beschlossen ist ein Konzept für die Stadtteile, für Spielplätze eine Prüfung.",
+              (4299, "12.3"), (4695, "14.11")),
+    SecondTry("Satzung gegen Zweckentfremdung von Wohnungen", "Beide Male ging es um den Auftrag für einen Entwurf.",
+              (3179, "11.2"), (4513, "17.6")),
+    SecondTry("Pflegeeinrichtung an der Schinkelstraße", "Der erste Plan sah auch Wohnungen und Gewerbe vor.",
+              (2737, "7.1"), (3180, "14.1")),
+    SecondTry("Straßenausbaubeiträge abschaffen", "Seitdem zahlen Anlieger nicht mehr für den Ausbau ihrer Straße.",
+              (2277, "12.3"), (3175, "7.1")),
+    SecondTry("Bettensteuer aufheben", "Im November 2012 kam sie neu, im April 2013 fiel sie endgültig.",
+              (1756, "6.3"), (1757, "9.9")),
+)
+
+
 # --- The evening of a session -------------------------------------------------
 
 _CLOCK = re.compile(r"(\d{1,2})[:.](\d{2})")

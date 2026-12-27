@@ -19,13 +19,13 @@ from council.matters import top_nummer
 from council.store import CouncilStore
 from council.store_trends import WORD_ROW_LIMIT
 from council.topics import POLICY_FIELDS
-from council.trends import (FIRST_YEAR, MIN_EVENING, NEW_WORDS, SUGGESTIONS, TOPICS, Word, field_of,
-                            is_formal, lead_and_condition, main_rows, minutes_between, months_back, movement, other_forms,
+from council.trends import (FIRST_YEAR, MIN_EVENING, NEW_WORDS, SECOND_TRIES, SUGGESTIONS, TOPICS, WORD_CHANGES, Word,
+                            ahead_since, council_and_committee, count_changes, field_of, is_formal, lead_and_condition, main_rows, minutes_between, months_back, movement, other_forms,
                             parse_word, piles, says_nothing, short_title, subject_key, topics_of, windows)
 
-from .antworten import (TrendDebate, TrendDecision, TrendEvening, TrendField, TrendItem, TrendNewWord,
-                        TrendPile, TrendSheet, TrendsOverview, TrendSubject, TrendTopic, TrendTopicLink,
-                        TrendVote, TrendWord, TrendWordItem, TrendWordItems, TrendWordSession)
+from .antworten import (TrendDebate, TrendDecision, TrendEvening, TrendField, TrendFollows, TrendItem, TrendNewWord,
+                        TrendPile, TrendSecondTry, TrendSheet, TrendsOverview, TrendSubject, TrendTopic, TrendTopicLink,
+                        TrendTurn, TrendVoice, TrendVote, TrendWord, TrendWordChange, TrendWordItem, TrendWordItems, TrendWordSession)
 from .faction_overview import PREVIOUS_BEGIN
 from .majorities import short_committee
 
@@ -212,6 +212,52 @@ def _subjects(store: CouncilStore, last_year: int) -> list[TrendSubject]:
     return out
 
 
+def _voice(row: dict) -> TrendVoice:
+    return {"decision_id": row["id"], "date": row["day"], "committee": short_committee(row.get("committee", "Rat")),
+            "outcome": row["outcome"]}
+
+
+def _follows(store: CouncilStore) -> TrendFollows | None:
+    pairs = council_and_committee(store.template_votes())
+    if not pairs:
+        return None
+    both = Counter(council["outcome"] for committee, council in pairs if committee["outcome"] == council["outcome"])
+    turns: list[TrendTurn] = [
+        {"title": short_title(council["title"]).strip("„“"), "committee": _voice(committee), "council": _voice(council)}
+        for committee, council in reversed(pairs) if committee["outcome"] != council["outcome"]]
+    return {"since_year": int(pairs[0][1]["day"][:4]), "templates": len(pairs), "accepted": both["accepted"],
+            "rejected": both["rejected"], "turns": turns}
+
+
+def _second_tries(store: CouncilStore) -> list[TrendSecondTry]:
+    found = store.decisions_at(at for t in SECOND_TRIES for at in (t.rejected, t.accepted))
+    # Where minutes read again say something else, the matter is gone rather than wrong.
+    return [{"title": t.title, "note": t.note, "rejected": _voice(found[t.rejected]), "accepted": _voice(found[t.accepted])}
+            for t in SECOND_TRIES
+            if found.get(t.rejected, {}).get("outcome") == "rejected" and found.get(t.accepted, {}).get("outcome") == "accepted"]
+
+
+#: The minutes are 60 MB of text; they change a few times a week, the page is
+#: put together anew after every write to the database.
+_counted: dict[tuple[tuple[str, int, str], int], list[TrendWordChange]] = {}
+
+
+def _word_changes(store: CouncilStore, last_year: int) -> list[TrendWordChange]:
+    key = store.minutes_state(), last_year
+    known = _counted.get(key)
+    if known is None:
+        counts = count_changes(store.minutes_texts(FIRST_YEAR), range(FIRST_YEAR, last_year + 1))
+        known = []
+        for (old, new), (before, after) in zip(WORD_CHANGES, counts, strict=True):
+            since = ahead_since(before, after)
+            known.append({"before": old.text, "after": new.text, "before_counts": before, "after_counts": after,
+                          "since": None if since is None else FIRST_YEAR + since})
+        known.sort(key=lambda c: c["since"] or last_year + 1)
+        _counted.clear()
+        _counted[key] = known
+    return known
+
+
 def _piles(store: CouncilStore, since: str) -> list[TrendPile]:
     rows = store.voted_decisions(since)
     chosen = piles(rows, store.matter_by_decision([r["id"] for r in rows]))
@@ -258,6 +304,9 @@ def build(store: CouncilStore, today: date | None = None) -> TrendsOverview:
         "debates": _debates(store, a_year),
         "subjects": _subjects(store, today.year),
         "evenings": _evenings(store),
+        "follows": _follows(store),
+        "second_tries": _second_tries(store),
+        "word_changes": _word_changes(store, today.year),
         "piles": _piles(store, a_year),
     }
 

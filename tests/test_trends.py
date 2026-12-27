@@ -6,7 +6,7 @@ from datetime import date
 
 import pytest
 
-from council.trends import lead_and_condition, movement, parse_word, piles, short_title, windows
+from council.trends import ahead_since, council_and_committee, count_changes, lead_and_condition, movement, parse_word, piles, short_title, windows
 
 
 def test_windows_are_half_years_without_gap_or_overlap():
@@ -67,3 +67,32 @@ def test_a_pile_holds_a_matter_once_with_the_councils_word():
             row(4, "Verlängerung der Veränderungssperre 95 (Südstraße)", "2026-06-29", "Rat", interest=60),
             row(5, "Jahresabschluss 2025", "2026-06-29", "Rat", interest=90)]
     assert [d["id"] for d in piles(rows, {1: 7, 2: 7})["verkehr"]] == [3, 2]
+
+
+def test_the_council_is_compared_with_the_last_committee_before_it():
+    def row(n, day, committee, outcome, template="24/1"):
+        return {"id": n, "day": day, "committee": committee, "outcome": outcome, "template": template}
+    pairs = council_and_committee([
+        row(1, "2024-01-01", "Schulausschuss", "rejected"),
+        row(2, "2024-02-01", "Finanzausschuss", "accepted"),
+        row(3, "2024-02-20", "Rat", "rejected"),
+        # After the council nobody can have advised it.
+        row(4, "2024-03-01", "Schulausschuss", "rejected"),
+        row(5, "2024-02-20", "Rat", "accepted", "24/2"),
+    ])
+    assert [(a["id"], b["id"]) for a, b in pairs] == [(2, 3)]
+
+
+def test_a_word_change_counts_minutes_and_reads_broken_words():
+    counts = count_changes([(2020, "Mitarbeiter und Mitarbeiterinnen, die Mitarbei-\ntenden"), (2021, "Mitarbeiterparkplatz")],
+                           [2020, 2021])
+    assert counts[-1] == ([1, 0], [1, 0])
+
+
+@pytest.mark.parametrize(("before", "after", "since"), [
+    ([5, 1, 3, 1], [0, 2, 2, 4], 3),
+    ([5, 1, 2, 1], [0, 2, 2, 4], 1),
+    ([1, 5], [2, 4], None),
+])
+def test_a_word_is_ahead_only_from_where_it_stays_ahead(before, after, since):
+    assert ahead_since(before, after) == since

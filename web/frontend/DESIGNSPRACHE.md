@@ -562,6 +562,15 @@ iOS-Schrift.
     Keine Lautstärke-Welle: Protokolle kürzen Beiträge, ihre Länge sagt nichts.
   - **Sitzungsdauer:** Uhr für das gewählte Jahr, daneben Säulen in
     Hafenblau, je später, desto dunkler; der Strich ist die längste Sitzung.
+  - **Ausschuss und Rat:** ein breites Band für das, was beide angenommen
+    haben, je eine graue Linie für das, was beide abgelehnt haben, und in
+    Hafenblau die wenigen Vorlagen, bei denen der Rat anders entschied. Voller
+    Punkt heißt angenommen, Ring abgelehnt; das gilt auch für **Erst abgelehnt,
+    später angenommen**, wo die Linie dazwischen so lang ist wie die Zeit.
+  - **Wörter lösen sich ab:** je Paar eine kleine Grafik, das alte Wort grau,
+    das neue in Hafenblau mit Fläche; der Punkt steht im Jahr, seit dem das
+    neue häufiger ist. Gezählt werden Protokolle, nicht Nennungen. Wer ein Jahr
+    liest, liest es in allen Paaren; die Zeile unter den Wörtern nennt es.
   - **Was immer wiederkommt:** je Ort ein Band über die Jahre, geschichtet nach
     Themenfeld, höchstens drei plus „Übriges“. Jede Zeile hat ihre eigene
     Skala, deshalb steht die Zahl am Ende. Wer ein Jahr liest, sieht es in
@@ -574,14 +583,14 @@ iOS-Schrift.
   jede Station im Rat. **Kein Fortschrittsbalken:** durchgehend ein Ton, die
   Gegenwart ist ein 1,5-px-Strich in Signal-Orange (ein Marker, keine Fläche)
   quer durch alle Bänder; nichts ist „bis heute gefüllt“. Was das Band sagt,
-  sagt es über die Form: gefüllt im Primär-Tint (bg /20, Rahmen /45) =
-  beschlossen · gefüllt neutral (Muted /15, Rahmen /45) = zur Kenntnis
+  sagt es über die Form: gefüllt im Primär-Tint (bg /25, dunkel /35, ohne
+  Rahmen) = beschlossen · gefüllt neutral (Muted /20, dunkel /30) = zur Kenntnis
   genommen · 1,5 px gestrichelt = in Arbeit (gestrichelt heißt „noch nicht“,
   § 4) · läuft per Maske blass aus = ohne Enddatum, kommt blass herein =
-  begann vor der Achse. Marken: Punkt 7 ⌀ gefüllt = Bericht mit Vorlage, Ring
-  = mündlich, ohne Text · Strich 2,5 × 16 = Beschluss über den Plan · Raute
-  7 px = vorgesehene Überprüfung · 2-px-Spur davor = Laufzeit des Vorgängers,
-  gepunktet bis zum Band verbunden. Höhe 10 px (Übersicht) / 14 px (Kopfbühne,
+  begann vor der Achse. Marken: Punkt 9 ⌀ gefüllt = Bericht mit Vorlage, Ring
+  = mündlich, ohne Text · Strich 3 × 22 = Beschluss über den Plan · Raute
+  9 px = vorgesehene Überprüfung · 2-px-Spur davor = Laufzeit des Vorgängers,
+  gepunktet bis zum Band verbunden. Höhe 14 px (Übersicht) / 16 px (Kopfbühne,
   Marken 11 ⌀). Lagen kommen als Anteile der Achse aus dem Backend
   (`council/plan_pages.py`); gezeichnet wird mit Prozent-Lagen, kein SVG.
   **Übersicht:** alle Pläne auf EINER Achse (Bestand ab 2018 bis zehn Jahre
@@ -590,7 +599,14 @@ iOS-Schrift.
   Zeile zu Zeile durch. Unter 672 px Kartenbreite steht das Band unter dem
   Titel — dieselbe Achse, der Strich für heute liegt in jeder Karte an
   derselben Stelle. Das Band ist rein bildlich (`aria-hidden`): Was es zeigt,
-  steht als Text daneben. **Kopfbühne der Planseite:** eigene Achse je Plan,
+  steht als Text daneben — die Berichtslage in jeder Zeile in genau zwei kurzen
+  Zeilen („12 Berichte“ / „zuletzt 08.10.2026“), alles Weitere aufgeklappt.
+  Unter der Maus nennt eine Karte Datum, Art und Titel der nächsten Marke, ein
+  Klick darauf öffnet den Beschluss (`components/plans/plan-lane.tsx`).
+  **Kopf der Übersicht:** dieselbe Idee einmal groß, ein Strahl um „heute“:
+  links durchgezogen die zwei letzten Berichte, rechts gestrichelt die zwei
+  nächsten Termine laut Plan; schmal läuft er senkrecht. Die Legende nennt drei
+  Zeichen, die übrigen stehen hinter „Alle Zeichen“. **Kopfbühne der Planseite:** eigene Achse je Plan,
   jede Marke ein Knopf zum Eintrag im Zeitstrahl; vor 2018 liegt eine neutrale
   Fläche „vor 2018“ — dort fehlen die Daten, nicht die Berichte. Einmal beim
   Aufbau fährt das Band von seinem Beginn her auf und die Marken gehen

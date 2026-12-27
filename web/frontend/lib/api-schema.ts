@@ -22683,6 +22683,7 @@ export interface components {
             office: string | null;
             /** Policy Field */
             policy_field: string;
+            report_brief: components["schemas"]["PlanReportBrief"];
             /** Report Count */
             report_count: number;
             /** Report Note */
@@ -23295,6 +23296,7 @@ export interface components {
                 /** Value */
                 value: string;
             } | null;
+            report_brief: components["schemas"]["PlanReportBrief"];
             /** Report Count */
             report_count: number;
             /** Report Note */
@@ -23665,6 +23667,8 @@ export interface components {
         PlanLaneMark: {
             /** Date */
             date: string;
+            /** Decision Id */
+            decision_id: number | null;
             /**
              * Kind
              * @enum {string}
@@ -23672,6 +23676,8 @@ export interface components {
             kind: "adoption" | "amendment" | "evaluation" | "report" | "preparation";
             /** Oral */
             oral: boolean;
+            /** Title */
+            title: string;
             /** X */
             x: number;
         };
@@ -24035,6 +24041,16 @@ export interface components {
             template_number: string | null;
             /** Title */
             title: string;
+        };
+        /**
+         * PlanReportBrief
+         * @description Two short lines per row: "12 Berichte" / "zuletzt 08.10.2026".
+         */
+        PlanReportBrief: {
+            /** Detail */
+            detail: string | null;
+            /** Head */
+            head: string;
         };
         /**
          * PlanReportState
@@ -30540,6 +30556,22 @@ export interface components {
             votes: number;
         };
         /**
+         * TrendFollows
+         * @description Templates a committee and then the council voted on.
+         */
+        TrendFollows: {
+            /** Accepted */
+            accepted: number;
+            /** Rejected */
+            rejected: number;
+            /** Since Year */
+            since_year: number;
+            /** Templates */
+            templates: number;
+            /** Turns */
+            turns: components["schemas"]["TrendTurn"][];
+        };
+        /**
          * TrendItem
          * @description An agenda item, shortened to its subject.
          */
@@ -30597,6 +30629,18 @@ export interface components {
             label: string;
             /** Sheets */
             sheets: components["schemas"]["TrendSheet"][];
+        };
+        /**
+         * TrendSecondTry
+         * @description A matter the council first rejected and later adopted, chosen by hand.
+         */
+        TrendSecondTry: {
+            accepted: components["schemas"]["TrendVoice"];
+            /** Note */
+            note: string;
+            rejected: components["schemas"]["TrendVoice"];
+            /** Title */
+            title: string;
         };
         /** TrendSheet */
         TrendSheet: {
@@ -30685,6 +30729,33 @@ export interface components {
             /** Slug */
             slug: string;
         };
+        /**
+         * TrendTurn
+         * @description A template on which the council decided other than its committee.
+         */
+        TrendTurn: {
+            committee: components["schemas"]["TrendVoice"];
+            council: components["schemas"]["TrendVoice"];
+            /** Title */
+            title: string;
+        };
+        /**
+         * TrendVoice
+         * @description One of two decisions on the same matter.
+         */
+        TrendVoice: {
+            /** Committee */
+            committee: string;
+            /** Date */
+            date: string;
+            /** Decision Id */
+            decision_id: number;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "accepted" | "rejected";
+        };
         /** TrendVote */
         TrendVote: {
             /** Date */
@@ -30716,6 +30787,22 @@ export interface components {
             minutes_until: string | null;
             /** Word */
             word: string;
+        };
+        /**
+         * TrendWordChange
+         * @description Two words for much the same thing: minutes per year that hold them.
+         */
+        TrendWordChange: {
+            /** After */
+            after: string;
+            /** After Counts */
+            after_counts: number[];
+            /** Before */
+            before: string;
+            /** Before Counts */
+            before_counts: number[];
+            /** Since */
+            since: number | null;
         };
         /** TrendWordItem */
         TrendWordItem: {
@@ -30778,6 +30865,22 @@ export interface components {
             first_word: components["schemas"]["TrendWord"];
             /** First Year */
             first_year: number;
+            /**
+             * TrendFollows
+             * @description Templates a committee and then the council voted on.
+             */
+            follows: {
+                /** Accepted */
+                accepted: number;
+                /** Rejected */
+                rejected: number;
+                /** Since Year */
+                since_year: number;
+                /** Templates */
+                templates: number;
+                /** Turns */
+                turns: components["schemas"]["TrendTurn"][];
+            } | null;
             /** Last Year */
             last_year: number;
             /** New Words */
@@ -30786,6 +30889,8 @@ export interface components {
             piles: components["schemas"]["TrendPile"][];
             /** Rising */
             rising: components["schemas"]["TrendTopic"][];
+            /** Second Tries */
+            second_tries: components["schemas"]["TrendSecondTry"][];
             /** Since */
             since: string;
             /** Subjects */
@@ -30796,6 +30901,8 @@ export interface components {
             votes: number;
             /** Votes Since */
             votes_since: string;
+            /** Word Changes */
+            word_changes: components["schemas"]["TrendWordChange"][];
         };
         /** UnreadTopicHits */
         UnreadTopicHits: {
@@ -43287,4 +43394,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: dd8be032d586295bdde20a091b7b60e6fafb8e5e7512608a92db01ab37297e70
+// vertrag-sha256: ec9ab93d15732f269f69a9cde231524dfb0c2eb84fd5d232b5f8e392941cb385

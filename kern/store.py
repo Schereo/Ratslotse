@@ -6659,6 +6659,12 @@ class Store:
         ("roster_regrouped", "Personen: anders sortiert"),
         ("roster_topic_chosen", "Personen: Thema gewählt"),
         ("roster_person_opened", "Personen: Seite einer Person geöffnet"),
+        # Seit 12/2026: die Pläne der Stadt (Messung ``plaene``).
+        ("plans", "Pläne geöffnet"),
+        ("plan_row_opened", "Pläne: Zeile aufgeklappt"),
+        ("plan_mark_opened", "Pläne: Beschluss aus dem Zeitband geöffnet"),
+        ("plan_question_taken", "Pläne: „Den Rat fragen“ angetippt"),
+        ("plan_opened", "Pläne: Seite eines Plans geöffnet"),
         ("bookmark", "Lesezeichen gesetzt"),
         ("template_follow", "Vorgängen gefolgt"),
         # Seit 12/2026: der Ergebnis-Hinweis an einem gemerkten Punkt und der

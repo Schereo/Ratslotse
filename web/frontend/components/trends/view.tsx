@@ -4,12 +4,14 @@ import { TRENDS_URL } from "@/lib/analysis-urls";
 import { AbrufFehler } from "@/components/abruf-fehler";
 import { useFetch } from "@/lib/use-fetch";
 import type { ApiAntwort } from "@/lib/vertrag";
+import { CouncilFollows, SecondTries } from "./council-turns";
 import { Divided, Evenings, LongestDebates } from "./council-voices";
 import { PAGE, PageHead, PAIR } from "./frame";
 import { Movements } from "./movements";
 import { Piles } from "./piles";
 import { TrendsSkeleton } from "./skeleton";
 import { Subjects } from "./subjects";
+import { WordChanges } from "./word-changes";
 import { WordHistory } from "./word-history";
 
 export type Overview = ApiAntwort<"/council/trends/overview">;
@@ -31,6 +33,13 @@ export function TrendsView() {
         <LongestDebates data={data} />
       </div>
       <Evenings data={data} />
+      {data.follows && data.second_tries.length > 0 && (
+        <div className={PAIR}>
+          <CouncilFollows data={data.follows} />
+          <SecondTries data={data} />
+        </div>
+      )}
+      <WordChanges data={data} />
       <Subjects data={data} />
       <Piles data={data} />
     </div>
