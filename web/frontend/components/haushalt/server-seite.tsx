@@ -47,7 +47,7 @@ export async function HaushaltSeite({ route, extra = [], children }: {
     // would draw the place holder of the new version first and then the old one.
     return (
       <PageFrame anonymous={false}>
-        <WithAppConfig config={await loadAppConfig()}>{children}</WithAppConfig>
+        <WithAppConfig config={await loadAppConfig()} onlyUntilLoaded>{children}</WithAppConfig>
       </PageFrame>
     );
   }
