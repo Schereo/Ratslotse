@@ -21,13 +21,14 @@ import { KiStern } from "@/components/ki-stern";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from "react";
 import {
-  ArrowLeft, ArrowRight, ChevronDown, ExternalLink, FolderOpen, LayoutList, List, Navigation, NotebookPen, Star,
+  ArrowLeft, ArrowRight, ChevronDown, ExternalLink, LayoutList, List, Navigation, NotebookPen, Star,
 } from "lucide-react";
 import { STAGE_NAV_FROM, StageBar, StageList, stageDomId } from "@/components/session/stage-nav";
 import { Course } from "@/components/session/course";
 import {
   type Ctx, danachText, formalitiesLabel, itemText, KICKER, satzanfang, type SessionWithCourse, SPRUNGZIEL, TEXT, zielVon,
 } from "@/components/session/agenda-context";
+import { useAgendaContext } from "@/components/session/use-agenda-context";
 import { AGENDA_SEARCH_FROM, AgendaList, AgendaSearch, AgendaSearchResult, useAgendaSearch } from "@/components/session/agenda-list";
 import { type AgendaHit, type AgendaView, useAgendaQuery, useAgendaView, visibleStages } from "@/lib/agenda-view";
 import { LottiErklaert } from "@/components/haushalt/lotti-erklaert";
@@ -50,7 +51,7 @@ import {
   againOnAgenda, firstSentence, formalActTitle, groupFormalActs, onwardStops, outcomeCounts, priorStations,
   roughlyIn, sessionKicker, type SessionPhase, sessionPhase, shortDay, splitNumber,
 } from "@/lib/session-page";
-import { archivHref, decisionHref, mappeHref, mitlesenHref, punktHref, sitzungHref } from "@/lib/routes";
+import { archivHref, decisionHref, mitlesenHref, punktHref, sitzungHref } from "@/lib/routes";
 import { useAuth } from "@/lib/auth";
 import { darfWerkzeuge } from "@/lib/rechte";
 import { localTodayISO } from "@/lib/live";
@@ -84,28 +85,8 @@ export function SessionPage({ data, ksinr, flashTop, tops, weit, zurueckHref, on
   onSprung?: (top: string) => void;
 }) {
   const course = data.course;
-  const now = useNow();
-  const phase = sessionPhase(data, now);
-  const { outcomeByItem, decisionByItem, videoByItem } = useMemo(() => ergebnisseJeTop(data), [data]);
-  const { voteByItem, decisionTextByItem } = useMemo(() => {
-    const votes: Record<string, string | null> = {};
-    const texte: Record<string, string | null> = {};
-    for (const d of data.decisions ?? []) {
-      if (d.kind !== "decision" || !d.item_number) continue;
-      const k = topKey(d.item_number);
-      votes[k] ??= d.vote ?? null;
-      texte[k] ??= d.simple_summary || d.summary || null;
-    }
-    return { voteByItem: votes, decisionTextByItem: texte };
-  }, [data]);
-  const itemsByNr = useMemo(() => new Map((data.agenda_items ?? []).map((it) => [it.item_number, it])), [data]);
-  const punktSeite = useFeature("punkt-seite");
-  const antraege = useFeature("aenderungsantraege");
-  const ausDenUnterlagen = useFeature("aus-den-unterlagen");
-  const vorbereitung = useFeature("sitzung-vorbereitung");
-  const mitlesen = useFeature("mitlesen");
-  const notizen = useOwnNotes(ksinr);
-  const ctx: Ctx = { data, ksinr, phase, itemsByNr, course, outcomeByItem, decisionByItem, videoByItem, voteByItem, decisionTextByItem, flashTop, punktSeite, antraege, ausDenUnterlagen, vorbereitung, mitlesen, now, notizen, tops };
+  const ctx = useAgendaContext(data, ksinr, { flashTop, tops });
+  const { phase, decisionByItem, videoByItem } = ctx;
   const [gewaehlt, setGewaehlt] = useState<number | null>(null);
   const topsKey = tops.join(",");
   useEffect(() => { setGewaehlt(null); }, [topsKey]);
@@ -215,13 +196,6 @@ function AgendaHead({ view, onView, query, onQuery, ki }: {
   );
 }
 
-/** The way into the session folder, for accounts with the council tools. */
-function FolderLink({ ksinr }: { ksinr: number }) {
-  const { user } = useAuth();
-  if (!useFeature("sitzungsmappe") || !darfWerkzeuge(user)) return null;
-  return <Link href={mappeHref(ksinr)} prefetch={false} className={AKTION_SEKUNDAER}><FolderOpen aria-hidden /> Mappe</Link>;
-}
-
 function zaehlung(course: SessionCourse): string {
   const teile = [`${course.public_count} öffentlich`];
   if (course.closed_count) teile.push(`${course.closed_count} nichtöffentlich`);
@@ -284,8 +258,6 @@ function Board({ ctx }: { ctx: Ctx }) {
             <CalendarButton session={data} agenda={items.map((it) => `${it.item_number} ${it.title}`)}
               className={mitlesen ? AKTION_SEKUNDAER : AKTION_PRIMAER} />
           )}
-          {/* For preparing — once the minutes are out, the page itself says more. */}
-          {phase !== "protocol" && <FolderLink ksinr={ksinr} />}
           <NotifyButton look="action" className={AKTION_SEKUNDAER} />
           <BookmarkButton target={{ kind: "session", ksinr }} className={AKTION_SEKUNDAER} />
           {/* Teilen ist nie die Hauptaktion: Sitzungen teilt man selten. */}

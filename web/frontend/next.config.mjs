@@ -125,6 +125,10 @@ async function rewrites() {
 async function redirects() {
   return [
     { source: "/technik", destination: "/docs", permanent: true },
+    // The session as a document of its own (12/2026, only ever on dev and in
+    // the app): one session is its page, one's own sessions are the tool.
+    { source: "/werkzeuge/mappe", has: [{ type: "query", key: "ksinr", value: "(?<ksinr>\\d+)" }], destination: "/council/sitzung?ksinr=:ksinr", permanent: false },
+    { source: "/werkzeuge/mappe", destination: "/werkzeuge/sitzungsvorbereitung", permanent: false },
     // Die Etappe „Mitreden" war bis 21.08.2026 auf drei Seiten verteilt; sie
     // beantworten eine Frage und stehen jetzt als Abschnitte auf einer.
     { source: "/haushalt/jahr", destination: "/haushalt/mitreden#termine", permanent: true },

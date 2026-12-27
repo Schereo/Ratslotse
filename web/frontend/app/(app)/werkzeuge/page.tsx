@@ -5,7 +5,7 @@ import { Button, Card, PageHeader } from "@/components/ui";
 import { Mascot } from "@/components/mascot";
 import { OwnCommittees } from "@/components/werkzeuge/own-committees";
 import { ToolGate } from "@/components/werkzeuge/tool-gate";
-import { MappeVorschau, MehrheitenVorschau } from "@/components/werkzeuge/vorschau";
+import { MehrheitenVorschau, VorbereitungVorschau } from "@/components/werkzeuge/vorschau";
 import { KONTAKT_EMAIL, KONTAKT_MAILTO } from "@/lib/kontakt";
 import { COUNCIL_TOOLS, type CouncilTool, vorschlagMailto } from "@/lib/werkzeuge";
 
@@ -28,6 +28,15 @@ export const metadata: Metadata = {
 const KARTEN: Record<(typeof COUNCIL_TOOLS)[number]["href"], {
   bild: typeof MehrheitenVorschau; text: string; punkte: string[];
 }> = {
+  "/werkzeuge/sitzungsvorbereitung": {
+    bild: VorbereitungVorschau,
+    text: "Die nächsten Sitzungen deiner Gremien, Punkt für Punkt.",
+    punkte: [
+      "Jede Sitzung mit ihren Punkten, die nächste zuerst",
+      "Wichtige Punkte, Kosten und Änderungsanträge auf einen Blick",
+      "Ein Klick führt zu Vorlage, Verlauf und Unterlagen",
+    ],
+  },
   "/werkzeuge/mehrheiten": {
     bild: MehrheitenVorschau,
     text: "Mit welchen Fraktionen und Gruppen es für eine Mehrheit reicht.",
@@ -35,15 +44,6 @@ const KARTEN: Record<(typeof COUNCIL_TOOLS)[number]["href"], {
       "Rat, Verwaltungsausschuss und jeder Fachausschuss",
       "Fraktionen auf „dabei“ oder „ohne“ setzen",
       "Zeigt, wer einer Auswahl noch zur Mehrheit fehlt",
-    ],
-  },
-  "/werkzeuge/mappe": {
-    bild: MappeVorschau,
-    text: "Eine Sitzung als ein Dokument zum Vorbereiten.",
-    punkte: [
-      "Je Punkt: Vorschlag, Kosten, Anträge und offene Fragen",
-      "Jede Angabe mit Verweis auf die Unterlage",
-      "Zum Ausdrucken, mit Platz für Notizen",
     ],
   },
 };

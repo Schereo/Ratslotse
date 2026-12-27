@@ -517,45 +517,28 @@ gibt ihn dem Modell als feste Stelle mit (`qa.stelle_block`). Fehlt der Text
 Weg in der Notiz beschreibt
 [Notizen](/docs/app-und-konten/#notizen-auf-dem-gerät-verschlüsselt).
 
-## Die Sitzungsmappe
+## Die Sitzungsvorbereitung
 
-`/werkzeuge/mappe` stellt eine Sitzung als ein Dokument zusammen, für Konten
-mit dem Recht `council_tools`: oben die Tagesordnung mit Art und Kosten je
-Punkt, darunter ein Blatt je Punkt mit dem Vorschlag, den Kosten, den
-Änderungsanträgen, den offenen Fragen, der Vorgeschichte, den nächsten
-Stationen und den Unterlagen. Formalien wie die Genehmigung der Tagesordnung
-stehen nur in der Übersicht, der nichtöffentliche Teil gar nicht.
+`/werkzeuge/sitzungsvorbereitung` zeigt Konten mit dem Recht `council_tools`
+die nächsten Sitzungen der Gremien, in denen das gewählte Ratsmitglied sitzt.
+Die nächste Sitzung ist aufgeklappt und listet die Punkte zum Vorbereiten, die
+übrigen nennen ihre Zahl und bis zu drei wichtige. Jede Zeile führt auf die
+[Punkt-Seite](#die-punkt-seite); mehr über einen Punkt steht hier nicht.
+Formalien, Fragestunden, Mitteilungen und der nichtöffentliche Teil sind nur
+gezählt, der Link „Ganze Tagesordnung“ führt zu ihnen.
 
-Die Mappe erzeugt keinen eigenen Text. `web/backend/app/session_folder.py`
-liest dieselben Quellen wie die [Punkt-Seite](#die-punkt-seite): das
-[Dossier](#aus-den-unterlagen-das-dossier), die
-[Änderungsanträge](#änderungsanträge) und die Felder der Vorlage. Fehlt das
-Dossier, stehen der Beschlussvorschlag und die Kostenzeile der Vorlage da. Die
-Klammer hinter einem Satz, etwa `[1, S. 9]`, nennt die Nummer in der Liste der
-Unterlagen und die Seite, sofern das Dossier sie kennt.
+`GET /api/tools/preparation` (`web/backend/app/session_preparation.py`) liefert
+die Sitzungen mit Tagesordnung (`sessions`), je Gremium den nächsten Termin
+ohne (`dates`) und, solange keine Tagesordnung vorliegt, die jeweils letzte
+Sitzung von höchstens vier Gremien (`recent`). Die Zeilen selbst kommen aus
+`/api/council/session/{ksinr}`, sobald eine Sitzung aufgeklappt wird, und sind
+dieselben wie in der Liste auf der Seite der Sitzung (`AgendaItems` in
+`components/session/agenda-list.tsx`).
 
-`GET /api/tools/session-folders` listet die kommenden Sitzungen mit
-Tagesordnung, die eigenen Gremien zuerst; steht gerade keine an, die letzten
-sechs. `GET /api/tools/session-folders/{ksinr}` liefert eine Mappe.
-
-„Drucken oder als PDF“ öffnet den Druckdialog des Browsers. Die Druckfassung
-liegt als Stilblock in `components/werkzeuge/session-folder.tsx`: A4 mit
-Seitenzahlen, ohne Karten und Knöpfe, auf Wunsch mit Linien für Notizen nach
-jedem Punkt.
-
-Der Weg in die Mappe steht auf der Übersicht der Werkzeuge, an den eigenen
-Gremien und auf der Seite einer Sitzung, dort bis das Protokoll vorliegt.
-Alles steht hinter dem Schalter `sitzungsmappe`.
-
-Die App baut die Mappe aus derselben Antwort selbst
-(`ios/Packages/RatslotseFeatures/Sources/RatslotseFeatures/SessionFolderView.swift`).
-Auf dem iPad im Querformat steht die Tagesordnung links neben den Blättern, auf
-dem iPhone darüber. Die Klammer hinter einem Satz öffnet das Dokument auf der
-genannten Seite, und unter jedem Punkt steht die eigene Notiz. „Als PDF“ setzt
-die Mappe als A4-Dokument (`SessionFolderPaper.swift`): mit Schreiblinien, mit
-den eigenen Notizen oder ohne beides. Die Datei entsteht auf dem Gerät. Weil
-eigene Notizen lesbar darin stehen, löscht die App sie nach dem Teilen, beim
-Sperren der Notizen und beim nächsten Start.
+Wer das Ratsmitglied ist, regelt `own_committees.py`: am Namen erkannt, vom
+Admin gesetzt oder hier gewählt. Die Seite steht hinter dem Schalter
+`eigene-sitzungen`. `/werkzeuge/mappe` leitet hierher um, mit `?ksinr=` auf die
+Seite der Sitzung.
 
 ## Mitlesen
 

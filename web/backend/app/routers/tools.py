@@ -17,8 +17,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from council.store import CouncilStore
 from kern.store import Store
 
-from .. import majorities, own_committees, session_folder
-from ..antworten import MajorityCalculator, SessionFolder, SessionFolders, ToolCommittees
+from .. import majorities, own_committees, session_folder, session_preparation
+from ..antworten import MajorityCalculator, SessionFolder, SessionFolders, SessionPreparation, ToolCommittees
 from ..deps import get_council_store, get_store, require_permission
 from ..schemas import CouncilPersonChoice
 
@@ -54,6 +54,15 @@ def tool_committees(
     """Every committee with its size and next session — first those of the
     council member this account belongs to."""
     return own_committees.own_committees(store, user, date.today())
+
+
+@router.get("/preparation")
+def preparation(
+    user: dict = Depends(require_tools),
+    store: CouncilStore = Depends(get_council_store),
+) -> SessionPreparation:
+    """The coming sessions of one's own committees, to prepare for."""
+    return session_preparation.build(store, user, date.today())
 
 
 @router.get("/session-folders")

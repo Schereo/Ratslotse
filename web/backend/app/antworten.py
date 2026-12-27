@@ -11856,6 +11856,44 @@ class ToolCommittees(TypedDict):
     committees: list[ToolCommittee]
 
 
+class PreparationSession(TypedDict):
+    """A session of one's own committee with its agenda out."""
+    ksinr: int
+    committee: str
+    session_date: str
+    session_time: str | None
+    location: str | None
+    #: The person's office in this committee.
+    office: Literal["chair", "deputy"] | None
+    voting: bool
+    #: Items with a page of their own — what there is to prepare.
+    items: int
+    #: Public items without one: formalities, questions, announcements.
+    other_items: int
+    closed_items: int
+    #: Short titles of the most important items, at most three.
+    highlights: list[str]
+
+
+class PreparationDate(TypedDict):
+    """The next date of a committee whose agenda is not out yet."""
+    ksinr: int | None
+    committee: str
+    session_date: str
+    session_time: str | None
+
+
+class SessionPreparation(TypedDict):
+    """The sessions one's own committees have ahead (``app/session_preparation.py``)."""
+    #: As in ``ToolCommittees``: who the account belongs to, and whom to choose from.
+    person: str | None
+    people: list[CouncilPersonGroup]
+    sessions: list[PreparationSession]
+    dates: list[PreparationDate]
+    #: The latest past ones, one per committee — only while ``sessions`` is empty.
+    recent: list[PreparationSession]
+
+
 class SessionFolderChoice(TypedDict):
     """One session to open the folder of."""
     ksinr: int

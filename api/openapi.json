@@ -40788,6 +40788,121 @@
         "title": "PrefacePlan",
         "type": "object"
       },
+      "PreparationDate": {
+        "description": "The next date of a committee whose agenda is not out yet.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "session_time": {
+            "title": "Session Time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ksinr",
+          "committee",
+          "session_date",
+          "session_time"
+        ],
+        "title": "PreparationDate",
+        "type": "object"
+      },
+      "PreparationSession": {
+        "description": "A session of one's own committee with its agenda out.",
+        "properties": {
+          "closed_items": {
+            "title": "Closed Items",
+            "type": "integer"
+          },
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "highlights": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Highlights",
+            "type": "array"
+          },
+          "items": {
+            "title": "Items",
+            "type": "integer"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "location": {
+            "title": "Location",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "office": {
+            "enum": [
+              "chair",
+              "deputy"
+            ],
+            "title": "Office",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "other_items": {
+            "title": "Other Items",
+            "type": "integer"
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "session_time": {
+            "title": "Session Time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voting": {
+            "title": "Voting",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ksinr",
+          "committee",
+          "session_date",
+          "session_time",
+          "location",
+          "office",
+          "voting",
+          "items",
+          "other_items",
+          "closed_items",
+          "highlights"
+        ],
+        "title": "PreparationSession",
+        "type": "object"
+      },
       "PreviewImage": {
         "description": "A picture of the page itself for the link card; ``url`` is a path.",
         "properties": {
@@ -47463,6 +47578,55 @@
           "total"
         ],
         "title": "SessionList",
+        "type": "object"
+      },
+      "SessionPreparation": {
+        "description": "The sessions one's own committees have ahead (``app/session_preparation.py``).",
+        "properties": {
+          "dates": {
+            "items": {
+              "$ref": "#/components/schemas/PreparationDate"
+            },
+            "title": "Dates",
+            "type": "array"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/CouncilPersonGroup"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "person": {
+            "title": "Person",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/PreparationSession"
+            },
+            "title": "Recent",
+            "type": "array"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/PreparationSession"
+            },
+            "title": "Sessions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "person",
+          "people",
+          "sessions",
+          "dates",
+          "recent"
+        ],
+        "title": "SessionPreparation",
         "type": "object"
       },
       "SessionReportEntry": {
@@ -71161,6 +71325,28 @@
           }
         },
         "summary": "Choose Person",
+        "tags": [
+          "tools"
+        ]
+      }
+    },
+    "/api/tools/preparation": {
+      "get": {
+        "description": "The coming sessions of one's own committees, to prepare for.",
+        "operationId": "preparation_api_tools_preparation_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionPreparation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Preparation",
         "tags": [
           "tools"
         ]
