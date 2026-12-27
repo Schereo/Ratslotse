@@ -284,7 +284,8 @@ The things people forget:
    at most 1.25×), a subtitle per `say("…")`, a **magnifier** (`lupe(ziel)`)
    instead of zooming in for whatever should be read, and an outro with the way
    in the browser **and** in the app. `ohne(async () => …)` cuts out loading
-   time, `vorwaermen` calls the pages once before recording (otherwise the dev
+   time until no grey placeholder is left (`zeige` keeps the first seconds if
+   the waiting itself shows something), `vorwaermen` calls the pages once before recording (otherwise the dev
    server compiles in the middle of the clip). Each clip also gets a title
    image without text (`<name>-titel.webp`) for the card's tile. **First think
    about what should be understood, then shoot:** the 3.0.0 script writes the
@@ -297,6 +298,13 @@ The things people forget:
    (`HochClip`) — without a phone frame, which would have halved the content
    again. The player takes it below 640 px and turns its footer into the
    button row.
+
+   **Clicks are seen before they happen (since 27.12.2026).** `click()` shows the
+   press 0.4 s before the real one (`VORLAUF`, in the app clips `REACTION`):
+   spotlight, pointer or fingertip, ring (`web/clips/src/Klick.tsx`) and the
+   click sound are over when the page changes. Before, the ring lay on the new
+   page, over something nobody had clicked. The subtitle moves to the top when
+   a target would lie under it; better scroll so that it does not have to.
 
    **Recording and pointer (since 11/2026).** Tim's finding on 3.0.0: the clips
    „zucken, flackern manchmal, und die Maus bewegt sich hakelig“. Three causes,

@@ -15,6 +15,7 @@ import {
 } from "remotion";
 import { C, INTER } from "./theme";
 import { Hintergrund, Intro, Outro, Untertitel, ease, huelle } from "./Bausteine";
+import { Klicks } from "./Klick";
 import type { Beat, ClipProps } from "./typen";
 
 export const INTRO_HOCH = 2.4;
@@ -47,7 +48,7 @@ function Aufnahme({ props, t }: { props: ClipProps; t: number }) {
     const w = b.lupe ? huelle(t, b.t, 0.3, b.lupe - 0.2, 0.3)
       // Beim Tipp mit dem Tipp aus: Gleich danach lädt die neue Seite, und
       // ein Rahmen über einer leeren Fläche sah aus wie ein Fehler.
-      : b.tap ? huelle(t, b.t, 0.5, 0.0, 0.12) : huelle(t, b.t, 0.5, 1.6, 0.5);
+      : b.tap ? huelle(t, b.t, 0.7, 0.08, 0.2) : huelle(t, b.t, 0.5, 1.6, 0.5);
     if (w > spot) { spot = w; aktiv = b; }
   }
   const box = aktiv?.box ?? null;
@@ -55,7 +56,6 @@ function Aufnahme({ props, t }: { props: ClipProps; t: number }) {
   // der Simulator echte (1206) — Welle und Rahmen wachsen mit.
   const k = W / 390;
   const pad = 5 * k;
-  const wellen = beats.filter((b) => b.tap && t >= b.t && t < b.t + 0.9);
 
   return (
     <div style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
@@ -71,16 +71,7 @@ function Aufnahme({ props, t }: { props: ClipProps; t: number }) {
             outline: `${2 * k}px solid ${C.signal}`, opacity: spot,
           }} />
         )}
-        {wellen.map((b, i) => {
-          const p = (t - b.t) / 0.9;
-          const r = 22 * k * (0.45 + p);
-          return (
-            <div key={i} style={{
-              position: "absolute", left: b.x - r, top: b.y - r, width: 2 * r, height: 2 * r, borderRadius: "50%",
-              border: `${3 * k}px solid ${C.signal}`, background: "rgba(255,255,255,.22)", opacity: 1 - p,
-            }} />
-          );
-        })}
+        <Klicks beats={beats} t={t} k={k} finger />
       </div>
     </div>
   );
