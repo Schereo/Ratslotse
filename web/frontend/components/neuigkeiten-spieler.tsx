@@ -449,7 +449,12 @@ function Zwischenbild({ gesehen, naechstes, farbe, schmal, flach, onWeiter, onNo
   const anhalten = {
     onFocus: () => setHalt(true),
     onBlur: () => setHalt(false),
-    onPointerEnter: (e: React.PointerEvent) => { if (e.pointerType === "mouse") setHalt(true); },
+    // Only a mouse that moves holds the bar. The board appears under a resting
+    // one — on 1280 px the play button of the first tile lies exactly where
+    // „Ausprobieren“ comes up — and the browser reports that as entering.
+    onPointerMove: (e: React.PointerEvent) => {
+      if (e.pointerType === "mouse" && (e.movementX !== 0 || e.movementY !== 0)) setHalt(true);
+    },
     onPointerLeave: (e: React.PointerEvent) => { if (e.pointerType === "mouse") setHalt(false); },
   };
   return (

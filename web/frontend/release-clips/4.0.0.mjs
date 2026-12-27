@@ -3,27 +3,27 @@
 // (`<name>-mobil`). Aufnahme: python scripts/release_clips.py web 4.0.0
 // Was die Bühne (`stage`) kann, steht in scripts/release-clip.mjs, wie ein Clip
 // erklärt, am Kopf von 3.0.0.mjs. Je Feature EIN Nutzen und EIN Aha:
-//   sitzung — Nutzen „Vor der Sitzung wissen, worum es geht.“
-//             Aha: vom Verlauf über einen Punkt bis zur Vorlage, alles beisammen.
-//             (Bis 27.12.2026 zwei Clips, Sitzung und Punkt. Für Tim waren das
-//             zwei Hälften desselben Features.)
-//   frage   — Nutzen „Nachfragen, ohne die Unterlagen zu lesen.“
-//             Aha: kurze Antwort mit Zahl, ein Tipp auf die Quelle zeigt die Anlage.
+//   analyse — Nutzen „Sehen, wer im Rat sitzt und was ihn beschäftigt.“
+//             Aha: ein eigenes Wort eintippen, und die Säulen zeigen seine Jahre.
 //   thema   — Nutzen „Ein großes Thema von Anfang an verstehen.“
 //             Aha: Bild, Stand, Verlauf und Haltungen auf einer Seite.
+//   sitzung — Nutzen „Vor der Sitzung wissen, worum es geht.“
+//             Aha: vom Verlauf zum Punkt, dort fragen, die Antwort nennt ihre Quelle.
+//             (Bis 27.12.2026 drei Clips: Sitzung, Punkt und Frage. Für Tim ist
+//             das ein Feature.)
 //
-// Alle Szenen zeigen die echte Ratssitzung vom 21.12.2026 und die echte
-// Themenseite zur Cäcilienbrücke; die KI-Antwort wird im Aufbau wirklich
-// gestellt und im Clip wiedergegeben (`echteAntworten`).
+// Alle Szenen zeigen echte Daten: die Analyse vom Dezember 2026, die Themenseite
+// zur Cäcilienbrücke, die Ratssitzung vom 21.12.2026. Die KI-Antwort wird im
+// Aufbau wirklich gestellt und im Clip wiedergegeben (`echteAntworten`).
 //
-// **Gestellt ist die Zeit.** „sitzung“ und „frage“ zeigen die Ratssitzung drei
-// Tage vorher: als Vorbereitung, und weil im Januar noch keine Tagesordnung
-// draußen ist. Browser und Backend stehen auf dem 18.12.2026, aus der Kopie der
-// Datenbank ist entfernt, was erst danach kam (Ergebnisse aus der Übertragung,
-// Bericht, sieben späte Unterlagen). Lotti trägt Schal statt Weihnachtsmütze.
-// „thema“ steht auf dem 04.01.2027. Die Karte auf der Themenseite bleibt ohne
-// Kacheln: Lokal fehlt der Schlüssel, jede Kachel trüge „API KEY REQUIRED“
-// (lib/basemap.ts).
+// **Gestellt ist die Zeit.** „sitzung“ zeigt die Ratssitzung drei Tage vorher:
+// als Vorbereitung, und weil im Januar noch keine Tagesordnung draußen ist.
+// Browser und Backend stehen auf dem 18.12.2026, aus der Kopie der Datenbank ist
+// entfernt, was erst danach kam (Ergebnisse aus der Übertragung, Bericht, sieben
+// späte Unterlagen). Lotti trägt Schal statt Weihnachtsmütze. „analyse“ und
+// „thema“ stehen im Browser auf dem 04.01.2027. Die Karte auf der Themenseite
+// bleibt ohne Kacheln: Lokal fehlt der Schlüssel, jede Kachel trüge „API KEY
+// REQUIRED“ (lib/basemap.ts).
 
 const RAT = '/council/sitzung?ksinr=4715';
 const punkt = (nr) => `/council/punkt?ksinr=4715&top=${encodeURIComponent(nr)}`;
@@ -74,54 +74,65 @@ const obenAn = async (ziel, abstand, pause) => {
   await pause(1.3);
 };
 
+/** Am Telefon stehen die Reiter der Analyse oben: weich zurück. */
+const nachOben = async (page, pause) => {
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  await pause(1.0);
+};
+
 // ---- Die Szenen; `mobil` unterscheidet nur den Weg und die Abstände ---------
 
-async function sitzung({ page, goto, begin, click, look, pause, say, lupe, ohne }, mobil) {
-  await vorher(page);
+async function analyse({ page, goto, begin, click, look, type, pause, say, lupe, ohne }, mobil) {
+  await januar(page);
   await goto('/dashboard');
-  const reiter = page.locator('nav a:visible', { hasText: 'Sitzungen' }).first();
-  await reiter.waitFor();
+  const menue = (name) => page.locator('nav :is(a,button):visible', { hasText: name }).first();
+  // Am Schreibtisch stehen die Unterseiten in der Seitenleiste, am Telefon über der Seite.
+  const seite = (name) => page.locator(mobil ? 'main button:visible' : 'nav a:visible', { hasText: name }).first();
+  await menue(mobil ? 'Mehr' : 'Analyse').waitFor();
   await pause(1.0);
   await begin();
-  say(mobil ? 'Unten auf „Sitzungen“' : 'Unter „Sitzungen“ stehen die nächsten Termine');
-  await pause(1.0);
-  await click(reiter);
-  const rat = page.locator(`main a[href*="ksinr=4715"]:visible`, { hasText: 'Zur Sitzung' }).first();
-  await ohne(async () => { await rat.waitFor(); await geladen(page); });
+  say(mobil ? 'Unten auf „Mehr“, dann auf „Analyse“' : 'Links auf „Analyse“');
+  await pause(0.9);
+  if (mobil) { await click(menue('Mehr')); await pause(0.8); }
+  await click(mobil ? page.locator('a:visible', { hasText: /^Analyse/ }).first() : menue('Analyse'));
+  const buehne = page.locator('section[aria-labelledby="bewegung"]:visible').first();
+  await ohne(async () => { await buehne.waitFor(); await geladen(page); });
   await pause(0.5);
-  say('„Zur Sitzung“ öffnet die Tagesordnung');
-  if (mobil) await obenAn(rat, 260, pause);
-  await click(rat);
-  const kurs = page.locator(':text-is("Kurs der Sitzung"):visible').first();
-  await ohne(async () => { await kurs.waitFor(); await geladen(page); });
-  say('Der Verlauf zeigt alle Punkte, von Beginn bis Schluss');
-  if (mobil) await obenAn(kurs, 90, pause);
-  else await look(page.locator('main a[aria-label*="Parkgebühren"]:visible').first());
+  say('„Trends“: was gerade öfter auf der Tagesordnung steht');
+  await obenAn(buehne, mobil ? 80 : 24, pause);
+  await click(buehne.locator('button', { hasText: 'Klinikum' }).first());
+  await pause(1.9);
+  const wort = page.locator('input[aria-label="Wort eingeben"]:visible').first();
+  say('Oder tipp ein Wort ein und sieh seine Jahre seit 2007');
+  await obenAn(wort, mobil ? 170 : 130, pause);
+  await type(wort, 'Fahrrad');
+  await click(page.locator('button[aria-label="Wort zählen"]:visible').first());
   await pause(2.2);
-  const wichtig = page.locator(':text-is("Wichtig in dieser Sitzung"):visible').first();
-  const karte = page.locator('main article a:visible', { hasText: 'Parkgebühren' }).first();
-  say('Darunter die wichtigsten Punkte');
-  await obenAn(mobil ? karte : wichtig, mobil ? 260 : 150, pause);
-  await pause(1.6);
-  say('Jeder Punkt hat seine eigene Seite');
-  await click(karte);
-  const kurz = page.locator('section[aria-labelledby="kurz"]:visible').first();
-  await ohne(async () => { await kurz.waitFor(); await geladen(page); });
+  say('„Parteien“: wer wie viele Sitze hat und was beantragt');
+  if (mobil) await nachOben(page, pause);
+  await click(seite('Parteien'));
+  // Der Bogen mit allen Sitzen, nicht eine einzelne Partei.
+  const bogen = page.locator('main svg[aria-label^="Sitze:"]:visible').first();
+  await ohne(async () => { await bogen.waitFor(); await geladen(page); });
   await pause(0.6);
-  say('Oben steht kurz, worum es geht');
-  if (mobil) await obenAn(kurz, 110, pause);
-  await lupe(kurz, { dauer: 3.8 });
-  const tab = (name) => page.locator('[role=tab]:visible', { hasText: name }).first();
-  say('„Vorgeschichte“: wo der Punkt schon beraten wurde');
-  if (mobil) await obenAn(tab('Vorgeschichte'), 110, pause);
-  await click(tab('Vorgeschichte'));
-  await pause(1.8);
-  say('„Unterlagen“: Vorlage und Anlagen im Original');
-  await click(tab('Unterlagen'));
-  await pause(2.6);
+  if (mobil) await obenAn(bogen, 140, pause); else await look(bogen);
+  await pause(1.6);
+  const streit = page.locator('main button[aria-expanded]:visible', { hasText: 'Tempo 30 im ganzen Stadtgebiet' }).first();
+  say('Und wo die Wahlprogramme auseinandergehen');
+  await obenAn(streit, mobil ? 200 : 260, pause);
+  await lupe(streit, { dauer: 2.6 });
+  say('„Personen“: alle Ratsmitglieder, geordnet, wie du willst');
+  if (mobil) await nachOben(page, pause);
+  await click(seite('Personen'));
+  const ordnung = (name) => page.locator('main button:visible', { hasText: name }).first();
+  await ohne(async () => { await ordnung('Ausschuss').waitFor(); await geladen(page); });
+  await pause(1.0);
+  await click(ordnung('Ausschuss'));
+  if (mobil) { await pause(0.8); await obenAn(ordnung('Ausschuss'), 100, pause); }
+  await pause(2.4);
 }
 
-async function frage({ page, goto, begin, click, type, pause, say, lupe, ohne }, mobil) {
+async function sitzung({ page, goto, begin, click, look, type, pause, say, lupe, ohne }, mobil) {
   const text = 'Was kostet das Mittagessen künftig?';
   const nr = 'Ö 7.1';
   const feld = 'input[placeholder^="Deine Frage"]:visible, textarea[placeholder^="Deine Frage"]:visible';
@@ -150,33 +161,51 @@ async function frage({ page, goto, begin, click, type, pause, say, lupe, ohne },
   }
   if (band.anzahl !== laengen.length) throw new Error(`${band.anzahl} Antworten für ${laengen.length} Fragen`);
   band.wiedergeben(laengen.indexOf(Math.min(...laengen)));
-
   await page.evaluate(() => sessionStorage.clear());
-  await goto(RAT);
-  const karte = page.locator('main a:visible', { hasText: 'Mensen an den Grundschulen' }).first();
-  await karte.waitFor();
-  await obenAn(karte, mobil ? 260 : 300, pause);
-  await pause(0.6);
+
+  await goto('/dashboard');
+  const reiter = page.locator('nav a:visible', { hasText: 'Sitzungen' }).first();
+  await reiter.waitFor();
+  await pause(1.0);
   await begin();
-  say('Öffne einen Punkt, der dich interessiert');
-  await pause(1.2);
+  say(mobil ? 'Unten auf „Sitzungen“' : 'Unter „Sitzungen“ stehen die nächsten Termine');
+  await pause(0.8);
+  await click(reiter);
+  const rat = page.locator(`main a[href*="ksinr=4715"]:visible`, { hasText: 'Zur Sitzung' }).first();
+  await ohne(async () => { await rat.waitFor(); await geladen(page); });
+  await pause(0.4);
+  say('„Zur Sitzung“ öffnet die Tagesordnung');
+  if (mobil) await obenAn(rat, 260, pause);
+  await click(rat);
+  const kurs = page.locator(':text-is("Kurs der Sitzung"):visible').first();
+  await ohne(async () => { await kurs.waitFor(); await geladen(page); });
+  say('Der Verlauf zeigt alle Punkte, von Beginn bis Schluss');
+  if (mobil) await obenAn(kurs, 90, pause);
+  else await look(page.locator('main [aria-label*="Mensen"]:visible').first());
+  await pause(1.8);
+  const karte = page.locator('main a:visible', { hasText: 'Mensen an den Grundschulen' }).first();
+  say('Jeder Punkt hat seine eigene Seite');
+  await obenAn(karte, mobil ? 260 : 300, pause);
   await click(karte);
-  await ohne(async () => { await page.locator(feld).first().waitFor(); await geladen(page); });
-  await pause(0.7);
+  const kurz = page.locator('section[aria-labelledby="kurz"]:visible').first();
+  await ohne(async () => { await kurz.waitFor(); await page.locator(feld).first().waitFor(); await geladen(page); });
+  await pause(0.4);
+  say('Oben steht kurz, worum es geht');
+  if (mobil) await obenAn(kurz, 110, pause);
+  await lupe(kurz, { dauer: 3.0 });
   say('Frag gleich hier, was du wissen willst');
   if (mobil) await obenAn(page.locator('#frag-den-rat:visible').first(), 110, pause);
   await type(page.locator(feld).first(), text);
-  await pause(0.4);
+  await pause(0.3);
   await click(senden());
   await ohne(() => zitat().waitFor({ timeout: 60_000 }));
-  await pause(1.2);
+  await pause(1.0);
   const antwort = zitat().locator('xpath=ancestor::*[self::p or self::div][1]');
-  say('Die Antwort kommt aus den Unterlagen dieses Punkts');
+  say('Die Antwort kommt aus den Unterlagen und nennt ihre Quelle');
   if (mobil) await obenAn(page.locator('[aria-label="Gespräch"]:visible').first(), 110, pause);
-  await lupe(antwort, { dauer: 4.2 });
-  say('Der Buchstabe führt zur Stelle, auf die sie sich stützt');
+  await lupe(antwort, { dauer: 4.0 });
   await click(zitat());
-  await pause(3.0);
+  await pause(2.4);
 }
 
 async function thema({ page, goto, begin, click, look, pause, say, lupe, ohne }, mobil) {
@@ -221,56 +250,30 @@ async function thema({ page, goto, begin, click, look, pause, say, lupe, ohne },
 // ---- Die Drehbücher ----------------------------------------------------------
 
 export default {
-  sitzung: {
-    datum: VORHER,
-    vorwaermen: ['/dashboard', '/council?tab=sessions', RAT, punkt('Ö 12.1')],
+  analyse: {
+    // Ohne `app`: Trends, Parteien und Personen sind bisher nur im Browser neu.
+    datum: DATUM,
+    vorwaermen: ['/dashboard', '/council?tab=analysis', '/council?tab=analysis&sub=parties', '/council?tab=analysis&sub=personen'],
     viewport: BREIT,
-    titel: 'Vor der Sitzung wissen, worum es geht',
-    untertitel: 'Verlauf, Punkte und Unterlagen',
-    weg: ['Seitenleiste', 'Sitzungen', 'eine Sitzung', 'ein Punkt'],
-    app: ['Sitzungen', 'eine Sitzung', 'ein Punkt'],
+    titel: 'Wer im Rat sitzt und was ihn beschäftigt',
+    untertitel: 'Trends, Parteien und Personen',
+    weg: ['Seitenleiste', 'Analyse'],
     farbe: 'primary',
-    lotti: 'standbild-winkt.png',
+    lotti: 'standbild-hat-idee.png',
     titelbild_lotti: 'standbild-zeigt-links.png',
-    titelbild: 10,
-    run: (stage) => sitzung(stage, false),
+    titelbild: 17,
+    run: (stage) => analyse(stage, false),
   },
-  'sitzung-mobil': {
+  'analyse-mobil': {
     mobil: true,
-    datum: VORHER,
-    vorwaermen: ['/dashboard', '/council?tab=sessions', RAT, punkt('Ö 12.1')],
-    titel: 'Vor der Sitzung wissen, worum es geht',
-    untertitel: 'Verlauf, Punkte und Unterlagen',
-    weg: ['Sitzungen', 'eine Sitzung', 'ein Punkt'],
-    app: ['Sitzungen', 'eine Sitzung', 'ein Punkt'],
+    datum: DATUM,
+    vorwaermen: ['/dashboard', '/council?tab=analysis', '/council?tab=analysis&sub=parties', '/council?tab=analysis&sub=personen'],
+    titel: 'Wer im Rat sitzt und was ihn beschäftigt',
+    untertitel: 'Trends, Parteien und Personen',
+    weg: ['Mehr', 'Analyse'],
     farbe: 'primary',
-    lotti: 'standbild-winkt.png',
-    run: (stage) => sitzung(stage, true),
-  },
-  frage: {
-    datum: VORHER,
-    vorwaermen: [RAT, punkt('Ö 7.1')],
-    viewport: BREIT,
-    titel: 'Frag den Rat direkt am Punkt',
-    untertitel: 'Antworten aus den Unterlagen',
-    weg: ['Sitzungen', 'eine Sitzung', 'ein Punkt'],
-    app: ['Sitzungen', 'eine Sitzung', 'ein Punkt'],
-    farbe: 'signal',
-    lotti: 'standbild-erklaert.png',
-    titelbild_lotti: 'standbild-hat-idee.png',
-    run: (stage) => frage(stage, false),
-  },
-  'frage-mobil': {
-    mobil: true,
-    datum: VORHER,
-    vorwaermen: [RAT, punkt('Ö 7.1')],
-    titel: 'Frag den Rat direkt am Punkt',
-    untertitel: 'Antworten aus den Unterlagen',
-    weg: ['Sitzungen', 'eine Sitzung', 'ein Punkt'],
-    app: ['Sitzungen', 'eine Sitzung', 'ein Punkt'],
-    farbe: 'signal',
-    lotti: 'standbild-erklaert.png',
-    run: (stage) => frage(stage, true),
+    lotti: 'standbild-hat-idee.png',
+    run: (stage) => analyse(stage, true),
   },
   thema: {
     // Ohne `app`: Die gestalteten Themenseiten gibt es nur im Browser.
@@ -296,5 +299,31 @@ export default {
     farbe: 'gruen',
     lotti: 'standbild-staunt.png',
     run: (stage) => thema(stage, true),
+  },
+  sitzung: {
+    datum: VORHER,
+    vorwaermen: ['/dashboard', '/council?tab=sessions', RAT, punkt('Ö 7.1')],
+    viewport: BREIT,
+    titel: 'Vor der Sitzung wissen, worum es geht',
+    untertitel: 'Verlauf, Unterlagen und Antworten',
+    weg: ['Seitenleiste', 'Sitzungen', 'eine Sitzung', 'ein Punkt'],
+    app: ['Sitzungen', 'eine Sitzung', 'ein Punkt'],
+    farbe: 'signal',
+    lotti: 'standbild-winkt.png',
+    titelbild_lotti: 'standbild-erklaert.png',
+    titelbild: 6.5,
+    run: (stage) => sitzung(stage, false),
+  },
+  'sitzung-mobil': {
+    mobil: true,
+    datum: VORHER,
+    vorwaermen: ['/dashboard', '/council?tab=sessions', RAT, punkt('Ö 7.1')],
+    titel: 'Vor der Sitzung wissen, worum es geht',
+    untertitel: 'Verlauf, Unterlagen und Antworten',
+    weg: ['Sitzungen', 'eine Sitzung', 'ein Punkt'],
+    app: ['Sitzungen', 'eine Sitzung', 'ein Punkt'],
+    farbe: 'signal',
+    lotti: 'standbild-winkt.png',
+    run: (stage) => sitzung(stage, true),
   },
 };

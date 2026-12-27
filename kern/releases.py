@@ -220,6 +220,9 @@ class Release:
     #: Wege durch den Rat — je ein kurzes Video."). Sie beantwortet die Frage,
     #: ob sich das Durchklicken lohnt, bevor jemand klickt.
     teaser: str | None = None
+    #: Dieselbe Zeile für die App, wenn dort andere Highlights stehen als im Web
+    #: (``Highlight.only``). Ohne Wert gilt ``teaser``.
+    teaser_native: str | None = None
     #: Die Schalter (``kern/features.py``), hinter denen die angekündigten
     #: Features stehen. Die Karte erscheint erst, wenn ALLE an sind — und
     #: lässt sich vorher nicht verschicken.
@@ -252,80 +255,40 @@ RELEASES: tuple[Release, ...] = (
         # Karte (``freigeschaltet``).
         schalter=("punkt-seite", "sitzung-kurs", "beschluss-chat", "vorschlagsfragen",
                   "themenseiten", "themenakten"),
-        teaser="Neues rund um die Sitzungen des Rats, je ein kurzes Video.",
+        teaser="Die neue Analyse, neun große Themen und die Sitzungen, je ein kurzes Video.",
+        # In der App gibt es von den dreien nur die Sitzungen neu.
+        teaser_native="Neues rund um die Sitzungen des Rats, in einem kurzen Video.",
         logo="/neuigkeiten/4.0.0/logo.svg",
         logo_png="/neuigkeiten/4.0.0/logo.png",
         highlights=(
-            # Bis 27.12.2026 zwei Highlights, die Sitzung und die Seite je Punkt.
-            # Für Tim zwei Hälften desselben Features, und am meisten wert VOR
-            # der Sitzung: So erzählen es Text und Clip.
+            # Neu gebaut im Dezember und seit 3.9.0 an, aber nie angekündigt. Deshalb
+            # steht sie vorn und nicht hinter einem Schalter (Tim, 27.12.2026).
             Highlight(
-                mail_image="/neuigkeiten/4.0.0/sitzung-szene.jpg",
-                title="Vor der Sitzung wissen, worum es geht",
-                text="Öffne unter „Sitzungen“ den nächsten Termin. Der Verlauf zeigt alle Punkte, "
-                     "darunter stehen die wichtigsten. Jeder Punkt hat seine eigene Seite: worum es "
-                     "geht, wo er schon beraten wurde und welche Unterlagen es gibt. Nach der "
-                     "Sitzung steht dort auch, wie es ausging.",
-                url="/council/sitzung?ksinr=4715",
-                tagline="Verlauf, Punkte und Unterlagen.",
-                action="Sitzung ansehen",
+                mail_image="/neuigkeiten/4.0.0/analyse-szene.jpg",
+                title="Wer im Rat sitzt und was ihn beschäftigt",
+                text="Die Analyse ist neu. „Trends“ zeigt, was gerade öfter auf Tagesordnungen "
+                     "steht und wie oft ein Wort seit 2007 vorkam. „Parteien“ zeigt, wer was "
+                     "beantragt und wo sich die Wahlprogramme unterscheiden. „Personen“ ordnet "
+                     "alle Ratsmitglieder, zum Beispiel nach Ausschuss.",
+                url="/council?tab=analysis",
+                tagline="Trends, Parteien und Personen in der neuen Analyse.",
+                action="Analyse ansehen",
                 color="primary",
+                # In der App sehen diese drei Seiten noch aus wie vorher.
+                only=NUR_WEB,
                 media=Media(
-                    kind="video", src="/neuigkeiten/4.0.0/sitzung.mp4", poster="/neuigkeiten/4.0.0/sitzung.webp",
-                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=30.3,
-                    alt="Drei Tage vor der Ratssitzung vom 21. Dezember 2026: der Verlauf "
-                        "mit einer Station je Punkt, die wichtigsten Punkte, dann die Seite "
-                        "zu den Parkgebühren mit Kurzfassung, Vorgeschichte und Unterlagen.",
+                    kind="video", src="/neuigkeiten/4.0.0/analyse.mp4", poster="/neuigkeiten/4.0.0/analyse.webp",
+                    cover="/neuigkeiten/4.0.0/analyse-titel.webp", duration=35.3,
+                    alt="In der Analyse zeigt „Trends“ die Kurve zum Klinikum und wie oft "
+                        "„Fahrrad“ auf der Tagesordnung stand. „Parteien“ zeigt Sitze, Anträge "
+                        "und Streitfragen, „Personen“ die Ratsmitglieder nach Ausschuss.",
                 ),
                 media_narrow=Media(
                     kind="video", aspect="6/13",
-                    src="/neuigkeiten/4.0.0/sitzung-mobil.mp4", poster="/neuigkeiten/4.0.0/sitzung-mobil.webp",
-                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=29.7,
-                    alt="Dieselbe Sitzung am Telefon: der Verlauf, die wichtigsten Punkte "
-                        "und die Seite zu den Parkgebühren mit Kurzfassung, Vorgeschichte "
-                        "und Unterlagen.",
-                ),
-                media_ios=Media(
-                    kind="video", aspect="1080/2350",
-                    src="/neuigkeiten/4.0.0/sitzung-ios.mp4", poster="/neuigkeiten/4.0.0/sitzung-ios.webp",
-                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=28.6,
-                    alt="In der App: Unter „Sitzungen“ öffnet sich die Ratssitzung vom "
-                        "21. Dezember 2026 mit Verlauf und wichtigsten Punkten, von dort "
-                        "die Seite zu den Parkgebühren mit Vorgeschichte und Unterlagen.",
-                ),
-            ),
-            Highlight(
-                mail_image="/neuigkeiten/4.0.0/frage-szene.jpg",
-                title="Frag den Rat direkt am Punkt",
-                text="Auf der Seite eines Punkts kannst du gleich nachfragen, zum Beispiel was "
-                     "etwas kostet oder ab wann es gilt. Die Antwort stützt sich auf die "
-                     "Unterlagen dieses Punkts, und zu jeder Quelle kommst du mit einem Tipp.",
-                url="/council/punkt?ksinr=4715&top=%C3%96%207.1",
-                tagline="Antworten aus den Unterlagen dieses Punkts.",
-                action="Frage stellen",
-                color="signal",
-                media=Media(
-                    kind="video", src="/neuigkeiten/4.0.0/frage.mp4", poster="/neuigkeiten/4.0.0/frage.webp",
-                    cover="/neuigkeiten/4.0.0/frage-titel.webp", duration=23.0,
-                    alt="Am Punkt zu den Mensen der Grundschulen wird gefragt, was das "
-                        "Mittagessen künftig kostet. Die Antwort nennt beide Preise, über "
-                        "die der Rat noch entscheidet, ein Klick auf die Quelle zeigt "
-                        "die Stelle in der Anlage.",
-                ),
-                media_narrow=Media(
-                    kind="video", aspect="6/13",
-                    src="/neuigkeiten/4.0.0/frage-mobil.mp4", poster="/neuigkeiten/4.0.0/frage-mobil.webp",
-                    cover="/neuigkeiten/4.0.0/frage-titel.webp", duration=21.6,
-                    alt="Dieselbe Frage am Telefon: Die Antwort nennt beide Preise, ein "
-                        "Tipp auf die Quelle zeigt die Stelle in der Anlage.",
-                ),
-                media_ios=Media(
-                    kind="video", aspect="1080/2350",
-                    src="/neuigkeiten/4.0.0/frage-ios.mp4", poster="/neuigkeiten/4.0.0/frage-ios.webp",
-                    cover="/neuigkeiten/4.0.0/frage-titel.webp", duration=27.6,
-                    alt="In der App: Am Punkt zu den Mensen der Grundschulen wird "
-                        "gefragt, was das Mittagessen künftig kostet. Unter der "
-                        "Antwort lässt sich die Liste der Unterlagen aufklappen.",
+                    src="/neuigkeiten/4.0.0/analyse-mobil.mp4", poster="/neuigkeiten/4.0.0/analyse-mobil.webp",
+                    cover="/neuigkeiten/4.0.0/analyse-titel.webp", duration=33.7,
+                    alt="Dasselbe am Telefon: Trends mit Kurve und Wortsuche, die Sitze "
+                        "und Anträge der Parteien und die Ratsmitglieder nach Ausschuss.",
                 ),
             ),
             Highlight(
@@ -355,6 +318,45 @@ RELEASES: tuple[Release, ...] = (
                     alt="Dasselbe am Telefon: über „Mehr“ und „Suche“ zur Bilderreihe "
                         "„Große Themen“, dann zur Seite der Cäcilienbrücke mit Stand, "
                         "Verlauf und Haltungen.",
+                ),
+            ),
+            # Bis 27.12.2026 drei Highlights: die Sitzung, die Seite je Punkt und das
+            # Nachfragen dort. Für Tim ist das ein Feature, am meisten wert VOR der
+            # Sitzung: So erzählen es Text und Clip.
+            Highlight(
+                mail_image="/neuigkeiten/4.0.0/sitzung-szene.jpg",
+                title="Vor der Sitzung wissen, worum es geht",
+                text="Öffne unter „Sitzungen“ den nächsten Termin. Der Verlauf zeigt alle Punkte, "
+                     "darunter stehen die wichtigsten. Jeder Punkt hat seine eigene Seite: worum es "
+                     "geht, wo er schon beraten wurde und welche Unterlagen es gibt. Dort kannst du "
+                     "auch nachfragen, zum Beispiel was etwas kostet.",
+                url="/council/sitzung?ksinr=4715",
+                tagline="Verlauf, Unterlagen und Antworten auf deine Fragen.",
+                action="Sitzung ansehen",
+                color="signal",
+                media=Media(
+                    kind="video", src="/neuigkeiten/4.0.0/sitzung.mp4", poster="/neuigkeiten/4.0.0/sitzung.webp",
+                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=32.7,
+                    alt="Drei Tage vor der Ratssitzung vom 21. Dezember 2026: der Verlauf "
+                        "mit einer Station je Punkt, dann die Seite zu den Mensen der "
+                        "Grundschulen. Auf die Frage, was das Mittagessen künftig kostet, "
+                        "nennt die Antwort beide Preise und ihre Quelle.",
+                ),
+                media_narrow=Media(
+                    kind="video", aspect="6/13",
+                    src="/neuigkeiten/4.0.0/sitzung-mobil.mp4", poster="/neuigkeiten/4.0.0/sitzung-mobil.webp",
+                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=31.6,
+                    alt="Dasselbe am Telefon: der Verlauf der Sitzung, die Seite zu den "
+                        "Mensen der Grundschulen, eine Frage zum Preis und die Antwort "
+                        "mit ihrer Quelle.",
+                ),
+                media_ios=Media(
+                    kind="video", aspect="1080/2350",
+                    src="/neuigkeiten/4.0.0/sitzung-ios.mp4", poster="/neuigkeiten/4.0.0/sitzung-ios.webp",
+                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=38.6,
+                    alt="In der App: Unter „Sitzungen“ öffnet sich die Ratssitzung vom "
+                        "21. Dezember 2026 mit ihrem Verlauf, von dort die Seite zu den "
+                        "Mensen der Grundschulen. Eine Frage zum Preis wird dort beantwortet.",
                 ),
             ),
         ),
@@ -816,7 +818,7 @@ def as_dict(release: Release, client: str = "web") -> dict:
         "version": release.version,
         "date": release.date,
         "title": release.title,
-        "teaser": release.teaser,
+        "teaser": (release.teaser_native if client in NATIVE_CLIENTS else None) or release.teaser,
         "logo": release.logo_png if client in NATIVE_CLIENTS else release.logo,
         "highlights": [
             {"title": h.title, "text": h.text, "url": h.url,
