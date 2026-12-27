@@ -725,9 +725,12 @@ struct CouncilInsightsView: View {
         let figures = Dictionary(members.map { ($0.slug, $0) }, uniquingKeysWith: { first, _ in first })
         func entry(_ person: MemberDirectoryResponse.Person, former: Bool) -> CouncilMember {
             let known = figures[person.slug]
+            // The server's own spellings first ("Die Linke", the groups): the
+            // directory says "Linke" for a seat and "Die Linke" for a former one.
+            let parties = known?.filterParties ?? []
             var member = CouncilMember(
                 slug: person.slug, name: person.name, party: person.party, art: "council", organisation: nil,
-                filterParties: person.party.map { [$0] } ?? known?.filterParties ?? [], forms: known?.forms ?? [],
+                filterParties: parties.isEmpty ? person.party.map { [$0] } ?? [] : parties, forms: known?.forms ?? [],
                 n: known?.n ?? 0, committees: known?.committees ?? 0
             )
             member.isFormer = former
@@ -747,6 +750,7 @@ struct CouncilInsightsView: View {
                 || member.name.localizedCaseInsensitiveContains(needle)
                 || member.forms.contains(where: { $0.localizedCaseInsensitiveContains(needle) })
                 || member.party?.localizedCaseInsensitiveContains(needle) == true
+                || member.filterParties.contains(where: { $0.localizedCaseInsensitiveContains(needle) })
                 || member.organisation?.localizedCaseInsensitiveContains(needle) == true
             return matchesParty && matchesText
         }

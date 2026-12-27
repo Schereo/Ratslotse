@@ -215,9 +215,13 @@ struct QuestionsView: View {
     @State private var input = ""
     @State private var turns: [QuestionTurn] = []
     @State private var streamTask: Task<Void, Never>?
+    /// Whose task the handle is: a cancelled one ends later than the next one
+    /// starts, and must not take away its handle.
+    @State private var streamToken: UUID?
     /// The stored conversation that is on screen already.
     @State private var restoredConversationID: Int?
     @State private var researchStreamTask: Task<Void, Never>?
+    @State private var researchStreamToken: UUID?
     @State private var rateLimitUntil: Date?
     @State private var researchMode = false
     @State private var researchRemaining: Int?
@@ -613,13 +617,7 @@ struct QuestionsView: View {
 
     private func submitOrStop() {
         if streamTask != nil {
-            streamTask?.cancel()
-            streamTask = nil
-            if let last = turns.indices.last {
-                turns[last].status = "Abgebrochen – deine Frage bleibt erhalten."
-                turns[last].isStreaming = false
-                turns[last].stopped = true
-            }
+            endRunningAnswer(status: "Abgebrochen – deine Frage bleibt erhalten.")
             return
         }
         if let running = turns.last(where: { $0.research?.status == "laeuft" }) {
@@ -627,6 +625,16 @@ struct QuestionsView: View {
             return
         }
         askUsingSelectedMode(input)
+    }
+
+    private func endRunningAnswer(status: String) {
+        guard streamTask != nil else { return }
+        streamTask?.cancel()
+        streamTask = nil
+        guard let running = turns.lastIndex(where: { $0.isStreaming && $0.research == nil }) else { return }
+        turns[running].status = status
+        turns[running].isStreaming = false
+        turns[running].stopped = true
     }
 
     private func askUsingSelectedMode(_ raw: String) {
@@ -753,6 +761,9 @@ struct QuestionsView: View {
         let question = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard question.count >= 4 else { return }
         if let rateLimitUntil, rateLimitUntil > .now { return }
+        // "Heute" and Lotti send their question here without the composer: one
+        // answer at a time, as on the web.
+        endRunningAnswer(status: "Abgebrochen – es kam eine neue Frage.")
         input = ""
         composerFocused = false
         backgroundedWhileStreaming = false
@@ -775,9 +786,10 @@ struct QuestionsView: View {
         // Schonfrist hält den Prozess für die üblichen ~30 s am Leben, die
         // eine Antwort braucht.
         let grace = BackgroundGrace(name: "ratslotse.frage")
+        streamToken = turn.id
         streamTask = Task {
             defer {
-                streamTask = nil
+                if streamToken == turn.id { streamTask = nil }
                 grace.end()
                 update { $0.isStreaming = false }
             }
@@ -798,7 +810,7 @@ struct QuestionsView: View {
                     if event.type == "done" { model.followConversation(event, asker: asker) }
                 }
             } catch is CancellationError {
-                if turns.contains(where: { $0.id == turn.id }) { input = question }
+                if streamToken == turn.id, turns.contains(where: { $0.id == turn.id }) { input = question }
             } catch let error as APIError {
                 update { $0.error = error.message; $0.status = nil }
                 input = question
@@ -836,8 +848,10 @@ struct QuestionsView: View {
 
     private func startResearch(_ turnID: UUID) {
         researchStreamTask?.cancel()
+        let token = UUID()
+        researchStreamToken = token
         researchStreamTask = Task {
-            defer { researchStreamTask = nil }
+            defer { if researchStreamToken == token { researchStreamTask = nil } }
             guard let index = turns.firstIndex(where: { $0.id == turnID }) else { return }
             let question = turns[index].question
             do {
@@ -952,7 +966,9 @@ struct QuestionsView: View {
             turns[index].error = nil
             model.hasRecoverableResearch = false
             // A quick question asked meanwhile keeps the conversation it opened.
-            if model.activeConversationID == nil || event.conversationIsGone {
+            // No id says nothing here: a research that found nothing is not
+            // stored, the conversation it was asked in is still there.
+            if model.activeConversationID == nil, event.conversationID != nil {
                 // Its report stands here, no need to fetch it from there.
                 restoredConversationID = event.conversationID
                 model.followConversation(event, asker: model.user?.id)
@@ -1019,8 +1035,10 @@ struct QuestionsView: View {
         turns[index].research?.status = "laeuft"
         turns[index].error = nil
         researchStreamTask?.cancel()
+        let token = UUID()
+        researchStreamToken = token
         researchStreamTask = Task {
-            defer { researchStreamTask = nil }
+            defer { if researchStreamToken == token { researchStreamTask = nil } }
             await streamResearch(turnID: turnID, jobID: jobID)
         }
     }

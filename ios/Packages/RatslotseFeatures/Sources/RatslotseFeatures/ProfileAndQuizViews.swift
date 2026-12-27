@@ -1511,13 +1511,16 @@ private struct EstimateScale {
     init(unit: String?, minimum: Double = 0, maximum: Double) {
         self.unit = (unit ?? "").trimmingCharacters(in: .whitespaces)
         isYear = ["jahr", "jahre"].contains(self.unit.lowercased()) && abs(maximum) >= 100
-        digits = maximum - minimum < 10 ? 1 : 0
+        digits = !isYear && maximum - minimum < 10 ? 1 : 0
     }
 
     func number(_ value: Double) -> String {
         value.formatted(.number.precision(.fractionLength(0...digits))
             .grouping(isYear ? .never : .automatic).locale(Locale(identifier: "de_DE")))
     }
+
+    /// A year is scored as it is shown: whole.
+    func snapped(_ value: Double) -> Double { isYear ? value.rounded() : value }
 
     func withUnit(_ value: Double) -> String {
         let word = isYear && unit.lowercased() == "jahr" ? "" : unit
@@ -1945,8 +1948,8 @@ struct QuizView: View {
                 let start = EstimateScale.start(id: question.id, minimum: minimum, maximum: maximum)
                 let scale = EstimateScale(unit: question.unit, minimum: minimum, maximum: maximum)
                 let value = Binding(
-                    get: { selectedEstimate ?? start },
-                    set: { selectedEstimate = $0 }
+                    get: { selectedEstimate ?? scale.snapped(start) },
+                    set: { selectedEstimate = scale.snapped($0) }
                 )
                 VStack(spacing: 10) {
                     Text(scale.withUnit(value.wrappedValue))
