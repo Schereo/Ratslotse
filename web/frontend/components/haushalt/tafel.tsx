@@ -38,6 +38,7 @@ import type { ReactNode } from "react";
 import { Gleichhoch } from "@/components/gleichhoch";
 import { Hinweis } from "@/components/haushalt/hinweis";
 import { Beleg, BelegPlatz } from "@/components/haushalt/source";
+import { deDatum } from "@/lib/haushalt-jahr";
 import { type Abschluss, HaushaltZeile, abschlussSatz, deMio, mio, summe } from "@/lib/haushalt";
 import type { Teilhaushalte } from "@/lib/haushalt-jahresvergleich";
 import { cn } from "@/lib/utils";
@@ -101,6 +102,10 @@ export type TafelJahr = {
    *  die Verwaltung — und der Satz über die Rücklage entfällt: Wie das Minus
    *  gedeckt wird, beschließt erst der Rat. Gesagt wird das EINMAL, hier. */
   entwurf: boolean;
+  /** Der Tag, an dem der Rat den Haushalt beschlossen hat, solange der
+   *  beschlossene Plan noch nicht veröffentlicht ist (ISO). Die Zahlen sind
+   *  dann weiter die des Entwurfs, „noch nicht beschlossen" stimmt nicht mehr. */
+  beschlossenAm?: string | null;
   /** Was laut Jahresabschluss tatsächlich herauskam (`abschluss()` in
    *  lib/haushalt.ts) — dann führt das Ist, der Plan steht daneben. */
   ist: Abschluss | null;
@@ -148,7 +153,7 @@ export function Tafel({ jahre, year, aktion, children }: {
  *  der nur Höhe hält — statt Beleg-Chips stehen dort Platzhalter derselben
  *  Größe (`BelegPlatz`). */
 function TafelKopf({ j, geist }: { j: TafelJahr; geist: boolean }) {
-  const { year, zeilen, aktuell, entwurf, ist } = j;
+  const { year, zeilen, aktuell, entwurf, beschlossenAm, ist } = j;
   const gesamt = summe(zeilen);
   const einMio = mio(gesamt?.revenues);
   const ausMio = mio(gesamt?.expenses);
@@ -180,7 +185,7 @@ function TafelKopf({ j, geist }: { j: TafelJahr; geist: boolean }) {
         <div className="min-w-0">
           <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-primary sm:text-[10.5px]">
             {entwurf
-              ? <>Haushaltsentwurf {year} · noch nicht beschlossen</>
+              ? <>Haushaltsentwurf {year} · {beschlossenAm ? "Zahlen vor dem Ratsbeschluss" : "noch nicht beschlossen"}</>
               : abgeschlossen
               ? <>Stadthaushalt {year} · Jahresabschluss</>
               : <>Stadthaushalt Oldenburg {year}</>}
@@ -210,7 +215,9 @@ function TafelKopf({ j, geist }: { j: TafelJahr; geist: boolean }) {
               Den geplanten Einnahmen fehlen {deMio(fehlt)} Millionen Euro, um diese
               Ausgaben vollständig zu decken.{" "}
               {entwurf
-                ? "Der Rat berät den Entwurf und kann ihn noch ändern."
+                ? beschlossenAm
+                  ? `Der Rat hat den Haushalt am ${deDatum(beschlossenAm)} beschlossen. Hier stehen noch die Zahlen des Entwurfs.`
+                  : "Der Rat berät den Entwurf und kann ihn noch ändern."
                 : "Im Haushaltsplan wird dieses Minus durch die Rücklage ausgeglichen."}
             </p>
           )}

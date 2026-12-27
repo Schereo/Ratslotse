@@ -45,7 +45,7 @@ import { StellenPaare, StellenPaareLegende } from "@/components/haushalt/stellen
 import { Waffel } from "@/components/grafik/waffel";
 import { Einordnung } from "@/components/grafik/einordnung";
 import { Beleg, Quellenkontext, Quellenverzeichnis } from "@/components/haushalt/source";
-import { VorberichtZahlen, prefaceFiguresUrl } from "@/components/haushalt/vorbericht-zahlen";
+import { VorberichtZahlen, prefaceFiguresUrl, usePrefacePlanYear } from "@/components/haushalt/vorbericht-zahlen";
 import { LottiErklaert } from "@/components/haushalt/lotti-erklaert";
 import { cn } from "@/lib/utils";
 import { SchrittKicker, SchrittWeiter } from "@/components/haushalt/schritt-weiter";
@@ -94,6 +94,7 @@ export default function PersonalPage() {
   const jahrgaenge = useFetch<StellenplanDaten>("/council/budget/staff-plan");
   // Die Vorbericht-Karte steht unter den Hauptdaten, ihre Reihen sind fest.
   usePreload([prefaceFiguresUrl(PERSONNEL_SERIES.map((r) => r.key))]);
+  const vorberichtJahr = usePrefacePlanYear(PERSONNEL_SERIES);
   const alle = jahrgaenge.data?.editions ?? [];
   const aktJahr = year && alle.includes(year) ? year : alle.at(-1) ?? null;
 
@@ -157,7 +158,7 @@ export default function PersonalPage() {
   const [vglA, vglB] = vergleich;
 
   return (
-    <Quellenkontext keys={[...QUELLEN]} year={aktJahr}>
+    <Quellenkontext keys={[...QUELLEN]} year={aktJahr} ausgaben={{ budget_preface: vorberichtJahr }}>
       <div className="flex flex-col gap-4">
         {/* items-start statt items-end (24.08.): Rechts steht jetzt das
             Schritt-Zeichen über dem Quelle-Knopf — die Spalte ist so hoch wie

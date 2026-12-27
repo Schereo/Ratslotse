@@ -50,7 +50,7 @@ import {
 } from "@/lib/haushalt";
 import { PFLICHT_ZUORDNUNG } from "@/lib/haushalt-pflicht";
 import {
-  daempferSpanne, grundsteuerAnteilA, hebesatzHeute, letzterSteuerbetrag,
+  daempferSpanne, grundsteuerAnteilA, hebesatzHeute, jahreDazwischen, letzterSteuerbetrag,
   planjahrErgebnisse, ruecklagenPfad, staedteHebesaetze,
 } from "@/lib/haushalt-labor";
 import type { VergleichDaten } from "@/lib/haushalt-vergleich";
@@ -252,10 +252,18 @@ export function Labor({ daten, produkte, produktJahr, vergleich, programm, schul
     () => planjahrErgebnisse(daten.income_budget), [daten.income_budget]);
   const reserves = juengsteRuecklage(daten);
   const ruecklageMio = (reserves?.state_after_result ?? 0) / 1e6;
-  const pfadOhne = planjahre && ruecklageMio > 0
-    ? ruecklagenPfad(planjahre.series, 0, ruecklageMio) : null;
-  const pfadMit = planjahre && ruecklageMio > 0
-    ? ruecklagenPfad(planjahre.series, wirkung, ruecklageMio) : null;
+  // Zwischen dem geprüften Bestand und dem ersten Planjahr liegt meist ein
+  // Haushaltsjahr — sein Minus kommt aus dem beschlossenen Haushalt.
+  const dazwischen = planjahre && reserves
+    ? jahreDazwischen(reserves.year, planjahre.series[0].year, (year) => {
+      const g = summe(daten.years[String(year)] ?? []);
+      return g?.revenues != null && g?.expenses != null ? (g.revenues - g.expenses) / 1e6 : null;
+    }) : null;
+  const pfadJahre = planjahre && dazwischen ? [...dazwischen, ...planjahre.series] : null;
+  const pfadOhne = pfadJahre && reserves && ruecklageMio > 0
+    ? ruecklagenPfad(pfadJahre, 0, ruecklageMio, reserves.year) : null;
+  const pfadMit = pfadJahre && reserves && ruecklageMio > 0
+    ? ruecklagenPfad(pfadJahre, wirkung, ruecklageMio, reserves.year) : null;
   const daempfer = useMemo(() => daempferSpanne(daten.tax_capacity), [daten.tax_capacity]);
   const reichweiteVorher = basis.defizit > 0 && ruecklageMio > 0
     ? ruecklageMio / basis.defizit : Infinity;
@@ -478,8 +486,13 @@ export function Labor({ daten, produkte, produktJahr, vergleich, programm, schul
                   )}
                 </p>
                 <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
-                  {deMio(ruecklageMio)}&#8239;Mio.&nbsp;€ Rücklage <Beleg q="reserves" /> gegen die
-                  Jahresergebnisse der Planjahre <Beleg q="income_budget" /> — Entwurf der
+                  {deMio(ruecklageMio)}&#8239;Mio.&nbsp;€ Rücklage Ende {pfadMit.startJahr}{" "}
+                  <Beleg q="reserves" /> gegen{" "}
+                  {!!dazwischen?.length && (
+                    <>den Haushalt {dazwischen.map((j) => j.year).join(" und ")} <Beleg q="plan" /> und </>
+                  )}
+                  die Jahresergebnisse der Planjahre ab {planjahre?.series[0].year}{" "}
+                  <Beleg q="income_budget" /> — Entwurf der
                   Verwaltung, Finanzplanung nach §&nbsp;8 NKomVG, deine Wirkung konstant
                   fortgeschrieben. Hinter {pfadMit.letztesPlanjahr} liegen keine Planzahlen.
                   Unsere Rechnung, keine Prognose der Stadt.

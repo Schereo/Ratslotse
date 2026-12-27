@@ -39,6 +39,14 @@ const mioText = (euro: number | null | undefined) =>
  *  `debt` dort zweimal. */
 export const DEBT_URL = "/council/budget/debt";
 
+/** The newest plan the block reads — the edition the page's source list has to
+ *  name for it. */
+export function useDebtPlanYear(): number | null {
+  const { data } = useFetch<Antwort>(DEBT_URL, { shared: true });
+  const years = (data?.debt_plan ?? []).map((z) => z.budget_year);
+  return years.length ? Math.max(...years) : null;
+}
+
 export function SchuldenLautPlan() {
   const { data } = useFetch<Antwort>(DEBT_URL, { shared: true });
   const plan = useMemo(() => data?.debt_plan ?? [], [data]);
