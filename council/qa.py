@@ -1534,6 +1534,19 @@ def latest_intent(question: str) -> bool:
     return bool(_LATEST_RE.search(question or "")) and not _HISTORISCH_RE.search(question or "")
 
 
+def _newest_first(candidates: list[dict]) -> bool:
+    """Do these run from new to old, or is at least their first decision the
+    newest one, put in front of such a list?"""
+    days = [str(c.get("session_date") or "")[:10] for c in candidates]
+    latest = latest_real_decision(candidates)
+    if latest is None:
+        return days == sorted(days, reverse=True)
+    newest = max(str(c.get("session_date") or "")[:10] for c in candidates
+                 if c.get("outcome") in ("accepted", "rejected"))
+    rest = [d for d, c in zip(days, candidates, strict=True) if c is not latest]
+    return str(latest.get("session_date") or "")[:10] == newest and rest == sorted(rest, reverse=True)
+
+
 def latest_real_decision(candidates: list[dict]) -> dict | None:
     """Neueste tatsächliche Abstimmungsentscheidung im bereits chronologisch
     sortierten Ortsbestand.
@@ -1572,6 +1585,7 @@ def latest_topic_context(
     ctx: list[dict],
     question: str,
     expanded: str = "",
+    place: dict | None = None,
 ) -> tuple[list[dict], dict | None]:
     """Chronologische Ordnung für Themenfragen mit „zuletzt“ — aber NUR über
     thematisch wirklich passende Treffer.
@@ -1580,6 +1594,9 @@ def latest_topic_context(
     schwache, themenfremde Nachzügler aus der jüngsten Ratssitzung (z. B.
     Gremienbesetzung vom 02.11.2026) auf Platz 0 vor echte, etwas ältere
     Themenbeschlüsse (z. B. „Projekt Nachtkultur“ vom 29.09.2025).
+
+    ``place``: the place the hits are already filtered by. Its name is no sign
+    of the subject then: every hit for "Hallenbad in Eversten" is in Eversten.
     """
     if not ctx:
         return [], None
@@ -1587,7 +1604,8 @@ def latest_topic_context(
     # Themen-Stichwörter aus Frage, Expansion und Synonymgruppen sammeln.
     from council import decision_search as _ds
 
-    raw_tokens = re.findall(r"[A-Za-zÄÖÜäöüß]{4,}", f"{question or ''} {expanded or ''}")
+    text = f"{question or ''} {expanded or ''}"
+    raw_tokens = re.findall(r"[A-Za-zÄÖÜäöüß]{4,}", _without_place(text, place) if place else text)
     stems: set[str] = set()
     syn_groups = tuple(getattr(_ds, "SYNONYM_GROUPS", ())) + _LATEST_TOPIC_SYNONYME
     for tok in raw_tokens:
@@ -1627,6 +1645,10 @@ def latest_topic_context(
                     stark.append(c)
     else:
         stark = [c for c in ctx if _hat_themenbezug(c)]
+    if place:
+        # The place alone lifts the score: a zoning plan "in Eversten" got 0.64
+        # for the pool in Eversten. The subject has to show in the text.
+        stark = [c for c in stark if _hat_themenbezug(c)] or stark
 
     if not stark:
         # Kein einziger Treffer trägt den Themenbezug verlässlich — dann darf
@@ -1788,17 +1810,38 @@ PLACE_OVERVIEW_RULE = (
 _LATEST_FILLER = frozenset("""
     zuletzt neueste neuesten neuester neuestes juengst juengste juengsten juengster
     letzte letzten letzter letztes beschluss gefasst worden war waren hat haben hatte
-    noch oertlich ortsteil stadtteil viertel
+    noch oertlich ortsteil stadtteil viertel gebiet bereich gegend umgebung
+    entscheidung entscheidungen entschied ratsbeschluss ratsbeschluesse getroffen
+    getroffene getroffenen gefasste gefassten beschlossene beschlossenen beraten
+    behandelt abgestimmt ergebnis ergebnisse etwas wann bezug thema themen
+    betreffend betrifft betreffen betraf sag sage nenn nenne zeig zeige mir bitte
+    ich du kannst man da diese dieser diesem diesen dieses ausschuss ausschuesse
+    ausschuessen gremium gremien
 """.split())
 
 
-def latest_without_subject(place_name: str, *fragen: str) -> bool:
+def _place_names(place: dict | None) -> list[str]:
+    """Every spelling of a place, the longest first."""
+    names = {_falte(n) for n in ((place or {}).get("name"), *((place or {}).get("aliases") or ())) if n}
+    return sorted(names - {""}, key=len, reverse=True)
+
+
+def _without_place(question: str, place: dict | None) -> str:
+    """The folded question without the name of the place, whichever spelling
+    it uses ("Donnerschwee-Kaserne" for Neu-Donnerschwee)."""
+    text = f" {_falte(question or '')} "
+    for name in _place_names(place):
+        text = text.replace(f" {name} ", " ")
+    return text.strip()
+
+
+def latest_without_subject(place: dict, *fragen: str) -> bool:
     """Does "zuletzt" ask for the newest decision of a place, or for the
     newest about something there? "Was wurde zuletzt zum Hallenbad in Eversten
     beschlossen?" got the newest decision of Eversten, whatever its subject.
     Every version of the question counts: the analysis may drop the subject."""
-    known = set(_falte(place_name or "").split()) | _OVERVIEW_FILLER | _LATEST_FILLER
-    return not [w for f in fragen for w in _falte(f or "").split()
+    known = set(_falte((place or {}).get("name") or "").split()) | _OVERVIEW_FILLER | _LATEST_FILLER
+    return not [w for f in fragen for w in _without_place(f, place).split()
                 if w not in known and not w.isdigit()]
 
 
@@ -2060,9 +2103,13 @@ def protokolle_verlinken(store, rows: list[dict]) -> None:
 #: that a person is meant.
 _SURNAME_ALSO_WORD = frozenset({"adler", "ellen", "klein", "menge", "paul", "wolf"})
 _PERSON_BEFORE = (
-    r"(?:herrn?|frau|ratsherrn?|ratsfrau|ratsmitglied|buergermeister(?:in)?|dr|prof"
+    r"(?:herrn?|frau|ratsherrn?|ratsfrau|ratsmitglied|buergermeister(?:in)?|dr|prof|wer (?:ist|war)"
     r"|sag\w*|mein\w*|forder\w*|find\w*|denk\w*|sprich\w*|sprach|steh\w*|kritisier\w*|stimmt\w*"
-    r"|(?:position|meinung|haltung|aussagen?|reden?|beitraege|beitrag|antrag|antraege)\s+von)")
+    r"|(?:position|meinung|haltung|aussagen?|reden?|beitraege|beitrag|antrag|antraege)\s+(?:von|hat|vertritt))")
+#: "Was hat Klein im Rat gesagt?", "Wie hat Klein abgestimmt?": the verb says it.
+_PERSON_DOES = (
+    r"(?:gesagt|gemeint|gefordert|gefragt|gesprochen|geredet|geaeussert|kritisiert|vorgeschlagen"
+    r"|abgestimmt|gestimmt|zugestimmt|abgelehnt|gestellt|eingebracht|beantragt|enthalten)")
 #: "Behrens Ring", "Paul Maar Schule": the name belongs to a street or house.
 _NAMED_AFTER = (r"(?:strasse|str|weg|ring|platz|allee|damm|gasse|ufer|schulen?|haus|bruecke|park|hof"
                 r"|stiftung|kita)")
@@ -2081,6 +2128,8 @@ def _names_surname(question: str, surname: str) -> bool:
     if surname not in _SURNAME_ALSO_WORD:
         return re.search(name, text) is not None
     if text == surname or re.search(rf"\b{_PERSON_BEFORE}\s+{name}", text):
+        return True
+    if re.search(rf"\b(?:hat|hatte|haben)\s+{name}\b.*\b{_PERSON_DOES}\b", text):
         return True
     return any(normalize_party(m.group(1)) for m in re.finditer(rf"{name} ([a-z]+)", text))
 
@@ -2105,8 +2154,12 @@ def finde_person(store, question: str) -> dict | None:
         nachname_f = _nachname_gefaltet(name)
         if not nachname_f or len(nachname_f) < 4:
             continue
+        # "van Ellen": with the particle the surname is no everyday word.
+        particle = re.search(rf"\b(?:van|von|de)(?: de[nr])? {nachname_f}$", name_f)
         if f" {name_f} " in frage_f:
             laenge = len(name_f)
+        elif particle and f" {particle.group(0)} " in frage_f:
+            laenge = len(particle.group(0))
         elif f" {nachname_f} " in frage_f and _names_surname(question, nachname_f):
             laenge = len(nachname_f)
         else:
@@ -2145,7 +2198,7 @@ def finde_ort(question: str, store=None) -> dict | None:
     place = found[0]
     return {"id": place.id, "name": place.name, "kind": place.kind,
             "kind_label": places.kind_label(place.kind),
-            "description": place.description}
+            "description": place.description, "aliases": tuple(place.aliases)}
 
 
 def braucht_ortsliste(wort_ort: dict | None) -> bool:
@@ -2248,7 +2301,8 @@ def ort_aus_id(ort_id: str | None, store=None) -> dict | None:
         return None
     return {"id": place.id, "name": place.name, "kind": place.kind,
             "kind_label": places.kind_label(place.kind),
-            "description": place.description, "parent_ids": tuple(place.parent_ids)}
+            "description": place.description, "parent_ids": tuple(place.parent_ids),
+            "aliases": tuple(place.aliases)}
 
 
 def nennt_ort(beitrag: dict, ort: dict, store=None) -> bool:
@@ -8287,11 +8341,22 @@ def _answer_messages(question: str, candidates: list[dict], typ: str = "topic",
         if overview:
             ortsregel += PLACE_OVERVIEW_RULE
     if latest_intent(question):
-        if latest_override is _LATEST_AUTO:
-            latest = latest_real_decision(candidates)
-        else:
-            latest = latest_override
-        if latest_override is None:
+        # Without an override only a list that really runs from new to old may
+        # be called one. Until 27.12.2026 the first decision of a list ordered
+        # by relevance was announced as "the newest" (questions about a place,
+        # money, a person or a party).
+        in_order = latest_override is not _LATEST_AUTO or _newest_first(candidates)
+        latest = (latest_real_decision(candidates) if latest_override is _LATEST_AUTO
+                  else latest_override)
+        if not in_order:
+            ortsregel += (
+                "\nCHRONOLOGIE: Die Frage verlangt ausdrücklich das Neueste. Der Kontext "
+                "ist nach Relevanz geordnet, NICHT nach Datum. Vergleiche die Daten der "
+                "thematisch passenden Einträge und beginne mit dem jüngsten davon und "
+                "seinem Datum. Unterscheide angenommene/abgelehnte Beschlüsse klar von "
+                "bloßen Berichten oder Kenntnisnahmen."
+            )
+        elif latest_override is None:
             ortsregel += (
                 "\nCHRONOLOGIE: Die Frage verlangt ausdrücklich das Neueste zum Thema. "
                 "Unter den thematisch passenden Einträgen liegt kein angenommener oder "

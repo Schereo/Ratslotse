@@ -130,6 +130,28 @@ def test_latest_topic_context_schuetzt_gegen_themenfremde_neuzugaenge():
     assert "kein angenommener oder abgelehnter Beschluss" in msgs[0]["content"]
 
 
+def test_zuletzt_with_a_subject_never_calls_the_best_match_the_newest():
+    """"Zuletzt zum Hallenbad in Eversten" (12/2026): the hits came in order of
+    relevance, the prompt called the first one the newest decision."""
+    ort = {"id": "eversten", "name": "Eversten", "kind": "local_area", "aliases": ("Everstener Moor",)}
+    frage = "Was wurde zuletzt zum Hallenbad in Eversten beschlossen?"
+    alt = {"id": 1, "session_date": "2022-09-07", "outcome": "accepted", "score": 0.8,
+           "title": "Hallenbad Eversten: Sanierung"}
+    neu = {"id": 2, "session_date": "2026-09-30", "outcome": "accepted", "score": 0.6,
+           "title": "Hallenbad: Betrieb"}
+    fremd = {"id": 3, "session_date": "2026-10-26", "outcome": "accepted", "score": 0.4,
+             "title": "Radweg in Eversten"}
+
+    assert not qa.latest_without_subject(ort, frage)
+    assert qa.latest_without_subject(ort, "Welche Entscheidungen wurden zuletzt für das Everstener Moor getroffen?")
+    ordered, latest = qa.latest_topic_context([alt, neu, fremd], frage, "Hallenbad", place=ort)
+    assert latest is not None and latest["id"] == 2 and ordered[0]["id"] == 2
+
+    msgs, _ = qa._answer_messages(frage, [alt, neu, fremd], typ="place")  # noqa: SLF001
+    assert "NICHT nach Datum" in msgs[0]["content"]
+    assert "ermittelte neueste echte Entscheidung" not in msgs[0]["content"]
+
+
 def test_ausserhalb_block_buergerservice_und_meta():
     assert "oldenburg.de" in qa.ausserhalb_block("Wie kann ich einen Personalausweis beantragen?")
     assert "oldenburg.de" in qa.ausserhalb_block("Wo kann ich mich in Oldenburg ummelden?")
