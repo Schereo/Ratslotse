@@ -9,9 +9,10 @@ Decisions and speeches on public items keep their ids.
 
 Reports by default and names numbers only, never titles. ``--write`` changes
 the databases; a second run finds nothing. The item number decides; the script
-refuses while a decision or speech has none, or is worded more like the cut
-part than its public item. Speeches are reworded, so that second look is a
-weak one: read the report before ``--write``. It also names the tables whose derived texts still quote a deleted title.
+refuses while a decision or speech has none, stands in no section it knows, or
+is worded more like the cut part than its public item. Speeches are reworded,
+so that second look is a weak one: read the report before ``--write``. It also
+names the tables whose derived texts still quote a deleted title.
 
     .venv/bin/python scripts/fix_minutes_public_part.py [--db …] [--accounts …] [--write]
 """
@@ -36,8 +37,11 @@ from council.store import CouncilStore  # noqa: E402
 from fix_unsupported_decisions import delete_references, find_traces  # noqa: E402
 from kern.store import Store  # noqa: E402
 
-#: Not "zu TOP 15": that is an attendance note, no section.
-_SECTION = re.compile(r"^[ \t]*zu\s+(?:[ÖN]\s*)?(\d+(?:\.\d+)*)", re.M)
+#: Section numbers in the grammar that finds a closed part (``_ITEM_START``).
+#: "zu TOP 15" is a section there, in the public part it can be an attendance
+#: note: those numbers are looked at twice.
+_SECTION = re.compile(protocols._ITEM_START.pattern[:-2] + r"(\d+(?:\.\d+)*)", re.I | re.M)  # noqa: SLF001
+_NOTE = re.compile(r"^\s*zu\s+TOP\s+(?:[ÖN]\s*)?(\d+(?:\.\d+)*)", re.I | re.M)
 _NUMBER = re.compile(r"\s*(?:[ÖN]\s*)?(\d+(?:\.\d+)*(?:/\d+(?:\.\d+)*)*)")
 
 
@@ -59,6 +63,23 @@ def _closer_to(closed: str, public: str, *texts: str | None) -> bool:
     return any(_share(t, closed) > max(0.1, _share(t, public)) for t in texts)
 
 
+class _Parts:
+    """Which item numbers head a section in the closed and in the public part."""
+
+    def __init__(self, closed: str, public: str) -> None:
+        self.noted = set(_NOTE.findall(public))
+        self.public = set(_SECTION.findall(_NOTE.sub("", public)))
+        self.closed = set(_SECTION.findall(closed)) - self.public
+        self.norm = protocols._norm_support(closed), protocols._norm_support(public)  # noqa: SLF001
+
+    def place(self, number: str | None, *texts: str | None) -> str:
+        own = _numbers(number)
+        closer = _closer_to(*self.norm, *texts)
+        if own and own <= self.closed:
+            return "unclear" if own & self.noted and not closer else "closed"
+        return "public" if own and own <= self.public | self.noted and not closer else "unclear"
+
+
 def affected(conn) -> list[dict]:
     out = []
     for p in conn.execute("SELECT ksinr, raw_text, page_offsets FROM council_protocols WHERE raw_text IS NOT NULL"):
@@ -66,22 +87,22 @@ def affected(conn) -> list[dict]:
         if not closed:
             continue
         text, offsets = protocols.public_part(p["raw_text"], json.loads(p["page_offsets"] or "[]"))
-        numbers = set(_SECTION.findall(closed)) - set(_SECTION.findall(text))
-        norm = protocols._norm_support(closed), protocols._norm_support(text)  # noqa: SLF001
+        parts = _Parts(closed, text)
         row = {"ksinr": p["ksinr"], "text": text, "offsets": offsets, "cut": len(p["raw_text"]) - len(text),
                "decisions": [], "titles": [], "speeches": [], "unclear": 0}
+
         for d in conn.execute("SELECT id, item_number, parent_item, title, official_text "
                               "FROM council_decisions WHERE ksinr = ?", (p["ksinr"],)):
-            if (own := _numbers(d["item_number"] or d["parent_item"])) and own <= numbers:
+            place = parts.place(d["item_number"] or d["parent_item"], d["title"], d["official_text"])
+            if place == "closed":
                 row["decisions"].append(d["id"])
                 row["titles"].append(d["title"] or "")
-            elif not own or _closer_to(*norm, d["title"], d["official_text"]):
-                row["unclear"] += 1
+            row["unclear"] += place == "unclear"
         for s in conn.execute("SELECT id, top, text, answer FROM council_speeches WHERE ksinr = ?", (p["ksinr"],)):
-            if (own := _numbers(s["top"])) and own <= numbers:
+            place = parts.place(s["top"], s["text"], s["answer"])
+            if place == "closed":
                 row["speeches"].append(s["id"])
-            elif not own or _closer_to(*norm, s["text"], s["answer"]):
-                row["unclear"] += 1
+            row["unclear"] += place == "unclear"
         out.append(row)
     return out
 
