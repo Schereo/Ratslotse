@@ -257,6 +257,15 @@ export function speechGroups(items: readonly SpeechItem[]): { key: string; items
   return out;
 }
 
+/** What stands above the first speech from before somebody's first day in the
+ *  council: where they sat then, and for whom. With a filter only that one. */
+export function beforeCouncil(seats: MemberDetail["before_council"], committee: string): string[] {
+  return (seats ?? []).filter((s) => !committee || s.committee === committee).slice(0, 3).map((s) => {
+    const [a, b] = [year(s.first), year(s.last)];
+    return `${shortCommittee(s.committee)} ${a === b ? a : `${a}–${b}`}${s.capacity ? ` · ${s.capacity}` : ""}`;
+  });
+}
+
 /* ── A person's own words ─────────────────────────────────────────────────── */
 
 /** An address without the parts nobody reads. */

@@ -54,6 +54,10 @@ export type Bereich = {
   name: string;
   /** Kurzform fürs Balkensegment und enge Spalten (höchstens 20 Zeichen). */
   kurz: string;
+  /** The name as one would say it, where the official one is an enumeration
+   *  with slashes or office German. Lists for reading use it through
+   *  `bereichAlltag()`; without it the year's own name stands. */
+  alltag?: string;
   /** Eine Zeile Klartext: was in diesem Teilhaushalt steckt. */
   klartext: string;
   /** Jede Schreibweise, die im Bestand vorkommt — jüngste zuerst. */
@@ -86,6 +90,7 @@ export const BEREICHE: readonly Bereich[] = [
     sub_budget: 2,
     name: "Personal/Organisation/Digitalisierung/IT",
     kurz: "Personal & IT",
+    alltag: "Personal und IT",
     // Der Nachsatz ist die wichtigste Auskunft der Zeile (H2-13): 47 Mio. €
     // für „Personal" liest sich sonst wie die Lohnsumme der ganzen Stadt.
     klartext:
@@ -103,6 +108,7 @@ export const BEREICHE: readonly Bereich[] = [
     sub_budget: 3,
     name: "Wirtschaftsförderung, Liegenschaften",
     kurz: "Wirtschaft & Flächen",
+    alltag: "Wirtschaft und Grundstücke",
     klartext:
       "Wirtschaftsförderung und Standortmarketing, dazu die Grundstücke und " +
       "Beteiligungen der Stadt.",
@@ -113,6 +119,7 @@ export const BEREICHE: readonly Bereich[] = [
     sub_budget: 4,
     name: "Finanzmanagement und Recht",
     kurz: "Finanzen",
+    alltag: "Finanzen und Recht",
     klartext:
       "Kämmerei, Stadtkasse und Rechtsamt — hier laufen alle Steuern und die " +
       "allgemeinen Zuweisungen des Landes für die ganze Stadt auf.",
@@ -136,7 +143,8 @@ export const BEREICHE: readonly Bereich[] = [
     klartext:
       "Museen, Bibliothek, Musikschule und Stadtarchiv sowie die Kultur- und " +
       "Sportförderung.",
-    aliase: ["Kultur, Museen, Sport"],
+    // The plan for 2027 moves sport to the schools (sub-budget 12).
+    aliase: ["Kultur und Museen", "Kultur, Museen, Sport"],
   },
   {
     key: "stadtplanung",
@@ -161,6 +169,7 @@ export const BEREICHE: readonly Bereich[] = [
     sub_budget: 9,
     name: "Klima/Umwelt/Mobilität/Bau/Grün/Friedh.",
     kurz: "Klima & Umwelt",
+    alltag: "Klima und Umwelt",
     klartext:
       "Grünflächen und Friedhöfe, Bauordnung, Natur- und Klimaschutz — der " +
       "Zuschnitt dieses Teilhaushalts wurde seit 2020 mehrfach geändert.",
@@ -199,17 +208,18 @@ export const BEREICHE: readonly Bereich[] = [
     klartext:
       "Schulgebäude, Ausstattung und Ganztagsangebote der Stadt als " +
       "Schulträgerin — die Lehrkräfte bezahlt das Land.",
-    aliase: ["Schule und Bildung"],
+    aliase: ["Schule, Bildung und Sport", "Schule und Bildung"],
   },
   {
     key: "stiftungen",
     sub_budget: 13,
     name: "nicht rechtsfähige Stiftungen",
     kurz: "Stiftungen",
+    alltag: "Stiftungen",
     klartext:
       "Treuhänderisch verwaltetes Stiftungsvermögen — zweckgebunden, kein frei " +
       "verfügbares Geld der Stadt.",
-    aliase: ["nicht rechtsfähige Stiftungen"],
+    aliase: ["nicht rechtsfähige Stiftungen", "Unselbständige Stiftungen"],
   },
 ];
 
@@ -242,12 +252,39 @@ const NACH_ALIAS: Map<string, Bereich> = new Map(
   ),
 );
 
+/** Schreibweisen, hinter denen ein ANDERER ZUSCHNITT steht: Mit dem Haushalt
+ *  2027 wandert der Sport von der Kultur zur Schule. Schlüssel und Nummer
+ *  bleiben (Links, Jahresvergleich), Name und Klartext nicht — sonst verliert
+ *  „Kultur, Museen, Sport" zwölf Millionen, die der Sport nur mitnimmt. */
+const ZUSCHNITT: Map<string, Pick<Bereich, "name" | "kurz" | "klartext">> = new Map([
+  {
+    name: "Kultur und Museen",
+    kurz: "Kultur & Museen",
+    klartext: "Museen, Bibliothek, Musikschule und Stadtarchiv sowie die Kulturförderung.",
+  },
+  {
+    name: "Schule, Bildung und Sport",
+    kurz: "Schulen & Sport",
+    klartext:
+      "Schulgebäude, Ausstattung und Ganztagsangebote der Stadt als " +
+      "Schulträgerin, dazu Sportstätten und Sportförderung — die Lehrkräfte " +
+      "bezahlt das Land.",
+  },
+].map((z) => [normalisiereBereich(z.name), z]));
+
+/** Steht hinter zwei Bereichsnamen derselbe Name? Reine Schreibweisen („u.",
+ *  doppelte Leerzeichen) zählen als gleich, ein neuer Name nicht. */
+export function gleicherBereichsname(a: string, b: string): boolean {
+  return normalisiereBereich(a) === normalisiereBereich(b);
+}
+
 /** Ergebnis der Auflösung — immer gefüllt, auch für unbekannte Namen. */
 export type BereichKanon = {
   /** `null`, wenn der Name im Wörterbuch fehlt (neuer Jahrgang). */
   key: BereichSchluessel | null;
   sub_budget: number | null;
-  /** Anzeigename; bei unbekanntem Namen der Rohname aus der Datenbank. */
+  /** Anzeigename; bei unbekanntem Namen der Rohname aus der Datenbank, bei
+   *  einem anderen Zuschnitt (`ZUSCHNITT`) der Name dieses Zuschnitts. */
   name: string;
   kurz: string;
   klartext: string | null;
@@ -277,12 +314,13 @@ export function bereichKanon(name: string): BereichKanon {
       bekannt: false,
     };
   }
+  const zuschnitt = ZUSCHNITT.get(normalisiereBereich(name)) ?? b;
   return {
     key: b.key,
     sub_budget: b.sub_budget,
-    name: b.name,
-    kurz: b.kurz,
-    klartext: b.klartext,
+    name: zuschnitt.name,
+    kurz: zuschnitt.kurz,
+    klartext: zuschnitt.klartext,
     bekannt: true,
   };
 }
@@ -290,6 +328,15 @@ export function bereichKanon(name: string): BereichKanon {
 /** Kurzname fürs Balkensegment („Finanzen", „Personal & IT"). */
 export function bereichKurz(name: string): string {
   return bereichKanon(name).kurz;
+}
+
+/** The name for a list that is read, not looked up: everyday words where the
+ *  official name is a slash enumeration, otherwise the name this very year
+ *  uses — 2027 says "Kultur und Museen", 2026 "Kultur, Museen, Sport", and
+ *  both are right for their year. */
+export function bereichAlltag(name: string): string {
+  const key = bereichKanon(name).key;
+  return (key && BEREICH_NACH_SCHLUESSEL[key].alltag) || name.trim();
 }
 
 /** Eine Zeile Klartext, oder `null` bei unbekanntem Bereich. */

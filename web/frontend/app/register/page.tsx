@@ -7,6 +7,7 @@ import { useWeiterSuffix, zielNachAnmeldung } from "@/lib/public-routes";
 import { useAuth } from "@/lib/auth";
 import { Button, Input, PasswordInput } from "@/components/ui";
 import { AuthShell } from "@/components/auth-shell";
+import { MitgebrachteFrage, useMitgebrachteFrage } from "@/components/landing/carried-question";
 import { AppleSignInButton } from "@/components/apple-sign-in-button";
 import { OderTrenner, PasskeyKnopf, passkeyMeldung, usePasskeyAnmeldung } from "@/components/passkey-knopf";
 
@@ -16,6 +17,7 @@ export default function RegisterPage() {
   const [passkeyBusy, setPasskeyBusy] = useState(false);
   const router = useRouter();
   const weiter = useWeiterSuffix();
+  const frage = useMitgebrachteFrage();
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -73,6 +75,7 @@ export default function RegisterPage() {
         <p className="mt-3 text-sm text-muted-foreground">
           Erstelle dein kostenloses Konto — Lotti lotst dich danach durch die ersten Schritte.
         </p>
+        <MitgebrachteFrage frage={frage} />
         <div className="mt-5">
           {/* RL-1001: Apple steht immer an erster Stelle (nur in der App sichtbar). */}
           <AppleSignInButton label="Mit Apple registrieren" />

@@ -36,6 +36,11 @@ CALENDAR_HTML = """
   <td class="smc-t-cn991 smc_fct_daytext"><a title="Donnerstag" class="weekday">Do</a></td>
   <td data-label="Sitzung" class="smc-t-cl991 silink"><div class="smc-el-h "><a href="si0057.php?__ksinr=4711">Rat der Stadt</a></div><ul class="list-inline smc-detail-list"><li class="list-inline-item">16:00&nbsp;Uhr</li><li class="list-inline-item">Kulturzentrum PFL, Peterstra&szlig;e 3</li></ul></td>
 </tr>
+<tr>
+  <td class="smc-t-cn991 smc_fct_day"></td>
+  <td class="smc-t-cn991 smc_fct_daytext"></td>
+  <td data-label="Sitzung" class="smc-t-cl991 silink"><div class="smc-el-h ">Verwaltungsausschuss</div><ul class="list-inline smc-detail-list"><li class="list-inline-item">18:00&nbsp;Uhr</li></ul></td>
+</tr>
 </table>
 """
 
@@ -43,7 +48,7 @@ CALENDAR_HTML = """
 def test_extract_scheduled_parses_rows_without_links():
     soup = BeautifulSoup(CALENDAR_HTML, "html.parser")
     rows = _extract_scheduled(soup, 2026, 8)
-    assert len(rows) == 2
+    assert len(rows) == 3
     first = rows[0]
     assert first.committee == "Ausschuss für Stadtgrün, Umwelt und Klima"
     assert first.session_date == "2026-08-13"
@@ -52,6 +57,8 @@ def test_extract_scheduled_parses_rows_without_links():
     # Zeile MIT Link wird ebenfalls erfasst (Merge dedupliziert später).
     assert rows[1].committee == "Rat der Stadt"
     assert rows[1].session_date == "2026-08-27"
+    # The calendar prints the day only at the first session of a day.
+    assert (rows[2].committee, rows[2].session_date) == ("Verwaltungsausschuss", "2026-08-27")
     # Verlinkte IDs kommen weiterhin aus den hrefs.
     assert _extract_session_ids(soup) == [4711]
 

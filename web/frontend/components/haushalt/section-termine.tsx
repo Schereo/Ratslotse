@@ -79,6 +79,7 @@ import {
   rhythmus, strahlRunde, versatzWort,
 } from "@/lib/haushalt-jahr";
 import type { DokumenteAntwort } from "@/lib/haushalt-dokumente";
+import { ENTWURF_URL, offenerEntwurf, type Entwurf } from "@/lib/haushalt-entwurf";
 import { Zeitstrahl, ZeitstrahlStation } from "@/components/grafik/zeitstrahl";
 import { StationsZeile } from "@/components/haushalt/weg-stationen";
 import { Beleg } from "@/components/haushalt/source";
@@ -151,6 +152,10 @@ export function TermineAbschnitt() {
   // Nur der Jahresabschluss: Der Strahl misst daran, wann ein Abschluss
   // vorlag (seit 12/2026 ein eigener kleiner Ausschnitt statt der ganzen Liste).
   const { data: dokumente } = useFetch<DokumenteAntwort>(ABSCHLUSS_DOKUMENTE, { shared: true });
+  // The round of the coming year has no decision template yet, so the timeline
+  // above cannot know it — the draft does. Until 12/2026 this card said "by
+  // experience it begins in October" while the committees were debating it.
+  const { data: entwurf } = useFetch<Entwurf>(ENTWURF_URL, { shared: true });
   const [gewaehlt, setGewaehlt] = useState<number | null>(null);
   // Einmal gemerkt statt je Render neu: `heute` ist Anker des Strahls.
   // Der Tag in Berlin, mittags UTC — nicht `new Date()`: Seit 12/2026 rendert
@@ -185,6 +190,8 @@ export function TermineAbschnitt() {
   // ---- Die Stationen des Strahls: Lagen aus der laufenden Runde, --------
   // ---- Zählangaben aus allen Jahrgängen. --------------------------------
   const anker = strahlRunde(runden, heute)!;
+  const offen = offenerEntwurf(entwurf);
+  const laufend = offen && offen.year > years[years.length - 1] ? offen : null;
   const stationen: ZeitstrahlStation[] = [];
 
   if (anker.einbringung && haeufigster) {
@@ -286,7 +293,14 @@ export function TermineAbschnitt() {
             Und die nächste Runde?
           </h2>
           <p className="mt-1.5 max-w-[70ch] text-[13px] leading-relaxed text-foreground/90">
-            {haeufigster && (
+            {laufend ? (
+              <>
+                Sie läuft schon: Der <strong>Entwurf der Verwaltung für {laufend.year}</strong>{" "}
+                liegt vor{laufend.adopted_on
+                  ? <>, und der Rat hat den Haushalt am {deDatum(laufend.adopted_on)} beschlossen.{" "}</>
+                  : <>, die Ausschüsse beraten ihn. Beschlossen ist er noch nicht.{" "}</>}
+              </>
+            ) : haeufigster && (
               <>
                 Erfahrungsgemäß beginnt sie im{" "}
                 <strong>{MONATE[haeufigster.monat - 1]}</strong>: In {haeufigster.count} von{" "}
@@ -294,10 +308,19 @@ export function TermineAbschnitt() {
                 eingebracht — dann beginnt dieser Strahl von vorn.{" "}
               </>
             )}
-            Welche Sitzung den Haushalt behandelt, steht erst mit der veröffentlichten
-            Tagesordnung fest. Solange sie nicht vorliegt, nennen wir keinen konkreten Termin.
+            {!laufend?.adopted_on && (
+              <>
+                Welche Sitzung den Haushalt behandelt, steht erst mit der veröffentlichten
+                Tagesordnung fest. Solange sie nicht vorliegt, nennen wir keinen konkreten Termin.
+              </>
+            )}
           </p>
-          <div className="mt-3 border-t border-dashed border-border pt-2.5">
+          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 border-t border-dashed border-border pt-2.5">
+            {laufend && (
+              <Link href="/haushalt" className="text-[11.5px] font-semibold text-primary">
+                Zahlen des Entwurfs {laufend.year}
+              </Link>
+            )}
             <Link href="/council?tab=sessions" className="text-[11.5px] font-semibold text-primary">
               Alle kommenden Sitzungen im Ratskalender
             </Link>
@@ -525,8 +548,8 @@ function Weg({ runde }: { runde: WegRunde }) {
  *  daneben Stiftungen und Eigenbetriebe — deren Voten stehen hier bewusst
  *  nicht, sonst nennte die Zeile eine Mehrheit für etwas anderes. */
 function Votum({ votum }: { votum: NonNullable<WegStation["votum"]> }) {
-  const teile = [voteLabel(votum.vote) || null, votum.no_votes != null ? `${votum.no_votes} Gegenstimmen` : null,
-    votum.abstentions ? `${votum.abstentions} Enthaltungen` : null].filter(Boolean);
+  const teile = [voteLabel(votum.vote) || null, votum.no_votes != null ? (votum.no_votes === 1 ? "1 Gegenstimme" : `${votum.no_votes} Gegenstimmen`) : null,
+    votum.abstentions ? (votum.abstentions === 1 ? "1 Enthaltung" : `${votum.abstentions} Enthaltungen`) : null].filter(Boolean);
   return (
     <p className="mt-1.5 text-[12px] leading-relaxed text-muted-foreground">
       Abstimmung über die Haushaltssatzung:{" "}

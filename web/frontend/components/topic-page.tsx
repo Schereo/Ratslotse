@@ -15,16 +15,19 @@ import { Bell, BellRing, ChevronDown } from "lucide-react";
 import { ENTITY_KIND } from "@/lib/entity-kind";
 import { OutcomeDot, POLICY_FIELD_LABELS, formatEuro } from "@/components/decision-ui";
 import { FragDenRatChat } from "@/components/frag-den-rat-chat";
+import { FollowByMail } from "@/components/follow-by-mail";
 import { KiStern } from "@/components/ki-stern";
+import { NotifyButton, NotifyPanel } from "@/components/bescheid";
 import { SchulBlock } from "@/components/schul-block";
 import { ThemenakteVerweis } from "@/components/themenakte";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { shortCommittee } from "@/lib/committees";
-import { mitRuecksprung } from "@/lib/public-routes";
 import { usePrefetchRoute } from "@/lib/route-prefetch";
+import { useFeature } from "@/lib/features";
 import { decisionHref, fragenHref, themaHref } from "@/lib/routes";
 import type { CouncilDecision, EntityDetail, RelatedEntity, Topic } from "@/lib/types";
+import { useFollow } from "@/lib/use-follow";
 import { cn, formatDate } from "@/lib/utils";
 
 // Leaflet needs `window` → load the map client-only.
@@ -231,15 +234,36 @@ const ACTION = "inline-flex h-11 flex-none items-center justify-center gap-2 rou
  *  account), so there is one button that keeps its promise after signing up;
  *  with an account the question field stands next to it (Tim, 21.12.2026). */
 function Actions({ name, kindLabel, slug }: { name: string; kindLabel: string; slug: string }) {
-  const { user } = useAuth();
-  const followPath = `/topics?neu=${encodeURIComponent(name)}`;
-  const { data: topics } = useQuery({
-    queryKey: ["topics"], queryFn: () => api.get<Topic[]>("/topics"), enabled: !!user,
-  });
-  if (!user) {
+  const { signedIn, byMail, followed, href } = useFollow(name);
+  const [open, setOpen] = useState(false);
+  const bell = useFeature("bescheid");
+  if (bell && !signedIn) {
+    // With an account the bell stands in the head row, next to the question field below.
     return (
       <div className="mt-4 @4xl/thema:mt-[22px] print:hidden">
-        <Link href={mitRuecksprung("/register", followPath)} prefetch={false}
+        <NotifyButton look="action" align="start" label="Kostenlos Bescheid bekommen"
+          className={cn(ACTION, "bg-primary text-primary-foreground hover:bg-primary/90")} />
+        <NotifyPanel className="mt-3" />
+      </div>
+    );
+  }
+  if (byMail) {
+    return (
+      <div className="mt-4 max-w-[480px] @4xl/thema:mt-[22px] print:hidden">
+        {open ? <FollowByMail name={name} target={{ topic_slug: slug }} /> : (
+          <button type="button" onClick={() => setOpen(true)}
+            aria-label={`Neuigkeiten zu „${name}“ kostenlos verfolgen`}
+            className={cn(ACTION, "bg-primary text-primary-foreground hover:bg-primary/90")}>
+            <Bell className="h-[18px] w-[18px]" aria-hidden /> Kostenlos verfolgen
+          </button>
+        )}
+      </div>
+    );
+  }
+  if (!signedIn) {
+    return (
+      <div className="mt-4 @4xl/thema:mt-[22px] print:hidden">
+        <Link href={href} prefetch={false}
           aria-label={`Neuigkeiten zu „${name}“ kostenlos verfolgen`}
           className={cn(ACTION, "bg-primary text-primary-foreground hover:bg-primary/90")}>
           <Bell className="h-[18px] w-[18px]" aria-hidden /> Kostenlos verfolgen
@@ -247,7 +271,6 @@ function Actions({ name, kindLabel, slug }: { name: string; kindLabel: string; s
       </div>
     );
   }
-  const followed = topics?.some((t) => t.name.trim().toLocaleLowerCase("de") === name.trim().toLocaleLowerCase("de"));
   const Icon = followed ? BellRing : Bell;
   const label = followed ? "Wird verfolgt" : "Verfolgen";
   return (
@@ -255,8 +278,8 @@ function Actions({ name, kindLabel, slug }: { name: string; kindLabel: string; s
       <FragDenRatChat seite={{ route: "/council/thema", refs: { slug } }} vorschlaege={[]} rollen kompakt
         platzhalter={`Frag den Rat zu ${kindLabel === "Ort" ? "diesem Ort" : kindLabel === "Organisation" ? "dieser Organisation" : "diesem Projekt"}`}
         fallbackHref={(q) => fragenHref({ q })}
-        neben={(
-          <Link href={followed ? "/topics" : followPath} prefetch={false} aria-label={label}
+        neben={!bell && (
+          <Link href={href} prefetch={false} aria-label={label}
             className={cn(ACTION, "w-11 border border-border bg-card px-0 text-foreground hover:bg-muted @lg/thema:w-auto @lg/thema:px-4")}>
             <Icon className={cn("h-[18px] w-[18px]", followed && "text-primary")} aria-hidden />
             <span className="hidden @lg/thema:inline">{label}</span>

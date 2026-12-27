@@ -53,8 +53,8 @@ import { Warum } from "@/components/haushalt/warum";
 import { Summe } from "@/components/haushalt/tafel";
 import { ReiterLeiste, ReiterTafel, type Reiter } from "@/components/ui/reiter";
 import { Datenstand } from "@/components/haushalt/datenstand";
-import { ZuschuesseBereich } from "@/components/haushalt/zuschuesse-bereich";
-import { VorberichtBereich } from "@/components/haushalt/vorbericht-bereich";
+import { ZuschuesseBereich, useGrantsPlanYear } from "@/components/haushalt/zuschuesse-bereich";
+import { VorberichtBereich, useNotesPlanYear } from "@/components/haushalt/vorbericht-bereich";
 import { bereichUrls, productsUrl } from "@/lib/haushalt-bereich-urls";
 import { BudgetberichtBereich } from "@/components/haushalt/budgetbericht-bereich";
 import { cn } from "@/lib/utils";
@@ -194,17 +194,17 @@ function BereichInner() {
   const z = bereichAusParam(zeilen, slug);
   const kanon = z ? bereichKanon(z.area) : null;
 
-  // Produktebene: das jüngste Jahr, für das sie vorliegt — und nur für diesen
-  // Teilhaushalt. Ohne Nummer (unbekannter Bereich) fragen wir gar nicht erst.
-  const produktJahr = useMemo(() => {
-    const js = (data?.product_years ?? []).slice().sort((a, b) => a - b);
-    return js[js.length - 1] ?? null;
-  }, [data]);
-  // Ohne `year`: der Endpunkt nimmt das jüngste Jahr — benutzt wird die
-  // Antwort nur, wenn es das der Übersicht ist.
-  const { data: latestProducts } = useFetch<ProdukteAntwort>(
+  // Produktebene: das jüngste beschlossene Jahr, für das sie vorliegt — und nur
+  // für diesen Teilhaushalt. Ohne Nummer (unbekannter Bereich) fragen wir gar
+  // nicht erst. Welches Jahr es ist, sagt die Antwort selbst.
+  const { data: produkte } = useFetch<ProdukteAntwort>(
     kanon?.sub_budget != null ? productsUrl(kanon.sub_budget) : null, { shared: true });
-  const produkte = latestProducts && latestProducts.year === produktJahr ? latestProducts : null;
+  const produktJahr = produkte?.year ?? null;
+  // Preface and grants come with the draft, a year ahead of the page: chips and
+  // source list open that edition. The grants load with the tabs that need them.
+  const vorberichtJahr = useNotesPlanYear(kanon?.sub_budget ?? null);
+  const zuschussJahr = useGrantsPlanYear(
+    reiter === "zuschuesse" || reiter === "source" ? kanon?.sub_budget ?? null : null);
 
   if (loading || !data) {
     return <div className="py-16 text-center text-sm text-muted-foreground">Haushalt wird geladen …</div>;
@@ -215,9 +215,9 @@ function BereichInner() {
     const auswahl = bereiche(zeilen);
     return (
       <div className="mx-auto max-w-[64ch] py-12 text-sm text-muted-foreground">
-        <p className="text-center">
+        <h1 className="text-center text-base font-semibold text-foreground">
           {slug.trim() ? "Diesen Bereich kennen wir nicht." : "Welchen Bereich möchtest du sehen?"}
-        </p>
+        </h1>
         {auswahl.length > 0 && (
           <ul className="mt-4 flex flex-wrap justify-center gap-1.5">
             {auswahl.map((r) => (
@@ -331,7 +331,8 @@ function BereichInner() {
   const aktiv = reiterListe.some((r) => r.id === reiter) ? reiter : "ueberblick";
 
   return (
-    <Quellenkontext keys={quellen} year={year}>
+    <Quellenkontext keys={quellen} year={year}
+      ausgaben={{ teilhaushalt: produktJahr, budget_notes: vorberichtJahr, grants: zuschussJahr }}>
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-muted-foreground">
         <Link href="/haushalt" className="hover:text-foreground">Haushalt {year}</Link>
@@ -349,7 +350,7 @@ function BereichInner() {
       <div className="hh-tafel rounded-2xl p-4 sm:p-6">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
       <div className="min-w-0">
-        <h1 className="font-display text-2xl font-bold tracking-tight sm:text-[25px]">{kanon.name}</h1>
+        <h1 className="font-display text-2xl font-bold tracking-tight sm:text-[25px]">{kanon.name.replaceAll("/", "/\u200b")}</h1>
         {/* Die Zeile Klartext steht überall dort, wo der Name auftaucht — hier
             als Absatz direkt darunter (Wörterbuch, `lib/haushalt-bereiche.ts`). */}
         {kanon.klartext && (
@@ -552,9 +553,11 @@ function BereichInner() {
               {produktZeilen.length === 1
                 ? <>Die teuerste Aufgabe dieses Bereichs nach Zuschussbedarf,</>
                 : <>Die {produktZeilen.length} teuersten Aufgaben dieses Bereichs nach Zuschussbedarf,</>}
-              {" "}aus dem Teilhaushaltsplan {produktJahr}<Beleg q="teilhaushalt" />. Für das
-              Haushaltsjahr {year} gibt es die Produktebene noch nicht — die Stadt
-              veröffentlicht sie mit den Teilplänen, und unser Bestand endet {produktJahr}.
+              {" "}aus dem Teilhaushaltsplan {produktJahr}<Beleg q="teilhaushalt" />.
+              {produktJahr < year && (
+                <> Für das Haushaltsjahr {year} gibt es die Produktebene noch nicht — die Stadt
+                  veröffentlicht sie mit den Teilplänen, und unser Bestand endet {produktJahr}.</>
+              )}
             </p>
             <Link href="/haushalt/produkte"
               className="mt-2 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-primary">
@@ -639,9 +642,7 @@ function BereichInner() {
                   {series.length < years.length
                     ? <>Vor {series[0].year} führte der Plan den Bereich unter anderem Namen — die
                         Reihe beginnt dort, wo der Name belegt ist.</>
-                    : <>Der Bereich heißt seit {series[0].year} unverändert; nur deshalb zeigen wir
-                        die Reihe durchgehend. Wo Teilhaushalte umbenannt oder neu zugeschnitten
-                        wurden, zeigen wir keine Kurve.</>}
+                    : <>Der Bereich heißt seit {series[0].year} unverändert.</>}
                   {" "}Planwerte, nicht Jahresabschluss<Beleg q="plan" />.
                 </p>
               </>
@@ -649,8 +650,8 @@ function BereichInner() {
           })() : (
             <div className="mt-3 rounded-xl border-2 border-dashed border-border bg-muted/40 p-5 text-center">
               <p className="mx-auto max-w-[52ch] text-[12.5px] leading-relaxed text-foreground/80">
-                Für frühere Jahre führte der Haushaltsplan diesen Bereich unter anderem Namen —
-                wir zeigen keine Kurve, bevor wir sie belegen können. Die Gesamtsummen gibt es:{" "}
+                Für frühere Jahre führte der Haushaltsplan diesen Bereich unter anderem Namen.
+                Die Gesamtsummen gibt es:{" "}
                 <Link href="/haushalt" className="font-semibold text-primary">Zeitreihe in der Übersicht</Link>.
               </p>
             </div>
@@ -787,7 +788,7 @@ function BereichInner() {
 /** Was diese Seite rendert — und damit alles, was sie holt.
  *  Feldliste und Typ kommen aus derselben Zeile: Ein Zugriff auf ein
  *  nicht angefordertes Feld ist ein Fehler beim Bauen, kein leerer Block. */
-const FELDER = ["years", "income_statement", "product_years", "variance_reasons"] as const;
+const FELDER = ["years", "income_statement", "variance_reasons"] as const;
 /** Of the area level: the kinds of income (1–11, `EigeneErtraege`) and the
  *  totals of income and expenses (12, 20) — not the other twenty items. */
 const TEILHAUSHALT_POSTEN = "1,2,3,4,5,6,7,8,9,10,11,12,20";

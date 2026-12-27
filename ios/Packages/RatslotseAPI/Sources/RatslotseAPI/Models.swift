@@ -1291,7 +1291,9 @@ public struct DecisionSummary: Codable, Sendable, Hashable, Identifiable {
     public let policyTags: [String]
     public let rawResult: String?
     public let protocolURL: String?
-    public let deviation: String?
+    /// Steht `officialText` wörtlich im Protokoll? `false`: zusammengefasst;
+    /// `nil`: noch nicht verglichen (council/decision_text.py).
+    public let officialTextExact: Bool?
     public let placeName: String?
     public let latitude: Double?
     public let longitude: Double?
@@ -1310,7 +1312,7 @@ public struct DecisionSummary: Codable, Sendable, Hashable, Identifiable {
         case policyTags = "policy_tags"
         case rawResult = "raw_result"
         case protocolURL = "protocol_url"
-        case deviation = "deviation"
+        case officialTextExact = "official_text_exact"
         case amountEUR = "amount_eur"
         case interestReason = "interest_reason"
         case impactReason = "impact_reason"
@@ -1350,7 +1352,7 @@ public struct DecisionSummary: Codable, Sendable, Hashable, Identifiable {
         policyTags = try values.decodeIfPresent([String].self, forKey: .policyTags) ?? []
         rawResult = try values.decodeIfPresent(String.self, forKey: .rawResult)
         protocolURL = try values.decodeIfPresent(String.self, forKey: .protocolURL)
-        deviation = try values.decodeIfPresent(String.self, forKey: .deviation)
+        officialTextExact = try values.decodeIfPresent(Bool.self, forKey: .officialTextExact)
         placeName = try values.decodeIfPresent(String.self, forKey: .placeName)
         latitude = try values.decodeIfPresent(Double.self, forKey: .latitude)
         longitude = try values.decodeIfPresent(Double.self, forKey: .longitude)
@@ -1386,7 +1388,7 @@ public struct DecisionSummary: Codable, Sendable, Hashable, Identifiable {
         try values.encode(policyTags, forKey: .policyTags)
         try values.encodeIfPresent(rawResult, forKey: .rawResult)
         try values.encodeIfPresent(protocolURL, forKey: .protocolURL)
-        try values.encodeIfPresent(deviation, forKey: .deviation)
+        try values.encodeIfPresent(officialTextExact, forKey: .officialTextExact)
         try values.encodeIfPresent(placeName, forKey: .placeName)
         try values.encodeIfPresent(latitude, forKey: .latitude)
         try values.encodeIfPresent(longitude, forKey: .longitude)
@@ -2004,6 +2006,9 @@ public struct AgendaItem: Codable, Sendable, Hashable, Identifiable {
     public let templateNumber: String?
     public let isPublic: Int
     public let summary: String?
+    /// What the report of the evening says about the item — only until the
+    /// minutes are there. `summary` knows the template alone.
+    public let reportText: String?
     public let attachments: [AgendaAttachment]
     /// Dringlichkeitsantrag — nachgereicht, nicht in der ursprünglichen
     /// Tagesordnung. Das Web markiert ihn an der Zeile; die App tat es nicht.
@@ -2014,6 +2019,7 @@ public struct AgendaItem: Codable, Sendable, Hashable, Identifiable {
         case itemNumber = "item_number"
         case templateNumber = "template_number"
         case isPublic = "is_public"
+        case reportText = "report_text"
         // Der Server nennt das Feld `anlagen`. Die App las bis 09/2026
         // `attachments` — ein Name, den es auf der Leitung nie gab, also
         // immer eine leere Liste und nie eine Fehlermeldung. Genau der Fall,
@@ -2031,6 +2037,7 @@ public struct AgendaItem: Codable, Sendable, Hashable, Identifiable {
         templateNumber = try values.decodeIfPresent(String.self, forKey: .templateNumber)
         isPublic = try values.decodeIfPresent(Int.self, forKey: .isPublic) ?? 1
         summary = try values.decodeIfPresent(String.self, forKey: .summary)
+        reportText = try values.decodeIfPresent(String.self, forKey: .reportText)
         attachments = try values.decodeIfPresent([AgendaAttachment].self, forKey: .attachments) ?? []
         isUrgent = try values.decodeIfPresent(Bool.self, forKey: .isUrgent) ?? false
     }
@@ -2105,9 +2112,17 @@ public struct SessionDetail: Codable, Sendable {
     /// Live state from the broadcast (see `LiveState`) — the agenda marks
     /// the running item with it; absent for every other session.
     public let liveState: LiveState?
+    /// End of the live window, only on the day itself (see `CouncilSession`).
+    public let liveUntil: String?
+    /// Stages, signs and what matters (`SessionCourse`) — absent without an agenda.
+    public let course: SessionCourse?
+    /// Provisional results until the minutes are there.
+    public let videoResults: [SessionVideoResult]?
 
     enum CodingKeys: String, CodingKey {
-        case ksinr, committee, location, decisions, url
+        case ksinr, committee, location, decisions, url, course
+        case liveUntil = "live_until"
+        case videoResults = "video_results"
         case sessionDate = "session_date"
         case sessionTime = "session_time"
         case agendaItems = "agenda_items"
@@ -2315,9 +2330,16 @@ public struct AskRound: Codable, Sendable {
     public let question: String
     public let answer: String
 
+    /// Cut here, for every caller: the server accepts 300 and 600 characters
+    /// of an earlier round (`AskTurn`) and rejects the whole new question
+    /// otherwise. It counts code points, a Swift `prefix` counts graphemes.
     public init(question: String, answer: String) {
-        self.question = question
-        self.answer = answer
+        self.question = Self.cut(question, to: 300)
+        self.answer = Self.cut(answer, to: 600)
+    }
+
+    private static func cut(_ text: String, to limit: Int) -> String {
+        String(String.UnicodeScalarView(text.unicodeScalars.prefix(limit)))
     }
 }
 
@@ -2329,17 +2351,29 @@ public struct AskRequest: Codable, Sendable {
     /// the server may let the model write one (flag `antwort-tabellen`).
     /// Shipped versions never send it and keep getting prose.
     public let tables: Bool
+    /// The page the question is asked on (`AskPanel`); nil on the question page.
+    public let screen: AskScreen?
+    /// The last answer in full — „Erklär das einfacher“ rewrites exactly this one.
+    public let previousAnswer: String?
+    /// Tapped, not typed.
+    public let fromSuggestion: Bool
 
     enum CodingKeys: String, CodingKey {
-        case question, history, tables
+        case question, history, tables, screen
         case conversationID = "conversation_id"
+        case previousAnswer = "previous_answer"
+        case fromSuggestion = "from_suggestion"
     }
 
-    public init(question: String, history: [AskRound] = [], conversationID: Int? = nil, tables: Bool = true) {
+    public init(question: String, history: [AskRound] = [], conversationID: Int? = nil, tables: Bool = true,
+                screen: AskScreen? = nil, previousAnswer: String? = nil, fromSuggestion: Bool = false) {
         self.question = question
         self.history = history
         self.conversationID = conversationID
         self.tables = tables
+        self.screen = screen
+        self.previousAnswer = previousAnswer
+        self.fromSuggestion = fromSuggestion
     }
 
     public init(from decoder: Decoder) throws {
@@ -2348,6 +2382,9 @@ public struct AskRequest: Codable, Sendable {
         history = try values.decodeIfPresent([AskRound].self, forKey: .history) ?? []
         conversationID = try values.decodeIfPresent(Int.self, forKey: .conversationID)
         tables = try values.decodeIfPresent(Bool.self, forKey: .tables) ?? false
+        screen = try values.decodeIfPresent(AskScreen.self, forKey: .screen)
+        previousAnswer = try values.decodeIfPresent(String.self, forKey: .previousAnswer)
+        fromSuggestion = try values.decodeIfPresent(Bool.self, forKey: .fromSuggestion) ?? false
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -2360,6 +2397,52 @@ public struct AskRequest: Codable, Sendable {
         // `encodeIfPresent` würde nil unterschlagen und damit das Speichern
         // des allerersten Turns unbemerkt deaktivieren.
         try values.encode(conversationID, forKey: .conversationID)
+        // Only what is set: the question page sends the same body as before.
+        try values.encodeIfPresent(screen, forKey: .screen)
+        try values.encodeIfPresent(previousAnswer, forKey: .previousAnswer)
+        if fromSuggestion { try values.encode(true, forKey: .fromSuggestion) }
+    }
+}
+
+/// The page a question is asked on, for `AskRequest`. The server looks the
+/// item or decision up itself; only identifiers travel, never page text.
+public struct AskScreen: Codable, Sendable, Equatable {
+    public let route: String
+    /// `page` keeps the conversation out of Lotti's window.
+    public let surface: String
+    public let refs: ExplainRefs
+
+    public init(route: String, refs: ExplainRefs, surface: String = "page") {
+        self.route = route
+        self.refs = refs
+        self.surface = surface
+    }
+
+    public static func agendaItem(ksinr: Int, itemNumber: String) -> AskScreen {
+        AskScreen(route: "/council/punkt", refs: ExplainRefs(ksinr: ksinr, itemNumber: itemNumber))
+    }
+
+    public static func decision(id: Int) -> AskScreen {
+        AskScreen(route: "/council/decision", refs: ExplainRefs(decisionID: id))
+    }
+}
+
+/// Questions that fit one agenda item or decision
+/// (`GET /api/council/page-questions`). Empty while there are none.
+public struct PageQuestions: Decodable, Sendable, Equatable {
+    /// The first question stays the same on every page, as on the web
+    /// (`lib/vorschlagsfragen.ts`).
+    public static let first = "Worum geht es dabei in einfachen Worten?"
+
+    public let questions: [String]
+
+    public init(questions: [String]) { self.questions = questions }
+
+    /// The fixed first question, then the fitting ones — or the page's own
+    /// questions while the server has none.
+    public static func mixed(_ fitting: [String], fallback: [String], max: Int = 4) -> [String] {
+        let rest = (fitting.isEmpty ? fallback : fitting).filter { $0 != first }
+        return Array(([first] + rest).prefix(max))
     }
 }
 
@@ -2451,17 +2534,20 @@ public struct ReleaseNews: Codable, Sendable {
     /// Eine Zeile unter dem Titel („Drei neue Wege durch den Rat — je ein
     /// kurzes Video."); seit 3.0.0, bei älteren Ausgaben nil.
     public let teaser: String?
+    /// The release's own round picture (PNG, path on the server); nil = Lotti.
+    public let logo: String?
     public let highlights: [ReleaseHighlight]
 
     enum CodingKeys: String, CodingKey {
-        case version, date, title, teaser, highlights
+        case version, date, title, teaser, logo, highlights
     }
 
-    public init(version: String, date: String, title: String, teaser: String? = nil, highlights: [ReleaseHighlight]) {
+    public init(version: String, date: String, title: String, teaser: String? = nil, logo: String? = nil, highlights: [ReleaseHighlight]) {
         self.version = version
         self.date = date
         self.title = title
         self.teaser = teaser
+        self.logo = logo
         self.highlights = highlights
     }
 
@@ -2471,6 +2557,7 @@ public struct ReleaseNews: Codable, Sendable {
         date = try values.decode(String.self, forKey: .date)
         title = try values.decode(String.self, forKey: .title)
         teaser = try values.decodeIfPresent(String.self, forKey: .teaser)
+        logo = try values.decodeIfPresent(String.self, forKey: .logo)
         highlights = try values.decode([ReleaseHighlight].self, forKey: .highlights)
     }
 }

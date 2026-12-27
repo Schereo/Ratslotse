@@ -393,6 +393,11 @@ class Themenakte:
     #: One sober sentence for the public topic page. ``description`` is the
     #: curator's scope note (it names the exclusions) and only goes to prompts.
     public_description: str = ""
+    #: What people type when they mean this page, besides the title and the
+    #: ``aliases``: short forms, plan numbers (``themenakten.page_for_search``).
+    #: "Stadion" finds "Stadionneubau" too — a term matches the beginning of a
+    #: word. Nothing here that also means something else in Oldenburg.
+    search_terms: tuple[str, ...] = ()
     #: Curated background for the topic page, one paragraph per entry: what
     #: the project is and what the council decided — only what stays true
     #: between sessions. What is current comes from the data (upcoming agenda,

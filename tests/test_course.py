@@ -17,7 +17,7 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
-from typing import get_type_hints
+from typing import NotRequired, get_origin, get_type_hints
 
 import pytest
 
@@ -492,6 +492,11 @@ def test_ein_antrag_ein_stamm_in_jeder_sitzung():
 
 # ---- Vertrag -------------------------------------------------------------
 
+def _pflicht(form) -> set[str]:
+    """The keys a response shape promises — without the optional ones."""
+    return {k for k, t in get_type_hints(form, include_extras=True).items() if get_origin(t) is not NotRequired}
+
+
 def test_form_ist_die_des_vertrags(store):
     """Nicht gegen eine eigene Kopie prüfen: Die Schlüssel kommen aus den
     Antwortformen, die das Backend zusagt."""
@@ -500,16 +505,16 @@ def test_form_ist_die_des_vertrags(store):
 
     for ksinr in SITZUNGEN:
         k = store.session_course(ksinr)
-        assert set(k) == set(get_type_hints(SessionCourse))
+        assert set(k) == _pflicht(SessionCourse)
         for st in k["stages"]:
             assert set(st) == set(get_type_hints(CourseStage))
             for z in st["cells"]:
                 assert set(z) == set(get_type_hints(CourseCell))
         for it in k["items"].values():
-            assert set(it) == set(get_type_hints(CourseItem))
+            assert set(it) == _pflicht(CourseItem)
             assert it["type_label"] == course.TYPE_LABELS[it["type"]]
             for station in it["journey"]:
-                assert set(station) == set(get_type_hints(CourseStation))
+                assert set(station) == _pflicht(CourseStation)
         # Jeder Punkt in einer Boje hat Angaben, und es gibt keine ohne Boje.
         in_zellen = {nr for st in k["stages"] for z in st["cells"] for nr in z["items"]}
         assert in_zellen == set(k["items"])
@@ -553,6 +558,20 @@ def test_piktogramme_im_web():
         "lib/course-icons.ts an council/course.py::ICONS angleichen: "
         f"fehlt {sorted(set(pascal) - set(im_web))}, zu viel {sorted(set(im_web) - set(pascal))}, "
         f"anders {sorted(k for k in im_web if k in pascal and im_web[k] != pascal[k])}")
+
+
+def test_piktogramme_in_der_app():
+    """Dieselbe Tabelle in der App: ``CourseIcon.glyphs`` nennt je Schlüssel
+    ein ``RatsGlyph``, und dessen Bild ist das Lucide-Zeichen aus ``ICONS``."""
+    pakete = WURZEL / "ios" / "Packages"
+    seite = (pakete / "RatslotseFeatures/Sources/RatslotseFeatures/SessionPageData.swift").read_text()
+    block = seite.split("static let glyphs: [String: RatsGlyph] = [", 1)[1].split("\n    ]", 1)[0]
+    in_der_app = dict(re.findall(r'"([a-z_]+)":\s*\.([A-Za-z0-9]+)', block))
+    zeichen = (pakete / "RatslotseDesign/Sources/RatslotseDesign/RatsIconography.swift").read_text()
+    bilder = dict(re.findall(r'case \.([A-Za-z0-9]+):\s*"Lucide([A-Za-z0-9]+)"', zeichen))
+    pascal = {k: "".join(t.capitalize() for t in v.split("-")) for k, v in course.ICONS.items()}
+    assert {k: bilder.get(g) for k, g in in_der_app.items()} == pascal, (
+        "SessionPageData.swift::CourseIcon.glyphs an council/course.py::ICONS angleichen")
 
 
 # ---- Satz zur Sitzung, Weg der Vorlage, wie es weitergeht (Schritt 3) ----

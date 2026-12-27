@@ -26,6 +26,8 @@ type Props = Omit<ComponentPropsWithoutRef<"section">, "id" | "title" | "childre
   icon: LucideIcon;
   size?: WidgetSize;
   meta?: ReactNode;
+  /** Compact: the meta as a second line under the title instead of beside it. */
+  metaBelow?: boolean;
   children: ReactNode | ((detail: WidgetDetail) => ReactNode);
   footer?: ReactNode;
 };
@@ -33,7 +35,7 @@ type Props = Omit<ComponentPropsWithoutRef<"section">, "id" | "title" | "childre
 /** Ein gemeinsamer Kopf und ein Innenraster für ALLE Heute-Widgets.
  * Größe ist eine Layout-Vorgabe; der Detailgrad kommt aus der Inhaltsbreite.
  * Inhalte dürfen Einträge ergänzen oder verkürzen, nie nur Schrift schrumpfen. */
-export function HeuteWidget({ id, title, icon: Icon, size = "normal", meta, children, footer, className, ...props }: Props) {
+export function HeuteWidget({ id, title, icon: Icon, size = "normal", meta, metaBelow = false, children, footer, className, ...props }: Props) {
   const content = useRef<HTMLDivElement>(null);
   const [detail, setDetail] = useState<WidgetDetail>("compact");
   useLayoutEffect(() => {
@@ -60,7 +62,7 @@ export function HeuteWidget({ id, title, icon: Icon, size = "normal", meta, chil
             <Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
             <h2 id={`${id}-title`} tabIndex={-1} className="min-w-0 font-display text-base font-bold leading-6 text-foreground [overflow-wrap:anywhere]">{title}</h2>
           </div>
-          {meta && <div className="ml-auto min-w-0 text-meta text-muted-foreground">{meta}</div>}
+          {meta && <div className={cn("min-w-0 text-meta text-muted-foreground", metaBelow && detail === "compact" ? "basis-full pl-[1.875rem]" : "ml-auto")}>{meta}</div>}
         </header>
         <div ref={content} className="px-4 py-3 text-hinweis [overflow-wrap:anywhere]">
           {typeof children === "function" ? children(detail) : children}

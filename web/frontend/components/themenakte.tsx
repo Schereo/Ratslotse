@@ -8,6 +8,7 @@
 // components/themenakte/ only lay them out, one file per section. The rules
 // of the page are in DESIGNSPRACHE § 5, „Themenseite“.
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { ArrowRight, FolderOpen } from "lucide-react";
 import { ScrollZeile } from "@/components/ui/scroll-zeile";
@@ -76,6 +77,15 @@ function Sprungmarken({ akte }: { akte: Themenakte }) {
 export function ThemenakteSeite({ akte, kopfzeile, karte, children }: {
   akte: Themenakte; kopfzeile: React.ReactNode; karte?: React.ReactNode; children?: React.ReactNode;
 }) {
+  // With an account the page is built only after its data arrive, and the
+  // browser has long given up on the anchor of the address. For guests it is
+  // in the document and the browser jumps by itself; a chapter opens and
+  // scrolls on its own (themenakte/kapitel.tsx).
+  useEffect(() => {
+    const ziel = window.location.hash.slice(1);
+    if (!ziel || ziel.startsWith("kapitel-") || window.scrollY > 0) return;
+    document.getElementById(ziel)?.scrollIntoView();
+  }, []);
   return (
     <div className="mx-auto max-w-[1280px] [overflow-wrap:anywhere] winzig:hyphens-auto @container/thema">
       {kopfzeile}

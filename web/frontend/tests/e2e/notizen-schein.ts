@@ -75,7 +75,7 @@ export async function notizenSchein(page: Page, ablage: Ablage) {
     if ((alt?.version ?? 0) !== body.version) {
       return route.fulfill({ status: 409, json: { detail: { message: "geändert", current: alt ?? null } } });
     }
-    const neu = { target_kind: kind, target_key: key, kind: art, iv: body.iv, ciphertext: body.ciphertext,
+    const neu = { target_kind: kind, target_key: key, sealed_key: key, kind: art, iv: body.iv, ciphertext: body.ciphertext,
                   key_version: body.key_version, version: (alt?.version as number ?? 0) + 1, updated_at: jetzt };
     ablage.notes.set(id, neu);
     return route.fulfill({ json: neu });

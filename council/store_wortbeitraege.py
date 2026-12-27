@@ -704,10 +704,19 @@ class WortbeitraegeMixin(StoreBasis):
                 "UPDATE council_protocols SET contributions_extracted_at = ? WHERE ksinr = ?",
                 (now, ksinr))
             n = 0
+            # Nennt das Protokoll beim Beitrag keine Fraktion, steht sie in der
+            # Anwesenheitsliste desselben Protokolls. Bis 12/2026 füllte das nur
+            # die Punkt-Seite beim Lesen; Personenseite, Frag den Rat und Quiz
+            # sahen 5.460 Beiträge von Ratsmitgliedern ohne Partei.
+            from council.arguments import faction_from_roster
+            roster = [dict(a) for a in self._conn.execute(
+                "SELECT name, party, role FROM council_attendance WHERE ksinr = ?", (ksinr,))]
             for pos, r in enumerate(rows):
                 text = (r.get("text") or "").strip()
                 if not text:
                     continue
+                if not (r.get("party") or "").strip() and r.get("kind") in (None, "", "speech", "inquiry"):
+                    r = {**r, "party": faction_from_roster(r.get("speaker"), roster)}
                 cur = self._conn.execute(
                     "INSERT INTO council_speeches "
                     "(ksinr, position, kind, top, speaker, party, text, answer, extracted_at) "
@@ -745,6 +754,29 @@ class WortbeitraegeMixin(StoreBasis):
                 (content, speech["id"]))
             self._conn.execute("DELETE FROM council_speeches_embeddings WHERE contribution_id = ?",
                                (speech["id"],))
+
+    def speeches_with_bare_number(self) -> dict[int, list[dict]]:
+        """Speeches whose ``top`` is a number without a title, per session."""
+        out: dict[int, list[dict]] = {}
+        for r in self._conn.execute(
+                "SELECT id, ksinr, speaker, party, top, text, answer FROM council_speeches "
+                "WHERE top GLOB '*[0-9]*' AND top NOT GLOB '*[a-zA-Z][a-zA-Z]*' ORDER BY ksinr, id"):
+            out.setdefault(r["ksinr"], []).append(dict(r))
+        return out
+
+    def set_speech_titles(self, changed: list[tuple[dict, str]]) -> None:
+        """Give speeches (rows of ``speeches_with_bare_number``) their title,
+        with the search row. The vectors are dropped as in ``correct_speech``."""
+        with self._conn:
+            for speech, top in changed:
+                content = " ".join(x for x in (speech["speaker"], speech["party"], top,
+                                               speech["text"], speech["answer"]) if x)
+                self._conn.execute("UPDATE council_speeches SET top = ? WHERE id = ?", (top, speech["id"]))
+                self._conn.execute(
+                    "UPDATE council_speeches_fts SET content = REPLACE(?, 'ß', 'ss') WHERE rowid = ?",
+                    (content, speech["id"]))
+                self._conn.execute(
+                    "DELETE FROM council_speeches_embeddings WHERE contribution_id = ?", (speech["id"],))
 
     def protocol_raw_text(self, ksinr: int) -> str | None:
         row = self._conn.execute(

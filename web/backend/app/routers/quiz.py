@@ -230,14 +230,25 @@ def round_(request: Request,
     return {"questions": questions}
 
 
-def _estimate_score(guess: float, actual: float | None, diff_points: int) -> tuple[bool, int]:
+def _estimate_score(guess: float, actual: float | None, diff_points: int,
+                    unit: str | None = None, span: float | None = None) -> tuple[bool, int]:
     """Schätzfrage: Punkte nach relativer Nähe. ≤5 % → voll, ≤15 % → 2/3,
-    ≤30 % → 1/3, sonst 0. „Richtig" = innerhalb 15 %."""
+    ≤30 % → 1/3, sonst 0. „Richtig" = innerhalb 15 %.
+
+    A calendar year is measured against the slider's ``span`` instead: relative
+    to 1976 even a guess thirty years off is under two percent, so until
+    12/2026 every slider position of every year question was right."""
     if actual is None:
         return False, 0
-    err = abs(guess - actual) / max(abs(actual), 1.0)
+    base = span if span and span > 0 and _is_year(unit, actual) else max(abs(actual), 1.0)
+    err = abs(guess - actual) / base
     frac = 1.0 if err <= 0.05 else 0.66 if err <= 0.15 else 0.33 if err <= 0.30 else 0.0
     return err <= 0.15, round(diff_points * frac)
+
+
+def _span(q: dict) -> float | None:
+    lo, hi = q.get("range_min"), q.get("range_max")
+    return hi - lo if lo is not None and hi is not None else None
 
 
 def _joker_remove(question_id: int, owner_id: int, options: int, correct_index: int) -> list[int]:
@@ -289,7 +300,8 @@ def answer(payload: QuizAnswerIn,
     elif q.get("qtype") == "estimate":
         if payload.value is None:
             raise HTTPException(status.HTTP_400_BAD_REQUEST, "Schätzwert fehlt.")
-        correct, pts = _estimate_score(payload.value, q.get("answer_value"), diff_pts)
+        correct, pts = _estimate_score(payload.value, q.get("answer_value"), diff_pts,
+                                       q.get("unit"), _span(q))
         resp.update({"correct": correct, "correct_index": -1, "points": pts,
                      "answer_value": q.get("answer_value"), "unit": q.get("unit")})
     else:
@@ -639,7 +651,7 @@ def own_answer(payload: UserQuizAnswerIn,
     if q["qtype"] == "estimate":
         if payload.value is None:
             raise HTTPException(status.HTTP_400_BAD_REQUEST, "Schätzwert fehlt.")
-        correct, _ = _estimate_score(payload.value, q["answer_value"], 1)
+        correct, _ = _estimate_score(payload.value, q["answer_value"], 1, q["unit"], _span(q))
         resp.update({"correct": correct, "correct_index": -1,
                      "answer_value": q["answer_value"], "unit": q["unit"]})
     else:
@@ -652,7 +664,8 @@ def own_answer(payload: UserQuizAnswerIn,
 
 
 @router.get("/stats")
-def stats(user: dict = Depends(require_active),
+def stats(request: Request,
+          user: dict = Depends(require_active),
           store: Store = Depends(get_store),
           council: CouncilStore = Depends(get_council_store)) -> QuizScore:
     """Fortschritt je Gebiet + Gesamt, plus Serie, Abzeichen, „Meine Fehler"-Zahl
@@ -660,7 +673,9 @@ def stats(user: dict = Depends(require_active),
     s = store.quiz_stats(user["id"])
     streak = store.quiz_streak(user["id"])
     theme_labels = {t["area_key"]: t["label"] for t in council.quiz_themes()}
-    s["wrong"] = len(store.quiz_wrong_question_ids(user["id"]))
+    # Counted the way /review deals them out, or the button offers a round that stays empty.
+    s["wrong"] = len(council.playable_quiz_rows(store.quiz_wrong_question_ids(user["id"]),
+                                                web=not is_app_client(request)))
     s["streak"] = streak
     s["badges"] = _badges(s, streak, theme_labels)
     s["daily_done"] = store.quiz_daily_result(user["id"], _today()) is not None

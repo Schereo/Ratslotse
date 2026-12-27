@@ -132,7 +132,7 @@ export default function View() {
                 {v.successor ? <>; nachgerückt ist {v.successor}</> : <>; die Nachfolge steht noch nicht fest</>}
                 {v.source && (
                   <>
-                    {" "}(<a href={v.source} target="_blank" rel="noreferrer" className="text-primary underline-offset-2 hover:underline">Quelle</a>)
+                    {" "}(<a href={v.source} target="_blank" rel="noreferrer" className="textlink">Quelle</a>)
                   </>
                 )}.
               </li>
@@ -175,7 +175,7 @@ export default function View() {
       <p className="max-w-3xl border-t border-border pt-4 text-hinweis text-muted-foreground">
         Quelle: das Wahlergebnis der Stadt Oldenburg (Open Data des Votemanagers), die Sitze nach
         §§ 36/37 NKWG nachgerechnet wie am Wahlabend. Beruf und Jahrgang aus der{" "}
-        <a className="text-primary underline-offset-2 hover:underline" target="_blank" rel="noreferrer"
+        <a className="textlink" target="_blank" rel="noreferrer"
           href="https://www.oldenburg.de/fileadmin/oldenburg/Benutzer/Dateien/22_Rechtsamt/Bekanntmachungen/20260724-Zulassung_Wahlvorschlaege.pdf">
           Bekanntmachung der zugelassenen Wahlvorschläge
         </a>. Wer schon im Rat saß, steht in den Ratsprotokollen (ab 2018) oder mit seinen Mandaten im

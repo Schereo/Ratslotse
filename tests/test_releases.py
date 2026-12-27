@@ -149,6 +149,10 @@ def test_jede_genannte_mediendatei_existiert():
                     pfad = getattr(medium, feld)
                     if pfad and not (wurzel / pfad.lstrip("/")).exists():
                         fehlend.append(f"{release.version} · {h.title} · {feld}: {pfad}")
+        # Das Logo gibt es für alle drei Orte oder für keinen: Web, App und Mail.
+        assert bool(release.logo) == bool(release.logo_png), f"{release.version}: SVG und PNG, oder keins."
+        fehlend += [f"{release.version} · Logo: {pfad}" for pfad in (release.logo, release.logo_png)
+                    if pfad and not (wurzel / pfad.lstrip("/")).exists()]
     assert not fehlend, (
         "Diese Mediendateien fehlen unter "
         f"{releases.MEDIA_ROOT}:\n  " + "\n  ".join(fehlend))

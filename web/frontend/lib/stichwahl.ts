@@ -123,6 +123,19 @@ export function abfragePfad(probe: string | null, counted: string | null): strin
   return s ? `/wahlabend/stichwahl?${s}` : "/wahlabend/stichwahl";
 }
 
+export type RunoffResult = {
+  winner: StichwahlKandidat; other: StichwahlKandidat; date: string; status: string | null | undefined;
+};
+
+/** Who won — `null` until every district is counted and the backend names the
+ *  winner (`elected`). */
+export function runoffResult(data: Stichwahl | null | undefined): RunoffResult | null {
+  if (!data || data.phase !== "complete" || !data.elected) return null;
+  const winner = data.candidates.find((k) => k.slug === data.elected);
+  const other = data.candidates.find((k) => k.slug !== data.elected);
+  return winner && other ? { winner, other, date: data.election.date, status: data.election.result_status } : null;
+}
+
 /* ── Momente (docs/plan-stichwahl-spannung.md S4) ──────────────────────────
  * Alles aus der Historie des Backends, nicht aus dem Browser-Zustand — ein
  * frisch geladener Tab soll dasselbe sehen wie einer, der seit 18 Uhr offen ist. */

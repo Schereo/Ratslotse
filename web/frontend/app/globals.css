@@ -189,6 +189,25 @@
   body {
     @apply bg-background text-foreground antialiased;
   }
+  /* Wie viel Platz Lotti unten rechts gerade nimmt, für das, was neben ihr
+     steht (components/back-to-top.tsx). `data-lotti` setzt ihr Knopf; ohne ihn
+     ist hier nichts. Groß: 56 px + 8 px Luft. Klein: 44 px ab Fensterrand +
+     8 px, abzüglich der 16 px, mit denen beide am Rand beginnen; die 14 px
+     holen den Nachbarn auf ihre tiefere Mitte. Klein gibt es nur mit
+     Tab-Leiste (components/assistentin/knopf.tsx). */
+  :root {
+    --rl-lotti-x: 0px;
+    --rl-lotti-y: 0px;
+  }
+  :root[data-lotti] {
+    --rl-lotti-x: 4rem;
+  }
+  @media not ((pointer: fine) and (min-width: 1024px)) {
+    :root[data-lotti="klein"] {
+      --rl-lotti-x: 2.25rem;
+      --rl-lotti-y: 0.875rem;
+    }
+  }
   /* Fokus nicht verdeckt (WCAG 2.4.11). Mit Tab scrollt der Browser das
      nächste Element gerade so weit herein, dass es an der Unterkante steht —
      und dort liegt auf Telefon und Tablet die feste Tab-Leiste. Gemessen
@@ -892,6 +911,13 @@ lotti-placeholder {
 /* A small thing appears with a slight overshoot — up to about 40 px. */
 @keyframes gb-tupfen { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: none; } }
 .gb-tupfen { animation: gb-tupfen 340ms var(--ease-back-out) backwards; }
+/* A card grows out of the thing it belongs to: the element sets
+   `transform-origin` to that place. The next one in a row (`-weiter`) comes
+   without the fade, so that moving along the row does not flicker. */
+@keyframes gb-heraus { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
+@keyframes gb-heraus-weiter { from { transform: scale(0.9); } to { transform: none; } }
+.gb-heraus { animation: gb-heraus var(--takt-fluss) var(--ease-out-strong) backwards; }
+.gb-heraus-weiter { animation: gb-heraus-weiter var(--takt-fluss) var(--ease-out-strong) backwards; }
 /* Three dots before a speech bubble opens, as while somebody is typing. */
 @keyframes gb-tippen {
   0%, 100% { opacity: 0; transform: none; }

@@ -68,6 +68,15 @@ def party_parts(text: str) -> list[dict]:
     return parts
 
 
+def item_text(report: dict | None, item_number: str) -> str | None:
+    """What the report says about one item of the agenda ("Ö 12.1") — for its
+    own page and for the questions asked there. The short version of an item is
+    written from the template: On 21.12.2026 the council passed five cents of
+    parking fees, and the page still said ten."""
+    nr = videos.strip_prefix(item_number)
+    return next((p["text"] for p in (report or {}).get("items") or [] if p["item_number"] == nr), None)
+
+
 def short_title(title: str | None, limit: int = 90) -> str:
     """An agenda title without its tail, cut at a word."""
     t = _TITLE_ORIGIN.sub("", _TITLE_TAIL.sub("", " ".join((title or "").split())))

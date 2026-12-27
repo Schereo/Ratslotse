@@ -31,6 +31,7 @@ auch wenn nichts gemeldet wird.
 | eine Person, zwei Parteien in einer Sitzung | 24 im ganzen Bestand, 3 in 2026 |
 | Protokoll fehlt nach 10 Wochen | 2 von 62 Sitzungen seit April |
 | Hauptpunkt ohne Grundakte | 0 (599 in 2026) |
+| Ergebnis steht im Ratsinfo andersherum (neue Protokolle) | 100 von 19.000 im ganzen Bestand (23.12.2026) |
 | Wortbeiträge ohne Grundakte | 19–25 % (Mitteilungen, Anfragen, Fragestunde) |
 
 **Und die Geschäftsordnung** (seit 10/2026). „Frag den Rat" antwortet auf
@@ -57,6 +58,7 @@ from datetime import date, datetime, timedelta, UTC
 from pathlib import Path
 from typing import Any
 
+from council.agenda_results import decision_from_item
 from council.outcome_note import NOT_ADOPTED, states_outcome
 from council.parties import normalize_party
 from council.votes import normalize_outcome
@@ -100,6 +102,20 @@ def kurzfassung_ohne_ergebnis(store: Any, seit_datum: str) -> list[tuple[int, st
             if r["outcome"] in NOT_ADOPTED
             for feld in ("summary", "simple_summary")
             if not states_outcome(r["outcome"], r[feld])]
+
+
+def ergebnis_gegen_ratsinfo(zeilen: list[dict]) -> list[int]:
+    """Beschlüsse, bei denen das Ratsinfo das Gegenteil druckt: dort
+    „beschlossen“, hier abgelehnt — oder umgekehrt. Meist hat die Lesung des
+    Protokolls die Abstimmung über einen Änderungsantrag für die über die
+    Sache gehalten; manchmal irrt die Stadt. Beides will angesehen werden."""
+    gegenteil = {("accepted", "rejected"), ("rejected", "accepted")}
+    out = []
+    for z in zeilen:
+        amtlich = decision_from_item(z["item_number"], (z["title"] or "").replace("\xa0", " "))
+        if amtlich and (amtlich["outcome"], z["outcome"]) in gegenteil:
+            out.append(z["id"])
+    return out
 
 
 def antwort_im_beitrag(beitraege: list[dict]) -> list[int]:
@@ -188,6 +204,13 @@ def pruefen(store: Any, seit: str, jetzt: datetime | None = None) -> dict:
             f"<b>{len(kurz)} Kurzfassung(en) nennen einen nicht gefassten Beschluss "
             f"nicht als solchen</b> (Beschluss/Feld {_ids([f'{i}/{f}' for i, f in kurz])}). "
             "Beheben: <code>ops-settled-ergebnis.yml modus=kurzfassungen</code>.")
+
+    gegenteil = ergebnis_gegen_ratsinfo(store.pruef_beschluss_und_tagesordnung(seit))
+    k["ergebnis_gegen_ratsinfo"] = len(gegenteil)
+    if gegenteil:
+        befunde.append(
+            f"<b>{len(gegenteil)} neue Ergebnis(se) stehen im Ratsinfo andersherum</b> "
+            f"(Beschluss {_ids(gegenteil)}) — am Protokoll nachlesen, wer recht hat.")
 
     beitraege = store.pruef_beitraege_seit(seit)
     k["beitraege_neu"] = len(beitraege)

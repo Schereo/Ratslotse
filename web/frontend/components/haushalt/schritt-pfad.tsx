@@ -61,10 +61,12 @@
 // `:hover` — dann gilt dieselbe Hervorhebung für die Tastatur (`focus`), und
 // das Fähnchen, das ohnehin am Zustand hängt, kann nicht danebenliegen.
 
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import Link from "next/link";
 import { ETAPPEN, SCHRITTE } from "@/components/haushalt/wegweiser";
+import { StepMenu } from "@/components/haushalt/step-nav";
 import { useFortschritt } from "@/lib/haushalt-fortschritt";
+import { useKompakt } from "@/lib/haushalt-kompakt";
 import { cn } from "@/lib/utils";
 
 type Zustand = "aktuell" | "gelesen" | "offen";
@@ -93,9 +95,40 @@ function Punkt({ zustand, zeigt }: { zustand: Zustand; zeigt: boolean }) {
   );
 }
 
-export function SchrittPfad({ href, className }: {
+/** One branch for the switch `haushalt-kompakt`: with it the dots, the step as
+ *  text and the arrow to the next one are a single control (`step-nav.tsx`). */
+export function SchrittPfad({ href, className }: { href: string; className?: string }) {
+  const kompakt = useKompakt();
+  const schritt = SCHRITTE.find((s) => s.href === href);
+  if (!schritt) return null;
+  if (kompakt !== "off") {
+    return (
+      <StepMenu href={href} pending={kompakt === "pending"}
+        dots={<SchrittPunkte href={href} className="hidden pl-3 breit:block" />} />
+    );
+  }
+  const etappe = ETAPPEN.find((e) => schritt.nr >= e.von && schritt.nr <= e.bis)!;
+  return (
+    <SchrittPunkte href={href} className={cn("hidden flex-col items-end gap-[5px] pt-1.5 sm:flex", className)}>
+      {/* Der Weg als Ganzes bleibt einen Klick entfernt: Wer wissen will, was
+          ALLE Punkte heißen, landet an der Liste, die sie erklärt. */}
+      <Link
+        href="/haushalt#wegweiser"
+        prefetch={false}
+        className="inline-flex min-h-6 items-center font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:text-primary"
+      >
+        Schritt {schritt.nr} von {SCHRITTE.length} · {etappe.kicker}
+      </Link>
+    </SchrittPunkte>
+  );
+}
+
+/** Die zwölf Punkte mit ihrem Fähnchen — in beiden Fassungen des Pfads. */
+export function SchrittPunkte({ href, className, children }: {
   href: string;
   className?: string;
+  /** Was unter den Punkten steht und zur selben Zeigefläche gehört. */
+  children?: ReactNode;
 }) {
   const besucht = useFortschritt();
   // `zuletzt` hält den Titel im Fähnchen fest, während es ausblendet — sonst
@@ -106,7 +139,6 @@ export function SchrittPfad({ href, className }: {
 
   const schritt = SCHRITTE.find((s) => s.href === href);
   if (!schritt) return null;
-  const etappe = ETAPPEN.find((e) => schritt.nr >= e.von && schritt.nr <= e.bis)!;
 
   const zeige = (nr: number | null) => {
     setGezeigt(nr);
@@ -121,10 +153,7 @@ export function SchrittPfad({ href, className }: {
     <nav
       aria-label="Der Weg durch den Haushalt"
       onPointerLeave={() => zeige(null)}
-      className={cn(
-        "relative hidden flex-none flex-col items-end gap-[5px] pt-1.5 sm:flex",
-        className,
-      )}
+      className={cn("relative flex-none", className)}
     >
       {/* Das Fähnchen: immer im DOM, damit es ein- und ausblenden kann.
           `aria-hidden`, weil jeder Punkt seinen Titel schon als `aria-label`
@@ -194,15 +223,7 @@ export function SchrittPfad({ href, className }: {
         ))}
       </span>
 
-      {/* Der Weg als Ganzes bleibt einen Klick entfernt: Wer wissen will, was
-          ALLE Punkte heißen, landet an der Liste, die sie erklärt. */}
-      <Link
-        href="/haushalt#wegweiser"
-        prefetch={false}
-        className="inline-flex min-h-6 items-center font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:text-primary"
-      >
-        Schritt {schritt.nr} von {SCHRITTE.length} · {etappe.kicker}
-      </Link>
+      {children}
     </nav>
   );
 }

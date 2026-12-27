@@ -527,7 +527,9 @@ def block(data: dict | None) -> str:
             "stehen in keinem Haushaltsplan und sind mit dessen\nBeträgen nicht "
             "verrechenbar. Was im Haushalt ankommt, steht — wenn überhaupt —\nin der "
             "Zeile „Für den Stadthaushalt“. Ein Verlust ist hier keine Note: Bus und\n"
-            "Bäder sollen bezahlbar sein, nicht profitabel. Nie mit [id] zitieren"
+            "Bäder sollen bezahlbar sein, nicht profitabel. WER ZAHLT WEM: Eine Dividende zahlt die\n"
+            "Gesellschaft AN die Stadt, einen Verlustausgleich oder Zuschuss die Stadt an die\n"
+            "Gesellschaft. Nie mit [id] zitieren"
             + geld.beleg_text(_kopf_beleg(data), stand=True) + ":\n" + "\n".join(zeilen) + "\n")
 
 
@@ -540,6 +542,6 @@ FACETTE = geld.Facette(
     # 11/2026: + Hinweis auf die abgelaufene Ratsperiode (~200 Zeichen) und
     # die Gremien einzeln. Gemessen über ALLE 16 Einheiten des Berichts 2024,
     # je mit und ohne abweichendes Jahr: höchstens 2.298 (TGO Besitz mit der
-    # TGO daneben, Jahr 2005 erfragt).
-    mixin=Store, rang=40, grenze=2400,
+    # TGO daneben, Jahr 2005 erfragt). 12/2026: + „Wer zahlt wem" (~170 Zeichen).
+    mixin=Store, rang=40, grenze=2600,
     probefrage="Wem gehört die GSG Oldenburg?")

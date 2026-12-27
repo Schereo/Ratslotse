@@ -31,7 +31,7 @@ from kern.store import Store
 
 from ..antworten import NoteEntry, NoteKeys, NoteKeysState, NoteList, NotePasskey, NotesDeleted
 from ..deps import get_council_store, get_store, require_active
-from ..notiz_ziel import ziel
+from ..notiz_ziel import place, ziel
 from ..ratelimit import RateLimiter
 
 router = APIRouter(prefix="/api/notes", tags=["notes"])
@@ -101,8 +101,9 @@ def _zustand(store: Store, owner_id: int) -> NoteKeysState:
 
 
 def _note(row: dict) -> NoteEntry:
-    return {k: row[k] for k in ("target_kind", "target_key", "kind", "iv", "ciphertext", "key_version",
-                                "version", "updated_at")}  # type: ignore[return-value]
+    out = {k: row[k] for k in ("target_kind", "target_key", "kind", "iv", "ciphertext", "key_version",
+                               "version", "updated_at")}
+    return {**out, "sealed_key": row["sealed_key"] or row["target_key"]}  # type: ignore[return-value]
 
 
 class PasskeyIn(BaseModel):
@@ -150,6 +151,9 @@ class NoteIn(BaseModel):
     key_version: int = Field(ge=1, le=1_000_000)
     #: Die Version, auf der die Änderung beruht (0 = neue Notiz).
     version: int = Field(ge=0)
+    #: The title the writer sees above the field. A page opened at noon still
+    #: says „Ö 8.7" when an urgent motion has made it „Ö 8.8" by the evening.
+    title: str | None = Field(default=None, max_length=2_000)
 
 
 @router.get("/keys")
@@ -245,25 +249,32 @@ def delete_keys(request: Request, user: dict = Depends(require_active),
 
 @router.get("")
 def list_notes(target_kind: TargetKind | None = None, target_key: str | None = None,
+               title: Annotated[str | None, Query(max_length=2_000)] = None,
                user: dict = Depends(require_active), store: Store = Depends(get_store),
                council: CouncilStore = Depends(get_council_store)) -> NoteList:
     """Die Notizen einer Seite — ohne Filter alle (Übersicht und Export;
-    entschlüsselt wird auf dem Gerät), dann mit dem Gegenstand in Worten."""
+    entschlüsselt wird auf dem Gerät), dann mit dem Gegenstand in Worten.
+    ``title`` as in ``PUT``: whoever asks under an old number means the item."""
     _an()
     if target_key is not None:
         if target_kind is None:
             raise HTTPException(422, "target_key braucht target_kind.")
         _ziel(target_kind, target_key)
-    notes = [_note(r) for r in store.get_notes(user["id"], target_kind, target_key)]
+        target_key, _ = place(store, council, target_kind, target_key, title)
+    rows = store.get_notes(user["id"], target_kind, target_key)
+    notes = [_note(r) for r in rows]
     if target_key is None:
-        for n in notes:
-            n["target"] = ziel(council, n["target_kind"], n["target_key"])
+        for n, r in zip(notes, rows, strict=True):
+            n["target"] = ziel(council, n["target_kind"], n["target_key"], r["title"])
     return {"notes": notes}
 
 
 @router.put("/{target_kind}/{target_key}/{kind}", responses={409: {"description": "Version veraltet"}})
 def put_note(target_kind: TargetKind, target_key: str, kind: NoteKind, body: NoteIn, request: Request,
-             user: dict = Depends(require_active), store: Store = Depends(get_store)) -> NoteEntry:
+             user: dict = Depends(require_active), store: Store = Depends(get_store),
+             council: CouncilStore = Depends(get_council_store)) -> NoteEntry:
+    """``target_key`` is the key the text was encrypted for. The answer says
+    where the note lies: under today's number of the item."""
     _an()
     notes_write_limiter.check(request, subject=user["id"])
     _ziel(target_kind, target_key)
@@ -274,8 +285,9 @@ def put_note(target_kind: TargetKind, target_key: str, kind: NoteKind, body: Not
         raise HTTPException(status.HTTP_409_CONFLICT, "Die Schlüssel haben sich geändert — bitte neu laden.")
     if body.version == 0 and store.count_notes(user["id"]) >= MAX_NOTES:
         raise HTTPException(413, f"Höchstens {MAX_NOTES} Notizen je Konto.")
+    where, item = place(store, council, target_kind, target_key, body.title)
     ok, row = store.put_note(user["id"], target_kind, target_key, kind, iv=body.iv, ciphertext=body.ciphertext,
-                             key_version=body.key_version, base_version=body.version)
+                             key_version=body.key_version, base_version=body.version, place=where, item=item)
     if not ok:
         raise HTTPException(status.HTTP_409_CONFLICT,
                             detail={"message": "Die Notiz wurde inzwischen woanders geändert.",
@@ -290,7 +302,9 @@ def put_note(target_kind: TargetKind, target_key: str, kind: NoteKind, body: Not
 def delete_note(target_kind: TargetKind, target_key: str, kind: NoteKind, request: Request,
                 version: Annotated[int | None, Query(ge=0)] = None,
                 key_version: Annotated[int | None, Query(ge=1)] = None,
-                user: dict = Depends(require_active), store: Store = Depends(get_store)) -> Response:
+                title: Annotated[str | None, Query(max_length=2_000)] = None,
+                user: dict = Depends(require_active), store: Store = Depends(get_store),
+                council: CouncilStore = Depends(get_council_store)) -> Response:
     """``version``: die Fassung, die gelöscht werden soll — wie beim Schreiben
     409, wenn inzwischen eine neuere da ist. ``key_version``: der Schlüssel
     des Felds; ein älterer konnte die Notiz nicht lesen und löscht sie nicht.
@@ -301,7 +315,8 @@ def delete_note(target_kind: TargetKind, target_key: str, kind: NoteKind, reques
     keys = store.get_note_keys(user["id"]) if key_version is not None else None
     if keys and keys["key_version"] != key_version:
         raise HTTPException(status.HTTP_409_CONFLICT, "Die Schlüssel haben sich geändert — bitte neu laden.")
-    ok, row = store.delete_note(user["id"], target_kind, target_key, kind, base_version=version)
+    where, _ = place(store, council, target_kind, target_key, title)
+    ok, row = store.delete_note(user["id"], target_kind, where, kind, base_version=version)
     if not ok:
         raise HTTPException(status.HTTP_409_CONFLICT,
                             detail={"message": "Die Notiz wurde inzwischen woanders geändert.",

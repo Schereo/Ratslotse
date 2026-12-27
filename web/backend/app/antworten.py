@@ -61,6 +61,13 @@ class TodayUpdate(TypedDict):
     decision_count: int
 
 
+class TodayUpdateItem(TodayUpdate):
+    #: How the decisions of the minutes ended; empty for an agenda.
+    outcomes: dict[Beschlussergebnis, int]
+    #: Public items of a new or changed agenda; 0 for minutes.
+    item_count: int
+
+
 class TodayUpdateGroup(TypedDict):
     kind: Literal["protocol", "agenda", "agenda_change"]
     committee: str
@@ -75,8 +82,42 @@ class TodayUpdates(VisitWindow):
     #: Als gesehen weggeklickt — in ``total`` und ``counts`` nicht enthalten.
     hidden: int
     counts: dict[str, int]
-    items: list[TodayUpdate]
+    items: list[TodayUpdateItem]
     groups: list[TodayUpdateGroup]
+
+
+class TodayTopicName(TypedDict):
+    id: int
+    name: str
+
+
+class TodayTopicHit(TypedDict):
+    """A new hit in the review on „Heute": one row per matter, with every topic
+    of the account it is new in. The fields are those of its last station."""
+    id: int
+    #: All new decisions of the matter; opening the row has read them.
+    decision_ids: list[int]
+    #: The short title if there is one, else the official one without its extras.
+    title: str
+    committee: str
+    session_date: str
+    outcome: Beschlussergebnis | None
+    policy_field: str | None
+    #: The picture of its topic (``public/themen/<key>.webp``), if one has any.
+    image_key: str | None
+    topics: list[TodayTopicName]
+
+
+class TodayTopicHits(TypedDict):
+    #: The number at „Meine Themen" in the menu: decisions.
+    total: int
+    #: How many rows there are: matters.
+    matter_count: int
+    #: How many topics the account has; 0 = there is nothing to say about hits.
+    topic_count: int
+    #: The topics with new hits, the one with the most first.
+    topics: list[TodayTopicName]
+    hits: list[TodayTopicHit]
 
 
 class OkWithId(TypedDict):
@@ -113,6 +154,10 @@ class AgendaItemRow(TypedDict):
     #: Der Kartentext aus ``agenda_item_social`` — kennt Vorlage UND Anlagen
     #: und ist deshalb der bessere der beiden Texte, wo es ihn gibt.
     social_text: str | None
+    #: What the evening report says about the item (``council/session_report.py``,
+    #: flag ``sitzungsbericht``) — only on ``/session/{ksinr}`` and only while the
+    #: session has no minutes. The two texts above know the template alone.
+    report_text: NotRequired[str]
     #: Abgeleitet (``council.dringlichkeit``), kein amtliches Feld. Es
     #: entscheidet hier und nicht im Frontend, damit Web und App denselben
     #: Punkt hervorheben.
@@ -306,6 +351,18 @@ class SessionRow(TypedDict):
     highlights: NotRequired[list[WeekPreviewItem]]
 
 
+class DecisionStation(TypedDict):
+    """One committee's decision on a matter, in the search with ``group=matter``."""
+    id: int
+    committee: str | None
+    session_date: str | None
+    item_number: str | None
+    outcome: str | None
+    #: False: the filters of the search did not find this one. It stands on the
+    #: card because it belongs to the matter.
+    matched: bool
+
+
 class DecisionRow(TypedDict):
     """Ein Beschluss aus ``CouncilStore._decision_row``.
 
@@ -350,6 +407,9 @@ class DecisionRow(TypedDict):
     impact: NotRequired[int | None]
     impact_reason: NotRequired[str | None]
     deviation: NotRequired[str | None]
+    #: True: ``official_text`` steht wörtlich im Protokoll. False: vom Modell
+    #: zusammengefasst. None: noch nicht verglichen (``council/decision_text.py``).
+    official_text_exact: NotRequired[bool | None]
     # aus den Joins bzw. vom Router angereichert
     parties: NotRequired[list[str]]
     #: True, wenn der Titel jede Fraktion aus ``factions`` selbst nennt — dann
@@ -365,6 +425,9 @@ class DecisionRow(TypedDict):
     subvote_summary: NotRequired[Any]
     #: An einer Teilabstimmung: der gelesene Antrag dazu (Schalter ``aenderungsantraege``).
     amendment: NotRequired[ItemAmendment]
+    #: Only with ``group=matter``: every decision on the same matter, this one
+    #: first, then the others from newest to oldest.
+    stations: NotRequired[list[DecisionStation]]
 
 
 #: Was aus einem Tagesordnungspunkt geworden ist.
@@ -542,6 +605,8 @@ class ReleaseNews(TypedDict):
     #: Eine Zeile unter dem Titel („Drei neue Wege durch den Rat — je ein
     #: kurzes Video."); ``None`` bei Ausgaben vor 3.0.0.
     teaser: str | None
+    #: Das runde Bild der Ausgabe: SVG im Web, PNG für die App; ``None`` = Lotti.
+    logo: str | None
     highlights: list[ReleaseHighlight]
 
 
@@ -571,6 +636,7 @@ class AdminNewsRelease(TypedDict):
     date: str
     title: str
     teaser: str | None
+    logo: str | None
     highlights: list[ReleaseHighlight]
     #: Wie viele Konten die Ankündigung JETZT bekämen.
     open_recipients: int
@@ -687,6 +753,31 @@ class BookmarkList(TypedDict):
 # --------------------------------------------------------------------------
 
 
+class FollowPreview(TypedDict):
+    """What the link in the mail would follow (``POST /api/follow/preview``) —
+    and the page it was asked for on: a decision or a topic."""
+    valid: bool
+    name: str | None
+    decision_id: int | None
+    topic_slug: str | None
+
+
+class UnsubscribePreview(TypedDict):
+    """What an unsubscribe link from a mail stands for (``POST /api/mail/unsubscribe/preview``).
+
+    ``kind_label`` is the name of the switch that kind of mail hangs on —
+    ``None`` for a bundle of several notifications, where only "all mails"
+    is on offer. Nothing about the account.
+    """
+    valid: bool
+    kind_label: str | None
+
+
+class UnsubscribeResult(TypedDict):
+    """The answer to switching mails off — the same however often it is asked."""
+    ok: bool
+
+
 class MagicLinkPreview(TypedDict):
     """Vorschau auf einen Anmeldelink aus einer Mail (``POST /api/auth/magic/preview``).
 
@@ -765,7 +856,11 @@ class NoteTarget(TypedDict):
 class NoteEntry(TypedDict):
     """Eine Notiz, wie der Server sie kennt: Ziel, IV, Geheimtext, Version."""
     target_kind: Literal["agenda_item", "decision"]
+    #: Where the item stands today (``ksinr|number``).
     target_key: str
+    #: The key the text was encrypted for — goes into the additional data when
+    #: decrypting. Another one than ``target_key`` once the agenda was renumbered.
+    sealed_key: str
     kind: Literal["note", "transcript"]
     iv: str
     ciphertext: str
@@ -1013,6 +1108,13 @@ class TopicDescription(TypedDict):
 
 class UnreadTopicHits(TypedDict):
     total: int
+
+
+class OverviewSeen(TypedDict):
+    """``previous``: when the overview was last looked at before this call,
+    null for never. Sent back it takes the look back."""
+    ok: bool
+    previous: str | None
 
 
 class DeliveryAsk(TypedDict):
@@ -2538,6 +2640,10 @@ class AdminSeitenaufrufe(TypedDict):
     sessions: int
     #: Aufrufe ohne Anmeldung — die Gruppe, die vorher gar nicht sichtbar war.
     anonymous: int
+    #: Visits without account and referrer that opened exactly one page —
+    #: probably automatic. NOT part of the figures above and the series; the
+    #: list of pages still contains them (no page is known per visit).
+    single_page_direct: int
     #: Dieselbe Spanne unmittelbar davor — für die Veränderung.
     previous_total: int
     previous_sessions: int
@@ -2576,12 +2682,40 @@ class AdminBotTag(TypedDict):
     ai: int
 
 
+class AdminBrowserAnteil(TypedDict):
+    label: str
+    n: int
+
+
+class AdminNetz(TypedDict):
+    #: Operator from the public list; ``None`` for the small ones together.
+    network: str | None
+    #: datacenter | other | unknown
+    kind: str
+    kind_label: str
+    n: int
+    browsers: list[AdminBrowserAnteil]
+
+
+class AdminNetze(TypedDict):
+    """Networks of visits without account and referrer (``visit_networks``)."""
+    #: First day in the span with a count, ``None`` before that.
+    since: str | None
+    visits: int
+    #: Operators below this many visits a day are not named.
+    min_visits: int
+    networks: list[AdminNetz]
+
+
 class AdminHerkunft(TypedDict):
     """Where visits come from and which crawlers read the site — categories
     only (``kern/traffic.py``); no host, no user agent, no account."""
     days: int
-    #: Visits (first page of a tab) with a known source.
+    #: Visits (first page of a tab) with a known source, without the next field.
     visits: int
+    #: Visits of one page without account and referrer — probably automatic.
+    single_page_direct: int
+    networks: AdminNetze
     sources: list[AdminHerkunftQuelle]
     bot_requests: int
     bots: list[AdminBot]
@@ -2950,9 +3084,10 @@ class AdminUeberblick(TypedDict):
     #: Last day of each seven-day window, oldest first; the last is today.
     week_ends: list[str]
     rows: list[AdminUeberblickZeile]
-    #: Visits without an account in the last seven days (first page of a tab).
+    #: Visits without an account in the last seven days (first page of a tab),
+    #: without those of the next field.
     guest_visits: int
-    #: … of those with exactly one page and no referrer. ``None`` until the
+    #: Visits with exactly one page and no referrer, probably automatic. ``None`` until the
     #: first day this is counted (``visit_depth``).
     single_page_direct: int | None
     findings: list[AdminUeberblickBefund]
@@ -3832,6 +3967,29 @@ class CourseStation(TypedDict):
     session_date: str
     item_number: str
     outcome: str | None
+    #: Only where the matter stood there under another number than this item
+    #: („26/0681“ in committee, „26/0681/1“ in the council).
+    template_number: NotRequired[str]
+
+
+class CourseNextStop(TypedDict):
+    """Where a matter goes after this session (flag ``sitzung-vorbereitung``).
+
+    With ``ksinr`` and ``item_number`` it stands on that agenda; without, the
+    template's own route plans it. ``public`` is false for the administrative
+    committee, which meets in private."""
+    committee: str
+    session_date: str
+    public: bool
+    ksinr: int | None
+    item_number: str | None
+
+
+class CourseScheduledSession(TypedDict):
+    """The committee's next date from the calendar, without an agenda yet."""
+    session_date: str
+    session_time: str | None
+    location: str | None
 
 
 class CourseLaterAgenda(TypedDict):
@@ -3893,6 +4051,8 @@ class CourseItem(TypedDict):
     journey: list[CourseStation]
     #: Nur an Punkten, die HIER vertagt wurden und schon wieder anstehen.
     next_on_agenda: CourseLaterAgenda | None
+    #: Only behind the flag ``sitzung-vorbereitung`` and only where there are any.
+    next_stops: NotRequired[list[CourseNextStop]]
     #: „2 Änderungsanträge · CDU, Volt" — ``None`` ohne Änderungsantrag.
     amendments_label: str | None
     amendment_parties: list[str]
@@ -3923,6 +4083,10 @@ class SessionCourse(TypedDict):
     #: aktuellen Stand noch nicht kennt).
     summary_source: Literal["rule", "model"]
     next_session: CourseNextSession | None
+    #: Only behind the flag ``sitzung-vorbereitung`` and only while the next
+    #: date stands in the calendar alone (then ``next_session`` is ``None`` or
+    #: later).
+    next_scheduled: NotRequired[CourseScheduledSession]
     #: Nur solange das Protokoll fehlt, sonst ``None``.
     protocol_estimate: CourseProtocolEstimate | None
     stages: list[CourseStage]
@@ -3937,6 +4101,8 @@ class SessionDetail(SessionRow):
     sieben Zusätze stehen an JEDER Antwort — der Handler setzt sie
     unbedingt, auch wenn die Listen leer bleiben.
     """
+    #: Found by this number, so it is never ``None`` here (unlike in the lists).
+    ksinr: int  # type: ignore[misc]
     agenda_items: list[AgendaItemRow]
     decisions: list[DecisionRow]
     attendance: list[Attendance]
@@ -3976,6 +4142,22 @@ class SessionItemStation(TypedDict):
     decision_id: int | None
     text: str | None
     current: bool
+    #: Only where the matter stood there under another number (see ``CourseStation``).
+    template_number: NotRequired[str]
+
+
+class CitedTemplate(TypedDict):
+    """An earlier template the text of this one names, with the last session
+    that dealt with it and the recorded result."""
+    template_number: str
+    title: str
+    ksinr: int
+    committee: str
+    session_date: str
+    item_number: str
+    outcome: str | None
+    vote: str | None
+    decision_id: int | None
 
 
 class SessionItemDocument(TypedDict):
@@ -4191,6 +4373,38 @@ class BudgetContextRow(TypedDict):
     year: int
     #: Je Spalte ein Wert, exakt — gerundet wird erst in der Anzeige.
     values: list[float | None]
+    #: The administration's draft, not an adopted budget.
+    draft: NotRequired[bool]
+
+
+class BudgetContextMoved(TypedDict):
+    """A topic that changed sub-budgets together with the name."""
+    topic: str
+    sub_budget: int
+    #: ``to``: this sub-budget gave it away; ``from``: it got it.
+    direction: Literal["to", "from"]
+
+
+class BudgetContextRenamed(TypedDict):
+    """The sub-budget had another name and other topics ``until`` that year."""
+    until: int
+    name: str
+    moved: list[BudgetContextMoved]
+
+
+class BudgetContextOutcome(TypedDict):
+    """What became of the planned expenses of a sub-budget. Never a row of the
+    table: plan and actual figures do not share one."""
+    year: int
+    kind: Literal["result", "forecast"]
+    amount: float
+    #: Key date of a forecast.
+    as_of: str | None
+    #: As the source prints it — against the plan the source uses.
+    deviation: float | None
+    #: Only where the source uses another plan than the adopted one in ``rows``.
+    plan: float | None
+    source: BudgetContextSource | None
 
 
 class BudgetContextShare(TypedDict):
@@ -4220,6 +4434,9 @@ class BudgetContextBlock(TypedDict):
     page: str | None
     description: str | None
     share: BudgetContextShare | None
+    #: Only with the flag ``sitzung-vorbereitung``.
+    renamed_from: NotRequired[BudgetContextRenamed]
+    outcomes: NotRequired[list[BudgetContextOutcome]]
 
 
 class ItemBudgetContext(TypedDict):
@@ -4440,6 +4657,10 @@ class SessionItemDetail(TypedDict):
     #: The provisional result from the recording or the live transcript — only
     #: while the session has no minutes, and only where one was recognised.
     video_result: NotRequired[VideoResult]
+    #: What the evening report says about this item (``council/session_report.py``,
+    #: flag ``sitzungsbericht``) — as provisional as ``video_result``, and like
+    #: it only while the session has no minutes.
+    report: NotRequired[list[SessionReportPart]]
     #: Nur hinter dem Schalter ``punkt-argumente`` und nur, wenn es etwas zu zeigen gibt.
     arguments: NotRequired[ItemArguments]
     #: Nur hinter dem Schalter ``aenderungsantraege`` und nur mit Anträgen.
@@ -4458,6 +4679,11 @@ class SessionItemDetail(TypedDict):
     #: Nur hinter dem Schalter ``haushaltsentwurf-befunde`` und nur am Punkt mit einem
     #: Vorbericht, zu dem es geprüfte Befunde gibt.
     budget_findings: NotRequired[ItemBudgetFindings]
+    #: Only behind the flag ``sitzung-vorbereitung``: earlier templates named in
+    #: the text of this one, and the topic page the title names (that one also
+    #: needs ``themenseiten``).
+    cited_templates: NotRequired[list[CitedTemplate]]
+    themenakte: NotRequired[ThemenakteLink]
 
 
 class ImportanceBreakdown(TypedDict):
@@ -4629,6 +4855,13 @@ class DecisionDetail(TypedDict):
     template_journey: list[JourneyStop]
     similar: list[SimilarDecision]
     entities: list[DecisionEntity]
+    #: The place, project or institution a visitor can follow from here
+    #: (``council/follow_topic.py``); ``None`` offers nothing.
+    follow_topic: str | None
+    #: The place, project or institution the title is about — what the bell
+    #: "Bescheid" offers as a topic (``council/follow_topic.py``). ``None``
+    #: offers none.
+    title_topic: str | None
     participation: DecisionParticipation | None
     importance_breakdown: ImportanceBreakdown
     template: NotRequired[DecisionTemplate]
@@ -4651,6 +4884,12 @@ class DecisionDetail(TypedDict):
     terms: NotRequired[list[PageTerm]]
     #: Verweis auf eine kuratierte Themenseite (Schalter ``themenseiten``), sonst ``None``.
     themenakte: NotRequired[ThemenakteLink | None]
+    #: For a rejected motion: which side the counted Gegenstimmen were on —
+    #: ``against`` (the majority) or ``for`` (the outvoted minority). ``None``
+    #: when the minutes leave it open (``council.dissent``).
+    dissent_side: NotRequired[Literal["for", "against"] | None]
+    #: Where it is, up to three places (flag ``beschluss-kopf``) — only if there is one.
+    places: NotRequired[list[ItemPlace]]
 
 
 class QaShare(TypedDict):
@@ -4908,6 +5147,17 @@ class FactionPartner(TypedDict):
     count: int
 
 
+class MotionResults(TypedDict):
+    """What became of a faction's motions, without the changes of its own seats
+    in the committees: the sum is therefore at most ``PreviousFaction.motions``."""
+    accepted: int
+    #: The body took note, mostly of the report the motion had asked for.
+    noted: int
+    #: Adjourned, no decision or none on record.
+    open: int
+    rejected: int
+
+
 class PreviousFaction(TypedDict):
     key: str
     short: str
@@ -4916,6 +5166,7 @@ class PreviousFaction(TypedDict):
     color_dark: str
     #: How many ``/council/factions/previous/{key}`` lists.
     motions: int
+    results: MotionResults
     amendments_accepted: int
     #: Accepted and rejected ones; adjourned amendments are not counted.
     amendments_decided: int
@@ -5070,6 +5321,8 @@ class ThemenakteLink(TypedDict):
     key: str
     title: str
     page_slug: str
+    #: What an account follows under — the name of the topic page.
+    topic_name: str
 
 
 class ThemenakteZaehler(TypedDict):
@@ -5772,6 +6025,17 @@ class Affiliation(TypedDict):
     parties: list[str]
 
 
+class PersonBeforeCouncil(TypedDict):
+    """A committee somebody sat in before their first day in the council.
+    ``capacity``: for whom (staff, an association, the administration);
+    ``None`` where the lists do not say."""
+    committee: str
+    n: int
+    first: str
+    last: str
+    capacity: str | None
+
+
 class PersonCouncil(TypedDict):
     """Das Profil eines Mandats- oder beratenden Mitglieds
     (``CouncilStore.member_detail``, ``type`` legt der Router dazu).
@@ -5798,6 +6062,8 @@ class PersonCouncil(TypedDict):
     speeches: list[Speech]
     speeches_total: int
     speeches_committees: list[SpeechCommittee]
+    #: The most sessions first; empty for everybody who came straight in.
+    before_council: list[PersonBeforeCouncil]
 
 
 class PersonAdministration(TypedDict):
@@ -5832,6 +6098,9 @@ class CommitteeDetail(TypedDict):
     #: wissen können; am 08.09.2026 hatten vier Konten binnen fünfzehn
     #: Sekunden alle sechzehn Ausschüsse abonniert.
     sessions_year: int
+    #: False for a former name and for a committee that meets in private: a
+    #: subscription to it would never report anything.
+    subscribable: bool
 
 
 class Committees(TypedDict):
@@ -6365,11 +6634,39 @@ class NumberOfTheWeekCount(TypedDict):
     window_days: int
     #: Erster Tag des gezählten Fensters — Ziel des Links auf die Liste.
     date_from: NotRequired[str]
-    #: Vom Lauf ``zahl_der_woche``; ``None`` in der eigenen Rechnung von „Heute“.
+    #: Seit wann gezählt wird und bis wohin die Protokolle reichen
+    #: (``week_number.count_card``); ``None`` nur bei null Beschlüssen.
     sentence: str | None
 
 
 NumberOfTheWeek = NumberOfTheWeekBudget | NumberOfTheWeekAmount | NumberOfTheWeekCount
+
+
+class BudgetProductCompany(TypedDict):
+    key: str
+    name: str
+    #: What the city pays the company this year, from the grants list of the plan.
+    amount: float | None
+
+
+class BudgetProductGrant(TypedDict):
+    description: str
+    amount: float
+    #: Name of the budget area that pays it; ``None`` if no task of it is read.
+    area: str | None
+
+
+class BudgetProductSearch(TypedDict):
+    """What an everyday word meant (``council/budget_words.py``)."""
+    #: The plan's own names for it, e.g. „Personenstandswesen“ for „Standesamt“.
+    plan_words: list[str]
+    #: ``False`` where they are only the nearest fit: a compound („Kunstrasen“)
+    #: or a word not typed to its end.
+    plan_words_sure: bool
+    #: Municipal companies that do this instead of the city („Schwimmbad“).
+    companies: list[BudgetProductCompany]
+    #: Grants of the same plan whose task is not in the list.
+    grants: list[BudgetProductGrant]
 
 
 class BudgetProducts(TypedDict):
@@ -6381,6 +6678,8 @@ class BudgetProducts(TypedDict):
     product: Any
     products: Any
     matches: int
+    #: Only with ``everyday=true`` and a search word, else ``None``.
+    search: BudgetProductSearch | None
 
 
 class BudgetStaffPlan(TypedDict):
@@ -6561,6 +6860,9 @@ class BudgetDraft(TypedDict):
     ``None`` und jede Liste leer — die Form bleibt dieselbe."""
     year: int | None
     previous_year: int | None
+    #: Der Tag (ISO), an dem der Rat den Haushalt beschlossen hat — die Zahlen
+    #: bleiben bis zum veröffentlichten Plan die des Entwurfs.
+    adopted_on: str | None
     source: BudgetDraftSource | None
     rows: list[BudgetDraftRow]
     totals: BudgetDraftTotals | None
@@ -7118,6 +7420,12 @@ class DecisionList(TypedDict):
     corrected_query: NotRequired[str | None]
     #: Topic pages the search words name, above the hits of the first page.
     topics: NotRequired[list[PublicSearchTopic]]
+    #: Only with ``group=matter``: number of matters — what the pages count.
+    #: ``total`` stays the number of decisions.
+    matters_total: NotRequired[int]
+    #: Only with ``group=matter``, on the first page: the curated topic page
+    #: the words mean.
+    topic_page: NotRequired[SearchTopicPage | None]
 
 
 class PartyOpinions(TypedDict):
@@ -7214,6 +7522,19 @@ class QaExamples(TypedDict):
     questions: list[str]
 
 
+class FollowStationPage(TypedDict):
+    """Where a station of a followed template stands on Ratslotse: a decision,
+    an agenda item, or — with neither — just the session."""
+    ksinr: int
+    decision_id: int | None
+    item_number: str | None
+    #: What was decided there; ``DeliberationStop.result`` only names the kind
+    #: of deliberation ("Vorberatung", "Entscheidung").
+    outcome: Beschlussergebnis | None
+    #: Without minutes the outcome is still to come.
+    has_protocol: bool
+
+
 class TemplateFollow(TypedDict):
     """Ein verfolgter Vorgang samt Stand seiner Beratungsfolge.
 
@@ -7235,6 +7556,10 @@ class TemplateFollow(TypedDict):
     naechste: DeliberationStop | None
     #: Die jüngste Station bis heute.
     letzte: DeliberationStop | None
+    #: The title without applicant and kind of deliberation (12/2026).
+    matter_title: str
+    last_page: FollowStationPage | None
+    next_page: FollowStationPage | None
 
 
 class TemplateFollows(TypedDict):
@@ -7399,28 +7724,6 @@ class TrendEvening(TypedDict):
     longest: TrendLongestEvening
 
 
-class TrendsOverview(TypedDict):
-    #: First day of the running half-year.
-    since: str
-    #: Last day of each half-year of the curves (``TrendTopic.counts``).
-    curve_ends: list[str]
-    first_year: int
-    last_year: int
-    rising: list[TrendTopic]
-    falling: list[TrendTopic]
-    suggestions: list[TrendSuggestion]
-    new_words: list[TrendNewWord]
-    votes_since: str
-    votes: int
-    divided: int
-    fields: list[TrendField]
-    contested: list[TrendVote]
-    debates: list[TrendDebate]
-    subjects: list[TrendSubject]
-    evenings: list[TrendEvening]
-    piles: list[TrendPile]
-
-
 class TrendWord(TypedDict):
     word: str
     #: ``None`` when the word belongs to no single field.
@@ -7444,6 +7747,30 @@ class TrendWordSession(TypedDict):
     committee: str
     ksinr: int
     item_number: str | None
+
+
+class TrendsOverview(TypedDict):
+    #: First day of the running half-year.
+    since: str
+    #: Last day of each half-year of the curves (``TrendTopic.counts``).
+    curve_ends: list[str]
+    first_year: int
+    last_year: int
+    rising: list[TrendTopic]
+    falling: list[TrendTopic]
+    suggestions: list[TrendSuggestion]
+    #: The history of the first of them: the card then needs no second request.
+    first_word: TrendWord
+    new_words: list[TrendNewWord]
+    votes_since: str
+    votes: int
+    divided: int
+    fields: list[TrendField]
+    contested: list[TrendVote]
+    debates: list[TrendDebate]
+    subjects: list[TrendSubject]
+    evenings: list[TrendEvening]
+    piles: list[TrendPile]
 
 
 class TrendWordItem(TrendItem):
@@ -7737,6 +8064,8 @@ class PublicSearchDecision(TypedDict):
     ksinr: int | None
     #: The short summary in plain language, else the summary — at most ~300 characters.
     summary: str | None
+    #: Only with ``group=matter``, see ``DecisionRow.stations``.
+    stations: NotRequired[list[DecisionStation]]
 
 
 class PublicSearchTopic(TypedDict):
@@ -7744,6 +8073,61 @@ class PublicSearchTopic(TypedDict):
     name: str
     kind: str | None
     n: int
+
+
+class TopicPageImage(TypedDict):
+    url: str
+    alt: str
+    #: The same picture 400 px wide, for a small tile (`url` is 640).
+    small: NotRequired[str]
+    #: Who made it, and the page with the licence — missing where the dossier
+    #: names nobody or the picture comes from a template of the council.
+    credit: NotRequired[str]
+    credit_url: NotRequired[str]
+
+
+class TopicPageCard(TypedDict):
+    slug: str
+    name: str
+    image: TopicPageImage | None
+
+
+class SearchTopicPage(TopicPageCard):
+    """The curated topic page a search means, with one sentence on what it is."""
+    lead: str
+
+
+class TopicPages(TypedDict):
+    """The curated topic pages (``council/themenakten.py``); empty with the
+    flag ``themenseiten`` off."""
+    pages: list[TopicPageCard]
+
+
+class LandingPoint(TypedDict):
+    """One of the items under „Zuletzt im Rat“ on the start page."""
+    ksinr: int
+    #: As the agenda writes it ("Ö 12.1").
+    item_number: str
+    #: Has a page of its own; without one the link goes to the session.
+    own_page: bool
+    title: str
+    #: What it is about, one sentence. With a result it knows the result.
+    sentence: str | None
+    committee: str
+    session_date: str
+    #: ``None``: no result yet.
+    outcome: str | None
+    #: The result is from the recording, the minutes are not there yet.
+    preliminary: bool
+    #: Path of an illustration of the frontend ("/themen/pools.webp").
+    image: str
+
+
+class LandingContent(TypedDict):
+    """What the start page shows of the council (``council/landing.py``)."""
+    points: list[LandingPoint]
+    #: Words the agendas of the last weeks were about, to search for.
+    keywords: list[str]
 
 
 class PublicSearch(TypedDict):
@@ -7759,6 +8143,13 @@ class PublicSearch(TypedDict):
     limit: int
     decisions: list[PublicSearchDecision]
     topics: list[PublicSearchTopic]
+    #: The one topic page the words name, for a preview with a single row —
+    #: `topics` also holds names that only contain the letters. Not everything
+    #: names a topic, and only the first page asks.
+    topic: PublicSearchTopic | None
+    #: Only with ``group=matter``, see ``DecisionList``.
+    matters_total: NotRequired[int]
+    topic_page: NotRequired[SearchTopicPage | None]
 
 
 class CouncilMembers(TypedDict):
@@ -7905,6 +8296,9 @@ class RosterSaying(TypedDict):
     ksinr: int
     decision_id: int | None
     title: str
+    #: For whom they sat at the time ("CDU", "für die Beschäftigten"), only if
+    #: it is not today's faction.
+    seat_then: str | None
 
 
 class RosterTopic(TypedDict):
@@ -7913,8 +8307,6 @@ class RosterTopic(TypedDict):
     sentence: str
     #: One per member, newest first.
     sayings: list[RosterSaying]
-    #: Whose stand there first: the newest, but only one per list.
-    lead: list[str]
 
 
 class CouncilYears(TypedDict):
@@ -10444,6 +10836,9 @@ class MayorElectionInfo(TypedDict):
     #: das Ergebnis des ersten Wahlgangs.
     is_runoff: bool
     presentation_url: str
+    #: "amtlich" | "vorlaeufig" — the electoral committee's finding, once every
+    #: district is in (``archive.result_status``). A trial run is never official.
+    result_status: str
 
 
 class MayorDistrictEntry(TypedDict):
@@ -11504,6 +11899,44 @@ class ToolCommittees(TypedDict):
     person: str | None
     people: list[CouncilPersonGroup]
     committees: list[ToolCommittee]
+
+
+class PreparationSession(TypedDict):
+    """A session of one's own committee with its agenda out."""
+    ksinr: int
+    committee: str
+    session_date: str
+    session_time: str | None
+    location: str | None
+    #: The person's office in this committee.
+    office: Literal["chair", "deputy"] | None
+    voting: bool
+    #: Items with a page of their own — what there is to prepare.
+    items: int
+    #: Public items without one: formalities, questions, announcements.
+    other_items: int
+    closed_items: int
+    #: Short titles of the most important items, at most three.
+    highlights: list[str]
+
+
+class PreparationDate(TypedDict):
+    """The next date of a committee whose agenda is not out yet."""
+    ksinr: int | None
+    committee: str
+    session_date: str
+    session_time: str | None
+
+
+class SessionPreparation(TypedDict):
+    """The sessions one's own committees have ahead (``app/session_preparation.py``)."""
+    #: As in ``ToolCommittees``: who the account belongs to, and whom to choose from.
+    person: str | None
+    people: list[CouncilPersonGroup]
+    sessions: list[PreparationSession]
+    dates: list[PreparationDate]
+    #: The latest past ones, one per committee — only while ``sessions`` is empty.
+    recent: list[PreparationSession]
 
 
 class MajorityCalculator(TypedDict):

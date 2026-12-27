@@ -2,6 +2,25 @@ import RatslotseAPI
 import RatslotseDesign
 import SwiftUI
 
+/// The route of an item: where there is room (iPad in landscape), it opens
+/// beside the agenda of its session instead of alone on a wide page.
+struct AgendaItemRouteView: View {
+    let model: AppModel
+    let ksinr: Int
+    let itemNumber: String
+
+    var body: some View {
+        GeometryReader { geometry in
+            if geometry.size.width >= SessionDetailView.splitWidth, model.feature("punkt-seite") {
+                SessionDetailView(model: model, ksinr: ksinr, tops: [],
+                                  route: .agendaItem(ksinr: ksinr, item: itemNumber), selected: itemNumber)
+            } else {
+                AgendaItemDetailView(model: model, ksinr: ksinr, itemNumber: itemNumber)
+            }
+        }
+    }
+}
+
 /// Ein Tagesordnungspunkt auf seiner eigenen Seite — wie im Web
 /// (`app/(app)/council/punkt/`, Schalter `punkt-seite`): Kurzfassung,
 /// Vorgeschichte, Unterlagen und „Meine Notiz" (Schalter `notizen`). Hat der
@@ -23,17 +42,22 @@ struct AgendaItemDetailView: View {
         } else if !model.feature("punkt-seite") {
             SessionRouteView(model: model, ksinr: ksinr, tops: [itemNumber])
         } else {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    if let detail {
-                        inhalt(detail)
-                    } else if let error {
-                        ErrorCard(message: error) { Task { await load() } }
-                    } else {
-                        RatsLoadingState(message: "Punkt wird geladen …")
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 18) {
+                        if let detail {
+                            inhalt(detail, proxy: proxy)
+                        } else if let error {
+                            ErrorCard(message: error) { Task { await load() } }
+                        } else {
+                            RatsLoadingState(message: "Punkt wird geladen …")
+                        }
                     }
+                    .frame(maxWidth: 760, alignment: .leading)
+                    .padding(20)
+                    .frame(maxWidth: .infinity)
                 }
-                .padding(20)
+                .scrollDismissesKeyboard(.interactively)
             }
             .background(RatsColor.page)
             .task(id: "\(ksinr)|\(itemNumber)") { await load() }
@@ -41,7 +65,7 @@ struct AgendaItemDetailView: View {
     }
 
     @ViewBuilder
-    private func inhalt(_ d: AgendaItemDetail) -> some View {
+    private func inhalt(_ d: AgendaItemDetail, proxy: ScrollViewProxy) -> some View {
         let kicker = [d.item.itemNumber, d.courseItem.typeLabel, d.item.templateNumber.map { "Vorlage \($0)" },
                       "\(RatsDate.short(d.sessionDate) ?? d.sessionDate) · \(d.committee)"].compactMap { $0 }.joined(separator: " · ")
         VStack(alignment: .leading, spacing: 6) {
@@ -49,7 +73,14 @@ struct AgendaItemDetailView: View {
             Text(d.courseItem.shortTitle).font(RatsFont.title(26)).foregroundStyle(RatsColor.text)
                 .fixedSize(horizontal: false, vertical: true)
             if let applicant = d.courseItem.applicant {
-                Text("Antrag von \(applicant)").font(RatsFont.body(14)).foregroundStyle(RatsColor.secondary)
+                Text("Antrag: \(applicant)").font(RatsFont.body(14)).foregroundStyle(RatsColor.secondary)
+            }
+            // Not every result has a text in the report below: „Vertagt" and
+            // „Zurückgezogen" often have none.
+            if let result = d.videoResult {
+                ResultLine(outcome: result.outcome, vote: result.vote, provisional: true)
+                    .padding(.top, 2)
+                    .accessibilityElement(children: .combine)
             }
         }
 
@@ -67,12 +98,41 @@ struct AgendaItemDetailView: View {
             .buttonStyle(RatsPlainButtonStyle())
         }
 
+        AskPanel(
+            model: model,
+            about: Self.askAbout(d),
+            placeholder: "Deine Frage zu diesem Punkt …",
+            screen: .agendaItem(ksinr: d.ksinr, itemNumber: d.item.itemNumber),
+            fallbackQuestions: Self.askFallback(d),
+            scroll: { id in withAnimation(RatsMotion.travel) { proxy.scrollTo(id, anchor: .top) } }
+        )
+
+        // The short version below only knows the template; the council may have
+        // passed something else (21.12.2026: five cents instead of ten).
+        if let report = d.reportText {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 6) {
+                    Text(d.hasPreliminaryResult ? "So ist es ausgegangen" : "Aus der Sitzung")
+                        .font(RatsFont.body(16, weight: .semibold)).foregroundStyle(RatsColor.text)
+                    RatsIcon(.sparkles, size: 13).foregroundStyle(RatsColor.signal)
+                        .accessibilityLabel("Automatisch erstellt")
+                }
+                Text(report).font(RatsFont.body(16)).foregroundStyle(RatsColor.bodyText)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Automatisch aus der Live-Übertragung geschrieben. Verbindlich ist das Protokoll.")
+                    .font(RatsFont.body(12)).foregroundStyle(RatsColor.muted)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .ratsCard()
+        }
+
         // Der Kartentext kennt Vorlage und Anlagen, `summary` nur den Titel —
         // dieselbe Wahl wie im Web (Plan Vorlagen aufbereiten, Schritt 5).
         if let kurz = (d.item.socialText ?? d.item.summary), !kurz.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 6) {
-                    Text("Das Wichtigste in Kürze").font(RatsFont.body(16, weight: .semibold)).foregroundStyle(RatsColor.text)
+                    Text(d.reportText != nil && d.courseItem.type != "report" ? "Der Vorschlag in Kürze" : "Das Wichtigste in Kürze")
+                        .font(RatsFont.body(16, weight: .semibold)).foregroundStyle(RatsColor.text)
                     RatsIcon(.sparkles, size: 13).foregroundStyle(RatsColor.signal)
                         .accessibilityLabel("Automatisch erstellt")
                 }
@@ -90,9 +150,55 @@ struct AgendaItemDetailView: View {
                 Text("Automatisch erstellt. Verbindlich sind die Unterlagen im Ratsinfo.")
                     .font(RatsFont.body(12)).foregroundStyle(RatsColor.muted)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .ratsCard()
         }
 
+        AgendaItemPapers(model: model, detail: d)
+
+        if model.feature("notizen") {
+            NoteCard(model: model, targetKind: "agenda_item", targetKey: "\(d.ksinr)|\(d.item.itemNumber)",
+                     wofuer: "Punkt", title: d.courseItem.shortTitle, itemTitle: d.item.title)
+        }
+    }
+
+    /// „zu Ö 6.1 und seinen 5 Unterlagen“ — as on the web (`FragDenRat`).
+    static func askAbout(_ d: AgendaItemDetail) -> String {
+        let n = d.documents.count
+        let documents = n == 0 ? "" : n == 1 ? " und seiner Unterlage" : " und seinen \(n) Unterlagen"
+        return "zu \(d.item.itemNumber)\(documents)"
+    }
+
+    static func askFallback(_ d: AgendaItemDetail) -> [String] {
+        [
+            PageQuestions.first,
+            d.history.count > 1 ? "Was wurde dazu früher beschlossen?" : nil,
+            d.courseItem.applicant != nil ? "Was sagt die Verwaltung zu diesem Antrag?" : nil,
+            d.documents.contains { $0.kind == "template" } ? "Was kostet das?" : nil,
+        ].compactMap { $0 }
+    }
+
+    private func load() async {
+        error = nil
+        do {
+            let d: AgendaItemDetail = try await model.api.get("/api/council/session/\(ksinr)/item",
+                                                              query: [URLQueryItem(name: "nr", value: itemNumber)])
+            detail = d
+        } catch {
+            self.error = (error as? APIError)?.message ?? "Dieser Tagesordnungspunkt lässt sich gerade nicht laden."
+        }
+    }
+}
+
+
+/// What the documents of an item say, where it was before, and the documents
+/// themselves — on its own page and while following the session.
+struct AgendaItemPapers: View {
+    let model: AppModel
+    let detail: AgendaItemDetail
+
+    var body: some View {
+        let d = detail
         if model.feature("aus-den-unterlagen"), let dossier = d.dossier, !dossier.sections.isEmpty {
             DossierCard(dossier: dossier, amendments: model.feature("aenderungsantraege") ? (d.amendments ?? []) : [])
         } else if model.feature("aus-den-unterlagen"), let f = d.templateFields {
@@ -155,22 +261,6 @@ struct AgendaItemDetailView: View {
                 }
             }
             .ratsCard()
-        }
-
-        if model.feature("notizen") {
-            NoteCard(model: model, targetKind: "agenda_item", targetKey: "\(d.ksinr)|\(d.item.itemNumber)",
-                     wofuer: "Punkt", title: d.courseItem.shortTitle)
-        }
-    }
-
-    private func load() async {
-        error = nil
-        do {
-            let d: AgendaItemDetail = try await model.api.get("/api/council/session/\(ksinr)/item",
-                                                              query: [URLQueryItem(name: "nr", value: itemNumber)])
-            detail = d
-        } catch {
-            self.error = (error as? APIError)?.message ?? "Dieser Tagesordnungspunkt lässt sich gerade nicht laden."
         }
     }
 }

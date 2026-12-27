@@ -225,6 +225,8 @@ func knopfAbstand() {
     // Knopf in ihrer Höhe schwebte mitten im Inhalt.
     #expect(LottiPlacement.bottomClearance(stackDepth: 1, tabBarHeight: 72, keyboardVisible: false) == 0)
     #expect(LottiPlacement.bottomClearance(stackDepth: 3, tabBarHeight: 72, keyboardVisible: false) == 0)
+    // „Mitlesen" hat unten eine eigene Leiste: Der Knopf steht darüber.
+    #expect(LottiPlacement.bottomClearance(stackDepth: 2, tabBarHeight: 72, pageBarHeight: 80, keyboardVisible: false) == 80)
     // Tastatur offen: Die Leiste weicht.
     #expect(LottiPlacement.bottomClearance(stackDepth: 0, tabBarHeight: 72, keyboardVisible: true) == 0)
 }
@@ -295,4 +297,22 @@ func lottiBitte() throws {
     #expect(ergebnis(busy: true) == .wait)
     // Inzwischen auf einer anderen Seite: Ein Blatt zu Heute wäre falsch.
     #expect(ergebnis(screen: beschluss) == .drop)
+}
+
+/// The server rejects the whole new question when an earlier round is longer
+/// than `AskTurn` allows. It counts code points: a flag is one character in
+/// Swift and two for the server.
+@Test func anEarlierRoundFitsTheLimitsOfTheServer() {
+    let runde = AskRound(question: String(repeating: "🇩🇪", count: 400), answer: String(repeating: "ä", count: 900))
+    #expect(runde.question.unicodeScalars.count == 300)
+    #expect(runde.answer.unicodeScalars.count == 600)
+    #expect(AskRound(question: "Kurz?", answer: "Ja.").question == "Kurz?")
+}
+
+/// `null` ends the conversation, a missing key says nothing about it.
+@Test func aDeletedConversationIsNamedByNull() throws {
+    func done(_ json: String) throws -> SSEEvent { try JSONDecoder().decode(SSEEvent.self, from: Data(json.utf8)) }
+    #expect(try done(#"{"type":"done","conversation_id":null}"#).conversationIsGone)
+    #expect(try !done(#"{"type":"done"}"#).conversationIsGone)
+    #expect(try !done(#"{"type":"done","conversation_id":12}"#).conversationIsGone)
 }

@@ -125,6 +125,15 @@ RENAMED = {
         "Ausschuss für Wirtschaftsförderung, Digitalisierung und internationale Zusammenarbeit",
 }
 
+#: Committees that meet in private and never publish an agenda — a
+#: subscription could never report anything.
+NON_PUBLIC = frozenset({"Verwaltungsausschuss"})
+
+
+def subscribable(committee: str) -> bool:
+    """Can a subscription to this committee ever report a session?"""
+    return committee not in RENAMED and committee not in NON_PUBLIC
+
 
 def _norm(name: str) -> str:
     return " ".join(name.split()).casefold()

@@ -52,6 +52,19 @@ Modell eine Ratsperson (`finde_person`), einen Ort aus dem
 [Ortskatalog](/docs/adr/0009-zentraler-ortskatalog/) (`finde_ort`), eine
 bestimmte Sitzung (`finde_sitzungen`) und bekannte Themen
 (`finde_entitaeten`). Diese Erkennung hat Vorrang vor dem Modell.
+
+Eine Sitzung erkennt die Anwendung am Tag („am 14.12.2026“), an „die letzte“
+oder „die nächste Sitzung“, am Monat oder an der Woche („im Verkehrsausschuss
+im Dezember“) und an „die erste Sitzung des neuen Rats“
+(`council/session_periods.py`). Ihre Beschlüsse kommen dann vollständig in den
+Prompt. Ohne Protokoll kommt die ganze Tagesordnung, bei Ratssitzungen mit den
+vorläufigen Ergebnissen aus der Übertragung, dazu die Pressemitteilungen, die in
+den zwei Wochen danach über die Sitzung berichten (`qa.session_releases`): Auf
+der Tagesordnung steht nur der Vorschlag, und der Rat ändert ihn manchmal. Von
+den ähnlichsten Beschlüssen bleiben dann nur frühere Stationen der Vorlagen, die
+auf der Tagesordnung stehen. Nennt die Frage neben Gremium und Monat ein Thema,
+gilt sie als Themenfrage.
+
 Nennt die Frage einen Ort aus dem Katalog, beschränkt die Suche die
 Treffer auf diesen Ort. Vektor- und Volltextsuche holen dann die besten
 Treffer **im** Ort, nicht die besten der ganzen Stadt, die zufällig auch dort
@@ -478,7 +491,7 @@ mit Werkzeugen (`council/research_agent.py`):
 | `search_decisions` | Beschlüsse und Vorlagen zu einer gezielten Suchfrage |
 | `search_speeches` | Wortbeiträge samt der Beschlüsse, zu denen sie gehören; mit `speaker` die Beiträge einer Person |
 | `search_press`, `read_press` | Pressemitteilungen erst als Liste (Datum, Titel), dann die ausgewählten |
-| `read_session` | alle Beschlüsse einer Sitzung (Gremium und Datum) |
+| `read_session` | alle Beschlüsse einer Sitzung (Gremium und Datum); ohne Protokoll die ganze Tagesordnung, mit vorläufigen Ergebnissen aus der Ratsübertragung |
 | `follow_matter` | die übrigen Stationen eines Vorgangs aus der Akte |
 | `read_debate` | die Aussprache zu einem Beschluss |
 | `read_template` | die Stelle einer Vorlage, an der die Stichwörter stehen |
@@ -727,7 +740,60 @@ wird ein Block im Prompt (`qa.screen_block`) und eine Zeile für die Analyse
 (`qa.seiten_gegenstand`). Der Beschluss hinter der Kennung wird
 nachgeschlagen und nie aus dem mitgeschickten Text übernommen
 (`qa.screen_decision`). Er steht im Kontext vorn, dazu und nicht statt der
-Suche (`qa.mit_gegenstand_zuerst`).
+Suche (`qa.mit_gegenstand_zuerst`). In der App zeichnet `AskPanel.swift` dieselbe
+Fläche und schickt denselben Gegenstand mit (`AskScreen`).
+
+**Die Unterlagen des Punkts** (`council/item_documents.py`) stehen seit
+12/2026 ganz oben im Prompt, vor allem, was die Suche findet. Bis dahin
+bekam die Antwort nur den Titel und, wo es ein Dossier gibt, dessen geprüfte
+Sätze. Auf die Frage „Was genau will die Fraktion wissen?“ kam „keine
+passende Vorlage gefunden“, während der Antrag auf derselben Seite lag. In 64
+Testfragen zu 16 Punkten (`eval/cases_item_questions.json`) zitierte keine
+Antwort eine Unterlage des Punkts.
+
+Jetzt gehen Vorlage und Anlagen zusammen mit höchstens 32.000 Zeichen hinein,
+im Wortlaut, wo sie passen. Ist es mehr, bleibt die Vorlage bis 12.000 Zeichen
+ganz, von langen Anlagen kommen der Anfang und die Stellen, die zur Frage
+passen; bleibt Platz, folgen die nächsten Seiten der Reihe nach. Gesucht wird
+abwechselnd nach Wörtern und nach Bedeutung. Allein nach Wörtern blieben beim
+Haushaltsentwurf mit seinen 24 Unterlagen die Stellen zu allen vier
+Testfragen draußen. Kontaktdaten sind maskiert, der Text läuft durch den
+Anweisungsfilter. Jede Unterlage hat
+einen festen Marker (`[A1]` …), den die Suche davor und das Nachschlagen
+weiterzählen, sodass auch eine Rückfrage auf dieselbe Quelle zeigt. Die Regel
+dazu steht direkt über der Frage: zuerst dort suchen, ältere Beschlüsse nur
+bei Fragen nach der Vorgeschichte. Solange kein Protokoll vorliegt, erfährt
+die Antwort auch das vorläufige Ergebnis aus der Aufzeichnung
+(`store.preliminary_result`) und nennt es als vorläufig.
+
+Drei Regeln der offenen Fragen-Seite gelten hier nicht: die Langfassung mit
+„Kurz gesagt“ und Zwischentiteln, der Absatz zur Debatte in jeder Antwort
+(nur bei Fragen nach Verlauf oder Haltung) und bei Geldfragen die Summen „aus
+den Beschlüssen“ (`qa.MONEY_RULE_ITEM`). Auch der angehängte Satz „Zuletzt:“
+kommt nur bei Fragen nach dem Verlauf.
+
+**Was nicht dasteht, sagt die Antwort zuerst.** Eine Zahl, die mehr umfasst
+als gefragt, kommt erst danach und als das, was sie ist: Auf die Frage nach
+der neuen Gebühr im Kfz-Mängelverfahren sind 57.500 Euro die erwartete
+Mehreinnahme, nicht die Gebühr. Aus demselben Grund treten Haushaltsdaten der
+Stadt hier hinter die Unterlagen des Punkts zurück (`qa.geld_regeln` mit
+`own`, `qa_agent.RULE_OWN`). Neben dem Jahresabschluss mit 40,8 Millionen Euro
+Investitionskrediten nannte die Antwort sonst 337 Millionen aus dem
+Statistischen Jahrbuch, die Schulden samt Eigenbetrieben.
+
+**Tabellen** verlieren im Text einer PDF ihre Spalten. `council/year_columns.py`
+schreibt deshalb vor jeden Wert das Jahr aus der Kopfzeile, aber nur, wenn die
+Zeile genau so viele Zahlen hat wie die Kopfzeile Jahre. Sonst bleibt sie, wie
+sie ist.
+
+**Geänderte Beschlüsse:** Hat das Gremium Änderungsanträge angenommen oder
+sagt der Beschlusstext, dass die Fassung geändert ist, erfährt die Antwort das
+(`qa.amended_state`). Beträge und Fristen der Vorlage gelten dann als
+ursprünglicher Vorschlag.
+
+Gemessen wird mit `eval/run_item_questions.py` gegen einen lokalen Dienst:
+112 Fragen, darunter Nachfragen, Beschluss-Seiten und Fragen, auf die die
+Unterlagen keine Antwort geben.
 
 **Vorschlagsfragen** (Schalter `vorschlagsfragen`): Bis 11/2026 standen unter
 dem Eingabefeld feste Fragen wie „Was kostet das?“, bei einer

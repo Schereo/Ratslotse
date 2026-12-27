@@ -36,7 +36,7 @@ JOBS: list[dict] = [
     {
         "key": "check_protocols",
         "label": "Protokolle & Beschlüsse",
-        "description": "Neue Protokolle, Beschluss-Klassifikation, Vorlagen-Volltexte, „Einfach erklärt“ und Scores.",
+        "description": "Neue Protokolle, die am längsten nicht gelesenen Sitzungen noch einmal, Beschluss-Klassifikation, Vorlagen-Volltexte, „Einfach erklärt“ und Scores.",
         "schedule": "täglich 9 Uhr",
         "max_age_h": 30,
     },
@@ -213,7 +213,9 @@ JOBS: list[dict] = [
         "label": "Speicherfristen",
         "description": "Löscht Recherchen von Konten ohne Einwilligung ins Speichern sieben "
                        "Tage nach ihrem letzten Stand (Datenschutzerklärung, "
-                       "Store.DEEP_JOB_FRIST_TAGE).",
+                       "Store.DEEP_JOB_FRIST_TAGE), und Kopien von Antworten, die in keinem "
+                       "gespeicherten Gespräch stehen, nach 24 Stunden "
+                       "(Store.qa_answer_records_expired).",
         "schedule": "täglich 4:40 Uhr",
         "max_age_h": 30,
     },

@@ -8,12 +8,14 @@ Kreditermächtigung für Investitionen (§ 2), die Verpflichtungsermächtigungen
 ZWEI DINGE MUSS JEDE ANTWORT MITFÜHREN, und beide stehen deshalb im
 Baustein und nicht nur hier:
 
-* **Es ist ein Entwurf.** Im Ratsinformationssystem liegen ausschließlich
-  Verwaltungsentwürfe — Deckblatt „Verwaltungsentwurf", Sitzungsdatum
-  „xx.xx.JJJJ". Die beschlossene Satzung erscheint im Amtsblatt der Stadt,
-  nicht im RIS. Jede Zeile trägt darum ``version = 'draft'``, und eine
-  Antwort, die das wegließe, machte aus einem Vorschlag der Verwaltung einen
-  Ratsbeschluss (``council/budget_bylaw.py``, Modulkopf).
+* **Welche Fassung es ist.** Im Ratsinformationssystem liegen ausschließlich
+  Verwaltungsentwürfe (``council_budget_bylaw``, ``version = 'draft'``); die
+  beschlossene Satzung erscheint im Amtsblatt der Stadt
+  (``council_budget_bylaw_published``, seit 2020). Wo es sie gibt, stehen ihre
+  Zahlen im Baustein, sonst die des Entwurfs mit diesem Vermerk: Ohne ihn
+  würde aus einem Vorschlag der Verwaltung ein Ratsbeschluss. Bis 12/2026
+  zeigte der Baustein immer den Entwurf — für 2026 ein Minus von 92,2 statt
+  der beschlossenen 71,1 Mio. €.
 * **„Nicht veranschlagt" ist keine Null.** § 2 steht in jedem gelesenen
   Jahrgang auf null, und die Satzung schreibt dort einen Satz statt einer
   Ziffer. „0 €" wäre die schlechtere Auskunft: Die Stadt hat sich keine
@@ -24,10 +26,9 @@ Ratsbeschlüssen (``budget_adoption``), nicht aus dem Entwurf. Der Entwurf
 2026 nannte den 15.12.2025, den Tag der Vertagung; beschlossen wurde am
 09.02.2026 (Fakten-Eval 23.09.2026).
 
-Die Hebesätze aus § 5 kommen mit, aber immer mit dem Vorschlags-Vermerk: Was
-hier steht, ist der Satz, den die Verwaltung vorgeschlagen hat. Ob der Rat
-ihn beschlossen hat, sagt diese Quelle nicht — die geltenden Sätze führt die
-Steuer-Schicht. Die Erkennung feuert deshalb auch nicht auf „Hebesatz".
+Die Hebesätze aus § 5 kommen mit, aus dem Entwurf immer mit dem
+Vorschlags-Vermerk: Ob der Rat den Satz so beschlossen hat, sagt der Entwurf
+nicht — die geltenden Sätze führt die Steuer-Schicht. Die Erkennung feuert deshalb auch nicht auf „Hebesatz".
 """
 from __future__ import annotations
 
@@ -150,6 +151,28 @@ class Store(StoreBasis):
             return None
         return {"date": r["session_date"], "decision_id": r["id"], "title": r["title"]}
 
+    def budget_adopted_on(self, year: int) -> str | None:
+        """The day (ISO) the council adopted the budget of ``year``, from the
+        minutes, or, until they are published weeks later, from the preliminary
+        result of the session video. ``None``: not known to be adopted."""
+        b = self.budget_adoption(year)
+        if b:
+            return b["date"]
+        try:
+            r = self._conn.execute(
+                "SELECT s.session_date FROM council_video_results v "
+                "JOIN council_sessions s ON s.ksinr = v.ksinr "
+                "JOIN council_agenda_items a ON a.ksinr = v.ksinr "
+                "  AND a.item_number IN (v.item_number, 'Ö ' || v.item_number) "
+                "WHERE s.committee = 'Rat' AND v.outcome = 'accepted' AND a.title LIKE ? "
+                "ORDER BY s.session_date DESC LIMIT 1",
+                (f"Haushaltssatzung und Haushaltsplan {int(year)}%",)).fetchone()
+        except sqlite3.OperationalError as fehler:
+            if not tabelle_fehlt(fehler):
+                raise
+            return None
+        return r["session_date"] if r else None
+
     def bylaw_context(self, terms: list[str],
                       year: int | None = None) -> dict | None:
         """Die Haushaltssatzung eines Jahrgangs, dazu eine Reihe auf Wunsch.
@@ -163,33 +186,30 @@ class Store(StoreBasis):
         Treffer bleibt es beim gefragten Jahrgang.
         """
         try:
-            jahr, abweichend = geld.jahrgang(
-                self._conn, "council_budget_bylaw", "year", year,
-                wo="supplement = 0")
-            if jahr is None:
-                return None
-            zeile = self._conn.execute(
-                "SELECT * FROM council_budget_bylaw "
-                "WHERE year = ? AND supplement = 0", (jahr,)).fetchone()
-            jahrgaenge = [r[0] for r in self._conn.execute(
-                "SELECT year FROM council_budget_bylaw WHERE supplement = 0 "
-                "ORDER BY year")]
-            gemeint = geld.falte(" ".join(terms or []))
-            gewaehlt = next(((spalte, name) for spalte, name, muster in _REIHEN
-                             if muster.search(gemeint)), None)
-            reihe = [dict(r) for r in self._conn.execute(
-                f"SELECT year, {gewaehlt[0]} AS wert FROM council_budget_bylaw "
-                "WHERE supplement = 0 ORDER BY year")] if gewaehlt else []
+            entwuerfe = {r["year"]: dict(r) for r in self._conn.execute(
+                "SELECT * FROM council_budget_bylaw WHERE supplement = 0")}
         except sqlite3.OperationalError as fehler:
             if not tabelle_fehlt(fehler):
                 raise
             return None
-        if zeile is None:
+        published = {r["year"]: r for r in self.get_satzungen_veroeffentlicht()}  # type: ignore[attr-defined]
+        # The adopted version wins, year by year.
+        fassungen = {**entwuerfe, **published}
+        if not fassungen:
             return None
+        jahrgaenge = sorted(fassungen)
+        jahr = year if year in fassungen else jahrgaenge[-1]
+        zeile = fassungen[jahr]
+        gemeint = geld.falte(" ".join(terms or []))
+        gewaehlt = next(((spalte, name) for spalte, name, muster in _REIHEN
+                         if muster.search(gemeint)), None)
+        reihe = [{"year": j, "wert": fassungen[j][gewaehlt[0]], "draft": j not in published}
+                 for j in jahrgaenge] if gewaehlt else []
         return {
             "year": jahr,
-            "anderer_jahrgang": abweichend,
-            "zeile": dict(zeile),
+            "anderer_jahrgang": year is not None and year != jahr,
+            "zeile": zeile,
+            "published": jahr in published,
             # Eine Lücke ist eine Auskunft: 2022 fehlt im Bestand, und ohne
             # den Satz liest ein Modell die Reihe als geschlossen.
             "fehlend": [j for j in range(min(jahrgaenge), max(jahrgaenge) + 1)
@@ -201,15 +221,17 @@ class Store(StoreBasis):
 
 
 def block(data: dict | None) -> str:
-    """Der Baustein — mit dem Entwurfs-Vermerk vor den Zahlen, nicht danach."""
+    """Der Baustein — mit der Angabe der Fassung vor den Zahlen, nicht danach."""
     if not data or not data.get("zeile"):
         return ""
     z = data["zeile"]
+    fertig = bool(data.get("published"))
     ergebnis = (z.get("ordinary_revenues") or 0) - (z.get("ordinary_expenses") or 0)
     zeilen = [
         f"- Ergebnishaushalt {data['year']} (§ 1): ordentliche Erträge "
         f"{geld.de_mio(z.get('ordinary_revenues'))}, ordentliche Aufwendungen "
-        f"{geld.de_mio(z.get('ordinary_expenses'))} — der Entwurf plant damit "
+        f"{geld.de_mio(z.get('ordinary_expenses'))} — "
+        f"{'die Satzung' if fertig else 'der Entwurf'} plant damit "
         f"{'einen Überschuss' if ergebnis >= 0 else 'einen Fehlbetrag'} von "
         f"{geld.de_mio(abs(ergebnis))}" + geld.beleg_text(data.get("beleg")),
         # Auszahlungen und Einzahlungen auf je einer eigenen Zeile: Die
@@ -238,11 +260,15 @@ def block(data: dict | None) -> str:
         f"(§ 3): {_betrag(z.get('commitment_authorizations'))}",
     ]
     b = data.get("beschluss")
-    if b:
-        d = b["date"]
-        tag = f"{d[8:10]}.{d[5:7]}.{d[:4]}" if len(d) >= 10 and d[4] == "-" else d
+    if fertig:
+        wann = geld.de_tag((b or {}).get("date") or z.get("session_date"))
         zeilen.insert(0, f"- BESCHLOSSEN hat der Rat Haushaltssatzung und Haushaltsplan "
-                         f"{data['year']} am {tag} (Ratsbeschluss; die Zahlen unten "
+                         f"{data['year']}" + (f" am {wann}" if wann else "")
+                         + f"; bekannt gemacht im Amtsblatt Nr. {z.get('issue_nr')} vom "
+                         f"{geld.de_tag(z.get('published_on'))}")
+    elif b:
+        zeilen.insert(0, f"- BESCHLOSSEN hat der Rat Haushaltssatzung und Haushaltsplan "
+                         f"{data['year']} am {geld.de_tag(b['date'])} (Ratsbeschluss; die Zahlen unten "
                          "stammen aus dem Entwurf, der dafür eingebracht wurde)")
     else:
         zeilen.insert(0, f"- Einen Ratsbeschluss zu Haushaltssatzung und Haushaltsplan "
@@ -254,7 +280,9 @@ def block(data: dict | None) -> str:
         ("Grundsteuer A", z.get("property_tax_a_rate")),
         ("Grundsteuer B", z.get("property_tax_b_rate")),
         ("Gewerbesteuer", z.get("trade_tax_rate"))) if s]
-    if saetze:
+    if saetze and fertig:
+        zeilen.append("- Hebesätze (§ 5): " + ", ".join(f"{n} {s} %" for n, s in saetze))
+    elif saetze:
         zeilen.append("- Hebesätze (§ 5), VORGESCHLAGEN: "
                       + ", ".join(f"{n} {s} %" for n, s in saetze)
                       + ". Ob der Rat sie so beschlossen hat, sagt diese Quelle "
@@ -272,20 +300,24 @@ def block(data: dict | None) -> str:
         else:
             zeilen.append(f"- {data['reihe']['name']} über die Jahrgänge — "
                           + ", ".join(f"{r['year']}: {_betrag(r['wert'])}"
+                                      + (" (Entwurf)" if r.get("draft") else "")
                                       for r in werte))
     if data.get("fehlend"):
         fehlt = ", ".join(str(j) for j in data["fehlend"])
         zeilen.append(f"- NICHT im Bestand: {fehlt}. Diese Jahrgänge haben "
                       "keinen Wert — weder null noch geschätzt.")
+    fassung = (
+        "DIE ZAHLEN SIND DIE DER BESCHLOSSENEN SATZUNG aus dem Amtsblatt der Stadt, "
+        "nicht\ndie des Entwurfs.\n" if fertig else
+        "DIE ZAHLEN SIND DER VERWALTUNGSENTWURF, und das gehört in die "
+        "Antwort: Die\nbeschlossene Fassung dieses Jahrgangs aus dem Amtsblatt liegt "
+        "hier nicht vor.\nSchreibe bei den Zahlen also „laut Entwurf der "
+        "Verwaltung“; OB und WANN der Rat\nbeschlossen hat, sagt die "
+        "erste Zeile (aus den Ratsbeschlüssen). Was der Rat am\nEntwurf "
+        "änderte, steht in den Änderungslisten.\n")
     return (f"\nHAUSHALTSSATZUNG {data['year']} (§§ 1–5). Sie sagt, was die Stadt "
             "DÜRFTE; der\nHaushaltsplan daneben, wofür sie es ausgeben will.\n"
-            "DIE ZAHLEN SIND DER VERWALTUNGSENTWURF, und das gehört in die "
-            "Antwort: Im\nRatsinformationssystem liegen ausschließlich Entwürfe, "
-            "die beschlossene Fassung\nerscheint im Amtsblatt und ist nicht im "
-            "Bestand. Schreibe bei den Zahlen also\n„laut Entwurf der "
-            "Verwaltung“; OB und WANN der Rat beschlossen hat, sagt die\n"
-            "erste Zeile (aus den Ratsbeschlüssen). Was der Rat am Entwurf "
-            "änderte, steht in\nden Änderungslisten.\n„Nicht veranschlagt“ ist KEINE Null — die Satzung "
+            + fassung + "„Nicht veranschlagt“ ist KEINE Null — die Satzung "
             "schreibt dort einen Satz statt\neiner Ziffer: Die Stadt hat sich die "
             "Ermächtigung nicht geben lassen, nicht\nnull Euro aufgenommen. NIE "
             "mit [id]:\n"

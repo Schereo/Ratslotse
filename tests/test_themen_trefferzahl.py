@@ -233,13 +233,13 @@ def test_trefferliste_faellt_bei_einem_thema_auf_alle_zurueck():
     """Auch ohne ?cat= in der URL (getippt, geteilt, aus einem alten Link):
     Die Suche zeigt standardmäßig Beschlüsse und Berichte, sodass weder bei
     einem Thema noch in der freien Suche Berichte still abgeschnitten werden."""
-    view = _lies("app/(app)/council/view.tsx")
+    view = _lies("components/council-search/use-decision-search.ts")
     assert 'catParam === "vote" || catParam === "report" ? catParam : "all"' in view
 
 
 def test_trefferliste_kennt_den_deckel():
     """Sagt die Karte „40+", darf die Liste nicht „40" behaupten."""
-    view = _lies("app/(app)/council/view.tsx")
+    view = _lies("components/council-search/use-decision-search.ts")
     assert "decision_count_capped" in view
     assert "topicCapped ? \"+\" : \"\"" in view
 
@@ -281,7 +281,7 @@ def test_karte_trennt_die_beiden_nullen():
 
 @pytest.mark.parametrize("datei", [
     "components/themen-karte.tsx",
-    "app/(app)/council/view.tsx",
+    "components/council-search/use-decision-search.ts",
 ])
 def test_keine_glatte_endzahl_ohne_deckel_pruefung(datei):
     """Beide Stellen, die die Zahl zeigen, müssen das Deckel-Kennzeichen

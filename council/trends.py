@@ -24,6 +24,7 @@ from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
+from functools import lru_cache
 from typing import Any
 
 from council.course import strip_applicant, strip_result
@@ -143,13 +144,15 @@ def is_formal(title: str) -> bool:
     return bool(_FORMAL.search(title.lower()))
 
 
-def topics_of(title: str) -> list[Topic]:
+@lru_cache(maxsize=8192)
+def topics_of(title: str) -> tuple[Topic, ...]:
     """The topics an agenda title belongs to. The budget goes through every
     committee as "Teilhaushalt 09 Amt für Klimaschutz und Mobilität": that is
-    the budget, not climate protection."""
+    the budget, not climate protection. Remembered: sixty patterns for each of
+    6,000 titles are a fifth of a second, and the titles hardly change."""
     low = title.lower()
     budget = low.startswith("haushalt 20")
-    return [t for t in TOPICS if t.pattern.search(low) and (not budget or t.label == "Haushalt")]
+    return tuple(t for t in TOPICS if t.pattern.search(low) and (not budget or t.label == "Haushalt"))
 
 
 def months_back(day: date, months: int) -> date:
@@ -254,6 +257,19 @@ def lead_and_condition(summary: str) -> tuple[str, str | None]:
         if _CONDITION.search(sentence):
             return lead, sentence
     return lead, None
+
+
+#: What a sentence can consist of without saying what it is about.
+_FILLER = frozenset(
+    "der die das den dem des ein eine einen er sie es und in zu zum für über hat haben wird soll sollen ist "
+    "rat stadtrat stadt oldenburg ausschuss verwaltung stadtverwaltung beauftragt beauftragte beschlossen beschloss "
+    "entschieden zugestimmt geben machen erstellen erarbeiten prüfen "
+    "plan konzept gutachten wissenschaftliches auftrag antrag vorschlag bericht".split())
+
+
+def says_nothing(sentence: str) -> bool:
+    """"Die Stadtverwaltung soll einen Plan machen": a plan for what?"""
+    return all(w in _FILLER for w in re.findall(r"\w+", sentence.lower()))
 
 
 def topic_labels(d: dict[str, Any]) -> set[str]:
@@ -410,7 +426,7 @@ def field_of(word: str) -> str | None:
 
 
 #: Start points of the word search.
-SUGGESTIONS = ("Flüchtlinge", "Klimaschutz", "Corona", "Stadion", "Hafen")
+SUGGESTIONS = ("Innenstadt", "Klimaschutz", "Corona", "Stadion", "Hafen")
 
 #: One word per year that was never said in the council before, read by hand
 #: from the words new in the minutes of each year (22.12.2026; every one

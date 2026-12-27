@@ -75,6 +75,9 @@ ADD_PRESS = 6
 #: Eine Sitzung nachzuschlagen heißt, ihre ganze Tagesordnung zu holen — ein
 #: eigener Topf, damit sie nicht an den Nachsuch-Treffern scheitert.
 ADD_SESSION = 20
+#: Characters of an agenda without minutes. The quick answer cuts a result at
+#: 6000 (``qa_agent.RESULT_MAX``); the lines around the list need the rest.
+AGENDA_ROOM = 5200
 #: In Vorlagen nachlesen ist Tiefe. Die häufigere Lücke ist Breite (eine
 #: fehlende Station, die Debatte, eine Meldung): Am 29.11.2026 gingen beim
 #: Klinikum sieben von acht Aufrufen ans Nachlesen von Zahlen, und drei
@@ -466,20 +469,32 @@ class Tools:
                 if agenda:
                     nrs = [a.get("template_number") or "" for a in agenda if a.get("template_number")]
                     texte = self.store.vorlage_texts_for(nrs) if nrs else {}
-                    zeilen = []
-                    for a in agenda[:25]:
+                    # Every item with its title; the excerpts share the room that
+                    # is left. Until 12/2026 it was the first 25 items, and the
+                    # rest of a council agenda was missing without a word.
+                    punkte, rest = qa.agenda_inhalt(agenda)
+                    video = {str(v.get("item_number") or ""): qa.video_outcome_text(v)
+                             for v in sitzung.get("video_results") or []}
+                    zeilen, auszuege = [], []
+                    for a in punkte:
                         nr = (a.get("template_number") or "").strip()
-                        zeile = (f"- TOP {a.get('item_number') or '?'}: "
-                                 f"{_one_line(a.get('title'), 120)}"
-                                 + (f" (Vorlage {nr})" if nr else ""))
-                        raw = texte.get(nr) or ""
-                        if raw:
-                            zeile += f" — {_one_line(vorlagen_mod.excerpt(raw, 500), 380)}"
-                        zeilen.append(zeile)
+                        top = str(a.get("item_number") or "?")
+                        ergebnis = video.get(top.split()[-1].rstrip("."))
+                        zeilen.append(f"- TOP {top}: {_one_line(a.get('title'), 120)}"
+                                      + (f" (Vorlage {nr})" if nr else "")
+                                      + (f" → {ergebnis}" if ergebnis else ""))
+                        auszuege.append(vorlagen_mod.excerpt(texte.get(nr) or "", 500))
+                    platz = (AGENDA_ROOM - sum(map(len, zeilen))) // max(1, sum(map(bool, auszuege)))
+                    if platz >= 80:
+                        zeilen = [z + (f" — {_one_line(t, min(380, platz))}" if t else "")
+                                  for z, t in zip(zeilen, auszuege, strict=True)]
+                    if rest:
+                        zeilen.append(rest)
                     teile.append(
                         f"{kopf}: noch keine Beschlüsse (Protokoll steht aus), "
-                        f"aber {len(agenda)} öffentliche Tagesordnungspunkte:\n"
-                        + "\n".join(zeilen))
+                        f"aber {len(agenda)} öffentliche Tagesordnungspunkte"
+                        + (" (→ = vorläufiges Ergebnis aus der Ratsübertragung, so benennen)" if video else "")
+                        + ":\n" + "\n".join(zeilen))
                 else:
                     teile.append(f"{kopf}: noch keine Beschlüsse (kein Protokoll).")
             else:

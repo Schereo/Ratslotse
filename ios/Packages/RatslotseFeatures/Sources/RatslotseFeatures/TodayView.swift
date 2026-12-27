@@ -18,8 +18,40 @@ struct TodayView: View {
     @State private var news: NewsState?
     @State private var now = Date.now
     @State private var error: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        GeometryReader { geometry in
+            // `ViewThatFits` measured the texts on one line and never found
+            // room for two columns — the iPad showed one, a thousand points wide.
+            page(columns: geometry.size.width >= 760 && !typeSize.isAccessibilitySize ? 2 : 1)
+        }
+        .background(RatsColor.page)
+        .navigationTitle("Heute")
+        .toolbarTitleDisplayMode(.inline)
+        .task {
+            recent = Array(RecentDecisionStore.load().prefix(5))
+#if DEBUG
+            if ProcessInfo.processInfo.environment["RATSLOTSE_DEBUG_TODAY_LIVE"] == "1" {
+                installDebugDashboard()
+                return
+            }
+#endif
+            if today == nil { await load() }
+        }
+        .task {
+            while !Task.isCancelled {
+                // Der Übertragungsstand wechselt alle 30 Sekunden — solange
+                // eine Sitzung läuft, holt die Karte ihn alle 20 s nach,
+                // sonst tickt nur die Uhr im Minutentakt.
+                try? await Task.sleep(for: .seconds(liveSession == nil ? 60 : 20))
+                now = .now
+                if liveSession != nil { await refreshLiveSessions() }
+            }
+        }
+    }
+
+    private func page(columns: Int) -> some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: RatsSpacing.xl) {
                 HStack(alignment: .center, spacing: 14) {
@@ -49,19 +81,14 @@ struct TodayView: View {
                 )
                 .ratsStaggered(1)
 
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .top, spacing: 16) {
-                        VStack(alignment: .leading, spacing: RatsSpacing.xl) {
-                            primaryColumn
-                        }
-                        .frame(minWidth: 350, maxWidth: .infinity, alignment: .topLeading)
-
-                        VStack(alignment: .leading, spacing: RatsSpacing.xl) {
-                            secondaryColumn
-                        }
-                        .frame(minWidth: 350, maxWidth: .infinity, alignment: .topLeading)
+                if columns == 2 {
+                    HStack(alignment: .top, spacing: 18) {
+                        VStack(alignment: .leading, spacing: 18) { primaryColumn }
+                            .frame(maxWidth: .infinity, alignment: .topLeading)
+                        VStack(alignment: .leading, spacing: 18) { secondaryColumn }
+                            .frame(maxWidth: .infinity, alignment: .topLeading)
                     }
-
+                } else {
                     VStack(alignment: .leading, spacing: RatsSpacing.xl) {
                         primaryColumn
                         secondaryColumn
@@ -71,33 +98,11 @@ struct TodayView: View {
             .frame(maxWidth: 980, alignment: .leading)
             .padding(.horizontal, 18)
             .padding(.vertical, 24)
+            .frame(maxWidth: .infinity)
         }
-        .background(RatsColor.page)
-        .navigationTitle("Heute")
-        .toolbarTitleDisplayMode(.inline)
         .refreshable {
             updatesRefresh += 1
             await load()
-        }
-        .task {
-            recent = Array(RecentDecisionStore.load().prefix(5))
-#if DEBUG
-            if ProcessInfo.processInfo.environment["RATSLOTSE_DEBUG_TODAY_LIVE"] == "1" {
-                installDebugDashboard()
-                return
-            }
-#endif
-            if today == nil { await load() }
-        }
-        .task {
-            while !Task.isCancelled {
-                // Der Übertragungsstand wechselt alle 30 Sekunden — solange
-                // eine Sitzung läuft, holt die Karte ihn alle 20 s nach,
-                // sonst tickt nur die Uhr im Minutentakt.
-                try? await Task.sleep(for: .seconds(liveSession == nil ? 60 : 20))
-                now = .now
-                if liveSession != nil { await refreshLiveSessions() }
-            }
         }
     }
 
@@ -431,6 +436,7 @@ struct TodayView: View {
             title: "Mehrbedarf für den Teilhaushalt 10",
             sessionDate: localISODate(now),
             count: nil,
+            sentence: nil,
             windowDays: 7
         )
     }
@@ -444,10 +450,12 @@ private struct DashboardWeekNumber: Codable, Sendable {
     let title: String?
     let sessionDate: String?
     let count: Int?
+    /// For a count: since when it counts and how far the minutes reach.
+    let sentence: String?
     let windowDays: Int
 
     enum CodingKeys: String, CodingKey {
-        case kind, title, count
+        case kind, title, count, sentence
         case amountEUR = "amount_eur"
         case decisionID = "decision_id"
         case sessionDate = "session_date"
@@ -736,7 +744,7 @@ private struct DashboardWeekNumberCard: View {
                 "Zahl der Woche",
                 accent: .marsh,
                 glyph: number.kind == "amount" ? .euro : .gavel,
-                note: "letzte \(number.windowDays) Tage"
+                note: number.kind == "amount" ? "letzte \(number.windowDays) Tage" : nil
             ) {
                 HStack(alignment: .center, spacing: 12) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -775,6 +783,7 @@ private struct DashboardWeekNumberCard: View {
 
     private var description: String {
         if number.kind == "amount" { return "beschlossen für: \(number.title ?? "einen aktuellen Ratsbeschluss")" }
+        if let sentence = number.sentence, !sentence.isEmpty { return sentence }
         let count = number.count ?? 0
         return "\(count == 1 ? "Beschluss" : "Beschlüsse") in den letzten \(number.windowDays) Tagen"
     }
@@ -1464,7 +1473,7 @@ struct DecisionRow: View {
                        amount >= 100_000,
                        decision.kind != "subvote" {
                         VStack(alignment: .trailing, spacing: 2) {
-                            Text(Self.amount(amount))
+                            Text(AnswerKeyFacts.euro(amount))
                                 .font(RatsFont.body(14, weight: .bold))
                                 .foregroundStyle(RatsColor.text)
                             Text("im Beschluss")
@@ -1500,19 +1509,11 @@ struct DecisionRow: View {
     private var voteLine: String {
         var parts = [String]()
         if let vote = decision.vote, !vote.isEmpty { parts.append(voteLabel(vote).capitalized) }
-        if let no = decision.noVotes, no > 0 { parts.append("\(no) dagegen") }
+        if let no = decision.noVotes, no > 0 { parts.append(countedVotes(no, outcome: decision.outcome)) }
         if let abstentions = decision.abstentions, abstentions > 0 { parts.append("\(abstentions) Enth.") }
         return parts.joined(separator: " · ")
     }
 
-    private static func amount(_ value: Double) -> String {
-        if value >= 1_000_000 {
-            let number = String(format: "%.1f", value / 1_000_000)
-                .replacingOccurrences(of: ".", with: ",")
-            return "\(number) Mio. €"
-        }
-        return "\(Int(value / 1_000)) Tsd. €"
-    }
 }
 
 private struct DecisionOutcomeSignal: View {

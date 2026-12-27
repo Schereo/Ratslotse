@@ -37,3 +37,10 @@ export function highlightQueryFor(raw: string, corrected?: string | null): strin
     .filter((w) => w.length >= 3 && !QUESTION_FILLERS.has(w.toLowerCase()));
   return kept.join(" ");
 }
+
+/** Beginnt wie eine Frage, ist aber noch keine („Was kostet"). Eine Suche beim
+ *  Tippen wartet dann auf das nächste Wort: Bis dahin stehen nur Füllwörter da,
+ *  und „nichts gefunden" wäre die Antwort auf einen halben Satz. */
+export function beginntWieFrage(raw: string): boolean {
+  return QUESTION_START.test(raw) && !isQuestion(raw);
+}

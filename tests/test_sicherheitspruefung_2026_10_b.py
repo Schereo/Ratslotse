@@ -203,7 +203,7 @@ def test_f16_doppelte_registrierung_benachrichtigt_die_adresse(monkeypatch):
     from app.routers import auth as auth_mod
     gesendet = []
     monkeypatch.setattr(auth_mod, "_send_duplicate_notice",
-                        lambda email, owner_id: gesendet.append(email))
+                        lambda email, owner_id, **_: gesendet.append(email))
     monkeypatch.setattr(auth_mod, "register_notice_limiter",
                         ratelimit.RateLimiter(max_calls=1, window_seconds=3600))
     monkeypatch.setattr(auth_mod, "register_duplicate_limiter",

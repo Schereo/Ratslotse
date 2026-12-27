@@ -63,6 +63,22 @@ OEFFENTLICH = {
     # und gegen Fremdaufrufe geschützt.
     ("post", "/api/auth/magic/preview"),
     ("post", "/api/auth/magic"),
+    # Verfolgen nur mit E-Mail-Adresse (Schalter `folgen-per-mail`): Der Zweck
+    # IST, ohne Konto zu folgen. Die Anfrage schickt höchstens eine Mail an die
+    # genannte Adresse und antwortet immer gleich; erst der Klick auf den
+    # signierten Link darin legt etwas an.
+    ("post", "/api/follow"),
+    ("post", "/api/follow/preview"),
+    ("post", "/api/follow/confirm"),
+    # Mails abbestellen ohne Anmeldung (kern/unsubscribe.py): Wer sein Passwort
+    # nicht mehr weiß, muss trotzdem abbestellen können. Das signierte Token
+    # aus der Mail schaltet nur aus und verrät nur, um welche Mail es geht.
+    # Den Ein-Klick-Weg ruft der Postfach-Anbieter auf (RFC 8058); das GET auf
+    # dieselbe Adresse leitet nur auf die Seite weiter und ändert nichts.
+    ("post", "/api/mail/unsubscribe/preview"),
+    ("post", "/api/mail/unsubscribe"),
+    ("post", "/api/mail/unsubscribe/one-click"),
+    ("get", "/api/mail/unsubscribe/one-click"),
     ("post", "/api/auth/logout"),
     ("post", "/api/auth/apple"),
     # Mit Passkey registrieren und anmelden (app/passkeys.py): Der Zweck IST
@@ -114,6 +130,11 @@ OEFFENTLICH = {
     # the same guest accessibility as entity pages (public council records,
     # gated behind flag `themenseiten`, 404 when off or unmaterialized).
     ("get", "/api/council/themenakte/{key}"),
+    # The list of those pages: name, address and title picture.
+    ("get", "/api/council/topic-pages"),
+    # The start page for guests: titles and results of agenda items that have
+    # a public page, and words to search for. Nothing about a reader.
+    ("get", "/api/council/landing"),
     # The pictures of that page: a handful of pages of public Ratsinfo
     # attachments, named by curation (`themenakten.images`) — no client ever
     # names a document, so this is no open PDF renderer.

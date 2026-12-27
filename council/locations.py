@@ -31,6 +31,7 @@ MODEL = os.environ.get("COUNCIL_LOCATION_MODEL", "google/gemini-3.1-flash-lite")
 KINDS = {"street", "square", "building", "area", "district", "water", "other"}
 
 _CURATED_GEOCODES = Path(__file__).with_name("oldenburg_location_geocodes.json")
+_CURATED_NAMES = Path(__file__).with_name("oldenburg_location_names.json")
 _GEOCODE_PRECISIONS = {"site", "area", "street", "route", "catalog"}
 
 
@@ -122,6 +123,10 @@ _GENERIC_STREET_EXACT = {
     "wohngebiete", "wohngebieten", "wohnviertel", "wohnvierteln",
     "stadtteile", "stadtteilen",
 }
+#: Wörter, die nur zufällig auf „ring" oder „stieg" enden.
+_NO_STREET_RE = re.compile(
+    r"(?:sharing|monitoring|mentoring|sponsoring|catering|clearing|hearing|engineering|"
+    r"(?:aus|ein|um|an|auf|ab)stieg)$", re.IGNORECASE)
 _ORGANIZATION_RE = re.compile(
     r"(?:\bgmbh\b|\baktiengesellschaft\b|\beigenbetrieb\b|\bstiftung\b|"
     r"\bfraktion\b|\bgesellschaft\b|\bverband\b|\be\.?\s*v\.?\b)",
@@ -181,7 +186,9 @@ Antworte nur als JSON-Objekt."""
 #: Grund, warum „GS Röwekamp" und „Grundschule Röwekamp" als zwei Orte in den
 #: Daten standen — und die Beschlüsse dazu auf beide verteilt waren.
 _VARIANTEN_ABKUERZUNGEN = (
-    (r"\bstr\.?\b", "strasse"),
+    # Auch am Wortende: „Alexanderstr", „Bahnhofstr. 11". Kein deutsches Wort
+    # endet sonst auf „str".
+    (r"str\b\.?", "strasse"),
     (r"\bgs\b", "grundschule"),
     (r"\bobs\b", "oberschule"),
     (r"\bigs\b", "integrierte gesamtschule"),
@@ -203,12 +210,46 @@ def variant_key(name: str) -> str:
     „Alexanderstraße" zusammen — und das sind zwei verschiedene Dinge: Die
     Straße läuft durch vier Ortsbereiche, die Hausnummer liegt in einem.
     """
+    key = _spelling_key(name)
+    return _curated_names()[0].get(key, key)
+
+
+def _spelling_key(name: str) -> str:
     n = (name or "").strip().lower()
     for muster, ersatz in _VARIANTEN_ABKUERZUNGEN:
         n = re.sub(muster, ersatz, n)
     n = (n.replace("ß", "ss").replace("ä", "ae")
           .replace("ö", "oe").replace("ü", "ue"))
     return re.sub(r"[^a-z0-9]", "", n)
+
+
+@lru_cache(maxsize=1)
+def _curated_names() -> tuple[dict[str, str], dict[str, str], frozenset[str]]:
+    """(Variante → Schlüssel des Ortes, Variante → Name des Ortes, kein Ort).
+
+    Was keine Regel erkennt, steht in ``oldenburg_location_names.json``: „von
+    der Verwaltung mal Koopmannweg, mal Koopmannsweg geschrieben", „Carl von
+    Ossietzky Universität" und „Universität Oldenburg", und die Wörter, die wie
+    eine Straße aussehen („Nebenweg", „Car-Sharing" — es endet auf „ring")."""
+    data = json.loads(_CURATED_NAMES.read_text(encoding="utf-8"))
+    if data.get("schema_version") != 1:
+        raise ValueError("Unbekannte Version der kuratierten Ortsnamen")
+    aliases = data["aliases"]
+    if ketten := [name for name, ziel in aliases.items() if ziel in aliases]:
+        raise ValueError(f"Alias zeigt auf einen Alias: {ketten}")
+    return ({_spelling_key(name): _spelling_key(ziel) for name, ziel in aliases.items()},
+            {_spelling_key(name): ziel for name, ziel in aliases.items()},
+            frozenset(_spelling_key(name) for name in data["no_place"]))
+
+
+def canonical_location_name(name: str) -> str:
+    """Der geführte Name eines Ortes, wenn ``name`` eine bekannte Variante ist."""
+    return _curated_names()[1].get(_spelling_key(name), name)
+
+
+def is_no_place(name: str) -> bool:
+    """Sieht wie ein Ort aus, ist aber keiner (oder keiner in Oldenburg)."""
+    return _spelling_key(name) in _curated_names()[2] or bool(_NO_STREET_RE.search(name or ""))
 
 
 def location_slug(name: str) -> str:
@@ -389,7 +430,7 @@ def valid_llm_location(name: str, kind: str, evidence: str) -> bool:
     # Eigennamen, und dort schlagen sie falsch an: „Schule an der
     # Kleiststraße", „Fahrradstation Nord" und „Spielplatz
     # Friedrich-August-Platz" sind genau die konkreten Orte, um die es geht.
-    if location_slug(clean_name).replace("-", "") in _GENERIC_STREET_EXACT:
+    if location_slug(clean_name).replace("-", "") in _GENERIC_STREET_EXACT or is_no_place(clean_name):
         return False
     if _CODE_ONLY_RE.match(clean_name.strip()):
         return False
@@ -413,7 +454,7 @@ def _street_kind(name: str) -> str:
 
 def _generic_street(name: str) -> bool:
     low = location_slug(name).replace("-", "")
-    return low in _GENERIC_STREET_EXACT or any(
+    return low in _GENERIC_STREET_EXACT or is_no_place(name) or any(
         low.startswith(prefix) for prefix in _GENERIC_STREET_PREFIXES)
 
 
@@ -594,10 +635,11 @@ def merge_candidates(*groups: list[dict]) -> list[dict]:
     """Je Ort gewinnt die am besten belegte Zuordnung."""
     best: dict[str, dict] = {}
     for row in (item for group in groups for item in group):
-        slug = location_slug(row.get("name") or "")
-        if not slug:
+        name = canonical_location_name(row.get("name") or "")
+        slug = location_slug(name)
+        if not slug or is_no_place(name):
             continue
-        candidate = {**row, "slug": slug}
+        candidate = {**row, "name": name, "slug": slug}
         if slug not in best or float(candidate.get("confidence") or 0) > float(best[slug].get("confidence") or 0):
             best[slug] = candidate
     # Ein vom LLM verkürztes »Röwekamp« neben dem explizit belegten

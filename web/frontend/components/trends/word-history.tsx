@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties, type FormEvent } from "react";
+import { Fragment, useState, type CSSProperties, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowRight, Search } from "lucide-react";
 import { Aufklapp } from "@/components/aufklapp";
@@ -12,6 +12,7 @@ import { reportUiEvent } from "@/lib/ui-events";
 import { cn, formatDate } from "@/lib/utils";
 import type { ApiAntwort } from "@/lib/vertrag";
 import { fieldColour } from "./field-icon";
+import { Head, NEW_WORDS, WORD_CHART } from "./frame";
 import { ItemLink, useItemHref } from "./item-link";
 import { ReadCard, useSpot } from "./reading";
 import { YearColumns } from "./year-columns";
@@ -28,21 +29,26 @@ const UNIT = { agenda: ["Sitzung", "Sitzungen"], debate: ["Wortbeitrag", "Wortbe
 const counted = (n: number, s: Source) => `${n} ${UNIT[s][n === 1 ? 0 : 1]}`;
 const peak = (values: number[]) => values.indexOf(Math.max(...values));
 
-/** A subject the agenda of several sessions named: each of them with its link,
- *  so that the sessions the column counts can be found again. */
+/** A subject the agenda of several sessions named: one line per committee with
+ *  every date as a link, so that the sessions the column counts can be found
+ *  again. The year stands above the list. */
 function ItemWithSessions({ item }: { item: Items["items"][number] }) {
   const href = useItemHref();
+  const committees = [...new Set(item.sessions.map((s) => s.committee))];
   return (
     <div className="py-2">
       <Link href={href(item)} prefetch={false} className="block text-sm leading-snug text-foreground hover:text-primary hover:underline">{item.title}</Link>
-      <p className="mt-0.5 flex flex-wrap gap-x-1.5 text-meta text-muted-foreground">
-        {item.sessions.map((s, i) => (
-          <span key={s.ksinr}>
-            <Link href={href({ ...s, title: item.title })} prefetch={false} className="hover:text-primary hover:underline">{formatDate(s.date)} {s.committee}</Link>
-            {i < item.sessions.length - 1 && " ·"}
-          </span>
-        ))}
-      </p>
+      {committees.map((committee) => (
+        <p key={committee} className="mt-0.5 text-meta text-muted-foreground">
+          {committee}:{" "}
+          {item.sessions.filter((s) => s.committee === committee).map((s, i) => (
+            <Fragment key={s.ksinr}>
+              {i > 0 && ", "}
+              <Link href={href({ ...s, title: item.title })} prefetch={false} aria-label={`${committee}, ${formatDate(s.date)}`} className="tabular-nums hover:text-primary hover:underline">{formatDate(s.date).slice(0, 6)}</Link>
+            </Fragment>
+          ))}
+        </p>
+      ))}
     </div>
   );
 }
@@ -143,7 +149,7 @@ function NewWords({ words, chosen, onChoose }: { words: Overview["new_words"]; c
   const { on, spot } = useSpot<number>();
   const first = on === null ? null : words[on];
   return (
-    <ol ref={box} className="relative mt-4 grid grid-cols-2 gap-x-4 gap-y-3 @2xl:grid-cols-4 @4xl:flex @4xl:h-32 @4xl:gap-0">
+    <ol ref={box} className={NEW_WORDS}>
       <li aria-hidden className={cn("absolute inset-x-0 top-1/2 -mt-px hidden h-0.5 bg-border [animation-duration:1300ms] [animation-timing-function:linear] @4xl:block", inView ? "gb-balken-auf" : "opacity-0")} />
       {words.map((n, i) => {
         const active = n.word === chosen;
@@ -181,12 +187,16 @@ function NewWords({ words, chosen, onChoose }: { words: Overview["new_words"]; c
   );
 }
 
-/** One word over the years, on the agendas or in the debates. Pure counting. */
+const historyUrl = (word: string) => `/council/trends/word?q=${encodeURIComponent(word)}`;
+
+/** One word over the years, on the agendas or in the debates. Pure counting.
+ *  The first word comes with the page, every other one is asked for. */
 export function WordHistory({ data }: { data: Overview }) {
-  const [word, setWord] = useState(data.suggestions[0].word);
+  const { first_word: first } = data;
+  const [word, setWord] = useState(first.word);
   const [source, setSource] = useState<Source>("agenda");
   const [input, setInput] = useState("");
-  const { data: h, loading, error } = useFetch<History>(`/council/trends/word?q=${encodeURIComponent(word)}`, { quiet: true });
+  const { data: h, loading, error } = useFetch<History>(historyUrl(word), { quiet: true, initial: { path: historyUrl(first.word), data: first } });
   // The last word stays until the next one is counted, so that its columns can move over.
   const [before, setBefore] = useState<History | null>(null);
   if (h && h !== before) setBefore(h);
@@ -208,10 +218,7 @@ export function WordHistory({ data }: { data: Overview }) {
     <Card className="p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="font-display text-base font-semibold text-foreground">Ein Wort durch die Jahre</h3>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            {source === "agenda" ? "In wie vielen Sitzungen es auf der Tagesordnung stand." : "In wie vielen Wortbeiträgen es laut Protokoll vorkam."}
-          </p>
+          <Head of="word" text={source === "agenda" ? undefined : "In wie vielen Wortbeiträgen es laut Protokoll vorkam."} />
         </div>
         <Segmented value={source} onChange={setSource} options={[
           { value: "agenda", label: "Tagesordnung" }, { value: "debate", label: "Debatte" },
@@ -237,13 +244,12 @@ export function WordHistory({ data }: { data: Overview }) {
         ))}
       </div>
       {/* The height of the chart, so that the next word does not make the page jump. */}
-      <div className="min-h-[23rem]" style={fieldColour(shown?.field)}>
+      <div className={WORD_CHART} style={fieldColour(shown?.field)}>
         {shown ? <Chart h={shown} source={source} note={minutes} />
           : loading ? <div className="pt-6"><ChartSkeleton bars={12} /></div>
             : <p role="alert" className="pt-6 text-quelle text-foreground">{error instanceof ApiError ? error.message : "Das hat nicht geklappt. Versuch es noch einmal."}</p>}
       </div>
-      <h4 className="mt-4 border-t border-border/60 pt-5 font-display text-base font-semibold text-foreground">Zum ersten Mal im Rat</h4>
-      <p className="mt-0.5 text-sm text-muted-foreground">Ein Wort je Jahr, das vorher weder auf einer Tagesordnung noch in einem Protokoll stand.</p>
+      <Head of="newWords" className="mt-4 border-t border-border/60 pt-5" />
       <NewWords words={data.new_words} chosen={word} onChoose={(w) => pick(w, "debate")} />
     </Card>
   );

@@ -10,13 +10,13 @@ import { useFeature } from "@/lib/features";
 import { personHref, punktHref, sitzungHref } from "@/lib/routes";
 import { reportUiEvent } from "@/lib/ui-events";
 import { cn, formatDate } from "@/lib/utils";
+import { AloneTitle, LIST, ListHead, NEWEST, ROW } from "./frame";
 import { PartyDot } from "./seat-arc";
 import type { Overview } from "./view";
 
 type Row = Overview["factions"][number];
 type Motion = Row["motions"][number];
 
-const COLUMNS = "grid grid-cols-[minmax(0,1fr)_2.75rem_3.5rem_1rem] items-center gap-x-3 @2xl:grid-cols-[13rem_3rem_4rem_minmax(0,1fr)_1rem]";
 const FIRST_MOTIONS = 6;
 
 /** „30.11.“ — next to a date that names the year. */
@@ -118,7 +118,7 @@ function RowCells({ f, person, end }: { f: Row; person: boolean; end: React.Reac
       </span>
       <span className="text-right tabular-nums"><span className="sr-only">Sitze: </span>{f.seats}</span>
       <span className="text-right tabular-nums"><span className="sr-only">Anträge: </span>{mayor ? "–" : f.motions.length}</span>
-      <span className="order-last col-span-4 mt-0.5 min-w-0 truncate pl-4 text-meta text-muted-foreground @2xl:order-none @2xl:col-span-1 @2xl:mt-0 @2xl:pl-3 @2xl:text-sm">
+      <span className={NEWEST}>
         {newest ? <>{dayMonth(newest.date)} <span className="text-foreground">{newest.title}</span></>
           : mayor ? "stimmt im Rat mit" : "noch keiner"}
       </span>
@@ -126,8 +126,6 @@ function RowCells({ f, person, end }: { f: Row; person: boolean; end: React.Reac
     </>
   );
 }
-
-const ROW = cn(COLUMNS, "group min-h-11 w-full py-2.5 text-left text-sm");
 
 export function FactionList({ factions, onPoint }: { factions: Row[]; onPoint: (key: string | null) => void }) {
   const [open, setOpen] = useState<string | null>(null);
@@ -161,18 +159,12 @@ export function FactionList({ factions, onPoint }: { factions: Row[]; onPoint: (
   const joined = factions.filter((f) => f.kind === "faction" || f.kind === "group");
   const alone = factions.filter((f) => !joined.includes(f));
   return (
-    <Card className="px-4 py-1.5 sm:px-5" onMouseLeave={() => onPoint(null)}>
-      <div aria-hidden className={cn(COLUMNS, "border-b border-border/60 py-2 text-xs text-muted-foreground")}>
-        <span>Fraktion oder Gruppe</span>
-        <span className="text-right">Sitze</span>
-        <span className="text-right">Anträge</span>
-        <span className="hidden @2xl:block @2xl:pl-3">Neuester Antrag</span>
-        <span />
-      </div>
+    <Card className={LIST} onMouseLeave={() => onPoint(null)}>
+      <ListHead />
       <ul className="divide-y divide-border/60">{joined.map(row)}</ul>
       {alone.length > 0 && (
         <>
-          <h3 id="ohne-fraktion" className="border-y border-border/60 pb-2 pt-5 text-xs font-normal text-muted-foreground">Ohne Fraktion</h3>
+          <AloneTitle />
           <ul aria-labelledby="ohne-fraktion" className="divide-y divide-border/60">{alone.map(row)}</ul>
         </>
       )}

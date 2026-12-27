@@ -11,7 +11,11 @@ WORD_ROW_LIMIT = 40_000
 
 
 class TrendsMixin(StoreBasis):
-    """Only to be inherited."""
+    """Only to be inherited.
+
+    The searches for a word start at the sessions (``CROSS JOIN`` holds SQLite to
+    that order): the text of a debate is then only read for the years asked for,
+    3 instead of 50 ms for a single one."""
 
     def trend_agenda(self, after: str, until: str) -> list[dict]:
         """Public agenda items of the sessions in ``(after, until]``, newest first."""
@@ -26,7 +30,7 @@ class TrendsMixin(StoreBasis):
         """Agenda items whose title holds the letters — candidates for a word."""
         return [dict(r) for r in self._conn.execute(
             "SELECT a.ksinr, a.item_number, a.title AS text, s.committee, substr(s.session_date, 1, 10) AS day "
-            "FROM council_agenda_items a JOIN council_sessions s ON s.ksinr = a.ksinr "
+            "FROM council_sessions s CROSS JOIN council_agenda_items a ON a.ksinr = s.ksinr "
             "WHERE a.is_public = 1 AND a.title LIKE ? ESCAPE '\\' "
             "  AND substr(s.session_date, 1, 10) BETWEEN ? AND ? "
             "ORDER BY s.session_date DESC, a.id LIMIT ?",
@@ -46,7 +50,7 @@ class TrendsMixin(StoreBasis):
         of residents: those are their words, not the council's."""
         return [dict(r) for r in self._conn.execute(
             "SELECT p.ksinr, p.top, p.text, s.committee, substr(s.session_date, 1, 10) AS day "
-            "FROM council_speeches p JOIN council_sessions s ON s.ksinr = p.ksinr "
+            "FROM council_sessions s CROSS JOIN council_speeches p ON p.ksinr = s.ksinr "
             "WHERE p.kind <> 'citizen_question' AND p.text LIKE ? ESCAPE '\\' "
             "  AND substr(s.session_date, 1, 10) BETWEEN ? AND ? "
             "ORDER BY s.session_date DESC, p.position LIMIT ?",

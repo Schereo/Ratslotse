@@ -21,21 +21,27 @@ public struct ExplainRefs: Codable, Sendable, Equatable {
     public var placeID: String?
     public var year: Int?
     public var area: String?
+    /// An agenda item of the session `ksinr` („Ö 6.1“) — without it the
+    /// server could not tell which of forty items the page shows.
+    public var itemNumber: String?
 
     enum CodingKeys: String, CodingKey {
         case decisionID = "decision_id"
         case ksinr, slug, year, area
         case placeID = "place_id"
+        case itemNumber = "item_number"
     }
 
     public init(decisionID: Int? = nil, ksinr: Int? = nil, slug: String? = nil,
-                placeID: String? = nil, year: Int? = nil, area: String? = nil) {
+                placeID: String? = nil, year: Int? = nil, area: String? = nil,
+                itemNumber: String? = nil) {
         self.decisionID = decisionID
         self.ksinr = ksinr
         self.slug = slug
         self.placeID = placeID
         self.year = year
         self.area = area
+        self.itemNumber = itemNumber
     }
 
     /// Nur die gesetzten Felder gehen über die Leitung: Das Backend prüft
@@ -49,11 +55,12 @@ public struct ExplainRefs: Codable, Sendable, Equatable {
         try values.encodeIfPresent(placeID, forKey: .placeID)
         try values.encodeIfPresent(year, forKey: .year)
         try values.encodeIfPresent(area, forKey: .area)
+        try values.encodeIfPresent(itemNumber, forKey: .itemNumber)
     }
 
     public var isEmpty: Bool {
         decisionID == nil && ksinr == nil && slug == nil
-            && placeID == nil && year == nil && area == nil
+            && placeID == nil && year == nil && area == nil && itemNumber == nil
     }
 }
 
@@ -333,9 +340,13 @@ public enum LottiPlacement {
     /// verdeckt sie. Ein Knopf, der über einer Leiste schwebt, die es nicht
     /// gibt, stünde mitten im Inhalt. Bei offener Tastatur ist die Leiste
     /// ohnehin weggeräumt.
-    public static func bottomClearance(stackDepth: Int, tabBarHeight: Double,
+    ///
+    /// `pageBarHeight`: a pushed page with a bar of its own at the bottom
+    /// („Mitlesen") — the button floats above that one.
+    public static func bottomClearance(stackDepth: Int, tabBarHeight: Double, pageBarHeight: Double = 0,
                                        keyboardVisible: Bool) -> Double {
-        stackDepth == 0 && !keyboardVisible ? tabBarHeight : 0
+        guard !keyboardVisible else { return 0 }
+        return stackDepth == 0 ? tabBarHeight : pageBarHeight
     }
 
     /// Steht der schwebende Knopf auf diesem Screen?
@@ -358,7 +369,10 @@ public enum LottiPlacement {
     /// Adressen nicht).
     public static func pageInset(for route: AppRoute, enabled: Bool,
                                  keyboardVisible: Bool) -> Double {
-        enabled && !keyboardVisible && showsButton(on: ExplainScreen.from(route)) ? pageInset : 0
+        // „Mitlesen" has a bar of its own at the bottom, and the button floats
+        // above it: the page keeps the space inside, above its bar.
+        if case .followAlong = route { return 0 }
+        return enabled && !keyboardVisible && showsButton(on: ExplainScreen.from(route)) ? pageInset : 0
     }
 
     /// Derselbe Rand für die Seite eines Tabs (über der Tab-Leiste).

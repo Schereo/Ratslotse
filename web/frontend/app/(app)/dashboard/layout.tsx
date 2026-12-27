@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { WithAppConfig } from "@/components/server-page";
+import { loadAppConfig } from "@/lib/page-data";
 
 /**
- * Nur, um der Seite einen Namen zu geben.
+ * Der Name der Seite — und die Schalter, bevor sie rendert.
  *
  * **Warum ein eigenes Layout.** `page.tsx` ist eine Client-Komponente und
  * kann kein `metadata` exportieren; ohne diese Datei trug der Tab den langen
@@ -19,6 +21,9 @@ export const metadata: Metadata = {
     + "anstehende Sitzungen und was in den eigenen Vierteln passiert.",
 };
 
-export default function Layout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+/** The flags come with the page (from the data cache, five minutes): `heute-neu`
+ *  decides the whole arrangement, and asked for in the browser it would arrive
+ *  after the first cards. Without an answer the browser asks as before. */
+export default async function Layout({ children }: { children: React.ReactNode }) {
+  return <WithAppConfig config={await loadAppConfig()}>{children}</WithAppConfig>;
 }

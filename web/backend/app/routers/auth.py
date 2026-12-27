@@ -320,7 +320,8 @@ def anmeldedaten_pruefen(request: Request, store: Store, email_roh: str,
             register_notice_limiter.zaehlen(subject=email)
             # Als Hintergrund-Aufgabe DIESER Antwort: Aufgaben aus
             # `BackgroundTasks` laufen nach einer HTTPException nicht.
-            hinweis = BackgroundTask(_send_duplicate_notice, email, int(vorhanden["id"]))
+            hinweis = BackgroundTask(_send_duplicate_notice, email, int(vorhanden["id"]),
+                                     mail_only=not store.has_sign_in(vorhanden["id"]))
         return JSONResponse(
             {"detail": "E-Mail ist bereits registriert."},
             status_code=status.HTTP_409_CONFLICT, background=hinweis)
@@ -590,34 +591,43 @@ def me(request: Request, user: dict = Depends(get_current_user),
                    store.pending_email_change(int(user["id"]), now))
 
 
-def _send_duplicate_notice(email: str, owner_id: int) -> None:
+def _send_duplicate_notice(email: str, owner_id: int, *, mail_only: bool = False) -> None:
     """Background task: Hinweis an eine Adresse, mit der sich jemand erneut
     registrieren wollte. Ohne Namen und ohne Link aufs Konto — nur der Weg
-    über „Passwort vergessen", falls man selbst es war."""
+    über „Passwort vergessen", falls man selbst es war.
+
+    ``mail_only``: the address only follows topics by mail so far
+    (``routers/follow.py``). For that reader registering is the next step, not
+    a mistake; the same page gives the account its first password."""
     settings = get_settings()
     if not settings.resend_api_key:
         return
     reset_url = f"{settings.app_base_url.rstrip('/')}/forgot-password"
-    subject = "Ratslotse – Registrierung mit deiner Adresse versucht"
+    if mail_only:
+        subject = "Ratslotse – leg noch ein Passwort fest"
+        kicker, title, label = "Dein Konto", "Ein Passwort fehlt noch", "Passwort festlegen"
+        satz = ("An diese Adresse gehen bisher nur E-Mails zu den Themen, die du verfolgst. Mit einem "
+                "Passwort kannst du dich auch anmelden; deine Themen bleiben.")
+        frage = ""
+    else:
+        subject = "Ratslotse – Registrierung mit deiner Adresse versucht"
+        kicker, title, label = "Dein Konto", "Registrierung versucht", "Passwort zurücksetzen"
+        satz = ("Gerade wollte sich jemand mit dieser E-Mail-Adresse bei Ratslotse registrieren. Zu "
+                "dieser Adresse gibt es aber schon ein Konto, deshalb ist nichts passiert.")
+        frage = "Warst du das und kommst nicht mehr hinein? Dann setz dein Passwort neu:"
     body = render_html_email(
         subject,
-        "<p style='margin:0'>Gerade wollte sich jemand mit dieser E-Mail-Adresse bei "
-        "Ratslotse registrieren. Zu dieser Adresse gibt es aber schon ein Konto, "
-        "deshalb ist nichts passiert.</p>"
-        "<p style='margin:10px 0 0'>Warst du das und kommst nicht mehr hinein? "
-        "Dann setz dein Passwort neu:</p>"
-        + knopf(reset_url, "Passwort zurücksetzen"),
+        f"<p style='margin:0'>{satz}</p>"
+        + (f"<p style='margin:10px 0 0'>{frage}</p>" if frage else "")
+        + knopf(reset_url, label),
         anlass="duplicate_signup",
         held="passwort",
-        kicker="Dein Konto",
-        title="Registrierung versucht",
-        fusszeile="Warst du das nicht, musst du nichts tun — dein Konto bleibt, wie es ist.",
+        kicker=kicker,
+        title=title,
+        fusszeile="Warst du das nicht, musst du nichts tun — "
+                  + ("es bleibt alles, wie es ist." if mail_only else "dein Konto bleibt, wie es ist."),
     )
-    text = (
-        "Gerade wollte sich jemand mit dieser Adresse bei Ratslotse registrieren. "
-        "Es gibt schon ein Konto dazu, deshalb ist nichts passiert.\n\n"
-        f"Warst du das? Passwort zurücksetzen: {reset_url}\n"
-    )
+    text = "\n\n".join(filter(None, (satz, frage, f"{label}: {reset_url}"))) + "\n"
     try:
         mid = send_email(email, subject, body, text=text,
                          api_key=settings.resend_api_key, sender=settings.email_from)
@@ -735,8 +745,10 @@ def reset_password(
         store.set_email_verified(user_id, True)
         # Ein unbestätigtes Konto mit Passkey hat womöglich ein Fremder auf
         # diese Adresse angelegt — sein Passkey bliebe sonst ein zweiter Weg
-        # hinein, nachdem die Besitzerin es sich zurückgeholt hat.
+        # hinein, nachdem die Besitzerin es sich zurückgeholt hat. Den Namen hat
+        # dann auch der Fremde gewählt; sonst grüßte jede Mail damit.
         store.delete_web_passkeys(user_id)
+        store.set_display_name(user_id, None)
         if vorher.get("status") == "pending":
             store.set_web_user_status(user_id, "active")
             background.add_task(_notify_admins_registration, str(vorher.get("email", "")))

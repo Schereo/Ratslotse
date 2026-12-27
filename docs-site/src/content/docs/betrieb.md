@@ -286,7 +286,7 @@ prüft, ob jeder Job in der Tabelle steht.
 | `social_kartentexte.py` | täglich `45 7 * * *` | Ein erklärender Satz je inhaltlichem Tagesordnungspunkt der nächsten drei Wochen (LLM, schreibt nie zweimal dasselbe). |
 | `zahl_der_woche.py` | täglich `30 11 * * *` | Zahl der Woche für „Heute“: wählt aus Beschluss-Beträgen, Haushaltsentwurf (mit Schalter) und Zahl der Beschlüsse eine Zahl und schreibt sie in Alltagssprache (LLM nur bei neuem Kandidaten). |
 | `render_plaene.py` | sonntags `30 4 * * 0` | Neue Bauleitplan-Anlagen (Planzeichnung, Lageplan) als Bilder für die Beschluss-Seite. |
-| `speicherfristen.py` | täglich `40 4 * * *` | Löscht Recherchen von Konten ohne Einwilligung ins Speichern sieben Tage nach ihrem letzten Stand (dieselbe Frist greift zusätzlich bei jedem Start des Backends). |
+| `speicherfristen.py` | täglich `40 4 * * *` | Löscht Recherchen von Konten ohne Einwilligung ins Speichern sieben Tage nach ihrem letzten Stand. Löscht Kopien gelieferter Antworten, die in keinem gespeicherten Gespräch stehen, nach 24 Stunden, alle übrigen nach 90 Tagen. Beide Fristen greifen zusätzlich bei jedem Start des Backends. |
 | `check_wahltermine.py` | täglich `15 6 * * *` | Vergleicht den Terminkalender des Votemanagers mit `kommunalwahl/wahlen/` — meldet eine unbekannte Wahl und eine Wahl-Id, die endlich da ist oder kurz vor dem Wahltag noch fehlt. Legt nichts an. |
 | `check_herzschlag.py` | täglich `30 6 * * *` | Meldet Jobs, die gegen ihren Takt aus `kern/jobs.py` schweigen, einen vollen Datenträger, auffällige Registrierungen, Verstöße gegen die Datenregeln und ein Ratsinformationssystem, das nicht wie erwartet antwortet. Zieht außerdem wöchentlich die Wegwerf-Liste nach. |
 | `check_cities.py` | werktags `15 10 * * 1-6` mit `--nur-oldenburg`, sonntags `0 5 * * 0` | Städte-Speicher: werktags nur Oldenburg übernehmen und einbetten (ohne Netz und Modell — daraus entsteht „Anderswo" unter neuen Beschlüssen), sonntags zusätzlich die Vergleichsstädte, Einordnung, Ideen-Gruppen und Urteile. Kostengrenze je Lauf `CITIES_MAX_USD` (Vorgabe 2 $), Frist `CITIES_MAX_SECONDS`. |
@@ -314,6 +314,7 @@ Tagen ohne neue Protokolle fallen keine LLM-Aufrufe an.
 | Schritt | Modul | Limit je Lauf |
 |---|---|---|
 | Fehlende Protokolle des letzten Jahres suchen und parsen (Ergebnis-Mails nur für Sitzungen der letzten 90 Tage) | `backfill_protocols.process_range` | Zeitfenster `SEARCH_DAYS = 365`, Mails `LOOKBACK_DAYS = 90` |
+| Vergangene Sitzungen neu lesen, die am längsten nicht gelesenen zuerst: nachgetragene Ergebnisse und Anträge am Punkt; dazu Beschlüsse ergänzen, die das Ratsinfo in der Tagesordnung ausweist, die Lesung des Protokolls aber ausließ | `session_refresh.refresh` | `REFRESH_LIMIT = 40` Sitzungen, eine Seite je Sekunde |
 | Themenfeld-Klassifikation aller noch unklassifizierten Beschlüsse | `classify_decisions.process` | kein Limit (idempotent) |
 | Beschlüsse gegen die Stadtziele bewerten, inkrementell | `track_goals.process` | nur noch nicht verknüpfte Paare |
 | €-Beträge extrahieren (Regex, kein LLM) | `extract_amounts.process` | nur fehlende |
@@ -807,6 +808,43 @@ Die Datenbankdateien selbst werden vom Deploy **nicht** angefasst: `data/` steht
 in der `--exclude`-Liste des rsync, genau wie `.env` und `.venv/`. Ein Deploy
 kann den Datenbestand also nicht überschreiben.
 
+**Wiederherstellen, geprobt am 24.12.2026.** Aus dem Off-Site-Repository kamen
+die drei Datenbanken (4,2 GB) in einer Minute zurück; die Integritätsprüfung war
+in Ordnung, keine Tabelle fehlte, `env.backup` führte dieselben Variablen und
+`crontab.backup` denselben Inhalt wie der laufende Server, und die Anwendung
+bestand auf den zurückgeholten Dateien alle 52 Rauchproben. Der Weg, erst zur Probe in einen eigenen Ordner:
+
+```bash
+cd ~/app && umask 077
+export RESTIC_REPOSITORY=…            # BACKUP_RESTIC_REPO aus der .env
+export RESTIC_PASSWORD_FILE=…         # nach einem Serververlust: Passwort aus 1Password
+restic snapshots --compact            # liegt in ~/.local/bin; zeigt, welche Stände es gibt
+restic restore latest --target ~/restore-probe \
+  --include /home/<user>/app/data/backups/aktuell
+```
+
+Danach je Datei `PRAGMA quick_check` und die Zeilenzahlen gegen den laufenden
+Bestand halten, dann ein zweites Backend auf den Kopien starten:
+
+```bash
+D=~/restore-probe/home/<user>/app/data/backups/aktuell
+cd ~/app/web/backend
+RATSLOTSE_DB=$D/ratslotse.sqlite COUNCIL_DB=$D/council.sqlite CITIES_DB=$D/cities.sqlite \
+VECTOR_MMAP_DIR=~/restore-probe/mmap RESEND_API_KEY= APNS_KEY_P8= OPENROUTER_API_KEY= \
+  ~/app/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8097
+python ~/app/scripts/rauchprobe.py --basis http://127.0.0.1:8097
+```
+
+- **`VECTOR_MMAP_DIR` immer umlenken.** Der Ordner gehört dem laufenden Dienst;
+  beim Aufwärmen schriebe die Probe dort Vektoren des alten Stands hinein.
+- **Mail-, Push- und Modell-Schlüssel leeren**, sonst verschickt die Probe an
+  echte Konten oder kostet Geld.
+- **Für den Ernstfall** (dieser Teil ist nicht geprobt) kommen dieselben Dateien nach `data/`, dazu
+  `env.backup` als `.env` (Rechte `0600`) und `crontab.backup` per `crontab`.
+  Vorher die Dienste stoppen und die Reste `-wal` und `-shm` der alten
+  Datenbank entfernen: SQLite spielte sie sonst in die neue ein.
+- Den Ordner danach löschen. Er enthält echte Konten.
+
 **Was noch mitgesichert wird:** Nicht alles unter `data/` steht in einer
 Datenbank. `dateien_spiegeln()` legt Ordner per `rsync` in `data/backups/` und
 damit in den Off-Site-Spiegel, `einzeldateien_sichern()` dazu einzelne Dateien
@@ -978,7 +1016,8 @@ Alle Variablen sind optional. Ohne Angabe gilt der Standardwert aus dem Code.
 | `COUNCIL_TOPIC_MODEL` | Themen-Klassifikation | `deepseek/deepseek-v4-pro` |
 | `COUNCIL_GOAL_MODEL` | Bewertung gegen die Stadtziele | `deepseek/deepseek-v4-pro` |
 | `COUNCIL_ENTITY_MODEL` | Entitäten-NER und -Beschreibungen | `deepseek/deepseek-v4-pro` |
-| `COUNCIL_SIMPLE_MODEL` | „Einfach erklärt"-Kurzfassungen | `deepseek/deepseek-v4-pro` |
+| `COUNCIL_SIMPLE_MODEL` | „Einfach erklärt"-Kurzfassungen aus dem Beschlusstext | `deepseek/deepseek-v4-pro` |
+| `COUNCIL_SIMPLE_TEMPLATE_MODEL` | „Einfach erklärt"-Kurzfassungen aus der Vorlage, samt Gegenprüfung | `openai/gpt-6-luna` |
 | `COUNCIL_INTEREST_MODEL` | Gesprächswert-Score | `deepseek/deepseek-v4-pro` |
 | `COUNCIL_IMPACT_MODEL` | Tragweite-Score | `openai/gpt-6-luna` (Flex-Tarif) |
 | `COUNCIL_FUNDSTUECK_MODEL` | Story zum „Fundstück des Tages" | `deepseek/deepseek-v4-pro` |

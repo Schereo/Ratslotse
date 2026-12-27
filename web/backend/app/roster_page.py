@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from council import places
+from council.parties import classify_faction
 from council.store import CouncilStore
 
 from . import majorities
@@ -33,8 +34,6 @@ from .committee_page import known_as, plain_name, seated
 
 #: Speeches of this many calendar years before the current one count for the topics.
 YEARS_BACK = 3
-#: Sayings that stand there before anybody opens the others.
-LEAD = 3
 #: A sentence longer than this is not shown whole.
 SENTENCE_MAX = 260
 _TITLES = {"dr.", "prof.", "med.", "dipl.-ing."}
@@ -285,6 +284,14 @@ def _others(directory: MemberDirectory, listed: list[dict], sitting: set[str],
     return out
 
 
+def factions(store: CouncilStore, elected: list[ElectedMember]) -> dict[str, majorities.Faction]:
+    """The faction of each member today: as the council info system has it,
+    otherwise the list they were elected on."""
+    labels = {store.person_slug(r["name"]): r["faction"] for r in store.committee_seats()
+              if r["committee"] == majorities.RAT and r["voting"] and r["kpenr"] is not None}
+    return {m["slug"]: majorities.faction_for(labels.get(m["slug"]) or m["list_short"]) for m in elected}
+
+
 def build(store: CouncilStore, elected: ElectedCouncil | None, directory: MemberDirectory,
           listed: list[dict], today: date) -> Roster:
     """``elected`` counts only once its term has begun; before that (and
@@ -297,11 +304,10 @@ def build(store: CouncilStore, elected: ElectedCouncil | None, directory: Member
     if elected and term_start:
         slugs = {m["slug"] for m in elected["members"]}
         committees, seats_of = _committees(store, slugs)
-        labels = {store.person_slug(r["name"]): r["faction"] for r in store.committee_seats()
-                  if r["committee"] == majorities.RAT and r["voting"] and r["kpenr"] is not None}
+        faction_of = factions(store, elected["members"])
         plate = plates(m["name"] for m in elected["members"])
         for m in sorted(elected["members"], key=lambda m: _sort_key(m["name"])):
-            faction = majorities.faction_for(labels.get(m["slug"]) or m["list_short"])
+            faction = faction_of[m["slug"]]
             color, dark = majorities.colors(faction)
             members.append({
                 "slug": m["slug"], "name": m["name"], "plate": plate[m["name"]], "faction": known_as(faction),
@@ -327,7 +333,23 @@ def since_year(today: date) -> int:
     return today.year - YEARS_BACK
 
 
-def sayings(store: CouncilStore, members: list[tuple[str, str]], today: date) -> dict[str, list[RosterSaying]]:
+def seat_then(label: str | None, today: str) -> str | None:
+    """For whom somebody sat when they spoke, if it is not today's faction. The
+    quotes stand under the faction of today; "the CDU had supported it" must
+    not read as the words of the group its speaker founded later."""
+    if label and "beschäftigtenvertret" in label.lower():
+        return "für die Beschäftigten"
+    then = classify_faction(label)
+    if then["kind"] not in ("party", "group"):
+        return None
+    now = classify_faction(today)["parties"] or [today]
+    if set(now) & {then["label"], *then["parties"]}:
+        return None
+    return known_as(majorities.faction_for(then["label"]))
+
+
+def sayings(store: CouncilStore, members: list[tuple[str, str]], faction_of: dict[str, majorities.Faction],
+            today: date) -> dict[str, list[RosterSaying]]:
     """Per topic one sentence of each member (``(slug, name)``), newest first.
     All topics at once: the attribution of a speech to a person costs the same
     for one as for ten.
@@ -352,27 +374,17 @@ def sayings(store: CouncilStore, members: list[tuple[str, str]], today: date) ->
             order[t.key, slug] = (w["session_date"], w["id"])
             out[t.key].append({"slug": slug, "text": text, "date": w["session_date"], "committee": w["committee"],
                                "ksinr": w["ksinr"], "decision_id": w["item"]["decision_id"],
-                               "title": w["item"]["title"]})
+                               "title": w["item"]["title"], "seat_then": None})
+    listed = {(k, store.person_slug(r["name"])): r["party"]
+              for k, rows in store.attendance_of(s["ksinr"] for found in out.values() for s in found).items() for r in rows}
+    for s in (s for found in out.values() for s in found):
+        s["seat_then"] = seat_then(listed.get((s["ksinr"], s["slug"])), known_as(faction_of[s["slug"]]))
     for key, found in out.items():
         found.sort(key=lambda s: order[key, s["slug"]], reverse=True)
     return out
 
 
-def lead(found: list[RosterSaying], list_of: dict[str, str]) -> list[str]:
-    """Whose sayings stand there first: the newest, but one per list. By date
-    alone the stadium opened with three speakers of one party, all from the
-    same session and all of one mind."""
-    out: list[str] = []
-    seen: set[str] = set()
-    for s in found:
-        party = list_of.get(s["slug"], s["slug"])
-        if party not in seen:
-            seen.add(party)
-            out.append(s["slug"])
-    return out[:LEAD]
-
-
-def topic(key: str, all_sayings: dict[str, list[RosterSaying]], list_of: dict[str, str], today: date) -> RosterTopic | None:
+def topic(key: str, all_sayings: dict[str, list[RosterSaying]], today: date) -> RosterTopic | None:
     t = next((t for t in TOPICS if t.key == key), None)
     if t is None:
         return None
@@ -381,4 +393,4 @@ def topic(key: str, all_sayings: dict[str, list[RosterSaying]], list_of: dict[st
     who = "hat ein heutiges Ratsmitglied" if n == 1 else f"haben {n} der heutigen Ratsmitglieder"
     text = (f"Seit {since_year(today)} {who} laut Protokoll darüber gesprochen."
             if n else f"Seit {since_year(today)} steht dazu nichts von heutigen Ratsmitgliedern in den Protokollen.")
-    return {"key": t.key, "label": t.label, "sentence": text, "sayings": hits, "lead": lead(hits, list_of)}
+    return {"key": t.key, "label": t.label, "sentence": text, "sayings": hits}

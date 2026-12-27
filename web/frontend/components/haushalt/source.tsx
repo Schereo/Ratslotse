@@ -53,7 +53,7 @@ import {
 } from "@/lib/haushalt-quellen";
 import {
   belegziel, belegzieleAlle, nummerierung, nummerFuer, zielart, zielText,
-  vorgangVerb, type Belegziel, type DokumenteAntwort,
+  vorgangVerb, type Ausgaben, type Belegziel, type DokumenteAntwort,
   type HaushaltDokument, type HaushaltDokumente, type JeDokument,
   type NummerEintrag,
 } from "@/lib/haushalt-dokumente";
@@ -73,6 +73,8 @@ type Kontext = {
   jahrgaenge: Jahrgaenge | undefined;
   /** Der Jahrgang, den die Seite gerade zeigt — `null`, wo sie keinen hat. */
   year: number | null;
+  /** Quellenarten, die die Seite in einer anderen Ausgabe zitiert. */
+  ausgaben: Ausgaben;
   /** Die Nummern dieser Seite — je Papier oder je Quellenart, s.
    *  `nummerierung`. Chips und Verzeichnis lesen daraus dieselbe Ziffer. */
   eintraege: NummerEintrag[];
@@ -80,7 +82,7 @@ type Kontext = {
 
 const SeitenQuellen = createContext<Kontext>({
   keys: [], dokumente: undefined, jahrgaenge: undefined, year: null,
-  eintraege: [],
+  ausgaben: {}, eintraege: [],
 });
 
 /** Die id des Verzeichnisses am Seitenfuß. Es gibt genau eines je Seite —
@@ -110,7 +112,7 @@ function zeigeImVerzeichnis(k: QuellenSchluessel) {
  *  je nachdem, welches Jahr die Seite gerade anzeigt. Seiten ohne Jahrgang
  *  lassen ihn weg; dann nimmt der Beleg das jüngste Dokument und schreibt den
  *  Jahrgang an. */
-export function Quellenkontext({ keys, jeDokument = LEER, year = null, children }: {
+export function Quellenkontext({ keys, jeDokument = LEER, year = null, ausgaben, children }: {
   keys: QuellenSchluessel[];
   /** Quellenarten, deren Papiere je eine eigene Nummer bekommen sollen.
    *
@@ -123,6 +125,11 @@ export function Quellenkontext({ keys, jeDokument = LEER, year = null, children 
    *  die Nummerierung bei jedem Tastendruck neu. */
   jeDokument?: JeDokument;
   year?: number | null;
+  /** The edition a kind of source is quoted in where it is not the page's
+   *  year: the debt page shows 2025 and quotes the budget bylaw of 2026.
+   *  Without this the chip opened the edition of the page's year — a document
+   *  that does not contain the number, and without the note "Jahrgang …". */
+  ausgaben?: Ausgaben;
   children: ReactNode;
 }) {
   // Ein Aufruf je Seite, wenige Dutzend Zeilen. Bewusst hier und nicht in
@@ -151,13 +158,16 @@ export function Quellenkontext({ keys, jeDokument = LEER, year = null, children 
   const dokumente = useMemo(
     () => (data && nachgeladen ? { ...data.documents, ...nachgeladen.documents } : data?.documents),
     [data, nachgeladen]);
+  // Compared by value: pages pass a fresh object on every render.
+  const ausgabenText = JSON.stringify(ausgaben ?? {});
+  const eigene = useMemo(() => JSON.parse(ausgabenText) as Ausgaben, [ausgabenText]);
   const eintraege = useMemo(
-    () => nummerierung(keys, jeDokument, dokumente, year),
-    [keys, jeDokument, dokumente, year]);
+    () => nummerierung(keys, jeDokument, dokumente, year, eigene),
+    [keys, jeDokument, dokumente, year, eigene]);
   return (
     <SeitenQuellen.Provider value={{
       keys, dokumente, jahrgaenge: data?.editions, year,
-      eintraege,
+      ausgaben: eigene, eintraege,
     }}>
       {children}
     </SeitenQuellen.Provider>
@@ -170,7 +180,7 @@ export function Quellenkontext({ keys, jeDokument = LEER, year = null, children 
 const LEER: JeDokument = {};
 
 /** Beleg-Chip direkt an der Zahl. Klick öffnet die Fundstelle. */
-export function Beleg({ q, h, className }: {
+export function Beleg({ q, h, year: ausgabe, className }: {
   q: QuellenSchluessel;
   /** Die Herkunft der Zeile, auf der diese Zahl steht — dann trägt der Chip
    *  die Nummer IHRES Papiers und nicht die der Quellenart.
@@ -178,10 +188,14 @@ export function Beleg({ q, h, className }: {
    *  Wirkt nur, wo die Seite die Art über `jeDokument` einzeln nummerieren
    *  lässt; sonst gibt es nur eine Nummer, und die ist auch die richtige. */
   h?: Herkunft | null;
+  /** The edition this number comes from, where it is neither the page's year
+   *  nor the one the page names in `ausgaben` (a card with its own choice of
+   *  year). */
+  year?: number | null;
   className?: string;
 }) {
   const { offen, setOffen, knopf, faehnchen, lage } = useFaehnchen();
-  const { keys, dokumente, jahrgaenge, year, eintraege } =
+  const { keys, dokumente, jahrgaenge, year, ausgaben, eintraege } =
     useContext(SeitenQuellen);
   const source = QUELLEN[q];
   const idx = keys.indexOf(q);
@@ -223,7 +237,7 @@ export function Beleg({ q, h, className }: {
     ? { dokument, budget_year: dokument.year,
         abweichend: year == null || dokument.year !== year,
         weitere: 0 }
-    : belegziel(dokumente, q, year);
+    : belegziel(dokumente, q, ausgabe ?? ausgaben[q] ?? year, year);
   return (
     <span className="relative inline-block">
       <button
@@ -631,7 +645,7 @@ function Dokumentliste({ dokumente, eintraege }: {
  *  einzige nachprüfbare Zahl das beschlossene Jahresergebnis …") und wäre
  *  fünfmal untereinander kein Beleg mehr, sondern eine Wand. */
 export function Quellenverzeichnis({ keys }: { keys: QuellenSchluessel[] }) {
-  const { dokumente, jahrgaenge, year, eintraege } = useContext(SeitenQuellen);
+  const { dokumente, jahrgaenge, year, ausgaben, eintraege } = useContext(SeitenQuellen);
   if (!keys.length) return null;
   // Die Nummern in Gruppen je Quellenart — sie liegen zusammenhängend, weil
   // `nummerierung` die Schlüssel der Reihe nach abarbeitet.
@@ -658,7 +672,7 @@ export function Quellenverzeichnis({ keys }: { keys: QuellenSchluessel[] }) {
           const ziel: Belegziel | null = benannt
             ? { dokument: benannt, budget_year: benannt.year,
                 abweichend: year == null || benannt.year !== year, weitere: 0 }
-            : belegziel(dokumente, k, year);
+            : belegziel(dokumente, k, ausgaben[k] ?? year, year);
           const alle = nummern[0].dokumente;
           return (
             <div key={k} id={eintragId(k)} className="flex scroll-mt-24 gap-2.5">

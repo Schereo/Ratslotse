@@ -18,7 +18,7 @@ def _lies(rel: str) -> str:
 
 
 def test_abo_seite_existiert():
-    for datei in ("app/(app)/abos/page.tsx", "app/(app)/abos/view.tsx"):
+    for datei in ("app/(app)/(following)/abos/page.tsx", "app/(app)/(following)/abos/view.tsx"):
         assert (ROOT / "web" / "frontend" / datei).exists(), datei
 
 
@@ -28,9 +28,10 @@ def test_alter_deep_link_aus_den_mails_landet_weiter_am_ziel():
     Themen-Seite hervor. Diese Mails sind draußen und werden noch geöffnet:
     Ohne Weiterleitung landete der Klick auf einer Seite, die keine Abos mehr
     kennt."""
-    view = _lies("app/(app)/topics/view.tsx")
+    view = _lies("app/(app)/(following)/topics/view.tsx")
     assert 'sp.get("zeig") === "abos"' in view
     assert 'router.replace("/abos")' in view
+    assert 'show === "abos") router.replace("/abos")' in _lies("components/following/topics-tab.tsx")
 
 
 def test_neue_mails_zeigen_direkt_auf_die_abo_seite():
@@ -56,20 +57,20 @@ def test_das_neu_abzeichen_laesst_sich_wegraeumen():
     beim Umbau ging selbst das verloren. Jetzt ist das Abzeichen selbst der
     Knopf, der es wegräumt, und der Link markiert weiter mit."""
     karte = _lies("components/themen-karte.tsx")
-    view = _lies("app/(app)/topics/view.tsx")
+    liste = _lies("lib/use-topic-list.ts")
     # Das Abzeichen ist ein Knopf, kein reiner Text mehr.
-    assert "onClick={onAlleGelesen}" in karte
+    assert "onClick={onSeen}" in karte.split("export function NewHits(")[1]
     assert "Alle als gelesen markieren" in karte
     # Und der Weg in die Trefferliste markiert weiterhin mit (RL-903).
     assert "onClick={onAlleGelesen}" in karte.split("Alle {gesamt}")[0]
     # Die Seite ruft den Endpunkt, der ALLE Treffer eines Themas abräumt.
-    assert "/seen" in view
-    assert '"topics-unread"' in view
+    assert "/seen" in liste
+    assert '"topics-unread"' in liste
 
 
 def test_beide_seiten_verweisen_aufeinander():
     """Wer Themen sucht und Abos findet (oder umgekehrt), soll nicht über die
     Navigation zurück müssen — der Split darf die beiden nicht auseinander-
     reißen, nur trennen."""
-    assert 'href="/abos"' in _lies("app/(app)/topics/view.tsx")
-    assert 'href="/topics"' in _lies("app/(app)/abos/view.tsx")
+    assert 'href="/abos"' in _lies("app/(app)/(following)/topics/view.tsx")
+    assert 'href="/topics"' in _lies("app/(app)/(following)/abos/view.tsx")

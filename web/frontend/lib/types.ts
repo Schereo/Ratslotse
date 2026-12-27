@@ -59,6 +59,8 @@ export interface CouncilDecision {
   kind: "decision" | "subvote";
   parent_item: string | null;
   item_number: string | null;
+  /** The template behind it in the council information system — on the page of one decision. */
+  kvonr?: number | null;
   title: string | null;
   official_text: string | null;
   outcome: DecisionOutcome | null;
@@ -88,8 +90,11 @@ export interface CouncilDecision {
   /** Design 23a: kompakte Zusammenfassung der Änderungsanträge (subvotes),
    *  die zu diesem Beschluss gehören — für die Unterzeile in der Trefferliste. */
   subvote_summary?: { count: number; factions: string[]; outcomes: string[] } | null;
-  /** Regex-Ernte: Wie stark weicht der Beschluss vom Verwaltungsvorschlag ab? */
-  deviation?: "unchanged" | "slight" | "strong" | null;
+  /** Regex-Ernte: Übernimmt der Beschluss den Vorschlag der Verwaltung? */
+  deviation?: "unchanged" | "slight" | null;
+  /** true: `official_text` steht wörtlich im Protokoll; false: zusammengefasst;
+   *  null: noch nicht verglichen (council/decision_text.py). */
+  official_text_exact?: boolean | null;
   /** Beim Ortsfilter: konkrete Treffer samt Fundstelle zur manuellen Prüfung. */
   location_matches?: DecisionLocationMatch[];
 }
@@ -327,6 +332,8 @@ export interface MemberDetail {
   speeches_total?: number;
   /** Gremien mit Beitrags-Anzahl, Futter für den Filter. */
   speeches_committees?: { committee: string; n: number }[];
+  /** Ausschüsse, in denen die Person vor ihrem ersten Tag im Rat saß, und für wen. */
+  before_council?: components["schemas"]["PersonBeforeCouncil"][];
 }
 
 /** Schmaler Steckbrief für Verwaltungsleute mit erkanntem Amt (Tims Wunsch
@@ -359,6 +366,10 @@ export interface DecisionDetail {
   /** Wortdiff Beschlussvorschlag ↔ Beschlusstext, nur bei Abweichung. */
   proposal_diff?: string[][];
   decision: CouncilDecision;
+  /** Which side the counted votes were on (`council/dissent.py`). */
+  dissent_side?: S["DecisionDetail"]["dissent_side"];
+  /** Where it is, for the map (flag `beschluss-kopf`). */
+  places?: S["DecisionDetail"]["places"];
   /** Aufschlüsselung, warum der Beschluss als wichtig gilt. */
   importance_breakdown?: ImportanceBreakdown | null;
   attendance: Attendee[];
@@ -382,6 +393,10 @@ export interface DecisionDetail {
                   status?: string; beendet_am?: string | null } | null;
   similar: SimilarDecision[];
   entities: Entity[];
+  /** What a guest can follow from here (`council/follow_topic.py`). */
+  follow_topic?: S["DecisionDetail"]["follow_topic"];
+  /** What the bell offers as a topic (`council/follow_topic.py`). */
+  title_topic?: S["DecisionDetail"]["title_topic"];
   ratsinfo_url: string;
   template_url?: string | null;
   /** Eingelesener Vorlagen-Text (Sachverhalt/Begründung) zum Beschluss. */

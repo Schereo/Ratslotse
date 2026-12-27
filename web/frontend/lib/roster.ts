@@ -47,10 +47,8 @@ export type Row = {
   slugs: string[];
   /** Not in the group in question. */
   quiet?: boolean;
-  /** Sayings instead of plates. */
+  /** What these people said about the topic, the newest first. */
   sayings?: RosterSaying[];
-  /** Plates that open their saying. */
-  opens?: boolean;
 };
 
 export type District = { id: string; name: string };
@@ -78,7 +76,7 @@ function areaRows(groups: Roster["views"][number]["groups"], districts: District
 }
 
 /** Everything the page draws for one order: the sentence and the rows. */
-export function arrange(roster: Roster, order: Order, topic: RosterTopic | null, all: boolean, picked: string[],
+export function arrange(roster: Roster, order: Order, topic: RosterTopic | null,
   districts: District[]): { sentence: string; rows: Row[] } {
   const everybody = roster.members.map((m) => m.slug);
   if (order.mode === "committee") {
@@ -97,17 +95,20 @@ export function arrange(roster: Roster, order: Order, topic: RosterTopic | null,
   }
   if (order.mode === "topic") {
     if (!topic) return { sentence: "", rows: [] };
-    const shown = topic.sayings.filter((s) => all || topic.lead.includes(s.slug) || picked.includes(s.slug));
-    const more = topic.sayings.filter((s) => !shown.includes(s)).map((s) => s.slug);
     const spoke = new Set(topic.sayings.map((s) => s.slug));
     const silent = everybody.filter((s) => !spoke.has(s));
+    // Every party in the order it has under "Fraktion", with all who spoke: a
+    // selection of three quotes put the other fourteen people second.
+    const parties = (roster.views.find((v) => v.key === "faction")?.groups ?? []).map((g): Row => {
+      const sayings = topic.sayings.filter((s) => g.slugs.includes(s.slug));
+      return { key: g.key, label: g.label, note: note(sayings.length), slugs: sayings.map((s) => s.slug), sayings };
+    });
     const fresh = roster.views.find((v) => v.key === "since")?.groups.find((g) => g.key === roster.term_start?.slice(0, 4));
     const isNew = silent.filter((s) => fresh?.slugs.includes(s)).length;
     return {
       sentence: topic.sentence,
       rows: [
-        { key: "sayings", label: "Zuletzt dazu", note: note("aus den Protokollen", all ? null : "je Partei eine Stimme"), slugs: shown.map((s) => s.slug), sayings: shown },
-        { key: "more", label: "Auch dazu", note: note(more.length), slugs: more, opens: true },
+        ...parties,
         { key: "silent", label: "Übrige", note: note(silent.length, isNew ? `davon ${isNew} neu im Rat` : null), slugs: silent, quiet: true },
       ].filter((r) => r.slugs.length > 0),
     };

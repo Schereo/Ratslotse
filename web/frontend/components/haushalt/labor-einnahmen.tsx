@@ -25,7 +25,7 @@
 import Link from "next/link";
 import { Lock } from "lucide-react";
 import { deMio, amount, type GebuehrenZeile, type HebesatzZeile } from "@/lib/haushalt";
-import type { StadtHebesatz } from "@/lib/haushalt-labor";
+import { hebesatzHeute, type StadtHebesatz } from "@/lib/haushalt-labor";
 import { Beleg } from "@/components/haushalt/source";
 import { Regler } from "@/components/haushalt/regler";
 import { StaedteLeiter } from "@/components/haushalt/staedte-leiter";
@@ -60,6 +60,8 @@ function HistorieTreppe({ series, bisJahr }: { series: HebesatzZeile[]; bisJahr:
   });
   pfad += ` H${breite}`;
   const letzte = stufen[stufen.length - 1];
+  // Not the year of the last row: the table repeats an unchanged rate.
+  const seit = hebesatzHeute(stufen, letzte.kind)?.seit ?? letzte.year;
   return (
     <div className="mt-2.5 border-t border-dashed border-border pt-2.5">
       <svg viewBox={`0 0 ${breite} ${hoehe}`} className="block h-11 w-full" aria-hidden>
@@ -68,7 +70,7 @@ function HistorieTreppe({ series, bisJahr }: { series: HebesatzZeile[]; bisJahr:
           style={{ fill: "hsl(var(--primary))" }} />
       </svg>
       <p className="mt-1 text-[10.5px] text-muted-foreground">
-        Die eigene Reihe seit {vonJahr}: {letzte.rate}&nbsp;% gelten seit {letzte.year}
+        Die eigene Reihe seit {vonJahr}: {letzte.rate}&nbsp;% gelten seit {seit}
         <Beleg q="tax_rates" /> — wenige Entscheidungen, lange Gültigkeit.
       </p>
     </div>
@@ -187,10 +189,8 @@ export function EinnahmenWerkbank({
           <div className="rounded-xl border border-dashed border-border p-3">
             <p className="text-[12.5px] font-semibold">Grundsteuer B</p>
             <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">
-              Hier fehlt uns gerade die Grundlage: Der offene Datensatz führt Grundsteuer A
-              und B in einer Spalte, und die belegte Aufteilung aus dem Realsteuervergleich
-              des Landes liegt nicht vor. Wir schätzen nicht — sobald die Reihe da ist,
-              steht der Regler hier.
+              Der offene Datensatz führt Grundsteuer A und B in einer Spalte, und die
+              Aufteilung aus dem Realsteuervergleich des Landes liegt gerade nicht vor.
             </p>
           </div>
         ) : (

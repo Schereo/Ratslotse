@@ -202,8 +202,12 @@ The things people forget:
    `git log origin/main..origin/dev --merges --first-parent` or the squash
    commits with their PR number; open each PR once and work through the
    runbook **after** the deploy. What is written there is written nowhere else.
-3. **Flags on prod.** Whatever should become visible with this release goes
-   into `FEATURE_FLAGS` of the prod `.env` (comma-separated, see
+3. **Flags on prod: new ones stay off.** A release ships the code, not the
+   announcement. A new flag goes on only after Tim has named it, and for a
+   major version only once its clips and the mail are ready (24.12.2026: 3.9.0
+   went out with nine new flags on, before the card for them existed; they were
+   switched off again the same day). What Tim has released goes into
+   `FEATURE_FLAGS` of the prod `.env` (comma-separated, see
    `kern/features.py`) — then `cd ~/app && python3 scripts/blaugruen.py neustart`
    (restarts the live colour, `deploy/blaugruen/README.md`): the list is
    read at startup, not per request. Without a restart the flag stays off
@@ -218,7 +222,12 @@ The things people forget:
 5. **The merge back into `dev` runs by itself** (`sync-main-to-dev.yml`). Only
    if it turns red (conflict), do it by hand — the command is in
    [`docs/rules/deployment-and-releases.md`](docs/rules/deployment-and-releases.md).
-6. **Only for a major version (x.0.0): the "Neu bei Ratslotse" card** — a
+6. **Ask before every cut: is this a major version?** If the release carries
+   something big behind new flags, Tim decides between x.0.0 with card, clips
+   and mail, and a smaller version with these flags off. Their changelog
+   entries then stay out as well (`--freigeben` names only what goes on).
+
+   **Only for a major version (x.0.0): the "Neu bei Ratslotse" card** — a
    `Release(…)` in [`kern/releases.py`](kern/releases.py), in the same commit
    as the version cut (Tim's decision 21.09.2026; until then it applied to
    every minor version and was skipped five times in a row). A draft from the

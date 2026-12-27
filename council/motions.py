@@ -214,10 +214,48 @@ def applicants(label: str | None, text: str | None, item_title: str | None = Non
         if head and not _JOINT_RE.search(f"{label or ''} {flat[:600]}"):
             signed = head | set(_named(flat[-500:]))
             found = [p for p in found if p in signed]
+    return _as_groups(found)
+
+
+def _as_groups(found: list[str]) -> list[str]:
     for group, members in _GROUP_MEMBERS.items():
         if group in found:
             found = [p for p in found if p not in members]
     return found
+
+
+_GREETING_RE = re.compile(r"\bMit\s+(?:freundlich|best)\w*\s+Gr(?:ü|ue)(?:ß|ss)\w*", re.IGNORECASE)
+
+
+def inquirers(label: str | None, text: str | None) -> list[str]:
+    """Who asks for a report. Associations ask as well (BUND, Fossil Free) and
+    mention a party on the way — so only the label, the letterhead or the
+    signature counts, never the text between them."""
+    flat = evidence.squash(evidence.zusammenziehen(text or ""))
+    signature = _GREETING_RE.split(flat)[1:]
+    return _as_groups(_named(label or "") or _named(flat[:300]) or _named(signature[0][:400] if signature else ""))
+
+
+#: „FDP-Fraktion im Rat …", „Ratsfraktion BÜNDNIS 90/DIE GRÜNEN", „Gruppe
+#: Zukunft Oldenburg im Rat …" — also with every letter spaced out.
+_LETTERHEAD_RE = re.compile(r"(?:Rats)?fraktion\b|\bGruppe\b.{0,40}\bim\s+Rat\b", re.IGNORECASE)
+
+_CITY_LETTER_RE = re.compile(r"\W*(?:Stadt\s+Oldenburg|Der\s+Oberbürgermeister)\b", re.IGNORECASE)
+
+
+def sender(label: str | None, text: str | None) -> list[str]:
+    """Whose document it is, for everything that is neither motion nor
+    request: named in the label, otherwise the faction on whose paper it is
+    written. Any other party in the text says nothing — a list of members or
+    a letter of the mayor names several, or the one it is addressed to."""
+    found = _as_groups(_named(label or ""))
+    if found:
+        return found
+    head = evidence.squash(evidence.zusammenziehen(text or ""))[:300]
+    if not _LETTERHEAD_RE.search(head) or _CITY_LETTER_RE.match(head):
+        return []
+    found = _as_groups(_named(head))
+    return found if len(found) == 1 else []
 
 
 #: The heading alone on its line, or with a colon — „Beschlussantrag für die

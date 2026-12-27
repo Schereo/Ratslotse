@@ -9,7 +9,9 @@ echten Beschluss (Richtlinien Jugendarbeit, angenommen).
 import json
 from datetime import date, timedelta
 
-from council import qa
+import pytest
+
+from council import qa, session_periods
 from council.store import CouncilStore
 
 
@@ -208,7 +210,7 @@ def test_finde_sitzungen_naechste_sitzung(tmp_path):
     s = qa.finde_sitzungen(store, "Was steht auf der Tagesordnung der nächsten Sitzung des Verkehrsausschusses?")
     assert len(s) == 1 and s[0]["kuenftig"] is True
     assert s[0]["agenda"] == [{"item_number": "5", "title": "Radweg Alexanderstraße",
-                               "summary": None}]
+                               "template_number": None, "summary": None}]
     assert qa.finde_sitzungen(store, "Wann tagt der Verkehrsausschuss?")[0]["session_date"] == bald
     store.close()
 
@@ -397,4 +399,62 @@ def test_datum_ohne_jahr_findet_die_terminierte_sitzung(tmp_path):
     # Mit Jahr: der Kalender-Eintrag, auch ohne Sitzungsnummer.
     mit_jahr = qa.finde_sitzungen(store, f"Was steht am {tag}{bald.year} im Rat an?")
     assert [s["session_date"] for s in mit_jahr] == [bald.isoformat()]
+    store.close()
+
+
+@pytest.mark.parametrize("frage, zeitform, erwartet", [
+    ("Worum ging es im Verkehrsausschuss im Dezember 2026?", "past", ("2026-12-01", "2026-12-31")),
+    ("Was hat der Rat Ende September beschlossen?", "past", ("2026-09-19", "2026-09-30")),
+    # Ohne Jahr entscheidet die Zeitform, sonst der Abstand zu heute.
+    ("Was steht im Januar im Schulausschuss an?", "future", ("2027-01-01", "2027-01-31")),
+    ("Worum ging es im Januar im Schulausschuss?", "past", ("2026-01-01", "2026-01-31")),
+    ("Was war letzten Monat im Bauausschuss los?", "", ("2026-11-01", "2026-11-30")),
+    ("Was hat der Rat diese Woche beschlossen?", "", ("2026-12-21", "2026-12-27")),
+    # Spannen, Tage und Vergleiche sind kein Sitzungsmonat.
+    ("Was hat der Rat seit September 2026 beschlossen?", "past", None),
+    ("Was hat der Rat von März bis Mai 2026 beschlossen?", "past", None),
+    ("Was wurde am 21. Dezember 2026 beschlossen?", "past", None),
+])
+def test_zeitraum_einer_sitzungsfrage(frage, zeitform, erwartet):
+    funde = session_periods.periods_in(frage, date(2026, 12, 24), zeitform)
+    assert (funde[0] if funde else None) == erwartet
+
+
+@pytest.mark.parametrize("frage, heute, erwartet", [
+    ("Was hat der neue Rat in seiner ersten Sitzung nach der Wahl entschieden?", date(2026, 12, 24), "2026-11-01"),
+    ("Was wurde in der konstituierenden Sitzung beschlossen?", date(2029, 5, 2), "2026-11-01"),
+    # Nach der Wahl im September tagt der neue Rat erst ab November.
+    ("Wann ist die erste Sitzung des neuen Rats?", date(2026, 10, 2), "2026-11-01"),
+    ("Was hat der Rat in der ersten Sitzung nach der Wahl 2021 beschlossen?", date(2026, 12, 24), "2021-11-01"),
+    ("Was war die erste Sitzung 2025?", date(2026, 12, 24), None),
+    ("Was ändert sich nach der Wahl als Erstes?", date(2026, 12, 24), None),
+])
+def test_erste_sitzung_der_ratsperiode(frage, heute, erwartet):
+    assert session_periods.first_session_since(frage, heute) == erwartet
+
+
+def test_mitteilungen_zu_einer_sitzung(tmp_path):
+    """Am 21.12.2026 senkte der Rat die vorgeschlagenen 80 auf 75 Cent. Die
+    Tagesordnung kannte nur die 80, die Pressemitteilung vom Morgen danach die 75."""
+    store = CouncilStore(tmp_path / "c.sqlite")
+    with store._conn:
+        store._conn.execute(
+            "INSERT INTO council_sessions (ksinr, committee, session_date, session_time, location, fetched_at) "
+            "VALUES (1, 'Verkehrsausschuss', '2026-12-14', '', '', ''), (2, 'Rat', '2026-12-21', '', '', '')")
+    for n, (titel, text) in enumerate([
+        ("Parkgebühren steigen moderater als vorgesehen",
+         "Der Rat der Stadt hat in seiner Sitzung am Montag, 21. Dezember, einem Kompromiss zugestimmt."),
+        # Nennt den Tag, aber nicht den Rat.
+        ("Parkgebühren: Automaten in der Innenstadt gestört", "Am Montag, 21. Dezember, fielen sechs Geräte aus."),
+        # Nennt den Rat, aber nichts von der Tagesordnung.
+        ("Weihnachtsmarkt endet", "Wie der Rat am 21. Dezember beschloss, bleibt der Platz gesperrt."),
+        # Kündigt nur an.
+        ("Parkgebühren: Am 21. Dezember tagt der Rat", "Der Rat berät am 21. Dezember."),
+    ]):
+        store.save_presse(f"https://example.org/{n}", n, titel, "2026-12-22", text)
+    agenda = [{"title": "Eröffnung der Sitzung"}, {"title": "Änderung der Verordnung über Parkgebühren"}]
+    for tag in ("2026-12-14", "2026-12-21"):  # im Ausschuss beraten, im Rat eine Woche später geändert
+        assert [p["title"] for p in qa.session_releases(store, tag, agenda)] == [
+            "Parkgebühren steigen moderater als vorgesehen"]
+    assert qa.session_releases(store, "2026-11-30", agenda) == []
     store.close()

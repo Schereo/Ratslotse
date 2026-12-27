@@ -21,7 +21,7 @@ from council.store_trends import WORD_ROW_LIMIT
 from council.topics import POLICY_FIELDS
 from council.trends import (FIRST_YEAR, MIN_EVENING, NEW_WORDS, SUGGESTIONS, TOPICS, Word, field_of,
                             is_formal, lead_and_condition, main_rows, minutes_between, months_back, movement, other_forms,
-                            parse_word, piles, short_title, subject_key, topics_of, windows)
+                            parse_word, piles, says_nothing, short_title, subject_key, topics_of, windows)
 
 from .antworten import (TrendDebate, TrendDecision, TrendEvening, TrendField, TrendItem, TrendNewWord,
                         TrendPile, TrendSheet, TrendsOverview, TrendSubject, TrendTopic, TrendTopicLink,
@@ -224,9 +224,10 @@ def _piles(store: CouncilStore, since: str) -> list[TrendPile]:
 
     def sheet(d: dict) -> TrendSheet:
         text, condition = lead_and_condition(d["simple_summary"])
-        return {"decision_id": d["id"], "title": short_title(d["title"]), "date": d["session_date"],
+        title = short_title(d["title"])
+        return {"decision_id": d["id"], "title": title, "date": d["session_date"],
                 "committee": short_committee(d["committee"]), "outcome": d["outcome"], "vote": d["vote"], "no_votes": d["no_votes"],
-                "text": text, "condition": condition, "topic": topics.get(d["id"])}
+                "text": title if says_nothing(text) else text, "condition": condition, "topic": topics.get(d["id"])}
     return [{"field": field, "label": POLICY_FIELDS[field][0], "sheets": [sheet(d) for d in pile]}
             for field, pile in chosen.items() if field in POLICY_FIELDS]
 
@@ -247,6 +248,7 @@ def build(store: CouncilStore, today: date | None = None) -> TrendsOverview:
         "rising": rising,
         "falling": falling,
         "suggestions": [{"word": w, "field": field_of(w)} for w in SUGGESTIONS],
+        "first_word": word_history(store, cast(Word, parse_word(SUGGESTIONS[0])), today),
         "new_words": _new_words(store),
         "votes_since": PREVIOUS_BEGIN,
         "votes": sum(s["votes"] for s in shares),

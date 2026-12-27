@@ -28,7 +28,7 @@ from .antworten import Health, Ready
 from .body_limit import AnfrageGroesseBegrenzen
 from .config import get_settings
 from .schemas import AppConfigOut, AppElectionOut
-from .routers import today, account, admin, auth, auth_apple, auth_passkey, benchmarks, bookmarks, notes, shared_notes, council, districts, fact_check, feedback, kommunalwahl, news, onboarding, plans, push, quiz, social, topics, badges, calendar, mcp, mcp_oauth, tippspiel, tools, wahlabend
+from .routers import today, account, admin, auth, auth_apple, auth_passkey, benchmarks, bookmarks, notes, shared_notes, council, districts, fact_check, feedback, follow, kommunalwahl, news, onboarding, plans, push, quiz, social, topics, badges, calendar, mcp, mcp_oauth, tippspiel, tools, unsubscribe, wahlabend
 from .session import KeinCacheMitSitzung, SitzungsVerlaengerung
 from . import system_monitor
 
@@ -219,6 +219,9 @@ def _deep_jobs_aufraeumen() -> None:
             n = store.deep_jobs_frist_abgelaufen()
             if n:
                 logger.info("%d Recherchen nach Ablauf der Speicherfrist gelöscht", n)
+            n = store.qa_answer_records_expired()
+            if n:
+                logger.info("%d Kopien von Antworten nach Ablauf der Speicherfrist gelöscht", n)
         finally:
             store.close()
     except Exception:  # noqa: BLE001 — Aufräumen darf den Start nie verhindern
@@ -336,6 +339,7 @@ app.include_router(shared_notes.invites_router)
 app.include_router(today.router)
 app.include_router(topics.router)
 app.include_router(topics.sub_router)
+app.include_router(follow.router)
 app.include_router(admin.router)
 app.include_router(benchmarks.router)
 app.include_router(fact_check.router)
@@ -358,6 +362,7 @@ app.include_router(tippspiel.router)
 app.include_router(mcp.router)
 app.include_router(mcp_oauth.router)
 app.include_router(tools.router)
+app.include_router(unsubscribe.router)
 
 # Die abgelegten Social-Bilder öffentlich ausliefern — Instagram holt sie
 # selbst, also darf hier kein Token davor.

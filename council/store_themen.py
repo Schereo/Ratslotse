@@ -90,6 +90,12 @@ class ThemenMixin(StoreBasis):
             row["report_text"] = maskieren(excerpt(doc.get("raw_text") or "", 1600))
         return rows
 
+    def search_titles(self, ids: list[int]) -> dict[int, str]:
+        """{decision: its short title}, where the classification wrote one."""
+        return {r["id"]: r["seo_title"] for r in self._conn.execute(
+            "SELECT id, seo_title FROM council_decisions WHERE seo_title IS NOT NULL "
+            f"AND id IN ({','.join('?' * len(ids))})", ids)}
+
     def save_search_metadata(self, results: dict) -> int:
         """Archive pass: leave existing classifications and complete pairs alone."""
         rows = [(r["seo_title"], r["seo_description"], did) for did, r in results.items()
@@ -589,7 +595,8 @@ class ThemenMixin(StoreBasis):
                LEFT JOIN council_protocols p ON p.ksinr = d.ksinr
                WHERE el.entity_id = ? ORDER BY cs.session_date DESC""", (ent["id"],)).fetchall()
         meta = self._conn.execute(
-            "SELECT description, lat, lon, geojson FROM council_entity_meta WHERE slug = ?", (slug,)).fetchone()
+            "SELECT description, lat, lon, geojson FROM council_entity_meta WHERE slug = ?",
+            (ent["slug"],)).fetchone()
         geo = None
         if meta and meta["lat"] is not None and meta["lon"] is not None:
             geo = {"lat": meta["lat"], "lon": meta["lon"],

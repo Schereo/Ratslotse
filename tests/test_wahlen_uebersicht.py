@@ -60,7 +60,7 @@ def test_jede_zeile_sagt_ihr_ergebnis_in_einem_satz():
     assert zeilen["ratswahl-2021"]["summary"] == "GRÜNE 16, SPD 15, CDU 9, DIE LINKE. 4 — 50 Sitze"
     assert zeilen["ob-2026"]["summary"] == "Ulf Prange 33,2 % · Stichwahl"
     # Die Stichwahl hat noch keine Zahlen — und behauptet auch keine.
-    # 30.792 von 59.734 Stimmen sind 51,5485 %. Die Stadt schreibt 51,55 — wer
+    # 30.792 von 59.737 Stimmen sind 51,5459 %. Die Stadt schreibt 51,55 — wer
     # das noch einmal rundet, landet bei 51,6. Richtig ist 51,5 (s. rounding).
     assert zeilen["ob-stichwahl-2026"]["summary"] == "Jascha Rohr 51,5 %"
 
@@ -130,11 +130,12 @@ def test_alles_haengt_am_schalter(monkeypatch):
 def test_amtlich_steht_nur_da_wo_es_vermerkt_ist():
     """„Kein amtliches Ergebnis" stand bis 10/2026 unter jeder Wahl — auch
     unter der Ratswahl, deren amtliches Endergebnis seit dem 24.09. im Repo
-    liegt (``wahl_einfrieren.py --stand amtlich``). Die Stichwahl ist dort
-    als vorläufig eingefroren und bleibt es, bis jemand nachzieht."""
+    liegt (``wahl_einfrieren.py --stand amtlich``). Both rounds of the mayoral
+    election were settled on 16.09. and 01.10.2026."""
     zeilen = _zeilen()
     assert zeilen["ratswahl-2026"]["result_status"] == "amtlich"
-    assert zeilen["ob-stichwahl-2026"]["result_status"] == "vorlaeufig"
+    assert zeilen["ob-stichwahl-2026"]["result_status"] == "amtlich"
+    assert zeilen["ob-2026"]["result_status"] == "amtlich"
     # 2021 ist die Referenz, gegen die die Sitzrechnung geprüft ist — das
     # amtliche Endergebnis (Stand der Präsentation 16.09.2021).
     assert zeilen["ratswahl-2021"]["result_status"] == "amtlich"

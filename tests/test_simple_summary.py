@@ -49,6 +49,27 @@ def test_selection_and_save(tmp_path):
     store.close()
 
 
+def test_reports_are_selected_by_their_template_and_an_empty_text_is_final(tmp_path):
+    """„Zur Kenntnis genommen“ says nothing — the template does. An empty text
+    means „nothing to tell“; asked again every week, those rows would block
+    everything older."""
+    store = _store_with_decisions(tmp_path)
+    with store._conn:
+        store._conn.execute("INSERT INTO council_templates (kvonr, kind, raw_text, fetched_at) "
+                            "VALUES (9, 'Bericht', ?, '2026-06-01')",
+                            ("Die Brücke wird saniert. " * 60,))
+        store._conn.execute("UPDATE council_decisions SET kvonr = 9 WHERE title = 'Bericht'")
+    pending = store.decisions_needing_simple_summary()
+    assert {d["title"] for d in pending} == {"Museumskonzept", "Radweg", "Bericht"}
+    report = next(d for d in pending if d["title"] == "Bericht")
+    assert report["template_text"].startswith("Die Brücke")
+    store.save_simple_summary(report["id"], "")
+    assert "Bericht" not in {d["title"] for d in store.decisions_needing_simple_summary()}
+    # Shipped apps show ``simple_summary ?? summary``: "" would win and leave the card blank.
+    assert store.get_decision(report["id"])["simple_summary"] is None
+    store.close()
+
+
 def _fake_resp(payload: dict):
     msg = SimpleNamespace(content=json.dumps(payload, ensure_ascii=False))
     return SimpleNamespace(choices=[SimpleNamespace(message=msg)])

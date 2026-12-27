@@ -87,13 +87,18 @@ def council_preview(name: str, *, person: dict | None, seat: ElectedMember | Non
 
 def advisory_preview(person: dict) -> SharePreview:
     """Associations, advisory boards, experts: not for search engines
-    (``noindex``), but their links are shared like any other."""
+    (``noindex``), but their links are shared like any other.
+
+    The years are those of the minutes, as on the page: minutes lag by weeks,
+    so nothing here says whether somebody still sits there today."""
     card = f"{person['name']} ({person['party']})" if person.get("party") else person["name"]
-    return {"title": card, "page_title": f"{card} · Beratendes Ausschussmitglied in Oldenburg | Ratslotse",
-            "description": " ".join(filter(None, (
-                f"{card} berät einen Ausschuss der Stadt Oldenburg." if len(person.get("committees") or []) == 1
-                else f"{card} berät Ausschüsse der Stadt Oldenburg.",
-                _speeches(person.get("speeches_total") or 0))))}
+    first, last = (str(person.get(k) or "")[:4] for k in ("active_from", "active_to"))
+    years = first if first == last else f"{first} bis {last}"
+    where = "in einem Ausschuss" if len(person.get("committees") or []) == 1 else "in Ausschüssen"
+    lead = f"{card}: laut Protokollen {years + ' ' if years else ''}beratend {where} der Stadt Oldenburg."
+    return {"title": card,
+            "page_title": f"{card} · beratend {where}{', ' + years if years else ''} | Ratslotse",
+            "description": " ".join(filter(None, (lead, _speeches(person.get("speeches_total") or 0))))}
 
 
 def administration_preview(person: dict) -> SharePreview:

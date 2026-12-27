@@ -36,7 +36,7 @@ from html import escape
 
 from kern import digest_email, notify
 
-from . import live_agenda, ris, session_highlight, session_report
+from . import dissent, live_agenda, ris, session_highlight, session_report
 from .ergebnisse import VOTE_WORT, datum_lang, sitzung_href
 
 #: The grey of the quiet lines, as in ``kern.digest_email``.
@@ -64,7 +64,7 @@ def _votes(r: dict) -> str:
     """"mehrheitlich · 5 dagegen · 9 Enthaltungen" — only what was heard."""
     parts = [VOTE_WORT[r["vote"]]] if r.get("vote") in VOTE_WORT else []
     if r.get("no_votes"):
-        parts.append(f"{r['no_votes']} dagegen")
+        parts.append(dissent.counted(r))
     if r.get("abstentions"):
         parts.append(f"{r['abstentions']} Enthaltung{'en' if r['abstentions'] != 1 else ''}")
     return " · ".join(parts)

@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from council.locations import (  # noqa: E402
+    canonical_location_name,
     extract_explicit_locations,
     location_slug,
     location_is_incidental,
@@ -97,8 +98,8 @@ def deterministic_changes(
                 if not location_is_incidental(decision["title"], row,
                                               catalog_places=place_catalog)]
         for row in rows:
-            slug, name = kanonisch.get(
-                variant_key(row["name"]), (location_slug(row["name"]), row["name"]))
+            slug, name = kanonisch.get(variant_key(row["name"]), (
+                location_slug(canonical_location_name(row["name"])), canonical_location_name(row["name"])))
             row = {**row, "name": name}
             old = expected.setdefault(decision["id"], {}).get(slug)
             if old is None or row["confidence"] > old["confidence"]:

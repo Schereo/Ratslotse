@@ -13,14 +13,13 @@ import { useGlide } from "@/lib/use-glide";
 import { useImBild } from "@/lib/use-im-bild";
 import { cn, formatDate } from "@/lib/utils";
 import { FieldIcon } from "./field-icon";
+import { CONTESTED, DIVIDED_ROW as ROW, EVENINGS, Head } from "./frame";
 import { useItemHref } from "./item-link";
 import { ReadCard, useSpot } from "./reading";
 import { YearColumns } from "./year-columns";
 import type { Overview } from "./view";
 
 const percent = (part: number, whole: number) => Math.round((100 * part) / whole);
-
-const ROW = "grid grid-cols-[9.5rem_minmax(0,1fr)_3.5rem] gap-2 sm:gap-3";
 
 /** How far a field is from the average: a bar that runs from the common line to
  *  its own share. Under the pointer a card names the latest decision behind it
@@ -40,7 +39,7 @@ export function Divided({ data }: { data: Overview }) {
   const [counted, ...rows] = useGlide([total, ...shares], inView);
   return (
     <Card className="p-4 sm:p-6">
-      <h3 className="font-display text-base font-semibold text-foreground">Worüber der Rat uneins ist</h3>
+      <Head of="divided" />
       <p className="mt-3 flex items-center gap-4">
         <span className="shrink-0 font-display text-4xl font-bold tabular-nums tracking-tight text-foreground">
           <span aria-hidden>{Math.round(counted)} %</span><span className="sr-only">{total} %</span>
@@ -117,7 +116,7 @@ export function Divided({ data }: { data: Overview }) {
       </div>
       {data.contested.length > 0 && (
         <>
-          <h4 className="mt-5 border-t border-border/60 pt-4 text-sm font-semibold text-foreground">Mit den meisten Gegenstimmen beschlossen</h4>
+          <h4 className="mt-5 border-t border-border/60 pt-4 text-sm font-semibold text-foreground">{CONTESTED}</h4>
           <ul className="mt-1 divide-y divide-border/60">
             {data.contested.map((v) => (
               <li key={v.decision_id}>
@@ -200,8 +199,7 @@ export function LongestDebates({ data }: { data: Overview }) {
   if (data.debates.length === 0) return null;
   return (
     <Card className="p-4 sm:p-6">
-      <h3 className="font-display text-base font-semibold text-foreground">Worüber am meisten gesprochen wurde</h3>
-      <p className="mt-0.5 text-sm text-muted-foreground">Wortbeiträge zu einem Punkt in einer Sitzung, letzte zwölf Monate.</p>
+      <Head of="debates" />
       <ol ref={box} className="-mb-3 mt-1 divide-y divide-border/60">
         {data.debates.map((d, i) => (
           <DebateRow key={`${d.ksinr}-${d.title}`} d={d} place={i} most={data.debates[0].contributions} inView={inView} spot={spot(i)} />
@@ -253,9 +251,9 @@ export function Evenings({ data }: { data: Overview }) {
   const hours = Math.ceil(Math.max(...data.evenings.map((x) => x.longest.minutes)) / 60);
   const y = (minutes: number) => `${(minutes / (hours * 60)) * 100}%`;
   return (
-    <Card className="grid gap-x-10 gap-y-5 p-4 sm:p-6 @3xl:grid-cols-[15rem_minmax(0,1fr)]">
+    <Card className={EVENINGS}>
       <div className="flex flex-col">
-        <h3 className="font-display text-base font-semibold text-foreground">Wie lange der Rat tagt</h3>
+        <Head of="evenings" />
         <div className="mt-3 flex items-center gap-4">
           <Dial minutes={shown} longest={longest} />
           <p className="font-display text-4xl font-bold tabular-nums tracking-tight text-foreground">

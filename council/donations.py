@@ -197,6 +197,11 @@ def pruefe_zweitstelle(kopf: float | None, section: str | None) -> tuple[str | N
     return None, teile
 
 
+#: Where the series starts — without gaps since February 2018. The archive back
+#: to 2006 lies in the holdings too, but nobody has checked those years.
+SINCE = 2018
+
+
 def erkenne(title: str | None) -> bool:
     """Ist das eine Zuwendungs-Annahme?"""
     return bool(TITEL.search((title or "").strip()))
@@ -228,6 +233,11 @@ def lies(zeilen: Iterable[dict]) -> dict:
             continue
         zaehler["zeilen"] += 1
         nr = z.get("template_number")
+        if not nr:
+            # Six postponed items carry no number in the minutes. Without one
+            # there is no template to check against and nothing to link to.
+            zaehler["ohne_vorlagennummer"] += 1
+            continue
         raw = z.get("raw_text")
 
         if (z.get("outcome") or "") != "accepted":

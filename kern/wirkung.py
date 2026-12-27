@@ -136,6 +136,73 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         seiten=("/council/sitzung", "/council/punkt"),
     ),
     Messung(
+        key="sitzung-vorbereitung",
+        titel="Tagesordnungspunkt: woher er kommt, wohin er geht",
+        frage=("Hilft beim Vorbereiten, was vor und nach der Sitzung liegt — geht jemand "
+               "von einem Punkt zu einer früheren Station, einer genannten Vorlage oder "
+               "der Themenseite weiter?"),
+        ziel=("Mindestens jedes fünfte Konto, das auf einer Punkt-Seite Vorgeschichte oder "
+              "nächste Station sieht, öffnet etwas daraus. Vorher: 237 von 393 Punkten der "
+              "Sitzungen von September bis Dezember 2026 kannten nur diese eine Sitzung."),
+        pruefen_am="2027-03-31",
+        trichter=(
+            Trichter("Weg eines Punkts", ("item_path_shown", "item_path_opened")),
+        ),
+    ),
+    Messung(
+        key="tagesordnung-liste",
+        titel="Tagesordnung als Liste, am Handy von selbst",
+        frage=("Kommt man mit der Liste schneller zu einem Punkt — öffnen Leute aus ihr heraus "
+               "etwas, statt die Sitzung wieder zu verlassen?"),
+        ziel=("Mindestens jedes dritte Konto, das die Liste sieht, öffnet daraus einen Punkt. "
+              "Vorher: nicht gezählt; die Tagesordnung des Rats vom 21.12.2026 mit 46 "
+              "öffentlichen Punkten war am Handy rund 16 Bildschirme lang."),
+        pruefen_am="2027-03-31",
+        trichter=(
+            Trichter("Von der Liste zum Punkt", ("agenda_list_shown", "agenda_list_opened")),
+            Trichter("Suche in der Tagesordnung", ("agenda_list_shown", "agenda_searched")),
+        ),
+    ),
+    Messung(
+        key="app-sitzung",
+        titel="Sitzung in der App: Kurs, Etappen, zwei Spalten auf dem iPad",
+        frage=("Gehen Leute mit der App eine Tagesordnung durch — öffnen sie aus der Sitzung "
+               "heraus einzelne Punkte?"),
+        ziel=("Mindestens jedes dritte Konto, das in der App eine Sitzung öffnet, öffnet daraus "
+              "einen Punkt. Vorher: nicht gezählt; die App zeigte die Tagesordnung als eine "
+              "lange Liste ohne Etappen und ohne die wichtigen Punkte vorn."),
+        pruefen_am="2027-03-31",
+        trichter=(
+            Trichter("Von der Sitzung zum Punkt", ("app_session_shown", "app_session_item")),
+        ),
+    ),
+    Messung(
+        key="app-mitlesen",
+        titel="Mitlesen und Mitschrieb in der App",
+        frage=("Sitzen Leute mit der App in einer Sitzung und schreiben darin mit?"),
+        ziel=("Mindestens fünf Konten öffnen das Mitlesen, und mindestens zwei davon schreiben "
+              "zu einem Punkt etwas mit. Die Zahl ist klein, weil es um die geht, die im Saal "
+              "sitzen. Vorher: in der App nicht möglich."),
+        pruefen_am="2027-03-31",
+        trichter=(
+            Trichter("Vom Mitlesen zum Mitschrieb", ("app_follow_shown", "app_transcript_saved")),
+        ),
+    ),
+    Messung(
+        key="frag-am-punkt",
+        titel="„Frag den Rat“ am Tagesordnungspunkt",
+        frage=("Fragt jemand dort, wo die Unterlagen liegen — und antwortet Ratslotse "
+               "dann auch aus ihnen?"),
+        ziel=("Mindestens jedes fünfte Konto, das fragt, fragt auch an einem Punkt oder "
+              "Beschluss, und bei drei von vier dieser Konten steht eine Unterlage des "
+              "Punkts als Beleg. Vorher: In 64 Testfragen zitierte keine Antwort eine "
+              "Unterlage des Punkts, vor dem man stand."),
+        pruefen_am="2027-03-31",
+        trichter=(
+            Trichter("Fragen am Punkt", ("ai_question", "item_question", "item_question_own")),
+        ),
+    ),
+    Messung(
         key="aenderungen-verlinkt",
         titel="Geänderte Tagesordnung: Zeilen führen zum Punkt",
         frage=("Kommt, wer an einer anstehenden Sitzung „Zuletzt geändert“ sieht, "
@@ -192,6 +259,88 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
               "22.11. bis 21.12.2026, bei 15 Konten mit Zugang)."),
         pruefen_am="2027-03-01",
         seiten=("/werkzeuge", "/werkzeuge/mehrheiten"),
+    ),
+    Messung(
+        key="eigene-sitzungen",
+        titel="Sitzungsvorbereitung",
+        frage="Bereiten sich Ratsmitglieder von dort aus auf ihre Sitzungen vor?",
+        ziel=("Mindestens 40 Aufrufe in 30 Tagen, bei 15 Konten mit Zugang und rund 15 Sitzungen im "
+              "Februar und März. Vorher standen die eigenen Gremien nur mit dem nächsten Termin auf "
+              "der Übersicht der Werkzeuge."),
+        pruefen_am="2027-03-31",
+        seiten=("/werkzeuge/sitzungsvorbereitung",),
+    ),
+    Messung(
+        key="haushalt-kompakt",
+        titel="Haushalt: direkt zu den Kapiteln",
+        frage=("Geht, wer auf der Haushalts-Übersicht landet, in ein Kapitel weiter — statt vor "
+               "einer langen Seite umzukehren?"),
+        # Page views, no path: a chapter opened from a search engine counts the
+        # same as one opened from the overview. So the target is the change after
+        # switching on, not a share of visits.
+        ziel=("Auf zwei Aufrufe der Übersicht kommt mindestens einer eines der sechs verlinkten "
+              "Kapitel, und mehr als vor dem Einschalten. Gezählt werden alle Aufrufe, auch die "
+              "direkt aus einer Suchmaschine: Es zählt die Veränderung. Vorher stand der erste Weg "
+              "zu einem Kapitel am Handy auf dem sechsten Bildschirm von sechzehn."),
+        pruefen_am="2027-03-31",
+        seiten=("/haushalt", "/haushalt/einnahmen", "/haushalt/produkte",
+                "/haushalt/investitionen", "/haushalt/schulden", "/haushalt/mitreden",
+                "/haushalt/labor"),
+    ),
+    Messung(
+        key="suche-vorgaenge",
+        titel="Suche: eine Karte je Vorlage, Themenseite zuerst",
+        frage="Findet, wer etwas sucht, danach auch einen Treffer, den er öffnet?",
+        ziel=("Mindestens zwei von drei Konten, die suchen, öffnen einen Treffer oder die "
+              "Themenseite. Vorher ungezählt; die alte Liste meldet dasselbe Ereignis, die Wochen "
+              "vor dem Anschalten sind also der Vergleich."),
+        pruefen_am="2027-03-31",
+        trichter=(Trichter("Suche", ("search", "search_hit_opened")),),
+    ),
+    Messung(
+        key="kurzantwort",
+        titel="Kurzfassung oben auf jeder Beschluss-Seite",
+        frage=("Lesen Besucher aus der Suche eher weiter, seit auch Berichte und kurze Beschlüsse "
+               "mit einer Erklärung beginnen?"),
+        ziel=("Mindestens 25 Prozent der Gäste, die über Suche oder Link kommen, öffnen eine "
+              "zweite Seite (19. bis 23.12.2026: 23 von 146, 16 Prozent)."),
+        pruefen_am="2027-03-01",
+        ergebnis="gaeste_zweite_seite",
+    ),
+    Messung(
+        key="folgen-per-mail",
+        titel="Verfolgen nur mit E-Mail-Adresse",
+        frage=("Verfolgen mehr Besucher ein Thema, wenn eine Adresse genügt und kein Konto "
+               "nötig ist?"),
+        ziel=("Mindestens 15 bestätigte Themen in 30 Tagen, und mindestens die Hälfte der "
+              "verschickten Mails wird bestätigt. Vorher (07. bis 23.12.2026): 14 Gäste auf der "
+              "Registrierung, 4 Themen von Beschluss-Seiten aus."),
+        pruefen_am="2027-03-31",
+        ergebnis="folgen_per_mail",
+    ),
+    Messung(
+        key="bescheid",
+        titel="Knopf „Bescheid“ und „Was du verfolgst“",
+        frage=("Lassen sich mehr Leute Bescheid geben, wenn ein Tipp auf der Seite selbst genügt?"),
+        ziel=("Mindestens 20 Prozent der Konten, die den Knopf sehen, schalten dort eine Meldung ein. "
+              "Und je Woche kommen mindestens doppelt so viele verfolgte Vorgänge und "
+              "Ergebnis-Hinweise dazu wie in den vier Wochen vor dem Einschalten."),
+        pruefen_am="2027-03-31",
+        trichter=(Trichter("Knopf „Bescheid“", ("bescheid_shown", "bescheid_on")),),
+        ergebnis="bescheid",
+    ),
+    Messung(
+        key="beschluss-kopf",
+        titel="Beschluss-Seite mit kurzem Kopf und Reitern",
+        frage=("Kommt, wer einen Beschluss öffnet, über den Überblick hinaus — zu einem "
+               "weiteren Reiter oder zu einer Quelle im Ratsinfo?"),
+        ziel=("Mindestens jedes dritte Konto, das einen Beschluss öffnet, öffnet dort einen weiteren "
+              "Reiter oder eine Quelle. Vorher nicht gezählt: Alles stand auf einer Seite, die "
+              "am Telefon acht Bildschirme lang war."),
+        pruefen_am="2027-03-31",
+        trichter=(
+            Trichter("Beschluss-Seite", ("decision_page_shown", "decision_page_more", "decision_page_source")),
+        ),
     ),
     Messung(
         key="beschluesse-feed",
@@ -290,6 +439,23 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ),
     ),
     Messung(
+        key="heute-neu",
+        titel="Heute: neue Treffer, Frage-Feld, große Themen",
+        frage=("Führt „Heute“ weiter — zu den neuen Treffern der eigenen Themen, zu einer "
+               "Frage, zu einem großen Thema?"),
+        ziel=("Mindestens jedes dritte Konto, dem neue Treffer gezeigt werden, öffnet einen "
+              "davon, und mindestens jedes zehnte Konto auf „Heute“ stellt von dort eine Frage. "
+              "Vorher nicht gezählt: Die Seite nannte die Treffer nicht, „Frag den Rat“ war ein "
+              "Knopf auf die Fragen-Seite."),
+        pruefen_am="2027-03-31",
+        trichter=(
+            Trichter("Weiter von Heute", ("today_shown", "today_opened")),
+            Trichter("Neue Treffer", ("today_hits_shown", "today_hits_opened")),
+            Trichter("Frage von Heute aus", ("today_shown", "today_question_asked")),
+            Trichter("Große Themen", ("today_shown", "today_topic_opened")),
+        ),
+    ),
+    Messung(
         key="parteien-seite",
         titel="Parteien-Seite: der Rat von heute",
         frage=("Zeigt die neue Parteien-Seite etwas, wofür Leute wiederkommen: wer was "
@@ -384,6 +550,19 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ziel="Keine von Hand gesichtete Abweichung (`differs`) ist ein Fehlalarm (`false_alarm`).",
         pruefen_am="2027-03-22",
         ergebnis="live_faktencheck",
+    ),
+    Messung(
+        key="startseite-suche",
+        titel="Startseite: Suchfeld im Kopf, Echtes aus dem Rat",
+        frage=("Gehen Gäste von der Startseite weiter, wenn sie dort gleich suchen "
+               "können und sehen, worum es im Rat gerade geht?"),
+        # Page views, no path: nobody counts who came from the start page. So the
+        # target is the change against the span before switching on.
+        ziel=("Auf fünf Aufrufe der Startseite ohne Konto kommt mindestens einer der Suche "
+              "oder der Registrierung, und beide liegen über der Zeit vor dem Einschalten. "
+              "Gezählt werden alle Aufrufe, auch die direkt aus einer Suchmaschine."),
+        pruefen_am="2027-03-31",
+        seiten=("/", "/suche", "/council/thema", "/register"),
     ),
     Messung(
         key="mails-neu-gestaltet",

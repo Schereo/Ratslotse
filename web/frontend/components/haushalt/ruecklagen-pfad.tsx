@@ -20,7 +20,7 @@ const B = 300, H = 74, OBEN = 6, UNTEN = 16;
 export function RuecklagenPfadGrafik({ ohne, mit }: { ohne: Pfad; mit: Pfad }) {
   const years = ohne.punkte.map((p) => p.year);
   if (years.length < 2) return null;
-  const startJahr = years[0] - 1;
+  const startJahr = ohne.startJahr;
   const x = (year: number) =>
     ((year - startJahr) / (years[years.length - 1] - startJahr)) * B;
   const y = (as_of: number) =>

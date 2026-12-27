@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState, ReactNode, useC
 import { useQueryClient } from "@tanstack/react-query";
 import type { AppleCredential } from "./apple";
 import { api, ApiError, setUnauthorizedHandler } from "./api";
+import { dropEarlyData } from "./early-data";
 import { kontoDatenRaeumen } from "./konto-raeumen";
 import { setBadgeKonto } from "./badge-ereignis";
 import { User } from "./types";
@@ -35,21 +36,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [authFehler, setAuthFehler] = useState(false);
   // Every answer that settles who is signed in — sign-in, sign-out, a 401 —
   // also ends an earlier failure; otherwise badge events (below) keep waiting.
-  const kontoSteht = useCallback((u: User | null) => {
+  // What the page asked for in advance (lib/early-data.ts) belongs to whoever it
+  // was loaded for, an account or a guest. Only the first `/auth/me` is about
+  // them; every other answer may be about someone else.
+  const kontoSteht = useCallback((u: User | null, ersteAntwort = false) => {
+    if (!ersteAntwort) dropEarlyData();
     setUser(u);
     setAuthFehler(false);
   }, []);
 
+  const gefragt = useRef(false);
   const refresh = useCallback(async () => {
+    const ersteAntwort = !gefragt.current;
+    gefragt.current = true;
     try {
       const u = await api.get<User>("/auth/me");
-      kontoSteht(u);
+      kontoSteht(u, ersteAntwort);
     } catch (e) {
       // Nur ein 401 heißt „nicht angemeldet". Bis 10/2026 landete auch jeder
       // 5xx und jedes Funkloch beim ersten Laden auf der Anmeldung — bei
       // jedem Deploy also alle, die gerade eine Seite öffneten.
       if (e instanceof ApiError && e.status === 401) {
-        kontoSteht(null);
+        kontoSteht(null, ersteAntwort);
       } else {
         // Ein schon geladenes Konto bleibt stehen.
         setAuthFehler(true);

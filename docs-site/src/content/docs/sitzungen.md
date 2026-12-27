@@ -73,6 +73,30 @@ Der Scraper ersetzt ihn beim Einlesen (`council/citizen_questions.py`), also
 fehlt er auch im MCP-Dienst, in Änderungsmails und in „Frag den Rat“. Ohne
 lesbaren Betreff bleibt „Einwohnerfrage 3“.
 
+### Die Tagesordnung als Liste
+
+Schalter `tagesordnung-liste`. Dieselbe Tagesordnung in zwei Ansichten: die
+Karten auf der Linie (`session-page.tsx`) und eine Liste mit einer Zeile je
+Punkt (`components/session/agenda-list.tsx`). Was beide brauchen, steht in
+`components/session/agenda-context.ts`.
+
+- **Vorgabe**: unter 744 px die Liste, darüber die Karten. Die eigene Wahl
+  liegt im Browser (`ratslotse.agenda-view`) und gilt für jede Sitzung
+  (`lib/agenda-view.ts`). Der Server liefert immer die Karten aus, weil in
+  ihnen der Text steht, den Suchmaschinen lesen.
+- **Sprünge**: Zeilen und Karten tragen dieselben Kennungen (`topDomId`,
+  `stageDomId`). Geteilte Punkte, die Bojen des Kurses und die Etappenleiste
+  führen deshalb in beiden Ansichten ans Ziel.
+- **Suche**: ab zehn öffentlichen Punkten, im Browser und ohne eigene Abfrage.
+  Alle Wörter müssen vorkommen, in Titel, Nummer, Antragsteller, Etappe,
+  Kurzfassung, Vorlagennummer oder im Titel einer Unterlage; den Text der
+  Unterlagen liest sie nicht. Steht das Wort nicht in der Zeile, zeigt sie die
+  Fundstelle. Das Suchwort steht in der Adresse (`?suche=`), damit die Treffer
+  nach dem Zurück aus einem Punkt wieder da sind.
+- **Titel**: `listTitle` lässt weg, was an jedem Punkt gleich ist („der Stadt
+  Oldenburg (Oldb)“), und stellt bei über- und außerplanmäßigen Ausgaben den
+  Betrag voran. Karten und Punkt-Seiten behalten den vollen Titel.
+
 ## Die Punkt-Seite
 
 Jeder Tagesordnungspunkt hat eine eigene Seite (`/council/punkt`) mit
@@ -83,14 +107,83 @@ jede Kopfzeile ausblendet.
 
 Die Lesespalte steht in Reitern: Überblick (Kurzfassung, Dossier, Haushalt,
 Wahlprogramme, Ähnliches), Argumente, Fraktionen, Vorgeschichte, Unterlagen
-und, hinter dem Schalter `notizen`, Meine Notiz. „Frag den Rat“ bleibt in der
-Seitenspalte. So stehen Notiz und Chat nebeneinander, und die Notiz bleibt
+und, hinter dem Schalter `notizen`, Meine Notiz. „Frag den Rat“ steht am
+Handy direkt unter dem Titel, auf breiten Bildschirmen in der Seitenspalte, die
+beim Lesen mitläuft. Es antwortet zuerst aus den
+[Unterlagen des Punkts](/docs/frag-den-rat/#auf-der-seite-eines-beschlusses-oder-punkts).
+So stehen Notiz und Chat nebeneinander, und die Notiz bleibt
 beim Scrollen neben einem langen Chat stehen. Nur der Notiz-Reiter wird
 gemerkt (`sessionStorage`): Wer eine Sitzung Punkt für Punkt mitschreibt,
 landet mit „Weiter“ wieder in der Notiz. Die folgenden Abschnitte sind die
 Bausteine dieser Seite. Sie haben eine gemeinsame Regel: Was ein
 Modell schreibt, wird im Code gegen die Quelle geprüft, und was sich nicht
 belegen lässt, erscheint nicht.
+
+### Beschluss und Punkt: ein Kopf, dann Reiter
+
+Schalter `beschluss-kopf`. Die Seite eines Beschlusses (`/council/decision`) und
+die eines Punkts bekommen denselben kurzen Kopf und dieselben Reiter
+(`web/frontend/components/council-detail/`): Überblick, Vorlage, Verlauf,
+Unterlagen, Meine Notiz, am Punkt dazu Argumente und Fraktionen. Eckdaten, Karte
+und „Frag den Rat“ stehen am Rechner daneben. Ohne den Schalter gelten die
+beiden Ansichten in `app/(app)/council/decision/view.tsx` und
+`app/(app)/council/punkt/view.tsx`; die Bausteine sind dieselben.
+
+- **Alle Reiter stehen im ausgelieferten HTML,** geschlossene mit
+  `display: none`. Suchmaschinen lesen sie, und beim Drucken über den Browser
+  stehen sie untereinander. Nur die Notiz wartet, bis sie jemand öffnet.
+- **Adressen von außen:** `#verlauf`, `#unterlagen`, `#notiz` und die übrigen
+  Namen öffnen den Reiter; ein Ziel innerhalb eines Reiters (`#antraege`,
+  `#abstimmung`, `#warum`) öffnet ihn und rollt dorthin. Der offene Reiter steht
+  in der Adresse, damit der Weg zurück wieder dort ankommt.
+- **Das Ergebnis** nennt die gezählten Stimmen mit dem Wort des Protokolls.
+  Auf welcher Seite die Gegenstimmen eines abgelehnten Antrags standen, sagt nur
+  der Reiter „Verlauf“, und nur, wo das Protokoll es hergibt
+  (`council/dissent.py`).
+- **Orte am Beschluss** (`places`) kommen aus derselben Rechnung wie am Punkt
+  (`council/punkt_umfeld.py`).
+- **Messung** `beschluss-kopf`: ob nach dem Öffnen ein weiterer Reiter oder eine
+  Quelle geöffnet wird, je Aufruf höchstens einmal, ohne zu speichern welche.
+
+### Was vor und nach der Sitzung liegt
+
+Schalter `sitzung-vorbereitung`, Daten aus `council/store_outlook.py`. Der
+Kurs bekommt sie nur auf Nachfrage (`session_course(ksinr, outlook=True)`);
+Mails und der Satz zur Sitzung rechnen weiter ohne sie.
+
+- **Nächste Stationen** (`next_stops`): Steht dieselbe Sache schon auf einer
+  späteren Tagesordnung, führt die Station dorthin. Sonst gilt der Plan aus
+  dem Kopf der Vorlage („Beratungsfolge“, `report_facts.planned_sequence`),
+  aber nur, wenn die Sitzung selbst darin steht, der Punkt hier weder vertagt
+  noch zurückgezogen wurde und nichts dagegen spricht, was seitdem geschah:
+  eine Vertagung unterwegs, eine andere Tagesordnung desselben Gremiums, ein
+  Beschluss des Rats, der Sitzungskalender. Ein geplanter Termin, der schon
+  vorbei ist, erscheint nie als Plan. Nachgerechnet an den Sitzungen von 2026:
+  192 von 198 geplanten öffentlichen Stationen kamen so, sechs wurden vertagt
+  oder umgelenkt. Der Verwaltungsausschuss steht als nichtöffentlich da. Im
+  Kalender fehlt er fast immer; er tagt am Abend des Rats und fällt mit dessen
+  Termin weg.
+- **Vorgeschichte über Nummern hinweg**: „26/0681“ und „26/0681/1“ sind eine
+  Sache, ebenso ein Antrag ohne Vorlage, der mit gleichem Titel, Absender und
+  Datum in mehreren Gremien steht (`course.motion_stem`). Zwei Monatsberichte
+  teilen sich das Jahr über eine Nummer (26/0019, 26/0019/1 …) und werden am
+  Titel erkannt und nicht verbunden. Die Zahl der Fassungen taugt dafür nicht:
+  Der Neubau der Grundschule Wechloy (24/0264) hat vier und ist eine Sache.
+  Innerhalb eines Tages entscheidet die Uhrzeit, der Ausschuss um 16 Uhr steht
+  vor dem Rat um 18 Uhr.
+- **In der Vorlage genannt** (`cited_templates`): frühere Vorlagen, deren
+  Nummer im Text dieser Vorlage steht, höchstens drei, mit dem festgehaltenen
+  Ergebnis. Ähnliches wird hier nicht gesucht.
+- **Themenseite**: Der Verweis erscheint, wenn der Titel das Thema beim Namen
+  nennt und die Regeln der Themenakte ihn annehmen
+  (`themenakten.dossier_link_for_title`).
+- **Nächste Sitzung** (`next_scheduled`): der Termin aus dem Kalender, solange
+  es zu ihm noch keine Tagesordnung gibt. `next_session` bleibt der Verweis
+  auf eine Sitzung mit Kennung; die App liest dort eine Nummer.
+
+Steht ein Termin schon als Station da, lässt das Dossier seinen Satz dazu weg
+(„Der Rat berät am …“). Nennt der Satz ein Gremium, das an dem Tag nicht unter
+den Stationen ist, bleibt er stehen.
 
 ### Aus den Unterlagen: das Dossier
 
@@ -268,6 +361,47 @@ Vorlage ausdrücklich nennt:
 
 Der Kasten ist für alle sichtbar, wie der ganze Haushalt seit 12/2026.
 
+**Entwurf und Ergebnis** (Schalter `sitzung-vorbereitung`). Im Herbst 2026 war
+jeder zweite Punkt zu einem Teilhaushalt der Entwurf für 2027 selbst, und der
+Kasten endete bei 2026. Mit dem Schalter kommt dazu:
+
+- **Die Zeile des Entwurfs**, als solche gekennzeichnet. Sie stammt aus den
+  gedruckten Summenzeilen des Teilhaushaltsplans
+  (`budget_accounts.printed_totals`), nicht aus der Summe der Konten: Der
+  Parser lässt Posten mit uneindeutigen Spalten weg, und beim
+  Teilhaushalt 02 fehlten dadurch 200.000 €. Die Zeile erscheint nur, wenn der
+  Entwurf für das Vorjahr denselben Ansatz druckt wie der beschlossene
+  Haushalt. Ist der Haushalt beschlossen, ersetzt ihn die normale Planzeile.
+- **Was umgezogen ist.** „Kultur, Museen, Sport“ heißt im Entwurf 2027
+  „Kultur und Museen“ und fällt von 39,7 auf 27,4 Mio. €. Das sähe nach einer
+  Kürzung aus, tatsächlich steht der Sport jetzt im Teilhaushalt 12.
+  `sub_budget_renamed` liest das aus den Namen: Ein Wort verschwindet hier und
+  taucht im selben Jahr bei genau einem anderen auf. Ändert sich nur die
+  Schreibweise, steht nichts da.
+- **Was aus dem Plan wurde**, unter der Tabelle: für abgeschlossene Jahre die
+  Aufwendungen aus dem Jahresabschluss, für offene die jüngste Prognose aus den
+  Finanz- und Leistungsberichten. Die Abweichung kommt aus der Quelle.
+  Vergleicht sie mit einem anderen Plan als dem in der Tabelle (die Abschlüsse
+  2018 und 2020 zählen Nachträge und Reste mit), nennt der Satz diesen Plan.
+
+Alle Zahlen des Kastens zu einem Teilhaushalt sind **ordentliche**
+Aufwendungen. Die Übersichtstabelle der Finanz- und Leistungsberichte
+(`council_budget_execution`) zählt außerordentliche mit und taugt deshalb nicht
+zum Vergleich: Am 30.09.2026 lag Teilhaushalt 06 dort genau im Plan, auf seiner
+eigenen Seite im selben Bericht eine halbe Million darüber. Der Kasten liest
+daher die Zeile „ordentliche Aufwendungen“ von dieser Seite
+(`budgetberichte.printed_ordinary_expenses`) und zeigt sie nur, wenn der Ansatz
+darin der beschlossene ist.
+
+Zahlen zu einem **Produkt** stammen in jedem Jahr aus dem Entwurf der
+Verwaltung, nicht aus dem beschlossenen Haushalt; die Zeile unter der
+Überschrift sagt das.
+
+Die Nummer eines Teilhaushalts steht nur in den Produktlisten, der
+Haushaltsplan führt Namen. `teilhaushalt_plan` ordnet sie über alle Jahre zu
+und gleicht Schreibweisen an („Personal- u.“ und „Personal- und“). Von 2020 bis
+2026 findet so jede der dreizehn Nummern genau einen Bereich.
+
 ### Fachwörter aus der Vorlage
 
 Das geprüfte Glossar (`kern/glossar.py`) deckt, was oft vorkommt. Was nur in
@@ -383,6 +517,33 @@ gibt ihn dem Modell als feste Stelle mit (`qa.stelle_block`). Fehlt der Text
 Weg in der Notiz beschreibt
 [Notizen](/docs/app-und-konten/#notizen-auf-dem-gerät-verschlüsselt).
 
+## Die Sitzungsvorbereitung
+
+`/werkzeuge/sitzungsvorbereitung` zeigt Konten mit dem Recht `council_tools`
+die nächsten Sitzungen der Gremien, in denen das gewählte Ratsmitglied sitzt.
+Die nächste Sitzung ist aufgeklappt und listet die Punkte zum Vorbereiten, die
+übrigen nennen ihre Zahl und bis zu drei wichtige. Jede Zeile führt auf die
+[Punkt-Seite](#die-punkt-seite); mehr über einen Punkt steht hier nicht.
+Formalien, Fragestunden, Mitteilungen und der nichtöffentliche Teil sind nur
+gezählt, der Link „Ganze Tagesordnung“ führt zu ihnen.
+
+`GET /api/tools/preparation` (`web/backend/app/session_preparation.py`) liefert
+die Sitzungen mit Tagesordnung (`sessions`), je Gremium den nächsten Termin
+ohne (`dates`) und, solange keine Tagesordnung vorliegt, die jeweils letzte
+Sitzung von höchstens vier Gremien (`recent`). Die Zeilen selbst kommen aus
+`/api/council/session/{ksinr}`, sobald eine Sitzung aufgeklappt wird, und sind
+dieselben wie in der Liste auf der Seite der Sitzung (`AgendaItems` in
+`components/session/agenda-list.tsx`).
+
+Wer das Ratsmitglied ist, regelt `own_committees.py`: am Namen erkannt, vom
+Admin gesetzt oder hier gewählt. Die Seite steht hinter dem Schalter
+`eigene-sitzungen`. `/werkzeuge/mappe` leitet hierher um, mit `?ksinr=` auf die
+Seite der Sitzung.
+
+In der App ist die Seite nativ (`SessionPreparationView`, unter „Mehr“ und in der
+Seitenleiste des iPads). Sie holt dieselben zwei Antworten und zeichnet die
+Zeilen wie ihre Sitzungsseite.
+
 ## Mitlesen
 
 Die Ansicht `/council/sitzung/mitlesen` geht die Sitzung Punkt für Punkt
@@ -396,6 +557,19 @@ Gerät verschlüsselt wie die
 [Notizen](/docs/app-und-konten/#notizen-auf-dem-gerät-verschlüsselt): Der
 Server speichert nur Geheimtext. Die Einschätzung färbt die Bojen, aber nur
 im eigenen Kurs.
+
+Wer zu einem Punkt schon eine Notiz hat, sieht sie beim Mitlesen darüber,
+sobald der Punkt dran ist (`components/notiz/notiz-beim-mitlesen.tsx`). Sie
+liegt hinter demselben Schloss wie der Mitschrieb und ist zuerst nur zu
+lesen; „Bearbeiten“ setzt die Notizkarte der Punkt-Seite an ihre Stelle.
+Lesen und Bearbeiten laufen nie nebeneinander, weil jede Karte ihre eigene
+Fassung des Texts hält.
+
+In der App ist die Ansicht nativ (`FollowAlongView`, Schritte in
+`ios/Packages/RatslotseAPI/Sources/RatslotseAPI/FollowAlong.swift`). Während der Sitzung bleibt der Bildschirm
+an. Wer gerade schreibt oder auf eine Antwort wartet, bleibt beim Punkt, auch
+wenn die Übertragung weiterzieht. Von „Meine Notizen“ führt ein Mitschrieb
+zurück an seinen Punkt im Mitlesen.
 
 ## Live-Verfolgung der Ratssitzung
 

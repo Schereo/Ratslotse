@@ -3,7 +3,10 @@
 import { useState } from "react";
 import { Bus, ChevronDown, Cpu, GraduationCap, Home, Leaf, Store, Target, type LucideIcon } from "lucide-react";
 import { GoalSummary, GoalDetail } from "@/lib/types";
-import { Card, ChartSkeleton, TableSkeleton, EmptyState } from "@/components/ui";
+import { GoalsSkeleton } from "@/components/council-goals-skeleton";
+import { GOALS_URL } from "@/lib/analysis-urls";
+import { AbrufFehler } from "@/components/abruf-fehler";
+import { Card, TableSkeleton, EmptyState } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { useFetch } from "@/lib/use-fetch";
 import { DecisionLinkCard } from "@/components/decision-ui";
@@ -101,11 +104,12 @@ function GoalDetailView({ goalKey }: { goalKey: string }) {
 }
 
 export function GoalsView() {
-  const { data, loading } = useFetch<{ goals: GoalSummary[] }>("/council/goals");
+  const { data, loading, error, refetch } = useFetch<{ goals: GoalSummary[] }>(GOALS_URL, { shared: true });
   const [open, setOpen] = useState<string | null>(null);
 
-  if (loading) return <div className="py-4"><ChartSkeleton bars={6} /></div>;
-  const goals = data?.goals ?? [];
+  if (loading) return <GoalsSkeleton />;
+  if (!data) return <AbrufFehler error={error} onRetry={refetch} was="Diese Übersicht" />;
+  const { goals } = data;
   const tracked = goals.some((g) => g.total > 0);
   if (!tracked) return <EmptyState mascot="sleep" title="Ziel-Tracking wird vorbereitet" hint="Die Beschlüsse werden gerade den Stadtzielen zugeordnet." />;
 

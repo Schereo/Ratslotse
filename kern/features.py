@@ -512,6 +512,80 @@ FEATURES: dict[str, Feature] = {
                     "ohne Rückschritt, von Tim abgenommen und auf Prod angeschaltet.",
         docs="sitzungen#die-punkt-seite",
     ),
+    "sitzung-vorbereitung": Feature(
+        key="sitzung-vorbereitung",
+        description="Was Sitzungs- und Punkt-Seite über die eigene Tagesordnung hinaus zeigen: wohin ein "
+                    "Punkt danach geht, seine Vorgeschichte über alle Gremien und Vorlagenfassungen, "
+                    "frühere Vorlagen aus dem Text, die Themenseite dazu und der nächste Termin des "
+                    "Gremiums aus dem Kalender (council/store_outlook.py).",
+        fertig_wenn="Zwei Tagesordnungen lang auf dev ohne falsche Station oder falschen Termin, von "
+                    "Tim abgenommen und auf Prod angeschaltet.",
+        docs="sitzungen#was-vor-und-nach-der-sitzung-liegt",
+    ),
+    "tagesordnung-liste": Feature(
+        key="tagesordnung-liste",
+        description="Die Tagesordnung einer Sitzung lässt sich als Liste oder als Karten ansehen und "
+                    "durchsuchen, auch über die Titel der Unterlagen. Am Handy ist die Liste die "
+                    "Vorgabe; die eigene Wahl bleibt gemerkt.",
+        fertig_wenn="Von Tim auf dev an einer Ratssitzung abgenommen und auf Prod angeschaltet; die "
+                    "Messung vom 31.03.2027 entscheidet, ob die Liste am Handy die Vorgabe bleibt.",
+        docs="sitzungen#die-tagesordnung-als-liste",
+    ),
+    "folgen-per-mail": Feature(
+        key="folgen-per-mail",
+        description="„Kostenlos verfolgen“ auf Beschluss- und Themenseiten fragt Gäste nur nach der "
+                    "E-Mail-Adresse statt nach einem Konto; bestätigt wird mit einem Klick in der "
+                    "Mail (web/backend/app/routers/follow.py).",
+        fertig_wenn="Tim hat den Absatz in der Datenschutzerklärung gelesen, der Schalter ist auf Prod "
+                    "an und die Messung vom 31.03.2027 entschieden.",
+        docs="app-und-konten#verfolgen-nur-mit-e-mail-adresse",
+    ),
+    "heute-neu": Feature(
+        key="heute-neu",
+        description="„Heute“ sagt, was zu den eigenen Themen neu ist, und führt schneller weiter: "
+                    "neue Treffer im Rückblick, ein Eingabefeld für „Frag den Rat“, die großen "
+                    "Themen mit Bild; „Neu bei Ratslotse“ ist ab dem zweiten Besuch eine Zeile.",
+        fertig_wenn="Von Tim auf dev abgenommen und auf Prod angeschaltet, frühestens zwei Wochen "
+                    "nach 4.0.0; die Messung vom 31.03.2027 entscheidet über Feld und Bilderreihe.",
+        docs="app-und-konten#was-auf-heute-steht",
+    ),
+    "suche-vorgaenge": Feature(
+        key="suche-vorgaenge",
+        description="Die Suche nach Vorgängen: eine Karte je Vorlage mit allen Beratungen, die passende "
+                    "Themenseite zuerst, ein Weg zu „Frag den Rat“ (council/decision_groups.py, "
+                    "components/council-search/search-view.tsx). Mit und ohne Konto.",
+        fertig_wenn="Auf dev zwei Wochen ohne Befund, von Tim abgenommen und auf Prod angeschaltet; dann "
+                    "fallen die alte Trefferliste in council/view.tsx und der alte Teil von /suche weg.",
+        docs="beschluesse#suche-nach-vorgängen",
+    ),
+    "bescheid": Feature(
+        key="bescheid",
+        description="Der Knopf „Bescheid“ an Punkt, Beschluss, Thema und Sitzung schaltet mit einem Tipp "
+                    "eine Meldung ein und zeigt darunter, worüber genau; Themen, Gremien, Vorgänge und "
+                    "Gemerktes stehen auf einer Seite „Was du verfolgst“ "
+                    "(web/frontend/components/bescheid/, components/following/).",
+        fertig_wenn="Zwei Wochen auf dev ohne Befund, von Tim abgenommen und auf Prod angeschaltet; dann "
+                    "fliegen die drei alten Seiten samt Schalter raus.",
+        docs="app-und-konten#bescheid-und-was-du-verfolgst",
+    ),
+    "beschluss-kopf": Feature(
+        key="beschluss-kopf",
+        description="Beschluss und Tagesordnungspunkt mit einem gemeinsamen kurzen Kopf und denselben "
+                    "Reitern (Überblick, Vorlage, Verlauf, Unterlagen, Meine Notiz); Eckdaten und „Frag "
+                    "den Rat“ stehen am Rechner daneben (web/frontend/components/council-detail/).",
+        fertig_wenn="Zwei Wochen auf dev ohne Befund, von Tim abgenommen und auf Prod angeschaltet; dann "
+                    "fliegen die beiden alten Ansichten samt Schalter raus.",
+        docs="sitzungen#beschluss-und-punkt-ein-kopf-dann-reiter",
+    ),
+    "eigene-sitzungen": Feature(
+        key="eigene-sitzungen",
+        description="Die Sitzungsvorbereitung unter Werkzeuge (`/werkzeuge/sitzungsvorbereitung`): die nächsten "
+                    "Sitzungen der eigenen Gremien, je Sitzung die Punkte zum Vorbereiten mit dem Weg auf ihre "
+                    "Seite (web/backend/app/session_preparation.py).",
+        fertig_wenn="Von Tim mit einem Ratsmitglied als Auswahl angesehen und auf Prod angeschaltet, vor dem Rat "
+                    "am 22.02.2027.",
+        docs="sitzungen#die-sitzungsvorbereitung",
+    ),
     "sitzung-kurs": Feature(
         key="sitzung-kurs",
         description="Die neue Seite einer einzelnen Sitzung: Kopf auf der Anzeigetafel mit dem "
@@ -548,6 +622,15 @@ FEATURES: dict[str, Feature] = {
                     "Prüfdatum entschieden. Dann läuft der Bericht nach jeder Sitzung ohne Schalter.",
         docs="sitzungen#bericht-vom-abend",
     ),
+    "haushalt-kompakt": Feature(
+        key="haushalt-kompakt",
+        description="Haushalt mit kurzen Wegen: sechs Ziele unter der Anzeigetafel statt des Wegweisers weiter "
+                    "unten, „Schritt 3 von 12“ zum Aufklappen auf jeder Schritt-Seite, und auf der Seite der "
+                    "einzelnen Aufgaben steht die Suche vor den Erklärungen (components/haushalt/).",
+        fertig_wenn="Auf dev von Tim an Handy und Rechner abgenommen und auf Prod angeschaltet; danach der alte "
+                    "Kopf der Übersicht, der alte Schritt-Pfad und die alte Aufgaben-Seite raus.",
+        docs="haushalt#kurze-wege",
+    ),
     "live-faktencheck": Feature(
         key="live-faktencheck",
         description="Live-Faktencheck im Sitzungs-Mitschnitt: prüft Tatsachenbehauptungen "
@@ -557,6 +640,17 @@ FEATURES: dict[str, Feature] = {
                     "jedes `differs` von Hand gelesen und keine falsche Korrektur dabei; danach "
                     "entscheidet Tim, ob neben Admins noch jemand die Ergebnisse sieht.",
         docs="sitzungen#live-faktencheck",
+    ),
+    "startseite-suche": Feature(
+        key="startseite-suche",
+        description="Neue Startseite für Gäste: Suchfeld mit Vorschau im Kopf, eine ganze Frage "
+                    "geht durch Registrierung und Anmeldung mit, „Zuletzt im Rat“ "
+                    "(`council/landing.py`), die großen Themen mit Foto und eine echte "
+                    "Beispielantwort. Ohne den Schalter bleibt die bisherige Startseite.",
+        fertig_wenn="Tim hat die Seite an Rechner und Handy abgenommen, sie ist auf Prod an, und "
+                    "die Messung `startseite-suche` ist am Prüfdatum entschieden. Dann fliegen "
+                    "die alte Fassung (`components/landing/classic.tsx`) und der Schalter raus.",
+        docs="app-und-konten#die-startseite",
     ),
 }
 
@@ -610,6 +704,11 @@ EREIGNIS_SCHALTER: dict[str, str] = {
     "ai_lookup": "frag-nachschlagen",
     "themenakte_question": "themenseiten",
     "themenakte_question_other": "themenseiten",
+    "bescheid_shown": "bescheid",
+    "bescheid_on": "bescheid",
+    "decision_page_shown": "beschluss-kopf",
+    "decision_page_more": "beschluss-kopf",
+    "decision_page_source": "beschluss-kopf",
 }
 
 #: Bereiche, deren Freischaltungsstand in Logs und Admin-Statistik explizit

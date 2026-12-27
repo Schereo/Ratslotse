@@ -16,11 +16,12 @@ import type { ApiAntwort } from "@/lib/vertrag";
 import {
   ankerKennung, ankerListe, ankerTreffer, anschlussfragen, belegName,
   chipTitel, daumenZeigen, erklaerAktion, erklaerFehler, FRAGE_MAX, frageZaehler,
-  ernteElement, gedaechtnis, kuerze, ortsfrage, refsAus, routeAus, seitenName,
+  ernteElement, gedaechtnis, kuerze, ortsfrage, refsAus, routeAus, seitenKennung, seitenName,
   seitenTitel, seitenUeberschrift, trenneWeiter, ueberschriftenPfad, zaesur,
   type Anker, type Bildschirm, type NaechsteSeite,
 } from "@/lib/assistentin";
 import { useAuth } from "@/lib/auth";
+import { FrageZaehler } from "@/components/frage-zaehler";
 import { GespraecheEinwilligung } from "@/components/gespraeche-einwilligung";
 import { decisionHref, fragenHref } from "@/lib/routes";
 import type { ElementFrage } from "./index";
@@ -113,6 +114,9 @@ export type LottiTurn = {
    *  als fremd. Eine Migration braucht das nicht: Der Verlauf lebt einen Tab
    *  lang, und die schlimmste Folge ist eine Zäsur zu viel. */
   route?: string;
+  /** Welche Seite genau (`seitenKennung`): Alle Beschlüsse teilen sich eine
+   *  Route, die Nummer steht in der Query. */
+  kennung?: string;
   /** Wie die Seite damals hieß — für die Zäsur. */
   seite?: string;
   /** Die Bausteine, zu denen diese Runde hinführt („Zeig mir: …"). Gesetzt
@@ -303,6 +307,7 @@ export function LottiPanel({
   // Die Route MUSS mit: `?id=` ist auf der Ort-Seite ein Kürzel, sonst eine
   // Nummer (lib/assistentin.ts).
   const refs = useMemo(() => refsAus(sp.toString(), route), [sp, route]);
+  const kennung = seitenKennung(route, sp.toString());
 
   /** Die zwei Startfragen dieser Route (PR 25) — React Query statt eines
    *  eigenen Caches: derselbe Baustein wie `ThemenBruecke` in
@@ -377,27 +382,28 @@ export function LottiPanel({
     return () => window.removeEventListener("keydown", onKey);
   }, [offen, onSchliessen]);
 
+  /** Ends the round that is still being answered, if there is one, and says so
+   *  under it. A round left without the mark shows „Lotti überlegt …“ for
+   *  good, and a half-written answer looks finished. While `abbruch` is set,
+   *  the running round is always the last one. */
+  const laufendeBeenden = useCallback(() => {
+    if (!abbruch.current) return;
+    abbruch.current.abort();
+    abbruch.current = null;
+    setLaden(false);
+    setTurns((ts) => ts.map((t, i) => (
+      !t.fehler && (!t.answer || i === ts.length - 1) ? { ...t, abgebrochen: true } : t)));
+  }, []);
+
   // Ein Seitenwechsel bricht eine laufende Antwort ab: Eine Erklärung zur
   // ALTEN Seite, die auf der neuen fertig geschrieben wird, ist schlimmer als
   // keine — sie sieht aus, als gehörte sie hierher.
-  useEffect(() => {
-    if (abbruch.current) {
-      abbruch.current.abort();
-      abbruch.current = null;
-      setTurns((ts) => ts.map((t) => (!t.answer && !t.fehler ? { ...t, abgebrochen: true } : t)));
-    }
-    setLaden(false);
-  }, [pathname]);
+  useEffect(() => { laufendeBeenden(); }, [kennung, laufendeBeenden]);
 
   /** Stopp — derselbe Ausweg wie auf der Fragen-Seite. Bis 10/2026 war die
    *  Eingabe während einer Antwort gesperrt, und heraus kam man nur über einen
    *  Seitenwechsel oder „Neu anfangen". */
-  const stoppen = useCallback(() => {
-    abbruch.current?.abort();
-    abbruch.current = null;
-    setLaden(false);
-    setTurns((ts) => ts.map((t, i) => (i === ts.length - 1 && !t.fehler ? { ...t, abgebrochen: true } : t)));
-  }, []);
+  const stoppen = laufendeBeenden;
 
   useEffect(() => {
     if (offen) endeRef.current?.scrollIntoView({ block: "end" });
@@ -433,7 +439,7 @@ export function LottiPanel({
      *  Tipp auf „Lotti fragen" schon aufgehoben. */
     auswahl?: string;
   } = {}) => {
-    abbruch.current?.abort();
+    laufendeBeenden();
     const ctrl = new AbortController();
     abbruch.current = ctrl;
     setLaden(true);
@@ -442,7 +448,7 @@ export function LottiPanel({
       question: frageText, answer: "", next: null, mode: null, abgebrochen: false, fehler: false,
       live: true,
       kontext: "im Ratsarchiv gesucht", ratsfrage: true, quellen: [], cited: [],
-      route, seite: seitenName(document, anzeigename),
+      route, kennung, seite: seitenName(document, anzeigename),
       // Die Frage steht schon über der Erklärung — ein zweites Mal wäre sie
       // eine neue Runde, und es ist dieselbe.
       frageVerborgen: opts.dazu != null,
@@ -477,7 +483,7 @@ export function LottiPanel({
           // diesem Fall ohnehin nur, dass das Archiv antworten muss. Der
           // Server verwirft eine solche Dublette inzwischen auch selbst
           // (`qa.verlauf_ohne_dieselbe_frage`) — für die App und alte Stände.
-          history: gedaechtnis(turns, route, MAX_TURNS_KONTEXT)
+          history: gedaechtnis(turns, kennung, MAX_TURNS_KONTEXT)
             .map((t) => ({ question: frageMitZitat(t), answer: t.answer }))
             .slice(-MAX_TURNS_KONTEXT)
             .map((t) => ({ question: t.question.slice(0, 200), answer: t.answer.slice(0, 300) })),
@@ -550,7 +556,8 @@ export function LottiPanel({
         abbruch.current = null;
       }
     }
-  }, [markierung, refs, route, gespraechId, turns, setGespraechId, anzeigename]);
+  }, [markierung, refs, route, kennung, gespraechId, turns, setGespraechId, anzeigename,
+      laufendeBeenden]);
 
   const fragen = useCallback(async (
     text: string, mitMarkierung: boolean, baustein: ElementFrage | null = null,
@@ -589,11 +596,11 @@ export function LottiPanel({
     if (!baustein && !auswahl && ortsfrage(sauber)) {
       const treffer = ankerTreffer(sauber, anker);
       if (treffer.length) {
-        abbruch.current?.abort();
+        laufendeBeenden();
         setFrage("");
         setTurns((ts) => [...ts, {
           key: naechsterKey.current++, question: sauber, next: null, mode: "local",
-          kontext: "auf dieser Seite gefunden", route,
+          kontext: "auf dieser Seite gefunden", route, kennung,
           seite: seitenName(document, anzeigename), zeigen: treffer,
           answer: treffer.length === 1
             ? `Das steht auf dieser Seite unter „${treffer[0].titel}“.`
@@ -605,10 +612,7 @@ export function LottiPanel({
 
     // Eine noch laufende Runde endet hier — sie bekäme sonst nie Text und
     // zeigte „Lotti schreibt …" weiter, während die neue antwortet.
-    if (abbruch.current) {
-      abbruch.current.abort();
-      setTurns((ts) => ts.map((t) => (!t.answer && !t.fehler ? { ...t, abgebrochen: true } : t)));
-    }
+    laufendeBeenden();
     const ctrl = new AbortController();
     abbruch.current = ctrl;
     setFrage("");
@@ -627,7 +631,7 @@ export function LottiPanel({
     const key = naechsterKey.current++;
     setTurns((ts) => [...ts, {
       key, live: true, question: sauber, answer: "", next: null, mode: null, kontext,
-      route, seite: seitenName(document, anzeigename),
+      route, kennung, seite: seitenName(document, anzeigename),
       baustein: opts.anker,
       zitat: markiert?.text,
     }]);
@@ -681,7 +685,7 @@ export function LottiPanel({
           anchors: anker.map((a) => a.titel),
           // **Nur Runden DIESER Seite** — der Verlauf überlebt den
           // Seitenwechsel, das Gedächtnis nicht (lib/assistentin.ts).
-          history: gedaechtnis(turns, route, MAX_TURNS_KONTEXT)
+          history: gedaechtnis(turns, kennung, MAX_TURNS_KONTEXT)
             .map((t) => ({ question: frageMitZitat(t).slice(0, 200), answer: t.answer.slice(0, 300) })),
           // Das laufende Gespräch. Das Feld MUSS mit, auch als `null`: Der
           // Server speichert nur, wenn der Client es überhaupt geschickt hat
@@ -790,8 +794,8 @@ export function LottiPanel({
         auswahl: auswahlRat,
       });
     }
-  }, [markierung, refs, route, turns, gespraechId, merken, setGespraechId,
-      anzeigename, ratsfrageStellen]);
+  }, [markierung, refs, route, kennung, turns, gespraechId, merken, setGespraechId,
+      anzeigename, ratsfrageStellen, laufendeBeenden]);
 
   // „Lotti fragen" an einer Markierung fragt von selbst — der Tipp auf den
   // Knopf IST die Frage, ein zweiter Klick im Fenster wäre einer zu viel.
@@ -828,7 +832,10 @@ export function LottiPanel({
         if (abgebrochen) return;
         type Gespeichert = { question: string; answer: string; sources: {
           route?: string; element_title?: string; selection?: string;
-          mode?: string; next?: string | null; evidence?: LottiBeleg[] } | null };
+          mode?: string; next?: string | null; evidence?: LottiBeleg[];
+          sources?: LottiQuelle[]; cited?: number[] } | null };
+        // What is still being written belongs to the conversation that goes.
+        laufendeBeenden();
         setTurns((g.turns as Gespeichert[]).map((tn) => ({
           key: naechsterKey.current++,
           question: tn.question,
@@ -839,6 +846,11 @@ export function LottiPanel({
           // geladener Verlauf, der die Zahlen zeigt und die Papiere
           // verschweigt, wäre die schlechtere Hälfte davon.
           evidence: tn.sources?.evidence ?? [],
+          // Only answers from the archive carry a source list, even an empty
+          // one. Without it a reopened answer had no sources any more.
+          ...(tn.sources?.sources
+            ? { ratsfrage: true, quellen: tn.sources.sources, cited: tn.sources.cited ?? [] }
+            : {}),
           // Der Schnappschuss trägt die Route, aber keinen Seitennamen —
           // dann steht in der Zäsur die Route. Sie ist immerhin wahr.
           route: tn.sources?.route,
@@ -1262,15 +1274,7 @@ export function LottiPanel({
           aria-describedby={zaehler ? "lotti-zaehler" : undefined}
           className="min-w-0 flex-1 bg-transparent text-[13.5px] text-foreground outline-none placeholder:text-muted-foreground"
         />
-        {/* Erst nahe der Grenze, und dann ruhig: Mono, gedämpft — am Ende
-            in der Signalfarbe, weil dort jedes weitere Zeichen wegfällt. */}
-        {zaehler && (
-          <span id="lotti-zaehler" aria-live="polite"
-                className={cn("flex-none font-mono text-[10.5px] tabular-nums",
-                              [...frage].length >= FRAGE_MAX ? "text-signal-ink" : "text-muted-foreground")}>
-            {zaehler}
-          </span>
-        )}
+        <FrageZaehler id="lotti-zaehler" frage={frage} />
         {laden ? (
           <button
             type="button"

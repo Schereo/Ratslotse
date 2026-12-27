@@ -3,6 +3,7 @@ import { Inter, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 import { EARLY_AUTH_SCRIPT } from "@/lib/early-auth";
+import { EARLY_DATA_SCRIPT } from "@/lib/early-data";
 import { EARLY_LANDING_SCRIPT } from "@/lib/landing-wanted";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -59,6 +60,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             eine volle Netzlaufzeit vor allem anderen. Dass dabei genau EINE
             Anfrage rausgeht, prüft der Browsertest 01-auth. */}
         <script dangerouslySetInnerHTML={{ __html: EARLY_AUTH_SCRIPT }} />
+        {/* The analysis pages: their data likewise (lib/early-data.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: EARLY_DATA_SCRIPT }} />
         {/* Die Fluchttür `/?start=1` merkt sich der Browser schon hier, nicht
             erst nach dem Hydrieren (lib/landing-wanted.ts). */}
         <script dangerouslySetInnerHTML={{ __html: EARLY_LANDING_SCRIPT }} />

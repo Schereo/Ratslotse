@@ -58,9 +58,11 @@ import { Mascot } from "@/components/mascot";
 import { NeuigkeitenSpieler } from "@/components/neuigkeiten-spieler";
 import {
   aufteilen, dauerGesprochen, formatDauer, gesehenLesen, gesehenMerken,
-  highlightSchluessel, kachelFarbe, mitKacheln, zaehleGesehen,
+  highlightSchluessel, kachelFarbe, markShown, mitKacheln, shownBefore, zaehleGesehen,
   type Highlight, type NewsState, type Release,
 } from "@/lib/neuigkeiten";
+import { featureAktiv, useAppConfig } from "@/lib/features";
+import { useTelefonBreite } from "@/lib/use-ultra";
 import { cn } from "@/lib/utils";
 
 const NEWS_QUERY_KEY = ["news"] as const;
@@ -82,37 +84,40 @@ export function kickerText(versionen: string[]): string {
   return `Neu seit deinem letzten Besuch · ${versionen.map(kurzVersion).join(" und ")}`;
 }
 
-/** Der Abdunkler über dem Titelbild: die Textfarbe des hellen Themes,
- *  hsl(212 55% 11%), halb deckend — darauf die Farbe der Kachel. Ab gut der
- *  Hälfte der Höhe deckt die Farbe zu 95 %, ab drei Vierteln ganz; dort steht
- *  die Schrift, und ihr Kontrast hängt nicht am Bild darunter (gemessen mit
- *  einem Browserfenster als Bild: Bei 70 % lief Text aus dem Clip durch den
- *  Titel). */
+/** Der Übergang vom Titelbild in die Farbe der Kachel. Er hängt am Textblock,
+ *  nicht an der Höhe der Kachel: Die Schrift steht immer auf der vollen Farbe,
+ *  auch wenn der Titel drei Zeilen braucht. */
 function verlauf(farbe: string): string {
-  return `linear-gradient(180deg, hsl(212 55% 11% / 0) 20%, hsl(212 55% 11% / 0.5) 40%, ${farbe}f2 58%, ${farbe} 74%)`;
+  return `linear-gradient(180deg, ${farbe}00, ${farbe}b3 55%, ${farbe})`;
 }
 
 /** Eine Video-Kachel: Titelbild, Farbe, Titel, eine Zeile, Länge, Abspielen.
  *
  *  Die ganze Kachel ist EIN Knopf — er öffnet den Spieler. Der Name sagt,
  *  was passiert und wie lange es dauert, statt die Bausteine einzeln
- *  vorzulesen. */
+ *  vorzulesen.
+ *
+ *  Knopf und Text teilen sich die Höhe, statt übereinander zu liegen: Bei vier
+ *  Kacheln nebeneinander (4.0.0) deckte der Knopf sonst den Titel zu. */
 function Kachel({
-  h, nummer, gesehen, onOeffnen,
-}: { h: Highlight; nummer: number; gesehen: boolean; onOeffnen: (von: HTMLElement) => void }) {
+  h, nummer, gesehen, schmal, onOeffnen,
+}: { h: Highlight; nummer: number; gesehen: boolean; schmal: boolean; onOeffnen: (von: HTMLElement) => void }) {
   const farbe = kachelFarbe(h.color);
-  const dauer = formatDauer(h.media?.duration);
-  const gesprochen = dauerGesprochen(h.media?.duration);
+  // The length of the clip the player will show here (`media_narrow` on a phone).
+  const clip = useTelefonBreite() && h.media_narrow ? h.media_narrow : h.media;
+  const dauer = formatDauer(clip?.duration);
+  const gesprochen = dauerGesprochen(clip?.duration);
   return (
     <button
       type="button"
       onClick={(e) => onOeffnen(e.currentTarget)}
       aria-label={`Video ansehen: ${h.title}${gesprochen ? `, ${gesprochen}` : ""}${gesehen ? " (schon angesehen)" : ""}`}
       className={cn(
-        "group relative block aspect-[4/5] w-full overflow-hidden rounded-[18px] bg-[hsl(212_55%_11%)] text-left",
+        "group relative flex aspect-[4/5] h-full w-full flex-col overflow-clip rounded-[18px] bg-[hsl(212_55%_11%)] text-left",
         "shadow-[0_18px_36px_-24px_rgba(2,32,64,0.6)] outline-none",
         "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
-        "@3xl:aspect-[20/19]",
+        // Vier nebeneinander bleiben hochkant, sonst fehlt über dem Text der Platz.
+        !schmal && "@3xl:aspect-[20/19]",
         // Unter der Maus hebt sich die Kachel und der Knopf wächst — nur
         // `transform`, nur mit Bewegung (DESIGNSPRACHE §7), nur mit Zeiger.
         "transition-[transform,box-shadow] duration-fluss ease-out-strong",
@@ -129,8 +134,6 @@ function Kachel({
           className="absolute inset-0 h-full w-full object-cover object-top"
         />
       )}
-      <span aria-hidden className="absolute inset-0" style={{ background: verlauf(farbe) }} />
-
       {/* Oben links die Nummer — oder der Haken, wenn sie schon dran war. */}
       <span
         aria-hidden
@@ -148,19 +151,25 @@ function Kachel({
         </span>
       )}
 
+      {/* Der Platz über dem Text; der Knopf steht in jeder Kachel gleich hoch. */}
+      <span aria-hidden className="min-h-[6.5rem] flex-1" />
       <span
         aria-hidden
-        className="absolute left-1/2 top-[40%] grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/[0.94] shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] transition-transform duration-fluss ease-out-strong motion-safe:maus:group-hover:scale-[1.06]"
+        className={cn(
+          "absolute left-1/2 top-[34%] z-10 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/[0.94] shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] transition-transform duration-fluss ease-out-strong motion-safe:maus:group-hover:scale-[1.06]",
+          schmal && "@3xl:h-14 @3xl:w-14",
+        )}
       >
         <Play className="ml-1 h-7 w-7" style={{ color: farbe, fill: farbe }} />
       </span>
 
-      <span className="absolute inset-x-0 bottom-0 block p-4 @3xl:p-5">
+      <span className={cn("relative block p-4", !schmal && "@3xl:p-5")} style={{ background: farbe }}>
+        <span aria-hidden className={cn("absolute inset-x-0 bottom-full -mb-px h-28", schmal && "@3xl:h-20")} style={{ background: verlauf(farbe) }} />
         <span className="block font-display text-[22px] font-extrabold leading-[1.1] text-white">
           {h.title}
         </span>
         {h.tagline && (
-          <span className="mt-1.5 block text-[14px] leading-snug text-white/90">{h.tagline}</span>
+          <span className="mt-1.5 block text-[14px] leading-snug text-white">{h.tagline}</span>
         )}
       </span>
     </button>
@@ -231,7 +240,7 @@ function Kacheln({
       >
         {kacheln.map((h, i) => (
           <li key={highlightSchluessel(h)} className="w-[78%] max-w-[300px] shrink-0 snap-start @3xl:w-auto @3xl:max-w-none">
-            <Kachel h={h} nummer={i + 1} gesehen={gesehen.has(highlightSchluessel(h))} onOeffnen={(von) => onOeffnen(i, von)} />
+            <Kachel h={h} nummer={i + 1} gesehen={gesehen.has(highlightSchluessel(h))} schmal={kacheln.length > 3} onOeffnen={(von) => onOeffnen(i, von)} />
           </li>
         ))}
       </ul>
@@ -319,6 +328,66 @@ function Liste({ highlights }: { highlights: Highlight[] }) {
   );
 }
 
+/** The release's own round picture (`logo` in kern/releases.py). Decorative: its
+ *  name stands right next to it. */
+function Logo({ src, className }: { src: string; className: string }) {
+  // eslint-disable-next-line @next/next/no-img-element -- s. o.
+  return <img src={src} alt="" className={cn("flex-none", className)} />;
+}
+
+/** The card from the second visit on: its logo or the picture of
+ *  the next video, what it is about, „Ansehen" to open it here, × to be done
+ *  with it. */
+function NewsLine({ release, tiles, seen, onOpen, onHide, hiding }: {
+  release: Release;
+  /** Empty: a release without pictures. */
+  tiles: Highlight[];
+  seen: ReadonlySet<string>;
+  onOpen: () => void;
+  onHide: () => void;
+  hiding: boolean;
+}) {
+  const next = tiles.find((h) => !seen.has(highlightSchluessel(h))) ?? tiles[0];
+  const watched = zaehleGesehen(tiles, seen);
+  const what = watched > 0 ? `${watched} von ${tiles.length} angesehen`
+    : tiles.length === 1 ? "1 kurzes Video"
+      : tiles.length > 1 ? `${tiles.length} kurze Videos` : release.title;
+  return (
+    <Card className="@container relative rounded-2xl">
+      <div className="flex items-center gap-3 py-2 pl-2 pr-1.5 sm:pr-2">
+        {/* Narrow — a small phone, or a large type size — „Ansehen" goes below
+            the text, and at the narrowest the picture makes room for it. */}
+        <button type="button" onClick={onOpen} aria-expanded={false}
+          className="group flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-xl text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          {release.logo ? (
+            <Logo src={release.logo} className="hidden h-12 w-12 @[15rem]:block" />
+          ) : next?.media?.cover ? (
+            <span className="relative hidden h-12 w-16 shrink-0 overflow-hidden rounded-[10px] @[15rem]:block" style={{ background: kachelFarbe(next.color) }}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- s. o. */}
+              <img src={next.media.cover} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
+              <span aria-hidden className="absolute inset-0 m-auto grid h-6 w-6 place-items-center rounded-full bg-white/[0.94]">
+                <Play className="ml-0.5 h-3 w-3" style={{ color: kachelFarbe(next.color), fill: kachelFarbe(next.color) }} />
+              </span>
+            </span>
+          ) : <Mascot decorative className="h-12 w-12 shrink-0" />}
+          <span className="min-w-0 flex-1">
+            <span className="block text-quelle font-semibold leading-snug text-foreground">Neu in {kurzVersion(release.version)}</span>
+            <span className="block text-meta text-muted-foreground">
+              {tiles.length > 0 && <span className="hidden @lg:inline">{release.title} · </span>}{what}
+            </span>
+            <span className="mt-0.5 block text-sm font-semibold text-primary @[20rem]:hidden">Ansehen</span>
+          </span>
+          <span className="hidden shrink-0 items-center gap-1 px-1 text-sm font-semibold text-primary maus:group-hover:underline @[20rem]:inline-flex">Ansehen</span>
+        </button>
+        <button type="button" onClick={onHide} disabled={hiding} aria-label="Neuigkeiten ausblenden" title="Ausblenden"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors duration-tipp maus:hover:bg-muted maus:hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <X className="h-[18px] w-[18px]" />
+        </button>
+      </div>
+    </Card>
+  );
+}
+
 type Spieler = {
   folge: Highlight[];
   start: number;
@@ -390,7 +459,36 @@ export function ReleaseNewsCard() {
     }
   }, [alle, version, abschluss]);
 
-  if (!neuestes) return null;
+  // Flag `heute-neu`: large on the first visit, one line from then on. Decided
+  // once per load, so the card never shrinks under someone reading it.
+  const config = useAppConfig();
+  const canShrink = featureAktiv(config.data, "heute-neu");
+  const account = user?.id;
+  const [small, setSmall] = useState<boolean | null>(null);
+  useEffect(() => { if (version && account) setSmall(shownBefore(version, account)); }, [version, account]);
+  const card = useRef<HTMLDivElement>(null);
+  const line = canShrink && small === true && !!neuestes;
+  const watch = canShrink && small === false && !!neuestes;
+  useEffect(() => {
+    const heading = card.current?.querySelector("h2");
+    if (!watch || !version || !account || !heading) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      clearTimeout(timer);
+      if (entry.isIntersecting) timer = setTimeout(() => markShown(version, account), 1000);
+    });
+    observer.observe(heading);
+    return () => { clearTimeout(timer); observer.disconnect(); };
+  }, [watch, version, account]);
+
+  // Which of the two it will be is known one tick after the data; until then
+  // nothing, instead of a large card that folds up.
+  if (!neuestes || config.isPending || (canShrink && small === null)) return null;
+  if (line) {
+    return <NewsLine release={neuestes} tiles={mitBildern ? kacheln : []} seen={gesehen}
+      onOpen={() => { setSmall(false); requestAnimationFrame(() => card.current?.querySelector("h2")?.focus()); }}
+      onHide={() => ausblenden.mutate(neuestes.version)} hiding={ausblenden.isPending} />;
+  }
 
   const aeltere = releases.slice(1);
   const weitere = data?.older_count ?? 0;
@@ -399,13 +497,15 @@ export function ReleaseNewsCard() {
     // `@container`: Die Karte steht im Hinweis-Slot über die volle Breite —
     // Kacheln nebeneinander erst, wenn die KARTE breit genug ist, nicht das
     // Fenster (neben der Seitenleiste ist dieselbe Fensterbreite schmaler).
-    <Card className="@container relative rounded-2xl p-4 sm:p-6">
+    <Card ref={card} className="@container relative rounded-2xl p-4 sm:p-6">
       <div className="flex items-start gap-3 pr-9 sm:gap-4 @3xl:items-center">
         {/* `hat-idee`: Lotti bringt etwas mit, sie warnt nicht. */}
-        <Mascot decorative regung="hat-idee" className="h-14 w-14 flex-none sm:h-[72px] sm:w-[72px]" />
+        {neuestes.logo
+          ? <Logo src={neuestes.logo} className="h-16 w-16 sm:h-[88px] sm:w-[88px]" />
+          : <Mascot decorative regung="hat-idee" className="h-14 w-14 flex-none sm:h-[72px] sm:w-[72px]" />}
         <div className="min-w-0 flex-1">
           <p className={KICKER}>{kickerText(releases.map((r) => r.version))}</p>
-          <h2 className="mt-0.5 font-display text-[26px] font-extrabold leading-[1.1] tracking-tight text-foreground sm:text-[30px]">
+          <h2 tabIndex={-1} className="mt-0.5 font-display outline-none text-[26px] font-extrabold leading-[1.1] tracking-tight text-foreground sm:text-[30px]">
             {neuestes.title}
           </h2>
           {neuestes.teaser && (

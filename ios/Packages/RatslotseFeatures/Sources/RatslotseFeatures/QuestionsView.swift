@@ -27,15 +27,23 @@ private struct ResearchSnapshot: Codable, Sendable {
     let status: String
     let report: String?
     let sources: JSONValue?
+    /// 1 once a client has shown the report (`/seen`).
+    let seen: Int?
+
+    var isRunning: Bool { status == "laeuft" }
+    /// A result nobody has seen yet. One stopped by the reader is none.
+    var waitsToBeSeen: Bool {
+        seen != 1 && ["fertig", "teilbericht", "fehler"].contains(status)
+    }
 }
 
-private struct ResearchFacet: Identifiable {
+struct ResearchFacet: Identifiable {
     let id = UUID()
     let name: String
     var hits: Int?
 }
 
-private struct ResearchState {
+struct ResearchState {
     var jobID: String?
     var status = "laeuft"
     var phase = "zerlegen"
@@ -44,7 +52,7 @@ private struct ResearchState {
     var partialPossible = false
 }
 
-private struct QuestionTurn: Identifiable {
+struct QuestionTurn: Identifiable {
     let id = UUID()
     let question: String
     var answer = ""
@@ -57,6 +65,10 @@ private struct QuestionTurn: Identifiable {
     /// Der Strom dieser Frage läuft noch — vom Absenden bis `done`, Abbruch
     /// oder Fehler. Entscheidet, ob der letzte Schritt des Suchwegs sich dreht.
     var isStreaming = false
+    /// Not asked in this visit but brought back by the page: the last
+    /// conversation, or a research that went on meanwhile. As long as nothing
+    /// else is on screen, the two may still join each other.
+    var isBroughtBack = false
     /// Asked here and now: the answer is written in front of the reader
     /// (`StreamingAnswer`). A loaded conversation stands there at once.
     var isLive = false
@@ -83,6 +95,56 @@ private struct QuestionTurn: Identifiable {
     }
 }
 
+extension QuestionTurn {
+    /// One frame of the answer stream (`POST /api/council/ask`) — the same on
+    /// the question page and at an agenda item (`AskPanel`). An `error` frame
+    /// throws; what concerns the whole conversation the caller handles.
+    mutating func apply(_ event: SSEEvent) throws {
+        switch event.type {
+        case "step":
+            status = Self.progressText(event.step)
+            trail = SearchTrail.advanced(trail, by: event)
+        case "sources":
+            evidence = event.fields
+            sources = event.fields["sources"]?.array?.compactMap {
+                try? $0.decoded(DecisionSummary.self)
+            } ?? []
+            status = "Antwort formulieren …"
+        case "token":
+            status = nil
+            answer += event.text ?? ""
+        case "replace":
+            status = nil
+            answer = event.text ?? answer
+        case "suggestions": suggestions = event.suggestions
+        case "abbruch":
+            status = "Die Verbindung brach ab. Die bisherige Antwort bleibt sichtbar."
+        case "error":
+            throw APIError(statusCode: 0, message: event.text ?? "Die Antwort ist abgebrochen.", retryAfter: nil)
+        case "done":
+            status = nil
+            answerID = event.answerID
+            // Known only once the answer stands: the reading aids of its
+            // tables (`report_table.analyse_answer`), the Eckdaten, the course
+            // of the matter and which block stays open.
+            // `lead_block: null` is an answer too (none fits).
+            for key in ["table_analysis", "key_facts", "timeline", "lead_block"] {
+                if let value = event.fields[key] { evidence[key] = value }
+            }
+        default: break
+        }
+    }
+
+    static func progressText(_ step: String?) -> String {
+        switch step {
+        case "expand": "Frage einordnen …"
+        case "retrieve": "Protokolle querlesen …"
+        case "rerank": "Die besten Belege auswählen …"
+        default: "Im Rat nachsehen …"
+        }
+    }
+}
+
 struct QuestionPerson: Decodable, Sendable, Hashable {
     let slug: String
     let name: String?
@@ -93,7 +155,7 @@ struct QuestionPerson: Decodable, Sendable, Hashable {
     let aktiv: Bool
 }
 
-private struct QuestionPeopleEnvelope: Decodable, Sendable {
+struct QuestionPeopleEnvelope: Decodable, Sendable {
     let people: [QuestionPerson]
 }
 
@@ -153,7 +215,13 @@ struct QuestionsView: View {
     @State private var input = ""
     @State private var turns: [QuestionTurn] = []
     @State private var streamTask: Task<Void, Never>?
+    /// Whose task the handle is: a cancelled one ends later than the next one
+    /// starts, and must not take away its handle.
+    @State private var streamToken: UUID?
+    /// The stored conversation that is on screen already.
+    @State private var restoredConversationID: Int?
     @State private var researchStreamTask: Task<Void, Never>?
+    @State private var researchStreamToken: UUID?
     @State private var rateLimitUntil: Date?
     @State private var researchMode = false
     @State private var researchRemaining: Int?
@@ -270,9 +338,11 @@ struct QuestionsView: View {
                 researchStreamTask = nil
             }
         }
+        // The quick answer goes on: this also fires on a change of tab and when
+        // a source is opened, and nobody could tell the torso from the answer.
+        // A research is only let go of — the server continues, and the page
+        // connects again when it comes back.
         .onDisappear {
-            streamTask?.cancel()
-            streamTask = nil
             researchStreamTask?.cancel()
             researchStreamTask = nil
         }
@@ -547,13 +617,7 @@ struct QuestionsView: View {
 
     private func submitOrStop() {
         if streamTask != nil {
-            streamTask?.cancel()
-            streamTask = nil
-            if let last = turns.indices.last {
-                turns[last].status = "Abgebrochen – deine Frage bleibt erhalten."
-                turns[last].isStreaming = false
-                turns[last].stopped = true
-            }
+            endRunningAnswer(status: "Abgebrochen – deine Frage bleibt erhalten.")
             return
         }
         if let running = turns.last(where: { $0.research?.status == "laeuft" }) {
@@ -561,6 +625,16 @@ struct QuestionsView: View {
             return
         }
         askUsingSelectedMode(input)
+    }
+
+    private func endRunningAnswer(status: String) {
+        guard streamTask != nil else { return }
+        streamTask?.cancel()
+        streamTask = nil
+        guard let running = turns.lastIndex(where: { $0.isStreaming && $0.research == nil }) else { return }
+        turns[running].status = status
+        turns[running].isStreaming = false
+        turns[running].stopped = true
     }
 
     private func askUsingSelectedMode(_ raw: String) {
@@ -594,6 +668,7 @@ struct QuestionsView: View {
         turns.removeAll()
         input = ""
         rateLimitUntil = nil
+        restoredConversationID = nil
         model.setActiveConversationID(nil)
     }
 
@@ -602,7 +677,13 @@ struct QuestionsView: View {
         streamTask = nil
         researchStreamTask?.cancel()
         researchStreamTask = nil
-        let restored = (payload.object?["turns"]?.array ?? []).compactMap { value -> QuestionTurn? in
+        turns = storedTurns(payload)
+        restoredConversationID = id
+        model.setActiveConversationID(id)
+    }
+
+    private func storedTurns(_ payload: JSONValue) -> [QuestionTurn] {
+        (payload.object?["turns"]?.array ?? []).compactMap { value -> QuestionTurn? in
             guard let fields = value.object else { return nil }
             let question = fields["question"]?.string ?? ""
             guard !question.isEmpty else { return nil }
@@ -625,20 +706,28 @@ struct QuestionsView: View {
                 answerID: evidence["answer_id"]?.string
             )
         }
-        turns = restored
-        model.setActiveConversationID(id)
     }
 
     private func restoreActiveConversationIfNeeded() async {
         guard model.conversationSavingPreference == 1,
               model.questionShareToken == nil,
-              turns.isEmpty,
-              let id = model.activeConversationID
+              turns.allSatisfy(\.isBroughtBack),
+              let id = model.activeConversationID,
+              id != restoredConversationID
         else { return }
         do {
             let payload: JSONValue = try await model.api.get("/api/council/conversations/\(id)")
-            guard turns.isEmpty else { return }
-            loadConversation(id, payload: payload)
+            guard turns.allSatisfy(\.isBroughtBack), model.activeConversationID == id else { return }
+            var stored = storedTurns(payload)
+            for index in stored.indices { stored[index].isBroughtBack = true }
+            // A research brought back in the meantime stays, below it, unless
+            // the conversation already holds its report.
+            restoredConversationID = id
+            let known = Set(stored.compactMap { $0.research?.jobID })
+            turns = stored + turns.filter { turn in
+                guard let jobID = turn.research?.jobID else { return false }
+                return !known.contains(jobID)
+            }
         } catch let error as APIError where error.statusCode == 404 || error.isUnauthorized {
             model.setActiveConversationID(nil)
         } catch {
@@ -672,26 +761,37 @@ struct QuestionsView: View {
         let question = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard question.count >= 4 else { return }
         if let rateLimitUntil, rateLimitUntil > .now { return }
+        // "Heute" and Lotti send their question here without the composer: one
+        // answer at a time, as on the web.
+        endRunningAnswer(status: "Abgebrochen – es kam eine neue Frage.")
         input = ""
         composerFocused = false
         backgroundedWhileStreaming = false
         Task { await model.reportBadgeEvent("frage") }
         let history = turns.suffix(4).map {
-            AskRound(question: $0.question, answer: String($0.answer.prefix(600)))
+            AskRound(question: $0.question, answer: $0.answer)
         }
-        turns.append(QuestionTurn(question: question, status: "Beschlüsse durchsuchen …", isStreaming: true, isLive: true))
-        let index = turns.count - 1
+        let turn = QuestionTurn(question: question, status: "Beschlüsse durchsuchen …", isStreaming: true, isLive: true)
+        turns.append(turn)
+        // By id, not by position: the answer runs on while the page is away,
+        // and "Neu" or another conversation may take the list from under it.
+        func update(_ change: (inout QuestionTurn) -> Void) {
+            guard let index = turns.firstIndex(where: { $0.id == turn.id }) else { return }
+            change(&turns[index])
+        }
+        let asker = model.user?.id
         // Wer während der Antwort kurz die App wechselt, bekommt sie trotzdem:
         // iOS friert die App sonst nach wenigen Sekunden ein, der Socket stirbt
         // mit, und beim Zurückkommen stand „Noch einmal versuchen“. Die
         // Schonfrist hält den Prozess für die üblichen ~30 s am Leben, die
         // eine Antwort braucht.
         let grace = BackgroundGrace(name: "ratslotse.frage")
+        streamToken = turn.id
         streamTask = Task {
             defer {
-                streamTask = nil
+                if streamToken == turn.id { streamTask = nil }
                 grace.end()
-                if turns.indices.contains(index) { turns[index].isStreaming = false }
+                update { $0.isStreaming = false }
             }
             do {
                 let request = try await model.api.makeStreamingRequest(
@@ -703,60 +803,28 @@ struct QuestionsView: View {
                     )
                 )
                 for try await event in model.sse.events(for: request) {
-                    guard !Task.isCancelled, turns.indices.contains(index) else { break }
-                    switch event.type {
-                    case "step":
-                        turns[index].status = progressText(event.step)
-                        turns[index].trail = SearchTrail.advanced(turns[index].trail, by: event)
-                    case "sources":
-                        turns[index].evidence = event.fields
-                        turns[index].sources = event.fields["sources"]?.array?.compactMap {
-                            try? $0.decoded(DecisionSummary.self)
-                        } ?? []
-                        turns[index].status = "Antwort formulieren …"
-                    case "token":
-                        turns[index].status = nil
-                        turns[index].answer += event.text ?? ""
-                    case "replace":
-                        turns[index].status = nil
-                        turns[index].answer = event.text ?? turns[index].answer
-                    case "suggestions": turns[index].suggestions = event.suggestions
-                    case "abbruch":
-                        turns[index].status = "Die Verbindung brach ab. Die bisherige Antwort bleibt sichtbar."
-                        input = question
-                    case "error": throw APIError(statusCode: 0, message: event.text ?? "Die Antwort ist abgebrochen.", retryAfter: nil)
-                    case "done":
-                        turns[index].status = nil
-                        turns[index].answerID = event.answerID
-                        // Known only once the answer stands: the reading aids
-                        // of its tables (`report_table.analyse_answer`), the
-                        // Eckdaten, the course of the matter and which block
-                        // stays open.
-                        // `lead_block: null` is an answer too (none fits).
-                        for key in ["table_analysis", "key_facts", "timeline", "lead_block"] {
-                            if let value = event.fields[key] { turns[index].evidence[key] = value }
-                        }
-                        if let conversationID = event.conversationID {
-                            model.setActiveConversationID(conversationID)
-                        }
-                    default: break
-                    }
+                    guard !Task.isCancelled,
+                          let index = turns.firstIndex(where: { $0.id == turn.id }) else { break }
+                    try turns[index].apply(event)
+                    if event.type == "abbruch" { input = question }
+                    if event.type == "done" { model.followConversation(event, asker: asker) }
                 }
             } catch is CancellationError {
-                input = question
+                if streamToken == turn.id, turns.contains(where: { $0.id == turn.id }) { input = question }
             } catch let error as APIError {
-                turns[index].error = error.message
-                turns[index].status = nil
+                update { $0.error = error.message; $0.status = nil }
                 input = question
                 if let retry = error.retryAfter { rateLimitUntil = .now.addingTimeInterval(retry) }
             } catch {
-                turns[index].status = nil
+                guard !Task.isCancelled else { return }
                 input = question
-                if backgroundedWhileStreaming || scenePhase != .active {
-                    turns[index].interruptedInBackground = true
-                    turns[index].error = "Die Verbindung riss ab, während die App im Hintergrund lag. Sobald du zurück bist, fragt Ratslotse von selbst noch einmal."
-                } else {
-                    turns[index].error = error.localizedDescription
+                let inBackground = backgroundedWhileStreaming || scenePhase != .active
+                update {
+                    $0.status = nil
+                    $0.interruptedInBackground = inBackground
+                    $0.error = inBackground
+                        ? "Die Verbindung riss ab, während die App im Hintergrund lag. Sobald du zurück bist, fragt Ratslotse von selbst noch einmal."
+                        : error.localizedDescription
                 }
             }
         }
@@ -780,8 +848,10 @@ struct QuestionsView: View {
 
     private func startResearch(_ turnID: UUID) {
         researchStreamTask?.cancel()
+        let token = UUID()
+        researchStreamToken = token
         researchStreamTask = Task {
-            defer { researchStreamTask = nil }
+            defer { if researchStreamToken == token { researchStreamTask = nil } }
             guard let index = turns.firstIndex(where: { $0.id == turnID }) else { return }
             let question = turns[index].question
             do {
@@ -890,17 +960,20 @@ struct QuestionsView: View {
         case "fehler":
             turns[index].research?.status = "fehler"
             turns[index].error = "Die Recherche ist abgebrochen. Der Versuch zählt nicht gegen dein Kontingent."
+            markResearchSeen(turns[index].research?.jobID)
         case "done":
-            let jobID = turns[index].research?.jobID
             turns[index].research?.status = "fertig"
             turns[index].error = nil
             model.hasRecoverableResearch = false
-            if let conversationID = event.conversationID {
-                model.setActiveConversationID(conversationID)
+            // A quick question asked meanwhile keeps the conversation it opened.
+            // No id says nothing here: a research that found nothing is not
+            // stored, the conversation it was asked in is still there.
+            if model.activeConversationID == nil, event.conversationID != nil {
+                // Its report stands here, no need to fetch it from there.
+                restoredConversationID = event.conversationID
+                model.followConversation(event, asker: model.user?.id)
             }
-            if let jobID {
-                Task { try? await model.api.sendVoid("/api/council/deep-research/\(jobID)/seen") }
-            }
+            markResearchSeen(turns[index].research?.jobID)
         default:
             break
         }
@@ -962,12 +1035,24 @@ struct QuestionsView: View {
         turns[index].research?.status = "laeuft"
         turns[index].error = nil
         researchStreamTask?.cancel()
+        let token = UUID()
+        researchStreamToken = token
         researchStreamTask = Task {
-            defer { researchStreamTask = nil }
+            defer { if researchStreamToken == token { researchStreamTask = nil } }
             await streamResearch(turnID: turnID, jobID: jobID)
         }
     }
 
+    /// The report counts as read — it is not brought back unasked again.
+    private func markResearchSeen(_ jobID: String?) {
+        guard let jobID else { return }
+        Task { try? await model.api.sendVoid("/api/council/deep-research/\(jobID)/seen") }
+    }
+
+    /// The server names the newest research of the account, however old. Only
+    /// one that still runs or that nobody has seen comes back by itself, and
+    /// only below what was brought back too: until 27.12.2026 every cold start
+    /// put the last report ever read on the page, ahead of the conversation.
     private func restoreCurrentResearch() async {
         do {
             let current: ResearchCurrentResponse = try await model.api.get("/api/council/deep-research/current")
@@ -978,17 +1063,21 @@ struct QuestionsView: View {
             if let existing = turns.first(where: { $0.research?.jobID == snapshot.id }) {
                 turnID = existing.id
             } else {
+                guard snapshot.isRunning || snapshot.waitsToBeSeen,
+                      turns.allSatisfy(\.isBroughtBack) else { return }
                 let turn = QuestionTurn(
                     question: snapshot.question,
                     status: nil,
+                    isBroughtBack: true,
                     research: ResearchState(jobID: snapshot.id, status: snapshot.status)
                 )
                 turns.append(turn)
                 turnID = turn.id
             }
             applyResearch(snapshot: snapshot, to: turnID)
-            if snapshot.status == "laeuft" { reconnectResearch(turnID) }
-            else if snapshot.report == nil { await loadResearchSnapshot(turnID: turnID, jobID: snapshot.id) }
+            if snapshot.isRunning { reconnectResearch(turnID); return }
+            if snapshot.report == nil { await loadResearchSnapshot(turnID: turnID, jobID: snapshot.id) }
+            if snapshot.waitsToBeSeen { markResearchSeen(snapshot.id) }
         } catch {
             // The questions screen remains fully usable if restoring a server job fails.
         }
@@ -1026,15 +1115,6 @@ struct QuestionsView: View {
               let running = turns.last(where: { $0.research?.status == "laeuft" })
         else { return }
         reconnectResearch(running.id)
-    }
-
-    private func progressText(_ step: String?) -> String {
-        switch step {
-        case "expand": "Frage einordnen …"
-        case "retrieve": "Protokolle querlesen …"
-        case "rerank": "Die besten Belege auswählen …"
-        default: "Im Rat nachsehen …"
-        }
     }
 
 #if DEBUG
@@ -1477,7 +1557,7 @@ private struct JumpToEndButton: View {
 /// ab, endet die Aufgabe sauber — der Stream-Fehler danach erklärt sich dann
 /// über `interruptedInBackground`.
 @MainActor
-private final class BackgroundGrace {
+final class BackgroundGrace {
     private var identifier: UIBackgroundTaskIdentifier = .invalid
 
     init(name: String) {
@@ -1773,7 +1853,7 @@ private struct ResearchStoppedCard: View {
     }
 }
 
-private struct QuestionTurnView: View {
+struct QuestionTurnView: View {
     let turn: QuestionTurn
     let model: AppModel
     let people: [QuestionPerson]
@@ -1784,6 +1864,9 @@ private struct QuestionTurnView: View {
     let reconnectResearch: (UUID) -> Void
     let showsEvidenceInline: Bool
     let isLatest: Bool
+    /// On the page of an item or a decision (`AskPanel`): under the answer
+    /// only its evidence — decision, amount and course stand on the page.
+    let onPage: Bool
     @State private var parties: PartyOpinionsLoader
     /// The answer text is still growing (`StreamingAnswer`). Until it stands,
     /// what belongs under it waits — as on the web, otherwise the rest of the
@@ -1794,7 +1877,8 @@ private struct QuestionTurnView: View {
         turn: QuestionTurn, model: AppModel, people: [QuestionPerson],
         ask: @escaping (String) -> Void, editQuestion: @escaping (String) -> Void,
         stopResearch: @escaping (UUID) -> Void, requestPartialResearch: @escaping (UUID) -> Void,
-        reconnectResearch: @escaping (UUID) -> Void, showsEvidenceInline: Bool, isLatest: Bool
+        reconnectResearch: @escaping (UUID) -> Void, showsEvidenceInline: Bool, isLatest: Bool,
+        onPage: Bool = false
     ) {
         self.turn = turn
         self.model = model
@@ -1806,6 +1890,7 @@ private struct QuestionTurnView: View {
         self.reconnectResearch = reconnectResearch
         self.showsEvidenceInline = showsEvidenceInline
         self.isLatest = isLatest
+        self.onPage = onPage
         _parties = State(initialValue: PartyOpinionsLoader(known: PartyOpinion.list(turn.evidence["parties"])))
     }
 
@@ -1915,19 +2000,22 @@ private struct QuestionTurnView: View {
             if !holding {
                 let content = AnswerBlockContent(answer: turn.answer, sources: turn.sources, fields: turn.evidence)
                 ThinEvidenceNotice(fields: turn.evidence)
-                QuestionPartyInsight(turn: turn)
+                if !onPage { QuestionPartyInsight(turn: turn) }
                 AnswerBlocks(
                     content: content,
                     model: model,
                     parties: parties,
-                    partyRequest: content.insights.contains(.parties) && !turn.answer.isEmpty
+                    partyRequest: !onPage && content.insights.contains(.parties) && !turn.answer.isEmpty
                         ? PartyOpinionsRequest(question: turn.question, answerID: turn.answerID, index: content.index, sources: turn.sources)
                         : nil,
-                    scope: .answer(withSources: true, withEvidence: showsEvidence),
+                    scope: onPage ? .page : .answer(withSources: true, withEvidence: showsEvidence),
                     isLive: turn.isLive,
-                    counts: isLatest
+                    counts: isLatest && !onPage
                 )
-                if !turn.suggestions.isEmpty {
+                if onPage, !turn.suggestions.isEmpty {
+                    QuestionLines(questions: turn.suggestions, ask: ask)
+                        .ratsStaggered(2, enabled: turn.isLive)
+                } else if !turn.suggestions.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             ForEach(turn.suggestions, id: \.self) { suggestion in

@@ -291,6 +291,23 @@ import Testing
     #expect(object["tables"] as? Bool == true)
 }
 
+/// Without `item_number` the server cannot tell which item the page shows and
+/// answers from the archive; without `page` the conversation lands in Lotti's window.
+@Test func aQuestionAtAnAgendaItemCarriesTheItem() throws {
+    let data = try JSONEncoder().encode(AskRequest(
+        question: "Was kostet das?", screen: .agendaItem(ksinr: 4715, itemNumber: "Ö 6.1"), fromSuggestion: true))
+    let object = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    let screen = try #require(object["screen"] as? [String: Any])
+    let refs = try #require(screen["refs"] as? [String: Any])
+
+    #expect(screen["route"] as? String == "/council/punkt")
+    #expect(screen["surface"] as? String == "page")
+    #expect(refs["ksinr"] as? Int == 4715)
+    #expect(refs["item_number"] as? String == "Ö 6.1")
+    #expect(refs.count == 2)
+    #expect(object["from_suggestion"] as? Bool == true)
+}
+
 @Test func newDeepResearchRequestEncodesAnExplicitNullConversationID() throws {
     let data = try JSONEncoder().encode(
         DeepResearchRequest(question: "Wie entwickelt sich der Radverkehr?", conversationID: nil)

@@ -1,12 +1,14 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Search, Play, MapPin, Sparkles, Check, X, ChevronDown, ChevronUp, PencilLine, Zap, Flame, RotateCcw, Timer, Crosshair, Newspaper } from "lucide-react";
 import { QuizAreas, QuizAreaEntry, QuizQuestion, QuizStats, QuizDaily, UserQuizQuestion } from "@/lib/types";
 import { Button, Input, Spinner, EmptyState, toast } from "@/components/ui";
+import { AbrufFehler } from "@/components/abruf-fehler";
 import { Mascot } from "@/components/mascot";
+import { useDockedBar } from "@/lib/docked-bar";
 import { useFetch } from "@/lib/use-fetch";
 import { api, qs } from "@/lib/api";
 import { vertrag } from "@/lib/vertrag";
@@ -161,6 +163,9 @@ function QuizSetup({ catalog, starting, onStart, onCancel }: {
   const [searchOpen, setSearchOpen] = useState(false);
   const [q, setQ] = useState("");
   const [showOutside, setShowOutside] = useState(false);
+  // 12 px stehen zwischen Tab-Leiste (4 rem) und Start-Leiste (4,75 rem).
+  const startLeiste = useRef<HTMLDivElement>(null);
+  useDockedBar(startLeiste, 12);
 
   const stByName = useMemo(
     () => new Map(catalog.districts.map((s) => [s.key, s] as [string, QuizAreaEntry])),
@@ -236,7 +241,7 @@ function QuizSetup({ catalog, starting, onStart, onCancel }: {
   const areaCount = stSel.size + thSel.size;
   const catStr = cats.size ? [...cats].map((c) => CATEGORY_LABEL[c] ?? c).join(", ") : null;
   const summary = areaCount
-    ? `in ${stSel.size ? `${stSel.size} Ort${stSel.size === 1 ? "" : "en"}` : ""}${stSel.size && thSel.size ? " + " : ""}${thSel.size ? `${thSel.size} Thema${thSel.size === 1 ? "" : "en"}` : ""}${catStr ? ` · ${catStr}` : ""}`
+    ? `in ${stSel.size ? `${stSel.size} Ort${stSel.size === 1 ? "" : "en"}` : ""}${stSel.size && thSel.size ? " + " : ""}${thSel.size ? `${thSel.size} ${thSel.size === 1 ? "Thema" : "Themen"}` : ""}${catStr ? ` · ${catStr}` : ""}`
     : "Noch kein Gebiet gewählt — Schnellwahl oder Orte antippen.";
 
   const start = () => onStart(
@@ -245,12 +250,10 @@ function QuizSetup({ catalog, starting, onStart, onCancel }: {
   );
 
   return (
-    // Platz für die schwebende Start-Leiste unten: Sie sitzt 4,75 rem über dem
-    // unteren Rand (Bottom-Nav) und ist selbst gut 4 rem hoch — mit den alten
-    // pb-32 (8 rem) blieben die Kategorie-Chips am Ende der Seite dauerhaft
-    // dahinter, auch ganz nach unten gescrollt. Auf ≥ md steht die Leiste im
-    // Fluss (sticky), dort braucht es das Polster nicht.
-    <div className="pb-[calc(env(safe-area-inset-bottom)+10.5rem)] md:pb-0">
+    // Platz für die schwebende Start-Leiste unten: genau so viel, wie sie
+    // selbst meldet. Bis 12/2026 standen hier feste 10,5 rem — bei 320 px,
+    // wo der Hinweis fünfzeilig umbricht, ein Loch unter den Kategorien.
+    <div className="pb-[var(--rl-composer,0px)]">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-xl font-bold text-foreground">Neues Quiz</h1>
@@ -364,8 +367,12 @@ function QuizSetup({ catalog, starting, onStart, onCancel }: {
         </>
       )}
 
-      {/* Live-Zusammenfassung + Start — mobil als schwebende Leiste. */}
-      <div className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] z-30 rounded-xl border border-border bg-background/95 p-3 shadow-lg backdrop-blur md:sticky md:inset-x-auto md:bottom-4 md:mt-6 md:border-t md:bg-background/90 md:shadow-none">
+      {/* Live-Zusammenfassung + Start — mobil als schwebende Leiste, ab `md`
+          klebend. Dort klebt sie ÜBER der Tab-Leiste (hinter ihr war der Knopf
+          auf dem iPad quer nicht zu treffen) und endet vor Lottis Ecke: Der
+          Deckel ist die Breite, die bei 768 und bei 1024 px (mit Seitenleiste)
+          noch 16 px bis zu ihr frei lässt. */}
+      <div ref={startLeiste} className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] z-30 rounded-xl border border-border bg-background/95 p-3 shadow-lg backdrop-blur md:sticky md:inset-x-auto md:bottom-[calc(var(--rl-unten,0px)+0.75rem)] md:mt-6 md:max-w-[41rem] desk:bottom-4 md:border-t md:bg-background/90 md:shadow-none">
         <div className="flex items-center gap-3">
           <Mascot decorative pose="point" className="hidden h-11 w-11 shrink-0 sm:block" />
           <p className="min-w-0 flex-1 text-sm text-muted-foreground">
@@ -386,7 +393,7 @@ function QuizInner() {
   // reloadKey bumpt nach jeder Runde die Datenpfade → Punkte/Fortschritt aktuell.
   const [reloadKey, setReloadKey] = useState(0);
   const params = useSearchParams();
-  const { data, loading } = useFetch<QuizAreas>(`/quiz/areas?v=${reloadKey}`);
+  const { data, loading, error, refetch } = useFetch<QuizAreas>(`/quiz/areas?v=${reloadKey}`);
   const { data: stats } = useFetch<QuizStats>(`/quiz/stats?v=${reloadKey}`);
   const { data: daily } = useFetch<QuizDaily>(`/quiz/daily?v=${reloadKey}`);
   const { data: own } = useFetch<{ questions: UserQuizQuestion[] }>(`/quiz/own?v=${reloadKey}`);
@@ -694,7 +701,9 @@ function QuizInner() {
         )}
       </div>
 
-      {empty ? (
+      {empty && error ? (
+        <AbrufFehler error={error} onRetry={refetch} was="Das Quiz" />
+      ) : empty ? (
         <EmptyState mascot="sleep" title="Das Quiz wird gerade vorbereitet"
           hint="Die Fragen werden aus Wikipedia, der Stadt-Website und den Ratsdaten erzeugt. Schau bald wieder vorbei." />
       ) : (

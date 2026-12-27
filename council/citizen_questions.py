@@ -6,11 +6,16 @@ That label never enters the database: the scraper replaces it with
 „Einwohnerfrage 2" (``neutral``), so every reader — page, app, MCP server,
 search, change mail — is safe without knowing about it. Where the text is at
 hand, the page adds the subject from the form's own line „Betreff der Frage"
-(``label_questions``)."""
+(``label_questions``).
+
+The text of the file is kept the same way: the head of the form carries the
+name, in half of them in clear, so only subject and questions are stored
+(``without_sender``). The city's own page has the original."""
 
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from council import kontaktdaten
 
@@ -30,10 +35,37 @@ _PERSON_RE = re.compile(r"\b(?:Herrn?|Frau|Familie|Eheleute)\s+(?:Dr\.\s+)?[A-Z�
 #: subject that repeats the name is dropped.
 _NAME_LINE_RE = re.compile(r"^(?:Vor- und Nachname|Vorname|Nachname|Name)\b[^:]{0,20}:(.*)$", re.IGNORECASE)
 SUBJECT_MAX = 120
+#: The labels ``neutral`` and ``label_questions`` write.
+_LABEL_RE = re.compile(r"^Einwohnerfrage(?: \d{1,2})?(?::|$)")
+#: Where the form's head ends: „1. Frage:".
+_FIRST_QUESTION_RE = re.compile(r"^[ \t]*(?:\d{1,2}\.[ \t]*)?Frage[ \t]*:", re.IGNORECASE | re.MULTILINE)
+_CLOSING_RE = re.compile(r"^.*(?:\b(?:freundliche|beste|viele|herzliche|liebe|schöne)[mnrs]?\s+Gr(?:u|ü|ue)(?:ß|ss)|"
+                         r"\bHochachtungsvoll\b|\bMfG\b)[\s\S]*\Z", re.IGNORECASE | re.MULTILINE)
+
+#: Words in a name field that also stand in any question.
+_NO_NAME = frozenset({"einwohnerfrage", "von", "vom", "van", "der", "die", "den", "dem", "de", "zu", "zur", "und",
+                      "frau", "herr", "herrn", "dr", "prof"})
 
 
 def _words(text: str) -> set[str]:
     return {w.casefold() for w in re.findall(r"[^\W\d_]{3,}", text)}
+
+
+def _name_lines(lines: list[str]) -> list[str]:
+    """What stands in the name fields of the form."""
+    out = []
+    for i, field in enumerate(lines):
+        n = _NAME_LINE_RE.match(field)
+        if n:
+            out.append(n.group(1) or next((x for x in lines[i + 1:i + 4] if x), ""))
+    return out
+
+
+def _fold(text: str) -> str:
+    text = text.lower()
+    for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss"), ("ı", "i"), ("ł", "l"), ("ø", "o"), ("đ", "d")):
+        text = text.replace(a, b)
+    return "".join(c for c in unicodedata.normalize("NFD", text) if not unicodedata.combining(c))
 
 
 def subject(text: str | None) -> str | None:
@@ -51,16 +83,37 @@ def subject(text: str | None) -> str | None:
             parts.append(following)
         raw = "\n".join(p for p in parts if p)
         found = _INLINE_QUESTION_RE.sub("", " ".join(raw.split())).strip()
-        names: set[str] = set()
-        for j, field in enumerate(lines):
-            n = _NAME_LINE_RE.match(field)
-            if n:
-                names |= _words(n.group(1) or next((x for x in lines[j + 1:j + 4] if x), ""))
+        names = _words(" ".join(_name_lines(lines))) - {"einwohnerfrage"}
         if kontaktdaten.enthaelt_kontaktdaten(raw) or kontaktdaten.PLATZHALTER in found or _PERSON_RE.search(found) \
-                or (names - {"einwohnerfrage"}) & _words(found):
+                or names & _words(found):
             return None
         return found if 3 <= len(found) <= SUBJECT_MAX else None
     return None
+
+
+def is_question(label: str | None) -> bool:
+    """Whether a file with this label is a resident's question."""
+    return bool(_LABEL_RE.match(label or ""))
+
+
+def without_sender(text: str | None) -> str:
+    """Subject and questions of the form, without the head that names who
+    asks and without a closing. Empty where the form's „1. Frage:" is missing —
+    a free letter can name its sender anywhere — and where the name from the
+    head still stands in what is left."""
+    text = unicodedata.normalize("NFC", text or "")
+    m = _FIRST_QUESTION_RE.search(text)
+    if not m:
+        return ""
+    s = subject(text)
+    questions = _CLOSING_RE.sub("", text[m.start():]).strip()
+    # The subject passes its own, coarser check; this one covers both.
+    rest = _fold(f"{s or ''}\n{questions}")
+    lines = [" ".join(line.split()) for line in text[:m.start()].splitlines()]
+    name = set(re.findall(r"[^\W\d_]{2,}", _fold(" ".join(_name_lines(lines))))) - _NO_NAME
+    if any(re.search(rf"\b{w}(?:['’]?s)?\b", rest) for w in name):
+        return ""
+    return (f"Betreff: {s}\n" if s else "") + questions
 
 
 def neutral(files: list[dict]) -> list[dict]:

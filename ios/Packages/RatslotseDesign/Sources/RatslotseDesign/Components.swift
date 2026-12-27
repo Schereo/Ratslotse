@@ -77,6 +77,9 @@ public struct OutcomeBadge: View {
         case "noted": "Zur Kenntnis"
         case "no_decision": "Kein Beschluss"
         case "settled": "Gilt als behandelt"
+        // Only the broadcast knows these two (lib/course.ts on the web).
+        case "removed": "Abgesetzt"
+        case "withdrawn": "Zurückgezogen"
         default: outcome.replacingOccurrences(of: "_", with: " ").capitalized
         }
     }
@@ -98,6 +101,13 @@ public struct OutcomeBadge: View {
         default: RatsColor.separator
         }
     }
+}
+
+/// "5 dagegen" — on a rejected motion the minutes' own "5 Gegenstimmen":
+/// there they sometimes count the side that wanted it (`council/dissent.py`).
+public func countedVotes(_ count: Int, outcome: String?) -> String {
+    guard outcome == "rejected" else { return "\(count) dagegen" }
+    return count == 1 ? "1 Gegenstimme" : "\(count) Gegenstimmen"
 }
 
 /// „einstimmig" bzw. „mehrheitlich" — gespeichert wird der englische Wert.

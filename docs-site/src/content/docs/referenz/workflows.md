@@ -20,7 +20,7 @@ Alles, was GitHub Actions für dieses Repo tut: Prüfungen je Pull Request, die 
 | **Docs** (`docs.yml`) | Push auf `main`, Pull Request | Baut die Starlight-Doku (docs-site/) bei jedem PR und Push auf main. |
 | **Browsertests** (`e2e.yml`) | Pull Request, Push auf `main` | Die Browser-Suite prüft, was keine andere Prüfung sieht: dass die Seiten im Browser wirklich erscheinen und die Wege durch sie funktionieren — Anmelden, Themen anlegen und löschen, eine Tagesordnung aufklappen, eine Frage stellen, eine Antwort bewerten. |
 | **Frontend** (`frontend.yml`) | Push auf `main`, Pull Request | Prüft das Next-Frontend bei jedem PR, der es anfasst. |
-| **iOS** (`ios.yml`) | Pull Request, Push auf `main`, `dev` | `api/openapi.json` steht bewusst in den Pfaden: Die App liest ihre Felder aus handgeschriebenen `CodingKeys`, und eine Umbenennung im BACKEND erreichte sie auf keinem Weg — dieser Workflow lief nur bei Änderungen unter `ios/`. |
+| **iOS** (`ios.yml`) | Pull Request, Push auf `main`, `dev` | Läuft nur, wenn sich die App selbst ändert. |
 | **Ops: Gescannte Anlagen lesen (dev)** (`ops-anlagen-ocr.yml`) | von Hand | Manuell auslösbarer Ops-Lauf: liest die gescannten Anlagen per Sehmodell (`scripts/backfill_anlagen_ocr.py`) — den GANZEN Bestand, nicht nur die Finanzdokumente. |
 | **Ops: Ratsbestand dev↔prod vergleichen** (`ops-council-inventory.yml`) | von Hand | Manuell auslösbar: den Ratsbestand von dev und Prod nebeneinanderstellen. |
 | **Ops – Deploy-Rückstand (Prod)** (`ops-deploy-rueckstand.yml`) | Zeitplan (`*/30 * * * *`), von Hand | Holt einen ausgefallenen Prod-Deploy nach — und meldet, wenn das nicht geht. |

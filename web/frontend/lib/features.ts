@@ -18,8 +18,10 @@
  * if (!labor) return null;
  * ```
  */
+import { useEffect, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { ApiAntwort } from "./vertrag";
+import { APP_CONFIG_URL } from "./analysis-urls";
 import { api } from "./api";
 import { APP_CONFIG_KEY } from "./app-config-key";
 
@@ -45,7 +47,7 @@ export function featureAktiv(config: { features?: string[] | null } | undefined 
 export function useAppConfig() {
   return useQuery({
     queryKey: APP_CONFIG_KEY,
-    queryFn: () => api.get<AppConfig>("/app-config"),
+    queryFn: () => api.get<AppConfig>(APP_CONFIG_URL),
     staleTime: 5 * 60 * 1000,
     // Ein Fehler hier darf keine Seite umbringen: Ohne Antwort ist jeder
     // Schalter aus, und das ist der sichere Zustand.
@@ -57,4 +59,38 @@ export function useAppConfig() {
 export function useFeature(name: string): boolean {
   const { data } = useAppConfig();
   return featureAktiv(data, name);
+}
+
+/* ------------- Before the answer: what this browser knew last ------------- */
+
+const REMEMBERED = "ratslotse:features";
+
+function remembered(): string | null {
+  try { return localStorage.getItem(REMEMBERED); } catch { return null; }
+}
+const never = () => () => {};
+
+/**
+ * Like `useFeature`, for the frame of a page and the navigation: they stand
+ * there before `/app-config` has answered, and a flag that arrives late would
+ * exchange them under the reader's eyes.
+ *
+ * Until the answer it is the state this browser saw last. `undefined` only on
+ * a first visit, and never for good: once a request has failed, the flag counts
+ * as off, like everywhere. **Do not wait on `isPending` instead** — a query
+ * without data goes back to `pending` with every new request, and each page
+ * that mounts sends one. A frame that then takes its page out again makes the
+ * two of them ask forever (12/2026).
+ */
+export function useKnownFeature(name: string): boolean | undefined {
+  const { data, failureCount, errorUpdateCount } = useAppConfig();
+  const last = useSyncExternalStore(never, remembered, () => null);
+  const now = data ? (data.features ?? []).join(" ") : null;
+  useEffect(() => {
+    if (now === null || now === remembered()) return;
+    try { localStorage.setItem(REMEMBERED, now); } catch { /* private window: then a first visit every time */ }
+  }, [now]);
+  const known = now ?? last;
+  if (known !== null) return known.split(" ").includes(name);
+  return failureCount > 0 || errorUpdateCount > 0 ? false : undefined;
 }

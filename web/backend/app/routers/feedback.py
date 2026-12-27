@@ -224,7 +224,9 @@ def seitenaufruf(payload: PageViewIn, request: Request,
     **Was gespeichert wird.** Tag, Seitenmuster aus der Positivliste, Client
     und das Ja/Nein „war jemand angemeldet". Kein Konto, keine Kennung, keine
     Query, kein Referrer, keine IP — ``kern/seitenaufrufe.py`` begründet jedes
-    Feld einzeln, ``tests/test_seitenaufrufe.py`` hält die Liste fest.
+    Feld einzeln, ``tests/test_seitenaufrufe.py`` hält die Liste fest. For
+    visits without account and referrer the network operator and the browser
+    family are counted as sums per day (``visit_networks``).
 
     **Ohne Cookie, ohne Kontoauflösung.** Ob jemand angemeldet war, sagt der
     Client selbst (``logged_in``); der Server schaut dafür in kein Token und
@@ -259,11 +261,19 @@ def seitenaufruf(payload: PageViewIn, request: Request,
                 route)
         # Did the visit go on? The first page counts a visit, the second page
         # of the same tab counts it as continued (``visit_depth``). The admin
-        # overview shows visits of exactly one page with no referrer next to
-        # the guest count — people with a bookmark and unrecognised programs
-        # look alike there, so the number is shown, not removed.
+        # panel shows visits of exactly one page with no referrer next to the
+        # main figures, not in them — people with a bookmark and unrecognised
+        # programs look alike there.
         if payload.entry and payload.first:
             store.count_visit_depth(payload.entry, angemeldet=bool(payload.logged_in))
+            # Without account and referrer also the network and the browser
+            # family — the group programs hide in. The address ends in the
+            # local lookup, the user agent in its family (``visit_networks``).
+            if payload.entry == "direct" and not payload.logged_in:
+                from kern import ip_networks
+                kind, network = ip_networks.lookup(request.client.host if request.client else None)
+                store.count_visit_network(network, kind,
+                                          traffic.classify_browser(request.headers.get("user-agent")))
         elif payload.entry and payload.second:
             store.count_visit_depth(payload.entry, angemeldet=bool(payload.entry_logged_in),
                                     second=True)
@@ -416,11 +426,23 @@ UI_EVENTS: dict[str, str] = {
     # (Wirkungsmessung `suche-frage-uebergabe`).
     "search_question_shown": "search_question_shown",
     "search_question_taken": "search_question_taken",
+    # A hit of the decision search opened, on its page or in the preview — with
+    # words in the field, in the old and the new list (impact measurement
+    # `suche-vorgaenge`).
+    "search_hit_opened": "search_hit_opened",
     # „Zuletzt geändert" an einer anstehenden Sitzung: gezeigt, zum Punkt
     # gesprungen, neue Anlage geöffnet (Wirkungsmessung `aenderungen-verlinkt`).
     "agenda_changes_shown": "agenda_changes_shown",
     "agenda_change_jump": "agenda_change_jump",
     "agenda_change_attachment": "agenda_change_attachment",
+    # A session in the iOS app (impact measurement `app-sitzung`): opened, and
+    # an item opened from its agenda.
+    "app_session_shown": "app_session_shown",
+    "app_session_item": "app_session_item",
+    # Following along in the iOS app (impact measurement `app-mitlesen`): the
+    # page opened, a transcript of one item saved — never what it says.
+    "app_follow_shown": "app_follow_shown",
+    "app_transcript_saved": "app_transcript_saved",
     # "Steht an" on the topic cards (impact measurement `themen-steht-an`):
     # shown once per visit with at least one coming item, opened per click.
     "topic_upcoming_shown": "topic_upcoming_shown",
@@ -445,6 +467,34 @@ UI_EVENTS: dict[str, str] = {
     "roster_topic_chosen": "roster_topic_chosen",
     "roster_person_opened": "roster_person_opened",
     "topic_question_taken": "topic_question_taken",
+    # The agenda as a list (impact measurement `tagesordnung-liste`): shown,
+    # an item opened from it, and the search over the agenda used.
+    "agenda_list_shown": "agenda_list_shown",
+    "agenda_list_opened": "agenda_list_opened",
+    "agenda_searched": "agenda_searched",
+    # „Heute" (impact measurement `heute-neu`): the page, the line with new
+    # hits, and the three ways on from there.
+    "today_shown": "today_shown",
+    "today_opened": "today_opened",
+    "today_hits_shown": "today_hits_shown",
+    "today_hits_opened": "today_hits_opened",
+    "today_question_asked": "today_question_asked",
+    "today_topic_opened": "today_topic_opened",
+    # The bell "Bescheid" (impact measurement `bescheid`): drawn for an account,
+    # once per page load, and a report switched on there.
+    "bescheid_shown": "bescheid_shown",
+    "bescheid_on": "bescheid_on",
+    # The page of a decision with its tabs (impact measurement `beschluss-kopf`):
+    # opened; from there another tab or a source; a source alone. Once per page
+    # view each — never which tab, never which document.
+    "decision_page_shown": "decision_page_shown",
+    "decision_page_more": "decision_page_more",
+    "decision_page_source": "decision_page_source",
+    # Where an agenda item comes from and goes to (impact measurement
+    # `sitzung-vorbereitung`): shown once per item page that has any of it, and
+    # followed — a station, a template named in the text, the topic page.
+    "item_path_shown": "item_path_shown",
+    "item_path_opened": "item_path_opened",
     # The list "Mehr dazu" under an answer (impact measurement
     # `antwort-aufgeraeumt`): shown once per answer, and which block was opened.
     "answer_more_shown": "answer_more_shown",

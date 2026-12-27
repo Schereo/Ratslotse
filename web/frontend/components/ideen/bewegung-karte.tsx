@@ -12,6 +12,7 @@
 import Link from "next/link";
 
 import { POLICY_FIELD_LABELS } from "@/components/decision-ui";
+import { CARD, KICKER } from "@/components/ideen/frame";
 import { KartenZeitleiste } from "@/components/ideen/zeitleiste";
 import { StandPille } from "@/components/ideen/stand";
 import type { ApiAntwort } from "@/lib/vertrag";
@@ -73,14 +74,14 @@ export function BewegungKarte({
     <Link
       href={href}
       className={cn(
-        "group grid content-start gap-2.5 rounded-[14px] border border-border bg-card p-4 shadow-sm",
+        CARD, "group",
         "transition-[border-color,box-shadow,transform] duration-tipp hover:border-primary/30",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
         gross && "hover:-translate-y-px hover:shadow-md",
       )}
     >
       {kicker && (
-        <div className="font-mono text-[11.5px] font-medium uppercase tracking-[0.07em] text-muted-foreground">
+        <div className={KICKER}>
           {kicker}
         </div>
       )}

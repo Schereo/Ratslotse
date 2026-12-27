@@ -46,6 +46,8 @@ KEIN_JSON = {
     ("get", "/api/wahlabend/karte.png"),
     ("get", "/api/wahlabend/stichwahl/bild.png"),
     ("get", "/api/tipp/qr.png"),
+    # Weiterleitung (303) auf die Seite /abmelden, ohne Körper.
+    ("get", "/api/mail/unsubscribe/one-click"),
 }
 
 #: Welchen Medientyp diese Endpunkte liefern MÜSSEN.

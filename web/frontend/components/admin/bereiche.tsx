@@ -150,7 +150,7 @@ const td = "border-t border-border py-2.5 pl-3 text-right tabular-nums first:pl-
 
 function Tabelle({ kopf, zeilen }: { kopf: string[]; zeilen: (string | number)[][] }) {
   return (
-    <div className="relative mt-3 overflow-x-auto">
+    <div tabIndex={0} className="relative mt-3 overflow-x-auto rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
       <table className="w-full border-collapse text-sm">
         <thead><tr>{kopf.map((k) => <th key={k} scope="col" className={th}>{k}</th>)}</tr></thead>
         <tbody>
@@ -238,7 +238,7 @@ function Themenseiten({ t }: { t: Nutzung["topic_pages"] }) {
   return (
     <Box titel="Themenseiten" rechts={`${deZahl(t.visits)} Besuche von außen · ohne Konto`}>
       {t.sources.length > 0 && <Segmente vor="Herkunft:" teile={gebuendelt(t.sources)} />}
-      <div className="relative mt-3 overflow-x-auto">
+      <div tabIndex={0} className="relative mt-3 overflow-x-auto rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
         <table className="w-full border-collapse text-sm">
           <thead><tr>{spalten.map((k) => <th key={k} scope="col" className={th}>{k}</th>)}</tr></thead>
           <tbody>

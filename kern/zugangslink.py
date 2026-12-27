@@ -38,7 +38,7 @@ import re
 import time
 
 from kern import features
-from kern.mail_links import _HREF
+from kern.mail_links import _HREF, is_plain_link
 
 #: Der Parameter im Link. Kurz, damit die Adresse in der Mail nicht ausufert.
 PARAM = "ml"
@@ -56,25 +56,32 @@ def _b64(daten: bytes) -> str:
     return base64.urlsafe_b64encode(daten).rstrip(b"=").decode()
 
 
+def signed(payload: dict, secret: str) -> str:
+    """A signed token (HS256) for a link in a mail. The payload must carry
+    ``zweck`` — that is what keeps it from ever counting as a session."""
+    head = _b64(json.dumps({"alg": "HS256", "typ": "JWT"}).encode())
+    body = _b64(json.dumps(payload).encode())
+    signature = _b64(hmac.new(secret.encode(), f"{head}.{body}".encode(), hashlib.sha256).digest())
+    return f"{head}.{body}.{signature}"
+
+
 def token(owner_id: int, token_version: int, *, tage: int = TAGE,
           geheimnis: str | None = None, jetzt: float | None = None) -> str | None:
     """Ein Anmeldelink-Token — ``None`` ohne ``WEB_JWT_SECRET``."""
     geheimnis = geheimnis if geheimnis is not None else os.environ.get("WEB_JWT_SECRET", "")
     if not geheimnis:
         return None
-    kopf = _b64(json.dumps({"alg": "HS256", "typ": "JWT"}).encode())
-    nutzlast = _b64(json.dumps({"sub": str(owner_id),
-                                "exp": int(jetzt if jetzt is not None else time.time()) + tage * 86400,
-                                "ver": int(token_version), "zweck": "magic"}).encode())
-    signatur = _b64(hmac.new(geheimnis.encode(), f"{kopf}.{nutzlast}".encode(),
-                             hashlib.sha256).digest())
-    return f"{kopf}.{nutzlast}.{signatur}"
+    return signed({"sub": str(owner_id),
+                   "exp": int(jetzt if jetzt is not None else time.time()) + tage * 86400,
+                   "ver": int(token_version), "zweck": "magic"}, geheimnis)
 
 
 def link_mit_zugang(url: str, tok: str, basis: str) -> str:
     """Den Parameter an einen eigenen Link hängen (fremde bleiben unberührt)."""
     ziel = (url or "").strip()
     if not ziel or not basis or not ziel.startswith(basis) or re.search(rf"[?&]{PARAM}=", ziel):
+        return url
+    if is_plain_link(ziel, basis):
         return url
     rest, _, fragment = ziel.partition("#")
     rest += ("&" if "?" in rest else "?") + f"{PARAM}={tok}"

@@ -6,9 +6,8 @@ import { Search } from "lucide-react";
 import { Input, Segmented } from "@/components/ui";
 import { findPeople, KIND, type Hit, type Roster, type RosterOther } from "@/lib/roster";
 import { personHref } from "@/lib/routes";
-
-/** Rows at first; all 363 advisory members made the page 24,000 px long on a phone. */
-const FIRST = 12;
+import { cn } from "@/lib/utils";
+import { FIRST, OTHERS, OthersTitle, PEOPLE, PERSON } from "./frame";
 
 const WHAT: Record<RosterOther["kind"], string> = {
   former: "Ratsmitglieder seit 2006, die heute keinen Sitz mehr haben.",
@@ -21,10 +20,10 @@ function People({ people, tagged }: { people: Hit[]; tagged?: boolean }) {
   const shown = all ? people : people.slice(0, FIRST);
   return (
     <>
-      <ul className="mt-3 grid gap-x-8 @xl:grid-cols-2">
+      <ul className={PEOPLE}>
         {shown.map((p) => (
           <li key={p.slug} className="border-b border-border">
-            <Link href={personHref(p.slug)} prefetch={false} className="group flex min-h-11 items-center justify-between gap-3 py-1.5">
+            <Link href={personHref(p.slug)} prefetch={false} className={cn("group", PERSON)}>
               <span className="min-w-0">
                 <span className="block text-sm font-medium leading-snug text-foreground group-hover:text-primary">{p.name}</span>
                 {p.note && <span className="block text-xs leading-snug text-muted-foreground">{p.note}</span>}
@@ -53,8 +52,8 @@ export function Others({ roster }: { roster: Roster }) {
   const hits = findPeople(roster, q);
   const people = roster.others.filter((o) => o.kind === kind).map((o) => ({ ...o, kind: KIND[o.kind] }));
   return (
-    <section aria-labelledby="weitere-personen" className="pt-4 @container">
-      <h2 id="weitere-personen" className="font-display text-lg font-bold text-foreground">Weitere Personen</h2>
+    <section aria-labelledby="weitere-personen" className={OTHERS}>
+      <OthersTitle />
       <div className="relative mt-3">
         <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input data-search className="pl-9" aria-label="Person suchen" placeholder="Name, Partei oder Verband" value={q}

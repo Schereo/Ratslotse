@@ -23,6 +23,7 @@ Rubriken: „Anträge der Fraktionen …", die Ausschuss-Abschnitte im Rat und
 from __future__ import annotations
 
 import re
+from difflib import SequenceMatcher
 from typing import Any
 
 from .citizen_questions import QUESTION_TIME_RE
@@ -327,6 +328,50 @@ def strip_result(title: str | None) -> str:
     t = title or ""
     m = RESULT_SUFFIX_RE.search(t)
     return (t[:m.start()] if m else t).strip()
+
+
+def renumbered(before: dict[str, dict], after: dict[str, dict]) -> dict[str, str | None]:
+    """Where each item of an agenda stands in a later version of it: its number
+    there, or ``None``. Items are ``number → {"title", "template_number"}``.
+
+    The same number counts first. Then the template, then the title — each only
+    where it names ONE item on both sides: „gesperrte Information" says nothing,
+    and one template can stand on an agenda twice. What is left keeps its number
+    if the title was only reworded. „26/0846/1" is the revised „26/0846": the
+    same matter."""
+    def matter(number: str) -> str:
+        return "/".join(number.split("/")[:2])
+
+    before, after = ({nr: {"title": p["title"], "template_number": matter(p["template_number"])}
+                      for nr, p in agenda.items()} for agenda in (before, after))
+
+    def same(a: dict, b: dict) -> bool:
+        if a["template_number"] and b["template_number"]:
+            return a["template_number"] == b["template_number"]
+        return a["title"] == b["title"]
+
+    where: dict[str, str | None] = {nr: nr if nr in after and same(p, after[nr]) else None
+                                    for nr, p in before.items()}
+    for key in (("template_number", "title"), ("template_number",), ("title",)):
+        free = [nr for nr in after if nr not in where.values()]
+        lost = [nr for nr, new in where.items() if new is None]
+        old_by, new_by = ({}, {})
+        for numbers, items, by in ((lost, before, old_by), (free, after, new_by)):
+            for nr in numbers:
+                value = tuple(items[nr][k] for k in key)
+                if all(value):
+                    by.setdefault(value, []).append(nr)
+        for value, numbers in old_by.items():
+            if len(numbers) == 1 and len(new_by.get(value, [])) == 1 and same(before[numbers[0]], after[new_by[value][0]]):
+                where[numbers[0]] = new_by[value][0]
+    taken = set(where.values())
+    for nr, new in where.items():
+        if new is None and nr in after and nr not in taken:
+            a, b = before[nr], after[nr]
+            if not (a["template_number"] and b["template_number"]) and SequenceMatcher(
+                    None, a["title"].lower(), b["title"].lower()).ratio() >= 0.7:
+                where[nr] = nr
+    return where
 
 
 def _applicant_match(title: str) -> re.Match[str] | None:

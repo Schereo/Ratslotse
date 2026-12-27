@@ -53,10 +53,17 @@ for (const mobil of [false, true]) {
     await expect(suchstand(page)).toContainText("Seite 2 von 2");
     const treffer = page.locator("#beschluss-54");
     await treffer.scrollIntoViewIfNeeded();
-    const oben = (await treffer.boundingBox())!.y;
+    // Measured in the page at the moment of the click: `click()` may scroll
+    // once more by itself while the cards are still fading in (CI, 23.12.2026:
+    // 297 px), and that is the position the search has to bring back.
+    await treffer.evaluate((el) => el.addEventListener("click", () => {
+      (window as unknown as { obenBeimKlick: number }).obenBeimKlick = el.getBoundingClientRect().top;
+    }, { capture: true, once: true }));
     await treffer.click();
     await expect(page).toHaveURL(/\/council\/decision\?id=54&/);
     await expect(page.getByRole("heading", { name: "Radwege – Abschnitt 54", exact: true })).toBeVisible();
+    const oben = await page.evaluate(() => (window as unknown as { obenBeimKlick: number }).obenBeimKlick);
+    expect(oben).toEqual(expect.any(Number));
     await page.getByRole("button", { name: "Zurück zur Suche", exact: true }).click();
     await expect(suchstand(page)).toContainText("Seite 2 von 2");
     await expect(treffer).toBeFocused();

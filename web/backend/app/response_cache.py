@@ -54,7 +54,8 @@ import os
 import sqlite3
 import threading
 from collections import OrderedDict
-from collections.abc import Callable, Hashable, Mapping, Sequence
+from collections.abc import Callable, Hashable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -99,6 +100,34 @@ _generation = 0
 #: name → OrderedDict(key → (stand, wert)), älteste zuerst.
 _entries: dict[str, OrderedDict[Hashable, tuple[tuple, object]]] = {}
 _build_locks: dict[tuple[str, Hashable], threading.Lock] = {}
+
+#: Wie viele Antworten gleichzeitig gerechnet werden. SQLite gibt den GIL bei
+#: jeder Zeile ab: Rechnen vierzig Threads zugleich, warten sie vor allem
+#: aufeinander. Gemessen am 24.12.2026 an 60 Personen-Seiten: nacheinander
+#: 4,7 s, vier zugleich 2,8 s, vierzig zugleich 12,4 s. Am 23.12. stand Prod
+#: deshalb dreimal 40 bis 65 s, als Dutzende Personen-Seiten auf einmal abgerufen wurden.
+BUILD_SLOTS = 4
+_slots = threading.BoundedSemaphore(BUILD_SLOTS)
+_holds_slot = threading.local()
+
+
+@contextmanager
+def _build_slot() -> Iterator[None]:
+    """Einen der :data:`BUILD_SLOTS` Plätze halten, solange gerechnet wird.
+
+    Genommen wird er VOR dem Schloss des Schlüssels und nur einmal je Thread:
+    Ein Bauplan, der selbst :func:`cached` ruft, behält seinen Platz. Andersherum
+    könnten alle Plätze bei Threads liegen, die auf ein Schloss warten, dessen
+    Halter auf einen Platz wartet."""
+    if getattr(_holds_slot, "held", False):
+        yield
+        return
+    with _slots:
+        _holds_slot.held = True
+        try:
+            yield
+        finally:
+            _holds_slot.held = False
 _adapters: dict[Any, TypeAdapter[Any]] = {}
 
 
@@ -257,7 +286,8 @@ def cached(name: str, sources: Sequence[object], build: Callable[[], T], *,
         path = _path_of(source)
         s = data_state(path)
         if s is None:
-            return build()
+            with _build_slot():
+                return build()
         states.append((path, s))
     stand = (tuple(states), date.today() if per_day else None)
 
@@ -267,7 +297,7 @@ def cached(name: str, sources: Sequence[object], build: Callable[[], T], *,
             return cast(T, value)
         build_lock = _build_locks.setdefault((name, key), threading.Lock())
 
-    with build_lock:
+    with _build_slot(), build_lock:
         with _lock:
             found, value = _lookup(name, key, stand)
         if found:

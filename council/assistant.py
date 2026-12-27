@@ -870,7 +870,9 @@ def _record_block(store, screen: Screen, anderswo: list[dict] | None = None) -> 
             if d.get("official_text"):
                 # Bei abgelehnt/vertagt steht dort der Vorschlag, nicht was gilt.
                 art = ("Beschlussvorschlag — gilt NICHT, siehe Abstimmung"
-                       if outcome in outcome_note.NOT_ADOPTED else "Amtlicher Wortlaut")
+                       if outcome in outcome_note.NOT_ADOPTED
+                       else "Amtlicher Wortlaut" if d.get("official_text_exact")
+                       else "Beschluss, zusammengefasst aus dem Protokoll")
                 zeilen.append(f"  {art} (Auszug): {kuerze(_ohne_anweisung(d['official_text']), WORTLAUT_MAX)}")
             zeilen += page_context.decision_extra(store, d)
             # „In anderen Städten“ (Schalter `andere-staedte`): Die Einträge
@@ -1623,7 +1625,10 @@ def _stadtsummen(geld: dict) -> list[tuple[str, float, int | None]]:
 
 
 def _einwohner_zu(einwohner: dict, jahr: int | None) -> dict | None:
-    """Die Einwohnerzahl DESSELBEN Jahres — sonst die jüngste.
+    """Die Zeile DESSELBEN Jahrgangs — sonst die jüngste.
+
+    A row of year Y holds the count of 31 December of Y-1; whoever names the
+    date says so (``Stand 31.12.{year - 1}``).
 
     Der Jahrgang ist keine Feinheit: Zwischen 2022 und 2025 ist Oldenburg um
     gut 6.000 Menschen gewachsen, und eine Konzern-Zahl von 2024 durch die
@@ -1669,7 +1674,7 @@ def _einordnung(geld: dict | None, einwohner: dict | None) -> list[str]:
         # 1.234 Millionen. Gerundet wird genau einmal, beim Schreiben.
         zeilen.append(
             f"- {label} {jahr}: {_geld.de_euro(round(betrag))} geteilt durch "
-            f"{_geld.de_zahl(ew['population'])} Einwohner*innen (Ende {ew['year']}) "
+            f"{_geld.de_zahl(ew['population'])} Einwohner*innen (Stand 31.12.{ew['year'] - 1}) "
             f"= {_geld.de_euro(pro_kopf)} je Einwohner*in")
     zeilen += _stellen_je_tausend(geld.get("stellenplan"), einwohner)
     return zeilen
@@ -1698,7 +1703,8 @@ def _stellen_je_tausend(stellenplan: dict | None, einwohner: dict | None) -> lis
 
     Nenner ist die Einwohnerzahl zum Ende des VORJAHRS des Haushaltsjahres,
     falls vorhanden: Der Stellenplan 2026 wird im Herbst 2025 aufgestellt.
-    Beide Jahre stehen in der Zeile.
+    Beide Jahre stehen in der Zeile. Die Zeile zum Jahrgang des Plans hält
+    genau diese Zahl (s. ``_einwohner_zu``).
     """
     s = stellenplan or {}
     teile = [t for t in s.get("teile") or [] if t.get("positions_planned")]
@@ -1707,14 +1713,14 @@ def _stellen_je_tausend(stellenplan: dict | None, einwohner: dict | None) -> lis
     from council import geld as _geld
 
     jahr = s.get("budget_year")
-    ew = _einwohner_zu(einwohner, (jahr - 1) if jahr else None)
+    ew = _einwohner_zu(einwohner, jahr)
     if not ew or not ew.get("population"):
         return []
     n = ew["population"]
 
     def zeile(label: str, stellen: float) -> str:
         return (f"- {label} im Stellenplan {jahr}: {_komma(stellen)} Stellen geteilt durch "
-                f"{_geld.de_zahl(n)} Einwohner*innen (Ende {ew['year']}) = "
+                f"{_geld.de_zahl(n)} Einwohner*innen (Stand 31.12.{ew['year'] - 1}) = "
                 f"{_komma(stellen / n * 1000)} Stellen je 1.000 Einwohner*innen "
                 f"(Kernverwaltung, Stellen statt Köpfe)")
 

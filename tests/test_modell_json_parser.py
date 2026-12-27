@@ -40,7 +40,7 @@ def modell(monkeypatch):
 @pytest.mark.parametrize("ausgabe", KAPUTT)
 def test_kurzfassung_verwirft_statt_abzustuerzen(modell, ausgabe):
     modell["text"] = ausgabe
-    assert simple_summary.generate_one({"title": "T", "outcome": "accepted"}) is None
+    assert simple_summary.generate_one({"title": "T", "outcome": "accepted", "official_text": "x" * 250}) is None
 
 
 @pytest.mark.parametrize("ausgabe", KAPUTT)

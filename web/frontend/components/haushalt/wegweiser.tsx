@@ -291,12 +291,12 @@ export const SCHRITTE: { href: string; title: string; nr: number; zeichen: Lucid
 export const ETAPPEN: { kicker: string; von: number; bis: number }[] =
   STUFEN_NUMMERIERT.map((stufe) => ({ kicker: stufe.kicker, von: stufe.von, bis: stufe.bis }));
 
-type Zustand = "gelesen" | "naechster" | "offen";
+export type Zustand = "gelesen" | "naechster" | "offen";
 
 /** Die Nummer ist zugleich der Lesestand: offen als Kontur, als Nächstes mit
  *  kräftigem Ring und nach dem Aufruf als Häkchen. Kein zweiter Status-Punkt
  *  neben der Nummer, damit die Wegkarte nicht zum Dashboard wird. */
-function SchrittMarke({ zustand, nr }: { zustand: Zustand; nr: number }) {
+export function SchrittMarke({ zustand, nr }: { zustand: Zustand; nr: number }) {
   return (
     <span aria-hidden="true" className={cn(
       "flex h-8 w-8 flex-none items-center justify-center rounded-full border font-mono text-[10px] font-semibold tabular-nums transition-[color,background-color,border-color,box-shadow,transform] duration-200",

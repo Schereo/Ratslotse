@@ -11,13 +11,20 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { notFound, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Printer } from "lucide-react";
-import { DetailSkeleton, formatDate } from "@/components/ui";
+import { formatDate } from "@/components/ui";
 import { ReiterLeiste, ReiterTafel, type Reiter } from "@/components/ui/reiter";
 import { AbrufFehler } from "@/components/abruf-fehler";
 import { BookmarkButton } from "@/components/bookmark-button";
+import { NotifyButton, NotifyPanel, NotifyScope, topicTarget, type NotifyTargets } from "@/components/bescheid";
 import { ShareButton } from "@/components/share-button";
 import { normalizeParty, partyBrand } from "@/components/decision-ui";
-import { FragDenRat, Unterlagen, Vorgeschichte, WieEsWeitergeht, type Punkt } from "@/components/session/item-sections";
+import {
+  bisherigeStationen, FragDenRat, GenannteVorlagen, kommendeStationen, Unterlagen, Vorgeschichte, WieEsWeitergeht, type Punkt,
+} from "@/components/session/item-sections";
+import { useWegGezaehlt } from "@/components/session/use-path-counted";
+import { ItemPage } from "@/components/council-detail/item-page";
+import { CouncilDetailSkeleton } from "@/components/council-detail/skeleton";
+import { ThemenakteVerweis } from "@/components/themenakte";
 import { MeineNotiz } from "@/components/notiz/meine-notiz";
 import { ChatBridgeProvider } from "@/components/notiz/chat-bridge";
 import { noteDocuments } from "@/lib/doc-ref";
@@ -33,9 +40,11 @@ import { AehnlicheBeschluesse, BeteiligungsHinweis, VideoSprung, WoDasIst } from
 import { ErklaerBereich, Erklaert, SeitenBegriffe } from "@/components/session/begriffe";
 import { useFetch, type Initial } from "@/lib/use-fetch";
 import { istNichtGefunden } from "@/lib/api";
-import { useFeature } from "@/lib/features";
+import { useAppConfig, useFeature } from "@/lib/features";
 import { useNow } from "@/lib/use-now";
+import { useAuth } from "@/lib/auth";
 import { VideoResultChip } from "@/components/video-result";
+import { ParteiText } from "@/components/partei-text";
 import { dayWord } from "@/lib/session-page";
 import { decisionHref, punktHref, sitzungHref } from "@/lib/routes";
 import { cn } from "@/lib/utils";
@@ -53,11 +62,15 @@ function PunktInner({ initial }: { initial?: Initial<Punkt> }) {
   const ksinr = Number(sp.get("ksinr") || 0);
   const nr = (sp.get("top") || "").trim();
   const an = useFeature("punkt-seite");
+  const mitKopf = useFeature("beschluss-kopf");
+  const { isPending: configPending } = useAppConfig();
   const { data, loading, error, refetch } = useFetch<Punkt>(
     ksinr > 0 && nr ? `/council/session/${ksinr}/item?nr=${encodeURIComponent(nr)}` : null, { quiet: true, initial });
 
   if (ksinr <= 0 || !nr) notFound();
-  if (loading && !data) return <DetailSkeleton />;
+  // The flags decide between the pages: wait for them rather than drawing the
+  // old one first (guests get them along with the page, `WithAppConfig`).
+  if ((loading && !data) || (configPending && !initial)) return <CouncilDetailSkeleton />;
   if (!data) {
     if (error && !istNichtGefunden(error)) return <AbrufFehler error={error} onRetry={refetch} was="Dieser Tagesordnungspunkt" />;
     notFound();
@@ -73,7 +86,7 @@ function PunktInner({ initial }: { initial?: Initial<Punkt> }) {
       </div>
     );
   }
-  return <PunktView p={data} />;
+  return mitKopf ? <ItemPage key={`${data.ksinr}|${data.item.item_number}`} p={data} /> : <PunktView p={data} />;
 }
 
 /** Die linke Spalte in Reitern (Tims Wunsch 23.11.2026): Notiz und Chat
@@ -124,14 +137,18 @@ function PunktView({ p }: { p: Punkt }) {
   const args = mitArgumenten ? p.arguments ?? null : null;
   const similar = p.surroundings?.similar ?? [];
   const video = p.surroundings?.video;
-  const hasOverview = Boolean(kurz) || Boolean(p.budget_context?.blocks.length) || Boolean(p.program_stances?.parties.length)
+  const genannt = p.cited_templates?.length ?? 0;
+  const stationen = bisherigeStationen(p, now);
+  const frueher = stationen.length + genannt;
+  const hasOverview = Boolean(kurz) || Boolean(p.report) || Boolean(p.budget_context?.blocks.length) || Boolean(p.program_stances?.parties.length)
     || similar.length > 0 || (ausDenUnterlagen && Boolean(p.template_fields || p.dossier))
     || (mitAntraegen && Boolean(p.amendments?.length));
+  const { user } = useAuth();
   const tabs: Reiter<Tab>[] = [
     hasOverview ? { id: "overview" as const, label: "Überblick" } : null,
     args?.show_arguments ? { id: "arguments" as const, label: "Argumente", count: args.pro_count + args.contra_count } : null,
     args?.show_factions && args.factions.length ? { id: "factions" as const, label: "Fraktionen", count: args.factions.length } : null,
-    p.history.length ? { id: "history" as const, label: "Vorgeschichte", count: p.history.length } : null,
+    frueher ? { id: "history" as const, label: "Vorgeschichte", count: frueher } : null,
     p.documents.length ? { id: "documents" as const, label: "Unterlagen", count: p.documents.length } : null,
     mitNotizen ? { id: "note" as const, label: "Meine Notiz" } : null,
   ].filter((r): r is NonNullable<typeof r> => r !== null);
@@ -143,6 +160,8 @@ function PunktView({ p }: { p: Punkt }) {
     if (anker === "#notiz" || (!anker && rememberedTab() === "note")) setChosen("note");
   }, []);
   const current = tabs.find((r) => r.id === chosen)?.id ?? tabs[0]?.id ?? null;
+  const gezaehlt = useWegGezaehlt(p, Boolean(p.themenakte) || kommendeStationen(p, now).length > 0
+    || (current === "history" && (stationen.length > 1 || genannt > 0)));
   const choose = (t: Tab) => { setChosen(t); rememberTab(t); };
   const mitReitern = tabs.length > 1;
   const panel = (id: Tab, children: React.ReactNode, className?: string) => {
@@ -155,9 +174,20 @@ function PunktView({ p }: { p: Punkt }) {
   const seit = erstesJahr && erstesJahr < p.session_date.slice(0, 4) ? erstesJahr : null;
   const partei = ci.applicant ? normalizeParty(ci.applicant) : null;
   const brand = partei ? partyBrand(partei) : null;
+  // A result still to come: no decision, no minutes without one, and an item
+  // that is voted on itself (not the heading above "Ö 6.1", "Ö 6.2" …).
+  const offen = p.decision_id == null && !p.has_protocol && ci.own_page
+    && !p.next?.item_number.startsWith(`${it.item_number}.`);
+  const bescheid: NotifyTargets = {
+    item: offen ? { ksinr: p.ksinr, item_number: it.item_number } : null,
+    matter: it.kvonr ? { kvonr: it.kvonr, title: "Dieser Vorgang", note: `jede weitere Beratung der Vorlage ${it.template_number ?? ""}`.trim() } : null,
+    topic: topicTarget({ dossier: p.themenakte }),
+    committee: p.committee,
+  };
 
   return (
     <SeitenBegriffe begriffe={p.terms}>
+    <NotifyScope targets={bescheid}>
     {/* Notiz (links) und „Frag den Rat“ (rechts) reden über diese Brücke:
         „Im Chat fragen“ an einem Verweis in der Notiz. */}
     <ChatBridgeProvider>
@@ -169,6 +199,7 @@ function PunktView({ p }: { p: Punkt }) {
           <span>{p.committee} am {formatDate(p.session_date)}</span>
         </Link>
         <div role="group" aria-label="Aktionen zum Punkt" className="-mr-2 flex flex-none items-center">
+          <NotifyButton compact="winzig" className="mr-1" />
           <BookmarkButton target={{ kind: "agenda_item", ksinr: p.ksinr, item_number: it.item_number }} compact className="h-11 w-11" />
           <button type="button" onClick={() => window.print()} aria-label="Drucken" title="Drucken"
             className="hidden h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring breit:inline-flex">
@@ -177,6 +208,7 @@ function PunktView({ p }: { p: Punkt }) {
           <ShareButton path={punktHref(p.ksinr, it.item_number)} iconOnly title={`${it.item_number} · ${titel}`} className="h-11 w-11 justify-center rounded-lg hover:bg-accent" />
         </div>
       </div>
+      <NotifyPanel className="mb-2 mt-1" />
 
       {p.decision_id != null && (
         <p className="mt-3 rounded-xl border border-primary/25 bg-primary/[0.06] p-3 text-sm text-foreground">
@@ -205,7 +237,7 @@ function PunktView({ p }: { p: Punkt }) {
           {ci.applicant && (
             <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
               {brand && <span className="h-2 w-2 rounded-full" style={{ backgroundColor: brand.bg }} aria-hidden />}
-              Antrag von <span className="font-semibold text-foreground">{ci.applicant}</span>
+              Antrag: <span className="font-semibold text-foreground">{ci.applicant}</span>
             </p>
           )}
           {(p.video_result || video) && (
@@ -215,9 +247,12 @@ function PunktView({ p }: { p: Punkt }) {
               {video && <VideoSprung video={video} />}
             </p>
           )}
+          {p.themenakte && (
+            <div className="mt-3 max-w-xl" onClickCapture={gezaehlt}><ThemenakteVerweis akte={p.themenakte} /></div>
+          )}
       </header>
 
-      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-6 [overflow-wrap:anywhere] breit:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-6 [overflow-wrap:anywhere] breit:grid-cols-[minmax(0,1fr)_clamp(360px,33%,400px)]">
         {/* Im Notiz-Reiter bleibt die Notiz beim Scrollen neben einem langen
             Chat stehen (`sticky`) — das geht nur, wenn ihre Spalte so hoch ist
             wie die Seitenspalte. In den anderen Reitern nicht: Dort risse das
@@ -233,12 +268,28 @@ function PunktView({ p }: { p: Punkt }) {
 
             {panel("overview", (
               <div className="[&>*:first-child]:mt-0">
+                {/* Die Kurzfassung darunter kennt nur die Vorlage. Der Rat kann etwas
+                    anderes beschlossen haben: am 21.12.2026 fünf Cent mehr fürs
+                    Parken, während hier weiter zehn standen. */}
+                {p.report && (
+                  <section aria-labelledby="ergebnis" className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                    <h2 id="ergebnis" className="font-display text-base font-semibold text-foreground">
+                      {p.video_result ? "So ist es ausgegangen" : "Aus der Sitzung"}
+                    </h2>
+                    <p className="mt-2 text-lese text-foreground">
+                      <ParteiText parts={p.report} />
+                      <KiStern className="ml-1" text="Automatisch aus der Live-Übertragung der Sitzung geschrieben. Verbindlich ist das Protokoll." />
+                    </p>
+                  </section>
+                )}
                 {kurz && (
-                  <section aria-labelledby="kurz" className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                  <section aria-labelledby="kurz" className="mt-4 rounded-2xl border border-border bg-card p-5 shadow-sm">
                     {/* Eine Überschrift statt Kicker „Kurzfassung" plus „Das Wichtigste
                         in Kürze" — beides sagte dasselbe (Tim, 12.11.2026). Dass der
                         Text automatisch entstand, sagt der Stern an seinem Ende. */}
-                    <h2 id="kurz" className="font-display text-base font-semibold text-foreground">Das Wichtigste in Kürze</h2>
+                    <h2 id="kurz" className="font-display text-base font-semibold text-foreground">
+                      {p.report && ci.type !== "report" ? "Der Vorschlag in Kürze" : "Das Wichtigste in Kürze"}
+                    </h2>
                     <ErklaerBereich className="mt-2">
                       <p className="text-lese text-foreground">
                         <Erklaert text={kurz} />
@@ -269,10 +320,18 @@ function PunktView({ p }: { p: Punkt }) {
             ))}
             {panel("arguments", args && <Argumente args={args} ksinr={p.ksinr} itemNumber={it.item_number} />)}
             {panel("factions", args && <Fraktionen args={args} />)}
-            {panel("history", <>{mitReitern && <DruckTitel>Vorgeschichte</DruckTitel>}<Vorgeschichte p={p} titel={mitReitern ? null : "Vorgeschichte"} /></>)}
+            {panel("history", (
+              <div className="space-y-4" onClickCapture={gezaehlt}>
+                {mitReitern && !genannt && <DruckTitel>Vorgeschichte</DruckTitel>}
+                {stationen.length > 0 && (
+                  <Vorgeschichte p={p} stationen={stationen} titel={mitReitern && !genannt ? null : "Vorgeschichte"} />
+                )}
+                <GenannteVorlagen p={p} />
+              </div>
+            ))}
             {panel("documents", <>{mitReitern && <DruckTitel>Unterlagen</DruckTitel>}<Unterlagen p={p} titel={mitReitern ? null : "Unterlagen"} /></>)}
             {panel("note", (
-              <MeineNotiz targetKind="agenda_item" targetKey={`${p.ksinr}|${it.item_number}`} rows={14}
+              <MeineNotiz targetKind="agenda_item" targetKey={`${p.ksinr}|${it.item_number}`} title={it.title} rows={14}
               documents={noteDocuments(p.documents, istRis)} />
             ), "breit:sticky breit:top-[calc(env(safe-area-inset-top)+4.75rem)] desk:top-6")}
             {!current && (
@@ -306,14 +365,21 @@ function PunktView({ p }: { p: Punkt }) {
           </nav>
         </div>
 
-        <aside className="flex flex-col gap-4" aria-label="Zu diesem Punkt">
-          <FragDenRat p={p} />
-          <WieEsWeitergeht p={p} now={now} />
+        {/* On a phone „Frag den Rat“ follows the title — below the content it
+            started 3,000 px down (Tim, 23.12.2026) — and the rest of the
+            column stays below. Beside the content the column stays in view
+            while one reads the documents. */}
+        <aside className={cn("contents breit:sticky breit:top-[calc(env(safe-area-inset-top)+4.75rem)] breit:flex breit:flex-col breit:gap-4",
+          // Guests keep the bar at the top, with an account it is the sidebar.
+          user && "desk:top-6")} aria-label="Zu diesem Punkt">
+          <FragDenRat p={p} className="order-first breit:order-none" />
+          <div className="empty:hidden" onClickCapture={gezaehlt}><WieEsWeitergeht p={p} now={now} /></div>
           <WoDasIst orte={p.surroundings?.places ?? []} />
         </aside>
       </div>
     </div>
     </ChatBridgeProvider>
+    </NotifyScope>
     </SeitenBegriffe>
   );
 }

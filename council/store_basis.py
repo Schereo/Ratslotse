@@ -86,6 +86,14 @@ class StoreBasis:
             """Bauleitplan-Beteiligungen der Stadt (``store_presse``)."""
             ...
 
+        def live_agenda_changes(self, ksinr: int) -> list[dict]:
+            """Changes to the agenda during the session (``store_wortbeitraege``)."""
+            ...
+
+        def protocol_raw_text(self, ksinr: int) -> str | None:
+            """The text of a session's minutes (``store_wortbeitraege``)."""
+            ...
+
         def get_vorlage_by_nr(self, template_number: str) -> dict | None:
             """Die Vorlage zu einer Vorlagennummer (``store``)."""
             ...
@@ -104,6 +112,10 @@ class StoreBasis:
 
         def _question_files_renamed(self) -> None:
             """One-time migration of old question file names (``store_sitzungen``)."""
+            ...
+
+        def _question_texts_without_sender(self) -> None:
+            """One-time migration of the texts of those files (``store_unterlagen``)."""
             ...
 
         @classmethod
@@ -133,6 +145,48 @@ class StoreBasis:
             """Die Dokumente eines Punkts über alle Stationen (``store_unterlagen``)."""
             ...
 
-        def session_item(self, ksinr: int, item_number: str) -> dict | None:
+        def session_item(self, ksinr: int, item_number: str, *, outlook: bool = False) -> dict | None:
             """Ein Tagesordnungspunkt, wie seine Seite ihn zeigt (``store_sitzungen``)."""
+            ...
+
+        @classmethod
+        def _titel_zerlegen(cls, title: str) -> tuple:
+            """(applicant, short title) of an agenda title (``store_sitzungen``)."""
+            ...
+
+        def _vorlagen_wege(self, vorlagen: list[str | None]) -> dict[str, list[dict]]:
+            """Per template number its agenda stations (``store_sitzungen``)."""
+            ...
+
+        def motion_journeys(self, stems: set[str]) -> dict[str, list[dict]]:
+            """Per motion stem its stations in all committees (``store_sitzungen``)."""
+            ...
+
+        def get_video_results(self, ksinr: int) -> list[dict]:
+            """Provisional results from the recording (``store_wortbeitraege``)."""
+            ...
+
+        def _insert_decision(self, ksinr, position, kind, parent_item, item_number, title,
+                             official_text, outcome, vote, no_votes, abstentions, factions,
+                             template_number, kvonr, raw_result) -> None:
+            """One row of ``council_decisions`` (in ``CouncilStore``)."""
+            ...
+
+        def next_meeting(self, committee: str, after: str) -> dict | None:
+            """The committee's next date from the calendar (``store_outlook``)."""
+            ...
+
+        def next_stops(self, session: dict, items: dict[str, dict], journeys: dict[str, list[dict]],
+                       outcomes: dict[str, str | None]) -> dict[str, list[dict]]:
+            """Where each item goes after this session (``store_outlook``)."""
+            ...
+
+        def complete_journeys(self, items: dict[str, dict],
+                              journeys: dict[str, list[dict]]) -> dict[str, list[dict]]:
+            """Journeys with the stations under other numbers (``store_outlook``)."""
+            ...
+
+        def cited_templates(self, kvonr: int | None, before: str, *, ohne: set[str | None] | None = None,
+                            limit: int = 3) -> list[dict]:
+            """Earlier templates a template's text names (``store_outlook``)."""
             ...

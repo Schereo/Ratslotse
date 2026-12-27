@@ -102,15 +102,6 @@ SPALTEN: dict[str, int] = {
     "sonstige_100": 18, "sonstige_50_100": 19, "other_below_50": 20,
 }
 
-#: Der Satz, den die Quelle selbst über ihre Grenzen schreibt — reist mit den
-#: Zahlen, damit er nicht im Frontend steht und dort vergessen werden kann.
-ABGRENZUNG = (
-    "Diese Zahl ist eine Modellrechnung: Sie rechnet der Stadt die Schulden "
-    "ihrer Betriebe und Beteiligungen anteilig zu — nach Höhe der Beteiligung, "
-    "nicht nach Haftung. Der größere Teil davon stammt aus Unternehmen, an "
-    "denen die Stadt weniger als die Hälfte hält; für deren Schulden haftet "
-    "sie nicht. „Oldenburg hat 740 Millionen Euro Schulden“ wäre deshalb "
-    "falsch.")
 
 #: Warum es hier keine Kurve gibt.
 KEINE_REIHE = (
@@ -173,6 +164,27 @@ def anteil_unter_50(gefunden: dict) -> float | None:
         return None
     unter = (gefunden.get("extra_under_50") or 0.0) + (gefunden.get("other_below_50") or 0.0)
     return unter / gesamt
+
+
+def scope_note(gefunden: dict) -> str:
+    """Der Satz, den die Quelle selbst über ihre Grenzen schreibt — reist mit
+    den Zahlen, damit er nicht im Frontend steht und dort vergessen werden kann.
+
+    Built from the row it stands under: as a constant it still warned of "740
+    Millionen Euro" when the block already showed 858.9 for 2025."""
+    anteil = anteil_unter_50(gefunden) or 0.0
+    teil = "Der größere Teil" if anteil > 0.5 else "Ein Teil"
+    satz = (
+        "Diese Zahl ist eine Modellrechnung: Sie rechnet der Stadt die Schulden "
+        "ihrer Betriebe und Beteiligungen anteilig zu — nach Höhe der Beteiligung, "
+        f"nicht nach Haftung. {teil} davon stammt aus Unternehmen, an "
+        "denen die Stadt weniger als die Hälfte hält; für deren Schulden haftet "
+        "sie nicht.")
+    gesamt = gefunden.get("total")
+    if gesamt:
+        satz += (f" „Oldenburg hat {round(gesamt / 1e6)} Millionen Euro Schulden“ "
+                 "wäre deshalb falsch.")
+    return satz
 
 
 def kernprobe(gefunden: dict, bilanz_geldschulden: float | None) -> tuple[bool, str]:

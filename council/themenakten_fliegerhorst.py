@@ -825,6 +825,7 @@ THEMENAKTE = Themenakte(
         "Fliegerhorst Oldenburg: was gebaut wird, wie es mit der Entlastungsstraße weitergeht und was am "
         "alten Schießstand untersucht wird."
     ),
+    search_terms=("N-777", "Entlastungsstraße", "ENaQ"),
     public_lead="Ein neuer Stadtteil auf dem früheren Militärflugplatz im Norden der Stadt.",
     public_summary=(
         "Auf dem früheren Fliegerhorst entstehen Wohnungen für rund 3.000 Menschen, dazu Gewerbe, eine "

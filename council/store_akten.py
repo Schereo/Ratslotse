@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+import sqlite3
 
 from council.store_basis import StoreBasis
 
@@ -150,6 +151,15 @@ class AktenMixin(StoreBasis):
         return {r[0]: r[1] for r in self._conn.execute(
             f"SELECT item_id, matter_id FROM council_matter_items WHERE item_type = 'decision' "
             f"AND item_id IN ({','.join('?' * len(decision_ids))})", decision_ids)}
+
+    def decision_group_rows(self) -> list[sqlite3.Row]:
+        """What ``decision_groups.build`` needs of every decision."""
+        return self._conn.execute(
+            "SELECT d.id, d.ksinr, d.kind, d.title, d.template_number, d.item_number, d.position, d.outcome, "
+            "d.importance, d.interest, d.factions, s.committee, s.session_date, m.key AS matter_key "
+            "FROM council_decisions d JOIN council_sessions s ON s.ksinr = d.ksinr "
+            "LEFT JOIN council_matter_items i ON i.item_type = 'decision' AND i.item_id = d.id "
+            "LEFT JOIN council_matters m ON m.id = i.matter_id").fetchall()
 
     def entities_of_matters(self, matter_ids: list[int]) -> list[dict]:
         """slug, name, kind, n der Entitäten an diesen Grundakten."""
@@ -605,6 +615,27 @@ class AktenMixin(StoreBasis):
             with self._conn:
                 self._conn.executemany(
                     "UPDATE council_decisions SET factions = ? WHERE id = ?", changed)
+        return len(changed)
+
+    def complete_vote_counts(self) -> int:
+        """Fill in the counted votes the wording gives and the column lacks
+        (``council/votes.py: counted_votes``). Never overwrites a number.
+        Returns the number of changed decisions; a second run changes nothing."""
+        from council.votes import counted_votes
+
+        changed: list[tuple[int | None, int | None, int]] = []
+        for r in self._conn.execute(
+                "SELECT id, raw_result, no_votes, abstentions FROM council_decisions "
+                "WHERE raw_result IS NOT NULL AND (no_votes IS NULL OR abstentions IS NULL)"):
+            no_votes, abstentions = counted_votes(r["raw_result"])
+            if (r["no_votes"] is None and no_votes is not None) or (
+                    r["abstentions"] is None and abstentions is not None):
+                changed.append((no_votes, abstentions, r["id"]))
+        if changed:
+            with self._conn:
+                self._conn.executemany(
+                    "UPDATE council_decisions SET no_votes = COALESCE(no_votes, ?), "
+                    "abstentions = COALESCE(abstentions, ?) WHERE id = ?", changed)
         return len(changed)
 
     def recorded_outcomes(self, ksinrs: list[int]) -> tuple[list[dict], list[dict]]:

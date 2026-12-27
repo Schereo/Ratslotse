@@ -21,7 +21,8 @@ from council.scraper import CouncilScraper
 from council.agenda_diff import (anlagen_schluessel, diff_satz,
                                  diff_tagesordnung, hat_aenderungen,
                                  nur_nummern_versatz)
-from council import indexnow, social_text
+from council import indexnow, item_place, social_text
+from council.committee_rules import RENAMED
 from council.committee_summary import summarize_agenda_items
 from council.ergebnisse import sitzung_href
 from council import tagesordnung_mail
@@ -231,6 +232,9 @@ def _diff_fuer(alt: list[dict] | None, jetzt: list[dict]) -> dict | None:
 def main() -> dict:
     """Gibt die Kennzahlen des Laufs für die Cron-Übersicht zurück."""
     ratslotse_store = Store(RATSLOTSE_DB)
+    moved = ratslotse_store.move_subscriptions(RENAMED)
+    if moved:
+        print(f"Moved {moved} subscriptions to renamed committees")
     all_subs = ratslotse_store.get_all_subscriptions()       # {owner_id: [committee_name]}
     targets = ratslotse_store.get_subscription_targets()     # {owner_id: {channel, chat, email}}
 
@@ -319,11 +323,13 @@ def main() -> dict:
                 continue
             # „Themen-Treffer gewinnt": Wer für diese Sitzung schon weiß, welcher
             # TOP ihn betrifft (aus check_council), braucht die Gremien-Meldung
-            # nicht zusätzlich.
-            if ratslotse_store.has_agenda_match(owner_id, ksinr):
-                continue
+            # nicht zusätzlich. Only where that alert is wanted, and only for the
+            # first notice: whoever got the agenda also hears about its changes.
             last_hash = council_store.get_last_notified_hash(ksinr, owner_id)
             if last_hash is None:
+                if (ratslotse_store.has_agenda_match(owner_id, ksinr)
+                        and notify.gewuenscht(ratslotse_store, owner_id, notify.N2_THEMA)):
+                    continue
                 pending_new.append(owner_id)
             elif last_hash and last_hash != agenda_hash and nah_dran:
                 pending_update.append(owner_id)
@@ -476,6 +482,10 @@ def main() -> dict:
     # anfiel (Nachtruhe 21–7), geht jetzt raus.
     stats: dict = {}
     zugestellt = notify.zustellen(ratslotse_store, stats=stats)
+    try:
+        item_place.follow_items(ratslotse_store, council_store)
+    except Exception as exc:  # noqa: BLE001 — Zusatz, nie Blocker des Laufs
+        print(f"  ⚠️ Themen-Treffer nicht nachgezogen: {exc!r}")
     ratslotse_store.close()
 
     # Texte der Punkt-Anlagen nachladen und einordnen (Änderungsanträge hängen

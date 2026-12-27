@@ -1335,6 +1335,24 @@
         "title": "AdminBotTag",
         "type": "object"
       },
+      "AdminBrowserAnteil": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "n"
+        ],
+        "title": "AdminBrowserAnteil",
+        "type": "object"
+      },
       "AdminClientShare": {
         "properties": {
           "client": {
@@ -2179,6 +2197,13 @@
             "title": "Days",
             "type": "integer"
           },
+          "networks": {
+            "$ref": "#/components/schemas/AdminNetze"
+          },
+          "single_page_direct": {
+            "title": "Single Page Direct",
+            "type": "integer"
+          },
           "sources": {
             "items": {
               "$ref": "#/components/schemas/AdminHerkunftQuelle"
@@ -2194,6 +2219,8 @@
         "required": [
           "days",
           "visits",
+          "single_page_direct",
+          "networks",
           "sources",
           "bot_requests",
           "bots",
@@ -3837,6 +3864,80 @@
         "title": "AdminMcpZeile",
         "type": "object"
       },
+      "AdminNetz": {
+        "properties": {
+          "browsers": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBrowserAnteil"
+            },
+            "title": "Browsers",
+            "type": "array"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "kind_label": {
+            "title": "Kind Label",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "network": {
+            "title": "Network",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "network",
+          "kind",
+          "kind_label",
+          "n",
+          "browsers"
+        ],
+        "title": "AdminNetz",
+        "type": "object"
+      },
+      "AdminNetze": {
+        "description": "Networks of visits without account and referrer (``visit_networks``).",
+        "properties": {
+          "min_visits": {
+            "title": "Min Visits",
+            "type": "integer"
+          },
+          "networks": {
+            "items": {
+              "$ref": "#/components/schemas/AdminNetz"
+            },
+            "title": "Networks",
+            "type": "array"
+          },
+          "since": {
+            "title": "Since",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "visits": {
+            "title": "Visits",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "since",
+          "visits",
+          "min_visits",
+          "networks"
+        ],
+        "title": "AdminNetze",
+        "type": "object"
+      },
       "AdminNewsList": {
         "properties": {
           "releases": {
@@ -3867,6 +3968,13 @@
             "title": "Highlights",
             "type": "array"
           },
+          "logo": {
+            "title": "Logo",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "open_recipients": {
             "title": "Open Recipients",
             "type": "integer"
@@ -3896,6 +4004,7 @@
           "date",
           "title",
           "teaser",
+          "logo",
           "highlights",
           "open_recipients",
           "sent_recipients"
@@ -5260,6 +5369,10 @@
             "title": "Sessions",
             "type": "integer"
           },
+          "single_page_direct": {
+            "title": "Single Page Direct",
+            "type": "integer"
+          },
           "total": {
             "title": "Total",
             "type": "integer"
@@ -5270,6 +5383,7 @@
           "total",
           "sessions",
           "anonymous",
+          "single_page_direct",
           "previous_total",
           "previous_sessions",
           "series",
@@ -8207,6 +8321,10 @@
               "null"
             ]
           },
+          "report_text": {
+            "title": "Report Text",
+            "type": "string"
+          },
           "social_text": {
             "title": "Social Text",
             "type": [
@@ -9803,6 +9921,10 @@
                   "null"
                 ]
               },
+              "report_text": {
+                "title": "Report Text",
+                "type": "string"
+              },
               "social_text": {
                 "title": "Social Text",
                 "type": [
@@ -9988,6 +10110,13 @@
                   "null"
                 ]
               },
+              "official_text_exact": {
+                "title": "Official Text Exact",
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
               "outcome": {
                 "enum": [
                   "accepted",
@@ -10079,6 +10208,13 @@
                   "string",
                   "null"
                 ]
+              },
+              "stations": {
+                "items": {
+                  "$ref": "#/components/schemas/DecisionStation"
+                },
+                "title": "Stations",
+                "type": "array"
               },
               "subvote_summary": {
                 "title": "Subvote Summary"
@@ -10329,6 +10465,13 @@
             "title": "Ksinr",
             "type": [
               "integer",
+              "null"
+            ]
+          },
+          "notify_result": {
+            "title": "Notify Result",
+            "type": [
+              "boolean",
               "null"
             ]
           }
@@ -10677,12 +10820,22 @@
             "title": "Note",
             "type": "string"
           },
+          "outcomes": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetContextOutcome"
+            },
+            "title": "Outcomes",
+            "type": "array"
+          },
           "page": {
             "title": "Page",
             "type": [
               "string",
               "null"
             ]
+          },
+          "renamed_from": {
+            "$ref": "#/components/schemas/BudgetContextRenamed"
           },
           "rows": {
             "items": {
@@ -10755,8 +10908,149 @@
         "title": "BudgetContextBlock",
         "type": "object"
       },
+      "BudgetContextMoved": {
+        "description": "A topic that changed sub-budgets together with the name.",
+        "properties": {
+          "direction": {
+            "enum": [
+              "to",
+              "from"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "sub_budget": {
+            "title": "Sub Budget",
+            "type": "integer"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic",
+          "sub_budget",
+          "direction"
+        ],
+        "title": "BudgetContextMoved",
+        "type": "object"
+      },
+      "BudgetContextOutcome": {
+        "description": "What became of the planned expenses of a sub-budget. Never a row of the\ntable: plan and actual figures do not share one.",
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "number"
+          },
+          "as_of": {
+            "title": "As Of",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deviation": {
+            "title": "Deviation",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "result",
+              "forecast"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "plan": {
+            "title": "Plan",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "source": {
+            "properties": {
+              "label": {
+                "title": "Label",
+                "type": "string"
+              },
+              "url": {
+                "title": "Url",
+                "type": "string"
+              },
+              "year": {
+                "title": "Year",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "label",
+              "year",
+              "url"
+            ],
+            "title": "BudgetContextSource",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "kind",
+          "amount",
+          "as_of",
+          "deviation",
+          "plan",
+          "source"
+        ],
+        "title": "BudgetContextOutcome",
+        "type": "object"
+      },
+      "BudgetContextRenamed": {
+        "description": "The sub-budget had another name and other topics ``until`` that year.",
+        "properties": {
+          "moved": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetContextMoved"
+            },
+            "title": "Moved",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "until": {
+            "title": "Until",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "until",
+          "name",
+          "moved"
+        ],
+        "title": "BudgetContextRenamed",
+        "type": "object"
+      },
       "BudgetContextRow": {
         "properties": {
+          "draft": {
+            "title": "Draft",
+            "type": "boolean"
+          },
           "values": {
             "items": {
               "type": [
@@ -10972,6 +11266,13 @@
       "BudgetDraft": {
         "description": "Der Haushaltsentwurf, solange es für sein Jahr keinen beschlossenen\nPlan gibt (``council/budget_draft.py``). Ohne offenen Entwurf ist ``year``\n``None`` und jede Liste leer — die Form bleibt dieselbe.",
         "properties": {
+          "adopted_on": {
+            "title": "Adopted On",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "areas": {
             "items": {
               "$ref": "#/components/schemas/BudgetDraftArea"
@@ -11283,6 +11584,7 @@
         "required": [
           "year",
           "previous_year",
+          "adopted_on",
           "source",
           "rows",
           "totals",
@@ -13325,6 +13627,96 @@
         "title": "BudgetPrefaceFigures",
         "type": "object"
       },
+      "BudgetProductCompany": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "amount"
+        ],
+        "title": "BudgetProductCompany",
+        "type": "object"
+      },
+      "BudgetProductGrant": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "number"
+          },
+          "area": {
+            "title": "Area",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "amount",
+          "area"
+        ],
+        "title": "BudgetProductGrant",
+        "type": "object"
+      },
+      "BudgetProductSearch": {
+        "description": "What an everyday word meant (``council/budget_words.py``).",
+        "properties": {
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetProductCompany"
+            },
+            "title": "Companies",
+            "type": "array"
+          },
+          "grants": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetProductGrant"
+            },
+            "title": "Grants",
+            "type": "array"
+          },
+          "plan_words": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Plan Words",
+            "type": "array"
+          },
+          "plan_words_sure": {
+            "title": "Plan Words Sure",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "plan_words",
+          "plan_words_sure",
+          "companies",
+          "grants"
+        ],
+        "title": "BudgetProductSearch",
+        "type": "object"
+      },
       "BudgetProducts": {
         "properties": {
           "all_years": {
@@ -13349,6 +13741,47 @@
           "products": {
             "title": "Products"
           },
+          "search": {
+            "description": "What an everyday word meant (``council/budget_words.py``).",
+            "properties": {
+              "companies": {
+                "items": {
+                  "$ref": "#/components/schemas/BudgetProductCompany"
+                },
+                "title": "Companies",
+                "type": "array"
+              },
+              "grants": {
+                "items": {
+                  "$ref": "#/components/schemas/BudgetProductGrant"
+                },
+                "title": "Grants",
+                "type": "array"
+              },
+              "plan_words": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Plan Words",
+                "type": "array"
+              },
+              "plan_words_sure": {
+                "title": "Plan Words Sure",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "plan_words",
+              "plan_words_sure",
+              "companies",
+              "grants"
+            ],
+            "title": "BudgetProductSearch",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "year": {
             "title": "Year"
           }
@@ -13361,7 +13794,8 @@
           "plan_expenses",
           "product",
           "products",
-          "matches"
+          "matches",
+          "search"
         ],
         "title": "BudgetProducts",
         "type": "object"
@@ -13580,6 +14014,69 @@
           "new_password"
         ],
         "title": "ChangePasswordRequest",
+        "type": "object"
+      },
+      "CitedTemplate": {
+        "description": "An earlier template the text of this one names, with the last session\nthat dealt with it and the recorded result.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "template_number": {
+            "title": "Template Number",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "vote": {
+            "title": "Vote",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "template_number",
+          "title",
+          "ksinr",
+          "committee",
+          "session_date",
+          "item_number",
+          "outcome",
+          "vote",
+          "decision_id"
+        ],
+        "title": "CitedTemplate",
         "type": "object"
       },
       "CitiesFeedbackBody": {
@@ -14086,6 +14583,10 @@
           "sessions_year": {
             "title": "Sessions Year",
             "type": "integer"
+          },
+          "subscribable": {
+            "title": "Subscribable",
+            "type": "boolean"
           }
         },
         "required": [
@@ -14093,7 +14594,8 @@
           "next_date",
           "next_time",
           "decisions_year",
-          "sessions_year"
+          "sessions_year",
+          "subscribable"
         ],
         "title": "CommitteeDetail",
         "type": "object"
@@ -14926,6 +15428,13 @@
               "null"
             ]
           },
+          "next_stops": {
+            "items": {
+              "$ref": "#/components/schemas/CourseNextStop"
+            },
+            "title": "Next Stops",
+            "type": "array"
+          },
           "own_page": {
             "title": "Own Page",
             "type": "boolean"
@@ -15047,6 +15556,46 @@
         "title": "CourseNextSession",
         "type": "object"
       },
+      "CourseNextStop": {
+        "description": "Where a matter goes after this session (flag ``sitzung-vorbereitung``).\n\nWith ``ksinr`` and ``item_number`` it stands on that agenda; without, the\ntemplate's own route plans it. ``public`` is false for the administrative\ncommittee, which meets in private.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "public": {
+            "title": "Public",
+            "type": "boolean"
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "committee",
+          "session_date",
+          "public",
+          "ksinr",
+          "item_number"
+        ],
+        "title": "CourseNextStop",
+        "type": "object"
+      },
       "CourseProtocolEstimate": {
         "description": "Wann das Protokoll voraussichtlich erscheint (``council/protokoll_erwartung.py``):\nwenige Tage nach der Sitzung, in der es genehmigt wird — der nächsten des\nGremiums. ``basis`` sagt, ob deren Datum im Kalender steht oder aus\nderselben Jahreszeit früherer Jahre geschätzt ist (dann ungenauer).",
         "properties": {
@@ -15083,6 +15632,36 @@
           "approval_date"
         ],
         "title": "CourseProtocolEstimate",
+        "type": "object"
+      },
+      "CourseScheduledSession": {
+        "description": "The committee's next date from the calendar, without an agenda yet.",
+        "properties": {
+          "location": {
+            "title": "Location",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "session_time": {
+            "title": "Session Time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "session_date",
+          "session_time",
+          "location"
+        ],
+        "title": "CourseScheduledSession",
         "type": "object"
       },
       "CourseStage": {
@@ -15180,6 +15759,10 @@
           },
           "session_date": {
             "title": "Session Date",
+            "type": "string"
+          },
+          "template_number": {
+            "title": "Template Number",
             "type": "string"
           }
         },
@@ -15542,6 +16125,17 @@
             "title": "Deliberation Path",
             "type": "array"
           },
+          "dissent_side": {
+            "enum": [
+              "for",
+              "against"
+            ],
+            "title": "Dissent Side",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "entities": {
             "items": {
               "$ref": "#/components/schemas/DecisionEntity"
@@ -15551,6 +16145,13 @@
           },
           "follow": {
             "$ref": "#/components/schemas/DecisionFollow"
+          },
+          "follow_topic": {
+            "title": "Follow Topic",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "importance_breakdown": {
             "$ref": "#/components/schemas/ImportanceBreakdown"
@@ -15710,6 +16311,13 @@
               "null"
             ]
           },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/ItemPlace"
+            },
+            "title": "Places",
+            "type": "array"
+          },
           "plan_image": {
             "title": "Plan Image",
             "type": [
@@ -15796,16 +16404,28 @@
               "title": {
                 "title": "Title",
                 "type": "string"
+              },
+              "topic_name": {
+                "title": "Topic Name",
+                "type": "string"
               }
             },
             "required": [
               "key",
               "title",
-              "page_slug"
+              "page_slug",
+              "topic_name"
             ],
             "title": "ThemenakteLink",
             "type": [
               "object",
+              "null"
+            ]
+          },
+          "title_topic": {
+            "title": "Title Topic",
+            "type": [
+              "string",
               "null"
             ]
           }
@@ -15819,6 +16439,8 @@
           "template_journey",
           "similar",
           "entities",
+          "follow_topic",
+          "title_topic",
           "participation",
           "importance_breakdown"
         ],
@@ -15912,9 +16534,74 @@
             "title": "Decisions",
             "type": "array"
           },
+          "matters_total": {
+            "title": "Matters Total",
+            "type": "integer"
+          },
           "other_category_total": {
             "title": "Other Category Total",
             "type": "integer"
+          },
+          "topic_page": {
+            "description": "The curated topic page a search means, with one sentence on what it is.",
+            "properties": {
+              "image": {
+                "properties": {
+                  "alt": {
+                    "title": "Alt",
+                    "type": "string"
+                  },
+                  "credit": {
+                    "title": "Credit",
+                    "type": "string"
+                  },
+                  "credit_url": {
+                    "title": "Credit Url",
+                    "type": "string"
+                  },
+                  "small": {
+                    "title": "Small",
+                    "type": "string"
+                  },
+                  "url": {
+                    "title": "Url",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "url",
+                  "alt"
+                ],
+                "title": "TopicPageImage",
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "lead": {
+                "title": "Lead",
+                "type": "string"
+              },
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "slug": {
+                "title": "Slug",
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug",
+              "name",
+              "image",
+              "lead"
+            ],
+            "title": "SearchTopicPage",
+            "type": [
+              "object",
+              "null"
+            ]
           },
           "topics": {
             "items": {
@@ -16252,6 +16939,13 @@
               "null"
             ]
           },
+          "official_text_exact": {
+            "title": "Official Text Exact",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "outcome": {
             "enum": [
               "accepted",
@@ -16344,6 +17038,13 @@
               "null"
             ]
           },
+          "stations": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionStation"
+            },
+            "title": "Stations",
+            "type": "array"
+          },
           "subvote_summary": {
             "title": "Subvote Summary"
           },
@@ -16380,6 +17081,57 @@
           "id"
         ],
         "title": "DecisionRow",
+        "type": "object"
+      },
+      "DecisionStation": {
+        "description": "One committee's decision on a matter, in the search with ``group=matter``.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "matched": {
+            "title": "Matched",
+            "type": "boolean"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "committee",
+          "session_date",
+          "item_number",
+          "outcome",
+          "matched"
+        ],
+        "title": "DecisionStation",
         "type": "object"
       },
       "DecisionTemplate": {
@@ -21675,12 +22427,17 @@
               "title": {
                 "title": "Title",
                 "type": "string"
+              },
+              "topic_name": {
+                "title": "Topic Name",
+                "type": "string"
               }
             },
             "required": [
               "key",
               "title",
-              "page_slug"
+              "page_slug",
+              "topic_name"
             ],
             "title": "ThemenakteLink",
             "type": [
@@ -23714,6 +24471,149 @@
           "probes"
         ],
         "title": "FixedAssets",
+        "type": "object"
+      },
+      "FollowLinkRequest": {
+        "description": "The token from the link in the mail.",
+        "properties": {
+          "token": {
+            "maxLength": 2000,
+            "minLength": 20,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "FollowLinkRequest",
+        "type": "object"
+      },
+      "FollowPreview": {
+        "description": "What the link in the mail would follow (``POST /api/follow/preview``) —\nand the page it was asked for on: a decision or a topic.",
+        "properties": {
+          "decision_id": {
+            "title": "Decision Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "topic_slug": {
+            "title": "Topic Slug",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "valid": {
+            "title": "Valid",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid",
+          "name",
+          "decision_id",
+          "topic_slug"
+        ],
+        "title": "FollowPreview",
+        "type": "object"
+      },
+      "FollowRequest": {
+        "description": "Follow a topic with nothing but an address (``routers/follow.py``).\n\nThe name is not free text: it has to be one the named page carries, or the\nmail would be a way to send strangers a message of one's own.",
+        "properties": {
+          "decision_id": {
+            "minimum": 1.0,
+            "title": "Decision Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "topic_slug": {
+            "maxLength": 200,
+            "title": "Topic Slug",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "email",
+          "name"
+        ],
+        "title": "FollowRequest",
+        "type": "object"
+      },
+      "FollowStationPage": {
+        "description": "Where a station of a followed template stands on Ratslotse: a decision,\nan agenda item, or — with neither — just the session.",
+        "properties": {
+          "decision_id": {
+            "title": "Decision Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "has_protocol": {
+            "title": "Has Protocol",
+            "type": "boolean"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "outcome": {
+            "enum": [
+              "accepted",
+              "rejected",
+              "postponed",
+              "noted",
+              "no_decision",
+              "settled"
+            ],
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ksinr",
+          "decision_id",
+          "item_number",
+          "outcome",
+          "has_protocol"
+        ],
+        "title": "FollowStationPage",
         "type": "object"
       },
       "ForgotPasswordRequest": {
@@ -26507,6 +27407,96 @@
         "title": "JourneyStop",
         "type": "object"
       },
+      "LandingContent": {
+        "description": "What the start page shows of the council (``council/landing.py``).",
+        "properties": {
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Keywords",
+            "type": "array"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/LandingPoint"
+            },
+            "title": "Points",
+            "type": "array"
+          }
+        },
+        "required": [
+          "points",
+          "keywords"
+        ],
+        "title": "LandingContent",
+        "type": "object"
+      },
+      "LandingPoint": {
+        "description": "One of the items under „Zuletzt im Rat“ on the start page.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "image": {
+            "title": "Image",
+            "type": "string"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "own_page": {
+            "title": "Own Page",
+            "type": "boolean"
+          },
+          "preliminary": {
+            "title": "Preliminary",
+            "type": "boolean"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ksinr",
+          "item_number",
+          "own_page",
+          "title",
+          "sentence",
+          "committee",
+          "session_date",
+          "outcome",
+          "preliminary",
+          "image"
+        ],
+        "title": "LandingPoint",
+        "type": "object"
+      },
       "LimitsUpdate": {
         "description": "Admin-steuerbare Frage-Limits je Konto: Recherchen/Tag (None = Standard,\n0 = unbegrenzt, sonst eigenes Tageslimit) + Rate-Limit-Befreiung.",
         "properties": {
@@ -28252,6 +29242,10 @@
             "title": "Presentation Url",
             "type": "string"
           },
+          "result_status": {
+            "title": "Result Status",
+            "type": "string"
+          },
           "short_title": {
             "title": "Short Title",
             "type": "string"
@@ -28272,7 +29266,8 @@
           "date",
           "polls_close",
           "is_runoff",
-          "presentation_url"
+          "presentation_url",
+          "result_status"
         ],
         "title": "MayorElectionInfo",
         "type": "object"
@@ -28807,6 +29802,35 @@
           "eur"
         ],
         "title": "MoneyDriver",
+        "type": "object"
+      },
+      "MotionResults": {
+        "description": "What became of a faction's motions, without the changes of its own seats\nin the committees: the sum is therefore at most ``PreviousFaction.motions``.",
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "integer"
+          },
+          "noted": {
+            "title": "Noted",
+            "type": "integer"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "rejected": {
+            "title": "Rejected",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accepted",
+          "noted",
+          "open",
+          "rejected"
+        ],
+        "title": "MotionResults",
         "type": "object"
       },
       "Movement": {
@@ -29384,6 +30408,10 @@
             "title": "Kind",
             "type": "string"
           },
+          "sealed_key": {
+            "title": "Sealed Key",
+            "type": "string"
+          },
           "target": {
             "description": "Wozu eine Notiz gehört, in Worten — öffentliche Ratsdaten, damit eine\nÜbersicht aller Notizen sagt, worum es jeweils geht.",
             "properties": {
@@ -29441,6 +30469,7 @@
         "required": [
           "target_kind",
           "target_key",
+          "sealed_key",
           "kind",
           "iv",
           "ciphertext",
@@ -29562,6 +30591,14 @@
             "minimum": 1.0,
             "title": "Key Version",
             "type": "integer"
+          },
+          "title": {
+            "maxLength": 2000,
+            "title": "Title",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "version": {
             "minimum": 0.0,
@@ -30770,6 +31807,28 @@
         "title": "OnboardingUpdate",
         "type": "object"
       },
+      "OverviewSeen": {
+        "description": "``previous``: when the overview was last looked at before this call,\nnull for never. Sent back it takes the look back.",
+        "properties": {
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "previous": {
+            "title": "Previous",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "previous"
+        ],
+        "title": "OverviewSeen",
+        "type": "object"
+      },
       "PageQuestions": {
         "description": "Vorschlagsfragen unter „Frag den Rat“ (``council/vorschlagsfragen.py``):\nbis zu drei, zu genau dieser Seite. Leer, wenn der Schalter aus ist, das\nModell nichts lieferte oder (ohne Konto) noch nichts gespeichert ist —\ndann bleiben die festen Fragen der Seite.",
         "properties": {
@@ -31421,6 +32480,43 @@
         "title": "PersonAdministration",
         "type": "object"
       },
+      "PersonBeforeCouncil": {
+        "description": "A committee somebody sat in before their first day in the council.\n``capacity``: for whom (staff, an association, the administration);\n``None`` where the lists do not say.",
+        "properties": {
+          "capacity": {
+            "title": "Capacity",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "first": {
+            "title": "First",
+            "type": "string"
+          },
+          "last": {
+            "title": "Last",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "committee",
+          "n",
+          "first",
+          "last",
+          "capacity"
+        ],
+        "title": "PersonBeforeCouncil",
+        "type": "object"
+      },
       "PersonCommittee": {
         "properties": {
           "chair": {
@@ -31509,6 +32605,13 @@
               "string",
               "null"
             ]
+          },
+          "before_council": {
+            "items": {
+              "$ref": "#/components/schemas/PersonBeforeCouncil"
+            },
+            "title": "Before Council",
+            "type": "array"
           },
           "committees": {
             "items": {
@@ -31639,7 +32742,8 @@
           "recent",
           "speeches",
           "speeches_total",
-          "speeches_committees"
+          "speeches_committees",
+          "before_council"
         ],
         "title": "PersonCouncil",
         "type": "object"
@@ -39255,6 +40359,121 @@
         "title": "PrefacePlan",
         "type": "object"
       },
+      "PreparationDate": {
+        "description": "The next date of a committee whose agenda is not out yet.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "session_time": {
+            "title": "Session Time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ksinr",
+          "committee",
+          "session_date",
+          "session_time"
+        ],
+        "title": "PreparationDate",
+        "type": "object"
+      },
+      "PreparationSession": {
+        "description": "A session of one's own committee with its agenda out.",
+        "properties": {
+          "closed_items": {
+            "title": "Closed Items",
+            "type": "integer"
+          },
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "highlights": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Highlights",
+            "type": "array"
+          },
+          "items": {
+            "title": "Items",
+            "type": "integer"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "location": {
+            "title": "Location",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "office": {
+            "enum": [
+              "chair",
+              "deputy"
+            ],
+            "title": "Office",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "other_items": {
+            "title": "Other Items",
+            "type": "integer"
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "session_time": {
+            "title": "Session Time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voting": {
+            "title": "Voting",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ksinr",
+          "committee",
+          "session_date",
+          "session_time",
+          "location",
+          "office",
+          "voting",
+          "items",
+          "other_items",
+          "closed_items",
+          "highlights"
+        ],
+        "title": "PreparationSession",
+        "type": "object"
+      },
       "PreviewImage": {
         "description": "A picture of the page itself for the link card; ``url`` is a path.",
         "properties": {
@@ -39311,6 +40530,9 @@
             "title": "Partners",
             "type": "array"
           },
+          "results": {
+            "$ref": "#/components/schemas/MotionResults"
+          },
           "short": {
             "title": "Short",
             "type": "string"
@@ -39330,6 +40552,7 @@
           "color",
           "color_dark",
           "motions",
+          "results",
           "amendments_accepted",
           "amendments_decided",
           "topics",
@@ -39507,6 +40730,10 @@
             "title": "Limit",
             "type": "integer"
           },
+          "matters_total": {
+            "title": "Matters Total",
+            "type": "integer"
+          },
           "offset": {
             "title": "Offset",
             "type": "integer"
@@ -39518,6 +40745,101 @@
           "searched": {
             "title": "Searched",
             "type": "string"
+          },
+          "topic": {
+            "properties": {
+              "kind": {
+                "title": "Kind",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "n": {
+                "title": "N",
+                "type": "integer"
+              },
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "slug": {
+                "title": "Slug",
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug",
+              "name",
+              "kind",
+              "n"
+            ],
+            "title": "PublicSearchTopic",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "topic_page": {
+            "description": "The curated topic page a search means, with one sentence on what it is.",
+            "properties": {
+              "image": {
+                "properties": {
+                  "alt": {
+                    "title": "Alt",
+                    "type": "string"
+                  },
+                  "credit": {
+                    "title": "Credit",
+                    "type": "string"
+                  },
+                  "credit_url": {
+                    "title": "Credit Url",
+                    "type": "string"
+                  },
+                  "small": {
+                    "title": "Small",
+                    "type": "string"
+                  },
+                  "url": {
+                    "title": "Url",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "url",
+                  "alt"
+                ],
+                "title": "TopicPageImage",
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "lead": {
+                "title": "Lead",
+                "type": "string"
+              },
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "slug": {
+                "title": "Slug",
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug",
+              "name",
+              "image",
+              "lead"
+            ],
+            "title": "SearchTopicPage",
+            "type": [
+              "object",
+              "null"
+            ]
           },
           "topics": {
             "items": {
@@ -39538,7 +40860,8 @@
           "offset",
           "limit",
           "decisions",
-          "topics"
+          "topics",
+          "topic"
         ],
         "title": "PublicSearch",
         "type": "object"
@@ -39583,6 +40906,13 @@
               "string",
               "null"
             ]
+          },
+          "stations": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionStation"
+            },
+            "title": "Stations",
+            "type": "array"
           },
           "summary": {
             "title": "Summary",
@@ -41795,6 +43125,13 @@
             "title": "Highlights",
             "type": "array"
           },
+          "logo": {
+            "title": "Logo",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "teaser": {
             "title": "Teaser",
             "type": [
@@ -41816,6 +43153,7 @@
           "date",
           "title",
           "teaser",
+          "logo",
           "highlights"
         ],
         "title": "ReleaseNews",
@@ -42445,6 +43783,13 @@
             "title": "Ksinr",
             "type": "integer"
           },
+          "seat_then": {
+            "title": "Seat Then",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "slug": {
             "title": "Slug",
             "type": "string"
@@ -42465,7 +43810,8 @@
           "committee",
           "ksinr",
           "decision_id",
-          "title"
+          "title",
+          "seat_then"
         ],
         "title": "RosterSaying",
         "type": "object"
@@ -42511,13 +43857,6 @@
             "title": "Label",
             "type": "string"
           },
-          "lead": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Lead",
-            "type": "array"
-          },
           "sayings": {
             "items": {
               "$ref": "#/components/schemas/RosterSaying"
@@ -42534,8 +43873,7 @@
           "key",
           "label",
           "sentence",
-          "sayings",
-          "lead"
+          "sayings"
         ],
         "title": "RosterTopic",
         "type": "object"
@@ -44793,6 +46131,64 @@
         "title": "ScreenContext",
         "type": "object"
       },
+      "SearchTopicPage": {
+        "description": "The curated topic page a search means, with one sentence on what it is.",
+        "properties": {
+          "image": {
+            "properties": {
+              "alt": {
+                "title": "Alt",
+                "type": "string"
+              },
+              "credit": {
+                "title": "Credit",
+                "type": "string"
+              },
+              "credit_url": {
+                "title": "Credit Url",
+                "type": "string"
+              },
+              "small": {
+                "title": "Small",
+                "type": "string"
+              },
+              "url": {
+                "title": "Url",
+                "type": "string"
+              }
+            },
+            "required": [
+              "url",
+              "alt"
+            ],
+            "title": "TopicPageImage",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "lead": {
+            "title": "Lead",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "image",
+          "lead"
+        ],
+        "title": "SearchTopicPage",
+        "type": "object"
+      },
       "SeenIn": {
         "description": "Was im Rückblick als gesehen gelten soll.\n\nMit ``ids`` genau diese Einträge, sonst alle des Fensters — eingeschränkt\nauf ``kind`` und ``committee``, wenn gesetzt (eine Gremiengruppe).",
         "properties": {
@@ -44858,6 +46254,9 @@
             },
             "title": "Items",
             "type": "object"
+          },
+          "next_scheduled": {
+            "$ref": "#/components/schemas/CourseScheduledSession"
           },
           "next_session": {
             "description": "Die nächste Sitzung desselben Gremiums — „Wie es weitergeht\".",
@@ -45054,10 +46453,7 @@
           },
           "ksinr": {
             "title": "Ksinr",
-            "type": [
-              "integer",
-              "null"
-            ]
+            "type": "integer"
           },
           "live_state": {
             "$ref": "#/components/schemas/LiveState"
@@ -45160,6 +46556,13 @@
           },
           "budget_findings": {
             "$ref": "#/components/schemas/ItemBudgetFindings"
+          },
+          "cited_templates": {
+            "items": {
+              "$ref": "#/components/schemas/CitedTemplate"
+            },
+            "title": "Cited Templates",
+            "type": "array"
           },
           "committee": {
             "title": "Committee",
@@ -45273,6 +46676,13 @@
           },
           "program_stances": {
             "$ref": "#/components/schemas/ItemProgramStances"
+          },
+          "report": {
+            "items": {
+              "$ref": "#/components/schemas/SessionReportPart"
+            },
+            "title": "Report",
+            "type": "array"
           },
           "session_date": {
             "title": "Session Date",
@@ -45398,6 +46808,9 @@
             },
             "title": "Terms",
             "type": "array"
+          },
+          "themenakte": {
+            "$ref": "#/components/schemas/ThemenakteLink"
           },
           "video_result": {
             "$ref": "#/components/schemas/VideoResult"
@@ -45558,6 +46971,10 @@
             "title": "Session Date",
             "type": "string"
           },
+          "template_number": {
+            "title": "Template Number",
+            "type": "string"
+          },
           "text": {
             "title": "Text",
             "type": [
@@ -45611,6 +47028,55 @@
           "total"
         ],
         "title": "SessionList",
+        "type": "object"
+      },
+      "SessionPreparation": {
+        "description": "The sessions one's own committees have ahead (``app/session_preparation.py``).",
+        "properties": {
+          "dates": {
+            "items": {
+              "$ref": "#/components/schemas/PreparationDate"
+            },
+            "title": "Dates",
+            "type": "array"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/CouncilPersonGroup"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "person": {
+            "title": "Person",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/PreparationSession"
+            },
+            "title": "Recent",
+            "type": "array"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/PreparationSession"
+            },
+            "title": "Sessions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "person",
+          "people",
+          "sessions",
+          "dates",
+          "recent"
+        ],
+        "title": "SessionPreparation",
         "type": "object"
       },
       "SessionReportEntry": {
@@ -46093,6 +47559,14 @@
             ],
             "title": "Target Kind",
             "type": "string"
+          },
+          "title": {
+            "maxLength": 2000,
+            "title": "Title",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -47471,6 +48945,60 @@
             "title": "Kvonr",
             "type": "integer"
           },
+          "last_page": {
+            "description": "Where a station of a followed template stands on Ratslotse: a decision,\nan agenda item, or — with neither — just the session.",
+            "properties": {
+              "decision_id": {
+                "title": "Decision Id",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "has_protocol": {
+                "title": "Has Protocol",
+                "type": "boolean"
+              },
+              "item_number": {
+                "title": "Item Number",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ksinr": {
+                "title": "Ksinr",
+                "type": "integer"
+              },
+              "outcome": {
+                "enum": [
+                  "accepted",
+                  "rejected",
+                  "postponed",
+                  "noted",
+                  "no_decision",
+                  "settled"
+                ],
+                "title": "Outcome",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "ksinr",
+              "decision_id",
+              "item_number",
+              "outcome",
+              "has_protocol"
+            ],
+            "title": "FollowStationPage",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "letzte": {
             "description": "Eine Station der Beratungsfolge, wie ``get_beratungen`` sie liefert.",
             "properties": {
@@ -47527,6 +49055,10 @@
               "object",
               "null"
             ]
+          },
+          "matter_title": {
+            "title": "Matter Title",
+            "type": "string"
           },
           "n_stationen": {
             "title": "N Stationen",
@@ -47589,6 +49121,60 @@
               "null"
             ]
           },
+          "next_page": {
+            "description": "Where a station of a followed template stands on Ratslotse: a decision,\nan agenda item, or — with neither — just the session.",
+            "properties": {
+              "decision_id": {
+                "title": "Decision Id",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "has_protocol": {
+                "title": "Has Protocol",
+                "type": "boolean"
+              },
+              "item_number": {
+                "title": "Item Number",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ksinr": {
+                "title": "Ksinr",
+                "type": "integer"
+              },
+              "outcome": {
+                "enum": [
+                  "accepted",
+                  "rejected",
+                  "postponed",
+                  "noted",
+                  "no_decision",
+                  "settled"
+                ],
+                "title": "Outcome",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "ksinr",
+              "decision_id",
+              "item_number",
+              "outcome",
+              "has_protocol"
+            ],
+            "title": "FollowStationPage",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "notified_at": {
             "title": "Notified At",
             "type": [
@@ -47625,7 +49211,10 @@
           "url",
           "n_stationen",
           "naechste",
-          "letzte"
+          "letzte",
+          "matter_title",
+          "last_page",
+          "next_page"
         ],
         "title": "TemplateFollow",
         "type": "object"
@@ -49282,12 +50871,17 @@
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "topic_name": {
+            "title": "Topic Name",
+            "type": "string"
           }
         },
         "required": [
           "key",
           "title",
-          "page_slug"
+          "page_slug",
+          "topic_name"
         ],
         "title": "ThemenakteLink",
         "type": "object"
@@ -50311,6 +51905,140 @@
         "title": "TodaySession",
         "type": "object"
       },
+      "TodayTopicHit": {
+        "description": "A new hit in the review on „Heute\": one row per matter, with every topic\nof the account it is new in. The fields are those of its last station.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "decision_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Decision Ids",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "image_key": {
+            "title": "Image Key",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "accepted",
+              "rejected",
+              "postponed",
+              "noted",
+              "no_decision",
+              "settled"
+            ],
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "policy_field": {
+            "title": "Policy Field",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/TodayTopicName"
+            },
+            "title": "Topics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "decision_ids",
+          "title",
+          "committee",
+          "session_date",
+          "outcome",
+          "policy_field",
+          "image_key",
+          "topics"
+        ],
+        "title": "TodayTopicHit",
+        "type": "object"
+      },
+      "TodayTopicHits": {
+        "properties": {
+          "hits": {
+            "items": {
+              "$ref": "#/components/schemas/TodayTopicHit"
+            },
+            "title": "Hits",
+            "type": "array"
+          },
+          "matter_count": {
+            "title": "Matter Count",
+            "type": "integer"
+          },
+          "topic_count": {
+            "title": "Topic Count",
+            "type": "integer"
+          },
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/TodayTopicName"
+            },
+            "title": "Topics",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "matter_count",
+          "topic_count",
+          "topics",
+          "hits"
+        ],
+        "title": "TodayTopicHits",
+        "type": "object"
+      },
+      "TodayTopicName": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "TodayTopicName",
+        "type": "object"
+      },
       "TodayUpdate": {
         "properties": {
           "arrived": {
@@ -50401,6 +52129,77 @@
         "title": "TodayUpdateGroup",
         "type": "object"
       },
+      "TodayUpdateItem": {
+        "properties": {
+          "arrived": {
+            "title": "Arrived",
+            "type": "string"
+          },
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "decision_count": {
+            "title": "Decision Count",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "item_count": {
+            "title": "Item Count",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "protocol",
+              "agenda",
+              "agenda_change"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "outcomes": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "accepted",
+                "rejected",
+                "postponed",
+                "noted",
+                "no_decision",
+                "settled"
+              ]
+            },
+            "title": "Outcomes",
+            "type": "object"
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "ksinr",
+          "arrived",
+          "committee",
+          "session_date",
+          "decision_count",
+          "outcomes",
+          "item_count"
+        ],
+        "title": "TodayUpdateItem",
+        "type": "object"
+      },
       "TodayUpdates": {
         "properties": {
           "counts": {
@@ -50427,7 +52226,7 @@
           },
           "items": {
             "items": {
-              "$ref": "#/components/schemas/TodayUpdate"
+              "$ref": "#/components/schemas/TodayUpdateItem"
             },
             "title": "Items",
             "type": "array"
@@ -50580,6 +52379,33 @@
           "committees"
         ],
         "title": "ToolCommittees",
+        "type": "object"
+      },
+      "TopicCreateIn": {
+        "description": "``POST /topics``. With ``describe`` the name is enough: the answer comes\nat once, the description is written from the decisions afterwards — the\nbell on a page has nobody waiting in front of a form.",
+        "properties": {
+          "describe": {
+            "default": false,
+            "title": "Describe",
+            "type": "boolean"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Description",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "TopicCreateIn",
         "type": "object"
       },
       "TopicDecision": {
@@ -51082,6 +52908,61 @@
         "title": "TopicMatter",
         "type": "object"
       },
+      "TopicMatterOut": {
+        "description": "One row of the topic card since 12/2026: a matter with all its stations\nthat match the topic. Committee and council decide the same thing within a\nweek; as two rows it read like a repetition.",
+        "properties": {
+          "committees": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Committees",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "new_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "New Ids",
+            "type": "array"
+          },
+          "outcome": {
+            "enum": [
+              "accepted",
+              "rejected",
+              "postponed",
+              "noted",
+              "no_decision",
+              "settled"
+            ],
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "session_date",
+          "committees",
+          "new_ids"
+        ],
+        "title": "TopicMatterOut",
+        "type": "object"
+      },
       "TopicOut": {
         "properties": {
           "created_at": {
@@ -51168,6 +53049,14 @@
             "title": "Recent Hits",
             "type": "array"
           },
+          "recent_matters": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/TopicMatterOut"
+            },
+            "title": "Recent Matters",
+            "type": "array"
+          },
           "unread_count": {
             "default": 0,
             "title": "Unread Count",
@@ -51189,6 +53078,105 @@
           "created_at"
         ],
         "title": "TopicOut",
+        "type": "object"
+      },
+      "TopicPageCard": {
+        "properties": {
+          "image": {
+            "properties": {
+              "alt": {
+                "title": "Alt",
+                "type": "string"
+              },
+              "credit": {
+                "title": "Credit",
+                "type": "string"
+              },
+              "credit_url": {
+                "title": "Credit Url",
+                "type": "string"
+              },
+              "small": {
+                "title": "Small",
+                "type": "string"
+              },
+              "url": {
+                "title": "Url",
+                "type": "string"
+              }
+            },
+            "required": [
+              "url",
+              "alt"
+            ],
+            "title": "TopicPageImage",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "image"
+        ],
+        "title": "TopicPageCard",
+        "type": "object"
+      },
+      "TopicPageImage": {
+        "properties": {
+          "alt": {
+            "title": "Alt",
+            "type": "string"
+          },
+          "credit": {
+            "title": "Credit",
+            "type": "string"
+          },
+          "credit_url": {
+            "title": "Credit Url",
+            "type": "string"
+          },
+          "small": {
+            "title": "Small",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "alt"
+        ],
+        "title": "TopicPageImage",
+        "type": "object"
+      },
+      "TopicPages": {
+        "description": "The curated topic pages (``council/themenakten.py``); empty with the\nflag ``themenseiten`` off.",
+        "properties": {
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/TopicPageCard"
+            },
+            "title": "Pages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pages"
+        ],
+        "title": "TopicPages",
         "type": "object"
       },
       "TopicQuestion": {
@@ -52313,6 +54301,9 @@
             "title": "Fields",
             "type": "array"
           },
+          "first_word": {
+            "$ref": "#/components/schemas/TrendWord"
+          },
           "first_year": {
             "title": "First Year",
             "type": "integer"
@@ -52377,6 +54368,7 @@
           "rising",
           "falling",
           "suggestions",
+          "first_word",
           "new_words",
           "votes_since",
           "votes",
@@ -52402,6 +54394,83 @@
           "total"
         ],
         "title": "UnreadTopicHits",
+        "type": "object"
+      },
+      "UnsubscribePreview": {
+        "description": "What an unsubscribe link from a mail stands for (``POST /api/mail/unsubscribe/preview``).\n\n``kind_label`` is the name of the switch that kind of mail hangs on —\n``None`` for a bundle of several notifications, where only \"all mails\"\nis on offer. Nothing about the account.",
+        "properties": {
+          "kind_label": {
+            "title": "Kind Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "valid": {
+            "title": "Valid",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid",
+          "kind_label"
+        ],
+        "title": "UnsubscribePreview",
+        "type": "object"
+      },
+      "UnsubscribePreviewRequest": {
+        "description": "The token from an unsubscribe link in a mail (``kern/unsubscribe.py``).",
+        "properties": {
+          "token": {
+            "maxLength": 800,
+            "minLength": 20,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "UnsubscribePreviewRequest",
+        "type": "object"
+      },
+      "UnsubscribeRequest": {
+        "description": "``kind``: only the kind of mail the link came with; ``all``: every mail.",
+        "properties": {
+          "scope": {
+            "enum": [
+              "kind",
+              "all"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "token": {
+            "maxLength": 800,
+            "minLength": 20,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "scope"
+        ],
+        "title": "UnsubscribeRequest",
+        "type": "object"
+      },
+      "UnsubscribeResult": {
+        "description": "The answer to switching mails off — the same however often it is asked.",
+        "properties": {
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "title": "UnsubscribeResult",
         "type": "object"
       },
       "UserOut": {
@@ -58875,7 +60944,7 @@
     },
     "/api/council/budget/products": {
       "get": {
-        "description": "Produktebene eines Haushaltsjahres — was einzelne Aufgaben kosten,\nsamt Steckbrief (Kurzbeschreibung, Rechtsgrundlage, Spielraum,\nWirkungskreis, Zielgruppe) aus den Teilhaushalts-Plänen.\n\nAus den Teilhaushalts-Plänen des Ratsinformationssystems. Die Abdeckung\nist unvollständig (nicht jeder Teilhaushalt liegt für jedes Jahr als\nauslesbares Dokument vor); ``coverage_percent`` sagt, wie viel der\ngeplanten Aufwendungen die gefundenen Produkte erklären — damit die\nOberfläche das nicht als Vollbild ausgeben kann.\n\n``q``/``office``/``controllability`` filtern **serverseitig**: Mit dem Steckbrief\nträgt jede der knapp 400 Zeilen mehrere hundert Zeichen Fließtext, die\nniemand im Browser sortieren muss. ``number`` holt zusätzlich ein einzelnes\nProdukt — die Steckbrief-Ansicht braucht es auch dann, wenn der gerade\ngesetzte Filter es aus der Liste nähme.\n\n``facets`` liefert die Filterwerte mit Anzahl und dazu, wie viele\nProdukte überhaupt welches Steckbrief-Feld tragen: Die Seite weist die\nLücke aus, statt sie zu verschweigen.\n\nJedes Produkt trägt zusätzlich ``years`` — die Jahrgänge, in denen es im\nBestand steht. Gegen ``all_years`` gehalten wird daraus das\nAbdeckungs-Badge der Trefferliste (H4-04): Ein Produkt, das erst ab 2021\nvorliegt, soll das sagen, statt wie eine durchgehende Reihe auszusehen.\n\nOhne ``year`` gilt das jüngste Jahr mit Produktebene (``all_years[-1]``,\ndieselbe Liste wie ``product_years`` der Übersicht; 404, wenn es keines\ngibt). Seiten, die nur den jüngsten Stand zeigen, müssen so nicht erst die\nJahresliste abwarten, bevor sie fragen dürfen.",
+        "description": "Produktebene eines Haushaltsjahres — was einzelne Aufgaben kosten,\nsamt Steckbrief (Kurzbeschreibung, Rechtsgrundlage, Spielraum,\nWirkungskreis, Zielgruppe) aus den Teilhaushalts-Plänen.\n\nAus den Teilhaushalts-Plänen des Ratsinformationssystems. Die Abdeckung\nist unvollständig (nicht jeder Teilhaushalt liegt für jedes Jahr als\nauslesbares Dokument vor); ``coverage_percent`` sagt, wie viel der\ngeplanten Aufwendungen die gefundenen Produkte erklären — damit die\nOberfläche das nicht als Vollbild ausgeben kann.\n\n``q``/``office``/``controllability`` filtern **serverseitig**: Mit dem Steckbrief\nträgt jede der knapp 400 Zeilen mehrere hundert Zeichen Fließtext, die\nniemand im Browser sortieren muss. ``number`` holt zusätzlich ein einzelnes\nProdukt — die Steckbrief-Ansicht braucht es auch dann, wenn der gerade\ngesetzte Filter es aus der Liste nähme.\n\n``facets`` liefert die Filterwerte mit Anzahl und dazu, wie viele\nProdukte überhaupt welches Steckbrief-Feld tragen: Die Seite weist die\nLücke aus, statt sie zu verschweigen.\n\nJedes Produkt trägt zusätzlich ``years`` — die Jahrgänge, in denen es im\nBestand steht. Gegen ``all_years`` gehalten wird daraus das\nAbdeckungs-Badge der Trefferliste (H4-04): Ein Produkt, das erst ab 2021\nvorliegt, soll das sagen, statt wie eine durchgehende Reihe auszusehen.\n\n``everyday=true`` searches ``q`` with everyday words\n(``council/budget_words.py``): „Standesamt“ finds „Personenstandswesen“,\n„Theater“ the grant for the state theatre. Each product then says in\n``evidence`` where the word was found, and ``search`` names the plan's own\nwords, the municipal company responsible („Schwimmbad“) and grants whose\ntask is not in the list. ``earlier_description`` is the text of an older\nplan where the shown one has none.\n\nOhne ``year`` gilt das jüngste Jahr mit Produktebene (``all_years[-1]``,\ndieselbe Liste wie ``product_years`` der Übersicht; 404, wenn es keines\ngibt). Seiten, die nur den jüngsten Stand zeigen, müssen so nicht erst die\nJahresliste abwarten, bevor sie fragen dürfen.\n\n``adopted`` nimmt stattdessen das jüngste Jahr, dessen Haushalt\nbeschlossen ist: Der Entwurf für 2027 bringt seine Produkte schon mit,\nwährend die Seite eines Bereichs noch den Plan 2026 zeigt. Gibt es ein\nsolches Jahr nicht, bleibt es beim jüngsten.",
         "operationId": "haushalt_produkte_api_council_budget_products_get",
         "parameters": [
           {
@@ -58948,6 +61017,26 @@
                 "string",
                 "null"
               ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "everyday",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Everyday",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "adopted",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Adopted",
+              "type": "boolean"
             }
           }
         ],
@@ -60238,6 +62327,17 @@
           },
           {
             "in": "query",
+            "name": "group",
+            "required": false,
+            "schema": {
+              "default": "",
+              "pattern": "^(|matter)$",
+              "title": "Group",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "limit",
             "required": false,
             "schema": {
@@ -61324,6 +63424,28 @@
         ]
       }
     },
+    "/api/council/landing": {
+      "get": {
+        "description": "The latest matters of the council and the words to search for, for the\nstart page (flag ``startseite-suche``). Public: every item has a page\nguests can open. The flag decides in the frontend; the answer is open\neither way.",
+        "operationId": "landing_api_council_landing_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandingContent"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Landing",
+        "tags": [
+          "council"
+        ]
+      }
+    },
     "/api/council/member-directory": {
       "get": {
         "description": "Who sits in the council, who sat in it, and the administration with an\noffice — the public directory (page `/council/person` without a slug).\n\nOnly people in a public function: advisory committee members\n(associations, advisory boards, experts) stay out, like in the sitemap.\nThe app's directory with attendance and filters (`/members`) stays behind\nthe sign-in.",
@@ -62089,7 +64211,7 @@
     },
     "/api/council/public-search": {
       "get": {
-        "description": "Keyword search without an account — decisions (newest first) and topic\npages whose name matches. Public, rate-limited per address.",
+        "description": "Keyword search without an account — decisions (newest first, unless\n``sort`` says otherwise) and topic pages whose name matches. Public,\nrate-limited per address. With ``group=matter`` one entry per matter, see\n``decisions``.",
         "operationId": "public_search_api_council_public_search_get",
         "parameters": [
           {
@@ -62113,6 +64235,34 @@
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
+            }
+          },
+          {
+            "description": "`date_desc`: newest first. `importance`: what reaches far first, older ones losing weight. `preview`: for a list with room for three — the words in the title first, then by importance; not for paging.",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "date_desc",
+              "description": "`date_desc`: newest first. `importance`: what reaches far first, older ones losing weight. `preview`: for a list with room for three — the words in the title first, then by importance; not for paging.",
+              "enum": [
+                "date_desc",
+                "importance",
+                "preview"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "group",
+            "required": false,
+            "schema": {
+              "default": "",
+              "pattern": "^(|matter)$",
+              "title": "Group",
+              "type": "string"
             }
           }
         ],
@@ -63113,6 +65263,28 @@
         ]
       }
     },
+    "/api/council/topic-pages": {
+      "get": {
+        "description": "The curated topic pages with their title picture. Public like the\npages themselves.",
+        "operationId": "topic_pages_api_council_topic_pages_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicPages"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Topic Pages",
+        "tags": [
+          "council"
+        ]
+      }
+    },
     "/api/council/trends": {
       "get": {
         "description": "Council activity over time: decisions + € volume per quarter by field, emerging tags.",
@@ -63611,6 +65783,132 @@
         ]
       }
     },
+    "/api/follow": {
+      "post": {
+        "description": "Send the confirmation mail. The answer never says whether the address\nhas an account, or whether a brake held the mail back.",
+        "operationId": "request_follow_api_follow_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FollowRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Request Follow",
+        "tags": [
+          "follow"
+        ]
+      }
+    },
+    "/api/follow/confirm": {
+      "post": {
+        "description": "The click on the page: follow the topic, with a new account if need be.",
+        "operationId": "confirm_api_follow_confirm_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FollowLinkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirm",
+        "tags": [
+          "follow"
+        ]
+      }
+    },
+    "/api/follow/preview": {
+      "post": {
+        "description": "What the link would follow. Changes nothing.",
+        "operationId": "preview_api_follow_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FollowLinkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview",
+        "tags": [
+          "follow"
+        ]
+      }
+    },
     "/api/health": {
       "get": {
         "operationId": "health_api_health_get",
@@ -63669,6 +65967,168 @@
         "summary": "Quelle Pruefen",
         "tags": [
           "kommunalwahl"
+        ]
+      }
+    },
+    "/api/mail/unsubscribe": {
+      "post": {
+        "description": "Switch off one kind of mail or all of them — after a click on the page.",
+        "operationId": "switch_off_api_mail_unsubscribe_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnsubscribeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsubscribeResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Switch Off",
+        "tags": [
+          "mail"
+        ]
+      }
+    },
+    "/api/mail/unsubscribe/one-click": {
+      "get": {
+        "description": "The same address opened in a browser: on to the page, nothing changes.",
+        "operationId": "one_click_page_api_mail_unsubscribe_one_click_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "t",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "T",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "One Click Page",
+        "tags": [
+          "mail"
+        ]
+      },
+      "post": {
+        "description": "The unsubscribe button of the mail program (RFC 8058).",
+        "operationId": "one_click_api_mail_unsubscribe_one_click_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "t",
+            "required": true,
+            "schema": {
+              "title": "T",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsubscribeResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "One Click",
+        "tags": [
+          "mail"
+        ]
+      }
+    },
+    "/api/mail/unsubscribe/preview": {
+      "post": {
+        "description": "What the link stands for. Changes nothing.",
+        "operationId": "preview_api_mail_unsubscribe_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnsubscribePreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsubscribePreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview",
+        "tags": [
+          "mail"
         ]
       }
     },
@@ -64051,7 +66511,7 @@
     },
     "/api/notes": {
       "get": {
-        "description": "Die Notizen einer Seite — ohne Filter alle (Übersicht und Export;\nentschlüsselt wird auf dem Gerät), dann mit dem Gegenstand in Worten.",
+        "description": "Die Notizen einer Seite — ohne Filter alle (Übersicht und Export;\nentschlüsselt wird auf dem Gerät), dann mit dem Gegenstand in Worten.\n``title`` as in ``PUT``: whoever asks under an old number means the item.",
         "operationId": "list_notes_api_notes_get",
         "parameters": [
           {
@@ -64076,6 +66536,19 @@
             "required": false,
             "schema": {
               "title": "Target Key",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "title",
+            "required": false,
+            "schema": {
+              "maxLength": 2000,
+              "title": "Title",
               "type": [
                 "string",
                 "null"
@@ -64387,6 +66860,19 @@
                 "null"
               ]
             }
+          },
+          {
+            "in": "query",
+            "name": "title",
+            "required": false,
+            "schema": {
+              "maxLength": 2000,
+              "title": "Title",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           }
         ],
         "responses": {
@@ -64413,6 +66899,7 @@
         ]
       },
       "put": {
+        "description": "``target_key`` is the key the text was encrypted for. The answer says\nwhere the note lies: under today's number of the item.",
         "operationId": "put_note_api_notes__target_kind___target_key___kind__put",
         "parameters": [
           {
@@ -65001,7 +67488,7 @@
     },
     "/api/page-views": {
       "post": {
-        "description": "Einen Seitenaufruf zählen — anonym, aggregiert, ohne Kennung.\n\n**Warum offen (ohne Konto).** Genau die Nutzung ohne Anmeldung war bisher\nunsichtbar: Startseite, geteilte Beschlüsse, Changelog. Ein Zähler, der\nerst nach dem Anmelden anspringt, beantwortet die Frage nicht, für die er\ngebaut ist.\n\n**Was gespeichert wird.** Tag, Seitenmuster aus der Positivliste, Client\nund das Ja/Nein „war jemand angemeldet\". Kein Konto, keine Kennung, keine\nQuery, kein Referrer, keine IP — ``kern/seitenaufrufe.py`` begründet jedes\nFeld einzeln, ``tests/test_seitenaufrufe.py`` hält die Liste fest.\n\n**Ohne Cookie, ohne Kontoauflösung.** Ob jemand angemeldet war, sagt der\nClient selbst (``logged_in``); der Server schaut dafür in kein Token und\nin keine Kontotabelle. Das ist strenger als ``optional_user`` und macht\nden Endpunkt zugleich billiger. Ein Client, der lügt, verschiebt eine\ngrobe Statistik — Rechte hängen an keiner dieser Zahlen.\n\n**Immer 200.** Ein Zähler, der einem Browser einen Fehler zurückgibt,\nerzeugt eine Fehlermeldung über eine Zählung — das hilft niemandem.",
+        "description": "Einen Seitenaufruf zählen — anonym, aggregiert, ohne Kennung.\n\n**Warum offen (ohne Konto).** Genau die Nutzung ohne Anmeldung war bisher\nunsichtbar: Startseite, geteilte Beschlüsse, Changelog. Ein Zähler, der\nerst nach dem Anmelden anspringt, beantwortet die Frage nicht, für die er\ngebaut ist.\n\n**Was gespeichert wird.** Tag, Seitenmuster aus der Positivliste, Client\nund das Ja/Nein „war jemand angemeldet\". Kein Konto, keine Kennung, keine\nQuery, kein Referrer, keine IP — ``kern/seitenaufrufe.py`` begründet jedes\nFeld einzeln, ``tests/test_seitenaufrufe.py`` hält die Liste fest. For\nvisits without account and referrer the network operator and the browser\nfamily are counted as sums per day (``visit_networks``).\n\n**Ohne Cookie, ohne Kontoauflösung.** Ob jemand angemeldet war, sagt der\nClient selbst (``logged_in``); der Server schaut dafür in kein Token und\nin keine Kontotabelle. Das ist strenger als ``optional_user`` und macht\nden Endpunkt zugleich billiger. Ein Client, der lügt, verschiebt eine\ngrobe Statistik — Rechte hängen an keiner dieser Zahlen.\n\n**Immer 200.** Ein Zähler, der einem Browser einen Fehler zurückgibt,\nerzeugt eine Fehlermeldung über eine Zählung — das hilft niemandem.",
         "operationId": "seitenaufruf_api_page_views_post",
         "requestBody": {
           "content": {
@@ -66187,6 +68674,19 @@
             "required": false,
             "schema": {
               "title": "Target Key",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "title",
+            "required": false,
+            "schema": {
+              "maxLength": 2000,
+              "title": "Title",
               "type": [
                 "string",
                 "null"
@@ -67985,6 +70485,63 @@
         ]
       }
     },
+    "/api/today/topic-hits": {
+      "get": {
+        "description": "New hits for the account's own topics, for the review.\n\nThe same decisions the menu counts (``GET /topics/unread-count``):\neverything since the last look at the topics overview. A matter the\ncommittee and the council both dealt with is one row. Reading them here\nchanges nothing; opening one marks its decisions read\n(``POST /topics/decisions/{id}/seen``), as on the topic cards.",
+        "operationId": "topic_hits_api_today_topic_hits_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 5,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodayTopicHits"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Topic Hits",
+        "tags": [
+          "today"
+        ]
+      }
+    },
     "/api/today/updates": {
       "get": {
         "operationId": "updates_api_today_updates_get",
@@ -68005,7 +70562,7 @@
             "name": "limit",
             "required": false,
             "schema": {
-              "default": 3,
+              "default": 5,
               "maximum": 50,
               "minimum": 1,
               "title": "Limit",
@@ -68377,6 +70934,28 @@
         ]
       }
     },
+    "/api/tools/preparation": {
+      "get": {
+        "description": "The coming sessions of one's own committees, to prepare for.",
+        "operationId": "preparation_api_tools_preparation_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionPreparation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Preparation",
+        "tags": [
+          "tools"
+        ]
+      }
+    },
     "/api/topics": {
       "get": {
         "operationId": "list_topics_api_topics_get",
@@ -68407,7 +70986,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TopicIn"
+                "$ref": "#/components/schemas/TopicCreateIn"
               }
             }
           },
@@ -68636,7 +71215,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Ok"
+                  "$ref": "#/components/schemas/OverviewSeen"
                 }
               }
             },
@@ -68644,6 +71223,53 @@
           }
         },
         "summary": "Uebersicht Gesehen",
+        "tags": [
+          "topics"
+        ]
+      }
+    },
+    "/api/topics/overview-seen/undo": {
+      "post": {
+        "description": "Takes the last look back: the hits it silenced count as new again.\n``previous`` is what ``POST /topics/overview-seen`` answered.",
+        "operationId": "overview_unseen_api_topics_overview_seen_undo_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "previous",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "title": "Previous",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Overview Unseen",
         "tags": [
           "topics"
         ]
@@ -69089,12 +71715,12 @@
         "operationId": "wahlabend_beobachtet_api_wahlabend_beobachtet_get",
         "parameters": [
           {
-            "description": "Slug der Wahl; ohne ihn die Wahl im Fokus",
+            "description": "Slug der Wahl; ohne ihn die Ratswahl, die /api/wahlabend zeigt",
             "in": "query",
             "name": "wahl",
             "required": false,
             "schema": {
-              "description": "Slug der Wahl; ohne ihn die Wahl im Fokus",
+              "description": "Slug der Wahl; ohne ihn die Ratswahl, die /api/wahlabend zeigt",
               "title": "Wahl",
               "type": [
                 "string",

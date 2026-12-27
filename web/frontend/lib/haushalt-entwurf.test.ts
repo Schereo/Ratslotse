@@ -10,7 +10,7 @@ const MIO = 1_000_000;
 
 function entwurf(teil: Partial<Entwurf> = {}): Entwurf {
   return {
-    year: 2027, previous_year: 2026,
+    year: 2027, previous_year: 2026, adopted_on: null,
     source: { label: "Gesamtergebnishaushalt 2027", url: "https://example.org/g.pdf", as_of: null },
     rows: [
       { area: "Soziales", revenues: 60 * MIO, expenses: 642 * MIO, result: -582 * MIO, is_total: 0, source_url: null },

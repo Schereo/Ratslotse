@@ -234,6 +234,34 @@ BOT_CATEGORIES: dict[str, tuple[str, str]] = {
 }
 
 
+#: Browser family → German label (``visit_networks``). Families only, no
+#: version and no system: together with the network they must not single
+#: anyone out.
+BROWSERS: dict[str, str] = {
+    "chrome": "Chrome", "safari": "Safari", "firefox": "Firefox", "edge": "Edge",
+    "samsung": "Samsung Internet", "opera": "Opera",
+    "headless": "ferngesteuerter Browser", "bot": "Bot", "other": "anderer Browser",
+}
+
+#: First match wins — nearly every browser also calls itself Chrome or Safari.
+_BROWSER_MARKS: tuple[tuple[str, str], ...] = (
+    ("headless", "headless"), ("phantomjs", "headless"),
+    ("edg/", "edge"), ("edga/", "edge"), ("edgios/", "edge"),
+    ("opr/", "opera"), ("samsungbrowser/", "samsung"),
+    ("firefox/", "firefox"), ("fxios/", "firefox"),
+    ("chrome/", "chrome"), ("crios/", "chrome"), ("safari/", "safari"),
+)
+
+
+def classify_browser(user_agent: str | None) -> str:
+    """The browser family, always a key of ``BROWSERS``. The user agent
+    itself ends here."""
+    if classify_bot(user_agent):
+        return "bot"
+    ua = (user_agent or "").lower()[:400]
+    return next((family for mark, family in _BROWSER_MARKS if mark in ua), "other")
+
+
 def classify_bot(user_agent: str | None) -> str | None:
     """A category from ``BOT_CATEGORIES``, or ``None`` for anything that is
     not recognisably a bot (and is then not counted at all)."""

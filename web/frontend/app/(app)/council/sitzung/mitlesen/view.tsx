@@ -16,7 +16,7 @@ import { DetailSkeleton } from "@/components/ui";
 import { AbrufFehler } from "@/components/abruf-fehler";
 import { Course } from "@/components/session/course";
 import { LottiErklaert } from "@/components/haushalt/lotti-erklaert";
-import { FragDenRat, Unterlagen, Vorgeschichte, type Punkt } from "@/components/session/item-sections";
+import { FragDenRat, GenannteVorlagen, Unterlagen, Vorgeschichte, type Punkt } from "@/components/session/item-sections";
 import { JetztZurAbstimmung } from "@/components/session/aus-den-unterlagen";
 import { Mitschrieb } from "@/components/notiz/mitschrieb";
 import { ChatBridgeProvider } from "@/components/notiz/chat-bridge";
@@ -27,6 +27,7 @@ import { onKeyChange, rememberedKey, sessionKey, sessionTranscripts } from "@/li
 import { ergebnisseJeTop, kurzfassung, sessionUrl } from "@/components/tagesordnung";
 import { normalizeParty, partyBrand } from "@/components/decision-ui";
 import type { ChatAblage } from "@/components/frag-den-rat-chat";
+import { useDockedBar } from "@/lib/docked-bar";
 import { useFetch } from "@/lib/use-fetch";
 import { useNow } from "@/lib/use-now";
 import { istNichtGefunden } from "@/lib/api";
@@ -36,7 +37,7 @@ import { LIVE_REFRESH_MS, isStadtrat, type LiveState } from "@/lib/live";
 import { followed, loadStored, mitlesenState, move, saveStored, steps, type Stored } from "@/lib/mitlesen";
 import { sessionKicker, splitNumber } from "@/lib/session-page";
 import { punktHref, sitzungHref } from "@/lib/routes";
-import type { SessionWithCourse } from "@/components/session/session-page";
+import type { SessionWithCourse } from "@/components/session/agenda-context";
 import type { DecisionOutcome, VideoResult } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -148,29 +149,8 @@ function Mitlesen({ data, ksinr }: { data: SessionWithCourse; ksinr: number }) {
   }, [mitMitschrieb, owner, ksinr]);
   const leiste = useRef<HTMLDivElement>(null);
 
-  // Die Leiste unten deckte Lottis schwebenden Knopf zu (und er sie). Wie der
-  // Composer auf /fragen meldet sie ihre Höhe als `--rl-composer`, solange
-  // sie wirklich unten steht; ab `breit` ist sie weg.
-  useEffect(() => {
-    const el = leiste.current;
-    if (!el) return;
-    const melden = () => {
-      if (getComputedStyle(el).display !== "none") {
-        document.documentElement.style.setProperty("--rl-composer", `${el.offsetHeight}px`);
-      } else {
-        document.documentElement.style.removeProperty("--rl-composer");
-      }
-    };
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(melden) : null;
-    ro?.observe(el);
-    window.addEventListener("resize", melden);
-    melden();
-    return () => {
-      ro?.disconnect();
-      window.removeEventListener("resize", melden);
-      document.documentElement.style.removeProperty("--rl-composer");
-    };
-  }, []);
+  // Die Leiste unten deckte Lottis schwebenden Knopf zu (und er sie).
+  useDockedBar(leiste);
 
   const gehe = useCallback((i: number) => {
     vonHand.current = i !== state.index;
@@ -278,6 +258,7 @@ function Mitlesen({ data, ksinr }: { data: SessionWithCourse; ksinr: number }) {
         <aside className="flex flex-col gap-4" aria-label="Neben der Sitzung">
           {mitMitschrieb && !schritt.closed && !course.items[schritt.key]?.formality && (
             <MitschriebMitUnterlagen ksinr={ksinr} itemNumber={schritt.key} label={schritt.label}
+              title={data.agenda_items.find((i) => i.item_number === schritt.key)?.title}
               onOutcome={(nr, o) => setEigen((alt) => ({ ...alt, [splitNumber(nr).rest]: o }))} />
           )}
           {!schritt.closed && !course.items[schritt.key]?.formality && (
@@ -395,7 +376,12 @@ function JetztDran({ ksinr, schritt, course, titelRef, fuss, punktSeite }: {
         )}
       </div>
       {zurAbstimmung && <div className="border-t border-border p-5 empty:hidden sm:p-6">{zurAbstimmung}</div>}
-      {p && p.history.length > 0 && <div className="border-t border-border p-5 sm:p-6"><Vorgeschichte p={p} titel="Vorgeschichte" bare /></div>}
+      {p && (p.history.length > 0 || !!p.cited_templates?.length) && (
+        <div className="border-t border-border p-5 sm:p-6">
+          {p.history.length > 0 && <Vorgeschichte p={p} titel="Vorgeschichte" bare />}
+          <GenannteVorlagen p={p} bare />
+        </div>
+      )}
       {p && p.documents.length > 0 && <div className="border-t border-border p-5 sm:p-6"><Unterlagen p={p} titel="Unterlagen" bare /></div>}
       {nr && punktSeite && (
         <p className="border-t border-border px-5 py-3 sm:px-6">

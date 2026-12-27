@@ -8,7 +8,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowRight, Pause, Play } from "lucide-react";
 import { FragDenRatChat } from "@/components/frag-den-rat-chat";
 import { DateTile } from "@/components/tagesordnung";
-import { fragenHref } from "@/lib/routes";
+import { fragenHref, themaHref } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { bildSrc, mal, Verweis, type Bild, type Themenakte } from "./bausteine";
 
@@ -236,7 +236,7 @@ function Frage({ akte, onFokus }: { akte: Themenakte; onFokus: (da: boolean) => 
       <FragDenRatChat gross rollen seite={{ route: "/council/thema", refs: { slug: akte.page_slug } }}
         vorschlaege={(akte.beispielfragen ?? []).map((frage, i) => ({ frage, label: kurz[i] || frage }))}
         platzhalter={akte.frage_zu ? `Frag den Rat ${akte.frage_zu}` : "Frag den Rat zu diesem Thema"}
-        fallbackHref={(q) => `${fragenHref({ q })}&chip=1`}
+        fallbackHref={(q) => `${fragenHref({ q })}&chip=1`} zurueck={themaHref(akte.page_slug)}
         // The block answers from this dossier only; everything else has its own page.
         fuss={(
           <Link href={fragenHref()} prefetch={false}

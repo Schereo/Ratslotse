@@ -15,6 +15,7 @@ from datetime import date, timedelta
 
 import pytest
 
+from council.committee_rules import RENAMED
 from council.scraper import AgendaItem, CouncilSession, ScheduledSession
 from council.store import CouncilStore
 
@@ -146,3 +147,23 @@ def test_beschlusszahl_zaehlt_keine_aenderungsantraege(store):
 
     assert store.beschlusszahl_je_gremium("2026-01-01") == {"Verkehrsausschuss": 1}
     assert store.count_decisions(committee="Verkehrsausschuss", date_from="2026-01-01") == 1
+
+
+# ---- renamed committees ------------------------------------------------------
+
+def test_subscriptions_follow_a_renamed_committee(tmp_path):
+    """The cron compares names: a subscription to the old name reports nothing,
+    and nobody notices. Whoever has both keeps one, the rest stays untouched."""
+    from kern.store import Store
+
+    accounts = Store(tmp_path / "ratslotse.sqlite")
+    only_old, both, neither = (accounts.create_web_user(f"{n}@example.org", "x") for n in ("a", "b", "c"))
+    new = RENAMED["Sozialausschuss"]
+    accounts.subscribe(only_old, "Sozialausschuss")
+    accounts.subscribe(both, "Sozialausschuss")
+    accounts.subscribe(both, new)
+    accounts.subscribe(neither, "Rat")
+
+    assert accounts.move_subscriptions(RENAMED) == 2
+    assert accounts.get_all_subscriptions() == {only_old: [new], both: [new], neither: ["Rat"]}
+    assert accounts.move_subscriptions(RENAMED) == 0

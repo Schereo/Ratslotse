@@ -304,7 +304,7 @@ def overview(store, today: date | None = None) -> dict[str, Any]:
     ein fehlender Schlüssel wäre für die Clients ein Fehler, kein „gibt es
     gerade nicht"."""
     leer: dict[str, Any] = {
-        "year": None, "previous_year": None, "source": None, "rows": [],
+        "year": None, "previous_year": None, "adopted_on": None, "source": None, "rows": [],
         "totals": None, "previous": None, "areas": [], "bridge": None,
         "movers": [], "outlook": [], "upcoming": [], "security": None,
         "investments": None, "staff": None, "fees": None}
@@ -335,6 +335,10 @@ def overview(store, today: date | None = None) -> dict[str, Any]:
     return {
         "year": year,
         "previous_year": previous_year,
+        # Between the council's vote and the published plan lie about two months
+        # (2026: 9 February and 17 April). The figures here stay those of the
+        # draft for so long, but "not adopted yet" would be wrong.
+        "adopted_on": store.budget_adopted_on(year),
         "source": ({"label": quelle[0].get("label"), "url": url,
                     "as_of": quelle[0].get("as_of")} if quelle else None),
         "rows": rows,

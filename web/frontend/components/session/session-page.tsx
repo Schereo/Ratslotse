@@ -19,14 +19,21 @@
 import { LottiSatz } from "@/components/session/lotti-satz";
 import { KiStern } from "@/components/ki-stern";
 import Link from "next/link";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from "react";
 import {
-  ArrowLeft, ArrowRight, ChevronDown, ExternalLink, Navigation, NotebookPen, Star,
+  ArrowLeft, ArrowRight, ChevronDown, ExternalLink, LayoutList, List, Navigation, NotebookPen, Star,
 } from "lucide-react";
 import { STAGE_NAV_FROM, StageBar, StageList, stageDomId } from "@/components/session/stage-nav";
 import { Course } from "@/components/session/course";
+import {
+  type Ctx, danachText, formalitiesLabel, itemText, KICKER, satzanfang, type SessionWithCourse, SPRUNGZIEL, TEXT, zielVon,
+} from "@/components/session/agenda-context";
+import { useAgendaContext } from "@/components/session/use-agenda-context";
+import { AGENDA_SEARCH_FROM, AgendaList, AgendaSearch, AgendaSearchResult, useAgendaSearch } from "@/components/session/agenda-list";
+import { type AgendaHit, type AgendaView, useAgendaQuery, useAgendaView, visibleStages } from "@/lib/agenda-view";
 import { LottiErklaert } from "@/components/haushalt/lotti-erklaert";
 import { BookmarkButton } from "@/components/bookmark-button";
+import { NotifyButton, NotifyPanel, NotifyScope } from "@/components/bescheid";
 import { ShareButton } from "@/components/share-button";
 import { VideoResultChip, VideoResultsNotice } from "@/components/video-result";
 import { BeschlussVorschau } from "@/components/beschluss-vorschau";
@@ -41,82 +48,27 @@ import { Aufklapp } from "@/components/aufklapp";
 import { courseIcon, COURSE_LOCK_ICON, COURSE_START_ICON } from "@/lib/course-icons";
 import type { CourseItem, CourseStage, SessionCourse } from "@/lib/course";
 import {
-  againOnAgenda, firstSentence, formalActTitle, groupFormalActs, outcomeCounts, priorStations, roughlyIn, sessionKicker,
-  sessionPhase, splitNumber, type SessionPhase,
+  againOnAgenda, firstSentence, formalActTitle, groupFormalActs, onwardStops, outcomeCounts, priorStations,
+  roughlyIn, sessionKicker, type SessionPhase, sessionPhase, shortDay, splitNumber,
 } from "@/lib/session-page";
 import { archivHref, decisionHref, mitlesenHref, punktHref, sitzungHref } from "@/lib/routes";
+import { useAuth } from "@/lib/auth";
+import { darfWerkzeuge } from "@/lib/rechte";
 import { localTodayISO } from "@/lib/live";
 import { useNow } from "@/lib/use-now";
 import { useOwnNotes } from "@/lib/own-notes";
 import { useFeature } from "@/lib/features";
 import { committeeLink, shortCommittee } from "@/lib/committees";
-import { formatDate } from "@/components/ui";
+import { formatDate, Segmented } from "@/components/ui";
 import type { AgendaItem, DecisionOutcome, SessionDetail, VideoResult } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { risVorlage } from "@/lib/ris";
 import { ErklaerBereich, Erklaert, SeitenBegriffe } from "@/components/session/begriffe";
 
-export type SessionWithCourse = SessionDetail & { course: SessionCourse; live_until?: string | null };
-
 const AKTION = "inline-flex min-h-11 items-center justify-center gap-2 rounded-[11px] border px-4 py-2 text-sm font-medium transition-colors duration-fluss focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:h-4 [&_svg]:w-4 [&_svg]:shrink-0";
 const AKTION_PRIMAER = cn(AKTION, "border-primary bg-primary text-primary-foreground hover:bg-primary/90");
 const AKTION_SEKUNDAER = cn(AKTION, "border-border bg-card text-foreground hover:bg-accent");
 const AKTION_EXTERN = cn(AKTION, "border-dashed border-border bg-card/60 text-foreground hover:bg-accent");
-const KICKER = "font-mono text-meta uppercase tracking-[0.06em] text-muted-foreground";
-
-/** Feste Texte (Plan § 4.6). */
-const TEXT = {
-  // Am KI-Stern statt als Zeile über der Tagesordnung (Tim, 12.11.2026).
-  kiVorher: "Automatisch aus Vorlage und Antrag erstellt. Verbindlich sind die Unterlagen im Ratsinfo.",
-  kiNachher: "Automatisch erstellt. Verbindlich ist das Protokoll.",
-  kiWichtig: "Automatisch eingeschätzt: welche Punkte die meisten Menschen in Oldenburg betreffen.",
-  anfragen: "Fragen der Mitglieder an die Verwaltung. Ein Beschluss kommt dabei nicht heraus.",
-  einwohnerfragen: "Hier können Einwohner*innen dem Ausschuss Fragen stellen.",
-  widmung: "Mit einer Widmung wird eine Straße oder ein Weg offiziell zur öffentlichen Straße.",
-  formalakt: "Widmung, Einziehung und Umstufung machen einen Zustand amtlich, den es meist schon gibt.",
-  gesperrt: "Das Ratsinfo sperrt hier auch die Überschriften. Mehr als die Zahl der Punkte ist nicht öffentlich.",
-  nichtoeffentlich: "Nichtöffentlich wird beraten, wenn das öffentliche Wohl oder berechtigte Interessen Einzelner es verlangen, zum Beispiel bei Grundstücken, Personal oder Verträgen.",
-};
-
-interface Ctx {
-  data: SessionWithCourse;
-  ksinr: number;
-  phase: SessionPhase;
-  itemsByNr: Map<string, AgendaItem>;
-  course: SessionCourse;
-  outcomeByItem: Record<string, DecisionOutcome | null>;
-  decisionByItem: Record<string, number>;
-  videoByItem: Record<string, VideoResult>;
-  voteByItem: Record<string, string | null>;
-  /** Nach dem Protokoll: was beschlossen wurde, in einfachen Worten — vor dem
-   *  Kartentext, der die Sitzung noch ankündigt („Der Ausschuss berät …"). */
-  decisionTextByItem: Record<string, string | null>;
-  flashTop: string | null;
-  /** Schalter `punkt-seite`: Karten ohne Beschluss führen auf die Seite des Punkts. */
-  punktSeite: boolean;
-  antraege: boolean;
-  ausDenUnterlagen: boolean;
-  /** Schalter `mitlesen`: der Einstieg im Kopf (während der Sitzung als Primäraktion). */
-  mitlesen: boolean;
-  now: Date;
-  /** Punkte mit eigener Notiz (nur dass es eine gibt, `lib/own-notes.ts`). */
-  notizen: ReadonlySet<string>;
-  /** Die Punkte aus dem Link (`?top=`): Karten, die sie einklappen, gehen auf. */
-  tops: string[];
-}
-
-/** Wohin ein Punkt führt — nur, wo es etwas zu sehen gibt (Tims Wunsch
- *  11.11.2026): zum Beschluss, sonst zur Seite des Punkts, wenn das Backend
- *  eine verspricht (`own_page`: nicht Formalien, Fragestunde, Anfragen,
- *  Mitteilungen). */
-function zielVon(ctx: Ctx, nr: string): string | null {
-  const decisionId = ctx.decisionByItem[topKey(nr)];
-  if (decisionId != null) return decisionHref(decisionId);
-  return ctx.punktSeite && ctx.course.items[nr]?.own_page ? punktHref(ctx.ksinr, nr) : null;
-}
-
-/** Unter die Kopfzeile und die Etappen-Leiste, nicht dahinter. */
-const SPRUNGZIEL = "scroll-mt-32 breit:scroll-mt-20";
 
 export function SessionPage({ data, ksinr, flashTop, tops, weit, zurueckHref, onSprung }: {
   data: SessionWithCourse;
@@ -133,27 +85,8 @@ export function SessionPage({ data, ksinr, flashTop, tops, weit, zurueckHref, on
   onSprung?: (top: string) => void;
 }) {
   const course = data.course;
-  const now = useNow();
-  const phase = sessionPhase(data, now);
-  const { outcomeByItem, decisionByItem, videoByItem } = useMemo(() => ergebnisseJeTop(data), [data]);
-  const { voteByItem, decisionTextByItem } = useMemo(() => {
-    const votes: Record<string, string | null> = {};
-    const texte: Record<string, string | null> = {};
-    for (const d of data.decisions ?? []) {
-      if (d.kind !== "decision" || !d.item_number) continue;
-      const k = topKey(d.item_number);
-      votes[k] ??= d.vote ?? null;
-      texte[k] ??= d.simple_summary || d.summary || null;
-    }
-    return { voteByItem: votes, decisionTextByItem: texte };
-  }, [data]);
-  const itemsByNr = useMemo(() => new Map((data.agenda_items ?? []).map((it) => [it.item_number, it])), [data]);
-  const punktSeite = useFeature("punkt-seite");
-  const antraege = useFeature("aenderungsantraege");
-  const ausDenUnterlagen = useFeature("aus-den-unterlagen");
-  const mitlesen = useFeature("mitlesen");
-  const notizen = useOwnNotes(ksinr);
-  const ctx: Ctx = { data, ksinr, phase, itemsByNr, course, outcomeByItem, decisionByItem, videoByItem, voteByItem, decisionTextByItem, flashTop, punktSeite, antraege, ausDenUnterlagen, mitlesen, now, notizen, tops };
+  const ctx = useAgendaContext(data, ksinr, { flashTop, tops });
+  const { phase, decisionByItem, videoByItem } = ctx;
   const [gewaehlt, setGewaehlt] = useState<number | null>(null);
   const topsKey = tops.join(",");
   useEffect(() => { setGewaehlt(null); }, [topsKey]);
@@ -164,10 +97,32 @@ export function SessionPage({ data, ksinr, flashTop, tops, weit, zurueckHref, on
   const vorschauId = weit ? (gewaehlt ?? vorgabe) : null;
   const videoCount = Object.keys(videoByItem).length;
   const mitEtappen = course.stages.length >= STAGE_NAV_FROM;
+  // List or cards, and a search over the agenda (flag `tagesordnung-liste`).
+  const mitListe = useFeature("tagesordnung-liste");
+  const [ansicht, setAnsicht] = useAgendaView();
+  const [suche, setSuche] = useAgendaQuery();
+  const treffer = useAgendaSearch(ctx, mitListe ? suche : "");
+  const durchsuchbar = course.stages.reduce((n, s) => n + s.cells.reduce((m, c) => m + c.items.length, 0), 0);
+  // Whatever jumps to an item — a buoy, a chip of the course, „Zuletzt
+  // geändert“ — ends a search that hides it, and the list marks the row: among
+  // 46 one is not found by its position alone.
+  const [markiert, setMarkiert] = useState<string | null>(null);
+  useEffect(() => { setMarkiert(null); }, [topsKey]);
+  const zumPunkt = (e: MouseEvent<HTMLElement>) => {
+    if (!mitListe) return;
+    const id = (e.target as Element).closest('a[href^="#top-"]')?.getAttribute("href")?.slice(1);
+    if (!id) return;
+    setMarkiert(id);
+    if (document.getElementById(id)) return;
+    setSuche("");
+    setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: "start" }), 0);
+  };
+  const sprung = onSprung && ((top: string) => { setSuche(""); onSprung(top); });
+  const vorschauWaehlen = vorschauId != null ? setGewaehlt : undefined;
 
   return (
     <SeitenBegriffe begriffe={data.terms}>
-    <div className={vorschauId != null ? "mx-auto max-w-[1600px]" : "mx-auto max-w-[1240px]"}>
+    <div className={vorschauId != null ? "mx-auto max-w-[1600px]" : "mx-auto max-w-[1240px]"} onClick={zumPunkt}>
       {zurueckHref && (
         <Link href={zurueckHref}
           className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
@@ -178,7 +133,7 @@ export function SessionPage({ data, ksinr, flashTop, tops, weit, zurueckHref, on
       <Board ctx={ctx} />
 
       {phase === "before" && (data.agenda_changes?.length ?? 0) > 0 && (
-        <div className="mt-5"><AenderungenSection aenderungen={data.agenda_changes!} ksinr={ksinr} onSprung={onSprung} /></div>
+        <div className="mt-5"><AenderungenSection aenderungen={data.agenda_changes!} ksinr={ksinr} onSprung={sprung} /></div>
       )}
 
       <div className={cn(
@@ -186,14 +141,24 @@ export function SessionPage({ data, ksinr, flashTop, tops, weit, zurueckHref, on
         vorschauId != null ? "breit:grid-cols-[minmax(0,1fr)_minmax(0,560px)]" : "breit:grid-cols-[minmax(0,1fr)_300px]",
       )}>
         <section aria-labelledby="tagesordnung-titel" className="min-w-0">
-          <h2 id="tagesordnung-titel" className="scroll-mt-24 font-display text-xl font-bold text-foreground">Tagesordnung</h2>
-          {mitEtappen && <StageBar course={course} className={cn("mt-2", vorschauId == null && "breit:hidden")} />}
+          {mitListe ? (
+            <AgendaHead view={ansicht} onView={setAnsicht} query={suche} ki={phase === "protocol" ? TEXT.kiNachher : TEXT.kiVorher}
+              onQuery={durchsuchbar >= AGENDA_SEARCH_FROM ? setSuche : undefined} />
+          ) : (
+            <h2 id="tagesordnung-titel" className="scroll-mt-24 font-display text-xl font-bold text-foreground">Tagesordnung</h2>
+          )}
+          {treffer && <AgendaSearchResult query={suche} hits={treffer.size} total={durchsuchbar} />}
+          {mitEtappen && !treffer && <StageBar course={course} className={cn("mt-2", vorschauId == null && "breit:hidden")} />}
           {videoCount > 0 && phase !== "protocol" && (
             <div className="mt-3">
               <VideoResultsNotice count={videoCount} videoId={Object.values(videoByItem)[0].video_id} />
             </div>
           )}
-          <Track ctx={ctx} onVorschau={vorschauId != null ? setGewaehlt : undefined} gewaehltId={vorschauId} />
+          {mitListe && ansicht === "list" ? (
+            <AgendaList ctx={{ ...ctx, flashTop: markiert ?? flashTop }} query={suche} hits={treffer} onVorschau={vorschauWaehlen} gewaehltId={vorschauId} />
+          ) : treffer?.size === 0 ? null : (
+            <Track ctx={ctx} hits={treffer} onVorschau={vorschauWaehlen} gewaehltId={vorschauId} />
+          )}
           <div className="mt-4"><AttendanceSection detail={data} /></div>
           {vorschauId != null && <div className="mt-6 grid gap-4 md:grid-cols-3"><SideCards ctx={ctx} /></div>}
         </section>
@@ -204,12 +169,30 @@ export function SessionPage({ data, ksinr, flashTop, tops, weit, zurueckHref, on
           // bleibt die Etappenliste beim Rollen stehen.
           <aside className="flex flex-col gap-4 breit:self-stretch" aria-label="Zur Sitzung">
             <SideCards ctx={ctx} />
-            {mitEtappen && <StageList course={course} className="hidden breit:block" />}
+            {mitEtappen && !treffer && <StageList course={course} className="hidden breit:block" />}
           </aside>
         )}
       </div>
     </div>
     </SeitenBegriffe>
+  );
+}
+
+/** Heading, view switch and search. Narrow: the search below, wide: in a row. */
+function AgendaHead({ view, onView, query, onQuery, ki }: {
+  view: AgendaView; onView: (v: AgendaView) => void; query: string; onQuery?: (q: string) => void; ki: string;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 winzig:gap-x-2 print:block">
+      <div className="flex items-center">
+        <h2 id="tagesordnung-titel" className="scroll-mt-24 font-display text-xl font-bold text-foreground">Tagesordnung</h2>
+        {/* One star for the sentences of all rows; a phone shows none. */}
+        {view === "list" && <span className="mobil:hidden"><KiStern className="ml-1" text={ki} /></span>}
+      </div>
+      <Segmented value={view} onChange={onView} className="ml-auto p-0.5 print:hidden winzig:[&_svg]:hidden breit:order-last breit:ml-0 [&_button]:min-h-11 maus:[&_button]:min-h-9"
+        options={[{ value: "cards", label: "Karten", icon: LayoutList }, { value: "list", label: "Liste", icon: List }]} />
+      {onQuery && <AgendaSearch value={query} onChange={onQuery} className="w-full print:hidden breit:ml-auto breit:w-72" />}
+    </div>
   );
 }
 
@@ -239,6 +222,7 @@ function Board({ ctx }: { ctx: Ctx }) {
   const mitlesen = ctx.mitlesen && (phase === "live" || (phase === "before" && data.session_date === localTodayISO(ctx.now)));
 
   return (
+    <NotifyScope targets={{ committee: data.committee.trim() }}>
     <header aria-labelledby="sitzung-titel" className="print-keep hh-tafel mt-3 rounded-[18px] p-4 [overflow-wrap:anywhere] sm:p-8">
       <div className="flex flex-col gap-x-6 gap-y-4 breit:flex-row breit:items-start breit:justify-between">
         <div className="min-w-0">
@@ -274,6 +258,7 @@ function Board({ ctx }: { ctx: Ctx }) {
             <CalendarButton session={data} agenda={items.map((it) => `${it.item_number} ${it.title}`)}
               className={mitlesen ? AKTION_SEKUNDAER : AKTION_PRIMAER} />
           )}
+          <NotifyButton look="action" className={AKTION_SEKUNDAER} />
           <BookmarkButton target={{ kind: "session", ksinr }} className={AKTION_SEKUNDAER} />
           {/* Teilen ist nie die Hauptaktion: Sitzungen teilt man selten. */}
           <ShareButton path={sitzungHref(ksinr)} label="Teilen" still className={AKTION_SEKUNDAER}
@@ -288,6 +273,7 @@ function Board({ ctx }: { ctx: Ctx }) {
           </a>
         </div>
       </div>
+      <NotifyPanel className="mt-3" />
 
       {course.summary && (
         // Ohne Herkunftszeile darunter (Tims Wunsch 12.11.2026).
@@ -329,6 +315,7 @@ function Board({ ctx }: { ctx: Ctx }) {
         </div>
       )}
     </header>
+    </NotifyScope>
   );
 }
 
@@ -342,8 +329,11 @@ function ImportantCard({ ctx, nr }: { ctx: Ctx; nr: string }) {
   const Icon = courseIcon(item.icon);
   const key = topKey(nr);
   const outcome = ctx.outcomeByItem[key] ?? null;
-  const grund = outcome ? null : item.important_reason ?? null;
-  const text = grund ?? firstSentence(ctx.decisionTextByItem[key] ?? (agenda ? kurzfassung(agenda) : null));
+  // Bis zum Protokoll sagt der Bericht des Abends, wie es ausging; Kurzfassung
+  // und Begründung kennen nur die Vorlage.
+  const bericht = outcome ? null : agenda?.report_text ?? null;
+  const grund = outcome || bericht ? null : item.important_reason ?? null;
+  const text = grund ?? firstSentence(bericht ?? ctx.decisionTextByItem[key] ?? (agenda ? kurzfassung(agenda) : null));
   const kopf = [nr, outcome ? OUTCOME_WORD[outcome] : item.type_label].filter(Boolean).join(" · ");
   return (
     <article className="group/karte relative flex w-[78%] max-w-[300px] flex-none snap-start flex-col rounded-xl border border-border bg-card p-4 shadow-sm transition-[border-color,box-shadow] duration-weg maus:hover:border-primary/45 maus:hover:shadow-md sm:w-auto sm:max-w-none">
@@ -363,7 +353,7 @@ function ImportantCard({ ctx, nr }: { ctx: Ctx; nr: string }) {
       </h3>
       {text && text !== item.short_title && (
         <p className="mt-1.5 text-hinweis text-muted-foreground">
-          {text}<KiStern className="ml-1" text={grund ? TEXT.kiWichtig : outcome ? TEXT.kiNachher : TEXT.kiVorher} />
+          {text}<KiStern className="ml-1" text={bericht ? TEXT.kiBericht : grund ? TEXT.kiWichtig : outcome ? TEXT.kiNachher : TEXT.kiVorher} />
         </p>
       )}
     </article>
@@ -376,23 +366,25 @@ const KARTENPFEIL = "h-4 w-4 flex-none text-muted-foreground transition-[transfo
 // ---------------------------------------------------------------------------
 // 2. Tagesordnung als Linie
 
-function Track({ ctx, onVorschau, gewaehltId }: {
+function Track({ ctx, hits, onVorschau, gewaehltId }: {
   ctx: Ctx; onVorschau?: (id: number) => void; gewaehltId: number | null;
+  /** While searching the agenda: just these items, with the line between them. */
+  hits: Map<string, AgendaHit> | null;
 }) {
   const { course, data } = ctx;
-  const stages = course.stages;
-  const offen = stages.filter((s) => s.kind !== "closed").length;
+  const stages = visibleStages(course.stages, hits && new Set(hits.keys()));
+  const offen = course.stages.filter((s) => s.kind !== "closed").length;
   return (
     <ol className="mt-5 [overflow-wrap:anywhere]" aria-label="Tagesordnung nach Etappen">
-      <Row rail={<RailMark kind="start" />} line="solid" first>
+      {!hits && <Row rail={<RailMark kind="start" />} line="solid" first>
         <p className="flex min-h-11 items-center gap-2 text-sm">
           <span className="font-mono text-meta uppercase tracking-[0.06em] text-primary">Leinen los</span>
           <span className="text-foreground">{data.session_time ? `Beginn ${data.session_time.slice(0, 5)} Uhr` : "Beginn noch nicht angegeben"}</span>
         </p>
-      </Row>
-      {stages.map((st, si) => (
-        <StageBlock key={si} ctx={ctx} stage={st} index={si}
-          lastOpen={si === offen - 1} onVorschau={onVorschau} gewaehltId={gewaehltId} />
+      </Row>}
+      {stages.map(({ stage, index }) => (
+        <StageBlock key={index} ctx={ctx} stage={stage} index={index} hits={hits}
+          lastOpen={index === offen - 1} onVorschau={onVorschau} gewaehltId={gewaehltId} />
       ))}
     </ol>
   );
@@ -448,8 +440,8 @@ function RailMark({ kind, icon, important, outcome, provisional, postponed }: {
 
 const ringFor = (o: DecisionOutcome) => OUTCOME_RING_CLS[o];
 
-function StageBlock({ ctx, stage, index, lastOpen, onVorschau, gewaehltId }: {
-  ctx: Ctx; stage: CourseStage; index: number; lastOpen: boolean;
+function StageBlock({ ctx, stage, index, hits, lastOpen, onVorschau, gewaehltId }: {
+  ctx: Ctx; stage: CourseStage; index: number; hits: Map<string, AgendaHit> | null; lastOpen: boolean;
   onVorschau?: (id: number) => void; gewaehltId: number | null;
 }) {
   if (stage.kind === "closed") {
@@ -464,7 +456,7 @@ function StageBlock({ ctx, stage, index, lastOpen, onVorschau, gewaehltId }: {
     );
   }
   const nummern = stage.cells.flatMap((c) => c.items);
-  const zaehl = stage.kind === "motions"
+  const zaehl = hits ? "" : stage.kind === "motions"
     ? `${nummern.length} ${nummern.length === 1 ? "Antrag" : "Anträge"}`
     : `${stage.count} ${stage.count === 1 ? "Punkt" : "Punkte"}`;
   // Karten der Etappe: die Formalien als eine (so kommen sie vom Server),
@@ -493,6 +485,10 @@ function StageBlock({ ctx, stage, index, lastOpen, onVorschau, gewaehltId }: {
             {formal ? <FormalitiesCard ctx={ctx} nrs={g} label={formalLabel ?? g[0]} />
               : akte ? <FormalActCard ctx={ctx} nrs={g} onVorschau={onVorschau} />
               : <ItemCard ctx={ctx} nr={g[0]} onVorschau={onVorschau} gewaehlt={gewaehltId != null && ctx.decisionByItem[topKey(g[0])] === gewaehltId} />}
+            {/* The cards do not list their documents: say which one it was. */}
+            {hits && g.map((nr) => hits.get(nr)?.document).filter(Boolean).map((d) => (
+              <p key={d} className="mt-1.5 px-1 text-meta text-muted-foreground [overflow-wrap:anywhere]">Gefunden in „{d}“</p>
+            ))}
           </Row>
         );
       })}
@@ -558,12 +554,7 @@ function ItemCard({ ctx, nr, onVorschau, gewaehlt }: {
   const domId = topDomId(ctx.ksinr, nr);
   const nachher = ctx.phase === "protocol";
   const offen = item.important && nachher;
-  const frame = item.type === "question_time" || item.type === "inquiries" || item.type === "announcement";
-  const gremium = /^rat\b/i.test(ctx.data.committee.trim()) ? "dem Rat" : "dem Ausschuss";
-  const text = frame
-    ? (item.type === "question_time" ? TEXT.einwohnerfragen.replace("dem Ausschuss", gremium)
-      : item.type === "inquiries" ? TEXT.anfragen : kurzfassung(agenda))
-    : (ctx.decisionTextByItem[key] ?? kurzfassung(agenda));
+  const { text, report: bericht, frame } = itemText(ctx, nr);
   const frueher = priorStations(item.journey, ctx.ksinr, ctx.data.session_date);
   const anlagen = agenda.anlagen?.length ?? 0;
   const vorlageUrl = agenda.kvonr ? risVorlage(agenda.kvonr) : null;
@@ -577,10 +568,11 @@ function ItemCard({ ctx, nr, onVorschau, gewaehlt }: {
   const fuss = [
     agenda.template_number ? `Vorlage ${agenda.template_number}` : null,
     nachher || !frueher.length ? null
-      : frueher.length === 1 ? `vorher ${shortCommittee(frueher[0].committee)} ${kurzdatum(frueher[0].session_date)}`
+      : frueher.length === 1 ? `vorher ${shortCommittee(frueher[0].committee)} ${shortDay(frueher[0].session_date, ctx.data.session_date)}`
       : `vorher in ${frueher.length}\u00a0Sitzungen`,
     nachher || frame || !anlagen ? null : `${anlagen}\u00a0${anlagen === 1 ? "Unterlage" : "Unterlagen"}`,
   ].filter(Boolean).join(" · ");
+  const danach = danachText(ctx, nr);
 
   return (
     <article id={domId}
@@ -606,7 +598,7 @@ function ItemCard({ ctx, nr, onVorschau, gewaehlt }: {
                 {vote && <span className="text-sm text-muted-foreground">· {voteLabel(vote)}</span>}
               </span>
             )}
-            {video && <VideoResultChip r={video} />}
+            {video && <VideoResultChip r={video} layout="inline" />}
             {item.type_label && !frame && <Chip tone="outline">{item.type_label}</Chip>}
             {item.important && (
               // Kräftig statt zartblau: der Hinweis ging neben „Entscheidung"
@@ -659,11 +651,11 @@ function ItemCard({ ctx, nr, onVorschau, gewaehlt }: {
             <ErklaerBereich nurKlick className="mt-2">
               <p className={cn("text-foreground", offen ? "text-lese" : "text-[15px] leading-relaxed text-foreground")}>
                 {frame ? text : <Erklaert text={text} punkt={nr} />}
-                {!frame && <KiStern className="ml-1" text={nachher ? TEXT.kiNachher : TEXT.kiVorher} />}
+                {(bericht || !frame) && <KiStern className="ml-1" text={bericht ? TEXT.kiBericht : nachher ? TEXT.kiNachher : TEXT.kiVorher} />}
               </p>
             </ErklaerBereich>
           )}
-          {item.important && item.important_reason && !nachher && (
+          {item.important && item.important_reason && !nachher && !bericht && (
             <ErklaerBereich nurKlick className="mt-3">
               <p className="rounded-lg border-l-[3px] border-primary bg-primary/[0.07] px-3 py-2 text-hinweis text-foreground">
                 <strong className="font-semibold text-primary">Warum wichtig:</strong> <Erklaert text={item.important_reason} punkt={nr} />
@@ -671,7 +663,7 @@ function ItemCard({ ctx, nr, onVorschau, gewaehlt }: {
               </p>
             </ErklaerBereich>
           )}
-          {offen && item.journey.length > 1 && <Journey ctx={ctx} item={item} />}
+          {offen && item.journey.length > 1 && <Journey ctx={ctx} item={item} antrag={!agenda.template_number} />}
           {item.next_on_agenda && (
             <div className="mt-3 rounded-xl border border-primary/20 bg-primary/[0.06] px-3 pt-2.5 text-sm">
               <p className="text-foreground">
@@ -688,7 +680,7 @@ function ItemCard({ ctx, nr, onVorschau, gewaehlt }: {
               {agenda.anlagen.map((a, i) => (
                 <li key={i}><a href={a.url} target="_blank" rel="noreferrer"
                   className="relative z-[1] inline-flex min-h-9 items-center gap-1.5 text-sm text-primary hover:underline">
-                  {a.label} <ExternalLink className="h-3.5 w-3.5" aria-hidden /></a></li>
+                  {a.label} <ExternalLink className="h-3.5 w-3.5 flex-none" aria-hidden /></a></li>
               ))}
             </ul>
           )}
@@ -698,9 +690,11 @@ function ItemCard({ ctx, nr, onVorschau, gewaehlt }: {
               Antrag im Ratsinfo <ExternalLink className="h-3.5 w-3.5" aria-hidden />
             </a>
           )}
-          {(fuss || notiz) && (
+          {(fuss || danach || notiz) && (
             <p className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted-foreground">
-              {fuss && <span>{fuss}</span>}
+              {(fuss || danach) && (
+                <span>{fuss}{fuss && danach && " · "}{danach && <span className="font-medium text-foreground">{fuss ? danach : satzanfang(danach)}</span>}</span>
+              )}
               {notiz && (
                 <a href={`${punktHref(ctx.ksinr, nr)}#notiz`}
                   className="relative z-[1] inline-flex min-h-6 items-center gap-1 font-medium text-primary hover:underline">
@@ -715,13 +709,11 @@ function ItemCard({ ctx, nr, onVorschau, gewaehlt }: {
   );
 }
 
-const kurzdatum = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
-
-function Journey({ ctx, item }: { ctx: Ctx; item: CourseItem }) {
+function Journey({ ctx, item, antrag }: { ctx: Ctx; item: CourseItem; antrag: boolean }) {
   return (
     <div className="mt-3 border-t border-border/60 pt-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <p className={KICKER}>Der Weg dieser Vorlage</p>
+        <p className={KICKER}>{antrag ? "Der Weg dieses Antrags" : "Der Weg dieser Vorlage"}</p>
         <p className={KICKER}>{item.journey.length} Stationen</p>
       </div>
       <ol className="mt-2 flex flex-wrap items-center gap-2">
@@ -756,12 +748,7 @@ function FormalitiesCard({ ctx, nrs, label }: { ctx: Ctx; nrs: string[]; label: 
   const verlinkt = nrs.some((nr) => ctx.tops.includes(nr));
   const [offen, setOffen] = useState(verlinkt);
   useEffect(() => { if (verlinkt) setOffen(true); }, [verlinkt]);
-  const titel = nrs.map((nr) => ctx.itemsByNr.get(nr)?.title ?? "");
-  const teile: string[] = [];
-  if (titel.some((t) => /beschlussf/i.test(t))) teile.push("Beschlussfähigkeit");
-  if (titel.some((t) => /tagesordnung/i.test(t))) teile.push("Tagesordnung");
-  const protokolle = titel.filter((t) => /protokoll/i.test(t) && /Nr\./.test(t)).length;
-  if (protokolle || titel.some((t) => /protokoll/i.test(t))) teile.push(protokolle > 1 ? "Protokolle" : "Protokoll");
+  const teile = formalitiesLabel(nrs.map((nr) => ctx.itemsByNr.get(nr)?.title ?? ""));
   // Der Anker des ersten Punkts sitzt an der Karte: Die Boje „Formalien“ führt
   // dorthin, auch solange die Karte zu ist und ihre Zeilen fehlen.
   return (
@@ -771,7 +758,7 @@ function FormalitiesCard({ ctx, nrs, label }: { ctx: Ctx; nrs: string[]; label: 
         <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 @md:mt-0">
           <div className="min-w-0">
             <h4 className="text-base font-medium text-foreground">Formalien</h4>
-            <p className="text-sm text-muted-foreground">{teile.join(", ")}</p>
+            <p className="text-sm text-muted-foreground">{teile}</p>
           </div>
           <button type="button" onClick={() => setOffen((o) => !o)} aria-expanded={offen}
             className="-mx-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium text-primary hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -800,6 +787,9 @@ function FormalActCard({ ctx, nrs, onVorschau }: { ctx: Ctx; nrs: string[]; onVo
   const erste = ctx.course.items[nrs[0]];
   const ergebnisse = nrs.map((nr) => ctx.outcomeByItem[topKey(nr)] ?? null);
   const alleGleich = ergebnisse.every((o) => o && o === ergebnisse[0]);
+  // Meist gehen alle zusammen weiter; dann steht es einmal, sonst je Zeile.
+  const danach = nrs.map((nr) => danachText(ctx, nr));
+  const gemeinsam = danach[0] && danach.every((d) => d === danach[0]) ? danach[0] : null;
   const nurWidmung = titel.every((t) => /widmung/i.test(t)) && !titel.some((t) => /einziehung/i.test(t));
   return (
     <article className="rounded-xl border border-border bg-card p-4 shadow-sm">
@@ -810,6 +800,7 @@ function FormalActCard({ ctx, nrs, onVorschau }: { ctx: Ctx; nrs: string[]; onVo
       </div>
       <h4 className="mt-1.5 text-[17px] font-semibold text-foreground">{formalActTitle(titel)}</h4>
       <p className="mt-1 text-sm text-muted-foreground">{nurWidmung ? TEXT.widmung : TEXT.formalakt}</p>
+      {gemeinsam && <p className="mt-1.5 text-meta font-medium text-foreground">{satzanfang(gemeinsam)}</p>}
       <ul className="mt-3 divide-y divide-border/60 border-t border-border/60">
         {nrs.map((nr, i) => {
           const agenda = ctx.itemsByNr.get(nr);
@@ -828,8 +819,8 @@ function FormalActCard({ ctx, nrs, onVorschau }: { ctx: Ctx; nrs: string[]; onVo
                     Text — nach dem Protokoll, was beschlossen wurde, statt der
                     Ankündigung („Der Ausschuss berät …"). */}
                 <span className="line-clamp-2 text-sm text-muted-foreground">
-                  {[agenda?.template_number ? `Vorlage ${agenda.template_number}` : null,
-                    ctx.decisionTextByItem[topKey(nr)] ?? (agenda ? kurzfassung(agenda) : null)].filter(Boolean).join(" · ")}
+                  {[agenda?.template_number ? `Vorlage ${agenda.template_number}` : null, gemeinsam ? null : danach[i],
+                    ctx.decisionTextByItem[topKey(nr)] ?? agenda?.report_text ?? (agenda ? kurzfassung(agenda) : null)].filter(Boolean).join(" · ")}
                 </span>
               </span>
               {!alleGleich && ergebnisse[i] && <OutcomeDot outcome={ergebnisse[i]} />}
@@ -858,11 +849,14 @@ function FormalActCard({ ctx, nrs, onVorschau }: { ctx: Ctx; nrs: string[]; onVo
 
 /** Wann das Protokoll kommt — gerechnet im Backend
  *  (`council/protokoll_erwartung.py`), hier nur in Worte gefasst. */
-function protokollErwartung(e: Ctx["course"]["protocol_estimate"], now: Date): string {
+function protokollErwartung(e: Ctx["course"]["protocol_estimate"], now: Date, terminSteht: boolean): string {
   if (!e) return "Kommt meist erst einige Wochen später.";
   const wann = roughlyIn(e.expected, now);
   if (!wann) return "Liegt noch nicht vor.";
   const satz = wann.charAt(0).toUpperCase() + wann.slice(1);
+  // Steht der Termin schon daneben oder ist er vorbei, sagt der Satz nur, wann
+  // das Protokoll kommt.
+  if (e.basis === "next_session" && (terminSteht || e.approval_date.slice(0, 10) < localTodayISO(now))) return `${satz}.`;
   return e.basis === "next_session"
     ? `${satz}. Genehmigt wird es am ${formatDate(e.approval_date)}.`
     : `${satz}, grob geschätzt.`;
@@ -873,7 +867,15 @@ const SEITENKARTE = "rounded-xl border border-border bg-card p-4 shadow-sm";
 function SideCards({ ctx }: { ctx: Ctx }) {
   const { data, phase, ksinr, course, now } = ctx;
   const protokollUrl = data.decisions?.find((d) => d.protocol_url)?.protocol_url ?? null;
-  const next = course.next_session;
+  // The calendar knows the date before there is an agenda (and a session to
+  // link to) for it.
+  const next = course.next_scheduled ? { ...course.next_scheduled, ksinr: null, has_agenda: false } : course.next_session;
+  const uhr = next?.session_time ? ` · ${next.session_time.slice(0, 5)} Uhr` : "";
+  const termin = ctx.vorbereitung ? next : null;
+  // Nur solange die Sitzung noch kommt: Danach ist es keine Ankündigung mehr.
+  const genehmigt = course.protocol_estimate?.basis === "next_session"
+    && course.protocol_estimate.approval_date.slice(0, 10) === termin?.session_date.slice(0, 10)
+    && termin.session_date.slice(0, 10) >= localTodayISO(now);
   const punkt = "absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full";
   const vorbei = phase === "past" || phase === "live";
   return (
@@ -884,13 +886,15 @@ function SideCards({ ctx }: { ctx: Ctx }) {
           <div className="mt-2 text-sm">
             <p className="text-muted-foreground">Nächste Sitzung</p>
             <p className="font-medium text-foreground">
-              {formatDate(next.session_date)}{next.session_time ? ` · ${next.session_time.slice(0, 5)} Uhr` : ""}
+              {formatDate(next.session_date)}{uhr}
             </p>
             {next.location && <p className="text-muted-foreground">{next.location}</p>}
-            <Link href={sitzungHref(next.ksinr)}
-              className="mt-1 inline-flex min-h-11 items-center gap-1.5 font-medium text-primary hover:underline">
-              {next.has_agenda ? "Zur Tagesordnung" : "Zur Sitzung"} <ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
+            {next.ksinr != null && (
+              <Link href={sitzungHref(next.ksinr)}
+                className="mt-1 inline-flex min-h-11 items-center gap-1.5 font-medium text-primary hover:underline">
+                {next.has_agenda ? "Zur Tagesordnung" : "Zur Sitzung"} <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+            )}
           </div>
         ) : (
           <p className="mt-2 text-sm text-muted-foreground">Die nächste Sitzung steht noch nicht im Kalender.</p>
@@ -901,10 +905,22 @@ function SideCards({ ctx }: { ctx: Ctx }) {
               <span className="block font-medium text-foreground">Sitzung</span>
               <span className="text-muted-foreground">{phase === "live" ? "Läuft gerade." : formatDate(data.session_date)}</span>
             </li>
+            {termin && (
+              <li className="relative">
+                <span aria-hidden className={cn(punkt, "border-2 border-primary/50 bg-card")} />
+                <span className="block font-medium text-foreground">Nächste Sitzung</span>
+                <span className="text-muted-foreground">
+                  {termin.ksinr != null
+                    ? <Link href={sitzungHref(termin.ksinr)} className="textlink">{formatDate(termin.session_date)}{uhr}</Link>
+                    : `${formatDate(termin.session_date)}${uhr}`}
+                  {genehmigt ? ". Dort wird das Protokoll genehmigt." : ""}
+                </span>
+              </li>
+            )}
             <li className="relative">
               <span aria-hidden className={cn(punkt, "border-2 border-primary/50 bg-card")} />
               <span className="block font-medium text-foreground">Protokoll</span>
-              <span className="text-muted-foreground">{protokollErwartung(course.protocol_estimate, now)}</span>
+              <span className="text-muted-foreground">{protokollErwartung(course.protocol_estimate, now, genehmigt)}</span>
             </li>
             <li className="relative">
               <span aria-hidden className={cn(punkt, "border-2 border-primary/50 bg-card")} />

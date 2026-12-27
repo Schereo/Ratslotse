@@ -2,7 +2,7 @@
 """Gescannte Anlagen lesen lassen — der Nachbar von backfill_anlagen_texte.py.
 
 Jenes Skript holt Text aus der Textebene des PDF. Was keine hat, landet auf
-``status='empty'``; das sind derzeit 235 Anlagen. Dieses Skript nimmt genau
+``status='empty'``; das sind im Dezember 2026 rund 4.000 Anlagen. Dieses Skript nimmt genau
 die und schickt jede Seite als Bild an ein Sehmodell (``council/ocr.py``).
 
     # Erst schauen, was drankäme — kostet nichts, ruft kein Modell auf
@@ -13,6 +13,9 @@ die und schickt jede Seite als Bild an ein Sehmodell (``council/ocr.py``).
 
     # Lesestoff-Scans fürs Dossier (Plan Vorlagen aufbereiten, Frage 8)
     python scripts/backfill_anlagen_ocr.py --nur-lesestoff --trocken
+
+    # Nur die Anträge der Fraktionen, mit Kostengrenze
+    python scripts/backfill_anlagen_ocr.py --nur-antraege --max-kosten 6
 
     # Ein einzelnes Dokument, zwei Seiten, zum Hinschauen
     python scripts/backfill_anlagen_ocr.py --document-id 193959 --max-seiten 2
@@ -69,6 +72,7 @@ from council.store import CouncilStore  # noqa: E402
 # genau das vorgeführt: sechs Anlagen geladen, zwei mit 403 abgewiesen — und
 # eine davon war der AWB-Wirtschaftsplan 2020, also ein ganzer Jahrgang.
 from council.vorlagen import _session  # noqa: E402
+from kern.stopp import Stopp  # noqa: E402
 
 COUNCIL_DB = Path(os.environ.get("COUNCIL_DB") or ROOT / "data" / "council.sqlite")
 
@@ -76,9 +80,14 @@ COUNCIL_DB = Path(os.environ.get("COUNCIL_DB") or ROOT / "data" / "council.sqlit
 #: ganzen Lauf auffrisst — und macht die Kosten vorhersagbar.
 MAX_SEITEN = 120
 
+#: Gemessen mit dem Vorgabemodell (s. o.). Rechnet Seiten in Geld um, damit
+#: ``--max-kosten`` den Lauf deckelt.
+USD_JE_SEITE = 0.0024
+
 
 def kandidaten(store: CouncilStore, nur_finanz: bool, document_id: int | None,
-               limit: int | None, nur_lesestoff: bool = False) -> list[dict]:
+               limit: int | None, nur_lesestoff: bool = False,
+               nur_antraege: bool = False) -> list[dict]:
     """Die Arbeitsliste: Anlagen ohne Textebene, die noch niemand gelesen hat.
 
     ``status='empty'`` ist die Menge, die ``backfill_anlagen_texte.py``
@@ -115,6 +124,8 @@ def kandidaten(store: CouncilStore, nur_finanz: bool, document_id: int | None,
             filter_sql, filter_werte = fq.finanz_anlagen_where()
             wo += " AND " + filter_sql
             werte += filter_werte
+        if nur_antraege:
+            wo += " AND is_motion = 1"
         if nur_lesestoff:
             # Plan Vorlagen aufbereiten, Frage 8: Lesestoff-Scans (Satzungstext,
             # Stellungnahmen, Abwägungen) der letzten 12 Monate, damit das Dossier
@@ -162,10 +173,12 @@ def _hole(url: str) -> bytes:
 
 def process(db_path: Path, *, nur_finanz: bool, document_id: int | None,
             limit: int | None, workers: int, max_seiten: int, model: str,
-            trocken: bool, zweitleser: str | None = None, nur_lesestoff: bool = False) -> dict:
+            trocken: bool, zweitleser: str | None = None, nur_lesestoff: bool = False,
+            nur_antraege: bool = False, stopp: Stopp | None = None) -> dict:
+    stopp = stopp or Stopp()
     store = CouncilStore(db_path)
     try:
-        rows = kandidaten(store, nur_finanz, document_id, limit, nur_lesestoff)
+        rows = kandidaten(store, nur_finanz, document_id, limit, nur_lesestoff, nur_antraege)
         # `n_pages` ist NULL, solange eine Anlage nur gelistet und nie geladen
         # wurde. Die als „0 Seiten" auszuweisen wäre eine Behauptung — die
         # Schätzung sagt lieber, für wie viele sie gar nicht gilt.
@@ -185,10 +198,14 @@ def process(db_path: Path, *, nur_finanz: bool, document_id: int | None,
                 print(f"  … und {len(rows) - 25} weitere", flush=True)
             return {"kandidaten": len(rows), "seiten": seiten_gesamt, "trocken": 1}
 
-        gelesen = leer = fehler = seiten = 0
+        gelesen = leer = fehler = seiten = offen_geblieben = 0
         unvollstaendig: list[int] = []
 
         def laden(row: dict):
+            # Vor jedem Dokument, nicht nur vor dem ersten: Alle Aufträge stehen
+            # schon in der Schlange. Was hier liegen bleibt, holt der nächste Lauf.
+            if stopp.grund():
+                return row, None
             return row, ocr.lies_pdf(_hole(row["url"]), model=model,
                                      max_seiten=max_seiten, zweitleser=zweitleser)
 
@@ -204,7 +221,11 @@ def process(db_path: Path, *, nur_finanz: bool, document_id: int | None,
                     fehler += 1
                     print(f"  [{did}] FEHLER {exc}", flush=True)
                     continue
+                if lesung is None:
+                    offen_geblieben += 1
+                    continue
                 seiten += lesung.seiten
+                stopp.ausgeben(lesung.seiten * USD_JE_SEITE)
                 # `gelesen == 0` HEISST NICHTS GELESEN — auch wenn Text da ist.
                 #
                 # Der erste Lauf auf der Dev-VM (20.08.2026) hat das
@@ -254,6 +275,9 @@ def process(db_path: Path, *, nur_finanz: bool, document_id: int | None,
                       f"{'  UNVOLLSTÄNDIG' if not lesung.vollstaendig else ''}",
                       flush=True)
 
+        reason_stop = stopp.grund()
+        if reason_stop and offen_geblieben:
+            print(f"{reason_stop.text} Offen: {offen_geblieben}", flush=True)
         if unvollstaendig:
             # Kein Fehler, aber nichts, was im Rauschen untergehen darf: Diese
             # Dokumente haben Seiten, die weder eingebettet noch gerendert
@@ -263,6 +287,7 @@ def process(db_path: Path, *, nur_finanz: bool, document_id: int | None,
                   flush=True)
         return {"gelesen": gelesen, "ohne_text": leer, "fehler": fehler,
                 "seiten": seiten, "unvollstaendig": len(unvollstaendig),
+                "offen": offen_geblieben,
                 "gesamt": len(rows)}
     finally:
         store.close()
@@ -275,6 +300,10 @@ def main() -> dict:
                     help="nur Anlagen, aus denen der Haushalts-Bereich liest")
     ap.add_argument("--nur-lesestoff", action="store_true",
                     help="nur Lesestoff-Scans der letzten 12 Monate fürs Dossier (Satzung, Stellungnahme, Abwägung)")
+    ap.add_argument("--nur-antraege", action="store_true",
+                    help="nur Anträge (council_attachments.is_motion)")
+    ap.add_argument("--max-kosten", type=float, default=None,
+                    help="Kostengrenze in Dollar für den ganzen Lauf (ohne Zweitleser gerechnet)")
     ap.add_argument("--document-id", type=int, default=None,
                     help="genau ein Dokument, unabhängig von seinem Status")
     ap.add_argument("--limit", type=int, default=None)
@@ -298,7 +327,8 @@ def main() -> dict:
                     document_id=args.document_id, limit=args.limit,
                     workers=args.workers, max_seiten=args.max_seiten,
                     model=args.model, trocken=args.trocken, zweitleser=zweitleser,
-                    nur_lesestoff=args.nur_lesestoff)
+                    nur_lesestoff=args.nur_lesestoff, nur_antraege=args.nur_antraege,
+                    stopp=Stopp(daten_dir=Path(args.db).parent, max_kosten=args.max_kosten))
     if not args.trocken:
         print(f"OCR: {stats['gelesen']} gelesen, {stats['ohne_text']} ohne Text, "
               f"{stats['fehler']} Fehler von {stats['gesamt']} "
