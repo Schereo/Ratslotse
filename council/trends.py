@@ -259,6 +259,19 @@ def lead_and_condition(summary: str) -> tuple[str, str | None]:
     return lead, None
 
 
+#: What a sentence can consist of without saying what it is about.
+_FILLER = frozenset(
+    "der die das den dem des ein eine einen er sie es und in zu zum für über hat haben wird soll sollen ist "
+    "rat stadtrat stadt oldenburg ausschuss verwaltung stadtverwaltung beauftragt beauftragte beschlossen beschloss "
+    "entschieden zugestimmt geben machen erstellen erarbeiten prüfen "
+    "plan konzept gutachten wissenschaftliches auftrag antrag vorschlag bericht".split())
+
+
+def says_nothing(sentence: str) -> bool:
+    """"Die Stadtverwaltung soll einen Plan machen": a plan for what?"""
+    return all(w in _FILLER for w in re.findall(r"\w+", sentence.lower()))
+
+
 def topic_labels(d: dict[str, Any]) -> set[str]:
     return {t.label for t in topics_of(d["title"])}
 

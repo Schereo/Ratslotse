@@ -29804,6 +29804,35 @@
         "title": "MoneyDriver",
         "type": "object"
       },
+      "MotionResults": {
+        "description": "What became of a faction's motions, without the changes of its own seats\nin the committees: the sum is therefore at most ``PreviousFaction.motions``.",
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "integer"
+          },
+          "noted": {
+            "title": "Noted",
+            "type": "integer"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "rejected": {
+            "title": "Rejected",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accepted",
+          "noted",
+          "open",
+          "rejected"
+        ],
+        "title": "MotionResults",
+        "type": "object"
+      },
       "Movement": {
         "description": "Eine Idee, die mehrere andere Räte hatten.",
         "properties": {
@@ -40493,6 +40522,9 @@
             "title": "Partners",
             "type": "array"
           },
+          "results": {
+            "$ref": "#/components/schemas/MotionResults"
+          },
           "short": {
             "title": "Short",
             "type": "string"
@@ -40512,6 +40544,7 @@
           "color",
           "color_dark",
           "motions",
+          "results",
           "amendments_accepted",
           "amendments_decided",
           "topics",

@@ -108,7 +108,7 @@ function PileCard({ pile, at }: { pile: Pile; at: number }) {
                 {/* What a decision still depends on is worth more than its official name. */}
                 {s.condition
                   ? <p className="mt-1.5 line-clamp-3 text-meta text-foreground">{s.condition}</p>
-                  : <p className="mt-1.5 line-clamp-2 text-meta text-muted-foreground">{s.title}</p>}
+                  : s.title !== s.text && <p className="mt-1.5 line-clamp-2 text-meta text-muted-foreground">{s.title}</p>}
                 <div className="mt-auto flex items-end justify-between gap-3 pt-2">
                   <p className="min-w-0 text-meta text-muted-foreground">
                     <span className={s.topic ? "block truncate" : "line-clamp-2"}>{formatDate(s.date)} · {s.committee}</span>

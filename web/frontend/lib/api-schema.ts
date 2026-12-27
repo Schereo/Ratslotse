@@ -20936,6 +20936,21 @@ export interface components {
             title: string;
         };
         /**
+         * MotionResults
+         * @description What became of a faction's motions, without the changes of its own seats
+         *     in the committees: the sum is therefore at most ``PreviousFaction.motions``.
+         */
+        MotionResults: {
+            /** Accepted */
+            accepted: number;
+            /** Noted */
+            noted: number;
+            /** Open */
+            open: number;
+            /** Rejected */
+            rejected: number;
+        };
+        /**
          * Movement
          * @description Eine Idee, die mehrere andere Räte hatten.
          */
@@ -25143,6 +25158,7 @@ export interface components {
             motions: number;
             /** Partners */
             partners: components["schemas"]["FactionPartner"][];
+            results: components["schemas"]["MotionResults"];
             /** Short */
             short: string;
             /** Topics */
@@ -43246,4 +43262,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: b89138fe5cad1acf1f572a0a0b9e6b8e42e3402bb1b25eec2b2c6c6aa718f208
+// vertrag-sha256: 910ba9bbe169f0e6b55310308346f675069cf0005525db85ef762fad93cacc13
