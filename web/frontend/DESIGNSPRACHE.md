@@ -1981,11 +1981,6 @@ Datumsspalte ist 3,5 rem breit, mit 0,75 rem Abstand zu den Sitzungsinhalten.
 Mobil bilden Datum und Gremium eine Kopfzeile, die Punkte nutzen darunter
 die volle Breite. Nur horizontale Sitzungstrenner, keine seitliche Linie
 oder dekorativen Aufzählungspunkte.
-Der breite Rückblick zeigt je Art zwei Einträge als Vorschau. Vorschau und
-aufgeklappte Liste sind **dieselbe** Liste: Aufklappen hängt Zeilen an, die
-ersten zwei bleiben stehen, und nur die neuen blenden ein. Steht schon alles in
-der Vorschau, ist der Kopf Text ohne Pfeil (Tim, 27.12.2026: „dann stehen da
-wieder nur zwei Sachen drin“; `components/today/review-head.tsx`).
 „Mein Viertel“ zeigt pro gewähltem Viertel die jüngste belegte Entwicklung:
 Vorhaben, kurze Erklärung, Stand und ausdrücklich, **was** zuletzt im Rat
 war — Datum, Gremium und der Kernsatz des jüngsten Beschlusses (vom Server
@@ -2037,10 +2032,30 @@ entstünde ein Loch. Ab `ultra` stehen zwei Spalten: links das Eigene (Rückblic
 Bericht, Viertel, zuletzt angesehen), rechts die Stadt, auch ohne Woche. „Neu bei Ratslotse“ ist ab dem zweiten Besuch eine Zeile
 (Vorschaubild 64 × 48, Titel, „Ansehen“, ×), beim ersten immer groß.
 
-Die Treffer zu den eigenen Themen sind die erste Zeile im Rückblick, gebaut wie
-die Arten darunter, aber in Signal-Tint und mit der Zahl in `signal-ink`: Es ist
-dieselbe Zahl wie die orange im Menü. Bis drei Treffer (breit: vier) steht sie
-offen da. Zugeklappt zeigt sie breit die zwei jüngsten.
+**Der Rückblick mit Schalter `heute-neu`** (`components/today/review.tsx`,
+27.12.2026): Vorher standen drei getönte Kästen mit großer Zahl, Pfeil und einem
+Haken je Zeile da („man weiß nicht, wo man hingucken soll“, Tim). Jetzt gilt:
+
+- Links „Zu deinen Themen“, rechts „Neu aus den Sitzungen“ (1,2 : 1, Lücke
+  36 px), ab 42 rem eigener Breite nebeneinander, darunter untereinander. Keine
+  Kästen, keine Zahlen in den Köpfen, keine Pfeile. Der Zeitraum steht im Kopf
+  der Karte, am Telefon unter dem Titel (`metaBelow`).
+- Jede Zeile beginnt mit einer Fläche von 58 px: beim Beschluss das Bild seines
+  Themas, sonst das seines Themenfelds (`public/gremien`), bei der Sitzung die
+  blaue Datumskachel (`DateTile tinted`). Daneben Titel 16/600 in höchstens zwei
+  Zeilen, darunter eine Zeile 13. Bei sehr großer Schrift steht beides untereinander.
+- Dieselbe Sache aus Ausschuss und Rat ist **eine** Zeile. Der Titel ist die
+  Kurzfassung (`seo_title`), wo es eine gibt.
+- Der Ergebnisstreifen hat einen Strich je Beschluss: grün, orange, rot. Der
+  Satz darunter nennt jede dieser Farben; alles andere ist grau.
+- Drei Zeilen je Seite, der Rest hinter „n weitere …“. Steht nur eine Seite da,
+  nimmt sie beide Spalten und zeigt vier. Eine Zeile mehr steht gleich da.
+  Aufklappen hängt nur an: Die Zeilen darüber bleiben stehen, nur die neuen
+  blenden ein (Tim, 27.12.2026).
+- Weg kommt alles auf einmal, mit „Alles gesehen“; „Wieder einblenden“ holt es
+  zurück. Haken an einzelnen Zeilen gibt es nicht mehr.
+
+Die folgenden Absätze zu Kästen, Arten und Gremien gelten nur noch ohne den Schalter.
 
 „Seit deinem letzten Besuch“ ersetzt die frühere Themen-Karte auf Heute.
 Der Rückblick zeigt allgemeine Ergänzungen, unabhängig von Abos: neue und

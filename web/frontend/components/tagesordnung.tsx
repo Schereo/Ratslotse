@@ -731,20 +731,22 @@ export function LiveChip() {
 }
 
 
-/** Monats/Tages-Kachel 50 px (RL-801, Design 6a-Sitzungen). */
-export function DateTile({ iso }: { iso: string }) {
+/** Monats/Tages-Kachel 50 px (RL-801, Design 6a-Sitzungen). `tinted`: 58 px in
+ *  Blau, so groß wie die Themenbilder daneben (Rückblick auf „Heute“). */
+export function DateTile({ iso, tinted = false }: { iso: string; tinted?: boolean }) {
   const d = new Date(iso + "T12:00:00");
   return (
     <span
       // Das Jahr steht am Trenner über der Gruppe, nicht in jeder Kachel —
       // hier bleibt es als Titel erreichbar, ohne die Kachel dreizeilig zu machen.
       title={d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
-      className="w-[50px] shrink-0 rounded-lg border border-border bg-muted/40 py-1 text-center"
+      className={cn("shrink-0 text-center", tinted ? "flex h-[58px] w-[58px] flex-col justify-center rounded-[14px] bg-primary/[0.07]"
+        : "w-[50px] rounded-lg border border-border bg-muted/40 py-1")}
     >
-      <span className="block font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+      <span className={cn("block font-mono text-[10px] font-medium uppercase tracking-wider", tinted ? "text-primary" : "text-muted-foreground")}>
         {d.toLocaleDateString("de-DE", { month: "short" }).replace(".", "")}
       </span>
-      <span className="block font-display text-lg font-bold leading-tight text-foreground">{d.getDate()}</span>
+      <span className={cn("block font-display text-lg font-bold leading-tight", tinted ? "text-primary" : "text-foreground")}>{d.getDate()}</span>
     </span>
   );
 }

@@ -10,14 +10,11 @@ import { sitzungHref } from "@/lib/routes";
 import { shortCommittee } from "@/lib/committees";
 import { Button, Skeleton, formatDate } from "@/components/ui";
 import { HeuteWidget, useWidgetDetail, type WidgetSize } from "@/components/heute-widget";
-import { TopicHits, focusReviewTitle, useHitsSeen, useTopicHits } from "@/components/today/topic-hits";
-import { PREVIEW, ReviewHead } from "@/components/today/review-head";
-import { useFeature } from "@/lib/features";
 import { cn } from "@/lib/utils";
 import styles from "./seit-besuch-widget.module.css";
 
 type Updates = ApiAntwort<"/today/updates">;
-type Update = Updates["items"][number];
+type Update = Updates["groups"][number]["latest"];
 type Group = Updates["groups"][number];
 type Kind = Group["kind"];
 const labels: Record<Kind, string> = { protocol: "Protokolle & Ergebnisse", agenda: "Neue Tagesordnungen", agenda_change: "Tagesordnungen geändert" };
@@ -33,11 +30,10 @@ function range(first: string, last: string) {
   return first === last ? formatDate(first) : `${formatDate(first)} – ${formatDate(last)}`;
 }
 
-export function SeitBesuchWidget({ size, className }: { size?: WidgetSize; className?: string }) {
+/** The review without the flag `heute-neu`; it goes together with the flag.
+ *  The new one is `components/today/review.tsx`. */
+export function SeitBesuchWidget({ size }: { size?: WidgetSize }) {
   const { user } = useAuth();
-  const withHits = useFeature("heute-neu") && !!user;
-  const topics = useTopicHits(withHits);
-  const hitsSeen = useHitsSeen(topics.news?.total ?? 0);
   const queryClient = useQueryClient();
   const queryKey = ["today-updates", user?.id];
   const query = useQuery({
@@ -56,7 +52,10 @@ export function SeitBesuchWidget({ size, className }: { size?: WidgetSize; class
   const apply = async (next: Updates) => {
     await queryClient.invalidateQueries({ queryKey: ["today-update-group"] });
     queryClient.setQueryData(queryKey, next);
-    focusReviewTitle();
+    // The focused button disappeared together with its row.
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body) document.getElementById("seit-besuch-title")?.focus();
+    });
   };
   const markSeen = useMutation({
     mutationFn: (selection: Selection) => vertrag.post("/today/updates/seen", { since: data!.since, until: data!.until, ...selection }),
@@ -66,39 +65,18 @@ export function SeitBesuchWidget({ size, className }: { size?: WidgetSize; class
     mutationFn: () => vertrag.del(`/today/updates/seen?since=${encodeURIComponent(data!.since)}&until=${encodeURIComponent(data!.until)}`),
     onSuccess: apply,
   });
-  const busy = markSeen.isPending || restore.isPending || hitsSeen.busy;
-  // Both answers usually arrive together, so the card fills once. After a
-  // second whatever is there shows, and a line holds the place of the rest.
-  const [waited, setWaited] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setWaited(true), 1000);
-    return () => clearTimeout(timer);
-  }, []);
-  const loading = query.isPending || topics.pending;
-  const hold = loading && !waited;
-  const hidden = (data?.hidden ?? 0) + hitsSeen.hidden;
-  const hits = <>
-    {topics.pending && <div className="mt-3"><ZeilenSkelett breite="w-1/2" /></div>}
-    {topics.failed && <div role="alert" className="mt-3">
-      <p className="text-hinweis text-muted-foreground">Die Treffer zu deinen Themen konnten nicht geladen werden.</p>
-      <Button variant="ghost" onClick={() => topics.query.refetch()} disabled={topics.query.isFetching} className="-ml-4 min-h-11 h-auto whitespace-normal">Erneut versuchen</Button>
-    </div>}
-    {topics.news && <div className="@container/rueckblick mt-3">
-      <TopicHits news={topics.news} query={topics.query} onSeen={() => hitsSeen.seen.mutate()} busy={busy} />
-    </div>}
-  </>;
+  const busy = markSeen.isPending || restore.isPending;
   // "Alles gesehen" lives in the footer, not the header: next to the long
   // title it wrapped into a second header line on phones (Tim, 03.12.2026).
-  const footer = data && !hold && (data.total > 0 || hidden > 0) && <div className="flex flex-wrap items-center justify-between gap-x-4">
-    {data.total > 0 && <button type="button" onClick={() => { markSeen.mutate({}); if (topics.news) hitsSeen.seen.mutate(); }} disabled={busy}
+  const footer = data && (data.total > 0 || data.hidden > 0) && <div className="flex flex-wrap items-center justify-between gap-x-4">
+    {data.total > 0 && <button type="button" onClick={() => markSeen.mutate({})} disabled={busy}
       className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-primary transition-colors hover:bg-primary/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60">
       <CircleCheck className="h-[18px] w-[18px]" aria-hidden />Alles gesehen
     </button>}
-    {hidden > 0 && <button type="button" disabled={busy}
-      onClick={() => { if (data.hidden > 0) restore.mutate(); if (hitsSeen.hidden > 0) hitsSeen.back.mutate(); }}
-      aria-label={hidden === 1 ? "1 gesehenen Eintrag wieder einblenden" : `${hidden} gesehene Einträge wieder einblenden`}
+    {data.hidden > 0 && <button type="button" onClick={() => restore.mutate()} disabled={busy}
+      aria-label={data.hidden === 1 ? "1 gesehenen Eintrag wieder einblenden" : `${data.hidden} gesehene Einträge wieder einblenden`}
       className="-mr-2 ml-auto inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60">
-      Wieder einblenden ({hidden})
+      Wieder einblenden ({data.hidden})
     </button>}
   </div>;
   return (
@@ -106,33 +84,28 @@ export function SeitBesuchWidget({ size, className }: { size?: WidgetSize; class
     // im Hinweis-Slot direkt darüber, und zwei gleiche Überschriften auf
     // einer Seite meinen zwei verschiedene Dinge (Review 07.10.2026).
     <HeuteWidget id="seit-besuch" title={data?.first_visit ? "Dein erster Rückblick" : "Seit deinem letzten Besuch"}
-      icon={History} size={size} footer={footer || undefined} className={className}>
-      {(hold || (query.isPending && !topics.news)) && <RueckblickSkelett />}
+      icon={History} size={size} footer={footer || undefined}>
+      {query.isPending && <RueckblickSkelett />}
       {query.isError && <div role="alert">
         <p className="text-hinweis text-muted-foreground">Der Rückblick konnte nicht {data ? "aktualisiert" : "geladen"} werden.</p>
         <Button variant="ghost" onClick={() => query.refetch()} disabled={query.isFetching} className="min-h-11 h-auto whitespace-normal">Erneut versuchen</Button>
       </div>}
-      {!hold && !data && hits}
-      {!hold && query.isPending && topics.news && <div className="mt-2"><ZeilenSkelett breite="w-2/5" /></div>}
-      {data && !hold && <div className="inhalt-auf">
+      {data && <div className="inhalt-auf">
         <p className="text-hinweis text-muted-foreground">
           {data.first_visit ? "Zum Einstieg: die letzten sieben Tage." : `Seit ${formatDate(data.since)} – auch außerhalb deiner Themen.`}
         </p>
-        {hits}
         <SeenContext.Provider value={{ markSeen: selection => markSeen.mutate(selection), busy }}>
-          {data.total > 0 ? <div className={cn("@container/rueckblick space-y-2", topics.news ? "mt-2" : "mt-3")}>
+          {data.total > 0 ? <div className="@container/rueckblick mt-3 space-y-2">
             {order.map(kind => {
               const groups = data.groups.filter(group => group.kind === kind);
               return groups.length > 0 && <UpdateSection key={`${data.until}-${kind}`} kind={kind} groups={groups} window={data} userId={user!.id} />;
             })}
-          </div> : topics.pending ? null : topics.news || topics.failed ? <p className="mt-3 text-hinweis text-muted-foreground">Sonst keine neuen Unterlagen.</p>
-          : hidden > 0 ? <p className="mt-3 text-quelle font-medium">Alles gesehen.</p>
-          : topics.quiet ? <p className="mt-3 text-quelle font-medium">Nichts Neues, auch nicht zu deinen Themen.</p> : <div className="mt-3">
+          </div> : data.hidden > 0 ? <p className="mt-3 text-quelle font-medium">Alles gesehen.</p> : <div className="mt-3">
             <p className="text-quelle font-medium">Keine neuen relevanten Ratsunterlagen in diesem Zeitraum.</p>
             <p className="mt-1 text-hinweis text-muted-foreground">Hier erscheinen Tagesordnungen für Sitzungen ab heute und ergänzte Protokolle mit ihren Ergebnissen.</p>
           </div>}
         </SeenContext.Provider>
-        {(markSeen.isError || restore.isError || hitsSeen.seen.isError || hitsSeen.back.isError) && <p role="alert" className="mt-1 text-hinweis text-muted-foreground">Das hat nicht geklappt. Bitte versuch es noch einmal.</p>}
+        {(markSeen.isError || restore.isError) && <p role="alert" className="mt-1 text-hinweis text-muted-foreground">Das hat nicht geklappt. Bitte versuch es noch einmal.</p>}
       </div>}
     </HeuteWidget>
   );
@@ -147,18 +120,14 @@ function RueckblickSkelett() {
     <div aria-hidden>
       <Skeleton className="h-3.5 w-3/5" />
       <div className="mt-3 space-y-2">
-        {["w-2/5", "w-1/2"].map(breite => <ZeilenSkelett key={breite} breite={breite} />)}
+        {["w-2/5", "w-1/2"].map(breite => <div key={breite} className="flex items-center gap-2.5 rounded-xl bg-primary/[0.045] px-3 py-2.5">
+          <Skeleton className="h-7 w-5 shrink-0" />
+          <div className="min-w-0 flex-1">
+            <Skeleton className={`h-4 ${breite}`} />
+            <Skeleton className="mt-1.5 h-3 w-3/4" />
+          </div>
+        </div>)}
       </div>
-    </div>
-  </div>;
-}
-
-function ZeilenSkelett({ breite }: { breite: string }) {
-  return <div aria-hidden className="flex items-center gap-2.5 rounded-xl bg-primary/[0.045] px-3 py-2.5">
-    <Skeleton className="h-7 w-5 shrink-0" />
-    <div className="min-w-0 flex-1">
-      <Skeleton className={`h-4 ${breite}`} />
-      <Skeleton className="mt-1.5 h-3 w-3/4" />
     </div>
   </div>;
 }
@@ -166,41 +135,38 @@ function ZeilenSkelett({ breite }: { breite: string }) {
 function UpdateSection({ kind, groups, window, userId }: { kind: Kind; groups: Group[]; window: Updates; userId: number }) {
   const [expanded, setExpanded] = useState(false);
   const [visible, setVisible] = useState(4);
-  const wide = useWidgetDetail() === "expanded";
-  const canOpen = !wide || groups.length > PREVIEW;
+  const detail = useWidgetDetail();
   const id = useId();
   const count = groups.reduce((n, group) => n + group.count, 0);
   const firstDate = groups.map(group => group.first_session_date).sort()[0];
   const lastDate = groups.map(group => group.last_session_date).sort().at(-1)!;
-  const moreGroups = visible < groups.length && <Button variant="ghost" className="-ml-2 min-h-11 h-auto whitespace-normal px-2" onClick={() => setVisible(visible + 4)}>
-    Weitere Gremien ({groups.length - visible})
-  </Button>;
   // Every section is one tinted tile, closed or open, so the rows below read as
   // this section's (Tim, 04.12.2026) and opening it moves nothing. The tile's
   // own padding keeps the count off its edge. At very large text the tile
   // would take the room the rows need, so there the sections stay plain.
   return <div className="rounded-xl @[15rem]/rueckblick:bg-primary/[0.045] @[15rem]/rueckblick:px-3">
     <div className="flex items-center gap-1">
-      <ReviewHead count={count} title={labels[kind]}
-        meta={kind === "protocol" ? `${groups.length} ${groups.length === 1 ? "Gremium" : "Gremien"} · ${range(firstDate, lastDate)}` : `Für Sitzungen ab heute · nächster Termin ${formatDate(firstDate)}`}
-        toggle={canOpen ? { open: expanded, controls: id, onToggle: () => setExpanded(!expanded) } : undefined} />
+      <button type="button" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(!expanded)}
+        className={`-ml-2 flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 py-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${styles.row}`}>
+        <span className="shrink-0 font-display text-2xl font-bold tabular-nums text-primary" aria-hidden>{count}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-quelle font-semibold"><span className="sr-only">{count} </span>{labels[kind]}</span>
+          <span className="mt-1 block text-meta text-muted-foreground">
+            {kind === "protocol" ? `${groups.length} ${groups.length === 1 ? "Gremium" : "Gremien"} · ${range(firstDate, lastDate)}` : `Für Sitzungen ab heute · nächster Termin ${formatDate(firstDate)}`}
+          </span>
+        </span>
+        <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground ${styles.chevron} ${expanded ? styles.expanded : ""}`} aria-hidden />
+      </button>
       {/* Only with room to spare: at very large text the big count, the chevron
           and a 44 px button no longer fit next to the label (320 px, 200 %).
           "Alles gesehen" and the rows below still cover it there. */}
       <SeenButton selection={{ kind }} label={`${labels[kind]}: alle als gesehen markieren`}
         className="hidden @[15rem]/rueckblick:flex" />
     </div>
-    {/* Two of them stand there anyway. Opening adds the others to the same
-        list, so the first two neither move nor load again. */}
-    {wide ? <div id={id} className="pb-2">
-      <ul className="grid grid-cols-2 gap-x-6">
-        {groups.slice(0, expanded ? visible : PREVIEW).map((group, i) => <li key={group.committee}
-          className={i >= PREVIEW ? `border-t border-border/60 ${styles.added}` : undefined}>
-          <UpdateGroup group={group} window={window} userId={userId} />
-        </li>)}
-      </ul>
-      {expanded && moreGroups}
-    </div> : <div id={id} hidden={!expanded}>
+    {!expanded && detail === "expanded" && <div className="grid grid-cols-2 gap-x-6 pb-2">
+      {groups.slice(0, 2).map(group => <UpdateLink key={group.committee} item={group.latest} />)}
+    </div>}
+    <div id={id} hidden={!expanded}>
       {expanded && <div className={`flex pb-2 @[15rem]/rueckblick:gap-2.5 ${styles.arrival}`}>
         {/* The section's own line, from under the count down to its last
             committee. The gutter is the count again, invisible, so the
@@ -216,10 +182,12 @@ function UpdateSection({ kind, groups, window, userId }: { kind: Kind; groups: G
               <UpdateGroup group={group} window={window} userId={userId} />
             </li>)}
           </ul>
-          {moreGroups}
+          {visible < groups.length && <Button variant="ghost" className="min-h-11 h-auto whitespace-normal" onClick={() => setVisible(visible + 4)}>
+            Weitere Gremien ({groups.length - visible})
+          </Button>}
         </div>
       </div>}
-    </div>}
+    </div>
   </div>;
 }
 

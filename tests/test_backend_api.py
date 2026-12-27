@@ -1919,7 +1919,7 @@ def test_themen_bubble_verstummt_nach_uebersichtsbesuch(client):
     def new() -> int:
         """The menu and the list on „Heute" — always the same number."""
         hits = client.get("/api/today/topic-hits").json()
-        assert hits["total"] == len(hits["hits"]) == client.get("/api/topics/unread-count").json()["total"]
+        assert hits["total"] == sum(len(h["decision_ids"]) for h in hits["hits"]) == client.get("/api/topics/unread-count").json()["total"]
         return hits["total"]
 
     assert new() == 2

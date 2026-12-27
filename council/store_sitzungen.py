@@ -1566,6 +1566,10 @@ class SitzungenMixin(StoreBasis):
         fallen heraus, solange ihr Eingang nicht jünger ist; ``hidden`` zählt
         sie. Gefiltert wird hier und nicht im SQL, weil die Marken in der
         Konten-Datenbank liegen. ``limit=None`` liefert alle Einträge.
+
+        ``items`` name the results first. With more than two of them, the next
+        new agenda stands third: at the end of forty results nobody would see
+        that one is out.
         """
         from zoneinfo import ZoneInfo
 
@@ -1630,10 +1634,31 @@ class SitzungenMixin(StoreBasis):
             group["count"] += 1
             group["first_session_date"] = min(group["first_session_date"], row["session_date"])
             group["last_session_date"] = max(group["last_session_date"], row["session_date"])
-        page = rows[offset:] if limit is None else rows[offset:offset + limit]
+        results = [row for row in rows if row["kind"] == "protocol"]
+        ahead = [row for row in rows if row["kind"] != "protocol"]
+        ordered = results[:2] + ahead[:1] + results[2:] + ahead[1:]
+        page = ordered[offset:] if limit is None else ordered[offset:offset + limit]
+        outcomes = self._outcomes_by_session([row["ksinr"] for row in page if row["kind"] == "protocol"])
+        points = self._public_items_by_session([row["ksinr"] for row in page if row["kind"] != "protocol"])
         return {"counts": counts, "groups": list(groups.values()), "total": sum(counts.values()),
                 "hidden": hidden, "items": [
-                    {**dict(row), "id": f"{row['kind']}:{row['ksinr']}"} for row in page]}
+                    {**dict(row), "id": f"{row['kind']}:{row['ksinr']}",
+                     "outcomes": outcomes.get(row["ksinr"], {}) if row["kind"] == "protocol" else {},
+                     "item_count": points.get(row["ksinr"], 0)} for row in page]}
+
+    def _outcomes_by_session(self, ksinrs: list[int]) -> dict[int, dict[str, int]]:
+        """{session: {outcome: decisions}}; adds up to ``decision_count``."""
+        out: dict[int, dict[str, int]] = {}
+        for row in self._conn.execute(
+                "SELECT ksinr, COALESCE(outcome, 'no_decision') outcome, COUNT(*) n FROM council_decisions "
+                f"WHERE kind = 'decision' AND ksinr IN ({','.join('?' * len(ksinrs))}) GROUP BY 1, 2", ksinrs):
+            out.setdefault(row["ksinr"], {})[row["outcome"]] = row["n"]
+        return out
+
+    def _public_items_by_session(self, ksinrs: list[int]) -> dict[int, int]:
+        return {row["ksinr"]: row["n"] for row in self._conn.execute(
+            "SELECT ksinr, COUNT(*) n FROM council_agenda_items "
+            f"WHERE is_public = 1 AND ksinr IN ({','.join('?' * len(ksinrs))}) GROUP BY 1", ksinrs)}
 
     def save_agenda_snapshot(self, ksinr: int, agenda_hash: str, items: list[dict]) -> None:
         """Öffentliche Tagesordnungspunkte zu diesem Hash einfrieren — die

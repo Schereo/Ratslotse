@@ -106,6 +106,27 @@ def test_arrivals_count_old_sessions_but_not_refreshes_or_duplicate_agenda_chang
     assert council._conn.execute('SELECT available_at FROM council_protocols WHERE ksinr=1').fetchone()[0] == '2026-09-04T09:00:00'
 
 
+def test_review_counts_outcomes_and_names_the_next_agenda_third(stores):
+    _, council, _ = stores
+    seed_updates(council)
+    with council._conn:
+        council._conn.executemany(
+            "INSERT INTO council_sessions VALUES (?, 'Rat', ?, '', '', '2026-09-05')", [(5, '2026-08-01'), (6, '2026-07-01')])
+        council._conn.executemany(
+            "INSERT INTO council_protocols (ksinr, extracted_at, available_at) VALUES (?, ?, ?)",
+            [(5, '2026-09-04T09:00:00', '2026-09-04T09:00:00'), (6, '2026-09-04T09:00:00', '2026-09-04T09:00:00')])
+        council._conn.executemany(
+            "INSERT INTO council_decisions (ksinr, position, kind, title, outcome) VALUES (5, ?, ?, 'x', ?)",
+            [(0, 'decision', 'accepted'), (1, 'decision', 'accepted'), (2, 'decision', None), (3, 'subvote', 'rejected')])
+        council._conn.executemany(
+            "INSERT INTO council_agenda_items (ksinr, item_number, title, is_public) VALUES (2, ?, 'x', ?)",
+            [('Ö 1', 1), ('N 1', 0)])
+    items = council.updates_since('2026-09-01T00:00:00Z', '2026-09-05T00:00:00Z', limit=None)['items']
+    assert [i['id'] for i in items] == ['protocol:5', 'protocol:6', 'agenda:2', 'protocol:1', 'agenda_change:3']
+    assert items[0]['outcomes'] == {'accepted': 2, 'no_decision': 1} and items[0]['decision_count'] == 3
+    assert items[2]['item_count'] == 1
+
+
 def test_protocol_migration_does_not_change_known_import_time(tmp_path):
     path = tmp_path / 'council.sqlite'
     council = CouncilStore(path)

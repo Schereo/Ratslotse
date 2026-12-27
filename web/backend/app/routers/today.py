@@ -1,4 +1,5 @@
 """Der Rückblick auf Ergänzungen seit dem letzten sichtbaren Besuch."""
+import re
 from collections import Counter
 from datetime import datetime, UTC
 from typing import Literal
@@ -6,6 +7,8 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from council import topic_page
+from council.city_topics import bild_key
 from council.store import CouncilStore
 from kern.store import Store
 from ..antworten import TodayTopicHit, TodayTopicHits, TodayUpdates, VisitWindow
@@ -14,8 +17,12 @@ from .topics import new_topic_decisions
 
 router = APIRouter(prefix="/api/today", tags=["today"])
 
-#: So viele Einträge trägt die erste Seite des Rückblicks.
-FIRST_PAGE_LIMIT = 3
+#: So viele Einträge trägt die erste Seite des Rückblicks: die vier, die er
+#: höchstens zeigt, und einer mehr (`components/today/review-list.tsx`).
+FIRST_PAGE_LIMIT = 5
+
+#: The short titles are written for search engines and all name the city.
+_CITY_PREFIX = re.compile(r"^Oldenburg\s*[:–-]\s+")
 
 UpdateKind = Literal["protocol", "agenda", "agenda_change"]
 
@@ -150,23 +157,38 @@ def topic_hits(
     store: Store = Depends(get_store),
     council: CouncilStore = Depends(get_council_store),
 ) -> TodayTopicHits:
-    """New hits for the account's own topics, for the line in the review.
+    """New hits for the account's own topics, for the review.
 
     The same decisions the menu counts (``GET /topics/unread-count``):
-    everything since the last look at the topics overview. Reading them here
-    changes nothing; opening one marks it read
+    everything since the last look at the topics overview. A matter the
+    committee and the council both dealt with is one row. Reading them here
+    changes nothing; opening one marks its decisions read
     (``POST /topics/decisions/{id}/seen``), as on the topic cards.
     """
     names = {t.id: t.name for t in store.get_topics(user["id"])}
     new = new_topic_decisions(store, council, user["id"])
+    topics_of = {d["id"]: topics for d, topics in new}
+    by_id = {d["id"]: d for d, _ in new}
+    matters = topic_page.matters(list(by_id.values()), council.matter_by_decision(list(by_id)))
+    page = matters[offset:offset + limit]
+    short = council.search_titles([m["decision_ids"][-1] for m in page])
+    hits: list[TodayTopicHit] = []
+    for m in page:
+        last = by_id[m["decision_ids"][-1]]
+        topics = sorted({t for i in m["decision_ids"] for t in topics_of[i]}, key=lambda t: names[t])
+        hits.append(TodayTopicHit(
+            id=last["id"], decision_ids=m["decision_ids"],
+            title=_CITY_PREFIX.sub("", short.get(last["id"], "")) or m["title"],
+            committee=last["committee"], session_date=last["session_date"], outcome=last.get("outcome"),
+            policy_field=last.get("policy_field"),
+            image_key=next((key for t in topics if (key := bild_key(names[t]))), None),
+            topics=[{"id": t, "name": names[t]} for t in topics],
+        ))
     return TodayTopicHits(
         total=len(new),
+        matter_count=len(matters),
         topic_count=len(names),
         topics=[{"id": t, "name": names[t]}
-                for t, _ in Counter(t for _, topics in new for t in topics).most_common()],
-        hits=[TodayTopicHit(
-            id=d["id"], title=(d["title"] or "").strip(), committee=d["committee"],
-            session_date=d["session_date"], outcome=d.get("outcome"),
-            topics=[{"id": t, "name": names[t]} for t in sorted(topics, key=lambda t: names[t])],
-        ) for d, topics in new[offset:offset + limit]],
+                for t, _ in Counter(t for topics in topics_of.values() for t in topics).most_common()],
+        hits=hits,
     )

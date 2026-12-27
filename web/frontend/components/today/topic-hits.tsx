@@ -2,15 +2,11 @@
 
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
-import { ChevronRight, CircleCheck } from "lucide-react";
-import { Button, formatDate } from "@/components/ui";
+import { useEffect, useRef, useState } from "react";
 import { OutcomeDot } from "@/components/decision-ui";
-import { useWidgetDetail } from "@/components/heute-widget";
-import { PREVIEW, ReviewHead } from "@/components/today/review-head";
-import styles from "@/components/seit-besuch-widget.module.css";
+import { ReviewList, ROW } from "@/components/today/review-list";
 import { api } from "@/lib/api";
-import { shortCommittee } from "@/lib/committees";
+import { committeeImage } from "@/lib/committees";
 import { decisionHref } from "@/lib/routes";
 import { UNREAD_HITS } from "@/lib/unread-hits";
 import { reportUiEvent } from "@/lib/ui-events";
@@ -20,7 +16,7 @@ import { vertrag, type ApiAntwort } from "@/lib/vertrag";
 type Page = ApiAntwort<"/today/topic-hits">;
 type Hit = Page["hits"][number];
 
-const FIRST = 4;
+const FIRST = 5;
 const MORE = 10;
 
 /** Starts with the key of the menu (`lib/unread-hits.ts`): whatever refreshes
@@ -99,44 +95,28 @@ export function useHitsSeen(count: number) {
   return { seen, back, hidden: undo?.count ?? 0, busy: seen.isPending || back.isPending };
 }
 
-/** The loaded pages without one decision, for the moment it is opened. */
-function without(data: InfiniteData<Page> | undefined, id: number): InfiniteData<Page> | undefined {
+/** The loaded pages without one matter, for the moment it is opened. */
+function without(data: InfiniteData<Page> | undefined, { id, decision_ids: { length: gone } }: Hit): InfiniteData<Page> | undefined {
   if (!data?.pages.some((page) => page.hits.some((hit) => hit.id === id))) return data;
-  return { ...data, pages: data.pages.map((page) => ({ ...page, total: page.total - 1, hits: page.hits.filter((hit) => hit.id !== id) })) };
+  return { ...data, pages: data.pages.map((page) => ({ ...page, total: page.total - gone, matter_count: page.matter_count - 1, hits: page.hits.filter((hit) => hit.id !== id) })) };
 }
 
 /** Like the server: latest session first. */
 const latestFirst = (a: Hit, b: Hit) => (b.session_date ?? "").localeCompare(a.session_date ?? "") || b.id - a.id;
 
-/** „2 neue Treffer zu deinen Themen" in the review on „Heute" (flag
- *  `heute-neu`). Until 12/2026 the menu counted them while the page next to it
- *  said „Keine neuen relevanten Ratsunterlagen".
- *
- *  A line of the review, not a second card for topics (Tim, 09/2026), built
- *  like the sections below it. Opening it changes no count; opening a hit
- *  marks that decision read, as on the topic cards. */
-export function TopicHits({ news, query, onSeen, busy }: {
-  news: Page; query: ReturnType<typeof useTopicHits>["query"]; onSeen: () => void; busy: boolean;
+/** The own topics in the review on „Heute" (flag `heute-neu`): the new
+ *  decisions behind the number in the menu, one row per matter. Opening one
+ *  marks its decisions read, as on the topic cards. */
+export function TopicHits({ news, query, alone }: {
+  news: Page; query: ReturnType<typeof useTopicHits>["query"]; alone: boolean;
 }) {
   const queryClient = useQueryClient();
-  const wide = useWidgetDetail() === "expanded";
-  const [chosen, setChosen] = useState<boolean | null>(null);
-  // A short list is open right away: two rows of two, or three below each other.
-  const [short] = useState(news.total);
-  const id = useId();
   const loaded = query.data?.pages.flatMap((page) => page.hits) ?? [];
   // Opened in another tab, a hit stays where it was until the page is left;
   // otherwise the next one moves up under the pointer.
   const [read, setRead] = useState<Hit[]>([]);
-  const hits = read.length === 0 ? loaded
-    : [...loaded, ...read.filter((r) => !loaded.some((hit) => hit.id === r.id))].sort(latestFirst);
-  const isRead = (hit: Hit) => read.some((r) => r.id === hit.id);
-  // The wide card shows the two latest in any case. Opening adds the others
-  // below them in the same list: the first two stay where they are.
-  const preview = wide ? PREVIEW : 0;
-  const canOpen = Math.max(news.total, hits.length) > preview;
-  const open = canOpen && (chosen ?? short <= (wide ? 4 : 3));
-  const shown = open ? hits : hits.slice(0, preview);
+  const kept = read.filter((r) => !loaded.some((hit) => hit.id === r.id));
+  const hits = kept.length === 0 ? loaded : [...loaded, ...kept].sort(latestFirst);
 
   const reported = useRef(false);
   useEffect(() => {
@@ -145,72 +125,53 @@ export function TopicHits({ news, query, onSeen, busy }: {
     reportUiEvent("today_hits_shown");
   }, []);
 
-  const nextFocus = useRef<number | null>(null);
-  const count = hits.length;
-  useEffect(() => {
-    if (nextFocus.current !== null && count > nextFocus.current) {
-      document.getElementById(`${id}-${nextFocus.current}`)?.focus();
-      nextFocus.current = null;
-    }
-  }, [count, id]);
-
   function markRead(hit: Hit) {
-    if (isRead(hit)) return;
+    if (read.some((r) => r.id === hit.id)) return;
     reportUiEvent("today_hits_opened");
     setRead((r) => [...r, hit]);
     // Right away, so nobody comes back to a number that drops a moment later.
-    queryClient.setQueryData<InfiniteData<Page>>(TODAY_KEY, (old) => without(old, hit.id));
-    queryClient.setQueryData<{ total: number }>(UNREAD_HITS.queryKey, (old) => old && { total: Math.max(0, old.total - 1) });
-    api.post(`/topics/decisions/${hit.id}/seen`)
+    queryClient.setQueryData<InfiniteData<Page>>(TODAY_KEY, (old) => without(old, hit));
+    queryClient.setQueryData<{ total: number }>(UNREAD_HITS.queryKey, (old) => old && { total: Math.max(0, old.total - hit.decision_ids.length) });
+    Promise.all(hit.decision_ids.map((id) => api.post(`/topics/decisions/${id}/seen`)))
       .then(() => queryClient.invalidateQueries({ queryKey: ["topics"] }))
       .catch(() => { /* the server still counts it, and the next load says so */ })
       .finally(() => void queryClient.invalidateQueries({ queryKey: UNREAD_HITS.queryKey }));
   }
 
-  const names = news.topics.slice(0, 3).map((t) => t.name).join(" · ");
-  const more = news.topics.length - 3;
-  return (
-    <div className="rounded-xl @[15rem]/rueckblick:bg-signal/[0.07] @[15rem]/rueckblick:px-3">
-      <div className="flex items-center gap-1">
-        <ReviewHead count={news.total} title={`${news.total === 1 ? "Neuer Treffer" : "Neue Treffer"} zu deinen Themen`} signal
-          meta={<>{names}{more > 0 && ` und ${more} ${more === 1 ? "weiteres" : "weitere"}`}</>}
-          toggle={canOpen ? { open, controls: id, onToggle: () => setChosen(!open) } : undefined} />
-        <button type="button" onClick={onSeen} disabled={busy}
-          aria-label="Treffer zu deinen Themen: alle als gesehen markieren" title="Als gesehen markieren"
-          className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-primary/[0.06] hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60 @[15rem]/rueckblick:flex">
-          <CircleCheck className="h-5 w-5" strokeWidth={1.75} aria-hidden />
-        </button>
-      </div>
-      <div id={id} hidden={shown.length === 0} className="pb-2">
-        {shown.length > 0 && <ul className={cn("border-t border-border/60", wide ? "grid grid-cols-2 gap-x-6" : styles.arrival)}>
-          {shown.map((hit, i) => <li key={hit.id} className={cn(i >= (wide ? 2 : 1) && "border-t border-border/60", wide && i >= PREVIEW && styles.added)}>
-            <HitLink hit={hit} id={`${id}-${i}`} read={isRead(hit)} onOpen={() => markRead(hit)} />
-          </li>)}
-        </ul>}
-        {open && <>
-          {query.hasNextPage && <Button variant="ghost" className="-ml-2 min-h-11 h-auto whitespace-normal px-2" disabled={query.isFetching}
-            onClick={() => { nextFocus.current = hits.length; void query.fetchNextPage(); }}>
-            {query.isFetchingNextPage ? "Wird geladen …" : `Weitere Treffer (${news.total - loaded.length})`}
-          </Button>}
-          {query.isFetchNextPageError && <p role="alert" className="text-hinweis text-muted-foreground">Die weiteren Treffer konnten nicht geladen werden.</p>}
-        </>}
-      </div>
-    </div>
-  );
+  return <ReviewList title="Zu deinen Themen" alone={alone} total={news.matter_count + kept.length} pages={query}
+    more={(left) => left === 1 ? "1 weiterer Beschluss" : `${left} weitere Beschlüsse`}
+    rows={hits.map((hit) => ({ key: hit.id, node: <HitRow hit={hit} read={read.some((r) => r.id === hit.id)} onOpen={() => markRead(hit)} /> }))} />;
 }
 
-function HitLink({ hit, id, read, onOpen }: { hit: Hit; id?: string; read: boolean; onOpen: () => void }) {
-  return <Link id={id} href={decisionHref(hit.id)} onClick={onOpen}
-    className={`group flex min-w-0 items-center gap-3 rounded-lg py-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${styles.row}`}>
+/** What a decision is about, for a topic that has no picture of its own (a
+ *  district, a street): the drawings of the committees, `public/gremien`. */
+const FIELD_PICTURE: Record<string, string> = {
+  verkehr: "traffic", klima_umwelt: "green", bauen_wohnen: "planning", soziales_gesundheit: "social",
+  bildung: "school", finanzen: "finance", kultur_sport: "culture", wirtschaft: "business",
+  migration_integration: "integration", verwaltung_digital: "general", sicherheit_ordnung: "general",
+};
+
+function picture({ image_key, policy_field, committee }: Hit): string {
+  if (image_key) return `/themen/${image_key}.webp`;
+  const field = policy_field && FIELD_PICTURE[policy_field];
+  return field ? `/gremien/${field}.webp` : committeeImage(committee) ?? "/gremien/council.webp";
+}
+
+function HitRow({ hit, read, onOpen }: { hit: Hit; read: boolean; onOpen: () => void }) {
+  return <Link href={decisionHref(hit.id)} onClick={onOpen} className={ROW}>
+    <span aria-hidden className={cn("block h-[58px] w-[58px] shrink-0 overflow-hidden rounded-[14px] bg-muted", read && "opacity-60")}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={picture(hit)} alt="" width={58} height={58} decoding="async" className="h-full w-full object-cover" />
+    </span>
     <span className="min-w-0 flex-1">
-      <span lang="de" className={cn("line-clamp-2 text-quelle hyphens-auto group-hover:text-primary", read ? "font-medium text-muted-foreground" : "font-semibold")}>
+      <span lang="de" className={cn("line-clamp-2 text-quelle hyphens-auto text-pretty [hyphenate-limit-chars:14_5_5] group-hover:text-primary", read ? "font-medium text-muted-foreground" : "font-semibold")}>
         {read && <span className="sr-only">Gelesen: </span>}{hit.title || "Beschluss ohne Titel"}
       </span>
-      <span className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-meta text-muted-foreground">
-        <span>{hit.topics.map((t) => t.name).join(", ")} · {shortCommittee(hit.committee)} · {formatDate(hit.session_date)}</span>
+      <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-meta text-muted-foreground">
         <OutcomeDot outcome={hit.outcome} />
+        {hit.outcome && <span aria-hidden>·</span>}
+        <span className="min-w-0">{hit.topics.map((t) => t.name).join(", ")}</span>
       </span>
     </span>
-    <ChevronRight className={`h-4 w-4 shrink-0 text-muted-foreground ${styles.arrow}`} aria-hidden />
   </Link>;
 }
