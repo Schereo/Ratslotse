@@ -87,6 +87,11 @@ def seed_updates(council):
 def test_arrivals_count_old_sessions_but_not_refreshes_or_duplicate_agenda_changes(stores):
     _, council, _ = stores
     seed_updates(council)
+    with council._conn:  # minutes filled up for the archive are no news
+        council._conn.execute("INSERT INTO council_sessions VALUES (9, 'Rat', '2008-05-01', '', '', '2026-09-05')")
+        council._conn.execute(
+            "INSERT INTO council_protocols (ksinr, extracted_at, available_at) VALUES (9, ?, ?)",
+            ('2026-09-04T09:00:00', '2026-09-04T09:00:00'))
     result = council.updates_since('2026-09-01T00:00:00Z', '2026-09-05T00:00:00Z', limit=2)
     assert result['counts'] == {'protocol': 1, 'agenda': 1, 'agenda_change': 1}
     assert result['items'][0]['session_date'] == '2026-05-01'

@@ -1544,12 +1544,19 @@ class SitzungenMixin(StoreBasis):
         echte = [r for r in roh if not self._FORMALIE_RE.search(r["title"] or "")]
         return echte[:limit] if limit is not None else echte
 
+    #: As far back as ``check_protocols`` looks for minutes (``SEARCH_DAYS``).
+    #: Older ones only arrive when the archive is filled up: on 03.12.2026 that
+    #: put 1195 minutes from 2006 on into „Seit deinem letzten Besuch".
+    ARCHIVE_DAYS = 365
+
     def updates_since(self, since: str, until: str, offset: int = 0, limit: int | None = 3,
                       kind: str | None = None, committee: str | None = None,
                       today: str | None = None, seen: dict[str, str] | None = None) -> dict:
         """Öffentliche Ergänzungen nach Eingang, niemals nach Sitzungstag.
 
         Ein Protokoll erscheint einmal, Wiederverarbeitung zählt nicht erneut.
+        War seine Sitzung beim Eingang länger als ``ARCHIVE_DAYS`` her, haben
+        wir es fürs Archiv nachgetragen: Das ist nichts Neues aus dem Rat.
         Tagesordnungen stammen aus unveränderlichen Snapshots/Änderungen, nicht
         aus fetched_at (das jeder Abruf überschreibt). Änderungen derselben
         Sitzung bündeln wir; eine gerade erst neue Agenda zählt nicht doppelt.
@@ -1587,7 +1594,8 @@ class SitzungenMixin(StoreBasis):
                 FROM events e JOIN council_sessions s ON s.ksinr = e.ksinr
                 WHERE julianday(e.arrived) > julianday(:since)
                   AND julianday(e.arrived) <= julianday(:until)
-                  AND (e.kind = 'protocol' OR s.session_date >= :today)
+                  AND s.session_date >= CASE WHEN e.kind = 'protocol'
+                      THEN date(e.arrived, :archive) ELSE :today END
                   AND (:kind IS NULL OR e.kind = :kind)
                   AND (:committee IS NULL OR s.committee = :committee)
             )
@@ -1596,6 +1604,7 @@ class SitzungenMixin(StoreBasis):
                 CASE WHEN kind != 'protocol' THEN session_date END ASC, ksinr DESC
         """
         rows = self._conn.execute(query, {"since": since, "until": until, "today": today,
+                                         "archive": f"-{self.ARCHIVE_DAYS} days",
                                          "kind": kind, "committee": committee}).fetchall()
         marks = seen or {}
 
