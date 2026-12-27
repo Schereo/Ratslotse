@@ -497,6 +497,10 @@ iOS-Schrift.
   im Protokoll und deshalb nirgends auf der Seite. Wer keiner Fraktion
   angehört, hat unter „Ohne Fraktion“ eine eigene Zeile: Name, darunter Partei
   oder Amt; ohne Antrag führt sie zur Person statt aufzuklappen.
+  Unter 2021–2026 zeigt ein Balken je Partei, was aus ihren Anträgen wurde
+  (beschlossen, zur Kenntnis, vertagt oder ohne Beschluss, abgelehnt); die Zahl
+  rechts folgt der Legende. Umbesetzungen der eigenen Ausschusssitze zählen
+  dort nicht: Der Rat nimmt sie immer an.
 - **Trends** (Analyse, `components/trends/`, seit 12/2026): gezählt aus
   Tagesordnungen und Protokollen, nur die Kurztexte im letzten Block
   („Zuletzt entschieden“, mit KI-Stern) stammen aus einem Sprachmodell. Jede

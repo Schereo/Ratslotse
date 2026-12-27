@@ -5144,6 +5144,17 @@ class FactionPartner(TypedDict):
     count: int
 
 
+class MotionResults(TypedDict):
+    """What became of a faction's motions, without the changes of its own seats
+    in the committees: the sum is therefore at most ``PreviousFaction.motions``."""
+    accepted: int
+    #: The body took note, mostly of the report the motion had asked for.
+    noted: int
+    #: Adjourned, no decision or none on record.
+    open: int
+    rejected: int
+
+
 class PreviousFaction(TypedDict):
     key: str
     short: str
@@ -5152,6 +5163,7 @@ class PreviousFaction(TypedDict):
     color_dark: str
     #: How many ``/council/factions/previous/{key}`` lists.
     motions: int
+    results: MotionResults
     amendments_accepted: int
     #: Accepted and rejected ones; adjourned amendments are not counted.
     amendments_decided: int
