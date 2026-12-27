@@ -81,10 +81,12 @@ function melde(kind: string): void {
   });
 }
 
-export function Anstupser({ erlaubt, onJa }: {
+export function Anstupser({ erlaubt, onJa, onSichtbar }: {
   /** Darf auf DIESER Seite angeklopft werden? (`PageKnowledge.nudge`) */
   erlaubt: boolean;
   onJa: () => void;
+  /** Sagt dem Knopf darunter, dass die Blase steht: Solange bleibt er groß. */
+  onSichtbar?: (sichtbar: boolean) => void;
 }) {
   const an = useFeature("lotti-anstupser");
   const pathname = pfad(usePathname());
@@ -160,7 +162,10 @@ export function Anstupser({ erlaubt, onJa }: {
     };
   }, [sichtbar]);
 
-  if (!an || !sichtbar) return null;
+  const steht = an && sichtbar;
+  useEffect(() => { onSichtbar?.(steht); }, [steht, onSichtbar]);
+
+  if (!steht) return null;
 
   return (
     <div

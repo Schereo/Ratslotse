@@ -462,11 +462,14 @@ test.describe("Lotti-Knopf und -Fenster (Teil 2)", () => {
     await expect.poll(async () => kopf.evaluate((el) => getComputedStyle(el).transform))
       .not.toBe(ruhe);
 
-    // Der Schatten des Knopfs selbst wechselt mit — das ist der Teil, der
-    // auch bei `prefers-reduced-motion` stehen bleibt.
-    const gehoben = await knopf(page).evaluate((el) => getComputedStyle(el).boxShadow);
+    // Der Schatten wechselt mit — das ist der Teil, der auch bei
+    // `prefers-reduced-motion` stehen bleibt. Er liegt am sichtbaren Kreis;
+    // der Knopf selbst ist nur die (unsichtbare) Tippfläche darum.
+    const kreis = knopf(page).locator("> span");
+    const gehoben = await kreis.evaluate((el) => getComputedStyle(el).boxShadow);
+    expect(gehoben).not.toBe("none");
     await page.mouse.move(5, 5);
-    await expect.poll(async () => knopf(page).evaluate((el) => getComputedStyle(el).boxShadow))
+    await expect.poll(async () => kreis.evaluate((el) => getComputedStyle(el).boxShadow))
       .not.toBe(gehoben);
 
     // **Nicht hier geprüft: der Fokus-Ring.** `:focus-visible` hängt in
