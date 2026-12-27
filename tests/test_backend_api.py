@@ -1903,13 +1903,16 @@ def test_themen_bubble_verstummt_nach_uebersichtsbesuch(client):
                       json={"name": "Radwege", "description": "Ausbau in Oldenburg"}).json()["id"]
     other = client.post("/api/topics",
                         json={"name": "Schulweg", "description": "Sicher zur Schule"}).json()["id"]
-    first, second = _seed_schulbegleitung(2)
+    recent = (date.today() - timedelta(days=30)).isoformat()
+    first, second = _seed_datierte_beschluesse([recent, recent])
+    # Matched just now, but decided long ago: minutes that were read again.
+    old, = _seed_schulbegleitung(1)
     from kern.store import Store
     store = Store(RATSLOTSE_DB)
     try:
         # 999999 does not exist (any more), `second` matches both topics.
         store.save_topic_decision_matches(tid, 1, [(first, 0.9), (second, 0.8), (999999, 0.8)])
-        store.save_topic_decision_matches(other, 1, [(second, 0.8)])
+        store.save_topic_decision_matches(other, 1, [(second, 0.8), (old, 0.8)])
     finally:
         store.close()
 
@@ -2230,7 +2233,8 @@ def _seed_datierte_beschluesse(tage: list[str]) -> list[int]:
 
 def test_heute_widget_zaehlt_und_liest_eindeutige_ungelesene_beschluesse(client):
     owner_id = _register(client).json()["id"]
-    ids = _seed_datierte_beschluesse(["2026-09-10", "2026-09-09", "2026-08-01"])
+    ids = _seed_datierte_beschluesse(
+        [(date.today() - timedelta(days=n)).isoformat() for n in (10, 11, 50)])
     st = Store(RATSLOTSE_DB)
     rad = st.add_topic(owner_id, "Radwege", "Radwege")
     schule = st.add_topic(owner_id, "Schulwege", "Schulwege")
@@ -2252,7 +2256,7 @@ def test_heute_widget_zaehlt_und_liest_eindeutige_ungelesene_beschluesse(client)
     assert widget["topic_count"] == 2
     assert widget["total"] == 3
     assert widget["unread_decisions"] == 1
-    assert widget["unread_total"] == 3  # alter Zähler bleibt kompatibel
+    assert widget["unread_total"] == 2  # je Thema gezählt, wie die Abzeichen
 
     url = f"/api/topics/decisions/{ids[-1]}/seen"
     response = client.post(url)
