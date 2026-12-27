@@ -441,7 +441,7 @@ export function AreasView({ analysis, showArea }: {
 const SORTS: { value: RunoffSort; label: string }[] = [
   { value: "share", label: "Stichwahl-Anteil" },
   { value: "swing", label: "Veränderung" },
-  { value: "turnout", label: "Rückgang der Beteiligung" },
+  { value: "turnout", label: "Rückgang im Wahllokal" },
   { value: "number", label: "Bezirksnummer" },
 ];
 
@@ -466,7 +466,7 @@ export function DistrictsView({ analysis, sort, area, pot, onChange }: {
   const explain: Record<RunoffSort, string> = {
     share: `Wahlbezirke mit dem höchsten Stichwahl-Anteil für ${surname(winner)}.`,
     swing: `Wahlbezirke, in denen ${surname(winner)}s Anteil an den Stimmen für beide Kandidaten gegenüber dem ersten Wahlgang am stärksten stieg.`,
-    turnout: "Wahlbezirke mit dem stärksten Rückgang der Wahlbeteiligung. Für Briefwahlbezirke weist die Stadt keine eigenen Wahlberechtigten aus; sie stehen deshalb am Ende.",
+    turnout: "Wahlbezirke mit dem stärksten Rückgang der Beteiligung im Wahllokal. Briefwählende zählt die Stadt in eigenen Bezirken ohne Wahlberechtigte; sie fehlen in diesen Zahlen, und die Briefwahlbezirke stehen am Ende.",
     number: "Wahlbezirke in der amtlichen Nummernfolge.",
   };
   return (
@@ -510,9 +510,9 @@ export function DistrictsView({ analysis, sort, area, pot, onChange }: {
               <th className="border-b border-border pb-2 pr-2 text-right font-medium">Rang</th>
               <th className="border-b border-border pb-2 text-left font-medium">Wahlbezirk</th>
               <th className="border-b border-border pb-2 text-right font-medium">{surname(winner)}</th>
-              <th className="border-b border-border pb-2 text-right font-medium">1. Wahlgang</th>
+              <th className="border-b border-border pb-2 pl-2 text-right font-medium">1. Wahlgang</th>
               <th className="border-b border-border pb-2 text-right font-medium">Veränd.</th>
-              <th className="border-b border-border pb-2 pl-3 text-right font-medium">Beteiligung</th>
+              <th className="border-b border-border pb-2 pl-3 text-right font-medium">Beteiligung<br /><span className="whitespace-nowrap">im Wahllokal</span></th>
             </tr>
           </thead>
           <tbody className="tabular-nums">
@@ -564,12 +564,12 @@ function DistrictRow({ row, winner, loser }: { row: RunoffDistrictRow; winner: C
           </span>
         ) : null}
       </td>
-      <td className="border-b border-border/60 py-2 text-right font-semibold">{prozent(row.share_runoff_pct)}</td>
-      <td className="border-b border-border/60 py-2 text-right text-muted-foreground">{prozent(row.share_first_pct)}</td>
+      <td className="border-b border-border/60 py-2 whitespace-nowrap text-right font-semibold">{prozent(row.share_runoff_pct)}</td>
+      <td className="border-b border-border/60 py-2 whitespace-nowrap pl-2 text-right text-muted-foreground">{prozent(row.share_first_pct)}</td>
       <td className={cn("border-b border-border/60 py-2 pl-2 text-right font-semibold", sign(row.swing_pts))}>
         {pointsText(row.swing_pts)}
       </td>
-      <td className="border-b border-border/60 py-2 pl-3 text-right">
+      <td className="border-b border-border/60 py-2 whitespace-nowrap pl-3 text-right">
         {row.turnout_runoff_pct === null ? (
           <span className="text-muted-foreground">–</span>
         ) : (
