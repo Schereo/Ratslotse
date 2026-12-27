@@ -3169,7 +3169,7 @@ for _q in (
             "über- und außerplanmäßige Ausgaben nach § 117 NKomVG, je Vorlage mit "
             "Betrag und Beschluss.",
         tabelle="council_supplementary_approvals",
-        nebentabellen=("council_supplementary_approvals_year",),
+        nebentabellen=("council_supplementary_years", "council_supplementary_channels"),
         # Seit 2018 lag die erste Bewilligung jedes Jahres im Februar im Rat.
         erwarteter_monat=2,
         versatz=0,
