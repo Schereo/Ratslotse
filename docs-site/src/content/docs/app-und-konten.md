@@ -828,12 +828,16 @@ Ausschuss-Abos liegen daneben in `committee_subscriptions`.
 | `GET /api/topics/suggestions` | anklickbare Vorschläge aus echten Entitäten mit jüngster Ratsaktivität (Ähnlichkeits-Dedupe gegen vorhandene Themen) |
 | `GET /api/topics/{id}/decisions` | gematchte Beschlüsse mit Score |
 | `GET /api/topics/latest-hits` | jüngste Treffer über **alle** Themen (Heute-Briefing) |
-| `GET /api/topics/unread-count` | Summe ungesehener Treffer |
+| `GET /api/topics/unread-count` | neue Beschlüsse seit dem letzten Blick auf die Übersicht |
 | `POST /api/topics/{id}/seen` | alle aktuellen Treffer eines Themas als gesehen markieren |
 | `GET/POST/DELETE /api/subscriptions` | Ausschuss-Abos lesen, anlegen, entfernen |
 
 Der **„Neu"-Zähler** speist sich aus `topic_hits_seen` (`owner_id`, `topic_id`,
-`decision_id`, `seen_at`): Alles, was nicht darin steht, gilt als ungesehen. Die
+`decision_id`, `seen_at`): Alles, was nicht darin steht, gilt als ungesehen. Neu
+heißt ein ungesehener Treffer aber nur, wenn seine Sitzung höchstens 90 Tage
+zurückliegt (`_is_news` in `routers/topics.py`, dasselbe Fenster wie bei den
+Mails). Wird ein altes Protokoll neu eingelesen, bekommen seine Beschlüsse neue
+Kennungen, und der Wochenabgleich hielte sie sonst für neu. Die
 Navigation pollt `unread-count` im Minutentakt und zeigt die Zahl an „Meine
 Themen" bzw. einen orangen Punkt am Themen-Tab; das Öffnen der Beschlussliste
 eines Themas ruft `/seen` (`components/nav.tsx`).

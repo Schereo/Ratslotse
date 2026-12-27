@@ -7874,7 +7874,8 @@ class Store:
 
     def unseen_hit_counts(self, owner_id: int) -> dict[int, int]:
         """RL-903: {topic_id: Anzahl noch nicht gesehener Beschluss-Treffer}
-        für alle Themen des Kontos — speist Sidebar-Zähler und „n neu"-Badges."""
+        für alle Themen des Kontos. Was davon „neu" heißen darf, entscheidet das
+        Backend (``topics._is_news``)."""
         # JOIN topics ist Absicht, nicht Zierde: Ohne ihn zählen Treffer eines
         # gelöschten Themas mit, und weil der Zähler in der Seitenleiste über
         # ALLE Themen summiert, stünde dort eine Zahl, die durch nichts mehr
@@ -7934,7 +7935,7 @@ class Store:
         Besuch zählen solche Zeilen deshalb nicht mehr mit.
 
         Dieser Store kennt die Beschlüsse nicht: Das Menü und „Heute" lassen
-        verschwundene weg (``topics.new_topic_decisions`` im Backend).
+        verschwundene und alte weg (``topics.new_topic_decisions`` im Backend).
         """
         return len(self.new_hits_since_overview(owner_id))
 

@@ -83,6 +83,25 @@ def _vor_sechs_monaten(heute: date | None = None) -> date:
     return vor_sechs_monaten(heute)
 
 
+def _is_news(decision: dict) -> bool:
+    """Whether an unseen hit may be called new: its session is no older than
+    the window the mails use (``topic_intel.meldestichtage``).
+
+    ``matched_at`` alone does not say so. Re-reading old minutes gives their
+    decisions new ids, and the weekly matching then stamps them with today:
+    „98 neue Treffer" on 27.12.2026 were decisions from 2024 to June 2026."""
+    from council.topic_intel import meldestichtage
+
+    return (decision.get("session_date") or "")[:10] >= meldestichtage()[0]
+
+
+def _new_ids(store: Store, owner_id: int, by_id: dict[int, dict]) -> dict[int, set[int]]:
+    """{topic_id: the unseen hits that are news}, for the badge and the dots
+    on the topic cards. ``by_id`` holds the decisions of all the hits."""
+    return {topic_id: {i for i in ids if i in by_id and _is_news(by_id[i])}
+            for topic_id, ids in store.unseen_hit_ids(owner_id).items()}
+
+
 def _vor_zwoelf_monaten(heute: date | None = None) -> date:
     """Der Stichtag hinter „n in 12 Monaten" — das Fenster des Einrichtungs-
     Assistenten.
@@ -281,7 +300,6 @@ def list_topics(
     council: CouncilStore = Depends(get_council_store),
 ) -> list[TopicOut]:
     owner_id = user["id"]
-    unseen = store.unseen_hit_counts(owner_id)
     topics = store.get_topics(owner_id)
     # Gezählt wird, was die Suche auch findet. Die gespeicherten Treffer liegen
     # in ratslotse.sqlite, die Beschlüsse in council.sqlite — verschwindet ein
@@ -305,7 +323,7 @@ def list_topics(
     # Welche Treffer ungelesen sind, nicht nur wie viele: Die Karte setzt seit
     # dem Umbau vom 28.08.2026 einen Punkt vor jede neue Zeile. Beides stammt
     # aus derselben Abfrage, damit Abzeichen und Punkte nie auseinandergehen.
-    unseen_ids = store.unseen_hit_ids(owner_id)
+    unseen_ids = _new_ids(store, owner_id, by_id)
     as_of_date = _vor_sechs_monaten().isoformat()
     as_of_12m = _vor_zwoelf_monaten().isoformat()
     # Welches Thema ein Stadtteil ist: derselbe Name wie ein Ortsbereich, ohne
@@ -344,7 +362,7 @@ def list_topics(
                 last_hit_id=last["id"] if last else None,
                 last_hit_title=last["title"] if last else None,
                 last_hit_date=last.get("session_date") if last else None,
-                unread_count=unseen.get(t.id, 0),
+                unread_count=len(neu),
                 # Fünf reichen: Die Karte ist eine Vorschau, die ganze Menge
                 # steht hinter „alle ansehen" — und zwar dieselbe, weil beide
                 # aus `cand` stammen.
@@ -1163,11 +1181,12 @@ def new_topic_decisions(store: Store, council: CouncilStore, owner_id: int) -> l
 
     One count for the menu and for „Heute". A decision that matches two topics
     is one new thing, and one that no longer exists (re-reading the minutes
-    gives new ids) is none: the number promised rows nobody could open."""
+    gives new ids) is none: the number promised rows nobody could open. Nor is
+    an old decision that was only read again (``_is_news``)."""
     topics_of: dict[int, list[int]] = {}
     for topic_id, decision_id in store.new_hits_since_overview(owner_id):
         topics_of.setdefault(decision_id, []).append(topic_id)
-    rows = council.get_decisions_by_ids(list(topics_of))
+    rows = [d for d in council.get_decisions_by_ids(list(topics_of)) if _is_news(d)]
     rows.sort(key=lambda d: (d["session_date"] or "", d["id"]), reverse=True)
     return [(d, topics_of[d["id"]]) for d in rows]
 
@@ -1267,7 +1286,7 @@ def latest_hits(
     topics = store.get_topics(owner_id)
     wanted = [(t, m["decision_id"]) for t in topics for m in store.get_topic_decision_matches(t.id)]
     by_id = {d["id"]: d for d in council.get_decisions_by_ids([d_id for _, d_id in wanted])}
-    unseen = store.unseen_hit_ids(owner_id)
+    unseen = _new_ids(store, owner_id, by_id)
     rows: list[TopicHit] = [
         {"topic_id": t.id, "topic_name": t.name, "id": d["id"], "title": (d["title"] or "").strip(),
          "committee": d["committee"], "session_date": d["session_date"],
