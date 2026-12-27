@@ -175,7 +175,7 @@ await cdp.send('Page.startScreencast', {
   maxWidth: viewport.width * PIXELDICHTE, maxHeight: viewport.height * PIXELDICHTE,
 });
 
-const marks = { begin: null, beats: [], navigations: [], steps: [], cuts: [], pointer: [], presses: [] };
+const marks = { begin: null, beats: [], navigations: [], steps: [], cuts: [], pointer: [], presses: [], keys: [] };
 // Jede Navigation mit Zeitstempel — im JSON sichtbar, damit sich ein Clip,
 // in dem „die Seite zu früh wechselt“, ohne Raten erklären lässt.
 page.on('framenavigated', (frame) => {
@@ -284,6 +284,7 @@ const stage = {
     marks.cuts.length = 0;
     marks.pointer.length = 0;
     marks.presses.length = 0;
+    marks.keys.length = 0;
     // Der Zeiger erscheint erst mit der ersten Fahrt — ein Aufbau-Klick
     // davor (Playwright) darf keinen Sprung hinterlassen.
     cursor = null;
@@ -395,10 +396,15 @@ const stage = {
     marks.beats.push({ t: clock(), x: (box.x0 + box.x1) / 2, y: box.y1, tap: false,
       box: { x: box.x0 - 4, y: box.y0 - 12, w: box.x1 - box.x0 + 8, h: 24 } });
   },
-  async type(target, text, { delay = 35 } = {}) {
+  async type(target, text, { delay = 65 } = {}) {
     await stage.hover(target);
     await locate(target).focus();
-    await page.keyboard.type(text, { delay });
+    // Character by character, so that the sound knows every keystroke.
+    for (const zeichen of text) {
+      marks.keys.push(clock());
+      await page.keyboard.type(zeichen);
+      await page.waitForTimeout(delay);
+    }
   },
 };
 
@@ -437,6 +443,7 @@ const result = {
   cuts: marks.cuts,
   pointer: marks.pointer,
   presses: marks.presses.map((p) => ({ a: p.a, b: p.b ?? end })),
+  keys: marks.keys,
   // Was der Remotion-Schnitt fürs Intro und Outro braucht (Titel, Weg …).
   meta: Object.fromEntries(Object.entries(storyboard)
     .filter(([k, v]) => k !== 'run' && typeof v !== 'function')),

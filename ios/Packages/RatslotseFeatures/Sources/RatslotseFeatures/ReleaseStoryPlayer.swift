@@ -13,6 +13,11 @@ import SwiftUI
 /// - unten Titel und Text, „‹ Zurück", „<Feature> ausprobieren →" (führt zum
 ///   Feature und schließt den Spieler), „Weiter ›".
 ///
+/// **Sound** (since 4.0.0): a clip with a sound track plays with music and
+/// effects; the button next to × switches it off, and the device remembers
+/// that. The silent switch counts, and whoever is listening to something else
+/// gets the clip muted (`StoryPlayback.start`).
+///
 /// **Am Ende eines Clips steht erst eine Tafel** (`StoryInterlude`, seit
 /// 10/2026): „Das war …", „<Feature> ausprobieren →", „Als Nächstes: …" mit
 /// einem Balken, der acht Sekunden läuft, dann kommt der nächste — nur wenn
@@ -39,6 +44,7 @@ struct ReleaseStoryPlayer: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var index: Int
     @State private var playback = StoryPlayback()
+    @AppStorage("ratslotse.neuigkeiten.ton") private var soundWanted = true
     @State private var dragOffset: CGFloat = 0
     /// Die Tafel zwischen zwei Clips, bevor der nächste kommt.
     @State private var interlude = false
@@ -85,7 +91,10 @@ struct ReleaseStoryPlayer: View {
         .opacity(dragOffset > 0 ? max(0.5, 1 - dragOffset / 700) : 1)
         .simultaneousGesture(swipe)
         .preferredColorScheme(.dark)
-        .onAppear { load() }
+        .onAppear {
+            playback.start(soundWanted: soundWanted)
+            load()
+        }
         .onChange(of: index) { _, _ in load() }
         .onDisappear { playback.stop() }
     }
@@ -115,18 +124,32 @@ struct ReleaseStoryPlayer: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 8)
-                Button { dismiss() } label: {
-                    RatsIcon(.circleX, size: 24)
-                        .foregroundStyle(.white)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
+                HStack(spacing: 4) {
+                    if current.media?.sound == true {
+                        Button {
+                            playback.isMuted.toggle()
+                            soundWanted = !playback.isMuted
+                        } label: {
+                            headIcon(playback.isMuted ? .volumeX : .volume2)
+                        }
+                        .buttonStyle(RatsPlainButtonStyle())
+                        .accessibilityLabel(playback.isMuted ? "Ton einschalten" : "Ton ausschalten")
+                    }
+                    Button { dismiss() } label: { headIcon(.circleX) }
+                        .buttonStyle(RatsPlainButtonStyle())
+                        .accessibilityLabel("Schließen")
                 }
-                .buttonStyle(RatsPlainButtonStyle())
                 .padding(.top, -10)
                 .padding(.trailing, -10)
-                .accessibilityLabel("Schließen")
             }
         }
+    }
+
+    private func headIcon(_ icon: RatsGlyph) -> some View {
+        RatsIcon(icon, size: 24)
+            .foregroundStyle(.white)
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
     }
 
     private func fraction(for position: Int) -> CGFloat {
@@ -596,7 +619,7 @@ struct StoryInterlude: View {
 
 // MARK: - Wiedergabe
 
-/// Ein `AVPlayer` samt Fortschritt und Ende — stumm, ohne Systemregler.
+/// Ein `AVPlayer` samt Fortschritt, Ende und Ton — ohne Systemregler.
 @MainActor
 @Observable
 final class StoryPlayback {
@@ -607,6 +630,9 @@ final class StoryPlayback {
     /// Hat der Clip schon ein Bild gezeigt? Bis dahin steht das Standbild.
     private(set) var hasStarted = false
     var onEnd: (() -> Void)?
+    var isMuted = true {
+        didSet { player.isMuted = isMuted }
+    }
 
     @ObservationIgnored private var timeObserver: Any?
     @ObservationIgnored private var endObserver: NSObjectProtocol?
@@ -614,6 +640,15 @@ final class StoryPlayback {
     init() {
         player.isMuted = true
         player.preventsDisplaySleepDuringVideoPlayback = true
+    }
+
+    /// `.ambient` obeys the silent switch and leaves music from another app
+    /// running. Two pieces at once would be noise, so then the clip starts
+    /// muted; that is not the person's choice and is not remembered.
+    func start(soundWanted: Bool) {
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.ambient)
+        isMuted = !soundWanted || session.isOtherAudioPlaying
     }
 
     func load(_ url: URL, autoplay: Bool) {

@@ -569,6 +569,8 @@ class ReleaseMedia(TypedDict):
     #: Länge des Clips in Sekunden („▶ 0:24" auf der Kachel); ``None`` bei
     #: einem Bild oder wenn sie niemand gemessen hat.
     duration: float | None
+    #: Does the clip have a sound track? Then the player offers a sound button.
+    sound: bool
 
 
 class ReleaseHighlight(TypedDict):

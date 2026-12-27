@@ -42949,6 +42949,10 @@
                   "null"
                 ]
               },
+              "sound": {
+                "title": "Sound",
+                "type": "boolean"
+              },
               "src": {
                 "title": "Src",
                 "type": "string"
@@ -42961,7 +42965,8 @@
               "aspect",
               "poster",
               "cover",
-              "duration"
+              "duration",
+              "sound"
             ],
             "title": "ReleaseMedia",
             "type": [
@@ -43005,6 +43010,10 @@
                   "null"
                 ]
               },
+              "sound": {
+                "title": "Sound",
+                "type": "boolean"
+              },
               "src": {
                 "title": "Src",
                 "type": "string"
@@ -43017,7 +43026,8 @@
               "aspect",
               "poster",
               "cover",
-              "duration"
+              "duration",
+              "sound"
             ],
             "title": "ReleaseMedia",
             "type": [
@@ -43095,6 +43105,10 @@
               "null"
             ]
           },
+          "sound": {
+            "title": "Sound",
+            "type": "boolean"
+          },
           "src": {
             "title": "Src",
             "type": "string"
@@ -43107,7 +43121,8 @@
           "aspect",
           "poster",
           "cover",
-          "duration"
+          "duration",
+          "sound"
         ],
         "title": "ReleaseMedia",
         "type": "object"

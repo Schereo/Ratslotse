@@ -98,7 +98,7 @@ class Media:
     ein Tippfehler im Pfad wäre sonst ein leeres Feld auf der Karte.
     """
 
-    #: ``image`` (WebP) oder ``video`` (MP4, stumm, in Schleife).
+    #: ``image`` (WebP) oder ``video`` (MP4, seit 4.0.0 mit Ton, s. ``sound``).
     kind: str
     src: str
     #: Was zu sehen ist — für Screenreader und für den Fall, dass nichts lädt.
@@ -129,6 +129,10 @@ class Media:
     #: (``ffprobe``), nicht geschätzt; ``tests/test_releases.py`` hält die
     #: Zahl gegen die Datei, wenn ``ffprobe`` da ist.
     duration: float | None = None
+    #: Has the clip a sound track (music and effects, since 4.0.0)? Only then
+    #: the players show a button to switch it off. Held against the file by
+    #: ``release_clips.py check`` and ``tests/test_releases.py``.
+    sound: bool = False
 
 
 @dataclass(frozen=True)
@@ -278,7 +282,7 @@ RELEASES: tuple[Release, ...] = (
                 only=NUR_WEB,
                 media=Media(
                     kind="video", src="/neuigkeiten/4.0.0/analyse.mp4", poster="/neuigkeiten/4.0.0/analyse.webp",
-                    cover="/neuigkeiten/4.0.0/analyse-titel.webp", duration=39.4,
+                    cover="/neuigkeiten/4.0.0/analyse-titel.webp", duration=39.4, sound=True,
                     alt="In der Analyse zeigt „Trends“ die Kurve zum Klinikum und wie oft "
                         "„Fahrrad“ auf der Tagesordnung stand. „Parteien“ zeigt Sitze, Anträge "
                         "und Streitfragen, „Personen“ die Ratsmitglieder nach Ausschuss.",
@@ -286,7 +290,7 @@ RELEASES: tuple[Release, ...] = (
                 media_narrow=Media(
                     kind="video", aspect="6/13",
                     src="/neuigkeiten/4.0.0/analyse-mobil.mp4", poster="/neuigkeiten/4.0.0/analyse-mobil.webp",
-                    cover="/neuigkeiten/4.0.0/analyse-titel.webp", duration=34.8,
+                    cover="/neuigkeiten/4.0.0/analyse-titel.webp", duration=34.9, sound=True,
                     alt="Dasselbe am Telefon: Trends mit Kurve und Wortsuche, die Sitze "
                         "und Anträge der Parteien und die Ratsmitglieder nach Ausschuss.",
                 ),
@@ -306,7 +310,7 @@ RELEASES: tuple[Release, ...] = (
                 only=NUR_WEB,
                 media=Media(
                     kind="video", src="/neuigkeiten/4.0.0/thema.mp4", poster="/neuigkeiten/4.0.0/thema.webp",
-                    cover="/neuigkeiten/4.0.0/thema-titel.webp", duration=26.9,
+                    cover="/neuigkeiten/4.0.0/thema-titel.webp", duration=27.0, sound=True,
                     alt="In der Suche führt die Bilderreihe „Große Themen“ zur "
                         "Cäcilienbrücke: Titelbild, Stand des Neubaus, der Verlauf seit den "
                         "ersten Beratungen und die Haltungen der Fraktionen.",
@@ -314,7 +318,7 @@ RELEASES: tuple[Release, ...] = (
                 media_narrow=Media(
                     kind="video", aspect="6/13",
                     src="/neuigkeiten/4.0.0/thema-mobil.mp4", poster="/neuigkeiten/4.0.0/thema-mobil.webp",
-                    cover="/neuigkeiten/4.0.0/thema-titel.webp", duration=27.0,
+                    cover="/neuigkeiten/4.0.0/thema-titel.webp", duration=27.3, sound=True,
                     alt="Dasselbe am Telefon: über „Mehr“ und „Suche“ zur Bilderreihe "
                         "„Große Themen“, dann zur Seite der Cäcilienbrücke mit Stand, "
                         "Verlauf und Haltungen.",
@@ -336,7 +340,7 @@ RELEASES: tuple[Release, ...] = (
                 color="signal",
                 media=Media(
                     kind="video", src="/neuigkeiten/4.0.0/sitzung.mp4", poster="/neuigkeiten/4.0.0/sitzung.webp",
-                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=32.7,
+                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=34.0, sound=True,
                     alt="Drei Tage vor der Ratssitzung vom 21. Dezember 2026: der Verlauf "
                         "mit einer Station je Punkt, dann die Seite zu den Mensen der "
                         "Grundschulen. Auf die Frage, was das Mittagessen künftig kostet, "
@@ -345,7 +349,7 @@ RELEASES: tuple[Release, ...] = (
                 media_narrow=Media(
                     kind="video", aspect="6/13",
                     src="/neuigkeiten/4.0.0/sitzung-mobil.mp4", poster="/neuigkeiten/4.0.0/sitzung-mobil.webp",
-                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=31.6,
+                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=32.9, sound=True,
                     alt="Dasselbe am Telefon: der Verlauf der Sitzung, die Seite zu den "
                         "Mensen der Grundschulen, eine Frage zum Preis und die Antwort "
                         "mit ihrer Quelle.",
@@ -353,7 +357,7 @@ RELEASES: tuple[Release, ...] = (
                 media_ios=Media(
                     kind="video", aspect="1080/2350",
                     src="/neuigkeiten/4.0.0/sitzung-ios.mp4", poster="/neuigkeiten/4.0.0/sitzung-ios.webp",
-                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=38.6,
+                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=38.6, sound=True,
                     alt="In der App: Unter „Sitzungen“ öffnet sich die Ratssitzung vom "
                         "21. Dezember 2026 mit ihrem Verlauf, von dort die Seite zu den "
                         "Mensen der Grundschulen. Eine Frage zum Preis wird dort beantwortet.",
@@ -812,7 +816,7 @@ def as_dict(release: Release, client: str = "web") -> dict:
             return None
         return {"kind": m.kind, "src": m.src, "alt": m.alt,
                 "aspect": m.aspect, "poster": m.poster,
-                "cover": cover_for(m), "duration": m.duration}
+                "cover": cover_for(m), "duration": m.duration, "sound": m.sound}
 
     return {
         "version": release.version,

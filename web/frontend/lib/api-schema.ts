@@ -26145,6 +26145,8 @@ export interface components {
                 kind: string;
                 /** Poster */
                 poster: string | null;
+                /** Sound */
+                sound: boolean;
                 /** Src */
                 src: string;
             } | null;
@@ -26171,6 +26173,8 @@ export interface components {
                 kind: string;
                 /** Poster */
                 poster: string | null;
+                /** Sound */
+                sound: boolean;
                 /** Src */
                 src: string;
             } | null;
@@ -26206,6 +26210,8 @@ export interface components {
             kind: string;
             /** Poster */
             poster: string | null;
+            /** Sound */
+            sound: boolean;
             /** Src */
             src: string;
         };
@@ -43281,4 +43287,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 221db7b45e9b453c69bdc184321b0f94f4af338569502b1e78306ac4d1138899
+// vertrag-sha256: dd8be032d586295bdde20a091b7b60e6fafb8e5e7512608a92db01ab37297e70

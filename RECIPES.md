@@ -254,6 +254,14 @@ The things people forget:
    python scripts/release_clips.py check 2.3.0      # registry ↔ scripts, both directions; no video flickers
    ```
 
+   **Sound comes by itself** (since 4.0.0): `web` and `ios` write the times of
+   clicks, page changes and subtitles to `release-clips/<version>/<name>.json`
+   and lay music and effects from `scripts/clip_sound.py` under the picture.
+   Set `sound=True` on the `Media`, otherwise the player shows no button to
+   switch it off; `check` holds both against each other. After a change to
+   `clip_sound.py` run `python scripts/release_clips.py ton <version>`: it
+   replaces the sound without a new recording.
+
    Prerequisite: frontend and backend run locally with real data. A script is a
    short scene on the `stage` (`web/frontend/scripts/release-clip.mjs`): setup —
    open the page, establish the state, if need be `page.route` for a staged

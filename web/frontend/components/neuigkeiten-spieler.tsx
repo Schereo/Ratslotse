@@ -15,6 +15,11 @@
  *   **Wischen nach unten schließt**, seitwärts wischen blättert;
  * - „<Feature> ausprobieren →" führt zum Feature und schließt den Spieler.
  *
+ * **Sound** (since 4.0.0): a clip with `media.sound` plays with music and
+ * effects, because someone clicked on play. The button next to × (or `m`)
+ * switches it off, and the device remembers that. A browser that refuses
+ * sound gets the clip muted; the button then says so and one click turns it on.
+ *
  * **Am Ende eines Clips steht erst ein Zwischenbild** (seit 10/2026): „Das
  * war …", „<Feature> ausprobieren →", „Als Nächstes: …" mit einem Balken, der
  * acht Sekunden läuft, dann kommt der nächste. Vorher begann er im selben
@@ -36,9 +41,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, X } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
 import {
-  kachelFarbe, nachDemEnde, seitenVerhaeltnis, ZWISCHENBILD_SEKUNDEN, type Highlight,
+  clipSoundWanted, kachelFarbe, nachDemEnde, rememberClipSound, seitenVerhaeltnis, ZWISCHENBILD_SEKUNDEN, type Highlight,
 } from "@/lib/neuigkeiten";
 import { cn } from "@/lib/utils";
 import { useFlachesFenster, useTelefonBreite } from "@/lib/use-ultra";
@@ -163,10 +168,32 @@ function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen, tastenRef }: 
   // Auch beim Wechsel der Fassung: Die Telefonbreite steht erst nach dem
   // ersten Rendern fest, dann tauscht das Video seine Quelle.
   const quelle = media?.src;
+  // `soundWanted` is the person's choice, `soundBlocked` the browser's: it can
+  // refuse a clip with sound that no click started. Only the first is kept.
+  const [soundWanted, setSoundWanted] = useState(clipSoundWanted);
+  const [soundBlocked, setSoundBlocked] = useState(false);
+  const soundOn = soundWanted && !soundBlocked;
+  const play = useCallback(() => {
+    const v = video.current;
+    if (!v) return;
+    void v.play().catch((e: unknown) => {
+      if (v.muted || !(e instanceof DOMException) || e.name !== "NotAllowedError") return; // der Knopf bleibt da
+      v.muted = true;
+      setSoundBlocked(true);
+      void v.play().catch(() => { /* verweigert: der Knopf bleibt da */ });
+    });
+  }, []);
+  const toggleSound = useCallback(() => {
+    const on = !soundOn;
+    // On the element at once: Safari grants sound only inside the click.
+    if (video.current) video.current.muted = !on;
+    setSoundWanted(on);
+    setSoundBlocked(false);
+    rememberClipSound(on);
+  }, [soundOn]);
   useEffect(() => {
-    if (ruhig) return;
-    void video.current?.play().catch(() => { /* verweigert: der Knopf bleibt da */ });
-  }, [i, ruhig, quelle]);
+    if (!ruhig) play();
+  }, [i, ruhig, quelle, play]);
 
   const zeige = useCallback((ziel: number) => {
     if (ziel < 0 || ziel >= n) return;
@@ -185,11 +212,11 @@ function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen, tastenRef }: 
       if (v.ended) v.currentTime = 0;
       setZuEnde(false);
       setZwischen(false);
-      void v.play().catch(() => { /* Autoplay verweigert: der Knopf bleibt da */ });
+      play();
     } else {
       v.pause();
     }
-  }, []);
+  }, [play]);
 
   // Der Balken läuft mit der Videozeit. Direkt am Element statt über den
   // Zustand: sechzig Neuzeichnungen des ganzen Spielers je Sekunde für einen
@@ -219,6 +246,7 @@ function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen, tastenRef }: 
   const tasten = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowRight") { e.preventDefault(); if (i < n - 1) zeige(i + 1); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); zurueck(); }
+    else if (e.key === "m" && !e.metaKey && !e.ctrlKey && !e.altKey && media?.sound) { e.preventDefault(); toggleSound(); }
     else if (e.key === " " && !(e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement)) {
       e.preventDefault();
       umschalten();
@@ -290,12 +318,16 @@ function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen, tastenRef }: 
           <DialogPrimitive.Title className="min-w-0 pt-1.5 text-[15px] font-semibold leading-snug sm:text-[17px]">
             {kennung}
           </DialogPrimitive.Title>
-          <DialogPrimitive.Close
-            aria-label="Schließen"
-            className="-mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-white transition-colors duration-tipp maus:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-          >
-            <X className="h-6 w-6" />
-          </DialogPrimitive.Close>
+          <div className="-mr-2 flex shrink-0 gap-1">
+            {media?.sound && (
+              <button type="button" onClick={toggleSound} aria-label={soundOn ? "Ton ausschalten" : "Ton einschalten"} className={HEAD_BUTTON}>
+                {soundOn ? <Volume2 className="h-6 w-6" /> : <VolumeX className="h-6 w-6" />}
+              </button>
+            )}
+            <DialogPrimitive.Close aria-label="Schließen" className={HEAD_BUTTON}>
+              <X className="h-6 w-6" />
+            </DialogPrimitive.Close>
+          </div>
         </div>
       </div>
 
@@ -320,12 +352,13 @@ function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen, tastenRef }: 
           }}
         >
           {media?.kind === "video" ? (
+            // One element for all clips, no `key`: Safari allows sound per
+            // element, and a new one would start the second clip muted.
             <video
-              key={`${i}:${media.src}`}
               ref={video}
               src={media.src}
               poster={media.poster ?? undefined}
-              muted
+              muted={!soundOn}
               playsInline
               preload="auto"
               onPlay={() => { setSpielt(true); setZuEnde(false); }}
@@ -518,6 +551,9 @@ function Zwischenbild({ gesehen, naechstes, farbe, schmal, flach, onWeiter, onNo
     </div>
   );
 }
+
+const HEAD_BUTTON =
+  "grid h-11 w-11 shrink-0 place-items-center rounded-full text-white transition-colors duration-tipp maus:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white";
 
 const KNOPF_LEISE =
   "inline-flex min-h-12 shrink-0 items-center justify-center gap-1 rounded-full bg-white/[0.14] px-4 text-[15px] font-semibold text-white transition-colors duration-tipp maus:hover:bg-white/[0.22] disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:px-6 sm:text-[17px]";

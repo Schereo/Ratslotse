@@ -154,6 +154,7 @@ public enum RatsGlyph: Sendable, Equatable {
     case square
     case thumbsUp
     case volume2
+    case volumeX
     case x
     case bug
     // Die Zeichen vor den Abschnitten des Berichts aus Bausteinen.
@@ -334,6 +335,7 @@ public enum RatsGlyph: Sendable, Equatable {
         case .square: "LucideSquare"
         case .thumbsUp: "LucideThumbsUp"
         case .volume2: "LucideVolume2"
+        case .volumeX: "LucideVolumeX"
         case .x: "LucideX"
         case .bug: "LucideBug"
         case .arrowDown: "LucideArrowDown"

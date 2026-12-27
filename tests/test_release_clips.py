@@ -9,6 +9,7 @@ in Minuten Rendering.
 """
 from __future__ import annotations
 
+import shutil
 import sys
 from pathlib import Path
 
@@ -36,6 +37,14 @@ def test_kein_drehbuch_ohne_clip():
         assert not verwaist, (
             f"{release.version}: Drehbücher ohne Video in kern/releases.py: "
             f"{', '.join(verwaist)} — Medium auf kind=\"video\" stellen oder den Eintrag löschen")
+
+
+def test_the_sound_button_matches_the_file():
+    """A button over a silent clip does nothing, and sound without a button
+    cannot be switched off. Needs ``ffprobe``, like the check of the length."""
+    if not shutil.which("ffprobe"):
+        pytest.skip("ffprobe nicht installiert")
+    assert not [z for r in releases.RELEASES for z in release_clips.sound_mismatches(r)]
 
 
 def test_der_drehbuch_name_ist_der_dateistamm(tmp_path, monkeypatch):
