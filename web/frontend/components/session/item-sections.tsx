@@ -252,9 +252,11 @@ export function Unterlagen({ p, titel, bare }: { p: Punkt; titel: string | null;
  *  als Gegenstand (`ksinr` + `top` → `screen.refs`, Plan 3.10) — seit
  *  11.11.2026 direkt auf der Seite (`FragDenRatChat`). Ohne Konto führt eine
  *  Frage wie jeder Frage-Chip zur Anmeldung und danach zur Fragen-Seite. */
-export function FragDenRat({ p, ablage, className }: {
+export function FragDenRat({ p, ablage, className, faltbar }: {
   p: Punkt;
   className?: string;
+  /** Schmal eine Zeile, die beim Antippen aufgeht (s. `FragTafel`). */
+  faltbar?: boolean;
   /** Mitlesen: hebt das Gespräch je Punkt auf (s. `ChatAblage`). */
   ablage?: ChatAblage;
 }) {
@@ -274,7 +276,7 @@ export function FragDenRat({ p, ablage, className }: {
     `/fragen?q=${encodeURIComponent(q)}&chip=1&ksinr=${p.ksinr}&top=${encodeURIComponent(nr)}`;
   const an = p.documents.length;
   return (
-    <FragTafel id="frag-den-rat" className={className}
+    <FragTafel id="frag-den-rat" className={className} faltbar={faltbar}
       zu={`zu ${nr}${an > 0 ? ` und ${an === 1 ? "seiner Unterlage" : `seinen ${an} Unterlagen`}` : ""}`}
       hinweis="Automatische Antwort aus den Unterlagen zu diesem Punkt. Kann unvollständig sein — Quellen prüfen."
       seite={{ route: "/council/punkt", refs: { ksinr: p.ksinr, item_number: nr } }}

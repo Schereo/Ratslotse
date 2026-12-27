@@ -484,6 +484,12 @@ UI_EVENTS: dict[str, str] = {
     # once per page load, and a report switched on there.
     "bescheid_shown": "bescheid_shown",
     "bescheid_on": "bescheid_on",
+    # The page of a decision with its tabs (impact measurement `beschluss-kopf`):
+    # opened; from there another tab or a source; a source alone. Once per page
+    # view each — never which tab, never which document.
+    "decision_page_shown": "decision_page_shown",
+    "decision_page_more": "decision_page_more",
+    "decision_page_source": "decision_page_source",
     # Where an agenda item comes from and goes to (impact measurement
     # `sitzung-vorbereitung`): shown once per item page that has any of it, and
     # followed — a station, a template named in the text, the topic page.

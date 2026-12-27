@@ -3673,6 +3673,15 @@ def decision_detail(
         out["themenakte"] = _themenakten.dossier_link_for_decision(store, decision_id)
     else:
         out["themenakte"] = None
+    # Where it is — the same places as on the page of an agenda item.
+    if features.an("beschluss-kopf") and features.an("punkt-umfeld"):
+        try:
+            from council import punkt_umfeld  # noqa: PLC0415
+            orte = punkt_umfeld.places(store, {"decision_id": decision_id, "item": {"title": d.get("title")}})
+            if orte:
+                out["places"] = orte
+        except Exception:  # noqa: BLE001 — Zusatz, nie ein 500er der Beschluss-Seite
+            _log.exception("Orte fehlgeschlagen für Beschluss %s", decision_id)
     return out
 
 

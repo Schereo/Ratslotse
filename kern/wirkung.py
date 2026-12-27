@@ -329,6 +329,19 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ergebnis="bescheid",
     ),
     Messung(
+        key="beschluss-kopf",
+        titel="Beschluss-Seite mit kurzem Kopf und Reitern",
+        frage=("Kommt, wer einen Beschluss öffnet, über den Überblick hinaus — zu einem "
+               "weiteren Reiter oder zu einer Quelle im Ratsinfo?"),
+        ziel=("Mindestens jedes dritte Konto, das einen Beschluss öffnet, öffnet dort einen weiteren "
+              "Reiter oder eine Quelle. Vorher nicht gezählt: Alles stand auf einer Seite, die "
+              "am Telefon acht Bildschirme lang war."),
+        pruefen_am="2027-03-31",
+        trichter=(
+            Trichter("Beschluss-Seite", ("decision_page_shown", "decision_page_more", "decision_page_source")),
+        ),
+    ),
+    Messung(
         key="beschluesse-feed",
         titel="Atom-Feed neuer Beschlüsse (#2113)",
         frage="Wird der Feed abonniert und regelmäßig abgerufen?",

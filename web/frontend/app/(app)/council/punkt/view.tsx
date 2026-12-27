@@ -7,11 +7,11 @@
    Hinweis mit Link zur Beschluss-Seite — der Inhalt bleibt lesbar, niemand
    landet woanders als erwartet (Plan 3.9). */
 
-import { useEffect, useLayoutEffect, useState, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { notFound, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Printer } from "lucide-react";
-import { DetailSkeleton, formatDate } from "@/components/ui";
+import { formatDate } from "@/components/ui";
 import { ReiterLeiste, ReiterTafel, type Reiter } from "@/components/ui/reiter";
 import { AbrufFehler } from "@/components/abruf-fehler";
 import { BookmarkButton } from "@/components/bookmark-button";
@@ -21,6 +21,9 @@ import { normalizeParty, partyBrand } from "@/components/decision-ui";
 import {
   bisherigeStationen, FragDenRat, GenannteVorlagen, kommendeStationen, Unterlagen, Vorgeschichte, WieEsWeitergeht, type Punkt,
 } from "@/components/session/item-sections";
+import { useWegGezaehlt } from "@/components/session/use-path-counted";
+import { ItemPage } from "@/components/council-detail/item-page";
+import { CouncilDetailSkeleton } from "@/components/council-detail/skeleton";
 import { ThemenakteVerweis } from "@/components/themenakte";
 import { MeineNotiz } from "@/components/notiz/meine-notiz";
 import { ChatBridgeProvider } from "@/components/notiz/chat-bridge";
@@ -37,10 +40,9 @@ import { AehnlicheBeschluesse, BeteiligungsHinweis, VideoSprung, WoDasIst } from
 import { ErklaerBereich, Erklaert, SeitenBegriffe } from "@/components/session/begriffe";
 import { useFetch, type Initial } from "@/lib/use-fetch";
 import { istNichtGefunden } from "@/lib/api";
-import { useFeature } from "@/lib/features";
+import { useAppConfig, useFeature } from "@/lib/features";
 import { useNow } from "@/lib/use-now";
 import { useAuth } from "@/lib/auth";
-import { reportUiEvent } from "@/lib/ui-events";
 import { VideoResultChip } from "@/components/video-result";
 import { ParteiText } from "@/components/partei-text";
 import { dayWord } from "@/lib/session-page";
@@ -60,11 +62,15 @@ function PunktInner({ initial }: { initial?: Initial<Punkt> }) {
   const ksinr = Number(sp.get("ksinr") || 0);
   const nr = (sp.get("top") || "").trim();
   const an = useFeature("punkt-seite");
+  const mitKopf = useFeature("beschluss-kopf");
+  const { isPending: configPending } = useAppConfig();
   const { data, loading, error, refetch } = useFetch<Punkt>(
     ksinr > 0 && nr ? `/council/session/${ksinr}/item?nr=${encodeURIComponent(nr)}` : null, { quiet: true, initial });
 
   if (ksinr <= 0 || !nr) notFound();
-  if (loading && !data) return <DetailSkeleton />;
+  // The flags decide between the pages: wait for them rather than drawing the
+  // old one first (guests get them along with the page, `WithAppConfig`).
+  if ((loading && !data) || (configPending && !initial)) return <CouncilDetailSkeleton />;
   if (!data) {
     if (error && !istNichtGefunden(error)) return <AbrufFehler error={error} onRetry={refetch} was="Dieser Tagesordnungspunkt" />;
     notFound();
@@ -80,7 +86,7 @@ function PunktInner({ initial }: { initial?: Initial<Punkt> }) {
       </div>
     );
   }
-  return <PunktView p={data} />;
+  return mitKopf ? <ItemPage key={`${data.ksinr}|${data.item.item_number}`} p={data} /> : <PunktView p={data} />;
 }
 
 /** Die linke Spalte in Reitern (Tims Wunsch 23.11.2026): Notiz und Chat
@@ -112,18 +118,6 @@ const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffe
 /** Auf Papier fehlt die Reiterleiste, die den Abschnitt sonst benennt. */
 function DruckTitel({ children }: { children: string }) {
   return <h2 className="mb-3 hidden font-display text-base font-semibold text-foreground print:block">{children}</h2>;
-}
-
-/** Zählt für die Messung `sitzung-vorbereitung`, ob jemand vom Punkt zu einer
- *  anderen Station, einer genannten Vorlage oder der Themenseite weitergeht:
- *  einmal je Seite „gezeigt“ — sobald davon wirklich etwas dasteht —, und je
- *  Tipp auf einen Link „geöffnet“. */
-function useWegGezaehlt(p: Punkt, sichtbar: boolean): (e: MouseEvent) => void {
-  const { user } = useAuth();
-  const an = useFeature("sitzung-vorbereitung") && !!user;
-  const seite = `${p.ksinr}|${p.item.item_number}`;
-  useEffect(() => { if (an && sichtbar) reportUiEvent("item_path_shown"); }, [an, sichtbar, seite]);
-  return (e) => { if (an && (e.target as HTMLElement).closest("a")) reportUiEvent("item_path_opened"); };
 }
 
 function PunktView({ p }: { p: Punkt }) {

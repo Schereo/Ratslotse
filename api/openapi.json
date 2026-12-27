@@ -16311,6 +16311,13 @@
               "null"
             ]
           },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/ItemPlace"
+            },
+            "title": "Places",
+            "type": "array"
+          },
           "plan_image": {
             "title": "Plan Image",
             "type": [

@@ -15621,6 +15621,8 @@ export interface components {
                 /** Valid Until */
                 valid_until: string | null;
             } | null;
+            /** Places */
+            places?: components["schemas"]["ItemPlace"][];
             /** Plan Image */
             plan_image?: number | null;
             /** Present Parties */
@@ -43383,4 +43385,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 3a8d6b5a1603e46d26861caff3721d2c6de0880861c32330479394b46156c5ff
+// vertrag-sha256: cca0137fa0063055b220f73e92b0a2d796fc2892cc352cdd3cb694ec40de8cf3
