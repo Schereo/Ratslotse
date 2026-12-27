@@ -28,7 +28,7 @@ const topic = { key: "stadion", label: "Stadion", sentence: "",
 
 describe("the plates", () => {
   it("never lose anybody, whatever they are sorted by", () => {
-    for (const [mode, at] of [["committee", "Kulturausschuss"], ["topic", "stadion"], ["area", null]] as [Mode, string | null][]) {
+    for (const [mode, at] of [["topic", "stadion"], ["area", null], ["area", "2"]] as [Mode, string | null][]) {
       const { rows } = arrange(roster, { mode, at }, topic, []);
       expect(rows.flatMap((r) => r.slugs).sort()).toEqual(["a", "b", "c"]);
     }
@@ -45,6 +45,8 @@ describe("the plates", () => {
     expect(rows("y", "Osternburg").map((r) => r.label)).toEqual(["Süd", "Nord"]);
     expect(rows("y", "Osternburg")[0].note).toBe("2\u00a0· Wahlbereich II\u00a0· hier liegt Osternburg");
     expect(rows("beide", "Haarentor")[0].note).toContain("hier liegt ein Teil von Haarentor");
+    // Tapped on the map: before one's own.
+    expect(arrange(roster, { mode: "area", at: "1" }, null, [{ id: "y", name: "Osternburg" }]).rows.map((r) => r.label)).toEqual(["Nord", "Süd"]);
   });
 
   it("find their way back from the address, also a broken one", () => {
