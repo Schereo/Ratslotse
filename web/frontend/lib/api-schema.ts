@@ -14455,6 +14455,8 @@ export interface components {
             grants: components["schemas"]["BudgetProductGrant"][];
             /** Plan Words */
             plan_words: string[];
+            /** Plan Words Sure */
+            plan_words_sure: boolean;
         };
         /** BudgetProducts */
         BudgetProducts: {
@@ -14483,6 +14485,8 @@ export interface components {
                 grants: components["schemas"]["BudgetProductGrant"][];
                 /** Plan Words */
                 plan_words: string[];
+                /** Plan Words Sure */
+                plan_words_sure: boolean;
             } | null;
             /** Year */
             year: unknown;
@@ -43044,4 +43048,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 8e375841ac4e30ab030e901ab7dca89c7361684a59336c17bc4f9fb1933d28bc
+// vertrag-sha256: 13506e0618ba3f13dd691d20558c18409fcbe80d11f2a22c6041557e67b12a1f

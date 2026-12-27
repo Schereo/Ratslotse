@@ -29,7 +29,11 @@ import { cn } from "@/lib/utils";
 
 /** All steps in their four stages — the current one says so, visited ones
  *  carry the same check as on the overview. */
-function StepList({ href, columns }: { href: string; columns?: boolean }) {
+function StepList({ href, columns, onPick }: {
+  href: string; columns?: boolean;
+  /** A step was chosen: the list has done its job. */
+  onPick: () => void;
+}) {
   const visited = useFortschritt();
   const count = SCHRITTE.filter((s) => visited.has(s.href)).length;
   const stage = (e: (typeof ETAPPEN)[number]) => (
@@ -46,6 +50,9 @@ function StepList({ href, columns }: { href: string; columns?: boolean }) {
                 // than one of them, so none is loaded ahead.
                 prefetch={false}
                 aria-current={here ? "page" : undefined}
+                // The step one is on: close the list and stay. Following the
+                // link would drop the search from the address, not the page.
+                onClick={(e) => { if (here) e.preventDefault(); onPick(); }}
                 className={cn(
                   "flex min-h-11 items-center gap-2.5 rounded-xl px-2 py-1 text-[13.5px] font-medium leading-snug transition-colors",
                   here ? "bg-primary/[0.08] font-semibold text-foreground" : "text-foreground/85 hover:bg-accent hover:text-foreground",
@@ -111,15 +118,16 @@ function NextStep({ href, className }: { href: string; className?: string }) {
 export function StepBar({ href, pending, className }: { href: string; pending?: boolean; className?: string }) {
   const [open, setOpen] = useState(false);
   const id = useId();
+  const button = useRef<HTMLButtonElement>(null);
   const step = SCHRITTE.find((s) => s.href === href);
   if (!step) return null;
   if (pending) return <div aria-hidden className={cn("h-[54px] w-full rounded-2xl border border-border bg-card", className)} />;
   return (
     <nav aria-label="Der Weg durch den Haushalt"
-      onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
+      onKeyDown={(e) => { if (e.key === "Escape" && open) { setOpen(false); button.current?.focus(); } }}
       className={cn("w-full rounded-2xl border border-border bg-card p-1 shadow-sm", className)}>
       <div className="flex items-center gap-1">
-        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls={id}
+        <button ref={button} type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls={id}
           className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2.5 text-left">
           <Route aria-hidden className="h-4 w-4 flex-none text-primary" />
           <span className="whitespace-nowrap text-[14px] font-semibold tabular-nums">Schritt {step.nr} von {SCHRITTE.length}</span>
@@ -131,7 +139,7 @@ export function StepBar({ href, pending, className }: { href: string; pending?: 
         <NextStep href={href} />
       </div>
       <div id={id} hidden={!open} className="border-t border-border px-1 pt-3">
-        {open && <StepList href={href} />}
+        {open && <StepList href={href} onPick={() => setOpen(false)} />}
       </div>
     </nav>
   );
@@ -184,7 +192,7 @@ export function StepMenu({ href, dots, pending, className }: {
       </div>
       <div id={id} hidden={!open}
         className="absolute right-0 top-full z-30 mt-2 w-[min(640px,calc(100vw-3rem))] rounded-2xl border border-border bg-card p-3 pb-1 shadow-[0_18px_48px_-16px_rgba(2,32,71,0.32)]">
-        {open && <StepList href={href} columns />}
+        {open && <StepList href={href} columns onPick={() => setOpen(false)} />}
       </div>
     </div>
   );

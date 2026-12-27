@@ -140,7 +140,7 @@ function FilterPill({ label, value, onChange, children }: {
 function FindGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-      <h3 className="px-3.5 pt-3 text-[12.5px] font-semibold text-muted-foreground sm:px-4">{title}</h3>
+      <h2 className="px-3.5 pt-3 text-[12.5px] font-semibold text-muted-foreground sm:px-4">{title}</h2>
       <ul className="divide-y divide-border/70">{children}</ul>
     </div>
   );
@@ -223,11 +223,14 @@ export function TaskSearch({ decidedYear }: {
   if (level) request.set("controllability", level);
   const search = useFetch<ProdukteAntwort>(
     filtered && year != null ? `/council/budget/products?${request}` : null, { quiet: true });
-  // While the next answer is on its way the last one stays, dimmed.
+  // While the next answer is on its way the last one stays, dimmed — with the
+  // word it belongs to. The new word above the old list once said "Zu „Kita“
+  // habe ich nichts gefunden", because nothing had been found for the word before.
   const answer = filtered ? search.data : base.data;
-  const [last, setLast] = useState(answer);
-  if (answer && answer !== last) setLast(answer);
-  const shown = answer ?? last;
+  const [last, setLast] = useState({ answer, query });
+  if (answer && answer !== last.answer) setLast({ answer, query });
+  const shown = answer ?? last.answer;
+  const asked = answer ? query : last.query;
   const waiting = filtered && search.loading;
 
   // A link to one task (`?nr=`) from another page: go there once.
@@ -257,8 +260,6 @@ export function TaskSearch({ decidedYear }: {
   const draft = decidedYear != null && year > decidedYear;
   const visible = (p: Produkt, i: number) => all || i < FIRST_ROWS || p.product_no === number;
   const more = tasks.filter((p, i) => !visible(p, i)).length;
-  // The word asked for, not the one still being typed.
-  const asked = query;
   const reset = () => { setTyped(""); setQuery(""); setOffice(""); setLevel(""); field.current?.focus(); };
   const ask = (w: string) => { setTyped(w); setQuery(w); setOffice(""); setLevel(""); };
 
@@ -318,11 +319,12 @@ export function TaskSearch({ decidedYear }: {
             <div className="flex min-h-6 items-center justify-between gap-x-4 px-1">
               <p aria-live="polite" className="text-[14px] text-muted-foreground">
                 <strong className="font-semibold text-foreground">
-                  {filtered
-                    ? `${tasks.length} von ${total} Aufgaben`
-                    : `${total} Aufgaben`}
+                  {!filtered ? `${total} Aufgaben`
+                    : waiting ? "Suche läuft …"
+                      : search.error ? null
+                        : `${tasks.length} von ${total} Aufgaben`}
                 </strong>
-                {tasks.length > 0 && (
+                {tasks.length > 0 && !waiting && !search.error && (
                   <> · Zuschuss der Stadt, <span className="whitespace-nowrap">{draft ? "Entwurf" : "Plan"} {year}<Beleg q="teilhaushalt" /></span></>
                 )}
               </p>
@@ -346,7 +348,7 @@ export function TaskSearch({ decidedYear }: {
               <div className={cn("flex flex-col gap-3 transition-opacity", waiting && "opacity-60")} aria-busy={waiting}>
                 {meant && meant.plan_words.length > 0 && (
                   <p className="px-1 text-[13.5px] leading-snug text-foreground/85">
-                    Im Haushaltsplan steht das unter{" "}
+                    {meant.plan_words_sure ? "Im Haushaltsplan steht das unter" : "Am nächsten kommt im Haushaltsplan"}{" "}
                     {meant.plan_words.map((w, i) => (
                       <span key={w}>
                         {i > 0 && (i === meant.plan_words.length - 1 ? " und " : ", ")}
@@ -356,7 +358,7 @@ export function TaskSearch({ decidedYear }: {
                   </p>
                 )}
                 {tasks.length === 0 && finds > 0 && (
-                  <p className="px-1 text-[13.5px] leading-snug text-foreground/85">
+                  <p className="px-1 text-[13.5px] leading-snug text-foreground/85 [overflow-wrap:anywhere]">
                     Unter den Aufgaben habe ich zu <strong className="font-semibold">„{asked}“</strong> nichts gefunden, aber hier:
                   </p>
                 )}

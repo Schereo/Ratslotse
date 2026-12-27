@@ -6602,6 +6602,9 @@ class BudgetProductSearch(TypedDict):
     """What an everyday word meant (``council/budget_words.py``)."""
     #: The plan's own names for it, e.g. „Personenstandswesen“ for „Standesamt“.
     plan_words: list[str]
+    #: ``False`` where they are only the nearest fit: a compound („Kunstrasen“)
+    #: or a word not typed to its end.
+    plan_words_sure: bool
     #: Municipal companies that do this instead of the city („Schwimmbad“).
     companies: list[BudgetProductCompany]
     #: Grants of the same plan whose task is not in the list.

@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 import { BoardChart } from "@/components/haushalt/board-chart";
 import { OverviewWays } from "@/components/haushalt/overview-ways";
 import { Tafel, type TafelJahr } from "@/components/haushalt/tafel";
+import { useErklaerAnker } from "@/lib/erklaer-anker";
 
 export function OverviewTop({ jahre, year, vergleich, entwurf, quelle, entwurfAuswertung, vollzug }: {
   jahre: TafelJahr[];
@@ -25,11 +26,15 @@ export function OverviewTop({ jahre, year, vergleich, entwurf, quelle, entwurfAu
   /** What the administration expects for the running year. */
   vollzug: ReactNode;
 }) {
+  const anker = useErklaerAnker("bereiche", "Einnahmen und Ausgaben nach Bereich");
   return (
     <>
       <Tafel jahre={jahre} year={year} kurz />
       <OverviewWays />
-      <section aria-label={`Bereiche im Haushalt ${year}`} className="hh-tafel rounded-2xl p-4 sm:p-6">
+      {/* The anchor and the heading are for Lotti, too: without them she took a
+          marked row for part of the board above. */}
+      <section {...anker} aria-labelledby="bereiche-titel" className="hh-tafel rounded-2xl p-4 sm:p-6">
+        <h2 id="bereiche-titel" className="sr-only">Einnahmen und Ausgaben {year} nach Bereich</h2>
         <BoardChart jahre={jahre} year={year} vergleich={vergleich} entwurf={entwurf} />
       </section>
       {quelle}

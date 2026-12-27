@@ -743,6 +743,7 @@ def haushalt_produkte(
         areas, companies = store.sub_budget_names(year), store.company_names()
         search = {
             "plan_words": meant["plan_words"],
+            "plan_words_sure": meant["plan_words_sure"],
             "companies": [{"key": c["key"], "name": companies[c["key"]], "amount": c["amount"]}
                           for c in meant["companies"] if c["key"] in companies],
             "grants": [{"description": g["description"], "amount": g["amount"],

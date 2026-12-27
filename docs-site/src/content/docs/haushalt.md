@@ -1357,7 +1357,12 @@ auch dann lädt, wenn ein Filter es aus der Liste nähme. `facets` liefert
 deshalb an vier Stellen, die beste zuerst: im Namen (mit dem Wort der Leserin
 oder dem des Plans, `EVERYDAY_WORDS`), im Amt, in der Beschreibung und in den
 Zuschüssen desselben Plans (`council_grants` — dort stehen Staatstheater,
-Tierheim und Frauenhaus). Jeder Treffer, dessen Name das Wort nicht enthält,
+Tierheim und Frauenhaus). Bei zusammengesetzten Wörtern zählt das Ende:
+„Waldkindergarten“ ist ein Kindergarten. Steht so ein Wort im Plan selbst, gilt
+nur diese Stelle; sonst ist der Name des Plans der nächstliegende
+(`plan_words_sure: false`), und die Seite sagt es so. Findet ein Wort nichts,
+versucht die Suche es ohne Endung und ohne Umlaute („Spielplatz“ findet
+„Spielplätze“). Jeder Treffer, dessen Name das Wort nicht enthält,
 trägt in `evidence` die Fundstelle; `search` nennt die Namen des Plans, das
 zuständige städtische Unternehmen mit dem Ausgleich, den die Stadt ihm zahlt,
 und Zuschüsse ohne passendes Produkt. Verglichen wird in Python, weil `LIKE` in

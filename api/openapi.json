@@ -13680,10 +13680,15 @@
             },
             "title": "Plan Words",
             "type": "array"
+          },
+          "plan_words_sure": {
+            "title": "Plan Words Sure",
+            "type": "boolean"
           }
         },
         "required": [
           "plan_words",
+          "plan_words_sure",
           "companies",
           "grants"
         ],
@@ -13737,10 +13742,15 @@
                 },
                 "title": "Plan Words",
                 "type": "array"
+              },
+              "plan_words_sure": {
+                "title": "Plan Words Sure",
+                "type": "boolean"
               }
             },
             "required": [
               "plan_words",
+              "plan_words_sure",
               "companies",
               "grants"
             ],

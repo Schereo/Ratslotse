@@ -88,7 +88,7 @@ export function AreaRanking({ jahre, year, vergleich, side }: {
       <p className="mb-1.5 text-[13px] font-semibold leading-snug">
         {side === "aus" ? "Wo Ausgaben verbucht werden" : "Wo Einnahmen verbucht werden"}{" "}
         <span className="whitespace-nowrap font-normal text-muted-foreground">
-          — {deMio(mio(total))}{EUR}
+          — {shown.ist ? "geplant " : ""}{deMio(mio(total))}{EUR}
           {side === "ein" && sorted[0] && <WarumSoGross area={sorted[0].area} />}
         </span>
         {before != null && total != null && other && (
