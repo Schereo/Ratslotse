@@ -270,6 +270,23 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         seiten=("/werkzeuge/mappe",),
     ),
     Messung(
+        key="haushalt-kompakt",
+        titel="Haushalt: direkt zu den Kapiteln",
+        frage=("Geht, wer auf der Haushalts-Übersicht landet, in ein Kapitel weiter — statt vor "
+               "einer langen Seite umzukehren?"),
+        # Page views, no path: a chapter opened from a search engine counts the
+        # same as one opened from the overview. So the target is the change after
+        # switching on, not a share of visits.
+        ziel=("Auf zwei Aufrufe der Übersicht kommt mindestens einer eines der sechs verlinkten "
+              "Kapitel, und mehr als vor dem Einschalten. Gezählt werden alle Aufrufe, auch die "
+              "direkt aus einer Suchmaschine: Es zählt die Veränderung. Vorher stand der erste Weg "
+              "zu einem Kapitel am Handy auf dem sechsten Bildschirm von sechzehn."),
+        pruefen_am="2027-03-31",
+        seiten=("/haushalt", "/haushalt/einnahmen", "/haushalt/produkte",
+                "/haushalt/investitionen", "/haushalt/schulden", "/haushalt/mitreden",
+                "/haushalt/labor"),
+    ),
+    Messung(
         key="kurzantwort",
         titel="Kurzfassung oben auf jeder Beschluss-Seite",
         frage=("Lesen Besucher aus der Suche eher weiter, seit auch Berichte und kurze Beschlüsse "

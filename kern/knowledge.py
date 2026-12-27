@@ -572,9 +572,9 @@ PAGES: dict[str, PageKnowledge] = dict([
        ),
     ),
     _p("/haushalt/produkte", "Kosten einzelner Aufgaben",
-       "Was einzelne Aufgaben kosten — Archiv, Feuerwehr, Schwimmbad — und "
-       "welcher Auftrag dahintersteht. Oben stehen die zehn Teilhaushalte im "
-       "Klartext, darunter die einzelnen Aufgaben.",
+       "Was einzelne Aufgaben kosten — Kita, Feuerwehr, Archiv — und "
+       "welcher Auftrag dahintersteht. Die Aufgaben lassen sich durchsuchen; "
+       "dazu steht, was die Namen der Teilhaushalte heißen.",
        _HH_QUELLE, _HH_GRENZE, nudge=True,
        starters=(
            "Was kostet die Feuerwehr im Jahr?",

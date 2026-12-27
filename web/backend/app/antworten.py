@@ -6584,6 +6584,33 @@ class NumberOfTheWeekCount(TypedDict):
 NumberOfTheWeek = NumberOfTheWeekBudget | NumberOfTheWeekAmount | NumberOfTheWeekCount
 
 
+class BudgetProductCompany(TypedDict):
+    key: str
+    name: str
+    #: What the city pays the company this year, from the grants list of the plan.
+    amount: float | None
+
+
+class BudgetProductGrant(TypedDict):
+    description: str
+    amount: float
+    #: Name of the budget area that pays it; ``None`` if no task of it is read.
+    area: str | None
+
+
+class BudgetProductSearch(TypedDict):
+    """What an everyday word meant (``council/budget_words.py``)."""
+    #: The plan's own names for it, e.g. „Personenstandswesen“ for „Standesamt“.
+    plan_words: list[str]
+    #: ``False`` where they are only the nearest fit: a compound („Kunstrasen“)
+    #: or a word not typed to its end.
+    plan_words_sure: bool
+    #: Municipal companies that do this instead of the city („Schwimmbad“).
+    companies: list[BudgetProductCompany]
+    #: Grants of the same plan whose task is not in the list.
+    grants: list[BudgetProductGrant]
+
+
 class BudgetProducts(TypedDict):
     coverage_percent: Any
     all_years: Any
@@ -6593,6 +6620,8 @@ class BudgetProducts(TypedDict):
     product: Any
     products: Any
     matches: int
+    #: Only with ``everyday=true`` and a search word, else ``None``.
+    search: BudgetProductSearch | None
 
 
 class BudgetStaffPlan(TypedDict):

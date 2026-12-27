@@ -86,7 +86,7 @@ function zentralePosten(daten: Daten): Posten[] {
 }
 
 /** Die Sonderkachel: warum bei „Finanzmanagement und Recht" so viel steht. */
-function Finanzkachel({ z, daten, year }: {
+export function Finanzkachel({ z, daten, year }: {
   z: HaushaltZeile; daten: Daten; year: number;
 }) {
   const ein = mio(z.revenues) ?? 0;
@@ -173,9 +173,25 @@ const FELDER = ["years", "product_years", "taxes", "tax_capacity"] as const;
 
 /** Der Ausschnitt, den diese Seite holt. */
 type Daten = HaushaltAuswahl<typeof FELDER[number]>;
+export type { Daten as BereicheDaten };
+
+/** The one address of this section — the search page asks it for the latest
+ *  decided year, too. */
+export const BEREICHE_URL = haushaltUrl(FELDER);
+
+/** Two texts both versions of the page carry (`area-names.tsx`). */
+export const NAMES_CHANGE_TEXT = "Die Stadt schneidet ihre Teilhaushalte gelegentlich neu zu und benennt sie um, "
+  + "ohne dass sich die Aufgaben dahinter ändern müssen. Teilhaushalt 9 hieß in sieben "
+  + "Jahrgängen viermal verschieden. Wir zeigen deshalb immer die jüngste amtliche "
+  + "Schreibweise — und ziehen keine Kurve über die Jahre, wo sich der Zuschnitt "
+  + "wirklich geändert hat.";
+export const NO_OWN_CASH_TEXT = "Ein Teilhaushalt besitzt keine eigene zweckfreie Kasse. "
+  + "Allgemeine Einnahmen wie Steuern und Schlüsselzuweisungen finanzieren den "
+  + "Gesamthaushalt. Nur bei zweckgebundenen Einnahmen lässt sich eine direkte "
+  + "Verbindung zu bestimmten Ausgaben herstellen.";
 
 export function BereicheAbschnitt() {
-  const { data, loading } = useFetch<Daten>(haushaltUrl(FELDER));
+  const { data, loading } = useFetch<Daten>(BEREICHE_URL);
 
   if (loading || !data) {
     return <div className="py-16 text-center text-sm text-muted-foreground">Haushalt wird geladen …</div>;
@@ -257,18 +273,11 @@ export function BereicheAbschnitt() {
 
         <LottiErklaert
           title="Warum die Namen sich ändern"
-          text={"Die Stadt schneidet ihre Teilhaushalte gelegentlich neu zu und benennt sie um, "
-            + "ohne dass sich die Aufgaben dahinter ändern müssen. Teilhaushalt 9 hieß in sieben "
-            + "Jahrgängen viermal verschieden. Wir zeigen deshalb immer die jüngste amtliche "
-            + "Schreibweise — und ziehen keine Kurve über die Jahre, wo sich der Zuschnitt "
-            + "wirklich geändert hat."}
+          text={NAMES_CHANGE_TEXT}
         />
 
         <p className="max-w-[86ch] text-xs leading-relaxed text-muted-foreground">
-          <GlossaryText text={"Ein Teilhaushalt besitzt keine eigene zweckfreie Kasse. "
-            + "Allgemeine Einnahmen wie Steuern und Schlüsselzuweisungen finanzieren den "
-            + "Gesamthaushalt. Nur bei zweckgebundenen Einnahmen lässt sich eine direkte "
-            + "Verbindung zu bestimmten Ausgaben herstellen."} />
+          <GlossaryText text={NO_OWN_CASH_TEXT} />
         </p>
 
       </div>

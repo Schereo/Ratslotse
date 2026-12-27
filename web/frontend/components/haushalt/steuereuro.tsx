@@ -21,61 +21,18 @@
 // reagiert deshalb auf den Zeiger und bleibt im Übrigen Bild.
 
 import { useState } from "react";
-import { bereichKanon } from "@/lib/haushalt-bereiche";
-import { HaushaltZeile, deMio, mio } from "@/lib/haushalt";
+import { HaushaltZeile, deMio } from "@/lib/haushalt";
+import { hundertEuro } from "@/lib/haushalt-hundert-euro";
 import { cn } from "@/lib/utils";
 import { useErklaerAnker } from "@/lib/erklaer-anker";
-
-/** Ganze Euro je Bereich per größtem Rest auf exakt 100 bringen —
- *  simple Rundung ergäbe je nach Jahr 98–102 Felder. */
-function verteile100<T extends { value: number }>(rows: T[], gesamt: number) {
-  const roh = rows.map((r) => ({ ...r, exakt: (r.value / gesamt) * 100 }));
-  const basis = roh.map((r) => ({ ...r, euro: Math.floor(r.exakt) }));
-  let rest = 100 - basis.reduce((s, r) => s + r.euro, 0);
-  const nachRest = [...basis].sort((a, b) => (b.exakt - b.euro) - (a.exakt - a.euro));
-  for (const r of nachRest) {
-    if (rest <= 0) break;
-    r.euro += 1;
-    rest -= 1;
-  }
-  return basis.filter((r) => r.euro > 0);
-}
 
 export function Steuereuro({ zeilen, year }: { zeilen: HaushaltZeile[]; year: number }) {
   const anker = useErklaerAnker("steuereuro", "Der Steuer-Euro");
   // Welcher Bereich gerade hervorgehoben ist — null = keiner, der Ruhezustand.
   const [hervor, setHervor] = useState<number | null>(null);
-  const parts = zeilen.filter((z) => z.is_total !== 1);
-  const gesamt = zeilen.find((z) => z.is_total === 1);
-  if (!gesamt?.expenses) return null;
-
-  // Namen aus dem Wörterbuch (`lib/haushalt-bereiche.ts`): Die Schreibweise
-  // wechselt je Jahrgang, die Legende soll beim Jahreswechsel aber nicht
-  // mitwandern. `kurz` trägt die Überschrift, `name` die Legende.
-  const sortiert = [...parts]
-    .map((z) => {
-      const kanon = bereichKanon(z.area);
-      return { name: kanon.name, kurz: kanon.kurz, value: z.expenses ?? 0 };
-    })
-    .filter((r) => r.value > 0)
-    .sort((a, b) => b.value - a.value);
-  // Ab Platz 10 bündeln — kleiner als 1 Feld wird sonst unsichtbar.
-  const gross = sortiert.slice(0, 9);
-  const kleine = sortiert.slice(9);
-  const rows = kleine.length
-    ? [...gross, {
-        name: `${kleine.length} kleinere Bereiche`,
-        kurz: `${kleine.length} kleinere`,
-        value: kleine.reduce((s, r) => s + r.value, 0),
-      }]
-    : gross;
-  const felder = verteile100(rows, gesamt.expenses);
-
-  const einMio = mio(gesamt.revenues) ?? 0;
-  const ausMio = mio(gesamt.expenses) ?? 0;
-  // Fehlbetrag aus Rohwerten runden (812,9/883,9 ergäbe 71,0 statt 71,1).
-  const fehltMio = mio((gesamt.expenses ?? 0) - (gesamt.revenues ?? 0)) ?? 0;
-  const eingenommen = Math.min(100, Math.round((einMio / ausMio) * 100));
+  const rechnung = hundertEuro(zeilen);
+  if (!rechnung) return null;
+  const { felder, eingenommen, fehltMio } = rechnung;
 
   // Zellen 0–99 den Bereichen der Reihe nach zuordnen (Leserichtung).
   const zellen: number[] = [];
@@ -154,14 +111,23 @@ export function Steuereuro({ zeilen, year }: { zeilen: HaushaltZeile[]; year: nu
         </div>
       </div>
 
-      {eingenommen < 100 && (
-        <p className="mt-3.5 border-t border-border/60 pt-3 text-xs leading-relaxed text-foreground/85">
-          <strong>So ist die Darstellung zu lesen:</strong> Die 100 Euro stehen für alle
-          geplanten Aufwendungen, nicht für Steuereinnahmen. Davon sind rechnerisch
-          {" "}{eingenommen}&nbsp;Euro durch geplante Erträge gedeckt; {100 - eingenommen}&nbsp;Euro
-          entsprechen dem geplanten Minus von {deMio(fehltMio)}&#8239;Mio.&nbsp;€.
-        </p>
-      )}
+      <SoZuLesen eingenommen={eingenommen} fehltMio={fehltMio} className="mt-3.5 border-t border-border/60 pt-3" />
     </div>
+  );
+}
+
+/** The limit of the metaphor, stated below the picture: these are not 100 euros
+ *  of tax money. Shared with the list on narrow screens. */
+export function SoZuLesen({ eingenommen, fehltMio, className }: {
+  eingenommen: number; fehltMio: number; className?: string;
+}) {
+  if (eingenommen >= 100) return null;
+  return (
+    <p className={cn("text-xs leading-relaxed text-foreground/85", className)}>
+      <strong>So ist die Darstellung zu lesen:</strong> Die 100 Euro stehen für alle
+      geplanten Aufwendungen, nicht für Steuereinnahmen. Davon sind rechnerisch
+      {" "}{eingenommen}&nbsp;Euro durch geplante Erträge gedeckt; {100 - eingenommen}&nbsp;Euro
+      entsprechen dem geplanten Minus von {deMio(fehltMio)}&#8239;Mio.&nbsp;€.
+    </p>
   );
 }

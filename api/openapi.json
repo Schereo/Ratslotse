@@ -13605,6 +13605,96 @@
         "title": "BudgetPrefaceFigures",
         "type": "object"
       },
+      "BudgetProductCompany": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "amount"
+        ],
+        "title": "BudgetProductCompany",
+        "type": "object"
+      },
+      "BudgetProductGrant": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "number"
+          },
+          "area": {
+            "title": "Area",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "amount",
+          "area"
+        ],
+        "title": "BudgetProductGrant",
+        "type": "object"
+      },
+      "BudgetProductSearch": {
+        "description": "What an everyday word meant (``council/budget_words.py``).",
+        "properties": {
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetProductCompany"
+            },
+            "title": "Companies",
+            "type": "array"
+          },
+          "grants": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetProductGrant"
+            },
+            "title": "Grants",
+            "type": "array"
+          },
+          "plan_words": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Plan Words",
+            "type": "array"
+          },
+          "plan_words_sure": {
+            "title": "Plan Words Sure",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "plan_words",
+          "plan_words_sure",
+          "companies",
+          "grants"
+        ],
+        "title": "BudgetProductSearch",
+        "type": "object"
+      },
       "BudgetProducts": {
         "properties": {
           "all_years": {
@@ -13629,6 +13719,47 @@
           "products": {
             "title": "Products"
           },
+          "search": {
+            "description": "What an everyday word meant (``council/budget_words.py``).",
+            "properties": {
+              "companies": {
+                "items": {
+                  "$ref": "#/components/schemas/BudgetProductCompany"
+                },
+                "title": "Companies",
+                "type": "array"
+              },
+              "grants": {
+                "items": {
+                  "$ref": "#/components/schemas/BudgetProductGrant"
+                },
+                "title": "Grants",
+                "type": "array"
+              },
+              "plan_words": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Plan Words",
+                "type": "array"
+              },
+              "plan_words_sure": {
+                "title": "Plan Words Sure",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "plan_words",
+              "plan_words_sure",
+              "companies",
+              "grants"
+            ],
+            "title": "BudgetProductSearch",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "year": {
             "title": "Year"
           }
@@ -13641,7 +13772,8 @@
           "plan_expenses",
           "product",
           "products",
-          "matches"
+          "matches",
+          "search"
         ],
         "title": "BudgetProducts",
         "type": "object"
@@ -60336,7 +60468,7 @@
     },
     "/api/council/budget/products": {
       "get": {
-        "description": "Produktebene eines Haushaltsjahres — was einzelne Aufgaben kosten,\nsamt Steckbrief (Kurzbeschreibung, Rechtsgrundlage, Spielraum,\nWirkungskreis, Zielgruppe) aus den Teilhaushalts-Plänen.\n\nAus den Teilhaushalts-Plänen des Ratsinformationssystems. Die Abdeckung\nist unvollständig (nicht jeder Teilhaushalt liegt für jedes Jahr als\nauslesbares Dokument vor); ``coverage_percent`` sagt, wie viel der\ngeplanten Aufwendungen die gefundenen Produkte erklären — damit die\nOberfläche das nicht als Vollbild ausgeben kann.\n\n``q``/``office``/``controllability`` filtern **serverseitig**: Mit dem Steckbrief\nträgt jede der knapp 400 Zeilen mehrere hundert Zeichen Fließtext, die\nniemand im Browser sortieren muss. ``number`` holt zusätzlich ein einzelnes\nProdukt — die Steckbrief-Ansicht braucht es auch dann, wenn der gerade\ngesetzte Filter es aus der Liste nähme.\n\n``facets`` liefert die Filterwerte mit Anzahl und dazu, wie viele\nProdukte überhaupt welches Steckbrief-Feld tragen: Die Seite weist die\nLücke aus, statt sie zu verschweigen.\n\nJedes Produkt trägt zusätzlich ``years`` — die Jahrgänge, in denen es im\nBestand steht. Gegen ``all_years`` gehalten wird daraus das\nAbdeckungs-Badge der Trefferliste (H4-04): Ein Produkt, das erst ab 2021\nvorliegt, soll das sagen, statt wie eine durchgehende Reihe auszusehen.\n\nOhne ``year`` gilt das jüngste Jahr mit Produktebene (``all_years[-1]``,\ndieselbe Liste wie ``product_years`` der Übersicht; 404, wenn es keines\ngibt). Seiten, die nur den jüngsten Stand zeigen, müssen so nicht erst die\nJahresliste abwarten, bevor sie fragen dürfen.",
+        "description": "Produktebene eines Haushaltsjahres — was einzelne Aufgaben kosten,\nsamt Steckbrief (Kurzbeschreibung, Rechtsgrundlage, Spielraum,\nWirkungskreis, Zielgruppe) aus den Teilhaushalts-Plänen.\n\nAus den Teilhaushalts-Plänen des Ratsinformationssystems. Die Abdeckung\nist unvollständig (nicht jeder Teilhaushalt liegt für jedes Jahr als\nauslesbares Dokument vor); ``coverage_percent`` sagt, wie viel der\ngeplanten Aufwendungen die gefundenen Produkte erklären — damit die\nOberfläche das nicht als Vollbild ausgeben kann.\n\n``q``/``office``/``controllability`` filtern **serverseitig**: Mit dem Steckbrief\nträgt jede der knapp 400 Zeilen mehrere hundert Zeichen Fließtext, die\nniemand im Browser sortieren muss. ``number`` holt zusätzlich ein einzelnes\nProdukt — die Steckbrief-Ansicht braucht es auch dann, wenn der gerade\ngesetzte Filter es aus der Liste nähme.\n\n``facets`` liefert die Filterwerte mit Anzahl und dazu, wie viele\nProdukte überhaupt welches Steckbrief-Feld tragen: Die Seite weist die\nLücke aus, statt sie zu verschweigen.\n\nJedes Produkt trägt zusätzlich ``years`` — die Jahrgänge, in denen es im\nBestand steht. Gegen ``all_years`` gehalten wird daraus das\nAbdeckungs-Badge der Trefferliste (H4-04): Ein Produkt, das erst ab 2021\nvorliegt, soll das sagen, statt wie eine durchgehende Reihe auszusehen.\n\n``everyday=true`` searches ``q`` with everyday words\n(``council/budget_words.py``): „Standesamt“ finds „Personenstandswesen“,\n„Theater“ the grant for the state theatre. Each product then says in\n``evidence`` where the word was found, and ``search`` names the plan's own\nwords, the municipal company responsible („Schwimmbad“) and grants whose\ntask is not in the list. ``earlier_description`` is the text of an older\nplan where the shown one has none.\n\nOhne ``year`` gilt das jüngste Jahr mit Produktebene (``all_years[-1]``,\ndieselbe Liste wie ``product_years`` der Übersicht; 404, wenn es keines\ngibt). Seiten, die nur den jüngsten Stand zeigen, müssen so nicht erst die\nJahresliste abwarten, bevor sie fragen dürfen.",
         "operationId": "haushalt_produkte_api_council_budget_products_get",
         "parameters": [
           {
@@ -60409,6 +60541,16 @@
                 "string",
                 "null"
               ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "everyday",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Everyday",
+              "type": "boolean"
             }
           }
         ],

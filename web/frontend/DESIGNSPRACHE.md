@@ -243,6 +243,16 @@ iOS-Schrift.
     Rampen neu — je Theme einmal. Wer eine Grafik auf eine solche Fläche
     stellt, schreibt keine Sonderfarben in die Komponente, sondern verlässt
     sich auf die Token — und prüft die Fläche in beiden Themes.
+  - **Wo der Balken nicht reicht, steht eine Rangliste** (seit 12/2026,
+    `board-chart.tsx`). Unter 896 px Tafelbreite tragen die Segmente des
+    Gegenbalkens keine Namen mehr; statt einer Legende aus Farbpunkten steht
+    dort je Bereich eine Zeile (`<RankingLinks>`): Name links, Betrag rechts,
+    darunter ein 6-px-Balken auf seiner Schiene in den Tönen der Tafel-Rampe,
+    die ganze Zeile führt zum Steckbrief. Fünf Zeilen, dann „Alle 13
+    Bereiche“ mit der Summe des Rests. Beide Formen stehen im Dokument, CSS
+    zeigt eine davon — gemessen wird nichts, sonst spränge die ausgelieferte
+    Seite. Ergeben die Zeilen die Gesamtsumme nicht, sagt eine letzte Zeile,
+    wie viel keinem Bereich zugeordnet ist.
   - **Zwei Maße, beide messen, keines schätzen.** Das ferne Rampenende hält
     mindestens **14 Helligkeitspunkte** Abstand zum Grund *und* mindestens
     **1,65 : 1** WCAG-Kontrast. Die zweite Zahl braucht es, weil dieselbe
@@ -1173,6 +1183,29 @@ iOS-Schrift.
   Darunter mono 9 px „SCHRITT N VON 12 · ETAPPE". Der Pfad ist ein Link zum
   Wegweiser (`/haushalt#wegweiser`), verschwindet unter 640 px ersatzlos und
   rendert auf Steckbriefen nichts.
+  **Mit `haushalt-kompakt` ist er ein Bedienelement** (`step-nav.tsx`):
+  „Schritt 3 von 12“ öffnet alle Schritte, die blaue Fläche rechts führt zum
+  nächsten; am letzten Schritt fehlt sie. Am Handy eine eigene Zeile ÜBER der
+  Überschrift, die Liste klappt im Fluss auf und schiebt die Seite; ab 640 px
+  neben der Überschrift, die Liste liegt nicht-modal darunter (zwei Spalten,
+  schließt mit Escape, Klick daneben oder Verlassen per Tab). Die Punkte
+  bleiben ab 1024 px und sind dort nur noch Anzeige.
+- **Kapitel-Kacheln (Haushalt, `overview-ways.tsx`)**: sechs Ziele direkt
+  unter der Tafel. Am Handy 3 × 2, das Zeichen über dem Wort, ohne Unterzeile;
+  ab 896 px eine Reihe aus sechs mit Unterzeile. Es sind Fragen, keine
+  Schritte: Die vollständige Reihenfolge steht hinter „Alle 12 Schritte“
+  darunter. Höchstens sechs — eine siebte Kachel macht aus dem Einstieg ein
+  Menü.
+- **Suche vor Erklärung (`task-search.tsx`)**: Eine Seite, auf der man etwas
+  Bestimmtes sucht, beginnt mit dem Suchfeld in der Tafel-Fläche, dann Filter,
+  Zahl der Treffer, Liste. Was erklärt, steht am Handy darunter, ab 1024 px
+  Inhaltsbreite als ruhiger Text ohne Karte daneben (320 px) — neben einer
+  kurzen Trefferliste bliebe sonst ein leerer Rahmen. Die Liste zeigt zehn
+  Zeilen, der Rest klappt auf und steht schon im HTML. Passt ein Treffer nicht
+  sichtbar zum Wort, trägt seine Zeile die Fundstelle mit dem Wort in halbfett;
+  heißt die Sache im Plan anders, steht das als ein Satz über der Liste. Die
+  Balken vergleichen, was in der Liste steht; bei einem einzigen Treffer gibt
+  es keinen.
 - **Seitenbühne (Haushalt, H5-02/H5-09)**: der Kopf-Blickfang jeder
   Schritt-Seite (`components/haushalt/seitenbuehne.tsx`, Fläche
   `.hh-seitenbuehne` in `app/globals.css`) — die dritte benannte Fläche neben

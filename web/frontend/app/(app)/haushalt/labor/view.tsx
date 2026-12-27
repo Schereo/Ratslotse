@@ -101,7 +101,7 @@ export default function LaborPage() {
       </div>
 
       <div className="flex items-start justify-between gap-5">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <SchrittKicker href="/haushalt/labor" />
           <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-[25px]">Haushalt selbst durchrechnen</h1>
           <p className="mt-2 max-w-[68ch] text-sm leading-relaxed text-foreground/90">

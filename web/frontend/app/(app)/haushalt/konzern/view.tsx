@@ -100,7 +100,7 @@ function KonzernSeiteInner() {
         </div>
 
         <div className="flex items-start justify-between gap-5">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <SchrittKicker href="/haushalt/konzern" />
             <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-[27px]">
               Städtische Unternehmen

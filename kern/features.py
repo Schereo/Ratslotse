@@ -594,6 +594,15 @@ FEATURES: dict[str, Feature] = {
                     "Prüfdatum entschieden. Dann läuft der Bericht nach jeder Sitzung ohne Schalter.",
         docs="sitzungen#bericht-vom-abend",
     ),
+    "haushalt-kompakt": Feature(
+        key="haushalt-kompakt",
+        description="Haushalt mit kurzen Wegen: sechs Ziele unter der Anzeigetafel statt des Wegweisers weiter "
+                    "unten, „Schritt 3 von 12“ zum Aufklappen auf jeder Schritt-Seite, und auf der Seite der "
+                    "einzelnen Aufgaben steht die Suche vor den Erklärungen (components/haushalt/).",
+        fertig_wenn="Auf dev von Tim an Handy und Rechner abgenommen und auf Prod angeschaltet; danach der alte "
+                    "Kopf der Übersicht, der alte Schritt-Pfad und die alte Aufgaben-Seite raus.",
+        docs="haushalt#kurze-wege",
+    ),
     "live-faktencheck": Feature(
         key="live-faktencheck",
         description="Live-Faktencheck im Sitzungs-Mitschnitt: prüft Tatsachenbehauptungen "

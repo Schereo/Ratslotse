@@ -628,13 +628,13 @@ export default function SchuldenPage() {
             Schritt-Zeichen über dem Quelle-Knopf — die Spalte ist so hoch wie
             der Text, eine Unterkanten-Ausrichtung hätte nichts mehr zu tun. */}
         <div className="flex items-start justify-between gap-5">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <SchrittKicker href="/haushalt/schulden" />
             <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-[27px]">
               Schulden der Stadt
             </h1>
           </div>
-          <div className="flex flex-none flex-col items-end gap-2.5">
+          <div className="hidden flex-none flex-col items-end gap-2.5 sm:flex">
             <SchrittPfad href="/haushalt/schulden" />
             {quelleUrl && (
               <a href={quelleUrl} target="_blank" rel="noopener noreferrer"
