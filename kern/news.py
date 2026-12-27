@@ -70,6 +70,17 @@ def _version_kurz(version: str) -> str:
     return ".".join(teile[:2]) if len(teile) >= 2 else version
 
 
+def _logo(release: Release) -> str:
+    """Das Logo der Ausgabe über der Überschrift; ohne eins steht dort nichts
+    (Lotti trägt schon der Kopf der Hülle)."""
+    if not release.logo_png:
+        return ""
+    return (
+        f"<img src='{digest_email.absolut(release.logo_png)}' alt='' width='104' height='104' "
+        "style='display:block;width:104px;height:104px;border:0;margin:0 0 14px'>"
+    )
+
+
 def _highlight_block(h: releases.Highlight, nr: int) -> str:
     """Ein Feature als eigene Karte: Szene oben (verlinkt), darunter Nummer,
     Titel, Satz und der Weg dorthin als Verb („Mein Viertel ausprobieren →")."""
@@ -128,6 +139,7 @@ def body_html(release: Release) -> str:
         f"bei Ratslotse gibt es {zahl} neue Möglichkeiten, die Arbeit des Rates "
         "nachzuvollziehen. Wenn du dich das nächste Mal anmeldest, findest du zu jeder "
         "Neuerung ein kurzes Video.</p>",
+        _logo(release),
         f"<div style='font-size:12px;font-weight:700;letter-spacing:0.12em;color:{_SIGNAL}'>"
         f"NEU IN VERSION {html.escape(_version_kurz(release.version))}</div>",
         # Nicht der Name der Karte („Das Erklär-Update“): In der Mail sagt die

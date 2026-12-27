@@ -229,6 +229,13 @@ class Release:
     #: gezeigt — samt Lotti, Mein Viertel und Ideen aus anderen Städten, die
     #: dort aus sind. Auf dev (``FEATURE_FLAGS=*``) bleibt sie sichtbar.
     schalter: tuple[str, ...] = ()
+    #: Ein eigenes Bild für die Ausgabe, rund, neben ihrem Namen: auf der Karte,
+    #: in der Zeile nach dem ersten Besuch und in der Mail. Ohne Logo steht dort
+    #: Lotti. ``logo`` ist das SVG fürs Web (darin darf sich einmal etwas
+    #: bewegen), ``logo_png`` dasselbe Bild für App und Mail, die kein SVG
+    #: zeichnen. Beide oder keins (``tests/test_releases.py``).
+    logo: str | None = None
+    logo_png: str | None = None
 
 
 #: Alle Releases mit Karte, **neueste zuerst**.
@@ -246,71 +253,45 @@ RELEASES: tuple[Release, ...] = (
         schalter=("punkt-seite", "sitzung-kurs", "beschluss-chat", "vorschlagsfragen",
                   "themenseiten", "themenakten"),
         teaser="Neues rund um die Sitzungen des Rats, je ein kurzes Video.",
+        logo="/neuigkeiten/4.0.0/logo.svg",
+        logo_png="/neuigkeiten/4.0.0/logo.png",
         highlights=(
+            # Bis 27.12.2026 zwei Highlights, die Sitzung und die Seite je Punkt.
+            # Für Tim zwei Hälften desselben Features, und am meisten wert VOR
+            # der Sitzung: So erzählen es Text und Clip.
             Highlight(
                 mail_image="/neuigkeiten/4.0.0/sitzung-szene.jpg",
-                title="Die ganze Sitzung auf einen Blick",
-                text="Öffne unter „Sitzungen“ eine Sitzung des Rats oder eines Ausschusses. Der "
-                     "Verlauf zeigt jeden Punkt von Beginn bis Schluss, darunter stehen die "
-                     "wichtigsten Punkte und die Tagesordnung. Nach einer Ratssitzung findest "
-                     "du dort auch die vorläufigen Ergebnisse, lange bevor das Protokoll da ist.",
+                title="Vor der Sitzung wissen, worum es geht",
+                text="Öffne unter „Sitzungen“ den nächsten Termin. Der Verlauf zeigt alle Punkte, "
+                     "darunter stehen die wichtigsten. Jeder Punkt hat seine eigene Seite: worum es "
+                     "geht, wo er schon beraten wurde und welche Unterlagen es gibt. Nach der "
+                     "Sitzung steht dort auch, wie es ausging.",
                 url="/council/sitzung?ksinr=4715",
-                tagline="Verlauf, wichtige Punkte und Ergebnisse.",
+                tagline="Verlauf, Punkte und Unterlagen.",
                 action="Sitzung ansehen",
                 color="primary",
                 media=Media(
                     kind="video", src="/neuigkeiten/4.0.0/sitzung.mp4", poster="/neuigkeiten/4.0.0/sitzung.webp",
-                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=26.7,
-                    alt="Die Ratssitzung vom 21. Dezember 2026: der Verlauf mit einer "
-                        "Station je Punkt, darunter die wichtigsten Punkte und die "
-                        "Tagesordnung mit Ergebnissen.",
+                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=30.3,
+                    alt="Drei Tage vor der Ratssitzung vom 21. Dezember 2026: der Verlauf "
+                        "mit einer Station je Punkt, die wichtigsten Punkte, dann die Seite "
+                        "zu den Parkgebühren mit Kurzfassung, Vorgeschichte und Unterlagen.",
                 ),
                 media_narrow=Media(
                     kind="video", aspect="6/13",
                     src="/neuigkeiten/4.0.0/sitzung-mobil.mp4", poster="/neuigkeiten/4.0.0/sitzung-mobil.webp",
-                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=20.4,
-                    alt="Dieselbe Ratssitzung am Telefon: der Verlauf, die wichtigsten "
-                        "Punkte und die Tagesordnung mit Ergebnissen.",
+                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=29.7,
+                    alt="Dieselbe Sitzung am Telefon: der Verlauf, die wichtigsten Punkte "
+                        "und die Seite zu den Parkgebühren mit Kurzfassung, Vorgeschichte "
+                        "und Unterlagen.",
                 ),
                 media_ios=Media(
                     kind="video", aspect="1080/2350",
                     src="/neuigkeiten/4.0.0/sitzung-ios.mp4", poster="/neuigkeiten/4.0.0/sitzung-ios.webp",
-                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=24.8,
+                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=28.6,
                     alt="In der App: Unter „Sitzungen“ öffnet sich die Ratssitzung vom "
-                        "21. Dezember 2026 mit dem Verlauf, den wichtigsten Punkten "
-                        "und den Ergebnissen.",
-                ),
-            ),
-            Highlight(
-                mail_image="/neuigkeiten/4.0.0/punkt-szene.jpg",
-                title="Jeder Punkt hat seine eigene Seite",
-                text="Tipp in der Tagesordnung auf einen Punkt. Auf seiner Seite steht, was "
-                     "beschlossen wurde und was vorher vorgeschlagen war. Dazu siehst du, wo "
-                     "der Punkt schon beraten wurde, und findest alle Unterlagen.",
-                url="/council/punkt?ksinr=4715&top=%C3%96%2012.1",
-                tagline="Beschluss, Vorschlag und Unterlagen.",
-                action="Punkt ansehen",
-                color="primary",
-                media=Media(
-                    kind="video", src="/neuigkeiten/4.0.0/punkt.mp4", poster="/neuigkeiten/4.0.0/punkt.webp",
-                    cover="/neuigkeiten/4.0.0/punkt-titel.webp", duration=25.5,
-                    alt="Der Punkt zu den Parkgebühren: oben, was der Rat beschlossen hat, "
-                        "darunter der Vorschlag, dann die Vorgeschichte und die Unterlagen.",
-                ),
-                media_narrow=Media(
-                    kind="video", aspect="6/13",
-                    src="/neuigkeiten/4.0.0/punkt-mobil.mp4", poster="/neuigkeiten/4.0.0/punkt-mobil.webp",
-                    cover="/neuigkeiten/4.0.0/punkt-titel.webp", duration=26.0,
-                    alt="Derselbe Punkt am Telefon: der Beschluss zu den Parkgebühren, der "
-                        "Vorschlag, die Vorgeschichte und die Unterlagen.",
-                ),
-                media_ios=Media(
-                    kind="video", aspect="1080/2350",
-                    src="/neuigkeiten/4.0.0/punkt-ios.mp4", poster="/neuigkeiten/4.0.0/punkt-ios.webp",
-                    cover="/neuigkeiten/4.0.0/punkt-titel.webp", duration=21.5,
-                    alt="In der App: Von der Sitzung führt ein Tipp zum Punkt über "
-                        "die Parkgebühren, mit Beschluss, Vorschlag, Vorgeschichte "
-                        "und Unterlagen.",
+                        "21. Dezember 2026 mit Verlauf und wichtigsten Punkten, von dort "
+                        "die Seite zu den Parkgebühren mit Vorgeschichte und Unterlagen.",
                 ),
             ),
             Highlight(
@@ -327,16 +308,16 @@ RELEASES: tuple[Release, ...] = (
                     kind="video", src="/neuigkeiten/4.0.0/frage.mp4", poster="/neuigkeiten/4.0.0/frage.webp",
                     cover="/neuigkeiten/4.0.0/frage-titel.webp", duration=23.0,
                     alt="Am Punkt zu den Mensen der Grundschulen wird gefragt, was das "
-                        "Mittagessen künftig kostet. Die Antwort nennt den Betrag, ein "
-                        "Klick auf die Quelle zeigt die Stelle in der Anlage.",
+                        "Mittagessen künftig kostet. Die Antwort nennt beide Preise, über "
+                        "die der Rat noch entscheidet, ein Klick auf die Quelle zeigt "
+                        "die Stelle in der Anlage.",
                 ),
                 media_narrow=Media(
                     kind="video", aspect="6/13",
                     src="/neuigkeiten/4.0.0/frage-mobil.mp4", poster="/neuigkeiten/4.0.0/frage-mobil.webp",
                     cover="/neuigkeiten/4.0.0/frage-titel.webp", duration=21.6,
-                    alt="Dieselbe Frage am Telefon: Die Antwort nennt den Preis des "
-                        "Mittagessens, ein Tipp auf die Quelle zeigt die Stelle in der "
-                        "Anlage.",
+                    alt="Dieselbe Frage am Telefon: Die Antwort nennt beide Preise, ein "
+                        "Tipp auf die Quelle zeigt die Stelle in der Anlage.",
                 ),
                 media_ios=Media(
                     kind="video", aspect="1080/2350",
@@ -836,6 +817,7 @@ def as_dict(release: Release, client: str = "web") -> dict:
         "date": release.date,
         "title": release.title,
         "teaser": release.teaser,
+        "logo": release.logo_png if client in NATIVE_CLIENTS else release.logo,
         "highlights": [
             {"title": h.title, "text": h.text, "url": h.url,
              "media": medium(h.media_ios if nativ else h.media),

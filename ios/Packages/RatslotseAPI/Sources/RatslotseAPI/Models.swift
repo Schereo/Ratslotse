@@ -2527,17 +2527,20 @@ public struct ReleaseNews: Codable, Sendable {
     /// Eine Zeile unter dem Titel („Drei neue Wege durch den Rat — je ein
     /// kurzes Video."); seit 3.0.0, bei älteren Ausgaben nil.
     public let teaser: String?
+    /// The release's own round picture (PNG, path on the server); nil = Lotti.
+    public let logo: String?
     public let highlights: [ReleaseHighlight]
 
     enum CodingKeys: String, CodingKey {
-        case version, date, title, teaser, highlights
+        case version, date, title, teaser, logo, highlights
     }
 
-    public init(version: String, date: String, title: String, teaser: String? = nil, highlights: [ReleaseHighlight]) {
+    public init(version: String, date: String, title: String, teaser: String? = nil, logo: String? = nil, highlights: [ReleaseHighlight]) {
         self.version = version
         self.date = date
         self.title = title
         self.teaser = teaser
+        self.logo = logo
         self.highlights = highlights
     }
 
@@ -2547,6 +2550,7 @@ public struct ReleaseNews: Codable, Sendable {
         date = try values.decode(String.self, forKey: .date)
         title = try values.decode(String.self, forKey: .title)
         teaser = try values.decodeIfPresent(String.self, forKey: .teaser)
+        logo = try values.decodeIfPresent(String.self, forKey: .logo)
         highlights = try values.decode([ReleaseHighlight].self, forKey: .highlights)
     }
 }
