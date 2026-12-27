@@ -792,13 +792,16 @@ iOS-Schrift.
   - **Zahl und Reihenfolge stehen direkt über der Liste:** „136 Vorgänge · 189
     Beratungen“, gegenüber der Umschalter Neueste | Wichtigste, alles Seltene
     hinter „Mehr“. Der KI-Stern hängt einmal an der Zahl, er steht für alle
-    Kurztexte darunter.
+    Kurztexte darunter. Ab `md` stehen am rechten Rand derselben Zeile die
+    kleinen Seitenzahlen, neben einer Vorschau über deren Spalte.
   - **Am Handy** öffnet ein Zeichen im Feld die Filter an Ort und Stelle, kein
-    Blatt von unten. Was gefiltert ist, steht als Chip mit × unter dem Feld.
+    Blatt von unten. Was gefiltert ist, steht als Chip mit × unter dem Feld,
+    ebenso eine Reihenfolge außer Neueste und Wichtigste. Der Knopf „20
+    Vorgänge anzeigen“ schließt die Filter und führt an den Listenanfang.
 - **Vorgangskarte** (`MatterCard`, seit 4.0.0): ein Treffer je Vorgang, nicht je
   Beratung. Titel, Kurzfassung (amtlicher Text nur ohne sie), eine Zeile mit
   Vorlage, Betrag und Abstimmung, dazu die **Stationen**: Punkt in der
-  Ergebnisfarbe, Ausschuss, Datum und Ergebnis als Wort. Vorn die Station, die
+  Ergebnisfarbe, Ausschuss, TOP, Datum und Ergebnis als Wort. Vorn die Station, die
   entschieden hat; dorthin führt die Karte, jede andere Station zu ihrem eigenen
   Beschluss. Ab 42 rem Kartenbreite stehen sie als rechte Spalte hinter einer
   Haarlinie, darunter als Zeilen (Handy 44 px hoch). Mehr als vier weitere
@@ -806,7 +809,9 @@ iOS-Schrift.
   - Trifft ein Filter nur eine Station, spricht die Karte für diese; die anderen
     bleiben mit hohlem Punkt und „nicht im Filter“ stehen.
   - Die Vorschau daneben (ab 1360 px) zeigt die angeklickte Station; Karte und
-    Station sind dann markiert.
+    Station sind dann markiert. Enter öffnet gleich die ganze Seite: Für die
+    Tastatur steht die Vorschau erst hinter allen Karten. Wer von der Seite
+    zurückkommt, findet Listenstelle und Vorschau wieder vor.
 - **Bericht aus Bausteinen** (Recherche Plus, `components/bericht-bausteine.tsx`,
   seit 12/2026): Das Modell wählt die Form, die Komponenten folgen den Mustern
   hier. **Kopf jedes Abschnitts:** Zeichen in einer 28-px-Kachel (Radius 8,

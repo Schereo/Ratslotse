@@ -1,11 +1,11 @@
 "use client";
 
 import { SlidersHorizontal, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AbrufFehler } from "@/components/abruf-fehler";
 import { Aufklapp } from "@/components/aufklapp";
 import { BeschlussVorschau } from "@/components/beschluss-vorschau";
-import { FilterChipRow, FilterFields, SORTS, activeFilters } from "@/components/council-search/filters";
+import { FilterChipRow, FilterFields, SORTS, TREFFLAECHE, activeFilters } from "@/components/council-search/filters";
 import { FragZeile, ThemenseiteKarte, TrefferZahl, WeitereThemen } from "@/components/council-search/head-parts";
 import { MatterCard, type MatterHit } from "@/components/council-search/matter-card";
 import { SearchBox } from "@/components/council-search/search-box";
@@ -16,7 +16,7 @@ import { Button, CardListSkeleton, EmptyState, Pagination, Segmented } from "@/c
 import { highlightQueryFor } from "@/lib/frage-erkennung";
 import { decisionHref } from "@/lib/routes";
 import { reportUiEvent } from "@/lib/ui-events";
-import { merkeSuchtreffer } from "@/lib/use-suchkontext";
+import { merkeSuchtreffer, zuletztGeoeffnet } from "@/lib/use-suchkontext";
 import { useVorschauPlatz } from "@/lib/use-ultra";
 import { cn } from "@/lib/utils";
 
@@ -36,18 +36,31 @@ const de = (n: number) => n.toLocaleString("de-DE");
 export function SearchView({ committees }: { committees: string[] }) {
   const s = useDecisionSearch({ grouped: true });
   const {
-    suchadresse, q, query, setQ, setUrlParam, setUrlParams, mode, isReport, outcome, party, topicId, topicName, topicCapped,
-    decisions, total, mattersTotal, otherCategoryTotal, correctedQuery, topicHits, topicPage,
-    loading, ladeFehler, sort, setSort, page, totalPages, changePage, listRef, frageHinweis, activeFilterCount,
+    suchadresse, q, query, setQ, setUrlParam, setUrlParams, mode, isReport, outcome, party, showSubvotes, topicId, topicName, topicCapped,
+    decisions, total, totalLabel, noun, mattersTotal, otherCategoryTotal, correctedQuery, topicHits, topicPage,
+    loading, ladeFehler, sort, setSort, page, totalPages, changePage, toList, listRef, frageHinweis, activeFilterCount,
   } = s;
   const [filterOffen, setFilterOffen] = useState(false);
+  // Counts how often the filters were left for the list: a new key shuts them
+  // at once, without the movement, so the jump to the list lands where it should.
+  const [filterRunde, setFilterRunde] = useState(0);
+  // The box cuts off what sticks out while it opens (300 ms). After that it must
+  // not: the calendar of the period opens over its lower edge.
+  const [filterFrei, setFilterFrei] = useState(false);
+  useEffect(() => {
+    if (!filterOffen) { setFilterFrei(false); return; }
+    const id = window.setTimeout(() => setFilterFrei(true), 350);
+    return () => window.clearTimeout(id);
+  }, [filterOffen]);
   const platz = useVorschauPlatz();
   const [gewaehlt, setGewaehlt] = useState<number | null>(null);
   const hits = decisions as unknown as MatterHit[];
-  // The chosen decision, else what the first card leads to. One that is no
-  // longer in the list after a new search falls back to the first.
+  // The hit someone just came back from.
+  const zuletzt = hits.length > 0 ? zuletztGeoeffnet(suchadresse) : null;
+  // The chosen decision, else the one opened last, else what the first card
+  // leads to. One that is no longer in the list after a new search is skipped.
   const vorschauId = platz && hits.length > 0
-    ? (hits.some((h) => h.stations.some((st) => st.id === gewaehlt)) ? gewaehlt : hits[0].id)
+    ? ([gewaehlt, zuletzt].find((id) => id != null && hits.some((h) => h.stations.some((st) => st.id === id))) ?? hits[0].id)
     : null;
 
   const filter = activeFilters(s).map((f) => f.key !== "district" ? f : {
@@ -61,15 +74,54 @@ export function SearchView({ committees }: { committees: string[] }) {
 
   const matters = mattersTotal ?? total;
   const plus = topicCapped ? "+" : "";
-  const vorgaenge = `${de(matters)}${plus} ${matters === 1 && !plus ? "Vorgang" : "Vorgänge"}`;
+  // Under an own topic the same number is called what the topic's card calls it
+  // („Alle 8 Beschlüsse"), see `noun`.
+  const vorgaenge = topicId && total === matters ? `${totalLabel} ${noun}`
+    : `${de(matters)}${plus} ${matters === 1 && !plus ? "Vorgang" : "Vorgänge"}`;
   // A second number only where it says something: some matter was decided twice.
   const beratungen = total === matters ? null
     : `${de(total)}${plus} ${isReport ? "Berichte" : mode === "vote" || topicId ? "Beschlüsse" : "Beratungen"}`;
   const leer = !loading && !ladeFehler && decisions.length === 0;
   const gemeldet = () => { if (query) reportUiEvent("search_hit_opened"); };
   const hervorheben = highlightQueryFor(query, correctedQuery);
+  const hrefFor = (id: number) => `${decisionHref(id)}&suche=${encodeURIComponent(`${suchadresse}#beschluss-${id}`)}`;
+  /** The way back leads to the station itself, or to its card if the line is folded away. */
+  const ausVorschau = (link: HTMLAnchorElement, id: number) => {
+    gemeldet();
+    const karte = hits.find((h) => h.stations.some((st) => st.id === id));
+    merkeSuchtreffer(suchadresse, link,
+      document.getElementById(`beschluss-${id}`) ?? document.getElementById(`beschluss-${karte?.id}`) ?? undefined);
+  };
 
-  const weitereSortierung = WEITERE_SORTIERUNGEN.some((o) => o.value === sort) ? sort : "";
+  const weitereSortierung = WEITERE_SORTIERUNGEN.find((o) => o.value === sort);
+  // Small pages at the right end of the row with the count (Tim's wish, 12.08.),
+  // so nobody has to scroll past fifty cards to turn one.
+  const blaettern = (
+    <Pagination compact page={page} totalPages={totalPages} onChange={(p) => changePage(p, false)}
+      className="ml-auto hidden md:flex [&>button]:after:absolute [&>button]:after:inset-x-0 [&>button]:after:-inset-y-2 [&>button]:after:content-[''] [&>button]:relative" />
+  );
+  const zaehlzeile = (
+    <div className={cn("mb-3", vorschauId != null && cn(SPALTEN, "items-center"))}>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <TrefferZahl vorgaenge={vorgaenge} beratungen={beratungen}
+          zusatz={correctedQuery && query ? `Treffer für „${correctedQuery}“` : undefined} />
+        <div className="flex flex-wrap items-center gap-1">
+          <Segmented
+            value={sort}
+            onChange={(v) => setSort(v === NEUESTE ? "" : v)}
+            options={[{ value: NEUESTE, label: "Neueste" }, { value: WICHTIGSTE, label: "Wichtigste" }]}
+            className={TREFFLAECHE}
+          />
+          <div className="hidden md:block">
+            <ChipPopover ghost label="Mehr" name="Weitere Sortierungen" value={weitereSortierung?.value ?? ""} options={WEITERE_SORTIERUNGEN} onChange={setSort} />
+          </div>
+        </div>
+        {otherCategoryTotal > 0 && query && mode !== "all" && <AndereArt s={s} />}
+        {vorschauId == null && blaettern}
+      </div>
+      {vorschauId != null && blaettern}
+    </div>
+  );
 
   return (
     <div>
@@ -78,7 +130,7 @@ export function SearchView({ committees }: { committees: string[] }) {
           large
           withHistory
           tour="beschluss-suche"
-          placeholder={isReport ? "Berichte durchsuchen…" : "Suchen (z. B. Haushalt, Radwege)…"}
+          placeholder={isReport ? "Berichte durchsuchen" : "Suchen, z. B. Kita"}
           value={q}
           onChange={setQ}
           action={
@@ -99,10 +151,10 @@ export function SearchView({ committees }: { committees: string[] }) {
       </div>
 
       <div id="suche-filter" className="md:hidden">
-        <Aufklapp offen={filterOffen}>
+        <Aufklapp key={filterRunde} offen={filterOffen} className={filterOffen && filterFrei ? "[&>div]:overflow-visible" : undefined}>
           <div className="mt-2 rounded-xl border border-border bg-card p-4">
-            <FilterFields s={s} committees={committees} />
-            <Button className="mt-4 h-11 w-full" onClick={() => setFilterOffen(false)}>
+            <FilterFields s={s} committees={committees} touch />
+            <Button className="mt-4 h-11 w-full" onClick={() => { setFilterOffen(false); setFilterRunde(filterRunde + 1); toList("instant"); }}>
               {loading ? "Treffer anzeigen" : `${vorgaenge} anzeigen`}
             </Button>
           </div>
@@ -111,10 +163,15 @@ export function SearchView({ committees }: { committees: string[] }) {
       <FilterChipRow s={s} committees={committees} withSort={false} />
 
       <AktiveFilter
-        filter={filter}
+        // An order that is not one of the two next to the count shows nowhere
+        // else on the phone, where „Mehr" is hidden.
+        filter={weitereSortierung ? [...filter, {
+          key: "sort", name: "Sortierung", label: weitereSortierung.label, clear: () => setSort(""),
+        }] : filter}
         immer={[
           party && { key: "party", label: `Anträge von ${party}`, clear: () => setUrlParam("party", "") },
           topicId && { key: "topic", label: `Thema: ${topicName || `#${topicId}`}`, clear: () => setUrlParam("topic", "") },
+          showSubvotes && { key: "subvotes", label: "Mit Änderungsanträgen", clear: () => setUrlParam("subvotes", "") },
         ].filter((f): f is Filter => !!f)}
       />
 
@@ -132,7 +189,7 @@ export function SearchView({ committees }: { committees: string[] }) {
         ref={listRef}
         tabIndex={-1}
         aria-busy={loading || undefined}
-        className={cn("mt-5 outline-none", loading && decisions.length > 0 && "liste-laedt")}
+        className={cn("mt-5 scroll-mt-[calc(env(safe-area-inset-top)+4.75rem)] outline-none lg:scroll-mt-6", loading && decisions.length > 0 && "liste-laedt")}
       >
         {loading && decisions.length === 0 ? (
           <CardListSkeleton rows={5} />
@@ -158,24 +215,9 @@ export function SearchView({ committees }: { committees: string[] }) {
                 : `${vorgaenge}${beratungen ? `, ${beratungen}` : ""}${query ? ` zu ${query}` : ""}`
                   + (totalPages > 1 ? `, Seite ${page} von ${totalPages}` : "")}
             </p>
+            {zaehlzeile}
             <div className={vorschauId != null ? cn(SPALTEN, "items-start") : undefined}>
               <div className="min-w-0">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                  <TrefferZahl vorgaenge={vorgaenge} beratungen={beratungen}
-                    zusatz={correctedQuery && query ? `Treffer für „${correctedQuery}“` : undefined} />
-                  <div className="flex flex-wrap items-center gap-1">
-                    <Segmented
-                      value={sort}
-                      onChange={(v) => setSort(v === NEUESTE ? "" : v)}
-                      options={[{ value: NEUESTE, label: "Neueste" }, { value: WICHTIGSTE, label: "Wichtigste" }]}
-                      className={TREFFLAECHE}
-                    />
-                    <div className="hidden md:block">
-                      <ChipPopover ghost label="Mehr" name="Weitere Sortierungen" value={weitereSortierung} options={WEITERE_SORTIERUNGEN} onChange={setSort} />
-                    </div>
-                  </div>
-                  {otherCategoryTotal > 0 && query && mode !== "all" && <AndereArt s={s} />}
-                </div>
                 <div className="space-y-2.5">
                   {hits.map((d, i) => (
                     <MatterCard
@@ -183,9 +225,10 @@ export function SearchView({ committees }: { committees: string[] }) {
                       d={d}
                       query={hervorheben}
                       rang={i}
-                      hrefFor={(id) => `${decisionHref(id)}&suche=${encodeURIComponent(`${suchadresse}#beschluss-${id}`)}`}
+                      hrefFor={hrefFor}
                       onOpen={(link) => { gemeldet(); merkeSuchtreffer(suchadresse, link); }}
-                      onVorschau={vorschauId != null ? setGewaehlt : undefined}
+                      onVorschau={vorschauId != null ? (id) => { gemeldet(); setGewaehlt(id); } : undefined}
+                      zuletzt={zuletzt}
                       gewaehlt={vorschauId != null && d.stations.some((st) => st.id === vorschauId) ? vorschauId : null}
                       mitFrage
                     />
@@ -195,6 +238,7 @@ export function SearchView({ committees }: { committees: string[] }) {
               </div>
               {vorschauId != null && (
                 <BeschlussVorschau key={vorschauId} id={vorschauId}
+                  href={hrefFor(vorschauId)} onOeffnen={(link) => ausVorschau(link, vorschauId)}
                   className="sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto" />
               )}
             </div>
@@ -217,10 +261,7 @@ function AndereArt({ s }: { s: DecisionSearch }) {
   );
 }
 
-/** The segments are 32 px high; the area they react to is 44. */
-const TREFFLAECHE = "[&>button]:after:absolute [&>button]:after:inset-x-0 [&>button]:after:-inset-y-1.5 [&>button]:after:content-['']";
-
-type Filter = { key: string; label: string; clear: () => void };
+type Filter = { key: string; label: string; clear: () => void; name?: string };
 
 /** What narrows the list, each with one tap to take it off. From `md` on the
  *  chips above the list show their filters themselves; only what has no chip
@@ -228,7 +269,7 @@ type Filter = { key: string; label: string; clear: () => void };
 function AktiveFilter({ filter, immer }: { filter: Filter[]; immer: Filter[] }) {
   if (!filter.length && !immer.length) return null;
   const chip = (f: Filter, className?: string) => (
-    <button key={f.key} type="button" onClick={f.clear} aria-label={`Filter „${f.label}“ entfernen`}
+    <button key={f.key} type="button" onClick={f.clear} aria-label={`${f.name ?? "Filter"} „${f.label}“ entfernen`}
       className={cn("group flex min-h-11 max-w-full items-center maus:min-h-9", className)}>
       <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-primary/10 py-1.5 pl-3 pr-2.5 text-meta font-medium leading-none text-primary transition-colors group-hover:bg-primary/15">
         <span className="truncate leading-normal">{f.label}</span>

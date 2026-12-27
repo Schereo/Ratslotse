@@ -75,8 +75,18 @@ export function activeFilters(s: DecisionSearch): { key: string; label: string; 
   ].filter((f): f is { key: string; label: string; clear: () => void } => !!f);
 }
 
+/** The segments are 32 px high; the area they react to is 44. */
+export const TREFFLAECHE = "[&>button]:after:absolute [&>button]:after:inset-x-0 [&>button]:after:-inset-y-1.5 [&>button]:after:content-['']";
+
 /** Every filter as a form — what the phone opens. */
-export function FilterFields({ s, committees }: { s: DecisionSearch; committees: string[] }) {
+export function FilterFields({ s, committees, touch = false }: {
+  s: DecisionSearch; committees: string[];
+  /** Fields of 44 px, and segments so tight that the four results share a row
+   *  from 360 px on. Off in the old sheet, which goes with `suche-vorgaenge`. */
+  touch?: boolean;
+}) {
+  const segmente = touch ? cn(TREFFLAECHE, "[&>button]:px-1") : "overflow-x-auto";
+  const hoch = touch ? "h-11" : undefined;
   const {
     mode, outcome, setOutcome, field, fields, committee, setCommittee, districtValue, districtCount,
     primaryPlaces, secondaryPlaces, sort, setSort, dateFrom, dateTo, showSubvotes, setUrlParam, setUrlParams,
@@ -85,7 +95,7 @@ export function FilterFields({ s, committees }: { s: DecisionSearch; committees:
     <div className="space-y-3">
       <FilterField label="Art">
         <Segmented
-          className="overflow-x-auto"
+          className={segmente}
           value={mode}
           onChange={(m) => setUrlParams({ cat: m === "all" ? "" : m, outcome: m === "report" ? "" : outcome })}
           options={[
@@ -98,7 +108,7 @@ export function FilterFields({ s, committees }: { s: DecisionSearch; committees:
       {mode !== "report" && (
         <FilterField label="Ergebnis">
           <Segmented
-            className="overflow-x-auto"
+            className={segmente}
             value={outcome}
             onChange={(o) => { setOutcome(o); }}
             options={OUTCOME_CHIPS.map((o) => ({ value: o.value, label: o.label }))}
@@ -108,20 +118,20 @@ export function FilterFields({ s, committees }: { s: DecisionSearch; committees:
       <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
         {fields.length > 0 && (
           <FilterField label="Themenfeld">
-            <Select value={field} onChange={(e) => setUrlParam("field", e.target.value)}>
+            <Select className={hoch} value={field} onChange={(e) => setUrlParam("field", e.target.value)}>
               <option value="">Alle Themenfelder</option>
               {fields.map((f) => <option key={f.key} value={f.key}>{f.label} ({f.count})</option>)}
             </Select>
           </FilterField>
         )}
         <FilterField label="Ausschuss">
-          <Select value={committee} onChange={(e) => { setCommittee(e.target.value); }}>
+          <Select className={hoch} value={committee} onChange={(e) => { setCommittee(e.target.value); }}>
             <option value="">Alle Ausschüsse</option>
             {committees.map((c) => <option key={c} value={c} title={c}>{shortCommittee(c)}</option>)}
           </Select>
         </FilterField>
         <FilterField label="Ortsbezug">
-          <Select value={districtValue} onChange={(e) => setUrlParam("district", e.target.value)}>
+          <Select className={hoch} value={districtValue} onChange={(e) => setUrlParam("district", e.target.value)}>
             <option value="">Alle Orte</option>
             <optgroup label="Ortsbereiche">
               {primaryPlaces.map((item) => (
@@ -136,15 +146,15 @@ export function FilterFields({ s, committees }: { s: DecisionSearch; committees:
           </Select>
         </FilterField>
         <FilterField label="Sortierung">
-          <Select value={sort} onChange={(e) => { setSort(e.target.value); }}>
+          <Select className={hoch} value={sort} onChange={(e) => { setSort(e.target.value); }}>
             {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
           </Select>
         </FilterField>
       </div>
       <FilterField label="Zeitraum">
         <div className="grid grid-cols-2 gap-2">
-          <DateField value={dateFrom} onChange={(v) => setUrlParam("date_from", v)} />
-          <DateField value={dateTo} onChange={(v) => setUrlParam("date_to", v)} />
+          <DateField className={touch ? "[&>button]:h-11" : undefined} value={dateFrom} onChange={(v) => setUrlParam("date_from", v)} />
+          <DateField className={touch ? "[&>button]:h-11" : undefined} value={dateTo} onChange={(v) => setUrlParam("date_to", v)} />
         </div>
       </FilterField>
       {/* Design 23a: Änderungsanträge hängen normal als Kontext am Ursprungs-
@@ -156,6 +166,7 @@ export function FilterFields({ s, committees }: { s: DecisionSearch; committees:
           aria-pressed={showSubvotes}
           className={cn(
             "inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors",
+            touch && "min-h-11",
             showSubvotes ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:bg-muted",
           )}
         >

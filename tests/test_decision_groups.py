@@ -25,6 +25,11 @@ DECISIONS = [
     (7, 20, 4, "26/0500", "Haushaltssatzung 2027", "accepted", 95),
     (8, 20, 5, "26/0500", "Wirtschaftsplan Eigenbetrieb Hafen 2027", "accepted", 40),
     (9, 10, 4, "26/0500", "Haushaltssatzung 2027", "postponed", 50),
+    # Without a number the title alone decides: close by it is the same matter,
+    # two years earlier it was about other people.
+    (10, 20, 6, "26/0600", "Umbesetzung von Ausschüssen und Gremien", "accepted", None),
+    (11, 10, 5, None, "Umbesetzung von Ausschüssen und Gremien", "accepted", None),
+    (12, 5, 1, None, "Umbesetzung von Ausschüssen und Gremien", "accepted", None),
 ]
 
 
@@ -34,7 +39,7 @@ def grouping(tmp_path):
     store._conn.executemany(
         "INSERT INTO council_sessions (ksinr, committee, session_date, session_time, location, fetched_at) "
         "VALUES (?, ?, ?, '', '', '2026-12-01')",
-        [(10, "Ausschuss für Finanzen", "2026-11-04"), (20, "Rat", "2026-11-30")])
+        [(5, "Rat", "2024-02-26"), (10, "Ausschuss für Finanzen", "2026-11-04"), (20, "Rat", "2026-11-30")])
     store._conn.executemany(
         "INSERT INTO council_decisions (id, ksinr, position, item_number, template_number, title, outcome, "
         "importance, kind) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'decision')",
@@ -49,20 +54,20 @@ def _ids(hit):
 
 
 def test_what_belongs_together(grouping):
-    total, hits = decision_groups.page(grouping, range(1, 10), narrowed=False, today=TODAY)
-    assert sorted(sorted(_ids(h)) for h in hits) == [[1, 2], [3, 4], [5], [6], [7, 9], [8]]
-    assert total == 6
+    total, hits = decision_groups.page(grouping, range(1, 13), narrowed=False, today=TODAY)
+    assert sorted(sorted(_ids(h)) for h in hits) == [[1, 2], [3, 4], [5], [6], [7, 9], [8], [10, 11], [12]]
+    assert total == 8
 
 
 @pytest.mark.parametrize("sort", ["date_desc", "date_asc", "importance", "interest", "faction"])
 def test_every_matter_is_on_exactly_one_page(grouping, sort):
     leads = []
-    for offset in range(0, 6, 2):
+    for offset in range(0, 8, 2):
         total, hits = decision_groups.page(
-            grouping, range(1, 10), narrowed=False, sort=sort, limit=2, offset=offset, today=TODAY)
-        assert (total, len(hits)) == (6, 2)
+            grouping, range(1, 13), narrowed=False, sort=sort, limit=2, offset=offset, today=TODAY)
+        assert (total, len(hits)) == (8, 2)
         leads += [h.lead for h in hits]
-    assert sorted(leads) == [2, 4, 5, 6, 7, 8]
+    assert sorted(leads) == [2, 4, 5, 6, 7, 8, 10, 12]
 
 
 def test_a_filter_speaks_for_the_station_it_found(grouping):

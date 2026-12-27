@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { GrosseThemen } from "@/components/grosse-themen";
 import { KICKER, SuchFeld, TITEL, zahl } from "@/components/archiv";
@@ -34,11 +35,14 @@ import { VorgangTreffer } from "./matter-results";
  */
 type Props = { searchParams: Promise<{ q?: string | string[]; seite?: string | string[]; sortierung?: string | string[] }> };
 
+/** The backend pages no further (`offset` up to 2,000). */
+const LETZTE_SEITE = 100;
+
 async function anfrage(searchParams: Props["searchParams"]): Promise<{ q: string; seite: number; wichtigste: boolean }> {
   const raw = await searchParams;
   const eins = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
   const q = eins(raw.q).split(/\s+/).filter(Boolean).join(" ").slice(0, 200);
-  const seite = Math.min(Math.max(Number.parseInt(eins(raw.seite), 10) || 1, 1), 100);
+  const seite = Math.min(Math.max(Number.parseInt(eins(raw.seite), 10) || 1, 1), LETZTE_SEITE);
   return { q, seite, wichtigste: eins(raw.sortierung) === "wichtigste" };
 }
 
@@ -64,6 +68,11 @@ export default async function Page({ searchParams }: Props) {
   const nachVorgang = !!(await loadAppConfig())?.features?.includes("suche-vorgaenge");
   const ergebnis = q.length >= 2
     ? await loadPublicSearch(q, (seite - 1) * 20, nachVorgang, nachVorgang && wichtigste) : null;
+  // A link to a page there is no more leads to the last one.
+  if (nachVorgang && ergebnis && ergebnis !== "busy" && ergebnis.matters_total && !ergebnis.decisions.length) {
+    const letzte = Math.min(Math.ceil(ergebnis.matters_total / ergebnis.limit), LETZTE_SEITE);
+    if (seite > letzte) redirect(sucheHref(q, letzte, wichtigste));
+  }
   return (
     <PageFrame anonymous={anonymous}>
       {!q && <JsonLd data={websiteJsonLd()} />}
@@ -85,7 +94,7 @@ export default async function Page({ searchParams }: Props) {
           <div className="mt-6"><EmptyState mascot="confused" title="Die Suche antwortet gerade nicht."
             hint="Versuch es in ein paar Minuten noch einmal." /></div>
         ) : nachVorgang ? (
-          <VorgangTreffer ergebnis={ergebnis} seite={seite} wichtigste={wichtigste} angemeldet={!anonymous} />
+          <VorgangTreffer ergebnis={ergebnis} seite={seite} letzte={LETZTE_SEITE} wichtigste={wichtigste} angemeldet={!anonymous} />
         ) : (
           <Treffer ergebnis={ergebnis} seite={seite} angemeldet={!anonymous} />
         )}

@@ -17,7 +17,8 @@ would object:
   municipal enterprises — splits by title. Told by one session that carries
   the number under two titles.
 * An **undated title without a number** ("Aktuelle Situation der
-  Corona-Pandemie") is a new report every time. It stays on its own.
+  Corona-Pandemie") is a new report every time. It stays on its own, unless a
+  numbered decision with the same title is close by (``NEAR_DAYS``).
 
 Grouping covers the whole holding once (``build``) and is kept per state of
 the database; a search then only looks up which groups its hits fall into.
@@ -38,6 +39,14 @@ Row = Mapping[str, Any] | sqlite3.Row
 
 _VOTED = ("accepted", "rejected")
 _COUNCIL = "Rat"
+
+#: How far a decision without a number may be from a numbered one with the same
+#: title and still be the same matter: 16 weeks, the way from committee to
+#: council with the summer break in between. Without a limit "Umbesetzung von
+#: Ausschüssen und Gremien" was one card with eight decisions from 2013 to 2025,
+#: each about other people. Measured 27.12.2026: of 236 such decisions 170 lie
+#: within it; the next replacement of 2013 is 119 days away.
+NEAR_DAYS = 112
 
 
 class Station(NamedTuple):
@@ -98,6 +107,13 @@ def _base_key(row: Row) -> str:
     return key if key.startswith("t:") and "|" in key else own
 
 
+def _by_title_only(row: Row, key: str) -> bool:
+    """In a numbered matter for its title alone — no number of its own, and no
+    sender and date in the title that would make it one motion."""
+    return (key.startswith("v:") and not vorlagen_basen(row["template_number"])
+            and "|" not in titelkern(row["title"]))
+
+
 def _title_key(title: str | None) -> str:
     return titelkern(title) or " ".join((title or "").lower().split())
 
@@ -105,11 +121,15 @@ def _title_key(title: str | None) -> str:
 def build(rows: Iterable[Row]) -> Grouping:
     """All decisions, grouped by matter; votes on amendments stay single."""
     members: dict[str, list[tuple[Station, str | None]]] = defaultdict(list)
+    by_title_only: dict[str, set[int]] = defaultdict(set)
     for r in rows:
-        members[_base_key(r)].append((Station(
+        key = _base_key(r)
+        members[key].append((Station(
             r["id"], r["ksinr"], r["committee"] or "", r["session_date"] or "", _day(r["session_date"]),
             r["position"] or 0, r["item_number"], r["outcome"], r["importance"], r["interest"],
             r["factions"] or "[]"), r["title"]))
+        if _by_title_only(r, key):
+            by_title_only[key].add(r["id"])
     groups: list[tuple[Station, ...]] = []
     group_of: dict[int, int] = {}
 
@@ -119,7 +139,15 @@ def build(rows: Iterable[Row]) -> Grouping:
             group_of[s.id] = len(groups)
         groups.append(tuple(stations))
 
-    for stations in members.values():
+    for key, stations in members.items():
+        if loose := by_title_only.get(key):
+            firm = [s.day for s, _ in stations if s.id not in loose]
+            far = {s.id for s, _ in stations if s.id in loose
+                   and min((abs(s.day - day) for day in firm), default=NEAR_DAYS + 1) > NEAR_DAYS}
+            for s, _ in stations:
+                if s.id in far:
+                    add([s])
+            stations = [(s, title) for s, title in stations if s.id not in far]
         titles: dict[int, set[str]] = defaultdict(set)
         if len(stations) > 1:
             for s, title in stations:

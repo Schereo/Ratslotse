@@ -12,8 +12,11 @@ import { cn } from "@/lib/utils";
  *  parts as the search in the app (flag `suche-vorgaenge`), rendered on the
  *  server. Sorting and pages are plain links, so all of it works without
  *  JavaScript. */
-export function VorgangTreffer({ ergebnis, seite, wichtigste, angemeldet }: {
-  ergebnis: PublicSearch; seite: number; wichtigste: boolean; angemeldet: boolean;
+export function VorgangTreffer({ ergebnis, seite, letzte, wichtigste, angemeldet }: {
+  ergebnis: PublicSearch; seite: number;
+  /** How far the search without an account pages at all. */
+  letzte: number;
+  wichtigste: boolean; angemeldet: boolean;
 }) {
   const { q, searched, total, limit, topics } = ergebnis;
   const matters = ergebnis.matters_total ?? 0;
@@ -57,7 +60,7 @@ export function VorgangTreffer({ ergebnis, seite, wichtigste, angemeldet }: {
             <Blaettern href={sucheHref(q, seite - 1, wichtigste)}><ChevronLeft aria-hidden className="h-4 w-4" /> Zurück</Blaettern>
           ) : <span />}
           <span className="text-meta tabular-nums text-muted-foreground">Seite {seite} von {seiten}</span>
-          {seite < seiten ? (
+          {seite < Math.min(seiten, letzte) ? (
             <Blaettern href={sucheHref(q, seite + 1, wichtigste)}>Weiter <ChevronRight aria-hidden className="h-4 w-4" /></Blaettern>
           ) : <span />}
         </nav>

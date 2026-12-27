@@ -23,6 +23,12 @@ export type Station = components["schemas"]["DecisionStation"];
  *  is missing simply does not appear. */
 export type MatterHit = Partial<Omit<CouncilDecision, "id">> & { id: number; stations: Station[] };
 
+/** Enter on a link arrives as a click too. Chromium and Safari count no button
+ *  press for it (`detail` 0); Firefox counts one but names no pointer. */
+function fromKeyboard(e: React.MouseEvent): boolean {
+  return e.detail === 0 || (e.nativeEvent as PointerEvent).pointerType === "";
+}
+
 /** How many other stations a card shows before "weitere". */
 const OFFEN = 3;
 
@@ -35,18 +41,22 @@ const OFFEN = 3;
  *
  *  From 42 rem of its own width on the stations stand in a column of their own
  *  on the right; below that they are lines under the text. */
-export function MatterCard({ d, query = "", rang = 0, hrefFor = decisionHref, onOpen, onVorschau, gewaehlt = null, mitFrage = false }: {
+export function MatterCard({ d, query = "", rang = 0, hrefFor = decisionHref, onOpen, onVorschau, gewaehlt = null, zuletzt = null, mitFrage = false }: {
   d: MatterHit;
   query?: string;
   rang?: number;
   /** The address of a decision, with the way back to this list if there is one. */
   hrefFor?: (id: number) => string;
-  /** Called before a decision opens, on the page or in the preview. */
+  /** Called before the page of a decision opens. */
   onOpen?: (link: HTMLAnchorElement) => void;
-  /** Wide screens: a plain click shows the decision next to the list. */
+  /** Wide screens: a plain click with the mouse shows the decision next to the
+   *  list. Enter opens its page: for the keyboard the preview is far away, it
+   *  comes after all cards. */
   onVorschau?: (id: number) => void;
   /** The decision the preview shows, if it is one of this matter. */
   gewaehlt?: number | null;
+  /** The decision someone comes back from: its line must be there again. */
+  zuletzt?: number | null;
   /** „Frag den Rat dazu" at the corner — only with an account. */
   mitFrage?: boolean;
 }) {
@@ -56,10 +66,11 @@ export function MatterCard({ d, query = "", rang = 0, hrefFor = decisionHref, on
   const titel = d.title ? ohneRisErgebnis(d.title) : "Ohne Titel";
   const text = d.simple_summary || d.summary;
   const oeffnen = (id: number) => (e: React.MouseEvent<HTMLAnchorElement>) => {
-    onOpen?.(e.currentTarget);
-    if (onVorschau && istVorschauKlick(e)) {
+    if (onVorschau && istVorschauKlick(e) && !fromKeyboard(e)) {
       e.preventDefault();
       onVorschau(id);
+    } else {
+      onOpen?.(e.currentTarget);
     }
   };
   return (
@@ -70,7 +81,7 @@ export function MatterCard({ d, query = "", rang = 0, hrefFor = decisionHref, on
         gewaehlt != null && "border-primary ring-1 ring-primary hover:border-primary")}
       style={staffelStil(rang)}
     >
-      <div className="p-4 @2xl:grid @2xl:grid-cols-[minmax(0,1fr)_13.5rem] @2xl:gap-x-6">
+      <div className="p-4 @2xl:grid @2xl:grid-cols-[minmax(0,1fr)_15rem] @3xl:grid-cols-[minmax(0,1fr)_17rem] @2xl:gap-x-5">
         <div className="min-w-0">
           <h2 id={`titel-${d.id}`} className={cn("hyphens-auto text-wrap font-medium @md:hyphens-manual leading-snug text-foreground [overflow-wrap:anywhere]", mitFrage && "pr-9 @2xl:pr-0")} lang="de">
             <Link
@@ -92,7 +103,7 @@ export function MatterCard({ d, query = "", rang = 0, hrefFor = decisionHref, on
           <Meta d={d} />
           <Ortsbezug d={d} />
         </div>
-        <Stationen d={d} hrefFor={hrefFor} oeffnen={oeffnen} gewaehlt={gewaehlt} />
+        <Stationen d={d} hrefFor={hrefFor} oeffnen={oeffnen} gewaehlt={gewaehlt} zuletzt={zuletzt} />
       </div>
       {mitFrage && (
         <Link
@@ -164,18 +175,20 @@ function Ortsbezug({ d }: { d: MatterHit }) {
   );
 }
 
-function Stationen({ d, hrefFor, oeffnen, gewaehlt }: {
+function Stationen({ d, hrefFor, oeffnen, gewaehlt, zuletzt }: {
   d: MatterHit;
   hrefFor: (id: number) => string;
   oeffnen: (id: number) => (e: React.MouseEvent<HTMLAnchorElement>) => void;
   gewaehlt: number | null;
+  zuletzt: number | null;
 }) {
-  const [alle, setAlle] = useState(false);
-  const listeId = useId();
   const [erste, ...weitere] = d.stations;
-  if (!erste) return null;
   // One more station takes as much room as the button would.
-  const gekappt = !alle && weitere.length > OFFEN + 1;
+  const kappbar = weitere.length > OFFEN + 1;
+  const [alle, setAlle] = useState(() => kappbar && weitere.slice(OFFEN).some((s) => s.id === zuletzt));
+  const listeId = useId();
+  if (!erste) return null;
+  const gekappt = kappbar && !alle;
   const sichtbar = gekappt ? weitere.slice(0, OFFEN) : weitere;
   return (
     <div className="mt-2.5 @2xl:mt-0 @2xl:border-l @2xl:border-border/60 @2xl:pl-4">
@@ -203,7 +216,7 @@ function Stationen({ d, hrefFor, oeffnen, gewaehlt }: {
           </li>
         ))}
       </ul>
-      {(gekappt || alle) && (
+      {kappbar && (
         <button type="button" onClick={() => setAlle(!alle)} aria-expanded={alle} aria-controls={listeId}
           className="relative z-[1] -mx-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-meta font-medium text-primary hover:underline maus:min-h-8">
           {alle ? "Weniger" : `${weitere.length - OFFEN} weitere Beratungen`}
@@ -214,26 +227,29 @@ function Stationen({ d, hrefFor, oeffnen, gewaehlt }: {
   );
 }
 
-/** Dot in the colour of the result, committee, then day and result. */
+/** Dot in the colour of the result, committee, then day and result. The dot
+ *  sits on the first line, however many there are. */
 function StationText({ s, kraeftig = false }: { s: Station; kraeftig?: boolean }) {
   const outcome = s.outcome as DecisionOutcome | null;
   const ergebnis = outcome && (OUTCOME_META[outcome] ?? OUTCOME_META.no_decision).label;
   const farbe = OUTCOME_DOT_CLS[outcome ?? "no_decision"] ?? OUTCOME_DOT_CLS.no_decision;
   return (
-    <>
-      <span aria-hidden className={cn("mt-1.5 h-2 w-2 shrink-0 self-start rounded-full",
+    <span className="flex min-w-0 flex-1 items-start gap-2">
+      <span aria-hidden className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full",
         s.matched ? farbe : "border border-muted-foreground")} />
       <span className="flex min-w-0 flex-wrap gap-x-2 text-meta leading-5 text-muted-foreground @2xl:block">
-        <span className={cn("text-foreground @2xl:block", kraeftig && "font-medium")} title={s.committee ?? undefined}>
-          {shortCommittee(s.committee)}
+        <span className="flex-wrap items-baseline gap-x-2 @2xl:flex">
+          <span className={cn("text-foreground", kraeftig && "font-medium")} title={s.committee ?? undefined}>
+            {shortCommittee(s.committee)}
+          </span>
+          {s.item_number && <span className="hidden whitespace-nowrap @2xl:inline">TOP {s.item_number}</span>}
         </span>
         <span className="@2xl:block">
           {[s.session_date && formatDate(s.session_date), ergebnis].filter(Boolean).join(" · ")}
-          {/* The column is too narrow for it; the preview and the page name it. */}
           {s.item_number && <span className="@2xl:hidden"> · TOP {s.item_number}</span>}
           {!s.matched && <span className="@2xl:block"><span className="@2xl:hidden"> · </span>nicht im Filter</span>}
         </span>
       </span>
-    </>
+    </span>
   );
 }

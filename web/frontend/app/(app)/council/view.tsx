@@ -218,6 +218,8 @@ function DecisionsTab({ committees }: { committees: string[] }) {
   const vorschauId = weit && decisions.length > 0
     ? (decisions.some((d) => d.id === gewaehlt) ? gewaehlt : decisions[0].id)
     : null;
+  // The same event as in the new list (`suche-vorgaenge`), so the two compare.
+  const trefferGeoeffnet = () => { if (query) reportUiEvent("search_hit_opened"); };
 
   return (
     <div>
@@ -416,13 +418,13 @@ function DecisionsTab({ committees }: { committees: string[] }) {
               <Pagination compact page={page} totalPages={totalPages}
                 onChange={(p) => changePage(p, false)} className="ml-auto" />
             </div>
-            {topicHits.map((t) => <TopicHitCard key={t.slug} hit={t} />)}
+            {topicHits.map((t) => <TopicHitCard key={t.slug} hit={t} onOpen={trefferGeoeffnet} />)}
             {decisions.map((d, i) => <DecisionCard key={d.id} d={d} query={highlightQueryFor(query, correctedQuery)} rang={i} suchadresse={suchadresse}
               onVorschau={vorschauId != null ? setGewaehlt : undefined} gewaehlt={d.id === vorschauId} />)}
             <Pagination page={page} totalPages={totalPages} onChange={changePage} className="pt-2" />
           </div>
           {vorschauId != null && (
-            <BeschlussVorschau key={vorschauId} id={vorschauId} className="sticky top-6" />
+            <BeschlussVorschau key={vorschauId} id={vorschauId} onOeffnen={trefferGeoeffnet} className="sticky top-6" />
           )}
           </div>
         )}

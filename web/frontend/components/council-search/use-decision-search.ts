@@ -133,6 +133,15 @@ export function useDecisionSearch({ grouped }: { grouped: boolean }) {
       })}`,
     ).then((data) => {
       if (verworfen) return;
+      // A link to a page there is no more (shared, or from the time when the
+      // list had one entry per decision) leads to the last one. The effect
+      // starts again for it; until then the list keeps loading.
+      const letzte = Math.ceil((data.matters_total ?? 0) / PAGE_SIZE);
+      if (!data.decisions.length && letzte > 0 && page > letzte) {
+        verworfen = true;
+        setUrlParams({ page: String(letzte) });
+        return;
+      }
       setDecisions(data.decisions);
       setTotal(data.total);
       setOtherCategoryTotal(data.other_category_total ?? 0);
@@ -154,7 +163,7 @@ export function useDecisionSearch({ grouped }: { grouped: boolean }) {
     // überschreiben — auch beim schnellen Zurück/Vorwärts oder Filterwechsel.
     return () => { verworfen = true; };
   }, [bereit, q, debouncedQ, committee, mode, outcome, sort, field, party, district,
-    location, dateFrom, dateTo, showSubvotes, page, topicId, suchadresse, nochmal, grouped]);
+    location, dateFrom, dateTo, showSubvotes, page, topicId, suchadresse, nochmal, grouped, setUrlParams]);
 
   // RL-U02: Seitenwechsel führt zurück zum Listenanfang und setzt den Fokus
   // auf den Listen-Container (bleibt über den Ladewechsel gemountet), damit
@@ -168,10 +177,14 @@ export function useDecisionSearch({ grouped }: { grouped: boolean }) {
   // Liste, damit Vorleseprogramme den Wechsel mitbekommen.
   const changePage = (p: number, springen = true) => {
     setUrlParams({ page: String(p) });
+    toList(springen ? "smooth" : null);
+  };
+  /** Puts the reader (and the focus) at the start of the list. */
+  const toList = (scroll: "smooth" | "instant" | null) => {
     requestAnimationFrame(() => {
-      if (springen) {
+      if (scroll) {
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        listRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+        listRef.current?.scrollIntoView({ behavior: reduce ? "auto" : scroll, block: "start" });
       }
       listRef.current?.focus({ preventScroll: true });
     });
@@ -219,7 +232,7 @@ export function useDecisionSearch({ grouped }: { grouped: boolean }) {
     fields, districts, primaryPlaces, secondaryPlaces, districtCount, activeFilterCount,
     decisions, total, mattersTotal, totalLabel, noun, otherCategoryTotal, correctedQuery, topicHits, topicPage,
     loading, ladeFehler, nochmalLaden: () => setNochmal((n) => n + 1),
-    page, totalPages, changePage, listRef, frageHinweis,
+    page, totalPages, changePage, toList, listRef, frageHinweis,
   };
 }
 

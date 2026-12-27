@@ -259,6 +259,8 @@ ohne Nummer Titel, Absender und Datum. Enger ist die Suche an drei Stellen:
 - Nummern, die mehrere Punkte bündeln (der Haushalt mit den Wirtschaftsplänen der
   Betriebe), trennt der Titel.
 - Titel ohne Nummer und ohne Datum bleiben einzeln; jeder ist ein neuer Bericht.
+  Zu einer Vorlage mit demselben Titel gehören sie nur, wenn deren Beratung
+  höchstens 16 Wochen entfernt liegt.
 
 **Zählen und Blättern** rechnet das Backend über den ganzen Bestand:
 `GET /api/council/decisions?group=matter` und

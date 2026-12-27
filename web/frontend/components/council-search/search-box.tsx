@@ -106,7 +106,8 @@ export function SearchBox({
           <X className="h-4 w-4" />
         </button>
       )}
-      {action && <div className="absolute inset-y-0 right-0.5 flex items-center md:hidden">{action}</div>}
+      {/* The key opens something below the field, so the list there has to go. */}
+      {action && <div className="absolute inset-y-0 right-0.5 flex items-center md:hidden" onClick={() => setOpen(false)}>{action}</div>}
 
       {showPanel && (
         // onMouseDown verhindern: sonst verliert das Feld den Fokus, bevor der
