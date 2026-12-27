@@ -460,7 +460,7 @@ export function isUnanimous(d: Pick<CouncilDecision, "vote" | "no_votes" | "abst
 
 /** Aggregate vote visualisation. The protocols record totals (Gegenstimmen /
  *  Enthaltungen), not per-party votes. Colours follow the outcome — green = für
- *  den Antrag, red = dagegen.
+ *  den Antrag, red = dagegen, grey = nothing was adopted or turned down.
  *
  *  `dissentSide` matters only for a rejected motion: there the minutes count
  *  sometimes the majority that voted it down ("mit 38 Gegenstimmen
@@ -472,9 +472,13 @@ export function VoteBar({ d, presentCount, dissentSide }: {
 }) {
   const gegen = d.no_votes ?? 0;
   const enth = d.abstentions ?? 0;
+  const accepted = d.outcome === "accepted";
   const rejected = d.outcome === "rejected";
   const deferred = d.outcome === "postponed";
-  const majColor = rejected ? "bg-red-500/80" : deferred ? "bg-amber-500/80" : "bg-green-500/80";
+  // Settled, noted, no decision: a vote was taken, but nothing was adopted by
+  // it — the bar stays neutral and says only how the vote went.
+  const majColor = rejected ? "bg-red-500/80" : deferred ? "bg-amber-500/80"
+    : accepted ? "bg-green-500/80" : "bg-muted-foreground/50";
   const dissentColor = rejected ? "bg-green-500/80" : "bg-red-500/80";
 
   if (isUnanimous(d)) {
@@ -482,7 +486,8 @@ export function VoteBar({ d, presentCount, dissentSide }: {
       <div>
         <div className={cn("h-3 rounded-full", majColor)} />
         <p className="mt-1.5 text-xs text-muted-foreground">
-          {rejected ? "Einstimmig abgelehnt" : deferred ? "Einstimmig vertagt" : "Einstimmig angenommen"}
+          {rejected ? "Einstimmig abgelehnt" : deferred ? "Einstimmig vertagt"
+            : accepted ? "Einstimmig angenommen" : "Einstimmig"}
         </p>
       </div>
     );
@@ -512,7 +517,8 @@ export function VoteBar({ d, presentCount, dissentSide }: {
         <span className="inline-flex items-center gap-1.5">
           <Dot cls={majColor} /> {countedIsMajority ? `${gegen} dagegen`
             : open ? "Mehrheitlich abgelehnt"
-              : rejected ? "Mehrheit dagegen" : deferred ? "Mehrheit (vertagt)" : "Mehrheit dafür"}
+              : rejected ? "Mehrheit dagegen" : deferred ? "Mehrheit (vertagt)"
+                : accepted ? "Mehrheit dafür" : "Mit Mehrheit"}
         </span>
         {gegen > 0 && (
           <span className="inline-flex items-center gap-1.5">
@@ -520,7 +526,7 @@ export function VoteBar({ d, presentCount, dissentSide }: {
             {countedIsMajority ? "Minderheit dafür" : open || !rejected ? countedLabel : `${gegen} dafür`}
           </span>
         )}
-        {enth > 0 && <span className="inline-flex items-center gap-1.5"><Dot cls="bg-amber-500/80" /> {enth} Enthaltungen</span>}
+        {enth > 0 && <span className="inline-flex items-center gap-1.5"><Dot cls="bg-amber-500/80" /> {enth === 1 ? "1 Enthaltung" : `${enth} Enthaltungen`}</span>}
       </div>
     </div>
   );
