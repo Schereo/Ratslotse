@@ -119,6 +119,32 @@ Bausteine dieser Seite. Sie haben eine gemeinsame Regel: Was ein
 Modell schreibt, wird im Code gegen die Quelle geprüft, und was sich nicht
 belegen lässt, erscheint nicht.
 
+### Beschluss und Punkt: ein Kopf, dann Reiter
+
+Schalter `beschluss-kopf`. Die Seite eines Beschlusses (`/council/decision`) und
+die eines Punkts bekommen denselben kurzen Kopf und dieselben Reiter
+(`web/frontend/components/council-detail/`): Überblick, Vorlage, Verlauf,
+Unterlagen, Meine Notiz, am Punkt dazu Argumente und Fraktionen. Eckdaten, Karte
+und „Frag den Rat“ stehen am Rechner daneben. Ohne den Schalter gelten die
+beiden Ansichten in `app/(app)/council/decision/view.tsx` und
+`app/(app)/council/punkt/view.tsx`; die Bausteine sind dieselben.
+
+- **Alle Reiter stehen im ausgelieferten HTML,** geschlossene mit
+  `display: none`. Suchmaschinen lesen sie, und beim Drucken über den Browser
+  stehen sie untereinander. Nur die Notiz wartet, bis sie jemand öffnet.
+- **Adressen von außen:** `#verlauf`, `#unterlagen`, `#notiz` und die übrigen
+  Namen öffnen den Reiter; ein Ziel innerhalb eines Reiters (`#antraege`,
+  `#abstimmung`, `#warum`) öffnet ihn und rollt dorthin. Der offene Reiter steht
+  in der Adresse, damit der Weg zurück wieder dort ankommt.
+- **Das Ergebnis** nennt die gezählten Stimmen mit dem Wort des Protokolls.
+  Auf welcher Seite die Gegenstimmen eines abgelehnten Antrags standen, sagt nur
+  der Reiter „Verlauf“, und nur, wo das Protokoll es hergibt
+  (`council/dissent.py`).
+- **Orte am Beschluss** (`places`) kommen aus derselben Rechnung wie am Punkt
+  (`council/punkt_umfeld.py`).
+- **Messung** `beschluss-kopf`: ob nach dem Öffnen ein weiterer Reiter oder eine
+  Quelle geöffnet wird, je Aufruf höchstens einmal, ohne zu speichern welche.
+
 ### Was vor und nach der Sitzung liegt
 
 Schalter `sitzung-vorbereitung`, Daten aus `council/store_outlook.py`. Der

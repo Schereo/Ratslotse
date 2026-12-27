@@ -568,6 +568,15 @@ FEATURES: dict[str, Feature] = {
                     "fliegen die drei alten Seiten samt Schalter raus.",
         docs="app-und-konten#bescheid-und-was-du-verfolgst",
     ),
+    "beschluss-kopf": Feature(
+        key="beschluss-kopf",
+        description="Beschluss und Tagesordnungspunkt mit einem gemeinsamen kurzen Kopf und denselben "
+                    "Reitern (Überblick, Vorlage, Verlauf, Unterlagen, Meine Notiz); Eckdaten und „Frag "
+                    "den Rat“ stehen am Rechner daneben (web/frontend/components/council-detail/).",
+        fertig_wenn="Zwei Wochen auf dev ohne Befund, von Tim abgenommen und auf Prod angeschaltet; dann "
+                    "fliegen die beiden alten Ansichten samt Schalter raus.",
+        docs="sitzungen#beschluss-und-punkt-ein-kopf-dann-reiter",
+    ),
     "sitzungsmappe": Feature(
         key="sitzungsmappe",
         description="Die Sitzungsmappe unter Werkzeuge: eine Sitzung als ein Dokument, je Punkt Vorschlag, "
@@ -697,6 +706,9 @@ EREIGNIS_SCHALTER: dict[str, str] = {
     "themenakte_question_other": "themenseiten",
     "bescheid_shown": "bescheid",
     "bescheid_on": "bescheid",
+    "decision_page_shown": "beschluss-kopf",
+    "decision_page_more": "beschluss-kopf",
+    "decision_page_source": "beschluss-kopf",
 }
 
 #: Bereiche, deren Freischaltungsstand in Logs und Admin-Statistik explizit

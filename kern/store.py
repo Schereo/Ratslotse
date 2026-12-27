@@ -6668,6 +6668,10 @@ class Store:
         ("result_hint", "Ergebnis-Hinweis eingeschaltet"),
         ("bescheid_shown", "Knopf „Bescheid“ gezeigt"),
         ("bescheid_on", "Knopf „Bescheid“: Meldung eingeschaltet"),
+        # Beschluss-Seite mit Reitern (Messung ``beschluss-kopf``), je Aufruf einmal.
+        ("decision_page_shown", "Beschluss-Seite geöffnet"),
+        ("decision_page_more", "Beschluss-Seite: weiterer Reiter oder Quelle geöffnet"),
+        ("decision_page_source", "Beschluss-Seite: Quelle geöffnet"),
         # Seit 11/2026 (Tims Frage 22.11.: „die wird von keinem genutzt"). Zwei
         # Zeilen, weil die Palette zwei Eingänge hat: ⌘K bzw. der Knopf neben
         # dem Logo, und die Lupe in der Kopfzeile des Telefons — die tippt an,

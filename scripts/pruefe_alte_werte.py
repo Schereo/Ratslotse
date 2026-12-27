@@ -238,6 +238,10 @@ ERLAUBT_STELLE = {
     ("assistentin.ts", "ort"): "Parametername der eigenen Kartenadresse "
                                "(`/karte?ort=…`, lib/routes.ts::karteHref), "
                                "kein gespeicherter Wert",
+    ("decision-page.tsx", "vorlage"): "Reiter und Anker in der Adresse "
+                                      "(`#vorlage`), kein gespeicherter Wert",
+    ("item-page.tsx", "vorlage"): "dieselben Reiter auf der Punkt-Seite (s. o.)",
+    ("detail-layout.tsx", "vorlage"): "die Namen dieser Reiter (s. o.)",
     ("types.ts", "rat"): "Doku-Kommentar über alte gecachte Antworten",
     ("CouncilViews.swift", "vorlage"): "Tagesordnungs-Diff (neu|geaendert|verschoben|vorlage|anlagen)",
     ("TopicsAndAccountViews.swift", "thema"): "Symbolwahl über einen deutschen Feldnamen",

@@ -136,6 +136,80 @@ const IMPORTANCE_SIGNAL_LABEL: Record<keyof ImportanceBreakdown["signals"], stri
   verbindlich: "Verbindlichkeit der Entscheidung", expense: "Beratungsaufwand",
 };
 
+/** The calculation behind the number: signals → heuristic, plus the estimated
+ *  consequences, averaged. */
+export function ImportanceDetails({ score, signals, contributions, baseScore, impact }: {
+  score: number;
+  signals?: ImportanceBreakdown["signals"];
+  contributions?: ImportanceBreakdown["contributions"];
+  baseScore?: number;
+  impact?: number | null;
+}) {
+  const keys = Object.keys(IMPORTANCE_SIGNAL_LABEL) as (keyof ImportanceBreakdown["signals"])[];
+  const hasMissing = !!signals && keys.some((k) => signals[k] == null);
+  return (
+    <>
+      {signals && (
+        <ul className="mt-3 space-y-1.5">
+          {keys.map((k) => {
+            const raw = signals[k];
+            const pts = contributions?.[k];
+            return (
+              <li key={k} className="flex items-center gap-2 text-xs">
+                <span className="min-w-0 flex-1 truncate text-muted-foreground">{IMPORTANCE_SIGNAL_LABEL[k]}</span>
+                {raw == null ? (
+                  <span className="shrink-0 italic text-muted-foreground">keine Daten</span>
+                ) : (
+                  <>
+                    <span className="h-1.5 w-14 shrink-0 overflow-hidden rounded-full bg-muted sm:w-20">
+                      <span className="block h-full rounded-full bg-amber-500/70" style={{ width: `${Math.round(raw * 100)}%` }} />
+                    </span>
+                    {/* Beitrag = Stärke × Gewicht; die Spalte summiert sich
+                        sichtbar zum Heuristik-Wert darunter. */}
+                    <span className="w-8 shrink-0 text-right tabular-nums text-foreground">
+                      {pts != null ? `+${pts}` : `${Math.round(raw * 100)} %`}
+                    </span>
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {/* Die eigentliche Rechnung: Signale → Heuristik, plus Tragweite,
+          gemittelt zum angezeigten Wert. Ohne Tragweite entfällt sie. */}
+      {baseScore != null && (
+        <dl className="mt-2.5 space-y-1 border-t border-border pt-2 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <dt className="text-muted-foreground">Aus den Ratsdaten</dt>
+            <dd className="tabular-nums text-foreground">{baseScore}</dd>
+          </div>
+          {impact != null && (
+            <>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-muted-foreground">Geschätzte Folgen</dt>
+                <dd className="tabular-nums text-foreground">{impact}</dd>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-border pt-1">
+                <dt className="font-medium text-foreground">Wichtigkeit · Durchschnitt</dt>
+                <dd className="font-semibold tabular-nums text-foreground">{score}</dd>
+              </div>
+            </>
+          )}
+        </dl>
+      )}
+
+      <p className="mt-2 text-[11px] leading-snug text-muted-foreground">
+        Balken = Stärke des Signals, Zahl = sein Beitrag zum Wert.
+        {hasMissing && " Fehlende Angaben senken den Wert nicht automatisch. Die vorhandenen Angaben werden entsprechend stärker gewichtet."}
+        {impact != null && ' Der Satz „Warum wichtig“ begründet die Tragweite.'}
+      </p>
+      <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{IMPORTANCE_HINT}</p>
+    </>
+  );
+}
+
 /** Ausführliche Wichtigkeits-Anzeige auf der Beschluss-Seite: Score + welche
  *  Signale ihn treiben — beantwortet transparent „woran macht man das fest?". */
 export function ImportanceMeter({ score, signals, contributions, baseScore, impact, impactReason, className }: {
@@ -153,8 +227,6 @@ export function ImportanceMeter({ score, signals, contributions, baseScore, impa
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
-  const keys = Object.keys(IMPORTANCE_SIGNAL_LABEL) as (keyof ImportanceBreakdown["signals"])[];
-  const hasMissing = !!signals && keys.some((k) => signals[k] == null);
   return (
     <div className={cn("rounded-lg border border-border p-3", className)}>
       {/* Kopf ist der Auslöser: Score + Balken immer sichtbar, die Signal-
@@ -180,65 +252,7 @@ export function ImportanceMeter({ score, signals, contributions, baseScore, impa
         </p>
       )}
       {open && (
-        <>
-          {signals && (
-            <ul className="mt-3 space-y-1.5">
-              {keys.map((k) => {
-                const raw = signals[k];
-                const pts = contributions?.[k];
-                return (
-                  <li key={k} className="flex items-center gap-2 text-xs">
-                    <span className="min-w-0 flex-1 truncate text-muted-foreground">{IMPORTANCE_SIGNAL_LABEL[k]}</span>
-                    {raw == null ? (
-                      <span className="shrink-0 italic text-muted-foreground">keine Daten</span>
-                    ) : (
-                      <>
-                        <span className="h-1.5 w-14 shrink-0 overflow-hidden rounded-full bg-muted sm:w-20">
-                          <span className="block h-full rounded-full bg-amber-500/70" style={{ width: `${Math.round(raw * 100)}%` }} />
-                        </span>
-                        {/* Beitrag = Stärke × Gewicht; die Spalte summiert sich
-                            sichtbar zum Heuristik-Wert darunter. */}
-                        <span className="w-8 shrink-0 text-right tabular-nums text-foreground">
-                          {pts != null ? `+${pts}` : `${Math.round(raw * 100)} %`}
-                        </span>
-                      </>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-
-          {/* Die eigentliche Rechnung: Signale → Heuristik, plus Tragweite,
-              gemittelt zum angezeigten Wert. Ohne Tragweite entfällt sie. */}
-          {baseScore != null && (
-            <dl className="mt-2.5 space-y-1 border-t border-border pt-2 text-xs">
-              <div className="flex items-center justify-between gap-2">
-                <dt className="text-muted-foreground">Aus den Ratsdaten</dt>
-                <dd className="tabular-nums text-foreground">{baseScore}</dd>
-              </div>
-              {impact != null && (
-                <>
-                  <div className="flex items-center justify-between gap-2">
-                    <dt className="text-muted-foreground">Geschätzte Folgen</dt>
-                    <dd className="tabular-nums text-foreground">{impact}</dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 border-t border-border pt-1">
-                    <dt className="font-medium text-foreground">Wichtigkeit · Durchschnitt</dt>
-                    <dd className="font-semibold tabular-nums text-foreground">{score}</dd>
-                  </div>
-                </>
-              )}
-            </dl>
-          )}
-
-          <p className="mt-2 text-[11px] leading-snug text-muted-foreground">
-            Balken = Stärke des Signals, Zahl = sein Beitrag zum Wert.
-            {hasMissing && " Fehlende Angaben senken den Wert nicht automatisch. Die vorhandenen Angaben werden entsprechend stärker gewichtet."}
-            {impact != null && ' Der Satz „Warum wichtig“ begründet die Tragweite.'}
-          </p>
-          <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{IMPORTANCE_HINT}</p>
-        </>
+        <ImportanceDetails score={score} signals={signals} contributions={contributions} baseScore={baseScore} impact={impact} />
       )}
     </div>
   );

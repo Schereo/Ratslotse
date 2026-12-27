@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, FileText, RotateCcw, Square, X } from "lucide-react";
+import { ArrowRight, ChevronUp, FileText, RotateCcw, Sparkles, Square, X } from "lucide-react";
 
 import { AnswerBlocks, UNFOLD_MS, type AnswerBlock, type AnswerBlockKey } from "@/components/answer-blocks";
 import {
@@ -95,7 +95,7 @@ function abgelegteRunden(runden: Runde[]): Runde[] {
  * diese Seite, wo die Frage dann gestellt wird (`zurueck`) — oder auf die
  * Fragen-Seite, die selbst zur Anmeldung schickt (`fallbackHref`).
  */
-export function FragDenRatChat({ seite, vorschlaege, fallbackHref, zurueck, platzhalter, rollen = false, gross = false, tafel = false, fuss, kompakt = false, neben, ablage }: {
+export function FragDenRatChat({ seite, vorschlaege, fallbackHref, zurueck, platzhalter, rollen = false, gross = false, tafel = false, fuss, kompakt = false, neben, ablage, gerufen }: {
   seite: ChatSeite;
   vorschlaege: ChatVorschlag[];
   /** The question page with this question: for guests without `zurueck`, and
@@ -125,6 +125,9 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, zurueck, plat
   neben?: React.ReactNode;
   /** Wo dieses Gespräch liegt, wenn der Chat verschwindet (s. `ChatAblage`). */
   ablage?: { map: ChatAblage; key: string };
+  /** A reference from the note wants to be asked about: whoever has folded the
+   *  chat away opens it now, before the field takes the focus. */
+  gerufen?: () => void;
 }) {
   const { user } = useAuth();
   const [einstellung, setEinstellung] = useState<number | null | undefined>(
@@ -172,9 +175,12 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, zurueck, plat
   const [bezug, setBezug] = useState<DocRefAttrs | null>(null);
   const bridge = useChatBridge();
   const register = bridge?.register;
+  const gerufenRef = useRef(gerufen);
+  useEffect(() => { gerufenRef.current = gerufen; });
   useEffect(() => {
     if (!register || !user) return;
     return register((ref) => {
+      gerufenRef.current?.();
       setBezug(ref);
       requestAnimationFrame(() => {
         formRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -656,24 +662,67 @@ function TafelPfeil() {
  *  the core of the whole thing, and it did not stand out). As a white card
  *  with a small headline it looked like every other card of the page; the
  *  field came last, below four framed suggestions. `id` names the headline. */
-export function FragTafel({ id, zu, hinweis, className, ...chat }: {
+export function FragTafel({ id, zu, hinweis, className, faltbar = false, ...chat }: {
   id: string;
   /** What the question is about, under the headline: „zu Ö 6.1 und seinen 5 Unterlagen“. */
   zu: string;
   /** Behind the AI star of the headline. */
   hinweis: string;
   className?: string;
+  /** Inside `DetailLayout` only: while the page has one column, a single row
+   *  that opens on a tap — the suggestions, too, only then. The chat itself is
+   *  there all along, so a conversation survives folding and turning the
+   *  phone. */
+  faltbar?: boolean;
 } & Pick<Parameters<typeof FragDenRatChat>[0], "seite" | "vorschlaege" | "fallbackHref" | "zurueck" | "platzhalter" | "ablage">) {
-  return (
-    <section aria-labelledby={id} className={cn("hh-seitenbuehne min-w-0 overflow-clip rounded-[20px]", className)}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 px-4 pb-3 pt-3.5 breit:block breit:pt-4">
+  const [offen, setOffen] = useState(false);
+  const zeile = useRef<HTMLButtonElement | null>(null);
+  const tafel = useRef<HTMLElement | null>(null);
+  // Back from signing in with a question, or a link to the panel itself.
+  useLayoutEffect(() => {
+    if (!faltbar) return;
+    if (new URLSearchParams(window.location.search).has("frage") || window.location.hash === `#${id}`) setOffen(true);
+  }, [faltbar, id]);
+  const aufklappen = () => {
+    setOffen(true);
+    requestAnimationFrame(() => tafel.current?.querySelector("input")?.focus());
+  };
+  const zuklappen = () => {
+    setOffen(false);
+    requestAnimationFrame(() => zeile.current?.focus());
+  };
+  const flaeche = (
+    <section ref={tafel} aria-labelledby={id}
+      className={cn("hh-seitenbuehne min-w-0 overflow-clip rounded-[20px]", className, faltbar && !offen && "hidden @4xl/detail:block")}>
+      <div className={cn("flex flex-wrap items-baseline justify-between gap-x-3 px-4 pb-3 pt-3.5 breit:block breit:pt-4",
+        faltbar && "pr-14 @4xl/detail:pr-4")}>
         <h2 id={id} className="font-display text-xl font-bold tracking-tight text-foreground breit:text-[1.375rem]">
           Frag den Rat <KiStern className="ml-0.5" text={hinweis} />
         </h2>
         <p className="text-sm text-muted-foreground">{zu}</p>
       </div>
-      <FragDenRatChat {...chat} tafel rollen />
+      <FragDenRatChat {...chat} tafel rollen gerufen={faltbar ? () => setOffen(true) : undefined} />
     </section>
+  );
+  if (!faltbar) return flaeche;
+  return (
+    <div className="relative">
+      {!offen && (
+        <button ref={zeile} type="button" onClick={aufklappen} aria-expanded={false}
+          className="flex h-11 w-full items-center gap-2.5 rounded-xl border-[1.5px] border-primary/40 bg-card pl-3 pr-1.5 text-left text-[0.9375rem] text-muted-foreground transition-colors hover:border-primary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 @4xl/detail:hidden print:hidden">
+          <Sparkles className="h-[18px] w-[18px] flex-none text-primary" aria-hidden />
+          <span className="min-w-0 flex-1 truncate">Frag den Rat dazu …</span>
+          <span className="flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-primary text-primary-foreground"><ArrowRight className="h-4 w-4" aria-hidden /></span>
+        </button>
+      )}
+      {flaeche}
+      {offen && (
+        <button type="button" onClick={zuklappen} aria-label="Frag den Rat zuklappen"
+          className="absolute right-1 top-1 inline-flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @4xl/detail:hidden print:hidden">
+          <ChevronUp className="h-5 w-5" aria-hidden />
+        </button>
+      )}
+    </div>
   );
 }
 

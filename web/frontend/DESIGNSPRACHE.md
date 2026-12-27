@@ -1171,6 +1171,29 @@ iOS-Schrift.
   bleibt unten. Neben dem Inhalt läuft die Spalte beim Lesen mit. Das Gespräch
   steht weiß zwischen Titel und Feld und rollt in sich, so bleibt das Feld im
   Bild.
+  Mit dem Schalter `beschluss-kopf` ist sie am Handy eine Zeile von 44 px
+  („Frag den Rat dazu …“), die beim Antippen aufgeht; Vorschläge erst dann.
+  **Beschluss und Punkt: ein Kopf, dann Reiter** (Schalter `beschluss-kopf`,
+  12/2026, `components/council-detail/`): Beide Seiten haben denselben Kopf und
+  dieselben Reiter. Ziel am Handy: Die Reiter beginnen rund 200 px unter der
+  Kopfleiste, bei langem Titel 250.
+  *Zeile 1* (44 px): Pfeil, Gremium über „Tag · Ö Nummer“ (beide führen zur
+  Sitzung), rechts „Bescheid“ als Pille, Merken und Teilen als Zeichen. Kein
+  Knopf zum Drucken.
+  *Titel:* 24 px bis 60 Zeichen, 20 bis 120, darüber 18 und auf drei Zeilen
+  gekürzt („mehr“); neben der Seitenspalte 32, bei sehr langen 24 und 22.
+  *Antragsteller* als Zeile mit Farbpunkt, *Ergebnis* auf einer Zeile: Punkt,
+  Wort, Zahlen („Angenommen · 18 Gegenstimmen · 2 Enthaltungen“). Immer Text,
+  nie ein Balken. „Mehrheitlich“ steht nur ohne Zahlen; Vorläufiges heißt
+  vorläufig.
+  *Reiter:* Überblick · Vorlage · (Argumente · Fraktionen am Punkt) · Verlauf ·
+  Unterlagen · Meine Notiz. Einer ohne Inhalt fehlt. Die Leiste klebt unter der
+  Kopfleiste. Alle Inhalte bleiben im Dokument (`ReiterTafel` mit `bleibt`), und
+  jedes `#ziel` öffnet den Reiter, in dem es liegt.
+  *Daneben* „Auf einen Blick“ (`facts.tsx`): Kosten, Vorlage, Klima, Weg durch
+  die Gremien. Eine Angabe steht einmal, im Kopf oder hier. Eine Spalte unter
+  56 rem (gemessen an der Seite, nicht am Fenster), darüber zwei, ab 84 rem
+  haben Eckdaten und Frage je eine eigene.
   **„Im Haushalt“ auf der Punkt-Seite** (`components/session/im-haushalt.tsx`):
   eine Karte in den Stufen von „Aus den Unterlagen“ — Kartentitel, je Reihe
   ein Mono-Kicker, darunter in Meta, WAS die Reihe ist (Plan des jeweiligen
