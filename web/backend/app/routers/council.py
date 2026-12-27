@@ -7257,7 +7257,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             latest_place = bool(
                 ort and typ not in ("money", "person", "party", "session")
                 and (qa.latest_intent(q_suche) or qa.latest_intent(q))
-                and qa.latest_without_subject(ort["name"], q_suche, q))
+                and qa.latest_without_subject(ort, q_suche, q))
             # Überblick über einen Ort („Was plant die Stadt für die
             # Innenstadt?“): Die Frage nennt außer dem Ort kein Thema, und der
             # Reranker zog dann die Titel nach vorn, die den Ortsnamen tragen —
@@ -8325,7 +8325,10 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # bei Ortsfragen wirklich hergestellt wurde — bei Themen stand
             # der semantisch beste, oft ältere Treffer vorn (Befund 20.09.2026,
             # nachdem die Frage nicht mehr als Sitzungsfrage läuft).
-            latest_topic = (typ in ("topic", "history") and not einfach
+            # A place question that names a subject too ("zuletzt zum Hallenbad
+            # in Eversten") is one of these: only the bare place has its own way.
+            latest_topic = ((typ in ("topic", "history") or (typ == "place" and not latest_place))
+                            and not einfach
                             and (qa.latest_intent(q_suche) or qa.latest_intent(q)))
             latest_topic_override: object = qa._LATEST_AUTO  # noqa: SLF001
             if latest_topic:
@@ -8333,7 +8336,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 # nach vorn und als „neueste echte Entscheidung“ gesetzt werden
                 # (verhindert, dass ein themenfremder Beschluss aus der letzten
                 # Ratssitzung vor echte, ältere Themenbeschlüsse springt).
-                ctx, latest_real = qa.latest_topic_context(ctx, q_suche, expanded)
+                ctx, latest_real = qa.latest_topic_context(
+                    ctx, q_suche, expanded, place=None if latest_place else ort)
                 latest_topic_override = latest_real
             elif latest_place:
                 # Das Quellenband bleibt streng chronologisch. Für das Modell
