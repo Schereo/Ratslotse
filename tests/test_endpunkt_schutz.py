@@ -132,6 +132,9 @@ OEFFENTLICH = {
     ("get", "/api/council/themenakte/{key}"),
     # The list of those pages: name, address and title picture.
     ("get", "/api/council/topic-pages"),
+    # The start page for guests: titles and results of agenda items that have
+    # a public page, and words to search for. Nothing about a reader.
+    ("get", "/api/council/landing"),
     # The pictures of that page: a handful of pages of public Ratsinfo
     # attachments, named by curation (`themenakten.images`) — no client ever
     # names a document, so this is no open PDF renderer.

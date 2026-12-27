@@ -25,7 +25,7 @@ from pathlib import Path
 from council import (
     answer_blocks, indexnow, item_documents, item_stations, live_agenda, page_images, report_table, ris, week_number,
 )
-from council.decision_search import keywords_of_question
+from council.decision_search import keywords_of_question, title_hits_first
 from council.store import CouncilStore
 from council.store_outlook import without_known_stops
 from council.topics import POLICY_FIELDS
@@ -51,6 +51,7 @@ from council import rules_of_procedure
 from council import session_highlight, session_report
 from council import search_trail as trail
 from council import ernte
+from council import landing as landing_content
 from kern import features, knowledge, seitenaufrufe
 from kern import roles as rollen
 from council import committee_rules, importance
@@ -66,7 +67,7 @@ from kern.traffic import is_automated
 
 from .. import deepresearch, response_cache
 from ..config import get_settings
-from ..antworten import (CommitteeProfile, PersonContacts, PersonStatementAnswer, SitemapPeople, DecisionFeed, FeedDecision, MemberDirectory, DirectoryPerson, DirectoryOfficial, ArchiveIndex, ArchiveSessions, PublicSearch, PublicSearchDecision, PublicSearchTopic, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, FactionOverview, PreviousMotions, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, Roster, RosterTopic, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
+from ..antworten import (CommitteeProfile, PersonContacts, PersonStatementAnswer, SitemapPeople, DecisionFeed, FeedDecision, MemberDirectory, DirectoryPerson, DirectoryOfficial, ArchiveIndex, ArchiveSessions, LandingContent, PublicSearch, PublicSearchDecision, PublicSearchTopic, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, FactionOverview, PreviousMotions, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, Roster, RosterTopic, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
                          BudgetBalanceSheet, BudgetComparison, BudgetDataState, BudgetDebt, BudgetLiquidity, BudgetLoans,
                          BudgetDispute, BudgetDocuments, BudgetExecution, BudgetGrants, GrantRow, GrantTotal, BudgetGrantsReceived, BudgetFederalComparison, BudgetDebtComparison, CityDebt, CityDebtYear, FederalCity, FederalGroup, FederalIndicator, FederalStats, FederalYear, GrantReceivedList, GrantReceivedRow, GrantReceivedTotal, GrantTemplate, BudgetSourceStats, Provenance,
                          BudgetNote, BudgetNotes, BudgetPrefaceFigures, PrefaceFigure, PrefacePlan, BudgetMeasure, BudgetMeasureReport, BudgetMeasures,
@@ -5443,20 +5444,28 @@ def public_search(
     request: Request,
     q: str = Query("", max_length=200),
     offset: int = Query(0, ge=0, le=2000),
+    sort: Literal["date", "importance"] = Query(
+        "date", description="`date`: newest first. `importance`: for a preview with room for three — "
+        "the words in the title first, then what reaches far, older ones losing weight. Not for paging."),
     store: CouncilStore = Depends(get_council_store),
 ) -> PublicSearch:
-    """Keyword search without an account — decisions (newest first) and topic
-    pages whose name matches. Public, rate-limited per address."""
+    """Keyword search without an account — decisions (newest first, unless
+    ``sort`` says otherwise) and topic pages whose name matches. Public,
+    rate-limited per address."""
     q = " ".join(q.split())
     if len(q) < 2:
         return {"q": q, "searched": q, "total": 0, "offset": offset, "limit": PUBLIC_SEARCH_LIMIT,
-                "decisions": [], "topics": []}
+                "decisions": [], "topics": [], "topic": None}
     public_search_limiter.check(request)
     # A question becomes its keywords (council/decision_search.py).
     searched = keywords_of_question(q)
     total = store.count_decisions(searched, "", "", "", "", "", "", "")
-    rows = store.search_decisions(searched, "", "", "", "", "", "", "", sort="date_desc",
-                                  limit=PUBLIC_SEARCH_LIMIT, offset=offset)
+    preview = sort == "importance"
+    rows = store.search_decisions(searched, "", "", "", "", "", "", "",
+                                  sort="importance" if preview else "date_desc",
+                                  limit=PUBLIC_SEARCH_LIMIT * (3 if preview and offset == 0 else 1), offset=offset)
+    if preview and offset == 0:
+        rows = title_hits_first(rows, searched)[:PUBLIC_SEARCH_LIMIT]
     decisions: list[PublicSearchDecision] = [{
         "id": r["id"], "title": r.get("title"), "committee": r.get("committee"),
         "session_date": r.get("session_date"), "outcome": r.get("outcome"),
@@ -5466,7 +5475,8 @@ def public_search(
     } for r in rows]
     topics = cast(list[PublicSearchTopic], _topics_by_name(store, searched)) if offset == 0 else []
     return {"q": q, "searched": searched, "total": total, "offset": offset, "limit": PUBLIC_SEARCH_LIMIT,
-            "decisions": decisions, "topics": topics}
+            "decisions": decisions, "topics": topics,
+            "topic": cast(PublicSearchTopic | None, landing_content.topic_named(store, searched)) if offset == 0 else None}
 
 
 @router.get("/entity/{slug}")
@@ -5498,6 +5508,17 @@ def entity(slug: str, store: CouncilStore = Depends(get_council_store)) -> Entit
     else:
         data["themenakte"] = None
     return data
+
+
+@router.get("/landing")
+def landing(store: CouncilStore = Depends(get_council_store)) -> LandingContent:
+    """The latest matters of the council and the words to search for, for the
+    start page (flag ``startseite-suche``). Public: every item has a page
+    guests can open. The flag decides in the frontend; the answer is open
+    either way."""
+    return cast(LandingContent, response_cache.cached(
+        "council.landing", [store], lambda: landing_content.landing(store),
+        key=features.an("sitzungsbericht")))
 
 
 @router.get("/topic-pages")
@@ -5600,9 +5621,9 @@ def themenakte_stimmen(key: str, store: CouncilStore = Depends(get_council_store
     return cast(ThemenakteStimmen, {"gruppen": _themenakten.party_lines(store, scope)})
 
 
-#: Widths of a topic picture: 640 for a phone and the small views, 1280 for
-#: the title picture.
-_THEMENBILD_WIDTHS = (640, 1280)
+#: Widths of a topic picture: 400 for a tile (title pictures only), 640 for a
+#: phone and the small views, 1280 for the title picture.
+_THEMENBILD_WIDTHS = (400, 640, 1280)
 
 
 @router.get("/themenakte/{key}/bild/{nr}", response_class=JpegResponse, responses=THEMENBILD_JPEG)
@@ -5630,7 +5651,7 @@ def themenakte_bild(key: str, nr: int, w: int = 1280,
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Kein Bild zu diesem Thema.")
     bild = bilder[nr - 1]
     if bild.file:
-        # A freely licensed photo from the repo, stored in both widths.
+        # A freely licensed photo from the repo, stored in these widths.
         datei = Path(_themenakten.__file__).parent / "themenbilder" / f"{bild.file}-{w}.jpg"
         if not datei.is_file():
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Kein Bild zu diesem Thema.")

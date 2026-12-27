@@ -7982,6 +7982,12 @@ class PublicSearchTopic(TypedDict):
 class TopicPageImage(TypedDict):
     url: str
     alt: str
+    #: The same picture 400 px wide, for a small tile (`url` is 640).
+    small: NotRequired[str]
+    #: Who made it, and the page with the licence — missing where the dossier
+    #: names nobody or the picture comes from a template of the council.
+    credit: NotRequired[str]
+    credit_url: NotRequired[str]
 
 
 class TopicPageCard(TypedDict):
@@ -7994,6 +8000,33 @@ class TopicPages(TypedDict):
     """The curated topic pages (``council/themenakten.py``); empty with the
     flag ``themenseiten`` off."""
     pages: list[TopicPageCard]
+
+
+class LandingPoint(TypedDict):
+    """One of the items under „Zuletzt im Rat“ on the start page."""
+    ksinr: int
+    #: As the agenda writes it ("Ö 12.1").
+    item_number: str
+    #: Has a page of its own; without one the link goes to the session.
+    own_page: bool
+    title: str
+    #: What it is about, one sentence. With a result it knows the result.
+    sentence: str | None
+    committee: str
+    session_date: str
+    #: ``None``: no result yet.
+    outcome: str | None
+    #: The result is from the recording, the minutes are not there yet.
+    preliminary: bool
+    #: Path of an illustration of the frontend ("/themen/pools.webp").
+    image: str
+
+
+class LandingContent(TypedDict):
+    """What the start page shows of the council (``council/landing.py``)."""
+    points: list[LandingPoint]
+    #: Words the agendas of the last weeks were about, to search for.
+    keywords: list[str]
 
 
 class PublicSearch(TypedDict):
@@ -8009,6 +8042,10 @@ class PublicSearch(TypedDict):
     limit: int
     decisions: list[PublicSearchDecision]
     topics: list[PublicSearchTopic]
+    #: The one topic page the words name, for a preview with a single row —
+    #: `topics` also holds names that only contain the letters. Not everything
+    #: names a topic, and only the first page asks.
+    topic: PublicSearchTopic | None
 
 
 class CouncilMembers(TypedDict):

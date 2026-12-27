@@ -2233,8 +2233,20 @@ def topic_pages(store: Any) -> list[dict[str, Any]]:
     you had to know a page's name to find it."""
     if not features.an("themenseiten"):
         return []
-    return [{"slug": dossier_page_slug(d), "name": d.title, "image": preview_image(d, width=640)}
+    return [{"slug": dossier_page_slug(d), "name": d.title, "image": _credited(d)}
             for d in THEMENAKTEN.values() if store.has_curated_dossier(d.key)]
+
+
+def _credited(dossier: Themenakte) -> dict[str, str] | None:
+    """The title picture in the two sizes of a tile, with who made it. The licences of the photos ask for
+    name and link; a picture from the templates links to no licence."""
+    picture = preview_image(dossier, width=640)
+    if picture is None:
+        return None
+    img = dossier.images[dossier.title_image]
+    extra = {"small": (preview_image(dossier, width=400) or {}).get("url"),
+             "credit": img.credit or dossier.image_credit, "credit_url": img.credit_url}
+    return {**picture, **{k: v for k, v in extra.items() if v}}
 
 
 def _timeline(phasen: list[dict[str, Any]], stationen: list[dict[str, Any]],

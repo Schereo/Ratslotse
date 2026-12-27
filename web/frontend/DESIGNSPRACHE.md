@@ -1275,6 +1275,38 @@ iOS-Schrift.
   gestalteten Themenseiten als waagerechte Bilderreihe in der leeren Suche und
   über der Themenliste. Je Kachel Titelbild und Name, sonst nichts; der
   Bildnachweis steht auf der Seite dahinter. Mit Suchwort oder Filter weg.
+  - **Als Kacheln** (`GrosseThemenKacheln`, Startseite und „Heute“): Die Themen
+    kommen als Eigenschaft. Schmal die Reihe zum Wischen, ab dem breiten
+    Kasten (Container `themen`, nicht das Fenster) ein Raster ohne Lücke; bei
+    ungerader Zahl nimmt das erste Thema zwei mal zwei Felder ein. Hier stehen
+    die Bildnachweise zum Aufklappen darunter, weil die Lizenzen der Fotos Name
+    und Verweis verlangen.
+- **Startseite mit Suchfeld** (`components/landing/`, Schalter
+  `startseite-suche`): suchen, dann Echtes aus dem Rat, dann was Ratslotse
+  sonst kann.
+  - **Das Suchfeld** (`search-field.tsx`) ist 56 px hoch (Rechner 60), sein
+    Knopf primary; Signal bleibt bei „Kostenlos registrieren“. Zu einem
+    Stichwort hängt die Vorschau am Feld: Thema, drei Beschlüsse, „Alle
+    Treffer“. Am Rechner liegt sie über der Seite und rückt in niedrigen
+    Fenstern ins Bild, am Handy schiebt sie die Seite nach unten und das Feld
+    rückt an den oberen Rand. Kein Dialog.
+  - **Auswahl nur mit den Pfeiltasten** (`accent` mit Ring); die Maus bekommt
+    einen Hover (`muted`), wählt aber nichts aus: Unter einem ruhenden Zeiger
+    öffnete Enter sonst einen fremden Beschluss. Markiert ist das Ziel, nicht
+    der Platz in der Liste.
+  - **Lädt ein weitergeschriebenes Wort,** bleibt die Vorschau gedämpft stehen;
+    ein anderes Wort zeigt das Skelett. Alte Treffer stehen nie unter einem
+    neuen Wort.
+  - **Eine ganze Frage** bekommt statt der Vorschau den nächsten Schritt:
+    „Deine Frage ist notiert.“ Registrierung, Anmeldung und das Warten auf die
+    Bestätigung zeigen sie als Zeile „Deine Frage: …“ (`carried-question.tsx`).
+    Solange sie im Feld steht, nehmen sie auch „Anmelden“ in der Kopfzeile und
+    die übrigen Konto-Knöpfe der Seite mit (`lib/noted-question.ts`).
+  - **Zuletzt im Rat** (`latest-points.tsx`): am Handy eine Karte mit drei
+    Zeilen, ab 768 px drei Karten mit einem Satz. Der Stand steht als Text mit
+    Punkt, nie als Grafik.
+  - **Die Beispielantwort** ist echt und von Hand gesetzt; der Beleg jeder Zahl
+    steht im Code darüber.
 
 ## 6. Interaktions-Grammatik
 
