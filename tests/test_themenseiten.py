@@ -475,7 +475,7 @@ def test_chapters_name_a_source_for_every_statement():
 def test_every_topic_page_has_a_title_picture_and_a_free_photo_names_its_licence():
     """Guard for two rules: a topic page never goes out without a title
     picture, and a photo from outside the council documents — at the head or
-    in a chapter — lies in the repo in both widths, names author and licence at the picture and links its
+    in a chapter — lies in the repo in its widths, names author and licence at the picture and links its
     source — the licence asks for exactly that."""
     ordner = Path(themenakten.__file__).parent / "themenbilder"
     quellen = (ordner / "QUELLEN.md").read_text(encoding="utf-8")
@@ -494,7 +494,8 @@ def test_every_topic_page_has_a_title_picture_and_a_free_photo_names_its_licence
                 if not img.document_id or img.page < 1:
                     fehler.append(f"{dossier.key}: picture without attachment page or file")
                 continue
-            for w in (640, 1280):
+            title = img == dossier.images[dossier.title_image]
+            for w in (400, 640, 1280) if title else (640, 1280):
                 if not (ordner / f"{img.file}-{w}.jpg").is_file():
                     fehler.append(f"{dossier.key}: {img.file}-{w}.jpg is missing")
             if "CC" not in img.credit and "gemeinfrei" not in img.credit.lower():

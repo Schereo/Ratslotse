@@ -14,7 +14,7 @@ import { vertrag } from "@/lib/vertrag";
 export type GrossesThema = {
   slug: string;
   name: string;
-  image?: { url: string; alt?: string; credit?: string | null; credit_url?: string | null } | null;
+  image?: { url: string; alt?: string; small?: string | null; credit?: string | null; credit_url?: string | null } | null;
 };
 
 const KACHEL = "w-[10.5rem] flex-none snap-start sm:w-[11.75rem]";
@@ -146,7 +146,10 @@ function FotoKachel({ thema, gross, className }: {
         <span className="relative block min-h-[6.5rem] flex-1 overflow-hidden bg-muted">
           {thema.image && !kaputt && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img ref={bild} src={thema.image.url} alt="" loading="lazy" decoding="async" onError={() => setKaputt(true)}
+            <img ref={bild} src={thema.image.url} alt="" loading="lazy" decoding="async"
+              srcSet={thema.image.small ? `${thema.image.small} 400w, ${thema.image.url} 640w` : undefined}
+              sizes={gross === "ab-3xl" ? "(min-width: 48rem) 30rem, 12rem" : gross === "ab-5xl" ? "(min-width: 64rem) 30rem, 12rem" : "12rem"}
+              onError={() => setKaputt(true)}
               className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out-strong motion-reduce:transition-none maus:group-hover/kachel:scale-[1.03]" />
           )}
         </span>

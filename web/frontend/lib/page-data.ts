@@ -32,11 +32,13 @@ export type CommitteeProfile = ApiAntwort<"/council/committee">;
 export type ArchiveIndex = ApiAntwort<"/council/archive">;
 export type ArchiveSessions = ApiAntwort<"/council/archive/sessions">;
 export type MemberDirectory = ApiAntwort<"/council/member-directory">;
+export type LandingContent = ApiAntwort<"/council/landing">;
+export type TopicPages = ApiAntwort<"/council/topic-pages">;
 export type PublicSearch = ApiAntwort<"/council/public-search">;
 
 /** Seconds an answer may come from the data cache. Sessions change while they
  *  run (agenda changes, live state), decisions and topics hardly ever. */
-const FRESH = { decision: 600, session: 60, topic: 600, config: 300, archive: 600, statement: 0 } as const;
+const FRESH = { decision: 600, session: 60, topic: 600, config: 300, archive: 600, statement: 0, landing: 300 } as const;
 
 /** No session cookie → certainly nobody signed in. (A cookie may still be
  *  stale; then the browser finds out and the page behaves as before.) */
@@ -111,6 +113,13 @@ export const loadArchiveSessions = cache((committee: string | null, year: number
   if (year) q.set("year", String(year));
   return load<ArchiveSessions>(`/council/archive/sessions?${q}`, FRESH.archive);
 });
+
+/** The latest matters of the council and the words to search for (start page,
+ *  flag `startseite-suche`). */
+export const loadLanding = cache(() => load<LandingContent>("/council/landing", FRESH.landing));
+
+/** The curated topic pages with their title picture. */
+export const loadTopicPages = cache(() => load<TopicPages>("/council/topic-pages", FRESH.archive));
 
 /** The search answer, or `"busy"` when this reader searched too often.
  *

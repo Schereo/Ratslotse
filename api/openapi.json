@@ -27652,6 +27652,96 @@
         "title": "JourneyStop",
         "type": "object"
       },
+      "LandingContent": {
+        "description": "What the start page shows of the council (``council/landing.py``).",
+        "properties": {
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Keywords",
+            "type": "array"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/LandingPoint"
+            },
+            "title": "Points",
+            "type": "array"
+          }
+        },
+        "required": [
+          "points",
+          "keywords"
+        ],
+        "title": "LandingContent",
+        "type": "object"
+      },
+      "LandingPoint": {
+        "description": "One of the items under „Zuletzt im Rat“ on the start page.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "image": {
+            "title": "Image",
+            "type": "string"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "own_page": {
+            "title": "Own Page",
+            "type": "boolean"
+          },
+          "preliminary": {
+            "title": "Preliminary",
+            "type": "boolean"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ksinr",
+          "item_number",
+          "own_page",
+          "title",
+          "sentence",
+          "committee",
+          "session_date",
+          "outcome",
+          "preliminary",
+          "image"
+        ],
+        "title": "LandingPoint",
+        "type": "object"
+      },
       "LimitsUpdate": {
         "description": "Admin-steuerbare Frage-Limits je Konto: Recherchen/Tag (None = Standard,\n0 = unbegrenzt, sonst eigenes Tageslimit) + Rate-Limit-Befreiung.",
         "properties": {
@@ -40741,6 +40831,40 @@
             "title": "Searched",
             "type": "string"
           },
+          "topic": {
+            "properties": {
+              "kind": {
+                "title": "Kind",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "n": {
+                "title": "N",
+                "type": "integer"
+              },
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "slug": {
+                "title": "Slug",
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug",
+              "name",
+              "kind",
+              "n"
+            ],
+            "title": "PublicSearchTopic",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "topics": {
             "items": {
               "$ref": "#/components/schemas/PublicSearchTopic"
@@ -40760,7 +40884,8 @@
           "offset",
           "limit",
           "decisions",
-          "topics"
+          "topics",
+          "topic"
         ],
         "title": "PublicSearch",
         "type": "object"
@@ -52680,6 +52805,18 @@
                 "title": "Alt",
                 "type": "string"
               },
+              "credit": {
+                "title": "Credit",
+                "type": "string"
+              },
+              "credit_url": {
+                "title": "Credit Url",
+                "type": "string"
+              },
+              "small": {
+                "title": "Small",
+                "type": "string"
+              },
               "url": {
                 "title": "Url",
                 "type": "string"
@@ -52716,6 +52853,18 @@
         "properties": {
           "alt": {
             "title": "Alt",
+            "type": "string"
+          },
+          "credit": {
+            "title": "Credit",
+            "type": "string"
+          },
+          "credit_url": {
+            "title": "Credit Url",
+            "type": "string"
+          },
+          "small": {
+            "title": "Small",
             "type": "string"
           },
           "url": {
@@ -62927,6 +63076,28 @@
         ]
       }
     },
+    "/api/council/landing": {
+      "get": {
+        "description": "The latest matters of the council and the words to search for, for the\nstart page (flag ``startseite-suche``). Public: every item has a page\nguests can open. The flag decides in the frontend; the answer is open\neither way.",
+        "operationId": "landing_api_council_landing_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandingContent"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Landing",
+        "tags": [
+          "council"
+        ]
+      }
+    },
     "/api/council/member-directory": {
       "get": {
         "description": "Who sits in the council, who sat in it, and the administration with an\noffice — the public directory (page `/council/person` without a slug).\n\nOnly people in a public function: advisory committee members\n(associations, advisory boards, experts) stay out, like in the sitemap.\nThe app's directory with attendance and filters (`/members`) stays behind\nthe sign-in.",
@@ -63692,7 +63863,7 @@
     },
     "/api/council/public-search": {
       "get": {
-        "description": "Keyword search without an account — decisions (newest first) and topic\npages whose name matches. Public, rate-limited per address.",
+        "description": "Keyword search without an account — decisions (newest first, unless\n``sort`` says otherwise) and topic pages whose name matches. Public,\nrate-limited per address.",
         "operationId": "public_search_api_council_public_search_get",
         "parameters": [
           {
@@ -63716,6 +63887,22 @@
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
+            }
+          },
+          {
+            "description": "`date`: newest first. `importance`: for a preview with room for three — the words in the title first, then what reaches far, older ones losing weight. Not for paging.",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "date",
+              "description": "`date`: newest first. `importance`: for a preview with room for three — the words in the title first, then what reaches far, older ones losing weight. Not for paging.",
+              "enum": [
+                "date",
+                "importance"
+              ],
+              "title": "Sort",
+              "type": "string"
             }
           }
         ],

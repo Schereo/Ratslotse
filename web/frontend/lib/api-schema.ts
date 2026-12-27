@@ -4963,6 +4963,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/landing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Landing
+         * @description The latest matters of the council and the words to search for, for the
+         *     start page (flag ``startseite-suche``). Public: every item has a page
+         *     guests can open. The flag decides in the frontend; the answer is open
+         *     either way.
+         */
+        get: operations["landing_api_council_landing_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/member-directory": {
         parameters: {
             query?: never;
@@ -5377,8 +5400,9 @@ export interface paths {
         };
         /**
          * Public Search
-         * @description Keyword search without an account — decisions (newest first) and topic
-         *     pages whose name matches. Public, rate-limited per address.
+         * @description Keyword search without an account — decisions (newest first, unless
+         *     ``sort`` says otherwise) and topic pages whose name matches. Public,
+         *     rate-limited per address.
          */
         get: operations["public_search_api_council_public_search_get"];
         put?: never;
@@ -20021,6 +20045,42 @@ export interface components {
             session_date: string;
         };
         /**
+         * LandingContent
+         * @description What the start page shows of the council (``council/landing.py``).
+         */
+        LandingContent: {
+            /** Keywords */
+            keywords: string[];
+            /** Points */
+            points: components["schemas"]["LandingPoint"][];
+        };
+        /**
+         * LandingPoint
+         * @description One of the items under „Zuletzt im Rat“ on the start page.
+         */
+        LandingPoint: {
+            /** Committee */
+            committee: string;
+            /** Image */
+            image: string;
+            /** Item Number */
+            item_number: string;
+            /** Ksinr */
+            ksinr: number;
+            /** Outcome */
+            outcome: string | null;
+            /** Own Page */
+            own_page: boolean;
+            /** Preliminary */
+            preliminary: boolean;
+            /** Sentence */
+            sentence: string | null;
+            /** Session Date */
+            session_date: string;
+            /** Title */
+            title: string;
+        };
+        /**
          * LimitsUpdate
          * @description Admin-steuerbare Frage-Limits je Konto: Recherchen/Tag (None = Standard,
          *     0 = unbegrenzt, sonst eigenes Tageslimit) + Rate-Limit-Befreiung.
@@ -25201,6 +25261,17 @@ export interface components {
             q: string;
             /** Searched */
             searched: string;
+            /** PublicSearchTopic */
+            topic: {
+                /** Kind */
+                kind: string | null;
+                /** N */
+                n: number;
+                /** Name */
+                name: string;
+                /** Slug */
+                slug: string;
+            } | null;
             /** Topics */
             topics: components["schemas"]["PublicSearchTopic"][];
             /** Total */
@@ -30095,6 +30166,12 @@ export interface components {
             image: {
                 /** Alt */
                 alt: string;
+                /** Credit */
+                credit?: string;
+                /** Credit Url */
+                credit_url?: string;
+                /** Small */
+                small?: string;
                 /** Url */
                 url: string;
             } | null;
@@ -30107,6 +30184,12 @@ export interface components {
         TopicPageImage: {
             /** Alt */
             alt: string;
+            /** Credit */
+            credit?: string;
+            /** Credit Url */
+            credit_url?: string;
+            /** Small */
+            small?: string;
             /** Url */
             url: string;
         };
@@ -36709,6 +36792,26 @@ export interface operations {
             };
         };
     };
+    landing_api_council_landing_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LandingContent"];
+                };
+            };
+        };
+    };
     member_directory_api_council_member_directory_get: {
         parameters: {
             query?: never;
@@ -37244,6 +37347,8 @@ export interface operations {
             query?: {
                 q?: string;
                 offset?: number;
+                /** @description `date`: newest first. `importance`: for a preview with room for three — the words in the title first, then what reaches far, older ones losing weight. Not for paging. */
+                sort?: "date" | "importance";
             };
             header?: never;
             path?: never;
@@ -43048,4 +43153,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 13506e0618ba3f13dd691d20558c18409fcbe80d11f2a22c6041557e67b12a1f
+// vertrag-sha256: ce7abd4163241b4e3cb416d161f108798671ec5d0bb788f38938343e62625d9c

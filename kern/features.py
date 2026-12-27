@@ -613,6 +613,17 @@ FEATURES: dict[str, Feature] = {
                     "entscheidet Tim, ob neben Admins noch jemand die Ergebnisse sieht.",
         docs="sitzungen#live-faktencheck",
     ),
+    "startseite-suche": Feature(
+        key="startseite-suche",
+        description="Neue Startseite für Gäste: Suchfeld mit Vorschau im Kopf, eine ganze Frage "
+                    "geht durch Registrierung und Anmeldung mit, „Zuletzt im Rat“ "
+                    "(`council/landing.py`), die großen Themen mit Foto und eine echte "
+                    "Beispielantwort. Ohne den Schalter bleibt die bisherige Startseite.",
+        fertig_wenn="Tim hat die Seite an Rechner und Handy abgenommen, sie ist auf Prod an, und "
+                    "die Messung `startseite-suche` ist am Prüfdatum entschieden. Dann fliegen "
+                    "die alte Fassung (`components/landing/classic.tsx`) und der Schalter raus.",
+        docs="app-und-konten#die-startseite",
+    ),
 }
 
 

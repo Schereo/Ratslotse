@@ -517,6 +517,19 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ergebnis="live_faktencheck",
     ),
     Messung(
+        key="startseite-suche",
+        titel="Startseite: Suchfeld im Kopf, Echtes aus dem Rat",
+        frage=("Gehen Gäste von der Startseite weiter, wenn sie dort gleich suchen "
+               "können und sehen, worum es im Rat gerade geht?"),
+        # Page views, no path: nobody counts who came from the start page. So the
+        # target is the change against the span before switching on.
+        ziel=("Auf fünf Aufrufe der Startseite ohne Konto kommt mindestens einer der Suche "
+              "oder der Registrierung, und beide liegen über der Zeit vor dem Einschalten. "
+              "Gezählt werden alle Aufrufe, auch die direkt aus einer Suchmaschine."),
+        pruefen_am="2027-03-31",
+        seiten=("/", "/suche", "/council/thema", "/register"),
+    ),
+    Messung(
         key="mails-neu-gestaltet",
         titel="Rats-Mails neu gestaltet",
         frage=("Öffnen mehr Leser*innen aus den Mails zu Tagesordnung, Ergebnissen, "

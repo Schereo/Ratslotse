@@ -249,6 +249,43 @@ Sitzungsübersicht als Fallback würde eine Anmeldung verlangen.
 `history.length > 1` unterscheidet diese Fälle nicht, weil es auch
 Einträge anderer Websites zählt.
 
+### Die Startseite
+
+`/` ist die Seite für Gäste; wer angemeldet ist, landet auf „Heute“ (außer mit
+`?start=1`). Mit dem Schalter `startseite-suche` steht dort die neue Fassung
+(`components/landing/`), ohne ihn die bisherige (`classic.tsx`). Welche gilt,
+entscheidet der Server beim Ausliefern anhand von `GET /api/app-config`; eine
+zweite Fassung lädt der Browser nie nach.
+
+- **Suchfeld im Kopf** (`components/landing/search-field.tsx`). Ohne
+  JavaScript ist es ein Formular nach `/suche?q=…`. Mit JavaScript zeigt es
+  beim Tippen eine Vorschau aus `GET /api/council/public-search?sort=importance`:
+  die passende Themenseite (`topic`), bis zu drei Beschlüsse und den Weg zu
+  allen Treffern. `topic` ist strenger als die Themenliste der Suche: Ein Wort
+  muss ein Wort des Namens beginnen, ein kurzes muss es sein, und bei mehreren
+  gleich guten Namen bleibt das Feld leer (`council/landing.py`,
+  `topic_named`). Bei den Beschlüssen stehen die vorn, die das Wort im Titel
+  tragen. Bremst der Endpunkt
+  (60 Abrufe in fünf Minuten je Netzadresse) oder fehlt das Netz, bleibt der
+  Weg zu allen Treffern stehen.
+- **Eine ganze Frage** (`lib/frage-erkennung.ts`) braucht ein Konto. Sie reist
+  als `?weiter=/fragen?q=…` durch Registrierung und Anmeldung. Beide Seiten und
+  der Hinweis „Bitte bestätige deine E-Mail“ zeigen sie an, „Frag den Rat“
+  beantwortet sie nach der Anmeldung.
+- **Stichwörter und „Zuletzt im Rat“** kommen aus `GET /api/council/landing`
+  (`council/landing.py`): die wichtigen Punkte der jüngsten Ratssitzungen mit
+  ihrem Stand, dieselbe Auswahl wie auf der Sitzungsseite. Abgesetzte Punkte
+  fehlen. Die Stichwörter sind eine feste Wortliste, geordnet danach, was in
+  den Tagesordnungen der letzten 60 Tage am weitesten reicht.
+- **Große Themen** sind die Themenseiten aus `GET /api/council/topic-pages`
+  mit Titelbild (400 und 640 px breit) und Bildnachweis
+  (`components/grosse-themen.tsx`).
+- **Die Beispielantwort** (`components/landing/example-answer.tsx`) ist von
+  Hand gesetzt und nennt im Code, woher jede Zahl stammt.
+
+Ob die Seite weiterführt, zeigen die Aufrufe von Startseite, Suche, Themenseiten
+und Registrierung vor und nach dem Einschalten (Messung `startseite-suche`).
+
 ### Suchmaschinen und KI-Agenten
 
 Seit 12/2026 dürfen Suchmaschinen und die Agenten hinter KI-Suchen
@@ -433,7 +470,7 @@ in die er ein Stichwort einsetzen konnte.
   „beschlossen“ fallen weg (`keywords_of_question` in
   `council/decision_search.py`, `searched` in der Antwort) — am 07.12.2026
   fand „Was hat der Rat zum Stadion beschlossen“ einen Beschluss, „Stadion“
-  189. Bewusst schlicht: keine Filter, kein Modell —
+  189; „Was kostet das neue Stadion“ fand bis zum 26.12.2026 keinen. Bewusst schlicht: keine Filter, kein Modell —
   die Suche der App bleibt hinter der Anmeldung. Gebremst je Netzadresse
   (60 in fünf Minuten); die Seite reicht dafür `X-Forwarded-For` an das
   Backend weiter, sonst teilten sich alle Gäste den Eimer des Next-Servers.

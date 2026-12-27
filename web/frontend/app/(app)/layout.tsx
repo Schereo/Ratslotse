@@ -27,6 +27,7 @@ import { ShellSkeleton } from "@/components/shell-skeleton";
 import { ShellPhaseContext } from "@/components/page-frame";
 import { Button, Card, ErrorState, Input, Label, PasswordInput, Spinner, toast } from "@/components/ui";
 import { CodeEingabe } from "@/components/code-eingabe";
+import { MitgebrachteFrage, useMitgebrachteFrage } from "@/components/landing/carried-question";
 import { SETUP_QUERY_KEY, holeSetupStand } from "@/lib/onboarding-setup";
 import { KONTAKT_EMAIL, KONTAKT_MAILTO } from "@/lib/kontakt";
 import { istOeffentlich, mitRuecksprung } from "@/lib/public-routes";
@@ -353,6 +354,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
 function VerifyNotice({ email }: { email: string }) {
   const { user, refresh } = useAuth();
+  const frage = useMitgebrachteFrage();
   const [busy, setBusy] = useState(false);
   // Der Ausweg beim Tippfehler. Er steht HIER und nicht auf der Konto-Seite:
   // Diese Ansicht ersetzt die ganze App-Hülle, ein unbestätigtes Konto kommt
@@ -424,6 +426,7 @@ function VerifyNotice({ email }: { email: string }) {
           </>
         )}
       </p>
+      <MitgebrachteFrage frage={frage} />
       {!nurLink && <CodeEingabe onBestaetigt={refresh} className="mx-auto mt-5" />}
       {/* Der Screen wartet sichtbar mit: Sobald der Link im anderen Tab (oder
           auf dem Handy) geklickt ist, springt es hier von selbst weiter — ohne
