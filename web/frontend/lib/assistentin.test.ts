@@ -5,7 +5,7 @@ import {
   chipTitel, daumenZeigen,
   erklaerAktion, erklaerFehler, ernteElement, FRAGE_MAX, FRAGE_ZAEHLER_AB, frageZaehler,
   gedaechtnis, kuerze, oeffnenGewuenscht, ohneNamen, ohneOeffnen, ortsfrage, refsAus,
-  routeAus, seitenTitel, seitenUeberschrift, trenneWeiter, ueberschriftenPfad, zaesur,
+  routeAus, seitenKennung, seitenTitel, seitenUeberschrift, trenneWeiter, ueberschriftenPfad, zaesur,
 } from "./assistentin";
 
 describe("oeffnenGewuenscht und ohneOeffnen", () => {
@@ -340,6 +340,37 @@ describe("gedaechtnis", () => {
   });
 });
 
+describe("seitenKennung", () => {
+  it("trennt zwei Beschlüsse, die sich eine Route teilen", () => {
+    // Bis 27.12.2026 reiste die Frage zum einen Beschluss als Vorgeschichte
+    // auf die Seite des nächsten mit.
+    const eins = seitenKennung("/council/decision", "id=1");
+    const zwei = seitenKennung("/council/decision", "id=2");
+    const turns = [{ route: "/council/decision", kennung: eins, answer: "A" },
+      { route: "/council/decision", kennung: zwei, seite: "B", answer: "A" }];
+    expect(gedaechtnis(turns, zwei)).toHaveLength(1);
+    expect(zaesur(turns, 1)).toBe("B");
+  });
+
+  it("trennt zwei Punkte derselben Sitzung, nicht aber den Sprung an einen Punkt", () => {
+    const punkt = (top: string) => seitenKennung("/council/punkt", `ksinr=7&top=${top}`);
+    expect(punkt("6")).not.toBe(punkt("7"));
+    expect(seitenKennung("/council/sitzung", "ksinr=7&top=6"))
+      .toBe(seitenKennung("/council/sitzung", "ksinr=7"));
+  });
+
+  it("Jahr und Filter sind dieselbe Seite", () => {
+    expect(seitenKennung("/haushalt/bereich", "name=soziales&year=2025"))
+      .toBe(seitenKennung("/haushalt/bereich", "name=soziales"));
+    expect(seitenKennung("/haushalt/schulden", "year=2025")).toBe("/haushalt/schulden");
+  });
+
+  it("eine Runde aus dem Konto kennt nur ihre Route und gilt am Beschluss als fremd", () => {
+    const geladen = [{ route: "/council/decision", answer: "A" }];
+    expect(gedaechtnis(geladen, seitenKennung("/council/decision", "id=1"))).toEqual([]);
+  });
+});
+
 describe("zaesur", () => {
   const t = (route: string, seite?: string) => ({ route, seite, answer: "A" });
 
@@ -355,6 +386,13 @@ describe("zaesur", () => {
   it("wiederholt sich nicht innerhalb derselben Seite", () => {
     const turns = [t("/dashboard", "Heute"), t("/dashboard", "Heute")];
     expect(zaesur(turns, 1)).toBeNull();
+  });
+
+  it("überspringt eine Archivantwort, die ihre Seite nicht kennt", () => {
+    const archiv = { answer: "A" };
+    expect(zaesur([t("/dashboard"), archiv, t("/dashboard")], 2)).toBeNull();
+    expect(zaesur([t("/dashboard"), archiv, t("/karte")], 2)).toBe("/karte");
+    expect(zaesur([archiv, t("/karte")], 1)).toBeNull();
   });
 
   it("nimmt die Route, wenn der Seitenname fehlt", () => {
