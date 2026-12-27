@@ -2125,10 +2125,11 @@ def test_geaenderte_beschreibung_rechnet_sofort_neu(client, monkeypatch):
     assert client.get("/api/topics").json()[0]["decision_count"] == len(ids)
 
 
-def test_geaendertes_thema_vergisst_die_tagesordnung_zum_alten_text(client, monkeypatch):
-    """"Steht an" and, weeks later, the result mail hung on the matches of the
-    old text until that agenda happened to change (12/2026). Another topic and
-    past sessions keep theirs."""
+def test_neues_oder_geaendertes_thema_schickt_den_watcher_noch_einmal_hin(client, monkeypatch):
+    """The watcher skips an agenda it knows: a new topic was never held against
+    it, a changed one stayed with the old text (12/2026). The matches stay
+    until it has looked: without them "the agenda is out" went out again, and
+    the result of a session on the same day never."""
     from council.scraper import AgendaItem, CouncilSession
     from council.store import CouncilStore
     from kern.store import Store
@@ -2148,13 +2149,16 @@ def test_geaendertes_thema_vergisst_die_tagesordnung_zum_alten_text(client, monk
 
     # The same text again changes nothing.
     client.put(f"/api/topics/{alt}", json={"name": "Radwege", "description": "d"})
-    assert len(st.agenda_matches_by_topic(owner_id)[alt]) == 2
+    assert st.agenda_classified_hash(owner_id, 9101) == "h"
+    before = st.agenda_matches_by_topic(owner_id)
     assert client.put(f"/api/topics/{alt}", json={"name": "Schwimmbad", "description": "d"}).status_code == 200
-    assert st.agenda_matches_by_topic(owner_id) == {alt: [(9102, "Ö 3")],
-                                                    anderes: [(9101, "Ö 4"), (9102, "Ö 4")]}
-    # The watcher looks at the coming agenda again, at the past one it does not.
     assert st.agenda_classified_hash(owner_id, 9101) is None
-    assert st.agenda_classified_hash(owner_id, 9102) == "h"
+    assert st.agenda_matches_by_topic(owner_id) == before and len(before[alt]) == 2
+
+    st.replace_agenda_matches(owner_id, 9101, "h", {alt: ["Ö 3"], anderes: ["Ö 4"]})
+    assert client.post("/api/topics", json={"name": "Kitas", "description": "d"}).status_code == 201
+    assert st.agenda_classified_hash(owner_id, 9101) is None
+    assert st.agenda_matches_by_topic(owner_id) == before
     st.close()
 
 
