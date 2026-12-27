@@ -8641,7 +8641,7 @@ def test_zahl_der_woche_zaehlt_wie_die_liste(client):
     if zahl["kind"] != "count":
         pytest.skip("ein Betrag im Fenster — die Karte zeigt dann keine Anzahl")
     # So fragt die Seite hinter dem Link: Reiter „Beschlüsse“ = category=vote
-    # (web/frontend/app/(app)/council/view.tsx, `mode`).
+    # (web/frontend/components/council-search/use-decision-search.ts, `mode`).
     liste = client.get("/api/council/decisions",
                        params={"date_from": zahl["date_from"], "category": "vote", "limit": 1}).json()
     assert zahl["count"] == liste["total"] == 2

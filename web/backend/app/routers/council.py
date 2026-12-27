@@ -25,6 +25,7 @@ from pathlib import Path
 from council import (
     answer_blocks, indexnow, item_documents, item_stations, live_agenda, page_images, report_table, ris, week_number,
 )
+from council import decision_groups
 from council.decision_search import keywords_of_question, title_hits_first
 from council.store import CouncilStore
 from council.store_outlook import without_known_stops
@@ -67,7 +68,7 @@ from kern.traffic import is_automated
 
 from .. import deepresearch, response_cache
 from ..config import get_settings
-from ..antworten import (CommitteeProfile, PersonContacts, PersonStatementAnswer, SitemapPeople, DecisionFeed, FeedDecision, MemberDirectory, DirectoryPerson, DirectoryOfficial, ArchiveIndex, ArchiveSessions, LandingContent, PublicSearch, PublicSearchDecision, PublicSearchTopic, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, FactionOverview, PreviousMotions, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, Roster, RosterTopic, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
+from ..antworten import (CommitteeProfile, PersonContacts, PersonStatementAnswer, SitemapPeople, DecisionFeed, FeedDecision, MemberDirectory, DirectoryPerson, DirectoryOfficial, ArchiveIndex, ArchiveSessions, LandingContent, PublicSearch, PublicSearchDecision, PublicSearchTopic, SearchTopicPage, DecisionStation, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, FactionOverview, PreviousMotions, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, Roster, RosterTopic, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
                          BudgetBalanceSheet, BudgetComparison, BudgetDataState, BudgetDebt, BudgetLiquidity, BudgetLoans,
                          BudgetDispute, BudgetDocuments, BudgetExecution, BudgetGrants, GrantRow, GrantTotal, BudgetGrantsReceived, BudgetFederalComparison, BudgetDebtComparison, CityDebt, CityDebtYear, FederalCity, FederalGroup, FederalIndicator, FederalStats, FederalYear, GrantReceivedList, GrantReceivedRow, GrantReceivedTotal, GrantTemplate, BudgetSourceStats, Provenance,
                          BudgetNote, BudgetNotes, BudgetPrefaceFigures, PrefaceFigure, PrefacePlan, BudgetMeasure, BudgetMeasureReport, BudgetMeasures,
@@ -2451,6 +2452,50 @@ def _agenda_aenderungen(store: CouncilStore, ksinr: int, aktuell: list[dict]) ->
     return out
 
 
+def _search_by_matter(
+    store: CouncilStore, find_ids: Callable[[], list[int]], *, everything: bool = False,
+    narrowed: bool, sort: str, limit: int, offset: int,
+) -> tuple[int, int, list[dict], dict[int, list[DecisionStation]]]:
+    """The decisions a search found, as matters (``council/decision_groups.py``):
+    ``(number of decisions, number of matters, the row that speaks for each on
+    this page, the stations of each by the id of that row)``.
+
+    ``everything``: neither words nor filters. That page is the same for
+    everyone and the only one that sorts the whole holding, so it is kept."""
+    def page() -> tuple[int, int, list[decision_groups.Hit]]:
+        grouping = response_cache.cached(
+            "council.decision_groups", [store],
+            lambda: decision_groups.build(store.decision_group_rows()), maxsize=1, per_day=False)
+        ids = find_ids()
+        return len(ids), *decision_groups.page(grouping, ids, narrowed=narrowed, sort=sort,
+                                               limit=limit, offset=offset)
+
+    total, matters, hits = (response_cache.cached(
+        "council.all_matters", [store], page, key=(sort, limit, offset), maxsize=64)
+        if everything else page())
+    stations: dict[int, list[DecisionStation]] = {
+        hit.lead: [{"id": s.id, "committee": s.committee, "session_date": s.session_date,
+                    "item_number": s.item_number, "outcome": s.outcome, "matched": matched}
+                   for s, matched in hit.stations]
+        for hit in hits}
+    return total, matters, store.decision_rows([hit.lead for hit in hits]), stations
+
+
+def _topic_page_first(
+    store: CouncilStore, query: str, topics: list[PublicSearchTopic],
+) -> tuple[SearchTopicPage | None, list[PublicSearchTopic]]:
+    """The curated topic page the words mean (without the renderer it has no
+    picture), and the other topics without that page and its namesake."""
+    from council import themenakten as _themenakten
+    page = cast("SearchTopicPage | None", _themenakten.page_for_search(store, query))
+    if page is None:
+        return None, topics
+    if not page_images.available():
+        page["image"] = None
+    own = (page["slug"], page["name"].casefold())
+    return page, [t for t in topics if t["slug"] != own[0] and t["name"].casefold() != own[1]]
+
+
 _SEARCH_RECENT_LOCK = threading.Lock()
 _SEARCH_RECENT: dict[tuple[str, int], tuple[str, float]] = {}
 _SEARCH_DEDUPE_WINDOW_S = 15.0
@@ -2518,6 +2563,9 @@ def decisions(
     # ersetzt die richtige Suchseite (Filter, Sortierung, Seiten, teilbare URL)
     # den früheren Trefferdialog, der nichts davon konnte.
     topic: int | None = Query(None, ge=1),
+    # "matter": one entry per matter instead of one per committee; `limit` and
+    # `offset` then count matters. Without it the answer is as before (iOS).
+    group: str = Query("", pattern="^(|matter)$"),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
     preview: bool = Query(False),
@@ -2548,15 +2596,30 @@ def decisions(
         if not ratslotse.get_topic_for_owner(user["id"], topic):
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Thema nicht gefunden.")
         only_ids = [m["decision_id"] for m in ratslotse.get_topic_decision_matches(topic)]
-    total = store.count_decisions(
-        q, committee, outcome, faction, date_from, date_to, kind, category, field, party,
-        include_subvotes=include_subvotes, only_ids=only_ids, district=district,
-        location_slug=location,
-    )
-    rows = store.search_decisions(q, committee, outcome, faction, date_from, date_to, kind, category,
-                                  sort=sort, field=field, party=party, limit=limit, offset=offset,
-                                  include_subvotes=include_subvotes, only_ids=only_ids,
-                                  district=district, location_slug=location)
+    # A filter chooses among the stations of a matter; words and an own topic
+    # mean the matter itself.
+    filtered = bool(committee or outcome or faction or date_from or date_to or kind or category
+                    or field or party or district or location)
+    matters_total: int | None = None
+    stations: dict[int, list[DecisionStation]] = {}
+    if group == "matter":
+        total, matters_total, rows, stations = _search_by_matter(
+            store, lambda: store.matching_decision_ids(
+                q, committee, outcome, faction, date_from, date_to, kind, category, field, party,
+                include_subvotes=include_subvotes, only_ids=only_ids, district=district,
+                location_slug=location),
+            everything=not (q.strip() or filtered or topic or include_subvotes),
+            narrowed=filtered, sort=sort, limit=limit, offset=offset)
+    else:
+        total = store.count_decisions(
+            q, committee, outcome, faction, date_from, date_to, kind, category, field, party,
+            include_subvotes=include_subvotes, only_ids=only_ids, district=district,
+            location_slug=location,
+        )
+        rows = store.search_decisions(q, committee, outcome, faction, date_from, date_to, kind, category,
+                                      sort=sort, field=field, party=party, limit=limit, offset=offset,
+                                      include_subvotes=include_subvotes, only_ids=only_ids,
+                                      district=district, location_slug=location)
     location_matches = store.location_matches_for_decisions(
         [row["id"] for row in rows], district=district, location_slug=location
     )
@@ -2571,7 +2634,11 @@ def decisions(
         s = summaries.get((r.get("ksinr"), r.get("item_number")))
         if s:
             r["subvote_summary"] = s
+        if r["id"] in stations:
+            r["stations"] = stations[r["id"]]
     out: DecisionList = {"total": total, "decisions": rows}
+    if matters_total is not None:
+        out["matters_total"] = matters_total
     if q.strip() and category in ("vote", "report"):
         other_cat = "report" if category == "vote" else "vote"
         other_total = store.count_decisions(
@@ -2594,9 +2661,7 @@ def decisions(
                 out["corrected_query"] = corr
     # "Alexanderstraße" is a page of its own before it is 147 hits. Only for the
     # words themselves: whoever filters is already past the overview.
-    if q.strip() and offset == 0 and not preview and not (
-            committee or outcome or faction or date_from or date_to or kind or category
-            or field or party or district or location or topic):
+    if q.strip() and offset == 0 and not preview and not (filtered or topic):
         words = keywords_of_question(out.get("corrected_query") or q)
         hits = _topics_by_name(store, words, limit=2, at_least=2)
         # The topic called exactly that is what was meant; next to it
@@ -2604,6 +2669,8 @@ def decisions(
         if hits and hits[0]["name"].casefold() == words.casefold():
             hits = hits[:1]
         out["topics"] = cast(list[PublicSearchTopic], hits)
+        if group:
+            out["topic_page"], out["topics"] = _topic_page_first(store, words, out["topics"])
     return out
 
 
@@ -5444,14 +5511,17 @@ def public_search(
     request: Request,
     q: str = Query("", max_length=200),
     offset: int = Query(0, ge=0, le=2000),
-    sort: Literal["date", "importance"] = Query(
-        "date", description="`date`: newest first. `importance`: for a preview with room for three — "
-        "the words in the title first, then what reaches far, older ones losing weight. Not for paging."),
+    sort: Literal["date_desc", "importance", "preview"] = Query(
+        "date_desc", description="`date_desc`: newest first. `importance`: what reaches far first, older ones "
+        "losing weight. `preview`: for a list with room for three — the words in the title first, then "
+        "by importance; not for paging."),
+    group: str = Query("", pattern="^(|matter)$"),
     store: CouncilStore = Depends(get_council_store),
 ) -> PublicSearch:
     """Keyword search without an account — decisions (newest first, unless
     ``sort`` says otherwise) and topic pages whose name matches. Public,
-    rate-limited per address."""
+    rate-limited per address. With ``group=matter`` one entry per matter, see
+    ``decisions``."""
     q = " ".join(q.split())
     if len(q) < 2:
         return {"q": q, "searched": q, "total": 0, "offset": offset, "limit": PUBLIC_SEARCH_LIMIT,
@@ -5459,13 +5529,20 @@ def public_search(
     public_search_limiter.check(request)
     # A question becomes its keywords (council/decision_search.py).
     searched = keywords_of_question(q)
-    total = store.count_decisions(searched, "", "", "", "", "", "", "")
-    preview = sort == "importance"
-    rows = store.search_decisions(searched, "", "", "", "", "", "", "",
-                                  sort="importance" if preview else "date_desc",
-                                  limit=PUBLIC_SEARCH_LIMIT * (3 if preview and offset == 0 else 1), offset=offset)
-    if preview and offset == 0:
-        rows = title_hits_first(rows, searched)[:PUBLIC_SEARCH_LIMIT]
+    matters_total: int | None = None
+    stations: dict[int, list[DecisionStation]] = {}
+    preview = sort == "preview"
+    if group:
+        total, matters_total, rows, stations = _search_by_matter(
+            store, lambda: store.matching_decision_ids(searched),
+            narrowed=False, sort="importance" if preview else sort, limit=PUBLIC_SEARCH_LIMIT, offset=offset)
+    else:
+        total = store.count_decisions(searched, "", "", "", "", "", "", "")
+        rows = store.search_decisions(searched, "", "", "", "", "", "", "",
+                                      sort="importance" if preview else sort,
+                                      limit=PUBLIC_SEARCH_LIMIT * (3 if preview and offset == 0 else 1), offset=offset)
+        if preview and offset == 0:
+            rows = title_hits_first(rows, searched)[:PUBLIC_SEARCH_LIMIT]
     decisions: list[PublicSearchDecision] = [{
         "id": r["id"], "title": r.get("title"), "committee": r.get("committee"),
         "session_date": r.get("session_date"), "outcome": r.get("outcome"),
@@ -5474,9 +5551,17 @@ def public_search(
         "summary": _kurz(r.get("simple_summary") or r.get("summary")),
     } for r in rows]
     topics = cast(list[PublicSearchTopic], _topics_by_name(store, searched)) if offset == 0 else []
-    return {"q": q, "searched": searched, "total": total, "offset": offset, "limit": PUBLIC_SEARCH_LIMIT,
-            "decisions": decisions, "topics": topics,
-            "topic": cast(PublicSearchTopic | None, landing_content.topic_named(store, searched)) if offset == 0 else None}
+    out: PublicSearch = {"q": q, "searched": searched, "total": total, "offset": offset,
+                         "limit": PUBLIC_SEARCH_LIMIT, "decisions": decisions, "topics": topics,
+                         "topic": cast(PublicSearchTopic | None, landing_content.topic_named(store, searched))
+                         if offset == 0 else None}
+    if matters_total is not None:
+        out["matters_total"] = matters_total
+        if offset == 0:
+            out["topic_page"], out["topics"] = _topic_page_first(store, searched, topics)
+        for d in decisions:
+            d["stations"] = stations.get(d["id"], [])
+    return out
 
 
 @router.get("/entity/{slug}")

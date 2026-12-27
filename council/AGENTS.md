@@ -150,6 +150,7 @@ into the corner whose data it reads:
 | `council/store_plaene.py` | The city's plans: raw data for the assignment and the page queries (register in `council/plans.py`) |
 | `council/store_bplan.py` | Outlines of development plans (`council_bplan_outlines`), read AND write side |
 | `council/store_schulen.py` | School statistics: write side (read in `council/geld/schools.py`) |
+| `council/store_search.py` | The filter behind the decision search: list, count and groups by matter |
 | `council/store_sitemap.py` | Which public council pages exist per year, and when they changed |
 | `council/geld/*.py` | One facet of the AI question each |
 | `council/store_helfer.py` | The few functions several corners need |

@@ -15,12 +15,13 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Aufklapp } from "@/components/aufklapp";
 import { OUTCOME_FILL_CLS, OutcomeDot, normalizeParty, partyBrand, voteLabel } from "@/components/decision-ui";
 import { LottiErklaert } from "@/components/haushalt/lotti-erklaert";
+import { Highlight } from "@/components/highlight";
 import { KiStern } from "@/components/ki-stern";
 import {
   type Ctx, danachText, formalitiesLabel, itemText, KICKER, satzanfang, SPRUNGZIEL, TEXT, zielVon,
 } from "@/components/session/agenda-context";
 import { stageDomId } from "@/components/session/stage-nav";
-import { Highlight, kurzfassung, topDomId, topKey, videoKey } from "@/components/tagesordnung";
+import { kurzfassung, topDomId, topKey, videoKey } from "@/components/tagesordnung";
 import { Input } from "@/components/ui";
 import { VideoResultChip } from "@/components/video-result";
 import { type AgendaHit, agendaHit, visibleStages } from "@/lib/agenda-view";

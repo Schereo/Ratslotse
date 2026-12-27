@@ -549,6 +549,15 @@ FEATURES: dict[str, Feature] = {
                     "nach 4.0.0; die Messung vom 31.03.2027 entscheidet über Feld und Bilderreihe.",
         docs="app-und-konten#was-auf-heute-steht",
     ),
+    "suche-vorgaenge": Feature(
+        key="suche-vorgaenge",
+        description="Die Suche nach Vorgängen: eine Karte je Vorlage mit allen Beratungen, die passende "
+                    "Themenseite zuerst, ein Weg zu „Frag den Rat“ (council/decision_groups.py, "
+                    "components/council-search/search-view.tsx). Mit und ohne Konto.",
+        fertig_wenn="Auf dev zwei Wochen ohne Befund, von Tim abgenommen und auf Prod angeschaltet; dann "
+                    "fallen die alte Trefferliste in council/view.tsx und der alte Teil von /suche weg.",
+        docs="beschluesse#suche-nach-vorgängen",
+    ),
     "sitzungsmappe": Feature(
         key="sitzungsmappe",
         description="Die Sitzungsmappe unter Werkzeuge: eine Sitzung als ein Dokument, je Punkt Vorschlag, "

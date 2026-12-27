@@ -287,6 +287,16 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
                 "/haushalt/labor"),
     ),
     Messung(
+        key="suche-vorgaenge",
+        titel="Suche: eine Karte je Vorlage, Themenseite zuerst",
+        frage="Findet, wer etwas sucht, danach auch einen Treffer, den er öffnet?",
+        ziel=("Mindestens zwei von drei Konten, die suchen, öffnen einen Treffer oder die "
+              "Themenseite. Vorher ungezählt; die alte Liste meldet dasselbe Ereignis, die Wochen "
+              "vor dem Anschalten sind also der Vergleich."),
+        pruefen_am="2027-03-31",
+        trichter=(Trichter("Suche", ("search", "search_hit_opened")),),
+    ),
+    Messung(
         key="kurzantwort",
         titel="Kurzfassung oben auf jeder Beschluss-Seite",
         frage=("Lesen Besucher aus der Suche eher weiter, seit auch Berichte und kurze Beschlüsse "

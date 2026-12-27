@@ -426,6 +426,10 @@ UI_EVENTS: dict[str, str] = {
     # (Wirkungsmessung `suche-frage-uebergabe`).
     "search_question_shown": "search_question_shown",
     "search_question_taken": "search_question_taken",
+    # A hit of the decision search opened, on its page or in the preview — with
+    # words in the field, in the old and the new list (impact measurement
+    # `suche-vorgaenge`).
+    "search_hit_opened": "search_hit_opened",
     # „Zuletzt geändert" an einer anstehenden Sitzung: gezeigt, zum Punkt
     # gesprungen, neue Anlage geöffnet (Wirkungsmessung `aenderungen-verlinkt`).
     "agenda_changes_shown": "agenda_changes_shown",

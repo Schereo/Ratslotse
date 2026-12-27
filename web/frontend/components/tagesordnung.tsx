@@ -38,6 +38,7 @@ import { cn } from "@/lib/utils";
 import { ohneRisErgebnis } from "@/lib/ris-titel";
 import { risSitzung } from "@/lib/ris";
 import { ergebnisseJeTop, topKey, videoKey } from "@/lib/ergebnisse";
+import { Highlight } from "@/components/highlight";
 
 // Hier zu Hause, bis sie nach `lib/ergebnisse.ts` zogen — die Aufrufer
 // importieren sie weiter von hier.
@@ -72,43 +73,6 @@ export function itemMatches(it: AgendaRowItem, query: string): boolean {
   return it.title.toLowerCase().includes(q) || (it.template_number?.toLowerCase().includes(q) ?? false);
 }
 
-/* Design 28a/R1: JEDES Wort der Eingabe, an JEDER Fundstelle markieren.
-   Vorher wurde nur das erste, wörtliche Vorkommen der GANZEN Eingabe getroffen —
-   bei „radwege innenstadt" also nie eines, weil die beiden Wörter nirgends
-   zusammenhängend stehen. Die Karte war der Treffer, sah aber aus wie keiner,
-   und genau daran entstand der Eindruck, die Suche funktioniere nicht.
-   Ein-Zeichen-Wörter bleiben außen vor: Die markierten sonst halbe Sätze. */
-function highlightRegex(query: string): RegExp | null {
-  const words = query
-    .trim()
-    .split(/\s+/)
-    .filter((w) => w.length >= 2)
-    .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
-    .sort((a, b) => b.length - a.length); // längere zuerst → keine Teiltreffer
-  if (words.length === 0) return null;
-  return new RegExp(`(${words.join("|")})`, "gi");
-}
-
-export function Highlight({ text, query }: { text: string; query: string }) {
-  const re = query.trim() && text ? highlightRegex(query) : null;
-  if (!re || !text) return <>{text}</>;
-  const parts = text.split(re);
-  if (parts.length === 1) return <>{text}</>;
-  return (
-    <>
-      {parts.map((part, i) =>
-        // split() mit Capture-Group liefert die Treffer an ungeraden Positionen.
-        i % 2 === 1 ? (
-          <mark key={i} className="rounded bg-amber-200 px-0.5 text-foreground dark:bg-amber-700/60">
-            {part}
-          </mark>
-        ) : (
-          part
-        ),
-      )}
-    </>
-  );
-}
 /* Design 28a/S1: Ein TOP, zu dem es einen Beschluss gibt, führt auf dessen Seite.
    Vorher zeigte die Zeile das Ergebnis an (grüner/roter Punkt) und war trotzdem
    toter Text — man musste zurück in die Suche, um den Beschluss zu finden, der

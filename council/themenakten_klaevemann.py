@@ -618,6 +618,7 @@ THEMENAKTE = Themenakte(
         "Klävemann-Stiftung: Wohnungen zu niedrigen Mieten, Neubau in Nadorst, Verkäufe einzelner "
         "Häuser und die Finanzen der Stiftung."
     ),
+    search_terms=("Klävemann",),
     public_lead=(
         "Eine Stiftung von 1871, die in Oldenburg Wohnungen zu niedrigen Mieten vermietet. "
         "Verwaltet wird sie von der Stadt."

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { GrosseThemen } from "@/components/grosse-themen";
 import { KICKER, SuchFeld, TITEL, zahl } from "@/components/archiv";
@@ -8,11 +9,12 @@ import { PageFrame } from "@/components/page-frame";
 import { JsonLd } from "@/components/server-page";
 import { Card, EmptyState } from "@/components/ui/card";
 import { shortCommittee } from "@/lib/committees";
-import { isAnonymous, loadPublicSearch, type PublicSearch } from "@/lib/page-data";
+import { isAnonymous, loadAppConfig, loadPublicSearch, type PublicSearch } from "@/lib/page-data";
 import { archivHref, decisionHref, sucheHref, themaHref } from "@/lib/routes";
 import { websiteJsonLd } from "@/lib/structured-data";
 import type { DecisionOutcome } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
+import { VorgangTreffer } from "./matter-results";
 
 /**
  * The search without an account: keywords over the decisions of the council
@@ -24,18 +26,24 @@ import { formatDate } from "@/lib/utils";
  * `/suche?q=…` is that address (`llms.txt` and the `SearchAction` in the
  * JSON-LD name it).
  *
- * **Deliberately plain.** No filters, no sorting, no AI question — that stays
- * the reason for an account. Result pages say `noindex`: search engines
- * follow their links to the decisions but do not list a page per query.
+ * **With the flag `suche-vorgaenge`** the hits look like those of the search in
+ * the app: one card per matter (`matter-results.tsx`).
+ *
+ * **Deliberately plain.** No filters, no AI answer — that stays the reason for
+ * an account. Result pages say `noindex`: search engines follow their links to
+ * the decisions but do not list a page per query.
  */
-type Props = { searchParams: Promise<{ q?: string | string[]; seite?: string | string[] }> };
+type Props = { searchParams: Promise<{ q?: string | string[]; seite?: string | string[]; sortierung?: string | string[] }> };
 
-async function anfrage(searchParams: Props["searchParams"]): Promise<{ q: string; seite: number }> {
+/** The backend pages no further (`offset` up to 2,000). */
+const LETZTE_SEITE = 100;
+
+async function anfrage(searchParams: Props["searchParams"]): Promise<{ q: string; seite: number; wichtigste: boolean }> {
   const raw = await searchParams;
   const eins = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
   const q = eins(raw.q).split(/\s+/).filter(Boolean).join(" ").slice(0, 200);
-  const seite = Math.min(Math.max(Number.parseInt(eins(raw.seite), 10) || 1, 1), 100);
-  return { q, seite };
+  const seite = Math.min(Math.max(Number.parseInt(eins(raw.seite), 10) || 1, 1), LETZTE_SEITE);
+  return { q, seite, wichtigste: eins(raw.sortierung) === "wichtigste" };
 }
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
@@ -55,9 +63,16 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 
 export default async function Page({ searchParams }: Props) {
-  const { q, seite } = await anfrage(searchParams);
+  const { q, seite, wichtigste } = await anfrage(searchParams);
   const anonymous = await isAnonymous();
-  const ergebnis = q.length >= 2 ? await loadPublicSearch(q, (seite - 1) * 20) : null;
+  const nachVorgang = !!(await loadAppConfig())?.features?.includes("suche-vorgaenge");
+  const ergebnis = q.length >= 2
+    ? await loadPublicSearch(q, (seite - 1) * 20, nachVorgang, nachVorgang && wichtigste) : null;
+  // A link to a page there is no more leads to the last one.
+  if (nachVorgang && ergebnis && ergebnis !== "busy" && ergebnis.matters_total && !ergebnis.decisions.length) {
+    const letzte = Math.min(Math.ceil(ergebnis.matters_total / ergebnis.limit), LETZTE_SEITE);
+    if (seite > letzte) redirect(sucheHref(q, letzte, wichtigste));
+  }
   return (
     <PageFrame anonymous={anonymous}>
       {!q && <JsonLd data={websiteJsonLd()} />}
@@ -78,6 +93,8 @@ export default async function Page({ searchParams }: Props) {
         ) : !ergebnis ? (
           <div className="mt-6"><EmptyState mascot="confused" title="Die Suche antwortet gerade nicht."
             hint="Versuch es in ein paar Minuten noch einmal." /></div>
+        ) : nachVorgang ? (
+          <VorgangTreffer ergebnis={ergebnis} seite={seite} letzte={LETZTE_SEITE} wichtigste={wichtigste} angemeldet={!anonymous} />
         ) : (
           <Treffer ergebnis={ergebnis} seite={seite} angemeldet={!anonymous} />
         )}

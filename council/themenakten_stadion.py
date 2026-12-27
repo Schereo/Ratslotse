@@ -696,6 +696,7 @@ THEMENAKTE = Themenakte(
         "Neubau des Fußballstadions an der Maastrichter Straße: Grundsatzbeschluss, "
         "Bebauungsplan, Vergabe, Finanzierung und Bürgerbegehren."
     ),
+    search_terms=("Stadion", "831"),
     public_lead="Ein Fußballstadion für gut 10.000 Menschen, direkt neben den Weser-Ems-Hallen.",
     public_summary=(
         "An der Maastrichter Straße, neben den Weser-Ems-Hallen, soll ein neues "

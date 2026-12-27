@@ -16,7 +16,7 @@ from council.kontaktdaten import maskieren
 from kern.dbfehler import tabelle_fehlt
 from kern.maintenance import require_database_available
 from kern.einrichtung import einmal_einrichten
-from council.decision_search import resolve_search_where, text_filter
+from council.decision_search import text_filter
 from council.store_helfer import _dedup_keys, _int_or_none
 from council.store_fundstuecke import FundstueckeMixin
 from council.store_bplan import BplanMixin
@@ -43,6 +43,7 @@ from council.store_schema import (  # noqa: F401
     TABELLEN_UMBENANNT,
     SchemaMixin,
 )
+from council.store_search import SearchMixin
 from council.store_sitemap import SitemapMixin
 from council.store_sitzungen import SitzungenMixin
 from council.store_akten import AktenMixin
@@ -177,7 +178,8 @@ def _produkt_stufe(begriffe: list[str]) -> str | None:
 # arbeitet. Der Stern ist Absicht — wer eine Facette baut, fasst diese
 # Datei nicht an.
 class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, OrteMixin, OutlookMixin, PersonenMixin,
-                   PlaeneMixin, PresseMixin, PruefungMixin, QuizMixin, SchemaMixin, SchulenMixin, SitemapMixin, SitzungenMixin,
+                   PlaeneMixin, PresseMixin, PruefungMixin, QuizMixin, SchemaMixin, SchulenMixin, SearchMixin,
+                   SitemapMixin, SitzungenMixin,
                    RueckmeldungenMixin, ThemenMixin, TrendsMixin, UnterlagenMixin, ViertelMixin, WortbeitraegeMixin,
                    *_geld.MIXINS):
     def __init__(self, path: str | Path, ratslotse_db_path: str | Path | None = None,
@@ -792,16 +794,9 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
             # RL-U15: Unterhaltungs-Sortierung — Gesprächswert statt Priorität.
             "interest": "d.interest IS NULL, d.interest DESC, cs.session_date DESC",
         }.get(sort, "cs.session_date DESC, d.position")
-        party_ids = self.decision_ids_for_party(party) if party else None
-
-        def where_for(q_text: str, relaxed: bool):
-            return self._decision_where(q_text, committee, outcome, faction,
-                                        date_from, date_to, kind, category, field, party_ids,
-                                        include_subvotes=include_subvotes, only_ids=only_ids,
-                                        district=district, location_slug=location_slug,
-                                        relaxed=relaxed)
-
-        where, params, _total, _corrected = resolve_search_where(self._conn, where_for, query)
+        where, params, _total, _corrected = self._resolve_search(
+            query, committee, outcome, faction, date_from, date_to, kind, category, field, party,
+            include_subvotes, only_ids, district, location_slug)
         rows = self._conn.execute(
             f"""SELECT d.*, cs.committee, cs.session_date, p.document_url AS protocol_url
                 FROM council_decisions d
@@ -858,17 +853,9 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         kind="", category="", field="", party="", include_subvotes=False,
         only_ids: list[int] | None = None, district: str = "", location_slug: str = "",
     ) -> int:
-        party_ids = self.decision_ids_for_party(party) if party else None
-
-        def where_for(q_text: str, relaxed: bool):
-            return self._decision_where(q_text, committee, outcome, faction,
-                                        date_from, date_to, kind, category, field, party_ids,
-                                        include_subvotes=include_subvotes, only_ids=only_ids,
-                                        district=district, location_slug=location_slug,
-                                        relaxed=relaxed)
-
-        _w, _p, n, _corrected = resolve_search_where(self._conn, where_for, query)
-        return n
+        return self._resolve_search(
+            query, committee, outcome, faction, date_from, date_to, kind, category, field, party,
+            include_subvotes, only_ids, district, location_slug)[2]
 
     def decisions_needing_simple_summary(self, limit: int | None = None) -> list[dict]:
         """Decisions without a short version that have something to tell, the

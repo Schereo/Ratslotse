@@ -259,7 +259,7 @@ zweite Fassung lädt der Browser nie nach.
 
 - **Suchfeld im Kopf** (`components/landing/search-field.tsx`). Ohne
   JavaScript ist es ein Formular nach `/suche?q=…`. Mit JavaScript zeigt es
-  beim Tippen eine Vorschau aus `GET /api/council/public-search?sort=importance`:
+  beim Tippen eine Vorschau aus `GET /api/council/public-search?sort=preview`:
   die passende Themenseite (`topic`), bis zu drei Beschlüsse und den Weg zu
   allen Treffern. `topic` ist strenger als die Themenliste der Suche: Ein Wort
   muss ein Wort des Namens beginnen, ein kurzes muss es sein, und bei mehreren

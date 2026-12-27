@@ -635,6 +635,7 @@ THEMENAKTE = Themenakte(
         "Klinikum Oldenburg: wann der Neubau fertig ist, was die Stadt jedes Jahr zuschießt und wann das "
         "Krankenhaus Universitätsklinikum wird."
     ),
+    search_terms=("Uniklinikum",),
     public_lead="Das Krankenhaus der Stadt in Kreyenbrück, für rund 2 Millionen Menschen im Nordwesten.",
     public_summary=(
         "Das Klinikum behandelt auch sehr schwere und seltene Fälle und bildet zusammen mit der Universität "

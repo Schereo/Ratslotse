@@ -20,7 +20,7 @@ import { sendAndForget } from "./send-and-forget";
 export type UiEvent = "palette_desktop" | "palette_mobile"
   | "setup_mail_shown" | "setup_mail_yes" | "setup_mail_no"
   | "mail_ask_shown" | "mail_ask_yes" | "mail_ask_no"
-  | "search_question_shown" | "search_question_taken"
+  | "search_question_shown" | "search_question_taken" | "search_hit_opened"
   | "agenda_changes_shown" | "agenda_change_jump" | "agenda_change_attachment"
   // Reported by the iOS app only.
   | "app_session_shown" | "app_session_item"

@@ -5402,7 +5402,8 @@ export interface paths {
          * Public Search
          * @description Keyword search without an account — decisions (newest first, unless
          *     ``sort`` says otherwise) and topic pages whose name matches. Public,
-         *     rate-limited per address.
+         *     rate-limited per address. With ``group=matter`` one entry per matter, see
+         *     ``decisions``.
          */
         get: operations["public_search_api_council_public_search_get"];
         put?: never;
@@ -13137,6 +13138,8 @@ export interface components {
                 session_date?: string | null;
                 /** Simple Summary */
                 simple_summary?: string | null;
+                /** Stations */
+                stations?: components["schemas"]["DecisionStation"][];
                 /** Subvote Summary */
                 subvote_summary?: unknown;
                 /** Summary */
@@ -15685,8 +15688,35 @@ export interface components {
             corrected_query?: string | null;
             /** Decisions */
             decisions: components["schemas"]["DecisionRow"][];
+            /** Matters Total */
+            matters_total?: number;
             /** Other Category Total */
             other_category_total?: number;
+            /**
+             * SearchTopicPage
+             * @description The curated topic page a search means, with one sentence on what it is.
+             */
+            topic_page?: {
+                /** TopicPageImage */
+                image: {
+                    /** Alt */
+                    alt: string;
+                    /** Credit */
+                    credit?: string;
+                    /** Credit Url */
+                    credit_url?: string;
+                    /** Small */
+                    small?: string;
+                    /** Url */
+                    url: string;
+                } | null;
+                /** Lead */
+                lead: string;
+                /** Name */
+                name: string;
+                /** Slug */
+                slug: string;
+            } | null;
             /** Topics */
             topics?: components["schemas"]["PublicSearchTopic"][];
             /** Total */
@@ -15851,6 +15881,8 @@ export interface components {
             session_date?: string | null;
             /** Simple Summary */
             simple_summary?: string | null;
+            /** Stations */
+            stations?: components["schemas"]["DecisionStation"][];
             /** Subvote Summary */
             subvote_summary?: unknown;
             /** Summary */
@@ -15861,6 +15893,24 @@ export interface components {
             title?: string | null;
             /** Vote */
             vote?: string | null;
+        };
+        /**
+         * DecisionStation
+         * @description One committee's decision on a matter, in the search with ``group=matter``.
+         */
+        DecisionStation: {
+            /** Committee */
+            committee: string | null;
+            /** Id */
+            id: number;
+            /** Item Number */
+            item_number: string | null;
+            /** Matched */
+            matched: boolean;
+            /** Outcome */
+            outcome: string | null;
+            /** Session Date */
+            session_date: string | null;
         };
         /**
          * DecisionTemplate
@@ -25255,6 +25305,8 @@ export interface components {
             decisions: components["schemas"]["PublicSearchDecision"][];
             /** Limit */
             limit: number;
+            /** Matters Total */
+            matters_total?: number;
             /** Offset */
             offset: number;
             /** Q */
@@ -25267,6 +25319,31 @@ export interface components {
                 kind: string | null;
                 /** N */
                 n: number;
+                /** Name */
+                name: string;
+                /** Slug */
+                slug: string;
+            } | null;
+            /**
+             * SearchTopicPage
+             * @description The curated topic page a search means, with one sentence on what it is.
+             */
+            topic_page?: {
+                /** TopicPageImage */
+                image: {
+                    /** Alt */
+                    alt: string;
+                    /** Credit */
+                    credit?: string;
+                    /** Credit Url */
+                    credit_url?: string;
+                    /** Small */
+                    small?: string;
+                    /** Url */
+                    url: string;
+                } | null;
+                /** Lead */
+                lead: string;
                 /** Name */
                 name: string;
                 /** Slug */
@@ -25291,6 +25368,8 @@ export interface components {
             outcome: string | null;
             /** Session Date */
             session_date: string | null;
+            /** Stations */
+            stations?: components["schemas"]["DecisionStation"][];
             /** Summary */
             summary: string | null;
             /** Template Number */
@@ -27380,6 +27459,31 @@ export interface components {
              * @enum {string}
              */
             surface: "lotti" | "page";
+        };
+        /**
+         * SearchTopicPage
+         * @description The curated topic page a search means, with one sentence on what it is.
+         */
+        SearchTopicPage: {
+            /** TopicPageImage */
+            image: {
+                /** Alt */
+                alt: string;
+                /** Credit */
+                credit?: string;
+                /** Credit Url */
+                credit_url?: string;
+                /** Small */
+                small?: string;
+                /** Url */
+                url: string;
+            } | null;
+            /** Lead */
+            lead: string;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
         };
         /**
          * SeenIn
@@ -35937,6 +36041,7 @@ export interface operations {
                 location?: string;
                 include_subvotes?: boolean;
                 topic?: number | null;
+                group?: string;
                 limit?: number;
                 offset?: number;
                 preview?: boolean;
@@ -37347,8 +37452,9 @@ export interface operations {
             query?: {
                 q?: string;
                 offset?: number;
-                /** @description `date`: newest first. `importance`: for a preview with room for three — the words in the title first, then what reaches far, older ones losing weight. Not for paging. */
-                sort?: "date" | "importance";
+                /** @description `date_desc`: newest first. `importance`: what reaches far first, older ones losing weight. `preview`: for a list with room for three — the words in the title first, then by importance; not for paging. */
+                sort?: "date_desc" | "importance" | "preview";
+                group?: string;
             };
             header?: never;
             path?: never;
@@ -43153,4 +43259,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: ce7abd4163241b4e3cb416d161f108798671ec5d0bb788f38938343e62625d9c
+// vertrag-sha256: dbdabfd99eca6d09ee3a534a66e196e195f3d34bce57cfb972bbd06cea20c6e7
