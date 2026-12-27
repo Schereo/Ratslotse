@@ -53622,6 +53622,43 @@
         "title": "TrendField",
         "type": "object"
       },
+      "TrendFollows": {
+        "description": "Templates a committee and then the council voted on.",
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "integer"
+          },
+          "rejected": {
+            "title": "Rejected",
+            "type": "integer"
+          },
+          "since_year": {
+            "title": "Since Year",
+            "type": "integer"
+          },
+          "templates": {
+            "title": "Templates",
+            "type": "integer"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/TrendTurn"
+            },
+            "title": "Turns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "since_year",
+          "templates",
+          "accepted",
+          "rejected",
+          "turns"
+        ],
+        "title": "TrendFollows",
+        "type": "object"
+      },
       "TrendItem": {
         "description": "An agenda item, shortened to its subject.",
         "properties": {
@@ -53775,6 +53812,33 @@
           "sheets"
         ],
         "title": "TrendPile",
+        "type": "object"
+      },
+      "TrendSecondTry": {
+        "description": "A matter the council first rejected and later adopted, chosen by hand.",
+        "properties": {
+          "accepted": {
+            "$ref": "#/components/schemas/TrendVoice"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "rejected": {
+            "$ref": "#/components/schemas/TrendVoice"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "note",
+          "rejected",
+          "accepted"
+        ],
+        "title": "TrendSecondTry",
         "type": "object"
       },
       "TrendSheet": {
@@ -54027,6 +54091,61 @@
         "title": "TrendTopicLink",
         "type": "object"
       },
+      "TrendTurn": {
+        "description": "A template on which the council decided other than its committee.",
+        "properties": {
+          "committee": {
+            "$ref": "#/components/schemas/TrendVoice"
+          },
+          "council": {
+            "$ref": "#/components/schemas/TrendVoice"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "committee",
+          "council"
+        ],
+        "title": "TrendTurn",
+        "type": "object"
+      },
+      "TrendVoice": {
+        "description": "One of two decisions on the same matter.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": "integer"
+          },
+          "outcome": {
+            "enum": [
+              "accepted",
+              "rejected"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_id",
+          "date",
+          "committee",
+          "outcome"
+        ],
+        "title": "TrendVoice",
+        "type": "object"
+      },
       "TrendVote": {
         "properties": {
           "date": {
@@ -54133,6 +54252,49 @@
           "minutes_until"
         ],
         "title": "TrendWord",
+        "type": "object"
+      },
+      "TrendWordChange": {
+        "description": "Two words for much the same thing: minutes per year that hold them.",
+        "properties": {
+          "after": {
+            "title": "After",
+            "type": "string"
+          },
+          "after_counts": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "After Counts",
+            "type": "array"
+          },
+          "before": {
+            "title": "Before",
+            "type": "string"
+          },
+          "before_counts": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Before Counts",
+            "type": "array"
+          },
+          "since": {
+            "title": "Since",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "before",
+          "after",
+          "before_counts",
+          "after_counts",
+          "since"
+        ],
+        "title": "TrendWordChange",
         "type": "object"
       },
       "TrendWordItem": {
@@ -54308,6 +54470,46 @@
             "title": "First Year",
             "type": "integer"
           },
+          "follows": {
+            "description": "Templates a committee and then the council voted on.",
+            "properties": {
+              "accepted": {
+                "title": "Accepted",
+                "type": "integer"
+              },
+              "rejected": {
+                "title": "Rejected",
+                "type": "integer"
+              },
+              "since_year": {
+                "title": "Since Year",
+                "type": "integer"
+              },
+              "templates": {
+                "title": "Templates",
+                "type": "integer"
+              },
+              "turns": {
+                "items": {
+                  "$ref": "#/components/schemas/TrendTurn"
+                },
+                "title": "Turns",
+                "type": "array"
+              }
+            },
+            "required": [
+              "since_year",
+              "templates",
+              "accepted",
+              "rejected",
+              "turns"
+            ],
+            "title": "TrendFollows",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "last_year": {
             "title": "Last Year",
             "type": "integer"
@@ -54331,6 +54533,13 @@
               "$ref": "#/components/schemas/TrendTopic"
             },
             "title": "Rising",
+            "type": "array"
+          },
+          "second_tries": {
+            "items": {
+              "$ref": "#/components/schemas/TrendSecondTry"
+            },
+            "title": "Second Tries",
             "type": "array"
           },
           "since": {
@@ -54358,6 +54567,13 @@
           "votes_since": {
             "title": "Votes Since",
             "type": "string"
+          },
+          "word_changes": {
+            "items": {
+              "$ref": "#/components/schemas/TrendWordChange"
+            },
+            "title": "Word Changes",
+            "type": "array"
           }
         },
         "required": [
@@ -54378,6 +54594,9 @@
           "debates",
           "subjects",
           "evenings",
+          "follows",
+          "second_tries",
+          "word_changes",
           "piles"
         ],
         "title": "TrendsOverview",

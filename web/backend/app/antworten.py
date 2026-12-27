@@ -7724,6 +7724,50 @@ class TrendEvening(TypedDict):
     longest: TrendLongestEvening
 
 
+class TrendVoice(TypedDict):
+    """One of two decisions on the same matter."""
+    decision_id: int
+    date: str
+    committee: str
+    outcome: Literal["accepted", "rejected"]
+
+
+class TrendTurn(TypedDict):
+    """A template on which the council decided other than its committee."""
+    title: str
+    committee: TrendVoice
+    council: TrendVoice
+
+
+class TrendFollows(TypedDict):
+    """Templates a committee and then the council voted on."""
+    since_year: int
+    templates: int
+    #: Adopted by both, rejected by both.
+    accepted: int
+    rejected: int
+    #: Newest first.
+    turns: list[TrendTurn]
+
+
+class TrendSecondTry(TypedDict):
+    """A matter the council first rejected and later adopted, chosen by hand."""
+    title: str
+    note: str
+    rejected: TrendVoice
+    accepted: TrendVoice
+
+
+class TrendWordChange(TypedDict):
+    """Two words for much the same thing: minutes per year that hold them."""
+    before: str
+    after: str
+    before_counts: list[int]
+    after_counts: list[int]
+    #: From this year on the new word was never behind again.
+    since: int | None
+
+
 class TrendWord(TypedDict):
     word: str
     #: ``None`` when the word belongs to no single field.
@@ -7770,6 +7814,10 @@ class TrendsOverview(TypedDict):
     debates: list[TrendDebate]
     subjects: list[TrendSubject]
     evenings: list[TrendEvening]
+    #: ``None`` as long as no template was before both.
+    follows: TrendFollows | None
+    second_tries: list[TrendSecondTry]
+    word_changes: list[TrendWordChange]
     piles: list[TrendPile]
 
 

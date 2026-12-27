@@ -1,7 +1,7 @@
 """Queries behind the page "Trends" (counting: ``council/trends.py``)."""
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 
 from council.store_basis import StoreBasis
 
@@ -136,6 +136,40 @@ class TrendsMixin(StoreBasis):
         return {(r["ksinr"], r["item_number"]): dict(r) for r in self._conn.execute(
             "SELECT ksinr, item_number, policy_field AS field, outcome FROM council_decisions "
             f"WHERE ksinr IN ({marks}) AND kind = 'decision' AND item_number IS NOT NULL ORDER BY id DESC", ids)}
+
+    def template_votes(self) -> list[dict]:
+        """What council and committees adopted or rejected, with its template."""
+        return [dict(r) for r in self._conn.execute(
+            "SELECT d.id, d.title, COALESCE(d.template_number, 'k' || d.kvonr) AS template, d.outcome, s.committee, "
+            "       substr(s.session_date, 1, 10) AS day "
+            "FROM council_decisions d JOIN council_sessions s ON s.ksinr = d.ksinr "
+            "WHERE d.kind = 'decision' AND d.outcome IN ('accepted', 'rejected') "
+            "  AND COALESCE(d.template_number, d.kvonr) IS NOT NULL")]
+
+    def decisions_at(self, items: Iterable[tuple[int, str]]) -> dict[tuple[int, str], dict]:
+        """``(session, item number) ->`` the decision that fell there."""
+        wanted = set(items)
+        marks = ",".join("?" * len(wanted))
+        rows = self._conn.execute(
+            "SELECT d.id, d.ksinr, d.item_number, d.title, d.outcome, substr(s.session_date, 1, 10) AS day "
+            "FROM council_decisions d JOIN council_sessions s ON s.ksinr = d.ksinr "
+            f"WHERE d.kind = 'decision' AND d.ksinr IN ({marks}) ORDER BY d.id", [ksinr for ksinr, _ in wanted])
+        return {(r["ksinr"], r["item_number"]): dict(r) for r in rows if (r["ksinr"], r["item_number"]) in wanted}
+
+    def minutes_state(self) -> tuple[str, int, str]:
+        """Changes when minutes are added or read again: what is counted in their
+        text can be kept until then."""
+        n, latest = self._conn.execute(
+            "SELECT COUNT(*), COALESCE(MAX(extracted_at), '') FROM council_protocols WHERE raw_text IS NOT NULL").fetchone()
+        return str(self._path), n, latest
+
+    def minutes_texts(self, first_year: int) -> Iterator[tuple[int, str]]:
+        """Year and original text of all minutes: 60 MB, so one after the other."""
+        for r in self._conn.execute(
+                "SELECT CAST(substr(s.session_date, 1, 4) AS INTEGER), p.raw_text FROM council_protocols p "
+                "JOIN council_sessions s ON s.ksinr = p.ksinr WHERE p.raw_text IS NOT NULL "
+                "  AND substr(s.session_date, 1, 4) >= ?", (str(first_year),)):
+            yield r[0], r[1]
 
     def council_evenings(self, first_year: int) -> list[dict]:
         """Begin and end of the council's sessions, from the minutes."""
