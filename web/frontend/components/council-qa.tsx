@@ -155,6 +155,9 @@ type Turn = {
    *  nennt die Zahl, die das Web nicht doppelt pflegen soll. */
   fehlerText?: string;
   abgebrochen?: boolean;
+  /** Not asked in this visit but brought back by the page: the saved
+   *  conversation of this tab, or a research that ran on meanwhile. */
+  zurueckgeholt?: boolean;
   /** Die Frage nannte keinen Gegenstand — Lotti hat zurückgefragt, statt zu
    *  antworten, und dafür GAR NICHT gesucht. Ohne diese Marke sähe der Turn
    *  aus wie eine Antwort ohne Treffer und bekäme deren Angebote. */
@@ -676,6 +679,9 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
   const sp = useSearchParams();
   const pathname = pfad(usePathname());
   const router = useRouter();
+  /** Die Adresse hat eine Frage oder eine geteilte Antwort mitgebracht — dann
+   *  wird das zuletzt offene Gespräch nicht zurückgeholt. */
+  const adresseFuehrt = useRef(false);
   useEffect(() => {
     // ?q= gehört dem QaTab nur im KI-Modus (im Such-Modus ist es die
     // Stichwortsuche) — und wird nach Übernahme aus der URL entfernt, sonst
@@ -702,6 +708,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
     // setzen (zweite Sicherheitsprüfung, F4). Sofort gestellt wird nur, was
     // in DIESEM Tab gerade angetippt wurde (`lib/chip-frage.ts`).
     const ausChip = sp.get("chip") === "1" && chipEinloesen(urlQ);
+    if (ausChip) adresseFuehrt.current = true;
     if (!ausChip) setQ((prev) => prev || urlQ);
     else if (einstellung === null || einstellung === undefined) {
       // Noch keine Einwilligung — genau der Fall des NEUEN Kontos, für das
@@ -733,6 +740,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
     // Übernahme entfernt.
     const token = sp.get("share");
     if (!token || pathname !== "/fragen") return;
+    adresseFuehrt.current = true;
     const params = new URLSearchParams(sp.toString());
     params.delete("share");
     const rest = params.toString();
@@ -770,7 +778,10 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
   }, []);
 
   const [turns, setTurns] = useState<Turn[]>([]);
-  const [loading, setLoading] = useState(false);
+  /** The turn a quick answer is being written into, by key — `null` when none
+   *  is. Not "the last turn": a research may be started below it meanwhile. */
+  const [laufKey, setLaufKey] = useState<number | null>(null);
+  const loading = laufKey !== null;
   const [step, setStep] = useState<Step | null>(null);
   const [word, setWord] = useState(PLAYFUL[0]);
   const [flashId, setFlashId] = useState<number | null>(null);
@@ -783,16 +794,10 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
   const turnSeq = useRef(0);
   const naechsterKey = () => ++turnSeq.current;
 
-  const patchLast = (patch: Partial<Turn> | ((t: Turn) => Partial<Turn>)) =>
-    setTurns((ts) => {
-      if (ts.length === 0) return ts;
-      const last = ts[ts.length - 1];
-      const p = typeof patch === "function" ? patch(last) : patch;
-      return [...ts.slice(0, -1), { ...last, ...p }];
-    });
-  // RG-10: Recherche-Events patchen ihren Turn über den KEY — während der
-  // Server recherchiert, darf im selben Gespräch eine schnelle Frage laufen
-  // (patchLast träfe dann den falschen Turn).
+  // RG-10: Every stream patches its turn by KEY — while the server researches,
+  // a quick question may run in the same conversation and the other way round.
+  // Until 12/2026 the quick answer wrote into "the last turn": a research
+  // started meanwhile got the rest of that answer under its own question.
   const patchTurn = (key: number, patch: Partial<Turn> | ((t: Turn) => Partial<Turn>)) =>
     setTurns((ts) => ts.map((t) => t.key === key
       ? { ...t, ...(typeof patch === "function" ? patch(t) : patch) } : t));
@@ -805,6 +810,15 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
   }, [loading]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
+
+  // What is on screen, for answers that arrive later (streams, the way back).
+  const turnsRef = useRef<Turn[]>([]);
+  useEffect(() => { turnsRef.current = turns; }, [turns]);
+  /** May something be brought back into the page? Yes while nobody has asked
+   *  anything here: it is empty, or holds only what was brought back itself.
+   *  The saved conversation of this tab and the research of the account arrive
+   *  in either order, and neither may replace the other. */
+  const nurZurueckgeholt = (ts: Turn[]) => ts.every((t) => t.zurueckgeholt);
 
   const flash = (id: number) => {
     setFlashId(id);
@@ -830,7 +844,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
     const text = question.trim();
     if (text.length < 4 || einstellung === null || einstellung === undefined) return;
     try { localStorage.setItem("ratslotse:qa-benutzt", "1"); } catch {}
-    const unterbrochen = loading;
+    const unterbrochen = laufKey;
     abortRef.current?.abort();
     const ctrl = new AbortController();
     abortRef.current = ctrl;
@@ -843,17 +857,19 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
     // wenn die Frage tatsächlich um eine einfachere Fassung bittet.
     const vorherigeAntwort = (turns.filter((t) => t.answer && !t.fehler)
       .slice(-1)[0]?.answer ?? "").slice(0, 8000);
+    const key = naechsterKey();
+    const patchDies = (patch: Partial<Turn> | ((t: Turn) => Partial<Turn>)) => patchTurn(key, patch);
     setQ("");
-    setLoading(true);
+    setLaufKey(key);
     setStep("expand");
     // Wer mitten im Stream weiterfragt („Dazu fragen"-Icons sind bewusst
     // klickbar), lässt den alten Turn ehrlich als abgebrochen zurück statt
     // als kommentarlosen Texttorso (Befund F4).
-    setTurns((ts) => [...ts.map((t, i) => ({
+    setTurns((ts) => [...ts.map((t) => ({
       ...t, followups: [],
-      abgebrochen: t.abgebrochen || (unterbrochen && i === ts.length - 1 && !t.fehler) || undefined,
+      abgebrochen: t.abgebrochen || (t.key === unterbrochen && !t.fehler) || undefined,
     })), {
-      key: naechsterKey(), live: true, bezug: bezugJetzt,
+      key, live: true, bezug: bezugJetzt,
       question: text, answer: "", qtype: null, mode: null,
       sources: [], press_releases: [], debates: [], cited: [], followups: [],
     }]);
@@ -879,7 +895,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
           try { detail = (await res.json())?.detail; } catch { /* egal */ }
           // Wie im Netz-Fehlerpfad: Die Frage gehört zurück ins Eingabefeld,
           // damit nach der Verschnaufpause ein Neuversuch möglich ist (F8).
-          patchLast(limitArt(detail) === "tag"
+          patchDies(limitArt(detail) === "tag"
             ? { fehler: "tag", fehlerText: String(detail) } : { fehler: "limit" });
           setQ(text);
           return;
@@ -900,9 +916,9 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
       await leseSseStrom(res.body, (msg) => {
           if (msg.type === "step") {
             setStep(msg.step as Step);
-            patchLast((t) => ({ suchweg: suchwegWeiter(t.suchweg ?? [], msg) }));
+            patchDies((t) => ({ suchweg: suchwegWeiter(t.suchweg ?? [], msg) }));
           }
-          else if (msg.type === "sources") patchLast({
+          else if (msg.type === "sources") patchDies({
             sources: msg.sources as QaSource[],
             mode: (msg.mode as string) ?? null,
             qtype: (msg.qtype as string) ?? null,
@@ -923,17 +939,17 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
             // feierte bis 10/2026 auch die gescheiterte (RL-U12).
             if (!gefeiert) { gefeiert = true; reportBadgeEvent("frage"); }
             textDa = true;
-            patchLast((t) => ({ answer: t.answer + (msg.text as string) }));
+            patchDies((t) => ({ answer: t.answer + (msg.text as string) }));
           }
           // Riss der LLM-Stream mitten in der Antwort, generiert das Backend
           // einmal komplett neu und ersetzt den Torso (Befund 10.08.).
-          else if (msg.type === "replace") { textDa = Boolean(msg.text); patchLast({ answer: (msg.text as string) ?? "" }); }
-          else if (msg.type === "abbruch") patchLast({ abgebrochen: true });
-          else if (msg.type === "suggestions") patchLast({ followups: (msg.questions as string[]) ?? [] });
+          else if (msg.type === "replace") { textDa = Boolean(msg.text); patchDies({ answer: (msg.text as string) ?? "" }); }
+          else if (msg.type === "abbruch") patchDies({ abgebrochen: true });
+          else if (msg.type === "suggestions") patchDies({ followups: (msg.questions as string[]) ?? [] });
           else if (msg.type === "done") {
             fertig = true;
             if (!gefeiert) { gefeiert = true; reportBadgeEvent("frage"); }
-            patchLast({ cited: (msg.cited as number[]) ?? [],
+            patchDies({ cited: (msg.cited as number[]) ?? [],
                         // Der Stand aus dem sources-Ereignis ist über ALLE
                         // Kandidaten gerechnet, dieser hier über die
                         // zitierten — er beschreibt also die Antwort, die
@@ -970,20 +986,20 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
       if (!fertig && !ctrl.signal.aborted) {
         // Gerissen. Mit Text: stehen lassen, aber ehrlich als abgebrochen
         // (wie beim Stopp). Ohne Text: Fehler-Turn, Frage zurück ins Feld.
-        if (textDa) patchLast({ abgebrochen: true });
-        else { patchLast({ fehler: "netz" }); setQ(text); }
+        if (textDa) patchDies({ abgebrochen: true });
+        else { patchDies({ fehler: "netz" }); setQ(text); }
       }
     } catch (e) {
       if ((e as Error)?.name === "AbortError") return;
       // Fehler-Turn: Die Frage ist nicht verloren — zurück ins Eingabefeld.
       // KEIN Toast mehr dazu: Die Karte im Gespräch sagt es schon, und zwei
       // Meldungen, von denen eine das Falsche sagte, verwirrten (RI-04).
-      if (e instanceof ServerAntwortFehler) patchLast({ fehler: "server", fehlerText: e.message });
-      else patchLast({ fehler: "netz" });
+      if (e instanceof ServerAntwortFehler) patchDies({ fehler: "server", fehlerText: e.message });
+      else patchDies({ fehler: "netz" });
       setQ(text);
     } finally {
       if (abortRef.current === ctrl) {
-        setLoading(false);
+        setLaufKey(null);
         setStep(null);
         abortRef.current = null;
       }
@@ -996,9 +1012,9 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
     if (!ctrl) return;
     abortRef.current = null;
     ctrl.abort();
-    setLoading(false);
     setStep(null);
-    patchLast({ abgebrochen: true });
+    if (laufKey !== null) patchTurn(laufKey, { abgebrochen: true });
+    setLaufKey(null);
   };
 
   // ---- „Gründliche Recherche" (RG-10) ------------------------------------
@@ -1011,6 +1027,12 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
   const [deepHinweis, setDeepHinweis] = useState(false);
   const deepStreams = useRef(new Map<string, AbortController>());
   const deepAb = useRef(new Map<string, number>());
+  /** The conversation on screen changes: let go of the researches in it. The
+   *  server goes on, and `/deep-research/current` brings the report back. */
+  const rechercheAbkoppeln = () => {
+    deepStreams.current.forEach((c) => c.abort());
+    deepStreams.current.clear();
+  };
   useEffect(() => {
     const streams = deepStreams.current;
     return () => streams.forEach((c) => c.abort());
@@ -1063,6 +1085,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
     planning_procedures: job.sources?.planning_procedures ?? [],
   });
 
+  const imBild = (turnKey: number) => turnsRef.current.some((t) => t.key === turnKey);
   const deepGesehenMelden = (jobId: string) => {
     // Nur melden, wenn der Tab gerade SICHTBAR ist: wird der Bericht fertig,
     // während die App im Hintergrund liegt, bliebe er sonst als „gesehen"
@@ -1082,7 +1105,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
       const job = await r.json();
       const t = deepSnapshotTurn(job);
       patchTurn(turnKey, { ...t, key: turnKey });
-      if (t.deepStatus === "fertig") deepGesehenMelden(jobId);
+      if (t.deepStatus === "fertig" && imBild(turnKey)) deepGesehenMelden(jobId);
     } catch {
       patchTurn(turnKey, { deepStatus: "fehler" });
     }
@@ -1170,8 +1193,14 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
           deepPremium: Boolean(msg.premium_model),
           documents_read: (msg.documents_read as number) ?? undefined,
           period: (msg.period as string) ?? undefined });
-        if (msg.conversation_id != null) setGespraechId(msg.conversation_id as number);
-        deepGesehenMelden(jobId);
+        // Only while the report is on screen: after "Neues Gespräch" its id took
+        // over the open conversation, and the report counted as read unseen.
+        // And a quick question asked meanwhile keeps the one it has opened.
+        if (imBild(turnKey)) {
+          const id = msg.conversation_id as number | null | undefined;
+          if (id != null) setGespraechId((offen) => offen ?? id);
+          deepGesehenMelden(jobId);
+        }
         return true;
       } else if (msg.type === "gestoppt") {
         patchTurn(turnKey, { deepStatus: "gestoppt",
@@ -1180,7 +1209,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
         return true;
       } else if (msg.type === "fehler") {
         patchTurn(turnKey, { deepStatus: "fehler" });
-        deepGesehenMelden(jobId);
+        if (imBild(turnKey)) deepGesehenMelden(jobId);
         return true;
       }
       return false;
@@ -1323,13 +1352,17 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
     try {
       const r = await fetch(apiUrl(`/council/deep-research/${t.deepJobId}/partial-report`), {
         method: "POST", credentials: "include" });
-      if (!r.ok) throw new Error();
+      if (!r.ok) {
+        // The server says why (the daily cap of partial reports, no material).
+        const grund = (await r.json().catch(() => null) as { detail?: unknown } | null)?.detail;
+        throw new ServerAntwortFehler(typeof grund === "string" ? grund : "");
+      }
       // Weiter am bestehenden Event-Zähler — der Teilbericht hängt seine
       // Events an dieselbe Liste an.
       verbindeDeep(t.deepJobId, t.key);
-    } catch {
+    } catch (e) {
       patchTurn(t.key, { deepStatus: "gestoppt" });
-      toast.error("Teilbericht konnte nicht gestartet werden.");
+      toast.error((e instanceof ServerAntwortFehler && e.message) || "Teilbericht konnte nicht gestartet werden.");
     }
   };
 
@@ -1343,7 +1376,14 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
 
   // Nach Navigation oder App-Neustart: läuft noch eine Recherche (oder wartet
   // ein ungesehener Bericht), holt der leere Tab sie zurück ins Gespräch —
-  // „der Bericht erscheint hier im Gespräch" gilt damit wirklich (8d).
+  // „der Bericht erscheint hier im Gespräch" gilt damit wirklich (8d). Holt
+  // derselbe Besuch auch das gespeicherte Gespräch zurück, steht sie darunter.
+  const rechercheZurueck = (t: Turn): boolean => {
+    if (!nurZurueckgeholt(turnsRef.current)) return false;
+    setTurns((ts) => ts.some((x) => x.deepJobId === t.deepJobId) || !nurZurueckgeholt(ts)
+      ? ts : [...ts, { ...t, zurueckgeholt: true }]);
+    return true;
+  };
   useEffect(() => {
     fetch(apiUrl("/council/deep-research/current"), { credentials: "include" })
       .then((r) => (r.ok ? r.json() : null))
@@ -1357,29 +1397,20 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
         const job = b.job;
         if (!job) return;
         if (job.status === "laeuft") {
-          setTurns((ts) => {
-            if (ts.length > 0) return ts;
-            const key = naechsterKey();
-            verbindeDeep(job.id, key, 0);
-            return [{
-              key, question: job.question, answer: "", qtype: "deep", mode: "research",
-              sources: [], press_releases: [], debates: [], cited: [], followups: [],
-              research: true, deepJobId: job.id, deepStatus: "laeuft",
-              deepPhase: "zerlegen", deepFacetten: [], deepFacettenFertig: 0,
-            }];
-          });
+          const key = naechsterKey();
+          if (rechercheZurueck({
+            key, question: job.question, answer: "", qtype: "deep", mode: "research",
+            sources: [], press_releases: [], debates: [], cited: [], followups: [],
+            research: true, deepJobId: job.id, deepStatus: "laeuft",
+            deepPhase: "zerlegen", deepFacetten: [], deepFacettenFertig: 0,
+          })) verbindeDeep(job.id, key, 0);
         } else if (!job.seen && (job.status === "fertig" || job.status === "teilbericht" || job.status === "fehler")) {
-          setTurns((ts) => {
-            if (ts.length > 0) return ts;
-            fetch(apiUrl(`/council/deep-research/${job.id}`), { credentials: "include" })
-              .then((r) => (r.ok ? r.json() : Promise.reject(new Error())))
-              .then((voll) => {
-                setTurns((alt) => (alt.length > 0 ? alt : [deepSnapshotTurn(voll)]));
-                deepGesehenMelden(job.id);
-              })
-              .catch(() => {});
-            return ts;
-          });
+          fetch(apiUrl(`/council/deep-research/${job.id}`), { credentials: "include" })
+            .then((r) => (r.ok ? r.json() : Promise.reject(new Error())))
+            .then((voll) => {
+              if (rechercheZurueck(deepSnapshotTurn(voll))) deepGesehenMelden(job.id);
+            })
+            .catch(() => {});
         }
       })
       .catch(() => {});
@@ -1415,7 +1446,8 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
   const neuesGespraech = () => {
     abortRef.current?.abort();
     abortRef.current = null;
-    setLoading(false);
+    rechercheAbkoppeln();
+    setLaufKey(null);
     setStep(null);
     setTurns([]);
     setQ("");
@@ -1566,17 +1598,28 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
       toast.error("Deine Wahl konnte nicht gespeichert werden — bitte nochmal.");
     }
   };
-  const gespraechLaden = async (id: number) => {
-    // Ein laufender Stream würde seine Tokens sonst an das GELADENE Gespräch
-    // hängen und dessen id beim done überschreiben (Befund F1).
-    abortRef.current?.abort();
-    abortRef.current = null;
-    setLoading(false);
-    setStep(null);
+  /** `zurueck`: the page brings the conversation back by itself (see the restore
+   *  effect below) — then it gives way to anything asked in the meantime. */
+  const gespraechLaden = async (id: number, zurueck = false) => {
+    if (!zurueck) {
+      // Ein laufender Stream würde seine Tokens sonst an das GELADENE Gespräch
+      // hängen und dessen id beim done überschreiben (Befund F1).
+      abortRef.current?.abort();
+      abortRef.current = null;
+      rechercheAbkoppeln();
+      setLaufKey(null);
+      setStep(null);
+    }
     try {
       const r = await fetch(apiUrl(`/council/conversations/${id}`), { credentials: "include" });
+      if (zurueck && r.status === 404) {
+        // Deleted elsewhere: nothing to bring back, and nothing to report.
+        sessionStorage.removeItem("ratslotse:qa-gespraech");
+        return;
+      }
       if (!r.ok) throw new Error();
       const g = await r.json();
+      if (zurueck && !nurZurueckgeholt(turnsRef.current)) return;
       // Presse/Debatten/Anlagen/Planungen stecken seit dem 10.08. mit im
       // Snapshot — ohne sie verlor ein geladenes Gespräch den Stadt-Block
       // und (übers Debatten-Gate) den Parteien-Baustein (Tims Befund).
@@ -1594,8 +1637,9 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
         key_facts?: KeyFacts | null; table_analysis?: unknown[] | null;
         qtype?: string | null; lead_block?: string | null; steckbriefe?: Turn["steckbriefe"];
         rules_of_procedure?: RulesOfProcedureCard | null } | null };
-      setTurns((g.turns as DbTurn[]).map((t) => ({
+      const geladen = (g.turns as DbTurn[]).map((t): Turn => ({
         key: naechsterKey(),
+        ...(zurueck ? { zurueckgeholt: true } : {}),
         // Fragetyp und Steckbriefe aus dem Snapshot (seit 12/2026) — ohne sie
         // fehlten nach dem Öffnen Fragetyp-Baustein und „Worum geht es?".
         question: t.question, answer: t.answer, qtype: t.sources?.qtype ?? null, mode: null,
@@ -1629,7 +1673,10 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
           bausteine: t.sources?.bausteine ?? undefined,
           documents_read: t.sources?.documents_read, period: t.sources?.period,
         } : {}),
-      })));
+      }));
+      setTurns((alt) => !zurueck ? geladen
+        : !nurZurueckgeholt(alt) ? alt
+        : [...geladen, ...alt.filter((t) => !geladen.some((x) => x.deepJobId === t.deepJobId))]);
       setGespraechId(id);
       setSheetOffen(false);
       requestAnimationFrame(() => endRef.current?.scrollIntoView({ block: "end" }));
@@ -1642,6 +1689,9 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
   // — der Screen wird beim Navigieren unmounted, der Gesprächs-State war weg.
   // Das aktive (gespeicherte) Gespräch merkt sich eine sessionStorage-Marke;
   // beim Mount mit leerem Verlauf wird es einmalig wieder geladen.
+  // Nicht, wenn die Adresse selbst etwas mitbringt (Chip-Frage, geteilte
+  // Antwort): Bis 12/2026 brach das alte Gespräch die eben angetippte Frage ab
+  // und stand dann an ihrer Stelle.
   const restoreVersucht = useRef(false);
   useEffect(() => {
     try {
@@ -1649,11 +1699,12 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
     } catch { /* privater Modus o. ä. — dann eben ohne Restore */ }
   }, [gespraechId]);
   useEffect(() => {
-    if (restoreVersucht.current || einstellung !== 1 || turns.length > 0 || gespraechId != null) return;
+    if (adresseFuehrt.current || restoreVersucht.current || einstellung !== 1
+        || !nurZurueckgeholt(turns) || gespraechId != null) return;
     restoreVersucht.current = true;
     try {
       const id = sessionStorage.getItem("ratslotse:qa-gespraech");
-      if (id) void gespraechLaden(Number(id));
+      if (id) void gespraechLaden(Number(id), true);
     } catch { /* siehe oben */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [einstellung, turns.length, gespraechId]);
@@ -2118,12 +2169,12 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
                 turn={t}
                 turnIdx={ti}
                 istLetzter={ti === turns.length - 1}
-                loading={loading && ti === turns.length - 1}
-                step={loading && ti === turns.length - 1 ? step : null}
+                loading={t.key === laufKey}
+                step={t.key === laufKey ? step : null}
                 word={word}
                 flashId={flashId}
                 onJump={(id) => { jumpZuQuelle(ti, id, ti === turns.length - 1); flash(id); }}
-                onRetry={() => { setTurns((ts) => ts.slice(0, -1)); void ask(t.question, false, t.bezug); }}
+                onRetry={() => { setTurns((ts) => ts.filter((x) => x.key !== t.key)); void ask(t.question, false, t.bezug); }}
                 onEigeneFrage={() => inputRef.current?.focus()}
                 onDazuFragen={(title) => frageStellen(`Erzähl mir mehr zu „${title}".`)}
                 onFrageStellen={(text) => frageStellen(text)}
@@ -2756,7 +2807,7 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
         <div aria-busy={beschaeftigt} className={cn("flex flex-col gap-3.5", turn.live && "antwort-live")}>
           {/* Wie die Antwort zustande kam — zugeklappt, sobald sie schreibt. */}
           {!turn.research && (turn.suchweg?.length ?? 0) > 0 && (
-            <SuchwegKlappe eintraege={turn.suchweg ?? []} laeuft={Boolean(loading && istLetzter)} />
+            <SuchwegKlappe eintraege={turn.suchweg ?? []} laeuft={loading} />
           )}
           {/* Dasselbe für die Recherche: wo sie nachgefasst hat. */}
           {turn.research && (turn.deepSchritte?.length ?? 0) > 0 && (
@@ -3108,6 +3159,7 @@ function GespraecheSheet({ gespraeche, gesamt, treffer, weitere, laedtMehr, such
 }) {
   const [offenId, setOffenId] = useState<number | null>(null);
   const startY = useRef<number | null>(null);
+  const listeRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const alt = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -3141,7 +3193,13 @@ function GespraecheSheet({ gespraeche, gesamt, treffer, weitere, laedtMehr, such
           "absolute inset-x-0 bottom-0 flex max-h-[80dvh] flex-col rounded-t-[20px] bg-card px-4 pb-[max(env(safe-area-inset-bottom),16px)] pt-2 shadow-[0_-18px_50px_-12px_rgba(2,32,71,0.45)]",
           "desk:relative desk:inset-auto desk:w-full desk:max-w-md desk:rounded-2xl desk:pb-4 desk:pt-1 desk:shadow-lifted",
         )}
-        onTouchStart={(e) => { startY.current = e.touches[0]?.clientY ?? null; }}
+        onTouchStart={(e) => {
+          // Pulling down inside a list that is scrolled means "back up", not
+          // "away with it". The list scrolls, not the sheet — so ask the list.
+          const liste = listeRef.current;
+          const gescrollt = liste != null && liste.scrollTop > 0 && liste.contains(e.target as Node);
+          startY.current = gescrollt ? null : e.touches[0]?.clientY ?? null;
+        }}
         onTouchMove={(e) => {
           const y = e.touches[0]?.clientY;
           if (startY.current != null && y != null && y - startY.current > 60) onClose();
@@ -3170,7 +3228,7 @@ function GespraecheSheet({ gespraeche, gesamt, treffer, weitere, laedtMehr, such
             placeholder="In Gesprächen suchen …" aria-label="Gespräche durchsuchen"
             className="mt-2 h-9 shrink-0 rounded-[11px] maus:text-[13px]" />
         )}
-        <div className="mt-1 min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <div ref={listeRef} className="mt-1 min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {gruppen.map((gr, gi) => (
             /* Tims Wunsch 19.08.: eine Linie zwischen den Tagen — die
                Kicker allein trennten die Gruppen zu leise. */
