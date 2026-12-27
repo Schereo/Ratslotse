@@ -1436,10 +1436,8 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         statt nur mit dem Papier.
 
         **Das Ergebnis wird mitgeliefert, nicht gefiltert.** Ein Dokument, das
-        an einer vertagten Vorlage hängt, ist keine Zahl ohne Beleg — es ist
-        eine Zahl, deren Vorgang noch läuft, und genau das soll die Seite
-        sagen können. Wer hier auf ``outcome = 'accepted'`` einschränkte,
-        ließe die interessanteren Fälle stumm verschwinden.
+        an einer vertagten Vorlage hängt, ist eine Zahl, deren Vorgang noch
+        läuft, und genau das soll die Seite sagen können.
 
         Eine Anlage ohne Vorlage im Bestand liefert **keinen** Eintrag; die
         Herkunft bleibt dann bei ihrem Dokument, und der Beleg-Chip zeigt, was
@@ -1466,8 +1464,10 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         # Die Ordnung entscheidet: Der erste Treffer je Dokument gewinnt, alle
         # weiteren sind frühere Stationen derselben Vorlage.
         aus: dict[int, dict] = {}
+        bylaws = self._council_votes_on_bylaws()
         for r in rows:
-            aus.setdefault(int(r["document_id"]), {
+            document, r = int(r["document_id"]), r if r["committee"] == "Rat" else bylaws.get(r["kvonr"], r)
+            aus.setdefault(document, {
                 "id": r["decision_id"], "ksinr": r["ksinr"],
                 "kvonr": r["kvonr"], "top": r["item_number"],
                 "title": (r["title"] or "").strip() or None,

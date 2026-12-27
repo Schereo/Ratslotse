@@ -119,6 +119,24 @@ class HaushaltMixin(StoreBasis):
     _BESCHLUSS_ORDNUNG = ("ORDER BY (cs.committee LIKE 'Rat%') DESC, "
                           "cs.session_date DESC, d.id DESC")
 
+    def _council_votes_on_bylaws(self) -> dict[int, sqlite3.Row]:
+        """Template id → the council's own vote on that budget bylaw.
+
+        The council's agenda item carries the template („Ö 6 Haushalt 2026“),
+        its vote stands under a sub-item without one („6.5 Haushaltssatzung
+        und Haushaltsplan 2026“). By template alone the last decision is the
+        finance committee's, and the source said the committee had adopted a
+        bylaw it only recommended."""
+        rows = self._conn.execute(
+            "SELECT d.id AS decision_id, d.ksinr, d.item_number, d.title, d.outcome, d.vote, "
+            "       a.template_number, a.kvonr, cs.committee, cs.session_date "
+            "FROM council_decisions d JOIN council_sessions cs ON cs.ksinr = d.ksinr "
+            "JOIN council_agenda_items a ON a.ksinr = d.ksinr "
+            "  AND d.item_number LIKE replace(a.item_number, 'Ö ', '') || '.%' "
+            "WHERE d.title LIKE 'Haushaltssatzung%' AND cs.committee = 'Rat' AND a.kvonr IS NOT NULL "
+            "  AND d.kind = 'decision' AND d.parent_item IS NULL " + self._BESCHLUSS_ORDNUNG).fetchall()
+        return {r["kvonr"]: r for r in reversed(rows)}  # the latest session wins
+
     #: Welches **Dokument** hinter einer Quelle des Haushalts-Bereichs steht —
     #: je Schlüssel die Tabelle, ihre Jahresspalte, eine Einschränkung und die
     #: Alt-Spalte mit der URL.
