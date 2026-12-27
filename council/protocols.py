@@ -171,8 +171,13 @@ def _ocr_pages(data: bytes) -> list[str]:
     return pages
 
 
-_CLOSED_HEADING = re.compile(r"^[ \t]*nicht[-\s]?öffentlicher[ \t]+teil\b", re.I | re.M)
-_OPEN_HEADING = re.compile(r"^[ \t]*öffentlicher[ \t]+teil[ \t]*:?[ \t]*$", re.I | re.M)
+# [^\S\n]: any blank within the line, a no-break space too. A PDF may also write
+# "ö" as two characters and number the heading ("II. Nichtöffentlicher Teil").
+_NUMBERING = r"^[^\S\n]*(?:(?:[IVX]+|[A-Z]|\d{1,2})[.)][^\S\n]*)?"
+_CLOSED_HEADING = re.compile(
+    _NUMBERING + r"nicht[-\s\u00ad\u2010\u2011]*(?:ö|o\u0308)ffentlicher[^\S\n]+teil\b", re.I | re.M)
+_OPEN_HEADING = re.compile(
+    _NUMBERING + r"(?:ö|o\u0308)ffentlicher[^\S\n]+teil[^\S\n]*:?[^\S\n]*$", re.I | re.M)
 _ITEM_START = re.compile(r"^\s*(?:zu|TOP)\s+(?:TOP\s+)?(?:[ÖN]\s*)?\d", re.I | re.M)
 
 

@@ -32,3 +32,9 @@ def test_minutes_without_a_closed_part_stay_as_they_are():
                                   "zu\u00a08 Beispielpunkt", "Seite 7 von 9\nTOP 8 Beispielpunkt"])
 def test_every_closed_part_goes_however_its_first_item_is_set(item):
     assert public_part(CLOSED + OPEN + f"Nichtöffentlicher Teil\n{item}\nVertraulich.\n", [0])[0] == OPEN
+
+
+@pytest.mark.parametrize("closed", ["II. Nichtöffentlicher Teil\nzu 8 Punkt\n", "Nichto\u0308ffentlicher Teil\nzu 8 Punkt\n",
+                                    "\u00a0Nichtöffentlicher\u00a0Teil\nzu 8 Punkt\n"])
+def test_the_closed_part_goes_however_its_heading_is_set(closed):
+    assert public_part(OPEN + closed, [0])[0] == OPEN
