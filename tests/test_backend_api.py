@@ -7338,8 +7338,7 @@ def test_deep_research_stop_teilbericht_und_verwaiste(client, monkeypatch):
         }
         deepresearch._registry[job_id] = job
         job.stop.set()
-        deepresearch._finish(job)
-        store.deep_job_update(job_id, "gestoppt")
+        deepresearch._gestoppt(job, RATSLOTSE_DB)
 
         r = client.post(f"/api/council/deep-research/{job_id}/stop")
         assert r.status_code == 409  # schon beendet — kein Doppel-Stopp
@@ -7348,6 +7347,8 @@ def test_deep_research_stop_teilbericht_und_verwaiste(client, monkeypatch):
                             lambda question, cands, **k: iter(["Bisheriger Stand [5]."]))
         assert client.post(f"/api/council/deep-research/{job_id}/partial-report").status_code == 200
         events = _deep_events(client, job_id)  # wartet auf den Teilbericht-Thread
+        # The app comes back at its old counter and leaves at a „gestoppt“.
+        assert not [e for e in events if e["type"] == "gestoppt"]
         done = next(e for e in events if e["type"] == "done")
         assert done["teilbericht"] is True
         snap = client.get(f"/api/council/deep-research/{job_id}").json()
