@@ -413,7 +413,7 @@ def field_of(word: str) -> str | None:
 
 
 #: Start points of the word search.
-SUGGESTIONS = ("Flüchtlinge", "Klimaschutz", "Corona", "Stadion", "Hafen")
+SUGGESTIONS = ("Innenstadt", "Klimaschutz", "Corona", "Stadion", "Hafen")
 
 #: One word per year that was never said in the council before, read by hand
 #: from the words new in the minutes of each year (22.12.2026; every one
