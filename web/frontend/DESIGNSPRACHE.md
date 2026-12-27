@@ -1981,7 +1981,11 @@ Datumsspalte ist 3,5 rem breit, mit 0,75 rem Abstand zu den Sitzungsinhalten.
 Mobil bilden Datum und Gremium eine Kopfzeile, die Punkte nutzen darunter
 die volle Breite. Nur horizontale Sitzungstrenner, keine seitliche Linie
 oder dekorativen Aufzählungspunkte.
-Der breite Rückblick kann zwei Sitzungen als direkte Vorschau zeigen.
+Der breite Rückblick zeigt je Art zwei Einträge als Vorschau. Vorschau und
+aufgeklappte Liste sind **dieselbe** Liste: Aufklappen hängt Zeilen an, die
+ersten zwei bleiben stehen, und nur die neuen blenden ein. Steht schon alles in
+der Vorschau, ist der Kopf Text ohne Pfeil (Tim, 27.12.2026: „dann stehen da
+wieder nur zwei Sachen drin“; `components/today/review-head.tsx`).
 „Mein Viertel“ zeigt pro gewähltem Viertel die jüngste belegte Entwicklung:
 Vorhaben, kurze Erklärung, Stand und ausdrücklich, **was** zuletzt im Rat
 war — Datum, Gremium und der Kernsatz des jüngsten Beschlusses (vom Server

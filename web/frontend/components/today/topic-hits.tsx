@@ -3,10 +3,11 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { ChevronDown, ChevronRight, CircleCheck } from "lucide-react";
+import { ChevronRight, CircleCheck } from "lucide-react";
 import { Button, formatDate } from "@/components/ui";
 import { OutcomeDot } from "@/components/decision-ui";
 import { useWidgetDetail } from "@/components/heute-widget";
+import { PREVIEW, ReviewHead } from "@/components/today/review-head";
 import styles from "@/components/seit-besuch-widget.module.css";
 import { api } from "@/lib/api";
 import { shortCommittee } from "@/lib/committees";
@@ -122,7 +123,6 @@ export function TopicHits({ news, query, onSeen, busy }: {
   const [chosen, setChosen] = useState<boolean | null>(null);
   // A short list is open right away: two rows of two, or three below each other.
   const [short] = useState(news.total);
-  const open = chosen ?? short <= (wide ? 4 : 3);
   const id = useId();
   const loaded = query.data?.pages.flatMap((page) => page.hits) ?? [];
   // Opened in another tab, a hit stays where it was until the page is left;
@@ -131,6 +131,12 @@ export function TopicHits({ news, query, onSeen, busy }: {
   const hits = read.length === 0 ? loaded
     : [...loaded, ...read.filter((r) => !loaded.some((hit) => hit.id === r.id))].sort(latestFirst);
   const isRead = (hit: Hit) => read.some((r) => r.id === hit.id);
+  // The wide card shows the two latest in any case. Opening adds the others
+  // below them in the same list: the first two stay where they are.
+  const preview = wide ? PREVIEW : 0;
+  const canOpen = Math.max(news.total, hits.length) > preview;
+  const open = canOpen && (chosen ?? short <= (wide ? 4 : 3));
+  const shown = open ? hits : hits.slice(0, preview);
 
   const reported = useRef(false);
   useEffect(() => {
@@ -166,42 +172,28 @@ export function TopicHits({ news, query, onSeen, busy }: {
   return (
     <div className="rounded-xl @[15rem]/rueckblick:bg-signal/[0.07] @[15rem]/rueckblick:px-3">
       <div className="flex items-center gap-1">
-        <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setChosen(!open)}
-          className={`-ml-2 flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 py-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${styles.row}`}>
-          <span className="shrink-0 font-display text-2xl font-bold tabular-nums text-signal-ink" aria-hidden>{news.total}</span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-quelle font-semibold">
-              <span className="sr-only">{news.total} </span>{news.total === 1 ? "Neuer Treffer" : "Neue Treffer"} zu deinen Themen
-            </span>
-            <span className="mt-1 block text-meta text-muted-foreground">
-              {names}{more > 0 && ` und ${more} ${more === 1 ? "weiteres" : "weitere"}`}
-            </span>
-          </span>
-          <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground ${styles.chevron} ${open ? styles.expanded : ""}`} aria-hidden />
-        </button>
+        <ReviewHead count={news.total} title={`${news.total === 1 ? "Neuer Treffer" : "Neue Treffer"} zu deinen Themen`} signal
+          meta={<>{names}{more > 0 && ` und ${more} ${more === 1 ? "weiteres" : "weitere"}`}</>}
+          toggle={canOpen ? { open, controls: id, onToggle: () => setChosen(!open) } : undefined} />
         <button type="button" onClick={onSeen} disabled={busy}
           aria-label="Treffer zu deinen Themen: alle als gesehen markieren" title="Als gesehen markieren"
           className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-primary/[0.06] hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60 @[15rem]/rueckblick:flex">
           <CircleCheck className="h-5 w-5" strokeWidth={1.75} aria-hidden />
         </button>
       </div>
-      {/* Closed, the wide card shows the two latest, like the sections below. */}
-      {!open && wide && <div className="grid grid-cols-2 gap-x-6 border-t border-border/60 pb-1">
-        {hits.slice(0, 2).map((hit) => <HitLink key={hit.id} hit={hit} read={isRead(hit)} onOpen={() => markRead(hit)} />)}
-      </div>}
-      <div id={id} hidden={!open}>
-        {open && <div className={cn("pb-2", styles.arrival)}>
-          <ul className={cn("border-t border-border/60", wide && "grid grid-cols-2 gap-x-6")}>
-            {hits.map((hit, i) => <li key={hit.id} className={cn(i >= (wide ? 2 : 1) && "border-t border-border/60")}>
-              <HitLink hit={hit} id={`${id}-${i}`} read={isRead(hit)} onOpen={() => markRead(hit)} />
-            </li>)}
-          </ul>
+      <div id={id} hidden={shown.length === 0} className="pb-2">
+        {shown.length > 0 && <ul className={cn("border-t border-border/60", wide ? "grid grid-cols-2 gap-x-6" : styles.arrival)}>
+          {shown.map((hit, i) => <li key={hit.id} className={cn(i >= (wide ? 2 : 1) && "border-t border-border/60", wide && i >= PREVIEW && styles.added)}>
+            <HitLink hit={hit} id={`${id}-${i}`} read={isRead(hit)} onOpen={() => markRead(hit)} />
+          </li>)}
+        </ul>}
+        {open && <>
           {query.hasNextPage && <Button variant="ghost" className="-ml-2 min-h-11 h-auto whitespace-normal px-2" disabled={query.isFetching}
             onClick={() => { nextFocus.current = hits.length; void query.fetchNextPage(); }}>
             {query.isFetchingNextPage ? "Wird geladen …" : `Weitere Treffer (${news.total - loaded.length})`}
           </Button>}
           {query.isFetchNextPageError && <p role="alert" className="text-hinweis text-muted-foreground">Die weiteren Treffer konnten nicht geladen werden.</p>}
-        </div>}
+        </>}
       </div>
     </div>
   );

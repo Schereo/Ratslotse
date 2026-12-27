@@ -11,6 +11,7 @@ import { shortCommittee } from "@/lib/committees";
 import { Button, Skeleton, formatDate } from "@/components/ui";
 import { HeuteWidget, useWidgetDetail, type WidgetSize } from "@/components/heute-widget";
 import { TopicHits, focusReviewTitle, useHitsSeen, useTopicHits } from "@/components/today/topic-hits";
+import { PREVIEW, ReviewHead } from "@/components/today/review-head";
 import { useFeature } from "@/lib/features";
 import { cn } from "@/lib/utils";
 import styles from "./seit-besuch-widget.module.css";
@@ -165,38 +166,41 @@ function ZeilenSkelett({ breite }: { breite: string }) {
 function UpdateSection({ kind, groups, window, userId }: { kind: Kind; groups: Group[]; window: Updates; userId: number }) {
   const [expanded, setExpanded] = useState(false);
   const [visible, setVisible] = useState(4);
-  const detail = useWidgetDetail();
+  const wide = useWidgetDetail() === "expanded";
+  const canOpen = !wide || groups.length > PREVIEW;
   const id = useId();
   const count = groups.reduce((n, group) => n + group.count, 0);
   const firstDate = groups.map(group => group.first_session_date).sort()[0];
   const lastDate = groups.map(group => group.last_session_date).sort().at(-1)!;
+  const moreGroups = visible < groups.length && <Button variant="ghost" className="-ml-2 min-h-11 h-auto whitespace-normal px-2" onClick={() => setVisible(visible + 4)}>
+    Weitere Gremien ({groups.length - visible})
+  </Button>;
   // Every section is one tinted tile, closed or open, so the rows below read as
   // this section's (Tim, 04.12.2026) and opening it moves nothing. The tile's
   // own padding keeps the count off its edge. At very large text the tile
   // would take the room the rows need, so there the sections stay plain.
   return <div className="rounded-xl @[15rem]/rueckblick:bg-primary/[0.045] @[15rem]/rueckblick:px-3">
     <div className="flex items-center gap-1">
-      <button type="button" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(!expanded)}
-        className={`-ml-2 flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 py-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${styles.row}`}>
-        <span className="shrink-0 font-display text-2xl font-bold tabular-nums text-primary" aria-hidden>{count}</span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-quelle font-semibold"><span className="sr-only">{count} </span>{labels[kind]}</span>
-          <span className="mt-1 block text-meta text-muted-foreground">
-            {kind === "protocol" ? `${groups.length} ${groups.length === 1 ? "Gremium" : "Gremien"} · ${range(firstDate, lastDate)}` : `Für Sitzungen ab heute · nächster Termin ${formatDate(firstDate)}`}
-          </span>
-        </span>
-        <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground ${styles.chevron} ${expanded ? styles.expanded : ""}`} aria-hidden />
-      </button>
+      <ReviewHead count={count} title={labels[kind]}
+        meta={kind === "protocol" ? `${groups.length} ${groups.length === 1 ? "Gremium" : "Gremien"} · ${range(firstDate, lastDate)}` : `Für Sitzungen ab heute · nächster Termin ${formatDate(firstDate)}`}
+        toggle={canOpen ? { open: expanded, controls: id, onToggle: () => setExpanded(!expanded) } : undefined} />
       {/* Only with room to spare: at very large text the big count, the chevron
           and a 44 px button no longer fit next to the label (320 px, 200 %).
           "Alles gesehen" and the rows below still cover it there. */}
       <SeenButton selection={{ kind }} label={`${labels[kind]}: alle als gesehen markieren`}
         className="hidden @[15rem]/rueckblick:flex" />
     </div>
-    {!expanded && detail === "expanded" && <div className="grid grid-cols-2 gap-x-6 pb-2">
-      {groups.slice(0, 2).map(group => <UpdateLink key={group.committee} item={group.latest} />)}
-    </div>}
-    <div id={id} hidden={!expanded}>
+    {/* Two of them stand there anyway. Opening adds the others to the same
+        list, so the first two neither move nor load again. */}
+    {wide ? <div id={id} className="pb-2">
+      <ul className="grid grid-cols-2 gap-x-6">
+        {groups.slice(0, expanded ? visible : PREVIEW).map((group, i) => <li key={group.committee}
+          className={i >= PREVIEW ? `border-t border-border/60 ${styles.added}` : undefined}>
+          <UpdateGroup group={group} window={window} userId={userId} />
+        </li>)}
+      </ul>
+      {expanded && moreGroups}
+    </div> : <div id={id} hidden={!expanded}>
       {expanded && <div className={`flex pb-2 @[15rem]/rueckblick:gap-2.5 ${styles.arrival}`}>
         {/* The section's own line, from under the count down to its last
             committee. The gutter is the count again, invisible, so the
@@ -212,12 +216,10 @@ function UpdateSection({ kind, groups, window, userId }: { kind: Kind; groups: G
               <UpdateGroup group={group} window={window} userId={userId} />
             </li>)}
           </ul>
-          {visible < groups.length && <Button variant="ghost" className="min-h-11 h-auto whitespace-normal" onClick={() => setVisible(visible + 4)}>
-            Weitere Gremien ({groups.length - visible})
-          </Button>}
+          {moreGroups}
         </div>
       </div>}
-    </div>
+    </div>}
   </div>;
 }
 
