@@ -1,9 +1,11 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, ExternalLink, X } from "lucide-react";
 import { api } from "@/lib/api";
 import { Card, formatDate, toast } from "@/components/ui";
+import { imBlickHalten } from "@/components/scroll-memory";
 import { shortCommittee } from "@/lib/committees";
 
 type Station = {
@@ -57,11 +59,27 @@ export function FollowedVorgaenge() {
   });
 
   const follows = data ?? [];
+
+  /* `/topics#vorgaenge` comes from mail and push (`kern/notify.py`). The list
+     is fetched, so the browser has long looked for the anchor in vain. The
+     anchor counts once and leaves the address: whoever comes back here later
+     gets the place they left, not the jump again. */
+  const heading = useRef<HTMLHeadingElement>(null);
+  const wanted = useRef(false);
+  const listed = follows.length > 0;
+  useEffect(() => {
+    if (window.location.hash === "#vorgaenge") {
+      wanted.current = true;
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    if (wanted.current && listed && heading.current) return imBlickHalten(heading.current);
+  }, [listed]);
+
   if (follows.length === 0) return null;
 
   return (
     <>
-      <h2 className="mt-10 flex items-center gap-2 text-lg font-bold text-foreground">
+      <h2 ref={heading} id="vorgaenge" className="mt-10 flex scroll-mt-20 items-center gap-2 text-lg font-bold text-foreground">
         <Bell className="h-4 w-4 text-primary" /> Verfolgte Vorgänge
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">

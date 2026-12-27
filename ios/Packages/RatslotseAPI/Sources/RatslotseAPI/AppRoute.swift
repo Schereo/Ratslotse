@@ -183,7 +183,10 @@ public struct AppRouter: Sendable {
         }
     }
 
+    /// The target of a notification. `/bookmarks` counts here: results of
+    /// saved items open the app's own list instead of Safari.
     public func route(forPath path: String) -> AppRoute? {
+        if path == "/bookmarks" { return .saved }
         guard let url = URL(string: path, relativeTo: URL(string: "https://\(canonicalHost)"))?.absoluteURL else {
             return nil
         }

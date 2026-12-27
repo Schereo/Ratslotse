@@ -15992,6 +15992,13 @@
           "follow": {
             "$ref": "#/components/schemas/DecisionFollow"
           },
+          "follow_topic": {
+            "title": "Follow Topic",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "importance_breakdown": {
             "$ref": "#/components/schemas/ImportanceBreakdown"
           },
@@ -16259,6 +16266,7 @@
           "template_journey",
           "similar",
           "entities",
+          "follow_topic",
           "participation",
           "importance_breakdown"
         ],

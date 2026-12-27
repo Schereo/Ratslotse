@@ -389,6 +389,8 @@ export interface DecisionDetail {
                   status?: string; beendet_am?: string | null } | null;
   similar: SimilarDecision[];
   entities: Entity[];
+  /** What a guest can follow from here (`council/follow_topic.py`). */
+  follow_topic?: S["DecisionDetail"]["follow_topic"];
   ratsinfo_url: string;
   template_url?: string | null;
   /** Eingelesener Vorlagen-Text (Sachverhalt/Begründung) zum Beschluss. */

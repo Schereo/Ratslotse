@@ -36,7 +36,6 @@ import {
 import { ReiterLeiste, ReiterTafel, type Reiter } from "@/components/ui/reiter";
 import { api, istNichtGefunden, lohntWiederholen } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { useFeature } from "@/lib/features";
 import { useFrisch, useTween } from "@/lib/use-tween";
 import { cn } from "@/lib/utils";
 import { fixed, prozent, uhrzeit, zahl } from "@/lib/wahlabend";
@@ -677,7 +676,6 @@ export function StichwahlView() {
   const router = useRouter();
   const probe = params.get("probe");
   const counted = params.get("counted");
-  const frei = useFeature("wahlabend");
   const setQuery = useCallback(
     (changes: Record<string, string | null>) => {
       const q = new URLSearchParams(params.toString());
@@ -692,9 +690,9 @@ export function StichwahlView() {
   );
 
   // Startet zusammen mit `/api/app-config`, nicht danach (bis 11/2026
-  // `enabled: frei`). Ist der Schalter aus, antwortet das Backend 404 — die
-  // Seite zeigt dasselbe wie vorher, denn `!frei` steht unten zuerst.
-  const { data, isLoading, isError, dataUpdatedAt, refetch } = useQuery({
+  // `enabled: frei`). Ist der Schalter aus, antwortet das Backend 404, und
+  // daran erkennt es die Seite.
+  const { data, isLoading, isError, error, dataUpdatedAt, refetch } = useQuery({
     queryKey: ["stichwahl", probe, counted],
     queryFn: () => api.get<Stichwahl>(abfragePfad(probe, counted)),
     // Ab 18 Uhr alle 15 s, sonst jede Minute (`abrufTakt`). Auch im
@@ -751,18 +749,28 @@ export function StichwahlView() {
   }, [data]);
 
   // `isError && !data`: Scheitert EIN Abruf im 15-s-Takt, bleibt der letzte
-  // Stand stehen — vorher sprang die Live-Tafel bis zum nächsten Erfolg auf
-  // „Die Stichwahl ist noch nicht offen" (wie wahlabend/view.tsx es schon hielt).
-  if (!frei || (isError && !data)) {
+  // Stand stehen (wie wahlabend/view.tsx es schon hielt). „Noch nicht offen"
+  // sagt allein das 404 des Backends (Schalter aus oder keine Stichwahl im
+  // Kalender) — nie ein Netzfehler und nie der Moment vor der Antwort: Bis
+  // 12/2026 stand der Satz auch lange nach der Wahl bei jedem Laden kurz da.
+  if (isError && !data) {
     return (
       <>
         <div className="mx-auto w-full max-w-3xl pb-6">
           <ZurueckZuWahlen />
-          <Hinweisbild
-            pose="sleep"
-            titel="Die Stichwahl ist noch nicht offen"
-            text="Diese Seite zeigt ab dem 27. September ab 18 Uhr den Auszählungsstand. Bis dahin gibt es hier nichts zu sehen."
-          />
+          {istNichtGefunden(error) ? (
+            <Hinweisbild
+              pose="sleep"
+              titel="Die Stichwahl ist noch nicht offen"
+              text="Diese Seite zeigt ab dem 27. September ab 18 Uhr den Auszählungsstand. Bis dahin gibt es hier nichts zu sehen."
+            />
+          ) : (
+            <Hinweisbild
+              pose="confused"
+              titel="Gerade keine Zahlen"
+              text="Der Abruf ist fehlgeschlagen. Die Seite versucht es in einer Minute von selbst noch einmal."
+            />
+          )}
         </div>
       </>
     );

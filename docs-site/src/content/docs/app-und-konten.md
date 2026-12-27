@@ -999,6 +999,12 @@ darin startet es.
   signierten Link (`zweck: follow`, 48 Stunden gültig, nie eine Sitzung). Er
   liegt hinter dem `#`, also in keinem Server-Log. Im Mailprotokoll steht der
   Versand ohne Adresse.
+- **Angeboten wird eine Sache, kein Amtswort.** Ein Beschluss bietet genau
+  einen Namen an: den Ort, das Projekt oder die Einrichtung, um die es geht,
+  am liebsten aus dem Titel (`council/follow_topic.py`, Feld `follow_topic` am
+  Beschluss). Stichwörter wie „Bebauungsplan“ oder „Jahresabschluss“ sammeln
+  fremde Beschlüsse ein; gibt es sonst nichts, entfällt die Zeile. Der
+  Endpunkt nimmt nur diesen einen Namen an.
 - **Der Name muss auf der Seite stehen.** Sonst ließe sich über das Formular
   ein beliebiger Text an fremde Adressen schicken. Je Adresse gehen höchstens
   drei Mails am Tag raus, insgesamt 60 in der Stunde; die Antwort ist immer

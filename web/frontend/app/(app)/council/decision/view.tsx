@@ -36,21 +36,16 @@ import { useErklaerAnker } from "@/lib/erklaer-anker";
 import { useAuth } from "@/lib/auth";
 import { mitRuecksprung } from "@/lib/public-routes";
 
-/** Prefer a topic named in the official title. Entity order alone reflects
- *  popularity across the archive, not relevance to this decision. */
+/** The place, project or institution this decision is about — the backend
+ *  names it (`council/follow_topic.py`) and accepts no other. Without one there
+ *  is nothing to follow: "Bebauungsplan" would mean every plan in the city. */
 function ThemaFolgenGast({ detail }: { detail: DecisionDetail }) {
   const { user, loading, authFehler } = useAuth();
   const byMail = useFeature("folgen-per-mail");
   const [open, setOpen] = useState(false);
-  if (loading || user || authFehler) return null;
-  const { id, title, policy_tags } = detail.decision;
-  const subject = title?.toLocaleLowerCase("de") ?? "";
-  const names = [...detail.entities.map((e) => e.name), ...policy_tags]
-    .map((name) => name.trim()).filter((name) => name.length >= 2 && name.length <= 80);
-  const position = (name: string) => subject.indexOf(name.toLocaleLowerCase("de"));
-  const thema = names.filter((name) => position(name) >= 0)
-    .sort((a, b) => position(a) - position(b) || b.length - a.length)[0] ?? names[0];
-  if (!thema) return null;
+  const thema = detail.follow_topic;
+  if (loading || user || authFehler || !thema) return null;
+  const { id } = detail.decision;
   const ziel = `/topics?neu=${encodeURIComponent(thema)}`;
   const button = "inline-flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:min-h-9";
   const label = (

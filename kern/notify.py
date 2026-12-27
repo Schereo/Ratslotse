@@ -56,6 +56,8 @@ N1_AENDERUNG = "n1_aenderung"
 N2_THEMA = "n2_thema"
 N3_ERGEBNIS = "n3_result"
 N4_VORGANG = "n4_vorgang"
+#: Where all followed matters stand together (``followed-vorgaenge.tsx``).
+ALLE_VORGAENGE = "/topics#vorgaenge"
 N5_VORABEND = "n5_vorabend"
 N6_WOCHE = "n6_woche"
 #: „Neu bei Ratslotse" — die Highlights eines Releases (``kern/releases.py``).
@@ -359,6 +361,8 @@ def _buendel(posten: list[dict]) -> tuple[str, str, str, str]:
 
     Das Tap-Ziel ist bewusst die Übersicht: Ein Bündel hat mehrere Ereignisse,
     also kann es nicht auf eine einzelne Seite zeigen — „Heute" listet sie alle.
+    Nur verfolgte Vorgänge stehen dort nicht; ein Bündel allein aus ihnen führt
+    zu ihrer Liste.
     Die Mail selbst baut ``digest_email.buendel``: volle Inhalte je Abschnitt
     statt einer nackten Linkliste. Der Push-Text bleibt trotzdem die Titelzeile
     der Posten — die Vorschau soll die Sachen nennen, nicht den Einleitungssatz
@@ -370,7 +374,8 @@ def _buendel(posten: list[dict]) -> tuple[str, str, str, str]:
     push_text = " · ".join(p["title"] for p in posten)
     if len(push_text) > 180:
         push_text = push_text[:179] + "…"
-    return title, digest_email.buendel(posten), "/dashboard", push_text
+    ziel = ALLE_VORGAENGE if all(p["kind"] == N4_VORGANG for p in posten) else "/dashboard"
+    return title, digest_email.buendel(posten), ziel, push_text
 
 
 def zustellen(store, jetzt: datetime | None = None, stats: dict | None = None) -> int:

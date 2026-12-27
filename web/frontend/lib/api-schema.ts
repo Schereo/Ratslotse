@@ -15473,6 +15473,8 @@ export interface components {
             /** Entities */
             entities: components["schemas"]["DecisionEntity"][];
             follow?: components["schemas"]["DecisionFollow"];
+            /** Follow Topic */
+            follow_topic: string | null;
             importance_breakdown: components["schemas"]["ImportanceBreakdown"];
             /**
              * DecisionNeighbors
@@ -42991,4 +42993,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: a32022d8153e9e980e9dec5881a41c7566a15cfed13e295267fb0ae7e4ae1875
+// vertrag-sha256: 666def1dde250186eed96ac44b9bd5a6193dfec888806fc80ae37d9da1906ab3
