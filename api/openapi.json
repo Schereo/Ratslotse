@@ -3968,6 +3968,13 @@
             "title": "Highlights",
             "type": "array"
           },
+          "logo": {
+            "title": "Logo",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "open_recipients": {
             "title": "Open Recipients",
             "type": "integer"
@@ -3997,6 +4004,7 @@
           "date",
           "title",
           "teaser",
+          "logo",
           "highlights",
           "open_recipients",
           "sent_recipients"
@@ -43420,6 +43428,13 @@
             "title": "Highlights",
             "type": "array"
           },
+          "logo": {
+            "title": "Logo",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "teaser": {
             "title": "Teaser",
             "type": [
@@ -43441,6 +43456,7 @@
           "date",
           "title",
           "teaser",
+          "logo",
           "highlights"
         ],
         "title": "ReleaseNews",

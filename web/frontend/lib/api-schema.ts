@@ -10739,6 +10739,8 @@ export interface components {
             date: string;
             /** Highlights */
             highlights: components["schemas"]["ReleaseHighlight"][];
+            /** Logo */
+            logo: string | null;
             /** Open Recipients */
             open_recipients: number;
             /** Sent Recipients */
@@ -26305,6 +26307,8 @@ export interface components {
             date: string;
             /** Highlights */
             highlights: components["schemas"]["ReleaseHighlight"][];
+            /** Logo */
+            logo: string | null;
             /** Teaser */
             teaser: string | null;
             /** Title */
@@ -43379,4 +43383,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: ccbc3f6df0df46b345a535a280b0fa065b363ba985563aa8ef0bceacbf31da7d
+// vertrag-sha256: 3a8d6b5a1603e46d26861caff3721d2c6de0880861c32330479394b46156c5ff

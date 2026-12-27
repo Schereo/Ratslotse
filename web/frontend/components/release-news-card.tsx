@@ -328,8 +328,16 @@ function Liste({ highlights }: { highlights: Highlight[] }) {
   );
 }
 
-/** The card from the second visit on: the picture of the next video, what it is
- *  about, „Ansehen" to open it here, × to be done with it. */
+/** The release's own round picture (`logo` in kern/releases.py). Decorative: its
+ *  name stands right next to it. */
+function Logo({ src, className }: { src: string; className: string }) {
+  // eslint-disable-next-line @next/next/no-img-element -- s. o.
+  return <img src={src} alt="" className={cn("flex-none", className)} />;
+}
+
+/** The card from the second visit on: its logo or the picture of
+ *  the next video, what it is about, „Ansehen" to open it here, × to be done
+ *  with it. */
 function NewsLine({ release, tiles, seen, onOpen, onHide, hiding }: {
   release: Release;
   /** Empty: a release without pictures. */
@@ -351,7 +359,9 @@ function NewsLine({ release, tiles, seen, onOpen, onHide, hiding }: {
             the text, and at the narrowest the picture makes room for it. */}
         <button type="button" onClick={onOpen} aria-expanded={false}
           className="group flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-xl text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          {next?.media?.cover ? (
+          {release.logo ? (
+            <Logo src={release.logo} className="hidden h-12 w-12 @[15rem]:block" />
+          ) : next?.media?.cover ? (
             <span className="relative hidden h-12 w-16 shrink-0 overflow-hidden rounded-[10px] @[15rem]:block" style={{ background: kachelFarbe(next.color) }}>
               {/* eslint-disable-next-line @next/next/no-img-element -- s. o. */}
               <img src={next.media.cover} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
@@ -490,7 +500,9 @@ export function ReleaseNewsCard() {
     <Card ref={card} className="@container relative rounded-2xl p-4 sm:p-6">
       <div className="flex items-start gap-3 pr-9 sm:gap-4 @3xl:items-center">
         {/* `hat-idee`: Lotti bringt etwas mit, sie warnt nicht. */}
-        <Mascot decorative regung="hat-idee" className="h-14 w-14 flex-none sm:h-[72px] sm:w-[72px]" />
+        {neuestes.logo
+          ? <Logo src={neuestes.logo} className="h-16 w-16 sm:h-[88px] sm:w-[88px]" />
+          : <Mascot decorative regung="hat-idee" className="h-14 w-14 flex-none sm:h-[72px] sm:w-[72px]" />}
         <div className="min-w-0 flex-1">
           <p className={KICKER}>{kickerText(releases.map((r) => r.version))}</p>
           <h2 tabIndex={-1} className="mt-0.5 font-display outline-none text-[26px] font-extrabold leading-[1.1] tracking-tight text-foreground sm:text-[30px]">

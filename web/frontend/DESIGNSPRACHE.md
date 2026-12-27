@@ -159,6 +159,16 @@ Titelbild aus — so hängt der Kontrast nicht am Bild darunter. Knopf und Text
 teilen sich die Höhe der Kachel; bei vier Kacheln nebeneinander bleibt sie
 hochkant, sonst deckt der Knopf den Titel zu.
 
+**Eine Ausgabe darf ein Logo haben** (`logo` / `logo_png`, Tim 27.12.2026: „wenn
+das ein Logo hätte, irgendwie ein bisschen Feuerwerk drin"). Es ist rund, zeigt
+Lotti in einer Szene, die zum Namen passt, und steht links neben ihm: auf der
+Karte (64/88 px, App 72 pt), in der Zeile ab dem zweiten Besuch (48 px) und in
+der Mail (104 px). Darin sind kräftige Farben erlaubt, auch ein dunkler Himmel im
+hellen Modus: Es ist ein Bild, keine Fläche der Seite. Bewegen darf es sich
+einmal beim Erscheinen, nie in einer Schleife, und bei „Bewegung reduzieren" gar
+nicht. Es muss bei 48 px noch zu erkennen sein. Ohne Logo steht dort wie bisher
+Lotti mit der Idee.
+
 ## 3. Typografie
 
 - **Inter** 400/500/600/700 — UI und Fließtext. Die Leserollen unten gelten

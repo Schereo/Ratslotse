@@ -136,9 +136,7 @@ struct ReleaseNewsCard: View {
 
     private var header: some View {
         HStack(alignment: .top, spacing: 12) {
-            LottiSpriteView(animation: .idea, animated: false)
-                .frame(width: 56, height: 56)
-                .accessibilityHidden(true)
+            emblem.accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(kicker.uppercased())
                     .font(RatsFont.mono(11, weight: .semibold))
@@ -179,6 +177,24 @@ struct ReleaseNewsCard: View {
             .padding(.top, -12)
             .padding(.trailing, -14)
             .accessibilityLabel("Neuigkeiten ausblenden")
+        }
+    }
+
+    /// The release's own round picture; without one, or until it is loaded, Lotti.
+    @ViewBuilder
+    private var emblem: some View {
+        let lotti = LottiSpriteView(animation: .idea, animated: false).frame(width: 56, height: 56)
+        if let logo = newest.logo {
+            AsyncImage(url: model.api.url(forPath: logo)) { phase in
+                switch phase {
+                case .success(let image): image.resizable().scaledToFit()
+                case .failure: lotti
+                default: Color.clear
+                }
+            }
+            .frame(width: 72, height: 72)
+        } else {
+            lotti
         }
     }
 

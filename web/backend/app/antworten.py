@@ -590,6 +590,8 @@ class ReleaseNews(TypedDict):
     #: Eine Zeile unter dem Titel („Drei neue Wege durch den Rat — je ein
     #: kurzes Video."); ``None`` bei Ausgaben vor 3.0.0.
     teaser: str | None
+    #: Das runde Bild der Ausgabe: SVG im Web, PNG für die App; ``None`` = Lotti.
+    logo: str | None
     highlights: list[ReleaseHighlight]
 
 
@@ -619,6 +621,7 @@ class AdminNewsRelease(TypedDict):
     date: str
     title: str
     teaser: str | None
+    logo: str | None
     highlights: list[ReleaseHighlight]
     #: Wie viele Konten die Ankündigung JETZT bekämen.
     open_recipients: int
