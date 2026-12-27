@@ -3773,10 +3773,11 @@ class Store:
                WHERE m.owner_id = ? AND m.matched_at >= ?
                ORDER BY t.id, m.decision_id""", (owner_id, seit))]
 
-    def result_already_sent(self, ksinr: int, owner_id: int) -> bool:
+    def result_already_sent(self, ksinr: int, owner_id: int, since: str = "") -> bool:
+        """``since`` (UTC, ISO) leaves out markers that are older."""
         return self._conn.execute(
-            "SELECT 1 FROM council_results_sent WHERE ksinr = ? AND owner_id = ?",
-            (ksinr, owner_id)).fetchone() is not None
+            "SELECT 1 FROM council_results_sent WHERE ksinr = ? AND owner_id = ? AND sent_at >= ?",
+            (ksinr, owner_id, since)).fetchone() is not None
 
     def mark_result_sent(self, ksinr: int, owner_id: int) -> None:
         now = datetime.utcnow().isoformat(timespec="seconds")
