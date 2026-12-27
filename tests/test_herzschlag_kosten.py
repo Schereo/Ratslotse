@@ -41,6 +41,9 @@ def umgebung(tmp_path, monkeypatch):
                         lambda text, betreff=None, fusszeile=None: mails.append((betreff, text)))
     # Alle Jobs gelten als frisch — sonst meldet der Herzschlag stumme Jobs.
     monkeypatch.setattr(herzschlag, "schweigende", lambda store: [])
+    # And the disk has room: a full laptop is no finding of these tests.
+    monkeypatch.setattr(herzschlag, "platz",
+                        lambda pfad: {"frei_gb": 100.0, "gesamt_gb": 200.0, "frei_prozent": 50.0})
     return {"konten": konten, "mails": mails}
 
 
