@@ -562,6 +562,15 @@ iOS-Schrift.
     Keine Lautstärke-Welle: Protokolle kürzen Beiträge, ihre Länge sagt nichts.
   - **Sitzungsdauer:** Uhr für das gewählte Jahr, daneben Säulen in
     Hafenblau, je später, desto dunkler; der Strich ist die längste Sitzung.
+  - **Ausschuss und Rat:** ein breites Band für das, was beide angenommen
+    haben, je eine graue Linie für das, was beide abgelehnt haben, und in
+    Hafenblau die wenigen Vorlagen, bei denen der Rat anders entschied. Voller
+    Punkt heißt angenommen, Ring abgelehnt; das gilt auch für **Erst abgelehnt,
+    später angenommen**, wo die Linie dazwischen so lang ist wie die Zeit.
+  - **Wörter lösen sich ab:** je Paar eine kleine Grafik, das alte Wort grau,
+    das neue in Hafenblau mit Fläche; der Punkt steht im Jahr, seit dem das
+    neue häufiger ist. Gezählt werden Protokolle, nicht Nennungen. Wer ein Jahr
+    liest, liest es in allen Paaren; die Zeile unter den Wörtern nennt es.
   - **Was immer wiederkommt:** je Ort ein Band über die Jahre, geschichtet nach
     Themenfeld, höchstens drei plus „Übriges“. Jede Zeile hat ihre eigene
     Skala, deshalb steht die Zahl am Ende. Wer ein Jahr liest, sieht es in

@@ -3,8 +3,8 @@ import { GREY, Line, times } from "@/components/skeleton-form";
 import { Card } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import {
-  CONTESTED, DIVIDED_ROW, EVENINGS, Head, LATEST, NEW_WORDS, PAGE, PageHead, PAIR, PILE, pileHeight, PILES, SHEET, STAGE, STAGE_SPLIT, STRIP,
-  SUBJECT_ROW, TILE, TILES, WORD_CHART,
+  CHANGE_CHART, CHANGES, CONTESTED, DIVIDED_ROW, EVENINGS, FLOW, FLOW_BAND, Head, LATEST, NEW_WORDS, PAGE, PageHead, PAIR, PILE, pileHeight, PILES, SHEET, STAGE, STAGE_SPLIT, STRIP,
+  SPAN_ROW, SUBJECT_ROW, TILE, TILES, TURN_ROW, WORD_CHART,
 } from "./frame";
 
 /** Heights of the columns, one per year. */
@@ -156,6 +156,61 @@ export function TrendsSkeleton() {
           <div className="h-8" />
         </div>
         <div className="animate-pulse pl-7"><Columns heights={HOURS} /></div>
+      </Card>
+
+      <div className={PAIR}>
+        <Card className="p-4 sm:p-6">
+          <Head of="follows" />
+          <p className="mt-3 flex animate-pulse items-center gap-4">
+            <span className="shrink-0 font-display text-4xl font-bold"><Line n={1} /></span><span className="text-sm"><Line n={64} /></span>
+          </p>
+          <p className="mt-4 flex justify-between text-meta font-semibold text-foreground"><span>Ausschuss</span><span>Rat</span></p>
+          <div className={cn(FLOW, "mt-1.5 animate-pulse")}><div style={{ height: `${FLOW_BAND}%` }} className={GREY} /></div>
+          <p className="mt-1 animate-pulse pl-3 text-xl"><Line n={18} /></p>
+          <ul className="-mb-3 mt-3 animate-pulse divide-y divide-border/60 border-t border-border/60">
+            {[30, 78, 42, 28].map((n) => (
+              <li key={n} className="py-3">
+                <span className="block text-[15px] leading-snug"><Line n={n} /></span>
+                <span className={TURN_ROW}>
+                  {[0, 1].flatMap((i) => [
+                    <span key={i} className={cn("mt-1.5 h-3 w-3 rounded-full", GREY)} />,
+                    <span key={`${i}t`} className="py-0.5"><span className="block text-sm leading-snug"><Line n={9} /></span><span className="block text-meta leading-snug"><Line n={18} /></span></span>,
+                  ])}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+        <Card className="p-4 sm:p-6">
+          <Head of="secondTries" />
+          <ul className="-mb-3 mt-1 animate-pulse divide-y divide-border/60">
+            {[24, 100, 31, 47, 6].map((w) => (
+              <li key={w} className="py-3.5">
+                <span className="block text-[15px] leading-snug"><Line n={30} /></span>
+                <span className="mt-0.5 block text-meta"><Line n={62} /></span>
+                <span className={SPAN_ROW}>
+                  <span className="py-0.5"><span className="block text-sm leading-snug"><Line n={8} /></span><span className="block text-meta leading-snug"><Line n={8} /></span></span>
+                  <span style={{ width: `${w}%` }} className={cn("h-[3px] min-w-6", GREY)} />
+                  <span className="py-0.5"><span className="block text-sm leading-snug"><Line n={9} /></span><span className="block text-meta leading-snug"><Line n={8} /></span></span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </div>
+
+      <Card className="p-4 sm:p-6">
+        <Head of="wordChanges" />
+        <div className={cn(CHANGES, "animate-pulse")}>
+          {times(6).map((i) => (
+            <div key={i}>
+              <p className="font-display text-[15px] leading-snug"><Line n={22} /></p>
+              <p className="mt-0.5 text-meta"><Line n={16} /></p>
+              <div className={cn(CHANGE_CHART, "mt-2 rounded-t-[4px] border-b border-border", GREY)} />
+              <div className="mt-1 h-4" />
+            </div>
+          ))}
+        </div>
       </Card>
 
       <Card className="p-4 sm:p-6">

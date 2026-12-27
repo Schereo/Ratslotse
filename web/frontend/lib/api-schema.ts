@@ -30534,6 +30534,22 @@ export interface components {
             votes: number;
         };
         /**
+         * TrendFollows
+         * @description Templates a committee and then the council voted on.
+         */
+        TrendFollows: {
+            /** Accepted */
+            accepted: number;
+            /** Rejected */
+            rejected: number;
+            /** Since Year */
+            since_year: number;
+            /** Templates */
+            templates: number;
+            /** Turns */
+            turns: components["schemas"]["TrendTurn"][];
+        };
+        /**
          * TrendItem
          * @description An agenda item, shortened to its subject.
          */
@@ -30591,6 +30607,18 @@ export interface components {
             label: string;
             /** Sheets */
             sheets: components["schemas"]["TrendSheet"][];
+        };
+        /**
+         * TrendSecondTry
+         * @description A matter the council first rejected and later adopted, chosen by hand.
+         */
+        TrendSecondTry: {
+            accepted: components["schemas"]["TrendVoice"];
+            /** Note */
+            note: string;
+            rejected: components["schemas"]["TrendVoice"];
+            /** Title */
+            title: string;
         };
         /** TrendSheet */
         TrendSheet: {
@@ -30679,6 +30707,33 @@ export interface components {
             /** Slug */
             slug: string;
         };
+        /**
+         * TrendTurn
+         * @description A template on which the council decided other than its committee.
+         */
+        TrendTurn: {
+            committee: components["schemas"]["TrendVoice"];
+            council: components["schemas"]["TrendVoice"];
+            /** Title */
+            title: string;
+        };
+        /**
+         * TrendVoice
+         * @description One of two decisions on the same matter.
+         */
+        TrendVoice: {
+            /** Committee */
+            committee: string;
+            /** Date */
+            date: string;
+            /** Decision Id */
+            decision_id: number;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "accepted" | "rejected";
+        };
         /** TrendVote */
         TrendVote: {
             /** Date */
@@ -30710,6 +30765,22 @@ export interface components {
             minutes_until: string | null;
             /** Word */
             word: string;
+        };
+        /**
+         * TrendWordChange
+         * @description Two words for much the same thing: minutes per year that hold them.
+         */
+        TrendWordChange: {
+            /** After */
+            after: string;
+            /** After Counts */
+            after_counts: number[];
+            /** Before */
+            before: string;
+            /** Before Counts */
+            before_counts: number[];
+            /** Since */
+            since: number | null;
         };
         /** TrendWordItem */
         TrendWordItem: {
@@ -30772,6 +30843,22 @@ export interface components {
             first_word: components["schemas"]["TrendWord"];
             /** First Year */
             first_year: number;
+            /**
+             * TrendFollows
+             * @description Templates a committee and then the council voted on.
+             */
+            follows: {
+                /** Accepted */
+                accepted: number;
+                /** Rejected */
+                rejected: number;
+                /** Since Year */
+                since_year: number;
+                /** Templates */
+                templates: number;
+                /** Turns */
+                turns: components["schemas"]["TrendTurn"][];
+            } | null;
             /** Last Year */
             last_year: number;
             /** New Words */
@@ -30780,6 +30867,8 @@ export interface components {
             piles: components["schemas"]["TrendPile"][];
             /** Rising */
             rising: components["schemas"]["TrendTopic"][];
+            /** Second Tries */
+            second_tries: components["schemas"]["TrendSecondTry"][];
             /** Since */
             since: string;
             /** Subjects */
@@ -30790,6 +30879,8 @@ export interface components {
             votes: number;
             /** Votes Since */
             votes_since: string;
+            /** Word Changes */
+            word_changes: components["schemas"]["TrendWordChange"][];
         };
         /** UnreadTopicHits */
         UnreadTopicHits: {
@@ -43281,4 +43372,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 221db7b45e9b453c69bdc184321b0f94f4af338569502b1e78306ac4d1138899
+// vertrag-sha256: b33dfa653974be5a4924de0bd3eb7c242e2a041f8eeeabd9441ffb5b4f0d4064
