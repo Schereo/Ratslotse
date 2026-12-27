@@ -173,8 +173,8 @@ struct MoreHubView: View {
         destinationGroup(
             title: "Ratsarbeit",
             subtitle: "Zahlen und Werkzeuge für die Arbeit im Rat",
-            rows: [budgetRow] + (model.hasSessionFolder ? [
-                .link("Sitzungsmappe", "Eine Sitzung als ein Dokument zum Vorbereiten", .folderOpen, .sessionFolder(ksinr: nil)),
+            rows: [budgetRow] + (model.hasSessionPreparation ? [
+                .link("Sitzungsvorbereitung", "Die nächsten Sitzungen deiner Gremien, Punkt für Punkt", .clipboardList, .sessionPreparation),
             ] : []) + [
                 .link("Mehrheitsrechner", "Mit wem es im Rat und in den Ausschüssen reicht",
                       .wrench, .majorities),

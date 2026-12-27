@@ -260,6 +260,7 @@ ERLAUBT_STELLE = {
     ("ProfileAndQuizViews.swift", "verwaltung"): "`typ` des Personen-Profils, im Backend deutsch",
     ("ProfileAndQuizViews.swift", "rat"): "`art` des Personen-Profils, im Backend deutsch",
     ("ProfileAndQuizViews.swift", "beratend"): "`art` des Personen-Profils, im Backend deutsch",
+    ("SessionPreparationView.swift", "beratend"): "Text auf der Karte; gelesen wird `voting`",
     ("RatslotseAppTests.swift", "thema"): "`qtype` der Beleg-Prüfung, im Backend deutsch",
     # Der Bericht aus Bausteinen (council/report_plan.py, report_facts.py): Das
     # Modell schreibt seine Felder deutsch (`titel`, `daten`, `haltung: dagegen`),

@@ -262,6 +262,7 @@ struct AgendaItemRow: View {
     var isLast = false
     var highlighted = false
     var compact = false
+    var compactLines = 2
     var leads = true
     var openAttachment: (AgendaAttachment) -> Void = { _ in }
 
@@ -279,7 +280,7 @@ struct AgendaItemRow: View {
                 Text(item?.shortTitle ?? row?.title ?? number)
                     .font(RatsFont.body(compact ? 14 : 16, weight: leads ? .semibold : .medium))
                     .foregroundStyle(RatsColor.text)
-                    .lineLimit(compact ? 2 : nil)
+                    .lineLimit(compact ? compactLines : nil)
                     .fixedSize(horizontal: false, vertical: true)
                 if let applicant = item?.applicant { applicantLine(applicant) }
                 if !compact {
@@ -763,18 +764,6 @@ struct SessionHead: View {
     private var buttonRow: AnyLayout {
         typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
     }
-    /// To prepare from, until the minutes are there.
-    private var folder: Bool { model.hasSessionFolder && page.phase != .minutes && !page.itemNumbers.isEmpty }
-    /// Before the meeting it is what one comes for, afterwards one of three.
-    private var folderLeads: Bool { folder && page.phase != .past }
-
-    private var folderButton: some View {
-        Button { model.navigation.append(.sessionFolder(ksinr: page.detail.ksinr)) } label: {
-            RatsLabel("Mappe", .folderOpen).frame(maxWidth: .infinity)
-        }
-        .accessibilityLabel("Sitzungsmappe")
-        .accessibilityHint("Die ganze Sitzung als ein Dokument")
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -799,19 +788,12 @@ struct SessionHead: View {
             }
             .padding(.horizontal, 18)
 
-            if follows || folderLeads {
-                buttonRow {
-                    if follows {
-                        Button { model.navigation.append(.followAlong(ksinr: page.detail.ksinr)) } label: {
-                            RatsLabel("Mitlesen", .notebookPen).frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(PrimaryButtonStyle())
-                        .accessibilityHint("Geht die Sitzung Punkt für Punkt mit")
-                        if folderLeads { folderButton.buttonStyle(SecondaryButtonStyle()) }
-                    } else {
-                        folderButton.buttonStyle(PrimaryButtonStyle())
-                    }
+            if follows {
+                Button { model.navigation.append(.followAlong(ksinr: page.detail.ksinr)) } label: {
+                    RatsLabel("Mitlesen", .notebookPen).frame(maxWidth: .infinity)
                 }
+                .buttonStyle(PrimaryButtonStyle())
+                .accessibilityHint("Geht die Sitzung Punkt für Punkt mit")
                 .frame(maxWidth: 480)
                 .padding(.horizontal, 18)
             }
@@ -902,9 +884,8 @@ struct SessionHead: View {
 
     private var actions: some View {
         // Three words side by side break in the middle on the phone.
-        let crowded = speaksDown && !typeSize.isAccessibilitySize && (folder && !folderLeads || page.phase == .before && !follows)
+        let crowded = speaksDown && !typeSize.isAccessibilitySize && page.phase == .before && !follows
         return buttonRow {
-            if folder, !folderLeads { folderButton.buttonStyle(SecondaryButtonStyle()) }
             if page.phase == .before, !follows {
                 Button(action: prepareCalendar) { RatsLabel("Kalender", .calendarPlus).frame(maxWidth: .infinity) }
                     .buttonStyle(SecondaryButtonStyle())
