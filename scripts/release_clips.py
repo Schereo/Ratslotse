@@ -88,7 +88,7 @@ IOS_TIMING = Timing(zoom=1.5, lead=0.55, hold=0.6, release=0.9)
 WEB_WIDTH = 1400        # Ausgabebreite der Browser-Clips
 IOS_HEIGHT = 1400       # Ausgabehöhe der iPhone-Clips (volles Telefon)
 TAIL = 2.5              # eingefrorener Schluss in Sekunden
-REACTION = 0.25         # der Tipp liegt so weit VOR dem ersten Bildwechsel
+REACTION = 0.4          # der Tipp liegt so weit VOR dem ersten Bildwechsel (wie VORLAUF im Recorder)
 BEFORE, AFTER = 1.5, 2.5  # Schnittfenster um den Bildwechsel eines iPhone-Beats
 CHANGE_THRESHOLD = 6.0  # mittlere Graustufen-Differenz, ab der ein Bild „anders" ist
 #: Zweiter Anlauf für kleine Reaktionen: Eine Sprechblase mit einer Zeile

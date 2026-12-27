@@ -197,6 +197,11 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
  *  am Ende. */
 const ruck = (p) => p * p * p * (10 - 15 * p + 6 * p * p);
 
+/** So lange vor dem echten Klick beginnt der gezeigte. Die Seite antwortet
+ *  meist sofort; ohne Vorlauf lag die Welle schon auf der neuen Seite, über
+ *  etwas, das niemand angeklickt hat (27.12.2026). */
+const VORLAUF = 0.4;
+
 /** Den Zeiger an einer Stelle auftauchen lassen (ohne Fahrt). */
 async function zeige(x, y) {
   cursor = { x, y };
@@ -252,6 +257,21 @@ async function dismiss() {
     await b.click().catch(() => {});
     await page.waitForTimeout(300);
   }
+}
+
+/** Bis im Bild nichts mehr lädt: keine grauen Platzhalter, alle Bilder da,
+ *  die Seite fertig eingeblendet. „networkidle“ reicht dafür nicht — nach
+ *  einem Seitenwechsel ohne Neuladen gilt es sofort als erreicht. */
+async function ruhig() {
+  await page.waitForFunction(() => {
+    const imBild = (el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+    };
+    if ([...document.querySelectorAll('.bg-skeleton, .animate-pulse')].some(imBild)) return false;
+    if ([...document.images].some((i) => imBild(i) && !i.complete)) return false;
+    return !document.getAnimations().some((a) => a.animationName === 'page-in' && a.playState === 'running');
+  }, null, { timeout: 5000, polling: 50 }).catch(() => {});
 }
 
 const stage = {
@@ -310,24 +330,26 @@ const stage = {
     await fahre(z.x, z.y);
     return z;
   },
-  /** Hinfahren, kurz verweilen (Hover-Zustand zeigen), klicken — ein Beat. */
+  /** Hinfahren, kurz verweilen (Hover-Zustand zeigen), klicken — ein Beat.
+   *  Der Klick ist im Clip schon zu sehen (und zu hören), `VORLAUF` bevor er
+   *  wirklich passiert. */
   async click(target, { from, hover = 0.85 } = {}) {
     const z = await stage.hover(target, { from });
-    await page.waitForTimeout((MOBIL ? Math.min(hover, 0.5) : hover) * 1000);
-    marks.beats.push({ t: clock(), x: z.x, y: z.y, tap: true, box: z.box });
-    if (MOBIL) {
-      await page.touchscreen.tap(z.x, z.y);
-      return;
-    }
-    await druecke();
-    await page.waitForTimeout(140);
-    await loslassen();
+    await page.waitForTimeout((MOBIL ? Math.min(hover, 0.7) : hover) * 1000);
+    const t = clock();
+    marks.beats.push({ t, x: z.x, y: z.y, tap: true, box: z.box });
+    if (!MOBIL) marks.presses.push({ a: t, b: t + 0.16 });
+    await page.waitForTimeout(VORLAUF * 1000);
+    if (MOBIL) await page.touchscreen.tap(z.x, z.y);
+    else await page.mouse.click(z.x, z.y);
   },
-  /** Hinfahren und hinsehen — der Zoom kommt, die Tipp-Markierung nicht. */
-  async look(target, { from, hover = 0.4 } = {}) {
+  /** Hinfahren und hinsehen — der Zoom kommt, die Tipp-Markierung nicht.
+   *  `rahmen: false`, wenn das Drumherum mitzählt: Das Spotlight dunkelt
+   *  sonst alles außer dem Ziel ab. */
+  async look(target, { from, hover = 0.4, rahmen = true } = {}) {
     const z = await stage.hover(target, { from });
     await page.waitForTimeout(hover * 1000);
-    marks.beats.push({ t: clock(), x: z.x, y: z.y, tap: false, box: z.box });
+    marks.beats.push({ t: clock(), x: z.x, y: z.y, tap: false, box: rahmen ? z.box : null });
   },
   /** Die Pointe lesbar machen: Der Remotion-Schnitt stellt das Ziel
    *  vergrößert als Karte daneben, das Original bekommt das Spotlight. Ein
@@ -351,14 +373,17 @@ const stage = {
     await page.waitForTimeout(dauer * 1000);
   },
   /** Warten, ohne dass es im Clip steht: Was `fn` abwartet (eine Seite
-   *  lädt, Daten kommen), schneidet der Schnitt heraus — die ersten 0,3 s
-   *  bleiben, damit man die Reaktion auf den Klick sieht. Gemessen
-   *  07.10.2026: bis zu drei Sekunden leere Ladeseite je Seitenwechsel. */
-  async ohne(fn) {
-    const a = clock();
+   *  lädt, Daten kommen), schneidet der Schnitt heraus. Gemessen 07.10.2026:
+   *  bis zu drei Sekunden leere Ladeseite je Seitenwechsel. `zeige` lässt den
+   *  Anfang stehen, wenn das Warten selbst etwas zeigt (eine Antwort
+   *  entsteht); sonst folgt die fertige Seite direkt auf die alte — bis
+   *  27.12.2026 blitzten dazwischen 0,3 s graue Platzhalter auf. */
+  async ohne(fn, { zeige: sekunden = 0 } = {}) {
+    const a = clock() + sekunden;
     await fn();
+    await ruhig();
     const b = clock();
-    if (b - a > 0.6) marks.cuts.push({ a: a + 0.3, b });
+    if (b > a) marks.cuts.push({ a, b });
   },
   /** Ein Wort (oder eine Wortfolge) im Ziel mit der Maus markieren: Zeiger
    *  an den Anfang, drücken, sichtbar bis zum Ende ziehen, loslassen. Ein

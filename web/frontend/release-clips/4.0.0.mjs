@@ -186,7 +186,11 @@ async function sitzung({ page, goto, begin, click, look, type, pause, say, lupe,
   await ohne(async () => { await kurs.waitFor(); await geladen(page); });
   say('Der Verlauf zeigt alle Punkte, von Beginn bis Schluss');
   if (mobil) await obenAn(kurs, 90, pause);
-  else await look(page.locator('main [aria-label*="Mensen"]:visible').first());
+  else {
+    // Erst baut sich der Verlauf auf, dann zeigt der Zeiger auf einen Punkt daraus.
+    await pause(1.6);
+    await look(page.locator('main [aria-label*="Mensen"]:visible').first(), { rahmen: false });
+  }
   await pause(1.8);
   const karte = page.locator('main a:visible', { hasText: 'Mensen an den Grundschulen' }).first();
   say('Jeder Punkt hat seine eigene Seite');
@@ -203,7 +207,7 @@ async function sitzung({ page, goto, begin, click, look, type, pause, say, lupe,
   await type(page.locator(feld).first(), text);
   await pause(0.3);
   await click(senden());
-  await ohne(() => zitat().waitFor({ timeout: 60_000 }));
+  await ohne(() => zitat().waitFor({ timeout: 60_000 }), { zeige: 0.6 });
   await pause(1.0);
   const antwort = zitat().locator('xpath=ancestor::*[self::p or self::div][1]');
   say('Die Antwort kommt aus den Unterlagen und nennt ihre Quelle');
@@ -245,6 +249,8 @@ async function thema({ page, goto, begin, click, look, pause, say, lupe, ohne },
   await lupe([titel, stufen, page.locator('main :text("voraussichtlich 2029"):visible').first()], { dauer: 4.0 });
   const sprung = (name) => page.locator('nav[aria-label="Auf dieser Seite"] a:visible', { hasText: name }).first();
   say('„Verlauf“: was bisher geschah');
+  // Die Sprungleiste liegt am Schreibtisch am unteren Rand, unter dem Untertitel.
+  if (!mobil) await obenAn(sprung('Verlauf'), 430, pause);
   await click(sprung('Verlauf'));
   await pause(3.4);
   say('„Haltungen“: wer wofür stand');
@@ -266,7 +272,7 @@ export default {
     farbe: 'primary',
     lotti: 'standbild-hat-idee.png',
     titelbild_lotti: 'standbild-zeigt-links.png',
-    titelbild: 17,
+    titelbild: 18.4,
     run: (stage) => analyse(stage, false),
   },
   'analyse-mobil': {
@@ -316,7 +322,7 @@ export default {
     farbe: 'signal',
     lotti: 'standbild-winkt.png',
     titelbild_lotti: 'standbild-erklaert.png',
-    titelbild: 6.5,
+    titelbild: 7.1,
     run: (stage) => sitzung(stage, false),
   },
   'sitzung-mobil': {

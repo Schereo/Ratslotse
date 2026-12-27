@@ -11,6 +11,7 @@ import {
 } from "remotion";
 import { C, INTER } from "./theme";
 import { Hintergrund, Intro, Outro, Untertitel, ease, huelle } from "./Bausteine";
+import { Klicks } from "./Klick";
 import { Zeiger } from "./Zeiger";
 import type { Beat, ClipProps } from "./typen";
 
@@ -45,13 +46,11 @@ function Aufnahme({ props, t }: { props: ClipProps; t: number }) {
   for (const b of beats) {
     if (!b.box) continue;
     const w = b.lupe ? huelle(t, b.t, 0.3, b.lupe - 0.2, 0.3)
-      : b.tap ? huelle(t, b.t, 0.6, 0.15, 0.3) : huelle(t, b.t, 0.5, 1.6, 0.5);
+      : b.tap ? huelle(t, b.t, 0.6, 0.08, 0.22) : huelle(t, b.t, 0.5, 1.6, 0.5);
     if (w > spot) { spot = w; aktiv = b; }
   }
   const box = aktiv?.box ?? null;
   const pad = 8;
-
-  const wellen = beats.filter((b) => b.tap && t >= b.t && t < b.t + 0.9);
 
   return (
     <div style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
@@ -67,16 +66,7 @@ function Aufnahme({ props, t }: { props: ClipProps; t: number }) {
             outline: `3px solid ${C.signal}`, opacity: spot,
           }} />
         )}
-        {wellen.map((b, i) => {
-          const p = (t - b.t) / 0.9;
-          const r = 40 * (0.4 + p);
-          return (
-            <div key={i} style={{
-              position: "absolute", left: b.x - r, top: b.y - r, width: 2 * r, height: 2 * r, borderRadius: "50%",
-              border: `4px solid ${C.signal}`, opacity: 1 - p,
-            }} />
-          );
-        })}
+        <Klicks beats={beats} t={t} />
         <Zeiger timeline={props.timeline} t={t} />
       </div>
     </div>
@@ -182,6 +172,19 @@ export const WebClip: React.FC<ClipProps> = (props) => {
   const aufnahmeVon = Math.round(INTRO * fps);
   const aufnahmeBilder = Math.round(duration * fps);
   const schlussbild = frame >= aufnahmeVon + aufnahmeBilder;
+  // The subtitle never covers what is clicked: It moves to the top for a step
+  // whose target would lie under it (27.12.2026: „Verlauf“ was clicked unseen).
+  const fx = (1600 - fensterW) / 2;
+  const fy = (900 - fensterH) / 2 + CHROME;
+  const oben = (i: number) => {
+    const { steps, beats } = props.timeline;
+    const verdeckt = beats.some((b) => {
+      if (b.lupe || !b.box || b.t < steps[i].t - 0.2 || b.t >= (steps[i + 1]?.t ?? Infinity)) return false;
+      const x = fx + b.x * s;
+      return fy + (b.y + (b.box.h / 2) * (1 + MAX_ZOOM)) * s > 900 - 34 - 92 && x > 260 && x < 1340;
+    });
+    return verdeckt ? fy + 14 : null;
+  };
   const opt = { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease } as const;
   const rein = interpolate(t, [INTRO - 0.55, INTRO + 0.1], [0, 1], opt);
   const raus = interpolate(t, [ende, ende + 0.6], [0, 1], opt);
@@ -194,7 +197,7 @@ export const WebClip: React.FC<ClipProps> = (props) => {
 
       {t >= INTRO - 0.6 && (
         <div style={{
-          position: "absolute", left: (1600 - fensterW) / 2, top: (900 - fensterH) / 2,
+          position: "absolute", left: fx, top: (900 - fensterH) / 2,
           width: fensterW, height: fensterH, borderRadius: 18, overflow: "hidden", background: C.card,
           boxShadow: "0 40px 90px -40px rgba(2,32,64,.55), 0 0 0 1px rgba(2,32,64,.08)",
           transform: `translateX(${raus * 380}px) scale(${0.94 + 0.06 * rein - 0.42 * raus})`, opacity: rein,
@@ -215,9 +218,9 @@ export const WebClip: React.FC<ClipProps> = (props) => {
 
       {/* Lupen über allem außer dem Untertitel — in derselben Zeit wie die Aufnahme */}
       <Sequence from={aufnahmeVon} durationInFrames={aufnahmeBilder} layout="none">
-        <Lupen props={props} t={tv} fy={(900 - fensterH) / 2 + CHROME} s={s} />
+        <Lupen props={props} t={tv} fy={fy} s={s} />
       </Sequence>
-      {tv >= 0 && tv < duration && <Untertitel steps={props.timeline.steps} t={tv} farbeName={props.farbe} />}
+      {tv >= 0 && tv < duration && <Untertitel steps={props.timeline.steps} t={tv} farbeName={props.farbe} oben={oben} />}
       {t >= ende && <Outro meta={props} ab={Math.round((ende + 0.3) * fps)} deckkraft={raus} />}
     </AbsoluteFill>
   );
