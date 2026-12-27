@@ -38,6 +38,7 @@ import { cn } from "@/lib/utils";
 import { ChanukkaZeile } from "@/components/festtagsschmuck";
 import { AskField } from "@/components/today/ask-field";
 import { BigTopics } from "@/components/today/big-topics";
+import { Review } from "@/components/today/review";
 import { featureAktiv, useAppConfig } from "@/lib/features";
 import { reportUiEvent } from "@/lib/ui-events";
 
@@ -276,7 +277,7 @@ export default function DashboardPage() {
           {/* What is new comes over the whole width, so its lists have two
               columns and nothing stands empty beside them. The two small cards
               go together further down. */}
-          <SeitBesuchWidget size="wide" />
+          <Review size="wide" />
           <SitzungsberichtWidget size="wide" />
           {!ultra && <>
             {woche}

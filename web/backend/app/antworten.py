@@ -61,6 +61,13 @@ class TodayUpdate(TypedDict):
     decision_count: int
 
 
+class TodayUpdateItem(TodayUpdate):
+    #: How the decisions of the minutes ended; empty for an agenda.
+    outcomes: dict[Beschlussergebnis, int]
+    #: Public items of a new or changed agenda; 0 for minutes.
+    item_count: int
+
+
 class TodayUpdateGroup(TypedDict):
     kind: Literal["protocol", "agenda", "agenda_change"]
     committee: str
@@ -75,7 +82,7 @@ class TodayUpdates(VisitWindow):
     #: Als gesehen weggeklickt — in ``total`` und ``counts`` nicht enthalten.
     hidden: int
     counts: dict[str, int]
-    items: list[TodayUpdate]
+    items: list[TodayUpdateItem]
     groups: list[TodayUpdateGroup]
 
 
@@ -85,19 +92,27 @@ class TodayTopicName(TypedDict):
 
 
 class TodayTopicHit(TypedDict):
-    """A new hit in the review on „Heute": one row per decision, with every
-    topic of the account it is new in."""
+    """A new hit in the review on „Heute": one row per matter, with every topic
+    of the account it is new in. The fields are those of its last station."""
     id: int
+    #: All new decisions of the matter; opening the row has read them.
+    decision_ids: list[int]
+    #: The short title if there is one, else the official one without its extras.
     title: str
     committee: str
     session_date: str
     outcome: Beschlussergebnis | None
+    policy_field: str | None
+    #: The picture of its topic (``public/themen/<key>.webp``), if one has any.
+    image_key: str | None
     topics: list[TodayTopicName]
 
 
 class TodayTopicHits(TypedDict):
-    #: The number at „Meine Themen" in the menu, and how many rows there are.
+    #: The number at „Meine Themen" in the menu: decisions.
     total: int
+    #: How many rows there are: matters.
+    matter_count: int
     #: How many topics the account has; 0 = there is nothing to say about hits.
     topic_count: int
     #: The topics with new hits, the one with the most first.

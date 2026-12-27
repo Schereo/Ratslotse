@@ -8176,11 +8176,12 @@ export interface paths {
         };
         /**
          * Topic Hits
-         * @description New hits for the account's own topics, for the line in the review.
+         * @description New hits for the account's own topics, for the review.
          *
          *     The same decisions the menu counts (``GET /topics/unread-count``):
-         *     everything since the last look at the topics overview. Reading them here
-         *     changes nothing; opening one marks it read
+         *     everything since the last look at the topics overview. A matter the
+         *     committee and the council both dealt with is one row. Reading them here
+         *     changes nothing; opening one marks its decisions read
          *     (``POST /topics/decisions/{id}/seen``), as on the topic cards.
          */
         get: operations["topic_hits_api_today_topic_hits_get"];
@@ -29780,19 +29781,25 @@ export interface components {
         };
         /**
          * TodayTopicHit
-         * @description A new hit in the review on „Heute": one row per decision, with every
-         *     topic of the account it is new in.
+         * @description A new hit in the review on „Heute": one row per matter, with every topic
+         *     of the account it is new in. The fields are those of its last station.
          */
         TodayTopicHit: {
             /** Committee */
             committee: string;
+            /** Decision Ids */
+            decision_ids: number[];
             /** Id */
             id: number;
+            /** Image Key */
+            image_key: string | null;
             /**
              * Outcome
              * @enum {string|null}
              */
             outcome: "accepted" | "rejected" | "postponed" | "noted" | "no_decision" | "settled" | null;
+            /** Policy Field */
+            policy_field: string | null;
             /** Session Date */
             session_date: string;
             /** Title */
@@ -29804,6 +29811,8 @@ export interface components {
         TodayTopicHits: {
             /** Hits */
             hits: components["schemas"]["TodayTopicHit"][];
+            /** Matter Count */
+            matter_count: number;
             /** Topic Count */
             topic_count: number;
             /** Topics */
@@ -29855,6 +29864,32 @@ export interface components {
             last_session_date: string;
             latest: components["schemas"]["TodayUpdate"];
         };
+        /** TodayUpdateItem */
+        TodayUpdateItem: {
+            /** Arrived */
+            arrived: string;
+            /** Committee */
+            committee: string;
+            /** Decision Count */
+            decision_count: number;
+            /** Id */
+            id: string;
+            /** Item Count */
+            item_count: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "protocol" | "agenda" | "agenda_change";
+            /** Ksinr */
+            ksinr: number;
+            /** Outcomes */
+            outcomes: {
+                [key: string]: number;
+            };
+            /** Session Date */
+            session_date: string;
+        };
         /** TodayUpdates */
         TodayUpdates: {
             /** Counts */
@@ -29868,7 +29903,7 @@ export interface components {
             /** Hidden */
             hidden: number;
             /** Items */
-            items: components["schemas"]["TodayUpdate"][];
+            items: components["schemas"]["TodayUpdateItem"][];
             /** Since */
             since: string;
             /** Total */
@@ -43205,4 +43240,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 860096f4a899af46c4330b8113af140035c094962fed826cd7b9032001f5506e
+// vertrag-sha256: 2f9f5b57055a2c86735e38c71285bf70580f4ac8e4487a460a183c724b0d1549

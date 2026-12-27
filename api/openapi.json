@@ -51865,15 +51865,29 @@
         "type": "object"
       },
       "TodayTopicHit": {
-        "description": "A new hit in the review on „Heute\": one row per decision, with every\ntopic of the account it is new in.",
+        "description": "A new hit in the review on „Heute\": one row per matter, with every topic\nof the account it is new in. The fields are those of its last station.",
         "properties": {
           "committee": {
             "title": "Committee",
             "type": "string"
           },
+          "decision_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Decision Ids",
+            "type": "array"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
+          },
+          "image_key": {
+            "title": "Image Key",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "outcome": {
             "enum": [
@@ -51885,6 +51899,13 @@
               "settled"
             ],
             "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "policy_field": {
+            "title": "Policy Field",
             "type": [
               "string",
               "null"
@@ -51908,10 +51929,13 @@
         },
         "required": [
           "id",
+          "decision_ids",
           "title",
           "committee",
           "session_date",
           "outcome",
+          "policy_field",
+          "image_key",
           "topics"
         ],
         "title": "TodayTopicHit",
@@ -51925,6 +51949,10 @@
             },
             "title": "Hits",
             "type": "array"
+          },
+          "matter_count": {
+            "title": "Matter Count",
+            "type": "integer"
           },
           "topic_count": {
             "title": "Topic Count",
@@ -51944,6 +51972,7 @@
         },
         "required": [
           "total",
+          "matter_count",
           "topic_count",
           "topics",
           "hits"
@@ -52059,6 +52088,77 @@
         "title": "TodayUpdateGroup",
         "type": "object"
       },
+      "TodayUpdateItem": {
+        "properties": {
+          "arrived": {
+            "title": "Arrived",
+            "type": "string"
+          },
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "decision_count": {
+            "title": "Decision Count",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "item_count": {
+            "title": "Item Count",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "protocol",
+              "agenda",
+              "agenda_change"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "outcomes": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "accepted",
+                "rejected",
+                "postponed",
+                "noted",
+                "no_decision",
+                "settled"
+              ]
+            },
+            "title": "Outcomes",
+            "type": "object"
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "ksinr",
+          "arrived",
+          "committee",
+          "session_date",
+          "decision_count",
+          "outcomes",
+          "item_count"
+        ],
+        "title": "TodayUpdateItem",
+        "type": "object"
+      },
       "TodayUpdates": {
         "properties": {
           "counts": {
@@ -52085,7 +52185,7 @@
           },
           "items": {
             "items": {
-              "$ref": "#/components/schemas/TodayUpdate"
+              "$ref": "#/components/schemas/TodayUpdateItem"
             },
             "title": "Items",
             "type": "array"
@@ -70292,7 +70392,7 @@
     },
     "/api/today/topic-hits": {
       "get": {
-        "description": "New hits for the account's own topics, for the line in the review.\n\nThe same decisions the menu counts (``GET /topics/unread-count``):\neverything since the last look at the topics overview. Reading them here\nchanges nothing; opening one marks it read\n(``POST /topics/decisions/{id}/seen``), as on the topic cards.",
+        "description": "New hits for the account's own topics, for the review.\n\nThe same decisions the menu counts (``GET /topics/unread-count``):\neverything since the last look at the topics overview. A matter the\ncommittee and the council both dealt with is one row. Reading them here\nchanges nothing; opening one marks its decisions read\n(``POST /topics/decisions/{id}/seen``), as on the topic cards.",
         "operationId": "topic_hits_api_today_topic_hits_get",
         "parameters": [
           {
@@ -70311,7 +70411,7 @@
             "name": "limit",
             "required": false,
             "schema": {
-              "default": 3,
+              "default": 5,
               "maximum": 50,
               "minimum": 1,
               "title": "Limit",
@@ -70367,7 +70467,7 @@
             "name": "limit",
             "required": false,
             "schema": {
-              "default": 3,
+              "default": 5,
               "maximum": 50,
               "minimum": 1,
               "title": "Limit",

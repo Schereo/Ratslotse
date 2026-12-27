@@ -862,15 +862,21 @@ Wie Themen gegen Tagesordnungen und Beschlüsse gematcht werden, steht in
 
 Schalter `heute-neu`. Ohne ihn gilt die bisherige Anordnung.
 
-- **Neue Treffer im Rückblick**: Die Zeile „Neue Treffer zu deinen Themen“ in
-  „Seit deinem letzten Besuch“ trägt dieselbe Zahl wie das Menü. Beide lesen
+- **Eigene Themen im Rückblick**: „Zu deinen Themen“ in „Seit deinem letzten
+  Besuch“ zeigt die Beschlüsse, die das Menü zählt. Beide lesen
   `new_topic_decisions` (`routers/topics.py`): die Beschlüsse seit dem letzten
   Blick auf die Themen-Übersicht, jeder einmal, auch wenn er zu zwei Themen
-  passt; die Liste liefert `GET /api/today/topic-hits`. Aufklappen ändert nichts
-  am Zähler. Wer einen Treffer öffnet, hat ihn gelesen, wie auf den
-  Themen-Karten. Der Haken an der Zeile und „Alles gesehen“ wirken wie ein Blick
-  auf die Übersicht; „Wieder einblenden“ nimmt ihn zurück, solange die Seite
-  offen ist (`POST /api/topics/overview-seen/undo`).
+  passt. `GET /api/today/topic-hits` macht daraus eine Zeile je Vorgang
+  (`topic_page.matters`): Hat eine Sache Ausschuss und Rat beschäftigt, steht die
+  letzte Station da. `total` zählt Beschlüsse, `matter_count` Zeilen. Wer eine
+  Zeile öffnet, hat alle Beschlüsse darin gelesen, wie auf den Themen-Karten.
+  „Alles gesehen“ wirkt wie ein Blick auf die Übersicht; „Wieder einblenden“
+  nimmt ihn zurück, solange die Seite offen ist
+  (`POST /api/topics/overview-seen/undo`).
+- **Sitzungen im Rückblick**: „Neu aus den Sitzungen“ nennt je Sitzung, wie die
+  Beschlüsse ausgingen (`outcomes`) oder wie viele Punkte die neue Tagesordnung
+  hat (`item_count`). Ergebnisse stehen zuerst; bei mehr als zweien steht die
+  nächste neue Tagesordnung an dritter Stelle (`updates_since`).
 - **Protokolle im Rückblick**: Ein Protokoll zählt mit, wenn seine Sitzung beim
   Eingang höchstens ein Jahr zurücklag (`updates_since`, `ARCHIVE_DAYS`). Ältere
   kommen nur, wenn wir das Archiv auffüllen. Das gilt auch ohne den Schalter.
