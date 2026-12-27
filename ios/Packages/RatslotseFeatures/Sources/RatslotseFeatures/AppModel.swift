@@ -739,6 +739,15 @@ public final class AppModel {
         }
     }
 
+    /// Follows the conversation named by a closing frame. A dead id must go:
+    /// sent along again, it keeps every further round from being stored.
+    /// `asker` is the account that asked — an answer may outlast a sign-out.
+    func followConversation(_ event: SSEEvent, asker: Int?) {
+        guard asker != nil, user?.id == asker else { return }
+        if let id = event.conversationID { setActiveConversationID(id) }
+        else if event.conversationIsGone { setActiveConversationID(nil) }
+    }
+
     public func setActiveConversationID(_ id: Int?) {
         activeConversationID = id
         guard let user else { return }

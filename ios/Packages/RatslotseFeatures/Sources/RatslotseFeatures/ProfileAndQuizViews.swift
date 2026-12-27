@@ -1500,6 +1500,41 @@ private struct QuizResult: Codable, Sendable {
     }
 }
 
+/// The numbers of an estimate question, as the player reads them. A calendar
+/// year has neither a separator nor a unit behind it: „1976“, not „1.976 Jahr“.
+/// Same rule as `lib/quiz-number.ts` on the web and `_is_year` in the backend.
+private struct EstimateScale {
+    let unit: String
+    let isYear: Bool
+    let digits: Int
+
+    init(unit: String?, minimum: Double = 0, maximum: Double) {
+        self.unit = (unit ?? "").trimmingCharacters(in: .whitespaces)
+        isYear = ["jahr", "jahre"].contains(self.unit.lowercased()) && abs(maximum) >= 100
+        digits = !isYear && maximum - minimum < 10 ? 1 : 0
+    }
+
+    func number(_ value: Double) -> String {
+        value.formatted(.number.precision(.fractionLength(0...digits))
+            .grouping(isYear ? .never : .automatic).locale(Locale(identifier: "de_DE")))
+    }
+
+    /// A year is scored as it is shown: whole.
+    func snapped(_ value: Double) -> Double { isYear ? value.rounded() : value }
+
+    func withUnit(_ value: Double) -> String {
+        let word = isYear && unit.lowercased() == "jahr" ? "" : unit
+        return word.isEmpty ? number(value) : "\(number(value)) \(word)"
+    }
+
+    /// Where the slider starts: off the middle, alternating. Many ranges lie
+    /// evenly around the answer, and the middle gave it away (as on the web).
+    static func start(id: Int, minimum: Double, maximum: Double) -> Double {
+        let place = minimum + (maximum - minimum) * (id.isMultiple(of: 2) ? 0.22 : 0.78)
+        return maximum - minimum < 10 ? place : place.rounded()
+    }
+}
+
 private enum QuizMode: String {
     case normal
     case review
@@ -1904,24 +1939,26 @@ struct QuizView: View {
     @ViewBuilder
     private func questionView(_ question: QuizQuestion) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            MonoKicker(question.category, trailing: "\(index + 1) von \(round.count)")
+            MonoKicker(quizCategoryLabel(question.category), trailing: "\(index + 1) von \(round.count)")
             ProgressView(value: Double(index + 1), total: Double(round.count)).tint(RatsColor.primary)
             Text(question.question).font(RatsFont.title(24))
             if question.qtype == "estimate" {
                 let minimum = question.rangeMin ?? 0
                 let maximum = max(question.rangeMax ?? 100, minimum + 1)
+                let start = EstimateScale.start(id: question.id, minimum: minimum, maximum: maximum)
+                let scale = EstimateScale(unit: question.unit, minimum: minimum, maximum: maximum)
                 let value = Binding(
-                    get: { selectedEstimate ?? (minimum + maximum) / 2 },
-                    set: { selectedEstimate = $0 }
+                    get: { selectedEstimate ?? scale.snapped(start) },
+                    set: { selectedEstimate = scale.snapped($0) }
                 )
                 VStack(spacing: 10) {
-                    Text("\(value.wrappedValue.formatted(.number.precision(.fractionLength(0...1)))) \(question.unit ?? "")")
+                    Text(scale.withUnit(value.wrappedValue))
                         .font(RatsFont.title(22))
                     Slider(value: value, in: minimum...maximum).tint(RatsColor.primary)
                     HStack {
-                        Text(minimum.formatted()).font(RatsFont.body(11))
+                        Text(scale.number(minimum)).font(RatsFont.body(11))
                         Spacer()
-                        Text(maximum.formatted()).font(RatsFont.body(11))
+                        Text(scale.number(maximum)).font(RatsFont.body(11))
                     }
                     .foregroundStyle(RatsColor.secondary)
                     Button("Schätzung abgeben") {
@@ -1960,6 +1997,10 @@ struct QuizView: View {
                     RatsLabel(result.correct ? "Richtig – \(result.points) Punkte" : "Nicht ganz", result.correct ? .check : .lightbulb)
                         .font(RatsFont.body(15, weight: .semibold))
                         .foregroundStyle(result.correct ? RatsColor.success : RatsColor.warning)
+                    if question.qtype == "estimate", let answer = result.answerValue {
+                        let scale = EstimateScale(unit: result.unit ?? question.unit, maximum: question.rangeMax ?? answer)
+                        Text("Richtige Antwort: \(scale.withUnit(answer))").font(RatsFont.body(14, weight: .semibold))
+                    }
                     if let explanation = result.explanation { Text(explanation).foregroundStyle(RatsColor.secondary) }
                     Button(index + 1 == round.count ? "Ergebnis ansehen" : "Nächste Frage") {
                         advance()

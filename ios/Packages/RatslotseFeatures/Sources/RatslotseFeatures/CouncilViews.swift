@@ -449,7 +449,7 @@ struct CouncilBrowserView: View {
             if !query.isEmpty {
                 Button {
                     query = ""
-                    if model.councilSection != .map { Task { await load() } }
+                    if model.councilSection != .map { reloadFromFirstPage() }
                 } label: {
                     RatsIcon(.circleX, size: 16)
                         .foregroundStyle(RatsColor.muted)
@@ -2256,21 +2256,11 @@ private struct DecisionDetailOutcome: View {
     var body: some View {
         HStack(spacing: 5) {
             Circle().fill(color).frame(width: 7, height: 7)
-            Text(label)
+            Text(OutcomeBadge.label(for: outcome))
                 .font(RatsFont.body(10.5, weight: .semibold))
                 .foregroundStyle(RatsColor.bodyText)
         }
         .fixedSize()
-    }
-
-    private var label: String {
-        switch outcome {
-        case "accepted": "Angenommen"
-        case "rejected": "Abgelehnt"
-        case "postponed": "Vertagt"
-        case "noted": "Zur Kenntnis"
-        default: outcome.replacingOccurrences(of: "_", with: " ").capitalized
-        }
     }
 
     private var color: Color {
@@ -2365,7 +2355,7 @@ private struct DecisionGlanceCard: View {
             if let amount = decision.amountEUR {
                 DecisionGlanceDivider()
                 Text("BETRAG").font(RatsFont.mono(9.5)).foregroundStyle(RatsColor.muted)
-                Text(formatDecisionAmount(amount))
+                Text(AnswerKeyFacts.euro(amount))
                     .font(RatsFont.title(25))
                     .foregroundStyle(RatsColor.signal)
                 Text("Im Beschlusstext genannt – automatisch erkannt")
@@ -2659,16 +2649,6 @@ private struct DecisionPlanImage: View {
             }
         }
     }
-}
-
-private func formatDecisionAmount(_ value: Double) -> String {
-    if value >= 1_000_000 {
-        let number = String(format: "%.1f", value / 1_000_000)
-            .replacingOccurrences(of: ".", with: ",")
-        return "\(number) Mio. €"
-    }
-    if value >= 1_000 { return "\(Int(value / 1_000)) Tsd. €" }
-    return "\(Int(value)) €"
 }
 
 private func shortCouncilCommittee(_ name: String) -> String {
@@ -3056,6 +3036,7 @@ struct SavedCouncilView: View {
             }
             Pill(savedStateLabel(bookmark), symbol: bookmark.decision == nil ? .clock : .check)
         }
+        .multilineTextAlignment(.leading)  // a button centres the lines of its label
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
     }
@@ -3104,13 +3085,18 @@ struct SavedCouncilView: View {
         return bookmark.subtitle
     }
 
+    /// The words of the web (`status()` in `bookmarks/page.tsx`). The server
+    /// sends codes; none of them may reach the card.
     private func savedStateLabel(_ bookmark: BookmarkEntry) -> String {
-        if let outcome = bookmark.decision?.outcome { return outcome }
+        if let outcome = bookmark.decision?.outcome { return OutcomeBadge.label(for: outcome) }
         switch bookmark.state {
-        case "upcoming", "open": return "bevorstehend"
-        case "decided": return "entschieden"
-        case "group": return "Sitzung"
-        default: return bookmark.state
+        case "group": return "Sammelpunkt"
+        case "upcoming", "open": return "Steht an"
+        case "protocol": return "Protokoll liegt vor"
+        case "waiting": return "Sitzung vorbei · Protokoll ausstehend"
+        case "decided": return "Entschieden"
+        case "unavailable": return "Nicht mehr verfügbar"
+        default: return bookmark.kind == "session" ? "Sitzung" : "Gespeichert"
         }
     }
 

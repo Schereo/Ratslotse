@@ -231,7 +231,7 @@ struct AskPanel: View {
         let request = AskRequest(
             question: question,
             history: answered.suffix(4).map {
-                AskRound(question: String($0.question.prefix(300)), answer: String($0.answer.prefix(600)))
+                AskRound(question: $0.question, answer: $0.answer)
             },
             conversationID: conversationID,
             screen: screen,
@@ -256,7 +256,9 @@ struct AskPanel: View {
                 for try await event in model.sse.events(for: stream) {
                     guard !Task.isCancelled, let i = turns.firstIndex(where: { $0.id == turn.id }) else { break }
                     try turns[i].apply(event)
-                    if event.type == "done", let id = event.conversationID { conversationID = id }
+                    if event.type == "done", event.conversationID != nil || event.conversationIsGone {
+                        conversationID = event.conversationID
+                    }
                 }
             } catch is CancellationError {
                 // Stopped by the reader; what came so far stands there.

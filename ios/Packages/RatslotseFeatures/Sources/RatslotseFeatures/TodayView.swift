@@ -1473,7 +1473,7 @@ struct DecisionRow: View {
                        amount >= 100_000,
                        decision.kind != "subvote" {
                         VStack(alignment: .trailing, spacing: 2) {
-                            Text(Self.amount(amount))
+                            Text(AnswerKeyFacts.euro(amount))
                                 .font(RatsFont.body(14, weight: .bold))
                                 .foregroundStyle(RatsColor.text)
                             Text("im Beschluss")
@@ -1514,14 +1514,6 @@ struct DecisionRow: View {
         return parts.joined(separator: " · ")
     }
 
-    private static func amount(_ value: Double) -> String {
-        if value >= 1_000_000 {
-            let number = String(format: "%.1f", value / 1_000_000)
-                .replacingOccurrences(of: ".", with: ",")
-            return "\(number) Mio. €"
-        }
-        return "\(Int(value / 1_000)) Tsd. €"
-    }
 }
 
 private struct DecisionOutcomeSignal: View {

@@ -105,6 +105,9 @@ private struct CouncilMember: Decodable, Sendable, Identifiable {
     let forms: [String]
     let n: Int
     let committees: Int
+    /// Years with a seat ("2006–2021"), for former members only.
+    var years: String?
+    var isFormer = false
 
     enum CodingKeys: String, CodingKey {
         case slug, name, party, art, organisation, n, committees
@@ -130,6 +133,19 @@ private struct CouncilMember: Decodable, Sendable, Identifiable {
         self.organisation = organisation; self.filterParties = filterParties
         self.forms = forms; self.n = n; self.committees = committees
     }
+}
+
+/// Who sits in the council today and who sat there before. `/members` holds
+/// everybody who was ever in an attendance list, without saying which.
+private struct MemberDirectoryResponse: Decodable, Sendable {
+    struct Person: Decodable, Sendable {
+        let slug: String
+        let name: String
+        let party: String?
+        let years: String?
+    }
+    let current: [Person]
+    let former: [Person]
 }
 
 private struct PeopleLexiconResponse: Decodable, Sendable { let people: [AdministrationPerson] }
@@ -517,10 +533,13 @@ struct CouncilInsightsView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12))
             }
 
-            let councilMembers = filteredMembers.filter { $0.art != "advisory" }
+            let councilMembers = filteredMembers.filter { $0.art != "advisory" && !$0.isFormer }
+            let formerMembers = filteredMembers.filter { $0.art != "advisory" && $0.isFormer }
             let advisors = filteredMembers.filter { $0.art == "advisory" }
-            MonoKicker("Ratsmitglieder", trailing: "\(councilMembers.count)")
-            peopleGrid(councilMembers)
+            if !councilMembers.isEmpty {
+                MonoKicker("Ratsmitglieder", trailing: "\(councilMembers.count)")
+                peopleGrid(councilMembers)
+            }
             if !advisors.isEmpty {
                 MonoKicker("Beratende Mitglieder", trailing: "\(advisors.count)")
                 Text("Sie beraten Ausschüsse, besitzen aber kein Ratsmandat.")
@@ -546,6 +565,10 @@ struct CouncilInsightsView: View {
                         }.buttonStyle(RatsPlainButtonStyle())
                     }
                 }
+            }
+            if !formerMembers.isEmpty {
+                MonoKicker("Früher im Rat", trailing: "\(formerMembers.count)")
+                peopleGrid(formerMembers)
             }
         }
     }
@@ -687,6 +710,38 @@ struct CouncilInsightsView: View {
         .ratsCard()
     }
 
+    private func attendanceLine(_ member: CouncilMember) -> String? {
+        let sessions = member.n > 0 ? "\(member.n) Sitzungen" : nil
+        let parts = member.art == "advisory"
+            ? [member.organisation, sessions]
+            : [member.years, sessions, member.committees > 0 ? "\(member.committees) Gremien" : nil]
+        let line = parts.compactMap { $0 }.joined(separator: " · ")
+        return line.isEmpty ? nil : line
+    }
+
+    /// The people of the page: seated and former members per the directory,
+    /// with their figures from the attendance lists; advisory members as sent.
+    private static func people(_ members: [CouncilMember], _ directory: MemberDirectoryResponse) -> [CouncilMember] {
+        let figures = Dictionary(members.map { ($0.slug, $0) }, uniquingKeysWith: { first, _ in first })
+        func entry(_ person: MemberDirectoryResponse.Person, former: Bool) -> CouncilMember {
+            let known = figures[person.slug]
+            // The server's own spellings first ("Die Linke", the groups): the
+            // directory says "Linke" for a seat and "Die Linke" for a former one.
+            let parties = known?.filterParties ?? []
+            var member = CouncilMember(
+                slug: person.slug, name: person.name, party: person.party, art: "council", organisation: nil,
+                filterParties: parties.isEmpty ? person.party.map { [$0] } ?? [] : parties, forms: known?.forms ?? [],
+                n: known?.n ?? 0, committees: known?.committees ?? 0
+            )
+            member.isFormer = former
+            member.years = former ? person.years : nil
+            return member
+        }
+        return directory.current.map { entry($0, former: false) }
+            + directory.former.map { entry($0, former: true) }
+            + members.filter { $0.art == "advisory" }
+    }
+
     private var filteredMembers: [CouncilMember] {
         let needle = personQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         return members.filter { member in
@@ -695,6 +750,7 @@ struct CouncilInsightsView: View {
                 || member.name.localizedCaseInsensitiveContains(needle)
                 || member.forms.contains(where: { $0.localizedCaseInsensitiveContains(needle) })
                 || member.party?.localizedCaseInsensitiveContains(needle) == true
+                || member.filterParties.contains(where: { $0.localizedCaseInsensitiveContains(needle) })
                 || member.organisation?.localizedCaseInsensitiveContains(needle) == true
             return matchesParty && matchesText
         }
@@ -741,10 +797,12 @@ struct CouncilInsightsView: View {
                             .overlay(Text(initials(member.name)).font(RatsFont.body(11, weight: .bold)).foregroundStyle(partyColor(member.party ?? "Stadt")))
                         VStack(alignment: .leading, spacing: 3) {
                             Text(member.name).font(RatsFont.body(13.5, weight: .semibold)).lineLimit(1)
-                            Text(member.art == "advisory"
-                                 ? [member.organisation, "\(member.n) Sitzungen"].compactMap { $0 }.joined(separator: " · ")
-                                 : "\(member.n) Sitzungen · \(member.committees) Gremien")
-                                .font(RatsFont.body(10.5)).foregroundStyle(RatsColor.secondary).lineLimit(2)
+                            // Newly elected and in no attendance list yet: no
+                            // line, rather than „0 Sitzungen · 0 Gremien“.
+                            if let line = attendanceLine(member) {
+                                Text(line)
+                                    .font(RatsFont.body(10.5)).foregroundStyle(RatsColor.secondary).lineLimit(2)
+                            }
                         }
                         Spacer(minLength: 4)
                         if let party = member.party {
@@ -856,13 +914,14 @@ struct CouncilInsightsView: View {
         do {
             async let partyRequest: PartyAnalysisResponse = model.api.get("/api/council/analysis")
             async let memberRequest: MembersResponse = model.api.get("/api/council/members")
+            async let directoryRequest: MemberDirectoryResponse = model.api.get("/api/council/member-directory")
             async let financeRequest: FinanceResponse = model.api.get("/api/council/finance")
             async let goalRequest: GoalsResponse = model.api.get("/api/council/goals")
             async let recapRequest: FieldRecapsResponse = model.api.get("/api/council/field-recaps")
             async let peopleRequest: PeopleLexiconResponse = model.api.get("/api/council/people-directory")
             let responses = try await (partyRequest, memberRequest, financeRequest, goalRequest, recapRequest, peopleRequest)
             parties = responses.0
-            members = responses.1.members
+            members = Self.people(responses.1.members, try await directoryRequest)
             finance = responses.2
             goals = responses.3.goals
             fieldRecaps = responses.4.recaps
@@ -875,11 +934,7 @@ struct CouncilInsightsView: View {
         name.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined().uppercased()
     }
 
-    private func formatEuro(_ amount: Double) -> String {
-        if amount >= 1_000_000 { return String(format: "%.1f Mio. €", amount / 1_000_000) }
-        if amount >= 1_000 { return String(format: "%.0f Tsd. €", amount / 1_000) }
-        return String(format: "%.0f €", amount)
-    }
+    private func formatEuro(_ amount: Double) -> String { AnswerKeyFacts.euro(amount) }
 }
 
 private struct MiniBarChart: View {

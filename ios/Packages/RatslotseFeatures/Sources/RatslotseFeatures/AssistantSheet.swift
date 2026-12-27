@@ -417,6 +417,8 @@ struct AssistantSheet: View {
     private func insArchiv(_ frage: String) {
         dismiss()
         model.navigation.removeAll()
+        // On the iPad, Analyse, Abos, Merkliste and Quiz lie over the tabs.
+        model.tabletPage = nil
         model.selectedTab = .questions
         model.pendingQuestion = frage
     }
@@ -575,7 +577,7 @@ struct AssistantSheet: View {
         // Die letzten drei Runden als Gedächtnis — mehr nicht: Das Blatt ist
         // ein Gespräch über EINE Seite, kein Protokoll.
         let verlauf = turns.suffix(3).map {
-            AskRound(question: $0.question, answer: String($0.answer.prefix(600)))
+            AskRound(question: $0.question, answer: $0.answer)
         }
         turns.append(AssistantTurn(question: frage, status: "Lotti liest die Seite …", isLive: true))
         let index = turns.count - 1
@@ -623,7 +625,9 @@ struct AssistantSheet: View {
                         turns[index].handoff = done?.mode == "handoff"
                         // In LOTTIS Gespräch, nicht ins Ratsgespräch: Die
                         // beiden tragen im Konto verschiedene Arten.
-                        if let id = event.conversationID { model.lottiConversationID = id }
+                        if event.conversationID != nil || event.conversationIsGone {
+                            model.lottiConversationID = event.conversationID
+                        }
                     default: break
                     }
                 }
