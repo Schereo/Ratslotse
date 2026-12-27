@@ -40,7 +40,8 @@ export type UiEvent = "palette_desktop" | "palette_mobile"
   | "faction_opened" | "programme_dispute_opened"
   | "trend_topic_opened" | "trend_word_counted" | "trend_decision_opened"
   | "trend_example_opened"
-  | "roster_regrouped" | "roster_topic_chosen" | "roster_person_opened";
+  | "roster_regrouped" | "roster_topic_chosen" | "roster_person_opened"
+  | "plan_row_opened" | "plan_mark_opened" | "plan_question_taken";
 
 export function reportUiEvent(kind: UiEvent): void {
   sendAndForget(apiUrl("/activity/event"), {

@@ -7,32 +7,38 @@ App-Build mit „Pläne“ daneben stehen bleibt (Plan § 4). Der Schalter
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
 from council import plan_pages
 from council.store import CouncilStore
+from kern.store import Store
 
 from .. import response_cache
 from ..antworten import PlanBudget, PlanDetail, PlanGeoJson, Plans
-from ..deps import get_council_store, require_active
+from ..clients import client_kind
+from ..deps import get_council_store, get_store, require_active
 
 router = APIRouter(prefix="/api/council", tags=["council"])
 
 
 @router.get("/plans", response_model=Plans)
-def plans_overview(_user: dict = Depends(require_active),
-                   store: CouncilStore = Depends(get_council_store)) -> Response:
+def plans_overview(request: Request, user: dict = Depends(require_active),
+                   store: CouncilStore = Depends(get_council_store),
+                   ratslotse: Store = Depends(get_store)) -> Response:
     """Alle Pläne im Register: laufend, in Arbeit, abgelaufen oder abgelöst."""
+    ratslotse.record_activity(user["id"], "plans", client_kind(request))
     return response_cache.cached_json("council.plans", [store], Plans, lambda: plan_pages.overview(store))
 
 
 @router.get("/plan/{key}")
-def plan_detail(key: str, _user: dict = Depends(require_active),
-                store: CouncilStore = Depends(get_council_store)) -> PlanDetail:
+def plan_detail(key: str, request: Request, user: dict = Depends(require_active),
+                store: CouncilStore = Depends(get_council_store),
+                ratslotse: Store = Depends(get_store)) -> PlanDetail:
     """Ein Plan mit Beschluss, Laufzeit, Berichten und den Beschlüssen dazu."""
     out = plan_pages.detail(store, key)
     if out is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Plan nicht gefunden.")
+    ratslotse.record_activity(user["id"], "plan_opened", client_kind(request))
     return out  # type: ignore[return-value]
 
 
