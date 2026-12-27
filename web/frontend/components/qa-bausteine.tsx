@@ -19,6 +19,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, ChevronDown, ChevronUp, ExternalLink, FileDown, FileText, Landmark, Loader2, MessageSquarePlus, MessagesSquare, Newspaper, type LucideIcon } from "lucide-react";
 import { vielfaeltigeAuswahl } from "@/lib/debatten";
+import { berlinNow, localTodayISO } from "@/lib/live";
 import { cn } from "@/lib/utils";
 import { personHref } from "@/lib/routes";
 import { nurHttps } from "@/lib/externer-link";
@@ -1163,7 +1164,9 @@ export function TagesordnungBlock({ sessions }: { sessions: SitzungsInfo[] }) {
           </ul>
           <div className="mt-2 flex items-center justify-between gap-2 border-t border-border pt-2">
             <p className="min-w-0 text-[10.5px] leading-relaxed text-muted-foreground">
-              {s.kuenftig
+              {/* By today's date, not by `kuenftig`: a saved conversation
+                  keeps that flag as it was when the question was asked. */}
+              {(s.session_date ? s.session_date > localTodayISO(berlinNow()) : s.kuenftig)
                 ? "Die Sitzung steht noch bevor."
                 : s.n_agenda > s.agenda.length
                   ? `+ ${s.n_agenda - s.agenda.length} weitere Punkte — das Protokoll folgt meist einige Wochen nach dem Termin.`

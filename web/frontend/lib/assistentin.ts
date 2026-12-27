@@ -136,6 +136,28 @@ export function refsAus(search = "", route = ""): Refs {
   return refs;
 }
 
+/** Which page this is — the route alone does not say it.
+ *
+ *  All decisions share the route `/council/decision`; the id is in the query.
+ *  Until 27.12.2026 Lotti compared only the route: a question about one
+ *  decision went along as history on the next one, and an answer still being
+ *  written about the first one finished on the page of the second.
+ *
+ *  Only what names a different subject belongs here. The year and filters do
+ *  not (the same page, seen differently), and `?top=` only on the page of the
+ *  item itself: everywhere else it is a jump within the same agenda. */
+export function seitenKennung(route: string, search = ""): string {
+  const { year: _jahr, ...ids } = refsAus(search, route);
+  const p = new URLSearchParams(search);
+  const teile: Record<string, string | number | undefined> = {
+    ...ids,
+    top: (route === "/council/punkt" && p.get("top")?.trim()) || undefined,
+    nr: (route === "/haushalt/produkte" && p.get("nr")?.trim()) || undefined,
+  };
+  return [route, ...Object.keys(teile).sort()
+    .filter((k) => teile[k] !== undefined).map((k) => `${k}=${teile[k]}`)].join("|");
+}
+
 /** Leerraum falten und hart schneiden — `max` ist die Länge des ERGEBNISSES.
  *
  *  **Das „ …" zählt mit.** Bis 23.09.2026 wurde auf `max` geschnitten und das
@@ -244,6 +266,10 @@ export type VerlaufsRunde = {
   /** Die normalisierte Route, auf der gefragt wurde (`routeAus`). Alte Runden
    *  aus dem `sessionStorage` haben sie nicht — sie zählen als fremd. */
   route?: string;
+  /** Which page exactly (`seitenKennung`): the route plus the ids behind it.
+   *  Rounds loaded from the account do not have it — for them the route
+   *  counts, and on a page with an id that never matches. */
+  kennung?: string;
   /** Wie die Seite damals hieß (`seitenName`). Fehlt sie, tut es die Route. */
   seite?: string;
   answer: string;
@@ -265,10 +291,12 @@ export type VerlaufsRunde = {
  * Fehlermeldung als „Antwort" im Prompt lehrt das Modell nichts.
  */
 export function gedaechtnis<T extends VerlaufsRunde>(
-  turns: T[], route: string, max = 3,
+  turns: T[], kennung: string, max = 3,
 ): T[] {
-  return turns.filter((t) => t.answer && !t.fehler && t.route === route).slice(-max);
+  return turns.filter((t) => t.answer && !t.fehler && kennungVon(t) === kennung).slice(-max);
 }
+
+const kennungVon = (t: VerlaufsRunde): string | undefined => t.kennung ?? t.route;
 
 /**
  * Die Zäsur über einer Runde: „Jetzt auf: Schulden" — oder nichts.
@@ -281,7 +309,11 @@ export function gedaechtnis<T extends VerlaufsRunde>(
 export function zaesur<T extends VerlaufsRunde>(turns: T[], i: number): string | null {
   if (i <= 0 || i >= turns.length) return null;
   const jetzt = turns[i];
-  if (jetzt.route === turns[i - 1].route) return null;
+  // The last round that says where it was asked: archive answers in a stored
+  // conversation do not, and are no change of page.
+  let davor: string | undefined;
+  for (let j = i - 1; j >= 0 && !davor; j--) davor = kennungVon(turns[j]);
+  if (!davor || kennungVon(jetzt) === davor) return null;
   // Gekürzt: Ein Beschlusstitel ist gern 90 Zeichen lang, und in Versalien
   // über drei Zeilen wäre die stille Zeile lauter als die Antwort darunter.
   const name = jetzt.seite || jetzt.route || "";
