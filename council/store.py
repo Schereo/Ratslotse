@@ -1432,8 +1432,7 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         der Rat mit dieser Vorlage gemacht hat).
 
         Damit wird aus „steht im Jahresabschluss 2024" ein „der Rat hat das am
-        16.09.2025 beschlossen" — dieselbe Zahl, aber mit dem Vorgang dahinter
-        statt nur mit dem Papier.
+        16.09.2025 beschlossen" — dieselbe Zahl, mit dem Vorgang dahinter.
 
         **Das Ergebnis wird mitgeliefert, nicht gefiltert.** Ein Dokument, das
         an einer vertagten Vorlage hängt, ist eine Zahl, deren Vorgang noch
@@ -1466,7 +1465,8 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         aus: dict[int, dict] = {}
         bylaws = self._council_votes_on_bylaws()
         for r in rows:
-            document, r = int(r["document_id"]), r if r["committee"] == "Rat" else bylaws.get(r["kvonr"], r)
+            document = int(r["document_id"])
+            r = bylaws[r["kvonr"]] if r["committee"] != "Rat" and r["kvonr"] in bylaws else r
             aus.setdefault(document, {
                 "id": r["decision_id"], "ksinr": r["ksinr"],
                 "kvonr": r["kvonr"], "top": r["item_number"],
