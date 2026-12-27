@@ -16,7 +16,7 @@ from council.kontaktdaten import maskieren
 from kern.dbfehler import tabelle_fehlt
 from kern.maintenance import require_database_available
 from kern.einrichtung import einmal_einrichten
-from council.decision_search import resolve_search_where, text_filter
+from council.decision_search import text_filter
 from council.store_helfer import _dedup_keys, _int_or_none
 from council.store_fundstuecke import FundstueckeMixin
 from council.store_bplan import BplanMixin
@@ -43,6 +43,7 @@ from council.store_schema import (  # noqa: F401
     TABELLEN_UMBENANNT,
     SchemaMixin,
 )
+from council.store_search import SearchMixin
 from council.store_sitemap import SitemapMixin
 from council.store_sitzungen import SitzungenMixin
 from council.store_akten import AktenMixin
@@ -177,7 +178,8 @@ def _produkt_stufe(begriffe: list[str]) -> str | None:
 # arbeitet. Der Stern ist Absicht — wer eine Facette baut, fasst diese
 # Datei nicht an.
 class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, OrteMixin, OutlookMixin, PersonenMixin,
-                   PlaeneMixin, PresseMixin, PruefungMixin, QuizMixin, SchemaMixin, SchulenMixin, SitemapMixin, SitzungenMixin,
+                   PlaeneMixin, PresseMixin, PruefungMixin, QuizMixin, SchemaMixin, SchulenMixin, SearchMixin,
+                   SitemapMixin, SitzungenMixin,
                    RueckmeldungenMixin, ThemenMixin, TrendsMixin, UnterlagenMixin, ViertelMixin, WortbeitraegeMixin,
                    *_geld.MIXINS):
     def __init__(self, path: str | Path, ratslotse_db_path: str | Path | None = None,
@@ -749,25 +751,6 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         where = ("WHERE " + " AND ".join(filters)) if filters else ""
         return where, params
 
-    def _resolve_search(
-        self, query: str, committee: str, outcome: str, faction: str, date_from: str, date_to: str,
-        kind: str, category: str, field: str, party: str, include_subvotes: bool,
-        only_ids: list[int] | None, district: str, location_slug: str,
-    ) -> tuple[str, list, int, str | None]:
-        """The filters of the decision search as SQL, with the fallbacks of
-        ``resolve_search_where`` — one place, so list, count and groups can
-        never disagree: ``(where, params, number of hits, corrected query)``."""
-        party_ids = self.decision_ids_for_party(party) if party else None
-
-        def where_for(q_text: str, relaxed: bool):
-            return self._decision_where(q_text, committee, outcome, faction,
-                                        date_from, date_to, kind, category, field, party_ids,
-                                        include_subvotes=include_subvotes, only_ids=only_ids,
-                                        district=district, location_slug=location_slug,
-                                        relaxed=relaxed)
-
-        return resolve_search_where(self._conn, where_for, query)
-
     def search_decisions(
         self,
         query: str = "",
@@ -873,34 +856,6 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         return self._resolve_search(
             query, committee, outcome, faction, date_from, date_to, kind, category, field, party,
             include_subvotes, only_ids, district, location_slug)[2]
-
-    def matching_decision_ids(
-        self, query="", committee="", outcome="", faction="", date_from="", date_to="",
-        kind="", category="", field="", party="", include_subvotes=False,
-        only_ids: list[int] | None = None, district: str = "", location_slug: str = "",
-    ) -> list[int]:
-        """Every decision the search finds, unsorted — for the search by matter
-        (``council/decision_groups.py``), which sorts and pages over groups."""
-        where, params, n, _corrected = self._resolve_search(
-            query, committee, outcome, faction, date_from, date_to, kind, category, field, party,
-            include_subvotes, only_ids, district, location_slug)
-        if not n:
-            return []
-        return [r[0] for r in self._conn.execute(
-            f"SELECT d.id FROM council_decisions d JOIN council_sessions cs ON cs.ksinr = d.ksinr {where}",
-            params)]
-
-    def decision_rows(self, ids: list[int]) -> list[dict]:
-        """The rows ``search_decisions`` returns, for these ids and in their order."""
-        if not ids:
-            return []
-        rows = {r["id"]: r for r in self._conn.execute(
-            f"""SELECT d.*, cs.committee, cs.session_date, p.document_url AS protocol_url
-                FROM council_decisions d
-                JOIN council_sessions cs ON cs.ksinr = d.ksinr
-                LEFT JOIN council_protocols p ON p.ksinr = d.ksinr
-                WHERE d.id IN ({",".join("?" * len(ids))})""", ids)}
-        return [self._decision_row(rows[i]) for i in ids if i in rows]
 
     def decisions_needing_simple_summary(self, limit: int | None = None) -> list[dict]:
         """Decisions without a short version that have something to tell, the
