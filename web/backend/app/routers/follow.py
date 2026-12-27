@@ -49,7 +49,7 @@ from ..ratelimit import (follow_limiter, follow_link_limiter, follow_target_limi
 from ..schemas import FollowLinkRequest, FollowRequest
 from ..security import FOLLOW_HOURS, create_follow_token, decode_follow_token
 from .auth import _notify_admins_registration
-from .topics import _erstabgleich_danach
+from .topics import describe_and_match, plain_description
 
 logger = logging.getLogger("ratslotse.web.follow")
 
@@ -244,29 +244,6 @@ def _add_topic(store: Store, background: BackgroundTasks, user_id: int, name: st
     """The topic — ``False`` if the account already follows it."""
     if any(t.name.strip().casefold() == name.casefold() for t in store.get_topics(user_id)):
         return False
-    topic = store.add_topic(user_id, name, f"Beschlüsse und Vorhaben der Stadt Oldenburg zu „{name}“.")
-    background.add_task(_describe_and_match, user_id, topic.id, name)
+    topic = store.add_topic(user_id, name, plain_description(name))
+    background.add_task(describe_and_match, user_id, topic.id, name)
     return True
-
-
-def _describe_and_match(user_id: int, topic_id: int, name: str) -> None:
-    """Background task: the sentence the topic is matched by, written from the
-    decisions — what the form does while somebody waits. If the model is away,
-    the plain sentence stays, and the weekly run matches with that."""
-    settings = get_settings()
-    try:
-        council = CouncilStore(settings.council_db, einmal=True)
-        try:
-            found = topic_intel.analyse(council, name)
-        finally:
-            council.close()
-        if found.get("description"):
-            store = Store(settings.ratslotse_db, einmal=True)
-            try:
-                if store.get_topic_for_owner(user_id, topic_id) is not None:
-                    store.update_topic(topic_id, name, found["description"])
-            finally:
-                store.close()
-    except Exception:  # noqa: BLE001 — the answer is long gone
-        logger.warning("follow by mail: no description for topic %s", topic_id, exc_info=True)
-    _erstabgleich_danach(user_id, topic_id)

@@ -5367,6 +5367,26 @@ class Store:
             if not warten:
                 self._conn.execute("PRAGMA busy_timeout=5000")
 
+    def take_back_activity(self, owner_id: int, feature: str) -> None:
+        """One event of today less, never below zero — for a switch that goes
+        off again. On, off and on again is one decision, not two; the count of
+        a day is what was left of it in the evening. Best-effort like
+        ``record_activity``."""
+        from datetime import date
+        key = (owner_id, date.today().isoformat(), feature)
+        try:
+            with self._conn:
+                self._conn.execute(
+                    "UPDATE user_activity SET count = count - 1 WHERE rowid = ("
+                    "SELECT rowid FROM user_activity WHERE owner_id = ? AND day = ? AND feature = ? "
+                    "AND count > 0 LIMIT 1)", key)
+                # The measurements count accounts by their rows.
+                self._conn.execute(
+                    "DELETE FROM user_activity WHERE owner_id = ? AND day = ? AND feature = ? "
+                    "AND count <= 0", key)
+        except Exception:  # noqa: BLE001 — the activity log must never break a request
+            return
+
     def aktivitaet_heute(self, owner_id: int, feature: str) -> int:
         """Wie oft dieses Konto ``feature`` heute benutzt hat — über alle Clients.
 
@@ -6641,6 +6661,13 @@ class Store:
         ("roster_person_opened", "Personen: Seite einer Person geöffnet"),
         ("bookmark", "Lesezeichen gesetzt"),
         ("template_follow", "Vorgängen gefolgt"),
+        # Seit 12/2026: der Ergebnis-Hinweis an einem gemerkten Punkt und der
+        # Knopf „Bescheid“ (Messung ``bescheid``). Der Hinweis zählt auf dem
+        # Server und nur beim Einschalten, auch ohne den Schalter — sonst
+        # fehlte der Vergleich mit vorher.
+        ("result_hint", "Ergebnis-Hinweis eingeschaltet"),
+        ("bescheid_shown", "Knopf „Bescheid“ gezeigt"),
+        ("bescheid_on", "Knopf „Bescheid“: Meldung eingeschaltet"),
         # Seit 11/2026 (Tims Frage 22.11.: „die wird von keinem genutzt"). Zwei
         # Zeilen, weil die Palette zwei Eingänge hat: ⌘K bzw. der Knopf neben
         # dem Logo, und die Lupe in der Kopfzeile des Telefons — die tippt an,
@@ -7365,6 +7392,34 @@ class Store:
             tuple(a for a in self._RATSMELDUNGEN if a != "n2_thema"),
             "ratsmails", "Rats-Mails", tage, raus, heute)
 
+    def _ergebnis_bescheid(self, tage: int, raus: set[int], heute: date,
+                           ausschluss_domains: Iterable[str]) -> list[dict]:
+        """New follows and result hints per week (``kern/wirkung.py::bescheid``).
+
+        Both are counted where the server writes them, whichever button was
+        used — so the span before the bell compares like with like, and one tap
+        never counts twice (the bell's own events stay in the funnel). What
+        goes off again on the same day is taken back (``take_back_activity``):
+        a switch played with is not three follows."""
+        del ausschluss_domains
+        seit = (heute - timedelta(days=tage - 1)).isoformat()
+        vor_seit = (heute - timedelta(days=2 * tage - 1)).isoformat()
+
+        def je_woche(von: str, bis: str | None) -> tuple[float, int]:
+            follows, _ = self._ereignis_konten("template_follow", von, bis, raus)
+            hints, _ = self._ereignis_konten("result_hint", von, bis, raus)
+            return round((follows + hints) * 7 / tage, 1), follows
+
+        jetzt, follows = je_woche(seit, None)
+        return [
+            {"key": "bescheid_je_woche", "label": "Einschaltungen je Woche",
+             "hint": f"Verfolgte Vorgänge und Ergebnis-Hinweise zusammen, egal über welchen Knopf; "
+                     f"{follows} davon in der ganzen Spanne sind Vorgänge. Am selben Tag wieder "
+                     f"Ausgeschaltetes ist abgezogen. Hinweise zählen erst seit 12/2026.",
+             "value": jetzt, "previous": je_woche(vor_seit, seit)[0],
+             "base": None, "is_share": False, "lower_is_better": False},
+        ]
+
     #: Ergebnis-Abfragen, auf die ``kern/wirkung.py`` mit ``ergebnis=`` zeigt.
     #: ``tests/test_wirkung.py`` hält beide Seiten gegeneinander.
     WIRKUNG_ERGEBNISSE = {
@@ -7377,6 +7432,7 @@ class Store:
         "personenseiten_texte": _ergebnis_personenseiten_texte,
         "gaeste_zweite_seite": _ergebnis_gaeste_zweite_seite,
         "folgen_per_mail": _ergebnis_folgen_per_mail,
+        "bescheid": _ergebnis_bescheid,
     }
 
     def wirkung(self, tage: int = 30, ausschluss_domains: Iterable[str] = (),

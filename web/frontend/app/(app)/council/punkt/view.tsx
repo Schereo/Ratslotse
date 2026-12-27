@@ -15,6 +15,7 @@ import { DetailSkeleton, formatDate } from "@/components/ui";
 import { ReiterLeiste, ReiterTafel, type Reiter } from "@/components/ui/reiter";
 import { AbrufFehler } from "@/components/abruf-fehler";
 import { BookmarkButton } from "@/components/bookmark-button";
+import { NotifyButton, NotifyPanel, NotifyScope, topicTarget, type NotifyTargets } from "@/components/bescheid";
 import { ShareButton } from "@/components/share-button";
 import { normalizeParty, partyBrand } from "@/components/decision-ui";
 import {
@@ -179,9 +180,20 @@ function PunktView({ p }: { p: Punkt }) {
   const seit = erstesJahr && erstesJahr < p.session_date.slice(0, 4) ? erstesJahr : null;
   const partei = ci.applicant ? normalizeParty(ci.applicant) : null;
   const brand = partei ? partyBrand(partei) : null;
+  // A result still to come: no decision, no minutes without one, and an item
+  // that is voted on itself (not the heading above "Ö 6.1", "Ö 6.2" …).
+  const offen = p.decision_id == null && !p.has_protocol && ci.own_page
+    && !p.next?.item_number.startsWith(`${it.item_number}.`);
+  const bescheid: NotifyTargets = {
+    item: offen ? { ksinr: p.ksinr, item_number: it.item_number } : null,
+    matter: it.kvonr ? { kvonr: it.kvonr, title: "Dieser Vorgang", note: `jede weitere Beratung der Vorlage ${it.template_number ?? ""}`.trim() } : null,
+    topic: topicTarget({ dossier: p.themenakte }),
+    committee: p.committee,
+  };
 
   return (
     <SeitenBegriffe begriffe={p.terms}>
+    <NotifyScope targets={bescheid}>
     {/* Notiz (links) und „Frag den Rat“ (rechts) reden über diese Brücke:
         „Im Chat fragen“ an einem Verweis in der Notiz. */}
     <ChatBridgeProvider>
@@ -193,6 +205,7 @@ function PunktView({ p }: { p: Punkt }) {
           <span>{p.committee} am {formatDate(p.session_date)}</span>
         </Link>
         <div role="group" aria-label="Aktionen zum Punkt" className="-mr-2 flex flex-none items-center">
+          <NotifyButton compact="winzig" className="mr-1" />
           <BookmarkButton target={{ kind: "agenda_item", ksinr: p.ksinr, item_number: it.item_number }} compact className="h-11 w-11" />
           <button type="button" onClick={() => window.print()} aria-label="Drucken" title="Drucken"
             className="hidden h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring breit:inline-flex">
@@ -201,6 +214,7 @@ function PunktView({ p }: { p: Punkt }) {
           <ShareButton path={punktHref(p.ksinr, it.item_number)} iconOnly title={`${it.item_number} · ${titel}`} className="h-11 w-11 justify-center rounded-lg hover:bg-accent" />
         </div>
       </div>
+      <NotifyPanel className="mb-2 mt-1" />
 
       {p.decision_id != null && (
         <p className="mt-3 rounded-xl border border-primary/25 bg-primary/[0.06] p-3 text-sm text-foreground">
@@ -371,6 +385,7 @@ function PunktView({ p }: { p: Punkt }) {
       </div>
     </div>
     </ChatBridgeProvider>
+    </NotifyScope>
     </SeitenBegriffe>
   );
 }

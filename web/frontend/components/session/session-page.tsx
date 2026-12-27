@@ -32,6 +32,7 @@ import { AGENDA_SEARCH_FROM, AgendaList, AgendaSearch, AgendaSearchResult, useAg
 import { type AgendaHit, type AgendaView, useAgendaQuery, useAgendaView, visibleStages } from "@/lib/agenda-view";
 import { LottiErklaert } from "@/components/haushalt/lotti-erklaert";
 import { BookmarkButton } from "@/components/bookmark-button";
+import { NotifyButton, NotifyPanel, NotifyScope } from "@/components/bescheid";
 import { ShareButton } from "@/components/share-button";
 import { VideoResultChip, VideoResultsNotice } from "@/components/video-result";
 import { BeschlussVorschau } from "@/components/beschluss-vorschau";
@@ -247,6 +248,7 @@ function Board({ ctx }: { ctx: Ctx }) {
   const mitlesen = ctx.mitlesen && (phase === "live" || (phase === "before" && data.session_date === localTodayISO(ctx.now)));
 
   return (
+    <NotifyScope targets={{ committee: data.committee.trim() }}>
     <header aria-labelledby="sitzung-titel" className="print-keep hh-tafel mt-3 rounded-[18px] p-4 [overflow-wrap:anywhere] sm:p-8">
       <div className="flex flex-col gap-x-6 gap-y-4 breit:flex-row breit:items-start breit:justify-between">
         <div className="min-w-0">
@@ -284,6 +286,7 @@ function Board({ ctx }: { ctx: Ctx }) {
           )}
           {/* For preparing — once the minutes are out, the page itself says more. */}
           {phase !== "protocol" && <FolderLink ksinr={ksinr} />}
+          <NotifyButton look="action" className={AKTION_SEKUNDAER} />
           <BookmarkButton target={{ kind: "session", ksinr }} className={AKTION_SEKUNDAER} />
           {/* Teilen ist nie die Hauptaktion: Sitzungen teilt man selten. */}
           <ShareButton path={sitzungHref(ksinr)} label="Teilen" still className={AKTION_SEKUNDAER}
@@ -298,6 +301,7 @@ function Board({ ctx }: { ctx: Ctx }) {
           </a>
         </div>
       </div>
+      <NotifyPanel className="mt-3" />
 
       {course.summary && (
         // Ohne Herkunftszeile darunter (Tims Wunsch 12.11.2026).
@@ -339,6 +343,7 @@ function Board({ ctx }: { ctx: Ctx }) {
         </div>
       )}
     </header>
+    </NotifyScope>
   );
 }
 

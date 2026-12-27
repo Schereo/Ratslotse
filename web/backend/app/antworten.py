@@ -4835,6 +4835,10 @@ class DecisionDetail(TypedDict):
     #: The place, project or institution a visitor can follow from here
     #: (``council/follow_topic.py``); ``None`` offers nothing.
     follow_topic: str | None
+    #: The place, project or institution the title is about — what the bell
+    #: "Bescheid" offers as a topic (``council/follow_topic.py``). ``None``
+    #: offers none.
+    title_topic: str | None
     participation: DecisionParticipation | None
     importance_breakdown: ImportanceBreakdown
     template: NotRequired[DecisionTemplate]
@@ -5280,6 +5284,8 @@ class ThemenakteLink(TypedDict):
     key: str
     title: str
     page_slug: str
+    #: What an account follows under — the name of the topic page.
+    topic_name: str
 
 
 class ThemenakteZaehler(TypedDict):
@@ -7479,6 +7485,19 @@ class QaExamples(TypedDict):
     questions: list[str]
 
 
+class FollowStationPage(TypedDict):
+    """Where a station of a followed template stands on Ratslotse: a decision,
+    an agenda item, or — with neither — just the session."""
+    ksinr: int
+    decision_id: int | None
+    item_number: str | None
+    #: What was decided there; ``DeliberationStop.result`` only names the kind
+    #: of deliberation ("Vorberatung", "Entscheidung").
+    outcome: Beschlussergebnis | None
+    #: Without minutes the outcome is still to come.
+    has_protocol: bool
+
+
 class TemplateFollow(TypedDict):
     """Ein verfolgter Vorgang samt Stand seiner Beratungsfolge.
 
@@ -7500,6 +7519,10 @@ class TemplateFollow(TypedDict):
     naechste: DeliberationStop | None
     #: Die jüngste Station bis heute.
     letzte: DeliberationStop | None
+    #: The title without applicant and kind of deliberation (12/2026).
+    matter_title: str
+    last_page: FollowStationPage | None
+    next_page: FollowStationPage | None
 
 
 class TemplateFollows(TypedDict):

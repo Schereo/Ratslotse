@@ -45,6 +45,7 @@ from typing import Annotated, cast
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, status
 
 from kern.store import Store
+from council import topic_page
 from council.city_topics import bild_key
 from council.committee_rules import RENAMED
 from council.store import CouncilStore
@@ -57,8 +58,8 @@ from ..clients import client_kind
 from ..config import get_settings
 from ..deps import get_council_store, get_store, require_active
 from ..ratelimit import topic_describe_limiter, topic_match_limiter
-from ..schemas import (SubscriptionIn, TopicDescribeIn, TopicHitOut, TopicIn, TopicOut, TopicSeenIn,
-                       TopicUpcomingOut)
+from ..schemas import (SubscriptionIn, TopicCreateIn, TopicDescribeIn, TopicHitOut, TopicIn,
+                       TopicMatterOut, TopicOut, TopicSeenIn, TopicUpcomingOut)
 
 logger = logging.getLogger("ratslotse.web.topics")
 
@@ -213,6 +214,66 @@ def _erstabgleich_danach(owner_id: int, topic_id: int) -> None:
         store.close()
 
 
+def plain_description(name: str) -> str:
+    """The sentence a topic starts with until the described one is there."""
+    return f"Beschlüsse und Vorhaben der Stadt Oldenburg zu „{name}“."
+
+
+def describe_and_match(user_id: int, topic_id: int, name: str) -> None:
+    """Background task: the sentence the topic is matched by, written from the
+    decisions — what the form does while somebody waits. If the model is away,
+    the plain sentence stays, and the weekly run matches with that."""
+    from council import topic_intel
+
+    settings = get_settings()
+    try:
+        council = CouncilStore(settings.council_db, einmal=True)
+        try:
+            found = topic_intel.analyse(council, name)
+        finally:
+            council.close()
+        if found.get("description"):
+            store = Store(settings.ratslotse_db, einmal=True)
+            try:
+                topic = store.get_topic_for_owner(user_id, topic_id)
+                # Edited in the meantime: the account's own words stay.
+                if topic is not None and topic.description == plain_description(name):
+                    store.update_topic(topic_id, name, found["description"])
+            finally:
+                store.close()
+    except Exception:  # noqa: BLE001 — the answer is long gone
+        logger.warning("no description for topic %s", topic_id, exc_info=True)
+    _erstabgleich_danach(user_id, topic_id)
+
+
+#: Hits the topic card looks through for its rows. Older stations of a matter
+#: further down stay off the row; the full list has them.
+_CARD_HITS = 20
+#: Rows on the topic card.
+_CARD_ROWS = 5
+
+
+def _recent_matters(council: CouncilStore, hits_by_topic: dict[int, list[dict]],
+                    unseen: dict[int, set[int]]) -> dict[int, list[TopicMatterOut]]:
+    """The latest hits of every topic, one row per matter. One query for all
+    topics together, not one per card."""
+    recent = {tid: hits[:_CARD_HITS] for tid, hits in hits_by_topic.items()}
+    matter_of = council.matter_by_decision(sorted({d["id"] for hits in recent.values() for d in hits}))
+    out: dict[int, list[TopicMatterOut]] = {}
+    for tid, hits in recent.items():
+        by_id = {d["id"]: d for d in hits}
+        rows = []
+        for m in topic_page.matters(hits, matter_of)[:_CARD_ROWS]:
+            stations = [by_id[i] for i in reversed(m["decision_ids"])]
+            rows.append(TopicMatterOut(
+                id=stations[0]["id"], title=m["title"] or "",
+                session_date=stations[0].get("session_date") or "", outcome=stations[0].get("outcome"),
+                committees=list(dict.fromkeys(d["committee"] for d in stations if d.get("committee"))),
+                new_ids=[d["id"] for d in stations if d["id"] in unseen.get(tid, set())]))
+        out[tid] = rows
+    return out
+
+
 @router.get("", response_model=list[TopicOut])
 def list_topics(
     user: dict = Depends(require_active),
@@ -259,10 +320,13 @@ def list_topics(
     # knows. Two queries for all topics together, not one per card.
     tagesordnung = store.agenda_matches_by_topic(owner_id) if topics else {}
     kommend = council.kommende_punkte(sorted({k for ks in tagesordnung.values() for k in ks}))
+    hits_by_topic = {t.id: sorted((by_id[d] for d in cand.get(t.id, []) if d in by_id),
+                                  key=lambda d: d.get("session_date") or "", reverse=True)
+                     for t in topics}
+    recent_matters = _recent_matters(council, hits_by_topic, unseen_ids)
     out = []
     for t in topics:
-        hits = sorted((by_id[d] for d in cand.get(t.id, []) if d in by_id),
-                      key=lambda d: d.get("session_date") or "", reverse=True)
+        hits = hits_by_topic[t.id]
         last = hits[0] if hits else None
         neu = unseen_ids.get(t.id, set())
         eigene_punkte = set(tagesordnung.get(t.id, ()))
@@ -295,6 +359,7 @@ def list_topics(
                     )
                     for d in hits[:5]
                 ],
+                recent_matters=recent_matters[t.id],
                 upcoming=[TopicUpcomingOut(**p) for p in kommend
                           if (p["ksinr"], p["item_number"]) in eigene_punkte],
                 hits_6m=sum(1 for d in hits if (d.get("session_date") or "") >= as_of_date),
@@ -981,7 +1046,7 @@ def describe_topic(
 
 @router.post("", response_model=TopicOut, status_code=status.HTTP_201_CREATED)
 def add_topic(
-    body: TopicIn,
+    body: TopicCreateIn,
     request: Request,
     background: BackgroundTasks,
     user: dict = Depends(require_active),
@@ -1000,6 +1065,10 @@ def add_topic(
             "Ein Thema ist eine Sache, kein ganzer Satz — etwa „Cäcilienbrücke“ "
             "oder „Grundschule Krusenbusch“.",
         )
+    if body.describe and not body.description.strip():
+        return _add_and_describe(request, background, user["id"], store, body.name.strip())
+    if not body.description:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Die Beschreibung fehlt.")
     # Erst die billige Struktur-Prüfung, dann die Bremse: Ein abgelehnter Satz
     # hat keine Rechnung ausgelöst und soll auch kein Kontingent kosten. Ein
     # Stadtthema kostet ebenfalls nichts (s. ``_erstabgleich``) — sonst hielte
@@ -1026,6 +1095,20 @@ def add_topic(
     store.record_activity(user["id"], "topic_created", client_kind(request))
     return TopicOut(id=t.id, name=t.name, description=t.description, created_at=t.created_at,
                     decision_count=count, decision_count_capped=gedeckelt, matched=abgeglichen)
+
+
+def _add_and_describe(request: Request, background: BackgroundTasks, owner_id: int,
+                      store: Store, name: str) -> TopicOut:
+    """The topic stands at once, description and hits follow after the answer.
+    ``matched=False`` tells every client "still counting". A name the account
+    already has comes back as it is — a bell knows no second topic."""
+    t = next((t for t in store.get_topics(owner_id) if t.name.strip().casefold() == name.casefold()), None)
+    if t is None:
+        topic_match_limiter.check(request)
+        t = store.add_topic(owner_id, name, plain_description(name))
+        background.add_task(describe_and_match, owner_id, t.id, name)
+        store.record_activity(owner_id, "topic_created", client_kind(request))
+    return TopicOut(id=t.id, name=t.name, description=t.description, created_at=t.created_at)
 
 
 @router.delete("/{topic_id}", status_code=status.HTTP_204_NO_CONTENT)

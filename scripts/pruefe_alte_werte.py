@@ -142,7 +142,7 @@ _BELEG = re.compile(r'Beleg q=|QUELLEN|QuellenSchluessel|as const|^\s*\| "|'
 _KOMMENTAR = re.compile(r'^\s*(//|\*|/\*)')
 
 ERLAUBT_ZEILE = {
-    "neu": re.compile(r'aria-label|sp\.get|key: "neu"|"art"|art:|kind ==|'
+    "neu": re.compile(r'aria-label|sp\.get|params\.get|searchParams\.delete|key: "neu"|"art"|art:|kind ==|'
                       r'page_draft|case "neu"|treffer'),
     # Der Beleg-Apparat: `Beleg q="…"` und die Verzeichnis-Listen. Letztere
     # erkennt man an einem Nachbarschlüssel oder am `as const` der Liste.

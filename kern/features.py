@@ -558,6 +558,16 @@ FEATURES: dict[str, Feature] = {
                     "fallen die alte Trefferliste in council/view.tsx und der alte Teil von /suche weg.",
         docs="beschluesse#suche-nach-vorgängen",
     ),
+    "bescheid": Feature(
+        key="bescheid",
+        description="Der Knopf „Bescheid“ an Punkt, Beschluss, Thema und Sitzung schaltet mit einem Tipp "
+                    "eine Meldung ein und zeigt darunter, worüber genau; Themen, Gremien, Vorgänge und "
+                    "Gemerktes stehen auf einer Seite „Was du verfolgst“ "
+                    "(web/frontend/components/bescheid/, components/following/).",
+        fertig_wenn="Zwei Wochen auf dev ohne Befund, von Tim abgenommen und auf Prod angeschaltet; dann "
+                    "fliegen die drei alten Seiten samt Schalter raus.",
+        docs="app-und-konten#bescheid-und-was-du-verfolgst",
+    ),
     "sitzungsmappe": Feature(
         key="sitzungsmappe",
         description="Die Sitzungsmappe unter Werkzeuge: eine Sitzung als ein Dokument, je Punkt Vorschlag, "
@@ -685,6 +695,8 @@ EREIGNIS_SCHALTER: dict[str, str] = {
     "ai_lookup": "frag-nachschlagen",
     "themenakte_question": "themenseiten",
     "themenakte_question_other": "themenseiten",
+    "bescheid_shown": "bescheid",
+    "bescheid_on": "bescheid",
 }
 
 #: Bereiche, deren Freischaltungsstand in Logs und Admin-Statistik explizit

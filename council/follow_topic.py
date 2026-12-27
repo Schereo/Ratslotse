@@ -1,15 +1,15 @@
-"""What a visitor can follow from one decision: the place, project or
-institution it is about — or nothing.
+"""What one can follow from one decision: the place, project or institution it
+is about — or nothing.
 
-Until 12/2026 the page offered the first keyword it found, and most keywords
-are words of the administration: whoever left an address under a development
-plan for the old VfB stadium had subscribed to "Bebauungsplan", every
-development plan in the city. Of 300 decisions since 2024, 258 offered such a
-word, although 100 of them had a place or a project at hand.
+Most names the extraction finds are words of the administration: whoever
+follows "Bebauungsplan" from the plan for the old VfB stadium has subscribed to
+every development plan in the city. Of 300 decisions since 2024, 258 carry such
+a word, although 100 of them have a place or a project at hand.
 
-The rule lives here, once: the decision endpoint names the topic
-(``follow_topic``), the page shows it, and ``POST /api/follow`` accepts
-exactly that one (``routers/follow.py``).
+The rule lives here, once. The decision endpoint names what a visitor without
+an account can follow (``follow_topic``) and what the bell "Bescheid" offers
+(``title_topic``); ``POST /api/follow`` accepts exactly the first one
+(``routers/follow.py``). Where the title names a topic, both are the same.
 """
 from __future__ import annotations
 
@@ -62,6 +62,12 @@ _PLAN_NUMBER = re.compile(
     r"^(vorhabenbezogener )?(bebauungsplan|veränderungssperre|flächennutzungsplanänderung)\b.*\d"
     r"|^[A-Z]-\d", re.IGNORECASE)
 
+#: Who asked for it, with the date, at the end of a title: "… - NABU, 22.09.2020",
+#: "… (BUND, 26.08.2018)", "… (Antrag des Stadtsportbundes vom 23.05.2017)".
+_DATE = r"(?:vom\s+|v\.\s*)?\d{1,2}\.\s?\d{1,2}\.(?:\s?\d{2,4})?"
+_SENDER = re.compile(r"(?:\(|\s[-–—]\s|;\s)[^()]*?[\s,]" + _DATE + r"\s*\)?(?=\s*(?:[-–—].*)?$)")
+
+
 def followable(name: str) -> bool:
     """Whether this entity stands for one thing in the city."""
     plain = " ".join(name.split())
@@ -91,7 +97,8 @@ def _position(name: str, text: str) -> int | None:
     return found.start() if found else None
 
 
-def topic_of(decision: Mapping[str, Any], entities: Iterable[Mapping[str, Any]]) -> str | None:
+def topic_of(decision: Mapping[str, Any], entities: Iterable[Mapping[str, Any]],
+             *, title_only: bool = False) -> str | None:
     """The one topic this decision offers to follow, or ``None``.
 
     An entity counts when the title or the short text above the offer names
@@ -99,12 +106,22 @@ def topic_of(decision: Mapping[str, Any], entities: Iterable[Mapping[str, Any]])
     parking fees). The title goes first — in it whatever is named earliest,
     and of two at the same spot the longer name. In the text a place or
     project goes before an organisation: with a donation that is what the
-    money is for, not who gave it. A plan number is the last resort."""
-    texts = [str(decision.get(key) or "") for key in ("title", "simple_summary", "summary")]
+    money is for, not who gave it. A plan number is the last resort. Whoever
+    only signed the motion is never the topic: a ban on patio heaters does not
+    turn its reader into a follower of the NABU.
+
+    ``title_only`` for the bell, whose first tap follows without asking: a
+    name from the text is too often a side note (the hotel association that
+    gets invited to speak about patio heaters)."""
+    texts = [str(decision.get(key) or "")
+             for key in (("title",) if title_only else ("title", "simple_summary", "summary"))]
+    subject = _SENDER.sub(" ", texts[0])
     offers: list[tuple[int, bool, bool, int, int, str]] = []
     for entity in entities:
         name = str(entity["name"]).strip()
         if not followable(name):
+            continue
+        if _position(name, texts[0]) is not None and _position(name, subject) is None:
             continue
         for rank, text in enumerate(texts):
             at = _position(name, text)

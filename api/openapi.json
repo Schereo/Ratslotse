@@ -10459,6 +10459,13 @@
               "integer",
               "null"
             ]
+          },
+          "notify_result": {
+            "title": "Notify Result",
+            "type": [
+              "boolean",
+              "null"
+            ]
           }
         },
         "required": [
@@ -16382,16 +16389,28 @@
               "title": {
                 "title": "Title",
                 "type": "string"
+              },
+              "topic_name": {
+                "title": "Topic Name",
+                "type": "string"
               }
             },
             "required": [
               "key",
               "title",
-              "page_slug"
+              "page_slug",
+              "topic_name"
             ],
             "title": "ThemenakteLink",
             "type": [
               "object",
+              "null"
+            ]
+          },
+          "title_topic": {
+            "title": "Title Topic",
+            "type": [
+              "string",
               "null"
             ]
           }
@@ -16406,6 +16425,7 @@
           "similar",
           "entities",
           "follow_topic",
+          "title_topic",
           "participation",
           "importance_breakdown"
         ],
@@ -22392,12 +22412,17 @@
               "title": {
                 "title": "Title",
                 "type": "string"
+              },
+              "topic_name": {
+                "title": "Topic Name",
+                "type": "string"
               }
             },
             "required": [
               "key",
               "title",
-              "page_slug"
+              "page_slug",
+              "topic_name"
             ],
             "title": "ThemenakteLink",
             "type": [
@@ -24989,6 +25014,57 @@
           "name"
         ],
         "title": "FollowRequest",
+        "type": "object"
+      },
+      "FollowStationPage": {
+        "description": "Where a station of a followed template stands on Ratslotse: a decision,\nan agenda item, or — with neither — just the session.",
+        "properties": {
+          "decision_id": {
+            "title": "Decision Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "has_protocol": {
+            "title": "Has Protocol",
+            "type": "boolean"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "outcome": {
+            "enum": [
+              "accepted",
+              "rejected",
+              "postponed",
+              "noted",
+              "no_decision",
+              "settled"
+            ],
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ksinr",
+          "decision_id",
+          "item_number",
+          "outcome",
+          "has_protocol"
+        ],
+        "title": "FollowStationPage",
         "type": "object"
       },
       "ForgotPasswordRequest": {
@@ -49232,6 +49308,60 @@
             "title": "Kvonr",
             "type": "integer"
           },
+          "last_page": {
+            "description": "Where a station of a followed template stands on Ratslotse: a decision,\nan agenda item, or — with neither — just the session.",
+            "properties": {
+              "decision_id": {
+                "title": "Decision Id",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "has_protocol": {
+                "title": "Has Protocol",
+                "type": "boolean"
+              },
+              "item_number": {
+                "title": "Item Number",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ksinr": {
+                "title": "Ksinr",
+                "type": "integer"
+              },
+              "outcome": {
+                "enum": [
+                  "accepted",
+                  "rejected",
+                  "postponed",
+                  "noted",
+                  "no_decision",
+                  "settled"
+                ],
+                "title": "Outcome",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "ksinr",
+              "decision_id",
+              "item_number",
+              "outcome",
+              "has_protocol"
+            ],
+            "title": "FollowStationPage",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "letzte": {
             "description": "Eine Station der Beratungsfolge, wie ``get_beratungen`` sie liefert.",
             "properties": {
@@ -49288,6 +49418,10 @@
               "object",
               "null"
             ]
+          },
+          "matter_title": {
+            "title": "Matter Title",
+            "type": "string"
           },
           "n_stationen": {
             "title": "N Stationen",
@@ -49350,6 +49484,60 @@
               "null"
             ]
           },
+          "next_page": {
+            "description": "Where a station of a followed template stands on Ratslotse: a decision,\nan agenda item, or — with neither — just the session.",
+            "properties": {
+              "decision_id": {
+                "title": "Decision Id",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "has_protocol": {
+                "title": "Has Protocol",
+                "type": "boolean"
+              },
+              "item_number": {
+                "title": "Item Number",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ksinr": {
+                "title": "Ksinr",
+                "type": "integer"
+              },
+              "outcome": {
+                "enum": [
+                  "accepted",
+                  "rejected",
+                  "postponed",
+                  "noted",
+                  "no_decision",
+                  "settled"
+                ],
+                "title": "Outcome",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "ksinr",
+              "decision_id",
+              "item_number",
+              "outcome",
+              "has_protocol"
+            ],
+            "title": "FollowStationPage",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "notified_at": {
             "title": "Notified At",
             "type": [
@@ -49386,7 +49574,10 @@
           "url",
           "n_stationen",
           "naechste",
-          "letzte"
+          "letzte",
+          "matter_title",
+          "last_page",
+          "next_page"
         ],
         "title": "TemplateFollow",
         "type": "object"
@@ -51043,12 +51234,17 @@
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "topic_name": {
+            "title": "Topic Name",
+            "type": "string"
           }
         },
         "required": [
           "key",
           "title",
-          "page_slug"
+          "page_slug",
+          "topic_name"
         ],
         "title": "ThemenakteLink",
         "type": "object"
@@ -52448,6 +52644,33 @@
         "title": "ToolCommittees",
         "type": "object"
       },
+      "TopicCreateIn": {
+        "description": "``POST /topics``. With ``describe`` the name is enough: the answer comes\nat once, the description is written from the decisions afterwards — the\nbell on a page has nobody waiting in front of a form.",
+        "properties": {
+          "describe": {
+            "default": false,
+            "title": "Describe",
+            "type": "boolean"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Description",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "TopicCreateIn",
+        "type": "object"
+      },
       "TopicDecision": {
         "properties": {
           "committee": {
@@ -52948,6 +53171,61 @@
         "title": "TopicMatter",
         "type": "object"
       },
+      "TopicMatterOut": {
+        "description": "One row of the topic card since 12/2026: a matter with all its stations\nthat match the topic. Committee and council decide the same thing within a\nweek; as two rows it read like a repetition.",
+        "properties": {
+          "committees": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Committees",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "new_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "New Ids",
+            "type": "array"
+          },
+          "outcome": {
+            "enum": [
+              "accepted",
+              "rejected",
+              "postponed",
+              "noted",
+              "no_decision",
+              "settled"
+            ],
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "session_date",
+          "committees",
+          "new_ids"
+        ],
+        "title": "TopicMatterOut",
+        "type": "object"
+      },
       "TopicOut": {
         "properties": {
           "created_at": {
@@ -53032,6 +53310,14 @@
               "$ref": "#/components/schemas/TopicHitOut"
             },
             "title": "Recent Hits",
+            "type": "array"
+          },
+          "recent_matters": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/TopicMatterOut"
+            },
+            "title": "Recent Matters",
             "type": "array"
           },
           "unread_count": {
@@ -70952,7 +71238,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TopicIn"
+                "$ref": "#/components/schemas/TopicCreateIn"
               }
             }
           },

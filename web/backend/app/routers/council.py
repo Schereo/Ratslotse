@@ -98,7 +98,7 @@ from ..antworten import (CommitteeProfile, PersonContacts, PersonStatementAnswer
                          PreviewImage, ResearchStopped, SessionDetail, SessionList, SessionReport, SharePreview, SitemapIndex, SitemapTopics,
                          SitemapYearPages, Speeches,
                          SSE_ERKLAERUNG, SSE_FRAGE, SSE_PARTEIEN, SSE_RECHERCHE,
-                         TemplateFollowed, TemplateFollows, TemplateUnfollowed, ThemenakteDetail,
+                         FollowStationPage, TemplateFollow, TemplateFollowed, TemplateFollows, TemplateUnfollowed, ThemenakteDetail,
                          ThemenakteGrundlageListen, ThemenakteStimmen, ThemenakteWortlaut, ThemenakteWortlaute,
                          ThisWeek, TodayBriefing, TopicPageCard, TopicPages, TrendData, TrendsOverview, TrendWord, TrendWordItems)
 from ..clients import client_kind
@@ -3530,6 +3530,7 @@ def decision_detail(
         if reason := reader_reason(d.get("impact_reason")):
             bd["impact_reason"] = reason
     out["follow_topic"] = follow_topic.topic_of(d, out["entities"])
+    out["title_topic"] = follow_topic.topic_of(d, out["entities"], title_only=True)
     if d.get("kind") == "decision" and d.get("item_number"):
         out["sub_votes"] = store.get_subvotes(d["ksinr"], d["item_number"])
         # „Aus der Vorlage" (Plan Vorlagen § 6.3): das Dossier des Punkts, wie es
@@ -3624,6 +3625,9 @@ def decision_detail(
         # geplante künftige Beratungen). Die Journey bleibt der Fallback.
         kv = d.get("kvonr") or (v.get("kvonr") if v else None)
         if kv:
+            # Protocols rarely carry it: from here on the decision names its
+            # template to guests too (`follow` below only comes with an account).
+            d["kvonr"] = kv
             today = date.today().isoformat()
             out["deliberation_path"] = [
                 {**b, "future": bool(b["date"] and b["date"] > today)}
@@ -4856,14 +4860,38 @@ def list_follows(
         stations = store.get_beratungen(f["kvonr"])
         naechste = next((b for b in stations if b.get("date") and b["date"] > today), None)
         letzte = next((b for b in reversed(stations) if b.get("date") and b["date"] <= today), None)
-        out.append({
+        entry: TemplateFollow = {
             **f,
             "url": _vorlage_url(f["kvonr"]),
             "n_stationen": len(stations),
             "naechste": naechste,
             "letzte": letzte,
-        })
+            "matter_title": topic_page.display_title(f.get("title")) or f.get("template_number") or "",
+            "last_page": _station_page(store, f, letzte),
+            "next_page": _station_page(store, f, naechste),
+        }
+        out.append(entry)
     return {"follows": out}
+
+
+def _station_page(store: CouncilStore, follow: dict, stop: dict | None) -> FollowStationPage | None:
+    """Where a station of a followed template stands on Ratslotse: its decision
+    with the outcome, else the agenda item, else the session. ``None`` without
+    a session — a date the calendar has, but no agenda."""
+    ksinr = stop.get("ksinr") if stop else None
+    if not ksinr:
+        return None
+    decision_id = store.template_decision_ids(follow.get("template_number") or "", [ksinr]).get(ksinr)
+    if decision_id is not None:
+        decision = store.get_decision(decision_id)
+        return {"ksinr": ksinr, "decision_id": decision_id, "item_number": None,
+                "outcome": decision.get("outcome") if decision else None,
+                "has_protocol": store.has_protocol(ksinr)}
+    item = next((i for i in store.agenda_items(ksinr)
+                 if i.get("kvonr") == follow["kvonr"] and i.get("is_public")), None)
+    return {"ksinr": ksinr, "decision_id": None, "outcome": None,
+            "item_number": item["item_number"] if item else None,
+            "has_protocol": store.has_protocol(ksinr)}
 
 
 @router.post("/template/{kvonr}/follow", status_code=status.HTTP_201_CREATED)
@@ -4878,12 +4906,13 @@ def follow_vorlage(
     if not v:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Vorlage nicht gefunden.")
     # Den heutigen Stand mitschreiben: Was schon dasteht, ist keine Neuigkeit.
-    ratslotse.follow_vorlage(
+    is_new = ratslotse.follow_vorlage(
         user["id"], kvonr,
         template_number=v.get("template_number") or "", title=v.get("title") or "",
         stations=_stations_signature(store.get_beratungen(kvonr)),
     )
-    ratslotse.record_activity(user["id"], "template_follow", client_kind(request))
+    if is_new:  # a second tap on the same bell is no second follow
+        ratslotse.record_activity(user["id"], "template_follow", client_kind(request))
     return {"kvonr": kvonr, "following": True}
 
 
@@ -4893,7 +4922,8 @@ def unfollow_vorlage(
     user: dict = Depends(require_active),
     ratslotse: Store = Depends(get_store),
 ) -> TemplateUnfollowed:
-    ratslotse.unfollow_vorlage(user["id"], kvonr)
+    if ratslotse.unfollow_vorlage(user["id"], kvonr):
+        ratslotse.take_back_activity(user["id"], "template_follow")
     return {"kvonr": kvonr, "following": False}
 
 
