@@ -8099,18 +8099,16 @@ class Store:
                 "title, template_number) VALUES (:owner_id, :ksinr, :topic_id, :item_number, :matched_at, :title, "
                 ":template_number)", new)
 
-    def forget_agenda_matches(self, owner_id: int, topic_id: int, ksinrs: list[int]) -> None:
-        """After a changed topic: drop its matches in these (coming) sessions
-        and have the account's agendas classified again by the next watcher
-        run. Past sessions keep theirs, the result notice hangs on them."""
-        with self._conn:
-            for ksinr in ksinrs:
-                self._conn.execute(
-                    "DELETE FROM council_agenda_matches "
-                    "WHERE owner_id = ? AND topic_id = ? AND ksinr = ?", (owner_id, topic_id, ksinr))
-                self._conn.execute(
-                    "DELETE FROM council_agenda_classified WHERE owner_id = ? AND ksinr = ?",
-                    (owner_id, ksinr))
+    def _classify_agendas_again(self, owner_id: int) -> None:
+        """A new or changed topic: the watcher only looks at an agenda again
+        when it changes, so its marks of this account go. It never looks at a
+        past session, those marks have no reader.
+
+        The matches stay until the watcher replaces them: "the agenda is out",
+        the evening reminder and the result notice ask whether there is one.
+        Deleted here, everybody who edited a topic got "the agenda is out" for
+        sessions they knew, and no result of a session on the same day."""
+        self._conn.execute("DELETE FROM council_agenda_classified WHERE owner_id = ?", (owner_id,))
 
     def has_agenda_match(self, owner_id: int, ksinr: int) -> bool:
         """Hat diese Nutzer*in für diese Sitzung schon einen Themen-Treffer?
@@ -8270,6 +8268,7 @@ class Store:
             "INSERT INTO topics (owner_id, chat_id, name, description, created_at) VALUES (?, ?, ?, ?, ?)",
             (owner_id, chat_id, name.strip(), description.strip(), now),
         )
+        self._classify_agendas_again(owner_id)
         self._conn.commit()
         return TopicRow(id=neue_id(cur), owner_id=owner_id, chat_id=chat_id,
                         name=name, description=description, created_at=now)
@@ -8307,10 +8306,14 @@ class Store:
         return weg
 
     def update_topic(self, topic_id: int, name: str, description: str) -> None:
+        before = self._conn.execute(
+            "SELECT owner_id, name, description FROM topics WHERE id = ?", (topic_id,)).fetchone()
         self._conn.execute(
             "UPDATE topics SET name = ?, description = ? WHERE id = ?",
             (name.strip(), description.strip(), topic_id),
         )
+        if before and (before["name"], before["description"]) != (name.strip(), description.strip()):
+            self._classify_agendas_again(before["owner_id"])
         self._conn.commit()
 
     # ---- committee subscriptions ----
