@@ -139,7 +139,7 @@ export function CommandPalette() {
     return () => window.removeEventListener(DEKO_EVENT, sync);
   }, []);
   const ideen = useFeature("ideen-anderswo");
-  const mappe = useFeature("sitzungsmappe");
+  const ownSessions = useFeature("eigene-sitzungen");
   const neuerRat = useFeature("neuer-rat");
   const notizen = useFeature("notizen");
   const plaene = useFeature("plaene");
@@ -292,7 +292,7 @@ export function CommandPalette() {
         : []),
       { key: "nav-haushalt", section: "Navigation", label: "Haushalt", icon: Euro, run: () => go("/haushalt") } as Item,
       ...(darfWerkzeuge(user)
-        ? (COUNCIL_TOOLS as readonly CouncilTool[]).filter((t) => !t.feature || mappe)
+        ? (COUNCIL_TOOLS as readonly CouncilTool[]).filter((t) => !t.feature || ownSessions)
             .map((t) => ({ key: `nav-${t.href}`, section: "Navigation", label: `Werkzeuge · ${t.title}`, names: [t.title], icon: Wrench, run: () => go(t.href) }) as Item)
         : []),
       ...(following
@@ -429,7 +429,7 @@ export function CommandPalette() {
     return question
       ? [...askRat, results, ...lists, ...decisions, ...strong, ...weak]
       : [...strong, results, ...lists, ...decisions, ...askRat, ...weak];
-  }, [query, found, topicPages, directory, user, lotti, ideen, neuerRat, notizen, following, mappe, plaene, festtage, deko, go, close]);
+  }, [query, found, topicPages, directory, user, lotti, ideen, neuerRat, notizen, following, ownSessions, plaene, festtage, deko, go, close]);
 
   const active = Math.max(0, items.findIndex((i) => i.key === chosen));
   useEffect(() => { listRef.current?.scrollTo({ top: 0 }); }, [query]);

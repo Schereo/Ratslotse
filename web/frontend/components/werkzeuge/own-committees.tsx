@@ -10,7 +10,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, ChevronDown, FolderOpen, Gavel } from "lucide-react";
+import { ArrowRight, ChevronDown, ClipboardList, Gavel } from "lucide-react";
 import { Aufklapp } from "@/components/aufklapp";
 import { datumMitTag } from "@/components/archiv";
 import { CommitteePicture } from "@/components/committee-picture";
@@ -18,7 +18,7 @@ import { Card, ErrorState, Select, Skeleton, toast } from "@/components/ui";
 import { api } from "@/lib/api";
 import { shortCommittee } from "@/lib/committees";
 import { useFeature } from "@/lib/features";
-import { archivHref, mappeHref } from "@/lib/routes";
+import { archivHref, preparationHref } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import type { ApiAntwort } from "@/lib/vertrag";
 import { calculatorHref } from "@/lib/werkzeuge";
@@ -27,6 +27,8 @@ type ToolCommittees = ApiAntwort<"/tools/committees">;
 type Committee = ToolCommittees["committees"][number];
 
 const KEY = ["tool-committees"];
+/** The preparation page (`preparation.tsx`) shows the sessions of the same person. */
+export const PREPARATION_KEY = ["session-preparation"];
 
 export function useToolCommittees() {
   return useQuery({
@@ -57,7 +59,7 @@ export function OwnCommittees() {
             </p>
           )}
         </div>
-        <PersonSelect data={data} />
+        <PersonSelect person={data.person} people={data.people} />
       </div>
       {own.length > 0 && (
         <ul className="mt-3 grid gap-2.5 @3xl:grid-cols-2">
@@ -86,19 +88,22 @@ export function OwnCommittees() {
 }
 
 /** Preselected where the account is linked, changed here as well. */
-function PersonSelect({ data }: { data: ToolCommittees }) {
+export function PersonSelect({ person, people }: { person: string | null; people: ToolCommittees["people"] }) {
   const client = useQueryClient();
   const choose = useMutation({
     mutationFn: (slug: string | null) => api.put<ToolCommittees>("/tools/person", { slug }),
-    onSuccess: (next) => client.setQueryData(KEY, next),
+    onSuccess: async (next) => {
+      client.setQueryData(KEY, next);
+      await client.invalidateQueries({ queryKey: PREPARATION_KEY });
+    },
     onError: () => toast.error("Das hat nicht geklappt. Versuch es noch einmal."),
   });
   return (
     <CouncilPersonSelect
       className="h-11 w-full sm:w-72"
-      people={data.people}
-      value={choose.isPending ? choose.variables : data.person}
-      empty={data.person ? "Keine Auswahl" : "Ratsmitglied wählen"}
+      people={people}
+      value={choose.isPending ? choose.variables : person}
+      empty={person ? "Keine Auswahl" : "Ratsmitglied wählen"}
       disabled={choose.isPending}
       onChange={(slug) => choose.mutate(slug)}
     />
@@ -125,7 +130,7 @@ export function CouncilPersonSelect({ people, value, empty, disabled, onChange, 
 
 function OwnCommittee({ c }: { c: Committee }) {
   const next = c.next_session;
-  const folder = useFeature("sitzungsmappe");
+  const preparation = useFeature("eigene-sitzungen");
   const role = c.office === "chair" ? "Vorsitz" : c.office === "deputy" ? "stellv. Vorsitz" : null;
   return (
     <li className="flex items-start gap-3.5 rounded-xl border border-border bg-card p-3 pb-1.5">
@@ -148,10 +153,10 @@ function OwnCommittee({ c }: { c: Committee }) {
         )}
         <div className="flex flex-wrap gap-x-5">
           {/* A session without a number is only a date — its agenda is not out yet. */}
-          {folder && next?.ksinr != null && (
-            <Link href={mappeHref(next.ksinr)} prefetch={false} aria-label={`Sitzungsmappe, ${c.name}`}
+          {preparation && next?.ksinr != null && (
+            <Link href={preparationHref(next.ksinr)} prefetch={false} aria-label={`Sitzung vorbereiten, ${c.name}`}
               className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-              <FolderOpen aria-hidden className="h-4 w-4" /> Sitzungsmappe
+              <ClipboardList aria-hidden className="h-4 w-4" /> Vorbereiten
             </Link>
           )}
           <CalculatorLink c={c} />

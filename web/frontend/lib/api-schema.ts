@@ -8348,6 +8348,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tools/preparation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preparation
+         * @description The coming sessions of one's own committees, to prepare for.
+         */
+        get: operations["preparation_api_tools_preparation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tools/session-folders": {
         parameters: {
             query?: never;
@@ -25230,6 +25250,51 @@ export interface components {
             plan_budget_year: number;
         };
         /**
+         * PreparationDate
+         * @description The next date of a committee whose agenda is not out yet.
+         */
+        PreparationDate: {
+            /** Committee */
+            committee: string;
+            /** Ksinr */
+            ksinr: number | null;
+            /** Session Date */
+            session_date: string;
+            /** Session Time */
+            session_time: string | null;
+        };
+        /**
+         * PreparationSession
+         * @description A session of one's own committee with its agenda out.
+         */
+        PreparationSession: {
+            /** Closed Items */
+            closed_items: number;
+            /** Committee */
+            committee: string;
+            /** Highlights */
+            highlights: string[];
+            /** Items */
+            items: number;
+            /** Ksinr */
+            ksinr: number;
+            /** Location */
+            location: string | null;
+            /**
+             * Office
+             * @enum {string|null}
+             */
+            office: "chair" | "deputy" | null;
+            /** Other Items */
+            other_items: number;
+            /** Session Date */
+            session_date: string;
+            /** Session Time */
+            session_time: string | null;
+            /** Voting */
+            voting: boolean;
+        };
+        /**
          * PreviewImage
          * @description A picture of the page itself for the link card; ``url`` is a path.
          */
@@ -27904,6 +27969,22 @@ export interface components {
             sessions: components["schemas"]["SessionRow"][];
             /** Total */
             total: number;
+        };
+        /**
+         * SessionPreparation
+         * @description The sessions one's own committees have ahead (``app/session_preparation.py``).
+         */
+        SessionPreparation: {
+            /** Dates */
+            dates: components["schemas"]["PreparationDate"][];
+            /** People */
+            people: components["schemas"]["CouncilPersonGroup"][];
+            /** Person */
+            person: string | null;
+            /** Recent */
+            recent: components["schemas"]["PreparationSession"][];
+            /** Sessions */
+            sessions: components["schemas"]["PreparationSession"][];
         };
         /**
          * SessionReportEntry
@@ -42200,6 +42281,26 @@ export interface operations {
             };
         };
     };
+    preparation_api_tools_preparation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionPreparation"];
+                };
+            };
+        };
+    };
     session_folders_api_tools_session_folders_get: {
         parameters: {
             query?: never;
@@ -43385,4 +43486,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: cca0137fa0063055b220f73e92b0a2d796fc2892cc352cdd3cb694ec40de8cf3
+// vertrag-sha256: 87f9a34b43147b1dd1f9b9b584d8558b57d9703701b189d4846b5da5097bc094

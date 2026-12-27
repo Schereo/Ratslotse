@@ -87,8 +87,8 @@ export const sucheHref = (q?: string | null, seite?: number, wichtigste = false)
 };
 export const punktHref = (ksinr: number, itemNumber: string) =>
   `/council/punkt?ksinr=${ksinr}&top=${encodeURIComponent(itemNumber.trim())}`;
-/** The session folder — one session as one document (Werkzeuge). */
-export const mappeHref = (ksinr: number) => `/werkzeuge/mappe?ksinr=${ksinr}`;
+/** The preparation page (Werkzeuge), opened at one session. */
+export const preparationHref = (ksinr: number) => `/werkzeuge/sitzungsvorbereitung?ksinr=${ksinr}`;
 export const sitzungHref = (ksinr: number, tops?: string[]) => {
   const ziel = `/council/sitzung?ksinr=${ksinr}`;
   const sauber = (tops ?? []).map((t) => t.trim()).filter(Boolean);

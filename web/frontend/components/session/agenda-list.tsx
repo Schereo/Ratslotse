@@ -133,6 +133,18 @@ export function AgendaList({ ctx, query, hits, onVorschau, gewaehltId }: {
   );
 }
 
+/** Some items as rows, without the stages around them — the preparation page
+ *  shows of each session what there is to prepare. */
+export function AgendaItems({ ctx, nrs, className }: { ctx: Ctx; nrs: string[]; className?: string }) {
+  return (
+    <div className={cn("@container [overflow-wrap:anywhere]", className)}>
+      <ul className="divide-y divide-border/60">
+        {nrs.map((nr) => <ItemRow key={nr} ctx={ctx} nr={nr} query="" gewaehlt={false} counted={false} />)}
+      </ul>
+    </div>
+  );
+}
+
 function StageSection({ ctx, stage, index, searching, children }: {
   ctx: Ctx; stage: CourseStage; index: number; searching: boolean; children: ReactNode;
 }) {
@@ -185,8 +197,10 @@ function ItemNumber({ nr }: { nr: string }) {
   return <span className={CELL.number}>{prefix && <span className="sr-only">{prefix} </span>}{rest}</span>;
 }
 
-function ItemRow({ ctx, nr, query, hit, onVorschau, gewaehlt }: {
+function ItemRow({ ctx, nr, query, hit, onVorschau, gewaehlt, counted = true }: {
   ctx: Ctx; nr: string; query: string; hit?: AgendaHit; onVorschau?: (id: number) => void; gewaehlt: boolean;
+  /** Does an opened row count for the list on the session page (`kern/wirkung.py`)? */
+  counted?: boolean;
 }) {
   const item = ctx.course.items[nr];
   const agenda = ctx.itemsByNr.get(nr);
@@ -220,7 +234,7 @@ function ItemRow({ ctx, nr, query, hit, onVorschau, gewaehlt }: {
         <h4 className={cn(CELL.title, !query && "line-clamp-4 @2xl:line-clamp-2", item.important ? "font-semibold" : ziel ? "font-medium" : "font-normal")} lang="de">
           {ziel ? (
             <a href={ziel} className={STRETCHED} onClick={(e) => {
-              reportUiEvent("agenda_list_opened");
+              if (counted) reportUiEvent("agenda_list_opened");
               if (decisionId != null && onVorschau && !e.metaKey && !e.ctrlKey) { e.preventDefault(); onVorschau(decisionId); }
             }}>{name}</a>
           ) : expandable ? (

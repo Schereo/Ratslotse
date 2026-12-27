@@ -1457,20 +1457,18 @@ der Tafel. Ohne Schalter gilt die bisherige Karte: leiser Kicker „Sitzung“,
 Kurzname, eine Informationszeile mit Termin und Ort, darunter die
 Aktionsleiste.
 
-### Sitzungsmappe: Bildschirm und Papier
+### Sitzungsvorbereitung: Sitzungen als aufklappbare Karten
 
-Ein Blatt je Punkt (Karte), darin Zeilen aus Beschriftung links (9,5 rem,
-Meta halbfett) und Inhalt rechts, auf dem Handy untereinander. Breit steht die
-Punktliste rechts und wandert mit. Belege sind eine Klammer hinter dem Satz
-(`[1, S. 9]`, Mono 11 px), nicht ein Knopf je Satz. Rot-orange Beschriftungen
-gibt es nur für „Warum wichtig“ und „Noch offen“.
+Eine Karte je Sitzung: Tageskachel, Gremium, Amt, Zeit und Ort, die Zahl der
+Punkte. Die nächste ist offen. Eine geschlossene nennt mit Stern bis zu drei
+wichtige Punkte, sonst nichts. Offen folgen die Zeilen der Tagesordnungsliste
+ohne Etappen-Überschriften, darunter eine Fußzeile mit dem, was fehlt, und
+„Ganze Tagesordnung“. Termine ohne Tagesordnung stehen als schmale Liste
+rechts, auf dem Handy darunter.
 
-**Im Druck fallen Karte, Schatten, Farbflächen und Knöpfe weg**, die Schrift
-wird kleiner (`zoom: 0.76`), jeder Punkt beginnt mit einer kräftigen Linie.
-Übersichtszeilen und Zeilen eines Blatts brechen nie in sich um. Formalien
-stehen in einer Zeile nebeneinander, damit die Tagesordnung auf eine Seite
-passt. Eigene Druckregeln einer Seite stehen als Stilblock in ihrer
-Komponente, nicht in `globals.css` (12/2026).
+**Inhalte einer Sitzung stehen an einem Ort.** Ein Werkzeug sammelt Wege
+dorthin und wiederholt nichts; es gibt auch keine Druck- oder PDF-Fassung
+(Tim, 27.12.2026).
 
 ### Allgemeine Aktionen
 

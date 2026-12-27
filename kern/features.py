@@ -577,14 +577,14 @@ FEATURES: dict[str, Feature] = {
                     "fliegen die beiden alten Ansichten samt Schalter raus.",
         docs="sitzungen#beschluss-und-punkt-ein-kopf-dann-reiter",
     ),
-    "sitzungsmappe": Feature(
-        key="sitzungsmappe",
-        description="Die Sitzungsmappe unter Werkzeuge: eine Sitzung als ein Dokument, je Punkt Vorschlag, "
-                    "Kosten, Anträge, offene Fragen, Vorgeschichte und Unterlagen, zum Lesen "
-                    "und Ausdrucken (web/backend/app/session_folder.py).",
-        fertig_wenn="Für zwei echte Sitzungen von Tim angesehen und auf Prod angeschaltet, vor dem Rat "
+    "eigene-sitzungen": Feature(
+        key="eigene-sitzungen",
+        description="Die Sitzungsvorbereitung unter Werkzeuge (`/werkzeuge/sitzungsvorbereitung`): die nächsten "
+                    "Sitzungen der eigenen Gremien, je Sitzung die Punkte zum Vorbereiten mit dem Weg auf ihre "
+                    "Seite (web/backend/app/session_preparation.py).",
+        fertig_wenn="Von Tim mit einem Ratsmitglied als Auswahl angesehen und auf Prod angeschaltet, vor dem Rat "
                     "am 22.02.2027.",
-        docs="sitzungen#die-sitzungsmappe",
+        docs="sitzungen#die-sitzungsvorbereitung",
     ),
     "sitzung-kurs": Feature(
         key="sitzung-kurs",
