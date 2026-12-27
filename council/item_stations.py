@@ -108,6 +108,8 @@ def _line(s: dict, own_template: str | None, today: str) -> str:
         return f"{where}: steht noch bevor."
     word = _OUTCOME.get(s["outcome"] or "")
     if not word and not s["report"]:
+        if str(s["session_date"]) == today:  # perhaps it has not even begun
+            return f"{where}: steht heute auf der Tagesordnung, ein Ergebnis liegt noch nicht vor."
         return f"{where}: beraten, das Ergebnis liegt noch nicht vor."
     votes = [_VOTE[s["vote"]]] if s["vote"] in _VOTE else []
     votes += [f"{s[k]} {one if s[k] == 1 else one + 'n' if one.endswith('e') else one + 'en'}"

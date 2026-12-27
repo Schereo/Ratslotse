@@ -38,8 +38,9 @@ export function NotizBeimMitlesen({ o, documents, ...ziel }: Ziel & { o: Offen; 
   );
 }
 
-function Gelesen({ o, ksinr, itemNumber, label, onBearbeiten }: Ziel & { o: Offen; onBearbeiten: () => void }) {
-  const v = useVerschluesselt<NoteDoc>(o, "agenda_item", `${ksinr}|${itemNumber}`, "note", leer, istLeer);
+function Gelesen({ o, ksinr, itemNumber, title, label, onBearbeiten }: Ziel & { o: Offen; onBearbeiten: () => void }) {
+  // With the title: after a renumbered agenda the number alone names another item.
+  const v = useVerschluesselt<NoteDoc>(o, "agenda_item", `${ksinr}|${itemNumber}`, "note", leer, istLeer, title);
   const fehlt = v.stand === "ladefehler";
   if (istLeer(v.doc) && !fehlt) return null;
   return (
