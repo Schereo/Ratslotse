@@ -82,7 +82,7 @@ const nachOben = async (page, pause) => {
 
 // ---- Die Szenen; `mobil` unterscheidet nur den Weg und die Abstände ---------
 
-async function analyse({ page, goto, begin, click, look, type, pause, say, lupe, ohne }, mobil) {
+async function analyse({ page, goto, begin, click, look, type, pause, say, lupe, ohne, opener, cover }, mobil) {
   await januar(page);
   await goto('/dashboard');
   const menue = (name) => page.locator('nav :is(a,button):visible', { hasText: name }).first();
@@ -115,7 +115,8 @@ async function analyse({ page, goto, begin, click, look, type, pause, say, lupe,
   const bogen = page.locator('main svg[aria-label^="Sitze:"]:visible').first();
   await ohne(async () => { await bogen.waitFor(); await geladen(page); });
   await pause(0.6);
-  if (mobil) await obenAn(bogen, 140, pause); else await look(bogen);
+  cover();
+  if (mobil) { await obenAn(bogen, 140, pause); await opener(bogen); } else await look(bogen);
   await pause(1.6);
   const streit = page.locator('main button[aria-expanded]:visible', { hasText: 'Tempo 30 im ganzen Stadtgebiet' }).first();
   say('Und wo die Wahlprogramme auseinandergehen');
@@ -126,18 +127,21 @@ async function analyse({ page, goto, begin, click, look, type, pause, say, lupe,
   await click(seite('Personen'));
   const ordnung = (name) => page.locator('main button:visible', { hasText: name }).first();
   await ohne(async () => { await ordnung('Ausschuss').waitFor(); await geladen(page); });
-  await pause(1.0);
+  await pause(1.6);
+  say(`Nach Ausschuss geordnet: ein ${mobil ? 'Tipp' : 'Klick'} zeigt, wer dort sitzt`);
   await click(ordnung('Ausschuss'));
   // Fünfzehn runde Tische, ein Punkt je Mitglied; ein Klick zeigt, wer dort sitzt.
   const tisch = page.locator('main button:visible', { hasText: /^Verkehr/ }).first();
   await ohne(async () => { await tisch.waitFor(); await geladen(page); });
   await obenAn(ordnung('Ausschuss'), mobil ? 100 : 40, pause);
+  // Am Telefon passen nur drei Tische ins Bild; dort beginnt der Sitzbogen.
+  if (!mobil) await opener(page.locator('main button:visible', { hasText: /^Kultur/ }).first());
   await pause(1.3);
   await click(tisch);
   await pause(2.4);
 }
 
-async function sitzung({ page, goto, begin, click, look, type, pause, say, lupe, ohne }, mobil) {
+async function sitzung({ page, goto, begin, click, look, type, pause, say, lupe, ohne, opener, cover }, mobil) {
   const text = 'Was kostet das Mittagessen künftig?';
   const nr = 'Ö 7.1';
   const feld = 'input[placeholder^="Deine Frage"]:visible, textarea[placeholder^="Deine Frage"]:visible';
@@ -180,16 +184,23 @@ async function sitzung({ page, goto, begin, click, look, type, pause, say, lupe,
   await ohne(async () => { await rat.waitFor(); await geladen(page); });
   await pause(0.4);
   say('„Zur Sitzung“ öffnet die Tagesordnung');
-  if (mobil) await obenAn(rat, 260, pause);
+  // Weit genug oben: Auf der nächsten Seite steht der Zeiger sonst auf einem
+  // Punkt des Verlaufs, und dessen Hinweis verdeckt ihn.
+  await obenAn(rat, mobil ? 260 : 330, pause);
   await click(rat);
   const kurs = page.locator(':text-is("Kurs der Sitzung"):visible').first();
   await ohne(async () => { await kurs.waitFor(); await geladen(page); });
   say('Der Verlauf zeigt alle Punkte, von Beginn bis Schluss');
-  if (mobil) await obenAn(kurs, 90, pause);
+  const verlauf = page.locator('main [aria-label*="Mensen"]:visible').first();
+  const ganz = kurs.locator('xpath=../..');
+  if (mobil) { await obenAn(kurs, 90, pause); await opener(ganz); }
   else {
     // Erst baut sich der Verlauf auf, dann zeigt der Zeiger auf einen Punkt daraus.
-    await pause(1.6);
-    await look(page.locator('main [aria-label*="Mensen"]:visible').first(), { rahmen: false });
+    await pause(1.4);
+    await opener(ganz);
+    cover();
+    await pause(0.9);
+    await look(verlauf, { rahmen: false });
   }
   await pause(1.8);
   const karte = page.locator('main a:visible', { hasText: 'Mensen an den Grundschulen' }).first();
@@ -217,7 +228,7 @@ async function sitzung({ page, goto, begin, click, look, type, pause, say, lupe,
   await pause(2.4);
 }
 
-async function thema({ page, goto, begin, click, look, pause, say, lupe, ohne }, mobil) {
+async function thema({ page, goto, begin, click, look, pause, say, lupe, ohne, opener, cover, slide }, mobil) {
   await januar(page);
   await goto('/dashboard');
   const menue = (name) => page.locator('nav :is(a,button):visible', { hasText: name }).first();
@@ -232,17 +243,24 @@ async function thema({ page, goto, begin, click, look, pause, say, lupe, ohne },
   const kachel = reihe.locator('a[href*="thema?slug=caecilienbruecke"]').first();
   await ohne(async () => { await kachel.waitFor(); await geladen(page); });
   await pause(0.7);
-  say('„Große Themen“ stehen da, bevor du etwas eingibst');
+  say('Neun große Themen stehen da, bevor du etwas eingibst');
   if (mobil) await obenAn(reihe, 180, pause);
-  await pause(2.4);
+  await pause(0.6);
+  // Einmal durch die ganze Reihe: Ohne das sah man fünf von neun, am Telefon zwei.
+  const band = reihe.locator('[role="list"]').first();
+  await slide(band, { to: 1, dauer: mobil ? 5.0 : 3.6 });
+  await pause(0.5);
   say('Zum Beispiel die Cäcilienbrücke');
+  await slide(band, { to: 0, dauer: 1.1 });
   await click(kachel);
   const titel = page.locator('main h1:visible').first();
   await ohne(async () => {
     await page.locator('[aria-label*="Schritten erreicht"]:visible').first().waitFor();
     await geladen(page);
   });
-  await pause(1.0);
+  cover();
+  await opener(page.locator('main img:visible').first());
+  await pause(1.3);
   say('Oben: was entsteht, wie weit es ist und wann es fertig sein soll');
   const stufen = page.locator('[aria-label*="Schritten erreicht"]:visible').first();
   if (mobil) await obenAn(titel, 90, pause);
@@ -272,7 +290,6 @@ export default {
     farbe: 'primary',
     lotti: 'standbild-hat-idee.png',
     titelbild_lotti: 'standbild-zeigt-links.png',
-    titelbild: 18.4,
     run: (stage) => analyse(stage, false),
   },
   'analyse-mobil': {
@@ -297,7 +314,6 @@ export default {
     farbe: 'gruen',
     lotti: 'standbild-staunt.png',
     titelbild_lotti: 'standbild-freut-sich.png',
-    titelbild: 9,
     run: (stage) => thema(stage, false),
   },
   'thema-mobil': {
@@ -322,7 +338,6 @@ export default {
     farbe: 'signal',
     lotti: 'standbild-winkt.png',
     titelbild_lotti: 'standbild-erklaert.png',
-    titelbild: 7.1,
     run: (stage) => sitzung(stage, false),
   },
   'sitzung-mobil': {

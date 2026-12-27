@@ -11,10 +11,12 @@
 // nachdem, wo im Schritt getippt wird — nie über dem, worum es geht.
 import React from "react";
 import {
-  AbsoluteFill, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig,
+  AbsoluteFill, Freeze, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig,
 } from "remotion";
 import { C, INTER } from "./theme";
-import { Hintergrund, Intro, Outro, Untertitel, ease, huelle } from "./Bausteine";
+import {
+  Hintergrund, Intro, Outro, Untertitel, ease, huelle, openerExit, openerFocus, openerFrames, openerSeconds,
+} from "./Bausteine";
 import { Klicks } from "./Klick";
 import type { Beat, ClipProps } from "./typen";
 
@@ -77,25 +79,55 @@ function Aufnahme({ props, t }: { props: ClipProps; t: number }) {
   );
 }
 
+/** The strongest picture first (see `Opener` in WebClip.tsx); it leaves
+ *  downwards, as the recording does at the end. */
+function Opener({ props }: { props: ClipProps }) {
+  const { fps, height: HOEHE } = useVideoConfig();
+  const t = useCurrentFrame() / fps;
+  const { width: W, height: H, opener } = props.timeline;
+  if (!opener) return null;
+  const { weg } = openerExit(t);
+  const s = BREITE_HOCH / W;
+  return (
+    <div style={{
+      position: "absolute", left: 0, top: 0, width: BREITE_HOCH, height: HOEHE, overflow: "hidden", borderRadius: 64 * Math.min(1, weg * 4),
+      transform: `translateY(${weg * HOEHE * 1.05}px) scale(${1 - 0.12 * weg})`,
+      boxShadow: "0 50px 100px -40px rgba(2,32,64,.6)",
+    }}>
+      <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, transform: `scale(${s})`, transformOrigin: "0 0" }}>
+        <div style={{
+          position: "absolute", width: W, height: H, transformOrigin: openerFocus(props.timeline, 1.06),
+          transform: `scale(${1 + 0.05 * t})`,
+        }}>
+          <OffthreadVideo src={staticFile(props.video)} trimBefore={Math.round(opener.t * fps)} style={{ width: W, height: H }} muted />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export const HochClip: React.FC<ClipProps> = (props) => {
   const frame = useCurrentFrame();
   const { fps, height: HOEHE } = useVideoConfig();
   const t = frame / fps;
   const { width: W, height: H, duration, beats, steps } = props.timeline;
   const s = BREITE_HOCH / W;
-  const tv = t - INTRO_HOCH;
-  const ende = INTRO_HOCH + duration;
+  const intro = INTRO_HOCH + openerSeconds(props.timeline);
+  const { dauer: openerDauer, titelAb } = openerFrames(fps);
+  const mitOpener = Boolean(props.timeline.opener);
+  const tv = t - intro;
+  const ende = intro + duration;
   // Die Aufnahme läuft in ganzen Bildern, und das Schlussbild übernimmt im
   // ersten Bild danach. Bis 11/2026 kam es erst ab `t >= ende`: Bei krummer
   // Länge lag ein Bild dazwischen, in dem keins von beiden stand — ein
   // leeres Fenster, Tims „Flackern“ (08.11.2026).
-  const aufnahmeVon = Math.round(INTRO_HOCH * fps);
+  const aufnahmeVon = Math.round(intro * fps);
   const aufnahmeBilder = Math.round(duration * fps);
   const schlussbild = frame >= aufnahmeVon + aufnahmeBilder;
   const opt = { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease } as const;
-  const rein = interpolate(t, [INTRO_HOCH - 0.5, INTRO_HOCH + 0.15], [0, 1], opt);
+  const rein = interpolate(t, [intro - 0.5, intro + 0.15], [0, 1], opt);
   const raus = interpolate(t, [ende, ende + 0.7], [0, 1], opt);
-  const introWeg = interpolate(t, [INTRO_HOCH - 0.5, INTRO_HOCH], [1, 0], opt);
+  const introWeg = interpolate(t, [intro - 0.5, intro], [1, 0], opt) * (mitOpener ? openerExit(t).titel : 1);
 
   // Untertitel je Schritt oben oder unten: unten, sobald im Schritt etwas
   // im oberen Drittel angetippt oder angesehen wird — sonst oben (unten
@@ -111,14 +143,17 @@ export const HochClip: React.FC<ClipProps> = (props) => {
   // Im Outro schrumpft das letzte Bild nach unten, der Weg steht darüber.
   const kleinS = 1 - 0.5 * raus;
   const kleinY = raus * HOEHE * 0.2;
-  const p = spring({ frame: frame - Math.round((INTRO_HOCH - 0.5) * fps), fps, config: { damping: 18 } });
+  const p = spring({ frame: frame - Math.round((intro - 0.5) * fps), fps, config: { damping: 18 } });
 
   return (
     <AbsoluteFill style={{ fontFamily: INTER }}>
       <Hintergrund />
-      {t < INTRO_HOCH + 0.1 && <Intro meta={props} deckkraft={introWeg} hoch />}
+      {t < intro + 0.1 && (
+        <Sequence from={mitOpener ? titelAb : 0} layout="none"><Intro meta={props} deckkraft={introWeg} hoch /></Sequence>
+      )}
+      {mitOpener && <Sequence durationInFrames={openerDauer} layout="none"><Opener props={props} /></Sequence>}
 
-      {t >= INTRO_HOCH - 0.6 && (
+      {t >= intro - 0.6 && (
         <div style={{
           position: "absolute", left: 0, top: 0, width: BREITE_HOCH, height: HOEHE, overflow: "hidden",
           opacity: rein, borderRadius: 64 * (1 - p) + 54 * raus,
@@ -126,6 +161,9 @@ export const HochClip: React.FC<ClipProps> = (props) => {
           boxShadow: raus > 0 ? "0 50px 100px -40px rgba(2,32,64,.6)" : undefined,
         }}>
           <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, transform: `scale(${s})`, transformOrigin: "0 0" }}>
+            {frame < aufnahmeVon && (
+              <Freeze frame={0}><OffthreadVideo src={staticFile(props.video)} style={{ width: W, height: H }} muted /></Freeze>
+            )}
             <Sequence from={aufnahmeVon} durationInFrames={aufnahmeBilder} layout="none">
               <Aufnahme props={props} t={tv} />
             </Sequence>

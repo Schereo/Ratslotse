@@ -306,6 +306,18 @@ The things people forget:
    page, over something nobody had clicked. The subtitle moves to the top when
    a target would lie under it; better scroll so that it does not have to.
 
+   **The strongest picture comes first (since 27.12.2026).** `opener(target)`
+   marks the moment in the script; its next 1.2 s also stand at the very
+   beginning, before the title (`OPENER` in `web/clips/src/Bausteine.tsx` and in
+   `release_clips.py`; for the app `ios … --opener SECOND`). Before, a clip
+   showed a line of text and then the start page, and what it is about came
+   after ten to twenty seconds. The page must stand still for that long. The
+   still (`<name>.webp`) is then the opener's first picture, so that nothing
+   flashes when the player starts. `cover()` marks the moment for the tile's
+   picture; `titelbild: <second>` still works, but is wrong after the next
+   recording. `slide(row, …)` lets a sideways row glide, for „nine topics“ of
+   which only five fit.
+
    **Recording and pointer (since 11/2026).** Tim's finding on 3.0.0: the clips
    „zucken, flackern manchmal, und die Maus bewegt sich hakelig“. Three causes,
    three answers:

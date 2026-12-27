@@ -19,6 +19,8 @@ export type Zeitachse = {
   steps: { t: number; text: string }[];
   navigations: { t: number; url: string }[];
   startUrl: string;
+  /** The moment that also opens the clip, and what the camera looks at (`opener()`). */
+  opener?: { t: number; box: Box | null } | null;
   /** Die Bahn des Zeigers: Stützpunkte, dazwischen die Kurve `ruck`
    *  (Zeiger.tsx). Fehlt in App-Clips — der Simulator hat keinen Zeiger. */
   pointer?: { t: number; x: number; y: number }[];
