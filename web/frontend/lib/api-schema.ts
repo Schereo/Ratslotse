@@ -42091,7 +42091,7 @@ export interface operations {
     wahlabend_beobachtet_api_wahlabend_beobachtet_get: {
         parameters: {
             query?: {
-                /** @description Slug der Wahl; ohne ihn die Wahl im Fokus */
+                /** @description Slug der Wahl; ohne ihn die Ratswahl, die /api/wahlabend zeigt */
                 wahl?: string | null;
                 /** @description gesetzt = Generalprobe */
                 probe?: string | null;
@@ -42744,4 +42744,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 7d3d58f0b85378731b44d62493865f644999db2b643065e46953aac68680d642
+// vertrag-sha256: 62b435b0fb44aedd373ea7d40d2f3636e3067c24475e8db4c2678bfd34d9b5d5

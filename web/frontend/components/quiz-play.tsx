@@ -12,6 +12,7 @@ import { ConfettiBurst } from "@/components/confetti";
 import { GlossaryText } from "@/components/glossary-text";
 import { QuizChart } from "@/components/quiz-chart";
 import { api } from "@/lib/api";
+import { estimateUnit, formatEstimate, isCalendarYear } from "@/lib/quiz-number";
 import { cn } from "@/lib/utils";
 import { FrageChips } from "@/components/frage-chips";
 
@@ -42,7 +43,6 @@ const SOURCE_LABEL: Record<string, string> = {
 };
 const DIFF_LABEL: Record<string, string> = { easy: "leicht", medium: "mittel", hard: "schwer" };
 
-const nf = new Intl.NumberFormat("de-DE");
 const nf1 = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 1 });
 
 /** Betrag einer Vergleichs-Antwort aus dem Diagramm der Auflösung — die
@@ -52,7 +52,6 @@ function compareAmount(result: QuizAnswerResult | null, option: string): string 
   if (!item || !result?.chart) return null;
   return result.chart.unit === "Mio. Euro" ? `${nf1.format(item.value)} Mio. €` : `${nf1.format(item.value)} ${result.chart.unit}`;
 }
-const fmt = (n: number | null | undefined) => (n == null ? "?" : nf.format(Math.round(n)));
 
 // Lottis Reaktionen auf die Auflösung — kurz und aufmunternd, nie belehrend.
 // Deterministisch je Frage gewählt (q.id), damit der Spruch beim Re-Render
@@ -178,6 +177,8 @@ export function QuizPlay({ questions, onExit, onComplete, title, answerPath = "/
   const eStart = Math.min(eMax, Math.max(eMin,
     Math.round((eMin + (eMax - eMin) * (q.id % 2 === 0 ? 0.22 : 0.78)) / eStep) * eStep));
   const eCurrent = guess ?? eStart;
+  const eYear = isEstimate && isCalendarYear(q.unit, eMax);
+  const eUnit = estimateUnit(q.unit, eYear);
 
   async function choose(i: number) {
     if (chosen !== null) return;
@@ -374,8 +375,8 @@ export function QuizPlay({ questions, onExit, onComplete, title, answerPath = "/
         {isEstimate ? (
           <div className="mt-6">
             <div className="mb-3 text-center text-3xl font-bold tabular-nums text-foreground">
-              {fmt(eCurrent)}{" "}
-              {q.unit && <span className="text-lg font-medium text-muted-foreground">{q.unit}</span>}
+              {formatEstimate(eCurrent, eYear)}{" "}
+              {eUnit && <span className="text-lg font-medium text-muted-foreground">{eUnit}</span>}
             </div>
             <input
               type="range" min={eMin} max={eMax} step={eStep} value={eCurrent}
@@ -385,8 +386,8 @@ export function QuizPlay({ questions, onExit, onComplete, title, answerPath = "/
               className="w-full accent-primary disabled:opacity-60"
             />
             <div className="mt-1 flex justify-between text-xs tabular-nums text-muted-foreground">
-              <span>{fmt(eMin)}</span>
-              <span>{fmt(eMax)}</span>
+              <span>{formatEstimate(eMin, eYear)}</span>
+              <span>{formatEstimate(eMax, eYear)}</span>
             </div>
             {chosen === null && (
               <Button className="mt-4 w-full" onClick={() => submitEstimate(eCurrent)}>
@@ -546,7 +547,7 @@ export function QuizPlay({ questions, onExit, onComplete, title, answerPath = "/
             {isEstimate && result.answer_value != null && (
               <p className="mt-1 text-sm text-foreground">
                 Richtige Antwort:{" "}
-                <span className="font-semibold tabular-nums">{fmt(result.answer_value)} {result.unit}</span>
+                <span className="font-semibold tabular-nums">{formatEstimate(result.answer_value, eYear)} {estimateUnit(result.unit, eYear)}</span>
               </p>
             )}
             {result.explanation && (
@@ -681,7 +682,7 @@ export function QuizPlay({ questions, onExit, onComplete, title, answerPath = "/
       </Card>
 
       <div className="mt-4 flex justify-end">
-        <Button onClick={next} disabled={chosen === null}>
+        <Button onClick={next} disabled={result === null}>
           {idx + 1 >= questions.length ? "Ergebnis" : "Weiter"} <ArrowRight className="!size-4" />
         </Button>
       </div>

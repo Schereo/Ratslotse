@@ -489,6 +489,11 @@ def _matched_decisions(ratslotse_store, owner_id: int, ksinr: int, decisions: di
     return out
 
 
+#: Until this moment (UTC) a result notice found no decision for a topic, but
+#: set its marker all the same (#2443). Such a marker says nothing about topics.
+TOPICS_NAMED_SINCE = "2026-12-26T21:18:00"
+
+
 def already_reported(council_store, ratslotse_store, owner_id: int, decisions: list[dict]) -> set[int]:
     """Ids of those ``decisions`` that ``melde_ergebnisse`` already told this account about.
 
@@ -499,8 +504,9 @@ def already_reported(council_store, ratslotse_store, owner_id: int, decisions: l
     for ksinr in {d["ksinr"] for d in decisions}:
         if not ratslotse_store.result_already_sent(ksinr, owner_id):
             continue
-        out |= {d["id"] for _, d in _matched_decisions(
-            ratslotse_store, owner_id, ksinr, *_by_number(council_store, ksinr))}
+        if ratslotse_store.result_already_sent(ksinr, owner_id, since=TOPICS_NAMED_SINCE):
+            out |= {d["id"] for _, d in _matched_decisions(
+                ratslotse_store, owner_id, ksinr, *_by_number(council_store, ksinr))}
         for bookmark in ratslotse_store.bookmarks_notified(owner_id, ksinr):
             d = bookmark_logic.resolve_bookmark(bookmark, council_store).get("decision")
             if d:

@@ -293,8 +293,8 @@ def block(data: dict | None) -> str:
                       f"gibt es nicht; oben steht der jüngste ({data['year']}). Sag das "
                       f"ausdrücklich dazu und gib die Zahlen nicht für "
                       f"{data['year_asked']} aus.")
-    return (f"\nWIRTSCHAFTSPLÄNE DER EIGENBETRIEBE (jüngster Jahrgang hier: "
-            f"{data['year']}; je eine eigene\nRatsvorlage). Nutze das, wenn nach einem Eigenbetrieb, seinem "
+    return (f"\nWIRTSCHAFTSPLÄNE DER EIGENBETRIEBE (Jahrgang "
+            f"{data['year']}, je eine eigene\nRatsvorlage). Nutze das, wenn nach einem Eigenbetrieb, seinem "
             "Plan oder seinem\nErgebnis gefragt ist. JEDER „Wirtschaftsplan“ IST EIN "
             "PLAN, KEIN\nJAHRESABSCHLUSS — der Vorsatz für ein Jahr, nicht sein Ergebnis; "
             "wo eine\nZeile „IST laut geprüftem Jahresabschluss“ dabeisteht, ist DAS das "

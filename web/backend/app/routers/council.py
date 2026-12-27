@@ -4571,7 +4571,7 @@ def deep_research_stop(job_id: str, user: dict = Depends(require_active),
             "facets_total": job.facetten_gesamt,
             # The material of the finished facets is only put together when the
             # thread reaches the stop; its „gestoppt“ frame has the last word.
-            "partial_report_possible": job.facetten_fertig > 0
+            "partial_report_possible": job.found > 0
             or bool(job.material and job.material.get("candidates"))}
 
 
@@ -4585,6 +4585,8 @@ def deep_research_teilbericht(job_id: str, user: dict = Depends(require_active),
     if not row:
         raise HTTPException(status_code=404, detail="Nicht gefunden.")
     job = deepresearch.get_job(job_id)
+    if job is not None and job.stop.is_set() and deepresearch.wait_for_stop(job):
+        row = ratslotse.deep_job_get(job_id, user["id"]) or row
     if job is None or row["status"] != "gestoppt":
         raise HTTPException(status.HTTP_409_CONFLICT,
                             "Kein Teilbericht möglich — die Recherche ist nicht gestoppt.")
@@ -4603,7 +4605,7 @@ def deep_research_teilbericht(job_id: str, user: dict = Depends(require_active),
     try:
         # Status VOR dem Thread-Start zurück auf laeuft — andersherum könnte der
         # (schnelle) Thread sein „teilbericht" schreiben und würde überschrieben.
-        ratslotse.deep_job_update(job_id, "laeuft")
+        ratslotse.deep_job_resume(job_id)
         settings = get_settings()
         deepresearch.teilbericht_starten(job, settings.ratslotse_db, settings.council_db)
     finally:
@@ -7265,7 +7267,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             latest_place = bool(
                 ort and typ not in ("money", "person", "party", "session")
                 and (qa.latest_intent(q_suche) or qa.latest_intent(q))
-                and qa.latest_without_subject(ort["name"], q_suche, q))
+                and qa.latest_without_subject(ort, q_suche, q))
             # Überblick über einen Ort („Was plant die Stadt für die
             # Innenstadt?“): Die Frage nennt außer dem Ort kein Thema, und der
             # Reranker zog dann die Titel nach vorn, die den Ortsnamen tragen —
@@ -8333,7 +8335,10 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # bei Ortsfragen wirklich hergestellt wurde — bei Themen stand
             # der semantisch beste, oft ältere Treffer vorn (Befund 20.09.2026,
             # nachdem die Frage nicht mehr als Sitzungsfrage läuft).
-            latest_topic = (typ in ("topic", "history") and not einfach
+            # A place question that names a subject too ("zuletzt zum Hallenbad
+            # in Eversten") is one of these: only the bare place has its own way.
+            latest_topic = ((typ in ("topic", "history") or (typ == "place" and not latest_place))
+                            and not einfach
                             and (qa.latest_intent(q_suche) or qa.latest_intent(q)))
             latest_topic_override: object = qa._LATEST_AUTO  # noqa: SLF001
             if latest_topic:
@@ -8341,7 +8346,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 # nach vorn und als „neueste echte Entscheidung“ gesetzt werden
                 # (verhindert, dass ein themenfremder Beschluss aus der letzten
                 # Ratssitzung vor echte, ältere Themenbeschlüsse springt).
-                ctx, latest_real = qa.latest_topic_context(ctx, q_suche, expanded)
+                ctx, latest_real = qa.latest_topic_context(
+                    ctx, q_suche, expanded, place=None if latest_place else ort)
                 latest_topic_override = latest_real
             elif latest_place:
                 # Das Quellenband bleibt streng chronologisch. Für das Modell
@@ -9055,7 +9061,8 @@ def haushalt_bundesvergleich(
     bestanden hat, stehen im Bestand."""
     from council import bundesvergleich as bv
 
-    werte = store.get_staedtevergleich(bv.SERIES)
+    werte = [w for w in store.get_staedtevergleich(bv.SERIES)
+             if not bv.is_missing(w["indicator"], w["value"])]
     ew = {(w["key"], w["year"]): w["value"] for w in werte if w["indicator"] == "population"}
     ol_key = next((w["key"] for w in werte if w["city"].startswith("Oldenburg (Oldenburg)")), None)
     indicators: list[FederalIndicator] = []
@@ -9479,7 +9486,7 @@ def haushalt_schulden(
         "integrated_debt": {
             "as_of_date": juengste,
             "share_below_50": _i.anteil_unter_50(juengste) if juengste else None,
-            "scope_note": _i.ABGRENZUNG,
+            "scope_note": _i.scope_note(juengste),
             "no_series_note": _i.KEINE_REIHE,
         } if juengste else None,
         # Leer, solange kein Jahresabschluss eingelesen ist — die Seite lässt

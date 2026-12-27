@@ -70662,12 +70662,12 @@
         "operationId": "wahlabend_beobachtet_api_wahlabend_beobachtet_get",
         "parameters": [
           {
-            "description": "Slug der Wahl; ohne ihn die Wahl im Fokus",
+            "description": "Slug der Wahl; ohne ihn die Ratswahl, die /api/wahlabend zeigt",
             "in": "query",
             "name": "wahl",
             "required": false,
             "schema": {
-              "description": "Slug der Wahl; ohne ihn die Wahl im Fokus",
+              "description": "Slug der Wahl; ohne ihn die Ratswahl, die /api/wahlabend zeigt",
               "title": "Wahl",
               "type": [
                 "string",

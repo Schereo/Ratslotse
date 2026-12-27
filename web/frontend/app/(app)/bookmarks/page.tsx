@@ -13,7 +13,7 @@ import {
   Badge, Button, Card, CardListSkeleton, EmptyState, ErrorState, Input, PageHeader,
   Segmented, Switch, formatDate, toast,
 } from "@/components/ui";
-import { OutcomeDot, OUTCOME_META } from "@/components/decision-ui";
+import { OutcomeBadge } from "@/components/decision-ui";
 
 type Filter = "all" | "open" | "decided" | "sessions";
 type Actions = {
@@ -22,10 +22,7 @@ type Actions = {
   busy: boolean;
 };
 
-function status(entry: BookmarkEntry): { label: string; color: "slate" | "blue" | "green" | "amber" } {
-  if (entry.decision?.outcome) {
-    return { label: OUTCOME_META[entry.decision.outcome]?.label ?? "Entschieden", color: "green" };
-  }
+function status(entry: BookmarkEntry): { label: string; color: "slate" | "blue" | "amber" } {
   if (entry.state === "group") return { label: "Sammelpunkt", color: "slate" };
   if (entry.state === "upcoming") return { label: "Steht an", color: "blue" };
   if (entry.state === "protocol") return { label: "Protokoll liegt vor", color: "amber" };
@@ -44,7 +41,8 @@ function preview(entry: BookmarkEntry): string | null {
 
 function category(entry: BookmarkEntry): Exclude<Filter, "all"> | "other" {
   if (entry.kind === "session") return "sessions";
-  if (entry.decision) return "decided";
+  // Postponed is a result of that session, not a decision on the matter.
+  if (entry.decision) return entry.decision.outcome === "postponed" ? "open" : "decided";
   if (entry.kind === "agenda_item") return "open";
   return "other";
 }
@@ -61,9 +59,10 @@ function BookmarkCard({ entry, onDelete, onNotify, busy, showSession = true }: {
         <Link href={entry.url} className="group min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             {entry.item_number && <span className="font-mono text-xs font-semibold text-muted-foreground">{entry.item_number}</span>}
-            <Badge color={meta.color}>{meta.label}</Badge>
+            {entry.decision?.outcome
+              ? <OutcomeBadge outcome={entry.decision.outcome} />
+              : <Badge color={meta.color}>{meta.label}</Badge>}
             {entry.kind === "session" && <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />}
-            {entry.decision?.outcome && <OutcomeDot outcome={entry.decision.outcome} />}
           </div>
           <h3 className="mt-1.5 text-wrap-pretty text-sm font-semibold leading-snug text-foreground group-hover:text-primary">
             {entry.title}

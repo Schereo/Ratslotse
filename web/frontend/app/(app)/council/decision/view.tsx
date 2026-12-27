@@ -13,7 +13,7 @@ import { DecisionDetail, CouncilDecision } from "@/lib/types";
 import { Card, DetailSkeleton, formatDate } from "@/components/ui";
 import { MeineNotiz } from "@/components/notiz/meine-notiz";
 import { useFeature } from "@/lib/features";
-import { OutcomeDot, OUTCOME_META, voteLabel, VoteBar, isUnanimous, voteRecorded, FieldBadge, PartyBadge, DecisionLinkCard, ImportanceMeter, formatEuro, normalizeParty, PartyAttendanceBadge } from "@/components/decision-ui";
+import { OutcomeDot, OUTCOME_DOT_CLS, OUTCOME_META, voteLabel, VoteBar, isUnanimous, voteRecorded, FieldBadge, PartyBadge, DecisionLinkCard, ImportanceMeter, formatEuro, normalizeParty, PartyAttendanceBadge } from "@/components/decision-ui";
 import { decisionHref, fragenHref, themaHref, sitzungHref } from "@/lib/routes";
 import { FragTafel } from "@/components/frag-den-rat-chat";
 import { ThemenakteVerweis } from "@/components/themenakte";
@@ -539,8 +539,10 @@ function SubvoteTimeline({ d, subVotes }: { d: CouncilDecision; subVotes: Counci
           </li>
         );
       })}
-      {/* Abschluss: der endgültige Beschluss (Volltext steht oben im
+      {/* Abschluss: das Ergebnis dieser Sitzung (Volltext steht oben im
           Beschlusstext-Block — hier nur Ergebnis + optionale Kurzfassung).
+          Not "endgültiger Beschluss": the item may be postponed, and a
+          committee is followed by the council. The dot carries the outcome.
           Rastet als Letzter ein — das Ziel der Zeitachse. */}
       <li
         style={{ transitionDelay: `${subVotes.length * TIMELINE_STEP_MS}ms` }}
@@ -552,12 +554,13 @@ function SubvoteTimeline({ d, subVotes }: { d: CouncilDecision; subVotes: Counci
         <span
           style={{ transitionDelay: `${subVotes.length * TIMELINE_STEP_MS + 80}ms` }}
           className={cn(
-            "absolute -left-[26px] top-1 h-3.5 w-3.5 rounded-full border-2 border-card bg-[#22c55e] transition-transform duration-300 ease-back-out",
+            "absolute -left-[26px] top-1 h-3.5 w-3.5 rounded-full border-2 border-card transition-transform duration-300 ease-back-out",
+            OUTCOME_DOT_CLS[d.outcome ?? "no_decision"],
             shown ? "scale-100" : "scale-0",
           )}
           aria-hidden
         />
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-green-700 dark:text-green-400">Endgültiger Beschluss</p>
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Ergebnis in dieser Sitzung</p>
         <p className="mt-1 text-sm leading-relaxed text-foreground">
           {(OUTCOME_META[d.outcome ?? "no_decision"]?.label ?? "Beschlossen")}
           {voteSummary(d) ? ` — ${voteSummary(d)}` : ""}

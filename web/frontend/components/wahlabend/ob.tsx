@@ -20,6 +20,7 @@ import { ZurueckZuWahlen } from "@/components/wahlen/zurueck";
 import { api } from "@/lib/api";
 import { useFeature } from "@/lib/features";
 import { cn } from "@/lib/utils";
+import { istAmtlich } from "@/lib/wahlen";
 import { prozent, zahl } from "@/lib/wahlabend";
 import { datumLang, nachStimmen, type Stichwahl, type StichwahlKandidat } from "@/lib/stichwahl";
 
@@ -196,7 +197,9 @@ export function ObWahlView() {
         <p className="max-w-[76ch]">
           <strong className="font-semibold text-foreground">Quelle:</strong> Ergebnisdarstellung des Votemanagers der
           Stadt Oldenburg.{" "}
-          {fertig ? "Das amtliche Endergebnis stellt der Wahlausschuss fest. " : "Die Auszählung läuft noch. "}
+          {istAmtlich(data.election.result_status)
+            ? "Die Zahlen sind das amtliche Endergebnis, vom Wahlausschuss festgestellt. "
+            : fertig ? "Das amtliche Endergebnis stellt der Wahlausschuss fest. " : "Die Auszählung läuft noch. "}
           <a href={data.election.presentation_url} className="font-medium text-primary" target="_blank" rel="noopener noreferrer">
             Zur amtlichen Ergebnispräsentation
           </a>

@@ -72,7 +72,8 @@ export function Tippen({ setup, meins, runde, onGespeichert, onZurueck }: {
   // Die Wahlbeteiligung als Text, nicht als Zahl: Ein leeres Feld heißt
   // „nicht getippt" — eine 0 wäre ein Tipp, und ein schlechter.
   const [beteiligung, setBeteiligung] = useState(() =>
-    meins.turnout ? meins.turnout.tip.toLocaleString("de-DE", { maximumFractionDigits: 1 }) : "",
+    // With a point: a number input drops "63,5" and shows an empty field.
+    meins.turnout ? String(meins.turnout.tip) : "",
   );
   const [sendet, setSendet] = useState(false);
   const [gespeichert, setGespeichert] = useState(false);

@@ -1070,13 +1070,19 @@ function topHref(ksinr: number, itemNumber: string) {
  *  Server bewertet (`CouncilStore.sitzungs_highlights`, dieselbe Schwelle wie
  *  die Wochenkarte). Ein hervorgehobener Punkt (`top`) trägt seinen Grund;
  *  ein Treffer zum eigenen Thema den Themennamen in Signal-Orange. */
-function SessionHighlights({ punkte, ksinr }: { punkte: NonNullable<CouncilSession["highlights"]>; ksinr: number }) {
+function SessionHighlights({ punkte, ksinr, onOpen }: {
+  punkte: NonNullable<CouncilSession["highlights"]>; ksinr: number;
+  /** Also called when the link leads to the address already open — then the
+   *  address does not change and nobody else would open the agenda. */
+  onOpen: (itemNumber: string) => void;
+}) {
   return (
     <ul className="space-y-1 border-t border-border px-3 pb-3 pt-2.5">
       {punkte.map((p) => (
         <li key={p.item_number}>
           <Link
             href={topHref(ksinr, p.item_number)}
+            onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey) onOpen(p.item_number); }}
             className={cn(
               "flex items-start gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-accent/60",
               p.top && "border border-primary/[0.12] bg-primary/[0.04] hover:bg-primary/[0.07]",
@@ -1152,7 +1158,10 @@ function SessionsTab({ committees }: { committees: string[] }) {
   // Von „Zurück zu den Sitzungen“ (`sitzungslisteHref`): in der Liste bleiben,
   // auch wenn die Sitzung nicht im gezeigten Zeitraum steht.
   const bleiben = deepSp.get("bleiben") === "1";
-  const deepLinkDone = useRef(false);
+  // The target already reached, not a plain "done": every highlight below a
+  // session is a link with a NEW ?ksinr=/?top= on this same page.
+  const deepLink = `${targetKsinr}|${deepSp.get("top") ?? ""}`;
+  const deepLinkDone = useRef<string | null>(null);
   const landung = useRef<(() => void) | null>(null);
   const [flashKsinr, setFlashKsinr] = useState<number | null>(null);
   const [scope, setScope] = useMerker<Scope>("sitzungen:zeitraum", "upcoming");
@@ -1235,7 +1244,7 @@ function SessionsTab({ committees }: { committees: string[] }) {
   }, [debouncedQ, committee, scope]);
 
   useEffect(() => {
-    if (!targetKsinr || deepLinkDone.current || loading || !hasSearched) return;
+    if (!targetKsinr || deepLinkDone.current === deepLink || loading || !hasSearched) return;
     const s = sessions.find((x) => x.ksinr === targetKsinr);
     if (!s) {
       // Die Liste zeigt den gemerkten Zeitraum (meist „Anstehend") — eine
@@ -1243,11 +1252,12 @@ function SessionsTab({ committees }: { committees: string[] }) {
       // auf einer Liste ohne sie: nichts klappte auf, nichts scrollte (vom
       // „Zurück" eines Beschlusses und aus Ergebnis-Mails). Dann auf die
       // eigene Seite der Sitzung, die es für jede gibt.
-      deepLinkDone.current = true;
+      deepLinkDone.current = deepLink;
       if (!bleiben) sitzungsRouter.replace(sitzungHref(targetKsinr, topsAusLink));
       return;
     }
-    deepLinkDone.current = true;
+    deepLinkDone.current = deepLink;
+    landung.current?.(); // an earlier target may still be scrolling or flashing
     // AUFKLAPPEN, nicht umschalten: Steht die Tagesordnung schon offen (etwa
     // weil sie den Tab-Wechsel überlebt hat, #447), machte `toggle` sie zu —
     // der Sprung landete dann auf einer geschlossenen Karte, und `?top=` fand
@@ -1268,7 +1278,7 @@ function SessionsTab({ committees }: { committees: string[] }) {
     // immer stehen. Abgeräumt wird beim Verlassen (Effekt darunter).
     landung.current = () => { abbrechen?.(); clearTimeout(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [targetKsinr, loading, sessions, expanded]);
+  }, [targetKsinr, deepLink, loading, sessions, expanded]);
   useEffect(() => () => landung.current?.(), []);
 
   /* ?top=… — der Tagesordnungspunkt aus einem geteilten Link oder einer
@@ -1299,6 +1309,16 @@ function SessionsTab({ committees }: { committees: string[] }) {
         setDetailLoading((prev) => ({ ...prev, [ksinr]: false }));
       }
     }
+  };
+
+  // Highlight clicked, agenda closed by hand, same highlight clicked again: the
+  // address stays the same, so the effect above has nothing to react to.
+  const reopenTarget = (s: CouncilSession, itemNumber: string) => {
+    if (s.ksinr == null || deepLink !== `${s.ksinr}|${itemNumber}`) return;
+    void toggle(s);
+    landung.current?.();
+    landung.current = rolleZu(topDomId(s.ksinr, itemNumber),
+      { block: "center", ersatz: `session-${s.ksinr}` });
   };
 
   // Wiederhergestellte offene Sitzungen brauchen ihre Tagesordnung nach —
@@ -1657,7 +1677,8 @@ function SessionsTab({ committees }: { committees: string[] }) {
                       jede Sitzung (Tims Frage 04.09.2026). Aufgeklappt zeigt
                       die Liste ohnehin alles, bei einer Suche die Treffer. */}
                   {!isExpanded && !query && (s.highlights?.length ?? 0) > 0 && (
-                    <SessionHighlights punkte={s.highlights!} ksinr={s.ksinr} />
+                    <SessionHighlights punkte={s.highlights!} ksinr={s.ksinr}
+                      onOpen={(itemNumber) => reopenTarget(s, itemNumber)} />
                   )}
                   {/* Fährt auf und zu, statt zu erscheinen und zu verschwinden.
                       Der Rahmen oben gehört an den inneren Kasten: Am Wrapper
