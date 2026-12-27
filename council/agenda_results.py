@@ -107,6 +107,12 @@ def _key(title: str | None) -> str:
     return re.sub(r"[^a-z0-9äöüß]", "", (title or "").lower())[:35]
 
 
+def _without_result(title: str | None) -> str:
+    text = (title or "").replace("\xa0", " ")
+    m = RESULT_SUFFIX.search(text)
+    return text[:m.start()] if m else text
+
+
 def missing_decisions(items: list[dict], decisions: list[dict]) -> list[dict]:
     """The items of a session whose result the Ratsinfo prints but for which
     the reading of the minutes left no decision — as :func:`decision_from_item`
@@ -114,17 +120,31 @@ def missing_decisions(items: list[dict], decisions: list[dict]) -> list[dict]:
 
     ``items``: ``item_number, title, template_number, kvonr, is_public``;
     ``decisions``: the stored main decisions, ``item_number, title, kvonr``.
-    An item counts as covered if a decision has its number, its title or its
-    Vorlage: the minutes sometimes number differently from the agenda. A
-    heading above sub-items is no item of its own.
+    An item counts as covered if a decision has its number. The minutes
+    sometimes number differently from the agenda, so a decision that belongs
+    to no item by number **and** title also covers one with its title or its
+    Vorlage. A decision with an item of its own covers only that: "Leitantrag
+    … Punkt 7.1" says nothing about "Leitantrag … Punkt 7.8". A heading above
+    sub-items is no item of its own.
 
     Measured on 23.12.2026: 1,066 such items in sessions with minutes, among
-    them the budget's staffing plan of 2017 and 76 real votes."""
-    numbers = {_bare(d.get("item_number")) for d in decisions}
-    titles = {_key(d.get("title")) for d in decisions}
-    templates = {d["kvonr"] for d in decisions if d.get("kvonr")}
+    them the budget's staffing plan of 2017 and 76 real votes; 51 more once a
+    neighbour with the same beginning of the title no longer covered them."""
     public = [i for i in items if i.get("is_public")]
     all_numbers = [_bare(i.get("item_number")) for i in public]
+    own = {(n, _key(_without_result(i.get("title")))) for n, i in zip(all_numbers, public, strict=True)}
+    numbers: set[str] = set()
+    titles: set[str] = set()
+    templates: set[int] = set()
+    for d in decisions:
+        # "7.2.10/7.2.11": one decision on two items
+        its = {_bare(part) for part in (d.get("item_number") or "").split("/")}
+        numbers |= its
+        title = _key(d.get("title"))
+        if not any((n, title) in own for n in its):
+            titles.add(title)
+            if d.get("kvonr"):
+                templates.add(d["kvonr"])
     out: list[dict] = []
     for item, number in zip(public, all_numbers, strict=True):
         if not number or number in numbers or any(n.startswith(number + ".") for n in all_numbers):

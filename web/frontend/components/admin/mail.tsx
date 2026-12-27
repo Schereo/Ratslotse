@@ -23,6 +23,7 @@ const LABEL: Record<string, string> = {
   email_change: "Neue Adresse bestätigen", email_change_info: "Hinweis zum Adresswechsel",
   passkey_added: "Neuer Passkey",
   duplicate_signup: "Registrierung mit vorhandener Adresse",
+  follow_confirm: "Verfolgen per E-Mail bestätigen",
   setup_reminder: "Erinnerung an die Einrichtung", feedback_reply: "Antwort auf eine Rückmeldung",
   account_activated: "Konto freigeschaltet", account_deleted: "Konto gelöscht",
   probe: "Testmail", admin_fyi: "FYI an die Admins", alarm: "Betriebsalarm", andere: "Sonstige",

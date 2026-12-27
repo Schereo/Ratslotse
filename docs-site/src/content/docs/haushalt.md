@@ -34,16 +34,16 @@ Da `app/(app)/` ein Client-Layout ist, liefert die 404-Seite HTTP 200
 
 Auf der Einstiegsseite führt ein **Wegweiser**
 (`components/haushalt/wegweiser.tsx`) in einer festen Reihenfolge durch
-den Bereich. Er enthält neunzehn Schritte in vier Stufen (6 · 4 · 6 · 3). Die Tabelle steht deshalb in
+den Bereich. Er enthält zwölf Schritte in vier Stufen (5 · 2 · 3 · 2). Die Tabelle steht deshalb in
 genau dieser Reihenfolge.
 
 | Route | Inhalt |
 |---|---|
-| `/haushalt` | Einstieg: Anzeigetafel mit der Kernzahl, Gegenbalken (umschaltbar auf die 100-Euro-Ansicht), Rücklagen-Reichweite, Bereichstabelle, Geldfluss (für Planjahre nur die Herkunftsseite, s. u.), Zeitreihe, Datenstand. Die Tafel bekommt **alle** Jahre: Ihr Kopf und die Legenden halten die Höhe des höchsten Jahres (`components/gleichhoch.tsx`), und die Leisten teilen einen Maßstab — beim Durchklicken der Jahre stehen sie still und sind vergleichbar. Das zuvor gezeigte Jahr bleibt als Vergleich stehen: als schmaler Balken unter jeder Leiste, in derselben Reihenfolge und denselben Farben (Bereiche über den Teilhaushalt zugeordnet, `lib/haushalt-jahresvergleich.ts` — Namen wechseln, 2027 etwa „Schule, Bildung und Sport“ statt „Schule und Bildung“); die Box am Bereich zeigt beide Jahre und die Veränderung. Unter jeder Leiste nennt die Legende JEDEN Bereich ohne eigenen Text (auf dem Handy mit Kurznamen), ein Eintrag hebt seinen Streifen hervor; Erklärsätze stehen hinter einem ⓘ (`components/haushalt/hinweis.tsx`). Differenz der Summe neben dem Leisten-Titel; ein Klick auf das gestrichelte Jahr im Umschalter tauscht die beiden, „Vergleich … ×“ beendet ihn |
+| `/haushalt` | Einstieg: Anzeigetafel mit der Kernzahl, Gegenbalken (umschaltbar auf die 100-Euro-Ansicht), Rücklagen-Reichweite, Bereichstabelle, Geldfluss (für Planjahre nur die Herkunftsseite, s. u.), Zeitreihe, Datenstand. Die Tafel bekommt **alle** Jahre: Ihr Kopf und die Legenden halten die Höhe des höchsten Jahres (`components/gleichhoch.tsx`), und die Leisten teilen einen Maßstab — beim Durchklicken der Jahre stehen sie still und sind vergleichbar. Das zuvor gezeigte Jahr bleibt als Vergleich stehen: als schmaler Balken unter jeder Leiste, in derselben Reihenfolge und denselben Farben (Bereiche über den Teilhaushalt zugeordnet, `lib/haushalt-jahresvergleich.ts` — Namen wechseln, 2027 etwa „Schule, Bildung und Sport“ statt „Schule und Bildung“); die Box am Bereich zeigt beide Jahre und die Veränderung. Unter jeder Leiste nennt die Legende JEDEN Bereich ohne eigenen Text (auf dem Handy mit Kurznamen), ein Eintrag hebt seinen Streifen hervor; Erklärsätze stehen hinter einem ⓘ (`components/haushalt/hinweis.tsx`). Differenz der Summe neben dem Leisten-Titel; ein Klick auf das gestrichelte Jahr im Umschalter tauscht die beiden, „Vergleich … ×“ beendet ihn. Unter 896 px Tafelbreite ersetzt eine Rangliste die Leisten (`components/haushalt/board-chart.tsx`, `area-ranking.tsx`): Ausgaben, Einnahmen oder je 100 €, je Bereich eine Zeile mit Betrag, die zum Steckbrief führt; das Vergleichsjahr steht als zweite Zeile darunter |
 | **Einnahmen und Ausgaben** | |
 | `/haushalt/einnahmen` | Schritt 1 — „Einnahmen der Stadt“: alle Einnahmequellen, **nach Entscheidungsmacht gruppiert** statt nach Betrag sortiert |
 | `/haushalt/pflicht` | Schritt 2 — „Pflichtausgaben und Spielraum“: Ausgaben nach Gestaltungsspielraum, gegen die Selbstauskunft der Stadt gehalten |
-| `/haushalt/produkte[?nr=<produkt_nr>]` | Schritt 3 — „Kosten einzelner Aufgaben", zwei Abschnitte: `#bereiche` die zehn Teilhaushalte im Klartext (ihre Namen stammen aus der Verwaltungs­gliederung und sagen, wer zuständig ist, nicht worum es geht), `#produkte` die einzelnen Produkte mit Kosten, durchsuchbar. Die dritte Ebene — der Steckbrief eines Teilhaushalts — bleibt `/haushalt/bereich` |
+| `/haushalt/produkte[?nr=<produkt_nr>&q=<suche>]` | Schritt 3 — „Kosten einzelner Aufgaben", zwei Abschnitte: `#bereiche` die zehn Teilhaushalte im Klartext (ihre Namen stammen aus der Verwaltungs­gliederung und sagen, wer zuständig ist, nicht worum es geht), `#produkte` die einzelnen Produkte mit Kosten, durchsuchbar. Die dritte Ebene — der Steckbrief eines Teilhaushalts — bleibt `/haushalt/bereich` |
 | `/haushalt/personal` | Schritt 4 — „Personal und Stellenplan“: der Stellenplan je Amtsbezeichnung, mit besetzten und unbesetzten Stellen zum Stichtag — dazu, was das Personal kostet: Posten 13 der Ergebnisrechnung (Ist, Plan gegen Ist je Jahr) und der Ansatz des jüngsten Haushalts |
 | `/haushalt/investitionen[?jahr=<jahr>&thh=<nr>]` | Schritt 5 — „Investitionen: geplant und gebaut", zwei Abschnitte: `#plan` der Finanzhaushalt je Teilhaushalt mit dem Investitionsprogramm (Vorhaben einzeln, durchsuchbar), `#gebaut` was am Jahresende tatsächlich abgeflossen ist — seit 2003, nach Auszahlungsart |
 | **Ergebnis und Prüfung** | |
@@ -93,6 +93,32 @@ Tabelle** nach.
 
 Query-Parameter statt dynamischer Segmente — dieselbe Konvention wie
 `/council/decision?id=`.
+
+### Kurze Wege
+
+Hinter dem Schalter `haushalt-kompakt` führt der Bereich schneller ans Ziel.
+Drei Stellen ändern sich, jede mit eigenen Bausteinen neben den alten:
+
+- **Übersicht** (`components/haushalt/overview-top.tsx`, `overview-ways.tsx`):
+  Die Anzeigetafel trägt nur noch Überschrift und Summen. Direkt darunter
+  stehen sechs Kapitel als Kacheln (Einnahmen, Was kostet was?, Investitionen,
+  Schulden, Termine, Selbst rechnen), dann „Alle 12 Schritte“ und „Was ist der
+  Haushalt?“ zum Aufklappen; die Grafik folgt in einer eigenen Fläche. Der
+  Wegweiser weiter unten entfällt damit. `/haushalt#wegweiser` öffnet ihn oben.
+- **Jede Schritt-Seite** (`components/haushalt/step-nav.tsx`): „Schritt 3
+  von 12“ öffnet die Liste aller Schritte, der Pfeil daneben führt zum
+  nächsten. Am Handy eine Zeile über der Überschrift, die an Ort und Stelle
+  aufklappt; ab 640 px ein Knopf neben der Überschrift mit einer Liste
+  darunter, ab 1024 px dazu die zwölf Punkte.
+- **`/haushalt/produkte`** (`components/haushalt/task-search.tsx`,
+  `area-names.tsx`): Suchfeld, Filter und Liste stehen vorn, die Erklärungen
+  darunter, am Rechner daneben. Die Tabelle der Teilhaushalte ist zugeklappt;
+  `#bereiche` öffnet sie. Suche und Filter stehen in der Adresse (`q`, `amt`,
+  `spielraum`), damit „Zurück“ sie wiederfindet.
+
+Welche Fassung gilt, sagt `useKompakt()` (`lib/haushalt-kompakt.ts`) — mit
+einem dritten Zustand, solange die Antwort unterwegs ist: Dann steht der Rahmen
+da und keine der beiden Fassungen.
 
 ## Woher die Daten kommen
 
@@ -571,12 +597,13 @@ auswählen und die Auswahl vorhandener Quellen nicht unbeabsichtigt ändern.
 
 ## Aktualisierung der Haushaltsdaten
 
-Alle **vierunddreißig** Datenschichten wurden anfangs manuell eingelesen.
+Alle **sechsunddreißig** Datenschichten wurden anfangs manuell eingelesen.
 `check_finanzdaten.py` überwacht die Aktualität am Sonntag. Für **zehn**
 Schichten verarbeitet der Job bereits gespeicherte Anlagen aus dem
-Ratsinformationssystem. Bei den übrigen **vierundzwanzig** meldet er fällige Jahrgänge
+Ratsinformationssystem. Bei den übrigen **sechsundzwanzig** meldet er fällige Jahrgänge
 und nennt Quelle und Skript. Elf stammen aus externen Quellen. Die anderen
-dreizehn liegen im Ratsinformationssystem und haben eigene Importskripte.
+fünfzehn liegen im Ratsinformationssystem und haben eigene Importskripte; der
+Job startet sie, sobald sich der Bestand ihrer Dokumente geändert hat.
 Der Job lädt selbst keine Dateien herunter. Maßgeblich für die Liste ist
 `finanzquellen.REIHENFOLGE`.
 
@@ -1323,6 +1350,28 @@ Endpunkt): Mit dem Steckbrief trägt jede Zeile mehrere hundert Zeichen
 Fließtext. `nr` holt zusätzlich ein einzelnes Produkt, damit der Steckbrief
 auch dann lädt, wenn ein Filter es aus der Liste nähme. `facets` liefert
 Ämter und Spielraum-Stufen mit Anzahl sowie die Abdeckung je Feld.
+
+**Mit `everyday=true` sucht der Endpunkt mit Alltagswörtern**
+(`council/budget_words.py`). Der Plan nennt das Standesamt
+„Personenstandswesen“, und ein Produkt „Schwimmbad“ gibt es nicht. Gesucht wird
+deshalb an vier Stellen, die beste zuerst: im Namen (mit dem Wort der Leserin
+oder dem des Plans, `EVERYDAY_WORDS`), im Amt, in der Beschreibung und in den
+Zuschüssen desselben Plans (`council_grants` — dort stehen Staatstheater,
+Tierheim und Frauenhaus). Bei zusammengesetzten Wörtern zählt das Ende:
+„Waldkindergarten“ ist ein Kindergarten. Steht so ein Wort im Plan selbst, gilt
+nur diese Stelle; sonst ist der Name des Plans der nächstliegende
+(`plan_words_sure: false`), und die Seite sagt es so. Findet ein Wort nichts,
+versucht die Suche es ohne Endung und ohne Umlaute („Spielplatz“ findet
+„Spielplätze“). Jeder Treffer, dessen Name das Wort nicht enthält,
+trägt in `evidence` die Fundstelle; `search` nennt die Namen des Plans, das
+zuständige städtische Unternehmen mit dem Ausgleich, den die Stadt ihm zahlt,
+und Zuschüsse ohne passendes Produkt. Verglichen wird in Python, weil `LIKE` in
+SQLite Umlaute nicht faltet: „öpnv“ fände „ÖPNV“ nicht. Kürzere Wörter als
+sechs Buchstaben müssen am Wortanfang stehen, sonst fände „Sport“ den
+Krankentransport.
+
+`earlier_description` ist die Beschreibung aus dem jüngsten früheren Plan, wo
+der gezeigte keine hat, mit ihrem Jahr.
 
 Verwaltungsdeutsch wird nicht ungefiltert durchgereicht: „übertragender
 Wirkungskreis", „Grad der Beeinflussbarkeit" und „Produkt" stehen im Glossar

@@ -65,6 +65,7 @@ from council import (
     themenakten_mobilitaetsplan,
     themenakten_stadion,
 )
+from council.decision_search import keywords_of_question
 from kern import features
 from council.themenakten_modell import (  # noqa: F401 — re-exported: callers use themenakten.Chapter etc.
     CITATION_MARKER,
@@ -215,11 +216,16 @@ def get_dossier_by_page_slug(slug: str) -> Themenakte | None:
     return None
 
 
-def _dossier_link(dossier: Themenakte) -> dict[str, str]:
+def _dossier_link(store: Any, dossier: Themenakte) -> dict[str, str]:
+    slug = dossier_page_slug(dossier)
     return {
         "key": dossier.key,
         "title": dossier.title,
-        "page_slug": dossier_page_slug(dossier),
+        "page_slug": slug,
+        # The name the topic page itself offers to follow. Two of the titles
+        # say more ("Neubau der Cäcilienbrücke"): whoever follows from a
+        # decision must not end up with a second topic beside the one from there.
+        "topic_name": store.entity_name(slug) or dossier.title,
     }
 
 
@@ -275,6 +281,59 @@ def pages_without_entity(store: Any, query: str = "") -> list[dict[str, Any]]:
     return out
 
 
+_UMLAUT = str.maketrans({"ä": "a", "ö": "o", "ü": "u", "ß": "ss"})
+
+
+def _search_words(text: str) -> tuple[str, ...]:
+    """The words of a search or a term without question words, city and
+    council, spelled so that "Cäcilienbrücke", "Caecilienbruecke" and
+    "caecilienbrucke" are the same."""
+    text = keywords_of_question(text).lower().translate(_UMLAUT)
+    text = text.replace("ae", "a").replace("oe", "o").replace("ue", "u")
+    return tuple(re.findall(r"[0-9a-z]+", text))
+
+
+@cache
+def _search_terms() -> tuple[tuple[tuple[str, ...], str], ...]:
+    """``(words, dossier key)`` of every name a curated page goes by, longest first."""
+    terms = {(words, d.key) for d in THEMENAKTEN.values()
+             for name in (d.title, *d.aliases, *d.search_terms) if (words := _search_words(name))}
+    return tuple(sorted(terms, key=lambda t: (-len("".join(t[0])), t)))
+
+
+def _term_fits(term: tuple[str, ...], typed: tuple[str, ...]) -> bool:
+    """Does every word of the term begin a typed word ("stadion" in
+    "Stadionneubau")? Numbers and single letters have to be the whole word. A
+    single typed word may also stop early, from half of the term's length on:
+    the search runs while someone is still typing."""
+    if all(any(w == t if t.isdigit() or len(t) < 3 else w.startswith(t) for w in typed) for t in term):
+        return True
+    return (len(typed) == len(term) == 1 and len(typed[0]) >= 5 and 2 * len(typed[0]) >= len(term[0])
+            and term[0].startswith(typed[0]))
+
+
+def page_for_search(store: Any, query: str) -> dict[str, Any] | None:
+    """The one curated topic page a search means, for the card above the hits:
+    title, picture and one sentence.
+
+    The list of entities cannot answer this. It sorts by number of decisions,
+    so "Stadion" led to the Marschwegstadion (45) and never to the new stadium
+    (18), and it knows neither "Stadionneubau" nor "Bebauungsplan 831".
+    """
+    if not features.an("themenseiten"):
+        return None
+    typed = _search_words(query)
+    for term, key in _search_terms():
+        dossier = THEMENAKTEN[key]
+        if (_term_fits(term, typed) and not is_excluded_query(dossier, query)
+                and store.has_curated_dossier(key)):
+            lead = dossier.public_lead or dossier.public_description
+            return {"slug": dossier_page_slug(dossier), "name": dossier.title,
+                    "lead": re.split(r"(?<=\w\.)\s", lead, maxsplit=1)[0],
+                    "image": preview_image(dossier, width=640)}
+    return None
+
+
 def dossier_link_for_entity(store: Any, canonical_slug: str) -> dict[str, str] | None:
     """Return linking metadata if ``canonical_slug`` belongs to a materialized
     curated dossier (either as its ``page_slug`` or in ``entity_slugs``).
@@ -287,7 +346,7 @@ def dossier_link_for_entity(store: Any, canonical_slug: str) -> dict[str, str] |
     for dossier in THEMENAKTEN.values():
         if slug == dossier_page_slug(dossier) or slug in dossier.entity_slugs:
             if hasattr(store, "has_curated_dossier") and store.has_curated_dossier(dossier.key):
-                return _dossier_link(dossier)
+                return _dossier_link(store, dossier)
             return None
     return None
 
@@ -316,7 +375,7 @@ def dossier_link_for_decision(store: Any, decision_id: int) -> dict[str, str] | 
     dossier = get_dossier(dkey)
     if dossier is None or int(decision_id) in dossier.exclude_decision_ids:
         return None
-    return _dossier_link(dossier)
+    return _dossier_link(store, dossier)
 
 
 def dossier_link_for_title(store: Any, title: str | None) -> dict[str, str] | None:
@@ -335,7 +394,7 @@ def dossier_link_for_title(store: Any, title: str | None) -> dict[str, str] | No
         namen = tuple(rf"(?<!\w){re.escape(n)}(?!\w)" for n in (dossier.title, *dossier.aliases))
         if (_any_match(namen, text) and _any_match(dossier.matter_title_patterns, text)
                 and not _any_match(dossier.exclude_matter_patterns, text)):
-            return _dossier_link(dossier) if store.has_curated_dossier(dossier.key) else None
+            return _dossier_link(store, dossier) if store.has_curated_dossier(dossier.key) else None
     return None
 
 
@@ -2218,13 +2277,35 @@ def picture_mark(img: DossierImage) -> str:
     return hashlib.sha256(was.encode()).hexdigest()[:8]
 
 
-def preview_image(dossier: Themenakte) -> dict[str, str] | None:
+def preview_image(dossier: Themenakte, *, width: int = 1280) -> dict[str, str] | None:
     """The title picture for the card a messenger shows for a shared link."""
     if not dossier.images:
         return None
     img = dossier.images[dossier.title_image]
     nr = pictures(dossier).index(img) + 1
-    return {"url": f"/api/council/themenakte/{dossier.key}/bild/{nr}?w=1280&v={picture_mark(img)}", "alt": img.alt}
+    return {"url": f"/api/council/themenakte/{dossier.key}/bild/{nr}?w={width}&v={picture_mark(img)}", "alt": img.alt}
+
+
+def topic_pages(store: Any) -> list[dict[str, Any]]:
+    """Every curated page with its title picture, in the order of
+    ``THEMENAKTEN`` — the search shows them before anyone types. Until 4.0.0
+    you had to know a page's name to find it."""
+    if not features.an("themenseiten"):
+        return []
+    return [{"slug": dossier_page_slug(d), "name": d.title, "image": _credited(d)}
+            for d in THEMENAKTEN.values() if store.has_curated_dossier(d.key)]
+
+
+def _credited(dossier: Themenakte) -> dict[str, str] | None:
+    """The title picture in the two sizes of a tile, with who made it. The licences of the photos ask for
+    name and link; a picture from the templates links to no licence."""
+    picture = preview_image(dossier, width=640)
+    if picture is None:
+        return None
+    img = dossier.images[dossier.title_image]
+    extra = {"small": (preview_image(dossier, width=400) or {}).get("url"),
+             "credit": img.credit or dossier.image_credit, "credit_url": img.credit_url}
+    return {**picture, **{k: v for k, v in extra.items() if v}}
 
 
 def _timeline(phasen: list[dict[str, Any]], stationen: list[dict[str, Any]],

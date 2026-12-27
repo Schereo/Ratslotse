@@ -197,7 +197,7 @@ export function WahlBezirkTafel({ daten, bezirk, ort, onZurueck }: {
           {!bezirk.counted ? "Noch nicht gezählt."
             : bezirk.leader ? <>Vorn: <b className="font-semibold text-foreground">{(daten.election.kind === "council" ? wer.get(bezirk.leader)?.short : wer.get(bezirk.leader)?.name) ?? bezirk.leader}</b>, {punkte(bezirk.margin_pct)} vor {wer.get(bezirk.runner_up ?? "")?.short ?? "Platz 2"}.</>
             : "Gleichstand an der Spitze."}
-          {bezirk.turnout_pct != null && <> Beteiligung {prozent(bezirk.turnout_pct)}.</>}
+          {bezirk.turnout_pct != null && <> Beteiligung im Wahllokal {prozent(bezirk.turnout_pct)}, ohne Briefwahl.</>}
         </p>
         {lage && <p className="mt-1 text-[12px] text-muted-foreground">{lage}</p>}
       </div>

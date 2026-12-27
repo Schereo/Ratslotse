@@ -4,9 +4,10 @@ import { ArrowRight, Check, Mail } from "lucide-react";
 import { Button, Card, PageHeader } from "@/components/ui";
 import { Mascot } from "@/components/mascot";
 import { OwnCommittees } from "@/components/werkzeuge/own-committees";
-import { MehrheitenVorschau } from "@/components/werkzeuge/vorschau";
+import { ToolGate } from "@/components/werkzeuge/tool-gate";
+import { MehrheitenVorschau, VorbereitungVorschau } from "@/components/werkzeuge/vorschau";
 import { KONTAKT_EMAIL, KONTAKT_MAILTO } from "@/lib/kontakt";
-import { COUNCIL_TOOLS, vorschlagMailto } from "@/lib/werkzeuge";
+import { COUNCIL_TOOLS, type CouncilTool, vorschlagMailto } from "@/lib/werkzeuge";
 
 export const metadata: Metadata = {
   title: "Werkzeuge",
@@ -27,6 +28,15 @@ export const metadata: Metadata = {
 const KARTEN: Record<(typeof COUNCIL_TOOLS)[number]["href"], {
   bild: typeof MehrheitenVorschau; text: string; punkte: string[];
 }> = {
+  "/werkzeuge/sitzungsvorbereitung": {
+    bild: VorbereitungVorschau,
+    text: "Die nächsten Sitzungen deiner Gremien, Punkt für Punkt.",
+    punkte: [
+      "Jede Sitzung mit ihren Punkten, die nächste zuerst",
+      "Wichtige Punkte, Kosten und Änderungsanträge auf einen Blick",
+      "Ein Klick führt zu Vorlage, Verlauf und Unterlagen",
+    ],
+  },
   "/werkzeuge/mehrheiten": {
     bild: MehrheitenVorschau,
     text: "Mit welchen Fraktionen und Gruppen es für eine Mehrheit reicht.",
@@ -38,7 +48,7 @@ const KARTEN: Record<(typeof COUNCIL_TOOLS)[number]["href"], {
   },
 };
 
-const WERKZEUGE = COUNCIL_TOOLS.map((w) => ({ ...w, ...KARTEN[w.href] }));
+const WERKZEUGE = COUNCIL_TOOLS.map((w) => ({ ...(w as CouncilTool), ...KARTEN[w.href] }));
 
 export default function WerkzeugePage() {
   return (
@@ -48,7 +58,7 @@ export default function WerkzeugePage() {
       <div className="@container">
         <div className="grid gap-4 @3xl:grid-cols-2 @6xl:grid-cols-3">
           {WERKZEUGE.map((w) => (
-            <Link key={w.href} href={w.href} className="group block">
+            <ToolGate key={w.href} feature={w.feature}><Link href={w.href} className="group block">
               <Card className="card-interactive flex h-full flex-col overflow-hidden">
                 <div className="flex items-center justify-center border-b border-border/70 bg-primary/[0.04] px-6 pb-3 pt-5">
                   <w.bild className="w-full max-w-[250px]" />
@@ -70,7 +80,7 @@ export default function WerkzeugePage() {
                   </span>
                 </div>
               </Card>
-            </Link>
+            </Link></ToolGate>
           ))}
 
           {/* Gestrichelt = noch nicht fertig (DESIGNSPRACHE § 4). */}

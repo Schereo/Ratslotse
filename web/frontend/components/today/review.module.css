@@ -1,0 +1,12 @@
+.row { transition: background-color 160ms ease; }
+.row:hover { background: hsl(var(--primary) / 0.045); }
+
+/* Only the rows that come with „n weitere": the ones above stay as they are. */
+@media (prefers-reduced-motion: no-preference) {
+  .added { animation: arrive 220ms ease-out both; }
+}
+@media (prefers-reduced-motion: reduce) { .row { transition: none; } }
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}

@@ -9,6 +9,7 @@ import { AbrufFehler } from "@/components/abruf-fehler";
 import { karteHref } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { Button, DetailSkeleton, EmptyState, Sheet, SheetContent, SheetTitle, toast } from "@/components/ui";
+import { COLUMN_END } from "@/lib/page-end";
 import { SEITEN_POLSTER } from "@/lib/vollbreit";
 import { useUltra } from "@/lib/use-ultra";
 import { StadtKarte, type KartenStufe } from "@/components/stadt-karte";
@@ -411,7 +412,7 @@ function Buehne() {
         )}
       </div>
 
-      <aside className="min-w-0 border-t border-border bg-card desk:w-[420px] ultra:desk:w-[840px] desk:shrink-0 desk:overflow-y-auto desk:border-l desk:border-t-0" aria-label={ortName ? `Tafel ${ortName}` : "Tafel Oldenburg"}>
+      <aside className={cn("min-w-0 border-t border-border bg-card desk:w-[420px] ultra:desk:w-[840px] desk:shrink-0 desk:overflow-y-auto desk:border-l desk:border-t-0", COLUMN_END)} aria-label={ortName ? `Tafel ${ortName}` : "Tafel Oldenburg"}>
         {stufe.art === "city" ? (
           <StadtTafel daten={daten} orte={orte} meine={meine} byName={byName} onOrt={zumOrt} onHoverOrt={setSchwebtOrt}
             themen={themenAn ? entitiesQ.data?.entities : undefined} wahl={wahl} />

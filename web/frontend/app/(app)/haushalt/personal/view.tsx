@@ -45,7 +45,7 @@ import { StellenPaare, StellenPaareLegende } from "@/components/haushalt/stellen
 import { Waffel } from "@/components/grafik/waffel";
 import { Einordnung } from "@/components/grafik/einordnung";
 import { Beleg, Quellenkontext, Quellenverzeichnis } from "@/components/haushalt/source";
-import { VorberichtZahlen, prefaceFiguresUrl } from "@/components/haushalt/vorbericht-zahlen";
+import { VorberichtZahlen, prefaceFiguresUrl, usePrefacePlanYear } from "@/components/haushalt/vorbericht-zahlen";
 import { LottiErklaert } from "@/components/haushalt/lotti-erklaert";
 import { cn } from "@/lib/utils";
 import { SchrittKicker, SchrittWeiter } from "@/components/haushalt/schritt-weiter";
@@ -94,6 +94,7 @@ export default function PersonalPage() {
   const jahrgaenge = useFetch<StellenplanDaten>("/council/budget/staff-plan");
   // Die Vorbericht-Karte steht unter den Hauptdaten, ihre Reihen sind fest.
   usePreload([prefaceFiguresUrl(PERSONNEL_SERIES.map((r) => r.key))]);
+  const vorberichtJahr = usePrefacePlanYear(PERSONNEL_SERIES);
   const alle = jahrgaenge.data?.editions ?? [];
   const aktJahr = year && alle.includes(year) ? year : alle.at(-1) ?? null;
 
@@ -157,19 +158,19 @@ export default function PersonalPage() {
   const [vglA, vglB] = vergleich;
 
   return (
-    <Quellenkontext keys={[...QUELLEN]} year={aktJahr}>
+    <Quellenkontext keys={[...QUELLEN]} year={aktJahr} ausgaben={{ budget_preface: vorberichtJahr }}>
       <div className="flex flex-col gap-4">
         {/* items-start statt items-end (24.08.): Rechts steht jetzt das
             Schritt-Zeichen über dem Quelle-Knopf — die Spalte ist so hoch wie
             der Text, eine Unterkanten-Ausrichtung hätte nichts mehr zu tun. */}
         <div className="flex items-start justify-between gap-5">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <SchrittKicker href="/haushalt/personal" />
             <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-[27px]">
               Personal und Stellenplan
             </h1>
           </div>
-          <div className="flex flex-none flex-col items-end gap-2.5">
+          <div className="hidden flex-none flex-col items-end gap-2.5 sm:flex">
             <SchrittPfad href="/haushalt/personal" />
             {quelleUrl && (
               <a href={quelleUrl} target="_blank" rel="noopener noreferrer"
@@ -204,8 +205,8 @@ export default function PersonalPage() {
               minibild={{
                 href: "#waffel",
                 label: besetztAnteil != null
-                  ? "Ausschnitt der Waffel — umrandet ist unbesetzt, klickt zu ihr"
-                  : "Ausschnitt der Waffel — klickt zu ihr",
+                  ? "Ausschnitt aus dem Schaubild unten, umrandet: unbesetzt"
+                  : "Ausschnitt aus dem Schaubild unten",
                 skizze: (
                   <span className="flex flex-wrap gap-[3px]">
                     {Array.from({ length: quadrate }, (_, i) => (
@@ -324,22 +325,6 @@ export default function PersonalPage() {
             </div>
           </div>
         </section>
-
-        {/* Was diese Seite bewusst nicht zeigt — sichtbar, nicht Kleingedrucktes
-            (H3-01); die Chips bleiben auf jedem Gerät stehen (H4-A). */}
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-          <span className="font-mono text-[9.5px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
-            Bewusst nicht auf der Seite
-          </span>
-          {["keine Summe A+B — steht in keinem Dokument",
-            "keine Namen, keine Organigramme",
-            "keine Ist-Personalausgaben je Gruppe"].map((c) => (
-            <span key={c}
-              className="rounded-full border border-dashed border-border px-2.5 py-1 text-[11px] text-muted-foreground">
-              {c}
-            </span>
-          ))}
-        </div>
 
         {/* Die Zahl zur Behauptung im Einstiegstext — aus dem Jahresabschluss
             und dem Haushaltsplan, nicht aus dem Stellenplan. Steht hinter der

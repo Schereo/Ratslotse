@@ -93,7 +93,11 @@ def zeilen_aus_pdf(pdf: bytes, gekippt: bool = False) -> list[Zeile]:
     Kante findet jeder Betrag seine Spalte trotzdem."""
     import pymupdf  # noqa: PLC0415 — bewusst optional wie in eigenbetriebe_abschluss
     aus: list[Zeile] = []
-    with pymupdf.open(stream=pdf, filetype="pdf") as doc:
+    try:
+        geoeffnet = pymupdf.open(stream=pdf, filetype="pdf")
+    except RuntimeError as e:  # FileDataError: empty, truncated or no PDF at all
+        raise GuvFehler(f"PDF lässt sich nicht öffnen ({e}).") from e
+    with geoeffnet as doc:
         for page in doc:
             dreh = page.rotation_matrix
             hoehe = page.rect.height

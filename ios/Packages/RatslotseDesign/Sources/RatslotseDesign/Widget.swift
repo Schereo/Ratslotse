@@ -115,7 +115,7 @@ public struct RatsWidget<Content: View, Trailing: View>: View {
 
     private var isDark: Bool { colorScheme == .dark }
     private var accentColor: Color { accent.color }
-    private var headerTint: Double { board ? 0.12 : (isDark ? 0.10 : 0.06) }
+    private var headerTint: Double { isDark ? 0.10 : 0.06 }
     private var tileTint: Double { isDark ? 0.20 : 0.13 }
     private var waveOpacity: Double { board ? 0.42 : (isDark ? 0.42 : 0.30) }
 
@@ -153,7 +153,7 @@ public struct RatsWidget<Content: View, Trailing: View>: View {
                 RatsIcon(glyph, size: 14)
                     .foregroundStyle(accentColor)
                     .frame(width: 26, height: 26)
-                    .background(accentColor.opacity(tileTint))
+                    .background(board ? RatsColor.card : accentColor.opacity(tileTint))
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                     .accessibilityHidden(true)
             }
@@ -175,7 +175,9 @@ public struct RatsWidget<Content: View, Trailing: View>: View {
         }
         .padding(EdgeInsets(top: 10, leading: 13, bottom: 13, trailing: 13))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(accentColor.opacity(headerTint))
+        // On the board the head stays blue: an accent laid over it turns grey
+        // (orange on „Fundstück"). The tile and the wave carry the colour.
+        .background(board ? .clear : accentColor.opacity(headerTint))
         .overlay(alignment: .bottom) {
             RatsWaveEdge()
                 .stroke(accentColor.opacity(waveOpacity), lineWidth: 1)
@@ -234,7 +236,7 @@ public struct RatsTimedWidget<Content: View>: View {
     }
 
     private var isDark: Bool { colorScheme == .dark }
-    private var headerTint: Double { board ? 0.12 : (isDark ? 0.10 : 0.06) }
+    private var headerTint: Double { isDark ? 0.10 : 0.06 }
     private var tileTint: Double { isDark ? 0.20 : 0.13 }
     private var waveOpacity: Double { board ? 0.42 : (isDark ? 0.42 : 0.30) }
 
@@ -245,7 +247,7 @@ public struct RatsTimedWidget<Content: View>: View {
                     RatsIcon(glyph, size: 15)
                         .foregroundStyle(accent.color)
                         .frame(width: 30, height: 30)
-                        .background(accent.color.opacity(tileTint))
+                        .background(board ? RatsColor.card : accent.color.opacity(tileTint))
                         .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                         .accessibilityHidden(true)
                 }
@@ -274,7 +276,7 @@ public struct RatsTimedWidget<Content: View>: View {
             }
             .padding(EdgeInsets(top: 10, leading: 13, bottom: 13, trailing: 13))
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(accent.color.opacity(headerTint))
+            .background(board ? .clear : accent.color.opacity(headerTint))
             .overlay(alignment: .bottom) {
                 RatsWaveEdge()
                     .stroke(accent.color.opacity(waveOpacity), lineWidth: 1)

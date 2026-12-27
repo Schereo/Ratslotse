@@ -20,7 +20,7 @@ import re
 
 from .email import email_ready, send_email
 from .push import push_ready, send_push
-from . import zugangslink
+from . import unsubscribe, zugangslink
 from .digest_email import APP_BASE_URL, render_html_email
 
 logger = logging.getLogger("kern.delivery")
@@ -51,14 +51,17 @@ def _plain(text_html: str, limit: int = 180) -> str:
     return (t[: limit - 1] + "…") if len(t) > limit else t
 
 
-def _send_push_and_prune(devices: list[dict], title: str, body: str, data: dict[str, str]) -> None:
-    """Send a push and drop the device tokens APNs/FCM reported as gone (app
+def _send_push_and_prune(devices: list[dict], title: str, body: str, data: dict[str, str]) -> bool:
+    """Send a push; did at least one device get it?
+
+    Also drops the device tokens APNs/FCM reported as gone (app
     deleted, token rotated), so future sends stop retrying them. Opens its own
     Store handle — same RATSLOTSE_DB-env/repo default as the cron scripts — because
     callers only pass owner dicts, not their DB connection. Best-effort."""
-    stale = send_push(devices, title, body, data)
+    accepted: list[str] = []
+    stale = send_push(devices, title, body, data, accepted)
     if not stale:
-        return
+        return bool(accepted)
     try:
         import os
         from pathlib import Path
@@ -77,6 +80,7 @@ def _send_push_and_prune(devices: list[dict], title: str, body: str, data: dict[
         logger.info("pruned %d stale push token(s)", len(stale))
     except Exception:
         logger.exception("pruning stale push tokens failed")
+    return bool(accepted)
 
 
 def wants_email(owner: dict) -> bool:
@@ -112,15 +116,14 @@ def push_quittung(owner: dict, title: str, text: str, url: str) -> bool:
     Briefanlass.
 
     Einzige Ausnahme ist das ausdrückliche ``off``: Wer alles abgeschaltet hat,
-    hört auch hier nichts. Rückgabe: wurde ein Push abgeschickt?
+    hört auch hier nichts. Rückgabe: hat mindestens ein Gerät ihn bekommen?
     """
     if owner.get("delivery_channel") == "off":
         return False
     devices = owner.get("push_tokens") or []
     if not devices or not push_ready():
         return False
-    _send_push_and_prune(devices, title, text, {"url": url})
-    return True
+    return _send_push_and_prune(devices, title, text, {"url": url})
 
 
 def _protokoll(store, owner: dict, anlass: str | None, subject: str,
@@ -159,22 +162,26 @@ def deliver_message(owner: dict, message_html: str, email_subject: str,
     sent: list[str] = []
     if wants_email(owner):
         try:
+            owner_id = owner.get("owner_id") or owner.get("id")
+            # Der Weg hinaus ohne Anmeldung (kern/unsubscribe.py): im Fuß und
+            # als Kopfzeile, aus der Mail-Programme ihren Knopf bauen.
+            tok = unsubscribe.token_for(owner_id, anlass)
             html = render_html_email(email_subject, message_html,
                                      greeting_name=owner.get("display_name"), anlass=anlass,
-                                     vorschau=push_text)
+                                     vorschau=push_text,
+                                     abmelde_url=unsubscribe.page_url(tok, APP_BASE_URL) if tok else None)
             # Anmeldelinks je Empfänger*in (kern/zugangslink.py) — nach der
-            # Hülle, damit auch ihr Fuß sie trägt (der Abmeldelink führt auf
-            # einen Schalter, den eine Link-Sitzung umlegen darf).
-            html = zugangslink.fuer_mail(store, owner.get("owner_id") or owner.get("id"),
-                                         anlass, html, APP_BASE_URL)
-            message_id = send_email(owner["email"], email_subject, html, text=None)
+            # Hülle, damit auch ihr Fuß sie trägt.
+            html = zugangslink.fuer_mail(store, owner_id, anlass, html, APP_BASE_URL)
+            message_id = send_email(owner["email"], email_subject, html, text=None,
+                                    headers=unsubscribe.headers(tok, APP_BASE_URL) if tok else None)
             sent.append("email")
             _protokoll(store, owner, anlass, email_subject, True, message_id)
         except Exception:
             logger.exception("email message send failed for %s", owner.get("email"))
             _protokoll(store, owner, anlass, email_subject, False, None)
-    if wants_push(owner):
-        _send_push_and_prune(owner["push_tokens"], email_subject,
-                             push_text or _plain(message_html), {"url": push_url})
+    if wants_push(owner) and _send_push_and_prune(
+            owner["push_tokens"], email_subject,
+            push_text or _plain(message_html), {"url": push_url}):
         sent.append("push")
     return sent

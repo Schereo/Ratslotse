@@ -58,6 +58,9 @@ public struct NoteKeysState: Codable, Sendable, Equatable {
 public struct NoteEntry: Codable, Sendable, Equatable {
     public let targetKind: String
     public let targetKey: String
+    /// The key the text was sealed for: an item may have another number by now
+    /// than when the note was written. Older servers leave it out.
+    public let sealedKey: String?
     public let kind: String
     public let iv: String
     public let ciphertext: String
@@ -71,8 +74,24 @@ public struct NoteEntry: Codable, Sendable, Equatable {
         case kind, iv, ciphertext, version, target
         case targetKind = "target_kind"
         case targetKey = "target_key"
+        case sealedKey = "sealed_key"
         case keyVersion = "key_version"
         case updatedAt = "updated_at"
+    }
+
+    /// The note, opened — `nil` if this key does not open it. `asked`: the
+    /// target the app wanted; whoever knows it does not go by the answer.
+    ///
+    /// `sealedKey` is the server's word and counts only within the same
+    /// session: an item may move in its agenda, a note never to another session
+    /// or decision (as on the web, `lib/notizen.ts::noteAad`).
+    public func document(dk: Data, asked: (kind: String, key: String)? = nil) -> NoteDocument? {
+        let target = asked ?? (targetKind, targetKey)
+        let place = { (key: String) in key.prefix { $0 != "|" } }
+        let sealed = sealedKey.flatMap { place($0) == place(target.key) ? $0 : nil } ?? target.key
+        return NotesCrypto.decrypt(iv: iv, ciphertext: ciphertext, dk: dk,
+                                   aad: NotesCrypto.aad(targetKind: target.kind, targetKey: sealed, kind: kind))
+            .flatMap { try? JSONDecoder().decode(NoteDocument.self, from: $0) }
     }
 }
 
@@ -99,12 +118,16 @@ public struct NoteUpload: Encodable, Sendable {
     public let ciphertext: String
     public let key_version: Int
     public let version: Int
+    /// The item's title as the council's system has it: if the agenda was
+    /// renumbered since the page was loaded, the server finds the item by it.
+    public let title: String?
 
-    public init(iv: String, ciphertext: String, keyVersion: Int, version: Int) {
+    public init(iv: String, ciphertext: String, keyVersion: Int, version: Int, title: String? = nil) {
         self.iv = iv
         self.ciphertext = ciphertext
         self.key_version = keyVersion
         self.version = version
+        self.title = title
     }
 }
 
@@ -144,9 +167,21 @@ public struct NotesDeleted: Decodable, Sendable, Equatable {
 
 /// Das Dokument einer Notiz. Kodiert genau wie `JSON.stringify({ text })` im
 /// Web — die Schlüssel sind dieselben, die Reihenfolge spielt beim Lesen keine Rolle.
-public struct NoteDocument: Codable, Sendable, Equatable {
+public struct NoteDocument: Codable, Sendable, Hashable {
     public var text: String
-    public init(text: String) { self.text = text }
+    /// Only in a transcript („Mein Mitschrieb"): what happened to the item, as
+    /// its owner saw it — accepted, rejected, postponed, noted. Never the
+    /// official result.
+    public var outcome: String?
+
+    public init(text: String, outcome: String? = nil) {
+        self.text = text
+        self.outcome = outcome
+    }
+
+    public var isEmpty: Bool {
+        outcome == nil && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
 }
 
 /// The data key and the version the server gave it. The two belong together:

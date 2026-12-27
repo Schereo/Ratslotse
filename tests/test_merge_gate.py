@@ -61,6 +61,37 @@ def test_uebersprungen_und_neutral_gelten_als_bestanden():
                    ("docs", "completed", "neutral")]) == "gruen"
 
 
+def test_a_restarted_run_without_its_check_is_not_green(monkeypatch):
+    """#2415, 24.12.2026: right after ``gh run rerun`` the app build was gone
+    from the checks, everything left was green (including a ``build`` of the
+    docs), and the gate merged. The run was already ``queued``. The answers
+    are the ones GitHub gave in that moment."""
+    answers = {
+        "check-runs": "test\tcompleted\tsuccess\nbuild\tcompleted\tsuccess",
+        "actions/runs": "Tests\tcompleted\tsuccess\niOS\tqueued\t—",
+    }
+    asked = []
+
+    def fake_gh(*args, **_kwargs):
+        path = next(a for a in args if a.startswith("repos/"))
+        asked.append(next(k for k in answers if k in path))
+        assert "--paginate" in args   # GitHub's first page ends after 30 entries
+        return answers[asked[-1]]
+
+    monkeypatch.setattr(tor, "gh", fake_gh)
+    assert urteil(tor.pruefungen("abc")) == "gruen"   # what the gate used to see
+    asked.clear()
+    assert urteil(tor.commit_state("abc")) == "wartet"
+    assert asked == ["check-runs", "actions/runs"]    # runs last, see commit_state
+
+
+def test_a_run_that_never_started_is_red():
+    """A workflow file GitHub cannot start produces no check at all, only a
+    failed run."""
+    assert urteil([("test", "completed", "success"),
+                   ("Lauf iOS", "completed", "startup_failure")]) == "rot"
+
+
 def test_hilfe_laeuft():
     ergebnis = subprocess.run([sys.executable, "scripts/merge_wenn_gruen.py", "--help"],
                               cwd=WURZEL, capture_output=True, text=True)

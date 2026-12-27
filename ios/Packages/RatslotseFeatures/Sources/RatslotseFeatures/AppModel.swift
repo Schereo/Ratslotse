@@ -50,7 +50,7 @@ public enum AppAppearance: String, CaseIterable, Sendable, Identifiable {
 enum CouncilSection: String, CaseIterable, Identifiable, Sendable {
     case decisions = "Beschlüsse"
     case sessions = "Sitzungen"
-    case map = "Stadtkarte"
+    case map = "Mein Viertel"
 
     var id: String { rawValue }
 }
@@ -114,9 +114,14 @@ public final class AppModel {
     /// not end up with whoever signs in next.
     public func setNotesKey(_ dk: Data, version: Int, owner: Int?) {
         guard let owner, owner == user?.id else { return }
+        openNotes(dk, version: version)
+        notesOnDevice = noteVault.save(NoteDataKey(key: dk, version: version), owner: owner)
+    }
+
+    private func openNotes(_ dk: Data, version: Int) {
         notesKey = dk
         notesKeyVersion = version
-        notesOnDevice = noteVault.save(NoteDataKey(key: dk, version: version), owner: owner)
+        sendPendingNotes()
     }
 
     /// The open key, if it is the one the server's keys are about. For
@@ -142,9 +147,7 @@ public final class AppModel {
             let owner = user?.id
             guard let list: NoteList = try? await api.get("/api/notes") else { return }
             var fits = list.notes.contains { n in
-                n.keyVersion == version && NotesCrypto.decrypt(
-                    iv: n.iv, ciphertext: n.ciphertext, dk: dk,
-                    aad: NotesCrypto.aad(targetKind: n.targetKind, targetKey: n.targetKey, kind: n.kind)) != nil
+                n.keyVersion == version && n.document(dk: dk) != nil
             }
             // Only shared notes: their keys are wrapped with it.
             if !fits, feature("notizen-teilen") {
@@ -168,13 +171,28 @@ public final class AppModel {
     /// goes with the lock, what is not stays until it is.
     @ObservationIgnored private var noteDrafts: [String: NoteDraft] = [:]
 
-    func noteDraft(targetKind: String, targetKey: String) -> NoteDraft {
+    func noteDraft(targetKind: String, targetKey: String, title: String?, kind: String = NoteDraft.note) -> NoteDraft {
         let owner = user?.id ?? 0
-        let id = "\(owner)|\(targetKind)|\(targetKey)"
+        let id = "\(owner)|\(targetKind)|\(targetKey)|\(kind)|\(title ?? "")"
         if let draft = noteDrafts[id] { return draft }
-        let draft = NoteDraft(api: api, owner: owner, defaults: defaults, targetKind: targetKind, targetKey: targetKey)
+        let draft = NoteDraft(api: api, owner: owner, defaults: defaults, targetKind: targetKind, targetKey: targetKey,
+                              title: title, kind: kind)
         noteDrafts[id] = draft
         return draft
+    }
+
+    /// Text written without a connection in an earlier run of the app goes out
+    /// as soon as the notes are open. Not only when its page opens again: the
+    /// item may stand under another number by then.
+    private func sendPendingNotes() {
+        guard let owner = user?.id, let dk = notesKey, let version = notesKeyVersion else { return }
+        for t in NotePending.targets(owner: owner, keyVersion: version, in: defaults) {
+            let draft = noteDraft(targetKind: t.kind, targetKey: t.key, title: t.title, kind: t.note)
+            Task {
+                await draft.oeffnen(dk: dk, keyVersion: version)
+                draft.sichern()
+            }
+        }
     }
 
     /// Signing out and „Neu anfangen": this account's, in memory and on the
@@ -188,13 +206,18 @@ public final class AppModel {
     /// Where „Alle als Datei sichern" writes. Readable text: gone with the lock.
     static let notesExportFile = FileManager.default.temporaryDirectory.appendingPathComponent("ratslotse-notizen.json")
 
+    /// What stands on the device in plain text for sharing. Also at the start:
+    /// the app may have been ended with the share sheet open.
+    private static func clearReadableNotes() {
+        try? FileManager.default.removeItem(at: notesExportFile)
+    }
+
     public func restoreNotesKey(owner: Int) {
 #if DEBUG
         // Visual QA: a notes key without typing a passphrase (`simctl`
         // cannot type) — `RATSLOTSE_DEBUG_NOTES_KEY=<base64>`.
         if notesKey == nil, let raw = ratsDebugValue("RATSLOTSE_DEBUG_NOTES_KEY"), let dk = Data(base64Encoded: raw) {
-            notesKey = dk
-            notesKeyVersion = 1
+            openNotes(dk, version: 1)
             return
         }
         if ratsDebugValue("RATSLOTSE_DEBUG_NOTES_ON_DEVICE") != nil { notesOnDevice = true; return }
@@ -205,8 +228,7 @@ public final class AppModel {
             // Von vor 12/2026, offen gemerkt: einmal noch ohne Rückfrage
             // öffnen und dabei hinter Face ID verlegen.
             if let dk = noteVault.loadLegacy(owner: owner) {
-                notesKey = dk.key
-                notesKeyVersion = dk.version
+                openNotes(dk.key, version: dk.version)
                 notesOnDevice = noteVault.save(dk, owner: owner)
                 if !notesOnDevice { noteVault.delete(owner: owner) }
             }
@@ -228,8 +250,7 @@ public final class AppModel {
             notesOnDevice = vault.stand(owner: owner) == .protected
             return false
         }
-        notesKey = dk.key
-        notesKeyVersion = dk.version
+        openNotes(dk.key, version: dk.version)
         return true
     }
 
@@ -243,13 +264,14 @@ public final class AppModel {
         if let since = notesBackgroundedAt, Date().timeIntervalSince(since) > Self.notesAutoLock {
             notesKey = nil
             noteDrafts = noteDrafts.filter { $0.value.offen }
-            try? FileManager.default.removeItem(at: Self.notesExportFile)
+            Self.clearReadableNotes()
         }
         notesBackgroundedAt = nil
         // Without a connection when it was written: now perhaps with one.
         // Only this account's — the token is the one signed in now.
         if let owner = user?.id {
             for (id, draft) in noteDrafts where id.hasPrefix("\(owner)|") { draft.sichern() }
+            sendPendingNotes()
         }
     }
 
@@ -345,6 +367,7 @@ public final class AppModel {
             Task { @MainActor in self?.isOffline = !available }
         }
         network.start()
+        Self.clearReadableNotes()
         // Ein 401 mitten in der Sitzung meldet der Client hier — einmal, s.
         // `APIClient.onUnauthorized`.
         let client = api
@@ -669,6 +692,10 @@ public final class AppModel {
     /// Gesetzt über `lottiPageTitle(_:for:model:)`.
     public var pageTitles: [AppRoute: String] = [:]
 
+    /// Height of the bar a pushed page has at its bottom (`FollowAlongView`);
+    /// Lotti's button floats above it.
+    var pageBarHeight: Double = 0
+
     /// Die Überschrift, die im Lotti-Blatt als „Du bist auf: …" steht.
     ///
     /// Erst der geladene Name der Seite, wie im Web (dort die `h1`); die
@@ -682,6 +709,7 @@ public final class AppModel {
             case .movement: return "Eine Idee aus anderen Städten"
             case .ideas: return "Ideen aus anderen Städten"
             case .sessions: return "Eine Sitzung"
+            case .followAlong: return "Mitlesen"
             case .person: return "Eine Person im Rat"
             case .topic: return "Ein Themenfeld"
             case .place: return "Ein Ort in Oldenburg"
@@ -691,6 +719,7 @@ public final class AppModel {
             case .analysis: return "Auswertung"
             case .saved: return "Merkliste"
             case .majorities: return "Mehrheitsrechner"
+            case .sessionPreparation: return "Sitzungsvorbereitung"
             case .notes: return "Meine Notizen"
             default: break
             }
@@ -704,9 +733,18 @@ public final class AppModel {
             switch councilSection {
             case .decisions: return "Beschlüsse"
             case .sessions: return "Sitzungen"
-            case .map: return "Stadtkarte"
+            case .map: return "Mein Viertel"
             }
         }
+    }
+
+    /// Follows the conversation named by a closing frame. A dead id must go:
+    /// sent along again, it keeps every further round from being stored.
+    /// `asker` is the account that asked — an answer may outlast a sign-out.
+    func followConversation(_ event: SSEEvent, asker: Int?) {
+        guard asker != nil, user?.id == asker else { return }
+        if let id = event.conversationID { setActiveConversationID(id) }
+        else if event.conversationIsGone { setActiveConversationID(nil) }
     }
 
     public func setActiveConversationID(_ id: Int?) {
@@ -853,7 +891,7 @@ public final class AppModel {
         knownNoteKeys = nil
         notesKeyVersion = nil
         noteVault.delete()
-        try? FileManager.default.removeItem(at: Self.notesExportFile)
+        Self.clearReadableNotes()
         pendingNotesPasskey = nil
         // A mail link opened under this account must not count for the next.
         pendingMailOrigin = nil
@@ -951,10 +989,17 @@ public final class AppModel {
         // Beschluss — dorthin führt erst das Blatt.
         case let .noteInvite(id, address, secret):
             noteInvite = NoteInviteRequest(inviteID: id, address: address, secret: secret)
-        case .sessions:
+        // An item belongs to its session: the iPad sidebar marks „Sitzungen",
+        // and going back leads there instead of to „Start".
+        case .sessions, .agendaItem:
             selectedTab = .council
             councilSection = .sessions
             navigation = [route]
+        case let .followAlong(ksinr, _):
+            // The way back leads to the agenda, as when one came from there.
+            selectedTab = .council
+            councilSection = .sessions
+            navigation = [.sessions(ksinr: ksinr, tops: []), route]
         default:
             selectedTab = tab(for: route)
             navigation = [route]
@@ -1104,7 +1149,7 @@ public final class AppModel {
 
     private func tab(for route: AppRoute) -> AppTab {
         switch route {
-        case .decision, .movement, .ideas, .sessions, .person, .topic, .place: .council
+        case .decision, .movement, .ideas, .sessions, .followAlong, .person, .topic, .place: .council
         case .quiz, .subscriptions: .today
         case .analysis: .council
         case .admin: .account

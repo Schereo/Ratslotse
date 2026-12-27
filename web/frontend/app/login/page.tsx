@@ -11,6 +11,7 @@ import { pruefeZugangslink, zugangAusLoginSuche } from "@/lib/zugangslink";
 import { useAuth } from "@/lib/auth";
 import { Button, Input, PasswordInput } from "@/components/ui";
 import { AuthShell } from "@/components/auth-shell";
+import { MitgebrachteFrage, useMitgebrachteFrage } from "@/components/landing/carried-question";
 import { AppleSignInButton } from "@/components/apple-sign-in-button";
 import { OderTrenner, PasskeyKnopf, passkeyMeldung, usePasskeyAnmeldung } from "@/components/passkey-knopf";
 import { ZugangslinkDialog } from "@/components/zugangslink-dialog";
@@ -41,6 +42,7 @@ export default function LoginPage() {
   // Seit 26a führt der Willkommens-Auftakt hierher — wer von dort kommt, ist
   // gerade zum ersten Mal da und wäre mit „Willkommen zurück" falsch begrüßt.
   const weiter = useWeiterSuffix();
+  const frage = useMitgebrachteFrage();
   const [firstRun, setFirstRun] = useState(false);
   useEffect(() => {
     const check = () => {
@@ -147,6 +149,8 @@ export default function LoginPage() {
         <p className="mt-3 text-sm text-muted-foreground">
           {firstRun
             ? "Erstelle nur noch dein Konto, dann richten wir Ratslotse gemeinsam ein."
+            : frage
+              ? "Melde dich an, dann bekommst du die Antwort mit Quellen."
             : weiter
               // Kam man über einen Link auf eine Seite mit Konto-Pflicht, sagte
               // die Anmeldung bis 10/2026 nur „Willkommen zurück" — wer noch
@@ -160,6 +164,7 @@ export default function LoginPage() {
             <Link href={`/register${weiter}`} className="font-medium textlink">Kostenlos registrieren</Link>
           </p>
         )}
+        <MitgebrachteFrage frage={frage} />
         {linkHinweis && (
           <div role="status" className="mt-4 flex items-start gap-2.5 rounded-xl border border-border bg-muted/60 px-3.5 py-3 text-sm text-foreground">
             <MailWarning className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />

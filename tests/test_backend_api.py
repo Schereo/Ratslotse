@@ -1061,6 +1061,7 @@ def test_haushalt_datenstand_nennt_alle_schichten(client):
                               "enterprise_accounts", "company_accounts",
                               "holding_quarterly",
                               "schulden", "loans", "liquidity",
+                              "supplementary_approvals", "donations",
                               "lsn_steuerkraft", "lsn_realsteuern",
                               "lsn_gewerbesteuer", "bundesvergleich", "regionalstatistik"}
     # Die Wirtschaftspläne der Eigenbetriebe: die einzige Schicht, deren
@@ -1900,18 +1901,39 @@ def test_themen_bubble_verstummt_nach_uebersichtsbesuch(client):
     _register(client)
     tid = client.post("/api/topics",
                       json={"name": "Radwege", "description": "Ausbau in Oldenburg"}).json()["id"]
+    other = client.post("/api/topics",
+                        json={"name": "Schulweg", "description": "Sicher zur Schule"}).json()["id"]
+    recent = (date.today() - timedelta(days=30)).isoformat()
+    first, second = _seed_datierte_beschluesse([recent, recent])
+    # Matched just now, but decided long ago: minutes that were read again.
+    old, = _seed_schulbegleitung(1)
     from kern.store import Store
     store = Store(RATSLOTSE_DB)
     try:
-        store.save_topic_decision_matches(tid, 1, [(101, 0.9), (102, 0.8)])
+        # 999999 does not exist (any more), `second` matches both topics.
+        store.save_topic_decision_matches(tid, 1, [(first, 0.9), (second, 0.8), (999999, 0.8)])
+        store.save_topic_decision_matches(other, 1, [(second, 0.8), (old, 0.8)])
     finally:
         store.close()
 
-    assert client.get("/api/topics/unread-count").json()["total"] == 2
-    assert client.post("/api/topics/overview-seen", json={}).status_code == 200
-    assert client.get("/api/topics/unread-count").json()["total"] == 0
-    # Das Thema selbst meldet weiterhin seine zwei neuen Treffer.
-    assert client.get("/api/topics").json()[0]["unread_count"] == 2
+    def new() -> int:
+        """The menu and the list on „Heute" — always the same number."""
+        hits = client.get("/api/today/topic-hits").json()
+        assert hits["total"] == sum(len(h["decision_ids"]) for h in hits["hits"]) == client.get("/api/topics/unread-count").json()["total"]
+        return hits["total"]
+
+    assert new() == 2
+    previous = client.post("/api/topics/overview-seen", json={}).json()["previous"]
+    assert previous is None and new() == 0
+    # Das Thema selbst meldet weiterhin seine neuen Treffer.
+    assert {t["name"]: t["unread_count"] for t in client.get("/api/topics").json()}["Schulweg"] == 1
+    # „Wieder einblenden" nimmt den Blick zurück; ein zweiter Blick bleibt.
+    assert client.post("/api/topics/overview-seen/undo").status_code == 200
+    assert new() == 2
+    client.post("/api/topics/overview-seen", json={})
+    later = client.post("/api/topics/overview-seen", json={}).json()["previous"]
+    client.post("/api/topics/overview-seen/undo", params={"previous": later})
+    assert new() == 0
     # Ohne Login geht gar nichts.
     client.cookies.clear()
     assert client.post("/api/topics/overview-seen", json={}).status_code in (401, 403)
@@ -2124,6 +2146,43 @@ def test_geaenderte_beschreibung_rechnet_sofort_neu(client, monkeypatch):
     assert client.get("/api/topics").json()[0]["decision_count"] == len(ids)
 
 
+def test_neues_oder_geaendertes_thema_schickt_den_watcher_noch_einmal_hin(client, monkeypatch):
+    """The watcher skips an agenda it knows: a new topic was never held against
+    it, a changed one stayed with the old text (12/2026). The matches stay
+    until it has looked: without them "the agenda is out" went out again, and
+    the result of a session on the same day never."""
+    from council.scraper import AgendaItem, CouncilSession
+    from council.store import CouncilStore
+    from kern.store import Store
+
+    owner_id = _register(client).json()["id"]
+    _abgleich_liefert(monkeypatch, [])
+    alt, anderes = (client.post("/api/topics", json={"name": n, "description": "d"}).json()["id"]
+                    for n in ("Radwege", "Theater"))
+    council = CouncilStore(COUNCIL_DB)
+    for ksinr, tag in ((9101, "2099-01-10"), (9102, "2020-01-10")):
+        council.save_session(CouncilSession(ksinr, "Verkehrsausschuss", tag, "17:00", "Fleiwa", agenda_items=[
+            AgendaItem("Ö 3", "Radweg an der Hunte"), AgendaItem("Ö 4", "Theater")]))
+    council.close()
+    st = Store(RATSLOTSE_DB)
+    for ksinr in (9101, 9102):
+        st.replace_agenda_matches(owner_id, ksinr, "h", {alt: ["Ö 3"], anderes: ["Ö 4"]})
+
+    # The same text again changes nothing.
+    client.put(f"/api/topics/{alt}", json={"name": "Radwege", "description": "d"})
+    assert st.agenda_classified_hash(owner_id, 9101) == "h"
+    before = st.agenda_matches_by_topic(owner_id)
+    assert client.put(f"/api/topics/{alt}", json={"name": "Schwimmbad", "description": "d"}).status_code == 200
+    assert st.agenda_classified_hash(owner_id, 9101) is None
+    assert st.agenda_matches_by_topic(owner_id) == before and len(before[alt]) == 2
+
+    st.replace_agenda_matches(owner_id, 9101, "h", {alt: ["Ö 3"], anderes: ["Ö 4"]})
+    assert client.post("/api/topics", json={"name": "Kitas", "description": "d"}).status_code == 201
+    assert st.agenda_classified_hash(owner_id, 9101) is None
+    assert st.agenda_matches_by_topic(owner_id) == before
+    st.close()
+
+
 def test_gescheiterter_abgleich_laesst_den_bestand_stehen(client, monkeypatch):
     """Fällt die Rechnung beim Speichern aus, darf die Karte nicht auf 0
     fallen: Die gespeicherten Treffer sind unberührt und bleiben die Antwort."""
@@ -2174,7 +2233,8 @@ def _seed_datierte_beschluesse(tage: list[str]) -> list[int]:
 
 def test_heute_widget_zaehlt_und_liest_eindeutige_ungelesene_beschluesse(client):
     owner_id = _register(client).json()["id"]
-    ids = _seed_datierte_beschluesse(["2026-09-10", "2026-09-09", "2026-08-01"])
+    ids = _seed_datierte_beschluesse(
+        [(date.today() - timedelta(days=n)).isoformat() for n in (10, 11, 50)])
     st = Store(RATSLOTSE_DB)
     rad = st.add_topic(owner_id, "Radwege", "Radwege")
     schule = st.add_topic(owner_id, "Schulwege", "Schulwege")
@@ -2196,7 +2256,7 @@ def test_heute_widget_zaehlt_und_liest_eindeutige_ungelesene_beschluesse(client)
     assert widget["topic_count"] == 2
     assert widget["total"] == 3
     assert widget["unread_decisions"] == 1
-    assert widget["unread_total"] == 3  # alter Zähler bleibt kompatibel
+    assert widget["unread_total"] == 2  # je Thema gezählt, wie die Abzeichen
 
     url = f"/api/topics/decisions/{ids[-1]}/seen"
     response = client.post(url)
@@ -7286,8 +7346,7 @@ def test_deep_research_stop_teilbericht_und_verwaiste(client, monkeypatch):
         }
         deepresearch._registry[job_id] = job
         job.stop.set()
-        deepresearch._finish(job)
-        store.deep_job_update(job_id, "gestoppt")
+        deepresearch._gestoppt(job, RATSLOTSE_DB)
 
         r = client.post(f"/api/council/deep-research/{job_id}/stop")
         assert r.status_code == 409  # schon beendet — kein Doppel-Stopp
@@ -7296,6 +7355,8 @@ def test_deep_research_stop_teilbericht_und_verwaiste(client, monkeypatch):
                             lambda question, cands, **k: iter(["Bisheriger Stand [5]."]))
         assert client.post(f"/api/council/deep-research/{job_id}/partial-report").status_code == 200
         events = _deep_events(client, job_id)  # wartet auf den Teilbericht-Thread
+        # The app comes back at its old counter and leaves at a „gestoppt“.
+        assert not [e for e in events if e["type"] == "gestoppt"]
         done = next(e for e in events if e["type"] == "done")
         assert done["teilbericht"] is True
         snap = client.get(f"/api/council/deep-research/{job_id}").json()
@@ -8020,6 +8081,8 @@ def test_haushalt_schulden_liefert_die_dritte_zahl_mit_ihren_warnsaetzen(client)
     # Zahl gelesen werden darf, und ändert sich mit jeder Ausgabe.
     assert 0.58 < i["share_below_50"] < 0.59
     assert "haftet sie nicht" in i["scope_note"]
+    # The sentence warns of the number that stands beside it, not of an old one.
+    assert "740 Millionen Euro" in i["scope_note"]
     assert "keine Zeitreihe" in i["no_series_note"]
 
 
@@ -8587,7 +8650,7 @@ def test_zahl_der_woche_zaehlt_wie_die_liste(client):
     if zahl["kind"] != "count":
         pytest.skip("ein Betrag im Fenster — die Karte zeigt dann keine Anzahl")
     # So fragt die Seite hinter dem Link: Reiter „Beschlüsse“ = category=vote
-    # (web/frontend/app/(app)/council/view.tsx, `mode`).
+    # (web/frontend/components/council-search/use-decision-search.ts, `mode`).
     liste = client.get("/api/council/decisions",
                        params={"date_from": zahl["date_from"], "category": "vote", "limit": 1}).json()
     assert zahl["count"] == liste["total"] == 2

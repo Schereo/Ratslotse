@@ -138,12 +138,12 @@ function FieldChips({ data, field, setField }: {
   return (
     <ScrollZeile role="group" aria-label="Nach Themenfeld filtern" className={CHIPS}>
       <button type="button" aria-pressed={field === null} onClick={() => setField(null)} className={cn(chip, field === null ? on : off)}>
-        Alle <span className="font-mono text-[10.5px] opacity-80">{data.count}</span>
+        Alle <span className="font-mono text-[10.5px]">{data.count}</span>
       </button>
       {data.fields.map((f) => (
         <button key={f.key} type="button" aria-pressed={field === f.key}
           onClick={() => setField(field === f.key ? null : f.key)} className={cn(chip, field === f.key ? on : off)}>
-          {f.label} <span className="font-mono text-[10.5px] opacity-80">{f.count}</span>
+          {f.label} <span className="font-mono text-[10.5px]">{f.count}</span>
         </button>
       ))}
     </ScrollZeile>
@@ -286,7 +286,7 @@ function PlanRow({ plan, axis, showField, index, stagger, extra }: {
         <div className={TITLE_CELL}>
           <h4 className="flex items-start gap-2">
             <Link href={planHref(plan.key)} prefetch={false} onClick={goto}
-              className={cn("min-w-0 flex-1 break-words text-quelle font-semibold leading-snug text-foreground hover:text-primary focus-visible:outline-none",
+              className={cn("min-w-0 flex-1 break-words py-px text-quelle font-semibold leading-snug text-foreground hover:text-primary focus-visible:outline-none",
                 expandable ? "relative z-[1] rounded-sm hover:underline focus-visible:ring-2 focus-visible:ring-ring"
                   : "after:absolute after:inset-0 after:content-[''] group-hover:text-primary focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring")}>
               {plan.title}
@@ -353,7 +353,7 @@ function GroupCard({ group, axis, splitByField, showField, stagger, hint, remain
           <span className="font-mono text-meta text-muted-foreground">{group.plans.length}</span>
         </div>
         <div className={cn(LANE_CELL, "@container/axis relative")}>
-          <ZoomLane><ZoomedAxis axis={axis} /></ZoomLane>
+          <ZoomLane label="Zeitachse, mit den Pfeiltasten verschieben"><ZoomedAxis axis={axis} /></ZoomLane>
           {/* Am Schreibtisch die Lupen auf der Achse; auf dem Telefon zoomen zwei Finger. */}
           <ZoomButtons className="absolute inset-y-0 right-0 hidden desk:flex" />
         </div>

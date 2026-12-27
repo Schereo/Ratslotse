@@ -46,22 +46,22 @@ def test_der_gewinner_steht_vorn_und_alle_anteile_sind_aus_seiner_sicht(analysis
     assert (rohr["votes_first"], rohr["votes_runoff"]) == (25852, 30792)  # 1. Wg amtlich (16.09.)
     # Exakt aus den Stimmen — die Stadt schreibt 30,54 und 51,55 (gerundet).
     assert rohr["share_first_pct"] == pytest.approx(100 * 25852 / 84660, abs=1e-6)
-    assert rohr["share_runoff_pct"] == pytest.approx(100 * 30792 / 59734, abs=1e-6)
-    assert analysis["result_status"] == "vorlaeufig"
+    assert rohr["share_runoff_pct"] == pytest.approx(100 * 30792 / 59737, abs=1e-6)
+    assert analysis["result_status"] == "amtlich"
 
 
 def test_stadt_stimmt_mit_den_zahlen_der_stadt(analysis):
     city = analysis["city"]
     assert city["districts"] == 133
     assert city["votes_first"] == {"rohr": 25852, "prange": 28076}
-    assert city["votes_runoff"] == {"rohr": 30792, "prange": 28942}
-    assert (city["voters_first"], city["voters_runoff"]) == (85983, 60096)
+    assert city["votes_runoff"] == {"rohr": 30792, "prange": 28945}
+    assert (city["voters_first"], city["voters_runoff"]) == (85983, 60095)
     # Wählende aller Bezirke durch Wahlberechtigte der Urnenbezirke — und das
     # ist genau die Beteiligung, die die Stadt meldet.
     assert city["turnout_first_pct"] == pytest.approx(100 * 85983 / 135513, abs=1e-6)  # Stadt: 63,45
-    assert city["turnout_runoff_pct"] == pytest.approx(100 * 60096 / 135299, abs=1e-6)  # Stadt: 44,42
+    assert city["turnout_runoff_pct"] == pytest.approx(100 * 60095 / 135299, abs=1e-6)  # Stadt: 44,42
     assert city["share_first_pct"]["rohr"] == pytest.approx(100 * 25852 / (25852 + 28076), abs=1e-6)  # an den BEIDEN
-    assert city["swing_pts"] == pytest.approx(100 * 30792 / 59734 - 100 * 25852 / 53928, abs=1e-6)
+    assert city["swing_pts"] == pytest.approx(100 * 30792 / 59737 - 100 * 25852 / 53928, abs=1e-6)
 
 
 def test_die_ausgeschiedenen_summieren_sich_zum_rest_des_ersten_wahlgangs(analysis):
@@ -87,7 +87,7 @@ def test_wahlbereiche_decken_die_stadt_ab_und_rohr_legt_ueberall_zu(analysis):
     areas = analysis["areas"]
     assert [a["label"] for a in areas] == [f"Wahlbereich {r}" for r in ("I", "II", "III", "IV", "V", "VI")]
     assert sum(a["districts"] for a in areas) == 133
-    assert sum(a["votes_runoff"]["prange"] for a in areas) == 28942
+    assert sum(a["votes_runoff"]["prange"] for a in areas) == 28945
     assert all(a["swing_pts"] > 0 for a in areas)
     assert {a["number"]: a["swing_pts"] for a in areas}[6] == max(a["swing_pts"] for a in areas)
     assert all(a["turnout_runoff_pct"] < a["turnout_first_pct"] for a in areas)
@@ -100,8 +100,8 @@ def test_fuenftel_aufholen_wo_er_schwach_war(analysis):
     firsts = [q["share_first_pct"] for q in quintiles]
     assert firsts == sorted(firsts)
     assert quintiles[0]["swing_pts"] > quintiles[-1]["swing_pts"]
-    # Exakt −0,3513 (mit dem amtlichen ersten Wahlgang).
-    assert analysis["catch_up_r"] == pytest.approx(-0.3513, abs=0.0005)
+    # Exakt −0,3502 (both rounds with their official results).
+    assert analysis["catch_up_r"] == pytest.approx(-0.3502, abs=0.0005)
 
 
 def test_gedrehte_bezirke_und_bezirke_vorn(analysis):
@@ -115,12 +115,12 @@ def test_die_hochrechnung_des_abends_im_rueckblick(analysis):
     eingefrorenen Verlauf (50 Stände, 16:14–17:24 UTC)."""
     review = analysis["projection_review"]
     assert review is not None and len(review["points"]) == 50
-    assert review["final_share_pct"] == pytest.approx(51.5485, abs=0.0001)
+    assert review["final_share_pct"] == pytest.approx(51.5459, abs=0.0001)
     # Ab dem ersten Bezirk auf Rohr — die bloße Auszählung erst ab 58.
     assert review["projection_right_from"] == 1
     assert review["counted_right_from"] == 58
     assert review["counted_lead_changes"] == 3
-    assert review["max_error_after_min_pts"] == pytest.approx(52.5 - 100 * 30792 / 59734, abs=1e-6)
+    assert review["max_error_after_min_pts"] == pytest.approx(52.5 - 100 * 30792 / 59737, abs=1e-6)
     assert review["first_chance"]["reports_received"] == 21 and review["first_chance"]["chance_pct"] == 99
     assert review["chance_always_winner"] is True
     last = review["points"][-1]

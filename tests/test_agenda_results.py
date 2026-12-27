@@ -52,6 +52,16 @@ def test_missing_decisions_are_the_printed_results_the_minutes_left_out():
         ("8.1", "accepted"), ("9", "postponed")]
 
 
+def test_a_neighbour_with_the_same_beginning_covers_only_its_own_item():
+    """ASUK, 12.11.2020: 33 items "Leitantrag … Punkt 7.1/7.2/…", some without a decision."""
+    head = "Leitantrag Fridays for Future – Ergebnisse aus dem Workshop - Punkt "
+    items = [{"item_number": f"Ö 7.{n}", "title": f"{head}7.{n} Beschluss: zurückgestellt/abgesetzt",
+              "template_number": "20/0755", "kvonr": 7, "is_public": 1} for n in (1, 2, 3, 4)]
+    stored = [{"item_number": "7.1", "title": f"{head}7.1", "kvonr": 7},
+              {"item_number": "7.2/7.3", "title": f"{head}7.2 und 7.3", "kvonr": 7}]
+    assert [d["item_number"] for d in missing_decisions(items, stored)] == ["7.4"]
+
+
 def test_added_decisions_take_their_place_and_leave_the_others_alone(tmp_path):
     store = CouncilStore(tmp_path / "c.sqlite")
     for pos, (kind, number) in enumerate([("decision", "8.2"), ("subvote", None), ("decision", "10")]):

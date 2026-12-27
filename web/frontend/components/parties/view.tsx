@@ -13,6 +13,7 @@ import type { ApiAntwort } from "@/lib/vertrag";
 import { Disputes } from "./disputes";
 import { FactionList } from "./faction-list";
 import { PAGE, PageHead, PAIR, STAGE, StageTitle } from "./frame";
+import { MotionResults } from "./motion-results";
 import { Amendments, PreviousTerm } from "./previous-term";
 import { SeatArc } from "./seat-arc";
 import { PartiesSkeleton } from "./skeleton";
@@ -64,7 +65,10 @@ export function PartiesView() {
       ) : (
         <>
           <PreviousTerm previous={data.previous} />
-          <Amendments previous={data.previous} />
+          <div className={PAIR}>
+            <MotionResults previous={data.previous} />
+            <Amendments previous={data.previous} />
+          </div>
         </>
       )}
     </div>

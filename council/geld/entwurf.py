@@ -82,7 +82,7 @@ class Store(StoreBasis):
         # Fehlt sie im Baustein, hält das Modell eine der beiden für falsch.
         ao = zeilen.get(budget_draft.ITEM_EXTRAORDINARY)
         return {
-            "year": d["year"], "previous_year": d["previous_year"],
+            "year": d["year"], "previous_year": d["previous_year"], "adopted_on": d["adopted_on"],
             "totals": d["totals"], "previous": d["previous"],
             "annual_result": (d["totals"]["result"] + ao["amount"]) if ao else None,
             "bridge": d["bridge"], "areas": d["areas"], "movers": d["movers"],
@@ -142,9 +142,15 @@ def block(data: dict | None) -> str:
         z.append("- Nächste Beratungen des Entwurfs: " + "; ".join(
             f"{t_['date'][8:10]}.{t_['date'][5:7]}.{t_['date'][:4]} {t_['committee']}"
             for t_ in data["upcoming"]))
-    return (f"\nHAUSHALTSENTWURF {j} — der Entwurf der VERWALTUNG, Stand der Einbringung. Der Rat "
-            "hat ihn NOCH NICHT\nbeschlossen und kann ihn ändern: Schreibe „Entwurf“ und „plant die "
-            "Verwaltung“, nie „beschlossen“.\nDas ordentliche Ergebnis ist das, was die "
+    if data.get("adopted_on"):
+        stand = (f"Der Rat hat den Haushalt {j} am {geld.de_tag(data['adopted_on'])}\nBESCHLOSSEN; der "
+                 "beschlossene Plan mit den Änderungen des Rates liegt hier noch nicht vor.\nDie Zahlen "
+                 "unten sind also die des Entwurfs: Sag beides dazu.")
+    else:
+        stand = ("Der Rat hat ihn NOCH NICHT\nbeschlossen und kann ihn ändern: Schreibe „Entwurf“ "
+                 "und „plant die Verwaltung“, nie „beschlossen“.")
+    return (f"\nHAUSHALTSENTWURF {j} — der Entwurf der VERWALTUNG, Stand der Einbringung. {stand}\n"
+            "Das ordentliche Ergebnis ist das, was die "
             f"Haushaltsseite zeigt. Jahr immer nennen, NIE mit [id]{geld.beleg_text(data.get('beleg'))}:\n"
             + "\n".join(z) + "\n")
 

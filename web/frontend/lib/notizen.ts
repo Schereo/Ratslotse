@@ -147,14 +147,25 @@ export type NoteArt = NoteEntry["kind"];
 const pfad = (kind: TargetKind, key: string, art: NoteArt) =>
   `/notes/${kind}/${encodeURIComponent(key)}/${art}`;
 
+/** The item's title beside its key: if the agenda was renumbered since the
+ *  page was loaded, the server finds the item by it. */
+export const titleQuery = (title?: string) => (title ? `&title=${encodeURIComponent(title)}` : "");
+
 export interface Loaded<T> { doc: T | null; version: number; updatedAt: string; lesbar: boolean }
 
+/** What a note is bound to when decrypting. `sealed_key` is the server's word
+ *  and counts only within the same session: an item may move in its agenda, a
+ *  note never to another session or decision — then it stays unreadable.
+ *  Where the page knows what it asked for, it passes that, not the answer's. */
+export const noteAad = (n: Pick<NoteEntry, "target_kind" | "target_key" | "sealed_key" | "kind">) =>
+  k.aad(n.target_kind, n.sealed_key.split("|")[0] === n.target_key.split("|")[0] ? n.sealed_key : n.target_key, n.kind);
+
 /** Eine Notiz (`note`) oder ein Mitschrieb (`transcript`) zu einem Ziel. */
-export async function loadDoc<T>(dk: CryptoKey, kind: TargetKind, key: string, art: NoteArt): Promise<Loaded<T> | null> {
-  const r = await api.get<ApiAntwort<"/notes">>(`/notes?target_kind=${kind}&target_key=${encodeURIComponent(key)}`);
+export async function loadDoc<T>(dk: CryptoKey, kind: TargetKind, key: string, art: NoteArt, title?: string): Promise<Loaded<T> | null> {
+  const r = await api.get<ApiAntwort<"/notes">>(`/notes?target_kind=${kind}&target_key=${encodeURIComponent(key)}${titleQuery(title)}`);
   const n = r.notes.find((x) => x.kind === art);
   if (!n) return null;
-  const doc = await k.decryptNote<T>(dk, k.aad(kind, key, art), n.iv, n.ciphertext);
+  const doc = await k.decryptNote<T>(dk, noteAad({ target_kind: kind, target_key: key, sealed_key: n.sealed_key, kind: art }), n.iv, n.ciphertext);
   return { doc, version: n.version, updatedAt: n.updated_at, lesbar: doc != null };
 }
 
@@ -168,12 +179,13 @@ export const encryptDoc = <T>(dk: CryptoKey, kind: TargetKind, key: string, art:
   k.encryptNote(dk, k.aad(kind, key, art), doc);
 
 /** `fertig`: derselbe Text, schon verschlüsselt (`encryptDoc`) — damit das
- *  Speichern beim Verlassen der Seite nicht auf WebCrypto warten muss. */
+ *  Speichern beim Verlassen der Seite nicht auf WebCrypto warten muss.
+ *  `title`: see `titleQuery`. */
 export async function saveDoc<T>(dk: CryptoKey, keyVersion: number, kind: TargetKind, key: string, art: NoteArt,
-  doc: T, baseVersion: number, fertig?: NoteBlob): Promise<SaveResult<T>> {
+  doc: T, baseVersion: number, fertig?: NoteBlob, title?: string): Promise<SaveResult<T>> {
   const blob = fertig ?? await encryptDoc(dk, kind, key, art, doc);
   try {
-    const n = await api.put<NoteEntry>(pfad(kind, key, art), { ...blob, key_version: keyVersion, version: baseVersion },
+    const n = await api.put<NoteEntry>(pfad(kind, key, art), { ...blob, key_version: keyVersion, version: baseVersion, title },
       { keepalive: true });
     return { ok: true, version: n.version, updatedAt: n.updated_at };
   } catch (e) {
@@ -195,16 +207,16 @@ async function konfliktAus<T>(e: unknown, dk: CryptoKey, keyVersion: number, kin
   if (!current) return { ok: false, conflict: null };
   // Under another key: not to be read here, and so nothing to choose between.
   if (current.key_version !== keyVersion) return { ok: false, conflict: null, neuerSchluessel: true };
-  const alt = await k.decryptNote<T>(dk, k.aad(kind, key, art), current.iv, current.ciphertext);
+  const alt = await k.decryptNote<T>(dk, noteAad({ target_kind: kind, target_key: key, sealed_key: current.sealed_key, kind: art }), current.iv, current.ciphertext);
   return { ok: false, conflict: { doc: alt, version: current.version, updatedAt: current.updated_at, lesbar: alt != null } };
 }
 
 /** Löschen heißt: genau die Fassung, auf der das leere Feld beruht. Hat ein
  *  anderes Gerät inzwischen weitergeschrieben, kommt dessen Stand zurück. */
 export async function deleteDoc<T>(dk: CryptoKey, keyVersion: number, kind: TargetKind, key: string, art: NoteArt,
-  baseVersion: number): Promise<SaveResult<T>> {
+  baseVersion: number, title?: string): Promise<SaveResult<T>> {
   try {
-    await api.del<void>(`${pfad(kind, key, art)}?version=${baseVersion}&key_version=${keyVersion}`, undefined, { keepalive: true });
+    await api.del<void>(`${pfad(kind, key, art)}?version=${baseVersion}&key_version=${keyVersion}${titleQuery(title)}`, undefined, { keepalive: true });
     return { ok: true, version: 0, updatedAt: null };
   } catch (e) {
     return konfliktAus<T>(e, dk, keyVersion, kind, key, art);
@@ -217,7 +229,7 @@ export async function sessionTranscripts(dk: CryptoKey, ksinr: number): Promise<
   const out: Record<string, TranscriptDoc> = {};
   for (const n of r.notes) {
     if (n.kind !== "transcript" || !n.target_key.startsWith(`${ksinr}|`)) continue;
-    const doc = await k.decryptNote<TranscriptDoc>(dk, k.aad(n.target_kind, n.target_key, n.kind), n.iv, n.ciphertext);
+    const doc = await k.decryptNote<TranscriptDoc>(dk, noteAad(n), n.iv, n.ciphertext);
     if (doc) out[n.target_key.slice(String(ksinr).length + 1)] = doc;
   }
   return out;

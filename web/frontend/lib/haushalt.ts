@@ -10,6 +10,7 @@
 import {
   BEREICHE, bereichSchluessel, type BereichSchluessel,
 } from "@/lib/haushalt-bereiche";
+import type { components } from "@/lib/api-schema";
 import type { Herkunft } from "@/lib/herkunft";
 import { zahlDe } from "./zahlformat";
 
@@ -167,6 +168,11 @@ export type Produkt = {
   /** Jahrgänge, in denen dieses Produkt im Bestand steht — gegen
    *  `all_years` gehalten wird daraus das Abdeckungs-Badge (H4-04). */
   years?: number[];
+  /** The latest description from an older plan, where this one has none. */
+  earlier_description?: { year: number; text: string } | null;
+  /** Only in answers with `everyday=true`: where the word was found, if not in
+   *  the name or the office. */
+  evidence?: { kind: "description" | "grant"; text: string; amount: number | null; year: number | null } | null;
 };
 
 export type ProdukteAntwort = {
@@ -184,6 +190,8 @@ export type ProdukteAntwort = {
   /** Das per `?nr=` angeforderte Produkt — auch wenn ein Filter es aus der
    *  Liste nähme. */
   product?: Produkt | null;
+  /** What an everyday word meant (`council/budget_words.py`). */
+  search?: components["schemas"]["BudgetProductSearch"] | null;
 };
 
 /** Wie die Stadt den Spielraum selbst benennt, in Alltagssprache übersetzt.

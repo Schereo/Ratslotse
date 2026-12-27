@@ -30,7 +30,9 @@ describe("breiteFuer", () => {
 // „noch nicht umgestellt" — deshalb muss jeder Eintrag eine echte Seite sein.
 describe("die Listen zeigen auf echte Seiten", () => {
   it.each([...VOLLBREIT, ...ULTRA_BREIT])("%s", (pfad) => {
-    expect(existsSync(join(__dirname, "..", "app", "(app)", pfad, "page.tsx"))).toBe(true);
+    // `/abos` steht in der Routengruppe von „Was du verfolgst".
+    const app = join(__dirname, "..", "app", "(app)");
+    expect(["", "(following)"].some((gruppe) => existsSync(join(app, gruppe, pfad, "page.tsx")))).toBe(true);
   });
 
   it("führt keine Seite in beiden Listen", () => {

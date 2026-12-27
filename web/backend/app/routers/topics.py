@@ -39,25 +39,27 @@ from __future__ import annotations
 
 import re
 import logging
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, cast
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, status
 
 from kern.store import Store
+from council import topic_page
 from council.city_topics import bild_key
+from council.committee_rules import RENAMED
 from council.store import CouncilStore
 
-from ..antworten import (CityTopicMatch, MarkedHits, Ok, SubscriptionRemoved, SubscriptionSet,
-                         Subscriptions, TopicDecisions, TopicDescription, TopicHit, TopicHitList,
+from ..antworten import (CityTopicMatch, MarkedHits, Ok, OverviewSeen, SubscriptionRemoved,
+                         SubscriptionSet, Subscriptions, TopicDecisions, TopicDescription, TopicHit, TopicHitList,
                          TopicQuestion, TopicSuggestions, UnreadTopicHits)
 from .. import response_cache
 from ..clients import client_kind
 from ..config import get_settings
 from ..deps import get_council_store, get_store, require_active
 from ..ratelimit import topic_describe_limiter, topic_match_limiter
-from ..schemas import (SubscriptionIn, TopicDescribeIn, TopicHitOut, TopicIn, TopicOut, TopicSeenIn,
-                       TopicUpcomingOut)
+from ..schemas import (SubscriptionIn, TopicCreateIn, TopicDescribeIn, TopicHitOut, TopicIn,
+                       TopicMatterOut, TopicOut, TopicSeenIn, TopicUpcomingOut)
 
 logger = logging.getLogger("ratslotse.web.topics")
 
@@ -79,6 +81,25 @@ def _vor_sechs_monaten(heute: date | None = None) -> date:
     from council.topic_intel import vor_sechs_monaten
 
     return vor_sechs_monaten(heute)
+
+
+def _is_news(decision: dict) -> bool:
+    """Whether an unseen hit may be called new: its session is no older than
+    the window the mails use (``topic_intel.meldestichtage``).
+
+    ``matched_at`` alone does not say so. Re-reading old minutes gives their
+    decisions new ids, and the weekly matching then stamps them with today:
+    „98 neue Treffer" on 27.12.2026 were decisions from 2024 to June 2026."""
+    from council.topic_intel import meldestichtage
+
+    return (decision.get("session_date") or "")[:10] >= meldestichtage()[0]
+
+
+def _new_ids(store: Store, owner_id: int, by_id: dict[int, dict]) -> dict[int, set[int]]:
+    """{topic_id: the unseen hits that are news}, for the badge and the dots
+    on the topic cards. ``by_id`` holds the decisions of all the hits."""
+    return {topic_id: {i for i in ids if i in by_id and _is_news(by_id[i])}
+            for topic_id, ids in store.unseen_hit_ids(owner_id).items()}
 
 
 def _vor_zwoelf_monaten(heute: date | None = None) -> date:
@@ -128,7 +149,8 @@ def _erstabgleich(store: Store, council: CouncilStore, topic, owner_id: int) -> 
 
     Eine Meldung löst das nicht aus, und zwar aus demselben Grund wie im Cron:
     Der Erst-Abgleich eines Themas hat keinen Vorgänger, gegen den er sich als
-    „neu" abheben könnte (``match_topics_decisions`` prüft dafür ``old_ids``).
+    „neu" abheben könnte (``match_topics_decisions`` prüft dafür die Zeile, die
+    dieser Abgleich hinterlässt: ``topic_match_caps``).
 
     ``abgeglichen=False`` heißt „ließ sich hier gerade nicht rechnen" — dann
     bleibt es beim Wochenlauf, und die Karte sagt „wird noch gezählt" statt
@@ -211,6 +233,66 @@ def _erstabgleich_danach(owner_id: int, topic_id: int) -> None:
         store.close()
 
 
+def plain_description(name: str) -> str:
+    """The sentence a topic starts with until the described one is there."""
+    return f"Beschlüsse und Vorhaben der Stadt Oldenburg zu „{name}“."
+
+
+def describe_and_match(user_id: int, topic_id: int, name: str) -> None:
+    """Background task: the sentence the topic is matched by, written from the
+    decisions — what the form does while somebody waits. If the model is away,
+    the plain sentence stays, and the weekly run matches with that."""
+    from council import topic_intel
+
+    settings = get_settings()
+    try:
+        council = CouncilStore(settings.council_db, einmal=True)
+        try:
+            found = topic_intel.analyse(council, name)
+        finally:
+            council.close()
+        if found.get("description"):
+            store = Store(settings.ratslotse_db, einmal=True)
+            try:
+                topic = store.get_topic_for_owner(user_id, topic_id)
+                # Edited in the meantime: the account's own words stay.
+                if topic is not None and topic.description == plain_description(name):
+                    store.update_topic(topic_id, name, found["description"])
+            finally:
+                store.close()
+    except Exception:  # noqa: BLE001 — the answer is long gone
+        logger.warning("no description for topic %s", topic_id, exc_info=True)
+    _erstabgleich_danach(user_id, topic_id)
+
+
+#: Hits the topic card looks through for its rows. Older stations of a matter
+#: further down stay off the row; the full list has them.
+_CARD_HITS = 20
+#: Rows on the topic card.
+_CARD_ROWS = 5
+
+
+def _recent_matters(council: CouncilStore, hits_by_topic: dict[int, list[dict]],
+                    unseen: dict[int, set[int]]) -> dict[int, list[TopicMatterOut]]:
+    """The latest hits of every topic, one row per matter. One query for all
+    topics together, not one per card."""
+    recent = {tid: hits[:_CARD_HITS] for tid, hits in hits_by_topic.items()}
+    matter_of = council.matter_by_decision(sorted({d["id"] for hits in recent.values() for d in hits}))
+    out: dict[int, list[TopicMatterOut]] = {}
+    for tid, hits in recent.items():
+        by_id = {d["id"]: d for d in hits}
+        rows = []
+        for m in topic_page.matters(hits, matter_of)[:_CARD_ROWS]:
+            stations = [by_id[i] for i in reversed(m["decision_ids"])]
+            rows.append(TopicMatterOut(
+                id=stations[0]["id"], title=m["title"] or "",
+                session_date=stations[0].get("session_date") or "", outcome=stations[0].get("outcome"),
+                committees=list(dict.fromkeys(d["committee"] for d in stations if d.get("committee"))),
+                new_ids=[d["id"] for d in stations if d["id"] in unseen.get(tid, set())]))
+        out[tid] = rows
+    return out
+
+
 @router.get("", response_model=list[TopicOut])
 def list_topics(
     user: dict = Depends(require_active),
@@ -218,7 +300,6 @@ def list_topics(
     council: CouncilStore = Depends(get_council_store),
 ) -> list[TopicOut]:
     owner_id = user["id"]
-    unseen = store.unseen_hit_counts(owner_id)
     topics = store.get_topics(owner_id)
     # Gezählt wird, was die Suche auch findet. Die gespeicherten Treffer liegen
     # in ratslotse.sqlite, die Beschlüsse in council.sqlite — verschwindet ein
@@ -242,7 +323,7 @@ def list_topics(
     # Welche Treffer ungelesen sind, nicht nur wie viele: Die Karte setzt seit
     # dem Umbau vom 28.08.2026 einen Punkt vor jede neue Zeile. Beides stammt
     # aus derselben Abfrage, damit Abzeichen und Punkte nie auseinandergehen.
-    unseen_ids = store.unseen_hit_ids(owner_id)
+    unseen_ids = _new_ids(store, owner_id, by_id)
     as_of_date = _vor_sechs_monaten().isoformat()
     as_of_12m = _vor_zwoelf_monaten().isoformat()
     # Welches Thema ein Stadtteil ist: derselbe Name wie ein Ortsbereich, ohne
@@ -257,10 +338,13 @@ def list_topics(
     # knows. Two queries for all topics together, not one per card.
     tagesordnung = store.agenda_matches_by_topic(owner_id) if topics else {}
     kommend = council.kommende_punkte(sorted({k for ks in tagesordnung.values() for k in ks}))
+    hits_by_topic = {t.id: sorted((by_id[d] for d in cand.get(t.id, []) if d in by_id),
+                                  key=lambda d: d.get("session_date") or "", reverse=True)
+                     for t in topics}
+    recent_matters = _recent_matters(council, hits_by_topic, unseen_ids)
     out = []
     for t in topics:
-        hits = sorted((by_id[d] for d in cand.get(t.id, []) if d in by_id),
-                      key=lambda d: d.get("session_date") or "", reverse=True)
+        hits = hits_by_topic[t.id]
         last = hits[0] if hits else None
         neu = unseen_ids.get(t.id, set())
         eigene_punkte = set(tagesordnung.get(t.id, ()))
@@ -278,7 +362,7 @@ def list_topics(
                 last_hit_id=last["id"] if last else None,
                 last_hit_title=last["title"] if last else None,
                 last_hit_date=last.get("session_date") if last else None,
-                unread_count=unseen.get(t.id, 0),
+                unread_count=len(neu),
                 # Fünf reichen: Die Karte ist eine Vorschau, die ganze Menge
                 # steht hinter „alle ansehen" — und zwar dieselbe, weil beide
                 # aus `cand` stammen.
@@ -293,6 +377,7 @@ def list_topics(
                     )
                     for d in hits[:5]
                 ],
+                recent_matters=recent_matters[t.id],
                 upcoming=[TopicUpcomingOut(**p) for p in kommend
                           if (p["ksinr"], p["item_number"]) in eigene_punkte],
                 hits_6m=sum(1 for d in hits if (d.get("session_date") or "") >= as_of_date),
@@ -979,7 +1064,7 @@ def describe_topic(
 
 @router.post("", response_model=TopicOut, status_code=status.HTTP_201_CREATED)
 def add_topic(
-    body: TopicIn,
+    body: TopicCreateIn,
     request: Request,
     background: BackgroundTasks,
     user: dict = Depends(require_active),
@@ -998,6 +1083,10 @@ def add_topic(
             "Ein Thema ist eine Sache, kein ganzer Satz — etwa „Cäcilienbrücke“ "
             "oder „Grundschule Krusenbusch“.",
         )
+    if body.describe and not body.description.strip():
+        return _add_and_describe(request, background, user["id"], store, body.name.strip())
+    if not body.description:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Die Beschreibung fehlt.")
     # Erst die billige Struktur-Prüfung, dann die Bremse: Ein abgelehnter Satz
     # hat keine Rechnung ausgelöst und soll auch kein Kontingent kosten. Ein
     # Stadtthema kostet ebenfalls nichts (s. ``_erstabgleich``) — sonst hielte
@@ -1026,6 +1115,20 @@ def add_topic(
                     decision_count=count, decision_count_capped=gedeckelt, matched=abgeglichen)
 
 
+def _add_and_describe(request: Request, background: BackgroundTasks, owner_id: int,
+                      store: Store, name: str) -> TopicOut:
+    """The topic stands at once, description and hits follow after the answer.
+    ``matched=False`` tells every client "still counting". A name the account
+    already has comes back as it is — a bell knows no second topic."""
+    t = next((t for t in store.get_topics(owner_id) if t.name.strip().casefold() == name.casefold()), None)
+    if t is None:
+        topic_match_limiter.check(request)
+        t = store.add_topic(owner_id, name, plain_description(name))
+        background.add_task(describe_and_match, owner_id, t.id, name)
+        store.record_activity(owner_id, "topic_created", client_kind(request))
+    return TopicOut(id=t.id, name=t.name, description=t.description, created_at=t.created_at)
+
+
 @router.delete("/{topic_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_topic(topic_id: int, user: dict = Depends(require_active), store: Store = Depends(get_store)) -> None:
     _own_topic(store, user["id"], topic_id)
@@ -1048,7 +1151,7 @@ def update_topic(
     if city_topics.zu_thema(body.name, body.description) is None:
         topic_match_limiter.check(request)
     store.update_topic(topic_id, body.name, body.description)
-    t = store.get_topic_for_owner(owner_id, topic_id)
+    t = _own_topic(store, owner_id, topic_id)
     # Wer die Beschreibung ändert, ändert die Trefferliste — deshalb wird auch
     # hier sofort neu abgeglichen. Sonst zeigte das Blatt beim Tippen eine
     # Vorschau, und die Karte behielt bis Sonntag die Zahl zum alten Text.
@@ -1072,23 +1175,51 @@ def update_topic(
     )
 
 
+def new_topic_decisions(store: Store, council: CouncilStore, owner_id: int) -> list[tuple[dict, list[int]]]:
+    """What is new for the account since the last look at the overview: the
+    decisions, latest first, each with the topics it matched.
+
+    One count for the menu and for „Heute". A decision that matches two topics
+    is one new thing, and one that no longer exists (re-reading the minutes
+    gives new ids) is none: the number promised rows nobody could open. Nor is
+    an old decision that was only read again (``_is_news``)."""
+    topics_of: dict[int, list[int]] = {}
+    for topic_id, decision_id in store.new_hits_since_overview(owner_id):
+        topics_of.setdefault(decision_id, []).append(topic_id)
+    rows = [d for d in council.get_decisions_by_ids(list(topics_of)) if _is_news(d)]
+    rows.sort(key=lambda d: (d["session_date"] or "", d["id"]), reverse=True)
+    return [(d, topics_of[d["id"]]) for d in rows]
+
+
 @router.get("/unread-count")
-def unread_count(user: dict = Depends(require_active), store: Store = Depends(get_store)) -> UnreadTopicHits:
+def unread_count(user: dict = Depends(require_active), store: Store = Depends(get_store),
+                 council: CouncilStore = Depends(get_council_store)) -> UnreadTopicHits:
     """RL-903: der Zähler an „Meine Themen" (Seitenleiste und Punkt in der
     Tab-Leiste) — Treffer, die seit dem letzten Blick auf die Übersicht
     dazugekommen sind. Die Bubble kündigt Neues an; wer nachgesehen hat, soll
     sie nicht erst durch Öffnen jedes einzelnen Themas loswerden (Tims Wunsch
     18.08.). Welches Thema neue Treffer hat, sagt weiter das „n neu" dort."""
-    return {"total": store.neue_treffer_seit_uebersicht(user["id"])}
+    return {"total": len(new_topic_decisions(store, council, user["id"]))}
 
 
 @router.post("/overview-seen")
 def uebersicht_gesehen(user: dict = Depends(require_active),
-                       store: Store = Depends(get_store)) -> Ok:
+                       store: Store = Depends(get_store)) -> OverviewSeen:
     """Die Themen-Übersicht wurde geöffnet — ab jetzt zählt für die Bubble
     nur noch, was danach dazukommt. Ältere App-Versionen rufen das nie auf;
     für sie bleibt es beim bisherigen Verhalten."""
-    store.topics_uebersicht_gesehen(user["id"])
+    return {"ok": True, "previous": store.topics_uebersicht_gesehen(user["id"])}
+
+
+@router.post("/overview-seen/undo")
+def overview_unseen(previous: datetime | None = None, user: dict = Depends(require_active),
+                    store: Store = Depends(get_store)) -> Ok:
+    """Takes the last look back: the hits it silenced count as new again.
+    ``previous`` is what ``POST /topics/overview-seen`` answered."""
+    if previous and previous.tzinfo is None:
+        raise HTTPException(422, "Der Zeitpunkt braucht eine Zeitzone.")
+    store.topics_overview_unseen(
+        user["id"], previous.astimezone(UTC).isoformat(timespec="seconds") if previous else None)
     return {"ok": True}
 
 
@@ -1155,7 +1286,7 @@ def latest_hits(
     topics = store.get_topics(owner_id)
     wanted = [(t, m["decision_id"]) for t in topics for m in store.get_topic_decision_matches(t.id)]
     by_id = {d["id"]: d for d in council.get_decisions_by_ids([d_id for _, d_id in wanted])}
-    unseen = store.unseen_hit_ids(owner_id)
+    unseen = _new_ids(store, owner_id, by_id)
     rows: list[TopicHit] = [
         {"topic_id": t.id, "topic_name": t.name, "id": d["id"], "title": (d["title"] or "").strip(),
          "committee": d["committee"], "session_date": d["session_date"],
@@ -1226,8 +1357,10 @@ def list_subscriptions(user: dict = Depends(require_active), store: Store = Depe
 
 @sub_router.post("", status_code=status.HTTP_201_CREATED)
 def subscribe(body: SubscriptionIn, user: dict = Depends(require_active), store: Store = Depends(get_store)) -> SubscriptionSet:
-    ok = store.subscribe(user["id"], body.committee_name)
-    return {"subscribed": ok, "committee_name": body.committee_name}
+    # The app may still offer a former name; it would never match a session.
+    name = RENAMED.get(body.committee_name, body.committee_name)
+    ok = store.subscribe(user["id"], name)
+    return {"subscribed": ok, "committee_name": name}
 
 
 @sub_router.delete("")

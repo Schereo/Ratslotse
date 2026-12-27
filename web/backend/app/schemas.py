@@ -168,6 +168,32 @@ class MagicLinkRequest(BaseModel):
     token: str = Field(min_length=20, max_length=800)
 
 
+class FollowRequest(BaseModel):
+    """Follow a topic with nothing but an address (``routers/follow.py``).
+
+    The name is not free text: it has to be one the named page carries, or the
+    mail would be a way to send strangers a message of one's own."""
+    email: EmailStr
+    decision_id: int | None = Field(default=None, ge=1)
+    topic_slug: str | None = Field(default=None, max_length=200)
+    name: str = Field(min_length=2, max_length=120)
+
+
+class FollowLinkRequest(BaseModel):
+    """The token from the link in the mail."""
+    token: str = Field(min_length=20, max_length=2000)
+
+
+class UnsubscribePreviewRequest(BaseModel):
+    """The token from an unsubscribe link in a mail (``kern/unsubscribe.py``)."""
+    token: str = Field(min_length=20, max_length=800)
+
+
+class UnsubscribeRequest(UnsubscribePreviewRequest):
+    """``kind``: only the kind of mail the link came with; ``all``: every mail."""
+    scope: Literal["kind", "all"]
+
+
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str
@@ -343,6 +369,16 @@ class TopicIn(BaseModel):
     description: str = Field(min_length=1, max_length=2000)
 
 
+class TopicCreateIn(BaseModel):
+    """``POST /topics``. With ``describe`` the name is enough: the answer comes
+    at once, the description is written from the decisions afterwards — the
+    bell on a page has nobody waiting in front of a form."""
+
+    name: str = Field(min_length=1, max_length=120)
+    description: str = Field(default="", max_length=2000)
+    describe: bool = False
+
+
 class TopicDescribeIn(BaseModel):
     """RL-U17: Name reicht — die Beschreibung entsteht aus den Beschlüssen.
     ``description`` ist optional und nur dafür da, einen selbst getippten Text
@@ -376,6 +412,22 @@ class TopicHitOut(BaseModel):
     outcome: Beschlussergebnis | None = None
     # Noch nicht gesehen (dieselbe Menge, die das „n neue"-Abzeichen zählt).
     is_new: bool
+
+
+class TopicMatterOut(BaseModel):
+    """One row of the topic card since 12/2026: a matter with all its stations
+    that match the topic. Committee and council decide the same thing within a
+    week; as two rows it read like a repetition."""
+
+    #: The last station — that is the page the row opens.
+    id: int
+    title: str
+    session_date: str
+    outcome: Beschlussergebnis | None = None
+    #: Last station first, each committee once.
+    committees: list[str]
+    #: The stations nobody has looked at yet (``POST /topics/{id}/seen``).
+    new_ids: list[int]
 
 
 class TopicUpcomingOut(BaseModel):
@@ -434,6 +486,8 @@ class TopicOut(BaseModel):
     # einzigen Titel, man musste also jedes Thema öffnen, um zu sehen, was
     # drinsteht.
     recent_hits: list[TopicHitOut] = []
+    # The same hits grouped by matter (12/2026); the app still reads the plain ones.
+    recent_matters: list[TopicMatterOut] = []
     # Agenda items of coming sessions (today included) that match the topic,
     # in the order they come up. Empty when nothing is scheduled.
     upcoming: list[TopicUpcomingOut] = []

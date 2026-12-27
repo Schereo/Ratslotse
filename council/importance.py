@@ -105,7 +105,10 @@ def _money_signal(amount_eur: float | None, title: str | None = None) -> float |
 
 
 def _contention_signal(no_votes: int | None, abstentions: int | None,
-                       vote: str | None, outcome: str | None) -> float | None:
+                       vote: str | None, outcome: str | None,
+                       outvoted: int | None = None) -> float | None:
+    """``outvoted``: size of the losing side (``council.dissent.outvoted``). For a
+    rejected motion the counted Gegenstimmen can be the majority itself."""
     # Nur aussagekräftig, wenn tatsächlich abgestimmt wurde.
     if outcome in (None, "no_decision", "noted", "settled"):
         return None
@@ -114,7 +117,8 @@ def _contention_signal(no_votes: int | None, abstentions: int | None,
     if g > 0 or e > 0:
         # Jede Gegenstimme hebt an, Enthaltungen halb; grob gedeckelt (die
         # Ratsgröße kennen wir nicht zuverlässig, daher heuristisch).
-        return min(1.0, 0.45 + 0.55 * min(1.0, (g + 0.5 * e) / 10.0))
+        lost = g if outvoted is None else outvoted
+        return min(1.0, 0.45 + 0.55 * min(1.0, (lost + 0.5 * e) / 10.0))
     # Keine Zahlen extrahiert → auf das (zuverlässigere) `vote`-Feld stützen.
     v = (vote or "").strip().lower()
     if v == "majority":
@@ -165,7 +169,8 @@ def _contributions(parts: dict[str, tuple[float, float | None]], total_w: float,
     return {k: out.get(k) if s is not None else None for k, (_, s) in parts.items()}
 
 
-def importance_breakdown(decision: dict, n_beratungen: int | None = None) -> dict:
+def importance_breakdown(decision: dict, n_beratungen: int | None = None,
+                         outvoted: int | None = None) -> dict:
     """Einzelbeiträge (0–1 je vorhandenem Signal) + Gesamtscore (0–100).
     Fehlende Signale sind ``None`` und fallen aus der Gewichtung.
 
@@ -177,7 +182,7 @@ def importance_breakdown(decision: dict, n_beratungen: int | None = None) -> dic
                                          decision.get("title"))),
         "umstritten": (_W_CONTENTION, _contention_signal(
             decision.get("no_votes"), decision.get("abstentions"),
-            decision.get("vote"), decision.get("outcome"))),
+            decision.get("vote"), decision.get("outcome"), outvoted)),
         "verbindlich": (_W_BINDING, _binding_signal(
             decision.get("title"), decision.get("committee"), decision.get("kind"))),
         "expense": (_W_EFFORT, _effort_signal(n_beratungen)),
@@ -192,6 +197,7 @@ def importance_breakdown(decision: dict, n_beratungen: int | None = None) -> dic
     }
 
 
-def importance_score(decision: dict, n_beratungen: int | None = None) -> int:
+def importance_score(decision: dict, n_beratungen: int | None = None,
+                     outvoted: int | None = None) -> int:
     """Wichtigkeit eines Beschlusses als ganze Zahl 0–100."""
-    return importance_breakdown(decision, n_beratungen)["score"]
+    return importance_breakdown(decision, n_beratungen, outvoted)["score"]

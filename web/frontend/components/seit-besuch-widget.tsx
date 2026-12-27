@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import styles from "./seit-besuch-widget.module.css";
 
 type Updates = ApiAntwort<"/today/updates">;
-type Update = Updates["items"][number];
+type Update = Updates["groups"][number]["latest"];
 type Group = Updates["groups"][number];
 type Kind = Group["kind"];
 const labels: Record<Kind, string> = { protocol: "Protokolle & Ergebnisse", agenda: "Neue Tagesordnungen", agenda_change: "Tagesordnungen geändert" };
@@ -30,6 +30,8 @@ function range(first: string, last: string) {
   return first === last ? formatDate(first) : `${formatDate(first)} – ${formatDate(last)}`;
 }
 
+/** The review without the flag `heute-neu`; it goes together with the flag.
+ *  The new one is `components/today/review.tsx`. */
 export function SeitBesuchWidget({ size }: { size?: WidgetSize }) {
   const { user } = useAuth();
   const queryClient = useQueryClient();

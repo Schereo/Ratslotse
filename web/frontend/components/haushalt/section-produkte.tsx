@@ -69,9 +69,18 @@ import { cn } from "@/lib/utils";
 
 const STUFEN: Spielraum[] = ["low", "medium", "high"];
 
+/** Produktnamen, die nach etwas anderem klingen, als sie enthalten:
+ *  „Rechnungswesen" ist die Kämmerei-Buchung von Steuern, Zinsen und Umlagen
+ *  — in der Bühne stand der Name kommentarlos als größter Zuschussposten
+ *  (Durchsicht 02.09.2026). Der amtliche Name bleibt, der Zusatz sagt, was
+ *  darin verbucht wird. */
+export const KLARTEXT: Record<string, string> = {
+  Rechnungswesen: "Rechnungswesen · Steuern, Zinsen, Umlagen",
+};
+
 /** Zuschussbedarf in Euro — was das Produkt die Stadt unterm Strich kostet.
  *  `result` ist negativ, wenn es zuschussbedürftig ist. */
-function netto(p: Produkt): number {
+export function netto(p: Produkt): number {
   return -(p.result ?? 0);
 }
 
@@ -305,7 +314,11 @@ function beschreibungsTeile(text: string): { einleitung: string; punkte: string[
 
 /** „Was dahintersteckt" — Liste, wo eine ist, sonst Prosa mit Auslöser
  *  (dieselbe Form wie im Beteiligungs-Steckbrief). */
-function Dahinter({ text, target_group }: { text: string; target_group?: string | null }) {
+function Dahinter({ text, target_group, stand }: {
+  text: string; target_group?: string | null;
+  /** The year of an older plan, when the shown one has no description. */
+  stand?: number;
+}) {
   const [offen, setOffen] = useState(false);
   const liste = useMemo(() => beschreibungsTeile(text), [text]);
   const { kopf, rest } = useMemo(() => satzVorschau(text), [text]);
@@ -371,6 +384,9 @@ function Dahinter({ text, target_group }: { text: string; target_group?: string 
         </>
       )}
 
+      {stand != null && (
+        <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">Beschreibung aus dem Plan {stand}</p>
+      )}
       {target_group && <FuerWen text={target_group} />}
     </div>
   );
@@ -422,16 +438,27 @@ function FuerWen({ text }: { text: string }) {
 /** Der Steckbrief eines Produkts — Kosten, Zuständigkeit, was drinsteckt,
  *  worauf es beruht, wie viel Spielraum. Fehlende Felder bleiben weg; eine
  *  Lücke wird nicht mit einer Vermutung gefüllt. */
-function Steckbrief({ p, year, alleJahre }: { p: Produkt; year: number; alleJahre: number[] }) {
+function Steckbrief({ p, year, alleJahre, imTreffer = false }: {
+  p: Produkt; year: number; alleJahre: number[];
+  /** Below its row in the task search (`task-search.tsx`): the row already
+   *  names the task and its office, so the head goes — and where this plan has
+   *  no description, the one of an earlier plan is shown with its year. */
+  imTreffer?: boolean;
+}) {
   const n = netto(p);
   const gross = amount(Math.abs(n));
   const aus = amount(p.expenses ?? 0);
   const ein = amount(p.revenues ?? 0);
   const spielraum = p.controllability ? SPIELRAUM_TEXT[p.controllability] : null;
+  // 16 tasks of the draft 2027 carry their description in the field of the
+  // legal basis (the reader of the plan mixed up the two). Word for word the
+  // description of the year before is no legal basis.
+  const misfiled = imTreffer && !p.short_description
+    && !!p.legal_basis && p.legal_basis === p.earlier_description?.text;
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
+      {!imTreffer && <div>
         <p className="font-mono text-[10px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
           {p.product_no} · Haushaltsjahr {year}
         </p>
@@ -454,7 +481,7 @@ function Steckbrief({ p, year, alleJahre }: { p: Produkt; year: number; alleJahr
             </>
           )}
         </div>
-      </div>
+      </div>}
 
       {/* Kosten. Keine Bewertungsfarbe — der Betrag steht für sich. */}
       <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
@@ -498,6 +525,10 @@ function Steckbrief({ p, year, alleJahre }: { p: Produkt; year: number; alleJahr
 
       {p.short_description && (
         <Dahinter text={p.short_description} target_group={p.target_group} />
+      )}
+      {imTreffer && !p.short_description && p.earlier_description && (
+        <Dahinter text={p.earlier_description.text} stand={p.earlier_description.year}
+          target_group={p.target_group} />
       )}
 
       {(spielraum || p.controllability_raw || p.scope) && (
@@ -545,7 +576,7 @@ function Steckbrief({ p, year, alleJahre }: { p: Produkt; year: number; alleJahr
         </div>
       )}
 
-      {p.legal_basis && (() => {
+      {p.legal_basis && !misfiled && (() => {
         const glieder = rechtsgrundlagen(p.legal_basis);
         return (
           <div className="@container/grundlage rounded-2xl border border-border bg-card p-4 shadow-sm">
@@ -621,22 +652,40 @@ function Steckbrief({ p, year, alleJahre }: { p: Produkt; year: number; alleJahr
  *  musste jemand den Fokus dorthin schieben — und Next setzt ihn bei jedem
  *  Routenwechsel wieder zurück, auch nach einem `setTimeout(0)`. Gemessen,
  *  dann verworfen. */
-function SteckbriefTeil({ aktiv, year, alleJahre, aufSchliessen }: {
+export function SteckbriefTeil({ aktiv, year, alleJahre, aufSchliessen, imTreffer }: {
   aktiv: Produkt; year: number; alleJahre: number[]; aufSchliessen: () => void;
+  imTreffer?: boolean;
 }) {
   return (
     <section
       aria-label={`Steckbrief ${aktiv.product_name}`}
       className="border-t border-primary/20 p-3.5 sm:p-4"
     >
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <p className="font-mono text-[10px] font-medium uppercase tracking-[0.11em] text-primary">
-          Steckbrief
-        </p>
+      <div className={cn("flex items-center justify-between gap-3", imTreffer ? "-mt-2 mb-1" : "mb-3")}>
+        {imTreffer ? (
+          <p className="min-w-0 text-[13px] leading-snug text-muted-foreground">
+            <span className="tabular-nums">{aktiv.product_no}</span>
+            {aktiv.sub_budget_name && (
+              <> im Bereich{" "}
+                <Link href={`/haushalt/bereich?name=${bereichSlug(aktiv.sub_budget_name)}`} prefetch={false}
+                  className="font-semibold text-primary hover:underline">
+                  {aktiv.sub_budget_name}
+                </Link>
+              </>
+            )}
+          </p>
+        ) : (
+          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.11em] text-primary">
+            Steckbrief
+          </p>
+        )}
         <button
           type="button"
           onClick={aufSchliessen}
-          className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-muted-foreground hover:text-foreground"
+          className={cn(
+            "inline-flex items-center gap-1 font-semibold text-muted-foreground hover:text-foreground",
+            imTreffer ? "min-h-11 flex-none text-[13px]" : "text-[11.5px]",
+          )}
         >
           <X className="h-3.5 w-3.5" /> Schließen
         </button>
@@ -644,7 +693,7 @@ function SteckbriefTeil({ aktiv, year, alleJahre, aufSchliessen }: {
       {/* `key`: Der Auslöser „Ganzen Wortlaut zeigen" gehört zu DIESEM
           Produkt — ohne Neuaufbau bliebe er beim Wechsel offen und zeigte
           den halben Text des nächsten. */}
-      <Steckbrief key={aktiv.product_no} p={aktiv} year={year} alleJahre={alleJahre} />
+      <Steckbrief key={aktiv.product_no} p={aktiv} year={year} alleJahre={alleJahre} imTreffer={imTreffer} />
     </section>
   );
 }

@@ -16,7 +16,7 @@ from types import SimpleNamespace
 import requests
 from bs4 import BeautifulSoup
 
-from council import anlagentext, ris
+from council import anlagentext, decision_text, ris
 from kern import llm
 
 BASE = ris.BASE  # die Adresse steht in council/ris.py
@@ -171,8 +171,46 @@ def _ocr_pages(data: bytes) -> list[str]:
     return pages
 
 
+# [^\S\n]: any blank within the line, a no-break space too. A PDF may also write
+# "ö" as two characters and number the heading ("II. Nichtöffentlicher Teil").
+_NUMBERING = r"^[^\S\n]*(?:(?:[IVX]+|[A-Z]|\d{1,2})[.)][^\S\n]*)?"
+_CLOSED_HEADING = re.compile(
+    _NUMBERING + r"nicht[-\s\u00ad\u2010\u2011]*(?:ö|o\u0308)ffentlicher[^\S\n]+teil\b", re.I | re.M)
+_OPEN_HEADING = re.compile(
+    _NUMBERING + r"(?:ö|o\u0308)ffentlicher[^\S\n]+teil[^\S\n]*:?[^\S\n]*$", re.I | re.M)
+_ITEM_START = re.compile(r"^\s*(?:zu|TOP)\s+(?:TOP\s+)?(?:[ÖN]\s*)?\d", re.I | re.M)
+
+
+def closed_parts(text: str) -> list[tuple[int, int]]:
+    """Where the closed parts of the minutes lie in ``text``.
+
+    A closed heading counts once an item follows before the next open heading.
+    Without one it is only the agenda list on page one or the "gesperrter
+    Bereich" at the end; both stay.
+    """
+    parts: list[tuple[int, int]] = []
+    for heading in _CLOSED_HEADING.finditer(text):
+        if parts and heading.start() < parts[-1][1]:
+            continue
+        reopened = _OPEN_HEADING.search(text, heading.end())
+        end = reopened.start() if reopened else len(text)
+        if _ITEM_START.search(text, heading.end(), end):
+            parts.append((heading.start(), end))
+    return parts
+
+
+def public_part(text: str, offsets: list[int]) -> tuple[str, list[int]]:
+    """Minutes without their closed parts, page offsets moved along. The label
+    says "öffentlich", the file can hold more than that."""
+    for start, end in reversed(closed_parts(text)):
+        logger.warning("Protokoll enthält einen nichtöffentlichen Teil (%d Zeichen), abgeschnitten", end - start)
+        text = text[:start] + text[end:]
+        offsets = [o if o <= start else max(start, o - (end - start)) for o in offsets]
+    return text, offsets
+
+
 def extract_pdf_text(url: str) -> tuple[str, int, list[int]]:
-    """Download a PDF and return (text, n_pages, page_offsets)."""
+    """Download a PDF and return (text, n_pages, page_offsets) of its public part."""
     r = ris.fetch(_session, url, timeout=45)
     # PyMuPDF: pypdf riss hier Wörter auf („R atsherr“, „S eite“, 519 Fälle in
     # 25 Protokollen), der TOP-Schnitt trifft mit beiden gleich oft
@@ -183,7 +221,8 @@ def extract_pdf_text(url: str) -> tuple[str, int, list[int]]:
         if not is_scan(gelesen):
             logger.info("Protokoll ohne Textebene per OCR gelesen (%d Seiten): %s", len(gelesen), url)
             seiten = gelesen
-    return "\n".join(seiten), len(seiten), page_offsets(seiten)
+    text, offsets = public_part("\n".join(seiten), page_offsets(seiten))
+    return text, len(seiten), offsets
 
 
 _SYSTEM = """Du extrahierst strukturierte Daten aus dem Protokoll einer Stadtrats- oder \
@@ -509,7 +548,7 @@ def extract_protocol(text: str, model: str = MODEL):
         logger.warning(
             "Protokoll: %d Beschlüsse ohne Beleg im Text verworfen (z. B. „%s“) — "
             "vom Modell erfunden?", len(verworfen), (verworfen[0].get("title") or "")[:80])
-    data["decisions"] = drop_repeated_items(behalten, text)
+    data["decisions"] = decision_text.exact(drop_repeated_items(behalten, text), text)
     data["unsupported_dropped"] = [
         {"item_number": d.get("item_number"), "title": d.get("title")} for d in verworfen]
     return data, SimpleNamespace(prompt_tokens=tok_in, completion_tokens=tok_out)

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bookmark, BookmarkCheck, Loader2 } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
@@ -8,6 +9,7 @@ import type { BookmarkEntry } from "@/lib/types";
 import { Button, toast } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
+import { useFeature } from "@/lib/features";
 
 export type BookmarkTarget =
   | { kind: "session"; ksinr: number }
@@ -16,7 +18,7 @@ export type BookmarkTarget =
 
 const topNumber = (value: string | null | undefined) => value?.match(/\d+(?:\.\d+)*/)?.[0] ?? "";
 
-function matches(entry: BookmarkEntry, target: BookmarkTarget): boolean {
+export function bookmarkMatches(entry: BookmarkEntry, target: BookmarkTarget): boolean {
   if (target.kind === "decision") return entry.decision?.id === target.decision_id;
   if (target.kind === "session") return entry.kind === "session" && entry.ksinr === target.ksinr;
   if (entry.kind !== "agenda_item" && entry.kind !== "decision") return false;
@@ -36,6 +38,8 @@ export function BookmarkButton({ target, compact = false, className }: {
 }) {
   const { user } = useAuth();
   const qc = useQueryClient();
+  const router = useRouter();
+  const oneList = useFeature("bescheid");
   const [busy, setBusy] = useState(false);
   const { data } = useQuery({
     queryKey: ["bookmarks"],
@@ -44,7 +48,7 @@ export function BookmarkButton({ target, compact = false, className }: {
     enabled: !!user,
   });
   if (!user) return null;
-  const current = data?.find((entry) => matches(entry, target));
+  const current = data?.find((entry) => bookmarkMatches(entry, target));
 
   const toggle = async (event: React.MouseEvent) => {
     event.preventDefault();
@@ -54,10 +58,11 @@ export function BookmarkButton({ target, compact = false, className }: {
     try {
       if (current) {
         await api.del(`/bookmarks/${current.id}`);
-        toast.success("Aus der Merkliste entfernt.");
+        toast.success(oneList ? "Nicht mehr gemerkt." : "Aus der Merkliste entfernt.");
       } else {
         await api.post("/bookmarks", target);
-        toast.success("Zur Merkliste hinzugefügt.");
+        if (oneList) toast.success("Gemerkt", { action: { label: "Ansehen", onClick: () => router.push("/bookmarks") } });
+        else toast.success("Zur Merkliste hinzugefügt.");
       }
       await qc.invalidateQueries({ queryKey: ["bookmarks"] });
     } catch (error) {
@@ -68,6 +73,8 @@ export function BookmarkButton({ target, compact = false, className }: {
   };
 
   const label = current ? "Gemerkt" : "Merken";
+  const hint = oneList ? (current ? "Nicht mehr merken" : "Merken")
+    : current ? "Aus der Merkliste entfernen" : "Zur Merkliste hinzufügen";
   return (
     <Button
       type="button"
@@ -76,8 +83,8 @@ export function BookmarkButton({ target, compact = false, className }: {
       onClick={toggle}
       disabled={busy}
       aria-pressed={!!current}
-      aria-label={current ? "Aus der Merkliste entfernen" : "Zur Merkliste hinzufügen"}
-      title={current ? "Aus der Merkliste entfernen" : "Zur Merkliste hinzufügen"}
+      aria-label={hint}
+      title={hint}
       className={cn(compact && "h-8 w-8", current && "text-primary", className)}
     >
       {busy ? <Loader2 className="animate-spin" /> : current ? <BookmarkCheck /> : <Bookmark />}

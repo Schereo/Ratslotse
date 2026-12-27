@@ -58,9 +58,16 @@ class Store(StoreBasis):
         # „Feuerwehr“); ohne Treffer bleiben die größten.
         treffer = [r for r in rows if self._trifft(r.get("title"), terms)]
         gewaehlt = (treffer + [r for r in rows if r not in treffer])[:8]
-        summe = sum((r.get("amount") or 0) for r in rows if r.get("kind") == "approval")
+        # Only what was decided, as on the page (``lib/haushalt.ts``) and in
+        # ``supplementary_approvals.jahressummen``: postponed requests were in
+        # the sum until 12/2026 — 1.2 million euros too much for 2025.
+        einzeln = [r for r in rows if r.get("kind") == "approval"]
+        summe = sum((r.get("amount") or 0) for r in einzeln if r.get("decided"))
+        ohne = [r for r in einzeln if not r.get("decided")]
         return {"year": jahr, "year_deviates": abweichend, "asked_year": year,
                 "count": len(rows), "sum_approvals": summe,
+                "undecided": len(ohne),
+                "undecided_sum": sum((r.get("amount") or 0) for r in ohne),
                 "items": gewaehlt, "matched": len(treffer),
                 "beleg": self._beleg(rows[0].get("herkunft_id"))}
 
@@ -78,8 +85,11 @@ def block(data: dict | None) -> str:
     if not data or not data.get("items"):
         return ""
     zeilen = [_posten(r) for r in data["items"]]
-    kopfzeile = (f"- {data['count']} Vorlagen im Jahr {data['year']}, Bewilligungen mit "
-                 f"Betrag zusammen {geld.de_betrag(data['sum_approvals'])}"
+    kopfzeile = (f"- {data['count']} Vorlagen im Jahr {data['year']}; vom Rat beschlossene "
+                 f"Bewilligungen zusammen {geld.de_betrag(data['sum_approvals'])}"
+                 + (f" (nicht darin: {data['undecided']} ohne bestätigten Beschluss, zusammen "
+                    f"{geld.de_betrag(data['undecided_sum'])} — noch offen, vertagt oder nur mitgeteilt)"
+                    if data.get("undecided") else "")
                  + (f"; {data['matched']} passen zu den Suchbegriffen und stehen zuerst"
                     if data.get("matched") else "; die größten zuerst"))
     if data.get("year_deviates"):
@@ -97,7 +107,8 @@ def block(data: dict | None) -> str:
 FACETTE = geld.Facette(
     name=NAME, methode="approvals_context", erkennen=recognize, block=block,
     mixin=Store, rang=45,
-    # Acht Posten mit Titel (bis 150 Zeichen), Kopf und Beleg: an der dev-Kopie gemessen.
-    grenze=2_400,
+    # Acht Posten mit Titel (bis 150 Zeichen), Kopf und Beleg: 2.419 Zeichen am
+    # Abzug vom 26.12.2026 gemessen (Jahrgang 2025).
+    grenze=2_500,
     probefrage="Wofür hat die Stadt 2024 außerplanmäßig Geld bewilligt?",
 )

@@ -276,11 +276,16 @@ def _freeze_mayor(session: requests.Session, w: elections.Election, target: Path
                           ("praesentation-ob-wahlbezirke.json", overview)):
         (target / name).write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"  {name}")
-    if any(referenz.META_NAME.fullmatch(p.name) for p in target.glob("*.json")):
+    meta = next((p for p in target.glob("*.json") if referenz.META_NAME.fullmatch(p.name)), None)
+    if meta is not None:
         # Der Ordner einer Ratswahl (der erste OB-Wahlgang liegt neben ihr):
         # Ihre Meta-Datei und termin.json gehören dem Ratswahl-Lauf, und eine
         # quelle.json machte aus dem Ordner für den Wächter eine OB-Wahl.
-        print(f"  (neben einer Ratswahl-Referenz: nur die OB-Dateien, Stand {status})")
+        # Their status goes into that meta file, under a key of its own.
+        content = json.loads(meta.read_text(encoding="utf-8"))
+        content["quelle"]["stand_ob"] = status
+        meta.write_text(json.dumps(content, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"  {meta.name}: stand_ob = {status} (neben einer Ratswahl-Referenz: sonst nur die OB-Dateien)")
         return
     _json_sichern(session, base + mayor.TERMIN_PATH, target / "termin.json")
     source = {"wahl": w.slug, "url": f"{base}/praesentation/", "presentation_id": election_id, "city_id": city_id,
@@ -349,7 +354,11 @@ def main() -> int:
         print(f"\nVerlauf:\n  verlauf.json ({punkte} Punkte)")
 
     meta = ziel / f"{args.praefix}.json"
-    meta.write_text(json.dumps(_meta(basis, args.stand, verteilung, amtlich), ensure_ascii=False, indent=2) + "\n",
+    content = _meta(basis, args.stand, verteilung, amtlich)
+    before = json.loads(meta.read_text(encoding="utf-8")) if meta.is_file() else {}
+    if stand_ob := (before.get("quelle") or {}).get("stand_ob"):
+        content["quelle"]["stand_ob"] = stand_ob
+    meta.write_text(json.dumps(content, ensure_ascii=False, indent=2) + "\n",
                     encoding="utf-8")
     print(f"\nReferenz:\n  {meta.name}  (Stand: {args.stand})")
     return 0

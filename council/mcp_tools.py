@@ -302,7 +302,7 @@ def whats_new(store, args: dict, base: str) -> str:
     since = _datum(args, "since") or (date.today() - timedelta(days=14)).isoformat()
     committee = str(args.get("committee") or "").strip()[:120]
     limit = _int(args, "limit", 25, 1, 50)
-    comm_like = f"%{committee.lower()}%" if committee else ""
+    comm_like = lw.committee_pattern(store, committee).lower() if committee else ""
 
     if comm_like:
         sess_rows = store._conn.execute(  # noqa: SLF001
@@ -782,7 +782,7 @@ def get_attachment(store, args: dict, base: str) -> str:
                "ksinr": top["ksinr"], "item_number": top["item_number"], "url": url}
         if text is None:
             text, seiten = _pdf_laden(did, url, konto_id=konto_id)
-            store.top_anlage_text_ablegen(url, text)
+            text = store.set_punkt_anlagentext(url, text)
             aus["loaded_now"] = True
             aus["pages"] = seiten
     if not text:
@@ -1073,7 +1073,7 @@ def budget_product(store, args: dict, base: str) -> str:
         return _json({"product": name, "matches": namen[:30],
                       "hint": "Mehrere Produkte passen — mit einem dieser Namen erneut fragen."})
     q = _Quellen(store)
-    aus = {"product": name, "kind": "Plan (Haushaltsplan des jeweiligen Jahres)", "unit": "EUR",
+    aus = {"product": name, "kind": lw.PRODUCT_FIGURES, "unit": "EUR",
            "values": [{"year": int(j), "product": p, "expenses": _betrag(a),
                        "revenues": _betrag(e), "source": q.nr(h)}
                       for j, p, a, e, h in zeilen],

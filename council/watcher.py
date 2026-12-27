@@ -7,7 +7,7 @@ from pathlib import Path
 import logging
 
 from kern import digest_email, llm, notify, prompts
-from . import ris, themen_mail
+from . import item_place, ris, themen_mail
 from .ergebnisse import sitzung_href
 from .scraper import CouncilScraper, CouncilSession
 from .store import CouncilStore
@@ -52,6 +52,10 @@ def _vorlagen_auszuege(store, session: CouncilSession) -> dict[str, str]:
         m = _VORLAGE_START.search(sauber[:3000])
         out[nr] = sauber[m.start():m.start() + _VORLAGE_AUSZUG] if m else sauber[:_VORLAGE_AUSZUG]
     return out
+
+
+class UnusableAnswerError(RuntimeError):
+    """The model answered, but not with the JSON object the matching needs."""
 
 
 def _classify_agenda(session: CouncilSession, topics: list[dict],
@@ -115,23 +119,20 @@ def _classify_agenda(session: CouncilSession, topics: list[dict],
         # Seit die Treffer Nummer UND Titel tragen (#438), ist die Antwort
         # deutlich länger — mit 512 Token riss sie bei großen Tagesordnungen
         # mitten im JSON ab (hier beim Test an der 27-TOP-Sitzung gemessen).
-        max_tokens=1200,
+        max_tokens=4000,
     )
-    # Ein kaputtes/abgeschnittenes JSON darf NICHT den ganzen Cron-Lauf
-    # abbrechen — dieselbe Lehre wie beim Content-Filter-DoS (#359): lieber
-    # für diese Sitzung keine Treffer als für alle keine Meldungen.
+    # "No usable answer" is not "no match": run_watcher skips this account for
+    # this session and leaves the agenda unclassified, so the next run asks again.
     roh = (resp.choices[0].message.content or "").strip()
     if roh.startswith("```"):
         roh = roh.strip("`")
         roh = roh[roh.find("{"):]
     try:
         data = json.loads(roh)
-    except json.JSONDecodeError:
-        print(f"    ⚠️ Themen-Zuordnung: unbrauchbares JSON für {session.committee} "
-              f"am {session.session_date} — keine Treffer für diese Sitzung")
-        return {}
-    if not isinstance(data, dict):
-        return {}
+    except json.JSONDecodeError as exc:
+        raise UnusableAnswerError(f"unbrauchbares JSON ({exc.msg})") from exc
+    if not isinstance(data, dict) or not isinstance(data.get("matches") or [], list):
+        raise UnusableAnswerError("kein Objekt mit einer Trefferliste")
 
     auszuege = _vorlagen_auszuege(store, session)
     per_nr = {i.item_number: i for i in session.agenda_items}
@@ -140,14 +141,19 @@ def _classify_agenda(session: CouncilSession, topics: list[dict],
     # Prüf-Aufruf fest, ob überhaupt ein Kandidat ohne Vorlage dabei ist —
     # nur dann lohnt (und kostet) das Nachladen der TOP-Kurzfassungen.
     vorschlaege: list[tuple[int, list[str]]] = []
-    for m in data.get("matches", []):
-        idx = m.get("topic_index", 0) - 1
+    for m in data.get("matches") or []:
+        try:
+            idx = int(m["topic_index"]) - 1
+        except (KeyError, TypeError, ValueError, OverflowError):
+            continue
         # Neues Format: [{"number", "title"}]. Der Rückfall auf ["Ö 6.1", …]
         # ohne Titel-Anker bleibt: Modelle antworten gelegentlich in der
         # älteren Form, und ein Treffer ohne Anker ist besser als keiner.
         roh = m.get("items")
         if roh is None:
-            roh = [{"number": n} for n in m.get("item_numbers", [])]
+            roh = m.get("item_numbers")
+        # A stray number or list among the items must not stop the run for all.
+        roh = [e for e in roh if isinstance(e, (str, dict))] if isinstance(roh, list) else []
         nums = _ohne_strassenbenennungen(
             session, _ohne_sammelpunkte(session, _verifiziere_items(session, roh)))
         if 0 <= idx < len(topics) and nums:
@@ -693,13 +699,13 @@ def run_watcher(
                     # Thema korrigiert oder gelöscht ist, versucht der nächste
                     # Lauf es neu, statt die Nutzer*in dauerhaft leer auszugehen.
                     continue
-                except llm.EmptyResponseError as exc:
+                except (llm.EmptyResponseError, UnusableAnswerError) as exc:
                     # Der Provider war auch nach den vier Anläufen in llm._create
                     # nicht lieferfähig. Dasselbe Fangnetz wie oben: Diese eine
                     # Zuordnung fällt aus, der Lauf geht weiter — sonst nimmt
                     # eine Modell-Störung dem GANZEN Cron-Lauf die Meldungen,
                     # inklusive der Sitzungen, die längst klassifiziert sind.
-                    print(f"    ⚠️ Modell antwortete nicht für owner "
+                    print(f"    ⚠️ Keine brauchbare Modell-Antwort für owner "
                           f"{owner['owner_id']}: {exc} — übersprungen, "
                           f"der nächste Lauf versucht es erneut.")
                     if stats is not None:
@@ -712,6 +718,7 @@ def run_watcher(
                     ratslotse_store.replace_agenda_matches(
                         owner["owner_id"], ksinr, stand,
                         {topics[idx]["id"]: nums for idx, nums in matches.items()},
+                        item_place.identities(vars(i) for i in session.agenda_items),
                     )
 
             # Ging für diese Sitzung schon die Gremien-Meldung (N1) raus, keine
@@ -721,7 +728,11 @@ def run_watcher(
             # das Gremium abonniert UND ein passendes Thema hat, bekam beides.
             # Die Treffer bleiben gespeichert (Chips in der App); nur die
             # Meldung entfällt, und die Marke verhindert sie auch später.
-            n1_schon = store.get_last_notified_hash(ksinr, owner["owner_id"]) is not None
+            # The hash alone proves nothing: check_committees keeps it for every
+            # subscriber, also for those who switched N1 off (the default).
+            n1_schon = (ratslotse_store is not None
+                        and store.get_last_notified_hash(ksinr, owner["owner_id"]) is not None
+                        and notify.gewuenscht(ratslotse_store, owner["owner_id"], notify.N1_TAGESORDNUNG))
             # One mail per session, not one per topic: in 60 days 152 of 272
             # topic alerts on prod came in groups for the same session from the
             # same run — up to eight mails that each opened with the same
@@ -763,5 +774,7 @@ def run_watcher(
             # welcher TOP ihn betrifft, braucht nicht zusätzlich die Meldung,
             # dass das Haus überhaupt tagt.
 
+    if ratslotse_store is not None:
+        item_place.follow_items(ratslotse_store, store)
     store.close()
     return alerts_sent

@@ -173,8 +173,9 @@ struct MoreHubView: View {
         destinationGroup(
             title: "Ratsarbeit",
             subtitle: "Zahlen und Werkzeuge für die Arbeit im Rat",
-            rows: [
-                budgetRow,
+            rows: [budgetRow] + (model.hasSessionPreparation ? [
+                .link("Sitzungsvorbereitung", "Die nächsten Sitzungen deiner Gremien, Punkt für Punkt", .clipboardList, .sessionPreparation),
+            ] : []) + [
                 .link("Mehrheitsrechner", "Mit wem es im Rat und in den Ausschüssen reicht",
                       .wrench, .majorities),
             ]
@@ -401,6 +402,7 @@ private struct NativeFeedbackView: View {
                     .frame(maxWidth: 680, alignment: .leading)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 22)
+                    .frame(maxWidth: .infinity)
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .background(RatsColor.page)
@@ -800,6 +802,7 @@ struct CalendarSubscriptionSheet: View {
                 }
                 .frame(maxWidth: 700, alignment: .leading)
                 .padding(18)
+                .frame(maxWidth: .infinity)
             }
             .background(RatsColor.page)
             .navigationTitle("Kalender-Abo")
@@ -860,6 +863,7 @@ struct CommitteeSubscriptionsView: View {
             }
             .frame(maxWidth: 700, alignment: .leading)
             .padding(18)
+            .frame(maxWidth: .infinity)
         }
         .background(RatsColor.page)
         .navigationTitle("Ausschuss-Abos")

@@ -101,7 +101,7 @@ export default async function GeteiltPage({ searchParams }: PageProps) {
            einzelner Satz auf leerer Seite. */
         <div className="mt-10 flex flex-col items-center rounded-2xl border border-dashed border-border bg-card px-6 py-10 text-center">
           <Mascot regung="sucht" className="h-28 w-28" />
-          <p className="mt-3 font-semibold">Diese geteilte Antwort gibt es nicht mehr.</p>
+          <h1 className="mt-3 font-semibold">Diese geteilte Antwort gibt es nicht mehr.</h1>
           <p className="mt-1 max-w-sm text-sm text-muted-foreground">
             Der Link ist abgelaufen oder wurde gelöscht — du kannst dem Rat die Frage selbst stellen.
           </p>
@@ -118,9 +118,9 @@ export default async function GeteiltPage({ searchParams }: PageProps) {
         </div>
       ) : (
         <>
-          <div className="mt-8 ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md border border-primary/20 bg-primary/5 px-4 py-2.5 text-[15px]">
+          <h1 className="mt-8 ml-auto w-fit max-w-[85%] text-wrap rounded-2xl rounded-br-md border border-primary/20 bg-primary/5 px-4 py-2.5 font-sans text-[15px]">
             {share.question}
-          </div>
+          </h1>
           {/* Die ganze Antwort, wie sie im Gespräch stand (Tim, 08.12.2026). */}
           <GeteilteAntwort share={share} />
           <ShareAktionen token={t ?? ""} />

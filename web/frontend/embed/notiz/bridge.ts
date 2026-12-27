@@ -19,6 +19,8 @@ import type { NoteDocument } from "@/lib/doc-ref";
 export interface EmbedTarget {
   kind: "decision" | "agenda_item";
   key: string;
+  /** The item's title in the council's system (`titleQuery`). */
+  title?: string;
   documents?: NoteDocument[];
   /** The own private note, for „Mit meiner Notiz beginnen". */
   ownText?: string;

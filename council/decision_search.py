@@ -240,7 +240,7 @@ _FRAGE_WOERTER = frozenset(fold(w) for w in (
     "rat rats stadtrat stadtrats ratsmitglieder ausschuss ausschüsse stadt oldenburg "
     "oldenburger oldenburgs beschlossen beschließen beschlossene beschluss beschlüsse "
     "entschieden entscheiden entscheidung entscheidungen abgestimmt abstimmung "
-    "gesagt sagen gemacht machen geplant planen vor gegen gestimmt stimmen stimmte zugestimmt".split()))
+    "kostet gekostet teuer gesagt sagen gemacht machen geplant planen vor gegen gestimmt stimmen stimmte zugestimmt".split()))
 # The fillers of the relaxed search count too (`der`, `zum`, `über` …).
 _FRAGE_WOERTER = _FRAGE_WOERTER | _STOPWORDS
 
@@ -279,6 +279,44 @@ def keywords_of_question(query: str) -> str:
         if word and fold(word) not in _FRAGE_WOERTER:
             kept.append(word)
     return " ".join(kept) if kept else " ".join(query.split())
+
+
+#: Up to this length a word has to stand alone: "Müll" begins "Müllersweg",
+#: "Bus" begins "Busch".
+_WHOLE_WORD_MAX = 4
+_UMLAUTS = str.maketrans("äöü", "aou")
+
+
+def content_words(text: str) -> list[str]:
+    """The words of ``text`` that say what it is about, folded — without
+    question words, fillers, the council and the city. ``[]`` if nothing is
+    left ("der", "Rat")."""
+    return [w for w in _WORD.findall(fold(text)) if w not in _FRAGE_WOERTER and len(w) > 1]
+
+
+def begins_word(word: str, text_words: list[str]) -> bool:
+    """Whether a folded ``word`` begins one of ``text_words``; a short one has
+    to be the word. Inflection and umlauts do not count ("Bahnübergang" finds
+    "Bahnübergänge")."""
+    if len(word) <= _WHOLE_WORD_MAX:
+        return word in text_words
+    stem = _stem(word).translate(_UMLAUTS)
+    return any(w.translate(_UMLAUTS).startswith(stem) for w in text_words)
+
+
+def title_hits_first(rows: list[dict], query: str) -> list[dict]:
+    """The same rows, those first whose title carries the words — at the start
+    or the end of a word, where a compound has them ("Stadthafen"). The search
+    looks into the middle of words and into the whole resolution: "Bus" found
+    building plans at Krusenbusch, "Fliegerhorst" a motion that names it once.
+    A short word that only begins another counts half ("Müllersweg")."""
+    words = content_words(query)
+
+    def hits(row: dict) -> float:
+        title = _WORD.findall(fold(row.get("title") or ""))
+        return sum(1.0 if begins_word(w, title) or any(t.endswith(w) for t in title)
+                   else 0.5 if any(t.startswith(w) for t in title) else 0.0 for w in words)
+    return sorted(rows, key=lambda row: -hits(row))
 
 
 def fts_and_match(query: str) -> str | None:

@@ -136,6 +136,80 @@ const IMPORTANCE_SIGNAL_LABEL: Record<keyof ImportanceBreakdown["signals"], stri
   verbindlich: "Verbindlichkeit der Entscheidung", expense: "Beratungsaufwand",
 };
 
+/** The calculation behind the number: signals → heuristic, plus the estimated
+ *  consequences, averaged. */
+export function ImportanceDetails({ score, signals, contributions, baseScore, impact }: {
+  score: number;
+  signals?: ImportanceBreakdown["signals"];
+  contributions?: ImportanceBreakdown["contributions"];
+  baseScore?: number;
+  impact?: number | null;
+}) {
+  const keys = Object.keys(IMPORTANCE_SIGNAL_LABEL) as (keyof ImportanceBreakdown["signals"])[];
+  const hasMissing = !!signals && keys.some((k) => signals[k] == null);
+  return (
+    <>
+      {signals && (
+        <ul className="mt-3 space-y-1.5">
+          {keys.map((k) => {
+            const raw = signals[k];
+            const pts = contributions?.[k];
+            return (
+              <li key={k} className="flex items-center gap-2 text-xs">
+                <span className="min-w-0 flex-1 truncate text-muted-foreground">{IMPORTANCE_SIGNAL_LABEL[k]}</span>
+                {raw == null ? (
+                  <span className="shrink-0 italic text-muted-foreground">keine Daten</span>
+                ) : (
+                  <>
+                    <span className="h-1.5 w-14 shrink-0 overflow-hidden rounded-full bg-muted sm:w-20">
+                      <span className="block h-full rounded-full bg-amber-500/70" style={{ width: `${Math.round(raw * 100)}%` }} />
+                    </span>
+                    {/* Beitrag = Stärke × Gewicht; die Spalte summiert sich
+                        sichtbar zum Heuristik-Wert darunter. */}
+                    <span className="w-8 shrink-0 text-right tabular-nums text-foreground">
+                      {pts != null ? `+${pts}` : `${Math.round(raw * 100)} %`}
+                    </span>
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {/* Die eigentliche Rechnung: Signale → Heuristik, plus Tragweite,
+          gemittelt zum angezeigten Wert. Ohne Tragweite entfällt sie. */}
+      {baseScore != null && (
+        <dl className="mt-2.5 space-y-1 border-t border-border pt-2 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <dt className="text-muted-foreground">Aus den Ratsdaten</dt>
+            <dd className="tabular-nums text-foreground">{baseScore}</dd>
+          </div>
+          {impact != null && (
+            <>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-muted-foreground">Geschätzte Folgen</dt>
+                <dd className="tabular-nums text-foreground">{impact}</dd>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-border pt-1">
+                <dt className="font-medium text-foreground">Wichtigkeit · Durchschnitt</dt>
+                <dd className="font-semibold tabular-nums text-foreground">{score}</dd>
+              </div>
+            </>
+          )}
+        </dl>
+      )}
+
+      <p className="mt-2 text-[11px] leading-snug text-muted-foreground">
+        Balken = Stärke des Signals, Zahl = sein Beitrag zum Wert.
+        {hasMissing && " Fehlende Angaben senken den Wert nicht automatisch. Die vorhandenen Angaben werden entsprechend stärker gewichtet."}
+        {impact != null && ' Der Satz „Warum wichtig“ begründet die Tragweite.'}
+      </p>
+      <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{IMPORTANCE_HINT}</p>
+    </>
+  );
+}
+
 /** Ausführliche Wichtigkeits-Anzeige auf der Beschluss-Seite: Score + welche
  *  Signale ihn treiben — beantwortet transparent „woran macht man das fest?". */
 export function ImportanceMeter({ score, signals, contributions, baseScore, impact, impactReason, className }: {
@@ -153,8 +227,6 @@ export function ImportanceMeter({ score, signals, contributions, baseScore, impa
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
-  const keys = Object.keys(IMPORTANCE_SIGNAL_LABEL) as (keyof ImportanceBreakdown["signals"])[];
-  const hasMissing = !!signals && keys.some((k) => signals[k] == null);
   return (
     <div className={cn("rounded-lg border border-border p-3", className)}>
       {/* Kopf ist der Auslöser: Score + Balken immer sichtbar, die Signal-
@@ -180,65 +252,7 @@ export function ImportanceMeter({ score, signals, contributions, baseScore, impa
         </p>
       )}
       {open && (
-        <>
-          {signals && (
-            <ul className="mt-3 space-y-1.5">
-              {keys.map((k) => {
-                const raw = signals[k];
-                const pts = contributions?.[k];
-                return (
-                  <li key={k} className="flex items-center gap-2 text-xs">
-                    <span className="min-w-0 flex-1 truncate text-muted-foreground">{IMPORTANCE_SIGNAL_LABEL[k]}</span>
-                    {raw == null ? (
-                      <span className="shrink-0 italic text-muted-foreground">keine Daten</span>
-                    ) : (
-                      <>
-                        <span className="h-1.5 w-14 shrink-0 overflow-hidden rounded-full bg-muted sm:w-20">
-                          <span className="block h-full rounded-full bg-amber-500/70" style={{ width: `${Math.round(raw * 100)}%` }} />
-                        </span>
-                        {/* Beitrag = Stärke × Gewicht; die Spalte summiert sich
-                            sichtbar zum Heuristik-Wert darunter. */}
-                        <span className="w-8 shrink-0 text-right tabular-nums text-foreground">
-                          {pts != null ? `+${pts}` : `${Math.round(raw * 100)} %`}
-                        </span>
-                      </>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-
-          {/* Die eigentliche Rechnung: Signale → Heuristik, plus Tragweite,
-              gemittelt zum angezeigten Wert. Ohne Tragweite entfällt sie. */}
-          {baseScore != null && (
-            <dl className="mt-2.5 space-y-1 border-t border-border pt-2 text-xs">
-              <div className="flex items-center justify-between gap-2">
-                <dt className="text-muted-foreground">Aus den Ratsdaten</dt>
-                <dd className="tabular-nums text-foreground">{baseScore}</dd>
-              </div>
-              {impact != null && (
-                <>
-                  <div className="flex items-center justify-between gap-2">
-                    <dt className="text-muted-foreground">Geschätzte Folgen</dt>
-                    <dd className="tabular-nums text-foreground">{impact}</dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 border-t border-border pt-1">
-                    <dt className="font-medium text-foreground">Wichtigkeit · Durchschnitt</dt>
-                    <dd className="font-semibold tabular-nums text-foreground">{score}</dd>
-                  </div>
-                </>
-              )}
-            </dl>
-          )}
-
-          <p className="mt-2 text-[11px] leading-snug text-muted-foreground">
-            Balken = Stärke des Signals, Zahl = sein Beitrag zum Wert.
-            {hasMissing && " Fehlende Angaben senken den Wert nicht automatisch. Die vorhandenen Angaben werden entsprechend stärker gewichtet."}
-            {impact != null && ' Der Satz „Warum wichtig“ begründet die Tragweite.'}
-          </p>
-          <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{IMPORTANCE_HINT}</p>
-        </>
+        <ImportanceDetails score={score} signals={signals} contributions={contributions} baseScore={baseScore} impact={impact} />
       )}
     </div>
   );
@@ -460,14 +474,25 @@ export function isUnanimous(d: Pick<CouncilDecision, "vote" | "no_votes" | "abst
 
 /** Aggregate vote visualisation. The protocols record totals (Gegenstimmen /
  *  Enthaltungen), not per-party votes. Colours follow the outcome — green = für
- *  den Antrag, red = dagegen — so the majority block is red for a rejected motion
- *  (its "Gegenstimmen" are then the outvoted minority that voted *for*). */
-export function VoteBar({ d, presentCount }: { d: CouncilDecision; presentCount?: number }) {
+ *  den Antrag, red = dagegen, grey = nothing was adopted or turned down.
+ *
+ *  `dissentSide` matters only for a rejected motion: there the minutes count
+ *  sometimes the majority that voted it down ("mit 38 Gegenstimmen
+ *  abgelehnt"), sometimes the minority that wanted it. The backend says which
+ *  (`council/dissent.py`); left open, the number stands in the minutes' own word
+ *  and without a bar, whose proportions would be a guess. */
+export function VoteBar({ d, presentCount, dissentSide }: {
+  d: CouncilDecision; presentCount?: number; dissentSide?: "for" | "against" | null;
+}) {
   const gegen = d.no_votes ?? 0;
   const enth = d.abstentions ?? 0;
+  const accepted = d.outcome === "accepted";
   const rejected = d.outcome === "rejected";
   const deferred = d.outcome === "postponed";
-  const majColor = rejected ? "bg-red-500/80" : deferred ? "bg-amber-500/80" : "bg-green-500/80";
+  // Settled, noted, no decision: a vote was taken, but nothing was adopted by
+  // it — the bar stays neutral and says only how the vote went.
+  const majColor = rejected ? "bg-red-500/80" : deferred ? "bg-amber-500/80"
+    : accepted ? "bg-green-500/80" : "bg-muted-foreground/50";
   const dissentColor = rejected ? "bg-green-500/80" : "bg-red-500/80";
 
   if (isUnanimous(d)) {
@@ -475,34 +500,47 @@ export function VoteBar({ d, presentCount }: { d: CouncilDecision; presentCount?
       <div>
         <div className={cn("h-3 rounded-full", majColor)} />
         <p className="mt-1.5 text-xs text-muted-foreground">
-          {rejected ? "Einstimmig abgelehnt" : deferred ? "Einstimmig vertagt" : "Einstimmig angenommen"}
+          {rejected ? "Einstimmig abgelehnt" : deferred ? "Einstimmig vertagt"
+            : accepted ? "Einstimmig angenommen" : "Einstimmig"}
         </p>
       </div>
     );
   }
   // No per-vote roll-call → approximate the majority block so the bar is readable.
-  const majSize = presentCount && presentCount > gegen + enth ? presentCount - gegen - enth : (gegen + enth) * 3;
+  const uncounted = presentCount && presentCount > gegen + enth ? presentCount - gegen - enth : (gegen + enth) * 3;
+  const countedIsMajority = rejected && dissentSide === "against";
+  const open = rejected && gegen > 0 && !dissentSide;
+  // The attendance list names more people than vote in a committee — the
+  // outvoted side must not look like the bigger one.
+  const [majSize, dissentSize] = countedIsMajority
+    ? [gegen, Math.min(uncounted, gegen * 0.8)]
+    : [Math.max(uncounted, 1), gegen];
+  const countedLabel = gegen === 1 ? "1 Gegenstimme" : `${gegen} Gegenstimmen`;
   return (
     <div>
       {/* A majority without a count of the other side has no proportions to
           draw; a full bar would read as "everyone". */}
-      {gegen > 0 && (
+      {gegen > 0 && !open && (
         <div className="mb-1.5 flex h-3 overflow-hidden rounded-full">
-          <div className={majColor} style={{ flexGrow: Math.max(majSize, 1) }} />
-          <div className={dissentColor} style={{ flexGrow: gegen }} />
+          <div className={majColor} style={{ flexGrow: majSize }} />
+          <div className={dissentColor} style={{ flexGrow: dissentSize }} />
           {enth > 0 && <div className="bg-amber-500/80" style={{ flexGrow: enth }} />}
         </div>
       )}
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
-          <Dot cls={majColor} /> {rejected ? "Mehrheit dagegen" : deferred ? "Mehrheit (vertagt)" : "Mehrheit dafür"}
+          <Dot cls={majColor} /> {countedIsMajority ? `${gegen} dagegen`
+            : open ? "Mehrheitlich abgelehnt"
+              : rejected ? "Mehrheit dagegen" : deferred ? "Mehrheit (vertagt)"
+                : accepted ? "Mehrheit dafür" : "Mit Mehrheit"}
         </span>
         {gegen > 0 && (
           <span className="inline-flex items-center gap-1.5">
-            <Dot cls={dissentColor} /> {rejected ? `${gegen} dafür` : `${gegen} Gegenstimmen`}
+            {!open && <Dot cls={dissentColor} />}
+            {countedIsMajority ? "Minderheit dafür" : open || !rejected ? countedLabel : `${gegen} dafür`}
           </span>
         )}
-        {enth > 0 && <span className="inline-flex items-center gap-1.5"><Dot cls="bg-amber-500/80" /> {enth} Enthaltungen</span>}
+        {enth > 0 && <span className="inline-flex items-center gap-1.5"><Dot cls="bg-amber-500/80" /> {enth === 1 ? "1 Enthaltung" : `${enth} Enthaltungen`}</span>}
       </div>
     </div>
   );

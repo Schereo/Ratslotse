@@ -109,6 +109,12 @@ def jahrgang(conn: sqlite3.Connection, tabelle: str, spalte: str,
     return juengst, year is not None and juengst is not None
 
 
+def de_tag(iso: str | None) -> str:
+    """„09.02.2026“ aus dem ISO-Datum; alles andere bleibt, wie es ist."""
+    d = iso or ""
+    return f"{d[8:10]}.{d[5:7]}.{d[:4]}" if len(d) >= 10 and d[4] == "-" else d
+
+
 def de_mio(euro: float | None) -> str:
     """„12,3 Mio. €“ — deutsche Schreibweise, eine Nachkommastelle."""
     if euro is None:

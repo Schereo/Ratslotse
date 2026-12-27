@@ -4,7 +4,8 @@
 // H2-12 dunkel; die Bereichstabelle ist H2-03).
 //
 // Leserichtung: Jahr wählen → Anzeigetafel mit der Kernzahl und dem
-// Kern-Visual (Gegenbalken, umschaltbar auf die 100-Euro-Ansicht) → was der
+// Kern-Visual (Gegenbalken, umschaltbar auf die 100-Euro-Ansicht; am Handy eine
+// Rangliste, `board-chart.tsx`) → was der
 // Haushalt überhaupt ist → der große Weg durch die Unterseiten → der
 // Kassenzettel pro Kopf samt Ersparten (die eigentliche Story) → Bereiche als
 // Tabelle → woher das Geld kommt (Flussbild) → Zeitreihe. Jede Karte trägt
@@ -28,22 +29,23 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
-import { Segmented } from "@/components/ui";
 import { Beleg, Quellenkontext, Quellenverzeichnis } from "@/components/haushalt/source";
 import type { QuellenSchluessel } from "@/lib/haushalt-quellen";
 import { LottiErklaert } from "@/components/haushalt/lotti-erklaert";
+import { OverviewTop } from "@/components/haushalt/overview-top";
+import { HaushaltErklaert } from "@/components/haushalt/overview-ways";
 import { Wegweiser } from "@/components/haushalt/wegweiser";
 import { DATA_STATUS_URL, Datenstand } from "@/components/haushalt/datenstand";
 import { QuellenUmfang, SOURCE_STATS_URL } from "@/components/haushalt/quellen-umfang";
+import { useKompakt } from "@/lib/haushalt-kompakt";
 import { useFetch, usePreload } from "@/lib/use-fetch";
 import { Tafel, type TafelJahr } from "@/components/haushalt/tafel";
 import { VollzugKarte } from "@/components/haushalt/vollzug";
 import { berichteUrls, type VollzugDaten } from "@/lib/haushalt-vollzug";
 import { Bereichstabelle } from "@/components/haushalt/bereichstabelle";
-import { Gegenbalken } from "@/components/haushalt/gegenbalken";
+import { BoardChart } from "@/components/haushalt/board-chart";
 import { Flussbild, flussbildQuellen } from "@/components/haushalt/flussbild";
 import { Kassenzettel, kassenzettelQuellen } from "@/components/haushalt/kassenzettel";
-import { Steuereuro } from "@/components/haushalt/steuereuro";
 import { Zeitreihe } from "@/components/haushalt/zeitreihe";
 import { EntwurfAuswertung } from "@/components/haushalt/entwurf-auswertung";
 import { ENTWURF_URL, entwurfZeilen, offenerEntwurf, type Entwurf } from "@/lib/haushalt-entwurf";
@@ -102,6 +104,9 @@ export default function HaushaltPage() {
     () => (entwurf && !beschlossen.includes(entwurf.year)
       ? [...beschlossen, entwurf.year] : beschlossen),
     [beschlossen, entwurf]);
+  // Kurze Wege (Schalter `haushalt-kompakt`): eigener Kopf der Seite, der Rest
+  // darunter ist für beide Fassungen derselbe.
+  const kompakt = useKompakt();
   const [year, setJahr] = useState<number | null>(null);
   // Das Jahr, mit dem verglichen wird: das zuvor gezeigte. Kein Schalter —
   // wer ein Jahr anklickt und dann ein zweites, sieht das erste als Schatten
@@ -109,7 +114,6 @@ export default function HaushaltPage() {
   // möchte jetzt keinen Togglebutton haben"). Ein Klick auf das Vergleichsjahr
   // tauscht die beiden.
   const [vergleich, setVergleich] = useState<number | null>(null);
-  const [visual, setVisual] = useState<"balken" | "euro">("balken");
   // Die Leiste blendet am verdeckten Ende aus (`ScrollZeile`, Designsprache
   // § 6) — sie stand auf dem Telefon 73 px über den Rand, hart angeschnitten.
   const jahrLeiste = useRef<HTMLDivElement>(null);
@@ -188,7 +192,7 @@ export default function HaushaltPage() {
     ziel.scrollIntoView({ block: "start" });
   }, [loading, data]);
 
-  if (loading || entwurfAbruf.loading || !data || !daten || !aktJahr) {
+  if (loading || entwurfAbruf.loading || kompakt === "pending" || !data || !daten || !aktJahr) {
     return (
       <div className="py-16 text-center text-sm text-muted-foreground">
         {/* Die Hauptüberschrift steht sonst auf der Tafel — ohne sie hätte die
@@ -220,6 +224,7 @@ export default function HaushaltPage() {
       // hier `years`, und 2026 hieß im November „Für 2026 plante Oldenburg".
       aktuell: y === beschlossen[beschlossen.length - 1],
       entwurf: imEntwurf,
+      beschlossenAm: imEntwurf ? entwurf.adopted_on : null,
       ist: imEntwurf ? null : abschluss(data, y),
       // Der Entwurf kennt neue Bereichsnamen, die das Wörterbuch nicht kennt —
       // seine eigene Liste trägt die Teilhaushalte dazu.
@@ -278,126 +283,127 @@ export default function HaushaltPage() {
     <VollzugKarte daten={vollzug.data} beleg={(h) => <Beleg q="budget_execution" h={h} />} />
   ) : null;
 
+  // Kopf: Jahr-Umschalter. Der Titel der Seite steht auf der Anzeigetafel —
+  // hier oben nur der Kicker, damit klar ist, wo man ist.
+  const kopf = (
+    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
+      <div className="min-w-0">
+        <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
+          Stadtfinanzen Oldenburg
+        </p>
+        {/* Scrollt statt überzulaufen: Sieben Jahre passen auf 375 px nicht in
+            eine Zeile (Tim, 16.08.). Umbrechen zerrisse die Pill-Gruppe,
+            deshalb dieselbe Fade-Scrollzeile wie bei den Chips im
+            Ratsgespräch — Scrollbalken ausgeblendet. */}
+        <ScrollZeile ref={jahrLeiste} className="-mx-1 mt-1.5 flex items-center gap-1 px-1 py-0.5">
+          <div className="flex flex-none items-center gap-1 rounded-full border border-border bg-card p-1">
+            {(() => {
+              const alle: number[] = [];
+              for (let y = years[0]; y <= years[years.length - 1]; y++) alle.push(y);
+              return alle.map((y) =>
+                years.includes(y) ? (
+                  <button key={y} type="button" data-year={y}
+                    aria-pressed={y === aktJahr}
+                    onClick={() => {
+                      if (y === aktJahr) return;
+                      setVergleich(aktJahr);
+                      setJahr(y);
+                    }}
+                    className={cn(
+                      "whitespace-nowrap rounded-full px-3 py-1 text-[12.5px]",
+                      y === aktJahr
+                        ? "bg-primary font-semibold text-primary-foreground"
+                        : y === vergleich
+                          // Gestrichelt wie der Schatten, den es wirft.
+                          ? "text-foreground outline outline-1 -outline-offset-1 outline-dashed outline-foreground/50 hover:bg-accent"
+                          : "text-foreground/75 hover:bg-accent",
+                    )}>
+                    {y}{entwurf?.year === y && " · Entwurf"}
+                  </button>
+                ) : (
+                  <span key={y} title="Für dieses Jahr fehlen uns die Daten"
+                    className="rounded-full border border-dashed border-border px-2.5 py-1 text-[12.5px] text-muted-foreground">
+                    {y}
+                  </span>
+                ));
+            })()}
+          </div>
+          {vergleich != null && vergleich !== aktJahr && years.includes(vergleich) && (
+            <button type="button" onClick={() => setVergleich(null)}
+              aria-label={`Vergleich mit ${vergleich} beenden`}
+              className="inline-flex flex-none items-center gap-1 rounded-full px-2 py-1 text-[12px] text-muted-foreground hover:bg-accent hover:text-foreground">
+              Vergleich {vergleich}
+              <X className="h-3.5 w-3.5" aria-hidden />
+            </button>
+          )}
+        </ScrollZeile>
+        {luecken.length > 0 && (
+          <span className="mt-1 block text-[11.5px] text-muted-foreground">
+            Für {luecken.join(", ")} liegen keine auswertbaren Daten vor. In der Zeitreihe
+            bleiben diese Jahre deshalb frei.
+          </span>
+        )}
+      </div>
+      {/* Hier stand bis 16.08. ein Knopf „Haushaltsplan als PDF". Er war die
+          einzige prominent verlinkte Quelle der Seite und ließ sie deshalb
+          wie die einzige aussehen (Tim). Verloren ist nichts: Er trug die
+          jahresgenaue PDF-Adresse — genau die zeigt der Beleg „Beschlossener
+          Haushaltsplan" im Quellenverzeichnis jetzt selbst, statt wie früher
+          auf die Finanz-Übersichtsseite der Stadt. */}
+    </div>
+  );
+
+  const quellenzeile = source ? (
+    <p className="-mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
+      Quelle: {source.url
+        ? <a href={source.url} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted">{source.text}</a>
+        : source.text} · Ergebnishaushalt, ordentliche Erträge und Aufwendungen ·
+      Rundung auf eine Nachkommastelle.
+    </p>
+  
+  ) : null;
+
   return (
     <Quellenkontext keys={quellen} jeDokument={jeDokument} year={aktJahr}>
     <div className="flex flex-col gap-4">
-      {/* Kopf: Jahr-Umschalter und Quelle. Der Titel der Seite steht auf der
-          Anzeigetafel — hier oben nur der Kicker, damit klar ist, wo man ist. */}
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
-        <div className="min-w-0">
-          <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
-            Stadtfinanzen Oldenburg
-          </p>
-          {/* Scrollt statt überzulaufen: Sieben Jahre passen auf 375 px nicht in
-              eine Zeile (Tim, 16.08.). Umbrechen zerrisse die Pill-Gruppe,
-              deshalb dieselbe Fade-Scrollzeile wie bei den Chips im
-              Ratsgespräch — Scrollbalken ausgeblendet. */}
-          <ScrollZeile ref={jahrLeiste} className="-mx-1 mt-1.5 flex items-center gap-1 px-1 py-0.5">
-            <div className="flex flex-none items-center gap-1 rounded-full border border-border bg-card p-1">
-              {(() => {
-                const alle: number[] = [];
-                for (let y = years[0]; y <= years[years.length - 1]; y++) alle.push(y);
-                return alle.map((y) =>
-                  years.includes(y) ? (
-                    <button key={y} type="button" data-year={y}
-                      aria-pressed={y === aktJahr}
-                      onClick={() => {
-                        if (y === aktJahr) return;
-                        setVergleich(aktJahr);
-                        setJahr(y);
-                      }}
-                      className={cn(
-                        "whitespace-nowrap rounded-full px-3 py-1 text-[12.5px]",
-                        y === aktJahr
-                          ? "bg-primary font-semibold text-primary-foreground"
-                          : y === vergleich
-                            // Gestrichelt wie der Schatten, den es wirft.
-                            ? "text-foreground outline outline-1 -outline-offset-1 outline-dashed outline-foreground/50 hover:bg-accent"
-                            : "text-foreground/75 hover:bg-accent",
-                      )}>
-                      {y}{entwurf?.year === y && " · Entwurf"}
-                    </button>
-                  ) : (
-                    <span key={y} title="Für dieses Jahr fehlen uns die Daten"
-                      className="rounded-full border border-dashed border-border px-2.5 py-1 text-[12.5px] text-muted-foreground">
-                      {y}
-                    </span>
-                  ));
-              })()}
-            </div>
-            {vergleich != null && vergleich !== aktJahr && years.includes(vergleich) && (
-              <button type="button" onClick={() => setVergleich(null)}
-                aria-label={`Vergleich mit ${vergleich} beenden`}
-                className="inline-flex flex-none items-center gap-1 rounded-full px-2 py-1 text-[12px] text-muted-foreground hover:bg-accent hover:text-foreground">
-                Vergleich {vergleich}
-                <X className="h-3.5 w-3.5" aria-hidden />
-              </button>
-            )}
-          </ScrollZeile>
-          {luecken.length > 0 && (
-            <span className="mt-1 block text-[11.5px] text-muted-foreground">
-              Für {luecken.join(", ")} liegen keine auswertbaren Daten vor. In der Zeitreihe
-              bleiben diese Jahre deshalb frei.
-            </span>
-          )}
-        </div>
-        {/* Hier stand bis 16.08. ein Knopf „Haushaltsplan als PDF". Er war die
-            einzige prominent verlinkte Quelle der Seite und ließ sie deshalb
-            wie die einzige aussehen (Tim). Verloren ist nichts: Er trug die
-            jahresgenaue PDF-Adresse — genau die zeigt der Beleg „Beschlossener
-            Haushaltsplan" im Quellenverzeichnis jetzt selbst, statt wie früher
-            auf die Finanz-Übersichtsseite der Stadt. */}
-      </div>
+      {kopf}
+      {kompakt === "on" ? (
+        <OverviewTop jahre={tafelJahre} year={aktJahr} vergleich={vergleich} entwurf={istEntwurf}
+          quelle={quellenzeile}
+          entwurfAuswertung={istEntwurf ? <EntwurfAuswertung e={entwurf} /> : null}
+          vollzug={vollzugKarte} />
+      ) : (
+        <>
+          {/* Anzeigetafel (H2-01/H2-11/H2-12): Kernzahl, die drei Summen und das
+              Kern-Visual auf einer Fläche, die in beiden Themes dunkel ist. */}
+          <Tafel jahre={tafelJahre} year={aktJahr}>
+            <BoardChart jahre={tafelJahre} year={aktJahr} vergleich={vergleich} entwurf={istEntwurf} />
+          </Tafel>
+          {!istEntwurf && vollzugKarte}
+          {quellenzeile}
 
-      {/* Anzeigetafel (H2-01/H2-11/H2-12): Kernzahl, die drei Summen und das
-          Kern-Visual auf einer Fläche, die in beiden Themes dunkel ist. */}
-      <Tafel
-        jahre={tafelJahre}
-        year={aktJahr}
-        aktion={
-          <Segmented value={visual} onChange={setVisual} options={[
-            { value: "balken", label: "Balken" },
-            { value: "euro", label: "100-Euro-Ansicht" },
-          ]} />
-        }
-      >
-        {visual === "balken"
-          ? <Gegenbalken jahre={tafelJahre} year={aktJahr} vergleich={vergleich} entwurf={istEntwurf} />
-          : <Steuereuro zeilen={zeilen} year={aktJahr} />}
-      </Tafel>
-      {!istEntwurf && vollzugKarte}
-      {source && (
-        <p className="-mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
-          Quelle: {source.url
-            ? <a href={source.url} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted">{source.text}</a>
-            : source.text} · Ergebnishaushalt, ordentliche Erträge und Aufwendungen ·
-          Rundung auf eine Nachkommastelle.
-        </p>
+          {/* Die Auswertung des Entwurfs gegen den Plan des Vorjahres — direkt
+              unter der Tafel, weil sie deren Zahl erklärt. Der Zwischenstand des
+              LAUFENDEN Jahres rückt dann darunter: Unter einer Tafel für 2027
+              läse man „erwartet −64,9" sonst als Aussage über 2027. */}
+          {istEntwurf && <EntwurfAuswertung e={entwurf} />}
+          {istEntwurf && vollzugKarte}
+
+          {/* Lotti erklärt hier zuerst den Begriff und trennt den Plan ausdrücklich
+              vom späteren Ergebnis. Die Einwohnerzahl steht erst im Kassenzettel
+              darunter, weil sie dort für die Pro-Kopf-Rechnung benötigt wird. */}
+          <HaushaltErklaert />
+
+          {/* Der Weg ist die zweite Hauptebene des Bereichs, kein Anhang hinter
+              Tabellen und Detailgrafiken. Nach Tafel und Begriffserklärung kennt
+              man genug, um sich für die geführte Route oder den freien Einstieg
+              zu entscheiden. `id`: Der kompakte Schritt-Pfad auf jeder
+              Unterseite springt genau hierher. */}
+          <div id="wegweiser" className="scroll-mt-20">
+            <Wegweiser />
+          </div>
+        </>
       )}
-
-      {/* Die Auswertung des Entwurfs gegen den Plan des Vorjahres — direkt
-          unter der Tafel, weil sie deren Zahl erklärt. Der Zwischenstand des
-          LAUFENDEN Jahres rückt dann darunter: Unter einer Tafel für 2027
-          läse man „erwartet −64,9" sonst als Aussage über 2027. */}
-      {istEntwurf && <EntwurfAuswertung e={entwurf} />}
-      {istEntwurf && vollzugKarte}
-
-      {/* Lotti erklärt hier zuerst den Begriff und trennt den Plan ausdrücklich
-          vom späteren Ergebnis. Die Einwohnerzahl steht erst im Kassenzettel
-          darunter, weil sie dort für die Pro-Kopf-Rechnung benötigt wird. */}
-      <LottiErklaert
-        title="Was ist der Haushalt?"
-        text="Der Haushalt ist der Geldplan der Stadt für ein Jahr. Darin schätzt Oldenburg, wie viel Geld hereinkommt, und plant, wie viel für Kitas, Straßen, Feuerwehr und andere Aufgaben zur Verfügung steht. Der Rat beschließt diesen finanziellen Rahmen. Wichtig: Geplant ist noch nicht ausgegeben — was tatsächlich eingenommen und ausgegeben wurde, zeigt später der Jahresabschluss."
-      />
-
-      {/* Der Weg ist die zweite Hauptebene des Bereichs, kein Anhang hinter
-          Tabellen und Detailgrafiken. Nach Tafel und Begriffserklärung kennt
-          man genug, um sich für die geführte Route oder den freien Einstieg
-          zu entscheiden. `id`: Der kompakte Schritt-Pfad auf jeder
-          Unterseite springt genau hierher. */}
-      <div id="wegweiser" className="scroll-mt-20">
-        <Wegweiser />
-      </div>
 
       {/* Der Kassenzettel (H2-02): die Kernzahl in einer Einheit, die man
           fühlt — und die Zeile, um die es politisch geht, als letzte des Bons

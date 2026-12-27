@@ -158,7 +158,7 @@ export default function VergleichSeite() {
     <Quellenkontext keys={[...QUELLEN]}>
       <div className="flex flex-col gap-4">
         <div className="flex items-start justify-between gap-5">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <SchrittKicker href="/haushalt/vergleich" />
             <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-[27px]">
               Oldenburg im Städtevergleich
@@ -537,12 +537,10 @@ export default function VergleichSeite() {
             })}
           </ul>
           <p className="mt-3 max-w-[76ch] text-[12.5px] leading-relaxed text-muted-foreground">
-            <strong className="text-foreground/90">Hannover steht bewusst nicht dabei</strong>,
-            obwohl der Gesamtabschluss der Stadt es seit Jahren danebenstellt. Die
+            <strong className="text-foreground/90">Warum Hannover fehlt:</strong> Die
             Landeshauptstadt trägt Sozialhilfe, Krankenhäuser, Abfallwirtschaft und die
-            Berufsschulen nicht selbst — das macht die Region Hannover, wofür 2026 rund
-            539 Millionen Euro Umlage abfließen. Damit würden zwei unterschiedliche
-            Aufgabenpakete miteinander verglichen.
+            Berufsschulen nicht selbst. Das macht die Region Hannover, an die sie dafür 2026
+            rund 539 Millionen Euro Umlage zahlt.
           </p>
         </Abschnitt>
 

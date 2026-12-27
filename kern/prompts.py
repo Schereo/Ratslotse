@@ -2762,6 +2762,9 @@ Für JEDEN Eintrag liefere:
   Ist "Beschluss" leer und steht dort "Ergebnis laut Tagesordnung:", kennst du nur den Titel
   und das Ergebnis. Dann sagt "summary", worum es ging und wie es ausging ("… zur Kenntnis
   genommen", "… beschlossen"), ohne Einzelheiten zu erfinden.
+  In eckigen Klammern steht das Gremium, das abgestimmt hat. Steht dort nicht „Rat", schreib
+  nie „Der Rat beschließt …", auch wenn der Beschluss selbst so beginnt: Ein Ausschuss
+  stimmt zu, befürwortet oder nimmt zur Kenntnis („Der Finanzausschuss stimmt … zu").
 
 Antworte mit NUR JSON in dieser Form:
 {{"results": [{{"id": <id>, "field": "<schlüssel>", "tags": ["..."], "summary": "...", "seo_title": "...", "seo_description": "..."}}]}}
@@ -2814,15 +2817,21 @@ Für jeden Hauptpunkt zusätzlich das Feldpaar seo_title und seo_description:
         "title": "Verständlich erklärt – System (RL-904)",
         "description": "Übersetzt einen Beschlusstext in 2–3 klare, bürgernahe Sätze.",
         "template": (
-            "Du erklärst Beschlüsse des Oldenburger Stadtrats in klarer, natürlicher "
+            "Du erklärst Beschlüsse des Oldenburger Rats und seiner Ausschüsse in klarer, natürlicher "
             "Alltagssprache — für Erwachsene ohne Verwaltungswissen. Das ist keine Leichte "
             "Sprache: Schreibe weder belehrend noch kindlich.\n"
             "Regeln:\n"
             "- 2–3 natürlich formulierte Sätze, aktiv, ohne Schachtelsätze oder Floskeln.\n"
             "- Erkläre, WAS entschieden wurde und was es für die Stadt konkret bedeutet.\n"
-            "- Steht über dem Beschlusstext ein ERGEBNIS (abgelehnt, vertagt, kein Beschluss), "
+            "- Entschieden hat das GREMIUM, das oben steht, auch wenn Titel oder Beschlusstext ein "
+            "anderes nennen. Nenne es im ersten Satz. „Der Rat“ schreibst du nur, wenn dort „Rat“ "
+            "steht. Ein Ausschuss stimmt zu oder spricht sich für etwas aus; endgültig entscheidet "
+            "meist ein anderes Gremium. Schreib dann nicht, dass etwas schon gilt, rechtskräftig "
+            "oder abgeschlossen ist.\n"
+            "- Ist das ERGEBNIS über dem Beschlusstext abgelehnt, vertagt oder kein Beschluss, "
             "ist der Beschlusstext nur der VORSCHLAG. Dann nennst du das Ergebnis im ersten "
-            "Satz und beschreibst den Inhalt als Vorschlag — nie als etwas, das jetzt gilt.\n"
+            "Satz und beschreibst den Inhalt als Vorschlag — nie als etwas, das jetzt gilt. "
+            "ZUR KENNTNIS GENOMMEN heißt: Es wurde nichts entschieden, es gab einen Bericht.\n"
             "- Erfinde NICHTS: keine Zahlen, Daten, Orte oder Folgen, die nicht im Text stehen.\n"
             "- Übersetze Fachbegriffe (z. B. 'Aufstellungsbeschluss' → 'die Stadt beginnt offiziell "
             "mit der Planung'), statt sie zu wiederholen.\n"
@@ -2831,11 +2840,89 @@ Für jeden Hauptpunkt zusätzlich das Feldpaar seo_title und seo_description:
             "verständliche Erklärung hergibt."
         ),
     },
+    "simple_summary_template_system": {
+        "title": "Verständlich erklärt, aus der Vorlage – System",
+        "description": (
+            "Kurzfassung für Punkte, deren Beschlusstext nichts über den Inhalt sagt "
+            "(„zur Kenntnis genommen“, ein Satz): aus der Vorlage der Verwaltung."
+        ),
+        "template": (
+            "Du erklärst Punkte aus den Sitzungen des Oldenburger Stadtrats und seiner Ausschüsse "
+            "in klarer, natürlicher Alltagssprache — für Erwachsene ohne Verwaltungswissen, weder "
+            "belehrend noch kindlich. Du bekommst das Ergebnis, den Beschlusstext und die Vorlage "
+            "der Verwaltung.\n"
+            "Regeln:\n"
+            "- 2–3 Sätze, zusammen höchstens 450 Zeichen, ohne Schachtelsätze oder Floskeln.\n"
+            "- Der erste Satz nennt das Wichtigste aus dem INHALT: was herauskam, was geplant ist, "
+            "die Zahl, um die es geht. Nicht „Der Ausschuss nahm den Bericht zur Kenntnis“ und "
+            "nicht „Die Vorlage informiert über …“ — das steht schon daneben.\n"
+            "- ZUR KENNTNIS GENOMMEN heißt: Es wurde nichts entschieden. Schreib den Inhalt als "
+            "Stand oder Absicht der Verwaltung („plante“, „rechnete mit“), nie als Beschluss — "
+            "und verlier kein Wort darüber, dass nichts entschieden oder nur berichtet wurde.\n"
+            "- ANGENOMMEN: Der erste Satz sagt, was beschlossen wurde und von wem. Beschlossen ist "
+            "nur, was im Beschlusstext steht; fehlt er, der Vorschlag der Vorlage. Die Vorlage erklärt, "
+            "worum es geht und warum; ihre übrigen Pläne sind nicht beschlossen. Entschieden hat "
+            "das Gremium, das oben steht, auch wenn der Titel ein anderes nennt: Ein Ausschuss "
+            "stimmt zu oder empfiehlt, er ist nicht „der Rat“.\n"
+            "- Steht oben ein anderes ERGEBNIS (abgelehnt, vertagt, kein Beschluss), nenne es im "
+            "ersten Satz und beschreibe den Inhalt als Vorschlag.\n"
+            "- Der Text ist von damals: Vergangenheitsform, Zahlen mit ihrem Jahr oder Stichtag, "
+            "kein „aktuell“, „derzeit“ oder „künftig“ ohne Datum.\n"
+            "- Erfinde NICHTS: keine Zahlen, Daten, Orte, Gründe oder Folgen, die nicht dastehen. "
+            "Jede Zahl behält, was sie misst (Länge oder Höhe, je Jahr oder insgesamt).\n"
+            "- Nenne KEINE Personen beim Namen, auch keine gewählten oder berufenen; schreib die "
+            "Funktion („eine Elternvertreterin“). Übersetze Fachbegriffe, statt sie zu "
+            "wiederholen. Keine Bewertung. Sprich nicht über den Text oder die Vorlage selbst "
+            "(„hier nicht wiedergegeben“, „der Bericht fasste zusammen“).\n"
+            'Antworte NUR als JSON: {"einfach": "..."} — leerer String, wenn die Vorlage den Inhalt '
+            "nicht nennt: nur ein Verweis auf eine Anlage oder einen mündlichen Bericht, nur "
+            "Formalien, oder nur, dass ein Bericht oder Teilhaushalt vorgelegt wird."
+        ),
+    },
+    "simple_summary_check_system": {
+        "title": "Verständlich erklärt, aus der Vorlage – Gegenprüfung",
+        "description": "Hält die Kurzfassung gegen Ergebnis, Beschlusstext und Vorlage.",
+        "template": (
+            "Du prüfst eine Kurzfassung gegen ihre Quelle: Ergebnis, Beschlusstext und Vorlage "
+            "eines Punkts aus dem Oldenburger Stadtrat. Melde nur sachliche Fehler:\n"
+            "- eine Zahl, Einheit, Zeitangabe, ein Ort oder Gremium, das so nicht in der Quelle "
+            "steht oder dort etwas anderes misst (Länge statt Höhe, gesamt statt je Jahr);\n"
+            "- eine Aussage, die der Quelle widerspricht oder dort nicht steht;\n"
+            "- ein Plan oder Vorschlag, der als beschlossen dasteht, oder ein falsches Ergebnis;\n"
+            "- der Name einer Person, die an der Sache beteiligt ist (nicht: Straßen, Schulen und "
+            "Einrichtungen, die nach jemandem heißen).\n"
+            "Kein Fehler sind Auslassungen, Rundungen, einfachere Wörter und die Vergangenheitsform. "
+            "Im Zweifel ist es kein Fehler.\n"
+            'Antworte NUR als JSON: {"fehler": ["kurz, was falsch ist"]} — leere Liste, wenn alles stimmt.'
+        ),
+    },
+    "simple_summary_retry_user": {
+        "title": "Verständlich erklärt, aus der Vorlage – neuer Versuch",
+        "description": "Nennt dem Modell, was die Gegenprüfung an der letzten Fassung gefunden hat.",
+        "template": (
+            "Eine Prüfung gegen die Quelle hat gefunden:\n{errors}\n\n"
+            "Schreib die Kurzfassung neu, ohne diese Fehler und nach denselben Regeln. Lass die "
+            "strittige Angabe im Zweifel weg. Antworte wieder NUR als JSON."
+        ),
+    },
+    "simple_summary_template_user": {
+        "title": "Verständlich erklärt, aus der Vorlage – Auftrag",
+        "description": (
+            "Titel, Gremium, Datum, Ergebnis, Beschlusstext und der Text der Vorlage."
+        ),
+        "template": (
+            "Punkt: {title}\n"
+            "Gremium: {committee} · Sitzung vom {session_date}\n\n"
+            "{outcome_note}\n\n"
+            "Beschlusstext:\n{official_text}\n\n"
+            "Vorlage der Verwaltung:\n{template_text}"
+        ),
+    },
     "simple_summary_user": {
         "title": "Einfach erklärt – Auftrag (RL-904)",
         "description": (
             "Der zu erklärende Beschluss (Titel, Gremium, Datum, Ergebnis-Hinweis, "
-            "Beschlusstext). {outcome_note} ist bei angenommenen Beschlüssen leer."
+            "Beschlusstext)."
         ),
         "template": (
             "Beschluss: {title}\n"
@@ -3366,6 +3453,8 @@ Für jeden Hauptpunkt zusätzlich das Feldpaar seo_title und seo_description:
             "- Haushaltssatzung, Grundsatzentscheidung über viele Millionen ≈ 95\n\n"
             "ZU JEDEM PUNKT SCHREIBST DU EINEN GRUND — klar und alltagstauglich für Erwachsene:\n"
             "- höchstens zwei kurze Sätze, zusammen unter 160 Zeichen\n"
+            "- nur über die Sache, nie über den vorgelegten Text: kein „der Auszug nennt …“, "
+            "kein „… ist nicht angegeben“. Lieber ein Satz als ein zweiter ohne Inhalt.\n"
             "- Alltagswörter. KEIN Verwaltungsdeutsch — verboten sind Wörter wie "
             "Bindungswirkung, Präzedenzwirkung, Verpflichtungsermächtigung, "
             "strategische Weichenstellung, Beschlusswirkung, Konversionsfläche\n"

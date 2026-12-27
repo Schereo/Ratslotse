@@ -161,7 +161,8 @@ export function Outro({ meta, ab, deckkraft, hoch = false }: { meta: Meta; ab: n
         {hoch ? (meta.ort === "browser" ? zeile("Im Browser", meta.weg, 0.3) : zeile("In der App", meta.app, 0.3)) : (
           <>
             {zeile("Im Browser", meta.weg, 0.3)}
-            {zeile("In der App", meta.app, 0.6)}
+            {/* Leer, wenn es das Feature in der App nicht gibt (4.0.0: Themenseiten). */}
+            {meta.app.length > 0 && zeile("In der App", meta.app, 0.6)}
           </>
         )}
       </div>

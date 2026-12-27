@@ -62,7 +62,7 @@ import {
 import { cn } from "@/lib/utils";
 import { ScrollZeile } from "@/components/ui";
 import { SchrittKicker, SchrittWeiter } from "@/components/haushalt/schritt-weiter";
-import { VorberichtZahlen, prefaceFiguresUrl } from "@/components/haushalt/vorbericht-zahlen";
+import { VorberichtZahlen, prefaceFiguresUrl, usePrefacePlanYear } from "@/components/haushalt/vorbericht-zahlen";
 import { SchrittPfad } from "@/components/haushalt/schritt-pfad";
 import { Seitenbuehne, ZaehlZahl } from "@/components/haushalt/seitenbuehne";
 import { Vollzug } from "@/components/haushalt/vollzug";
@@ -154,6 +154,12 @@ function KassenZeile({ label, note, value, stark }: {
  *  damit ein künftiger 1.500-Zeichen-Block dieselbe Behandlung bekommt. */
 const EINORDNUNG_GRENZE = 700;
 
+/** The items of the income statement that are ordinary expenses (13–19, the
+ *  total is 20). The dumbbells compare expenses, so only these reasons belong
+ *  next to them. */
+const AUFWAND_VON = 13;
+const AUFWAND_BIS = 19;
+
 type Bereich = {
   nr: number; name: string;
   aufwPlan: number | null; aufwIst: number | null;
@@ -185,6 +191,7 @@ function PlanIstInner() {
     const urls = vollzugDaten && vollzugJahr ? berichteUrls(vollzugDaten, vollzugJahr) : [];
     return urls.length ? { budget_execution: urls } : {};
   }, [vollzugDaten, vollzugJahr]);
+  const vorberichtJahr = usePrefacePlanYear(RESULT_SERIES);
   const [massstab, setMassstab] = useState<HantelMassstab>("percent");
 
   const years = data?.plan_actual_years ?? [];
@@ -299,7 +306,10 @@ function PlanIstInner() {
   const wortlautBei = new Map<number, string>();
   const imBild = new Set<number>();
   const hantelZeilen = bereiche.map((b) => {
-    const alle = b.nr == null ? [] : gruendeFuerBereich(data, year, b.nr);
+    // Only the items the chart measures: an extra revenue of the same department
+    // is no reason for its spending. The rest stands below, with its item name.
+    const alle = b.nr == null ? []
+      : gruendeFuerBereich(data, year, b.nr).filter((x) => x.nr >= AUFWAND_VON && x.nr <= AUFWAND_BIS);
     const g = alle.find((x) => x.text.length <= EINORDNUNG_GRENZE);
     let einordnung: ReactNode = null;
     if (g) {
@@ -340,7 +350,8 @@ function PlanIstInner() {
     .sort((a, b) => Math.abs(b.delta_meur ?? 0) - Math.abs(a.delta_meur ?? 0));
 
   return (
-    <Quellenkontext keys={quellen} jeDokument={jeDokument} year={year}>
+    <Quellenkontext keys={quellen} jeDokument={jeDokument} year={year}
+      ausgaben={{ budget_preface: vorberichtJahr }}>
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
         <Link href="/haushalt" className="hover:text-foreground">Haushalt</Link>
@@ -349,7 +360,7 @@ function PlanIstInner() {
       </div>
 
       <div className="flex items-start justify-between gap-5">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <SchrittKicker href="/haushalt/plan-ist" />
           <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-[25px]">
             Plan und tatsächliches Ergebnis

@@ -18,6 +18,7 @@ from kern.store import Store
 from council.cities.store import CitiesStore
 from council.store import CouncilStore
 
+from ..account_lifecycle import delete_everywhere
 from ..config import get_settings
 from ..antworten import DeliveryAsk, NotifySettings, Ok, TestDelivery
 from ..deps import (
@@ -34,6 +35,7 @@ from ..security import hash_password, verify_password
 from .auth import (_VERIFY_TTL_HOURS, _app_access_token, _code_hash, _neuer_code,
                    _send_email_change_conflict_notice, _send_email_change_link,
                    _send_email_change_notice, _set_auth_cookie, _to_out)
+from .topics import new_topic_decisions
 
 logger = logging.getLogger("ratslotse.web.account")
 
@@ -192,6 +194,7 @@ def set_delivery(
 def delivery_ask(
     user: dict = Depends(require_active),
     store: Store = Depends(get_store),
+    council: CouncilStore = Depends(get_council_store),
 ) -> DeliveryAsk:
     """Soll die App fragen, ob Meldungen per E-Mail kommen dürfen?
 
@@ -202,7 +205,10 @@ def delivery_ask(
     """
     # `cast` wie bei den Admin-Zahlen: Der Store baut ein `dict`, die Form hält
     # `DeliveryAsk` in `antworten.py` fest — `kern/` kennt `app` nicht.
-    return cast("DeliveryAsk", store.delivery_ask(user["id"]))
+    ask = store.delivery_ask(user["id"])
+    if ask["missed"]:  # the same number as in the menu
+        ask["missed"] = len(new_topic_decisions(store, council, user["id"]))
+    return cast("DeliveryAsk", ask)
 
 
 @router.get("/notifications")
@@ -244,7 +250,9 @@ def set_notifications(
     user: dict = Depends(require_active),
     store: Store = Depends(get_store),
 ) -> NotifySettings:
-    store.set_notify_prefs(user["id"], body.prefs)
+    # Merged, not replaced: a client only sends the switches it knows, and a
+    # kind behind a feature flag is not among them.
+    store.set_notify_prefs(user["id"], {**store.get_notify_prefs(user["id"]), **body.prefs})
     return get_notifications(user=user, store=store)
 
 
@@ -479,9 +487,7 @@ def delete_account(
             get_settings().apple_bundle_id,
         )
     email = str(user.get("email", ""))
-    council.delete_owner_data(user["id"])
-    cities.delete_owner_data(int(user["id"]))
-    store.delete_web_user(user["id"])
+    delete_everywhere(int(user["id"]), store, council, cities)
     background.add_task(_send_goodbye_email, email)
     settings = get_settings()
     response.delete_cookie("access_token", path="/", httponly=True,

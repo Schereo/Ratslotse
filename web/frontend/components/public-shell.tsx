@@ -88,7 +88,9 @@ export function PublicShell({ children, hinweis, onAbmelden }: {
           {!onAbmelden && <Einladung zurueck={zurueck} />}
         </div>
 
-        <footer className="border-t border-border bg-background/85 py-4 text-center text-xs text-muted-foreground">
+        {/* Ohne Konto gibt es keine Tab-Leiste, die den Home-Balken des iPhones
+            abdeckt: Der Fuß hält ihn selbst frei. */}
+        <footer className="border-t border-border bg-background/85 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-4 text-center text-xs text-muted-foreground">
           {/* The two ways into the council pages without an account (12/2026).
               Every guest page carries them, so from any decision a reader —
               or a crawler, which only follows links — reaches every other. */}

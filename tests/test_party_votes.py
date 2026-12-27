@@ -22,6 +22,13 @@ def test_enthaltung_und_gegenstimmen_getrennt():
     assert ("FDP", "against") not in votes
 
 
+def test_freier_strich_trennt_zwei_abstimmungen():
+    """Decision 25497: the next sentence names whose motions were voted on."""
+    assert parse_raw_result(
+        "- mehrheitlich bei einer Gegenstimme - Die Änderungsanträge der SPD-Fraktion werden abgelehnt. "
+        "- mehrheitlich bei drei Gegenstimmen -") == []
+
+
 def test_gegen_die_stimmen_von():
     votes = parse_raw_result("Angenommen gegen die Stimmen von CDU und Volt.")
     assert set(votes) == {("CDU", "against"), ("Volt", "against")}

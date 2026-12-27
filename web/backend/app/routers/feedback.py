@@ -426,11 +426,23 @@ UI_EVENTS: dict[str, str] = {
     # (Wirkungsmessung `suche-frage-uebergabe`).
     "search_question_shown": "search_question_shown",
     "search_question_taken": "search_question_taken",
+    # A hit of the decision search opened, on its page or in the preview — with
+    # words in the field, in the old and the new list (impact measurement
+    # `suche-vorgaenge`).
+    "search_hit_opened": "search_hit_opened",
     # „Zuletzt geändert" an einer anstehenden Sitzung: gezeigt, zum Punkt
     # gesprungen, neue Anlage geöffnet (Wirkungsmessung `aenderungen-verlinkt`).
     "agenda_changes_shown": "agenda_changes_shown",
     "agenda_change_jump": "agenda_change_jump",
     "agenda_change_attachment": "agenda_change_attachment",
+    # A session in the iOS app (impact measurement `app-sitzung`): opened, and
+    # an item opened from its agenda.
+    "app_session_shown": "app_session_shown",
+    "app_session_item": "app_session_item",
+    # Following along in the iOS app (impact measurement `app-mitlesen`): the
+    # page opened, a transcript of one item saved — never what it says.
+    "app_follow_shown": "app_follow_shown",
+    "app_transcript_saved": "app_transcript_saved",
     # "Steht an" on the topic cards (impact measurement `themen-steht-an`):
     # shown once per visit with at least one coming item, opened per click.
     "topic_upcoming_shown": "topic_upcoming_shown",
@@ -455,6 +467,29 @@ UI_EVENTS: dict[str, str] = {
     "roster_topic_chosen": "roster_topic_chosen",
     "roster_person_opened": "roster_person_opened",
     "topic_question_taken": "topic_question_taken",
+    # The agenda as a list (impact measurement `tagesordnung-liste`): shown,
+    # an item opened from it, and the search over the agenda used.
+    "agenda_list_shown": "agenda_list_shown",
+    "agenda_list_opened": "agenda_list_opened",
+    "agenda_searched": "agenda_searched",
+    # „Heute" (impact measurement `heute-neu`): the page, the line with new
+    # hits, and the three ways on from there.
+    "today_shown": "today_shown",
+    "today_opened": "today_opened",
+    "today_hits_shown": "today_hits_shown",
+    "today_hits_opened": "today_hits_opened",
+    "today_question_asked": "today_question_asked",
+    "today_topic_opened": "today_topic_opened",
+    # The bell "Bescheid" (impact measurement `bescheid`): drawn for an account,
+    # once per page load, and a report switched on there.
+    "bescheid_shown": "bescheid_shown",
+    "bescheid_on": "bescheid_on",
+    # The page of a decision with its tabs (impact measurement `beschluss-kopf`):
+    # opened; from there another tab or a source; a source alone. Once per page
+    # view each — never which tab, never which document.
+    "decision_page_shown": "decision_page_shown",
+    "decision_page_more": "decision_page_more",
+    "decision_page_source": "decision_page_source",
     # Where an agenda item comes from and goes to (impact measurement
     # `sitzung-vorbereitung`): shown once per item page that has any of it, and
     # followed — a station, a template named in the text, the topic page.

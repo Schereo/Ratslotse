@@ -86,18 +86,24 @@ _MARKERS = {
         r"abgesetzt", r"zurückgezogen", r"noch nicht", r"später", r"nächsten sitzung",
         r"erneut beraten", r"wieder beraten", r"weiter beraten", r"aufgeschoben",
         r"kein\w* (beschluss|entscheidung)",
+        # The same said with a verb: "Der Rat verwies den Antrag …", "… setzte den Punkt ab".
+        r"\bverwies\b", r"überw(ies|iesen)\b", r"\bverschob\b", r"\bstellte\b[^.]*\bzurück\b",
+        r"\bsetzte\b[^.]*\bab(?=[.,;]|\s+und\b)", r"\bzog\b[^.]*\bzurück\b",
+        r"nicht (entschieden|abgestimmt)", r"nichts (entschieden|beschlossen)",
     ),
     "settled": (
         r"als\s+(behandelt|erledigt)", r"(behandelt|erledigt)\s+(erkl[aä]rt|gelten|galt)",
         r"kein\w* (inhaltlich\w* )?(beschluss|entscheidung|abstimmung)",
         r"nicht\s+(abgestimmt|beschlossen|entschieden)", r"nichts\s+(entschieden|beschlossen)",
         r"nicht\s+angenommen", r"abgeschlossen",
+        r"für\s+(behandelt|erledigt)", r"miterledigt", r"abgesetzt",
     ),
     "no_decision": (
         r"kein\w* (formal\w* )?(beschluss|entscheidung|abstimmung)",
         r"nicht (entschieden|abgestimmt|beschlossen)", r"nichts (entschieden|beschlossen)",
         r"als behandelt", r"beratung\b.*\bbeendet", r"stimm\w* nicht",
         r"zurückgezogen", r"zur kenntnis", r"noch offen",
+        r"ohne einen beschluss", r"einen beschluss gab es[^.]* nicht",
         r"vertagt", r"verschoben", r"besprochen", r"gesprochen", r"beraten",
         r"diskutiert", r"informiert", r"berichtet",
     ),
@@ -161,6 +167,26 @@ def plain_summary(title: str | None, outcome: str | None, max_len: int = 200) ->
     if len(kern) + len(rest) > max_len:
         kern = kern[:max_len - len(rest) - 1].rsplit(" ", 1)[0].rstrip(" ,;-–(") + "…"
     return kern + rest
+
+
+#: The council as the one who acts, at the start of a summary. Not „Der Rat
+#: soll …“: there a committee asks the council for something. And not „Der
+#: Stadtrat Müller …“: that is a head of department.
+_COUNCIL_ACTS = re.compile(
+    r"(?:Der|Oldenburgs) (?:Oldenburger )?(?:Stadtrat|Rat)(?: der Stadt Oldenburg(?: \(Oldb\))?)? (?!der Stadt|soll|führt|tagt)(?=[a-zäöü])")
+
+
+def credits_wrong_body(committee: str | None, text: str | None) -> bool:
+    """Is a committee's vote told as the council's? The template says „Der Rat
+    beschließt …“ in every committee it passes through, and until 12/2026 the
+    prompts spoke of the „Stadtrat“: 650 of 15,994 simple explanations and 104
+    of 19,634 one-line summaries credited the council with a committee's vote."""
+    return bool(committee) and committee != "Rat" and bool(_COUNCIL_ACTS.match(text or ""))
+
+
+def name_committee(committee: str | None, text: str) -> str:
+    """The same sentence with the committee as the one who acts."""
+    return _COUNCIL_ACTS.sub("Der Ausschuss ", text, count=1) if credits_wrong_body(committee, text) else text
 
 
 def states_outcome(outcome: str | None, text: str | None) -> bool:

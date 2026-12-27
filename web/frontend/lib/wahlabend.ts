@@ -141,7 +141,10 @@ export function kandidatenStatus(
     const text = `${zahl(k.votes_to_seat)} Stimmen bis zum Sitz`;
     return { ton: k.votes_to_seat <= KNAPP_BIS ? "close" : "open", text };
   }
-  return { ton: "out", text: "außer Reichweite" };
+  // No distance means one of two things: too many votes away, or not computed
+  // (a single polling district, the archived view). Until 12/2026 both read
+  // "außer Reichweite", also for somebody 73 votes short of a seat.
+  return { ton: "out", text: phase === "complete" ? "nicht gewählt" : "derzeit ohne Sitz" };
 }
 
 /**

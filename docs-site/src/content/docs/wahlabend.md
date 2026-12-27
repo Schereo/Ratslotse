@@ -257,7 +257,7 @@ der Bereich, um die interessantere Frage zu beantworten:
 - `votes_to_seat` je Kandidatur — die kleinste Zahl zusätzlicher
   Personenstimmen, mit der diese Person einen Sitz hätte, alles andere
   unverändert. Binärsuche über die vollständige Zuteilung, Suchgrenze
-  30.000 Stimmen; `0` heißt „schon drin", `null` „außer Reichweite".
+  30.000 Stimmen; `0` heißt „schon drin", `null` „nicht gerechnet oder zu weit weg".
 - `votes_to_next_seat` / `votes_to_lose_seat` je Liste — dasselbe auf Stufe 1,
   gedacht als Listenstimmen im stärksten Wahlbereich der Liste, Suchgrenze
   80.000.

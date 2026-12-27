@@ -229,6 +229,13 @@ class Release:
     #: gezeigt — samt Lotti, Mein Viertel und Ideen aus anderen Städten, die
     #: dort aus sind. Auf dev (``FEATURE_FLAGS=*``) bleibt sie sichtbar.
     schalter: tuple[str, ...] = ()
+    #: Ein eigenes Bild für die Ausgabe, rund, neben ihrem Namen: auf der Karte,
+    #: in der Zeile nach dem ersten Besuch und in der Mail. Ohne Logo steht dort
+    #: Lotti. ``logo`` ist das SVG fürs Web (darin darf sich einmal etwas
+    #: bewegen), ``logo_png`` dasselbe Bild für App und Mail, die kein SVG
+    #: zeichnen. Beide oder keins (``tests/test_releases.py``).
+    logo: str | None = None
+    logo_png: str | None = None
 
 
 #: Alle Releases mit Karte, **neueste zuerst**.
@@ -237,6 +244,121 @@ class Release:
 #: dem Versionsschnitt: Changelog, App-Version und diese Liste gehören in
 #: denselben Commit.
 RELEASES: tuple[Release, ...] = (
+    Release(
+        version="4.0.0",
+        date="2027-01-01",
+        title="Das Neujahrs-Update",
+        # Alle sechs gehen nach dem Release von Hand an; bis dahin wartet die
+        # Karte (``freigeschaltet``).
+        schalter=("punkt-seite", "sitzung-kurs", "beschluss-chat", "vorschlagsfragen",
+                  "themenseiten", "themenakten"),
+        teaser="Neues rund um die Sitzungen des Rats, je ein kurzes Video.",
+        logo="/neuigkeiten/4.0.0/logo.svg",
+        logo_png="/neuigkeiten/4.0.0/logo.png",
+        highlights=(
+            # Bis 27.12.2026 zwei Highlights, die Sitzung und die Seite je Punkt.
+            # Für Tim zwei Hälften desselben Features, und am meisten wert VOR
+            # der Sitzung: So erzählen es Text und Clip.
+            Highlight(
+                mail_image="/neuigkeiten/4.0.0/sitzung-szene.jpg",
+                title="Vor der Sitzung wissen, worum es geht",
+                text="Öffne unter „Sitzungen“ den nächsten Termin. Der Verlauf zeigt alle Punkte, "
+                     "darunter stehen die wichtigsten. Jeder Punkt hat seine eigene Seite: worum es "
+                     "geht, wo er schon beraten wurde und welche Unterlagen es gibt. Nach der "
+                     "Sitzung steht dort auch, wie es ausging.",
+                url="/council/sitzung?ksinr=4715",
+                tagline="Verlauf, Punkte und Unterlagen.",
+                action="Sitzung ansehen",
+                color="primary",
+                media=Media(
+                    kind="video", src="/neuigkeiten/4.0.0/sitzung.mp4", poster="/neuigkeiten/4.0.0/sitzung.webp",
+                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=30.3,
+                    alt="Drei Tage vor der Ratssitzung vom 21. Dezember 2026: der Verlauf "
+                        "mit einer Station je Punkt, die wichtigsten Punkte, dann die Seite "
+                        "zu den Parkgebühren mit Kurzfassung, Vorgeschichte und Unterlagen.",
+                ),
+                media_narrow=Media(
+                    kind="video", aspect="6/13",
+                    src="/neuigkeiten/4.0.0/sitzung-mobil.mp4", poster="/neuigkeiten/4.0.0/sitzung-mobil.webp",
+                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=29.7,
+                    alt="Dieselbe Sitzung am Telefon: der Verlauf, die wichtigsten Punkte "
+                        "und die Seite zu den Parkgebühren mit Kurzfassung, Vorgeschichte "
+                        "und Unterlagen.",
+                ),
+                media_ios=Media(
+                    kind="video", aspect="1080/2350",
+                    src="/neuigkeiten/4.0.0/sitzung-ios.mp4", poster="/neuigkeiten/4.0.0/sitzung-ios.webp",
+                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=28.6,
+                    alt="In der App: Unter „Sitzungen“ öffnet sich die Ratssitzung vom "
+                        "21. Dezember 2026 mit Verlauf und wichtigsten Punkten, von dort "
+                        "die Seite zu den Parkgebühren mit Vorgeschichte und Unterlagen.",
+                ),
+            ),
+            Highlight(
+                mail_image="/neuigkeiten/4.0.0/frage-szene.jpg",
+                title="Frag den Rat direkt am Punkt",
+                text="Auf der Seite eines Punkts kannst du gleich nachfragen, zum Beispiel was "
+                     "etwas kostet oder ab wann es gilt. Die Antwort stützt sich auf die "
+                     "Unterlagen dieses Punkts, und zu jeder Quelle kommst du mit einem Tipp.",
+                url="/council/punkt?ksinr=4715&top=%C3%96%207.1",
+                tagline="Antworten aus den Unterlagen dieses Punkts.",
+                action="Frage stellen",
+                color="signal",
+                media=Media(
+                    kind="video", src="/neuigkeiten/4.0.0/frage.mp4", poster="/neuigkeiten/4.0.0/frage.webp",
+                    cover="/neuigkeiten/4.0.0/frage-titel.webp", duration=23.0,
+                    alt="Am Punkt zu den Mensen der Grundschulen wird gefragt, was das "
+                        "Mittagessen künftig kostet. Die Antwort nennt beide Preise, über "
+                        "die der Rat noch entscheidet, ein Klick auf die Quelle zeigt "
+                        "die Stelle in der Anlage.",
+                ),
+                media_narrow=Media(
+                    kind="video", aspect="6/13",
+                    src="/neuigkeiten/4.0.0/frage-mobil.mp4", poster="/neuigkeiten/4.0.0/frage-mobil.webp",
+                    cover="/neuigkeiten/4.0.0/frage-titel.webp", duration=21.6,
+                    alt="Dieselbe Frage am Telefon: Die Antwort nennt beide Preise, ein "
+                        "Tipp auf die Quelle zeigt die Stelle in der Anlage.",
+                ),
+                media_ios=Media(
+                    kind="video", aspect="1080/2350",
+                    src="/neuigkeiten/4.0.0/frage-ios.mp4", poster="/neuigkeiten/4.0.0/frage-ios.webp",
+                    cover="/neuigkeiten/4.0.0/frage-titel.webp", duration=27.6,
+                    alt="In der App: Am Punkt zu den Mensen der Grundschulen wird "
+                        "gefragt, was das Mittagessen künftig kostet. Unter der "
+                        "Antwort lässt sich die Liste der Unterlagen aufklappen.",
+                ),
+            ),
+            Highlight(
+                mail_image="/neuigkeiten/4.0.0/thema-szene.jpg",
+                title="Neun große Themen auf einen Blick",
+                text="Stadion, Cäcilienbrücke, Klinikum und sechs weitere Themen haben jetzt eine "
+                     "ausführliche Seite. Dort steht, was geplant ist, was bisher geschah und wie "
+                     "die Fraktionen dazu standen. Du findest sie in der Suche, bevor du etwas "
+                     "eingibst.",
+                url="/council?tab=decisions",
+                tagline="Was geplant ist, was geschah, wer wofür stand.",
+                action="Themen ansehen",
+                color="green",
+                # Die gestalteten Themenseiten gibt es in der App noch nicht.
+                only=NUR_WEB,
+                media=Media(
+                    kind="video", src="/neuigkeiten/4.0.0/thema.mp4", poster="/neuigkeiten/4.0.0/thema.webp",
+                    cover="/neuigkeiten/4.0.0/thema-titel.webp", duration=26.9,
+                    alt="In der Suche führt die Bilderreihe „Große Themen“ zur "
+                        "Cäcilienbrücke: Titelbild, Stand des Neubaus, der Verlauf seit den "
+                        "ersten Beratungen und die Haltungen der Fraktionen.",
+                ),
+                media_narrow=Media(
+                    kind="video", aspect="6/13",
+                    src="/neuigkeiten/4.0.0/thema-mobil.mp4", poster="/neuigkeiten/4.0.0/thema-mobil.webp",
+                    cover="/neuigkeiten/4.0.0/thema-titel.webp", duration=27.0,
+                    alt="Dasselbe am Telefon: über „Mehr“ und „Suche“ zur Bilderreihe "
+                        "„Große Themen“, dann zur Seite der Cäcilienbrücke mit Stand, "
+                        "Verlauf und Haltungen.",
+                ),
+            ),
+        ),
+    ),
     Release(
         version="3.0.0",
         # Der Release-Tag — das Datum entscheidet, wer die Karte sieht
@@ -695,6 +817,7 @@ def as_dict(release: Release, client: str = "web") -> dict:
         "date": release.date,
         "title": release.title,
         "teaser": release.teaser,
+        "logo": release.logo_png if client in NATIVE_CLIENTS else release.logo,
         "highlights": [
             {"title": h.title, "text": h.text, "url": h.url,
              "media": medium(h.media_ios if nativ else h.media),

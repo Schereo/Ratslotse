@@ -1,3 +1,4 @@
+import { Star } from "lucide-react";
 import { halbkreis } from "@/lib/wahlabend";
 import { cn } from "@/lib/utils";
 
@@ -16,5 +17,37 @@ export function MehrheitenVorschau({ className }: { className?: string }) {
         <circle key={i} cx={q.x} cy={q.y} r={q.r} className={i < gefuellt ? "fill-primary" : "fill-foreground/15"} />
       ))}
     </svg>
+  );
+}
+
+/** The small picture of the preparation page: two sessions with their day, the
+ *  first one open with its items, one of them marked. No words. */
+export function VorbereitungVorschau({ className }: { className?: string }) {
+  return (
+    <div aria-hidden className={cn("mx-auto h-[134px] space-y-2", className)}>
+      <div className="rounded-lg border border-border bg-card shadow-sm">
+        <Head day="18" />
+        <div className="space-y-[7px] border-t border-border/70 px-2.5 py-2">
+          {[72, 88, 58].map((w, i) => (
+            <span key={i} className="flex items-center gap-2">
+              {i === 1
+                ? <Star className="h-2.5 w-2.5 shrink-0 fill-signal text-signal" />
+                : <span className="mx-0.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />}
+              <span className="h-1 rounded-full bg-foreground/20" style={{ width: `${w}%` }} />
+            </span>
+          ))}
+        </div>
+      </div>
+      <div className="rounded-lg border border-border bg-card/70"><Head day="20" /></div>
+    </div>
+  );
+}
+
+function Head({ day }: { day: string }) {
+  return (
+    <span className="flex items-center gap-2 px-2.5 py-1.5">
+      <span className="rounded bg-primary/10 px-1 font-display text-[11px] font-bold leading-[18px] text-primary">{day}</span>
+      <span className="h-1.5 w-2/5 rounded-sm bg-foreground/70" />
+    </span>
   );
 }

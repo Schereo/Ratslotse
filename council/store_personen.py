@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import re
 import sqlite3
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from datetime import date, datetime, timedelta
 from functools import lru_cache
 from typing import Any, NamedTuple
@@ -45,6 +45,12 @@ class _Namesakes(NamedTuple):
     people: dict[str, tuple[str, str, frozenset[str]]]
     names: dict[str, str]
     listed: set[int]   # sessions that have an attendance list at all
+
+
+class NameIndex(NamedTuple):
+    """Who is who in the attendance lists. Shared between requests: read only."""
+    canon: dict[str, str]             # name form → canonical form
+    spellings: dict[str, list[str]]   # canonical form → raw names as listed
 
 
 class PersonenMixin(StoreBasis):
@@ -968,6 +974,12 @@ class PersonenMixin(StoreBasis):
                 merged.append([a, b])
         return [{"first": int(a[:4]), "last": None if b >= cap else int(b[:4])} for a, b in merged]
 
+    #: :meth:`name_index`, read once per instance, so once per request.
+    _names: NameIndex | None = None
+    #: Where the web layer hands in an index shared by all requests
+    #: (``app/deps.py``); ``None`` reads it from the database.
+    name_index_source: Callable[[], NameIndex] | None = None
+
     def personen_kanon(self) -> dict[str, str]:
         """``{Namensform → kanonische Form}`` für die geführten Gruppen.
 
@@ -978,25 +990,42 @@ class PersonenMixin(StoreBasis):
         Protokoll von selbst mit; niemand muss eine Liste von Anzeigenamen
         nachführen.
 
-        Gezählt wird über ``GROUP BY name`` (rund 1.300 verschiedene Namen
-        gegenüber 22.000 Zeilen) und je Instanz einmal — die Karte hängt an
-        jeder Gruppierung nach Person.
+        Shared between requests (:meth:`name_index`) — never change it.
         """
-        if self._kanon is None:
-            from council import namensformen
-            fund: dict[str, tuple[str, int]] = {}
-            for r in self._conn.execute(
-                    """SELECT a.name, MAX(cs.session_date) d, COUNT(*) n
-                       FROM council_attendance a JOIN council_sessions cs ON cs.ksinr = a.ksinr
-                       WHERE a.name IS NOT NULL AND a.name != '' GROUP BY a.name"""):
-                sl = self._person_slug(r["name"])
-                if not sl or not r["d"]:
-                    continue
-                alt = fund.get(sl)
-                fund[sl] = ((max(alt[0], r["d"]), alt[1] + r["n"]) if alt
-                            else (r["d"], r["n"]))
-            self._kanon = namensformen.kanonisch(fund)
-        return self._kanon
+        return self.name_index().canon
+
+    def name_index(self) -> NameIndex:
+        """The canonical forms and every spelling per person, once per instance
+        — or once per state of the data where the web layer shares it
+        (``name_index_source``). A person page needs both, and reading them
+        was half of its 78 ms (24.12.2026)."""
+        if self._names is None:
+            self._names = (self.name_index_source or self.read_name_index)()
+        return self._names
+
+    def read_name_index(self) -> NameIndex:
+        """Gezählt wird über ``GROUP BY name`` (rund 1.300 verschiedene Namen
+        gegenüber 22.000 Zeilen)."""
+        from council import namensformen
+        fund: dict[str, tuple[str, int]] = {}
+        names: list[str] = []
+        for r in self._conn.execute(
+                """SELECT a.name, MAX(cs.session_date) d, COUNT(cs.ksinr) n
+                   FROM council_attendance a LEFT JOIN council_sessions cs ON cs.ksinr = a.ksinr
+                   WHERE a.name IS NOT NULL AND a.name != '' GROUP BY a.name"""):
+            names.append(r["name"])
+            sl = self._person_slug(r["name"])
+            if not sl or not r["d"]:
+                continue
+            alt = fund.get(sl)
+            fund[sl] = ((max(alt[0], r["d"]), alt[1] + r["n"]) if alt
+                        else (r["d"], r["n"]))
+        canon = namensformen.kanonisch(fund)
+        spellings: dict[str, list[str]] = {}
+        for name in names:
+            sl = self._person_slug(name)
+            spellings.setdefault(canon.get(sl, sl), []).append(name)
+        return NameIndex(canon, spellings)
 
     def person_slug(self, name: str) -> str:
         """Slug eines Namens, auf die kanonische Namensform gefaltet.
@@ -1055,15 +1084,11 @@ class PersonenMixin(StoreBasis):
         """Die belegten Schreibweisen einer Person, die der kanonischen Form
         zuerst — für Abgleiche, die auf **Namen** laufen statt auf Slugs
         (Wortbeiträge, Suche im Verzeichnis)."""
-        kanon = self.personen_kanon()
-        ziel = kanon.get(slug, slug)
+        names = self.name_index()
+        ziel = names.canon.get(slug, slug)
         gefunden: dict[str, tuple[int, str]] = {}
-        for (name,) in self._conn.execute(
-                "SELECT DISTINCT name FROM council_attendance "
-                "WHERE name IS NOT NULL AND name != ''"):
+        for name in names.spellings.get(ziel, ()):
             sl = self._person_slug(name)
-            if kanon.get(sl, sl) != ziel:
-                continue
             anzeige = self._person_anzeige(name)
             gefunden.setdefault(anzeige, (0 if sl == ziel else 1, anzeige))
         return [n for n, _ in sorted(gefunden.items(), key=lambda p: p[1])]
@@ -1339,10 +1364,11 @@ class PersonenMixin(StoreBasis):
         from collections import Counter
         from council.parties import classify_faction
         slug = self.personen_kanon().get(slug, slug)
-        names = [r["name"] for r in self._conn.execute(
+        names = self.name_index().spellings.get(slug, [])
+        matched = [r["name"] for r in self._conn.execute(
             "SELECT DISTINCT a.name FROM council_attendance a "
-            f"JOIN council_sessions cs ON cs.ksinr = a.ksinr WHERE {self._MANDATE_ROWS}")]
-        matched = [n for n in names if self.person_slug(n) == slug]
+            "JOIN council_sessions cs ON cs.ksinr = a.ksinr "
+            f"WHERE a.name IN ({','.join('?' * len(names))}) AND {self._MANDATE_ROWS}", names)]
         if not matched:
             return None
         ph = ",".join("?" * len(matched))
@@ -1531,7 +1557,7 @@ class PersonenMixin(StoreBasis):
         passend = [n for n in namen if self._person_slug(n) == slug]
         return self._person_anzeige(Counter(passend).most_common(1)[0][0]) if passend else None
 
-    def verwaltung_detail(self, slug: str) -> dict | None:
+    def verwaltung_detail(self, slug: str, people: list[dict] | None = None) -> dict | None:
         """Schmaler Steckbrief für Verwaltungsleute mit erkanntem Amt (Tims
         Wunsch 19.08., im Anschluss an den Figura-Badge-Fund): NUR für
         Oberbürgermeister/-in, Stadtkämmerer/-in, Stadtbaurat/-rätin,
@@ -1550,8 +1576,10 @@ class PersonenMixin(StoreBasis):
 
         Nutzt personen_lexikon() statt einer eigenen Aggregation — dieselbe
         Gruppierung für alle Verwaltungsleute an einer Stelle, nicht zwei
-        Fassungen, die auseinanderlaufen können."""
-        eintrag = next((p for p in self.personen_lexikon()
+        Fassungen, die auseinanderlaufen können. ``people``: the directory if
+        the caller has it already — building it takes 160 ms, and every
+        unknown address asks for it."""
+        eintrag = next((p for p in (self.personen_lexikon() if people is None else people)
                         if p["slug"] == slug and p["art"] == "city" and p["role"]), None)
         if not eintrag:
             return None

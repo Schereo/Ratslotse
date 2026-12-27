@@ -22,6 +22,7 @@ import logging
 import math
 import threading
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from council.store import CouncilStore
@@ -151,6 +152,8 @@ class DeepJob:
     material: dict | None = None
     facetten_fertig: int = 0
     facetten_gesamt: int = 0
+    #: Decisions found so far, over all sub-questions.
+    found: int = 0
     #: Wie viele Clients gerade per SSE am Job hängen — entscheidet, ob es zum
     #: Schluss eine Push-Meldung gibt (wer zusieht, braucht kein Banner).
     zuschauer: int = 0
@@ -322,6 +325,27 @@ def start_job(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
                      daemon=True, name=f"deep-{job.id}").start()
 
 
+#: How long the request for a partial report waits for the thread to reach the
+#: stop: one sub-question or one source, no more is begun after a stop.
+STOP_WAIT_SECONDS = 15
+
+
+def wait_for_stop(job: DeepJob, timeout: float = STOP_WAIT_SECONDS) -> bool:
+    """The clients offer the partial report as soon as the stop is accepted,
+    the thread notices the stop a little later."""
+    with job.cond:
+        return job.cond.wait_for(lambda: job.done, timeout=timeout)
+
+
+class _Stopped(Exception):
+    """Skips a source that has not been read yet."""
+
+
+def _unless_stopped(job: DeepJob) -> None:
+    if job.stop.is_set():
+        raise _Stopped
+
+
 def teilbericht_starten(job: DeepJob, ratslotse_db: str, council_db: str) -> bool:
     """Nach einem Stopp: aus dem gesicherten Material doch noch den
     (Teil-)Bericht schreiben. False, wenn kein Material da ist."""
@@ -329,6 +353,14 @@ def teilbericht_starten(job: DeepJob, ratslotse_db: str, council_db: str) -> boo
         return False
     with job.cond:
         job.done = False
+        # The app leaves the stream when it stops a research and comes back
+        # where it left: it would read the old „gestoppt“ first and leave again.
+        # Replaced in place, so that every counter of a client stays valid.
+        for i, event in enumerate(job.events):
+            if event.get("type") == "gestoppt":
+                job.events[i] = {"type": "phase", "phase": "schreiben",
+                                 "remaining": remaining_seconds(job, "schreiben"),
+                                 "elapsed": event.get("elapsed")}
     job.stop.clear()
     threading.Thread(target=_schreiben_und_abschliessen,
                      args=(job, ratslotse_db, council_db, True),
@@ -428,15 +460,118 @@ def _notizen(result) -> dict | None:
             "log": result.log, "before": result.before, "error": result.error}
 
 
-def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
-    """Der komplette Recherche-Ablauf. Läuft im eigenen Thread mit eigenen
-    DB-Verbindungen (SQLite-Objekte sind nicht thread-übergreifend nutzbar)."""
+def _material(job: DeepJob, store: CouncilStore, facetten: list[dict], candidates: list[dict], *,
+              presse: Sequence[dict] = (), debatten: Sequence[dict] = (),
+              anlagen: Sequence[dict] = (), geld: dict | None = None,
+              planungen: Sequence[dict] = (), aktuelle_vorlagen: Sequence[dict] = (),
+              notizen: dict | None = None) -> dict:
+    """What the report is written from, and what the client shows as sources.
+    After a stop during the search only the decisions are there."""
     from council import qa
     # Runtime-Import statt Modul-Import: routers.council importiert dieses
     # Modul — zur Laufzeit ist der Router längst geladen, beim Modul-Import
     # wäre es ein Zirkel.
+
     from .routers.council import _qa_source
 
+    years = sorted({str(c.get("session_date") or "")[:4]
+                    for c in candidates if c.get("session_date")})
+    return {
+        "candidates": candidates, "press_releases": list(presse), "debates": list(debatten),
+        "money": geld or {}, "planning_procedures": list(planungen), "attachments": list(anlagen),
+        "aktuelle_vorlagen": list(aktuelle_vorlagen),
+        "facet_names": [f["name"] for f in facetten],
+        "facets_done": job.facetten_fertig,
+        "documents_read": (len(candidates) + len(debatten) + len(presse) + len(anlagen)
+                           + len(aktuelle_vorlagen)),
+        "period": f"{years[0]}–{years[-1]}" if len(years) > 1 else (years[0] if years else ""),
+        "context": job.suchfrage,
+        # Die Notizen des Nachfassens: als Block für den Berichts-Prompt
+        # und roh für den Messlauf (scripts/eval_deep_gold.py).
+        "notes": notizen,
+        # Der Aktenstand wie bei /ask (``qa.aktenstand``): Ohne ihn las der
+        # Bericht einen Beschluss von 2018 als Gegenwart (Review 05.10.2026).
+        "records_state": qa.aktenstand(store, candidates),
+        "sources": [_qa_source(c) for c in candidates],
+        "presse_kompakt": [{"title": p.get("title"), "url": p.get("url"),
+                            "date": p.get("date"),
+                            "excerpt": (p.get("auszug") or "")[:600]}
+                           for p in presse],
+        "debatten_kompakt": [{"speaker": d.get("speaker"), "party": d.get("party"),
+                              "art": d.get("art"), "top": d.get("top"),
+                              "excerpt": (d.get("text") or "")[:2000],
+                              "committee": d.get("committee"),
+                              "date": d.get("session_date"),
+                              "minutes_url": d.get("minutes_url"),
+                              "minutes_page": d.get("page")} for d in debatten],
+        "anlagen_kompakt": [{"nr": a.get("nr"), "label": a.get("label"),
+                             "url": a.get("url"),
+                             "template_number": a.get("template_number"),
+                             "template_title": a.get("template_title"),
+                             "excerpt": (a.get("citation") or "")[:220]}
+                            for a in anlagen],
+    }
+
+
+def _emit_sources(job: DeepJob, m: dict) -> None:
+    _emit(job, {"type": "sources", "mode": "research", "qtype": "deep",
+                "question": job.suchfrage, "sources": m["sources"],
+                "press_releases": m["presse_kompakt"], "debates": m["debatten_kompakt"],
+                "attachments": m["anlagen_kompakt"],
+                "planning_procedures": m["planning_procedures"],
+                "documents_read": m["documents_read"], "period": m["period"]})
+
+
+def _read_templates(job: DeepJob, store: CouncilStore, candidates: list[dict]) -> None:
+    """Partial votes and the reasoning of the templates, into the candidates."""
+    # Änderungs- und GO-Anträge gehören zum Beschluss (wie in /ask).
+    try:
+        teile = store.subvotes_of(candidates)
+        for c in candidates:
+            if teile.get(c["id"]):
+                c["subvotes"] = teile[c["id"]]
+    except Exception:  # noqa: BLE001 — Zusatz, nie Blocker
+        _log.exception("deep %s: Teilabstimmungen nicht geladen", job.id)
+    try:
+        from council import vorlagen as vorlagen_mod
+        texts = store.vorlage_texts_for([c.get("template_number") or "" for c in candidates])
+        for i, c in enumerate(candidates):
+            t = texts.get((c.get("template_number") or "").strip())
+            if t:
+                grenze = VOLLTEXT_ZEICHEN if i < VOLLTEXT_TOP else KURZTEXT_ZEICHEN
+                c["vorlage_excerpt"] = vorlagen_mod.excerpt(t, grenze)
+            # Was das Nachfassen in der Vorlage nachgelesen hat, steht oft
+            # hinter dem Auszug (die Zahl auf Seite drei) — also dazu.
+            if c.get("passage") and c["passage"][:80] not in (c.get("vorlage_excerpt") or ""):
+                c["vorlage_excerpt"] = ((c.get("vorlage_excerpt") or "")
+                                        + " … WEITER HINTEN IN DER VORLAGE: " + c["passage"]).strip()
+    except Exception:  # noqa: BLE001 — Auszüge sind Kür, nie Blocker
+        pass
+
+
+def _keep_finished_facets(job: DeepJob, store: CouncilStore, facetten: list[dict],
+                          beste: dict[int, float]) -> None:
+    """After a stop during the search: the hits of the finished facets become
+    the material of the partial report the client offers."""
+    from council import qa
+
+    if not beste:
+        return
+    try:
+        best = sorted(beste.items(), key=lambda kv: -kv[1])[:MAX_KANDIDATEN]
+        candidates = store.get_decisions_by_ids([did for did, _ in best])
+        qa.markiere_veraltete(store, candidates)
+        _read_templates(job, store, candidates)
+        job.material = _material(job, store, facetten, candidates)
+        _emit_sources(job, job.material)
+    except Exception:  # noqa: BLE001 — a stop must always come through
+        _log.exception("deep %s: Material nach Stopp nicht gesichert", job.id)
+
+
+def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
+    """Der komplette Recherche-Ablauf. Läuft im eigenen Thread mit eigenen
+    DB-Verbindungen (SQLite-Objekte sind nicht thread-übergreifend nutzbar)."""
+    from council import qa
     store = CouncilStore(council_db, einmal=True)
     try:
         # ---- Phase 1: zerlegen -------------------------------------------
@@ -471,6 +606,7 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
         beste: dict[int, float] = {}
         for f in facetten:
             if job.stop.is_set():
+                _keep_finished_facets(job, store, facetten, beste)
                 _gestoppt(job, ratslotse_db)
                 return
             hits: list[tuple[int, float]] = []
@@ -490,6 +626,7 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
                 elif s > beste[did]:
                     beste[did] = s
             job.facetten_fertig += 1
+            job.found = len(beste)
             job.per_facet = (time.monotonic() - (job.facets_started or job.start)) / job.facetten_fertig
             _emit(job, {"type": "facette", "name": f["name"], "treffer": len(hits),
                         "neu": neu, "fertig": job.facetten_fertig,
@@ -538,6 +675,7 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
 
         if emb is not None:
             try:
+                _unless_stopped(job)
                 # Volltext statt Begriffsliste, und breiter als der UI-Block:
                 # siehe PRESSE_TOP.
                 hits_p = emb.search_presse(store, job.suchfrage, job.suchfrage,
@@ -547,6 +685,7 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
                 pass
             channel_done("press", len(presse_rows))
             try:
+                _unless_stopped(job)
                 hits_w = emb.search_wortbeitraege(store, job.suchfrage, begriffe_alle, top_k=DEBATTEN_TOP,
                                                  kandidaten=WORTBEITRAG_KANDIDATEN,
                                                  pair_max=WORTBEITRAG_PAIR_MAX,
@@ -567,7 +706,7 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
             # passende Wortbeiträge samt jüngster Aussagen der Verwaltung,
             # neueste Pressemitteilungen (council/akte_suche.py).
             akte: dict | None = None
-            if features.an("akten-suche") and candidates:
+            if features.an("akten-suche") and candidates and not job.stop.is_set():
                 try:
                     from council import akte_suche
                     if direkte or not akte_suche.sammlungsfrage(job.suchfrage):
@@ -621,6 +760,7 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
             # (deckungsgleich mit /ask, damit beide Wege gleich rendern).
             qa.protokolle_verlinken(store, debatten_rows)
             try:
+                _unless_stopped(job)
                 # Task 33: Anlagen (Gutachten, Konzepte). Die schnelle Frage
                 # nutzt denselben Kanal inzwischen gezielt über ihren Plan.
                 if anlagen_stellen:
@@ -674,6 +814,11 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
                     c["passage"] = pool.passages[c["id"]]
             qa.markiere_veraltete(store, candidates)
         if job.stop.is_set():
+            _read_templates(job, store, candidates)
+            job.material = _material(job, store, facetten, candidates, presse=presse_rows,
+                                     debatten=debatten_rows, anlagen=anlagen_rows,
+                                     notizen=_notizen(notizen))
+            _emit_sources(job, job.material)
             _gestoppt(job, ratslotse_db)
             return
         try:
@@ -718,51 +863,13 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
         # zu lassen. Die Frage entscheidet, die Begriffe füllen.
         geld = qa.geld_kontext(store, job.suchfrage, begriffe_alle, "topic")
 
-        years = sorted({str(c.get("session_date") or "")[:4]
-                        for c in candidates if c.get("session_date")})
-        zeitraum = f"{years[0]}–{years[-1]}" if len(years) > 1 else (years[0] if years else "")
-        gelesen = (len(candidates) + len(debatten_rows) + len(presse_rows)
-                   + len(anlagen_rows) + len(aktuelle_vorlagen))
-
-        job.material = {
-            "candidates": candidates, "press_releases": presse_rows, "debates": debatten_rows,
-            "money": geld, "planning_procedures": planungen, "attachments": anlagen_rows,
-            "aktuelle_vorlagen": aktuelle_vorlagen,
-            "facet_names": [f["name"] for f in facetten],
-            "facets_done": job.facetten_fertig, "documents_read": gelesen,
-            "period": zeitraum, "context": job.suchfrage,
-            # Die Notizen des Nachfassens: als Block für den Berichts-Prompt
-            # und roh für den Messlauf (scripts/eval_deep_gold.py).
-            "notes": _notizen(notizen),
-            # Der Aktenstand wie bei /ask (``qa.aktenstand``): Ohne ihn las der
-            # Bericht einen Beschluss von 2018 als Gegenwart (Review 05.10.2026).
-            "records_state": qa.aktenstand(store, candidates),
-            "sources": [_qa_source(c) for c in candidates],
-            "presse_kompakt": [{"title": p.get("title"), "url": p.get("url"),
-                                "date": p.get("date"),
-                                "excerpt": (p.get("auszug") or "")[:600]}
-                               for p in presse_rows],
-            "debatten_kompakt": [{"speaker": d.get("speaker"), "party": d.get("party"),
-                                  "art": d.get("art"), "top": d.get("top"),
-                                  "excerpt": (d.get("text") or "")[:2000],
-                                  "committee": d.get("committee"),
-                                  "date": d.get("session_date"),
-                                  "minutes_url": d.get("minutes_url"),
-                                  "minutes_page": d.get("page")} for d in debatten_rows],
-            "anlagen_kompakt": [{"nr": a.get("nr"), "label": a.get("label"),
-                                 "url": a.get("url"),
-                                 "template_number": a.get("template_number"),
-                                 "template_title": a.get("template_title"),
-                                 "excerpt": (a.get("citation") or "")[:220]}
-                                for a in anlagen_rows],
-        }
+        job.material = _material(
+            job, store, facetten, candidates, presse=presse_rows, debatten=debatten_rows,
+            anlagen=anlagen_rows, geld=geld, planungen=planungen,
+            aktuelle_vorlagen=aktuelle_vorlagen, notizen=_notizen(notizen))
         m = job.material
-        _emit(job, {"type": "sources", "mode": "research", "qtype": "deep",
-                    "question": job.suchfrage, "sources": m["sources"],
-                    "press_releases": m["presse_kompakt"], "debates": m["debatten_kompakt"],
-                    "attachments": m["anlagen_kompakt"],
-                    "planning_procedures": m["planning_procedures"], "documents_read": gelesen,
-                    "period": zeitraum})
+        gelesen = m["documents_read"]
+        _emit_sources(job, m)
 
         if not candidates and not aktuelle_vorlagen:
             # Ehrlich beenden statt einen leeren „Bericht" zu erfinden. Der
@@ -772,7 +879,7 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
                     "Versuche es mit einer konkreteren Frage — oder als schnelle Frage.")
             _emit(job, {"type": "token", "text": text})
             _emit(job, {"type": "done", "cited": [], "documents_read": gelesen,
-                        "period": zeitraum, "conversation_id": None,
+                        "period": m["period"], "conversation_id": None,
                         "premium_model": False})
             _db_update(ratslotse_db, job.id, "fertig", bericht=text,
                        quellen_json=json.dumps(_quellen_payload(m, []), ensure_ascii=False))
@@ -786,29 +893,7 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
             return
         _emit(job, {"type": "phase", "phase": "lesen", "dokumente": gelesen,
                     "remaining": remaining_seconds(job, "lesen", 0.0)})
-        # Änderungs- und GO-Anträge gehören zum Beschluss (wie in /ask).
-        try:
-            teile = store.subvotes_of(candidates)
-            for c in candidates:
-                if teile.get(c["id"]):
-                    c["subvotes"] = teile[c["id"]]
-        except Exception:  # noqa: BLE001 — Zusatz, nie Blocker
-            _log.exception("deep %s: Teilabstimmungen nicht geladen", job.id)
-        try:
-            from council import vorlagen as vorlagen_mod
-            texts = store.vorlage_texts_for([c.get("template_number") or "" for c in candidates])
-            for i, c in enumerate(candidates):
-                t = texts.get((c.get("template_number") or "").strip())
-                if t:
-                    grenze = VOLLTEXT_ZEICHEN if i < VOLLTEXT_TOP else KURZTEXT_ZEICHEN
-                    c["vorlage_excerpt"] = vorlagen_mod.excerpt(t, grenze)
-                # Was das Nachfassen in der Vorlage nachgelesen hat, steht oft
-                # hinter dem Auszug (die Zahl auf Seite drei) — also dazu.
-                if c.get("passage") and c["passage"][:80] not in (c.get("vorlage_excerpt") or ""):
-                    c["vorlage_excerpt"] = ((c.get("vorlage_excerpt") or "")
-                                            + " … WEITER HINTEN IN DER VORLAGE: " + c["passage"]).strip()
-        except Exception:  # noqa: BLE001 — Auszüge sind Kür, nie Blocker
-            pass
+        _read_templates(job, store, candidates)
 
         # ---- Phase 4: schreiben ------------------------------------------
         _schreiben_und_abschliessen(job, ratslotse_db, council_db, False)

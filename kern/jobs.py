@@ -213,7 +213,9 @@ JOBS: list[dict] = [
         "label": "Speicherfristen",
         "description": "Löscht Recherchen von Konten ohne Einwilligung ins Speichern sieben "
                        "Tage nach ihrem letzten Stand (Datenschutzerklärung, "
-                       "Store.DEEP_JOB_FRIST_TAGE).",
+                       "Store.DEEP_JOB_FRIST_TAGE), und Kopien von Antworten, die in keinem "
+                       "gespeicherten Gespräch stehen, nach 24 Stunden "
+                       "(Store.qa_answer_records_expired).",
         "schedule": "täglich 4:40 Uhr",
         "max_age_h": 30,
     },

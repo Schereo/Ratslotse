@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import os
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -98,6 +99,11 @@ def _konto(client: TestClient, email: str = "leserin@example.org") -> str:
     return r.json()["access_token"]
 
 
+def _days_ago(n: int) -> str:
+    """The board shows press of the last 120 days, so these dates move along."""
+    return (date.today() - timedelta(days=n)).isoformat()
+
+
 def _seed_presse(store: CouncilStore) -> None:
     c = store._conn
     with c:
@@ -111,11 +117,11 @@ def _seed_presse(store: CouncilStore) -> None:
              ("sandkruger-strasse", "Bümmerstede", "buemmerstede", 0.4)])
         c.executemany(
             "INSERT INTO council_press (id, url, news_id, title, date, text, fetched_at) VALUES (?, ?, ?, ?, ?, ?, '2026-09-01')",
-            [(1, "https://example.org/p/1", 1, "Sandkruger Straße: Zweiter Bauabschnitt beginnt", "2026-09-01",
+            [(1, "https://example.org/p/1", 1, "Sandkruger Straße: Zweiter Bauabschnitt beginnt", _days_ago(3),
               "Die Sanierung der Sandkruger Straße geht in den zweiten Abschnitt."),
-             (2, "https://example.org/p/2", 2, "Folgenutzung der Halle 4 auf dem Fliegerhorst gesichert", "2026-09-02",
+             (2, "https://example.org/p/2", 2, "Folgenutzung der Halle 4 auf dem Fliegerhorst gesichert", _days_ago(2),
               "Die Stadt hat den Vertrag unterzeichnet."),
-             (3, "https://example.org/p/3", 3, "Haushaltssatzung 2027: Rat berät den Entwurf", "2026-09-03",
+             (3, "https://example.org/p/3", 3, "Haushaltssatzung 2027: Rat berät den Entwurf", _days_ago(1),
               "Der Kämmerer stellt den Haushalt vor. Kreyenbrück und Eversten kommen auch vor."),
              (4, "https://example.org/p/4", 4, "Stadtfest: Gute Stimmung in der Innenstadt", "2020-01-01",
               "Alt.")])

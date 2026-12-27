@@ -69,9 +69,9 @@ def main() -> dict:
         except Exception as exc:  # noqa: BLE001 — ein kaputter Vorgang stoppt den Lauf nicht
             fehler += 1
             print(f"  kvonr={kvonr} FEHLER: {exc!r}")
-            # Ohne frische Daten lieber der gespeicherte Stand: nichts melden,
-            # statt beim nächsten Lauf eine Station doppelt zu schicken.
-            aktuell[kvonr] = signature(council.get_beratungen(kvonr))
+            # Nothing is reported and no state is kept. The stored stations may
+            # hold one the weekly run found; reporting it here would name no
+            # station, and the next run with fresh data does it properly.
 
     gemeldet = 0
     for f in follows:
@@ -87,8 +87,8 @@ def main() -> dict:
             # Design 30a (N4): einreihen statt senden — sonst gälten weder
             # Nachtruhe noch Tagesgrenze, und der Schalter „Verfolgte Vorgänge"
             # in „Mein Konto" hätte keine Wirkung.
-            title, body = vorgang_mail.vorgang(f, neu, stationen.get(f["kvonr"], []), council)
-            if not notify.einreihen(ratslotse, f["owner_id"], notify.N4_VORGANG, title, body, "/topics"):
+            title, body, url = vorgang_mail.vorgang(f, neu, stationen.get(f["kvonr"], []), council)
+            if not notify.einreihen(ratslotse, f["owner_id"], notify.N4_VORGANG, title, body, url):
                 # Anlass abgeschaltet — Stand trotzdem fortschreiben, sonst
                 # käme beim Einschalten die ganze Historie auf einmal.
                 ratslotse.mark_vorlage_follow_notified(f["id"], json.dumps(jetzt, ensure_ascii=False))

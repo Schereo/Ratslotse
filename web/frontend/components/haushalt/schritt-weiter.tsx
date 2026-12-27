@@ -16,7 +16,10 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { StepBar } from "@/components/haushalt/step-nav";
 import { SCHRITTE } from "@/components/haushalt/wegweiser";
+import { useKompakt } from "@/lib/haushalt-kompakt";
+import { cn } from "@/lib/utils";
 
 export function SchrittWeiter({ href }: { href: string }) {
   const i = SCHRITTE.findIndex((s) => s.href === href);
@@ -84,7 +87,20 @@ export function SchrittKicker({ href, className }: {
   href: string;
   className?: string;
 }) {
+  const kompakt = useKompakt();
   const schritt = SCHRITTE.find((s) => s.href === href);
+  // With the switch the step stands once, in the control (`step-nav.tsx`): on a
+  // phone as the row that takes the place of this line, otherwise at the right.
+  if (schritt && kompakt !== "off") {
+    return (
+      <>
+        <StepBar href={href} pending={kompakt === "pending"} className="mb-3 sm:hidden" />
+        <p className={cn("hidden sm:block", className ?? "font-mono text-[10.5px] font-medium uppercase tracking-[0.11em] text-muted-foreground")}>
+          Stadtfinanzen Oldenburg
+        </p>
+      </>
+    );
+  }
   return (
     <p className={className ?? "font-mono text-[10.5px] font-medium uppercase tracking-[0.11em] text-muted-foreground"}>
       Stadtfinanzen Oldenburg{schritt ? ` · Schritt ${schritt.nr}` : ""}

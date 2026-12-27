@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
+import pytest
+
 from kern.store import Store
 
 
@@ -135,6 +137,7 @@ def test_keine_themen_meldung_wenn_die_gremien_meldung_schon_ging(tmp_path, monk
         agenda_items=[AgendaItem(item_number="Ö 6", title="Radweg Hauptstraße")],
     )
     council = CouncilStore(tmp_path / "council.sqlite")
+    ratslotse.set_notify_prefs(1, {"n1_tagesordnung": True})
     council.mark_notified(42, 1, "irgendein-hash")      # N1 ging um 7 Uhr raus
     council.close()
 
@@ -423,7 +426,8 @@ def test_vorlagen_auszug_beginnt_beim_inhalt():
     assert aus["26/0001"].startswith("Anlass: Das Schulgebäude")
 
 
-def test_modell_ausfall_ueberspringt_nur_diesen_owner(tmp_path, monkeypatch):
+@pytest.mark.parametrize("fehler", ["EmptyResponseError", "UnusableAnswerError"])
+def test_modell_ausfall_ueberspringt_nur_diesen_owner(tmp_path, monkeypatch, fehler):
     """03.09.2026 auf Prod: OpenRouter antwortete mit HTTP 200, aber ohne
     `choices` — die Aufrufstelle lief in ein `TypeError: 'NoneType' object is
     not subscriptable` und riss den GANZEN check_council-Lauf ab, nachdem
@@ -431,7 +435,6 @@ def test_modell_ausfall_ueberspringt_nur_diesen_owner(tmp_path, monkeypatch):
     diese eine Zuordnung kosten."""
     from council import watcher
     from council.scraper import AgendaItem, CouncilSession
-    from kern.llm import EmptyResponseError
 
     ratslotse = Store(tmp_path / "ratslotse.sqlite")
     stumm = ratslotse.add_topic(1, "Schulbegleitung", "Assistenz an Schulen")
@@ -457,7 +460,7 @@ def test_modell_ausfall_ueberspringt_nur_diesen_owner(tmp_path, monkeypatch):
 
     def fake_classify(sess, topics, store=None):
         if any("Schulbegleitung" in t["name"] for t in topics):
-            raise EmptyResponseError("openai/gpt-5.6-luna: Antwort ohne choices — 502")
+            raise getattr(watcher, fehler, None) or getattr(watcher.llm, fehler)
         return {0: ["Ö 6"]}
 
     monkeypatch.setattr(watcher, "_classify_agenda", fake_classify)

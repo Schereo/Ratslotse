@@ -159,6 +159,9 @@ struct ConversationSettingsCard: View {
         defer { isSaving = false }
         do {
             try await model.api.sendVoid("/api/council/conversations", method: .delete)
+            // The open conversations are among them; their ids are dead now.
+            model.setActiveConversationID(nil)
+            model.lottiConversationID = nil
             conversationCount = 0
             asksAboutExisting = false
             error = nil

@@ -18,6 +18,7 @@ Aufruf::
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -31,7 +32,7 @@ from council import finanzquellen, herkunft as h, donations  # noqa: E402
 from council import ris  # noqa: E402
 from council.store import CouncilStore  # noqa: E402
 
-COUNCIL_DB = ROOT / "data" / "council.sqlite"
+COUNCIL_DB = Path(os.getenv("COUNCIL_DB") or ROOT / "data" / "council.sqlite")
 
 #: Der Beleg-Text, der bei jeder Zeile steht. Die Vorlage selbst ist der
 #: Anker (``document_id``); dieses Label sagt, was für ein Dokument das ist.
@@ -64,7 +65,8 @@ def main() -> int:
 
     store = CouncilStore(args.db)
     try:
-        roh = store.zuwendungsbeschluesse()
+        roh = [z for z in store.zuwendungsbeschluesse()
+               if (z.get("session_date") or "") >= str(donations.SINCE)]
         result = donations.lies(roh)
         vorlagen, verworfen = result["vorlagen"], result["verworfen"]
 

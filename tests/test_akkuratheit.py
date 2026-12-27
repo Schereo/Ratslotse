@@ -106,7 +106,7 @@ def test_markiere_veraltete_ueber_kvonr_und_revisionen(tmp_path):
                 "VALUES (?, ?, 1, 'official_text', ?, ?, ?)",
                 [(101, 10, "Stadion (Ausschuss)", 500, "24/0100"),
                  (102, 11, "Stadion (Rat)", 500, "24/0100"),      # gleiche Vorlage, jünger
-                 (103, 12, "Stadion Revision", 501, "24/0100-1"),  # Revisions-Familie
+                 (103, 12, "Stadion Revision", 501, "24/0100/1"),  # Revisions-Familie
                  (104, 10, "Radweg", 600, "24/0200")])             # unbeteiligt
         kandidaten = [
             _decision(101, 500, "24/0100", "2024-03-01", "Bauausschuss"),

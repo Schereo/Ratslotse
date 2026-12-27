@@ -166,7 +166,9 @@ export function TippLive() {
   const ansicht: Ansicht = wahl === "auto" ? (!hatErgebnis ? "qr" : auto) : wahl;
 
   return (
-    <div className="relative min-h-[100dvh] bg-background text-foreground">
+    <main className="relative min-h-[100dvh] bg-background text-foreground">
+      {/* The join screen brings its own h1; the ranking and the comparison do not. */}
+      {(schmal || ansicht !== "qr") && <h1 className="sr-only">Tippspiel: Rangliste und Auszählung</h1>}
       {/* Steuerung und Schild stehen OBEN MITTE: Der Kopf jedes Screens hat
           dort nichts stehen (links die Marke, rechts die Live-Zeile) — an der
           rechten Ecke lagen sie übereinander. */}
@@ -231,6 +233,6 @@ export function TippLive() {
           </Buehne>
         </div>
       )}
-    </div>
+    </main>
   );
 }

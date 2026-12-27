@@ -1434,7 +1434,7 @@ private struct PushOnboardingStep: View {
     }
 }
 
-private enum CommitteeCopy {
+enum CommitteeCopy {
     private static let shortNames = [
         "Rat der Stadt Oldenburg": "Rat",
         "Rat der Stadt Oldenburg (Oldb)": "Rat",

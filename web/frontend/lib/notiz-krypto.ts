@@ -7,8 +7,9 @@
      Wiederherstellungscode (160 Bit Zufall, HKDF-SHA-256). Beim Server liegt
      nur die Verpackung.
    - Jede Notiz: AES-GCM mit frischem 12-Byte-IV; das Ziel („agenda_item|
-     4654|Ö 11.1|note") ist als Zusatzdaten gebunden — der Server kann eine
-     Notiz nicht unbemerkt an einen anderen Punkt hängen.
+     4654|Ö 11.1|note") ist als Zusatzdaten gebunden — gelesen wird
+     nur mit genau der Kennung, für die verschlüsselt wurde (`sealed_key`;
+     rückt der Punkt in der Tagesordnung, steht er heute woanders).
 
    AES-KW und AES-GCM mit festem IV sind deterministisch; die Testvektoren in
    `notiz-krypto.test.ts` sind deshalb dieselben, die die App (CryptoKit)

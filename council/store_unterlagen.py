@@ -116,11 +116,38 @@ class UnterlagenMixin(StoreBasis):
             "AND NOT EXISTS (SELECT 1 FROM council_attachments t WHERE t.document_id = aa.document_id "
             "AND t.status IN ('ok', 'empty')) ORDER BY id", (ksinr,))]
 
-    def set_punkt_anlagentext(self, url: str, text: str) -> None:
+    def set_punkt_anlagentext(self, url: str, text: str) -> str:
         """Den Text einer Punkt-Anlage setzen — an jeder Zeile mit dieser URL.
-        ``save_session`` übernimmt ihn beim nächsten Abgleich (je URL)."""
+        ``save_session`` übernimmt ihn beim nächsten Abgleich (je URL).
+
+        Returns what is stored: of a resident's question only subject and
+        questions, never who asks (``council/citizen_questions.py``)."""
+        from council import citizen_questions as cq  # noqa: PLC0415
+
         with self._conn:
+            if any(cq.is_question(r["label"]) for r in self._conn.execute(
+                    "SELECT label FROM council_agenda_attachments WHERE url = ?", (url,))):
+                text = cq.without_sender(text)
             self._conn.execute("UPDATE council_agenda_attachments SET raw_text = ? WHERE url = ?", (text, url))
+        return text
+
+    def _question_texts_without_sender(self) -> None:
+        """The same for the texts stored before 12/2026 — once."""
+        from council import citizen_questions as cq  # noqa: PLC0415
+
+        mark = "question_texts_without_sender"
+        if self._conn.execute("SELECT 1 FROM council_migration_marks WHERE marke = ?", (mark,)).fetchone():
+            return
+        rows: list = []
+        if "raw_text" in {r[1] for r in self._conn.execute("PRAGMA table_info(council_agenda_attachments)")}:
+            rows = [(cq.without_sender(r["raw_text"]), r["id"]) for r in self._conn.execute(
+                "SELECT id, label, raw_text FROM council_agenda_attachments "
+                "WHERE label LIKE 'Einwohnerfrage%' AND raw_text != ''") if cq.is_question(r["label"])]
+        with self._conn:
+            if rows:
+                self._conn.executemany("UPDATE council_agenda_attachments SET raw_text = ? WHERE id = ?", rows)
+            self._conn.execute("INSERT OR REPLACE INTO council_migration_marks (marke, gesetzt_am) "
+                               "VALUES (?, datetime('now'))", (mark,))
 
     def _labelled_questions(self, ksinr: int, item_number: str, files: list[dict]) -> list[dict]:
         """The files of a question time, named by subject (council/citizen_questions.py)."""
@@ -186,8 +213,6 @@ class UnterlagenMixin(StoreBasis):
         steckbriefe = self.document_profiles(list(docs))
         from council import document_types, motions  # noqa: PLC0415
 
-        from council.parties import parties_in_text  # noqa: PLC0415
-
         out, labels = [], set()
         # An der Vorlage zuerst: Dasselbe Dokument liegt oft unter zwei Kennungen
         # an Vorlage und Punkt („Anlage Geschäftsordnung"); gleiches Label heißt
@@ -199,10 +224,15 @@ class UnterlagenMixin(StoreBasis):
             labels.add(schluessel)
             sb = steckbriefe.get(did) or {}
             art = "template" if d["source"] == "template" else (sb.get("doc_type") or document_types.classify(d["label"]))
+            if art == "other":
+                # The profile keeps what the rules knew when the document came in.
+                art = document_types.classify(d["label"])
             if art in ("motion", "amendment", "report_request") and document_types.is_reply(d["label"]):
                 art = "statement"
             if questions:
                 art, absender = "other", []
+            elif art == "report_request":
+                absender = motions.inquirers(d["label"], self._dokument_text(did)[0])
             elif art in ("motion", "amendment"):
                 # Read from the text each time, not from the stored extract: the
                 # rule was corrected twice in 12/2026, and the stored senders
@@ -211,8 +241,14 @@ class UnterlagenMixin(StoreBasis):
                 absender = motions.applicants(d["label"], self._dokument_text(did)[0], own)
                 if not absender and not motions.ADVISORY_RE.search(own or ""):
                     absender = sb.get("applicants") or []
+            elif art in ("template", "plan") or document_types.is_reply(d["label"]):
+                # The answer of the administration names whom it answers, and
+                # the „Lageplan Grüne Straße" is not by the Greens.
+                absender = []
             else:
-                absender = sb.get("applicants") or parties_in_text(d["label"])
+                # The profile holds every party on the first pages; without
+                # one the text is not worth reading.
+                absender = motions.sender(d["label"], self._dokument_text(did)[0] if sb.get("applicants") else None)
             out.append({**d, "doc_type": art, "applicants": absender,
                         "n_pages": sb.get("n_pages"), "is_scan": bool(sb.get("is_scan"))})
         out.sort(key=lambda d: (document_types.rank(d["doc_type"]), d["first_seen"] or "", d["label"]))

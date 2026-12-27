@@ -89,7 +89,7 @@ export function AbweichendeZugehoerigkeit({ a, mitQuelle = true }: { a: NonNulla
       {a.note && <>, {a.note}</>}
       {mitQuelle && a.source && (
         <>
-          {" "}(<a href={a.source} target="_blank" rel="noreferrer" className="text-primary underline-offset-2 hover:underline">Quelle</a>)
+          {" "}(<a href={a.source} target="_blank" rel="noreferrer" className="textlink">Quelle</a>)
         </>
       )}.
     </>

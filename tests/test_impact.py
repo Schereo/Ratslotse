@@ -248,6 +248,62 @@ def test_notify_new_matches_schweigt_ueber_alte_beschluesse(tmp_path):
     council.close()
 
 
+def test_wochenlauf_meldet_ersten_beschluss_und_keinen_doppelt(tmp_path, monkeypatch):
+    """Two gates of the Sunday run (12/2026). A topic that was matched on
+    creation without a hit announces its first decision, a topic nobody has
+    matched yet stays silent. And what the result notice after the minutes
+    import already named is left out, but only that: its marker holds for the
+    whole session, and one from before #2443 stands for no topic at all."""
+    from council.scraper import AgendaItem
+    from kern.store import Store
+
+    council = _store(tmp_path)
+    ids = {d["title"]: d["id"] for d in council.decisions_needing_impact()}
+    haushalt, berufung = ids["Haushaltssatzung 2026"], ids["Berufung Mitglied"]
+    council.save_session(CouncilSession(1, "Rat", "2026-06-01", "17:00", "Ratssaal", agenda_items=[
+        AgendaItem("Ö 1", "Haushaltssatzung 2026")]))
+    ratslotse = Store(tmp_path / "ratslotse.sqlite")
+
+    def konto(mail: str) -> int:
+        return ratslotse.create_web_user(email=mail, password_hash="x", role="user",
+                                         status="active", display_name=None)
+
+    leer, neu, bekannt = konto("a@example.org"), konto("b@example.org"), konto("c@example.org")
+    alt = konto("d@example.org")
+    t_leer = ratslotse.add_topic(leer, "Finanzen", "Der Haushalt")
+    ratslotse.save_topic_decision_matches(t_leer.id, leer, [], als_neu=False)
+    ratslotse.add_topic(neu, "Finanzen", "Der Haushalt")
+    for owner in (bekannt, alt):
+        topic = ratslotse.add_topic(owner, "Finanzen", "Der Haushalt")
+        ratslotse.save_topic_decision_matches(topic.id, owner, [], als_neu=False)
+        ratslotse.replace_agenda_matches(owner, 1, "h", {topic.id: ["Ö 1"]})
+        ratslotse.mark_result_sent(1, owner)
+    with ratslotse._conn:  # noqa: SLF001
+        ratslotse._conn.execute("UPDATE council_results_sent SET sent_at = '2026-12-23T19:00:00' "  # noqa: SLF001
+                                "WHERE owner_id = ?", (alt,))
+    ratslotse.close()
+    council.close()
+
+    mod = _match_modul()
+    monkeypatch.setattr(mod, "RATSLOTSE_DB", tmp_path / "ratslotse.sqlite")
+    monkeypatch.setattr(mod, "COUNCIL_DB", tmp_path / "council.sqlite")
+    monkeypatch.setattr(mod, "RERANK_CACHE_DB", tmp_path / "rerank.sqlite")
+    monkeypatch.setattr(mod, "meldestichtage", lambda: STICHTAGE)
+    monkeypatch.setattr(mod.city_topics, "abgleichen", lambda _c: {})
+    monkeypatch.setattr(mod, "treffer", lambda *a, **k: ([(haushalt, 3.0), (berufung, 2.0)], False, 2))
+    monkeypatch.setattr("kern.notify.zustellen", lambda *a, **k: 0)
+    assert mod.process()["notified"] == 3
+
+    ratslotse = Store(tmp_path / "ratslotse.sqlite")
+    offen = {o: ratslotse.due_notifications(o, "2999-01-01") for o in (leer, neu, bekannt, alt)}
+    assert [len(offen[o]) for o in (leer, neu, bekannt, alt)] == [1, 0, 1, 1]
+    assert "Haushaltssatzung 2026" in offen[alt][0]["body_html"]
+    assert "Haushaltssatzung 2026" in offen[leer][0]["body_html"]
+    assert "Haushaltssatzung 2026" not in offen[bekannt][0]["body_html"]
+    assert "Berufung Mitglied" in offen[bekannt][0]["body_html"]
+    ratslotse.close()
+
+
 def test_mehrere_themen_werden_ein_brief(tmp_path):
     """Tims Wunsch 06.09.2026: „mach den Themen-Abgleich auch als Schubbrief".
     Zwei Themen mit neuen Treffern → EIN Brief mit zwei Gruppen; ein Beschluss,

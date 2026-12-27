@@ -42,7 +42,7 @@ def _chunk(items: list, size: int):
 def _extract(batch: list[dict]) -> dict:
     try:
         results, usage = entities.extract_batch(batch)
-        return {"ok": True, "results": results, "usage": usage}
+        return {"ok": True, "ids": [d["id"] for d in batch], "results": results, "usage": usage}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": repr(exc)}
 
@@ -59,6 +59,9 @@ def process(council_db: Path, min_n: int = 2, batch_size: int = 20,
         new_decs = new_decs[:limit]
 
     obs_rows: list[tuple] = []
+    # Only batches that came back: a failed one stays open for the next run. A
+    # decision without any entity counts as scanned all the same.
+    done_ids: list[int] = []
     tok_in = tok_out = failed = 0
     if new_decs:
         batches = list(_chunk(new_decs, batch_size))
@@ -71,6 +74,7 @@ def process(council_db: Path, min_n: int = 2, batch_size: int = 20,
                 if not r["ok"]:
                     failed += 1
                     continue
+                done_ids += r["ids"]
                 for did, ents in r["results"].items():
                     for e in ents:
                         sl = entities.slug(e["name"])
@@ -81,7 +85,7 @@ def process(council_db: Path, min_n: int = 2, batch_size: int = 20,
                 tok_out += r["usage"].completion_tokens
                 if done % 10 == 0 or done == len(batches):
                     print(f"  [{done}/{len(batches)}] {len(obs_rows)} observations", flush=True)
-        store.add_entity_observations(obs_rows, [d["id"] for d in new_decs])
+        store.add_entity_observations(obs_rows, done_ids)
     else:
         print(f"No new decisions to scan (of {len(decs)} total) — re-deriving entities.", flush=True)
 
@@ -89,7 +93,7 @@ def process(council_db: Path, min_n: int = 2, batch_size: int = 20,
     ent_n, link_n = store.rebuild_entities_from_obs(min_n)
     store.close()
     cost = tok_in / 1e6 * PRICE_IN + tok_out / 1e6 * PRICE_OUT
-    return {"entities": ent_n, "links": link_n, "new": len(new_decs),
+    return {"entities": ent_n, "links": link_n, "new": len(done_ids),
             "obs": len(obs_rows), "failed": failed, "cost": cost}
 
 

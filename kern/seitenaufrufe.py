@@ -90,7 +90,7 @@ PLATZHALTER = "{slug}"
 ROUTEN: frozenset[str] = frozenset({
     # öffentlich
     "/", "/login", "/register", "/forgot-password", "/reset-password",
-    "/verify-email", "/hilfe", "/impressum", "/datenschutz", "/oauth/freigeben", "/notiz-einladung",
+    "/verify-email", "/hilfe", "/impressum", "/datenschutz", "/oauth/freigeben", "/notiz-einladung", "/abmelden", "/folgen",
     "/barrierefreiheit", "/changelog", "/g",
     "/kommunalwahl", "/kommunalwahl/check", "/kommunalwahl/methodik",
     "/kommunalwahl/naehe", f"/kommunalwahl/liste/{PLATZHALTER}",
@@ -105,7 +105,7 @@ ROUTEN: frozenset[str] = frozenset({
     # „Suche", „Sitzungen", „Themen" und „Analyse" sind KEINE eigenen Seiten —
     # sie sind /council mit einem ?tab=, siehe COUNCIL_TABS.
     "/dashboard", "/fragen", "/karte", "/viertel",
-    "/topics", "/abos", "/bookmarks", "/notizen", "/quiz", "/quiz/stats",
+    "/topics", "/topics/vorgaenge", "/abos", "/bookmarks", "/notizen", "/quiz", "/quiz/stats",
     "/account", "/admin", "/admin/faktencheck", "/tipp/admin",
     # Haushalt
     "/haushalt", "/haushalt/bereich", "/haushalt/einnahmen",
@@ -114,7 +114,7 @@ ROUTEN: frozenset[str] = frozenset({
     "/haushalt/plan-ist", "/haushalt/produkte", "/haushalt/pruefung",
     "/haushalt/schulden", "/haushalt/steuer", "/haushalt/vergleich",
     # Werkzeuge (Recht council_tools)
-    "/werkzeuge", "/werkzeuge/mehrheiten",
+    "/werkzeuge", "/werkzeuge/mehrheiten", "/werkzeuge/sitzungsvorbereitung",
     ANDERE,
 } | {f"/council?tab={t}" for t in ("decisions", "sessions", "themen", "analysis")})
 

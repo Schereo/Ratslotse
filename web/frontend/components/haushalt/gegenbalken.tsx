@@ -15,7 +15,7 @@ import { X } from "lucide-react";
 import { Gleichhoch } from "@/components/gleichhoch";
 import { Hinweis } from "@/components/haushalt/hinweis";
 import { SegmentText } from "@/components/grafik/gegenbalken";
-import { bereichKanon } from "@/lib/haushalt-bereiche";
+import { bereichKanon, gleicherBereichsname } from "@/lib/haushalt-bereiche";
 import { mitVorzeichen } from "@/components/grafik/format";
 import { HaushaltZeile, bereichSlug, deMio, mio } from "@/lib/haushalt";
 import {
@@ -32,8 +32,10 @@ type Seite = "ein" | "aus";
 // Font-Swap stehen dort.
 
 /** Up to this share of the full width a section carries no text in the bar;
- *  the legend below names it instead. */
-const LEGENDE_BIS_PROZENT = 7;
+ *  the legend below names it instead. 8 and not 7: on a laptop (1280 px)
+ *  "Sicherheit", 7.4 % in 2027, fitted neither here nor was it in the legend —
+ *  69 million euros without a name (12/2026). */
+const LEGENDE_BIS_PROZENT = 8;
 
 function Leiste({
   page, zeilen, skala, gesamt, onHover, onPin, aktiv,
@@ -119,7 +121,7 @@ function Detail({ z, gepinnt, onClose, onOpen, year, vergleich }: {
 }) {
   if (!z) return null;
   const v = vergleich?.zeile ?? null;
-  const umbenannt = v && bereichKanon(v.area).name !== bereichKanon(z.area).name;
+  const umbenannt = v && !gleicherBereichsname(v.area, z.area);
   return (
     <div className="mt-2.5 inline-block rounded-xl border border-border bg-card px-3 py-2.5 shadow-[0_12px_32px_-10px_rgba(2,32,71,0.28)]">
       <div className="flex items-start gap-3">
@@ -161,7 +163,7 @@ function Detail({ z, gepinnt, onClose, onOpen, year, vergleich }: {
           </table>
           {umbenannt && (
             <p className="mt-1 max-w-[46ch] text-[11px] leading-snug text-muted-foreground">
-              {vergleich.year} hieß der Bereich „{bereichKanon(v.area).name}“ – der Zuschnitt kann sich geändert haben.
+              {vergleich.year} hieß der Bereich „{v.area.trim()}“ – der Zuschnitt kann sich geändert haben.
             </p>
           )}
         </>
@@ -208,6 +210,19 @@ function aufbereiten(year: number, zeilen: HaushaltZeile[], thh: Teilhaushalte |
 }
 
 const GLEITEN = "duration-300 ease-out motion-reduce:transition-none";
+
+/** Why one area books most of the income — next to the heading of the income
+ *  side, in the bars and in the ranking (`area-ranking.tsx`). */
+export function WarumSoGross({ area }: { area: string }) {
+  return (
+    <Hinweis titel="Warum ein Bereich so groß ist">
+      Der größte Abschnitt ist keine einzelne Einnahmequelle. Im Bereich
+      „{bereichKanon(area).name}“ verbucht die Stadt Steuern und allgemeine
+      Zuweisungen zentral. Die tatsächlichen Einnahmearten zeigt weiter unten der
+      Abschnitt <em>Woher kommt das Geld?</em>
+    </Hinweis>
+  );
+}
 
 /** Das Vergleichsjahr als schmaler Balken direkt UNTER der Leiste: gleicher
  *  Maßstab, dieselbe Reihenfolge und dieselben Farben wie oben (Bereiche über
@@ -418,12 +433,7 @@ export function Gegenbalken({ jahre, year, vergleich = null, entwurf = false }: 
         <span>
           Wo Einnahmen verbucht werden <span className="font-normal text-muted-foreground">— {deMio(einSumme)}&#8239;Mio.&nbsp;€</span>
           {ein[0] && (
-            <Hinweis titel="Warum ein Bereich so groß ist">
-              Der größte Abschnitt ist keine einzelne Einnahmequelle. Im Bereich
-              „{bereichKanon(ein[0].z.area).name}“ verbucht die Stadt Steuern und allgemeine
-              Zuweisungen zentral. Die tatsächlichen Einnahmearten zeigt weiter unten der
-              Abschnitt <em>Woher kommt das Geld?</em>
-            </Hinweis>
+            <WarumSoGross area={ein[0].z.area} />
           )}
         </span>
         <VergleichsNotiz differenz={differenz(dieses.einRoh, anderes?.einRoh ?? 0)} jahr={anderes?.year ?? year} />

@@ -34,10 +34,10 @@ BEWUSST_OFFEN: dict[tuple[str, str], list[str]] = {
     # einen zweiten zu pflegen — die 24 Felder bleiben leer, und genau so ist
     # die Karte gebaut.
     ("DecisionSummary", "SimilarDecision"): [
-        "abstentions", "amount_eur", "applicants_named", "deviation", "factions", "impact",
+        "abstentions", "amount_eur", "applicants_named", "factions", "impact",
         "impact_reason", "importance", "interest", "interest_reason",
         "item_number", "kind", "ksinr", "lat", "lon", "no_votes",
-        "official_text", "ort_name", "parties", "policy_tags", "protocol_url",
+        "official_text", "official_text_exact", "ort_name", "parties", "policy_tags", "protocol_url",
         "raw_result", "simple_summary", "vote",
     ],
     # `/deep-research/current` schickt nur den KOPF des Auftrags (Frage,

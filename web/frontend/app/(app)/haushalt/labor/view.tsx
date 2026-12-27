@@ -26,6 +26,7 @@ import { HaushaltAuswahl, haushaltUrl, ProdukteAntwort, jahreSortiert } from "@/
 import type { QuellenSchluessel } from "@/lib/haushalt-quellen";
 import type { VergleichDaten } from "@/lib/haushalt-vergleich";
 import type { ProgrammDaten } from "@/lib/haushalt-investitionsprogramm";
+import { planjahrErgebnisse } from "@/lib/haushalt-labor";
 import type { SchuldenDaten } from "@/lib/haushalt-schulden";
 import { Quellenkontext, Quellenverzeichnis } from "@/components/haushalt/source";
 import { SchrittKicker, SchrittWeiter } from "@/components/haushalt/schritt-weiter";
@@ -92,7 +93,13 @@ export default function LaborPage() {
   }
 
   return (
-    <Quellenkontext keys={QUELLEN} year={jahreSortiert(data).at(-1) ?? null}>
+    // The draft's figures are a year ahead of the plan the lab calculates with.
+    <Quellenkontext keys={QUELLEN} year={jahreSortiert(data).at(-1) ?? null}
+      ausgaben={{
+        teilhaushalt: produktJahr,
+        investitionsprogramm: programm?.years.at(-1),
+        income_budget: planjahrErgebnisse(data.income_budget)?.planJahrgang,
+      }}>
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
         <Link href="/haushalt" className="hover:text-foreground">Haushalt</Link>
@@ -101,7 +108,7 @@ export default function LaborPage() {
       </div>
 
       <div className="flex items-start justify-between gap-5">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <SchrittKicker href="/haushalt/labor" />
           <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-[25px]">Haushalt selbst durchrechnen</h1>
           <p className="mt-2 max-w-[68ch] text-sm leading-relaxed text-foreground/90">

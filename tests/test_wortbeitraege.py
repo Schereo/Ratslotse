@@ -71,14 +71,22 @@ def test_top_nur_als_nummer_bekommt_die_ueberschrift():
     raw = ("zu 7 Spielleitplanung \n- Beschluss\nHerr Sprenger führt ein.\n"
            "zu 8 Lärmschutzwände an der Nordtangente, Sachstand – Vorstel-\n"
            "lung Machbarkeitsstudie\n")
-    titel = wb._top_titel(raw)
+    titel = wb.titles_by_number(raw)
     assert titel["7"] == "7 Spielleitplanung"
     assert titel["8"] == "8 Lärmschutzwände an der Nordtangente, Sachstand – Vorstellung Machbarkeitsstudie"
-    assert wb._top_ergaenzen("7", titel) == "7 Spielleitplanung"
-    assert wb._top_ergaenzen("zu 8", titel).startswith("8 Lärmschutzwände")
-    assert wb._top_ergaenzen("zu 12 Anfragen und Anregungen", titel) == "12 Anfragen und Anregungen"
-    assert wb._top_ergaenzen("9", titel) == "9"   # unbekannt: bleibt, wie es kam
-    assert wb._top_ergaenzen(None, titel) is None
+    assert wb.with_title("7", titel) == "7 Spielleitplanung"
+    # PyMuPDF (since 12/2026) puts the title on the lines below the number.
+    unten = wb.titles_by_number(
+        "zu 5 \nSatzung über die Grünanlagen der Stadt Olden-\nburg (Oldb) \nVorlage: 09/0178/1 \n \n \n"
+        "zu 6 \nLärmsanierung Strecke Hude - \nOldenburg \n \n \nHerr Kortylak berichtet.\n \n"
+        "zu 8 \nStadtrat Bembennek äußert, dass der Rat sich\nVorlagen wünsche.\n \n"
+        "Die Mittel reichen bis\nzu 9 \nwerden, insbesondere für Kunst.\n \n")
+    assert unten == {"5": "5 Satzung über die Grünanlagen der Stadt Oldenburg (Oldb)",
+                     "6": "6 Lärmsanierung Strecke Hude - Oldenburg"}
+    assert wb.with_title("zu 8", titel).startswith("8 Lärmschutzwände")
+    assert wb.with_title("zu 12 Anfragen und Anregungen", titel) == "12 Anfragen und Anregungen"
+    assert wb.with_title("9", titel) == "9"   # unbekannt: bleibt, wie es kam
+    assert wb.with_title(None, titel) is None
 
 
 def test_antwort_im_answer_feld_einer_rede_wird_eigener_eintrag(monkeypatch):

@@ -138,7 +138,7 @@ export function AdminOverview() {
             positioned absolutely; without a positioned scroll container it
             escapes the clipping and widens the whole page (measured at 390 px:
             432 px wide). */}
-        <div className="relative mt-3 overflow-x-auto">
+        <div tabIndex={0} className="relative mt-3 overflow-x-auto rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <table className="w-full min-w-[40rem] border-collapse text-sm">
             <thead>
               <tr className="border-b border-border">

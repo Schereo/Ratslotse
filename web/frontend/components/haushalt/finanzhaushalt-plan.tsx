@@ -172,7 +172,7 @@ export function FinanzhaushaltPlan() {
           <h3 className="text-[14.5px] font-semibold leading-snug text-foreground">
             Wofür, im Plan {juengster}
           </h3>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={`Auszahlungsarten im Plan ${juengster}`}>
             <table className="w-full min-w-[420px] text-[12.5px] tabular-nums">
               <thead>
                 <tr className="text-left font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">

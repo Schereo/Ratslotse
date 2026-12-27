@@ -284,10 +284,15 @@ def _git_betreffe(pfad: Path, wurzel: Path) -> list[str]:
     Das ist der Squash-Merge des PRs, der das Fragment mitbrachte, und nur
     dessen Nummer gehört an den Eintrag. Findet sich keiner (etwa weil das
     Fragment noch ungetrackt ist), fallen wir auf alle Commits der Datei zurück.
+
+    ``--full-history``: Ein Fragment kann nach einem Schnitt zurückkommen, wenn
+    sein Feature auf Prod wieder ausgeht (3.9.0, 24.12.2026). Ohne den Zusatz
+    lässt git den Zweig aus, auf dem es angelegt und beim Schnitt gelöscht
+    wurde — und die Nummer wäre die des PRs, der es zurückholte.
     """
     def lauf(zusatz: list[str]) -> list[str]:
         result = subprocess.run(
-            ["git", "log", "--reverse", "--format=%s", *zusatz, "--", str(pfad)],
+            ["git", "log", "--full-history", "--reverse", "--format=%s", *zusatz, "--", str(pfad)],
             cwd=wurzel, capture_output=True, text=True,
         )
         if result.returncode != 0:

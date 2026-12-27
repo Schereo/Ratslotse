@@ -178,6 +178,18 @@ export function cashPoolingHinweis(
   return explanation(daten, year, "liabilities");
 }
 
+/** How the liabilities moved since the balance sheet before — `null` without
+ *  that year. The explanation exists for every year, the jump does not: 84,4 →
+ *  207,1 (2024) → 172,0 (2025). `sprung` = at least half as much again. */
+export function schuldenVerlauf(
+  daten: BilanzDaten | null, year: number,
+): { vorjahr: number; davor: number; jetzt: number; sprung: boolean } | null {
+  const wert = (y: number) => daten?.items.find((p) => p.year === y && p.role === "liabilities")?.value;
+  const jetzt = wert(year), davor = wert(year - 1);
+  if (jetzt == null || davor == null || davor <= 0) return null;
+  return { vorjahr: year - 1, davor, jetzt, sprung: jetzt >= davor * 1.5 };
+}
+
 export function herkunftVon(daten: BilanzDaten | null, id: number | null): Herkunft | null {
   if (!daten || id == null) return null;
   return daten.provenance[String(id)] ?? null;

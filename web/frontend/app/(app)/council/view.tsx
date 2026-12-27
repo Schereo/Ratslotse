@@ -7,50 +7,53 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { Search, ExternalLink, ArrowRight, ChevronDown, ChevronRight, Scale, SlidersHorizontal, Users, Sparkles, Split, X, Flame, History, CalendarPlus, Paperclip, MapPin } from "lucide-react";
+import { ExternalLink, ArrowRight, ChevronDown, ChevronRight, SlidersHorizontal, Users, Sparkles, Split, X, CalendarPlus, Paperclip, MapPin } from "lucide-react";
 import { AbrufFehler } from "@/components/abruf-fehler";
 import { api, qs, ApiError } from "@/lib/api";
 import { reportUiEvent } from "@/lib/ui-events";
-import { fragenHref, decisionHref, ortHref, punktHref, sitzungHref, themaHref } from "@/lib/routes";
-import { ENTITY_KIND } from "@/lib/entity-kind";
-import type { components } from "@/lib/api-schema";
+import { fragenHref, decisionHref, ortHref, punktHref, sitzungHref } from "@/lib/routes";
 import { ownPageItems, type SessionCourse } from "@/lib/course";
 import { STAFFEL, staffelStil } from "@/components/staffel";
 import { Aufklapp } from "@/components/aufklapp";
 import { useDebounce } from "@/lib/use-debounce";
-import { clearRecentSearches, getRecentSearches, pushRecentSearch } from "@/lib/recent-searches";
 import { offerIcs } from "@/lib/ics";
 import {
-  AgendaAenderung, AgendaRowItem, CouncilSession, SessionDetail, AgendaItem, CouncilDecision, DecisionOutcome,
-  PolicyField, Topic, VideoResult,
+  AgendaAenderung, AgendaRowItem, CouncilSession, SessionDetail, AgendaItem, CouncilDecision, VideoResult,
 } from "@/lib/types";
 import { VideoResultChip, VideoResultsNotice } from "@/components/video-result";
 import {
-  Badge, Button, Card, CardListSkeleton, DateField, EmptyState, Input, PageHeader, Pagination, Segmented, Select,
+  Badge, Button, Card, CardListSkeleton, EmptyState, PageHeader, Pagination, Segmented, Select,
   Sheet, SheetContent, SheetTitle, SheetTrigger, Spinner, formatDate, toast,
 } from "@/components/ui";
-import { OutcomeBadge, OutcomeDot, ImportanceBadge, OUTCOME_META, voteLabel, formatEuro, normalizeParty, PartyAttendanceBadge } from "@/components/decision-ui";
+import { OutcomeBadge, OutcomeDot, ImportanceBadge, normalizeParty, PartyAttendanceBadge } from "@/components/decision-ui";
 import { CommitteeName } from "@/components/committee-name";
-import { shortCommittee, hasShortCommittee, committeeIcon } from "@/lib/committees";
+import { shortCommittee, committeeIcon } from "@/lib/committees";
 import { isLiveNow, isStadtrat, liveItemKeys, liveSpeakerText, liveStateFresh, LIVE_REFRESH_MS } from "@/lib/live";
 import { reportBadgeEvent } from "@/components/badges";
-import { ChipPopover, DateRangeChip } from "@/components/filter-chips";
 import { SitzungspauseBanner } from "@/components/sitzungspause-banner";
+import { CardFooter, subvoteLabel } from "@/components/council-search/decision-parts";
+import { FilterChip, FilterChipRow, FilterFields, activeFilters } from "@/components/council-search/filters";
+import { SearchBox } from "@/components/council-search/search-box";
+import { SearchView } from "@/components/council-search/search-view";
+import { TopicHitCard } from "@/components/council-search/topic-hits";
+import { PAGE_SIZE, useDecisionSearch } from "@/components/council-search/use-decision-search";
 import { AnalysisTab } from "@/components/council-analysis";
 import { FrageChips, frageLink } from "@/components/frage-chips";
 import { chipMerken } from "@/lib/chip-frage";
-import { highlightQueryFor, isQuestion } from "@/lib/frage-erkennung";
-import { useFeature } from "@/lib/features";
-import { TableSkeleton } from "@/components/ui/skeleton";
+import { highlightQueryFor } from "@/lib/frage-erkennung";
+import { Highlight } from "@/components/highlight";
+import { GrosseThemen } from "@/components/grosse-themen";
+import { useAppConfig, useFeature } from "@/lib/features";
+import { Skeleton, TableSkeleton } from "@/components/ui/skeleton";
 import { cn, relativerTag, wochentagKurz } from "@/lib/utils";
 import { useHeute } from "@/lib/use-heute";
 import { usePrefetchRoute } from "@/lib/route-prefetch";
 import { useMerker } from "@/lib/use-merker";
-import { merkeSuchtreffer, useSuchparameter, useSuchposition } from "@/lib/use-suchkontext";
+import { merkeSuchtreffer } from "@/lib/use-suchkontext";
 import { BookmarkButton } from "@/components/bookmark-button";
 import { ShareButton } from "@/components/share-button";
 import {
-  AenderungenSection, AgendaRow, AttendanceSection, DringlichkeitsBlock, Highlight, agendaNumber,
+  AenderungenSection, AgendaRow, AttendanceSection, DringlichkeitsBlock, agendaNumber,
   CalendarButton, DateTile, LiveChip, ergebnisseJeTop, hasAgendaChildren, itemMatches, rolleZu, sessionUrl, topDomId, topKey,
   useTopSprung, videoKey,
   useTopsAusLink,
@@ -67,67 +70,6 @@ const EntitiesTab = dynamic(
 type Scope = "all" | "upcoming" | "recent";
 type Tab = "sessions" | "decisions" | "themen" | "analysis";
 
-
-/** Fußzeile der Beschlusskarte (Design 22a, Zone 3): Abstimmung + Antrag links,
- *  Betrag als betonter rechter Anker mit „im Beschluss"-Mini-Label. Jeder Teil
- *  fällt bei fehlendem Wert weg; ist alles leer, rendert die Fußzeile nicht —
- *  so bleibt die Zonenstruktur stabil, statt dass Elemente nachrutschen. */
-function CardFooter({ d }: { d: CouncilDecision }) {
-  // Defensiv: factions kann bei kaputten Daten ein String sein (Store json.dumps't
-  // unbesehen) — nie die ganze Seite in die Error-Boundary reißen.
-  const factions = Array.isArray(d.factions) ? d.factions : [];
-  const parts: string[] = [];
-  if (d.vote) parts.push(voteLabel(d.vote));
-  if (d.no_votes) parts.push(`${d.no_votes} dagegen`);
-  if (d.abstentions) parts.push(`${d.abstentions} Enth.`);
-  const hasAmount = d.kind !== "subvote" && d.amount_eur != null;
-  if (parts.length === 0 && factions.length === 0 && !hasAmount) return null;
-  return (
-    <div className="mt-3 flex items-end justify-between gap-3">
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-        {parts.length > 0 && (
-          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-            <Scale className="h-3.5 w-3.5 shrink-0" /> {parts.join(" · ")}
-          </span>
-        )}
-        {factions.length > 0 && (
-          <span
-            className="inline-flex flex-wrap items-center gap-1.5"
-            title="Fraktion(en), die zu diesem Punkt einen Antrag oder eine Änderungsliste eingebracht haben"
-          >
-            <span className="text-xs text-muted-foreground">{applicantLabel(d)}:</span>
-            {factions.map((f) => (
-              <span key={f} className="rounded-md bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">{f}</span>
-            ))}
-          </span>
-        )}
-      </div>
-      {hasAmount && (
-        <div className="shrink-0 text-right" title="Im Beschlusstext genannter Betrag">
-          <div className="text-base font-bold leading-none tabular-nums text-foreground">{formatEuro(d.amount_eur!)}</div>
-          <div className="mt-0.5 text-[10px] font-medium text-muted-foreground">im Beschluss</div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** „Antrag" nur, wo der Titel die Fraktion selbst nennt (oder es eine
- *  Teilabstimmung ist) — sonst kann es eine Änderungsliste zu einer
- *  Verwaltungsvorlage sein. Die Entscheidung trifft das Backend
- *  (`applicants_named`, council/applicants.py). */
-function applicantLabel(d: CouncilDecision): string {
-  return d.kind === "subvote" || d.applicants_named ? "Antrag" : "Anträge im TOP";
-}
-
-/** Text der Änderungsantrags-Unterzeile (Design 23a): „n Änderungsantrag ·
- *  Fraktion · Ergebnis". Das Ergebnis nur, wenn alle Anträge gleich ausgingen. */
-function subvoteLabel(s: NonNullable<CouncilDecision["subvote_summary"]>): string {
-  const parts = [`${s.count} ${s.count === 1 ? "Änderungsantrag" : "Änderungsanträge"}`];
-  if (s.factions.length > 0) parts.push(s.factions.join(", "));
-  if (s.outcomes.length === 1) parts.push(OUTCOME_META[s.outcomes[0] as DecisionOutcome]?.label.toLowerCase() ?? s.outcomes[0]);
-  return parts.join(" · ");
-}
 
 function DecisionCard({ d, query, rang = 0, suchadresse, onVorschau, gewaehlt = false }: {
   d: CouncilDecision; query: string; rang?: number; suchadresse: string;
@@ -163,6 +105,7 @@ function DecisionCard({ d, query, rang = 0, suchadresse, onVorschau, gewaehlt = 
       href={`${decisionHref(d.id)}&suche=${encodeURIComponent(`${suchadresse}#beschluss-${d.id}`)}`}
       prefetch={false}
       onClick={(e) => {
+        if (query) reportUiEvent("search_hit_opened");
         if (onVorschau && istVorschauKlick(e)) {
           e.preventDefault();
           onVorschau(d.id);
@@ -258,240 +201,15 @@ function DecisionCard({ d, query, rang = 0, suchadresse, onVorschau, gewaehlt = 
   );
 }
 
-const PAGE_SIZE = 50;
-
-const SORTS: { value: string; label: string; sub?: string; icon?: typeof Sparkles }[] = [
-  { value: "date_desc", label: "Neueste zuerst" },
-  { value: "date_asc", label: "Älteste zuerst" },
-  // Wichtigkeit mit Alters-Dämpfung (siehe CouncilStore.search_decisions) —
-  // sonst stehen hier nur alte Haushaltsbeschlüsse.
-  { value: "importance", label: "Wichtigste zuerst", sub: "Wichtigkeit & Aktualität", icon: Flame },
-  { value: "faction", label: "Nach Fraktion" },
-];
-
-const OUTCOME_CHIPS: { value: string; label: string }[] = [
-  { value: "", label: "Alle" },
-  { value: "accepted", label: "Angenommen" },
-  { value: "rejected", label: "Abgelehnt" },
-  { value: "postponed", label: "Vertagt" },
-];
-
-function FilterField({ label, className, children }: { label: string; className?: string; children: React.ReactNode }) {
-  return (
-    <div className={className}>
-      <p className="mb-1.5 text-xs font-medium text-muted-foreground">{label}</p>
-      {children}
-    </div>
-  );
-}
-
-/** Suchfeld mit Lupe, Löschen-Taste (RL-U03) und „Suchen"-Enter auf der
- *  iOS-Tastatur. Das ✕ erscheint ab dem ersten Zeichen, leert und fokussiert
- *  neu — volle Feldhöhe als Touch-Ziel. */
-function SearchBox({
-  value, onChange, placeholder, large = false, tour, withHistory = false,
-}: {
-  value: string;
-  onChange: (v: string) => void;
-  placeholder: string;
-  large?: boolean;
-  tour?: string;
-  /** Design 28a/R6: Verlauf + Vorschläge beim Fokus auf leerem Feld. */
-  withHistory?: boolean;
-}) {
-  const ref = useRef<HTMLInputElement>(null);
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
-  const [history, setHistory] = useState<string[]>([]);
-
-  // Der Verlauf liegt in localStorage — erst beim Öffnen lesen, damit ein
-  // Eintrag aus derselben Sitzung sofort auftaucht (und der Server-Render
-  // nichts vom Gerät weiß).
-  const openPanel = () => {
-    if (!withHistory) return;
-    setHistory(getRecentSearches());
-    setOpen(true);
-  };
-
-  const suggestions = useQuery({
-    queryKey: ["topic-suggestions"],
-    queryFn: () =>
-      api.get<{ suggestions: { name: string }[] }>("/topics/suggestions").then((d) => d.suggestions),
-    // Nur laden, wenn das Panel wirklich offen ist: Der Endpoint prüft
-    // Vorschläge notfalls per LLM — er gehört nicht in jeden Seitenaufruf.
-    enabled: withHistory && open && !value.trim(),
-    staleTime: 30 * 60 * 1000,
-  });
-
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [open]);
-
-  const pick = (v: string) => {
-    onChange(v);
-    pushRecentSearch(v);
-    setOpen(false);
-    ref.current?.focus();
-  };
-
-  const vorschlaege = (suggestions.data ?? []).map((s) => s.name).slice(0, 5);
-  const showPanel = open && !value.trim() && (history.length > 0 || vorschlaege.length > 0);
-
-  return (
-    // Verlässt der Fokus das Feld samt Liste (Tab), geht die Liste zu. Sie
-    // schloss sonst nur auf Mausklick oder Escape und lag beim Weitertabben
-    // über den Filterknöpfen — fokussiert, aber unsichtbar (WCAG 2.4.11).
-    <div className="relative" ref={wrapRef}
-      onBlur={(e) => { if (!wrapRef.current?.contains(e.relatedTarget as Node | null)) setOpen(false); }}>
-      <Search className={cn(
-        "pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground",
-        large ? "left-4" : "left-3",
-      )} />
-      <Input
-        ref={ref}
-        data-search
-        data-tour={tour}
-        enterKeyHint="search"
-        // Der eigene Verlauf (28a/R6) und die Browser-Autovervollständigung
-        // legten sich sonst übereinander — zwei Listen, eine davon mit fremden
-        // Einträgen. Rechtschreibprüfung im Suchfeld unterkringelt außerdem
-        // jeden Straßennamen.
-        autoComplete="off"
-        spellCheck={false}
-        className={cn(large ? "h-12 rounded-[14px] pl-11 pr-12 text-base" : "pl-9 pr-11")}
-        placeholder={placeholder}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onFocus={openPanel}
-        onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
-      />
-      {value && (
-        <button
-          type="button"
-          onClick={() => { onChange(""); ref.current?.focus(); }}
-          aria-label="Suche leeren"
-          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <X className="h-4 w-4" />
-        </button>
-      )}
-
-      {showPanel && (
-        // onMouseDown verhindern: sonst verliert das Feld den Fokus, bevor der
-        // Klick auf einen Vorschlag ankommt.
-        <div
-          onMouseDown={(e) => e.preventDefault()}
-          className="absolute inset-x-0 top-full z-30 mt-1.5 overflow-hidden rounded-xl border border-border bg-card p-1 shadow-lifted"
-        >
-          {history.length > 0 && (
-            <>
-              <p className="flex items-center justify-between gap-2 px-2 pb-1 pt-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                Zuletzt gesucht
-                <button
-                  type="button"
-                  onClick={() => { clearRecentSearches(); setHistory([]); }}
-                  className="rounded px-1 py-0.5 text-[11px] normal-case tracking-normal transition-colors hover:text-foreground"
-                >
-                  Löschen
-                </button>
-              </p>
-              {history.map((h) => (
-                <button
-                  key={h} type="button" onClick={() => pick(h)}
-                  className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-foreground transition-colors hover:bg-accent"
-                >
-                  <History className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                  <span className="truncate">{h}</span>
-                </button>
-              ))}
-            </>
-          )}
-          {vorschlaege.length > 0 && (
-            <>
-              <p className="px-2 pb-1 pt-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                Gerade im Rat
-              </p>
-              {vorschlaege.map((s) => (
-                <button
-                  key={s} type="button" onClick={() => pick(s)}
-                  className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-foreground transition-colors hover:bg-accent"
-                >
-                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-signal-ink" />
-                  <span className="truncate">{s}</span>
-                </button>
-              ))}
-            </>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-
-/** Aktiver Filter als entfernbarer Chip (mobile Ansicht). */
-function FilterChip({ label, onClear }: { label: string; onClear: () => void }) {
-  return (
-    <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-primary/10 py-1 pl-2.5 pr-1 text-xs font-medium text-primary">
-      <span className="truncate">{label}</span>
-      <button
-        type="button"
-        onClick={onClear}
-        aria-label={`Filter „${label}“ entfernen`}
-        className="rounded-full p-0.5 transition-colors hover:bg-primary/15"
-      >
-        <X className="h-3 w-3" />
-      </button>
-    </span>
-  );
-}
-
-type TopicHit = components["schemas"]["PublicSearchTopic"];
-
-/** A topic page the search words name, above the single decisions: until
- *  12/2026 nothing in the signed-in search led there, and hardly anyone knew
- *  these pages (seven visits with an account in three months). */
-function TopicHitCard({ hit }: { hit: TopicHit }) {
-  const kind = ENTITY_KIND[hit.kind ?? ""] ?? ENTITY_KIND.project;
-  return (
-    <Link href={themaHref(hit.slug)} prefetch={false}
-      className="card-interactive group flex min-h-14 items-center gap-3 rounded-xl border border-primary/25 bg-primary/[0.04] px-3.5 py-2.5">
-      <kind.Icon className="h-[18px] w-[18px] flex-none text-primary" aria-hidden />
-      <span className="min-w-0 flex-1">
-        <span className="block break-words text-quelle font-semibold text-foreground">{hit.name}</span>
-        <span className="block text-meta text-muted-foreground">
-          {kind.label} · {hit.n.toLocaleString("de-DE")} Beschlüsse und Berichte
-        </span>
-      </span>
-      <ChevronRight className="h-4 w-4 flex-none text-muted-foreground group-hover:text-primary" aria-hidden />
-    </Link>
-  );
-}
-
 function DecisionsTab({ committees }: { committees: string[] }) {
-  const { parameter: sp, adresse: suchadresse, bereit, setzen: setUrlParams } = useSuchparameter();
-  const q = sp.get("q") ?? "";
-  const committee = sp.get("committee") ?? "";
-  const outcome = sp.get("outcome") ?? "";
-  const sort = sp.get("sort") ?? "date_desc";
-  const page = Number(sp.get("page"));
-  const setUrlParam = (key: string, value: string) => setUrlParams({ [key]: value });
-  const setQ = (value: string) => setUrlParam("q", value);
-  const setCommittee = (value: string) => setUrlParam("committee", value);
-  const setOutcome = (value: string) => setUrlParam("outcome", value);
-  const setSort = (value: string) => setUrlParam("sort", value);
-  const [fields, setFields] = useState<PolicyField[]>([]);
-  const [districts, setDistricts] = useState<{
-    place_id: string; name: string; kind: string; kind_label: string; parent_ids: string[];
-    count: number; vote_count: number; report_count: number;
-  }[]>([]);
+  const s = useDecisionSearch({ grouped: false });
+  const {
+    suchadresse, q, query, setQ, setUrlParam, setUrlParams, mode, isReport, outcome, field, party, committee,
+    district, topicId, topicName, activeFilterCount, decisions, total, totalLabel, noun, otherCategoryTotal,
+    correctedQuery, topicHits, loading, ladeFehler, page, totalPages, changePage, listRef, frageHinweis,
+  } = s;
+  const router = useRouter();
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [decisions, setDecisions] = useState<CouncilDecision[]>([]);
   // Vorschau-Spalte ab `weit`: der gewählte Treffer, sonst der erste. Ein
   // gewählter, der nach neuem Suchen nicht mehr in der Liste steht, fällt
   // still auf den ersten zurück.
@@ -500,257 +218,8 @@ function DecisionsTab({ committees }: { committees: string[] }) {
   const vorschauId = weit && decisions.length > 0
     ? (decisions.some((d) => d.id === gewaehlt) ? gewaehlt : decisions[0].id)
     : null;
-  const [total, setTotal] = useState(0);
-  const [otherCategoryTotal, setOtherCategoryTotal] = useState(0);
-  const [correctedQuery, setCorrectedQuery] = useState<string | null>(null);
-  const [topicHits, setTopicHits] = useState<TopicHit[]>([]);
-  const [loading, setLoading] = useState(true);
-  // Kam die Liste nicht an? Dann ist „Keine Beschlüsse gefunden" eine Lüge —
-  // bis 10/2026 sah ein Ausfall genau wie eine erfolglose Suche aus.
-  const [ladeFehler, setLadeFehler] = useState<unknown>(null);
-  const [nochmal, setNochmal] = useState(0);
-  // Für die Fehlerbehandlung im Effekt: Stehen schon Treffer da?
-  const hatTreffer = useRef(false);
-  hatTreffer.current = decisions.length > 0;
-  const [geladenFuer, setGeladenFuer] = useState("");
-  useSuchposition(suchadresse, loading || !bereit || geladenFuer !== suchadresse);
-  const debouncedQ = useDebounce(q, 350);
-
-  // Design 28a/R6: erst die beruhigte Eingabe merken, nicht jeden Tastendruck.
-  // Zwischenstände wie „rad" auf dem Weg zu „radwege" räumt pushRecentSearch
-  // selbst wieder ab (Präfixe des neuen Begriffs fliegen raus).
-  useEffect(() => { pushRecentSearch(debouncedQ); }, [debouncedQ]);
-
-  const router = useRouter();
-  /* Design 28a/S4: ?topic= schränkt auf die Treffer eines eigenen Themas ein —
-     der Ersatz für den früheren Trefferdialog. Steht in der URL, ist also
-     teilbar und überlebt Zurück; den Namen holen wir für den Chip aus der
-     Themenliste, die ohnehin gecacht ist. */
-  const topicId = sp.get("topic") ?? "";
-  const { data: myTopics } = useQuery({
-    queryKey: ["topics"],
-    queryFn: () => api.get<Topic[]>("/topics"),
-    enabled: !!topicId,
-  });
-  const myTopic = myTopics?.find((t) => String(t.id) === topicId);
-  const topicName = myTopic?.name ?? "";
-  /* Hat der Matching-Lauf mehr Treffer gefunden, als er speichern durfte, ist
-     JEDE Zahl hier eine Untergrenze — auch eine zusätzlich gefilterte. Dann
-     steht dasselbe „+" wie auf der Themen-Karte davor, statt eine Endzahl zu
-     behaupten, die keine ist. */
-  const topicCapped = !!topicId && !!myTopic?.decision_count_capped;
-
-  const field = sp.get("field") ?? "";
-  const party = sp.get("party") ?? "";
-  const district = sp.get("district") ?? "";
-  // Exakter, von einem Kartenpunkt gesetzter Beschlussort. Anders als der
-  // Katalogfilter `district` meint dies genau eine Straße/ein Gebäude.
-  const location = sp.get("location") ?? "";
-  const locationName = sp.get("location_name") ?? location;
-  // Design 23a: Änderungsanträge (subvotes) sind standardmäßig aus der Liste
-  // ausgeblendet (Kontext am Ursprungsbeschluss). Rechercheure blenden sie
-  // optional wieder einzeln ein.
-  const showSubvotes = sp.get("subvotes") === "1";
-  // Date range also lives in the URL so the Themenfeld-Rückblicke can deep-link here.
-  const dateFrom = sp.get("date_from") ?? "";
-  const dateTo = sp.get("date_to") ?? "";
-  // Beschlüsse & Berichte (all) / nur Beschlüsse (vote) / nur Berichte (report).
-  // Ohne ?cat= zeigt die Suche beides — so gehen Mitteilungen und Berichte
-  // (z. B. Sachstandsberichte) nicht still unter, und auch Themen-Trefferlisten
-  // behalten ihre volle Menge ohne Sonderregel.
-  const catParam = sp.get("cat");
-  const mode: "all" | "vote" | "report" =
-    catParam === "vote" || catParam === "report" ? catParam : "all";
-
-  useEffect(() => {
-    api.get<{ fields: PolicyField[] }>("/council/fields").then((d) => setFields(d.fields)).catch(() => {});
-    api.get<{ districts: {
-      place_id: string; name: string; kind: string; kind_label: string; parent_ids: string[];
-      count: number; vote_count: number; report_count: number;
-    }[] }>("/council/districts")
-      .then((d) => setDistricts(d.districts)).catch(() => {});
-  }, []);
-
-  useEffect(() => {
-    setLoading(true);
-    if (!bereit || q !== debouncedQ) return;
-    let verworfen = false;
-    setLadeFehler(null);
-    api.get<{
-      total: number;
-      decisions: CouncilDecision[];
-      other_category_total?: number;
-      corrected_query?: string | null;
-      topics?: TopicHit[];
-    }>(
-      `/council/decisions${qs({
-        q: debouncedQ, committee, category: mode === "all" ? "" : mode, sort, field, party,
-        district, location, outcome: mode !== "report" ? outcome : "",
-        date_from: dateFrom, date_to: dateTo, include_subvotes: showSubvotes ? "1" : "",
-        topic: topicId, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE,
-      })}`,
-    ).then((data) => {
-      if (verworfen) return;
-      setDecisions(data.decisions);
-      setTotal(data.total);
-      setOtherCategoryTotal(data.other_category_total ?? 0);
-      setCorrectedQuery(data.corrected_query ?? null);
-      setTopicHits(data.topics ?? []);
-      setGeladenFuer(suchadresse);
-    }).catch((err) => {
-      if (verworfen) return;
-      setLadeFehler(err);
-      // Stehen schon Treffer da, bleiben sie stehen; der Toast sagt, dass
-      // der neue Stand nicht kam. Ohne Treffer übernimmt die Fehlerkarte.
-      if (hatTreffer.current) toast.error(err instanceof ApiError ? err.message : "Laden fehlgeschlagen.");
-    }).finally(() => {
-      if (!verworfen) setLoading(false);
-    });
-    // Eine Antwort für den vorherigen URL-Stand darf die aktuelle Liste nicht
-    // überschreiben — auch beim schnellen Zurück/Vorwärts oder Filterwechsel.
-    return () => { verworfen = true; };
-  }, [bereit, q, debouncedQ, committee, mode, outcome, sort, field, party, district,
-    location, dateFrom, dateTo, showSubvotes, page, topicId, suchadresse, nochmal]);
-
-  // RL-U02: Seitenwechsel führt zurück zum Listenanfang und setzt den Fokus
-  // auf den Listen-Container (bleibt über den Ladewechsel gemountet), damit
-  // Screenreader den Kontextwechsel mitbekommen.
-  const listRef = useRef<HTMLDivElement>(null);
-  // `springen` nur für die UNTERE Leiste: Von dort führt der Weg zurück an den
-  // Listenanfang. Die obere Leiste steht schon dort — dieselbe Bewegung
-  // verschob die Seite bei jedem Klick um ein paar Pixel (Tims Befund 12.08.:
-  // „immer im Wechsel hoch und runter"), weil scrollIntoView den Listenkopf
-  // unter den klebenden Seitenkopf zieht. Der Fokus wandert weiterhin auf die
-  // Liste, damit Vorleseprogramme den Wechsel mitbekommen.
-  const changePage = (p: number, springen = true) => {
-    setUrlParams({ page: String(p) });
-    requestAnimationFrame(() => {
-      if (springen) {
-        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        listRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-      }
-      listRef.current?.focus({ preventScroll: true });
-    });
-  };
-
-  const query = q.trim();
-  // Wirkungsmessung `suche-frage-uebergabe` (kern/wirkung.py): Einmal je
-  // Seitenaufruf zählen, dass der Frage-Hinweis stand — gemessen wird in
-  // Konten, ein Tippen mehr zählt also nicht doppelt.
-  const frageGemeldet = useRef(false);
-  const frageHinweis = isQuestion(query);
-  useEffect(() => {
-    if (!frageHinweis || frageGemeldet.current) return;
-    frageGemeldet.current = true;
-    reportUiEvent("search_question_shown");
-  }, [frageHinweis]);
-  const totalPages = Math.ceil(total / PAGE_SIZE);
-  const isReport = mode === "report";
-  const einer = total === 1 && !topicCapped;
-  /* Unter einem eigenen Thema heißt dieselbe Menge auch hier „Beschlüsse" —
-     so wie auf der Themen-Karte, in der Meldung und im Bearbeiten-Blatt. Das
-     Sammelwort „Vorgänge" der freien Suche wäre zwar präziser (die Menge
-     enthält auch Berichte), erzeugte aber genau das, was hier abgeschafft
-     wird: dieselbe Zahl unter zwei Namen. Wer die Kategorie danach selbst
-     umstellt, bekommt wieder die Wörter der Suche. */
-  const noun = mode === "all"
-    ? (topicId ? (einer ? "Beschluss" : "Beschlüsse") : einer ? "Vorgang" : "Vorgänge")
-    : isReport ? (einer ? "Bericht" : "Berichte") : (einer ? "Beschluss" : "Beschlüsse");
-  /* „40+" statt „40": s. topicCapped. Steht überall dort, wo die Zahl steht. */
-  const totalLabel = `${total}${topicCapped ? "+" : ""}`;
-  const districtCount = (item: typeof districts[number]) =>
-    mode === "vote" ? item.vote_count : mode === "report" ? item.report_count : item.count;
-  const primaryPlaces = districts.filter((item) => item.kind === "local_area");
-  const secondaryPlaces = districts.filter((item) => item.kind !== "local_area");
-  const districtValue = districts.find((item) => item.place_id === district || item.name === district)?.place_id ?? district;
-
-  // Zeitraum zählt als EIN Filter; Sortierung ist eine Einstellung, kein Filter.
-  const activeFilterCount = [mode !== "all" ? mode : "", outcome, field, committee, district, location, dateFrom || dateTo].filter(Boolean).length;
-
-  // Ein JSX-Baum, zwei Einbauorte: Desktop inline in der Karte, mobil im Bottom-Sheet.
-  const refineFilters = (
-    <div className="space-y-3">
-      <FilterField label="Art">
-        <Segmented
-          className="overflow-x-auto"
-          value={mode}
-          onChange={(m) => setUrlParams({ cat: m === "all" ? "" : m, outcome: m === "report" ? "" : outcome })}
-          options={[
-            { value: "all", label: "Alle" },
-            { value: "vote", label: "Beschlüsse" },
-            { value: "report", label: "Berichte" },
-          ]}
-        />
-      </FilterField>
-      {mode !== "report" && (
-        <FilterField label="Ergebnis">
-          <Segmented
-            className="overflow-x-auto"
-            value={outcome}
-            onChange={(o) => { setOutcome(o); }}
-            options={OUTCOME_CHIPS.map((o) => ({ value: o.value, label: o.label }))}
-          />
-        </FilterField>
-      )}
-      <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
-        {fields.length > 0 && (
-          <FilterField label="Themenfeld">
-            <Select value={field} onChange={(e) => setUrlParam("field", e.target.value)}>
-              <option value="">Alle Themenfelder</option>
-              {fields.map((f) => <option key={f.key} value={f.key}>{f.label} ({f.count})</option>)}
-            </Select>
-          </FilterField>
-        )}
-        <FilterField label="Ausschuss">
-          <Select value={committee} onChange={(e) => { setCommittee(e.target.value); }}>
-            <option value="">Alle Ausschüsse</option>
-            {committees.map((c) => <option key={c} value={c} title={c}>{shortCommittee(c)}</option>)}
-          </Select>
-        </FilterField>
-        <FilterField label="Ortsbezug">
-          <Select value={districtValue} onChange={(e) => setUrlParam("district", e.target.value)}>
-            <option value="">Alle Orte</option>
-            <optgroup label="Ortsbereiche">
-              {primaryPlaces.map((item) => (
-                <option key={item.place_id} value={item.place_id}>{item.name} ({districtCount(item)})</option>
-              ))}
-            </optgroup>
-            {secondaryPlaces.length > 0 && <optgroup label="Quartiere und besondere Gebiete">
-              {secondaryPlaces.map((item) => (
-                <option key={item.place_id} value={item.place_id}>{item.name} · {item.kind_label} ({districtCount(item)})</option>
-              ))}
-            </optgroup>}
-          </Select>
-        </FilterField>
-        <FilterField label="Sortierung">
-          <Select value={sort} onChange={(e) => { setSort(e.target.value); }}>
-            {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-          </Select>
-        </FilterField>
-      </div>
-      <FilterField label="Zeitraum">
-        <div className="grid grid-cols-2 gap-2">
-          <DateField value={dateFrom} onChange={(v) => setUrlParam("date_from", v)} />
-          <DateField value={dateTo} onChange={(v) => setUrlParam("date_to", v)} />
-        </div>
-      </FilterField>
-      {/* Design 23a: Änderungsanträge hängen normal als Kontext am Ursprungs-
-          official_text; Rechercheure können sie hier als eigene Treffer einblenden. */}
-      <FilterField label="Teilabstimmungen">
-        <button
-          type="button"
-          onClick={() => { setUrlParam("subvotes", showSubvotes ? "" : "1"); }}
-          aria-pressed={showSubvotes}
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors",
-            showSubvotes ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:bg-muted",
-          )}
-        >
-          <Split className="h-3.5 w-3.5 -scale-x-100" /> Änderungsanträge einzeln zeigen
-        </button>
-      </FilterField>
-    </div>
-  );
+  // The same event as in the new list (`suche-vorgaenge`), so the two compare.
+  const trefferGeoeffnet = () => { if (query) reportUiEvent("search_hit_opened"); };
 
   return (
     <div>
@@ -767,73 +236,7 @@ function DecisionsTab({ committees }: { committees: string[] }) {
         />
       </div>
 
-      <div className="mt-3 hidden flex-wrap items-center gap-2 md:flex">
-        {/* Standard ist „Beschlüsse & Berichte" (kein cat-Parameter in der URL);
-            wer auf nur Beschlüsse oder nur Berichte eingrenzt, setzt ?cat=vote
-            bzw. ?cat=report, und der Chip färbt sich als aktiver Filter. */}
-        <ChipPopover
-          label="Art"
-          clearable={false}
-          defaultValue="all"
-          value={mode}
-          options={[
-            { value: "all", label: "Beschlüsse & Berichte" },
-            { value: "vote", label: "Nur Beschlüsse" },
-            { value: "report", label: "Nur Berichte" },
-          ]}
-          onChange={(m) => setUrlParams({ cat: m === "all" ? "" : m, outcome: m === "report" ? "" : outcome })}
-        />
-        {fields.length > 0 && (
-          <ChipPopover
-            label="Themenfeld"
-            value={field}
-            display={fields.find((f) => f.key === field)?.label}
-            options={fields.map((f) => ({ value: f.key, label: `${f.label} (${f.count})` }))}
-            onChange={(v) => setUrlParam("field", v)}
-          />
-        )}
-        {location && (
-          <FilterChip label={`Beschlussort: ${locationName}`}
-            onClear={() => setUrlParams({ location: "", location_name: "" })} />
-        )}
-        {districts.length > 0 && (
-          <ChipPopover
-            label="Ortsbezug"
-            value={districtValue}
-            options={districts.map((item) => ({
-              value: item.place_id, label: `${item.name} (${districtCount(item)})`,
-              sub: item.kind === "local_area" ? undefined : item.kind_label,
-            }))}
-            onChange={(value) => setUrlParam("district", value)}
-          />
-        )}
-        <ChipPopover
-          label="Ausschuss"
-          value={committee}
-          options={committees.map((c) => ({ value: c, label: shortCommittee(c), sub: hasShortCommittee(c) ? c : undefined }))}
-          onChange={(v) => { setCommittee(v); }}
-        />
-        {mode !== "report" && (
-          <ChipPopover
-            label="Ergebnis"
-            value={outcome}
-            options={OUTCOME_CHIPS.filter((o) => o.value !== "")}
-            onChange={(v) => { setOutcome(v); }}
-          />
-        )}
-        <DateRangeChip from={dateFrom} to={dateTo} onChange={(f, t) => setUrlParams({ date_from: f, date_to: t })} />
-        <div className="ml-auto">
-          <ChipPopover
-            ghost
-            clearable={false}
-            label="Sortierung"
-            value={sort}
-            display={SORTS.find((s) => s.value === sort)?.label}
-            options={SORTS}
-            onChange={(v) => { setSort(v); }}
-          />
-        </div>
-      </div>
+      <FilterChipRow s={s} committees={committees} />
 
       <div className="mt-3 md:hidden">
         <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
@@ -847,7 +250,7 @@ function DecisionsTab({ committees }: { committees: string[] }) {
             <p className="pb-4 pr-8 font-display text-lg font-semibold text-foreground" aria-hidden>
               Filter & Sortierung
             </p>
-            {refineFilters}
+            <FilterFields s={s} committees={committees} />
             <Button className="mt-5 w-full" onClick={() => setFiltersOpen(false)}>
               {loading ? "Ergebnisse anzeigen" : `${totalLabel} ${noun} anzeigen`}
             </Button>
@@ -855,34 +258,7 @@ function DecisionsTab({ committees }: { committees: string[] }) {
         </Sheet>
         {activeFilterCount > 0 && (
           <div className="mt-2.5 flex flex-wrap gap-1.5">
-            {mode !== "all" && (
-              <FilterChip
-                label={mode === "vote" ? "Nur Beschlüsse" : "Nur Berichte"}
-                onClear={() => setUrlParams({ cat: "", outcome: mode === "report" ? "" : outcome })}
-              />
-            )}
-            {outcome && (
-              <FilterChip
-                label={`Ergebnis: ${OUTCOME_CHIPS.find((o) => o.value === outcome)?.label ?? outcome}`}
-                onClear={() => { setOutcome(""); }}
-              />
-            )}
-            {field && (
-              <FilterChip
-                label={fields.find((f) => f.key === field)?.label ?? field}
-                onClear={() => setUrlParam("field", "")}
-              />
-            )}
-            {committee && <FilterChip label={shortCommittee(committee)} onClear={() => { setCommittee(""); }} />}
-            {district && <FilterChip label={`Ortsbezug: ${district}`} onClear={() => setUrlParam("district", "")} />}
-            {location && <FilterChip label={`Beschlussort: ${locationName}`}
-              onClear={() => setUrlParams({ location: "", location_name: "" })} />}
-            {(dateFrom || dateTo) && (
-              <FilterChip
-                label={`${dateFrom ? formatDate(dateFrom) : "…"} – ${dateTo ? formatDate(dateTo) : "heute"}`}
-                onClear={() => setUrlParams({ date_from: "", date_to: "" })}
-              />
-            )}
+            {activeFilters(s).map((f) => <FilterChip key={f.key} label={f.label} onClear={f.clear} />)}
           </div>
         )}
       </div>
@@ -931,6 +307,10 @@ function DecisionsTab({ committees }: { committees: string[] }) {
         </div>
       )}
 
+      {/* Vor der ersten Eingabe: die gestalteten Themenseiten, die sonst nur
+          findet, wer ihren Namen schon kennt. Mit Suche oder Filter weg. */}
+      {!query && !party && !topicId && activeFilterCount === 0 && page === 1 && <GrosseThemen className="mt-6" />}
+
       {/* `aria-busy` statt eines Skeletts: Solange schon Treffer dastehen,
           bleiben sie stehen und werden nur leiser (s. `.liste-laedt` in
           globals.css) — sonst springt die Seitenhöhe beim Blättern zweimal.
@@ -944,7 +324,7 @@ function DecisionsTab({ committees }: { committees: string[] }) {
         {loading && decisions.length === 0 ? (
           <CardListSkeleton rows={5} />
         ) : ladeFehler && decisions.length === 0 ? (
-          <AbrufFehler error={ladeFehler} was="Die Beschlussliste" onRetry={() => setNochmal((n) => n + 1)} />
+          <AbrufFehler error={ladeFehler} was="Die Beschlussliste" onRetry={s.nochmalLaden} />
         ) : decisions.length === 0 ? (
           <EmptyState
             mascot="search"
@@ -1038,13 +418,13 @@ function DecisionsTab({ committees }: { committees: string[] }) {
               <Pagination compact page={page} totalPages={totalPages}
                 onChange={(p) => changePage(p, false)} className="ml-auto" />
             </div>
-            {topicHits.map((t) => <TopicHitCard key={t.slug} hit={t} />)}
+            {topicHits.map((t) => <TopicHitCard key={t.slug} hit={t} onOpen={trefferGeoeffnet} />)}
             {decisions.map((d, i) => <DecisionCard key={d.id} d={d} query={highlightQueryFor(query, correctedQuery)} rang={i} suchadresse={suchadresse}
               onVorschau={vorschauId != null ? setGewaehlt : undefined} gewaehlt={d.id === vorschauId} />)}
             <Pagination page={page} totalPages={totalPages} onChange={changePage} className="pt-2" />
           </div>
           {vorschauId != null && (
-            <BeschlussVorschau key={vorschauId} id={vorschauId} className="sticky top-6" />
+            <BeschlussVorschau key={vorschauId} id={vorschauId} onOeffnen={trefferGeoeffnet} className="sticky top-6" />
           )}
           </div>
         )}
@@ -1070,13 +450,19 @@ function topHref(ksinr: number, itemNumber: string) {
  *  Server bewertet (`CouncilStore.sitzungs_highlights`, dieselbe Schwelle wie
  *  die Wochenkarte). Ein hervorgehobener Punkt (`top`) trägt seinen Grund;
  *  ein Treffer zum eigenen Thema den Themennamen in Signal-Orange. */
-function SessionHighlights({ punkte, ksinr }: { punkte: NonNullable<CouncilSession["highlights"]>; ksinr: number }) {
+function SessionHighlights({ punkte, ksinr, onOpen }: {
+  punkte: NonNullable<CouncilSession["highlights"]>; ksinr: number;
+  /** Also called when the link leads to the address already open — then the
+   *  address does not change and nobody else would open the agenda. */
+  onOpen: (itemNumber: string) => void;
+}) {
   return (
     <ul className="space-y-1 border-t border-border px-3 pb-3 pt-2.5">
       {punkte.map((p) => (
         <li key={p.item_number}>
           <Link
             href={topHref(ksinr, p.item_number)}
+            onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey) onOpen(p.item_number); }}
             className={cn(
               "flex items-start gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-accent/60",
               p.top && "border border-primary/[0.12] bg-primary/[0.04] hover:bg-primary/[0.07]",
@@ -1152,7 +538,10 @@ function SessionsTab({ committees }: { committees: string[] }) {
   // Von „Zurück zu den Sitzungen“ (`sitzungslisteHref`): in der Liste bleiben,
   // auch wenn die Sitzung nicht im gezeigten Zeitraum steht.
   const bleiben = deepSp.get("bleiben") === "1";
-  const deepLinkDone = useRef(false);
+  // The target already reached, not a plain "done": every highlight below a
+  // session is a link with a NEW ?ksinr=/?top= on this same page.
+  const deepLink = `${targetKsinr}|${deepSp.get("top") ?? ""}`;
+  const deepLinkDone = useRef<string | null>(null);
   const landung = useRef<(() => void) | null>(null);
   const [flashKsinr, setFlashKsinr] = useState<number | null>(null);
   const [scope, setScope] = useMerker<Scope>("sitzungen:zeitraum", "upcoming");
@@ -1235,7 +624,7 @@ function SessionsTab({ committees }: { committees: string[] }) {
   }, [debouncedQ, committee, scope]);
 
   useEffect(() => {
-    if (!targetKsinr || deepLinkDone.current || loading || !hasSearched) return;
+    if (!targetKsinr || deepLinkDone.current === deepLink || loading || !hasSearched) return;
     const s = sessions.find((x) => x.ksinr === targetKsinr);
     if (!s) {
       // Die Liste zeigt den gemerkten Zeitraum (meist „Anstehend") — eine
@@ -1243,11 +632,12 @@ function SessionsTab({ committees }: { committees: string[] }) {
       // auf einer Liste ohne sie: nichts klappte auf, nichts scrollte (vom
       // „Zurück" eines Beschlusses und aus Ergebnis-Mails). Dann auf die
       // eigene Seite der Sitzung, die es für jede gibt.
-      deepLinkDone.current = true;
+      deepLinkDone.current = deepLink;
       if (!bleiben) sitzungsRouter.replace(sitzungHref(targetKsinr, topsAusLink));
       return;
     }
-    deepLinkDone.current = true;
+    deepLinkDone.current = deepLink;
+    landung.current?.(); // an earlier target may still be scrolling or flashing
     // AUFKLAPPEN, nicht umschalten: Steht die Tagesordnung schon offen (etwa
     // weil sie den Tab-Wechsel überlebt hat, #447), machte `toggle` sie zu —
     // der Sprung landete dann auf einer geschlossenen Karte, und `?top=` fand
@@ -1268,7 +658,7 @@ function SessionsTab({ committees }: { committees: string[] }) {
     // immer stehen. Abgeräumt wird beim Verlassen (Effekt darunter).
     landung.current = () => { abbrechen?.(); clearTimeout(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [targetKsinr, loading, sessions, expanded]);
+  }, [targetKsinr, deepLink, loading, sessions, expanded]);
   useEffect(() => () => landung.current?.(), []);
 
   /* ?top=… — der Tagesordnungspunkt aus einem geteilten Link oder einer
@@ -1299,6 +689,16 @@ function SessionsTab({ committees }: { committees: string[] }) {
         setDetailLoading((prev) => ({ ...prev, [ksinr]: false }));
       }
     }
+  };
+
+  // Highlight clicked, agenda closed by hand, same highlight clicked again: the
+  // address stays the same, so the effect above has nothing to react to.
+  const reopenTarget = (s: CouncilSession, itemNumber: string) => {
+    if (s.ksinr == null || deepLink !== `${s.ksinr}|${itemNumber}`) return;
+    void toggle(s);
+    landung.current?.();
+    landung.current = rolleZu(topDomId(s.ksinr, itemNumber),
+      { block: "center", ersatz: `session-${s.ksinr}` });
   };
 
   // Wiederhergestellte offene Sitzungen brauchen ihre Tagesordnung nach —
@@ -1423,9 +823,9 @@ function SessionsTab({ committees }: { committees: string[] }) {
               {`${total} ${total === 1 ? "Sitzung" : "Sitzungen"} gefunden`
                 + (totalPages > 1 ? `, Seite ${page} von ${totalPages}` : "")}
             </p>
-            <div aria-hidden className="flex flex-wrap items-center gap-2">
-              <p className="text-sm font-medium text-muted-foreground">
-                {total} {total === 1 ? "Sitzung" : "Sitzungen"}
+            <div className="flex flex-wrap items-center gap-2">
+              <p aria-hidden className="text-sm font-medium text-muted-foreground">
+                {total.toLocaleString("de-DE")} {total === 1 ? "Sitzung" : "Sitzungen"}
               </p>
               {/* Blättern klein rechts in der Zählerzeile — siehe Beschluss-
                   Suche. Der „Seite X von Y"-Text wäre damit doppelt; für
@@ -1657,7 +1057,8 @@ function SessionsTab({ committees }: { committees: string[] }) {
                       jede Sitzung (Tims Frage 04.09.2026). Aufgeklappt zeigt
                       die Liste ohnehin alles, bei einer Suche die Treffer. */}
                   {!isExpanded && !query && (s.highlights?.length ?? 0) > 0 && (
-                    <SessionHighlights punkte={s.highlights!} ksinr={s.ksinr} />
+                    <SessionHighlights punkte={s.highlights!} ksinr={s.ksinr}
+                      onOpen={(itemNumber) => reopenTarget(s, itemNumber)} />
                   )}
                   {/* Fährt auf und zu, statt zu erscheinen und zu verschwinden.
                       Der Rahmen oben gehört an den inneren Kasten: Am Wrapper
@@ -1777,6 +1178,38 @@ const TAB_META: Record<Exclude<Tab, "analysis">, { title: string; description: s
   themen: { title: "Orte, Projekte & Organisationen", description: "Was den Rat beschäftigt — als Liste; verortet liegt es auf der Stadtkarte unter „Mein Viertel“." },
 };
 
+/** The search: one card per matter with the flag `suche-vorgaenge`, else one
+ *  per decision. Until the flags are here only the frame both share stands. */
+function DecisionSearchPage({ committees }: { committees: string[] }) {
+  const { isPending } = useAppConfig();
+  const nachVorgang = useFeature("suche-vorgaenge");
+  const meta = TAB_META.decisions;
+  if (isPending) {
+    return (
+      <div aria-busy>
+        <PageHeader title={meta.title} />
+        <Skeleton className="mt-2 h-4 w-full max-w-md" />
+        <Skeleton className="mt-4 h-12 w-full rounded-[14px]" />
+        <div className="mt-6"><CardListSkeleton rows={5} /></div>
+      </div>
+    );
+  }
+  if (nachVorgang) {
+    return (
+      <div>
+        <PageHeader title={meta.title} description="Beschlüsse und Berichte des Stadtrats und seiner Ausschüsse seit 2006." />
+        <SearchView committees={committees} />
+      </div>
+    );
+  }
+  return (
+    <div>
+      <PageHeader title={meta.title} description={meta.description} action={<FragenBruecke />} />
+      <DecisionsTab committees={committees} />
+    </div>
+  );
+}
+
 function CouncilInner() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -1816,6 +1249,7 @@ function CouncilInner() {
   // gingen dabei verloren (im Browser gemessen, nicht geraten).
   if (umleitungZuFragen) return null;
   if (tab === "analysis") return <AnalysisTab />;
+  if (tab === "decisions") return <DecisionSearchPage committees={committees} />;
   const meta = TAB_META[tab];
   return (
     <div>
@@ -1826,11 +1260,8 @@ function CouncilInner() {
       <PageHeader
         title={meta.title}
         description={meta.description}
-        action={tab === "decisions" ? <FragenBruecke /> : undefined}
       />
-      {tab === "decisions" ? <DecisionsTab committees={committees} />
-        : tab === "sessions" ? <SessionsTab committees={committees} />
-        : <EntitiesTab />}
+      {tab === "sessions" ? <SessionsTab committees={committees} /> : <EntitiesTab />}
     </div>
   );
 }

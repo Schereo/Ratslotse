@@ -5,9 +5,8 @@
 // Politik: Die Reihenfolge ist Partnerzahl, dann Sitze; wer mit wem kann,
 // steht hier nicht. Die Schwelle ist die absolute Mehrheit der 52 Sitze;
 // der 53. Stimmberechtigte im Rat ist die Oberbürgermeisterin bzw. der
-// Oberbürgermeister — gewählt am selben Tag, Stichwahl am 27.09.
+// Oberbürgermeister — wer, sagt die Seite im `fuss` (`runoff-result.tsx`).
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { koalitionen, mehrheit, type WahlabendPartei } from "@/lib/wahlabend";
@@ -25,7 +24,9 @@ function Punkt({ p }: { p: WahlabendPartei }) {
   );
 }
 
-export function Mehrheiten({ parteien, gesamt, feld, hochrechnung }: { parteien: readonly WahlabendPartei[]; gesamt: number; feld: Feld; hochrechnung: boolean }) {
+export function Mehrheiten({ parteien, gesamt, feld, hochrechnung, fuss }: {
+  parteien: readonly WahlabendPartei[]; gesamt: number; feld: Feld; hochrechnung: boolean; fuss: React.ReactNode;
+}) {
   const [gewaehlt, setGewaehlt] = useState<string[]>([]);
   const noetig = mehrheit(gesamt);
   const mitSitz = parteien.filter((p) => (p[feld] ?? 0) > 0);
@@ -129,14 +130,7 @@ export function Mehrheiten({ parteien, gesamt, feld, hochrechnung }: { parteien:
       ) : (
         <p className="mt-4 text-[12.5px] text-muted-foreground">Noch keine Sitze vergeben.</p>
       )}
-      <p className="mt-3 text-[11px] text-muted-foreground">
-        Gezählt werden die {gesamt} gewählten Sitze. Dazu kommt als {gesamt + 1}. Stimme die Oberbürgermeisterin oder der
-        Oberbürgermeister; wer das wird, entscheidet die{" "}
-        <Link href="/wahlabend/stichwahl" className="font-medium text-primary">
-          Stichwahl am 27. September
-        </Link>
-        .
-      </p>
+      {fuss}
     </section>
   );
 }

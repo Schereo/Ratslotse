@@ -664,6 +664,7 @@ THEMENAKTE = Themenakte(
         "Bahnübergänge in Oldenburg: was Am Stadtrand gebaut wird, wann die Alexanderstraße wieder frei ist und wie es "
         "an der Stedinger Straße und in Krusenbusch weitergeht."
     ),
+    search_terms=("Bahnübergang",),
     public_lead=(
         "Am Stadtrand in Ofenerdiek kommen 2027 automatische Schranken. An der Alexanderstraße fährt der Zug schon über "
         "eine Brücke."

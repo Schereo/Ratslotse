@@ -257,6 +257,10 @@ def test_layout_ohne_leerzeilen():
     ("Änderungsliste der Gruppe DIE LINKE./Piratenpartei", ["Die Linke/Piraten"]),
     ("Änderungsliste der Gruppe Für Oldenburg zum Finanzhaushalt", ["Für Oldenburg"]),
     ("Änderungsliste der WFO-LKR-Fraktion", ["WFO-LKR"]),
+    ("Änderungsliste der Fraktion WFO/LKR zum Finanzhaushalt", ["WFO-LKR"]),
+    ("Änderungsantrag (lfd. Nr. 124) der WFO / LKR zum Ergebnishaushalt 2020", ["WFO-LKR"]),
+    ("Änderungsanträge der Fraktion ALFA-WFO", ["ALFA-WFO"]),
+    ("Änderungsvorschläge der FDP/WFO-Fraktion", ["FDP"]),
     ("Änderungsliste der Fraktionen Bündnis 90/Die Grünen und SPD", ["Grüne", "SPD"]),
     ("Änderungsliste der BSW-Fraktion zum Erfolgsplan", ["BSW"]),
 ])
@@ -281,9 +285,35 @@ def test_sammelabstimmung_ist_kein_antrag():
     """„So geänderter Ergebnishaushalt einschließlich der Änderungslisten" ist
     die Schlussabstimmung über das Ganze, kein weiterer Antrag."""
     for title in ("So geänderter Erfolgsplan einschließlich der Änderungslisten",
-                  "Abstimmung über den so geänderten Ergebnishaushalt"):
+                  "Abstimmung über den so geänderten Ergebnishaushalt",
+                  "Abstimmung über so geänderten Finanzhaushalt der Stadt Oldenburg",
+                  "Gesamtabstimmung über den Ergebnishaushalt 2018-2021 (ohne lfd. Nrn. 18, 79 und 170)",
+                  "Finanzhaushalt einschließlich der angenommenen Änderungslisten",
+                  "Haushaltsplan der Klävemann-Stiftung 2019",
+                  "Wirtschaftsplan des Eigenbetriebes Hafen der Stadt Oldenburg 2019",
+                  "Haushaltssatzung und Haushaltsplan 2019 (Kernhaushalt)",
+                  # the procedure, not the money
+                  "Vertagungsantrag der SPD-Fraktion: Verschiebung der Beschlussfassung",
+                  "Antrag von Ratsfrau Muster (BÜNDNIS 90/DIE GRÜNEN): Vertagung der Beratung"):
         assert hd.antrag_aus_zeile({"title": title, "outcome": "accepted", "vote": None,
                                     "item_number": "6.5", "ksinr": 1}) is None
+
+
+def test_abstimmung_ueber_eine_liste_bleibt_ein_antrag():
+    for title in ("Abstimmung über die Änderungsliste der CDU-Fraktion",
+                  "Änderungsvorschläge der CDU-Fraktion",
+                  "Einzelabstimmung der Punkte 101 und 152 der Synopse"):
+        assert hd.antrag_aus_zeile({"title": title}) is not None
+
+
+def test_urheber_steht_vor_dem_gegenstand():
+    """What a motion asks for must not decide who filed it."""
+    a = hd.antrag_aus_zeile({"title": "Änderungsantrag der Gruppe Die Linke./Piratenpartei: "
+                                      "zusätzliche Stellen bei Feuerwehr und Verwaltung"})
+    assert (a.author, a.ist_verwaltung) == ("Die Linke/Piraten", False)
+    b = hd.antrag_aus_zeile({"title": "Änderungsantrag von SPD und CDU zu den lfd. Nrn. 1 und 5 "
+                                      "der Synopse (Küchenzeile Büro DIE LINKE./Piratenpartei)"})
+    assert b.author == "SPD / CDU"
 
 
 # ------------------------------------------------------------ Store: Jahrgänge
