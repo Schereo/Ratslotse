@@ -24,10 +24,12 @@ RATE = 48_000
 #: Beats per minute the tempo stays close to.
 TEMPO = 104.0
 #: The effects carry the clip, the music only lies under them. In the first
-#: sample both were equally loud, and that was too much music (Tim, 27.12.2026).
-MUSIC_LEVEL = 0.45
+#: sample both were equally loud, and that was too much music (Tim, 27.12.2026);
+#: 0.45 was still a little loud (28.12.), so the music got another 6 dB softer.
+MUSIC_LEVEL = 0.225
 EFFECTS_LEVEL = 1.35
-#: Brings the whole track back up to about −20 LUFS, as loud as other web video.
+#: Lifts the whole track. Left alone when the music got softer, so that the
+#: effects keep their loudness; the clips now measure about −23 LUFS.
 MASTER = 1.7
 
 C4 = 261.626
