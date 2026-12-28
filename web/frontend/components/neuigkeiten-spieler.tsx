@@ -101,7 +101,7 @@ export function NeuigkeitenSpieler({ offen, folge, start, nebenbei, onGesehen, o
             (der Entwurf hatte 92 %) schimmerte die Startseite als graue
             Schrift durch — neben einem Clip, der selbst Schrift zeigt. */}
         <DialogPrimitive.Overlay
-          className="fixed inset-0 z-[var(--level-dialog)] bg-[hsl(213_50%_7%)] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-buehne data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-abgang"
+          className="cinema fixed inset-0 z-[var(--level-dialog)] bg-[hsl(213_50%_7%)] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-buehne data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-abgang"
         />
         <DialogPrimitive.Content
           ref={flaeche}

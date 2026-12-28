@@ -229,6 +229,12 @@ iOS-Schrift.
   Höhe = Viewport − Kopf, Composer an Unterkante) + Belege-Spalte 320–330.
   Sidebar 230 mit Pflicht-Links im Fuß. Mobil: Geräterahmen ist der Container,
   Composer sticky über Tab-Bar (Safe-Area), Chips laufen in 40–56-px-Fade aus.
+- **Die Scrollleiste hat immer ihren Platz** (`scrollbar-gutter` in
+  `globals.css`, Tim 28.12.2026): Sonst rückt die ganze Seite nach links, sobald
+  ein Reiter oder eine Antwort sie länger als das Fenster macht. Bei offenem
+  Dialog wird der Platz mit abgedunkelt (Flächen mit `.scrim` oder Radix-Dialog
+  tun das von selbst). Was das Fenster füllt und nie als Seite scrollt (Karte),
+  bekommt `.to-the-edge`.
 - Icons: Lucide, stroke-width 2, 11–22 px, currentColor.
 - **Anzeigetafel (`.hh-tafel`) — die abgesetzte Fläche.** Neben der *Bühne*
   (Tonfläche, s. o.) gibt es eine zweite Sonderfläche: der Blickfang, auf dem
