@@ -1,5 +1,6 @@
 ---
 kategorie: geaendert
+schalter: app-oeffentlich
 wirkung: keine — Aufräumen der Darstellung, kein neues Feature
 ---
 
