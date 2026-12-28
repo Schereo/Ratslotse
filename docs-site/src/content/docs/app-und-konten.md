@@ -1150,6 +1150,13 @@ Passkey meldet hier niemanden an (das tut die Sitzung), er ersetzt nur die
 Passphrase. Wer eine falsche Verpackung hochlädt, sperrt sich selbst aus,
 niemanden sonst.
 
+Im Browser bleiben die Notizen auf dem Gerät offen (Häkchen „Auf diesem
+Gerät offen lassen“, an als Vorgabe): Der Schlüssel liegt dann nicht
+exportierbar in IndexedDB. Abmelden räumt ihn weg, ebenso „Auf diesem Gerät
+sperren“ im Konto; an der Notiz selbst gibt es keinen Sperren-Knopf. Unter dem
+Feld steht „Aktuelle Version gespeichert“ nur, solange der Server genau den
+Text hat, der dasteht; vom ersten Tastendruck an steht dort „Speichert …“.
+
 **Gezeigt wird formatiert, gespeichert als Klartext mit Markdown.** Das Feld
 ist ein Editor (TipTap, `components/notiz/note-editor.tsx`, nur geladen, wo
 eine Notiz offen ist): zwei Größen Überschrift, fett, kursiv, Aufzählung,
