@@ -3686,7 +3686,7 @@ def decision_detail(
     else:
         out["themenakte"] = None
     # Where it is — the same places as on the page of an agenda item.
-    if features.an("beschluss-kopf") and features.an("punkt-umfeld"):
+    if features.an("punkt-umfeld"):
         try:
             from council import punkt_umfeld  # noqa: PLC0415
             orte = punkt_umfeld.places(store, {"decision_id": decision_id, "item": {"title": d.get("title")}})

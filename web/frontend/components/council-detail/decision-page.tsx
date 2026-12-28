@@ -1,8 +1,7 @@
 "use client";
 
-/* A decision with the compact head and tabs (flag `beschluss-kopf`). The page
-   as it was is in `app/(app)/council/decision/view.tsx`; both draw the same
-   blocks (`decision-parts.tsx`). */
+/* A decision with the compact head and tabs; its blocks are in
+   `decision-parts.tsx`. */
 
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";

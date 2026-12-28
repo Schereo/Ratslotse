@@ -51,7 +51,8 @@ test.describe("Punkt-Seite: Argumente und Fraktionen", () => {
     await stubs(page);
     await page.goto(URL);
     await page.getByRole("tab", { name: /^Fraktionen/ }).click();
-    const gruene = page.locator("article").filter({ hasText: "Grüne" }).first();
+    // In den eigenen Reiter: Die geschlossenen stehen auch im Dokument.
+    const gruene = page.getByRole("tabpanel", { name: /^Fraktionen/ }).locator("article").filter({ hasText: "Grüne" }).first();
     await expect(gruene.getByText("7 Wortmeldungen")).toBeVisible();
     await expect(gruene.locator("li")).toHaveCount(3);
     await gruene.getByRole("button", { name: "4 weitere Wortmeldungen" }).click();
@@ -61,7 +62,7 @@ test.describe("Punkt-Seite: Argumente und Fraktionen", () => {
   test("ohne Schalter keine neuen Reiter", async ({ page }) => {
     await stubs(page, ["punkt-seite"]);
     await page.goto(URL);
-    await expect(page.getByRole("tab", { name: /^Vorgeschichte/ })).toBeVisible();
+    await expect(page.getByRole("tab", { name: /^Verlauf/ })).toBeVisible();
     await expect(page.getByRole("tab", { name: /^Argumente/ })).toHaveCount(0);
     await expect(page.getByRole("tab", { name: /^Fraktionen/ })).toHaveCount(0);
   });

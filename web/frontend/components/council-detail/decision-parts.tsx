@@ -1,12 +1,10 @@
 "use client";
 
-/* Blocks of a decision that stand on both of its pages: the one as it was
-   (`app/(app)/council/decision/view.tsx`) and the one with the compact head
-   and tabs (`decision-page.tsx`, flag `beschluss-kopf`). */
+/* Blocks of the page of a decision (`decision-page.tsx`). */
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Bell, ChevronDown, ChevronUp, FileText, Tag } from "lucide-react";
+import { Bell, ChevronDown, ChevronUp, Tag } from "lucide-react";
 import { DecisionLinkCard, FieldBadge, OUTCOME_DOT_CLS, OUTCOME_META, OutcomeDot, voteLabel } from "@/components/decision-ui";
 import { Elsewhere } from "@/components/elsewhere";
 import { FollowByMail } from "@/components/follow-by-mail";
@@ -15,7 +13,6 @@ import { KiStern } from "@/components/ki-stern";
 import { AntragKarte } from "@/components/session/aenderungsantraege";
 import { ErklaerBereich, Erklaert } from "@/components/session/begriffe";
 import { useAuth } from "@/lib/auth";
-import { useErklaerAnker } from "@/lib/erklaer-anker";
 import { useFeature } from "@/lib/features";
 import { mitRuecksprung } from "@/lib/public-routes";
 import { decisionHref, fragenHref, themaHref } from "@/lib/routes";
@@ -82,7 +79,7 @@ export function vorlageArt(art: string | null | undefined): string {
 /** `subtitle` trägt den Fachbegriff, während die Überschrift in Alltagssprache
  *  sagt, was man hier liest — Ratsmitglieder finden den amtlichen Namen also
  *  weiterhin, ohne dass Erstbesucher*innen über ihn stolpern. */
-export function Section({
+function Section({
   title,
   subtitle,
   children,
@@ -100,55 +97,10 @@ export function Section({
   );
 }
 
-/** Design 25a: Der amtliche Beschlusstext — verbindlich, aber sperrig. Er steht
- *  jetzt unter der Kurzfassung und lässt sich zuklappen. Bewusst **offen**
- *  voreingestellt: Was rechtlich gilt, versteckt man nicht hinter einem Klick;
- *  wer die Kurzfassung gelesen hat, klappt selbst zu.
- *
- *  „Amtlicher Wortlaut“ heißt er nur, wenn er wörtlich im Protokoll steht
- *  (`official_text_exact`); sonst ist es ein Satz des Modells. */
-export function OfficialTextCard({ text, exact }: { text: string; exact: boolean | null | undefined }) {
-  const [open, setOpen] = useState(true);
-  // Erklär-Anker am sperrigsten Text der Seite. Er trägt ausdrücklich FREMDEN
-  // Text (den Wortlaut aus der Vorlage) — genau der Fall, für den die Marker
-  // im Prompt gebaut sind (council/assistant.py).
-  const anker = useErklaerAnker("wortlaut", exact ? "Amtlicher Wortlaut" : "Beschluss");
-  return (
-    <div {...anker} className="overflow-hidden rounded-2xl border border-border bg-card">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left transition-colors hover:bg-muted/50"
-      >
-        <span className="inline-flex flex-wrap items-center gap-x-1.5 text-[13px] font-semibold text-foreground">
-          <FileText className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-          {exact ? "Amtlicher Wortlaut" : "Beschluss"}
-          <span className="font-normal text-muted-foreground">
-            — {exact === false ? "zusammengefasst " : ""}aus dem Sitzungsprotokoll
-          </span>
-        </span>
-        {open ? (
-          <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" />
-        ) : (
-          <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
-        )}
-      </button>
-      {open && (
-        <div className="border-t border-border px-4 pb-4">
-          <ErklaerBereich className="mt-3">
-            <p className="whitespace-pre-line text-lese text-foreground"><Erklaert text={text} /></p>
-          </ErklaerBereich>
-        </div>
-      )}
-    </div>
-  );
-}
-
 /** Kurze Ergebnis-Zeile aus vote/no_votes/abstentions (z. B.
  *  „mehrheitlich · 18 Gegenstimmen · 2 Enth."). The minutes' own word: on a
  *  rejected motion a "no" label would claim a side they do not always mean. */
-export function voteSummary(d: CouncilDecision): string {
+function voteSummary(d: CouncilDecision): string {
   const parts: string[] = [];
   if (d.vote) parts.push(voteLabel(d.vote));
   if (d.no_votes) parts.push(d.no_votes === 1 ? "1 Gegenstimme" : `${d.no_votes} Gegenstimmen`);
@@ -423,32 +375,8 @@ export function TagChips({ detail }: { detail: DecisionDetail }) {
   );
 }
 
-/** Die Einordnung ist auf kleinen Displays nachrangig zur Kurzfassung. */
-export function DecisionTags({ detail }: { detail: DecisionDetail }) {
-  const [open, setOpen] = useState(false);
-  const d = detail.decision;
-  const count = (d.policy_field ? 1 : 0) + d.policy_tags.length + detail.entities.length;
-  if (!count) return null;
-  const contentId = `stichwoerter-${d.id}`;
-  return (
-    <div>
-      <button type="button" aria-expanded={open} aria-controls={contentId}
-        onClick={() => setOpen((value) => !value)}
-        className="mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-md text-meta text-muted-foreground transition-colors hover:text-foreground sm:hidden print:hidden">
-        <Tag aria-hidden="true" className="h-3.5 w-3.5" />
-        {count} {count === 1 ? "Stichwort" : "Stichwörter"}
-        <ChevronDown aria-hidden="true" className={cn("h-3.5 w-3.5", open && "rotate-180")} />
-      </button>
-      <div id={contentId} className={cn(open ? "block" : "hidden", "sm:block print:block")}>
-        <TagChips detail={detail} />
-      </div>
-    </div>
-  );
-}
-
 /** Was den Beschluss mit anderen verbindet: dieselbe Idee in anderen Städten
- *  und die ähnlichen Oldenburger Beschlüsse. Steht unter der Erzählung oder,
- *  ab `weit`, als eigene Spalte daneben. */
+ *  und die ähnlichen Oldenburger Beschlüsse. */
 export function Zusammenhang({ decisionId, similar }: { decisionId: number; similar: DecisionDetail["similar"] }) {
   return (
     <>

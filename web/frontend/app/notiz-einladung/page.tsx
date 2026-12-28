@@ -36,18 +36,18 @@ import type { ApiAntwort } from "@/lib/vertrag";
 
 type Info = ApiAntwort<"/note-invites/{invite_id}">;
 
+/** Gleich in den Reiter „Meine Notiz“ (`useDetailTabs`). */
 const zielHref = (i: Pick<Info, "target_kind" | "target_key">) => {
-  if (i.target_kind === "decision") return decisionHref(Number(i.target_key));
+  if (i.target_kind === "decision") return `${decisionHref(Number(i.target_key))}#notiz`;
   const [ksinr, nr] = i.target_key.split("|");
-  return punktHref(Number(ksinr), nr);
+  return `${punktHref(Number(ksinr), nr)}#notiz`;
 };
 
-/** Nach dem Beitreten: im Punkt gleich den Notiz-Reiter zeigen — und den
- *  Einrichtungs-Assistenten eines neuen Kontos erst beim nächsten Besuch
- *  (`components/onboarding-gate.tsx`): Wer eingeladen wurde, will zuerst die Notiz. */
+/** Nach dem Beitreten: der Einrichtungs-Assistent eines neuen Kontos erst beim
+ *  nächsten Besuch (`components/onboarding-gate.tsx`): Wer eingeladen wurde,
+ *  will zuerst die Notiz. */
 function merken() {
   try {
-    sessionStorage.setItem("ratslotse:punkt-reiter", "note");
     sessionStorage.setItem(EINRICHTUNG_SPAETER, "1");
   } catch { /* privat */ }
 }

@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronRight, ChevronDown, ChevronUp, Flame, Users } from "lucide-react";
+import { ChevronRight, Flame, Users } from "lucide-react";
 import { CouncilDecision, DecisionOutcome, ImportanceBreakdown } from "@/lib/types";
 import { Card, formatDate } from "@/components/ui";
 import { decisionHref } from "@/lib/routes";
@@ -207,54 +206,6 @@ export function ImportanceDetails({ score, signals, contributions, baseScore, im
       </p>
       <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{IMPORTANCE_HINT}</p>
     </>
-  );
-}
-
-/** Ausführliche Wichtigkeits-Anzeige auf der Beschluss-Seite: Score + welche
- *  Signale ihn treiben — beantwortet transparent „woran macht man das fest?". */
-export function ImportanceMeter({ score, signals, contributions, baseScore, impact, impactReason, className }: {
-  score: number;
-  signals?: ImportanceBreakdown["signals"];
-  /** Gewichteter Punkte-Beitrag je Signal; Summe = `baseScore`. */
-  contributions?: ImportanceBreakdown["contributions"];
-  /** Heuristik allein — zusammen mit `impact` wird die Rechnung offengelegt. */
-  baseScore?: number;
-  /** RL-U16: KI-Tragweite 0–100. */
-  impact?: number | null;
-  /** RL-U16 (13a-B): 1-Satz-Begründung des Tragweite-Scores — fehlt sie
-   *  (noch kein Backfill), sieht die Karte exakt aus wie zuvor. */
-  impactReason?: string | null;
-  className?: string;
-}) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className={cn("rounded-lg border border-border p-3", className)}>
-      {/* Kopf ist der Auslöser: Score + Balken immer sichtbar, die Signal-
-          Aufschlüsselung klappt erst auf Klick aus. */}
-      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
-        className="flex w-full items-center justify-between gap-2 text-left">
-        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground">
-          <Flame className="h-4 w-4 text-amber-500" /> Wichtigkeit
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="text-sm font-semibold tabular-nums text-foreground">
-            {score}<span className="text-muted-foreground">/100</span>
-          </span>
-          {open ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
-        </span>
-      </button>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
-        <div className="h-full rounded-full bg-amber-500 transition-[width] duration-500" style={{ width: `${score}%` }} />
-      </div>
-      {impactReason && (
-        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          <span className="font-semibold text-foreground">Warum wichtig:</span> {impactReason}
-        </p>
-      )}
-      {open && (
-        <ImportanceDetails score={score} signals={signals} contributions={contributions} baseScore={baseScore} impact={impact} />
-      )}
-    </div>
   );
 }
 
@@ -470,82 +421,4 @@ export function voteRecorded(d: Pick<CouncilDecision, "vote" | "no_votes" | "abs
  *  "mehrheitlich" without a count used to be shown as "Einstimmig". */
 export function isUnanimous(d: Pick<CouncilDecision, "vote" | "no_votes" | "abstentions">): boolean {
   return d.vote === "unanimous" || (!d.vote && d.no_votes === 0 && !d.abstentions);
-}
-
-/** Aggregate vote visualisation. The protocols record totals (Gegenstimmen /
- *  Enthaltungen), not per-party votes. Colours follow the outcome — green = für
- *  den Antrag, red = dagegen, grey = nothing was adopted or turned down.
- *
- *  `dissentSide` matters only for a rejected motion: there the minutes count
- *  sometimes the majority that voted it down ("mit 38 Gegenstimmen
- *  abgelehnt"), sometimes the minority that wanted it. The backend says which
- *  (`council/dissent.py`); left open, the number stands in the minutes' own word
- *  and without a bar, whose proportions would be a guess. */
-export function VoteBar({ d, presentCount, dissentSide }: {
-  d: CouncilDecision; presentCount?: number; dissentSide?: "for" | "against" | null;
-}) {
-  const gegen = d.no_votes ?? 0;
-  const enth = d.abstentions ?? 0;
-  const accepted = d.outcome === "accepted";
-  const rejected = d.outcome === "rejected";
-  const deferred = d.outcome === "postponed";
-  // Settled, noted, no decision: a vote was taken, but nothing was adopted by
-  // it — the bar stays neutral and says only how the vote went.
-  const majColor = rejected ? "bg-red-500/80" : deferred ? "bg-amber-500/80"
-    : accepted ? "bg-green-500/80" : "bg-muted-foreground/50";
-  const dissentColor = rejected ? "bg-green-500/80" : "bg-red-500/80";
-
-  if (isUnanimous(d)) {
-    return (
-      <div>
-        <div className={cn("h-3 rounded-full", majColor)} />
-        <p className="mt-1.5 text-xs text-muted-foreground">
-          {rejected ? "Einstimmig abgelehnt" : deferred ? "Einstimmig vertagt"
-            : accepted ? "Einstimmig angenommen" : "Einstimmig"}
-        </p>
-      </div>
-    );
-  }
-  // No per-vote roll-call → approximate the majority block so the bar is readable.
-  const uncounted = presentCount && presentCount > gegen + enth ? presentCount - gegen - enth : (gegen + enth) * 3;
-  const countedIsMajority = rejected && dissentSide === "against";
-  const open = rejected && gegen > 0 && !dissentSide;
-  // The attendance list names more people than vote in a committee — the
-  // outvoted side must not look like the bigger one.
-  const [majSize, dissentSize] = countedIsMajority
-    ? [gegen, Math.min(uncounted, gegen * 0.8)]
-    : [Math.max(uncounted, 1), gegen];
-  const countedLabel = gegen === 1 ? "1 Gegenstimme" : `${gegen} Gegenstimmen`;
-  return (
-    <div>
-      {/* A majority without a count of the other side has no proportions to
-          draw; a full bar would read as "everyone". */}
-      {gegen > 0 && !open && (
-        <div className="mb-1.5 flex h-3 overflow-hidden rounded-full">
-          <div className={majColor} style={{ flexGrow: majSize }} />
-          <div className={dissentColor} style={{ flexGrow: dissentSize }} />
-          {enth > 0 && <div className="bg-amber-500/80" style={{ flexGrow: enth }} />}
-        </div>
-      )}
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-        <span className="inline-flex items-center gap-1.5">
-          <Dot cls={majColor} /> {countedIsMajority ? `${gegen} dagegen`
-            : open ? "Mehrheitlich abgelehnt"
-              : rejected ? "Mehrheit dagegen" : deferred ? "Mehrheit (vertagt)"
-                : accepted ? "Mehrheit dafür" : "Mit Mehrheit"}
-        </span>
-        {gegen > 0 && (
-          <span className="inline-flex items-center gap-1.5">
-            {!open && <Dot cls={dissentColor} />}
-            {countedIsMajority ? "Minderheit dafür" : open || !rejected ? countedLabel : `${gegen} dafür`}
-          </span>
-        )}
-        {enth > 0 && <span className="inline-flex items-center gap-1.5"><Dot cls="bg-amber-500/80" /> {enth === 1 ? "1 Enthaltung" : `${enth} Enthaltungen`}</span>}
-      </div>
-    </div>
-  );
-}
-
-function Dot({ cls }: { cls: string }) {
-  return <span className={cn("inline-block h-2 w-2 rounded-sm", cls)} />;
 }

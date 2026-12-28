@@ -1,7 +1,6 @@
 "use client";
 
-/* The compact head of a decision and of an agenda item (flag `beschluss-kopf`;
-   DESIGNSPRACHE.md, „Beschluss und Punkt: ein Kopf, dann Reiter“): one row with
+/* The compact head of a decision and of an agenda item (DESIGNSPRACHE.md, „Beschluss und Punkt: ein Kopf, dann Reiter“): one row with
    the way back, where and when it was, and what one can do with the page; the
    title; whose motion it is; the result on one line. On a phone the tabs begin
    about 200 px below the bar at the top — everything else is a tab. */

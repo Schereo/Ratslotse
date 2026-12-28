@@ -4900,7 +4900,7 @@ class DecisionDetail(TypedDict):
     #: ``against`` (the majority) or ``for`` (the outvoted minority). ``None``
     #: when the minutes leave it open (``council.dissent``).
     dissent_side: NotRequired[Literal["for", "against"] | None]
-    #: Where it is, up to three places (flag ``beschluss-kopf``) — only if there is one.
+    #: Where it is, up to three places — only if there is one.
     places: NotRequired[list[ItemPlace]]
 
 
