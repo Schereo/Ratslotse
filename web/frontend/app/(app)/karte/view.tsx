@@ -301,7 +301,7 @@ function Buehne() {
     // (lib/vollbreit.ts) — bis 09/2026 brach die Bühne mit negativen Rändern
     // aus dem Polster aus, blieb dabei aber im 1600er-Deckel stecken.
     // `@container` für die Spalten-Varianten der Bausteine.
-    <div className="@container flex flex-col desk:h-[calc(100dvh)] desk:flex-row desk:overflow-hidden">
+    <div className="to-the-edge @container flex flex-col desk:h-[calc(100dvh)] desk:flex-row desk:overflow-hidden">
       {/* Die Seite braucht eine Hauptüberschrift auch dann, wenn kein Ort
           gewählt ist — sonst springt der Screenreader ins Leere (axe 11/2026).
           Mit Ort trägt die Seitenspalte den Ortsnamen als h1. */}
