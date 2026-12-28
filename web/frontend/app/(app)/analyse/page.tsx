@@ -19,7 +19,7 @@ import { archivHref } from "@/lib/routes";
  */
 export const metadata: Metadata = {
   title: "Wie oft kam ein Wort im Oldenburger Rat vor? | Ratslotse",
-  description: "Ein Wort eingeben und sehen, in wie vielen Sitzungen von Rat und Ausschüssen es seit 2007 auf der Tagesordnung stand, Jahr für Jahr. Ohne Konto.",
+  description: "Ein Wort eingeben und sehen, in wie vielen Sitzungen von Rat und Ausschüssen es seit 2007 auf der Tagesordnung stand, Jahr für Jahr.",
   alternates: { canonical: "/analyse" },
 };
 
