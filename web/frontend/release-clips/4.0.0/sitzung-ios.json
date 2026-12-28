@@ -1,28 +1,70 @@
 {
- "duration": 39.8,
+ "duration": 48.6,
  "opener": 1.2,
  "intro": 3.6,
- "outro": 37.2,
+ "outro": 45.999,
  "steps": [
   3.6,
-  7.6,
-  11.6,
-  14.6,
-  18.6,
-  25.6,
-  29.6,
-  32.6
+  9.1,
+  14.733,
+  18.633,
+  23.933,
+  32.433,
+  36.766,
+  39.766
  ],
  "taps": [
-  4.7,
-  8.7,
-  15.7,
-  19.7,
-  26.7,
-  33.7
+  6.2,
+  11.833,
+  21.033,
+  26.533,
+  33.033,
+  42.499
  ],
  "lupen": [],
  "pages": [],
  "keys": [],
- "finger": true
+ "finger": true,
+ "hinweise": [
+  {
+   "von": 4.2,
+   "bis": 6.3,
+   "text": "Unten auf \u201eSitzungen\u201c"
+  },
+  {
+   "von": 9.7,
+   "bis": 11.933,
+   "text": "Die n\u00e4chste Ratssitzung"
+  },
+  {
+   "von": 14.783,
+   "bis": 18.633,
+   "text": "Alle Punkte der Reihe nach"
+  },
+  {
+   "von": 19.233,
+   "bis": 21.133,
+   "text": "Einen Punkt \u00f6ffnen"
+  },
+  {
+   "von": 24.533,
+   "bis": 26.633,
+   "text": "Frag direkt hier nach"
+  },
+  {
+   "von": 34.733,
+   "bis": 36.766,
+   "text": "Ratslotse liest nach"
+  },
+  {
+   "von": 37.166,
+   "bis": 39.766,
+   "text": "Antwort direkt am Punkt"
+  },
+  {
+   "von": 40.366,
+   "bis": 42.599,
+   "text": "Hier stehen die Quellen"
+  }
+ ]
 }

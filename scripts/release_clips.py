@@ -91,6 +91,7 @@ IOS_HEIGHT = 1400       # Ausgabehöhe der iPhone-Clips (volles Telefon)
 TAIL = 2.5              # eingefrorener Schluss in Sekunden
 REACTION = 0.4          # der Tipp liegt so weit VOR dem ersten Bildwechsel (wie VORLAUF im Recorder)
 BEFORE, AFTER = 1.5, 2.5  # Schnittfenster um den Bildwechsel eines iPhone-Beats
+BEFORE_NOTE = 1.0          # the same with notes: there the picture waits before the tap anyway
 CHANGE_THRESHOLD = 6.0  # mittlere Graustufen-Differenz, ab der ein Bild „anders" ist
 #: Zweiter Anlauf für kleine Reaktionen: Eine Sprechblase mit einer Zeile
 #: Text (3.0.0: die Frage an Lotti) bewegt im ganzen Telefonbild im Mittel
@@ -442,6 +443,151 @@ def remotion_timeline(aufnahme: Recording) -> dict:
     }
 
 
+# --------------------------------------------------------------------------
+# The notes: arrive, read, then click
+# --------------------------------------------------------------------------
+#
+# Until 28.12.2026 a note stood there as soon as its step began, one to three
+# seconds before pointer and camera reached the place, and the click came 0.4 s
+# after that. Now a note pops up when everything has arrived. Where the
+# recording leaves too little time to read it, the picture stands still.
+
+#: Seconds until the eye has found a note, and characters read per second from
+#: then on (subtitles for adults run at 13 to 17). No note is shorter than MIN.
+NOTE_FIND, NOTE_SPEED, NOTE_MIN = 0.7, 15.0, 1.8
+#: Read first, then watch: so long before somebody starts to type.
+NOTE_LEAD = 0.9
+#: A magnified card wants to be read as well.
+NOTE_CARD = 1.0
+#: The card has unfolded (``Lupen`` in web/clips/src/WebClip.tsx).
+CARD_IN = 0.35
+#: How long before a beat the camera sets off, and when it rests again after a
+#: click (``huelle`` in WebClip.tsx). On the phone it stands still.
+CAMERA_LEAD = {"WebClip": 0.7, "HochClip": 0.0}
+CAMERA_REST = {"WebClip": 1.4, "HochClip": 0.0}
+#: The camera holds a look for so long.
+LOOK = 1.8
+
+
+def reading_time(text: str) -> float:
+    return round(max(NOTE_MIN, NOTE_FIND + len(text) / NOTE_SPEED), 3)
+
+
+def pointer_arrival(pointer: list[dict], box: dict, da: float, weg: float) -> float | None:
+    """When the pointer is still elsewhere at ``da`` but gets into the box
+    before ``weg``: that moment. None if it is there already or never comes
+    (a place that is only looked at)."""
+    def drin(p: dict) -> bool:
+        return box["x"] <= p["x"] <= box["x"] + box["w"] and box["y"] <= p["y"] <= box["y"] + box["h"]
+    vorher = [p for p in pointer if p["t"] <= da]
+    if vorher and drin(vorher[-1]):
+        return None
+    return next((p["t"] for p in pointer if da < p["t"] < weg and drin(p)), None)
+
+
+def place_notes(zeitachse: dict, komposition: str) -> tuple[dict, list[tuple[float, float]]]:
+    """One note per step, at its first place that is not ``stumm``: from the
+    arrival until the next movement, but at least ``reading_time``.
+
+    Returns the timeline with ``hinweise`` and all times moved, and the halts
+    ``(at, seconds)`` that ``hold`` puts into the recording."""
+    beats, orte, steps = zeitachse["beats"], zeitachse["orte"], zeitachse["steps"]
+    lead, rest = CAMERA_LEAD[komposition], CAMERA_REST[komposition]
+    halte: list[tuple[float, float]] = []
+    roh: list[dict] = []
+    verlaengert: dict[int, float] = {}   # beat → seconds it lasts longer
+
+    for i, step in enumerate(steps):
+        ende = steps[i + 1]["t"] if i + 1 < len(steps) else zeitachse["duration"]
+        meine = [o for o in orte if step["t"] - 0.05 <= o["t"] < ende]
+        ort = next((o for o in meine if not o.get("stumm")), None)
+        braucht = reading_time(step["text"])
+        if ort is None:   # scrolling through the app: no place, but still time to read
+            da, weg, halt_bei, beat = step["t"], ende, step["t"], None
+        else:
+            t = ort["t"]
+            beat = next((k for k, b in enumerate(beats) if abs(b["t"] - t) < 0.02), None)
+            danach = [b for b in beats if b["t"] > t + 0.02 and not b.get("lupe")]
+            aufbruch = min([ende] + [b["t"] - lead if lead else b["t"] + 0.1 for b in danach])
+            if beat is not None and beats[beat]["tap"]:
+                da, weg, halt_bei = t, t + 0.1, t
+            elif beat is not None and beats[beat].get("lupe"):
+                da, weg, halt_bei = t + CARD_IN, t + beats[beat]["lupe"], t + CARD_IN + 0.3
+                braucht += NOTE_CARD
+            elif beat is not None:
+                da, weg, halt_bei = t, min(t + LOOK, aufbruch), t
+            elif ort.get("fest"):
+                da = max([t] + [b["t"] + rest for b in beats if b["tap"] and b["t"] < t])
+                weg, halt_bei = aufbruch, da + 0.3
+                zeiger = pointer_arrival(zeitachse.get("pointer", []), ort["box"], da, aufbruch) if lead else None
+                if zeiger is not None:
+                    da = zeiger
+                if zeiger is not None or ort.get("vor"):   # something is about to move here: read first, then watch
+                    halt_bei, braucht = da if zeiger is not None else da + 0.15, max(braucht, weg - da + NOTE_LEAD)
+            else:   # typing
+                da, halt_bei = t, t
+                weg, ort = aufbruch, {**ort, "fest": True}
+                braucht = max(braucht, weg - da + NOTE_LEAD)
+        # A pointer on its way must not crawl through the halt.
+        weg_zeiger = zeitachse.get("pointer", [])
+        for p, q in zip(weg_zeiger, weg_zeiger[1:]):
+            if p["t"] < halt_bei < q["t"] and (p["x"], p["y"]) != (q["x"], q["y"]):
+                halt_bei = p["t"] - 0.001
+        halt = round(max(0.0, braucht - (weg - da)), 3)
+        if halt:
+            halte.append((round(halt_bei, 3), halt))
+            if beat is not None:
+                verlaengert[beat] = halt
+        seite = [n["t"] for n in zeitachse["navigations"]]
+        frei = [o for o in meine if ort is not None and o is not ort
+                and not any(min(o["t"], ort["t"]) < n < max(o["t"], ort["t"]) for n in seite)]
+        roh.append({"nr": i + 1, "text": step["text"], "da": da, "weg": weg,
+                    **({"ort": ort, "frei": frei} if ort is not None else {})})
+
+    def ab(t: float) -> float:      # what happens at a halt waits for its end …
+        return round(t + sum(d for bei, d in halte if t >= bei - 0.0005), 3)
+
+    def bis(t: float) -> float:     # … and who has just arrived stands there from its beginning.
+        return round(t + sum(d for bei, d in halte if t > bei + 0.0005), 3)
+
+    def beat_neu(k: int, b: dict) -> dict:
+        mehr = verlaengert.get(k)
+        if not mehr:
+            return {**b, "t": ab(b["t"])}
+        return {**b, "t": ab(b["t"]), **({"lupe": round(b["lupe"] + mehr, 3)} if b.get("lupe") else {"halt": mehr})}
+
+    neu = {
+        **zeitachse, "duration": ab(zeitachse["duration"]),
+        "beats": [beat_neu(k, b) for k, b in enumerate(beats)],
+        "steps": [{**x, "t": ab(x["t"])} for x in steps],
+        "navigations": [{**n, "t": ab(n["t"])} for n in zeitachse["navigations"]],
+        "hinweise": [{**{k: v for k, v in h.items() if k not in ("da", "weg")}, "von": bis(h["da"]), "bis": ab(h["weg"])}
+                     for h in roh],
+    }
+    del neu["orte"]
+    if "pointer" in zeitachse:
+        neu["pointer"] = [{**p, "t": bis(p["t"])} for p in zeitachse["pointer"]]
+        neu["presses"] = [{"a": ab(p["a"]), "b": ab(p["b"])} for p in zeitachse["presses"]]
+        neu["keys"] = [ab(t) for t in zeitachse["keys"]]
+    if zeitachse.get("opener"):
+        neu["opener"] = {**zeitachse["opener"], "t": ab(zeitachse["opener"]["t"])}
+    if zeitachse.get("cover"):
+        neu["cover"] = ab(zeitachse["cover"])
+    return neu, halte
+
+
+def hold(video: Path, halte: list[tuple[float, float]]) -> None:
+    """Let the recording stand still at these moments: later pictures move
+    back, and ``fps`` fills the gap with the last one before it."""
+    if not halte:
+        return
+    neu = video.with_name(f"{video.stem}-halt.mp4")
+    schub = "+".join(f"gte(T,{bei - 0.001:.3f})*{d:.3f}" for bei, d in halte)
+    ffmpeg("-i", str(video), "-vf", f"setpts='PTS+({schub})/TB',fps=30", "-c:v", "libx264", "-preset", "veryfast",
+           "-crf", "16", "-pix_fmt", "yuv420p", "-an", str(neu))
+    neu.replace(video)
+
+
 #: Intro und Outro der Kompositionen in Sekunden (``INTRO``/``OUTRO`` in
 #: web/clips/src/WebClip.tsx und HochClip.tsx). ``save_timeline`` hält sie
 #: gegen die fertige Länge: Wer sie dort ändert, merkt es hier.
@@ -480,6 +626,7 @@ def save_timeline(version: str, name: str, komposition: str, zeitachse: dict, mp
         "pages": [ab(n["t"]) for n in zeitachse.get("navigations", [])],
         "keys": [ab(t) for t in zeitachse.get("keys", [])],
         "finger": komposition == "HochClip",
+        "hinweise": [{"von": ab(h["von"]), "bis": ab(h["bis"]), "text": h["text"]} for h in zeitachse.get("hinweise", [])],
     }
     ziel = timeline_path(version, name)
     ziel.parent.mkdir(parents=True, exist_ok=True)
@@ -590,6 +737,8 @@ def schnitt_remotion(version: str, name: str, aufnahme: Recording, ziel: Path, t
     schnitte = [(c["a"], c["b"]) for c in (aufnahme.manifest or {}).get("cuts", [])]
     plan = cut_plan(aufnahme.frames, aufnahme.begin, aufnahme.end, schnitte)
     assemble(plan, oeffentlich / "roh.mp4")
+    zeitachse, halte = place_notes(remotion_timeline(aufnahme), "WebClip")
+    hold(oeffentlich / "roh.mp4", halte)
     steady_recording(oeffentlich / "roh.mp4", name)
     ffmpeg("-sseof", "-0.1", "-i", str(oeffentlich / "roh.mp4"), "-frames:v", "1", "-update", "1",
            str(oeffentlich / "letztes-bild.png"))
@@ -597,8 +746,6 @@ def schnitt_remotion(version: str, name: str, aufnahme: Recording, ziel: Path, t
     titel_lotti = (aufnahme.manifest or {}).get("meta", {}).get("titelbild_lotti", "standbild-zeigt-links.png")
     for bild in {meta["lotti"], titel_lotti}:
         shutil.copy(LOTTI / bild, oeffentlich / bild)
-    zeitachse = remotion_timeline(aufnahme)
-
     ziel.mkdir(parents=True, exist_ok=True)
     mp4 = ziel / f"{name}.mp4"
     remotion("WebClip", {**meta, "video": "roh.mp4", "letztesBild": "letztes-bild.png", "timeline": zeitachse},
@@ -637,12 +784,14 @@ def schnitt_remotion_hoch(version: str, name: str, aufnahme: Recording, ziel: Pa
     schnitte = [(c["a"], c["b"]) for c in (aufnahme.manifest or {}).get("cuts", [])]
     plan = cut_plan(aufnahme.frames, aufnahme.begin, aufnahme.end, schnitte)
     assemble(plan, oeffentlich / "roh.mp4")
+    zeitachse, halte = place_notes(remotion_timeline(aufnahme), "HochClip")
+    hold(oeffentlich / "roh.mp4", halte)
     steady_recording(oeffentlich / "roh.mp4", name)
     ffmpeg("-sseof", "-0.1", "-i", str(oeffentlich / "roh.mp4"), "-frames:v", "1", "-update", "1",
            str(oeffentlich / "letztes-bild.png"))
     meta = {**remotion_meta(version, (aufnahme.manifest or {}).get("meta", {})), "ort": "browser"}
     shutil.copy(LOTTI / meta["lotti"], oeffentlich / meta["lotti"])
-    props = {**meta, "video": "roh.mp4", "letztesBild": "letztes-bild.png", "timeline": remotion_timeline(aufnahme)}
+    props = {**meta, "video": "roh.mp4", "letztesBild": "letztes-bild.png", "timeline": zeitachse}
     ziel.mkdir(parents=True, exist_ok=True)
     mp4 = ziel / f"{name}.mp4"
     remotion("HochClip", props, mp4, oeffentlich)
@@ -735,13 +884,16 @@ def _segment(text: str) -> tuple[Path, float | None, float | None]:
 
 def _ort(text: str) -> tuple[int, dict]:
     try:
-        i, x, y, w, h, *seite = text.split(":")
+        wann, x, y, w, h, *seite = text.split(":")
         if seite not in ([], ["oben"], ["unten"]):
             raise ValueError(text)
-        return int(i), {"box": {"x": float(x), "y": float(y), "w": float(w), "h": float(h)},
+        i, _, nach = wann.partition("+")
+        return int(i), {"nach": float(nach or 0.05),
+                        "box": {"x": float(x), "y": float(y), "w": float(w), "h": float(h)},
                         **({"seite": seite[0]} if seite else {})}
     except ValueError as e:
-        raise argparse.ArgumentTypeError(f"--ort erwartet SEGMENT:X:Y:BREITE:HÖHE[:oben|:unten], nicht {text!r}") from e
+        raise argparse.ArgumentTypeError("--ort erwartet SEGMENT[+SEKUNDEN]:X:Y:BREITE:HÖHE[:oben|:unten], "
+                                         f"nicht {text!r}") from e
 
 
 #: Half the edge of the place a finger covers, in pixels of the recording.
@@ -761,6 +913,8 @@ def schnitt_remotion_ios(version: str, name: str, roh: Path, beats: list[Beat], 
                          orte: dict[int, dict] | None = None) -> float:
     """Die zusammengesetzte iPhone-Aufnahme → ``<name>-ios.mp4`` + ``-ios.webp``.
     Schritt i beginnt mit Segment i."""
+    orte = orte or {}
+    stueck = lambda b: max(k for k, von in enumerate(starts) if von <= b.t)  # noqa: E731
     oeffentlich = tmp / "public-ios"
     oeffentlich.mkdir()
     shutil.copy(roh, oeffentlich / "roh.mp4")
@@ -777,14 +931,18 @@ def schnitt_remotion_ios(version: str, name: str, roh: Path, beats: list[Beat], 
                   if i < len(starts) and text],
         "navigations": [], "startUrl": "",
         # The note of a step stands next to its tap, or where `--ort` says.
-        "orte": sorted([{"t": round(b.t, 3), "bis": round(b.t + 0.3, 3),
+        "orte": sorted([{"t": round(b.t, 3), "bis": round(b.t + 0.3, 3), **({"stumm": True} if stueck(b) in orte else {}),
                          "box": {"x": b.x - FINGER, "y": b.y - FINGER, "w": 2 * FINGER, "h": 2 * FINGER}}
                         for b in beats if b.tap]
-                       + [{"t": round(starts[i] + 0.05, 3), "bis": round(starts[i] + 0.05, 3), "fest": True, **ort}
-                          for i, ort in (orte or {}).items()],
+                       + [{"t": round(starts[i] + ort["nach"], 3), "bis": round(starts[i] + ort["nach"], 3), "fest": True,
+                           # A piece without a tap starts to scroll after 0.3 s (`cmd_ios`).
+                           **({"vor": True} if ort["nach"] < 0.15 and i not in map(stueck, beats) else {}),
+                           **{k: v for k, v in ort.items() if k != "nach"}} for i, ort in orte.items()],
                        key=lambda o: o["t"]),
         **({"opener": {"t": opener, "box": None}} if opener is not None else {}),
     }
+    zeitachse, halte = place_notes(zeitachse, "HochClip")
+    hold(oeffentlich / "roh.mp4", halte)
     ziel = MEDIA / version
     ziel.mkdir(parents=True, exist_ok=True)
     mp4 = ziel / f"{name}-ios.mp4"
@@ -810,6 +968,8 @@ def cmd_ios(args: argparse.Namespace) -> int:
         beats: list[Beat] = []
         offset = 0.0
         starts: list[float] = []   # wo jedes Segment im Clip beginnt (Hinweise)
+        meta = storyboard_meta(version, args.name)
+        vor = BEFORE_NOTE if meta.get("titel") else BEFORE
         for i, (datei, x, y) in enumerate(args.segment):
             starts.append(offset)
             norm = Path(tmp) / f"norm{i}.mp4"
@@ -845,7 +1005,7 @@ def cmd_ios(args: argparse.Namespace) -> int:
                 if wechsel is None:
                     print(f"{datei}: kein Bildwechsel gefunden — hat der Tipp etwas ausgelöst?", file=sys.stderr)
                     return 1
-                start = max(0.0, wechsel - BEFORE)
+                start = max(0.0, wechsel - vor)
                 normalize(norm, teil, start=start, length=(wechsel - start) + AFTER)
                 pad_to(teil, (wechsel - start) + AFTER)
                 beats.append(Beat(offset + (wechsel - start) - REACTION, x, y))
@@ -858,7 +1018,6 @@ def cmd_ios(args: argparse.Namespace) -> int:
             # Halt und Rückfahrt im eingefrorenen Schluss.
             beats.append(Beat(offset - 0.3, args.focus[0], args.focus[1], tap=False))
         roh = Path(tmp) / "roh.mp4"
-        meta = storyboard_meta(version, args.name)
         if meta.get("titel"):
             # Remotion: Telefon-Rahmen, Intro mit dem Weg in der App,
             # Hinweis je Segment (`--schritt`), Outro.
@@ -981,12 +1140,28 @@ def cmd_check(args: argparse.Namespace) -> int:
               f"die sich gleichen) — neu schneiden: {abhilfe}")
     if not flackert:
         print(f"✓ {release.version}: kein Video blitzt auf")
+    zu_kurz = hasty_notes(release.version)
+    for zeile in zu_kurz:
+        print(f"✗ {zeile}")
+    if not zu_kurz:
+        print(f"✓ {release.version}: jeder Hinweis steht lang genug zum Lesen")
     falscher_ton = sound_mismatches(release)
     for zeile in falscher_ton:
         print(f"✗ {zeile}")
     if not falscher_ton:
         print(f"✓ {release.version}: Ton wie in der Registry")
-    return 1 if (fehlend or verwaist or flackert or falscher_ton) else 0
+    return 1 if (fehlend or verwaist or flackert or falscher_ton or zu_kurz) else 0
+
+
+def hasty_notes(version: str) -> list[str]:
+    """Notes in the finished clips that leave before they can be read."""
+    befund: list[str] = []
+    for zeit in sorted((STORYBOARDS / version).glob("*.json")):
+        for h in json.loads(zeit.read_text(encoding="utf-8")).get("hinweise", []):
+            steht, braucht = h["bis"] - h["von"], reading_time(h["text"])
+            if steht < braucht - 0.02:
+                befund.append(f"{zeit.stem}: „{h['text']}“ steht {steht:.1f} s, zum Lesen braucht es {braucht:.1f} s")
+    return befund
 
 
 def sound_mismatches(release: releases.Release) -> list[str]:
@@ -1041,7 +1216,7 @@ def main() -> int:
     i.add_argument("--opener", type=float, metavar="SEKUNDE",
                    help="dieser Moment der Aufnahme (ohne Intro) steht auch ganz am Anfang, vor dem Titel")
     i.add_argument("--tail", type=float, default=TAIL, help="eingefrorener Schluss in Sekunden")
-    i.add_argument("--ort", action="append", type=_ort, metavar="SEGMENT:X:Y:BREITE:HÖHE[:oben|:unten]",
+    i.add_argument("--ort", action="append", type=_ort, metavar="SEGMENT[+SEKUNDEN]:X:Y:BREITE:HÖHE[:oben|:unten]",
                    help="wo der Hinweis eines Segments ohne Tipp steht (Segmente ab 0, Pixel der Aufnahme); "
                         "bei einem Tipp steht er von selbst daneben")
     i.add_argument("--schritt", action="append", metavar="TEXT",
