@@ -24,7 +24,7 @@ const FLASH_ROW =
 
 type NotifyPrefs = ApiAntwort<"/account/notifications">;
 
-/** Reiter „Meldungen“ (RL-702, Design 6a; erweitert nach 30a/E): **erst wo,
+/** Reiter „Benachrichtigungen“ (RL-702, Design 6a; erweitert nach 30a/E): **erst wo,
  *  dann wofür.** Oben E-Mail und Push als unabhängige Schalter (intern weiter
  *  der eine delivery_channel: email | push | both), dann die Anlässe, einzeln
  *  abschaltbar und nach dem Zeitpunkt gegliedert (`group`).
@@ -178,7 +178,7 @@ export function DeliverySettings() {
     <Columns
       left={<>
         <Card className="p-6">
-          <h2 className="font-semibold text-foreground">Benachrichtigungen</h2>
+          <h2 className="font-semibold text-foreground">Zustellung</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {alleAus
               ? trotzdem.length > 0

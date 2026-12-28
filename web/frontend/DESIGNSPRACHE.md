@@ -1637,7 +1637,7 @@ Liste in `lib/following.ts`). Die Adressen sind die alten (`/topics`, `/abos`,
 
 ### „Mein Konto“: vier Reiter (seit 12/2026)
 
-**Profil · Meldungen · Anmeldung · Daten** (`lib/account-sections.ts`). Vorher
+**Profil · Benachrichtigungen · Anmeldung · Daten** (`lib/account-sections.ts`). Vorher
 standen zehn Karten in zwei Spalten, am Telefon sechs Bildschirme lang.
 
 - **Ein Reiter, eine Frage:** wie Ratslotse mich anspricht und auf diesem Gerät
@@ -1645,7 +1645,7 @@ standen zehn Karten in zwei Spalten, am Telefon sechs Bildschirme lang.
   speichert. Eine neue Einstellung kommt in einen der vier, kein fünfter: Vier
   passen bei 390 px nebeneinander.
 - **Der Reiter steht in der Adresse** (`?bereich=daten`), `?zeig=…` aus den
-  Mails öffnet immer „Meldungen“. Links von außen über `accountHref`.
+  Mails öffnet immer „Benachrichtigungen“. Links von außen über `accountHref`.
 - **Eine Zeile je Einstellung** (`SettingRow`): links Name und höchstens ein
   Satz, rechts Schalter oder Knopf. An heißt immer: Es ist da. Kein „… ausblenden“
   als Schalter.
