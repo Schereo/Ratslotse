@@ -7,7 +7,9 @@ import { cn } from "@/lib/utils";
 /** Lotti on the boat, as in our films. The picture stands from the start; the
  *  film (no sound, four seconds) begins with it and takes over once it really
  *  plays: Lotti waves hello once and then stands still, nothing moves beside
- *  the text for good. With reduced motion or data saving it stays a picture. */
+ *  the text for good. With reduced motion or data saving it stays a picture.
+ *  Both are full height on a laptop with a double-density screen: do not export
+ *  the film below 1080×1920, its last frame stays on the page. */
 export function Harbour({ className }: { className?: string }) {
   const film = useRef<HTMLVideoElement>(null);
   const [plays, setPlays] = useState(false);
