@@ -30,7 +30,8 @@ test.beforeEach(async ({ page }) => {
 test.describe("Anzeigename", () => {
   test("lässt sich ändern und bleibt nach dem Neuladen stehen", async ({ page }) => {
     // Jedes Mal ein anderer: „Speichern“ ist zu, solange sich nichts geändert hat.
-    const name = `Testname ${Date.now()}`;
+    // Buchstaben, keine Ziffern: Die läse der Server als Telefonnummer.
+    const name = `Testname ${Array.from({ length: 6 }, () => "abcdefghij"[Math.floor(Math.random() * 10)]).join("")}`;
     const feld = page.getByLabel("Anzeigename");
     await feld.fill(name);
     await page.getByRole("button", { name: "Speichern" }).first().click();

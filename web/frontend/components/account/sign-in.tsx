@@ -49,7 +49,7 @@ function EditRow({ title, hint, action, form }: {
       <SettingRow title={title} hint={hint}>
         <Button
           ref={button} variant="secondary" size="sm" aria-expanded={open}
-          aria-label={open ? `${action} abbrechen` : action} onClick={() => setOpen(!open)}
+          aria-label={open ? undefined : action} onClick={() => setOpen(!open)}
         >
           {open ? "Abbrechen" : "Ändern"}
         </Button>
