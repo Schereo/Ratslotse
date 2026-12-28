@@ -540,12 +540,9 @@ struct NoteEditor: View {
                 }
                 .padding(10).background(RatsColor.warningTint, in: feld)
             }
-            if note.status != nil || privacy != nil {
+            if note.line != nil || privacy != nil {
                 HStack(alignment: .center, spacing: 8) {
-                    if let status = note.status {
-                        Text(status).font(RatsFont.mono(10)).foregroundStyle(RatsColor.muted)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    if let line = note.line { NoteSaveLine(line: line) }
                     Spacer(minLength: 0)
                     if let privacy { NotePrivacySign(text: privacy) }
                 }
@@ -568,6 +565,42 @@ struct NoteEditor: View {
         }
         .onChange(of: scenePhase) { _, neu in if neu == .background { note.sichern() } }
     }
+}
+
+/// Whether the text in the field is saved — as on the web.
+private struct NoteSaveLine: View {
+    let line: NoteDraft.Line
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            switch line {
+            case .saving:
+                sign { ProgressView().controlSize(.mini).scaleEffect(0.85) }
+                Text("Speichert …")
+            case .saved(let at):
+                sign { RatsIcon(.check, size: 12).foregroundStyle(RatsColor.success) }
+                Text("Aktuelle Version gespeichert" + (at.map { " · \($0)" } ?? ""))
+            case .deleted:
+                Text("Gelöscht")
+            case .problem(let text):
+                sign { RatsIcon(.triangleAlert, size: 12) }
+                Text(text)
+            }
+        }
+        .font(RatsFont.body(12))
+        .foregroundStyle(isProblem ? RatsColor.warning : RatsColor.muted)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// One slot for every sign: the spinner is taller than the check, and
+    /// without it the line jumped at each keystroke.
+    private func sign(@ViewBuilder _ content: () -> some View) -> some View {
+        content().frame(width: 12, height: 12)
+            .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 2 }
+    }
+
+    private var isProblem: Bool { if case .problem = line { true } else { false } }
 }
 
 /// The small lock at the bottom right of an open note: a tap says who can

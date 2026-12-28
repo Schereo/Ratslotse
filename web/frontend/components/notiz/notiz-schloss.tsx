@@ -6,7 +6,7 @@
    Schlüssel und Schlüsselversion. Der Text verlässt das Gerät nur
    verschlüsselt (`lib/notizen.ts`). */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Fingerprint, Lock, LockOpen } from "lucide-react";
 import { useAuth } from "@/lib/auth";
@@ -19,6 +19,7 @@ import { imSchritt, mitPasskeyEntsperren, passkeyAnlegen, passkeyMoeglich, Passk
 import { passkeyMeldung } from "@/components/passkey-knopf";
 import { anmeldePasskeyNachtragen, notizVerpackungMitKontoPasskey, passkeyFehlerMelden } from "@/lib/passkey";
 import { useFeature } from "@/lib/features";
+import { useTapHint } from "@/lib/use-tap-hint";
 import { cn } from "@/lib/utils";
 
 export const KICKER = "font-mono text-meta uppercase tracking-[0.06em] text-muted-foreground";
@@ -76,26 +77,16 @@ export function Fuss({ text = HINWEIS }: { text?: string }) {
  *  steht, ist bescheuert"). Dieselbe Bauform wie der KI-Stern
  *  (`ki-stern.tsx`), nach links aufklappend: Es sitzt am rechten Rand. */
 export function SchlossZeichen({ text }: { text: string }) {
-  const [offen, setOffen] = useState(false);
-  const wurzel = useRef<HTMLSpanElement>(null);
-  // Der Zustand steht hier und nicht im CSS (`focus-within`): Safari gibt
-  // einem angetippten Knopf keinen Fokus, die Erklärung bliebe dort zu.
-  useEffect(() => {
-    if (!offen) return;
-    const daneben = (e: PointerEvent) => { if (!wurzel.current?.contains(e.target as Node)) setOffen(false); };
-    document.addEventListener("pointerdown", daneben);
-    return () => document.removeEventListener("pointerdown", daneben);
-  }, [offen]);
+  const { open, root, toggle, keys } = useTapHint<HTMLSpanElement>();
   return (
-    <span ref={wurzel} className="group/schloss relative inline-flex flex-none">
-      <button type="button" aria-label={text} onClick={() => setOffen((o) => !o)} onBlur={() => setOffen(false)}
-        onKeyDown={(e) => { if (e.key === "Escape") setOffen(false); }}
+    <span ref={root} className="group/schloss relative inline-flex flex-none">
+      <button type="button" aria-label={text} onClick={toggle} {...keys}
         className="relative inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <Lock className="h-3.5 w-3.5" aria-hidden />
       </button>
       <span role="tooltip" aria-hidden
         className={cn("pointer-events-none absolute bottom-full right-0 z-30 mb-1.5 w-max max-w-[min(17rem,70vw)] rounded-lg border border-border bg-popover px-2.5 py-1.5 text-left text-xs leading-snug text-popover-foreground shadow-lg",
-          offen ? "block" : "hidden maus:group-hover/schloss:block")}>
+          open ? "block" : "hidden maus:group-hover/schloss:block")}>
         {text}
       </span>
     </span>

@@ -26,7 +26,11 @@ final class NoteDraft {
         get { document.text }
         set { document.text = newValue }
     }
-    private(set) var status: String?
+    /// How the last trip to the server went; what the field shows is `line`.
+    private enum Trip: Equatable { case none, saving, deleted, tooLong, problem(String) }
+    private var trip = Trip.none
+    /// When the server last took this text (UTC, as it sends it).
+    private var savedAt: String?
     private(set) var geladen = false
     private(set) var konflikt = false
     /// There is a note, but this key does not open it.
@@ -80,6 +84,40 @@ final class NoteDraft {
     /// Something here the server does not have (or nobody knows whether it does).
     var offen: Bool { geladen && (document != gespeichert || ungewiss || konflikt) }
 
+    /// The line below the field.
+    enum Line: Equatable {
+        case saving
+        case saved(at: String?)
+        case deleted
+        case problem(String)
+    }
+
+    /// „Saved" only while the server holds exactly the text in the field:
+    /// until 28.12.2026 „Gespeichert" stayed for a second and a half after the
+    /// next keystroke (the web has the same rule, `statusZeile`).
+    var line: Line? {
+        // Read first: `gespeichert` and `ungewiss` are not observed, but they
+        // never change without one of these.
+        let (trip, offen, savedAt) = (trip, offen, savedAt)
+        if case .problem(let text) = trip { return .problem(text) }
+        guard geladen, !konflikt else { return nil }
+        if offen { return trip == .tooLong ? .problem("Nicht gespeichert: Der Text ist zu lang.") : .saving }
+        if trip == .deleted { return .deleted }
+        return unlesbar || savedAt == nil ? nil : .saved(at: savedAt.flatMap(Self.when))
+    }
+
+    /// „19:32 Uhr", on another day „23. Dezember, 19:32 Uhr".
+    static func when(_ utc: String) -> String? {
+        guard let date = ISO8601DateFormatter().date(from: String(utc.prefix(19)) + "Z") else { return nil }
+        let de = Locale(identifier: "de_DE")
+        let time = date.formatted(.dateTime.locale(de).hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)) + " Uhr"
+        if Calendar.current.isDateInToday(date) { return time }
+        let sameYear = Calendar.current.isDate(date, equalTo: .now, toGranularity: .year)
+        let day = sameYear ? date.formatted(.dateTime.locale(de).day().month(.wide))
+            : date.formatted(.dateTime.locale(de).day().month(.wide).year())
+        return "\(day), \(time)"
+    }
+
     var ungespeichert: Bool { offen && !konflikt && !neuerSchluessel }
 
     /// The field appears — also when coming back to it. Text that has not
@@ -107,7 +145,8 @@ final class NoteDraft {
         neuerSchluessel = false
         konflikt = false
         unlesbar = false
-        status = nil
+        trip = .none
+        savedAt = nil
         if !mitnehmen {
             document = NoteDocument(text: "")
             geladen = false
@@ -165,7 +204,8 @@ final class NoteDraft {
             ungewiss = false
             geloescht = false
             konflikt = false
-            status = nil
+            trip = .none
+            savedAt = n?.updatedAt
             geladen = true
             if let entwurf, entwurf.document != gespeichert {
                 // Goes out by itself, like typed text. If another version
@@ -177,7 +217,7 @@ final class NoteDraft {
             }
             ablegen()
         } catch {
-            status = kind == Self.transcript ? "Dein Mitschrieb lässt sich gerade nicht laden." : "Die Notiz lässt sich gerade nicht laden."
+            trip = .problem(kind == Self.transcript ? "Dein Mitschrieb lässt sich gerade nicht laden." : "Die Notiz lässt sich gerade nicht laden.")
         }
     }
 
@@ -189,7 +229,7 @@ final class NoteDraft {
         anstellen { [self] in
             // Den aktuellen Stand holen, nur um seine Version zu kennen.
             guard let da = try? await holen() else {
-                status = "Nicht gespeichert — Verbindung prüfen."
+                trip = .problem("Nicht gespeichert — Verbindung prüfen.")
                 return
             }
             version = da.eintrag?.version ?? 0
@@ -215,7 +255,7 @@ final class NoteDraft {
         // From here on the server may hold either: whoever undoes a word now
         // has something unsaved again.
         ungewiss = true
-        status = "Speichert …"
+        trip = .saving
         do {
             if geschickt.isEmpty {
                 // Only the version this field knows: another device may have
@@ -227,15 +267,17 @@ final class NoteDraft {
                                                    URLQueryItem(name: "key_version", value: String(keyVersion))] + titleQuery)
                 }
                 version = 0
-                status = "Gelöscht"
+                savedAt = nil
+                trip = .deleted
             } else {
                 let klar = try JSONEncoder().encode(geschickt)
-                guard let blob = NotesCrypto.encrypt(klar, dk: dk, aad: aad) else { status = "Nicht gespeichert."; return }
+                guard let blob = NotesCrypto.encrypt(klar, dk: dk, aad: aad) else { trip = .problem("Nicht gespeichert."); return }
                 gesendet.insert(geschickt)
                 let entry: NoteEntry = try await api.send(pfad, method: .put, body: NoteUpload(
                     iv: blob.iv, ciphertext: blob.ciphertext, keyVersion: keyVersion, version: version, title: title))
                 version = entry.version
-                status = "Gespeichert"
+                savedAt = entry.updatedAt
+                trip = .none
                 written = true
             }
             gespeichert = geschickt
@@ -248,9 +290,9 @@ final class NoteDraft {
             await abgewiesen(nochmal: nochmal)
         } catch let e as APIError where e.statusCode == 413 || e.statusCode == 422 {
             ungewiss = vorherUngewiss
-            status = "Nicht gespeichert: Der Text ist zu lang."
+            trip = .tooLong
         } catch {
-            status = "Nicht gespeichert — Verbindung prüfen."
+            trip = .problem("Nicht gespeichert — Verbindung prüfen.")
         }
     }
 
@@ -259,12 +301,12 @@ final class NoteDraft {
     private func abgewiesen(nochmal: Bool) async {
         if let state: NoteKeysState = try? await api.get("/api/notes/keys"), state.keys?.keyVersion != keyVersion {
             neuerSchluessel = true
-            status = "Nicht gespeichert: Deine Notizen wurden auf einem anderen Gerät neu eingerichtet. Kopier dir den Text zur Sicherheit und öffne die Seite neu."
+            trip = .problem("Nicht gespeichert: Deine Notizen wurden auf einem anderen Gerät neu eingerichtet. Kopier dir den Text zur Sicherheit und öffne die Seite neu.")
             return
         }
         if nochmal {
             guard let da = try? await holen() else {
-                status = "Nicht gespeichert — Verbindung prüfen."
+                trip = .problem("Nicht gespeichert — Verbindung prüfen.")
                 return
             }
             let eigener = da.klartext.map(gesendet.contains) ?? false
@@ -278,7 +320,7 @@ final class NoteDraft {
         ungewiss = false
         geloescht = false
         konflikt = true
-        status = nil
+        trip = .none
     }
 
     private var pfad: String { "/api/notes/\(targetKind)/\(targetKey)/\(kind)" }
