@@ -68,7 +68,7 @@ export function VorgangTreffer({ ergebnis, seite, letzte, wichtigste, angemeldet
       {angemeldet && (
         <p className="mt-6 text-sm">
           <Link href={`/council?q=${encodeURIComponent(q)}`} className="text-primary hover:underline">
-            Mit Filtern in der App suchen
+            Mit Filtern suchen
           </Link>
         </p>
       )}

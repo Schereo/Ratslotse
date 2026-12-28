@@ -1,6 +1,6 @@
 ---
 kategorie: hinzugefuegt
-schalter: mitlesen
+schalter: mitlesen, app-oeffentlich
 wirkung: app-mitlesen
 ---
 

@@ -26,6 +26,10 @@ das Share-Sheet. Der Ratsdialog verbindet sich per POST und SSE direkt mit
 FastAPI. Ausführliche Recherchen setzt die App nach einem Verbindungsabbruch
 ab dem letzten Ereignis fort.
 
+Öffentlich genannt wird die App erst, wenn sie im App Store steht. Bis dahin
+tragen Changelog-Einträge nur über die App `schalter: app-oeffentlich` und
+bleiben beim Versionsschnitt liegen.
+
 Auch der Erststart ist nativ: Lotti begrüßt vor der Anmeldung und führt danach
 durch Gremien-Abos, automatisch beschriebene Themen und Push. Alle drei Schritte
 lassen sich überspringen. `UserDefaults` speichert den lokalen Fortschritt.

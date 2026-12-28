@@ -1,6 +1,6 @@
 ---
 kategorie: hinzugefuegt
-schalter: eigene-sitzungen
+schalter: eigene-sitzungen, app-oeffentlich
 wirkung: eigene-sitzungen
 ---
 

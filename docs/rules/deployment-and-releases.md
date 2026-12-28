@@ -224,7 +224,8 @@ cut removes the names it ships. Why and how:
 frontmatter. The cut leaves such a fragment in place until a version releases
 the flag (`changelog_schnitt.py x.y.z --freigeben <key>,…`), and the
 changelog page hides it outside dev. Otherwise the public changelog would
-describe something that is off on prod.
+describe something that is off on prod. An entry that is only about the native
+app carries `schalter: app-oeffentlich` until the app is in the App Store.
 
 **No heading in a fragment.** The text is merged into *one* list item; a
 `### …` in it ends up mid-sentence. `--pruefen` has rejected that since

@@ -1,6 +1,6 @@
 ---
 kategorie: behoben
-schalter: notizen
+schalter: notizen, app-oeffentlich
 wirkung: keine — Fehlerbehebung an vorhandenen Angaben
 ---
 

@@ -1,5 +1,6 @@
 ---
 kategorie: behoben
+schalter: app-oeffentlich
 wirkung: keine — Fehlerbehebung an der Darstellung
 ---
 
