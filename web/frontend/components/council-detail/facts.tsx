@@ -33,7 +33,7 @@ export function Fact({ label, stacked = false, children }: { label: string; stac
 export function FactMore({ summary, children }: { summary: string; children: ReactNode }) {
   return (
     <details className="group">
-      <summary className="-my-2 flex min-h-10 cursor-pointer list-none items-center gap-1 font-medium text-primary hover:underline [&::-webkit-details-marker]:hidden">
+      <summary className="-my-2.5 flex min-h-10 cursor-pointer list-none items-center gap-1 font-medium text-primary hover:underline [&::-webkit-details-marker]:hidden">
         {summary} <ChevronDown className="h-4 w-4 flex-none transition-transform group-open:rotate-180" aria-hidden />
       </summary>
       <div className="mt-2 pb-1">{children}</div>

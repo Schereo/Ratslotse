@@ -29,7 +29,7 @@ import { reportUiEvent } from "@/lib/ui-events";
 import { cn, formatDate } from "@/lib/utils";
 import { useZurueck } from "@/lib/zurueck";
 import {
-  FragZumBeschluss, OfficialTextCard, SubvoteTimeline, TagChips, ThemaFolgenGast, VorlageExcerpt, vorlageArt, Zusammenhang,
+  FragZumBeschluss, SubvoteTimeline, TagChips, ThemaFolgenGast, VorlageExcerpt, vorlageArt, Zusammenhang,
 } from "./decision-parts";
 import { DetailHead, ResultLine } from "./detail-head";
 import { DetailLayout, useDetailTabs, type DetailTab } from "./detail-layout";
@@ -61,8 +61,48 @@ function voteParts(d: CouncilDecision): ReactNode[] {
   ];
 }
 
+/** What was decided, on one card: in plain words, and below the hairline in the
+ *  words of the minutes. */
+function Decided({ detail }: { detail: DecisionDetail }) {
+  const d = detail.decision;
+  const summary = Boolean(d.simple_summary || d.summary || (d.kind !== "subvote" && detail.importance_breakdown));
+  if (!summary && !d.official_text) return null;
+  return (
+    <div className="divide-y divide-border rounded-2xl border border-border bg-card shadow-sm [&>section]:p-4 sm:[&>section]:p-5">
+      {summary && <Summary detail={detail} />}
+      {d.official_text && <OfficialText text={d.official_text} exact={d.official_text_exact} />}
+    </div>
+  );
+}
+
+function OfficialText({ text, exact }: { text: string; exact: boolean | null | undefined }) {
+  const title = exact ? "Amtlicher Wortlaut" : "Beschluss";
+  const anchor = useErklaerAnker("wortlaut", title);
+  const [open, setOpen] = useState(true);
+  return (
+    <section {...anchor} aria-labelledby="wortlaut-titel">
+      <h2 id="wortlaut-titel" className={CARD_TITLE}>
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="wortlaut-text"
+          className="-my-2.5 flex min-h-11 w-full items-center justify-between gap-2 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <span>
+            {title}{" "}
+            <span className="whitespace-nowrap font-sans text-meta font-normal text-muted-foreground">{exact === false ? "zusammengefasst " : ""}aus dem Protokoll</span>
+          </span>
+          <ChevronDown className={cn("h-4 w-4 flex-none text-muted-foreground transition-transform print:hidden", open && "rotate-180")} aria-hidden />
+        </button>
+      </h2>
+      <div id="wortlaut-text" hidden={!open} className="mt-2 print:block">
+        <ErklaerBereich>
+          <p className="whitespace-pre-line text-lese text-foreground"><Erklaert text={text} /></p>
+        </ErklaerBereich>
+      </div>
+    </section>
+  );
+}
+
 /** „Das Wichtigste in Kürze“ — the simple version, else the one sentence every
- *  decision has. Behind „Wichtig · 88/100“ stands how the number comes about. */
+ *  decision has. Behind „Wichtig · 88/100“ stands how the number comes about;
+ *  what is not important says so without a pill. */
 function Summary({ detail }: { detail: DecisionDetail }) {
   const anchor = useErklaerAnker("kurzfassung", "Das Wichtigste in Kürze");
   const [open, setOpen] = useState(false);
@@ -73,13 +113,13 @@ function Summary({ detail }: { detail: DecisionDetail }) {
   const important = (rating?.score ?? 0) >= 55;
   const reason = rating?.impact_reason;
   return (
-    <section {...anchor} aria-labelledby="kurz" className={CARD}>
+    <section {...anchor} aria-labelledby="kurz">
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <h2 id="kurz" className={CARD_TITLE}>Das Wichtigste in Kürze</h2>
         {rating && (
           <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="wichtigkeit"
-            className={cn("relative inline-flex min-h-6 items-center gap-1 rounded-full px-2 text-xs font-semibold tabular-nums after:absolute after:-inset-x-1 after:-inset-y-2.5 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              important ? "bg-amber-500/15 text-amber-800 dark:text-amber-300" : "bg-muted text-muted-foreground")}>
+            className={cn("relative inline-flex min-h-6 items-center gap-1 rounded-full text-xs tabular-nums after:absolute after:-inset-x-1 after:-inset-y-2.5 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              important ? "bg-amber-500/15 px-2 font-semibold text-amber-800 dark:text-amber-300" : "text-muted-foreground hover:text-foreground")}>
             {important ? "Wichtig ·" : "Wichtigkeit"} {rating.score}/100
             <ChevronDown className={cn("h-3.5 w-3.5 transition-transform print:hidden", open && "rotate-180")} aria-hidden />
           </button>
@@ -94,8 +134,8 @@ function Summary({ detail }: { detail: DecisionDetail }) {
         </ErklaerBereich>
       )}
       {reason && (important || open) && (
-        <p className="mt-3 rounded-lg border-l-[3px] border-primary bg-primary/[0.07] px-3 py-2 text-hinweis text-foreground">
-          <strong className="font-semibold text-primary">Warum wichtig:</strong> {reason}
+        <p className="mt-3 text-hinweis text-muted-foreground">
+          <strong className="font-semibold text-foreground">Warum wichtig:</strong> {reason}
         </p>
       )}
       {rating && (
@@ -234,6 +274,12 @@ function documents(data: DecisionDetail): { own: Doc[]; attached: Doc[] } {
   return { own, attached };
 }
 
+/** „zu Ö 6.1 und seinen Unterlagen“. Without a number: the answer reads the
+ *  papers of the agenda item (`council/item_documents.py`), and this page does
+ *  not list all of them. */
+const askedAbout = (item: string | null, papers: boolean) =>
+  `zu ${item ?? "diesem Beschluss"}${papers ? " und seinen Unterlagen" : ""}`;
+
 /** The way through the committees: from the council information system where
  *  it was read, else from the sessions Ratslotse knows. */
 function stopsOf(data: DecisionDetail): Stop[] {
@@ -267,12 +313,14 @@ function Glance({ data }: { data: DecisionDetail }) {
   const stops = stopsOf(data);
   const named = d.kind === "subvote" || d.applicants_named;
   const budget = data.budget_link;
-  // A card that only says that no amount is named says nothing.
+  // „Bescheid“ in the head has the switch for the matter; here it stood twice.
+  const follow = withNotify && d.kvonr ? null : data.follow;
+  // A row that only says that no amount is named says nothing.
   const cost = d.amount_eur != null || Boolean(t?.financial_impact) || Boolean(budget);
-  if (!cost && !d.template_number && (named || !d.parties.length) && !t?.climate_impact && !stops.length && !data.follow) return null;
+  if (!cost && !d.template_number && (named || !d.parties.length) && !t?.climate_impact && !stops.length && !follow) return null;
   return (
     <FactsCard>
-      <Fact label="Kosten">
+      {cost && <Fact label="Kosten">
         {d.amount_eur != null ? (
           <p>
             <span className="font-semibold tabular-nums">{formatEuro(d.amount_eur)}</span>{" "}
@@ -300,7 +348,7 @@ function Glance({ data }: { data: DecisionDetail }) {
             <ArrowRight className="mt-0.5 h-4 w-4 flex-none text-primary transition-transform group-hover:translate-x-0.5" aria-hidden />
           </Link>
         )}
-      </Fact>
+      </Fact>}
       {d.template_number && (
         <Fact label="Vorlage">
           {data.template_url ? <SourceLink href={data.template_url}>{d.template_number}</SourceLink> : d.template_number}
@@ -325,11 +373,11 @@ function Glance({ data }: { data: DecisionDetail }) {
           <Way stops={stops} />
         </Fact>
       )}
-      {data.follow && (
+      {follow && (
         <div className="py-1">
           {withNotify
-            ? <MatterButton kvonr={data.follow.kvonr} initial={data.follow.following} className="mt-0 border-t-0 pt-0" />
-            : <FollowButton kvonr={data.follow.kvonr} initial={data.follow.following} className="mt-1" />}
+            ? <MatterButton kvonr={follow.kvonr} initial={follow.following} className="mt-0 border-t-0 pt-0" />
+            : <FollowButton kvonr={follow.kvonr} initial={follow.following} className="mt-1" />}
         </div>
       )}
     </FactsCard>
@@ -404,9 +452,8 @@ export function DecisionPage({ data }: { data: DecisionDetail }) {
               }} />
             </div>
           )}
-          <Summary detail={data} />
+          <Decided detail={data} />
           {d.kind !== "subvote" && <ThemaFolgenGast detail={data} />}
-          {d.official_text && <OfficialTextCard text={d.official_text} exact={d.official_text_exact} />}
           {data.plan_image && (
             <a href={apiUrl(`/council/plan-bild/${data.plan_image}`)} target="_blank" rel="noreferrer"
               className="block overflow-hidden rounded-2xl border border-border bg-card transition-shadow hover:shadow-md">
@@ -494,7 +541,8 @@ export function DecisionPage({ data }: { data: DecisionDetail }) {
                 <ResultLine outcome={d.outcome} parts={voteParts(d)} />
               </DetailHead>
             )}
-            ask={withChat ? <FragZumBeschluss d={d} hatVorlage={Boolean(t?.excerpt)} faltbar className="" /> : null}
+            ask={withChat ? <FragZumBeschluss d={d} hatVorlage={Boolean(t?.excerpt)} faltbar className=""
+              zu={askedAbout(itemName(d.item_number), Boolean(t?.document_url) || attached.length > 0)} /> : null}
             facts={(
               <>
                 {data.themenakte && <ThemenakteVerweis akte={data.themenakte} />}

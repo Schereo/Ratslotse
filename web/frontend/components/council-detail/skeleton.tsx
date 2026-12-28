@@ -11,7 +11,7 @@ export function CouncilDetailSkeleton() {
   if (!compact) return <DetailSkeleton />;
   return (
     <div className="@container/detail" aria-busy="true" aria-live="polite">
-      <div className="mx-auto max-w-[1240px] @4xl/detail:grid @4xl/detail:grid-cols-[minmax(0,1fr)_clamp(360px,33%,400px)] @4xl/detail:gap-x-8 @[84rem]/detail:max-w-[1560px] @[84rem]/detail:grid-cols-[minmax(0,1fr)_300px_380px] @[110rem]/detail:max-w-[1800px] @[110rem]/detail:grid-cols-[minmax(0,1fr)_380px_480px]">
+      <div className="mx-auto max-w-[1240px] @4xl/detail:grid @4xl/detail:grid-cols-[minmax(0,1fr)_clamp(340px,32%,420px)] @4xl/detail:gap-x-8 @[84rem]/detail:max-w-[1360px] @[84rem]/detail:gap-x-10">
         <div className="-mt-3 @4xl/detail:mt-0">
           <div className="flex h-11 items-center gap-3">
             <Skeleton className="h-8 w-32" />
@@ -26,8 +26,10 @@ export function CouncilDetailSkeleton() {
           </div>
           <Skeleton className="mt-4 h-56 w-full rounded-2xl" />
         </div>
-        <Skeleton className="hidden h-80 rounded-[20px] @4xl/detail:block @[84rem]/detail:order-3" />
-        <Skeleton className="hidden h-72 rounded-2xl @[84rem]/detail:block" />
+        <div className="hidden space-y-4 @4xl/detail:block">
+          <Skeleton className="h-64 rounded-2xl" />
+          <Skeleton className="h-60 rounded-2xl" />
+        </div>
       </div>
     </div>
   );

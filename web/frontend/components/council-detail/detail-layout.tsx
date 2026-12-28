@@ -3,13 +3,14 @@
 /* The frame of a decision and of an agenda item (flag `beschluss-kopf`): head,
    „Frag den Rat“, tabs, facts, the neighbouring items.
 
-   One order for reading, three widths — measured at the page, not at the
+   One order for reading, two widths — measured at the page, not at the
    window, because the sidebar takes 256 px of it:
 
    - one column: head · the row „Frag den Rat dazu …“ · tabs · content · facts
      (with the first tab only) · neighbours
-   - from 56 rem: the content on the left, question and facts beside it
-   - from 84 rem: facts and question each in a column of their own
+   - from 56 rem: the content on the left, question and facts in one column
+     beside it. There is no third column on a wide screen: three blocks side by
+     side each asked for attention (Tim, 28.12.2026)
 
    **Every tab stays in the document**, closed ones with `display: none`:
    search engines read them, links from outside point into them
@@ -117,8 +118,6 @@ export function DetailLayout({ label, head, ask, facts, tabs, state, empty, end 
   }, [current]);
   const main = useColumnHeight<HTMLDivElement>();
   const column = useColumnHeight<HTMLElement>();
-  const askColumn = useColumnHeight<HTMLDivElement>();
-  const factsColumn = useColumnHeight<HTMLDivElement>();
   const withBar = tabs.length > 1;
   // Where the bar of the app ends (with an account it is the sidebar from
   // `desk` on, guests keep it): the same numbers as `StageBar`.
@@ -133,9 +132,8 @@ export function DetailLayout({ label, head, ask, facts, tabs, state, empty, end 
     <div className="@container/detail">
       <div className={cn(
         "mx-auto flex max-w-[1240px] flex-col [overflow-wrap:anywhere]",
-        "@4xl/detail:grid @4xl/detail:grid-cols-[minmax(0,1fr)_clamp(360px,33%,400px)] @4xl/detail:items-start @4xl/detail:gap-x-8",
-        "@[84rem]/detail:max-w-[1560px] @[84rem]/detail:grid-cols-[minmax(0,1fr)_300px_380px]",
-        "@[110rem]/detail:max-w-[1800px] @[110rem]/detail:grid-cols-[minmax(0,1fr)_380px_480px]",
+        "@4xl/detail:grid @4xl/detail:grid-cols-[minmax(0,1fr)_clamp(340px,32%,420px)] @4xl/detail:items-start @4xl/detail:gap-x-8",
+        "@[84rem]/detail:max-w-[1360px] @[84rem]/detail:gap-x-10",
         "[--col-top:calc(env(safe-area-inset-top)+4.75rem)] [--col-end:1.5rem] tab:[--col-end:6rem]", user && "desk:[--col-top:1.5rem]",
       )}>
         {/* A short tab stays in view beside a long conversation: the note one
@@ -176,14 +174,12 @@ export function DetailLayout({ label, head, ask, facts, tabs, state, empty, end 
         </div>
 
         <aside ref={column} aria-label={label} className={cn(
-          "contents @4xl/detail:sticky @4xl/detail:flex @4xl/detail:flex-col @4xl/detail:gap-4 @[84rem]/detail:contents", STICKY_TOP)}>
+          "contents @4xl/detail:sticky @4xl/detail:flex @4xl/detail:flex-col @4xl/detail:gap-4", STICKY_TOP)}>
           {ask && (
-            <div ref={askColumn} className={cn("order-2 mt-2.5 @4xl/detail:mt-0 @[84rem]/detail:sticky @[84rem]/detail:col-start-3 @[84rem]/detail:row-start-1", STICKY_TOP)}>
-              {ask}
-            </div>
+            <div className="order-2 mt-2.5 @4xl/detail:mt-0">{ask}</div>
           )}
           {facts && (
-            <div ref={factsColumn} className={cn("order-5 mt-4 space-y-4 @4xl/detail:mt-0 @[84rem]/detail:sticky @[84rem]/detail:col-start-2 @[84rem]/detail:row-start-1", STICKY_TOP,
+            <div className={cn("order-5 mt-4 space-y-4 @4xl/detail:mt-0",
               // In one column the facts belong to the first tab; beside the
               // content, and on paper, they stand there all along.
               current !== (tabs[0]?.id ?? null) && "hidden @4xl/detail:block print:block")}>
