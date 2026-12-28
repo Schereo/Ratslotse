@@ -3,7 +3,8 @@ import RatslotseDesign
 import SwiftUI
 
 /// „Meine Notizen" (Mehr → Für dich, Schalter `notizen`): alle eigenen
-/// Notizen auf einen Blick, wie sie geschützt sind, und der Export.
+/// Notizen auf einen Blick und der Export; wie sie geschützt sind, steht
+/// als Fußnote darunter.
 ///
 /// Bis 12/2026 gab es keine Übersicht — Notizen standen nur an ihrem Punkt
 /// oder Beschluss, und unter „Notizen" in den Einstellungen lagen Passkeys,
@@ -40,8 +41,8 @@ struct NotesOverviewView: View {
                         if !notes.isEmpty { privateSection(notes) }
                         if !shared.isEmpty { sharedSection }
                     }
-                    protection.id("schutz")
                     if !notes.isEmpty { exportButton }
+                    protection.id("schutz")
                 } else if let error {
                     ErrorCard(message: error) { Task { await load() } }
                 } else {
@@ -225,40 +226,27 @@ struct NotesOverviewView: View {
 
     // MARK: Protection, export
 
-    /// How they are protected — three plain sentences, no terms of the trade.
+    /// How they are protected — a footnote, not a card (Tim, 28.12.2026).
     private var protection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            MonoKicker("So sind sie geschützt")
-            VStack(alignment: .leading, spacing: 11) {
-                fact(.lock, "Verschlüsselt auf deinem Gerät, bevor sie gespeichert werden.")
-                fact(.eyeOff, "Ratslotse sieht davon nur unlesbare Zeichen.")
-                fact(.clock, "Öffnen mit \(DeviceUnlock.name). Nach fünf Minuten im Hintergrund wieder zu.")
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 7) {
+                RatsIcon(.lock, size: 11)
+                Text("Auf deinem Gerät verschlüsselt, Ratslotse kann sie nicht lesen.")
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .foregroundStyle(RatsColor.secondary)
             Button { showsAccess = true } label: {
-                HStack(spacing: 6) {
-                    Text("Zugang verwalten")
-                    RatsIcon(.chevronRight, size: 12)
-                }
-                .font(RatsFont.body(13, weight: .semibold))
-                .foregroundStyle(RatsColor.primary)
-                .frame(minHeight: 36)
+                Text("Zugang verwalten")
+                    .underline()
+                    .foregroundStyle(RatsColor.secondary)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(RatsPlainButtonStyle())
+            .padding(.leading, 18)
         }
+        .font(RatsFont.body(12))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .ratsCard()
-    }
-
-    private func fact(_ glyph: RatsGlyph, _ text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            RatsIcon(glyph, size: 13)
-                .foregroundStyle(RatsColor.primary)
-                .frame(width: 18)
-            Text(text)
-                .font(RatsFont.body(13.5))
-                .foregroundStyle(RatsColor.bodyText)
-                .fixedSize(horizontal: false, vertical: true)
-        }
     }
 
     @ViewBuilder
