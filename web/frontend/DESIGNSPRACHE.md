@@ -1635,6 +1635,26 @@ Liste in `lib/following.ts`). Die Adressen sind die alten (`/topics`, `/abos`,
 - **Solange der Schalterstand lädt,** steht da, was dieser Browser zuletzt
   kannte (`useKnownFeature`): Menü und Rahmen tauschen sich nicht aus.
 
+### „Mein Konto“: vier Reiter (seit 12/2026)
+
+**Profil · Meldungen · Anmeldung · Daten** (`lib/account-sections.ts`). Vorher
+standen zehn Karten in zwei Spalten, am Telefon sechs Bildschirme lang.
+
+- **Ein Reiter, eine Frage:** wie Ratslotse mich anspricht und auf diesem Gerät
+  aussieht · was es mir meldet · womit ich hineinkomme · was es über mich
+  speichert. Eine neue Einstellung kommt in einen der vier, kein fünfter: Vier
+  passen bei 390 px nebeneinander.
+- **Der Reiter steht in der Adresse** (`?bereich=daten`), `?zeig=…` aus den
+  Mails öffnet immer „Meldungen“. Links von außen über `accountHref`.
+- **Eine Zeile je Einstellung** (`SettingRow`): links Name und höchstens ein
+  Satz, rechts Schalter oder Knopf. An heißt immer: Es ist da. Kein „… ausblenden“
+  als Schalter.
+- **Formulare klappen auf** („Ändern“), offen stehen sie nicht. Nur das Feld vor
+  „Konto löschen“ bleibt sichtbar, es ist die Hürde.
+- **Kein Schalter, der sich nie bewegen lässt.** Push steht im Web nur da, wenn es
+  an ist und man es abschalten kann.
+- **Karten-Überschriften ohne Zeichen davor.**
+
 ### Seitenleiste: Untermenü eines Bereichs (seit 11/2026)
 
 Ein Bereich mit Unterseiten zeigt sie **in der Seitenleiste**, eingerückt unter

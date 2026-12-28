@@ -34,6 +34,7 @@ import { DEKO_EVENT, dekoAus, setzeDekoAus } from "@/lib/weihnachten";
 import { useFesttagszeit } from "@/components/weihnachten";
 import { formatDate, toast } from "@/components/ui";
 import { startGuidedTour } from "@/components/tour";
+import { ACCOUNT_SECTIONS, accountHref, type AccountSection } from "@/lib/account-sections";
 import type { CouncilDecision } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -118,6 +119,14 @@ function findPeople(directory: Directory | undefined, input: string): { slug: st
 }
 
 const NOTHING_FOUND = { query: "", decisions: [] };
+/** What people type when they look for a tab of "Mein Konto". */
+const ACCOUNT_NAMES: Record<AccountSection, string[]> = {
+  profil: ["Profil", "Anzeigename", "Erscheinungsbild", "Abzeichen"],
+  meldungen: ["Meldungen", "Benachrichtigungen"],
+  anmeldung: ["Anmeldung", "Passwort ändern", "Passkeys", "E-Mail-Adresse ändern"],
+  daten: ["Daten", "Konto löschen", "Gespräche löschen"],
+};
+
 /** The four tabs of "Was du verfolgst" under the name they had before: whoever
  *  types "Merkliste" still gets there. */
 const FOLLOWING_BEFORE: Record<FollowingKey, { names: string[]; icon: LucideIcon }> = {
@@ -311,6 +320,13 @@ export function CommandPalette() {
       { key: "nav-quiz", section: "Navigation", label: "Quiz", icon: Trophy, run: () => go("/quiz") },
       { key: "nav-wahlen", section: "Navigation", label: "Wahlen", icon: Vote, run: () => go("/wahlen") },
       { key: "nav-konto", section: "Navigation", label: "Konto & Einstellungen", names: ["Einstellungen", "Mein Konto"], icon: UserCircle, run: () => go("/account") },
+      // Like the analysis tabs above: only once something is typed.
+      ...(typed
+        ? ACCOUNT_SECTIONS.map((s) => ({
+            key: `nav-konto-${s.id}`, section: "Navigation", label: `Mein Konto · ${s.label}`,
+            names: ACCOUNT_NAMES[s.id], icon: UserCircle, run: () => go(accountHref(s.id)),
+          }) as Item)
+        : []),
       { key: "nav-hilfe", section: "Navigation", label: "Hilfe", icon: LifeBuoy, run: () => go("/hilfe") },
       ...(darfAdmin(user)
         ? [{ key: "nav-admin", section: "Navigation", label: "Admin", icon: Settings, run: () => go("/admin") } as Item]

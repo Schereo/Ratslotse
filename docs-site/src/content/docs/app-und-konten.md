@@ -894,8 +894,10 @@ Schalter `heute-neu`. Ohne ihn gilt die bisherige Anordnung.
 ### Benachrichtigungen: sechs Anlässe, vier Grenzen
 
 Der Zustellkanal sagt **wo**, die Anlässe sagen **wofür**. Beides steht in
-„Mein Konto"; die Anlass-Schalter liegen als JSON in `web_users.notify_prefs`
-(leer = Vorgaben aus `kern/notify.py`).
+„Mein Konto" (im Web im Reiter „Meldungen“); die Anlass-Schalter liegen als
+JSON in `web_users.notify_prefs` (leer = Vorgaben aus `kern/notify.py`). Unter
+welcher Überschrift ein Anlass dort steht („Vor der Sitzung“, „Nach der
+Sitzung“, „Auf dem Laufenden“), sagt `NOTIFY_GROUP` in derselben Datei.
 
 | Anlass | wann | Vorgabe | Auslöser |
 |---|---|---|---|

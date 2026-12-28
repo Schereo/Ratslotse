@@ -13,7 +13,7 @@
  */
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bot, Copy, KeyRound, Link2, Trash2 } from "lucide-react";
+import { Copy, KeyRound, Link2, Trash2 } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useFeature } from "@/lib/features";
@@ -98,10 +98,7 @@ function McpKarte() {
 
   return (
     <Card className="p-6">
-      <h2 className="flex items-center gap-2 font-semibold text-foreground">
-        <Bot className="h-4 w-4 text-primary" aria-hidden />
-        Eigener Agent (MCP)
-      </h2>
+      <h2 className="font-semibold text-foreground">Eigener Agent (MCP)</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Schließ Claude, ChatGPT, Cursor oder einen anderen MCP-fähigen Agenten an die Ratsdaten an.
         Er sucht dann selbst in Beschlüssen, Vorlagen und Tagesordnungen
