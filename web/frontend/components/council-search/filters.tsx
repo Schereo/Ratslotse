@@ -76,23 +76,25 @@ export function activeFilters(s: DecisionSearch): { key: string; label: string; 
 }
 
 /** The segments are 32 px high; the area they react to is 44. */
-export const TREFFLAECHE = "[&>button]:after:absolute [&>button]:after:inset-x-0 [&>button]:after:-inset-y-1.5 [&>button]:after:content-['']";
+const TREFFLAECHE = "[&>button]:after:absolute [&>button]:after:inset-x-0 [&>button]:after:-inset-y-1.5 [&>button]:after:content-['']";
 
-/** Every filter as a form — what the phone opens. */
+/** Every filter as a form, opened from the search field. */
 export function FilterFields({ s, committees, touch = false }: {
   s: DecisionSearch; committees: string[];
-  /** Fields of 44 px, and segments so tight that the four results share a row
-   *  from 360 px on. Off in the old sheet, which goes with `suche-vorgaenge`. */
+  /** The form of the new search: fields of 44 px on the phone, segments so tight
+   *  that the four results share a row from 360 px on, two columns from `md` on.
+   *  The order is not in it, it stands above the list. Off in the old sheet,
+   *  which goes with `suche-vorgaenge`. */
   touch?: boolean;
 }) {
-  const segmente = touch ? cn(TREFFLAECHE, "[&>button]:px-1") : "overflow-x-auto";
-  const hoch = touch ? "h-11" : undefined;
+  const segmente = touch ? cn(TREFFLAECHE, "[&>button]:px-1 md:w-fit md:[&>button]:px-3") : "overflow-x-auto";
+  const hoch = touch ? "h-11 md:h-10" : undefined;
   const {
     mode, outcome, setOutcome, field, fields, committee, setCommittee, districtValue, districtCount,
     primaryPlaces, secondaryPlaces, sort, setSort, dateFrom, dateTo, showSubvotes, setUrlParam, setUrlParams,
   } = s;
   return (
-    <div className="space-y-3">
+    <div className={touch ? "grid gap-x-4 gap-y-3 md:grid-cols-2 md:gap-y-4" : "space-y-3"}>
       <FilterField label="Art">
         <Segmented
           className={segmente}
@@ -115,7 +117,7 @@ export function FilterFields({ s, committees, touch = false }: {
           />
         </FilterField>
       )}
-      <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className={cn("grid grid-cols-1 gap-x-4 gap-y-3", touch ? "md:col-span-2 md:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-4")}>
         {fields.length > 0 && (
           <FilterField label="Themenfeld">
             <Select className={hoch} value={field} onChange={(e) => setUrlParam("field", e.target.value)}>
@@ -145,16 +147,16 @@ export function FilterFields({ s, committees, touch = false }: {
             </optgroup>}
           </Select>
         </FilterField>
-        <FilterField label="Sortierung">
+        {!touch && <FilterField label="Sortierung">
           <Select className={hoch} value={sort} onChange={(e) => { setSort(e.target.value); }}>
             {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
           </Select>
-        </FilterField>
+        </FilterField>}
       </div>
       <FilterField label="Zeitraum">
         <div className="grid grid-cols-2 gap-2">
-          <DateField className={touch ? "[&>button]:h-11" : undefined} value={dateFrom} onChange={(v) => setUrlParam("date_from", v)} />
-          <DateField className={touch ? "[&>button]:h-11" : undefined} value={dateTo} onChange={(v) => setUrlParam("date_to", v)} />
+          <DateField className={touch ? "[&>button]:h-11 md:[&>button]:h-10" : undefined} value={dateFrom} onChange={(v) => setUrlParam("date_from", v)} />
+          <DateField className={touch ? "[&>button]:h-11 md:[&>button]:h-10" : undefined} value={dateTo} onChange={(v) => setUrlParam("date_to", v)} />
         </div>
       </FilterField>
       {/* Design 23a: Änderungsanträge hängen normal als Kontext am Ursprungs-
@@ -166,7 +168,7 @@ export function FilterFields({ s, committees, touch = false }: {
           aria-pressed={showSubvotes}
           className={cn(
             "inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors",
-            touch && "min-h-11",
+            touch && "min-h-11 md:min-h-10",
             showSubvotes ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:bg-muted",
           )}
         >
@@ -177,12 +179,9 @@ export function FilterFields({ s, committees, touch = false }: {
   );
 }
 
-/** The same filters as a row of chips, from `md` on. */
-export function FilterChipRow({ s, committees, withSort = true }: {
-  s: DecisionSearch; committees: string[];
-  /** Off where the sort stands next to the number of hits. */
-  withSort?: boolean;
-}) {
+/** The same filters as a row of chips, from `md` on. Only the old list has it;
+ *  it goes with `suche-vorgaenge`. */
+export function FilterChipRow({ s, committees }: { s: DecisionSearch; committees: string[] }) {
   const {
     mode, outcome, setOutcome, field, fields, committee, setCommittee, districts, districtValue,
     districtCount, location, locationName, sort, setSort, dateFrom, dateTo, setUrlParam, setUrlParams,
@@ -243,19 +242,17 @@ export function FilterChipRow({ s, committees, withSort = true }: {
         />
       )}
       <DateRangeChip from={dateFrom} to={dateTo} onChange={(f, t) => setUrlParams({ date_from: f, date_to: t })} />
-      {withSort && (
-        <div className="ml-auto">
-          <ChipPopover
-            ghost
-            clearable={false}
-            label="Sortierung"
-            value={sort}
-            display={SORTS.find((s) => s.value === sort)?.label}
-            options={SORTS}
-            onChange={(v) => { setSort(v); }}
-          />
-        </div>
-      )}
+      <div className="ml-auto">
+        <ChipPopover
+          ghost
+          clearable={false}
+          label="Sortierung"
+          value={sort}
+          display={SORTS.find((s) => s.value === sort)?.label}
+          options={SORTS}
+          onChange={(v) => { setSort(v); }}
+        />
+      </div>
     </div>
   );
 }

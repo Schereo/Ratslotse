@@ -21,8 +21,8 @@ export function SearchBox({
   tour?: string;
   /** Design 28a/R6: Verlauf + Vorschläge beim Fokus auf leerem Feld. */
   withHistory?: boolean;
-  /** A second key at the right end of the field, 44 px wide and gone from `md`
-   *  on (the filters of the phone). The ✕ moves next to it. */
+  /** A second key at the right end of the field (the filters): 44 px wide, from
+   *  `md` on 6.5 rem with its word. The ✕ moves next to it. */
   action?: React.ReactNode;
 }) {
   const ref = useRef<HTMLInputElement>(null);
@@ -89,7 +89,7 @@ export function SearchBox({
         // jeden Straßennamen.
         autoComplete="off"
         spellCheck={false}
-        className={cn(large ? "h-12 rounded-[14px] pl-11 pr-12 text-base" : "pl-9 pr-11", action && "pr-[5.75rem] md:pr-12")}
+        className={cn(large ? "h-12 rounded-[14px] pl-11 pr-12 text-base" : "pl-9 pr-11", action && "pr-[5.75rem] md:pr-[9.75rem]")}
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -101,13 +101,13 @@ export function SearchBox({
           type="button"
           onClick={() => { onChange(""); ref.current?.focus(); }}
           aria-label="Suche leeren"
-          className={cn("absolute inset-y-0 flex w-11 items-center justify-center text-muted-foreground transition-colors hover:text-foreground", action ? "right-12 md:right-0" : "right-0")}
+          className={cn("absolute inset-y-0 flex w-11 items-center justify-center text-muted-foreground transition-colors hover:text-foreground", action ? "right-12 md:right-[7rem]" : "right-0")}
         >
           <X className="h-4 w-4" />
         </button>
       )}
       {/* The key opens something below the field, so the list there has to go. */}
-      {action && <div className="absolute inset-y-0 right-0.5 flex items-center md:hidden" onClick={() => setOpen(false)}>{action}</div>}
+      {action && <div className="absolute inset-y-0 right-0.5 flex items-center md:right-1.5" onClick={() => setOpen(false)}>{action}</div>}
 
       {showPanel && (
         // onMouseDown verhindern: sonst verliert das Feld den Fokus, bevor der

@@ -1,18 +1,18 @@
 "use client";
 
-import { SlidersHorizontal, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AbrufFehler } from "@/components/abruf-fehler";
 import { Aufklapp } from "@/components/aufklapp";
 import { BeschlussVorschau } from "@/components/beschluss-vorschau";
-import { FilterChipRow, FilterFields, SORTS, TREFFLAECHE, activeFilters } from "@/components/council-search/filters";
+import { FilterFields, SORTS, activeFilters } from "@/components/council-search/filters";
 import { FragZeile, ThemenseiteKarte, TrefferZahl, WeitereThemen } from "@/components/council-search/head-parts";
 import { MatterCard, type MatterHit } from "@/components/council-search/matter-card";
 import { SearchBox } from "@/components/council-search/search-box";
 import { useDecisionSearch, type DecisionSearch } from "@/components/council-search/use-decision-search";
 import { ChipPopover } from "@/components/filter-chips";
 import { GrosseThemen } from "@/components/grosse-themen";
-import { Button, CardListSkeleton, EmptyState, Pagination, Segmented } from "@/components/ui";
+import { Button, CardListSkeleton, EmptyState, Pagination } from "@/components/ui";
 import { highlightQueryFor } from "@/lib/frage-erkennung";
 import { decisionHref } from "@/lib/routes";
 import { reportUiEvent } from "@/lib/ui-events";
@@ -20,14 +20,11 @@ import { merkeSuchtreffer, zuletztGeoeffnet } from "@/lib/use-suchkontext";
 import { useVorschauPlatz } from "@/lib/use-ultra";
 import { cn } from "@/lib/utils";
 
-/** List and preview share these columns with the row above them, so topic page
- *  and „Frag den Rat" end where the list and the preview end. */
+/** List and preview, and above them topic page and „Frag den Rat", which end
+ *  where the two columns end. */
 const SPALTEN = "grid grid-cols-[minmax(0,1fr)_minmax(0,27rem)] gap-5 weit:grid-cols-[minmax(0,1fr)_minmax(0,35rem)]";
 
 const NEUESTE = "date_desc";
-const WICHTIGSTE = "importance";
-/** Everything except the two that stand open next to the number of hits. */
-const WEITERE_SORTIERUNGEN = SORTS.filter((s) => s.value !== NEUESTE && s.value !== WICHTIGSTE);
 
 const de = (n: number) => n.toLocaleString("de-DE");
 
@@ -79,7 +76,8 @@ export function SearchView({ committees }: { committees: string[] }) {
   const vorgaenge = topicId && total === matters ? `${totalLabel} ${noun}`
     : `${de(matters)}${plus} ${matters === 1 && !plus ? "Vorgang" : "Vorgänge"}`;
   // A second number only where it says something: some matter was decided twice.
-  const beratungen = total === matters ? null
+  // Over the whole archive it is just one more number.
+  const beratungen = total === matters || (!query && !gefiltert) ? null
     : `${de(total)}${plus} ${isReport ? "Berichte" : mode === "vote" || topicId ? "Beschlüsse" : "Beratungen"}`;
   const leer = !loading && !ladeFehler && decisions.length === 0;
   const gemeldet = () => { if (query) reportUiEvent("search_hit_opened"); };
@@ -93,33 +91,16 @@ export function SearchView({ committees }: { committees: string[] }) {
       document.getElementById(`beschluss-${id}`) ?? document.getElementById(`beschluss-${karte?.id}`) ?? undefined);
   };
 
-  const weitereSortierung = WEITERE_SORTIERUNGEN.find((o) => o.value === sort);
-  // Small pages at the right end of the row with the count (Tim's wish, 12.08.),
-  // so nobody has to scroll past fifty cards to turn one.
-  const blaettern = (
-    <Pagination compact page={page} totalPages={totalPages} onChange={(p) => changePage(p, false)}
-      className="ml-auto hidden md:flex [&>button]:after:absolute [&>button]:after:inset-x-0 [&>button]:after:-inset-y-2 [&>button]:after:content-[''] [&>button]:relative" />
-  );
   const zaehlzeile = (
-    <div className={cn("mb-3", vorschauId != null && cn(SPALTEN, "items-center"))}>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <TrefferZahl vorgaenge={vorgaenge} beratungen={beratungen}
-          zusatz={correctedQuery && query ? `Treffer für „${correctedQuery}“` : undefined} />
-        <div className="flex flex-wrap items-center gap-1">
-          <Segmented
-            value={sort}
-            onChange={(v) => setSort(v === NEUESTE ? "" : v)}
-            options={[{ value: NEUESTE, label: "Neueste" }, { value: WICHTIGSTE, label: "Wichtigste" }]}
-            className={TREFFLAECHE}
-          />
-          <div className="hidden md:block">
-            <ChipPopover ghost label="Mehr" name="Weitere Sortierungen" value={weitereSortierung?.value ?? ""} options={WEITERE_SORTIERUNGEN} onChange={setSort} />
-          </div>
-        </div>
-        {otherCategoryTotal > 0 && query && mode !== "all" && <AndereArt s={s} />}
-        {vorschauId == null && blaettern}
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+      <TrefferZahl vorgaenge={vorgaenge} beratungen={beratungen}
+        zusatz={correctedQuery && query ? `Treffer für „${correctedQuery}“` : undefined} />
+      {otherCategoryTotal > 0 && query && mode !== "all" && <AndereArt s={s} />}
+      <div className="ml-auto flex items-center gap-1 [&>button]:h-11 maus:[&>button]:h-8">
+        <ChipPopover ghost clearable={false} label="Sortierung" value={sort} options={SORTS}
+          onChange={(v) => setSort(v === NEUESTE ? "" : v)} />
+        <Blaettern page={page} totalPages={totalPages} onChange={(p) => changePage(p, false)} />
       </div>
-      {vorschauId != null && blaettern}
     </div>
   );
 
@@ -137,11 +118,13 @@ export function SearchView({ committees }: { committees: string[] }) {
             <button type="button" onClick={() => setFilterOffen(!filterOffen)}
               aria-expanded={filterOffen} aria-controls="suche-filter"
               aria-label={activeFilterCount > 0 ? `Filter, ${activeFilterCount} aktiv` : "Filter"}
-              className={cn("relative flex h-11 w-11 items-center justify-center rounded-xl transition-colors",
-                filterOffen || activeFilterCount > 0 ? "text-primary" : "text-muted-foreground")}>
-              <SlidersHorizontal className="h-[18px] w-[18px]" aria-hidden />
+              className={cn("relative flex h-11 w-11 items-center justify-center gap-2 rounded-xl text-sm font-medium transition-colors md:h-9 md:w-[6.5rem] md:rounded-[10px] md:hover:bg-accent",
+                filterOffen || activeFilterCount > 0 ? "text-primary" : "text-muted-foreground md:text-foreground",
+                filterOffen && "md:bg-accent")}>
+              <SlidersHorizontal className="h-[18px] w-[18px] md:h-4 md:w-4" aria-hidden />
+              <span className="hidden md:inline">Filter</span>
               {activeFilterCount > 0 && (
-                <span aria-hidden className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold leading-none text-primary-foreground">
+                <span aria-hidden className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold leading-none text-primary-foreground md:static">
                   {activeFilterCount}
                 </span>
               )}
@@ -150,37 +133,34 @@ export function SearchView({ committees }: { committees: string[] }) {
         />
       </div>
 
-      <div id="suche-filter" className="md:hidden">
+      <div id="suche-filter">
         <Aufklapp key={filterRunde} offen={filterOffen} className={filterOffen && filterFrei ? "[&>div]:overflow-visible" : undefined}>
           <div className="mt-2 rounded-xl border border-border bg-card p-4">
             <FilterFields s={s} committees={committees} touch />
-            <Button className="mt-4 h-11 w-full" onClick={() => { setFilterOffen(false); setFilterRunde(filterRunde + 1); toList("instant"); }}>
+            <Button className="mt-4 h-11 w-full md:h-10 md:w-auto" onClick={() => { setFilterOffen(false); setFilterRunde(filterRunde + 1); toList("instant"); }}>
               {loading ? "Treffer anzeigen" : `${vorgaenge} anzeigen`}
             </Button>
           </div>
         </Aufklapp>
       </div>
-      <FilterChipRow s={s} committees={committees} withSort={false} />
 
-      <AktiveFilter
-        // An order that is not one of the two next to the count shows nowhere
-        // else on the phone, where „Mehr" is hidden.
-        filter={weitereSortierung ? [...filter, {
-          key: "sort", name: "Sortierung", label: weitereSortierung.label, clear: () => setSort(""),
-        }] : filter}
-        immer={[
-          party && { key: "party", label: `Anträge von ${party}`, clear: () => setUrlParam("party", "") },
-          topicId && { key: "topic", label: `Thema: ${topicName || `#${topicId}`}`, clear: () => setUrlParam("topic", "") },
-          showSubvotes && { key: "subvotes", label: "Mit Änderungsanträgen", clear: () => setUrlParam("subvotes", "") },
-        ].filter((f): f is Filter => !!f)}
-      />
+      <AktiveFilter filter={[
+        party && { key: "party", label: `Anträge von ${party}`, clear: () => setUrlParam("party", "") },
+        topicId && { key: "topic", label: `Thema: ${topicName || `#${topicId}`}`, clear: () => setUrlParam("topic", "") },
+        showSubvotes && { key: "subvotes", label: "Mit Änderungsanträgen", clear: () => setUrlParam("subvotes", "") },
+        ...filter,
+      ].filter((f): f is Filter => !!f)} />
 
-      <div className={cn("mt-4", topicPage && (vorschauId != null ? SPALTEN
-        : "grid gap-2.5 breit:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] breit:gap-5"))}>
-        {topicPage && <ThemenseiteKarte seite={topicPage} onOpen={gemeldet} className={frageHinweis ? "order-last breit:order-none" : undefined} />}
-        <FragZeile query={query} betont={frageHinweis || leer}
-          onFrage={frageHinweis ? () => reportUiEvent("search_question_taken") : undefined} />
-      </div>
+      {/* An empty field has nothing to ask about; the way to „Frag den Rat" is
+          in the menu then. */}
+      {(query || topicPage || leer) && (
+        <div className={cn("mt-4", topicPage && (vorschauId != null ? SPALTEN
+          : "grid gap-2.5 breit:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] breit:gap-5"))}>
+          {topicPage && <ThemenseiteKarte seite={topicPage} onOpen={gemeldet} className={frageHinweis ? "order-last breit:order-none" : undefined} />}
+          <FragZeile query={query} betont={frageHinweis || leer}
+            onFrage={frageHinweis ? () => reportUiEvent("search_question_taken") : undefined} />
+        </div>
+      )}
       <WeitereThemen topics={topicHits} query={correctedQuery || query} mitSeite={!!topicPage} onOpen={gemeldet} className="mt-2" />
 
       {!query && !gefiltert && page === 1 && <GrosseThemen className="mt-6" />}
@@ -254,33 +234,46 @@ function AndereArt({ s }: { s: DecisionSearch }) {
   const n = s.otherCategoryTotal;
   const wort = s.isReport ? (n === 1 ? "Beschluss" : "Beschlüsse") : (n === 1 ? "Bericht" : "Berichte");
   return (
-    <Button variant="secondary" size="sm" className="min-h-11 maus:min-h-8"
+    <Button variant="secondary" size="sm" className="order-last min-h-11 maus:min-h-8 sm:order-none"
       onClick={() => s.setUrlParams({ cat: "", outcome: "" })}>
       Auch {de(n)} {wort} zeigen
     </Button>
   );
 }
 
-type Filter = { key: string; label: string; clear: () => void; name?: string };
-
-/** What narrows the list, each with one tap to take it off. From `md` on the
- *  chips above the list show their filters themselves; only what has no chip
- *  there (`immer`) stays. */
-function AktiveFilter({ filter, immer }: { filter: Filter[]; immer: Filter[] }) {
-  if (!filter.length && !immer.length) return null;
-  const chip = (f: Filter, className?: string) => (
-    <button key={f.key} type="button" onClick={f.clear} aria-label={`${f.name ?? "Filter"} „${f.label}“ entfernen`}
-      className={cn("group flex min-h-11 max-w-full items-center maus:min-h-9", className)}>
-      <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-primary/10 py-1.5 pl-3 pr-2.5 text-meta font-medium leading-none text-primary transition-colors group-hover:bg-primary/15">
-        <span className="truncate leading-normal">{f.label}</span>
-        <X className="h-3.5 w-3.5 shrink-0" aria-hidden />
-      </span>
-    </button>
-  );
+/** The page and one step either way. Every single page stands below the list. */
+function Blaettern({ page, totalPages, onChange }: { page: number; totalPages: number; onChange: (p: number) => void }) {
+  if (totalPages <= 1) return null;
+  const knopf = "relative flex h-8 w-8 items-center justify-center rounded-md transition-colors after:absolute after:-inset-y-1.5 after:inset-x-0 after:content-[''] hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-40";
   return (
-    <div className={cn("mt-1 flex flex-wrap gap-x-1.5 md:mt-2", !immer.length && "md:hidden")}>
-      {immer.map((f) => chip(f))}
-      {filter.map((f) => chip(f, "md:hidden"))}
+    <nav aria-label="Seiten der Liste, oben" className="hidden items-center text-xs text-muted-foreground md:flex">
+      <span className="mr-1 border-l border-border pl-3 tabular-nums">Seite {de(page)} von {de(totalPages)}</span>
+      <button type="button" className={knopf} disabled={page <= 1} onClick={() => onChange(page - 1)} aria-label="Vorherige Seite">
+        <ChevronLeft className="h-4 w-4" aria-hidden />
+      </button>
+      <button type="button" className={knopf} disabled={page >= totalPages} onClick={() => onChange(page + 1)} aria-label="Nächste Seite">
+        <ChevronRight className="h-4 w-4" aria-hidden />
+      </button>
+    </nav>
+  );
+}
+
+type Filter = { key: string; label: string; clear: () => void };
+
+/** What narrows the list, each with one tap to take it off. */
+function AktiveFilter({ filter }: { filter: Filter[] }) {
+  if (!filter.length) return null;
+  return (
+    <div className="mt-1 flex flex-wrap gap-x-1.5 md:mt-2">
+      {filter.map((f) => (
+        <button key={f.key} type="button" onClick={f.clear} aria-label={`Filter „${f.label}“ entfernen`}
+          className="group flex min-h-11 max-w-full items-center maus:min-h-9">
+          <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-primary/10 py-1.5 pl-3 pr-2.5 text-meta font-medium leading-none text-primary transition-colors group-hover:bg-primary/15">
+            <span className="truncate leading-normal">{f.label}</span>
+            <X className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          </span>
+        </button>
+      ))}
     </div>
   );
 }
