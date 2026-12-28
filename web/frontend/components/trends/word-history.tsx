@@ -193,11 +193,12 @@ const historyUrl = (word: string) => `/council/trends/word?q=${encodeURIComponen
  *  The first word comes with the page, every other one is asked for. `alone`:
  *  on the page for guests, right under its title — nothing is reported there,
  *  events are counted per account. */
-export function WordHistory({ data, alone = false }: {
+export function WordHistory({ data, alone = false, start }: {
   data: Pick<Overview, "first_word" | "suggestions" | "new_words">; alone?: boolean;
+  /** The word an address asks for (`/analyse?wort=`). */ start?: string;
 }) {
   const { first_word: first } = data;
-  const [word, setWord] = useState(first.word);
+  const [word, setWord] = useState(start || first.word);
   const [source, setSource] = useState<Source>("agenda");
   const [input, setInput] = useState("");
   const { data: h, loading, error } = useFetch<History>(historyUrl(word), { quiet: true, initial: { path: historyUrl(first.word), data: first } });

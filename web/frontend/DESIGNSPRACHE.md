@@ -954,6 +954,19 @@ iOS-Schrift.
   nicht in Karte verschwimmt). Geteilte Snapshots tragen keinen Suchweg.
 - **Presse-Block** (RG-06): max 3 Zeilen, gestrichelt, External-Link-Icon,
   nie Fußnoten-Ziel.
+- **Seite hinter dem Profil-Link** (`/insta`, `components/insta/`, seit
+  12/2026; Tim: „so ein bisschen sehr langweilig“ zur ersten Fassung, einer
+  Linkliste). Sie sieht aus wie unsere Reels: oben der Hafen mit Lotti auf der
+  Barkasse, randlos, die Überschrift weiß im Himmel, unten läuft das Wasser als
+  Welle in die Seite. Ab `lg` steht das Bild links fest, die Karten rollen
+  rechts. Der Film im Kopf ist stumm, läuft einmal (Lotti winkt zur
+  Begrüßung) und ersetzt das Bild erst, wenn er wirklich läuft; bei
+  reduzierter Bewegung oder Datensparen bleibt das Bild.
+  Darunter je Reel **eine** Karte: Bild aus dem Film (4:3), Frage, eine Zeile,
+  runder Pfeil; Text steht nie auf dem Bild. Das Wort zählt gleich auf der
+  Karte: Die Säulen fahren auf ihre neue Höhe, Lotti radelt darüber zum Jahr
+  mit den meisten Sitzungen (`lib/word-ride.ts` rechnet die Straße). Immer von
+  links nach rechts, sonst stünde die Schrift am Rad spiegelverkehrt.
 - **Neuigkeiten-Karte** (`components/release-news-card.tsx`, seit 3.0.0; Tims
   Befund 07.10.2026: „fühlt sich langweilig an … mehr Bilder, mehr Anreiz").
   Kopf: Lotti `hat-idee` 56/72 px · Mono-Kicker „NEU BEI RATSLOTSE · 3.0" ·

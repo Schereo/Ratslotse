@@ -263,7 +263,7 @@ Was in einem Film gesagt oder eingeblendet wird, muss man abtippen können:
 | `/analyse` | Wortsuche ohne Konto (`app/(app)/analyse`); wer angemeldet ist, landet auf `/council?tab=analysis` (`proxy.ts`) |
 | `/sitzung` | nächste Ratssitzung mit Tagesordnung, sonst die letzte (`app/sitzung/route.ts`) |
 | `/bruecke`, `/brücke` | Themenseite der Cäcilienbrücke (`next.config.mjs`) |
-| `/insta` | Linkseite für das Instagram-Profil (`app/insta`), `noindex` |
+| `/insta` | Seite hinter dem Link im Instagram-Profil (`app/insta`), `noindex`: je Reel eine Karte, das Wort zählt gleich dort; `/analyse?wort=…` führt weiter |
 
 Die Weiterleitungen hängen `utm_source=instagram` an, damit die Besuche in der
 Statistik unter „soziale Netzwerke“ stehen: Eine abgetippte Adresse hat keinen

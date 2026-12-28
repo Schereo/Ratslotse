@@ -35,6 +35,7 @@ export type MemberDirectory = ApiAntwort<"/council/member-directory">;
 export type LandingContent = ApiAntwort<"/council/landing">;
 export type TopicPages = ApiAntwort<"/council/topic-pages">;
 export type TrendWords = ApiAntwort<"/council/trends/words">;
+export type TrendWord = ApiAntwort<"/council/trends/word">;
 export type PublicSearch = ApiAntwort<"/council/public-search">;
 
 /** Seconds an answer may come from the data cache. Sessions change while they
@@ -121,6 +122,10 @@ export const loadLanding = cache(() => load<LandingContent>("/council/landing", 
 
 /** The word search as it opens (page `/analyse`). */
 export const loadTrendWords = cache(() => load<TrendWords>("/council/trends/words", FRESH.archive));
+
+/** One word over the years (page `/insta`; the browser asks for the others). */
+export const loadTrendWord = cache((word: string) =>
+  load<TrendWord>(`/council/trends/word?q=${encodeURIComponent(word)}`, FRESH.archive));
 
 /** The curated topic pages with their title picture. */
 export const loadTopicPages = cache(() => load<TopicPages>("/council/topic-pages", FRESH.archive));

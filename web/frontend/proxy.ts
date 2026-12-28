@@ -26,7 +26,8 @@ export function proxy(req: NextRequest) {
     countBotRequest(req.headers.get("user-agent"), req.nextUrl.pathname, BACKEND);
   }
   if (req.nextUrl.pathname === "/") return redirectSignedIn(req, sessionValid).then((res) => markGuest(req, res));
-  if (req.nextUrl.pathname === "/analyse") {
+  // With a word (`/insta`) the page answers itself, signed in or not.
+  if (req.nextUrl.pathname === "/analyse" && !req.nextUrl.searchParams.get("wort")) {
     return redirectSignedIn(req, sessionValid, "/council?tab=analysis").then((res) => markGuest(req, res));
   }
   return markGuest(req, fullPageRewrite(req) ?? NextResponse.next());
