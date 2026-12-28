@@ -60,12 +60,13 @@ def _geteilte_zeile() -> bytes:
         "latin-1")
 
 
-def test_pypdf_reisst_das_wort_auf():
-    """Hält die Ursache fest. Wird dieser Test rot, hat pypdf seine
-    Leerzeichen-Schätzung repariert (``_text_extraction.crlf_space_check``) —
-    dann lohnt ein neuer Blick, ob der Haushalt noch an pypdf hängen muss."""
+def test_pypdf_liest_das_wort_ganz():
+    """Bis pypdf 6 stand hier „de r“: ``crlf_space_check`` hielt den ``Td``-Sprung
+    für einen Wortabstand. pypdf 7 liest die Zeile ganz. Die Haushalts-Anlagen
+    lesen weiter mit pypdf; reißt das Wort wieder auf, kommt der Fehler dorthin
+    zurück."""
     text = anlagentext.pdf_seiten(_pdf(_geteilte_zeile()), anlagentext.PYPDF)[0]
-    assert "Verringerung de r personellen" in text
+    assert "Verringerung der personellen Ausstattung" in text
 
 
 def test_pymupdf_liest_das_wort_ganz():
