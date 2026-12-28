@@ -37,14 +37,15 @@ kleines Erklärvideo — Tims Befund 07.10.2026: Die Clips fingen mittendrin an
 und zoomten so nah, dass man weder den Weg noch den Zusammenhang sah. Jetzt:
 Intro mit „So kommst du hin“, die Aufnahme im Browserfenster mit Adresszeile
 (Schreibtisch-Layout, 1280×800, Seitenleiste im Bild), höchstens 1,25× Zoom,
-Spotlight auf dem Ziel, eine Lupe für die Pointe (``lupe()``), Untertitel je
-Schritt (``say()``), Wartezeiten herausgeschnitten (``ohne()``), Outro „So
-findest du es“. Dazu ein Titelbild je Clip (``<name>-titel.webp``) für die
+Spotlight auf dem Ziel, eine Lupe für die Pointe (``lupe()``), ein Hinweis je
+Schritt (``say()``) neben der Stelle, an der etwas passiert, Wartezeiten
+herausgeschnitten (``ohne()``), Outro „So findest du es“. Dazu ein Titelbild je Clip (``<name>-titel.webp``) für die
 Kachel der Karte. App-Clips: ``ios … --schritt TEXT`` je Segment, Telefon-Rahmen.
 
-**Seit 4.0.0: Ton** (``clip_sound.py``). Musik und Geräusche werden gerechnet,
-nicht eingekauft, und liegen genau auf Klicks, Seitenwechseln und Lupen. Wann
-die passieren, steht nach dem Schnitt in ``release-clips/<version>/<name>.json``;
+**Seit 4.0.0: Ton** (``clip_sound.py``). Die Musik wird gerechnet, die
+Geräusche sind Aufnahmen aus ``clip_sounds/`` und liegen genau auf Klicks,
+Tippen und Seitenwechseln. Wann die passieren, steht nach dem Schnitt in
+``release-clips/<version>/<name>.json``;
 ``ton`` legt daraus eine neue Tonspur unter das vorhandene Bild.
 
 Warum Drehbücher als Code und nicht eine Aufnahme-App: Das Drehbuch löst den
@@ -375,7 +376,7 @@ def assemble(plan: list[tuple[Path, float]], ziel: Path, crop: tuple[int, int] |
 
 
 # --------------------------------------------------------------------------
-# Remotion: Intro mit dem Weg, Fenster mit Adresse, Spotlight, Untertitel
+# Remotion: Intro mit dem Weg, Fenster mit Adresse, Spotlight, Hinweise
 # --------------------------------------------------------------------------
 #
 # Ein Drehbuch, das `titel` trägt, wird NICHT mehr gezoomt (highlight_clip.py),
@@ -436,6 +437,8 @@ def remotion_timeline(aufnahme: Recording) -> dict:
                     for p in m.get("pointer", [])],
         "presses": [{"a": rel(p["a"]), "b": rel(p["b"])} for p in m.get("presses", [])],
         "keys": [rel(t) for t in m.get("keys", [])],
+        # Where the note of each step stands (web/clips/src/Hinweis.tsx).
+        "orte": [{**o, "t": rel(o["t"]), "bis": rel(o["bis"])} for o in m.get("orte", [])],
     }
 
 
@@ -476,6 +479,7 @@ def save_timeline(version: str, name: str, komposition: str, zeitachse: dict, mp
         "lupen": [ab(b["t"]) for b in zeitachse["beats"] if b.get("lupe")],
         "pages": [ab(n["t"]) for n in zeitachse.get("navigations", [])],
         "keys": [ab(t) for t in zeitachse.get("keys", [])],
+        "finger": komposition == "HochClip",
     }
     ziel = timeline_path(version, name)
     ziel.parent.mkdir(parents=True, exist_ok=True)
@@ -729,6 +733,21 @@ def _segment(text: str) -> tuple[Path, float | None, float | None]:
         raise argparse.ArgumentTypeError(f"--segment erwartet DATEI:X:Y oder DATEI, nicht {text!r}") from e
 
 
+def _ort(text: str) -> tuple[int, dict]:
+    try:
+        i, x, y, w, h, *seite = text.split(":")
+        if seite not in ([], ["oben"], ["unten"]):
+            raise ValueError(text)
+        return int(i), {"box": {"x": float(x), "y": float(y), "w": float(w), "h": float(h)},
+                        **({"seite": seite[0]} if seite else {})}
+    except ValueError as e:
+        raise argparse.ArgumentTypeError(f"--ort erwartet SEGMENT:X:Y:BREITE:HÖHE[:oben|:unten], nicht {text!r}") from e
+
+
+#: Half the edge of the place a finger covers, in pixels of the recording.
+FINGER = 70.0
+
+
 def _point(text: str) -> tuple[float, float]:
     try:
         x, y = text.split(":")
@@ -738,7 +757,8 @@ def _point(text: str) -> tuple[float, float]:
 
 
 def schnitt_remotion_ios(version: str, name: str, roh: Path, beats: list[Beat], starts: list[float],
-                         schritte: list[str], meta_roh: dict, tmp: Path, opener: float | None = None) -> float:
+                         schritte: list[str], meta_roh: dict, tmp: Path, opener: float | None = None,
+                         orte: dict[int, dict] | None = None) -> float:
     """Die zusammengesetzte iPhone-Aufnahme → ``<name>-ios.mp4`` + ``-ios.webp``.
     Schritt i beginnt mit Segment i."""
     oeffentlich = tmp / "public-ios"
@@ -751,11 +771,18 @@ def schnitt_remotion_ios(version: str, name: str, roh: Path, beats: list[Beat], 
     zeitachse = {
         "width": breite, "height": hoehe, "duration": round(duration(roh), 3),
         "beats": [{"t": round(b.t, 3), "x": b.x, "y": b.y, "tap": b.tap, "box": None} for b in beats],
-        # Ein leerer Schritt (`--schritt ""`) lässt den vorigen Untertitel
+        # Ein leerer Schritt (`--schritt ""`) lässt den vorigen Hinweis
         # stehen — für einen Schritt, der über zwei Aufnahmen läuft.
         "steps": [{"t": round(starts[i], 3), "text": text} for i, text in enumerate(schritte)
                   if i < len(starts) and text],
         "navigations": [], "startUrl": "",
+        # The note of a step stands next to its tap, or where `--ort` says.
+        "orte": sorted([{"t": round(b.t, 3), "bis": round(b.t + 0.3, 3),
+                         "box": {"x": b.x - FINGER, "y": b.y - FINGER, "w": 2 * FINGER, "h": 2 * FINGER}}
+                        for b in beats if b.tap]
+                       + [{"t": round(starts[i] + 0.05, 3), "bis": round(starts[i] + 0.05, 3), "fest": True, **ort}
+                          for i, ort in (orte or {}).items()],
+                       key=lambda o: o["t"]),
         **({"opener": {"t": opener, "box": None}} if opener is not None else {}),
     }
     ziel = MEDIA / version
@@ -782,7 +809,7 @@ def cmd_ios(args: argparse.Namespace) -> int:
         stuecke: list[Path] = []
         beats: list[Beat] = []
         offset = 0.0
-        starts: list[float] = []   # wo jedes Segment im Clip beginnt (Untertitel)
+        starts: list[float] = []   # wo jedes Segment im Clip beginnt (Hinweise)
         for i, (datei, x, y) in enumerate(args.segment):
             starts.append(offset)
             norm = Path(tmp) / f"norm{i}.mp4"
@@ -796,7 +823,7 @@ def cmd_ios(args: argparse.Namespace) -> int:
                 if not spannen:
                     # Gar keine Bewegung: ein Standbild zum Lesen (3.0.0:
                     # Lottis Antwort kam schon im Stück davor und soll mit
-                    # eigenem Untertitel stehen bleiben).
+                    # eigenem Hinweis stehen bleiben).
                     # Der Simulator schreibt ein stilles Bild kaum mit — die
                     # Datei ist dann Bruchteile einer Sekunde lang.
                     normalize(norm, teil, start=0.0, length=min(3.0, duration(norm)))
@@ -834,10 +861,10 @@ def cmd_ios(args: argparse.Namespace) -> int:
         meta = storyboard_meta(version, args.name)
         if meta.get("titel"):
             # Remotion: Telefon-Rahmen, Intro mit dem Weg in der App,
-            # Untertitel je Segment (`--schritt`), Outro.
+            # Hinweis je Segment (`--schritt`), Outro.
             concat_with_tail(stuecke, roh, 0.6)
             sekunden = schnitt_remotion_ios(version, args.name, roh, beats, starts, args.schritt or [], meta, Path(tmp),
-                                             opener=args.opener)
+                                             opener=args.opener, orte=dict(args.ort or []))
             print(f"✓ {args.name}-ios.mp4 ({sekunden:.1f} s, Remotion) + {args.name}-ios.webp")
             return 0
         concat_with_tail(stuecke, roh, tail)
@@ -1014,8 +1041,11 @@ def main() -> int:
     i.add_argument("--opener", type=float, metavar="SEKUNDE",
                    help="dieser Moment der Aufnahme (ohne Intro) steht auch ganz am Anfang, vor dem Titel")
     i.add_argument("--tail", type=float, default=TAIL, help="eingefrorener Schluss in Sekunden")
+    i.add_argument("--ort", action="append", type=_ort, metavar="SEGMENT:X:Y:BREITE:HÖHE[:oben|:unten]",
+                   help="wo der Hinweis eines Segments ohne Tipp steht (Segmente ab 0, Pixel der Aufnahme); "
+                        "bei einem Tipp steht er von selbst daneben")
     i.add_argument("--schritt", action="append", metavar="TEXT",
-                   help="Untertitel je Segment, in derselben Reihenfolge (nur Remotion-Schnitt); "
+                   help="Hinweis je Segment, in derselben Reihenfolge (nur Remotion-Schnitt); "
                         "leer = der vorige läuft weiter")
     i.set_defaults(func=cmd_ios)
 

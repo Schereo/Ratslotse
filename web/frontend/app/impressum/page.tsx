@@ -101,6 +101,11 @@ export default function ImpressumPage() {
               Die durch den Seitenbetreiber erstellten Inhalte unterliegen dem deutschen Urheberrecht. Inhalte und
               Rechte Dritter (z. B. Presseartikel) sind als solche gekennzeichnet und verbleiben bei deren Inhabern.
             </p>
+            <p>
+              Geräusche in den Videos unter „Neu bei Ratslotse“: Material Design sound resources, Google,{" "}
+              <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener noreferrer" className="textlink">CC BY 4.0</a>
+              , bearbeitet.
+            </p>
           </Section>
         </div>
 

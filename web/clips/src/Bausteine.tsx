@@ -1,4 +1,4 @@
-// Gemeinsame Bausteine der Clips: Hintergrund, Weg-Kette, Intro, Untertitel, Outro.
+// Gemeinsame Bausteine der Clips: Hintergrund, Weg-Kette, Intro, Outro.
 import React from "react";
 import {
   AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig,
@@ -130,40 +130,6 @@ export function Intro({ meta, deckkraft, hoch = false }: { meta: Meta; deckkraft
         </div>
       </div>
     </AbsoluteFill>
-  );
-}
-
-/** Der Schritt, der gerade dran ist — aus `say()` des Drehbuchs. */
-export function Untertitel({ steps, t, farbeName, unten = 34, oben, breite = 1240, schrift = 30 }: {
-  steps: { t: number; text: string }[]; t: number; farbeName?: string; unten?: number; breite?: number; schrift?: number;
-  /** Statt unten oben stehen, so weit vom Rand (Hochformat: je Schritt). */
-  oben?: (i: number) => number | null;
-}) {
-  const { fps } = useVideoConfig();
-  const i = steps.reduce((acc, s, k) => (s.t <= t + 0.15 ? k : acc), -1);
-  if (i < 0) return null;
-  const p = spring({ frame: Math.round((t - steps[i].t) * fps), fps, config: { damping: 18, mass: 0.7 } });
-  const top = oben?.(i) ?? null;
-  return (
-    <div style={{
-      position: "absolute", left: 0, right: 0, display: "flex", justifyContent: "center",
-      ...(top === null ? { bottom: unten } : { top }),
-    }}>
-      <div style={{
-        display: "flex", alignItems: "center", gap: 18, padding: "16px 30px 16px 16px", borderRadius: 999,
-        background: "rgba(255,255,255,.97)", boxShadow: "0 18px 40px -16px rgba(2,32,64,.45)",
-        border: `1px solid ${C.border}`, transform: `translateY(${(1 - p) * 26}px)`, opacity: p, maxWidth: breite,
-      }}>
-        <div style={{
-          width: schrift * 1.55, height: schrift * 1.55, borderRadius: 999, background: farbe(farbeName), color: "#fff",
-          display: "grid", placeItems: "center", fontFamily: BRICOLAGE, fontWeight: 800, fontSize: schrift * 0.88, flexShrink: 0,
-        }}>{i + 1}</div>
-        <div style={{ fontFamily: INTER, fontWeight: 600, fontSize: schrift, color: C.fg, lineHeight: 1.2 }}>{steps[i].text}</div>
-        <div style={{ fontFamily: INTER, fontSize: schrift * 0.66, color: C.muted, marginLeft: 6, whiteSpace: "nowrap" }}>
-          {i + 1}/{steps.length}
-        </div>
-      </div>
-    </div>
   );
 }
 

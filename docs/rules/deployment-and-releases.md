@@ -270,8 +270,8 @@ and the list is a history. The title is a **name after the main feature**
 **short clip** that shows the feature in use — from a script in
 `web/frontend/release-clips/<version>.mjs`, recorded and cut by
 `scripts/release_clips.py` and, since 3.0.0, framed with Remotion
-(`web/clips/`: intro with the way to the feature, subtitles per step, a
-magnifier instead of zoom; since 4.0.0 with music and effects from
+(`web/clips/`: intro with the way to the feature, a note per step beside the
+place where something happens, a magnifier instead of zoom; since 4.0.0 with music and effects from
 `scripts/clip_sound.py`; stored in
 `web/frontend/public/neuigkeiten/<version>/`, always light; 16:9 in the
 browser, the whole phone in the app) — the card is a stage to flip through,

@@ -82,7 +82,7 @@ const nachOben = async (page, pause) => {
 
 // ---- Die Szenen; `mobil` unterscheidet nur den Weg und die Abstände ---------
 
-async function analyse({ page, goto, begin, click, look, type, pause, say, lupe, ohne, opener, cover }, mobil) {
+async function analyse({ page, goto, begin, click, look, type, pause, say, bei, lupe, ohne, opener, cover }, mobil) {
   await januar(page);
   await goto('/dashboard');
   const menue = (name) => page.locator('nav :is(a,button):visible', { hasText: name }).first();
@@ -116,7 +116,7 @@ async function analyse({ page, goto, begin, click, look, type, pause, say, lupe,
   await ohne(async () => { await bogen.waitFor(); await geladen(page); });
   await pause(0.6);
   cover();
-  if (mobil) { await obenAn(bogen, 140, pause); await opener(bogen); } else await look(bogen);
+  if (mobil) { await obenAn(bogen, 140, pause); await bei(bogen); await opener(bogen); } else await look(bogen);
   await pause(1.6);
   const streit = page.locator('main button[aria-expanded]:visible', { hasText: 'Tempo 30 im ganzen Stadtgebiet' }).first();
   say('Und wo die Wahlprogramme auseinandergehen');
@@ -127,6 +127,7 @@ async function analyse({ page, goto, begin, click, look, type, pause, say, lupe,
   await click(seite('Personen'));
   const ordnung = (name) => page.locator('main button:visible', { hasText: name }).first();
   await ohne(async () => { await ordnung('Ausschuss').waitFor(); await geladen(page); });
+  await bei(ordnung('Ausschuss'), { seite: mobil ? 'unten' : 'rechts' });
   await pause(1.6);
   say(`Nach Ausschuss geordnet: ein ${mobil ? 'Tipp' : 'Klick'} zeigt, wer dort sitzt`);
   await click(ordnung('Ausschuss'));
@@ -137,11 +138,11 @@ async function analyse({ page, goto, begin, click, look, type, pause, say, lupe,
   // Am Telefon passen nur drei Tische ins Bild; dort beginnt der Sitzbogen.
   if (!mobil) await opener(page.locator('main button:visible', { hasText: /^Kultur/ }).first());
   await pause(1.3);
-  await click(tisch);
+  await click(tisch, { seite: 'oben' });
   await pause(2.4);
 }
 
-async function sitzung({ page, goto, begin, click, look, type, pause, say, lupe, ohne, opener, cover }, mobil) {
+async function sitzung({ page, goto, begin, click, look, type, pause, say, bei, lupe, ohne, opener, cover }, mobil) {
   const text = 'Was kostet das Mittagessen künftig?';
   const nr = 'Ö 7.1';
   const feld = 'input[placeholder^="Deine Frage"]:visible, textarea[placeholder^="Deine Frage"]:visible';
@@ -193,8 +194,9 @@ async function sitzung({ page, goto, begin, click, look, type, pause, say, lupe,
   say('Der Verlauf zeigt alle Punkte, von Beginn bis Schluss');
   const verlauf = page.locator('main [aria-label*="Mensen"]:visible').first();
   const ganz = kurs.locator('xpath=../..');
-  if (mobil) { await obenAn(kurs, 90, pause); await opener(ganz); }
+  if (mobil) { await obenAn(kurs, 90, pause); await bei(ganz); await opener(ganz); }
   else {
+    await bei(ganz);
     // Erst baut sich der Verlauf auf, dann zeigt der Zeiger auf einen Punkt daraus.
     await pause(1.4);
     await opener(ganz);
@@ -228,7 +230,7 @@ async function sitzung({ page, goto, begin, click, look, type, pause, say, lupe,
   await pause(2.4);
 }
 
-async function thema({ page, goto, begin, click, look, pause, say, lupe, ohne, opener, cover, slide }, mobil) {
+async function thema({ page, goto, begin, click, look, pause, say, bei, lupe, ohne, opener, cover, slide }, mobil) {
   await januar(page);
   await goto('/dashboard');
   const menue = (name) => page.locator('nav :is(a,button):visible', { hasText: name }).first();
@@ -245,6 +247,7 @@ async function thema({ page, goto, begin, click, look, pause, say, lupe, ohne, o
   await pause(0.7);
   say('Neun große Themen stehen da, bevor du etwas eingibst');
   if (mobil) await obenAn(reihe, 180, pause);
+  await bei(reihe);
   await pause(0.6);
   // Einmal durch die ganze Reihe: Ohne das sah man fünf von neun, am Telefon zwei.
   const band = reihe.locator('[role="list"]').first();
@@ -252,7 +255,7 @@ async function thema({ page, goto, begin, click, look, pause, say, lupe, ohne, o
   await pause(0.5);
   say('Zum Beispiel die Cäcilienbrücke');
   await slide(band, { to: 0, dauer: 1.1 });
-  await click(kachel);
+  await click(kachel, { seite: 'unten' });
   const titel = page.locator('main h1:visible').first();
   await ohne(async () => {
     await page.locator('[aria-label*="Schritten erreicht"]:visible').first().waitFor();
@@ -270,10 +273,14 @@ async function thema({ page, goto, begin, click, look, pause, say, lupe, ohne, o
   // Die Sprungleiste liegt am Schreibtisch am unteren Rand, unter dem Untertitel.
   if (!mobil) await obenAn(sprung('Verlauf'), 430, pause);
   await click(sprung('Verlauf'));
-  await pause(3.4);
+  await pause(0.8);
+  await bei(page.locator('#verlauf :is(h2,h3):visible').first(), { seite: mobil ? 'oben' : 'rechts' });
+  await pause(2.6);
   say('„Haltungen“: wer wofür stand');
   await page.locator('#haltungen').evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' }));
-  await pause(3.6);
+  await pause(1.0);
+  await bei(page.locator('#haltungen :is(h2,h3):visible').first(), { seite: mobil ? 'oben' : 'rechts' });
+  await pause(2.6);
 }
 
 // ---- Die Drehbücher ----------------------------------------------------------
