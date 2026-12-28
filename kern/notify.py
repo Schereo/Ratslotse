@@ -202,6 +202,23 @@ NOTIFY_PARENT: dict[str, str] = {
 }
 
 
+#: Unter welcher Überschrift ein Anlass in den Einstellungen steht. Zehn
+#: Schalter in einer Liste las niemand durch; gegliedert nach dem Zeitpunkt
+#: findet man den gemeinten. Die Reihenfolge ist die von ``NOTIFY_DEFAULTS``.
+NOTIFY_GROUP: dict[str, str] = {
+    N1_TAGESORDNUNG: "Vor der Sitzung",
+    N1_AENDERUNG: "Vor der Sitzung",
+    N2_THEMA: "Vor der Sitzung",
+    N5_VORABEND: "Vor der Sitzung",
+    N3_ERGEBNIS: "Nach der Sitzung",
+    N9_SITZUNGSBERICHT: "Nach der Sitzung",
+    N4_VORGANG: "Auf dem Laufenden",
+    N6_WOCHE: "Auf dem Laufenden",
+    N7_NEWS: "Auf dem Laufenden",
+    N8_NOTIZ_EINLADUNG: "Auf dem Laufenden",
+}
+
+
 #: Zustellweg „gar nicht". Wer das wählt, hört von Ratslotse nichts mehr —
 #: keine Meldung, kein Bündel, keine Erinnerung. Ausnahme: die Release-
 #: Ankündigung (``IMMER_PER_MAIL``).

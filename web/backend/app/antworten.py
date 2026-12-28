@@ -952,13 +952,14 @@ class ConversationsDeleted(TypedDict):
 class NotifyKind(TypedDict):
     """Ein Anlass samt Beschriftung — die Oberfläche soll keine zweite Liste
     pflegen müssen. ``parent`` ist gesetzt, wenn der Anlass eine Unter-Option
-    eines anderen ist."""
+    eines anderen ist; ``group`` ist die Überschrift, unter der er steht."""
     key: str
     label: str
     hint: str
     default: bool
     enabled: bool
     parent: str | None
+    group: str
 
 
 class NotifyLimits(TypedDict):

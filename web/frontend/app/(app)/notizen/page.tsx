@@ -24,6 +24,7 @@ import { useAuth } from "@/lib/auth";
 import { useFeature } from "@/lib/features";
 import { parseNote, type NoteNode } from "@/lib/note-markdown";
 import { noteAad, type NoteDoc, type NoteEntry } from "@/lib/notizen";
+import { accountHref } from "@/lib/account-sections";
 import * as k from "@/lib/notiz-krypto";
 import { decisionHref, punktHref, sessionHref } from "@/lib/routes";
 import { formatDate } from "@/lib/utils";
@@ -221,7 +222,7 @@ export default function NotizenSeite() {
           <li className="flex gap-2.5"><Lock className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />Verschlüsselt auf deinem Gerät, bevor sie gespeichert werden.</li>
           <li className="flex gap-2.5"><EyeOff className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />Ratslotse sieht davon nur unlesbare Zeichen.</li>
         </ul>
-        <Link href="/account" className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary hover:underline">
+        <Link href={accountHref("daten")} className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary hover:underline">
           Zugang und Export im Konto <ChevronRight className="h-4 w-4" aria-hidden />
         </Link>
       </section>

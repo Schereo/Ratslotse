@@ -21519,13 +21519,15 @@ export interface components {
          * NotifyKind
          * @description Ein Anlass samt Beschriftung — die Oberfläche soll keine zweite Liste
          *     pflegen müssen. ``parent`` ist gesetzt, wenn der Anlass eine Unter-Option
-         *     eines anderen ist.
+         *     eines anderen ist; ``group`` ist die Überschrift, unter der er steht.
          */
         NotifyKind: {
             /** Default */
             default: boolean;
             /** Enabled */
             enabled: boolean;
+            /** Group */
+            group: string;
             /** Hint */
             hint: string;
             /** Key */
@@ -43446,4 +43448,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 2499b63fa559d0ba86af3217b8ab1c94880126a0f16813983131eba14013937a
+// vertrag-sha256: 6a42009bbc9bb085857a9f0c7c06e3594d713e5a61d5760d647ca1681b364648

@@ -320,7 +320,7 @@ test.describe("Lotti-Knopf und -Fenster (Teil 2)", () => {
     // Die Einstellung wohnt im Gerät, nicht im Konto: Wem Lotti auf dem
     // Telefon im Weg ist, dem ist sie am Monitor vielleicht recht.
     await page.goto("/account");
-    await page.getByRole("switch", { name: "Lotti-Knopf ausblenden" }).click();
+    await page.getByRole("switch", { name: "Lotti-Knopf anzeigen" }).click();
     await page.goto("/dashboard");
     await expect(page.getByRole("heading").first()).toBeVisible();
     await expect(knopf(page)).toBeHidden();
