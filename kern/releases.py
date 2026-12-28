@@ -340,7 +340,7 @@ RELEASES: tuple[Release, ...] = (
                 color="signal",
                 media=Media(
                     kind="video", src="/neuigkeiten/4.0.0/sitzung.mp4", poster="/neuigkeiten/4.0.0/sitzung.webp",
-                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=45.6, sound=True,
+                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=47.9, sound=True,
                     alt="Drei Tage vor der Ratssitzung vom 21. Dezember 2026: der Verlauf "
                         "mit einer Station je Punkt, dann die Seite zu den Mensen der "
                         "Grundschulen. Auf die Frage, was das Mittagessen künftig kostet, "
@@ -349,7 +349,7 @@ RELEASES: tuple[Release, ...] = (
                 media_narrow=Media(
                     kind="video", aspect="6/13",
                     src="/neuigkeiten/4.0.0/sitzung-mobil.mp4", poster="/neuigkeiten/4.0.0/sitzung-mobil.webp",
-                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=42.3, sound=True,
+                    cover="/neuigkeiten/4.0.0/sitzung-titel.webp", duration=43.7, sound=True,
                     alt="Dasselbe am Telefon: der Verlauf der Sitzung, die Seite zu den "
                         "Mensen der Grundschulen, eine Frage zum Preis und die Antwort "
                         "mit ihrer Quelle.",

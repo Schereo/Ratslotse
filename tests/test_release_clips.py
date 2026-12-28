@@ -121,12 +121,22 @@ def test_schnitte_fallen_aus_dem_plan_und_der_zeitachse():
     a = _aufnahme(cuts=[(103.0, 106.0)],
                   beats=[{"t": 107.0, "x": 1, "y": 2, "tap": True, "box": None}],
                   steps=[{"t": 102.0, "text": "eins"}, {"t": 106.5, "text": "zwei"}])
-    plan = release_clips.cut_plan(a.frames, a.begin, a.end, [(103.0, 106.0)])
+    plan = release_clips.cut_plan(a.frames, a.begin, a.end, [(103.0, 106.0, 0.0)])
     assert sum(d for _, d in plan) == pytest.approx(8.0 - 3.0)
     z = release_clips.remotion_timeline(a)
     assert z["duration"] == pytest.approx(5.0)
     assert z["beats"][0]["t"] == pytest.approx(3.0)     # 107 − 101 − 3
     assert [s["t"] for s in z["steps"]] == pytest.approx([1.0, 2.5])
+
+
+def test_geraffte_wartezeit_bleibt_als_zeitraffer():
+    a = _aufnahme(steps=[{"t": 102.0, "text": "eins"}, {"t": 107.0, "text": "zwei"}])
+    a.manifest["cuts"] = [{"a": 103.0, "b": 107.0, "auf": 0.5}]
+    plan = release_clips.cut_plan(a.frames, a.begin, a.end, release_clips.cut_spans(a.manifest))
+    z = release_clips.remotion_timeline(a)
+    assert sum(d for _, d in plan) == pytest.approx(z["duration"]) == pytest.approx(4.5)
+    assert z["raffer"] == [{"von": 2.0, "bis": 2.5}]      # four seconds in half a second
+    assert z["steps"][1]["t"] == pytest.approx(2.5)
 
 
 def test_hinweis_kommt_nach_der_ankunft_und_steht_bis_er_gelesen_ist():

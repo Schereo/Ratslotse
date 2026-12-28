@@ -17,7 +17,7 @@ const meta = {
 };
 const beispiel: ClipProps = {
   ...meta, video: "roh.mp4", letztesBild: "letztes-bild.png",
-  timeline: { width: 1280, height: 800, duration: 10, beats: [], steps: [], hinweise: [], navigations: [], startUrl: "http://localhost/dashboard" },
+  timeline: { width: 1280, height: 800, duration: 10, beats: [], steps: [], hinweise: [], raffer: [], navigations: [], startUrl: "http://localhost/dashboard" },
 };
 
 export const Root: React.FC = () => (

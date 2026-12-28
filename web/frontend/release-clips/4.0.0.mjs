@@ -25,6 +25,8 @@
 // bleibt ohne Kacheln: Lokal fehlt der Schlüssel, jede Kachel trüge „API KEY
 // REQUIRED“ (lib/basemap.ts).
 
+import http from 'node:http';
+
 const RAT = '/council/sitzung?ksinr=4715';
 const punkt = (nr) => `/council/punkt?ksinr=4715&top=${encodeURIComponent(nr)}`;
 const DATUM = '2027-01-04T10:00:00+01:00';
@@ -46,21 +48,41 @@ async function vorher(page) {
   });
 }
 
-/** Echte Antworten aufheben und wiedergeben — wie in 3.0.0.mjs: Solange nicht
- *  `wiedergeben()` lief, geht jede Frage wirklich ans Modell. */
+/** Echte Antworten aufheben und wiedergeben: Solange nicht `wiedergeben()`
+ *  lief, geht jede Frage wirklich ans Modell. Played back in the pace they came
+ *  in: until 28.12.2026 the whole answer was there at once, and the clip looked
+ *  as if nobody ever had to wait (Tim). `route.fulfill` cannot stream, so the
+ *  request goes to a small server that writes the pieces at their old times. */
 async function echteAntworten(page, muster) {
   const band = [];
-  let abspielen = false;
-  let naechste = 0;
-  await page.route(muster, async (route) => {
-    if (route.request().method() !== 'POST') return route.continue();
-    if (abspielen) return band[naechste] ? route.fulfill(band[naechste++]) : route.continue();
-    const r = await route.fetch({ timeout: 180_000 });
-    const aufnahme = { status: r.status(), headers: r.headers(), body: await r.body() };
-    band.push(aufnahme);
-    return route.fulfill(aufnahme);
+  let abspielen = null;
+  const server = http.createServer(async (_, antwort) => {
+    const { status, kopf, stuecke } = band[abspielen];
+    antwort.writeHead(status, kopf);
+    const los = Date.now();
+    for (const { nach, daten } of stuecke) {
+      await new Promise((r) => { setTimeout(r, Math.max(0, nach - (Date.now() - los))); });
+      antwort.write(daten);
+    }
+    antwort.end();
   });
-  return { wiedergeben(nr = 0) { abspielen = true; naechste = nr; }, get anzahl() { return band.length; } };
+  await new Promise((r) => { server.listen(0, '127.0.0.1', r); });
+  server.unref();
+  await page.route(muster, async (route) => {
+    const frage = route.request();
+    if (frage.method() !== 'POST') return route.continue();
+    if (abspielen !== null) return route.continue({ url: `http://127.0.0.1:${server.address().port}/` });
+    const kopf = Object.fromEntries(Object.entries(await frage.allHeaders())
+      .filter(([k]) => !/^(:|host$|connection$|content-length$|accept-encoding$)/.test(k)));
+    const los = Date.now();
+    const r = await fetch(frage.url(), { method: 'POST', headers: { ...kopf, 'accept-encoding': 'identity' }, body: frage.postData() });
+    const stuecke = [];
+    for await (const daten of r.body) stuecke.push({ nach: Date.now() - los, daten: Buffer.from(daten) });
+    band.push({ status: r.status, kopf: { 'content-type': r.headers.get('content-type') }, stuecke });
+    console.error(`Antwort in ${((Date.now() - los) / 1000).toFixed(1)} s, ${stuecke.length} Stücke`);
+    return route.fulfill({ status: r.status, headers: band.at(-1).kopf, body: Buffer.concat(stuecke.map((x) => x.daten)) });
+  });
+  return { wiedergeben(nr = 0) { abspielen = nr; }, get anzahl() { return band.length; } };
 }
 
 const geladen = (page) => page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
@@ -68,6 +90,15 @@ const mitNutzung = async (page, pause) => {
   const knopf = page.locator('button:has-text("KI nutzen, nicht merken"):visible');
   if (await knopf.count()) { await knopf.first().click(); await pause(0.8); }
 };
+/** Until the text has stopped growing for a second: the answer is all there.
+ *  Returns the seconds it stood still (`raffe`). */
+const steht = (ziel) => ziel.evaluate((el) => new Promise((fertig) => {
+  let laenge = -1, seit = 0;
+  const uhr = setInterval(() => {
+    if (el.innerText.length !== laenge) { laenge = el.innerText.length; seit = Date.now(); }
+    else if (Date.now() - seit > 1000) { clearInterval(uhr); fertig((Date.now() - seit) / 1000); }
+  }, 100);
+}));
 /** Eine Karte in Lesehöhe rollen, damit Lupe und Untertitel Platz haben. */
 const obenAn = async (ziel, abstand, pause) => {
   await ziel.evaluate((el, a) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - a, behavior: 'smooth' }), abstand);
@@ -141,7 +172,7 @@ async function analyse({ page, goto, begin, click, look, type, pause, say, bei, 
   await pause(2.4);
 }
 
-async function sitzung({ page, goto, begin, click, look, type, pause, say, bei, lupe, ohne, opener, cover }, mobil) {
+async function sitzung({ page, goto, begin, click, look, type, pause, say, bei, lupe, ohne, raffe, opener, cover }, mobil) {
   const text = 'Was kostet das Mittagessen künftig?';
   const nr = 'Ö 7.1';
   const feld = 'input[placeholder^="Deine Frage"]:visible, textarea[placeholder^="Deine Frage"]:visible';
@@ -219,8 +250,11 @@ async function sitzung({ page, goto, begin, click, look, type, pause, say, bei, 
   await type(page.locator(feld).first(), text);
   await pause(0.3);
   await click(senden(), { stumm: true });
-  await ohne(() => zitat().waitFor({ timeout: 60_000 }), { zeige: 0.6 });
-  await pause(1.0);
+  await raffe(async () => {
+    await zitat().waitFor({ timeout: 90_000 });
+    return steht(page.locator('[aria-label="Gespräch"]:visible').first());
+  }, { auf: 2.4, an: page.locator('section:has(#frag-den-rat):visible').first() });
+  await pause(0.8);
   const antwort = zitat().locator('xpath=ancestor::*[self::p or self::div][1]');
   say('Antwort mit Quelle');
   if (mobil) await obenAn(page.locator('[aria-label="Gespräch"]:visible').first(), 110, pause);

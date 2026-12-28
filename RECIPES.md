@@ -287,9 +287,13 @@ The things people forget:
    magnifier (`bei(ziel)` puts it somewhere else, `{stumm: true}` leaves out a
    click on the way), a **magnifier** (`lupe(ziel)`)
    instead of zooming in for whatever should be read, and an outro with the way
-   in the browser **and** in the app. `ohne(async () => …)` cuts out loading
-   time until no grey placeholder is left (`zeige` keeps the first seconds if
-   the waiting itself shows something), `vorwaermen` calls the pages once before recording (otherwise the dev
+   in the browser (the way in the app joins it once `APP_IN_STORE` in
+   `scripts/release_clips.py` is on: nobody should look for an app that is not
+   out yet). `ohne(async () => …)` cuts out loading
+   time until no grey placeholder is left; where the waiting belongs to the
+   story, an answer being written, `raffe(async () => …, {auf, an})` keeps it as
+   a time lapse with the badge „Vorgespult“, otherwise it looks as if nobody
+   ever had to wait. `vorwaermen` calls the pages once before recording (otherwise the dev
    server compiles in the middle of the clip). Each clip also gets a title
    image without text (`<name>-titel.webp`) for the card's tile. A note pops up
    when pointer and camera have arrived, and the click waits until it has been

@@ -19,6 +19,7 @@ import {
 } from "./Bausteine";
 import { Hinweis } from "./Hinweis";
 import { Klicks } from "./Klick";
+import { Raffer } from "./Raffer";
 import type { Beat, Box, ClipProps, Ort } from "./typen";
 
 export const INTRO_HOCH = 2.4;
@@ -165,6 +166,9 @@ export const HochClip: React.FC<ClipProps> = (props) => {
         </div>
       )}
 
+      {tv >= 0 && tv < duration && (
+        <Raffer raffer={props.timeline.raffer} t={tv} breite={BREITE_HOCH} schrift={38} rand={36} tief={0.37} lage={(box) => lage({ box })} />
+      )}
       {tv >= 0 && tv < duration && (
         <Hinweis notizen={props.timeline.hinweise} t={tv} farbeName={props.farbe} lage={lage} ruhe={150}
           masse={{ breite: BREITE_HOCH, hoehe: HOEHE, schrift: 48, zeile: 760, rand: 36 }} />

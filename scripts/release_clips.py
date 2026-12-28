@@ -387,15 +387,22 @@ def assemble(plan: list[tuple[Path, float]], ziel: Path, crop: tuple[int, int] |
 # Ziels, `say()`-Schritte, Seitenwechsel) kommt aus dem Recorder; nichts
 # wird geraten.
 
-def cut_mapper(cuts: list[tuple[float, float]]):
-    """Uhrzeit → Uhrzeit ohne die herausgeschnittenen Spannen (``ohne()``)."""
+def cut_spans(manifest: dict | None) -> list[tuple[float, float, float]]:
+    """``(from, to, seconds left)``: ``ohne()`` leaves nothing of a wait,
+    ``raffe()`` a time lapse."""
+    return [(c["a"], c["b"], c.get("auf", 0.0)) for c in (manifest or {}).get("cuts", [])]
+
+
+def cut_mapper(cuts: list[tuple[float, float, float]]):
+    """Uhrzeit → Uhrzeit im Clip: ohne die herausgeschnittenen Spannen
+    (``ohne()``), die gerafften (``raffe()``) entsprechend kürzer."""
     def abbilden(t: float) -> float:
-        return t - sum(max(0.0, min(t, b) - a) for a, b in cuts)
+        return t - sum(max(0.0, min(t, b) - a) * (1 - auf / (b - a)) for a, b, auf in cuts)
     return abbilden
 
 
 def cut_plan(frames: list[tuple[float, Path]], begin: float | None, end: float,
-             cuts: list[tuple[float, float]]) -> list[tuple[Path, float]]:
+             cuts: list[tuple[float, float, float]]) -> list[tuple[Path, float]]:
     """Wie ``frame_plan``, aber ohne die Spannen in ``cuts``: Jedes Bild steht
     so lange, wie von seiner Zeit NICHT herausgeschnitten ist."""
     start = clip_start(frames, begin)
@@ -418,7 +425,7 @@ def remotion_timeline(aufnahme: Recording) -> dict:
     herausgeschnittenen Wartezeiten."""
     m = aufnahme.manifest or {}
     start = clip_start(aufnahme.frames, aufnahme.begin)
-    abbilden = cut_mapper([(c["a"], c["b"]) for c in m.get("cuts", [])])
+    abbilden = cut_mapper(cut_spans(m))
     rel = lambda t: round(abbilden(t) - abbilden(start), 3)  # noqa: E731
     davor = [n["url"] for n in m.get("navigations", []) if n["t"] <= start]
     return {
@@ -440,6 +447,9 @@ def remotion_timeline(aufnahme: Recording) -> dict:
         "keys": [rel(t) for t in m.get("keys", [])],
         # Where the note of each step stands (web/clips/src/Hinweis.tsx).
         "orte": [{**o, "t": rel(o["t"]), "bis": rel(o["bis"])} for o in m.get("orte", [])],
+        # A time lapse carries a badge (web/clips/src/Raffer.tsx).
+        "raffer": [{"von": rel(c["a"]), "bis": rel(c["b"]), **({"box": c["box"]} if c.get("box") else {})}
+                   for c in m.get("cuts", []) if c.get("auf")],
     }
 
 
@@ -561,6 +571,7 @@ def place_notes(zeitachse: dict, komposition: str) -> tuple[dict, list[tuple[flo
         "beats": [beat_neu(k, b) for k, b in enumerate(beats)],
         "steps": [{**x, "t": ab(x["t"])} for x in steps],
         "navigations": [{**n, "t": ab(n["t"])} for n in zeitachse["navigations"]],
+        "raffer": [{**r, "von": ab(r["von"]), "bis": ab(r["bis"])} for r in zeitachse.get("raffer", [])],
         "hinweise": [{**{k: v for k, v in h.items() if k not in ("da", "weg")}, "von": bis(h["da"]), "bis": ab(h["weg"])}
                      for h in roh],
     }
@@ -665,6 +676,16 @@ def remotion_meta(version: str, meta: dict) -> dict:
     }
 
 
+#: The app is not in the App Store yet (28.12.2026). Until then no clip for the
+#: browser says where to find something "in der App": people would look for an
+#: app that does not exist for them (Tim). The app's own clip keeps its path.
+APP_IN_STORE = False
+
+
+def browser_meta(meta: dict) -> dict:
+    return meta if APP_IN_STORE else {**meta, "app": []}
+
+
 #: Ausgabegröße je Komposition (Faktor auf die Komposition) und Qualität.
 #: Bis 10/2026 renderte alles mit ``--scale=0.8`` — der Browser-Clip also
 #: 1280×720, darin die 1280 px breite Seite verkleinert auf rund 1000 px, und
@@ -734,7 +755,7 @@ def schnitt_remotion(version: str, name: str, aufnahme: Recording, ziel: Path, t
         raise SystemExit(f"Remotion fehlt — einmal `npm ci` in {CLIPS}.")
     oeffentlich = tmp / "public"
     oeffentlich.mkdir()
-    schnitte = [(c["a"], c["b"]) for c in (aufnahme.manifest or {}).get("cuts", [])]
+    schnitte = cut_spans(aufnahme.manifest)
     plan = cut_plan(aufnahme.frames, aufnahme.begin, aufnahme.end, schnitte)
     assemble(plan, oeffentlich / "roh.mp4")
     zeitachse, halte = place_notes(remotion_timeline(aufnahme), "WebClip")
@@ -742,7 +763,7 @@ def schnitt_remotion(version: str, name: str, aufnahme: Recording, ziel: Path, t
     steady_recording(oeffentlich / "roh.mp4", name)
     ffmpeg("-sseof", "-0.1", "-i", str(oeffentlich / "roh.mp4"), "-frames:v", "1", "-update", "1",
            str(oeffentlich / "letztes-bild.png"))
-    meta = remotion_meta(version, (aufnahme.manifest or {}).get("meta", {}))
+    meta = browser_meta(remotion_meta(version, (aufnahme.manifest or {}).get("meta", {})))
     titel_lotti = (aufnahme.manifest or {}).get("meta", {}).get("titelbild_lotti", "standbild-zeigt-links.png")
     for bild in {meta["lotti"], titel_lotti}:
         shutil.copy(LOTTI / bild, oeffentlich / bild)
@@ -781,7 +802,7 @@ def schnitt_remotion_hoch(version: str, name: str, aufnahme: Recording, ziel: Pa
         raise SystemExit(f"Remotion fehlt — einmal `npm ci` in {CLIPS}.")
     oeffentlich = tmp / "public"
     oeffentlich.mkdir()
-    schnitte = [(c["a"], c["b"]) for c in (aufnahme.manifest or {}).get("cuts", [])]
+    schnitte = cut_spans(aufnahme.manifest)
     plan = cut_plan(aufnahme.frames, aufnahme.begin, aufnahme.end, schnitte)
     assemble(plan, oeffentlich / "roh.mp4")
     zeitachse, halte = place_notes(remotion_timeline(aufnahme), "HochClip")
@@ -789,7 +810,7 @@ def schnitt_remotion_hoch(version: str, name: str, aufnahme: Recording, ziel: Pa
     steady_recording(oeffentlich / "roh.mp4", name)
     ffmpeg("-sseof", "-0.1", "-i", str(oeffentlich / "roh.mp4"), "-frames:v", "1", "-update", "1",
            str(oeffentlich / "letztes-bild.png"))
-    meta = {**remotion_meta(version, (aufnahme.manifest or {}).get("meta", {})), "ort": "browser"}
+    meta = {**browser_meta(remotion_meta(version, (aufnahme.manifest or {}).get("meta", {}))), "ort": "browser"}
     shutil.copy(LOTTI / meta["lotti"], oeffentlich / meta["lotti"])
     props = {**meta, "video": "roh.mp4", "letztesBild": "letztes-bild.png", "timeline": zeitachse}
     ziel.mkdir(parents=True, exist_ok=True)

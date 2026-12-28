@@ -33,6 +33,9 @@ export type Notiz = {
   frei?: Ort[];
 };
 
+/** A wait that runs as a time lapse (`raffe()`); the badge stands at `box`. */
+export type Raffung = { von: number; bis: number; box?: Box };
+
 export type Zeitachse = {
   width: number;
   height: number;
@@ -41,6 +44,7 @@ export type Zeitachse = {
   /** `say()` des Drehbuchs: ab `t` steht dieser Schritt im Bild. */
   steps: { t: number; text: string }[];
   hinweise: Notiz[];
+  raffer: Raffung[];
   navigations: { t: number; url: string }[];
   startUrl: string;
   /** The moment that also opens the clip, and what the camera looks at (`opener()`). */

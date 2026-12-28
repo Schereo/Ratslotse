@@ -133,16 +133,18 @@ export function Intro({ meta, deckkraft, hoch = false }: { meta: Meta; deckkraft
   );
 }
 
-/** „So findest du es“ — Weg im Browser und in der App. */
+/** „So findest du es“ — the way to it. Without a way in the app the line „Im
+ *  Browser“ goes as well: it would only make people look for the app (Tim, 28.12.2026). */
 export function Outro({ meta, ab, deckkraft, hoch = false }: { meta: Meta; ab: number; deckkraft: number; hoch?: boolean }) {
   const { fps } = useVideoConfig();
-  const zeile = (titel: string, glieder: string[], verzug: number) => (
+  const imBrowser = meta.app.length > 0 ? "Im Browser" : null;
+  const zeile = (titel: string | null, glieder: string[], verzug: number) => (
     <>
-      <div style={{
+      {titel && <div style={{
         marginTop: hoch ? 40 : 28, fontFamily: INTER, fontSize: hoch ? 36 : 22, color: C.muted, fontWeight: 700,
         textTransform: "uppercase", letterSpacing: "0.1em",
-      }}>{titel}</div>
-      <div style={{ marginTop: hoch ? 18 : 12 }}><Weg glieder={glieder} ab={ab + Math.round(verzug * fps)} groesse={hoch ? 46 : 28} /></div>
+      }}>{titel}</div>}
+      <div style={{ marginTop: titel ? (hoch ? 18 : 12) : hoch ? 44 : 30 }}><Weg glieder={glieder} ab={ab + Math.round(verzug * fps)} groesse={hoch ? 46 : 28} /></div>
     </>
   );
   return (
@@ -151,10 +153,9 @@ export function Outro({ meta, ab, deckkraft, hoch = false }: { meta: Meta; ab: n
         <div style={{ fontFamily: BRICOLAGE, fontWeight: 800, fontSize: hoch ? 110 : 62, color: C.fg, lineHeight: 1.05 }}>
           So findest du es
         </div>
-        {hoch ? (meta.ort === "browser" ? zeile("Im Browser", meta.weg, 0.3) : zeile("In der App", meta.app, 0.3)) : (
+        {hoch ? (meta.ort === "browser" ? zeile(imBrowser, meta.weg, 0.3) : zeile("In der App", meta.app, 0.3)) : (
           <>
-            {zeile("Im Browser", meta.weg, 0.3)}
-            {/* Leer, wenn es das Feature in der App nicht gibt (4.0.0: Themenseiten). */}
+            {zeile(imBrowser, meta.weg, 0.3)}
             {meta.app.length > 0 && zeile("In der App", meta.app, 0.6)}
           </>
         )}
