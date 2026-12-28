@@ -816,21 +816,26 @@ iOS-Schrift.
   Beschlüssen („Ort · 147 Beschlüsse und Berichte“), höchstens zwei, nur auf
   der ersten Seite ohne Filter.
 - **Kopf der Suche** (`components/council-search/`, Schalter
-  `suche-vorgaenge`): Feld, Filter, dann höchstens **eine** gestaltete
-  Themenseite mit Bild, Name und einem Satz (`ThemenseiteKarte`), daneben am
-  Rechner bzw. darunter am Handy die Zeile „Frag den Rat: …“ (`FragZeile`) mit
-  der Frage, die sie stellt. Es gibt nur diesen einen Weg zu Frag den Rat;
-  eine ganze Frage im Feld geht wörtlich mit, dann steht die Zeile getönt
-  zuoberst. Weitere Themen mit dem Wort im Namen teilen sich die Zeile „Auch:“.
-  - **Zahl und Reihenfolge stehen direkt über der Liste:** „136 Vorgänge · 189
-    Beratungen“, gegenüber der Umschalter Neueste | Wichtigste, alles Seltene
-    hinter „Mehr“. Der KI-Stern hängt einmal an der Zahl, er steht für alle
-    Kurztexte darunter. Ab `md` stehen am rechten Rand derselben Zeile die
-    kleinen Seitenzahlen, neben einer Vorschau über deren Spalte.
-  - **Am Handy** öffnet ein Zeichen im Feld die Filter an Ort und Stelle, kein
-    Blatt von unten. Was gefiltert ist, steht als Chip mit × unter dem Feld,
-    ebenso eine Reihenfolge außer Neueste und Wichtigste. Der Knopf „20
-    Vorgänge anzeigen“ schließt die Filter und führt an den Listenanfang.
+  `suche-vorgaenge`): Das Suchfeld ist das eine Element, das man bedient; alles
+  andere ordnet sich unter („mir passiert im Header so viel“, Tim 28.12.2026).
+  Mit leerem Feld stehen dort nur Feld, Große Themen und die Liste.
+  - **Filter: ein Knopf im Feld**, am Rechner mit Wort, am Handy als Zeichen. Er
+    öffnet die Filter an Ort und Stelle, kein Blatt von unten, keine Reihe
+    einzelner Pillen. Was gefiltert ist, steht als Chip mit × unter dem Feld.
+    Der Knopf „20 Vorgänge anzeigen“ schließt die Filter und führt an den
+    Listenanfang.
+  - **Mit Suchwort** höchstens **eine** gestaltete Themenseite mit Bild, Name und
+    einem Satz (`ThemenseiteKarte`), daneben am Rechner bzw. darunter am Handy
+    die Zeile „Frag den Rat: …“ (`FragZeile`) mit der Frage, die sie stellt. Es
+    gibt nur diesen einen Weg zu Frag den Rat, und nur, wenn es etwas zu fragen
+    gibt; ohne Suchwort genügt das Menü. Eine ganze Frage im Feld geht wörtlich
+    mit, dann steht die Zeile getönt zuoberst. Weitere Themen mit dem Wort im
+    Namen teilen sich die Zeile „Auch:“.
+  - **Zahl und Reihenfolge stehen direkt über der Liste:** links „136 Vorgänge ·
+    189 Beratungen“ (über dem ganzen Bestand nur die erste Zahl), rechts ein
+    leises Menü mit allen Reihenfolgen und ab `md` „Seite 1 von 7“ mit zwei
+    Pfeilen; die einzelnen Seitenzahlen stehen nur unter der Liste. Der KI-Stern
+    hängt einmal an der Zahl, er steht für alle Kurztexte darunter.
 - **Vorgangskarte** (`MatterCard`, seit 4.0.0): ein Treffer je Vorgang, nicht je
   Beratung. Titel, Kurzfassung (amtlicher Text nur ohne sie), eine Zeile mit
   Vorlage, Betrag und Abstimmung, dazu die **Stationen**: Punkt in der

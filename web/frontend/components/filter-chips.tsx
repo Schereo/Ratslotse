@@ -21,7 +21,6 @@ const chipBase =
 
 export function ChipPopover({
   label,
-  name = label,
   value,
   display,
   options,
@@ -31,8 +30,6 @@ export function ChipPopover({
   defaultValue,
 }: {
   label: string;
-  /** What the chip is called for screen readers, where `label` is too short to say it. */
-  name?: string;
   value: string;
   /** Anzeige des aktiven Werts (Fallback: Options-Label). */
   display?: string;
@@ -55,7 +52,7 @@ export function ChipPopover({
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label={current !== label ? `${name}: ${current}` : name}
+          aria-label={current !== label ? `${label}: ${current}` : label}
           className={cn(
             chipBase,
             active
