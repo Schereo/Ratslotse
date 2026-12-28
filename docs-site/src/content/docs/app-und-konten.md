@@ -1524,13 +1524,14 @@ mit den echten Mengen aus `kern/notify.py`.
 **Die Reihenfolge.** Im Browser kommen die Themen (Schritt 2) VOR den Stadtteilen
 (Schritt 3). Bis 30.09.2026 war es umgekehrt, und neue Konten nahmen fast nur
 Stadtteile: Eine Karte mit einem Klick je Fläche ist die leichteste Wahl im
-ganzen Ablauf. Die Themen stehen als Kacheln mit einem kleinen, flach
-gezeichneten Bild, in dem manchmal Lotti, ein Küken oder Krissi mitspielen
-(`public/themen/<key>.webp`, erzeugt von `scripts/themen_grafiken.py`), in
+ganzen Ablauf. Die Themen stehen als Kacheln mit einem kleinen 3D-Bild,
+in dem Lotti und ihre Küken Mila und Fiete mitspielen
+(`public/themen/<key>.webp`, gerendert in der Blender-Werkstatt des Repos
+ratslotse-social), in
 einer von Hand gemischten Reihenfolge (`ANZEIGE` in `council/city_topics.py`)
 statt nach Zahl. Die Gremien im ersten Schritt tragen je eine Lotti mit einem
 Requisit (`public/gremien/<key>.webp`, Zuordnung in `lib/committees.ts`,
-erzeugt mit `scripts/themen_grafiken.py --satz gremien`); `GET /api/topics`
+aus derselben Werkstatt); `GET /api/topics`
 liefert für ein Thema, das so heißt wie ein Stadtthema, `image_key` — daran
 hängt das Bild auf der Themen-Karte. Der Assistent nimmt höchstens **drei Stadtteile** an; mehr
 lassen sich später unter „Themen" anlegen.

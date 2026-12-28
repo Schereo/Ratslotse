@@ -1241,8 +1241,8 @@ function istPlannummer(name: string): boolean {
   return /\b(?:vorhabenbezogener\s+)?(?:bebauungs|flächennutzungs)plan\s+[\dSNOWM]/i.test(name);
 }
 
-/** Die Stadtthemen als Kacheln mit Bild — flach gezeichnet, dünne Kontur, Markenfarben, und
- *  manchmal spielt ein Gast aus Lottis Welt mit (`public/themen/`, erzeugt von `scripts/themen_grafiken.py`).
+/** Die Stadtthemen als Kacheln mit Bild — kleine matte 3D-Szenen, in denen Lotti und ihre
+ *  Küken mitspielen (`public/themen/`; Szenen in ratslotse-social, `studio/blender/zeichen_themen.py`).
  *
  *  Kacheln statt Pillen, seit Neue Konten fast nur Stadtteile wählten
  *  (30.09.2026): „Bus und Bahn" als Text neben einem Stadtteil ist abstrakt, ein
