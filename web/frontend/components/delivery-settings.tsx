@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BellRing } from "lucide-react";
+import Image from "next/image";
+import { ChevronDown } from "lucide-react";
 import { Columns } from "@/components/account/columns";
 import { SettingRow } from "@/components/account/setting-row";
+import { Aufklapp } from "@/components/aufklapp";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { Button, Card, CardListSkeleton, Switch, toast } from "@/components/ui";
+import { Card, CardListSkeleton, Switch, toast } from "@/components/ui";
 import type { DeliveryChannel, User } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import type { ApiAntwort } from "@/lib/vertrag";
@@ -23,6 +25,22 @@ const FLASH_ROW =
   "bg-primary/10 shadow-[0_0_0_6px_hsl(var(--primary)/0.1)] outline outline-2 outline-offset-[6px] outline-primary";
 
 type NotifyPrefs = ApiAntwort<"/account/notifications">;
+type NotifyKind = NotifyPrefs["kinds"][number];
+
+/** One message the way it lies in the inbox or on the lock screen. */
+function SampleMessage({ kind }: { kind: NotifyKind }) {
+  return (
+    <div className="rounded-xl border border-border bg-muted/50 p-3.5">
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <Image src="/icon-192.png" alt="" width={20} height={20} className="h-5 w-5 rounded" />
+        <span className="font-medium text-foreground">Ratslotse</span>
+        <span className="ml-auto">Beispiel</span>
+      </div>
+      <p className="mt-2 text-sm font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">{kind.sample.title}</p>
+      <p className="mt-1 line-clamp-3 text-[13px] leading-snug text-muted-foreground">{kind.sample.body}</p>
+    </div>
+  );
+}
 
 /** Reiter „Benachrichtigungen“ (RL-702, Design 6a; erweitert nach 30a/E): **erst wo,
  *  dann wofür.** Oben E-Mail und Push als unabhängige Schalter (intern weiter
@@ -31,7 +49,11 @@ type NotifyPrefs = ApiAntwort<"/account/notifications">;
  *
  *  Die Anlass-Liste kommt vom Server (`GET /account/notifications`) statt hier
  *  hartkodiert zu stehen: Sonst fiele ein neu dazugekommener Anlass erst auf,
- *  wenn sich jemand über eine unabschaltbare Meldung ärgert. */
+ *  wenn sich jemand über eine unabschaltbare Meldung ärgert.
+ *
+ *  Shown instead of explained: a row says only when a message comes; what it
+ *  looks like is the sample — beside the list where there is room, folded open
+ *  under the row on a phone. */
 export function DeliverySettings() {
   const { user, refresh } = useAuth();
 
@@ -48,16 +70,6 @@ export function DeliverySettings() {
     },
     onError: (err) =>
       toast.error(err instanceof ApiError ? err.message : "Konnte nicht gespeichert werden."),
-  });
-
-  const testMutation = useMutation({
-    mutationFn: () => api.post<{ sent: string[] }>("/account/test-notification", {}),
-    onSuccess: (d) =>
-      d.sent.length > 0
-        ? toast.success(`Test unterwegs: ${d.sent.map((s) => (s === "email" ? "E-Mail" : "Push")).join(" + ")}.`)
-        : toast.error("Die Test-Mitteilung konnte nicht gesendet werden. Prüfe bitte, ob E-Mail oder Push aktiviert ist."),
-    onError: (err) =>
-      toast.error(err instanceof ApiError ? err.message : "Test konnte nicht gesendet werden."),
   });
 
   const qc = useQueryClient();
@@ -88,6 +100,11 @@ export function DeliverySettings() {
   // lib/public-routes.ts) — und als Query statt #-Anker, weil nur Pfad + Query
   // den Login-Umweg über ?weiter= überleben.
   const [flashZiel, setFlashZiel] = useState<string | null>(null);
+  // Whose sample is shown. The first one from the start, so that nobody has to
+  // discover that the rows open; a mail link starts with the row it means.
+  const [picked, setPicked] = useState<string | null>(() =>
+    typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("zeig"));
+  const [folded, setFolded] = useState(false);
   const jumped = useRef(false);
   const prefsData = prefsQuery.data;
   useEffect(() => {
@@ -124,6 +141,11 @@ export function DeliverySettings() {
 
   // Die Überschriften kommen mit den Anlässen; die Reihenfolge ist die der Liste.
   const kinds = prefsQuery.data?.kinds ?? [];
+  const shown = kinds.find((k) => k.key === picked) ?? kinds[0];
+  const pick = (key: string) => {
+    setFolded(key === shown?.key && !folded);
+    setPicked(key);
+  };
   const groups = [...new Set(kinds.map((k) => k.group))];
   // Was trotz „aus“ noch per Mail kommt, steht beim Namen da.
   const trotzdem = kinds.filter((k) => IMMER_PER_MAIL.includes(k.key) && k.enabled).map((k) => `„${k.label}“`);
@@ -132,7 +154,7 @@ export function DeliverySettings() {
   const group = (title: string) => (
     <Card key={title} className="p-6">
       <h2 className="font-semibold text-foreground">{title}</h2>
-      <div className="mt-4 space-y-4">
+      <div className="mt-3 space-y-1">
         {kinds.filter((k) => k.group === title).map((k) => {
           // Unter-Option (z. B. „Änderungen an Tagesordnungen" unter N1):
           // eingerückt, und ohne den Eltern-Anlass sichtbar wirkungslos —
@@ -143,6 +165,7 @@ export function DeliverySettings() {
           // gedimmt. Ausgenommen, was auch ohne Kanal per Mail kommt
           // (kern/notify.py: IMMER_PER_MAIL) — sonst gäbe es für genau diese
           // Konten keinen Weg, es abzubestellen.
+          const open = k.key === shown?.key;
           const wirkungslos = (alleAus && !IMMER_PER_MAIL.includes(k.key)) || !elternAn;
           return (
             <div
@@ -153,20 +176,39 @@ export function DeliverySettings() {
               // aus (a11y-ausnahmen.json).
               data-a11y-ausnahme={wirkungslos ? "color-contrast" : undefined}
               className={cn(
-                "scroll-mt-24 rounded-lg transition-shadow duration-300",
-                k.parent && "ml-3 border-l-2 border-border pl-3",
+                "-mx-2 scroll-mt-24 rounded-lg px-2 transition duration-300",
+                k.parent && "ml-1",
                 wirkungslos && "opacity-45",
+                open ? "@3xl/konto:bg-muted/60" : "@3xl/konto:hover:bg-muted/40",
                 flashZiel === k.key && FLASH_ROW,
               )}
             >
-              <SettingRow title={k.label} hint={k.hint}>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  aria-expanded={open && !folded}
+                  onClick={() => pick(k.key)}
+                  className={cn("group min-w-0 flex-1 py-2 text-left", k.parent && "border-l-2 border-border pl-3")}
+                >
+                  <span className="block text-sm font-medium text-foreground">{k.label}</span>
+                  <span className="block text-xs leading-relaxed text-muted-foreground group-hover:text-foreground">
+                    {k.when}
+                    <ChevronDown
+                      aria-hidden
+                      className={cn("ml-1 inline h-3.5 w-3.5 align-[-2px] transition-transform @3xl/konto:hidden", open && !folded && "rotate-180")}
+                    />
+                  </span>
+                </button>
                 <Switch
                   checked={k.enabled}
                   aria-label={k.label}
                   disabled={wirkungslos || kindMutation.isPending}
                   onCheckedChange={(v) => toggleKind(k.key, v)}
                 />
-              </SettingRow>
+              </div>
+              <Aufklapp offen={open && !folded} className="@3xl/konto:hidden">
+                <div className="pb-4 pt-1"><SampleMessage kind={k} /></div>
+              </Aufklapp>
             </div>
           );
         })}
@@ -176,6 +218,7 @@ export function DeliverySettings() {
 
   return (
     <Columns
+      stickyLeft
       left={<>
         <Card className="p-6">
           <h2 className="font-semibold text-foreground">Zustellung</h2>
@@ -217,25 +260,18 @@ export function DeliverySettings() {
               </SettingRow>
             )}
           </div>
-          {/* Ohne Kanal gibt es nichts zu testen — der Knopf würde zuverlässig
-              „Kein Kanal konnte zustellen" melden und wie ein Fehler aussehen. */}
-          {!alleAus && (
-            <Button
-              variant="secondary"
-              size="sm"
-              className="mt-5"
-              onClick={() => testMutation.mutate()}
-              disabled={testMutation.isPending}
-            >
-              <BellRing /> {testMutation.isPending ? "Sende…" : "Test senden"}
-            </Button>
-          )}
         </Card>
-        {groups.slice(0, 1).map(group)}
+        {shown && (
+          <Card className="hidden p-6 @3xl/konto:block">
+            <h2 className="font-semibold text-foreground">So sieht das aus</h2>
+            <p className="mb-4 mt-1 text-sm text-muted-foreground">{shown.label}</p>
+            <SampleMessage kind={shown} />
+          </Card>
+        )}
       </>}
       right={prefsQuery.isPending
-        ? <CardListSkeleton rows={2} />
-        : groups.length > 1 && groups.slice(1).map(group)}
+        ? <CardListSkeleton rows={3} />
+        : groups.length > 0 && groups.map(group)}
     />
   );
 }

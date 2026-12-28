@@ -1015,7 +1015,7 @@ bekommen haben, auch mit einem Themen-Treffer.
 
 | Endpunkt | Zweck |
 |---|---|
-| `GET /api/account/notifications` | Anlässe mit Beschriftung, Vorgabe und Zustand + die geltenden Grenzen |
+| `GET /api/account/notifications` | Anlässe mit Beschriftung, Zeitpunkt, Beispiel-Nachricht, Vorgabe und Zustand + die geltenden Grenzen |
 | `PUT /api/account/notifications` | Schalter setzen; unbekannte Schlüssel werden verworfen |
 
 Die Oberfläche pflegt **keine** eigene Anlass-Liste — sie rendert, was der

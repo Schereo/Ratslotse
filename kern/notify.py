@@ -219,6 +219,56 @@ NOTIFY_GROUP: dict[str, str] = {
 }
 
 
+#: What the settings show for a kind: ``(when, title, body)``. ``when`` is the
+#: line under the switch label, title and body are a real message, composed
+#: once by the functions that send it (N1 to N5 and N9: the parking fees of
+#: December 2026 and the public baths of October). Whoever changes how a
+#: message reads changes its sample here.
+NOTIFY_SAMPLE: dict[str, tuple[str, str, str]] = {
+    N1_TAGESORDNUNG: (
+        "Sobald sie veröffentlicht ist",
+        "Verkehrsausschuss: Tagesordnung ist da",
+        "Vergünstigtes Monatsticket für Oldenburg-Pass-Inhaber · Parkgebühren in Oldenburg erhöhen · "
+        "Abknickende Vorfahrt Rauhehorst/Brookweg"),
+    N1_AENDERUNG: (
+        "Wenn sich danach noch etwas ändert",
+        "Verkehrsausschuss: Tagesordnung geändert",
+        "Ein Punkt ist neu."),
+    N2_THEMA: (
+        "Auch in Gremien ohne Abo",
+        "Parken: am 14. Dezember im Verkehrsausschuss",
+        "17:00 Uhr: Parkgebühren in Oldenburg erhöhen"),
+    N5_VORABEND: (
+        "Um 18 Uhr",
+        "14. Dezember, 17:00 Uhr: Verkehrsausschuss tagt",
+        "Vergünstigtes Monatsticket für Oldenburg-Pass-Inhaber · Parkgebühren in Oldenburg erhöhen"),
+    N3_ERGEBNIS: (
+        "Mit dem Protokoll, oft Wochen später",
+        "Städtischen Bäderbetrieb in einer Gesellschaft bündeln: angenommen",
+        "Im Rat am 26. Oktober 2026 angenommen (mehrheitlich, 4 dagegen)."),
+    N9_SITZUNGSBERICHT: (
+        "Kurz danach, wenn du den Rat abonniert hast",
+        "Aus dem Rat: Parkgebühren und Grundschulessen werden teurer",
+        "Parkgebühren: In allen 3 Parkzonen steigen die Gebühren um 5 Cent je Viertelstunde."),
+    N4_VORGANG: (
+        "Bei jedem neuen Termin",
+        "Parkgebühren ab Februar 2027 erhöhen: Rat am 21. Dezember",
+        "Zu einem Vorgang, den du verfolgst, gibt es Neues."),
+    N6_WOCHE: (
+        "Sonntags um 18 Uhr",
+        "Diese Woche: 3 Beschlüsse zu deinen Themen",
+        "Diese Woche gibt es 3 Beschlüsse zu deinen Themen: 2 angenommen, 1 vertagt."),
+    N7_NEWS: (
+        "Ein paar Mal im Jahr",
+        "Neu bei Ratslotse: Das Erklär-Update",
+        "Lotti erklärt dir, was du siehst · Mein Viertel · Ideen aus anderen Städten"),
+    N8_NOTIZ_EINLADUNG: (
+        "Wenn dich jemand einlädt",
+        "Kim lädt dich zu einer gemeinsamen Notiz ein",
+        "Kim lädt dich ein, gemeinsam eine Notiz zu „Parkgebühren in Oldenburg erhöhen“ zu schreiben."),
+}
+
+
 #: Zustellweg „gar nicht". Wer das wählt, hört von Ratslotse nichts mehr —
 #: keine Meldung, kein Bündel, keine Erinnerung. Ausnahme: die Release-
 #: Ankündigung (``IMMER_PER_MAIL``).
