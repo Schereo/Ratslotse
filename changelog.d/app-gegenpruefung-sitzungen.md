@@ -1,6 +1,6 @@
 ---
 kategorie: behoben
-schalter: punkt-seite
+schalter: punkt-seite, app-oeffentlich
 wirkung: keine — Fehlerbehebungen an der Darstellung
 ---
 

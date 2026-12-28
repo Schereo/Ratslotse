@@ -641,6 +641,15 @@ FEATURES: dict[str, Feature] = {
                     "entscheidet Tim, ob neben Admins noch jemand die Ergebnisse sieht.",
         docs="sitzungen#live-faktencheck",
     ),
+    "app-oeffentlich": Feature(
+        key="app-oeffentlich",
+        description="Die App für iPhone und iPad darf öffentlich genannt werden (Tim, 28.12.2026: erst, wenn "
+                    "sie im App Store ist). Bis dahin bleiben Changelog-Einträge nur über die App "
+                    "(`schalter: app-oeffentlich`) beim Versionsschnitt liegen.",
+        fertig_wenn="Die App steht im App Store und die liegen gebliebenen Einträge sind mit "
+                    "`--freigeben app-oeffentlich` ausgeliefert.",
+        docs="app-und-konten#native-app-swiftui",
+    ),
     "startseite-suche": Feature(
         key="startseite-suche",
         description="Neue Startseite für Gäste: Suchfeld mit Vorschau im Kopf, eine ganze Frage "
