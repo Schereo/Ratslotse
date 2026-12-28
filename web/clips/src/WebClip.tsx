@@ -16,6 +16,7 @@ import {
 import { Hinweis } from "./Hinweis";
 import { Klicks } from "./Klick";
 import { Zeiger } from "./Zeiger";
+import { Raffer } from "./Raffer";
 import type { Beat, Box, ClipProps, Ort } from "./typen";
 
 export const INTRO = 2.2;   // Sekunden
@@ -278,6 +279,9 @@ export const WebClip: React.FC<ClipProps> = (props) => {
       <Sequence from={aufnahmeVon} durationInFrames={aufnahmeBilder} layout="none">
         <Lupen props={props} t={tv} fy={fy} s={s} />
       </Sequence>
+      {tv >= 0 && tv < duration && (
+        <Raffer raffer={props.timeline.raffer} t={tv} breite={1600} schrift={19} rand={34} tief={-0.5} lage={(box) => lage({ box, fest: true })} />
+      )}
       {tv >= 0 && tv < duration && (
         <Hinweis notizen={props.timeline.hinweise} t={tv} farbeName={props.farbe} lage={lage} ruhe={fy + 20}
           masse={{ breite: 1600, hoehe: 900, schrift: 29, zeile: 430, rand: 34 }} />

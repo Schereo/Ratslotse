@@ -59,6 +59,8 @@
 //   cover()         this moment becomes the tile's picture (`<name>-titel.webp`)
 //   slide(target, {to, dauer})  a row that scrolls sideways glides to `to` (0–1)
 //   ohne(fn)        was `fn` abwartet (Laden einer Seite), fällt aus dem Clip
+//   raffe(fn, {auf, an})  a wait worth seeing (an answer being written) runs as a
+//                   time lapse of `auf` seconds, with a badge at `an`
 // Im Drehbuch selbst (neben `run`): `vorwaermen: [pfade]` ruft diese Seiten vor
 // der Aufnahme einmal auf (der Dev-Server übersetzt sonst mitten im Clip).
 // `mobil: true` nimmt am Telefon auf (390×844, Touch, doppelte Auflösung) —
@@ -429,16 +431,28 @@ const stage = {
   },
   /** Warten, ohne dass es im Clip steht: Was `fn` abwartet (eine Seite
    *  lädt, Daten kommen), schneidet der Schnitt heraus. Gemessen 07.10.2026:
-   *  bis zu drei Sekunden leere Ladeseite je Seitenwechsel. `zeige` lässt den
-   *  Anfang stehen, wenn das Warten selbst etwas zeigt (eine Antwort
-   *  entsteht); sonst folgt die fertige Seite direkt auf die alte — bis
-   *  27.12.2026 blitzten dazwischen 0,3 s graue Platzhalter auf. */
-  async ohne(fn, { zeige: sekunden = 0 } = {}) {
-    const a = clock() + sekunden;
+   *  bis zu drei Sekunden leere Ladeseite je Seitenwechsel. Die fertige
+   *  Seite folgt direkt auf die alte — bis 27.12.2026 blitzten dazwischen
+   *  0,3 s graue Platzhalter auf. */
+  async ohne(fn) {
+    const a = clock();
     await fn();
     await ruhig();
     const b = clock();
     if (b > a) marks.cuts.push({ a, b });
+  },
+  /** A wait that belongs to the story (an answer being written): it stays in
+   *  the clip as a time lapse of `auf` seconds, with a badge that says so
+   *  (web/clips/src/Raffer.tsx) at the upper right corner of `an`. `fn` may
+   *  return seconds in which nothing happened any more; they stay outside.
+   *  Short waits run as they are. */
+  async raffe(fn, { auf = 2.4, an } = {}) {
+    const a = clock();
+    const still = (await fn()) || 0;
+    const b = clock() - still;
+    if (b - a <= auf) return;
+    const r = an ? await locate(an).boundingBox() : null;
+    marks.cuts.push({ a, b, auf, ...(r ? { box: { x: r.x, y: r.y, w: r.width, h: r.height } } : {}) });
   },
   /** Ein Wort (oder eine Wortfolge) im Ziel mit der Maus markieren: Zeiger
    *  an den Anfang, drücken, sichtbar bis zum Ende ziehen, loslassen. Ein
