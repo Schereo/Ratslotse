@@ -13,8 +13,9 @@ import { archivHref } from "@/lib/routes";
  * did your word come up in the council?": a page that wants an account first
  * would not answer.
  *
- * Signed-in readers never see it — the proxy takes them to the analysis, where
- * the same card stands among the others. The numbers come with the page, so
+ * Signed-in readers see it only with a word (`?wort=`, from `/insta`) — without
+ * one the proxy takes them to the analysis, where the same card stands among
+ * the others. The numbers come with the page, so
  * the first word is there without JavaScript.
  */
 export const metadata: Metadata = {
@@ -23,8 +24,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/analyse" },
 };
 
-export default async function Page() {
-  const [anonymous, config, words] = await Promise.all([isAnonymous(), loadAppConfig(), loadTrendWords()]);
+export default async function Page({ searchParams }: { searchParams: Promise<{ wort?: string | string[] }> }) {
+  const [{ wort }, anonymous, config, words] = await Promise.all([searchParams, isAnonymous(), loadAppConfig(), loadTrendWords()]);
+  const word = [wort].flat()[0]?.trim().slice(0, 40);
   return (
     <PageFrame anonymous={anonymous}>
       <WithAppConfig config={config} onlyUntilLoaded>
@@ -34,7 +36,7 @@ export default async function Page() {
             Gezählt aus den Tagesordnungen und Protokollen von Rat und Ausschüssen.
           </p>
           <div className="mt-5 @container">
-            <WordSearch data={words ?? null} />
+            <WordSearch data={words ?? null} start={word || undefined} />
           </div>
           <p className="mt-4 text-sm text-muted-foreground">
             <Link href={archivHref({ gremium: "Rat" })} className="textlink">Wer im neuen Rat sitzt</Link>
