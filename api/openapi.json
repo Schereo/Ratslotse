@@ -31086,7 +31086,7 @@
         "type": "object"
       },
       "NotifyKind": {
-        "description": "Ein Anlass samt Beschriftung — die Oberfläche soll keine zweite Liste\npflegen müssen. ``parent`` ist gesetzt, wenn der Anlass eine Unter-Option\neines anderen ist.",
+        "description": "Ein Anlass samt Beschriftung — die Oberfläche soll keine zweite Liste\npflegen müssen. ``parent`` ist gesetzt, wenn der Anlass eine Unter-Option\neines anderen ist; ``group`` ist die Überschrift, unter der er steht.",
         "properties": {
           "default": {
             "title": "Default",
@@ -31095,6 +31095,10 @@
           "enabled": {
             "title": "Enabled",
             "type": "boolean"
+          },
+          "group": {
+            "title": "Group",
+            "type": "string"
           },
           "hint": {
             "title": "Hint",
@@ -31122,7 +31126,8 @@
           "hint",
           "default",
           "enabled",
-          "parent"
+          "parent",
+          "group"
         ],
         "title": "NotifyKind",
         "type": "object"
