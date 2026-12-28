@@ -74,6 +74,8 @@ AREAS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
 NO_AREA: frozenset[str] = frozenset({
     "/", "/login", "/register", "/forgot-password", "/reset-password", "/verify-email", "/abmelden", "/folgen",
     "/impressum", "/datenschutz", "/barrierefreiheit", "/oauth/freigeben", "/g",
+    # For guests: signed-in readers of /analyse land on the analysis.
+    "/analyse", "/insta",
     seitenaufrufe.ANDERE,
 })
 

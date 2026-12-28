@@ -92,6 +92,8 @@ ROUTEN: frozenset[str] = frozenset({
     "/", "/login", "/register", "/forgot-password", "/reset-password",
     "/verify-email", "/hilfe", "/impressum", "/datenschutz", "/oauth/freigeben", "/notiz-einladung", "/abmelden", "/folgen",
     "/barrierefreiheit", "/changelog", "/g",
+    # The word search without an account, and the link in the Instagram profile.
+    "/analyse", "/insta",
     "/kommunalwahl", "/kommunalwahl/check", "/kommunalwahl/methodik",
     "/kommunalwahl/naehe", f"/kommunalwahl/liste/{PLATZHALTER}",
     f"/kommunalwahl/thema/{PLATZHALTER}",

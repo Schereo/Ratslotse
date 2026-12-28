@@ -24,6 +24,7 @@ import { useAuth } from "@/lib/auth";
 import { useFeature } from "@/lib/features";
 import { parseNote, type NoteNode } from "@/lib/note-markdown";
 import { noteAad, type NoteDoc, type NoteEntry } from "@/lib/notizen";
+import { accountHref } from "@/lib/account-sections";
 import * as k from "@/lib/notiz-krypto";
 import { decisionHref, punktHref, sessionHref } from "@/lib/routes";
 import { formatDate } from "@/lib/utils";
@@ -219,7 +220,7 @@ export default function NotizenSeite() {
       <p className="text-meta text-muted-foreground">
         <Lock className="mr-1.5 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />
         Auf deinem Gerät verschlüsselt, Ratslotse kann sie nicht lesen.{" "}
-        <Link href="/account" className="whitespace-nowrap underline underline-offset-2 hover:text-foreground">
+        <Link href={accountHref("daten")} className="whitespace-nowrap underline underline-offset-2 hover:text-foreground">
           Zugang und Export
         </Link>
       </p>

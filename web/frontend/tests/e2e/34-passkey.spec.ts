@@ -113,7 +113,7 @@ test.describe("Mit Passkey anmelden", () => {
       data: { email, password: "password123", display_name: "Paul" } })).status()).toBe(201);
     await einrichtungFertig(page);
 
-    await page.goto("/account");
+    await page.goto("/account?bereich=anmeldung");
     const karte = page.getByRole("region", { name: "Passkeys", exact: true });
     await karte.getByRole("button", { name: "Passkey hinzufügen" }).click();
     await expect(page.getByText("Passkey hinzugefügt.")).toBeVisible();
@@ -123,7 +123,7 @@ test.describe("Mit Passkey anmelden", () => {
     await mitPasskeyAnmelden(page);
     expect((await (await page.request.get("/api/auth/me")).json()).email).toBe(email);
 
-    await page.goto("/account");
+    await page.goto("/account?bereich=anmeldung");
     await karte.getByRole("button", { name: /entfernen/ }).click();
     await page.getByRole("button", { name: "Entfernen", exact: true }).click();
     await expect(page.getByText("Passkey entfernt.")).toBeVisible();
@@ -135,13 +135,14 @@ test.describe("Mit Passkey anmelden", () => {
     await schalter(page, { keys: null, notes: new Map() });
     await mitPasskeyRegistrieren(page, neueAdresse("nurpasskey"));
 
-    await page.goto("/account");
+    await page.goto("/account?bereich=anmeldung");
     const karte = page.getByRole("region", { name: "Passkeys", exact: true });
     await karte.getByRole("button", { name: /entfernen/ }).click();
     await page.getByRole("button", { name: "Entfernen", exact: true }).click();
     await expect(page.getByText(/einziger Weg ins Konto/)).toBeVisible();
     await expect(karte.getByRole("button", { name: /entfernen/ })).toHaveCount(1);
 
+    await page.getByRole("tab", { name: "Daten" }).click();
     await page.getByRole("button", { name: "Mit Passkey bestätigen & löschen" }).click();
     await page.getByRole("button", { name: "Endgültig löschen" }).click();
     await expect(page.getByText("Dein Konto wurde gelöscht.")).toBeVisible({ timeout: 15_000 });

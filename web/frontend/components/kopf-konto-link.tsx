@@ -14,7 +14,7 @@ export function KopfKontoLink() {
   const { user, loading } = useAuth();
   if (loading) return <span aria-hidden className="text-sm">&nbsp;</span>;
   return user ? (
-    <Link href="/dashboard" className="text-sm text-muted-foreground hover:text-foreground">Zurück zur App →</Link>
+    <Link href="/dashboard" className="text-sm text-muted-foreground hover:text-foreground">Zurück zu Ratslotse →</Link>
   ) : (
     <Link href="/login" className="text-sm text-muted-foreground hover:text-foreground">Anmelden →</Link>
   );

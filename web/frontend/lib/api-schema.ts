@@ -6018,7 +6018,8 @@ export interface paths {
         };
         /**
          * Trend Word
-         * @description One word year by year: on the agendas and in the debates.
+         * @description One word year by year: on the agendas and in the debates. Public since
+         *     12/2026 (Tim, 28.12.2026), guests are limited per address.
          */
         get: operations["trend_word_api_council_trends_word_get"];
         put?: never;
@@ -6038,9 +6039,29 @@ export interface paths {
         };
         /**
          * Trend Word Items
-         * @description The agenda items behind one bar of the word search.
+         * @description The agenda items behind one bar of the word search — public.
          */
         get: operations["trend_word_items_api_council_trends_word_items_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/council/trends/words": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Trend Words
+         * @description The word search as it opens — public (page ``/analyse``).
+         */
+        get: operations["trend_words_api_council_trends_words_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -21498,13 +21519,15 @@ export interface components {
          * NotifyKind
          * @description Ein Anlass samt Beschriftung — die Oberfläche soll keine zweite Liste
          *     pflegen müssen. ``parent`` ist gesetzt, wenn der Anlass eine Unter-Option
-         *     eines anderen ist.
+         *     eines anderen ist; ``group`` ist die Überschrift, unter der er steht.
          */
         NotifyKind: {
             /** Default */
             default: boolean;
             /** Enabled */
             enabled: boolean;
+            /** Group */
+            group: string;
             /** Hint */
             hint: string;
             /** Key */
@@ -30846,6 +30869,17 @@ export interface components {
             /** Ksinr */
             ksinr: number;
         };
+        /**
+         * TrendWordStart
+         * @description What the word search needs before the first word is typed.
+         */
+        TrendWordStart: {
+            first_word: components["schemas"]["TrendWord"];
+            /** New Words */
+            new_words: components["schemas"]["TrendNewWord"][];
+            /** Suggestions */
+            suggestions: components["schemas"]["TrendSuggestion"][];
+        };
         /** TrendsOverview */
         TrendsOverview: {
             /** Contested */
@@ -38447,6 +38481,26 @@ export interface operations {
             };
         };
     };
+    trend_words_api_council_trends_words_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendWordStart"];
+                };
+            };
+        };
+    };
     wochenvorschau_api_council_week_preview_get: {
         parameters: {
             query?: never;
@@ -43394,4 +43448,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: ec9ab93d15732f269f69a9cde231524dfb0c2eb84fd5d232b5f8e392941cb385
+// vertrag-sha256: 6a42009bbc9bb085857a9f0c7c06e3594d713e5a61d5760d647ca1681b364648

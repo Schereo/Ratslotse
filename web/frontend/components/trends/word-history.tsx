@@ -190,8 +190,12 @@ function NewWords({ words, chosen, onChoose }: { words: Overview["new_words"]; c
 const historyUrl = (word: string) => `/council/trends/word?q=${encodeURIComponent(word)}`;
 
 /** One word over the years, on the agendas or in the debates. Pure counting.
- *  The first word comes with the page, every other one is asked for. */
-export function WordHistory({ data }: { data: Overview }) {
+ *  The first word comes with the page, every other one is asked for. `alone`:
+ *  on the page for guests, right under its title — nothing is reported there,
+ *  events are counted per account. */
+export function WordHistory({ data, alone = false }: {
+  data: Pick<Overview, "first_word" | "suggestions" | "new_words">; alone?: boolean;
+}) {
   const { first_word: first } = data;
   const [word, setWord] = useState(first.word);
   const [source, setSource] = useState<Source>("agenda");
@@ -203,7 +207,7 @@ export function WordHistory({ data }: { data: Overview }) {
   const shown = h ?? (loading ? before : null);
 
   const take = (next: string, from?: Source) => {
-    if (next !== word) reportUiEvent("trend_word_counted");
+    if (next !== word && !alone) reportUiEvent("trend_word_counted");
     setWord(next);
     if (from) setSource(from);
   };
@@ -218,7 +222,7 @@ export function WordHistory({ data }: { data: Overview }) {
     <Card className="p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Head of="word" text={source === "agenda" ? undefined : "In wie vielen Wortbeiträgen es laut Protokoll vorkam."} />
+          <Head of="word" level={alone ? 2 : 3} text={source === "agenda" ? undefined : "In wie vielen Wortbeiträgen es laut Protokoll vorkam."} />
         </div>
         <Segmented value={source} onChange={setSource} options={[
           { value: "agenda", label: "Tagesordnung" }, { value: "debate", label: "Debatte" },
@@ -249,7 +253,7 @@ export function WordHistory({ data }: { data: Overview }) {
           : loading ? <div className="pt-6"><ChartSkeleton bars={12} /></div>
             : <p role="alert" className="pt-6 text-quelle text-foreground">{error instanceof ApiError ? error.message : "Das hat nicht geklappt. Versuch es noch einmal."}</p>}
       </div>
-      <Head of="newWords" className="mt-4 border-t border-border/60 pt-5" />
+      <Head of="newWords" level={alone ? 3 : 4} className="mt-4 border-t border-border/60 pt-5" />
       <NewWords words={data.new_words} chosen={word} onChoose={(w) => pick(w, "debate")} />
     </Card>
   );

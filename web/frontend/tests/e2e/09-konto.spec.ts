@@ -29,18 +29,26 @@ test.beforeEach(async ({ page }) => {
 
 test.describe("Anzeigename", () => {
   test("lässt sich ändern und bleibt nach dem Neuladen stehen", async ({ page }) => {
+    // Jedes Mal ein anderer: „Speichern“ ist zu, solange sich nichts geändert hat.
+    // Buchstaben, keine Ziffern: Die läse der Server als Telefonnummer.
+    const name = `Testname ${Array.from({ length: 6 }, () => "abcdefghij"[Math.floor(Math.random() * 10)]).join("")}`;
     const feld = page.getByLabel("Anzeigename");
-    await feld.fill("Testname");
+    await feld.fill(name);
     await page.getByRole("button", { name: "Speichern" }).first().click();
     await expectToast(page, /gespeichert/i);
     await page.reload();
-    await expect(page.getByLabel("Anzeigename")).toHaveValue("Testname");
+    await expect(page.getByLabel("Anzeigename")).toHaveValue(name);
   });
 });
 
 test.describe("Passwort ändern", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.getByRole("tab", { name: "Anmeldung" }).click();
+    await page.getByRole("button", { name: "Passwort ändern" }).click();
+  });
+
   test("weist zwei verschiedene Wiederholungen ab, ohne etwas zu ändern", async ({ page }) => {
-    const abschnitt = page.locator("section, div").filter({ hasText: "Passwort ändern" }).last();
+    const abschnitt = page.locator("form").filter({ hasText: "Neues Passwort bestätigen" });
     await abschnitt.getByLabel("Aktuelles Passwort").fill(PASSWORT);
     await abschnitt.getByLabel("Neues Passwort", { exact: true }).fill("neuespasswort1");
     await abschnitt.getByLabel(/bestätigen/).fill("etwasanderes1");
@@ -49,7 +57,7 @@ test.describe("Passwort ändern", () => {
   });
 
   test("weist ein falsches aktuelles Passwort ab", async ({ page }) => {
-    const abschnitt = page.locator("section, div").filter({ hasText: "Passwort ändern" }).last();
+    const abschnitt = page.locator("form").filter({ hasText: "Neues Passwort bestätigen" });
     await abschnitt.getByLabel("Aktuelles Passwort").fill("falschfalsch");
     await abschnitt.getByLabel("Neues Passwort", { exact: true }).fill("neuespasswort1");
     await abschnitt.getByLabel(/bestätigen/).fill("neuespasswort1");
@@ -83,6 +91,9 @@ test.describe("Erscheinungsbild", () => {
 test.describe("Konto löschen", () => {
   // Der einzige Vorgang der App, den niemand zurücknehmen kann. Er steht
   // deshalb hinter ZWEI Hürden: dem Passwort und einer Rückfrage.
+  test.beforeEach(async ({ page }) => {
+    await page.getByRole("tab", { name: "Daten" }).click();
+  });
 
   test("der Knopf bleibt gesperrt, solange kein Passwort dasteht", async ({ page }) => {
     const knopf = page.getByRole("button", { name: "Konto löschen" });
@@ -109,6 +120,16 @@ test.describe("Konto löschen", () => {
     await expect(page.getByText("Konto endgültig löschen?")).toHaveCount(0);
     const me = await page.request.get("/api/auth/me");
     expect(me.ok()).toBeTruthy();
+  });
+});
+
+test.describe("Links aus den Mails", () => {
+  // „Abbestellen“ in jeder Mail führt hierher. Öffnet sich der falsche Reiter,
+  // findet niemand den Schalter — und meldet die Mail als Spam.
+  test("?zeig= öffnet „Benachrichtigungen“ mit dem gemeinten Schalter im Bild", async ({ page }) => {
+    await page.goto("/account?zeig=n7_news");
+    await expect(page.getByRole("tab", { name: "Benachrichtigungen" })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("switch", { name: "Neu bei Ratslotse" })).toBeInViewport();
   });
 });
 
@@ -166,9 +187,8 @@ test.describe("E-Mail-Adresse ändern", () => {
     const alt = await frischesKonto(page);
     const neu = `neu-${Date.now()}-${Math.floor(Math.random() * 1e4)}@example.org`;
 
-    await page.goto("/account");
-    // Über die IDs, nicht über die Beschriftung: „Aktuelles Passwort" steht
-    // zweimal auf der Seite (hier und in der Passwort-Karte darunter).
+    await page.goto("/account?bereich=anmeldung");
+    await page.getByRole("button", { name: "E-Mail-Adresse ändern" }).click();
     await page.locator("#neue-email").fill(neu);
     await page.locator("#email-passwort").fill(PASSWORT);
     await page.getByRole("button", { name: "Adresse ändern" }).click();
@@ -194,7 +214,8 @@ test.describe("E-Mail-Adresse ändern", () => {
 
   test("das falsche Passwort ändert nichts", async ({ page }) => {
     const alt = await frischesKonto(page);
-    await page.goto("/account");
+    await page.goto("/account?bereich=anmeldung");
+    await page.getByRole("button", { name: "E-Mail-Adresse ändern" }).click();
     await page.locator("#neue-email").fill("egal@example.org");
     await page.locator("#email-passwort").fill("falsches-passwort");
     await page.getByRole("button", { name: "Adresse ändern" }).click();

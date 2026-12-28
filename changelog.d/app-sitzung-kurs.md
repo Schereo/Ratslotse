@@ -1,5 +1,6 @@
 ---
 kategorie: geaendert
+schalter: app-oeffentlich
 wirkung: app-sitzung
 ---
 

@@ -82,7 +82,7 @@ export default function HilfePage() {
 
               <Frage question="Wie lösche ich mein Konto?">
                 <p>
-                  In der App und im Browser unter <b>Mein Konto → Konto löschen</b>. Das Konto und alles,
+                  Unter <b>Mein Konto → Daten</b>. Das Konto und alles,
                   was daran hängt — Themen, Benachrichtigungen, gespeicherte Gespräche — werden dabei
                   endgültig entfernt; rückgängig machen lässt sich das nicht. Wenn du nicht mehr in dein
                   Konto kommst, übernehme ich die Löschung auf Anfrage.

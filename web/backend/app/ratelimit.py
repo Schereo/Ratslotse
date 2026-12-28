@@ -218,6 +218,9 @@ partei_meinungen_limiter = RateLimiter(max_calls=15, window_seconds=600)
 debatten_limiter = RateLimiter(max_calls=30, window_seconds=600)
 #: The word search of the page "Trends" reads every debate (up to 0.5 s).
 trend_word_limiter = RateLimiter(max_calls=60, window_seconds=600)
+#: The same search without an account (page ``/analyse``). Guests are counted per
+#: address, and one address of a mobile network stands for many phones.
+trend_word_guest_limiter = RateLimiter(max_calls=240, window_seconds=600)
 qa_share_limiter = RateLimiter(max_calls=10, window_seconds=600)
 # Öffentliche Share-Links brauchen nach App-Store-Richtlinie 1.2 einen
 # Meldeweg ohne Konto. Drei Meldungen in zehn Minuten reichen für einen

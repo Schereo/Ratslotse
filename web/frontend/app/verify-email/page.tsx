@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { XCircle } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "@/lib/api";
+import { accountHref } from "@/lib/account-sections";
 import type { User } from "@/lib/types";
 import { Button, Spinner, toast } from "@/components/ui";
 import { AuthShell } from "@/components/auth-shell";
@@ -79,7 +80,7 @@ function VerifyInner() {
   // dorthin zurück statt auf „Heute“: Sie hat sich nur deshalb registriert.
   useEffect(() => {
     if (state !== "ok") return;
-    router.replace(istWechsel ? "/account" : offeneEinladung() ?? "/dashboard");
+    router.replace(istWechsel ? accountHref("anmeldung") : offeneEinladung() ?? "/dashboard");
   }, [state, router, istWechsel]);
 
   if (state === "missing") {

@@ -26,6 +26,9 @@ export function proxy(req: NextRequest) {
     countBotRequest(req.headers.get("user-agent"), req.nextUrl.pathname, BACKEND);
   }
   if (req.nextUrl.pathname === "/") return redirectSignedIn(req, sessionValid).then((res) => markGuest(req, res));
+  if (req.nextUrl.pathname === "/analyse") {
+    return redirectSignedIn(req, sessionValid, "/council?tab=analysis").then((res) => markGuest(req, res));
+  }
   return markGuest(req, fullPageRewrite(req) ?? NextResponse.next());
 }
 

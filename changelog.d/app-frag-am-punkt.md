@@ -1,6 +1,6 @@
 ---
 kategorie: hinzugefuegt
-schalter: punkt-seite, beschluss-chat
+schalter: punkt-seite, beschluss-chat, app-oeffentlich
 wirkung: frag-am-punkt
 ---
 

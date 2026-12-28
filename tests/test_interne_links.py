@@ -29,6 +29,8 @@ QUELLEN = ("app", "components", "lib")
 #: nicht mehr gebraucht wird.
 AUSNAHMEN: dict[str, str] = {
     "/docs": "Technik-Doku (Astro, docs-site/), vom Reverse-Proxy ausgeliefert",
+    "/bruecke": "Kurzadresse, Umleitung in next.config.mjs; verlinkt nur von /insta (Browser)",
+    "/sitzung": "Kurzadresse, app/sitzung/route.ts leitet auf die aktuelle Ratssitzung",
 }
 
 _HREF = re.compile(

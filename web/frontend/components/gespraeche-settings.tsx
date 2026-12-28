@@ -2,8 +2,8 @@
 
 import { EuFlagge } from "@/components/eu-flagge";
 import { useEffect, useState } from "react";
-import { MessagesSquare } from "lucide-react";
-import { Button, Card, toast } from "@/components/ui";
+import { SettingRow } from "@/components/account/setting-row";
+import { Button, Card, ConfirmDialog, Switch, toast } from "@/components/ui";
 import { apiUrl } from "@/lib/api";
 
 /** Konto-Einstellung „Gespräche speichern" (Design 6a②): beidseitig änderbar
@@ -14,6 +14,7 @@ export function GespraecheCard() {
   const [einstellung, setEinstellung] = useState<number | null | undefined>(undefined);
   const [count, setAnzahl] = useState(0);
   const [frageLoeschen, setFrageLoeschen] = useState(false);
+  const [sicher, setSicher] = useState(false);
 
   useEffect(() => {
     // `limit=0` holt nur die Zahlen: Hier zählt der Bestand, die Zeilen selbst
@@ -65,40 +66,28 @@ export function GespraecheCard() {
 
   return (
     <Card className="p-6">
-      <h2 className="flex items-center gap-2 font-semibold text-foreground">
-        <MessagesSquare className="h-4 w-4 text-primary" aria-hidden />
-        Gespräche
-      </h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Wenn du Gespräche speicherst, findest du sie auf allen Geräten unter
-        „Gespräche".
-      </p>
-
-      <div className="mt-4 flex items-center justify-between gap-3">
-        <span className="text-sm font-medium text-foreground">Gespräche speichern</span>
-        <div className="flex gap-1 rounded-full border border-border p-0.5">
-          <button type="button" onClick={() => void setzen(true)}
-            className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${einstellung === 1 ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
-            An
-          </button>
-          <button type="button" onClick={() => void setzen(false)}
-            className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${einstellung === 0 ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
-            Aus
-          </button>
-        </div>
+      <h2 className="font-semibold text-foreground">Gespräche</h2>
+      <div className="mt-4">
+        <SettingRow
+          title="Gespräche speichern"
+          hint={einstellung === null
+            ? "Noch nicht entschieden. Lotti fragt dich beim nächsten Gespräch."
+            : "Dann findest du sie auf allen Geräten unter „Gespräche“."}
+        >
+          <Switch
+            checked={einstellung === 1}
+            disabled={einstellung === undefined}
+            onCheckedChange={(an) => void setzen(an)}
+            aria-label="Gespräche speichern"
+          />
+        </SettingRow>
       </div>
-      {einstellung === null && (
-        <p className="mt-2 text-xs text-muted-foreground">
-          Noch nicht entschieden — Lotti fragt dich beim nächsten Ratsgespräch.
-        </p>
-      )}
 
       {/* 6a②: Ausschalt-Dialog — neue Gespräche werden nicht mehr gespeichert,
           was mit den bestehenden passiert, entscheidet diese Frage. */}
       {frageLoeschen ? (
         <div className="mt-4 rounded-lg border border-border bg-muted/40 p-3">
-          <p className="text-sm font-medium text-foreground">Speichern ist aus.</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+          <p className="text-sm font-medium text-foreground">
             Was soll mit deinen {count} gespeicherten Gesprächen passieren?
           </p>
           <div className="mt-2.5 flex gap-2">
@@ -107,8 +96,8 @@ export function GespraecheCard() {
           </div>
         </div>
       ) : count > 0 ? (
-        <button type="button" onClick={() => void alleLoeschen()}
-          className="mt-4 text-xs font-medium text-destructive hover:underline">
+        <button type="button" onClick={() => setSicher(true)}
+          className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-destructive hover:underline">
           Alle gespeicherten Gespräche löschen ({count})
         </button>
       ) : null}
@@ -121,6 +110,16 @@ export function GespraecheCard() {
         vermittelt über OpenRouter (USA). Auf Themenseiten ordnet vorab ein Modell in den USA
         die Frage ein. Bitte keine personenbezogenen Daten eingeben.
       </p>
+      {/* Ein Tipp daneben löschte bis 12/2026 alles, ohne Rückfrage. */}
+      <ConfirmDialog
+        open={sicher}
+        onOpenChange={setSicher}
+        title={count === 1 ? "Gespeichertes Gespräch löschen?" : `Alle ${count} Gespräche löschen?`}
+        description="Das lässt sich nicht rückgängig machen."
+        confirmLabel="Löschen"
+        variant="danger"
+        onConfirm={() => void alleLoeschen()}
+      />
     </Card>
   );
 }

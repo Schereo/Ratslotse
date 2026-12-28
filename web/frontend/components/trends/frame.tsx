@@ -20,13 +20,13 @@ const HEADS = {
 } as const;
 
 /** The heading of a block. `sign` stands behind the title; `children` continue
- *  the line below it, `text` replaces it. */
-export function Head({ of, id, sign, text, className, children }: {
-  of: keyof typeof HEADS; id?: string; sign?: ReactNode; text?: string; className?: string; children?: ReactNode;
+ *  the line below it, `text` replaces it, `level` is its place in the outline. */
+export function Head({ of, id, sign, text, level = of === "newWords" ? 4 : 3, className, children }: {
+  of: keyof typeof HEADS; id?: string; sign?: ReactNode; text?: string; level?: 2 | 3 | 4; className?: string; children?: ReactNode;
 }) {
   const [title, usual] = HEADS[of];
   const line = text ?? usual;
-  const H = of === "newWords" ? "h4" : "h3";
+  const H = `h${level}` as const;
   return (
     <>
       <H id={id} className={cn("font-display text-base font-semibold text-foreground", sign && "flex items-center gap-1.5", className)}>{title}{sign && <> {sign}</>}</H>
