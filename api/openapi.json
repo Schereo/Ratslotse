@@ -54473,6 +54473,35 @@
         "title": "TrendWordSession",
         "type": "object"
       },
+      "TrendWordStart": {
+        "description": "What the word search needs before the first word is typed.",
+        "properties": {
+          "first_word": {
+            "$ref": "#/components/schemas/TrendWord"
+          },
+          "new_words": {
+            "items": {
+              "$ref": "#/components/schemas/TrendNewWord"
+            },
+            "title": "New Words",
+            "type": "array"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/TrendSuggestion"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "suggestions",
+          "first_word",
+          "new_words"
+        ],
+        "title": "TrendWordStart",
+        "type": "object"
+      },
       "TrendsOverview": {
         "properties": {
           "contested": {
@@ -54635,15 +54664,15 @@
           }
         },
         "required": [
+          "suggestions",
+          "first_word",
+          "new_words",
           "since",
           "curve_ends",
           "first_year",
           "last_year",
           "rising",
           "falling",
-          "suggestions",
-          "first_word",
-          "new_words",
           "votes_since",
           "votes",
           "divided",
@@ -65608,7 +65637,7 @@
     },
     "/api/council/trends/word": {
       "get": {
-        "description": "One word year by year: on the agendas and in the debates.",
+        "description": "One word year by year: on the agendas and in the debates. Public since\n12/2026 (Tim, 28.12.2026), guests are limited per address.",
         "operationId": "trend_word_api_council_trends_word_get",
         "parameters": [
           {
@@ -65652,7 +65681,7 @@
     },
     "/api/council/trends/word/items": {
       "get": {
-        "description": "The agenda items behind one bar of the word search.",
+        "description": "The agenda items behind one bar of the word search — public.",
         "operationId": "trend_word_items_api_council_trends_word_items_get",
         "parameters": [
           {
@@ -65712,6 +65741,28 @@
           }
         },
         "summary": "Trend Word Items",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/trends/words": {
+      "get": {
+        "description": "The word search as it opens — public (page ``/analyse``).",
+        "operationId": "trend_words_api_council_trends_words_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendWordStart"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Trend Words",
         "tags": [
           "council"
         ]

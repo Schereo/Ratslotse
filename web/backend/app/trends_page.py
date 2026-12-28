@@ -25,7 +25,8 @@ from council.trends import (FIRST_YEAR, MIN_EVENING, NEW_WORDS, SECOND_TRIES, SU
 
 from .antworten import (TrendDebate, TrendDecision, TrendEvening, TrendField, TrendFollows, TrendItem, TrendNewWord,
                         TrendPile, TrendSecondTry, TrendSheet, TrendsOverview, TrendSubject, TrendTopic, TrendTopicLink,
-                        TrendTurn, TrendVoice, TrendVote, TrendWord, TrendWordChange, TrendWordItem, TrendWordItems, TrendWordSession)
+                        TrendTurn, TrendVoice, TrendVote, TrendWord, TrendWordChange, TrendWordItem, TrendWordItems, TrendWordSession,
+                        TrendWordStart)
 from .faction_overview import PREVIOUS_BEGIN
 from .majorities import short_committee
 
@@ -278,6 +279,15 @@ def _piles(store: CouncilStore, since: str) -> list[TrendPile]:
             for field, pile in chosen.items() if field in POLICY_FIELDS]
 
 
+def word_start(store: CouncilStore, today: date | None = None) -> TrendWordStart:
+    """The word search as it opens — also for guests (page ``/analyse``)."""
+    return {
+        "suggestions": [{"word": w, "field": field_of(w)} for w in SUGGESTIONS],
+        "first_word": word_history(store, cast(Word, parse_word(SUGGESTIONS[0])), today),
+        "new_words": _new_words(store),
+    }
+
+
 def build(store: CouncilStore, today: date | None = None) -> TrendsOverview:
     today = today or date.today()
     rising, falling = _movements(store, today)
@@ -293,9 +303,7 @@ def build(store: CouncilStore, today: date | None = None) -> TrendsOverview:
         "last_year": today.year,
         "rising": rising,
         "falling": falling,
-        "suggestions": [{"word": w, "field": field_of(w)} for w in SUGGESTIONS],
-        "first_word": word_history(store, cast(Word, parse_word(SUGGESTIONS[0])), today),
-        "new_words": _new_words(store),
+        **word_start(store, today),
         "votes_since": PREVIOUS_BEGIN,
         "votes": sum(s["votes"] for s in shares),
         "divided": sum(s["divided"] for s in shares),

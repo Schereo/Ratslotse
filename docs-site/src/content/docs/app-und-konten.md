@@ -215,8 +215,9 @@ den Beschluss lesen konnten.
 | `GET /api/council/member-directory` | Ratsmitglieder (Personen-Seite ohne `slug`) |
 | `GET /api/council/session/{ksinr}` | Sitzung (die Beschluss-Seite zieht Gremium + Datum daraus) |
 | `GET /api/council/preview/{kind}/{key}` | nur Titel + Kurzfassung für die Link-Vorschau |
+| `GET /api/council/trends/words`, `…/trends/word`, `…/trends/word/items` | Wortsuche (`/analyse`), je Adresse gebremst |
 
-Der öffentliche Zugriff betrifft die teilbaren Seiten und die
+Der öffentliche Zugriff betrifft die teilbaren Seiten, die Wortsuche und die
 Link-Vorschau. Ratslotse bereitet dafür Daten auf, die im amtlichen
 Ratsinformationssystem bereits öffentlich einsehbar sind.
 
@@ -248,6 +249,22 @@ geöffneten Tab kann `router.back()` von Ratslotse wegführen. Die
 Sitzungsübersicht als Fallback würde eine Anmeldung verlangen.
 `history.length > 1` unterscheidet diese Fälle nicht, weil es auch
 Einträge anderer Websites zählt.
+
+### Kurze Adressen für Filme und Beiträge
+
+Was in einem Film gesagt oder eingeblendet wird, muss man abtippen können:
+
+| Adresse | führt zu |
+|---|---|
+| `/analyse` | Wortsuche ohne Konto (`app/(app)/analyse`); wer angemeldet ist, landet auf `/council?tab=analysis` (`proxy.ts`) |
+| `/sitzung` | nächste Ratssitzung mit Tagesordnung, sonst die letzte (`app/sitzung/route.ts`) |
+| `/bruecke`, `/brücke` | Themenseite der Cäcilienbrücke (`next.config.mjs`) |
+| `/insta` | Linkseite für das Instagram-Profil (`app/insta`), `noindex` |
+
+Die Weiterleitungen hängen `utm_source=instagram` an, damit die Besuche in der
+Statistik unter „soziale Netzwerke“ stehen: Eine abgetippte Adresse hat keinen
+Referrer. Sie sind nie dauerhaft (307), ein kurzes Wort kann später etwas
+anderes meinen.
 
 ### Die Startseite
 

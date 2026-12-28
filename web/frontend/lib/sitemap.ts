@@ -71,7 +71,7 @@ export function fixedPages(devBuild: boolean, themen: string[], listen: string[]
   // too: /haushalt/steuer is the trade tax, the others hang on `?art=`.
   const steuern = STEUERARTEN.map(steuerHref).filter((p) => p !== "/haushalt/steuer");
   const haushalt = [...HAUSHALT_SEITEN.filter((p) => p !== "/haushalt/bereich"), ...bereichSeiten(), ...steuern];
-  const pages = ["/", sucheHref(), ...haushalt, "/docs", "/hilfe", "/impressum", "/datenschutz"];
+  const pages = ["/", sucheHref(), "/analyse", ...haushalt, "/docs", "/hilfe", "/impressum", "/datenschutz"];
   if (devBuild) {
     pages.push("/kommunalwahl", "/kommunalwahl/naehe", "/kommunalwahl/check", "/kommunalwahl/methodik",
       ...themen.map((t) => `/kommunalwahl/thema/${t}`), ...listen.map((l) => `/kommunalwahl/liste/${l}`));

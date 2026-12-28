@@ -91,6 +91,10 @@ _HOSTS: tuple[tuple[re.Pattern[str], str], ...] = tuple(
 _UTM_WORDS: dict[str, str] = {
     "chatgpt": "chatgpt", "openai": "chatgpt", "perplexity": "perplexity",
     "claude": "claude", "gemini": "gemini", "copilot": "copilot",
+    # The short addresses in our own films and in the Instagram profile
+    # (web/frontend/next.config.mjs, app/insta): typed in, they carry no referrer. Instagram itself appends
+    # `utm_source=ig` to the link of a profile.
+    "instagram": "social", "ig": "social",
     "newsletter": "mail", "email": "mail", "mail": "mail",
 }
 

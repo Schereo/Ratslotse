@@ -7795,7 +7795,15 @@ class TrendWordSession(TypedDict):
     item_number: str | None
 
 
-class TrendsOverview(TypedDict):
+class TrendWordStart(TypedDict):
+    """What the word search needs before the first word is typed."""
+    suggestions: list[TrendSuggestion]
+    #: The history of the first of them: the card then needs no second request.
+    first_word: TrendWord
+    new_words: list[TrendNewWord]
+
+
+class TrendsOverview(TrendWordStart):
     #: First day of the running half-year.
     since: str
     #: Last day of each half-year of the curves (``TrendTopic.counts``).
@@ -7804,10 +7812,6 @@ class TrendsOverview(TypedDict):
     last_year: int
     rising: list[TrendTopic]
     falling: list[TrendTopic]
-    suggestions: list[TrendSuggestion]
-    #: The history of the first of them: the card then needs no second request.
-    first_word: TrendWord
-    new_words: list[TrendNewWord]
     votes_since: str
     votes: int
     divided: int
