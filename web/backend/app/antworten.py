@@ -949,10 +949,17 @@ class ConversationsDeleted(TypedDict):
 # --------------------------------------------------------------------------
 
 
+class NotifySample(TypedDict):
+    """A real message of this kind, for the preview in the settings."""
+    title: str
+    body: str
+
+
 class NotifyKind(TypedDict):
     """Ein Anlass samt Beschriftung — die Oberfläche soll keine zweite Liste
     pflegen müssen. ``parent`` ist gesetzt, wenn der Anlass eine Unter-Option
-    eines anderen ist; ``group`` ist die Überschrift, unter der er steht."""
+    eines anderen ist; ``group`` ist die Überschrift, unter der er steht,
+    ``when`` der Zeitpunkt in wenigen Wörtern."""
     key: str
     label: str
     hint: str
@@ -960,6 +967,8 @@ class NotifyKind(TypedDict):
     enabled: bool
     parent: str | None
     group: str
+    when: str
+    sample: NotifySample
 
 
 class NotifyLimits(TypedDict):

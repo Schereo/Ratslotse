@@ -21519,7 +21519,8 @@ export interface components {
          * NotifyKind
          * @description Ein Anlass samt Beschriftung — die Oberfläche soll keine zweite Liste
          *     pflegen müssen. ``parent`` ist gesetzt, wenn der Anlass eine Unter-Option
-         *     eines anderen ist; ``group`` ist die Überschrift, unter der er steht.
+         *     eines anderen ist; ``group`` ist die Überschrift, unter der er steht,
+         *     ``when`` der Zeitpunkt in wenigen Wörtern.
          */
         NotifyKind: {
             /** Default */
@@ -21536,6 +21537,9 @@ export interface components {
             label: string;
             /** Parent */
             parent: string | null;
+            sample: components["schemas"]["NotifySample"];
+            /** When */
+            when: string;
         };
         /** NotifyLimits */
         NotifyLimits: {
@@ -21557,6 +21561,16 @@ export interface components {
             prefs: {
                 [key: string]: boolean;
             };
+        };
+        /**
+         * NotifySample
+         * @description A real message of this kind, for the preview in the settings.
+         */
+        NotifySample: {
+            /** Body */
+            body: string;
+            /** Title */
+            title: string;
         };
         /** NotifySettings */
         NotifySettings: {
@@ -43448,4 +43462,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 6a42009bbc9bb085857a9f0c7c06e3594d713e5a61d5760d647ca1681b364648
+// vertrag-sha256: 5a1a43dc4546fde93d13bf75354bbf2cabfd2f5839836f562708e59bade5810a

@@ -538,8 +538,9 @@ def test_vorgaben_fuer_ein_gewoehnliches_konto():
     assert aus == {notify.N1_TAGESORDNUNG, notify.N5_VORABEND}
     # Jede Art hat eine Beschriftung — sonst fehlte sie stumm in den Einstellungen.
     assert set(notify.NOTIFY_LABELS) == set(notify.NOTIFY_DEFAULTS)
-    # Und eine Überschrift — ohne sie antwortet die Einstellungs-Seite mit 500.
+    # Und Überschrift und Beispiel — ohne sie antwortet die Einstellungs-Seite mit 500.
     assert set(notify.NOTIFY_GROUP) == set(notify.NOTIFY_DEFAULTS)
+    assert set(notify.NOTIFY_SAMPLE) == set(notify.NOTIFY_DEFAULTS)
     # Und jede Unter-Option zeigt auf einen Anlass, den es gibt.
     for kind, eltern in notify.NOTIFY_PARENT.items():
         assert kind in notify.NOTIFY_DEFAULTS and eltern in notify.NOTIFY_DEFAULTS

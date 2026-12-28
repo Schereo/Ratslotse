@@ -224,7 +224,8 @@ def get_notifications(
     """
     from kern import features
     from kern.notify import (NACHTRUHE_AB, NACHTRUHE_BIS, NOTIFY_DEFAULTS, NOTIFY_FEATURE,
-                             NOTIFY_GROUP, NOTIFY_LABELS, NOTIFY_PARENT, TAGESGRENZE, vorgaben_fuer)
+                             NOTIFY_GROUP, NOTIFY_LABELS, NOTIFY_PARENT, NOTIFY_SAMPLE,
+                             TAGESGRENZE, vorgaben_fuer)
 
     gesetzt = store.get_notify_prefs(user["id"])
     # Vorgaben je Konto, nicht je Deployment: Ein Ratsmandat schaltet die
@@ -237,7 +238,9 @@ def get_notifications(
              # Unter-Option: wirkt nur, solange der Eltern-Anlass an ist — die
              # Oberfläche rückt sie ein und graut sie entsprechend aus.
              "parent": NOTIFY_PARENT.get(k),
-             "group": NOTIFY_GROUP[k]}
+             "group": NOTIFY_GROUP[k],
+             "when": NOTIFY_SAMPLE[k][0],
+             "sample": {"title": NOTIFY_SAMPLE[k][1], "body": NOTIFY_SAMPLE[k][2]}}
             for k in NOTIFY_DEFAULTS
             if k not in NOTIFY_FEATURE or features.an(NOTIFY_FEATURE[k])
         ],

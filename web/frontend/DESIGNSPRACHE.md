@@ -1649,6 +1649,10 @@ standen zehn Karten in zwei Spalten, am Telefon sechs Bildschirme lang.
 - **Eine Zeile je Einstellung** (`SettingRow`): links Name und höchstens ein
   Satz, rechts Schalter oder Knopf. An heißt immer: Es ist da. Kein „… ausblenden“
   als Schalter.
+- **Benachrichtigungen zeigen, nicht erklären.** Die Zeile sagt nur, wann etwas
+  kommt; wie es aussieht, zeigt eine echte Nachricht (`NOTIFY_SAMPLE` in
+  `kern/notify.py`): breit neben der Liste, schmal aufgeklappt unter der Zeile.
+  Die erste steht von Anfang an da.
 - **Formulare klappen auf** („Ändern“), offen stehen sie nicht. Nur das Feld vor
   „Konto löschen“ bleibt sichtbar, es ist die Hürde.
 - **Kein Schalter, der sich nie bewegen lässt.** Push steht im Web nur da, wenn es
