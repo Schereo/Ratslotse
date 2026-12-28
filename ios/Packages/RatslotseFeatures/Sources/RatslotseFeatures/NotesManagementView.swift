@@ -123,7 +123,7 @@ struct NotesManagementView: View {
         let passkeys = state.passkeys ?? []
         return VStack(alignment: .leading, spacing: 14) {
             cardHead(.lock, "Mit \(DeviceUnlock.name) öffnen",
-                     "Ein Blick genügt — auch auf deinen anderen Geräten mit Passkey.")
+                     "Ein Blick genügt — auch auf deinen anderen Geräten mit Passkey. Nach fünf Minuten im Hintergrund gehen die Notizen wieder zu.")
             if !passkeys.isEmpty {
                 VStack(spacing: 0) {
                     ForEach(Array(passkeys.enumerated()), id: \.element.id) { index, p in

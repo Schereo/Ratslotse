@@ -16,7 +16,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, EyeOff, FileCheck2, ListOrdered, Lock, NotebookPen, Users } from "lucide-react";
+import { ChevronRight, FileCheck2, ListOrdered, Lock, NotebookPen, Users } from "lucide-react";
 import { NotizSchloss, type Offen } from "@/components/notiz/notiz-schloss";
 import { EmptyState, ErrorState } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -148,7 +148,7 @@ export default function NotizenSeite() {
         </div>
         {notes.length > 0 && !offen && (
           <div className="mt-4">
-            <NotizSchloss titel="Notizen öffnen" id="notizen-schloss" kopf={false}
+            <NotizSchloss titel="Notizen öffnen" id="notizen-schloss" kopf={false} fuss=""
               angebot="Melde dich an, um deine Notizen zu sehen.">
               {(o) => <Offengelegt o={o} onOffen={setOffen} />}
             </NotizSchloss>
@@ -216,16 +216,14 @@ export default function NotizenSeite() {
         </>
       )}
 
-      <section aria-labelledby="schutz-titel" className="rounded-[14px] border border-border bg-card p-4 sm:p-5">
-        <h2 id="schutz-titel" className={KICKER}>So sind sie geschützt</h2>
-        <ul className="mt-3 space-y-2.5 text-sm text-foreground">
-          <li className="flex gap-2.5"><Lock className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />Verschlüsselt auf deinem Gerät, bevor sie gespeichert werden.</li>
-          <li className="flex gap-2.5"><EyeOff className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />Ratslotse sieht davon nur unlesbare Zeichen.</li>
-        </ul>
-        <Link href={accountHref("daten")} className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary hover:underline">
-          Zugang und Export im Konto <ChevronRight className="h-4 w-4" aria-hidden />
+      {/* A footnote, not a card (Tim, 28.12.2026: „kein so großen Banner wert"). */}
+      <p className="text-meta text-muted-foreground">
+        <Lock className="mr-1.5 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />
+        Auf deinem Gerät verschlüsselt, Ratslotse kann sie nicht lesen.{" "}
+        <Link href={accountHref("daten")} className="whitespace-nowrap underline underline-offset-2 hover:text-foreground">
+          Zugang und Export
         </Link>
-      </section>
+      </p>
     </div>
   );
 }
