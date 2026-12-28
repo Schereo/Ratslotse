@@ -282,14 +282,20 @@ The things people forget:
    get there in the first place. If a script carries `titel`, `weg` and `app`,
    the result is: an intro with the way there ("So kommst du hin"), the
    recording in a browser window with address bar and sidebar (1280×800, zoom
-   at most 1.25×), a note per `say("…")` right next to the place of
-   the next click, field or magnifier (`bei(ziel)` puts it somewhere else), a **magnifier** (`lupe(ziel)`)
+   at most 1.25×), **one short note per `say("…")`** (about 30
+   characters at most) right next to the place of the next click, field or
+   magnifier (`bei(ziel)` puts it somewhere else, `{stumm: true}` leaves out a
+   click on the way), a **magnifier** (`lupe(ziel)`)
    instead of zooming in for whatever should be read, and an outro with the way
    in the browser **and** in the app. `ohne(async () => …)` cuts out loading
    time until no grey placeholder is left (`zeige` keeps the first seconds if
    the waiting itself shows something), `vorwaermen` calls the pages once before recording (otherwise the dev
    server compiles in the middle of the clip). Each clip also gets a title
-   image without text (`<name>-titel.webp`) for the card's tile. **First think
+   image without text (`<name>-titel.webp`) for the card's tile. A note pops up
+   when pointer and camera have arrived, and the click waits until it has been
+   read: `place_notes` lets the picture stand still for that (0.7 s plus 15
+   characters a second, never under 1.8 s), `check` holds the finished clips
+   against it. **First think
    about what should be understood, then shoot:** the 3.0.0 script writes the
    benefit and the aha moment per feature at the top.
 
@@ -394,6 +400,7 @@ The things people forget:
    python scripts/release_clips.py ios 2.3.0 teilen --segment blaettern.mov \
      --segment teilen.mov:1068:1203 --segment erinnerungen.mov:204:1956 --segment haken.mov:1092:330
    # without X:Y = a piece without a tap (scrolling); --focus X:Y = closing look without a tap
+   # --ort 6+2.3:172:517:883:831 = the note of piece 6 stands there 2.3 s in, not at its tap
    ```
 
    It finds the first frame change in every recording (the reaction to the

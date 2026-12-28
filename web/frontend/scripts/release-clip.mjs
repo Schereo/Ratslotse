@@ -38,12 +38,18 @@
 //   type(target, text)  hinfahren, fokussieren, Zeichen für Zeichen tippen
 //   scrollTo(target) weich dorthin blättern (ein Sprung sähe nach Schnitt aus)
 //   pause(seconds)  stehen lassen (die Pointe lesen lassen)
-//   say(text)       ab jetzt steht dieser Schritt im Clip: a note right next to
-//                   where something happens. The place comes from the next
-//                   `click`, `look`, `lupe` or `type`.
-//   bei(target, {seite})  the note moves here now, for a step that only shows
+//   say(text)       the next step begins: ONE short note (about 30 characters at
+//                   most) right next to where something happens. It pops up when
+//                   pointer and camera have arrived, stands long enough to be read
+//                   (the cut lets the picture stand still for that) and leaves with
+//                   the click. Its place is the next `click`, `look`, `lupe` or
+//                   `type`; with `{stumm: true}` that one stays without a note, for
+//                   a click on the way to what the step is about.
+//   bei(target, {seite, vor})  the note belongs here, for a step that only shows
 //                   something. `seite` (rechts, links, oben, unten), here and as an
-//                   option of the four verbs, overrides the side the cut picks
+//                   option of the four verbs, overrides the side the cut picks;
+//                   `vor`: something starts to move here at once, so the picture
+//                   stands still first until the note has been read
 //   lupe(target, {dauer})  die Stelle vergrößert danebenstellen (Aha-Moment,
 //                   im Remotion-Schnitt), so lange stehen lassen; `target`
 //                   darf eine Liste sein (gemeinsamer Umriss)
@@ -193,9 +199,9 @@ page.on('framenavigated', (frame) => {
 });
 let cursor = null;   // wo der Zeiger gerade steht (CSS-Pixel), null = noch nicht gezeigt
 
-/** Where the note of the current step belongs (web/clips/src/Hinweis.tsx).
- *  `bis`: from then on it may move to the next place of the step. */
-const merke = (t, bis, box, seite) => marks.orte.push({ t, bis, box, ...(seite ? { seite } : {}) });
+/** A place where something happens. The note of the step stands at the first
+ *  one that is not `stumm` (`place_notes` in scripts/release_clips.py). */
+const merke = (t, bis, box, { seite, stumm } = {}) => marks.orte.push({ t, bis, box, ...(seite ? { seite } : {}), ...(stumm ? { stumm } : {}) });
 
 const locate = (target) => (typeof target === 'string' ? page.locator(target).first() : target);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -348,12 +354,12 @@ const stage = {
   /** Hinfahren, kurz verweilen (Hover-Zustand zeigen), klicken — ein Beat.
    *  Der Klick ist im Clip schon zu sehen (und zu hören), `VORLAUF` bevor er
    *  wirklich passiert. */
-  async click(target, { from, hover = 0.85, seite } = {}) {
+  async click(target, { from, hover = 0.85, seite, stumm } = {}) {
     const z = await stage.hover(target, { from });
     await page.waitForTimeout((MOBIL ? Math.min(hover, 0.7) : hover) * 1000);
     const t = clock();
     marks.beats.push({ t, x: z.x, y: z.y, tap: true, box: z.box });
-    merke(t, t + VORLAUF, z.box, seite);
+    merke(t, t + VORLAUF, z.box, { seite, stumm });
     if (!MOBIL) marks.presses.push({ a: t, b: t + 0.16 });
     await page.waitForTimeout(VORLAUF * 1000);
     if (MOBIL) await page.touchscreen.tap(z.x, z.y);
@@ -362,11 +368,11 @@ const stage = {
   /** Hinfahren und hinsehen — der Zoom kommt, die Tipp-Markierung nicht.
    *  `rahmen: false`, wenn das Drumherum mitzählt: Das Spotlight dunkelt
    *  sonst alles außer dem Ziel ab. */
-  async look(target, { from, hover = 0.4, rahmen = true, seite } = {}) {
+  async look(target, { from, hover = 0.4, rahmen = true, seite, stumm } = {}) {
     const z = await stage.hover(target, { from });
     await page.waitForTimeout(hover * 1000);
     marks.beats.push({ t: clock(), x: z.x, y: z.y, tap: false, box: rahmen ? z.box : null });
-    if (rahmen) merke(clock(), clock() + 1.5, z.box, seite);
+    if (rahmen) merke(clock(), clock() + 1.5, z.box, { seite, stumm });
   },
   /** Die Pointe lesbar machen: Der Remotion-Schnitt stellt das Ziel
    *  vergrößert als Karte daneben, das Original bekommt das Spotlight. Ein
@@ -399,10 +405,10 @@ const stage = {
     marks.opener = { t: clock(), box: { x: b.x, y: b.y, w: b.width, h: b.height } };
   },
   cover() { marks.cover = clock(); },
-  async bei(target, { seite } = {}) {
+  async bei(target, { seite, vor } = {}) {
     const b = await locate(target).boundingBox();
     if (!b) throw new Error('bei: target not visible');
-    marks.orte.push({ t: clock(), bis: clock(), box: { x: b.x, y: b.y, w: b.width, h: b.height }, fest: true, ...(seite ? { seite } : {}) });
+    marks.orte.push({ t: clock(), bis: clock(), box: { x: b.x, y: b.y, w: b.width, h: b.height }, fest: true, ...(seite ? { seite } : {}), ...(vor ? { vor } : {}) });
   },
   /** Let a sideways row glide, evenly enough to read every tile. The row
    *  snaps to its tiles, which would turn the glide into steps. */
@@ -470,7 +476,7 @@ const stage = {
     marks.beats.push({ t: clock(), x: (box.x0 + box.x1) / 2, y: box.y1, tap: false,
       box: { x: box.x0 - 4, y: box.y0 - 12, w: box.x1 - box.x0 + 8, h: 24 } });
   },
-  async type(target, text, { delay = 65, seite } = {}) {
+  async type(target, text, { delay = 65, seite, stumm } = {}) {
     const { box } = await stage.hover(target);
     const ab = clock();
     await locate(target).focus();
@@ -480,7 +486,7 @@ const stage = {
       await page.keyboard.type(zeichen);
       await page.waitForTimeout(delay);
     }
-    merke(ab, clock(), box, seite);
+    merke(ab, clock(), box, { seite, stumm });
   },
 };
 

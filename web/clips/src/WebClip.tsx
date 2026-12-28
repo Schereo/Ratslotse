@@ -35,7 +35,8 @@ function Aufnahme({ props, t }: { props: ClipProps; t: number }) {
   let fokusBeat: Beat | null = null;
   for (const b of beats) {
     if (b.lupe) continue;
-    const w = b.tap ? huelle(t, b.t, 0.7, 0.5, 0.9) : huelle(t, b.t, 0.7, 1.8, 0.9);
+    const halt = b.halt ?? 0;
+    const w = huelle(t, b.t - halt, 0.7, halt + (b.tap ? 0.5 : 1.8), 0.9);
     if (w > gewicht) { gewicht = w; fokusBeat = b; }
   }
   const fokus = fokusBeat ?? { x: W / 2, y: H / 2 };
@@ -49,7 +50,8 @@ function Aufnahme({ props, t }: { props: ClipProps; t: number }) {
   for (const b of beats) {
     if (!b.box) continue;
     const w = b.lupe ? huelle(t, b.t, 0.3, b.lupe - 0.2, 0.3)
-      : b.tap ? huelle(t, b.t, 0.6, 0.08, 0.22) : huelle(t, b.t, 0.5, 1.6, 0.5);
+      : b.tap ? huelle(t, b.t - (b.halt ?? 0), 0.6, (b.halt ?? 0) + 0.08, 0.22)
+      : huelle(t, b.t - (b.halt ?? 0), 0.5, (b.halt ?? 0) + 1.6, 0.5);
     if (w > spot) { spot = w; aktiv = b; }
   }
   const box = aktiv?.box ?? null;
@@ -277,7 +279,7 @@ export const WebClip: React.FC<ClipProps> = (props) => {
         <Lupen props={props} t={tv} fy={fy} s={s} />
       </Sequence>
       {tv >= 0 && tv < duration && (
-        <Hinweis timeline={props.timeline} t={tv} farbeName={props.farbe} lage={lage} ruhe={fy + 20}
+        <Hinweis notizen={props.timeline.hinweise} t={tv} farbeName={props.farbe} lage={lage} ruhe={fy + 20}
           masse={{ breite: 1600, hoehe: 900, schrift: 29, zeile: 430, rand: 34 }} />
       )}
       {t >= ende && <Outro meta={props} ab={Math.round((ende + 0.3) * fps)} deckkraft={raus} />}

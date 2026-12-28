@@ -39,7 +39,7 @@ function Aufnahme({ props, t }: { props: ClipProps; t: number }) {
   let fokus = { x: W / 2, y: H / 2 };
   for (const b of beats) {
     if (b.tap || b.lupe) continue;
-    const w = huelle(t, b.t, 0.6, 1.6, 0.8);
+    const w = huelle(t, b.t - (b.halt ?? 0), 0.6, (b.halt ?? 0) + 1.6, 0.8);
     if (w > gewicht) { gewicht = w; fokus = { x: b.x, y: b.y }; }
   }
   const zoom = 1 + 0.08 * gewicht;
@@ -51,7 +51,8 @@ function Aufnahme({ props, t }: { props: ClipProps; t: number }) {
     const w = b.lupe ? huelle(t, b.t, 0.3, b.lupe - 0.2, 0.3)
       // Beim Tipp mit dem Tipp aus: Gleich danach lädt die neue Seite, und
       // ein Rahmen über einer leeren Fläche sah aus wie ein Fehler.
-      : b.tap ? huelle(t, b.t, 0.7, 0.08, 0.2) : huelle(t, b.t, 0.5, 1.6, 0.5);
+      : b.tap ? huelle(t, b.t - (b.halt ?? 0), 0.7, (b.halt ?? 0) + 0.08, 0.2)
+      : huelle(t, b.t - (b.halt ?? 0), 0.5, (b.halt ?? 0) + 1.6, 0.5);
     if (w > spot) { spot = w; aktiv = b; }
   }
   const box = aktiv?.box ?? null;
@@ -165,7 +166,7 @@ export const HochClip: React.FC<ClipProps> = (props) => {
       )}
 
       {tv >= 0 && tv < duration && (
-        <Hinweis timeline={props.timeline} t={tv} farbeName={props.farbe} lage={lage} ruhe={150}
+        <Hinweis notizen={props.timeline.hinweise} t={tv} farbeName={props.farbe} lage={lage} ruhe={150}
           masse={{ breite: BREITE_HOCH, hoehe: HOEHE, schrift: 48, zeile: 760, rand: 36 }} />
       )}
       {t >= ende && <Outro meta={props} ab={Math.round((ende + 0.3) * fps)} deckkraft={raus} hoch />}
