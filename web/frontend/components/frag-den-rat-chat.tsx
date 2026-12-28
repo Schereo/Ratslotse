@@ -638,24 +638,24 @@ const PILLE = "inline-flex min-h-9 items-center whitespace-nowrap rounded-full b
 
 /** The field on the tinted surface: white, with the send button inside it in
  *  full colour. 16 px type, or Safari on the iPhone zooms into the page. */
-const TAFEL_FELD = "mx-4 mb-3 flex h-[3.375rem] items-center gap-1 rounded-2xl border-[1.5px] border-primary/45 bg-card pl-3.5 pr-1.5 shadow-sm transition-shadow focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/40";
+const TAFEL_FELD = "mx-4 mb-3 flex h-[3.25rem] items-center gap-1 rounded-[14px] border border-primary/40 bg-card pl-3.5 pr-1 transition-shadow focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/40";
 const TAFEL_FRAGE = "flex w-max max-w-[17rem] flex-none items-center gap-3 rounded-2xl bg-primary/[0.1] px-3.5 py-2 text-left text-sm font-medium leading-snug text-primary transition-colors hover:bg-primary/[0.16]"
-  + " breit:min-h-11 breit:w-full breit:max-w-none breit:justify-between breit:rounded-lg breit:bg-transparent breit:px-2 breit:font-normal breit:text-foreground breit:hover:bg-primary/[0.08]";
+  + " group/frage breit:min-h-10 breit:w-full breit:max-w-none breit:justify-between breit:rounded-lg breit:bg-transparent breit:px-2 breit:py-1.5 breit:hover:bg-primary/[0.08]";
 
 /** The suggestions on the tinted surface: one row to scroll on a phone, so
- *  that the content of the page follows soon; rows between hairlines in the
- *  column beside it. */
+ *  that the content of the page follows soon; plain rows in the column beside
+ *  it, the arrow only under the pointer. */
 function TafelFragen({ children }: { children: React.ReactNode[] }) {
   if (children.length === 0) return null;
   return (
-    <ScrollZeile className="flex gap-2 px-4 pb-4 breit:block breit:px-2 breit:pb-2 breit:[&>*+*]:relative breit:[&>*+*]:before:absolute breit:[&>*+*]:before:inset-x-2 breit:[&>*+*]:before:top-0 breit:[&>*+*]:before:h-px breit:[&>*+*]:before:bg-border">
+    <ScrollZeile className="flex gap-2 px-4 pb-4 breit:block breit:px-2 breit:pb-2.5">
       {children}
     </ScrollZeile>
   );
 }
 
 function TafelPfeil() {
-  return <ArrowRight className="hidden h-4 w-4 flex-none text-primary breit:block" aria-hidden />;
+  return <ArrowRight className="hidden h-4 w-4 flex-none text-primary opacity-0 transition-opacity group-hover/frage:opacity-100 group-focus-visible/frage:opacity-100 breit:block" aria-hidden />;
 }
 
 /** „Frag den Rat“ as a surface of its own beside the content (Tim, 23.12.2026:
@@ -693,13 +693,13 @@ export function FragTafel({ id, zu, hinweis, className, faltbar = false, ...chat
   };
   const flaeche = (
     <section ref={tafel} aria-labelledby={id}
-      className={cn("hh-seitenbuehne min-w-0 overflow-clip rounded-[20px]", className, faltbar && !offen && "hidden @4xl/detail:block")}>
+      className={cn("hh-seitenbuehne min-w-0 overflow-clip rounded-2xl", className, faltbar && !offen && "hidden @4xl/detail:block")}>
       <div className={cn("flex flex-wrap items-baseline justify-between gap-x-3 px-4 pb-3 pt-3.5 breit:block breit:pt-4",
         faltbar && "pr-14 @4xl/detail:pr-4")}>
-        <h2 id={id} className="font-display text-xl font-bold tracking-tight text-foreground breit:text-[1.375rem]">
+        <h2 id={id} className="font-display text-lg font-bold tracking-tight text-foreground">
           Frag den Rat <KiStern className="ml-0.5" text={hinweis} />
         </h2>
-        <p className="text-sm text-muted-foreground">{zu}</p>
+        <p className="text-meta text-muted-foreground">{zu}</p>
       </div>
       <FragDenRatChat {...chat} tafel rollen gerufen={faltbar ? () => setOffen(true) : undefined} />
     </section>

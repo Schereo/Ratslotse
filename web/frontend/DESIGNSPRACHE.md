@@ -1194,11 +1194,13 @@ iOS-Schrift.
   Termine sind eine zweispaltige Reihe (Datum in Tabellenziffern · was), alles
   andere eine Liste mit stillen Punkten.
   **„Frag den Rat“ am Punkt und am Beschluss** (`FragTafel`, 23.12.2026): eine
-  getönte Fläche (`.hh-seitenbuehne`, Radius 20) statt einer weißen Karte
-  unter vielen, Titel in Bricolage 20 / 22, darunter in Meta, wonach man
-  fragt. Das weiße Feld kommt zuerst (54 px, Rahmen primary/45, der Knopf
-  darin immer in voller Farbe), die Vorschläge danach: am Handy eine Reihe,
-  die zur Seite rollt, in der Spalte Zeilen mit Haarlinien, keine Kästen. Am
+  getönte Fläche (`.hh-seitenbuehne`, Radius 16 wie die Karten daneben) statt
+  einer weißen Karte unter vielen, Titel in Bricolage 18, darunter in Meta,
+  wonach man fragt. Die Tönung hebt sie hervor, nicht die Schriftgröße. Das
+  weiße Feld kommt zuerst (52 px, Rahmen primary/40, der Knopf darin immer in
+  voller Farbe), die Vorschläge danach: am Handy eine Reihe, die zur Seite
+  rollt, in der Spalte Zeilen in primary ohne Linien, der Pfeil nur unter dem
+  Zeiger. Am
   Handy steht die Fläche direkt unter dem Titel, der übrige Inhalt der Spalte
   bleibt unten. Neben dem Inhalt läuft die Spalte beim Lesen mit. Das Gespräch
   steht weiß zwischen Titel und Feld und rollt in sich, so bleibt das Feld im
@@ -1223,9 +1225,18 @@ iOS-Schrift.
   Kopfleiste. Alle Inhalte bleiben im Dokument (`ReiterTafel` mit `bleibt`), und
   jedes `#ziel` öffnet den Reiter, in dem es liegt.
   *Daneben* „Auf einen Blick“ (`facts.tsx`): Kosten, Vorlage, Klima, Weg durch
-  die Gremien. Eine Angabe steht einmal, im Kopf oder hier. Eine Spalte unter
-  56 rem (gemessen an der Seite, nicht am Fenster), darüber zwei, ab 84 rem
-  haben Eckdaten und Frage je eine eigene.
+  die Gremien. Eine Angabe steht einmal, im Kopf oder hier; was fehlt, fehlt
+  („kein Betrag genannt“ ist keine Zeile). Der Schalter für den Vorgang steht
+  nur hinter „Bescheid“ im Kopf. Eine Spalte unter 56 rem (gemessen an der
+  Seite, nicht am Fenster), darüber zwei: rechts die Frage, darunter die
+  Eckdaten. Nie drei („überladen“, Tim 28.12.2026); auf breiten Schirmen bleibt
+  die Seite bei 1360 px und steht in der Mitte.
+  *Überblick am Beschluss:* eine Karte, oben „Das Wichtigste in Kürze“, unter
+  der Haarlinie „Amtlicher Wortlaut“, beide mit derselben Überschrift und
+  `text-lese`. Kartentitel sind auf der ganzen Seite Bricolage 16. „Wichtig ·
+  86/100“ ist eine Pille, eine geringe Wichtigkeit nur eine graue Zeile.
+  *Weiter und Zurück* sind zwei gleiche weiße Karten; gefüllt ist auf der Seite
+  nur der Knopf im Fragefeld.
   **„Im Haushalt“ auf der Punkt-Seite** (`components/session/im-haushalt.tsx`):
   eine Karte in den Stufen von „Aus den Unterlagen“ — Kartentitel, je Reihe
   ein Mono-Kicker, darunter in Meta, WAS die Reihe ist (Plan des jeweiligen

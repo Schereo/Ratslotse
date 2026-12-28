@@ -465,8 +465,8 @@ export function Zusammenhang({ decisionId, similar }: { decisionId: number; simi
 /** „Frag den Rat" zu diesem Beschluss, direkt hier (Schalter `beschluss-chat`,
  *  Tims Wunsch 11.11.2026). Der Beschluss reist als `refs.decision_id` mit —
  *  der Server schlägt ihn nach (`qa.screen_decision`), „das" wird zu ihm. */
-export function FragZumBeschluss({ d, hatVorlage, faltbar, className = "mt-6" }: {
-  d: CouncilDecision; hatVorlage: boolean; faltbar?: boolean; className?: string;
+export function FragZumBeschluss({ d, hatVorlage, faltbar, zu = "zu diesem Beschluss", className = "mt-6" }: {
+  d: CouncilDecision; hatVorlage: boolean; zu?: string; faltbar?: boolean; className?: string;
 }) {
   const rueckfall = [
     "Worum geht es dabei in einfachen Worten?",
@@ -476,10 +476,10 @@ export function FragZumBeschluss({ d, hatVorlage, faltbar, className = "mt-6" }:
   ].filter((x): x is string => !!x);
   const vorschlaege = useVorschlagsfragen(`/council/page-questions?decision_id=${d.id}`, rueckfall, 3);
   return (
-    <FragTafel id="frag-zum-beschluss" className={className} faltbar={faltbar} zu="zu diesem Beschluss"
+    <FragTafel id="frag-zum-beschluss" className={className} faltbar={faltbar} zu={zu}
       hinweis="Automatische Antwort aus dem Ratsarchiv. Kann unvollständig sein — Quellen prüfen."
       seite={{ route: "/council/decision", refs: { decision_id: d.id } }}
-      vorschlaege={vorschlaege} platzhalter="Deine Frage zu diesem Beschluss …"
+      vorschlaege={vorschlaege} platzhalter="Deine Frage dazu …"
       fallbackHref={(q) => `${fragenHref({ q })}&chip=1`} zurueck={decisionHref(d.id)} />
   );
 }

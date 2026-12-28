@@ -280,7 +280,7 @@ export function FragDenRat({ p, ablage, className, faltbar }: {
       zu={`zu ${nr}${an > 0 ? ` und ${an === 1 ? "seiner Unterlage" : `seinen ${an} Unterlagen`}` : ""}`}
       hinweis="Automatische Antwort aus den Unterlagen zu diesem Punkt. Kann unvollständig sein — Quellen prüfen."
       seite={{ route: "/council/punkt", refs: { ksinr: p.ksinr, item_number: nr } }}
-      vorschlaege={vorschlaege} fallbackHref={ziel} platzhalter="Deine Frage zu diesem Punkt …"
+      vorschlaege={vorschlaege} fallbackHref={ziel} platzhalter="Deine Frage dazu …"
       ablage={ablage && { map: ablage, key: nr }} />
   );
 }

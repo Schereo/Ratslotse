@@ -181,8 +181,8 @@ function Summary({ p }: { p: Punkt }) {
       </ErklaerBereich>
       {ci.important && ci.important_reason && (
         <ErklaerBereich className="mt-3">
-          <p className="rounded-lg border-l-[3px] border-primary bg-primary/[0.07] px-3 py-2 text-hinweis text-foreground">
-            <strong className="font-semibold text-primary">Warum wichtig:</strong> <Erklaert text={ci.important_reason} />
+          <p className="text-hinweis text-muted-foreground">
+            <strong className="font-semibold text-foreground">Warum wichtig:</strong> <Erklaert text={ci.important_reason} />
           </p>
         </ErklaerBereich>
       )}
