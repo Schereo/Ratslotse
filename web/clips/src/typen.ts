@@ -10,13 +10,26 @@ export type Beat = {
   lupe?: number;
 };
 
+export type Seite = "rechts" | "links" | "oben" | "unten";
+
+/** Where the note of a step belongs (Hinweis.tsx): `box` in pixels of the
+ *  recording; from `bis` on it may move to the next place. */
+export type Ort = {
+  t: number; bis: number; box: Box; seite?: Seite;
+  /** The place is the magnified card, not the original. */
+  lupe?: boolean;
+  /** `bei()`: the note moves at `t`, not as soon as the last place is done. */
+  fest?: boolean;
+};
+
 export type Zeitachse = {
   width: number;
   height: number;
   duration: number;
   beats: Beat[];
-  /** `say()` des Drehbuchs: ab `t` steht dieser Schritt als Untertitel. */
+  /** `say()` des Drehbuchs: ab `t` steht dieser Schritt im Bild. */
   steps: { t: number; text: string }[];
+  orte?: Ort[];
   navigations: { t: number; url: string }[];
   startUrl: string;
   /** The moment that also opens the clip, and what the camera looks at (`opener()`). */

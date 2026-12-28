@@ -1,10 +1,10 @@
 """Music and sound effects for the clips of the „Neu bei Ratslotse“ card.
 
-Everything here is synthesized with NumPy: no samples, no licence, the same
-result on every run. The tune is written for the clip and not laid under it:
-the first bar lasts as long as the intro, the tempo is chosen so that the last
-chord falls on „So findest du es“, and a step's sound is a note of the chord
-that is playing at that moment. A finished track would have to be faded out
+The music is synthesized with NumPy, the same on every run. The effects are
+recordings and finished interface sounds (``clip_sounds/``, sources in
+``QUELLEN.md`` there); calculated ones sounded cheap. The tune is written for the
+clip and not laid under it: the first bar lasts as long as the intro, the tempo is chosen so that the last
+chord falls on „So findest du es“. A finished track would have to be faded out
 in the middle of a phrase.
 
 Input is the timeline that ``release_clips.py`` saves next to the storyboard:
@@ -16,6 +16,7 @@ from __future__ import annotations
 import math
 import wave
 from dataclasses import dataclass, field
+from functools import cache
 from pathlib import Path
 
 import numpy as np
@@ -23,14 +24,10 @@ import numpy as np
 RATE = 48_000
 #: Beats per minute the tempo stays close to.
 TEMPO = 104.0
-#: The effects carry the clip, the music only lies under them. In the first
-#: sample both were equally loud, and that was too much music (Tim, 27.12.2026);
-#: 0.45 was still a little loud (28.12.), so the music got another 6 dB softer.
-MUSIC_LEVEL = 0.225
-EFFECTS_LEVEL = 1.35
-#: Lifts the whole track. Left alone when the music got softer, so that the
-#: effects keep their loudness; the clips now measure about −23 LUFS.
-MASTER = 1.7
+#: The music only lies under the clip: it alone measures about −30 dB, a click
+#: peaks at −12 dBFS. Tim found the music too loud twice (27. and 28.12.2026).
+MUSIC_LEVEL = 0.38
+SOUNDS = Path(__file__).parent / "clip_sounds"
 
 C4 = 261.626
 #: Two four-bar phrases in C major: (bass, chord) in semitones above C4.
@@ -119,65 +116,37 @@ def snap(rng: np.random.Generator) -> np.ndarray:
 
 # -- Sound effects ----------------------------------------------------------
 
-def click(rng: np.random.Generator) -> np.ndarray:
-    """A mouse button: down, and a little later and softer up."""
-    def tick(hz: float) -> np.ndarray:
-        t = times(0.045)
-        body = np.sin(2 * np.pi * hz * t) * np.exp(-t / 0.008) * (1 - np.exp(-t / 0.0012))
-        return body + 0.35 * band(rng.normal(0, 1, len(t)), 900, 3400) * np.exp(-t / 0.005)
-    out = np.zeros(round(0.14 * RATE))
-    down, up = tick(880), 0.5 * tick(1170)
-    out[:len(down)] += down
-    start = round(0.075 * RATE)
-    out[start:start + len(up)] += up
-    return out
+@cache
+def sample(name: str) -> np.ndarray:
+    """A sound from ``clip_sounds/``, from its first audible moment, peak 1."""
+    with wave.open(str(SOUNDS / f"{name}.wav")) as datei:
+        if (datei.getframerate(), datei.getnchannels(), datei.getsampwidth()) != (RATE, 1, 2):
+            raise ValueError(f"{name}.wav: 48 kHz, mono, 16 bit expected")
+        sound = np.frombuffer(datei.readframes(datei.getnframes()), "<i2").astype(float)
+    level = np.abs(sound)
+    sound = sound[max(0, int(np.argmax(level > level.max() * 0.05)) - round(0.004 * RATE)):].copy()
+    fade = min(len(sound) // 4, round(0.02 * RATE))
+    sound[-fade:] *= np.linspace(1, 0, fade)
+    sound[:48] *= np.linspace(0, 1, 48)
+    return sound / np.abs(sound).max()
 
 
-def key(rng: np.random.Generator) -> np.ndarray:
-    t = times(0.05)
-    hz = rng.uniform(280, 420)
-    tone = 0.8 * np.sin(2 * np.pi * hz * t) * np.exp(-t / 0.009)
-    return tone + 0.7 * band(rng.normal(0, 1, len(t)), 900, 3600) * np.exp(-t / 0.005)
+def pitched(sound: np.ndarray, factor: float) -> np.ndarray:
+    return np.interp(np.arange(0, len(sound), factor), np.arange(len(sound)), sound)
 
 
-def whoosh(rng: np.random.Generator, seconds: float = 0.55, rising: bool = True) -> np.ndarray:
-    """Air: noise whose colour moves, assembled from overlapping grains."""
-    n = round(seconds * RATE)
-    noise = rng.normal(0, 1, n)
-    out = np.zeros(n)
-    steps = 12
-    u = np.linspace(0, 1, n)
-    for i in range(steps):
-        mitte = i / (steps - 1)
-        hz = 420 * (5.5 ** (mitte if rising else 1 - mitte))
-        weight = np.clip(1 - np.abs(u - mitte) * (steps - 1), 0, 1)
-        out += band(noise, hz * 0.6, hz * 1.7) * weight
-    return out * np.sin(np.pi * u ** 0.8) ** 2
+def typing(seconds: float) -> np.ndarray:
+    """Somebody really types, for this long. Single keystrokes at the pace of
+    the recorder (14 a second) sounded like a machine."""
+    n = round((seconds + 0.1) * RATE)
+    sound = np.resize(sample("tastatur"), n)
+    fade = min(n // 4, round(0.08 * RATE))
+    sound[-fade:] *= np.linspace(1, 0, fade)
+    return band(sound, 60, 7000) / np.abs(sound).max()
 
 
-def bloom(chord: tuple[float, ...]) -> np.ndarray:
-    """The magnifier opens: the notes of the chord, quickly one after another."""
-    out = np.zeros(round(1.1 * RATE))
-    for i, hz in enumerate(chord):
-        note = marimba(hz, 0.8) * (0.7 + 0.1 * i)
-        start = round(i * 0.045 * RATE)
-        out[start:start + len(note)] += note
-    return out
-
-
-def chirp(notes: list[tuple[float, float, float]]) -> np.ndarray:
-    """Lotti says something short: (start, from Hz, to Hz) per syllable."""
-    out = np.zeros(round((notes[-1][0] + 0.25) * RATE))
-    for start, f0, f1 in notes:
-        n = round(0.12 * RATE)
-        t, u = np.arange(n) / RATE, np.linspace(0, 1, n)
-        f = f0 + (f1 - f0) * (3 * u * u - 2 * u ** 3)
-        f *= 1 + 0.008 * np.sin(2 * np.pi * 17 * t)
-        phase = 2 * np.pi * np.cumsum(f) / RATE
-        tone = np.sin(phase + 0.12 * np.sin(phase * 0.51)) + 0.13 * np.sin(2 * phase + 0.3)
-        a = round(start * RATE)
-        out[a:a + n] += tone * np.sin(np.pi * u) ** 1.8
-    return out
+def decibel(db: float) -> float:
+    return 10 ** (db / 20)
 
 
 # -- Mix --------------------------------------------------------------------
@@ -315,33 +284,31 @@ def music(timeline: dict, rng: np.random.Generator) -> np.ndarray:
 
 
 def effects(timeline: dict, rng: np.random.Generator) -> np.ndarray:
-    bars = Bars.fit(timeline["intro"], timeline["outro"] + 0.25)
+    """Only what really happens on the screen: clicks, typing, a new page."""
     track = Track(timeline["duration"])
-    # Lotti says hello, and goodbye at the end.
-    opener = timeline.get("opener", 0.0)
-    if opener:                              # the first picture leaves for the title
-        track.add(whoosh(rng, 0.55, rising=False), opener - 0.25, 0.110, room=0.2)
-    track.add(chirp([(0.0, 700, 930), (0.15, 880, 1180), (0.32, 1050, 860)]), opener + 0.10, 0.075, pan=-0.35, room=0.3)
-    track.add(chirp([(0.0, 820, 1060), (0.16, 980, 1240)]), timeline["outro"] + 1.55, 0.065, pan=-0.3, room=0.3)
-    # The window comes in, and goes.
-    track.add(whoosh(rng, 0.7), timeline["intro"] - 0.6, 0.120, room=0.2)
-    track.add(whoosh(rng, 0.6, rising=False), timeline["outro"] - 0.05, 0.100, room=0.2)
-    for i, t in enumerate(timeline["steps"]):
-        chord = bars.chord_at(t)[1]
-        track.add(marimba(hertz(chord[i % 2] + 24), 0.7), t, 0.090, pan=0.0, room=0.5)
-    for t in timeline["taps"]:
-        track.add(click(rng), t - 0.02, 0.36)
+    finger = timeline.get("finger", False)
+    for i, t in enumerate(timeline["taps"]):
+        if finger:      # a phone has no mouse button; the bright layer is what its speaker can play
+            track.add(sample(f"tipp-{i % 3 + 1}"), t - 0.01, decibel(-12))
+            track.add(pitched(sample("tipp-hell"), 1.6), t - 0.01, decibel(-17), room=0.1)
+        else:
+            track.add(sample("maus-druck"), t - 0.015, decibel(-13))
+            track.add(sample("maus-los"), t + 0.085, decibel(-17))
     # A click may report its new address twice within a blink.
     for t in [t for i, t in enumerate(timeline["pages"]) if i == 0 or t - timeline["pages"][i - 1] > 0.3]:
-        track.add(whoosh(rng, 0.38), t - 0.06, 0.150, room=0.15)
-    for t in timeline["keys"]:
-        track.add(key(rng), t, 0.135 * float(rng.uniform(0.75, 1.1)), pan=float(rng.uniform(-0.1, 0.1)))
-    for t in timeline["lupen"]:
-        track.add(bloom(tuple(hertz(n + 12) for n in bars.chord_at(t)[1])), t, 0.050, pan=0.15, room=0.6)
+        # As loud to the ear as a click: it lasts longer, so its peak lies far lower.
+        track.add(sample("seitenwechsel"), t - 0.05, decibel(-24), room=0.1)
+    if timeline["keys"]:
+        start, end = timeline["keys"][0], timeline["keys"][-1]
+        if finger:
+            for i, t in enumerate(timeline["keys"][::2]):
+                track.add(pitched(sample(f"tipp-{i % 3 + 1}"), 1.9 + 0.12 * (i % 4)), t, decibel(-20 - i * 7 % 3 * 1.5))
+        else:
+            track.add(typing(end - start), start - 0.03, decibel(-17))
     return track.render(rng)
 
 
-def duck(bed: np.ndarray, front: np.ndarray, depth: float = 0.55) -> np.ndarray:
+def duck(bed: np.ndarray, front: np.ndarray, depth: float = 0.25) -> np.ndarray:
     """The music steps back while a sound effect plays."""
     level = np.abs(front).max(axis=1)
     block = RATE // 100
@@ -360,12 +327,11 @@ def duck(bed: np.ndarray, front: np.ndarray, depth: float = 0.55) -> np.ndarray:
 def soundtrack(timeline: dict, seed: int = 4) -> np.ndarray:
     """The finished track as float stereo, peak below −2 dBFS."""
     rng = np.random.default_rng(seed)
-    front = effects(timeline, rng) * EFFECTS_LEVEL
+    front = effects(timeline, rng)
     mix = duck(music(timeline, rng) * MUSIC_LEVEL, front) + front
     n = len(mix)
     t = np.arange(n) / RATE
     mix *= (np.clip(t / 0.02, 0, 1) * np.clip((n / RATE - t) / 0.5, 0, 1))[:, None]
-    mix = np.tanh(mix * MASTER * 1.1) / 1.1
     return mix * min(1.0, 0.79 / float(np.abs(mix).max()))
 
 

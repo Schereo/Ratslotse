@@ -255,12 +255,13 @@ The things people forget:
    ```
 
    **Sound comes by itself** (since 4.0.0): `web` and `ios` write the times of
-   clicks, page changes and subtitles to `release-clips/<version>/<name>.json`
+   clicks, page changes and typing to `release-clips/<version>/<name>.json`
    and lay music and effects from `scripts/clip_sound.py` under the picture.
    Set `sound=True` on the `Media`, otherwise the player shows no button to
    switch it off; `check` holds both against each other. After a change to
    `clip_sound.py` run `python scripts/release_clips.py ton <version>`: it
-   replaces the sound without a new recording.
+   replaces the sound without a new recording. The effects are recordings in
+   `scripts/clip_sounds/` (sources and licences in its `QUELLEN.md`).
 
    Prerequisite: frontend and backend run locally with real data. A script is a
    short scene on the `stage` (`web/frontend/scripts/release-clip.mjs`): setup —
@@ -281,7 +282,8 @@ The things people forget:
    get there in the first place. If a script carries `titel`, `weg` and `app`,
    the result is: an intro with the way there ("So kommst du hin"), the
    recording in a browser window with address bar and sidebar (1280×800, zoom
-   at most 1.25×), a subtitle per `say("…")`, a **magnifier** (`lupe(ziel)`)
+   at most 1.25×), a note per `say("…")` right next to the place of
+   the next click, field or magnifier (`bei(ziel)` puts it somewhere else), a **magnifier** (`lupe(ziel)`)
    instead of zooming in for whatever should be read, and an outro with the way
    in the browser **and** in the app. `ohne(async () => …)` cuts out loading
    time until no grey placeholder is left (`zeige` keeps the first seconds if

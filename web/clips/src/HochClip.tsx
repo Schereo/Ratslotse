@@ -7,18 +7,19 @@
 // er zeigt. Gilt für den Browser am Telefon (`ort: "browser"`) und die App.
 //
 // Ohne Lupe: Der Inhalt ist hier schon so groß wie im Original. Was gemeint
-// ist, hebt das Spotlight hervor; der Untertitel steht oben oder unten, je
-// nachdem, wo im Schritt getippt wird — nie über dem, worum es geht.
+// ist, hebt das Spotlight hervor; der Hinweis steht über oder unter der
+// Stelle, an der etwas passiert (Hinweis.tsx).
 import React from "react";
 import {
   AbsoluteFill, Freeze, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig,
 } from "remotion";
 import { C, INTER } from "./theme";
 import {
-  Hintergrund, Intro, Outro, Untertitel, ease, huelle, openerExit, openerFocus, openerFrames, openerSeconds,
+  Hintergrund, Intro, Outro, ease, huelle, openerExit, openerFocus, openerFrames, openerSeconds,
 } from "./Bausteine";
+import { Hinweis } from "./Hinweis";
 import { Klicks } from "./Klick";
-import type { Beat, ClipProps } from "./typen";
+import type { Beat, Box, ClipProps, Ort } from "./typen";
 
 export const INTRO_HOCH = 2.4;
 export const OUTRO_HOCH = 2.6;
@@ -110,7 +111,7 @@ export const HochClip: React.FC<ClipProps> = (props) => {
   const frame = useCurrentFrame();
   const { fps, height: HOEHE } = useVideoConfig();
   const t = frame / fps;
-  const { width: W, height: H, duration, beats, steps } = props.timeline;
+  const { width: W, height: H, duration } = props.timeline;
   const s = BREITE_HOCH / W;
   const intro = INTRO_HOCH + openerSeconds(props.timeline);
   const { dauer: openerDauer, titelAb } = openerFrames(fps);
@@ -129,16 +130,7 @@ export const HochClip: React.FC<ClipProps> = (props) => {
   const raus = interpolate(t, [ende, ende + 0.7], [0, 1], opt);
   const introWeg = interpolate(t, [intro - 0.5, intro], [1, 0], opt) * (mitOpener ? openerExit(t).titel : 1);
 
-  // Untertitel je Schritt oben oder unten: unten, sobald im Schritt etwas
-  // im oberen Drittel angetippt oder angesehen wird — sonst oben (unten
-  // stehen am Telefon Tab-Leiste und Lotti, und die sind oft das Ziel).
-  const oben = (i: number) => {
-    const von = steps[i]?.t ?? 0;
-    const bis = steps[i + 1]?.t ?? Infinity;
-    const imSchritt = beats.filter((b) => b.t >= von - 0.2 && b.t < bis);
-    const obenGetippt = imSchritt.some((b) => (b.box ? b.box.y + b.box.h / 2 : b.y) < H * 0.34);
-    return obenGetippt ? null : 70;
-  };
+  const lage = (o: Ort): Box => ({ x: o.box.x * s, y: o.box.y * s, w: o.box.w * s, h: o.box.h * s });
 
   // Im Outro schrumpft das letzte Bild nach unten, der Weg steht darüber.
   const kleinS = 1 - 0.5 * raus;
@@ -173,7 +165,8 @@ export const HochClip: React.FC<ClipProps> = (props) => {
       )}
 
       {tv >= 0 && tv < duration && (
-        <Untertitel steps={steps} t={tv} farbeName={props.farbe} unten={170} oben={oben} breite={1020} schrift={46} />
+        <Hinweis timeline={props.timeline} t={tv} farbeName={props.farbe} lage={lage} ruhe={150}
+          masse={{ breite: BREITE_HOCH, hoehe: HOEHE, schrift: 48, zeile: 760, rand: 36 }} />
       )}
       {t >= ende && <Outro meta={props} ab={Math.round((ende + 0.3) * fps)} deckkraft={raus} hoch />}
     </AbsoluteFill>
