@@ -30,9 +30,10 @@ test.describe("Punkt-Seite", () => {
     // Die Lesespalte steht in Reitern; vorn der Überblick mit der Kurzfassung.
     await expect(page.getByRole("tab", { name: "Überblick" })).toHaveAttribute("aria-selected", "true");
     await expect(page.getByText("Das Wichtigste in Kürze")).toBeVisible();
-    await page.getByRole("tab", { name: /Vorgeschichte/ }).click();
-    await expect(page.getByText(/Verkehrsausschuss · diese Sitzung/)).toBeVisible();
-    await expect(page.getByText("Das Wichtigste in Kürze")).toHaveCount(0);
+    await page.getByRole("tab", { name: /^Verlauf/ }).click();
+    await expect(page.getByRole("tabpanel", { name: /^Verlauf/ })).toContainText("diese Sitzung");
+    // Geschlossene Reiter bleiben im Dokument (für Suchmaschinen), aber unsichtbar.
+    await expect(page.getByText("Das Wichtigste in Kürze")).toBeHidden();
     await page.getByRole("tab", { name: /Unterlagen/ }).click();
     await expect(page.getByRole("link", { name: /VCD-Antrag/ })).toHaveAttribute("target", "_blank");
     await expect(page.locator("#password")).toHaveCount(0);

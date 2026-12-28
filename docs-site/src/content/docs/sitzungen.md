@@ -121,13 +121,12 @@ belegen lässt, erscheint nicht.
 
 ### Beschluss und Punkt: ein Kopf, dann Reiter
 
-Schalter `beschluss-kopf`. Die Seite eines Beschlusses (`/council/decision`) und
-die eines Punkts bekommen denselben kurzen Kopf und dieselben Reiter
+Die Seite eines Beschlusses (`/council/decision`) und
+die eines Punkts haben denselben kurzen Kopf und dieselben Reiter
 (`web/frontend/components/council-detail/`): Überblick, Vorlage, Verlauf,
-Unterlagen, Meine Notiz, am Punkt dazu Argumente und Fraktionen. Eckdaten, Karte
-und „Frag den Rat“ stehen am Rechner daneben. Ohne den Schalter gelten die
-beiden Ansichten in `app/(app)/council/decision/view.tsx` und
-`app/(app)/council/punkt/view.tsx`; die Bausteine sind dieselben.
+Unterlagen, Meine Notiz, am Punkt dazu Argumente und Fraktionen. Kopf und
+Reiter stehen am Rechner über die ganze Breite, darunter links der Inhalt und
+rechts „Frag den Rat“, Eckdaten und Karte.
 
 - **Alle Reiter stehen im ausgelieferten HTML,** geschlossene mit
   `display: none`. Suchmaschinen lesen sie, und beim Drucken über den Browser

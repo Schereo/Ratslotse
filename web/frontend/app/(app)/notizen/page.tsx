@@ -49,7 +49,7 @@ function klartext(text: string): string {
 }
 
 function zielHref(kind: string, key: string, punktSeite: boolean): string {
-  if (kind === "decision") return decisionHref(key);
+  if (kind === "decision") return `${decisionHref(key)}#notiz`;
   // Behind the number: „ (entfallen)" for an item that is gone — then the
   // session — and „ (2)" for a second note on the same item.
   const [ksinr, rest = ""] = key.split("|", 2);
@@ -57,7 +57,7 @@ function zielHref(kind: string, key: string, punktSeite: boolean): string {
   const nr = Number(ksinr);
   if (!Number.isFinite(nr) || !top) return "/notizen";
   if (rest.endsWith(" (entfallen)")) return sessionHref(nr);
-  return punktSeite ? punktHref(nr, top) : sessionHref(nr, [top]);
+  return punktSeite ? `${punktHref(nr, top)}#notiz` : sessionHref(nr, [top]);
 }
 
 function meta(z: Ziel | null | undefined, extra?: string): string {

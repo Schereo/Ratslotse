@@ -1218,10 +1218,10 @@ iOS-Schrift.
   bleibt unten. Neben dem Inhalt läuft die Spalte beim Lesen mit. Das Gespräch
   steht weiß zwischen Titel und Feld und rollt in sich, so bleibt das Feld im
   Bild.
-  Mit dem Schalter `beschluss-kopf` ist sie am Handy eine Zeile von 44 px
+  Auf Beschluss und Punkt ist sie am Handy eine Zeile von 44 px
   („Frag den Rat dazu …“), die beim Antippen aufgeht; Vorschläge erst dann.
-  **Beschluss und Punkt: ein Kopf, dann Reiter** (Schalter `beschluss-kopf`,
-  12/2026, `components/council-detail/`): Beide Seiten haben denselben Kopf und
+  **Beschluss und Punkt: ein Kopf, dann Reiter** (12/2026,
+  `components/council-detail/`): Beide Seiten haben denselben Kopf und
   dieselben Reiter. Ziel am Handy: Die Reiter beginnen rund 200 px unter der
   Kopfleiste, bei langem Titel 250.
   *Zeile 1* (44 px): Pfeil, Gremium über „Tag · Ö Nummer“ (beide führen zur
@@ -1242,7 +1242,9 @@ iOS-Schrift.
   („kein Betrag genannt“ ist keine Zeile). Der Schalter für den Vorgang steht
   nur hinter „Bescheid“ im Kopf. Eine Spalte unter 56 rem (gemessen an der
   Seite, nicht am Fenster), darüber zwei: rechts die Frage, darunter die
-  Eckdaten. Nie drei („überladen“, Tim 28.12.2026); auf breiten Schirmen bleibt
+  Eckdaten. Kopf und Reiter gehen über beide; die rechte Spalte beginnt auf der
+  Höhe der ersten Karte („Das Wichtigste in Kürze“), nie neben dem Titel: Dort
+  wirkte sie wie ein Teil des Kopfs (Tim, 28.12.2026). Nie drei („überladen“, Tim 28.12.2026); auf breiten Schirmen bleibt
   die Seite bei 1360 px und steht in der Mitte.
   *Überblick am Beschluss:* eine Karte, oben „Das Wichtigste in Kürze“, unter
   der Haarlinie „Amtlicher Wortlaut“, beide mit derselben Überschrift und

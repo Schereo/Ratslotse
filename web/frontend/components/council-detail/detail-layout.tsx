@@ -1,6 +1,6 @@
 "use client";
 
-/* The frame of a decision and of an agenda item (flag `beschluss-kopf`): head,
+/* The frame of a decision and of an agenda item: head,
    „Frag den Rat“, tabs, facts, the neighbouring items.
 
    One order for reading, two widths — measured at the page, not at the
@@ -8,8 +8,10 @@
 
    - one column: head · the row „Frag den Rat dazu …“ · tabs · content · facts
      (with the first tab only) · neighbours
-   - from 56 rem: the content on the left, question and facts in one column
-     beside it. There is no third column on a wide screen: three blocks side by
+   - from 56 rem: head and tabs over the whole width, below them the content on
+     the left, question and facts in one column beside it. The column begins at
+     the height of the first card: beside the title it looked like a part of the
+     head (Tim, 28.12.2026). There is no third column on a wide screen: three blocks side by
      side each asked for attention (Tim, 28.12.2026)
 
    **Every tab stays in the document**, closed ones with `display: none`:
@@ -131,62 +133,70 @@ export function DetailLayout({ label, head, ask, facts, tabs, state, empty, end 
   return (
     <div className="@container/detail">
       <div className={cn(
-        "mx-auto flex max-w-[1240px] flex-col [overflow-wrap:anywhere]",
-        "@4xl/detail:grid @4xl/detail:grid-cols-[minmax(0,1fr)_clamp(340px,32%,420px)] @4xl/detail:items-start @4xl/detail:gap-x-8",
-        "@[84rem]/detail:max-w-[1360px] @[84rem]/detail:gap-x-10",
-        "[--col-top:calc(env(safe-area-inset-top)+4.75rem)] [--col-end:1.5rem] tab:[--col-end:6rem]", user && "desk:[--col-top:1.5rem]",
+        "mx-auto flex max-w-[1240px] flex-col [overflow-wrap:anywhere] @4xl/detail:block @[84rem]/detail:max-w-[1360px]",
+        "[--col-end:1.5rem] tab:[--col-end:6rem]",
+        // Where the columns stay: below the bar of the app and the tabs.
+        withBar
+          ? cn("[--col-top:calc(env(safe-area-inset-top)+7.5625rem)]", user && "desk:[--col-top:3.8125rem]")
+          : cn("[--col-top:calc(env(safe-area-inset-top)+4.75rem)]", user && "desk:[--col-top:1.5rem]"),
       )}>
-        {/* A short tab stays in view beside a long conversation: the note one
-            is writing, too. */}
-        <div ref={main} className={cn("contents @4xl/detail:sticky @4xl/detail:block @4xl/detail:min-w-0", STICKY_TOP)}>
-          <div className="-mt-3 @4xl/detail:mt-0">{head}</div>
+        <div className="-mt-3 @4xl/detail:mt-0">{head}</div>
 
-          {withBar && current && (
-            <>
-              <div ref={start} aria-hidden className={cn("order-3 mt-1 h-0 @4xl/detail:mt-4", markTop)} />
-              <div className={cn("print-hidden sticky z-10 order-3", barTop)}>
-                <ReiterLeiste reiter={tabs} aktiv={current} onChange={choose} label={label} knopf="min-h-11 py-0 text-sm"
-                  className="-mx-4 bg-background/95 px-4 backdrop-blur sm:-mx-6 sm:px-6 @4xl/detail:-mx-1 @4xl/detail:px-1" />
-              </div>
-            </>
-          )}
+        {/* Not inside the grid below: a sticky grid item stays within its row. */}
+        {withBar && current && (
+          <>
+            <div ref={start} aria-hidden className={cn("order-3 mt-1 h-0 @4xl/detail:mt-4", markTop)} />
+            <div className={cn("print-hidden sticky z-10 order-3", barTop)}>
+              <ReiterLeiste reiter={tabs} aktiv={current} onChange={choose} label={label} knopf="min-h-11 py-0 text-sm"
+                className="-mx-4 bg-background/95 px-4 backdrop-blur sm:-mx-6 sm:px-6 @4xl/detail:-mx-1 @4xl/detail:px-1" />
+            </div>
+          </>
+        )}
 
-          <div className="order-4 min-w-0 pt-4">
-            {tabs.map((t) => {
-              const content = t.late && current !== t.id && !opened.includes(t.id) ? null : t.content;
-              return withBar && current ? (
-                <ReiterTafel key={t.id} id={t.id} aktiv={current} bleibt
-                  className="print:mb-8 [&_[id]]:scroll-mt-32">
-                  {/* On paper the bar is missing that names the part. */}
-                  {content && t.id !== "ueberblick" && (
-                    <p aria-hidden className="mb-3 hidden font-display text-xl font-bold text-foreground print:block">{t.label}</p>
-                  )}
-                  {content}
-                </ReiterTafel>
-              ) : <div key={t.id}>{content}</div>;
-            })}
-            {!tabs.length && empty}
+        <div className={cn(
+          "contents @4xl/detail:grid @4xl/detail:grid-cols-[minmax(0,1fr)_clamp(340px,32%,420px)] @4xl/detail:items-start @4xl/detail:gap-x-8 @4xl/detail:pt-4",
+          "@[84rem]/detail:gap-x-10",
+        )}>
+          {/* A short tab stays in view beside a long conversation: the note one
+              is writing, too. */}
+          <div ref={main} className={cn("contents @4xl/detail:sticky @4xl/detail:block @4xl/detail:min-w-0", STICKY_TOP)}>
+            <div className="order-4 min-w-0 pt-4 @4xl/detail:pt-0">
+              {tabs.map((t) => {
+                const content = t.late && current !== t.id && !opened.includes(t.id) ? null : t.content;
+                return withBar && current ? (
+                  <ReiterTafel key={t.id} id={t.id} aktiv={current} bleibt
+                    className="print:mb-8 [&_[id]]:scroll-mt-32">
+                    {/* On paper the bar is missing that names the part. */}
+                    {content && t.id !== "ueberblick" && (
+                      <p aria-hidden className="mb-3 hidden font-display text-xl font-bold text-foreground print:block">{t.label}</p>
+                    )}
+                    {content}
+                  </ReiterTafel>
+                ) : <div key={t.id}>{content}</div>;
+              })}
+              {!tabs.length && empty}
+            </div>
+
+            {/* With an account Lotti floats at the bottom right: in one column
+                „Weiter“ is the last thing on the page and has to clear her. */}
+            {end && <div className={cn("order-6 mt-8", user && "mb-12 @4xl/detail:mb-0")}>{end}</div>}
           </div>
 
-          {/* With an account Lotti floats at the bottom right: in one column
-              „Weiter“ is the last thing on the page and has to clear her. */}
-          {end && <div className={cn("order-6 mt-8", user && "mb-12 @4xl/detail:mb-0")}>{end}</div>}
+          <aside ref={column} aria-label={label} className={cn(
+            "contents @4xl/detail:sticky @4xl/detail:flex @4xl/detail:flex-col @4xl/detail:gap-4", STICKY_TOP)}>
+            {ask && (
+              <div className="order-2 mt-2.5 @4xl/detail:mt-0">{ask}</div>
+            )}
+            {facts && (
+              <div className={cn("order-5 mt-4 space-y-4 @4xl/detail:mt-0",
+                // In one column the facts belong to the first tab; beside the
+                // content, and on paper, they stand there all along.
+                current !== (tabs[0]?.id ?? null) && "hidden @4xl/detail:block print:block")}>
+                {facts}
+              </div>
+            )}
+          </aside>
         </div>
-
-        <aside ref={column} aria-label={label} className={cn(
-          "contents @4xl/detail:sticky @4xl/detail:flex @4xl/detail:flex-col @4xl/detail:gap-4", STICKY_TOP)}>
-          {ask && (
-            <div className="order-2 mt-2.5 @4xl/detail:mt-0">{ask}</div>
-          )}
-          {facts && (
-            <div className={cn("order-5 mt-4 space-y-4 @4xl/detail:mt-0",
-              // In one column the facts belong to the first tab; beside the
-              // content, and on paper, they stand there all along.
-              current !== (tabs[0]?.id ?? null) && "hidden @4xl/detail:block print:block")}>
-              {facts}
-            </div>
-          )}
-        </aside>
       </div>
     </div>
   );

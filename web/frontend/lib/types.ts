@@ -368,7 +368,7 @@ export interface DecisionDetail {
   decision: CouncilDecision;
   /** Which side the counted votes were on (`council/dissent.py`). */
   dissent_side?: S["DecisionDetail"]["dissent_side"];
-  /** Where it is, for the map (flag `beschluss-kopf`). */
+  /** Where it is, for the map. */
   places?: S["DecisionDetail"]["places"];
   /** Aufschlüsselung, warum der Beschluss als wichtig gilt. */
   importance_breakdown?: ImportanceBreakdown | null;

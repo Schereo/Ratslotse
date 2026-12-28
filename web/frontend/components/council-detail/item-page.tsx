@@ -1,8 +1,7 @@
 "use client";
 
-/* An agenda item with the compact head and tabs (flag `beschluss-kopf`). The
-   page as it was is in `app/(app)/council/punkt/view.tsx`; both draw the same
-   blocks (`components/session/`). */
+/* An agenda item with the compact head and tabs; its blocks are in
+   `components/session/`. */
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
