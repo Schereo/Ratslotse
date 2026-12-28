@@ -11,7 +11,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { Karte, Fuss, LINK, NotizSchloss, SperrenKnopf, type Offen } from "@/components/notiz/notiz-schloss";
+import { Check, Loader2, TriangleAlert } from "lucide-react";
+import { Karte, LINK, NotizSchloss, SchlossZeichen, type Offen } from "@/components/notiz/notiz-schloss";
 import type { SharedNote } from "@/components/notiz/shared-note";
 import { Segmented } from "@/components/ui/segmented";
 import { api } from "@/lib/api";
@@ -24,7 +25,7 @@ import type { ApiAntwort } from "@/lib/vertrag";
 import { NoteField } from "@/components/notiz/note-field";
 import { NoteView } from "@/components/notiz/note-view";
 import type { NoteDocument } from "@/lib/doc-ref";
-import { statusText, useVerschluesselt } from "@/components/notiz/use-verschluesselt";
+import { statusZeile, useVerschluesselt } from "@/components/notiz/use-verschluesselt";
 import { titleQuery, type NoteDoc, type TargetKind } from "@/lib/notizen";
 
 const leer: NoteDoc = { text: "" };
@@ -114,7 +115,7 @@ function Editor({ o, targetKind, targetKey, title, wofuer, rows, documents }: {
   };
 
   return (
-    <Karte titel="Meine Notiz" id="meine-notiz" rechts={<SperrenKnopf owner={o.owner} />}>
+    <Karte titel="Meine Notiz" id="meine-notiz" rechts={null}>
       {teilen && einladungen.map((i) => (
         <EinladungHier key={i.id} inv={i} o={o} onChanged={() => void laden()}
           onJoined={(id) => { setAnsicht(id); void laden(); }} />
@@ -142,11 +143,11 @@ function Editor({ o, targetKind, targetKey, title, wofuer, rows, documents }: {
         </p>
       ) : aktiv ? (
         <SharedNoteView note={aktiv} dk={o.dk} keyVersion={o.keyVersion} meId={o.owner} meName={user?.display_name || "Ich"} rows={rows}
-          documents={documents} seed={seed?.id === aktiv.id ? seed.text : undefined} onChanged={() => void laden()} />
+          documents={documents} seed={seed?.id === aktiv.id ? seed.text : undefined} onChanged={() => void laden()}
+          corner={<SchlossZeichen text="Nur die Mitglieder können diese Notiz lesen. Sie wird auf euren Geräten verschlüsselt, Ratslotse sieht nur den verschlüsselten Text." />} />
       ) : (
         <PrivatesFeld v={v} wofuer={wofuer} rows={rows} documents={documents} />
       )}
-      <Fuss />
     </Karte>
   );
 }
@@ -168,22 +169,38 @@ function PrivatesFeld({ v, wofuer, rows, documents }: {
       {v.stand === "konflikt" && (
         <Konflikt text={v.konflikt?.doc?.text ?? ""} onUebernehmen={v.uebernehmen} onBehalten={v.behalten} was="Notiz" />
       )}
-      <Speicherstand v={v} was="Deine Notiz" />
+      <Speicherstand v={v} was="Deine Notiz"
+        schloss="Nur du kannst diese Notiz lesen. Sie wird auf deinem Gerät verschlüsselt, Ratslotse sieht nur den verschlüsselten Text." />
     </>
   );
 }
 
-/** Die Zeile unter dem Feld: gespeichert, unterwegs — oder nicht geladen,
- *  dann mit dem Knopf, der es noch einmal versucht. */
-export function Speicherstand({ v, was }: {
-  v: Pick<ReturnType<typeof useVerschluesselt>, "stand" | "version" | "um" | "nochmalLaden">; was: string;
+/** Die Zeile unter dem Feld: links, ob der Text von jetzt gespeichert ist —
+ *  oder nicht geladen, dann mit dem Knopf, der es noch einmal versucht —,
+ *  rechts das Schloss mit seiner Erklärung (`schloss`). */
+export function Speicherstand({ v, was, schloss }: {
+  v: Pick<ReturnType<typeof useVerschluesselt>, "stand" | "version" | "um" | "unlesbar" | "nochmalLaden">; was: string; schloss?: string;
 }) {
+  // Eine Notiz, die sich nicht lesen lässt, steht nicht da — das Feld ist leer.
+  const z = v.unlesbar && v.stand === "bereit" ? null : statusZeile(v.stand, v.version, v.um);
   return (
-    <p className="mt-1 min-h-5 text-meta text-muted-foreground" aria-live="polite">
-      {v.stand === "ladefehler" ? (
-        <>{was} ist gerade nicht erreichbar. <button type="button" className="textlink" onClick={v.nochmalLaden}>Nochmal laden</button></>
-      ) : statusText(v.stand, v.version, v.um)}
-    </p>
+    <div className="mt-1.5 flex items-start justify-between gap-2">
+      <p className="flex min-h-6 min-w-0 items-start gap-1.5 py-0.5 text-meta text-muted-foreground" aria-live="polite">
+        {v.stand === "ladefehler" ? (
+          <span>{was} ist gerade nicht erreichbar. <button type="button" className="textlink" onClick={v.nochmalLaden}>Nochmal laden</button></span>
+        ) : z && (
+          <>
+            {z.art === "laeuft" && <Loader2 className="mt-0.5 h-3.5 w-3.5 flex-none animate-spin motion-reduce:animate-none" aria-hidden />}
+            {z.art === "gut" && <Check className="mt-0.5 h-3.5 w-3.5 flex-none text-emerald-600 dark:text-emerald-400" strokeWidth={2.5} aria-hidden />}
+            {z.art === "warnung" && <TriangleAlert className="mt-0.5 h-3.5 w-3.5 flex-none text-amber-700 dark:text-amber-300" aria-hidden />}
+            <span className={z.art === "warnung" ? "text-amber-700 dark:text-amber-300" : undefined}>
+              {z.text}{z.zeit && <span className="whitespace-nowrap"> · {z.zeit}</span>}
+            </span>
+          </>
+        )}
+      </p>
+      {schloss && <SchlossZeichen text={schloss} />}
+    </div>
   );
 }
 

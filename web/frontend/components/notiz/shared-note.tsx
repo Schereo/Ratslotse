@@ -14,7 +14,7 @@
    or by link (anyone who has it). Whoever has the note open hands the key
    over to an account that accepted — automatically, in the background. */
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import * as Y from "yjs";
 import { Awareness } from "y-protocols/awareness";
 import { Check, Copy, Link2, Loader2, LogOut, Share2, Trash2, UserPlus, Users, X } from "lucide-react";
@@ -50,6 +50,8 @@ export interface SharedNoteViewProps {
   seed?: string;
   /** Die Liste neu holen (Mitglied entfernt, verlassen, gelöscht). */
   onChanged: () => void;
+  /** Rechts in der Zeile unter dem Feld (im Web das Schloss). */
+  corner?: ReactNode;
 }
 
 export default function SharedNoteView(props: SharedNoteViewProps) {
@@ -71,7 +73,7 @@ export default function SharedNoteView(props: SharedNoteViewProps) {
   return <Live key={note.id} {...props} nk={nk} />;
 }
 
-function Live({ note, nk, dk, keyVersion, meId, meName, rows, documents, seed, onChanged }: SharedNoteViewProps & { nk: NoteKey }) {
+function Live({ note, nk, dk, keyVersion, meId, meName, rows, documents, seed, onChanged, corner }: SharedNoteViewProps & { nk: NoteKey }) {
   // Dokument, Anwesenheit und Verbindung entstehen und vergehen ZUSAMMEN in
   // einem Effekt. Mit useMemo plus eigenem Aufräum-Effekt zerstörte der
   // doppelte Effektlauf im StrictMode die Anwesenheit gleich nach dem
@@ -201,8 +203,11 @@ function Live({ note, nk, dk, keyVersion, meId, meName, rows, documents, seed, o
           rows={rows} disabled={status === "removed"} documents={documents} collab={collab}
           placeholder="Was wollt ihr euch zu diesem Punkt gemeinsam merken?" />
       )}
-      <p className={cn("mt-1 min-h-5 text-meta", status === "offline" ? "text-amber-700 dark:text-amber-300" : "text-muted-foreground")}
-        aria-live="polite">{zustand}</p>
+      <div className="mt-1.5 flex items-start justify-between gap-2">
+        <p className={cn("min-h-6 min-w-0 py-0.5 text-meta", status === "offline" ? "text-amber-700 dark:text-amber-300" : "text-muted-foreground")}
+          aria-live="polite">{zustand}</p>
+        {corner}
+      </div>
     </div>
   );
 }

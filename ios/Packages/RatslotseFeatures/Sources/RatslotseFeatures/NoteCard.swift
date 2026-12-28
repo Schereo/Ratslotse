@@ -47,7 +47,8 @@ struct NoteCard: View {
                 NotesLockGate(model: model, wofuer: wofuer) { dk, keyVersion in
                     VStack(alignment: .leading, spacing: 10) {
                         NoteEditor(note: model.noteDraft(targetKind: targetKind, targetKey: targetKey, title: itemTitle),
-                                   dk: dk, keyVersion: keyVersion)
+                                   dk: dk, keyVersion: keyVersion,
+                                   privacy: "Nur du kannst diese Notiz lesen. Sie wird auf deinem Gerät verschlüsselt, Ratslotse sieht nur den verschlüsselten Text.")
                             .id("\(targetKind)|\(targetKey)|\(keyVersion)|\(itemTitle ?? "")")
                         if model.feature("notizen-teilen") {
                             gemeinsamKnopf(dk: dk, keyVersion: keyVersion)
@@ -55,10 +56,14 @@ struct NoteCard: View {
                     }
                 }
             }
-            Label {
-                Text("Wird auf deinem Gerät verschlüsselt, bevor sie gespeichert wird. Ratslotse sieht nur den verschlüsselten Text.")
-            } icon: { RatsIcon(.lock, size: 12) }
-                .font(RatsFont.body(12)).foregroundStyle(RatsColor.muted)
+            // Before setting up and while locked it says what one gets; an open
+            // note carries the small lock instead (`NotePrivacySign`).
+            if model.user == nil || model.notesKeyVersion == nil {
+                Label {
+                    Text("Wird auf deinem Gerät verschlüsselt, bevor sie gespeichert wird. Ratslotse sieht nur den verschlüsselten Text.")
+                } icon: { RatsIcon(.lock, size: 12) }
+                    .font(RatsFont.body(12)).foregroundStyle(RatsColor.muted)
+            }
         }
         .ratsCard()
         .sheet(item: $gemeinsam) { offen in
@@ -477,18 +482,21 @@ struct NoteEditor: View {
     let name: String
     var placeholder: String?
     var minHeight: CGFloat = 110
+    /// Who can read this, behind the small lock below the field; `nil`: no lock.
+    var privacy: String?
     var typing: (Bool) -> Void = { _ in }
     @State private var note: NoteDraft
     @FocusState private var focused: Bool
     @Environment(\.scenePhase) private var scenePhase
 
     init(note: NoteDraft, dk: Data, keyVersion: Int, placeholder: String? = nil, minHeight: CGFloat = 110,
-         typing: @escaping (Bool) -> Void = { _ in }) {
+         privacy: String? = nil, typing: @escaping (Bool) -> Void = { _ in }) {
         self.dk = dk
         self.keyVersion = keyVersion
         name = note.kind == NoteDraft.transcript ? "Mein Mitschrieb" : "Meine Notiz"
         self.placeholder = placeholder
         self.minHeight = minHeight
+        self.privacy = privacy
         self.typing = typing
         _note = State(initialValue: note)
     }
@@ -532,9 +540,15 @@ struct NoteEditor: View {
                 }
                 .padding(10).background(RatsColor.warningTint, in: feld)
             }
-            if let status = note.status {
-                Text(status).font(RatsFont.mono(10)).foregroundStyle(RatsColor.muted)
-                    .fixedSize(horizontal: false, vertical: true)
+            if note.status != nil || privacy != nil {
+                HStack(alignment: .center, spacing: 8) {
+                    if let status = note.status {
+                        Text(status).font(RatsFont.mono(10)).foregroundStyle(RatsColor.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                    if let privacy { NotePrivacySign(text: privacy) }
+                }
             }
         }
         .task { await note.oeffnen(dk: dk, keyVersion: keyVersion) }
@@ -553,5 +567,42 @@ struct NoteEditor: View {
             note.sichern()
         }
         .onChange(of: scenePhase) { _, neu in if neu == .background { note.sichern() } }
+    }
+}
+
+/// The small lock at the bottom right of an open note: a tap says who can
+/// read it. Until 28.12.2026 the sentence stood below every note (Tim: „dass
+/// es immer so darunter steht, ist bescheuert"); the web has the same sign
+/// (`SchlossZeichen`).
+struct NotePrivacySign: View {
+    let text: String
+    @State private var shown = false
+
+    var body: some View {
+        Button { shown = true } label: {
+            RatsIcon(.lock, size: 14)
+                .foregroundStyle(RatsColor.muted)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(RatsPlainButtonStyle())
+        // 44 points to tap, without 44 points of empty line: the sign ends
+        // where the field above it ends.
+        .padding(.vertical, -11)
+        .padding(.trailing, -13)
+        .accessibilityLabel("Wer kann das lesen?")
+        .popover(isPresented: $shown) {
+            Text(text)
+                .font(RatsFont.body(13)).foregroundStyle(RatsColor.text)
+                .lineSpacing(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: 250, alignment: .leading)
+                .padding(14)
+                .presentationCompactAdaptation(.popover)
+        }
+        #if DEBUG
+        // Visual QA: `simctl` cannot tap.
+        .task { if ratsDebugValue("RATSLOTSE_DEBUG_NOTE_LOCK") != nil { try? await Task.sleep(for: .seconds(2)); shown = true } }
+        #endif
     }
 }

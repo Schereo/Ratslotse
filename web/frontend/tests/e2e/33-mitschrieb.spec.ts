@@ -40,6 +40,7 @@ test.describe("Mein Mitschrieb", () => {
     await passphraseWeg(k);
     await k.locator("input[type=password]").nth(0).fill(PASS);
     await k.locator("input[type=password]").nth(1).fill(PASS);
+    await k.getByLabel("Auf diesem Gerät offen lassen").uncheck();
     await k.getByRole("button", { name: "Weiter" }).click();
     const code = (await k.getByLabel("Wiederherstellungscode").textContent())!;
     await k.locator("input").first().fill(code);
@@ -48,7 +49,7 @@ test.describe("Mein Mitschrieb", () => {
     await k.getByRole("button", { name: "Angenommen" }).click();
     await expect(k.getByRole("button", { name: "Angenommen" })).toHaveAttribute("aria-pressed", "true");
     await k.getByRole("textbox", { name: "Mein Mitschrieb" }).fill("Verwaltung will im Dezember berichten.");
-    await expect(k.getByText(/Gespeichert um/)).toBeVisible({ timeout: 10_000 });
+    await expect(k.getByText(/Aktuelle Version gespeichert/)).toBeVisible({ timeout: 10_000 });
     // Die Boje im eigenen Kurs trägt das eigene Ergebnis, ausdrücklich als Mitschrieb.
     await expect(page.getByRole("button", { name: /^Ö 9 · Soziales D-Ticket.*Angenommen \(mein Mitschrieb\)/ })).toBeVisible();
     const blob = [...ablage.notes.values()].find((n) => n.kind === "transcript")!;

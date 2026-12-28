@@ -164,6 +164,9 @@ Entschieden, wo der Plan offen war:
 - **„Auf diesem Gerät merken“ ist ein Häkchen, aus als Vorgabe** (Frage 3):
   der Schlüssel liegt dann nicht exportierbar in IndexedDB. Ohne Häkchen
   hält ihn nur der Speicher des Tabs; Abmelden räumt beides.
+  **Seit 28.12.2026 an als Vorgabe, auf jedem Weg** (Tim: „das soll eigentlich
+  immer offen sein“), und an der Notiz steht kein Knopf „Sperren“ mehr.
+  Sperren geht beim Abmelden und im Konto („Auf diesem Gerät sperren“).
 - **Erst Punkte und Beschlüsse** (Frage 2).
 - **Verwaltung im Konto:** Passphrase ändern (nur die eine Verpackung
   wechselt, Notizen und Code bleiben), alle herunterladen (im Browser

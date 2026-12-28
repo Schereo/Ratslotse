@@ -31,6 +31,10 @@ import { deleteDoc, encryptDoc, loadDoc, saveDoc, type Loaded, type NoteArt, typ
 import * as krypto from "@/lib/notiz-krypto";
 import type { Offen } from "@/components/notiz/notiz-schloss";
 
+/** `speichert` gilt ab dem ersten Tastendruck, nicht erst ab dem Absenden:
+ *  „gespeichert" steht nur da, wenn der Server genau diesen Text hat. Bis
+ *  28.12.2026 blieb beim Tippen die alte Uhrzeit stehen, und man musste sie
+ *  mit der Uhr vergleichen. */
 export type Stand = "lädt" | "ladefehler" | "bereit" | "speichert" | "gespeichert" | "fehler" | "zulang" | "konflikt" | "neuerschluessel";
 
 /** Ruhe nach dem letzten Tastendruck. */
@@ -162,7 +166,7 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
     const roh = JSON.stringify(wert);
     if (!erzwingen && sauber(roh)) {
       // Wieder der gespeicherte Text: Dann ist auch nichts mehr gescheitert.
-      setStand((s) => (s === "fehler" || s === "zulang" ? "bereit" : s));
+      setStand((s) => (s === "fehler" || s === "zulang" || s === "speichert" ? "bereit" : s));
       return;
     }
     const b = basis ?? versionRef.current;
@@ -193,9 +197,11 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
         eigene.current.clear();
         setzeVersion(r.version);
         setUm(r.updatedAt);
-        setStand("gespeichert");
         const offen = bereitliegend.current;
-        if (JSON.stringify(aktuell.current) === roh) entwurfWeg();
+        const allesDa = JSON.stringify(aktuell.current) === roh;
+        // Inzwischen weitergeschrieben: Der Zeitgeber schickt den Rest gleich nach.
+        setStand(allesDa ? "gespeichert" : "speichert");
+        if (allesDa) entwurfWeg();
         else if (offen && offen.roh !== roh) entwurfAblegen(offen.blob);
       } else if (r.neuerSchluessel) {
         setStand("neuerschluessel");
@@ -236,7 +242,9 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
       // mehr — beim nächsten Öffnen überschriebe er sonst die Notiz.
       bereitliegend.current = null;
       entwurfWeg();
+      setStand((s) => (s === "speichert" ? "bereit" : s));
     } else {
+      setStand((s) => (s === "bereit" || s === "gespeichert" ? "speichert" : s));
       void encryptDoc(dk, kind, key, art, doc).then((blob) => {
         if (JSON.stringify(aktuell.current) !== roh || sauber(roh)) return;
         bereitliegend.current = { roh, blob };
@@ -310,12 +318,28 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
   };
 }
 
-export function statusText(stand: Stand, version: number, um: string | null): string | null {
-  const uhr = um ? new Date(um.endsWith("Z") ? um : `${um}Z`).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : null;
-  if (stand === "speichert") return "Speichert …";
-  if (stand === "gespeichert") return version ? `Gespeichert${uhr ? ` um ${uhr}` : ""}` : "Gelöscht";
-  if (stand === "fehler") return "Noch nicht gespeichert, wird gleich nochmal versucht.";
-  if (stand === "neuerschluessel") return "Nicht gespeichert: Deine Notizen wurden auf einem anderen Gerät neu eingerichtet. Kopier dir den Text und lade die Seite neu.";
-  if (stand === "zulang") return "Nicht gespeichert: Der Text ist zu lang.";
+/** Wann zuletzt gespeichert wurde: heute nur die Uhrzeit, sonst mit Datum. */
+function wann(um: string): string {
+  const d = new Date(um.endsWith("Z") ? um : `${um}Z`);
+  const heute = new Date();
+  const uhr = `${d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr`;
+  if (d.toDateString() === heute.toDateString()) return uhr;
+  const tag = d.toLocaleDateString("de-DE", { day: "numeric", month: "long",
+    ...(d.getFullYear() === heute.getFullYear() ? {} : { year: "numeric" }) });
+  return `${tag}, ${uhr}`;
+}
+
+/** Was unter dem Feld steht, und in welchem Ton (`Speicherstand`). */
+export function statusZeile(stand: Stand, version: number, um: string | null):
+  { art: "laeuft" | "gut" | "warnung" | "still"; text: string; zeit?: string } | null {
+  if (stand === "speichert") return { art: "laeuft", text: "Speichert …" };
+  // Auch gleich nach dem Öffnen: Was dasteht, ist der Stand vom Server.
+  if ((stand === "gespeichert" || stand === "bereit") && version) {
+    return { art: "gut", text: "Aktuelle Version gespeichert", zeit: um ? wann(um) : undefined };
+  }
+  if (stand === "gespeichert") return { art: "still", text: "Gelöscht" };
+  if (stand === "fehler") return { art: "warnung", text: "Noch nicht gespeichert, wird gleich nochmal versucht." };
+  if (stand === "neuerschluessel") return { art: "warnung", text: "Nicht gespeichert: Deine Notizen wurden auf einem anderen Gerät neu eingerichtet. Kopier dir den Text und lade die Seite neu." };
+  if (stand === "zulang") return { art: "warnung", text: "Nicht gespeichert: Der Text ist zu lang." };
   return null;
 }

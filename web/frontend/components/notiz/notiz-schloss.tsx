@@ -6,7 +6,7 @@
    Schlüssel und Schlüsselversion. Der Text verlässt das Gerät nur
    verschlüsselt (`lib/notizen.ts`). */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Fingerprint, Lock, LockOpen } from "lucide-react";
 import { useAuth } from "@/lib/auth";
@@ -40,7 +40,8 @@ export function schlossMeldung(e: unknown, rueckweg?: string): string {
   return ohneRueckweg ? satz : `${satz} ${rueckweg}`;
 }
 
-/** ``kopf={false}``: ohne sichtbare Überschrift und ohne Marke rechts — wo
+/** ``rechts={null}``: nichts neben der Überschrift (die offene Notiz).
+ *  ``kopf={false}``: ohne sichtbare Überschrift und ohne Marke rechts — wo
  *  die Karte nur ein Schritt auf einer Seite ist, die selbst sagt, worum es
  *  geht (die Einladung zu einer gemeinsamen Notiz). */
 export function Karte({ titel, id, children, rechts, kopf = true }: {
@@ -51,7 +52,7 @@ export function Karte({ titel, id, children, rechts, kopf = true }: {
       {kopf ? (
         <div className="flex items-baseline justify-between gap-2">
           <h2 id={id} className="font-display text-base font-semibold text-foreground">{titel}</h2>
-          {rechts ?? <span className={KICKER}>Mit Konto</span>}
+          {rechts === undefined ? <span className={KICKER}>Mit Konto</span> : rechts}
         </div>
       ) : <h2 id={id} className="sr-only">{titel}</h2>}
       <div className={kopf ? "mt-2" : undefined}>{children}</div>
@@ -69,11 +70,35 @@ export function Fuss({ text = HINWEIS }: { text?: string }) {
   );
 }
 
-export function SperrenKnopf({ owner }: { owner: number }) {
+/** Das kleine Schloss unten rechts an einer offenen Notiz: Beim Überfahren —
+ *  auf dem Telefon beim Antippen — sagt es, wer sie lesen kann. Bis 28.12.2026
+ *  stand der Satz fest unter jeder Notiz (Tim: „dass es immer so darunter
+ *  steht, ist bescheuert"). Dieselbe Bauform wie der KI-Stern
+ *  (`ki-stern.tsx`), nach links aufklappend: Es sitzt am rechten Rand. */
+export function SchlossZeichen({ text }: { text: string }) {
+  const [offen, setOffen] = useState(false);
+  const wurzel = useRef<HTMLSpanElement>(null);
+  // Der Zustand steht hier und nicht im CSS (`focus-within`): Safari gibt
+  // einem angetippten Knopf keinen Fokus, die Erklärung bliebe dort zu.
+  useEffect(() => {
+    if (!offen) return;
+    const daneben = (e: PointerEvent) => { if (!wurzel.current?.contains(e.target as Node)) setOffen(false); };
+    document.addEventListener("pointerdown", daneben);
+    return () => document.removeEventListener("pointerdown", daneben);
+  }, [offen]);
   return (
-    <button type="button" onClick={() => { void lock(owner); }} className="inline-flex min-h-11 items-center gap-1 text-meta text-muted-foreground hover:text-foreground">
-      <Lock className="h-3.5 w-3.5" aria-hidden /> Sperren
-    </button>
+    <span ref={wurzel} className="group/schloss relative inline-flex flex-none">
+      <button type="button" aria-label={text} onClick={() => setOffen((o) => !o)} onBlur={() => setOffen(false)}
+        onKeyDown={(e) => { if (e.key === "Escape") setOffen(false); }}
+        className="relative inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Lock className="h-3.5 w-3.5" aria-hidden />
+      </button>
+      <span role="tooltip" aria-hidden
+        className={cn("pointer-events-none absolute bottom-full right-0 z-30 mb-1.5 w-max max-w-[min(17rem,70vw)] rounded-lg border border-border bg-popover px-2.5 py-1.5 text-left text-xs leading-snug text-popover-foreground shadow-lg",
+          offen ? "block" : "hidden maus:group-hover/schloss:block")}>
+        {text}
+      </span>
+    </span>
   );
 }
 
@@ -238,7 +263,7 @@ function MitPassphrase({ owner, karte, fuss, hinweis, onFertig, onPasskey }: {
 }) {
   const [p1, setP1] = useState("");
   const [p2, setP2] = useState("");
-  const [merken, setMerken] = useState(false);
+  const [merken, setMerken] = useState(true);
   const [entwurf, setEntwurf] = useState<Awaited<ReturnType<typeof krypto.setup>> | null>(null);
   const [abgetippt, setAbgetippt] = useState("");
   const [arbeit, setArbeit] = useState(false);
@@ -272,7 +297,7 @@ function MitPassphrase({ owner, karte, fuss, hinweis, onFertig, onPasskey }: {
           {ungleich && <p className="text-hinweis text-amber-700 dark:text-amber-300">Die beiden stimmen nicht überein.</p>}
           <label className="flex min-h-11 items-center gap-2 text-sm text-foreground">
             <input type="checkbox" checked={merken} onChange={(e) => setMerken(e.target.checked)} className="h-4 w-4" />
-            Auf diesem Gerät merken
+            Auf diesem Gerät offen lassen
           </label>
           <div className="flex flex-wrap items-center gap-3">
             <button type="submit" className={KNOPF} disabled={arbeit || p1.length < MIN_PASSPHRASE || p1 !== p2}>
@@ -336,7 +361,9 @@ function Entsperren({ owner, karte, fuss, keys, onKeys, onOffen }: {
   const hatPasskey = keys.passkeys.length > 0;
   const [modus, setModus] = useState<"passkey" | "passphrase" | "code">(hatPasskey ? "passkey" : k.wrapped_passphrase ? "passphrase" : "code");
   const [pass, setPass] = useState("");
-  const [merken, setMerken] = useState(hatPasskey);
+  // Offen bleibt die Vorgabe auf jedem Weg (Tim, 28.12.2026: „das soll
+  // eigentlich immer offen sein"); gesperrt wird beim Abmelden oder im Konto.
+  const [merken, setMerken] = useState(true);
   const [code, setCode] = useState("");
   const [neu, setNeu] = useState("");
   const [arbeit, setArbeit] = useState(false);
