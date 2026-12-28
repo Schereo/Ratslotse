@@ -6,7 +6,7 @@
    Schlüssel und Schlüsselversion. Der Text verlässt das Gerät nur
    verschlüsselt (`lib/notizen.ts`). */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Fingerprint, Lock, LockOpen } from "lucide-react";
 import { useAuth } from "@/lib/auth";
@@ -74,16 +74,28 @@ export function Fuss({ text = HINWEIS }: { text?: string }) {
  *  auf dem Telefon beim Antippen — sagt es, wer sie lesen kann. Bis 28.12.2026
  *  stand der Satz fest unter jeder Notiz (Tim: „dass es immer so darunter
  *  steht, ist bescheuert"). Dieselbe Bauform wie der KI-Stern
- *  (`ki-stern.tsx`), nur nach links aufklappend: Es sitzt am rechten Rand. */
+ *  (`ki-stern.tsx`), nach links aufklappend: Es sitzt am rechten Rand. */
 export function SchlossZeichen({ text }: { text: string }) {
+  const [offen, setOffen] = useState(false);
+  const wurzel = useRef<HTMLSpanElement>(null);
+  // Der Zustand steht hier und nicht im CSS (`focus-within`): Safari gibt
+  // einem angetippten Knopf keinen Fokus, die Erklärung bliebe dort zu.
+  useEffect(() => {
+    if (!offen) return;
+    const daneben = (e: PointerEvent) => { if (!wurzel.current?.contains(e.target as Node)) setOffen(false); };
+    document.addEventListener("pointerdown", daneben);
+    return () => document.removeEventListener("pointerdown", daneben);
+  }, [offen]);
   return (
-    <span className="group/schloss relative inline-flex flex-none">
-      <button type="button" aria-label={text}
+    <span ref={wurzel} className="group/schloss relative inline-flex flex-none">
+      <button type="button" aria-label={text} onClick={() => setOffen((o) => !o)} onBlur={() => setOffen(false)}
+        onKeyDown={(e) => { if (e.key === "Escape") setOffen(false); }}
         className="relative inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <Lock className="h-3.5 w-3.5" aria-hidden />
       </button>
       <span role="tooltip" aria-hidden
-        className="pointer-events-none absolute bottom-full right-0 z-30 mb-1.5 hidden w-max max-w-[min(17rem,70vw)] rounded-lg border border-border bg-popover px-2.5 py-1.5 text-left text-xs leading-snug text-popover-foreground shadow-lg group-focus-within/schloss:block maus:group-hover/schloss:block">
+        className={cn("pointer-events-none absolute bottom-full right-0 z-30 mb-1.5 w-max max-w-[min(17rem,70vw)] rounded-lg border border-border bg-popover px-2.5 py-1.5 text-left text-xs leading-snug text-popover-foreground shadow-lg",
+          offen ? "block" : "hidden maus:group-hover/schloss:block")}>
         {text}
       </span>
     </span>
