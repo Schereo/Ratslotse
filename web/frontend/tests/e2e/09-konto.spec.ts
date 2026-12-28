@@ -126,9 +126,9 @@ test.describe("Konto löschen", () => {
 test.describe("Links aus den Mails", () => {
   // „Abbestellen“ in jeder Mail führt hierher. Öffnet sich der falsche Reiter,
   // findet niemand den Schalter — und meldet die Mail als Spam.
-  test("?zeig= öffnet „Meldungen“ mit dem gemeinten Schalter im Bild", async ({ page }) => {
+  test("?zeig= öffnet „Benachrichtigungen“ mit dem gemeinten Schalter im Bild", async ({ page }) => {
     await page.goto("/account?zeig=n7_news");
-    await expect(page.getByRole("tab", { name: "Meldungen" })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tab", { name: "Benachrichtigungen" })).toHaveAttribute("aria-selected", "true");
     await expect(page.getByRole("switch", { name: "Neu bei Ratslotse" })).toBeInViewport();
   });
 });

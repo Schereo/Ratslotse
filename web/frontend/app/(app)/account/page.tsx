@@ -33,7 +33,7 @@ export default function AccountPage() {
 
 const PANELS: Record<AccountSection, () => React.ReactNode> = {
   profil: () => <Columns left={<><DisplayNameCard /><AppearanceCard /></>} right={<BadgesCard />} />,
-  meldungen: () => <DeliverySettings />,
+  benachrichtigungen: () => <DeliverySettings />,
   anmeldung: () => <SignIn />,
   daten: () => <Data />,
 };
@@ -56,7 +56,7 @@ function Account() {
         onChange={(id) => window.history.replaceState(null, "", accountHref(id))}
         label="Bereiche deines Kontos"
         className="mt-4"
-        knopf="min-h-11 winzig:px-2 sm:px-4 sm:text-sm"
+        knopf="min-h-11 px-2 sm:px-4 sm:text-sm"
       />
       {ACCOUNT_SECTIONS.map(({ id }) => {
         const Panel = PANELS[id];

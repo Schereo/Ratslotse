@@ -122,7 +122,7 @@ const NOTHING_FOUND = { query: "", decisions: [] };
 /** What people type when they look for a tab of "Mein Konto". */
 const ACCOUNT_NAMES: Record<AccountSection, string[]> = {
   profil: ["Profil", "Anzeigename", "Erscheinungsbild", "Abzeichen"],
-  meldungen: ["Meldungen", "Benachrichtigungen"],
+  benachrichtigungen: ["Benachrichtigungen", "Meldungen"],
   anmeldung: ["Anmeldung", "Passwort ändern", "Passkeys", "E-Mail-Adresse ändern"],
   daten: ["Daten", "Konto löschen", "Gespräche löschen"],
 };
