@@ -591,6 +591,17 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         pruefen_am="2027-02-15",
         ergebnis="rats_mail_oeffnungen",
     ),
+    Messung(
+        key="von-instagram",
+        titel="Von Instagram auf die Website",
+        frage=("Kommen Leute über unsere Reels auf die Seite, die sie zeigen, und "
+               "lesen sie dort weiter?"),
+        ziel=("Von 03.01. bis 14.02.2027 mindestens 100 Aufrufe ohne Konto von /analyse und "
+              "/insta zusammen. Vorher gab es beide Seiten nicht; aus sozialen Netzwerken "
+              "kamen in den vier Wochen bis 28.12.2026 drei Besuche."),
+        pruefen_am="2027-02-14",
+        seiten=("/analyse", "/insta", "/council/thema", "/council/sitzung"),
+    ),
 )}
 
 

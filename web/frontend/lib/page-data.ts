@@ -34,6 +34,7 @@ export type ArchiveSessions = ApiAntwort<"/council/archive/sessions">;
 export type MemberDirectory = ApiAntwort<"/council/member-directory">;
 export type LandingContent = ApiAntwort<"/council/landing">;
 export type TopicPages = ApiAntwort<"/council/topic-pages">;
+export type TrendWords = ApiAntwort<"/council/trends/words">;
 export type PublicSearch = ApiAntwort<"/council/public-search">;
 
 /** Seconds an answer may come from the data cache. Sessions change while they
@@ -117,6 +118,9 @@ export const loadArchiveSessions = cache((committee: string | null, year: number
 /** The latest matters of the council and the words to search for (start page,
  *  flag `startseite-suche`). */
 export const loadLanding = cache(() => load<LandingContent>("/council/landing", FRESH.landing));
+
+/** The word search as it opens (page `/analyse`). */
+export const loadTrendWords = cache(() => load<TrendWords>("/council/trends/words", FRESH.archive));
 
 /** The curated topic pages with their title picture. */
 export const loadTopicPages = cache(() => load<TopicPages>("/council/topic-pages", FRESH.archive));

@@ -20,9 +20,10 @@ export const SELF_FRAMED_PATHS = [
   "/suche",
 ] as const;
 
-/** The budget pages frame themselves too (components/haushalt/server-seite.tsx)
- *  but need no twin: no loading.tsx sits above them. */
-const SELF_FRAMED_WITHOUT_TWIN: readonly string[] = HAUSHALT_SEITEN;
+/** The budget pages frame themselves too (components/haushalt/server-seite.tsx),
+ *  and so does the word search for guests, but they need no twin: no
+ *  loading.tsx sits above them. */
+const SELF_FRAMED_WITHOUT_TWIN: readonly string[] = [...HAUSHALT_SEITEN, "/analyse"];
 
 /** Does this page frame itself? With and without a trailing slash. */
 export function framesItself(path: string | null | undefined): boolean {

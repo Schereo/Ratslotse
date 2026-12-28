@@ -135,6 +135,10 @@ OEFFENTLICH = {
     # The start page for guests: titles and results of agenda items that have
     # a public page, and words to search for. Nothing about a reader.
     ("get", "/api/council/landing"),
+    # The word search as it opens (page `/analyse`): five words, the first one
+    # counted by year, and new words per year, all from public agendas and
+    # minutes. The two endpoints that take a word hang on `optional_user`.
+    ("get", "/api/council/trends/words"),
     # The pictures of that page: a handful of pages of public Ratsinfo
     # attachments, named by curation (`themenakten.images`) — no client ever
     # names a document, so this is no open PDF renderer.

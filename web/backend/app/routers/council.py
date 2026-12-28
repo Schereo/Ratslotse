@@ -100,7 +100,8 @@ from ..antworten import (CommitteeProfile, PersonContacts, PersonStatementAnswer
                          SSE_ERKLAERUNG, SSE_FRAGE, SSE_PARTEIEN, SSE_RECHERCHE,
                          FollowStationPage, TemplateFollow, TemplateFollowed, TemplateFollows, TemplateUnfollowed, ThemenakteDetail,
                          ThemenakteGrundlageListen, ThemenakteStimmen, ThemenakteWortlaut, ThemenakteWortlaute,
-                         ThisWeek, TodayBriefing, TopicPageCard, TopicPages, TrendData, TrendsOverview, TrendWord, TrendWordItems)
+                         ThisWeek, TodayBriefing, TopicPageCard, TopicPages, TrendData, TrendsOverview, TrendWord, TrendWordItems,
+                         TrendWordStart)
 from ..clients import client_kind
 from ..election import answer_context as election_answer
 from ..election import elected as elected_mod
@@ -116,6 +117,7 @@ from ..ratelimit import (
     assistant_limiter,
     partei_meinungen_limiter,
     debatten_limiter,
+    trend_word_guest_limiter,
     trend_word_limiter,
     qa_feedback_limiter,
     page_questions_limiter,
@@ -5035,19 +5037,30 @@ def trends_overview(request: Request, user: dict = Depends(require_active),
                                       lambda: trends_page.build(store))
 
 
-def _trend_word(q: str) -> Word:
+def _trend_word(q: str, request: Request, user: dict | None) -> Word:
     word = parse_word(q)
     if word is None:
         raise HTTPException(422, "Gib ein Wort ein, das für ein Thema steht, zum Beispiel „Stadion“.")
+    if user:
+        trend_word_limiter.check(request, subject=user["id"])
+    else:
+        trend_word_guest_limiter.check(request)
     return word
 
 
+@router.get("/trends/words", response_model=TrendWordStart)
+def trend_words(store: CouncilStore = Depends(get_council_store)) -> Response:
+    """The word search as it opens — public (page ``/analyse``)."""
+    return response_cache.cached_json("council.trend_words", [store], TrendWordStart,
+                                      lambda: trends_page.word_start(store))
+
+
 @router.get("/trends/word", response_model=TrendWord)
-def trend_word(request: Request, q: str = Query(max_length=80), user: dict = Depends(require_active),
+def trend_word(request: Request, q: str = Query(max_length=80), user: dict | None = Depends(optional_user),
                store: CouncilStore = Depends(get_council_store)) -> Response:
-    """One word year by year: on the agendas and in the debates."""
-    word = _trend_word(q)
-    trend_word_limiter.check(request, subject=user["id"])
+    """One word year by year: on the agendas and in the debates. Public since
+    12/2026 (Tim, 28.12.2026), guests are limited per address."""
+    word = _trend_word(q, request, user)
     try:
         return response_cache.cached_json("council.trend_word", [store], TrendWord,
                                           lambda: trends_page.word_history(store, word),
@@ -5059,11 +5072,10 @@ def trend_word(request: Request, q: str = Query(max_length=80), user: dict = Dep
 @router.get("/trends/word/items", response_model=TrendWordItems)
 def trend_word_items(request: Request, year: int, q: str = Query(max_length=80),
                      source: Literal["agenda", "debate"] = "agenda",
-                     user: dict = Depends(require_active),
+                     user: dict | None = Depends(optional_user),
                      store: CouncilStore = Depends(get_council_store)) -> Response:
-    """The agenda items behind one bar of the word search."""
-    word = _trend_word(q)
-    trend_word_limiter.check(request, subject=user["id"])
+    """The agenda items behind one bar of the word search — public."""
+    word = _trend_word(q, request, user)
     try:
         return response_cache.cached_json("council.trend_word_items", [store], TrendWordItems,
                                           lambda: trends_page.word_items(store, word, source, year),

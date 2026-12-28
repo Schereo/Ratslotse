@@ -125,6 +125,11 @@ async function rewrites() {
 async function redirects() {
   return [
     { source: "/technik", destination: "/docs", permanent: true },
+    // Short addresses for films and posts (12/2026), said aloud and typed in:
+    // `utm_source` tells the page views where they come from (kern/traffic.py).
+    // Temporary — a short word may stand for something else one day.
+    // `/analyse` is a page, `/sitzung` a route (the session changes).
+    ...["/bruecke", "/br%C3%BCcke"].map((source) => ({ source, destination: "/council/thema?slug=caecilienbruecke&utm_source=instagram", permanent: false })),
     // The session as a document of its own (12/2026, only ever on dev and in
     // the app): one session is its page, one's own sessions are the tool.
     { source: "/werkzeuge/mappe", has: [{ type: "query", key: "ksinr", value: "(?<ksinr>\\d+)" }], destination: "/council/sitzung?ksinr=:ksinr", permanent: false },
