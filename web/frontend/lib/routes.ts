@@ -4,6 +4,16 @@
 // [id]/[slug] routes. These pages sit behind login, so path-based SEO URLs
 // would add nothing — see the sitemap note.
 export const decisionHref = (id: number | string) => `/council/decision?id=${id}`;
+/** Where an old decision address leads now; the other parameters stay. */
+export const movedDecisionHref = (params: URLSearchParams, id: number): string => {
+  const p = new URLSearchParams(params);
+  p.set("id", String(id));
+  return `/council/decision?${p}`;
+};
+/** The decision behind a source of an answer. Saved answers outlive decisions:
+ *  `link_id` is the id it has today, `gone` has no address any more. */
+export const sourceHref = (s: { id: number; link_id?: number; gone?: boolean }): string | null =>
+  s.gone ? null : decisionHref(s.link_id ?? s.id);
 /** Die KI-Frage als eigene Seite (Split 12.08.): Headliner mit eigener
  *  Adresse. `q` befüllt den Composer vor, `share` öffnet einen geteilten
  *  Antwort-Snapshot. Alt-Links auf /council?mode=fragen leitet die

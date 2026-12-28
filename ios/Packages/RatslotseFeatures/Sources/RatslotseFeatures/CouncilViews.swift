@@ -1640,7 +1640,8 @@ struct DecisionDetailView: View {
                 let (loadedDetail, bookmarks) = try await (detailRequest, bookmarksRequest)
                 detail = loadedDetail
                 RecentDecisionStore.track(loadedDetail.decision)
-                bookmarkID = bookmarks.bookmarks.first { $0.decision?.id == decisionID }?.id
+                // Under an old id the server answers with the successor.
+                bookmarkID = bookmarks.bookmarks.first { $0.decision?.id == loadedDetail.decision.id }?.id
             } else {
                 let loadedDetail = try await detailRequest
                 detail = loadedDetail

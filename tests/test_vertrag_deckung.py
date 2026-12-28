@@ -180,6 +180,8 @@ WEB_OHNE_VERTRAG = {
     ("MemberDetail", "current_faction"),
     ("MemberDetail", "kpenr"),
     ("MemberDetail", "memberships"),
+    ("QaSource", "gone"),
+    ("QaSource", "link_id"),
     ("QaSource", "ort_name"),
     ("QuizImageCredit", "author"),
     ("QuizImageCredit", "license_url"),

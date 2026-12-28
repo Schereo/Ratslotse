@@ -115,6 +115,9 @@ export interface QaSource {
   ort_name?: string | null;
   lat?: number | null;
   lon?: number | null;
+  /** Saved answers only (council/decision_ids.py), read by `sourceHref`. */
+  link_id?: number;
+  gone?: boolean;
 }
 
 export interface QaAnswer {

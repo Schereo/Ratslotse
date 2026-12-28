@@ -13,7 +13,6 @@
  * (`_antwort_festhalten` → `qa_share_lesen`); this only draws it. A citation
  * chip jumps to its row in „Beschlüsse“ further down.
  */
-import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { Landmark } from "lucide-react";
@@ -33,6 +32,7 @@ import {
   type AnlagenHinweis, type DebattenHinweis, type ParteiMeinung, type PresseHinweis, type QaGrafik,
   type RulesOfProcedureCard, type SitzungsInfo,
 } from "@/components/qa-bausteine";
+import { SourceRow } from "@/components/quellen-block";
 import type { QaOrtPin } from "@/components/qa-orte-karte";
 import { sichtbareBausteine, type BerichtBaustein } from "@/lib/bausteine";
 import { anlagenBuchstaben } from "@/lib/qa-belege";
@@ -249,8 +249,8 @@ function GeteilteQuellen({ share, idToNum }: { share: GeteilteAntwortDaten; idTo
 
 function QuellenZeile({ q, nummer }: { q: QaSource; nummer?: number }) {
   return (
-    <Link href={`/council/decision?id=${q.id}`}
-      className="flex w-full items-start gap-2.5 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-muted">
+    <SourceRow s={q}
+      className={cn("flex w-full items-start gap-2.5 rounded-lg px-1.5 py-1.5 transition-colors", !q.gone && "hover:bg-muted")}>
       {nummer != null ? (
         <span aria-hidden className="mt-px flex h-5 min-w-5 shrink-0 items-center justify-center rounded-md bg-primary px-1 text-[11px] font-bold text-primary-foreground">
           {nummer}
@@ -270,6 +270,6 @@ function QuellenZeile({ q, nummer }: { q: QaSource; nummer?: number }) {
           )}
         </span>
       </span>
-    </Link>
+    </SourceRow>
   );
 }

@@ -6,7 +6,7 @@ import { AntragKarte } from "@/components/session/aenderungsantraege";
 import { useVorschlagsfragen } from "@/lib/vorschlagsfragen";
 import { KiStern } from "@/components/ki-stern";
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams, useRouter, notFound } from "next/navigation";
+import { useSearchParams, useRouter, notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Bell, ChevronDown, ChevronUp, ExternalLink, FileText, FileDown, Leaf, Tag, Euro } from "lucide-react";
 import { DecisionDetail, CouncilDecision } from "@/lib/types";
@@ -14,7 +14,7 @@ import { Card, DetailSkeleton, formatDate } from "@/components/ui";
 import { MeineNotiz } from "@/components/notiz/meine-notiz";
 import { useFeature } from "@/lib/features";
 import { OutcomeDot, OUTCOME_DOT_CLS, OUTCOME_META, voteLabel, VoteBar, isUnanimous, voteRecorded, FieldBadge, PartyBadge, DecisionLinkCard, ImportanceMeter, formatEuro, normalizeParty, PartyAttendanceBadge } from "@/components/decision-ui";
-import { decisionHref, fragenHref, themaHref, sitzungHref } from "@/lib/routes";
+import { decisionHref, movedDecisionHref, fragenHref, themaHref, sitzungHref } from "@/lib/routes";
 import { FragTafel } from "@/components/frag-den-rat-chat";
 import { ThemenakteVerweis } from "@/components/themenakte";
 import { apiUrl, istNichtGefunden } from "@/lib/api";
@@ -741,6 +741,8 @@ function DecisionDetailInner({ initial }: { initial?: Initial<DecisionDetail> })
   }
 
   const d = data.decision;
+  // Opened under an old id (page.tsx does the same for guests).
+  if (id && d.id !== Number(id)) permanentRedirect(movedDecisionHref(new URLSearchParams(sp), d.id));
   // Whoever abstained did not vote for it, and the record rarely says who.
   const unanimous = d.outcome === "accepted" && isUnanimous(d) && !d.abstentions;
   const present = presentMembers(data.attendance);

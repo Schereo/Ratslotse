@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useState } from "react";
 import { QueryClientContext } from "@tanstack/react-query";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, istNichtGefunden } from "@/lib/api";
 import { cachedShared, fetchShared, preloadShared } from "@/lib/shared-fetch";
 import { SSR_SEED } from "@/lib/ssr-seed";
 import { toast } from "@/components/ui";
@@ -101,7 +101,7 @@ export function useFetch<T>(
       .catch((e) => {
         if (!active) return;
         setError(e);
-        if (!quiet && e instanceof ApiError && e.status !== 404) toast.error(e.message, { id: `abruf:${e.message}` });
+        if (!quiet && e instanceof ApiError && !istNichtGefunden(e)) toast.error(e.message, { id: `abruf:${e.message}` });
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };

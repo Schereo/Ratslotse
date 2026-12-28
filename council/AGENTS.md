@@ -63,6 +63,20 @@ test sees** — locally and in CI the database is always fresh.
   new table empty, the target name is taken, and the data stays under the old
   name forever.
 
+## A decision id is an address
+
+It stands in shared links, mails, saved answers and search engines. So:
+
+- **Never `DELETE FROM council_decisions` by hand** — `decision_ids.retire(conn,
+  {id: successor or None})` clears what hangs on the id and records where it
+  leads (`council_decision_redirects`). `tests/test_decision_ids.py` looks for
+  other places.
+- **Reading a session again keeps the ids** (`decision_ids.match`, called by
+  `save_protocol`). A new column that is derived from a decision's text belongs
+  in `DERIVED_COLUMNS`, otherwise it survives a changed text.
+- An id without a successor gets the same answer whatever the reason; no text
+  says why a decision is gone.
+
 ## Registers you have to keep up to date
 
 | List | When you … | otherwise |
@@ -148,6 +162,7 @@ into the corner whose data it reads:
 | `council/store_unterlagen.py` | Document profiles and the documents of an item across all stations |
 | `council/store_viertel.py` | "Mein Viertel": projects per district, read AND write side |
 | `council/store_plaene.py` | The city's plans: raw data for the assignment and the page queries (register in `council/plans.py`) |
+| `council/store_protokolle.py` | Writing the minutes: a protocol with its decisions, votes and attendance (which row keeps its id: `council/decision_ids.py`) |
 | `council/store_bplan.py` | Outlines of development plans (`council_bplan_outlines`), read AND write side |
 | `council/store_schulen.py` | School statistics: write side (read in `council/geld/schools.py`) |
 | `council/store_sitemap.py` | Which public council pages exist per year, and when they changed |

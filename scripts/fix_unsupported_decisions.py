@@ -17,13 +17,10 @@ Was es tut
 2. Die betroffenen Beschlüsse samt ihrer Teilabstimmungen nennen.
 3. Nur mit ``--ausfuehren``: sie löschen — und alles, was an ihrer id hängt
    (Ähnlichkeiten, Orts- und Themenzuordnungen, Embeddings, Akte, Merkliste
-   und Themen-Treffer in der Konten-Datenbank). Die Tabellen werden an ihrer
-   Spalte ``decision_id`` erkannt, nicht aus einer Liste: Eine neue Tabelle
-   mit dieser Spalte ist damit von selbst dabei.
+   und Themen-Treffer in der Konten-Datenbank). Das erledigt
+   ``council/decision_ids.py::retire``, das die id auch als entfernt vermerkt.
 
-Die echten Beschlüsse derselben Sitzung behalten ihre ids. Deshalb wird nicht
-das ganze Protokoll neu ausgelesen (das vergäbe alle ids neu, und gemerkte
-Beschlüsse und geteilte Links zeigten ins Leere).
+Die echten Beschlüsse derselben Sitzung behalten ihre ids.
 
 Ohne ``--ausfuehren`` ist es ein Bericht. Ein zweiter Lauf findet nichts mehr.
 
@@ -45,7 +42,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 load_dotenv(ROOT / ".env")
 
-from council import protocols  # noqa: E402
+from council import decision_ids, protocols  # noqa: E402
 from council.store import CouncilStore  # noqa: E402
 
 COUNCIL_DB = ROOT / "data" / "council.sqlite"
@@ -107,54 +104,13 @@ def find_unsupported(conn, ksinrs: list[int] | None = None) -> list[dict]:
     return befund
 
 
-def _tabellen(conn) -> list[tuple[str, list[str]]]:
-    aus = []
-    for (name,) in conn.execute(
-            "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name"):
-        if "_fts" in name or name.startswith("sqlite_"):
-            continue
-        spalten = [r[1] for r in conn.execute(f"PRAGMA table_info('{name}')")]
-        aus.append((name, spalten))
-    return aus
-
-
-def delete_references(conn, ids: list[int], ohne: tuple[str, ...] = ()) -> dict[str, int]:
-    """Alles löschen, was an diesen Beschluss-ids hängt. ``{tabelle: zeilen}``.
-
-    Erkannt an der Spalte: ``decision_id`` (überall), ``neighbor_id`` (die
-    Gegenrichtung der Ähnlichkeiten) und ``item_type``/``item_id`` (Akte und
-    Erwähnungen führen Beschlüsse als ``item_type = 'decision'``)."""
-    if not ids:
-        return {}
-    marken = ",".join("?" * len(ids))
-    texte = [str(i) for i in ids]
-    gezaehlt: dict[str, int] = {}
-    for name, spalten in _tabellen(conn):
-        if name in ohne:
-            continue
-        n = 0
-        if "decision_id" in spalten:
-            n += conn.execute(
-                f"DELETE FROM '{name}' WHERE decision_id IN ({marken})", ids).rowcount
-        if "neighbor_id" in spalten:
-            n += conn.execute(
-                f"DELETE FROM '{name}' WHERE neighbor_id IN ({marken})", ids).rowcount
-        if "item_type" in spalten and "item_id" in spalten:
-            n += conn.execute(
-                f"DELETE FROM '{name}' WHERE item_type = 'decision' "
-                f"AND CAST(item_id AS TEXT) IN ({marken})", texte).rowcount
-        if n:
-            gezaehlt[name] = n
-    return gezaehlt
-
-
 def find_traces(conn, titel: list[str]) -> dict[str, int]:
     """In wie vielen Zeilen abgeleiteter Texte steht einer der Titel noch?"""
     stuecke = sorted({t.strip()[:40] for t in titel if t and len(t.strip()) >= 25})
     if not stuecke:
         return {}
     spuren: dict[str, int] = {}
-    for name, spalten in _tabellen(conn):
+    for name, spalten in decision_ids.tables(conn):
         if not any(m in name for m in SPUREN_TABELLEN):
             continue
         textspalten = [r[1] for r in conn.execute(f"PRAGMA table_info('{name}')")
@@ -213,14 +169,10 @@ def main() -> int:
                   "mit --ausfuehren wirklich löschen.")
             return 0
 
-        marken = ",".join("?" * len(ids))
         with store.transaktion():
-            gezaehlt = delete_references(store._conn, ids,  # noqa: SLF001
-                                         ohne=("council_decisions",))
-            weg = store._conn.execute(  # noqa: SLF001
-                f"DELETE FROM council_decisions WHERE id IN ({marken})", ids).rowcount
+            gezaehlt = decision_ids.retire(store._conn, dict.fromkeys(ids))  # noqa: SLF001
         store.rebuild_fts()
-        print(f"\n{weg} Beschluss-Zeile(n) gelöscht. Dazu:")
+        print(f"\n{len(ids)} Beschluss-Zeile(n) gelöscht. Dazu:")
         for name, n in sorted(gezaehlt.items()):
             print(f"  {name}: {n}")
     finally:
@@ -233,7 +185,7 @@ def main() -> int:
         ks = Store(konten)
         try:
             with ks._conn:  # noqa: SLF001
-                gezaehlt = delete_references(ks._conn, ids)  # noqa: SLF001
+                gezaehlt = decision_ids.delete_references(ks._conn, ids)  # noqa: SLF001
         finally:
             ks.close()
         if gezaehlt:

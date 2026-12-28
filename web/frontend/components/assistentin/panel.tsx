@@ -22,7 +22,7 @@ import {
 } from "@/lib/assistentin";
 import { useAuth } from "@/lib/auth";
 import { GespraecheEinwilligung } from "@/components/gespraeche-einwilligung";
-import { decisionHref, fragenHref } from "@/lib/routes";
+import { sourceHref, fragenHref } from "@/lib/routes";
 import type { ElementFrage } from "./index";
 import type { MarkierFrage } from "./markier-knopf";
 import { useTastatur } from "./hooks";
@@ -63,6 +63,9 @@ export type LottiQuelle = {
   title: string | null;
   committee?: string | null;
   session_date?: string | null;
+  /** Saved conversations only, see `sourceHref`. */
+  link_id?: number;
+  gone?: boolean;
 };
 
 /** Ein Papier, das Lotti beim Antworten vorlag — aus dem `done`-Rahmen
@@ -1414,13 +1417,10 @@ function Quellen({ turn, onSchliessen }: { turn: LottiTurn; onSchliessen: () => 
             Quellen · {zitiert.size} zitiert · {quellen.length} gefunden
           </p>
           <ul className="space-y-1">
-            {sichtbar.map((q) => (
-              <li key={q.id}>
-                <Link
-                  href={decisionHref(q.id)}
-                  onClick={onSchliessen}
-                  className="block rounded-lg px-1.5 py-1 transition-colors hover:bg-primary/[0.06]"
-                >
+            {sichtbar.map((q) => {
+              const href = sourceHref(q);
+              const zeile = (
+                <>
                   <span className={cn("text-[12.5px] leading-snug",
                     zitiert.has(q.id) ? "font-medium text-foreground" : "text-foreground/80")}>
                     {q.title ?? "Ohne Titel"}
@@ -1428,9 +1428,19 @@ function Quellen({ turn, onSchliessen }: { turn: LottiTurn; onSchliessen: () => 
                   <span className="mt-0.5 block font-mono text-[10px] text-muted-foreground">
                     {[q.committee, q.session_date].filter(Boolean).join(" · ")}
                   </span>
-                </Link>
-              </li>
-            ))}
+                </>
+              );
+              return (
+                <li key={q.id}>
+                  {href ? (
+                    <Link href={href} onClick={onSchliessen}
+                      className="block rounded-lg px-1.5 py-1 transition-colors hover:bg-primary/[0.06]">
+                      {zeile}
+                    </Link>
+                  ) : <div className="px-1.5 py-1">{zeile}</div>}
+                </li>
+              );
+            })}
           </ul>
           {quellen.length > sichtbar.length && (
             /* `block`, nicht inline: Der Abstandshalter des Elterndivs

@@ -4292,6 +4292,10 @@ export interface paths {
          *     entsteht keine neue Öffentlichkeit, nur eine lesbare (dieselbe Abwägung
          *     wie bei `preview`). Persönliches bleibt draußen: ``follow`` kommt nur
          *     dazu, wenn wirklich jemand angemeldet ist.
+         *
+         *     Eine alte ID (``council/decision_ids.py``) liefert ihren Nachfolger:
+         *     ``decision.id`` ist dann eine andere als die gefragte, und die Seite
+         *     leitet auf die neue Adresse weiter. Ohne Nachfolger 410.
          */
         get: operations["decision_detail_api_council_decision__decision_id__get"];
         put?: never;
@@ -42744,4 +42748,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 62b435b0fb44aedd373ea7d40d2f3636e3067c24475e8db4c2678bfd34d9b5d5
+// vertrag-sha256: 656bf30cdfd2f4047abf8ca7a3bcfeee1cf67d2f2a200b5cab0026d6e1afc048

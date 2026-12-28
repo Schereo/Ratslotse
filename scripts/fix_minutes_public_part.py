@@ -32,9 +32,9 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 load_dotenv(ROOT / ".env")
 
-from council import protocols  # noqa: E402
+from council import decision_ids, protocols  # noqa: E402
 from council.store import CouncilStore  # noqa: E402
-from fix_unsupported_decisions import delete_references, find_traces  # noqa: E402
+from fix_unsupported_decisions import find_traces  # noqa: E402
 from kern.store import Store  # noqa: E402
 
 #: Section numbers in the grammar that finds a closed part (``_ITEM_START``).
@@ -111,17 +111,14 @@ def clean(conn, rows: list[dict]) -> None:
     """Runs inside the caller's transaction."""
     decisions = [i for r in rows for i in r["decisions"]]
     speeches = [i for r in rows for i in r["speeches"]]
-    print("Abhängige Zeilen:", delete_references(conn, decisions, ohne=("council_decisions",)))
-    for ids, statements in (
-            (decisions, ("DELETE FROM council_decisions WHERE id IN ({})",)),
-            (speeches, ("DELETE FROM council_speeches_fts WHERE rowid IN ({})",
-                        "DELETE FROM council_speeches_embeddings WHERE contribution_id IN ({})",
-                        "DELETE FROM council_matter_items WHERE item_type = 'speech' AND item_id IN ({})",
-                        "DELETE FROM council_entity_mentions WHERE item_type = 'speech' AND item_id IN ({})",
-                        "DELETE FROM council_curated_dossier_items WHERE item_type = 'speech' AND item_id IN ({})",
-                        "DELETE FROM council_speeches WHERE id IN ({})"))):
-        for sql in statements if ids else ():
-            conn.execute(sql.format(",".join("?" * len(ids))), ids)
+    print("Abhängige Zeilen:", decision_ids.retire(conn, dict.fromkeys(decisions)))
+    for sql in ("DELETE FROM council_speeches_fts WHERE rowid IN ({})",
+                "DELETE FROM council_speeches_embeddings WHERE contribution_id IN ({})",
+                "DELETE FROM council_matter_items WHERE item_type = 'speech' AND item_id IN ({})",
+                "DELETE FROM council_entity_mentions WHERE item_type = 'speech' AND item_id IN ({})",
+                "DELETE FROM council_curated_dossier_items WHERE item_type = 'speech' AND item_id IN ({})",
+                "DELETE FROM council_speeches WHERE id IN ({})") if speeches else ():
+        conn.execute(sql.format(",".join("?" * len(speeches))), speeches)
     for r in rows:
         conn.execute("UPDATE council_protocols SET raw_text = ?, page_offsets = ? WHERE ksinr = ?",
                      (r["text"], json.dumps(r["offsets"]) if r["offsets"] else None, r["ksinr"]))
@@ -157,7 +154,7 @@ def main() -> None:
     accounts = Store(args.accounts)
     try:
         with accounts._conn:  # noqa: SLF001
-            print("Konten-Datenbank:", delete_references(
+            print("Konten-Datenbank:", decision_ids.delete_references(
                 accounts._conn, [i for r in rows for i in r["decisions"]]))  # noqa: SLF001
     finally:
         accounts.close()
