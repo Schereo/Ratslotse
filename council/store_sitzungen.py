@@ -2547,9 +2547,9 @@ class SitzungenMixin(StoreBasis):
                 f"SELECT ksinr, document_url FROM council_protocols WHERE ksinr IN ({ph}) "
                 f"AND status = 'ok' AND document_url IS NOT NULL", ksinrs)}
         people: dict[int, dict] = {}
-        for s in m["speeches"] if pages else []:
-            slug = self.person_slug(s["full_name"]) if s["full_name"] else None
-            if slug in pages:
+        for s in m["speeches"]:
+            slug = self.person_slug(s["full_name"]) if pages and s["full_name"] else ""
+            if pages and slug in pages:
                 people[s["id"]] = {"slug": slug, "name": pages[slug]}
         return arguments.view(m, self.item_arguments(m["subject_key"]), urls, people)
 
