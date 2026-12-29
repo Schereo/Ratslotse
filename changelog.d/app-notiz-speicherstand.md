@@ -1,6 +1,6 @@
 ---
 kategorie: geaendert
-schalter: notizen
+schalter: notizen, app-oeffentlich
 wirkung: keine — Anzeige, keine neue Funktion
 ---
 

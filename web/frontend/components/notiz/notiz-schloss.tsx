@@ -123,12 +123,19 @@ export function NotizSchloss({ titel, id, angebot, fuss, kopf = true, children }
   // Erst mit der Version vom Server: Ein gemerkter Schlüssel von vor einem
   // Neuanfang (auf einem anderen Gerät) öffnet hier nichts mehr.
   const version = keys?.keys?.key_version ?? null;
+  // Whether this device has been asked for a remembered key. Until then the
+  // card says „Lädt …“: On every reload „Gesperrt“ flashed up for a moment,
+  // above notes that open by themselves.
+  const [searched, setSearched] = useState<string | null>(null);
   useEffect(() => {
     if (owner == null || version == null) return;
     let weg = false;
     const lesen = () => { if (!weg) setDk(sessionKey(owner, version)); };
     lesen();
-    void rememberedKey(owner, version).then(lesen);
+    void rememberedKey(owner, version).catch(() => null).then(() => {
+      lesen();
+      if (!weg) setSearched(`${owner}:${version}`);
+    });
     const ab = onKeyChange(lesen);
     return () => { weg = true; ab(); };
   }, [owner, version]);
@@ -155,6 +162,9 @@ export function NotizSchloss({ titel, id, angebot, fuss, kopf = true, children }
   if (!keys) return <Karte {...k}><p className="text-sm text-muted-foreground">Lädt …</p></Karte>;
   if (!keys.configured || !keys.keys) {
     return <Einrichten owner={owner} karte={k} angebot={angebot} fuss={fuss} onFertig={(neu, d) => { setKeys(neu); setDk(d); }} />;
+  }
+  if (!dk && searched !== `${owner}:${version}`) {
+    return <Karte {...k}><p className="text-sm text-muted-foreground">Lädt …</p></Karte>;
   }
   if (!dk) return <Entsperren owner={owner} karte={k} fuss={fuss} keys={keys} onKeys={setKeys} onOffen={setDk} />;
   return <>{children({ owner, dk, keyVersion: keys.keys.key_version })}</>;
@@ -247,7 +257,7 @@ function Einrichten({ owner, karte, angebot, fuss, onFertig }: {
   );
 }
 
-/** Der bisherige Weg: eigene Passphrase plus Wiederherstellungscode. */
+/** Der bisherige Weg: eigene Passphrase plus Notfall-Code. */
 function MitPassphrase({ owner, karte, fuss, hinweis, onFertig, onPasskey }: {
   owner: number; karte: { titel: string; id: string; kopf?: boolean }; fuss?: string; hinweis: string | null;
   onFertig: (k: NoteKeysState, dk: CryptoKey) => void; onPasskey?: () => void;
@@ -308,11 +318,11 @@ function MitPassphrase({ owner, karte, fuss, hinweis, onFertig, onPasskey }: {
     <Karte {...karte}>
       <div className="space-y-3">
         <p className="text-sm text-foreground">
-          <strong className="font-semibold">Dein Wiederherstellungscode.</strong> Schreib ihn auf oder druck ihn aus. Wer Passphrase
+          <strong className="font-semibold">Dein Notfall-Code.</strong> Schreib ihn auf oder druck ihn aus. Wer Passphrase
           und Code verliert, verliert die Notizen — niemand kann sie zurückholen.
         </p>
         <p className="select-all rounded-xl border border-dashed border-border bg-muted px-3 py-2 text-center font-mono text-sm tracking-wider text-foreground [overflow-wrap:anywhere]"
-          aria-label="Wiederherstellungscode">{entwurf.recoveryCode}</p>
+          aria-label="Notfall-Code">{entwurf.recoveryCode}</p>
         <label className="block text-sm">
           <span className="mb-1 block text-muted-foreground">Zur Sicherheit einmal abtippen</span>
           <input value={abgetippt} onChange={(e) => setAbgetippt(e.target.value)} autoComplete="off" spellCheck={false} className={cn(FELD, "font-mono")} />
@@ -320,7 +330,7 @@ function MitPassphrase({ owner, karte, fuss, hinweis, onFertig, onPasskey }: {
         <ul className="list-disc space-y-1 pl-5 text-hinweis text-muted-foreground">
           <li>Die Suche und „Frag den Rat“ kennen deine Notizen nicht.</li>
           <li>Zu sehen ist nur, zu welchem Punkt es eine Notiz gibt, wann sie geändert wurde und wie lang sie ungefähr ist.</li>
-          <li>Im Browser kommt der Code, der verschlüsselt, vom selben Server, der die Notizen speichert. Die App bringt ihn aus dem Store mit.</li>
+          <li>Das Programm, das verschlüsselt, kommt vom selben Server, der die Notizen speichert.</li>
         </ul>
         {fehler && <p className="text-hinweis text-red-700 dark:text-red-300">{fehler}</p>}
         <button type="button" className={KNOPF} disabled={!passt || arbeit} onClick={async () => {
@@ -428,7 +438,7 @@ function Entsperren({ owner, karte, fuss, keys, onKeys, onOffen }: {
           }
         }}>
           <label className="block text-sm">
-            <span className="mb-1 block text-muted-foreground">{k.wrapped_passphrase ? "Wiederherstellungscode" : "Notfall-Code"}</span>
+            <span className="mb-1 block text-muted-foreground">Notfall-Code</span>
             <input value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" spellCheck={false} className={cn(FELD, "font-mono")} />
           </label>
           {k.wrapped_passphrase && (

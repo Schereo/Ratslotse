@@ -1161,13 +1161,13 @@ Größe, nie den Inhalt.
 | Datenschlüssel | AES-256-GCM, beim Einrichten zufällig erzeugt | nur auf dem Gerät |
 | Verpackung mit Passkey | WebAuthn-Erweiterung PRF, daraus per HKDF-SHA-256 der Schlüssel der Verpackung | Kennung, Salz und Verpackung in `note_passkeys` |
 | Verpackung mit Passphrase | PBKDF2-SHA-256, 600.000 Runden, 16 Byte Salz | Verpackung in `note_keys` |
-| Wiederherstellungscode | 128 Bit Zufall, einmal beim Einrichten gezeigt | nur bei der Person |
+| Notfall-Code | 160 Bit Zufall, einmal beim Einrichten gezeigt | nur bei der Person |
 | Notiz | Initialisierungsvektor und Geheimtext je Ziel | `user_notes` in `ratslotse.sqlite` |
 
 Der Normalweg ist der Passkey, damit sich niemand etwas merken muss:
 Derselbe Passkey, der anmeldet, schließt die Notizen auf (siehe
 [Mit Passkey anmelden](#mit-passkey-anmelden)). Passphrase plus
-Wiederherstellungscode bleiben der Rückfall für Browser ohne PRF. Der Server
+Notfall-Code bleiben der Rückfall für Browser ohne PRF. Der Server
 prüft beim Notiz-Passkey keine WebAuthn-Signatur, und das mit Absicht: Der
 Passkey meldet hier niemanden an (das tut die Sitzung), er ersetzt nur die
 Passphrase. Wer eine falsche Verpackung hochlädt, sperrt sich selbst aus,
@@ -1256,7 +1256,10 @@ nennt die Fassung, die gemeint ist. Der letzte Weg zu den Notizen lässt sich ni
 (`lib/note-pending.ts`, `localStorage`): eine eigene Notiz als letzter Stand je
 Fenster, eine gemeinsame als unbestätigte Änderungen. Beim nächsten Öffnen
 geht er von selbst hinaus, oder das Feld fragt, wenn inzwischen eine andere
-Fassung da ist. Abmelden löscht ihn, eine abgelaufene Sitzung nicht. Die
+Fassung da ist. Den Stand eines anderen Fensters lässt es liegen, solange dort
+jemand schreibt: 20 Sekunden lang, außer das Fenster ist zu oder im Hintergrund
+(`pagehide`, `visibilitychange` geben ihn sofort frei). Abmelden löscht ihn,
+eine abgelaufene Sitzung nicht. Die
 iPhone-App macht es mit der eigenen Notiz genauso (`NotePending`,
 `UserDefaults`), dort geht der Text schon hinaus, sobald die Notizen offen sind,
 mit dem Titel des Punkts. Gemeinsame Notizen brauchen in der App Netz.
@@ -1366,7 +1369,11 @@ per Adresse gilt 14 Tage; geht die einladende Person, fällt sie weg.
 einen WebSocket (`{id}/live` neben den übrigen Pfaden der gemeinsamen Notizen; WebSockets stehen in keinem OpenAPI-Vertrag) mit den anderen im Takt: Tippen
 geht gesammelt als eine Änderung hinaus, nach einer Unterbrechung holt der
 Browser nach und schickt Unbestätigtes neu, ab 200 Änderungen fasst ein
-Mitglied sie zu einem Stand zusammen. Auch Anwesenheit (Name, Cursor) geht
+Mitglied sie zu einem Stand zusammen. Eine Verbindung, die offen aussieht, aber
+nichts mehr zustellt (WLAN gewechselt, Rechner war im Ruhezustand), erkennt der
+Browser daran, dass der Server auf eine Änderung 8 Sekunden lang nicht
+antwortet; er fragt auch ohne Änderung alle 30 Sekunden nach. Dann steht
+„Offline“ da, und er verbindet neu. Auch Anwesenheit (Name, Cursor) geht
 verschlüsselt. Angemeldet wird die Verbindung mit einer Einmal-Kennung aus
 `POST /{id}/ticket`, nicht mit dem Cookie (sonst könnte jede fremde Seite eine
 Verbindung im Namen der Person öffnen). Die Mitgliedschaft prüft der Server
@@ -1394,7 +1401,6 @@ Was ausdrücklich noch fehlt:
    am öffentlichen Schlüssel, den der Server liefert (s. o.).
 3. **Der Server sieht**, wer mit wem eine gemeinsame Notiz zu welchem Punkt
    hat, wann geschrieben wird und wie groß die Änderungen sind.
-4. **Die App** kennt gemeinsame Notizen noch nicht.
 
 Grenzen: 25 Mitglieder je Notiz, 200 gemeinsame Notizen je Konto, 5.000
 Änderungen ohne Stand, 256 KB je Änderung. Prüfungen:

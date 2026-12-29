@@ -42,7 +42,7 @@ test.describe("Mein Mitschrieb", () => {
     await k.locator("input[type=password]").nth(1).fill(PASS);
     await k.getByLabel("Auf diesem Gerät offen lassen").uncheck();
     await k.getByRole("button", { name: "Weiter" }).click();
-    const code = (await k.getByLabel("Wiederherstellungscode").textContent())!;
+    const code = (await k.getByLabel("Notfall-Code").textContent())!;
     await k.locator("input").first().fill(code);
     await k.getByRole("button", { name: "Notizen einrichten" }).click();
 

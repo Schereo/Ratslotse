@@ -244,11 +244,11 @@ private struct NoteSetup: View {
             }
         } else if let entwurf {
             VStack(alignment: .leading, spacing: 10) {
-                Text("Dein Wiederherstellungscode. Schreib ihn auf. Wer Passphrase und Code verliert, verliert die Notizen — niemand kann sie zurückholen.")
+                Text("Dein Notfall-Code. Schreib ihn auf. Wer Passphrase und Code verliert, verliert die Notizen — niemand kann sie zurückholen.")
                     .font(RatsFont.body(14)).foregroundStyle(RatsColor.bodyText)
                 Text(entwurf.recoveryCode).font(RatsFont.mono(14)).textSelection(.enabled)
                     .frame(maxWidth: .infinity).padding(10).background(RatsColor.stage, in: feld)
-                    .accessibilityLabel("Wiederherstellungscode \(entwurf.recoveryCode)")
+                    .accessibilityLabel("Notfall-Code \(entwurf.recoveryCode)")
                 TextField("Zur Sicherheit einmal abtippen", text: $abgetippt)
                     .textInputAutocapitalization(.characters).autocorrectionDisabled()
                     .font(RatsFont.mono(14)).padding(10).overlay(feld.stroke(RatsColor.border))

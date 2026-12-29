@@ -17,7 +17,6 @@ dossier-berichte-befunde.md
 dossier-viele-anlagen.md
 folgetexte-aus-dossier.md
 folgeverbraucher-dossier.md
-gemeinsame-notizen.md
 haushalt-am-punkt.md
 haushaltsentwurf-befunde.md
 haushaltsentwurf-ueberblick.md
@@ -25,17 +24,10 @@ ios-bericht-bausteine.md
 ios-dossier.md
 ios-gemeinsame-notizen.md
 ios-punkt-vorlage.md
-meine-notizen-web.md
 mitlesen-antraege.md
 mitlesen.md
 mitschrieb.md
-notiz-falscher-konflikt.md
-notiz-neben-chat-formatierung.md
-notiz-passkey-browserfehler.md
-notiz-verweise-unterlagen.md
 notizen-app.md
-notizen-passkey-prf-pruefen.md
-notizen-verschluesselt.md
 passkey-anmeldung-app.md
 passkey-anmeldung.md
 plaene-abschnitte-und-tabellen.md

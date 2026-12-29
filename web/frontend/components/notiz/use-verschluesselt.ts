@@ -47,7 +47,14 @@ const FREMDES_FENSTER_MS = 20_000;
 
 /** Der Text auf diesem Gerät, den der Server noch nicht bestätigt hat.
  *  `base`: die Fassung, auf der er beruht. */
-interface Entwurf extends NoteBlob { base: number; keyVersion: number; at: number }
+interface Entwurf extends NoteBlob {
+  base: number; keyVersion: number; at: number;
+  /** The tab was closed or put in the background with this text: nobody is
+   *  typing there, so the next one need not wait (`FREMDES_FENSTER_MS`).
+   *  Whoever reopened the page right away used to miss the last sentence
+   *  for up to 20 s (found 29.12.2026). */
+  left?: boolean;
+}
 
 /** Saves that outlive their field, per target: whoever comes back to an item
  *  right away waits for them instead of loading the state from before. */
@@ -100,7 +107,14 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
   const setzeVersion = (v: number) => { versionRef.current = v; setVersion(v); };
 
   const entwurfAblegen = (blob: NoteBlob) => writePending(entwurfKey,
-    { ...blob, base: versionRef.current, keyVersion, at: Date.now() } satisfies Entwurf, era.current);
+    // Encrypting takes a moment: the tab may be gone from view by now.
+    { ...blob, base: versionRef.current, keyVersion, at: Date.now(),
+      ...(document.visibilityState === "hidden" ? { left: true } : {}) } satisfies Entwurf, era.current);
+  /** The tab goes away or into the background: whoever opens the note next may take the text over at once. */
+  const entwurfFreigeben = () => {
+    const e = parsePending<Entwurf>(rawPending(entwurfKey));
+    if (e && !e.left) writePending(entwurfKey, { ...e, left: true } satisfies Entwurf, era.current);
+  };
   const entwurfWeg = () => {
     dropPending(entwurfKey);
     if (herkunft.current) dropPending(herkunft.current.k, herkunft.current.raw);
@@ -110,7 +124,7 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
     const da = pendingKeys(entwuerfe).flatMap((k) => {
       const raw = rawPending(k);
       const e = parsePending<Entwurf>(raw);
-      return raw && e && (k === entwurfKey || Date.now() - e.at >= FREMDES_FENSTER_MS) ? [{ k, raw, e }] : [];
+      return raw && e && (k === entwurfKey || e.left || Date.now() - e.at >= FREMDES_FENSTER_MS) ? [{ k, raw, e }] : [];
     }).sort((a, b) => Number(b.k === entwurfKey) - Number(a.k === entwurfKey) || b.e.at - a.e.at);
     for (const { k, raw, e } of da) {
       // Unter einem neueren Schlüssel geschrieben: nicht unserer zum Wegräumen.
@@ -265,14 +279,16 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
       if (!geladen.current || standRef.current === "konflikt" || standRef.current === "neuerschluessel") return;
       if (!sauber(JSON.stringify(aktuell.current))) void speichern(aktuell.current);
     };
-    const versteckt = () => { if (document.visibilityState === "hidden") sichern(); };
-    window.addEventListener("pagehide", sichern);
+    const weg = () => { sichern(); entwurfFreigeben(); };
+    const versteckt = () => { if (document.visibilityState === "hidden") weg(); };
+    window.addEventListener("pagehide", weg);
     document.addEventListener("visibilitychange", versteckt);
     return () => {
-      window.removeEventListener("pagehide", sichern);
+      window.removeEventListener("pagehide", weg);
       document.removeEventListener("visibilitychange", versteckt);
       sichern();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [speichern]);
 
   // Kein Netz im Sitzungssaal: von selbst nochmal, auch ohne weiteren Tastendruck.
