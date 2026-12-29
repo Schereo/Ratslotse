@@ -298,7 +298,7 @@ async function thema({ page, goto, begin, click, look, pause, say, bei, lupe, oh
     await geladen(page);
     // The photo fades in; without it the cover shows an empty head.
     await page.waitForFunction(() => [...document.querySelectorAll('main img')]
-      .filter((i) => i.getClientRects().length && i.getBoundingClientRect().top < innerHeight)
+      .filter((i) => i.src.includes('/api/') && i.getClientRects().length && i.getBoundingClientRect().top < innerHeight)
       .every((i) => i.complete && i.naturalWidth));
     await pause(0.8);
   });

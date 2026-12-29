@@ -21,7 +21,7 @@ const FEATURES = [
  *  Filter gibt es erst mit Konto. */
 const OFFENE_SUCHE = {
   href: sucheHref(),
-  desc: "Ein Stichwort genügt, auch ohne Konto. Mit Konto filterst du nach Fraktion, Themenfeld und Betrag.",
+  desc: "Ein Stichwort genügt. Mit Konto filterst du nach Fraktion, Themenfeld und Betrag.",
 };
 
 /** Die Funktionskarten der Startseite.

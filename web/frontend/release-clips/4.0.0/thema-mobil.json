@@ -1,63 +1,63 @@
 {
- "duration": 39.467,
+ "duration": 39.8,
  "opener": 1.2,
  "intro": 3.6,
- "outro": 36.858,
+ "outro": 37.203,
  "steps": [
   3.6,
-  10.304,
-  18.178,
-  24.234,
-  29.109,
-  33.25
+  10.355,
+  18.236,
+  24.335,
+  29.253,
+  33.554
  ],
  "taps": [
-  7.083,
-  9.18,
-  22.523,
-  29.838
+  7.086,
+  9.22,
+  22.616,
+  30.05
  ],
  "lupen": [
-  25.108
+  25.251
  ],
  "pages": [
-  9.609,
-  9.922,
-  9.936,
-  22.931,
-  30.244
+  9.655,
+  9.955,
+  9.967,
+  23.023,
+  30.472
  ],
  "keys": [],
  "finger": true,
  "hinweise": [
   {
-   "von": 4.75,
-   "bis": 7.183,
+   "von": 4.753,
+   "bis": 7.186,
    "text": "Unten \u201eMehr\u201c, dann \u201eSuche\u201c"
   },
   {
-   "von": 11.124,
-   "bis": 18.178,
+   "von": 11.176,
+   "bis": 18.236,
    "text": "Neun gro\u00dfe Themen"
   },
   {
-   "von": 20.056,
-   "bis": 22.623,
+   "von": 20.149,
+   "bis": 22.716,
    "text": "Zum Beispiel: C\u00e4cilienbr\u00fccke"
   },
   {
-   "von": 25.458,
-   "bis": 29.108,
+   "von": 25.601,
+   "bis": 29.251,
    "text": "Wie weit der Bau ist"
   },
   {
-   "von": 30.648,
-   "bis": 33.25,
+   "von": 30.952,
+   "bis": 33.554,
    "text": "Was bisher geschah"
   },
   {
-   "von": 34.255,
-   "bis": 36.858,
+   "von": 34.6,
+   "bis": 37.203,
    "text": "Was die Fraktionen wollten"
   }
  ]

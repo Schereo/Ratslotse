@@ -370,8 +370,8 @@ function Frage({ frage, angemeldet, treffer, knopf }: {
         <Link href={sucheHref(frage.slice(0, SUCHE_MAX))} prefetch={false}
           className="flex min-h-12 items-center justify-between gap-3 border-t border-border px-4 text-sm font-semibold text-primary hover:bg-accent sm:px-5">
           <span>
-            Ohne Konto: {treffer ? `${treffer.toLocaleString("de-DE")} ` : ""}{treffer === 1 ? "Beschluss" : "Beschlüsse"}
-            <span className="winzig:hidden"> dazu</span>
+            Oder {treffer ? `${treffer.toLocaleString("de-DE")} ` : ""}{treffer === 1 ? "Beschluss" : "Beschlüsse"}
+            <span className="winzig:hidden"> dazu</span> ansehen
           </span>
           <ArrowRight className="h-4 w-4 flex-none" aria-hidden />
         </Link>

@@ -2,19 +2,12 @@
 # Sie brauchen keine Zeile `wirkung:`. Die Liste wird nur kürzer: Der
 # Versionsschnitt (scripts/changelog_schnitt.py) streicht jeden Namen, dessen
 # Fragment er ausliefert. Neue Namen kommen hier nicht hinein.
-antraege-vergangener-sitzungen.md
-antraege-zeichen.md
 antraege-zeigen.md
 app-beschluss-vorlage.md
 app-punkt-seite.md
 aus-den-unterlagen-dossier.md
-aus-den-unterlagen-vorlage.md
-aus-der-vorlage-gliedern.md
 begriffe-aus-vorlage.md
 beschluss-aus-der-vorlage.md
-dossier-anlagen-lesen.md
-dossier-berichte-befunde.md
-dossier-viele-anlagen.md
 folgetexte-aus-dossier.md
 folgeverbraucher-dossier.md
 haushalt-am-punkt.md
