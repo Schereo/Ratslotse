@@ -1,148 +1,96 @@
-"""Mail-Helden bauen: 3D-Lotti-Renders → fertige E-Mail-Banner.
+"""Mail-Helden bauen: 3D-Szenen → fertige E-Mail-Banner.
 
-Die Szenen (``szenen/mail-*.json``) beschreiben die 3D-Posen deklarativ; das
-Lotti-Studio im Repo ``ratslotse-social`` rendert sie headless zu Alpha-PNGs
-(Modell und Licht kommen von dort, damit die Mail-Lotti exakt wie jede andere
-Lotti aussieht). Dieses Skript kopiert die Szenen ins Studio, rendert und setzt
-jede Figur auf ihre Bühne: Himmel-Verlauf, zwei Hafenblau-Wellen, gerundete
-obere Ecken — das Ergebnis landet als ``web/frontend/public/mail/held-*.png``
-(600×210 CSS-px, geliefert in 2×) und wird von den E-Mails über
-``APP_BASE_URL`` referenziert.
+Jeder Anlass hat eine eigene kleine Szene am Hafen. Beschrieben sind sie als
+kurze Python-Funktionen im Repo ``ratslotse-social``
+(``studio/blender/zeichen_mail.py``): Figur, Dinge und Licht kommen aus
+demselben Baukasten wie die Bilder der Themen, damit Lotti überall dieselbe
+ist. Dieses Skript rendert sie dort, rundet die oberen Ecken und legt das
+Ergebnis als ``web/frontend/public/mail/held-*.png`` ab (600×210 CSS-px,
+geliefert in 2×). Die E-Mails nennen die Bilder über ``APP_BASE_URL``.
 
 Läuft nur auf einem Rechner mit dem Studio-Checkout — die fertigen Banner sind
 eingecheckt, der Server braucht dieses Skript nie.
 
-    .venv/bin/python scripts/mail_helden/bauen.py             # nur komponieren
-    .venv/bin/python scripts/mail_helden/bauen.py --rendern   # erst 3D rendern
+    .venv/bin/python scripts/mail_helden/bauen.py             # nur Ecken und Farben
+    .venv/bin/python scripts/mail_helden/bauen.py --rendern   # erst rendern (rund 1 min)
 """
 from __future__ import annotations
 
-import math
 import os
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-HIER = Path(__file__).resolve().parent
-REPO = HIER.parent.parent
-SZENEN = HIER / "szenen"
+REPO = Path(__file__).resolve().parent.parent.parent
 ZIEL = REPO / "web" / "frontend" / "public" / "mail"
+sys.path.insert(0, str(REPO))
+
+from kern.digest_email import HELDEN  # noqa: E402
 
 # Der Studio-Checkout (privates Repo ratslotse-social) — nur zum Rendern nötig.
 STUDIO = Path(os.environ.get("LOTTI_STUDIO", Path.home() / "Documents" / "ratslotse-social" / "studio"))
+BLENDER = os.environ.get(
+    "BLENDER_PATH", str(STUDIO / "build/werkzeuge/Blender.app/Contents/MacOS/Blender"))
+RENDER = STUDIO / "build" / "mail"
 
 # Banner: 600×210 CSS-px, gebaut in 2× für scharfe Retina-Darstellung.
 BREITE, HOEHE = 1200, 420
 ECKRADIUS = 36  # 2× der 18px-Kartenrundung der Mail-Hülle
 
-# Bühne: Himmel oben hell, unten einen Hauch satter — bewusst nah an der
-# Seitenfarbe der App (hsl 204 45% 97.5%), damit Mail und App zusammengehören.
-HIMMEL_OBEN = (242, 248, 252)
-HIMMEL_UNTEN = (219, 234, 245)
-HAFENBLAU = (7, 100, 166)  # #0764a6, --primary
-
-# Je Held: Anteil der Bannerhöhe, den die Figur einnimmt, und Feinversatz
-# (x als Anteil der Breite relativ zur Mitte, y in Pixeln von der Unterkante).
-HELDEN: dict[str, dict] = {
-    "willkommen":     {"anteil": 0.86},
-    "meldung":        {"anteil": 0.88},
-    "passwort":       {"anteil": 0.90},
-    "freigeschaltet": {"anteil": 0.94},
-    "abschied":       {"anteil": 0.88},
-    "erinnerung":     {"anteil": 0.90},
-    "feedback":       {"anteil": 0.86},
-    "alarm":          {"anteil": 0.86},
-}
-
 
 def rendern() -> None:
-    """Szenen ins Studio kopieren, headless rendern, Kopien wieder entfernen —
-    die Quelle der Wahrheit bleibt dieses Repo."""
-    kopien = []
-    for szene in sorted(SZENEN.glob("mail-*.json")):
-        kopie = STUDIO / "szenen" / szene.name
-        shutil.copy(szene, kopie)
-        kopien.append(kopie)
-    try:
-        subprocess.run(
-            ["node", str(STUDIO / "render.mjs"), *[k.stem for k in kopien]],
-            cwd=STUDIO.parent, check=True,
-        )
-    finally:
-        for kopie in kopien:
-            kopie.unlink(missing_ok=True)
+    """Die Figuren als Blend-Datei ausgeben und alle Szenen in einem Lauf rendern."""
+    figuren = STUDIO / "build" / "reel"
+    subprocess.run(["node", str(STUDIO / "blender.mjs"), "export",
+                    str(STUDIO / "szenen" / "reel-posen.json"), "--out", str(figuren)],
+                   cwd=STUDIO.parent, check=True)
+    subprocess.run([BLENDER, "-b", str(figuren / "reel-posen.blend"),
+                    "--python", str(STUDIO / "blender" / "zeichen.py"), "--", str(RENDER),
+                    "--satz", "mail", "--format", f"{BREITE}x{HOEHE}", "--proben", "96"],
+                   check=True)
 
 
-def _buehne() -> Image.Image:
-    """Verlauf plus zwei ruhige Wellenbänder am Fuß."""
-    bild = Image.new("RGB", (BREITE, HOEHE))
-    for y in range(HOEHE):
-        t = y / (HOEHE - 1)
-        farbe = tuple(round(o + (u - o) * t) for o, u in zip(HIMMEL_OBEN, HIMMEL_UNTEN))
-        bild.paste(farbe, (0, y, BREITE, y + 1))
+def _klein(bild: Image.Image) -> Image.Image:
+    """256 Farben mit runden oberen Ecken — das Banner sitzt oben in der
+    Mail-Karte, unten läuft die Karte weiter.
 
-    level = Image.new("RGBA", (BREITE, HOEHE), (0, 0, 0, 0))
-    zeichner = ImageDraw.Draw(level)
-    # (Grundlinie von unten, Amplitude, Wellenlänge, Phase, Deckkraft)
-    for reason, amp, laenge, phase, alpha in ((96, 14, 560, 0.0, 22), (52, 18, 430, 2.1, 34)):
-        punkte = [(x, HOEHE - reason + amp * math.sin(2 * math.pi * x / laenge + phase))
-                  for x in range(0, BREITE + 8, 8)]
-        zeichner.polygon(punkte + [(BREITE, HOEHE), (0, HOEHE)], fill=(*HAFENBLAU, alpha))
-    bild = Image.alpha_composite(bild.convert("RGBA"), level)
-    return bild
-
-
-def _ecken_runden(bild: Image.Image) -> Image.Image:
-    """Nur die oberen Ecken — das Banner sitzt oben in der Mail-Karte,
-    unten läuft die Karte weiter."""
-    maske = Image.new("L", bild.size, 255)
-    zeichner = ImageDraw.Draw(maske)
-    zeichner.rectangle((0, 0, ECKRADIUS, ECKRADIUS), fill=0)
-    zeichner.pieslice((0, 0, 2 * ECKRADIUS, 2 * ECKRADIUS), 180, 270, fill=255)
-    zeichner.rectangle((BREITE - ECKRADIUS, 0, BREITE, ECKRADIUS), fill=0)
-    zeichner.pieslice((BREITE - 2 * ECKRADIUS, 0, BREITE, 2 * ECKRADIUS), 270, 360, fill=255)
-    bild.putalpha(maske)
-    return bild
+    Pillow streut die Farben nur, wenn die Palette schon feststeht, und nur
+    ohne Alphakanal; sonst bekommen weiche Verläufe sichtbare Stufen. Deshalb
+    erst 240 Farben wählen, dann streuen. Die übrigen 16 Plätze der Palette
+    tragen die Ecken: die Himmelsfarbe von durchsichtig bis fast deckend."""
+    voll = bild.convert("RGB")
+    farben = voll.quantize(240, method=Image.Quantize.MAXCOVERAGE, kmeans=1)
+    klein = voll.quantize(palette=farben, dither=Image.Dither.FLOYDSTEINBERG)
+    # Die Maske in doppelter Größe, damit der Bogen glatt ist.
+    maske = Image.new("L", (BREITE * 2, HOEHE * 2), 0)
+    ImageDraw.Draw(maske).rounded_rectangle(
+        (0, 0, BREITE * 2 - 1, HOEHE * 2 + 4 * ECKRADIUS), 2 * ECKRADIUS, fill=255)
+    maske = maske.resize((BREITE, HOEHE), Image.Resampling.LANCZOS)
+    klein.paste(maske.point(lambda a: 240 + a // 16), mask=maske.point(lambda a: 255 if a < 248 else 0))
+    palette = (klein.getpalette() or [])[:240 * 3]
+    himmel = voll.getpixel((ECKRADIUS, 2))
+    klein.putpalette(palette + [0] * (240 * 3 - len(palette)) + list(himmel) * 16)
+    klein.info["transparency"] = bytes([255] * 240 + [i * 16 for i in range(16)])
+    return klein
 
 
-def komponieren(name: str, einstellung: dict) -> Path:
-    render = STUDIO / "build" / f"mail-{name}.png"
-    figur = Image.open(render).convert("RGBA")
-    figur = figur.crop(figur.getbbox())
-
-    ziel_h = HOEHE * einstellung["anteil"]
-    ziel_w = BREITE * 0.66
-    faktor = min(ziel_h / figur.height, ziel_w / figur.width)
-    figur = figur.resize((round(figur.width * faktor), round(figur.height * faktor)),
-                         Image.LANCZOS)
-
-    banner = _buehne()
-    x = round(BREITE / 2 - figur.width / 2 + einstellung.get("x", 0.0) * BREITE)
-    y = HOEHE - einstellung.get("y", 26) - figur.height
-    banner.alpha_composite(figur, (x, y))
-    banner = _ecken_runden(banner)
-
+def fertigstellen(name: str) -> Path:
     ZIEL.mkdir(parents=True, exist_ok=True)
     ziel = ZIEL / f"held-{name}.png"
-    # PNG-8 mit Alphakanal: ein Viertel der Dateigröße, und der weiche Verlauf
-    # übersteht die Quantisierung dank Dithering ohne sichtbare Streifen.
-    klein = banner.quantize(colors=256, method=Image.Quantize.FASTOCTREE,
-                            dither=Image.Dither.FLOYDSTEINBERG)
-    klein.save(ziel, optimize=True)
+    _klein(Image.open(RENDER / f"{name}.png")).save(ziel, optimize=True)
     return ziel
 
 
 def main() -> None:
     if "--rendern" in sys.argv:
         rendern()
-    fehlend = [n for n in HELDEN if not (STUDIO / "build" / f"mail-{n}.png").exists()]
+    fehlend = [n for n in HELDEN if not (RENDER / f"{n}.png").exists()]
     if fehlend:
         sys.exit(f"Renders fehlen ({', '.join(fehlend)}) — erst mit --rendern laufen lassen.")
-    for name, einstellung in HELDEN.items():
-        ziel = komponieren(name, einstellung)
+    for name in HELDEN:
+        ziel = fertigstellen(name)
         print(f"{name}: {ziel.stat().st_size // 1024} KiB → {ziel.relative_to(REPO)}")
 
 

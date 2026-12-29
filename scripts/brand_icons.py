@@ -295,34 +295,28 @@ def og_share(figure: Image.Image, social: Path) -> Image.Image:
     return canvas
 
 
-def og_start(group: Image.Image, social: Path) -> Image.Image:
-    """``app/opengraph-image.png``: die Startseite, geteilt."""
-    canvas = _gradient(1200, 630, BLUE)
-    _waves(canvas)
-    figure = _scaled(group, 480)
-    _shadowed(canvas, figure, (1200 - figure.width - 20, 630 - figure.height - 34))
-    fonts = _fonts(social, 112, 42, 28)
+def og_start(scene: Image.Image, social: Path) -> Image.Image:
+    """``app/opengraph-image.png`` und ``app/twitter-image.png``: die Startseite,
+    geteilt. Die Hafenszene ist fertig gerendert (``teilen`` in
+    ``studio/blender/zeichen_mail.py``), links oben bleibt Platz für die Schrift.
+    Wenig Text: In einer Chat-Vorschau ist das Bild kaum daumenbreit."""
+    canvas = scene.convert("RGBA")
+    fonts = _fonts(social, 124, 45, 28)
     draw = ImageDraw.Draw(canvas)
-    draw.text((80, 190), "Ratslotse", font=fonts.title, fill="white", anchor="ls")
+    draw.text((72, 158), "Ratslotse", font=fonts.title, fill="white", anchor="ls")
     for row, line in enumerate(("Was beschließt", "eigentlich der Rat?")):
-        draw.text((82, 268 + row * 54), line, font=fonts.lead, fill="white", anchor="ls")
-    for row, line in enumerate(("Beschlüsse des Oldenburger Stadtrats —",
-                                "durchsuchbar, verständlich, mit KI-Antworten.")):
-        draw.text((82, 404 + row * 42), line, font=fonts.body,
-                  fill=(214, 232, 246), anchor="ls")
-    label = "ratslotse.de"
-    left, top, right, bottom = draw.textbbox((0, 0), label, font=fonts.pill)
-    pill_w, pill_h = right - left + 100, 64
-    draw.rounded_rectangle((80, 472, 80 + pill_w, 472 + pill_h), pill_h // 2, fill=SIGNAL)
-    draw.text((80 + pill_w / 2, 472 + pill_h / 2), label, font=fonts.pill,
-              fill="white", anchor="mm")
-    return canvas
+        draw.text((76, 232 + row * 54), line, font=fonts.lead, fill="white", anchor="ls")
+    # 256 Farben, gestreut: 260 statt 650 KB. Messenger lassen große
+    # Vorschaubilder weg. Pillow streut nur mit fester Palette, daher zweimal.
+    flat = canvas.convert("RGB")
+    colors = flat.quantize(256, method=Image.Quantize.MEDIANCUT, kmeans=1)
+    return flat.quantize(palette=colors, dither=Image.Dither.FLOYDSTEINBERG)
 
 
 # ── Ablauf ─────────────────────────────────────────────────────────────
 
 
-def targets(figure: Image.Image, group: Image.Image, social: Path) -> dict[Path, Image.Image]:
+def targets(figure: Image.Image, scene: Image.Image, social: Path) -> dict[Path, Image.Image]:
     app_icon = IOS_ASSETS / "AppIcon.appiconset"
     out: dict[Path, Image.Image] = {
         # Web: Next liest app/icon.png und app/apple-icon.png selbst ein.
@@ -334,7 +328,8 @@ def targets(figure: Image.Image, group: Image.Image, social: Path) -> dict[Path,
         # Mail (kern/digest_email.py) — mit eingebrannter Rundung, weil
         # Outlook border-radius nicht kennt.
         WEB / "public" / "logo-mark.png": rounded(tile(figure, 256)),
-        WEB / "app" / "opengraph-image.png": _opaque(og_start(group, social)),
+        WEB / "app" / "opengraph-image.png": og_start(scene, social),
+        WEB / "app" / "twitter-image.png": og_start(scene, social),
         WEB / "public" / "og-teilen.png": _opaque(og_share(figure, social)),
         ROOT / "docs-site" / "public" / "favicon.png": rounded(tile(figure, 256)),
         app_icon / "AppIcon-1024.png": _opaque(tile(figure, 1024)),
@@ -378,10 +373,10 @@ def main(argv: list[str] | None = None) -> int:
     social = _find_social(args.social)
     marke = social / "assets" / "marke"
     figure = _load(marke / "lotti-app-icon.png")
-    group = _load(marke / "lotti-splash.png")
+    scene = Image.open(marke / "lotti-teilen.png")
     print(f"Figur aus {marke}")
 
-    images = targets(figure, group, social)
+    images = targets(figure, scene, social)
     for path, image in images.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         image.save(path, optimize=True)

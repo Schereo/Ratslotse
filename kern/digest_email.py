@@ -9,7 +9,7 @@ Deshalb steht die Marke NICHT als blauer Text auf Weiß (den dreht der Client zu
 Blau auf Schwarz und der Kontrast bricht weg), sondern als Bildmarke mit
 eigenem Hintergrund — die bleibt in beiden Modi, wie sie ist. Aus demselben
 Grund trägt jede Mail oben einen **Mail-Helden**: eine 3D-Lotti-Szene mit
-eingebackenem Himmel (``web/frontend/public/mail/held-*.png``, gebaut von
+eigenem Hintergrund (``web/frontend/public/mail/held-*.png``, gebaut von
 ``scripts/mail_helden/bauen.py``) — ein Bild mit eigenem Hintergrund statt
 einer Farbfläche, die ein Client umfärben könnte.
 """
@@ -59,14 +59,14 @@ _KASTEN = "#f6f8fa"    # quiet box: earlier decision, arguments
 # Die Mail-Helden: je Anlass eine 3D-Lotti-Szene (600×210, geliefert in 2×).
 # Wer eine Mail baut, wählt hier — nicht mit einem freien Dateinamen.
 HELDEN: dict[str, str] = {
-    "meldung": "Lotti liest in einem Papierstapel",
-    "willkommen": "Lotti und ein Küken winken zur Begrüßung",
-    "passwort": "Lotti grübelt unter einem Fragezeichen",
-    "freigeschaltet": "Lotti jubelt mit Küken, Krabbe und Konfetti",
-    "abschied": "Lotti winkt zum Abschied, ein Herz über ihr",
-    "erinnerung": "Lotti erklärt zwei Küken etwas an einer Tafel",
-    "feedback": "Lotti hört aufmerksam zu",
-    "alarm": "Lotti staunt mit ausgebreiteten Flügeln",
+    "meldung": "Lotti liest vor, ein Küken sitzt auf dem Papierstapel",
+    "willkommen": "Lotti und zwei Küken winken neben dem Wort Moin",
+    "passwort": "Lotti hält den Schlüssel zu einem großen Schloss",
+    "freigeschaltet": "Lotti und zwei Küken jubeln vor einem offenen Schloss",
+    "abschied": "Lotti winkt, ein Küken fährt im Papierboot davon",
+    "erinnerung": "Lotti zeigt auf eine Liste, der erste Punkt ist abgehakt",
+    "feedback": "Lotti hört einem Küken aufmerksam zu",
+    "alarm": "Lotti staunt neben einer läutenden Schiffsglocke",
 }
 
 
