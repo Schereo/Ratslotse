@@ -46,17 +46,19 @@ function Ausgang({ outcomes }: { outcomes: HaushaltAusgang[] }) {
 }
 
 function Reihe({ b }: { b: HaushaltBlock }) {
+  // A column without a single number says nothing: some companies only publish the planned result.
+  const spalten = b.columns.map((title, i) => ({ title, i })).filter(({ i }) => b.rows.some((r) => r.values[i] != null));
   return (
     <div className="border-t border-border pt-4 first:border-t-0 first:pt-0">
       <h3 className={ABSCHNITT}>{umbruch(b.title)}</h3>
       <p className={cn(META, "mt-0.5")}>{b.note}</p>
       {b.description && <p className={cn(HINWEIS, "mt-1.5 not-italic")}>{b.description}</p>}
-      <ZahlenTabelle className="mt-2 breit:max-w-xl" spalten={[{ title: jahrSpalte(b.basis) }, ...b.columns.map((c) => ({ title: c, zahl: true }))]}>
+      <ZahlenTabelle className="mt-2 breit:max-w-xl" spalten={[{ title: jahrSpalte(b.basis) }, ...spalten.map(({ title }) => ({ title, zahl: true }))]}>
         {b.rows.map((r) => (
           <tr key={r.year}>
             <TextZelle className="font-mono text-[11.5px] tabular-nums text-foreground">{r.year}{r.draft && " (Entwurf)"}</TextZelle>
-            {r.values.map((v, i) => (
-              <BetragZelle key={i} schlicht euro={v ?? null} text={wert(v, b.unit)} label={b.columns[i]} />
+            {spalten.map(({ title, i }) => (
+              <BetragZelle key={i} schlicht euro={r.values[i] ?? null} text={wert(r.values[i], b.unit)} label={title} />
             ))}
           </tr>
         ))}
