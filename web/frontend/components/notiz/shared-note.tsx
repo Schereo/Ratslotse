@@ -33,8 +33,19 @@ type Ticket = ApiAntwort<"/shared-notes/{note_id}/ticket", "post">;
 type Invite = ApiAntwort<"/shared-notes/{note_id}/invites", "post">;
 
 const FARBEN = ["#0e7490", "#b45309", "#7c3aed", "#be123c", "#15803d", "#1d4ed8", "#a21caf", "#4d7c0f"];
-/** Eine feste Farbe je Konto — Cursor und Punkt in der Mitgliederliste passen zusammen. */
-export const farbe = (userId: number) => FARBEN[Math.abs(userId) % FARBEN.length];
+/** One colour per member, the same for cursor and dot, on every device. Each
+ *  account has its own; whoever joined later and finds it taken gets the next
+ *  free one — two people writing together used to look alike by chance. */
+function farbe(members: SharedNote["members"], userId: number): string {
+  const taken = new Set<number>();
+  for (const m of members) {
+    let i = Math.abs(m.user_id) % FARBEN.length;
+    if (taken.size < FARBEN.length) while (taken.has(i)) i = (i + 1) % FARBEN.length;
+    if (m.user_id === userId) return FARBEN[i];
+    taken.add(i);
+  }
+  return FARBEN[Math.abs(userId) % FARBEN.length];
+}
 
 const KNOPF = "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-foreground hover:bg-accent desk:min-h-9";
 
@@ -144,7 +155,8 @@ function Live({ note, nk, dk, keyVersion, meId, meName, rows, documents, seed, o
   const unbekannt = online.filter((id) => !note.members.some((m) => m.user_id === id)).join(",");
   useEffect(() => { if (unbekannt) onChangedRef.current(); }, [unbekannt]);
 
-  const user = useMemo(() => ({ name: meName, color: farbe(meId) }), [meName, meId]);
+  const meineFarbe = farbe(note.members, meId);
+  const user = useMemo(() => ({ name: meName, color: meineFarbe }), [meName, meineFarbe]);
   const collab = useMemo(() => (sitzung ? { ...sitzung, user, synced, seed } : null), [sitzung, user, synced, seed]);
   const andere = online.filter((id) => id !== meId).length;
   const zustand = status === "online"
@@ -165,7 +177,7 @@ function Live({ note, nk, dk, keyVersion, meId, meName, rows, documents, seed, o
           {note.members.map((m) => (
             <li key={m.user_id} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2 py-0.5 text-xs text-foreground">
               <span aria-hidden className={cn("h-2 w-2 rounded-full", online.includes(m.user_id) ? "" : "opacity-30")}
-                style={{ backgroundColor: farbe(m.user_id) }} />
+                style={{ backgroundColor: farbe(note.members, m.user_id) }} />
               {m.user_id === meId ? "Du" : m.display_name}
               <span className="sr-only">{online.includes(m.user_id) ? " (gerade dabei)" : ""}</span>
             </li>
@@ -386,7 +398,7 @@ function MitgliederInhalt({ note, meId, online, onDone }: {
         {note.members.map((m) => (
           <li key={m.user_id} className="flex min-h-11 items-center gap-2 py-1 text-sm">
             <span aria-hidden className={cn("h-2.5 w-2.5 rounded-full", online.includes(m.user_id) ? "" : "opacity-30")}
-              style={{ backgroundColor: farbe(m.user_id) }} />
+              style={{ backgroundColor: farbe(note.members, m.user_id) }} />
             <span className="min-w-0 flex-1 truncate text-foreground">
               {m.user_id === meId ? `${m.display_name} (du)` : m.display_name}
               {m.role === "owner" && <span className="ml-1.5 text-xs text-muted-foreground">leitet</span>}
