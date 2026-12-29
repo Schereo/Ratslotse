@@ -12,10 +12,11 @@ Die Lotti der Seite war da längst die 3D-Figur aus dem Studio; das Logo
 war die einzige Stelle, an der noch die alte Zeichnung stand (Tims Wunsch
 25.11.26: „überall ein Bild von der 3D-Lotti").
 
-Jetzt entsteht alles aus EINEM Render: der Szene ``app-icon`` im Studio von
+Jetzt entsteht alles aus EINEM Render: ``studio/blender/zeichen_marke.py`` in
 ``ratslotse-social``, über ``studio/marke.py`` nach
 ``assets/marke/lotti-app-icon.png`` gelegt — Kopf und Mütze, transparent,
-auf den sichtbaren Inhalt beschnitten. Dieses Skript setzt die Figur in
+seitlich mit den Flügeln (geneigter Kopf mit dem neuen Gesicht, Tims Wahl
+vom 29.12.26). Dieses Skript setzt die Figur in
 eine kleine Szene — Himmel, Sonne angeschnitten in der Ecke, drei Möwen,
 davor das Meer (Tims Wahl 25.11.26) — und schreibt jede Größe, die
 irgendwo gebraucht wird.
@@ -25,7 +26,7 @@ dem Bild; die Figur wird deshalb bündig an den unteren Rand jeder Kachel
 gesetzt. Säße sie höher, endete der Körper mit einer geraden Linie mitten
 im Blau.
 
-Wer die Figur ändern will, ändert die Szene drüben, rendert mit
+Wer die Figur ändern will, ändert ``zeichen_marke.py`` drüben, rendert mit
 ``python3 studio/marke.py app-icon`` und lässt dieses Skript laufen. Die
 Dateien hier sind Erzeugnisse, keine Quellen — bitte nicht von Hand
 nachbearbeiten.
@@ -87,12 +88,13 @@ GULLS = ((0.145, 0.150, 0.110), (0.255, 0.082, 0.075), (0.075, 0.250, 0.060))
 WAVES = ((0.80, 0.018, 0.42, 0.0, True), (0.87, 0.016, 0.33, 1.7, True),
          (0.94, 0.012, 0.27, 3.1, False))
 
-#: Breite der Figur im Verhältnis zur Kachel. Die Mützenkrempe ist das
-#: Breiteste; bei 0,84 bleibt sie in der iOS-Squircle-Maske frei.
-FULL = 0.84
+#: Breite der Figur samt Flügeln im Verhältnis zur Kachel. Die Mützenkrempe
+#: nimmt davon 95 % ein; bei 0,84 der Kachel bleibt sie in der
+#: iOS-Squircle-Maske frei.
+FULL = 0.89
 #: Für „maskable" (Android schneidet bis auf einen Kreis mit 80 % Durchmesser
 #: zu): Mütze und Gesicht müssen in diesen Kreis passen.
-MASKABLE = 0.66
+MASKABLE = 0.70
 #: Eckenradius der eingebrannten Rundung, wie iOS (≈ 22,4 % der Kante).
 CORNER = 0.2237
 
