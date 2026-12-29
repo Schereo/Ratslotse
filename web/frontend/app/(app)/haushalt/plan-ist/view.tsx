@@ -670,7 +670,7 @@ function PlanIstInner() {
             </ScrollZeile>
             <p className="text-[11.5px] leading-relaxed text-muted-foreground">
               {massstab === "percent"
-                ? "Gemessen am eigenen Plan — so lässt sich ein Bereich von 231 Mio. € mit einem von 6 Mio. € vergleichen. Vorn steht, wessen Plan am weitesten danebenlag."
+                ? "Gemessen am eigenen Plan — so lassen sich große und kleine Bereiche vergleichen. Vorn steht, wessen Plan am weitesten danebenlag."
                 : "Gemessen in Euro — vorn steht, wo am meisten Geld anders floss als geplant. Kleine Bereiche verschwinden dabei fast."}
             </p>
           </div>

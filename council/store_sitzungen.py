@@ -2114,7 +2114,12 @@ class SitzungenMixin(StoreBasis):
 
         wichtig: dict[str, str | None] = {}
         protokoll = self.has_protocol(ksinr)
-        if protokoll and beschluesse:
+        # Minutes that never came: the results the council information system
+        # shows are all there will be, and nobody is told to wait.
+        overdue = not protokoll and bool(datum) and (
+            date.today() - date.fromisoformat(datum[:10])).days > course.MINUTES_WAIT_DAYS
+        final = protokoll or overdue
+        if final and beschluesse:
             kandidaten = sorted(
                 ((nr, d) for nr, d in beschluesse.items()
                  if (d["importance"] or 0) >= self.WICHTIG_MINDEST),
@@ -2225,12 +2230,13 @@ class SitzungenMixin(StoreBasis):
         # Der Satz zählt nur, was das Protokoll sagt — dieselbe Grundlage wie
         # die Farben im Kurs. Der Titel-Zusatz hilft nur beim Wiederfinden.
         ergebnisse = {nr: (beschluesse.get((nummer(nr) or [""])[0]) or {}).get("outcome")
-                      for nr in items} if protokoll else {}
+                      for nr in items} if final else {}
+        ergebnisse = ergebnisse if any(ergebnisse.values()) or protokoll else {}
         satz = course.summary_sentence(
             items, ergebnisse,
             {nr: (beschluesse.get((nummer(nr) or [""])[0]) or {}).get("vote") for nr in items},
             rat=(sitzung["committee"] or "").strip().startswith("Rat"),
-            vorbei=bool(datum) and datum < date.today().isoformat())
+            vorbei=bool(datum) and datum < date.today().isoformat() and not overdue)
         satz_quelle = "rule"
         # Hat das Modell den Satz zum selben Stand geschrieben, steht er statt
         # des gerechneten da; kam das Protokoll erst danach, gilt bis zum
@@ -2240,14 +2246,14 @@ class SitzungenMixin(StoreBasis):
             satz, satz_quelle = gespeichert["sentence"], "model"
             # Der Modell-Satz ist zeitlos („Auf der Tagesordnung stehen …") und
             # entsteht vor der Sitzung; danach fehlt ihm, was die Regel sagt.
-            if not protokoll and datum and datum < date.today().isoformat():
+            if not final and datum and datum < date.today().isoformat():
                 satz = f"{satz} {course.NO_MINUTES_YET}"
         naechste = self._naechste_sitzung_des_gremiums(sitzung["committee"], datum)
         terminiert = self.next_meeting(sitzung["committee"], datum) if outlook and datum else None
         termin = terminiert or naechste
         # Wann das Protokoll kommt — nur, solange es fehlt (council/protokoll_erwartung.py).
         erwartung = None
-        if not protokoll and datum:
+        if not final and datum:
             from council.protokoll_erwartung import protocol_estimate  # noqa: PLC0415
             tage = [date.fromisoformat(r[0][:10]) for r in self._conn.execute(
                 "SELECT DISTINCT session_date FROM council_sessions WHERE committee = ? AND session_date <= ?",

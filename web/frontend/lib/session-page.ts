@@ -5,8 +5,14 @@
 import { isLiveNow, localTodayISO, timeOnDay, type LiveSession } from "@/lib/live";
 import type { DecisionOutcome } from "@/lib/types";
 
-/** Vier Zustände derselben Sitzung (Plan § 4.3). */
+/** Vier Zustände derselben Sitzung (Plan § 4.3). `protocol`: Hier kommt
+ *  nichts mehr — das Protokoll ist da oder seit über einem Jahr ausgeblieben. */
 export type SessionPhase = "before" | "live" | "past" | "protocol";
+
+/** 189 sessions of 2006 to 2025 never got minutes in the council information
+ *  system; their pages promised them for later. Same number:
+ *  `MINUTES_WAIT_DAYS` in `council/course.py`. */
+const MINUTES_WAIT_DAYS = 365;
 
 export function sessionPhase(
   s: { session_date: string; has_protocol?: boolean } & LiveSession,
@@ -16,7 +22,11 @@ export function sessionPhase(
   if (isLiveNow(s, now)) return "live";
   const tag = String(s.session_date).slice(0, 10);
   const heute = localTodayISO(now);
-  if (tag !== heute) return tag > heute ? "before" : "past";
+  if (tag > heute) return "before";
+  if (tag < heute) {
+    const age = (new Date(`${heute}T12:00:00`).getTime() - new Date(`${tag}T12:00:00`).getTime()) / 86_400_000;
+    return age > MINUTES_WAIT_DAYS ? "protocol" : "past";
+  }
   // Heute und nicht live: vor dem Beginn oder nach dem Ende. Bis 23.12.2026
   // stand nach einer Sitzung bis Mitternacht wieder „Kalender“ und „Mitlesen“ da.
   const beginn = timeOnDay(s.session_time, now);

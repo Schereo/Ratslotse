@@ -205,7 +205,11 @@ export function useSwitch(): (intent: SwitchIntent) => void {
     scope: { id: SWITCH[0] },
     mutationFn: (intent: SwitchIntent) => apply(qc, intent),
     onSuccess: (_d, intent) => reportOn(intent),
-    onError: (e) => toast.error(e instanceof ApiError ? e.message : "Das hat nicht geklappt. Versuch es bitte noch einmal."),
+    onError: (e) => {
+      // 401: the app goes to the login by itself and says why.
+      if (e instanceof ApiError && e.status === 401) return;
+      toast.error(e instanceof ApiError ? e.message : "Das hat nicht geklappt. Versuch es bitte noch einmal.");
+    },
   });
   return mutate;
 }

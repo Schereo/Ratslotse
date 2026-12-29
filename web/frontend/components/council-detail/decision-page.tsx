@@ -219,7 +219,7 @@ function Attendance({ attendance }: { attendance: DecisionDetail["attendance"] }
   return (
     <section aria-labelledby="anwesenheit" className={CARD}>
       <h2 id="anwesenheit" className={CARD_TITLE}>
-        Anwesenheit <span className="font-sans text-sm font-normal text-muted-foreground">{attendance.length}</span>
+        Anwesenheit <span className="font-sans text-sm font-normal text-muted-foreground">{rows.reduce((sum, [, n]) => sum + n, 0)}</span>
       </h2>
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">{rows.map(([p, n]) => <Party key={p} name={p} count={n} />)}</div>
     </section>

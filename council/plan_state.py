@@ -119,9 +119,13 @@ def report_state(plan: register.Plan, items: list[dict], today: str) -> dict:
         state = "not_yet_due"
     else:
         state = "no_report_found"
+    label = REPORT_STATE_LABELS[state]
+    if state == "no_report_found" and last:
+        # Berichte gab es, nur keinen neuen: „6 Berichte“ über „Kein Bericht gefunden“ widerspräche sich.
+        label = f"Kein neuer Bericht seit {last[5:7]}/{last[:4]}"
     return {
         "state": state,
-        "label": REPORT_STATE_LABELS[state],
+        "label": label,
         "last_report": last,
         # Bis wann der erste Bericht Zeit hat — nur solange er noch aussteht.
         "due": due.isoformat() if state == "not_yet_due" and due else None,

@@ -95,6 +95,8 @@ export function useTopicForm() {
   const anlegen = () => {
     const n = name.trim();
     if (!n || !description.trim()) return;
+    const known = qc.getQueryData<{ name: string }[]>(["topics"])?.find((t) => t.name.trim().toLowerCase() === n.toLowerCase());
+    if (known) { toast.error(`Das Thema „${known.name}“ hast du schon.`); return; }
     addMutation.mutate({ name: n, description: description.trim() });
   };
 

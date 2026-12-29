@@ -44,7 +44,7 @@ from typing import Annotated, cast
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, status
 
-from kern.store import Store
+from kern.store import Store, TopicRow
 from council import topic_page
 from council.city_topics import bild_key
 from council.committee_rules import RENAMED
@@ -255,8 +255,8 @@ def describe_and_match(user_id: int, topic_id: int, name: str) -> None:
             store = Store(settings.ratslotse_db, einmal=True)
             try:
                 topic = store.get_topic_for_owner(user_id, topic_id)
-                # Edited in the meantime: the account's own words stay.
-                if topic is not None and topic.description == plain_description(name):
+                # Edited or renamed in the meantime: the account's own words stay.
+                if topic is not None and topic.name == name and topic.description == plain_description(name):
                     store.update_topic(topic_id, name, found["description"])
             finally:
                 store.close()
@@ -1087,6 +1087,10 @@ def add_topic(
         return _add_and_describe(request, background, user["id"], store, body.name.strip())
     if not body.description:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Die Beschreibung fehlt.")
+    if existing := _topic_named(store, user["id"], body.name):
+        # Doppelt getippt oder schon gemerkt: Zwei gleiche Themen meldeten
+        # alles zweimal, und „Bescheid aus“ löschte nur eines davon.
+        return _stored_topic(store, council, user["id"], existing)
     # Erst die billige Struktur-Prüfung, dann die Bremse: Ein abgelehnter Satz
     # hat keine Rechnung ausgelöst und soll auch kein Kontingent kosten. Ein
     # Stadtthema kostet ebenfalls nichts (s. ``_erstabgleich``) — sonst hielte
@@ -1115,12 +1119,27 @@ def add_topic(
                     decision_count=count, decision_count_capped=gedeckelt, matched=abgeglichen)
 
 
+def _topic_named(store: Store, owner_id: int, name: str) -> TopicRow | None:
+    wanted = name.strip().casefold()
+    return next((t for t in store.get_topics(owner_id) if t.name.strip().casefold() == wanted), None)
+
+
+def _stored_topic(store: Store, council: CouncilStore, owner_id: int, t: TopicRow) -> TopicOut:
+    """A topic with the hits as they are stored, counted the way
+    ``list_topics`` does it."""
+    caps = store.topic_match_caps(owner_id)
+    ids = [m["decision_id"] for m in store.get_topic_decision_matches(t.id)]
+    return TopicOut(id=t.id, name=t.name, description=t.description, created_at=t.created_at,
+                    decision_count=len(council.get_decisions_by_ids(ids)) if ids else 0,
+                    decision_count_capped=caps.get(t.id, False), matched=t.id in caps)
+
+
 def _add_and_describe(request: Request, background: BackgroundTasks, owner_id: int,
                       store: Store, name: str) -> TopicOut:
     """The topic stands at once, description and hits follow after the answer.
     ``matched=False`` tells every client "still counting". A name the account
     already has comes back as it is — a bell knows no second topic."""
-    t = next((t for t in store.get_topics(owner_id) if t.name.strip().casefold() == name.casefold()), None)
+    t = _topic_named(store, owner_id, name)
     if t is None:
         topic_match_limiter.check(request)
         t = store.add_topic(owner_id, name, plain_description(name))
@@ -1145,7 +1164,10 @@ def update_topic(
     council: CouncilStore = Depends(get_council_store),
 ) -> TopicOut:
     owner_id = user["id"]
-    _own_topic(store, owner_id, topic_id)
+    own = _own_topic(store, owner_id, topic_id)
+    other = _topic_named(store, owner_id, body.name)
+    if other and other.id != topic_id and own.name.strip().casefold() != body.name.strip().casefold():
+        raise HTTPException(status.HTTP_409_CONFLICT, f"Das Thema „{other.name}“ hast du schon.")
     from council import city_topics
 
     if city_topics.zu_thema(body.name, body.description) is None:

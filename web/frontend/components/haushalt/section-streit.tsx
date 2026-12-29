@@ -391,8 +391,6 @@ export function StreitAbschnitt() {
           <p className="mt-2 max-w-[70ch] text-[11.5px] leading-relaxed text-muted-foreground">
             Der Haushalt für ein Jahr wird meist im Dezember davor beschlossen — der für 2026
             erst im Februar 2026. Das Jahr hier ist das Haushaltsjahr, nicht das Sitzungsjahr.
-            Protokolle liegen ab Januar 2018 im Bestand; deshalb ist der Haushalt 2019 der
-            erste Jahrgang, dessen Beratung hier steht.
           </p>
         </div>
 

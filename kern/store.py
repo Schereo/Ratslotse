@@ -4561,15 +4561,18 @@ class Store:
 
         Until 24.12.2026 every copy stayed for 90 days, question and answer
         with the account, although the consent card says that nothing is kept
-        without saving, and deleting a conversation left its copies behind."""
+        without saving, and deleting a conversation left its copies behind.
+
+        The copies to keep are listed once (``NOT IN``). Looked up per copy, the
+        query read every saved turn for each of them: 10 s for 1000 and 1000,
+        with the write lock held and somebody waiting for an answer."""
         now = datetime.utcnow()
         old = (now - timedelta(days=self.QA_ANSWER_RECORD_DAYS)).isoformat(timespec="seconds")
         unsaved = (now - timedelta(hours=self.QA_ANSWER_RECORD_HOURS_UNSAVED)).isoformat(timespec="seconds")
         with self._conn:
             cur = self._conn.execute(
-                "DELETE FROM qa_answer_records WHERE created_at < ? OR (created_at < ? AND NOT EXISTS "
-                f"(SELECT 1 FROM ({self._RECORDS_IN_TURNS}) t "
-                " WHERE t.record_id = qa_answer_records.id AND t.user_id = qa_answer_records.owner_id))",
+                "DELETE FROM qa_answer_records WHERE created_at < ? OR (created_at < ? AND (id, owner_id) NOT IN "
+                f"(SELECT record_id, user_id FROM ({self._RECORDS_IN_TURNS}) WHERE record_id IS NOT NULL))",
                 (old, unsaved))
             return cur.rowcount or 0
 

@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle, Check, Loader2, Sparkles, X } from "lucide-react";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { entwurfMelden } from "@/lib/draft";
-import { Button, Skeleton } from "@/components/ui";
+import { Button, Skeleton, toast } from "@/components/ui";
 
 /** Antwort von POST /topics/describe — Beschreibungs-Vorschlag plus die Belege,
  *  mit denen das Blatt „Passt gerade auf" und die Vagheits-Warnung füllt. */
@@ -84,7 +84,8 @@ export function TopicSheet({ topic, nameEditable = false, onClose, onSaved }: {
     try {
       await api.put(`/topics/${topic.id}`, { name: name.trim(), description: description.trim() });
       onSaved();
-    } catch {
+    } catch (e) {
+      toast.error(e instanceof ApiError ? e.message : "Das Thema wurde nicht gespeichert. Versuch es bitte noch einmal.");
       setSaving(false);
     }
   };

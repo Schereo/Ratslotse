@@ -902,6 +902,10 @@ def _zusammensetzung(punkte: list[dict]) -> str | None:
 
 #: Ends the sentence of a session that is over but has no minutes yet.
 NO_MINUTES_YET = "Das Protokoll liegt noch nicht vor."
+#: After that long nobody has to wait any more: 189 sessions of 2006 to 2025
+#: never got minutes in the council information system. Same number in
+#: ``web/frontend/lib/session-page.ts``.
+MINUTES_WAIT_DAYS = 365
 
 
 def summary_sentence(items: dict[str, dict], outcomes: dict[str, str | None],

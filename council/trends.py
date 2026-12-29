@@ -355,9 +355,10 @@ def _stem(word: str, original: str) -> str:
 class Word:
     """A searched word and what counts as its occurrence."""
     text: str
-    #: For ``LIKE``: finds at least every occurrence, vowels that may carry an
-    #: umlaut as ``_`` (SQLite folds only ASCII).
+    #: For ``LIKE`` and ``GLOB`` together: find at least every occurrence. The
+    #: first is quick and coarse, the second reads only what it leaves.
     like: str
+    glob: str
     folded: str
     stem: str
     phrase: re.Pattern[str] | None
@@ -368,11 +369,18 @@ class Word:
             return [m.group() for m in self.phrase.finditer(text.translate(_FOLD))]
         return [t for t in _TOKEN.findall(text) if self._counts(t)]
 
+    def _whole(self) -> bool:
+        """Up to three letters only count as a word of their own."""
+        return not self.phrase and len(self.folded) <= 3 and self.folded not in _FALSE_FRIENDS
+
     def _counts(self, token: str) -> bool:
         low = fold(token)
         parts = low.split("-")
         noun = token[0].isupper()
-        if len(self.folded) <= 3 and not (noun and self.folded in _FALSE_FRIENDS):
+        if self._whole():
+            # With its umlaut: "Öl" is not the "OL" on a number plate.
+            return self.text.lower() in token.lower().split("-")
+        if len(self.folded) <= 3 and not noun:
             return self.folded in parts
         if any(p.startswith(self.stem) for p in parts):
             wrong = _FALSE_FRIENDS.get(self.stem, ())
@@ -383,9 +391,21 @@ class Word:
 
 
 def _like(text: str) -> str:
-    # Up to three letters are looked up as typed: "%b_s%" is half the archive.
-    escaped = re.sub(r"([\\%_])", r"\\\1", text)
-    return re.sub(r"[aou]", "_", escaped) if len(text) > 3 else escaped
+    """Vowels that may carry an umlaut as ``_`` (SQLite folds only ASCII)."""
+    return re.sub(r"[aou]", "_", re.sub(r"([\\%_])", r"\\\1", text))
+
+
+#: Around a short word: "Öl" stands alone, not in "völlig".
+_EDGE = "[^0-9A-Za-zÄÖÜäöüß]"
+
+
+def _glob(text: str) -> str:
+    """The folded letters as a pattern that names every way to write them:
+    "auto" is ``[aAäÄ][uUüÜ][tT][oOöÖ]``. The ``LIKE`` alone ("%__t_%") fits
+    every title; until 12/2026 "Auto" and "Sauna" were turned away as words
+    that stand everywhere."""
+    with_umlaut = {"a": "aAäÄ", "o": "oOöÖ", "u": "uUüÜ"}
+    return "".join("[" + with_umlaut.get(c, c + (c.upper() if len(c.upper()) == 1 else "")) + "]" for c in text)
 
 
 def parse_word(raw: str) -> Word | None:
@@ -398,10 +418,13 @@ def parse_word(raw: str) -> Word | None:
     if len(words) == 1:
         folded = fold(text)
         stem = _stem(folded, text)
-        return Word(text, f"%{_like(stem)}%", folded, stem, None)
+        letters = _glob(stem)
+        if len(folded) <= 3 and folded not in _FALSE_FRIENDS:
+            letters = f"{_EDGE}{letters}{_EDGE}"
+        return Word(text, f"%{_like(stem)}%", f"*{letters}*", folded, stem, None)
     parts = [_stem(fold(w), w) for w in words]
     pattern = r"[\s-]+".join(re.escape(p) + ("" if p[-1].isdigit() else r"\w*") for p in parts)
-    return Word(text, "%" + "%".join(_like(p) for p in parts) + "%", fold(text), " ".join(parts),
+    return Word(text, "%" + "%".join(_like(p) for p in parts) + "%", "*" + "*".join(_glob(p) for p in parts) + "*", fold(text), " ".join(parts),
                 re.compile(rf"(?<!\w){pattern}(?!\d)", re.IGNORECASE))
 
 

@@ -3767,6 +3767,30 @@ class HaushaltMixin(StoreBasis):
                 raise
             return []
 
+    def sub_budget_printed_totals(self, plan_year: int) -> dict[int, dict[tuple[str, int], float]]:
+        """The totals every sub-budget of ONE plan prints itself:
+        ``{number: {("revenue" | "expense", year): euro}}``.
+
+        The accounts above leave out what the reader could not assign to a
+        column, so their sum is short; the printed totals add up to the
+        overall budget (draft 2027: 939,088,893 € of expenses, to the euro)."""
+        try:
+            docs = self._conn.execute(
+                "SELECT DISTINCT b.sub_budget_no, a.raw_text FROM council_budget_accounts b "
+                "JOIN council_attachments a ON a.document_id = b.document_id "
+                "WHERE b.plan_year = ? AND a.raw_text IS NOT NULL", (int(plan_year),)).fetchall()
+        except sqlite3.OperationalError as fehler:
+            if not tabelle_fehlt(fehler):
+                raise
+            return {}
+        out: dict[int, dict[tuple[str, int], float]] = {}
+        for number, text in docs:
+            totals = printed_totals(text)
+            out[number] = {(side, year): amount
+                           for item, side in ((TOTAL_REVENUES, "revenue"), (TOTAL_EXPENSES, "expense"))
+                           for (kind, year), amount in totals.get(item, {}).items() if kind == "Ansatz"}
+        return out
+
     def budget_account_area_names(self, plan_year: int) -> dict[int, str]:
         """Wie die Teilhaushalte in EINEM Plan heißen — je Nummer ein Name.
 

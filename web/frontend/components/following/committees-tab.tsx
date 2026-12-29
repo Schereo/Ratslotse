@@ -6,12 +6,14 @@ import { useSwitch, useSwitchState } from "@/components/bescheid/state";
 import { CommitteePicture } from "@/components/committee-picture";
 import { KalenderAboKarte, meldungenText, MeldungsMenge, terminText, useCommitteeList } from "@/components/committee-subscriptions";
 import { CardListSkeleton, ErrorState, Switch } from "@/components/ui";
+import { useAuth } from "@/lib/auth";
 import { committeeExplains, shortCommittee } from "@/lib/committees";
 import type { CommitteeDetail } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 /** "Gremien" in "Was du verfolgst": one switch per committee. */
 export function CommitteesTab() {
+  const { user } = useAuth();
   const { gremienQuery, subsQuery, sortiert, abos } = useCommitteeList();
   const state = useSwitchState({ committee: true });
   const flip = useSwitch();
@@ -38,7 +40,7 @@ export function CommitteesTab() {
   return (
     <div className="@container">
       {off && <ReportsOff kind="committee" className={NOTICE} />}
-      {!off && <MeldungsMenge anzahlAbos={on.length} sitzungenGesamt={sessions} className="mb-3 [&>p]:min-w-60" />}
+      {!off && user?.delivery_channel !== "off" && <MeldungsMenge anzahlAbos={on.length} sitzungenGesamt={sessions} className="mb-3 [&>p]:min-w-60" />}
       <div className="grid grid-cols-1 gap-2.5 @3xl:grid-cols-2 @[88rem]:grid-cols-3">
         {list.map((d) => (
           <CommitteeTile key={d.name} detail={d} on={isOn(d)}

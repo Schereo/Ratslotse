@@ -12,17 +12,18 @@ wir für 2027 haben, mit aufnehmen und auswerten").
 Dieses Modul rechnet daraus, was die Seite zeigt. Es liest nur — alle Zahlen
 stehen schon im Bestand, jede mit ihrer Herkunft.
 
-Drei Quellen, und warum jede ihre Aufgabe hat
+Vier Quellen, und warum jede ihre Aufgabe hat
 ---------------------------------------------
 * **Die Summen des Entwurfs** kommen aus dem Gesamtergebnishaushalt (Anlage
   005, Posten 12, 20 und 21). Das ist die Zahl, die der Vorbericht nennt und
   die in der Zeitung steht.
-* **Die Bereiche** kommen aus der Kontenebene der Teilhaushalte
-  (``council_budget_accounts``): je Teilhaushalt die Konten der Posten 1–11
-  (Erträge) und 13–19 (Aufwendungen). Über alle Teilhaushalte ergeben sie die
-  Posten des Gesamtergebnishaushalts — gemessen am Plan 2026 in 15 von 17
-  Posten auf 10.000 € genau; der Rest sind einzelne Konten, die der Leser
-  keiner Spalte zuordnen konnte und deshalb weglässt.
+* **Die Bereiche** kommen aus den Teilhaushalten: je Teilhaushalt die Summen,
+  die sein Plan selbst druckt (Posten 12 und 20). Zusammen ergeben sie die
+  Summen des Gesamtergebnishaushalts auf den Euro.
+* **Die Konten** (``council_budget_accounts``) tragen die Brücke und die
+  größten Änderungen: Posten 1–11 (Erträge) und 13–19 (Aufwendungen). Gemessen
+  am Plan 2026 stimmen 15 von 17 Posten auf 10.000 €; der Rest sind einzelne
+  Konten, die der Leser keiner Spalte zuordnen konnte und deshalb weglässt.
 * **Das Vorjahr** ist der beschlossene Plan (``council_budget``) für die
   Summen und die Vorjahresspalte desselben Entwurfs für Bereiche und Konten
   (s. ``store.budget_account_cells``).
@@ -121,7 +122,8 @@ def _previous(store, previous_year: int) -> dict[str, float] | None:
 
 
 def _areas(zellen: list[dict], year: int, previous_year: int,
-           frueher: dict[int, str]) -> list[dict]:
+           frueher: dict[int, str],
+           printed: dict[int, dict[tuple[str, int], float]]) -> list[dict]:
     """Je Teilhaushalt Erträge und Aufwendungen beider Jahre, größte zuerst.
 
     ``previous_area`` nennt den Namen des Vorjahres, wo er ein anderer war.
@@ -129,7 +131,15 @@ def _areas(zellen: list[dict], year: int, previous_year: int,
     12,3 Mio. € und „Schule, Bildung und Sport" steigt um 12,9 — weil der
     Sport den Teilhaushalt gewechselt hat. Die Vorjahresspalte des Dokuments
     trägt noch den alten Zuschnitt; ohne den alten Namen daneben liest sich
-    der Umzug wie eine Kürzung."""
+    der Umzug wie eine Kürzung.
+
+    The amounts are the totals the sub-budget prints itself (``printed``), so
+    that the areas add up to the total next to them. The sum of the accounts
+    only stands in where a total could not be read."""
+    def amount(number: int, y: int, kind: str) -> float:
+        total = printed.get(number, {}).get((kind, y))
+        return total if total is not None else _summe(zellen, year=y, kind=kind, sub_budget_no=number)
+
     namen: dict[int, str] = {}
     for z in zellen:
         if z["year"] == year or z["sub_budget_no"] not in namen:
@@ -143,12 +153,10 @@ def _areas(zellen: list[dict], year: int, previous_year: int,
             "sub_budget_no": nr, "area": namen[nr],
             "previous_area": (frueher[nr] if nr in frueher and frueher[nr] != namen[nr]
                               else None),
-            "revenues": _summe(zellen, year=year, kind="revenue", sub_budget_no=nr),
-            "expenses": _summe(zellen, year=year, kind="expense", sub_budget_no=nr),
-            "previous_revenues": (_summe(zellen, year=previous_year, kind="revenue",
-                                         sub_budget_no=nr) if hat_vorjahr else None),
-            "previous_expenses": (_summe(zellen, year=previous_year, kind="expense",
-                                         sub_budget_no=nr) if hat_vorjahr else None),
+            "revenues": amount(nr, year, "revenue"),
+            "expenses": amount(nr, year, "expense"),
+            "previous_revenues": amount(nr, previous_year, "revenue") if hat_vorjahr else None,
+            "previous_expenses": amount(nr, previous_year, "expense") if hat_vorjahr else None,
         })
     return sorted(aus, key=lambda a: -a["expenses"])
 
@@ -320,7 +328,8 @@ def overview(store, today: date | None = None) -> dict[str, Any]:
     previous = _previous(store, previous_year)
     zellen = store.budget_account_cells(year, [previous_year, year])
     areas = _areas(zellen, year, previous_year,
-                   store.budget_account_area_names(previous_year))
+                   store.budget_account_area_names(previous_year),
+                   store.sub_budget_printed_totals(year))
 
     # Die Zeilen in der Form des beschlossenen Plans (`years` der Übersicht):
     # Tafel, Gegenbalken und Bereichstabelle zeichnen sie ohne Sonderweg.

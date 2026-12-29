@@ -75,6 +75,14 @@ _STEM_MIN = 7
 # Die TOP-Nummer vorn an einem eingefügten Tagesordnungspunkt: „Ö 10.5“,
 # „TOP 7“, „DZT 1“, „N 3.1“. Sie steht in keinem durchsuchten Feld.
 _AGENDA_NUMBER = re.compile(r"^\s*(?:(?:top|ö|n|dzt)\s*)?\d+(?:\.\d+)*\.?(?=\s)", re.IGNORECASE)
+# „Vorlage 26/0622“: das Wort vor einer Vorlagennummer. Es steht in fast jedem
+# Beschluss nur zufällig, die Nummer allein trifft genau den gemeinten.
+_TEMPLATE_WORD = re.compile(
+    r"\b(?:beschluss|rats)?vorlagen?(?:[\s-]*(?:nummer|nr\.?))?:?\s+(?=\d{2}/\d{3,4}\b)", re.IGNORECASE)
+# Umlaute, wie sie ohne deutsche Tastatur getippt werden. „eue“, „aue“ und
+# „que“ sind keine („neue“, „Bauer“, „Quelle“).
+_TRANSCRIBED = re.compile(r"(?<![aeq])ue|ae|oe")
+_TO_UMLAUT = {"ae": "ä", "oe": "ö", "ue": "ü"}
 # Der Rückfall verlangt drei Viertel der Begriffe.
 _RELAXED_SHARE = 0.75
 # Ab so vielen „ss“ in einem Wort nur noch die zwei reinen Schreibungen statt
@@ -106,6 +114,7 @@ def search_terms(query: str, relaxed: bool = False) -> list[tuple[str, ...]]:
     - Einzelne Buchstaben fallen weg, solange etwas anderes übrig bleibt;
       aus „N-777 G“ würde sonst ein „g“, das fast alles trifft.
     """
+    query = _TEMPLATE_WORD.sub("", query)
     if relaxed:
         query = _AGENDA_NUMBER.sub("", query)
     raw: list[str] = [fold(p).strip() for p in _PHRASE.findall(query)]
@@ -140,6 +149,14 @@ def search_terms(query: str, relaxed: bool = False) -> list[tuple[str, ...]]:
         if alternatives not in terms:
             terms.append(alternatives)
     return terms
+
+
+def with_umlauts(query: str) -> str:
+    """„Caecilienbruecke“ → „Cäcilienbrücke“; unverändert, wenn nichts zu tun ist."""
+    def umlaut(m: re.Match[str]) -> str:
+        letter = _TO_UMLAUT[m.group().lower()]
+        return letter.upper() if m.group()[0].isupper() else letter
+    return re.sub(_TRANSCRIBED.pattern, umlaut, query, flags=re.IGNORECASE)
 
 
 def spellings(term: str) -> list[str]:
@@ -405,8 +422,9 @@ def resolve_search_where(
     damit Trefferzahl und Trefferliste niemals auseinanderlaufen:
 
     1. Strenge LIKE-Suche (inkl. Synonyme & Mehrwort-Synonyme).
-    2. Bei 0 Treffern: Fragewörter streichen (falls Frage) bzw. entspannte
-       LIKE-Suche (3/4 der Begriffe, ohne Füllwörter, mit Stammkürzung).
+    2. Bei 0 Treffern: ae/oe/ue als Umlaut gelesen, dann Fragewörter
+       streichen (falls Frage) bzw. entspannte LIKE-Suche (3/4 der Begriffe,
+       ohne Füllwörter, mit Stammkürzung).
     3. Bei 0 Treffern: strenge UND-FTS5-Suche im Vorlagen-Volltext.
     4. Bei 0 Treffern und einem einzelnen Wort ≥ 6 Zeichen: Tippfehler-Rückfall
        gegen bekannte Oldenburger Entitäten/Orte.
@@ -415,6 +433,14 @@ def resolve_search_where(
     n = count_rows(conn, where0, params0)
     if n or not (query or "").strip():
         return where0, params0, n, None
+
+    # Ohne Umlaute getippt: „Gebuehren“ steht in keinem Text, „Gebühren“ schon.
+    umlauts = with_umlauts(query)
+    if umlauts != query:
+        w, p = where_for(umlauts, False)
+        n = count_rows(conn, w, p)
+        if n:
+            return w, p, n, umlauts
 
     # Schritt 2: Frage → Stichwörter, sonst entspannte Suche.
     if is_question(query):

@@ -304,11 +304,13 @@ def _search_terms() -> tuple[tuple[tuple[str, ...], str], ...]:
 def _term_fits(term: tuple[str, ...], typed: tuple[str, ...]) -> bool:
     """Does every word of the term begin a typed word ("stadion" in
     "Stadionneubau")? Numbers and single letters have to be the whole word. A
-    single typed word may also stop early, from half of the term's length on:
-    the search runs while someone is still typing."""
+    single typed word may also stop early, once four fifths of the term stand
+    there: the search runs while someone is still typing. Any shorter, and a
+    word of its own claims the page ("Universität" the Universitätsklinikum,
+    "Entlastung" the Entlastungsstraße, "Nordwest" the Nordweststadion)."""
     if all(any(w == t if t.isdigit() or len(t) < 3 else w.startswith(t) for w in typed) for t in term):
         return True
-    return (len(typed) == len(term) == 1 and len(typed[0]) >= 5 and 2 * len(typed[0]) >= len(term[0])
+    return (len(typed) == len(term) == 1 and len(typed[0]) >= 5 and 5 * len(typed[0]) >= 4 * len(term[0])
             and term[0].startswith(typed[0]))
 
 
