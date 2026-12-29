@@ -68,9 +68,10 @@ def _klein(bild: Image.Image) -> Image.Image:
     ImageDraw.Draw(maske).rounded_rectangle(
         (0, 0, BREITE * 2 - 1, HOEHE * 2 + 4 * ECKRADIUS), 2 * ECKRADIUS, fill=255)
     maske = maske.resize((BREITE, HOEHE), Image.Resampling.LANCZOS)
-    klein.paste(maske.point(lambda a: 240 + a // 16), mask=maske.point(lambda a: 255 if a < 248 else 0))
+    stufen = maske.point([240 + a // 16 for a in range(256)])
+    klein.paste(stufen, mask=maske.point([255 if a < 248 else 0 for a in range(256)]))
     palette = (klein.getpalette() or [])[:240 * 3]
-    himmel = voll.getpixel((ECKRADIUS, 2))
+    himmel = voll.crop((ECKRADIUS, 2, ECKRADIUS + 1, 3)).tobytes()
     klein.putpalette(palette + [0] * (240 * 3 - len(palette)) + list(himmel) * 16)
     klein.info["transparency"] = bytes([255] * 240 + [i * 16 for i in range(16)])
     return klein
