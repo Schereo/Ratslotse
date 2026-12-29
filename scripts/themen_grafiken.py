@@ -6,6 +6,11 @@ aus Lottis Welt mit (Lotti, Küken, Krissi; Referenz ``themen_referenz.png``).
 Der erste Anlauf im glänzenden 3D-Stil passte nicht zur ruhigen Oberfläche
 (Tim, 01.10.2026).
 
+**Seit 12/2026 stehen auf der Website matte 3D-Szenen** mit derselben Lotti wie
+in den Filmen; sie werden in ratslotse-social mit Blender gerendert
+(``studio/blender/zeichen.py``). Dieses Skript zeichnet die flache Fassung
+davor. ``--erzeugen --neu`` würde die 3D-Bilder überschreiben.
+
 Anlass der Bilder ist ein Befund vom 30.09.2026: Neue Konten wählten fast nur Stadtteile, weil
 „Bus und Bahn" als Pille neben einem Stadtteil abstrakt wirkt. Ein Bild macht
 ein Thema greifbar, bevor man den Namen gelesen hat.
