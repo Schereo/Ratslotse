@@ -177,6 +177,8 @@ async function sitzung({ page, goto, begin, click, look, type, pause, say, bei, 
   const nr = 'Ö 7.1';
   const feld = 'input[placeholder^="Deine Frage"]:visible, textarea[placeholder^="Deine Frage"]:visible';
   const senden = () => page.locator('button[aria-label="Frage stellen"]:visible, button[aria-label="Fragen"]:visible').first();
+  // On the phone the field is one line that opens with a tap.
+  const zeile = () => page.locator('button:visible', { hasText: 'Frag den Rat dazu' }).first();
   const zitat = () => page.locator('[aria-label="Gespräch"] button[aria-label^="Anlage"]:visible').first();
   await vorher(page);
   const band = await echteAntworten(page, '**/api/council/ask');
@@ -189,6 +191,7 @@ async function sitzung({ page, goto, begin, click, look, type, pause, say, bei, 
     await page.evaluate(() => sessionStorage.clear());
     await goto(punkt(nr));
     await mitNutzung(page, pause);
+    if (mobil) await zeile().click();
     await page.locator(feld).first().fill(text);
     await senden().click();
     await mitNutzung(page, pause);
@@ -240,13 +243,13 @@ async function sitzung({ page, goto, begin, click, look, type, pause, say, bei, 
   await obenAn(karte, mobil ? 260 : 300, pause);
   await click(karte);
   const kurz = page.locator('section[aria-labelledby="kurz"]:visible').first();
-  await ohne(async () => { await kurz.waitFor(); await page.locator(feld).first().waitFor(); await geladen(page); });
+  await ohne(async () => { await kurz.waitFor(); await (mobil ? zeile() : page.locator(feld).first()).waitFor(); await geladen(page); });
   await pause(0.4);
   say('Worum es geht');
   if (mobil) await obenAn(kurz, 110, pause);
   await lupe(kurz, { dauer: 3.0 });
   say('Frag direkt hier nach');
-  if (mobil) await obenAn(page.locator('#frag-den-rat:visible').first(), 110, pause);
+  if (mobil) { await obenAn(zeile(), 170, pause); await click(zeile()); await pause(0.5); }
   await type(page.locator(feld).first(), text);
   await pause(0.3);
   await click(senden(), { stumm: true });
@@ -293,6 +296,11 @@ async function thema({ page, goto, begin, click, look, pause, say, bei, lupe, oh
   await ohne(async () => {
     await page.locator('[aria-label*="Schritten erreicht"]:visible').first().waitFor();
     await geladen(page);
+    // The photo fades in; without it the cover shows an empty head.
+    await page.waitForFunction(() => [...document.querySelectorAll('main img')]
+      .filter((i) => i.getClientRects().length && i.getBoundingClientRect().top < innerHeight)
+      .every((i) => i.complete && i.naturalWidth));
+    await pause(0.8);
   });
   cover();
   await opener(page.locator('main img:visible').first());
