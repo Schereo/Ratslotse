@@ -55,6 +55,9 @@ function verweis(url: string | null, n: number, page: number | null, chart?: str
   };
 }
 
+/** „170,1 Mio. €“ stays on one line. */
+const fest = (t: string) => t.replace(/(\d) (?=Mio\.|Mrd\.|Tsd\.|€|%)/g, "$1\u00a0").replace(/(Mio\.|Mrd\.|Tsd\.) €/g, "$1\u00a0€");
+
 function nachkomma(v: number) {
   return Number.isInteger(v) || Math.abs(v) >= 1000 ? 0 : 1;
 }
@@ -111,7 +114,7 @@ function BefundKarte({ b, url, n }: { b: Befund; url: string | null; n: number }
     <li className="border-t border-border pt-5 first:border-t-0 first:pt-0">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
         <h3 className="min-w-0 flex-1 basis-64 font-display text-base font-semibold leading-snug text-foreground [text-wrap:balance]">
-          {b.title}
+          {fest(b.title)}
         </h3>
         <p className="sm:text-right">
           <span className="block font-display text-[26px] font-bold leading-none tabular-nums text-foreground">
@@ -123,7 +126,7 @@ function BefundKarte({ b, url, n }: { b: Befund; url: string | null; n: number }
       </div>
       <ErklaerBereich className="mt-2">
         <p className="text-lese text-foreground">
-          <Erklaert text={b.text} />
+          <Erklaert text={fest(b.text)} />
           <Beleg a={verweis(url, n, b.page, b.chart, zitatEigen ? null : b.quote)} />
           {zitatEigen && <Beleg a={verweis(url, n + 1, b.quote_page ?? null, null, b.quote)} />}
         </p>
@@ -179,7 +182,7 @@ function Abriss({ about, gesamt, hinweis, url, nr }: {
             {gesamt.statements.map((s, i) => (
               <li key={i} className="text-lese text-foreground">
                 <ErklaerBereich>
-                  <Erklaert text={s.text} />
+                  <Erklaert text={fest(s.text)} />
                   <Beleg a={verweis(url, nr.saetze[i], s.page, null, s.quote)} />
                 </ErklaerBereich>
               </li>
@@ -196,7 +199,7 @@ function Abriss({ about, gesamt, hinweis, url, nr }: {
                     {deZahl(f.value, nachkomma(f.value))}
                     <span className="ml-1 font-sans text-xs font-medium text-muted-foreground">{f.unit}</span>
                   </span>
-                  <span className="mt-1.5 text-meta leading-snug text-foreground">
+                  <span className="mt-1.5 hyphens-auto text-meta leading-snug text-foreground">
                     {f.label}
                     <Beleg a={verweis(url, nr.zahlen[i], f.page, f.chart, f.quote)} />
                   </span>

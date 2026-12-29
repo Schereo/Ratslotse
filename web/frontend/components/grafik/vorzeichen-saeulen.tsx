@@ -53,6 +53,30 @@ export function teilung(min: number, max: number, n = 4): number[] {
   return out;
 }
 
+type Rect = { x0: number; x1: number; y0: number; y1: number };
+const overlap = (a: Rect, b: Rect) => a.x0 < b.x1 - 1 && b.x0 < a.x1 - 1 && a.y0 < b.y1 - 1 && b.y0 < a.y1 - 1;
+
+/** Which values can stand at their bars without running into a neighbour.
+ *  Three bars a year on a phone are 14 px wide, a number is 20: until
+ *  29.12.2026 they were printed over each other. What the sentence talks about
+ *  goes first, then the larger value; the rest is in the bar's `title`. */
+export function fittingLabels(bars: (Rect & { value: number; text: string; first: boolean })[]): Set<number> {
+  const placed: Rect[] = [];
+  const fits = new Set<number>();
+  const order = bars.map((_, i) => i).sort((a, b) =>
+    Number(bars[b].first) - Number(bars[a].first) || Math.abs(bars[b].value) - Math.abs(bars[a].value));
+  for (const i of order) {
+    const { x0, x1, y0, y1, value, text } = bars[i];
+    const half = (text.length * 6.2) / 2;
+    const middle = (x0 + x1) / 2;
+    const label = { x0: middle - half, x1: middle + half, y0: value >= 0 ? y0 - 13 : y1 + 3, y1: value >= 0 ? y0 - 3 : y1 + 13 };
+    if (placed.some((p) => overlap(p, label)) || bars.some((b, j) => j !== i && overlap(b, label))) continue;
+    placed.push(label);
+    fits.add(i);
+  }
+  return fits;
+}
+
 function fuellung(art: SaeulenArt | null, minus: boolean, muster: string): { fill: string; stroke?: string } {
   const rampe = minus ? "aus" : "ein";
   switch (art) {
@@ -103,6 +127,16 @@ export function VorzeichenSaeulen({ categories, kinds, series, stacked = false, 
   const nachkomma = (v: number) => (Math.abs(v) >= 100 ? 0 : 1);
   const schmal = band < 34;
   const art = (i: number) => (kinds?.[i] ?? null) as SaeulenArt | null;
+  const barX = (i: number, j: number) => LINKS + band * i + band / 2 - (gruppen * sw) / 2 + j * sw + 1;
+  const columns = stacked || schmal ? [] : categories.flatMap((_, i) => series.flatMap((r, j) => {
+    const v = r.values[i];
+    if (v == null) return [];
+    const top = Math.min(y(0), y(v));
+    return [{ key: `${i}-${j}`, x0: barX(i, j), x1: barX(i, j) + Math.max(2, sw - 2), y0: top, y1: Math.max(y(0), y(v), top + 1),
+      value: v, text: deZahl(v, nachkomma(v)), first: highlight.includes(i) }];
+  }));
+  const fits = fittingLabels(columns);
+  const labelled = new Set(columns.filter((_, i) => fits.has(i)).map((c) => c.key));
   // Achsenbeschriftung: das Jahr — und, wo ein Jahr zweimal vorkommt („2026
   // Plan“ neben „2026 Prognose“), darunter das Wort, das sie unterscheidet.
   const jahr = (k: string) => k.match(/\d{4}/)?.[0] ?? k;
@@ -142,7 +176,7 @@ export function VorzeichenSaeulen({ categories, kinds, series, stacked = false, 
                 const von = stacked ? (v >= 0 ? fussPlus : fussMinus) : 0;
                 const bis = von + v;
                 if (stacked) { if (v >= 0) fussPlus = bis; else fussMinus = bis; }
-                const x = stacked ? mitte - sw / 2 : mitte - (gruppen * sw) / 2 + j * sw + 1;
+                const x = stacked ? mitte - sw / 2 : barX(i, j);
                 const top = Math.min(y(von), y(bis));
                 const h = Math.max(1, Math.abs(y(bis) - y(von)));
                 const f = fuellung(art(i), v < 0, muster);
@@ -154,7 +188,7 @@ export function VorzeichenSaeulen({ categories, kinds, series, stacked = false, 
                       className="gb-saeule-auf" style={{ animationDelay: `${i * 30}ms`, transformOrigin: `0 ${y(0)}px` }}>
                       <title>{`${kat}${series.length > 1 ? ` · ${r.name}` : ""}: ${deZahl(v, nachkomma(v))} ${unit}${a ? ` (${ART_LABEL[a]})` : ""}`}</title>
                     </rect>
-                    {!stacked && !schmal && (
+                    {labelled.has(`${i}-${j}`) && (
                       <text x={x + (sw - 2) / 2} y={v >= 0 ? top - 4 : top + h + 12} textAnchor="middle"
                         className={hervor ? "fill-foreground text-[11px] font-semibold tabular-nums" : "fill-muted-foreground text-[11px] tabular-nums"}>
                         {deZahl(v, nachkomma(v))}
