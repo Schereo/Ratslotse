@@ -7430,6 +7430,49 @@ class Store:
              "base": None, "is_share": False, "lower_is_better": False},
         ]
 
+    def _ergebnis_notizen(self, tage: int, raus: set[int], heute: date,
+                          ausschluss_domains: Iterable[str]) -> list[dict]:
+        """Who really keeps notes: accounts with notes on two or more items, and
+        shared notes that more than one person is in. Only rows are counted — the
+        content is encrypted and nobody but the members can read it."""
+        del ausschluss_domains
+        vor = (heute - timedelta(days=tage - 1)).isoformat()
+        bis = (heute + timedelta(days=1)).isoformat()
+
+        def konten(stichtag: str) -> tuple[int, int]:
+            ziele: dict[int, set[tuple[str, str]]] = {}
+            for r in self._conn.execute(
+                    "SELECT owner_id AS konto, target_kind, target_key FROM user_notes "
+                    "WHERE created_at < ? UNION "
+                    "SELECT m.user_id, n.target_kind, n.target_key FROM shared_note_members m "
+                    "JOIN shared_notes n ON n.id = m.note_id WHERE m.joined_at < ?",
+                    (stichtag, stichtag)):
+                if r["konto"] not in raus:
+                    ziele.setdefault(r["konto"], set()).add((r["target_kind"], r["target_key"]))
+            return sum(len(z) >= 2 for z in ziele.values()), len(ziele)
+
+        def gemeinsam(stichtag: str) -> int:
+            mitglieder: dict[str, int] = {}
+            for r in self._conn.execute(
+                    "SELECT note_id, user_id FROM shared_note_members WHERE joined_at < ?",
+                    (stichtag,)):
+                if r["user_id"] not in raus:
+                    mitglieder[r["note_id"]] = mitglieder.get(r["note_id"], 0) + 1
+            return sum(n >= 2 for n in mitglieder.values())
+
+        mehrere, alle = konten(bis)
+        return [
+            {"key": "notizen_konten", "label": "Konten mit Notizen an mindestens zwei Stellen",
+             "hint": f"{alle} Konten haben überhaupt eine Notiz, eigene und gemeinsame zusammen. "
+                     f"Gezählt wird der Bestand, verglichen mit dem Beginn der Spanne.",
+             "value": mehrere, "previous": konten(vor)[0],
+             "base": None, "is_share": False, "lower_is_better": False},
+            {"key": "notizen_gemeinsam", "label": "Gemeinsame Notizen mit mindestens zwei Leuten",
+             "hint": "Ohne Betreiber- und Testkonten.",
+             "value": gemeinsam(bis), "previous": gemeinsam(vor),
+             "base": None, "is_share": False, "lower_is_better": False},
+        ]
+
     #: Ergebnis-Abfragen, auf die ``kern/wirkung.py`` mit ``ergebnis=`` zeigt.
     #: ``tests/test_wirkung.py`` hält beide Seiten gegeneinander.
     WIRKUNG_ERGEBNISSE = {
@@ -7443,6 +7486,7 @@ class Store:
         "gaeste_zweite_seite": _ergebnis_gaeste_zweite_seite,
         "folgen_per_mail": _ergebnis_folgen_per_mail,
         "bescheid": _ergebnis_bescheid,
+        "notizen": _ergebnis_notizen,
     }
 
     def wirkung(self, tage: int = 30, ausschluss_domains: Iterable[str] = (),

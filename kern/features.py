@@ -375,7 +375,7 @@ FEATURES: dict[str, Feature] = {
     "notizen": Feature(
         key="notizen",
         description="„Meine Notiz“ an Tagesordnungspunkten und Beschlüssen — auf dem Gerät "
-                    "verschlüsselt, mit eigener Notiz-Passphrase und Wiederherstellungscode "
+                    "verschlüsselt, mit eigener Notiz-Passphrase und Notfall-Code "
                     "(docs/plan-notizen-verschluesselt.md).",
         fertig_wenn="Datenschutzerklärung abgenommen (Tim, 23.12.2026), auf dev zwei Wochen ohne Befund "
                     "(Einrichten, zweites Gerät, Passphrase wechseln, Wiederherstellung), App liest "

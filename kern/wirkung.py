@@ -330,6 +330,17 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ergebnis="bescheid",
     ),
     Messung(
+        key="notizen",
+        titel="Eigene und gemeinsame Notizen",
+        frage=("Bereiten Leute Sitzungen mit Notizen bei Ratslotse vor, und schreiben sie "
+               "zusammen?"),
+        ziel=("Mindestens 8 Konten haben Notizen an zwei oder mehr Stellen, und mindestens 3 "
+              "gemeinsame Notizen haben zwei oder mehr Leute. Beim Einschalten am 02.01.2027 "
+              "stand beides bei null."),
+        pruefen_am="2027-03-31",
+        ergebnis="notizen",
+    ),
+    Messung(
         key="beschluss-kopf",
         titel="Beschluss-Seite mit kurzem Kopf und Reitern",
         frage=("Kommt, wer einen Beschluss öffnet, über den Überblick hinaus — zu einem "

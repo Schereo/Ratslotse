@@ -40,7 +40,7 @@ function klartext(text: string): string {
   const teile: string[] = [];
   const gehe = (n: NoteNode) => {
     if (n.text) teile.push(n.text);
-    if (n.type === "docRef" && typeof n.attrs?.label === "string") teile.push(n.attrs.label);
+    if (n.type === "docRef" && typeof n.attrs?.label === "string") teile.push(n.attrs.label, " ");
     n.content?.forEach(gehe);
     if (n.type === "paragraph" || n.type === "heading" || n.type === "listItem") teile.push(" ");
   };

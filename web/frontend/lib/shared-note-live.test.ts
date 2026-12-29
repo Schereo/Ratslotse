@@ -14,15 +14,18 @@ class Relais {
   next = 1;
   clients = new Set<FakeSocket>();
   gesendet = 0;
+  /** A dead line: sockets stay open, nothing gets through in either direction. */
+  tot = false;
 
   socket = () => {
     const s = new FakeSocket(this);
     this.clients.add(s);
-    queueMicrotask(() => s.onopen?.());
+    queueMicrotask(() => { if (!this.tot) s.onopen?.(); });
     return s;
   };
 
   empfangen(von: FakeSocket, m: Record<string, unknown>) {
+    if (this.tot) return;
     const an = (s: FakeSocket, x: object) => queueMicrotask(() => s.offen && s.onmessage?.({ data: JSON.stringify(x) }));
     if (m.t === "sync") {
       const since = m.since as number;
@@ -264,6 +267,24 @@ describe("Live-Verbindung einer gemeinsamen Notiz", () => {
     await ruhe();
     expect(fremd.text()).toBe("");
     expect(fremd.live.status).toBe("online");
+  });
+
+  it("tote Leitung: nicht mehr „Live“, und danach kommt alles an — auch bei dem, der nur liest", async () => {
+    const relais = new Relais();
+    const nk = await newNoteKey();
+    const anna = client(relais, nk, { answerMs: 60 });
+    const ben = client(relais, nk, { answerMs: 60, heartbeatMs: 20 });
+    await online(anna, ben);
+    relais.tot = true;
+    anna.doc.getText("t").insert(0, "ohne Antwort");
+    await offline(anna);
+    await offline(ben);
+    relais.tot = false;
+    await online(anna, ben);
+    await bis(() => expect(ben.text()).toBe("ohne Antwort"));
+    expect(anna.text()).toBe("ohne Antwort");
+    anna.live.destroy();
+    ben.live.destroy();
   });
 
   it("entfernt: keine neue Verbindung mehr", async () => {

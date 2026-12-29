@@ -1,6 +1,6 @@
 {
   "output": "ios/Resources/shared-note.html",
-  "output_sha256": "9c0912b932733fa5442c76be6555bd5df0ddba9528e9217e7f581015cf42050b",
+  "output_sha256": "e1eac61f72df47f079b6e8bd0ff6c3ca4eb087091951afd784fc3cf8917ad5b4",
   "inputs": {
     "web/frontend/app/globals.css": "b168bd7239f49836d2f23289d4a75a96e1d68236409ee91642a46a6a96bb7e62",
     "web/frontend/components/aufklapp.tsx": "f3203435544474fdfb10dd2ece05ad31d7f53afcd114aab6b1298921559e78c2",
@@ -8,11 +8,11 @@
     "web/frontend/components/notiz/chat-bridge.tsx": "c53fa6b093a7fe1b32eac5bd79066ef797878792ceed83c4cab89896a0a25c2d",
     "web/frontend/components/notiz/doc-ref.tsx": "f7b9cbd8b2d3235a37fc4eb7c72c05d7ca61121ffc1308d23f4677ef71718549",
     "web/frontend/components/notiz/gemeinsam-teile.tsx": "b3424e5a1c8cb873dba88f216b4acd875e65faea00a4edffa7817b494e195552",
-    "web/frontend/components/notiz/note-editor.tsx": "42034eb40dc4a5f2fc7016cf96f79aa796ef2918efca0099cc00e5e60b00c535",
+    "web/frontend/components/notiz/note-editor.tsx": "0762e34f73040a7dc87e5c6a0de8fdeb7c0bfadb0a8a980909a985501a9fae01",
     "web/frontend/components/notiz/note-field.tsx": "ba476b3127c7a63cd033c1cd56ae26b8df0f49dc4daa0c4181cd4720d504a23e",
     "web/frontend/components/notiz/page-preview.tsx": "1b7c120cabfe9eaa8c5ead197c3fa9523e2898a4f428b081c73568c2054a6716",
     "web/frontend/components/notiz/page-zoom.tsx": "b2f13827cbbb5cfa0192a5963e632dc307863f20bac8c50fdb6fa084baf02954",
-    "web/frontend/components/notiz/shared-note.tsx": "ed0600f215a980531c5f32cf9ba4e406b8b493b300564d48f00ae4825ab0b164",
+    "web/frontend/components/notiz/shared-note.tsx": "f5ebe841feb9f7cda8fb18e0e6ed37d34bbf0a098c21a92326db7a5712611cb8",
     "web/frontend/components/ui/segmented.tsx": "54c2b0cb7c4a565f35dad0cfbada0a9b02855c62a218eb9fc6b721bcf0d3c19c",
     "web/frontend/embed/notiz/bridge.ts": "fa8983e022b86d1593dea521cc72c4ef67a5e98d3a40803b61ff48f158355e73",
     "web/frontend/embed/notiz/build.mjs": "f57a482f1d9e9336ec150f05da8082959e4455c132286b1e035ea1447d5e5aa9",
@@ -30,7 +30,7 @@
     "web/frontend/lib/ris.ts": "646bb8e8151f648d9c14e5dfb3f093d6fd0c93e16de00372e6950b1bf92321e1",
     "web/frontend/lib/shared-note-crypto.ts": "63ba5c2763604941c545aec7bf3346ca13b77011f1ebffcece0163a00ccab9a4",
     "web/frontend/lib/shared-note-invite.ts": "1d89421a8b3bfe603442ff3f1a3585f04d7f072ea10b643076c038efffb2a915",
-    "web/frontend/lib/shared-note-live.ts": "7b720ef747409131eb44b7ce435ec1ca986feb52796bfb05432c5e575b6e509c",
+    "web/frontend/lib/shared-note-live.ts": "a9d701ed08d40734e40e3c4dd79f75ff23c72c98a2edbe0c21b20f94f330ef9f",
     "web/frontend/lib/utils.ts": "b317a6e9119be30162c6dc7254b6463b557e3a67143c8550de5dd6315e23e480",
     "web/frontend/tailwind.config.ts": "f2562835ba1213d7bcdf5262c35b021770e6042e10f1c1d0a2087fb1e108f4cd"
   },

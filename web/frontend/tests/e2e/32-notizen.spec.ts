@@ -59,7 +59,7 @@ test.describe("Meine Notiz", () => {
     await k.locator("input[type=password]").nth(1).fill(PASS);
     await k.getByLabel("Auf diesem Gerät offen lassen").uncheck();
     await k.getByRole("button", { name: "Weiter" }).click();
-    const code = (await k.getByLabel("Wiederherstellungscode").textContent())!;
+    const code = (await k.getByLabel("Notfall-Code").textContent())!;
     expect(code).toMatch(/^([0-9A-HJKMNP-TV-Z]{4}-){7}[0-9A-HJKMNP-TV-Z]{4}$/);
     // Erst nach dem Abtippen lässt sich einrichten.
     await expect(k.getByRole("button", { name: "Notizen einrichten" })).toBeDisabled();

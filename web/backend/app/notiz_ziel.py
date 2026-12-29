@@ -8,6 +8,7 @@ Punkte bleiben ohne Titel.
 """
 from __future__ import annotations
 
+from council import course
 from council.item_place import GONE, follow_notes, identities, place_of
 from council.store import CouncilStore
 from kern.store import Store
@@ -33,11 +34,18 @@ def place(store: Store, council: CouncilStore, target_kind: str, target_key: str
     return f"{ksinr}|{nr}", agenda.get(nr)
 
 
+def _short(council: CouncilStore, title: str | None) -> str:
+    """The title as the page of the item shows it — without „ - Beschluss“,
+    the applicant and the result the council information system appends."""
+    t = course.strip_result(title)
+    return council.short_title(course.strip_applicant(t)) or t
+
+
 def ziel(council: CouncilStore, target_kind: str, target_key: str, title: str = "") -> NoteTarget | None:
     """``title``: what the item was called, for one that is gone."""
     if target_key.endswith(GONE):
         s = council.get_session(int(target_key.split("|", 1)[0])) or {}
-        return {"title": title, "committee": s.get("committee"), "session_date": s.get("session_date")}
+        return {"title": _short(council, title), "committee": s.get("committee"), "session_date": s.get("session_date")}
     target_key = target_key.partition(" (")[0]
     try:
         if target_kind == "agenda_item":
@@ -49,5 +57,5 @@ def ziel(council: CouncilStore, target_kind: str, target_key: str, title: str = 
         return None
     if not p or not p.get("title"):
         return None
-    return {"title": p["title"], "committee": p.get("committee") or None,
+    return {"title": _short(council, p["title"]), "committee": p.get("committee") or None,
             "session_date": p.get("session_date") or None}
