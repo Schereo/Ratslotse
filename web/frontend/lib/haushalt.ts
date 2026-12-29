@@ -1376,7 +1376,8 @@ export function amount(euro: number | null | undefined): { value: string; unit: 
   const abs = Math.abs(euro);
   if (abs >= 1_000_000) return { value: deMio(euro / 1e6), unit: "Mio. €" };
   if (abs >= 10_000) {
-    return { value: Math.round(euro / 1000).toLocaleString("de-DE"), unit: "Tsd. €" };
+    // Round the magnitude: `Math.round(-991.5)` is −991, but 991.5 becomes 992.
+    return { value: (Math.sign(euro) * Math.round(abs / 1000)).toLocaleString("de-DE"), unit: "Tsd. €" };
   }
   return { value: Math.round(euro).toLocaleString("de-DE"), unit: "€" };
 }
