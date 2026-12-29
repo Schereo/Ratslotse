@@ -107,6 +107,15 @@ def test_unbelegte_zahl_kippt_den_befund():
     assert _pruefe(_befund(key_figure={"value": 99.0}))[1] == "Kennzahl nicht belegt"
 
 
+def test_unbenannte_reihe_kippt_den_befund():
+    """Vorbericht 2027: Jede Zahl stimmte, aber „Reihe 1“ sagt niemandem, was steigt."""
+    v = _befund()["visual"] | {"series": [{"name": "Reihe 1", "values": [-24.8, -64.9, -170.1]}]}
+    grund = "nennt eine Reihe, aber nicht, was sie zeigt"
+    assert _pruefe(_befund(visual=v))[1] == grund
+    assert _pruefe(_befund(title="Beide Reihen sollen steigen"))[1] == grund
+    assert _pruefe(_befund(title="2027 folgt eine Reihe von Fehlbeträgen"))[1] is None
+
+
 def test_differenz_und_summe_derselben_grafik_sind_belegt():
     f, grund = bf.check(_befund(
         title="Die Gewerbesteuer soll um 87,5 Mio. € sinken",
