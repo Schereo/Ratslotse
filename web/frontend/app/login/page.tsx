@@ -13,7 +13,10 @@ import { Button, Input, PasswordInput } from "@/components/ui";
 import { AuthShell } from "@/components/auth-shell";
 import { MitgebrachteFrage, useMitgebrachteFrage } from "@/components/landing/carried-question";
 import { AppleSignInButton } from "@/components/apple-sign-in-button";
-import { OderTrenner, PasskeyKnopf, passkeyMeldung, usePasskeyAnmeldung } from "@/components/passkey-knopf";
+import {
+  OderTrenner, PasskeyHinweis, PasskeyKnopf, passkeyMeldung, usePasskeyLoginPlace, type PasskeyNote,
+} from "@/components/passkey-knopf";
+import { usePasskeyAutofill } from "@/lib/use-passkey-autofill";
 import { ZugangslinkDialog } from "@/components/zugangslink-dialog";
 // Aus lib/, nicht aus dem Assistenten: Für eine Konstante kam sonst sein
 // ganzes Modul (gut 90 KB Quelltext) auf die Anmeldeseite.
@@ -21,8 +24,9 @@ import { ONBOARDING_NEEDS_LOGIN_EVENT } from "@/lib/onboarding-state";
 
 export default function LoginPage() {
   const { user, loading, login, loginPerLink, loginWithPasskey } = useAuth();
-  const mitPasskey = usePasskeyAnmeldung();
+  const passkeyPlace = usePasskeyLoginPlace();
   const [passkeyBusy, setPasskeyBusy] = useState(false);
+  const [passkeyNote, setPasskeyNote] = useState<PasskeyNote | null>(null);
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -115,6 +119,7 @@ export default function LoginPage() {
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setPasskeyNote(null);
     setBusy(true);
     try {
       await login(email, password);
@@ -130,18 +135,46 @@ export default function LoginPage() {
     }
   };
 
+  // Passkeys, die das Gerät schon hat, schlägt der Browser im E-Mail-Feld vor.
+  const vorschlag = usePasskeyAutofill({
+    active: passkeyPlace !== null && !loading && !user && !busy && !passkeyBusy && !zugangDialog,
+    onPicked: () => { setError(""); setPasskeyNote(null); setPasskeyBusy(true); },
+    onSignedIn: () => router.replace(entwurfZiel() ?? zielNachAnmeldung()),
+    onError: (err) => {
+      const text = passkeyMeldung(err);
+      setPasskeyNote(text ? { text } : null);
+      setPasskeyBusy(false);
+    },
+  });
+
   const mitPasskeyAnmelden = async () => {
+    vorschlag.stop();
     setError("");
+    setPasskeyNote(null);
     setPasskeyBusy(true);
     try {
       await loginWithPasskey();
       router.replace(entwurfZiel() ?? zielNachAnmeldung());
     } catch (err) {
-      setError(passkeyMeldung(err) ?? "");
+      const text = passkeyMeldung(err);
+      if (text) setPasskeyNote({ text });
+      // Abgebrochen, und auf diesem Gerät war noch nie einer in Gebrauch:
+      // meist, weil es keinen gibt.
+      else if (passkeyPlace === "second") {
+        setPasskeyNote({ muted: true, text: "Noch keinen Passkey? Melde dich mit E-Mail und Passwort an, danach kannst du einen anlegen." });
+      }
     } finally {
       setPasskeyBusy(false);
     }
   };
+
+  const passkeyKnopf = passkeyPlace && (
+    <>
+      <PasskeyKnopf label="Mit Passkey anmelden" busy={passkeyBusy} onClick={mitPasskeyAnmelden}
+        variant={passkeyPlace === "first" ? "primary" : "secondary"} />
+      <PasskeyHinweis note={passkeyNote} />
+    </>
+  );
 
   return (
     <>
@@ -175,10 +208,11 @@ export default function LoginPage() {
           {/* RL-1001: Apple steht immer an erster Stelle (nur in der App sichtbar). */}
           <AppleSignInButton label="Mit Apple anmelden" />
           {/* Passkey vor E-Mail und Passwort (Tim 11.11.2026: zu Passkey oder
-              Apple lenken). Apple bleibt davor, wo es ihn gibt — in der App. */}
-          {mitPasskey && (
+              Apple lenken), wo auf diesem Gerät schon einer benutzt wurde.
+              Apple bleibt davor, wo es ihn gibt — in der App. */}
+          {passkeyPlace === "first" && (
             <>
-              <div className="mt-3"><PasskeyKnopf label="Mit Passkey anmelden" busy={passkeyBusy} onClick={mitPasskeyAnmelden} /></div>
+              <div className="mt-3">{passkeyKnopf}</div>
               <OderTrenner text="oder mit E-Mail" />
             </>
           )}
@@ -189,14 +223,14 @@ export default function LoginPage() {
             {/* Kein autoFocus: Das statische HTML trägt das Attribut, der Browser
                 setzt es schon beim Parsen — die Tastatur klappte damit noch vor
                 React auf, auf dem Gerät sogar über dem Willkommens-Auftakt. */}
-            <Input id="email" type="email" className="h-11" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+            <Input id="email" type="email" className="h-11" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username webauthn" />
           </div>
           <div>
             <label htmlFor="password" className="mb-1 block text-sm font-medium text-foreground">Passwort</label>
             <PasswordInput id="password" className="h-11" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
-          <Button type="submit" variant={mitPasskey ? "secondary" : "primary"} disabled={busy} className="h-11 w-full">
+          <Button type="submit" variant={passkeyPlace === "first" ? "secondary" : "primary"} disabled={busy} className="h-11 w-full">
             {busy ? "Anmelden…" : "Anmelden"}
           </Button>
         </form>
@@ -205,6 +239,12 @@ export default function LoginPage() {
             Passwort vergessen?
           </Link>
         </p>
+        {passkeyPlace === "second" && (
+          <>
+            <OderTrenner text="oder" />
+            {passkeyKnopf}
+          </>
+        )}
         {/* Beim ersten Start ist „Registrieren" der wahrscheinliche Weg, nicht
             die Fußnote — deshalb dort als eigener Knopf statt als Textlink. */}
         {firstRun ? (

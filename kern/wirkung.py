@@ -96,6 +96,19 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ),
         ergebnis="stumme_konten",
     ),
+    Messung(
+        key="passkey-anmeldung",
+        titel="Mit Passkey anmelden",
+        frage=("Steigen Konten, die sich mit Passwort anmelden, auf den Passkey um, "
+               "wenn die Frage gleich nach der Anmeldung kommt?"),
+        ziel=("Mindestens ein Viertel der gefragten Konten legt einen Passkey an. "
+              "Vorher: keine Vergleichszahl, auf Prod gibt es noch keinen Passkey."),
+        pruefen_am="2027-03-31",
+        trichter=(
+            Trichter("Frage nach der Anmeldung mit Passwort",
+                     ("passkey_ask_shown", "passkey_ask_yes", "passkey_ask_no")),
+        ),
+    ),
     # Nachgetragen am 08.12.2026 für Features, die vor der Regel gebaut wurden;
     # die Ziele hat Tim am selben Tag bestätigt.
     Messung(

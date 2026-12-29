@@ -38,7 +38,7 @@ from ..config import get_settings
 from ..deps import get_store, require_active, require_volle_anmeldung
 from ..mailprotokoll import protokolliere
 from ..passkeys import anmelde_optionen, anmeldung_pruefen, b64url, registrierung_pruefen, registrierungs_optionen
-from ..ratelimit import login_limiter, reauth_limiter, register_limiter
+from ..ratelimit import login_limiter, passkey_options_limiter, reauth_limiter, register_limiter
 from ..schemas import (PasskeyAddRequest, PasskeyLoginRequest, PasskeySignupOptionsRequest, PasskeySignupRequest,
                        UserOut)
 from ..security import hash_password
@@ -125,7 +125,7 @@ def signup(request: Request, body: PasskeySignupRequest, response: Response, bac
 def login_options(request: Request, store: Store = Depends(get_store)) -> PasskeyOptions:
     """Auch für die Bestätigung beim Löschen und beim Adresswechsel."""
     _an()
-    login_limiter.check(request)
+    passkey_options_limiter.check(request)
     return {"public_key": anmelde_optionen(store, request)}
 
 

@@ -6,6 +6,8 @@ import type { AppleCredential } from "./apple";
 import { api, ApiError, setUnauthorizedHandler } from "./api";
 import { dropEarlyData } from "./early-data";
 import { kontoDatenRaeumen } from "./konto-raeumen";
+import type { PasskeyLoginOptions } from "./passkey";
+import { rememberPasskeyHere, rememberPasswordLogin } from "./passkey-device";
 import { setBadgeKonto } from "./badge-ereignis";
 import { User } from "./types";
 
@@ -22,7 +24,7 @@ interface AuthContextValue {
   loginWithApple: (cred: AppleCredential) => Promise<User>;
   /** Mit Passkey anmelden bzw. registrieren (`lib/passkey.ts`). Dieselbe
    *  Abfrage schließt, wo möglich, gleich die Notizen auf. */
-  loginWithPasskey: (opts?: { signal?: AbortSignal; mediation?: CredentialMediationRequirement }) => Promise<User>;
+  loginWithPasskey: (opts?: PasskeyLoginOptions) => Promise<User>;
   registerWithPasskey: (email: string, displayName: string) => Promise<User>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -96,6 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (email: string, password: string) => {
     const u = await api.post<User>("/auth/login", { email, password });
+    rememberPasswordLogin(true);
     kontoSteht(u);
   };
 
@@ -125,9 +128,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return u;
   };
 
-  const loginWithPasskey = async (opts?: { signal?: AbortSignal; mediation?: CredentialMediationRequirement }) => {
+  const loginWithPasskey = async (opts?: PasskeyLoginOptions) => {
     const { mitPasskeyAnmelden, notizenMitPasskey, passkeyFehlerMelden } = await import("./passkey");
-    const { user: u, treffer } = await mitPasskeyAnmelden(opts);
+    let antwort: Awaited<ReturnType<typeof mitPasskeyAnmelden>>;
+    try {
+      antwort = await mitPasskeyAnmelden(opts);
+    } catch (err) {
+      // The passkey was removed from the account: e-mail first again.
+      if (err instanceof ApiError && err.status === 401) rememberPasskeyHere(false);
+      throw err;
+    }
+    const { user: u, treffer } = antwort;
+    rememberPasskeyHere(true);
     kontoSteht(u);
     // Die Notizen hängen an der Anmeldung, nicht umgekehrt: Scheitert das,
     // ist man trotzdem angemeldet, und das Schloss fragt später selbst. Was
@@ -139,6 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const registerWithPasskey = async (email: string, displayName: string) => {
     const { mitPasskeyRegistrieren, notizenMitPasskey, passkeyFehlerMelden } = await import("./passkey");
     const { user: u, treffer } = await mitPasskeyRegistrieren(email, displayName.trim());
+    rememberPasskeyHere(true);
     kontoSteht(u);
     void notizenMitPasskey(u.id, treffer).catch((e) => passkeyFehlerMelden(e, "Notizen nach der Registrierung"));
     return u;
@@ -146,6 +159,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = async () => {
     await api.post("/auth/logout");
+    rememberPasswordLogin(false);
     kontoSteht(null);
     // Was das Konto im Tab hinterlassen hat, gehört nicht der nächsten
     // Person an diesem Gerät (zweite Sicherheitsprüfung, F8/F17).

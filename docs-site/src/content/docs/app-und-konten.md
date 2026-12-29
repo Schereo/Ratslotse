@@ -147,7 +147,7 @@ Schlüsselbund und meldet vorher ihren Push-Token ab.
 | `DELETE /api/account/change-email` | schwebenden Wechsel verwerfen | — |
 | `POST /api/auth/apple` | Sign in with Apple | 10 / min |
 | `POST /api/auth/passkey/signup/options`, `…/signup` | Mit Passkey registrieren (Schalter `passkey-anmeldung`) | 5 / 5 min bzw. 10 / min |
-| `POST /api/auth/passkey/login/options`, `…/login` | Mit Passkey anmelden; die Optionen auch zum Bestätigen beim Löschen und Adresswechsel | 10 / min |
+| `POST /api/auth/passkey/login/options`, `…/login` | Mit Passkey anmelden; die Optionen auch zum Bestätigen beim Löschen und Adresswechsel | 30 / min bzw. 10 / min |
 | `GET/POST /api/account/passkeys`, `DELETE …/{id}` | Passkeys im Konto | 10 / 15 min je Konto |
 
 Die Registrierung braucht **keine Admin-Freigabe**: Wer die E-Mail bestätigt,
@@ -620,6 +620,19 @@ Seit 11/2026, hinter dem Schalter `passkey-anmeldung`. Die Prüfung steht in
   vergessen“ nachrüsten.
 - **Anmelden** ohne Adresse: kein `allowCredentials`, der Passkey nennt sein
   Konto selbst (`userHandle`, je Konto eine Kennung).
+- **Vorschlag im E-Mail-Feld:** Solange die Anmeldeseite sichtbar ist, hält der
+  Browser eine Abfrage offen (`mediation: "conditional"`,
+  `lib/use-passkey-autofill.ts`) und bietet vorhandene Passkeys zusammen mit
+  gespeicherten Passwörtern an. Die Abfrage erneuert sich alle vier Minuten.
+- **Was zuerst steht**, entscheidet das Gerät (`lib/passkey-device.ts`): Bei der
+  Anmeldung steht der Passkey oben, wenn auf diesem Gerät schon einer benutzt
+  wurde, sonst unter E-Mail und Passwort. Bei der Registrierung steht er oben,
+  wenn das Gerät ihn selbst aufbewahren kann. In Browsern anderer Apps
+  (Instagram, Facebook …) gibt es ihn nicht: Dort kommt niemand an die Passkeys
+  des Geräts.
+- **Frage nach der Anmeldung mit Passwort:** „Heute“ bietet einmal an, einen
+  Passkey anzulegen (`components/passkey-ask.tsx`); ein Nein gilt auf diesem
+  Gerät dauerhaft.
 - **Im Konto** braucht Hinzufügen und Entfernen eine volle Anmeldung; ein neuer
   Passkey meldet sich per Mail (`passkey_added`). Der letzte Weg ins Konto —
   kein Passwort, kein Apple, nur dieser Passkey — bleibt (409).

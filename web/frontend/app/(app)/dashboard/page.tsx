@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { Sparkles, ArrowRight, Check, Play, Hash } from "lucide-react";
@@ -40,7 +41,17 @@ import { AskField } from "@/components/today/ask-field";
 import { BigTopics } from "@/components/today/big-topics";
 import { Review } from "@/components/today/review";
 import { featureAktiv, useAppConfig } from "@/lib/features";
+import { signedInWithPassword } from "@/lib/passkey-device";
 import { reportUiEvent } from "@/lib/ui-events";
+
+// Brings the whole passkey code along, for a line few people see once: loaded
+// only in a tab that signed in with a password.
+const PasskeyAsk = dynamic(() => import("@/components/passkey-ask").then((m) => m.PasskeyAsk), { ssr: false });
+function AfterPasswordLogin() {
+  const [ask, setAsk] = useState(false);
+  useEffect(() => setAsk(signedInWithPassword()), []);
+  return ask ? <PasskeyAsk /> : null;
+}
 
 const FRAGEN_HREF = fragenHref();
 
@@ -258,6 +269,8 @@ export default function DashboardPage() {
           // war damit bei jedem Konto mit offenen Ersten Schritten nur eine
           // Pille (gemessen 07.10.2026 an „Nutzerin", 2/4 Schritte).
           { key: "neuigkeiten", label: "Neu bei Ratslotse", node: <ReleaseNewsCard /> },
+          // Only right after signing in with a password.
+          { key: "passkey", label: "Anmelden ohne Passwort", node: <AfterPasswordLogin /> },
           { key: "pause", label: "Sitzungspause", node: <SitzungspauseBanner /> },
           { key: "erste-schritte", label: "Erste Schritte", node: <FirstStepsBar /> },
         ]}

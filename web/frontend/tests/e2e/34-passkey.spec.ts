@@ -32,7 +32,14 @@ async function authenticator(page: Page, context: BrowserContext) {
   } });
 }
 
-async function schalter(page: Page, ablage: Ablage) {
+/** `vorschlag`: Der virtuelle Authenticator bestätigt auch die Abfrage, die im
+ *  E-Mail-Feld nur wartet, und zwar sofort. Wer den Knopf prüft, schaltet sie ab. */
+async function schalter(page: Page, ablage: Ablage, { vorschlag = false } = {}) {
+  if (!vorschlag) {
+    await page.addInitScript(() => {
+      if (window.PublicKeyCredential) PublicKeyCredential.isConditionalMediationAvailable = async () => false;
+    });
+  }
   await page.route("**/api/app-config", (r) => r.fulfill({ json: { min_build: 0, features: ["punkt-seite", "notizen", "passkey-anmeldung"] } }));
   await page.route("**/api/council/session/4654/item**", (r) => r.fulfill({ json: PUNKT }));
   await notizenSchein(page, ablage);
@@ -128,6 +135,41 @@ test.describe("Mit Passkey anmelden", () => {
     await page.getByRole("button", { name: "Entfernen", exact: true }).click();
     await expect(page.getByText("Passkey entfernt.")).toBeVisible();
     await expect(karte.getByRole("button", { name: /entfernen/ })).toHaveCount(0);
+  });
+
+  test("nach der Anmeldung mit Passwort angeboten, danach im E-Mail-Feld vorgeschlagen", async ({ page, context }) => {
+    await authenticator(page, context);
+    await schalter(page, { keys: null, notes: new Map() }, { vorschlag: true });
+    const email = neueAdresse("frage");
+    expect((await page.request.post("/api/auth/register", {
+      data: { email, password: "password123", display_name: "Paul" } })).status()).toBe(201);
+    await einrichtungFertig(page);
+    await page.request.post("/api/auth/logout");
+
+    await page.goto("/login");
+    // Auf diesem Gerät gab es noch keinen: E-Mail und Passwort stehen zuerst.
+    const knopf = page.getByRole("button", { name: "Mit Passkey anmelden" });
+    await expect(knopf).toBeVisible();
+    expect((await page.locator("#email").boundingBox())!.y).toBeLessThan((await knopf.boundingBox())!.y);
+    await page.locator("#email").fill(email);
+    await page.locator("#password").fill("password123");
+    await page.getByRole("button", { name: "Anmelden", exact: true }).click();
+    await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 15_000 });
+
+    // Hinter einem anderen Hinweis wartet die Frage in der Sammelzeile.
+    const frage = page.getByRole("region", { name: "Passkey anlegen" });
+    const sammelzeile = page.getByRole("button", { name: /Anmelden ohne Passwort/ });
+    await expect(frage.or(sammelzeile).first()).toBeVisible();
+    if (await sammelzeile.isVisible()) await sammelzeile.click();
+    await frage.getByRole("button", { name: "Passkey anlegen" }).click();
+    await expect(page.getByText("Passkey angelegt.")).toBeVisible();
+    await expect(frage).toHaveCount(0);
+
+    // Kein Knopf nötig: Die wartende Abfrage meldet an.
+    await abmelden(page);
+    await page.goto("/login");
+    await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 15_000 });
+    expect((await (await page.request.get("/api/auth/me")).json()).email).toBe(email);
   });
 
   test("ein Konto nur mit Passkey: letzter Weg bleibt, Löschen bestätigt der Passkey", async ({ page, context }) => {

@@ -22,7 +22,6 @@ mitlesen.md
 mitschrieb.md
 notizen-app.md
 passkey-anmeldung-app.md
-passkey-anmeldung.md
 plaene-abschnitte-und-tabellen.md
 plaene-ausbau-gliederung.md
 plaene-berichte-in-einem-satz.md
