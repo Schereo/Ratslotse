@@ -2495,6 +2495,8 @@ class SitzungenMixin(StoreBasis):
                 f"SELECT ksinr, name, party, role FROM council_attendance WHERE ksinr IN ({ph})", ksinrs):
             rosters.setdefault(a["ksinr"], []).append(dict(a))
         arguments.fill_factions(speeches, rosters)
+        for s in speeches:
+            s["full_name"] = arguments.name_from_roster(s["speaker"], s["party"], rosters.get(s["ksinr"], []))
 
         template = None
         if tn:
@@ -2525,9 +2527,13 @@ class SitzungenMixin(StoreBasis):
             "JOIN council_sessions s ON s.ksinr = a.ksinr "
             "WHERE s.session_date >= ? AND a.is_public ORDER BY s.session_date DESC, a.id", (since,))]
 
-    def item_arguments_view(self, ksinr: int, item_number: str) -> dict | None:
+    def item_arguments_view(self, ksinr: int, item_number: str,
+                            pages: dict[str, str] | None = None) -> dict | None:
         """Argumente und Fraktionen für die Punkt-Seite — oder ``None``, wenn
-        keiner der beiden Reiter genug zu zeigen hat."""
+        keiner der beiden Reiter genug zu zeigen hat.
+
+        ``pages``: slug → name of everybody who has a person page; without it
+        no statement carries a ``person``."""
         from council import arguments  # noqa: PLC0415
 
         m = self.item_argument_material(ksinr, item_number)
@@ -2540,7 +2546,12 @@ class SitzungenMixin(StoreBasis):
             urls = {r["ksinr"]: r["document_url"] for r in self._conn.execute(
                 f"SELECT ksinr, document_url FROM council_protocols WHERE ksinr IN ({ph}) "
                 f"AND status = 'ok' AND document_url IS NOT NULL", ksinrs)}
-        return arguments.view(m, self.item_arguments(m["subject_key"]), urls)
+        people: dict[int, dict] = {}
+        for s in m["speeches"]:
+            slug = self.person_slug(s["full_name"]) if pages and s["full_name"] else ""
+            if pages and slug in pages:
+                people[s["id"]] = {"slug": slug, "name": pages[slug]}
+        return arguments.view(m, self.item_arguments(m["subject_key"]), urls, people)
 
     def page_questions(self, page_key: str) -> dict | None:
         """Gespeicherte Vorschlagsfragen einer Detailseite (``council/vorschlagsfragen.py``)."""

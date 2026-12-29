@@ -2341,7 +2341,7 @@ def session_item(
             _log.exception("Anträge fehlgeschlagen für %s %s", ksinr, nr)
     if features.an("punkt-argumente"):
         try:
-            args = store.item_arguments_view(ksinr, nr)
+            args = store.item_arguments_view(ksinr, nr, _person_pages(store))
             if args:
                 punkt["arguments"] = args
         except Exception:  # noqa: BLE001 — Zusatz, nie ein 500er der Punkt-Seite
@@ -5125,6 +5125,13 @@ def _personen_lexikon(store: CouncilStore) -> list[dict]:
     """``personen_lexikon()`` einmal je Datenstand. Geteilt: nicht verändern."""
     return response_cache.cached("council.people_directory", [store],
                                  lambda: store.personen_lexikon(_list_members(store)))
+
+
+def _person_pages(store: CouncilStore) -> dict[str, str]:
+    """Slug → name of everybody ``/council/person`` has a page for: a seat or
+    an advisory membership, or an office in the administration."""
+    return {p["slug"]: p["name"] for p in _personen_lexikon(store)
+            if p["art"] in ("council", "advisory") or (p["art"] == "city" and p["role"])}
 
 
 @router.get("/people-directory", response_model=PeopleDirectory)

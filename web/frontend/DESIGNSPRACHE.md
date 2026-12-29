@@ -111,6 +111,8 @@ nicht, außer dem gewählten neuen Wort; auf der vollen Fläche steht
 SPD #e3000f · CDU #1a1a1a · Grüne #3d8f29 · FDP #ffe000 (heller Dot: Inset-Ring
 rgba(0,0,0,.15)) · AfD #009ee0 · Linke #e6007e · BSW #7d254f · Gruppen: neutraler
 Dot hsl(209 18% 65%), kombiniertes Label.
+Vor einem Namen steht er als `PartyMark` (`decision-ui.tsx`), etwa in der
+Quellenzeile der Argumente; ein Verband („ADFC") bekommt keinen.
 
 **Die eine Ausnahme: die Karte der Stichwahl** (`stichwahl-karte.tsx`, Tims
 Entscheidung 15.09.2026). Zwei Namen auf einem Stimmzettel, eine Frage je

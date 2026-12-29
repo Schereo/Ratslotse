@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { askHref, attribution, basisLine, countLine, sourceLabel, type ItemArguments, type Statement } from "./punkt-argumente";
 
 const rede = (id: number, extra: Partial<Statement> = {}): Statement => ({
-  text: "Zu teuer.", speaker: "Ratsherr Baak", party: "CDU", body: "Verkehrsausschuss", date: "2026-08-24",
+  text: "Zu teuer.", speaker: "Ratsherr Baak", person: null, party: "CDU", body: "Verkehrsausschuss", date: "2026-08-24",
   source: { kind: "speech", id, page: 4, url: "https://example.org/p.pdf#page=4" }, ...extra,
 });
 const vorlage: Statement = {
-  text: "Umsetzbar.", speaker: null, party: null, body: "Vorlage 25/0397", date: null,
+  text: "Umsetzbar.", speaker: null, person: null, party: null, body: "Vorlage 25/0397", date: null,
   source: { kind: "template", id: 9, page: null, url: "https://example.org/v" },
 };
 const args = (over: Partial<ItemArguments> = {}): ItemArguments => ({
@@ -18,14 +18,17 @@ const args = (over: Partial<ItemArguments> = {}): ItemArguments => ({
 
 describe("Urheber und Fundstelle", () => {
   it("Person mit Fraktion, Gremium, Datum", () => {
-    expect(attribution(rede(1))).toBe("Ratsherr Baak (CDU) · Verkehrsausschuss · 24.08.2026");
-    expect(attribution(rede(1), { party: false })).toBe("Ratsherr Baak · Verkehrsausschuss · 24.08.2026");
+    expect(attribution(rede(1))).toEqual({ name: "Ratsherr Baak", party: "CDU", place: "Verkehrsausschuss · 24.08.2026" });
   });
-  it("ohne Fraktion im Protokoll keine Klammer", () => {
-    expect(attribution(rede(1, { party: null, speaker: "Dr. Korallus" }))).toBe("Dr. Korallus · Verkehrsausschuss · 24.08.2026");
+  it("bekannte Person mit vollem Namen, sonst wie im Protokoll", () => {
+    expect(attribution(rede(1, { person: { slug: "christoph-baak", name: "Christoph Baak" } })).name).toBe("Christoph Baak");
+    expect(attribution(rede(1, { party: null, speaker: "Dr. Korallus" }))).toMatchObject({ name: "Dr. Korallus", party: null });
+  });
+  it("ohne Namen steht die Fraktion einmal da", () => {
+    expect(attribution(rede(1, { speaker: null }))).toMatchObject({ name: "CDU", party: null });
   });
   it("die Vorlage spricht als Verwaltung, ohne erfundenes Datum", () => {
-    expect(attribution(vorlage)).toBe("Verwaltung · Vorlage 25/0397");
+    expect(attribution(vorlage)).toEqual({ name: "Verwaltung", party: null, place: "Vorlage 25/0397" });
     expect(sourceLabel(vorlage)).toBe("im Ratsinfo");
     expect(sourceLabel(rede(1))).toBe("Protokoll, S. 4");
     expect(sourceLabel(rede(1, { source: { kind: "speech", id: 1, page: null, url: null } }))).toBe("Protokoll");

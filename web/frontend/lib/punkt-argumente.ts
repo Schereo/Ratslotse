@@ -17,16 +17,17 @@ function datum(iso: string): string {
   return `${d}.${m}.${y}`;
 }
 
-/** „Ratsherr Niederstein (Grüne) · Verkehrsausschuss · 23.06.2025" — ohne
- *  Person bei der Vorlage („Verwaltung · Vorlage 25/0397"). */
-export function attribution(a: Statement, { party = true }: { party?: boolean } = {}): string {
-  const wer = a.speaker ?? (a.source.kind === "template" ? "Verwaltung" : null);
-  const teile = [
-    wer ? `${wer}${party && a.party ? ` (${a.party})` : ""}` : (party && a.party) || null,
-    a.body,
-    a.date ? datum(a.date) : null,
-  ].filter((x): x is string => !!x);
-  return teile.join(" · ");
+/** Who said it, and where: „Maik Niederstein" (Grüne) and „Verkehrsausschuss ·
+ *  23.06.2025". The minutes mostly give the surname; where the person is known,
+ *  the full name of their page stands instead. Without a person the template
+ *  speaks as „Verwaltung", and a contribution without a name as its party. */
+export function attribution(a: Statement): { name: string | null; party: string | null; place: string } {
+  const name = a.person?.name ?? a.speaker ?? (a.source.kind === "template" ? "Verwaltung" : null);
+  return {
+    name: name ?? a.party,
+    party: name ? a.party : null,
+    place: [a.body, a.date ? datum(a.date) : null].filter(Boolean).join(" · "),
+  };
 }
 
 /** Wie die Fundstelle heißt: „Protokoll, S. 4", „Protokoll", „im Ratsinfo"

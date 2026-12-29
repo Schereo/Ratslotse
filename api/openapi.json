@@ -9014,6 +9014,24 @@
         "title": "ArgumentIssue",
         "type": "object"
       },
+      "ArgumentPerson": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name"
+        ],
+        "title": "ArgumentPerson",
+        "type": "object"
+      },
       "ArgumentSides": {
         "properties": {
           "contra": {
@@ -9078,7 +9096,7 @@
         "type": "object"
       },
       "ArgumentStatement": {
-        "description": "Eine Aussage: Paraphrase und Urheber. Person, Fraktion, Gremium und\nDatum kommen aus der Quelle, nie vom Modell; ``party`` fehlt, wenn das\nProtokoll keine nennt (Verwaltung, Gäste, oft auch Ausschussmitglieder).",
+        "description": "Eine Aussage: Paraphrase und Urheber. Person, Fraktion, Gremium und\nDatum kommen aus der Quelle, nie vom Modell; ``party`` fehlt, wenn das\nProtokoll keine nennt (Verwaltung, Gäste, oft auch Ausschussmitglieder).\n``person``: who that is, with the full name and the slug of the person\npage — only where the attendance list leaves no doubt and a page exists.",
         "properties": {
           "body": {
             "title": "Body",
@@ -9101,6 +9119,27 @@
               "null"
             ]
           },
+          "person": {
+            "properties": {
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "slug": {
+                "title": "Slug",
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug",
+              "name"
+            ],
+            "title": "ArgumentPerson",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "source": {
             "$ref": "#/components/schemas/ArgumentSource"
           },
@@ -9119,6 +9158,7 @@
         "required": [
           "text",
           "speaker",
+          "person",
           "party",
           "body",
           "date",
