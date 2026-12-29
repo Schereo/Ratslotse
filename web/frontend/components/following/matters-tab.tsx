@@ -47,7 +47,7 @@ export function MattersTab() {
   }
   if (kept.length === 0) {
     return (
-      <EmptyState mascot="search" title="Noch keine Vorgänge"
+      <EmptyState mascot="sleep" title="Noch keine Vorgänge"
         hint="Schalte an einem Beschluss oder Tagesordnungspunkt unter „Bescheid“ den Vorgang ein — dann steht hier, wie es damit weitergeht."
         action={<Button asChild><Link href="/council">Beschlüsse durchsuchen</Link></Button>} />
     );

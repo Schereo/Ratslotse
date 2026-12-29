@@ -23,6 +23,10 @@ Bei jedem neuen Screen gegen diese Datei bauen; die Artboards zeigen die Anwendu
   Zustand gebunden:** Was etwas bedeutet (jongliert = Recherche läuft, erklärt =
   Erklär-Kasten, schreibt = Lotti antwortet gerade, klatscht = geschafft), darf
   nie zufällig passieren — von selbst blinzelt und nickt die Figur nur.
+  **Leerzustände zeigen eine Szene statt der Figur allein** (`EmptyState` über
+  `components/lotti-moment.tsx`): Fernglas = nichts gefunden (`search`),
+  Briefkasten = noch nichts da (`sleep`), Karte = verlaufen oder gerade nicht
+  erreichbar (`confused`). 144 px hoch, auf der 404 176 px, freigestellt.
 
 ## 2. Farben
 

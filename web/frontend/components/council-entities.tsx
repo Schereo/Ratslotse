@@ -166,7 +166,7 @@ export function EntitiesTab() {
       </div>
 
       {filtered.length === 0 ? (
-        <EmptyState mascot="confused" title="Nichts gefunden" hint="Anderen Suchbegriff probieren oder Filter zurücksetzen." />
+        <EmptyState mascot="search" title="Nichts gefunden" hint="Anderen Suchbegriff probieren oder Filter zurücksetzen." />
       ) : (
         <>
           {!needle && !kind && <GrosseThemen />}

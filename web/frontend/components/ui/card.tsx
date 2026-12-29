@@ -2,6 +2,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { RefreshCw } from "lucide-react";
 import { Mascot, type MascotPose } from "@/components/mascot";
+import { LottiMoment, POSE_MOMENT } from "@/components/lotti-moment";
 import { Button } from "./button";
 
 export function Card({ className, ...props }: React.ComponentProps<"div">) {
@@ -49,13 +50,17 @@ export function EmptyState({
    *  Hauptüberschrift — sonst fehlt der Seite das `h1` (axe 11/2026). */
   titleAs?: "p" | "h1";
   icon?: React.ComponentType<{ className?: string }>;
-  /** Lotti statt Icon zeigen — Pose passend zum Kontext (search/sleep/confused/…). */
+  /** Lotti statt Icon — Pose passend zum Kontext. search/sleep/confused/celebrate
+   *  zeigen eine kleine Szene ({@link LottiMoment}), wave/point die Figur. */
   mascot?: MascotPose;
   action?: React.ReactNode;
 }) {
+  const moment = mascot && POSE_MOMENT[mascot];
   return (
     <div className="flex flex-col items-center rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center">
-      {mascot ? (
+      {moment ? (
+        <LottiMoment name={moment} className="mb-4" />
+      ) : mascot ? (
         <Mascot pose={mascot} className="mb-3 h-24 w-24" />
       ) : (
         Icon && (

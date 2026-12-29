@@ -287,7 +287,7 @@ export function BookmarkFilter({ list, inline = false, className }: {
  *  10/2026 nur zu den Sitzungen. */
 export function BookmarksEmpty({ title = "Deine Merkliste ist noch leer" }: { title?: string }) {
   return (
-    <EmptyState mascot="search" title={title}
+    <EmptyState mascot="sleep" title={title}
       hint="Tippe auf das Lesezeichen an einem Beschluss, einer Sitzung oder einem Tagesordnungspunkt — hier findest du alles wieder."
       action={
         <div className="flex flex-wrap justify-center gap-2">
