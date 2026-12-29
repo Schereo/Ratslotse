@@ -133,7 +133,7 @@ export default function NotizenSeite() {
       <header className="hh-tafel rounded-[18px] p-4 sm:p-6" aria-labelledby="notizen-titel">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="font-mono text-meta font-semibold uppercase tracking-[0.1em] text-signal">Nur für dich</p>
+            <p className="font-mono text-meta font-semibold uppercase tracking-[0.1em] text-signal-ink">Nur für dich</p>
             <h1 id="notizen-titel" className="mt-1 font-display text-[28px] font-bold leading-tight text-foreground">
               Meine Notizen
             </h1>

@@ -186,9 +186,9 @@ const ROW_LINK = "group/zeile transition-colors maus:hover:bg-accent/60 active:b
 const CELL = {
   number: "col-start-1 row-start-1 whitespace-nowrap font-mono text-[13px] font-medium leading-[1.375rem] tabular-nums text-muted-foreground",
   title: "col-start-2 row-start-1 min-w-0 self-center text-[15px] leading-[1.375rem] text-foreground [hyphens:auto] [hyphenate-limit-chars:14_5_5] @2xl:col-start-3",
-  details: "col-start-2 row-start-2 min-w-0 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] leading-5 text-muted-foreground empty:hidden "
-    + "@2xl:col-start-4 @2xl:row-start-1 @2xl:row-span-3 @2xl:max-w-[14rem] @2xl:flex-col @2xl:items-end @2xl:justify-center @2xl:self-center @2xl:text-right",
-  mark: "col-start-3 row-start-1 row-span-3 self-center empty:hidden @2xl:col-start-2 @2xl:flex @2xl:h-[1.375rem] @2xl:items-center @2xl:self-start @2xl:justify-self-center",
+  details: "col-start-2 col-end-4 row-start-2 min-w-0 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] leading-5 text-muted-foreground empty:hidden "
+    + "@2xl:col-start-4 @2xl:col-end-5 @2xl:row-start-1 @2xl:row-span-3 @2xl:max-w-[16.5rem] @2xl:flex-col @2xl:items-end @2xl:justify-center @2xl:self-center @2xl:text-right",
+  mark: "col-start-3 row-start-1 -my-[3px] self-start empty:hidden @2xl:col-start-2 @2xl:row-span-3 @2xl:my-0 @2xl:flex @2xl:h-[1.375rem] @2xl:items-center @2xl:self-start @2xl:justify-self-center",
   arrow: "col-start-4 row-start-1 row-span-3 h-4 w-4 self-center text-muted-foreground @2xl:col-start-5",
 };
 

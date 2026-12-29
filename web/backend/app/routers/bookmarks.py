@@ -41,12 +41,16 @@ def _subtitle(session: dict | None, item_number: str | None = None) -> str:
     return " · ".join(x for x in bits if x)
 
 
-def _existing_agenda_bookmark(rows: list[dict], ksinr: int, item: dict) -> dict | None:
+def _existing_agenda_bookmark(rows: list[dict], ksinr: int, item: dict, items: list[dict]) -> dict | None:
     """Denselben TOP trotz geänderter Nummer wiedererkennen.
 
     Two items with different templates are never the same, whatever their title
     ("Annahme von Zuwendungen durch den Rat" stands on an agenda twice); without
-    a template, title and number decide. "DZT 1" is not "Ö 1"."""
+    a template, title and number decide. "DZT 1" is not "Ö 1".
+
+    The number alone only counts while the remembered item stands nowhere else
+    on the agenda (``items``): after a new item moved everything down by one,
+    "Ö 6" is the neighbour of what was remembered as "Ö 6"."""
     def prefix(nr: str | None) -> str:
         return re.sub(r"[\d.\s]", "", str(nr or "")).upper()
 
@@ -63,7 +67,8 @@ def _existing_agenda_bookmark(rows: list[dict], ksinr: int, item: dict) -> dict 
         if bookmark_logic.normalized_title(row.get("title")) == bookmark_logic.normalized_title(item.get("title")):
             return row
         if bookmark_logic.top_number(row.get("item_number")) == bookmark_logic.top_number(item.get("item_number")) \
-                and prefix(row.get("item_number")) == prefix(item.get("item_number")):
+                and prefix(row.get("item_number")) == prefix(item.get("item_number")) \
+                and bookmark_logic.find_agenda_item(row, items) is item:
             return row
     return None
 
@@ -152,7 +157,7 @@ def create_bookmark(payload: BookmarkIn,
                 "Dieser Oberpunkt fasst mehrere Unterpunkte zusammen. "
                 "Bitte merke einen konkreten Unterpunkt.",
             )
-        existing = _existing_agenda_bookmark(ratslotse.get_bookmarks(owner_id), payload.ksinr, item)
+        existing = _existing_agenda_bookmark(ratslotse.get_bookmarks(owner_id), payload.ksinr, item, items)
         if existing:
             entry = bookmark_logic.enrich_bookmark(existing, council)
             if payload.notify_result and existing["kind"] == "agenda_item" and not entry.get("decision"):
@@ -160,9 +165,13 @@ def create_bookmark(payload: BookmarkIn,
                     _switch_result_hint(ratslotse, owner_id, existing, True, client_kind(request)), council)
             return entry
         identity = item.get("kvonr") or item["item_number"]
+        target_key = f"agenda_item:{payload.ksinr}:{identity}"
+        if any(r["target_key"] == target_key for r in ratslotse.get_bookmarks(owner_id)):
+            # Remembered under this number before the agenda moved: that entry
+            # stays with its item, this one gets a key of its own.
+            target_key += f":{bookmark_logic.normalized_title(item['title'])}"
         row = ratslotse.add_bookmark(
-            owner_id, kind="agenda_item",
-            target_key=f"agenda_item:{payload.ksinr}:{identity}",
+            owner_id, kind="agenda_item", target_key=target_key,
             ksinr=payload.ksinr, item_number=item["item_number"], kvonr=item.get("kvonr"),
             template_number=item.get("template_number") or "", title=item["title"],
             subtitle=_subtitle(session, item["item_number"]),

@@ -58,7 +58,7 @@ def same_template(a: str | None, b: str | None) -> bool:
     return aa == bb or aa.startswith(bb + "/") or bb.startswith(aa + "/")
 
 
-def _find_agenda_item(bookmark: dict, items: list[dict]) -> dict | None:
+def find_agenda_item(bookmark: dict, items: list[dict]) -> dict | None:
     kvonr = bookmark.get("kvonr")
     if kvonr:
         found = next((i for i in items if i.get("kvonr") == kvonr), None)
@@ -112,7 +112,7 @@ def resolve_bookmark(bookmark: dict, council) -> dict:
         pass
     elif kind == "agenda_item" and ksinr:
         items = council.agenda_items(int(ksinr))
-        item = _find_agenda_item(bookmark, items)
+        item = find_agenda_item(bookmark, items)
         agenda_group = bool(item and has_numbered_children(item, items))
         decision = _find_decision(bookmark, council.get_decisions(int(ksinr)), item)
     elif kind == "decision":

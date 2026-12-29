@@ -161,7 +161,7 @@ def _new_words(store: CouncilStore) -> list[TrendNewWord]:
     for year, text, field in NEW_WORDS:
         word = cast(Word, parse_word(text))
         until = f"{year}-12-31"
-        rows = [r for r in (*store.agenda_like(word.like, year, until), *store.speeches_like(word.like, year, until))
+        rows = [r for r in (*store.agenda_with(word.like, word.glob, year, until), *store.speeches_with(word.like, word.glob, year, until))
                 if word.forms(r["text"])]
         first = min(rows, key=lambda r: r["day"], default=None)
         out.append({"year": year, "word": text, "field": field, "first_date": first["day"] if first else None,
@@ -322,8 +322,8 @@ def build(store: CouncilStore, today: date | None = None) -> TrendsOverview:
 # --- One word --------------------------------------------------------------------
 
 def _rows(store: CouncilStore, word: Word, source: Source, today: date) -> list[dict]:
-    rows = (store.agenda_like(word.like, FIRST_YEAR, today.isoformat()) if source == "agenda"
-            else store.speeches_like(word.like, FIRST_YEAR))
+    rows = (store.agenda_with(word.like, word.glob, FIRST_YEAR, today.isoformat()) if source == "agenda"
+            else store.speeches_with(word.like, word.glob, FIRST_YEAR))
     if len(rows) > WORD_ROW_LIMIT:
         raise TooCommon(word.text)
     return [r for r in rows if word.forms(r["text"])]

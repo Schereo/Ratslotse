@@ -696,10 +696,16 @@ def views(cards: list[dict], today: str) -> list[dict]:
     ]
 
 
+def _given(items: list[dict], today: str) -> list[dict]:
+    """Without the reports of sessions still to come: an agenda announces them
+    a week ahead, and they counted as given („zuletzt 16.12.2026“ on 01.12.)."""
+    return [i for i in items if i["role"] not in REPORT_ROLES or i["date"] < today]
+
+
 def overview(store, today: str | None = None) -> dict:
     today = today or _date.today().isoformat()
     by_plan: dict[str, list[dict]] = {}
-    for item in store.plan_items():
+    for item in _given(store.plan_items(), today):
         by_plan.setdefault(item["plan_key"], []).append(item)
     cards = [_card(p, by_plan.get(p.key, []), today) for p in register.PLANS.values()]
 
@@ -1527,7 +1533,7 @@ def detail(store, key: str, today: str | None = None) -> dict | None:
     if plan is None:
         return None
     today = today or _date.today().isoformat()
-    items = store.plan_items(key)
+    items = _given(store.plan_items(key), today)
     card = _card(plan, items, today)
     state = card["status"]
     tl = timeline(items, plan)

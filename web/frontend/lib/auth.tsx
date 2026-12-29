@@ -10,6 +10,7 @@ import type { PasskeyLoginOptions } from "./passkey";
 import { rememberPasskeyHere, rememberPasswordLogin } from "./passkey-device";
 import { setBadgeKonto } from "./badge-ereignis";
 import { User } from "./types";
+import { setEventAccount } from "./ui-events";
 
 interface AuthContextValue {
   user: User | null;
@@ -43,6 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // them; every other answer may be about someone else.
   const kontoSteht = useCallback((u: User | null, ersteAntwort = false) => {
     if (!ersteAntwort) dropEarlyData();
+    setEventAccount(!!u);
     setUser(u);
     setAuthFehler(false);
   }, []);

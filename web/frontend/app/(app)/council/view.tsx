@@ -528,8 +528,8 @@ function SessionsTab({ committees }: { committees: string[] }) {
     : null;
   // Filter überleben den Tab-Wechsel (Tims iOS-Befund 12.08.): Wer sucht und
   // kurz woanders nachsieht, will nicht neu tippen.
-  const [q, setQ] = useMerker("sitzungen:q", "");
-  const [committee, setCommittee] = useMerker("sitzungen:committee", "");
+  const [q, merkeQ] = useMerker("sitzungen:q", "");
+  const [committee, merkeCommittee] = useMerker("sitzungen:committee", "");
   // RL-F06: ?ksinr=… (Deep-Link von „Heute") — Sitzung aufklappen, sanft
   // hinscrollen und kurz aufblitzen lassen (wie der Fußnoten-Flash der KI).
   const deepSp = useSearchParams();
@@ -544,11 +544,11 @@ function SessionsTab({ committees }: { committees: string[] }) {
   const deepLinkDone = useRef<string | null>(null);
   const landung = useRef<(() => void) | null>(null);
   const [flashKsinr, setFlashKsinr] = useState<number | null>(null);
-  const [scope, setScope] = useMerker<Scope>("sitzungen:zeitraum", "upcoming");
+  const [scope, merkeScope] = useMerker<Scope>("sitzungen:zeitraum", "upcoming");
   const listRef = useRef<HTMLDivElement>(null);
   const [sessions, setSessions] = useState<CouncilSession[]>([]);
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useMerker("sitzungen:seite", 1);
   const [loading, setLoading] = useState(true);
   const [ladeFehler, setLadeFehler] = useState<unknown>(null);
   // Zählt die Abrufe: Nur der jüngste darf die Liste setzen. Ohne das konnte
@@ -610,18 +610,13 @@ function SessionsTab({ committees }: { committees: string[] }) {
   // Jede Änderung an Suche, Ausschuss oder Zeitraum beginnt wieder auf Seite 1 —
   // sonst landet man im Nichts, wenn die neue Menge kürzer ist als die alte.
   // Dabei klappt auch alles zu: Die Liste zeigt danach andere Sitzungen.
-  // Verglichen werden die WERTE, nicht „erster Lauf": React ruft Effekte im
-  // Entwicklungsmodus doppelt auf, ein verbrauchtes Erstlauf-Flag ließ den
-  // zweiten Durchgang alles zuklappen (gemessen).
-  const letzteFilter = useRef(`${debouncedQ}|${committee}|${scope}`);
-  useEffect(() => {
-    const jetzt = `${debouncedQ}|${committee}|${scope}`;
-    if (jetzt === letzteFilter.current) return;
-    letzteFilter.current = jetzt;
-    setPage(1);
-    setExpanded({});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedQ, committee, scope]);
+  // An der Handlung und nicht am geänderten Wert: `useMerker` holt den
+  // gemerkten Zeitraum erst nach dem Mount, und ein Effekt hielt das bis
+  // 12/2026 für einen Filterwechsel — nach „Zurück“ war die Tagesordnung zu.
+  const vonVorn = () => { setPage(1); setExpanded({}); };
+  const setQ = (wert: string) => { if (wert !== q) vonVorn(); merkeQ(wert); };
+  const setCommittee = (wert: string) => { if (wert !== committee) vonVorn(); merkeCommittee(wert); };
+  const setScope = (wert: Scope) => { if (wert !== scope) vonVorn(); merkeScope(wert); };
 
   useEffect(() => {
     if (!targetKsinr || deepLinkDone.current === deepLink || loading || !hasSearched) return;

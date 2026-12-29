@@ -217,7 +217,7 @@ export function MeineKnoepfe({ meine, byName, ortHref }: {
         <Button key={o.place_id} asChild>
           <Link href={ortHref(o.place_id)}>
             <MapPinned className="h-4 w-4" /> {o.name}
-            <span className="ml-1 rounded-full bg-primary-foreground/20 px-1.5 text-xs tabular-nums">{byName.get(o.name)?.count ?? 0}</span>
+            <span className="ml-1 rounded-full bg-primary-foreground/10 px-1.5 text-xs tabular-nums">{byName.get(o.name)?.count ?? 0}</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
         </Button>

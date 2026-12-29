@@ -26,7 +26,7 @@ from council import (
     answer_blocks, indexnow, item_documents, item_stations, live_agenda, page_images, report_table, ris, week_number,
 )
 from council import decision_groups
-from council.decision_search import keywords_of_question, title_hits_first
+from council.decision_search import keywords_of_question, title_hits_first, with_umlauts
 from council.store import CouncilStore
 from council.store_outlook import without_known_stops
 from council.topics import POLICY_FIELDS
@@ -2658,17 +2658,15 @@ def decisions(
         )
         if other_total:
             out["other_category_total"] = other_total
-    if total and q.strip() and " " not in q.strip():
-        from council import decision_search as ds_mod
-        party_ids = store.decision_ids_for_party(party) if party else None
-        strict_w, strict_p = store._decision_where(  # noqa: SLF001
-            q, committee, outcome, faction, date_from, date_to, kind, category, field,
-            party_ids, include_subvotes=include_subvotes, only_ids=only_ids,
-            district=district, location_slug=location, relaxed=False)
-        if ds_mod.count_rows(store._conn, strict_w, strict_p) == 0:  # noqa: SLF001
-            corr = ds_mod.suggest_typo_correction(store._conn, q)  # noqa: SLF001
-            if corr:
-                out["corrected_query"] = corr
+    if total and q.strip() and (" " not in q.strip() or with_umlauts(q) != q):
+        # Which spelling was searched in the end: a typo ("Flierghorst") or a
+        # word typed without umlauts ("Caecilienbruecke").
+        *_, corrected = store._resolve_search(  # noqa: SLF001
+            q, committee, outcome, faction, date_from, date_to, kind, category, field, party,
+            include_subvotes=include_subvotes, only_ids=only_ids, district=district,
+            location_slug=location)
+        if corrected:
+            out["corrected_query"] = corrected
     # "Alexanderstraße" is a page of its own before it is 147 hits. Only for the
     # words themselves: whoever filters is already past the overview.
     if q.strip() and offset == 0 and not preview and not (filtered or topic):
@@ -7205,10 +7203,12 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     punkt["dossier_lines"] = store.dossier_lines(int(refs["ksinr"]), str(refs["item_number"]))
                 punkt["ksinr"] = int(refs["ksinr"])
                 try:
-                    punkt["preliminary_result"] = store.preliminary_result(punkt["ksinr"], punkt["item_number"])
-                    if features.an("sitzungsbericht"):
-                        punkt["report_text"] = session_report.item_text(
-                            store.get_session_report(punkt["ksinr"]), punkt["item_number"])
+                    # Until the minutes are here, as on the page of the item.
+                    if not store.has_protocol(punkt["ksinr"]):
+                        punkt["preliminary_result"] = store.preliminary_result(punkt["ksinr"], punkt["item_number"])
+                        if features.an("sitzungsbericht"):
+                            punkt["report_text"] = session_report.item_text(
+                                store.get_session_report(punkt["ksinr"]), punkt["item_number"])
                 except Exception:  # noqa: BLE001 — an extra, never a blocker
                     _log.exception("Vorläufiges Ergebnis fehlgeschlagen für %s", punkt["ksinr"])
                 try:

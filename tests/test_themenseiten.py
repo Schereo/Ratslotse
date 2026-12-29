@@ -763,5 +763,5 @@ def test_search_finds_the_topic_page_and_only_a_meant_one(monkeypatch):
     stadium = page("Stadionneubau Maastrichter Straße")
     assert {page(q) for q in ("Stadion", "stadionneubau", "Bebauungsplan 831", "Was kostet das Stadion?")} == {stadium}
     assert page("Caecilienbruecke") == page("Neubau der Cäcilienbrücke")
-    for other in ("Marschwegstadion", "Bebauungsplan", "Klävemannstraße", "Cäcilienplatz", "Haushalt", ""):
+    for other in ("Universität", "Entlastung", "Marschwegstadion", "Bebauungsplan", "Klävemannstraße", "Cäcilienplatz", "Haushalt", ""):
         assert page(other) is None, other

@@ -498,7 +498,7 @@ export function AttendanceSection({ detail }: { detail: SessionDetail }) {
   return (
     <div className="mt-4 border-t border-border pt-3">
       <p className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-        <Users className="h-4 w-4" /> Anwesenheit ({att.length})
+        <Users className="h-4 w-4" /> Anwesenheit ({Object.values(byParty).reduce((sum, n) => sum + n, 0)})
       </p>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {Object.entries(byParty).sort((a, b) => b[1] - a[1]).map(([p, n]) => (

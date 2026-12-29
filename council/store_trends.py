@@ -26,15 +26,15 @@ class TrendsMixin(StoreBasis):
             "  AND substr(s.session_date, 1, 10) <= ? "
             "ORDER BY day DESC, s.committee <> 'Rat', a.id", (after, until))]
 
-    def agenda_like(self, pattern: str, first_year: int, until: str) -> list[dict]:
-        """Agenda items whose title holds the letters — candidates for a word."""
+    def agenda_with(self, like: str, glob: str, first_year: int, until: str) -> list[dict]:
+        """Agenda items whose title holds the letters (``trends.Word``) — candidates for a word."""
         return [dict(r) for r in self._conn.execute(
             "SELECT a.ksinr, a.item_number, a.title AS text, s.committee, substr(s.session_date, 1, 10) AS day "
             "FROM council_sessions s CROSS JOIN council_agenda_items a ON a.ksinr = s.ksinr "
-            "WHERE a.is_public = 1 AND a.title LIKE ? ESCAPE '\\' "
+            "WHERE a.is_public = 1 AND a.title LIKE ? ESCAPE '\\' AND ' ' || a.title || ' ' GLOB ? "
             "  AND substr(s.session_date, 1, 10) BETWEEN ? AND ? "
             "ORDER BY s.session_date DESC, a.id LIMIT ?",
-            (pattern, f"{first_year}-01-01", until, WORD_ROW_LIMIT + 1))]
+            (like, glob, f"{first_year}-01-01", until, WORD_ROW_LIMIT + 1))]
 
     def session_agendas(self, ksinrs: Iterable[int]) -> list[dict]:
         """The public agenda items of these sessions."""
@@ -45,16 +45,16 @@ class TrendsMixin(StoreBasis):
             "FROM council_agenda_items a JOIN council_sessions s ON s.ksinr = a.ksinr "
             f"WHERE a.is_public = 1 AND a.ksinr IN ({marks}) ORDER BY a.id", ids)]
 
-    def speeches_like(self, pattern: str, first_year: int, until: str = "9999-12-31") -> list[dict]:
+    def speeches_with(self, like: str, glob: str, first_year: int, until: str = "9999-12-31") -> list[dict]:
         """Contributions to debates that hold the letters. Without the questions
         of residents: those are their words, not the council's."""
         return [dict(r) for r in self._conn.execute(
             "SELECT p.ksinr, p.top, p.text, s.committee, substr(s.session_date, 1, 10) AS day "
             "FROM council_sessions s CROSS JOIN council_speeches p ON p.ksinr = s.ksinr "
-            "WHERE p.kind <> 'citizen_question' AND p.text LIKE ? ESCAPE '\\' "
+            "WHERE p.kind <> 'citizen_question' AND p.text LIKE ? ESCAPE '\\' AND ' ' || p.text || ' ' GLOB ? "
             "  AND substr(s.session_date, 1, 10) BETWEEN ? AND ? "
             "ORDER BY s.session_date DESC, p.position LIMIT ?",
-            (pattern, f"{first_year}-01-01", until, WORD_ROW_LIMIT + 1))]
+            (like, glob, f"{first_year}-01-01", until, WORD_ROW_LIMIT + 1))]
 
     def minutes_until(self) -> str | None:
         """Day of the latest session whose minutes are read."""
