@@ -12620,6 +12620,13 @@ export interface components {
             /** Question */
             question: string;
         };
+        /** ArgumentPerson */
+        ArgumentPerson: {
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+        };
         /** ArgumentSides */
         ArgumentSides: {
             /** Contra */
@@ -12651,6 +12658,8 @@ export interface components {
          * @description Eine Aussage: Paraphrase und Urheber. Person, Fraktion, Gremium und
          *     Datum kommen aus der Quelle, nie vom Modell; ``party`` fehlt, wenn das
          *     Protokoll keine nennt (Verwaltung, Gäste, oft auch Ausschussmitglieder).
+         *     ``person``: who that is, with the full name and the slug of the person
+         *     page — only where the attendance list leaves no doubt and a page exists.
          */
         ArgumentStatement: {
             /** Body */
@@ -12659,6 +12668,13 @@ export interface components {
             date: string | null;
             /** Party */
             party: string | null;
+            /** ArgumentPerson */
+            person: {
+                /** Name */
+                name: string;
+                /** Slug */
+                slug: string;
+            } | null;
             source: components["schemas"]["ArgumentSource"];
             /** Speaker */
             speaker: string | null;
@@ -43462,4 +43478,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 5a1a43dc4546fde93d13bf75354bbf2cabfd2f5839836f562708e59bade5810a
+// vertrag-sha256: cb8b35905d0b06c891f9f89aaeb4471892b70fedfe784c45126ec22b7fdea4dd

@@ -4204,12 +4204,20 @@ class ArgumentSource(TypedDict):
     url: str | None
 
 
+class ArgumentPerson(TypedDict):
+    slug: str
+    name: str
+
+
 class ArgumentStatement(TypedDict):
     """Eine Aussage: Paraphrase und Urheber. Person, Fraktion, Gremium und
     Datum kommen aus der Quelle, nie vom Modell; ``party`` fehlt, wenn das
-    Protokoll keine nennt (Verwaltung, Gäste, oft auch Ausschussmitglieder)."""
+    Protokoll keine nennt (Verwaltung, Gäste, oft auch Ausschussmitglieder).
+    ``person``: who that is, with the full name and the slug of the person
+    page — only where the attendance list leaves no doubt and a page exists."""
     text: str
     speaker: str | None
+    person: ArgumentPerson | None
     party: str | None
     body: str | None
     date: str | None

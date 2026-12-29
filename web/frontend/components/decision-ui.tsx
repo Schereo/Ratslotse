@@ -332,6 +332,19 @@ export function partyBrand(party: string): { bg: string; fg: string } | null {
   return PARTY_BRAND[normalizeParty(party)] ?? null;
 }
 
+/** The 8-px dot in the party's colour, the only form it takes beside a name
+ *  (DESIGNSPRACHE § 2). Groups and voter lists get the neutral one, an
+ *  association („ADFC") none. The ring keeps CDU black visible in the dark. */
+export function PartyMark({ party, className }: { party: string; className?: string }) {
+  const label = normalizeParty(party);
+  if (!PARTY_NORM.some(([, known]) => known === label)) return null;
+  const brand = party.includes("/") && label !== "Grüne" ? null : PARTY_BRAND[label];
+  return (
+    <span aria-hidden style={{ backgroundColor: brand?.bg ?? "hsl(209 18% 65%)" }}
+      className={cn("inline-block h-2 w-2 shrink-0 rounded-full ring-1 ring-foreground/25", className)} />
+  );
+}
+
 export function PartyBadge({ party, className }: { party: string; className?: string }) {
   const router = useRouter();
   const brand = partyBrand(party);
