@@ -118,7 +118,8 @@ export default function DatenschutzPage() {
               Tippspiel mit, kommt ein zweites hinzu, das dich als Mitspieler*in wiedererkennt und nach 30 Tagen
               abläuft; es enthält nur ein zufälliges Geheimnis, gespeichert wird bei uns lediglich dessen Prüfsumme.
               Im Browser und in der App werden außerdem einige technisch notwendige Daten lokal auf deinem Gerät
-              gespeichert (localStorage): deine Design-Einstellung (hell/dunkel), in der App das Anmelde-Token sowie
+              gespeichert (localStorage): deine Design-Einstellung (hell/dunkel), ob du dich auf diesem Gerät mit einem
+              Passkey anmeldest, in der App das Anmelde-Token sowie
               ein Zwischenspeicher der zuletzt geladenen Inhalte (bis zu 24 Stunden), damit die App auch offline etwas
               anzeigen kann. Es gibt kein Tracking durch Dritte, keine Werbung und keine Analyse-Software; die
               oben beschriebene Nutzungszählung läuft auf unserem eigenen Server und braucht kein Cookie. Daher ist

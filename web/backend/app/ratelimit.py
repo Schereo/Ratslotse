@@ -132,6 +132,11 @@ public_search_limiter = RateLimiter(max_calls=60, window_seconds=300)
 #: council members, too few to collect everybody's.
 person_contact_limiter = RateLimiter(max_calls=10, window_seconds=3600)
 login_limiter = RateLimiter(max_calls=10, window_seconds=60)
+#: The request for a passkey, not yet an attempt: the sign-in page asks for one
+#: on every visit, so that the browser can suggest passkeys in the e-mail
+#: field. In the bucket of ``login_limiter`` a household reloading the page a
+#: few times would lock itself out of signing in.
+passkey_options_limiter = RateLimiter(max_calls=30, window_seconds=60)
 #: Following a topic by mail (``routers/follow.py``): each request sends a mail
 #: to an address nobody has proven to be theirs. Per connection; per address,
 #: whoever asks; and all together, so that a flood from many connections ends

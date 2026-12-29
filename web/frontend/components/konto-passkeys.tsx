@@ -8,44 +8,28 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { KeyRound, Trash2 } from "lucide-react";
-import { useAuth } from "@/lib/auth";
 import { formatDate } from "@/lib/utils";
-import {
-  kontoPasskeyEntfernen, kontoPasskeyHinzufuegen, kontoPasskeysLaden, notizenMitPasskey, passkeyFehlerMelden, type KontoPasskey,
-  type KontoPasskeys,
-} from "@/lib/passkey";
+import { kontoPasskeyEntfernen, kontoPasskeysLaden, type KontoPasskey, type KontoPasskeys } from "@/lib/passkey";
+import { rememberPasskeyHere } from "@/lib/passkey-device";
+import { PASSKEYS_KEY, useAddPasskey } from "@/lib/use-add-passkey";
 import { Button, Card, ConfirmDialog, toast } from "@/components/ui";
 import { passkeyMeldung, usePasskeyAnmeldung } from "@/components/passkey-knopf";
 
-const SCHLUESSEL = ["konto-passkeys"];
-
 export function PasskeysCard() {
-  const { user } = useAuth();
   const moeglich = usePasskeyAnmeldung();
   const qc = useQueryClient();
   const [weg, setWeg] = useState<KontoPasskey | null>(null);
-  const { data } = useQuery({ queryKey: SCHLUESSEL, queryFn: kontoPasskeysLaden });
+  const { data } = useQuery({ queryKey: PASSKEYS_KEY, queryFn: kontoPasskeysLaden });
 
-  const hinzufuegen = useMutation({
-    mutationFn: async () => {
-      const { liste, treffer } = await kontoPasskeyHinzufuegen();
-      if (user) void notizenMitPasskey(user.id, treffer).catch((e) => passkeyFehlerMelden(e, "Notizen nach neuem Passkey"));
-      return liste;
-    },
-    onSuccess: (liste) => {
-      qc.setQueryData<KontoPasskeys>(SCHLUESSEL, liste);
-      toast.success("Passkey hinzugefügt.");
-    },
-    onError: (err) => {
-      const m = passkeyMeldung(err);
-      if (m) toast.error(m);
-    },
-  });
+  const hinzufuegen = useAddPasskey({ message: "Passkey hinzugefügt." });
 
   const entfernen = useMutation({
     mutationFn: (id: number) => kontoPasskeyEntfernen(id),
     onSuccess: (liste) => {
-      qc.setQueryData<KontoPasskeys>(SCHLUESSEL, liste);
+      qc.setQueryData<KontoPasskeys>(PASSKEYS_KEY, liste);
+      // Deliberately no `signalUnknownCredential`: the password manager would
+      // delete the passkey, and it may be the only key to the notes.
+      if (liste.passkeys.length === 0) rememberPasskeyHere(false);
       toast.success("Passkey entfernt.");
     },
     onError: (err) => toast.error(passkeyMeldung(err) ?? "Entfernen fehlgeschlagen."),

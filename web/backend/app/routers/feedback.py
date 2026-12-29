@@ -422,6 +422,10 @@ UI_EVENTS: dict[str, str] = {
     "mail_ask_shown": "mail_ask_shown",
     "mail_ask_yes": "mail_ask_yes",
     "mail_ask_no": "mail_ask_no",
+    # „Nächstes Mal ohne Passwort?“ after signing in with a password.
+    "passkey_ask_shown": "passkey_ask_shown",
+    "passkey_ask_yes": "passkey_ask_yes",
+    "passkey_ask_no": "passkey_ask_no",
     # Der Hinweis „Klingt nach einer Frage“ in Suche und Befehlspalette
     # (Wirkungsmessung `suche-frage-uebergabe`).
     "search_question_shown": "search_question_shown",

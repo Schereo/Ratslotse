@@ -19,6 +19,7 @@ import { imSchritt, mitPasskeyEntsperren, passkeyAnlegen, passkeyMoeglich, Passk
 import { passkeyMeldung } from "@/components/passkey-knopf";
 import { anmeldePasskeyNachtragen, notizVerpackungMitKontoPasskey, passkeyFehlerMelden } from "@/lib/passkey";
 import { useFeature } from "@/lib/features";
+import { mitRuecksprung } from "@/lib/public-routes";
 import { useTapHint } from "@/lib/use-tap-hint";
 import { cn } from "@/lib/utils";
 
@@ -146,7 +147,7 @@ export function NotizSchloss({ titel, id, angebot, fuss, kopf = true, children }
     return (
       <Karte {...k}>
         <p className="text-sm text-muted-foreground">{angebot}</p>
-        <Link href="/login" className={LINK}>Anmelden</Link>
+        <Link href={mitRuecksprung("/login", window.location.pathname + window.location.search)} className={LINK}>Anmelden</Link>
         <Fuss text={fuss} />
       </Karte>
     );
