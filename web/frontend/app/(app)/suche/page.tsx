@@ -135,7 +135,7 @@ function Treffer({ ergebnis, seite, angemeldet }: { ergebnis: PublicSearch; seit
   if (total === 0 && topics.length === 0) {
     return (
       <div className="mt-6">
-        <EmptyState mascot="confused" title={`Keine Beschlüsse zu „${searched}“.`}
+        <EmptyState mascot="search" title={`Keine Beschlüsse zu „${searched}“.`}
           hint="Ein anderes oder kürzeres Stichwort hilft oft weiter." />
       </div>
     );
