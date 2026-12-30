@@ -253,7 +253,7 @@ class Release:
 RELEASES: tuple[Release, ...] = (
     Release(
         version="4.0.0",
-        date="2027-01-01",
+        date="2027-01-02",
         title="Das Neujahrs-Update",
         # Alle sechs gehen nach dem Release von Hand an; bis dahin wartet die
         # Karte (``freigeschaltet``).

@@ -2,17 +2,8 @@
 # Sie brauchen keine Zeile `wirkung:`. Die Liste wird nur kürzer: Der
 # Versionsschnitt (scripts/changelog_schnitt.py) streicht jeden Namen, dessen
 # Fragment er ausliefert. Neue Namen kommen hier nicht hinein.
-antraege-zeigen.md
 app-beschluss-vorlage.md
 app-punkt-seite.md
-aus-den-unterlagen-dossier.md
-begriffe-aus-vorlage.md
-beschluss-aus-der-vorlage.md
-folgetexte-aus-dossier.md
-folgeverbraucher-dossier.md
-haushalt-am-punkt.md
-haushaltsentwurf-befunde.md
-haushaltsentwurf-ueberblick.md
 ios-bericht-bausteine.md
 ios-dossier.md
 ios-gemeinsame-notizen.md
@@ -22,38 +13,11 @@ mitlesen.md
 mitschrieb.md
 notizen-app.md
 passkey-anmeldung-app.md
-plaene-abschnitte-und-tabellen.md
-plaene-ausbau-gliederung.md
-plaene-berichte-in-einem-satz.md
-plaene-der-stadt.md
-plaene-ernaehrung-stand.md
-plaene-gewalt-kennzahl.md
 plaene-ios.md
-plaene-karte-viertel-haushalt.md
-plaene-massnahmen-beschluesse.md
-plaene-massnahmen.md
-plaene-mobilitaetsplan-stand.md
-plaene-nachfragen.md
-plaene-rueckblick.md
-plaene-seite-der-stadt.md
-plaene-stand-laut-stadt.md
-plaene-umsetzung-laut-vorlage.md
-plaene-was-im-plan-steht.md
-plaene-weitere-karten.md
-plaene-weitere-massnahmenlisten.md
-plaene-weniger-selbstauskunft.md
-plaene-zeitachse-zoom.md
-plaene-zeitbaender.md
-pruefvermerke-abwaegung.md
-punkt-argumente.md
-punkt-umfeld.md
 recherche-bausteine-aus-daten.md
 recherche-bausteine-gestaltung.md
 recherche-bausteine-plan-link.md
 recherche-bausteine-tabelle.md
 recherche-fasst-nach.md
 recherche-plus-bausteine.md
-synopse-spaltenleser.md
-unterlagen-inhaltssaetze.md
 wahlprogramm-am-punkt.md
-zahl-der-woche-haushaltsentwurf.md
