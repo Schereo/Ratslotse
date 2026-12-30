@@ -10,6 +10,7 @@
 // Reihenfolge nach H-10: erst „Wer entscheidet was" (die Frage, mit der Leute
 // kommen), dann die Ist-Kurve, dann Hebesatz-Historie und Überschlag.
 
+import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
 import { useMemo } from "react";
 import Link from "next/link";
 import { deZahl } from "@/components/grafik/format";
@@ -109,7 +110,7 @@ function SteuerInner() {
     );
   }
   if (loading || !data) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">Steckbrief wird geladen …</div>;
+    return <AbschnittLaedt>Steckbrief wird geladen …</AbschnittLaedt>;
   }
 
   // Schlüsselzuweisungen kommen aus der Steuerkraft-Tabelle, nicht aus den Steuern.

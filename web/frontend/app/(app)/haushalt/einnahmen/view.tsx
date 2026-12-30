@@ -13,6 +13,7 @@
 // Beträge sind IST-Werte des jüngsten Jahres (Open-Data), keine Planwerte —
 // das steht auch so auf der Seite.
 
+import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { useFetch, usePreload } from "@/lib/use-fetch";
@@ -97,7 +98,7 @@ export default function EinnahmenPage() {
   usePreload([GRANTS_RECEIVED_URL]);
 
   if (loading || !data) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">Einnahmen werden geladen …</div>;
+    return <AbschnittLaedt>Einnahmen werden geladen …</AbschnittLaedt>;
   }
 
   const year = Math.max(...data.taxes.map((s) => s.year), 0);

@@ -556,6 +556,7 @@ function QuizInner() {
     return (
       <QuizPlay questions={round} title={title} onComplete={onComplete}
         duel={kind === "normal" || kind === "daily"}
+        played={kind === "daily" ? daily?.answered : undefined}
         doneExtra={kind === "duel" && duelDone ? <DuelScore duel={duelDone} /> : undefined}
         practice={kind === "own"} answerPath={kind === "own" ? "/quiz/own/answer" : "/quiz/answer"}
         onExit={() => { setRound(null); setDuel(null); setDuelDone(null); setView(kind === "own" ? "own" : "home"); setReloadKey((k) => k + 1); }} />
@@ -565,6 +566,9 @@ function QuizInner() {
   const catalog = data ?? { electoral_districts: [], districts: [], topics: [], categories: [] };
   const empty = !catalog.electoral_districts.length && !catalog.districts.length && !catalog.topics.length;
   const startDaily = () => { if (daily && !daily.done && daily.questions.length) { setKind("daily"); setRound(daily.questions); } };
+  // Interrupted earlier today: the round goes on where it stopped. Absent
+  // while a deploy has the new page and still the old backend.
+  const dailyPlayed = daily && !daily.done ? (daily.answered ?? []).length : 0;
 
   // ---- Setup: alles auf einer Seite (RL-U13) --------------------------------
   if (view === "setup") {
@@ -581,7 +585,8 @@ function QuizInner() {
       <OwnQuestionsView questions={own?.questions ?? []} autoNew={ownAutoNew}
         starting={starting} onPractice={() => void startOwnPractice()}
         onBack={() => { setOwnAutoNew(false); setView("home"); }}
-        reload={() => setReloadKey((k) => k + 1)} />
+        // Reloading mounts this view again: the editor opens by itself only the first time.
+        reload={() => { setOwnAutoNew(false); setReloadKey((k) => k + 1); }} />
     );
   }
 
@@ -607,7 +612,7 @@ function QuizInner() {
       iconClass: "bg-amber-500/15 text-amber-700 dark:text-amber-500",
       title: "Tägliche Challenge", sub: "5 Fragen — jeden Tag neu",
       badge: dailyOpen ? (
-        <span className="absolute right-3 top-3 rounded-full bg-signal px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-signal-foreground">Heute offen</span>
+        <span className="absolute right-3 top-3 rounded-full bg-signal px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-signal-foreground">{dailyPlayed ? `${dailyPlayed} von ${daily.questions.length}` : "Heute offen"}</span>
       ) : (
         <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
           <Check className="h-2.5 w-2.5" strokeWidth={3} /> Erledigt

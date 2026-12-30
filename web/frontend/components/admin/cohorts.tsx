@@ -70,7 +70,7 @@ export function KohortenSection() {
           Anmeldegruppe
           <select value={cohort ? week : "all"} onChange={(e) => setWeek(e.target.value)} className="min-h-11 w-full min-w-0 max-w-full rounded-lg border border-border bg-card px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <option value="all">Alle {data.weeks} Wochen</option>
-            {[...data.cohorts].reverse().map((c) => <option key={c.week} value={c.week}>Woche ab {formatDate(c.week)} · {c.n} Konten</option>)}
+            {[...data.cohorts].reverse().map((c) => <option key={c.week} value={c.week}>Woche ab {formatDate(c.week)} · {c.n} {c.n === 1 ? "Konto" : "Konten"}</option>)}
           </select>
         </label>
         <span className="text-sm text-muted-foreground">{data.excluded} Betreiber-/Testkonten ausgeschlossen</span>

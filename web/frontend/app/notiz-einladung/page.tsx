@@ -107,7 +107,7 @@ function AdressEinladung({ id }: { id: string }) {
   if (info === null) {
     return (
       <AuthShell title="Gemeinsame Notiz">
-        <p className="text-sm text-foreground">{fehler ?? "Diese Einladung gilt nicht mehr."}</p>
+        <p className="text-sm text-foreground">{fehler ?? "Diese Einladung gilt nicht mehr oder ging an ein anderes Konto."}</p>
       </AuthShell>
     );
   }
@@ -292,7 +292,7 @@ function LinkEinladung({ id }: { id: string }) {
   if (info === null) {
     return (
       <AuthShell title="Gemeinsame Notiz">
-        <p className="text-sm text-foreground">{fehler ?? "Diese Einladung gilt nicht mehr."}</p>
+        <p className="text-sm text-foreground">{fehler ?? "Diese Einladung gilt nicht mehr oder ging an ein anderes Konto."}</p>
       </AuthShell>
     );
   }

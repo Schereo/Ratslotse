@@ -3560,6 +3560,26 @@ class Store:
                 "completed_at=excluded.completed_at",
                 (owner_id, day, correct, total, points, now))
 
+    def quiz_answers_of_day(self, owner_id: int, day: str, question_ids: list[int]) -> list[dict]:
+        """How far the daily challenge got: the first answer of the day to each
+        of ``question_ids``, in their order, up to the first one still open.
+        Without it a reload started the round again, and every answer and its
+        points counted twice."""
+        if not question_ids:
+            return []
+        first: dict[int, sqlite3.Row] = {}
+        for r in self._conn.execute(
+                "SELECT question_id, correct, points FROM quiz_answers WHERE owner_id = ? "
+                f"AND question_id IN ({','.join('?' * len(question_ids))}) AND answered_at >= ? "
+                "ORDER BY id", (owner_id, *question_ids, day)):
+            first.setdefault(r["question_id"], r)
+        done = []
+        for qid in question_ids:
+            if qid not in first:
+                break
+            done.append({"correct": bool(first[qid]["correct"]), "points": first[qid]["points"]})
+        return done
+
     def quiz_daily_result(self, owner_id: int, day: str) -> dict | None:
         """Mein Ergebnis der Tages-Challenge eines Tages (oder None)."""
         r = self._conn.execute(

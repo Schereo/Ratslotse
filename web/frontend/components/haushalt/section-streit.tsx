@@ -63,6 +63,7 @@
 // Beschluss-Datei. Das steht im Block „Was hier fehlt", nicht im
 // Kleingedruckten.
 
+import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -336,7 +337,7 @@ export function StreitAbschnitt() {
   const source = useMemo(() => balance(data ?? null), [data]);
 
   if (!data) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">Wird geladen …</div>;
+    return <AbschnittLaedt />;
   }
   if (!year || !r) {
     return (

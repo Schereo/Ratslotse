@@ -29,6 +29,7 @@ import { ApiError } from "@/lib/api";
 import { dropPending, parsePending, pendingEra, pendingKeys, rawPending, tabId, writePending } from "@/lib/note-pending";
 import { deleteDoc, encryptDoc, loadDoc, saveDoc, type Loaded, type NoteArt, type NoteBlob, type TargetKind } from "@/lib/notizen";
 import * as krypto from "@/lib/notiz-krypto";
+import { toast } from "@/components/ui/sonner";
 import type { Offen } from "@/components/notiz/notiz-schloss";
 
 /** `speichert` gilt ab dem ersten Tastendruck, nicht erst ab dem Absenden:
@@ -226,6 +227,12 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
     } catch (e) {
       laeuft.current = false;
       const zulang = e instanceof ApiError && (e.status === 413 || e.status === 422);
+      // Signed out while writing: the editor closes at once. What was typed lies
+      // encrypted on this device and goes out after the next sign-in — say so,
+      // in place of the general message (lib/api.ts, same id).
+      if (e instanceof ApiError && e.status === 401 && rawPending(entwurfKey)) {
+        toast.info("Sitzung abgelaufen — dein Text ist gesichert.", { id: "sitzung-abgelaufen" });
+      }
       ungewiss.current ||= !zulang;
       setStand(zulang ? "zulang" : "fehler");
     }

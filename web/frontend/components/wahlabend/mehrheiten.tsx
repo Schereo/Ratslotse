@@ -89,13 +89,14 @@ export function Mehrheiten({ parteien, gesamt, feld, hochrechnung, fuss }: {
       </p>
 
       {gruppen.length ? (
-        <div className="mt-4 grid gap-4 @3xl:grid-cols-3">
+        // One column per group that exists; a single group spreads its rows instead.
+        <div className={cn("mt-4 grid gap-4", gruppen.length === 3 ? "@3xl:grid-cols-3" : gruppen.length === 2 && "@xl:grid-cols-2")}>
           {gruppen.map((g) => (
             <div key={g.k}>
               <p className={KICKER}>
                 {g.k === 1 ? "Allein" : g.k === 2 ? "Zu zweit" : "Zu dritt"} · {g.liste.length}
               </p>
-              <ul className="mt-1.5 space-y-1">
+              <ul className={cn("mt-1.5 grid gap-x-6 gap-y-1", gruppen.length === 1 && "@xl:grid-cols-2")}>
                 {g.liste.slice(0, 8).map((m) => (
                   <li key={m.slugs.join("+")}>
                     <button

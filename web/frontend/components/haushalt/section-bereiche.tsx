@@ -24,6 +24,7 @@
 // Alle Texte kommen aus `lib/haushalt-bereiche.ts`, alle Zahlen aus
 // `/api/council/budget`. Hier steht keine Zahl fest im Code.
 
+import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
 import Link from "next/link";
 import { Fragment } from "react";
 import { ArrowRight } from "lucide-react";
@@ -194,7 +195,7 @@ export function BereicheAbschnitt() {
   const { data, loading } = useFetch<Daten>(BEREICHE_URL);
 
   if (loading || !data) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">Haushalt wird geladen …</div>;
+    return <AbschnittLaedt>Haushalt wird geladen …</AbschnittLaedt>;
   }
   const years = jahreSortiert(data);
   const year = years[years.length - 1];

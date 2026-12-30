@@ -2634,12 +2634,18 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
     today_d = date.today()
     anstehend = _upcoming_days(store, scope, today_d)
 
-    def _lead_of(matter_key: str) -> dict[str, Any] | None:
+    def _standing(mid: int, on: str) -> dict[str, Any]:
+        """The decision of a base file that is meant: the one of the day
+        ``on``, else the one that stands for the whole file."""
+        of_day = [d for d in decs_by_mid[mid] if on and str(d.get("session_date") or "")[:10] == on]
+        return _primary_decision(of_day or decs_by_mid[mid])
+
+    def _lead_of(matter_key: str, on: str = "") -> dict[str, Any] | None:
         """The public decision that stands for a base file, or ``None``."""
         mid = key_to_mid.get(matter_key)
         if mid is None or not decs_by_mid.get(mid):
             return None
-        return _primary_decision(decs_by_mid[mid])
+        return _standing(mid, on)
 
     def _kurz(iso: str) -> str:
         return f"{iso[8:10]}.{iso[5:7]}.{iso[:4]}" if len(iso) == 10 else ""
@@ -2659,7 +2665,7 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         {src.matter_key for ch in dossier.chapters for src in ch.sources if src.matter_key} - set(key_to_mid)))
     aussen_entries = store.public_open_matter_entries(sorted(aussen.values()))
 
-    def _matter_source(matter_key: str) -> dict[str, str] | None:
+    def _matter_source(matter_key: str, on: str = "") -> dict[str, str] | None:
         """Label, title and page of ours for a base file: its public
         decision, or its point on a public agenda. ``None`` when neither is
         public here."""
@@ -2667,7 +2673,7 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         if mid is None:
             return None
         if decs_by_mid.get(mid):
-            lead = _primary_decision(decs_by_mid[mid])
+            lead = _standing(mid, on)
             iso = str(lead.get("session_date") or "")[:10]
             teile = (lead.get("template_number") or "", lead.get("committee") or "", _kurz(iso))
             return {"label": " · ".join(x for x in teile if x),
@@ -2707,7 +2713,7 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
 
     kennzahlen: list[dict[str, Any]] = []
     for fig in dossier.key_figures:
-        lead = _lead_of(fig.matter_key) if fig.matter_key else None
+        lead = _lead_of(fig.matter_key, fig.decided_on) if fig.matter_key else None
         # A figure from an attachment (a business plan) stands as soon as its
         # template is on a public agenda — it need not be decided yet. The same
         # holds for a report of the administration (``from_report``).
@@ -2837,7 +2843,7 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
     # file, or an official page; a marker to anything else is dropped.
     def _chapter_source(src: ChapterSource) -> dict[str, Any] | None:
         if src.matter_key:
-            q = _matter_source(src.matter_key)
+            q = _matter_source(src.matter_key, src.decided_on)
             if q is None:
                 return None
             if src.document_id:

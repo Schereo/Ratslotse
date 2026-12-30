@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Check, X, ExternalLink, ThumbsUp, ThumbsDown, ArrowRight, RotateCcw, Send, ChevronDown, ChevronUp, Lightbulb, Scale, Split, Share2, Swords } from "lucide-react";
@@ -115,7 +115,7 @@ async function shareResult(text: string) {
  *  `title` beschriftet den Runden-Kontext (Tages-Challenge / Meine Fehler).
  *  `practice` (RL-U14, eigene Fragen): Antworten laufen über `answerPath`,
  *  ohne Punkte, ohne Qualitäts-Bewertung — nur Üben. */
-export function QuizPlay({ questions, onExit, onComplete, title, answerPath = "/quiz/answer", practice = false, duel = false, doneExtra }: {
+export function QuizPlay({ questions, onExit, onComplete, title, answerPath = "/quiz/answer", practice = false, duel = false, doneExtra, played = [] }: {
   questions: QuizQuestion[];
   onExit: () => void;
   /** Darf einen Teil-Text zurückgeben (Tages-Challenge) — dann bietet der
@@ -129,16 +129,19 @@ export function QuizPlay({ questions, onExit, onComplete, title, answerPath = "/
   duel?: boolean;
   /** Was der Ergebnis-Schirm zusätzlich zeigt (die Duell-Tabelle). */
   doneExtra?: React.ReactNode;
+  /** Results of the first questions if this round was interrupted: they count,
+   *  and the round goes on with the next one. */
+  played?: { correct: boolean; points: number }[];
 }) {
-  const [idx, setIdx] = useState(0);
+  const [idx, setIdx] = useState(Math.min(played.length, questions.length - 1));
   const [chosen, setChosen] = useState<number | null>(null);
   const [result, setResult] = useState<QuizAnswerResult | null>(null);
   const [rated, setRated] = useState<"gut" | "schlecht" | null>(null);
   const [comment, setComment] = useState("");
   const [commentSent, setCommentSent] = useState(false);
-  const [points, setPoints] = useState(0);
-  const [correct, setCorrect] = useState(0);
-  const [done, setDone] = useState(false);
+  const [points, setPoints] = useState(() => played.reduce((n, a) => n + a.points, 0));
+  const [correct, setCorrect] = useState(() => played.filter((a) => a.correct).length);
+  const [done, setDone] = useState(played.length >= questions.length);
   const [guess, setGuess] = useState<number | null>(null);
   const [showMore, setShowMore] = useState(false);
   const [hintShown, setHintShown] = useState(false);
@@ -148,7 +151,7 @@ export function QuizPlay({ questions, onExit, onComplete, title, answerPath = "/
   // der aktuellen Frage (vom Server, damit die Lösung nie im Client liegt).
   const [jokerUsed, setJokerUsed] = useState(false);
   const [removed, setRemoved] = useState<number[]>([]);
-  const [results, setResults] = useState<boolean[]>([]);
+  const [results, setResults] = useState<boolean[]>(() => played.map((a) => a.correct));
   const [shareText, setShareText] = useState<string | null>(null);
   const [duelBusy, setDuelBusy] = useState(false);
 
@@ -240,13 +243,19 @@ export function QuizPlay({ questions, onExit, onComplete, title, answerPath = "/
   }
   const canJoker = !practice && !isEstimate && q.qtype !== "order" && q.options.length >= 4 && !jokerUsed && chosen === null;
 
+  function finish() {
+    setDone(true);
+    const maybe = onComplete?.({ correct, total: questions.length, points, results });
+    if (maybe) void maybe.then((text) => { if (text) setShareText(text); });
+  }
+  // Left after the last answer, before the result: book it now.
+  useEffect(() => {
+    if (played.length >= questions.length) finish();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   function next() {
-    if (idx + 1 >= questions.length) {
-      setDone(true);
-      const maybe = onComplete?.({ correct, total: questions.length, points, results });
-      if (maybe) void maybe.then((text) => { if (text) setShareText(text); });
-      return;
-    }
+    if (idx + 1 >= questions.length) return finish();
     setIdx((i) => i + 1);
     setChosen(null); setResult(null); setRated(null); setGuess(null); setShowMore(false);
     setHintShown(false); setComment(""); setCommentSent(false); setOrderPicks([]); setRemoved([]);

@@ -4,6 +4,7 @@ import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useFocusReturn } from "./focus-return";
 
 export const Sheet = DialogPrimitive.Root;
 export const SheetTrigger = DialogPrimitive.Trigger;
@@ -22,11 +23,14 @@ const SIDE_CLASSES = {
 export const SheetContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { side?: keyof typeof SIDE_CLASSES }
->(({ className, children, side = "left", ...props }, ref) => (
+>(({ className, children, side = "left", onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
+  const focus = useFocusReturn({ onOpenAutoFocus, onCloseAutoFocus });
+  return (
   <DialogPrimitive.Portal>
     <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
     <DialogPrimitive.Content
       ref={ref}
+      {...focus}
       className={cn(
         // iOS-artige Drawer-Kurve (ease-drawer) statt ease-in-out; Exit bewusst
         // schneller als der Eintritt. Das lose "transition" davor war wirkungslos
@@ -55,7 +59,8 @@ export const SheetContent = React.forwardRef<
       </DialogPrimitive.Close>
     </DialogPrimitive.Content>
   </DialogPrimitive.Portal>
-));
+  );
+});
 SheetContent.displayName = "SheetContent";
 
 export const SheetTitle = React.forwardRef<

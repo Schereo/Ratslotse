@@ -30,6 +30,7 @@
 //     lässt sich nicht gegenprüfen), oder Anlage ohne lesbaren Text. Ein
 //     gemeinsames Häkchen für alle drei verspräche zu viel.
 
+import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
 import { useMemo } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -429,9 +430,9 @@ export function BetriebeAbschnitt({ data, loading }: {
 
   if (loading || !data) {
     return (
-      <div className="py-16 text-center text-sm text-muted-foreground">
+      <AbschnittLaedt>
         Wirtschaftspläne werden geladen …
-      </div>
+      </AbschnittLaedt>
     );
   }
   if (!nachBetrieb.length) {

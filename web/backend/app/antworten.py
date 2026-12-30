@@ -1431,12 +1431,19 @@ class QuizDailyResult(TypedDict):
     completed_at: str | None
 
 
+class QuizAnswered(TypedDict):
+    correct: bool
+    points: int
+
+
 class QuizDailyRound(TypedDict):
     """``done`` ist KEIN Flag, sondern das Ergebnis des Tages — oder ``None``,
-    solange die Challenge offen ist."""
+    solange die Challenge offen ist. ``answered``: the results of the first
+    questions, if the round was interrupted earlier today."""
     day: str
     done: QuizDailyResult | None
     questions: list[QuizQuestion]
+    answered: list[QuizAnswered]
 
 
 class QuizDayCompleted(TypedDict):

@@ -27,6 +27,7 @@
 //    Haushaltsjahr 2025, und den Plan von 2020 durch die Einwohnerzahl von
 //    2025 zu teilen wäre ein stiller Fehler von rund 4 %.
 
+import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { Beleg, Quellenkontext, Quellenverzeichnis } from "@/components/haushalt/source";
@@ -201,12 +202,12 @@ export default function HaushaltPage() {
 
   if (loading || entwurfAbruf.loading || kompakt === "pending" || !data || !daten || !aktJahr) {
     return (
-      <div className="py-16 text-center text-sm text-muted-foreground">
+      <AbschnittLaedt>
         {/* Die Hauptüberschrift steht sonst auf der Tafel — ohne sie hätte die
             Seite beim Laden (und ohne Daten) gar keine (axe-Wächter 11/2026). */}
         <h1 className="sr-only">Haushalt der Stadt Oldenburg</h1>
         Haushalt wird geladen …
-      </div>
+      </AbschnittLaedt>
     );
   }
 

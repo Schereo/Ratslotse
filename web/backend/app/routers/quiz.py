@@ -350,8 +350,9 @@ def daily(user: dict = Depends(require_active),
     falls ich sie heute schon gespielt habe."""
     day = _today()
     done = store.quiz_daily_result(user["id"], day)
-    return {"day": day, "done": done,
-            "questions": [] if done else council.daily_quiz_questions(day, DAILY_N)}
+    questions = [] if done else council.daily_quiz_questions(day, DAILY_N)
+    return {"day": day, "done": done, "questions": questions,
+            "answered": store.quiz_answers_of_day(user["id"], day, [q["id"] for q in questions])}
 
 
 def _share_text(day: str, results: list[bool], base_url: str) -> str:

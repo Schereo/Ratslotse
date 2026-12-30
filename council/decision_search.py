@@ -425,7 +425,8 @@ def resolve_search_where(
     2. Bei 0 Treffern: ae/oe/ue als Umlaut gelesen, dann Fragewörter
        streichen (falls Frage) bzw. entspannte LIKE-Suche (3/4 der Begriffe,
        ohne Füllwörter, mit Stammkürzung).
-    3. Bei 0 Treffern: strenge UND-FTS5-Suche im Vorlagen-Volltext.
+    3. Bei 0 Treffern: strenge UND-FTS5-Suche im Vorlagen-Volltext, danach
+       Schritt 2 und 3 mit ae/oe/ue als Umlaut.
     4. Bei 0 Treffern und einem einzelnen Wort ≥ 6 Zeichen: Tippfehler-Rückfall
        gegen bekannte Oldenburger Entitäten/Orte.
     """
@@ -469,6 +470,12 @@ def resolve_search_where(
             n = count_rows(conn, fts_w, fts_p)
             if n:
                 return fts_w, fts_p, n, None
+
+    # „Baeume faellen“: also the spelling with umlauts may need the relaxed search.
+    if umlauts != query:
+        w, p, n, _ = resolve_search_where(conn, where_for, umlauts)
+        if n:
+            return w, p, n, umlauts
 
     # Schritt 4: Einzelwort-Tippfehler („Flierghorst“ → „fliegerhorst“).
     corrected = suggest_typo_correction(conn, query)

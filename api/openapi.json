@@ -41571,6 +41571,24 @@
         "title": "QuizAnswerIn",
         "type": "object"
       },
+      "QuizAnswered": {
+        "properties": {
+          "correct": {
+            "title": "Correct",
+            "type": "boolean"
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "correct",
+          "points"
+        ],
+        "title": "QuizAnswered",
+        "type": "object"
+      },
       "QuizArea": {
         "description": "Ein Eintrag im Gebiets-Katalog. Die drei Listen (Wahlbereiche,\nOrtsbereiche, Themen) teilen sich diese Form — was nur eine davon trägt,\nist ``NotRequired``. Vollständig aufgeschrieben, weil ein fehlendes Feld\nhier still aus der Antwort verschwindet.",
         "properties": {
@@ -41886,8 +41904,15 @@
         "type": "object"
       },
       "QuizDailyRound": {
-        "description": "``done`` ist KEIN Flag, sondern das Ergebnis des Tages — oder ``None``,\nsolange die Challenge offen ist.",
+        "description": "``done`` ist KEIN Flag, sondern das Ergebnis des Tages — oder ``None``,\nsolange die Challenge offen ist. ``answered``: the results of the first\nquestions, if the round was interrupted earlier today.",
         "properties": {
+          "answered": {
+            "items": {
+              "$ref": "#/components/schemas/QuizAnswered"
+            },
+            "title": "Answered",
+            "type": "array"
+          },
           "day": {
             "title": "Day",
             "type": "string"
@@ -41942,7 +41967,8 @@
         "required": [
           "day",
           "done",
-          "questions"
+          "questions",
+          "answered"
         ],
         "title": "QuizDailyRound",
         "type": "object"

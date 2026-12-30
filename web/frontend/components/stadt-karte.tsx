@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { GeoJSON as GeoJSONLayer, LayerGroup, Map as LeafletMap, Path } from "leaflet";
+import { loadLeaflet } from "@/lib/leaflet";
 import "leaflet/dist/leaflet.css";
 // Das Cluster-Plugin bringt Übergänge für seine Marker mit; das Aussehen der
 // Bündel steht in globals.css (.ratslotse-map-cluster).
@@ -111,7 +112,7 @@ export function StadtKarte({ stufe, ebenen, orte, gewaehlt, schwebtOrt, onOrt, o
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const L = (await import("leaflet")).default;
+      const L = await loadLeaflet();
       // Das Cluster-Plugin erweitert Leaflet zur Laufzeit um markerClusterGroup.
       // Erst nach Leaflet selbst laden, damit beide dasselbe Browser-Singleton nutzen.
       await import("leaflet.markercluster");
