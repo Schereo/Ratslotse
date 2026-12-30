@@ -16,14 +16,16 @@ from council.kontaktdaten import maskieren
 from kern.dbfehler import tabelle_fehlt
 from kern.maintenance import require_database_available
 from kern.einrichtung import einmal_einrichten
+from council.decision_ids import resolve
 from council.decision_search import resolve_search_where, text_filter
-from council.store_helfer import _dedup_keys, _int_or_none
+from council.store_helfer import _dedup_keys
 from council.store_fundstuecke import FundstueckeMixin
 from council.store_bplan import BplanMixin
 from council.store_haushalt import HaushaltMixin
 from council.store_orte import OrteMixin
 from council.store_outlook import OutlookMixin
 from council.store_personen import PersonenMixin
+from council.store_protokolle import ProtokolleMixin
 from council.store_presse import PresseMixin
 from council.store_plaene import PlaeneMixin
 from council.store_pruefung import PruefungMixin
@@ -177,8 +179,9 @@ def _produkt_stufe(begriffe: list[str]) -> str | None:
 # arbeitet. Der Stern ist Absicht — wer eine Facette baut, fasst diese
 # Datei nicht an.
 class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, OrteMixin, OutlookMixin, PersonenMixin,
-                   PlaeneMixin, PresseMixin, PruefungMixin, QuizMixin, SchemaMixin, SchulenMixin, SitemapMixin, SitzungenMixin,
-                   RueckmeldungenMixin, ThemenMixin, TrendsMixin, UnterlagenMixin, ViertelMixin, WortbeitraegeMixin,
+                   PlaeneMixin, PresseMixin, ProtokolleMixin, PruefungMixin, QuizMixin, SchemaMixin, SchulenMixin,
+                   SitemapMixin, SitzungenMixin, RueckmeldungenMixin, ThemenMixin, TrendsMixin, UnterlagenMixin,
+                   ViertelMixin, WortbeitraegeMixin,
                    *_geld.MIXINS):
     def __init__(self, path: str | Path, ratslotse_db_path: str | Path | None = None,
                  *, einmal: bool = False):
@@ -442,174 +445,7 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
             "WHERE kvonr = ? AND raw_text IS NOT NULL AND length(raw_text) > 0 "
             "ORDER BY is_motion DESC, length(raw_text) ASC", (kvonr,))]
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    # ---- protocols / decisions / attendance ----
-
-
-    def _insert_decision(self, ksinr, position, kind, parent_item, item_number, title,
-                         official_text, outcome, vote, no_votes, abstentions, factions,
-                         template_number, kvonr, raw_result) -> None:
-        from council.votes import normalize_outcome, normalize_vote, with_counted_votes
-        outcome = normalize_outcome(outcome, raw_result, kind)
-        no_votes, abstentions = with_counted_votes(_int_or_none(no_votes), _int_or_none(abstentions), raw_result)
-        cur = self._conn.execute(
-            "INSERT INTO council_decisions "
-            "(ksinr, position, kind, parent_item, item_number, title, official_text, outcome, "
-            " vote, no_votes, abstentions, factions, template_number, kvonr, raw_result) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (ksinr, position, kind, parent_item, item_number, title, official_text, outcome,
-             normalize_vote(vote, raw_result), no_votes, abstentions,
-             json.dumps(factions or [], ensure_ascii=False),
-             template_number, _int_or_none(kvonr), raw_result),
-        )
-        # Nennt der Abstimmungssatz Fraktionen ausdrücklich (Gegenstimmen/
-        # Enthaltungen), landen sie strukturiert in council_decision_votes —
-        # neue Protokolle tragen ihre Teilvoten damit ab Import.
-        if raw_result:
-            from council.votes import parse_raw_result
-            parsed = parse_raw_result(raw_result)
-            if parsed:
-                self._conn.executemany(
-                    "INSERT OR IGNORE INTO council_decision_votes (decision_id, faction, stance) "
-                    "VALUES (?, ?, ?)",
-                    [(cur.lastrowid, f, s) for f, s in parsed],
-                )
-
-    def save_agenda_decisions(self, ksinr: int, decisions: list[dict]) -> int:
-        """Decisions of a session WITHOUT a protocol, built from the results the
-        Ratsinfo prints in its agenda (``council/agenda_results.py``).
-
-        Writes nothing if the session has a protocol or already has decisions:
-        the protocol is the better source, and when one turns up later,
-        ``save_protocol`` replaces these rows (it deletes by session). Returns
-        the number of decisions written."""
-        with self._conn:
-            if self._conn.execute("SELECT 1 FROM council_protocols WHERE ksinr = ?", (ksinr,)).fetchone():
-                return 0
-            if self._conn.execute("SELECT 1 FROM council_decisions WHERE ksinr = ?", (ksinr,)).fetchone():
-                return 0
-            for pos, d in enumerate(decisions):
-                self._insert_decision(ksinr, pos, "decision", None, d.get("item_number"), d.get("title"), None,
-                                      d.get("outcome"), d.get("vote"), d.get("no_votes"), d.get("abstentions"),
-                                      [], d.get("template_number"), d.get("kvonr"), d.get("raw_result"))
-        return len(decisions)
-
-    def save_protocol(
-        self,
-        ksinr: int,
-        document: dict,
-        meta: dict,
-        raw_text: str,
-        n_pages: int,
-        model: str,
-        decisions: list[dict],
-        attendance: list[dict],
-        status: str = "ok",
-        page_offsets: list[int] | None = None,
-    ) -> None:
-        """Persist a parsed protocol with its decisions + attendance (replacing any
-        prior rows for this session). One transaction."""
-        now = datetime.utcnow().isoformat(timespec="seconds")
-        with self._conn:
-            self._conn.execute(
-                "INSERT OR REPLACE INTO council_protocols "
-                "(ksinr, document_id, document_url, protocol_nr, session_start, session_end, "
-                " raw_text, n_pages, page_offsets, model, extracted_at, status, available_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, "
-                "COALESCE((SELECT available_at FROM council_protocols WHERE ksinr = ?), ?))",
-                (ksinr, document.get("document_id"), document.get("url"), meta.get("protocol_nr"),
-                 meta.get("session_start"), meta.get("session_end"), raw_text, n_pages,
-                 json.dumps(page_offsets) if page_offsets else None, model, now, status,
-                 ksinr, now if status == "ok" else None),
-            )
-            # Beide hängen an den decision-ids: vorher löschen, sonst Waisen (#340).
-            for table in ("council_decision_votes", "council_goal_links"):
-                self._conn.execute(
-                    f"DELETE FROM {table} WHERE decision_id IN "
-                    "(SELECT id FROM council_decisions WHERE ksinr = ?)", (ksinr,))
-            self._conn.execute("DELETE FROM council_decisions WHERE ksinr = ?", (ksinr,))
-            self._conn.execute("DELETE FROM council_attendance WHERE ksinr = ?", (ksinr,))
-            from council.applicants import main_item_factions
-
-            pos = 0
-            for d in decisions:
-                # Änderungsanträge stehen als eigene Teilabstimmung da; am
-                # Hauptbeschluss machten sie ihre Fraktion zum „Antragsteller"
-                # einer Verwaltungsvorlage (Stadion, 20947 — council/applicants.py).
-                main_factions = main_item_factions(
-                    d.get("factions"), d.get("title"),
-                    [f for sv in d.get("sub_votes") or [] for f in sv.get("factions") or []])
-                self._insert_decision(ksinr, pos, "decision", None,
-                                      d.get("item_number"), d.get("title"), d.get("official_text"),
-                                      d.get("outcome"), d.get("vote"), d.get("no_votes"),
-                                      d.get("abstentions"), main_factions,
-                                      d.get("template_number"), d.get("kvonr"), d.get("raw_result"))
-                pos += 1
-                for sv in d.get("sub_votes") or []:
-                    self._insert_decision(ksinr, pos, "subvote", d.get("item_number"),
-                                          d.get("item_number"), sv.get("description"), None,
-                                          sv.get("outcome"), sv.get("vote"), sv.get("no_votes"),
-                                          sv.get("abstentions"), sv.get("factions"),
-                                          None, None, sv.get("raw_result"))
-                    pos += 1
-            for a in attendance:
-                self._conn.execute(
-                    "INSERT INTO council_attendance (ksinr, name, party, role, note) VALUES (?, ?, ?, ?, ?)",
-                    (ksinr, a.get("name"), a.get("party"), a.get("role"), a.get("note")),
-                )
-            # Regex-Ernte (council.ernte): Sitzungsort aus dem Protokollkopf in die
-            # Session übernehmen (der Terminplan liefert ihn leer) und Beschlüsse
-            # über die Vorlagen-Nummer an ihre kvonr hängen.
-            from council import ernte
-
-            ort = ernte.sitzungsort(raw_text)
-            if ort:
-                self._conn.execute(
-                    "UPDATE council_sessions SET location = ? WHERE ksinr = ? AND location = ''",
-                    (ort, ksinr),
-                )
-            # Auch Revisions-Zitate („22/0348/1") an die Basis-Vorlage
-            # („22/0348") hängen — exakter Treffer gewinnt vor dem Präfix
-            # (Review-Befund E2: sonst blieben kvonr und deviation NULL,
-            # obwohl get_vorlage_by_nr die Vorlage längst auflöst).
-            self._conn.execute(
-                "UPDATE council_decisions SET kvonr = COALESCE("
-                "(SELECT MAX(v.kvonr) FROM council_templates v WHERE v.template_number = council_decisions.template_number), "
-                "(SELECT MAX(v.kvonr) FROM council_templates v "
-                " WHERE instr(council_decisions.template_number, v.template_number || '/') = 1)) "
-                "WHERE ksinr = ? AND kvonr IS NULL AND template_number IS NOT NULL",
-                (ksinr,),
-            )
-        self.refresh_official_text_exact(ksinr)
-        self.refresh_abweichung(ksinr=ksinr)
-
-
-    def mark_protocol_failed(self, ksinr: int, document: dict) -> None:
-        now = datetime.utcnow().isoformat(timespec="seconds")
-        with self._conn:
-            self._conn.execute(
-                "INSERT OR REPLACE INTO council_protocols "
-                "(ksinr, document_id, document_url, extracted_at, status, available_at) "
-                "VALUES (?, ?, ?, ?, 'failed', "
-                "(SELECT available_at FROM council_protocols WHERE ksinr = ?))",
-                (ksinr, document.get("document_id"), document.get("url"), now, ksinr),
-            )
+    # ---- decisions ----
 
     def get_decisions(self, ksinr: int) -> list[dict]:
         # Sitzungs-Spalten mitziehen wie in get_decision(): sonst fehlten
@@ -967,7 +803,11 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
                WHERE d.id = ?""",
             (decision_id,),
         ).fetchone()
-        return self._decision_row(row) if row else None
+        if row:
+            return self._decision_row(row)
+        # An id from an old link: the answer is its successor, with its own id.
+        new_id = resolve(self._conn, [decision_id]).get(decision_id)
+        return self.get_decision(new_id) if new_id else None
 
     def get_subvotes(self, ksinr: int, parent_item: str) -> list[dict]:
         rows = self._conn.execute(

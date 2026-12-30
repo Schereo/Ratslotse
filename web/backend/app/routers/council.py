@@ -2375,10 +2375,8 @@ def page_questions(
     if not features.an("vorschlagsfragen"):
         return leer
     if decision_id is not None:
-        d = store.get_decision(decision_id)
-        if not d:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "Beschluss nicht gefunden.")
-        key = f"decision:{decision_id}"
+        d = _decision_or_error(store, decision_id)
+        key = f"decision:{d['id']}"
         material = vf.decision_material(d, store.get_vorlage_by_nr(d.get("template_number") or ""))
     elif ksinr is not None and nr:
         punkt = store.session_item(ksinr, nr)
@@ -3212,6 +3210,18 @@ def _ohne_doppelte(belege: list[IdeaEvidence]) -> list[IdeaEvidence]:
     return aus
 
 
+def _decision_or_error(store: CouncilStore, decision_id: int) -> dict:
+    """The decision, or the successor of an old id. 410 for an id that is gone
+    for good, 404 for one that never was; the words are the same, nobody is
+    told why a decision went."""
+    d = store.get_decision(decision_id)
+    if d:
+        return d
+    gone = store.is_retired_decision(decision_id)
+    raise HTTPException(status.HTTP_410_GONE if gone else status.HTTP_404_NOT_FOUND,
+                        "Beschluss nicht gefunden.")
+
+
 @router.get("/decision/{decision_id}/elsewhere")
 def decision_elsewhere(
     decision_id: int,
@@ -3239,9 +3249,8 @@ def decision_elsewhere(
     nicht gelaufen ist. Der Endpunkt antwortet dann trotzdem mit 200: Der
     Block blendet sich aus, statt einen Fehler zu zeigen.
     """
-    beschluss = store.get_decision(decision_id)
-    if not beschluss:
-        raise HTTPException(status_code=404, detail="Beschluss nicht gefunden")
+    beschluss = _decision_or_error(store, decision_id)
+    decision_id = beschluss["id"]
     kvonr = beschluss.get("kvonr")
     if not kvonr and beschluss.get("template_number"):
         # `get_vorlage_by_nr` fällt von „22/0348/1" auf „22/0348" zurück —
@@ -3373,10 +3382,13 @@ def decision_detail(
     entsteht keine neue Öffentlichkeit, nur eine lesbare (dieselbe Abwägung
     wie bei `preview`). Persönliches bleibt draußen: ``follow`` kommt nur
     dazu, wenn wirklich jemand angemeldet ist.
+
+    Eine alte ID (``council/decision_ids.py``) liefert ihren Nachfolger:
+    ``decision.id`` ist dann eine andere als die gefragte, und die Seite
+    leitet auf die neue Adresse weiter. Ohne Nachfolger 410.
     """
-    d = store.get_decision(decision_id)
-    if not d:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Beschluss nicht gefunden.")
+    d = _decision_or_error(store, decision_id)
+    decision_id = d["id"]
     attendance = store.get_attendance(d["ksinr"])
     # Anwesende Stimmberechtigte — für den Hinweis „einstimmig → diese
     # Fraktionen waren da". `faction_label` statt `normalize_party`: Letzteres
@@ -3621,7 +3633,8 @@ def gespraeche_einstellung(body: ConversationSettingBody,
 
 @router.get("/conversations/{conversation_id}")
 def gespraech_detail(conversation_id: int, user: dict = Depends(require_active),
-                     ratslotse: Store = Depends(get_store)) -> ConversationDetail:
+                     ratslotse: Store = Depends(get_store),
+                     council: CouncilStore = Depends(get_council_store)) -> ConversationDetail:
     g = ratslotse.qa_gespraech(conversation_id, user["id"])
     if not g:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Gespräch nicht gefunden.")
@@ -3632,6 +3645,8 @@ def gespraech_detail(conversation_id: int, user: dict = Depends(require_active),
             t["sources"] = ris.current_in(json.loads(t["sources"])) if t["sources"] else None
         except ValueError:
             t["sources"] = None
+        if isinstance(t["sources"], dict):
+            t["sources"] = council.current_answer(t["sources"])
         if isinstance(t["sources"], dict) and t["sources"].get("attachments"):
             t["sources"]["attachments"] = _attachments_with_nr(t["sources"]["attachments"])
         if isinstance(t["sources"], dict):
@@ -4271,7 +4286,8 @@ def _links_pruefen(eintraege: list[dict]) -> list[dict]:
 
 
 @router.get("/qa-share/{token}")
-def qa_share_lesen(token: str, ratslotse: Store = Depends(get_store)) -> QaShare:
+def qa_share_lesen(token: str, ratslotse: Store = Depends(get_store),
+                   council: CouncilStore = Depends(get_council_store)) -> QaShare:
     """Öffentliche Snapshot-Ansicht — bewusst OHNE Login (der Link soll auch
     Menschen ohne Konto erreichen); enthält nie Konto-Daten."""
     if len(token) > 64:
@@ -4279,6 +4295,7 @@ def qa_share_lesen(token: str, ratslotse: Store = Depends(get_store)) -> QaShare
     share = ratslotse.qa_share_get(token)
     if not share:
         raise HTTPException(status_code=404, detail="Nicht gefunden.")
+    share = council.current_answer(share)
     share["attachments"] = _attachments_with_nr(share["attachments"])
     # Die Lesehilfen der Tabellen aus dem Text — beim Lesen gerechnet, damit
     # auch Antworten sie zeigen, die vor ihnen geteilt wurden.
@@ -4509,7 +4526,8 @@ def deep_research_aktuell(user: dict = Depends(require_active),
 
 @router.get("/deep-research/{job_id}")
 def deep_research_snapshot(job_id: str, user: dict = Depends(require_active),
-                           ratslotse: Store = Depends(get_store)) -> ResearchSnapshot:
+                           ratslotse: Store = Depends(get_store),
+                           council: CouncilStore = Depends(get_council_store)) -> ResearchSnapshot:
     """Persistierter Stand des Jobs (Bericht + Quellen bei fertig/teilbericht)."""
     if len(job_id) > 64:
         raise HTTPException(status_code=404, detail="Nicht gefunden.")
@@ -4522,7 +4540,7 @@ def deep_research_snapshot(job_id: str, user: dict = Depends(require_active),
         ratslotse.deep_job_update(job_id, "fehler")
         row["status"] = "fehler"
     try:
-        row["sources"] = json.loads(row["sources"]) if row.get("sources") else None
+        row["sources"] = council.current_answer(json.loads(row["sources"])) if row.get("sources") else None
     except (ValueError, TypeError):
         row["sources"] = None
     return row
@@ -5110,9 +5128,7 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
     Daten aus Nutzerkonten sind hier nicht erreichbar.
     """
     if kind == "decision":
-        d = store.get_decision(int(key)) if key.isdigit() else None
-        if not d:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "Beschluss nicht gefunden.")
+        d = _decision_or_error(store, int(key) if key.isdigit() else 0)
         title = (d.get("title") or "Beschluss des Oldenburger Stadtrats").strip()
         result = _PREVIEW_OUTCOME.get(d.get("outcome") or "")
         search_title = _decision_search_title(title, result, _preview_datum(d.get("session_date")))

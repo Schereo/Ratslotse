@@ -399,6 +399,15 @@ CREATE TABLE IF NOT EXISTS council_decisions (
     official_text_exact INTEGER                 -- 1: official_text steht wörtlich im Protokoll (council.decision_text)
 );
 CREATE INDEX IF NOT EXISTS idx_decisions_ksinr ON council_decisions(ksinr);
+
+-- Where the ids of deleted decisions lead (council/decision_ids.py). They stand
+-- in links, mails and search engines; AUTOINCREMENT never gives one out again.
+CREATE TABLE IF NOT EXISTS council_decision_redirects (
+    old_id     INTEGER PRIMARY KEY,
+    new_id     INTEGER,                         -- NULL: gone for good
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_decision_redirects_new ON council_decision_redirects(new_id);
 -- NB: the policy_field index is created in _migrate(), not here — on an existing
 -- DB this whole SCHEMA runs (via executescript) BEFORE the migration adds the
 -- column, so indexing policy_field here would fail with "no such column".

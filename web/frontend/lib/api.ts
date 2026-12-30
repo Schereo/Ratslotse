@@ -70,11 +70,11 @@ export const FEHLER_OFFLINE = "Keine Verbindung zu Ratslotse. Prüfe dein Netz u
 export const FEHLER_ZEIT = "Ratslotse antwortet gerade nicht. Versuch es gleich nochmal.";
 export const FEHLER_KURZ_WEG = "Ratslotse ist gerade kurz nicht erreichbar, vermutlich wegen eines Updates. Versuch es in einer Minute nochmal.";
 
-/** Gibt es das nicht, oder kam die Antwort nicht an? Nur ein 404 heißt
+/** Gibt es das nicht, oder kam die Antwort nicht an? Nur 404 und 410 heißen
  *  „gibt es nicht" — ein 500er, ein Funkloch oder eine Zeitüberschreitung
  *  dürfen nie als „Diesen Beschluss finde ich nicht" erscheinen. */
 export function istNichtGefunden(fehler: unknown): boolean {
-  return fehler instanceof ApiError && fehler.status === 404;
+  return fehler instanceof ApiError && (fehler.status === 404 || fehler.status === 410);
 }
 
 /** Lohnt ein neuer Versuch? Nein bei 4xx (die Antwort wird gleich bleiben),

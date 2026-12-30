@@ -61209,7 +61209,7 @@
     },
     "/api/council/decision/{decision_id}": {
       "get": {
-        "description": "Ein Beschluss mit allem Drum und Dran — **ohne Anmeldung lesbar**.\n\nTeilen ist die Kernhandlung der App, aber wer einen weitergereichten Link\nöffnete, sah zuerst das Registrierungsformular. Das schreckt genau die\nLeute ab, die man gewinnen will: Sie haben noch gar nicht gesehen, wofür\nsich ein Konto lohnen würde.\n\nWas hier steht, stammt vollständig aus dem amtlichen\nRatsinformationssystem und ist dort ohnehin für alle einsehbar — es\nentsteht keine neue Öffentlichkeit, nur eine lesbare (dieselbe Abwägung\nwie bei `preview`). Persönliches bleibt draußen: ``follow`` kommt nur\ndazu, wenn wirklich jemand angemeldet ist.",
+        "description": "Ein Beschluss mit allem Drum und Dran — **ohne Anmeldung lesbar**.\n\nTeilen ist die Kernhandlung der App, aber wer einen weitergereichten Link\nöffnete, sah zuerst das Registrierungsformular. Das schreckt genau die\nLeute ab, die man gewinnen will: Sie haben noch gar nicht gesehen, wofür\nsich ein Konto lohnen würde.\n\nWas hier steht, stammt vollständig aus dem amtlichen\nRatsinformationssystem und ist dort ohnehin für alle einsehbar — es\nentsteht keine neue Öffentlichkeit, nur eine lesbare (dieselbe Abwägung\nwie bei `preview`). Persönliches bleibt draußen: ``follow`` kommt nur\ndazu, wenn wirklich jemand angemeldet ist.\n\nEine alte ID (``council/decision_ids.py``) liefert ihren Nachfolger:\n``decision.id`` ist dann eine andere als die gefragte, und die Seite\nleitet auf die neue Adresse weiter. Ohne Nachfolger 410.",
         "operationId": "decision_detail_api_council_decision__decision_id__get",
         "parameters": [
           {

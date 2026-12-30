@@ -250,9 +250,7 @@ def beschluss_kennung(beschluss: dict, geschwister: list[dict] | None = None) ->
     9.441), Prod zählt ab 10.983. Gemessen am 03.10.2026 waren alle 1.294
     Beschluss-Belege auf Prod damit unauflösbar: 48 von 207 Ideen standen
     ohne Beleg da, 8 davon ganz ohne — „Oldenburg hat das" ohne die Zeile,
-    die es zeigt. Und selbst in EINER Datenbank hält die Zeile nicht:
-    ``save_protocol`` löscht die Beschlüsse einer Sitzung und legt sie neu an,
-    sobald das Protokoll neu gelesen wird.
+    die es zeigt.
 
     Trägt ein Punkt mehrere Beschlüsse (41 von 8.674 auf Prod), zählt
     ``#<n>`` sie in Protokollreihenfolge durch; der erste bleibt ohne Zusatz.

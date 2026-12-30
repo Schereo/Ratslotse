@@ -75,7 +75,7 @@ def _names_on_page(council: CouncilStore, body: FollowRequest) -> list[str]:
         decision = council.get_decision(body.decision_id)
         if not decision:
             return []
-        return [e["name"] for e in council.entities_for_decision(body.decision_id)] \
+        return [e["name"] for e in council.entities_for_decision(decision["id"])] \
             + list(decision.get("policy_tags") or [])
     if body.topic_slug:
         name = council.entity_name(body.topic_slug)

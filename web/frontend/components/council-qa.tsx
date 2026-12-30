@@ -64,7 +64,7 @@ import { Button, Input, toast } from "@/components/ui";
 // hängen, gehören der Navigation — deshalb kommen sie von dort und werden
 // hier nicht nachgebaut (s. components/nav.tsx).
 import { KOPFLEISTE_HOEHE, TABLEISTE_HOEHE } from "@/components/nav";
-import { decisionHref, themaHref } from "@/lib/routes";
+import { sourceHref, themaHref } from "@/lib/routes";
 import { PrintButton } from "@/components/print-button";
 import { QuellenBlock } from "@/components/quellen-block";
 import { AkteZeitleiste, STATIONEN_KURZ, type AkteZeitleisteDaten } from "@/components/akte-zeitleiste";
@@ -296,6 +296,7 @@ function BelegPeek({ source, nummer, onClose, onListe }: {
   source: QaSource; nummer: number | undefined; onClose: () => void; onListe: () => void;
 }) {
   const router = useRouter();
+  const href = sourceHref(source);
   const karteRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -324,7 +325,7 @@ function BelegPeek({ source, nummer, onClose, onListe }: {
           <div className="min-w-0 flex-1">
             <p className="break-words text-quelle font-semibold text-foreground">{source.title}</p>
             <p className="mt-1 text-meta text-muted-foreground">
-              {source.committee} · {fmtDatum(source.session_date)}
+              {[source.committee, fmtDatum(source.session_date)].filter(Boolean).join(" · ")}
               {source.outcome && OUTCOME_LABEL[source.outcome] ? ` · ${OUTCOME_LABEL[source.outcome]}` : ""}
             </p>
           </div>
@@ -348,10 +349,12 @@ function BelegPeek({ source, nummer, onClose, onListe }: {
           </div>
         )}
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => router.push(decisionHref(source.id))}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-hinweis font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
-            Beschluss öffnen <ArrowRight className="h-3 w-3" aria-hidden />
-          </button>
+          {href && (
+            <button type="button" onClick={() => router.push(href)}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-hinweis font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
+              Beschluss öffnen <ArrowRight className="h-3 w-3" aria-hidden />
+            </button>
+          )}
           <button type="button" onClick={() => { onClose(); onListe(); }}
             className="min-h-11 rounded-full border border-border px-3 py-2 text-hinweis font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
             In Quellenliste zeigen

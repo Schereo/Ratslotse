@@ -62,6 +62,16 @@ council_attendance         -- eine Zeile je Person je Sitzung
   id PK, ksinr, name, party, role, note  -- role: vorsitz|mitglied|verwaltung|protokoll|gast
 ```
 
+Die `id` eines Beschlusses steht in Links, Mails, gespeicherten Antworten und
+Suchmaschinen. Wird ein Protokoll erneut gelesen, behält jeder wiedererkannte
+Beschluss seine `id` (`council/decision_ids.py`): gleicher TOP und gleicher
+Titel, danach eindeutige Treffer über Titel oder Vorlagennummer. Was wegfällt,
+steht in `council_decision_redirects` (`old_id`, `new_id`, `created_at`). Ein
+leeres `new_id` heißt: endgültig weg. Die API antwortet auf eine alte `id` mit
+dem Nachfolger, die Webseite leitet mit 308 weiter; ohne Nachfolger antwortet
+die API mit 410. In gespeicherten Antworten zeigen die Quellen auf die heutige
+Adresse oder stehen ohne Link da, der Antworttext bleibt unverändert.
+
 `raw_text` wird gespeichert, damit wir Protokolle **ohne erneuten Download** mit
 besseren Prompts neu auswerten können. Beschlüsse tragen `vorlage_nr`/`kvonr`, damit
 sie später mit Vorlagen verknüpfbar sind.

@@ -79,6 +79,7 @@ verloren gehen könnten.
 | `update_disposable_domains.py [--schreiben]` | Wegwerf-Domain-Liste (`kern/disposable_email_domains.txt`) aus dem Upstream nachziehen; Vorgabe ist der Bericht |
 | `refresh_sessions.py [--limit N] [--ksinr …]` | Viele vergangene Sitzungen auf einmal neu aus dem Ratsinfo lesen (täglich macht das `check_protocols.py` für 40) — nach einer Änderung am Scraper; tritt für einen Deploy zur Seite und macht beim nächsten Aufruf weiter |
 | `reextract_protocols.py` | Beschlüsse neu extrahieren nach Prompt-Änderung |
+| `fix_decision_redirects.py [--write]` | Einmalig: Weiterleitungen für die im Dezember 2026 verlorenen Beschluss-IDs eintragen und Verweise auf verschwundene Beschlüsse löschen (Bericht-Default) |
 | `build_decisions_fts.py` | Volltext-Index der Beschlüsse neu bauen |
 | `fix_outcome_summaries.py [--probe --limit 20] [--schreiben]` | Kurzfassungen abgelehnter/vertagter Punkte neu schreiben, die das Ergebnis verschweigen, dazu `vote` bei „einstimmig bei N Enthaltungen“ (Bericht-Default; `--probe` misst die Kosten, ohne zu schreiben) |
 | `fix_speech_summaries.py [--schreiben]` | Einzelne automatische Zusammenfassungen von Wortbeiträgen nach dem Protokoll richtigstellen, von Hand geschrieben (Bericht-Default) |
