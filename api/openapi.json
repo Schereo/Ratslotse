@@ -30462,6 +30462,10 @@
                   "null"
                 ]
               },
+              "gone": {
+                "title": "Gone",
+                "type": "boolean"
+              },
               "session_date": {
                 "title": "Session Date",
                 "type": [
@@ -31091,6 +31095,10 @@
               "string",
               "null"
             ]
+          },
+          "gone": {
+            "title": "Gone",
+            "type": "boolean"
           },
           "session_date": {
             "title": "Session Date",
@@ -46713,6 +46721,20 @@
               "null"
             ]
           },
+          "decision_outcome": {
+            "title": "Decision Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "decision_vote": {
+            "title": "Decision Vote",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "documents": {
             "items": {
               "$ref": "#/components/schemas/SessionItemDocument"
@@ -47587,6 +47609,10 @@
                   "string",
                   "null"
                 ]
+              },
+              "gone": {
+                "title": "Gone",
+                "type": "boolean"
               },
               "session_date": {
                 "title": "Session Date",

@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 
 export function Regler({
   id, label, value, min, max, step, onChange,
-  anzeige, ist, marken, wirkung, geaendert,
+  anzeige, wertText, ist, marken, wirkung, geaendert,
 }: {
   id: string;
   label: ReactNode;
@@ -28,6 +28,9 @@ export function Regler({
   onChange: (v: number) => void;
   /** Der Wert rechts neben dem Titel — schon fertig formatiert. */
   anzeige: ReactNode;
+  /** Derselbe Wert für Vorlesegeräte — der Regler selbst kennt nur die
+   *  Abweichung und meldete sonst „0“. */
+  wertText: string;
   /** Wo steht die Stadt heute? (Wert auf der Skala, meist 0.) */
   ist?: { value: number; label: string };
   /** Beschriftung der beiden Anschläge. */
@@ -65,6 +68,7 @@ export function Regler({
         )}
         <input
           id={id} type="range" min={min} max={max} step={step} value={value}
+          aria-valuetext={wertText}
           onChange={(e) => onChange(Number(e.target.value))}
           className="hh-regler absolute inset-0 h-6 w-full"
         />

@@ -278,6 +278,20 @@ def test_ratsgeschichte_findet_zweiten_vornamen_und_perioden(tmp_path):
         store.close()
 
 
+def test_time_in_the_council_before_the_first_mandate_on_record():
+    """The council information system keeps only the later mandate of some
+    members; the sessions attended show the earlier one. Two sessions are a
+    slip in a list and no time in office."""
+    from council.store import CouncilStore
+    before = CouncilStore._before_mandates
+    attended = ["2006-11-20", "2007-10-01", "2008-09-29", "2009-08-31", "2010-06-28", "2011-06-27",
+                "2014-03-24", "2016-12-19"]
+    assert before(attended, "2016-11-01") == [("2006-11-01", "2011-10-31")]
+    # Left in the middle of a term: the last session attended is the end.
+    assert before(["2012-02-27", "2012-12-17", "2013-05-27"], "2016-11-01") == [("2011-11-01", "2013-05-27")]
+    assert before(attended[:2], "2016-11-01") == []
+
+
 def test_sprecher_verzeichnis_der_live_verfolgung():
     """Ab dem 02.11.2026 hört die Live-Verfolgung den neuen Rat: dieselben 52
     Sitze samt Mandatswechseln, die Fraktion aus der Liste oder der

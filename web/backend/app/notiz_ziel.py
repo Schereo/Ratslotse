@@ -41,11 +41,17 @@ def _short(council: CouncilStore, title: str | None) -> str:
     return council.short_title(course.strip_applicant(t)) or t
 
 
+def _gone(council: CouncilStore, target_key: str, title: str) -> NoteTarget:
+    s = council.get_session(int(target_key.split("|", 1)[0])) or {}
+    return {"title": _short(council, title), "committee": s.get("committee"),
+            "session_date": s.get("session_date"), "gone": True}
+
+
 def ziel(council: CouncilStore, target_kind: str, target_key: str, title: str = "") -> NoteTarget | None:
-    """``title``: what the item was called, for one that is gone."""
-    if target_key.endswith(GONE):
-        s = council.get_session(int(target_key.split("|", 1)[0])) or {}
-        return {"title": _short(council, title), "committee": s.get("committee"), "session_date": s.get("session_date")}
+    """``title``: what the item was called, for one that is gone: its number
+    went to another item (``GONE``) or stands on no agenda any more."""
+    if GONE in target_key:
+        return _gone(council, target_key, title)
     target_key = target_key.partition(" (")[0]
     try:
         if target_kind == "agenda_item":
@@ -56,6 +62,6 @@ def ziel(council: CouncilStore, target_kind: str, target_key: str, title: str = 
     except Exception:  # noqa: BLE001 — ohne Titel bleibt die Notiz trotzdem lesbar
         return None
     if not p or not p.get("title"):
-        return None
+        return _gone(council, target_key, title) if target_kind == "agenda_item" and title else None
     return {"title": _short(council, p["title"]), "committee": p.get("committee") or None,
             "session_date": p.get("session_date") or None}

@@ -34,3 +34,10 @@ export function recordYear(values: number[]): number | null {
   const top = Math.max(0, ...values);
   return top > 0 ? values.indexOf(top) : null;
 }
+
+/** "2008", "2008 und 2011"; from three level years on `null` — a list of years
+ *  is no record. */
+export function recordYears(values: number[], first: number): string | null {
+  const top = Math.max(...values), years = values.flatMap((v, i) => (v === top ? [first + i] : []));
+  return years.length > 2 ? null : years.join(" und ");
+}

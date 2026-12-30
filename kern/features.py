@@ -638,7 +638,8 @@ FEATURES: dict[str, Feature] = {
                     "sie im App Store ist). Bis dahin bleiben Changelog-Einträge nur über die App "
                     "(`schalter: app-oeffentlich`) beim Versionsschnitt liegen.",
         fertig_wenn="Die App steht im App Store und die liegen gebliebenen Einträge sind mit "
-                    "`--freigeben app-oeffentlich` ausgeliefert.",
+                    "`--freigeben app-oeffentlich` ausgeliefert. Startseite, Hilfe, "
+                    "Tour und die Seite Themen nennen Push dann wieder.",
         docs="app-und-konten#native-app-swiftui",
     ),
     "startseite-suche": Feature(

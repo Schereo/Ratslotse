@@ -2,6 +2,7 @@
 
 import { Fragment, useState, type CSSProperties, type FormEvent } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { ArrowRight, Search } from "lucide-react";
 import { Aufklapp } from "@/components/aufklapp";
 import { Card, ChartSkeleton, Input, Segmented, Skeleton } from "@/components/ui";
@@ -85,7 +86,7 @@ function YearItems({ word, source, year, total }: { word: string; source: Source
 
 /** The columns stay when the word changes and move to their new height, in the
  *  colour of the field the word belongs to. */
-function Chart({ h, source, note }: { h: History; source: Source; note: string | null }) {
+function Chart({ h, source, note, onSource }: { h: History; source: Source; note: string | null; onSource: (s: Source) => void }) {
   const values = h[source];
   const subject = `${source}-${h.word}`;
   const [picked, setPicked] = useState({ subject, year: peak(values) });
@@ -94,7 +95,18 @@ function Chart({ h, source, note }: { h: History; source: Source; note: string |
   const [box, inView] = useImBild<HTMLDivElement>();
   if (values.every((n) => n === 0)) {
     const where = source === "agenda" ? "auf keiner Tagesordnung" : "in keinem Protokoll einer Debatte";
-    return <p className="pt-6 text-quelle text-foreground">„{h.word}“ habe ich seit {h.first_year} {where} gefunden.</p>;
+    const other: Source = source === "agenda" ? "debate" : "agenda";
+    const there = h[other].reduce((sum, n) => sum + n, 0);
+    return (
+      <div className="pt-6 text-quelle text-foreground">
+        <p>„{h.word}“ habe ich seit {h.first_year} {where} gefunden.</p>
+        {there > 0 && (
+          <button type="button" onClick={() => onSource(other)} className="mt-1 min-h-9 font-medium text-primary hover:underline">
+            {counted(there, other)} {other === "debate" ? "in der Debatte" : "mit dem Wort auf der Tagesordnung"}
+          </button>
+        )}
+      </div>
+    );
   }
   const year = picked.subject === subject ? picked.year : peak(values);
   const shown = over ?? year;
@@ -198,8 +210,18 @@ export function WordHistory({ data, alone = false, start }: {
   /** The word an address asks for (`/analyse?wort=`). */ start?: string;
 }) {
   const { first_word: first } = data;
-  const [word, setWord] = useState(start || first.word);
-  const [source, setSource] = useState<Source>("agenda");
+  // The address keeps word and source, so that coming back from an item finds
+  // the columns as they were.
+  const address = useSearchParams();
+  const [word, setWord] = useState(start || address.get("wort")?.slice(0, 40) || first.word);
+  const [source, setSource] = useState<Source>(address.get("quelle") === "debatte" ? "debate" : "agenda");
+  const note = (w: string, s: Source) => {
+    const here = new URL(window.location.href);
+    here.searchParams.set("wort", w);
+    if (s === "debate") here.searchParams.set("quelle", "debatte"); else here.searchParams.delete("quelle");
+    window.history.replaceState(null, "", here);
+  };
+  const chooseSource = (s: Source) => { setSource(s); note(word, s); };
   const [input, setInput] = useState("");
   const { data: h, loading, error } = useFetch<History>(historyUrl(word), { quiet: true, initial: { path: historyUrl(first.word), data: first } });
   // The last word stays until the next one is counted, so that its columns can move over.
@@ -211,6 +233,7 @@ export function WordHistory({ data, alone = false, start }: {
     if (next !== word && !alone) reportUiEvent("trend_word_counted");
     setWord(next);
     if (from) setSource(from);
+    note(next, from ?? source);
   };
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -225,7 +248,7 @@ export function WordHistory({ data, alone = false, start }: {
         <div>
           <Head of="word" level={alone ? 2 : 3} text={source === "agenda" ? undefined : "In wie vielen Wortbeiträgen es laut Protokoll vorkam."} />
         </div>
-        <Segmented value={source} onChange={setSource} options={[
+        <Segmented value={source} onChange={chooseSource} options={[
           { value: "agenda", label: "Tagesordnung" }, { value: "debate", label: "Debatte" },
         ]} />
       </div>
@@ -249,8 +272,8 @@ export function WordHistory({ data, alone = false, start }: {
         ))}
       </div>
       {/* The height of the chart, so that the next word does not make the page jump. */}
-      <div className={WORD_CHART} style={fieldColour(shown?.field)}>
-        {shown ? <Chart h={shown} source={source} note={minutes} />
+      <div aria-busy={loading} className={cn(WORD_CHART, "transition-opacity", loading && shown && "opacity-60")} style={fieldColour(shown?.field)}>
+        {shown ? <Chart h={shown} source={source} note={minutes} onSource={chooseSource} />
           : loading ? <div className="pt-6"><ChartSkeleton bars={12} /></div>
             : <p role="alert" className="pt-6 text-quelle text-foreground">{error instanceof ApiError ? error.message : "Das hat nicht geklappt. Versuch es noch einmal."}</p>}
       </div>

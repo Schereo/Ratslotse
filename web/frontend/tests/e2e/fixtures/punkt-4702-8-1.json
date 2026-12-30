@@ -62,6 +62,8 @@
   "next_on_agenda": null
  },
  "decision_id": 9487,
+ "decision_outcome": "accepted",
+ "decision_vote": "majority",
  "history": [
   {
    "ksinr": 4653,

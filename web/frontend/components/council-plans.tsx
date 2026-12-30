@@ -98,7 +98,7 @@ function AroundRows({ rows, next }: { rows: AroundRow[]; next?: boolean }) {
 /** So many on each side of today. */
 const SIDE = 2;
 
-function Stage({ data }: { data: PlanOverview }) {
+function Stage({ data, onCounter }: { data: PlanOverview; onCounter: () => void }) {
   // Towards today: the oldest first, the latest right beside the line.
   const past = data.recent.slice(0, SIDE).reverse().map((r): AroundRow => ({
     key: `${r.plan_key}-${r.date}-${r.template_number ?? r.title}`, planKey: r.plan_key,
@@ -113,7 +113,7 @@ function Stage({ data }: { data: PlanOverview }) {
         <ul className={COUNTERS}>
           {data.groups.filter((g) => g.plans.length > 0).map((g) => (
             <li key={g.key}>
-              <a href={`#plans-${g.key}`} className="group block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <a href={`#plans-${g.key}`} onClick={onCounter} className="group block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <span className={COUNT}>{g.plans.length}</span>
                 <span className={cn(COUNT_LABEL, "group-hover:text-primary")}>{COUNTER_LABELS[g.key]}</span>
               </a>
@@ -448,7 +448,7 @@ export function PlansView() {
   return (
     <PlanZoomProvider years={years} today={data.axis.today}>
     <div className={PAGE}>
-      <Stage data={data} />
+      <Stage data={data} onCounter={() => { setField(null); setView("status"); }} />
       <div className="space-y-1.5">
         <FieldChips data={data} field={field} setField={(f) => change(() => setField(f))} />
         <ViewChips views={data.views} view={view} setView={(v) => change(() => setView(v))} />

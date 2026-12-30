@@ -60,6 +60,7 @@ import { Treemap, type TreemapKnoten } from "@/components/grafik/treemap";
 import { Beleg } from "@/components/haushalt/source";
 import { useErklaerAnker } from "@/lib/erklaer-anker";
 import { useProgramm } from "@/lib/use-programm";
+import { cn } from "@/lib/utils";
 
 /** Eine Zeile der Vorhaben-Liste.
  *
@@ -325,7 +326,14 @@ export function Vorhaben({
       {/* Die Kachelfläche (GB-08): Fläche = Gesamtsumme, Farbe = Teilhaushalt,
           Suchtreffer per Umriss. Mobil rendert die Komponente stattdessen die
           Rangliste mit Schiene — gleiche Daten, gleiche Sortierung. */}
-      <div className="mt-3.5">
+      {/* Direkt unter dem Feld: Unter der Kachelfläche stand die Antwort am
+          Telefon anderthalb Bildschirme tiefer, es sah aus, als passiere nichts. */}
+      <p role="status" className={cn("text-[12px] text-muted-foreground", suchend && "mt-3.5")}>
+        {suchend && (treffer.length === 0
+          ? `Kein Vorhaben ${effJahr} enthält „${wort.trim()}“.`
+          : `${treffer.length} Vorhaben ${effJahr} — über alle Bereiche.`)}
+      </p>
+      <div className={cn("mt-3.5", suchend && "mobil:hidden")}>
         <Treemap
           knoten={knoten}
           farbe={(gruppe) => {
@@ -346,13 +354,7 @@ export function Vorhaben({
         />
       </div>
 
-      {suchend ? (
-        <p className="mt-3.5 text-[12px] text-muted-foreground">
-          {treffer.length === 0
-            ? `Kein Vorhaben ${effJahr} enthält „${wort.trim()}“.`
-            : `${treffer.length} Vorhaben ${effJahr} — über alle Bereiche.`}
-        </p>
-      ) : summe && aktiv != null ? (
+      {suchend ? null : summe && aktiv != null ? (
         // Die Summe des Bereichs steht als Zahl DES DOKUMENTS da, nicht als
         // unsere Addition der Liste darunter (die ergäbe dieselbe Zahl ein
         // zweites Mal — s. Kopf von lib/haushalt-investitionsprogramm.ts).

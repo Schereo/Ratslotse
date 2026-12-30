@@ -80,6 +80,20 @@ def _ziel(target_kind: str, target_key: str) -> None:
         raise HTTPException(422, "Unbekanntes Ziel.")
 
 
+#: Behind the number of a note whose item is gone (``council/item_place.py``):
+#: „ (entfallen)", „ (2)" or both.
+_LEFT_RE = re.compile(r"^(?P<item>.+?)(?: \(entfallen\))?(?: \(\d{1,3}\))?$")
+
+
+def _left_behind(target_kind: str, target_key: str) -> bool:
+    """Whether this is a note no page shows any more: „Meine Notizen" is the
+    only place left to read and delete it."""
+    if target_kind != "agenda_item" or not (m := _LEFT_RE.match(target_key)) or m["item"] == target_key:
+        return False
+    _ziel(target_kind, m["item"])
+    return True
+
+
 def _keys(row: dict) -> NoteKeys:
     """Eine fehlende Verpackung steht in der Tabelle als leere Zeichenkette
     (die Spalten sind NOT NULL) und geht als ``None`` hinaus."""
@@ -311,11 +325,13 @@ def delete_note(target_kind: TargetKind, target_key: str, kind: NoteKind, reques
     Ohne beide (App bis 12/2026) löscht es, was da ist."""
     _an()
     notes_write_limiter.check(request, subject=user["id"])
-    _ziel(target_kind, target_key)
+    left = _left_behind(target_kind, target_key)
+    if not left:
+        _ziel(target_kind, target_key)
     keys = store.get_note_keys(user["id"]) if key_version is not None else None
     if keys and keys["key_version"] != key_version:
         raise HTTPException(status.HTTP_409_CONFLICT, "Die Schlüssel haben sich geändert — bitte neu laden.")
-    where, _ = place(store, council, target_kind, target_key, title)
+    where = target_key if left else place(store, council, target_kind, target_key, title)[0]
     ok, row = store.delete_note(user["id"], target_kind, where, kind, base_version=version)
     if not ok:
         raise HTTPException(status.HTTP_409_CONFLICT,

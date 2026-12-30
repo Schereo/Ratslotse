@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { FACTIONS_URL } from "@/lib/analysis-urls";
 import { AbrufFehler } from "@/components/abruf-fehler";
@@ -25,7 +26,15 @@ export type Overview = ApiAntwort<"/council/factions">;
 export function PartiesView() {
   const { user } = useAuth();
   const { data, loading, error, refetch } = useFetch<Overview>(FACTIONS_URL, { shared: true });
-  const [term, setTerm] = useState<"now" | "previous">("now");
+  // In the address, so that coming back from a motion finds the same term.
+  const address = useSearchParams();
+  const [term, setShown] = useState<"now" | "previous">(address.get("zeit") === "vorher" ? "previous" : "now");
+  const setTerm = (next: "now" | "previous") => {
+    setShown(next);
+    const here = new URL(window.location.href);
+    if (next === "previous") here.searchParams.set("zeit", "vorher"); else here.searchParams.delete("zeit");
+    window.history.replaceState(null, "", here);
+  };
   const [active, setActive] = useState<string | null>(null);
   if (loading) return <PartiesSkeleton />;
   if (!data) return <AbrufFehler error={error} onRetry={refetch} was="Diese Übersicht" />;

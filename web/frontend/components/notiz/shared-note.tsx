@@ -20,6 +20,7 @@ import { Awareness } from "y-protocols/awareness";
 import { Check, Copy, Link2, Loader2, LogOut, Share2, Trash2, UserPlus, Users, X } from "lucide-react";
 import { Aufklapp } from "@/components/aufklapp";
 import { NoteField } from "@/components/notiz/note-field";
+import { toast } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import type { NoteDocument } from "@/lib/doc-ref";
 import { makeInvite, unwrapForMe, type NoteKey } from "@/lib/shared-note-crypto";
@@ -118,7 +119,11 @@ function Live({ note, nk, dk, keyVersion, meId, meName, rows, documents, seed, o
       onStatus: (s) => {
         setStatus(s);
         if (s === "online") setSynced(true);
-        if (s === "removed") onChangedRef.current();
+        if (s === "removed") {
+          // The view closes at once; without a word the text would seem lost.
+          toast("Du hast keinen Zugriff mehr auf die gemeinsame Notiz.");
+          onChangedRef.current();
+        }
       },
       onPresence: setOnline,
       onPending: () => onChangedRef.current(),

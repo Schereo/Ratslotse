@@ -23,7 +23,7 @@ import { schlossMeldung } from "@/components/notiz/notiz-schloss";
 import { notizVerpackungMitKontoPasskey } from "@/lib/passkey";
 import { useFeature } from "@/lib/features";
 import {
-  addPasskey, deletePasskey, fetchKeys, lock, MIN_PASSPHRASE, noteAad, OUTCOME_LABEL, resetNotes, rewrapKeys, sessionKey, setRecovery,
+  addPasskey, deletePasskey, fetchKeys, lock, MIN_PASSPHRASE, noteAad, OUTCOME_LABEL, rememberedKey, resetNotes, rewrapKeys, setRecovery,
   type NoteKeysState, type TranscriptDoc,
 } from "@/lib/notizen";
 import type { ApiAntwort } from "@/lib/vertrag";
@@ -196,7 +196,7 @@ export function NotizenVerwalten() {
 
           <div className="flex flex-wrap gap-2">
             <button type="button" className={KNOPF} disabled={arbeit} onClick={() => schritt(async () => {
-              const dk = sessionKey(owner, k.key_version) ?? await exportierbar();
+              const dk = await rememberedKey(owner, k.key_version).catch(() => null) ?? await exportierbar();
               if (!dk) return;
               const { notes } = await api.get<ApiAntwort<"/notes">>("/notes");
               const klar = await Promise.all(notes.map(async (n) => {

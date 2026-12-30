@@ -132,7 +132,7 @@ export function TourEinladung() {
           {/* Der Weg zurück, falls jemand ablehnt — genau der, der vorher
               niemandem auffiel. */}
           <p className="wl-r3 mt-4 text-[11.5px] leading-snug text-muted-foreground">
-            Die Tour findest du später auf der Übersicht unter „Erste Schritte“.
+            Die Tour findest du später auf „Heute“ unter „Erste Schritte“.
           </p>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>

@@ -108,6 +108,13 @@ export default function HaushaltPage() {
   // darunter ist für beide Fassungen derselbe.
   const kompakt = useKompakt();
   const [year, setJahr] = useState<number | null>(null);
+  // The year stands in the address (`?year=`, as on /haushalt/plan-ist), so
+  // that a reload or a shared link keeps it. Read after mounting: the page is
+  // prerendered without a query.
+  useEffect(() => {
+    const y = Number(new URLSearchParams(window.location.search).get("year"));
+    if (Number.isInteger(y) && y > 1990) setJahr(y);
+  }, []);
   // Das Jahr, mit dem verglichen wird: das zuvor gezeigte. Kein Schalter —
   // wer ein Jahr anklickt und dann ein zweites, sieht das erste als Schatten
   // hinter den Balken (Tims Wunsch 04.12.2026: zwei Jahre vergleichen, „ich
@@ -118,7 +125,7 @@ export default function HaushaltPage() {
   // § 6) — sie stand auf dem Telefon 73 px über den Rand, hart angeschnitten.
   const jahrLeiste = useRef<HTMLDivElement>(null);
 
-  const aktJahr = year ?? years[years.length - 1] ?? null;
+  const aktJahr = (year != null && (years.length === 0 || years.includes(year)) ? year : null) ?? years[years.length - 1] ?? null;
   const istEntwurf = entwurf != null && aktJahr === entwurf.year;
   // Dieselben Daten, um das Entwurfsjahr ergänzt: Was nach `years[jahr]`
   // greift (Flussbild), findet den Entwurf dort wie einen Plan.
@@ -308,6 +315,10 @@ export default function HaushaltPage() {
                       if (y === aktJahr) return;
                       setVergleich(aktJahr);
                       setJahr(y);
+                      const hier = new URL(window.location.href);
+                      if (y === years[years.length - 1]) hier.searchParams.delete("year");
+                      else hier.searchParams.set("year", String(y));
+                      window.history.replaceState(null, "", hier);
                     }}
                     className={cn(
                       "whitespace-nowrap rounded-full px-3 py-1 text-[12.5px]",

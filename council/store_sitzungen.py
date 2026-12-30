@@ -2371,6 +2371,8 @@ class SitzungenMixin(StoreBasis):
             "item": {**punkt, "item_number": nr},
             "course_item": kurs["items"][nr],
             "decision_id": beschluss["id"] if beschluss else None,
+            "decision_outcome": beschluss["outcome"] if beschluss else None,
+            "decision_vote": beschluss["vote"] if beschluss else None,
             "history": self._punkt_vorgeschichte(sitzung, punkt, kurs["items"][nr]),
             "documents": self._punkt_unterlagen(punkt, kurs["items"][nr], int(ksinr)),
             "template_fields": self._punkt_vorlage_felder(punkt, int(ksinr), nr),

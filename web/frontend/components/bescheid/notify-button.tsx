@@ -78,9 +78,15 @@ export function NotifyScope({ targets, children }: { targets: NotifyTargets; chi
   const [open, setOpen] = useState(false);
   // The first tap waits for the answer to "is something on already?".
   const [tapped, setTapped] = useState(false);
+  // Only the first tap on this page switches on; from then on the bell opens and
+  // closes. Whoever has switched off in the choice and looks again stays off.
+  const decided = useRef("");
+  const target = rows[0] ? JSON.stringify(rows[0].target) : "";
   useEffect(() => {
     if (!tapped || !state.ready) return;
     setTapped(false);
+    if (decided.current === target) return;
+    decided.current = target;
     if (!on && rows[0] && !state.reports(rows[0].target)) flip({ ...rows[0].target, on: true, bell: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the tap is the event, not the state behind it
   }, [tapped, state.ready]);

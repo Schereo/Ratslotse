@@ -9,7 +9,7 @@ import { useFetch } from "@/lib/use-fetch";
 import { useImBild } from "@/lib/use-im-bild";
 import { cn } from "@/lib/utils";
 import type { ApiAntwort } from "@/lib/vertrag";
-import { recordYear, roadAt, roadOver } from "@/lib/word-ride";
+import { recordYear, recordYears, roadAt, roadOver } from "@/lib/word-ride";
 
 type History = ApiAntwort<"/council/trends/word">;
 
@@ -104,6 +104,7 @@ export function WordRide({ first, words }: { first: History; words: string[] }) 
   const [before, setBefore] = useState(first);
   if (data && data !== before) setBefore(data);
   const h = data ?? before, record = recordYear(h.agenda), most = record === null ? 0 : h.agenda[record];
+  const years = recordYears(h.agenda, h.first_year);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (input.trim()) setWord(input.trim());
@@ -116,7 +117,9 @@ export function WordRide({ first, words }: { first: History; words: string[] }) 
         <p aria-live="polite" className={cn("mt-1 min-h-12 text-pretty text-quelle text-foreground transition-opacity [overflow-wrap:anywhere]", loading && "opacity-60")}>
           {!data && !loading ? (error instanceof ApiError ? error.message : "Das hat nicht geklappt. Versuch es noch einmal.")
             : record === null ? `„${h.word}“ habe ich seit ${h.first_year} auf keiner Tagesordnung gefunden.`
-              : <>„{h.word}“ stand {most > 1 ? "am öftesten" : "zuerst"} <b className="font-semibold">{h.first_year + record}</b> auf der Tagesordnung: in <b className="font-semibold">{most === 1 ? "einer Sitzung" : `${most} Sitzungen`}</b>.</>}
+              : most === 1 ? <>„{h.word}“ stand zuerst <b className="font-semibold">{h.first_year + record}</b> auf der Tagesordnung: in <b className="font-semibold">einer Sitzung</b>.</>
+                : years ? <>„{h.word}“ stand am häufigsten <b className="font-semibold">{years}</b> auf der Tagesordnung: {years.length > 4 && "jeweils "}in <b className="font-semibold">{most} Sitzungen</b>.</>
+                  : <>„{h.word}“ stand in mehreren Jahren in <b className="font-semibold">{most} Sitzungen</b> auf der Tagesordnung, öfter nie.</>}
         </p>
         {/* Without JavaScript the form leads to the word search itself. */}
         <form action="/analyse" onSubmit={submit} role="search" className="relative mt-3">
