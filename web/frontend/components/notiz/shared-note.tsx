@@ -253,7 +253,7 @@ const datum = (iso: string) => new Date(iso.endsWith("Z") ? iso : `${iso}Z`).toL
   { day: "numeric", month: "long" });
 
 const PRIMAER = "inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60";
-const FELD = "h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-3 text-sm";
+const FELD = "h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-3 text-base maus:text-sm";
 
 function EinladenInhalt({ note, nk, doc, meId, onDone }: {
   note: SharedNote; nk: NoteKey; doc: Y.Doc; meId: number; onDone: () => void;
@@ -357,7 +357,7 @@ function EinladenInhalt({ note, nk, doc, meId, onDone }: {
           <div className="flex gap-2">
             <label className="contents">
               <span className="sr-only">Einladungslink</span>
-              <input readOnly value={link.url} onFocus={(e) => e.currentTarget.select()} className={cn(FELD, "font-mono text-xs")} />
+              <input readOnly value={link.url} onFocus={(e) => e.currentTarget.select()} className={cn(FELD, "font-mono maus:text-xs")} />
             </label>
             <button type="button" onClick={kopieren} className={PRIMAER} aria-label={kopiert ? "Kopiert" : "Link kopieren"}>
               {kopiert ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
@@ -435,7 +435,7 @@ function MitgliederInhalt({ note, meId, online, onDone }: {
                 className="inline-flex h-11 items-center rounded-lg bg-destructive px-4 text-sm font-medium text-destructive-foreground hover:bg-destructive/90">
                 Löschen
               </button>
-              <button type="button" className={KNOPF} onClick={() => setLoeschen(false)}>Abbrechen</button>
+              <button type="button" autoFocus className={KNOPF} onClick={() => setLoeschen(false)}>Abbrechen</button>
             </div>
           )}
         </div>

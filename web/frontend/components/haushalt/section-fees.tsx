@@ -29,7 +29,7 @@
 //     einer einzelnen Division zeigt ihre Karte deshalb die ausdrücklich
 //     benannten Tarife aus Anlage 4.
 
-import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
+import { AbschnittFehler, AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import { useMemo } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -261,8 +261,8 @@ function BereichsKarte({ zeilen, tarife, herkunftFuer }: {
   );
 }
 
-export function GebuehrenAbschnitt({ data, loading }: {
-  data: GebuehrenDaten | null; loading: boolean;
+export function GebuehrenAbschnitt({ data, loading, error, refetch }: {
+  data: GebuehrenDaten | null; loading: boolean; error: unknown; refetch: () => void;
 }) {
   const nachBereich = useMemo(() => {
     const zeilen = data?.fees ?? [];
@@ -280,6 +280,7 @@ export function GebuehrenAbschnitt({ data, loading }: {
       .map(([, v]) => v);
   }, [data]);
 
+  if (gescheitert(data, error)) return <AbschnittFehler onRetry={refetch} />;
   if (loading) {
     return <AbschnittLaedt>
       Gebührenberechnungen werden geladen …

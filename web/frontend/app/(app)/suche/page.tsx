@@ -51,7 +51,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   if (!q) {
     return {
       title: "Suche im Oldenburger Ratsarchiv | Ratslotse",
-      description: "Beschlüsse des Oldenburger Stadtrats und seiner Ausschüsse seit 2006 nach Stichwort finden — ohne Konto.",
+      description: "Beschlüsse des Oldenburger Stadtrats und seiner Ausschüsse seit 2006 nach Stichwort finden.",
       alternates: { canonical: sucheHref() },
     };
   }

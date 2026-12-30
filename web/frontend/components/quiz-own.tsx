@@ -179,7 +179,7 @@ function QuestionEditor({ open, initial, editId, onClose, onSaved }: {
         <label className="block text-sm font-medium text-foreground">
           Kategorie
           <select value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })}
-            className="mt-1.5 h-10 w-full rounded-lg border border-input bg-card px-3 text-base text-foreground sm:text-sm">
+            className="mt-1.5 h-10 w-full rounded-lg border border-input bg-card px-3 text-base text-foreground maus:text-sm">
             {CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_LABEL[c] ?? c}</option>)}
           </select>
         </label>
@@ -281,7 +281,7 @@ function QuestionEditor({ open, initial, editId, onClose, onSaved }: {
         <label className="block text-sm font-medium text-foreground">
           Ort <span className="font-normal text-muted-foreground">(optional)</span>
           <select value={draft.district} onChange={(e) => setDraft({ ...draft, district: e.target.value })}
-            className="mt-1.5 h-10 w-full rounded-lg border border-input bg-card px-3 text-base text-foreground sm:text-sm">
+            className="mt-1.5 h-10 w-full rounded-lg border border-input bg-card px-3 text-base text-foreground maus:text-sm">
             <option value="">Stadtweit</option>
             {allOrtsbereiche.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>

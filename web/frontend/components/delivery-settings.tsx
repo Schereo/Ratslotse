@@ -85,12 +85,9 @@ export function DeliverySettings() {
       toast.error(err instanceof ApiError ? err.message : "Konnte nicht gespeichert werden."),
   });
 
-  const toggleKind = (key: string, next: boolean) => {
-    const alle = Object.fromEntries(
-      (prefsQuery.data?.kinds ?? []).map((k) => [k.key, k.key === key ? next : k.enabled]),
-    );
-    kindMutation.mutate(alle);
-  };
+  // Only what was switched: the server merges it. Sending the whole list put
+  // back what a second window had changed in the meantime.
+  const toggleKind = (key: string, next: boolean) => kindMutation.mutate({ [key]: next });
 
   // ?zeig= aus der URL — Deep-Link aus den E-Mails („Mein Konto"-Fußzeile,
   // „Nur Änderungs-Meldungen abschalten"): zum gemeinten Schalter springen und

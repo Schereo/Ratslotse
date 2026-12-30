@@ -35,7 +35,7 @@ export function Head({ of, id, sign, text, level = of === "newWords" ? 4 : 3, cl
   );
 }
 
-export const CONTESTED = "Mit den meisten Gegenstimmen beschlossen";
+export const CONTESTED = "Mit den meisten Gegenstimmen beschlossen, letzte zwölf Monate";
 export const PAGE = "space-y-4 @container";
 export const PAIR = "grid gap-4 @4xl:grid-cols-2";
 export const STAGE = "hh-tafel trend-stage rounded-[18px] p-4 sm:p-6";

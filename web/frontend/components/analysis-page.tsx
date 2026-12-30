@@ -13,7 +13,7 @@ import { TrendsSkeleton } from "@/components/trends/skeleton";
 import { FACTIONS_URL, GOALS_URL, PLANS_URL, ROSTER_URL, TOPICS_URL, TRENDS_URL } from "@/lib/analysis-urls";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { featureAktiv, useAppConfig } from "@/lib/features";
+import { featureAktiv, useAppConfig, useConfigPending } from "@/lib/features";
 import type { Topic } from "@/lib/types";
 import { usePreload } from "@/lib/use-fetch";
 
@@ -33,8 +33,9 @@ export type ViewName = keyof typeof VIEWS;
  *  schon geantwortet hat — bis dahin steht das Bild der Pläne da. */
 export function useAnalysisView(sub: AnalysisSub): { name: ViewName; known: boolean } {
   const config = useAppConfig();
+  const pending = useConfigPending();
   if (sub !== "ziele") return { name: sub, known: true };
-  return { name: config.isPending || featureAktiv(config.data, "plaene") ? "plaene" : "ziele", known: !config.isPending };
+  return { name: pending || featureAktiv(config.data, "plaene") ? "plaene" : "ziele", known: !pending };
 }
 
 /** Ask for the data of a view before its code has arrived. */

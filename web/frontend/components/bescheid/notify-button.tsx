@@ -32,6 +32,8 @@ import { Aufklapp } from "@/components/aufklapp";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useAuth } from "@/lib/auth";
 import { useFeature } from "@/lib/features";
+import { isUsable } from "@/lib/onboarding-state";
+import { forgetTarget } from "@/lib/return-target";
 import { reportUiEvent } from "@/lib/ui-events";
 import { useTelefonBreite } from "@/lib/use-ultra";
 import { cn } from "@/lib/utils";
@@ -72,7 +74,8 @@ export function NotifyScope({ targets, children }: { targets: NotifyTargets; chi
   // have this kind of report turned off, or mail and push altogether.
   // A committee reports its agendas, not this matter: it only makes the bell
   // ring where it is the obvious thing itself (the page of a session).
-  const on = !!user && user.delivery_channel !== "off" && rows.some((r, i) =>
+  const usable = isUsable(user);
+  const on = usable && user?.delivery_channel !== "off" && rows.some((r, i) =>
     (i === 0 || r.target.kind !== "committee") && state.reports(r.target));
 
   const [open, setOpen] = useState(false);
@@ -83,7 +86,7 @@ export function NotifyScope({ targets, children }: { targets: NotifyTargets; chi
   const decided = useRef("");
   const target = rows[0] ? JSON.stringify(rows[0].target) : "";
   useEffect(() => {
-    if (!tapped || !state.ready) return;
+    if (!tapped || !state.ready || !usable) return;
     setTapped(false);
     if (decided.current === target) return;
     decided.current = target;
@@ -101,15 +104,22 @@ export function NotifyScope({ targets, children }: { targets: NotifyTargets; chi
   }, [offers, user]);
 
   // Back from signing up (`notify-choice.tsx`): the choice stands open, nothing
-  // is switched on by an address.
+  // is switched on by an address. Until the address is confirmed the parameter
+  // stays: confirming draws the page anew, and the choice opens again.
+  const returned = useRef(false);
   useEffect(() => {
     if (!offers || loading || !user) return;
     const url = new URL(window.location.href);
     if (!url.searchParams.has(RETURN_PARAM)) return;
-    url.searchParams.delete(RETURN_PARAM);
-    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    if (usable) {
+      url.searchParams.delete(RETURN_PARAM);
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+      forgetTarget();
+    }
+    if (returned.current) return;
+    returned.current = true;
     setOpen(true);
-  }, [offers, loading, user]);
+  }, [offers, loading, user, usable]);
 
   useEffect(() => {
     if (!open || !phone) return; // from `sm` the popover has its own Esc

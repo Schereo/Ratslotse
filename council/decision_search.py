@@ -399,6 +399,25 @@ def suggest_typo_correction(conn, query: str) -> str | None:
     return vocab_map[matches[0]] if matches else None
 
 
+_JOINED_STREET = re.compile(r"\b([A-ZÄÖÜa-zäöü]{2,}er)(?:stra(?:ß|ss)e|str\.)", re.IGNORECASE)
+
+
+def split_street(conn, query: str) -> str:
+    """„Cloppenburgerstraße“ → „Cloppenburger Straße“, if that is a street we
+    know and the joined one is not („Kaiserstraße“ stays)."""
+    def split(m: re.Match[str]) -> str:
+        first = m[1][0].upper() + m[1][1:].lower()
+        try:
+            names = {r[0] for r in conn.execute(
+                "SELECT name FROM council_locations WHERE name IN (?, ?)", (f"{first} Straße", f"{first}straße"))}
+        except sqlite3.OperationalError as fehler:
+            if not tabelle_fehlt(fehler):
+                raise
+            names = set()
+        return f"{first} Straße" if names == {f"{first} Straße"} else m[0]
+    return _JOINED_STREET.sub(split, query or "")
+
+
 def _fts_ids(conn, match: str, limit: int = 200) -> list[int]:
     try:
         rows = conn.execute(
@@ -421,6 +440,8 @@ def resolve_search_where(
     """Gemeinsame Kaskade für ``search_decisions`` und ``count_decisions``,
     damit Trefferzahl und Trefferliste niemals auseinanderlaufen:
 
+    0. „Cloppenburgerstraße“ als „Cloppenburger Straße“ gelesen — vorweg, weil
+       ein, zwei Titel mit derselben Schreibweise die Kaskade sonst beenden.
     1. Strenge LIKE-Suche (inkl. Synonyme & Mehrwort-Synonyme).
     2. Bei 0 Treffern: ae/oe/ue als Umlaut gelesen, dann Fragewörter
        streichen (falls Frage) bzw. entspannte LIKE-Suche (3/4 der Begriffe,
@@ -430,6 +451,15 @@ def resolve_search_where(
     4. Bei 0 Treffern und einem einzelnen Wort ≥ 6 Zeichen: Tippfehler-Rückfall
        gegen bekannte Oldenburger Entitäten/Orte.
     """
+    street = split_street(conn, query)
+    if street != (query or ""):
+        w, p, n, corrected = resolve_search_where(conn, where_for, street)
+        if n:
+            # Plus the few titles that write it joined themselves.
+            joined, joined_p = where_for(query, False)
+            w, p = f"WHERE ({w.removeprefix('WHERE ')}) OR ({joined.removeprefix('WHERE ')})", [*p, *joined_p]
+            return w, p, count_rows(conn, w, p), corrected or street
+
     where0, params0 = where_for(query, False)
     n = count_rows(conn, where0, params0)
     if n or not (query or "").strip():

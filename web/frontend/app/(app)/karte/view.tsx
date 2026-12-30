@@ -69,22 +69,22 @@ export default function KarteView() {
   // (auth/me → app-config → Seitendaten). Dieselben Schlüssel wie in `Buehne`,
   // react-query legt die Abrufe zusammen. Die Endpunkte prüfen den Schalter
   // nicht; ist er aus, bleibt es beim 404 hier unten.
-  const fetchEarly = cfg.isPending || (cfg.isSuccess && featureAktiv(cfg.data, "mein-viertel"));
+  const fetchEarly = cfg.isPending || featureAktiv(cfg.data, "mein-viertel");
   useUebersicht(fetchEarly);
   useTafel(fetchEarly ? sp.get("ort") : null);
   // `undefined` heißt „noch nicht geladen" und wäre AUS — ein notFound() in
   // diesem Moment träfe jeden beim ersten Aufruf. Deshalb erst nach Antwort.
-  if (cfg.isSuccess && !featureAktiv(cfg.data, "mein-viertel")) notFound();
+  if (cfg.data && !featureAktiv(cfg.data, "mein-viertel")) notFound();
   // Das Polster, das die randlose Hülle hier nicht mehr gibt (lib/vollbreit.ts).
   // Scheitert die Konfiguration, blieb hier bis 10/2026 das Skelett für immer.
-  if (cfg.isError) {
+  if (cfg.isError && !cfg.data) {
     return (
       <div className={SEITEN_POLSTER}>
         <AbrufFehler error={cfg.error} onRetry={() => void cfg.refetch()} was="Die Karte" />
       </div>
     );
   }
-  if (!cfg.isSuccess) return <div className={SEITEN_POLSTER}><DetailSkeleton /></div>;
+  if (!cfg.data) return <div className={SEITEN_POLSTER}><DetailSkeleton /></div>;
   return <Buehne />;
 }
 

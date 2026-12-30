@@ -8,6 +8,7 @@
 
 import { einladungenRaeumen } from "@/lib/einladung-merken";
 import { clearPending } from "@/lib/note-pending";
+import { forgetTarget } from "@/lib/return-target";
 
 /** Gespräche und ihre Zuordnung — gehören dem Konto, nicht dem Tab. */
 const GESPRAECHE = [
@@ -59,6 +60,7 @@ export function kontoDatenRaeumen({ mitEntwurf }: { mitEntwurf: boolean }): void
   // Notizen, die der Server noch nicht hat: verschlüsselt, aber die des Kontos.
   if (mitEntwurf) clearPending();
   if (mitEntwurf) verlaufRaeumen();
+  if (mitEntwurf) forgetTarget();
   // Und gemerkte Einladungen zu gemeinsamen Notizen: Ihr Geheimnis öffnet
   // die Notiz für jedes Konto, das es hat.
   if (mitEntwurf) einladungenRaeumen();

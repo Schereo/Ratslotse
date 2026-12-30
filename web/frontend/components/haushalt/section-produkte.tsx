@@ -50,7 +50,7 @@
 // oder bloße Paragraphen-Nummern wie „§§ 2 (3),17,18,42 …" —, bleibt der
 // Absatz, wie er ist. Geraten wird nichts, und kein Wort ändert sich.
 
-import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
+import { AbschnittFehler, AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -768,7 +768,7 @@ export function ProdukteAbschnitt() {
     return `/council/budget/products?${p}`;
   }, [year, entprellt, office, spielraum, nr]);
 
-  const { data, loading } = useFetch<ProdukteAntwort>(abfrage, { shared: abfrage === PRODUKTE_URL });
+  const { data, loading, error, refetch } = useFetch<ProdukteAntwort>(abfrage, { shared: abfrage === PRODUKTE_URL });
   // EIN Zähler für Hero, Einleitung, Amt-Filter und Trefferzeile: die
   // ungefilterte Liste. Die Amts-Facetten zählten nur Produkte MIT Amt (70),
   // die Liste zeigte 77 — die sieben nicht rechtsfähigen Stiftungen haben
@@ -797,6 +797,8 @@ export function ProdukteAbschnitt() {
       .map((x) => x.p);
   }, [leer, alleDaten, entprellt]);
 
+  if (gescheitert(uebersicht.data, uebersicht.error)) return <AbschnittFehler onRetry={uebersicht.refetch} />;
+  if (gescheitert(data, error)) return <AbschnittFehler onRetry={refetch} />;
   if (uebersicht.loading || (loading && !data)) {
     return <AbschnittLaedt>Produkte werden geladen …</AbschnittLaedt>;
   }
@@ -874,7 +876,7 @@ export function ProdukteAbschnitt() {
               onChange={(e) => setSuche(e.target.value)}
               placeholder="Archiv, Feuerwehr, Schwimmbad …"
               aria-label="Produkte durchsuchen"
-              className="h-11 w-full rounded-xl border border-border bg-background pl-9 pr-3 text-[14px] outline-none transition-colors focus:border-primary/50"
+              className="h-11 w-full rounded-xl border border-border bg-background pl-9 pr-3 text-base maus:text-[14px] outline-none transition-colors focus:border-primary/50"
             />
           </label>
 
@@ -884,7 +886,7 @@ export function ProdukteAbschnitt() {
                 Amt
               </span>
               <select value={office} onChange={(e) => setAmt(e.target.value)}
-                className="h-9 w-full rounded-lg border border-border bg-background px-2 text-[12.5px] outline-none focus:border-primary/50">
+                className="h-9 w-full rounded-lg border border-border bg-background px-2 text-base maus:text-[12.5px] outline-none focus:border-primary/50">
                 <option value="">Alle Ämter ({gesamt})</option>
                 {aemter.map((a) => (
                   <option key={a.office} value={a.office}>{a.office} ({a.count})</option>
@@ -896,7 +898,7 @@ export function ProdukteAbschnitt() {
                 Spielraum der Stadt
               </span>
               <select value={spielraum} onChange={(e) => setSpielraum(e.target.value as Spielraum | "")}
-                className="h-9 w-full rounded-lg border border-border bg-background px-2 text-[12.5px] outline-none focus:border-primary/50">
+                className="h-9 w-full rounded-lg border border-border bg-background px-2 text-base maus:text-[12.5px] outline-none focus:border-primary/50">
                 <option value="">Egal</option>
                 {STUFEN.map((s) => (
                   <option key={s} value={s} disabled={!stufen[s]}>

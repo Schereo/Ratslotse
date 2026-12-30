@@ -386,8 +386,10 @@ class Word:
             wrong = _FALSE_FRIENDS.get(self.stem, ())
             return (len(self.stem) > 4 or noun) and not any(p.startswith(w) for p in parts for w in wrong)
         # Inside a compound only in nouns: "Stadthafen", not "anregen" for "Regen".
+        # A word with a hyphen starts where a part starts: "Shuttle-Bus" is no "E-Bus".
+        within, edge = (f"-{low}", "-") if "-" in self.folded else (low, "")
         return noun and len(self.folded) > 4 and (
-            self.folded in low or (len(self.stem) > 4 and self.stem in low))
+            edge + self.folded in within or (len(self.stem) > 4 and edge + self.stem in within))
 
 
 def _like(text: str) -> str:

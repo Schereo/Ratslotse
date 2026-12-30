@@ -128,7 +128,7 @@ function FilterPill({ label, value, onChange, children }: {
   return (
     <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}
       className={cn(
-        "h-11 min-w-0 flex-1 cursor-pointer truncate rounded-xl border bg-card pl-3 text-[14px] font-semibold outline-none transition-colors focus-visible:border-primary sm:max-w-[250px] sm:flex-none",
+        "h-11 min-w-0 flex-1 cursor-pointer truncate rounded-xl border bg-card pl-3 text-base maus:text-[14px] font-semibold outline-none transition-colors focus-visible:border-primary sm:max-w-[250px] sm:flex-none",
         value ? "border-primary/50 text-primary" : "border-border text-foreground hover:border-primary/40",
       )}>
       {children}

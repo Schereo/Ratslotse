@@ -19,6 +19,7 @@
 //     zweite Weg an die Zahl, für Einnahmearten, die keine Steuer sind.
 
 import type { GesetzSchluessel } from "@/lib/gesetze";
+import type { SteuerplanZeile } from "@/lib/haushalt";
 
 export type Spielraum = "frei" | "begrenzt" | "keiner";
 
@@ -44,6 +45,9 @@ export type SteuerArt = {
   slug: string;
   /** Genau die Schreibweise aus `council_steuern.art`; null = kein Datensatz. */
   datenArt: string | null;
+  /** Further lines of the same data set this kind consists of. The dog tax
+   *  stands there as „sonstige Steuern" (council/steuertabellen.py). */
+  weitereArten?: string[];
   /** Die Postennummer der **Ergebnisrechnung**, wo `datenArt` nichts hergibt.
    *
    *  Der Jahresabschluss gliedert seine Erträge in 24 Posten; Nummer 5 sind
@@ -304,6 +308,7 @@ export const STEUERARTEN: SteuerArt[] = [
   {
     slug: "kleine-steuern",
     datenArt: "Vergnügungssteuer",
+    weitereArten: ["sonstige Steuern", "Getränkesteuer"],
     title: "Kleine örtliche Steuern",
     kurz:
       "Vergnügungssteuer auf Spielautomaten, Hundesteuer, früher auch die Getränkesteuer. " +
@@ -529,6 +534,31 @@ export function steuerartFinden(eingang: string): SteuerArt | undefined {
   const gesucht = norm(eingang);
   if (!gesucht) return undefined;
   return STEUERARTEN.find((a) => norm(a.slug) === gesucht || norm(a.title) === gesucht);
+}
+
+/** What this tax brought in, one row per year, all its lines added up. */
+export function taxSeries(
+  taxes: { year: number; kind: string; amount: number | null }[], art: SteuerArt | undefined,
+): { year: number; amount: number }[] {
+  if (!art?.datenArt) return [];
+  const main = taxes.filter((r) => r.kind === art.datenArt && r.amount != null);
+  return main.map(({ year, amount }) => ({
+    year,
+    amount: (amount as number) + taxes
+      .filter((r) => r.year === year && art.weitereArten?.includes(r.kind))
+      .reduce((sum, r) => sum + (r.amount ?? 0), 0),
+  })).sort((a, b) => a.year - b.year);
+}
+
+/** Planned and actual of this tax per year, added up the same way. */
+export function taxPlanRows(rows: SteuerplanZeile[], art: SteuerArt | undefined): SteuerplanZeile[] {
+  if (!art?.datenArt) return [];
+  return rows.filter((r) => r.kind === art.datenArt).map((r) => rows
+    .filter((o) => o.year === r.year && art.weitereArten?.includes(o.kind))
+    .reduce((sum, o) => ({
+      ...sum, plan: sum.plan + o.plan, actual: sum.actual + o.actual,
+      provisional: sum.provisional || o.provisional,
+    }), r));
 }
 
 /** Ohne `?art=` zeigt der Steckbrief diese Steuer (haushalt/steuer/view.tsx). */

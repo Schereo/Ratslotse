@@ -31,7 +31,8 @@
 // steuert Waffel, Jahrgangs-Paare und die Detail-Liste zugleich. Der
 // Jahr-Umschalter darunter betrifft nur die Detail-Liste.
 
-import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
+import { AbrufFehler } from "@/components/abruf-fehler";
+import { AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, FileText } from "lucide-react";
@@ -115,6 +116,7 @@ export default function PersonalPage() {
       .filter((z) => z.part === part)
       .flatMap((z) => [z.positions_planned, z.filled])), [daten, part]);
 
+  if (gescheitert(jahrgaenge.data, jahrgaenge.error)) return <AbrufFehler error={jahrgaenge.error} onRetry={jahrgaenge.refetch} />;
   if (jahrgaenge.loading) {
     return <AbschnittLaedt>
       Der Stellenplan wird geladen …

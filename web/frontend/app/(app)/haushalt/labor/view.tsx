@@ -19,7 +19,8 @@
 // belegte Grundsteuer-Aufteilung), Investitionsprogramm und Schuldenreihe
 // sind Zugaben, ohne die das Labor mit weniger Bausteinen weiterläuft.
 
-import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
+import { AbrufFehler } from "@/components/abruf-fehler";
+import { AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { useFetch } from "@/lib/use-fetch";
@@ -66,7 +67,7 @@ const QUELLEN: QuellenSchluessel[] = [
 export default function LaborPage() {
   // Das Labor rechnet ausschließlich mit der Kernverwaltung; die
   // Teilhaushalts-Ebene der Ergebnisrechnung braucht es nicht.
-  const { data, loading } = useFetch<HaushaltAuswahl<typeof FELDER[number]>>(haushaltUrl(FELDER, "keine"));
+  const { data, loading, error, refetch } = useFetch<HaushaltAuswahl<typeof FELDER[number]>>(haushaltUrl(FELDER, "keine"));
   // Die Produktebene liegt nur für abgeschlossene Jahre vor — wir nehmen das
   // jüngste. Fehlt sie ganz, läuft das Labor ohne Vergleichsgrößen weiter.
   // Ohne `year` liefert der Endpunkt genau dieses Jahr, der Abruf wartet also
@@ -89,6 +90,7 @@ export default function LaborPage() {
   const { data: listen } = useFetch<AenderungslistenDaten>(
     "/council/budget/amendment-lists?fields=totals");
 
+  if (gescheitert(data, error)) return <AbrufFehler error={error} onRetry={refetch} />;
   if (loading || !data) {
     return <AbschnittLaedt>Labor wird geladen …</AbschnittLaedt>;
   }

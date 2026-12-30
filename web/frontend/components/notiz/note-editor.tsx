@@ -167,7 +167,7 @@ export default function NoteEditor({ id, label, value, onChange, onBlur, disable
     editorProps: {
       attributes: {
         id, role: "textbox", "aria-multiline": "true", "aria-label": label,
-        class: cn("notiz-editor min-h-[var(--zeilen)] max-h-[70vh] overflow-y-auto px-3 pb-2 text-sm leading-relaxed focus-visible:outline-none",
+        class: cn("notiz-editor min-h-[var(--zeilen)] max-h-[70vh] overflow-y-auto px-3 pb-2 text-base leading-relaxed maus:text-sm focus-visible:outline-none",
           // Together: room for the name above the other person's cursor in the first line.
           collab ? "pt-4" : "pt-2"),
         style: `--zeilen: calc(${rows} * 1.625em + 1rem)`,

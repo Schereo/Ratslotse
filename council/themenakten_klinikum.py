@@ -120,7 +120,7 @@ _BILD_BAUSTELLE = DossierImage(
     file="klinikum-baustelle-2026",
     credit="Foto: Sipalius, CC BY-SA 4.0",
     credit_url="https://commons.wikimedia.org/wiki/File:KlinikumOldenburg_-_BaustelleSudenKran001.jpg",
-    caption="Baustelle 2026")
+    caption="Baustelle")
 _BILD_LUFTBILD = DossierImage(
     _D_VORTRAG, 11, "Luftbild vom Klinikum: Gebäude aus rotem Klinker und graue Neubauten zwischen Bäumen, dahinter ein Teich",
     clip=(0.1433, 0.2225, 0.6300, 0.8530),
@@ -128,7 +128,7 @@ _BILD_LUFTBILD = DossierImage(
 _BILD_EINGANG = DossierImage(
     _D_VORTRAG, 1, "Der Haupteingang des Klinikums, ein geschwungener Klinkerbau, davor ein Rettungswagen",
     clip=(0.5842, 0.0809, 0.8778, 0.4300),
-    credit="Foto aus einem Vortrag des Klinikums, 2016", caption="Haupteingang")
+    credit="Foto aus einem Vortrag des Klinikums, 2016", caption="Eingang")
 _BILD_MEDITECH = DossierImage(
     _D_MEDITECH, 1, "Das Gelände MediTech von oben: alte Kasernen aus rotem Klinker um eine freie Fläche",
     clip=(0.1183, 0.3600, 0.8798, 0.6415),

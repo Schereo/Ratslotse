@@ -1272,7 +1272,7 @@ export function LottiPanel({
           placeholder="Frag mich zu dieser Seite …"
           aria-label="Frage an Lotti"
           aria-describedby={zaehler ? "lotti-zaehler" : undefined}
-          className="min-w-0 flex-1 bg-transparent text-[13.5px] text-foreground outline-none placeholder:text-muted-foreground"
+          className="min-w-0 flex-1 bg-transparent text-base maus:text-[13.5px] text-foreground outline-none placeholder:text-muted-foreground"
         />
         <FrageZaehler id="lotti-zaehler" frage={frage} />
         {laden ? (

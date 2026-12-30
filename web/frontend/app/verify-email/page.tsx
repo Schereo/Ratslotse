@@ -14,6 +14,7 @@ import { useAuth } from "@/lib/auth";
 import { SETUP_QUERY_KEY, holeSetupStand } from "@/lib/onboarding-setup";
 import { mitRuecksprung } from "@/lib/public-routes";
 import { offeneEinladung } from "@/lib/einladung-merken";
+import { headFor, pendingTarget } from "@/lib/return-target";
 
 // "anmelden": Die Erstbestätigung braucht die Sitzung des Kontos selbst
 // (Backend, `verify_email`). Der Link ist dabei NICHT verbraucht — nach der
@@ -36,10 +37,13 @@ function VerifyInner() {
   // message already says what to do.
   const [foreign, setForeign] = useState(false);
   const ran = useRef(false);
+  const targetRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!token || ran.current) return;
     ran.current = true; // verify exactly once, even under StrictMode double-mount
+    // The tab that waits for the confirmation may use it up before this one.
+    targetRef.current = pendingTarget();
     (async () => {
       try {
         await api.post<User>("/auth/verify-email", { token });
@@ -90,9 +94,12 @@ function VerifyInner() {
   //
   // Kam die Person über eine Einladung zu einer gemeinsamen Notiz, geht es
   // dorthin zurück statt auf „Heute“: Sie hat sich nur deshalb registriert.
+  // Dasselbe gilt für die Glocke auf einer Seite (lib/return-target.ts).
   useEffect(() => {
     if (state !== "ok") return;
-    router.replace(istWechsel ? accountHref("anmeldung") : offeneEinladung() ?? "/dashboard");
+    if (istWechsel) { router.replace(accountHref("anmeldung")); return; }
+    const target = pendingTarget() ?? targetRef.current;
+    router.replace(offeneEinladung() ?? (target ? headFor(target) : "/dashboard"));
   }, [state, router, istWechsel]);
 
   if (state === "missing") {

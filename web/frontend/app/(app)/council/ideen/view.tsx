@@ -766,7 +766,7 @@ function Steuerung({
             onChange={(e) => setText(e.target.value)}
             placeholder="Was haben andere Städte zu …?"
             aria-label="Ideen anderer Städte durchsuchen"
-            className="h-10 w-full rounded-full border border-border bg-card pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className="h-10 w-full rounded-full border border-border bg-card pl-9 pr-3 text-base maus:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           />
         </form>
         <label className="inline-flex items-center gap-2 text-sm text-muted-foreground">
@@ -774,7 +774,7 @@ function Steuerung({
           <select
             value={zustand.sort}
             onChange={(e) => setze({ sort: e.target.value, seite: 1 })}
-            className="h-10 rounded-full border border-border bg-card px-3 text-sm text-foreground"
+            className="h-10 rounded-full border border-border bg-card px-3 text-base maus:text-sm text-foreground"
           >
             <option value="staedte">meiste Städte</option>
             <option value="zuletzt">zuletzt bewegt</option>

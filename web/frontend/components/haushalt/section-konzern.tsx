@@ -37,7 +37,7 @@
 //
 // KEINE BEWERTUNGSFARBEN, wie im ganzen Bereich (components/grafik/hantel.tsx).
 
-import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
+import { AbschnittFehler, AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, FileText } from "lucide-react";
@@ -121,7 +121,7 @@ export function konzernBestand(data: KonzernDaten | null): { anteil: number; yea
 }
 
 export function KonzernAbschnitt() {
-  const { data, loading } = useFetch<KonzernDaten>(KONZERN_URL, { shared: true });
+  const { data, loading, error, refetch } = useFetch<KonzernDaten>(KONZERN_URL, { shared: true });
   const [art, setArt] = useState<LueckeArt>("revenues");
   const [year, setJahr] = useState<number | null>(null);
 
@@ -129,6 +129,7 @@ export function KonzernAbschnitt() {
   const aktJahr = year && years.includes(year) ? year : years.at(-1) ?? null;
   const kopfJahr = data ? juengstesVergleichsjahr(data) : null;
 
+  if (gescheitert(data, error)) return <AbschnittFehler onRetry={refetch} />;
   if (loading) {
     return <AbschnittLaedt>
       Zahlen des Konzerns werden geladen …

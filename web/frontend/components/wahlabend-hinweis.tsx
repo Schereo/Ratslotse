@@ -69,7 +69,7 @@ function texte(zeit: WahlabendZeit, name: string, ergebnis: string | null | unde
       ueberschrift: "Der Wahlabend, live nachgerechnet.",
       kurz: "Der Wahlabend läuft",
       text: "Auszählungsstand, Sitze je Liste und Wahlbereich, und wer nach dem Kommunalwahlgesetz gerade im Rat "
-        + "wäre — aus den Open-Data-Zahlen der Stadt, jede Minute neu. Öffentlich, ohne Konto. Eigene Rechnung, "
+        + "wäre — aus den Open-Data-Zahlen der Stadt, jede Minute neu. Eigene Rechnung, "
         + "kein amtliches Ergebnis.",
       knopf: "Zum Wahlabend",
     };
@@ -87,7 +87,7 @@ function texte(zeit: WahlabendZeit, name: string, ergebnis: string | null | unde
     ueberschrift: `${zeit.wann}: der Wahlabend, live nachgerechnet.`,
     kurz: `${zeit.wann}: der Wahlabend`,
     text: "Auszählungsstand, Sitze je Liste und Wahlbereich, und wer nach dem Kommunalwahlgesetz im Rat wäre — "
-      + `aus den Open-Data-Zahlen der Stadt, jede Minute neu. Öffentlich, ohne Konto. Die Seite steht schon, `
+      + `aus den Open-Data-Zahlen der Stadt, jede Minute neu. Die Seite steht schon, `
       + `die Zahlen kommen ${zeit.wann.toLowerCase()}.`,
     knopf: "Zur Wahlabend-Seite",
   };

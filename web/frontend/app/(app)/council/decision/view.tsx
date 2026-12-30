@@ -9,7 +9,7 @@ import { AbrufFehler } from "@/components/abruf-fehler";
 import { DecisionPage } from "@/components/council-detail/decision-page";
 import { CouncilDetailSkeleton } from "@/components/council-detail/skeleton";
 import { istNichtGefunden } from "@/lib/api";
-import { useAppConfig } from "@/lib/features";
+import { useConfigPending } from "@/lib/features";
 import { trackRecentDecision } from "@/lib/recent";
 import type { DecisionDetail } from "@/lib/types";
 import { useFetch, type Initial } from "@/lib/use-fetch";
@@ -20,7 +20,7 @@ import { useFetch, type Initial } from "@/lib/use-fetch";
  *  crawler without JavaScript the page stayed empty (lib/full-page.ts). */
 export default function DecisionDetailPage({ initial }: { initial?: Initial<DecisionDetail> }) {
   const id = useSearchParams().get("id");
-  const { isPending: configPending } = useAppConfig();
+  const configPending = useConfigPending();
   // Quiet: the page shows the error itself (<AbrufFehler>), the toast beside it
   // said the same sentence a second time.
   const { data, loading, error, refetch } = useFetch<DecisionDetail>(id ? `/council/decision/${id}` : null, { quiet: true, initial });

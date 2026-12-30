@@ -11,7 +11,8 @@ import { Mascot } from "@/components/mascot";
 import { ConfettiBurst } from "@/components/confetti";
 import { GlossaryText } from "@/components/glossary-text";
 import { QuizChart } from "@/components/quiz-chart";
-import { api } from "@/lib/api";
+import { api, istNichtGefunden } from "@/lib/api";
+import { ANSWER_LOST } from "@/lib/quiz-answer";
 import { estimateUnit, formatEstimate, isCalendarYear } from "@/lib/quiz-number";
 import { cn } from "@/lib/utils";
 import { FrageChips } from "@/components/frage-chips";
@@ -183,35 +184,33 @@ export function QuizPlay({ questions, onExit, onComplete, title, answerPath = "/
   const eYear = isEstimate && isCalendarYear(q.unit, eMax);
   const eUnit = estimateUnit(q.unit, eYear);
 
-  async function choose(i: number) {
+  /** Send an answer. If it does not arrive the question stays open: until
+   *  12/2026 it then said „Leider daneben“ to an answer nobody had checked. */
+  async function send(mark: number, body: Record<string, unknown>) {
     if (chosen !== null) return;
-    setChosen(i);
+    setChosen(mark);
     try {
-      const r = await api.post<QuizAnswerResult>(answerPath, { question_id: q.id, selected_index: i, joker: removed.length > 0 });
+      const r = await api.post<QuizAnswerResult>(answerPath, { question_id: q.id, ...body });
       setResult(r);
       setPoints((p) => p + r.points);
       if (r.correct) setCorrect((c) => c + 1);
       setResults((xs) => [...xs, r.correct]);
-    } catch {
-      setResult({ correct: false, correct_index: -1, points: 0, explanation: null, source_type: null, source_ref: null });
-      setResults((xs) => [...xs, false]);
+    } catch (e) {
+      if (istNichtGefunden(e)) {
+        // Withdrawn in the middle of the round: on to the next one.
+        toast.error("Diese Frage gibt es nicht mehr.");
+        setResults((xs) => [...xs, false]);
+        next();
+        return;
+      }
+      setChosen(null);
+      toast.error(ANSWER_LOST, { id: "quiz-answer" });
     }
   }
 
-  async function submitEstimate(value: number) {
-    if (chosen !== null) return;
-    setChosen(value);
-    try {
-      const r = await api.post<QuizAnswerResult>(answerPath, { question_id: q.id, value });
-      setResult(r);
-      setPoints((p) => p + r.points);
-      if (r.correct) setCorrect((c) => c + 1);
-      setResults((xs) => [...xs, r.correct]);
-    } catch {
-      setResult({ correct: false, correct_index: -1, points: 0, answer_value: null, unit: null, explanation: null, source_type: null, source_ref: null });
-      setResults((xs) => [...xs, false]);
-    }
-  }
+  const choose = (i: number) => send(i, { selected_index: i, joker: removed.length > 0 });
+
+  const submitEstimate = (value: number) => send(value, { value });
 
   function tapOrder(i: number) {
     if (chosen !== null) return;
@@ -220,16 +219,8 @@ export function QuizPlay({ questions, onExit, onComplete, title, answerPath = "/
   }
 
   async function submitOrder() {
-    if (chosen !== null || orderPicks.length !== q.options.length) return;
-    setChosen(0);
-    try {
-      const r = await api.post<QuizAnswerResult>(answerPath, { question_id: q.id, order: orderPicks });
-      setResult(r);
-      setPoints((p) => p + r.points);
-      if (r.correct) setCorrect((c) => c + 1);
-    } catch {
-      setResult({ correct: false, correct_index: -1, points: 0, explanation: null, source_type: null, source_ref: null });
-    }
+    if (orderPicks.length !== q.options.length) return;
+    await send(0, { order: orderPicks });
   }
   async function applyJoker() {
     if (jokerUsed || chosen !== null) return;

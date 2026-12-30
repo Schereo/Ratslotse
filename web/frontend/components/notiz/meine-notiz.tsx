@@ -26,7 +26,7 @@ import { NoteField } from "@/components/notiz/note-field";
 import { NoteView } from "@/components/notiz/note-view";
 import type { NoteDocument } from "@/lib/doc-ref";
 import { statusZeile, useVerschluesselt } from "@/components/notiz/use-verschluesselt";
-import { titleQuery, type NoteDoc, type TargetKind } from "@/lib/notizen";
+import { OFFEN_KEY, titleQuery, type NoteDoc, type TargetKind } from "@/lib/notizen";
 
 const leer: NoteDoc = { text: "" };
 const istLeer = (d: NoteDoc) => !d.text.trim();
@@ -54,9 +54,6 @@ const SharedNoteView = dynamic(() => import("@/components/notiz/shared-note"), {
   ssr: false,
   loading: () => <p className="min-h-11 text-sm text-muted-foreground" role="status">Öffnet …</p>,
 });
-
-/** Nach dem Beitreten über eine Einladung: diese Notiz gleich öffnen. */
-export const OFFEN_KEY = "ratslotse:geteilte-notiz-offen";
 
 function Editor({ o, targetKind, targetKey, title, wofuer, rows, documents }: {
   o: Offen; targetKind: TargetKind; targetKey: string; title?: string; wofuer: string; rows: number; documents?: NoteDocument[];

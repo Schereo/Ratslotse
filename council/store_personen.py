@@ -304,8 +304,32 @@ class PersonenMixin(StoreBasis):
         for m in person["memberships"]:
             if term_end and not m["valid_until"] and (m["valid_from"] or "") <= term_end:
                 m["valid_until"] = term_end
-        person["memberships"] = self._without_left_over(person["name"], person["memberships"])
+        person["memberships"] = self._with_council_chair(
+            person["name"], self._without_left_over(person["name"], person["memberships"]))
         return person
+
+    @staticmethod
+    def _with_council_chair(name: str, memberships: list[dict]) -> list[dict]:
+        """The chair of the council itself and the deputies: the council
+        information system lists them as plain members
+        (``committee_rules.COUNCIL_CHAIR``)."""
+        rule = committee_rules.COUNCIL_CHAIR
+        role = ("Ratsvorsitzende/r" if name == rule.name
+                else "Stellv. Ratsvorsitzende/r" if name in rule.deputies else None)
+        if not role:
+            return memberships
+        start = committee_rules.TERM_START
+        end = (date.fromisoformat(start) - timedelta(days=1)).isoformat()
+        out: list[dict] = []
+        for m in memberships:
+            if m["committee"] != "Rat" or m["valid_until"]:
+                out.append(m)
+                continue
+            earlier = (m["valid_from"] or "") < start
+            out.append({**m, "role": role, "valid_from": start if earlier else m["valid_from"]})
+            if earlier:
+                out.append({**m, "valid_until": end})
+        return sorted(out, key=lambda m: m["valid_until"] is not None)
 
     @staticmethod
     def _without_left_over(name: str, memberships: list[dict]) -> list[dict]:

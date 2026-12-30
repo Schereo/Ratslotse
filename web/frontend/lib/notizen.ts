@@ -246,3 +246,11 @@ export const OUTCOME_LABEL: Record<NonNullable<TranscriptDoc["outcome"]>, string
 /** Mindestlänge der Passphrase: Sie schützt Notizen gegen jeden, der die
  *  Datenbank bekommt — und lässt sich, anders als ein Login, nicht bremsen. */
 export const MIN_PASSPHRASE = 10;
+
+/** Which note the field on a page opens with, for the next visit only: the
+ *  shared one just joined or clicked in the list, or `private` for one's own.
+ *  Without it the field shows whatever was open there last. */
+export const OFFEN_KEY = "ratslotse:geteilte-notiz-offen";
+export function openNoteNext(id: string): void {
+  try { sessionStorage.setItem(OFFEN_KEY, id); } catch { /* private window */ }
+}

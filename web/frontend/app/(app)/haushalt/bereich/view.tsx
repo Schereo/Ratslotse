@@ -32,7 +32,8 @@
 //    verschwindet: der Brutto/Netto-Umschalter (Begründung in
 //    `components/ui/reiter.tsx`).
 
-import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
+import { AbrufFehler } from "@/components/abruf-fehler";
+import { AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -183,7 +184,7 @@ function bereichAusParam(zeilen: HaushaltZeile[], eingang: string): HaushaltZeil
 
 function BereichInner() {
   const slug = useSearchParams().get("name") ?? "";
-  const { data, loading } = useFetch<Daten>(haushaltUrl(FELDER, TEILHAUSHALT_POSTEN));
+  const { data, loading, error, refetch } = useFetch<Daten>(haushaltUrl(FELDER, TEILHAUSHALT_POSTEN));
   // Vorbericht, Budgetbericht und Produkte montieren erst mit den
   // Hauptdaten — ihre Abrufe laufen über die feste Tabelle gleich mit.
   usePreload(bereichUrls(slug));
@@ -214,6 +215,7 @@ function BereichInner() {
   const zuschussJahr = useGrantsPlanYear(
     reiter === "zuschuesse" || reiter === "source" ? kanon?.sub_budget ?? null : null);
 
+  if (gescheitert(data, error)) return <AbrufFehler error={error} onRetry={refetch} />;
   if (loading || !data) {
     return <AbschnittLaedt>Haushalt wird geladen …</AbschnittLaedt>;
   }

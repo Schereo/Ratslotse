@@ -38,8 +38,7 @@
 // Ein geänderter Rechenweg allein reicht nicht — er muss auch zu anderen
 // Werten geführt haben. Von drei Wechseln im Bestand ist genau einer echt.
 
-import { AbrufFehler } from "@/components/abruf-fehler";
-import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
+import { AbschnittFehler, AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import { useMemo, useState } from "react";
 import { FileText } from "lucide-react";
 import { useFetch } from "@/lib/use-fetch";
@@ -289,7 +288,7 @@ export function KennzahlenAbschnitt() {
   );
 
   if (loading) return <AbschnittLaedt>Kennzahlen werden geladen …</AbschnittLaedt>;
-  if (!data && error) return <AbrufFehler was="Der Kennzahlenteil" error={error} onRetry={refetch} />;
+  if (gescheitert(data, error)) return <AbschnittFehler onRetry={refetch} />;
   if (!daten || year == null || !daten.series.length) {
     return (
       <div className="flex flex-col gap-4">

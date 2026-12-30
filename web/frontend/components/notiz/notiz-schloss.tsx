@@ -24,7 +24,7 @@ import { useTapHint } from "@/lib/use-tap-hint";
 import { cn } from "@/lib/utils";
 
 export const KICKER = "font-mono text-meta uppercase tracking-[0.06em] text-muted-foreground";
-const FELD = "min-h-11 w-full rounded-xl border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const FELD = "min-h-11 w-full rounded-xl border border-input bg-background px-3 text-base maus:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const KNOPF = "inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60";
 export const LINK = "inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline";
 export const HINWEIS = "Wird auf deinem Gerät verschlüsselt, bevor sie gespeichert wird. Ratslotse sieht nur den verschlüsselten Text.";
@@ -362,6 +362,9 @@ function Entsperren({ owner, karte, fuss, keys, onKeys, onOffen }: {
   const k = keys.keys!;
   const hatPasskey = keys.passkeys.length > 0;
   const [modus, setModus] = useState<"passkey" | "passphrase" | "code">(hatPasskey ? "passkey" : k.wrapped_passphrase ? "passphrase" : "code");
+  // Another way chosen: its field takes the focus, the button is gone.
+  const [switched, setSwitched] = useState(false);
+  const switchTo = (m: typeof modus) => { setModus(m); setSwitched(true); setFehler(null); };
   const [pass, setPass] = useState("");
   // Offen bleibt die Vorgabe auf jedem Weg (Tim, 28.12.2026: „das soll
   // eigentlich immer offen sein"); gesperrt wird beim Abmelden oder im Konto.
@@ -393,10 +396,10 @@ function Entsperren({ owner, karte, fuss, keys, onKeys, onOffen }: {
   };
   const nebenwege = (
     <div className="flex flex-wrap items-center gap-x-4">
-      {modus !== "passkey" && hatPasskey && <button type="button" onClick={() => { setModus("passkey"); setFehler(null); }} className={LINK}>Mit Passkey</button>}
-      {modus !== "passphrase" && k.wrapped_passphrase && <button type="button" onClick={() => { setModus("passphrase"); setFehler(null); }} className={LINK}>Mit Passphrase</button>}
+      {modus !== "passkey" && hatPasskey && <button type="button" onClick={() => switchTo("passkey")} className={LINK}>Mit Passkey</button>}
+      {modus !== "passphrase" && k.wrapped_passphrase && <button type="button" onClick={() => switchTo("passphrase")} className={LINK}>Mit Passphrase</button>}
       {modus !== "code" && k.wrapped_recovery && (
-        <button type="button" onClick={() => { setModus("code"); setFehler(null); }} className={LINK}>
+        <button type="button" onClick={() => switchTo("code")} className={LINK}>
           {k.wrapped_passphrase ? "Passphrase vergessen?" : "Mit Notfall-Code"}
         </button>
       )}
@@ -440,7 +443,7 @@ function Entsperren({ owner, karte, fuss, keys, onKeys, onOffen }: {
         }}>
           <label className="block text-sm">
             <span className="mb-1 block text-muted-foreground">Notfall-Code</span>
-            <input value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" spellCheck={false} className={cn(FELD, "font-mono")} />
+            <input autoFocus={switched} value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" spellCheck={false} className={cn(FELD, "font-mono")} />
           </label>
           {k.wrapped_passphrase && (
             <label className="block text-sm">
@@ -468,7 +471,7 @@ function Entsperren({ owner, karte, fuss, keys, onKeys, onOffen }: {
           {merkenFeld}
           {fehler && <p className="text-hinweis text-red-700 dark:text-red-300">{fehler}</p>}
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" className={KNOPF} disabled={arbeit} onClick={async () => {
+            <button type="button" autoFocus={switched} className={KNOPF} disabled={arbeit} onClick={async () => {
               setArbeit(true);
               setFehler(null);
               try {
@@ -503,7 +506,7 @@ function Entsperren({ owner, karte, fuss, keys, onKeys, onOffen }: {
       }}>
         <label className="block text-sm">
           <span className="mb-1 block text-muted-foreground">Notiz-Passphrase</span>
-          <input type="password" autoComplete="current-password" value={pass} onChange={(e) => setPass(e.target.value)} className={FELD} />
+          <input type="password" autoFocus={switched} autoComplete="current-password" value={pass} onChange={(e) => setPass(e.target.value)} className={FELD} />
         </label>
         {fehler && <p className="text-hinweis text-red-700 dark:text-red-300">{fehler}</p>}
         {merkenFeld}

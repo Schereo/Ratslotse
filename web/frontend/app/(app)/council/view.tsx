@@ -43,7 +43,7 @@ import { chipMerken } from "@/lib/chip-frage";
 import { highlightQueryFor } from "@/lib/frage-erkennung";
 import { Highlight } from "@/components/highlight";
 import { GrosseThemen } from "@/components/grosse-themen";
-import { useAppConfig, useFeature } from "@/lib/features";
+import { useConfigPending, useFeature } from "@/lib/features";
 import { Skeleton, TableSkeleton } from "@/components/ui/skeleton";
 import { cn, relativerTag, wochentagKurz } from "@/lib/utils";
 import { useHeute } from "@/lib/use-heute";
@@ -1176,7 +1176,7 @@ const TAB_META: Record<Exclude<Tab, "analysis">, { title: string; description: s
 /** The search: one card per matter with the flag `suche-vorgaenge`, else one
  *  per decision. Until the flags are here only the frame both share stands. */
 function DecisionSearchPage({ committees }: { committees: string[] }) {
-  const { isPending } = useAppConfig();
+  const isPending = useConfigPending();
   const nachVorgang = useFeature("suche-vorgaenge");
   const meta = TAB_META.decisions;
   if (isPending) {

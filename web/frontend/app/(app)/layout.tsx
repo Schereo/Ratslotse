@@ -30,7 +30,9 @@ import { CodeEingabe } from "@/components/code-eingabe";
 import { MitgebrachteFrage, useMitgebrachteFrage } from "@/components/landing/carried-question";
 import { SETUP_QUERY_KEY, holeSetupStand } from "@/lib/onboarding-setup";
 import { KONTAKT_EMAIL, KONTAKT_MAILTO } from "@/lib/kontakt";
+import { isUsable } from "@/lib/onboarding-state";
 import { istOeffentlich, mitRuecksprung } from "@/lib/public-routes";
+import { headFor, pendingTarget, rememberTarget } from "@/lib/return-target";
 import { framesItself } from "@/lib/self-framed";
 import { pruefeZugangslink, useZugangAusAdresseRaeumen, zugangAus } from "@/lib/zugangslink";
 import { ZugangslinkDialog } from "@/components/zugangslink-dialog";
@@ -71,9 +73,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   // dass dieser Screen nach der Bestätigung noch eine halbe Minute stehenblieb.
   // Für ein deaktiviertes Konto bleibt der ruhige Takt.
   const queryClient = useQueryClient();
+  // Confirmed here, after coming from the bell on a page: back to it, before
+  // "Heute" and the assistant open up (lib/return-target.ts).
+  const backToTarget = () => {
+    const target = window.location.pathname === "/dashboard" ? pendingTarget() : null;
+    if (target) router.replace(headFor(target));
+  };
   useQuery({
     queryKey: ["me-poll"],
     queryFn: () => api.get<User>("/auth/me").then((u) => {
+      if (isUsable(u)) backToTarget();
       refresh();
       // Sobald es freigegeben ist: den Stand des Assistenten gleich mitholen,
       // damit direkt das Einrichten steht und nicht erst „Heute" aufblitzt.
@@ -214,7 +223,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     return (
       <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-waves px-4 py-10">
         <div className="w-full max-w-sm">
-          {needsVerify ? <VerifyNotice email={user!.email} /> : <PendingNotice email={user!.email} />}
+          {needsVerify ? <VerifyNotice email={user!.email} onConfirmed={() => { backToTarget(); return refresh(); }} /> : <PendingNotice email={user!.email} />}
           {/* Der Weg hinaus. Bis 10/2026 fehlte er: Wer sich mit dem
               falschen Konto angemeldet hatte, kam von hier nirgends hin. */}
           <p className="mt-4 text-center">
@@ -360,7 +369,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   );
 }
 
-function VerifyNotice({ email }: { email: string }) {
+function VerifyNotice({ email, onConfirmed }: { email: string; onConfirmed: () => Promise<void> | void }) {
   const { user, refresh } = useAuth();
   const frage = useMitgebrachteFrage();
   const [busy, setBusy] = useState(false);
@@ -371,6 +380,12 @@ function VerifyNotice({ email }: { email: string }) {
   const [aendern, setAendern] = useState(false);
   const [neu, setNeu] = useState("");
   const [passwort, setPasswort] = useState("");
+  // A topic they brought along: the link in the mail opens another tab.
+  useEffect(() => {
+    const { pathname: here, search } = window.location;
+    const sp = new URLSearchParams(search);
+    if (here === "/topics" && sp.get("neu")) rememberTarget(here + search);
+  }, []);
   // Wohin der Link zuletzt ging: die neue Adresse, sobald ein Wechsel schwebt.
   const zieladresse = user?.pending_email ?? email;
   // Unbestätigte Adresswechsel laufen nur über den Bestätigungslink (ohne
@@ -435,7 +450,7 @@ function VerifyNotice({ email }: { email: string }) {
         )}
       </p>
       <MitgebrachteFrage frage={frage} />
-      {!nurLink && <CodeEingabe onBestaetigt={refresh} className="mx-auto mt-5" />}
+      {!nurLink && <CodeEingabe onBestaetigt={onConfirmed} className="mx-auto mt-5" />}
       {/* Der Screen wartet sichtbar mit: Sobald der Link im anderen Tab (oder
           auf dem Handy) geklickt ist, springt es hier von selbst weiter — ohne
           diesen Hinweis sieht die Seite aus, als wäre sie zu Ende. */}

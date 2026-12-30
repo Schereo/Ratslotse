@@ -254,7 +254,7 @@ export function Vorhaben({
           value={wort}
           onChange={(e) => setWort(e.target.value)}
           placeholder={`In allen Vorhaben ${effJahr} suchen — „Kunstrasen“, „Feuerwehr“ …`}
-          className="min-w-0 flex-1 bg-transparent text-[12.5px] outline-none placeholder:text-muted-foreground"
+          className="min-w-0 flex-1 bg-transparent text-base outline-none maus:text-[12.5px] placeholder:text-muted-foreground"
         />
       </label>
 
@@ -287,7 +287,7 @@ export function Vorhaben({
             <select
               value={wunschJahr}
               onChange={(e) => setJahrWahl(Number(e.target.value))}
-              className="rounded-lg border border-border bg-background px-2 py-1.5 text-[12px] text-foreground"
+              className="rounded-lg border border-border bg-background px-2 py-1.5 text-base text-foreground maus:text-[12px]"
             >
               {years.map((j) => (
                 <option key={j} value={j}>{j}</option>
@@ -300,7 +300,7 @@ export function Vorhaben({
           <select
             value={aktiv ?? ""}
             onChange={(e) => aufWaehlen(e.target.value === "" ? null : Number(e.target.value))}
-            className="min-w-0 max-w-[240px] rounded-lg border border-border bg-background px-2 py-1.5 text-[12px] text-foreground"
+            className="min-w-0 max-w-[240px] rounded-lg border border-border bg-background px-2 py-1.5 text-base text-foreground maus:text-[12px]"
           >
             <option value="">alle Teilhaushalte</option>
             {bereiche.map((b) => (
@@ -315,7 +315,7 @@ export function Vorhaben({
           <select
             value={sortierung}
             onChange={(e) => setSortierung(e.target.value as Sortierung)}
-            className="rounded-lg border border-border bg-background px-2 py-1.5 text-[12px] text-foreground"
+            className="rounded-lg border border-border bg-background px-2 py-1.5 text-base text-foreground maus:text-[12px]"
           >
             <option value="grand_total">Gesamtsumme</option>
             <option value="alpha">A–Z</option>

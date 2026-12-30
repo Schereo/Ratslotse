@@ -30,7 +30,7 @@
 //     lässt sich nicht gegenprüfen), oder Anlage ohne lesbaren Text. Ein
 //     gemeinsames Häkchen für alle drei verspräche zu viel.
 
-import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
+import { AbschnittFehler, AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import { useMemo } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -394,8 +394,8 @@ function BetriebsKarte({ zeilen, abschluesse, juengstesJahr, herkunftFuer }: {
   );
 }
 
-export function BetriebeAbschnitt({ data, loading }: {
-  data: BetriebeDaten | null; loading: boolean;
+export function BetriebeAbschnitt({ data, loading, error, refetch }: {
+  data: BetriebeDaten | null; loading: boolean; error: unknown; refetch: () => void;
 }) {
   const nachBetrieb = useMemo(() => {
     const zeilen = data?.business_plans ?? [];
@@ -428,6 +428,7 @@ export function BetriebeAbschnitt({ data, loading }: {
     return [...je.values()];
   })();
 
+  if (gescheitert(data, error)) return <AbschnittFehler onRetry={refetch} />;
   if (loading || !data) {
     return (
       <AbschnittLaedt>

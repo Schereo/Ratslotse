@@ -94,8 +94,8 @@ export const findTopic = (topics: Topic[] | undefined, names: string[]): Topic |
 export async function setReports(qc: QueryClient, key: string, enabled = true): Promise<boolean> {
   const now = await qc.fetchQuery({ ...prefsQuery, staleTime: 0 });
   if (now.kinds.find((k) => k.key === key)?.enabled === enabled) return false;
-  const prefs = Object.fromEntries(now.kinds.map((k) => [k.key, k.key === key ? enabled : k.enabled]));
-  qc.setQueryData(prefsQuery.queryKey, await api.put<NotifyPrefs>("/account/notifications", { prefs }));
+  qc.setQueryData(prefsQuery.queryKey,
+    await api.put<NotifyPrefs>("/account/notifications", { prefs: { [key]: enabled } }));
   return true;
 }
 

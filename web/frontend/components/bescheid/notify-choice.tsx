@@ -3,14 +3,18 @@
 /** What the bell opens: one switch per thing it can report about, and below
  *  them how the reports arrive. Guests see the way in instead. */
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { CodeEingabe } from "@/components/code-eingabe";
 import { FollowByMail } from "@/components/follow-by-mail";
 import { Button, Skeleton, Switch, toast } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useFeature } from "@/lib/features";
+import { isUsable } from "@/lib/onboarding-state";
 import { mitRuecksprung } from "@/lib/public-routes";
+import { rememberTarget, setupWaitsHere } from "@/lib/return-target";
 import { cn } from "@/lib/utils";
 import {
   kindOn, prefsQuery, REPORT_KIND, setReports, useSwitch,
@@ -24,6 +28,7 @@ export function NotifyChoice({ rows, state, topic }: { rows: NotifyRow[]; state:
   const { user, loading } = useAuth();
   const flip = useSwitch();
   if (!user && !loading) return <GuestChoice rows={rows} topic={topic} />;
+  if (user && !isUsable(user)) return <LockedChoice rows={rows} />;
   return (
     <>
       <ul className="divide-y divide-border/70">
@@ -121,6 +126,48 @@ export function Delivery({ className }: { className?: string }) {
   );
 }
 
+/** Signed up, but the account is not open yet: every switch would be refused.
+ *  The code from the mail goes in right here, the switches follow. */
+function LockedChoice({ rows }: { rows: NotifyRow[] }) {
+  const { user, refresh } = useAuth();
+  const unconfirmed = !user?.email_verified;
+  useEffect(() => {
+    if (!unconfirmed) return;
+    const back = wayBack();
+    window.history.replaceState(null, "", back + window.location.hash);
+    rememberTarget(back);
+    setupWaitsHere(back);
+  }, [unconfirmed]);
+  return (
+    <>
+      <PlainRows rows={rows} />
+      <div className="border-t border-border/70 py-3 text-sm">
+        {!unconfirmed ? <p className="text-muted-foreground">Das geht, sobald dein Konto freigeschaltet ist.</p> : (
+          <>
+            <p className="text-foreground">
+              Bestätige zuerst deine E-Mail-Adresse.
+              {/* A pending change of address comes with a link only. */}
+              {!user?.pending_email && " Der Code steht in der Mail."}
+            </p>
+            {!user?.pending_email && <CodeEingabe onBestaetigt={refresh} className="mt-3" />}
+            <Link href="/dashboard" prefetch={false} className="mt-1 inline-flex min-h-11 items-center font-medium text-primary hover:underline">
+              Keine Mail bekommen?
+            </Link>
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
+function PlainRows({ rows }: { rows: NotifyRow[] }) {
+  return (
+    <ul className="divide-y divide-border/70">
+      {rows.map((row) => <li key={row.target.kind} className="flex py-2.5"><RowText {...row} /></li>)}
+    </ul>
+  );
+}
+
 /** Drawn only after a tap, so the address is there to come back to. */
 function wayBack(): string {
   const url = new URL(window.location.href);
@@ -150,9 +197,7 @@ function GuestChoice({ rows, topic }: { rows: NotifyRow[]; topic: NotifyTargets[
   }
   return (
     <>
-      <ul className="divide-y divide-border/70">
-        {rows.map((row) => <li key={row.target.kind} className="flex py-2.5"><RowText {...row} /></li>)}
-      </ul>
+      <PlainRows rows={rows} />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border/70 py-3">
         <Button asChild className="h-11"><Link href={signUp} prefetch={false}>Kostenloses Konto</Link></Button>
         <Link href={signIn} prefetch={false} className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">

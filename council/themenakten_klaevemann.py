@@ -102,7 +102,7 @@ _COMMONS = "https://commons.wikimedia.org/wiki/File:"
 _BILD_STIFTER = DossierImage(
     0, 0, "Carl Hermann Klävemann, Stifter der Klävemann-Stiftung",
     file="klaevemann-stifter", credit="Bild: Klaevemann, CC BY 3.0, Ausschnitt",
-    credit_url=_COMMONS + "Karl_Hermann_Kl%C3%A4vemann.JPG", caption="Carl Hermann Klävemann")
+    credit_url=_COMMONS + "Karl_Hermann_Kl%C3%A4vemann.JPG", caption="Stifter")
 _BILD_BOGENSTRASSE = DossierImage(
     0, 0, "Haus der Klävemann-Stiftung an der Bogenstraße",
     file="klaevemann-bogenstrasse", credit="Foto: Klaevemann, CC BY-SA 3.0, Ausschnitt",

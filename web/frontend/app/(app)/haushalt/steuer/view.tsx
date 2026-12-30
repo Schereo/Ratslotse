@@ -10,7 +10,8 @@
 // Reihenfolge nach H-10: erst „Wer entscheidet was" (die Frage, mit der Leute
 // kommen), dann die Ist-Kurve, dann Hebesatz-Historie und Überschlag.
 
-import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
+import { AbrufFehler } from "@/components/abruf-fehler";
+import { AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import { useMemo } from "react";
 import Link from "next/link";
 import { deZahl } from "@/components/grafik/format";
@@ -21,6 +22,7 @@ import { HaushaltAuswahl, haushaltUrl, deMio } from "@/lib/haushalt";
 import type { QuellenSchluessel } from "@/lib/haushalt-quellen";
 import {
   STEUERARTEN, STEUERART_VORGABE, SPIELRAUM_LABEL, type SteuerArt, steuerartFinden, steuerartNachSlug,
+  taxPlanRows, taxSeries,
 } from "@/lib/haushalt-taxes";
 import { Beleg, Quellenkontext, Quellenverzeichnis } from "@/components/haushalt/source";
 import { VorberichtZahlen, prefaceFiguresUrl } from "@/components/haushalt/vorbericht-zahlen";
@@ -69,7 +71,7 @@ const HEBESATZ_ABGELEHNT = {
 
 function SteuerInner() {
   const slug = useSearchParams().get("art") ?? STEUERART_VORGABE;
-  const { data, loading } = useFetch<HaushaltAuswahl<typeof FELDER[number]>>(
+  const { data, loading, error, refetch } = useFetch<HaushaltAuswahl<typeof FELDER[number]>>(
     haushaltUrl(FELDER, NON_TAX_ITEMS));
   // Die Satzung kommt in einem EIGENEN Aufruf (wie auf /haushalt/schulden):
   // Sie trägt nur den vorgeschlagenen Hebesatz für den Befund unten, und der
@@ -83,11 +85,8 @@ function SteuerInner() {
   usePreload([prefaceSeries ? prefaceFiguresUrl([prefaceSeries.key]) : null]);
 
   const series = useMemo(() => {
-    if (!data || !art?.datenArt) return [];
-    return data.taxes
-      .filter((s) => s.kind === art.datenArt && s.amount != null && s.amount > 0)
-      .map((s) => ({ year: s.year, amount: s.amount as number }))
-      .sort((a, b) => a.year - b.year);
+    if (!data) return [];
+    return taxSeries(data.taxes, art).filter((s) => s.amount > 0);
   }, [data, art]);
 
   // Der zweite Weg an die Zahl: die Ergebnisrechnung des Jahresabschlusses.
@@ -109,6 +108,7 @@ function SteuerInner() {
       </div>
     );
   }
+  if (gescheitert(data, error)) return <AbrufFehler error={error} onRetry={refetch} />;
   if (loading || !data) {
     return <AbschnittLaedt>Steckbrief wird geladen …</AbschnittLaedt>;
   }
@@ -161,8 +161,7 @@ function SteuerInner() {
   // Plan neben Ist — nur diese Steuer, nur die Jahrgänge, die Tabelle 1103
   // führt (drei je Ausgabe). `datenArt` ist derselbe Schlüssel wie in der
   // Ist-Reihe; daran hängt im Ingest auch die Prüfung der Jahresbeschriftung.
-  const planIst = (data.tax_plan?.zeilen ?? [])
-    .filter((z) => art.datenArt && z.kind === art.datenArt);
+  const planIst = taxPlanRows(data.tax_plan?.zeilen ?? [], art);
 
   // Die Hebesatz-Treppe dieser Steuer. Zwei Reihen nur bei der Grundsteuer
   // (B und A, dieselbe Einheit, derselbe Beschluss).
@@ -337,7 +336,7 @@ function SteuerInner() {
         return (
           <Seitenbuehne
             kicker={`Steuer-Steckbrief · Hebesatz ${art.hebesatzArten?.[0] ?? art.title}`}
-            zahl={<><ZaehlZahl value={akt.rate} />&#8239;% seit {akt.year}</>}
+            zahl={<><span className="whitespace-nowrap"><ZaehlZahl value={akt.rate} />&#8239;%</span> seit {akt.year}</>}
             sub={`davor ${aenderungen.length - 1} ${aenderungen.length - 1 === 1 ? "Änderung" : "Änderungen"} seit ${series[0].year} — beschlossen jeweils vom Rat`}
             minibild={{
               href: "#rate",

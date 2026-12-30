@@ -148,7 +148,7 @@ export function FeedbackDaumen({ question, answer, source = "ask", answerId = nu
                 Feld hinein (Tims Befund beim Daumen runter). */}
             <input value={reason} onChange={(e) => setGrund(e.target.value)} autoFocus
               placeholder="Was war falsch? (optional)" maxLength={500}
-              className="h-7 w-full min-w-0 max-w-xs rounded-md border border-border bg-card px-2 text-[16px] outline-none placeholder:text-muted-foreground focus:border-primary sm:h-6 sm:text-[11px]" />
+              className="h-7 w-full min-w-0 max-w-xs rounded-md border border-border bg-card px-2 text-[16px] outline-none placeholder:text-muted-foreground focus:border-primary sm:h-6 maus:text-[11px]" />
             <button type="submit" className="flex-none text-[11px] font-medium text-primary hover:underline">Senden</button>
           </div>
           {answerId && (

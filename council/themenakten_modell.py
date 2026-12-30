@@ -255,8 +255,9 @@ class DossierImage:
     #: from, which carries the licence text. Empty: the dossier's credit.
     credit: str = ""
     credit_url: str = ""
-    #: One or two words under the small view at the head of the page: the year
-    #: of a photo ("1939"), or what it is ("Entwurf").
+    #: One word under the small view at the head of the page: the year of a
+    #: photo ("1939"), or what it is ("Entwurf"). With four pictures there is
+    #: room for nine letters on a phone.
     caption: str = ""
 
 

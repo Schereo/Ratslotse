@@ -37,8 +37,8 @@ export function BeamerMitmachen({ game, tipCount, runde }: { game: PredictionGam
         </h1>
         <p className="mt-[34px] max-w-[26ch] text-[36px] leading-[1.4] text-foreground/80">
           {sitzwahl
-            ? `${game.seats_total} Sitze, ${game.parties.length} Wahllisten. Tippe, wie die Wahl ausgeht. Mitmachen ohne Konto.`
-            : `${kandidaturenSatz(game.mayor_candidates)}: Tippe die Prozente und die Wahlbeteiligung. Mitmachen ohne Konto.`}
+            ? `${game.seats_total} Sitze, ${game.parties.length} Wahllisten. Tippe, wie die Wahl ausgeht.`
+            : `${kandidaturenSatz(game.mayor_candidates)}: Tippe die Prozente und die Wahlbeteiligung.`}
         </p>
 
         <div className="mt-14 flex items-center gap-7">

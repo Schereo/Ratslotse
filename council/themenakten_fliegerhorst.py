@@ -153,15 +153,15 @@ _BILD_TOWER = DossierImage(
     file="fliegerhorst-kontrollturm-2021",
     credit="Foto: Jacek Rużyczka, CC BY-SA 4.0",
     credit_url="https://commons.wikimedia.org/wiki/File:Fliegerhorst_Oldenburg_Kontrollturm.jpg",
-    caption="Kontrollturm")
+    caption="Turm")
 _BILD_KASINO = DossierImage(
     _D_KASINO, 1, "Das ehemalige Offizierskasino von oben, ein langer Klinkerbau mit Walmdach",
     clip=(0.1192, 0.3428, 0.881, 0.6376),
-    credit="Foto: Stadt Oldenburg", caption="Offizierskasino")
+    credit="Foto: Stadt Oldenburg", caption="Kasino")
 _BILD_SHELTER = DossierImage(
     _D_DOKU, 5, "Ein Flugzeugbunker an der alten Rollbahn im Abendlicht, dahinter der Solarpark",
     clip=(0.0389, 0.0571, 0.9606, 0.9429),
-    credit="Foto: Planerteam Zukunftsplan 2030+, aus der Dokumentation zum Masterplan", caption="Flugzeugbunker")
+    credit="Foto: Planerteam Zukunftsplan 2030+, aus der Dokumentation zum Masterplan", caption="Bunker")
 _BILD_TRASSE = DossierImage(
     _D_BEGRUENDUNG, 68,
     "Luftbild mit der geplanten Straße als rote Linie: Sie führt vom Fliegerhorst nach Süden durch Wiesen und Wald",

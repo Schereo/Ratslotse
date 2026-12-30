@@ -39,7 +39,8 @@
 // selbst; hier stand bis 16.08. „endet 2023", was mit dem Nachziehen der
 // Jahrgänge 2024/25 (#548) still falsch wurde.
 
-import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
+import { AbrufFehler } from "@/components/abruf-fehler";
+import { AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import { useMemo } from "react";
 import Link from "next/link";
 import { ChevronRight, Scale } from "lucide-react";
@@ -120,7 +121,7 @@ type Zeile = {
 const FELDER = ["years", "product_years"] as const;
 
 export default function PflichtPage() {
-  const { data, loading } = useFetch<HaushaltAuswahl<typeof FELDER[number]>>(haushaltUrl(FELDER));
+  const { data, loading, error, refetch } = useFetch<HaushaltAuswahl<typeof FELDER[number]>>(haushaltUrl(FELDER));
 
   // Der erste Jahrgang kommt ebenfalls aus den Daten. „2018" als feste Zahl in
   // den Satz zu schreiben hieße, beim nächsten Nachzug still zu lügen.
@@ -140,6 +141,7 @@ export default function PflichtPage() {
     [produktdaten, produktJahr],
   );
 
+  if (gescheitert(data, error)) return <AbrufFehler error={error} onRetry={refetch} />;
   // Both at once: the bars grow with the products, and what is below would jump.
   if (loading || produkteLaden || !data) {
     return <AbschnittLaedt />;
@@ -239,7 +241,7 @@ export default function PflichtPage() {
         return (
           <Seitenbuehne
             kicker={`Anteil an allen Ausgaben · Plan ${year}`}
-            zahl={<><ZaehlZahl value={pflichtProzent} nachkomma={0} />&#8239;% der Ausgaben
+            zahl={<><span className="whitespace-nowrap"><ZaehlZahl value={pflichtProzent} nachkomma={0} />&#8239;%</span> der Ausgaben
               sind Pflicht oder Pflicht mit Spielraum</>}
             sub={weicht.length > 0
               ? `bei ${weicht.length} von ${geprueft.length} Bereichen sieht die Verwaltung es selbst anders`

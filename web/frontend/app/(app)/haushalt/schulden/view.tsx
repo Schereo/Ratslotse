@@ -44,7 +44,8 @@
 //    zeigen (s. o.). Der Umschalter steht bewusst außerhalb der Grafik: Er
 //    wechselt die DATEN, nicht die Darstellung.
 
-import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
+import { AbrufFehler } from "@/components/abruf-fehler";
+import { AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, FileText } from "lucide-react";
@@ -552,7 +553,7 @@ function RahmenBlock({ row, herkunft, beschlossen, herkunftBeschlossen }: {
 
 export default function SchuldenPage() {
   // Geteilt mit `SchuldenLautPlan` weiter unten — eine Anfrage statt zwei.
-  const { data, loading } = useFetch<SchuldenDaten>(DEBT_URL, { shared: true });
+  const { data, loading, error, refetch } = useFetch<SchuldenDaten>(DEBT_URL, { shared: true });
   usePreload([BALANCE_SHEET_URL]);
   const planJahr = useDebtPlanYear();
   const { data: krediteDaten } = useFetch<KrediteDaten>("/council/budget/loans");
@@ -600,6 +601,7 @@ export default function SchuldenPage() {
       : undefined),
     [data, ansicht]);
 
+  if (gescheitert(data, error)) return <AbrufFehler error={error} onRetry={refetch} />;
   if (loading) {
     return <AbschnittLaedt>
       Schuldenzahlen werden geladen …
@@ -688,7 +690,7 @@ export default function SchuldenPage() {
           return (
             <Seitenbuehne
               kicker={`Drei Zählweisen, eine Stadt · Stand 31.12.${st.year}`}
-              zahl={<><ZaehlZahl value={st.total / 1e6} nachkomma={1} />&#8239;Mio.&nbsp;€
+              zahl={<><span className="whitespace-nowrap"><ZaehlZahl value={st.total / 1e6} nachkomma={1} />&#8239;Mio.&nbsp;€</span>
                 im weitesten Begriff</>}
               sub={<>
                 {stufen.map((x, i) => (
