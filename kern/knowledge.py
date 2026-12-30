@@ -711,6 +711,8 @@ OEFFENTLICH: frozenset[str] = frozenset({
     "/", "/login", "/register", "/forgot-password", "/reset-password",
     "/verify-email", "/hilfe", "/impressum", "/datenschutz", "/oauth/freigeben", "/notiz-einladung", "/abmelden", "/folgen",
     "/barrierefreiheit", "/changelog", "/g",
+    # The link in the Instagram profile.
+    "/insta",
     "/kommunalwahl", "/kommunalwahl/check", "/kommunalwahl/methodik",
     "/kommunalwahl/naehe", "/kommunalwahl/liste/{slug}",
     "/kommunalwahl/thema/{slug}",
