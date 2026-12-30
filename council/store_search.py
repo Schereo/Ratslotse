@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from council.decision_search import resolve_search_where
+from council.decision_search import resolve_search_where, split_street
 from council.store_basis import StoreBasis
 
 
@@ -48,6 +48,12 @@ class SearchMixin(StoreBasis):
                                         relaxed=relaxed)
 
         return resolve_search_where(self._conn, where_for, query)
+
+    def street_split(self, query: str) -> str:
+        """The words with „Cloppenburgerstraße“ read as „Cloppenburger Straße“ —
+        for what stands next to the hits (topic pages, the line naming the
+        search); the hits themselves do it in ``resolve_search_where``."""
+        return split_street(self._conn, query)
 
     def matching_decision_ids(
         self, query="", committee="", outcome="", faction="", date_from="", date_to="",

@@ -9,6 +9,8 @@ import { Button, Input, PasswordInput } from "@/components/ui";
 import { AuthShell } from "@/components/auth-shell";
 import { MitgebrachteFrage, useMitgebrachteFrage } from "@/components/landing/carried-question";
 import { AppleSignInButton } from "@/components/apple-sign-in-button";
+import { useEarlyInput } from "@/lib/use-early-input";
+import { cn } from "@/lib/utils";
 import {
   OderTrenner, PasskeyHinweis, PasskeyKnopf, passkeyMeldung, usePasskeySignupPlace, type PasskeyNote,
 } from "@/components/passkey-knopf";
@@ -24,6 +26,7 @@ export default function RegisterPage() {
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const ready = useEarlyInput({ "display-name": setDisplayName, email: setEmail, password: setPassword });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -144,7 +147,7 @@ export default function RegisterPage() {
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
           {/* RL-1001: Registrieren ist DIE Signal-Handlung dieses Screens. */}
-          <Button type="submit" variant={passkeyPlace === "first" ? "secondary" : "signal"} disabled={busy} className="h-11 w-full">
+          <Button type="submit" variant={passkeyPlace === "first" ? "secondary" : "signal"} disabled={busy || !ready} className={cn("h-11 w-full", !ready && "disabled:opacity-100")}>
             {busy ? "Erstellen…" : "Konto erstellen"}
           </Button>
           {passkeyPlace === "second" && (

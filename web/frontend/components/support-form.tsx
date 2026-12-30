@@ -5,6 +5,7 @@ import { CheckCircle2 } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import { Button, Input, Label, Select, Textarea } from "@/components/ui";
 import { KONTAKT_EMAIL } from "@/lib/kontakt";
+import { useEarlyInput } from "@/lib/use-early-input";
 
 const KINDS = [
   { value: "konto", label: "Konto & Anmeldung" },
@@ -25,6 +26,7 @@ export function SupportForm() {
   const [kind, setKind] = useState("konto");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  useEarlyInput({ "support-email": setEmail, "support-message": setMessage });
   // Honigtopf-Zwilling zum Server-Feld: Menschen sehen ihn nie.
   const [website, setWebsite] = useState("");
   const [sending, setSending] = useState(false);

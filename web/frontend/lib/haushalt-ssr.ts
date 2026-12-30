@@ -215,6 +215,15 @@ export const HAUSHALT_FOLGEN: Record<string, readonly {
       return year != null ? `/council/budget/staff-plan?budget_year=${year}` : null;
     },
   }],
+  "/haushalt/plan-ist": [{
+    nach: "/council/budget/execution",
+    // app/(app)/haushalt/plan-ist/view.tsx: the running year opens on the
+    // latest edition, and the page waits for it.
+    adresse: (a) => {
+      const year = (a as { editions?: number[] } | null)?.editions?.at(-1);
+      return year != null ? `/council/budget/execution?budget_year=${year}` : null;
+    },
+  }],
 };
 
 /** The pages of the section, in the order of the section's navigation. */

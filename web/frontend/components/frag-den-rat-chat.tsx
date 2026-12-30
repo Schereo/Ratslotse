@@ -555,7 +555,7 @@ function RundeAnsicht({ r, gross, stern, nochmal, woanders }: {
           : "rounded-2xl rounded-br-md bg-primary/[0.08] px-3 py-2 text-[14.5px] leading-relaxed")}>
           {r.question}
         </p>
-        <div className={cn("relative text-foreground", gross ? "mt-4 text-lese" : "mt-2 text-[14.5px] leading-relaxed")}>
+        <div className={cn("relative break-words text-foreground", gross ? "mt-4 text-lese" : "mt-2 text-[14.5px] leading-relaxed")}>
           {r.answer ? (
             <StromText text={r.answer} live laeuft={r.schritt != null} sofort={Boolean(r.abgebrochen || r.fehler)} onSchreibt={setSchreibt} onBelegt={setBelegtBis}>
               {(sichtbar, schreibmarke) => (

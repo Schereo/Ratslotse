@@ -5,9 +5,12 @@ import Link from "next/link";
 import { api, ApiError } from "@/lib/api";
 import { Button, Input } from "@/components/ui";
 import { AuthShell } from "@/components/auth-shell";
+import { useEarlyInput } from "@/lib/use-early-input";
+import { cn } from "@/lib/utils";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
+  const ready = useEarlyInput({ email: setEmail });
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
@@ -53,7 +56,7 @@ export default function ForgotPasswordPage() {
                 <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
               </div>
               {error && <p className="text-sm text-destructive">{error}</p>}
-              <Button type="submit" disabled={busy} className="w-full">
+              <Button type="submit" disabled={busy || !ready} className={cn("w-full", !ready && "disabled:opacity-100")}>
                 {busy ? "Senden…" : "Link senden"}
               </Button>
             </form>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, MapPinned } from "lucide-react";
 import { HeuteWidget, useWidgetDetail, type WidgetSize } from "@/components/heute-widget";
 import { Badge, Button, formatDate } from "@/components/ui";
@@ -20,9 +20,10 @@ type Uebersicht = ApiAntwort<"/districts/projects">;
 type Viertel = Uebersicht["districts"][number];
 const linkStil = "group block rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
 
-export function MeinViertelWidget({ topics, heuteIso, size }: {
-  topics: Topic[] | undefined; heuteIso: string; size?: WidgetSize;
+export function MeinViertelWidget({ topics, topicsFailed, heuteIso, size }: {
+  topics: Topic[] | undefined; topicsFailed: boolean; heuteIso: string; size?: WidgetSize;
 }) {
+  const client = useQueryClient();
   const an = useFeature("mein-viertel");
   const [alle, setAlle] = useState(false);
   const query = useQuery({
@@ -30,6 +31,8 @@ export function MeinViertelWidget({ topics, heuteIso, size }: {
     enabled: an, staleTime: 10 * 60_000,
   });
   if (!an) return null;
+  // Which district is one's own stands in the topics.
+  const noTopics = topicsFailed && topics === undefined;
   const meine = (query.data?.districts ?? []).filter(o =>
     (topics ?? []).some(t => t.name.toLowerCase() === o.name.toLowerCase()),
   ).sort((a, b) => (b.last_date ?? "").localeCompare(a.last_date ?? "") || a.name.localeCompare(b.name));
@@ -38,11 +41,12 @@ export function MeinViertelWidget({ topics, heuteIso, size }: {
     {detail => {
       const limit = detail === "compact" ? 2 : 3;
       return <>
-        {query.isError && <div role="alert" className="text-hinweis text-muted-foreground">
-          Die Viertel konnten nicht {query.data ? "aktualisiert" : "geladen"} werden.
-          <Button variant="ghost" className="h-auto min-h-11 whitespace-normal" onClick={() => query.refetch()} disabled={query.isFetching}>Erneut versuchen</Button>
+        {(query.isError || noTopics) && <div role="alert" className="text-hinweis text-muted-foreground">
+          Die Viertel konnten nicht {query.data && !noTopics ? "aktualisiert" : "geladen"} werden.
+          <Button variant="ghost" className="h-auto min-h-11 whitespace-normal" disabled={query.isFetching}
+            onClick={() => { if (query.isError) void query.refetch(); if (noTopics) void client.refetchQueries({ queryKey: ["topics"] }); }}>Erneut versuchen</Button>
         </div>}
-        {(query.isPending || topics === undefined) && <p role="status" className="text-hinweis text-muted-foreground">Deine Viertel werden geladen.</p>}
+        {(query.isPending || (topics === undefined && !query.isError && !noTopics)) && <p role="status" className="text-hinweis text-muted-foreground">Deine Viertel werden geladen.</p>}
         {query.data && topics !== undefined && (meine.length ? <>
           <div className={cn(detail === "expanded" && meine.length > 1
             ? cn("grid gap-x-5 gap-y-5", meine.length === 2 ? "grid-cols-2" : "grid-cols-3") : "divide-y divide-border/60")}>

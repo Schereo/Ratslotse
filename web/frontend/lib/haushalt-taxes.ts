@@ -249,6 +249,7 @@ export const STEUERARTEN: SteuerArt[] = [
     slug: "einkommensteueranteil",
     datenArt: "Einkommensteueranteil",
     title: "Anteil an der Einkommensteuer",
+    proKopfWas: "aus dem Anteil an der Einkommensteuer",
     kurz:
       "Von der Lohn- und Einkommensteuer, die Menschen in Oldenburg zahlen, bekommt die " +
       "Stadt einen festen Anteil ab. Sie stellt dafür keine eigenen Bescheide aus.",
@@ -285,6 +286,7 @@ export const STEUERARTEN: SteuerArt[] = [
     slug: "umsatzsteueranteil",
     datenArt: "Gemeindeanteil an der Umsatzsteuer",
     title: "Anteil an der Umsatzsteuer",
+    proKopfWas: "aus dem Anteil an der Umsatzsteuer",
     kurz:
       "Ein kleiner Teil der bundesweiten Umsatzsteuer wird an die Städte verteilt — nach " +
       "einem Schlüssel, in den unter anderem die örtliche Wirtschaft einfließt.",
@@ -310,6 +312,7 @@ export const STEUERARTEN: SteuerArt[] = [
     datenArt: "Vergnügungssteuer",
     weitereArten: ["sonstige Steuern", "Getränkesteuer"],
     title: "Kleine örtliche Steuern",
+    proKopfWas: "aus den kleinen örtlichen Steuern",
     kurz:
       "Vergnügungssteuer auf Spielautomaten, Hundesteuer, früher auch die Getränkesteuer. " +
       "Der Rat beschließt sie selbst — sie fallen im Gesamthaushalt aber kaum ins Gewicht.",

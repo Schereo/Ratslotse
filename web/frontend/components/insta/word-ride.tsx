@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowRight, Search } from "lucide-react";
 import { Input } from "@/components/ui";
 import { ApiError } from "@/lib/api";
+import { useEarlyInput } from "@/lib/use-early-input";
 import { useFetch } from "@/lib/use-fetch";
 import { useImBild } from "@/lib/use-im-bild";
 import { cn } from "@/lib/utils";
@@ -98,7 +99,8 @@ function Ride({ h }: { h: History }) {
 /** The game of our films in small: type a word, and Lotti rides to the year it
  *  was on the most agendas. Year by year it goes on `/analyse`. */
 export function WordRide({ first, words }: { first: History; words: string[] }) {
-  const [word, setWord] = useState(first.word), [input, setInput] = useState("");
+  const [word, setWord] = useState(first.word), [input, setInput] = useState(""), field = useId();
+  useEarlyInput({ [field]: setInput });
   const { data, loading, error } = useFetch<History>(historyUrl(word), { quiet: true, initial: { path: historyUrl(first.word), data: first } });
   // The last word stays until the next one is counted.
   const [before, setBefore] = useState(first);
@@ -124,7 +126,7 @@ export function WordRide({ first, words }: { first: History; words: string[] }) 
         {/* Without JavaScript the form leads to the word search itself. */}
         <form action="/analyse" onSubmit={submit} role="search" className="relative mt-3">
           <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-          <Input name="wort" value={input} onChange={(e) => setInput(e.target.value)} maxLength={40} enterKeyHint="search" autoComplete="off"
+          <Input id={field} name="wort" value={input} onChange={(e) => setInput(e.target.value)} maxLength={40} enterKeyHint="search" autoComplete="off"
             aria-label="Dein Wort" placeholder="Dein Wort" className="h-12 rounded-xl pl-11 pr-24 text-base" />
           <button type="submit" className="absolute right-1.5 top-1/2 h-9 -translate-y-1/2 rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90">Zählen</button>
         </form>

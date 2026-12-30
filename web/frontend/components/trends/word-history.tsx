@@ -1,12 +1,13 @@
 "use client";
 
-import { Fragment, useState, type CSSProperties, type FormEvent } from "react";
+import { Fragment, useId, useState, type CSSProperties, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, Search } from "lucide-react";
 import { Aufklapp } from "@/components/aufklapp";
 import { Card, ChartSkeleton, Input, Segmented, Skeleton } from "@/components/ui";
 import { ApiError } from "@/lib/api";
+import { useEarlyInput } from "@/lib/use-early-input";
 import { useFetch } from "@/lib/use-fetch";
 import { useImBild } from "@/lib/use-im-bild";
 import { reportUiEvent } from "@/lib/ui-events";
@@ -222,7 +223,8 @@ export function WordHistory({ data, alone = false, start }: {
     window.history.replaceState(null, "", here);
   };
   const chooseSource = (s: Source) => { setSource(s); note(word, s); };
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(""), field = useId();
+  useEarlyInput({ [field]: setInput });
   const { data: h, loading, error } = useFetch<History>(historyUrl(word), { quiet: true, initial: { path: historyUrl(first.word), data: first } });
   // The last word stays until the next one is counted, so that its columns can move over.
   const [before, setBefore] = useState<History | null>(null);
@@ -253,9 +255,10 @@ export function WordHistory({ data, alone = false, start }: {
         ]} />
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <form onSubmit={submit} role="search" className="relative w-full sm:w-56">
+        {/* Before JavaScript is there, the form leads to the page that answers it. */}
+        <form action="/analyse" onSubmit={submit} role="search" className="relative w-full sm:w-56">
           <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={input} onChange={(e) => setInput(e.target.value)} maxLength={40} enterKeyHint="search"
+          <Input id={field} name="wort" value={input} onChange={(e) => setInput(e.target.value)} maxLength={40} enterKeyHint="search"
             aria-label="Wort eingeben" placeholder="Wort eingeben" className="px-9" />
           {input.trim() && (
             <button type="submit" aria-label="Wort zählen" className="absolute right-1 top-1/2 -translate-y-1/2 rounded-md p-2 text-primary hover:bg-accent">

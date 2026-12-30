@@ -547,6 +547,19 @@ class SitzungenMixin(StoreBasis):
         ).fetchone()
         return str(row["d"]) if row and row["d"] else None
 
+    def council_sessions_without_minutes(self, after: str, today: date | None = None) -> list[str]:
+        """Dates of the council meetings after ``after``, up to today, no decision
+        of which is in yet — the minutes take weeks. What was decided there is
+        missing from every answer of ``qa``."""
+        rows = self._conn.execute(
+            "SELECT s.session_date AS d FROM council_sessions s "
+            "WHERE s.committee = 'Rat' AND s.session_date > ? AND s.session_date <= ? "
+            "  AND NOT EXISTS (SELECT 1 FROM council_decisions c WHERE c.ksinr = s.ksinr) "
+            "ORDER BY s.session_date",
+            (after, (today or date.today()).isoformat()),
+        ).fetchall()
+        return [str(r["d"]) for r in rows]
+
     def upcoming_sessions(self, limit: int = 20, offset: int = 0, today: date | None = None) -> list[dict]:
         """Kommende Sitzungen: echte (mit ksinr/Tagesordnung) plus terminierte
         aus dem Kalender (ksinr NULL), solange keine echte Sitzung desselben

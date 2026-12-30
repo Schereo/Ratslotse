@@ -141,6 +141,31 @@ def test_ruhige_lage_verankert_seitdem_am_datum():
     assert "die gefragte Sache selbst betrifft" in regel
 
 
+def test_ein_ausschuss_ist_nicht_die_naechste_ratssitzung():
+    """30.12.2026: „Die nächste Sitzung ist am 27.01.“ kam als „Der Rat tagt als
+    Nächstes am 27. Januar“ zurück — es war der Gesundheitsausschuss. Und zum
+    Stadion hieß es „seit dem 29.06. keinen weiteren Beschluss“, obwohl nur das
+    Protokoll vom 21.12. noch fehlte."""
+    class _Winter(_StoreStub):
+        rat: list[dict] = []
+
+        def upcoming_sessions(self, limit: int = 20):
+            return [{"session_date": "2027-01-27", "committee": "Ausschuss für Gesundheit und Soziales"}, *self.rat]
+
+        def council_sessions_without_minutes(self, after, today):
+            return ["2026-12-21"]
+
+    tag = date(2026, 12, 30)
+    regel = qa.aktenstand_regel(qa.aktenstand(_Winter("2026-11-30"), _kandidaten("2026-06-29"), heute=tag))
+    assert "27.01.2027 (Ausschuss für Gesundheit und Soziales, nicht der Rat)" in regel
+    assert "Für den Rat ist noch kein Termin eingetragen" in regel
+    assert "21.12.2026 gibt es noch kein Protokoll" in regel and "Seit dem 29.06.2026" not in regel
+
+    _Winter.rat = [{"session_date": "2027-02-22", "committee": "Rat"}]
+    regel = qa.aktenstand_regel(qa.aktenstand(_Winter("2026-11-30"), _kandidaten("2026-06-29"), heute=tag))
+    assert "Der Rat tagt das nächste Mal am 22.02.2027" in regel
+
+
 def test_die_regel_steht_wirklich_im_antwort_prompt():
     """Ohne diesen Durchstich nützt die schönste Regel nichts — sie muss durch
     `_answer_messages` bis in den Prompt kommen."""

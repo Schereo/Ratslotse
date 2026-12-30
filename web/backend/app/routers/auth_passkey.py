@@ -216,7 +216,8 @@ def _send_passkey_notice(email: str, label: str, display_name: str | None, owner
     settings = get_settings()
     if not settings.resend_api_key:
         return
-    konto_url = f"{settings.app_base_url.rstrip('/')}/account"
+    # The tab with the list of passkeys and the password: the mail asks for both.
+    konto_url = f"{settings.app_base_url.rstrip('/')}/account?bereich=anmeldung"
     subject = "Ratslotse – neuer Passkey für dein Konto"
     geraet = f" ({_html.escape(label)})" if label else ""
     body = render_html_email(

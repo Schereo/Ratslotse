@@ -209,6 +209,10 @@ export default function DashboardPage() {
       {/* Formgleich mit der Karte: Zahl und zwei Zeilen Satz. Vorher
           stand hier ein 40-px-Balken, und die Karte wuchs beim Eintreffen
           auf das Dreifache. */}
+      {zahlQuery.isError && !zahl && <div role="alert" className="text-hinweis text-muted-foreground">
+        Die Zahl der Woche konnte nicht geladen werden.
+        <Button variant="ghost" className="h-auto min-h-11 whitespace-normal" onClick={() => zahlQuery.refetch()} disabled={zahlQuery.isFetching}>Erneut versuchen</Button>
+      </div>}
       {zahlQuery.isPending && <div aria-busy="true">
         <span role="status" className="sr-only">Die Zahl der Woche wird geladen.</span>
         <div aria-hidden>
@@ -298,7 +302,7 @@ export default function DashboardPage() {
             {zahlDerWoche}
             <FundstueckCard className={paired} />
           </>}
-          <MeinViertelWidget topics={topicsQuery.data} heuteIso={heuteIso} size="wide" />
+          <MeinViertelWidget topics={topicsQuery.data} topicsFailed={topicsQuery.isError} heuteIso={heuteIso} size="wide" />
           <RecentDecisions size="wide" />
         </> : <>
           <SeitBesuchWidget />
@@ -307,7 +311,7 @@ export default function DashboardPage() {
               was war, dann die Woche, die kommt. */}
           <SitzungsberichtWidget size="wide" />
           {!ultra && woche}
-          <MeinViertelWidget topics={topicsQuery.data} heuteIso={heuteIso} size="wide" />
+          <MeinViertelWidget topics={topicsQuery.data} topicsFailed={topicsQuery.isError} heuteIso={heuteIso} size="wide" />
           <RecentDecisions size="wide" />
           <FundstueckCard size="wide" />
         </>}

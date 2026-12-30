@@ -2670,7 +2670,7 @@ def decisions(
     # "Alexanderstraße" is a page of its own before it is 147 hits. Only for the
     # words themselves: whoever filters is already past the overview.
     if q.strip() and offset == 0 and not preview and not (filtered or topic):
-        words = keywords_of_question(out.get("corrected_query") or q)
+        words = store.street_split(keywords_of_question(out.get("corrected_query") or q))
         hits = _topics_by_name(store, words, limit=2, at_least=2)
         # The topic called exactly that is what was meant; next to it
         # "Schulzentrum Alexanderstraße" is only in the way.
@@ -5596,21 +5596,22 @@ def public_search(
                 "decisions": [], "topics": [], "topic": None}
     public_search_limiter.check(request)
     # A question becomes its keywords (council/decision_search.py).
-    searched = keywords_of_question(q)
+    words = keywords_of_question(q)
+    searched = store.street_split(words)
     matters_total: int | None = None
     stations: dict[int, list[DecisionStation]] = {}
     preview = sort == "preview"
     if group:
         total, matters_total, rows, stations = _search_by_matter(
-            store, lambda: store.matching_decision_ids(searched),
+            store, lambda: store.matching_decision_ids(words),
             narrowed=False, sort="importance" if preview else sort, limit=PUBLIC_SEARCH_LIMIT, offset=offset)
     else:
-        total = store.count_decisions(searched, "", "", "", "", "", "", "")
-        rows = store.search_decisions(searched, "", "", "", "", "", "", "",
+        total = store.count_decisions(words, "", "", "", "", "", "", "")
+        rows = store.search_decisions(words, "", "", "", "", "", "", "",
                                       sort="importance" if preview else sort,
                                       limit=PUBLIC_SEARCH_LIMIT * (3 if preview and offset == 0 else 1), offset=offset)
         if preview and offset == 0:
-            rows = title_hits_first(rows, searched)[:PUBLIC_SEARCH_LIMIT]
+            rows = title_hits_first(rows, words)[:PUBLIC_SEARCH_LIMIT]
     decisions: list[PublicSearchDecision] = [{
         "id": r["id"], "title": r.get("title"), "committee": r.get("committee"),
         "session_date": r.get("session_date"), "outcome": r.get("outcome"),
