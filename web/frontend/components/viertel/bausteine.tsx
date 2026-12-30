@@ -375,9 +375,9 @@ export function OrtSuche({ onWaehlen, className }: { onWaehlen: (placeId: string
                 className={cn("flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm", i === markiert ? "bg-accent text-foreground" : "text-foreground")}
               >
                 <MapPinned className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
-                <span className="min-w-0 flex-1 truncate">
-                  {t.name}
-                  {t.kind !== "district" && <span className="text-muted-foreground"> · liegt in {t.place_name}</span>}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate">{t.name}</span>
+                  {t.kind !== "district" && <span className="block truncate text-xs text-muted-foreground">in {t.place_name}</span>}
                 </span>
                 <span className="shrink-0 tabular-nums text-xs text-muted-foreground">{t.count} Vorhaben</span>
               </button>

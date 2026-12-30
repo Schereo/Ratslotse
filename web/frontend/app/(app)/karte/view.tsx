@@ -463,7 +463,6 @@ function Buehne() {
         <Sheet open={!!z.ausgewaehlt} onOpenChange={(o) => { if (!o) z.setAktiv(null); }}>
           <SheetContent side="bottom" className="px-5 pt-4">
             <SheetTitle className="sr-only">{z.ausgewaehlt?.name ?? "Vorhaben"}</SheetTitle>
-            <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-border" aria-hidden />
             {detail("nie")}
           </SheetContent>
         </Sheet>

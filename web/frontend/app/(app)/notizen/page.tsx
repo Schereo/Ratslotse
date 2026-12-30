@@ -15,19 +15,21 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, FileCheck2, ListOrdered, Lock, NotebookPen, Users } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ChevronDown, ChevronRight, FileCheck2, ListOrdered, Lock, NotebookPen, Users } from "lucide-react";
+import { Aufklapp } from "@/components/aufklapp";
+import { NoteView } from "@/components/notiz/note-view";
 import { NotizSchloss, type Offen } from "@/components/notiz/notiz-schloss";
-import { EmptyState, ErrorState } from "@/components/ui";
-import { api } from "@/lib/api";
+import { Button, EmptyState, ErrorState, toast } from "@/components/ui";
+import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useFeature } from "@/lib/features";
 import { parseNote, type NoteNode } from "@/lib/note-markdown";
-import { noteAad, type NoteDoc, type NoteEntry } from "@/lib/notizen";
+import { deleteDoc, noteAad, type NoteDoc, type NoteEntry } from "@/lib/notizen";
 import { accountHref } from "@/lib/account-sections";
 import * as k from "@/lib/notiz-krypto";
 import { decisionHref, punktHref, sessionHref } from "@/lib/routes";
-import { formatDate } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 import type { ApiAntwort } from "@/lib/vertrag";
 
 type SharedNote = ApiAntwort<"/shared-notes">["notes"][number];
@@ -58,6 +60,14 @@ function zielHref(kind: string, key: string, punktSeite: boolean): string {
   if (!Number.isFinite(nr) || !top) return "/notizen";
   if (rest.endsWith(" (entfallen)")) return sessionHref(nr);
   return punktSeite ? `${punktHref(nr, top)}#notiz` : sessionHref(nr, [top]);
+}
+
+/** What became of the page of a note no page shows any more, `null` for every
+ *  other note. */
+function verwaist({ target_kind: kind, target_key: key, target }: NoteEntry): string | null {
+  if (kind === "decision") return target ? null : "Die Seite zu diesem Beschluss gibt es nicht mehr.";
+  if (!target || target.gone) return "Der Punkt steht nicht mehr auf der Tagesordnung.";
+  return / \(\d+\)$/.test(key) ? "An diesem Punkt steht schon eine andere Notiz von dir." : null;
 }
 
 function meta(z: Ziel | null | undefined, extra?: string): string {
@@ -102,7 +112,7 @@ export default function NotizenSeite() {
     let weg = false;
     void Promise.all(notes.map(async (n) => {
       const doc = await k.decryptNote<NoteDoc>(offen.dk, noteAad(n), n.iv, n.ciphertext);
-      return [`${n.target_kind}|${n.target_key}|${n.kind}`, doc ? klartext(doc.text ?? "") : ""] as const;
+      return [`${n.target_kind}|${n.target_key}|${n.kind}`, doc?.text ?? ""] as const;
     })).then((paare) => { if (!weg) setVorschau(Object.fromEntries(paare)); });
     return () => { weg = true; };
   }, [offen, notes]);
@@ -158,7 +168,8 @@ export default function NotizenSeite() {
 
       {anzahl === 0 ? (
         <EmptyState mascot="sleep" title="Noch keine Notizen"
-          hint="Notizen schreibst du an jedem Tagesordnungspunkt und Beschluss, unter „Meine Notiz“." />
+          hint="Notizen schreibst du an jedem Tagesordnungspunkt und Beschluss, unter „Meine Notiz“."
+          action={<Link href="/council?tab=sessions" className="textlink inline-flex min-h-11 items-center text-sm font-medium">Zu den Sitzungen</Link>} />
       ) : (
         <>
           {notes.length > 0 && (
@@ -169,10 +180,15 @@ export default function NotizenSeite() {
               <ul className="divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-card">
                 {notes.map((n) => {
                   const id = `${n.target_kind}|${n.target_key}|${n.kind}`;
-                  const text = vorschau[id];
+                  const roh = vorschau[id];
+                  const text = roh === undefined ? undefined : klartext(roh);
+                  const grund = verwaist(n);
                   return (
                     <li key={id}>
                       <Zeile href={zielHref(n.target_kind, n.target_key, punktSeite)}
+                        ausklapp={grund && offen ? (
+                          <Verwaist n={n} text={roh ?? ""} grund={grund} offen={offen} />
+                        ) : undefined}
                         icon={n.target_kind === "decision" ? FileCheck2 : ListOrdered}
                         titel={n.target?.title ?? (n.target_kind === "decision" ? "Beschluss" : "Tagesordnungspunkt")}
                         meta={meta(n.target, n.kind === "transcript" ? "Mitschrieb" : undefined)
@@ -203,7 +219,7 @@ export default function NotizenSeite() {
               <ul className="divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-card">
                 {shared.map((n) => (
                   <li key={n.id}>
-                    <Zeile href={zielHref(n.target_kind, n.target_key, punktSeite)} icon={Users}
+                    <Zeile href={n.target?.gone ? sessionHref(Number(n.target_key.split("|")[0])) : zielHref(n.target_kind, n.target_key, punktSeite)} icon={Users}
                       titel={n.target?.title ?? (n.target_kind === "decision" ? "Beschluss" : "Tagesordnungspunkt")}
                       meta={meta(n.target) || `geändert ${formatDate(n.updated_at)}`}>
                       <span className="text-sm text-muted-foreground">{name(n)}</span>
@@ -228,20 +244,77 @@ export default function NotizenSeite() {
   );
 }
 
-function Zeile({ href, icon: Icon, titel, meta, children }: {
-  href: string; icon: React.ComponentType<{ className?: string }>; titel: string; meta: string; children: React.ReactNode;
-}) {
+/** A note without a page: its whole text here, and the only place to delete it. */
+function Verwaist({ n, text, grund, offen }: { n: NoteEntry; text: string; grund: string; offen: Offen }) {
+  const queryClient = useQueryClient();
+  const [frage, setFrage] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const loeschen = async () => {
+    setBusy(true);
+    try {
+      const r = await deleteDoc(offen.dk, offen.keyVersion, n.target_kind, n.target_key, n.kind, n.version);
+      await queryClient.invalidateQueries({ queryKey: ["notizen-alle"] });
+      if (r.ok) toast.success("Notiz gelöscht.");
+      else { toast.error("Die Notiz hat sich inzwischen geändert."); setBusy(false); setFrage(false); }
+    } catch (e) {
+      toast.error(e instanceof ApiError ? e.message : "Das Löschen hat nicht geklappt.");
+      setBusy(false);
+    }
+  };
   return (
-    <Link href={href} className="group flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50">
+    <div className="space-y-3 pb-4 pl-16 pr-4">
+      <p className="text-meta text-muted-foreground">{grund}</p>
+      <NoteView text={text} className="space-y-1.5 break-words text-sm text-foreground" />
+      <div className="flex flex-wrap items-center gap-2">
+        {frage ? (
+          <>
+            <span className="text-sm text-foreground">Notiz löschen?</span>
+            <Button size="sm" variant="danger" disabled={busy} onClick={() => void loeschen()}>Löschen</Button>
+            <Button size="sm" variant="secondary" disabled={busy} onClick={() => setFrage(false)}>Behalten</Button>
+          </>
+        ) : (
+          <>
+            {n.target_kind === "agenda_item" && (
+              <Link href={sessionHref(Number(n.target_key.split("|")[0]))} className="textlink inline-flex min-h-11 items-center text-sm font-medium">
+                Zur Sitzung
+              </Link>
+            )}
+            <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setFrage(true)}>Löschen</Button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const ZEILE = "group flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/50 focus-visible:bg-muted/50";
+
+/** `ausklapp`: the row opens in place instead of leading somewhere. */
+function Zeile({ href, icon: Icon, titel, meta, ausklapp, children }: {
+  href: string; icon: React.ComponentType<{ className?: string }>; titel: string; meta: string;
+  ausklapp?: React.ReactNode; children: React.ReactNode;
+}) {
+  const [auf, setAuf] = useState(false);
+  const inhalt = (
+    <>
       <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-primary/10 text-primary">
         <Icon className="h-4 w-4" aria-hidden />
       </span>
       <span className="min-w-0 flex-1 space-y-1">
         <span className="line-clamp-2 font-medium text-foreground">{titel}</span>
-        {children}
-        <span className="block truncate text-meta text-muted-foreground">{meta}</span>
+        {!auf && children}
+        <span className="block break-words text-meta text-muted-foreground">{meta}</span>
       </span>
-      <ChevronRight className="mt-2.5 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
-    </Link>
+      {ausklapp
+        ? <ChevronDown className={cn("mt-2.5 h-4 w-4 shrink-0 text-muted-foreground transition-transform", auf && "rotate-180")} aria-hidden />
+        : <ChevronRight className="mt-2.5 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />}
+    </>
+  );
+  if (!ausklapp) return <Link href={href} className={ZEILE}>{inhalt}</Link>;
+  return (
+    <>
+      <button type="button" aria-expanded={auf} onClick={() => setAuf((a) => !a)} className={ZEILE}>{inhalt}</button>
+      <Aufklapp offen={auf}>{ausklapp}</Aufklapp>
+    </>
   );
 }

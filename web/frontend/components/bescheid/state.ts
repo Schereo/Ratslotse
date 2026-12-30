@@ -128,14 +128,37 @@ async function apply(qc: QueryClient, i: SwitchIntent): Promise<void> {
 const takesKind = (i: SwitchIntent, subscribed: string[] = []): boolean =>
   i.on && (!!i.bell || (i.kind === "committee" && subscribed.every((n) => n === i.name)));
 
+const OTHERS: Record<SwitchIntent["kind"], [one: string, many: string, what: string]> = {
+  committee: ["dein anderes Gremium meldet", "deine # anderen Gremien melden", "neue Tagesordnungen"],
+  matter: ["dein anderer Vorgang meldet", "deine # anderen Vorgänge melden", "neue Beratungen"],
+  topic: ["dein anderes Thema meldet", "deine # anderen Themen melden", "neue Treffer"],
+  result: ["dein anderer Punkt meldet", "deine # anderen Punkte melden", "das Ergebnis"],
+};
+
+/** How many others of the same kind the account has switched on. */
+async function othersOf(qc: QueryClient, i: SwitchIntent, subscribed: string[]): Promise<number> {
+  switch (i.kind) {
+    case "committee": return subscribed.filter((n) => n !== i.name).length;
+    case "matter": return (await qc.ensureQueryData(followsQuery)).filter((f) => f.kvonr !== i.kvonr).length;
+    case "topic": {
+      const own = [i.name, ...(i.aliases ?? [])].map(fold);
+      return (await qc.ensureQueryData(topicsQuery)).filter((t) => !own.includes(fold(t.name))).length;
+    }
+    case "result": return (await qc.ensureQueryData(bookmarksQuery)).filter((b) => b.notify_result && !b.decision
+      && !bookmarkMatches(b, { kind: "agenda_item", ksinr: i.ksinr, item_number: i.item_number })).length;
+  }
+}
+
 async function alsoReport(qc: QueryClient, i: SwitchIntent): Promise<void> {
   const subscribed = i.kind === "committee" ? await qc.ensureQueryData(subscriptionsQuery) : [];
   if (!takesKind(i, subscribed)) return;
   const kind = REPORT_KIND[i.kind];
-  const others = i.kind === "committee" ? subscribed.filter((n) => n !== i.name) : [];
-  if (!(await setReports(qc, kind)) || others.length === 0) return;
-  // The setting is the account's: the committees picked earlier report now too.
-  toast(`Auch ${others.length === 1 ? "dein anderes Gremium meldet" : `deine ${others.length} anderen Gremien melden`} jetzt neue Tagesordnungen.`, {
+  if (!(await setReports(qc, kind))) return;
+  // The setting is the account's: whatever was picked earlier reports now too.
+  const others = await othersOf(qc, i, subscribed);
+  if (others === 0) return;
+  const [one, many, what] = OTHERS[i.kind];
+  toast(`Auch ${others === 1 ? one : many.replace("#", String(others))} jetzt ${what}.`, {
     action: { label: "Rückgängig", onClick: () => {
       setReports(qc, kind, false).catch(() => toast.error("Das ließ sich gerade nicht ausschalten."));
     } },
@@ -170,11 +193,13 @@ async function write(qc: QueryClient, i: SwitchIntent): Promise<void> {
   }
 
   // Also under another name: the account must not end up with it twice.
-  const topic = findTopic(await qc.ensureQueryData(topicsQuery), [i.name, ...(i.aliases ?? [])]);
+  const topics = await qc.ensureQueryData(topicsQuery), names = [i.name, ...(i.aliases ?? [])];
+  const topic = findTopic(topics, names);
   if (i.on) {
     if (!topic) await api.post("/topics", { name: i.name, describe: true });
   } else if (topic) {
-    await api.del(`/topics/${topic.id}`);
+    // Older accounts may have the same topic twice; off means both.
+    for (const t of topics.filter((t) => names.some((n) => fold(n) === fold(t.name)))) await api.del(`/topics/${t.id}`);
     // The description may be the account's own words, and it is gone with the topic.
     toast(`Thema „${topic.name}“ entfernt.`, { action: { label: "Rückgängig", onClick: () => {
       api.post("/topics", { name: topic.name, description: topic.description })

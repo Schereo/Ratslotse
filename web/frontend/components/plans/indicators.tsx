@@ -8,6 +8,7 @@
 // Berichts direkt unter der Tabelle, nicht in einer Fußnote.
 
 import { Kicker } from "@/components/plans/parts";
+import { ScrollZeile } from "@/components/ui/scroll-zeile";
 import { formatAmount, formatChange, type PlanIndicator } from "@/lib/plans";
 
 function Indicator({ indicator }: { indicator: PlanIndicator }) {
@@ -17,7 +18,7 @@ function Indicator({ indicator }: { indicator: PlanIndicator }) {
         <h3 className="text-[15px] font-semibold leading-snug text-foreground">{indicator.label}</h3>
         <p className="font-mono text-meta text-muted-foreground">in {indicator.unit}</p>
       </div>
-      <div className="mt-2 overflow-x-auto">
+      <ScrollZeile className="mt-2">
         <table className="w-full min-w-[26rem] border-collapse text-left text-meta tabular-nums">
           <thead>
             <tr className="border-b border-border/70 font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted-foreground">
@@ -54,7 +55,7 @@ function Indicator({ indicator }: { indicator: PlanIndicator }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollZeile>
       <p className="mt-2 text-meta text-muted-foreground">{indicator.baseline_label}.</p>
       {indicator.notes.length > 0 && (
         <ul className="mt-2 max-w-[76ch] space-y-1 text-hinweis text-muted-foreground">

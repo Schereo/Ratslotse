@@ -57,7 +57,7 @@ export function EmptyState({
 }) {
   const moment = mascot && POSE_MOMENT[mascot];
   return (
-    <div className="flex flex-col items-center rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center">
+    <div className="flex flex-col items-center rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center [overflow-wrap:anywhere]">
       {moment ? (
         <LottiMoment name={moment} className="mb-4" />
       ) : mascot ? (

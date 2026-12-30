@@ -1014,7 +1014,12 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
     abortRef.current = null;
     ctrl.abort();
     setStep(null);
-    if (laufKey !== null) patchTurn(laufKey, { abgebrochen: true });
+    if (laufKey !== null) {
+      patchTurn(laufKey, { abgebrochen: true });
+      // Without a word of an answer the question goes back into the field.
+      const lauf = turns.find((t) => t.key === laufKey);
+      if (lauf && !lauf.answer.trim()) setQ((q) => q || lauf.question);
+    }
     setLaufKey(null);
   };
 
@@ -2778,6 +2783,14 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
             </div>
           </div>
         </div>
+      )}
+
+      {/* Stopped before the first word: the block with the answer, and the
+          same note in it, is not there yet. */}
+      {turn.abgebrochen && !hatAntwort && !turn.research && (
+        <p role="status" className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <CircleSlash className="h-3.5 w-3.5 shrink-0" aria-hidden /> Abgebrochen, bevor eine Antwort da war.
+        </p>
       )}
 
       {/* Laufender Schritt, solange noch kein Text streamt (RG ②). */}

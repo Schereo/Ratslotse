@@ -4,4 +4,4 @@ schalter: themenseiten
 wirkung: folgen-per-mail
 ---
 
-**Große Themen direkt auf ihrer Seite verfolgen.** Neben „Teilen“ steht dort jetzt „Verfolgen“: Du bekommst Bescheid, sobald das Thema auf einer Tagesordnung steht oder entschieden ist.
+**Zu großen Themen direkt auf ihrer Seite Bescheid bekommen.** Neben „Teilen“ steht dort jetzt „Bescheid“: Du bekommst eine Mail, sobald das Thema auf einer Tagesordnung steht oder entschieden ist.

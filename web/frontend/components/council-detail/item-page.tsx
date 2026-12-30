@@ -48,9 +48,8 @@ function Result({ p, now }: { p: Punkt; now: Date }) {
   const video = p.surroundings?.video;
   const postponed = ci.postponed > 0 ? (ci.postponed === 1 ? "schon einmal vertagt" : `${ci.postponed}-mal vertagt`) : null;
   if (p.decision_id != null) {
-    const here = p.history.find((s) => s.current);
     return (
-      <ResultLine outcome={here?.outcome as DecisionOutcome | null | undefined} parts={[here?.vote ? voteLabel(here.vote) : null, postponed]}>
+      <ResultLine outcome={p.decision_outcome as DecisionOutcome | null | undefined} parts={[p.decision_vote ? voteLabel(p.decision_vote) : null, postponed]}>
         <Link href={decisionHref(p.decision_id)}
           className="relative order-last inline-flex items-center gap-1 whitespace-nowrap font-medium text-primary after:absolute after:-inset-x-1 after:-inset-y-3 after:content-[''] hover:underline">
           Zum Beschluss <ArrowRight className="h-4 w-4" aria-hidden />

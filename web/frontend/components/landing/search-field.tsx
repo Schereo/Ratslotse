@@ -101,7 +101,7 @@ export function LandingSearch({ keywords, themen }: {
     const gross = themen.find((g) => g.slug === t.slug);
     return {
       slug: t.slug, name: t.name, bild: gross?.image?.small ?? gross?.image?.url,
-      zeile: gross ? "Stand und Beschlüsse im Überblick" : `${t.n.toLocaleString("de-DE")} ${t.n === 1 ? "Beschluss" : "Beschlüsse"}`,
+      zeile: gross ? "Stand und Beschlüsse im Überblick" : `${t.n.toLocaleString("de-DE")} Treffer`,
     };
   }, [themen, antwort]);
 
@@ -370,7 +370,7 @@ function Frage({ frage, angemeldet, treffer, knopf }: {
         <Link href={sucheHref(frage.slice(0, SUCHE_MAX))} prefetch={false}
           className="flex min-h-12 items-center justify-between gap-3 border-t border-border px-4 text-sm font-semibold text-primary hover:bg-accent sm:px-5">
           <span>
-            Oder {treffer ? `${treffer.toLocaleString("de-DE")} ` : ""}{treffer === 1 ? "Beschluss" : "Beschlüsse"}
+            Oder {treffer ? `${treffer.toLocaleString("de-DE")} ` : ""}{treffer === 1 ? "Beschluss" : "Beschlüsse und Berichte"}
             <span className="winzig:hidden"> dazu</span> ansehen
           </span>
           <ArrowRight className="h-4 w-4 flex-none" aria-hidden />

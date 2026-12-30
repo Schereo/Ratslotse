@@ -75,9 +75,10 @@ export function SearchView({ committees }: { committees: string[] }) {
   // („Alle 8 Beschlüsse"), see `noun`.
   const vorgaenge = topicId && total === matters ? `${totalLabel} ${noun}`
     : `${de(matters)}${plus} ${matters === 1 && !plus ? "Vorgang" : "Vorgänge"}`;
-  // A second number only where it says something: some matter was decided twice.
-  // Over the whole archive it is just one more number.
-  const beratungen = total === matters || (!query && !gefiltert) ? null
+  // A second number only under a filter, and where some matter was decided
+  // twice. Words alone choose the matter: its card shows every station, also
+  // those without the word, and nobody could count up to that number.
+  const beratungen = total === matters || !gefiltert ? null
     : `${de(total)}${plus} ${isReport ? "Berichte" : mode === "vote" || topicId ? "Beschlüsse" : "Beratungen"}`;
   const leer = !loading && !ladeFehler && decisions.length === 0;
   const gemeldet = () => { if (query) reportUiEvent("search_hit_opened"); };

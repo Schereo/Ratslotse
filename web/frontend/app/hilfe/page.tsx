@@ -91,8 +91,8 @@ export default function HilfePage() {
 
               <Frage question="Ich bekomme zu viele (oder keine) Benachrichtigungen.">
                 <p>
-                  Unter <b>Mein Konto → Benachrichtigungen</b> stellst du ein, ob du per E-Mail, per
-                  Push oder gar nicht informiert wirst, und zu welchen Anlässen. Nachts wird ohnehin
+                  Unter <b>Mein Konto → Benachrichtigungen</b> stellst du ein, ob und zu welchen
+                  Anlässen du eine E-Mail bekommst. Nachts wird ohnehin
                   nichts zugestellt, und es gibt eine Obergrenze pro Tag.
                 </p>
               </Frage>

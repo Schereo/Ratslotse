@@ -154,7 +154,7 @@ function Karte({ daten, g, onOeffnen }: {
             <div className="w-[128px] flex-none pb-0.5">
               <ZeitreiheMini
                 series={series}
-                format={(v) => deZahl(v, 1)}
+                format={(v) => eur(v * 1_000_000)}
                 ariaLabel={`Jahresergebnis ${von} bis ${bis} in Mio. Euro: ${ergebnisse
                   .map((k) => `${k.year} ${eur(k.value)}`).join(", ")}.`}
               />

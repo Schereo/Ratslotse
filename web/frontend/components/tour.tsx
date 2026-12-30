@@ -80,7 +80,7 @@ function persoenlich(step: TourStep, p: Persoenlich): TourStep {
         + (p.viertel ? ` — dazu dein Viertel ${p.viertel.name}.` : ".");
     return {
       ...step, route: "/topics", anchor: undefined, blick: true,
-      text: `${was} Bei neuen Beschlüssen dazu melde ich mich per Push oder E-Mail — und du kannst jederzeit weitere anlegen.`,
+      text: `${was} Bei neuen Beschlüssen dazu melde ich mich per E-Mail — und du kannst jederzeit weitere anlegen.`,
     };
   }
   return step;
@@ -145,12 +145,12 @@ const STEPS: TourStep[] = [
     // nur zurück auf die Suche, die zwei Stationen vorher schon dran war.
     id: "themen", anchor: "nav-themen", pose: "point",
     title: "Deine Themen",
-    text: "Lege Suchbegriffe an, die dich interessieren — bei neuen Beschlüssen dazu melde ich mich per Push oder E-Mail.",
+    text: "Lege Suchbegriffe an, die dich interessieren — bei neuen Beschlüssen dazu melde ich mich per E-Mail.",
   },
   {
     id: "fertig", pose: "celebrate",
     title: "Leinen los!",
-    text: "Das war’s schon. Alles Weitere zeigt dir die „Erste Schritte“-Karte auf der Übersicht — oder du legst direkt mit deiner ersten Frage los.",
+    text: "Das war’s schon. Alles Weitere zeigt dir die Karte „Erste Schritte“ auf der Seite „Heute“ — oder du legst direkt mit deiner ersten Frage los.",
   },
 ];
 

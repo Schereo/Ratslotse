@@ -14,10 +14,12 @@ function ResetForm() {
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [rejected, setRejected] = useState(false);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setRejected(false);
     if (password !== confirm) {
       setError("Die Passwörter stimmen nicht überein.");
       return;
@@ -29,6 +31,7 @@ function ResetForm() {
       router.replace("/login");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Zurücksetzen fehlgeschlagen.");
+      setRejected(err instanceof ApiError && err.status === 400);
     } finally {
       setBusy(false);
     }
@@ -53,7 +56,12 @@ function ResetForm() {
         <label htmlFor="confirm-password" className="mb-1 block text-sm font-medium text-foreground">Passwort bestätigen</label>
         <PasswordInput id="confirm-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required autoComplete="new-password" />
       </div>
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+          {rejected && <> <Link href="/forgot-password" className="textlink whitespace-nowrap">Neuen Link anfordern</Link></>}
+        </p>
+      )}
       <Button type="submit" disabled={busy} className="w-full">{busy ? "Speichern…" : "Passwort setzen"}</Button>
     </form>
   );

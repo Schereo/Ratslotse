@@ -853,6 +853,8 @@ class NoteTarget(TypedDict):
     title: str
     committee: str | None
     session_date: str | None
+    #: The item is on no agenda any more: no page shows the note.
+    gone: NotRequired[bool]
 
 
 class NoteEntry(TypedDict):
@@ -4666,6 +4668,10 @@ class SessionItemDetail(TypedDict):
     item: AgendaItemRow
     course_item: CourseItem
     decision_id: int | None
+    #: What the minutes say it came to, for the line at the head of the page.
+    #: ``history`` has it as well, but only from two sessions on.
+    decision_outcome: NotRequired[str | None]
+    decision_vote: NotRequired[str | None]
     history: list[SessionItemStation]
     documents: list[SessionItemDocument]
     #: ``None`` ohne Vorlage und ohne Antrag.

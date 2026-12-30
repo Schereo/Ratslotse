@@ -137,7 +137,7 @@ const RELEASES = "https://github.com/Schereo/Ratslotse/releases/tag/v";
 
 /** Der fett gesetzte Kernsatz eines Eintrags — jede Zeile beginnt so. */
 function kernsatz(item: string): string {
-  const m = item.match(/^\*\*([^*]+)\*\*/);
+  const m = item.match(/^\*\*((?:[^*]|\*(?!\*))+)\*\*/);
   if (m) return m[1].trim();
   return item.length > 140 ? `${item.slice(0, 139).trimEnd()} …` : item;
 }
@@ -145,7 +145,7 @@ function kernsatz(item: string): string {
 // Minimal inline markdown → React: **bold**, `code`, [text](url). Safe (no innerHTML).
 function inline(text: string): React.ReactNode[] {
   const parts: React.ReactNode[] = [];
-  const re = /\*\*([^*]+)\*\*|`([^`]+)`|\[([^\]]+)\]\(([^)]+)\)/g;
+  const re = /\*\*((?:[^*]|\*(?!\*))+)\*\*|`([^`]+)`|\[([^\]]+)\]\(([^)]+)\)/g;
   let last = 0;
   let m: RegExpExecArray | null;
   let i = 0;

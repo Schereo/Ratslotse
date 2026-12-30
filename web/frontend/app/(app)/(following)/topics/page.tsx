@@ -10,7 +10,7 @@ export function generateMetadata(): Promise<Metadata> {
     title: "Meine Themen",
     description:
       "Deine Suchaufträge an den Oldenburger Stadtrat — jede neue Sitzung wird "
-      + "darauf geprüft, Treffer kommen per Mail oder Push.",
+      + "darauf geprüft, Treffer kommen per Mail.",
   });
 }
 

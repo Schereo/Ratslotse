@@ -40,6 +40,11 @@ export type DetailTab = {
 /** Before the first paint in the browser, not at all on the server. */
 const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
+/** What stands behind the `#`; a mangled link (`#100%`) names nothing. */
+function anchorOf(hash: string): string {
+  try { return decodeURIComponent(hash.slice(1)); } catch { return ""; }
+}
+
 /** Names a link may use for a tab besides its own. */
 const ALIAS: Record<string, DetailTabId> = { "meine-notiz": "notiz" };
 
@@ -55,7 +60,7 @@ export function useDetailTabs(ids: readonly DetailTabId[]) {
 
   useBeforePaint(() => {
     const follow = () => {
-      const anchor = decodeURIComponent(window.location.hash.slice(1));
+      const anchor = anchorOf(window.location.hash);
       if (!anchor) return;
       const tab = known.current.find((id) => id === (ALIAS[anchor] ?? anchor));
       if (tab) { setChosen(tab); return; }

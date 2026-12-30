@@ -56,6 +56,7 @@ import { Datenstand } from "@/components/haushalt/datenstand";
 import { ZuschuesseBereich, useGrantsPlanYear } from "@/components/haushalt/zuschuesse-bereich";
 import { VorberichtBereich, useNotesPlanYear } from "@/components/haushalt/vorbericht-bereich";
 import { bereichUrls, productsUrl } from "@/lib/haushalt-bereich-urls";
+import { ENTWURF_URL, offenerEntwurf, type Entwurf } from "@/lib/haushalt-entwurf";
 import { BudgetberichtBereich } from "@/components/haushalt/budgetbericht-bereich";
 import { cn } from "@/lib/utils";
 import { ScrollZeile } from "@/components/ui/scroll-zeile";
@@ -200,6 +201,12 @@ function BereichInner() {
   const { data: produkte } = useFetch<ProdukteAntwort>(
     kanon?.sub_budget != null ? productsUrl(kanon.sub_budget) : null, { shared: true });
   const produktJahr = produkte?.year ?? null;
+  // The overview opens with the draft of the next year, this page shows the
+  // adopted plan: without the draft's number here, a click on "88,2" lands on
+  // "75,3" under another name.
+  const { data: entwurfDaten } = useFetch<Entwurf>(kanon?.sub_budget != null ? ENTWURF_URL : null, { shared: true });
+  const entwurf = offenerEntwurf(entwurfDaten);
+  const imEntwurf = entwurf?.areas.find((a) => a.sub_budget_no === kanon?.sub_budget);
   // Preface and grants come with the draft, a year ahead of the page: chips and
   // source list open that edition. The grants load with the tabs that need them.
   const vorberichtJahr = useNotesPlanYear(kanon?.sub_budget ?? null);
@@ -382,6 +389,13 @@ function BereichInner() {
               <strong>{deMio(-netto)}&#8239;Mio.&nbsp;€</strong> höher als seine Aufwendungen.</>
           )}
         </p>
+        {entwurf && imEntwurf && entwurf.year > year && (
+          <p className="mt-2 max-w-[66ch] text-sm leading-relaxed text-muted-foreground">
+            Der <Link href="/haushalt" className="textlink">Entwurf für {entwurf.year}</Link> plant hier
+            {" "}{deMio(mio(imEntwurf.expenses))}&#8239;Mio.&nbsp;€ Aufwendungen
+            {imEntwurf.previous_area && <>, unter dem Namen „{imEntwurf.area}“</>}.
+          </p>
+        )}
       </div>
 
       {/* Kennzahlen — dieselben drei Zahlen wie im Gegenbalken darunter, aber
@@ -662,16 +676,7 @@ function BereichInner() {
             nicht, und sie wird hier auch nicht angedeutet. Was es gibt, ist
             die Suche — der ehrliche Weg. */}
         <div className="rounded-2xl border border-dashed border-border bg-card p-4">
-          <div className="flex items-baseline justify-between gap-3">
-            <Kicker>Dazu hat der Rat entschieden</Kicker>
-            <span className="font-mono text-[10px] uppercase text-muted-foreground">Verknüpfung [folgt]</span>
-          </div>
-          <p className="mt-2 max-w-[70ch] text-[12.5px] leading-relaxed text-foreground/80">
-            Beschlüsse mit Teilhaushalten automatisch zu verknüpfen, bauen wir noch — der
-            Haushaltsplan nennt die Ämter, das Ratsinformationssystem die Gremien, und eine
-            belastbare Brücke zwischen beidem haben wir nicht. Bis dahin findet die Suche
-            alles, was der Rat zu diesem Bereich entschieden hat.
-          </p>
+          <Kicker>Dazu hat der Rat entschieden</Kicker>
           {/* Zwei Wege weiter, beide ehrlich: die Suche über den Bereichsnamen
               und eine vorformulierte Frage. Der Chip gibt dem Ratsgespräch nur
               den Fragetext mit — einen Bereichs-Kontext, den es auswerten

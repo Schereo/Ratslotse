@@ -21253,6 +21253,8 @@ export interface components {
             target?: {
                 /** Committee */
                 committee: string | null;
+                /** Gone */
+                gone?: boolean;
                 /** Session Date */
                 session_date: string | null;
                 /** Title */
@@ -21521,6 +21523,8 @@ export interface components {
         NoteTarget: {
             /** Committee */
             committee: string | null;
+            /** Gone */
+            gone?: boolean;
             /** Session Date */
             session_date: string | null;
             /** Title */
@@ -27675,6 +27679,10 @@ export interface components {
             course_item: components["schemas"]["CourseItem"];
             /** Decision Id */
             decision_id: number | null;
+            /** Decision Outcome */
+            decision_outcome?: string | null;
+            /** Decision Vote */
+            decision_vote?: string | null;
             /** Documents */
             documents: components["schemas"]["SessionItemDocument"][];
             dossier?: components["schemas"]["ItemDossier"];
@@ -28047,6 +28055,8 @@ export interface components {
             target?: {
                 /** Committee */
                 committee: string | null;
+                /** Gone */
+                gone?: boolean;
                 /** Session Date */
                 session_date: string | null;
                 /** Title */
@@ -43478,4 +43488,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: cb8b35905d0b06c891f9f89aaeb4471892b70fedfe784c45126ec22b7fdea4dd
+// vertrag-sha256: acd2439404970136642f43eaad44a6a37831ab1f26c1ca8144ec2a391733989f

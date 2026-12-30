@@ -204,7 +204,7 @@ def _subjects(store: CouncilStore, last_year: int) -> list[TrendSubject]:
         for year, field, n in r["hits"]:
             layer = field if field in own else None
             totals[layer] += n
-            if year >= FIRST_YEAR:
+            if FIRST_YEAR <= year <= last_year:
                 layers[layer][year - FIRST_YEAR] += n
         out.append({"slug": r["slug"], "name": r["name"], "total": r["total"], "years": r["years"],
                     "examples": [next(map(_decision, main_rows(decided[r["slug"], y])), None)
@@ -288,8 +288,16 @@ def word_start(store: CouncilStore, today: date | None = None) -> TrendWordStart
     }
 
 
+def last_counted_year(today: date) -> int:
+    """The year the curves of absolute counts end with. The running year only
+    joins at half-time: in January it holds nothing yet, and every curve would
+    fall to 0 at its right end."""
+    return today.year if today.month >= 7 else today.year - 1
+
+
 def build(store: CouncilStore, today: date | None = None) -> TrendsOverview:
     today = today or date.today()
+    last_year = last_counted_year(today)
     rising, falling = _movements(store, today)
     shares = store.council_vote_shares(PREVIOUS_BEGIN)
     a_year = months_back(today, 12).isoformat()
@@ -300,7 +308,7 @@ def build(store: CouncilStore, today: date | None = None) -> TrendsOverview:
         "since": (date.fromisoformat(windows(today)[-1][0]) + timedelta(days=1)).isoformat(),
         "curve_ends": [until for _, until in windows(today)],
         "first_year": FIRST_YEAR,
-        "last_year": today.year,
+        "last_year": last_year,
         "rising": rising,
         "falling": falling,
         **word_start(store, today),
@@ -310,11 +318,11 @@ def build(store: CouncilStore, today: date | None = None) -> TrendsOverview:
         "fields": _fields(shares, store.divided_decisions(PREVIOUS_BEGIN)),
         "contested": contested,
         "debates": _debates(store, a_year),
-        "subjects": _subjects(store, today.year),
+        "subjects": _subjects(store, last_year),
         "evenings": _evenings(store),
         "follows": _follows(store),
         "second_tries": _second_tries(store),
-        "word_changes": _word_changes(store, today.year),
+        "word_changes": _word_changes(store, last_year),
         "piles": _piles(store, a_year),
     }
 

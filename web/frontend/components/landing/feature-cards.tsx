@@ -14,7 +14,7 @@ const FEATURES = [
   { icon: MapPin, title: "Themen & Karte", desc: "Orte, Straßen und Projekte verständlich beschrieben — und auf einer Stadtkarte, wo der Rat aktiv ist.", href: "/karte" },
   { icon: BarChart3, title: "Analyse", desc: "Sieh, wer Anträge stellt, wie oft der Rat uneinig ist, welche Summen beschlossen werden und welche Themen häufig vorkommen.", href: "/council?tab=analysis", wide: true },
   { icon: Landmark, title: "Amtliche Quelle", desc: "Alle Angaben stammen aus dem Ratsinformationssystem der Stadt. Zu jedem Eintrag findest du das Originaldokument.", href: "/docs" },
-  { icon: Bell, title: "Benachrichtigungen", desc: "Lege Themen an und werde bei neuen Beschlüssen informiert — per Push oder E-Mail, sobald der Rat entscheidet.", href: "/topics", wide: true },
+  { icon: Bell, title: "Benachrichtigungen", desc: "Lege Themen an und bekomm eine E-Mail, sobald der Rat dazu entscheidet.", href: "/topics", wide: true },
 ];
 
 /** Was die Suche ohne Konto kann, steht auf der Karte, die dorthin führt: Die

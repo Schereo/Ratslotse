@@ -898,7 +898,7 @@ export function StichwahlView() {
         )}
 
         <RatslotseEinladung />
-        <Mitfiebern daten={data} favorit={favorit} setFavorit={setFavorit} />
+        {data.phase !== "complete" && <Mitfiebern daten={data} favorit={favorit} setFavorit={setFavorit} />}
 
         {data.notes.length > 0 ? (
           <ul className="mt-5 space-y-1.5 text-[12.5px] text-muted-foreground">

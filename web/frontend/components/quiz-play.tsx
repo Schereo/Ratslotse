@@ -351,9 +351,9 @@ export function QuizPlay({ questions, onExit, onComplete, title, answerPath = "/
 
         {canJoker && (
           <button type="button" onClick={applyJoker}
-            className="mt-3 mr-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-            <Split className="h-4 w-4" /> 50:50-Joker
-            <span className="font-normal text-muted-foreground">· einmal je Runde, halbe Punkte</span>
+            className="mt-3 mr-4 inline-flex flex-wrap items-center gap-x-1.5 text-left text-sm font-medium text-primary hover:underline">
+            <Split className="h-4 w-4 shrink-0" /> <span className="whitespace-nowrap">50:50-Joker</span>
+            <span className="font-normal text-muted-foreground">einmal je Runde, halbe Punkte</span>
           </button>
         )}
         {/* Optionaler Tipp — hilft bei schweren Fragen, ohne die Lösung zu

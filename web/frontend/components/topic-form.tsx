@@ -27,9 +27,12 @@ export function useTopicForm() {
 
   const addMutation = useMutation({
     mutationFn: (body: { name: string; description: string }) => api.post("/topics", body),
-    onSuccess: () => {
+    onSuccess: (_d, body) => {
       toast.success("Thema hinzugefügt.");
-      setName(""); setDescription(""); setKiText(""); setTeile([]); setFormOffen(false);
+      // A suggestion taken in the meantime leaves the half-written one alone.
+      if (body.name === nameRef.current.trim()) {
+        setName(""); setDescription(""); setKiText(""); setTeile([]); setFormOffen(false);
+      }
       qc.invalidateQueries({ queryKey: ["topics"] });
       qc.invalidateQueries({ queryKey: ["topic-suggestions"] });
     },
