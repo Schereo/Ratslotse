@@ -45,6 +45,7 @@ from council.store_schema import (  # noqa: F401
 )
 from council.store_search import SearchMixin
 from council.store_sitemap import SitemapMixin
+from council.store_simple_summary import SimpleSummaryMixin
 from council.store_sitzungen import SitzungenMixin
 from council.store_akten import AktenMixin
 from council.store_themen import ThemenMixin
@@ -179,7 +180,7 @@ def _produkt_stufe(begriffe: list[str]) -> str | None:
 # Datei nicht an.
 class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, OrteMixin, OutlookMixin, PersonenMixin,
                    PlaeneMixin, PresseMixin, PruefungMixin, QuizMixin, SchemaMixin, SchulenMixin, SearchMixin,
-                   SitemapMixin, SitzungenMixin,
+                   SimpleSummaryMixin, SitemapMixin, SitzungenMixin,
                    RueckmeldungenMixin, ThemenMixin, TrendsMixin, UnterlagenMixin, ViertelMixin, WortbeitraegeMixin,
                    *_geld.MIXINS):
     def __init__(self, path: str | Path, ratslotse_db_path: str | Path | None = None,
@@ -856,32 +857,6 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         return self._resolve_search(
             query, committee, outcome, faction, date_from, date_to, kind, category, field, party,
             include_subvotes, only_ids, district, location_slug)[2]
-
-    def decisions_needing_simple_summary(self, limit: int | None = None) -> list[dict]:
-        """Decisions without a short version that have something to tell, the
-        newest first: a wording of substance, or a template that carries the
-        content („zur Kenntnis genommen" says nothing about the report)."""
-        sql = """SELECT d.id, d.title, d.official_text, d.summary, d.outcome, d.raw_result,
-                        cs.committee, cs.session_date, t.raw_text AS template_text
-                 FROM council_decisions d
-                 JOIN council_sessions cs ON cs.ksinr = d.ksinr
-                 LEFT JOIN council_templates t ON t.kvonr = d.kvonr AND t.kind NOT LIKE 'Personal%'
-                 WHERE d.kind = 'decision' AND d.simple_summary IS NULL
-                   AND (length(d.official_text) >= 200 OR length(t.raw_text) >= 1200)
-                   AND d.title NOT LIKE 'Beratung von nichtöffentlichen%'
-                 ORDER BY cs.session_date DESC, d.id"""
-        args: tuple = ()
-        if limit is not None:
-            sql += " LIMIT ?"
-            args = (limit,)
-        return [dict(r) for r in self._conn.execute(sql, args).fetchall()]
-
-    def save_simple_summary(self, decision_id: int, text: str) -> None:
-        with self._conn:
-            self._conn.execute(
-                "UPDATE council_decisions SET simple_summary = ? WHERE id = ?",
-                (text, decision_id),
-            )
 
     # ---- Interessantheit + Fundstück (RL-U11) --------------------------------
 

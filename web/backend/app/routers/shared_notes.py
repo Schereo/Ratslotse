@@ -337,6 +337,8 @@ async def remove_member(note_id: str, member_id: int, request: Request, user: di
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Nicht Mitglied.")
     store.leave_shared_note(note_id, member_id)
     await live.kick(note_id, member_id)
+    # „Look again“: the name stayed in the others' list until they reloaded.
+    await live.verteilen(note_id, {"t": "pending"})
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

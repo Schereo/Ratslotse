@@ -18,6 +18,7 @@
  */
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -112,6 +113,9 @@ function runSlot({ slotIndex, subShard, totalSubShards, specs, basePort, baseApi
       E2E_AUTH_DIR: authDir,
       E2E_OUTPUT_DIR: outputDir,
       E2E_REPORT_DIR: reportDir,
+      // Two slots writing the same transpiled helper at once left one of them
+      // half a file: "zustandsDatei is not a function" (30.12.2026).
+      PWTEST_CACHE_DIR: path.join(os.tmpdir(), `playwright-cache-slot-${slotIndex}`),
     };
 
     const chunks = [];

@@ -263,6 +263,13 @@ function EinladenInhalt({ note, nk, doc, meId, onDone }: {
   const [sendet, setSendet] = useState(false);
   const [fehler, setFehler] = useState<string | null>(null);
   const [link, setLink] = useState<{ url: string; invite: Invite } | null>(null);
+  // Endet eine Mitgliedschaft, endet auch der Link, der hier noch steht.
+  const mitglieder = note.members.length;
+  const [zuletzt, setZuletzt] = useState(mitglieder);
+  if (zuletzt !== mitglieder) {
+    setZuletzt(mitglieder);
+    if (mitglieder < zuletzt) setLink(null);
+  }
   const [entsteht, setEntsteht] = useState(false);
   const [kopiert, setKopiert] = useState(false);
 

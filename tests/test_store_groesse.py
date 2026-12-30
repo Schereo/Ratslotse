@@ -31,8 +31,8 @@ STORE = WURZEL / "council" / "store.py"
 #: ``_insert_decision``, wie ``save_protocol`` daneben. 164 seit 12/2026:
 #: Streaming-Loader und Chunk-Text-Lookups neben ``get_*_embeddings`` (Kern:
 #: Suche und Embeddings).
-HOECHSTENS_METHODEN = 164
-HOECHSTENS_ZEILEN = 4786
+HOECHSTENS_METHODEN = 162
+HOECHSTENS_ZEILEN = 4750
 
 
 def _klasse() -> ast.ClassDef:

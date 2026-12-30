@@ -60,6 +60,16 @@ function voteParts(d: CouncilDecision): ReactNode[] {
   ];
 }
 
+/** A committee votes, the council decides on the same template afterwards. The
+ *  way of the template says so too, but at the side, and on a phone far below.
+ *  Where the council information system lists the committee itself with
+ *  „Entscheidung“, nothing here says otherwise. */
+function recommends({ decision: d, deliberation_path: path }: DecisionDetail): boolean {
+  return d.kind !== "subvote" && (d.outcome === "accepted" || d.outcome === "rejected")
+    && Boolean(path?.some((b) => b.ksinr === d.ksinr && b.result === "Vorberatung"))
+    && Boolean(path?.some((b) => b.committee === "Rat" && b.result === "Entscheidung" && (b.date ?? "") >= (d.session_date ?? "")));
+}
+
 /** What was decided, on one card: in plain words, and below the hairline in the
  *  words of the minutes. */
 function Decided({ detail }: { detail: DecisionDetail }) {
@@ -537,7 +547,7 @@ export function DecisionPage({ data }: { data: DecisionDetail }) {
                 bookmark={{ kind: "decision", decision_id: d.id }}
                 share={{ path: decisionHref(d.id), title: d.title ?? "Beschluss des Oldenburger Stadtrats" }}
                 title={d.title ?? "Beschluss"} applicants={d.kind === "subvote" || d.applicants_named ? d.parties : []}>
-                <ResultLine outcome={d.outcome} parts={voteParts(d)} />
+                <ResultLine outcome={d.outcome} parts={[...voteParts(d), recommends(data) && "Empfehlung an den Rat"]} />
               </DetailHead>
             )}
             ask={withChat ? <FragZumBeschluss d={d} hatVorlage={Boolean(t?.excerpt)} faltbar className=""

@@ -58,7 +58,9 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
   // den App-Namen) und als Text den ersten ganzen Satz der Antwort statt
   // eines Schnipsels, der mitten im Wort endet.
   // Zitatmarker putzen — „[8677]" sagt Empfängern nichts.
-  const sauber = share.answer.replace(/\[[^\]\n]{1,160}\]/g, "").replace(/\s+/g, " ").trim();
+  // Ebenso die Auszeichnung: „von rund **25 Millionen …“ stand so im Messenger.
+  const sauber = share.answer.replace(/\[[^\]\n]{1,160}\]/g, "").replace(/^\s*(?:#{1,6}|[-*])\s+/gm, "")
+    .replace(/\*\*|`/g, "").replace(/\s+/g, " ").trim();
   const ersterSatz = (sauber.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? "").trim();
   const beschreibung = (ersterSatz.length >= 40 && ersterSatz.length <= 200
     ? ersterSatz

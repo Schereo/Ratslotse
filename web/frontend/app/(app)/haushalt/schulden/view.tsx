@@ -690,7 +690,7 @@ export default function SchuldenPage() {
           return (
             <Seitenbuehne
               kicker={`Drei Zählweisen, eine Stadt · Stand 31.12.${st.year}`}
-              zahl={<><span className="whitespace-nowrap"><ZaehlZahl value={st.total / 1e6} nachkomma={1} />&#8239;Mio.&nbsp;€</span>
+              zahl={<><span className="whitespace-nowrap"><ZaehlZahl value={st.total / 1e6} nachkomma={1} />&#8239;Mio.&nbsp;€</span>{" "}
                 im weitesten Begriff</>}
               sub={<>
                 {stufen.map((x, i) => (
