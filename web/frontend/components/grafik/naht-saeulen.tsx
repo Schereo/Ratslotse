@@ -195,12 +195,12 @@ export function NahtSaeulen({ years, naht, gruppierungMobil = 2, unit, title, be
     return {
       title: String(j.year),
       werte: eineArt ? teile : [
-        { label: "gesamt", value: `${deZahl(summe(j), 1)} ${unit}` },
+        { label: "Summe", value: `${deZahl(summe(j), 1)} ${unit}` },
         ...teile,
       ],
       vorlesen: eineArt
         ? `${j.year}: ${j.teile[0].art} ${deZahl(summe(j), 1)} ${unit}.`
-        : `${j.year}: gesamt ${deZahl(summe(j), 1)} ${unit}, davon `
+        : `${j.year}: insgesamt ${deZahl(summe(j), 1)} ${unit}, davon `
           + j.teile.map((t) => `${t.art} ${deZahl(t.value, 1)}`).join(", ") + ".",
     };
   });
