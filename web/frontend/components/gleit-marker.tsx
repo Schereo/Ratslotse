@@ -143,6 +143,10 @@ export function useGleitMarker(schluessel: string, merkname?: string) {
     // Ziel, sondern der Rahmen darum.
     const ro = new ResizeObserver(() => anwenden(false));
     ro.observe(gruppe);
+    // Das Ziel selbst auch: Kommt ein Segment dazu, wird es schmaler, die
+    // Leiste aber nicht — die Fläche blieb dann über dem Nachbarn liegen.
+    const ziel = gruppe.querySelector<HTMLElement>('[data-aktiv="true"]');
+    if (ziel) ro.observe(ziel);
     return () => ro.disconnect();
   }, [merkname, schluessel]);
 

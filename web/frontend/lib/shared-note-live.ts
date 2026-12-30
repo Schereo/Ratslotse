@@ -80,6 +80,8 @@ export interface LiveOptions {
 /** Herkunft entfernter Änderungen — sie gehen nicht noch einmal hinaus. */
 export const REMOTE = Symbol("remote");
 
+/** Without a connection the copy on the device follows this soon. */
+const OFFLINE_KEEP_MS = 120;
 /** Copies being sealed right now, by note: whoever reopens the field at once waits for them. */
 const sealing = new Map<string, Promise<void>>();
 
@@ -146,13 +148,20 @@ export class SharedNoteLive {
     this.keepKey = this.keepPrefix + Math.random().toString(36).slice(2, 10);
     o.doc.on("update", this.onDoc);
     o.awareness.on("update", this.onAwareness);
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", this.onHidden);
     void this.takeOver().catch(() => {}).then(() => this.connect());
   }
+
+  /** The tab goes to the back or closes: what is not confirmed goes into the copy now. */
+  private onHidden = () => {
+    if (document.visibilityState === "hidden") void this.keep().catch(() => {});
+  };
 
   destroy(): void {
     if (this.stopped && this.status !== "removed") return;
     this.o.doc.off("update", this.onDoc);
     this.o.awareness.off("update", this.onAwareness);
+    if (typeof document !== "undefined") document.removeEventListener("visibilitychange", this.onHidden);
     if (this.flushTimer) clearTimeout(this.flushTimer);
     if (this.awTimer) clearTimeout(this.awTimer);
     if (this.status !== "removed" && this.unsent().length) {
@@ -447,7 +456,9 @@ export class SharedNoteLive {
   private onDoc = (update: Uint8Array, origin: unknown) => {
     if (origin === REMOTE) return;
     this.pending.push(update);
-    this.keepTimer ??= setTimeout(() => void this.keep(), this.keepMs);
+    // Without a line nothing but this copy holds what is typed: soon, then.
+    const wait = this.ws && this.synced ? this.keepMs : Math.min(this.keepMs, OFFLINE_KEEP_MS);
+    this.keepTimer ??= setTimeout(() => void this.keep(), wait);
     if (this.flushTimer) return;
     this.flushTimer = setTimeout(() => {
       this.flushTimer = null;

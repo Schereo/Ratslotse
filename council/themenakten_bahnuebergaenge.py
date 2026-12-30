@@ -131,7 +131,7 @@ _BILD_ALEXANDER = DossierImage(
     file="bahnuebergang-alexanderstrasse-2018",
     credit="Foto: JoachimKohler-HB, 2018, CC BY-SA 4.0, Ausschnitt",
     credit_url="https://commons.wikimedia.org/wiki/File:Beschrankter_Bahn%C3%BCbergang_Alexanderstra%C3%9Fe_in_Oldenburg.jpg",
-    caption="Alexanderstr.")
+    caption="Brücke")
 _BILD_HUNTE = DossierImage(
     0, 0, "Ein roter Regionalzug fährt über die Klappbrücke der Bahn an der Hunte",
     file="huntebruecke-2026",

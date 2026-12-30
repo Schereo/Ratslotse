@@ -23,9 +23,9 @@ import { NotizSchloss, type Offen } from "@/components/notiz/notiz-schloss";
 import { Button, EmptyState, ErrorState, toast } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { useFeature } from "@/lib/features";
+import { useConfigPending, useFeature } from "@/lib/features";
 import { parseNote, type NoteNode } from "@/lib/note-markdown";
-import { deleteDoc, noteAad, type NoteDoc, type NoteEntry } from "@/lib/notizen";
+import { deleteDoc, noteAad, openNoteNext, type NoteDoc, type NoteEntry } from "@/lib/notizen";
 import { accountHref } from "@/lib/account-sections";
 import * as k from "@/lib/notiz-krypto";
 import { decisionHref, punktHref, sessionHref } from "@/lib/routes";
@@ -84,6 +84,7 @@ function Offengelegt({ o, onOffen }: { o: Offen; onOffen: (o: Offen) => void }) 
 export default function NotizenSeite() {
   const { user, loading } = useAuth();
   const mitNotizen = useFeature("notizen");
+  const configPending = useConfigPending();
   const teilen = useFeature("notizen-teilen");
   const punktSeite = useFeature("punkt-seite");
   const [offen, setOffen] = useState<Offen | null>(null);
@@ -117,7 +118,7 @@ export default function NotizenSeite() {
     return () => { weg = true; };
   }, [offen, notes]);
 
-  if (loading || (user && mitNotizen && eigene.isPending)) {
+  if (loading || configPending || (user && mitNotizen && eigene.isPending)) {
     return <div className="mx-auto max-w-3xl"><div className="h-36 animate-pulse rounded-[18px] bg-muted" /></div>;
   }
   if (!mitNotizen) {
@@ -185,7 +186,7 @@ export default function NotizenSeite() {
                   const grund = verwaist(n);
                   return (
                     <li key={id}>
-                      <Zeile href={zielHref(n.target_kind, n.target_key, punktSeite)}
+                      <Zeile href={zielHref(n.target_kind, n.target_key, punktSeite)} opens="private"
                         ausklapp={grund && offen ? (
                           <Verwaist n={n} text={roh ?? ""} grund={grund} offen={offen} />
                         ) : undefined}
@@ -219,7 +220,7 @@ export default function NotizenSeite() {
               <ul className="divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-card">
                 {shared.map((n) => (
                   <li key={n.id}>
-                    <Zeile href={n.target?.gone ? sessionHref(Number(n.target_key.split("|")[0])) : zielHref(n.target_kind, n.target_key, punktSeite)} icon={Users}
+                    <Zeile href={n.target?.gone ? sessionHref(Number(n.target_key.split("|")[0])) : zielHref(n.target_kind, n.target_key, punktSeite)} opens={n.id} icon={Users}
                       titel={n.target?.title ?? (n.target_kind === "decision" ? "Beschluss" : "Tagesordnungspunkt")}
                       meta={meta(n.target) || `geändert ${formatDate(n.updated_at)}`}>
                       <span className="text-sm text-muted-foreground">{name(n)}</span>
@@ -290,8 +291,8 @@ function Verwaist({ n, text, grund, offen }: { n: NoteEntry; text: string; grund
 const ZEILE = "group flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/50 focus-visible:bg-muted/50";
 
 /** `ausklapp`: the row opens in place instead of leading somewhere. */
-function Zeile({ href, icon: Icon, titel, meta, ausklapp, children }: {
-  href: string; icon: React.ComponentType<{ className?: string }>; titel: string; meta: string;
+function Zeile({ href, opens, icon: Icon, titel, meta, ausklapp, children }: {
+  href: string; /** The note the field behind the link opens with. */ opens: string; icon: React.ComponentType<{ className?: string }>; titel: string; meta: string;
   ausklapp?: React.ReactNode; children: React.ReactNode;
 }) {
   const [auf, setAuf] = useState(false);
@@ -310,7 +311,7 @@ function Zeile({ href, icon: Icon, titel, meta, ausklapp, children }: {
         : <ChevronRight className="mt-2.5 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />}
     </>
   );
-  if (!ausklapp) return <Link href={href} className={ZEILE}>{inhalt}</Link>;
+  if (!ausklapp) return <Link href={href} onClick={() => openNoteNext(opens)} className={ZEILE}>{inhalt}</Link>;
   return (
     <>
       <button type="button" aria-expanded={auf} onClick={() => setAuf((a) => !a)} className={ZEILE}>{inhalt}</button>

@@ -61,7 +61,7 @@ const MARKEN = [
 ];
 
 function KonzernSeiteInner() {
-  const { data, loading } = useFetch<HaushaltAuswahl<typeof FELDER[number]>>(
+  const { data, loading, error, refetch } = useFetch<HaushaltAuswahl<typeof FELDER[number]>>(
     haushaltUrl(FELDER));
   // Die Zahlen der Bühne rechnet die Seite mit den Funktionen der Abschnitte
   // aus denselben Antworten, die unten Anteilsbalken und Gesellschafts-Liste
@@ -114,7 +114,7 @@ function KonzernSeiteInner() {
         {kern ? (
           <Seitenbuehne
             kicker={`Gesamtabschluss · Konzern Oldenburg · ${kern.year}`}
-            zahl={<>Der Kernhaushalt ist <ZaehlZahl value={kern.anteil * 100} />&#8239;% der Stadt</>}
+            zahl={<>Der Kernhaushalt ist <span className="whitespace-nowrap"><ZaehlZahl value={kern.anteil * 100} />&#8239;%</span> der Stadt</>}
             sub={bericht
               ? `${bericht.gesellschaften} Betriebe und Gesellschaften · ${bericht.indicators} Kennzahlen aus den Jahren ${bericht.von}–${bericht.bis}`
               : "gemessen an den Erträgen des jüngsten Gesamtabschlusses"}
@@ -144,7 +144,7 @@ function KonzernSeiteInner() {
 
         {/* Einstiegstext unter der Bühne, kleiner (Tim, 26.08.). */}
         <p className="max-w-[76ch] text-[13px] leading-relaxed text-foreground/85">
-          Nein. Der Kernhaushalt bildet vor allem die Stadtverwaltung ab. Klinikum,
+          Der Kernhaushalt bildet vor allem die Stadtverwaltung ab. Klinikum,
           Busse, Bäder und die städtische Gebäudewirtschaft führen eigene Bücher. Diese
           Seite zeigt zunächst den zusammengefassten Konzernabschluss, anschließend die
           einzelnen Betriebe und Gesellschaften, ihre Wirtschaftspläne und die daraus
@@ -162,11 +162,11 @@ function KonzernSeiteInner() {
         </section>
 
         <section id="betriebe" className={`${ANKER_KLASSE} border-t border-border pt-4`}>
-          <BetriebeAbschnitt data={data} loading={loading} />
+          <BetriebeAbschnitt data={data} loading={loading} error={error} refetch={refetch} />
         </section>
 
         <section id="fees" className={`${ANKER_KLASSE} border-t border-border pt-4`}>
-          <GebuehrenAbschnitt data={data} loading={loading} />
+          <GebuehrenAbschnitt data={data} loading={loading} error={error} refetch={refetch} />
         </section>
 
         <SchrittWeiter href="/haushalt/konzern" />

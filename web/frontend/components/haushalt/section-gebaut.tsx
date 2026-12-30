@@ -44,7 +44,7 @@
 // Investitionstätigkeit" fällt — was das ist, sagt die Quelle nicht, und wir
 // erfinden es nicht dazu.
 
-import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
+import { AbschnittFehler, AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import { useMemo } from "react";
 import Link from "next/link";
 import { ArrowRight, FileText } from "lucide-react";
@@ -240,7 +240,7 @@ export function gebautBestand(data: GebautDaten | null): { jahrgaenge: number; l
 }
 
 export function GebautAbschnitt() {
-  const { data, loading } = useFetch<GebautDaten>(ANLAGEN_URL, { shared: true });
+  const { data, loading, error, refetch } = useFetch<GebautDaten>(ANLAGEN_URL, { shared: true });
 
   const alle = useMemo(() => reihen(data ?? null), [data]);
   const juengste = useMemo(() => juengsteReihe(data ?? null), [data]);
@@ -272,6 +272,7 @@ export function GebautAbschnitt() {
   const gemesseneLuecken = useMemo(
     () => alleFehlend.filter((l) => l.difference != null), [alleFehlend]);
 
+  if (gescheitert(data, error)) return <AbschnittFehler onRetry={refetch} />;
   if (loading) {
     return <AbschnittLaedt>
       Investitionszahlen werden geladen …

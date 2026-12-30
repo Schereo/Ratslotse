@@ -28,7 +28,7 @@ import {
 } from "@/lib/notizen";
 import type { ApiAntwort } from "@/lib/vertrag";
 
-const FELD = "min-h-11 w-full rounded-xl border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const FELD = "min-h-11 w-full rounded-xl border border-input bg-background px-3 text-base maus:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const KNOPF = "inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-card px-4 text-sm font-medium text-foreground hover:bg-accent disabled:opacity-60";
 const TITEL = "text-sm font-semibold text-foreground";
 

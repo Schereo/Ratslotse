@@ -53,7 +53,7 @@
 // Fundstellen, nicht unsere Rechenproben. Eine Ausnahme, begründet: Wo eine
 // Zahl FEHLT, sagt die Seite es — das ist eine Auskunft über die Quelle.
 
-import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
+import { AbschnittFehler, AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -276,7 +276,7 @@ function Filterleiste({ liste, form, setForm, suche, setSuche }: {
         type="search" value={suche} onChange={(e) => setSuche(e.target.value)}
         placeholder="Gesellschaft suchen — Klinikum, Bäder, Wohnen …"
         aria-label="Gesellschaft suchen"
-        className="h-10 w-full rounded-xl border border-border bg-card px-3.5 text-[13.5px] shadow-sm outline-none placeholder:text-muted-foreground focus:border-primary/50"
+        className="h-10 w-full rounded-xl border border-border bg-card px-3.5 text-base shadow-sm outline-none maus:text-[13.5px] placeholder:text-muted-foreground focus:border-primary/50"
       />
     </div>
   );
@@ -303,7 +303,7 @@ export function GesellschaftenAbschnitt() {
   const params = useSearchParams();
   const router = useRouter();
   const gewaehlt = params.get("g");
-  const { data, loading } = useFetch<BeteiligungsDaten>(BETEILIGUNGEN_URL, { shared: true });
+  const { data, loading, error, refetch } = useFetch<BeteiligungsDaten>(BETEILIGUNGEN_URL, { shared: true });
   const [form, setForm] = useState<Rechtsform | null>(null);
   const [suche, setSuche] = useState("");
   // Mobil steht die Konzernkarte hinter dem Auslöser „Wer gehört zu wem?" —
@@ -324,6 +324,7 @@ export function GesellschaftenAbschnitt() {
       && (!q || g.name.toLowerCase().includes(q)));
   }, [liste, form, suche]);
 
+  if (gescheitert(data, error)) return <AbschnittFehler onRetry={refetch} />;
   if (loading) {
     return (
       <AbschnittLaedt>

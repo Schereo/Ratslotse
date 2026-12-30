@@ -13,7 +13,7 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { featureAktiv, useAppConfig } from "@/lib/features";
+import { featureAktiv, useAppConfig, useConfigPending } from "@/lib/features";
 import type { ApiAntwort } from "@/lib/vertrag";
 
 export type GewaehlterRat = ApiAntwort<"/council/elected">;
@@ -32,7 +32,8 @@ export const NEUER_RAT_HREF = "/council/neuer-rat";
  * nicht" (gemessen 23.09.2026).
  */
 export function useGewaehlt<T extends GewaehlterRat | Gewaehlt>(slug?: string | null) {
-  const { data: config, isLoading: configLaedt } = useAppConfig();
+  const { data: config } = useAppConfig();
+  const configLaedt = useConfigPending();
   const an = featureAktiv(config, "neuer-rat") && slug !== null;
   const pfad = slug ? `/council/elected/${encodeURIComponent(slug)}` : "/council/elected";
   const q = useQuery({

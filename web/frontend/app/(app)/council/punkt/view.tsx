@@ -16,7 +16,7 @@ import { ItemPage } from "@/components/council-detail/item-page";
 import { CouncilDetailSkeleton } from "@/components/council-detail/skeleton";
 import type { Punkt } from "@/components/session/item-sections";
 import { istNichtGefunden } from "@/lib/api";
-import { useAppConfig, useFeature } from "@/lib/features";
+import { useConfigPending, useFeature } from "@/lib/features";
 import { sitzungHref } from "@/lib/routes";
 import { useFetch, type Initial } from "@/lib/use-fetch";
 
@@ -27,7 +27,7 @@ export default function PunktPage({ initial }: { initial?: Initial<Punkt> }) {
   const ksinr = Number(sp.get("ksinr") || 0);
   const nr = (sp.get("top") || "").trim();
   const an = useFeature("punkt-seite");
-  const { isPending: configPending } = useAppConfig();
+  const configPending = useConfigPending();
   const { data, loading, error, refetch } = useFetch<Punkt>(
     ksinr > 0 && nr ? `/council/session/${ksinr}/item?nr=${encodeURIComponent(nr)}` : null, { quiet: true, initial });
 

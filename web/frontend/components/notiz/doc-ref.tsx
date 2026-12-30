@@ -214,7 +214,7 @@ export function DocRefPicker({ documents, onInsert, onClose }: {
               <span className="block text-xs text-muted-foreground">Seite (leer = ganze Unterlage)</span>
               <input type="number" inputMode="numeric" min={1} max={total ?? undefined} value={page}
                 onChange={(e) => setPage(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); insert(); } }}
-                aria-invalid={!pageOk} className="mt-0.5 h-11 w-28 rounded-lg border border-input bg-background px-2 text-sm desk:h-9" />
+                aria-invalid={!pageOk} className="mt-0.5 h-11 w-28 rounded-lg border border-input bg-background px-2 text-base desk:h-9 maus:text-sm" />
             </label>
             <button type="button" onClick={insert} disabled={!doc || !pageOk}
               className="inline-flex h-11 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 desk:h-9">

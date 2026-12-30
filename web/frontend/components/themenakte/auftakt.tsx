@@ -208,7 +208,7 @@ function Buehnenbild({ akte, bilder, ruht, onKaputt }: { akte: Themenakte; bilde
                   b.nr === bild.nr ? "cursor-default border-primary bg-primary text-primary-foreground" : "border-card bg-card text-foreground hover:border-primary/60")}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={bildSrc(akte, b, 640)} alt="" loading="lazy" onError={() => onKaputt(b.nr)} className="h-10 w-full bg-white object-cover @4xl/thema:h-[3.625rem]" />
-                {b.kurz && <span className="block truncate px-1 py-0.5 text-center text-xs font-semibold @4xl/thema:py-1 @4xl/thema:text-[0.8125rem]">{b.kurz}</span>}
+                {b.kurz && <span className="block truncate px-0.5 py-0.5 text-center text-xs font-semibold @4xl/thema:px-1 @4xl/thema:py-1 @4xl/thema:text-[0.8125rem]">{b.kurz}</span>}
                 {lauf.an && b.nr === bild.nr && (
                   <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-primary-foreground/30">
                     <span key={balkenKey} {...balken} className="block h-full w-full origin-left bg-primary-foreground" />

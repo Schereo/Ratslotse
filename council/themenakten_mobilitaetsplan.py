@@ -68,7 +68,7 @@ _COMMONS = "https://commons.wikimedia.org/wiki/File:"
 # pixels wide — too coarse for the stage.
 _BILD_WALLRING = DossierImage(
     _STAND_FOLIEN_2026, 1, "Foto: Bus, Autos und Radfahrende im Herbst, Titelbild des Berichts vom April 2026",
-    clip=(0.3083, 0.5296, 0.6927, 0.8556), credit="Foto: Stadt Oldenburg", caption="Titelbild des Berichts")
+    clip=(0.3083, 0.5296, 0.6927, 0.8556), credit="Foto: Stadt Oldenburg", caption="Bericht")
 _BILD_KARTE = DossierImage(
     _STAND_FOLIEN_2026, 8,
     "Karte: der Wallring um die Innenstadt, für den das Umgestaltungskonzept erarbeitet wird",

@@ -24,7 +24,7 @@ import { Loader2 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AuthShell } from "@/components/auth-shell";
 import { NotizSchloss, type Offen } from "@/components/notiz/notiz-schloss";
-import { OFFEN_KEY } from "@/components/notiz/meine-notiz";
+import { openNoteNext } from "@/lib/notizen";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useAppConfig, featureAktiv } from "@/lib/features";
@@ -113,7 +113,7 @@ function AdressEinladung({ id }: { id: string }) {
   }
   const worum = info.target_title ? `„${info.target_title}“` : "einem Tagesordnungspunkt";
   const oeffnen = (noteId: string) => {
-    try { sessionStorage.setItem(OFFEN_KEY, noteId); } catch { /* privat */ }
+    openNoteNext(noteId);
     merken();
     router.push(zielHref(info));
   };
@@ -261,7 +261,7 @@ function LinkEinladung({ id }: { id: string }) {
         return;
       }
       geheimnisVergessen(id);
-      try { sessionStorage.setItem(OFFEN_KEY, info.note_id); } catch { /* privat */ }
+      openNoteNext(info.note_id);
       merken();
       router.push(zielHref(info));
     } catch (e) {
@@ -304,7 +304,7 @@ function LinkEinladung({ id }: { id: string }) {
       </p>
       {info.already_member ? (
         <p className="mt-4">
-          <Link href={zielHref(info)} onClick={() => { try { sessionStorage.setItem(OFFEN_KEY, info.note_id); } catch { /* privat */ } merken(); }}
+          <Link href={zielHref(info)} onClick={() => { openNoteNext(info.note_id); merken(); }}
             className="inline-flex h-11 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">
             Du bist schon dabei — zur Notiz
           </Link>

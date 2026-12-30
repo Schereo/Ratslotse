@@ -9,7 +9,7 @@
 
 import { Extension } from "@tiptap/core";
 import { isHistoryTransaction } from "@tiptap/pm/history";
-import type { Node } from "@tiptap/pm/model";
+import { Slice, type Node } from "@tiptap/pm/model";
 import { Plugin, PluginKey, type Transaction } from "@tiptap/pm/state";
 import { ySyncPluginKey } from "@tiptap/y-tiptap";
 
@@ -50,6 +50,27 @@ function trimPaste(tr: Transaction, start: number, excess: number): boolean {
   return size(tr.doc) <= NOTE_LIMIT;
 }
 
+/** As much of a pasted slice as `room` characters allow. Cut before it goes in:
+ *  cutting afterwards adds a second step, and in a shared note the plugin with
+ *  the others' cursors looks that step up in the text from before the paste —
+ *  „Position … out of range“, and nothing arrived at all (12/2026). */
+export function cutPaste(slice: Slice, room: number): Slice {
+  const { content } = slice;
+  const length = (to: number) => content.textBetween(0, to, undefined, " ").length;
+  if (length(content.size) <= room) return slice;
+  if (room <= 0) return Slice.empty;
+  let [from, to] = [0, content.size];
+  while (to - from > 1) {
+    const mid = (from + to) >> 1;
+    if (length(mid) <= room) from = mid; else to = mid;
+  }
+  // Not through the middle of an emoji.
+  if (/[\uD800-\uDBFF]$/.test(content.textBetween(0, from, undefined, " "))) from -= 1;
+  const cut = content.cut(0, from);
+  const open = Slice.maxOpen(cut, false);
+  return new Slice(cut, Math.min(slice.openStart, open.openStart), open.openEnd);
+}
+
 export const NoteLimit = Extension.create<{ onFull: () => void }>({
   name: "noteLimit",
   addOptions: () => ({ onFull: () => {} }),
@@ -57,6 +78,15 @@ export const NoteLimit = Extension.create<{ onFull: () => void }>({
     const { onFull } = this.options;
     return [new Plugin({
       key: new PluginKey("noteLimit"),
+      props: {
+        transformPasted: (slice, view) => {
+          if (view.dragging) return slice; // Moved, not added.
+          const { doc, selection } = view.state;
+          const cut = cutPaste(slice, NOTE_LIMIT - size(doc) + chars(doc, selection.from, selection.to));
+          if (cut !== slice) queueMicrotask(onFull);
+          return cut;
+        },
+      },
       filterTransaction: (tr, state) => {
         if (!tr.docChanged || arrives(tr)) return true;
         const next = size(tr.doc);
@@ -64,7 +94,8 @@ export const NoteLimit = Extension.create<{ onFull: () => void }>({
         if (next <= NOTE_LIMIT || next <= before) return true;
         queueMicrotask(onFull);
         // As much of a pasted text as fits; a note that is full already takes none.
-        return !!tr.getMeta("paste") && before < NOTE_LIMIT
+        // Together it is all or nothing here, see `cutPaste`.
+        return !!tr.getMeta("paste") && before < NOTE_LIMIT && !ySyncPluginKey.getState(state)
           && trimPaste(tr, changeStart(tr), next - NOTE_LIMIT);
       },
     })];

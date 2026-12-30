@@ -40,7 +40,8 @@
 // Gekürzt wird nichts: Der Einordnungssatz gehört zur Hantel und wird nie
 // abgeschnitten (H4-07, components/grafik/einordnung.tsx).
 
-import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
+import { AbrufFehler } from "@/components/abruf-fehler";
+import { AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -170,7 +171,7 @@ type Bereich = {
 
 function PlanIstInner() {
   const gewaehltesJahr = Number(useSearchParams().get("year")) || null;
-  const { data, loading } = useFetch<HaushaltAuswahl<typeof FELDER[number]>>(
+  const { data, loading, error, refetch } = useFetch<HaushaltAuswahl<typeof FELDER[number]>>(
     haushaltUrl(FELDER, TEILHAUSHALT_POSTEN));
   // Prüfungs-Hinweis und Vorbericht-Karte hängen nicht an den Hauptdaten.
   usePreload([AUDIT_REPEATED_URL, prefaceFiguresUrl(RESULT_SERIES.map((r) => r.key))]);
@@ -250,6 +251,7 @@ function PlanIstInner() {
     };
   }, [data, year, massstab]);
 
+  if (gescheitert(data, error)) return <AbrufFehler error={error} onRetry={refetch} />;
   // The running year stands above the closed ones and pushed them out of view.
   if (loading || vollzugKopf.loading || (vollzugWahl === null && vollzug.loading) || !data) {
     return <AbschnittLaedt />;

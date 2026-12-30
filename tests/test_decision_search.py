@@ -199,3 +199,15 @@ def test_synonyme_frage_fts_und_tippfehler_rueckfall(tmp_path):
     fts_ids = [r[0] for r in store.search_decisions_fts("Gutscheinsystem", limit=10)]
     assert len(fts_ids) >= 1
     store.close()
+
+
+def test_a_joined_street_name_finds_the_street(tmp_path):
+    store = _store(tmp_path, [
+        ("Radweg an der Cloppenburger Straße", None, None, None),
+        ("Eingabe zur Cloppenburgerstraße", None, None, None),
+        ("Umbau der Kaiserstraße", None, None, None),
+    ])
+    store._conn.executemany("INSERT INTO council_locations (slug, name, kind, updated_at) VALUES (?, ?, 'street', '2026')",
+                            [("cs", "Cloppenburger Straße"), ("ks", "Kaiserstraße")])
+    assert _titles(store, "Cloppenburgerstraße") == ["Eingabe zur Cloppenburgerstraße", "Radweg an der Cloppenburger Straße"]
+    assert _titles(store, "kaiserstrasse") == _titles(store, "Kaiserstraße") == ["Umbau der Kaiserstraße"]

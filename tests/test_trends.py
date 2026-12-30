@@ -34,6 +34,7 @@ def test_movement_beats_both_the_usual_and_the_same_months_last_year(counts, ses
     ("Baum", "Baumaßnahme am Wall, Schutz alter Bäume", ["Bäume"]),
     ("Bus", "Buslinie 315, Buschhagenweg", ["Buslinie"]),
     ("Rad", "Gerade im Radio: der Radweg", ["Radweg"]),
+    ("E-Bus", "Shuttle-Bus und neue E-Busse", ["E-Busse"]),
 ])
 def test_a_word_counts_its_forms_and_compounds_but_no_lookalikes(word, text, found):
     parsed = parse_word(word)

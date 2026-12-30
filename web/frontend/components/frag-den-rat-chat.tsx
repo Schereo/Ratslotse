@@ -765,7 +765,7 @@ function Feld({ wert, setzen, platzhalter, gross = false, tafel = false, classNa
         maxLength={FRAGE_MAX} aria-describedby={frageZaehler(wert) ? "seiten-frage-zaehler" : undefined}
         className={gross || tafel
           ? cn("h-full min-w-0 flex-1 text-ellipsis bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:outline-none", gross && "ab-tablet:text-lg")
-          : cn("min-h-11 min-w-0 flex-1 rounded-xl border border-input bg-background px-3 text-sm", className)} />
+          : cn("min-h-11 min-w-0 flex-1 rounded-xl border border-input bg-background px-3 text-base maus:text-sm", className)} />
       <FrageZaehler id="seiten-frage-zaehler" frage={wert} className="self-center" />
     </>
   );

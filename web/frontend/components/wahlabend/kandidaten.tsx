@@ -355,7 +355,7 @@ function Bezirkswahl({ daten, liste, filter, setFilter }: {
           const b = wert === null ? null : alle.find((x) => x.number === wert) ?? null;
           setFilter({ ...filter, bezirk: wert, bereich: b ? b.area : filter.bereich });
         }}
-        className="min-h-9 max-w-full rounded-full border border-border bg-card px-3 text-[13px] font-medium text-foreground hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="min-h-9 max-w-full rounded-full border border-border bg-card px-3 text-base maus:text-[13px] font-medium text-foreground hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <option value="">Alle Wahlbezirke</option>
         {nachBereich.map(({ a, bezirke }) => (

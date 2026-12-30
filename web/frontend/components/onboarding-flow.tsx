@@ -709,6 +709,8 @@ function StadtteilStep({ onNext }: { onNext: () => void }) {
   // Anzeige folgt sofort dieser Absicht, nicht erst der Server-Antwort.
   const [unterwegs, setUnterwegs] = useState<Map<string, boolean>>(() => new Map());
 
+  // The name of the place where topics live, as the page itself says it.
+  const topicsPage = useFeature("bescheid") ? "Was du verfolgst" : "Meine Themen";
   const orte = useOrtsbereiche();
   const topics = useQuery({ queryKey: ["topics"], queryFn: () => api.get<TopicRow[]>("/topics") });
   const [anlegend, setAnlegend] = useState<string | null>(null);
@@ -872,7 +874,7 @@ function StadtteilStep({ onNext }: { onNext: () => void }) {
           <Check className="mt-px h-3.5 w-3.5 shrink-0" />
           <span>
             {gewaehlt.map((o) => o.name).join(", ")} {gewaehlt.length === 1 ? "steht" : "stehen"} ab
-            jetzt unter „Deine Themen". Darunter siehst du, was dort gerade läuft.
+            jetzt unter „{topicsPage}“. Darunter siehst du, was dort gerade läuft.
           </span>
         </p>
       ) : (

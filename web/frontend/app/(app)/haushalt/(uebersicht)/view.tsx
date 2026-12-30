@@ -27,7 +27,8 @@
 //    Haushaltsjahr 2025, und den Plan von 2020 durch die Einwohnerzahl von
 //    2025 zu teilen wäre ein stiller Fehler von rund 4 %.
 
-import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
+import { AbrufFehler } from "@/components/abruf-fehler";
+import { AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { Beleg, Quellenkontext, Quellenverzeichnis } from "@/components/haushalt/source";
@@ -78,7 +79,7 @@ const ENTWURF_BELEGE = ["income_budget", "teilhaushalt"] as const;
 export default function HaushaltPage() {
   // Nur den Aufwands-Posten je Teilhaushalt: Das Flussbild zeichnet rechts
   // genau ihn. Die volle Ebene wären 795 statt 178 KB — bei identischem Bild.
-  const { data, loading } = useFetch<HaushaltAuswahl<typeof FELDER[number]>>(haushaltUrl(FELDER, "20"));
+  const { data, loading, error, refetch } = useFetch<HaushaltAuswahl<typeof FELDER[number]>>(haushaltUrl(FELDER, "20"));
   // Datenstand, Flussbild und Quellen-Umfang montieren erst mit den
   // Hauptdaten, hängen aber nicht an ihnen — ihre Abrufe laufen gleich mit.
   usePreload([DATA_STATUS_URL, SOURCE_STATS_URL]);
@@ -200,6 +201,7 @@ export default function HaushaltPage() {
     ziel.scrollIntoView({ block: "start" });
   }, [loading, data]);
 
+  if (gescheitert(data, error)) return <AbrufFehler error={error} onRetry={refetch} />;
   if (loading || entwurfAbruf.loading || kompakt === "pending" || !data || !daten || !aktJahr) {
     return (
       <AbschnittLaedt>

@@ -3,11 +3,12 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { MapPin, ArrowRight, RotateCcw } from "lucide-react";
-import { Card, Button } from "@/components/ui";
+import { Card, Button, toast } from "@/components/ui";
 import { Mascot } from "@/components/mascot";
 import { ConfettiBurst } from "@/components/confetti";
 import { LottiReaction } from "@/components/quiz-play";
 import { api } from "@/lib/api";
+import { ANSWER_LOST } from "@/lib/quiz-answer";
 
 // Leaflet ist client-only + schwer → erst beim Spielen laden.
 const QuizMap = dynamic(() => import("@/components/quiz-map").then((m) => m.QuizMap), {
@@ -39,7 +40,8 @@ export function QuizMapPlay({ targets, onExit }: { targets: string[]; onExit: ()
       setPoints((p) => p + r.points);
       if (r.correct) setCorrect((c) => c + 1);
     } catch {
-      setResult({ correct: name === target, points: 0 });
+      setPicked(null);
+      toast.error(ANSWER_LOST, { id: "quiz-answer" });
     }
   }
 

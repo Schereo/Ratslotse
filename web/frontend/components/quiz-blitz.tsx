@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Zap, RotateCcw, Trophy } from "lucide-react";
 import type { QuizQuestion, QuizAnswerResult } from "@/lib/types";
-import { Card, Button } from "@/components/ui";
+import { Card, Button, toast } from "@/components/ui";
 import { Mascot } from "@/components/mascot";
 import { ConfettiBurst } from "@/components/confetti";
 import { api } from "@/lib/api";
@@ -51,6 +51,8 @@ export function QuizBlitz({ onExit }: { onExit: () => void }) {
       stats.current = { correct: 0, answered: 0 };
       deadline.current = Date.now() + DURATION_MS;
       setPhase("play");
+    } catch {
+      toast.error("Die Blitzrunde konnte gerade nicht geladen werden.");
     } finally {
       setLoading(false);
     }
@@ -75,16 +77,21 @@ export function QuizBlitz({ onExit }: { onExit: () => void }) {
 
   async function choose(i: number) {
     if (!q || picked) return;
-    let r: QuizAnswerResult | null = null;
+    let r: QuizAnswerResult;
     try {
       r = await api.post<QuizAnswerResult>("/quiz/answer", { question_id: q.id, selected_index: i });
-    } catch { /* als falsch zählen */ }
-    const ok = !!r?.correct;
+    } catch {
+      // Not checked, so not counted — neither as right nor as wrong.
+      toast.error("Diese Antwort kam nicht an und zählt nicht.", { id: "quiz-answer" });
+      if (idx + 1 < questions.length) setIdx((x) => x + 1);
+      return;
+    }
+    const ok = r.correct;
     stats.current = { correct: stats.current.correct + (ok ? 1 : 0), answered: stats.current.answered + 1 };
     setCorrect(stats.current.correct);
     setAnswered(stats.current.answered);
     setCombo((c) => (ok ? c + 1 : 0));
-    setPicked({ i, correctIndex: r?.correct_index ?? -1 });
+    setPicked({ i, correctIndex: r.correct_index });
     window.setTimeout(() => {
       setPicked(null);
       if (Date.now() >= deadline.current) return;

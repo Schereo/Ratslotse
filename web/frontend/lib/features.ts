@@ -19,7 +19,7 @@
  * ```
  */
 import { useEffect, useSyncExternalStore } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ApiAntwort } from "./vertrag";
 import { APP_CONFIG_URL } from "./analysis-urls";
 import { api } from "./api";
@@ -42,17 +42,52 @@ export function featureAktiv(config: { features?: string[] | null } | undefined 
   return !!config?.features?.includes(name);
 }
 
+/** The last answer this browser got, for a request that fails: a deploy or a
+ *  tunnel must not switch half the site off. „Meine Notizen“ told people who
+ *  had been writing some a minute before that notes were not there yet. */
+const LAST_ANSWER = "ratslotse:app-config";
+const ASK_AGAIN_MS = 20_000;
+let fromMemory = false;
+
+function lastAnswer(): AppConfig | null {
+  try { return JSON.parse(localStorage.getItem(LAST_ANSWER) ?? "null") as AppConfig | null; } catch { return null; }
+}
+
 /** Die App-Konfiguration. Öffentlich, also ohne Konto abrufbar; einmal je
  *  Sitzung reicht — Schalter wechseln nicht im Minutentakt. */
 export function useAppConfig() {
+  const client = useQueryClient();
   return useQuery({
     queryKey: APP_CONFIG_KEY,
-    queryFn: () => api.get<AppConfig>(APP_CONFIG_URL),
+    queryFn: async () => {
+      try {
+        const config = await api.get<AppConfig>(APP_CONFIG_URL);
+        fromMemory = false;
+        try { localStorage.setItem(LAST_ANSWER, JSON.stringify(config)); } catch { /* private window */ }
+        return config;
+      } catch (e) {
+        const last = client.getQueryData(APP_CONFIG_KEY) ? null : lastAnswer();
+        if (!last) throw e;
+        fromMemory = true;
+        return last;
+      }
+    },
     staleTime: 5 * 60 * 1000,
+    // What stands there is not the current answer: ask again until it is.
+    refetchInterval: (q) => fromMemory || q.state.status === "error" ? ASK_AGAIN_MS : false,
     // Ein Fehler hier darf keine Seite umbringen: Ohne Antwort ist jeder
     // Schalter aus, und das ist der sichere Zustand.
     retry: 1,
   });
+}
+
+/** Whether the flags are still on their way — over for good once a request has
+ *  failed. Not `isPending`: a query without data goes back to it with every new
+ *  request, and each part that mounts sends one. A page that then puts its
+ *  skeleton back up makes the two of them ask forever (12/2026: the search). */
+export function useConfigPending(): boolean {
+  const { data, errorUpdateCount } = useAppConfig();
+  return !data && errorUpdateCount === 0;
 }
 
 /** Ist dieser Schalter an? */

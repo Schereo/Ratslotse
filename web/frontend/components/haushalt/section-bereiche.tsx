@@ -24,7 +24,7 @@
 // Alle Texte kommen aus `lib/haushalt-bereiche.ts`, alle Zahlen aus
 // `/api/council/budget`. Hier steht keine Zahl fest im Code.
 
-import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
+import { AbschnittFehler, AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import Link from "next/link";
 import { Fragment } from "react";
 import { ArrowRight } from "lucide-react";
@@ -33,7 +33,7 @@ import { Beleg } from "@/components/haushalt/source";
 import { NamenKlartext } from "@/components/haushalt/namen-klartext";
 import { LottiErklaert } from "@/components/haushalt/lotti-erklaert";
 import { GlossaryText } from "@/components/glossary-text";
-import { STEUERARTEN } from "@/lib/haushalt-taxes";
+import { STEUERARTEN, taxSeries } from "@/lib/haushalt-taxes";
 import { bereichSchluessel } from "@/lib/haushalt-bereiche";
 import {
   HaushaltAuswahl, haushaltUrl, HaushaltZeile, bereichSlug, bereiche, deMio, jahreSortiert, mio,
@@ -53,10 +53,7 @@ function zentralePosten(daten: Daten): Posten[] {
   const out: Posten[] = [];
   for (const s of STEUERARTEN) {
     if (s.datenArt) {
-      const treffer = daten.taxes
-        .filter((r) => r.kind === s.datenArt && r.amount != null)
-        .sort((a, b) => a.year - b.year);
-      const letzte = treffer[treffer.length - 1];
+      const letzte = taxSeries(daten.taxes, s).at(-1);
       if (letzte) {
         out.push({
           slug: s.slug, title: s.title, wer: s.stellschraube,
@@ -192,8 +189,9 @@ export const NO_OWN_CASH_TEXT = "Ein Teilhaushalt besitzt keine eigene zweckfrei
   + "Verbindung zu bestimmten Ausgaben herstellen.";
 
 export function BereicheAbschnitt() {
-  const { data, loading } = useFetch<Daten>(BEREICHE_URL);
+  const { data, loading, error, refetch } = useFetch<Daten>(BEREICHE_URL);
 
+  if (gescheitert(data, error)) return <AbschnittFehler onRetry={refetch} />;
   if (loading || !data) {
     return <AbschnittLaedt>Haushalt wird geladen …</AbschnittLaedt>;
   }
