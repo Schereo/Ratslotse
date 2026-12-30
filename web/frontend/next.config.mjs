@@ -125,6 +125,11 @@ async function rewrites() {
 async function redirects() {
   return [
     { source: "/technik", destination: "/docs", permanent: true },
+    // Short addresses for films and posts (12/2026), said aloud and typed in:
+    // `utm_source` tells the page views where they come from (kern/traffic.py).
+    // Temporary — a short word may stand for something else one day.
+    // `/sitzung` is a route (the session changes).
+    ...["/bruecke", "/br%C3%BCcke"].map((source) => ({ source, destination: "/council/thema?slug=caecilienbruecke&utm_source=instagram", permanent: false })),
     // Die Etappe „Mitreden" war bis 21.08.2026 auf drei Seiten verteilt; sie
     // beantworten eine Frage und stehen jetzt als Abschnitte auf einer.
     { source: "/haushalt/jahr", destination: "/haushalt/mitreden#termine", permanent: true },

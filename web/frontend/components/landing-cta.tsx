@@ -18,3 +18,14 @@ export function HeaderCTA() {
     </Link>
   );
 }
+
+/** Der Schluss der Startseite: registrieren, oder mit Konto zurück ins Programm. */
+export function ClosingCTA() {
+  const { user } = useAuth();
+  return (
+    <Link href={user ? "/dashboard" : "/register"}
+      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90">
+      {user ? "Zum Dashboard" : "Kostenlos registrieren"} <span aria-hidden>→</span>
+    </Link>
+  );
+}

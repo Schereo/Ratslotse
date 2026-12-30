@@ -74,6 +74,8 @@ AREAS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
 NO_AREA: frozenset[str] = frozenset({
     "/", "/login", "/register", "/forgot-password", "/reset-password", "/verify-email", "/abmelden", "/folgen",
     "/impressum", "/datenschutz", "/barrierefreiheit", "/oauth/freigeben", "/g",
+    # The link in the Instagram profile.
+    "/insta",
     seitenaufrufe.ANDERE,
 })
 

@@ -26,7 +26,7 @@ const CLAIM_POINTS = [
  *  Bild passte (Tims Befund 15.08., Build 11). Hier unten trägt es außerdem
  *  jede Auth-Seite, nicht nur Anmelden und Registrieren.
  */
-function RechtlicherFuss({ breit }: { breit: boolean }) {
+export function RechtlicherFuss({ breit = false }: { breit?: boolean }) {
   return (
     <footer
       className={cn(
