@@ -37,6 +37,7 @@
 //
 // KEINE BEWERTUNGSFARBEN, wie im ganzen Bereich (components/grafik/hantel.tsx).
 
+import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, FileText } from "lucide-react";
@@ -129,9 +130,9 @@ export function KonzernAbschnitt() {
   const kopfJahr = data ? juengstesVergleichsjahr(data) : null;
 
   if (loading) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">
+    return <AbschnittLaedt>
       Zahlen des Konzerns werden geladen …
-    </div>;
+    </AbschnittLaedt>;
   }
   // Ohne eingelesene Gesamtabschlüsse gibt es diese Seite nicht — lieber ein
   // ehrlicher Hinweis als eine Seite voller Striche.

@@ -19,6 +19,7 @@
 // belegte Grundsteuer-Aufteilung), Investitionsprogramm und Schuldenreihe
 // sind Zugaben, ohne die das Labor mit weniger Bausteinen weiterläuft.
 
+import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { useFetch } from "@/lib/use-fetch";
@@ -89,7 +90,7 @@ export default function LaborPage() {
     "/council/budget/amendment-lists?fields=totals");
 
   if (loading || !data) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">Labor wird geladen …</div>;
+    return <AbschnittLaedt>Labor wird geladen …</AbschnittLaedt>;
   }
 
   return (

@@ -68,6 +68,7 @@
 // `/council/budget/documents`), kein Termin. Ohne diese Messgrundlage
 // entfällt die Station — geraten wird nicht.
 
+import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, ExternalLink } from "lucide-react";
@@ -169,7 +170,7 @@ export function TermineAbschnitt() {
 
 
   if (loading) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">Wird geladen …</div>;
+    return <AbschnittLaedt />;
   }
   const runden = data?.rounds ?? [];
   if (!runden.length) {

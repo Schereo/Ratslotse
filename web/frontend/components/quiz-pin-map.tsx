@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { Map as LeafletMap, CircleMarker, GeoJSON as LGeoJSON } from "leaflet";
+import { loadLeaflet } from "@/lib/leaflet";
 import "leaflet/dist/leaflet.css";
 import { cn } from "@/lib/utils";
 import { basemapUrl } from "@/lib/basemap";
@@ -31,7 +32,7 @@ export function PinMap({ pin, solution, onPin, className }: {
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const L = (await import("leaflet")).default;
+      const L = await loadLeaflet();
       if (cancelled || !ref.current || mapRef.current) return;
       LRef.current = L;
       const map = L.map(ref.current, { scrollWheelZoom: false, zoomSnap: 0.5 });

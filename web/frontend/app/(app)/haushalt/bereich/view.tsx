@@ -32,6 +32,7 @@
 //    verschwindet: der Brutto/Netto-Umschalter (Begründung in
 //    `components/ui/reiter.tsx`).
 
+import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -214,7 +215,7 @@ function BereichInner() {
     reiter === "zuschuesse" || reiter === "source" ? kanon?.sub_budget ?? null : null);
 
   if (loading || !data) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">Haushalt wird geladen …</div>;
+    return <AbschnittLaedt>Haushalt wird geladen …</AbschnittLaedt>;
   }
   if (!z || !year || !kanon) {
     // Keine Sackgasse: Ohne (oder mit unbekanntem) Namen stehen hier die

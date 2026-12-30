@@ -224,8 +224,10 @@ function Board({ ctx }: { ctx: Ctx }) {
   return (
     <NotifyScope targets={{ committee: data.committee.trim() }}>
     <header aria-labelledby="sitzung-titel" className="print-keep hh-tafel mt-3 rounded-[18px] p-4 [overflow-wrap:anywhere] sm:p-8">
-      <div className="flex flex-col gap-x-6 gap-y-4 breit:flex-row breit:items-start breit:justify-between">
-        <div className="min-w-0">
+      {/* The basis grows with the reader's font size: at 24 px the actions left
+          the title one letter per line — now they move below it. */}
+      <div className="flex flex-col gap-x-6 gap-y-4 breit:flex-row breit:flex-wrap breit:items-start breit:justify-between">
+        <div className="min-w-0 breit:flex-1 breit:basis-[13rem]">
           <p className={KICKER}>{sessionKicker(data, ctx.now)}</p>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
             <h1 id="sitzung-titel" className="font-display text-[28px] font-bold leading-tight tracking-tight text-foreground sm:text-[32px]">
@@ -246,7 +248,7 @@ function Board({ ctx }: { ctx: Ctx }) {
         </div>
         {/* Schmal zwei je Reihe, sonst nebeneinander rechts oben. */}
         <div role="group" aria-label="Aktionen zur Sitzung"
-          className="flex flex-wrap gap-2 *:grow *:basis-[calc(50%-4px)] print:hidden sm:*:grow-0 sm:*:basis-auto breit:flex-none breit:justify-end">
+          className="flex flex-wrap gap-2 *:grow *:basis-[calc(50%-4px)] print:hidden sm:*:grow-0 sm:*:basis-auto breit:max-w-full breit:flex-none breit:justify-end">
           {/* Mitlesen am Tag der Sitzung und währenddessen, davor der Kalender
               (Plan, Schritt 5). */}
           {mitlesen && (

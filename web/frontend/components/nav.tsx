@@ -29,6 +29,7 @@ import { karteHref } from "@/lib/routes";
 import { abmeldenMerken } from "@/lib/abmelden";
 import type { Topic } from "@/lib/types";
 import { TABLEISTE_HOEHE } from "@/lib/tableiste";
+import { useModalFocus } from "@/lib/use-modal-focus";
 import { activeAnalysisSection, analysisSections } from "@/lib/analysis-nav";
 import { ANALYSIS_ICONS } from "@/components/analyse-icons";
 import { featureAktiv, useAppConfig, useKnownFeature } from "@/lib/features";
@@ -815,13 +816,13 @@ function BottomNavInner({ tab }: { tab: string | null }) {
             className={cn(
               // Größere Symbole/Schrift auf dem iPad, dafür weniger Polsterung:
               // Die Leiste bleibt gleich hoch, das Ziel darin wird größer.
-              "flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition-[color,transform] duration-150 active:scale-95 md:py-1 md:text-[12.5px]",
+              "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition-[color,transform] duration-150 active:scale-95 md:py-1 md:text-[12.5px]",
               mehrAktiv ? "text-primary" : "text-muted-foreground hover:text-foreground",
             )}
           >
             <span
               data-aktiv={mehrAktiv ? "true" : undefined}
-              className={cn("relative rounded-full px-3.5 py-1 transition-colors", mehrAktiv && "bg-primary/10")}
+              className={cn("relative rounded-full px-[min(0.875rem,14px)] py-1 transition-colors", mehrAktiv && "bg-primary/10")}
             >
               {/* Die drei Punkte drehen sich beim Öffnen eine Vierteldrehung —
                   aus „hier ist mehr" wird sichtbar „das Blatt ist offen". */}
@@ -853,13 +854,13 @@ function BottomNavItem({ item, active }: { item: Item; active: boolean }) {
       data-tour={item.tour}
       className={cn(
         // active:scale-95 = spürbares Touch-Feedback beim Antippen.
-        "flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition-[color,transform] duration-150 active:scale-95 md:py-1 md:text-[12.5px]",
+        "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition-[color,transform] duration-150 active:scale-95 md:py-1 md:text-[12.5px]",
         active ? "text-primary" : "text-muted-foreground hover:text-foreground",
       )}
     >
       <span
         data-aktiv={active ? "true" : undefined}
-        className={cn("relative rounded-full px-3.5 py-1 transition-colors", active && "bg-primary/10")}
+        className={cn("relative rounded-full px-[min(0.875rem,14px)] py-1 transition-colors", active && "bg-primary/10")}
       >
         <Icon className={cn("h-5 w-5 transition-transform duration-weg ease-out-strong md:h-6 md:w-6", active && "scale-110")} />
         {showDot && <span className="absolute right-1.5 top-0 h-2 w-2 rounded-full bg-signal ring-2 ring-card" aria-hidden />}
@@ -938,6 +939,8 @@ function MehrSheet({ abgang, onClose, onFertig }: { abgang: boolean; onClose: ()
     router.replace("/login");
   };
   const initialen = (user?.email ?? "?").slice(0, 2).toUpperCase();
+  const box = useRef<HTMLDivElement>(null);
+  useModalFocus(box, onClose);
   return (
     // z-[46]: über dem schwebenden Lotti-Knopf (z-45, components/assistentin/
     // knopf.tsx) — das Blatt ist modal, und der Knopf lag auf seinen Fußlinks.
@@ -945,13 +948,15 @@ function MehrSheet({ abgang, onClose, onFertig }: { abgang: boolean; onClose: ()
       <button type="button" aria-label="Menü schließen" onClick={onClose}
         className={cn("scrim absolute inset-0", abgang ? "animate-scrim-zu" : "animate-scrim-auf")} />
       <div
+        ref={box}
+        tabIndex={-1}
         className={cn(
           // Höher als der Schirm wird das Blatt leicht (Admin-Zeile, drei
           // Gruppen, Safaris Werkzeugleiste): Ohne Deckel und eigenen Scroll
           // war oben die Konto-Zeile abgeschnitten, und weil der Hintergrund
           // eingefroren ist, ließ sich gar nichts mehr scrollen (Tims Befund
           // 21.10.2026). `overscroll-contain` hält den Schwung im Blatt.
-          "absolute inset-x-0 bottom-0 overflow-y-auto overscroll-contain rounded-t-[20px] bg-card px-4 pt-2 shadow-[0_-18px_50px_-12px_rgba(2,32,71,0.45)]",
+          "absolute inset-x-0 bottom-0 overflow-y-auto overscroll-contain rounded-t-[20px] bg-card outline-none px-4 pt-2 shadow-[0_-18px_50px_-12px_rgba(2,32,71,0.45)]",
           abgang ? "animate-sheet-zu" : "animate-sheet-auf",
         )}
         onAnimationEnd={(e) => {

@@ -40,6 +40,7 @@
 // Gekürzt wird nichts: Der Einordnungssatz gehört zur Hantel und wird nie
 // abgeschnitten (H4-07, components/grafik/einordnung.tsx).
 
+import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -249,8 +250,9 @@ function PlanIstInner() {
     };
   }, [data, year, massstab]);
 
-  if (loading || !data) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">Wird geladen …</div>;
+  // The running year stands above the closed ones and pushed them out of view.
+  if (loading || vollzugKopf.loading || (vollzugWahl === null && vollzug.loading) || !data) {
+    return <AbschnittLaedt />;
   }
   if (!year || !gesamt) {
     return (

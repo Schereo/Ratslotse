@@ -25605,6 +25605,13 @@ export interface components {
             /** Value */
             value?: number | null;
         };
+        /** QuizAnswered */
+        QuizAnswered: {
+            /** Correct */
+            correct: boolean;
+            /** Points */
+            points: number;
+        };
         /**
          * QuizArea
          * @description Ein Eintrag im Gebiets-Katalog. Die drei Listen (Wahlbereiche,
@@ -25729,9 +25736,12 @@ export interface components {
         /**
          * QuizDailyRound
          * @description ``done`` ist KEIN Flag, sondern das Ergebnis des Tages — oder ``None``,
-         *     solange die Challenge offen ist.
+         *     solange die Challenge offen ist. ``answered``: the results of the first
+         *     questions, if the round was interrupted earlier today.
          */
         QuizDailyRound: {
+            /** Answered */
+            answered: components["schemas"]["QuizAnswered"][];
             /** Day */
             day: string;
             /** QuizDailyResult */
@@ -43488,4 +43498,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: acd2439404970136642f43eaad44a6a37831ab1f26c1ca8144ec2a391733989f
+// vertrag-sha256: 4db59324eab1dab44fa4a2668476ee64972faf325f687280214e6d84a51f4f7c

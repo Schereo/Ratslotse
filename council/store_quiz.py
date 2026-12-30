@@ -10,6 +10,7 @@ besitzt sie aber nicht.
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from datetime import datetime
 from council.store_basis import StoreBasis
@@ -24,6 +25,27 @@ def _appealing(appeal: int | None) -> bool:
     """Unbenotet zählt als reizvoll — sonst verschwände der ganze Bestand aus
     der Tages-Challenge, bis der Sweep einmal gelaufen ist."""
     return appeal is None or appeal >= MIN_APPEAL
+
+
+#: Questions about the last meetings, one area of its own (Plan Q10).
+RECENT_AREA = ("topic", "aktuell")
+
+
+def _subject(topic: str | None) -> frozenset[str]:
+    """What a question's ``topic`` is about, as word beginnings: the model
+    writes „Jugendbeteiligung" one week and „Jugendparlament Oldenburg" the
+    next, „Baumfällungen Kompensation" and „Kompensation Baumfällungen"."""
+    words = re.findall(r"\w{4,}", (topic or "").lower())
+    return frozenset(w[:6] for w in words if not w.startswith("oldenburg"))
+
+
+def same_subject(topic: str | None, others: list[str | None]) -> bool:
+    """Is ``topic`` about the same thing as one of ``others``? Only for
+    ``RECENT_AREA``: a handful of questions, where one answer gives away the
+    next. In a district's area „Schlossgarten" may well come up twice."""
+    own = _subject(topic)
+    return any(own & _subject(o) for o in others)
+
 
 class QuizMixin(StoreBasis):
     """Die Quiz-Abfragen — nur zum Mitvererben."""
@@ -167,7 +189,13 @@ class QuizMixin(StoreBasis):
         # (sort ist stabil).
         fresh.sort(key=lambda r: not _appealing(r["appeal"]))
         used.sort(key=lambda r: not _appealing(r["appeal"]))
-        picked = (fresh + used)[:limit]
+        picked: list[sqlite3.Row] = []
+        for r in fresh + used:
+            recent = (r["area_type"], r["area_key"]) == RECENT_AREA
+            if not (recent and same_subject(r["topic"], [p["topic"] for p in picked])):
+                picked.append(r)
+            if len(picked) >= limit:
+                break
         return [self._quiz_row(r, with_answer=False) for r in picked]
 
     def quiz_recent_decisions(self, sessions: int, min_interest: int) -> list[sqlite3.Row]:
@@ -379,6 +407,12 @@ class QuizMixin(StoreBasis):
         return [r[0] for r in self._conn.execute(
             "SELECT question FROM council_quiz_questions WHERE area_type = ? AND area_key = ?",
             (area_type, area_key)).fetchall()]
+
+    def quiz_topics_of_area(self, area_type: str, area_key: str) -> list[str | None]:
+        """What the active questions of an area are about (``same_subject``)."""
+        return [r[0] for r in self._conn.execute(
+            "SELECT topic FROM council_quiz_questions WHERE area_type = ? AND area_key = ? "
+            "AND status = 'active'", (area_type, area_key)).fetchall()]
 
     def retire_quiz_question(self, question_id: int) -> None:
         with self._conn:

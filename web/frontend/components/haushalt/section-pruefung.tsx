@@ -60,6 +60,7 @@
 // Nichts davon rührt an den Wortlaut oder an den Deeplink je Feststellung —
 // Textziffer und Seite sind der halbe Wert dieser Seite.
 
+import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
 import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -245,7 +246,7 @@ export function PruefungAbschnitt() {
     : []), [imJahr, year, nurSchwer]);
 
   if (loading || !data) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">Wird geladen …</div>;
+    return <AbschnittLaedt />;
   }
   if (!year || !alle.length) {
     return (

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { Map as LeafletMap } from "leaflet";
+import { loadLeaflet } from "@/lib/leaflet";
 import "leaflet/dist/leaflet.css";
 import { cn } from "@/lib/utils";
 import { basemapUrl } from "@/lib/basemap";
@@ -29,7 +30,7 @@ export function LocatorMap({ lat, lon, label, geojson, className }: {
     let observer: MutationObserver | null = null;
     void (async () => {
       try {
-        const L = (await import("leaflet")).default;
+        const L = await loadLeaflet();
         if (cancelled || !ref.current || !ref.current.isConnected || mapRef.current) return;
         ref.current.innerHTML = "";
         delete (ref.current as HTMLDivElement & { _leaflet_id?: number })._leaflet_id;

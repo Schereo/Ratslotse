@@ -231,6 +231,7 @@ def _reihe(d: dict, titel: dict[int, str], *, wo: bool, erst: bool) -> str:
 
 def gruppen_html(gruppen: list[dict], titel: dict[int, str] | None = None, *, wo: bool) -> str:
     """Decisions under the reader's topics; the weightiest leads each group.
+    ``alle``: everything the group has, when ``beschluesse`` is only part of it.
 
     ``wo``: committee and date at every entry. Only a mail about a single
     session goes without, because its opening sentence names both.
@@ -242,7 +243,7 @@ def gruppen_html(gruppen: list[dict], titel: dict[int, str] | None = None, *, wo
             continue
         n = len(liste)
         if g.get("name"):
-            teile.append(digest_email.gruppenkopf(g["name"], anzahl(liste)))
+            teile.append(digest_email.gruppenkopf(g["name"], anzahl(g.get("alle") or liste)))
         teile.append(_voran(liste[0], titel, wo=wo))
         if n > 1:
             teile.append("<div style='margin-top:14px'>" + "".join(

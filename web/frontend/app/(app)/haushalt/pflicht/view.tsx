@@ -39,6 +39,7 @@
 // selbst; hier stand bis 16.08. „endet 2023", was mit dem Nachziehen der
 // Jahrgänge 2024/25 (#548) still falsch wurde.
 
+import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
 import { useMemo } from "react";
 import Link from "next/link";
 import { ChevronRight, Scale } from "lucide-react";
@@ -129,7 +130,7 @@ export default function PflichtPage() {
   // Abruf startet damit zusammen mit der Übersicht statt erst nach ihr (eine
   // Wasserfall-Stufe weniger); ohne Produktebene kommt ein 404 und
   // `produktdaten` bleibt leer.
-  const { data: produktdaten } = useFetch<ProdukteAntwort>(ADOPTED_PRODUCTS_URL);
+  const { data: produktdaten, loading: produkteLaden } = useFetch<ProdukteAntwort>(ADOPTED_PRODUCTS_URL);
   const produktJahr = produktdaten?.year ?? null;
 
   const befunde = useMemo<Map<BereichSchluessel, SpielraumBefund>>(
@@ -139,8 +140,9 @@ export default function PflichtPage() {
     [produktdaten, produktJahr],
   );
 
-  if (loading || !data) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">Wird geladen …</div>;
+  // Both at once: the bars grow with the products, and what is below would jump.
+  if (loading || produkteLaden || !data) {
+    return <AbschnittLaedt />;
   }
 
   const years = jahreSortiert(data);

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { Map as LeafletMap, TileLayer } from "leaflet";
+import { loadLeaflet } from "@/lib/leaflet";
 import "leaflet/dist/leaflet.css";
 import { EntityGeo } from "@/lib/types";
 import { basemapUrl } from "@/lib/basemap";
@@ -38,7 +39,7 @@ export function EntityMap({ geo, pins, name, maxZoom = 15, className }: {
     let cancelled = false;
     let observer: MutationObserver | null = null;
     void (async () => {
-      const L = (await import("leaflet")).default;
+      const L = await loadLeaflet();
       if (cancelled || !ref.current || mapRef.current) return;
       // Places in a long strip fit much better between two whole zoom levels.
       const map = L.map(ref.current, { scrollWheelZoom: false, zoomSnap: pins?.length ? 0.25 : 1 });

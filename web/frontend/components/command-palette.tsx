@@ -14,6 +14,7 @@ import { api, qs } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { darfAdmin, darfWerkzeuge } from "@/lib/rechte";
 import { openFeedback } from "@/components/feedback";
+import { useFocusReturn } from "@/components/ui/focus-return";
 import { analysisSections, type AnalysisSection } from "@/lib/analysis-nav";
 import { falte } from "@/lib/assistentin";
 import { useFeature } from "@/lib/features";
@@ -467,6 +468,14 @@ export function CommandPalette() {
     if (last?.section === item.section) last.items.push(item);
     else groups.push({ section: item.section, items: [item] });
   }
+  const focus = useFocusReturn({
+    onOpenAutoFocus: (e) => {
+      // Fokus direkt ins Suchfeld statt auf den Dialog-Container.
+      e.preventDefault();
+      (document.getElementById("cmdk-input") as HTMLInputElement | null)?.focus();
+    },
+  });
+
   // Hits of an earlier input stay until the new ones are here, so the list does
   // not jump — but faded, and the row above them says that the search is on.
   const stale = found.query !== query.trim();
@@ -480,11 +489,7 @@ export function CommandPalette() {
             langsamer (Raycast-Prinzip). */}
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50" />
         <DialogPrimitive.Content
-          onOpenAutoFocus={(e) => {
-            // Fokus direkt ins Suchfeld statt auf den Dialog-Container.
-            e.preventDefault();
-            (document.getElementById("cmdk-input") as HTMLInputElement | null)?.focus();
-          }}
+          {...focus}
           className="fixed left-1/2 top-[12vh] z-50 w-[min(94vw,560px)] -translate-x-1/2 overflow-hidden rounded-2xl border border-border bg-card shadow-lifted"
         >
           <DialogPrimitive.Title className="sr-only">Suche und Befehle</DialogPrimitive.Title>

@@ -44,6 +44,7 @@
 // Investitionstätigkeit" fällt — was das ist, sagt die Quelle nicht, und wir
 // erfinden es nicht dazu.
 
+import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
 import { useMemo } from "react";
 import Link from "next/link";
 import { ArrowRight, FileText } from "lucide-react";
@@ -272,9 +273,9 @@ export function GebautAbschnitt() {
     () => alleFehlend.filter((l) => l.difference != null), [alleFehlend]);
 
   if (loading) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">
+    return <AbschnittLaedt>
       Investitionszahlen werden geladen …
-    </div>;
+    </AbschnittLaedt>;
   }
   if (!data || !juengste || juengste.years.length < 2) {
     return (

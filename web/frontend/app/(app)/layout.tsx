@@ -177,6 +177,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     // einer angetippten Mitteilung auf „Meine Themen" kommt und sich anmelden
     // muss, landete danach stumpf auf dem Dashboard.
     const ziel = window.location.pathname + window.location.search;
+    // A session from a mail („Ganze Tagesordnung ansehen"): the list with it
+    // unfolded needs an account, the page of the session does not.
+    const query = new URLSearchParams(window.location.search);
+    if (window.location.pathname === "/council" && /^\d+$/.test(query.get("ksinr") ?? "")) {
+      const top = query.get("top");
+      router.replace(`/council/sitzung?ksinr=${query.get("ksinr")}${top ? `&top=${encodeURIComponent(top)}` : ""}`);
+      return;
+    }
     // Bewusst abgemeldet (lib/abmelden.ts): ohne Rücksprung.
     if (abmeldenAbholen()) { router.replace("/login"); return; }
     router.replace(ziel === "/dashboard" ? "/login" : mitRuecksprung("/login", ziel));

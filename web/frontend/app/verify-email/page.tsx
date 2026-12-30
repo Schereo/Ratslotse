@@ -32,6 +32,9 @@ function VerifyInner() {
   const queryClient = useQueryClient();
   const [state, setState] = useState<State>(token ? "verifying" : "missing");
   const [error, setError] = useState("");
+  // The link belongs to another account than the one signed in here: the
+  // message already says what to do.
+  const [foreign, setForeign] = useState(false);
   const ran = useRef(false);
 
   useEffect(() => {
@@ -59,6 +62,15 @@ function VerifyInner() {
         } catch { /* nicht angemeldet o. Ä. — der Assistent fragt selbst */ }
         setState("ok");
       } catch (err) {
+        // Opened a second time, or after the code from the same mail: the
+        // address is confirmed, and an error would send people for a new link.
+        if (!istWechsel && err instanceof ApiError && err.status === 400
+            && (await api.get<User>("/auth/me").catch(() => null))?.email_verified) {
+          toast.success("Deine E-Mail-Adresse ist schon bestätigt.");
+          setState("ok");
+          return;
+        }
+        setForeign(err instanceof ApiError && err.status === 409);
         setError(err instanceof ApiError ? err.message : "Bestätigung fehlgeschlagen.");
         setState(err instanceof ApiError && err.status === 401 ? "anmelden" : "error");
       }
@@ -124,10 +136,14 @@ function VerifyInner() {
       <div className="flex items-center gap-2 text-sm font-medium text-destructive">
         <XCircle className="h-5 w-5" /> {error}
       </div>
-      <p className="text-sm text-muted-foreground">
-        Melde dich an und fordere im Hinweis einen neuen Bestätigungslink an.
-      </p>
-      <Link href="/login"><Button variant="secondary" className="w-full">Zur Anmeldung</Button></Link>
+      {!foreign && (
+        <p className="text-sm text-muted-foreground">
+          Melde dich an und fordere im Hinweis einen neuen Bestätigungslink an.
+        </p>
+      )}
+      <Link href={foreign ? "/dashboard" : "/login"} className="block">
+        <Button variant="secondary" className="w-full">{foreign ? "Zu „Heute“" : "Zur Anmeldung"}</Button>
+      </Link>
     </div>
   );
 }

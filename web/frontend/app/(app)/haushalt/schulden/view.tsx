@@ -44,6 +44,7 @@
 //    zeigen (s. o.). Der Umschalter steht bewusst außerhalb der Grafik: Er
 //    wechselt die DATEN, nicht die Darstellung.
 
+import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, FileText } from "lucide-react";
@@ -600,9 +601,9 @@ export default function SchuldenPage() {
     [data, ansicht]);
 
   if (loading) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">
+    return <AbschnittLaedt>
       Schuldenzahlen werden geladen …
-    </div>;
+    </AbschnittLaedt>;
   }
   // Ohne eingelesene Zeitreihe gibt es diese Seite nicht — lieber ein
   // ehrlicher Hinweis als eine Seite voller Striche.

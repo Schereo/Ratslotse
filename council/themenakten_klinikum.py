@@ -100,7 +100,7 @@ _ANTWORTEN = ris.file_url(_D_ANTWORTEN)
 
 # Sources several chapters cite.
 _Q_NEUBAU = ChapterSource("neubau", _M_NEUBAU)
-_Q_BUERGSCHAFT = ChapterSource("buergschaft", _M_BUERGSCHAFT)
+_Q_BUERGSCHAFT = ChapterSource("buergschaft", _M_BUERGSCHAFT, decided_on="2022-06-27")
 _Q_ANTWORTEN = ChapterSource("antworten", _M_FINANZLAGE, document_id=_D_ANTWORTEN,
                              title="Antworten des Klinikums und der Stadt zur Finanzlage, Dezember 2026")
 _Q_BILANZ = ChapterSource("bilanz", url=_PM_BILANZ, label="Stadt Oldenburg · 22.10.2026",
@@ -699,7 +699,7 @@ THEMENAKTE = Themenakte(
         KeyFigure(
             value="346", unit="Mio. €",
             label="sind für den Neubau eingeplant, mit Preissteigerungen und Puffer",
-            matter_key=_M_BUERGSCHAFT, from_report=True, kind="shares",
+            matter_key=_M_BUERGSCHAFT, decided_on="2022-06-27", from_report=True, kind="shares",
             source_note="Finanzierung des Neubaus, Juni 2022",
             parts=(
                 FigurePart("Baukosten", 249, "249 Mio. €"),

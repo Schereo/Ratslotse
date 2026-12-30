@@ -231,7 +231,7 @@ function Buehne() {
   const themenOrte = useMemo(() => {
     if (!themenAn) return [];
     const alle = (themenQ.data?.entities ?? []).filter((p) => !orteFilter || orteFilter.has(p.name.toLowerCase()));
-    const nachArt = alle.filter((p) => !art || (art === "location" ? istBeschlussort(p) : p.kind === art && !istBeschlussort(p)));
+    const nachArt = alle.filter((p) => !art || themenArt(p) === art);
     if (!ortName) return nachArt;
     if (!umrisse.length) return [];
     return nachArt.filter((p) => ortsbereichFor(p.lat, p.lon, umrisse) === ortName);
@@ -241,7 +241,7 @@ function Buehne() {
     const imBereich = ortName && umrisse.length ? alle.filter((p) => ortsbereichFor(p.lat, p.lon, umrisse) === ortName) : alle;
     const z: Record<string, number> = {};
     for (const p of imBereich) {
-      const k = istBeschlussort(p) ? "location" : p.kind;
+      const k = themenArt(p);
       z[k] = (z[k] ?? 0) + 1;
     }
     return z;
@@ -477,6 +477,9 @@ function Buehne() {
  *  und die konkreten Beschlussorte (Straßen, Plätze, Gebäude aus der
  *  Orts-Pipeline) in ihrer eigenen Farbe. */
 type ThemenArt = "" | "place" | "organisation" | "project" | "location";
+/** Every point belongs to one chip: whole districts named by decisions lead to
+ *  their own page, but are places of decisions like the streets. */
+const themenArt = (p: EntityMapPoint): string => (istBeschlussort(p) || p.kind === "beschlussort" ? "location" : p.kind);
 const THEMEN_ARTEN: { id: ThemenArt; label: string; farbe: string }[] = [
   ...(Object.keys(ENTITY_KIND) as ("place" | "organisation" | "project")[]).map((k) => ({ id: k, label: ENTITY_KIND[k].plural, farbe: KIND_COLOR[k] })),
   { id: "location", label: "Beschlussorte", farbe: KIND_COLOR.beschlussort },

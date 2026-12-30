@@ -29,6 +29,7 @@
 //     einer einzelnen Division zeigt ihre Karte deshalb die ausdrücklich
 //     benannten Tarife aus Anlage 4.
 
+import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
 import { useMemo } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -280,9 +281,9 @@ export function GebuehrenAbschnitt({ data, loading }: {
   }, [data]);
 
   if (loading) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">
+    return <AbschnittLaedt>
       Gebührenberechnungen werden geladen …
-    </div>;
+    </AbschnittLaedt>;
   }
   if (!nachBereich.length) {
     return (

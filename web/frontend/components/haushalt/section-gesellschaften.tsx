@@ -53,6 +53,7 @@
 // Fundstellen, nicht unsere Rechenproben. Eine Ausnahme, begründet: Wo eine
 // Zahl FEHLT, sagt die Seite es — das ist eine Auskunft über die Quelle.
 
+import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -325,9 +326,9 @@ export function GesellschaftenAbschnitt() {
 
   if (loading) {
     return (
-      <div className="py-16 text-center text-sm text-muted-foreground">
+      <AbschnittLaedt>
         Gesellschaften werden geladen …
-      </div>
+      </AbschnittLaedt>
     );
   }
   if (!data || !liste.length) {

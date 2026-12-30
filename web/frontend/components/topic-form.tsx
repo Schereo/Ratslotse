@@ -4,12 +4,13 @@
  *  offer to split a list into several topics. The state sits in a hook at the
  *  page, so that a half-written topic survives closing the form. */
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, ListChecks, Loader2, Sparkles } from "lucide-react";
 import { Button, Input, Textarea, toast } from "@/components/ui";
 import type { Described } from "@/components/topic-sheet";
 import { api, ApiError } from "@/lib/api";
+import { entwurfAbholen, entwurfMelden } from "@/lib/draft";
 import { cn } from "@/lib/utils";
 
 export function useTopicForm() {
@@ -24,6 +25,15 @@ export function useTopicForm() {
   /** The name as it stands now, for answers that arrive later. */
   const nameRef = useRef(name);
   nameRef.current = name;
+  // Signed out in the middle of it (lib/draft.ts): both fields come back.
+  useEffect(() => {
+    const saved = entwurfAbholen("neues-thema");
+    if (!saved) return;
+    const [n, d] = JSON.parse(saved) as [string, string];
+    setName(n); setDescription(d); setFormOffen(true);
+  }, []);
+  useEffect(() => entwurfMelden("neues-thema", () => (name.trim() || description.trim() ? JSON.stringify([name, description]) : "")),
+    [name, description]);
 
   const addMutation = useMutation({
     mutationFn: (body: { name: string; description: string }) => api.post("/topics", body),

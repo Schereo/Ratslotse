@@ -50,6 +50,7 @@
 // oder bloße Paragraphen-Nummern wie „§§ 2 (3),17,18,42 …" —, bleibt der
 // Absatz, wie er ist. Geraten wird nichts, und kein Wort ändert sich.
 
+import { AbschnittLaedt } from "@/components/haushalt/abschnitt-laedt";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -797,7 +798,7 @@ export function ProdukteAbschnitt() {
   }, [leer, alleDaten, entprellt]);
 
   if (uebersicht.loading || (loading && !data)) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">Produkte werden geladen …</div>;
+    return <AbschnittLaedt>Produkte werden geladen …</AbschnittLaedt>;
   }
   if (!year) {
     return (
