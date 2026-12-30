@@ -203,6 +203,7 @@ export function NotizenVerwalten() {
                 const doc = await krypto.decryptNote<Partial<TranscriptDoc>>(dk, noteAad(n), n.iv, n.ciphertext);
                 return {
                   ziel: n.target_kind === "decision" ? `Beschluss ${n.target_key}` : `Punkt ${n.target_key.replace("|", " · ")}`,
+                  ...(n.target ? { titel: n.target.title, gremium: n.target.committee, sitzung: n.target.session_date } : {}),
                   art: n.kind === "transcript" ? "Mitschrieb" : "Notiz",
                   geaendert: n.updated_at,
                   text: doc?.text ?? null,

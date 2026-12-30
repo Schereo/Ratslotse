@@ -184,6 +184,22 @@ def credits_wrong_body(committee: str | None, text: str | None) -> bool:
     return bool(committee) and committee != "Rat" and bool(_COUNCIL_ACTS.match(text or ""))
 
 
+_FINAL = re.compile(
+    r"verbindlich|endgültig|rechtskräftig|entlastet|bürgt|in Kraft|festgesetzt|verabschiedet|beschloss"
+    r"|(?:jetzt|nun|damit) (?:gilt|gelten)|gilt (?:jetzt|nun|damit)", re.IGNORECASE)
+_RECOMMENDS = re.compile(
+    r"empfiehlt|empfahl|empfohlen|Empfehlung|spr[ia]cht? sich|ausgesprochen|zugestimmt|stimmte?n? .{0,80}\bzu\b"
+    r"|befürwort|gebilligt|billigte?|[Rr]at (?:muss|entscheidet|soll)", re.DOTALL)
+
+
+def tells_recommendation_as_final(text: str | None) -> bool:
+    """Does a summary tell what a committee recommends as decided? „Damit ist
+    die Planung jetzt verbindlich“ stood under a committee's vote four days
+    before the council had its own (12/2026: 21911, 21908, 22046). Only
+    for decisions the council takes afterwards."""
+    return bool(_FINAL.search(text or "")) and not _RECOMMENDS.search(text or "")
+
+
 def name_committee(committee: str | None, text: str) -> str:
     """The same sentence with the committee as the one who acts."""
     return _COUNCIL_ACTS.sub("Der Ausschuss ", text, count=1) if credits_wrong_body(committee, text) else text

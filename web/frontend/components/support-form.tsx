@@ -45,7 +45,7 @@ export function SupportForm() {
       setError(
         err instanceof ApiError && err.status === 429
           ? "Gerade sind zu viele Anfragen angekommen. Bitte versuche es in einer Viertelstunde noch einmal."
-          : "Die Nachricht ließ sich nicht abschicken. Schreib mir bitte direkt an ${KONTAKT_EMAIL}.",
+          : `Die Nachricht ließ sich nicht abschicken. Schreib mir bitte direkt an ${KONTAKT_EMAIL}.`,
       );
     } finally {
       setSending(false);

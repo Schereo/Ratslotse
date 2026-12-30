@@ -36,6 +36,11 @@ MAX_TEMPLATE_SUMMARY_CHARS = 600
 #: What the outcome is called where :mod:`council.outcome_note` has no note.
 _ADOPTED = {"accepted": "ERGEBNIS: ANGENOMMEN", "noted": "ERGEBNIS: ZUR KENNTNIS GENOMMEN"}
 
+#: Under ANGENOMMEN when the council votes on the same template afterwards.
+_RECOMMENDATION = (" — als EMPFEHLUNG des Ausschusses. Die Entscheidung trifft danach der Rat. Schreib, dass "
+                   "der Ausschuss zustimmt oder dem Rat etwas empfiehlt, und keine Folge so, als gelte sie schon "
+                   "(„entlastet“, „bürgt jetzt“, „ist verbindlich“).")
+
 #: „Nothing was decided“ under a report: true, and the page says it already.
 _NOTHING_DECIDED = re.compile(
     r"zur Kenntnis|nichts entschieden|entschied(?:en)? (?:wurde )?(?:darüber |hierüber |noch )?nichts?\b"
@@ -56,16 +61,17 @@ def _prompt(decision: dict) -> tuple[str, str] | None:
         "committee": decision.get("committee") or "",
         "session_date": decision.get("session_date") or "",
     }
+    recommends = _RECOMMENDATION if decision.get("council_decides") and decision.get("outcome") == "accepted" else ""
     if _from_wording(decision):
         system = prompts.get("simple_summary_system")
-        result = note or _ADOPTED.get(decision.get("outcome") or "", "")
+        result = (note or _ADOPTED.get(decision.get("outcome") or "", "")) + recommends
         user = prompts.render("simple_summary_user", **head, outcome_note=f"{result}\n\n" if result else "",
                               official_text=wording[:MAX_BESCHLUSS_CHARS])
     else:
         template = vorlagen.excerpt(decision.get("template_text") or "", None)
         if len(template) < MIN_TEMPLATE_CHARS:
             return None
-        result = note or _ADOPTED.get(decision.get("outcome") or "", "ERGEBNIS: unbekannt")
+        result = (note or _ADOPTED.get(decision.get("outcome") or "", "ERGEBNIS: unbekannt")) + recommends
         if "geändert" in (raw := (decision.get("raw_result") or "").lower()) and "ungeändert" not in raw:
             result += (" — MIT ÄNDERUNGEN gegenüber der Vorlage. Was geändert wurde, steht nur im "
                        "Beschlusstext; steht es dort nicht, schreib „in geänderter Fassung“.")

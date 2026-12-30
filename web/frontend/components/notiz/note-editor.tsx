@@ -173,8 +173,12 @@ export default function NoteEditor({ id, label, value, onChange, onBlur, disable
         style: `--zeilen: calc(${rows} * 1.625em + 1rem)`,
       },
       // A pasted table loses its cells (no table in the format); without a
-      // space their contents grew together („Kosten12.000 €“).
-      transformPastedHTML: (html) => html.replace(/<\/t[dh]>/gi, " $&"),
+      // space their contents grew together („Kosten12.000 €“). A line break is
+      // not in the format either, a line is a paragraph: the address out of a
+      // mail became one line. `output` is a block to ProseMirror's parser and,
+      // unlike `div`, does not close the surrounding `p` in the browser's.
+      // The space is for a break inside bold text, where the parser does not split.
+      transformPastedHTML: (html) => html.replace(/<\/t[dh]>/gi, " $&").replace(/<br\b[^>]*>\s*/gi, " <output></output>"),
     },
     onUpdate: ({ editor: e }) => {
       setFull(false);

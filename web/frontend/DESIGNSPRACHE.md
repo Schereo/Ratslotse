@@ -1244,7 +1244,8 @@ iOS-Schrift.
   *Antragsteller* als Zeile mit Farbpunkt, *Ergebnis* auf einer Zeile: Punkt,
   Wort, Zahlen („Angenommen · 18 Gegenstimmen · 2 Enthaltungen“). Immer Text,
   nie ein Balken. „Mehrheitlich“ steht nur ohne Zahlen; Vorläufiges heißt
-  vorläufig.
+  vorläufig. Berät ein Ausschuss nur vor, endet die Zeile mit „Empfehlung an
+  den Rat“: Ohne das liest sich „Angenommen“ wie entschieden.
   *Reiter:* Überblick · Vorlage · (Argumente · Fraktionen am Punkt) · Verlauf ·
   Unterlagen · Meine Notiz. Einer ohne Inhalt fehlt. Die Leiste klebt unter der
   Kopfleiste. Alle Inhalte bleiben im Dokument (`ReiterTafel` mit `bleibt`), und

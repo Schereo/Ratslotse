@@ -141,6 +141,7 @@ into the corner whose data it reads:
 | `council/store_trends.py` | Raw rows for the page "Trends" (rules in `council/trends.py`, shapes in `web/backend/app/trends_page.py`) |
 | `council/store_akten.py` | Base files and files (phase 1+2): raw data for assembly (`council/matters.py`), entities and mentions, queries |
 | `council/store_pruefung.py` | The standing data checks (rules in `council/datenpruefung.py`, called by the heartbeat) |
+| `council/store_simple_summary.py` | The short versions: what they are written from, which are missing (written in `council/simple_summary.py`) |
 | `council/store_quiz.py` | The quiz queries |
 | `council/store_rueckmeldungen.py` | Thumbs and reasons for the AI question, released answers for the admin panel |
 | `council/store_presse.py` | Press releases and consultations |

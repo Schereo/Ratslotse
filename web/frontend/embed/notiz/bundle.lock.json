@@ -1,6 +1,6 @@
 {
   "output": "ios/Resources/shared-note.html",
-  "output_sha256": "e9d7e7871516363ec7754cda37a44ac736cd7cdee5d6e125b6b466d96acfe909",
+  "output_sha256": "f2fdda2d978042dc05ef508b8fba3d9707c5d90feadce34212eaa7de1837b548",
   "inputs": {
     "web/frontend/app/globals.css": "b168bd7239f49836d2f23289d4a75a96e1d68236409ee91642a46a6a96bb7e62",
     "web/frontend/components/aufklapp.tsx": "f3203435544474fdfb10dd2ece05ad31d7f53afcd114aab6b1298921559e78c2",
@@ -11,11 +11,11 @@
     "web/frontend/components/notiz/chat-bridge.tsx": "c53fa6b093a7fe1b32eac5bd79066ef797878792ceed83c4cab89896a0a25c2d",
     "web/frontend/components/notiz/doc-ref.tsx": "b3b952ba64fd261d18ef0219f6cb2ba3b4e3889f5e17305e224f0af2ded05438",
     "web/frontend/components/notiz/gemeinsam-teile.tsx": "b3424e5a1c8cb873dba88f216b4acd875e65faea00a4edffa7817b494e195552",
-    "web/frontend/components/notiz/note-editor.tsx": "bce2c86be36f1a53cfc042614c7c8e5ab4121b939c55b80ba52e3ddcb20d0c16",
+    "web/frontend/components/notiz/note-editor.tsx": "88feb4ae907e5b02ede8a458d0533611ce1758beb313f73a51ad566a32a3639f",
     "web/frontend/components/notiz/note-field.tsx": "ba476b3127c7a63cd033c1cd56ae26b8df0f49dc4daa0c4181cd4720d504a23e",
     "web/frontend/components/notiz/page-preview.tsx": "1b7c120cabfe9eaa8c5ead197c3fa9523e2898a4f428b081c73568c2054a6716",
     "web/frontend/components/notiz/page-zoom.tsx": "b2f13827cbbb5cfa0192a5963e632dc307863f20bac8c50fdb6fa084baf02954",
-    "web/frontend/components/notiz/shared-note.tsx": "420a4ed78760c50f026c8c5e90091561acdea919d6fe181563c7d975f53431f0",
+    "web/frontend/components/notiz/shared-note.tsx": "9883059c137fc035f17a072beab73720638a34c665b6713ba604795687da5c98",
     "web/frontend/components/ui/button.tsx": "ab3b1c736e1a774108cf384429094642a4df7913809bb204e8623f1373b374cd",
     "web/frontend/components/ui/card.tsx": "0d4cd446db89651b185ce454558bf88d8bde43c0eaaf7ed4b3c21c437b046e45",
     "web/frontend/components/ui/confirm-dialog.tsx": "ba1012d92840b44e6fd20e6c1c34f4f9f4d0587919233f5f9d3f062ea03649d7",

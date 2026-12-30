@@ -550,11 +550,15 @@ class SitzungenMixin(StoreBasis):
     def council_sessions_without_minutes(self, after: str, today: date | None = None) -> list[str]:
         """Dates of the council meetings after ``after``, up to today, no decision
         of which is in yet — the minutes take weeks. What was decided there is
-        missing from every answer of ``qa``."""
+        missing from every answer of ``qa``. Only the ones since the last council
+        meeting with decisions: an older one without any (29.08.2022) has its
+        minutes, there was nothing to decide."""
         rows = self._conn.execute(
             "SELECT s.session_date AS d FROM council_sessions s "
             "WHERE s.committee = 'Rat' AND s.session_date > ? AND s.session_date <= ? "
-            "  AND NOT EXISTS (SELECT 1 FROM council_decisions c WHERE c.ksinr = s.ksinr) "
+            "  AND s.session_date > COALESCE((SELECT MAX(r.session_date) FROM council_sessions r "
+            "    WHERE r.committee = 'Rat' "
+            "      AND EXISTS (SELECT 1 FROM council_decisions c WHERE c.ksinr = r.ksinr)), '') "
             "ORDER BY s.session_date",
             (after, (today or date.today()).isoformat()),
         ).fetchall()
