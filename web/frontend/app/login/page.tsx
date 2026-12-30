@@ -16,7 +16,9 @@ import { AppleSignInButton } from "@/components/apple-sign-in-button";
 import {
   OderTrenner, PasskeyHinweis, PasskeyKnopf, passkeyMeldung, usePasskeyLoginPlace, type PasskeyNote,
 } from "@/components/passkey-knopf";
+import { useEarlyInput } from "@/lib/use-early-input";
 import { usePasskeyAutofill } from "@/lib/use-passkey-autofill";
+import { cn } from "@/lib/utils";
 import { ZugangslinkDialog } from "@/components/zugangslink-dialog";
 // Aus lib/, nicht aus dem Assistenten: Für eine Konstante kam sonst sein
 // ganzes Modul (gut 90 KB Quelltext) auf die Anmeldeseite.
@@ -30,6 +32,7 @@ export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const ready = useEarlyInput({ email: setEmail, password: setPassword });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [linkHinweis, setLinkHinweis] = useState("");
@@ -230,7 +233,7 @@ export default function LoginPage() {
             <PasswordInput id="password" className="h-11" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
-          <Button type="submit" variant={passkeyPlace === "first" ? "secondary" : "primary"} disabled={busy} className="h-11 w-full">
+          <Button type="submit" variant={passkeyPlace === "first" ? "secondary" : "primary"} disabled={busy || !ready} className={cn("h-11 w-full", !ready && "disabled:opacity-100")}>
             {busy ? "Anmelden…" : "Anmelden"}
           </Button>
         </form>

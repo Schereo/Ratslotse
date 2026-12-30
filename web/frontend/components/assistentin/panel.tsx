@@ -1091,7 +1091,7 @@ export function LottiPanel({
                        `overflow-hidden` schneidet ihn der Rand ab, sobald das
                        Wort rechts steht (Tim, 22.09.2026). Der Bereich steht
                        um EINE Antwort: ein zweites Wort ersetzt das erste. */
-                    <GlossarAufklappBereich className="text-[13.5px] leading-relaxed text-foreground/90">
+                    <GlossarAufklappBereich className="break-words text-[13.5px] leading-relaxed text-foreground/90">
                       <LottiStrom t={t} laeuft={laden && i === turns.length - 1}
                         onSchreibt={meldeSchreibt} />
                     </GlossarAufklappBereich>

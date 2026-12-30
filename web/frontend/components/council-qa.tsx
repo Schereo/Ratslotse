@@ -2845,7 +2845,7 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
               ankerPrefix={`qa-section-${turnIdx}`} />
           ) : (
           /* div statt p: die Antwort darf Listen (ul) enthalten. */
-          <div className="whitespace-pre-wrap text-lese text-foreground">
+          <div className="whitespace-pre-wrap break-words text-lese text-foreground">
             {/* 5a/I-01: Der Chip öffnet erst das Peek — nicht sofort wegspringen. */}
             <StromText text={turn.answer} live={Boolean(turn.live)}
               laeuft={Boolean(loading || deepLaeuft)}

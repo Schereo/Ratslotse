@@ -183,7 +183,7 @@ export function GeteilteAntwort({ share }: { share: GeteilteAntwortDaten }) {
         <BerichtBausteine bausteine={bausteine} idToNum={idToNum} onJump={springe}
           anlBuchstaben={anlBuchstaben} onAnlage={zurAnlage} />
       ) : (
-        <div className="whitespace-pre-wrap text-lese text-foreground">
+        <div className="whitespace-pre-wrap break-words text-lese text-foreground">
           <AntwortText text={share.answer} idToNum={idToNum} onJump={springe}
             anlBuchstaben={anlBuchstaben} onAnlage={zurAnlage}
             berichtKoepfe={share.research} tabellenHilfen={share.table_analysis} />

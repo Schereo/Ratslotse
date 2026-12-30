@@ -26,6 +26,7 @@ from council.applicants import applicants_named
 from council import outcome_note
 from council import ris
 from council import session_periods
+from council.live import is_council
 from council import geld as _geld
 from council.geld import alltag as _alltag
 from council.kontaktdaten import maskieren
@@ -2885,7 +2886,10 @@ def aktenstand(store, candidates: list[dict], heute=None) -> dict:
     Zusatz, nie Blocker.
 
     ``{"latest": "2023-02-09", "months": 43, "level": "old",
-       "last_session": "2026-06-29", "next_session": "2026-09-21"}``
+       "last_session": "2026-06-29", "next_session": "2026-09-21",
+       "next_committee": "Verkehrsausschuss", "next_council": "2026-09-28",
+       "council_open": ["2026-08-31"]}`` — ``council_open``: council meetings
+    since then whose minutes are still missing.
     """
     from datetime import date as _date
     try:
@@ -2899,12 +2903,17 @@ def aktenstand(store, candidates: list[dict], heute=None) -> dict:
         stufe = ("fresh" if monate < AKTEN_RUHIG_MONATE
                  else "quiet" if monate < AKTEN_ALT_MONATE else "old")
         stand = {"latest": juengster, "months": monate, "level": stufe,
-                 "last_session": None, "next_session": None}
+                 "last_session": None, "next_session": None, "next_committee": None,
+                 "next_council": None, "council_open": []}
         try:
             stand["last_session"] = store.letzte_beschluss_sitzung()
-            kommend = store.upcoming_sessions(limit=1)
+            kommend = store.upcoming_sessions(limit=200)
             if kommend:
                 stand["next_session"] = str(kommend[0]["session_date"])[:10]
+                stand["next_committee"] = kommend[0].get("committee")
+                stand["next_council"] = next(
+                    (str(s["session_date"])[:10] for s in kommend if is_council(s.get("committee"))), None)
+            stand["council_open"] = store.council_sessions_without_minutes(juengster, tag)
         except Exception:  # noqa: BLE001 — der Kalender ist die Kür, das Alter die Pflicht
             pass
         return stand
@@ -2922,15 +2931,34 @@ def aktenstand_regel(stand: dict | None) -> str:
     """
     if not stand or not stand.get("latest"):
         return ""
-    zeilen = [f"\n\nSTAND DER AKTEN (gemessen, nicht geschätzt): Der jüngste Beschluss "
-              f"im Kontext ist vom {_datum_de(stand['latest'])} — "
+    zeilen = [f"\n\nSTAND DER AKTEN (gemessen, nicht geschätzt): Der jüngste "
+              f"Beschluss unten ist vom {_datum_de(stand['latest'])} — "
               f"{stand['months']} Monate her."]
     letzte, naechste = stand.get("last_session"), stand.get("next_session")
     if letzte:
-        zeilen.append(f" Der Rat hat zuletzt am {_datum_de(letzte)} überhaupt etwas "
-                      f"beschlossen.")
+        zeilen.append(f" Die jüngste Sitzung, deren Beschlüsse erfasst sind, war am "
+                      f"{_datum_de(letzte)}.")
     if naechste:
-        zeilen.append(f" Die nächste Sitzung ist am {_datum_de(naechste)}.")
+        # Which body meets: "Die nächste Sitzung ist am 27.01." came back as "Der
+        # Rat tagt als Nächstes am 27. Januar" — it was a committee (30.12.2026).
+        gremium, rat = stand.get("next_committee"), stand.get("next_council")
+        if rat == naechste:
+            zeilen.append(f" Die nächste Ratssitzung ist am {_datum_de(rat)}.")
+        else:
+            zeilen.append(f" Die nächste Sitzung ist am {_datum_de(naechste)}"
+                          + (f" ({gremium}, nicht der Rat)." if gremium else "."))
+            if gremium:
+                zeilen.append(f" Der Rat tagt das nächste Mal am {_datum_de(rat)}." if rat
+                              else " Für den Rat ist noch kein Termin eingetragen.")
+    offen = stand.get("council_open") or []
+    if offen:
+        # "Seit dem 29.06.2026 hat der Rat … keinen weiteren Beschluss zum Stadion
+        # gefasst" — nine days after he had passed the stadium's business plan.
+        zeilen.append(
+            f" Von der Ratssitzung am {_datum_de(offen[-1])} gibt es noch kein Protokoll, "
+            f"ihre Beschlüsse können unten fehlen. Schreibe deshalb NICHT, seit einem "
+            f"bestimmten Tag sei nichts mehr dazu entschieden worden, und schreibe zu "
+            f"dieser Sitzung nicht „laut Protokoll“.")
     if stand["level"] == "old":
         zeilen.append(
             " Das ist ein ALTER Stand: Sage im ERSTEN Satz, wann zuletzt dazu "
@@ -2940,15 +2968,15 @@ def aktenstand_regel(stand: dict | None) -> str:
             "Futur. Was 2018 beschlossen wurde, ist heute kein Plan mehr, sondern "
             "ein Beschluss von 2018 — ob er umgesetzt ist, steht nicht in den "
             "Akten, also behaupte es in keine Richtung.")
-    elif stand["level"] == "quiet" and letzte and letzte > stand["latest"]:
+    elif stand["level"] == "quiet" and not offen and letzte and letzte > stand["latest"]:
         # Mit Datum und mit Bedingung (Gold Prod 09.11.2026): Das Modell hängte
         # „Seitdem hat der Rat dazu nichts Neues beschlossen“ an die Prognose
         # von 2023 — die Aussetzung vom 25.11.2024 fehlte nur im Kontext. Und
         # der jüngste Beschluss unter 40 Treffern betrifft nicht immer die Sache.
         datum = _datum_de(stand["latest"])
         zeilen.append(
-            f" Seit dem {datum} hat der Rat getagt, aber im Kontext nichts zu dieser "
-            f"Sache entschieden. Zielt die Frage auf den aktuellen Stand, gehört das in "
+            f" Seit dem {datum} wurde getagt, aber in den Beschlüssen unten nichts zu "
+            f"dieser Sache entschieden. Zielt die Frage auf den aktuellen Stand, gehört das in "
             f"die Antwort — mit genau diesem Datum („Seit dem {datum} …“) und nur, wenn "
             f"der Beschluss vom {datum} die gefragte Sache selbst betrifft. Schreibe "
             f"„seitdem nichts“ NIE hinter einen älteren Beschluss: Was zwischen ihm und "

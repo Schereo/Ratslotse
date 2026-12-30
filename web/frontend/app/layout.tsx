@@ -17,21 +17,14 @@ export const metadata: Metadata = {
     "Ratslotse macht die Beschlüsse des Oldenburger Stadtrats durchsuchbar, vergleichbar und verständlich — mit Fragen in eigenen Worten, Themen-Seiten, Karten und Analysen.",
   applicationName: "Ratslotse",
   manifest: "/manifest.json",
-  openGraph: {
-    type: "website",
-    locale: "de_DE",
-    siteName: "Ratslotse",
-    url: "https://ratslotse.de",
-    title: "Ratslotse — Oldenburger Ratsinformationen verständlich",
-    description: "Beschlüsse des Oldenburger Stadtrats durchsuchbar, vergleichbar und verständlich.",
-  },
-  twitter: {
-    // Großes Vorschaubild (1200×630) statt Mini-Thumbnail — das Bild selbst
-    // kommt per Datei-Konvention aus app/twitter-image.png.
-    card: "summary_large_image",
-    title: "Ratslotse",
-    description: "Oldenburger Ratsinformationen verständlich.",
-  },
+  // No title, description or address here: a page without an `openGraph` of its
+  // own takes this object whole, and until 12/2026 a shared word search or
+  // budget page announced the home page and named its address. Left out, Next
+  // fills title and description in from the page's own.
+  openGraph: { type: "website", locale: "de_DE", siteName: "Ratslotse" },
+  // Großes Vorschaubild (1200×630) statt Mini-Thumbnail — das Bild selbst
+  // kommt per Datei-Konvention aus app/twitter-image.png.
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

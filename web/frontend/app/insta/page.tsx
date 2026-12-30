@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
 import { ArrowRight, ChevronRight, type LucideIcon, MessageCircleQuestion, Search } from "lucide-react";
 import { heuteBerlin } from "@/components/archiv";
 import { RechtlicherFuss } from "@/components/auth-shell";
@@ -27,8 +28,6 @@ export const metadata: Metadata = {
   description: "Was unsere Videos zeigen, zum Ausprobieren: Cäcilienbrücke, Wortsuche und Ratssitzung.",
   robots: { index: false, follow: true },
 };
-
-export const revalidate = 600;
 
 /** The words above the field, first the one of the film. */
 const WORDS = ["Fahrrad", "Hund", "Hafen", "Grünkohl"];
@@ -68,6 +67,9 @@ function MoreRow({ href, icon: Icon, title }: { href: string; icon: LucideIcon; 
 }
 
 export default async function Page() {
+  // Not at build time: without an answer there, the first visitor after a
+  // release got the page without the word search. The answers themselves are cached.
+  await connection();
   const [archive, first] = await Promise.all([loadArchiveSessions("Rat", null), loadTrendWord(WORDS[0])]);
   const session = currentSession(archive?.sessions ?? [], heuteBerlin());
   return (
