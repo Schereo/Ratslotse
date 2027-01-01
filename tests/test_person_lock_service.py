@@ -286,13 +286,23 @@ def test_the_command_locks_deletes_and_lifts(client, tmp_path, monkeypatch, caps
             copy.execute("CREATE TABLE t (x TEXT)")
             copy.execute("INSERT INTO t VALUES (?)", (text,))
     (Path(COUNCIL_DB).parent / "council.vor-broken.sqlite").write_bytes(b"not a database" * 99)
+    # Copied while in use: the row with the name is only in the log beside it.
+    used = sqlite3.connect(tmp_path / "used.sqlite")
+    used.executescript("PRAGMA journal_mode=WAL; CREATE TABLE t (x TEXT); PRAGMA wal_checkpoint(TRUNCATE)")
+    with used:
+        used.execute("INSERT INTO t VALUES (?)", (PERSON,))
+    for end in ("", "-wal"):
+        (Path(COUNCIL_DB).parent / f"council.vor-used.sqlite{end}").write_bytes(
+            (tmp_path / f"used.sqlite{end}").read_bytes())
+    used.close()
     page = f"/api/council/person/{SLUG}"
     assert command.main(["init"]) == 0 and path.stat().st_mode & 0o777 == 0o600
     before = client.get(page).json()
     assert command.main(["scan", "--name", PERSON]) == 0
     seen = capsys.readouterr().out
     assert "council_attendance.name: 1" in seen and "raw_objects.body_json: 1" in seen
-    for name, inside in (("with", "enthält den Namen"), ("without", "ohne den Namen"), ("broken", "nicht prüfbar")):
+    for name, inside in (("with", "enthält den Namen"), ("without", "ohne den Namen"), ("broken", "nicht prüfbar"),
+                         ("used", "kann den Namen enthalten")):
         assert re.search(rf"council\.vor-{name}\.sqlite: .*{inside}", seen), seen
     assert client.get(page).status_code == 200, "a dry run changes nothing"
 

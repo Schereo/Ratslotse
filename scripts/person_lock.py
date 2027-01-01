@@ -224,12 +224,39 @@ def _copies(m: Matcher) -> list[tuple[Path, str]]:
 
 
 def _inside(path: Path, m: Matcher) -> str:
+    wal = path.with_name(path.name + "-wal")
     try:
-        # A copy may be in WAL mode; "immutable" leaves no files beside it.
+        # "immutable" leaves no files beside the copy, but it does not read a
+        # write-ahead log either; the look at the bytes below covers that.
         with closing(sqlite3.connect(f"file:{path}?immutable=1", uri=True)) as conn:
-            return "enthält den Namen" if next(pla.scan(conn, m), None) else "ohne den Namen"
+            if next(pla.scan(conn, m), None):
+                return "enthält den Namen"
     except sqlite3.Error as e:
         return f"nicht prüfbar ({type(e).__name__})"
+    if any(_bytes_with(p, m) for p in (path, wal) if p.is_file()):
+        return "kann den Namen enthalten (gelöschte Zeilen oder -wal)"
+    return "ohne den Namen"
+
+
+def _bytes_with(path: Path, m: Matcher, size: int = 1 << 22) -> bool:
+    """Whether the raw file holds the surname — also in deleted rows, which
+    stay in the file until it is rebuilt. Both halves of it close together;
+    one alone may be an ordinary word."""
+    gap = 40
+    patterns = []
+    for person in m.people:
+        pieces = person.needles()
+        if pieces is None:
+            return True
+        patterns.append(re.compile((b".{0,%d}?" % gap).join(map(re.escape, pieces)), re.DOTALL))
+    tail = b""
+    with path.open("rb") as f:
+        while piece := f.read(size):
+            block = tail + piece.lower()
+            if any(p.search(block) for p in patterns):
+                return True
+            tail = block[-200:]
+    return False
 
 
 # ---- commands ---------------------------------------------------------------
