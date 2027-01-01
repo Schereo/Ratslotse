@@ -226,6 +226,6 @@ are not ours to remove — the person can apply to the search engine directly.
 | Daily and weekly backups on the server | 29 to 35 days |
 | Encrypted off-site backups | up to 12 months |
 | Copies made by hand | until somebody deletes them — `scan` lists them |
-| Server log | as long as journald keeps it; the access log no longer writes names of people |
+| Server log | up to 180 days (`MaxRetentionSec` of journald); the access log no longer writes names of people |
 | The list and its backup | as long as the lock lasts |
 | Answers people saved, copied or shared outside Ratslotse | not in our hands |

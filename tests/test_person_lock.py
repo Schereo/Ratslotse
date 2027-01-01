@@ -165,3 +165,20 @@ def test_list_states_and_failures(tmp_path, monkeypatch):
     write_list(path, status="lifted", names=[])
     os.utime(path, ns=(2, 2))
     assert pl.check() == 0
+
+
+def test_a_name_inside_stored_json(tmp_path, monkeypatch):
+    """A line break is written as "\\n" there, "ü" maybe as a number."""
+    def lock(*names):
+        monkeypatch.setenv(pl.ENV, str(write_list(tmp_path / f"{len(names[1])}.json", names=list(names))))
+
+    lock("Jorid Falkenberg-Ahlers", "Falkenberg-Ahlers")
+    for stored in (json.dumps({"a": ["Anfrage\nFalkenberg-Ahlers fragt.", "x"]}),
+                   json.dumps({"a": "Zusage\tJorid Falkenberg-Ahlers"}, ensure_ascii=False)):
+        masked = pl.mask(stored)
+        assert "Falkenberg" not in masked and json.loads(masked)["a"]
+    lock("Jorid Mühlhäuser", "Mühlhäuser")
+    read = pl.text_factory()
+    assert "hlh" not in read(json.dumps({"a": "Frau Mühlhäuser fragt."}).encode())
+    untouched = json.dumps({"b": "Zeile\nZeile", "a": 1.50})
+    assert pl.mask(untouched) == untouched

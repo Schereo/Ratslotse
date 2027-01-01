@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sqlite3
 import sys
 from pathlib import Path
@@ -275,19 +276,24 @@ def test_the_command_locks_deletes_and_lifts(client, tmp_path, monkeypatch, caps
     # The working copy of the city comparison is never shown, but it feeds it.
     monkeypatch.setenv("CITIES_RAW_DIR", str(tmp_path))
     raw = CitiesStore(tmp_path / "oldenburg.sqlite")
-    raw.put_raw_object("oldenburg", "meeting", "m1", {"resolutionText": f"{PERSON} fragt nach."})
+    # The name right after a line break: in the stored JSON an "n" stands before it.
+    raw.put_raw_object("oldenburg", "meeting", "m1", {"resolutionText": f"Anfrage\n{PERSON} fragt nach."})
     raw.close()
     path = tmp_path / "secrets" / "locks.json"
     monkeypatch.setenv(person_lock.ENV, str(path))
-    (Path(COUNCIL_DB).parent / "council.vor-probe.sqlite").write_bytes(PERSON.encode())
-    (Path(COUNCIL_DB).parent / "other.vor-probe.sqlite").write_bytes(b"nobody")
+    for name, text in (("with", f"Ratsfrau\n{PERSON.upper()}"), ("without", "nobody")):
+        with sqlite3.connect(Path(COUNCIL_DB).parent / f"council.vor-{name}.sqlite") as copy:
+            copy.execute("CREATE TABLE t (x TEXT)")
+            copy.execute("INSERT INTO t VALUES (?)", (text,))
+    (Path(COUNCIL_DB).parent / "council.vor-broken.sqlite").write_bytes(b"not a database" * 99)
     page = f"/api/council/person/{SLUG}"
     assert command.main(["init"]) == 0 and path.stat().st_mode & 0o777 == 0o600
     before = client.get(page).json()
     assert command.main(["scan", "--name", PERSON]) == 0
     seen = capsys.readouterr().out
     assert "council_attendance.name: 1" in seen and "raw_objects.body_json: 1" in seen
-    assert "council.vor-probe.sqlite" in seen and "other.vor-probe" not in seen
+    for name, inside in (("with", "enthält den Namen"), ("without", "ohne den Namen"), ("broken", "nicht prüfbar")):
+        assert re.search(rf"council\.vor-{name}\.sqlite: .*{inside}", seen), seen
     assert client.get(page).status_code == 200, "a dry run changes nothing"
 
     assert command.main(["lock", PERSON]) == 0
