@@ -441,6 +441,7 @@ class ViertelMixin(StoreBasis):
             if not tabelle_fehlt(fehler):
                 raise
             return []
+        minutes = self.minutes_until()
         out = []
         for r in rows:
             hidden = bool(r["hidden"])
@@ -480,7 +481,7 @@ class ViertelMixin(StoreBasis):
                               for d in decisions],
                 "latest_update": latest_update,
                 "locations": locations,
-                **schedule_state(r["stage"], r["when_text"], r["last_date"]),
+                **schedule_state(r["stage"], r["when_text"], r["last_date"], minutes_until=minutes),
             })
         return out
 
@@ -739,8 +740,9 @@ class ViertelMixin(StoreBasis):
             if not tabelle_fehlt(fehler):
                 raise
             return []
+        minutes = self.minutes_until()
         rows = [r for r in rows
-                if schedule_state(r["stage"], r["when_text"], r["last_date"], today)["schedule"] is None]
+                if schedule_state(r["stage"], r["when_text"], r["last_date"], today, minutes)["schedule"] is None]
         # Stabil sortiert in drei Schritten — die letzte Sortierung ist die wichtigste.
         rows.sort(key=lambda r: r["id"])
         rows.sort(key=lambda r: r["last_date"] or "", reverse=True)

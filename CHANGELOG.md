@@ -873,6 +873,30 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
   Frage, ob ein Verein bekommt, was er beantragt hat, nennt die Antwort jetzt
   den Antrag, den Entwurf und die Änderungsliste. Und bei einer einstimmigen
   Abstimmung heißt es nicht mehr, sie sei knapp gewesen. (#2417)
+- **Nach dem Jahreswechsel stimmen die Zeitangaben.** „Mein Viertel“ nannte
+  Zeitpläne „überschritten“, deren letzte Beschlüsse nur noch kein Protokoll
+  haben, etwa beim Stadion. Der Weg des Haushalts 2026 ist beendet und läuft
+  nicht mehr, die Spenden des alten Jahres gelten erst als vollständig, wenn die
+  letzten Protokolle da sind, und „Ein Wort durch die Jahre“ beginnt ein neues
+  Jahr erst mit der ersten Sitzung. (#2531)
+- **„Frag den Rat“ nennt beim Parken den richtigen Preis.** Auf „Wie teuer wird
+  das Parken in der Innenstadt?“ kam oft eine Stufe von 2023, die der Rat später
+  ausgesetzt hat. Fragen nach einem Preis finden jetzt die passende Mitteilung
+  der Stadt. Die Grafik zu den Parkgebühren zeigt für 2010 und 2011 keine
+  negativen Einnahmen mehr. (#2531)
+- **Die Seite zu einem Punkt zeigt das Ergebnis auch beim Haushalt.** Es stand
+  bisher nur unter „Verlauf“. Haben zwei Punkte eine gemeinsame Abstimmung,
+  steht das Ergebnis in der Sitzung an beiden. Liegt ein geänderter Antrag bei
+  den Unterlagen, steht dort nicht mehr, er fehle. (#2531)
+- **Im Haushalt ist erklärt, warum die Bereiche nicht das ganze Minus ergeben.**
+  Im Entwurf 2027 fehlen dort 1,1 Mio. €, weil nicht alle Beträge einem Bereich
+  zugeordnet sind. (#2531)
+- **Eine gemeinsame Notiz ohne weitere Mitglieder wird erst nach einer Rückfrage
+  gelöscht.** Bisher verschwand der Text mit einem Klick auf „Verlassen“.
+  (#2531)
+- **Kleinere Fehler.** Die Pläne der Stadt merken sich Themenfeld und
+  Reihenfolge, wenn du von einem Plan zurückkommst. Ratslotse öffnet sich auch,
+  wenn der Browser das Speichern von Websitedaten verbietet. (#2531)
 
 ## [3.9.0] – 2026-12-24
 

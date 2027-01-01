@@ -1510,6 +1510,14 @@ export function kanalAnzahl(k: NachbewilligungsKanal): number {
   return k.count_operating + k.count_capital;
 }
 
+/** The year whose donations are still coming in. The amounts arrive with the
+ *  minutes, weeks after the session: until the end of March that is last year
+ *  (on 01.01.2027 the December decisions of 2026 were missing, 127,000 €). */
+function openDonationYear(): number {
+  const d = new Date();
+  return d.getMonth() < 3 ? d.getFullYear() - 1 : d.getFullYear();
+}
+
 /** Die Spendenjahre, die **vollständig** sind — also alle bis auf das
  *  laufende.
  *
@@ -1518,13 +1526,13 @@ export function kanalAnzahl(k: NachbewilligungsKanal): number {
  *  deshalb daneben als Satz, nicht in der Kurve. */
 export function spendenJahre(daten: HaushaltAuswahl<"donations">): SpendenJahr[] {
   const years = daten.donations?.years ?? [];
-  const laufend = new Date().getFullYear();
+  const laufend = openDonationYear();
   return years.filter((j) => j.year < laufend).sort((a, b) => a.year - b.year);
 }
 
 /** Das laufende Jahr, sofern es schon Beschlüsse trägt. */
 export function spendenLaufend(daten: HaushaltAuswahl<"donations">): SpendenJahr | null {
-  const laufend = new Date().getFullYear();
+  const laufend = openDonationYear();
   return (daten.donations?.years ?? []).find((j) => j.year === laufend) ?? null;
 }
 

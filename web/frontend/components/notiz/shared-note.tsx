@@ -394,6 +394,9 @@ function MitgliederInhalt({ note, meId, online, onDone }: {
   note: SharedNote; meId: number; online: number[]; onDone: () => void;
 }) {
   const leite = note.role === "owner";
+  // Leaving as the only member deletes the note with all its text, so there is
+  // one way out, and it asks first.
+  const allein = leite && note.members.length === 1;
   const [loeschen, setLoeschen] = useState(false);
   const [fehler, setFehler] = useState<string | null>(null);
   const tun = async (fn: () => Promise<unknown>) => {
@@ -416,10 +419,12 @@ function MitgliederInhalt({ note, meId, online, onDone }: {
               {m.role === "owner" && <span className="ml-1.5 text-xs text-muted-foreground">leitet</span>}
             </span>
             {m.user_id === meId ? (
-              <button type="button" className={KNOPF}
-                onClick={() => tun(() => api.del(`/shared-notes/${note.id}/members/${meId}`))}>
-                <LogOut className="h-4 w-4" aria-hidden /> Verlassen
-              </button>
+              allein ? null : (
+                <button type="button" className={KNOPF}
+                  onClick={() => tun(() => api.del(`/shared-notes/${note.id}/members/${meId}`))}>
+                  <LogOut className="h-4 w-4" aria-hidden /> Verlassen
+                </button>
+              )
             ) : leite ? (
               <button type="button" className={KNOPF} aria-label={`${m.display_name} entfernen`}
                 onClick={() => tun(() => api.del(`/shared-notes/${note.id}/members/${m.user_id}`))}>
@@ -433,11 +438,11 @@ function MitgliederInhalt({ note, meId, online, onDone }: {
         <div className="mt-1 border-t border-border pt-2">
           {!loeschen ? (
             <button type="button" className={cn(KNOPF, "text-destructive")} onClick={() => setLoeschen(true)}>
-              <Trash2 className="h-4 w-4" aria-hidden /> Für alle löschen
+              <Trash2 className="h-4 w-4" aria-hidden /> {allein ? "Notiz löschen" : "Für alle löschen"}
             </button>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm text-foreground">Endgültig für alle löschen?</span>
+              <span className="text-sm text-foreground">{allein ? "Notiz endgültig löschen?" : "Endgültig für alle löschen?"}</span>
               <button type="button" onClick={() => tun(() => api.del(`/shared-notes/${note.id}`))}
                 className="inline-flex h-11 items-center rounded-lg bg-destructive px-4 text-sm font-medium text-destructive-foreground hover:bg-destructive/90">
                 Löschen

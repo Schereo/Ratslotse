@@ -56,7 +56,7 @@ export async function GET(): Promise<Response> {
     "## Einzelne Seiten",
     "",
     `- [Beschlüsse](${SITE}/sitemap.xml): je Beschluss ${SITE}/council/decision?id=<Nummer> — Wortlaut, Ergebnis, Abstimmung, Vorlage, Beratungsfolge`,
-    `- [Sitzungen dieses Jahres](${SITE}/council/archiv?jahr=${new Date().getFullYear()}): je Sitzung ${SITE}/council/sitzung?ksinr=<Sitzungsnummer des Ratsinfos> — Tagesordnung und Beschlüsse`,
+    `- [Sitzungen nach Jahr](${SITE}/council/archiv): je Sitzung ${SITE}/council/sitzung?ksinr=<Sitzungsnummer des Ratsinfos> — Tagesordnung und Beschlüsse`,
     ...(on("punkt-seite")
       ? [`- [Tagesordnungspunkte](${SITE}/council/archiv): je Punkt ${SITE}/council/punkt?ksinr=<Sitzungsnummer>&top=<Punkt, z. B. Ö 6>`]
       : []),

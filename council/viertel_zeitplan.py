@@ -220,21 +220,27 @@ _MONATSNAMEN = ("Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "A
 
 
 def schedule_state(stage: str | None, when: str | None, last_date: str | None,
-                   today: date | None = None) -> dict:
+                   today: date | None = None, minutes_until: str | None = None) -> dict:
     """``{"schedule": …, "schedule_note": …, "when_end": …}`` für ein Vorhaben.
 
     ``schedule`` ist ``likely_done``, ``overdue``, ``quiet`` oder ``None``;
     ``schedule_note`` der Satz, den Web und App unverändert zeigen (die Logik
     gehört ins Backend, nicht in zwei Frontends); ``when_end`` das gelesene
     Ende als ISO-Datum oder ``None``.
+
+    ``minutes_until`` is the day of the latest session whose minutes are read
+    (``CouncilStore.minutes_until``). "No newer decision" holds only up to that
+    day: on 01.01.2027 17 projects turned "overdue" overnight because their text
+    says "2026", while the minutes ended on 30.11.2026.
     """
     heute = today or date.today()
+    known = min(heute.isoformat(), (minutes_until or heute.isoformat())[:10])
     ende = zeitraum_ende(when)
     out: dict = {"schedule": None, "schedule_note": None, "when_end": ende.isoformat() if ende else None}
     if stage not in OPEN_STAGES:
         return out
     if ende is not None:
-        if ende >= heute:
+        if ende.isoformat() >= known:
             return out
         if stage == "building":
             out["schedule"] = "likely_done"

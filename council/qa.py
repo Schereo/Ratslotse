@@ -3810,11 +3810,14 @@ _AKTUELL_SIGNAL_RE = re.compile(
 def _aktuell_gefragt(question: str, jahre: set[str]) -> bool:
     """Fragt jemand nach Aktuellem oder Kommendem — per Signalwort, per
     Zukunftsfrage oder mit dem laufenden bzw. einem kommenden Jahr?"""
-    from datetime import date as _date
+    from datetime import date as _date, timedelta as _timedelta
 
     # Das laufende oder das nächste Jahr — nicht jedes künftige: „Mobilitätsplan
-    # 2030“ ist ein Name, keine Frage nach Aktuellem.
-    if any(_date.today().year <= int(j) <= _date.today().year + 1 for j in jahre):
+    # 2030“ ist ein Name, keine Frage nach Aktuellem. The lower end follows the
+    # window of ``aktuelle_vorlagen_ohne_beschluss`` (75 days back): in January
+    # "2026" means the December sessions whose minutes are still missing.
+    heute = _date.today()
+    if any((heute - _timedelta(days=75)).year <= int(j) <= heute.year + 1 for j in jahre):
         return True
     return bool(_AKTUELL_SIGNAL_RE.search(question or "")) or zukunftsfrage(question or "")
 
@@ -4402,7 +4405,8 @@ def sitzungs_leer_text(sitzungen: list[dict]) -> str:
     weder Beschlüsse noch passende Kandidaten existieren — sonst bekäme eine
     Frage nach einer protokolllosen Sitzung das pauschale „nichts gefunden"."""
     s = sitzungen[0]
-    name = s.get("committee") or "Das Gremium"
+    # The council and its committees are all masculine ("der Rat", "der Schulausschuss").
+    name = f"Der {s['committee']}" if s.get("committee") else "Das Gremium"
     date = _datum_de(s["session_date"]) if s.get("session_date") else "unbekanntem Datum"
     vids = s.get("video_results") or []
     if vids:
@@ -5454,6 +5458,22 @@ def shared_stems(stems: set[str], title: str, *, word_start: bool = False) -> se
     return {s for s in stems if (f" {s}" if word_start else s) in folded}
 
 
+#: "Wie teuer wird das Parken in der Innenstadt?" is about the "Parkgebühren":
+#: a question for a price, and the words a title says it with.
+_PRICE_QUESTION_RE = re.compile(r"\b(?:teuer|teurer|kostet|kosten|preise?|geb(?:ü|ue)hr(?:en)?|\w+geb(?:ü|ue)hr(?:en)?|tarife?)\b", re.I)
+_PRICE_ENDINGS = ("gebuhr", "tarif", "entgelt")  # not "preis": in titles that is an award ("Fahrradpreis")
+
+
+def _price_words(question: str, nouns: set[str]) -> set[str]:
+    """What a title calls the price the question asks for: "Parken" →
+    "parkgebuhr", "parktarif" …, and a fee the question names itself."""
+    if not _PRICE_QUESTION_RE.search(question):
+        return set()
+    short = {re.sub(r"en?$", "", n) for n in nouns if len(n) >= 5}
+    return ({n for n in nouns if any(n.find(e) >= 3 for e in _PRICE_ENDINGS)}
+            | {n + e for n in short for e in _PRICE_ENDINGS})
+
+
 def press_naming(store, question: str) -> list[dict]:
     """The newest releases of the last year whose title names what the
     question is about, with their text as ``reading``.
@@ -5461,17 +5481,23 @@ def press_naming(store, question: str) -> list[dict]:
     Not a similarity but a match: every noun of the question, and at least two
     of its words. One word is too little — "Ist das Stadtmuseum schon fertig?"
     met roadworks "Am Stadtmuseum". Over 926 questions of the eval sets
-    this fires ten times, each on the subject. A question about a past year
-    gets nothing."""
+    this fires ten times, each on the subject. A question for a price needs only
+    the price in the title (:func:`_price_words`): without the release of
+    22.12.2026 the answer on parking named 1,30 Euro, a step of 2023 that never
+    came into force. A question about a past year gets nothing."""
     today = date.today()
     if any(int(y) < today.year for y in re.findall(r"\b(?:19|20)\d{2}\b", question)):
         return []
     words = subject_stems(question)
     nouns = subject_stems(" ".join(extract_keywords(question)))
-    if len(words) < 2 or not nouns:
+    prices = _price_words(question, nouns)
+    if not nouns or (len(words) < 2 and not prices):
         return []
     ids = []
     for p in store.press_titles((today - timedelta(days=PRESS_NAMED_DAYS)).isoformat()):
+        if prices and shared_stems(prices, p["title"], word_start=True) and not AGENDA_NOTICE.search(p["title"]):
+            ids.append(int(p["id"]))
+            continue
         shared = shared_stems(words, p["title"], word_start=True)
         # "Stadion" inside "Marschwegstadion" is one word, not two.
         apart = [s for s in shared if not any(s != o and s in o for o in shared)]

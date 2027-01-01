@@ -68,6 +68,11 @@ function Result({ p, now }: { p: Punkt; now: Date }) {
       </div>
     );
   }
+  // No decision row and no recording, but the council info system names the
+  // outcome behind the title (budget, "Beschluss: angenommen") — the tab
+  // „Verlauf“ shows it, so the head does too.
+  const own = p.history.find((s) => s.current)?.outcome;
+  if (own) return <ResultLine outcome={own as DecisionOutcome} parts={[postponed]} />;
   const at = p.session_time ? `${p.session_time.slice(0, 5)} Uhr` : null;
   const phase = sessionPhase(p, now);
   const parts = phase === "protocol" ? []

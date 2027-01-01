@@ -35,9 +35,11 @@ import { PLANS_URL } from "@/lib/analysis-urls";
 import { PlanZoomProvider, ZoomButtons, ZoomLane, useZoomTicks } from "@/components/plans/plan-zoom";
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { ArrowRight, ChevronDown, ChevronRight, Info, MessageCircleQuestion } from "lucide-react";
 import { Aufklapp } from "@/components/aufklapp";
 import { AbrufFehler } from "@/components/abruf-fehler";
+import { alsFilterwechsel } from "@/components/scroll-memory";
 import { EmptyState, ScrollZeile } from "@/components/ui";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -424,8 +426,22 @@ function FollowUps({ items, caveat }: { items: PlanOverview["follow_ups"]; cavea
 
 export function PlansView() {
   const { data, loading, error, refetch } = useFetch<PlanOverview>(PLANS_URL, { shared: true });
-  const [field, setField] = useState<string | null>(null);
-  const [view, setView] = useState<ViewKey>("status");
+  // In the address, so that coming back from a plan finds the same list.
+  const address = useSearchParams();
+  const [field, showField] = useState<string | null>(address.get("feld"));
+  const [view, showView] = useState<ViewKey>((address.get("folge") as ViewKey | null) ?? "status");
+  const show = (f: string | null, v: ViewKey) => {
+    showField(f);
+    showView(v);
+    const here = new URL(window.location.href);
+    if (f) here.searchParams.set("feld", f); else here.searchParams.delete("feld");
+    if (v !== "status") here.searchParams.set("folge", v); else here.searchParams.delete("folge");
+    if (here.href === window.location.href) return;
+    alsFilterwechsel(here.pathname + here.search);
+    window.history.replaceState(null, "", here);
+  };
+  const setField = (f: string | null) => show(f, view);
+  const setView = (v: ViewKey) => show(field, v);
   // Sobald einmal sortiert oder gefiltert wurde, gleiten die Zeilen; gestaffelt einlaufen sie nur beim ersten Auftritt.
   const [moved, setMoved] = useState(false);
   const { root, capture } = useFlip<HTMLDivElement>(`${view}|${field ?? ""}`);
@@ -448,7 +464,7 @@ export function PlansView() {
   return (
     <PlanZoomProvider years={years} today={data.axis.today}>
     <div className={PAGE}>
-      <Stage data={data} onCounter={() => { setField(null); setView("status"); }} />
+      <Stage data={data} onCounter={() => show(null, "status")} />
       <div className="space-y-1.5">
         <FieldChips data={data} field={field} setField={(f) => change(() => setField(f))} />
         <ViewChips views={data.views} view={view} setView={(v) => change(() => setView(v))} />

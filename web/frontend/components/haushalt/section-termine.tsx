@@ -137,8 +137,8 @@ export function termineBestand(data: WegDaten | null, heute: Date): {
     ...ph,
     erledigt: erledigt[i],
     // Läuft alles schon: die letzte Phase (das Haushaltsjahr) ist die,
-    // in der wir gerade stecken.
-    aktuell: laufend === -1 ? i === roh.length - 1 : i === laufend,
+    // in der wir gerade stecken — bis das Jahr vorbei ist.
+    aktuell: laufend === -1 ? i === roh.length - 1 && r.year >= heute.getFullYear() : i === laufend,
   }));
   return {
     naechster: kommend[0]

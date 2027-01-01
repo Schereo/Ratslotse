@@ -129,7 +129,8 @@ function MitredenInner() {
             : null;
           const phasen = termine?.phasen ?? [];
           const minibild = phasen.length ? {
-            label: `Der Weg des Haushalts ${termine!.year} — der Punkt mit dem Ring ist der Stand heute`,
+            label: `Der Weg des Haushalts ${termine!.year}${phasen.some((ph) => ph.aktuell)
+              ? " — der Punkt mit dem Ring ist der Stand heute" : ""}`,
             skizze: phasen.map((ph, i) => (
               // Eine Zeile je Phase: Punkt, Titel, Datum rechtsbündig. Die
               // Linie läuft DURCH die Zeile (nicht als Stummel unter dem
@@ -162,8 +163,8 @@ function MitredenInner() {
                 </span>
                 {ph.date && (
                   <span className="flex-none font-mono text-[9px] leading-none tabular-nums text-muted-foreground">
-                    {ph.title.startsWith("Haushaltsjahr")
-                      ? (ph.aktuell ? "läuft" : "beendet")
+                    {ph.title.startsWith("Haushaltsjahr") && termine!.year <= new Date().getFullYear()
+                      ? (termine!.year === new Date().getFullYear() ? "läuft" : "beendet")
                       : deTagMonatJahr(ph.date)}
                   </span>
                 )}

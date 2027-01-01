@@ -36,12 +36,24 @@ export const videoKey = (n: string | null | undefined) => (n ?? "").replace(/^[Ã
 export function ergebnisseJeTop(detail: SessionDetail | undefined) {
   const outcomeByItem: Record<string, DecisionOutcome | null> = {};
   const decisionByItem: Record<string, number> = {};
+  const joint: [string, NonNullable<SessionDetail["decisions"]>[number]][] = [];
   for (const dec of detail?.decisions ?? []) {
     if (dec.kind === "decision" && dec.item_number) {
+      if (dec.item_number.includes("/")) {
+        for (const nr of dec.item_number.split("/")) joint.push([topKey(nr), dec]);
+        continue;
+      }
       const key = topKey(dec.item_number);
       outcomeByItem[key] = dec.outcome;
       decisionByItem[key] ??= dec.id;
     }
+  }
+  // "7.6/7.8": one vote on two items. An item's own decision comes first, as
+  // on the item page (`decision_of_item`).
+  for (const [key, dec] of joint) {
+    if (decisionByItem[key] !== undefined) continue;
+    outcomeByItem[key] = dec.outcome;
+    decisionByItem[key] = dec.id;
   }
   const videoByItem: Record<string, VideoResult> = {};
   if (!detail?.has_protocol) {

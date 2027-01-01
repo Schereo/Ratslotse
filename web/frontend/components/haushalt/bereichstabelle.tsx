@@ -151,8 +151,11 @@ function Grund({ title, text }: { title: string; text: string }) {
   );
 }
 
-export function Bereichstabelle({ zeilen, year, quelle = "plan" }: {
+export function Bereichstabelle({ zeilen, year, minus, quelle = "plan" }: {
   zeilen: HaushaltZeile[]; year: number;
+  /** The planned deficit of the whole budget in Mio. €, as the board above shows
+   *  it. In the draft the areas do not add up to it (2027: 1.1 Mio. € short). */
+  minus?: number | null;
   /** Woher die Zeilen stammen. Im Entwurfsjahr sind es die Teilhaushalte des
    *  Entwurfs, nicht der beschlossene Plan — der Beleg muss dorthin zeigen. */
   quelle?: QuellenSchluessel;
@@ -333,8 +336,13 @@ export function Bereichstabelle({ zeilen, year, quelle = "plan" }: {
                 {luecke > 0 ? (
                   <>
                     Deren Zuschussbedarf beträgt {deMio(bedarfSumme)}&#8239;Mio.&nbsp;€ und ist damit
-                    {" "}{deMio(luecke)}&#8239;Mio.&nbsp;€ höher. Diese Differenz entspricht dem für
-                    {" "}{year} geplanten Minus.
+                    {" "}{deMio(luecke)}&#8239;Mio.&nbsp;€ höher.{" "}
+                    {minus == null || Math.abs(minus - luecke) < 0.05 ? (
+                      <>Diese Differenz entspricht dem für {year} geplanten Minus.</>
+                    ) : (
+                      <>Das für {year} geplante Minus beträgt {deMio(minus)}&#8239;Mio.&nbsp;€: Der Entwurf
+                        ordnet nicht alle Beträge einem Bereich zu.</>
+                    )}
                   </>
                 ) : (
                   <>

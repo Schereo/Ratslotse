@@ -350,7 +350,9 @@ def word_history(store: CouncilStore, word: Word, today: date | None = None) -> 
     numbers = _agenda_numbers(store, {r["ksinr"] for r in debate})
     for r in debate:
         in_debate[r["day"][:4]].append(_spoken(r, numbers.get((r["ksinr"], top_nummer(r["top"]))))["title"])
-    years = range(FIRST_YEAR, today.year + 1)
+    # The running year joins with its first session; until then every word would
+    # end on an empty 2027.
+    years = range(FIRST_YEAR, today.year + (1 if store.sessions_between(f"{today.year}-01-01", today.isoformat()) else 0))
     return {"word": word.text, "field": field_of(word.text), "first_year": FIRST_YEAR,
             "agenda": [sessions[str(y)] for y in years],
             "debate": [spoken[str(y)] for y in years],

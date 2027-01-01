@@ -1,6 +1,6 @@
 {
   "output": "ios/Resources/shared-note.html",
-  "output_sha256": "f2fdda2d978042dc05ef508b8fba3d9707c5d90feadce34212eaa7de1837b548",
+  "output_sha256": "b80e0dcd2860d9ed29f0f02cde6cb68535ee8404128a568411272c0e3b1932c4",
   "inputs": {
     "web/frontend/app/globals.css": "b168bd7239f49836d2f23289d4a75a96e1d68236409ee91642a46a6a96bb7e62",
     "web/frontend/components/aufklapp.tsx": "f3203435544474fdfb10dd2ece05ad31d7f53afcd114aab6b1298921559e78c2",
@@ -15,7 +15,7 @@
     "web/frontend/components/notiz/note-field.tsx": "ba476b3127c7a63cd033c1cd56ae26b8df0f49dc4daa0c4181cd4720d504a23e",
     "web/frontend/components/notiz/page-preview.tsx": "1b7c120cabfe9eaa8c5ead197c3fa9523e2898a4f428b081c73568c2054a6716",
     "web/frontend/components/notiz/page-zoom.tsx": "b2f13827cbbb5cfa0192a5963e632dc307863f20bac8c50fdb6fa084baf02954",
-    "web/frontend/components/notiz/shared-note.tsx": "9883059c137fc035f17a072beab73720638a34c665b6713ba604795687da5c98",
+    "web/frontend/components/notiz/shared-note.tsx": "817ad1d595dc2c9ea1f4b38afe4e7087df172be13aae2194f9ba09af06d04e6b",
     "web/frontend/components/ui/button.tsx": "ab3b1c736e1a774108cf384429094642a4df7913809bb204e8623f1373b374cd",
     "web/frontend/components/ui/card.tsx": "0d4cd446db89651b185ce454558bf88d8bde43c0eaaf7ed4b3c21c437b046e45",
     "web/frontend/components/ui/confirm-dialog.tsx": "ba1012d92840b44e6fd20e6c1c34f4f9f4d0587919233f5f9d3f062ea03649d7",

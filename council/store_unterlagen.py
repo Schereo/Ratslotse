@@ -461,6 +461,11 @@ class UnterlagenMixin(StoreBasis):
             if p:
                 for k in ("target", "pattern", "before", "after", "diff", "meaning", "reason", "base_template", "base_missing"):
                     eintrag[k] = p.get(k)
+                # The model only knows that IT had no older wording; the motion or
+                # statute to be changed is often in the same list (27 of 36).
+                eintrag["base_missing"] = bool(p.get("base_missing")) and not any(
+                    o["doc_type"] in ("motion", "statute", "synopsis") for o in docs
+                    if o["document_id"] != d["document_id"])
                 text = self._dokument_text(d["document_id"])[0]
                 if text:
                     # Without a model, so always by today's rule.

@@ -45,7 +45,7 @@ export function useGewaehlt<T extends GewaehlterRat | Gewaehlt>(slug?: string | 
     // gewählt) — drei Wiederholungen hielten jede Personen-Seite auf.
     retry: false,
   });
-  return { an, data: q.data ?? null, laedt: configLaedt || (an && q.isPending) };
+  return { an, data: q.data ?? null, laedt: configLaedt || (an && q.isPending), error: q.error, refetch: q.refetch };
 }
 
 /** „1. November 2026" aus einem ISO-Datum. */

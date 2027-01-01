@@ -5,7 +5,17 @@ type Theme = "light" | "dark" | "system";
 
 export function getTheme(): Theme {
   if (typeof window === "undefined") return "system";
-  return (localStorage.getItem("theme") as Theme) ?? "system";
+  return (storage((s) => s.getItem("theme")) as Theme | null) ?? "system";
+}
+
+/** With all site data blocked, touching `localStorage` throws — and this runs
+ *  in the root providers, so every page ended on the crash screen. */
+function storage<T>(access: (s: Storage) => T): T | null {
+  try {
+    return access(window.localStorage);
+  } catch {
+    return null;
+  }
 }
 
 /** Theme kann von mehreren Stellen wechseln (Lotti-Schalter, Konto-Karte,
@@ -18,9 +28,9 @@ export function applyTheme(theme: Theme) {
   const isDark = theme === "dark" || (theme === "system" && prefersDark);
   root.classList.toggle("dark", isDark);
   if (theme === "system") {
-    localStorage.removeItem("theme");
+    storage((s) => s.removeItem("theme"));
   } else {
-    localStorage.setItem("theme", theme);
+    storage((s) => s.setItem("theme", theme));
   }
   window.dispatchEvent(new Event(THEME_EVENT));
 }

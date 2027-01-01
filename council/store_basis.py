@@ -90,6 +90,10 @@ class StoreBasis:
             """Changes to the agenda during the session (``store_wortbeitraege``)."""
             ...
 
+        def minutes_until(self) -> str | None:
+            """Up to which day there are minutes (``store_trends``)."""
+            ...
+
         def protocol_raw_text(self, ksinr: int) -> str | None:
             """The text of a session's minutes (``store_wortbeitraege``)."""
             ...

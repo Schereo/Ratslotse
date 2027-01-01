@@ -441,7 +441,7 @@ export default function HaushaltPage() {
       {/* Die Bereiche als Tabelle (H2-03): löst die untere Hälfte der
           Anzeigetafel auf — welcher Bereich wie viel ausgibt und wie viel
           davon die Stadt selbst trägt. */}
-      <Bereichstabelle zeilen={zeilen} year={aktJahr} quelle={istEntwurf ? "teilhaushalt" : "plan"} />
+      <Bereichstabelle zeilen={zeilen} year={aktJahr} minus={defizit} quelle={istEntwurf ? "teilhaushalt" : "plan"} />
 
       {/* Flussbild (H-18): Einnahmearten → eine Kasse → Bereiche. Steht NACH
           dem Gegenbalken, weil es dessen linke Seite auflöst: Der Balken zeigt,

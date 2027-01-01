@@ -48,7 +48,7 @@ _KIND_SUFFIX_RE = re.compile(
 
 #: A full stop after these does not end a sentence ("27. Oktober", "z. B.").
 _NO_END_RE = re.compile(
-    r"(?:\b\d{1,3}|\b(?:[A-Za-zÄÖÜäöü]|bzw|ca|Nr|St|Str|Dr|Prof|inkl|evtl|ggf|vgl|rd|sog|usw|Abs|Art|Mio|Mrd|Tsd))\.$")
+    r"(?:\b\d{1,3}|\b(?:[A-Za-zÄÖÜäöü]|bzw|ca|Co|Nr|St|Str|Dr|Prof|inkl|evtl|ggf|vgl|rd|sog|usw|Abs|Art|Mio|Mrd|Tsd))\.$")
 _SENTENCE_GAP_RE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÄÖÜ„\"0-9])")
 
 

@@ -535,11 +535,13 @@ export default function EinnahmenPage() {
             </div>
             {spendenLauf && (
               <div>
-                <dt className="text-[12.5px] font-semibold">{spendenLauf.year} läuft noch</dt>
+                <dt className="text-[12.5px] font-semibold">{spendenLauf.year} {spendenLauf.year === new Date().getFullYear() ? "läuft noch" : "ist noch nicht vollständig"}</dt>
                 <dd className="mt-0.5 max-w-[80ch] text-[12.5px] leading-relaxed text-muted-foreground">
                   Bis jetzt {Math.round(spendenLauf.amount).toLocaleString("de-DE")} €
-                  aus {spendenLauf.vorlagen} Beschlüssen. Das Jahr steht deshalb nicht
-                  in der Kurve: Es wäre ein Rückgang zu sehen, den es nicht gibt.
+                  aus {spendenLauf.vorlagen} Beschlüssen{spendenLauf.year === new Date().getFullYear()
+                    ? "" : "; die Protokolle der letzten Sitzungen fehlen noch"}. Das Jahr steht deshalb nicht
+                  in der Kurve{spendenLetztes && spendenLauf.amount < spendenLetztes.amount
+                    ? ": Es wäre ein Rückgang zu sehen, den es nicht gibt." : "."}
                 </dd>
               </div>
             )}
