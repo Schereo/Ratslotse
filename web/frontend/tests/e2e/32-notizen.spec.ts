@@ -57,8 +57,9 @@ test.describe("Meine Notiz", () => {
     await passphraseWeg(k);
     await k.locator("input[type=password]").nth(0).fill(PASS);
     await k.locator("input[type=password]").nth(1).fill(PASS);
+    await k.getByLabel("Auf diesem Gerät offen lassen").uncheck();
     await k.getByRole("button", { name: "Weiter" }).click();
-    const code = (await k.getByLabel("Wiederherstellungscode").textContent())!;
+    const code = (await k.getByLabel("Notfall-Code").textContent())!;
     expect(code).toMatch(/^([0-9A-HJKMNP-TV-Z]{4}-){7}[0-9A-HJKMNP-TV-Z]{4}$/);
     // Erst nach dem Abtippen lässt sich einrichten.
     await expect(k.getByRole("button", { name: "Notizen einrichten" })).toBeDisabled();
@@ -66,7 +67,7 @@ test.describe("Meine Notiz", () => {
     await k.getByRole("button", { name: "Notizen einrichten" }).click();
 
     await notiz(k).fill("Verwaltung nach Unfallzahlen fragen.");
-    await expect(k.getByText(/Gespeichert um/)).toBeVisible({ timeout: 10_000 });
+    await expect(k.getByText(/Aktuelle Version gespeichert/)).toBeVisible({ timeout: 10_000 });
     // Beim Server liegt nur Geheimtext.
     const gespeichert = [...ablage.notes.values()][0];
     expect(String(gespeichert.ciphertext)).not.toContain("Unfallzahlen");
@@ -111,7 +112,7 @@ test.describe("Meine Notiz", () => {
     await ctx2.close();
   });
 
-  test("mit Passkey einrichten, sperren und wieder entsperren — ohne Passphrase, ohne Code", async ({ page, context }) => {
+  test("mit Passkey einrichten und nach dem Neuladen entsperren — ohne Passphrase, ohne Code", async ({ page, context }) => {
     await passkeyGeraet(page, context);
     const ablage: Ablage = { keys: null, notes: new Map() };
     await schein(page, ablage);
@@ -119,17 +120,16 @@ test.describe("Meine Notiz", () => {
     await zurNotiz(page);
     const k = karte(page);
     await k.getByRole("button", { name: "Notizen einrichten" }).click();
+    await k.getByLabel("Auf diesem Gerät offen lassen").uncheck();
     await k.getByRole("button", { name: "Mit Passkey einrichten" }).click();
     await notiz(k).fill("Kosten 2027 nachfragen.");
-    await expect(k.getByText(/Gespeichert um/)).toBeVisible({ timeout: 10_000 });
+    await expect(k.getByText(/Aktuelle Version gespeichert/)).toBeVisible({ timeout: 10_000 });
     // Kein Code zum Abtippen, keine Passphrase — beim Server liegt nur die Verpackung des Passkeys.
     expect(ablage.keys?.wrapped_passphrase ?? null).toBeNull();
     expect(ablage.keys?.wrapped_recovery ?? null).toBeNull();
     expect(ablage.passkeys).toHaveLength(1);
     expect(String([...ablage.notes.values()][0].ciphertext)).not.toContain("Kosten");
 
-    await k.getByRole("button", { name: "Sperren" }).click();
-    await expect(k.getByText("Gesperrt", { exact: true })).toBeVisible();
     await page.reload();
     await expect(k.getByText("Gesperrt", { exact: true })).toBeVisible();
     await expect(k.getByRole("button", { name: "Mit Passphrase" })).toHaveCount(0);
@@ -156,12 +156,15 @@ test.describe("Meine Notiz", () => {
     await k.getByRole("button", { name: "Mit Passkey einrichten" }).click();
     const feld = notiz(k);
     await feld.click();
+    // „Speichert …“ steht schon beim Tippen da — unterwegs ist es erst mit der Anfrage.
+    const unterwegs = page.waitForRequest((r) => r.method() === "PUT" && r.url().includes("/api/notes/agenda_item/"));
     await feld.pressSequentially("Defizit 182 Millionen €");
-    await expect(k.getByText("Speichert …")).toBeVisible({ timeout: 5_000 });
+    await unterwegs;
+    await expect(k.getByText("Speichert …")).toBeVisible();
     await feld.pressSequentially(", kann Oldenburg nicht selber schließen");
     await feld.blur();
     await expect.poll(() => [...ablage.notes.values()][0]?.version, { timeout: 15_000 }).toBe(2);
-    await expect(k.getByText(/Gespeichert um/)).toBeVisible({ timeout: 10_000 });
+    await expect(k.getByText(/Aktuelle Version gespeichert/)).toBeVisible({ timeout: 10_000 });
     await expect(k.getByText(/anderen Gerät/)).toHaveCount(0);
     await page.reload();
     await expect(notiz(k)).toHaveText("Defizit 182 Millionen €, kann Oldenburg nicht selber schließen");
@@ -183,7 +186,7 @@ test.describe("Meine Notiz", () => {
     await k.getByRole("button", { name: "Mit Passkey einrichten" }).click();
     await notiz(k).click();
     await notiz(k).pressSequentially("Gespeichert.");
-    await expect(k.getByText(/Gespeichert um/)).toBeVisible({ timeout: 10_000 });
+    await expect(k.getByText(/Aktuelle Version gespeichert/)).toBeVisible({ timeout: 10_000 });
     offline = true;
     await notiz(k).pressSequentially(" Ohne Netz.");
     await expect(k.getByText(/Noch nicht gespeichert/)).toBeVisible({ timeout: 10_000 });
@@ -253,13 +256,11 @@ test.describe("Meine Notiz", () => {
     await kasten.check();
     await expect(kasten).toBeChecked();
     await feld.blur();
-    await expect(k.getByText(/Gespeichert um/)).toBeVisible({ timeout: 10_000 });
+    await expect(k.getByText(/Aktuelle Version gespeichert/)).toBeVisible({ timeout: 10_000 });
 
     // Gespeichert ist Text, gezeigt wird er wieder formatiert.
-    await k.getByRole("button", { name: "Sperren" }).click();
-    await expect(k.getByText("Gesperrt", { exact: true })).toBeVisible();
+    // Die Notiz bleibt auf diesem Gerät offen.
     await page.reload();
-    await k.getByRole("button", { name: "Mit Passkey entsperren" }).click();
     await expect(punkte).toHaveCount(2);
     await expect(feld.locator("strong")).toHaveText("Wichtig");
     await expect(feld.getByRole("checkbox", { name: "Aufgabe: Wichtig" })).toBeChecked();
@@ -350,11 +351,9 @@ test.describe("Meine Notiz", () => {
 
     // Gespeichert als Text, nach dem Neuladen wieder ein Chip.
     await feld.blur();
-    await expect(k.getByText(/Gespeichert um/)).toBeVisible({ timeout: 10_000 });
-    await k.getByRole("button", { name: "Sperren" }).click();
-    await expect(k.getByText("Gesperrt", { exact: true })).toBeVisible();
+    await expect(k.getByText(/Aktuelle Version gespeichert/)).toBeVisible({ timeout: 10_000 });
+    // Die Notiz bleibt auf diesem Gerät offen.
     await page.reload();
-    await k.getByRole("button", { name: "Mit Passkey entsperren" }).click();
     await expect(notiz(k).locator("[data-doc-ref]")).toContainText("S. 2");
   });
 

@@ -42,7 +42,10 @@ export function Hinweis({ titel, children, className }: {
           ref={faehnchen}
           style={lage}
           role="note"
-          className="fixed z-30 block max-h-[70vh] overflow-y-auto overscroll-contain rounded-xl border border-border bg-card p-3 text-left text-[12px] font-normal leading-relaxed text-foreground/85 shadow-[0_12px_32px_-10px_rgba(2,32,71,0.28)]"
+          // `whitespace-normal`: the ⓘ often sits in a span that must not break
+          // (it stays with the last word), and the text would inherit that —
+          // one line, cut off at the edge.
+          className="fixed z-30 block max-h-[70vh] overflow-y-auto overscroll-contain rounded-xl border border-border bg-card p-3 text-left whitespace-normal text-[12px] font-normal leading-relaxed text-foreground/85 shadow-[0_12px_32px_-10px_rgba(2,32,71,0.28)]"
         >
           {children}
         </span>

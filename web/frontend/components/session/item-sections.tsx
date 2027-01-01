@@ -13,8 +13,7 @@ import { FragTafel, type ChatAblage } from "@/components/frag-den-rat-chat";
 import { useVorschlagsfragen } from "@/lib/vorschlagsfragen";
 import { KiStern } from "@/components/ki-stern";
 import { localTodayISO } from "@/lib/live";
-import { againOnAgenda, sessionPhase } from "@/lib/session-page";
-import { decisionHref, punktHref, sitzungHref } from "@/lib/routes";
+import { decisionHref, sitzungHref } from "@/lib/routes";
 import type { ApiAntwort } from "@/lib/vertrag";
 import type { DecisionOutcome } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -252,9 +251,11 @@ export function Unterlagen({ p, titel, bare }: { p: Punkt; titel: string | null;
  *  als Gegenstand (`ksinr` + `top` → `screen.refs`, Plan 3.10) — seit
  *  11.11.2026 direkt auf der Seite (`FragDenRatChat`). Ohne Konto führt eine
  *  Frage wie jeder Frage-Chip zur Anmeldung und danach zur Fragen-Seite. */
-export function FragDenRat({ p, ablage, className }: {
+export function FragDenRat({ p, ablage, className, faltbar }: {
   p: Punkt;
   className?: string;
+  /** Schmal eine Zeile, die beim Antippen aufgeht (s. `FragTafel`). */
+  faltbar?: boolean;
   /** Mitlesen: hebt das Gespräch je Punkt auf (s. `ChatAblage`). */
   ablage?: ChatAblage;
 }) {
@@ -274,70 +275,11 @@ export function FragDenRat({ p, ablage, className }: {
     `/fragen?q=${encodeURIComponent(q)}&chip=1&ksinr=${p.ksinr}&top=${encodeURIComponent(nr)}`;
   const an = p.documents.length;
   return (
-    <FragTafel id="frag-den-rat" className={className}
+    <FragTafel id="frag-den-rat" className={className} faltbar={faltbar}
       zu={`zu ${nr}${an > 0 ? ` und ${an === 1 ? "seiner Unterlage" : `seinen ${an} Unterlagen`}` : ""}`}
       hinweis="Automatische Antwort aus den Unterlagen zu diesem Punkt. Kann unvollständig sein — Quellen prüfen."
       seite={{ route: "/council/punkt", refs: { ksinr: p.ksinr, item_number: nr } }}
-      vorschlaege={vorschlaege} fallbackHref={ziel} platzhalter="Deine Frage zu diesem Punkt …"
+      vorschlaege={vorschlaege} fallbackHref={ziel} platzhalter="Deine Frage dazu …"
       ablage={ablage && { map: ablage, key: nr }} />
-  );
-}
-
-/** Was als Nächstes passiert. Stand, Vorlage und Antragsteller stehen schon im
- *  Kopf der Seite; hier wiederholten sie sich nur (23.12.2026). */
-export function WieEsWeitergeht({ p, now }: { p: Punkt; now: Date }) {
-  const naechster = p.course_item.next_on_agenda;
-  const tag = p.session_date.slice(0, 10);
-  const phase = sessionPhase(p, now);
-  const ab = p.session_time ? `${p.session_time.slice(0, 5)} Uhr` : null;
-  const erst = p.decision_id != null || p.has_protocol ? null
-    : phase === "past" ? `Das Protokoll liegt noch nicht vor. ${p.video_result ? "Das Ergebnis oben ist bis dahin vorläufig." : "Sobald es da ist, steht das Ergebnis hier."}`
-    : phase === "live" ? `Die Sitzung läuft${ab ? ` seit ${ab}` : ""}. Das Ergebnis steht hier, sobald das Protokoll vorliegt.`
-    : `Beraten wird ${tag === localTodayISO(now) ? "heute" : `am ${formatDate(tag)}`}${ab ? ` ab ${ab}` : ""}. Das Ergebnis steht hier, sobald das Protokoll vorliegt.`;
-  // Sind alle späteren Stationen vorbei, stehen sie in der Vorgeschichte.
-  const danach = kommendeStationen(p, now);
-  const geplant = danach.some((s) => s.ksinr == null) && p.item.template_number;
-  if (!erst && !naechster && !danach.length) return null;
-  return (
-    <section className="rounded-2xl border border-border bg-card p-4 text-sm shadow-sm" aria-labelledby="wie-weiter">
-      <h2 id="wie-weiter" className="font-display text-base font-semibold text-foreground">Wie es weitergeht</h2>
-      {erst && <p className="mt-1.5 text-foreground">{erst}</p>}
-      {naechster && (
-        <p className="mt-1.5 text-foreground">
-          <Link href={sitzungHref(naechster.ksinr, [naechster.item_number])} className="textlink">
-            Der Punkt {againOnAgenda(naechster, formatDate(naechster.session_date), now)}
-          </Link>.
-        </p>
-      )}
-      {danach.length > 0 && (
-        <>
-          <ol className="relative ml-1.5 mt-3 space-y-3 border-l-2 border-primary/25 pl-5">
-            <Station tag={tag} hier>{p.committee} · diese Sitzung</Station>
-            {danach.map((s) => (
-              <Station key={`${s.committee}|${s.session_date}`} tag={s.session_date}>
-                {s.ksinr != null && s.item_number
-                  ? <Link href={punktHref(s.ksinr, s.item_number)} className="textlink">{s.committee}</Link>
-                  : `${s.committee}${s.public ? "" : ", nichtöffentlich"}`}
-              </Station>
-            ))}
-          </ol>
-          {geplant && <p className="mt-3 text-meta text-muted-foreground">Geplant laut Vorlage {p.item.template_number}</p>}
-        </>
-      )}
-    </section>
-  );
-}
-
-/** Eine Station auf der Linie, ohne Ergebnis — wie in der Vorgeschichte. */
-function Station({ tag, hier, children }: { tag: string; hier?: boolean; children: React.ReactNode }) {
-  return (
-    <li className="relative">
-      <span aria-hidden className={cn("absolute -left-[27px] top-1 h-3 w-3 rounded-full",
-        hier ? "bg-primary" : "border-2 border-primary/50 bg-card")} />
-      <p className={hier ? "text-primary" : "text-muted-foreground"}>
-        <span className={cn("font-semibold tabular-nums", hier ? "text-primary" : "text-foreground")}>{formatDate(tag)}</span>
-        {" · "}{children}
-      </p>
-    </li>
   );
 }

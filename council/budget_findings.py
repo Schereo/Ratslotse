@@ -40,7 +40,7 @@ VERIFY_MODEL = os.environ.get("COUNCIL_FINDINGS_VERIFY_MODEL", "openai/gpt-6-sol
 #: 2: dazu der Überblick (Tim, 24.11.2026: „vorher allgemein ein paar Sachen
 #: zum Haushaltsentwurf sagen … dass die Stadt in die Haushaltskonsolidierung
 #: rutscht“).
-PROMPT_VERSION = 2
+PROMPT_VERSION = 3
 MAX_FINDINGS = 10
 MAX_STATEMENTS = 5
 MAX_FACTS = 4
@@ -242,6 +242,19 @@ def visual_values(v: dict) -> list[float]:
     return []
 
 
+#: ``budget_charts.from_diagram`` liest Werte und Legende getrennt und nennt die
+#: Reihen „Reihe 1“, „Reihe 2“. Übernimmt das Modell den Platzhalter, stimmt jede
+#: Zahl und niemand weiß, wofür sie steht (Vorbericht 2027, Grafik 2.4.2.10-3).
+_UNNAMED_RE = re.compile(r"\bReihe \d|\b(?:erste|zweite|dritte|beide|dargestellte)n? (?:dargestellten )?Reihen?\b", re.I)
+
+
+def unnamed(f: dict) -> bool:
+    """Spricht der Befund von einer Reihe, ohne zu sagen, was sie zeigt?"""
+    names = [str(_dict(s).get("name") or "") for s in _dict(f.get("visual")).get("series") or []]
+    label = str(_dict(f.get("key_figure")).get("label") or "")
+    return any(_UNNAMED_RE.search(t) for t in (str(f.get("title") or ""), str(f.get("text") or ""), label, *names))
+
+
 def check(f: dict, charts: dict[str, bc.Chart], pages: list[str], budget_year: int | None
           ) -> tuple[dict | None, str | None]:
     """Der geprüfte Befund — oder der Grund, warum er fällt."""
@@ -250,6 +263,8 @@ def check(f: dict, charts: dict[str, bc.Chart], pages: list[str], budget_year: i
     title, text = str(f.get("title") or "").strip(), str(f.get("text") or "").strip()
     if not title or not text or len(text) > 360 or len(title) > 80:
         return None, "Titel oder Satz fehlt oder ist zu lang"
+    if unnamed(f):
+        return None, "nennt eine Reihe, aber nicht, was sie zeigt"
     number = str(f.get("chart") or "").replace("Grafik", "").strip() or None
     chart = charts.get(number) if number else None
     if number and chart is None:

@@ -3968,6 +3968,13 @@
             "title": "Highlights",
             "type": "array"
           },
+          "logo": {
+            "title": "Logo",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "open_recipients": {
             "title": "Open Recipients",
             "type": "integer"
@@ -3997,6 +4004,7 @@
           "date",
           "title",
           "teaser",
+          "logo",
           "highlights",
           "open_recipients",
           "sent_recipients"
@@ -8313,6 +8321,10 @@
               "null"
             ]
           },
+          "report_text": {
+            "title": "Report Text",
+            "type": "string"
+          },
           "social_text": {
             "title": "Social Text",
             "type": [
@@ -9002,6 +9014,24 @@
         "title": "ArgumentIssue",
         "type": "object"
       },
+      "ArgumentPerson": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name"
+        ],
+        "title": "ArgumentPerson",
+        "type": "object"
+      },
       "ArgumentSides": {
         "properties": {
           "contra": {
@@ -9066,7 +9096,7 @@
         "type": "object"
       },
       "ArgumentStatement": {
-        "description": "Eine Aussage: Paraphrase und Urheber. Person, Fraktion, Gremium und\nDatum kommen aus der Quelle, nie vom Modell; ``party`` fehlt, wenn das\nProtokoll keine nennt (Verwaltung, Gäste, oft auch Ausschussmitglieder).",
+        "description": "Eine Aussage: Paraphrase und Urheber. Person, Fraktion, Gremium und\nDatum kommen aus der Quelle, nie vom Modell; ``party`` fehlt, wenn das\nProtokoll keine nennt (Verwaltung, Gäste, oft auch Ausschussmitglieder).\n``person``: who that is, with the full name and the slug of the person\npage — only where the attendance list leaves no doubt and a page exists.",
         "properties": {
           "body": {
             "title": "Body",
@@ -9089,6 +9119,27 @@
               "null"
             ]
           },
+          "person": {
+            "properties": {
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "slug": {
+                "title": "Slug",
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug",
+              "name"
+            ],
+            "title": "ArgumentPerson",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "source": {
             "$ref": "#/components/schemas/ArgumentSource"
           },
@@ -9107,6 +9158,7 @@
         "required": [
           "text",
           "speaker",
+          "person",
           "party",
           "body",
           "date",
@@ -9909,6 +9961,10 @@
                   "null"
                 ]
               },
+              "report_text": {
+                "title": "Report Text",
+                "type": "string"
+              },
               "social_text": {
                 "title": "Social Text",
                 "type": [
@@ -10193,6 +10249,13 @@
                   "null"
                 ]
               },
+              "stations": {
+                "items": {
+                  "$ref": "#/components/schemas/DecisionStation"
+                },
+                "title": "Stations",
+                "type": "array"
+              },
               "subvote_summary": {
                 "title": "Subvote Summary"
               },
@@ -10442,6 +10505,13 @@
             "title": "Ksinr",
             "type": [
               "integer",
+              "null"
+            ]
+          },
+          "notify_result": {
+            "title": "Notify Result",
+            "type": [
+              "boolean",
               "null"
             ]
           }
@@ -13597,6 +13667,96 @@
         "title": "BudgetPrefaceFigures",
         "type": "object"
       },
+      "BudgetProductCompany": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "amount"
+        ],
+        "title": "BudgetProductCompany",
+        "type": "object"
+      },
+      "BudgetProductGrant": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "number"
+          },
+          "area": {
+            "title": "Area",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "amount",
+          "area"
+        ],
+        "title": "BudgetProductGrant",
+        "type": "object"
+      },
+      "BudgetProductSearch": {
+        "description": "What an everyday word meant (``council/budget_words.py``).",
+        "properties": {
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetProductCompany"
+            },
+            "title": "Companies",
+            "type": "array"
+          },
+          "grants": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetProductGrant"
+            },
+            "title": "Grants",
+            "type": "array"
+          },
+          "plan_words": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Plan Words",
+            "type": "array"
+          },
+          "plan_words_sure": {
+            "title": "Plan Words Sure",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "plan_words",
+          "plan_words_sure",
+          "companies",
+          "grants"
+        ],
+        "title": "BudgetProductSearch",
+        "type": "object"
+      },
       "BudgetProducts": {
         "properties": {
           "all_years": {
@@ -13621,6 +13781,47 @@
           "products": {
             "title": "Products"
           },
+          "search": {
+            "description": "What an everyday word meant (``council/budget_words.py``).",
+            "properties": {
+              "companies": {
+                "items": {
+                  "$ref": "#/components/schemas/BudgetProductCompany"
+                },
+                "title": "Companies",
+                "type": "array"
+              },
+              "grants": {
+                "items": {
+                  "$ref": "#/components/schemas/BudgetProductGrant"
+                },
+                "title": "Grants",
+                "type": "array"
+              },
+              "plan_words": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Plan Words",
+                "type": "array"
+              },
+              "plan_words_sure": {
+                "title": "Plan Words Sure",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "plan_words",
+              "plan_words_sure",
+              "companies",
+              "grants"
+            ],
+            "title": "BudgetProductSearch",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "year": {
             "title": "Year"
           }
@@ -13633,7 +13834,8 @@
           "plan_expenses",
           "product",
           "products",
-          "matches"
+          "matches",
+          "search"
         ],
         "title": "BudgetProducts",
         "type": "object"
@@ -15984,6 +16186,13 @@
           "follow": {
             "$ref": "#/components/schemas/DecisionFollow"
           },
+          "follow_topic": {
+            "title": "Follow Topic",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "importance_breakdown": {
             "$ref": "#/components/schemas/ImportanceBreakdown"
           },
@@ -16142,6 +16351,13 @@
               "null"
             ]
           },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/ItemPlace"
+            },
+            "title": "Places",
+            "type": "array"
+          },
           "plan_image": {
             "title": "Plan Image",
             "type": [
@@ -16228,16 +16444,28 @@
               "title": {
                 "title": "Title",
                 "type": "string"
+              },
+              "topic_name": {
+                "title": "Topic Name",
+                "type": "string"
               }
             },
             "required": [
               "key",
               "title",
-              "page_slug"
+              "page_slug",
+              "topic_name"
             ],
             "title": "ThemenakteLink",
             "type": [
               "object",
+              "null"
+            ]
+          },
+          "title_topic": {
+            "title": "Title Topic",
+            "type": [
+              "string",
               "null"
             ]
           }
@@ -16251,6 +16479,8 @@
           "template_journey",
           "similar",
           "entities",
+          "follow_topic",
+          "title_topic",
           "participation",
           "importance_breakdown"
         ],
@@ -16344,9 +16574,74 @@
             "title": "Decisions",
             "type": "array"
           },
+          "matters_total": {
+            "title": "Matters Total",
+            "type": "integer"
+          },
           "other_category_total": {
             "title": "Other Category Total",
             "type": "integer"
+          },
+          "topic_page": {
+            "description": "The curated topic page a search means, with one sentence on what it is.",
+            "properties": {
+              "image": {
+                "properties": {
+                  "alt": {
+                    "title": "Alt",
+                    "type": "string"
+                  },
+                  "credit": {
+                    "title": "Credit",
+                    "type": "string"
+                  },
+                  "credit_url": {
+                    "title": "Credit Url",
+                    "type": "string"
+                  },
+                  "small": {
+                    "title": "Small",
+                    "type": "string"
+                  },
+                  "url": {
+                    "title": "Url",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "url",
+                  "alt"
+                ],
+                "title": "TopicPageImage",
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "lead": {
+                "title": "Lead",
+                "type": "string"
+              },
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "slug": {
+                "title": "Slug",
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug",
+              "name",
+              "image",
+              "lead"
+            ],
+            "title": "SearchTopicPage",
+            "type": [
+              "object",
+              "null"
+            ]
           },
           "topics": {
             "items": {
@@ -16783,6 +17078,13 @@
               "null"
             ]
           },
+          "stations": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionStation"
+            },
+            "title": "Stations",
+            "type": "array"
+          },
           "subvote_summary": {
             "title": "Subvote Summary"
           },
@@ -16819,6 +17121,57 @@
           "id"
         ],
         "title": "DecisionRow",
+        "type": "object"
+      },
+      "DecisionStation": {
+        "description": "One committee's decision on a matter, in the search with ``group=matter``.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "matched": {
+            "title": "Matched",
+            "type": "boolean"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "committee",
+          "session_date",
+          "item_number",
+          "outcome",
+          "matched"
+        ],
+        "title": "DecisionStation",
         "type": "object"
       },
       "DecisionTemplate": {
@@ -22114,12 +22467,17 @@
               "title": {
                 "title": "Title",
                 "type": "string"
+              },
+              "topic_name": {
+                "title": "Topic Name",
+                "type": "string"
               }
             },
             "required": [
               "key",
               "title",
-              "page_slug"
+              "page_slug",
+              "topic_name"
             ],
             "title": "ThemenakteLink",
             "type": [
@@ -24155,467 +24513,6 @@
         "title": "FixedAssets",
         "type": "object"
       },
-      "FolderAmendment": {
-        "properties": {
-          "applicants": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Applicants",
-            "type": "array"
-          },
-          "doc_type": {
-            "title": "Doc Type",
-            "type": "string"
-          },
-          "label": {
-            "title": "Label",
-            "type": "string"
-          },
-          "list_no": {
-            "title": "List No",
-            "type": "integer"
-          },
-          "outcome": {
-            "title": "Outcome",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "reason": {
-            "title": "Reason",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "text": {
-            "title": "Text",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "url": {
-            "title": "Url",
-            "type": "string"
-          }
-        },
-        "required": [
-          "applicants",
-          "label",
-          "doc_type",
-          "text",
-          "reason",
-          "outcome",
-          "list_no",
-          "url"
-        ],
-        "title": "FolderAmendment",
-        "type": "object"
-      },
-      "FolderDocument": {
-        "properties": {
-          "doc_type": {
-            "title": "Doc Type",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "label": {
-            "title": "Label",
-            "type": "string"
-          },
-          "list_no": {
-            "title": "List No",
-            "type": "integer"
-          },
-          "pages": {
-            "title": "Pages",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "url": {
-            "title": "Url",
-            "type": "string"
-          }
-        },
-        "required": [
-          "list_no",
-          "label",
-          "url",
-          "doc_type",
-          "pages"
-        ],
-        "title": "FolderDocument",
-        "type": "object"
-      },
-      "FolderFacts": {
-        "properties": {
-          "amendments": {
-            "items": {
-              "$ref": "#/components/schemas/FolderAmendment"
-            },
-            "title": "Amendments",
-            "type": "array"
-          },
-          "applicant": {
-            "title": "Applicant",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "documents": {
-            "items": {
-              "$ref": "#/components/schemas/FolderDocument"
-            },
-            "title": "Documents",
-            "type": "array"
-          },
-          "history": {
-            "items": {
-              "$ref": "#/components/schemas/FolderStation"
-            },
-            "title": "History",
-            "type": "array"
-          },
-          "next_stops": {
-            "items": {
-              "$ref": "#/components/schemas/CourseNextStop"
-            },
-            "title": "Next Stops",
-            "type": "array"
-          },
-          "office": {
-            "title": "Office",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "proposal": {
-            "title": "Proposal",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "sections": {
-            "items": {
-              "$ref": "#/components/schemas/FolderSection"
-            },
-            "title": "Sections",
-            "type": "array"
-          },
-          "template_number": {
-            "title": "Template Number",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "template_number",
-          "applicant",
-          "office",
-          "proposal",
-          "sections",
-          "amendments",
-          "history",
-          "next_stops",
-          "documents"
-        ],
-        "title": "FolderFacts",
-        "type": "object"
-      },
-      "FolderItem": {
-        "properties": {
-          "cost_label": {
-            "title": "Cost Label",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "facts": {
-            "properties": {
-              "amendments": {
-                "items": {
-                  "$ref": "#/components/schemas/FolderAmendment"
-                },
-                "title": "Amendments",
-                "type": "array"
-              },
-              "applicant": {
-                "title": "Applicant",
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "documents": {
-                "items": {
-                  "$ref": "#/components/schemas/FolderDocument"
-                },
-                "title": "Documents",
-                "type": "array"
-              },
-              "history": {
-                "items": {
-                  "$ref": "#/components/schemas/FolderStation"
-                },
-                "title": "History",
-                "type": "array"
-              },
-              "next_stops": {
-                "items": {
-                  "$ref": "#/components/schemas/CourseNextStop"
-                },
-                "title": "Next Stops",
-                "type": "array"
-              },
-              "office": {
-                "title": "Office",
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "proposal": {
-                "title": "Proposal",
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "sections": {
-                "items": {
-                  "$ref": "#/components/schemas/FolderSection"
-                },
-                "title": "Sections",
-                "type": "array"
-              },
-              "template_number": {
-                "title": "Template Number",
-                "type": [
-                  "string",
-                  "null"
-                ]
-              }
-            },
-            "required": [
-              "template_number",
-              "applicant",
-              "office",
-              "proposal",
-              "sections",
-              "amendments",
-              "history",
-              "next_stops",
-              "documents"
-            ],
-            "title": "FolderFacts",
-            "type": [
-              "object",
-              "null"
-            ]
-          },
-          "important": {
-            "title": "Important",
-            "type": "boolean"
-          },
-          "important_reason": {
-            "title": "Important Reason",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "item_number": {
-            "title": "Item Number",
-            "type": "string"
-          },
-          "short_title": {
-            "title": "Short Title",
-            "type": "string"
-          },
-          "stage": {
-            "title": "Stage",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "summary": {
-            "title": "Summary",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "type_label": {
-            "title": "Type Label",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "item_number",
-          "stage",
-          "short_title",
-          "type_label",
-          "important",
-          "important_reason",
-          "cost_label",
-          "summary",
-          "facts"
-        ],
-        "title": "FolderItem",
-        "type": "object"
-      },
-      "FolderSection": {
-        "properties": {
-          "key": {
-            "title": "Key",
-            "type": "string"
-          },
-          "none": {
-            "title": "None",
-            "type": "boolean"
-          },
-          "statements": {
-            "items": {
-              "$ref": "#/components/schemas/FolderStatement"
-            },
-            "title": "Statements",
-            "type": "array"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          }
-        },
-        "required": [
-          "key",
-          "title",
-          "none",
-          "statements"
-        ],
-        "title": "FolderSection",
-        "type": "object"
-      },
-      "FolderStatement": {
-        "description": "One sentence from the documents; ``list_no`` and ``page`` say where it\nstands, ``url`` opens that page.",
-        "properties": {
-          "date": {
-            "title": "Date",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "kind": {
-            "title": "Kind",
-            "type": "string"
-          },
-          "list_no": {
-            "title": "List No",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "page": {
-            "title": "Page",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "text": {
-            "title": "Text",
-            "type": "string"
-          },
-          "url": {
-            "title": "Url",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "text",
-          "kind",
-          "date",
-          "list_no",
-          "page",
-          "url"
-        ],
-        "title": "FolderStatement",
-        "type": "object"
-      },
-      "FolderStation": {
-        "description": "An earlier session that dealt with the matter.",
-        "properties": {
-          "committee": {
-            "title": "Committee",
-            "type": "string"
-          },
-          "item_number": {
-            "title": "Item Number",
-            "type": "string"
-          },
-          "ksinr": {
-            "title": "Ksinr",
-            "type": "integer"
-          },
-          "outcome": {
-            "title": "Outcome",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "session_date": {
-            "title": "Session Date",
-            "type": "string"
-          },
-          "text": {
-            "title": "Text",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "vote": {
-            "title": "Vote",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "ksinr",
-          "committee",
-          "session_date",
-          "item_number",
-          "outcome",
-          "vote",
-          "text"
-        ],
-        "title": "FolderStation",
-        "type": "object"
-      },
       "FollowLinkRequest": {
         "description": "The token from the link in the mail.",
         "properties": {
@@ -24706,6 +24603,57 @@
           "name"
         ],
         "title": "FollowRequest",
+        "type": "object"
+      },
+      "FollowStationPage": {
+        "description": "Where a station of a followed template stands on Ratslotse: a decision,\nan agenda item, or — with neither — just the session.",
+        "properties": {
+          "decision_id": {
+            "title": "Decision Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "has_protocol": {
+            "title": "Has Protocol",
+            "type": "boolean"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "outcome": {
+            "enum": [
+              "accepted",
+              "rejected",
+              "postponed",
+              "noted",
+              "no_decision",
+              "settled"
+            ],
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ksinr",
+          "decision_id",
+          "item_number",
+          "outcome",
+          "has_protocol"
+        ],
+        "title": "FollowStationPage",
         "type": "object"
       },
       "ForgotPasswordRequest": {
@@ -27499,6 +27447,96 @@
         "title": "JourneyStop",
         "type": "object"
       },
+      "LandingContent": {
+        "description": "What the start page shows of the council (``council/landing.py``).",
+        "properties": {
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Keywords",
+            "type": "array"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/LandingPoint"
+            },
+            "title": "Points",
+            "type": "array"
+          }
+        },
+        "required": [
+          "points",
+          "keywords"
+        ],
+        "title": "LandingContent",
+        "type": "object"
+      },
+      "LandingPoint": {
+        "description": "One of the items under „Zuletzt im Rat“ on the start page.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "image": {
+            "title": "Image",
+            "type": "string"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "own_page": {
+            "title": "Own Page",
+            "type": "boolean"
+          },
+          "preliminary": {
+            "title": "Preliminary",
+            "type": "boolean"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ksinr",
+          "item_number",
+          "own_page",
+          "title",
+          "sentence",
+          "committee",
+          "session_date",
+          "outcome",
+          "preliminary",
+          "image"
+        ],
+        "title": "LandingPoint",
+        "type": "object"
+      },
       "LimitsUpdate": {
         "description": "Admin-steuerbare Frage-Limits je Konto: Recherchen/Tag (None = Standard,\n0 = unbegrenzt, sonst eigenes Tageslimit) + Rate-Limit-Befreiung.",
         "properties": {
@@ -29806,6 +29844,35 @@
         "title": "MoneyDriver",
         "type": "object"
       },
+      "MotionResults": {
+        "description": "What became of a faction's motions, without the changes of its own seats\nin the committees: the sum is therefore at most ``PreviousFaction.motions``.",
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "integer"
+          },
+          "noted": {
+            "title": "Noted",
+            "type": "integer"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "rejected": {
+            "title": "Rejected",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accepted",
+          "noted",
+          "open",
+          "rejected"
+        ],
+        "title": "MotionResults",
+        "type": "object"
+      },
       "Movement": {
         "description": "Eine Idee, die mehrere andere Räte hatten.",
         "properties": {
@@ -30193,6 +30260,13 @@
             "title": "Counts",
             "type": "object"
           },
+          "field_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Field Counts",
+            "type": "object"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/Movement"
@@ -30219,7 +30293,8 @@
           "page",
           "per_page",
           "axis",
-          "counts"
+          "counts",
+          "field_counts"
         ],
         "title": "MovementsResponse",
         "type": "object"
@@ -30373,6 +30448,10 @@
             "title": "Kind",
             "type": "string"
           },
+          "sealed_key": {
+            "title": "Sealed Key",
+            "type": "string"
+          },
           "target": {
             "description": "Wozu eine Notiz gehört, in Worten — öffentliche Ratsdaten, damit eine\nÜbersicht aller Notizen sagt, worum es jeweils geht.",
             "properties": {
@@ -30382,6 +30461,10 @@
                   "string",
                   "null"
                 ]
+              },
+              "gone": {
+                "title": "Gone",
+                "type": "boolean"
               },
               "session_date": {
                 "title": "Session Date",
@@ -30430,6 +30513,7 @@
         "required": [
           "target_kind",
           "target_key",
+          "sealed_key",
           "kind",
           "iv",
           "ciphertext",
@@ -30551,6 +30635,14 @@
             "minimum": 1.0,
             "title": "Key Version",
             "type": "integer"
+          },
+          "title": {
+            "maxLength": 2000,
+            "title": "Title",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "version": {
             "minimum": 0.0,
@@ -31004,6 +31096,10 @@
               "null"
             ]
           },
+          "gone": {
+            "title": "Gone",
+            "type": "boolean"
+          },
           "session_date": {
             "title": "Session Date",
             "type": [
@@ -31038,7 +31134,7 @@
         "type": "object"
       },
       "NotifyKind": {
-        "description": "Ein Anlass samt Beschriftung — die Oberfläche soll keine zweite Liste\npflegen müssen. ``parent`` ist gesetzt, wenn der Anlass eine Unter-Option\neines anderen ist.",
+        "description": "Ein Anlass samt Beschriftung — die Oberfläche soll keine zweite Liste\npflegen müssen. ``parent`` ist gesetzt, wenn der Anlass eine Unter-Option\neines anderen ist; ``group`` ist die Überschrift, unter der er steht,\n``when`` der Zeitpunkt in wenigen Wörtern.",
         "properties": {
           "default": {
             "title": "Default",
@@ -31047,6 +31143,10 @@
           "enabled": {
             "title": "Enabled",
             "type": "boolean"
+          },
+          "group": {
+            "title": "Group",
+            "type": "string"
           },
           "hint": {
             "title": "Hint",
@@ -31066,6 +31166,13 @@
               "string",
               "null"
             ]
+          },
+          "sample": {
+            "$ref": "#/components/schemas/NotifySample"
+          },
+          "when": {
+            "title": "When",
+            "type": "string"
           }
         },
         "required": [
@@ -31074,7 +31181,10 @@
           "hint",
           "default",
           "enabled",
-          "parent"
+          "parent",
+          "group",
+          "when",
+          "sample"
         ],
         "title": "NotifyKind",
         "type": "object"
@@ -31117,6 +31227,25 @@
           "prefs"
         ],
         "title": "NotifyPrefsIn",
+        "type": "object"
+      },
+      "NotifySample": {
+        "description": "A real message of this kind, for the preview in the settings.",
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "body"
+        ],
+        "title": "NotifySample",
         "type": "object"
       },
       "NotifySettings": {
@@ -31757,6 +31886,28 @@
           }
         },
         "title": "OnboardingUpdate",
+        "type": "object"
+      },
+      "OverviewSeen": {
+        "description": "``previous``: when the overview was last looked at before this call,\nnull for never. Sent back it takes the look back.",
+        "properties": {
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "previous": {
+            "title": "Previous",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "previous"
+        ],
+        "title": "OverviewSeen",
         "type": "object"
       },
       "PageQuestions": {
@@ -32676,6 +32827,20 @@
           "before_council"
         ],
         "title": "PersonCouncil",
+        "type": "object"
+      },
+      "PersonGone": {
+        "description": "Whether the page of a person is no longer offered. The website asks\nbefore it renders, so that the page itself answers 410.",
+        "properties": {
+          "gone": {
+            "title": "Gone",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "gone"
+        ],
+        "title": "PersonGone",
         "type": "object"
       },
       "PersonSession": {
@@ -33725,6 +33890,9 @@
             "title": "Policy Field",
             "type": "string"
           },
+          "report_brief": {
+            "$ref": "#/components/schemas/PlanReportBrief"
+          },
           "report_count": {
             "title": "Report Count",
             "type": "integer"
@@ -33852,6 +34020,7 @@
           "report_note",
           "lane",
           "report_count",
+          "report_brief",
           "successor",
           "measure_count",
           "report_state",
@@ -35451,6 +35620,9 @@
               "null"
             ]
           },
+          "report_brief": {
+            "$ref": "#/components/schemas/PlanReportBrief"
+          },
           "report_count": {
             "title": "Report Count",
             "type": "integer"
@@ -35901,6 +36073,7 @@
           "report_note",
           "lane",
           "report_count",
+          "report_brief",
           "successor",
           "measure_count",
           "report_state",
@@ -36486,6 +36659,13 @@
             "title": "Date",
             "type": "string"
           },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "kind": {
             "enum": [
               "adoption",
@@ -36501,6 +36681,10 @@
             "title": "Oral",
             "type": "boolean"
           },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
           "x": {
             "title": "X",
             "type": "number"
@@ -36510,7 +36694,9 @@
           "x",
           "date",
           "kind",
-          "oral"
+          "oral",
+          "title",
+          "decision_id"
         ],
         "title": "PlanLaneMark",
         "type": "object"
@@ -37487,6 +37673,28 @@
           "decision_id"
         ],
         "title": "PlanReport",
+        "type": "object"
+      },
+      "PlanReportBrief": {
+        "description": "Two short lines per row: \"12 Berichte\" / \"zuletzt 08.10.2026\".",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "head": {
+            "title": "Head",
+            "type": "string"
+          }
+        },
+        "required": [
+          "head",
+          "detail"
+        ],
+        "title": "PlanReportBrief",
         "type": "object"
       },
       "PlanReportState": {
@@ -40289,6 +40497,121 @@
         "title": "PrefacePlan",
         "type": "object"
       },
+      "PreparationDate": {
+        "description": "The next date of a committee whose agenda is not out yet.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "session_time": {
+            "title": "Session Time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ksinr",
+          "committee",
+          "session_date",
+          "session_time"
+        ],
+        "title": "PreparationDate",
+        "type": "object"
+      },
+      "PreparationSession": {
+        "description": "A session of one's own committee with its agenda out.",
+        "properties": {
+          "closed_items": {
+            "title": "Closed Items",
+            "type": "integer"
+          },
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "highlights": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Highlights",
+            "type": "array"
+          },
+          "items": {
+            "title": "Items",
+            "type": "integer"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "location": {
+            "title": "Location",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "office": {
+            "enum": [
+              "chair",
+              "deputy"
+            ],
+            "title": "Office",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "other_items": {
+            "title": "Other Items",
+            "type": "integer"
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "session_time": {
+            "title": "Session Time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voting": {
+            "title": "Voting",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ksinr",
+          "committee",
+          "session_date",
+          "session_time",
+          "location",
+          "office",
+          "voting",
+          "items",
+          "other_items",
+          "closed_items",
+          "highlights"
+        ],
+        "title": "PreparationSession",
+        "type": "object"
+      },
       "PreviewImage": {
         "description": "A picture of the page itself for the link card; ``url`` is a path.",
         "properties": {
@@ -40345,6 +40668,9 @@
             "title": "Partners",
             "type": "array"
           },
+          "results": {
+            "$ref": "#/components/schemas/MotionResults"
+          },
           "short": {
             "title": "Short",
             "type": "string"
@@ -40364,6 +40690,7 @@
           "color",
           "color_dark",
           "motions",
+          "results",
           "amendments_accepted",
           "amendments_decided",
           "topics",
@@ -40541,6 +40868,10 @@
             "title": "Limit",
             "type": "integer"
           },
+          "matters_total": {
+            "title": "Matters Total",
+            "type": "integer"
+          },
           "offset": {
             "title": "Offset",
             "type": "integer"
@@ -40552,6 +40883,101 @@
           "searched": {
             "title": "Searched",
             "type": "string"
+          },
+          "topic": {
+            "properties": {
+              "kind": {
+                "title": "Kind",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "n": {
+                "title": "N",
+                "type": "integer"
+              },
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "slug": {
+                "title": "Slug",
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug",
+              "name",
+              "kind",
+              "n"
+            ],
+            "title": "PublicSearchTopic",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "topic_page": {
+            "description": "The curated topic page a search means, with one sentence on what it is.",
+            "properties": {
+              "image": {
+                "properties": {
+                  "alt": {
+                    "title": "Alt",
+                    "type": "string"
+                  },
+                  "credit": {
+                    "title": "Credit",
+                    "type": "string"
+                  },
+                  "credit_url": {
+                    "title": "Credit Url",
+                    "type": "string"
+                  },
+                  "small": {
+                    "title": "Small",
+                    "type": "string"
+                  },
+                  "url": {
+                    "title": "Url",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "url",
+                  "alt"
+                ],
+                "title": "TopicPageImage",
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "lead": {
+                "title": "Lead",
+                "type": "string"
+              },
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "slug": {
+                "title": "Slug",
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug",
+              "name",
+              "image",
+              "lead"
+            ],
+            "title": "SearchTopicPage",
+            "type": [
+              "object",
+              "null"
+            ]
           },
           "topics": {
             "items": {
@@ -40572,7 +40998,8 @@
           "offset",
           "limit",
           "decisions",
-          "topics"
+          "topics",
+          "topic"
         ],
         "title": "PublicSearch",
         "type": "object"
@@ -40617,6 +41044,13 @@
               "string",
               "null"
             ]
+          },
+          "stations": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionStation"
+            },
+            "title": "Stations",
+            "type": "array"
           },
           "summary": {
             "title": "Summary",
@@ -41151,6 +41585,24 @@
         "title": "QuizAnswerIn",
         "type": "object"
       },
+      "QuizAnswered": {
+        "properties": {
+          "correct": {
+            "title": "Correct",
+            "type": "boolean"
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "correct",
+          "points"
+        ],
+        "title": "QuizAnswered",
+        "type": "object"
+      },
       "QuizArea": {
         "description": "Ein Eintrag im Gebiets-Katalog. Die drei Listen (Wahlbereiche,\nOrtsbereiche, Themen) teilen sich diese Form — was nur eine davon trägt,\nist ``NotRequired``. Vollständig aufgeschrieben, weil ein fehlendes Feld\nhier still aus der Antwort verschwindet.",
         "properties": {
@@ -41466,8 +41918,15 @@
         "type": "object"
       },
       "QuizDailyRound": {
-        "description": "``done`` ist KEIN Flag, sondern das Ergebnis des Tages — oder ``None``,\nsolange die Challenge offen ist.",
+        "description": "``done`` ist KEIN Flag, sondern das Ergebnis des Tages — oder ``None``,\nsolange die Challenge offen ist. ``answered``: the results of the first\nquestions, if the round was interrupted earlier today.",
         "properties": {
+          "answered": {
+            "items": {
+              "$ref": "#/components/schemas/QuizAnswered"
+            },
+            "title": "Answered",
+            "type": "array"
+          },
           "day": {
             "title": "Day",
             "type": "string"
@@ -41522,7 +41981,8 @@
         "required": [
           "day",
           "done",
-          "questions"
+          "questions",
+          "answered"
         ],
         "title": "QuizDailyRound",
         "type": "object"
@@ -42653,6 +43113,10 @@
                   "null"
                 ]
               },
+              "sound": {
+                "title": "Sound",
+                "type": "boolean"
+              },
               "src": {
                 "title": "Src",
                 "type": "string"
@@ -42665,7 +43129,8 @@
               "aspect",
               "poster",
               "cover",
-              "duration"
+              "duration",
+              "sound"
             ],
             "title": "ReleaseMedia",
             "type": [
@@ -42709,6 +43174,10 @@
                   "null"
                 ]
               },
+              "sound": {
+                "title": "Sound",
+                "type": "boolean"
+              },
               "src": {
                 "title": "Src",
                 "type": "string"
@@ -42721,7 +43190,8 @@
               "aspect",
               "poster",
               "cover",
-              "duration"
+              "duration",
+              "sound"
             ],
             "title": "ReleaseMedia",
             "type": [
@@ -42799,6 +43269,10 @@
               "null"
             ]
           },
+          "sound": {
+            "title": "Sound",
+            "type": "boolean"
+          },
           "src": {
             "title": "Src",
             "type": "string"
@@ -42811,7 +43285,8 @@
           "aspect",
           "poster",
           "cover",
-          "duration"
+          "duration",
+          "sound"
         ],
         "title": "ReleaseMedia",
         "type": "object"
@@ -42828,6 +43303,13 @@
             },
             "title": "Highlights",
             "type": "array"
+          },
+          "logo": {
+            "title": "Logo",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "teaser": {
             "title": "Teaser",
@@ -42850,6 +43332,7 @@
           "date",
           "title",
           "teaser",
+          "logo",
           "highlights"
         ],
         "title": "ReleaseNews",
@@ -45827,6 +46310,64 @@
         "title": "ScreenContext",
         "type": "object"
       },
+      "SearchTopicPage": {
+        "description": "The curated topic page a search means, with one sentence on what it is.",
+        "properties": {
+          "image": {
+            "properties": {
+              "alt": {
+                "title": "Alt",
+                "type": "string"
+              },
+              "credit": {
+                "title": "Credit",
+                "type": "string"
+              },
+              "credit_url": {
+                "title": "Credit Url",
+                "type": "string"
+              },
+              "small": {
+                "title": "Small",
+                "type": "string"
+              },
+              "url": {
+                "title": "Url",
+                "type": "string"
+              }
+            },
+            "required": [
+              "url",
+              "alt"
+            ],
+            "title": "TopicPageImage",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "lead": {
+            "title": "Lead",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "image",
+          "lead"
+        ],
+        "title": "SearchTopicPage",
+        "type": "object"
+      },
       "SeenIn": {
         "description": "Was im Rückblick als gesehen gelten soll.\n\nMit ``ids`` genau diese Einträge, sonst alle des Fensters — eingeschränkt\nauf ``kind`` und ``committee``, wenn gesetzt (eine Gremiengruppe).",
         "properties": {
@@ -46091,10 +46632,7 @@
           },
           "ksinr": {
             "title": "Ksinr",
-            "type": [
-              "integer",
-              "null"
-            ]
+            "type": "integer"
           },
           "live_state": {
             "$ref": "#/components/schemas/LiveState"
@@ -46179,128 +46717,6 @@
         "title": "SessionDetail",
         "type": "object"
       },
-      "SessionFolder": {
-        "description": "A session as one document (``app/session_folder.py``).",
-        "properties": {
-          "closed_count": {
-            "title": "Closed Count",
-            "type": "integer"
-          },
-          "committee": {
-            "title": "Committee",
-            "type": "string"
-          },
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/FolderItem"
-            },
-            "title": "Items",
-            "type": "array"
-          },
-          "ksinr": {
-            "title": "Ksinr",
-            "type": "integer"
-          },
-          "location": {
-            "title": "Location",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "session_date": {
-            "title": "Session Date",
-            "type": "string"
-          },
-          "session_time": {
-            "title": "Session Time",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "summary": {
-            "title": "Summary",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "ksinr",
-          "committee",
-          "session_date",
-          "session_time",
-          "location",
-          "summary",
-          "closed_count",
-          "items"
-        ],
-        "title": "SessionFolder",
-        "type": "object"
-      },
-      "SessionFolderChoice": {
-        "description": "One session to open the folder of.",
-        "properties": {
-          "committee": {
-            "title": "Committee",
-            "type": "string"
-          },
-          "ksinr": {
-            "title": "Ksinr",
-            "type": "integer"
-          },
-          "own": {
-            "title": "Own",
-            "type": "boolean"
-          },
-          "session_date": {
-            "title": "Session Date",
-            "type": "string"
-          },
-          "session_time": {
-            "title": "Session Time",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "ksinr",
-          "committee",
-          "session_date",
-          "session_time",
-          "own"
-        ],
-        "title": "SessionFolderChoice",
-        "type": "object"
-      },
-      "SessionFolders": {
-        "properties": {
-          "recent": {
-            "items": {
-              "$ref": "#/components/schemas/SessionFolderChoice"
-            },
-            "title": "Recent",
-            "type": "array"
-          },
-          "upcoming": {
-            "items": {
-              "$ref": "#/components/schemas/SessionFolderChoice"
-            },
-            "title": "Upcoming",
-            "type": "array"
-          }
-        },
-        "required": [
-          "upcoming",
-          "recent"
-        ],
-        "title": "SessionFolders",
-        "type": "object"
-      },
       "SessionItemDetail": {
         "description": "Ein Tagesordnungspunkt auf seiner eigenen Seite\n(``docs/plan-sitzungsseite-kurs.md``, Schritt 4). ``decision_id`` steht,\nsobald das Protokoll einen Beschluss dazu hat — dann führt die Seite zur\nBeschluss-Seite (Plan 3.9). ``position``/``count``: der wievielte Punkt\nder Sitzung (Formalien als einer).",
         "properties": {
@@ -46342,6 +46758,20 @@
             "title": "Decision Id",
             "type": [
               "integer",
+              "null"
+            ]
+          },
+          "decision_outcome": {
+            "title": "Decision Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "decision_vote": {
+            "title": "Decision Vote",
+            "type": [
+              "string",
               "null"
             ]
           },
@@ -46439,6 +46869,13 @@
           },
           "program_stances": {
             "$ref": "#/components/schemas/ItemProgramStances"
+          },
+          "report": {
+            "items": {
+              "$ref": "#/components/schemas/SessionReportPart"
+            },
+            "title": "Report",
+            "type": "array"
           },
           "session_date": {
             "title": "Session Date",
@@ -46784,6 +47221,55 @@
           "total"
         ],
         "title": "SessionList",
+        "type": "object"
+      },
+      "SessionPreparation": {
+        "description": "The sessions one's own committees have ahead (``app/session_preparation.py``).",
+        "properties": {
+          "dates": {
+            "items": {
+              "$ref": "#/components/schemas/PreparationDate"
+            },
+            "title": "Dates",
+            "type": "array"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/CouncilPersonGroup"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "person": {
+            "title": "Person",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/PreparationSession"
+            },
+            "title": "Recent",
+            "type": "array"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/PreparationSession"
+            },
+            "title": "Sessions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "person",
+          "people",
+          "sessions",
+          "dates",
+          "recent"
+        ],
+        "title": "SessionPreparation",
         "type": "object"
       },
       "SessionReportEntry": {
@@ -47164,6 +47650,10 @@
                   "null"
                 ]
               },
+              "gone": {
+                "title": "Gone",
+                "type": "boolean"
+              },
               "session_date": {
                 "title": "Session Date",
                 "type": [
@@ -47266,6 +47756,14 @@
             ],
             "title": "Target Kind",
             "type": "string"
+          },
+          "title": {
+            "maxLength": 2000,
+            "title": "Title",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -48644,6 +49142,60 @@
             "title": "Kvonr",
             "type": "integer"
           },
+          "last_page": {
+            "description": "Where a station of a followed template stands on Ratslotse: a decision,\nan agenda item, or — with neither — just the session.",
+            "properties": {
+              "decision_id": {
+                "title": "Decision Id",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "has_protocol": {
+                "title": "Has Protocol",
+                "type": "boolean"
+              },
+              "item_number": {
+                "title": "Item Number",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ksinr": {
+                "title": "Ksinr",
+                "type": "integer"
+              },
+              "outcome": {
+                "enum": [
+                  "accepted",
+                  "rejected",
+                  "postponed",
+                  "noted",
+                  "no_decision",
+                  "settled"
+                ],
+                "title": "Outcome",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "ksinr",
+              "decision_id",
+              "item_number",
+              "outcome",
+              "has_protocol"
+            ],
+            "title": "FollowStationPage",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "letzte": {
             "description": "Eine Station der Beratungsfolge, wie ``get_beratungen`` sie liefert.",
             "properties": {
@@ -48700,6 +49252,10 @@
               "object",
               "null"
             ]
+          },
+          "matter_title": {
+            "title": "Matter Title",
+            "type": "string"
           },
           "n_stationen": {
             "title": "N Stationen",
@@ -48762,6 +49318,60 @@
               "null"
             ]
           },
+          "next_page": {
+            "description": "Where a station of a followed template stands on Ratslotse: a decision,\nan agenda item, or — with neither — just the session.",
+            "properties": {
+              "decision_id": {
+                "title": "Decision Id",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "has_protocol": {
+                "title": "Has Protocol",
+                "type": "boolean"
+              },
+              "item_number": {
+                "title": "Item Number",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ksinr": {
+                "title": "Ksinr",
+                "type": "integer"
+              },
+              "outcome": {
+                "enum": [
+                  "accepted",
+                  "rejected",
+                  "postponed",
+                  "noted",
+                  "no_decision",
+                  "settled"
+                ],
+                "title": "Outcome",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "ksinr",
+              "decision_id",
+              "item_number",
+              "outcome",
+              "has_protocol"
+            ],
+            "title": "FollowStationPage",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "notified_at": {
             "title": "Notified At",
             "type": [
@@ -48798,7 +49408,10 @@
           "url",
           "n_stationen",
           "naechste",
-          "letzte"
+          "letzte",
+          "matter_title",
+          "last_page",
+          "next_page"
         ],
         "title": "TemplateFollow",
         "type": "object"
@@ -50455,12 +51068,17 @@
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "topic_name": {
+            "title": "Topic Name",
+            "type": "string"
           }
         },
         "required": [
           "key",
           "title",
-          "page_slug"
+          "page_slug",
+          "topic_name"
         ],
         "title": "ThemenakteLink",
         "type": "object"
@@ -51484,6 +52102,140 @@
         "title": "TodaySession",
         "type": "object"
       },
+      "TodayTopicHit": {
+        "description": "A new hit in the review on „Heute\": one row per matter, with every topic\nof the account it is new in. The fields are those of its last station.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "decision_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Decision Ids",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "image_key": {
+            "title": "Image Key",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "accepted",
+              "rejected",
+              "postponed",
+              "noted",
+              "no_decision",
+              "settled"
+            ],
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "policy_field": {
+            "title": "Policy Field",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/TodayTopicName"
+            },
+            "title": "Topics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "decision_ids",
+          "title",
+          "committee",
+          "session_date",
+          "outcome",
+          "policy_field",
+          "image_key",
+          "topics"
+        ],
+        "title": "TodayTopicHit",
+        "type": "object"
+      },
+      "TodayTopicHits": {
+        "properties": {
+          "hits": {
+            "items": {
+              "$ref": "#/components/schemas/TodayTopicHit"
+            },
+            "title": "Hits",
+            "type": "array"
+          },
+          "matter_count": {
+            "title": "Matter Count",
+            "type": "integer"
+          },
+          "topic_count": {
+            "title": "Topic Count",
+            "type": "integer"
+          },
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/TodayTopicName"
+            },
+            "title": "Topics",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "matter_count",
+          "topic_count",
+          "topics",
+          "hits"
+        ],
+        "title": "TodayTopicHits",
+        "type": "object"
+      },
+      "TodayTopicName": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "TodayTopicName",
+        "type": "object"
+      },
       "TodayUpdate": {
         "properties": {
           "arrived": {
@@ -51574,6 +52326,77 @@
         "title": "TodayUpdateGroup",
         "type": "object"
       },
+      "TodayUpdateItem": {
+        "properties": {
+          "arrived": {
+            "title": "Arrived",
+            "type": "string"
+          },
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "decision_count": {
+            "title": "Decision Count",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "item_count": {
+            "title": "Item Count",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "protocol",
+              "agenda",
+              "agenda_change"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "outcomes": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "accepted",
+                "rejected",
+                "postponed",
+                "noted",
+                "no_decision",
+                "settled"
+              ]
+            },
+            "title": "Outcomes",
+            "type": "object"
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "ksinr",
+          "arrived",
+          "committee",
+          "session_date",
+          "decision_count",
+          "outcomes",
+          "item_count"
+        ],
+        "title": "TodayUpdateItem",
+        "type": "object"
+      },
       "TodayUpdates": {
         "properties": {
           "counts": {
@@ -51600,7 +52423,7 @@
           },
           "items": {
             "items": {
-              "$ref": "#/components/schemas/TodayUpdate"
+              "$ref": "#/components/schemas/TodayUpdateItem"
             },
             "title": "Items",
             "type": "array"
@@ -51753,6 +52576,33 @@
           "committees"
         ],
         "title": "ToolCommittees",
+        "type": "object"
+      },
+      "TopicCreateIn": {
+        "description": "``POST /topics``. With ``describe`` the name is enough: the answer comes\nat once, the description is written from the decisions afterwards — the\nbell on a page has nobody waiting in front of a form.",
+        "properties": {
+          "describe": {
+            "default": false,
+            "title": "Describe",
+            "type": "boolean"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Description",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "TopicCreateIn",
         "type": "object"
       },
       "TopicDecision": {
@@ -52255,6 +53105,61 @@
         "title": "TopicMatter",
         "type": "object"
       },
+      "TopicMatterOut": {
+        "description": "One row of the topic card since 12/2026: a matter with all its stations\nthat match the topic. Committee and council decide the same thing within a\nweek; as two rows it read like a repetition.",
+        "properties": {
+          "committees": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Committees",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "new_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "New Ids",
+            "type": "array"
+          },
+          "outcome": {
+            "enum": [
+              "accepted",
+              "rejected",
+              "postponed",
+              "noted",
+              "no_decision",
+              "settled"
+            ],
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "session_date",
+          "committees",
+          "new_ids"
+        ],
+        "title": "TopicMatterOut",
+        "type": "object"
+      },
       "TopicOut": {
         "properties": {
           "created_at": {
@@ -52341,6 +53246,14 @@
             "title": "Recent Hits",
             "type": "array"
           },
+          "recent_matters": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/TopicMatterOut"
+            },
+            "title": "Recent Matters",
+            "type": "array"
+          },
           "unread_count": {
             "default": 0,
             "title": "Unread Count",
@@ -52362,6 +53275,105 @@
           "created_at"
         ],
         "title": "TopicOut",
+        "type": "object"
+      },
+      "TopicPageCard": {
+        "properties": {
+          "image": {
+            "properties": {
+              "alt": {
+                "title": "Alt",
+                "type": "string"
+              },
+              "credit": {
+                "title": "Credit",
+                "type": "string"
+              },
+              "credit_url": {
+                "title": "Credit Url",
+                "type": "string"
+              },
+              "small": {
+                "title": "Small",
+                "type": "string"
+              },
+              "url": {
+                "title": "Url",
+                "type": "string"
+              }
+            },
+            "required": [
+              "url",
+              "alt"
+            ],
+            "title": "TopicPageImage",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "image"
+        ],
+        "title": "TopicPageCard",
+        "type": "object"
+      },
+      "TopicPageImage": {
+        "properties": {
+          "alt": {
+            "title": "Alt",
+            "type": "string"
+          },
+          "credit": {
+            "title": "Credit",
+            "type": "string"
+          },
+          "credit_url": {
+            "title": "Credit Url",
+            "type": "string"
+          },
+          "small": {
+            "title": "Small",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "alt"
+        ],
+        "title": "TopicPageImage",
+        "type": "object"
+      },
+      "TopicPages": {
+        "description": "The curated topic pages (``council/themenakten.py``); empty with the\nflag ``themenseiten`` off.",
+        "properties": {
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/TopicPageCard"
+            },
+            "title": "Pages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pages"
+        ],
+        "title": "TopicPages",
         "type": "object"
       },
       "TopicQuestion": {
@@ -52807,6 +53819,43 @@
         "title": "TrendField",
         "type": "object"
       },
+      "TrendFollows": {
+        "description": "Templates a committee and then the council voted on.",
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "integer"
+          },
+          "rejected": {
+            "title": "Rejected",
+            "type": "integer"
+          },
+          "since_year": {
+            "title": "Since Year",
+            "type": "integer"
+          },
+          "templates": {
+            "title": "Templates",
+            "type": "integer"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/TrendTurn"
+            },
+            "title": "Turns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "since_year",
+          "templates",
+          "accepted",
+          "rejected",
+          "turns"
+        ],
+        "title": "TrendFollows",
+        "type": "object"
+      },
       "TrendItem": {
         "description": "An agenda item, shortened to its subject.",
         "properties": {
@@ -52859,11 +53908,16 @@
               "string",
               "null"
             ]
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
           }
         },
         "required": [
           "field",
-          "counts"
+          "counts",
+          "total"
         ],
         "title": "TrendLayer",
         "type": "object"
@@ -52955,6 +54009,33 @@
           "sheets"
         ],
         "title": "TrendPile",
+        "type": "object"
+      },
+      "TrendSecondTry": {
+        "description": "A matter the council first rejected and later adopted, chosen by hand.",
+        "properties": {
+          "accepted": {
+            "$ref": "#/components/schemas/TrendVoice"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "rejected": {
+            "$ref": "#/components/schemas/TrendVoice"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "note",
+          "rejected",
+          "accepted"
+        ],
+        "title": "TrendSecondTry",
         "type": "object"
       },
       "TrendSheet": {
@@ -53207,6 +54288,61 @@
         "title": "TrendTopicLink",
         "type": "object"
       },
+      "TrendTurn": {
+        "description": "A template on which the council decided other than its committee.",
+        "properties": {
+          "committee": {
+            "$ref": "#/components/schemas/TrendVoice"
+          },
+          "council": {
+            "$ref": "#/components/schemas/TrendVoice"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "committee",
+          "council"
+        ],
+        "title": "TrendTurn",
+        "type": "object"
+      },
+      "TrendVoice": {
+        "description": "One of two decisions on the same matter.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": "integer"
+          },
+          "outcome": {
+            "enum": [
+              "accepted",
+              "rejected"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_id",
+          "date",
+          "committee",
+          "outcome"
+        ],
+        "title": "TrendVoice",
+        "type": "object"
+      },
       "TrendVote": {
         "properties": {
           "date": {
@@ -53315,6 +54451,49 @@
         "title": "TrendWord",
         "type": "object"
       },
+      "TrendWordChange": {
+        "description": "Two words for much the same thing: minutes per year that hold them.",
+        "properties": {
+          "after": {
+            "title": "After",
+            "type": "string"
+          },
+          "after_counts": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "After Counts",
+            "type": "array"
+          },
+          "before": {
+            "title": "Before",
+            "type": "string"
+          },
+          "before_counts": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Before Counts",
+            "type": "array"
+          },
+          "since": {
+            "title": "Since",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "before",
+          "after",
+          "before_counts",
+          "after_counts",
+          "since"
+        ],
+        "title": "TrendWordChange",
+        "type": "object"
+      },
       "TrendWordItem": {
         "properties": {
           "committee": {
@@ -53343,6 +54522,13 @@
             "title": "Ksinr",
             "type": "integer"
           },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/TrendWordSession"
+            },
+            "title": "Sessions",
+            "type": "array"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -53354,7 +54540,8 @@
           "committee",
           "ksinr",
           "item_number",
-          "contributions"
+          "contributions",
+          "sessions"
         ],
         "title": "TrendWordItem",
         "type": "object"
@@ -53392,6 +54579,66 @@
           "items"
         ],
         "title": "TrendWordItems",
+        "type": "object"
+      },
+      "TrendWordSession": {
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "committee",
+          "ksinr",
+          "item_number"
+        ],
+        "title": "TrendWordSession",
+        "type": "object"
+      },
+      "TrendWordStart": {
+        "description": "What the word search needs before the first word is typed.",
+        "properties": {
+          "first_word": {
+            "$ref": "#/components/schemas/TrendWord"
+          },
+          "new_words": {
+            "items": {
+              "$ref": "#/components/schemas/TrendNewWord"
+            },
+            "title": "New Words",
+            "type": "array"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/TrendSuggestion"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "suggestions",
+          "first_word",
+          "new_words"
+        ],
+        "title": "TrendWordStart",
         "type": "object"
       },
       "TrendsOverview": {
@@ -53449,6 +54696,46 @@
             "title": "First Year",
             "type": "integer"
           },
+          "follows": {
+            "description": "Templates a committee and then the council voted on.",
+            "properties": {
+              "accepted": {
+                "title": "Accepted",
+                "type": "integer"
+              },
+              "rejected": {
+                "title": "Rejected",
+                "type": "integer"
+              },
+              "since_year": {
+                "title": "Since Year",
+                "type": "integer"
+              },
+              "templates": {
+                "title": "Templates",
+                "type": "integer"
+              },
+              "turns": {
+                "items": {
+                  "$ref": "#/components/schemas/TrendTurn"
+                },
+                "title": "Turns",
+                "type": "array"
+              }
+            },
+            "required": [
+              "since_year",
+              "templates",
+              "accepted",
+              "rejected",
+              "turns"
+            ],
+            "title": "TrendFollows",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "last_year": {
             "title": "Last Year",
             "type": "integer"
@@ -53472,6 +54759,13 @@
               "$ref": "#/components/schemas/TrendTopic"
             },
             "title": "Rising",
+            "type": "array"
+          },
+          "second_tries": {
+            "items": {
+              "$ref": "#/components/schemas/TrendSecondTry"
+            },
+            "title": "Second Tries",
             "type": "array"
           },
           "since": {
@@ -53499,18 +54793,25 @@
           "votes_since": {
             "title": "Votes Since",
             "type": "string"
+          },
+          "word_changes": {
+            "items": {
+              "$ref": "#/components/schemas/TrendWordChange"
+            },
+            "title": "Word Changes",
+            "type": "array"
           }
         },
         "required": [
+          "suggestions",
+          "first_word",
+          "new_words",
           "since",
           "curve_ends",
           "first_year",
           "last_year",
           "rising",
           "falling",
-          "suggestions",
-          "first_word",
-          "new_words",
           "votes_since",
           "votes",
           "divided",
@@ -53519,6 +54820,9 @@
           "debates",
           "subjects",
           "evenings",
+          "follows",
+          "second_tries",
+          "word_changes",
           "piles"
         ],
         "title": "TrendsOverview",
@@ -60085,7 +61389,7 @@
     },
     "/api/council/budget/products": {
       "get": {
-        "description": "Produktebene eines Haushaltsjahres — was einzelne Aufgaben kosten,\nsamt Steckbrief (Kurzbeschreibung, Rechtsgrundlage, Spielraum,\nWirkungskreis, Zielgruppe) aus den Teilhaushalts-Plänen.\n\nAus den Teilhaushalts-Plänen des Ratsinformationssystems. Die Abdeckung\nist unvollständig (nicht jeder Teilhaushalt liegt für jedes Jahr als\nauslesbares Dokument vor); ``coverage_percent`` sagt, wie viel der\ngeplanten Aufwendungen die gefundenen Produkte erklären — damit die\nOberfläche das nicht als Vollbild ausgeben kann.\n\n``q``/``office``/``controllability`` filtern **serverseitig**: Mit dem Steckbrief\nträgt jede der knapp 400 Zeilen mehrere hundert Zeichen Fließtext, die\nniemand im Browser sortieren muss. ``number`` holt zusätzlich ein einzelnes\nProdukt — die Steckbrief-Ansicht braucht es auch dann, wenn der gerade\ngesetzte Filter es aus der Liste nähme.\n\n``facets`` liefert die Filterwerte mit Anzahl und dazu, wie viele\nProdukte überhaupt welches Steckbrief-Feld tragen: Die Seite weist die\nLücke aus, statt sie zu verschweigen.\n\nJedes Produkt trägt zusätzlich ``years`` — die Jahrgänge, in denen es im\nBestand steht. Gegen ``all_years`` gehalten wird daraus das\nAbdeckungs-Badge der Trefferliste (H4-04): Ein Produkt, das erst ab 2021\nvorliegt, soll das sagen, statt wie eine durchgehende Reihe auszusehen.\n\nOhne ``year`` gilt das jüngste Jahr mit Produktebene (``all_years[-1]``,\ndieselbe Liste wie ``product_years`` der Übersicht; 404, wenn es keines\ngibt). Seiten, die nur den jüngsten Stand zeigen, müssen so nicht erst die\nJahresliste abwarten, bevor sie fragen dürfen.\n\n``adopted`` nimmt stattdessen das jüngste Jahr, dessen Haushalt\nbeschlossen ist: Der Entwurf für 2027 bringt seine Produkte schon mit,\nwährend die Seite eines Bereichs noch den Plan 2026 zeigt. Gibt es ein\nsolches Jahr nicht, bleibt es beim jüngsten.",
+        "description": "Produktebene eines Haushaltsjahres — was einzelne Aufgaben kosten,\nsamt Steckbrief (Kurzbeschreibung, Rechtsgrundlage, Spielraum,\nWirkungskreis, Zielgruppe) aus den Teilhaushalts-Plänen.\n\nAus den Teilhaushalts-Plänen des Ratsinformationssystems. Die Abdeckung\nist unvollständig (nicht jeder Teilhaushalt liegt für jedes Jahr als\nauslesbares Dokument vor); ``coverage_percent`` sagt, wie viel der\ngeplanten Aufwendungen die gefundenen Produkte erklären — damit die\nOberfläche das nicht als Vollbild ausgeben kann.\n\n``q``/``office``/``controllability`` filtern **serverseitig**: Mit dem Steckbrief\nträgt jede der knapp 400 Zeilen mehrere hundert Zeichen Fließtext, die\nniemand im Browser sortieren muss. ``number`` holt zusätzlich ein einzelnes\nProdukt — die Steckbrief-Ansicht braucht es auch dann, wenn der gerade\ngesetzte Filter es aus der Liste nähme.\n\n``facets`` liefert die Filterwerte mit Anzahl und dazu, wie viele\nProdukte überhaupt welches Steckbrief-Feld tragen: Die Seite weist die\nLücke aus, statt sie zu verschweigen.\n\nJedes Produkt trägt zusätzlich ``years`` — die Jahrgänge, in denen es im\nBestand steht. Gegen ``all_years`` gehalten wird daraus das\nAbdeckungs-Badge der Trefferliste (H4-04): Ein Produkt, das erst ab 2021\nvorliegt, soll das sagen, statt wie eine durchgehende Reihe auszusehen.\n\n``everyday=true`` searches ``q`` with everyday words\n(``council/budget_words.py``): „Standesamt“ finds „Personenstandswesen“,\n„Theater“ the grant for the state theatre. Each product then says in\n``evidence`` where the word was found, and ``search`` names the plan's own\nwords, the municipal company responsible („Schwimmbad“) and grants whose\ntask is not in the list. ``earlier_description`` is the text of an older\nplan where the shown one has none.\n\nOhne ``year`` gilt das jüngste Jahr mit Produktebene (``all_years[-1]``,\ndieselbe Liste wie ``product_years`` der Übersicht; 404, wenn es keines\ngibt). Seiten, die nur den jüngsten Stand zeigen, müssen so nicht erst die\nJahresliste abwarten, bevor sie fragen dürfen.\n\n``adopted`` nimmt stattdessen das jüngste Jahr, dessen Haushalt\nbeschlossen ist: Der Entwurf für 2027 bringt seine Produkte schon mit,\nwährend die Seite eines Bereichs noch den Plan 2026 zeigt. Gibt es ein\nsolches Jahr nicht, bleibt es beim jüngsten.",
         "operationId": "haushalt_produkte_api_council_budget_products_get",
         "parameters": [
           {
@@ -60158,6 +61462,16 @@
                 "string",
                 "null"
               ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "everyday",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Everyday",
+              "type": "boolean"
             }
           },
           {
@@ -61458,6 +62772,17 @@
           },
           {
             "in": "query",
+            "name": "group",
+            "required": false,
+            "schema": {
+              "default": "",
+              "pattern": "^(|matter)$",
+              "title": "Group",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "limit",
             "required": false,
             "schema": {
@@ -62544,6 +63869,28 @@
         ]
       }
     },
+    "/api/council/landing": {
+      "get": {
+        "description": "The latest matters of the council and the words to search for, for the\nstart page (flag ``startseite-suche``). Public: every item has a page\nguests can open. The flag decides in the frontend; the answer is open\neither way.",
+        "operationId": "landing_api_council_landing_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandingContent"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Landing",
+        "tags": [
+          "council"
+        ]
+      }
+    },
     "/api/council/member-directory": {
       "get": {
         "description": "Who sits in the council, who sat in it, and the administration with an\noffice — the public directory (page `/council/person` without a slug).\n\nOnly people in a public function: advisory committee members\n(associations, advisory boards, experts) stay out, like in the sitemap.\nThe app's directory with attendance and filters (`/members`) stays behind\nthe sign-in.",
@@ -62899,6 +64246,49 @@
           }
         },
         "summary": "Person Contact",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/person/{slug}/gone": {
+      "get": {
+        "description": "Is the page of this person gone for good? For the website's proxy, which\nhas to know before it renders: a page cannot set status 410 itself.",
+        "operationId": "person_gone_api_council_person__slug__gone_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonGone"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Person Gone",
         "tags": [
           "council"
         ]
@@ -63309,7 +64699,7 @@
     },
     "/api/council/public-search": {
       "get": {
-        "description": "Keyword search without an account — decisions (newest first) and topic\npages whose name matches. Public, rate-limited per address.",
+        "description": "Keyword search without an account — decisions (newest first, unless\n``sort`` says otherwise) and topic pages whose name matches. Public,\nrate-limited per address. With ``group=matter`` one entry per matter, see\n``decisions``.",
         "operationId": "public_search_api_council_public_search_get",
         "parameters": [
           {
@@ -63333,6 +64723,34 @@
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
+            }
+          },
+          {
+            "description": "`date_desc`: newest first. `importance`: what reaches far first, older ones losing weight. `preview`: for a list with room for three — the words in the title first, then by importance; not for paging.",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "date_desc",
+              "description": "`date_desc`: newest first. `importance`: what reaches far first, older ones losing weight. `preview`: for a list with room for three — the words in the title first, then by importance; not for paging.",
+              "enum": [
+                "date_desc",
+                "importance",
+                "preview"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "group",
+            "required": false,
+            "schema": {
+              "default": "",
+              "pattern": "^(|matter)$",
+              "title": "Group",
+              "type": "string"
             }
           }
         ],
@@ -64333,6 +65751,28 @@
         ]
       }
     },
+    "/api/council/topic-pages": {
+      "get": {
+        "description": "The curated topic pages with their title picture. Public like the\npages themselves.",
+        "operationId": "topic_pages_api_council_topic_pages_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicPages"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Topic Pages",
+        "tags": [
+          "council"
+        ]
+      }
+    },
     "/api/council/trends": {
       "get": {
         "description": "Council activity over time: decisions + € volume per quarter by field, emerging tags.",
@@ -64379,7 +65819,7 @@
     },
     "/api/council/trends/word": {
       "get": {
-        "description": "One word year by year: on the agendas and in the debates.",
+        "description": "One word year by year: on the agendas and in the debates. Public since\n12/2026 (Tim, 28.12.2026), guests are limited per address.",
         "operationId": "trend_word_api_council_trends_word_get",
         "parameters": [
           {
@@ -64423,7 +65863,7 @@
     },
     "/api/council/trends/word/items": {
       "get": {
-        "description": "The agenda items behind one bar of the word search.",
+        "description": "The agenda items behind one bar of the word search — public.",
         "operationId": "trend_word_items_api_council_trends_word_items_get",
         "parameters": [
           {
@@ -64483,6 +65923,28 @@
           }
         },
         "summary": "Trend Word Items",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/trends/words": {
+      "get": {
+        "description": "The word search as it opens — public (page ``/analyse``).",
+        "operationId": "trend_words_api_council_trends_words_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendWordStart"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Trend Words",
         "tags": [
           "council"
         ]
@@ -65559,7 +67021,7 @@
     },
     "/api/notes": {
       "get": {
-        "description": "Die Notizen einer Seite — ohne Filter alle (Übersicht und Export;\nentschlüsselt wird auf dem Gerät), dann mit dem Gegenstand in Worten.",
+        "description": "Die Notizen einer Seite — ohne Filter alle (Übersicht und Export;\nentschlüsselt wird auf dem Gerät), dann mit dem Gegenstand in Worten.\n``title`` as in ``PUT``: whoever asks under an old number means the item.",
         "operationId": "list_notes_api_notes_get",
         "parameters": [
           {
@@ -65584,6 +67046,19 @@
             "required": false,
             "schema": {
               "title": "Target Key",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "title",
+            "required": false,
+            "schema": {
+              "maxLength": 2000,
+              "title": "Title",
               "type": [
                 "string",
                 "null"
@@ -65895,6 +67370,19 @@
                 "null"
               ]
             }
+          },
+          {
+            "in": "query",
+            "name": "title",
+            "required": false,
+            "schema": {
+              "maxLength": 2000,
+              "title": "Title",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           }
         ],
         "responses": {
@@ -65921,6 +67409,7 @@
         ]
       },
       "put": {
+        "description": "``target_key`` is the key the text was encrypted for. The answer says\nwhere the note lies: under today's number of the item.",
         "operationId": "put_note_api_notes__target_kind___target_key___kind__put",
         "parameters": [
           {
@@ -67695,6 +69184,19 @@
             "required": false,
             "schema": {
               "title": "Target Key",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "title",
+            "required": false,
+            "schema": {
+              "maxLength": 2000,
+              "title": "Title",
               "type": [
                 "string",
                 "null"
@@ -69493,6 +70995,63 @@
         ]
       }
     },
+    "/api/today/topic-hits": {
+      "get": {
+        "description": "New hits for the account's own topics, for the review.\n\nThe same decisions the menu counts (``GET /topics/unread-count``):\neverything since the last look at the topics overview. A matter the\ncommittee and the council both dealt with is one row. Reading them here\nchanges nothing; opening one marks its decisions read\n(``POST /topics/decisions/{id}/seen``), as on the topic cards.",
+        "operationId": "topic_hits_api_today_topic_hits_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 5,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodayTopicHits"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Topic Hits",
+        "tags": [
+          "today"
+        ]
+      }
+    },
     "/api/today/updates": {
       "get": {
         "operationId": "updates_api_today_updates_get",
@@ -69513,7 +71072,7 @@
             "name": "limit",
             "required": false,
             "schema": {
-              "default": 3,
+              "default": 5,
               "maximum": 50,
               "minimum": 1,
               "title": "Limit",
@@ -69885,66 +71444,23 @@
         ]
       }
     },
-    "/api/tools/session-folders": {
+    "/api/tools/preparation": {
       "get": {
-        "description": "The sessions to choose from, those of one's own committees first.",
-        "operationId": "session_folders_api_tools_session_folders_get",
+        "description": "The coming sessions of one's own committees, to prepare for.",
+        "operationId": "preparation_api_tools_preparation_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SessionFolders"
+                  "$ref": "#/components/schemas/SessionPreparation"
                 }
               }
             },
             "description": "Successful Response"
           }
         },
-        "summary": "Session Folders",
-        "tags": [
-          "tools"
-        ]
-      }
-    },
-    "/api/tools/session-folders/{ksinr}": {
-      "get": {
-        "description": "A session with everything known about its items, to read or print.",
-        "operationId": "one_session_folder_api_tools_session_folders__ksinr__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "ksinr",
-            "required": true,
-            "schema": {
-              "title": "Ksinr",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SessionFolder"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "One Session Folder",
+        "summary": "Preparation",
         "tags": [
           "tools"
         ]
@@ -69980,7 +71496,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TopicIn"
+                "$ref": "#/components/schemas/TopicCreateIn"
               }
             }
           },
@@ -70209,7 +71725,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Ok"
+                  "$ref": "#/components/schemas/OverviewSeen"
                 }
               }
             },
@@ -70217,6 +71733,53 @@
           }
         },
         "summary": "Uebersicht Gesehen",
+        "tags": [
+          "topics"
+        ]
+      }
+    },
+    "/api/topics/overview-seen/undo": {
+      "post": {
+        "description": "Takes the last look back: the hits it silenced count as new again.\n``previous`` is what ``POST /topics/overview-seen`` answered.",
+        "operationId": "overview_unseen_api_topics_overview_seen_undo_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "previous",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "title": "Previous",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Overview Unseen",
         "tags": [
           "topics"
         ]

@@ -38,18 +38,40 @@
 //   type(target, text)  hinfahren, fokussieren, Zeichen für Zeichen tippen
 //   scrollTo(target) weich dorthin blättern (ein Sprung sähe nach Schnitt aus)
 //   pause(seconds)  stehen lassen (die Pointe lesen lassen)
-//   say(text)       ab jetzt steht dieser Schritt als Untertitel im Clip
+//   say(text)       the next step begins: ONE short note (about 30 characters at
+//                   most) right next to where something happens. It pops up when
+//                   pointer and camera have arrived, stands long enough to be read
+//                   (the cut lets the picture stand still for that) and leaves with
+//                   the click. Its place is the next `click`, `look`, `lupe` or
+//                   `type`; with `{stumm: true}` that one stays without a note, for
+//                   a click on the way to what the step is about.
+//   bei(target, {seite, vor})  the note belongs here, for a step that only shows
+//                   something. `seite` (rechts, links, oben, unten), here and as an
+//                   option of the four verbs, overrides the side the cut picks;
+//                   `vor`: something starts to move here at once, so the picture
+//                   stands still first until the note has been read
 //   lupe(target, {dauer})  die Stelle vergrößert danebenstellen (Aha-Moment,
 //                   im Remotion-Schnitt), so lange stehen lassen; `target`
 //                   darf eine Liste sein (gemeinsamer Umriss)
+//   opener(target)  the next good second also opens the finished clip, before
+//                   the title, with the camera on `target`: the strongest picture
+//                   first, not the start page everybody knows
+//   cover()         this moment becomes the tile's picture (`<name>-titel.webp`)
+//   slide(target, {to, dauer})  a row that scrolls sideways glides to `to` (0–1)
 //   ohne(fn)        was `fn` abwartet (Laden einer Seite), fällt aus dem Clip
+//   raffe(fn, {auf, an})  a wait worth seeing (an answer being written) runs as a
+//                   time lapse of `auf` seconds, with a badge at `an`
 // Im Drehbuch selbst (neben `run`): `vorwaermen: [pfade]` ruft diese Seiten vor
 // der Aufnahme einmal auf (der Dev-Server übersetzt sonst mitten im Clip).
 // `mobil: true` nimmt am Telefon auf (390×844, Touch, doppelte Auflösung) —
 // für den Spieler am Telefon, in dem ein 16:9-Clip vom Schreibtisch winzig
-// wird (gemessen 07.10.2026: Untertitel ~11 px). Statt des Zeigers zeigt der
+// wird (gemessen 07.10.2026: Text ~11 px). Statt des Zeigers zeigt der
 // Schnitt dort nur die Tipp-Welle; `click` tippt, ohne hinzufahren.
 //                   (nur im Remotion-Schnitt, `release_clips.py web --remotion`)
+// `datum: '2027-01-04T10:00:00+01:00'` stellt die Uhr des Browsers vor: Eine
+// Ausgabe zum Jahresanfang wird im Dezember aufgenommen und trüge sonst
+// Schnee, Kugeln und Lottis Weihnachtsmütze (4.0.0). Der Server behält sein
+// Datum; was davon abhängt, muss das Drehbuch selbst bedenken und sagen.
 // `target` ist ein Selektor oder ein Locator.
 import { chromium } from 'playwright';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
@@ -122,6 +144,16 @@ const ctx = await browser.newContext({
 // ist sichtbar („Link kopiert.“). Mit ihr öffnet Chrome das Blatt des
 // Betriebssystems, das in der Aufnahme nicht vorkommt: Der Klick sähe aus wie nichts.
 await ctx.addInitScript(() => { try { delete Navigator.prototype.share; } catch { /* egal */ } });
+if (storyboard.datum) {
+  await ctx.addInitScript((ziel) => {
+    const Echt = Date;
+    const vor = new Echt(ziel).getTime() - Echt.now();
+    window.Date = class extends Echt {
+      constructor(...a) { if (a.length) super(...a); else super(Echt.now() + vor); }
+      static now() { return Echt.now() + vor; }
+    };
+  }, storyboard.datum);
+}
 const page = await ctx.newPage();
 const groesse = await page.evaluate(() => [innerWidth, innerHeight, devicePixelRatio]);
 if (groesse[0] !== viewport.width || groesse[1] !== viewport.height || groesse[2] !== PIXELDICHTE) {
@@ -161,13 +193,17 @@ await cdp.send('Page.startScreencast', {
   maxWidth: viewport.width * PIXELDICHTE, maxHeight: viewport.height * PIXELDICHTE,
 });
 
-const marks = { begin: null, beats: [], navigations: [], steps: [], cuts: [], pointer: [], presses: [] };
+const marks = { begin: null, opener: null, cover: null, beats: [], navigations: [], steps: [], cuts: [], pointer: [], presses: [], keys: [], orte: [] };
 // Jede Navigation mit Zeitstempel — im JSON sichtbar, damit sich ein Clip,
 // in dem „die Seite zu früh wechselt“, ohne Raten erklären lässt.
 page.on('framenavigated', (frame) => {
   if (frame === page.mainFrame()) marks.navigations.push({ t: clock(), url: frame.url() });
 });
 let cursor = null;   // wo der Zeiger gerade steht (CSS-Pixel), null = noch nicht gezeigt
+
+/** A place where something happens. The note of the step stands at the first
+ *  one that is not `stumm` (`place_notes` in scripts/release_clips.py). */
+const merke = (t, bis, box, { seite, stumm } = {}) => marks.orte.push({ t, bis, box, ...(seite ? { seite } : {}), ...(stumm ? { stumm } : {}) });
 
 const locate = (target) => (typeof target === 'string' ? page.locator(target).first() : target);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -182,6 +218,11 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
  *  Hand, die zu einem Ziel greift — kein Schlingern am Anfang, kein Einrasten
  *  am Ende. */
 const ruck = (p) => p * p * p * (10 - 15 * p + 6 * p * p);
+
+/** So lange vor dem echten Klick beginnt der gezeigte. Die Seite antwortet
+ *  meist sofort; ohne Vorlauf lag die Welle schon auf der neuen Seite, über
+ *  etwas, das niemand angeklickt hat (27.12.2026). */
+const VORLAUF = 0.4;
 
 /** Den Zeiger an einer Stelle auftauchen lassen (ohne Fahrt). */
 async function zeige(x, y) {
@@ -240,6 +281,21 @@ async function dismiss() {
   }
 }
 
+/** Bis im Bild nichts mehr lädt: keine grauen Platzhalter, alle Bilder da,
+ *  die Seite fertig eingeblendet. „networkidle“ reicht dafür nicht — nach
+ *  einem Seitenwechsel ohne Neuladen gilt es sofort als erreicht. */
+async function ruhig() {
+  await page.waitForFunction(() => {
+    const imBild = (el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+    };
+    if ([...document.querySelectorAll('.bg-skeleton, .animate-pulse')].some(imBild)) return false;
+    if ([...document.images].some((i) => imBild(i) && !i.complete)) return false;
+    return !document.getAnimations().some((a) => a.animationName === 'page-in' && a.playState === 'running');
+  }, null, { timeout: 5000, polling: 50 }).catch(() => {});
+}
+
 const stage = {
   page,
   base: BASE,
@@ -270,12 +326,14 @@ const stage = {
     marks.cuts.length = 0;
     marks.pointer.length = 0;
     marks.presses.length = 0;
+    marks.keys.length = 0;
+    marks.orte.length = 0;
     // Der Zeiger erscheint erst mit der ersten Fahrt — ein Aufbau-Klick
     // davor (Playwright) darf keinen Sprung hinterlassen.
     cursor = null;
   },
   pause: (seconds) => page.waitForTimeout(seconds * 1000),
-  /** Der Schritt, der ab jetzt als Untertitel steht. */
+  /** Der Schritt, der ab jetzt im Bild steht. */
   say(text) { marks.steps.push({ t: clock(), text }); },
   /** Weich zum Ziel blättern — `scrollIntoViewIfNeeded` springt, und ein
    *  Sprung im Clip sieht aus wie ein Schnitt. */
@@ -295,31 +353,35 @@ const stage = {
     await fahre(z.x, z.y);
     return z;
   },
-  /** Hinfahren, kurz verweilen (Hover-Zustand zeigen), klicken — ein Beat. */
-  async click(target, { from, hover = 0.85 } = {}) {
+  /** Hinfahren, kurz verweilen (Hover-Zustand zeigen), klicken — ein Beat.
+   *  Der Klick ist im Clip schon zu sehen (und zu hören), `VORLAUF` bevor er
+   *  wirklich passiert. */
+  async click(target, { from, hover = 0.85, seite, stumm } = {}) {
     const z = await stage.hover(target, { from });
-    await page.waitForTimeout((MOBIL ? Math.min(hover, 0.5) : hover) * 1000);
-    marks.beats.push({ t: clock(), x: z.x, y: z.y, tap: true, box: z.box });
-    if (MOBIL) {
-      await page.touchscreen.tap(z.x, z.y);
-      return;
-    }
-    await druecke();
-    await page.waitForTimeout(140);
-    await loslassen();
+    await page.waitForTimeout((MOBIL ? Math.min(hover, 0.7) : hover) * 1000);
+    const t = clock();
+    marks.beats.push({ t, x: z.x, y: z.y, tap: true, box: z.box });
+    merke(t, t + VORLAUF, z.box, { seite, stumm });
+    if (!MOBIL) marks.presses.push({ a: t, b: t + 0.16 });
+    await page.waitForTimeout(VORLAUF * 1000);
+    if (MOBIL) await page.touchscreen.tap(z.x, z.y);
+    else await page.mouse.click(z.x, z.y);
   },
-  /** Hinfahren und hinsehen — der Zoom kommt, die Tipp-Markierung nicht. */
-  async look(target, { from, hover = 0.4 } = {}) {
+  /** Hinfahren und hinsehen — der Zoom kommt, die Tipp-Markierung nicht.
+   *  `rahmen: false`, wenn das Drumherum mitzählt: Das Spotlight dunkelt
+   *  sonst alles außer dem Ziel ab. */
+  async look(target, { from, hover = 0.4, rahmen = true, seite, stumm } = {}) {
     const z = await stage.hover(target, { from });
     await page.waitForTimeout(hover * 1000);
-    marks.beats.push({ t: clock(), x: z.x, y: z.y, tap: false, box: z.box });
+    marks.beats.push({ t: clock(), x: z.x, y: z.y, tap: false, box: rahmen ? z.box : null });
+    if (rahmen) merke(clock(), clock() + 1.5, z.box, { seite, stumm });
   },
   /** Die Pointe lesbar machen: Der Remotion-Schnitt stellt das Ziel
    *  vergrößert als Karte daneben, das Original bekommt das Spotlight. Ein
    *  stärkerer Zoom hätte den Zusammenhang gekostet (Tim, 07.10.2026) — die
    *  Antwort im 384-px-Fenster von Lotti war in der Karte sonst unlesbar.
    *  Der Zeiger bleibt, wo er ist. */
-  async lupe(target, { dauer = 3.2 } = {}) {
+  async lupe(target, { dauer = 3.2, seite } = {}) {
     const ziele = Array.isArray(target) ? target : [target];
     await locate(ziele[0]).scrollIntoViewIfNeeded();
     const boxen = [];
@@ -333,17 +395,64 @@ const stage = {
     const b = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
     marks.beats.push({ t: clock(), x: b.x + b.width / 2, y: b.y + b.height / 2, tap: false,
       lupe: dauer, box: { x: b.x, y: b.y, w: b.width, h: b.height } });
+    marks.orte.push({ t: clock(), bis: clock() + dauer, box: { x: b.x, y: b.y, w: b.width, h: b.height }, lupe: true, ...(seite ? { seite } : {}) });
     await page.waitForTimeout(dauer * 1000);
   },
+  /** The picture that opens the clip (web/clips/src/WebClip.tsx, `Opener`).
+   *  Marked where it happens: a time written down by hand would be wrong
+   *  after the next recording. */
+  async opener(target) {
+    const b = await locate(target).boundingBox();
+    if (!b) throw new Error('Opener: target not visible');
+    marks.opener = { t: clock(), box: { x: b.x, y: b.y, w: b.width, h: b.height } };
+  },
+  cover() { marks.cover = clock(); },
+  async bei(target, { seite, vor } = {}) {
+    const b = await locate(target).boundingBox();
+    if (!b) throw new Error('bei: target not visible');
+    marks.orte.push({ t: clock(), bis: clock(), box: { x: b.x, y: b.y, w: b.width, h: b.height }, fest: true, ...(seite ? { seite } : {}), ...(vor ? { vor } : {}) });
+  },
+  /** Let a sideways row glide, evenly enough to read every tile. The row
+   *  snaps to its tiles, which would turn the glide into steps. */
+  async slide(target, { to = 1, dauer = 3 } = {}) {
+    await stage.hover(target);
+    await locate(target).evaluate((el, { to, dauer }) => new Promise((fertig) => {
+      const von = el.scrollLeft, weg = to * (el.scrollWidth - el.clientWidth) - von, start = performance.now();
+      el.style.scrollSnapType = 'none';
+      const bild = (jetzt) => {
+        const p = Math.min(1, (jetzt - start) / (dauer * 1000));
+        el.scrollLeft = von + weg * (0.5 - 0.5 * Math.cos(Math.PI * p));
+        if (p < 1) return requestAnimationFrame(bild);
+        el.style.scrollSnapType = '';
+        fertig();
+      };
+      requestAnimationFrame(bild);
+    }), { to, dauer });
+  },
   /** Warten, ohne dass es im Clip steht: Was `fn` abwartet (eine Seite
-   *  lädt, Daten kommen), schneidet der Schnitt heraus — die ersten 0,3 s
-   *  bleiben, damit man die Reaktion auf den Klick sieht. Gemessen
-   *  07.10.2026: bis zu drei Sekunden leere Ladeseite je Seitenwechsel. */
+   *  lädt, Daten kommen), schneidet der Schnitt heraus. Gemessen 07.10.2026:
+   *  bis zu drei Sekunden leere Ladeseite je Seitenwechsel. Die fertige
+   *  Seite folgt direkt auf die alte — bis 27.12.2026 blitzten dazwischen
+   *  0,3 s graue Platzhalter auf. */
   async ohne(fn) {
     const a = clock();
     await fn();
+    await ruhig();
     const b = clock();
-    if (b - a > 0.6) marks.cuts.push({ a: a + 0.3, b });
+    if (b > a) marks.cuts.push({ a, b });
+  },
+  /** A wait that belongs to the story (an answer being written): it stays in
+   *  the clip as a time lapse of `auf` seconds, with a badge that says so
+   *  (web/clips/src/Raffer.tsx) at the upper right corner of `an`. `fn` may
+   *  return seconds in which nothing happened any more; they stay outside.
+   *  Short waits run as they are. */
+  async raffe(fn, { auf = 2.4, an } = {}) {
+    const a = clock();
+    const still = (await fn()) || 0;
+    const b = clock() - still;
+    if (b - a <= auf) return;
+    const r = an ? await locate(an).boundingBox() : null;
+    marks.cuts.push({ a, b, auf, ...(r ? { box: { x: r.x, y: r.y, w: r.width, h: r.height } } : {}) });
   },
   /** Ein Wort (oder eine Wortfolge) im Ziel mit der Maus markieren: Zeiger
    *  an den Anfang, drücken, sichtbar bis zum Ende ziehen, loslassen. Ein
@@ -381,10 +490,17 @@ const stage = {
     marks.beats.push({ t: clock(), x: (box.x0 + box.x1) / 2, y: box.y1, tap: false,
       box: { x: box.x0 - 4, y: box.y0 - 12, w: box.x1 - box.x0 + 8, h: 24 } });
   },
-  async type(target, text, { delay = 35 } = {}) {
-    await stage.hover(target);
+  async type(target, text, { delay = 65, seite, stumm } = {}) {
+    const { box } = await stage.hover(target);
+    const ab = clock();
     await locate(target).focus();
-    await page.keyboard.type(text, { delay });
+    // Character by character, so that the sound knows every keystroke.
+    for (const zeichen of text) {
+      marks.keys.push(clock());
+      await page.keyboard.type(zeichen);
+      await page.waitForTimeout(delay);
+    }
+    merke(ab, clock(), box, { seite, stumm });
   },
 };
 
@@ -421,8 +537,12 @@ const result = {
     ...(b.lupe ? { lupe: b.lupe } : {}) })),
   steps: marks.steps,
   cuts: marks.cuts,
+  opener: marks.opener,
+  cover: marks.cover,
   pointer: marks.pointer,
   presses: marks.presses.map((p) => ({ a: p.a, b: p.b ?? end })),
+  keys: marks.keys,
+  orte: marks.orte,
   // Was der Remotion-Schnitt fürs Intro und Outro braucht (Titel, Weg …).
   meta: Object.fromEntries(Object.entries(storyboard)
     .filter(([k, v]) => k !== 'run' && typeof v !== 'function')),

@@ -242,7 +242,7 @@ export function RechercheFortschritt({ phase, facets, facettenFertig, dokumente,
         </button>
       </div>
       <p className="mt-2.5 text-[11px] leading-relaxed text-muted-foreground">
-        Du kannst währenddessen weiterlesen oder die App schließen — der Bericht
+        Du kannst währenddessen weiterlesen oder die Seite schließen — der Bericht
         erscheint hier im Gespräch, sobald er fertig ist.
       </p>
     </div>

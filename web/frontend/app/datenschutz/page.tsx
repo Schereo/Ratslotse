@@ -61,6 +61,7 @@ export default function DatenschutzPage() {
               <li><strong>Meldungen zu „Mein Viertel":</strong> Meldest du ein Vorhaben als „Gehört nicht hierher", speichern wir die Meldung samt dem Grund, den du optional angibst, und dein Konto dazu. Die Redaktion sieht Vorhaben und Grund, nicht aber, wer gemeldet hat. Du kannst die Meldung zurücknehmen; mit deinem Konto wird sie gelöscht.</li>
               <li><strong>„Frag den Rat"-Anfragen und Fragen an Lotti:</strong> die von dir eingegebenen Fragen, um eine KI-Antwort zu erzeugen — bei Lotti zusammen mit dem Ausschnitt der Seite, auf den sich die Frage bezieht (etwa ein angeklickter Baustein oder markierter Text).</li>
               <li><strong>Gespeicherte Gespräche (nur mit deiner Einwilligung):</strong> Erlaubst du das Speichern, legen wir Fragen und Antworten mit deinem Konto ab, damit du sie auf allen Geräten unter „Gespräche" wiederfindest. Du kannst einzelne Gespräche oder alle auf einmal löschen und das Speichern jederzeit wieder ausschalten. Zur Verbesserung der Antworten sehe ich mir in der Verwaltung Fragen aus gespeicherten Gesprächen an, auf die es keine belegte Antwort gab (die letzten 30 Tage) — ohne Angabe, von welchem Konto sie stammen.</li>
+              <li><strong>Kopie zum Teilen:</strong> Damit du eine Antwort teilen kannst, speichern wir sie nach dem Beantworten zusammen mit der Frage und deinem Konto. Steht sie in keinem gespeicherten Gespräch, löschen wir diese Kopie nach spätestens zwei Tagen, sonst nach 90 Tagen oder sobald du das Gespräch löschst. Öffentlich wird sie erst, wenn du „Teilen" auswählst.</li>
               <li><strong>Gründliche Recherche:</strong> Eine Recherche läuft im Hintergrund weiter, auch wenn du die App schließt. Deshalb speichern wir Frage und Bericht mit deinem Konto, bis du sie abrufst. Ohne Einwilligung ins Speichern von Gesprächen löschen wir beides sieben Tage nach Fertigstellung; mit Einwilligung steht der Bericht als Gespräch in deinem Konto. „Alle Gespräche löschen" entfernt auch deine Recherchen.</li>
               <li><strong>Rückmeldungen zu KI-Antworten:</strong> Gibst du einer Antwort einen Daumen hoch oder runter, speichern wir die Frage, einen Auszug der Antwort, die Bewertung, den optional angegebenen Grund und — wenn du angemeldet bist — dein Konto. Beim Daumen runter ist das Häkchen „Antwort mit Quellen zur Prüfung mitschicken“ vorausgewählt: Dann speichern wir zusätzlich die vollständige Antwort und die Liste ihrer Quellen, um den Fehler nachvollziehen zu können. Nimmst du das Häkchen heraus, speichern wir sie nicht. Nimmst du den Daumen zurück (Daumen hoch), wird diese Kopie gelöscht. Alles wird mit deinem Konto gelöscht.</li>
               <li><strong>Feedback und Kontaktformular:</strong> Über den Feedback-Dialog (angemeldet) oder das Kontaktformular der Hilfe-Seite (ohne Konto) speichern wir deine Nachricht, ihre Art und deine E-Mail-Adresse und schicken sie mir per E-Mail, damit ich antworten kann. Feedback aus dem Konto wird mit dem Konto gelöscht.</li>
@@ -117,7 +118,8 @@ export default function DatenschutzPage() {
               Tippspiel mit, kommt ein zweites hinzu, das dich als Mitspieler*in wiedererkennt und nach 30 Tagen
               abläuft; es enthält nur ein zufälliges Geheimnis, gespeichert wird bei uns lediglich dessen Prüfsumme.
               Im Browser und in der App werden außerdem einige technisch notwendige Daten lokal auf deinem Gerät
-              gespeichert (localStorage): deine Design-Einstellung (hell/dunkel), in der App das Anmelde-Token sowie
+              gespeichert (localStorage): deine Design-Einstellung (hell/dunkel), ob du dich auf diesem Gerät mit einem
+              Passkey anmeldest, in der App das Anmelde-Token sowie
               ein Zwischenspeicher der zuletzt geladenen Inhalte (bis zu 24 Stunden), damit die App auch offline etwas
               anzeigen kann. Es gibt kein Tracking durch Dritte, keine Werbung und keine Analyse-Software; die
               oben beschriebene Nutzungszählung läuft auf unserem eigenen Server und braucht kein Cookie. Daher ist
@@ -130,9 +132,10 @@ export default function DatenschutzPage() {
               Kontodaten werden gespeichert, solange dein Konto besteht; mit der Löschung des Kontos entfernen wir
               auch Themen, gespeicherte Gespräche, Recherchen, Rückmeldungen, Feedback, Nutzungszählung,
               MCP-Aufrufe und Mailprotokoll. Recherchen ohne Einwilligung ins Speichern von Gesprächen löschen wir schon sieben Tage
-              nach Fertigstellung. Server-Logs werden nur kurzzeitig zur Sicherheit vorgehalten. Tägliche
-              Sicherungskopien der Datenbanken bewahren wir rund fünf Wochen auf; gelöschte Daten verschwinden aus
-              ihnen spätestens dann. Du kannst die Löschung deines Kontos jederzeit selbst unter „Konto"
+              nach Fertigstellung. Server-Logs bewahren wir zur Sicherheit bis zu 180 Tage auf.
+              Sicherungskopien der Datenbanken auf dem Server löschen wir nach rund fünf Wochen, verschlüsselte
+              Kopien an einem zweiten Ort nach spätestens zwölf Monaten; gelöschte Daten verschwinden aus ihnen
+              spätestens dann. Du kannst die Löschung deines Kontos jederzeit selbst unter „Konto"
               auslösen oder verlangen.
             </p>
           </Section>
@@ -195,7 +198,14 @@ export default function DatenschutzPage() {
                 <a href={KONTAKT_MAILTO} className="textlink">{KONTAKT_EMAIL}</a>.
                 Fehlerhafte Zuordnungen (etwa Namensverwechslungen) korrigiere ich auch ohne förmlichen Antrag; ein
                 Hinweis genügt. Bei einem Widerspruch prüfe ich im Einzelfall, ob das öffentliche Interesse an der
-                Nachvollziehbarkeit einer konkreten Entscheidung überwiegt, und teile das Ergebnis mit.
+                Nachvollziehbarkeit einer konkreten Entscheidung überwiegt. Während der Prüfung blende ich die Daten
+                aus; du erhältst innerhalb eines Monats Antwort.
+              </li>
+              <li>
+                <strong>Nach einem erfolgreichen Widerspruch:</strong> Es gibt keine Profilseite mehr, und Beiträge
+                erscheinen ohne Namen. Bestehen bleiben die Originaldokumente der Stadt, der Name in einzelnen
+                Beschlüssen zum Mandat und ein Eintrag in einer geschützten Liste, die nur das erneute Einlesen
+                verhindert.
               </li>
             </ul>
           </Section>

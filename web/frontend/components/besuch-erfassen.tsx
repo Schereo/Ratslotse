@@ -11,7 +11,7 @@ type Rueckblick = ApiAntwort<"/today/updates">;
  * API-Polling darf den nächsten Rückblick nicht verschlucken.
  *
  * Auf „Heute" zeichnet der Rückblick den Besuch selbst auf
- * (`POST /today/visit/updates`, s. seit-besuch-widget.tsx). Läuft seine
+ * (`POST /today/visit/updates`, s. today/review.tsx). Läuft seine
  * Abfrage gerade, wäre ein zweiter POST doppelt — er entfällt dann. Damit das
  * schon beim Seitenaufruf greift, wartet der erste Aufruf einen Takt: Effekte
  * laufen Geschwister für Geschwister, und dieser hier steht in der Hülle VOR

@@ -66,7 +66,7 @@ function BeteiligungKachel({ stand, gross }: { stand: PredictionStand; gross?: b
   const t = stand.turnout;
   return (
     <div className={cn("rounded-[14px] border border-border bg-card", gross ? "px-6 py-5" : "px-3.5 py-3")}>
-      <p className={cn("font-mono uppercase tracking-[0.11em] text-muted-foreground", gross ? "text-[22px]" : "text-[18px]")}>Wahlbeteiligung</p>
+      <p className={gross ? "font-mono text-[22px] uppercase tracking-[0.11em] text-muted-foreground" : "text-[19px] font-semibold leading-[33px]"}>Wahlbeteiligung</p>
       <p className={cn("mt-1 font-display font-bold leading-none tabular-nums", gross ? "text-[64px]" : "text-[34px]")}>
         {t.actual_pct !== null ? dezimal(t.actual_pct) : "–"}{t.actual_pct !== null && <span className={cn("ml-1 text-muted-foreground", gross ? "text-[32px]" : "text-[20px]")}>%</span>}
       </p>

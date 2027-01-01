@@ -20,5 +20,6 @@ export function meldeChips(gezeigt: readonly string[], gewaehlt: readonly string
 }
 
 /** Das Bild zu einem Stadtthema. Liegt als Datei im Repo
- *  (`public/themen/<key>.webp`, erzeugt von `scripts/themen_grafiken.py`). */
+ *  (`public/themen/<key>.webp`; die Szenen dazu in ratslotse-social,
+ *  `studio/blender/zeichen_themen.py`). */
 export const stadtthemaBild = (key: string): string => `/themen/${key}.webp`;

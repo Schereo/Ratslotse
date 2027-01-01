@@ -15,6 +15,8 @@ Gesichert wird ALLES, was der Server nicht aus dem Repo wiederherstellen kann:
   sie ist nach einem Serververlust jede Sitzung ungültig und jeder Schlüssel
   neu zu beschaffen. Die Kopie bekommt 0600 und liegt unter ``data/backups/``;
   mit ``restic`` landet sie clientseitig verschlüsselt im Off-Site-Repository.
+* die **Sperrliste** (``RATSLOTSE_PERSON_LOCKS``, liegt außerhalb der App):
+  Ohne sie wären nach einem Serververlust gesperrte Personen wieder sichtbar.
 * die **crontab** — sie steht nur auf dem Server, nicht im Repo.
 * **einzelne Dateien und Ordner**, die keine Datenbank sind und sich nicht
   oder nur mühsam neu erzeugen lassen: die Verläufe der Wahlabende, die
@@ -58,6 +60,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 load_dotenv(ROOT / ".env")  # BACKUP_RSYNC_*, RESEND_API_KEY/ALERT_EMAIL (Alerts)
 
+from kern import person_lock  # noqa: E402
 from kern.maintenance import BYPASS_ENV, MARKER_NAME  # noqa: E402
 
 DATA = ROOT / "data"
@@ -375,9 +378,9 @@ def _restic_quellen() -> list[Path]:
         env_kopie = BACKUP_DIR / "env.backup"
         if env_kopie.is_file():
             quellen.append(env_kopie)
-    crontab_kopie = BACKUP_DIR / "crontab.backup"
-    if crontab_kopie.is_file():
-        quellen.append(crontab_kopie)
+    for name in ("crontab.backup", PERSON_LOCKS_COPY):
+        if (BACKUP_DIR / name).is_file():
+            quellen.append(BACKUP_DIR / name)
     einzeln = BACKUP_DIR / "einzeldateien"
     if einzeln.is_dir():
         quellen.append(einzeln)
@@ -498,6 +501,23 @@ def backup_env() -> bool:
     ziel.write_bytes(source.read_bytes())
     ziel.chmod(0o600)
     print(f"✓  .env → {ziel.name}")
+    return True
+
+
+PERSON_LOCKS_COPY = "person-locks.backup"
+
+
+def backup_person_locks() -> bool:
+    """Copy the list of locked people (``kern/person_lock.py``), 0600. An
+    unreadable list raises: the services would not start with it either."""
+    source = person_lock.list_path()
+    if source is None:
+        return False
+    target = BACKUP_DIR / PERSON_LOCKS_COPY
+    target.touch(mode=0o600, exist_ok=True)
+    target.chmod(0o600)
+    target.write_bytes(source.read_bytes())
+    print(f"✓  Sperrliste → {target.name}")
     return True
 
 
@@ -655,6 +675,7 @@ def main() -> dict:
     stats = backup_databases()
     env_dabei = backup_env()
     crontab_dabei = crontab_sichern()
+    locks_saved = backup_person_locks()
     einzeln = einzeldateien_sichern()
     gespiegelt = dateien_spiegeln()
     offsite_sync()
@@ -677,6 +698,7 @@ def main() -> dict:
         "Einzeldateien": einzeln,
         ".env gesichert": "ja" if env_dabei else "nein",
         "crontab gesichert": "ja" if crontab_dabei else "nein",
+        "Sperrliste gesichert": "ja" if locks_saved else "nein",
         "Off-Site-Mirror": offsite_status,
     }
 

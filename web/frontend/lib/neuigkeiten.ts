@@ -160,6 +160,57 @@ export function gesehenMerken(version: string, schluessel: string): Set<string> 
   return stand;
 }
 
+const SOUND_KEY = "ratslotse.neuigkeiten.ton";
+
+/** Whether clips play with sound on this device. On until someone switches it
+ *  off in the player: a clip only ever starts on a click. */
+export function clipSoundWanted(): boolean {
+  try {
+    return speicher()?.getItem(SOUND_KEY) !== "aus";
+  } catch {
+    return true;
+  }
+}
+
+export function rememberClipSound(on: boolean): void {
+  try {
+    if (on) speicher()?.removeItem(SOUND_KEY);
+    else speicher()?.setItem(SOUND_KEY, "aus");
+  } catch {
+    // Locked storage: the choice holds for as long as the player is open.
+  }
+}
+
+/** Per account: two people at one computer each get their own first look. */
+const shownKey = (version: string, account: number) => `ratslotse.neuigkeiten.gezeigt.${account}.${version}`;
+/** As long as a visit lasts without use, like the review on „Heute". */
+const VISIT_MS = 30 * 60 * 1000;
+
+/** Was the card on screen in an EARLIER visit on this device? Then it starts
+ *  as one line (flag `heute-neu`). A visit ends with the tab or after 30
+ *  minutes. Whoever has never seen it, or whose browser keeps nothing, gets it
+ *  large: for them it is the announcement. */
+export function shownBefore(version: string, account: number, now = Date.now()): boolean {
+  try {
+    const first = Number(speicher()?.getItem(shownKey(version, account)));
+    if (!Number.isFinite(first) || first <= 0) return false;
+    return now - first > VISIT_MS || window.sessionStorage.getItem(shownKey(version, account)) === null;
+  } catch {
+    return false;
+  }
+}
+
+/** The card was really on screen — not merely loaded behind another note. */
+export function markShown(version: string, account: number, now = Date.now()): void {
+  try {
+    const key = shownKey(version, account);
+    window.sessionStorage.setItem(key, "1");
+    if (!speicher()?.getItem(key)) speicher()?.setItem(key, String(now));
+  } catch {
+    // Private window: it starts large again next time.
+  }
+}
+
 /** „16/9" → 1,78; „1206/2622" → 0,46. Unlesbares wird 16:9 — die Form der
  *  Browser-Clips, die das Web bekommt. */
 export function seitenVerhaeltnis(aspect: string | null | undefined): number {

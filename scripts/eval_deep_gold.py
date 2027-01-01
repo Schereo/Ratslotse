@@ -479,7 +479,7 @@ def lauf(db: Path, label: str, premium: bool, nur: str | None, agent: bool = Fal
                 "gelesen": {
                     "beschluesse": [f"{c.get('session_date')} · {c.get('committee')} · {c.get('title')}"
                                     for c in m.get("candidates", [])],
-                    "debatten": [f"{d.get('session_date')} · {d.get('speaker')} · "
+                    "debatten": [f"{d.get('session_date')} · "
                                  f"{(d.get('text') or '')[:120]}"
                                  + (f" || ANTWORT: {(d.get('answer') or '')[:120]}" if d.get("answer") else "")
                                  for d in m.get("debates", [])],

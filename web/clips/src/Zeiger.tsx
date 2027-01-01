@@ -38,8 +38,10 @@ export function druck(spannen: Zeitachse["presses"], t: number) {
   return d;
 }
 
-/** Die Spitze des Pfeils im 26-px-Kasten (Pfad beginnt bei 5/2,5 von 24). */
-const SPITZE = { x: (5 * 26) / 24, y: (2.5 * 26) / 24 };
+/** Bis 27.12.2026 waren es 26 px: Im Spieler blieben davon rund 15. */
+const GROESSE = 38;
+/** Die Spitze des Pfeils im Kasten (Pfad beginnt bei 5/2,5 von 24). */
+const SPITZE = { x: (5 * GROESSE) / 24, y: (2.5 * GROESSE) / 24 };
 
 /** Der Pfeil in Pixeln der Aufnahme (CSS-Pixel der Seite), `t` ist die Zeit
  *  in der Aufnahme. Kurz vor ihrem Ende blendet er aus, damit er nicht mit
@@ -57,11 +59,11 @@ export function Zeiger({ timeline, t }: { timeline: Zeitachse; t: number }) {
   const s = 1 - 0.18 * druck(timeline.presses, t);
   return (
     <div style={{
-      position: "absolute", left: 0, top: 0, width: 26, height: 26, opacity: deckkraft, pointerEvents: "none",
+      position: "absolute", left: 0, top: 0, width: GROESSE, height: GROESSE, opacity: deckkraft, pointerEvents: "none",
       transformOrigin: `${SPITZE.x}px ${SPITZE.y}px`,
       transform: `translate(${ort.x - SPITZE.x}px, ${ort.y - SPITZE.y}px) scale(${s})`,
     }}>
-      <svg viewBox="0 0 24 24" width="26" height="26" style={{ filter: "drop-shadow(0 2px 5px rgba(0,0,0,.45))", overflow: "visible" }}>
+      <svg viewBox="0 0 24 24" width={GROESSE} height={GROESSE} style={{ filter: "drop-shadow(0 2px 5px rgba(0,0,0,.45))", overflow: "visible" }}>
         <path d="M5 2.5 L5 19.2 L9.3 15.2 L12.1 21.6 L15.2 20.2 L12.4 14 L18.3 13.6 Z"
           fill="#111827" stroke="#ffffff" strokeWidth="1.7" strokeLinejoin="round" />
       </svg>

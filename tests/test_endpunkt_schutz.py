@@ -130,6 +130,15 @@ OEFFENTLICH = {
     # the same guest accessibility as entity pages (public council records,
     # gated behind flag `themenseiten`, 404 when off or unmaterialized).
     ("get", "/api/council/themenakte/{key}"),
+    # The list of those pages: name, address and title picture.
+    ("get", "/api/council/topic-pages"),
+    # The start page for guests: titles and results of agenda items that have
+    # a public page, and words to search for. Nothing about a reader.
+    ("get", "/api/council/landing"),
+    # The word search as it opens (page `/analyse`): five words, the first one
+    # counted by year, and new words per year, all from public agendas and
+    # minutes. The two endpoints that take a word hang on `optional_user`.
+    ("get", "/api/council/trends/words"),
     # The pictures of that page: a handful of pages of public Ratsinfo
     # attachments, named by curation (`themenakten.images`) — no client ever
     # names a document, so this is no open PDF renderer.
@@ -150,6 +159,9 @@ OEFFENTLICH = {
     ("get", "/api/council/themenakte/{key}/stimmen"),
     ("get", "/api/council/person/{slug}"),
     ("get", "/api/council/person/{slug}/speeches"),
+    # Whether that page is no longer offered — the website asks before it
+    # renders, for guests and crawlers too, to answer 410.
+    ("get", "/api/council/person/{slug}/gone"),
     # What a person sent in to be shown on their public page.
     ("get", "/api/council/person/{slug}/statement"),
     # Their e-mail and phone, if they want to be reached: only on a click,

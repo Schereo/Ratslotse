@@ -142,7 +142,7 @@ _BELEG = re.compile(r'Beleg q=|QUELLEN|QuellenSchluessel|as const|^\s*\| "|'
 _KOMMENTAR = re.compile(r'^\s*(//|\*|/\*)')
 
 ERLAUBT_ZEILE = {
-    "neu": re.compile(r'aria-label|sp\.get|key: "neu"|"art"|art:|kind ==|'
+    "neu": re.compile(r'aria-label|sp\.get|params\.get|searchParams\.delete|key: "neu"|"art"|art:|kind ==|'
                       r'page_draft|case "neu"|treffer'),
     # Der Beleg-Apparat: `Beleg q="…"` und die Verzeichnis-Listen. Letztere
     # erkennt man an einem Nachbarschlüssel oder am `as const` der Liste.
@@ -238,6 +238,10 @@ ERLAUBT_STELLE = {
     ("assistentin.ts", "ort"): "Parametername der eigenen Kartenadresse "
                                "(`/karte?ort=…`, lib/routes.ts::karteHref), "
                                "kein gespeicherter Wert",
+    ("decision-page.tsx", "vorlage"): "Reiter und Anker in der Adresse "
+                                      "(`#vorlage`), kein gespeicherter Wert",
+    ("item-page.tsx", "vorlage"): "dieselben Reiter auf der Punkt-Seite (s. o.)",
+    ("detail-layout.tsx", "vorlage"): "die Namen dieser Reiter (s. o.)",
     ("types.ts", "rat"): "Doku-Kommentar über alte gecachte Antworten",
     ("CouncilViews.swift", "vorlage"): "Tagesordnungs-Diff (neu|geaendert|verschoben|vorlage|anlagen)",
     ("TopicsAndAccountViews.swift", "thema"): "Symbolwahl über einen deutschen Feldnamen",
@@ -256,6 +260,7 @@ ERLAUBT_STELLE = {
     ("ProfileAndQuizViews.swift", "verwaltung"): "`typ` des Personen-Profils, im Backend deutsch",
     ("ProfileAndQuizViews.swift", "rat"): "`art` des Personen-Profils, im Backend deutsch",
     ("ProfileAndQuizViews.swift", "beratend"): "`art` des Personen-Profils, im Backend deutsch",
+    ("SessionPreparationView.swift", "beratend"): "Text auf der Karte; gelesen wird `voting`",
     ("RatslotseAppTests.swift", "thema"): "`qtype` der Beleg-Prüfung, im Backend deutsch",
     # Der Bericht aus Bausteinen (council/report_plan.py, report_facts.py): Das
     # Modell schreibt seine Felder deutsch (`titel`, `daten`, `haltung: dagegen`),

@@ -11,7 +11,7 @@
 
 import { OUTCOME_DOT_CLS } from "@/components/decision-ui";
 import { Konflikt, Speicherstand } from "@/components/notiz/meine-notiz";
-import { Fuss, Karte, NotizSchloss, SperrenKnopf, type Offen } from "@/components/notiz/notiz-schloss";
+import { Karte, NotizSchloss, type Offen } from "@/components/notiz/notiz-schloss";
 import { NoteField } from "@/components/notiz/note-field";
 import { NotizBeimMitlesen } from "@/components/notiz/notiz-beim-mitlesen";
 import type { NoteDocument } from "@/lib/doc-ref";
@@ -19,14 +19,17 @@ import { useVerschluesselt } from "@/components/notiz/use-verschluesselt";
 import { OUTCOME_LABEL, type TranscriptDoc } from "@/lib/notizen";
 import { cn } from "@/lib/utils";
 
-const FUSS = "Nur für dich und nicht das amtliche Ergebnis: Das steht hier, sobald das Protokoll vorliegt. "
+const NICHT_AMTLICH = "Nicht das amtliche Ergebnis: Das steht hier, sobald das Protokoll vorliegt.";
+const FUSS = `${NICHT_AMTLICH} `
   + "Dein Mitschrieb wird auf deinem Gerät verschlüsselt, bevor er gespeichert wird.";
 const leer: TranscriptDoc = { text: "", outcome: null };
 const istLeer = (d: TranscriptDoc) => !d.text.trim() && !d.outcome;
 const WAHL = ["accepted", "rejected", "postponed", "noted"] as const;
 
-export function Mitschrieb({ ksinr, itemNumber, label, onOutcome, documents }: {
+export function Mitschrieb({ ksinr, itemNumber, title, label, onOutcome, documents }: {
   ksinr: number; itemNumber: string; label: string;
+  /** Der Titel des Punkts im Ratsinfo (s. `MeineNotiz`). */
+  title?: string;
   onOutcome?: (itemNumber: string, outcome: TranscriptDoc["outcome"]) => void;
   /** Unterlagen des Punkts, auf deren Seiten der Mitschrieb verweisen kann. */
   documents?: NoteDocument[];
@@ -37,26 +40,26 @@ export function Mitschrieb({ ksinr, itemNumber, label, onOutcome, documents }: {
       angebot="Halte fest, was bei diesem Punkt passiert ist. Nur du kannst es lesen.">
       {(o) => (
         <>
-          <NotizBeimMitlesen key={`notiz|${itemNumber}`} o={o} ksinr={ksinr} itemNumber={itemNumber} label={label} documents={documents} />
-          <Editor key={itemNumber} o={o} ksinr={ksinr} itemNumber={itemNumber} titel={titel} onOutcome={onOutcome} documents={documents} />
+          <NotizBeimMitlesen key={`notiz|${itemNumber}|${title ?? ""}`} o={o} ksinr={ksinr} itemNumber={itemNumber} title={title} label={label} documents={documents} />
+          <Editor key={`${itemNumber}|${title ?? ""}`} o={o} ksinr={ksinr} itemNumber={itemNumber} title={title} titel={titel} onOutcome={onOutcome} documents={documents} />
         </>
       )}
     </NotizSchloss>
   );
 }
 
-function Editor({ o, ksinr, itemNumber, titel, onOutcome, documents }: {
-  o: Offen; ksinr: number; itemNumber: string; titel: string;
+function Editor({ o, ksinr, itemNumber, title, titel, onOutcome, documents }: {
+  o: Offen; ksinr: number; itemNumber: string; title?: string; titel: string;
   onOutcome?: (itemNumber: string, outcome: TranscriptDoc["outcome"]) => void;
   documents?: NoteDocument[];
 }) {
-  const v = useVerschluesselt<TranscriptDoc>(o, "agenda_item", `${ksinr}|${itemNumber}`, "transcript", leer, istLeer);
+  const v = useVerschluesselt<TranscriptDoc>(o, "agenda_item", `${ksinr}|${itemNumber}`, "transcript", leer, istLeer, title);
   const setze = (neu: TranscriptDoc) => {
     v.setDoc(neu);
     if (neu.outcome !== v.doc.outcome) onOutcome?.(itemNumber, neu.outcome);
   };
   return (
-    <Karte titel={titel} id="mein-mitschrieb" rechts={<SperrenKnopf owner={o.owner} />}>
+    <Karte titel={titel} id="mein-mitschrieb" rechts={null}>
       <fieldset disabled={v.zu}>
         <legend className="text-sm text-muted-foreground">Was ist passiert?</legend>
         <div className="mt-2 flex flex-wrap gap-2">
@@ -82,8 +85,9 @@ function Editor({ o, ksinr, itemNumber, titel, onOutcome, documents }: {
           onUebernehmen={() => { v.uebernehmen(); onOutcome?.(itemNumber, v.konflikt?.doc?.outcome ?? null); }}
           onBehalten={v.behalten} />
       )}
-      <Speicherstand v={v} was="Dein Mitschrieb" />
-      <Fuss text={FUSS} />
+      <Speicherstand v={v} was="Dein Mitschrieb"
+        schloss="Nur du kannst deinen Mitschrieb lesen. Er wird auf deinem Gerät verschlüsselt, Ratslotse sieht nur den verschlüsselten Text." />
+      <p className="mt-1 text-hinweis text-muted-foreground">{NICHT_AMTLICH}</p>
     </Karte>
   );
 }

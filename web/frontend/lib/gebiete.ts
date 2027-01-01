@@ -24,8 +24,11 @@ export type GeoGeometrie =
 
 export type GeoFlaeche<P> = { type: "Feature"; properties: P; geometry: GeoGeometrie };
 
-/** Eine Fläche, fertig als SVG-Pfad, samt Schwerpunkt für die Beschriftung. */
-export type Pfad<P> = { eigenschaften: P; d: string; cx: number; cy: number };
+/** Eine Fläche, fertig als SVG-Pfad. `cx`/`cy` ist das Mittel der Randpunkte
+ *  und reicht für eine kurze Beschriftung; `centroid` ist der Schwerpunkt der
+ *  Fläche, für alles, was mehr Platz braucht: Wo der Rand viele Punkte hat,
+ *  rückt das Mittel dorthin. */
+export type Pfad<P> = { eigenschaften: P; d: string; cx: number; cy: number; centroid: { x: number; y: number } };
 
 type Punkt = [number, number];
 
@@ -35,6 +38,18 @@ export function ringe<P>(f: GeoFlaeche<P>): Punkt[][] {
   const g = f.geometry;
   const polys = g.type === "MultiPolygon" ? g.coordinates : [g.coordinates];
   return polys.map((poly) => poly[0] as Punkt[]).filter((r) => r && r.length > 2);
+}
+
+function centroidOf(ring: Punkt[]): { x: number; y: number } {
+  let area = 0, sx = 0, sy = 0;
+  ring.forEach(([x0, y0], i) => {
+    const [x1, y1] = ring[(i + 1) % ring.length];
+    const cross = x0 * y1 - x1 * y0;
+    area += cross;
+    sx += (x0 + x1) * cross;
+    sy += (y0 + y1) * cross;
+  });
+  return { x: sx / (3 * area), y: sy / (3 * area) };
 }
 
 /**
@@ -87,7 +102,7 @@ export function projiziere<P>(
     const groesster = rs.reduce((a, b) => (b.length > a.length ? b : a));
     const cx = groesster.reduce((s, p) => s + x(p[0]), 0) / groesster.length;
     const cy = groesster.reduce((s, p) => s + y(p[1]), 0) / groesster.length;
-    pfade.push({ eigenschaften: f.properties, d, cx, cy });
+    pfade.push({ eigenschaften: f.properties, d, cx, cy, centroid: centroidOf(groesster.map((p) => [x(p[0]), y(p[1])])) });
   }
   return { pfade, hoehe };
 }

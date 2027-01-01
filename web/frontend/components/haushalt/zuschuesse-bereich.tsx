@@ -130,7 +130,7 @@ export function ZuschuesseBereich({ subBudget, bereichName }: {
           value={suche}
           onChange={(e) => setSuche(e.target.value)}
           placeholder="Verein, Träger oder Zweck suchen …"
-          className="h-9 w-full rounded-full border border-border bg-background pl-8 pr-3 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+          className="h-9 w-full rounded-full border border-border bg-background pl-8 pr-3 text-base outline-none maus:text-[13px] focus-visible:ring-2 focus-visible:ring-primary/40"
         />
       </label>
 

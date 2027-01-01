@@ -56,6 +56,8 @@ N1_AENDERUNG = "n1_aenderung"
 N2_THEMA = "n2_thema"
 N3_ERGEBNIS = "n3_result"
 N4_VORGANG = "n4_vorgang"
+#: Where all followed matters stand together (``followed-vorgaenge.tsx``).
+ALLE_VORGAENGE = "/topics#vorgaenge"
 N5_VORABEND = "n5_vorabend"
 N6_WOCHE = "n6_woche"
 #: „Neu bei Ratslotse" — die Highlights eines Releases (``kern/releases.py``).
@@ -197,6 +199,73 @@ NOTIFY_FEATURE: dict[str, str] = {
 #: Unter-Schalter steht. Die Einstellungs-Seite rückt sie entsprechend ein.
 NOTIFY_PARENT: dict[str, str] = {
     N1_AENDERUNG: N1_TAGESORDNUNG,
+}
+
+
+#: Unter welcher Überschrift ein Anlass in den Einstellungen steht. Zehn
+#: Schalter in einer Liste las niemand durch; gegliedert nach dem Zeitpunkt
+#: findet man den gemeinten. Die Reihenfolge ist die von ``NOTIFY_DEFAULTS``.
+NOTIFY_GROUP: dict[str, str] = {
+    N1_TAGESORDNUNG: "Vor der Sitzung",
+    N1_AENDERUNG: "Vor der Sitzung",
+    N2_THEMA: "Vor der Sitzung",
+    N5_VORABEND: "Vor der Sitzung",
+    N3_ERGEBNIS: "Nach der Sitzung",
+    N9_SITZUNGSBERICHT: "Nach der Sitzung",
+    N4_VORGANG: "Auf dem Laufenden",
+    N6_WOCHE: "Auf dem Laufenden",
+    N7_NEWS: "Auf dem Laufenden",
+    N8_NOTIZ_EINLADUNG: "Auf dem Laufenden",
+}
+
+
+#: What the settings show for a kind: ``(when, title, body)``. ``when`` is the
+#: line under the switch label, title and body are a real message, composed
+#: once by the functions that send it (N1 to N5 and N9: the parking fees of
+#: December 2026 and the public baths of October). Whoever changes how a
+#: message reads changes its sample here.
+NOTIFY_SAMPLE: dict[str, tuple[str, str, str]] = {
+    N1_TAGESORDNUNG: (
+        "Sobald sie veröffentlicht ist",
+        "Verkehrsausschuss: Tagesordnung ist da",
+        "Vergünstigtes Monatsticket für Oldenburg-Pass-Inhaber · Parkgebühren in Oldenburg erhöhen · "
+        "Abknickende Vorfahrt Rauhehorst/Brookweg"),
+    N1_AENDERUNG: (
+        "Wenn sich danach noch etwas ändert",
+        "Verkehrsausschuss: Tagesordnung geändert",
+        "Ein Punkt ist neu."),
+    N2_THEMA: (
+        "Auch in Gremien ohne Abo",
+        "Parken: am 14. Dezember im Verkehrsausschuss",
+        "17:00 Uhr: Parkgebühren in Oldenburg erhöhen"),
+    N5_VORABEND: (
+        "Um 18 Uhr",
+        "14. Dezember, 17:00 Uhr: Verkehrsausschuss tagt",
+        "Vergünstigtes Monatsticket für Oldenburg-Pass-Inhaber · Parkgebühren in Oldenburg erhöhen"),
+    N3_ERGEBNIS: (
+        "Mit dem Protokoll, oft Wochen später",
+        "Städtischen Bäderbetrieb in einer Gesellschaft bündeln: angenommen",
+        "Im Rat am 26. Oktober 2026 angenommen (mehrheitlich, 4 dagegen)."),
+    N9_SITZUNGSBERICHT: (
+        "Kurz danach, wenn du den Rat abonniert hast",
+        "Aus dem Rat: Parkgebühren und Grundschulessen werden teurer",
+        "Parkgebühren: In allen 3 Parkzonen steigen die Gebühren um 5 Cent je Viertelstunde."),
+    N4_VORGANG: (
+        "Bei jedem neuen Termin",
+        "Parkgebühren ab Februar 2027 erhöhen: Rat am 21. Dezember",
+        "Zu einem Vorgang, den du verfolgst, gibt es Neues."),
+    N6_WOCHE: (
+        "Sonntags um 18 Uhr",
+        "Diese Woche: 3 Beschlüsse zu deinen Themen",
+        "Diese Woche gibt es 3 Beschlüsse zu deinen Themen: 2 angenommen, 1 vertagt."),
+    N7_NEWS: (
+        "Ein paar Mal im Jahr",
+        "Neu bei Ratslotse: Das Erklär-Update",
+        "Lotti erklärt dir, was du siehst · Mein Viertel · Ideen aus anderen Städten"),
+    N8_NOTIZ_EINLADUNG: (
+        "Wenn dich jemand einlädt",
+        "Kim lädt dich zu einer gemeinsamen Notiz ein",
+        "Kim lädt dich ein, gemeinsam eine Notiz zu „Parkgebühren in Oldenburg erhöhen“ zu schreiben."),
 }
 
 
@@ -359,6 +428,8 @@ def _buendel(posten: list[dict]) -> tuple[str, str, str, str]:
 
     Das Tap-Ziel ist bewusst die Übersicht: Ein Bündel hat mehrere Ereignisse,
     also kann es nicht auf eine einzelne Seite zeigen — „Heute" listet sie alle.
+    Nur verfolgte Vorgänge stehen dort nicht; ein Bündel allein aus ihnen führt
+    zu ihrer Liste.
     Die Mail selbst baut ``digest_email.buendel``: volle Inhalte je Abschnitt
     statt einer nackten Linkliste. Der Push-Text bleibt trotzdem die Titelzeile
     der Posten — die Vorschau soll die Sachen nennen, nicht den Einleitungssatz
@@ -370,7 +441,8 @@ def _buendel(posten: list[dict]) -> tuple[str, str, str, str]:
     push_text = " · ".join(p["title"] for p in posten)
     if len(push_text) > 180:
         push_text = push_text[:179] + "…"
-    return title, digest_email.buendel(posten), "/dashboard", push_text
+    ziel = ALLE_VORGAENGE if all(p["kind"] == N4_VORGANG for p in posten) else "/dashboard"
+    return title, digest_email.buendel(posten), ziel, push_text
 
 
 def zustellen(store, jetzt: datetime | None = None, stats: dict | None = None) -> int:

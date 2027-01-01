@@ -30,6 +30,11 @@ FRONTEND = WURZEL / "web" / "frontend"
 #: die Fassung — dort steht kein Name, sondern der Parameter.
 EIGENE_SACHE = {"lib/features.ts", "lib/features.test.ts"}
 
+#: Schalter, die keinen Code steuern, sondern nur Changelog-Einträge
+#: zurückhalten. Ihre Nutzung sind die Fragmente: Sind die ausgeliefert,
+#: verlangt der Wächter, dass auch der Schalter geht.
+NUR_CHANGELOG = {"app-oeffentlich"}
+
 
 @functools.cache
 def _verwendete_namen() -> dict[str, set[str]]:
@@ -57,6 +62,10 @@ def _verwendete_namen() -> dict[str, set[str]]:
             continue
         for treffer in muster.findall(pfad.read_text(encoding="utf-8")):
             aus.setdefault(treffer, set()).add(rel)
+    for pfad in sorted((WURZEL / "changelog.d").glob("*.md")):
+        zeile = re.search(r"^schalter:(.*)$", pfad.read_text(encoding="utf-8"), re.M)
+        for name in NUR_CHANGELOG & {t.strip() for t in (zeile.group(1) if zeile else "").split(",")}:
+            aus.setdefault(name, set()).add(pfad.relative_to(WURZEL).as_posix())
     return aus
 
 

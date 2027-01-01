@@ -189,6 +189,7 @@ def main(argv: list[str] | None = None) -> dict:
            "TROCKENLAUF — es wird nichts geschrieben") + f" ({args.db})", flush=True)
 
     store = CouncilStore(args.db)
+    store._conn.text_factory = str  # noqa: SLF001 — compares the stored text with the document
     bericht: dict = {}
     beispiele: dict[str, list] = collections.defaultdict(list)
     try:

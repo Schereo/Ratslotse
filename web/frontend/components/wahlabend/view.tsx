@@ -26,6 +26,7 @@ import { AuszaehlungsSimulator } from "@/components/wahlabend/simulator";
 import { TippspielEinladung } from "@/components/tipp/einladung";
 import { ReiterLeiste, ReiterTafel, type Reiter } from "@/components/ui/reiter";
 import { Mehrheiten } from "@/components/wahlabend/mehrheiten";
+import { MayorVote, RunoffNote, useRunoffResult } from "@/components/wahlabend/runoff-result";
 import { Verlauf } from "@/components/wahlabend/verlauf";
 import { useFrisch, useTween } from "@/lib/use-tween";
 import { useWahlabendZeit } from "@/components/wahlabend-hinweis";
@@ -168,24 +169,6 @@ function KartenLinks({
         </label>
       ) : null}
     </span>
-  );
-}
-
-/** Die Stichwahl ist die Frage, die nach der Ratswahl offen blieb — auf DIESER
- *  Seite steht sie nicht, also gehört hier ein Weg dorthin. Ohne Datum im
- *  Code: Es kommt aus der Antwort der Stichwahl-Seite. */
-function StichwahlHinweis() {
-  return (
-    <section className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-border bg-muted/40 px-4 py-2.5 text-[13px]">
-      <span className={cn(KICKER, "text-foreground")}>Am 27. September</span>
-      <span>
-        Beim Oberbürgermeisteramt hat niemand die absolute Mehrheit erreicht — es gibt eine{" "}
-        <Link href="/wahlabend/stichwahl" className="font-medium text-primary">
-          Stichwahl
-        </Link>
-        .
-      </span>
-    </section>
   );
 }
 
@@ -485,7 +468,7 @@ function GewinneVerluste({ daten }: { daten: Wahlabend }) {
   );
 }
 
-function MehrheitenBlock({ daten }: { daten: Wahlabend }) {
+function MehrheitenBlock({ daten, stichwahl }: { daten: Wahlabend; stichwahl: ReturnType<typeof useRunoffResult> }) {
   const [feld, setFeld] = useState<"seats" | "projected_seats">("projected_seats");
   if (daten.phase === "before") return null;
   const zaehlt = daten.phase === "counting";
@@ -508,7 +491,10 @@ function MehrheitenBlock({ daten }: { daten: Wahlabend }) {
             ))}
           </div>
         ) : null}
-        <Mehrheiten parteien={daten.parties} gesamt={daten.election.seats} feld={aktiv} hochrechnung={aktiv === "projected_seats"} />
+        <Mehrheiten
+          parteien={daten.parties} gesamt={daten.election.seats} feld={aktiv} hochrechnung={aktiv === "projected_seats"}
+          fuss={<MayorVote seats={daten.election.seats} result={stichwahl} archive={daten.dataset === "archive"} />}
+        />
       </div>
       <GewinneVerluste daten={daten} />
     </section>
@@ -880,6 +866,7 @@ export function WahlabendView() {
   // eingefrorenen Zahlen und ohne Minutentakt.
   const rueckblick = params.get("wahl");
   const schalterAn = useFeature("wahlabend");
+  const stichwahl = useRunoffResult();
   const config = useAppConfig();
   // Ohne Argument: der Termin aus `/api/app-config`. Hier ist die Antwort des
   // Wahlabends noch nicht da — und genau dieser Wert entscheidet, ob sie
@@ -1038,7 +1025,9 @@ export function WahlabendView() {
           </p>
         ) : null}
         <Tafel daten={daten} aktualisiert={aktualisiert} probe={probe} counted={counted} abfrageFehler={abfrage.isError} />
-        {daten.dataset === "archive" ? null : <StichwahlHinweis />}
+        {/* Die Stichwahl ist die Frage, die nach der Ratswahl offen blieb — sie
+            steht auf einer eigenen Seite, also gehört hier ein Weg dorthin. */}
+        {daten.dataset === "archive" ? null : <RunoffNote result={stichwahl} />}
         {daten.phase !== "before" && daten.dataset !== "archive" ? <NeuKarten liste={liste} /> : null}
         <Vorbehalt daten={daten} />
         {daten.phase === "before" && daten.dataset === "live" ? (
@@ -1063,7 +1052,7 @@ export function WahlabendView() {
         />
         <ReiterTafel id="ergebnis" aktiv={ansicht}>
           <Sitzbild daten={daten} />
-          <MehrheitenBlock daten={daten} />
+          <MehrheitenBlock daten={daten} stichwahl={stichwahl} />
           {/* Der Wahlabend ist die meistbesuchte Seite (1.032 Aufrufe in zwei
               Wochen um den 13.09.2026) und der Trichter für neue Konten — und
               von hier führte kein Weg zur KI-Frage. Die Fragen folgen dem, was

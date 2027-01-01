@@ -452,6 +452,9 @@ def build_texts(store: Any, *, stop: Callable[[], bool] | None = None,
     todo = [did for did, n in rows if did not in known or known[did][1] != n
             or known[did][0] not in have]
     live = {did for did, _n in rows}
+    # The length as SQL counts it. A text read comes without the names of
+    # locked people and would look changed on every run.
+    lengths = dict(tuple(r) for r in rows)
     stats = {"documents": 0, "texts": 0, "passages": 0, "removed": 0}
     if limit:
         todo = todo[:limit]
@@ -469,7 +472,7 @@ def build_texts(store: Any, *, stop: Callable[[], bool] | None = None,
                 h = text_hash(raw)
                 con.execute(
                     "INSERT OR REPLACE INTO council_attachment_doc_ids (document_id, text_hash, chars) "
-                    "VALUES (?, ?, ?)", (did, h, len(raw)))
+                    "VALUES (?, ?, ?)", (did, h, lengths[did]))
                 stats["documents"] += 1
                 if h in have:
                     continue
@@ -502,10 +505,12 @@ def build_texts(store: Any, *, stop: Callable[[], bool] | None = None,
     return stats
 
 
-def _drop_text(con: Any, h: str) -> None:
+def _drop_text(con: Any, h: str, *, index: bool = True) -> None:
+    """Remove one text with everything built from it. ``index=False`` leaves the
+    full-text rows alone — for callers that rebuild the index afterwards."""
     ids = [r[0] for r in con.execute(
         "SELECT id FROM council_attachment_passages WHERE text_hash = ?", (h,))]
-    for pid in ids:
+    for pid in ids if index else ():
         con.execute(
             "INSERT INTO council_attachment_passages_fts (council_attachment_passages_fts, rowid, "
             "text, chapter, label) SELECT 'delete', id, text, chapter, label "

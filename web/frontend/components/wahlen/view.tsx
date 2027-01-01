@@ -24,7 +24,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ELECTIONS_URL } from "@/lib/analysis-urls";
 import { api, lohntWiederholen } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { featureAktiv, useAppConfig } from "@/lib/features";
+import { featureAktiv, useAppConfig, useConfigPending } from "@/lib/features";
 import { cn } from "@/lib/utils";
 import { datumLang, wahlabendZeit, type WahlabendZeit } from "@/lib/wahlabend";
 import { geteilt, gesperrtesTippspiel, istAmtlich, nachJahren, type Wahlliste, type Wahlpunkt, type Wahlzeile } from "@/lib/wahlen";
@@ -238,6 +238,7 @@ function Zeile({ z, i }: { z: Wahlzeile; i: number }) {
 
 export function WahlenView() {
   const config = useAppConfig();
+  const configPending = useConfigPending();
   const frei = featureAktiv(config.data, "wahlabend");
   const { user, loading } = useAuth();
   // Gewartet wird nur auf das Konto (der Schlüssel hängt daran, sonst ginge
@@ -253,7 +254,7 @@ export function WahlenView() {
     retry: (n, e) => n < 1 && lohntWiederholen(e),
   });
 
-  if (!frei && !config.isPending) {
+  if (!frei && !configPending) {
     return (
       <div className={PAGE}>
         <PageHeader title="Wahlen" />

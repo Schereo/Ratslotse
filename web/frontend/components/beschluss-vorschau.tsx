@@ -17,9 +17,13 @@ import { useFetch } from "@/lib/use-fetch";
  *  müssen. Die Vorschau zeigt, was man zum Einordnen braucht — Ergebnis,
  *  Kurzfassung, Wortlaut — und führt für alles andere auf die volle Seite.
  */
-export function BeschlussVorschau({ id, onSchliessen, className }: {
+export function BeschlussVorschau({ id, onSchliessen, href, onOeffnen, className }: {
   id: number;
   onSchliessen?: () => void;
+  /** The address of the full page with the way back to this list. */
+  href?: string;
+  /** Called when the full page is opened from here. */
+  onOeffnen?: (link: HTMLAnchorElement) => void;
   className?: string;
 }) {
   const { data, loading } = useFetch<DecisionDetail>(`/council/decision/${id}`, { quiet: true });
@@ -74,7 +78,8 @@ export function BeschlussVorschau({ id, onSchliessen, className }: {
               <p className="mt-1 line-clamp-[14] text-sm leading-relaxed text-foreground">{d.official_text}</p>
             </div>
           )}
-          <Link href={decisionHref(d.id)}
+          <Link href={href ?? decisionHref(d.id)} prefetch={href ? false : undefined}
+            onClick={(e) => onOeffnen?.(e.currentTarget)}
             className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
             Ganze Seite öffnen <ArrowRight className="h-4 w-4" />
           </Link>

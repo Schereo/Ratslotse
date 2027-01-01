@@ -24,6 +24,7 @@
 // Alle Texte kommen aus `lib/haushalt-bereiche.ts`, alle Zahlen aus
 // `/api/council/budget`. Hier steht keine Zahl fest im Code.
 
+import { AbschnittFehler, AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import Link from "next/link";
 import { Fragment } from "react";
 import { ArrowRight } from "lucide-react";
@@ -32,7 +33,7 @@ import { Beleg } from "@/components/haushalt/source";
 import { NamenKlartext } from "@/components/haushalt/namen-klartext";
 import { LottiErklaert } from "@/components/haushalt/lotti-erklaert";
 import { GlossaryText } from "@/components/glossary-text";
-import { STEUERARTEN } from "@/lib/haushalt-taxes";
+import { STEUERARTEN, taxSeries } from "@/lib/haushalt-taxes";
 import { bereichSchluessel } from "@/lib/haushalt-bereiche";
 import {
   HaushaltAuswahl, haushaltUrl, HaushaltZeile, bereichSlug, bereiche, deMio, jahreSortiert, mio,
@@ -52,10 +53,7 @@ function zentralePosten(daten: Daten): Posten[] {
   const out: Posten[] = [];
   for (const s of STEUERARTEN) {
     if (s.datenArt) {
-      const treffer = daten.taxes
-        .filter((r) => r.kind === s.datenArt && r.amount != null)
-        .sort((a, b) => a.year - b.year);
-      const letzte = treffer[treffer.length - 1];
+      const letzte = taxSeries(daten.taxes, s).at(-1);
       if (letzte) {
         out.push({
           slug: s.slug, title: s.title, wer: s.stellschraube,
@@ -86,7 +84,7 @@ function zentralePosten(daten: Daten): Posten[] {
 }
 
 /** Die Sonderkachel: warum bei „Finanzmanagement und Recht" so viel steht. */
-function Finanzkachel({ z, daten, year }: {
+export function Finanzkachel({ z, daten, year }: {
   z: HaushaltZeile; daten: Daten; year: number;
 }) {
   const ein = mio(z.revenues) ?? 0;
@@ -173,12 +171,29 @@ const FELDER = ["years", "product_years", "taxes", "tax_capacity"] as const;
 
 /** Der Ausschnitt, den diese Seite holt. */
 type Daten = HaushaltAuswahl<typeof FELDER[number]>;
+export type { Daten as BereicheDaten };
+
+/** The one address of this section — the search page asks it for the latest
+ *  decided year, too. */
+export const BEREICHE_URL = haushaltUrl(FELDER);
+
+/** Two texts both versions of the page carry (`area-names.tsx`). */
+export const NAMES_CHANGE_TEXT = "Die Stadt schneidet ihre Teilhaushalte gelegentlich neu zu und benennt sie um, "
+  + "ohne dass sich die Aufgaben dahinter ändern müssen. Teilhaushalt 9 hieß in sieben "
+  + "Jahrgängen viermal verschieden. Wir zeigen deshalb immer die jüngste amtliche "
+  + "Schreibweise — und ziehen keine Kurve über die Jahre, wo sich der Zuschnitt "
+  + "wirklich geändert hat.";
+export const NO_OWN_CASH_TEXT = "Ein Teilhaushalt besitzt keine eigene zweckfreie Kasse. "
+  + "Allgemeine Einnahmen wie Steuern und Schlüsselzuweisungen finanzieren den "
+  + "Gesamthaushalt. Nur bei zweckgebundenen Einnahmen lässt sich eine direkte "
+  + "Verbindung zu bestimmten Ausgaben herstellen.";
 
 export function BereicheAbschnitt() {
-  const { data, loading } = useFetch<Daten>(haushaltUrl(FELDER));
+  const { data, loading, error, refetch } = useFetch<Daten>(BEREICHE_URL);
 
+  if (gescheitert(data, error)) return <AbschnittFehler onRetry={refetch} />;
   if (loading || !data) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">Haushalt wird geladen …</div>;
+    return <AbschnittLaedt>Haushalt wird geladen …</AbschnittLaedt>;
   }
   const years = jahreSortiert(data);
   const year = years[years.length - 1];
@@ -257,18 +272,11 @@ export function BereicheAbschnitt() {
 
         <LottiErklaert
           title="Warum die Namen sich ändern"
-          text={"Die Stadt schneidet ihre Teilhaushalte gelegentlich neu zu und benennt sie um, "
-            + "ohne dass sich die Aufgaben dahinter ändern müssen. Teilhaushalt 9 hieß in sieben "
-            + "Jahrgängen viermal verschieden. Wir zeigen deshalb immer die jüngste amtliche "
-            + "Schreibweise — und ziehen keine Kurve über die Jahre, wo sich der Zuschnitt "
-            + "wirklich geändert hat."}
+          text={NAMES_CHANGE_TEXT}
         />
 
         <p className="max-w-[86ch] text-xs leading-relaxed text-muted-foreground">
-          <GlossaryText text={"Ein Teilhaushalt besitzt keine eigene zweckfreie Kasse. "
-            + "Allgemeine Einnahmen wie Steuern und Schlüsselzuweisungen finanzieren den "
-            + "Gesamthaushalt. Nur bei zweckgebundenen Einnahmen lässt sich eine direkte "
-            + "Verbindung zu bestimmten Ausgaben herstellen."} />
+          <GlossaryText text={NO_OWN_CASH_TEXT} />
         </p>
 
       </div>

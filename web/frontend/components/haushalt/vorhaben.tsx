@@ -60,6 +60,7 @@ import { Treemap, type TreemapKnoten } from "@/components/grafik/treemap";
 import { Beleg } from "@/components/haushalt/source";
 import { useErklaerAnker } from "@/lib/erklaer-anker";
 import { useProgramm } from "@/lib/use-programm";
+import { cn } from "@/lib/utils";
 
 /** Eine Zeile der Vorhaben-Liste.
  *
@@ -253,7 +254,7 @@ export function Vorhaben({
           value={wort}
           onChange={(e) => setWort(e.target.value)}
           placeholder={`In allen Vorhaben ${effJahr} suchen — „Kunstrasen“, „Feuerwehr“ …`}
-          className="min-w-0 flex-1 bg-transparent text-[12.5px] outline-none placeholder:text-muted-foreground"
+          className="min-w-0 flex-1 bg-transparent text-base outline-none maus:text-[12.5px] placeholder:text-muted-foreground"
         />
       </label>
 
@@ -286,7 +287,7 @@ export function Vorhaben({
             <select
               value={wunschJahr}
               onChange={(e) => setJahrWahl(Number(e.target.value))}
-              className="rounded-lg border border-border bg-background px-2 py-1.5 text-[12px] text-foreground"
+              className="rounded-lg border border-border bg-background px-2 py-1.5 text-base text-foreground maus:text-[12px]"
             >
               {years.map((j) => (
                 <option key={j} value={j}>{j}</option>
@@ -299,7 +300,7 @@ export function Vorhaben({
           <select
             value={aktiv ?? ""}
             onChange={(e) => aufWaehlen(e.target.value === "" ? null : Number(e.target.value))}
-            className="min-w-0 max-w-[240px] rounded-lg border border-border bg-background px-2 py-1.5 text-[12px] text-foreground"
+            className="min-w-0 max-w-[240px] rounded-lg border border-border bg-background px-2 py-1.5 text-base text-foreground maus:text-[12px]"
           >
             <option value="">alle Teilhaushalte</option>
             {bereiche.map((b) => (
@@ -314,7 +315,7 @@ export function Vorhaben({
           <select
             value={sortierung}
             onChange={(e) => setSortierung(e.target.value as Sortierung)}
-            className="rounded-lg border border-border bg-background px-2 py-1.5 text-[12px] text-foreground"
+            className="rounded-lg border border-border bg-background px-2 py-1.5 text-base text-foreground maus:text-[12px]"
           >
             <option value="grand_total">Gesamtsumme</option>
             <option value="alpha">A–Z</option>
@@ -325,7 +326,14 @@ export function Vorhaben({
       {/* Die Kachelfläche (GB-08): Fläche = Gesamtsumme, Farbe = Teilhaushalt,
           Suchtreffer per Umriss. Mobil rendert die Komponente stattdessen die
           Rangliste mit Schiene — gleiche Daten, gleiche Sortierung. */}
-      <div className="mt-3.5">
+      {/* Direkt unter dem Feld: Unter der Kachelfläche stand die Antwort am
+          Telefon anderthalb Bildschirme tiefer, es sah aus, als passiere nichts. */}
+      <p role="status" className={cn("text-[12px] text-muted-foreground", suchend && "mt-3.5")}>
+        {suchend && (treffer.length === 0
+          ? `Kein Vorhaben ${effJahr} enthält „${wort.trim()}“.`
+          : `${treffer.length} Vorhaben ${effJahr} — über alle Bereiche.`)}
+      </p>
+      <div className={cn("mt-3.5", suchend && "mobil:hidden")}>
         <Treemap
           knoten={knoten}
           farbe={(gruppe) => {
@@ -346,13 +354,7 @@ export function Vorhaben({
         />
       </div>
 
-      {suchend ? (
-        <p className="mt-3.5 text-[12px] text-muted-foreground">
-          {treffer.length === 0
-            ? `Kein Vorhaben ${effJahr} enthält „${wort.trim()}“.`
-            : `${treffer.length} Vorhaben ${effJahr} — über alle Bereiche.`}
-        </p>
-      ) : summe && aktiv != null ? (
+      {suchend ? null : summe && aktiv != null ? (
         // Die Summe des Bereichs steht als Zahl DES DOKUMENTS da, nicht als
         // unsere Addition der Liste darunter (die ergäbe dieselbe Zahl ein
         // zweites Mal — s. Kopf von lib/haushalt-investitionsprogramm.ts).

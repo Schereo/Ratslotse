@@ -60,7 +60,8 @@ export function BezirksTicker({ daten, zeigen }: { daten: Stichwahl; zeigen: (nr
               <span className="w-11 flex-none font-mono text-[11px] tabular-nums text-muted-foreground">{uhrzeit(z.at) ?? "–"}</span>
               <span className="min-w-0 flex-1 truncate">
                 <span className="hidden font-mono text-[11px] text-muted-foreground sm:inline">{z.number} </span>
-                <span className="font-medium">{z.postal ? `Briefwahl · Wahlbereich ${ROMAN[z.area] ?? z.area}` : z.name}</span>
+                <span className="font-medium">{z.postal
+                  ? <>Briefwahl <span className="mobil:sr-only">· Wahlbereich </span>{ROMAN[z.area] ?? z.area}</> : z.name}</span>
               </span>
               <span className="flex flex-none items-center gap-1.5 tabular-nums">
                 <span aria-hidden className="inline-block h-2 w-2 rounded-full" style={{ background: farbe(vorn) }} />

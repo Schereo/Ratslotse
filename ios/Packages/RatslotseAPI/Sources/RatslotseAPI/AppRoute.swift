@@ -35,6 +35,10 @@ public enum AppRoute: Sendable, Hashable {
     /// `.web` und damit aus der App heraus.
     case ideas
     case sessions(ksinr: Int?, tops: [String])
+    /// „Mitlesen": the session buoy by buoy while it runs
+    /// (`/council/sitzung/mitlesen`, flag `mitlesen`). With `item` it opens
+    /// there — the way back to an own transcript.
+    case followAlong(ksinr: Int, item: String? = nil)
     case person(slug: String)
     case topic(slug: String)
     case place(id: String)
@@ -60,6 +64,10 @@ public enum AppRoute: Sendable, Hashable {
     /// not claim `/werkzeuge`, so links from outside still open the web; this
     /// case is for the app's own stack (and for Lotti, who explains it).
     case majorities
+    /// The coming sessions of one's own committees
+    /// (`/werkzeuge/sitzungsvorbereitung`, permission `council_tools`, flag
+    /// `eigene-sitzungen`).
+    case sessionPreparation
     /// Joining a shared note (`/notiz-einladung`): by LINK the invite id
     /// (`?i=`) plus the secret from the fragment (`#…`, never sent to any
     /// server), by ADDRESS only the id (`?a=`, from mail or push).
@@ -113,6 +121,9 @@ public struct AppRouter: Sendable {
             let sitzung = value("ksinr").flatMap(Int.init)
             let punkte = value("top")?.split(separator: ",").map(String.init) ?? []
             return .sessions(ksinr: sitzung, tops: punkte)
+        case "/council/sitzung/mitlesen":
+            guard let ksinr = value("ksinr").flatMap(Int.init), ksinr > 0 else { return .tab(.council) }
+            return .followAlong(ksinr: ksinr)
         case "/council/decision":
             guard let raw = value("id"), let id = Int(raw), id > 0 else { return .tab(.council) }
             return .decision(id: id)
@@ -122,6 +133,7 @@ public struct AppRouter: Sendable {
             return .agendaItem(ksinr: ksinr, item: top)
         case "/council/ideen": return .ideas
         case "/werkzeuge/mehrheiten": return .majorities
+        case "/werkzeuge/sitzungsvorbereitung": return .sessionPreparation
         case "/notiz-einladung":
             let id = value("i"), address = value("a")
             let secret = url.fragment.flatMap { $0.isEmpty ? nil : $0 }
@@ -171,7 +183,10 @@ public struct AppRouter: Sendable {
         }
     }
 
+    /// The target of a notification. `/bookmarks` counts here: results of
+    /// saved items open the app's own list instead of Safari.
     public func route(forPath path: String) -> AppRoute? {
+        if path == "/bookmarks" { return .saved }
         guard let url = URL(string: path, relativeTo: URL(string: "https://\(canonicalHost)"))?.absoluteURL else {
             return nil
         }
@@ -222,6 +237,9 @@ public struct AppRouter: Sendable {
             components.path = "/council/sitzung"
             components.queryItems = [.init(name: "ksinr", value: String(ksinr))]
             if !tops.isEmpty { components.queryItems?.append(.init(name: "top", value: tops.joined(separator: ","))) }
+        case let .followAlong(ksinr, _):
+            components.path = "/council/sitzung/mitlesen"
+            components.queryItems = [.init(name: "ksinr", value: String(ksinr))]
         case .person(let slug):
             components.path = "/council/person"; components.queryItems = [.init(name: "slug", value: slug)]
         case .topic(let slug):
@@ -242,6 +260,7 @@ public struct AppRouter: Sendable {
             components.path = "/council"; components.queryItems = [.init(name: "tab", value: "analysis")]
         case .saved: components.path = "/bookmarks"
         case .majorities: components.path = "/werkzeuge/mehrheiten"
+        case .sessionPreparation: components.path = "/werkzeuge/sitzungsvorbereitung"
         case let .noteInvite(id, address, secret):
             components.path = "/notiz-einladung"
             components.queryItems = [URLQueryItem(name: "i", value: id), URLQueryItem(name: "a", value: address)]

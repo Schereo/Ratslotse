@@ -195,12 +195,12 @@ export function NahtSaeulen({ years, naht, gruppierungMobil = 2, unit, title, be
     return {
       title: String(j.year),
       werte: eineArt ? teile : [
-        { label: "total", value: `${deZahl(summe(j), 1)} ${unit}` },
+        { label: "Summe", value: `${deZahl(summe(j), 1)} ${unit}` },
         ...teile,
       ],
       vorlesen: eineArt
         ? `${j.year}: ${j.teile[0].art} ${deZahl(summe(j), 1)} ${unit}.`
-        : `${j.year}: total ${deZahl(summe(j), 1)} ${unit}, davon `
+        : `${j.year}: insgesamt ${deZahl(summe(j), 1)} ${unit}, davon `
           + j.teile.map((t) => `${t.art} ${deZahl(t.value, 1)}`).join(", ") + ".",
     };
   });
@@ -288,9 +288,14 @@ export function NahtSaeulen({ years, naht, gruppierungMobil = 2, unit, title, be
                 const halb = text.length * 3.2;
                 const links = mitte(i) - halb < X0;
                 const rechts = mitte(i) + halb > X1;
+                // Over every column the number reaches across, not only its
+                // own: 1973 to 1977 are higher than 1972 and ran through it.
+                const von = links ? X0 : rechts ? X1 - 2 * halb : mitte(i) - halb;
+                const oben = Math.min(...years.map((k, n) =>
+                  istLuecke(k) || mitte(n) + b / 2 < von || mitte(n) - b / 2 > von + 2 * halb ? Infinity : y(summe(k))), y(summe(j)));
                 return (
                   <text x={links ? X0 : rechts ? X1 : mitte(i)}
-                    y={y(summe(j)) - 6}
+                    y={oben - 6}
                     textAnchor={links ? "start" : rechts ? "end" : "middle"}
                     fontSize={10.5} className="fill-foreground stroke-card font-mono font-semibold gb-einblenden"
                     // Halo in Kartenfarbe: Mit Einheit reicht die Zahl über die

@@ -42,7 +42,15 @@ export async function HaushaltSeite({ route, extra = [], children }: {
   extra?: readonly string[];
   children: React.ReactNode;
 }) {
-  if (!(await isAnonymous())) return <PageFrame anonymous={false}>{children}</PageFrame>;
+  if (!(await isAnonymous())) {
+    // The data stays with the browser, the flags come along: otherwise the page
+    // would draw the place holder of the new version first and then the old one.
+    return (
+      <PageFrame anonymous={false}>
+        <WithAppConfig config={await loadAppConfig()} onlyUntilLoaded>{children}</WithAppConfig>
+      </PageFrame>
+    );
+  }
   const [config, ...antworten] = await Promise.all([
     loadAppConfig(),
     ...[...(HAUSHALT_SEEDS[route] ?? []), ...extra].map(laden),

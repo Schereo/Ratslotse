@@ -5,8 +5,14 @@
 import { isLiveNow, localTodayISO, timeOnDay, type LiveSession } from "@/lib/live";
 import type { DecisionOutcome } from "@/lib/types";
 
-/** Vier Zustände derselben Sitzung (Plan § 4.3). */
+/** Vier Zustände derselben Sitzung (Plan § 4.3). `protocol`: Hier kommt
+ *  nichts mehr — das Protokoll ist da oder seit über einem Jahr ausgeblieben. */
 export type SessionPhase = "before" | "live" | "past" | "protocol";
+
+/** 189 sessions of 2006 to 2025 never got minutes in the council information
+ *  system; their pages promised them for later. Same number:
+ *  `MINUTES_WAIT_DAYS` in `council/course.py`. */
+const MINUTES_WAIT_DAYS = 365;
 
 export function sessionPhase(
   s: { session_date: string; has_protocol?: boolean } & LiveSession,
@@ -16,7 +22,11 @@ export function sessionPhase(
   if (isLiveNow(s, now)) return "live";
   const tag = String(s.session_date).slice(0, 10);
   const heute = localTodayISO(now);
-  if (tag !== heute) return tag > heute ? "before" : "past";
+  if (tag > heute) return "before";
+  if (tag < heute) {
+    const age = (new Date(`${heute}T12:00:00`).getTime() - new Date(`${tag}T12:00:00`).getTime()) / 86_400_000;
+    return age > MINUTES_WAIT_DAYS ? "protocol" : "past";
+  }
   // Heute und nicht live: vor dem Beginn oder nach dem Ende. Bis 23.12.2026
   // stand nach einer Sitzung bis Mitternacht wieder „Kalender“ und „Mitlesen“ da.
   const beginn = timeOnDay(s.session_time, now);
@@ -97,6 +107,24 @@ export function formalActTitle(titles: string[]): string {
 export function splitNumber(nr: string): { prefix: string; rest: string } {
   const m = nr.match(/^(\p{L}+)\s+(.*)$/u);
   return m ? { prefix: m[1], rest: m[2] } : { prefix: "", rest: nr };
+}
+
+/** The title for a row of the agenda list: without what is the same on every
+ *  item („der Stadt Oldenburg (Oldb)“) and, where the applicant stands beside
+ *  it, without „Antrag … vom 12.11.2026:“. Extra budget grants start with the
+ *  amount instead of six words that they all share. The pages keep the full
+ *  title. */
+export function listTitle(title: string, withApplicant: boolean): string {
+  // Not where the sentence needs it („… in der Stadt Oldenburg“, „der Stadt
+  // Oldenburg und der Stiftungen“) and not where it is about the name itself.
+  let t = /\bNamens\b/.test(title) ? title : title
+    .replace(/(\p{L}+)\s+der Stadt Oldenburg \(Oldb\)(?!\s*(?:,|und der|und des|sowie))/gu, (all, before: string) =>
+      /^(?:in|von|mit|bei|an|aus|zu|zwischen|gegenüber)$/i.test(before) ? all : before)
+    .replace(/\s*\(Oldb\)/g, "");
+  if (withApplicant) t = t.replace(/^(?:Gemeinsamer\s+)?Antrag\s.{2,80}?\bvom \d{1,2}\.\d{1,2}\.\d{2,4}\s*[:–-]\s*/u, "");
+  t = t.replace(/^(Über|Außer)planmäßige Bewilligung von Mehr(?:aufwendungen|auszahlungen|ausgaben)(?: und Mehr\p{L}+)? in Höhe von (?:rund )?([\d.,]+) (?:Euro|€) /u,
+    (_, art: string, betrag: string) => `${betrag} € ${art.toLowerCase()}planmäßig `);
+  return t.replace(/"([^"]+)"/g, "„$1“").trim() || title;
 }
 
 /** Die Stationen vor dieser Sitzung. Der Weg kommt nach Tag und Uhrzeit

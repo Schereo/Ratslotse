@@ -152,6 +152,16 @@ PAGES: dict[str, PageKnowledge] = dict([
            "Woher kommen die Treffer zu meinen Themen?",
        ),
     ),
+    _p("/topics/vorgaenge", "Verfolgte Vorgänge",
+       "Die Vorlagen, zu denen dieses Konto Bescheid bekommt: je Vorgang die letzte "
+       "und die nächste Beratung.",
+       "Die Stationen kommen aus der Beratungsfolge im Ratsinformationssystem der Stadt.",
+       "Ein nächster Termin steht erst da, wenn die Stadt ihn veröffentlicht hat.",
+       starters=(
+           "Wie bekomme ich Bescheid zu einem Vorgang?",
+           "Wann meldet sich Ratslotse zu einem verfolgten Vorgang?",
+       ),
+    ),
     _p("/abos", "Abos",
        "Welche Gremien man abonniert hat und welche Benachrichtigungen dieses "
        "Konto bekommt — je Anlass einzeln einstellbar.",
@@ -206,21 +216,20 @@ PAGES: dict[str, PageKnowledge] = dict([
            "Wie kommen meine Gremien nach oben?",
        ),
     ),
-    _p("/werkzeuge/mappe", "Sitzungsmappe",
-       "Eine Sitzung als ein Dokument: oben die Tagesordnung mit Art und Kosten "
-       "je Punkt, ein Stern steht an den wichtigen. Darunter zu jedem Punkt, was "
-       "beschlossen werden soll, was es kostet, was die Änderungsanträge wollen, "
-       "was noch offen ist, was frühere Sitzungen dazu ergeben haben und welche "
-       "Unterlagen es gibt. „Drucken oder als PDF“ öffnet den Druckdialog; dort "
-       "lässt sich die Mappe auch als PDF sichern, auf Wunsch mit Platz für Notizen.",
-       "Die Sätze stammen aus den Vorlagen und Anlagen im Ratsinformationssystem. "
-       "Die Zahl in Klammern nennt die Unterlage und meist auch die Seite; ein Tipp darauf öffnet sie.",
-       "Eine Mappe gibt es, sobald die Tagesordnung im Ratsinfo steht. Der "
-       "nichtöffentliche Teil ist nicht dabei.",
+    _p("/werkzeuge/sitzungsvorbereitung", "Sitzungsvorbereitung",
+       "Die nächsten Sitzungen der Gremien, in denen das gewählte Ratsmitglied "
+       "sitzt. Die nächste Sitzung ist aufgeklappt und zeigt die Punkte zum "
+       "Vorbereiten, mit Kosten, Änderungsanträgen und eigener Notiz; ein Stern "
+       "steht an den wichtigen. Ein Klick auf einen Punkt öffnet seine Seite "
+       "mit Vorlage, Verlauf und Unterlagen. Rechts stehen die Termine, zu "
+       "denen es noch keine Tagesordnung gibt.",
+       "Tagesordnungen und Termine stammen aus dem Ratsinformationssystem.",
+       "Formalien, Fragestunden und der nichtöffentliche Teil sind nicht einzeln "
+       "aufgeführt; sie stehen in der ganzen Tagesordnung der Sitzung.",
        requires="council_tools",
        starters=(
-           "Wie bekomme ich die Mappe als PDF?",
-           "Was bedeuten die Zahlen in Klammern?",
+           "Wie wähle ich ein anderes Ratsmitglied?",
+           "Warum fehlt eine Sitzung?",
        ),
     ),
     _p("/werkzeuge/mehrheiten", "Mehrheitsrechner",
@@ -572,9 +581,9 @@ PAGES: dict[str, PageKnowledge] = dict([
        ),
     ),
     _p("/haushalt/produkte", "Kosten einzelner Aufgaben",
-       "Was einzelne Aufgaben kosten — Archiv, Feuerwehr, Schwimmbad — und "
-       "welcher Auftrag dahintersteht. Oben stehen die zehn Teilhaushalte im "
-       "Klartext, darunter die einzelnen Aufgaben.",
+       "Was einzelne Aufgaben kosten — Kita, Feuerwehr, Archiv — und "
+       "welcher Auftrag dahintersteht. Die Aufgaben lassen sich durchsuchen; "
+       "dazu steht, was die Namen der Teilhaushalte heißen.",
        _HH_QUELLE, _HH_GRENZE, nudge=True,
        starters=(
            "Was kostet die Feuerwehr im Jahr?",
@@ -711,8 +720,8 @@ OEFFENTLICH: frozenset[str] = frozenset({
     "/", "/login", "/register", "/forgot-password", "/reset-password",
     "/verify-email", "/hilfe", "/impressum", "/datenschutz", "/oauth/freigeben", "/notiz-einladung", "/abmelden", "/folgen",
     "/barrierefreiheit", "/changelog", "/g",
-    # The link in the Instagram profile.
-    "/insta",
+    # For guests: signed-in readers of /analyse land on the analysis.
+    "/analyse", "/insta",
     "/kommunalwahl", "/kommunalwahl/check", "/kommunalwahl/methodik",
     "/kommunalwahl/naehe", "/kommunalwahl/liste/{slug}",
     "/kommunalwahl/thema/{slug}",

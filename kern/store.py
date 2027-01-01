@@ -14,6 +14,8 @@ from datetime import date, datetime, timedelta, UTC
 from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from types import EllipsisType
+from typing import Any
+from kern import person_lock
 from kern.dbfehler import neue_id, tabelle_fehlt
 from kern.maintenance import require_database_available
 from kern.einrichtung import einmal_einrichten
@@ -461,6 +463,11 @@ CREATE TABLE IF NOT EXISTS council_agenda_matches (
   topic_id    INTEGER NOT NULL,
   item_number TEXT NOT NULL,
   matched_at  TEXT NOT NULL,
+  -- Which item the number meant (since 12/2026): a motion added on the day
+  -- moves everything below it by one, and the match has to follow
+  -- (council/item_matches.py). Empty: matched before that.
+  title           TEXT NOT NULL DEFAULT '',
+  template_number TEXT NOT NULL DEFAULT '',
   PRIMARY KEY (owner_id, ksinr, topic_id, item_number)
 );
 CREATE INDEX IF NOT EXISTS idx_cam_owner ON council_agenda_matches(owner_id, ksinr);
@@ -551,7 +558,8 @@ CREATE TABLE IF NOT EXISTS qa_shares (
 -- Teilen nimmt nur noch diese Kopie, nie die des Clients: Bis dahin ließ sich
 -- unter ratslotse.de/g beliebiger Text samt erfundener Zitate echter
 -- Ratsmitglieder als „Automatische Antwort von Frag den Rat" veröffentlichen
--- (zweite Sicherheitsprüfung, F3). 90 Tage, dann räumt sich die Tabelle selbst.
+-- (zweite Sicherheitsprüfung, F3). 90 Tage, solange die Antwort in einem
+-- gespeicherten Gespräch steht, sonst 24 Stunden (``qa_answer_records_expired``).
 CREATE TABLE IF NOT EXISTS qa_answer_records (
     id         TEXT PRIMARY KEY,      -- unerratbares Token, geht im done-Ereignis an den Client
     owner_id   INTEGER NOT NULL,
@@ -1251,6 +1259,13 @@ CREATE TABLE IF NOT EXISTS user_notes (
     version     INTEGER NOT NULL DEFAULT 1,
     created_at  TEXT NOT NULL,
     updated_at  TEXT NOT NULL,
+    -- `target_key` is where the item stands today, `sealed_key` the key the
+    -- text was encrypted for (AES-GCM binds it; '' = the same). Title and
+    -- template say which item is meant when the agenda is renumbered
+    -- (council/item_place.py, since 12/2026) — public data, nothing of the note.
+    sealed_key      TEXT NOT NULL DEFAULT '',
+    title           TEXT NOT NULL DEFAULT '',
+    template_number TEXT NOT NULL DEFAULT '',
     UNIQUE(owner_id, target_kind, target_key, kind)
 );
 -- Gemeinsame Notizen (Schalter `notizen-teilen`, seit 11/2026): mehrere Konten
@@ -1272,7 +1287,10 @@ CREATE TABLE IF NOT EXISTS shared_notes (
     snapshot_seq INTEGER NOT NULL DEFAULT 0,
     next_seq     INTEGER NOT NULL DEFAULT 1,
     created_at   TEXT NOT NULL,
-    updated_at   TEXT NOT NULL
+    updated_at   TEXT NOT NULL,
+    -- Which item is meant, as in `user_notes`. The content is not bound to it.
+    title           TEXT NOT NULL DEFAULT '',
+    template_number TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS idx_shared_notes_target ON shared_notes(target_kind, target_key);
 CREATE TABLE IF NOT EXISTS shared_note_members (
@@ -1707,6 +1725,14 @@ def vorhandene_werte(conn: sqlite3.Connection, tabelle: str, spalte: str,
 
 #: An answer that rests on an attachment cites it as [A4] (``council/qa.py``).
 _CITED_ATTACHMENT = re.compile(r"\[A\d+\]")
+
+
+def _without_locked(question: str, answer: str, *rest: Any) -> tuple[Any, ...]:
+    """A question with its answer and what belongs to it, as it may be stored
+    and shown: without the names of locked people (``kern/person_lock.py``).
+    Who gave up a mandate may be named in the answer to exactly that."""
+    mandate = person_lock.about_mandate(question or "")
+    return person_lock.mask_tree((question, answer, *rest), mandate=mandate)
 
 
 def _without_source(answer: str | None, sources: str | None) -> bool | None:
@@ -2424,6 +2450,14 @@ class Store:
         if mcp_cols and "arg_values" not in mcp_cols:
             with self._conn:
                 self._conn.execute("ALTER TABLE mcp_calls ADD COLUMN arg_values TEXT")
+        for table, columns in (("council_agenda_matches", ("title", "template_number")),
+                               ("user_notes", ("sealed_key", "title", "template_number")),
+                               ("shared_notes", ("title", "template_number"))):
+            there = self._table_cols(table)
+            for column in columns:
+                if there and column not in there:
+                    with self._conn:
+                        self._conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} TEXT NOT NULL DEFAULT ''")
         self._kontostand_disabled_nachziehen()
         # Die Rollen ziehen aus der Spalte in die Tabelle um (09/2026).
         # `web_user_roles` legt das SCHEMA selbst an (CREATE TABLE IF NOT
@@ -3536,6 +3570,26 @@ class Store:
                 "completed_at=excluded.completed_at",
                 (owner_id, day, correct, total, points, now))
 
+    def quiz_answers_of_day(self, owner_id: int, day: str, question_ids: list[int]) -> list[dict]:
+        """How far the daily challenge got: the first answer of the day to each
+        of ``question_ids``, in their order, up to the first one still open.
+        Without it a reload started the round again, and every answer and its
+        points counted twice."""
+        if not question_ids:
+            return []
+        first: dict[int, sqlite3.Row] = {}
+        for r in self._conn.execute(
+                "SELECT question_id, correct, points FROM quiz_answers WHERE owner_id = ? "
+                f"AND question_id IN ({','.join('?' * len(question_ids))}) AND answered_at >= ? "
+                "ORDER BY id", (owner_id, *question_ids, day)):
+            first.setdefault(r["question_id"], r)
+        done = []
+        for qid in question_ids:
+            if qid not in first:
+                break
+            done.append({"correct": bool(first[qid]["correct"]), "points": first[qid]["points"]})
+        return done
+
     def quiz_daily_result(self, owner_id: int, day: str) -> dict | None:
         """Mein Ergebnis der Tages-Challenge eines Tages (oder None)."""
         r = self._conn.execute(
@@ -4497,6 +4551,7 @@ class Store:
         import secrets
 
         token = secrets.token_urlsafe(16)
+        question, answer, quellen, extras = _without_locked(question, answer, quellen, extras)
         now = datetime.utcnow().isoformat(timespec="seconds")
         with self._conn:
             self._conn.execute(
@@ -4507,8 +4562,12 @@ class Store:
                  json.dumps(extras, ensure_ascii=False) if extras else None))
         return token
 
-    #: So lange lässt sich eine gelieferte Antwort noch teilen.
+    #: So lange lässt sich eine Antwort aus einem gespeicherten Gespräch teilen.
     QA_ANSWER_RECORD_DAYS = 90
+    #: … and so long one that belongs to no saved conversation: the account
+    #: declined saving, or has deleted the conversation. Enough for the share
+    #: button and the thumbs right below the answer.
+    QA_ANSWER_RECORD_HOURS_UNSAVED = 24
 
     def qa_answer_record_save(self, owner_id: int, question: str, answer: str,
                               sources: list[dict], extras: dict) -> str:
@@ -4516,10 +4575,10 @@ class Store:
         import secrets
 
         record_id = secrets.token_urlsafe(16)
+        question, answer, sources, extras = _without_locked(question, answer, sources, extras)
         now = datetime.utcnow()
-        grenze = (now - timedelta(days=self.QA_ANSWER_RECORD_DAYS)).isoformat(timespec="seconds")
+        self.qa_answer_records_expired()
         with self._conn:
-            self._conn.execute("DELETE FROM qa_answer_records WHERE created_at < ?", (grenze,))
             self._conn.execute(
                 "INSERT INTO qa_answer_records (id, owner_id, created_at, question, answer, "
                 "sources, extras) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -4528,6 +4587,32 @@ class Store:
                  json.dumps(extras, ensure_ascii=False)))
         return record_id
 
+    def qa_answer_records_expired(self) -> int:
+        """Delete the copies whose time is up — with every new answer, daily
+        (``scripts/speicherfristen.py``) and at every start.
+
+        Until 24.12.2026 every copy stayed for 90 days, question and answer
+        with the account, although the consent card says that nothing is kept
+        without saving, and deleting a conversation left its copies behind.
+
+        The copies to keep are listed once (``NOT IN``). Looked up per copy, the
+        query read every saved turn for each of them: 10 s for 1000 and 1000,
+        with the write lock held and somebody waiting for an answer."""
+        now = datetime.utcnow()
+        old = (now - timedelta(days=self.QA_ANSWER_RECORD_DAYS)).isoformat(timespec="seconds")
+        unsaved = (now - timedelta(hours=self.QA_ANSWER_RECORD_HOURS_UNSAVED)).isoformat(timespec="seconds")
+        with self._conn:
+            cur = self._conn.execute(
+                "DELETE FROM qa_answer_records WHERE created_at < ? OR (created_at < ? AND (id, owner_id) NOT IN "
+                f"(SELECT record_id, user_id FROM ({self._RECORDS_IN_TURNS}) WHERE record_id IS NOT NULL))",
+                (old, unsaved))
+            return cur.rowcount or 0
+
+    #: Which copy belongs to which saved turn (``answer_id`` in its snapshot).
+    _RECORDS_IN_TURNS = (
+        "SELECT user_id, conversation_id, json_extract(sources, '$.answer_id') AS record_id "
+        "FROM qa_conversation_turns WHERE json_valid(sources)")
+
     def qa_answer_record_get(self, record_id: str, owner_id: int) -> dict | None:
         """Eine gelieferte Antwort — nur für das Konto, dem sie geliefert wurde."""
         row = self._conn.execute(
@@ -4535,10 +4620,12 @@ class Store:
             "WHERE id = ? AND owner_id = ?", (record_id, owner_id)).fetchone()
         if not row:
             return None
+        question, answer, sources, extras = _without_locked(
+            row["question"], row["answer"], row["sources"], row["extras"])
         try:
-            return {"question": row["question"], "answer": row["answer"],
-                    "sources": json.loads(row["sources"] or "[]"),
-                    "extras": json.loads(row["extras"] or "{}")}
+            return {"question": question, "answer": answer,
+                    "sources": json.loads(sources or "[]"),
+                    "extras": json.loads(extras or "{}")}
         except (ValueError, TypeError):
             return None
 
@@ -4548,7 +4635,7 @@ class Store:
         rec = self.qa_answer_record_get(record_id, owner_id)
         if rec is None:
             return
-        extras = {**rec["extras"], "parties": parties}
+        extras = {**rec["extras"], "parties": person_lock.mask_tree(parties)}
         with self._conn:
             self._conn.execute(
                 "UPDATE qa_answer_records SET extras = ? WHERE id = ? AND owner_id = ?",
@@ -4561,17 +4648,19 @@ class Store:
             (token,)).fetchone()
         if not row:
             return None
+        question, answer, sources, raw_extras = _without_locked(
+            row["question"], row["answer"], row["sources"], row["extras"])
         try:
-            quellen = json.loads(row["sources"] or "[]")
+            quellen = json.loads(sources or "[]")
         except (ValueError, TypeError):
             quellen = []
         # Vor dem Bausteine-Nachtrag geteilte Antworten haben keine extras —
         # die Seite zeigt sie dann wie bisher nur mit den Beschlüssen.
         try:
-            extras = json.loads(row["extras"] or "{}")
+            extras = json.loads(raw_extras or "{}")
         except (ValueError, TypeError):
             extras = {}
-        return {"question": row["question"], "answer": row["answer"],
+        return {"question": question, "answer": answer,
                 "sources": quellen, "created": row["created"],
                 "debates": extras.get("debates") or [],
                 "press_releases": extras.get("press_releases") or [],
@@ -4638,6 +4727,7 @@ class Store:
     def deep_job_update(self, job_id: str, status: str, bericht: str | None = None,
                         quellen_json: str | None = None) -> None:
         """Endzustand (oder Statuswechsel) des Jobs persistieren."""
+        bericht, quellen_json = person_lock.mask_tree((bericht, quellen_json))
         now = datetime.utcnow().isoformat(timespec="seconds")
         with self._conn:
             self._conn.execute(
@@ -4666,7 +4756,7 @@ class Store:
             (job_id, user_id)).fetchone()
         if not row:
             return None
-        aus = dict(row)
+        aus = person_lock.mask_tree(dict(row))
         aus["premium_model"] = bool(aus["premium_model"])
         return aus
 
@@ -4820,13 +4910,14 @@ class Store:
             cur = self._conn.execute(
                 "INSERT INTO qa_conversations (user_id, title, created, updated, kind) "
                 "VALUES (?, ?, ?, ?, ?)",
-                (user_id, (title or "Gespräch").strip()[:120], now, now,
+                (user_id, person_lock.mask(title or "Gespräch").strip()[:120], now, now,
                  kind if kind in self.QA_GESPRAECHS_ARTEN else "ask"))
             return neue_id(cur)
 
     def qa_turn_speichern(self, conversation_id: int, user_id: int, question: str,
                           answer: str, quellen_json: str | None) -> bool:
         """Turn anhängen — nur ins eigene Gespräch (user_id doppelt geprüft)."""
+        question, answer, quellen_json, _ = _without_locked(question, answer, quellen_json, None)
         now = datetime.utcnow().isoformat(timespec="seconds")
         with self._conn:
             ok = self._conn.execute(
@@ -4854,8 +4945,8 @@ class Store:
         von Konten ab, die ausdrücklich nichts speichern wollen.
         """
         mit_text = self.get_qa_speichern(user_id) == 1
-        frage = (question or "")[:600] if mit_text and question else None
-        antwort = (answer or "")[:8000] if mit_text and answer else None
+        frage = person_lock.mask(question)[:600] if mit_text and question else None
+        antwort = person_lock.mask(answer)[:8000] if mit_text and answer else None
         now = datetime.utcnow().isoformat(timespec="seconds")
         with self._conn:
             self._conn.execute(
@@ -4948,7 +5039,7 @@ class Store:
                       (SELECT COUNT(*) FROM qa_conversation_turns t WHERE t.conversation_id = g.id) AS n_turns
                FROM qa_conversations g WHERE g.user_id = ?{filt}
                ORDER BY g.updated DESC, g.id DESC LIMIT ? OFFSET ?""", werte).fetchall()
-        return [dict(r) for r in rows]
+        return [person_lock.mask_tree(dict(r)) for r in rows]
 
     def qa_gespraeche_anzahl(self, user_id: int, suche: str | None = None) -> int:
         """Wie viele Gespräche das Konto hat (optional: passend zur Suche)."""
@@ -4969,7 +5060,9 @@ class Store:
             "SELECT question, answer, sources FROM qa_conversation_turns "
             "WHERE conversation_id = ? ORDER BY id",
             (conversation_id,)).fetchall()
-        return {**dict(g), "turns": [dict(t) for t in turns]}
+        return {**person_lock.mask_tree(dict(g)),
+                "turns": [dict(zip(("question", "answer", "sources"), _without_locked(*t), strict=True))
+                          for t in turns]}
 
     def qa_gespraech_umbenennen(self, conversation_id: int, user_id: int, title: str) -> bool:
         """Titel ändern — nur am eigenen Gespräch (Design 9a②: Wisch links →
@@ -5003,6 +5096,11 @@ class Store:
                     "UPDATE deep_research_jobs SET question = '', report = NULL, sources = NULL, "
                     "seen = 1 WHERE id = ? AND user_id = ?", (job_id, user_id))
             self._conn.execute(
+                "DELETE FROM qa_answer_records WHERE owner_id = ? AND id IN "
+                f"(SELECT record_id FROM ({self._RECORDS_IN_TURNS}) "
+                " WHERE conversation_id = ? AND user_id = ?)",
+                (user_id, conversation_id, user_id))
+            self._conn.execute(
                 "DELETE FROM qa_conversation_turns WHERE conversation_id = ? AND user_id = ?",
                 (conversation_id, user_id))
             cur = self._conn.execute(
@@ -5013,6 +5111,7 @@ class Store:
     def qa_gespraeche_loeschen(self, user_id: int) -> int:
         """Alle Gespräche eines Kontos löschen (Ausschalt-Dialog „Alle löschen")."""
         with self._conn:
+            self._conn.execute("DELETE FROM qa_answer_records WHERE owner_id = ?", (user_id,))
             self._conn.execute("DELETE FROM qa_conversation_turns WHERE user_id = ?", (user_id,))
             cur = self._conn.execute("DELETE FROM qa_conversations WHERE user_id = ?", (user_id,))
             return cur.rowcount or 0
@@ -5310,6 +5409,26 @@ class Store:
         finally:
             if not warten:
                 self._conn.execute("PRAGMA busy_timeout=5000")
+
+    def take_back_activity(self, owner_id: int, feature: str) -> None:
+        """One event of today less, never below zero — for a switch that goes
+        off again. On, off and on again is one decision, not two; the count of
+        a day is what was left of it in the evening. Best-effort like
+        ``record_activity``."""
+        from datetime import date
+        key = (owner_id, date.today().isoformat(), feature)
+        try:
+            with self._conn:
+                self._conn.execute(
+                    "UPDATE user_activity SET count = count - 1 WHERE rowid = ("
+                    "SELECT rowid FROM user_activity WHERE owner_id = ? AND day = ? AND feature = ? "
+                    "AND count > 0 LIMIT 1)", key)
+                # The measurements count accounts by their rows.
+                self._conn.execute(
+                    "DELETE FROM user_activity WHERE owner_id = ? AND day = ? AND feature = ? "
+                    "AND count <= 0", key)
+        except Exception:  # noqa: BLE001 — the activity log must never break a request
+            return
 
     def aktivitaet_heute(self, owner_id: int, feature: str) -> int:
         """Wie oft dieses Konto ``feature`` heute benutzt hat — über alle Clients.
@@ -6522,15 +6641,35 @@ class Store:
         ("mail_ask_shown", "Nachfrage E-Mail: gezeigt"),
         ("mail_ask_yes", "Nachfrage E-Mail: eingeschaltet"),
         ("mail_ask_no", "Nachfrage E-Mail: abgelehnt"),
+        ("passkey_ask_shown", "Frage nach Passkey: gezeigt"),
+        ("passkey_ask_yes", "Frage nach Passkey: angelegt"),
+        ("passkey_ask_no", "Frage nach Passkey: abgelehnt"),
         ("search_question_shown", "Suche: Frage-Hinweis gezeigt"),
         ("search_question_taken", "Suche: an „Frag den Rat“ übergeben"),
+        ("search_hit_opened", "Suche: Treffer geöffnet"),
         ("agenda_changes_shown", "Tagesordnung: „Zuletzt geändert“ gezeigt"),
         ("agenda_change_jump", "Tagesordnung: zum geänderten Punkt gesprungen"),
         ("agenda_change_attachment", "Tagesordnung: neue Anlage geöffnet"),
+        ("app_session_shown", "App: Sitzung geöffnet"),
+        ("app_session_item", "App: aus der Sitzung einen Punkt geöffnet"),
+        ("app_follow_shown", "App: Mitlesen geöffnet"),
+        ("app_transcript_saved", "App: beim Mitlesen etwas mitgeschrieben"),
         # Seit 12/2026: Vorgeschichte, nächste Stationen, genannte Vorlagen und
         # Themenseite am Punkt (Messung ``sitzung-vorbereitung``).
         ("item_path_shown", "Punkt-Seite: Vorgeschichte oder nächste Station gezeigt"),
         ("item_path_opened", "Punkt-Seite: Station, Vorlage oder Thema daraus geöffnet"),
+        # Seit 12/2026: Tagesordnung als Liste (Messung ``tagesordnung-liste``).
+        ("agenda_list_shown", "Sitzung: Tagesordnung als Liste gezeigt"),
+        ("agenda_list_opened", "Sitzung: Punkt aus der Liste geöffnet"),
+        ("agenda_searched", "Sitzung: in der Tagesordnung gesucht"),
+        # Seit 12/2026: „Heute" (Messung ``heute-neu``) — die Seite, die Zeile
+        # mit neuen Treffern, und was man von dort öffnet.
+        ("today_shown", "Heute: Seite gezeigt"),
+        ("today_opened", "Heute: etwas geöffnet"),
+        ("today_hits_shown", "Heute: neue Treffer gezeigt"),
+        ("today_hits_opened", "Heute: neuen Treffer geöffnet"),
+        ("today_question_asked", "Heute: Frage gestellt"),
+        ("today_topic_opened", "Heute: großes Thema geöffnet"),
         # Seit 12/2026: „Steht an" auf den Themenkarten (Messung
         # ``themen-steht-an``) — gezeigt, und ein Punkt daraus geöffnet.
         ("topic_upcoming_shown", "Meine Themen: „Steht an“ gezeigt"),
@@ -6566,8 +6705,25 @@ class Store:
         ("roster_regrouped", "Personen: anders sortiert"),
         ("roster_topic_chosen", "Personen: Thema gewählt"),
         ("roster_person_opened", "Personen: Seite einer Person geöffnet"),
+        # Seit 12/2026: die Pläne der Stadt (Messung ``plaene``).
+        ("plans", "Pläne geöffnet"),
+        ("plan_row_opened", "Pläne: Zeile aufgeklappt"),
+        ("plan_mark_opened", "Pläne: Beschluss aus dem Zeitband geöffnet"),
+        ("plan_question_taken", "Pläne: „Den Rat fragen“ angetippt"),
+        ("plan_opened", "Pläne: Seite eines Plans geöffnet"),
         ("bookmark", "Lesezeichen gesetzt"),
         ("template_follow", "Vorgängen gefolgt"),
+        # Seit 12/2026: der Ergebnis-Hinweis an einem gemerkten Punkt und der
+        # Knopf „Bescheid“ (Messung ``bescheid``). Der Hinweis zählt auf dem
+        # Server und nur beim Einschalten, auch ohne den Schalter — sonst
+        # fehlte der Vergleich mit vorher.
+        ("result_hint", "Ergebnis-Hinweis eingeschaltet"),
+        ("bescheid_shown", "Knopf „Bescheid“ gezeigt"),
+        ("bescheid_on", "Knopf „Bescheid“: Meldung eingeschaltet"),
+        # Beschluss-Seite mit Reitern (Messung ``beschluss-kopf``), je Aufruf einmal.
+        ("decision_page_shown", "Beschluss-Seite geöffnet"),
+        ("decision_page_more", "Beschluss-Seite: weiterer Reiter oder Quelle geöffnet"),
+        ("decision_page_source", "Beschluss-Seite: Quelle geöffnet"),
         # Seit 11/2026 (Tims Frage 22.11.: „die wird von keinem genutzt"). Zwei
         # Zeilen, weil die Palette zwei Eingänge hat: ⌘K bzw. der Knopf neben
         # dem Logo, und die Lupe in der Kopfzeile des Telefons — die tippt an,
@@ -7292,6 +7448,77 @@ class Store:
             tuple(a for a in self._RATSMELDUNGEN if a != "n2_thema"),
             "ratsmails", "Rats-Mails", tage, raus, heute)
 
+    def _ergebnis_bescheid(self, tage: int, raus: set[int], heute: date,
+                           ausschluss_domains: Iterable[str]) -> list[dict]:
+        """New follows and result hints per week (``kern/wirkung.py::bescheid``).
+
+        Both are counted where the server writes them, whichever button was
+        used — so the span before the bell compares like with like, and one tap
+        never counts twice (the bell's own events stay in the funnel). What
+        goes off again on the same day is taken back (``take_back_activity``):
+        a switch played with is not three follows."""
+        del ausschluss_domains
+        seit = (heute - timedelta(days=tage - 1)).isoformat()
+        vor_seit = (heute - timedelta(days=2 * tage - 1)).isoformat()
+
+        def je_woche(von: str, bis: str | None) -> tuple[float, int]:
+            follows, _ = self._ereignis_konten("template_follow", von, bis, raus)
+            hints, _ = self._ereignis_konten("result_hint", von, bis, raus)
+            return round((follows + hints) * 7 / tage, 1), follows
+
+        jetzt, follows = je_woche(seit, None)
+        return [
+            {"key": "bescheid_je_woche", "label": "Einschaltungen je Woche",
+             "hint": f"Verfolgte Vorgänge und Ergebnis-Hinweise zusammen, egal über welchen Knopf; "
+                     f"{follows} davon in der ganzen Spanne sind Vorgänge. Am selben Tag wieder "
+                     f"Ausgeschaltetes ist abgezogen. Hinweise zählen erst seit 12/2026.",
+             "value": jetzt, "previous": je_woche(vor_seit, seit)[0],
+             "base": None, "is_share": False, "lower_is_better": False},
+        ]
+
+    def _ergebnis_notizen(self, tage: int, raus: set[int], heute: date,
+                          ausschluss_domains: Iterable[str]) -> list[dict]:
+        """Who really keeps notes: accounts with notes on two or more items, and
+        shared notes that more than one person is in. Only rows are counted — the
+        content is encrypted and nobody but the members can read it."""
+        del ausschluss_domains
+        vor = (heute - timedelta(days=tage - 1)).isoformat()
+        bis = (heute + timedelta(days=1)).isoformat()
+
+        def konten(stichtag: str) -> tuple[int, int]:
+            ziele: dict[int, set[tuple[str, str]]] = {}
+            for r in self._conn.execute(
+                    "SELECT owner_id AS konto, target_kind, target_key FROM user_notes "
+                    "WHERE created_at < ? UNION "
+                    "SELECT m.user_id, n.target_kind, n.target_key FROM shared_note_members m "
+                    "JOIN shared_notes n ON n.id = m.note_id WHERE m.joined_at < ?",
+                    (stichtag, stichtag)):
+                if r["konto"] not in raus:
+                    ziele.setdefault(r["konto"], set()).add((r["target_kind"], r["target_key"]))
+            return sum(len(z) >= 2 for z in ziele.values()), len(ziele)
+
+        def gemeinsam(stichtag: str) -> int:
+            mitglieder: dict[str, int] = {}
+            for r in self._conn.execute(
+                    "SELECT note_id, user_id FROM shared_note_members WHERE joined_at < ?",
+                    (stichtag,)):
+                if r["user_id"] not in raus:
+                    mitglieder[r["note_id"]] = mitglieder.get(r["note_id"], 0) + 1
+            return sum(n >= 2 for n in mitglieder.values())
+
+        mehrere, alle = konten(bis)
+        return [
+            {"key": "notizen_konten", "label": "Konten mit Notizen an mindestens zwei Stellen",
+             "hint": f"{alle} Konten haben überhaupt eine Notiz, eigene und gemeinsame zusammen. "
+                     f"Gezählt wird der Bestand, verglichen mit dem Beginn der Spanne.",
+             "value": mehrere, "previous": konten(vor)[0],
+             "base": None, "is_share": False, "lower_is_better": False},
+            {"key": "notizen_gemeinsam", "label": "Gemeinsame Notizen mit mindestens zwei Leuten",
+             "hint": "Ohne Betreiber- und Testkonten.",
+             "value": gemeinsam(bis), "previous": gemeinsam(vor),
+             "base": None, "is_share": False, "lower_is_better": False},
+        ]
+
     #: Ergebnis-Abfragen, auf die ``kern/wirkung.py`` mit ``ergebnis=`` zeigt.
     #: ``tests/test_wirkung.py`` hält beide Seiten gegeneinander.
     WIRKUNG_ERGEBNISSE = {
@@ -7304,6 +7531,8 @@ class Store:
         "personenseiten_texte": _ergebnis_personenseiten_texte,
         "gaeste_zweite_seite": _ergebnis_gaeste_zweite_seite,
         "folgen_per_mail": _ergebnis_folgen_per_mail,
+        "bescheid": _ergebnis_bescheid,
+        "notizen": _ergebnis_notizen,
     }
 
     def wirkung(self, tage: int = 30, ausschluss_domains: Iterable[str] = (),
@@ -7741,7 +7970,8 @@ class Store:
 
     def unseen_hit_counts(self, owner_id: int) -> dict[int, int]:
         """RL-903: {topic_id: Anzahl noch nicht gesehener Beschluss-Treffer}
-        für alle Themen des Kontos — speist Sidebar-Zähler und „n neu"-Badges."""
+        für alle Themen des Kontos. Was davon „neu" heißen darf, entscheidet das
+        Backend (``topics._is_news``)."""
         # JOIN topics ist Absicht, nicht Zierde: Ohne ihn zählen Treffer eines
         # gelöschten Themas mit, und weil der Zähler in der Seitenleiste über
         # ALLE Themen summiert, stünde dort eine Zahl, die durch nichts mehr
@@ -7799,11 +8029,19 @@ class Store:
         Ein leeres ``matched_at`` ist der Vorgabewert der Spalte und heißt
         „schon lange bekannt" (s. ``_reparatur_matched_at``); nach dem ersten
         Besuch zählen solche Zeilen deshalb nicht mehr mit.
+
+        Dieser Store kennt die Beschlüsse nicht: Das Menü und „Heute" lassen
+        verschwundene und alte weg (``topics.new_topic_decisions`` im Backend).
         """
+        return len(self.new_hits_since_overview(owner_id))
+
+    def new_hits_since_overview(self, owner_id: int) -> list[tuple[int, int]]:
+        """The hits behind ``neue_treffer_seit_uebersicht`` as (topic_id,
+        decision_id)."""
         as_of = self._conn.execute(
             "SELECT topics_seen_at FROM web_users WHERE id = ?", (owner_id,)).fetchone()
         seit = as_of["topics_seen_at"] if as_of else None
-        sql = """SELECT COUNT(*) FROM council_topic_matches m
+        sql = """SELECT m.topic_id, m.decision_id FROM council_topic_matches m
                  JOIN topics t ON t.id = m.topic_id AND t.owner_id = m.owner_id
                  LEFT JOIN topic_hits_seen s
                    ON s.owner_id = m.owner_id AND s.topic_id = m.topic_id
@@ -7813,16 +8051,29 @@ class Store:
         if seit:
             sql += " AND m.matched_at > ?"
             params.append(seit)
-        return self._conn.execute(sql, params).fetchone()[0]
+        return [(r["topic_id"], r["decision_id"]) for r in self._conn.execute(sql, params)]
 
-    def topics_uebersicht_gesehen(self, owner_id: int) -> None:
+    def topics_uebersicht_gesehen(self, owner_id: int) -> str | None:
         """Merkt sich, dass die Themen-Übersicht gerade offen war — ab hier
-        zählt für die Bubble nur noch, was danach dazukommt."""
+        zählt für die Bubble nur noch, was danach dazukommt. Rückgabe: der
+        Zeitpunkt davor, für ``topics_overview_unseen``."""
         from datetime import datetime
         now = datetime.now(UTC).isoformat(timespec="seconds")
         with self._conn:
+            row = self._conn.execute("SELECT topics_seen_at FROM web_users WHERE id = ?",
+                                     (owner_id,)).fetchone()
             self._conn.execute("UPDATE web_users SET topics_seen_at = ? WHERE id = ?",
                                (now, owner_id))
+        return row["topics_seen_at"] if row else None
+
+    def topics_overview_unseen(self, owner_id: int, previous: str | None) -> None:
+        """Takes ``topics_uebersicht_gesehen`` back („Wieder einblenden" on
+        „Heute"). Only ever backwards: a later look at the overview from another
+        device stays, and nobody can silence what is still to come."""
+        with self._conn:
+            self._conn.execute(
+                "UPDATE web_users SET topics_seen_at = ? WHERE id = ? AND topics_seen_at > ?",
+                (previous, owner_id, previous or ""))
 
     def mark_topic_hits_seen(self, owner_id: int, topic_id: int) -> int:
         """Alle aktuellen Treffer eines Themas als gesehen markieren (RL-903).
@@ -7893,14 +8144,20 @@ class Store:
         return row["agenda_hash"] if row else None
 
     def replace_agenda_matches(
-        self, owner_id: int, ksinr: int, agenda_hash: str, matches: dict[int, list[str]]
+        self, owner_id: int, ksinr: int, agenda_hash: str, matches: dict[int, list[str]],
+        items: dict[str, dict] | None = None,
     ) -> None:
         """Treffer einer Sitzung für eine Nutzer*in komplett ersetzen und den
         klassifizierten Stand festhalten. matches: {topic_id: [item_numbers]}.
         Voller Austausch, damit bei geänderter Tagesordnung keine veralteten
-        Treffer stehen bleiben (RL-902)."""
+        Treffer stehen bleiben (RL-902).
+
+        ``items``: number → ``title`` and ``template_number`` of the agenda the
+        matches were made for, so that they can follow their item later
+        (``council/item_matches.py``)."""
         from datetime import datetime
         now = datetime.now(UTC).isoformat(timespec="seconds")
+        items = items or {}
         with self._conn:
             self._conn.execute(
                 "DELETE FROM council_agenda_matches WHERE owner_id = ? AND ksinr = ?",
@@ -7908,10 +8165,12 @@ class Store:
             )
             self._conn.executemany(
                 """INSERT OR IGNORE INTO council_agenda_matches
-                   (owner_id, ksinr, topic_id, item_number, matched_at)
-                   VALUES (?, ?, ?, ?, ?)""",
+                   (owner_id, ksinr, topic_id, item_number, matched_at, title, template_number)
+                   VALUES (?, ?, ?, ?, ?, ?, ?)""",
                 [
-                    (owner_id, ksinr, topic_id, item_number, now)
+                    (owner_id, ksinr, topic_id, item_number, now,
+                     items.get(item_number, {}).get("title") or "",
+                     items.get(item_number, {}).get("template_number") or "")
                     for topic_id, item_numbers in matches.items()
                     for item_number in item_numbers
                 ],
@@ -7921,6 +8180,25 @@ class Store:
                    (owner_id, ksinr, agenda_hash, classified_at) VALUES (?, ?, ?, ?)""",
                 (owner_id, ksinr, agenda_hash, now),
             )
+
+    def agenda_match_rows(self) -> list[dict]:
+        """Every agenda match with the item it was made for — for
+        ``council/item_matches.py``."""
+        return [dict(r) for r in self._conn.execute(
+            "SELECT m.*, c.agenda_hash FROM council_agenda_matches m LEFT JOIN council_agenda_classified c "
+            "ON c.owner_id = m.owner_id AND c.ksinr = m.ksinr ORDER BY m.ksinr, m.owner_id")]
+
+    def replace_match_rows(self, old: list[dict], new: list[dict]) -> None:
+        """Put matches on another item: ``old`` goes, ``new`` comes, in one
+        transaction — „Ö 7.1" → „Ö 8.1" while „Ö 8.1" → „Ö 9.1"."""
+        with self._conn:
+            self._conn.executemany(
+                "DELETE FROM council_agenda_matches WHERE owner_id = ? AND ksinr = ? AND topic_id = ? "
+                "AND item_number = ?", [(r["owner_id"], r["ksinr"], r["topic_id"], r["item_number"]) for r in old])
+            self._conn.executemany(
+                "INSERT OR IGNORE INTO council_agenda_matches (owner_id, ksinr, topic_id, item_number, matched_at, "
+                "title, template_number) VALUES (:owner_id, :ksinr, :topic_id, :item_number, :matched_at, :title, "
+                ":template_number)", new)
 
     def _classify_agendas_again(self, owner_id: int) -> None:
         """A new or changed topic: the watcher only looks at an agenda again
@@ -8991,40 +9269,87 @@ class Store:
     def count_notes(self, owner_id: int) -> int:
         return self._conn.execute("SELECT COUNT(*) FROM user_notes WHERE owner_id = ?", (owner_id,)).fetchone()[0]
 
+    def item_note_rows(self, ksinr: int | None = None) -> list[dict]:
+        """Every note that hangs on an agenda item (of one session), own and
+        shared — without its content. For ``council/item_place.py``."""
+        return [{"table": table, **dict(r)} for table in ("user_notes", "shared_notes") for r in self._conn.execute(
+            f"SELECT id, target_key, title, template_number FROM {table} WHERE target_kind = 'agenda_item' "
+            "AND target_key LIKE ? ORDER BY id", ("%" if ksinr is None else f"{ksinr}|%",))]
+
+    def move_item_notes(self, rows: list[dict]) -> None:
+        """Put notes on the place their item has today, in two steps: „8.7" →
+        „8.8" while „8.8" → „8.9". An own note that finds its place taken gets
+        „ (2)" behind it instead of replacing the other one."""
+        with self._conn:
+            own = [r for r in rows if r["table"] == "user_notes"]
+            for r in own:
+                self._conn.execute("UPDATE user_notes SET sealed_key = CASE sealed_key WHEN '' THEN target_key "
+                                   "ELSE sealed_key END, target_key = '→' || id WHERE id = ?", (r["id"],))
+            for r in own:
+                key, n = r["target_key"], 1
+                while self._conn.execute(
+                        "SELECT 1 FROM user_notes a JOIN user_notes b ON b.id = ? WHERE a.owner_id = b.owner_id AND "
+                        "a.target_kind = b.target_kind AND a.kind = b.kind AND a.target_key = ?", (r["id"], key)).fetchone():
+                    n += 1
+                    key = f"{r['target_key']} ({n})"
+                self._conn.execute("UPDATE user_notes SET target_key = ?, title = ?, template_number = ? WHERE id = ?",
+                                   (key, r["title"], r["template_number"], r["id"]))
+            for r in rows:
+                if r["table"] == "shared_notes":
+                    self._conn.execute(
+                        "UPDATE shared_notes SET target_key = ?, title = ?, template_number = ? WHERE id = ?",
+                        (r["target_key"], r["title"], r["template_number"], r["id"]))
+
     def put_note(self, owner_id: int, target_kind: str, target_key: str, kind: str, *, iv: str,
-                 ciphertext: str, key_version: int, base_version: int) -> tuple[bool, dict | None]:
+                 ciphertext: str, key_version: int, base_version: int, place: str | None = None,
+                 item: dict | None = None) -> tuple[bool, dict | None]:
         """Schreibt eine Notiz, wenn ``base_version`` die gespeicherte ist (0 =
         neu). Sonst ``(False, gespeicherter Stand)`` — der Client fragt, statt
         still zu überschreiben.
+
+        ``target_key`` is the key the text was encrypted for. ``place``: where
+        that item stands today, if the writer's page is older than the agenda;
+        ``item``: its ``title`` and ``template_number``.
 
         A new note starts at the current time in milliseconds, not at 1: after
         „deleted here, written again there" version 1 came back, and a tab that
         still held the old version 1 overwrote the new note without asking."""
         now = datetime.utcnow().isoformat(timespec="seconds")
         with self._conn:
-            alt = self._note_row(owner_id, target_kind, target_key, kind)
+            alt = self._note_row(owner_id, target_kind, place or target_key, kind, target_key, base_version)
             if alt is None:
                 if base_version != 0:
                     return False, None
+                item = item or {}
                 self._conn.execute(
                     "INSERT INTO user_notes (owner_id, target_kind, target_key, kind, iv, ciphertext, key_version, "
-                    "version, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    (owner_id, target_kind, target_key, kind, iv, ciphertext, key_version,
-                     time.time_ns() // 1_000_000, now, now))
+                    "version, created_at, updated_at, sealed_key, title, template_number) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (owner_id, target_kind, place or target_key, kind, iv, ciphertext, key_version,
+                     time.time_ns() // 1_000_000, now, now, target_key, item.get("title") or "",
+                     item.get("template_number") or ""))
             else:
                 # The version belongs in the UPDATE as well: reading takes no
                 # lock, so another request may have written since.
                 if alt["version"] != base_version or self._conn.execute(
                         "UPDATE user_notes SET iv = ?, ciphertext = ?, key_version = ?, version = version + 1, "
-                        "updated_at = ? WHERE id = ? AND version = ?",
-                        (iv, ciphertext, key_version, now, alt["id"], base_version)).rowcount != 1:
-                    return False, self._note_row(owner_id, target_kind, target_key, kind)
-        return True, self._note_row(owner_id, target_kind, target_key, kind)
+                        "updated_at = ?, sealed_key = ? WHERE id = ? AND version = ?",
+                        (iv, ciphertext, key_version, now, target_key, alt["id"], base_version)).rowcount != 1:
+                    return False, self._note_row(owner_id, target_kind, place or target_key, kind)
+                return True, dict(self._conn.execute("SELECT * FROM user_notes WHERE id = ?", (alt["id"],)).fetchone())
+        return True, self._note_row(owner_id, target_kind, place or target_key, kind)
 
-    def _note_row(self, owner_id: int, target_kind: str, target_key: str, kind: str) -> dict | None:
-        r = self._conn.execute(
-            "SELECT * FROM user_notes WHERE owner_id = ? AND target_kind = ? AND target_key = ? AND kind = ?",
-            (owner_id, target_kind, target_key, kind)).fetchone()
+    def _note_row(self, owner_id: int, target_kind: str, target_key: str, kind: str,
+                  sealed_key: str | None = None, version: int | None = None) -> dict | None:
+        """The note at this place. A page opened before the agenda was
+        renumbered still names the old number: with ``version`` the note counts
+        that was encrypted for ``sealed_key`` and carries exactly this version."""
+        where = "SELECT * FROM user_notes WHERE owner_id = ? AND target_kind = ? AND kind = ? AND "
+        r = None
+        if version:
+            r = self._conn.execute(where + "sealed_key = ? AND version = ?",
+                                   (owner_id, target_kind, kind, sealed_key or target_key, version)).fetchone()
+        r = r or self._conn.execute(where + "target_key = ?", (owner_id, target_kind, kind, target_key)).fetchone()
         return dict(r) if r else None
 
     def delete_note(self, owner_id: int, target_kind: str, target_key: str, kind: str,
@@ -9033,7 +9358,7 @@ class Store:
         sonst ``(False, gespeicherter Stand)`` wie bei ``put_note``: Wer hier
         den Text leert, löscht nicht, was woanders inzwischen dazukam."""
         with self._conn:
-            alt = self._note_row(owner_id, target_kind, target_key, kind)
+            alt = self._note_row(owner_id, target_kind, target_key, kind, None, base_version)
             if alt is None:
                 return True, None
             if base_version is None:
@@ -9073,7 +9398,8 @@ class Store:
             self._conn.execute(f"DELETE FROM {table} WHERE {column} = ?", (note_id,))
 
     def create_shared_note(self, owner_id: int, target_kind: str, target_key: str, *, key_iv: str, key_ct: str,
-                           key_version: int, snapshot_iv: str | None = None, snapshot: str | None = None) -> str | None:
+                           key_version: int, snapshot_iv: str | None = None, snapshot: str | None = None,
+                           item: dict | None = None) -> str | None:
         """Neue gemeinsame Notiz, das Konto als erstes Mitglied. ``None`` über
         der Grenze."""
         if self._conn.execute("SELECT COUNT(*) FROM shared_note_members WHERE user_id = ?",
@@ -9081,11 +9407,13 @@ class Store:
             return None
         note_id = secrets.token_hex(16)
         now = datetime.utcnow().isoformat(timespec="seconds")
+        item = item or {}
         with self._conn:
             self._conn.execute(
                 "INSERT INTO shared_notes (id, owner_id, target_kind, target_key, snapshot_iv, snapshot, "
-                "created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (note_id, owner_id, target_kind, target_key, snapshot_iv, snapshot, now, now))
+                "created_at, updated_at, title, template_number) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (note_id, owner_id, target_kind, target_key, snapshot_iv, snapshot, now, now,
+                 item.get("title") or "", item.get("template_number") or ""))
             self._conn.execute(
                 "INSERT INTO shared_note_members (note_id, user_id, role, key_iv, key_ct, key_version, joined_at) "
                 "VALUES (?, ?, 'owner', ?, ?, ?, ?)", (note_id, owner_id, key_iv, key_ct, key_version, now))
@@ -9110,7 +9438,7 @@ class Store:
                          target_key: str | None = None) -> list[dict]:
         """Die gemeinsamen Notizen, in denen das Konto Mitglied ist — mit dem
         eigenen verpackten Notizschlüssel und den Mitgliedern."""
-        sql = ("SELECT n.id, n.owner_id, n.target_kind, n.target_key, n.created_at, n.updated_at, "
+        sql = ("SELECT n.id, n.owner_id, n.target_kind, n.target_key, n.title, n.created_at, n.updated_at, "
                "m.role, m.key_iv, m.key_ct, m.key_version FROM shared_notes n "
                "JOIN shared_note_members m ON m.note_id = n.id AND m.user_id = ?")
         args: list[object] = [user_id]

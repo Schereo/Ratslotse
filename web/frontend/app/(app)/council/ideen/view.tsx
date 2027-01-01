@@ -119,13 +119,13 @@ function Uebersicht({ felder, onFeld, fehler }: {
               {POLICY_FIELD_LABELS[f.field] ?? f.field}
             </div>
             <div className="mt-2 text-2xl font-semibold tabular-nums text-primary">
-              {f.total}
+              {f.missing + f.partial}
             </div>
             <div className="text-xs text-muted-foreground">
-              {f.total === 1 ? "Idee aus einer anderen Stadt" : "Ideen aus anderen Städten"}
+              {f.missing + f.partial === 1 ? "Idee fehlt" : "Ideen fehlen"} Oldenburg ganz oder halb
             </div>
             <div className="mt-2 text-xs text-muted-foreground">
-              {f.missing + f.partial} fehlen ganz oder halb · {f.present} hat Oldenburg schon
+              {f.present} weitere hat Oldenburg schon
             </div>
           </Card>
         </button>
@@ -482,8 +482,8 @@ function Feld({ feld, seite, onSeite, zurueck }: {
       )}
       {!isPending && data && (
         <p className="text-xs text-muted-foreground">
-          {data.total} Ideen aus anderen Städten. Zuerst, was mehrere
-          Räte beantragt oder beschlossen haben und Oldenburg fehlt.
+          {data.total} Ideen aus anderen Städten, die Oldenburg ganz oder halb fehlen.
+          Zuerst, was mehrere Räte beantragt oder beschlossen haben.
         </p>
       )}
       {/* Platzhalter in Bildschirmhöhe: Ohne ihn stand während des Ladens gar
@@ -685,19 +685,21 @@ function Chip({
 }
 
 function Steuerung({
-  zustand, setze, felder, laedt, zaehler,
+  zustand, setze, felder, laedt, zaehler, jeFeld,
 }: {
   zustand: Zustand;
   setze: (z: Partial<Zustand>) => void;
   felder: Felder | undefined;
   laedt: boolean;
   zaehler: Record<string, number> | undefined;
+  /** Je Themenfeld die Treffer unter dem gewählten Stand und der Suche. */
+  jeFeld: Record<string, number> | undefined;
 }) {
   const [text, setText] = useState(zustand.q);
   useEffect(() => setText(zustand.q), [zustand.q]);
   const mitBewegungen = (felder?.fields ?? []).filter((f) => f.movements > 0)
     .sort((a, b) => b.movements - a.movements);
-  const alle = mitBewegungen.reduce((n, f) => n + f.movements, 0);
+  const alle = jeFeld && Object.values(jeFeld).reduce((n, zahl) => n + zahl, 0);
   const zahlFuer = (zaehlt: string[]) =>
     zaehler
       ? (zaehlt.length ? zaehlt : Object.keys(zaehler)).reduce((n, k) => n + (zaehler[k] ?? 0), 0)
@@ -718,7 +720,7 @@ function Steuerung({
             key={f.field}
             an={zustand.feld === f.field}
             onClick={() => setze({ feld: f.field, seite: 1 })}
-            zahl={f.movements}
+            zahl={jeFeld && (jeFeld[f.field] ?? 0)}
           >
             {POLICY_FIELD_LABELS[f.field] ?? f.field}
           </Chip>
@@ -764,7 +766,7 @@ function Steuerung({
             onChange={(e) => setText(e.target.value)}
             placeholder="Was haben andere Städte zu …?"
             aria-label="Ideen anderer Städte durchsuchen"
-            className="h-10 w-full rounded-full border border-border bg-card pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className="h-10 w-full rounded-full border border-border bg-card pl-9 pr-3 text-base maus:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           />
         </form>
         <label className="inline-flex items-center gap-2 text-sm text-muted-foreground">
@@ -772,7 +774,7 @@ function Steuerung({
           <select
             value={zustand.sort}
             onChange={(e) => setze({ sort: e.target.value, seite: 1 })}
-            className="h-10 rounded-full border border-border bg-card px-3 text-sm text-foreground"
+            className="h-10 rounded-full border border-border bg-card px-3 text-base maus:text-sm text-foreground"
           >
             <option value="staedte">meiste Städte</option>
             <option value="zuletzt">zuletzt bewegt</option>
@@ -838,7 +840,7 @@ function BewegungenListe({
   const gefiltert = Boolean(zustand.feld || zustand.q || zustand.stand !== "offen");
   return (
     <ListSection count={data ? `${data.total} ${data.total === 1 ? "Idee" : "Ideen"} · ab 2 Städten` : isPending && <CountSkeleton />}>
-      <Steuerung zustand={zustand} setze={setze} felder={felder} laedt={laedt} zaehler={data?.counts} />
+      <Steuerung zustand={zustand} setze={setze} felder={felder} laedt={laedt} zaehler={data?.counts} jeFeld={data?.field_counts} />
       <ZeitleisteLegende />
       {/* Ein Fehler ist keine Leere: Bis 10/2026 zeigte ein gescheiterter
           Abruf „Noch keine Bewegungen" — als gäbe es keine. */}

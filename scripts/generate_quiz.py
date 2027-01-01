@@ -83,13 +83,14 @@ def _sources(area: dict, facts: str) -> tuple[str, str, str]:
     return "\n\n".join(parts), src_type, src_ref
 
 
-def _gen(area: dict, facts: str, n: int, verify: bool, existing: list[str] | None = None) -> dict:
+def _gen(area: dict, facts: str, n: int, verify: bool, existing: list[str] | None = None,
+         subjects: list[str | None] | None = None) -> dict:
     try:
         sources, src_type, src_ref = _sources(area, facts)
         rows = quiz.generate_for_area(
             area["area_type"], area["area_key"], area["label"], sources,
             n=n, source_type=src_type, source_ref=src_ref, verify=verify,
-            existing=existing,
+            existing=existing, subjects=subjects,
             # Die jüngsten Sitzungen SIND Ratspolitik — dort kein Deckel.
             council_share=1.0 if area.get("recent") else quiz.MAX_COUNCIL_SHARE)
         return {"status": "ok", "label": area["label"], "rows": rows}
@@ -131,11 +132,15 @@ def process(council_db: Path, target: int = 10, per_run: int = 8, workers: int =
     # Was das Gebiet schon fragt (auch Ausgemustertes) — gegen Umformulierungen.
     existing = {a["area_key"]: store.quiz_questions_of_area(a["area_type"], a["area_key"])
                 for a, _ in areas}
+    # The few questions about the last meetings: one per subject. Four of nine
+    # asked about the same youth parliament (30.12.2026).
+    recent = store.quiz_topics_of_area(*quiz.RECENT_AREA)
 
     saved = failed = 0
     with ThreadPoolExecutor(max_workers=workers) as ex:
         futs = {
-            ex.submit(_gen, a, facts[a["area_key"]], requested, verify, existing[a["area_key"]]): a
+            ex.submit(_gen, a, facts[a["area_key"]], requested, verify, existing[a["area_key"]],
+                      recent if a.get("recent") else None): a
             for a, requested in areas
         }
         for done, fut in enumerate(as_completed(futs), 1):

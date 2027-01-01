@@ -32,11 +32,15 @@ export type CommitteeProfile = ApiAntwort<"/council/committee">;
 export type ArchiveIndex = ApiAntwort<"/council/archive">;
 export type ArchiveSessions = ApiAntwort<"/council/archive/sessions">;
 export type MemberDirectory = ApiAntwort<"/council/member-directory">;
+export type LandingContent = ApiAntwort<"/council/landing">;
+export type TopicPages = ApiAntwort<"/council/topic-pages">;
+export type TrendWords = ApiAntwort<"/council/trends/words">;
+export type TrendWord = ApiAntwort<"/council/trends/word">;
 export type PublicSearch = ApiAntwort<"/council/public-search">;
 
 /** Seconds an answer may come from the data cache. Sessions change while they
  *  run (agenda changes, live state), decisions and topics hardly ever. */
-const FRESH = { decision: 600, session: 60, topic: 600, config: 300, archive: 600, statement: 0 } as const;
+const FRESH = { decision: 600, session: 60, topic: 600, config: 300, archive: 600, statement: 0, landing: 300 } as const;
 
 /** No session cookie → certainly nobody signed in. (A cookie may still be
  *  stale; then the browser finds out and the page behaves as before.) */
@@ -112,6 +116,20 @@ export const loadArchiveSessions = cache((committee: string | null, year: number
   return load<ArchiveSessions>(`/council/archive/sessions?${q}`, FRESH.archive);
 });
 
+/** The latest matters of the council and the words to search for (start page,
+ *  flag `startseite-suche`). */
+export const loadLanding = cache(() => load<LandingContent>("/council/landing", FRESH.landing));
+
+/** The word search as it opens (page `/analyse`). */
+export const loadTrendWords = cache(() => load<TrendWords>("/council/trends/words", FRESH.archive));
+
+/** One word over the years (page `/insta`; the browser asks for the others). */
+export const loadTrendWord = cache((word: string) =>
+  load<TrendWord>(`/council/trends/word?q=${encodeURIComponent(word)}`, FRESH.archive));
+
+/** The curated topic pages with their title picture. */
+export const loadTopicPages = cache(() => load<TopicPages>("/council/topic-pages", FRESH.archive));
+
 /** The search answer, or `"busy"` when this reader searched too often.
  *
  *  Not through Next's data cache: the backend brakes per reader's address,
@@ -119,12 +137,13 @@ export const loadArchiveSessions = cache((committee: string | null, year: number
  *  from. Without forwarding it, all guests would share the bucket of this
  *  server (the backend trusts X-Forwarded-For from localhost only, as it
  *  does for the /api rewrite). */
-export const loadPublicSearch = cache(async (q: string, offset: number):
+export const loadPublicSearch = cache(async (q: string, offset: number, byMatter = false, mostImportant = false):
     Promise<PublicSearch | "busy" | undefined> => {
   const forwarded = (await headers()).get("x-forwarded-for");
   try {
     const res = await fetch(
-      `${BACKEND}/api/council/public-search?q=${encodeURIComponent(q)}&offset=${offset}`,
+      `${BACKEND}/api/council/public-search?q=${encodeURIComponent(q)}&offset=${offset}`
+        + (byMatter ? "&group=matter" : "") + (mostImportant ? "&sort=importance" : ""),
       { cache: "no-store", signal: AbortSignal.timeout(5000),
         headers: forwarded ? { "x-forwarded-for": forwarded } : {} },
     );

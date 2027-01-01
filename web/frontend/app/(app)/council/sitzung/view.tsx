@@ -8,6 +8,7 @@ import { Card, DetailSkeleton, formatDate } from "@/components/ui";
 import { committeeLink, shortCommittee } from "@/lib/committees";
 import { VideoResultsNotice } from "@/components/video-result";
 import { BookmarkButton } from "@/components/bookmark-button";
+import { NotifyButton, NotifyPanel, NotifyScope } from "@/components/bescheid";
 import { ShareButton } from "@/components/share-button";
 import {
   AenderungenSection, AgendaRow, AttendanceSection, CalendarButton, DringlichkeitsBlock, LiveChip,
@@ -25,7 +26,8 @@ import Link from "next/link";
 import { useZurueck } from "@/lib/zurueck";
 import { useWeit } from "@/lib/use-ultra";
 import { BeschlussVorschau } from "@/components/beschluss-vorschau";
-import { SessionPage, type SessionWithCourse } from "@/components/session/session-page";
+import type { SessionWithCourse } from "@/components/session/agenda-context";
+import { SessionPage } from "@/components/session/session-page";
 import { useFeature } from "@/lib/features";
 
 const KOPF_AKTION = "min-h-11 h-auto min-w-0 justify-start gap-2 whitespace-normal rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-fluss hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:h-4 [&_svg]:w-4 [&_svg]:shrink-0";
@@ -139,6 +141,7 @@ function SitzungInner({ initial }: { initial?: Initial<SessionDetail> }) {
         </Link>
       )}
 
+      <NotifyScope targets={{ committee: data.committee.trim() }}>
       <header aria-labelledby="sitzung-titel" className="print-keep mt-3 overflow-hidden rounded-xl border border-border bg-card shadow-sm [overflow-wrap:anywhere]">
         <div className="p-4 sm:p-5">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -186,6 +189,7 @@ function SitzungInner({ initial }: { initial?: Initial<SessionDetail> }) {
         </div>
         <div role="group" aria-label="Aktionen zur Sitzung" className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-1 border-t border-border/60 bg-muted/20 p-2 print:hidden sm:flex sm:flex-wrap sm:print:hidden">
           <CalendarButton session={data} agenda={items.map((it) => `${it.item_number} ${it.title}`)} className={`${KOPF_AKTION} text-foreground`} />
+          <NotifyButton look="action" align="start" className={`${KOPF_AKTION} border border-transparent text-foreground`} />
           <BookmarkButton target={{ kind: "session", ksinr }} className={KOPF_AKTION} />
           <ShareButton path={sitzungHref(ksinr)} label="Sitzung teilen" still className={`${KOPF_AKTION} text-foreground`}
             title={`${data.committee} am ${formatDate(data.session_date)}`} />
@@ -194,7 +198,9 @@ function SitzungInner({ initial }: { initial?: Initial<SessionDetail> }) {
             Ratsinfo <ExternalLink aria-hidden />
           </a>
         </div>
+        <NotifyPanel className="mx-3 mb-3" />
       </header>
+      </NotifyScope>
 
       <div className={vorschauId != null ? "mt-5 grid grid-cols-[minmax(0,1fr)_minmax(0,560px)] items-start gap-6" : "mt-5"}>
       <Card className="p-4">

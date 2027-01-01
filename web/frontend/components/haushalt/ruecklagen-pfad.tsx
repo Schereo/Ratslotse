@@ -17,6 +17,12 @@ import type { RuecklagenPfad as Pfad } from "@/lib/haushalt-labor";
 
 const B = 300, H = 74, OBEN = 6, UNTEN = 16;
 
+/** Whether the scenario runs apart from the plan at all: once the reserve is
+ *  used up, both paths lie on 0 and only one line is to be seen. */
+export function pathsDiffer(ohne: Pfad, mit: Pfad): boolean {
+  return mit.punkte.some((pt, i) => Math.abs(pt.as_of - ohne.punkte[i].as_of) > 0.05);
+}
+
 export function RuecklagenPfadGrafik({ ohne, mit }: { ohne: Pfad; mit: Pfad }) {
   const years = ohne.punkte.map((p) => p.year);
   if (years.length < 2) return null;
@@ -29,8 +35,7 @@ export function RuecklagenPfadGrafik({ ohne, mit }: { ohne: Pfad; mit: Pfad }) {
   const linie = (p: Pfad) =>
     [`${x(startJahr)},${y(p.start)}`,
       ...p.punkte.map((pt) => `${x(pt.year)},${y(pt.as_of)}`)].join(" ");
-  const verschieden = mit.punkte.some(
-    (pt, i) => Math.abs(pt.as_of - ohne.punkte[i].as_of) > 0.05);
+  const verschieden = pathsDiffer(ohne, mit);
 
   return (
     <svg viewBox={`0 0 ${B} ${H}`} className="mt-1 block w-full" aria-hidden>

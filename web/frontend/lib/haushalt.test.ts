@@ -49,6 +49,8 @@ describe("amount — die Einheit passt zur Größenordnung", () => {
   it("wählt die Einheit nach dem BETRAG, nicht nach dem Vorzeichen", () => {
     expect(amount(-58_600_000)).toEqual({ value: "-58,6", unit: "Mio. €" });
     expect(amount(-4_206)).toEqual({ value: "-4.206", unit: "€" });
+    // Half a thousand rounds away from zero, for a deficit as well.
+    expect(amount(-991_500)).toEqual({ value: "-992", unit: "Tsd. €" });
   });
 
   it("zeigt für „kein Wert“ einen Strich und keine Einheit", () => {

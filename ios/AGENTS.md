@@ -134,7 +134,8 @@ Notizen" (`NotesOverviewView`, route `.notes`, no web address) lists all
 notes; access (passkeys, emergency code, the passphrase only without
 passkey support) lives in the settings (`NotesManagementView`).
 Visual QA: `RATSLOTSE_DEBUG_OPEN_NOTES=1`, `RATSLOTSE_DEBUG_NOTES_SECTION=schutz`,
-`RATSLOTSE_DEBUG_NOTES_ON_DEVICE=1` (closed, key on the device). Face ID in
+`RATSLOTSE_DEBUG_NOTES_ON_DEVICE=1` (closed, key on the device),
+`RATSLOTSE_DEBUG_NOTE_LOCK=1` (what the small lock below an open note says). Face ID in
 the simulator: `xcrun simctl spawn <UDID> notifyutil -s com.apple.BiometricKit.enrollmentChanged 1`
 and `… notifyutil -p com.apple.BiometricKit.enrollmentChanged`.
 

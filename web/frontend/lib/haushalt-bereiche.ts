@@ -54,6 +54,10 @@ export type Bereich = {
   name: string;
   /** Kurzform fürs Balkensegment und enge Spalten (höchstens 20 Zeichen). */
   kurz: string;
+  /** The name as one would say it, where the official one is an enumeration
+   *  with slashes or office German. Lists for reading use it through
+   *  `bereichAlltag()`; without it the year's own name stands. */
+  alltag?: string;
   /** Eine Zeile Klartext: was in diesem Teilhaushalt steckt. */
   klartext: string;
   /** Jede Schreibweise, die im Bestand vorkommt — jüngste zuerst. */
@@ -86,6 +90,7 @@ export const BEREICHE: readonly Bereich[] = [
     sub_budget: 2,
     name: "Personal/Organisation/Digitalisierung/IT",
     kurz: "Personal & IT",
+    alltag: "Personal und IT",
     // Der Nachsatz ist die wichtigste Auskunft der Zeile (H2-13): 47 Mio. €
     // für „Personal" liest sich sonst wie die Lohnsumme der ganzen Stadt.
     klartext:
@@ -103,6 +108,7 @@ export const BEREICHE: readonly Bereich[] = [
     sub_budget: 3,
     name: "Wirtschaftsförderung, Liegenschaften",
     kurz: "Wirtschaft & Flächen",
+    alltag: "Wirtschaft und Grundstücke",
     klartext:
       "Wirtschaftsförderung und Standortmarketing, dazu die Grundstücke und " +
       "Beteiligungen der Stadt.",
@@ -113,6 +119,7 @@ export const BEREICHE: readonly Bereich[] = [
     sub_budget: 4,
     name: "Finanzmanagement und Recht",
     kurz: "Finanzen",
+    alltag: "Finanzen und Recht",
     klartext:
       "Kämmerei, Stadtkasse und Rechtsamt — hier laufen alle Steuern und die " +
       "allgemeinen Zuweisungen des Landes für die ganze Stadt auf.",
@@ -162,6 +169,7 @@ export const BEREICHE: readonly Bereich[] = [
     sub_budget: 9,
     name: "Klima/Umwelt/Mobilität/Bau/Grün/Friedh.",
     kurz: "Klima & Umwelt",
+    alltag: "Klima und Umwelt",
     klartext:
       "Grünflächen und Friedhöfe, Bauordnung, Natur- und Klimaschutz — der " +
       "Zuschnitt dieses Teilhaushalts wurde seit 2020 mehrfach geändert.",
@@ -207,6 +215,7 @@ export const BEREICHE: readonly Bereich[] = [
     sub_budget: 13,
     name: "nicht rechtsfähige Stiftungen",
     kurz: "Stiftungen",
+    alltag: "Stiftungen",
     klartext:
       "Treuhänderisch verwaltetes Stiftungsvermögen — zweckgebunden, kein frei " +
       "verfügbares Geld der Stadt.",
@@ -319,6 +328,15 @@ export function bereichKanon(name: string): BereichKanon {
 /** Kurzname fürs Balkensegment („Finanzen", „Personal & IT"). */
 export function bereichKurz(name: string): string {
   return bereichKanon(name).kurz;
+}
+
+/** The name for a list that is read, not looked up: everyday words where the
+ *  official name is a slash enumeration, otherwise the name this very year
+ *  uses — 2027 says "Kultur und Museen", 2026 "Kultur, Museen, Sport", and
+ *  both are right for their year. */
+export function bereichAlltag(name: string): string {
+  const key = bereichKanon(name).key;
+  return (key && BEREICH_NACH_SCHLUESSEL[key].alltag) || name.trim();
 }
 
 /** Eine Zeile Klartext, oder `null` bei unbekanntem Bereich. */

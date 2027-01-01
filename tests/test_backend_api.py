@@ -670,6 +670,7 @@ def test_admin_jobs_listet_registry_auch_ohne_laeufe(client):
         "check_cities",  # Oldenburg werktags, Vergleichsstädte sonntags 5 Uhr
         "check_herzschlag",  # meldet Jobs, die nicht mehr laufen, täglich 6:30
         "check_wahltermine",  # Terminkalender der Stadt gegen kommunalwahl/wahlen/, täglich 6:15
+        "person_lock",  # holds the data against the list of locked people, daily 4:50
     }
     job = next(j for j in b if j["key"] == "check_council")
     assert job["state"] == "unknown" and job["last"] is None and job["history"] == []
@@ -1901,18 +1902,39 @@ def test_themen_bubble_verstummt_nach_uebersichtsbesuch(client):
     _register(client)
     tid = client.post("/api/topics",
                       json={"name": "Radwege", "description": "Ausbau in Oldenburg"}).json()["id"]
+    other = client.post("/api/topics",
+                        json={"name": "Schulweg", "description": "Sicher zur Schule"}).json()["id"]
+    recent = (date.today() - timedelta(days=30)).isoformat()
+    first, second = _seed_datierte_beschluesse([recent, recent])
+    # Matched just now, but decided long ago: minutes that were read again.
+    old, = _seed_schulbegleitung(1)
     from kern.store import Store
     store = Store(RATSLOTSE_DB)
     try:
-        store.save_topic_decision_matches(tid, 1, [(101, 0.9), (102, 0.8)])
+        # 999999 does not exist (any more), `second` matches both topics.
+        store.save_topic_decision_matches(tid, 1, [(first, 0.9), (second, 0.8), (999999, 0.8)])
+        store.save_topic_decision_matches(other, 1, [(second, 0.8), (old, 0.8)])
     finally:
         store.close()
 
-    assert client.get("/api/topics/unread-count").json()["total"] == 2
-    assert client.post("/api/topics/overview-seen", json={}).status_code == 200
-    assert client.get("/api/topics/unread-count").json()["total"] == 0
-    # Das Thema selbst meldet weiterhin seine zwei neuen Treffer.
-    assert client.get("/api/topics").json()[0]["unread_count"] == 2
+    def new() -> int:
+        """The menu and the list on „Heute" — always the same number."""
+        hits = client.get("/api/today/topic-hits").json()
+        assert hits["total"] == sum(len(h["decision_ids"]) for h in hits["hits"]) == client.get("/api/topics/unread-count").json()["total"]
+        return hits["total"]
+
+    assert new() == 2
+    previous = client.post("/api/topics/overview-seen", json={}).json()["previous"]
+    assert previous is None and new() == 0
+    # Das Thema selbst meldet weiterhin seine neuen Treffer.
+    assert {t["name"]: t["unread_count"] for t in client.get("/api/topics").json()}["Schulweg"] == 1
+    # „Wieder einblenden" nimmt den Blick zurück; ein zweiter Blick bleibt.
+    assert client.post("/api/topics/overview-seen/undo").status_code == 200
+    assert new() == 2
+    client.post("/api/topics/overview-seen", json={})
+    later = client.post("/api/topics/overview-seen", json={}).json()["previous"]
+    client.post("/api/topics/overview-seen/undo", params={"previous": later})
+    assert new() == 0
     # Ohne Login geht gar nichts.
     client.cookies.clear()
     assert client.post("/api/topics/overview-seen", json={}).status_code in (401, 403)
@@ -2212,7 +2234,8 @@ def _seed_datierte_beschluesse(tage: list[str]) -> list[int]:
 
 def test_heute_widget_zaehlt_und_liest_eindeutige_ungelesene_beschluesse(client):
     owner_id = _register(client).json()["id"]
-    ids = _seed_datierte_beschluesse(["2026-09-10", "2026-09-09", "2026-08-01"])
+    ids = _seed_datierte_beschluesse(
+        [(date.today() - timedelta(days=n)).isoformat() for n in (10, 11, 50)])
     st = Store(RATSLOTSE_DB)
     rad = st.add_topic(owner_id, "Radwege", "Radwege")
     schule = st.add_topic(owner_id, "Schulwege", "Schulwege")
@@ -2234,7 +2257,7 @@ def test_heute_widget_zaehlt_und_liest_eindeutige_ungelesene_beschluesse(client)
     assert widget["topic_count"] == 2
     assert widget["total"] == 3
     assert widget["unread_decisions"] == 1
-    assert widget["unread_total"] == 3  # alter Zähler bleibt kompatibel
+    assert widget["unread_total"] == 2  # je Thema gezählt, wie die Abzeichen
 
     url = f"/api/topics/decisions/{ids[-1]}/seen"
     response = client.post(url)
@@ -8628,7 +8651,7 @@ def test_zahl_der_woche_zaehlt_wie_die_liste(client):
     if zahl["kind"] != "count":
         pytest.skip("ein Betrag im Fenster — die Karte zeigt dann keine Anzahl")
     # So fragt die Seite hinter dem Link: Reiter „Beschlüsse“ = category=vote
-    # (web/frontend/app/(app)/council/view.tsx, `mode`).
+    # (web/frontend/components/council-search/use-decision-search.ts, `mode`).
     liste = client.get("/api/council/decisions",
                        params={"date_from": zahl["date_from"], "category": "vote", "limit": 1}).json()
     assert zahl["count"] == liste["total"] == 2

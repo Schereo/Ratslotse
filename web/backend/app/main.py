@@ -22,6 +22,7 @@ from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from pathlib import Path
 
+from kern import person_lock
 from kern.maintenance import WartungAktiv
 
 from .antworten import Health, Ready
@@ -30,7 +31,7 @@ from .config import get_settings
 from .schemas import AppConfigOut, AppElectionOut
 from .routers import today, account, admin, auth, auth_apple, auth_passkey, benchmarks, bookmarks, notes, shared_notes, council, districts, fact_check, feedback, follow, kommunalwahl, news, onboarding, plans, push, quiz, social, topics, badges, calendar, mcp, mcp_oauth, tippspiel, tools, unsubscribe, wahlabend
 from .session import KeinCacheMitSitzung, SitzungsVerlaengerung
-from . import system_monitor
+from . import person_gate, system_monitor
 
 logger = logging.getLogger("ratslotse.web.main")
 
@@ -85,6 +86,33 @@ def _startup_checks() -> None:
             "WEB_JWT_SECRET ist noch der unsichere Default-Wert – nur für lokale Entwicklung akzeptabel.",
             stacklevel=1,
         )
+
+
+def _person_lock_check() -> None:
+    """Whom not to show (``kern/person_lock.py``): with an unreadable list the
+    service does not start, nor — on a server — when the data know of a lock
+    and no list is configured. Locally that is the usual case: a snapshot of
+    the data comes without the list."""
+    if locked := person_lock.check():
+        logging.getLogger("uvicorn.error").info("Personensperre: %d aktiv", locked)
+    if person_lock.list_path() is not None:
+        return
+    from council.person_lock_apply import known_locks
+    from council.store import CouncilStore
+    try:
+        store = CouncilStore(get_settings().council_db, einmal=True)
+        try:
+            known = known_locks(store._conn)  # noqa: SLF001
+        finally:
+            store.close()
+    except Exception:  # noqa: BLE001 — z. B. hinter der Wartungsbarriere; der nächtliche Lauf prüft es auch
+        return
+    if known:
+        text = (f"{len(known)} Personensperre(n) in den Daten, aber {person_lock.ENV} ist nicht gesetzt: "
+                "Diese Personen wären sichtbar.")
+        if get_settings().cookie_secure:
+            raise person_lock.LockListError(text)
+        logger.warning(text)
 
 
 def _warm_models() -> None:
@@ -219,6 +247,9 @@ def _deep_jobs_aufraeumen() -> None:
             n = store.deep_jobs_frist_abgelaufen()
             if n:
                 logger.info("%d Recherchen nach Ablauf der Speicherfrist gelöscht", n)
+            n = store.qa_answer_records_expired()
+            if n:
+                logger.info("%d Kopien von Antworten nach Ablauf der Speicherfrist gelöscht", n)
         finally:
             store.close()
     except Exception:  # noqa: BLE001 — Aufräumen darf den Start nie verhindern
@@ -269,6 +300,8 @@ def _eigene_recherchen_beenden() -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):  # noqa: ANN001
     _startup_checks()
+    _person_lock_check()
+    logging.getLogger("uvicorn.access").addFilter(person_gate.PathFilter())
     _warn_if_admin_bootstrap_pending()
     _deep_jobs_aufraeumen()
     from kern import features as schalter

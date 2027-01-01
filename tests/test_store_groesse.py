@@ -30,9 +30,10 @@ STORE = WURZEL / "council" / "store.py"
 #: ``save_agenda_decisions`` — ein Beschluss ist Kern und braucht
 #: ``_insert_decision``, wie ``save_protocol`` daneben. 164 seit 12/2026:
 #: Streaming-Loader und Chunk-Text-Lookups neben ``get_*_embeddings`` (Kern:
-#: Suche und Embeddings).
-HOECHSTENS_METHODEN = 164
-HOECHSTENS_ZEILEN = 4786
+#: Suche und Embeddings). 4760 Zeilen seit 01/2027: Die Personensperre hängt an
+#: der Verbindung selbst (``__init__``) und am Protokoll-Import, beides Kern.
+HOECHSTENS_METHODEN = 162
+HOECHSTENS_ZEILEN = 4760
 
 
 def _klasse() -> ast.ClassDef:

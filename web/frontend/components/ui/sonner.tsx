@@ -1,6 +1,7 @@
 "use client";
 
-import { Toaster as Sonner } from "sonner";
+import { Toaster as Sonner, toast as sonner } from "sonner";
+import { SIGNED_OUT } from "@/lib/signed-out";
 
 export function Toaster() {
   return (
@@ -20,4 +21,8 @@ export function Toaster() {
   );
 }
 
-export { toast } from "sonner";
+/** Sonner's toast, minus the second message about an expired session: the
+ *  caller's „Nicht angemeldet." covered the one that says what to do. */
+export const toast = Object.assign(((...a) => sonner(...a)) as typeof sonner, sonner, {
+  error: ((message, data) => (message === SIGNED_OUT ? "sitzung-abgelaufen" : sonner.error(message, data))) as typeof sonner.error,
+});

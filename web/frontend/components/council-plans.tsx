@@ -9,13 +9,17 @@
 // Über 30 Jahre sind zu breit für einen Blick: Die Achse zoomt stufenlos (zwei
 // Finger, am Schreibtisch Plus und Minus), alle Zeilen scrollen gemeinsam
 // seitwärts (components/plans/plan-zoom.tsx).
-// Man sieht ohne ein Wort der Wertung, wie lange ein Plan gilt, wie oft im
-// Rat berichtet wurde und wo es still geworden ist: Die Lücke ist ein leeres
-// Stück Band, kein Warnzeichen.
+//
+// Since 27.12.2026: the head shows the same idea once in large — what was
+// reported last on the left of today, what the plans name next on the right.
+// A row says the state of its reports in two short lines, always two; why a
+// report is not due yet and what the city counts stands in the opened row. A
+// sign on a band says under the mouse what it was, a click opens it
+// (components/plans/plan-lane.tsx).
 //
 // Gebaut wird alles im Backend (council/plan_pages.py): Gruppen, Sortierung,
-// Kicker, Lagen auf der Achse, „letzter Bericht“ und der Satz, wenn der
-// Bestand schweigt. Hier wird nur gezeichnet.
+// Zeitraum, Lagen auf der Achse, die beiden Zeilen zum Bericht. Hier wird nur
+// gezeichnet.
 //
 // Was die Seite NICHT zeigt, steht in § 3.4: keine Note, keine Quote über
 // Pläne, kein Fortschrittsbalken, kein Rot.
@@ -31,25 +35,27 @@ import { PLANS_URL } from "@/lib/analysis-urls";
 import { PlanZoomProvider, ZoomButtons, ZoomLane, useZoomTicks } from "@/components/plans/plan-zoom";
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, ChevronRight, CircleDashed, Info, MessageCircleQuestion } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronRight, Info, MessageCircleQuestion } from "lucide-react";
 import { Aufklapp } from "@/components/aufklapp";
 import { AbrufFehler } from "@/components/abruf-fehler";
 import { EmptyState, ScrollZeile } from "@/components/ui";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
-  CHIPS, COLUMNS, COUNT, COUNT_LABEL, COUNTER_LABELS, COUNTERS, FIELD, GROUP, HEAD_ROW, HeadBox, LANE, LANE_CELL, LANE_ROWS, Legend, LISTS,
-  ONLY_WIDE, PAGE, REPORT_CELL, STAGE, StageHead, TITLE_CELL, ViewLabel, WHEN,
+  AROUND, AROUND_ITEM, AroundItem, AroundSide, AroundToday, CHIPS, COLUMNS, COUNT, COUNT_LABEL, COUNTER_LABELS, COUNTERS, FIELD, GROUP, LANE_CELL,
+  Legend, PAGE, REPORT_CELL, STAGE, StageHead, TIMING, TITLE_CELL,
 } from "@/components/plans/frame";
-import { Kicker, StatusBadge } from "@/components/plans/parts";
+import { LaneCell } from "@/components/plans/plan-lane";
 import { PlansSkeleton } from "@/components/plans/skeleton";
-import { AxisGrid, TimeAxis, TimeBand } from "@/components/plans/time-band";
+import { AxisGrid, TimeAxis } from "@/components/plans/time-band";
+import { FieldIcon } from "@/components/trends/field-icon";
 import { STAFFEL, staffelStil } from "@/components/staffel";
 import { useFetch } from "@/lib/use-fetch";
 import { bandTransition } from "@/components/plans/band-transition";
 import { useFlip } from "@/lib/flip";
 import { decisionHref, fragenHref, planHref } from "@/lib/routes";
+import { reportUiEvent } from "@/lib/ui-events";
 import { cn } from "@/lib/utils";
-import { byField, formatDate, reportCount, type PlanAxis, type PlanCard, type PlanGroup, type PlanOverview, type PlanView, statusSummary } from "@/lib/plans";
+import { byField, formatDate, type PlanAxis, type PlanCard, type PlanGroup, type PlanOverview, type PlanView, statusSummary } from "@/lib/plans";
 
 /** Der Weg von der Zeile zur Planseite: Das Band der Zeile wird zum Band im Kopf des Plans
  *  (components/plans/band-transition.ts). Wo der Browser das nicht kann, ist es ein gewöhnlicher Link. */
@@ -76,38 +82,38 @@ function HowCounted() {
   );
 }
 
-type HeadRow = { key: string; planKey: string; when: string; plan: string; what: string };
+type AroundRow = { key: string; planKey: string; when: string; plan: string; what: string };
 
-/** Zwei kurze Listen im Kopf: was zuletzt im Rat war und was die Pläne selbst
- *  als Nächstes vorsehen. Jede Zeile führt zum Plan. */
-function HeadList({ kicker, rows }: { kicker: string; rows: HeadRow[] }) {
-  if (rows.length === 0) return null;
-  return (
-    <HeadBox kicker={kicker}>
-      {rows.map((row, i) => (
-        <li key={row.key} className={cn(i >= 2 && ONLY_WIDE)}>
-          <Link href={planHref(row.planKey)} prefetch={false}
-            className={cn(HEAD_ROW, "hover:bg-primary/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring")}>
-            <span className={WHEN}>{row.when}</span>
-            <span className="min-w-0 flex-1">
-              <span className="block break-words text-[14px] font-medium leading-snug text-foreground">{row.plan}</span>
-              <span className="block break-words text-meta text-muted-foreground">{row.what}</span>
-            </span>
-          </Link>
-        </li>
-      ))}
-    </HeadBox>
-  );
+function AroundRows({ rows, next }: { rows: AroundRow[]; next?: boolean }) {
+  return rows.map((row) => (
+    <li key={row.key} className="min-w-0">
+      <Link href={planHref(row.planKey)} prefetch={false}
+        className={cn(AROUND_ITEM, "group/a rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}>
+        <AroundItem next={next} when={row.when} plan={row.plan} what={row.what} />
+      </Link>
+    </li>
+  ));
 }
 
-function Stage({ data }: { data: PlanOverview }) {
+/** So many on each side of today. */
+const SIDE = 2;
+
+function Stage({ data, onCounter }: { data: PlanOverview; onCounter: () => void }) {
+  // Towards today: the oldest first, the latest right beside the line.
+  const past = data.recent.slice(0, SIDE).reverse().map((r): AroundRow => ({
+    key: `${r.plan_key}-${r.date}-${r.template_number ?? r.title}`, planKey: r.plan_key,
+    when: formatDate(r.date), plan: r.plan_title, what: r.oral ? `${r.title} · mündlich, ohne Text` : r.title,
+  }));
+  const next = data.upcoming.slice(0, SIDE).map((u): AroundRow => ({
+    key: `${u.plan_key}-${u.kind}`, planKey: u.plan_key, when: u.date_label, plan: u.plan_title, what: u.text,
+  }));
   return (
     <section aria-labelledby="plans-title" className={STAGE}>
-      <StageHead date={data.as_of_label} howCounted={<HowCounted />}>
+      <StageHead howCounted={<HowCounted />}>
         <ul className={COUNTERS}>
           {data.groups.filter((g) => g.plans.length > 0).map((g) => (
             <li key={g.key}>
-              <a href={`#plans-${g.key}`} className="group block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <a href={`#plans-${g.key}`} onClick={onCounter} className="group block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <span className={COUNT}>{g.plans.length}</span>
                 <span className={cn(COUNT_LABEL, "group-hover:text-primary")}>{COUNTER_LABELS[g.key]}</span>
               </a>
@@ -115,16 +121,13 @@ function Stage({ data }: { data: PlanOverview }) {
           ))}
         </ul>
       </StageHead>
-      <div className={LISTS}>
-        <HeadList kicker="Zuletzt im Rat berichtet" rows={data.recent.map((r) => ({
-          key: `${r.plan_key}-${r.date}-${r.template_number ?? r.title}`, planKey: r.plan_key,
-          when: formatDate(r.date), plan: r.plan_title,
-          what: r.oral ? `${r.title} · mündlich, ohne Text` : r.title,
-        }))} />
-        <HeadList kicker="Als Nächstes laut Plan" rows={data.upcoming.map((u) => ({
-          key: `${u.plan_key}-${u.kind}`, planKey: u.plan_key, when: u.date_label, plan: u.plan_title, what: u.text,
-        }))} />
-      </div>
+      {(past.length > 0 || next.length > 0) && (
+        <div className={AROUND}>
+          {past.length > 0 ? <AroundSide title="Zuletzt im Rat berichtet"><AroundRows rows={past} /></AroundSide> : <div />}
+          <AroundToday />
+          {next.length > 0 && <AroundSide next title="Als Nächstes laut Plan"><AroundRows next rows={next} /></AroundSide>}
+        </div>
+      )}
     </section>
   );
 }
@@ -138,12 +141,12 @@ function FieldChips({ data, field, setField }: {
   return (
     <ScrollZeile role="group" aria-label="Nach Themenfeld filtern" className={CHIPS}>
       <button type="button" aria-pressed={field === null} onClick={() => setField(null)} className={cn(chip, field === null ? on : off)}>
-        Alle <span className="font-mono text-[10.5px]">{data.count}</span>
+        Alle <span className={cn("tabular-nums", field !== null && "opacity-70")}>{data.count}</span>
       </button>
       {data.fields.map((f) => (
         <button key={f.key} type="button" aria-pressed={field === f.key}
           onClick={() => setField(field === f.key ? null : f.key)} className={cn(chip, field === f.key ? on : off)}>
-          {f.label} <span className="font-mono text-[10.5px]">{f.count}</span>
+          {f.label} <span className={cn("tabular-nums", field !== f.key && "opacity-70")}>{f.count}</span>
         </button>
       ))}
     </ScrollZeile>
@@ -163,7 +166,6 @@ function ViewChips({ views, view, setView }: {
   const options: { key: ViewKey; label: string }[] = [{ key: "status", label: "Nach Status" }, ...views.map((v) => ({ key: v.key, label: v.label }))];
   return (
     <ScrollZeile role="group" aria-label="Reihenfolge der Pläne" className={cn(CHIPS, "items-center")}>
-      <ViewLabel />
       {options.map((o) => (
         <button key={o.key} type="button" aria-pressed={view === o.key} onClick={() => setView(o.key)}
           className={cn(chip, view === o.key ? on : off)}>
@@ -174,82 +176,71 @@ function ViewChips({ views, view, setView }: {
   );
 }
 
+/** The state of the reports, two lines in every row (`report_brief`). */
 function ReportState({ plan }: { plan: PlanCard }) {
-  const latest = plan.latest_report;
+  const { head, detail } = plan.report_brief;
+  const none = plan.report_count === 0;
   return (
-    <div className="min-w-0 space-y-1 text-meta">
-      {plan.status === "superseded" && plan.successor ? (
-        // Kein Abzeichen: Der Name des Nachfolgers ist ein Satz, keine Pille.
-        <p className="text-muted-foreground">abgelöst durch <span className="font-medium text-foreground">{plan.successor.title}</span></p>
-      ) : plan.group !== "running" && <StatusBadge plan={plan} />}
-      {plan.report_count > 0 && (
-        <p className="text-foreground">
-          <span className="font-medium">{reportCount(plan.report_count)}</span>
-          {/* Der Lücken-Satz nennt das Datum schon („Seit 02/2024 …“). */}
-          {latest && !plan.report_note && <span className="text-muted-foreground"> · zuletzt {formatDate(latest.date)}</span>}
-        </p>
-      )}
-      {plan.report_note && (
-        <p className="flex gap-1.5 text-muted-foreground">
-          <CircleDashed className="mt-[3px] h-3.5 w-3.5 shrink-0" aria-hidden />
-          <span className="min-w-0">{plan.report_note}</span>
-        </p>
-      )}
-      {plan.report_state.state === "not_yet_due" && (
-        <p className="text-muted-foreground">
-          {plan.report_state.label}{plan.report_state.hint ? ` · ${plan.report_state.hint}` : ""}
-        </p>
-      )}
-      {plan.status_brief && (
-        // In den Worten der Stadt, mit Herkunft und Stichtag — keine Quote, kein Balken (§ 3.1).
-        <p className="text-foreground">
-          {statusSummary(plan.status_brief)}
-          <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
-            {plan.status_brief.origin_label} · Stand {plan.status_brief.as_of_label}
-          </span>
-        </p>
-      )}
-    </div>
+    <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 text-meta @5xl:block">
+      <span className={cn("@5xl:block", none ? "text-muted-foreground" : "font-semibold text-foreground")}>{head}</span>
+      {detail && <span className="text-muted-foreground @5xl:block"><span aria-hidden className="@5xl:hidden">· </span>{detail}</span>}
+    </p>
   );
 }
 
-/** Was eine aufgeklappte Zeile zeigt: worum es im Plan geht und was zuletzt berichtet wurde.
- *  Ohne Zitat — die Belege stehen auf der Planseite, einen Tipp weiter. */
+/** Was eine aufgeklappte Zeile zeigt: worum es im Plan geht, daneben was zuletzt berichtet wurde
+ *  und was die Stadt zählt. Ohne Zitat — die Belege stehen auf der Planseite, einen Tipp weiter. */
 function RowBrief({ plan, onOpen }: { plan: PlanCard; onOpen: (e: React.MouseEvent) => void }) {
-  const { brief, latest_report: latest } = plan;
+  const { brief, latest_report: latest, status_brief: status, report_state: state } = plan;
+  const label = "text-meta font-semibold text-foreground";
+  // Why nothing is due yet; a gap in the reports as a full sentence.
+  const quiet = state.state === "not_yet_due" ? [state.label, state.hint].filter(Boolean).join(": ") : plan.report_note;
+  const beside = latest || status || quiet;
   return (
-    <div className="relative z-[1] px-4 pb-4 pt-0.5">
-      <div className="rounded-xl border border-primary/15 bg-primary/[0.04] p-3.5">
-        <div className="max-w-[76ch]">
-          {brief && (
-            <>
-              <Kicker>{brief.heading}</Kicker>
-              <p className="mt-1 break-words text-[15px] font-medium leading-snug text-foreground">{brief.purpose}</p>
-              <ul className="mt-2 space-y-1.5">
-                {brief.points.map((point) => (
-                  <li key={point} className="flex gap-2 text-[14px] leading-snug text-foreground">
-                    <span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-primary/60" />
-                    <span className="min-w-0 break-words">{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-          {latest && (
-            <div className={cn(brief && "mt-3")}>
-              <Kicker>Letzter Bericht · {formatDate(latest.date)}{latest.committee ? ` · ${latest.committee}` : ""}</Kicker>
-              <p className="mt-0.5 break-words text-[14px] leading-snug text-foreground">
-                {latest.decision_id != null ? (
-                  <Link href={decisionHref(latest.decision_id)} prefetch={false} className="hover:text-primary hover:underline">{latest.title}</Link>
-                ) : latest.title}
-                {latest.oral && <span className="text-muted-foreground"> · mündlich, ohne Text</span>}
-              </p>
-            </div>
-          )}
-        </div>
+    <div className="relative z-[1] px-4 pb-5 pt-1">
+      <div className={cn("grid gap-x-10 gap-y-4 rounded-xl bg-primary/[0.05] p-4", brief && beside && "@3xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]")}>
+        {brief && (
+          <div className="min-w-0 max-w-[72ch]">
+            <p className="break-words text-[15px] font-medium leading-snug text-foreground">{brief.purpose}</p>
+            <ul className="mt-2.5 space-y-1.5">
+              {brief.points.map((point) => (
+                <li key={point} className="flex gap-2 text-[14px] leading-snug text-foreground">
+                  <span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-primary/60" />
+                  <span className="min-w-0 break-words">{point}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {beside && (
+          <div className="min-w-0 max-w-[72ch] space-y-3 text-[14px] leading-snug">
+            {latest && (
+              <div>
+                <p className={label}>Letzter Bericht</p>
+                <p className="mt-0.5 break-words text-foreground">
+                  {latest.decision_id != null ? (
+                    <Link href={decisionHref(latest.decision_id)} prefetch={false} className="textlink">{latest.title}</Link>
+                  ) : latest.title}
+                </p>
+                <p className="mt-0.5 text-meta text-muted-foreground">
+                  {[formatDate(latest.date), latest.committee, latest.oral && "mündlich, ohne Text"].filter(Boolean).join(" · ")}
+                </p>
+              </div>
+            )}
+            {quiet && <p className="text-meta text-muted-foreground">{quiet}</p>}
+            {status && (
+              // In den Worten der Stadt, mit Herkunft und Stichtag — keine Quote, kein Balken (§ 3.1).
+              <div>
+                <p className={label}>Stand der Maßnahmen</p>
+                <p className="mt-0.5 text-foreground">{statusSummary(status)}</p>
+                <p className="mt-0.5 text-meta text-muted-foreground">{status.origin_label}, Stand {status.as_of_label}</p>
+              </div>
+            )}
+          </div>
+        )}
         <Link href={planHref(plan.key)} prefetch={false} onClick={onOpen}
-          className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-[14px] font-medium text-primary hover:underline">
-          {brief && brief.count > brief.points.length ? `Zum Plan · alle ${brief.count} Kernpunkte mit Beleg` : "Zum Plan"}
+          className="inline-flex min-h-11 items-center gap-1.5 self-start text-[14px] font-medium text-primary hover:underline @3xl:col-span-full @3xl:min-h-6">
+          {brief && brief.count > brief.points.length ? `Zum Plan mit allen ${brief.count} Kernpunkten` : "Zum Plan"}
           <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
         </Link>
       </div>
@@ -259,7 +250,7 @@ function RowBrief({ plan, onOpen }: { plan: PlanCard; onOpen: (e: React.MouseEve
 
 function PlanRow({ plan, axis, showField, index, stagger, extra }: {
   plan: PlanCard; axis: PlanAxis; showField: boolean; index: number;
-  /** Ein Zusatz im Kicker, den nur diese Ansicht braucht („noch 4 Jahre, 1 Monat“). */
+  /** Ein Zusatz unter dem Titel, den nur diese Ansicht braucht („noch 4 Jahre, 1 Monat“). */
   extra?: string | null;
   /** Nur beim ersten Auftritt der Liste läuft die Zeile gestaffelt ein — danach gleitet sie (FLIP). */
   stagger: boolean;
@@ -293,15 +284,13 @@ function PlanRow({ plan, axis, showField, index, stagger, extra }: {
             </Link>
             <Chevron className={cn(chevron, "@5xl:hidden")} aria-hidden />
           </h4>
-          <Kicker className="mt-1">
-            {[showField ? plan.kicker : plan.timing, extra, plan.measure_count ? `${plan.measure_count} Maßnahmen` : null].filter(Boolean).join(" · ")}
-          </Kicker>
+          <p className={TIMING}>
+            {[showField ? plan.kicker : plan.timing, extra, plan.status === "expired" || plan.status === "concluded" ? plan.status_label : null,
+              plan.measure_count ? `${plan.measure_count} Maßnahmen` : null].filter(Boolean).join(" · ")}
+          </p>
+          {plan.status === "superseded" && plan.successor && <p className={TIMING}>abgelöst durch {plan.successor.title}</p>}
         </div>
-        <div className={cn(LANE_CELL, LANE_ROWS, "relative z-[1] cursor-pointer")} onClick={tapRow}>
-          <ZoomLane className={LANE}>
-            <TimeBand lane={plan.lane} ticks={ticks} today={axis.today} fade={axis.fade} className="h-full" />
-          </ZoomLane>
-        </div>
+        <LaneCell plan={plan} axis={axis} ticks={ticks} onRow={tapRow} />
         <div className={REPORT_CELL}>
           <div className="min-w-0 flex-1"><ReportState plan={plan} /></div>
           <Chevron className={cn(chevron, "hidden @5xl:block")} aria-hidden />
@@ -310,7 +299,7 @@ function PlanRow({ plan, axis, showField, index, stagger, extra }: {
       {expandable && (
         <>
           {/* Die Tippfläche der Zeile: liegt über dem Kopf der Zeile, unter Titel-Link und Aufklapp-Inhalt. */}
-          <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}
+          <button type="button" aria-expanded={open} onClick={() => { if (!open) reportUiEvent("plan_row_opened"); setOpen(!open); }}
             aria-label={`${plan.title}: ${open ? "Kurzfassung schließen" : "Kurzfassung zeigen"}`}
             className="absolute inset-0 h-full w-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" />
           <Aufklapp offen={open}><RowBrief plan={plan} onOpen={goto} /></Aufklapp>
@@ -329,6 +318,9 @@ function ZoomedAxis({ axis }: { axis: PlanAxis }) {
   return <TimeAxis ticks={useZoomTicks(axis.ticks)} today={axis.today} every />;
 }
 
+/** Rows of the plans that are over, before "Alle anzeigen". */
+const SHOWN = 4;
+
 function GroupCard({ group, axis, splitByField, showField, stagger, hint, remaining = false }: {
   group: { key: string; label: string; plans: PlanCard[] }; axis: PlanAxis;
   /** Die lange Gruppe bekommt Zwischenzeilen je Themenfeld. */
@@ -342,15 +334,18 @@ function GroupCard({ group, axis, splitByField, showField, stagger, hint, remain
   remaining?: boolean;
 }) {
   const fields = splitByField ? byField(group.plans) : [{ key: "all", label: "", plans: group.plans }];
+  // What is over takes a third of the page: the first few stand there, the rest is a tap away.
+  const [all, setAll] = useState(false);
+  const short = group.key === "ended" && !all && group.plans.length > SHOWN + 1;
   let index = 0;
   return (
     <section id={`plans-${group.key}`} aria-labelledby={`plans-${group.key}-title`}
       className={GROUP}>
       {/* Die Achse bleibt beim Scrollen stehen: 31 Zeilen ohne Jahreszahlen wären nur noch Striche. */}
       <div className={cn(COLUMNS, "sticky top-[calc(env(safe-area-inset-top)+3.8125rem)] z-10 bg-card/95 backdrop-blur desk:top-0")}>
-        <div className="flex items-baseline gap-2.5 px-4 pb-1 pt-3.5 @2xl:pb-3">
-          <h3 id={`plans-${group.key}-title`} className="font-display text-[17px] font-bold leading-tight text-foreground">{group.label}</h3>
-          <span className="font-mono text-meta text-muted-foreground">{group.plans.length}</span>
+        <div className="flex items-baseline gap-2 px-4 pb-1 pt-3.5 @2xl:pb-3">
+          <h3 id={`plans-${group.key}-title`} className="font-display text-lg font-bold leading-tight text-foreground">{group.label}</h3>
+          <span className="text-sm tabular-nums text-muted-foreground">{group.plans.length}</span>
         </div>
         <div className={cn(LANE_CELL, "@container/axis relative")}>
           <ZoomLane label="Zeitachse, mit den Pfeiltasten verschieben"><ZoomedAxis axis={axis} /></ZoomLane>
@@ -369,9 +364,9 @@ function GroupCard({ group, axis, splitByField, showField, stagger, hint, remain
       {fields.map((f) => (
         <div key={f.key}>
           {f.label && (
-            <div className={cn(COLUMNS, "border-t border-border/70 bg-muted/40")}>
+            <div className={cn(COLUMNS, "border-t border-border/70")}>
               <h4 className={FIELD}>
-                {f.label} <span className="font-normal">· {f.plans.length}</span>
+                <FieldIcon plain field={f.key} />{f.label}
               </h4>
               <div aria-hidden className={cn(LANE_CELL, "hidden @2xl:block")}>
                 <ZoomLane><ZoomedGrid axis={axis} /></ZoomLane>
@@ -379,11 +374,17 @@ function GroupCard({ group, axis, splitByField, showField, stagger, hint, remain
             </div>
           )}
           <ul>
-            {f.plans.map((plan) => <PlanRow key={plan.key} plan={plan} axis={axis} showField={showField && !f.label} index={index++} stagger={stagger}
+            {f.plans.slice(0, short ? SHOWN : undefined).map((plan) => <PlanRow key={plan.key} plan={plan} axis={axis} showField={showField && !f.label} index={index++} stagger={stagger}
               extra={remaining && plan.ends_in ? `noch ${plan.ends_in}` : null} />)}
           </ul>
         </div>
       ))}
+      {short && (
+        <button type="button" onClick={() => setAll(true)}
+          className="flex min-h-11 w-full items-center justify-center gap-1.5 border-t border-border/70 px-4 text-sm font-medium text-primary hover:bg-primary/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+          Alle {group.plans.length} anzeigen <ChevronDown className="h-4 w-4" aria-hidden />
+        </button>
+      )}
     </section>
   );
 }
@@ -395,32 +396,28 @@ function GroupCard({ group, axis, splitByField, showField, stagger, hint, remain
 function FollowUps({ items, caveat }: { items: PlanOverview["follow_ups"]; caveat: string }) {
   if (items.length === 0) return null;
   return (
-    <section aria-labelledby="plans-follow-ups" className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
-      <div className="mb-1 flex items-baseline justify-between gap-3">
-        <Kicker className="text-[11px] font-medium tracking-[0.1em]"><span id="plans-follow-ups">Wo man nachfragen kann</span></Kicker>
-        <p className="font-mono text-meta text-muted-foreground">{items.length}</p>
-      </div>
-      <p className="max-w-[76ch] text-hinweis text-muted-foreground">
-        Zu diesen Plänen hat Ratslotse keinen aktuellen Bericht im Rat gefunden.
-      </p>
-      <ul className="mt-2 divide-y divide-border/70">
+    <section aria-labelledby="plans-follow-ups" className="@container rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6">
+      <h3 id="plans-follow-ups" className="font-display text-lg font-bold leading-tight text-foreground">Wo man nachfragen kann</h3>
+      <p className="mt-0.5 max-w-[76ch] text-sm text-muted-foreground">Zu diesen Plänen hat Ratslotse keinen aktuellen Bericht im Rat gefunden.</p>
+      <ul className="mt-3 grid grid-cols-1 gap-x-10 @3xl:grid-cols-2">
         {items.map((item) => (
-          <li key={item.key} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5">
-            <div className="min-w-0 flex-1 basis-64">
+          <li key={item.key} className="flex items-start gap-3 border-t border-border/70 py-3">
+            <FieldIcon plain field={item.policy_field} />
+            <div className="min-w-0 flex-1">
               <Link href={planHref(item.key)} prefetch={false}
-                className="break-words text-[14px] font-medium leading-snug text-foreground hover:text-primary hover:underline">
+                className="hyphens-auto break-words text-[15px] font-semibold leading-snug text-foreground hover:text-primary hover:underline">
                 {item.title}
               </Link>
-              <p className="mt-0.5 text-meta text-muted-foreground">{item.field_label} · {item.fact}</p>
+              <p className="mt-0.5 text-meta text-muted-foreground">{item.fact}</p>
+              <Link href={fragenHref({ q: item.question })} prefetch={false} onClick={() => reportUiEvent("plan_question_taken")}
+                className="mt-1 inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap text-[13px] font-medium text-primary hover:underline">
+                <MessageCircleQuestion className="h-4 w-4 shrink-0" aria-hidden /> Den Rat fragen
+              </Link>
             </div>
-            <Link href={fragenHref({ q: item.question })} prefetch={false}
-              className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-[13px] font-medium text-primary hover:underline">
-              <MessageCircleQuestion className="h-4 w-4 shrink-0" aria-hidden /> Den Rat fragen
-            </Link>
           </li>
         ))}
       </ul>
-      <p className="mt-2 max-w-[76ch] text-hinweis text-muted-foreground">{caveat}</p>
+      <p className="mt-3 max-w-[76ch] text-meta text-muted-foreground">{caveat}</p>
     </section>
   );
 }
@@ -451,11 +448,19 @@ export function PlansView() {
   return (
     <PlanZoomProvider years={years} today={data.axis.today}>
     <div className={PAGE}>
-      <Stage data={data} />
+      <Stage data={data} onCounter={() => { setField(null); setView("status"); }} />
       <div className="space-y-1.5">
         <FieldChips data={data} field={field} setField={(f) => change(() => setField(f))} />
         <ViewChips views={data.views} view={view} setView={(v) => change(() => setView(v))} />
-        <div className="pt-1"><Legend /></div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1">
+          <Legend />
+          <Popover>
+            <PopoverTrigger asChild>
+              <button type="button" className="text-meta font-medium text-primary hover:underline">Alle Zeichen</button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-3"><Legend all /></PopoverContent>
+          </Popover>
+        </div>
       </div>
       <div ref={root} className={PAGE}>
         {chosen ? (
@@ -469,17 +474,15 @@ export function PlansView() {
       <FollowUps items={field ? data.follow_ups.filter((f) => f.policy_field === field) : data.follow_ups}
         caveat={data.follow_up_caveat} />
       {references.length > 0 && (
-        <section aria-labelledby="plans-references">
-          <h3 id="plans-references" className="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-muted-foreground">
-            Auch im Register · Steuerungskonzepte und Pläne Dritter
-          </h3>
-          <ul className="mt-2 divide-y divide-border rounded-xl border border-border bg-card">
+        <section aria-labelledby="plans-references" className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:px-6">
+          <h3 id="plans-references" className="font-display text-lg font-bold leading-tight text-foreground">Steuerungskonzepte und Pläne Dritter</h3>
+          <ul className="-mx-2 mt-2 divide-y divide-border/70">
             {references.map((plan) => (
               <li key={plan.key}>
                 <Link href={planHref(plan.key)} prefetch={false}
-                  className="flex items-center gap-3 px-4 py-3 hover:bg-muted/50">
+                  className="flex items-center gap-3 rounded-md px-2 py-3 hover:bg-muted/50">
                   <span className="min-w-0 flex-1">
-                    <span className="block break-words text-[14px] font-medium text-foreground">{plan.title}</span>
+                    <span className="block break-words text-[15px] font-semibold text-foreground">{plan.title}</span>
                     <span className="block text-meta text-muted-foreground">{plan.kicker}</span>
                   </span>
                   <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />

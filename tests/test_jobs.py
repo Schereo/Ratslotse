@@ -92,6 +92,7 @@ def test_registry_deckt_die_cron_eintraege_ab():
         "record_council_livestream",
         "check_vorlage_follows", "remind_setup", "backup_db",
         "speicherfristen",  # Recherchen ohne Einwilligung nach 7 Tagen löschen, täglich
+        "person_lock",  # holds the data against the list of locked people, daily 4:50
         "abendmeldungen",   # Design 30a: N5 täglich 18 Uhr, N6 sonntags
         "check_presse",     # Stufe 3a: Stadt-Pressemitteilungen, täglich 5:15
         "antraege_nachzuegler",  # Änderungsanträge vom Vortag/Sitzungstag, 11/13/16/18 Uhr

@@ -22,7 +22,7 @@ import type { NoteDoc } from "@/lib/notizen";
 const leer: NoteDoc = { text: "" };
 const istLeer = (d: NoteDoc) => !d.text.trim();
 
-interface Ziel { ksinr: number; itemNumber: string; label: string }
+interface Ziel { ksinr: number; itemNumber: string; title?: string; label: string }
 
 /** Mit `key` je Punkt: Der nächste Punkt beginnt wieder beim Lesen. */
 export function NotizBeimMitlesen({ o, documents, ...ziel }: Ziel & { o: Offen; documents?: NoteDocument[] }) {
@@ -33,13 +33,14 @@ export function NotizBeimMitlesen({ o, documents, ...ziel }: Ziel & { o: Offen; 
   if (!bearbeiten) return <Gelesen o={o} {...ziel} onBearbeiten={() => setBearbeiten(true)} />;
   return (
     <div ref={feld} tabIndex={-1} className="outline-none">
-      <MeineNotiz targetKind="agenda_item" targetKey={`${ziel.ksinr}|${ziel.itemNumber}`} documents={documents} />
+      <MeineNotiz targetKind="agenda_item" targetKey={`${ziel.ksinr}|${ziel.itemNumber}`} title={ziel.title} documents={documents} />
     </div>
   );
 }
 
-function Gelesen({ o, ksinr, itemNumber, label, onBearbeiten }: Ziel & { o: Offen; onBearbeiten: () => void }) {
-  const v = useVerschluesselt<NoteDoc>(o, "agenda_item", `${ksinr}|${itemNumber}`, "note", leer, istLeer);
+function Gelesen({ o, ksinr, itemNumber, title, label, onBearbeiten }: Ziel & { o: Offen; onBearbeiten: () => void }) {
+  // With the title: after a renumbered agenda the number alone names another item.
+  const v = useVerschluesselt<NoteDoc>(o, "agenda_item", `${ksinr}|${itemNumber}`, "note", leer, istLeer, title);
   const fehlt = v.stand === "ladefehler";
   if (istLeer(v.doc) && !fehlt) return null;
   return (

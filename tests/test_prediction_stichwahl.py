@@ -183,8 +183,9 @@ def test_punkte_zaehlen_gegen_die_stichwahl_nicht_gegen_den_ersten_wahlgang(clie
 
     stand = client.get(f"/api/tipp/stand{RUNDE}").json()
     ist = {m["slug"]: m["actual_pct"] for m in stand["mayor"]}
-    assert ist == {"prange": pytest.approx(52.06), "rohr": pytest.approx(47.94)}
-    assert stand["turnout"]["actual_pct"] == pytest.approx(63.45)
+    # Shown is the exact share (the page rounds once), points count against 52,06.
+    assert ist == {"prange": pytest.approx(52.062, abs=5e-4), "rohr": pytest.approx(47.938, abs=5e-4)}
+    assert stand["turnout"]["actual_pct"] == pytest.approx(63.45, abs=5e-3)
     assert stand["mayor_status"] == "complete" and stand["source_label"] == "votemanager"
     assert stand["area_label"] == "133/133 Wahlbezirke"
 

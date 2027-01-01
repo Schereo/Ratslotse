@@ -125,6 +125,8 @@ class _Bundle:
     actual_seats: dict[str, int | None]
     actual_mayor: dict[str, float | None]
     actual_turnout: float | None
+    #: The same shares for the page: exact, rounded once by the display.
+    shown: dict[str, float | None]
 
 
 _lock = threading.Lock()
@@ -637,6 +639,26 @@ def setup(store: Store, game_id: int) -> PredictionGame:
     )
 
 
+def _exact_shares(night: ElectionNight | None, ob: mayor.MayorResult | None,
+                  official: dict[str, float | None], turnout: float | None) -> dict[str, float | None]:
+    """The shares to show, per candidate plus ``TURNOUT_SLUG``. Points count
+    against the city's two decimals, but the page rounds to one: from 12.05 it
+    made 12,1 where every other page shows 12,0 (12.046 %). Where the counted
+    value is the rounded exact one, the exact one goes out; a value entered by
+    hand stays as it is."""
+    exact: dict[str, float | None] = {}
+    if ob is not None:
+        exact = {c.slug: c.share_pct for c in ob.candidates}
+        exact[TURNOUT_SLUG] = ob.turnout_pct
+    if night is not None:
+        exact[TURNOUT_SLUG] = night["totals"]["turnout_pct"]
+    shown: dict[str, float | None] = {}
+    for slug, value in {**official, TURNOUT_SLUG: turnout}.items():
+        e = exact.get(slug)
+        shown[slug] = e if e is not None and official_pct(e) == value else value
+    return shown
+
+
 def _build(store: Store, game_id: int, *, probe: str | None, counted: int | None) -> _Bundle:
     game = store.prediction_game(game_id)
     b = basis(game)
@@ -647,6 +669,7 @@ def _build(store: Store, game_id: int, *, probe: str | None, counted: int | None
     game = store.prediction_game(game_id)
     results = {r["slug"]: r for r in store.prediction_result(game_id)}
     actual_seats, actual_mayor, actual_turnout, source_label = _actuals(results, night, ob)
+    shown = _exact_shares(night, ob, actual_mayor, actual_turnout)
     vergleichbar = bool(actual_seats or actual_mayor or actual_turnout is not None)
     optionen = party_options()
 
@@ -668,9 +691,9 @@ def _build(store: Store, game_id: int, *, probe: str | None, counted: int | None
     for c in _mayor_candidates(b):
         mayor_compare.append(PredictionMayorCompareLine(
             slug=c.slug, name=c.name, party=c.party,
-            actual_pct=actual_mayor.get(c.slug), avg_tip=_avg(sichtbare_mit_tipp, "mayor", c.slug),
+            actual_pct=shown.get(c.slug), avg_tip=_avg(sichtbare_mit_tipp, "mayor", c.slug),
         ))
-    turnout_compare = PredictionTurnoutCompare(actual_pct=actual_turnout, avg_tip=_avg_turnout(sichtbare_mit_tipp),
+    turnout_compare = PredictionTurnoutCompare(actual_pct=shown[TURNOUT_SLUG], avg_tip=_avg_turnout(sichtbare_mit_tipp),
                                                tip_count=len(_turnout_tips(sichtbare_mit_tipp)))
 
     def zeile(t: dict, *, scored: bool, score: PredictionScore | None, rank: int | None,
@@ -742,7 +765,7 @@ def _build(store: Store, game_id: int, *, probe: str | None, counted: int | None
         computed_at=computed_at or now, notes=notes,
     )
     return _Bundle(stand=tafel, basis=b, actual_seats=actual_seats, actual_mayor=actual_mayor,
-                   actual_turnout=actual_turnout)
+                   actual_turnout=actual_turnout, shown=shown)
 
 
 def _bundle(store: Store, game_id: int, *, probe: str | None, counted: int | None) -> _Bundle:
@@ -802,13 +825,13 @@ def mine(store: Store, game_id: int, token_hash: str, *, probe: str | None = Non
             tip = mayor_tip.get(c.slug, 0.0)
             actual_pct = bnd.actual_mayor.get(c.slug)
             mayor_lines.append(PredictionMayorLine(
-                slug=c.slug, tip=tip, actual_pct=actual_pct,
+                slug=c.slug, tip=tip, actual_pct=bnd.shown.get(c.slug),
                 avg_tip=avg_tips_mayor.get(c.slug), points=scoring.mayor_points(tip, actual_pct),
             ))
     turnout_line: PredictionTurnoutLine | None = None
     if turnout_tip is not None:
         turnout_line = PredictionTurnoutLine(
-            tip=turnout_tip, actual_pct=bnd.actual_turnout, avg_tip=tafel["turnout"]["avg_tip"],
+            tip=turnout_tip, actual_pct=bnd.shown[TURNOUT_SLUG], avg_tip=tafel["turnout"]["avg_tip"],
             points=scoring.turnout_points(turnout_tip, bnd.actual_turnout),
         )
 

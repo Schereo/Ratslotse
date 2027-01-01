@@ -26,8 +26,8 @@ type BandLook = PlanLane["style"];
 type MarkKind = PlanLane["marks"][number]["kind"];
 
 const FILL: Record<BandLook, string> = {
-  adopted: "border border-primary/45 bg-primary/20",
-  noted: "border border-muted-foreground/45 bg-muted-foreground/15",
+  adopted: "bg-primary/25 dark:bg-primary/35",
+  noted: "bg-muted-foreground/20 dark:bg-muted-foreground/30",
   preparing: "border-[1.5px] border-dashed border-primary/60 bg-primary/[0.05]",
 };
 
@@ -56,7 +56,7 @@ export function BandShape({ band, look, fade, large = false, growing = false, ar
   /** Das Band der Planseite: Ziel des Übergangs aus der Übersicht (components/plans/band-transition.ts). */
   arriving?: boolean;
 }) {
-  const height = large ? "h-3.5" : "h-2.5";
+  const height = large ? "h-4" : "h-3.5";
   const openLeft = band.open_start;
   const openRight = band.beyond || band.open_end;
   return (
@@ -90,7 +90,7 @@ export function MarkGlyph({ kind, oral, look, large = false, className }: {
   if (kind === "adoption" || kind === "amendment") {
     return (
       <span className={cn("block rounded-full", look === "noted" ? "bg-muted-foreground" : "bg-primary",
-        kind === "adoption" ? (large ? "h-6 w-[3px]" : "h-4 w-[2.5px]") : (large ? "h-[18px] w-[2px]" : "h-3 w-[2px]"),
+        kind === "adoption" ? (large ? "h-6 w-[3px]" : "h-[22px] w-[3px]") : (large ? "h-[18px] w-[2px]" : "h-3.5 w-[2px]"),
         className)} />
     );
   }
@@ -101,7 +101,7 @@ export function MarkGlyph({ kind, oral, look, large = false, className }: {
     );
   }
   return (
-    <span className={cn("block rounded-full", large ? "h-[11px] w-[11px]" : "h-[7px] w-[7px]",
+    <span className={cn("block rounded-full", large ? "h-[11px] w-[11px]" : "h-[9px] w-[9px]",
       oral ? "border-[1.5px] border-primary bg-card" : "bg-primary ring-[1.5px] ring-card", className)} />
   );
 }
@@ -110,7 +110,7 @@ export function MarkGlyph({ kind, oral, look, large = false, className }: {
 export function Diamond({ large = false, className }: { large?: boolean; className?: string }) {
   return (
     <span className={cn("block rotate-45 border-[1.5px] border-primary bg-card",
-      large ? "h-[10px] w-[10px]" : "h-[7px] w-[7px]", className)} />
+      large ? "h-[10px] w-[10px]" : "h-[9px] w-[9px]", className)} />
   );
 }
 
@@ -133,14 +133,17 @@ export function AxisGrid({ ticks, today }: { ticks: readonly { x: number }[]; to
 const LAYER: Record<MarkKind, number> = { preparation: 0, adoption: 1, amendment: 1, report: 2, evaluation: 2 };
 
 /** Ein Band der Übersicht auf der gemeinsamen Achse. Rein bildlich: Was es
- *  zeigt, steht daneben als Text (Kicker, Zahl der Berichte, der Lücken-Satz). */
-export function TimeBand({ lane, ticks, today, fade, className }: {
-  lane: PlanLane; ticks: readonly { x: number }[]; today: number; fade: number; className?: string;
+ *  zeigt, steht daneben als Text (Zeitraum, Zahl der Berichte, der letzte).
+ *  `lit`: the mark under the pointer, `"review"` for the diamond. */
+export function TimeBand({ lane, ticks, today, fade, lit = null, className }: {
+  lane: PlanLane; ticks: readonly { x: number }[]; today: number; fade: number;
+  lit?: PlanLane["marks"][number] | "review" | null; className?: string;
 }) {
   const { band, predecessor } = lane;
   const marks = [...lane.marks].sort((a, b) => LAYER[a.kind] - LAYER[b.kind]);
+  const grow = "transition-transform duration-tipp ease-out-strong";
   return (
-    <div aria-hidden className={cn("relative", className)}>
+    <div aria-hidden data-lane className={cn("relative", className)}>
       <AxisGrid ticks={ticks} today={today} />
       {predecessor && (
         <>
@@ -155,13 +158,13 @@ export function TimeBand({ lane, ticks, today, fade, className }: {
       {band && <BandShape band={band} look={lane.style} fade={fade} />}
       {lane.review != null && (
         <span className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: percent(lane.review) }}>
-          <Diamond />
+          <span className={cn("block", grow, lit === "review" && "scale-150")}><Diamond /></span>
         </span>
       )}
       {marks.map((m, i) => (
-        <span key={`${m.date}-${m.kind}-${i}`} className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2"
+        <span key={`${m.date}-${m.kind}-${i}`} className={cn("absolute top-1/2 -translate-x-1/2 -translate-y-1/2", lit === m && "z-[1]")}
           style={{ left: percent(m.x) }}>
-          <MarkGlyph kind={m.kind} oral={m.oral} look={lane.style} />
+          <MarkGlyph kind={m.kind} oral={m.oral} look={lane.style} className={cn(grow, lit === m && "scale-150")} />
         </span>
       ))}
     </div>
@@ -177,7 +180,7 @@ export function TimeAxis({ ticks, today, below = false, every = false, className
   every?: boolean; className?: string;
 }) {
   return (
-    <div aria-hidden className={cn("relative h-9 font-mono text-[10px] leading-none text-muted-foreground", className)}>
+    <div aria-hidden className={cn("relative h-9 text-[11px] tabular-nums leading-none text-muted-foreground", className)}>
       {ticks.map((t, i) => (
         <span key={t.label}
           className={cn("absolute", below ? "bottom-0.5" : "top-1", !every && i % 2 === 1 && "hidden @md/axis:block",
@@ -188,7 +191,7 @@ export function TimeAxis({ ticks, today, below = false, every = false, className
         </span>
       ))}
       {today != null && (
-        <span className={cn("absolute -translate-x-1/2 font-medium uppercase tracking-[0.08em] text-orange-800 dark:text-orange-300",
+        <span className={cn("absolute -translate-x-1/2 font-semibold text-orange-800 dark:text-orange-300",
           below ? "top-1" : "bottom-0 pb-1")}
           style={{ left: percent(today) }}>
           heute

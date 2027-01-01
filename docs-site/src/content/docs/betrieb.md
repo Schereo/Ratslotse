@@ -286,7 +286,8 @@ prüft, ob jeder Job in der Tabelle steht.
 | `social_kartentexte.py` | täglich `45 7 * * *` | Ein erklärender Satz je inhaltlichem Tagesordnungspunkt der nächsten drei Wochen (LLM, schreibt nie zweimal dasselbe). |
 | `zahl_der_woche.py` | täglich `30 11 * * *` | Zahl der Woche für „Heute“: wählt aus Beschluss-Beträgen, Haushaltsentwurf (mit Schalter) und Zahl der Beschlüsse eine Zahl und schreibt sie in Alltagssprache (LLM nur bei neuem Kandidaten). |
 | `render_plaene.py` | sonntags `30 4 * * 0` | Neue Bauleitplan-Anlagen (Planzeichnung, Lageplan) als Bilder für die Beschluss-Seite. |
-| `speicherfristen.py` | täglich `40 4 * * *` | Löscht Recherchen von Konten ohne Einwilligung ins Speichern sieben Tage nach ihrem letzten Stand (dieselbe Frist greift zusätzlich bei jedem Start des Backends). |
+| `speicherfristen.py` | täglich `40 4 * * *` | Löscht Recherchen von Konten ohne Einwilligung ins Speichern sieben Tage nach ihrem letzten Stand. Löscht Kopien gelieferter Antworten, die in keinem gespeicherten Gespräch stehen, nach 24 Stunden, alle übrigen nach 90 Tagen. Beide Fristen greifen zusätzlich bei jedem Start des Backends. |
+| `person_lock.py` | täglich `50 4 * * *` mit `enforce` | Hält alle Datenbanken gegen die Liste gesperrter Personen und bereinigt, was ein neuer Import zurückgebracht hat. Ohne `RATSLOTSE_PERSON_LOCKS` tut der Lauf nichts. Ablauf: [`docs/rules/objections.md`](https://github.com/Schereo/Ratslotse/blob/main/docs/rules/objections.md). |
 | `check_wahltermine.py` | täglich `15 6 * * *` | Vergleicht den Terminkalender des Votemanagers mit `kommunalwahl/wahlen/` — meldet eine unbekannte Wahl und eine Wahl-Id, die endlich da ist oder kurz vor dem Wahltag noch fehlt. Legt nichts an. |
 | `check_herzschlag.py` | täglich `30 6 * * *` | Meldet Jobs, die gegen ihren Takt aus `kern/jobs.py` schweigen, einen vollen Datenträger, auffällige Registrierungen, Verstöße gegen die Datenregeln und ein Ratsinformationssystem, das nicht wie erwartet antwortet. Zieht außerdem wöchentlich die Wegwerf-Liste nach. |
 | `check_cities.py` | werktags `15 10 * * 1-6` mit `--nur-oldenburg`, sonntags `0 5 * * 0` | Städte-Speicher: werktags nur Oldenburg übernehmen und einbetten (ohne Netz und Modell — daraus entsteht „Anderswo" unter neuen Beschlüssen), sonntags zusätzlich die Vergleichsstädte, Einordnung, Ideen-Gruppen und Urteile. Kostengrenze je Lauf `CITIES_MAX_USD` (Vorgabe 2 $), Frist `CITIES_MAX_SECONDS`. |
@@ -860,6 +861,7 @@ nach `data/backups/einzeldateien/` (Liste `EINZELDATEIEN` — bewusst kein „al
 | `wahlabend-verlauf-*.json` | Verlauf der Wahlabende, Stand je Abruf | **nein** |
 | `strassen-snapshot.json` | Straßenbestand aus dem GIS der Stadt | nur über den Heim-Proxy |
 | `wahltermine-*.json` | was der Wahltermin-Abgleich schon gemeldet hat | ja, mit Doppelmeldungen |
+| `person-locks.backup` | Liste der gesperrten Personen (`RATSLOTSE_PERSON_LOCKS`), Rechte `0600` | **nein** — ohne sie wären gesperrte Personen nach einer Wiederherstellung wieder sichtbar |
 | crontab | `crontab -l` → `backups/crontab.backup` (0600) | nur aus Skript-Köpfen und `kern/jobs.py` |
 
 Bewusst **nicht** dabei ist die Rohernte der fremden Städte (`cities-raw`,
@@ -1124,6 +1126,7 @@ gesetzt; wer sie ändert, misst gegen das Gold-Set
 |---|---|---|---|
 | `WEB_JWT_SECRET` | Signiergeheimnis der Session-Tokens | ja | `dev-insecure-change-me` — der Start **bricht ab**, solange der Default steht und `COOKIE_SECURE` an ist; bei ausgeschaltetem `COOKIE_SECURE` nur eine Warnung |
 | `WEB_ADMIN_EMAIL` | Diese Adresse wird Admin, sobald sie registriert **und ihre E-Mail bestätigt** hat (nur solange es keinen Admin gibt; ohne Mail-Versand: `scripts/grant_admin.py <adresse>`); Fallback für Alarm- und Feedback-Mails | nein | leer |
+| `RATSLOTSE_PERSON_LOCKS` | Datei mit den gesperrten Personen (`kern/person_lock.py`), außerhalb des App-Ordners, Rechte `0600` | nein | leer — keine Sperre. Ist sie gesetzt und die Datei nicht lesbar, startet das Backend **nicht**; dasselbe gilt auf den Servern, wenn die Datenbank eine Sperre kennt und die Variable fehlt |
 | `COOKIE_SECURE` | Session-Cookies nur über HTTPS | nein | `true` |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Laufzeit des Web-Cookie-Tokens | nein | `129600` (90 Tage) |
 | `SESSION_RENEW_WITHIN_MINUTES` | Ab welcher Restlaufzeit die Sitzung sich still verlängert; `0` schaltet die Verlängerung ab | nein | `64800` (45 Tage) |
@@ -1258,6 +1261,7 @@ Nur für Eval-Läufe und Werkzeuge von Hand; kein Dienst liest sie.
 | `RATSLOTSE_TRANSKRIPTE` | Ordner der Referenz-Transkripte für die Transkriptions-Eval | unter `data/` |
 | `VIERTEL_POC_MODEL` | Modell des Probe-Skripts `scripts/viertel_poc.py` | `openai/gpt-5.6-luna` |
 | `LOTTI_STUDIO` | Checkout des Grafik-Studios, nur zum Rendern der Mail-Bilder (`scripts/mail_helden/bauen.py`) | im Heimatordner |
+| `BLENDER_PATH` | Blender-Programm, mit dem dasselbe Skript rendert | `build/werkzeuge/` im Grafik-Studio |
 | `RATSLOTSE_SOCIAL` | Checkout von `ratslotse-social`, aus dem `scripts/brand_icons.py` App-Icon, Favicons, Mail-Logo und Vorschaubilder setzt (auch `ios/scripts/make_splash.py`) | neben diesem Repo |
 
 :::tip

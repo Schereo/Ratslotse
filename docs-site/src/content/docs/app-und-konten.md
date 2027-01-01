@@ -26,6 +26,10 @@ das Share-Sheet. Der Ratsdialog verbindet sich per POST und SSE direkt mit
 FastAPI. Ausführliche Recherchen setzt die App nach einem Verbindungsabbruch
 ab dem letzten Ereignis fort.
 
+Öffentlich genannt wird die App erst, wenn sie im App Store steht. Bis dahin
+tragen Changelog-Einträge nur über die App `schalter: app-oeffentlich` und
+bleiben beim Versionsschnitt liegen.
+
 Auch der Erststart ist nativ: Lotti begrüßt vor der Anmeldung und führt danach
 durch Gremien-Abos, automatisch beschriebene Themen und Push. Alle drei Schritte
 lassen sich überspringen. `UserDefaults` speichert den lokalen Fortschritt.
@@ -33,6 +37,13 @@ lassen sich überspringen. `UserDefaults` speichert den lokalen Fortschritt.
 lässt sich die Einrichtung nach einem Gerätewechsel oder einer
 Neuinstallation fortsetzen. In den Kontoeinstellungen kann sie erneut
 geöffnet werden.
+
+Die Seite einer Sitzung zeichnet `SessionDetailView` aus demselben Feld
+`course` wie das Web (Etappen, wichtige Punkte, Weg der Vorlagen; siehe
+[Sitzungen](/docs/sitzungen/)). Ab 860 Punkt Breite, also auf dem iPad im
+Querformat, steht die Tagesordnung links und der gewählte Punkt daneben. Ein
+geteilter Link auf einen Punkt öffnet dort dieselbe Ansicht mit diesem Punkt.
+Liefert ein älterer Server kein `course`, zeigt die App eine einzige Etappe.
 
 Der Release-Build behält `de.ratslotse.app`. Debug verwendet
 `de.ratslotse.dev`, damit Entwicklungs- und Release-Build getrennt installiert
@@ -136,7 +147,7 @@ Schlüsselbund und meldet vorher ihren Push-Token ab.
 | `DELETE /api/account/change-email` | schwebenden Wechsel verwerfen | — |
 | `POST /api/auth/apple` | Sign in with Apple | 10 / min |
 | `POST /api/auth/passkey/signup/options`, `…/signup` | Mit Passkey registrieren (Schalter `passkey-anmeldung`) | 5 / 5 min bzw. 10 / min |
-| `POST /api/auth/passkey/login/options`, `…/login` | Mit Passkey anmelden; die Optionen auch zum Bestätigen beim Löschen und Adresswechsel | 10 / min |
+| `POST /api/auth/passkey/login/options`, `…/login` | Mit Passkey anmelden; die Optionen auch zum Bestätigen beim Löschen und Adresswechsel | 30 / min bzw. 10 / min |
 | `GET/POST /api/account/passkeys`, `DELETE …/{id}` | Passkeys im Konto | 10 / 15 min je Konto |
 
 Die Registrierung braucht **keine Admin-Freigabe**: Wer die E-Mail bestätigt,
@@ -208,8 +219,9 @@ den Beschluss lesen konnten.
 | `GET /api/council/member-directory` | Ratsmitglieder (Personen-Seite ohne `slug`) |
 | `GET /api/council/session/{ksinr}` | Sitzung (die Beschluss-Seite zieht Gremium + Datum daraus) |
 | `GET /api/council/preview/{kind}/{key}` | nur Titel + Kurzfassung für die Link-Vorschau |
+| `GET /api/council/trends/words`, `…/trends/word`, `…/trends/word/items` | Wortsuche (`/analyse`), je Adresse gebremst |
 
-Der öffentliche Zugriff betrifft die teilbaren Seiten und die
+Der öffentliche Zugriff betrifft die teilbaren Seiten, die Wortsuche und die
 Link-Vorschau. Ratslotse bereitet dafür Daten auf, die im amtlichen
 Ratsinformationssystem bereits öffentlich einsehbar sind.
 
@@ -241,6 +253,59 @@ geöffneten Tab kann `router.back()` von Ratslotse wegführen. Die
 Sitzungsübersicht als Fallback würde eine Anmeldung verlangen.
 `history.length > 1` unterscheidet diese Fälle nicht, weil es auch
 Einträge anderer Websites zählt.
+
+### Kurze Adressen für Filme und Beiträge
+
+Was in einem Film gesagt oder eingeblendet wird, muss man abtippen können:
+
+| Adresse | führt zu |
+|---|---|
+| `/analyse` | Wortsuche ohne Konto (`app/(app)/analyse`); wer angemeldet ist, landet auf `/council?tab=analysis` (`proxy.ts`) |
+| `/sitzung` | nächste Ratssitzung mit Tagesordnung, sonst die letzte (`app/sitzung/route.ts`) |
+| `/bruecke`, `/brücke` | Themenseite der Cäcilienbrücke (`next.config.mjs`) |
+| `/insta` | Seite hinter dem Link im Instagram-Profil (`app/insta`), `noindex`: je Reel eine Karte, das Wort zählt gleich dort; `/analyse?wort=…` führt weiter |
+
+Die Weiterleitungen hängen `utm_source=instagram` an, damit die Besuche in der
+Statistik unter „soziale Netzwerke“ stehen: Eine abgetippte Adresse hat keinen
+Referrer. Sie sind nie dauerhaft (307), ein kurzes Wort kann später etwas
+anderes meinen.
+
+### Die Startseite
+
+`/` ist die Seite für Gäste; wer angemeldet ist, landet auf „Heute“ (außer mit
+`?start=1`). Mit dem Schalter `startseite-suche` steht dort die neue Fassung
+(`components/landing/`), ohne ihn die bisherige (`classic.tsx`). Welche gilt,
+entscheidet der Server beim Ausliefern anhand von `GET /api/app-config`; eine
+zweite Fassung lädt der Browser nie nach.
+
+- **Suchfeld im Kopf** (`components/landing/search-field.tsx`). Ohne
+  JavaScript ist es ein Formular nach `/suche?q=…`. Mit JavaScript zeigt es
+  beim Tippen eine Vorschau aus `GET /api/council/public-search?sort=preview`:
+  die passende Themenseite (`topic`), bis zu drei Beschlüsse und den Weg zu
+  allen Treffern. `topic` ist strenger als die Themenliste der Suche: Ein Wort
+  muss ein Wort des Namens beginnen, ein kurzes muss es sein, und bei mehreren
+  gleich guten Namen bleibt das Feld leer (`council/landing.py`,
+  `topic_named`). Bei den Beschlüssen stehen die vorn, die das Wort im Titel
+  tragen. Bremst der Endpunkt
+  (60 Abrufe in fünf Minuten je Netzadresse) oder fehlt das Netz, bleibt der
+  Weg zu allen Treffern stehen.
+- **Eine ganze Frage** (`lib/frage-erkennung.ts`) braucht ein Konto. Sie reist
+  als `?weiter=/fragen?q=…` durch Registrierung und Anmeldung. Beide Seiten und
+  der Hinweis „Bitte bestätige deine E-Mail“ zeigen sie an, „Frag den Rat“
+  beantwortet sie nach der Anmeldung.
+- **Stichwörter und „Zuletzt im Rat“** kommen aus `GET /api/council/landing`
+  (`council/landing.py`): die wichtigen Punkte der jüngsten Ratssitzungen mit
+  ihrem Stand, dieselbe Auswahl wie auf der Sitzungsseite. Abgesetzte Punkte
+  fehlen. Die Stichwörter sind eine feste Wortliste, geordnet danach, was in
+  den Tagesordnungen der letzten 60 Tage am weitesten reicht.
+- **Große Themen** sind die Themenseiten aus `GET /api/council/topic-pages`
+  mit Titelbild (400 und 640 px breit) und Bildnachweis
+  (`components/grosse-themen.tsx`).
+- **Die Beispielantwort** (`components/landing/example-answer.tsx`) ist von
+  Hand gesetzt und nennt im Code, woher jede Zahl stammt.
+
+Ob die Seite weiterführt, zeigen die Aufrufe von Startseite, Suche, Themenseiten
+und Registrierung vor und nach dem Einschalten (Messung `startseite-suche`).
 
 ### Suchmaschinen und KI-Agenten
 
@@ -426,7 +491,7 @@ in die er ein Stichwort einsetzen konnte.
   „beschlossen“ fallen weg (`keywords_of_question` in
   `council/decision_search.py`, `searched` in der Antwort) — am 07.12.2026
   fand „Was hat der Rat zum Stadion beschlossen“ einen Beschluss, „Stadion“
-  189. Bewusst schlicht: keine Filter, kein Modell —
+  189; „Was kostet das neue Stadion“ fand bis zum 26.12.2026 keinen. Bewusst schlicht: keine Filter, kein Modell —
   die Suche der App bleibt hinter der Anmeldung. Gebremst je Netzadresse
   (60 in fünf Minuten); die Seite reicht dafür `X-Forwarded-For` an das
   Backend weiter, sonst teilten sich alle Gäste den Eimer des Next-Servers.
@@ -555,6 +620,19 @@ Seit 11/2026, hinter dem Schalter `passkey-anmeldung`. Die Prüfung steht in
   vergessen“ nachrüsten.
 - **Anmelden** ohne Adresse: kein `allowCredentials`, der Passkey nennt sein
   Konto selbst (`userHandle`, je Konto eine Kennung).
+- **Vorschlag im E-Mail-Feld:** Solange die Anmeldeseite sichtbar ist, hält der
+  Browser eine Abfrage offen (`mediation: "conditional"`,
+  `lib/use-passkey-autofill.ts`) und bietet vorhandene Passkeys zusammen mit
+  gespeicherten Passwörtern an. Die Abfrage erneuert sich alle vier Minuten.
+- **Was zuerst steht**, entscheidet das Gerät (`lib/passkey-device.ts`): Bei der
+  Anmeldung steht der Passkey oben, wenn auf diesem Gerät schon einer benutzt
+  wurde, sonst unter E-Mail und Passwort. Bei der Registrierung steht er oben,
+  wenn das Gerät ihn selbst aufbewahren kann. In Browsern anderer Apps
+  (Instagram, Facebook …) gibt es ihn nicht: Dort kommt niemand an die Passkeys
+  des Geräts.
+- **Frage nach der Anmeldung mit Passwort:** „Heute“ bietet einmal an, einen
+  Passkey anzulegen (`components/passkey-ask.tsx`); ein Nein gilt auf diesem
+  Gerät dauerhaft.
 - **Im Konto** braucht Hinzufügen und Entfernen eine volle Anmeldung; ein neuer
   Passkey meldet sich per Mail (`passkey_added`). Der letzte Weg ins Konto —
   kein Passwort, kein Apple, nur dieser Passkey — bleibt (409).
@@ -784,12 +862,16 @@ Ausschuss-Abos liegen daneben in `committee_subscriptions`.
 | `GET /api/topics/suggestions` | anklickbare Vorschläge aus echten Entitäten mit jüngster Ratsaktivität (Ähnlichkeits-Dedupe gegen vorhandene Themen) |
 | `GET /api/topics/{id}/decisions` | gematchte Beschlüsse mit Score |
 | `GET /api/topics/latest-hits` | jüngste Treffer über **alle** Themen (Heute-Briefing) |
-| `GET /api/topics/unread-count` | Summe ungesehener Treffer |
+| `GET /api/topics/unread-count` | neue Beschlüsse seit dem letzten Blick auf die Übersicht |
 | `POST /api/topics/{id}/seen` | alle aktuellen Treffer eines Themas als gesehen markieren |
 | `GET/POST/DELETE /api/subscriptions` | Ausschuss-Abos lesen, anlegen, entfernen |
 
 Der **„Neu"-Zähler** speist sich aus `topic_hits_seen` (`owner_id`, `topic_id`,
-`decision_id`, `seen_at`): Alles, was nicht darin steht, gilt als ungesehen. Die
+`decision_id`, `seen_at`): Alles, was nicht darin steht, gilt als ungesehen. Neu
+heißt ein ungesehener Treffer aber nur, wenn seine Sitzung höchstens 90 Tage
+zurückliegt (`_is_news` in `routers/topics.py`, dasselbe Fenster wie bei den
+Mails). Wird ein altes Protokoll neu eingelesen, bekommen seine Beschlüsse neue
+Kennungen, und der Wochenabgleich hielte sie sonst für neu. Die
 Navigation pollt `unread-count` im Minutentakt und zeigt die Zahl an „Meine
 Themen" bzw. einen orangen Punkt am Themen-Tab; das Öffnen der Beschlussliste
 eines Themas ruft `/seen` (`components/nav.tsx`).
@@ -810,11 +892,46 @@ Wie Themen gegen Tagesordnungen und Beschlüsse gematcht werden, steht in
 [KI-Pipeline](/docs/ki-pipeline/) und
 [Ratsdokumente & Beschlüsse](/docs/beschluesse/).
 
+### Was auf „Heute“ steht
+
+Schalter `heute-neu`. Ohne ihn gilt die bisherige Anordnung.
+
+- **Eigene Themen im Rückblick**: „Zu deinen Themen“ in „Seit deinem letzten
+  Besuch“ zeigt die Beschlüsse, die das Menü zählt. Beide lesen
+  `new_topic_decisions` (`routers/topics.py`): die Beschlüsse seit dem letzten
+  Blick auf die Themen-Übersicht, jeder einmal, auch wenn er zu zwei Themen
+  passt. `GET /api/today/topic-hits` macht daraus eine Zeile je Vorgang
+  (`topic_page.matters`): Hat eine Sache Ausschuss und Rat beschäftigt, steht die
+  letzte Station da. `total` zählt Beschlüsse, `matter_count` Zeilen. Wer eine
+  Zeile öffnet, hat alle Beschlüsse darin gelesen, wie auf den Themen-Karten.
+  „Alles gesehen“ wirkt wie ein Blick auf die Übersicht; „Wieder einblenden“
+  nimmt ihn zurück, solange die Seite offen ist
+  (`POST /api/topics/overview-seen/undo`).
+- **Sitzungen im Rückblick**: „Neu aus den Sitzungen“ nennt je Sitzung, wie die
+  Beschlüsse ausgingen (`outcomes`) oder wie viele Punkte die neue Tagesordnung
+  hat (`item_count`). Ergebnisse stehen zuerst; bei mehr als zweien steht die
+  nächste neue Tagesordnung an dritter Stelle (`updates_since`).
+- **Protokolle im Rückblick**: Ein Protokoll zählt mit, wenn seine Sitzung beim
+  Eingang höchstens ein Jahr zurücklag (`updates_since`, `ARCHIVE_DAYS`). Ältere
+  kommen nur, wenn wir das Archiv auffüllen. Das gilt auch ohne den Schalter.
+- **Eingabefeld „Frag den Rat“**: Die Frage geht mit auf `/fragen` und wird dort
+  gestellt (`components/today/ask-field.tsx`, Marke aus `lib/chip-frage.ts`).
+  Leer abgeschickt öffnet es die Seite, `/` setzt den Fokus hinein.
+- **Große Themen**: die gestalteten Themenseiten als Bilder, ohne die, denen das
+  Konto schon folgt (`components/today/big-topics.tsx`; braucht den Schalter
+  `themenseiten`).
+- **„Neu bei Ratslotse“** steht beim ersten Besuch groß da und ab dem nächsten
+  als eine Zeile; „Ansehen“ klappt sie auf. Ob sie schon zu sehen war, merkt
+  sich der Browser je Konto (`shownBefore` in `lib/neuigkeiten.ts`). Kann er das nicht,
+  bleibt sie groß.
+
 ### Benachrichtigungen: sechs Anlässe, vier Grenzen
 
 Der Zustellkanal sagt **wo**, die Anlässe sagen **wofür**. Beides steht in
-„Mein Konto"; die Anlass-Schalter liegen als JSON in `web_users.notify_prefs`
-(leer = Vorgaben aus `kern/notify.py`).
+„Mein Konto" (im Web im Reiter „Benachrichtigungen“); die Anlass-Schalter liegen als
+JSON in `web_users.notify_prefs` (leer = Vorgaben aus `kern/notify.py`). Unter
+welcher Überschrift ein Anlass dort steht („Vor der Sitzung“, „Nach der
+Sitzung“, „Auf dem Laufenden“), sagt `NOTIFY_GROUP` in derselben Datei.
 
 | Anlass | wann | Vorgabe | Auslöser |
 |---|---|---|---|
@@ -911,7 +1028,7 @@ bekommen haben, auch mit einem Themen-Treffer.
 
 | Endpunkt | Zweck |
 |---|---|
-| `GET /api/account/notifications` | Anlässe mit Beschriftung, Vorgabe und Zustand + die geltenden Grenzen |
+| `GET /api/account/notifications` | Anlässe mit Beschriftung, Zeitpunkt, Beispiel-Nachricht, Vorgabe und Zustand + die geltenden Grenzen |
 | `PUT /api/account/notifications` | Schalter setzen; unbekannte Schlüssel werden verworfen |
 
 Die Oberfläche pflegt **keine** eigene Anlass-Liste — sie rendert, was der
@@ -968,6 +1085,12 @@ darin startet es.
   signierten Link (`zweck: follow`, 48 Stunden gültig, nie eine Sitzung). Er
   liegt hinter dem `#`, also in keinem Server-Log. Im Mailprotokoll steht der
   Versand ohne Adresse.
+- **Angeboten wird eine Sache, kein Amtswort.** Ein Beschluss bietet genau
+  einen Namen an: den Ort, das Projekt oder die Einrichtung, um die es geht,
+  am liebsten aus dem Titel (`council/follow_topic.py`, Feld `follow_topic` am
+  Beschluss). Stichwörter wie „Bebauungsplan“ oder „Jahresabschluss“ sammeln
+  fremde Beschlüsse ein; gibt es sonst nichts, entfällt die Zeile. Der
+  Endpunkt nimmt nur diesen einen Namen an.
 - **Der Name muss auf der Seite stehen.** Sonst ließe sich über das Formular
   ein beliebiger Text an fremde Adressen schicken. Je Adresse gehen höchstens
   drei Mails am Tag raus, insgesamt 60 in der Stunde; die Antwort ist immer
@@ -986,6 +1109,58 @@ darin startet es.
 - **Ein richtiges Konto daraus machen:** Wer sich mit der Adresse registriert,
   bekommt eine Mail mit dem Weg zum ersten Passwort. Die Themen bleiben.
 
+### Bescheid und Was du verfolgst
+
+Hinter dem Schalter `bescheid` steht an Tagesordnungspunkt, Beschluss,
+Themenseite und Sitzung derselbe Knopf „Bescheid“
+(`web/frontend/components/bescheid/`). Er bringt keine neue Art von Meldung,
+sondern schaltet die vorhandenen:
+
+| Zeile | gespeichert als | meldet über |
+|---|---|---|
+| Ergebnis dieses Punkts | gemerkter Punkt mit `notify_result` (`POST /api/bookmarks` mit `notify_result: true`) | `n3_result` |
+| Vorgang | `template_follows` (`/api/council/template/{kvonr}/follow`) | `n4_vorgang` |
+| Thema | eigenes Thema (`POST /api/topics` mit `describe: true`, die Beschreibung schreibt das Modell) | `n2_thema` |
+| Gremium | Abo (`/api/subscriptions`) | `n1_tagesordnung` |
+
+- **Der erste Tipp schaltet die erste Zeile ein**, weitere Tipps klappen nur
+  auf und zu. Der Zustand kommt an allen Orten aus denselben Abfragen
+  (`state.ts`); ein laufender Tipp liegt als Überlagerung darüber und
+  verschwindet bei einem Fehler von selbst.
+- **„Bescheid an“ steht nur da, wenn auch etwas kommt.** Dafür muss die Art der
+  Meldung im Konto an sein und ein Zustellweg gesetzt. Meldungen zu
+  Tagesordnungen sind ab Werk aus: Wer an der Glocke einschaltet, schaltet die
+  Art mit ein. Hat das Konto schon andere Gremien, melden die dann auch; ein
+  Toast sagt das und nimmt es auf Wunsch zurück. In der Liste der Gremien gilt
+  das nur für das erste, darüber bietet eine Zeile „Einschalten“ an.
+- **Welches Thema ein Beschluss anbietet,** entscheidet `council/follow_topic.py`
+  (Feld `title_topic`): der Ort, das Projekt oder die Einrichtung im Titel.
+  Amtswörter („Flächennutzungsplan“) und der Absender eines Antrags
+  („- NABU, 22.09.2020“) sind keines; dann gibt es die Zeile nicht.
+- **Gezählt wird, was bleibt.** `template_follow` und `result_hint` gehen wieder
+  ab, wenn der Schalter am selben Tag zurückgeht (`Store.take_back_activity`),
+  `bescheid_on` zählt je Ziel und Seitenaufruf einmal.
+- **Ausschalten an der Glocke** entfernt den gemerkten Punkt nur, wenn die
+  Glocke ihn im selben Besuch angelegt hat. Was jemand selbst gemerkt hat,
+  bleibt gemerkt.
+- **Gäste** bekommen das Mail-Feld (siehe
+  [Verfolgen nur mit E-Mail-Adresse](#verfolgen-nur-mit-e-mail-adresse)) oder
+  den Weg zum Konto. Der Rücksprung trägt `?bescheid=1`: Die Auswahl steht dann
+  offen, eingeschaltet wird nichts.
+
+**„Was du verfolgst“** fasst „Meine Themen“, „Ausschuss-Abos“, „Merkliste“ und
+die verfolgten Vorgänge zu einer Seite mit vier Reitern zusammen
+(`web/frontend/components/following/`). Die Adressen bleiben: `/topics`,
+`/abos`, `/bookmarks`, neu `/topics/vorgaenge`. `/topics?zeig=abos`,
+`/topics?zeig=vorgaenge` und `/topics#vorgaenge` leiten weiter. Die Mail zu
+einem Vorgang führt zum Punkt in seiner letzten Sitzung
+(`council/vorgang_mail.py`) und nur ohne einen solchen zur Liste.
+
+`GET /api/council/follows` nennt dafür je Vorgang `matter_title` (ohne
+Antragsteller und Beratungsart) und mit `last_page` und `next_page`, wo die
+letzte und die nächste Station in Ratslotse stehen. `GET /api/topics` fasst mit
+`recent_matters` die Beratungen eines Vorgangs in Ausschuss und Rat zusammen.
+
 ### Notizen: auf dem Gerät verschlüsselt
 
 Hinter dem Schalter `notizen` gibt es „Meine Notiz“ an Tagesordnungspunkten
@@ -999,17 +1174,24 @@ Größe, nie den Inhalt.
 | Datenschlüssel | AES-256-GCM, beim Einrichten zufällig erzeugt | nur auf dem Gerät |
 | Verpackung mit Passkey | WebAuthn-Erweiterung PRF, daraus per HKDF-SHA-256 der Schlüssel der Verpackung | Kennung, Salz und Verpackung in `note_passkeys` |
 | Verpackung mit Passphrase | PBKDF2-SHA-256, 600.000 Runden, 16 Byte Salz | Verpackung in `note_keys` |
-| Wiederherstellungscode | 128 Bit Zufall, einmal beim Einrichten gezeigt | nur bei der Person |
+| Notfall-Code | 160 Bit Zufall, einmal beim Einrichten gezeigt | nur bei der Person |
 | Notiz | Initialisierungsvektor und Geheimtext je Ziel | `user_notes` in `ratslotse.sqlite` |
 
 Der Normalweg ist der Passkey, damit sich niemand etwas merken muss:
 Derselbe Passkey, der anmeldet, schließt die Notizen auf (siehe
 [Mit Passkey anmelden](#mit-passkey-anmelden)). Passphrase plus
-Wiederherstellungscode bleiben der Rückfall für Browser ohne PRF. Der Server
+Notfall-Code bleiben der Rückfall für Browser ohne PRF. Der Server
 prüft beim Notiz-Passkey keine WebAuthn-Signatur, und das mit Absicht: Der
 Passkey meldet hier niemanden an (das tut die Sitzung), er ersetzt nur die
 Passphrase. Wer eine falsche Verpackung hochlädt, sperrt sich selbst aus,
 niemanden sonst.
+
+Im Browser bleiben die Notizen auf dem Gerät offen (Häkchen „Auf diesem
+Gerät offen lassen“, an als Vorgabe): Der Schlüssel liegt dann nicht
+exportierbar in IndexedDB. Abmelden räumt ihn weg, ebenso „Auf diesem Gerät
+sperren“ im Konto; an der Notiz selbst gibt es keinen Sperren-Knopf. Unter dem
+Feld steht „Aktuelle Version gespeichert“ nur, solange der Server genau den
+Text hat, der dasteht; vom ersten Tastendruck an steht dort „Speichert …“.
 
 **Gezeigt wird formatiert, gespeichert als Klartext mit Markdown.** Das Feld
 ist ein Editor (TipTap, `components/notiz/note-editor.tsx`, nur geladen, wo
@@ -1032,6 +1214,20 @@ Verschachtelungen wie `**fett *und kursiv***` den Hin- und Rückweg
 Zeilenumbrüche mit Umschalt+Enter: Was keine eigene Zeile im Text hat, ginge
 auf dem Rückweg verloren.
 Dasselbe Feld trägt „Mein Mitschrieb“.
+
+**Notizen bleiben bei ihrem Punkt.** Eine Notiz hängt an `ksinr|Nummer`. Kommt
+am Sitzungstag ein Dringlichkeitsantrag dazu, rücken alle Nummern dahinter um
+eine weiter. Jede Zeile merkt sich deshalb Titel und Vorlagennummer ihres
+Punkts, und `council/item_place.py` hängt sie um, sobald ein Lauf die
+Tagesordnung neu gelesen hat (ebenso gemeinsame Notizen und die Treffer zu
+eigenen Themen). Der Geheimtext ist an die Nummer von damals gebunden, die
+steht in `sealed_key`; die Clients entschlüsseln damit und nicht mit
+`target_key`. Wer die Seite schon vorher offen hatte, trifft trotzdem die
+richtige Notiz: Beim Lesen, Speichern und Löschen geht der Titel mit, den die
+Seite zeigt. Vorher rückt der Server die Notizen dieser Sitzung an ihren Platz
+(`notiz_ziel.place`), falls der Lauf noch nicht so weit war. Ist der
+Punkt ganz weg und seine Nummer neu vergeben, steht die Notiz mit dem Zusatz
+„(entfallen)“ nur noch in „Meine Notizen“. Gelöscht wird dabei nie etwas.
 
 **Verweise auf Unterlagen.** Über die Büroklammer in der Leiste verweist eine
 Notiz auf eine Unterlage des Punkts oder auf eine Seite davon (Vorlage,
@@ -1073,9 +1269,13 @@ nennt die Fassung, die gemeint ist. Der letzte Weg zu den Notizen lässt sich ni
 (`lib/note-pending.ts`, `localStorage`): eine eigene Notiz als letzter Stand je
 Fenster, eine gemeinsame als unbestätigte Änderungen. Beim nächsten Öffnen
 geht er von selbst hinaus, oder das Feld fragt, wenn inzwischen eine andere
-Fassung da ist. Abmelden löscht ihn, eine abgelaufene Sitzung nicht. Die
+Fassung da ist. Den Stand eines anderen Fensters lässt es liegen, solange dort
+jemand schreibt: 20 Sekunden lang, außer das Fenster ist zu oder im Hintergrund
+(`pagehide`, `visibilitychange` geben ihn sofort frei). Abmelden löscht ihn,
+eine abgelaufene Sitzung nicht. Die
 iPhone-App macht es mit der eigenen Notiz genauso (`NotePending`,
-`UserDefaults`); gemeinsame Notizen brauchen dort Netz.
+`UserDefaults`), dort geht der Text schon hinaus, sobald die Notizen offen sind,
+mit dem Titel des Punkts. Gemeinsame Notizen brauchen in der App Netz.
 
 **Neu anfangen** löscht Schlüssel und Notizen und nimmt das Konto aus allen
 gemeinsamen Notizen heraus, denn deren Schlüssel könnte es nicht mehr
@@ -1182,7 +1382,11 @@ per Adresse gilt 14 Tage; geht die einladende Person, fällt sie weg.
 einen WebSocket (`{id}/live` neben den übrigen Pfaden der gemeinsamen Notizen; WebSockets stehen in keinem OpenAPI-Vertrag) mit den anderen im Takt: Tippen
 geht gesammelt als eine Änderung hinaus, nach einer Unterbrechung holt der
 Browser nach und schickt Unbestätigtes neu, ab 200 Änderungen fasst ein
-Mitglied sie zu einem Stand zusammen. Auch Anwesenheit (Name, Cursor) geht
+Mitglied sie zu einem Stand zusammen. Eine Verbindung, die offen aussieht, aber
+nichts mehr zustellt (WLAN gewechselt, Rechner war im Ruhezustand), erkennt der
+Browser daran, dass der Server auf eine Änderung 8 Sekunden lang nicht
+antwortet; er fragt auch ohne Änderung alle 30 Sekunden nach. Dann steht
+„Offline“ da, und er verbindet neu. Auch Anwesenheit (Name, Cursor) geht
 verschlüsselt. Angemeldet wird die Verbindung mit einer Einmal-Kennung aus
 `POST /{id}/ticket`, nicht mit dem Cookie (sonst könnte jede fremde Seite eine
 Verbindung im Namen der Person öffnen). Die Mitgliedschaft prüft der Server
@@ -1210,7 +1414,6 @@ Was ausdrücklich noch fehlt:
    am öffentlichen Schlüssel, den der Server liefert (s. o.).
 3. **Der Server sieht**, wer mit wem eine gemeinsame Notiz zu welchem Punkt
    hat, wann geschrieben wird und wie groß die Änderungen sind.
-4. **Die App** kennt gemeinsame Notizen noch nicht.
 
 Grenzen: 25 Mitglieder je Notiz, 200 gemeinsame Notizen je Konto, 5.000
 Änderungen ohne Stand, 256 KB je Änderung. Prüfungen:
@@ -1340,13 +1543,14 @@ mit den echten Mengen aus `kern/notify.py`.
 **Die Reihenfolge.** Im Browser kommen die Themen (Schritt 2) VOR den Stadtteilen
 (Schritt 3). Bis 30.09.2026 war es umgekehrt, und neue Konten nahmen fast nur
 Stadtteile: Eine Karte mit einem Klick je Fläche ist die leichteste Wahl im
-ganzen Ablauf. Die Themen stehen als Kacheln mit einem kleinen, flach
-gezeichneten Bild, in dem manchmal Lotti, ein Küken oder Krissi mitspielen
-(`public/themen/<key>.webp`, erzeugt von `scripts/themen_grafiken.py`), in
+ganzen Ablauf. Die Themen stehen als Kacheln mit einem kleinen 3D-Bild,
+in dem Lotti und ihre Küken Mila und Fiete mitspielen
+(`public/themen/<key>.webp`, gerendert in der Blender-Werkstatt des Repos
+ratslotse-social), in
 einer von Hand gemischten Reihenfolge (`ANZEIGE` in `council/city_topics.py`)
 statt nach Zahl. Die Gremien im ersten Schritt tragen je eine Lotti mit einem
 Requisit (`public/gremien/<key>.webp`, Zuordnung in `lib/committees.ts`,
-erzeugt mit `scripts/themen_grafiken.py --satz gremien`); `GET /api/topics`
+aus derselben Werkstatt); `GET /api/topics`
 liefert für ein Thema, das so heißt wie ein Stadtthema, `image_key` — daran
 hängt das Bild auf der Themen-Karte. Der Assistent nimmt höchstens **drei Stadtteile** an; mehr
 lassen sich später unter „Themen" anlegen.

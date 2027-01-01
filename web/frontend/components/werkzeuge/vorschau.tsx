@@ -20,24 +20,34 @@ export function MehrheitenVorschau({ className }: { className?: string }) {
   );
 }
 
-/** The small picture of the session folder: a stack of sheets, on top the
- *  overview with one item marked. No words — it shows what comes out. */
-export function MappeVorschau({ className }: { className?: string }) {
+/** The small picture of the preparation page: two sessions with their day, the
+ *  first one open with its items, one of them marked. No words. */
+export function VorbereitungVorschau({ className }: { className?: string }) {
   return (
-    <div aria-hidden className={cn("relative mx-auto h-[128px]", className)}>
-      <div className="absolute left-1/2 top-2 h-[118px] w-[92px] -translate-x-[34%] rotate-6 rounded-md border border-border bg-card" />
-      <div className="absolute left-1/2 top-1 h-[118px] w-[92px] -translate-x-[44%] rotate-2 rounded-md border border-border bg-card" />
-      <div className="absolute left-1/2 top-0 flex h-[118px] w-[92px] -translate-x-[56%] flex-col gap-[7px] rounded-md border border-border bg-card p-3 shadow-sm">
-        <span className="h-2 w-3/5 rounded-sm bg-foreground/80" />
-        {[70, 90, 60, 80, 50].map((w, i) => (
-          <span key={i} className="flex items-center gap-1.5">
-            {i === 1
-              ? <Star className="h-2 w-2 shrink-0 fill-signal text-signal" />
-              : <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />}
-            <span className="h-1 rounded-full bg-foreground/20" style={{ width: `${w}%` }} />
-          </span>
-        ))}
+    <div aria-hidden className={cn("mx-auto h-[134px] space-y-2", className)}>
+      <div className="rounded-lg border border-border bg-card shadow-sm">
+        <Head day="18" />
+        <div className="space-y-[7px] border-t border-border/70 px-2.5 py-2">
+          {[72, 88, 58].map((w, i) => (
+            <span key={i} className="flex items-center gap-2">
+              {i === 1
+                ? <Star className="h-2.5 w-2.5 shrink-0 fill-signal text-signal" />
+                : <span className="mx-0.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />}
+              <span className="h-1 rounded-full bg-foreground/20" style={{ width: `${w}%` }} />
+            </span>
+          ))}
+        </div>
       </div>
+      <div className="rounded-lg border border-border bg-card/70"><Head day="20" /></div>
     </div>
+  );
+}
+
+function Head({ day }: { day: string }) {
+  return (
+    <span className="flex items-center gap-2 px-2.5 py-1.5">
+      <span className="rounded bg-primary/10 px-1 font-display text-[11px] font-bold leading-[18px] text-primary">{day}</span>
+      <span className="h-1.5 w-2/5 rounded-sm bg-foreground/70" />
+    </span>
   );
 }

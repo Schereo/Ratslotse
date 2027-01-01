@@ -117,6 +117,20 @@ The same holds across the language boundary: `qa.py` and
 numbers. If you change it here, change it there too — otherwise numbering and
 `cited` drift apart.
 
+## Locked people
+
+Every text read from the council and city database comes without the names of
+locked people (`kern/person_lock.py`, procedure in
+[`../docs/rules/objections.md`](../docs/rules/objections.md)). Two things stay
+your job:
+
+- **Writing a stored text back** or comparing it with the document: read it
+  inside `store.original_texts()`, otherwise the placeholder replaces the
+  name in the city's own text, for good.
+- **A new column or table with names or free text:** nothing to do if it is our
+  own row. A copy of a city document goes into `ORIGINALS`, pieces and vectors
+  of one into `_PIECES` / `_VECTORS_OF` (`person_lock_apply.py`).
+
 ## German words in regexes
 
 `\bwort\b` matches almost nothing in German, because compounds shift the
@@ -141,6 +155,7 @@ into the corner whose data it reads:
 | `council/store_trends.py` | Raw rows for the page "Trends" (rules in `council/trends.py`, shapes in `web/backend/app/trends_page.py`) |
 | `council/store_akten.py` | Base files and files (phase 1+2): raw data for assembly (`council/matters.py`), entities and mentions, queries |
 | `council/store_pruefung.py` | The standing data checks (rules in `council/datenpruefung.py`, called by the heartbeat) |
+| `council/store_simple_summary.py` | The short versions: what they are written from, which are missing (written in `council/simple_summary.py`) |
 | `council/store_quiz.py` | The quiz queries |
 | `council/store_rueckmeldungen.py` | Thumbs and reasons for the AI question, released answers for the admin panel |
 | `council/store_presse.py` | Press releases and consultations |
@@ -150,6 +165,7 @@ into the corner whose data it reads:
 | `council/store_plaene.py` | The city's plans: raw data for the assignment and the page queries (register in `council/plans.py`) |
 | `council/store_bplan.py` | Outlines of development plans (`council_bplan_outlines`), read AND write side |
 | `council/store_schulen.py` | School statistics: write side (read in `council/geld/schools.py`) |
+| `council/store_search.py` | The filter behind the decision search: list, count and groups by matter |
 | `council/store_sitemap.py` | Which public council pages exist per year, and when they changed |
 | `council/geld/*.py` | One facet of the AI question each |
 | `council/store_helfer.py` | The few functions several corners need |

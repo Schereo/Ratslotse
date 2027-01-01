@@ -3,12 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { useCountUp } from "@/lib/use-countup";
+import { cn } from "@/lib/utils";
 
 type Stats = { decisions: number; sessions: number; entities: number };
 
 // Real headline numbers (public endpoint, no auth) that count up when scrolled into view.
 // `inline` (RL-302): einzeilige Belegzeile unter den Hero-CTAs statt 3er-Grid.
-export function LiveStats({ inline = false }: { inline?: boolean } = {}) {
+// `links`: dieselbe Zeile immer linksbündig und auf dem Telefon klein genug für eine Zeile.
+export function LiveStats({ inline = false, links = false }: { inline?: boolean; links?: boolean } = {}) {
   const [stats, setStats] = useState<Stats | null>(null);
   const [inView, setInView] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -43,12 +45,13 @@ export function LiveStats({ inline = false }: { inline?: boolean } = {}) {
 
   if (inline) {
     return (
-      <p ref={ref} className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:gap-x-2 text-sm text-muted-foreground lg:justify-start">
+      <p ref={ref} className={cn("mt-6 flex flex-wrap items-center gap-y-1 text-muted-foreground sm:gap-x-2",
+        links ? "gap-x-3 text-meta sm:text-sm" : "justify-center gap-x-4 text-sm lg:justify-start")}>
         {items.map((it, i) => (
-          <span key={it.label} className="inline-flex items-baseline gap-1.5">
+          <span key={it.label} className={cn("inline-flex items-baseline", links ? "gap-1 sm:gap-1.5" : "gap-1.5")}>
             {/* On a phone the line wraps — a dot would stand alone at its start. */}
             {i > 0 && <span aria-hidden className="hidden pr-2 text-muted-foreground/50 sm:inline">·</span>}
-            <span className="font-display text-base font-bold tabular-nums text-foreground">
+            <span className={cn("font-display font-bold tabular-nums text-foreground", links ? "text-sm sm:text-base" : "text-base")}>
               {stats ? it.n.toLocaleString("de-DE") : "—"}
             </span>
             {it.label}

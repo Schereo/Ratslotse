@@ -15,6 +15,8 @@ struct NoteCard: View {
     var wofuer = "Beschluss"
     /// What the card belongs to, for the head of the shared notes.
     var title: String?
+    /// The item's title as the council's system has it (`NoteUpload.title`).
+    var itemTitle: String?
 
     /// Gemeinsame Notizen zu diesem Ziel (Schalter `notizen-teilen`) — sie
     /// öffnen sich als Blatt mit dem Code des Webs (`EmbeddedNotesView`).
@@ -44,23 +46,29 @@ struct NoteCard: View {
             } else {
                 NotesLockGate(model: model, wofuer: wofuer) { dk, keyVersion in
                     VStack(alignment: .leading, spacing: 10) {
-                        NoteEditor(model: model, dk: dk, keyVersion: keyVersion, targetKind: targetKind, targetKey: targetKey)
-                            .id("\(targetKind)|\(targetKey)|\(keyVersion)")
+                        NoteEditor(note: model.noteDraft(targetKind: targetKind, targetKey: targetKey, title: itemTitle),
+                                   dk: dk, keyVersion: keyVersion,
+                                   privacy: "Nur du kannst diese Notiz lesen. Sie wird auf deinem Gerät verschlüsselt, Ratslotse sieht nur den verschlüsselten Text.")
+                            .id("\(targetKind)|\(targetKey)|\(keyVersion)|\(itemTitle ?? "")")
                         if model.feature("notizen-teilen") {
                             gemeinsamKnopf(dk: dk, keyVersion: keyVersion)
                         }
                     }
                 }
             }
-            Label {
-                Text("Wird auf deinem Gerät verschlüsselt, bevor sie gespeichert wird. Ratslotse sieht nur den verschlüsselten Text.")
-            } icon: { RatsIcon(.lock, size: 12) }
-                .font(RatsFont.body(12)).foregroundStyle(RatsColor.muted)
+            // Before setting up and while locked it says what one gets; an open
+            // note carries the small lock instead (`NotePrivacySign`).
+            if model.user == nil || model.notesKeyVersion == nil {
+                Label {
+                    Text("Wird auf deinem Gerät verschlüsselt, bevor sie gespeichert wird. Ratslotse sieht nur den verschlüsselten Text.")
+                } icon: { RatsIcon(.lock, size: 12) }
+                    .font(RatsFont.body(12)).foregroundStyle(RatsColor.muted)
+            }
         }
         .ratsCard()
         .sheet(item: $gemeinsam) { offen in
             SharedNotesSheet(model: model, dk: offen.dk, keyVersion: offen.keyVersion,
-                             targetKind: targetKind, targetKey: targetKey, title: title,
+                             targetKind: targetKind, targetKey: targetKey, title: title, itemTitle: itemTitle,
                              openNote: offen.openNote) { n, i in
                 zaehler = (n, i)
             }
@@ -106,7 +114,8 @@ struct NoteCard: View {
     private func zaehlen() async {
         let r: SharedNotesSummary? = try? await model.api.get(
             "/api/shared-notes", query: [URLQueryItem(name: "target_kind", value: targetKind),
-                                         URLQueryItem(name: "target_key", value: targetKey)])
+                                         URLQueryItem(name: "target_key", value: targetKey),
+                                         URLQueryItem(name: "title", value: itemTitle)].filter { $0.value != nil })
         if let r { zaehler = (r.notes.count, r.invitations.filter { !$0.alreadyMember }.count) }
     }
 
@@ -129,6 +138,8 @@ struct NotesLockGate<Content: View>: View {
     var einleitung: String?
     @ViewBuilder let content: (Data, Int) -> Content
 
+    /// Until this place has asked the server itself, what another one was told
+    /// a moment ago holds: paging from item to item would flicker otherwise.
     @State private var keys: NoteKeysState?
     @State private var fehler: String?
 
@@ -142,7 +153,7 @@ struct NotesLockGate<Content: View>: View {
                         .font(RatsFont.body(14, weight: .medium)).foregroundStyle(RatsColor.primary)
                         .frame(minHeight: 44)
                 }
-            } else if let keys {
+            } else if let keys = keys ?? model.knownNoteKeys {
                 if let k = keys.keys, keys.configured {
                     if let dk = model.notesKey(version: k.keyVersion) {
                         content(dk, k.keyVersion)
@@ -233,11 +244,11 @@ private struct NoteSetup: View {
             }
         } else if let entwurf {
             VStack(alignment: .leading, spacing: 10) {
-                Text("Dein Wiederherstellungscode. Schreib ihn auf. Wer Passphrase und Code verliert, verliert die Notizen — niemand kann sie zurückholen.")
+                Text("Dein Notfall-Code. Schreib ihn auf. Wer Passphrase und Code verliert, verliert die Notizen — niemand kann sie zurückholen.")
                     .font(RatsFont.body(14)).foregroundStyle(RatsColor.bodyText)
                 Text(entwurf.recoveryCode).font(RatsFont.mono(14)).textSelection(.enabled)
                     .frame(maxWidth: .infinity).padding(10).background(RatsColor.stage, in: feld)
-                    .accessibilityLabel("Wiederherstellungscode \(entwurf.recoveryCode)")
+                    .accessibilityLabel("Notfall-Code \(entwurf.recoveryCode)")
                 TextField("Zur Sicherheit einmal abtippen", text: $abgetippt)
                     .textInputAutocapitalization(.characters).autocorrectionDisabled()
                     .font(RatsFont.mono(14)).padding(10).overlay(feld.stroke(RatsColor.border))
@@ -463,33 +474,64 @@ enum DeviceUnlock {
     }
 }
 
-private struct NoteEditor: View {
+/// The field of a note or a transcript: saves by itself, asks when another
+/// device was faster. What it holds lives in `NoteDraft`.
+struct NoteEditor: View {
     let dk: Data
     let keyVersion: Int
+    let name: String
+    var placeholder: String?
+    var minHeight: CGFloat = 110
+    /// Who can read this, behind the small lock below the field; `nil`: no lock.
+    var privacy: String?
+    var typing: (Bool) -> Void = { _ in }
     @State private var note: NoteDraft
+    @FocusState private var focused: Bool
     @Environment(\.scenePhase) private var scenePhase
 
-    init(model: AppModel, dk: Data, keyVersion: Int, targetKind: String, targetKey: String) {
+    init(note: NoteDraft, dk: Data, keyVersion: Int, placeholder: String? = nil, minHeight: CGFloat = 110,
+         privacy: String? = nil, typing: @escaping (Bool) -> Void = { _ in }) {
         self.dk = dk
         self.keyVersion = keyVersion
-        _note = State(initialValue: model.noteDraft(targetKind: targetKind, targetKey: targetKey))
+        name = note.kind == NoteDraft.transcript ? "Mein Mitschrieb" : "Meine Notiz"
+        self.placeholder = placeholder
+        self.minHeight = minHeight
+        self.privacy = privacy
+        self.typing = typing
+        _note = State(initialValue: note)
     }
+
+    private var isTranscript: Bool { note.kind == NoteDraft.transcript }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if note.unlesbar {
-                Text("Diese Notiz lässt sich mit dem jetzigen Schlüssel nicht lesen. Was du schreibst, ersetzt sie.")
+                Text("\(isTranscript ? "Dieser Mitschrieb" : "Diese Notiz") lässt sich mit dem jetzigen Schlüssel nicht lesen. Was du schreibst, ersetzt \(isTranscript ? "ihn" : "sie").")
                     .font(RatsFont.body(13)).foregroundStyle(RatsColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             TextEditor(text: $note.text)
-                .font(RatsFont.body(14)).frame(minHeight: 110).padding(6)
-                .overlay(feld.stroke(RatsColor.border))
+                .font(RatsFont.body(isTranscript ? 16 : 14))
+                // The system's own ground is a black box on the dark card.
+                .scrollContentBackground(.hidden)
+                .frame(minHeight: minHeight).padding(6)
+                .overlay(alignment: .topLeading) {
+                    if let placeholder, note.text.isEmpty {
+                        // Where the text field puts its first line.
+                        Text(placeholder)
+                            .font(RatsFont.body(isTranscript ? 16 : 14)).foregroundStyle(RatsColor.muted)
+                            .padding(.horizontal, 11).padding(.vertical, 14)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .overlay(feld.stroke(focused ? RatsColor.primary.opacity(0.5) : RatsColor.border))
                 .disabled(!note.geladen)
-                .accessibilityLabel("Meine Notiz")
+                .focused($focused)
+                .accessibilityLabel(name)
             if note.konflikt {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Auf einem anderen Gerät wurde diese Notiz inzwischen geändert.").font(RatsFont.body(13))
+                    Text("Auf einem anderen Gerät wurde \(isTranscript ? "dieser Mitschrieb" : "diese Notiz") inzwischen geändert.").font(RatsFont.body(13))
                     HStack {
                         Button("Diese Fassung laden") { note.uebernehmen() }
                         Button("Meine behalten") { note.behalten() }
@@ -498,13 +540,16 @@ private struct NoteEditor: View {
                 }
                 .padding(10).background(RatsColor.warningTint, in: feld)
             }
-            if let status = note.status {
-                Text(status).font(RatsFont.mono(10)).foregroundStyle(RatsColor.muted)
-                    .fixedSize(horizontal: false, vertical: true)
+            if note.line != nil || privacy != nil {
+                HStack(alignment: .center, spacing: 8) {
+                    if let line = note.line { NoteSaveLine(line: line) }
+                    Spacer(minLength: 0)
+                    if let privacy { NotePrivacySign(text: privacy) }
+                }
             }
         }
         .task { await note.oeffnen(dk: dk, keyVersion: keyVersion) }
-        .task(id: note.text) {
+        .task(id: note.document) {
             note.ablegen()
             // 1,5 s Ruhe nach dem Tippen, dann verschlüsselt hinaus.
             guard note.ungespeichert else { return }
@@ -512,8 +557,85 @@ private struct NoteEditor: View {
             guard !Task.isCancelled else { return }
             note.sichern()
         }
+        .onChange(of: focused) { _, now in typing(now) }
         // Wer in dieser Pause weiterging, verlor den letzten Satz.
-        .onDisappear { note.sichern() }
+        .onDisappear {
+            typing(false)
+            note.sichern()
+        }
         .onChange(of: scenePhase) { _, neu in if neu == .background { note.sichern() } }
+    }
+}
+
+/// Whether the text in the field is saved — as on the web.
+private struct NoteSaveLine: View {
+    let line: NoteDraft.Line
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            switch line {
+            case .saving:
+                sign { ProgressView().controlSize(.mini).scaleEffect(0.85) }
+                Text("Speichert …")
+            case .saved(let at):
+                sign { RatsIcon(.check, size: 12).foregroundStyle(RatsColor.success) }
+                Text("Aktuelle Version gespeichert" + (at.map { " · \($0)" } ?? ""))
+            case .deleted:
+                Text("Gelöscht")
+            case .problem(let text):
+                sign { RatsIcon(.triangleAlert, size: 12) }
+                Text(text)
+            }
+        }
+        .font(RatsFont.body(12))
+        .foregroundStyle(isProblem ? RatsColor.warning : RatsColor.muted)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// One slot for every sign: the spinner is taller than the check, and
+    /// without it the line jumped at each keystroke.
+    private func sign(@ViewBuilder _ content: () -> some View) -> some View {
+        content().frame(width: 12, height: 12)
+            .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 2 }
+    }
+
+    private var isProblem: Bool { if case .problem = line { true } else { false } }
+}
+
+/// The small lock at the bottom right of an open note: a tap says who can
+/// read it. Until 28.12.2026 the sentence stood below every note (Tim: „dass
+/// es immer so darunter steht, ist bescheuert"); the web has the same sign
+/// (`SchlossZeichen`).
+struct NotePrivacySign: View {
+    let text: String
+    @State private var shown = false
+
+    var body: some View {
+        Button { shown = true } label: {
+            RatsIcon(.lock, size: 14)
+                .foregroundStyle(RatsColor.muted)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(RatsPlainButtonStyle())
+        // 44 points to tap, without 44 points of empty line: the sign ends
+        // where the field above it ends.
+        .padding(.vertical, -11)
+        .padding(.trailing, -13)
+        .accessibilityLabel("Wer kann das lesen?")
+        .popover(isPresented: $shown) {
+            Text(text)
+                .font(RatsFont.body(13)).foregroundStyle(RatsColor.text)
+                .lineSpacing(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: 250, alignment: .leading)
+                .padding(14)
+                .presentationCompactAdaptation(.popover)
+        }
+        #if DEBUG
+        // Visual QA: `simctl` cannot tap.
+        .task { if ratsDebugValue("RATSLOTSE_DEBUG_NOTE_LOCK") != nil { try? await Task.sleep(for: .seconds(2)); shown = true } }
+        #endif
     }
 }

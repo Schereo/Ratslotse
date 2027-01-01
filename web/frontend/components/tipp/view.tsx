@@ -20,7 +20,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiUrl } from "@/lib/api";
-import { useAppConfig, useFeature } from "@/lib/features";
+import { useConfigPending, useFeature } from "@/lib/features";
 import { mitRunde, probePfad, rundeAus } from "@/lib/tipp";
 import type { TippMeins, TippSetup } from "@/lib/tipp";
 import { BrandMark } from "@/components/brand";
@@ -158,7 +158,7 @@ function LadeSchirm() {
 }
 
 export function TippView() {
-  const { isLoading: configLaedt } = useAppConfig();
+  const configLaedt = useConfigPending();
   const tippspielAn = useFeature("tippspiel");
   const queryClient = useQueryClient();
   const router = useRouter();

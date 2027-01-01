@@ -62,6 +62,8 @@
   "next_on_agenda": null
  },
  "decision_id": 9487,
+ "decision_outcome": "accepted",
+ "decision_vote": "majority",
  "history": [
   {
    "ksinr": 4653,
@@ -140,6 +142,7 @@
      {
       "text": "Die Verwaltung hält eine maßvolle Anhebung für nötig, um die Finanzierung des ÖPNV angesichts gestiegener Kosten und künftiger Investitionen zu sichern.",
       "speaker": null,
+      "person": null,
       "party": null,
       "body": "Vorlage 26/0622",
       "date": null,
@@ -153,6 +156,10 @@
      {
       "text": "Eine Ablehnung der Erhöhung würde Ausgleichszahlungen von 742.000 Euro verursachen.",
       "speaker": "Baak",
+      "person": {
+       "slug": "christoph-baak",
+       "name": "Christoph Baak"
+      },
       "party": "CDU",
       "body": "Rat",
       "date": "2026-08-31",
@@ -166,6 +173,10 @@
      {
       "text": "Die Erhöhung müsse mangels Alternativen mitgetragen werden, da andernfalls Ausgleichszahlungen anfielen.",
       "speaker": "Prange",
+      "person": {
+       "slug": "ulf-prange",
+       "name": "Ulf Prange"
+      },
       "party": "SPD",
       "body": "Rat",
       "date": "2026-08-31",
@@ -181,6 +192,7 @@
      {
       "text": "Eine Tariferhöhung sollte vermieden oder höchstens auf die Inflationsrate begrenzt werden.",
       "speaker": "Lucks",
+      "person": null,
       "party": null,
       "body": "Verkehrsausschuss",
       "date": "2026-08-24",
@@ -194,6 +206,7 @@
      {
       "text": "Eine Zustimmung zur Tariferhöhung ohne Ausgleichsangebote für Betroffene wird kritisiert.",
       "speaker": "Ebbeke Harms",
+      "person": null,
       "party": "Grüne",
       "body": "Verkehrsausschuss",
       "date": "2026-08-24",
@@ -207,6 +220,10 @@
      {
       "text": "Die Tariferhöhung wird abgelehnt, weil sozialeres Busfahren erforderlich sei.",
       "speaker": "Höpken",
+      "person": {
+       "slug": "jonas-christopher-hoepken",
+       "name": "Jonas Christopher Höpken"
+      },
       "party": "BSW",
       "body": "Rat",
       "date": "2026-08-31",
@@ -225,6 +242,10 @@
      {
       "text": "Ein Sozialticket würde Inhaber des Oldenburg-Passes angesichts der Buspreiserhöhung entlasten.",
       "speaker": "Niederstein",
+      "person": {
+       "slug": "maik-niederstein",
+       "name": "Maik Niederstein"
+      },
       "party": "Grüne",
       "body": "Rat",
       "date": "2026-08-31",
@@ -238,6 +259,7 @@
      {
       "text": "Bei knapp 4.000 Anträgen und einem Zuschuss von 25 Prozent wären die Kosten überschaubar.",
       "speaker": "Finke",
+      "person": null,
       "party": null,
       "body": "Verkehrsausschuss",
       "date": "2026-08-24",
@@ -251,6 +273,10 @@
      {
       "text": "Die jährlichen Kosten könnten bei rund 416.000 Euro liegen und Geringverdienende spürbar entlasten.",
       "speaker": "Niederstein",
+      "person": {
+       "slug": "maik-niederstein",
+       "name": "Maik Niederstein"
+      },
       "party": "Grüne",
       "body": "Verkehrsausschuss",
       "date": "2026-08-24",
@@ -264,6 +290,7 @@
      {
       "text": "Gezielte Entlastungen seien sinnvoller als allgemeine Steuerentlastungen, von denen vor allem Besserverdienende profitierten.",
       "speaker": "Dr. Onken",
+      "person": null,
       "party": "BSW",
       "body": "Rat",
       "date": "2026-08-31",
@@ -279,6 +306,10 @@
      {
       "text": "Zusätzliche Ausgaben für ein Sozialticket seien angesichts der angespannten Haushaltslage nicht tragbar.",
       "speaker": "Pfeiffer",
+      "person": {
+       "slug": "daniela-pfeiffer",
+       "name": "Daniela Pfeiffer"
+      },
       "party": "FDP",
       "body": "Verkehrsausschuss",
       "date": "2026-08-24",
@@ -292,6 +323,10 @@
      {
       "text": "Für das Sozialticket fehle ein konkreter Vorschlag zur Gegenfinanzierung.",
       "speaker": "Baak",
+      "person": {
+       "slug": "christoph-baak",
+       "name": "Christoph Baak"
+      },
       "party": "CDU",
       "body": "Verkehrsausschuss",
       "date": "2026-08-24",
@@ -305,6 +340,10 @@
      {
       "text": "Das Sozialticket sei bürokratisch und kostspielig.",
       "speaker": "Paul",
+      "person": {
+       "slug": "andreas-paul",
+       "name": "Andreas Paul"
+      },
       "party": "AfD",
       "body": "Rat",
       "date": "2026-08-31",
@@ -323,6 +362,10 @@
     {
      "text": "Ein Sozialticket sei ein Schritt in die richtige Richtung, ersetze aber kein umfassendes Gesamtkonzept.",
      "speaker": "Höpken",
+     "person": {
+      "slug": "jonas-christopher-hoepken",
+      "name": "Jonas Christopher Höpken"
+     },
      "party": "BSW",
      "body": "Verkehrsausschuss",
      "date": "2026-08-24",
@@ -336,6 +379,10 @@
     {
      "text": "Gespräche mit dem VBN sollten darauf zielen, den Automatismus der Ausgleichszahlungen zu überwinden.",
      "speaker": "Prange",
+     "person": {
+      "slug": "ulf-prange",
+      "name": "Ulf Prange"
+     },
      "party": "SPD",
      "body": "Rat",
      "date": "2026-08-31",
@@ -351,6 +398,10 @@
     {
      "text": "Ein einzelnes Sozialticket sei kein Ersatz für ein umfassendes soziales Tarifsystem.",
      "speaker": "Höpken",
+     "person": {
+      "slug": "jonas-christopher-hoepken",
+      "name": "Jonas Christopher Höpken"
+     },
      "party": "BSW",
      "body": "Verkehrsausschuss",
      "date": "2026-08-24",
@@ -373,6 +424,10 @@
      {
       "text": "Ratsherr Niederstein bringt einen Änderungsantrag zur Einführung eines sozialen Deutschlandtickets (geknüpft an den Oldenburg-Pass) ein, um Geringverdiener bei der Tarifanpassung zu entlasten.",
       "speaker": "Niederstein",
+      "person": {
+       "slug": "maik-niederstein",
+       "name": "Maik Niederstein"
+      },
       "party": "Grüne",
       "body": "Verkehrsausschuss",
       "date": "2026-08-24",
@@ -386,6 +441,7 @@
      {
       "text": "Ratsherr Ebbeke Harms kritisiert die Zustimmung zur Tariferhöhung ohne entsprechende Ausgleichsangebote wie das Soziale Deutschlandticket.",
       "speaker": "Ebbeke Harms",
+      "person": null,
       "party": "Grüne",
       "body": "Verkehrsausschuss",
       "date": "2026-08-24",
@@ -399,6 +455,7 @@
      {
       "text": "Ratsfrau Schilling erinnert daran, dass das kostenfreie Samstagsbusfahren auch außerhalb der Haushaltsberatungen beschlossen wurde, und fordert Vorab-Beratungen über Möglichkeiten für einen günstigeren ÖPNV.",
       "speaker": "Schilling",
+      "person": null,
       "party": "Grüne",
       "body": "Verkehrsausschuss",
       "date": "2026-08-24",
@@ -412,6 +469,10 @@
      {
       "text": "Ratsherr Niederstein geht bei realistischerer Betrachtung von Kosten von rund 416.000 Euro jährlich aus und sieht eine spürbare Entlastung für Geringverdiener.",
       "speaker": "Niederstein",
+      "person": {
+       "slug": "maik-niederstein",
+       "name": "Maik Niederstein"
+      },
       "party": "Grüne",
       "body": "Verkehrsausschuss",
       "date": "2026-08-24",
@@ -425,6 +486,7 @@
      {
       "text": "Ratsherr Ebbeke Harms regt an, den Antrag aufgrund der kurzfristigen Tariferhöhung andernfalls als behandelt gelten zu lassen.",
       "speaker": "Ebbeke Harms",
+      "person": null,
       "party": "Grüne",
       "body": "Verkehrsausschuss",
       "date": "2026-08-24",
@@ -438,6 +500,7 @@
      {
       "text": "Ratsfrau Schilling beantragt, den Änderungsantrag einschließlich des Beschlusses als behandelt gelten zu lassen.",
       "speaker": "Schilling",
+      "person": null,
       "party": "Grüne",
       "body": "Verkehrsausschuss",
       "date": "2026-08-24",
@@ -451,6 +514,10 @@
      {
       "text": "Kritisiert die anstehende Buspreiserhöhung des VBN, fordert ein Sozialticket (Bezuschussung des Deutschlandtickets für Inhaber des Oldenburg-Passes) als sozialen Ausgleich und bringt einen entsprechenden Prüfauftrag ein.",
       "speaker": "Niederstein",
+      "person": {
+       "slug": "maik-niederstein",
+       "name": "Maik Niederstein"
+      },
       "party": "Grüne",
       "body": "Rat",
       "date": "2026-08-31",
@@ -469,6 +536,10 @@
      {
       "text": "Ratsherr Höpken unterstützt das Anliegen als Schritt in die richtige Richtung, sieht darin jedoch kein Ersatz für ein umfassendes Gesamtkonzept und plädiert ebenfalls für die Haushaltsberatungen.",
       "speaker": "Höpken",
+      "person": {
+       "slug": "jonas-christopher-hoepken",
+       "name": "Jonas Christopher Höpken"
+      },
       "party": "BSW",
       "body": "Verkehrsausschuss",
       "date": "2026-08-24",
@@ -482,6 +553,10 @@
      {
       "text": "Ratsherr Höpken plädiert erneut für ein umfassendes soziales Tarifsystem statt eines Einzelschritts.",
       "speaker": "Höpken",
+      "person": {
+       "slug": "jonas-christopher-hoepken",
+       "name": "Jonas Christopher Höpken"
+      },
       "party": "BSW",
       "body": "Verkehrsausschuss",
       "date": "2026-08-24",
@@ -495,6 +570,10 @@
      {
       "text": "Ratsherr Höpken begrüßt den Vorschlag, den Antrag als behandelt gelten zu lassen.",
       "speaker": "Höpken",
+      "person": {
+       "slug": "jonas-christopher-hoepken",
+       "name": "Jonas Christopher Höpken"
+      },
       "party": "BSW",
       "body": "Verkehrsausschuss",
       "date": "2026-08-24",
@@ -508,6 +587,10 @@
      {
       "text": "Lehnt die Tariferhöhung ab, fordert seit Jahren ein sozialeres Busfahren und unterstützt den Prüfantrag zum Sozialticket sowie die Überarbeitung der Ausgleichszahlungen.",
       "speaker": "Höpken",
+      "person": {
+       "slug": "jonas-christopher-hoepken",
+       "name": "Jonas Christopher Höpken"
+      },
       "party": "BSW",
       "body": "Rat",
       "date": "2026-08-31",
@@ -521,6 +604,7 @@
      {
       "text": "Erwidert, dass generelle Steuerentlastungen nur Besserverdienende begünstigen.",
       "speaker": "Dr. Onken",
+      "person": null,
       "party": "BSW",
       "body": "Rat",
       "date": "2026-08-31",
@@ -539,6 +623,7 @@
      {
       "text": "Ratsfrau Woltmann hält die moderate Tariferhöhung zur Vermeidung von Ausgleichszahlungen für sinnvoll, lehnt den kurzfristig vorgelegten Änderungsantrag wegen der Haushaltsrelevanz aber ab.",
       "speaker": "Woltmann",
+      "person": null,
       "party": "CDU",
       "body": "Verkehrsausschuss",
       "date": "2026-08-24",
@@ -552,6 +637,10 @@
      {
       "text": "Ratsherr Baak verweist auf frühere Ausgleichszahlungen bei Tarifverzichten 2024 und Kosten von ca. 600.000 Euro jährlich für das kostenfreie Busfahren am Samstag.",
       "speaker": "Baak",
+      "person": {
+       "slug": "christoph-baak",
+       "name": "Christoph Baak"
+      },
       "party": "CDU",
       "body": "Verkehrsausschuss",
       "date": "2026-08-24",
@@ -565,6 +654,10 @@
      {
       "text": "Ratsherr Baak vermisst einen konkreteren Vorschlag zur haushaltlichen Gegenfinanzierung.",
       "speaker": "Baak",
+      "person": {
+       "slug": "christoph-baak",
+       "name": "Christoph Baak"
+      },
       "party": "CDU",
       "body": "Verkehrsausschuss",
       "date": "2026-08-24",
@@ -578,6 +671,10 @@
      {
       "text": "Bezeichnet die Zustimmung zur VBN-Tariferhöhung mangels Alternativen (742.000 Euro Kosten bei Ablehnung) als alternativlos, hält den Prüfauftrag für das Deutschlandticket mit Blick auf Haushaltskosten für den richtigen Weg und fordert die Überprüfung der VBN-Vertragsstruktur.",
       "speaker": "Baak",
+      "person": {
+       "slug": "christoph-baak",
+       "name": "Christoph Baak"
+      },
       "party": "CDU",
       "body": "Rat",
       "date": "2026-08-31",
@@ -596,6 +693,7 @@
      {
       "text": "Ratsherr Meerbothe verweist auf haushalterische Auswirkungen und fordert eine Behandlung im Rahmen der Haushaltsberatungen.",
       "speaker": "Meerbothe",
+      "person": null,
       "party": "SPD",
       "body": "Verkehrsausschuss",
       "date": "2026-08-24",
@@ -609,6 +707,7 @@
      {
       "text": "Ratsfrau Piechotta hält den kurzfristig vorgelegten Änderungsantrag für nicht ausreichend vorbereitet.",
       "speaker": "Piechotta",
+      "person": null,
       "party": "SPD",
       "body": "Verkehrsausschuss",
       "date": "2026-08-24",
@@ -622,6 +721,10 @@
      {
       "text": "Erklärt, dass die Stadt VBN-Erhöhung mangels Alternativen (sonst Ausgleichszahlungen) mittragen muss, unterstützt aber den Prüfauftrag zum Sozialticket und fordert Gespräche mit dem VBN zur Überwindung des Ausgleichs-Automatismus.",
       "speaker": "Prange",
+      "person": {
+       "slug": "ulf-prange",
+       "name": "Ulf Prange"
+      },
       "party": "SPD",
       "body": "Rat",
       "date": "2026-08-31",
@@ -640,6 +743,10 @@
      {
       "text": "Ratsfrau Pfeiffer bezeichnet die Tarifanpassung als moderat und hält zusätzliches Geld für ein Soziales Deutschlandticket in der angespannten Haushaltslage für nicht tragbar.",
       "speaker": "Pfeiffer",
+      "person": {
+       "slug": "daniela-pfeiffer",
+       "name": "Daniela Pfeiffer"
+      },
       "party": "FDP",
       "body": "Verkehrsausschuss",
       "date": "2026-08-24",
@@ -653,6 +760,10 @@
      {
       "text": "Unterstützt den Beschluss zur Vermeidung von Ausgleichszahlungen, fordert von städtischen Vertreter beim VBN eine Änderung der Vertragsstruktur und befürwortet den Prüfauftrag für das Sozialticket.",
       "speaker": "Pfeiffer",
+      "person": {
+       "slug": "daniela-pfeiffer",
+       "name": "Daniela Pfeiffer"
+      },
       "party": "FDP",
       "body": "Rat",
       "date": "2026-08-31",
@@ -671,6 +782,10 @@
      {
       "text": "Kritisiert den Ausbau des Sozialstaates und lehnt das Sozialticket als bürokratisch und kostspielig ab; fordert stattdessen Entlastung durch generelle Senkung von Gebühren und Steuern.",
       "speaker": "Paul",
+      "person": {
+       "slug": "andreas-paul",
+       "name": "Andreas Paul"
+      },
       "party": "AfD",
       "body": "Rat",
       "date": "2026-08-31",

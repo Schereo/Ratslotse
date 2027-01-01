@@ -20,11 +20,20 @@ import { sendAndForget } from "./send-and-forget";
 export type UiEvent = "palette_desktop" | "palette_mobile"
   | "setup_mail_shown" | "setup_mail_yes" | "setup_mail_no"
   | "mail_ask_shown" | "mail_ask_yes" | "mail_ask_no"
-  | "search_question_shown" | "search_question_taken"
+  | "passkey_ask_shown" | "passkey_ask_yes" | "passkey_ask_no"
+  | "search_question_shown" | "search_question_taken" | "search_hit_opened"
   | "agenda_changes_shown" | "agenda_change_jump" | "agenda_change_attachment"
+  // Reported by the iOS app only.
+  | "app_session_shown" | "app_session_item"
+  | "app_follow_shown" | "app_transcript_saved"
   | "item_path_shown" | "item_path_opened"
+  | "agenda_list_shown" | "agenda_list_opened" | "agenda_searched"
+  | "bescheid_shown" | "bescheid_on"
+  | "decision_page_shown" | "decision_page_more" | "decision_page_source"
   | "topic_upcoming_shown" | "topic_upcoming_opened"
   | "topic_question_shown" | "topic_question_taken"
+  | "today_shown" | "today_opened" | "today_hits_shown" | "today_hits_opened"
+  | "today_question_asked" | "today_topic_opened"
   | "answer_more_shown"
   | "answer_more_timeline" | "answer_more_parties" | "answer_more_chart"
   | "answer_more_money" | "answer_more_outlook" | "answer_more_map"
@@ -32,9 +41,28 @@ export type UiEvent = "palette_desktop" | "palette_mobile"
   | "faction_opened" | "programme_dispute_opened"
   | "trend_topic_opened" | "trend_word_counted" | "trend_decision_opened"
   | "trend_example_opened"
-  | "roster_regrouped" | "roster_topic_chosen" | "roster_person_opened";
+  | "roster_regrouped" | "roster_topic_chosen" | "roster_person_opened"
+  | "plan_row_opened" | "plan_mark_opened" | "plan_question_taken";
+
+/** Counted per account: a guest's event would only come back as a 401. Until
+ *  `/auth/me` has answered, events wait here. */
+let signedIn: boolean | null = null;
+let waiting: UiEvent[] = [];
+
+/** `lib/auth.tsx` says whose page this is. */
+export function setEventAccount(account: boolean): void {
+  signedIn = account;
+  const held = waiting;
+  waiting = [];
+  if (account) held.forEach(send);
+}
 
 export function reportUiEvent(kind: UiEvent): void {
+  if (signedIn) send(kind);
+  else if (signedIn === null) waiting.push(kind);
+}
+
+function send(kind: UiEvent): void {
   sendAndForget(apiUrl("/activity/event"), {
     method: "POST",
     credentials: "include",

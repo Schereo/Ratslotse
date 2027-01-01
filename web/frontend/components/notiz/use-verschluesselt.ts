@@ -29,8 +29,13 @@ import { ApiError } from "@/lib/api";
 import { dropPending, parsePending, pendingEra, pendingKeys, rawPending, tabId, writePending } from "@/lib/note-pending";
 import { deleteDoc, encryptDoc, loadDoc, saveDoc, type Loaded, type NoteArt, type NoteBlob, type TargetKind } from "@/lib/notizen";
 import * as krypto from "@/lib/notiz-krypto";
+import { toast } from "@/components/ui/sonner";
 import type { Offen } from "@/components/notiz/notiz-schloss";
 
+/** `speichert` gilt ab dem ersten Tastendruck, nicht erst ab dem Absenden:
+ *  „gespeichert" steht nur da, wenn der Server genau diesen Text hat. Bis
+ *  28.12.2026 blieb beim Tippen die alte Uhrzeit stehen, und man musste sie
+ *  mit der Uhr vergleichen. */
 export type Stand = "lädt" | "ladefehler" | "bereit" | "speichert" | "gespeichert" | "fehler" | "zulang" | "konflikt" | "neuerschluessel";
 
 /** Ruhe nach dem letzten Tastendruck. */
@@ -43,14 +48,21 @@ const FREMDES_FENSTER_MS = 20_000;
 
 /** Der Text auf diesem Gerät, den der Server noch nicht bestätigt hat.
  *  `base`: die Fassung, auf der er beruht. */
-interface Entwurf extends NoteBlob { base: number; keyVersion: number; at: number }
+interface Entwurf extends NoteBlob {
+  base: number; keyVersion: number; at: number;
+  /** The tab was closed or put in the background with this text: nobody is
+   *  typing there, so the next one need not wait (`FREMDES_FENSTER_MS`).
+   *  Whoever reopened the page right away used to miss the last sentence
+   *  for up to 20 s (found 29.12.2026). */
+  left?: boolean;
+}
 
 /** Saves that outlive their field, per target: whoever comes back to an item
  *  right away waits for them instead of loading the state from before. */
 const unterwegs = new Map<string, Promise<void>>();
 
 export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: TargetKind, key: string, art: NoteArt,
-  leer: T, istLeer: (d: T) => boolean) {
+  leer: T, istLeer: (d: T) => boolean, title?: string) {
   const [doc, setDoc] = useState<T>(leer);
   const [stand, setStand] = useState<Stand>("lädt");
   const [version, setVersion] = useState(0);
@@ -96,7 +108,14 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
   const setzeVersion = (v: number) => { versionRef.current = v; setVersion(v); };
 
   const entwurfAblegen = (blob: NoteBlob) => writePending(entwurfKey,
-    { ...blob, base: versionRef.current, keyVersion, at: Date.now() } satisfies Entwurf, era.current);
+    // Encrypting takes a moment: the tab may be gone from view by now.
+    { ...blob, base: versionRef.current, keyVersion, at: Date.now(),
+      ...(document.visibilityState === "hidden" ? { left: true } : {}) } satisfies Entwurf, era.current);
+  /** The tab goes away or into the background: whoever opens the note next may take the text over at once. */
+  const entwurfFreigeben = () => {
+    const e = parsePending<Entwurf>(rawPending(entwurfKey));
+    if (e && !e.left) writePending(entwurfKey, { ...e, left: true } satisfies Entwurf, era.current);
+  };
   const entwurfWeg = () => {
     dropPending(entwurfKey);
     if (herkunft.current) dropPending(herkunft.current.k, herkunft.current.raw);
@@ -106,7 +125,7 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
     const da = pendingKeys(entwuerfe).flatMap((k) => {
       const raw = rawPending(k);
       const e = parsePending<Entwurf>(raw);
-      return raw && e && (k === entwurfKey || Date.now() - e.at >= FREMDES_FENSTER_MS) ? [{ k, raw, e }] : [];
+      return raw && e && (k === entwurfKey || e.left || Date.now() - e.at >= FREMDES_FENSTER_MS) ? [{ k, raw, e }] : [];
     }).sort((a, b) => Number(b.k === entwurfKey) - Number(a.k === entwurfKey) || b.e.at - a.e.at);
     for (const { k, raw, e } of da) {
       // Unter einem neueren Schlüssel geschrieben: nicht unserer zum Wegräumen.
@@ -124,7 +143,7 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
     geladen.current = false;
     era.current = pendingEra();
     setStand("lädt");
-    void (unterwegs.get(ziel) ?? Promise.resolve()).then(() => loadDoc<T>(dk, kind, key, art)).then(async (n) => {
+    void (unterwegs.get(ziel) ?? Promise.resolve()).then(() => loadDoc<T>(dk, kind, key, art, title)).then(async (n) => {
       const entwurf = await entwurfLesen();
       if (weg) return;
       const server = n?.doc ?? leer;
@@ -162,7 +181,7 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
     const roh = JSON.stringify(wert);
     if (!erzwingen && sauber(roh)) {
       // Wieder der gespeicherte Text: Dann ist auch nichts mehr gescheitert.
-      setStand((s) => (s === "fehler" || s === "zulang" ? "bereit" : s));
+      setStand((s) => (s === "fehler" || s === "zulang" || s === "speichert" ? "bereit" : s));
       return;
     }
     const b = basis ?? versionRef.current;
@@ -171,11 +190,11 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
     try {
       const fertig = bereitliegend.current?.roh === roh ? bereitliegend.current.blob : undefined;
       const senden = (auf: number) => {
-        if (!istLeer(wert)) return saveDoc<T>(dk, keyVersion, kind, key, art, wert, auf, fertig);
+        if (!istLeer(wert)) return saveDoc<T>(dk, keyVersion, kind, key, art, wert, auf, fertig, title);
         // Nie etwas abgeschickt: Dann liegt auch nichts zum Löschen da.
         if (auf === 0 && eigene.current.size === 0) return Promise.resolve({ ok: true, version: 0, updatedAt: null } as const);
         loeschen.current = true;
-        return deleteDoc<T>(dk, keyVersion, kind, key, art, auf);
+        return deleteDoc<T>(dk, keyVersion, kind, key, art, auf, title);
       };
       if (!istLeer(wert)) eigene.current.add(roh);
       let r = await senden(b);
@@ -193,9 +212,11 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
         eigene.current.clear();
         setzeVersion(r.version);
         setUm(r.updatedAt);
-        setStand("gespeichert");
         const offen = bereitliegend.current;
-        if (JSON.stringify(aktuell.current) === roh) entwurfWeg();
+        const allesDa = JSON.stringify(aktuell.current) === roh;
+        // Inzwischen weitergeschrieben: Der Zeitgeber schickt den Rest gleich nach.
+        setStand(allesDa ? "gespeichert" : "speichert");
+        if (allesDa) entwurfWeg();
         else if (offen && offen.roh !== roh) entwurfAblegen(offen.blob);
       } else if (r.neuerSchluessel) {
         setStand("neuerschluessel");
@@ -206,11 +227,17 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
     } catch (e) {
       laeuft.current = false;
       const zulang = e instanceof ApiError && (e.status === 413 || e.status === 422);
+      // Signed out while writing: the editor closes at once. What was typed lies
+      // encrypted on this device and goes out after the next sign-in — say so,
+      // in place of the general message (lib/api.ts, same id).
+      if (e instanceof ApiError && e.status === 401 && rawPending(entwurfKey)) {
+        toast.info("Sitzung abgelaufen — dein Text ist gesichert.", { id: "sitzung-abgelaufen" });
+      }
       ungewiss.current ||= !zulang;
       setStand(zulang ? "zulang" : "fehler");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dk, keyVersion, kind, key, art, istLeer]);
+  }, [dk, keyVersion, kind, key, art, istLeer, title]);
 
   /** Hinten anstellen: Wer während eines Speicherns kommt, wartet und setzt
    *  dann auf dessen Version auf. Doppelte Anläufe (Zeitgeber und Verlassen
@@ -236,7 +263,9 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
       // mehr — beim nächsten Öffnen überschriebe er sonst die Notiz.
       bereitliegend.current = null;
       entwurfWeg();
+      setStand((s) => (s === "speichert" ? "bereit" : s));
     } else {
+      setStand((s) => (s === "bereit" || s === "gespeichert" ? "speichert" : s));
       void encryptDoc(dk, kind, key, art, doc).then((blob) => {
         if (JSON.stringify(aktuell.current) !== roh || sauber(roh)) return;
         bereitliegend.current = { roh, blob };
@@ -257,14 +286,16 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
       if (!geladen.current || standRef.current === "konflikt" || standRef.current === "neuerschluessel") return;
       if (!sauber(JSON.stringify(aktuell.current))) void speichern(aktuell.current);
     };
-    const versteckt = () => { if (document.visibilityState === "hidden") sichern(); };
-    window.addEventListener("pagehide", sichern);
+    const weg = () => { sichern(); entwurfFreigeben(); };
+    const versteckt = () => { if (document.visibilityState === "hidden") weg(); };
+    window.addEventListener("pagehide", weg);
     document.addEventListener("visibilitychange", versteckt);
     return () => {
-      window.removeEventListener("pagehide", sichern);
+      window.removeEventListener("pagehide", weg);
       document.removeEventListener("visibilitychange", versteckt);
       sichern();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [speichern]);
 
   // Kein Netz im Sitzungssaal: von selbst nochmal, auch ohne weiteren Tastendruck.
@@ -310,12 +341,28 @@ export function useVerschluesselt<T>({ owner, dk, keyVersion }: Offen, kind: Tar
   };
 }
 
-export function statusText(stand: Stand, version: number, um: string | null): string | null {
-  const uhr = um ? new Date(um.endsWith("Z") ? um : `${um}Z`).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : null;
-  if (stand === "speichert") return "Speichert …";
-  if (stand === "gespeichert") return version ? `Gespeichert${uhr ? ` um ${uhr}` : ""}` : "Gelöscht";
-  if (stand === "fehler") return "Noch nicht gespeichert, wird gleich nochmal versucht.";
-  if (stand === "neuerschluessel") return "Nicht gespeichert: Deine Notizen wurden auf einem anderen Gerät neu eingerichtet. Kopier dir den Text und lade die Seite neu.";
-  if (stand === "zulang") return "Nicht gespeichert: Der Text ist zu lang.";
+/** Wann zuletzt gespeichert wurde: heute nur die Uhrzeit, sonst mit Datum. */
+function wann(um: string): string {
+  const d = new Date(um.endsWith("Z") ? um : `${um}Z`);
+  const heute = new Date();
+  const uhr = `${d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr`;
+  if (d.toDateString() === heute.toDateString()) return uhr;
+  const tag = d.toLocaleDateString("de-DE", { day: "numeric", month: "long",
+    ...(d.getFullYear() === heute.getFullYear() ? {} : { year: "numeric" }) });
+  return `${tag}, ${uhr}`;
+}
+
+/** Was unter dem Feld steht, und in welchem Ton (`Speicherstand`). */
+export function statusZeile(stand: Stand, version: number, um: string | null):
+  { art: "laeuft" | "gut" | "warnung" | "still"; text: string; zeit?: string } | null {
+  if (stand === "speichert") return { art: "laeuft", text: "Speichert …" };
+  // Auch gleich nach dem Öffnen: Was dasteht, ist der Stand vom Server.
+  if ((stand === "gespeichert" || stand === "bereit") && version) {
+    return { art: "gut", text: "Aktuelle Version gespeichert", zeit: um ? wann(um) : undefined };
+  }
+  if (stand === "gespeichert") return { art: "still", text: "Gelöscht" };
+  if (stand === "fehler") return { art: "warnung", text: "Noch nicht gespeichert, wird gleich nochmal versucht." };
+  if (stand === "neuerschluessel") return { art: "warnung", text: "Nicht gespeichert: Deine Notizen wurden auf einem anderen Gerät neu eingerichtet. Kopier dir den Text und lade die Seite neu." };
+  if (stand === "zulang") return { art: "warnung", text: "Nicht gespeichert: Der Text ist zu lang." };
   return null;
 }

@@ -168,12 +168,16 @@ def _n6_text(themen: list[tuple[str, list[dict]]], titel: dict[int, str]) -> tup
     n = len(alle)
     anzahl = ergebnisse.anzahl(alle)
     bilanz = ", ".join(f"{k} {w}" for w, k in sorted(zaehler.items(), key=lambda x: -x[1]))
-    gruppen, frei = [], _N6_MAX
-    for name, liste in themen:
-        if frei > 0:
-            gruppen.append({"name": name, "beschluesse": liste[:frei]})
-            frei -= len(liste)
-    rest = f"<p style='margin:16px 0 0'>… und {n - _N6_MAX} weitere.</p>" if n > _N6_MAX else ""
+    # In turns, so that the first topics do not use up all the places: a topic
+    # with four results was missing, or announced with a single one.
+    platz = [0] * len(themen)
+    for _ in range(min(n, _N6_MAX)):
+        platz[min((i for i, (_, liste) in enumerate(themen) if platz[i] < len(liste)), key=platz.__getitem__)] += 1
+    gruppen = [{"name": name, "beschluesse": liste[:p], "alle": liste}
+               for (name, liste), p in zip(themen, platz, strict=True) if p]
+    mehr = n - _N6_MAX
+    rest = (f"<p style='margin:16px 0 0'>… und {'ein weiteres Ergebnis' if mehr == 1 else f'{mehr} weitere'}.</p>"
+            if mehr > 0 else "")
     return (f"Diese Woche: {anzahl} zu deinen Themen",
             f"<p style='margin:0'>Diese Woche gibt es <b>{anzahl}</b> zu deinen Themen: {bilanz}.</p>"
             + ergebnisse.gruppen_html(gruppen, titel, wo=True) + rest

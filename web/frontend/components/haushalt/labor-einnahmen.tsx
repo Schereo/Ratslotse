@@ -138,6 +138,7 @@ export function EinnahmenWerkbank({
             value={punkte} min={-maxPunkte} max={maxPunkte} step={5}
             onChange={setPunkte}
             geaendert={punkte !== 0}
+            wertText={`${gewst.satz + punkte} Prozent`}
             ist={{ value: 0, label: `heute ${gewst.satz} %` }}
             marken={{ min: `${gewst.satz - maxPunkte} %`, max: `${gewst.satz + maxPunkte} %` }}
             anzeige={
@@ -201,6 +202,7 @@ export function EinnahmenWerkbank({
               value={grundstPunkte} min={-maxPunkte} max={maxPunkte} step={5}
               onChange={setGrundstPunkte}
               geaendert={grundstPunkte !== 0}
+              wertText={`${grundst.satz + grundstPunkte} Prozent`}
               ist={{ value: 0, label: `heute ${grundst.satz} %` }}
               marken={{ min: `${grundst.satz - maxPunkte} %`, max: `${grundst.satz + maxPunkte} %` }}
               anzeige={
@@ -253,6 +255,8 @@ export function EinnahmenWerkbank({
             value={hundePct} min={-100} max={100} step={25}
             onChange={setHundePct}
             geaendert={hundePct !== 0}
+            wertText={hundePct === -100 ? "abgeschafft"
+              : `${amount(hunde.amount * (1 + hundePct / 100)).value} ${amount(hunde.amount * (1 + hundePct / 100)).unit}`}
             ist={{ value: 0, label: "heute" }}
             marken={{ min: "abschaffen", max: "verdoppeln" }}
             anzeige={

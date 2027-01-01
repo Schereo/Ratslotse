@@ -19,10 +19,12 @@ import { imSchritt, mitPasskeyEntsperren, passkeyAnlegen, passkeyMoeglich, Passk
 import { passkeyMeldung } from "@/components/passkey-knopf";
 import { anmeldePasskeyNachtragen, notizVerpackungMitKontoPasskey, passkeyFehlerMelden } from "@/lib/passkey";
 import { useFeature } from "@/lib/features";
+import { mitRuecksprung } from "@/lib/public-routes";
+import { useTapHint } from "@/lib/use-tap-hint";
 import { cn } from "@/lib/utils";
 
 export const KICKER = "font-mono text-meta uppercase tracking-[0.06em] text-muted-foreground";
-const FELD = "min-h-11 w-full rounded-xl border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const FELD = "min-h-11 w-full rounded-xl border border-input bg-background px-3 text-base maus:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const KNOPF = "inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60";
 export const LINK = "inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline";
 export const HINWEIS = "Wird auf deinem Gerät verschlüsselt, bevor sie gespeichert wird. Ratslotse sieht nur den verschlüsselten Text.";
@@ -40,7 +42,8 @@ export function schlossMeldung(e: unknown, rueckweg?: string): string {
   return ohneRueckweg ? satz : `${satz} ${rueckweg}`;
 }
 
-/** ``kopf={false}``: ohne sichtbare Überschrift und ohne Marke rechts — wo
+/** ``rechts={null}``: nichts neben der Überschrift (die offene Notiz).
+ *  ``kopf={false}``: ohne sichtbare Überschrift und ohne Marke rechts — wo
  *  die Karte nur ein Schritt auf einer Seite ist, die selbst sagt, worum es
  *  geht (die Einladung zu einer gemeinsamen Notiz). */
 export function Karte({ titel, id, children, rechts, kopf = true }: {
@@ -51,7 +54,7 @@ export function Karte({ titel, id, children, rechts, kopf = true }: {
       {kopf ? (
         <div className="flex items-baseline justify-between gap-2">
           <h2 id={id} className="font-display text-base font-semibold text-foreground">{titel}</h2>
-          {rechts ?? <span className={KICKER}>Mit Konto</span>}
+          {rechts === undefined ? <span className={KICKER}>Mit Konto</span> : rechts}
         </div>
       ) : <h2 id={id} className="sr-only">{titel}</h2>}
       <div className={kopf ? "mt-2" : undefined}>{children}</div>
@@ -69,11 +72,25 @@ export function Fuss({ text = HINWEIS }: { text?: string }) {
   );
 }
 
-export function SperrenKnopf({ owner }: { owner: number }) {
+/** Das kleine Schloss unten rechts an einer offenen Notiz: Beim Überfahren —
+ *  auf dem Telefon beim Antippen — sagt es, wer sie lesen kann. Bis 28.12.2026
+ *  stand der Satz fest unter jeder Notiz (Tim: „dass es immer so darunter
+ *  steht, ist bescheuert"). Dieselbe Bauform wie der KI-Stern
+ *  (`ki-stern.tsx`), nach links aufklappend: Es sitzt am rechten Rand. */
+export function SchlossZeichen({ text }: { text: string }) {
+  const { open, root, toggle, keys } = useTapHint<HTMLSpanElement>();
   return (
-    <button type="button" onClick={() => { void lock(owner); }} className="inline-flex min-h-11 items-center gap-1 text-meta text-muted-foreground hover:text-foreground">
-      <Lock className="h-3.5 w-3.5" aria-hidden /> Sperren
-    </button>
+    <span ref={root} className="group/schloss relative inline-flex flex-none">
+      <button type="button" aria-label={text} onClick={toggle} {...keys}
+        className="relative inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Lock className="h-3.5 w-3.5" aria-hidden />
+      </button>
+      <span role="tooltip" aria-hidden
+        className={cn("pointer-events-none absolute bottom-full right-0 z-30 mb-1.5 w-max max-w-[min(17rem,70vw)] rounded-lg border border-border bg-popover px-2.5 py-1.5 text-left text-xs leading-snug text-popover-foreground shadow-lg",
+          open ? "block" : "hidden maus:group-hover/schloss:block")}>
+        {text}
+      </span>
+    </span>
   );
 }
 
@@ -107,12 +124,19 @@ export function NotizSchloss({ titel, id, angebot, fuss, kopf = true, children }
   // Erst mit der Version vom Server: Ein gemerkter Schlüssel von vor einem
   // Neuanfang (auf einem anderen Gerät) öffnet hier nichts mehr.
   const version = keys?.keys?.key_version ?? null;
+  // Whether this device has been asked for a remembered key. Until then the
+  // card says „Lädt …“: On every reload „Gesperrt“ flashed up for a moment,
+  // above notes that open by themselves.
+  const [searched, setSearched] = useState<string | null>(null);
   useEffect(() => {
     if (owner == null || version == null) return;
     let weg = false;
     const lesen = () => { if (!weg) setDk(sessionKey(owner, version)); };
     lesen();
-    void rememberedKey(owner, version).then(lesen);
+    void rememberedKey(owner, version).catch(() => null).then(() => {
+      lesen();
+      if (!weg) setSearched(`${owner}:${version}`);
+    });
     const ab = onKeyChange(lesen);
     return () => { weg = true; ab(); };
   }, [owner, version]);
@@ -123,7 +147,7 @@ export function NotizSchloss({ titel, id, angebot, fuss, kopf = true, children }
     return (
       <Karte {...k}>
         <p className="text-sm text-muted-foreground">{angebot}</p>
-        <Link href="/login" className={LINK}>Anmelden</Link>
+        <Link href={mitRuecksprung("/login", window.location.pathname + window.location.search)} className={LINK}>Anmelden</Link>
         <Fuss text={fuss} />
       </Karte>
     );
@@ -139,6 +163,9 @@ export function NotizSchloss({ titel, id, angebot, fuss, kopf = true, children }
   if (!keys) return <Karte {...k}><p className="text-sm text-muted-foreground">Lädt …</p></Karte>;
   if (!keys.configured || !keys.keys) {
     return <Einrichten owner={owner} karte={k} angebot={angebot} fuss={fuss} onFertig={(neu, d) => { setKeys(neu); setDk(d); }} />;
+  }
+  if (!dk && searched !== `${owner}:${version}`) {
+    return <Karte {...k}><p className="text-sm text-muted-foreground">Lädt …</p></Karte>;
   }
   if (!dk) return <Entsperren owner={owner} karte={k} fuss={fuss} keys={keys} onKeys={setKeys} onOffen={setDk} />;
   return <>{children({ owner, dk, keyVersion: keys.keys.key_version })}</>;
@@ -231,14 +258,14 @@ function Einrichten({ owner, karte, angebot, fuss, onFertig }: {
   );
 }
 
-/** Der bisherige Weg: eigene Passphrase plus Wiederherstellungscode. */
+/** Der bisherige Weg: eigene Passphrase plus Notfall-Code. */
 function MitPassphrase({ owner, karte, fuss, hinweis, onFertig, onPasskey }: {
   owner: number; karte: { titel: string; id: string; kopf?: boolean }; fuss?: string; hinweis: string | null;
   onFertig: (k: NoteKeysState, dk: CryptoKey) => void; onPasskey?: () => void;
 }) {
   const [p1, setP1] = useState("");
   const [p2, setP2] = useState("");
-  const [merken, setMerken] = useState(false);
+  const [merken, setMerken] = useState(true);
   const [entwurf, setEntwurf] = useState<Awaited<ReturnType<typeof krypto.setup>> | null>(null);
   const [abgetippt, setAbgetippt] = useState("");
   const [arbeit, setArbeit] = useState(false);
@@ -272,7 +299,7 @@ function MitPassphrase({ owner, karte, fuss, hinweis, onFertig, onPasskey }: {
           {ungleich && <p className="text-hinweis text-amber-700 dark:text-amber-300">Die beiden stimmen nicht überein.</p>}
           <label className="flex min-h-11 items-center gap-2 text-sm text-foreground">
             <input type="checkbox" checked={merken} onChange={(e) => setMerken(e.target.checked)} className="h-4 w-4" />
-            Auf diesem Gerät merken
+            Auf diesem Gerät offen lassen
           </label>
           <div className="flex flex-wrap items-center gap-3">
             <button type="submit" className={KNOPF} disabled={arbeit || p1.length < MIN_PASSPHRASE || p1 !== p2}>
@@ -292,11 +319,11 @@ function MitPassphrase({ owner, karte, fuss, hinweis, onFertig, onPasskey }: {
     <Karte {...karte}>
       <div className="space-y-3">
         <p className="text-sm text-foreground">
-          <strong className="font-semibold">Dein Wiederherstellungscode.</strong> Schreib ihn auf oder druck ihn aus. Wer Passphrase
+          <strong className="font-semibold">Dein Notfall-Code.</strong> Schreib ihn auf oder druck ihn aus. Wer Passphrase
           und Code verliert, verliert die Notizen — niemand kann sie zurückholen.
         </p>
         <p className="select-all rounded-xl border border-dashed border-border bg-muted px-3 py-2 text-center font-mono text-sm tracking-wider text-foreground [overflow-wrap:anywhere]"
-          aria-label="Wiederherstellungscode">{entwurf.recoveryCode}</p>
+          aria-label="Notfall-Code">{entwurf.recoveryCode}</p>
         <label className="block text-sm">
           <span className="mb-1 block text-muted-foreground">Zur Sicherheit einmal abtippen</span>
           <input value={abgetippt} onChange={(e) => setAbgetippt(e.target.value)} autoComplete="off" spellCheck={false} className={cn(FELD, "font-mono")} />
@@ -304,7 +331,7 @@ function MitPassphrase({ owner, karte, fuss, hinweis, onFertig, onPasskey }: {
         <ul className="list-disc space-y-1 pl-5 text-hinweis text-muted-foreground">
           <li>Die Suche und „Frag den Rat“ kennen deine Notizen nicht.</li>
           <li>Zu sehen ist nur, zu welchem Punkt es eine Notiz gibt, wann sie geändert wurde und wie lang sie ungefähr ist.</li>
-          <li>Im Browser kommt der Code, der verschlüsselt, vom selben Server, der die Notizen speichert. Die App bringt ihn aus dem Store mit.</li>
+          <li>Das Programm, das verschlüsselt, kommt vom selben Server, der die Notizen speichert.</li>
         </ul>
         {fehler && <p className="text-hinweis text-red-700 dark:text-red-300">{fehler}</p>}
         <button type="button" className={KNOPF} disabled={!passt || arbeit} onClick={async () => {
@@ -335,8 +362,13 @@ function Entsperren({ owner, karte, fuss, keys, onKeys, onOffen }: {
   const k = keys.keys!;
   const hatPasskey = keys.passkeys.length > 0;
   const [modus, setModus] = useState<"passkey" | "passphrase" | "code">(hatPasskey ? "passkey" : k.wrapped_passphrase ? "passphrase" : "code");
+  // Another way chosen: its field takes the focus, the button is gone.
+  const [switched, setSwitched] = useState(false);
+  const switchTo = (m: typeof modus) => { setModus(m); setSwitched(true); setFehler(null); };
   const [pass, setPass] = useState("");
-  const [merken, setMerken] = useState(hatPasskey);
+  // Offen bleibt die Vorgabe auf jedem Weg (Tim, 28.12.2026: „das soll
+  // eigentlich immer offen sein"); gesperrt wird beim Abmelden oder im Konto.
+  const [merken, setMerken] = useState(true);
   const [code, setCode] = useState("");
   const [neu, setNeu] = useState("");
   const [arbeit, setArbeit] = useState(false);
@@ -364,10 +396,10 @@ function Entsperren({ owner, karte, fuss, keys, onKeys, onOffen }: {
   };
   const nebenwege = (
     <div className="flex flex-wrap items-center gap-x-4">
-      {modus !== "passkey" && hatPasskey && <button type="button" onClick={() => { setModus("passkey"); setFehler(null); }} className={LINK}>Mit Passkey</button>}
-      {modus !== "passphrase" && k.wrapped_passphrase && <button type="button" onClick={() => { setModus("passphrase"); setFehler(null); }} className={LINK}>Mit Passphrase</button>}
+      {modus !== "passkey" && hatPasskey && <button type="button" onClick={() => switchTo("passkey")} className={LINK}>Mit Passkey</button>}
+      {modus !== "passphrase" && k.wrapped_passphrase && <button type="button" onClick={() => switchTo("passphrase")} className={LINK}>Mit Passphrase</button>}
       {modus !== "code" && k.wrapped_recovery && (
-        <button type="button" onClick={() => { setModus("code"); setFehler(null); }} className={LINK}>
+        <button type="button" onClick={() => switchTo("code")} className={LINK}>
           {k.wrapped_passphrase ? "Passphrase vergessen?" : "Mit Notfall-Code"}
         </button>
       )}
@@ -410,8 +442,8 @@ function Entsperren({ owner, karte, fuss, keys, onKeys, onOffen }: {
           }
         }}>
           <label className="block text-sm">
-            <span className="mb-1 block text-muted-foreground">{k.wrapped_passphrase ? "Wiederherstellungscode" : "Notfall-Code"}</span>
-            <input value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" spellCheck={false} className={cn(FELD, "font-mono")} />
+            <span className="mb-1 block text-muted-foreground">Notfall-Code</span>
+            <input autoFocus={switched} value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" spellCheck={false} className={cn(FELD, "font-mono")} />
           </label>
           {k.wrapped_passphrase && (
             <label className="block text-sm">
@@ -439,7 +471,7 @@ function Entsperren({ owner, karte, fuss, keys, onKeys, onOffen }: {
           {merkenFeld}
           {fehler && <p className="text-hinweis text-red-700 dark:text-red-300">{fehler}</p>}
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" className={KNOPF} disabled={arbeit} onClick={async () => {
+            <button type="button" autoFocus={switched} className={KNOPF} disabled={arbeit} onClick={async () => {
               setArbeit(true);
               setFehler(null);
               try {
@@ -474,7 +506,7 @@ function Entsperren({ owner, karte, fuss, keys, onKeys, onOffen }: {
       }}>
         <label className="block text-sm">
           <span className="mb-1 block text-muted-foreground">Notiz-Passphrase</span>
-          <input type="password" autoComplete="current-password" value={pass} onChange={(e) => setPass(e.target.value)} className={FELD} />
+          <input type="password" autoFocus={switched} autoComplete="current-password" value={pass} onChange={(e) => setPass(e.target.value)} className={FELD} />
         </label>
         {fehler && <p className="text-hinweis text-red-700 dark:text-red-300">{fehler}</p>}
         {merkenFeld}

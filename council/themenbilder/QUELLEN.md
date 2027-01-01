@@ -3,7 +3,8 @@
 A topic page shows pictures from the attachments of the council (rendered from
 the Ratsinfo, never stored here). Where the documents carry none, a freely
 licensed photo lies in this folder, in two widths (`<name>-640.jpg`,
-`<name>-1280.jpg`), scaled down from the original and without its metadata.
+`<name>-1280.jpg`; the title picture of a page also as `<name>-400.jpg` for the
+tiles on the start page), scaled down from the original and without its metadata.
 The page names author and licence at the picture and links the source
 (`DossierImage.credit`, `credit_url` in `council/themenakten_*.py`).
 
@@ -24,7 +25,8 @@ Only pictures with a clear free licence belong here. Every file has a line:
 | `caecilienbruecke-radverkehr-2014` | Cyclists waiting at the light in front of a tower of the Cäcilienbrücke (2014) | JoachimKohler-HB | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | <https://commons.wikimedia.org/wiki/File:Radfahrer_zuerst._C%C3%A4cilienbr%C3%BCcke_in_Oldenburg.jpg> |
 | `marschwegstadion-luftbild-2010` | The Marschwegstadion from the air, the leisure pool Olantis in front (2010); lower part with the houses cut off | Bin im Garten | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | <https://commons.wikimedia.org/wiki/File:Oldenburg_Luftaufnahme_PD_151.JPG> |
 
-Changes to the originals: scaled to 640 and 1280 px width; the page shows a
+Changes to the originals: scaled to 640 and 1280 px width, title pictures
+also to 400; the page shows a
 part of the picture where its frame has another shape. The scaled files stay
 under the licence of their original.
 | `mobilitaet-damm` | Street Damm seen from the Cäcilienbrücke, Oldenburg (December 2014); lower part with number plates cut off | JoachimKohler-HB | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | <https://commons.wikimedia.org/wiki/File:Blick_von_der_C%C3%A4cilienbr%C3%BCcke_in_die_Stra%C3%9Fe_%22Am_Damm%22_(12-2014).jpg> |

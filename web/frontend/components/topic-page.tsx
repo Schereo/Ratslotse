@@ -17,12 +17,14 @@ import { OutcomeDot, POLICY_FIELD_LABELS, formatEuro } from "@/components/decisi
 import { FragDenRatChat } from "@/components/frag-den-rat-chat";
 import { FollowByMail } from "@/components/follow-by-mail";
 import { KiStern } from "@/components/ki-stern";
+import { NotifyButton, NotifyPanel } from "@/components/bescheid";
 import { SchulBlock } from "@/components/schul-block";
 import { ThemenakteVerweis } from "@/components/themenakte";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { shortCommittee } from "@/lib/committees";
 import { usePrefetchRoute } from "@/lib/route-prefetch";
+import { useFeature } from "@/lib/features";
 import { decisionHref, fragenHref, themaHref } from "@/lib/routes";
 import type { CouncilDecision, EntityDetail, RelatedEntity, Topic } from "@/lib/types";
 import { useFollow } from "@/lib/use-follow";
@@ -173,6 +175,11 @@ export function TopicPage({ data, slug, header }: { data: EntityDetail; slug: st
               <KiStern className="ml-1.5" text="Die Kurzfassungen sind automatisch erstellt. Verbindlich ist der Beschluss." />
             )}
           </h2>
+          {data.decisions.length > rows.length && (
+            <p className="mt-1 text-hinweis text-muted-foreground">
+              Zusammen {data.decisions.length.toLocaleString("de-DE")}-mal beraten. Mehrere Beratungen derselben Sache stehen in einer Zeile.
+            </p>
+          )}
           {withYears && <YearColumns years={years} />}
           {chips.length > 0 && (
             <div role="group" aria-label="Nach Themenfeld filtern" className="mt-3.5 flex flex-wrap gap-1.5">
@@ -229,6 +236,17 @@ const ACTION = "inline-flex h-11 flex-none items-center justify-center gap-2 rou
 function Actions({ name, kindLabel, slug }: { name: string; kindLabel: string; slug: string }) {
   const { signedIn, byMail, followed, href } = useFollow(name);
   const [open, setOpen] = useState(false);
+  const bell = useFeature("bescheid");
+  if (bell && !signedIn) {
+    // With an account the bell stands in the head row, next to the question field below.
+    return (
+      <div className="mt-4 @4xl/thema:mt-[22px] print:hidden">
+        <NotifyButton look="action" align="start" label="Kostenlos Bescheid bekommen"
+          className={cn(ACTION, "bg-primary text-primary-foreground hover:bg-primary/90")} />
+        <NotifyPanel className="mt-3" />
+      </div>
+    );
+  }
   if (byMail) {
     return (
       <div className="mt-4 max-w-[480px] @4xl/thema:mt-[22px] print:hidden">
@@ -260,7 +278,7 @@ function Actions({ name, kindLabel, slug }: { name: string; kindLabel: string; s
       <FragDenRatChat seite={{ route: "/council/thema", refs: { slug } }} vorschlaege={[]} rollen kompakt
         platzhalter={`Frag den Rat zu ${kindLabel === "Ort" ? "diesem Ort" : kindLabel === "Organisation" ? "dieser Organisation" : "diesem Projekt"}`}
         fallbackHref={(q) => fragenHref({ q })}
-        neben={(
+        neben={!bell && (
           <Link href={href} prefetch={false} aria-label={label}
             className={cn(ACTION, "w-11 border border-border bg-card px-0 text-foreground hover:bg-muted @lg/thema:w-auto @lg/thema:px-4")}>
             <Icon className={cn("h-[18px] w-[18px]", followed && "text-primary")} aria-hidden />

@@ -849,14 +849,7 @@ private struct AnswerMoneyBlock: View {
         }
     }
 
-    private func euro(_ value: Double) -> String {
-        let german = Locale(identifier: "de_DE")
-        if value >= 1_000_000 {
-            return "\((value / 1_000_000).formatted(.number.precision(.fractionLength(1)).locale(german))) Mio. €"
-        }
-        if value >= 1_000 { return "\(Int(value / 1_000).formatted(.number.locale(german))) Tsd. €" }
-        return "\(Int(value).formatted(.number.locale(german))) €"
-    }
+    private func euro(_ value: Double) -> String { AnswerKeyFacts.euro(value) }
 }
 
 private struct AnswerPlanningBlock: View {

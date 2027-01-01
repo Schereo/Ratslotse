@@ -86,18 +86,24 @@ _MARKERS = {
         r"abgesetzt", r"zurückgezogen", r"noch nicht", r"später", r"nächsten sitzung",
         r"erneut beraten", r"wieder beraten", r"weiter beraten", r"aufgeschoben",
         r"kein\w* (beschluss|entscheidung)",
+        # The same said with a verb: "Der Rat verwies den Antrag …", "… setzte den Punkt ab".
+        r"\bverwies\b", r"überw(ies|iesen)\b", r"\bverschob\b", r"\bstellte\b[^.]*\bzurück\b",
+        r"\bsetzte\b[^.]*\bab(?=[.,;]|\s+und\b)", r"\bzog\b[^.]*\bzurück\b",
+        r"nicht (entschieden|abgestimmt)", r"nichts (entschieden|beschlossen)",
     ),
     "settled": (
         r"als\s+(behandelt|erledigt)", r"(behandelt|erledigt)\s+(erkl[aä]rt|gelten|galt)",
         r"kein\w* (inhaltlich\w* )?(beschluss|entscheidung|abstimmung)",
         r"nicht\s+(abgestimmt|beschlossen|entschieden)", r"nichts\s+(entschieden|beschlossen)",
         r"nicht\s+angenommen", r"abgeschlossen",
+        r"für\s+(behandelt|erledigt)", r"miterledigt", r"abgesetzt",
     ),
     "no_decision": (
         r"kein\w* (formal\w* )?(beschluss|entscheidung|abstimmung)",
         r"nicht (entschieden|abgestimmt|beschlossen)", r"nichts (entschieden|beschlossen)",
         r"als behandelt", r"beratung\b.*\bbeendet", r"stimm\w* nicht",
         r"zurückgezogen", r"zur kenntnis", r"noch offen",
+        r"ohne einen beschluss", r"einen beschluss gab es[^.]* nicht",
         r"vertagt", r"verschoben", r"besprochen", r"gesprochen", r"beraten",
         r"diskutiert", r"informiert", r"berichtet",
     ),
@@ -176,6 +182,22 @@ def credits_wrong_body(committee: str | None, text: str | None) -> bool:
     prompts spoke of the „Stadtrat“: 650 of 15,994 simple explanations and 104
     of 19,634 one-line summaries credited the council with a committee's vote."""
     return bool(committee) and committee != "Rat" and bool(_COUNCIL_ACTS.match(text or ""))
+
+
+_FINAL = re.compile(
+    r"verbindlich|endgültig|rechtskräftig|entlastet|bürgt|in Kraft|festgesetzt|verabschiedet|beschloss"
+    r"|(?:jetzt|nun|damit) (?:gilt|gelten)|gilt (?:jetzt|nun|damit)", re.IGNORECASE)
+_RECOMMENDS = re.compile(
+    r"empfiehlt|empfahl|empfohlen|Empfehlung|spr[ia]cht? sich|ausgesprochen|zugestimmt|stimmte?n? .{0,80}\bzu\b"
+    r"|befürwort|gebilligt|billigte?|[Rr]at (?:muss|entscheidet|soll)", re.DOTALL)
+
+
+def tells_recommendation_as_final(text: str | None) -> bool:
+    """Does a summary tell what a committee recommends as decided? „Damit ist
+    die Planung jetzt verbindlich“ stood under a committee's vote four days
+    before the council had its own (12/2026: 21911, 21908, 22046). Only
+    for decisions the council takes afterwards."""
+    return bool(_FINAL.search(text or "")) and not _RECOMMENDS.search(text or "")
 
 
 def name_committee(committee: str | None, text: str) -> str:

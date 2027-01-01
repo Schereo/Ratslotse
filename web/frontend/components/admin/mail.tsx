@@ -82,7 +82,7 @@ export function MailDashboard() {
           </label>
         </div>
         {rows.length ? <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Mail-Anlässe, horizontal scrollbar">
-          <table className="w-full text-left text-sm tabular-nums">
+          <table className="w-full min-w-[42rem] text-left text-sm tabular-nums [overflow-wrap:normal]">
             <caption className="sr-only">Versand und Link-Aufrufe nach Anlass</caption>
             <thead className="bg-muted/50 text-xs text-muted-foreground"><tr>
               <th scope="col" className="px-4 py-3 font-medium">Anlass</th><th scope="col" className="px-3 py-3 text-right font-medium">Verschickt</th>

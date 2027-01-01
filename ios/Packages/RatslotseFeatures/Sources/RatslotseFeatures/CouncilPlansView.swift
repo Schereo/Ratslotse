@@ -752,6 +752,7 @@ private struct CouncilPlanSheet: View {
                         }
                         .frame(maxWidth: 760, alignment: .leading)
                         .padding(18)
+                        .frame(maxWidth: .infinity)
                     }
                     .background(RatsColor.page)
 #if DEBUG

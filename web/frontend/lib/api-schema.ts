@@ -3740,6 +3740,14 @@ export interface paths {
          *     Abdeckungs-Badge der Trefferliste (H4-04): Ein Produkt, das erst ab 2021
          *     vorliegt, soll das sagen, statt wie eine durchgehende Reihe auszusehen.
          *
+         *     ``everyday=true`` searches ``q`` with everyday words
+         *     (``council/budget_words.py``): „Standesamt“ finds „Personenstandswesen“,
+         *     „Theater“ the grant for the state theatre. Each product then says in
+         *     ``evidence`` where the word was found, and ``search`` names the plan's own
+         *     words, the municipal company responsible („Schwimmbad“) and grants whose
+         *     task is not in the list. ``earlier_description`` is the text of an older
+         *     plan where the shown one has none.
+         *
          *     Ohne ``year`` gilt das jüngste Jahr mit Produktebene (``all_years[-1]``,
          *     dieselbe Liste wie ``product_years`` der Übersicht; 404, wenn es keines
          *     gibt). Seiten, die nur den jüngsten Stand zeigen, müssen so nicht erst die
@@ -4960,6 +4968,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/landing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Landing
+         * @description The latest matters of the council and the words to search for, for the
+         *     start page (flag ``startseite-suche``). Public: every item has a page
+         *     guests can open. The flag decides in the frontend; the answer is open
+         *     either way.
+         */
+        get: operations["landing_api_council_landing_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/member-directory": {
         parameters: {
             query?: never;
@@ -5160,6 +5191,27 @@ export interface paths {
          *     the price of being reachable at all.
          */
         post: operations["person_contact_api_council_person__slug__contact_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/council/person/{slug}/gone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Person Gone
+         * @description Is the page of this person gone for good? For the website's proxy, which
+         *     has to know before it renders: a page cannot set status 410 itself.
+         */
+        get: operations["person_gone_api_council_person__slug__gone_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5374,8 +5426,10 @@ export interface paths {
         };
         /**
          * Public Search
-         * @description Keyword search without an account — decisions (newest first) and topic
-         *     pages whose name matches. Public, rate-limited per address.
+         * @description Keyword search without an account — decisions (newest first, unless
+         *     ``sort`` says otherwise) and topic pages whose name matches. Public,
+         *     rate-limited per address. With ``group=matter`` one entry per matter, see
+         *     ``decisions``.
          */
         get: operations["public_search_api_council_public_search_get"];
         put?: never;
@@ -5914,6 +5968,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/topic-pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Topic Pages
+         * @description The curated topic pages with their title picture. Public like the
+         *     pages themselves.
+         */
+        get: operations["topic_pages_api_council_topic_pages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/trends": {
         parameters: {
             query?: never;
@@ -5964,7 +6039,8 @@ export interface paths {
         };
         /**
          * Trend Word
-         * @description One word year by year: on the agendas and in the debates.
+         * @description One word year by year: on the agendas and in the debates. Public since
+         *     12/2026 (Tim, 28.12.2026), guests are limited per address.
          */
         get: operations["trend_word_api_council_trends_word_get"];
         put?: never;
@@ -5984,9 +6060,29 @@ export interface paths {
         };
         /**
          * Trend Word Items
-         * @description The agenda items behind one bar of the word search.
+         * @description The agenda items behind one bar of the word search — public.
          */
         get: operations["trend_word_items_api_council_trends_word_items_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/council/trends/words": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Trend Words
+         * @description The word search as it opens — public (page ``/analyse``).
+         */
+        get: operations["trend_words_api_council_trends_words_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6579,6 +6675,7 @@ export interface paths {
          * List Notes
          * @description Die Notizen einer Seite — ohne Filter alle (Übersicht und Export;
          *     entschlüsselt wird auf dem Gerät), dann mit dem Gegenstand in Worten.
+         *     ``title`` as in ``PUT``: whoever asks under an old number means the item.
          */
         get: operations["list_notes_api_notes_get"];
         put?: never;
@@ -6687,7 +6784,11 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Put Note */
+        /**
+         * Put Note
+         * @description ``target_key`` is the key the text was encrypted for. The answer says
+         *     where the note lies: under today's number of the item.
+         */
         put: operations["put_note_api_notes__target_kind___target_key___kind__put"];
         post?: never;
         /**
@@ -8113,6 +8214,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/today/topic-hits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Topic Hits
+         * @description New hits for the account's own topics, for the review.
+         *
+         *     The same decisions the menu counts (``GET /topics/unread-count``):
+         *     everything since the last look at the topics overview. A matter the
+         *     committee and the council both dealt with is one row. Reading them here
+         *     changes nothing; opening one marks its decisions read
+         *     (``POST /topics/decisions/{id}/seen``), as on the topic cards.
+         */
+        get: operations["topic_hits_api_today_topic_hits_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/today/updates": {
         parameters: {
             query?: never;
@@ -8269,7 +8396,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/tools/session-folders": {
+    "/api/tools/preparation": {
         parameters: {
             query?: never;
             header?: never;
@@ -8277,30 +8404,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Session Folders
-         * @description The sessions to choose from, those of one's own committees first.
+         * Preparation
+         * @description The coming sessions of one's own committees, to prepare for.
          */
-        get: operations["session_folders_api_tools_session_folders_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tools/session-folders/{ksinr}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * One Session Folder
-         * @description A session with everything known about its items, to read or print.
-         */
-        get: operations["one_session_folder_api_tools_session_folders__ksinr__get"];
+        get: operations["preparation_api_tools_preparation_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8476,6 +8583,27 @@ export interface paths {
          *     für sie bleibt es beim bisherigen Verhalten.
          */
         post: operations["uebersicht_gesehen_api_topics_overview_seen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/topics/overview-seen/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Overview Unseen
+         * @description Takes the last look back: the hits it silenced count as new again.
+         *     ``previous`` is what ``POST /topics/overview-seen`` answered.
+         */
+        post: operations["overview_unseen_api_topics_overview_seen_undo_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10639,6 +10767,8 @@ export interface components {
             date: string;
             /** Highlights */
             highlights: components["schemas"]["ReleaseHighlight"][];
+            /** Logo */
+            logo: string | null;
             /** Open Recipients */
             open_recipients: number;
             /** Sent Recipients */
@@ -12208,6 +12338,8 @@ export interface components {
             item_number: string;
             /** Kvonr */
             kvonr: number | null;
+            /** Report Text */
+            report_text?: string;
             /** Social Text */
             social_text: string | null;
             /** Summary */
@@ -12509,6 +12641,13 @@ export interface components {
             /** Question */
             question: string;
         };
+        /** ArgumentPerson */
+        ArgumentPerson: {
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+        };
         /** ArgumentSides */
         ArgumentSides: {
             /** Contra */
@@ -12540,6 +12679,8 @@ export interface components {
          * @description Eine Aussage: Paraphrase und Urheber. Person, Fraktion, Gremium und
          *     Datum kommen aus der Quelle, nie vom Modell; ``party`` fehlt, wenn das
          *     Protokoll keine nennt (Verwaltung, Gäste, oft auch Ausschussmitglieder).
+         *     ``person``: who that is, with the full name and the slug of the person
+         *     page — only where the attendance list leaves no doubt and a page exists.
          */
         ArgumentStatement: {
             /** Body */
@@ -12548,6 +12689,13 @@ export interface components {
             date: string | null;
             /** Party */
             party: string | null;
+            /** ArgumentPerson */
+            person: {
+                /** Name */
+                name: string;
+                /** Slug */
+                slug: string;
+            } | null;
             source: components["schemas"]["ArgumentSource"];
             /** Speaker */
             speaker: string | null;
@@ -12936,6 +13084,8 @@ export interface components {
                 item_number: string;
                 /** Kvonr */
                 kvonr: number | null;
+                /** Report Text */
+                report_text?: string;
                 /** Social Text */
                 social_text: string | null;
                 /** Summary */
@@ -13034,6 +13184,8 @@ export interface components {
                 session_date?: string | null;
                 /** Simple Summary */
                 simple_summary?: string | null;
+                /** Stations */
+                stations?: components["schemas"]["DecisionStation"][];
                 /** Subvote Summary */
                 subvote_summary?: unknown;
                 /** Summary */
@@ -13121,6 +13273,8 @@ export interface components {
             kind: "session" | "agenda_item" | "decision";
             /** Ksinr */
             ksinr?: number | null;
+            /** Notify Result */
+            notify_result?: boolean | null;
         };
         /** BookmarkList */
         BookmarkList: {
@@ -14347,6 +14501,38 @@ export interface components {
                 [key: string]: components["schemas"]["Herkunft"];
             };
         };
+        /** BudgetProductCompany */
+        BudgetProductCompany: {
+            /** Amount */
+            amount: number | null;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+        };
+        /** BudgetProductGrant */
+        BudgetProductGrant: {
+            /** Amount */
+            amount: number;
+            /** Area */
+            area: string | null;
+            /** Description */
+            description: string;
+        };
+        /**
+         * BudgetProductSearch
+         * @description What an everyday word meant (``council/budget_words.py``).
+         */
+        BudgetProductSearch: {
+            /** Companies */
+            companies: components["schemas"]["BudgetProductCompany"][];
+            /** Grants */
+            grants: components["schemas"]["BudgetProductGrant"][];
+            /** Plan Words */
+            plan_words: string[];
+            /** Plan Words Sure */
+            plan_words_sure: boolean;
+        };
         /** BudgetProducts */
         BudgetProducts: {
             /** All Years */
@@ -14363,6 +14549,20 @@ export interface components {
             product: unknown;
             /** Products */
             products: unknown;
+            /**
+             * BudgetProductSearch
+             * @description What an everyday word meant (``council/budget_words.py``).
+             */
+            search: {
+                /** Companies */
+                companies: components["schemas"]["BudgetProductCompany"][];
+                /** Grants */
+                grants: components["schemas"]["BudgetProductGrant"][];
+                /** Plan Words */
+                plan_words: string[];
+                /** Plan Words Sure */
+                plan_words_sure: boolean;
+            } | null;
             /** Year */
             year: unknown;
         };
@@ -15402,6 +15602,8 @@ export interface components {
             /** Entities */
             entities: components["schemas"]["DecisionEntity"][];
             follow?: components["schemas"]["DecisionFollow"];
+            /** Follow Topic */
+            follow_topic: string | null;
             importance_breakdown: components["schemas"]["ImportanceBreakdown"];
             /**
              * DecisionNeighbors
@@ -15463,6 +15665,8 @@ export interface components {
                 /** Valid Until */
                 valid_until: string | null;
             } | null;
+            /** Places */
+            places?: components["schemas"]["ItemPlace"][];
             /** Plan Image */
             plan_image?: number | null;
             /** Present Parties */
@@ -15494,7 +15698,11 @@ export interface components {
                 page_slug: string;
                 /** Title */
                 title: string;
+                /** Topic Name */
+                topic_name: string;
             } | null;
+            /** Title Topic */
+            title_topic: string | null;
         };
         /**
          * DecisionEntity
@@ -15534,8 +15742,35 @@ export interface components {
             corrected_query?: string | null;
             /** Decisions */
             decisions: components["schemas"]["DecisionRow"][];
+            /** Matters Total */
+            matters_total?: number;
             /** Other Category Total */
             other_category_total?: number;
+            /**
+             * SearchTopicPage
+             * @description The curated topic page a search means, with one sentence on what it is.
+             */
+            topic_page?: {
+                /** TopicPageImage */
+                image: {
+                    /** Alt */
+                    alt: string;
+                    /** Credit */
+                    credit?: string;
+                    /** Credit Url */
+                    credit_url?: string;
+                    /** Small */
+                    small?: string;
+                    /** Url */
+                    url: string;
+                } | null;
+                /** Lead */
+                lead: string;
+                /** Name */
+                name: string;
+                /** Slug */
+                slug: string;
+            } | null;
             /** Topics */
             topics?: components["schemas"]["PublicSearchTopic"][];
             /** Total */
@@ -15700,6 +15935,8 @@ export interface components {
             session_date?: string | null;
             /** Simple Summary */
             simple_summary?: string | null;
+            /** Stations */
+            stations?: components["schemas"]["DecisionStation"][];
             /** Subvote Summary */
             subvote_summary?: unknown;
             /** Summary */
@@ -15710,6 +15947,24 @@ export interface components {
             title?: string | null;
             /** Vote */
             vote?: string | null;
+        };
+        /**
+         * DecisionStation
+         * @description One committee's decision on a matter, in the search with ``group=matter``.
+         */
+        DecisionStation: {
+            /** Committee */
+            committee: string | null;
+            /** Id */
+            id: number;
+            /** Item Number */
+            item_number: string | null;
+            /** Matched */
+            matched: boolean;
+            /** Outcome */
+            outcome: string | null;
+            /** Session Date */
+            session_date: string | null;
         };
         /**
          * DecisionTemplate
@@ -17752,6 +18007,8 @@ export interface components {
                 page_slug: string;
                 /** Title */
                 title: string;
+                /** Topic Name */
+                topic_name: string;
             } | null;
         };
         /** EntityFieldCount */
@@ -18570,149 +18827,6 @@ export interface components {
             /** Years */
             years: number[];
         };
-        /** FolderAmendment */
-        FolderAmendment: {
-            /** Applicants */
-            applicants: string[];
-            /** Doc Type */
-            doc_type: string;
-            /** Label */
-            label: string;
-            /** List No */
-            list_no: number;
-            /** Outcome */
-            outcome: string | null;
-            /** Reason */
-            reason: string | null;
-            /** Text */
-            text: string | null;
-            /** Url */
-            url: string;
-        };
-        /** FolderDocument */
-        FolderDocument: {
-            /** Doc Type */
-            doc_type: string | null;
-            /** Label */
-            label: string;
-            /** List No */
-            list_no: number;
-            /** Pages */
-            pages: number | null;
-            /** Url */
-            url: string;
-        };
-        /** FolderFacts */
-        FolderFacts: {
-            /** Amendments */
-            amendments: components["schemas"]["FolderAmendment"][];
-            /** Applicant */
-            applicant: string | null;
-            /** Documents */
-            documents: components["schemas"]["FolderDocument"][];
-            /** History */
-            history: components["schemas"]["FolderStation"][];
-            /** Next Stops */
-            next_stops: components["schemas"]["CourseNextStop"][];
-            /** Office */
-            office: string | null;
-            /** Proposal */
-            proposal: string | null;
-            /** Sections */
-            sections: components["schemas"]["FolderSection"][];
-            /** Template Number */
-            template_number: string | null;
-        };
-        /** FolderItem */
-        FolderItem: {
-            /** Cost Label */
-            cost_label: string | null;
-            /** FolderFacts */
-            facts: {
-                /** Amendments */
-                amendments: components["schemas"]["FolderAmendment"][];
-                /** Applicant */
-                applicant: string | null;
-                /** Documents */
-                documents: components["schemas"]["FolderDocument"][];
-                /** History */
-                history: components["schemas"]["FolderStation"][];
-                /** Next Stops */
-                next_stops: components["schemas"]["CourseNextStop"][];
-                /** Office */
-                office: string | null;
-                /** Proposal */
-                proposal: string | null;
-                /** Sections */
-                sections: components["schemas"]["FolderSection"][];
-                /** Template Number */
-                template_number: string | null;
-            } | null;
-            /** Important */
-            important: boolean;
-            /** Important Reason */
-            important_reason: string | null;
-            /** Item Number */
-            item_number: string;
-            /** Short Title */
-            short_title: string;
-            /** Stage */
-            stage: string | null;
-            /** Summary */
-            summary: string | null;
-            /** Type Label */
-            type_label: string | null;
-        };
-        /** FolderSection */
-        FolderSection: {
-            /** Key */
-            key: string;
-            /** None */
-            none: boolean;
-            /** Statements */
-            statements: components["schemas"]["FolderStatement"][];
-            /** Title */
-            title: string;
-        };
-        /**
-         * FolderStatement
-         * @description One sentence from the documents; ``list_no`` and ``page`` say where it
-         *     stands, ``url`` opens that page.
-         */
-        FolderStatement: {
-            /** Date */
-            date: string | null;
-            /** Kind */
-            kind: string;
-            /** List No */
-            list_no: number | null;
-            /** Page */
-            page: number | null;
-            /** Text */
-            text: string;
-            /** Url */
-            url: string | null;
-        };
-        /**
-         * FolderStation
-         * @description An earlier session that dealt with the matter.
-         */
-        FolderStation: {
-            /** Committee */
-            committee: string;
-            /** Item Number */
-            item_number: string;
-            /** Ksinr */
-            ksinr: number;
-            /** Outcome */
-            outcome: string | null;
-            /** Session Date */
-            session_date: string;
-            /** Text */
-            text: string | null;
-            /** Vote */
-            vote: string | null;
-        };
         /**
          * FollowLinkRequest
          * @description The token from the link in the mail.
@@ -18755,6 +18869,26 @@ export interface components {
             name: string;
             /** Topic Slug */
             topic_slug?: string | null;
+        };
+        /**
+         * FollowStationPage
+         * @description Where a station of a followed template stands on Ratslotse: a decision,
+         *     an agenda item, or — with neither — just the session.
+         */
+        FollowStationPage: {
+            /** Decision Id */
+            decision_id: number | null;
+            /** Has Protocol */
+            has_protocol: boolean;
+            /** Item Number */
+            item_number: string | null;
+            /** Ksinr */
+            ksinr: number;
+            /**
+             * Outcome
+             * @enum {string|null}
+             */
+            outcome: "accepted" | "rejected" | "postponed" | "noted" | "no_decision" | "settled" | null;
         };
         /** ForgotPasswordRequest */
         ForgotPasswordRequest: {
@@ -19892,6 +20026,42 @@ export interface components {
             session_date: string;
         };
         /**
+         * LandingContent
+         * @description What the start page shows of the council (``council/landing.py``).
+         */
+        LandingContent: {
+            /** Keywords */
+            keywords: string[];
+            /** Points */
+            points: components["schemas"]["LandingPoint"][];
+        };
+        /**
+         * LandingPoint
+         * @description One of the items under „Zuletzt im Rat“ on the start page.
+         */
+        LandingPoint: {
+            /** Committee */
+            committee: string;
+            /** Image */
+            image: string;
+            /** Item Number */
+            item_number: string;
+            /** Ksinr */
+            ksinr: number;
+            /** Outcome */
+            outcome: string | null;
+            /** Own Page */
+            own_page: boolean;
+            /** Preliminary */
+            preliminary: boolean;
+            /** Sentence */
+            sentence: string | null;
+            /** Session Date */
+            session_date: string;
+            /** Title */
+            title: string;
+        };
+        /**
          * LimitsUpdate
          * @description Admin-steuerbare Frage-Limits je Konto: Recherchen/Tag (None = Standard,
          *     0 = unbegrenzt, sonst eigenes Tageslimit) + Rate-Limit-Befreiung.
@@ -20824,6 +20994,21 @@ export interface components {
             title: string;
         };
         /**
+         * MotionResults
+         * @description What became of a faction's motions, without the changes of its own seats
+         *     in the committees: the sum is therefore at most ``PreviousFaction.motions``.
+         */
+        MotionResults: {
+            /** Accepted */
+            accepted: number;
+            /** Noted */
+            noted: number;
+            /** Open */
+            open: number;
+            /** Rejected */
+            rejected: number;
+        };
+        /**
          * Movement
          * @description Eine Idee, die mehrere andere Räte hatten.
          */
@@ -20986,6 +21171,10 @@ export interface components {
             counts: {
                 [key: string]: number;
             };
+            /** Field Counts */
+            field_counts: {
+                [key: string]: number;
+            };
             /** Items */
             items: components["schemas"]["Movement"][];
             /** Page */
@@ -21075,6 +21264,8 @@ export interface components {
              * @enum {string}
              */
             kind: "note" | "transcript";
+            /** Sealed Key */
+            sealed_key: string;
             /**
              * NoteTarget
              * @description Wozu eine Notiz gehört, in Worten — öffentliche Ratsdaten, damit eine
@@ -21083,6 +21274,8 @@ export interface components {
             target?: {
                 /** Committee */
                 committee: string | null;
+                /** Gone */
+                gone?: boolean;
                 /** Session Date */
                 session_date: string | null;
                 /** Title */
@@ -21154,6 +21347,8 @@ export interface components {
             iv: string;
             /** Key Version */
             key_version: number;
+            /** Title */
+            title?: string | null;
             /** Version */
             version: number;
         };
@@ -21349,6 +21544,8 @@ export interface components {
         NoteTarget: {
             /** Committee */
             committee: string | null;
+            /** Gone */
+            gone?: boolean;
             /** Session Date */
             session_date: string | null;
             /** Title */
@@ -21363,13 +21560,16 @@ export interface components {
          * NotifyKind
          * @description Ein Anlass samt Beschriftung — die Oberfläche soll keine zweite Liste
          *     pflegen müssen. ``parent`` ist gesetzt, wenn der Anlass eine Unter-Option
-         *     eines anderen ist.
+         *     eines anderen ist; ``group`` ist die Überschrift, unter der er steht,
+         *     ``when`` der Zeitpunkt in wenigen Wörtern.
          */
         NotifyKind: {
             /** Default */
             default: boolean;
             /** Enabled */
             enabled: boolean;
+            /** Group */
+            group: string;
             /** Hint */
             hint: string;
             /** Key */
@@ -21378,6 +21578,9 @@ export interface components {
             label: string;
             /** Parent */
             parent: string | null;
+            sample: components["schemas"]["NotifySample"];
+            /** When */
+            when: string;
         };
         /** NotifyLimits */
         NotifyLimits: {
@@ -21399,6 +21602,16 @@ export interface components {
             prefs: {
                 [key: string]: boolean;
             };
+        };
+        /**
+         * NotifySample
+         * @description A real message of this kind, for the preview in the settings.
+         */
+        NotifySample: {
+            /** Body */
+            body: string;
+            /** Title */
+            title: string;
         };
         /** NotifySettings */
         NotifySettings: {
@@ -21679,6 +21892,17 @@ export interface components {
             celebrated?: boolean | null;
             /** Steps */
             steps?: string[];
+        };
+        /**
+         * OverviewSeen
+         * @description ``previous``: when the overview was last looked at before this call,
+         *     null for never. Sent back it takes the look back.
+         */
+        OverviewSeen: {
+            /** Ok */
+            ok: boolean;
+            /** Previous */
+            previous: string | null;
         };
         /**
          * PageQuestions
@@ -22097,6 +22321,15 @@ export interface components {
              * @constant
              */
             type: "council";
+        };
+        /**
+         * PersonGone
+         * @description Whether the page of a person is no longer offered. The website asks
+         *     before it renders, so that the page itself answers 410.
+         */
+        PersonGone: {
+            /** Gone */
+            gone: boolean;
         };
         /** PersonSession */
         PersonSession: {
@@ -22537,6 +22770,7 @@ export interface components {
             office: string | null;
             /** Policy Field */
             policy_field: string;
+            report_brief: components["schemas"]["PlanReportBrief"];
             /** Report Count */
             report_count: number;
             /** Report Note */
@@ -23149,6 +23383,7 @@ export interface components {
                 /** Value */
                 value: string;
             } | null;
+            report_brief: components["schemas"]["PlanReportBrief"];
             /** Report Count */
             report_count: number;
             /** Report Note */
@@ -23519,6 +23754,8 @@ export interface components {
         PlanLaneMark: {
             /** Date */
             date: string;
+            /** Decision Id */
+            decision_id: number | null;
             /**
              * Kind
              * @enum {string}
@@ -23526,6 +23763,8 @@ export interface components {
             kind: "adoption" | "amendment" | "evaluation" | "report" | "preparation";
             /** Oral */
             oral: boolean;
+            /** Title */
+            title: string;
             /** X */
             x: number;
         };
@@ -23889,6 +24128,16 @@ export interface components {
             template_number: string | null;
             /** Title */
             title: string;
+        };
+        /**
+         * PlanReportBrief
+         * @description Two short lines per row: "12 Berichte" / "zuletzt 08.10.2026".
+         */
+        PlanReportBrief: {
+            /** Detail */
+            detail: string | null;
+            /** Head */
+            head: string;
         };
         /**
          * PlanReportState
@@ -24944,6 +25193,51 @@ export interface components {
             plan_budget_year: number;
         };
         /**
+         * PreparationDate
+         * @description The next date of a committee whose agenda is not out yet.
+         */
+        PreparationDate: {
+            /** Committee */
+            committee: string;
+            /** Ksinr */
+            ksinr: number | null;
+            /** Session Date */
+            session_date: string;
+            /** Session Time */
+            session_time: string | null;
+        };
+        /**
+         * PreparationSession
+         * @description A session of one's own committee with its agenda out.
+         */
+        PreparationSession: {
+            /** Closed Items */
+            closed_items: number;
+            /** Committee */
+            committee: string;
+            /** Highlights */
+            highlights: string[];
+            /** Items */
+            items: number;
+            /** Ksinr */
+            ksinr: number;
+            /** Location */
+            location: string | null;
+            /**
+             * Office
+             * @enum {string|null}
+             */
+            office: "chair" | "deputy" | null;
+            /** Other Items */
+            other_items: number;
+            /** Session Date */
+            session_date: string;
+            /** Session Time */
+            session_time: string | null;
+            /** Voting */
+            voting: boolean;
+        };
+        /**
          * PreviewImage
          * @description A picture of the page itself for the link card; ``url`` is a path.
          */
@@ -24971,6 +25265,7 @@ export interface components {
             motions: number;
             /** Partners */
             partners: components["schemas"]["FactionPartner"][];
+            results: components["schemas"]["MotionResults"];
             /** Short */
             short: string;
             /** Topics */
@@ -25051,12 +25346,50 @@ export interface components {
             decisions: components["schemas"]["PublicSearchDecision"][];
             /** Limit */
             limit: number;
+            /** Matters Total */
+            matters_total?: number;
             /** Offset */
             offset: number;
             /** Q */
             q: string;
             /** Searched */
             searched: string;
+            /** PublicSearchTopic */
+            topic: {
+                /** Kind */
+                kind: string | null;
+                /** N */
+                n: number;
+                /** Name */
+                name: string;
+                /** Slug */
+                slug: string;
+            } | null;
+            /**
+             * SearchTopicPage
+             * @description The curated topic page a search means, with one sentence on what it is.
+             */
+            topic_page?: {
+                /** TopicPageImage */
+                image: {
+                    /** Alt */
+                    alt: string;
+                    /** Credit */
+                    credit?: string;
+                    /** Credit Url */
+                    credit_url?: string;
+                    /** Small */
+                    small?: string;
+                    /** Url */
+                    url: string;
+                } | null;
+                /** Lead */
+                lead: string;
+                /** Name */
+                name: string;
+                /** Slug */
+                slug: string;
+            } | null;
             /** Topics */
             topics: components["schemas"]["PublicSearchTopic"][];
             /** Total */
@@ -25076,6 +25409,8 @@ export interface components {
             outcome: string | null;
             /** Session Date */
             session_date: string | null;
+            /** Stations */
+            stations?: components["schemas"]["DecisionStation"][];
             /** Summary */
             summary: string | null;
             /** Template Number */
@@ -25300,6 +25635,13 @@ export interface components {
             /** Value */
             value?: number | null;
         };
+        /** QuizAnswered */
+        QuizAnswered: {
+            /** Correct */
+            correct: boolean;
+            /** Points */
+            points: number;
+        };
         /**
          * QuizArea
          * @description Ein Eintrag im Gebiets-Katalog. Die drei Listen (Wahlbereiche,
@@ -25424,9 +25766,12 @@ export interface components {
         /**
          * QuizDailyRound
          * @description ``done`` ist KEIN Flag, sondern das Ergebnis des Tages — oder ``None``,
-         *     solange die Challenge offen ist.
+         *     solange die Challenge offen ist. ``answered``: the results of the first
+         *     questions, if the round was interrupted earlier today.
          */
         QuizDailyRound: {
+            /** Answered */
+            answered: components["schemas"]["QuizAnswered"][];
             /** Day */
             day: string;
             /** QuizDailyResult */
@@ -25913,6 +26258,8 @@ export interface components {
                 kind: string;
                 /** Poster */
                 poster: string | null;
+                /** Sound */
+                sound: boolean;
                 /** Src */
                 src: string;
             } | null;
@@ -25939,6 +26286,8 @@ export interface components {
                 kind: string;
                 /** Poster */
                 poster: string | null;
+                /** Sound */
+                sound: boolean;
                 /** Src */
                 src: string;
             } | null;
@@ -25974,6 +26323,8 @@ export interface components {
             kind: string;
             /** Poster */
             poster: string | null;
+            /** Sound */
+            sound: boolean;
             /** Src */
             src: string;
         };
@@ -25983,6 +26334,8 @@ export interface components {
             date: string;
             /** Highlights */
             highlights: components["schemas"]["ReleaseHighlight"][];
+            /** Logo */
+            logo: string | null;
             /** Teaser */
             teaser: string | null;
             /** Title */
@@ -27167,6 +27520,31 @@ export interface components {
             surface: "lotti" | "page";
         };
         /**
+         * SearchTopicPage
+         * @description The curated topic page a search means, with one sentence on what it is.
+         */
+        SearchTopicPage: {
+            /** TopicPageImage */
+            image: {
+                /** Alt */
+                alt: string;
+                /** Credit */
+                credit?: string;
+                /** Credit Url */
+                credit_url?: string;
+                /** Small */
+                small?: string;
+                /** Url */
+                url: string;
+            } | null;
+            /** Lead */
+            lead: string;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+        };
+        /**
          * SeenIn
          * @description Was im Rückblick als gesehen gelten soll.
          *
@@ -27295,7 +27673,7 @@ export interface components {
             /** Highlights */
             highlights?: components["schemas"]["WeekPreviewItem"][];
             /** Ksinr */
-            ksinr: number | null;
+            ksinr: number;
             live_state?: components["schemas"]["LiveState"];
             /** Live Until */
             live_until?: string | null;
@@ -27317,51 +27695,6 @@ export interface components {
             url: string | null;
             /** Video Results */
             video_results: components["schemas"]["VideoResult"][];
-        };
-        /**
-         * SessionFolder
-         * @description A session as one document (``app/session_folder.py``).
-         */
-        SessionFolder: {
-            /** Closed Count */
-            closed_count: number;
-            /** Committee */
-            committee: string;
-            /** Items */
-            items: components["schemas"]["FolderItem"][];
-            /** Ksinr */
-            ksinr: number;
-            /** Location */
-            location: string | null;
-            /** Session Date */
-            session_date: string;
-            /** Session Time */
-            session_time: string | null;
-            /** Summary */
-            summary: string | null;
-        };
-        /**
-         * SessionFolderChoice
-         * @description One session to open the folder of.
-         */
-        SessionFolderChoice: {
-            /** Committee */
-            committee: string;
-            /** Ksinr */
-            ksinr: number;
-            /** Own */
-            own: boolean;
-            /** Session Date */
-            session_date: string;
-            /** Session Time */
-            session_time: string | null;
-        };
-        /** SessionFolders */
-        SessionFolders: {
-            /** Recent */
-            recent: components["schemas"]["SessionFolderChoice"][];
-            /** Upcoming */
-            upcoming: components["schemas"]["SessionFolderChoice"][];
         };
         /**
          * SessionItemDetail
@@ -27386,6 +27719,10 @@ export interface components {
             course_item: components["schemas"]["CourseItem"];
             /** Decision Id */
             decision_id: number | null;
+            /** Decision Outcome */
+            decision_outcome?: string | null;
+            /** Decision Vote */
+            decision_vote?: string | null;
             /** Documents */
             documents: components["schemas"]["SessionItemDocument"][];
             dossier?: components["schemas"]["ItemDossier"];
@@ -27423,6 +27760,8 @@ export interface components {
                 type_label: string | null;
             } | null;
             program_stances?: components["schemas"]["ItemProgramStances"];
+            /** Report */
+            report?: components["schemas"]["SessionReportPart"][];
             /** Session Date */
             session_date: string;
             /** Session Time */
@@ -27549,6 +27888,22 @@ export interface components {
             sessions: components["schemas"]["SessionRow"][];
             /** Total */
             total: number;
+        };
+        /**
+         * SessionPreparation
+         * @description The sessions one's own committees have ahead (``app/session_preparation.py``).
+         */
+        SessionPreparation: {
+            /** Dates */
+            dates: components["schemas"]["PreparationDate"][];
+            /** People */
+            people: components["schemas"]["CouncilPersonGroup"][];
+            /** Person */
+            person: string | null;
+            /** Recent */
+            recent: components["schemas"]["PreparationSession"][];
+            /** Sessions */
+            sessions: components["schemas"]["PreparationSession"][];
         };
         /**
          * SessionReportEntry
@@ -27740,6 +28095,8 @@ export interface components {
             target?: {
                 /** Committee */
                 committee: string | null;
+                /** Gone */
+                gone?: boolean;
                 /** Session Date */
                 session_date: string | null;
                 /** Title */
@@ -27774,6 +28131,8 @@ export interface components {
              * @enum {string}
              */
             target_kind: "agenda_item" | "decision";
+            /** Title */
+            title?: string | null;
         };
         /**
          * SharedNoteInvite
@@ -28320,6 +28679,26 @@ export interface components {
             /** Kvonr */
             kvonr: number;
             /**
+             * FollowStationPage
+             * @description Where a station of a followed template stands on Ratslotse: a decision,
+             *     an agenda item, or — with neither — just the session.
+             */
+            last_page: {
+                /** Decision Id */
+                decision_id: number | null;
+                /** Has Protocol */
+                has_protocol: boolean;
+                /** Item Number */
+                item_number: string | null;
+                /** Ksinr */
+                ksinr: number;
+                /**
+                 * Outcome
+                 * @enum {string|null}
+                 */
+                outcome: "accepted" | "rejected" | "postponed" | "noted" | "no_decision" | "settled" | null;
+            } | null;
+            /**
              * DeliberationStop
              * @description Eine Station der Beratungsfolge, wie ``get_beratungen`` sie liefert.
              */
@@ -28337,6 +28716,8 @@ export interface components {
                 /** Top */
                 top: string | null;
             } | null;
+            /** Matter Title */
+            matter_title: string;
             /** N Stationen */
             n_stationen: number;
             /**
@@ -28356,6 +28737,26 @@ export interface components {
                 result: string | null;
                 /** Top */
                 top: string | null;
+            } | null;
+            /**
+             * FollowStationPage
+             * @description Where a station of a followed template stands on Ratslotse: a decision,
+             *     an agenda item, or — with neither — just the session.
+             */
+            next_page: {
+                /** Decision Id */
+                decision_id: number | null;
+                /** Has Protocol */
+                has_protocol: boolean;
+                /** Item Number */
+                item_number: string | null;
+                /** Ksinr */
+                ksinr: number;
+                /**
+                 * Outcome
+                 * @enum {string|null}
+                 */
+                outcome: "accepted" | "rejected" | "postponed" | "noted" | "no_decision" | "settled" | null;
             } | null;
             /** Notified At */
             notified_at: string | null;
@@ -29072,6 +29473,8 @@ export interface components {
             page_slug: string;
             /** Title */
             title: string;
+            /** Topic Name */
+            topic_name: string;
         };
         /**
          * ThemenakteOrt
@@ -29526,6 +29929,54 @@ export interface components {
             /** Tops */
             tops: string[];
         };
+        /**
+         * TodayTopicHit
+         * @description A new hit in the review on „Heute": one row per matter, with every topic
+         *     of the account it is new in. The fields are those of its last station.
+         */
+        TodayTopicHit: {
+            /** Committee */
+            committee: string;
+            /** Decision Ids */
+            decision_ids: number[];
+            /** Id */
+            id: number;
+            /** Image Key */
+            image_key: string | null;
+            /**
+             * Outcome
+             * @enum {string|null}
+             */
+            outcome: "accepted" | "rejected" | "postponed" | "noted" | "no_decision" | "settled" | null;
+            /** Policy Field */
+            policy_field: string | null;
+            /** Session Date */
+            session_date: string;
+            /** Title */
+            title: string;
+            /** Topics */
+            topics: components["schemas"]["TodayTopicName"][];
+        };
+        /** TodayTopicHits */
+        TodayTopicHits: {
+            /** Hits */
+            hits: components["schemas"]["TodayTopicHit"][];
+            /** Matter Count */
+            matter_count: number;
+            /** Topic Count */
+            topic_count: number;
+            /** Topics */
+            topics: components["schemas"]["TodayTopicName"][];
+            /** Total */
+            total: number;
+        };
+        /** TodayTopicName */
+        TodayTopicName: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+        };
         /** TodayUpdate */
         TodayUpdate: {
             /** Arrived */
@@ -29563,6 +30014,32 @@ export interface components {
             last_session_date: string;
             latest: components["schemas"]["TodayUpdate"];
         };
+        /** TodayUpdateItem */
+        TodayUpdateItem: {
+            /** Arrived */
+            arrived: string;
+            /** Committee */
+            committee: string;
+            /** Decision Count */
+            decision_count: number;
+            /** Id */
+            id: string;
+            /** Item Count */
+            item_count: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "protocol" | "agenda" | "agenda_change";
+            /** Ksinr */
+            ksinr: number;
+            /** Outcomes */
+            outcomes: {
+                [key: string]: number;
+            };
+            /** Session Date */
+            session_date: string;
+        };
         /** TodayUpdates */
         TodayUpdates: {
             /** Counts */
@@ -29576,7 +30053,7 @@ export interface components {
             /** Hidden */
             hidden: number;
             /** Items */
-            items: components["schemas"]["TodayUpdate"][];
+            items: components["schemas"]["TodayUpdateItem"][];
             /** Since */
             since: string;
             /** Total */
@@ -29626,6 +30103,26 @@ export interface components {
             people: components["schemas"]["CouncilPersonGroup"][];
             /** Person */
             person: string | null;
+        };
+        /**
+         * TopicCreateIn
+         * @description ``POST /topics``. With ``describe`` the name is enough: the answer comes
+         *     at once, the description is written from the decisions afterwards — the
+         *     bell on a page has nobody waiting in front of a form.
+         */
+        TopicCreateIn: {
+            /**
+             * Describe
+             * @default false
+             */
+            describe: boolean;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Name */
+            name: string;
         };
         /** TopicDecision */
         TopicDecision: {
@@ -29840,6 +30337,29 @@ export interface components {
             /** Title */
             title: string;
         };
+        /**
+         * TopicMatterOut
+         * @description One row of the topic card since 12/2026: a matter with all its stations
+         *     that match the topic. Committee and council decide the same thing within a
+         *     week; as two rows it read like a repetition.
+         */
+        TopicMatterOut: {
+            /** Committees */
+            committees: string[];
+            /** Id */
+            id: number;
+            /** New Ids */
+            new_ids: number[];
+            /**
+             * Outcome
+             * @enum {string|null}
+             */
+            outcome?: "accepted" | "rejected" | "postponed" | "noted" | "no_decision" | "settled" | null;
+            /** Session Date */
+            session_date: string;
+            /** Title */
+            title: string;
+        };
         /** TopicOut */
         TopicOut: {
             /** Created At */
@@ -29891,6 +30411,11 @@ export interface components {
              */
             recent_hits: components["schemas"]["TopicHitOut"][];
             /**
+             * Recent Matters
+             * @default []
+             */
+            recent_matters: components["schemas"]["TopicMatterOut"][];
+            /**
              * Unread Count
              * @default 0
              */
@@ -29900,6 +30425,48 @@ export interface components {
              * @default []
              */
             upcoming: components["schemas"]["TopicUpcomingOut"][];
+        };
+        /** TopicPageCard */
+        TopicPageCard: {
+            /** TopicPageImage */
+            image: {
+                /** Alt */
+                alt: string;
+                /** Credit */
+                credit?: string;
+                /** Credit Url */
+                credit_url?: string;
+                /** Small */
+                small?: string;
+                /** Url */
+                url: string;
+            } | null;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+        };
+        /** TopicPageImage */
+        TopicPageImage: {
+            /** Alt */
+            alt: string;
+            /** Credit */
+            credit?: string;
+            /** Credit Url */
+            credit_url?: string;
+            /** Small */
+            small?: string;
+            /** Url */
+            url: string;
+        };
+        /**
+         * TopicPages
+         * @description The curated topic pages (``council/themenakten.py``); empty with the
+         *     flag ``themenseiten`` off.
+         */
+        TopicPages: {
+            /** Pages */
+            pages: components["schemas"]["TopicPageCard"][];
         };
         /**
          * TopicQuestion
@@ -30092,6 +30659,22 @@ export interface components {
             votes: number;
         };
         /**
+         * TrendFollows
+         * @description Templates a committee and then the council voted on.
+         */
+        TrendFollows: {
+            /** Accepted */
+            accepted: number;
+            /** Rejected */
+            rejected: number;
+            /** Since Year */
+            since_year: number;
+            /** Templates */
+            templates: number;
+            /** Turns */
+            turns: components["schemas"]["TrendTurn"][];
+        };
+        /**
          * TrendItem
          * @description An agenda item, shortened to its subject.
          */
@@ -30113,6 +30696,8 @@ export interface components {
             counts: number[];
             /** Field */
             field: string | null;
+            /** Total */
+            total: number;
         };
         /** TrendLongestEvening */
         TrendLongestEvening: {
@@ -30147,6 +30732,18 @@ export interface components {
             label: string;
             /** Sheets */
             sheets: components["schemas"]["TrendSheet"][];
+        };
+        /**
+         * TrendSecondTry
+         * @description A matter the council first rejected and later adopted, chosen by hand.
+         */
+        TrendSecondTry: {
+            accepted: components["schemas"]["TrendVoice"];
+            /** Note */
+            note: string;
+            rejected: components["schemas"]["TrendVoice"];
+            /** Title */
+            title: string;
         };
         /** TrendSheet */
         TrendSheet: {
@@ -30235,6 +30832,33 @@ export interface components {
             /** Slug */
             slug: string;
         };
+        /**
+         * TrendTurn
+         * @description A template on which the council decided other than its committee.
+         */
+        TrendTurn: {
+            committee: components["schemas"]["TrendVoice"];
+            council: components["schemas"]["TrendVoice"];
+            /** Title */
+            title: string;
+        };
+        /**
+         * TrendVoice
+         * @description One of two decisions on the same matter.
+         */
+        TrendVoice: {
+            /** Committee */
+            committee: string;
+            /** Date */
+            date: string;
+            /** Decision Id */
+            decision_id: number;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "accepted" | "rejected";
+        };
         /** TrendVote */
         TrendVote: {
             /** Date */
@@ -30267,6 +30891,22 @@ export interface components {
             /** Word */
             word: string;
         };
+        /**
+         * TrendWordChange
+         * @description Two words for much the same thing: minutes per year that hold them.
+         */
+        TrendWordChange: {
+            /** After */
+            after: string;
+            /** After Counts */
+            after_counts: number[];
+            /** Before */
+            before: string;
+            /** Before Counts */
+            before_counts: number[];
+            /** Since */
+            since: number | null;
+        };
         /** TrendWordItem */
         TrendWordItem: {
             /** Committee */
@@ -30279,6 +30919,8 @@ export interface components {
             item_number: string | null;
             /** Ksinr */
             ksinr: number;
+            /** Sessions */
+            sessions: components["schemas"]["TrendWordSession"][];
             /** Title */
             title: string;
         };
@@ -30295,6 +30937,28 @@ export interface components {
             word: string;
             /** Year */
             year: number;
+        };
+        /** TrendWordSession */
+        TrendWordSession: {
+            /** Committee */
+            committee: string;
+            /** Date */
+            date: string;
+            /** Item Number */
+            item_number: string | null;
+            /** Ksinr */
+            ksinr: number;
+        };
+        /**
+         * TrendWordStart
+         * @description What the word search needs before the first word is typed.
+         */
+        TrendWordStart: {
+            first_word: components["schemas"]["TrendWord"];
+            /** New Words */
+            new_words: components["schemas"]["TrendNewWord"][];
+            /** Suggestions */
+            suggestions: components["schemas"]["TrendSuggestion"][];
         };
         /** TrendsOverview */
         TrendsOverview: {
@@ -30315,6 +30979,22 @@ export interface components {
             first_word: components["schemas"]["TrendWord"];
             /** First Year */
             first_year: number;
+            /**
+             * TrendFollows
+             * @description Templates a committee and then the council voted on.
+             */
+            follows: {
+                /** Accepted */
+                accepted: number;
+                /** Rejected */
+                rejected: number;
+                /** Since Year */
+                since_year: number;
+                /** Templates */
+                templates: number;
+                /** Turns */
+                turns: components["schemas"]["TrendTurn"][];
+            } | null;
             /** Last Year */
             last_year: number;
             /** New Words */
@@ -30323,6 +31003,8 @@ export interface components {
             piles: components["schemas"]["TrendPile"][];
             /** Rising */
             rising: components["schemas"]["TrendTopic"][];
+            /** Second Tries */
+            second_tries: components["schemas"]["TrendSecondTry"][];
             /** Since */
             since: string;
             /** Subjects */
@@ -30333,6 +31015,8 @@ export interface components {
             votes: number;
             /** Votes Since */
             votes_since: string;
+            /** Word Changes */
+            word_changes: components["schemas"]["TrendWordChange"][];
         };
         /** UnreadTopicHits */
         UnreadTopicHits: {
@@ -34926,6 +35610,7 @@ export interface operations {
                 office?: string | null;
                 controllability?: string | null;
                 number?: string | null;
+                everyday?: boolean;
                 adopted?: boolean;
             };
             header?: never;
@@ -35636,6 +36321,7 @@ export interface operations {
                 location?: string;
                 include_subvotes?: boolean;
                 topic?: number | null;
+                group?: string;
                 limit?: number;
                 offset?: number;
                 preview?: boolean;
@@ -36491,6 +37177,26 @@ export interface operations {
             };
         };
     };
+    landing_api_council_landing_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LandingContent"];
+                };
+            };
+        };
+    };
     member_directory_api_council_member_directory_get: {
         parameters: {
             query?: never;
@@ -36737,6 +37443,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PersonContacts"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    person_gone_api_council_person__slug__gone_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonGone"];
                 };
             };
             /** @description Validation Error */
@@ -37026,6 +37763,9 @@ export interface operations {
             query?: {
                 q?: string;
                 offset?: number;
+                /** @description `date_desc`: newest first. `importance`: what reaches far first, older ones losing weight. `preview`: for a list with room for three — the words in the title first, then by importance; not for paging. */
+                sort?: "date_desc" | "importance" | "preview";
+                group?: string;
             };
             header?: never;
             path?: never;
@@ -37728,6 +38468,26 @@ export interface operations {
             };
         };
     };
+    topic_pages_api_council_topic_pages_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicPages"];
+                };
+            };
+        };
+    };
     trends_api_council_trends_get: {
         parameters: {
             query?: never;
@@ -37828,6 +38588,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    trend_words_api_council_trends_words_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendWordStart"];
                 };
             };
         };
@@ -38652,6 +39432,7 @@ export interface operations {
             query?: {
                 target_kind?: "agenda_item" | "decision" | null;
                 target_key?: string | null;
+                title?: string | null;
             };
             header?: never;
             path?: never;
@@ -38905,6 +39686,7 @@ export interface operations {
             query?: {
                 version?: number | null;
                 key_version?: number | null;
+                title?: string | null;
             };
             header?: never;
             path: {
@@ -40174,6 +40956,7 @@ export interface operations {
             query?: {
                 target_kind?: "agenda_item" | "decision" | null;
                 target_key?: string | null;
+                title?: string | null;
             };
             header?: never;
             path?: never;
@@ -41360,6 +42143,38 @@ export interface operations {
             };
         };
     };
+    topic_hits_api_today_topic_hits_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodayTopicHits"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     updates_api_today_updates_get: {
         parameters: {
             query?: {
@@ -41590,7 +42405,7 @@ export interface operations {
             };
         };
     };
-    session_folders_api_tools_session_folders_get: {
+    preparation_api_tools_preparation_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -41605,38 +42420,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SessionFolders"];
-                };
-            };
-        };
-    };
-    one_session_folder_api_tools_session_folders__ksinr__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ksinr: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SessionFolder"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["SessionPreparation"];
                 };
             };
         };
@@ -41670,7 +42454,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TopicIn"];
+                "application/json": components["schemas"]["TopicCreateIn"];
             };
         };
         responses: {
@@ -41836,7 +42620,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/json": components["schemas"]["OverviewSeen"];
+                };
+            };
+        };
+    };
+    overview_unseen_api_topics_overview_seen_undo_post: {
+        parameters: {
+            query?: {
+                previous?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
                     "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -42744,4 +43559,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 62b435b0fb44aedd373ea7d40d2f3636e3067c24475e8db4c2678bfd34d9b5d5
+// vertrag-sha256: 33d8295f331ed939aa1243085e7c24ba1693c058e69a160b59e6547b0950f5b1

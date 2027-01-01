@@ -19,6 +19,8 @@
 // belegte Grundsteuer-Aufteilung), Investitionsprogramm und Schuldenreihe
 // sind Zugaben, ohne die das Labor mit weniger Bausteinen weiterläuft.
 
+import { AbrufFehler } from "@/components/abruf-fehler";
+import { AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { useFetch } from "@/lib/use-fetch";
@@ -65,7 +67,7 @@ const QUELLEN: QuellenSchluessel[] = [
 export default function LaborPage() {
   // Das Labor rechnet ausschließlich mit der Kernverwaltung; die
   // Teilhaushalts-Ebene der Ergebnisrechnung braucht es nicht.
-  const { data, loading } = useFetch<HaushaltAuswahl<typeof FELDER[number]>>(haushaltUrl(FELDER, "keine"));
+  const { data, loading, error, refetch } = useFetch<HaushaltAuswahl<typeof FELDER[number]>>(haushaltUrl(FELDER, "keine"));
   // Die Produktebene liegt nur für abgeschlossene Jahre vor — wir nehmen das
   // jüngste. Fehlt sie ganz, läuft das Labor ohne Vergleichsgrößen weiter.
   // Ohne `year` liefert der Endpunkt genau dieses Jahr, der Abruf wartet also
@@ -88,8 +90,9 @@ export default function LaborPage() {
   const { data: listen } = useFetch<AenderungslistenDaten>(
     "/council/budget/amendment-lists?fields=totals");
 
+  if (gescheitert(data, error)) return <AbrufFehler error={error} onRetry={refetch} />;
   if (loading || !data) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">Labor wird geladen …</div>;
+    return <AbschnittLaedt>Labor wird geladen …</AbschnittLaedt>;
   }
 
   return (
@@ -108,7 +111,7 @@ export default function LaborPage() {
       </div>
 
       <div className="flex items-start justify-between gap-5">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <SchrittKicker href="/haushalt/labor" />
           <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-[25px]">Haushalt selbst durchrechnen</h1>
           <p className="mt-2 max-w-[68ch] text-sm leading-relaxed text-foreground/90">

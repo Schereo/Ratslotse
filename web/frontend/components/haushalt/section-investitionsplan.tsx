@@ -47,6 +47,7 @@
 // Beleg als Messwert — aber nicht als Absatz auf der Seite. Was hier steht,
 // ist die Quelle, was unsere eigene Rechnung ist, und wo die Zahlen enden.
 
+import { AbschnittFehler, AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -159,7 +160,7 @@ export function planBestand(programm: ProgrammDaten | null): { vorhaben: number;
 }
 
 export function InvestitionsplanAbschnitt() {
-  const { data, loading } = useFetch<InvestitionenDaten>(INVESTMENTS_URL, { shared: true });
+  const { data, loading, error, refetch } = useFetch<InvestitionenDaten>(INVESTMENTS_URL, { shared: true });
   const years = useMemo(() => [...(data?.years ?? [])].sort((a, b) => a - b), [data]);
   const [year, setJahr] = useState<number | null>(null);
   const aktJahr = year ?? startJahr(data);
@@ -215,11 +216,12 @@ export function InvestitionsplanAbschnitt() {
   const hBezug = herkunftVon(data, bezug?.herkunft_id);
   const zeitreihe = series(data);
 
+  if (gescheitert(data, error)) return <AbschnittFehler onRetry={refetch} />;
   if (loading) {
     return (
-      <div className="py-16 text-center text-sm text-muted-foreground">
+      <AbschnittLaedt>
         Investitionen werden geladen …
-      </div>
+      </AbschnittLaedt>
     );
   }
 
@@ -319,6 +321,8 @@ export function InvestitionsplanAbschnitt() {
                 value={String(aktJahr)}
                 onChange={(v) => setJahr(Number(v))}
                 options={years.map((j) => ({ value: String(j), label: String(j) }))}
+                // Two even rows on a phone instead of five years and one left over.
+                className={cn(years.length > 5 && "mobil:grid mobil:w-full", years.length > 6 ? "mobil:grid-cols-4" : "mobil:grid-cols-3")}
               />
             </div>
           )}

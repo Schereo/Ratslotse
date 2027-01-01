@@ -1,6 +1,7 @@
 // Thin fetch wrapper around the /api backend: same-origin, auth rides in the
 // httpOnly session cookie.
 import { toast } from "sonner";
+import { SIGNED_OUT } from "@/lib/signed-out";
 import { entwurfSichern, entwurfZiel } from "./draft";
 import { takeEarlyAuth } from "./early-auth";
 import { takeEarlyData } from "./early-data";
@@ -165,7 +166,7 @@ async function request<T>(path: string, options: RequestInit & { grenzeMs?: numb
     // Abrufe gleichzeitig — ohne id stapelten sich ebenso viele Toasts.
     toast.info(gerettet
       ? "Sitzung abgelaufen — dein Text ist gesichert."
-      : "Sitzung abgelaufen – bitte melde dich erneut an.", { id: "sitzung-abgelaufen" });
+      : SIGNED_OUT, { id: "sitzung-abgelaufen" });
     unauthorizedHandler?.();
   }
 
@@ -197,6 +198,7 @@ async function request<T>(path: string, options: RequestInit & { grenzeMs?: numb
     // `detail`), sondern von der Next-Weiterleitung: Backend weg oder nach
     // 30 s aufgegeben. „Fehler 500" half dort niemandem.
     if (res.status === 500 && !json) detail = FEHLER_KURZ_WEG;
+    if (res.status === 401 && !path.startsWith("/auth/")) detail = SIGNED_OUT;
     grenze.fertig();
     throw new ApiError(res.status, detail);
   }

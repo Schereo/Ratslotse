@@ -17,7 +17,10 @@ import { ShareButton } from "@/components/share-button";
 import { useZurueck } from "@/lib/zurueck";
 import { ThemenakteSeite, type Themenakte } from "@/components/themenakte";
 import { TopicPage } from "@/components/topic-page";
+import { NotifyButton, NotifyPanel, NotifyScope } from "@/components/bescheid";
 import { FollowByMail } from "@/components/follow-by-mail";
+import { useAuth } from "@/lib/auth";
+import { useFeature } from "@/lib/features";
 import { useFollow } from "@/lib/use-follow";
 import { cn } from "@/lib/utils";
 
@@ -124,11 +127,34 @@ function Kopfzeile({ name, slug, folgen, zurueck }: { name: string; slug: string
   );
 }
 
+/** Back, the bell, share (flag `bescheid`). `bell` is off where the plain topic
+ *  page has the bell as a button under its title: for guests. */
+function TopicHead({ name, slug, bell, back }: { name: string; slug: string; bell: boolean; back?: () => void }) {
+  return (
+    <div className="print-hidden">
+      <div className="flex items-center justify-between gap-3">
+        {back ? (
+          <button onClick={back} className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="h-4 w-4" /> Zurück
+          </button>
+        ) : <span />}
+        <div className="flex items-center gap-2">
+          {bell && <NotifyButton compact="winzig" />}
+          <ShareButton path={themaHref(slug)} title={`${name} — Ratslotse`} />
+        </div>
+      </div>
+      {bell && <NotifyPanel className="mt-3" />}
+    </div>
+  );
+}
+
 function EntityInner({ initial, initialDossier }: {
   initial?: Initial<EntityDetail>; initialDossier?: Initial<Themenakte>;
 }) {
   const slug = useSearchParams().get("slug");
   const { zeigen: zeigeZurueck, zurueck } = useZurueck();
+  const { user } = useAuth();
+  const mitBescheid = useFeature("bescheid");
   // RL-U12: Kartograf — 3 verschiedene Orte geöffnet (Server zählt distinct).
   useEffect(() => {
     if (slug) reportBadgeEvent("map_place", slug);
@@ -152,10 +178,16 @@ function EntityInner({ initial, initialDossier }: {
     if (error && !istNichtGefunden(error)) return <AbrufFehler error={error} onRetry={refetch} was="Dieses Thema" />;
     notFound();
   }
-  const kopfzeile = (folgen: boolean) => (
-    <Kopfzeile name={data.entity.name} slug={data.entity.slug} folgen={folgen}
-      zurueck={zeigeZurueck ? () => zurueck("/council?tab=themen") : undefined} />
-  );
+  const zumBestand = zeigeZurueck ? () => zurueck("/council?tab=themen") : undefined;
+  const kopfzeile = (kuratiert: boolean) => mitBescheid
+    ? <TopicHead name={data.entity.name} slug={data.entity.slug} bell={kuratiert || !!user} back={zumBestand} />
+    : <Kopfzeile name={data.entity.name} slug={data.entity.slug} folgen={kuratiert} zurueck={zumBestand} />;
+  const bescheid = {
+    topic: {
+      name: data.entity.name, aliases: data.themenakte?.page_slug === slug ? [data.themenakte.title] : [],
+      mail: { topic_slug: data.entity.slug },
+    },
+  };
   // If the dossier did not load, the plain topic page below still stands.
   if (link && dossier.data) {
     // The place drawn by hand for the page goes before the geocoder's hit,
@@ -164,14 +196,20 @@ function EntityInner({ initial, initialDossier }: {
     const lage = dossier.data.lage;
     const geo = lage ?? data.geo;
     return (
+      <NotifyScope targets={bescheid}>
       <ThemenakteSeite akte={dossier.data} kopfzeile={kopfzeile(true)}
         karte={pins.length > 0 ? <EntityMap pins={pins} name={dossier.data.title} className={KARTE_ORTE} />
           : geo ? <EntityMap geo={geo} name={dossier.data.title} maxZoom={lage ? 17 : undefined} className={KARTE_STECKBRIEF} /> : undefined}>
         {(data.related ?? []).length > 0 ? <RelatedThemes related={data.related ?? []} /> : undefined}
       </ThemenakteSeite>
+      </NotifyScope>
     );
   }
-  return <TopicPage key={data.entity.slug} data={data} slug={slug ?? data.entity.slug} header={kopfzeile(false)} />;
+  return (
+    <NotifyScope targets={bescheid}>
+      <TopicPage key={data.entity.slug} data={data} slug={slug ?? data.entity.slug} header={kopfzeile(false)} />
+    </NotifyScope>
+  );
 }
 
 // Keine Suspense-Grenze um den Inhalt — Begründung an DecisionDetailPage

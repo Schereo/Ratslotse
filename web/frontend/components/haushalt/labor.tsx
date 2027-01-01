@@ -60,7 +60,7 @@ import { Beleg } from "@/components/haushalt/source";
 import { EinnahmenWerkbank } from "@/components/haushalt/labor-einnahmen";
 import { AusgabenWerkbank } from "@/components/haushalt/labor-ausgaben";
 import { InvestWerkbank } from "@/components/haushalt/labor-invest";
-import { RuecklagenPfadGrafik } from "@/components/haushalt/ruecklagen-pfad";
+import { pathsDiffer, RuecklagenPfadGrafik } from "@/components/haushalt/ruecklagen-pfad";
 import { cn } from "@/lib/utils";
 
 const MAX_KUERZUNG = 30;
@@ -476,9 +476,9 @@ export function Labor({ daten, produkte, produktJahr, vergleich, programm, schul
                 <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10.5px] text-muted-foreground">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-[2px] w-3.5 rounded-full" style={{ background: "var(--hh-aus-4)" }} />
-                    ohne Änderung
+                    ohne Änderung{lueckeGeaendert && !pathsDiffer(pfadOhne, pfadMit) && " und dein Szenario"}
                   </span>
-                  {lueckeGeaendert && (
+                  {lueckeGeaendert && pathsDiffer(pfadOhne, pfadMit) && (
                     <span className="inline-flex items-center gap-1.5">
                       <span className="h-[2.5px] w-3.5 rounded-full bg-primary" />
                       dein Szenario

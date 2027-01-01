@@ -1,10 +1,10 @@
-// Gemeinsame Bausteine der Clips: Hintergrund, Weg-Kette, Intro, Untertitel, Outro.
+// Gemeinsame Bausteine der Clips: Hintergrund, Weg-Kette, Intro, Outro.
 import React from "react";
 import {
   AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig,
 } from "remotion";
 import { BRICOLAGE, C, INTER, MONO, farbe } from "./theme";
-import type { Meta } from "./typen";
+import type { Meta, Zeitachse } from "./typen";
 
 export const ease = Easing.bezier(0.33, 0, 0.2, 1);
 
@@ -16,6 +16,33 @@ export function huelle(t: number, beat: number, vor: number, halt: number, nach:
     interpolate(t, [beat + halt, beat + halt + nach], [1, 0], opt),
   );
 }
+
+/** Seconds the opener stands before the title (``OPENER`` in release_clips.py). */
+export const OPENER = 1.2;
+export const openerSeconds = (z: Zeitachse) => (z.opener ? OPENER : 0);
+
+/** The opener leaves (0 → 1) while the title comes in (0 → 1). */
+export function openerExit(t: number) {
+  const opt = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+  return {
+    weg: interpolate(t, [OPENER - 0.3, OPENER + 0.2], [0, 1], { ...opt, easing: Easing.in(Easing.cubic) }),
+    titel: interpolate(t, [OPENER - 0.05, OPENER + 0.25], [0, 1], opt),
+  };
+}
+/** Where the camera zooms from, so that the target stays whole in the picture. */
+export function openerFocus(z: Zeitachse, zoom: number) {
+  const axis = (from: number, size: number, full: number) => {
+    const rim = 0.015 * full;
+    const low = ((from + size) * zoom - full + rim) / (zoom - 1);
+    const high = (from * zoom - rim) / (zoom - 1);
+    const middle = from + size / 2;
+    return Math.max(0, Math.min(full, low <= high ? Math.min(high, Math.max(low, middle)) : (low + high) / 2));
+  };
+  const b = z.opener?.box ?? { x: 0, y: 0, w: z.width, h: z.height };
+  return `${axis(b.x, b.w, z.width)}px ${axis(b.y, b.h, z.height)}px`;
+}
+/** Frames the opener is on screen, and the frame the title starts at. */
+export const openerFrames = (fps: number) => ({ dauer: Math.ceil((OPENER + 0.2) * fps), titelAb: Math.round((OPENER - 0.05) * fps) });
 
 export function Hintergrund() {
   return (
@@ -106,50 +133,18 @@ export function Intro({ meta, deckkraft, hoch = false }: { meta: Meta; deckkraft
   );
 }
 
-/** Der Schritt, der gerade dran ist — aus `say()` des Drehbuchs. */
-export function Untertitel({ steps, t, farbeName, unten = 34, oben, breite = 1240, schrift = 30 }: {
-  steps: { t: number; text: string }[]; t: number; farbeName?: string; unten?: number; breite?: number; schrift?: number;
-  /** Statt unten oben stehen, so weit vom Rand (Hochformat: je Schritt). */
-  oben?: (i: number) => number | null;
-}) {
-  const { fps } = useVideoConfig();
-  const i = steps.reduce((acc, s, k) => (s.t <= t + 0.15 ? k : acc), -1);
-  if (i < 0) return null;
-  const p = spring({ frame: Math.round((t - steps[i].t) * fps), fps, config: { damping: 18, mass: 0.7 } });
-  const top = oben?.(i) ?? null;
-  return (
-    <div style={{
-      position: "absolute", left: 0, right: 0, display: "flex", justifyContent: "center",
-      ...(top === null ? { bottom: unten } : { top }),
-    }}>
-      <div style={{
-        display: "flex", alignItems: "center", gap: 18, padding: "16px 30px 16px 16px", borderRadius: 999,
-        background: "rgba(255,255,255,.97)", boxShadow: "0 18px 40px -16px rgba(2,32,64,.45)",
-        border: `1px solid ${C.border}`, transform: `translateY(${(1 - p) * 26}px)`, opacity: p, maxWidth: breite,
-      }}>
-        <div style={{
-          width: schrift * 1.55, height: schrift * 1.55, borderRadius: 999, background: farbe(farbeName), color: "#fff",
-          display: "grid", placeItems: "center", fontFamily: BRICOLAGE, fontWeight: 800, fontSize: schrift * 0.88, flexShrink: 0,
-        }}>{i + 1}</div>
-        <div style={{ fontFamily: INTER, fontWeight: 600, fontSize: schrift, color: C.fg, lineHeight: 1.2 }}>{steps[i].text}</div>
-        <div style={{ fontFamily: INTER, fontSize: schrift * 0.66, color: C.muted, marginLeft: 6, whiteSpace: "nowrap" }}>
-          {i + 1}/{steps.length}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** „So findest du es“ — Weg im Browser und in der App. */
+/** „So findest du es“ — the way to it. Without a way in the app the line „Im
+ *  Browser“ goes as well: it would only make people look for the app (Tim, 28.12.2026). */
 export function Outro({ meta, ab, deckkraft, hoch = false }: { meta: Meta; ab: number; deckkraft: number; hoch?: boolean }) {
   const { fps } = useVideoConfig();
-  const zeile = (titel: string, glieder: string[], verzug: number) => (
+  const imBrowser = meta.app.length > 0 ? "Im Browser" : null;
+  const zeile = (titel: string | null, glieder: string[], verzug: number) => (
     <>
-      <div style={{
+      {titel && <div style={{
         marginTop: hoch ? 40 : 28, fontFamily: INTER, fontSize: hoch ? 36 : 22, color: C.muted, fontWeight: 700,
         textTransform: "uppercase", letterSpacing: "0.1em",
-      }}>{titel}</div>
-      <div style={{ marginTop: hoch ? 18 : 12 }}><Weg glieder={glieder} ab={ab + Math.round(verzug * fps)} groesse={hoch ? 46 : 28} /></div>
+      }}>{titel}</div>}
+      <div style={{ marginTop: titel ? (hoch ? 18 : 12) : hoch ? 44 : 30 }}><Weg glieder={glieder} ab={ab + Math.round(verzug * fps)} groesse={hoch ? 46 : 28} /></div>
     </>
   );
   return (
@@ -158,10 +153,10 @@ export function Outro({ meta, ab, deckkraft, hoch = false }: { meta: Meta; ab: n
         <div style={{ fontFamily: BRICOLAGE, fontWeight: 800, fontSize: hoch ? 110 : 62, color: C.fg, lineHeight: 1.05 }}>
           So findest du es
         </div>
-        {hoch ? (meta.ort === "browser" ? zeile("Im Browser", meta.weg, 0.3) : zeile("In der App", meta.app, 0.3)) : (
+        {hoch ? (meta.ort === "browser" ? zeile(imBrowser, meta.weg, 0.3) : zeile("In der App", meta.app, 0.3)) : (
           <>
-            {zeile("Im Browser", meta.weg, 0.3)}
-            {zeile("In der App", meta.app, 0.6)}
+            {zeile(imBrowser, meta.weg, 0.3)}
+            {meta.app.length > 0 && zeile("In der App", meta.app, 0.6)}
           </>
         )}
       </div>

@@ -34,6 +34,9 @@ On the server:
   oldenburg.planungsbeteiligung.de for deadline banners and AI context.
 - `remind_setup.py` — daily; exactly one service mail to accounts that started
   the setup assistant and have not finished it for 48 h.
+- `person_lock.py enforce` — daily at 4:50; holds all databases against the
+  list of locked people (`docs/rules/objections.md`) and repairs what a new
+  import brought back. Nothing to do without `RATSLOTSE_PERSON_LOCKS`.
 - `check_wahltermine.py` — daily at 6:15; compares the Votemanager's calendar
   with `kommunalwahl/wahlen/` — reports an election we do not know and an
   election id that has finally appeared or is still missing shortly before

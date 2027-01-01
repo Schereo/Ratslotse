@@ -96,6 +96,19 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ),
         ergebnis="stumme_konten",
     ),
+    Messung(
+        key="passkey-anmeldung",
+        titel="Mit Passkey anmelden",
+        frage=("Steigen Konten, die sich mit Passwort anmelden, auf den Passkey um, "
+               "wenn die Frage gleich nach der Anmeldung kommt?"),
+        ziel=("Mindestens ein Viertel der gefragten Konten legt einen Passkey an. "
+              "Vorher: keine Vergleichszahl, auf Prod gibt es noch keinen Passkey."),
+        pruefen_am="2027-03-31",
+        trichter=(
+            Trichter("Frage nach der Anmeldung mit Passwort",
+                     ("passkey_ask_shown", "passkey_ask_yes", "passkey_ask_no")),
+        ),
+    ),
     # Nachgetragen am 08.12.2026 für Features, die vor der Regel gebaut wurden;
     # die Ziele hat Tim am selben Tag bestätigt.
     Messung(
@@ -147,6 +160,45 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         pruefen_am="2027-03-31",
         trichter=(
             Trichter("Weg eines Punkts", ("item_path_shown", "item_path_opened")),
+        ),
+    ),
+    Messung(
+        key="tagesordnung-liste",
+        titel="Tagesordnung als Liste, am Handy von selbst",
+        frage=("Kommt man mit der Liste schneller zu einem Punkt — öffnen Leute aus ihr heraus "
+               "etwas, statt die Sitzung wieder zu verlassen?"),
+        ziel=("Mindestens jedes dritte Konto, das die Liste sieht, öffnet daraus einen Punkt. "
+              "Vorher: nicht gezählt; die Tagesordnung des Rats vom 21.12.2026 mit 46 "
+              "öffentlichen Punkten war am Handy rund 16 Bildschirme lang."),
+        pruefen_am="2027-03-31",
+        trichter=(
+            Trichter("Von der Liste zum Punkt", ("agenda_list_shown", "agenda_list_opened")),
+            Trichter("Suche in der Tagesordnung", ("agenda_list_shown", "agenda_searched")),
+        ),
+    ),
+    Messung(
+        key="app-sitzung",
+        titel="Sitzung in der App: Kurs, Etappen, zwei Spalten auf dem iPad",
+        frage=("Gehen Leute mit der App eine Tagesordnung durch — öffnen sie aus der Sitzung "
+               "heraus einzelne Punkte?"),
+        ziel=("Mindestens jedes dritte Konto, das in der App eine Sitzung öffnet, öffnet daraus "
+              "einen Punkt. Vorher: nicht gezählt; die App zeigte die Tagesordnung als eine "
+              "lange Liste ohne Etappen und ohne die wichtigen Punkte vorn."),
+        pruefen_am="2027-03-31",
+        trichter=(
+            Trichter("Von der Sitzung zum Punkt", ("app_session_shown", "app_session_item")),
+        ),
+    ),
+    Messung(
+        key="app-mitlesen",
+        titel="Mitlesen und Mitschrieb in der App",
+        frage=("Sitzen Leute mit der App in einer Sitzung und schreiben darin mit?"),
+        ziel=("Mindestens fünf Konten öffnen das Mitlesen, und mindestens zwei davon schreiben "
+              "zu einem Punkt etwas mit. Die Zahl ist klein, weil es um die geht, die im Saal "
+              "sitzen. Vorher: in der App nicht möglich."),
+        pruefen_am="2027-03-31",
+        trichter=(
+            Trichter("Vom Mitlesen zum Mitschrieb", ("app_follow_shown", "app_transcript_saved")),
         ),
     ),
     Messung(
@@ -222,13 +274,41 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         seiten=("/werkzeuge", "/werkzeuge/mehrheiten"),
     ),
     Messung(
-        key="sitzungsmappe",
-        titel="Sitzungsmappe",
-        frage="Bereiten sich Ratsmitglieder mit der Mappe auf ihre Sitzungen vor?",
-        ziel=("Mindestens 40 Aufrufe der Mappe in 30 Tagen, bei 15 Konten mit Zugang und rund 15 "
-              "Sitzungen im Februar und März. Vorher gab es nur die Seiten der einzelnen Punkte."),
+        key="eigene-sitzungen",
+        titel="Sitzungsvorbereitung",
+        frage="Bereiten sich Ratsmitglieder von dort aus auf ihre Sitzungen vor?",
+        ziel=("Mindestens 40 Aufrufe in 30 Tagen, bei 15 Konten mit Zugang und rund 15 Sitzungen im "
+              "Februar und März. Vorher standen die eigenen Gremien nur mit dem nächsten Termin auf "
+              "der Übersicht der Werkzeuge."),
         pruefen_am="2027-03-31",
-        seiten=("/werkzeuge/mappe",),
+        seiten=("/werkzeuge/sitzungsvorbereitung",),
+    ),
+    Messung(
+        key="haushalt-kompakt",
+        titel="Haushalt: direkt zu den Kapiteln",
+        frage=("Geht, wer auf der Haushalts-Übersicht landet, in ein Kapitel weiter — statt vor "
+               "einer langen Seite umzukehren?"),
+        # Page views, no path: a chapter opened from a search engine counts the
+        # same as one opened from the overview. So the target is the change after
+        # switching on, not a share of visits.
+        ziel=("Auf zwei Aufrufe der Übersicht kommt mindestens einer eines der sechs verlinkten "
+              "Kapitel, und mehr als vor dem Einschalten. Gezählt werden alle Aufrufe, auch die "
+              "direkt aus einer Suchmaschine: Es zählt die Veränderung. Vorher stand der erste Weg "
+              "zu einem Kapitel am Handy auf dem sechsten Bildschirm von sechzehn."),
+        pruefen_am="2027-03-31",
+        seiten=("/haushalt", "/haushalt/einnahmen", "/haushalt/produkte",
+                "/haushalt/investitionen", "/haushalt/schulden", "/haushalt/mitreden",
+                "/haushalt/labor"),
+    ),
+    Messung(
+        key="suche-vorgaenge",
+        titel="Suche: eine Karte je Vorlage, Themenseite zuerst",
+        frage="Findet, wer etwas sucht, danach auch einen Treffer, den er öffnet?",
+        ziel=("Mindestens zwei von drei Konten, die suchen, öffnen einen Treffer oder die "
+              "Themenseite. Vorher ungezählt; die alte Liste meldet dasselbe Ereignis, die Wochen "
+              "vor dem Anschalten sind also der Vergleich."),
+        pruefen_am="2027-03-31",
+        trichter=(Trichter("Suche", ("search", "search_hit_opened")),),
     ),
     Messung(
         key="kurzantwort",
@@ -250,6 +330,41 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
               "Registrierung, 4 Themen von Beschluss-Seiten aus."),
         pruefen_am="2027-03-31",
         ergebnis="folgen_per_mail",
+    ),
+    Messung(
+        key="bescheid",
+        titel="Knopf „Bescheid“ und „Was du verfolgst“",
+        frage=("Lassen sich mehr Leute Bescheid geben, wenn ein Tipp auf der Seite selbst genügt?"),
+        ziel=("Mindestens 20 Prozent der Konten, die den Knopf sehen, schalten dort eine Meldung ein. "
+              "Und je Woche kommen mindestens doppelt so viele verfolgte Vorgänge und "
+              "Ergebnis-Hinweise dazu wie in den vier Wochen vor dem Einschalten."),
+        pruefen_am="2027-03-31",
+        trichter=(Trichter("Knopf „Bescheid“", ("bescheid_shown", "bescheid_on")),),
+        ergebnis="bescheid",
+    ),
+    Messung(
+        key="notizen",
+        titel="Eigene und gemeinsame Notizen",
+        frage=("Bereiten Leute Sitzungen mit Notizen bei Ratslotse vor, und schreiben sie "
+               "zusammen?"),
+        ziel=("Mindestens 8 Konten haben Notizen an zwei oder mehr Stellen, und mindestens 3 "
+              "gemeinsame Notizen haben zwei oder mehr Leute. Beim Einschalten am 02.01.2027 "
+              "stand beides bei null."),
+        pruefen_am="2027-03-31",
+        ergebnis="notizen",
+    ),
+    Messung(
+        key="beschluss-kopf",
+        titel="Beschluss-Seite mit kurzem Kopf und Reitern",
+        frage=("Kommt, wer einen Beschluss öffnet, über den Überblick hinaus — zu einem "
+               "weiteren Reiter oder zu einer Quelle im Ratsinfo?"),
+        ziel=("Mindestens jedes dritte Konto, das einen Beschluss öffnet, öffnet dort einen weiteren "
+              "Reiter oder eine Quelle. Vorher nicht gezählt: Alles stand auf einer Seite, die "
+              "am Telefon acht Bildschirme lang war."),
+        pruefen_am="2027-03-31",
+        trichter=(
+            Trichter("Beschluss-Seite", ("decision_page_shown", "decision_page_more", "decision_page_source")),
+        ),
     ),
     Messung(
         key="beschluesse-feed",
@@ -348,6 +463,23 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ),
     ),
     Messung(
+        key="heute-neu",
+        titel="Heute: neue Treffer, Frage-Feld, große Themen",
+        frage=("Führt „Heute“ weiter — zu den neuen Treffern der eigenen Themen, zu einer "
+               "Frage, zu einem großen Thema?"),
+        ziel=("Mindestens jedes dritte Konto, dem neue Treffer gezeigt werden, öffnet einen "
+              "davon, und mindestens jedes zehnte Konto auf „Heute“ stellt von dort eine Frage. "
+              "Vorher nicht gezählt: Die Seite nannte die Treffer nicht, „Frag den Rat“ war ein "
+              "Knopf auf die Fragen-Seite."),
+        pruefen_am="2027-03-31",
+        trichter=(
+            Trichter("Weiter von Heute", ("today_shown", "today_opened")),
+            Trichter("Neue Treffer", ("today_hits_shown", "today_hits_opened")),
+            Trichter("Frage von Heute aus", ("today_shown", "today_question_asked")),
+            Trichter("Große Themen", ("today_shown", "today_topic_opened")),
+        ),
+    ),
+    Messung(
         key="parteien-seite",
         titel="Parteien-Seite: der Rat von heute",
         frage=("Zeigt die neue Parteien-Seite etwas, wofür Leute wiederkommen: wer was "
@@ -390,6 +522,22 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
             Trichter("Umsortieren", ("roster", "roster_regrouped")),
             Trichter("Wer redet über …", ("roster", "roster_topic_chosen")),
             Trichter("Zur Person", ("roster", "roster_person_opened")),
+        ),
+    ),
+    Messung(
+        key="plaene",
+        titel="Pläne der Stadt auf einer Zeitachse",
+        frage=("Lesen Leute nach, was aus einem Plan geworden ist, wenn Beschluss, "
+               "Laufzeit und Berichte auf einer Achse stehen?"),
+        ziel=("Mindestens zehn Konten öffnen die Seite in 30 Tagen, und mindestens die "
+              "Hälfte klappt eine Zeile auf oder öffnet einen Plan. Die alte "
+              "Ziel-Seite hatte keinen Zähler."),
+        pruefen_am="2027-03-01",
+        trichter=(
+            Trichter("Zeile aufgeklappt", ("plans", "plan_row_opened")),
+            Trichter("Zum Plan", ("plans", "plan_opened")),
+            Trichter("Vom Zeitband zum Beschluss", ("plans", "plan_mark_opened")),
+            Trichter("Den Rat fragen", ("plans", "plan_question_taken")),
         ),
     ),
     Messung(
@@ -444,6 +592,19 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ergebnis="live_faktencheck",
     ),
     Messung(
+        key="startseite-suche",
+        titel="Startseite: Suchfeld im Kopf, Echtes aus dem Rat",
+        frage=("Gehen Gäste von der Startseite weiter, wenn sie dort gleich suchen "
+               "können und sehen, worum es im Rat gerade geht?"),
+        # Page views, no path: nobody counts who came from the start page. So the
+        # target is the change against the span before switching on.
+        ziel=("Auf fünf Aufrufe der Startseite ohne Konto kommt mindestens einer der Suche "
+              "oder der Registrierung, und beide liegen über der Zeit vor dem Einschalten. "
+              "Gezählt werden alle Aufrufe, auch die direkt aus einer Suchmaschine."),
+        pruefen_am="2027-03-31",
+        seiten=("/", "/suche", "/council/thema", "/register"),
+    ),
+    Messung(
         key="mails-neu-gestaltet",
         titel="Rats-Mails neu gestaltet",
         frage=("Öffnen mehr Leser*innen aus den Mails zu Tagesordnung, Ergebnissen, "
@@ -453,6 +614,17 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
               "zurück."),
         pruefen_am="2027-02-15",
         ergebnis="rats_mail_oeffnungen",
+    ),
+    Messung(
+        key="von-instagram",
+        titel="Von Instagram auf die Website",
+        frage=("Kommen Leute über unsere Reels auf die Seite, die sie zeigen, und "
+               "lesen sie dort weiter?"),
+        ziel=("Von 03.01. bis 14.02.2027 mindestens 100 Aufrufe ohne Konto von /analyse und "
+              "/insta zusammen. Vorher gab es beide Seiten nicht; aus sozialen Netzwerken "
+              "kamen in den vier Wochen bis 28.12.2026 drei Besuche."),
+        pruefen_am="2027-02-14",
+        seiten=("/analyse", "/insta", "/council/thema", "/council/sitzung"),
     ),
 )}
 

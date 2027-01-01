@@ -151,26 +151,55 @@ def faction_from_roster(speaker: str | None, roster: list[dict]) -> str | None:
     sp = " ".join((speaker or "").split())
     if not sp or ADMIN_TITLE.match(sp):
         return None
-    given, last = _name_parts(sp)
-    if len(last) < 2:
-        return None
-    people: dict[tuple[frozenset[str], str], list[dict]] = {}
-    for a in roster:
-        name = " ".join((a.get("name") or "").split())
-        a_given, a_last = _name_parts(name)
-        if a_last != last:
-            continue
-        people.setdefault((a_given, a_last), []).append(a)
-    if given:
-        people = {k: v for k, v in people.items() if given & k[0]}
-    if len(people) != 1:
-        return None
-    (entries,) = people.values()
+    entries = _roster_entries(sp, roster)
     labels = {" ".join((a.get("party") or "").split()) for a in entries}
     if len(labels) != 1 or any(a.get("role") not in ROSTER_ROLES for a in entries):
         return None
     (label,) = labels
     return label if faction_of(label)[1] else None
+
+
+def _roster_entries(speaker: str, roster: list[dict]) -> list[dict]:
+    """The entries of the ONE person in the attendance list this speaker can
+    be — empty if nobody or more than one fits."""
+    given, last = _name_parts(speaker)
+    if len(last) < 2:
+        return []
+    people: dict[tuple[frozenset[str], str], list[dict]] = {}
+    for a in roster:
+        a_given, a_last = _name_parts(" ".join((a.get("name") or "").split()))
+        if a_last == last:
+            people.setdefault((a_given, a_last), []).append(a)
+    if given:
+        people = {k: v for k, v in people.items() if given & k[0]}
+    return next(iter(people.values())) if len(people) == 1 else []
+
+
+#: Two people in one entry („Christoph Baak, Dr. Esther Niewerth-Baumann").
+_SEVERAL = re.compile(r"[,;/&]|\bund\b")
+
+
+def name_from_roster(speaker: str | None, party: str | None, roster: list[dict]) -> str | None:
+    """The full name of a speaker as the attendance list of the SAME session
+    spells it — for the link to the person's page. The minutes mostly give the
+    surname only.
+
+    As careful as :func:`faction_from_roster`: two namesakes in the room, a
+    first name that does not fit, a party the list contradicts → nobody. An
+    office before the name („Stadträtin Figura") must be somebody of the
+    administration."""
+    sp = " ".join((speaker or "").split())
+    if not sp or _SEVERAL.search(sp):
+        return None
+    office = ADMIN_TITLE.match(sp)
+    entries = _roster_entries(sp.split(" ", 1)[-1] if office else sp, roster)
+    if not entries or (office and any(a.get("role") != "administration" for a in entries)):
+        return None
+    said = set(classify_faction(party or "")["parties"])
+    listed = {p for a in entries for p in classify_faction(a.get("party") or "")["parties"]}
+    if said and listed and not said & listed:
+        return None
+    return entries[0]["name"]
 
 
 def fill_factions(speeches: list[dict], rosters: dict[int, list[dict]]) -> int:
@@ -346,13 +375,16 @@ def generate(title: str, speeches: list[dict], template: dict | None, outcome_no
     return parse(resp.choices[0].message.content or "", quellen)
 
 
-def view(material: dict, stored: dict | None, protocol_urls: dict[int, str]) -> dict | None:
+def view(material: dict, stored: dict | None, protocol_urls: dict[int, str],
+         people: dict[int, dict] | None = None) -> dict | None:
     """Was die Punkt-Seite zeigt (``SessionItemDetail.arguments``).
 
     Fraktionen rechnet sie jedes Mal neu aus den Wortbeiträgen (ohne Modell),
     Argumente kommen aus der Ablage. ``stale``: Seit der Auswertung sind
     Wortbeiträge dazugekommen — gezeigt wird trotzdem, denn jede Aussage
     stimmt weiter mit ihrer Quelle; der nächste Lauf rechnet nach.
+    ``people``: speech id → ``{slug, name}`` where the speaker has a person
+    page. Looked up on reading, not stored: pages come and spellings change.
     ``None``, wenn weder der eine noch der andere Reiter etwas zu zeigen hat."""
     gruppen = factions(material["speeches"])
     payload = (stored or {}).get("payload") or {"issues": [], "further": {"pro": [], "contra": []}}
@@ -380,7 +412,9 @@ def view(material: dict, stored: dict | None, protocol_urls: dict[int, str]) -> 
         # Beratung (ältere Auswertungen) wäre ein anderes.
         datum = None if q["kind"] == "template" else a.get("date")
         partei = a.get("party") or (party_by_speech.get(q["id"]) if q["kind"] == "speech" else None)
-        return {**a, "date": datum, "party": partei, "source": {"kind": q["kind"], "id": q["id"], "page": q.get("page"), "url": url}}
+        person = (people or {}).get(q["id"]) if q["kind"] == "speech" else None
+        return {**a, "date": datum, "party": partei, "person": person,
+                "source": {"kind": q["kind"], "id": q["id"], "page": q.get("page"), "url": url}}
 
     pro, contra = counts(payload)
     aktuell = sources_hash([s["id"] for s in material["speeches"]], material["template_number"])

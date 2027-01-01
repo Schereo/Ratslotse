@@ -91,9 +91,10 @@ def test_like_wildcards_are_literal(tmp_path):
 def test_search_terms():
     assert search_terms("PAK-Belastung") == [("pak",), ("belastung",)]
     assert search_terms("pak  PAK") == [("pak",)]
-    # Ein Stück mit Ziffer bleibt ganz, Randzeichen fallen weg.
+    # Ein Stück mit Ziffer bleibt ganz, Randzeichen fallen weg, ebenso das
+    # Wort vor der Vorlagennummer.
     assert search_terms("Vorlage 22/0257, Sitzung 31.08.") == [
-        ("22/0257",), ("31.08",), ("vorlage",), ("sitzung",)]
+        ("22/0257",), ("31.08",), ("sitzung",)]
     # Ein einzelner Buchstabe nur, wenn sonst nichts bleibt.
     assert search_terms("N-777 G") == [("n-777",)]
     assert search_terms("G") == [("g",)]
@@ -198,3 +199,15 @@ def test_synonyme_frage_fts_und_tippfehler_rueckfall(tmp_path):
     fts_ids = [r[0] for r in store.search_decisions_fts("Gutscheinsystem", limit=10)]
     assert len(fts_ids) >= 1
     store.close()
+
+
+def test_a_joined_street_name_finds_the_street(tmp_path):
+    store = _store(tmp_path, [
+        ("Radweg an der Cloppenburger Straße", None, None, None),
+        ("Eingabe zur Cloppenburgerstraße", None, None, None),
+        ("Umbau der Kaiserstraße", None, None, None),
+    ])
+    store._conn.executemany("INSERT INTO council_locations (slug, name, kind, updated_at) VALUES (?, ?, 'street', '2026')",
+                            [("cs", "Cloppenburger Straße"), ("ks", "Kaiserstraße")])
+    assert _titles(store, "Cloppenburgerstraße") == ["Eingabe zur Cloppenburgerstraße", "Radweg an der Cloppenburger Straße"]
+    assert _titles(store, "kaiserstrasse") == _titles(store, "Kaiserstraße") == ["Umbau der Kaiserstraße"]

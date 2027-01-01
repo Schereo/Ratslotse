@@ -24,6 +24,7 @@ FASTEMBED_CACHE_PATH=~/.cache/fastembed  # persistent model cache (otherwise /tm
 SIGNUP_REQUIRES_APPROVAL=0            # "1" = new accounts wait for approval in the admin panel (dev)
 FEATURE_FLAGS=                        # feature flags, comma-separated (see kern/features.py); `*` = all (dev)
 APP_RELEASE_STATUS=internal           # iOS app release state for admin stats & logs: `internal` (TestFlight) or `public` (App Store)
+RATSLOTSE_PERSON_LOCKS=~/secrets/person-locks.json  # list of locked people, outside the app folder, 0600 (docs/rules/objections.md); empty = no lock
 INDEXNOW_KEY=                         # prod only: key for IndexNow (council/indexnow.py), e.g. `openssl rand -hex 16`; empty = nothing is reported
 APPLE_BUNDLE_ID=de.ratslotse.app     # Sign in with Apple: aud of the native app (default fits)
 APPLE_SERVICE_ID=de.ratslotse.web    # Sign in with Apple in the browser (Services ID; empty = web flow off)

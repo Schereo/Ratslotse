@@ -1625,7 +1625,12 @@ DEFAULTS: dict[str, dict[str, str]] = {
               auf ganze Mio. „Über 160 Mio. €“ nur, wenn jeder gemeinte Wert darüber liegt und der
               kleinste höchstens ein Zehntel darüber.
             - Schreib einer Teilzahl nie das Ganze zu: Zeigt die Grafik nur den Teilhaushalt, die
-              Steuern oder die Investitionen, sagt der Satz das.
+              Steuern oder die Investitionen, sagt der Satz das. Grenzt die Grafik in ihrer
+              Überschrift ein („am Kreditmarkt“, „Kernhaushalt“), steht das auch im Titel.
+            - „Reihe 1“, „Reihe 2“ in den Daten sind Platzhalter: Nenne, was die Reihe zeigt, wenn
+              Legende oder Text es sicher sagen. Sonst nimm eine andere Grafik.
+            - Eine Entwicklung beginnt dort, wo sich der Wert zum ersten Mal ändert: Nach drei
+              gleichen Werten „setzt“ sich kein Anstieg „fort“, er beginnt.
             - "key_figure": die eine Zahl, die das Auge fangen soll, mit Einheit und einer kurzen
               Beschriftung (höchstens 40 Zeichen, z. B. „Defizit 2027, Plan“).
             - "chart": die Nummer der Grafik ohne das Wort („2.1.1-1“); "page": ihre Seite.

@@ -67,350 +67,350 @@
  "sitzverteilung": [
   {
    "party": "SPD",
-   "name": "Ellberg, Bernhard",
+   "name": "Mandat 1",
    "district": 1,
    "kind": "direkt",
    "votes": 1868
   },
   {
    "party": "SPD",
-   "name": "Finke, Vally",
+   "name": "Mandat 2",
    "district": 1,
    "kind": "Listenplatz 2",
    "votes": 690
   },
   {
    "party": "SPD",
-   "name": "Prange, Ulf",
+   "name": "Mandat 3",
    "district": 2,
    "kind": "direkt",
    "votes": 2299
   },
   {
    "party": "SPD",
-   "name": "Unruh, Bettina",
+   "name": "Mandat 4",
    "district": 2,
    "kind": "Listenplatz 2",
    "votes": 797
   },
   {
    "party": "SPD",
-   "name": "Eilers-Dörfler, Germaid",
+   "name": "Mandat 5",
    "district": 3,
    "kind": "direkt",
    "votes": 1494
   },
   {
    "party": "SPD",
-   "name": "Behrens, Paul",
+   "name": "Mandat 6",
    "district": 3,
    "kind": "Listenplatz 2",
    "votes": 779
   },
   {
    "party": "SPD",
-   "name": "Piechotta, Nicole",
+   "name": "Mandat 7",
    "district": 4,
    "kind": "direkt",
    "votes": 2047
   },
   {
    "party": "SPD",
-   "name": "Conty, Margrit",
+   "name": "Mandat 8",
    "district": 4,
    "kind": "direkt",
    "votes": 1236
   },
   {
    "party": "SPD",
-   "name": "Klein, Thomas",
+   "name": "Mandat 9",
    "district": 4,
    "kind": "Listenplatz 2",
    "votes": 760
   },
   {
    "party": "SPD",
-   "name": "Schröder, Tom",
+   "name": "Mandat 10",
    "district": 4,
    "kind": "Listenplatz 4",
    "votes": 516
   },
   {
    "party": "SPD",
-   "name": "Freymuth, Jens",
+   "name": "Mandat 11",
    "district": 5,
    "kind": "direkt",
    "votes": 1464
   },
   {
    "party": "SPD",
-   "name": "Schnell, Milena Katharina",
+   "name": "Mandat 12",
    "district": 5,
    "kind": "Listenplatz 2",
    "votes": 607
   },
   {
    "party": "SPD",
-   "name": "Meerbothe, Renke",
+   "name": "Mandat 13",
    "district": 5,
    "kind": "Listenplatz 3",
    "votes": 674
   },
   {
    "party": "SPD",
-   "name": "Naber, Hanna",
+   "name": "Mandat 14",
    "district": 6,
    "kind": "direkt",
    "votes": 1556
   },
   {
    "party": "SPD",
-   "name": "Bernhardt, Christina",
+   "name": "Mandat 15",
    "district": 6,
    "kind": "Listenplatz 2",
    "votes": 613
   },
   {
    "party": "CDU",
-   "name": "Klaukien, Olaf",
+   "name": "Mandat 16",
    "district": 1,
    "kind": "direkt",
    "votes": 772
   },
   {
    "party": "CDU",
-   "name": "Baak, Christoph",
+   "name": "Mandat 17",
    "district": 2,
    "kind": "direkt",
    "votes": 1284
   },
   {
    "party": "CDU",
-   "name": "Eickhoff, Annika",
+   "name": "Mandat 18",
    "district": 3,
    "kind": "Listenplatz 1",
    "votes": 783
   },
   {
    "party": "CDU",
-   "name": "Dr. Niewerth-Baumann, Esther",
+   "name": "Mandat 19",
    "district": 4,
    "kind": "direkt",
    "votes": 2429
   },
   {
    "party": "CDU",
-   "name": "Klein-Hennig, Hendrik",
+   "name": "Mandat 20",
    "district": 4,
    "kind": "Listenplatz 2",
    "votes": 659
   },
   {
    "party": "CDU",
-   "name": "Raschke, Klaus",
+   "name": "Mandat 21",
    "district": 5,
    "kind": "direkt",
    "votes": 967
   },
   {
    "party": "CDU",
-   "name": "Woltmann, Barbara",
+   "name": "Mandat 22",
    "district": 5,
    "kind": "Listenplatz 2",
    "votes": 658
   },
   {
    "party": "CDU",
-   "name": "Averbeck, Petra",
+   "name": "Mandat 23",
    "district": 6,
    "kind": "direkt",
    "votes": 1505
   },
   {
    "party": "CDU",
-   "name": "Heß, Hans-Georg",
+   "name": "Mandat 24",
    "district": 6,
    "kind": "Listenplatz 2",
    "votes": 969
   },
   {
    "party": "GRÜNE",
-   "name": "Kruse, Ingrid",
+   "name": "Mandat 25",
    "district": 1,
    "kind": "direkt",
    "votes": 1252
   },
   {
    "party": "GRÜNE",
-   "name": "van Ellen, Thorsten",
+   "name": "Mandat 26",
    "district": 1,
    "kind": "Listenplatz 2",
    "votes": 732
   },
   {
    "party": "GRÜNE",
-   "name": "Hufeland, Andrea",
+   "name": "Mandat 27",
    "district": 1,
    "kind": "Listenplatz 3",
    "votes": 881
   },
   {
    "party": "GRÜNE",
-   "name": "Rohde, Gabriel Oliver",
+   "name": "Mandat 28",
    "district": 2,
    "kind": "direkt",
    "votes": 1043
   },
   {
    "party": "GRÜNE",
-   "name": "Schilling, Rita",
+   "name": "Mandat 29",
    "district": 2,
    "kind": "Listenplatz 1",
    "votes": 1000
   },
   {
    "party": "GRÜNE",
-   "name": "Harms, Tim",
+   "name": "Mandat 30",
    "district": 2,
    "kind": "Listenplatz 3",
    "votes": 363
   },
   {
    "party": "GRÜNE",
-   "name": "Wolff, Christine Berta",
+   "name": "Mandat 31",
    "district": 3,
    "kind": "direkt",
    "votes": 1228
   },
   {
    "party": "GRÜNE",
-   "name": "Wenzel, Michael",
+   "name": "Mandat 32",
    "district": 3,
    "kind": "Listenplatz 2",
    "votes": 602
   },
   {
    "party": "GRÜNE",
-   "name": "Niederstein, Maik",
+   "name": "Mandat 33",
    "district": 3,
    "kind": "Listenplatz 3",
    "votes": 448
   },
   {
    "party": "GRÜNE",
-   "name": "Dr. Alhamwi, Alaa",
+   "name": "Mandat 34",
    "district": 4,
    "kind": "direkt",
    "votes": 828
   },
   {
    "party": "GRÜNE",
-   "name": "Schober-Stockmann, Jutta",
+   "name": "Mandat 35",
    "district": 4,
    "kind": "Listenplatz 1",
    "votes": 801
   },
   {
    "party": "GRÜNE",
-   "name": "Drügemöller, Ruth Regina",
+   "name": "Mandat 36",
    "district": 5,
    "kind": "direkt",
    "votes": 853
   },
   {
    "party": "GRÜNE",
-   "name": "Beerheide, Nicolai",
+   "name": "Mandat 37",
    "district": 5,
    "kind": "Listenplatz 2",
    "votes": 344
   },
   {
    "party": "GRÜNE",
-   "name": "Chahine, Rima",
+   "name": "Mandat 38",
    "district": 6,
    "kind": "direkt",
    "votes": 1010
   },
   {
    "party": "GRÜNE",
-   "name": "Rohe, Sebastian",
+   "name": "Mandat 39",
    "district": 6,
    "kind": "Listenplatz 2",
    "votes": 996
   },
   {
    "party": "GRÜNE",
-   "name": "Küpker, Claudia Petra",
+   "name": "Mandat 40",
    "district": 6,
    "kind": "Listenplatz 3",
    "votes": 468
   },
   {
    "party": "DIE LINKE.",
-   "name": "Höpken, Jonas-Christopher",
+   "name": "Mandat 41",
    "district": 1,
    "kind": "Listenplatz 1",
    "votes": 683
   },
   {
    "party": "DIE LINKE.",
-   "name": "Mohamed Ali, Samira",
+   "name": "Mandat 42",
    "district": 2,
    "kind": "direkt",
    "votes": 891
   },
   {
    "party": "DIE LINKE.",
-   "name": "Dr. Onken, Holger",
+   "name": "Mandat 43",
    "district": 3,
    "kind": "Listenplatz 1",
    "votes": 395
   },
   {
    "party": "DIE LINKE.",
-   "name": "Homann, Christel",
+   "name": "Mandat 44",
    "district": 6,
    "kind": "Listenplatz 1",
    "votes": 174
   },
   {
    "party": "FDP",
-   "name": "Dr. Ratjen-Damerau, Christiane",
+   "name": "Mandat 45",
    "district": 2,
    "kind": "Listenplatz 1",
    "votes": 413
   },
   {
    "party": "FDP",
-   "name": "Schulz, Benno Sönke",
+   "name": "Mandat 46",
    "district": 4,
    "kind": "Listenplatz 1",
    "votes": 287
   },
   {
    "party": "FDP",
-   "name": "Pfeiffer, Daniela",
+   "name": "Mandat 47",
    "district": 6,
    "kind": "Listenplatz 1",
    "votes": 236
   },
   {
    "party": "AfD",
-   "name": "Bernhardt, Lidia",
+   "name": "Mandat 48",
    "district": 5,
    "kind": "Listenplatz 1",
    "votes": 637
   },
   {
    "party": "PIRATEN",
-   "name": "Sander, Andreas",
+   "name": "Mandat 49",
    "district": 2,
    "kind": "direkt",
    "votes": 224
   },
   {
    "party": "Volt",
-   "name": "Lükermann, Jens",
+   "name": "Mandat 50",
    "district": 1,
    "kind": "Listenplatz 1",
    "votes": 213

@@ -12,12 +12,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { ExternalLink, MessageSquareQuote } from "lucide-react";
 import { KiStern } from "@/components/ki-stern";
-import { partyBrand } from "@/components/decision-ui";
+import { PartyMark } from "@/components/decision-ui";
 import { chipMerken } from "@/lib/chip-frage";
 import {
   askHref, attribution, basisLine, countLine, sourceLabel,
   type ItemArguments, type Statement,
 } from "@/lib/punkt-argumente";
+import { personHref } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
 const KICKER = "font-mono text-meta uppercase tracking-[0.06em] text-muted-foreground";
@@ -26,11 +27,18 @@ const DAFUER = "bg-green-50 text-green-700 dark:bg-green-950/40 dark:text-green-
 const DAGEGEN = "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300";
 
 function Aussage({ a, party = true }: { a: Statement; party?: boolean }) {
+  const wer = attribution(a);
   return (
     <li className="[overflow-wrap:anywhere]">
       <p className="text-quelle italic text-foreground">{a.text}</p>
       <p className="mt-1 text-hinweis text-muted-foreground">
-        — {attribution(a, { party })}
+        {party && a.party && <PartyMark party={a.party} className="mr-1.5 align-[0.05em]" />}
+        {a.person
+          ? <Link href={personHref(a.person.slug)} prefetch={false}
+              className="font-medium text-foreground underline decoration-border underline-offset-2 hover:decoration-foreground">{wer.name}</Link>
+          : wer.name}
+        {party && wer.party && ` (${wer.party})`}
+        {wer.place && ` · ${wer.place}`}
         {a.source.url && (
           <>
             {" · "}
@@ -125,15 +133,12 @@ const ERSTE = 3;
 
 function FraktionKarte({ f }: { f: ItemArguments["factions"][number] }) {
   const [alle, setAlle] = useState(false);
-  const brand = partyBrand(f.party);
   const zeigen = alle ? f.statements : f.statements.slice(0, ERSTE);
   const rest = f.statements.length - zeigen.length;
   return (
     <article className="rounded-2xl border border-border bg-card p-5 shadow-sm">
       <h3 className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-display text-base font-semibold text-foreground">
-        {/* Ring: Der CDU-Punkt ist schwarz und verschwände sonst im Dunkeln. */}
-        <span className="h-2.5 w-2.5 flex-none rounded-full ring-1 ring-foreground/25"
-          style={{ backgroundColor: brand?.bg ?? "transparent" }} aria-hidden />
+        <PartyMark party={f.party} />
         {f.party}
         <span className="font-mono text-meta font-normal text-muted-foreground">
           {f.statements.length} {f.statements.length === 1 ? "Wortmeldung" : "Wortmeldungen"}

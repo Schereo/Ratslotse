@@ -651,6 +651,15 @@ CREATE TABLE IF NOT EXISTS council_embeddings (
     model       TEXT
 );
 
+-- Which person locks these data were cleaned for (council/person_lock_apply.py):
+-- the id from the list outside the repository, never a name. A restored or
+-- mirrored database without a current row has to be cleaned again.
+CREATE TABLE IF NOT EXISTS council_person_locks (
+    lock_id    TEXT PRIMARY KEY,
+    status     TEXT NOT NULL,                   -- provisional|final
+    applied_at TEXT NOT NULL
+);
+
 -- Channel generation tokens for embedding matrices and shared read-only mmap files.
 CREATE TABLE IF NOT EXISTS council_vector_generations (
     channel    TEXT PRIMARY KEY,

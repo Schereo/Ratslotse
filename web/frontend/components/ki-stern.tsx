@@ -1,6 +1,7 @@
 "use client";
 
 import { Sparkles } from "lucide-react";
+import { useTapHint } from "@/lib/use-tap-hint";
 import { cn } from "@/lib/utils";
 
 /** Der KI-Funke an einem automatisch erstellten Text (Tims Wunsch
@@ -15,14 +16,15 @@ export function KiStern({ text = "Automatisch aus den Unterlagen erstellt. Verbi
   text?: string;
   className?: string;
 }) {
+  const { open, root, toggle, keys } = useTapHint<HTMLSpanElement>();
   // Der Wortverbinder (U+2060) in einem Bereich ohne Umbruch hält den Stern am
   // letzten Wort: Bei jeder fünfzehnten Breite stand er sonst allein in der
   // nächsten Zeile (gemessen in Chromium, Firefox und WebKit). Ohne den
   // Bereich darum brechen alle drei Browser trotzdem davor um.
   return (
-    <span className="whitespace-nowrap">{"\u2060"}<span className={cn("group/ki relative inline-flex align-[-0.15em]", className)}>
+    <span className="whitespace-nowrap">{"\u2060"}<span ref={root} className={cn("group/ki relative inline-flex align-[-0.15em]", className)}>
       <button type="button" aria-label={text}
-        onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+        onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(); }} {...keys}
         className="relative z-[2] inline-flex h-6 w-6 items-center justify-center rounded-full text-signal-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <Sparkles className="h-3.5 w-3.5" aria-hidden />
       </button>
@@ -32,7 +34,7 @@ export function KiStern({ text = "Automatisch aus den Unterlagen erstellt. Verbi
           "whitespace-normal text-left text-xs font-normal leading-snug text-popover-foreground shadow-lg",
           // `hidden`, nicht `invisible`: Eine unsichtbare Karte nimmt weiter
           // Platz ein und schob am rechten Rand die ganze Seite seitwärts.
-          "hidden maus:group-hover/ki:block group-focus-within/ki:block",
+          open ? "block" : "hidden maus:group-hover/ki:block",
         )}>
         {text}
       </span>

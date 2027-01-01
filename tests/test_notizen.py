@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import base64
 import os
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -176,6 +177,25 @@ def test_fremde_notizen_bleiben_fremd():
     assert b.get("/api/notes").json()["notes"] == []
     b.put("/api/notes/keys", json=KEYS)
     assert b.put(ZIEL, json=NOTE).status_code == 200      # eigene Notiz, kein Konflikt mit der fremden
+
+
+def test_a_note_whose_item_is_gone_can_still_be_deleted():
+    """`council/item_place.py` writes „(entfallen)" behind the number; no page
+    shows such a note any more, so „Meine Notizen" has to be able to delete it,
+    and only the account's own."""
+    owner, other = _konto("a@example.org"), _konto("b@example.org")
+    for c in (owner, other):
+        c.put("/api/notes/keys", json=KEYS)
+        assert c.put(ZIEL, json=NOTE).status_code == 200
+    gone = "4654|Ö 11.1 (entfallen)"
+    with sqlite3.connect(RATSLOTSE_DB) as db:
+        db.execute("UPDATE user_notes SET target_key = ?", (gone,))
+    note = owner.get("/api/notes").json()["notes"][0]
+    assert note["target"]["gone"] is True
+    r = owner.delete(f"/api/notes/agenda_item/{gone}/note?version={note['version']}&key_version=1")
+    assert r.status_code == 204, r.text
+    assert owner.get("/api/notes").json()["notes"] == []
+    assert [n["target_key"] for n in other.get("/api/notes").json()["notes"]] == [gone]
 
 
 def test_neu_anfangen_loescht_schluessel_und_notizen():

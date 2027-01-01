@@ -35,6 +35,7 @@ from ..security import hash_password, verify_password
 from .auth import (_VERIFY_TTL_HOURS, _app_access_token, _code_hash, _neuer_code,
                    _send_email_change_conflict_notice, _send_email_change_link,
                    _send_email_change_notice, _set_auth_cookie, _to_out)
+from .topics import new_topic_decisions
 
 logger = logging.getLogger("ratslotse.web.account")
 
@@ -193,6 +194,7 @@ def set_delivery(
 def delivery_ask(
     user: dict = Depends(require_active),
     store: Store = Depends(get_store),
+    council: CouncilStore = Depends(get_council_store),
 ) -> DeliveryAsk:
     """Soll die App fragen, ob Meldungen per E-Mail kommen dürfen?
 
@@ -203,7 +205,10 @@ def delivery_ask(
     """
     # `cast` wie bei den Admin-Zahlen: Der Store baut ein `dict`, die Form hält
     # `DeliveryAsk` in `antworten.py` fest — `kern/` kennt `app` nicht.
-    return cast("DeliveryAsk", store.delivery_ask(user["id"]))
+    ask = store.delivery_ask(user["id"])
+    if ask["missed"]:  # the same number as in the menu
+        ask["missed"] = len(new_topic_decisions(store, council, user["id"]))
+    return cast("DeliveryAsk", ask)
 
 
 @router.get("/notifications")
@@ -219,7 +224,8 @@ def get_notifications(
     """
     from kern import features
     from kern.notify import (NACHTRUHE_AB, NACHTRUHE_BIS, NOTIFY_DEFAULTS, NOTIFY_FEATURE,
-                             NOTIFY_LABELS, NOTIFY_PARENT, TAGESGRENZE, vorgaben_fuer)
+                             NOTIFY_GROUP, NOTIFY_LABELS, NOTIFY_PARENT, NOTIFY_SAMPLE,
+                             TAGESGRENZE, vorgaben_fuer)
 
     gesetzt = store.get_notify_prefs(user["id"])
     # Vorgaben je Konto, nicht je Deployment: Ein Ratsmandat schaltet die
@@ -231,7 +237,10 @@ def get_notifications(
              "default": vorgaben[k], "enabled": bool(gesetzt.get(k, vorgaben[k])),
              # Unter-Option: wirkt nur, solange der Eltern-Anlass an ist — die
              # Oberfläche rückt sie ein und graut sie entsprechend aus.
-             "parent": NOTIFY_PARENT.get(k)}
+             "parent": NOTIFY_PARENT.get(k),
+             "group": NOTIFY_GROUP[k],
+             "when": NOTIFY_SAMPLE[k][0],
+             "sample": {"title": NOTIFY_SAMPLE[k][1], "body": NOTIFY_SAMPLE[k][2]}}
             for k in NOTIFY_DEFAULTS
             if k not in NOTIFY_FEATURE or features.an(NOTIFY_FEATURE[k])
         ],

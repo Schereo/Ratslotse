@@ -214,23 +214,6 @@ export function Ablesekarte({
               />
             </span>
           )}
-          {nebenwerte && nebenwerte.length > 0 && (
-            <p className="mt-1 flex flex-wrap gap-x-3.5 gap-y-0.5 text-[11.5px] leading-snug">
-              {nebenwerte.map((w) => (
-                <span key={w.label} className="inline-flex items-baseline gap-1.5">
-                  {w.farbe && (
-                    <span aria-hidden="true" className="h-2 w-2 flex-none translate-y-[-1px] self-center rounded-full"
-                      style={{ background: w.farbe }} />
-                  )}
-                  <span className="text-muted-foreground">{w.label}</span>
-                  {/* `whitespace-nowrap`: Der Betrag trägt seine Einheit, und
-                      die darf NIE von ihrer Zahl abreißen. */}
-                  <span className={cn("whitespace-nowrap font-semibold tabular-nums",
-                                      w.signal ? "text-signal-ink" : "text-foreground")}>{w.value}</span>
-                </span>
-              ))}
-            </p>
-          )}
         </div>
         {/* max-w + umbrechendes Etikett: „Ordentliche Aufwendungen des
             Ergebnishaushalts" stand bis 10/2026 in EINER Zeile und schob
@@ -251,6 +234,25 @@ export function Ablesekarte({
           )}
         </div>
       </div>
+      {/* Eine eigene Zeile über die ganze Breite: Neben der Hauptzahl war am
+          Telefon kein Platz, sechs Arten liefen in die Summe hinein. */}
+      {nebenwerte && nebenwerte.length > 0 && (
+        <p className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-0.5 text-[11.5px] leading-snug">
+          {nebenwerte.map((w) => (
+            <span key={w.label} className="inline-flex items-baseline gap-1.5">
+              {w.farbe && (
+                <span aria-hidden="true" className="h-2 w-2 flex-none translate-y-[-1px] self-center rounded-full"
+                  style={{ background: w.farbe }} />
+              )}
+              <span className="text-muted-foreground">{w.label}</span>
+              {/* `whitespace-nowrap`: Der Betrag trägt seine Einheit, und
+                  die darf NIE von ihrer Zahl abreißen. */}
+              <span className={cn("whitespace-nowrap font-semibold tabular-nums",
+                                  w.signal ? "text-signal-ink" : "text-foreground")}>{w.value}</span>
+            </span>
+          ))}
+        </p>
+      )}
       {anmerkung && (
         <p className="mt-1.5 max-w-[76ch] border-t border-border/60 pt-1.5 text-[11.5px] leading-relaxed text-foreground/85">
           <span aria-hidden="true" className="mr-1 font-mono text-[10px] font-semibold text-foreground/70">ⓘ</span>

@@ -39,6 +39,8 @@
 // selbst; hier stand bis 16.08. „endet 2023", was mit dem Nachziehen der
 // Jahrgänge 2024/25 (#548) still falsch wurde.
 
+import { AbrufFehler } from "@/components/abruf-fehler";
+import { AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import { useMemo } from "react";
 import Link from "next/link";
 import { ChevronRight, Scale } from "lucide-react";
@@ -119,7 +121,7 @@ type Zeile = {
 const FELDER = ["years", "product_years"] as const;
 
 export default function PflichtPage() {
-  const { data, loading } = useFetch<HaushaltAuswahl<typeof FELDER[number]>>(haushaltUrl(FELDER));
+  const { data, loading, error, refetch } = useFetch<HaushaltAuswahl<typeof FELDER[number]>>(haushaltUrl(FELDER));
 
   // Der erste Jahrgang kommt ebenfalls aus den Daten. „2018" als feste Zahl in
   // den Satz zu schreiben hieße, beim nächsten Nachzug still zu lügen.
@@ -129,7 +131,7 @@ export default function PflichtPage() {
   // Abruf startet damit zusammen mit der Übersicht statt erst nach ihr (eine
   // Wasserfall-Stufe weniger); ohne Produktebene kommt ein 404 und
   // `produktdaten` bleibt leer.
-  const { data: produktdaten } = useFetch<ProdukteAntwort>(ADOPTED_PRODUCTS_URL);
+  const { data: produktdaten, loading: produkteLaden } = useFetch<ProdukteAntwort>(ADOPTED_PRODUCTS_URL);
   const produktJahr = produktdaten?.year ?? null;
 
   const befunde = useMemo<Map<BereichSchluessel, SpielraumBefund>>(
@@ -139,8 +141,10 @@ export default function PflichtPage() {
     [produktdaten, produktJahr],
   );
 
-  if (loading || !data) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">Wird geladen …</div>;
+  if (gescheitert(data, error)) return <AbrufFehler error={error} onRetry={refetch} />;
+  // Both at once: the bars grow with the products, and what is below would jump.
+  if (loading || produkteLaden || !data) {
+    return <AbschnittLaedt />;
   }
 
   const years = jahreSortiert(data);
@@ -219,7 +223,7 @@ export default function PflichtPage() {
       </div>
 
       <div className="flex items-start justify-between gap-5">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <SchrittKicker href="/haushalt/pflicht" />
           <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-[25px]">Pflichtausgaben und Spielraum</h1>
         </div>
@@ -237,7 +241,7 @@ export default function PflichtPage() {
         return (
           <Seitenbuehne
             kicker={`Anteil an allen Ausgaben · Plan ${year}`}
-            zahl={<><ZaehlZahl value={pflichtProzent} nachkomma={0} />&#8239;% der Ausgaben
+            zahl={<><span className="whitespace-nowrap"><ZaehlZahl value={pflichtProzent} nachkomma={0} />&#8239;%</span> der Ausgaben
               sind Pflicht oder Pflicht mit Spielraum</>}
             sub={weicht.length > 0
               ? `bei ${weicht.length} von ${geprueft.length} Bereichen sieht die Verwaltung es selbst anders`

@@ -14,12 +14,13 @@
    or by link (anyone who has it). Whoever has the note open hands the key
    over to an account that accepted — automatically, in the background. */
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import * as Y from "yjs";
 import { Awareness } from "y-protocols/awareness";
 import { Check, Copy, Link2, Loader2, LogOut, Share2, Trash2, UserPlus, Users, X } from "lucide-react";
 import { Aufklapp } from "@/components/aufklapp";
 import { NoteField } from "@/components/notiz/note-field";
+import { toast } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import type { NoteDocument } from "@/lib/doc-ref";
 import { makeInvite, unwrapForMe, type NoteKey } from "@/lib/shared-note-crypto";
@@ -33,8 +34,19 @@ type Ticket = ApiAntwort<"/shared-notes/{note_id}/ticket", "post">;
 type Invite = ApiAntwort<"/shared-notes/{note_id}/invites", "post">;
 
 const FARBEN = ["#0e7490", "#b45309", "#7c3aed", "#be123c", "#15803d", "#1d4ed8", "#a21caf", "#4d7c0f"];
-/** Eine feste Farbe je Konto — Cursor und Punkt in der Mitgliederliste passen zusammen. */
-export const farbe = (userId: number) => FARBEN[Math.abs(userId) % FARBEN.length];
+/** One colour per member, the same for cursor and dot, on every device. Each
+ *  account has its own; whoever joined later and finds it taken gets the next
+ *  free one — two people writing together used to look alike by chance. */
+function farbe(members: SharedNote["members"], userId: number): string {
+  const taken = new Set<number>();
+  for (const m of members) {
+    let i = Math.abs(m.user_id) % FARBEN.length;
+    if (taken.size < FARBEN.length) while (taken.has(i)) i = (i + 1) % FARBEN.length;
+    if (m.user_id === userId) return FARBEN[i];
+    taken.add(i);
+  }
+  return FARBEN[Math.abs(userId) % FARBEN.length];
+}
 
 const KNOPF = "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-foreground hover:bg-accent desk:min-h-9";
 
@@ -50,6 +62,8 @@ export interface SharedNoteViewProps {
   seed?: string;
   /** Die Liste neu holen (Mitglied entfernt, verlassen, gelöscht). */
   onChanged: () => void;
+  /** Rechts in der Zeile unter dem Feld (im Web das Schloss). */
+  corner?: ReactNode;
 }
 
 export default function SharedNoteView(props: SharedNoteViewProps) {
@@ -71,7 +85,7 @@ export default function SharedNoteView(props: SharedNoteViewProps) {
   return <Live key={note.id} {...props} nk={nk} />;
 }
 
-function Live({ note, nk, dk, keyVersion, meId, meName, rows, documents, seed, onChanged }: SharedNoteViewProps & { nk: NoteKey }) {
+function Live({ note, nk, dk, keyVersion, meId, meName, rows, documents, seed, onChanged, corner }: SharedNoteViewProps & { nk: NoteKey }) {
   // Dokument, Anwesenheit und Verbindung entstehen und vergehen ZUSAMMEN in
   // einem Effekt. Mit useMemo plus eigenem Aufräum-Effekt zerstörte der
   // doppelte Effektlauf im StrictMode die Anwesenheit gleich nach dem
@@ -105,7 +119,11 @@ function Live({ note, nk, dk, keyVersion, meId, meName, rows, documents, seed, o
       onStatus: (s) => {
         setStatus(s);
         if (s === "online") setSynced(true);
-        if (s === "removed") onChangedRef.current();
+        if (s === "removed") {
+          // The view closes at once; without a word the text would seem lost.
+          toast("Du hast keinen Zugriff mehr auf die gemeinsame Notiz.");
+          onChangedRef.current();
+        }
       },
       onPresence: setOnline,
       onPending: () => onChangedRef.current(),
@@ -142,7 +160,8 @@ function Live({ note, nk, dk, keyVersion, meId, meName, rows, documents, seed, o
   const unbekannt = online.filter((id) => !note.members.some((m) => m.user_id === id)).join(",");
   useEffect(() => { if (unbekannt) onChangedRef.current(); }, [unbekannt]);
 
-  const user = useMemo(() => ({ name: meName, color: farbe(meId) }), [meName, meId]);
+  const meineFarbe = farbe(note.members, meId);
+  const user = useMemo(() => ({ name: meName, color: meineFarbe }), [meName, meineFarbe]);
   const collab = useMemo(() => (sitzung ? { ...sitzung, user, synced, seed } : null), [sitzung, user, synced, seed]);
   const andere = online.filter((id) => id !== meId).length;
   const zustand = status === "online"
@@ -163,7 +182,7 @@ function Live({ note, nk, dk, keyVersion, meId, meName, rows, documents, seed, o
           {note.members.map((m) => (
             <li key={m.user_id} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2 py-0.5 text-xs text-foreground">
               <span aria-hidden className={cn("h-2 w-2 rounded-full", online.includes(m.user_id) ? "" : "opacity-30")}
-                style={{ backgroundColor: farbe(m.user_id) }} />
+                style={{ backgroundColor: farbe(note.members, m.user_id) }} />
               {m.user_id === meId ? "Du" : m.display_name}
               <span className="sr-only">{online.includes(m.user_id) ? " (gerade dabei)" : ""}</span>
             </li>
@@ -201,8 +220,11 @@ function Live({ note, nk, dk, keyVersion, meId, meName, rows, documents, seed, o
           rows={rows} disabled={status === "removed"} documents={documents} collab={collab}
           placeholder="Was wollt ihr euch zu diesem Punkt gemeinsam merken?" />
       )}
-      <p className={cn("mt-1 min-h-5 text-meta", status === "offline" ? "text-amber-700 dark:text-amber-300" : "text-muted-foreground")}
-        aria-live="polite">{zustand}</p>
+      <div className="mt-1.5 flex items-start justify-between gap-2">
+        <p className={cn("min-h-6 min-w-0 py-0.5 text-meta", status === "offline" ? "text-amber-700 dark:text-amber-300" : "text-muted-foreground")}
+          aria-live="polite">{zustand}</p>
+        {corner}
+      </div>
     </div>
   );
 }
@@ -231,7 +253,7 @@ const datum = (iso: string) => new Date(iso.endsWith("Z") ? iso : `${iso}Z`).toL
   { day: "numeric", month: "long" });
 
 const PRIMAER = "inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60";
-const FELD = "h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-3 text-sm";
+const FELD = "h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-3 text-base maus:text-sm";
 
 function EinladenInhalt({ note, nk, doc, meId, onDone }: {
   note: SharedNote; nk: NoteKey; doc: Y.Doc; meId: number; onDone: () => void;
@@ -241,6 +263,13 @@ function EinladenInhalt({ note, nk, doc, meId, onDone }: {
   const [sendet, setSendet] = useState(false);
   const [fehler, setFehler] = useState<string | null>(null);
   const [link, setLink] = useState<{ url: string; invite: Invite } | null>(null);
+  // Endet eine Mitgliedschaft, endet auch der Link, der hier noch steht.
+  const mitglieder = note.members.length;
+  const [zuletzt, setZuletzt] = useState(mitglieder);
+  if (zuletzt !== mitglieder) {
+    setZuletzt(mitglieder);
+    if (mitglieder < zuletzt) setLink(null);
+  }
   const [entsteht, setEntsteht] = useState(false);
   const [kopiert, setKopiert] = useState(false);
 
@@ -335,7 +364,7 @@ function EinladenInhalt({ note, nk, doc, meId, onDone }: {
           <div className="flex gap-2">
             <label className="contents">
               <span className="sr-only">Einladungslink</span>
-              <input readOnly value={link.url} onFocus={(e) => e.currentTarget.select()} className={cn(FELD, "font-mono text-xs")} />
+              <input readOnly value={link.url} onFocus={(e) => e.currentTarget.select()} className={cn(FELD, "font-mono maus:text-xs")} />
             </label>
             <button type="button" onClick={kopieren} className={PRIMAER} aria-label={kopiert ? "Kopiert" : "Link kopieren"}>
               {kopiert ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
@@ -381,7 +410,7 @@ function MitgliederInhalt({ note, meId, online, onDone }: {
         {note.members.map((m) => (
           <li key={m.user_id} className="flex min-h-11 items-center gap-2 py-1 text-sm">
             <span aria-hidden className={cn("h-2.5 w-2.5 rounded-full", online.includes(m.user_id) ? "" : "opacity-30")}
-              style={{ backgroundColor: farbe(m.user_id) }} />
+              style={{ backgroundColor: farbe(note.members, m.user_id) }} />
             <span className="min-w-0 flex-1 truncate text-foreground">
               {m.user_id === meId ? `${m.display_name} (du)` : m.display_name}
               {m.role === "owner" && <span className="ml-1.5 text-xs text-muted-foreground">leitet</span>}
@@ -413,7 +442,7 @@ function MitgliederInhalt({ note, meId, online, onDone }: {
                 className="inline-flex h-11 items-center rounded-lg bg-destructive px-4 text-sm font-medium text-destructive-foreground hover:bg-destructive/90">
                 Löschen
               </button>
-              <button type="button" className={KNOPF} onClick={() => setLoeschen(false)}>Abbrechen</button>
+              <button type="button" autoFocus className={KNOPF} onClick={() => setLoeschen(false)}>Abbrechen</button>
             </div>
           )}
         </div>

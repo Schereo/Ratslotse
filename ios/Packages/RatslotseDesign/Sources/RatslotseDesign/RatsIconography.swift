@@ -154,6 +154,7 @@ public enum RatsGlyph: Sendable, Equatable {
     case square
     case thumbsUp
     case volume2
+    case volumeX
     case x
     case bug
     // Die Zeichen vor den Abschnitten des Berichts aus Bausteinen.
@@ -163,6 +164,25 @@ public enum RatsGlyph: Sendable, Equatable {
     case route
     case table2
     case vote
+    // Die Zeichen des „Kurses der Sitzung" (`council/course.py::ICONS`).
+    case anchor
+    case ban
+    case bike
+    case droplets
+    case filePen
+    case flaskConical
+    case folderOpen
+    case gauge
+    case megaphone
+    case messageCircleQuestion
+    case notebookPen
+    case plane
+    case signpost
+    case squareParking
+    case star
+    case ticket
+    case userPlus
+    case wind
 
     /// SF-Symbol-Name statt Asset — nur für `appleLogo` gesetzt.
     fileprivate var systemSymbolName: String? {
@@ -315,6 +335,7 @@ public enum RatsGlyph: Sendable, Equatable {
         case .square: "LucideSquare"
         case .thumbsUp: "LucideThumbsUp"
         case .volume2: "LucideVolume2"
+        case .volumeX: "LucideVolumeX"
         case .x: "LucideX"
         case .bug: "LucideBug"
         case .arrowDown: "LucideArrowDown"
@@ -323,6 +344,24 @@ public enum RatsGlyph: Sendable, Equatable {
         case .route: "LucideRoute"
         case .table2: "LucideTable2"
         case .vote: "LucideVote"
+        case .anchor: "LucideAnchor"
+        case .ban: "LucideBan"
+        case .bike: "LucideBike"
+        case .droplets: "LucideDroplets"
+        case .filePen: "LucideFilePen"
+        case .flaskConical: "LucideFlaskConical"
+        case .folderOpen: "LucideFolderOpen"
+        case .gauge: "LucideGauge"
+        case .megaphone: "LucideMegaphone"
+        case .messageCircleQuestion: "LucideMessageCircleQuestion"
+        case .notebookPen: "LucideNotebookPen"
+        case .plane: "LucidePlane"
+        case .signpost: "LucideSignpost"
+        case .squareParking: "LucideSquareParking"
+        case .star: "LucideStar"
+        case .ticket: "LucideTicket"
+        case .userPlus: "LucideUserPlus"
+        case .wind: "LucideWind"
         }
     }
 }

@@ -131,7 +131,7 @@ _BILD_ALEXANDER = DossierImage(
     file="bahnuebergang-alexanderstrasse-2018",
     credit="Foto: JoachimKohler-HB, 2018, CC BY-SA 4.0, Ausschnitt",
     credit_url="https://commons.wikimedia.org/wiki/File:Beschrankter_Bahn%C3%BCbergang_Alexanderstra%C3%9Fe_in_Oldenburg.jpg",
-    caption="Alexanderstr.")
+    caption="Brücke")
 _BILD_HUNTE = DossierImage(
     0, 0, "Ein roter Regionalzug fährt über die Klappbrücke der Bahn an der Hunte",
     file="huntebruecke-2026",
@@ -664,6 +664,7 @@ THEMENAKTE = Themenakte(
         "Bahnübergänge in Oldenburg: was Am Stadtrand gebaut wird, wann die Alexanderstraße wieder frei ist und wie es "
         "an der Stedinger Straße und in Krusenbusch weitergeht."
     ),
+    search_terms=("Bahnübergang",),
     public_lead=(
         "Am Stadtrand in Ofenerdiek kommen 2027 automatische Schranken. An der Alexanderstraße fährt der Zug schon über "
         "eine Brücke."

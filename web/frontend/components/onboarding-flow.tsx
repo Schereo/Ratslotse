@@ -12,6 +12,7 @@ import { Button, Input, toast } from "@/components/ui";
 import { Mascot, type MascotPose } from "@/components/mascot";
 import { committeeExplains, committeeIcon, committeeImage, committeeRank, shortCommittee } from "@/lib/committees";
 import { useAuth } from "@/lib/auth";
+import { useFeature } from "@/lib/features";
 import { TopicSheet, type Described } from "@/components/topic-sheet";
 import { merkeEinladung } from "@/lib/tour-einladung";
 import { StadtteilKarteGrund } from "@/components/stadtteil-karte-grund";
@@ -708,6 +709,8 @@ function StadtteilStep({ onNext }: { onNext: () => void }) {
   // Anzeige folgt sofort dieser Absicht, nicht erst der Server-Antwort.
   const [unterwegs, setUnterwegs] = useState<Map<string, boolean>>(() => new Map());
 
+  // The name of the place where topics live, as the page itself says it.
+  const topicsPage = useFeature("bescheid") ? "Was du verfolgst" : "Meine Themen";
   const orte = useOrtsbereiche();
   const topics = useQuery({ queryKey: ["topics"], queryFn: () => api.get<TopicRow[]>("/topics") });
   const [anlegend, setAnlegend] = useState<string | null>(null);
@@ -871,7 +874,7 @@ function StadtteilStep({ onNext }: { onNext: () => void }) {
           <Check className="mt-px h-3.5 w-3.5 shrink-0" />
           <span>
             {gewaehlt.map((o) => o.name).join(", ")} {gewaehlt.length === 1 ? "steht" : "stehen"} ab
-            jetzt unter „Deine Themen". Darunter siehst du, was dort gerade läuft.
+            jetzt unter „{topicsPage}“. Darunter siehst du, was dort gerade läuft.
           </span>
         </p>
       ) : (
@@ -1240,8 +1243,8 @@ function istPlannummer(name: string): boolean {
   return /\b(?:vorhabenbezogener\s+)?(?:bebauungs|flächennutzungs)plan\s+[\dSNOWM]/i.test(name);
 }
 
-/** Die Stadtthemen als Kacheln mit Bild — flach gezeichnet, dünne Kontur, Markenfarben, und
- *  manchmal spielt ein Gast aus Lottis Welt mit (`public/themen/`, erzeugt von `scripts/themen_grafiken.py`).
+/** Die Stadtthemen als Kacheln mit Bild — kleine matte 3D-Szenen, in denen Lotti und ihre
+ *  Küken mitspielen (`public/themen/`; Szenen in ratslotse-social, `studio/blender/zeichen_themen.py`).
  *
  *  Kacheln statt Pillen, seit Neue Konten fast nur Stadtteile wählten
  *  (30.09.2026): „Bus und Bahn" als Text neben einem Stadtteil ist abstrakt, ein
@@ -1742,6 +1745,8 @@ function HakenStep({ onDone }: { onDone: () => void }) {
   const qc = useQueryClient();
   const [busy, setBusy] = useState<string | null>(null);
   const [gewaehlt, setGewaehlt] = useState<string[]>([]);
+  // The name of the place where topics live, as the page itself says it.
+  const topicsPage = useFeature("bescheid") ? "Was du verfolgst" : "Meine Themen";
   const stadt = useQuery({
     queryKey: ["topic-suggestions", "city"],
     queryFn: () => api.get<VorschlagsAntwort>("/topics/suggestions?citywide=0&city=1").then((d) => d.city),
@@ -1777,7 +1782,7 @@ function HakenStep({ onDone }: { onDone: () => void }) {
         <div className="flex items-center justify-between gap-6">
           <span className="min-w-0 text-[12px] text-muted-foreground">
             {gewaehlt.length === 0
-              ? "Kein Zwang — unter „Meine Themen“ geht es jederzeit."
+              ? `Kein Zwang — unter „${topicsPage}“ geht es jederzeit.`
               : gewaehlt.length === 1
                 ? `„${gewaehlt[0]}“ ist angelegt.`
                 : `${gewaehlt.length} Themen sind angelegt.`}
@@ -1803,7 +1808,7 @@ function HakenStep({ onDone }: { onDone: () => void }) {
         </div>
       ) : vorschlaege.length === 0 ? (
         <p className="mt-3 text-[13px] text-muted-foreground">
-          Unter „Meine Themen" legst du jederzeit eines an.
+          Unter „{topicsPage}“ legst du jederzeit eines an.
         </p>
       ) : (
         <ul className="mt-3 flex flex-col gap-2">

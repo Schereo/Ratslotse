@@ -363,7 +363,7 @@ struct ElectionDistrictDetail: View {
         } else {
             text = "Gleichstand an der Spitze."
         }
-        if let turnout = district.turnoutPct { text += " Beteiligung \(electionPercent(turnout))." }
+        if let turnout = district.turnoutPct { text += " Beteiligung im Wahllokal \(electionPercent(turnout)), ohne Briefwahl." }
         return text
     }
 }

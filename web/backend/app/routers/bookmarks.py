@@ -23,6 +23,9 @@ class BookmarkIn(BaseModel):
     ksinr: int | None = None
     item_number: str | None = None
     decision_id: int | None = None
+    #: Bookmark an agenda item and ask for its result in the same call (the
+    #: bell on the item page). Only turns the hint on; ``None`` leaves it alone.
+    notify_result: bool | None = None
 
 
 class BookmarkNotificationIn(BaseModel):
@@ -38,12 +41,16 @@ def _subtitle(session: dict | None, item_number: str | None = None) -> str:
     return " · ".join(x for x in bits if x)
 
 
-def _existing_agenda_bookmark(rows: list[dict], ksinr: int, item: dict) -> dict | None:
+def _existing_agenda_bookmark(rows: list[dict], ksinr: int, item: dict, items: list[dict]) -> dict | None:
     """Denselben TOP trotz geänderter Nummer wiedererkennen.
 
     Two items with different templates are never the same, whatever their title
     ("Annahme von Zuwendungen durch den Rat" stands on an agenda twice); without
-    a template, title and number decide. "DZT 1" is not "Ö 1"."""
+    a template, title and number decide. "DZT 1" is not "Ö 1".
+
+    The number alone only counts while the remembered item stands nowhere else
+    on the agenda (``items``): after a new item moved everything down by one,
+    "Ö 6" is the neighbour of what was remembered as "Ö 6"."""
     def prefix(nr: str | None) -> str:
         return re.sub(r"[\d.\s]", "", str(nr or "")).upper()
 
@@ -60,7 +67,8 @@ def _existing_agenda_bookmark(rows: list[dict], ksinr: int, item: dict) -> dict 
         if bookmark_logic.normalized_title(row.get("title")) == bookmark_logic.normalized_title(item.get("title")):
             return row
         if bookmark_logic.top_number(row.get("item_number")) == bookmark_logic.top_number(item.get("item_number")) \
-                and prefix(row.get("item_number")) == prefix(item.get("item_number")):
+                and prefix(row.get("item_number")) == prefix(item.get("item_number")) \
+                and bookmark_logic.find_agenda_item(row, items) is item:
             return row
     return None
 
@@ -100,6 +108,18 @@ def list_bookmarks(user: dict = Depends(require_active),
     return {"bookmarks": out}
 
 
+def _switch_result_hint(store: Store, owner_id: int, row: dict, enabled: bool, client: str) -> dict:
+    """Set the hint for the result and count it when it really goes on — not
+    when a second tap says the same thing again, and not twice for on, off and
+    on again (measurement ``bescheid``)."""
+    updated = store.set_bookmark_result_notification(owner_id, row["id"], enabled) or row
+    if enabled and not row.get("notify_result"):
+        store.record_activity(owner_id, "result_hint", client)
+    elif not enabled and row.get("notify_result"):
+        store.take_back_activity(owner_id, "result_hint")
+    return updated
+
+
 @router.post("", status_code=status.HTTP_201_CREATED)
 def create_bookmark(payload: BookmarkIn,
                     request: Request,
@@ -137,17 +157,27 @@ def create_bookmark(payload: BookmarkIn,
                 "Dieser Oberpunkt fasst mehrere Unterpunkte zusammen. "
                 "Bitte merke einen konkreten Unterpunkt.",
             )
-        existing = _existing_agenda_bookmark(ratslotse.get_bookmarks(owner_id), payload.ksinr, item)
+        existing = _existing_agenda_bookmark(ratslotse.get_bookmarks(owner_id), payload.ksinr, item, items)
         if existing:
-            return bookmark_logic.enrich_bookmark(existing, council)
+            entry = bookmark_logic.enrich_bookmark(existing, council)
+            if payload.notify_result and existing["kind"] == "agenda_item" and not entry.get("decision"):
+                entry = bookmark_logic.enrich_bookmark(
+                    _switch_result_hint(ratslotse, owner_id, existing, True, client_kind(request)), council)
+            return entry
         identity = item.get("kvonr") or item["item_number"]
+        target_key = f"agenda_item:{payload.ksinr}:{identity}"
+        if any(r["target_key"] == target_key for r in ratslotse.get_bookmarks(owner_id)):
+            # Remembered under this number before the agenda moved: that entry
+            # stays with its item, this one gets a key of its own.
+            target_key += f":{bookmark_logic.normalized_title(item['title'])}"
         row = ratslotse.add_bookmark(
-            owner_id, kind="agenda_item",
-            target_key=f"agenda_item:{payload.ksinr}:{identity}",
+            owner_id, kind="agenda_item", target_key=target_key,
             ksinr=payload.ksinr, item_number=item["item_number"], kvonr=item.get("kvonr"),
             template_number=item.get("template_number") or "", title=item["title"],
             subtitle=_subtitle(session, item["item_number"]),
         )
+        if payload.notify_result and not bookmark_logic.enrich_bookmark(row, council).get("decision"):
+            row = _switch_result_hint(ratslotse, owner_id, row, True, client_kind(request))
 
     else:
         if payload.decision_id is None:
@@ -184,6 +214,7 @@ def create_bookmark(payload: BookmarkIn,
 
 @router.put("/{bookmark_id}/notification")
 def set_notification(bookmark_id: int, payload: BookmarkNotificationIn,
+                     request: Request,
                      user: dict = Depends(require_active),
                      ratslotse: Store = Depends(get_store),
                      council: CouncilStore = Depends(get_council_store)) -> BookmarkEntry:
@@ -201,13 +232,15 @@ def set_notification(bookmark_id: int, payload: BookmarkNotificationIn,
         )
     if payload.notify_result and entry.get("decision"):
         raise HTTPException(status.HTTP_409_CONFLICT, "Das Ergebnis liegt bereits vor.")
-    updated = ratslotse.set_bookmark_result_notification(user["id"], bookmark_id,
-                                                   payload.notify_result)
+    updated = _switch_result_hint(ratslotse, user["id"], row, payload.notify_result, client_kind(request))
     return bookmark_logic.enrich_bookmark(updated, council)
 
 
 @router.delete("/{bookmark_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_bookmark(bookmark_id: int, user: dict = Depends(require_active),
                     ratslotse: Store = Depends(get_store)) -> None:
+    row = ratslotse.get_bookmark_for_owner(user["id"], bookmark_id)
     if not ratslotse.delete_bookmark(user["id"], bookmark_id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Merkeintrag nicht gefunden.")
+    if row and row["notify_result"] and not row["result_notified_at"]:
+        ratslotse.take_back_activity(user["id"], "result_hint")  # the hint goes with it

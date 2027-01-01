@@ -3,7 +3,8 @@ import RatslotseDesign
 import SwiftUI
 
 /// „Meine Notizen" (Mehr → Für dich, Schalter `notizen`): alle eigenen
-/// Notizen auf einen Blick, wie sie geschützt sind, und der Export.
+/// Notizen auf einen Blick und der Export; wie sie geschützt sind, steht
+/// als Fußnote darunter.
 ///
 /// Bis 12/2026 gab es keine Übersicht — Notizen standen nur an ihrem Punkt
 /// oder Beschluss, und unter „Notizen" in den Einstellungen lagen Passkeys,
@@ -40,8 +41,8 @@ struct NotesOverviewView: View {
                         if !notes.isEmpty { privateSection(notes) }
                         if !shared.isEmpty { sharedSection }
                     }
-                    protection.id("schutz")
                     if !notes.isEmpty { exportButton }
+                    protection.id("schutz")
                 } else if let error {
                     ErrorCard(message: error) { Task { await load() } }
                 } else {
@@ -124,7 +125,7 @@ struct NotesOverviewView: View {
             VStack(spacing: 0) {
                 ForEach(Array(notes.enumerated()), id: \.offset) { index, note in
                     if index > 0 { Rectangle().fill(RatsColor.separator).frame(height: 1).padding(.leading, 50) }
-                    Button { open(kind: note.targetKind, key: note.targetKey) } label: {
+                    Button { open(note) } label: {
                         row(glyph: glyph(note.targetKind), title: note.target?.title ?? fallback(note.targetKind),
                             meta: meta(note.target, kind: note.targetKind, updatedAt: note.updatedAt,
                                        transcript: note.kind == "transcript")) {
@@ -225,40 +226,27 @@ struct NotesOverviewView: View {
 
     // MARK: Protection, export
 
-    /// How they are protected — three plain sentences, no terms of the trade.
+    /// How they are protected — a footnote, not a card (Tim, 28.12.2026).
     private var protection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            MonoKicker("So sind sie geschützt")
-            VStack(alignment: .leading, spacing: 11) {
-                fact(.lock, "Verschlüsselt auf deinem Gerät, bevor sie gespeichert werden.")
-                fact(.eyeOff, "Ratslotse sieht davon nur unlesbare Zeichen.")
-                fact(.clock, "Öffnen mit \(DeviceUnlock.name). Nach fünf Minuten im Hintergrund wieder zu.")
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 7) {
+                RatsIcon(.lock, size: 11)
+                Text("Auf deinem Gerät verschlüsselt, Ratslotse kann sie nicht lesen.")
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .foregroundStyle(RatsColor.secondary)
             Button { showsAccess = true } label: {
-                HStack(spacing: 6) {
-                    Text("Zugang verwalten")
-                    RatsIcon(.chevronRight, size: 12)
-                }
-                .font(RatsFont.body(13, weight: .semibold))
-                .foregroundStyle(RatsColor.primary)
-                .frame(minHeight: 36)
+                Text("Zugang verwalten")
+                    .underline()
+                    .foregroundStyle(RatsColor.secondary)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(RatsPlainButtonStyle())
+            .padding(.leading, 18)
         }
+        .font(RatsFont.body(12))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .ratsCard()
-    }
-
-    private func fact(_ glyph: RatsGlyph, _ text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            RatsIcon(glyph, size: 13)
-                .foregroundStyle(RatsColor.primary)
-                .frame(width: 18)
-            Text(text)
-                .font(RatsFont.body(13.5))
-                .foregroundStyle(RatsColor.bodyText)
-                .fixedSize(horizontal: false, vertical: true)
-        }
     }
 
     @ViewBuilder
@@ -308,6 +296,16 @@ struct NotesOverviewView: View {
 
     // MARK: Steps
 
+    /// A transcript stands where it was written: in „Mitlesen", at its item.
+    private func open(_ note: NoteEntry) {
+        if note.kind == NoteDraft.transcript, model.feature("mitlesen"), model.feature("mitschrieb"),
+           case let .agendaItem(ksinr, item)? = PendingSharedNote.route(kind: note.targetKind, key: note.targetKey) {
+            model.navigation.append(.followAlong(ksinr: ksinr, item: item))
+        } else {
+            open(kind: note.targetKind, key: note.targetKey)
+        }
+    }
+
     private func open(kind: String, key: String) {
         guard let route = PendingSharedNote.route(kind: kind, key: key) else { return }
         model.navigation.append(route)
@@ -349,11 +347,11 @@ struct NotesOverviewView: View {
         guard let dk = model.notesKey, let notes else { return }
         var neu: [String: String] = [:]
         for n in notes {
-            let aad = NotesCrypto.aad(targetKind: n.targetKind, targetKey: n.targetKey, kind: n.kind)
-            let text = NotesCrypto.decrypt(iv: n.iv, ciphertext: n.ciphertext, dk: dk, aad: aad)
-                .flatMap { try? JSONDecoder().decode(NoteDocument.self, from: $0) }?.text ?? ""
-            neu[Self.id(n)] = text.trimmingCharacters(in: .whitespacesAndNewlines)
-                .replacingOccurrences(of: "\n", with: " ")
+            let document = n.document(dk: dk)
+            let text = document?.text.trimmingCharacters(in: .whitespacesAndNewlines)
+                .replacingOccurrences(of: "\n", with: " ") ?? ""
+            neu[Self.id(n)] = [document?.outcome.map(OutcomeBadge.label), text.isEmpty ? nil : text]
+                .compactMap { $0 }.joined(separator: " · ")
         }
         previews = neu
     }
@@ -367,13 +365,13 @@ struct NotesOverviewView: View {
         await schluesselPruefen()
         guard let dk = model.notesKey, let notes else { return }
         let rows: [NotesExportRow] = notes.map { n in
-            let aad = NotesCrypto.aad(targetKind: n.targetKind, targetKey: n.targetKey, kind: n.kind)
-            let text = NotesCrypto.decrypt(iv: n.iv, ciphertext: n.ciphertext, dk: dk, aad: aad)
-                .flatMap { try? JSONDecoder().decode(NoteDocument.self, from: $0) }?.text
+            let document = n.document(dk: dk)
             let target = n.target?.title
                 ?? (n.targetKind == "decision" ? "Beschluss \(n.targetKey)"
                     : "Punkt \(n.targetKey.replacingOccurrences(of: "|", with: " · "))")
-            return NotesExportRow(ziel: target, geaendert: n.updatedAt, text: text)
+            return NotesExportRow(ziel: target, art: n.kind == NoteDraft.transcript ? "Mitschrieb" : "Notiz",
+                                  geaendert: n.updatedAt, text: document?.text,
+                                  ergebnis: document?.outcome.map(OutcomeBadge.label))
         }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .withoutEscapingSlashes]
@@ -389,6 +387,9 @@ struct NotesOverviewView: View {
 
 private struct NotesExportRow: Encodable {
     let ziel: String
+    let art: String
     let geaendert: String
     let text: String?
+    /// Only in a transcript: what happened, in words.
+    let ergebnis: String?
 }

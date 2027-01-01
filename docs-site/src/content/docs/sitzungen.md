@@ -73,6 +73,30 @@ Der Scraper ersetzt ihn beim Einlesen (`council/citizen_questions.py`), also
 fehlt er auch im MCP-Dienst, in Änderungsmails und in „Frag den Rat“. Ohne
 lesbaren Betreff bleibt „Einwohnerfrage 3“.
 
+### Die Tagesordnung als Liste
+
+Schalter `tagesordnung-liste`. Dieselbe Tagesordnung in zwei Ansichten: die
+Karten auf der Linie (`session-page.tsx`) und eine Liste mit einer Zeile je
+Punkt (`components/session/agenda-list.tsx`). Was beide brauchen, steht in
+`components/session/agenda-context.ts`.
+
+- **Vorgabe**: unter 744 px die Liste, darüber die Karten. Die eigene Wahl
+  liegt im Browser (`ratslotse.agenda-view`) und gilt für jede Sitzung
+  (`lib/agenda-view.ts`). Der Server liefert immer die Karten aus, weil in
+  ihnen der Text steht, den Suchmaschinen lesen.
+- **Sprünge**: Zeilen und Karten tragen dieselben Kennungen (`topDomId`,
+  `stageDomId`). Geteilte Punkte, die Bojen des Kurses und die Etappenleiste
+  führen deshalb in beiden Ansichten ans Ziel.
+- **Suche**: ab zehn öffentlichen Punkten, im Browser und ohne eigene Abfrage.
+  Alle Wörter müssen vorkommen, in Titel, Nummer, Antragsteller, Etappe,
+  Kurzfassung, Vorlagennummer oder im Titel einer Unterlage; den Text der
+  Unterlagen liest sie nicht. Steht das Wort nicht in der Zeile, zeigt sie die
+  Fundstelle. Das Suchwort steht in der Adresse (`?suche=`), damit die Treffer
+  nach dem Zurück aus einem Punkt wieder da sind.
+- **Titel**: `listTitle` lässt weg, was an jedem Punkt gleich ist („der Stadt
+  Oldenburg (Oldb)“), und stellt bei über- und außerplanmäßigen Ausgaben den
+  Betrag voran. Karten und Punkt-Seiten behalten den vollen Titel.
+
 ## Die Punkt-Seite
 
 Jeder Tagesordnungspunkt hat eine eigene Seite (`/council/punkt`) mit
@@ -94,6 +118,31 @@ landet mit „Weiter“ wieder in der Notiz. Die folgenden Abschnitte sind die
 Bausteine dieser Seite. Sie haben eine gemeinsame Regel: Was ein
 Modell schreibt, wird im Code gegen die Quelle geprüft, und was sich nicht
 belegen lässt, erscheint nicht.
+
+### Beschluss und Punkt: ein Kopf, dann Reiter
+
+Die Seite eines Beschlusses (`/council/decision`) und
+die eines Punkts haben denselben kurzen Kopf und dieselben Reiter
+(`web/frontend/components/council-detail/`): Überblick, Vorlage, Verlauf,
+Unterlagen, Meine Notiz, am Punkt dazu Argumente und Fraktionen. Kopf und
+Reiter stehen am Rechner über die ganze Breite, darunter links der Inhalt und
+rechts „Frag den Rat“, Eckdaten und Karte.
+
+- **Alle Reiter stehen im ausgelieferten HTML,** geschlossene mit
+  `display: none`. Suchmaschinen lesen sie, und beim Drucken über den Browser
+  stehen sie untereinander. Nur die Notiz wartet, bis sie jemand öffnet.
+- **Adressen von außen:** `#verlauf`, `#unterlagen`, `#notiz` und die übrigen
+  Namen öffnen den Reiter; ein Ziel innerhalb eines Reiters (`#antraege`,
+  `#abstimmung`, `#warum`) öffnet ihn und rollt dorthin. Der offene Reiter steht
+  in der Adresse, damit der Weg zurück wieder dort ankommt.
+- **Das Ergebnis** nennt die gezählten Stimmen mit dem Wort des Protokolls.
+  Auf welcher Seite die Gegenstimmen eines abgelehnten Antrags standen, sagt nur
+  der Reiter „Verlauf“, und nur, wo das Protokoll es hergibt
+  (`council/dissent.py`).
+- **Orte am Beschluss** (`places`) kommen aus derselben Rechnung wie am Punkt
+  (`council/punkt_umfeld.py`).
+- **Messung** `beschluss-kopf`: ob nach dem Öffnen ein weiterer Reiter oder eine
+  Quelle geöffnet wird, je Aufruf höchstens einmal, ohne zu speichern welche.
 
 ### Was vor und nach der Sitzung liegt
 
@@ -467,35 +516,32 @@ gibt ihn dem Modell als feste Stelle mit (`qa.stelle_block`). Fehlt der Text
 Weg in der Notiz beschreibt
 [Notizen](/docs/app-und-konten/#notizen-auf-dem-gerät-verschlüsselt).
 
-## Die Sitzungsmappe
+## Die Sitzungsvorbereitung
 
-`/werkzeuge/mappe` stellt eine Sitzung als ein Dokument zusammen, für Konten
-mit dem Recht `council_tools`: oben die Tagesordnung mit Art und Kosten je
-Punkt, darunter ein Blatt je Punkt mit dem Vorschlag, den Kosten, den
-Änderungsanträgen, den offenen Fragen, der Vorgeschichte, den nächsten
-Stationen und den Unterlagen. Formalien wie die Genehmigung der Tagesordnung
-stehen nur in der Übersicht, der nichtöffentliche Teil gar nicht.
+`/werkzeuge/sitzungsvorbereitung` zeigt Konten mit dem Recht `council_tools`
+die nächsten Sitzungen der Gremien, in denen das gewählte Ratsmitglied sitzt.
+Die nächste Sitzung ist aufgeklappt und listet die Punkte zum Vorbereiten, die
+übrigen nennen ihre Zahl und bis zu drei wichtige. Jede Zeile führt auf die
+[Punkt-Seite](#die-punkt-seite); mehr über einen Punkt steht hier nicht.
+Formalien, Fragestunden, Mitteilungen und der nichtöffentliche Teil sind nur
+gezählt, der Link „Ganze Tagesordnung“ führt zu ihnen.
 
-Die Mappe erzeugt keinen eigenen Text. `web/backend/app/session_folder.py`
-liest dieselben Quellen wie die [Punkt-Seite](#die-punkt-seite): das
-[Dossier](#aus-den-unterlagen-das-dossier), die
-[Änderungsanträge](#änderungsanträge) und die Felder der Vorlage. Fehlt das
-Dossier, stehen der Beschlussvorschlag und die Kostenzeile der Vorlage da. Die
-Klammer hinter einem Satz, etwa `[1, S. 9]`, nennt die Nummer in der Liste der
-Unterlagen und die Seite, sofern das Dossier sie kennt.
+`GET /api/tools/preparation` (`web/backend/app/session_preparation.py`) liefert
+die Sitzungen mit Tagesordnung (`sessions`), je Gremium den nächsten Termin
+ohne (`dates`) und, solange keine Tagesordnung vorliegt, die jeweils letzte
+Sitzung von höchstens vier Gremien (`recent`). Die Zeilen selbst kommen aus
+`/api/council/session/{ksinr}`, sobald eine Sitzung aufgeklappt wird, und sind
+dieselben wie in der Liste auf der Seite der Sitzung (`AgendaItems` in
+`components/session/agenda-list.tsx`).
 
-`GET /api/tools/session-folders` listet die kommenden Sitzungen mit
-Tagesordnung, die eigenen Gremien zuerst; steht gerade keine an, die letzten
-sechs. `GET /api/tools/session-folders/{ksinr}` liefert eine Mappe.
+Wer das Ratsmitglied ist, regelt `own_committees.py`: am Namen erkannt, vom
+Admin gesetzt oder hier gewählt. Die Seite steht hinter dem Schalter
+`eigene-sitzungen`. `/werkzeuge/mappe` leitet hierher um, mit `?ksinr=` auf die
+Seite der Sitzung.
 
-„Drucken oder als PDF“ öffnet den Druckdialog des Browsers. Die Druckfassung
-liegt als Stilblock in `components/werkzeuge/session-folder.tsx`: A4 mit
-Seitenzahlen, ohne Karten und Knöpfe, auf Wunsch mit Linien für Notizen nach
-jedem Punkt.
-
-Der Weg in die Mappe steht auf der Übersicht der Werkzeuge, an den eigenen
-Gremien und auf der Seite einer Sitzung, dort bis das Protokoll vorliegt.
-Alles steht hinter dem Schalter `sitzungsmappe`.
+In der App ist die Seite nativ (`SessionPreparationView`, unter „Mehr“ und in der
+Seitenleiste des iPads). Sie holt dieselben zwei Antworten und zeichnet die
+Zeilen wie ihre Sitzungsseite.
 
 ## Mitlesen
 
@@ -517,6 +563,12 @@ liegt hinter demselben Schloss wie der Mitschrieb und ist zuerst nur zu
 lesen; „Bearbeiten“ setzt die Notizkarte der Punkt-Seite an ihre Stelle.
 Lesen und Bearbeiten laufen nie nebeneinander, weil jede Karte ihre eigene
 Fassung des Texts hält.
+
+In der App ist die Ansicht nativ (`FollowAlongView`, Schritte in
+`ios/Packages/RatslotseAPI/Sources/RatslotseAPI/FollowAlong.swift`). Während der Sitzung bleibt der Bildschirm
+an. Wer gerade schreibt oder auf eine Antwort wartet, bleibt beim Punkt, auch
+wenn die Übertragung weiterzieht. Von „Meine Notizen“ führt ein Mitschrieb
+zurück an seinen Punkt im Mitlesen.
 
 ## Live-Verfolgung der Ratssitzung
 

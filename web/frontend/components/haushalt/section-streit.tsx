@@ -63,6 +63,7 @@
 // Beschluss-Datei. Das steht im Block „Was hier fehlt", nicht im
 // Kleingedruckten.
 
+import { AbschnittFehler, AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -296,7 +297,7 @@ export function streitBestand(data: StreitDaten | null): { contributions: number
 export function StreitAbschnitt() {
   const gewaehltesJahr = Number(useSearchParams().get("year")) || null;
   // Shared, so a year already visited comes back without the network.
-  const { data: fetched, loading } = useFetch<StreitDaten>(streitUrl(gewaehltesJahr), { shared: true });
+  const { data: fetched, loading, error, refetch } = useFetch<StreitDaten>(streitUrl(gewaehltesJahr), { shared: true });
   // Beim Jahrgangswechsel bleibt die vorige Antwort stehen, bis die neue da
   // ist: Sie trägt alles außer dem neuen Wortlaut. Ohne das fiele der ganze
   // Abschnitt kurz auf „Wird geladen …" zusammen, und die Seite spränge.
@@ -335,8 +336,9 @@ export function StreitAbschnitt() {
   const zuordnung = useMemo(() => ohneZuordnung(data ?? null), [data]);
   const source = useMemo(() => balance(data ?? null), [data]);
 
+  if (gescheitert(data, error)) return <AbschnittFehler onRetry={refetch} />;
   if (!data) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">Wird geladen …</div>;
+    return <AbschnittLaedt />;
   }
   if (!year || !r) {
     return (
@@ -391,8 +393,6 @@ export function StreitAbschnitt() {
           <p className="mt-2 max-w-[70ch] text-[11.5px] leading-relaxed text-muted-foreground">
             Der Haushalt für ein Jahr wird meist im Dezember davor beschlossen — der für 2026
             erst im Februar 2026. Das Jahr hier ist das Haushaltsjahr, nicht das Sitzungsjahr.
-            Protokolle liegen ab Januar 2018 im Bestand; deshalb ist der Haushalt 2019 der
-            erste Jahrgang, dessen Beratung hier steht.
           </p>
         </div>
 

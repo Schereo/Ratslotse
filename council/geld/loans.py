@@ -28,7 +28,8 @@ _TRIFFT = re.compile(
     r"kreditrichtlinie|kreditaufnahme|geliehen|leiht sich|ausleihung|refinanzier|"
     # „Wie viel tilgt die Stadt?" — der Kapitaldienst gehört hierher (s.
     # `_kapitaldienst`), nicht zum Bestand der Schulden.
-    r"\btilg|kapitaldienst")
+    r"\btilg|kapitaldienst|"
+    r"neue schulden|neuverschuld")
 
 
 def recognize(text: str, typ: str, facets: set[str]) -> bool:
@@ -85,7 +86,31 @@ class Store(StoreBasis):
                 r = None
             if r and r["wert"] is not None:
                 aus[schluessel] = {"year": r["year"], "wert": r["wert"]}
+        neu = self._neue_kredite()
+        if neu:
+            aus["neue_kredite"] = neu
         return aus
+
+    def _neue_kredite(self) -> dict | None:
+        """What the latest financial budget plans to borrow, year by year.
+
+        "Wie viele neue Kredite will die Stadt 2027 aufnehmen?" was answered
+        from the text of the annex, where the columns run together: 36,2 Mio. €
+        for 2027 — that is 2028, for 2027 the plan says zero (30.12.2026)."""
+        try:
+            rows = [dict(r) for r in self._conn.execute(
+                "SELECT plan_budget_year AS plan, year, amount, herkunft_id FROM council_finance_budget "
+                "WHERE label LIKE 'Einzahlungen%Aufnahme von Krediten%' AND amount IS NOT NULL "
+                "  AND plan_budget_year = (SELECT MAX(plan_budget_year) FROM council_finance_budget) "
+                "ORDER BY year")]
+        except sqlite3.OperationalError as fehler:
+            if not tabelle_fehlt(fehler):
+                raise
+            return None
+        if not rows or rows[0]["year"] != rows[0]["plan"]:
+            return None
+        return {"plan": rows[0]["plan"], "years": [(r["year"], r["amount"]) for r in rows],
+                "beleg": self._beleg(rows[0]["herkunft_id"])}
 
     def loans_context(self, terms: list[str], year: int | None = None) -> dict | None:
         """Die Posten mit Zinssatz (jüngste zuerst), das Umschuldungsvolumen des
@@ -137,13 +162,14 @@ class Store(StoreBasis):
         posten = [mit_beleg(r) for r in posten]
         umschuldung = mit_beleg(umschuldung)
         return {
+            # First, as in the block: `qa._belege_von` collects in this order.
+            "kapitaldienst": kapitaldienst,
             "year": jahr,
             "rates": zins,
             "positions": posten,
             "latest_refinancing": umschuldung,
             "saving": mit_beleg(ersparnis[-1]) if ersparnis else None,
             "coverage": (notices[0]["period_from"], notices[-1]["period_to"]) if notices else None,
-            "kapitaldienst": kapitaldienst,
             **({"year_asked": year} if abweicht else {}),
         }
 
@@ -205,6 +231,16 @@ def _kapitaldienst_zeilen(k: dict | None) -> list[str]:
     if not k:
         return []
     zeilen = []
+    if k.get("neue_kredite"):
+        n = k["neue_kredite"]
+        (_, erstes), *spaeter = n["years"]
+        zeilen.append(
+            f"- NEUE KREDITE der Kernverwaltung für Investitionen, Finanzhaushalt zum Haushalt "
+            f"{n['plan']}: {n['plan']}: " + (geld.de_betrag(erstes) if erstes else "0 € (keine geplant)")
+            + ("; " + "; ".join(f"{j}: {geld.de_betrag(b) if b else '0 €'}" for j, b in spaeter)
+               + " (Finanzplanung, kein Beschluss)" if spaeter else "")
+            + ". Ohne die Eigenbetriebe, die selbst Kredite aufnehmen."
+            + geld.beleg_text(n.get("beleg")))
     zins = [f"{w} {k[s]['year']}: {geld.de_betrag(k[s]['wert'])}"
             for s, w in (("zins_ist", "laut Jahresabschluss"), ("zins_plan", "geplant für"))
             if k.get(s)]

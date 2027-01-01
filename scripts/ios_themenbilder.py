@@ -2,7 +2,7 @@
 """Die Themen- und Gremienbilder in den Asset-Katalog der iOS-App legen.
 
 Quelle sind die Dateien des Webs (``web/frontend/public/themen`` und
-``…/gremien``, erzeugt von ``scripts/themen_grafiken.py``); Ziel ist je Bild ein
+``…/gremien``, gerendert in ratslotse-social mit ``studio/blender/zeichen.py``); Ziel ist je Bild ein
 Imageset in ``ios/Resources/Assets.xcassets``:
 
     ThemeCycling.imageset      ← public/themen/cycling.webp

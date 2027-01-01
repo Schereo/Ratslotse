@@ -176,7 +176,7 @@ export function ComparisonView({ analysis, showDistricts }: {
           <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground">
             Bei den Briefwahlstimmen lag {surname(winner)} bereits im ersten Wahlgang vor {surname(loser)}. Sein Anteil an den
             Stimmen für beide Stichwahlkandidaten stieg bei der Urnenwahl von {prozent(urn.share_first_pct[winner.slug])} auf{" "}
-            {prozent(urn.share_runoff_pct[winner.slug])} und bei der Briefwahl von {prozent(postal.share_first_pct[winner.slug])}
+            {prozent(urn.share_runoff_pct[winner.slug])} und bei der Briefwahl von {prozent(postal.share_first_pct[winner.slug])}{" "}
             auf {prozent(postal.share_runoff_pct[winner.slug])}.
           </p>
           <DumbbellLegend winner={winner} className="mt-3" />
