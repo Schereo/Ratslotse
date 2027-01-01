@@ -132,9 +132,10 @@ export default function DatenschutzPage() {
               Kontodaten werden gespeichert, solange dein Konto besteht; mit der Löschung des Kontos entfernen wir
               auch Themen, gespeicherte Gespräche, Recherchen, Rückmeldungen, Feedback, Nutzungszählung,
               MCP-Aufrufe und Mailprotokoll. Recherchen ohne Einwilligung ins Speichern von Gesprächen löschen wir schon sieben Tage
-              nach Fertigstellung. Server-Logs werden nur kurzzeitig zur Sicherheit vorgehalten. Tägliche
-              Sicherungskopien der Datenbanken bewahren wir rund fünf Wochen auf; gelöschte Daten verschwinden aus
-              ihnen spätestens dann. Du kannst die Löschung deines Kontos jederzeit selbst unter „Konto"
+              nach Fertigstellung. Server-Logs bewahren wir zur Sicherheit bis zu 180 Tage auf.
+              Sicherungskopien der Datenbanken auf dem Server löschen wir nach rund fünf Wochen, verschlüsselte
+              Kopien an einem zweiten Ort nach spätestens zwölf Monaten; gelöschte Daten verschwinden aus ihnen
+              spätestens dann. Du kannst die Löschung deines Kontos jederzeit selbst unter „Konto"
               auslösen oder verlangen.
             </p>
           </Section>
@@ -197,7 +198,14 @@ export default function DatenschutzPage() {
                 <a href={KONTAKT_MAILTO} className="textlink">{KONTAKT_EMAIL}</a>.
                 Fehlerhafte Zuordnungen (etwa Namensverwechslungen) korrigiere ich auch ohne förmlichen Antrag; ein
                 Hinweis genügt. Bei einem Widerspruch prüfe ich im Einzelfall, ob das öffentliche Interesse an der
-                Nachvollziehbarkeit einer konkreten Entscheidung überwiegt, und teile das Ergebnis mit.
+                Nachvollziehbarkeit einer konkreten Entscheidung überwiegt. Während der Prüfung blende ich die Daten
+                aus; du erhältst innerhalb eines Monats Antwort.
+              </li>
+              <li>
+                <strong>Nach einem erfolgreichen Widerspruch:</strong> Es gibt keine Profilseite mehr, und Beiträge
+                erscheinen ohne Namen. Bestehen bleiben die Originaldokumente der Stadt, der Name in einzelnen
+                Beschlüssen zum Mandat und ein Eintrag in einer geschützten Liste, die nur das erneute Einlesen
+                verhindert.
               </li>
             </ul>
           </Section>
