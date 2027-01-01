@@ -298,6 +298,13 @@ OEFFENTLICH = {
     # unbekanntes Token und gesperrtes Konto antworten gleich mit 404.
     ("get", "/api/calendar/{token}.ics"),
 
+    # Instagram webhook: Meta has no account here. The POST is checked against
+    # the app secret (X-Hub-Signature-256), the GET against our verify token;
+    # without both settings the address answers 404. A report only changes a
+    # counter, nothing of it is stored (routers/social.py).
+    ("get", "/api/social/instagram/webhook"),
+    ("post", "/api/social/instagram/webhook"),
+
     # Der MCP-Server: Ein Agent hat keine Sitzung, er schickt seinen
     # persönlichen Schlüssel (`Authorization: Bearer rlmcp_…`). Der Handler
     # prüft ihn selbst — Hash, aktives Konto, Recht `mcp` — und nimmt das

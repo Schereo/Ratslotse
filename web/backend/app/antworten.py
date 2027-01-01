@@ -1297,6 +1297,11 @@ class HighestDecisionId(TypedDict):
     highest_id: int
 
 
+class InstagramSignal(TypedDict):
+    """Changes whenever Instagram reports a comment — compare it, don't parse it."""
+    signal: str
+
+
 class MediaUpload(TypedDict):
     day: str
     count: int

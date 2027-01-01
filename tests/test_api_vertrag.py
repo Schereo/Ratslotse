@@ -46,6 +46,7 @@ KEIN_JSON = {
     ("get", "/api/wahlabend/karte.png"),
     ("get", "/api/wahlabend/stichwahl/bild.png"),
     ("get", "/api/tipp/qr.png"),
+    ("get", "/api/social/instagram/webhook"),
     # Weiterleitung (303) auf die Seite /abmelden, ohne Körper.
     ("get", "/api/mail/unsubscribe/one-click"),
 }
@@ -66,6 +67,7 @@ KEIN_JSON_MEDIENTYP = {
     ("get", "/api/wahlabend/karte.png"): "image/png",
     ("get", "/api/wahlabend/stichwahl/bild.png"): "image/png",
     ("get", "/api/tipp/qr.png"): "image/png",
+    ("get", "/api/social/instagram/webhook"): "text/plain",
 }
 
 
@@ -376,6 +378,9 @@ def test_keine_wirkungslosen_migrationspaare():
 #: für das andere Repo, kein Ziel für einen Wächter hier.
 OEFFENTLICHE_PFADE = (
     "/api/social/highest-decision-id",
+    "/api/social/instagram/signal",
+    # Entered at Meta as the callback address of the webhook.
+    "/api/social/instagram/webhook",
     "/api/social/new-decisions",
     "/api/social/session-report",
     "/api/social/week-preview",

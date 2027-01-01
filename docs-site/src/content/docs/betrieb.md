@@ -1143,6 +1143,7 @@ gesetzt; wer sie ändert, misst gegen das Gold-Set
 | `FEATURE_FLAGS` | Kommaliste der eingeschalteten [Feature-Schalter](/docs/referenz/feature-schalter/); `*` schaltet alle an (so steht es auf dev) | nein | leer |
 | `STATS_EXCLUDE_DOMAINS` | Kommaliste von Mail-Domains, deren Konten aus der Nutzungsstatistik fallen (eigene Testkonten) | nein | leer |
 | `SOCIAL_API_TOKEN` | Token für die Schnittstelle des Social-Media-Bots (`routers/social.py`); ohne Token sind die Endpunkte aus | nein | leer |
+| `INSTAGRAM_WEBHOOK_VERIFY_TOKEN` / `INSTAGRAM_APP_SECRETS` | Instagram-Webhook (`/api/social/instagram/webhook`): selbst gewählter Prüf-Token und die App-Geheimcodes von Meta, kommagetrennt. Meta meldet darüber neue Kommentare, der Bot liest sie daraufhin sofort; gespeichert wird davon nichts. Ohne beide Werte ist die Adresse aus | nein | leer |
 | `SOCIAL_MEDIA_DIR` / `SOCIAL_MEDIA_BASE_URL` | Verzeichnis für Social-Media-Bilder und öffentliche Basis-URL. Der Upload legt das Verzeichnis bei Bedarf an. | nein | `web/frontend/public/social`, `https://ratslotse.de/social` |
 | `BACKEND_URL` | Adresse des Backends für die Server-Routen des Frontends (`app/api/council/ask/route.ts`) | nein | `http://localhost:8000` |
 | `RATSLOTSE_NEXT_DIR` | Blau/Grün: Build-Verzeichnis, aus dem `next start` einer Farbe ausliefert (`.next-blau`/`.next-gruen`). Setzt `/etc/ratslotse/<farbe>.env` (`deploy/blaugruen/`) | nein | `.next` |
