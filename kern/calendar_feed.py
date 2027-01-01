@@ -287,7 +287,7 @@ def _description(s: dict, *, committee: str, url: str, base_url: str, is_past: b
             f"{nr} ({', '.join(n for n in names if n)})" for nr, names in rest
         ))
 
-    n_public = int(s.get("n_public") or 0)
+    n_public = int(s.get("n_items") or 0)
     if s.get("ksinr"):
         if n_public:
             parts.append(f"{n_public} öffentliche Punkte insgesamt." if n_public != 1 else "Ein öffentlicher Punkt.")

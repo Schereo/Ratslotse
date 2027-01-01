@@ -27548,8 +27548,9 @@ export interface components {
          *
          *     ``items`` ist nach Tagesordnungsnummer geschlüsselt und trägt jeden Punkt,
          *     der in einer Boje steht — nicht die Überschriften und nicht den
-         *     nichtöffentlichen Teil. ``public_count`` und ``closed_count`` zählen alle
-         *     Zeilen der Tagesordnung („17 öffentlich · 5 nichtöffentlich"),
+         *     nichtöffentlichen Teil. ``public_count`` zählt genau diese Punkte,
+         *     ``closed_count`` die nichtöffentlichen, beide ohne Überschriften
+         *     („16 öffentlich · 4 nichtöffentlich"),
          *     ``substantive_count`` die inhaltlichen Punkte (ohne Formalien,
          *     Fragestunde, Anfragen, Mitteilungen — „3 von 9").
          */
@@ -43498,4 +43499,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 4db59324eab1dab44fa4a2668476ee64972faf325f687280214e6d84a51f4f7c
+// vertrag-sha256: 538cce9d9fb5bf4eef0ce61ab28e4c54449b91751cd1855bef25565b916381b2

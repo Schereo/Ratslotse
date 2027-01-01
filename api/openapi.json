@@ -46407,7 +46407,7 @@
         "type": "object"
       },
       "SessionCourse": {
-        "description": "Der „Kurs der Sitzung\" (``docs/plan-sitzungsseite-kurs.md``, Schritt 1).\n\n``items`` ist nach Tagesordnungsnummer geschlüsselt und trägt jeden Punkt,\nder in einer Boje steht — nicht die Überschriften und nicht den\nnichtöffentlichen Teil. ``public_count`` und ``closed_count`` zählen alle\nZeilen der Tagesordnung („17 öffentlich · 5 nichtöffentlich\"),\n``substantive_count`` die inhaltlichen Punkte (ohne Formalien,\nFragestunde, Anfragen, Mitteilungen — „3 von 9\").",
+        "description": "Der „Kurs der Sitzung\" (``docs/plan-sitzungsseite-kurs.md``, Schritt 1).\n\n``items`` ist nach Tagesordnungsnummer geschlüsselt und trägt jeden Punkt,\nder in einer Boje steht — nicht die Überschriften und nicht den\nnichtöffentlichen Teil. ``public_count`` zählt genau diese Punkte,\n``closed_count`` die nichtöffentlichen, beide ohne Überschriften\n(„16 öffentlich · 4 nichtöffentlich\"),\n``substantive_count`` die inhaltlichen Punkte (ohne Formalien,\nFragestunde, Anfragen, Mitteilungen — „3 von 9\").",
         "properties": {
           "closed_count": {
             "title": "Closed Count",

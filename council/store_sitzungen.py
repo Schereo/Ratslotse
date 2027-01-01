@@ -102,14 +102,14 @@ class SitzungenMixin(StoreBasis):
     _UPCOMING_FROM = """
         FROM (
             SELECT cs.ksinr, cs.committee, cs.session_date, cs.session_time, cs.location,
-                   COUNT(ci.id) AS n_items, COUNT(CASE WHEN ci.is_public THEN 1 END) AS n_public
+                   COUNT(ci.id) AS n_items
             FROM council_sessions cs
             LEFT JOIN council_agenda_items ci ON ci.ksinr = cs.ksinr
             WHERE cs.session_date >= ?
             GROUP BY cs.ksinr
             UNION ALL
             SELECT NULL AS ksinr, ss.committee, ss.session_date, ss.session_time, ss.location,
-                   0 AS n_items, 0 AS n_public
+                   0 AS n_items
             FROM council_scheduled_sessions ss
             WHERE ss.session_date >= ?
               AND NOT EXISTS (
@@ -579,7 +579,7 @@ class SitzungenMixin(StoreBasis):
                 LIMIT ? OFFSET ?""",
             (stichtag, stichtag, limit, offset),
         ).fetchall()
-        return [dict(r) for r in rows]
+        return self._with_item_counts([dict(r) for r in rows])
 
     def kommende_punkte(self, schluessel: list[tuple[int, str]],
                         today: date | None = None) -> list[dict]:
@@ -984,14 +984,14 @@ class SitzungenMixin(StoreBasis):
 
         heute = date.today()
         bis = (heute + timedelta(days=tage)).isoformat()
-        return [dict(r) for r in self._conn.execute(
+        return self._with_item_counts([dict(r) for r in self._conn.execute(
             "SELECT cs.ksinr, cs.committee, cs.session_date, cs.session_time, "
             "       cs.location, COUNT(ci.id) AS n_items "
             "FROM council_sessions cs "
             "LEFT JOIN council_agenda_items ci ON ci.ksinr = cs.ksinr AND ci.is_public = 1 "
             "WHERE cs.session_date >= ? AND cs.session_date <= ? "
             "GROUP BY cs.ksinr ORDER BY cs.session_date, cs.session_time",
-            (heute.isoformat(), bis))]
+            (heute.isoformat(), bis))])
 
     def _bewertete_punkte(self, sitzungen: list[dict],
                           meine: dict[int, list[dict]] | None = None) -> list[dict]:
@@ -1394,7 +1394,7 @@ class SitzungenMixin(StoreBasis):
         before = (today or date.today()).isoformat()
         rows = self._conn.execute(
             """SELECT cs.ksinr, cs.committee, cs.session_date, cs.session_time, cs.location,
-                      COUNT(ci.id) AS n_items, COUNT(CASE WHEN ci.is_public THEN 1 END) AS n_public
+                      COUNT(ci.id) AS n_items
                FROM council_sessions cs
                LEFT JOIN council_agenda_items ci ON ci.ksinr = cs.ksinr
                WHERE cs.session_date < ?
@@ -1403,7 +1403,7 @@ class SitzungenMixin(StoreBasis):
                LIMIT ? OFFSET ?""",
             (before, limit, offset),
         ).fetchall()
-        return [dict(r) for r in rows]
+        return self._with_item_counts([dict(r) for r in rows])
 
     def count_recent_sessions(self) -> int:
         from datetime import date
@@ -1673,9 +1673,25 @@ class SitzungenMixin(StoreBasis):
         return out
 
     def _public_items_by_session(self, ksinrs: list[int]) -> dict[int, int]:
-        return {row["ksinr"]: row["n"] for row in self._conn.execute(
-            "SELECT ksinr, COUNT(*) n FROM council_agenda_items "
-            f"WHERE is_public = 1 AND ksinr IN ({','.join('?' * len(ksinrs))}) GROUP BY 1", ksinrs)}
+        """{session: public items}, without mere headings (``course.item_counts``)."""
+        from council import course  # noqa: PLC0415
+
+        agendas: dict[int, list[dict]] = {}
+        for row in self._conn.execute(
+                "SELECT ksinr, item_number, title, template_number, is_public FROM council_agenda_items "
+                f"WHERE ksinr IN ({','.join('?' * len(ksinrs))}) ORDER BY id", ksinrs):
+            agendas.setdefault(row["ksinr"], []).append(dict(row))
+        return {ksinr: course.item_counts(rows)[0] for ksinr, rows in agendas.items()}
+
+    def _with_item_counts(self, sessions: list[dict]) -> list[dict]:
+        """Sets ``n_items`` to the number the session page shows as public. The
+        queries count agenda rows, and those hold the headings and the closed
+        part as well: the council session of 21.12.2026 had 55 in the list, 46
+        in the weekly preview and 36 on the page of an item."""
+        counts = self._public_items_by_session([s["ksinr"] for s in sessions if s["ksinr"]])
+        for s in sessions:
+            s["n_items"] = counts.get(s["ksinr"], 0)
+        return sessions
 
     def save_agenda_snapshot(self, ksinr: int, agenda_hash: str, items: list[dict]) -> None:
         """Öffentliche Tagesordnungspunkte zu diesem Hash einfrieren — die
@@ -2242,7 +2258,6 @@ class SitzungenMixin(StoreBasis):
                 if rest := [st for st in folge if st["ksinr"] is None or st["ksinr"] != schon]:
                     items[nr]["next_stops"] = rest
 
-        geschlossen = sum(1 for r in rows if not r["is_public"])
         inhaltlich = sum(1 for it in items.values() if it["type"] not in course.FRAME_TYPES)
         # Der Satz zählt nur, was das Protokoll sagt — dieselbe Grundlage wie
         # die Farben im Kurs. Der Titel-Zusatz hilft nur beim Wiederfinden.
@@ -2281,8 +2296,8 @@ class SitzungenMixin(StoreBasis):
         return {
             **({"next_scheduled": terminiert} if terminiert else {}),
             "start": (sitzung["session_time"] or "").strip() or None,
-            "public_count": len(oeffentlich),
-            "closed_count": geschlossen,
+            "public_count": len(in_zellen),
+            "closed_count": sum(s["count"] for s in stages if s["kind"] == "closed"),
             "substantive_count": inhaltlich,
             "summary": satz,
             "summary_source": satz_quelle,
@@ -2637,7 +2652,9 @@ class SitzungenMixin(StoreBasis):
             "SELECT session_date FROM council_sessions WHERE ksinr = ?", (ksinr,)).fetchone()
         tag = sitzungstag["session_date"] if sitzungstag else None
         out: list[dict] = []
-        for n, d in enumerate(self.item_documents(ksinr, punkt["item_number"]), 1):
+        docs = self.item_documents(ksinr, punkt["item_number"])
+        later = self._amendments_of_later_sessions(ksinr, punkt["item_number"], docs)
+        for n, d in enumerate(docs, 1):
             if not d.get("url"):
                 continue
             out.append({
@@ -2646,7 +2663,10 @@ class SitzungenMixin(StoreBasis):
                 "document_id": d["document_id"], "list_no": n, "doc_type": d["doc_type"],
                 "applicants": d["applicants"], "pages": d["n_pages"], "is_scan": d["is_scan"],
                 # Erst nach dieser Sitzung an einem Punkt aufgetaucht (spätere Station).
-                "after_session": bool(tag and d.get("first_seen") and d["first_seen"] > tag),
+                # Ein Änderungsantrag, der bei dieser Sitzung mitzählt, lag ihr vor,
+                # auch wenn das Ratsinfo ihn erst an der nächsten angehängt hat.
+                "after_session": (d["document_id"] in later if d["doc_type"] == "amendment" else
+                                  bool(tag and d.get("first_seen") and d["first_seen"] > tag)),
             })
         if not out and punkt.get("kvonr"):
             # Ohne eingelesene Vorlage bleibt der Weg ins Ratsinfo.
@@ -2829,7 +2849,8 @@ class SitzungenMixin(StoreBasis):
                               punkte: list[dict]) -> tuple[list[dict], set[tuple]]:
         """Frühere Zeilen desselben Gremiums, die zu ``punkte`` passen könnten
         (gleiche Vorlage oder gleicher Titelanfang), und die vertagten
-        Beschlüsse dieser Sitzungen — das Futter für ``course.postponed_counts``."""
+        Beschlüsse dieser Sitzungen, ohne reine Verweisungen — das Futter für
+        ``course.postponed_counts``."""
         from council import course  # noqa: PLC0415
 
         vorlagen = sorted({(r["template_number"] or "").strip() for r in punkte
@@ -2856,8 +2877,10 @@ class SitzungenMixin(StoreBasis):
         if ksinrs:
             ph = ",".join("?" * len(ksinrs))
             for d in self._conn.execute(
-                    f"SELECT ksinr, item_number FROM council_decisions "
+                    f"SELECT ksinr, item_number, raw_result, official_text FROM council_decisions "
                     f"WHERE ksinr IN ({ph}) AND kind = 'decision' AND outcome = 'postponed'", ksinrs):
+                if course.only_referred(d["raw_result"], d["official_text"]):
+                    continue
                 for n in (d["item_number"] or "").split("/"):
                     vertagt.add((d["ksinr"], re.sub(r"^\D+", "", n).strip()))
         return frueher, vertagt
@@ -3023,7 +3046,7 @@ class SitzungenMixin(StoreBasis):
                GROUP BY cs.ksinr""",
             (ksinr,),
         ).fetchone()
-        return dict(row) if row else None
+        return self._with_item_counts([dict(row)])[0] if row else None
 
     @staticmethod
     def _session_where(query: str, committee: str, date_from: str, date_to: str) -> tuple[str, list]:
@@ -3083,7 +3106,7 @@ class SitzungenMixin(StoreBasis):
                 LIMIT ? OFFSET ?""",
             params,
         ).fetchall()
-        sessions = [dict(r) for r in rows]
+        sessions = self._with_item_counts([dict(r) for r in rows])
         # When searching by text, attach the agenda items that match the query so
         # the UI can show them inline (and highlight them) without a second fetch.
         if query and sessions:

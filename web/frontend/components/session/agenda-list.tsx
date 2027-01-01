@@ -327,7 +327,7 @@ function Details({ ctx, nr }: { ctx: Ctx; nr: string }) {
       {ctx.antraege && item.amendments_label && (page
         ? <a href={`${page}#antraege`} className={cn(DETAIL_LINK, "@2xl:text-right")}>{item.amendments_label}</a>
         : <span className="text-foreground">{item.amendments_label}</span>)}
-      {item.postponed > 0 && <span>{item.postponed === 1 ? "schon einmal vertagt" : `${item.postponed}-mal vertagt`}</span>}
+      {item.postponed > 0 && <span>{item.postponed === 1 ? "hier schon einmal vertagt" : `hier ${item.postponed}-mal vertagt`}</span>}
       {item.next_on_agenda && <span>wieder am {shortDay(item.next_on_agenda.session_date, ctx.data.session_date)}</span>}
       {page && ctx.notizen.has(nr) && (
         <a href={`${page}#notiz`} className={DETAIL_LINK}><NotebookPen className="h-3.5 w-3.5" aria-hidden /> Deine Notiz</a>

@@ -326,12 +326,12 @@ class SessionRow(TypedDict):
     session_time: NotRequired[str | None]
     location: NotRequired[str | None]
     fetched_at: NotRequired[str | None]
-    # Zahl der öffentlichen Tagesordnungspunkte. `upcoming_sessions` /
-    # `recent_sessions` / `search_sessions` liefern sie, `get_session` nicht —
-    # deshalb NotRequired. Sie hat hier GEFEHLT, und weil nicht deklarierte
-    # Felder still ENTFERNT werden (s. Modulkopf), zeigten beide Frontends
-    # „0 TOPs" bzw. eine leere Zahl vor „TOPs". Aufgefallen erst an echten
-    # Daten — die Testfixtures beider Seiten setzen `n_items` selbst.
+    # Zahl der öffentlichen Tagesordnungspunkte ohne Überschriften, wie auf der
+    # Sitzungsseite (`CouncilStore._with_item_counts`). Sie hat hier GEFEHLT,
+    # und weil nicht deklarierte Felder still ENTFERNT werden (s. Modulkopf),
+    # zeigten beide Frontends „0 TOPs" bzw. eine leere Zahl vor „TOPs".
+    # Aufgefallen erst an echten Daten — die Testfixtures beider Seiten setzen
+    # `n_items` selbst.
     n_items: NotRequired[int]
     # Vom Sitzungs-Endpunkt angereichert: die TOPs dieser Sitzung, die zu
     # einem Thema des Kontos passen.
@@ -4086,8 +4086,9 @@ class SessionCourse(TypedDict):
 
     ``items`` ist nach Tagesordnungsnummer geschlüsselt und trägt jeden Punkt,
     der in einer Boje steht — nicht die Überschriften und nicht den
-    nichtöffentlichen Teil. ``public_count`` und ``closed_count`` zählen alle
-    Zeilen der Tagesordnung („17 öffentlich · 5 nichtöffentlich"),
+    nichtöffentlichen Teil. ``public_count`` zählt genau diese Punkte,
+    ``closed_count`` die nichtöffentlichen, beide ohne Überschriften
+    („16 öffentlich · 4 nichtöffentlich"),
     ``substantive_count`` die inhaltlichen Punkte (ohne Formalien,
     Fragestunde, Anfragen, Mitteilungen — „3 von 9").
     """

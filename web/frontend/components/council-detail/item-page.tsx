@@ -46,7 +46,7 @@ const CARD_TITLE = "font-display text-base font-semibold text-foreground";
 function Result({ p, now }: { p: Punkt; now: Date }) {
   const ci = p.course_item;
   const video = p.surroundings?.video;
-  const postponed = ci.postponed > 0 ? (ci.postponed === 1 ? "schon einmal vertagt" : `${ci.postponed}-mal vertagt`) : null;
+  const postponed = ci.postponed > 0 ? (ci.postponed === 1 ? "hier schon einmal vertagt" : `hier ${ci.postponed}-mal vertagt`) : null;
   if (p.decision_id != null) {
     return (
       <ResultLine outcome={p.decision_outcome as DecisionOutcome | null | undefined} parts={[p.decision_vote ? voteLabel(p.decision_vote) : null, postponed]}>

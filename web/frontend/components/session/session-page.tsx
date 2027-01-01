@@ -610,7 +610,7 @@ function ItemCard({ ctx, nr, onVorschau, gewaehlt }: {
               </span>
             )}
             {!item.important && item.postponed > 0 && (
-              <Chip tone="amber">{item.postponed === 1 ? "Schon einmal vertagt" : `${item.postponed}-mal vertagt`}</Chip>
+              <Chip tone="amber">{item.postponed === 1 ? "Hier schon einmal vertagt" : `Hier ${item.postponed}-mal vertagt`}</Chip>
             )}
             {ctx.antraege && item.amendments_label && (
               // Der Weg zu den Anträgen (Plan Vorlagen § 6.2) — über der

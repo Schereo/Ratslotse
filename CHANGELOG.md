@@ -413,8 +413,8 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 - **Beschlüsse und Tagesordnungspunkte kommen schneller zur Sache.** Das
   Ergebnis steht mit den Gegenstimmen auf einer Zeile, darunter beginnen gleich
   die Reiter: Überblick, Vorlage, Verlauf und Unterlagen. „Frag den Rat“ und die
-  Eckdaten stehen am Rechner daneben. Beide Seiten sind jetzt gleich aufgebaut.
-  (#2473)
+  Eckdaten stehen am Rechner daneben, und vor jedem Reiter steht ein kleines
+  Zeichen. Beide Seiten sind jetzt gleich aufgebaut. (#2473, #2531)
 - **Neue Bilder für Themen und Ausschüsse.** Alle 37 Bilder sind neu und kommen
   aus einer Welt: Lotti sitzt im Fahrradkorb, Mila und Fiete rutschen auf dem
   Spielplatz, und im Bauausschuss trägt Lotti einen Helm. Zu sehen sind sie bei
@@ -894,6 +894,24 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 - **Eine gemeinsame Notiz ohne weitere Mitglieder wird erst nach einer Rückfrage
   gelöscht.** Bisher verschwand der Text mit einem Klick auf „Verlassen“.
   (#2531)
+- **Fragen aus Lottis Fenster und zu Punkten ohne Unterlagen bekommen wieder
+  eine Antwort.** Auf Seiten wie Haushalt, Karte und „Was du verfolgst“ endeten
+  sie oft mit „Frage fehlgeschlagen“. (#2531)
+- **„Was hat der Rat dieses Jahr beschlossen?“ bekommt einen Rückblick auf das
+  Jahr.** Die Antwort nennt eine Auswahl der wichtigsten Ratsbeschlüsse und sagt,
+  bis zu welcher Sitzung die Protokolle ausgewertet sind. Spätere Ergebnisse
+  stehen als vorläufig dabei. Hat der Rat im neuen Jahr noch nicht getagt, steht
+  das am Anfang, und es folgt das vorige Jahr. (#2531)
+- **Eine Sitzung hat überall gleich viele Punkte.** Überschriften der
+  Tagesordnung wie „Anträge der Fraktionen“ zählen nicht mehr mit: auf der
+  Sitzungsseite, in der Liste der Sitzungen, unter „Heute“ und im Kalender.
+  (#2531)
+- **„Schon einmal vertagt“ sagt jetzt, wo.** Es heißt „hier schon einmal
+  vertagt“, denn gezählt wird im selben Gremium. Eine Verweisung in einen anderen
+  Ausschuss zählt dabei nicht mehr mit. (#2531)
+- **Änderungsanträge zählen nur bei Sitzungen mit, zu denen es sie schon gab.**
+  Kam einer erst später dazu, steht er bei der früheren Sitzung weiter unter den
+  Unterlagen. (#2531)
 - **Kleinere Fehler.** Die Pläne der Stadt merken sich Themenfeld und
   Reihenfolge, wenn du von einem Plan zurückkommst. Ratslotse öffnet sich auch,
   wenn der Browser das Speichern von Websitedaten verbietet. (#2531)

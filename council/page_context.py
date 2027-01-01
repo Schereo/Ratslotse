@@ -47,6 +47,8 @@ from collections.abc import Callable
 from datetime import date
 from typing import Any
 
+from council import course
+
 #: Tagesordnungspunkte je Sitzung. 60 deckt jede Sitzung im Bestand bis auf
 #: Ausreißer (Rat 01.06.2026: 57 öffentliche Punkte).
 AGENDA_MAX = 60
@@ -285,9 +287,10 @@ def session_lines(store, ksinr: int, heute: date | None = None) -> list[str]:
         video.setdefault(key, v)
 
     oeffentlich = [p for p in punkte if p.get("is_public", 1)]
-    geheim = len(punkte) - len(oeffentlich)
+    # The list below holds the headings, the page does not count them as items.
+    gezaehlt, geheim = course.item_counts(punkte)
     mit_ergebnis = sum(1 for p in oeffentlich if _top_key(p.get("item_number")) in beschluesse)
-    zeilen.append(f"  Tagesordnung ({len(oeffentlich)} öffentliche Punkte"
+    zeilen.append(f"  Tagesordnung ({gezaehlt} öffentliche Punkte"
                   + (f", davon {mit_ergebnis} mit Ergebnis aus dem Protokoll" if mit_ergebnis
                      else ", noch ohne Protokoll") + "):")
     for p in oeffentlich[:AGENDA_MAX]:

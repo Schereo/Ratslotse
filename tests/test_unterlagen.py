@@ -8,7 +8,7 @@ import re
 
 from datetime import date, timedelta
 
-from council import document_types, unterlagen_seiten as us
+from council import document_types, motions, unterlagen_seiten as us
 from council.scraper import AgendaItem, CouncilSession
 from council.store import CouncilStore
 
@@ -40,6 +40,43 @@ def test_sitzung_zweimal_einlesen_verliert_weder_kennung_noch_text_noch_steckbri
         docs = store.item_documents(4709, "Ö 13.2")
         assert [(d["document_id"], d["doc_type"]) for d in docs] == [(315835, "amendment")]
         assert docs[0]["applicants"] == ["Grüne"]
+    finally:
+        store.close()
+
+
+def test_an_amendment_written_after_a_session_is_not_counted_there(tmp_path):
+    """The stations of a template share their documents. The committee met on
+    the 14th, the council on the 21st, and every paper hangs at the council
+    only — also what the committee had voted on."""
+    letters = {
+        1: ("Änderungsantrag FDP", "Datum: 21.12.2026\nÄnderungsantrag für die Sitzung des Rates am 21. Dezember 2026"),
+        2: ("Änderungsantrag SPD", "Oldenburg, den 11.12.2026\nSitzungen am 14.12.2026 und am 21.12.2026"),
+        3: ("Änderungsantrag CDU", "15. Dezember 2026\nÄnderungsantrag für die Ratssitzung"),   # voted on in the committee
+        4: ("Änderungsantrag Volt", "Oldenburg, 16.12.2026\nwie unser Änderungsantrag zum Ausschuss am 14.12.2026"),
+        5: ("Änderungsantrag BSW", "Änderungsantrag für die Sitzung des Rates am\n21.12.2026\nsowie danach"),
+        6: ("Änderungsantrag Grüne", "Oldenburg, den 2026-12-17\nder in der Sitzung des AFB am 14.12.26 ergänzt wurde"),
+        7: ("Änderungsantrag Linke", "Oldenburg, 18.12.2026\nÄnderungsantrag")}   # the committee had a paper of that name
+    store = CouncilStore(tmp_path / "council.sqlite")
+    try:
+        for ksinr, day, papers in ((1, "2026-12-14", {17: "Änderungsantrag Linke"}),
+                                   (2, "2026-12-21", {n: label for n, (label, _) in letters.items()})):
+            session = _sitzung([{"label": label, "url": URL.format(n)} for n, label in papers.items()])
+            session.ksinr, session.session_date = ksinr, day
+            store.save_session(session)
+        for n, (_, text) in letters.items():
+            store.set_punkt_anlagentext(URL.format(n), text)
+        with store._conn:
+            store._conn.execute("INSERT INTO council_decisions (ksinr, position, kind, parent_item, title, factions, outcome) "
+                                "VALUES (1, 1, 'subvote', '13.2', 'Änderungsantrag der CDU-Fraktion', '[\"CDU\"]', 'rejected')")
+        listed = {k: sorted(a["label"].split()[1] for a in store.item_amendments(k, "Ö 13.2")) for k in (1, 2)}
+        assert listed == {1: ["BSW", "CDU", "Linke", "SPD", "Volt"], 2: ["BSW", "CDU", "FDP", "Grüne", "Linke", "SPD", "Volt"]}
+        assert [store.amendment_summary(k, "Ö 13.2")[0] for k in (1, 2)] == [5, 7]
+        # A day it cannot read is no day at all — not the next one in the text.
+        assert motions.written_on("Oldenburg, 12. Dez. 26\nSitzung des Rates\n21.12.2026") is None
+        # A vote that names a member but no party can have been about it.
+        vote = {"title": "Änderungsantrag von Ratsherr Muster: Förderung", "factions": []}
+        day = ("Oldenburg, 18.12.2026", ["SPD"], "2026-12-14", "2026-12-21")
+        assert [motions.came_later(*day, votes) for votes in ([], [vote])] == [True, False]
     finally:
         store.close()
 

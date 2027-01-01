@@ -20,6 +20,7 @@
    private note waits until it is opened for the first time. */
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { FileText, History, LayoutList, MessagesSquare, NotebookPen, Paperclip, Users, type LucideIcon } from "lucide-react";
 import { ReiterLeiste, ReiterTafel } from "@/components/ui/reiter";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
@@ -35,6 +36,19 @@ export type DetailTab = {
   /** Mounted when opened for the first time (the note: it is private and
    *  brings its own editor). */
   late?: boolean;
+};
+
+/** One sign per tab, the same on both pages and the same as elsewhere for the
+ *  same thing: the menu („Meine Notizen“), the agenda (documents), the
+ *  analysis (parties). */
+const TAB_ICONS: Record<DetailTabId, LucideIcon> = {
+  ueberblick: LayoutList,
+  vorlage: FileText,
+  argumente: MessagesSquare,
+  fraktionen: Users,
+  verlauf: History,
+  unterlagen: Paperclip,
+  notiz: NotebookPen,
 };
 
 /** Before the first paint in the browser, not at all on the server. */
@@ -152,7 +166,10 @@ export function DetailLayout({ label, head, ask, facts, tabs, state, empty, end 
           <>
             <div ref={start} aria-hidden className={cn("order-3 mt-1 h-0 @4xl/detail:mt-4", markTop)} />
             <div className={cn("print-hidden sticky z-10 order-3", barTop)}>
-              <ReiterLeiste reiter={tabs} aktiv={current} onChange={choose} label={label} knopf="min-h-11 py-0 text-sm"
+              <ReiterLeiste reiter={tabs.map((t) => ({ ...t, icon: TAB_ICONS[t.id] }))} aktiv={current} onChange={choose} label={label} knopf="min-h-11 py-0 text-sm"
+                // On a phone they would push a tab out of view („Unterlagen“ on
+                // most items); from two columns on all seven fit beside each other.
+                zeichen="hidden @4xl/detail:inline-block"
                 className="-mx-4 bg-background/95 px-4 backdrop-blur sm:-mx-6 sm:px-6 @4xl/detail:-mx-1 @4xl/detail:px-1" />
             </div>
           </>

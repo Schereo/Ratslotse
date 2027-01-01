@@ -1247,7 +1247,9 @@ iOS-Schrift.
   vorläufig. Berät ein Ausschuss nur vor, endet die Zeile mit „Empfehlung an
   den Rat“: Ohne das liest sich „Angenommen“ wie entschieden.
   *Reiter:* Überblick · Vorlage · (Argumente · Fraktionen am Punkt) · Verlauf ·
-  Unterlagen · Meine Notiz. Einer ohne Inhalt fehlt. Die Leiste klebt unter der
+  Unterlagen · Meine Notiz. Einer ohne Inhalt fehlt. Ab zwei Spalten steht vor
+  jedem ein Zeichen (15 px, `TAB_ICONS`), am Handy nicht: Dort schöbe es einen
+  Reiter aus dem Bild. Die Leiste klebt unter der
   Kopfleiste. Alle Inhalte bleiben im Dokument (`ReiterTafel` mit `bleibt`), und
   jedes `#ziel` öffnet den Reiter, in dem es liegt.
   *Daneben* „Auf einen Blick“ (`facts.tsx`): Kosten, Vorlage, Klima, Weg durch

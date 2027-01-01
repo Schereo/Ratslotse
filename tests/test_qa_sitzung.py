@@ -433,6 +433,79 @@ def test_erste_sitzung_der_ratsperiode(frage, heute, erwartet):
     assert session_periods.first_session_since(frage, heute) == erwartet
 
 
+@pytest.mark.parametrize("frage, erwartet", [
+    ("Was hat der Rat dieses Jahr beschlossen?", 2027),
+    ("was hat der stadtrat oldenburg im letzten jahr entschieden", 2026),
+    ("Was waren die wichtigsten Beschlüsse des Rates im Jahr 2026?", 2026),
+    ("Ratsbeschlüsse 2026", 2026),
+    ("Was wurde 2026 alles beschlossen?", 2026),
+    # Eine bestimmte Sache, die der Fragende im Kopf hat.
+    ("Wurde das 2026 schon beschlossen?", None),
+    ("Hat der Rat den Beschluss 2026 schon gefasst?", None),
+    ("Was wurde im Beschluss 2026 entschieden?", None),
+    ("Hat der Rat das dieses Jahr entschieden?", None),
+    # Ein Gegenstand, ein anderes Gremium, eine Zahl, eine Spanne: nicht das Jahr insgesamt.
+    ("Welche Bebauungspläne hat der Rat 2026 beschlossen?", None),
+    ("Was hat der Verkehrsausschuss 2026 beschlossen?", None),
+    ("Wie viele Beschlüsse hat der Rat 2026 gefasst?", None),
+    ("Was hat der Rat seit 2026 beschlossen?", None),
+    ("Was hat der Rat 2026 abgelehnt?", None),
+    # Ältere Jahre behalten die Suche.
+    ("Was hat der Rat 2019 beschlossen?", None),
+])
+def test_rueckblick_auf_ein_jahr_erkennt_die_frage(frage, erwartet):
+    assert session_periods.year_in_review(frage, date(2027, 1, 1)) == erwartet
+
+
+def test_rueckblick_kennt_den_stand_der_protokolle(tmp_path):
+    """Am 01.01.2027 gab es 2027 noch keine Ratssitzung, und zur letzten von
+    2026 kein Protokoll. Die Antwort nannte trotzdem keinen Stand."""
+    store = CouncilStore(tmp_path / "c.sqlite")
+
+    def sitzung(ksinr, committee, tag, *beschluesse):
+        with store._conn:
+            store._conn.execute(
+                "INSERT OR IGNORE INTO council_sessions (ksinr, committee, session_date, session_time, location, "
+                "fetched_at) VALUES (?, ?, ?, '', '', '')", (ksinr, committee, tag))
+            for n, ergebnis in enumerate(beschluesse):
+                store._conn.execute(
+                    "INSERT INTO council_decisions (ksinr, position, kind, title, outcome) "
+                    "VALUES (?, ?, 'decision', ?, ?)", (ksinr, n, f"Punkt {ksinr}.{n}", ergebnis))
+
+    sitzung(1, "Rat", "2025-12-01", "accepted")
+    sitzung(2, "Rat", "2026-11-30", "accepted", "rejected", "noted", "postponed")
+    sitzung(3, "Schulausschuss", "2026-12-01", "accepted")
+    sitzung(4, "Rat", "2026-12-21")
+
+    def stand(frage, heute, resolved=""):
+        r = qa.council_year(store, frage, resolved, heute)
+        return r and (r["asked"], r["year"], r["last"], [s["session_date"] for s in r["open"]],
+                      sorted(d["title"] for d in store.get_decisions_by_ids(r["ids"])))
+
+    dieses, neujahr, februar = "Was hat der Rat dieses Jahr beschlossen?", date(2027, 1, 1), date(2027, 2, 20)
+    von_2026 = ["Punkt 2.0", "Punkt 2.1"]  # nur der Rat, nur Entschiedenes
+    assert stand(dieses, neujahr) == (2027, 2026, "2026-11-30", ["2026-12-21"], von_2026)
+    sitzung(5, "Rat", "2027-02-08")
+    assert stand(dieses, februar) == (2027, 2026, "2026-11-30", ["2026-12-21", "2027-02-08"], von_2026)
+    # Das Februar-Protokoll kommt vor dem aus dem Dezember: 2026 bleibt unvollständig.
+    sitzung(5, "Rat", "2027-02-08", "accepted")
+    assert stand(dieses, februar) == (2027, 2027, "2027-02-08", [], ["Punkt 5.0"])
+    assert stand("Was hat der Rat 2026 beschlossen?", februar) == (
+        2026, 2026, "2026-11-30", ["2026-12-21"], von_2026)
+    # Auf einer Seite meint „Was wurde … beschlossen?“ das, was dort steht.
+    assert [bool(qa.council_year(store, f, "", februar, on_page=True))
+            for f in ("Was wurde 2026 beschlossen?", "Was hat der Rat 2026 beschlossen?")] == [False, True]
+    # Am Tag der ersten Sitzung „noch nicht getagt“ zu sagen, wäre falsch.
+    for tag, satz in (("2027-02-07", "noch nicht getagt"), ("2027-02-08", "heute zum ersten Mal")):
+        with store._conn:
+            store._conn.execute("DELETE FROM council_decisions WHERE ksinr = 5")
+        regel = qa.council_year_rule(qa.council_year(store, dieses, "", date.fromisoformat(tag)))
+        assert satz in regel
+    # Im Gespräch trägt erst die aufgelöste Frage den Gegenstand.
+    assert stand(dieses, februar, "Was hat der Rat dieses Jahr zum Stadion beschlossen?") is None
+    store.close()
+
+
 def test_mitteilungen_zu_einer_sitzung(tmp_path):
     """Am 21.12.2026 senkte der Rat die vorgeschlagenen 80 auf 75 Cent. Die
     Tagesordnung kannte nur die 80, die Pressemitteilung vom Morgen danach die 75."""

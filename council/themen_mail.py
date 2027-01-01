@@ -475,7 +475,7 @@ def _vertagt_satz(postponed: int, earlier: list[dict]) -> str | None:
     if postponed <= sichtbar:
         return None
     mal = {1: "einmal", 2: "zweimal", 3: "dreimal"}.get(postponed, f"{postponed}-mal")
-    return f"War bereits {mal} vertagt."
+    return f"War hier bereits {mal} vertagt."
 
 
 def _waehle_aussage(aussagen: list[dict]) -> dict | None:

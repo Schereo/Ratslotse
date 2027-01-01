@@ -472,7 +472,7 @@ def heute(store: CouncilStore = Depends(get_council_store)) -> TodayBriefing:
                 "session_time": zeit,
                 "live_until": live_mod.window_end(s["committee"], zeit, windows.get(zeit)),
                 "tops": [str(i.get("title") or "")[:90] for i in items[:2]],
-                "remaining": max(len(items) - 2, 0),
+                "remaining": max((s.get("n_items") or 0) - 2, 0),
             }
 
         # An Ratstagen sind es drei nacheinander (Ausschuss für Allgemeine
@@ -6910,7 +6910,7 @@ def _sitzungen_kompakt(sitzungen: list[dict]) -> list[dict]:
             "n_beschluesse": len(s.get("decision_ids") or []),
             "agenda": [{"item_number": a.get("item_number"),
                         "title": a.get("title")} for a in (inhalt or agenda)[:6]],
-            "n_agenda": len(agenda),
+            "n_agenda": s.get("n_agenda", len(agenda)),
         })
     return out
 
@@ -7451,8 +7451,14 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # Vielfaches des einen Analyse-Calls, der das Urteil ohnehin schon
             # mitgebracht hat.
             direkte = [] if einfach else qa.direkte_vorlagen(store, q, q_suche)
+            # "Was hat der Rat dieses Jahr beschlossen?": the year is the
+            # subject (qa.council_year). Not on a page with a subject of its own.
+            year_review = (None if einfach or person or ort or sitzungen or seite else
+                           qa.council_year(store, q, q_suche if verlauf else "", on_page=bool(bildschirm)))
+            if year_review:
+                typ, eng = "topic", False
             if qa.rueckfrage_noetig(analyse, einfach=einfach, person=person,
-                                    ort=ort, sitzungen=sitzungen,
+                                    ort=ort, sitzungen=sitzungen or year_review,
                                     procedure=bool(rules_sel), seite=bool(seite),
                                     vorlagen=direkte):
                 yield _sse({"type": "token", "text": qa.RUECKFRAGE_TEXT})
@@ -7506,6 +7512,10 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 analyse.get("rechercheplan") or {}, typ=typ, question=q_suche,
                 person=bool(person), place=bool(ort), sessions=bool(sitzungen),
                 latest_decision=latest_place, eng=eng)
+            if year_review:
+                # A search for similar texts has no subject to go by here: no
+                # speeches, press releases or attachments of other years.
+                shadow_plan = {**shadow_plan, "valid": True, "channels": []}
             eingeordnet = trail.analysis_detail(
                 terms=expanded, question=q_suche, place=ort, person=person,
                 sessions=sitzungen, party=analyse.get("party") if typ == "party" else None,
@@ -7564,6 +7574,10 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 candidates = store.get_decisions_by_ids(ueberblick_ids[:QA_TOP_K])
                 mode = "ueberblick"
                 zeiten["ueberblick"] = len(ueberblick_ids)
+            elif year_review:
+                overview = True   # a selection, not one matter to look into
+                candidates = store.get_decisions_by_ids(year_review["ids"][:QA_TOP_K])
+                mode = "ueberblick"
             else:
                 candidates, mode = _qa_retrieve(store, q_suche, expanded, timings=zeiten,
                                                 varianten=analyse.get("variants"),
@@ -8215,7 +8229,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # zwischen Tagesordnung und Protokoll — Termine, Wirtschaftspläne,
             # Haushaltsentwürfe, Ausschuss-Berichte ohne Beschluss).
             aktuelle_vorlagen: list[dict] = []
-            if not einfach:
+            if not einfach and not year_review:
                 try:
                     aktuelle_vorlagen = qa.finde_aktuelle_vorlagen(
                         store, q, expanded, sitzungen=sitzungen, direkte=direkte)
@@ -8287,6 +8301,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # Oktober 2018" als Gegenwart (gemessen 21.09.2026, echte
             # Nutzerfrage nach Neu-Donnerschwee).
             stand = qa.aktenstand(store, candidates)
+            if year_review and stand.get("level") != "fresh":
+                stand = {}   # a look back is old on purpose
             if anlagen_rows and not candidates:
                 # Ein konkreter Gutachten-/Anlagenfund ist ein direkter Beleg,
                 # auch wenn keine verknüpfte Beschlussstation vorhanden ist.
@@ -8507,7 +8523,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # Budget figures reach further back than the sessions — with money
             # in the context the archive start is no limit worth a sentence.
             archive_prompt = ("" if hat_geld or not archive_start
-                              else qa.archive_rule(archive_years, archive_start))
+                              else qa.archive_rule(archive_years, archive_start)) + qa.council_year_rule(year_review)
             # Task 32: Themengröße deterministisch — viele Treffer über eine
             # lange Zeitspanne (Stadion: 8 Jahre) heißt lange Historie, die
             # Antwort darf dann ausführlich gegliedert sein (GROSS_REGEL).
@@ -8739,7 +8755,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # Ergebnisse überhaupt stehen (Auswertung 11.10.2026).
             extra_block = qa.FUNDORT_BLOCK if qa.fundortfrage(q, q_suche) else ""
             extra_block += ausserhalb_hinweis
-            extra_block += spiel_block
+            extra_block += spiel_block + qa.council_year_block(year_review)
             if direkte_ohne_beschluss:
                 extra_block += qa.aktuelle_vorlagen_block(direkte_ohne_beschluss, direkt=True)
             if aktuelle_vorlagen:
@@ -8944,6 +8960,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     buf = buf[:sent] + qa.plain_press_notes(buf[sent:], end=True)
                     yield _sse({"type": "token", "text": buf[sent:]})
                     sent = len(buf)
+            except qa.AnswerFiltered:
+                raise  # der Prompt selbst fiel zweimal durch — ein dritter träfe denselben Filter
             except Exception:  # noqa: BLE001 — Stream riss mitten in der Antwort
                 # Vorher wurde der Fehler nur bei LEEREM Puffer repariert — ein
                 # Abriss nach den ersten Sätzen ließ still einen Antwort-Torso
@@ -9146,9 +9164,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                         # geht nur über sie (_antwort_festhalten).
                         "answer_id": answer_id,
                         "conversation_id": conversation_id})
-        except Exception:  # noqa: BLE001 — surface a terminal error to the client
+        except Exception as exc:  # noqa: BLE001 — surface a terminal error to the client
             _log.exception("KI-Frage fehlgeschlagen")
-            yield _sse({"type": "error", "message": "Frage fehlgeschlagen."})
+            yield _sse({"type": "error", "message": qa.error_text(exc, on_page=bool(bildschirm))})
 
     return StreamingResponse(
         gen(), media_type="text/event-stream",

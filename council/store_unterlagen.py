@@ -431,17 +431,57 @@ class UnterlagenMixin(StoreBasis):
                     out.append({"ksinr": p["ksinr"], "item_number": p["item_number"], "document_id": d["document_id"]})
         return out
 
+    def _subvotes(self, ksinr: int, item_number: str) -> list[dict]:
+        import re  # noqa: PLC0415
+
+        nr = re.sub(r"^\D+", "", item_number).strip()
+        return [dict(r) | {"factions": json.loads(r["factions"] or "[]")} for r in self._conn.execute(
+            "SELECT id, title, factions, outcome FROM council_decisions WHERE ksinr = ? "
+            "AND kind = 'subvote' AND parent_item = ?", (int(ksinr), nr))]
+
+    def _amendments_of_later_sessions(self, ksinr: int, item_number: str, docs: list[dict]) -> set[int]:
+        """The amendments among ``docs`` (``item_documents``: all stations of the
+        template) that only came in for a later session and have no place in the
+        count of this one. What an earlier session had before it always stays,
+        and so does every case in doubt (``motions.came_later``). The list of
+        documents keeps them, marked as added after the session."""
+        from council import motions  # noqa: PLC0415
+
+        docs = [d for d in docs if d["doc_type"] == "amendment" and d["first_seen"]]
+        if not docs:
+            return set()
+        punkt = self._conn.execute(
+            "SELECT a.template_number, s.session_date FROM council_agenda_items a "
+            "JOIN council_sessions s ON s.ksinr = a.ksinr WHERE a.ksinr = ? AND a.item_number = ?",
+            (int(ksinr), item_number)).fetchone()
+        later = [d for d in docs if d["first_seen"] > punkt["session_date"]]
+        if not later:
+            return set()
+
+        def name(label: str | None) -> str:
+            return " ".join((label or "").lower().split())
+
+        # The same paper gets a new number at every station, and ``docs`` keeps
+        # one of them: if this session had one of that name, it had this one.
+        had = {name(r["label"]) for r in self._conn.execute(
+            "SELECT aa.label FROM council_agenda_attachments aa "
+            "JOIN council_agenda_items a ON a.ksinr = aa.ksinr AND a.item_number = aa.item_number "
+            "JOIN council_sessions s ON s.ksinr = aa.ksinr WHERE a.template_number = ? AND s.session_date <= ?",
+            (punkt["template_number"], punkt["session_date"]))}
+        subs = self._subvotes(ksinr, item_number)
+        return {d["document_id"] for d in later if name(d["label"]) not in had and motions.came_later(
+            self._dokument_text(d["document_id"])[0], d["applicants"], punkt["session_date"], d["first_seen"], subs)}
+
     def item_amendments(self, ksinr: int, item_number: str) -> list[dict]:
         """Die gelesenen Anträge eines Punkts für die Anzeige (Plan § 6.1,
         Punkt 3): je Antrag Antragsteller, Ziel, Muster, alt/neu, Wortdiff,
         Bedeutung, Begründung, die Nummer in der Gegenlese-Liste — und nach dem
         Protokoll das Ergebnis der Teilabstimmung, wenn sie sich eindeutig
         zuordnen lässt."""
-        import re  # noqa: PLC0415
-
         from council import motions  # noqa: PLC0415
 
         docs = [d for d in self.item_documents(int(ksinr), item_number) if d.get("url")]
+        later = self._amendments_of_later_sessions(ksinr, item_number, docs)
         nummer = {d["document_id"]: n for n, d in enumerate(docs, 1)}
         punkt = self._conn.execute("SELECT template_number, title FROM council_agenda_items WHERE ksinr = ? "
                                    "AND item_number = ?", (int(ksinr), item_number)).fetchone()
@@ -449,7 +489,7 @@ class UnterlagenMixin(StoreBasis):
         subs = None
         out = []
         for d in docs:
-            if d["doc_type"] not in ("amendment", "motion"):
+            if d["doc_type"] not in ("amendment", "motion") or d["document_id"] in later:
                 continue
             ex = self.motion_extract(d["document_id"])
             p = (ex or {}).get("payload") if ex and ex.get("status") == "ok" else None
@@ -477,10 +517,7 @@ class UnterlagenMixin(StoreBasis):
             # Fehlzuordnungen von 30, eval/run_zuordnung.py).
             if p and d["doc_type"] == "amendment":
                 if subs is None:
-                    nr = re.sub(r"^\D+", "", item_number).strip()
-                    subs = [dict(r) | {"factions": json.loads(r["factions"] or "[]")} for r in self._conn.execute(
-                        "SELECT id, title, factions, outcome FROM council_decisions WHERE ksinr = ? "
-                        "AND kind = 'subvote' AND parent_item = ?", (int(ksinr), nr))]
+                    subs = self._subvotes(ksinr, item_number)
                 treffer = motions.match_subvote({"applicants": eintrag["applicants"], "label": d["label"],
                                                  "target": p.get("target"),
                                                  "meaning": (p.get("meaning") or {}).get("text")}, subs)
@@ -493,8 +530,10 @@ class UnterlagenMixin(StoreBasis):
     def amendment_summary(self, ksinr: int, item_number: str) -> tuple[int, list[str]]:
         """(Zahl der Änderungsanträge, Antragsteller) — für die Karte der Sitzungsseite."""
         n, parteien = 0, []
-        for d in self.item_documents(int(ksinr), item_number):
-            if d["doc_type"] == "amendment":
+        docs = self.item_documents(int(ksinr), item_number)
+        later = self._amendments_of_later_sessions(ksinr, item_number, docs)
+        for d in docs:
+            if d["doc_type"] == "amendment" and d["document_id"] not in later:
                 n += 1
                 for p in d["applicants"]:
                     if p not in parteien:

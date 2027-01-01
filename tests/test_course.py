@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import re
 import sys
+from datetime import date
 from pathlib import Path
 from typing import NotRequired, get_origin, get_type_hints
 
@@ -177,10 +178,11 @@ def _zellen(stufe: dict) -> list[str]:
 
 def test_vor_der_sitzung_wie_im_entwurf(store):
     """4654 ist die Sitzung, nach der „vor der Sitzung" gezeichnet ist. Jede
-    Zahl hier steht so im Bild: „17 öffentlich · 5 nichtöffentlich", „3 von
-    9", „Ö 1 – Ö 4 · 6 Punkte", „Ö 11 · 3 Anträge", „N 13–15"."""
+    Zahl hier steht so im Bild: „3 von 9", „Ö 1 – Ö 4 · 6 Punkte", „Ö 11 · 3
+    Anträge", „N 13–15". Nur die Zählung im Kopf ist seit 01/2027 kleiner:
+    „Ö 11" und „N 14" sind Überschriften, keine Punkte."""
     k = store.session_course(4654)
-    assert (k["start"], k["public_count"], k["closed_count"], k["substantive_count"]) == ("17:00", 17, 5, 9)
+    assert (k["start"], k["public_count"], k["closed_count"], k["substantive_count"]) == ("17:00", 16, 4, 9)
     assert [s["kind"] for s in k["stages"]] == ["start", "content", "motions", "end", "closed"]
     start, inhalt, antraege, schluss, zu = k["stages"]
     assert (start["name"], start["name_short"], start["range"], start["count"]) == ("Zum Start", "Start", "Ö 1 – Ö 4", 6)
@@ -195,7 +197,7 @@ def test_vor_der_sitzung_wie_im_entwurf(store):
     assert _zellen(antraege) == ["Ö 11.1", "Ö 11.2", "Ö 11.3"]
     assert _zellen(schluss) == ["Ö 12"]
     assert (zu["name"], zu["range"], zu["count"], _zellen(zu)) == (
-        "Nichtöffentlicher Teil", "N 13 – N 15", 5, ["N 13–15"])
+        "Nichtöffentlicher Teil", "N 13 – N 15", 4, ["N 13–15"])
     assert zu["cells"][0]["items"] == []          # nichtöffentlich: keine Punkte, nur die Zahl
     # Überschriften und nichtöffentliche Zeilen sind keine Punkte des Kurses.
     assert "Ö 11" not in k["items"] and "N 13" not in k["items"]
@@ -203,10 +205,23 @@ def test_vor_der_sitzung_wie_im_entwurf(store):
 
 def test_nach_der_sitzung_wie_im_entwurf(store):
     k = store.session_course(4652)
-    assert (k["public_count"], k["closed_count"], k["substantive_count"]) == (20, 5, 14)
+    assert (k["public_count"], k["closed_count"], k["substantive_count"]) == (19, 4, 14)
     assert [s["kind"] for s in k["stages"]] == ["start", "content", "motions", "end", "closed"]
-    assert [s["count"] for s in k["stages"]] == [4, 10, 4, 1, 5]
+    assert [s["count"] for s in k["stages"]] == [4, 10, 4, 1, 4]
     assert k["stages"][-1]["cells"][0]["label"] == "N 17–20"
+
+
+@pytest.mark.parametrize(("ksinr", "public"), [(4652, 19), (4654, 16), (4702, 28)])
+def test_eine_sitzung_hat_ueberall_gleich_viele_punkte(store, ksinr, public):
+    """The council session of 21.12.2026 had 55 items in the list, 46 on its
+    page and 36 on the page of an item: headings and the closed part counted."""
+    k = store.session_course(ksinr)
+    shown = [nr for s in k["stages"] for c in s["cells"] for nr in c["items"]]
+    everywhere = {row["n_items"] for row in [
+        store.get_session(ksinr), *store.search_sessions(),
+        *store.recent_sessions(today=date(2027, 1, 1)), *store.upcoming_sessions(today=date(2026, 1, 1)),
+    ] if row["ksinr"] == ksinr}
+    assert (len(shown), k["public_count"], everywhere) == (public, public, {public})
 
 
 def test_wenige_punkte_ohne_beschluesse_und_berichte(store):
@@ -461,6 +476,26 @@ def test_vertagt_aus_titel_und_beschluss(store):
     assert k["Ö 11.2"]["postponed"] == 1       # über die Vorlage 26/0658
     assert k["Ö 11.3"]["postponed"] == 0
     assert k["Ö 3.1"]["postponed"] == 0
+
+
+def test_verwiesen_ist_nicht_vertagt(store):
+    """Das Ergebnis ``postponed`` heißt im Protokoll auch „in einen anderen
+    Ausschuss verwiesen" (Rat 17.03.2025, Ö 9.1) — das ist keine Vertagung.
+    Umgekehrt zählt „- abgesetzt -" trotz Zusatz „verwiesen" im Titel."""
+    _frueher(store, 1, "Verkehrsausschuss", "2026-08-24", [
+        ("Ö 5", "Kreyenstraße - Bericht Beschluss: an Fachausschuss (zurück-)verwiesen", "26/0562"),
+        ("Ö 6", "Soziales D-Ticket - Bericht Beschluss: an Fachausschuss (zurück-)verwiesen", "26/0719"),
+        ("Ö 7", "Widmung - Beschluss", "26/0654"),
+    ])
+    with store._conn:
+        store._conn.executemany(
+            "INSERT INTO council_decisions (ksinr, position, kind, item_number, title, outcome, raw_result, "
+            "official_text) VALUES (1, ?, 'decision', ?, 't', 'postponed', ?, ?)",
+            [(1, "5", "- einstimmig -", "Der Tagesordnungspunkt wird in den Ausschuss für Stadtgrün verwiesen."),
+             (2, "6", "- abgesetzt -", None),
+             (3, "7", "- einstimmig -", "Der Tagesordnungspunkt wird vertagt und an den Sozialausschuss verwiesen.")])
+    k = store.session_course(4654)["items"]
+    assert [k[nr]["postponed"] for nr in ("Ö 8", "Ö 9", "Ö 5")] == [0, 1, 1]
 
 
 def test_antrag_ohne_vorlage_nur_mit_datum():

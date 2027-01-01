@@ -919,7 +919,7 @@ function SessionsTab({ committees }: { committees: string[] }) {
                     /* Tims Wunsch 11.11.2026: Der Weg zur Sitzung steht groß im
                        Kopf — dort soll geklickt werden. Die linke Fläche und der
                        Knopf führen auf die Seite der Sitzung; aufgeklappt wird
-                       über die TOPs rechts (und „Alle TOPs anzeigen" unten). */
+                       über die TOPs rechts (und „Ganze Tagesordnung anzeigen" unten). */
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 p-4">
                       <Link href={sitzungHref(s.ksinr)} prefetch={false}
                         className="group flex min-w-0 basis-full items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:basis-0 sm:flex-1">
@@ -1119,7 +1119,7 @@ function SessionsTab({ committees }: { committees: string[] }) {
 
                       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 px-2">
                         <button type="button" onClick={() => toggle(s)} className="text-sm font-medium text-primary hover:underline">
-                          {isExpanded ? "Weniger anzeigen" : `Alle ${s.n_items} TOPs anzeigen`}
+                          {isExpanded ? "Weniger anzeigen" : "Ganze Tagesordnung anzeigen"}
                         </button>
                         <CalendarButton session={s} agenda={(d?.agenda_items ?? []).map((it) => `${it.item_number} ${it.title}`)} />
                         <BookmarkButton target={{ kind: "session", ksinr: s.ksinr }} />

@@ -27,6 +27,7 @@ from difflib import SequenceMatcher
 from typing import Any
 
 from .citizen_questions import QUESTION_TIME_RE
+from .dringlichkeit import ist_dringlichkeitsantrag
 
 #: „Ö 11.3" → Präfix „Ö", Nummer „11.3" (dieselbe Form wie im Store).
 NUMBER_RE = re.compile(r"^\s*([A-Za-zÖÄÜöäü]+)\s+([\d.]+?)\.?\s*$")
@@ -627,8 +628,9 @@ def build_stages(rows: list[dict], project_headings: set[str], urgent: set[str])
 
     out = [_fertig(e) for e in etappen if e["rows"]]
     if geschlossen:
-        # Gezählt wird jeder nichtöffentliche Punkt; der Bereich nennt den
-        # Block am Ende. Ein einzelner gesperrter Unterpunkt unter einer
+        # Gezählt wird jeder nichtöffentliche Punkt, Überschriften nicht (wie im
+        # öffentlichen Teil); der Bereich nennt den Block am Ende. Ein einzelner
+        # gesperrter Unterpunkt unter einer
         # öffentlichen Rubrik („Ö 17 Anträge …" → „N 17.1", Finanzausschuss
         # 02.09.2026) steht mitten in der Tagesordnung und gehört nicht hinein.
         block = [r["item_number"] for r in geschlossen if not _unter_oeffentlichem(r, oeff_nr)]
@@ -636,10 +638,24 @@ def build_stages(rows: list[dict], project_headings: set[str], urgent: set[str])
         out.append({
             "kind": "closed", "name": "Nichtöffentlicher Teil", "name_medium": "Nichtöffentlich",
             "name_short": None, "subtitle": None,
-            "range": _range(nummern), "count": len(geschlossen),
+            "range": _range(nummern), "count": sum(1 for r in geschlossen if not kopf(r)),
             "cells": [{"label": _compact_range(nummern), "title": None, "items": []}],
         })
     return out
+
+
+def item_counts(rows: list[dict]) -> tuple[int, int]:
+    """(public, closed): the items a reader finds in this agenda.
+
+    A heading without content of its own („Ö 8 Ausschuss für Finanzen …" above
+    „Ö 8.1") is not one. Counted from the stages, so that no list can arrive at
+    another number than the session page and „Punkt 7 von 36".
+    ``rows`` as for ``build_stages``.
+    """
+    stages = build_stages(rows, set(), {r["item_number"] for r in rows
+                                        if ist_dringlichkeitsantrag(r["item_number"])})
+    closed = sum(s["count"] for s in stages if s["kind"] == "closed")
+    return sum(s["count"] for s in stages) - closed, closed
 
 
 def _unter_oeffentlichem(r: dict, oeff_nr: set[tuple]) -> bool:
@@ -785,13 +801,34 @@ def _fertig(e: dict) -> dict:
 # ---------------------------------------------------------------------------
 # Vertagt
 
+_REFERRED_RE = re.compile(r"verw[ie]+s", re.IGNORECASE)
+_PUT_OFF_RE = re.compile(r"vertag|zurückgestell|abgesetzt|verschoben", re.IGNORECASE)
+
+
+def only_referred(*minutes: str | None) -> bool:
+    """Do the minutes only send the item to another committee?
+
+    The outcome ``postponed`` covers that too (``council/protocols.py``), but
+    nobody calls it „vertagt": the council sent the sustainability report to
+    two committees on 17.03.2025 and had it back on 30.06. as planned. A
+    committee that does both (referred and taken off) has postponed it."""
+    text = " ".join(m for m in minutes if m)
+    return bool(_REFERRED_RE.search(text)) and not _PUT_OFF_RE.search(text)
+
+
 def postponed_counts(current: list[dict], earlier: list[dict], postponed_decisions: set[tuple]) -> dict[str, int]:
     """Wie oft stand ein Punkt schon in diesem Gremium und wurde vertagt?
 
     ``current``: die Zeilen der Sitzung (``item_number``, ``title``,
     ``template_number``). ``earlier``: frühere Zeilen DESSELBEN Gremiums
     (dazu ``ksinr``). ``postponed_decisions``: (ksinr, Nummer ohne Präfix) der
-    Beschlüsse mit Ergebnis „vertagt".
+    Beschlüsse mit Ergebnis „vertagt", ohne reine Verweisungen
+    (``only_referred``).
+
+    Another committee's postponement does not count, and every label says
+    „hier". Of the 18 council items since 2025 whose committee had just
+    postponed them, 17 were taken off the council's own agenda as well; the
+    earlier stations name the committee and its result.
 
     Zwei Belege, die sich am Bestand gegenseitig bestätigen: der Zusatz
     „Beschluss: zurückgestellt/abgesetzt" im Titel des früheren Punkts (ohne

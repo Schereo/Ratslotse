@@ -26,12 +26,14 @@
 // liegt im Tab-Fokus (`tabIndex`), sonst hangelt man sich mit Tab durch alle.
 
 import { useEffect, useRef } from "react";
+import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** `count`: eine Zahl hinter der Beschriftung (Punkt-Seite: „Unterlagen 30"). */
-export type Reiter<T extends string> = { id: T; label: string; count?: number };
+/** `count`: eine Zahl hinter der Beschriftung (Punkt-Seite: „Unterlagen 30").
+ *  `icon`: ein Zeichen davor — für alle Reiter einer Leiste oder für keinen. */
+export type Reiter<T extends string> = { id: T; label: string; count?: number; icon?: LucideIcon };
 
-export function ReiterLeiste<T extends string>({ reiter, aktiv, onChange, label, className, knopf }: {
+export function ReiterLeiste<T extends string>({ reiter, aktiv, onChange, label, className, knopf, zeichen }: {
   reiter: Reiter<T>[];
   aktiv: T;
   onChange: (id: T) => void;
@@ -40,6 +42,9 @@ export function ReiterLeiste<T extends string>({ reiter, aktiv, onChange, label,
   className?: string;
   /** Klassen für jeden Reiter, etwa `min-h-11` auf einer Seite fürs Telefon. */
   knopf?: string;
+  /** Klassen für die Zeichen (`icon`), etwa um sie erst ab einer Breite zu
+   *  zeigen: Je Reiter kosten sie 21 px. */
+  zeichen?: string;
 }) {
   const leiste = useRef<HTMLDivElement>(null);
   // Der aktive Reiter gehört ins Bild: Auf 375 px passen fünf Reiter (die
@@ -87,6 +92,7 @@ export function ReiterLeiste<T extends string>({ reiter, aktiv, onChange, label,
       >
         {reiter.map((r, i) => {
           const an = r.id === aktiv;
+          const Icon = r.icon;
           return (
             <button
               key={r.id}
@@ -106,6 +112,7 @@ export function ReiterLeiste<T extends string>({ reiter, aktiv, onChange, label,
                 knopf,
               )}
             >
+              {Icon && <Icon aria-hidden className={cn("mr-1.5 inline-block h-[15px] w-[15px] align-[-2.5px]", !an && "text-muted-foreground", zeichen)} />}
               {r.label}
               {r.count != null && <span className="ml-1 text-xs font-normal text-muted-foreground">{r.count}</span>}
             </button>
