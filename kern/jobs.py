@@ -220,6 +220,16 @@ JOBS: list[dict] = [
         "max_age_h": 30,
     },
     {
+        "key": "person_lock",
+        "label": "Personensperre",
+        "description": "Hält Personen, die der gesammelten Darstellung widersprochen haben, aus den "
+                       "Daten heraus: bereinigt, was ein Import, der nächtliche Abgleich oder ein "
+                       "zurückgespieltes Backup wieder hereingebracht hat. Meldet, wenn die Liste "
+                       "fehlt (scripts/person_lock.py enforce).",
+        "schedule": "täglich 4:50 Uhr",
+        "max_age_h": 30,
+    },
+    {
         "key": "check_wahltermine",
         "label": "Wahltermine der Stadt",
         "description": "Vergleicht den Terminkalender des Votemanagers mit kommunalwahl/wahlen/ — "

@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 from council.decision_search import resolve_search_where, split_street
 from council.store_basis import StoreBasis
+from kern import person_lock
 
 
 class SearchMixin(StoreBasis):
@@ -38,6 +39,8 @@ class SearchMixin(StoreBasis):
         """The filters of the decision search as SQL, with the fallbacks of
         ``resolve_search_where`` — one place, so list, count and groups can
         never disagree: ``(where, params, number of hits, corrected query)``."""
+        if person_lock.search_blocked(query):
+            return "WHERE 0", [], 0, None
         party_ids = self.decision_ids_for_party(party) if party else None
 
         def where_for(q_text: str, relaxed: bool):

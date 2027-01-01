@@ -670,6 +670,7 @@ def test_admin_jobs_listet_registry_auch_ohne_laeufe(client):
         "check_cities",  # Oldenburg werktags, Vergleichsstädte sonntags 5 Uhr
         "check_herzschlag",  # meldet Jobs, die nicht mehr laufen, täglich 6:30
         "check_wahltermine",  # Terminkalender der Stadt gegen kommunalwahl/wahlen/, täglich 6:15
+        "person_lock",  # holds the data against the list of locked people, daily 4:50
     }
     job = next(j for j in b if j["key"] == "check_council")
     assert job["state"] == "unknown" and job["last"] is None and job["history"] == []

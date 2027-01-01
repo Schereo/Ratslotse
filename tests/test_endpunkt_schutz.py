@@ -159,6 +159,9 @@ OEFFENTLICH = {
     ("get", "/api/council/themenakte/{key}/stimmen"),
     ("get", "/api/council/person/{slug}"),
     ("get", "/api/council/person/{slug}/speeches"),
+    # Whether that page is no longer offered — the website asks before it
+    # renders, for guests and crawlers too, to answer 410.
+    ("get", "/api/council/person/{slug}/gone"),
     # What a person sent in to be shown on their public page.
     ("get", "/api/council/person/{slug}/statement"),
     # Their e-mail and phone, if they want to be reached: only on a click,

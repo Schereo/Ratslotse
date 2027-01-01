@@ -6005,6 +6005,12 @@ class PersonStatementAnswer(TypedDict):
     statement: PersonStatement | None
 
 
+class PersonGone(TypedDict):
+    """Whether the page of a person is no longer offered. The website asks
+    before it renders, so that the page itself answers 410."""
+    gone: bool
+
+
 class SpeechCommittee(TypedDict):
     committee: str
     n: int

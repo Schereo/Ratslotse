@@ -18,7 +18,9 @@ from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
 
+from kern import person_lock
 from kern.dbfehler import tabelle_fehlt
+from council import person_lock_apply
 from council.agenda_results import RESULT_SUFFIX
 from council.matters import top_nummer
 from council.store_basis import StoreBasis
@@ -687,6 +689,8 @@ class WortbeitraegeMixin(StoreBasis):
         LEERES Ergebnis markiert das Protokoll als erledigt (Formalien-
         Niederschriften), sonst kostete es jede Nacht erneut einen LLM-Call."""
         now = datetime.utcnow().isoformat(timespec="seconds")
+        # The speech stays, the speaker whose lock is final does not.
+        rows = person_lock_apply.for_storage(rows)
         with self._conn:
             # DELETEs per Subquery über ksinr, NICHT über eine vorab gelesene
             # ID-Liste: Läuft ein zweiter Save desselben Protokolls parallel,
@@ -728,7 +732,7 @@ class WortbeitraegeMixin(StoreBasis):
                                               text, r.get("answer")) if x)
                 self._conn.execute(
                     "INSERT INTO council_speeches_fts(rowid, content) VALUES (?, REPLACE(?, 'ß', 'ss'))",
-                    (cur.lastrowid, inhalt))
+                    (cur.lastrowid, person_lock.mask(inhalt)))
                 n += 1
             return n
 
@@ -751,7 +755,7 @@ class WortbeitraegeMixin(StoreBasis):
                                (text, speech["id"]))
             self._conn.execute(
                 "UPDATE council_speeches_fts SET content = REPLACE(?, 'ß', 'ss') WHERE rowid = ?",
-                (content, speech["id"]))
+                (person_lock.mask(content), speech["id"]))
             self._conn.execute("DELETE FROM council_speeches_embeddings WHERE contribution_id = ?",
                                (speech["id"],))
 
@@ -774,7 +778,7 @@ class WortbeitraegeMixin(StoreBasis):
                 self._conn.execute("UPDATE council_speeches SET top = ? WHERE id = ?", (top, speech["id"]))
                 self._conn.execute(
                     "UPDATE council_speeches_fts SET content = REPLACE(?, 'ß', 'ss') WHERE rowid = ?",
-                    (content, speech["id"]))
+                    (person_lock.mask(content), speech["id"]))
                 self._conn.execute(
                     "DELETE FROM council_speeches_embeddings WHERE contribution_id = ?", (speech["id"],))
 

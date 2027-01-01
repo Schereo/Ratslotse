@@ -42,7 +42,7 @@ export async function fetchPublic<T>(
   } catch (e) {
     throw new BackendUnavailable(`${path}: ${e instanceof Error ? e.message : String(e)}`);
   }
-  if (res.status === 404 || res.status === 422) return null;
+  if (res.status === 404 || res.status === 410 || res.status === 422) return null;
   if (!res.ok) throw new BackendUnavailable(`${path}: HTTP ${res.status}`);
   return (await res.json()) as T;
 }

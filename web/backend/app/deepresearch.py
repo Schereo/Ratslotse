@@ -29,6 +29,8 @@ from council.store import CouncilStore
 from kern import features
 from kern.store import Store
 
+from .person_gate import EventMask
+
 _log = logging.getLogger(__name__)
 
 # Wie viele Treffer je Facette in den Pool gehen und wie viele Beschlüsse der
@@ -144,6 +146,8 @@ class DeepJob:
     #: Verlauf gebildet. Leer, solange (oder wenn) nichts aufzulösen war.
     recherche_frage: str = ""
     events: list[dict] = field(default_factory=list)
+    #: Keeps the names of locked people out (``kern/person_lock.py``).
+    mask: EventMask = field(init=False)
     cond: threading.Condition = field(default_factory=threading.Condition)
     done: bool = False
     stop: threading.Event = field(default_factory=threading.Event)
@@ -166,6 +170,9 @@ class DeepJob:
     facets_started: float | None = None
     per_facet: float | None = None
 
+    def __post_init__(self) -> None:
+        self.mask = EventMask(self.question)
+
     @property
     def suchfrage(self) -> str:
         """Womit gesucht, zerlegt und berichtet wird: bei einer Anschlussfrage
@@ -186,7 +193,7 @@ def _emit(job: DeepJob, event: dict) -> None:
     if event.get("type") != "token":
         event = {**event, "elapsed": round(time.monotonic() - job.start, 1)}
     with job.cond:
-        job.events.append(event)
+        job.events += job.mask(event)
         job.cond.notify_all()
 
 

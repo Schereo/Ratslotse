@@ -14,6 +14,8 @@ from datetime import date, datetime, timedelta, UTC
 from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from types import EllipsisType
+from typing import Any
+from kern import person_lock
 from kern.dbfehler import neue_id, tabelle_fehlt
 from kern.maintenance import require_database_available
 from kern.einrichtung import einmal_einrichten
@@ -1723,6 +1725,14 @@ def vorhandene_werte(conn: sqlite3.Connection, tabelle: str, spalte: str,
 
 #: An answer that rests on an attachment cites it as [A4] (``council/qa.py``).
 _CITED_ATTACHMENT = re.compile(r"\[A\d+\]")
+
+
+def _without_locked(question: str, answer: str, *rest: Any) -> tuple[Any, ...]:
+    """A question with its answer and what belongs to it, as it may be stored
+    and shown: without the names of locked people (``kern/person_lock.py``).
+    Who gave up a mandate may be named in the answer to exactly that."""
+    mandate = person_lock.about_mandate(question or "")
+    return person_lock.mask_tree((question, answer, *rest), mandate=mandate)
 
 
 def _without_source(answer: str | None, sources: str | None) -> bool | None:
@@ -4541,6 +4551,7 @@ class Store:
         import secrets
 
         token = secrets.token_urlsafe(16)
+        question, answer, quellen, extras = _without_locked(question, answer, quellen, extras)
         now = datetime.utcnow().isoformat(timespec="seconds")
         with self._conn:
             self._conn.execute(
@@ -4564,6 +4575,7 @@ class Store:
         import secrets
 
         record_id = secrets.token_urlsafe(16)
+        question, answer, sources, extras = _without_locked(question, answer, sources, extras)
         now = datetime.utcnow()
         self.qa_answer_records_expired()
         with self._conn:
@@ -4608,10 +4620,12 @@ class Store:
             "WHERE id = ? AND owner_id = ?", (record_id, owner_id)).fetchone()
         if not row:
             return None
+        question, answer, sources, extras = _without_locked(
+            row["question"], row["answer"], row["sources"], row["extras"])
         try:
-            return {"question": row["question"], "answer": row["answer"],
-                    "sources": json.loads(row["sources"] or "[]"),
-                    "extras": json.loads(row["extras"] or "{}")}
+            return {"question": question, "answer": answer,
+                    "sources": json.loads(sources or "[]"),
+                    "extras": json.loads(extras or "{}")}
         except (ValueError, TypeError):
             return None
 
@@ -4621,7 +4635,7 @@ class Store:
         rec = self.qa_answer_record_get(record_id, owner_id)
         if rec is None:
             return
-        extras = {**rec["extras"], "parties": parties}
+        extras = {**rec["extras"], "parties": person_lock.mask_tree(parties)}
         with self._conn:
             self._conn.execute(
                 "UPDATE qa_answer_records SET extras = ? WHERE id = ? AND owner_id = ?",
@@ -4634,17 +4648,19 @@ class Store:
             (token,)).fetchone()
         if not row:
             return None
+        question, answer, sources, raw_extras = _without_locked(
+            row["question"], row["answer"], row["sources"], row["extras"])
         try:
-            quellen = json.loads(row["sources"] or "[]")
+            quellen = json.loads(sources or "[]")
         except (ValueError, TypeError):
             quellen = []
         # Vor dem Bausteine-Nachtrag geteilte Antworten haben keine extras —
         # die Seite zeigt sie dann wie bisher nur mit den Beschlüssen.
         try:
-            extras = json.loads(row["extras"] or "{}")
+            extras = json.loads(raw_extras or "{}")
         except (ValueError, TypeError):
             extras = {}
-        return {"question": row["question"], "answer": row["answer"],
+        return {"question": question, "answer": answer,
                 "sources": quellen, "created": row["created"],
                 "debates": extras.get("debates") or [],
                 "press_releases": extras.get("press_releases") or [],
@@ -4711,6 +4727,7 @@ class Store:
     def deep_job_update(self, job_id: str, status: str, bericht: str | None = None,
                         quellen_json: str | None = None) -> None:
         """Endzustand (oder Statuswechsel) des Jobs persistieren."""
+        bericht, quellen_json = person_lock.mask_tree((bericht, quellen_json))
         now = datetime.utcnow().isoformat(timespec="seconds")
         with self._conn:
             self._conn.execute(
@@ -4739,7 +4756,7 @@ class Store:
             (job_id, user_id)).fetchone()
         if not row:
             return None
-        aus = dict(row)
+        aus = person_lock.mask_tree(dict(row))
         aus["premium_model"] = bool(aus["premium_model"])
         return aus
 
@@ -4893,13 +4910,14 @@ class Store:
             cur = self._conn.execute(
                 "INSERT INTO qa_conversations (user_id, title, created, updated, kind) "
                 "VALUES (?, ?, ?, ?, ?)",
-                (user_id, (title or "Gespräch").strip()[:120], now, now,
+                (user_id, person_lock.mask(title or "Gespräch").strip()[:120], now, now,
                  kind if kind in self.QA_GESPRAECHS_ARTEN else "ask"))
             return neue_id(cur)
 
     def qa_turn_speichern(self, conversation_id: int, user_id: int, question: str,
                           answer: str, quellen_json: str | None) -> bool:
         """Turn anhängen — nur ins eigene Gespräch (user_id doppelt geprüft)."""
+        question, answer, quellen_json, _ = _without_locked(question, answer, quellen_json, None)
         now = datetime.utcnow().isoformat(timespec="seconds")
         with self._conn:
             ok = self._conn.execute(
@@ -4927,8 +4945,8 @@ class Store:
         von Konten ab, die ausdrücklich nichts speichern wollen.
         """
         mit_text = self.get_qa_speichern(user_id) == 1
-        frage = (question or "")[:600] if mit_text and question else None
-        antwort = (answer or "")[:8000] if mit_text and answer else None
+        frage = person_lock.mask(question)[:600] if mit_text and question else None
+        antwort = person_lock.mask(answer)[:8000] if mit_text and answer else None
         now = datetime.utcnow().isoformat(timespec="seconds")
         with self._conn:
             self._conn.execute(
@@ -5021,7 +5039,7 @@ class Store:
                       (SELECT COUNT(*) FROM qa_conversation_turns t WHERE t.conversation_id = g.id) AS n_turns
                FROM qa_conversations g WHERE g.user_id = ?{filt}
                ORDER BY g.updated DESC, g.id DESC LIMIT ? OFFSET ?""", werte).fetchall()
-        return [dict(r) for r in rows]
+        return [person_lock.mask_tree(dict(r)) for r in rows]
 
     def qa_gespraeche_anzahl(self, user_id: int, suche: str | None = None) -> int:
         """Wie viele Gespräche das Konto hat (optional: passend zur Suche)."""
@@ -5042,7 +5060,9 @@ class Store:
             "SELECT question, answer, sources FROM qa_conversation_turns "
             "WHERE conversation_id = ? ORDER BY id",
             (conversation_id,)).fetchall()
-        return {**dict(g), "turns": [dict(t) for t in turns]}
+        return {**person_lock.mask_tree(dict(g)),
+                "turns": [dict(zip(("question", "answer", "sources"), _without_locked(*t), strict=True))
+                          for t in turns]}
 
     def qa_gespraech_umbenennen(self, conversation_id: int, user_id: int, title: str) -> bool:
         """Titel ändern — nur am eigenen Gespräch (Design 9a②: Wisch links →

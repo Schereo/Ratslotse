@@ -73,7 +73,8 @@ def test_fremde_clients_werden_zu_web():
 
 #: Ziele einer internen Weiterleitung (web/frontend/lib/full-page.ts): Sie
 #: stehen nie in der Adresszeile, gezählt wird die Seite, die dort steht.
-_NUR_INTERN = ("full-page",)
+#: ``gone`` is what the proxy shows with status 410 (lib/gone-page.ts).
+_NUR_INTERN = ("full-page", "gone")
 
 
 def _routen_des_frontends() -> set[str]:

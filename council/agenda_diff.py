@@ -17,11 +17,15 @@ from __future__ import annotations
 
 import re
 
+from kern import person_lock
+
 from . import ris
 
 
 def _norm_titel(title: str | None) -> str:
-    return " ".join(str(title or "").split()).lower()
+    # The stored title comes without the names of locked people, the fetched
+    # one with them: that is no change of the agenda.
+    return " ".join(person_lock.mask(str(title or "")).split()).lower()
 
 
 def _norm_vorlage(nr: str | None) -> str:

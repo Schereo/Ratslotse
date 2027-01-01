@@ -43,7 +43,10 @@ def main() -> int:
     args = ap.parse_args()
 
     store = CouncilStore(args.db)
-    rows = store.get_protocols_raw()
+    # Unchanged: the text is stored again below. ``save_protocol`` keeps people
+    # with a final lock out of decisions and attendance.
+    with store.original_texts():
+        rows = store.get_protocols_raw()
     if args.min_chars:
         rows = [p for p in rows if len(p["raw_text"] or "") >= args.min_chars]
     if args.limit:

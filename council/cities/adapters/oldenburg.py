@@ -33,6 +33,7 @@ from council.cities.model import Batch
 from council.cities.oparl import OParlClient
 from council.cities.registry import BodySpec
 from council.cities.store import CitiesStore
+from kern import person_lock
 
 logger = logging.getLogger("council.cities.oldenburg")
 
@@ -119,6 +120,7 @@ class OldenburgAdapter:
         pfad = council_db_path()
         conn = sqlite3.connect(f"file:{pfad}?mode=ro", uri=True)
         conn.row_factory = sqlite3.Row
+        conn.text_factory = person_lock.text_factory()
         return conn
 
     def iter_organizations(self, client: OParlClient, body: dict) -> Iterator[dict]:

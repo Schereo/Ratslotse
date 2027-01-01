@@ -57,6 +57,10 @@ class StoreBasis:
         #: Sammelt gerade eine äußere ``transaktion()``?
         _sammelt: bool
 
+        def original_texts(self) -> AbstractContextManager[None]:
+            """Stored texts unchanged, also the names of locked people (``store_personen``)."""
+            ...
+
         def transaktion(self) -> AbstractContextManager[None]:
             """Mehrere ``save_*``-Aufrufe zu EINER Transaktion klammern."""
             ...

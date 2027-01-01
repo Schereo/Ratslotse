@@ -45,6 +45,7 @@ import sqlite3
 from dataclasses import dataclass
 from typing import Any
 from collections.abc import Callable
+from kern import person_lock
 from kern.dbfehler import tabelle_fehlt
 
 
@@ -261,6 +262,7 @@ def lesestore(pfad: str):
 
     conn = sqlite3.connect(f"file:{pfad}?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
+    conn.text_factory = person_lock.text_factory()
 
     class _LeseStore(*MIXINS):
         _trifft = CouncilStore._trifft

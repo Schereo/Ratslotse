@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { fullPageRewrite } from "@/lib/full-page";
+import { backendGoneCheck, goneAnswer } from "@/lib/gone-page";
 import { backendSessionCheck, redirectSignedIn } from "@/lib/landing-redirect";
 import { countBotRequest } from "@/lib/bot-counter";
 import { wartungsAntwort } from "@/lib/wartung";
@@ -9,11 +10,12 @@ import { markGuest } from "@/lib/gast-merker";
 // Laufzeit gelesen, nicht beim Bauen eingesetzt (kein NEXT_PUBLIC_).
 const BACKEND = process.env.BACKEND_URL || "http://localhost:8000";
 const sessionValid = backendSessionCheck(BACKEND);
+const personGone = backendGoneCheck(BACKEND);
 
 /** Angemeldete auf „/" gleich aufs Dashboard — Begründung und Grenzen in
  *  `lib/landing-redirect.ts`. Gäste auf einer öffentlichen Ratsseite bekommen
  *  das Dokument in einem Stück — `lib/full-page.ts`. */
-export function proxy(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   // Release-Wartung (lib/wartung.ts): vor allem anderen, für jede Seite.
   const wartung = wartungsAntwort(req);
   if (wartung) return wartung;
@@ -25,6 +27,9 @@ export function proxy(req: NextRequest) {
   if (zaehltCrawler(req.nextUrl.pathname)) {
     countBotRequest(req.headers.get("user-agent"), req.nextUrl.pathname, BACKEND);
   }
+  // A person page that was taken down for good (lib/gone-page.ts).
+  const gone = await goneAnswer(req, personGone);
+  if (gone) return gone;
   if (req.nextUrl.pathname === "/") return redirectSignedIn(req, sessionValid).then((res) => markGuest(req, res));
   // With a word (`/insta`) the page answers itself, signed in or not.
   if (req.nextUrl.pathname === "/analyse" && !req.nextUrl.searchParams.get("wort")) {
