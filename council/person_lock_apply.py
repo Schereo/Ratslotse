@@ -30,12 +30,13 @@ from typing import Any
 from kern import person_lock
 from kern.person_lock import Lock, Matcher
 
-#: Unchanged copies of what the city published.
+#: Unchanged copies of what the city published. Not ``raw_objects``: for
+#: Oldenburg these are built from our own rows (``cities/adapters/oldenburg``).
 ORIGINALS = frozenset({
     ("council_protocols", "raw_text"), ("council_templates", "raw_text"),
     ("council_attachments", "raw_text"), ("council_agenda_attachments", "raw_text"),
     ("council_press", "title"), ("council_press", "text"),
-    ("texts", "text"), ("raw_objects", "body_json"),
+    ("texts", "text"),
 })
 #: Text pieces and caches: cleaned as soon as a lock is active.
 DERIVED = frozenset({

@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import mmap
 import os
 import re
 import secrets
@@ -154,10 +155,15 @@ def variants(name: str, also: Iterable[str], known: Iterable[str], *, bare: bool
 # ---- databases --------------------------------------------------------------
 
 def _databases() -> Iterator[tuple[str, Path]]:
-    for label, path in (("Ratsdaten", COUNCIL_DB), ("Städtevergleich", default_paths()[0]),
-                        ("Konten", RATSLOTSE_DB)):
+    for label, path in (("Ratsdaten", COUNCIL_DB), *_cities().items(), ("Konten", RATSLOTSE_DB)):
         if path.exists():
             yield label, path
+
+
+def _cities() -> dict[str, Path]:
+    """The city comparison and the working copy it is built from."""
+    store, _files, raw = default_paths()
+    return {"Städtevergleich": store, "Städtevergleich, Arbeitskopie": raw / "oldenburg.sqlite"}
 
 
 def _read_only(path: Path) -> sqlite3.Connection:
@@ -172,13 +178,13 @@ def _apply(locks: list[Lock]) -> dict[str, Any]:
         out["Ratsdaten"] = pla.apply(council._conn, locks)  # noqa: SLF001
     finally:
         council.close()
-    path = default_paths()[0]
-    if path.exists():
-        cities = CitiesStore(path)
-        try:
-            out["Städtevergleich"] = pla.apply(cities._conn, locks)  # noqa: SLF001
-        finally:
-            cities.close()
+    for label, path in _cities().items():
+        if path.exists():
+            cities = CitiesStore(path)
+            try:
+                out[label] = pla.apply(cities._conn, locks)  # noqa: SLF001
+            finally:
+                cities.close()
     return out
 
 
@@ -204,14 +210,23 @@ def _files_with(m: Matcher) -> list[tuple[Path, int]]:
     return out
 
 
-def _copies() -> list[Path]:
-    """Database copies made by hand: outside the rotation, they never expire."""
+def _copies(lock: Lock) -> list[Path]:
+    """Database copies made by hand that hold the name: outside the rotation,
+    they never expire. Also looks next to the app folder, where they tend to
+    end up on the servers."""
     live = {p.resolve() for _, p in _databases()}
     rotated = re.compile(r"_\d{4}-\d{2}-\d{2}(?:_\d{4})?\.sqlite$")
     found = set()
-    for folder in (COUNCIL_DB.parent, COUNCIL_DB.parent / "backups"):
+    for folder in (COUNCIL_DB.parent, COUNCIL_DB.parent / "backups", ROOT.parent, ROOT.parent / "tmp"):
         found |= {p for p in folder.glob("*.sqlite") if p.is_file() and p.resolve() not in live}
-    return sorted(p for p in found if not rotated.search(p.name))
+    return sorted(p for p in found if not rotated.search(p.name) and _holds(p, lock.names))
+
+
+def _holds(path: Path, names: Iterable[str]) -> bool:
+    if not path.stat().st_size:
+        return False
+    with path.open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as raw:
+        return any(raw.find(name.encode("utf-8")) >= 0 for name in names)
 
 
 # ---- commands ---------------------------------------------------------------
@@ -287,8 +302,10 @@ def cmd_scan(args: argparse.Namespace) -> None:
     print("\nDateien in data/ mit dem Namen (löscht dieses Skript nicht):" if files else "\nKeine Textdatei in data/.")
     for p, n in files:
         print(f"  {p}: {n}")
-    print("\nHandkopien ohne Ablauf (von Hand prüfen und löschen):")
-    for p in _copies():
+    copies = _copies(lock)
+    print("\nHandkopien mit dem Namen, ohne Ablauf (von Hand prüfen und löschen):" if copies
+          else "\nKeine Handkopie mit dem Namen.")
+    for p in copies:
         print(f"  {p}: {p.stat().st_size / 1e6:.0f} MB")
 
 

@@ -21,6 +21,7 @@ sys.path.insert(0, str(_BACKEND))
 from fastapi.testclient import TestClient  # noqa: E402
 from app.main import app  # noqa: E402
 from council import mcp_tools, person_lock_apply, qa  # noqa: E402
+from council.cities.store import CitiesStore  # noqa: E402
 from council.scraper import AgendaItem, CouncilSession  # noqa: E402
 from council.store import CouncilStore  # noqa: E402
 from kern import einrichtung, person_lock  # noqa: E402
@@ -271,13 +272,22 @@ def test_final_deletes_the_attribution_and_an_import_does_not_bring_it_back(lock
 def test_the_command_locks_deletes_and_lifts(client, tmp_path, monkeypatch, capsys):
     """One walk through ``scripts/person_lock.py``, as on the server."""
     from scripts import person_lock as command
+    # The working copy of the city comparison is never shown, but it feeds it.
+    monkeypatch.setenv("CITIES_RAW_DIR", str(tmp_path))
+    raw = CitiesStore(tmp_path / "oldenburg.sqlite")
+    raw.put_raw_object("oldenburg", "meeting", "m1", {"resolutionText": f"{PERSON} fragt nach."})
+    raw.close()
     path = tmp_path / "secrets" / "locks.json"
     monkeypatch.setenv(person_lock.ENV, str(path))
+    (Path(COUNCIL_DB).parent / "council.vor-probe.sqlite").write_bytes(PERSON.encode())
+    (Path(COUNCIL_DB).parent / "other.vor-probe.sqlite").write_bytes(b"nobody")
     page = f"/api/council/person/{SLUG}"
     assert command.main(["init"]) == 0 and path.stat().st_mode & 0o777 == 0o600
     before = client.get(page).json()
     assert command.main(["scan", "--name", PERSON]) == 0
-    assert "council_attendance.name: 1" in capsys.readouterr().out
+    seen = capsys.readouterr().out
+    assert "council_attendance.name: 1" in seen and "raw_objects.body_json: 1" in seen
+    assert "council.vor-probe.sqlite" in seen and "other.vor-probe" not in seen
     assert client.get(page).status_code == 200, "a dry run changes nothing"
 
     assert command.main(["lock", PERSON]) == 0
@@ -295,6 +305,7 @@ def test_the_command_locks_deletes_and_lifts(client, tmp_path, monkeypatch, caps
     entry = person_lock.parse(path.read_text("utf-8"))[1]
     assert command.main(["finalize", entry.id, "--confirm", entry.id]) == 0
     assert nameless(stored(ROWS[0])) and client.get(page).status_code == 410
+    assert PERSON.encode() not in (tmp_path / "oldenburg.sqlite").read_bytes()
     assert command.main(["lift", entry.id, "--confirm", entry.id]) == 1, "final is final"
 
 
