@@ -342,7 +342,7 @@ def lauf(basis: str, label: str, nur: str | None, konto: str | None,
             "urteil": urteil, "antwort": r["antwort"],
             "gelesen": {"fragetyp": q.get("qtype"),
                         "beschluesse": len(q.get("sources") or []),
-                        "debatten": [f"{d.get('date')} · {d.get('speaker')}"
+                        "debatten": [str(d.get("date"))
                                      for d in (q.get("debates") or [])],
                         "baustein": len(baustein),
                         # Was die Suche selbst getan hat: Nachrecherche
