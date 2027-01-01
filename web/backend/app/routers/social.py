@@ -21,18 +21,22 @@ wird gegen den erlaubten Wurzelpfad aufgelöst.
 """
 from __future__ import annotations
 
+import hashlib
+import hmac
+import json
 import logging
 import re
 import secrets
 from datetime import date, timedelta
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, UploadFile, status
+from fastapi.responses import PlainTextResponse
 
 from ..config import get_settings
-from ..antworten import (Discovery, HighestDecisionId, MediaUpload, SessionReportPart, SessionRow,
-                         SocialDecision, SocialReportEntry, SocialReportText, SocialReportWording,
-                         SocialSessionReport, WeekPreview)
+from ..antworten import (Discovery, HighestDecisionId, InstagramSignal, MediaUpload, Ok,
+                         SessionReportPart, SessionRow, SocialDecision, SocialReportEntry,
+                         SocialReportText, SocialReportWording, SocialSessionReport, WeekPreview)
 from ..deps import get_council_store
 
 from council import session_highlight, session_report
@@ -219,6 +223,74 @@ def sitzungsbericht(
                  "impact": impact.get(o["item_number"], 0)} for o in view["off"]],
         "instagram": wording,
     }
+
+
+# ---- Instagram webhook: a doorbell, not a mailbox ----
+#
+# Meta reports every new comment here. Nothing of the report is stored or
+# logged: it only changes the signal below, and the bot then reads the comments
+# itself through the API, with all its checks. A lost report costs seconds —
+# the bot keeps looking on its own.
+
+#: Random per process, so that a restart (blue/green) also counts as a change
+#: and no report gets lost in between.
+_signal_start = secrets.token_hex(4)
+_signal_count = 0
+
+
+def _webhook_secrets() -> tuple[str, list[str]]:
+    """Verify token and app secrets; 404 unless both are set."""
+    settings = get_settings()
+    token = settings.instagram_webhook_verify_token.strip()
+    keys = [k for k in (k.strip() for k in settings.instagram_app_secrets.split(",")) if k]
+    if not token or not keys:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nicht gefunden.")
+    return token, keys
+
+
+@router.get("/instagram/webhook", response_class=PlainTextResponse)
+def instagram_webhook_verify(
+    mode: str = Query("", alias="hub.mode", max_length=40),
+    verify_token: str = Query("", alias="hub.verify_token", max_length=200),
+    challenge: str = Query("", alias="hub.challenge", max_length=200),
+) -> PlainTextResponse:
+    """Meta's check when the address is entered: echo the challenge, but only
+    to someone who knows our verify token."""
+    token, _ = _webhook_secrets()
+    if mode != "subscribe" or not hmac.compare_digest(verify_token.encode(), token.encode()):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Abgelehnt.")
+    return PlainTextResponse(challenge)
+
+
+@router.post("/instagram/webhook")
+async def instagram_webhook(request: Request) -> Ok:
+    """A signed report from Meta. Comments change the signal, anything else is
+    accepted and ignored (Meta repeats a refused report for 36 hours)."""
+    global _signal_count
+    _, keys = _webhook_secrets()
+    body = await request.body()
+    given = request.headers.get("X-Hub-Signature-256", "").encode()
+    if not any(hmac.compare_digest(
+            given, b"sha256=" + hmac.new(k.encode(), body, hashlib.sha256).hexdigest().encode())
+            for k in keys):
+        # Worth a line: with the wrong secret the webhook would be silently dead.
+        _log.warning("Instagram webhook: signature does not match any app secret")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Abgelehnt.")
+    try:
+        fields = [change["field"] for entry in json.loads(body)["entry"]
+                  for change in entry.get("changes", [])]
+    except (ValueError, KeyError, TypeError, AttributeError):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Unlesbare Meldung.") from None
+    if "comments" in fields:
+        _signal_count += 1
+        _log.info("Instagram webhook: new comment reported")
+    return {"ok": True}
+
+
+@router.get("/instagram/signal", dependencies=[Depends(bot_token)])
+async def instagram_signal() -> InstagramSignal:
+    """What the bot compares every few seconds while it answers comments."""
+    return {"signal": f"{_signal_start}-{_signal_count}"}
 
 
 def _zielverzeichnis(day: str) -> Path:

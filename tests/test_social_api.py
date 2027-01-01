@@ -1,6 +1,8 @@
 """Die Bot-Schnittstelle: aus ohne Token, eng beim Hochladen."""
 from __future__ import annotations
 
+import hashlib
+import hmac
 import io
 import sys
 from pathlib import Path
@@ -317,3 +319,61 @@ def test_abgelegte_bilder_sind_oeffentlich_abrufbar(monkeypatch, tmp_path):
         import importlib
         import app.main as hauptmodul
         importlib.reload(hauptmodul)
+
+
+# ---- Instagram webhook ----
+
+WEBHOOK = "/api/social/instagram/webhook"
+COMMENT = b'{"object":"instagram","entry":[{"id":"1","changes":[{"field":"comments","value":{"text":"x"}}]}]}'
+
+
+@pytest.fixture
+def webhook(monkeypatch):
+    monkeypatch.setenv("INSTAGRAM_WEBHOOK_VERIFY_TOKEN", "verify-me")
+    monkeypatch.setenv("INSTAGRAM_APP_SECRETS", "first-secret, second-secret")
+    headers = {"X-Social-Token": _mit_token(monkeypatch)}
+    yield lambda client: client.get("/api/social/instagram/signal", headers=headers).json()["signal"]
+    get_settings.cache_clear()
+
+
+def _signed(body: bytes, secret: str) -> dict[str, str]:
+    return {"X-Hub-Signature-256": "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()}
+
+
+def test_webhook_is_off_without_secrets(client):
+    get_settings.cache_clear()
+    assert client.get(WEBHOOK, params={"hub.mode": "subscribe", "hub.verify_token": ""}).status_code == 404
+    assert client.post(WEBHOOK, content=COMMENT, headers=_signed(COMMENT, "")).status_code == 404
+
+
+def test_webhook_echoes_the_challenge_only_with_the_verify_token(client, webhook):
+    params = {"hub.mode": "subscribe", "hub.verify_token": "verify-me", "hub.challenge": "4711"}
+    r = client.get(WEBHOOK, params=params)
+    assert (r.status_code, r.text) == (200, "4711")
+    assert r.headers["content-type"].startswith("text/plain")
+    assert client.get(WEBHOOK, params=params | {"hub.verify_token": "wrong"}).status_code == 403
+
+
+def test_webhook_takes_only_signed_reports(client, webhook):
+    before = webhook(client)
+    assert client.post(WEBHOOK, content=COMMENT).status_code == 403
+    assert client.post(WEBHOOK, content=COMMENT, headers=_signed(COMMENT, "wrong")).status_code == 403
+    # Signature of another body.
+    assert client.post(WEBHOOK, content=COMMENT + b" ",
+                       headers=_signed(COMMENT, "first-secret")).status_code == 403
+    assert webhook(client) == before
+
+
+def test_webhook_signals_comments_and_nothing_else(client, webhook):
+    before = webhook(client)
+    other = COMMENT.replace(b'"comments"', b'"mentions"')
+    assert client.post(WEBHOOK, content=other, headers=_signed(other, "first-secret")).status_code == 200
+    assert webhook(client) == before
+    # Either secret may sign.
+    assert client.post(WEBHOOK, content=COMMENT, headers=_signed(COMMENT, "second-secret")).status_code == 200
+    assert webhook(client) != before
+    assert client.post(WEBHOOK, content=b"[]", headers=_signed(b"[]", "first-secret")).status_code == 400
+
+
+def test_signal_needs_the_bot_token(client, webhook):
+    assert client.get("/api/social/instagram/signal").status_code == 401

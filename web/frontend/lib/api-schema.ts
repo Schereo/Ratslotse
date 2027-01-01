@@ -7776,6 +7776,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/social/instagram/signal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Instagram Signal
+         * @description What the bot compares every few seconds while it answers comments.
+         */
+        get: operations["instagram_signal_api_social_instagram_signal_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/instagram/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Instagram Webhook Verify
+         * @description Meta's check when the address is entered: echo the challenge, but only
+         *     to someone who knows our verify token.
+         */
+        get: operations["instagram_webhook_verify_api_social_instagram_webhook_get"];
+        put?: never;
+        /**
+         * Instagram Webhook
+         * @description A signed report from Meta. Comments change the signal, anything else is
+         *     accepted and ignored (Meta repeats a refused report for 36 hours).
+         */
+        post: operations["instagram_webhook_api_social_instagram_webhook_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/social/media/{day}": {
         parameters: {
             query?: never;
@@ -19693,6 +19739,14 @@ export interface components {
             signals: {
                 [key: string]: number | null;
             };
+        };
+        /**
+         * InstagramSignal
+         * @description Changes whenever Instagram reports a comment — compare it, don't parse it.
+         */
+        InstagramSignal: {
+            /** Signal */
+            signal: string;
         };
         /** InviteIn */
         InviteIn: {
@@ -41344,6 +41398,79 @@ export interface operations {
             };
         };
     };
+    instagram_signal_api_social_instagram_signal_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstagramSignal"];
+                };
+            };
+        };
+    };
+    instagram_webhook_verify_api_social_instagram_webhook_get: {
+        parameters: {
+            query?: {
+                "hub.mode"?: string;
+                "hub.verify_token"?: string;
+                "hub.challenge"?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    instagram_webhook_api_social_instagram_webhook_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+        };
+    };
     medien_ablegen_api_social_media__day__post: {
         parameters: {
             query?: never;
@@ -43498,4 +43625,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 4db59324eab1dab44fa4a2668476ee64972faf325f687280214e6d84a51f4f7c
+// vertrag-sha256: df077f248877994e8e0d6ab8371f435ad1ca29d054bb8e4d5337e25f3a3ed3e9

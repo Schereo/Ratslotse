@@ -44,6 +44,14 @@ class Settings(BaseSettings):
     # läuft auf einer anderen Maschine). Ohne Token sind die Endpunkte AUS —
     # eine Standard-Installation exponiert nichts.
     social_api_token: str = ""
+    # Instagram webhook: Meta reports new comments to
+    # ``/api/social/instagram/webhook``, so the bot can answer at once. Off
+    # without both values. The verify token is a string of our own choice,
+    # entered here and in the Meta app. The secrets sign every report;
+    # comma-separated, because a Meta app and its Instagram app have one each
+    # and Meta does not say which one signs.
+    instagram_webhook_verify_token: str = ""
+    instagram_app_secrets: str = ""
     # Wohin die gerenderten Karten fallen und unter welcher Adresse sie
     # ausgeliefert werden. Instagram holt die Bilder selbst von dort ab,
     # deshalb muss der Pfad öffentlich erreichbar sein.

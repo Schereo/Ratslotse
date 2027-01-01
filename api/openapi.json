@@ -26585,6 +26585,20 @@
         "title": "ImportanceBreakdown",
         "type": "object"
       },
+      "InstagramSignal": {
+        "description": "Changes whenever Instagram reports a comment — compare it, don't parse it.",
+        "properties": {
+          "signal": {
+            "title": "Signal",
+            "type": "string"
+          }
+        },
+        "required": [
+          "signal"
+        ],
+        "title": "InstagramSignal",
+        "type": "object"
+      },
       "InviteIn": {
         "properties": {
           "ciphertext": {
@@ -69783,6 +69797,115 @@
           }
         },
         "summary": "Hoechste Beschluss Id",
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/api/social/instagram/signal": {
+      "get": {
+        "description": "What the bot compares every few seconds while it answers comments.",
+        "operationId": "instagram_signal_api_social_instagram_signal_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstagramSignal"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Instagram Signal",
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/api/social/instagram/webhook": {
+      "get": {
+        "description": "Meta's check when the address is entered: echo the challenge, but only\nto someone who knows our verify token.",
+        "operationId": "instagram_webhook_verify_api_social_instagram_webhook_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "hub.mode",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 40,
+              "title": "Hub.Mode",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hub.verify_token",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Hub.Verify Token",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hub.challenge",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Hub.Challenge",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Instagram Webhook Verify",
+        "tags": [
+          "social"
+        ]
+      },
+      "post": {
+        "description": "A signed report from Meta. Comments change the signal, anything else is\naccepted and ignored (Meta repeats a refused report for 36 hours).",
+        "operationId": "instagram_webhook_api_social_instagram_webhook_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Instagram Webhook",
         "tags": [
           "social"
         ]
