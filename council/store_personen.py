@@ -762,8 +762,8 @@ class PersonenMixin(StoreBasis):
         Harms" durch die Fremdnamen-Prüfung, obwohl die Person genau die ist,
         deren Seite gerade aufgeschlagen wird.
 
-        Verglichen werden ganze Wörter: „Reck" steckt in „Reckemeyer", „Klein"
-        in „Klein-Hennig", und beide sind andere Menschen.
+        Verglichen werden ganze Wörter, auch über den Bindestrich hinweg: „Reck"
+        steckt in „Reckemeyer", und das ist ein anderer Mensch.
         """
         if not nachname or not cls._has_name(speaker, nachname):
             return None

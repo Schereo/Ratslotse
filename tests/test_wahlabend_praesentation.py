@@ -1,7 +1,8 @@
 """Der Ersatzpfad: die Ergebnisdarstellung des Votemanagers statt der CSVs.
 
 Die Fixtures sind die echten JSON-Dateien der Ratswahl 2021 vom selben
-Votemanager (``tests/fixtures/wahlabend/praesentation-2021/``). Die harte
+Votemanager (``tests/fixtures/wahlabend/praesentation-2021/``; die Namen der
+Kandidierenden sind durch Nummern ersetzt, kein Test braucht sie). Die harte
 Zusage: Aus ihnen entstehen **dieselben** Zeilen wie aus der CSV von 2021 —
 je Wahlbereich, je Liste, je Listenplatz — und damit dieselben 50 Mandate.
 Alles Weitere (Namen, die niemand zuordnen kann; leere Dateien vor der
