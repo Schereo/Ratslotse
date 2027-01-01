@@ -24,7 +24,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import mmap
 import os
 import re
 import secrets
@@ -205,28 +204,32 @@ def _files_with(m: Matcher) -> list[tuple[Path, int]]:
         if p.suffix.lower() not in TEXT_FILES or not p.is_file() or p.stat().st_size > TEXT_FILE_MAX:
             continue
         raw = p.read_bytes()
-        if m.may_contain(raw) and (hits := len(m.hits(raw.decode("utf-8", "replace")))):
+        text = raw.decode("utf-8", "replace")
+        if hits := sum(map(m.count, text.splitlines())) if p.suffix == ".jsonl" else m.count(text):
             out.append((p, hits))
     return out
 
 
-def _copies(lock: Lock) -> list[Path]:
-    """Database copies made by hand that hold the name: outside the rotation,
-    they never expire. Also looks next to the app folder, where they tend to
-    end up on the servers."""
+def _copies(m: Matcher) -> list[tuple[Path, str]]:
+    """Database copies made by hand, outside the rotation: they never expire.
+    Also looks next to the app folder, where they tend to end up on the
+    servers. All of them are listed, with what a look inside found."""
     live = {p.resolve() for _, p in _databases()}
+    live.add((COUNCIL_DB.parent / "rerank_cache.sqlite").resolve())  # in use, holds only hashes
     rotated = re.compile(r"_\d{4}-\d{2}-\d{2}(?:_\d{4})?\.sqlite$")
     found = set()
     for folder in (COUNCIL_DB.parent, COUNCIL_DB.parent / "backups", ROOT.parent, ROOT.parent / "tmp"):
         found |= {p for p in folder.glob("*.sqlite") if p.is_file() and p.resolve() not in live}
-    return sorted(p for p in found if not rotated.search(p.name) and _holds(p, lock.names))
+    return [(p, _inside(p, m)) for p in sorted(found) if not rotated.search(p.name)]
 
 
-def _holds(path: Path, names: Iterable[str]) -> bool:
-    if not path.stat().st_size:
-        return False
-    with path.open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as raw:
-        return any(raw.find(name.encode("utf-8")) >= 0 for name in names)
+def _inside(path: Path, m: Matcher) -> str:
+    try:
+        # A copy may be in WAL mode; "immutable" leaves no files beside it.
+        with closing(sqlite3.connect(f"file:{path}?immutable=1", uri=True)) as conn:
+            return "enthält den Namen" if next(pla.scan(conn, m), None) else "ohne den Namen"
+    except sqlite3.Error as e:
+        return f"nicht prüfbar ({type(e).__name__})"
 
 
 # ---- commands ---------------------------------------------------------------
@@ -302,11 +305,10 @@ def cmd_scan(args: argparse.Namespace) -> None:
     print("\nDateien in data/ mit dem Namen (löscht dieses Skript nicht):" if files else "\nKeine Textdatei in data/.")
     for p, n in files:
         print(f"  {p}: {n}")
-    copies = _copies(lock)
-    print("\nHandkopien mit dem Namen, ohne Ablauf (von Hand prüfen und löschen):" if copies
-          else "\nKeine Handkopie mit dem Namen.")
-    for p in copies:
-        print(f"  {p}: {p.stat().st_size / 1e6:.0f} MB")
+    copies = _copies(m)
+    print("\nHandkopien ohne Ablauf (von Hand prüfen und löschen):" if copies else "\nKeine Handkopie.")
+    for p, inside in copies:
+        print(f"  {p}: {p.stat().st_size / 1e6:.0f} MB, {inside}")
 
 
 def _spellings(conn: sqlite3.Connection, m: Matcher) -> list[tuple[str, int]]:

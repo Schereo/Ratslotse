@@ -103,9 +103,9 @@ class _Tally:
         self.named = self.shown = 0
 
     def step(self, value: Any) -> None:
-        if isinstance(value, str) and self.matcher.hits(value):
+        if isinstance(value, str) and self.matcher.count(value):
             self.named += 1
-            self.shown += bool(self.matcher.shown(value))
+            self.shown += bool(self.matcher.count(value, shown=True))
 
     def finalize(self) -> int:
         return self.named << 32 | self.shown
@@ -121,7 +121,8 @@ def _maybe(m: Matcher, column: str) -> str:
     text of the database would pass through Python (30 s instead of 8 s)."""
     if m.needles is None:
         return "1"
-    return "(" + " OR ".join(f"instr(lower({column}), '{n.decode()}') > 0" for n in m.needles) + ")"
+    return ("(" + " OR ".join(f"instr(lower({column}), '{n.decode()}') > 0" for n in m.needles)
+            + f" OR (substr({column}, 1, 1) IN ('[', '{{') AND instr({column}, '\\u00') > 0))")
 
 
 def _register(conn: sqlite3.Connection, m: Matcher) -> None:
@@ -129,11 +130,11 @@ def _register(conn: sqlite3.Connection, m: Matcher) -> None:
 
     def named(value: Any) -> int:
         return int(isinstance(value, str) and m.may_contain(value.encode("utf-8", "replace"))
-                   and bool(m.hits(value)))
+                   and bool(m.count(value)))
 
     def shown(value: Any) -> int:
         return int(isinstance(value, str) and m.may_contain(value.encode("utf-8", "replace"))
-                   and bool(m.shown(value)))
+                   and bool(m.count(value, shown=True)))
 
     conn.create_function("lock_named", 1, named, deterministic=True)
     conn.create_function("lock_shown", 1, shown, deterministic=True)
@@ -151,10 +152,9 @@ def plain_texts(conn: sqlite3.Connection) -> Iterator[None]:
         conn.text_factory = before
 
 
-def scan(conn: sqlite3.Connection, m: Matcher) -> list[Found]:
+def scan(conn: sqlite3.Connection, m: Matcher) -> Iterator[Found]:
     """Where do the names stand? Changes nothing, works on a read-only
     connection."""
-    out: list[Found] = []
     with plain_texts(conn):
         _register(conn, m)
         ordinary, indexes = _tables(conn)
@@ -171,8 +171,7 @@ def scan(conn: sqlite3.Connection, m: Matcher) -> list[Found]:
                 if hits:
                     kind = ("index" if index else "original" if (table, column) in ORIGINALS
                             else "derived" if table in DERIVED else "stored")
-                    out.append(Found(table, column, kind, hits, shown))
-    return out
+                    yield Found(table, column, kind, hits, shown)
 
 
 # ---------------------------------------------------------------------------

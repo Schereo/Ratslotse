@@ -383,6 +383,28 @@ def _is_first_name(word: str) -> bool:
     return any(fold(p) in _FIRST_NAMES for p in word.split("-"))
 
 
+def _json_value(text: str) -> Any | None:
+    """What a stored JSON text says, if it has escapes. In the written form a
+    line break is a backslash and an n — right before a name that n makes it
+    part of another word, and "ü" may be written as its number."""
+    if not text.startswith(("[", "{")) or "\\" not in text:
+        return None
+    try:
+        return json.loads(text)
+    except ValueError:
+        return None
+
+
+def _map_strings(value: Any, change: Callable[[str], str]) -> Any:
+    if isinstance(value, str):
+        return change(value)
+    if isinstance(value, dict):
+        return {change(k): _map_strings(v, change) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_map_strings(v, change) for v in value]
+    return value
+
+
 class Matcher:
     """All locked people of one version of the list."""
 
@@ -419,7 +441,18 @@ class Matcher:
         if self.needles is None:
             return True
         low = raw.lower()
-        return any(n in low for n in self.needles)
+        return any(n in low for n in self.needles) or (raw[:1] in (b"[", b"{") and b"\\u00" in raw)
+
+    def count(self, text: str, *, shown: bool = False) -> int:
+        """How often a stored text, JSON too, names a locked person; with
+        ``shown`` only where it must not."""
+        find = self.shown if shown else self.hits
+        value = _json_value(text)
+        if value is None:
+            return len(find(text))
+        found: list[int] = []
+        _map_strings(value, lambda s: found.append(len(find(s))) or s)
+        return sum(found)
 
     def hits(self, text: str, *, strict_case: bool = True) -> list[Hit]:
         found: list[Hit] = []
@@ -453,6 +486,13 @@ class Matcher:
     # -- masking ------------------------------------------------------------
 
     def mask(self, text: str, *, mandate: bool = False) -> str:
+        value = _json_value(text)
+        if value is not None:
+            masked = _map_strings(value, lambda s: self._mask(s, mandate=mandate))
+            return text if masked == value else json.dumps(masked, ensure_ascii=False)
+        return self._mask(text, mandate=mandate)
+
+    def _mask(self, text: str, *, mandate: bool) -> str:
         out: list[str] = []
         pos = 0
         for h in self.shown(text, mandate=mandate):
@@ -640,17 +680,11 @@ def text_factory(m: Matcher | None = None) -> Callable[[bytes], Any]:
     m = m or matcher()
     if m is None:
         return str
-    needles, apply = m.needles, m.mask
+    may_contain, apply = m.may_contain, m.mask
 
     def read(raw: bytes) -> str:
         text = raw.decode("utf-8", "replace")
-        if needles is not None:
-            low = raw.lower()
-            for n in needles:
-                if n in low:
-                    return apply(text)
-            return text
-        return apply(text)
+        return apply(text) if may_contain(raw) else text
     return read
 
 
