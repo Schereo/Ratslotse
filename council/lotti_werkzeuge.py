@@ -620,7 +620,7 @@ def _sitzung_zeile(z: tuple, tag_heute: str) -> str:
         teile.append("STEHT NOCH BEVOR")
     elif str(tag)[:10] == tag_heute:
         teile.append("HEUTE")
-    teile.append(f"ksinr {ksinr}, {n} Tagesordnungspunkte" if ksinr else "nur im Kalender")
+    teile.append(f"ksinr {ksinr}, {n} öffentliche Tagesordnungspunkte" if ksinr else "nur im Kalender")
     return "- " + " · ".join(t for t in teile if t)
 
 
@@ -706,6 +706,11 @@ def sitzungen(store, args: dict, tag: date | None = None) -> Ergebnis:
                         str(args.get("bis_datum") or ""), tag)
     tag_heute, von, bis, naechste, zeilen = (d["heute"], d["von"], d["bis"],
                                              d["naechste"], d["zeilen"])
+    # The number on the session page: no headings, no closed items.
+    punkte = store._public_items_by_session(  # noqa: SLF001
+        [z[0] for z in [*zeilen, *([naechste] if naechste else [])] if z[0]])
+    zeilen = [(*z[:5], punkte.get(z[0], 0)) for z in zeilen]
+    naechste = naechste and (*naechste[:5], punkte.get(naechste[0], 0))
     kopf = f"Heute ist {tag_heute}."
     if naechste:
         kopf += f" Nächste Sitzung ab heute: {_sitzung_zeile(naechste, tag_heute)[2:]}"

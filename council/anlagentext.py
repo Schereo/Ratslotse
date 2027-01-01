@@ -45,6 +45,12 @@ dass jede Zahl unter ihrem Jahr landet — und ein neuer Zeilenumbruch kippt
 das, ohne dass ein Test es sieht. ``extraktor_fuer`` entscheidet am Label,
 mit denselben Mustern, die die Finanz-Registry zum Erkennen benutzt.
 
+pypdf 7 (12/2026) liest die geteilte Ghostscript-Zeile ganz und trennt keine
+Beträge mehr („7.45 2.730“ → „7.452.730“). An 16 Haushalts-PDFs von Prod
+änderte sich nur Leerraum (Zeichen ohne Leerraum gleich, teils weniger
+Zeilenumbrüche); ``income_budget``, ``investitionsprogramm``, ``stellenplan``
+und ``bilanz`` lesen aus beiden Fassungen dasselbe.
+
 **PyMuPDF ist optional.** Es steht in ``constraints.txt``, aber in keiner
 Requirements-Datei (AGPL; auf dem Server von Hand installiert). Fehlt es,
 liest ``pdf_seiten`` mit pypdf weiter und sagt das einmal im Log — ein

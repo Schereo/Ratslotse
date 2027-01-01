@@ -45,6 +45,11 @@ export function alsFilterwechsel(adresse: string) {
   filterZiel = vergleichbar(pfad, query);
 }
 
+/** Solange `imBlickHalten` läuft, tritt das Wiederherstellen zurück: Zwei Ziele
+ *  für dieselbe Seite rissen sie sonst hin und her (`/topics#vorgaenge` aus
+ *  einem Push gegen die Stelle vom letzten Besuch, 12/2026). */
+let imBlick = false;
+
 /** Hält `el` oben im Blick, während sich die Seite darum herum noch setzt.
  *
  *  Ein Klick, der über UND unter dem Element neu lädt, verschiebt es danach
@@ -56,6 +61,7 @@ export function alsFilterwechsel(adresse: string) {
 export function imBlickHalten(el: HTMLElement): () => void {
   const start = Date.now();
   let vorbei = false;
+  imBlick = true;
   const ausrichten = () => {
     if (vorbei) return;
     if (Date.now() - start > 5000) return aufhoeren();
@@ -65,6 +71,7 @@ export function imBlickHalten(el: HTMLElement): () => void {
     ? new ResizeObserver(ausrichten) : undefined;
   const aufhoeren = () => {
     vorbei = true;
+    imBlick = false;
     beobachter?.disconnect();
     window.removeEventListener("wheel", aufhoeren);
     window.removeEventListener("touchmove", aufhoeren);
@@ -129,7 +136,7 @@ export function ScrollMemory() {
       let beobachter: ResizeObserver | undefined;
       const fertig = () => { beobachter?.disconnect(); beobachter = undefined; };
       const versuch = () => {
-        if (abgebrochen) return fertig();
+        if (abgebrochen || imBlick) return fertig();
         const machbar = document.documentElement.scrollHeight - window.innerHeight;
         if (machbar >= ziel - 4) {
           window.scrollTo(0, ziel);
@@ -144,7 +151,9 @@ export function ScrollMemory() {
         beobachter = new ResizeObserver(() => versuch());
         beobachter.observe(document.documentElement);
       }
-      aufraeumen.push(fertig);
+      // `fertig` allein löst nur den Beobachter: Die Schleife liefe auf der
+      // nächsten Seite weiter und zöge sie an die Stelle der vorigen.
+      aufraeumen.push(() => { abgebrochen = true; fertig(); });
     }
 
     let timer: number | undefined;

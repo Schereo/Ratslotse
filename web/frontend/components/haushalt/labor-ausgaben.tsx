@@ -56,6 +56,7 @@ export function AusgabenWerkbank({
               value={pct} min={-maxProzent} max={maxProzent} step={5}
               onChange={(v) => setAenderung(f.area, v)}
               geaendert={pct !== 0}
+              wertText={`${deMio(f.aus * (1 + pct / 100))} Millionen Euro`}
               ist={{ value: 0, label: "heute" }}
               marken={{ min: `−${maxProzent} %`, max: `+${maxProzent} %` }}
               anzeige={

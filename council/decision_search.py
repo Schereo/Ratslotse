@@ -75,6 +75,14 @@ _STEM_MIN = 7
 # Die TOP-Nummer vorn an einem eingefügten Tagesordnungspunkt: „Ö 10.5“,
 # „TOP 7“, „DZT 1“, „N 3.1“. Sie steht in keinem durchsuchten Feld.
 _AGENDA_NUMBER = re.compile(r"^\s*(?:(?:top|ö|n|dzt)\s*)?\d+(?:\.\d+)*\.?(?=\s)", re.IGNORECASE)
+# „Vorlage 26/0622“: das Wort vor einer Vorlagennummer. Es steht in fast jedem
+# Beschluss nur zufällig, die Nummer allein trifft genau den gemeinten.
+_TEMPLATE_WORD = re.compile(
+    r"\b(?:beschluss|rats)?vorlagen?(?:[\s-]*(?:nummer|nr\.?))?:?\s+(?=\d{2}/\d{3,4}\b)", re.IGNORECASE)
+# Umlaute, wie sie ohne deutsche Tastatur getippt werden. „eue“, „aue“ und
+# „que“ sind keine („neue“, „Bauer“, „Quelle“).
+_TRANSCRIBED = re.compile(r"(?<![aeq])ue|ae|oe")
+_TO_UMLAUT = {"ae": "ä", "oe": "ö", "ue": "ü"}
 # Der Rückfall verlangt drei Viertel der Begriffe.
 _RELAXED_SHARE = 0.75
 # Ab so vielen „ss“ in einem Wort nur noch die zwei reinen Schreibungen statt
@@ -106,6 +114,7 @@ def search_terms(query: str, relaxed: bool = False) -> list[tuple[str, ...]]:
     - Einzelne Buchstaben fallen weg, solange etwas anderes übrig bleibt;
       aus „N-777 G“ würde sonst ein „g“, das fast alles trifft.
     """
+    query = _TEMPLATE_WORD.sub("", query)
     if relaxed:
         query = _AGENDA_NUMBER.sub("", query)
     raw: list[str] = [fold(p).strip() for p in _PHRASE.findall(query)]
@@ -140,6 +149,14 @@ def search_terms(query: str, relaxed: bool = False) -> list[tuple[str, ...]]:
         if alternatives not in terms:
             terms.append(alternatives)
     return terms
+
+
+def with_umlauts(query: str) -> str:
+    """„Caecilienbruecke“ → „Cäcilienbrücke“; unverändert, wenn nichts zu tun ist."""
+    def umlaut(m: re.Match[str]) -> str:
+        letter = _TO_UMLAUT[m.group().lower()]
+        return letter.upper() if m.group()[0].isupper() else letter
+    return re.sub(_TRANSCRIBED.pattern, umlaut, query, flags=re.IGNORECASE)
 
 
 def spellings(term: str) -> list[str]:
@@ -240,7 +257,7 @@ _FRAGE_WOERTER = frozenset(fold(w) for w in (
     "rat rats stadtrat stadtrats ratsmitglieder ausschuss ausschüsse stadt oldenburg "
     "oldenburger oldenburgs beschlossen beschließen beschlossene beschluss beschlüsse "
     "entschieden entscheiden entscheidung entscheidungen abgestimmt abstimmung "
-    "gesagt sagen gemacht machen geplant planen vor gegen gestimmt stimmen stimmte zugestimmt".split()))
+    "kostet gekostet teuer gesagt sagen gemacht machen geplant planen vor gegen gestimmt stimmen stimmte zugestimmt".split()))
 # The fillers of the relaxed search count too (`der`, `zum`, `über` …).
 _FRAGE_WOERTER = _FRAGE_WOERTER | _STOPWORDS
 
@@ -279,6 +296,44 @@ def keywords_of_question(query: str) -> str:
         if word and fold(word) not in _FRAGE_WOERTER:
             kept.append(word)
     return " ".join(kept) if kept else " ".join(query.split())
+
+
+#: Up to this length a word has to stand alone: "Müll" begins "Müllersweg",
+#: "Bus" begins "Busch".
+_WHOLE_WORD_MAX = 4
+_UMLAUTS = str.maketrans("äöü", "aou")
+
+
+def content_words(text: str) -> list[str]:
+    """The words of ``text`` that say what it is about, folded — without
+    question words, fillers, the council and the city. ``[]`` if nothing is
+    left ("der", "Rat")."""
+    return [w for w in _WORD.findall(fold(text)) if w not in _FRAGE_WOERTER and len(w) > 1]
+
+
+def begins_word(word: str, text_words: list[str]) -> bool:
+    """Whether a folded ``word`` begins one of ``text_words``; a short one has
+    to be the word. Inflection and umlauts do not count ("Bahnübergang" finds
+    "Bahnübergänge")."""
+    if len(word) <= _WHOLE_WORD_MAX:
+        return word in text_words
+    stem = _stem(word).translate(_UMLAUTS)
+    return any(w.translate(_UMLAUTS).startswith(stem) for w in text_words)
+
+
+def title_hits_first(rows: list[dict], query: str) -> list[dict]:
+    """The same rows, those first whose title carries the words — at the start
+    or the end of a word, where a compound has them ("Stadthafen"). The search
+    looks into the middle of words and into the whole resolution: "Bus" found
+    building plans at Krusenbusch, "Fliegerhorst" a motion that names it once.
+    A short word that only begins another counts half ("Müllersweg")."""
+    words = content_words(query)
+
+    def hits(row: dict) -> float:
+        title = _WORD.findall(fold(row.get("title") or ""))
+        return sum(1.0 if begins_word(w, title) or any(t.endswith(w) for t in title)
+                   else 0.5 if any(t.startswith(w) for t in title) else 0.0 for w in words)
+    return sorted(rows, key=lambda row: -hits(row))
 
 
 def fts_and_match(query: str) -> str | None:
@@ -344,6 +399,25 @@ def suggest_typo_correction(conn, query: str) -> str | None:
     return vocab_map[matches[0]] if matches else None
 
 
+_JOINED_STREET = re.compile(r"\b([A-ZÄÖÜa-zäöü]{2,}er)(?:stra(?:ß|ss)e|str\.)", re.IGNORECASE)
+
+
+def split_street(conn, query: str) -> str:
+    """„Cloppenburgerstraße“ → „Cloppenburger Straße“, if that is a street we
+    know and the joined one is not („Kaiserstraße“ stays)."""
+    def split(m: re.Match[str]) -> str:
+        first = m[1][0].upper() + m[1][1:].lower()
+        try:
+            names = {r[0] for r in conn.execute(
+                "SELECT name FROM council_locations WHERE name IN (?, ?)", (f"{first} Straße", f"{first}straße"))}
+        except sqlite3.OperationalError as fehler:
+            if not tabelle_fehlt(fehler):
+                raise
+            names = set()
+        return f"{first} Straße" if names == {f"{first} Straße"} else m[0]
+    return _JOINED_STREET.sub(split, query or "")
+
+
 def _fts_ids(conn, match: str, limit: int = 200) -> list[int]:
     try:
         rows = conn.execute(
@@ -366,17 +440,38 @@ def resolve_search_where(
     """Gemeinsame Kaskade für ``search_decisions`` und ``count_decisions``,
     damit Trefferzahl und Trefferliste niemals auseinanderlaufen:
 
+    0. „Cloppenburgerstraße“ als „Cloppenburger Straße“ gelesen — vorweg, weil
+       ein, zwei Titel mit derselben Schreibweise die Kaskade sonst beenden.
     1. Strenge LIKE-Suche (inkl. Synonyme & Mehrwort-Synonyme).
-    2. Bei 0 Treffern: Fragewörter streichen (falls Frage) bzw. entspannte
-       LIKE-Suche (3/4 der Begriffe, ohne Füllwörter, mit Stammkürzung).
-    3. Bei 0 Treffern: strenge UND-FTS5-Suche im Vorlagen-Volltext.
+    2. Bei 0 Treffern: ae/oe/ue als Umlaut gelesen, dann Fragewörter
+       streichen (falls Frage) bzw. entspannte LIKE-Suche (3/4 der Begriffe,
+       ohne Füllwörter, mit Stammkürzung).
+    3. Bei 0 Treffern: strenge UND-FTS5-Suche im Vorlagen-Volltext, danach
+       Schritt 2 und 3 mit ae/oe/ue als Umlaut.
     4. Bei 0 Treffern und einem einzelnen Wort ≥ 6 Zeichen: Tippfehler-Rückfall
        gegen bekannte Oldenburger Entitäten/Orte.
     """
+    street = split_street(conn, query)
+    if street != (query or ""):
+        w, p, n, corrected = resolve_search_where(conn, where_for, street)
+        if n:
+            # Plus the few titles that write it joined themselves.
+            joined, joined_p = where_for(query, False)
+            w, p = f"WHERE ({w.removeprefix('WHERE ')}) OR ({joined.removeprefix('WHERE ')})", [*p, *joined_p]
+            return w, p, count_rows(conn, w, p), corrected or street
+
     where0, params0 = where_for(query, False)
     n = count_rows(conn, where0, params0)
     if n or not (query or "").strip():
         return where0, params0, n, None
+
+    # Ohne Umlaute getippt: „Gebuehren“ steht in keinem Text, „Gebühren“ schon.
+    umlauts = with_umlauts(query)
+    if umlauts != query:
+        w, p = where_for(umlauts, False)
+        n = count_rows(conn, w, p)
+        if n:
+            return w, p, n, umlauts
 
     # Schritt 2: Frage → Stichwörter, sonst entspannte Suche.
     if is_question(query):
@@ -405,6 +500,12 @@ def resolve_search_where(
             n = count_rows(conn, fts_w, fts_p)
             if n:
                 return fts_w, fts_p, n, None
+
+    # „Baeume faellen“: also the spelling with umlauts may need the relaxed search.
+    if umlauts != query:
+        w, p, n, _ = resolve_search_where(conn, where_for, umlauts)
+        if n:
+            return w, p, n, umlauts
 
     # Schritt 4: Einzelwort-Tippfehler („Flierghorst“ → „fliegerhorst“).
     corrected = suggest_typo_correction(conn, query)

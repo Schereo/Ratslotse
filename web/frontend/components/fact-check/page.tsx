@@ -22,7 +22,7 @@ import {
   RUNNING_REFRESH_MS, VERDICTS, WAITING_REFRESH_MS, byItem, clock, dayText, isOpen, visibleClaims,
   type FactCheckClaim, type FactCheckSessionRow, type FactCheckSessions, type FactCheckView, type Verdict,
 } from "@/lib/fact-check";
-import { useAppConfig, useFeature } from "@/lib/features";
+import { useConfigPending, useFeature } from "@/lib/features";
 import { darfAdmin } from "@/lib/rechte";
 import { cn } from "@/lib/utils";
 
@@ -32,11 +32,11 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 export function FactCheckPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
-  const config = useAppConfig();
+  const configPending = useConfigPending();
   const on = useFeature("live-faktencheck");
   const allowed = !!user && darfAdmin(user);
   useEffect(() => { if (!loading && !allowed) router.replace("/dashboard"); }, [loading, allowed, router]);
-  if (loading || !allowed || config.isPending) return <Spinner />;
+  if (loading || !allowed || configPending) return <Spinner />;
   if (!on) notFound();
   return <FactCheck />;
 }

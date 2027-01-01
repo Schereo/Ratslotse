@@ -59,6 +59,8 @@ export interface CouncilDecision {
   kind: "decision" | "subvote";
   parent_item: string | null;
   item_number: string | null;
+  /** The template behind it in the council information system — on the page of one decision. */
+  kvonr?: number | null;
   title: string | null;
   official_text: string | null;
   outcome: DecisionOutcome | null;
@@ -366,6 +368,8 @@ export interface DecisionDetail {
   decision: CouncilDecision;
   /** Which side the counted votes were on (`council/dissent.py`). */
   dissent_side?: S["DecisionDetail"]["dissent_side"];
+  /** Where it is, for the map. */
+  places?: S["DecisionDetail"]["places"];
   /** Aufschlüsselung, warum der Beschluss als wichtig gilt. */
   importance_breakdown?: ImportanceBreakdown | null;
   attendance: Attendee[];
@@ -389,6 +393,10 @@ export interface DecisionDetail {
                   status?: string; beendet_am?: string | null } | null;
   similar: SimilarDecision[];
   entities: Entity[];
+  /** What a guest can follow from here (`council/follow_topic.py`). */
+  follow_topic?: S["DecisionDetail"]["follow_topic"];
+  /** What the bell offers as a topic (`council/follow_topic.py`). */
+  title_topic?: S["DecisionDetail"]["title_topic"];
   ratsinfo_url: string;
   template_url?: string | null;
   /** Eingelesener Vorlagen-Text (Sachverhalt/Begründung) zum Beschluss. */

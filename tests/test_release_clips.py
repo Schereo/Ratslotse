@@ -9,6 +9,7 @@ in Minuten Rendering.
 """
 from __future__ import annotations
 
+import shutil
 import sys
 from pathlib import Path
 
@@ -36,6 +37,14 @@ def test_kein_drehbuch_ohne_clip():
         assert not verwaist, (
             f"{release.version}: Drehbücher ohne Video in kern/releases.py: "
             f"{', '.join(verwaist)} — Medium auf kind=\"video\" stellen oder den Eintrag löschen")
+
+
+def test_the_sound_button_matches_the_file():
+    """A button over a silent clip does nothing, and sound without a button
+    cannot be switched off. Needs ``ffprobe``, like the check of the length."""
+    if not shutil.which("ffprobe"):
+        pytest.skip("ffprobe nicht installiert")
+    assert not [z for r in releases.RELEASES for z in release_clips.sound_mismatches(r)]
 
 
 def test_der_drehbuch_name_ist_der_dateistamm(tmp_path, monkeypatch):
@@ -112,12 +121,60 @@ def test_schnitte_fallen_aus_dem_plan_und_der_zeitachse():
     a = _aufnahme(cuts=[(103.0, 106.0)],
                   beats=[{"t": 107.0, "x": 1, "y": 2, "tap": True, "box": None}],
                   steps=[{"t": 102.0, "text": "eins"}, {"t": 106.5, "text": "zwei"}])
-    plan = release_clips.cut_plan(a.frames, a.begin, a.end, [(103.0, 106.0)])
+    plan = release_clips.cut_plan(a.frames, a.begin, a.end, [(103.0, 106.0, 0.0)])
     assert sum(d for _, d in plan) == pytest.approx(8.0 - 3.0)
     z = release_clips.remotion_timeline(a)
     assert z["duration"] == pytest.approx(5.0)
     assert z["beats"][0]["t"] == pytest.approx(3.0)     # 107 − 101 − 3
     assert [s["t"] for s in z["steps"]] == pytest.approx([1.0, 2.5])
+
+
+def test_geraffte_wartezeit_bleibt_als_zeitraffer():
+    a = _aufnahme(steps=[{"t": 102.0, "text": "eins"}, {"t": 107.0, "text": "zwei"}])
+    a.manifest["cuts"] = [{"a": 103.0, "b": 107.0, "auf": 0.5}]
+    plan = release_clips.cut_plan(a.frames, a.begin, a.end, release_clips.cut_spans(a.manifest))
+    z = release_clips.remotion_timeline(a)
+    assert sum(d for _, d in plan) == pytest.approx(z["duration"]) == pytest.approx(4.5)
+    assert z["raffer"] == [{"von": 2.0, "bis": 2.5}]      # four seconds in half a second
+    assert z["steps"][1]["t"] == pytest.approx(2.5)
+
+
+def test_hinweis_kommt_nach_der_ankunft_und_steht_bis_er_gelesen_ist():
+    """Arrive, read, click: the note comes when the pointer is there, the click
+    waits until it has been read, and all that follows moves back by as much."""
+    kiste = {"x": 0, "y": 0, "w": 10, "h": 10}
+    z = {
+        "duration": 9.0, "navigations": [{"t": 4.4, "url": "/b"}], "presses": [{"a": 4.0, "b": 4.16}], "keys": [],
+        "steps": [{"t": 0.0, "text": "Links auf „Analyse“"}, {"t": 5.0, "text": "Wer im Ausschuss sitzt"}],
+        "beats": [{"t": 4.0, "x": 5, "y": 5, "tap": True, "box": kiste}, {"t": 6.0, "x": 5, "y": 5, "tap": True, "box": kiste}],
+        "orte": [{"t": 4.0, "bis": 4.4, "box": kiste}, {"t": 6.0, "bis": 6.4, "box": kiste, "stumm": True},
+                 {"t": 7.5, "bis": 7.5, "box": kiste, "fest": True}],
+        "pointer": [{"t": 3.0, "x": 0, "y": 0}, {"t": 3.6, "x": 5, "y": 5}, {"t": 4.0, "x": 5, "y": 5}],
+    }
+    neu, halte = release_clips.place_notes(z, "WebClip")
+    eins, zwei = neu["hinweise"]
+    assert eins["von"] == pytest.approx(4.0)                                 # not when its step begins
+    assert eins["bis"] - eins["von"] >= release_clips.reading_time(eins["text"]) - 0.001
+    klick = neu["beats"][0]
+    assert klick["t"] - klick["halt"] == pytest.approx(4.0)                  # the camera is there since the arrival
+    assert neu["presses"][0]["a"] == pytest.approx(klick["t"])
+    assert neu["pointer"][-1]["t"] == pytest.approx(4.0)                     # it waits, it does not crawl
+    assert zwei["von"] >= neu["beats"][1]["t"] + release_clips.CAMERA_REST["WebClip"]   # `stumm` has none
+    assert zwei["bis"] - zwei["von"] >= release_clips.reading_time(zwei["text"]) - 0.001
+    assert neu["duration"] == pytest.approx(9.0 + sum(d for _, d in halte))
+
+
+def test_hinweis_wartet_auf_den_zeiger_der_noch_unterwegs_ist():
+    zeiger = [{"t": 2.0, "x": 50, "y": 50}, {"t": 3.0, "x": 5, "y": 5}, {"t": 8.0, "x": 5, "y": 5}]
+    kiste = {"x": 0, "y": 0, "w": 10, "h": 10}
+    z = {"duration": 9.0, "navigations": [], "presses": [], "keys": [], "beats": [], "pointer": zeiger,
+         "steps": [{"t": 0.0, "text": "Neun große Themen"}], "orte": [{"t": 1.0, "bis": 1.0, "box": kiste, "fest": True}]}
+    neu, _ = release_clips.place_notes(z, "WebClip")
+    assert neu["hinweise"][0]["von"] == pytest.approx(3.0)
+    assert neu["pointer"][1]["t"] == pytest.approx(3.0)
+    # On the phone there is no pointer to wait for, and one that never comes is not waited for.
+    assert release_clips.place_notes(z, "HochClip")[0]["hinweise"][0]["von"] < 2.0
+    assert release_clips.pointer_arrival(zeiger[:1], kiste, 1.0, 9.0) is None
 
 
 def test_ohne_schnitt_bleibt_der_plan_wie_bisher():

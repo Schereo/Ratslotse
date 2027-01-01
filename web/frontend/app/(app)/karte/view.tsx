@@ -9,6 +9,7 @@ import { AbrufFehler } from "@/components/abruf-fehler";
 import { karteHref } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { Button, DetailSkeleton, EmptyState, Sheet, SheetContent, SheetTitle, toast } from "@/components/ui";
+import { COLUMN_END } from "@/lib/page-end";
 import { SEITEN_POLSTER } from "@/lib/vollbreit";
 import { useUltra } from "@/lib/use-ultra";
 import { StadtKarte, type KartenStufe } from "@/components/stadt-karte";
@@ -68,22 +69,22 @@ export default function KarteView() {
   // (auth/me → app-config → Seitendaten). Dieselben Schlüssel wie in `Buehne`,
   // react-query legt die Abrufe zusammen. Die Endpunkte prüfen den Schalter
   // nicht; ist er aus, bleibt es beim 404 hier unten.
-  const fetchEarly = cfg.isPending || (cfg.isSuccess && featureAktiv(cfg.data, "mein-viertel"));
+  const fetchEarly = cfg.isPending || featureAktiv(cfg.data, "mein-viertel");
   useUebersicht(fetchEarly);
   useTafel(fetchEarly ? sp.get("ort") : null);
   // `undefined` heißt „noch nicht geladen" und wäre AUS — ein notFound() in
   // diesem Moment träfe jeden beim ersten Aufruf. Deshalb erst nach Antwort.
-  if (cfg.isSuccess && !featureAktiv(cfg.data, "mein-viertel")) notFound();
+  if (cfg.data && !featureAktiv(cfg.data, "mein-viertel")) notFound();
   // Das Polster, das die randlose Hülle hier nicht mehr gibt (lib/vollbreit.ts).
   // Scheitert die Konfiguration, blieb hier bis 10/2026 das Skelett für immer.
-  if (cfg.isError) {
+  if (cfg.isError && !cfg.data) {
     return (
       <div className={SEITEN_POLSTER}>
         <AbrufFehler error={cfg.error} onRetry={() => void cfg.refetch()} was="Die Karte" />
       </div>
     );
   }
-  if (!cfg.isSuccess) return <div className={SEITEN_POLSTER}><DetailSkeleton /></div>;
+  if (!cfg.data) return <div className={SEITEN_POLSTER}><DetailSkeleton /></div>;
   return <Buehne />;
 }
 
@@ -230,7 +231,7 @@ function Buehne() {
   const themenOrte = useMemo(() => {
     if (!themenAn) return [];
     const alle = (themenQ.data?.entities ?? []).filter((p) => !orteFilter || orteFilter.has(p.name.toLowerCase()));
-    const nachArt = alle.filter((p) => !art || (art === "location" ? istBeschlussort(p) : p.kind === art && !istBeschlussort(p)));
+    const nachArt = alle.filter((p) => !art || themenArt(p) === art);
     if (!ortName) return nachArt;
     if (!umrisse.length) return [];
     return nachArt.filter((p) => ortsbereichFor(p.lat, p.lon, umrisse) === ortName);
@@ -240,7 +241,7 @@ function Buehne() {
     const imBereich = ortName && umrisse.length ? alle.filter((p) => ortsbereichFor(p.lat, p.lon, umrisse) === ortName) : alle;
     const z: Record<string, number> = {};
     for (const p of imBereich) {
-      const k = istBeschlussort(p) ? "location" : p.kind;
+      const k = themenArt(p);
       z[k] = (z[k] ?? 0) + 1;
     }
     return z;
@@ -300,7 +301,7 @@ function Buehne() {
     // (lib/vollbreit.ts) — bis 09/2026 brach die Bühne mit negativen Rändern
     // aus dem Polster aus, blieb dabei aber im 1600er-Deckel stecken.
     // `@container` für die Spalten-Varianten der Bausteine.
-    <div className="@container flex flex-col desk:h-[calc(100dvh)] desk:flex-row desk:overflow-hidden">
+    <div className="to-the-edge @container flex flex-col desk:h-[calc(100dvh)] desk:flex-row desk:overflow-hidden">
       {/* Die Seite braucht eine Hauptüberschrift auch dann, wenn kein Ort
           gewählt ist — sonst springt der Screenreader ins Leere (axe 11/2026).
           Mit Ort trägt die Seitenspalte den Ortsnamen als h1. */}
@@ -411,7 +412,7 @@ function Buehne() {
         )}
       </div>
 
-      <aside className="min-w-0 border-t border-border bg-card desk:w-[420px] ultra:desk:w-[840px] desk:shrink-0 desk:overflow-y-auto desk:border-l desk:border-t-0" aria-label={ortName ? `Tafel ${ortName}` : "Tafel Oldenburg"}>
+      <aside className={cn("min-w-0 border-t border-border bg-card desk:w-[420px] ultra:desk:w-[840px] desk:shrink-0 desk:overflow-y-auto desk:border-l desk:border-t-0", COLUMN_END)} aria-label={ortName ? `Tafel ${ortName}` : "Tafel Oldenburg"}>
         {stufe.art === "city" ? (
           <StadtTafel daten={daten} orte={orte} meine={meine} byName={byName} onOrt={zumOrt} onHoverOrt={setSchwebtOrt}
             themen={themenAn ? entitiesQ.data?.entities : undefined} wahl={wahl} />
@@ -462,7 +463,6 @@ function Buehne() {
         <Sheet open={!!z.ausgewaehlt} onOpenChange={(o) => { if (!o) z.setAktiv(null); }}>
           <SheetContent side="bottom" className="px-5 pt-4">
             <SheetTitle className="sr-only">{z.ausgewaehlt?.name ?? "Vorhaben"}</SheetTitle>
-            <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-border" aria-hidden />
             {detail("nie")}
           </SheetContent>
         </Sheet>
@@ -477,6 +477,9 @@ function Buehne() {
  *  und die konkreten Beschlussorte (Straßen, Plätze, Gebäude aus der
  *  Orts-Pipeline) in ihrer eigenen Farbe. */
 type ThemenArt = "" | "place" | "organisation" | "project" | "location";
+/** Every point belongs to one chip: whole districts named by decisions lead to
+ *  their own page, but are places of decisions like the streets. */
+const themenArt = (p: EntityMapPoint): string => (istBeschlussort(p) || p.kind === "beschlussort" ? "location" : p.kind);
 const THEMEN_ARTEN: { id: ThemenArt; label: string; farbe: string }[] = [
   ...(Object.keys(ENTITY_KIND) as ("place" | "organisation" | "project")[]).map((k) => ({ id: k, label: ENTITY_KIND[k].plural, farbe: KIND_COLOR[k] })),
   { id: "location", label: "Beschlussorte", farbe: KIND_COLOR.beschlussort },

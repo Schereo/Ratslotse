@@ -23,6 +23,10 @@ Bei jedem neuen Screen gegen diese Datei bauen; die Artboards zeigen die Anwendu
   Zustand gebunden:** Was etwas bedeutet (jongliert = Recherche läuft, erklärt =
   Erklär-Kasten, schreibt = Lotti antwortet gerade, klatscht = geschafft), darf
   nie zufällig passieren — von selbst blinzelt und nickt die Figur nur.
+  **Leerzustände zeigen eine Szene statt der Figur allein** (`EmptyState` über
+  `components/lotti-moment.tsx`): Fernglas = nichts gefunden (`search`),
+  Briefkasten = noch nichts da (`sleep`), Karte = verlaufen oder gerade nicht
+  erreichbar (`confused`). 144 px hoch, auf der 404 176 px, freigestellt.
 
 ## 2. Farben
 
@@ -107,6 +111,8 @@ nicht, außer dem gewählten neuen Wort; auf der vollen Fläche steht
 SPD #e3000f · CDU #1a1a1a · Grüne #3d8f29 · FDP #ffe000 (heller Dot: Inset-Ring
 rgba(0,0,0,.15)) · AfD #009ee0 · Linke #e6007e · BSW #7d254f · Gruppen: neutraler
 Dot hsl(209 18% 65%), kombiniertes Label.
+Vor einem Namen steht er als `PartyMark` (`decision-ui.tsx`), etwa in der
+Quellenzeile der Argumente; ein Verband („ADFC") bekommt keinen.
 
 **Die eine Ausnahme: die Karte der Stichwahl** (`stichwahl-karte.tsx`, Tims
 Entscheidung 15.09.2026). Zwei Namen auf einem Stimmzettel, eine Frage je
@@ -154,9 +160,20 @@ Clips selbst wechselt ein Titelbild mit dem Theme nicht die Farbe.
 
 Ein vierter Wert kommt zuerst hierher: `tests/test_releases.py` hält Registry,
 Web (`lib/neuigkeiten.ts`) und App (`ReleaseNewsCard.swift`) gegen diese
-Tabelle. Über dem Titelbild liegt die helle Textfarbe hsl(212 55% 11%) halb
-deckend, ab 58 % der Höhe die Kachelfarbe zu 95 %, ab 74 % ganz — dort steht
-die Schrift, und ihr Kontrast hängt nicht am Bild darunter.
+Tabelle. Der Text steht immer auf der vollen Kachelfarbe, darüber läuft sie ins
+Titelbild aus — so hängt der Kontrast nicht am Bild darunter. Knopf und Text
+teilen sich die Höhe der Kachel; bei vier Kacheln nebeneinander bleibt sie
+hochkant, sonst deckt der Knopf den Titel zu.
+
+**Eine Ausgabe darf ein Logo haben** (`logo` / `logo_png`, Tim 27.12.2026: „wenn
+das ein Logo hätte, irgendwie ein bisschen Feuerwerk drin"). Es ist rund, zeigt
+Lotti in einer Szene, die zum Namen passt, und steht links neben ihm: auf der
+Karte (64/88 px, App 72 pt), in der Zeile ab dem zweiten Besuch (48 px) und in
+der Mail (104 px). Darin sind kräftige Farben erlaubt, auch ein dunkler Himmel im
+hellen Modus: Es ist ein Bild, keine Fläche der Seite. Bewegen darf es sich
+einmal beim Erscheinen, nie in einer Schleife, und bei „Bewegung reduzieren" gar
+nicht. Es muss bei 48 px noch zu erkennen sein. Ohne Logo steht dort wie bisher
+Lotti mit der Idee.
 
 ## 3. Typografie
 
@@ -218,6 +235,12 @@ iOS-Schrift.
   Höhe = Viewport − Kopf, Composer an Unterkante) + Belege-Spalte 320–330.
   Sidebar 230 mit Pflicht-Links im Fuß. Mobil: Geräterahmen ist der Container,
   Composer sticky über Tab-Bar (Safe-Area), Chips laufen in 40–56-px-Fade aus.
+- **Die Scrollleiste hat immer ihren Platz** (`scrollbar-gutter` in
+  `globals.css`, Tim 28.12.2026): Sonst rückt die ganze Seite nach links, sobald
+  ein Reiter oder eine Antwort sie länger als das Fenster macht. Bei offenem
+  Dialog wird der Platz mit abgedunkelt (Flächen mit `.scrim` oder Radix-Dialog
+  tun das von selbst). Was das Fenster füllt und nie als Seite scrollt (Karte),
+  bekommt `.to-the-edge`.
 - Icons: Lucide, stroke-width 2, 11–22 px, currentColor.
 - **Anzeigetafel (`.hh-tafel`) — die abgesetzte Fläche.** Neben der *Bühne*
   (Tonfläche, s. o.) gibt es eine zweite Sonderfläche: der Blickfang, auf dem
@@ -242,6 +265,16 @@ iOS-Schrift.
     Rampen neu — je Theme einmal. Wer eine Grafik auf eine solche Fläche
     stellt, schreibt keine Sonderfarben in die Komponente, sondern verlässt
     sich auf die Token — und prüft die Fläche in beiden Themes.
+  - **Wo der Balken nicht reicht, steht eine Rangliste** (seit 12/2026,
+    `board-chart.tsx`). Unter 896 px Tafelbreite tragen die Segmente des
+    Gegenbalkens keine Namen mehr; statt einer Legende aus Farbpunkten steht
+    dort je Bereich eine Zeile (`<RankingLinks>`): Name links, Betrag rechts,
+    darunter ein 6-px-Balken auf seiner Schiene in den Tönen der Tafel-Rampe,
+    die ganze Zeile führt zum Steckbrief. Fünf Zeilen, dann „Alle 13
+    Bereiche“ mit der Summe des Rests. Beide Formen stehen im Dokument, CSS
+    zeigt eine davon — gemessen wird nichts, sonst spränge die ausgelieferte
+    Seite. Ergeben die Zeilen die Gesamtsumme nicht, sagt eine letzte Zeile,
+    wie viel keinem Bereich zugeordnet ist.
   - **Zwei Maße, beide messen, keines schätzen.** Das ferne Rampenende hält
     mindestens **14 Helligkeitspunkte** Abstand zum Grund *und* mindestens
     **1,65 : 1** WCAG-Kontrast. Die zweite Zahl braucht es, weil dieselbe
@@ -476,6 +509,10 @@ iOS-Schrift.
   im Protokoll und deshalb nirgends auf der Seite. Wer keiner Fraktion
   angehört, hat unter „Ohne Fraktion“ eine eigene Zeile: Name, darunter Partei
   oder Amt; ohne Antrag führt sie zur Person statt aufzuklappen.
+  Unter 2021–2026 zeigt ein Balken je Partei, was aus ihren Anträgen wurde
+  (beschlossen, zur Kenntnis, vertagt oder ohne Beschluss, abgelehnt); die Zahl
+  rechts folgt der Legende. Umbesetzungen der eigenen Ausschusssitze zählen
+  dort nicht: Der Rat nimmt sie immer an.
 - **Trends** (Analyse, `components/trends/`, seit 12/2026): gezählt aus
   Tagesordnungen und Protokollen, nur die Kurztexte im letzten Block
   („Zuletzt entschieden“, mit KI-Stern) stammen aus einem Sprachmodell. Jede
@@ -537,6 +574,15 @@ iOS-Schrift.
     Keine Lautstärke-Welle: Protokolle kürzen Beiträge, ihre Länge sagt nichts.
   - **Sitzungsdauer:** Uhr für das gewählte Jahr, daneben Säulen in
     Hafenblau, je später, desto dunkler; der Strich ist die längste Sitzung.
+  - **Ausschuss und Rat:** ein breites Band für das, was beide angenommen
+    haben, je eine graue Linie für das, was beide abgelehnt haben, und in
+    Hafenblau die wenigen Vorlagen, bei denen der Rat anders entschied. Voller
+    Punkt heißt angenommen, Ring abgelehnt; das gilt auch für **Erst abgelehnt,
+    später angenommen**, wo die Linie dazwischen so lang ist wie die Zeit.
+  - **Wörter lösen sich ab:** je Paar eine kleine Grafik, das alte Wort grau,
+    das neue in Hafenblau mit Fläche; der Punkt steht im Jahr, seit dem das
+    neue häufiger ist. Gezählt werden Protokolle, nicht Nennungen. Wer ein Jahr
+    liest, liest es in allen Paaren; die Zeile unter den Wörtern nennt es.
   - **Was immer wiederkommt:** je Ort ein Band über die Jahre, geschichtet nach
     Themenfeld, höchstens drei plus „Übriges“. Jede Zeile hat ihre eigene
     Skala, deshalb steht die Zahl am Ende. Wer ein Jahr liest, sieht es in
@@ -549,14 +595,14 @@ iOS-Schrift.
   jede Station im Rat. **Kein Fortschrittsbalken:** durchgehend ein Ton, die
   Gegenwart ist ein 1,5-px-Strich in Signal-Orange (ein Marker, keine Fläche)
   quer durch alle Bänder; nichts ist „bis heute gefüllt“. Was das Band sagt,
-  sagt es über die Form: gefüllt im Primär-Tint (bg /20, Rahmen /45) =
-  beschlossen · gefüllt neutral (Muted /15, Rahmen /45) = zur Kenntnis
+  sagt es über die Form: gefüllt im Primär-Tint (bg /25, dunkel /35, ohne
+  Rahmen) = beschlossen · gefüllt neutral (Muted /20, dunkel /30) = zur Kenntnis
   genommen · 1,5 px gestrichelt = in Arbeit (gestrichelt heißt „noch nicht“,
   § 4) · läuft per Maske blass aus = ohne Enddatum, kommt blass herein =
-  begann vor der Achse. Marken: Punkt 7 ⌀ gefüllt = Bericht mit Vorlage, Ring
-  = mündlich, ohne Text · Strich 2,5 × 16 = Beschluss über den Plan · Raute
-  7 px = vorgesehene Überprüfung · 2-px-Spur davor = Laufzeit des Vorgängers,
-  gepunktet bis zum Band verbunden. Höhe 10 px (Übersicht) / 14 px (Kopfbühne,
+  begann vor der Achse. Marken: Punkt 9 ⌀ gefüllt = Bericht mit Vorlage, Ring
+  = mündlich, ohne Text · Strich 3 × 22 = Beschluss über den Plan · Raute
+  9 px = vorgesehene Überprüfung · 2-px-Spur davor = Laufzeit des Vorgängers,
+  gepunktet bis zum Band verbunden. Höhe 14 px (Übersicht) / 16 px (Kopfbühne,
   Marken 11 ⌀). Lagen kommen als Anteile der Achse aus dem Backend
   (`council/plan_pages.py`); gezeichnet wird mit Prozent-Lagen, kein SVG.
   **Übersicht:** alle Pläne auf EINER Achse (Bestand ab 2018 bis zehn Jahre
@@ -565,7 +611,14 @@ iOS-Schrift.
   Zeile zu Zeile durch. Unter 672 px Kartenbreite steht das Band unter dem
   Titel — dieselbe Achse, der Strich für heute liegt in jeder Karte an
   derselben Stelle. Das Band ist rein bildlich (`aria-hidden`): Was es zeigt,
-  steht als Text daneben. **Kopfbühne der Planseite:** eigene Achse je Plan,
+  steht als Text daneben — die Berichtslage in jeder Zeile in genau zwei kurzen
+  Zeilen („12 Berichte“ / „zuletzt 08.10.2026“), alles Weitere aufgeklappt.
+  Unter der Maus nennt eine Karte Datum, Art und Titel der nächsten Marke, ein
+  Klick darauf öffnet den Beschluss (`components/plans/plan-lane.tsx`).
+  **Kopf der Übersicht:** dieselbe Idee einmal groß, ein Strahl um „heute“:
+  links durchgezogen die zwei letzten Berichte, rechts gestrichelt die zwei
+  nächsten Termine laut Plan; schmal läuft er senkrecht. Die Legende nennt drei
+  Zeichen, die übrigen stehen hinter „Alle Zeichen“. **Kopfbühne der Planseite:** eigene Achse je Plan,
   jede Marke ein Knopf zum Eintrag im Zeitstrahl; vor 2018 liegt eine neutrale
   Fläche „vor 2018“ — dort fehlen die Daten, nicht die Berichte. Einmal beim
   Aufbau fährt das Band von seinem Beginn her auf und die Marken gehen
@@ -650,7 +703,8 @@ iOS-Schrift.
   - **„Verfolgen“ steht in der Kopfzeile neben „Teilen“**, in derselben
     stillen Form. Für Gäste klappt dort das Feld für die E-Mail-Adresse auf:
     auf dem Handy im Fluss, ab `sm` als kleine Fläche über dem Bild, sonst
-    schöbe es den ganzen Auftakt nach unten.
+    schöbe es den ganzen Auftakt nach unten. Mit dem Schalter `bescheid` steht
+    dort die Pille „Bescheid“ (§ 6).
   - **Frag den Rat ist der Fuß des Auftakts** (`FragDenRatChat gross rollen`),
     für Gäste wie für Angemeldete: das Feld in voller Breite, darunter drei
     Fragen als Pillen — kurz beschriftet (`beispielfragen_kurz`), gestellt
@@ -757,7 +811,9 @@ iOS-Schrift.
     steht immer im Dokument). Darunter **eine** Reihe mit dem, was man hier
     tun kann: mit Konto das Fragefeld und „Verfolgen“, für Gäste nur
     „Kostenlos verfolgen“. Kein Fragefeld für Gäste — es führte nur zur
-    Anmeldung (Tim, 21.12.2026).
+    Anmeldung (Tim, 21.12.2026). Mit dem Schalter `bescheid` ist „Verfolgen“
+    die Pille „Bescheid“ in der Kopfzeile; der große Knopf der Gäste heißt
+    „Kostenlos Bescheid bekommen“ und klappt dieselbe Auswahl auf.
   - **Wichtige Beschlüsse** erst ab acht Vorgängen, höchstens drei, der erste
     in Bricolage groß. Der Text ist die Kurzfassung, der amtliche Titel
     darunter der Link. Findet sich nichts, das trägt, fehlt der Abschnitt.
@@ -771,6 +827,41 @@ iOS-Schrift.
   Nennt die Suche ein Thema beim Namen, steht seine Karte über den
   Beschlüssen („Ort · 147 Beschlüsse und Berichte“), höchstens zwei, nur auf
   der ersten Seite ohne Filter.
+- **Kopf der Suche** (`components/council-search/`, Schalter
+  `suche-vorgaenge`): Das Suchfeld ist das eine Element, das man bedient; alles
+  andere ordnet sich unter („mir passiert im Header so viel“, Tim 28.12.2026).
+  Mit leerem Feld stehen dort nur Feld, Große Themen und die Liste.
+  - **Filter: ein Knopf im Feld**, am Rechner mit Wort, am Handy als Zeichen. Er
+    öffnet die Filter an Ort und Stelle, kein Blatt von unten, keine Reihe
+    einzelner Pillen. Was gefiltert ist, steht als Chip mit × unter dem Feld.
+    Der Knopf „20 Vorgänge anzeigen“ schließt die Filter und führt an den
+    Listenanfang.
+  - **Mit Suchwort** höchstens **eine** gestaltete Themenseite mit Bild, Name und
+    einem Satz (`ThemenseiteKarte`), daneben am Rechner bzw. darunter am Handy
+    die Zeile „Frag den Rat: …“ (`FragZeile`) mit der Frage, die sie stellt. Es
+    gibt nur diesen einen Weg zu Frag den Rat, und nur, wenn es etwas zu fragen
+    gibt; ohne Suchwort genügt das Menü. Eine ganze Frage im Feld geht wörtlich
+    mit, dann steht die Zeile getönt zuoberst. Weitere Themen mit dem Wort im
+    Namen teilen sich die Zeile „Auch:“.
+  - **Zahl und Reihenfolge stehen direkt über der Liste:** links „136 Vorgänge ·
+    189 Beratungen“ (über dem ganzen Bestand nur die erste Zahl), rechts ein
+    leises Menü mit allen Reihenfolgen und ab `md` „Seite 1 von 7“ mit zwei
+    Pfeilen; die einzelnen Seitenzahlen stehen nur unter der Liste. Der KI-Stern
+    hängt einmal an der Zahl, er steht für alle Kurztexte darunter.
+- **Vorgangskarte** (`MatterCard`, seit 4.0.0): ein Treffer je Vorgang, nicht je
+  Beratung. Titel, Kurzfassung (amtlicher Text nur ohne sie), eine Zeile mit
+  Vorlage, Betrag und Abstimmung, dazu die **Stationen**: Punkt in der
+  Ergebnisfarbe, Ausschuss, TOP, Datum und Ergebnis als Wort. Vorn die Station, die
+  entschieden hat; dorthin führt die Karte, jede andere Station zu ihrem eigenen
+  Beschluss. Ab 42 rem Kartenbreite stehen sie als rechte Spalte hinter einer
+  Haarlinie, darunter als Zeilen (Handy 44 px hoch). Mehr als vier weitere
+  klappen auf.
+  - Trifft ein Filter nur eine Station, spricht die Karte für diese; die anderen
+    bleiben mit hohlem Punkt und „nicht im Filter“ stehen.
+  - Die Vorschau daneben (ab 1360 px) zeigt die angeklickte Station; Karte und
+    Station sind dann markiert. Enter öffnet gleich die ganze Seite: Für die
+    Tastatur steht die Vorschau erst hinter allen Karten. Wer von der Seite
+    zurückkommt, findet Listenstelle und Vorschau wieder vor.
 - **Bericht aus Bausteinen** (Recherche Plus, `components/bericht-bausteine.tsx`,
   seit 12/2026): Das Modell wählt die Form, die Komponenten folgen den Mustern
   hier. **Kopf jedes Abschnitts:** Zeichen in einer 28-px-Kachel (Radius 8,
@@ -875,6 +966,19 @@ iOS-Schrift.
   nicht in Karte verschwimmt). Geteilte Snapshots tragen keinen Suchweg.
 - **Presse-Block** (RG-06): max 3 Zeilen, gestrichelt, External-Link-Icon,
   nie Fußnoten-Ziel.
+- **Seite hinter dem Profil-Link** (`/insta`, `components/insta/`, seit
+  12/2026; Tim: „so ein bisschen sehr langweilig“ zur ersten Fassung, einer
+  Linkliste). Sie sieht aus wie unsere Reels: oben der Hafen mit Lotti auf der
+  Barkasse, randlos, die Überschrift weiß im Himmel, unten läuft das Wasser als
+  Welle in die Seite. Ab `lg` steht das Bild links fest, die Karten rollen
+  rechts. Der Film im Kopf ist stumm, läuft einmal (Lotti winkt zur
+  Begrüßung) und ersetzt das Bild erst, wenn er wirklich läuft; bei
+  reduzierter Bewegung oder Datensparen bleibt das Bild.
+  Darunter je Reel **eine** Karte: Bild aus dem Film (4:3), Frage, eine Zeile,
+  runder Pfeil; Text steht nie auf dem Bild. Das Wort zählt gleich auf der
+  Karte: Die Säulen fahren auf ihre neue Höhe, Lotti radelt darüber zum Jahr
+  mit den meisten Sitzungen (`lib/word-ride.ts` rechnet die Straße). Immer von
+  links nach rechts, sonst stünde die Schrift am Rad spiegelverkehrt.
 - **Neuigkeiten-Karte** (`components/release-news-card.tsx`, seit 3.0.0; Tims
   Befund 07.10.2026: „fühlt sich langweilig an … mehr Bilder, mehr Anreiz").
   Kopf: Lotti `hat-idee` 56/72 px · Mono-Kicker „NEU BEI RATSLOTSE · 3.0" ·
@@ -900,7 +1004,7 @@ iOS-Schrift.
   auf heller Seite (die lehnt Tim ab), sondern ein Videoplayer, der die Seite
   ersetzt; halb durchsichtig schimmerte die Startseite als graue Schrift neben
   dem Clip durch. Oben je Clip ein 4-px-Balken, der **mit der Videozeit**
-  läuft (nur `transform`), darunter „2 von 3 · Mein Viertel" und ×. Der Clip
+  läuft (nur `transform`), darunter „2 von 3 · Mein Viertel", Ton-Knopf und ×. Der Clip
   so groß, wie Kopf und Fuß es lassen (Radius 16), Wiedergabe-Knopf unten
   links, steht er, ein großer Abspielknopf in der Mitte. Fuß: Titel Bricolage
   19/22, der ganze `text` in Weiß 86 %, dann „‹ Zurück" · **„<Feature>
@@ -914,8 +1018,15 @@ iOS-Schrift.
   Fokus auf den anderen beiden Knöpfen halten den Balken an. **In der App
   fehlt die Tafel noch** — `ReleaseStoryPlayer.reachedEnd()` schaltet
   direkt weiter; nachziehen, wenn die App das nächste Mal angefasst wird.
+  **Ton** (seit 4.0.0, `scripts/clip_sound.py`): leise Musik, deutlich darüber
+  Geräusche genau auf Klick, Tastendruck, Seitenwechsel und Lupe. Er läuft
+  sofort, weil ein Klick den Clip gestartet hat; der Knopf neben × (Taste `m`)
+  stellt ihn ab, das Gerät merkt sich das. Lässt der Browser keinen Ton zu,
+  läuft der Clip stumm und der Knopf zeigt es. In der App gilt der
+  Stummschalter, und wer gerade Musik hört, bekommt den Clip stumm. Nichts
+  Wichtiges steckt nur im Ton: Was passiert, sagen die Untertitel.
   Bedienung: ein echter Dialog (Fokusfalle, `Esc`, Fokus zurück auf die
-  Kachel), `←`/`→`, Leertaste; am Telefon Tipp links/rechts (je 30 %) blättert,
+  Kachel), `←`/`→`, Leertaste, `m`; am Telefon Tipp links/rechts (je 30 %) blättert,
   Mitte hält an, seitwärts wischen blättert, **nach unten wischen schließt**.
   Ein Kachel-Clip gilt als angesehen, sobald er aufgeschlagen ist (Haken je
   Gerät); sind alle angesehen, setzt die Karte die Marke am Konto, bleibt aber
@@ -941,7 +1052,7 @@ iOS-Schrift.
   (`LottiPlacement.showsButton`; ohne Knopf klopft Lotti dort auch nicht an).
   56 px rund, darin der **Kopf der 3D-Lotti**
   (`public/lotti/kopf.png`, aus der Ruhe-Pose geschnitten) auf Hafenblau,
-  `shadow-lifted`, `z-50`. Das Bild ist größer als der Kreis und wird von ihm
+  `shadow-lifted`, `z-[45]`. Das Bild ist größer als der Kreis und wird von ihm
   beschnitten wie ein Porträt; die runde Fläche kommt aus dem CSS und nicht
   aus dem Bild, damit sie im Dunkelmodus den dortigen Primärton nimmt. Er liegt
   über Tab-Leiste und Andock-Composer, deren Höhen als Variablen
@@ -949,8 +1060,28 @@ iOS-Schrift.
   Zahl. Offen wird er zum Schließen-Kreuz. **Design 9a③ steht dem nicht
   entgegen:** Es hat den *Navigations*-FAB aus der Tab-Leiste genommen; ein
   Chat-Knopf ist keine Navigation, sondern die Bauform, die man von
-  Hilfe-Seiten kennt (Tim, 21.09.2026). `BackToTop` rückt über ihn, das
-  Küken hält die rechte Ecke frei.
+  Hilfe-Seiten kennt (Tim, 21.09.2026). Das Küken hält die rechte Ecke frei.
+  **Beim Lesen macht Lotti Platz** (Tim, 26.12.2026; nur mit Tab-Leiste, am
+  Rechner steht sie still): Beim Runterscrollen rückt sie als 38-px-Kreis zu
+  drei Vierteln um den rechten Rand, 44 px bleiben zu treffen; beim
+  Hochscrollen und am Seitenanfang ist sie wieder 56 px groß (`duration-weg`,
+  nur `transform`). Sie verschwindet nie. Groß bleibt sie mit offenem Fenster,
+  unter dem Anstupser und mit Tastatur-Fokus. **Auf den letzten 120 px einer
+  Seite bleibt sie auch beim Hochscrollen klein** und der Pfeil weg: Dort zieht
+  die letzte Zeile (Blätterleiste, Quellen) unter beiden durch, und wer ein
+  Stück zurückzieht, liest nur den letzten Eintrag nach. `BackToTop` (40 px, 44 zu
+  treffen) steht am Handy links neben ihr statt darüber und kommt erst beim
+  Hochscrollen oder am Seitenende; am Rechner steht er über ihr und rückt nur
+  am Seitenende daneben. Beide lesen dieselbe Scrollrichtung
+  (`lib/scroll-phase.ts`), der Abstand steht in `--rl-lotti-x`/`-y`.
+  **Jede Seite endet mit Platz für beide** (`lib/page-end.ts`, in der
+  App-Hülle): Zwischen dem letzten Element und der Tab-Leiste bleiben 76 px, am
+  Rechner 88 px bis zum Fensterrand. Eine Seite legt dafür nichts Eigenes an.
+  Eine eigene Leiste am unteren Rand meldet ihre Höhe mit `useDockedBar`
+  (`lib/docked-bar.ts`), dann steht Lotti darüber statt auf ihren Knöpfen. Eine
+  **klebende** Leiste (`sticky`) steht neben Lotti: Sie klebt 12 px über der
+  Tab-Leiste (`--rl-unten`, nie eine eigene Zahl) und ist so breit gedeckelt,
+  dass sie vor Lottis Ecke endet (Quiz-Start: 656 px).
   **Unter dem Zeiger schaut Lotti auf**: Der Knopf hebt sich 2 px, der
   Schatten öffnet sich (`shadow-knopf-hover`), und der Kopf darin richtet sich
   auf — aus seinen +3 px auf 0, 6° geneigt, 5 % größer; `duration-fluss`,
@@ -1088,15 +1219,54 @@ iOS-Schrift.
   Termine sind eine zweispaltige Reihe (Datum in Tabellenziffern · was), alles
   andere eine Liste mit stillen Punkten.
   **„Frag den Rat“ am Punkt und am Beschluss** (`FragTafel`, 23.12.2026): eine
-  getönte Fläche (`.hh-seitenbuehne`, Radius 20) statt einer weißen Karte
-  unter vielen, Titel in Bricolage 20 / 22, darunter in Meta, wonach man
-  fragt. Das weiße Feld kommt zuerst (54 px, Rahmen primary/45, der Knopf
-  darin immer in voller Farbe), die Vorschläge danach: am Handy eine Reihe,
-  die zur Seite rollt, in der Spalte Zeilen mit Haarlinien, keine Kästen. Am
+  getönte Fläche (`.hh-seitenbuehne`, Radius 16 wie die Karten daneben) statt
+  einer weißen Karte unter vielen, Titel in Bricolage 18, darunter in Meta,
+  wonach man fragt. Die Tönung hebt sie hervor, nicht die Schriftgröße. Das
+  weiße Feld kommt zuerst (52 px, Rahmen primary/40, der Knopf darin immer in
+  voller Farbe), die Vorschläge danach: am Handy eine Reihe, die zur Seite
+  rollt, in der Spalte Zeilen in primary ohne Linien, der Pfeil nur unter dem
+  Zeiger. Am
   Handy steht die Fläche direkt unter dem Titel, der übrige Inhalt der Spalte
   bleibt unten. Neben dem Inhalt läuft die Spalte beim Lesen mit. Das Gespräch
   steht weiß zwischen Titel und Feld und rollt in sich, so bleibt das Feld im
   Bild.
+  Auf Beschluss und Punkt ist sie am Handy eine Zeile von 44 px
+  („Frag den Rat dazu …“), die beim Antippen aufgeht; Vorschläge erst dann.
+  **Beschluss und Punkt: ein Kopf, dann Reiter** (12/2026,
+  `components/council-detail/`): Beide Seiten haben denselben Kopf und
+  dieselben Reiter. Ziel am Handy: Die Reiter beginnen rund 200 px unter der
+  Kopfleiste, bei langem Titel 250.
+  *Zeile 1* (44 px): Pfeil, Gremium über „Tag · Ö Nummer“ (beide führen zur
+  Sitzung), rechts „Bescheid“ als Pille, Merken und Teilen als Zeichen. Kein
+  Knopf zum Drucken.
+  *Titel:* 24 px bis 60 Zeichen, 20 bis 120, darüber 18 und auf drei Zeilen
+  gekürzt („mehr“); neben der Seitenspalte 32, bei sehr langen 24 und 22.
+  *Antragsteller* als Zeile mit Farbpunkt, *Ergebnis* auf einer Zeile: Punkt,
+  Wort, Zahlen („Angenommen · 18 Gegenstimmen · 2 Enthaltungen“). Immer Text,
+  nie ein Balken. „Mehrheitlich“ steht nur ohne Zahlen; Vorläufiges heißt
+  vorläufig. Berät ein Ausschuss nur vor, endet die Zeile mit „Empfehlung an
+  den Rat“: Ohne das liest sich „Angenommen“ wie entschieden.
+  *Reiter:* Überblick · Vorlage · (Argumente · Fraktionen am Punkt) · Verlauf ·
+  Unterlagen · Meine Notiz. Einer ohne Inhalt fehlt. Ab zwei Spalten steht vor
+  jedem ein Zeichen (15 px, `TAB_ICONS`), am Handy nicht: Dort schöbe es einen
+  Reiter aus dem Bild. Die Leiste klebt unter der
+  Kopfleiste. Alle Inhalte bleiben im Dokument (`ReiterTafel` mit `bleibt`), und
+  jedes `#ziel` öffnet den Reiter, in dem es liegt.
+  *Daneben* „Auf einen Blick“ (`facts.tsx`): Kosten, Vorlage, Klima, Weg durch
+  die Gremien. Eine Angabe steht einmal, im Kopf oder hier; was fehlt, fehlt
+  („kein Betrag genannt“ ist keine Zeile). Der Schalter für den Vorgang steht
+  nur hinter „Bescheid“ im Kopf. Eine Spalte unter 56 rem (gemessen an der
+  Seite, nicht am Fenster), darüber zwei: rechts die Frage, darunter die
+  Eckdaten. Kopf und Reiter gehen über beide; die rechte Spalte beginnt auf der
+  Höhe der ersten Karte („Das Wichtigste in Kürze“), nie neben dem Titel: Dort
+  wirkte sie wie ein Teil des Kopfs (Tim, 28.12.2026). Nie drei („überladen“, Tim 28.12.2026); auf breiten Schirmen bleibt
+  die Seite bei 1360 px und steht in der Mitte.
+  *Überblick am Beschluss:* eine Karte, oben „Das Wichtigste in Kürze“, unter
+  der Haarlinie „Amtlicher Wortlaut“, beide mit derselben Überschrift und
+  `text-lese`. Kartentitel sind auf der ganzen Seite Bricolage 16. „Wichtig ·
+  86/100“ ist eine Pille, eine geringe Wichtigkeit nur eine graue Zeile.
+  *Weiter und Zurück* sind zwei gleiche weiße Karten; gefüllt ist auf der Seite
+  nur der Knopf im Fragefeld.
   **„Im Haushalt“ auf der Punkt-Seite** (`components/session/im-haushalt.tsx`):
   eine Karte in den Stufen von „Aus den Unterlagen“ — Kartentitel, je Reihe
   ein Mono-Kicker, darunter in Meta, WAS die Reihe ist (Plan des jeweiligen
@@ -1172,6 +1342,29 @@ iOS-Schrift.
   Darunter mono 9 px „SCHRITT N VON 12 · ETAPPE". Der Pfad ist ein Link zum
   Wegweiser (`/haushalt#wegweiser`), verschwindet unter 640 px ersatzlos und
   rendert auf Steckbriefen nichts.
+  **Mit `haushalt-kompakt` ist er ein Bedienelement** (`step-nav.tsx`):
+  „Schritt 3 von 12“ öffnet alle Schritte, die blaue Fläche rechts führt zum
+  nächsten; am letzten Schritt fehlt sie. Am Handy eine eigene Zeile ÜBER der
+  Überschrift, die Liste klappt im Fluss auf und schiebt die Seite; ab 640 px
+  neben der Überschrift, die Liste liegt nicht-modal darunter (zwei Spalten,
+  schließt mit Escape, Klick daneben oder Verlassen per Tab). Die Punkte
+  bleiben ab 1024 px und sind dort nur noch Anzeige.
+- **Kapitel-Kacheln (Haushalt, `overview-ways.tsx`)**: sechs Ziele direkt
+  unter der Tafel. Am Handy 3 × 2, das Zeichen über dem Wort, ohne Unterzeile;
+  ab 896 px eine Reihe aus sechs mit Unterzeile. Es sind Fragen, keine
+  Schritte: Die vollständige Reihenfolge steht hinter „Alle 12 Schritte“
+  darunter. Höchstens sechs — eine siebte Kachel macht aus dem Einstieg ein
+  Menü.
+- **Suche vor Erklärung (`task-search.tsx`)**: Eine Seite, auf der man etwas
+  Bestimmtes sucht, beginnt mit dem Suchfeld in der Tafel-Fläche, dann Filter,
+  Zahl der Treffer, Liste. Was erklärt, steht am Handy darunter, ab 1024 px
+  Inhaltsbreite als ruhiger Text ohne Karte daneben (320 px) — neben einer
+  kurzen Trefferliste bliebe sonst ein leerer Rahmen. Die Liste zeigt zehn
+  Zeilen, der Rest klappt auf und steht schon im HTML. Passt ein Treffer nicht
+  sichtbar zum Wort, trägt seine Zeile die Fundstelle mit dem Wort in halbfett;
+  heißt die Sache im Plan anders, steht das als ein Satz über der Liste. Die
+  Balken vergleichen, was in der Liste steht; bei einem einzigen Treffer gibt
+  es keinen.
 - **Seitenbühne (Haushalt, H5-02/H5-09)**: der Kopf-Blickfang jeder
   Schritt-Seite (`components/haushalt/seitenbuehne.tsx`, Fläche
   `.hh-seitenbuehne` in `app/globals.css`) — die dritte benannte Fläche neben
@@ -1195,8 +1388,9 @@ iOS-Schrift.
   Nachname.
   - **Es sind immer dieselben 52 Schilder.** Jede Frage (seit wann, wo gewählt,
     welcher Ausschuss, wer redet worüber) ist eine neue Ordnung; die Schilder
-    gleiten an ihren Platz (`useFlip`, Bühnentakt). Nie eines ausblenden: Wer
-    nicht dazugehört, steht unter „Übrige“ flach mit gestrichelter Kontur.
+    gleiten an ihren Platz (`useFlip`, Bühnentakt). Nie jemanden ausblenden:
+    Wer nicht dazugehört, steht unter „Übrige“ flach mit gestrichelter Kontur
+    oder, bei den Ausschüssen, als Punkt an den anderen Tischen.
   - **Keine Rangfolge von Menschen**: keine Zahl der Wortbeiträge, keine
     Anwesenheit.
   - **Karte am Schild**: Die Maus sieht sie beim Zeigen und geht mit dem Klick
@@ -1208,6 +1402,20 @@ iOS-Schrift.
     gehört dem gehobenen Schild und wechselt beim Zeigen oder Tippen an Ort und
     Stelle. Nie eine Auswahl mit „mehr anzeigen“: Wer dahinter steht, zählt
     weniger.
+  - **Ausschuss und Wahlbereich: ein Bild zum Zeigen statt einer Auswahlreihe**
+    (`tables.tsx`, `area-map.tsx`). Alle Ausschüsse stehen als runde Tische
+    nebeneinander: das Gremienbild in der Mitte, ein Punkt je Ratsmitglied
+    außen herum, nach Partei geordnet, Vorsitz mit Ring, beratend hohl. Die
+    Karte zeigt die Gewählten als Punkte in ihrem Wahlbereich, in Reihen, denn
+    wo jemand wohnt, sagt sie nicht. Parteifarben bleiben Punkte, die Flächen
+    der Karte sind neutral oder in `primary` getönt.
+  - **Schild und Punkt sind dieselbe Person** (`dots.tsx`): Wer auf eines von
+    beiden zeigt, sieht alle Plätze dieser Person, der Rest tritt zurück.
+    Dasselbe tut ein Zeigen auf eine Partei in der Legende. Am Punkt steht nur
+    der Name; eine große Karte würde die übrigen Punkte verdecken.
+  - **Der Tisch bleibt unter dem Finger.** Ab `@4xl` stehen die Schilder rechts
+    neben dem Bild, darunter klappen sie unter der angetippten Reihe auf.
+    Schließt sich dabei weiter oben eine, rückt der Rollstand nach.
   - **Zitate** aus Protokollen sind kursiv und ohne Anführungszeichen, sie sind
     Zusammenfassungen. Wer damals für jemand anderen saß, trägt „damals CDU“.
 - **Personen-Seite** (`/council/person`, `components/person/`, seit 12/2026).
@@ -1237,6 +1445,42 @@ iOS-Schrift.
     (nur der Rat) je Fraktion eine Zeile mit den Namen quer, sonst entstehen
     Löcher. Vorsitz mit Hammer in Signal, wie auf der Personen-Seite.
   - Es steht nur da, was belegt ist: kein Satz „Vorsitz unbekannt“.
+- **Große Themen** (`components/grosse-themen.tsx`, seit 4.0.0): die
+  gestalteten Themenseiten als waagerechte Bilderreihe in der leeren Suche,
+  über der Themenliste und (Schalter `bescheid`) unter den eigenen Themen. Je Kachel Titelbild und Name, sonst nichts; der
+  Bildnachweis steht auf der Seite dahinter. Mit Suchwort oder Filter weg.
+  - **Als Kacheln** (`GrosseThemenKacheln`, Startseite und „Heute“): Die Themen
+    kommen als Eigenschaft. Schmal die Reihe zum Wischen, ab dem breiten
+    Kasten (Container `themen`, nicht das Fenster) ein Raster ohne Lücke; bei
+    ungerader Zahl nimmt das erste Thema zwei mal zwei Felder ein. Hier stehen
+    die Bildnachweise zum Aufklappen darunter, weil die Lizenzen der Fotos Name
+    und Verweis verlangen.
+- **Startseite mit Suchfeld** (`components/landing/`, Schalter
+  `startseite-suche`): suchen, dann Echtes aus dem Rat, dann was Ratslotse
+  sonst kann.
+  - **Das Suchfeld** (`search-field.tsx`) ist 56 px hoch (Rechner 60), sein
+    Knopf primary; Signal bleibt bei „Kostenlos registrieren“. Zu einem
+    Stichwort hängt die Vorschau am Feld: Thema, drei Beschlüsse, „Alle
+    Treffer“. Am Rechner liegt sie über der Seite und rückt in niedrigen
+    Fenstern ins Bild, am Handy schiebt sie die Seite nach unten und das Feld
+    rückt an den oberen Rand. Kein Dialog.
+  - **Auswahl nur mit den Pfeiltasten** (`accent` mit Ring); die Maus bekommt
+    einen Hover (`muted`), wählt aber nichts aus: Unter einem ruhenden Zeiger
+    öffnete Enter sonst einen fremden Beschluss. Markiert ist das Ziel, nicht
+    der Platz in der Liste.
+  - **Lädt ein weitergeschriebenes Wort,** bleibt die Vorschau gedämpft stehen;
+    ein anderes Wort zeigt das Skelett. Alte Treffer stehen nie unter einem
+    neuen Wort.
+  - **Eine ganze Frage** bekommt statt der Vorschau den nächsten Schritt:
+    „Deine Frage ist notiert.“ Registrierung, Anmeldung und das Warten auf die
+    Bestätigung zeigen sie als Zeile „Deine Frage: …“ (`carried-question.tsx`).
+    Solange sie im Feld steht, nehmen sie auch „Anmelden“ in der Kopfzeile und
+    die übrigen Konto-Knöpfe der Seite mit (`lib/noted-question.ts`).
+  - **Zuletzt im Rat** (`latest-points.tsx`): am Handy eine Karte mit drei
+    Zeilen, ab 768 px drei Karten mit einem Satz. Der Stand steht als Text mit
+    Punkt, nie als Grafik.
+  - **Die Beispielantwort** ist echt und von Hand gesetzt; der Beleg jeder Zahl
+    steht im Code darüber.
 
 ## 6. Interaktions-Grammatik
 
@@ -1282,27 +1526,37 @@ in der Seitenspalte als Liste, die mitrollt, sonst als Leiste über den Karten,
 die oben stehen bleibt. Die laufende Etappe ist markiert, Etappen mit einem
 wichtigen Punkt tragen einen Stern.
 
+**Karten oder Liste** (Schalter `tagesordnung-liste`, 12/2026): Neben
+„Tagesordnung“ steht der Umschalter, dazu ab zehn Punkten ein Suchfeld (schmal
+darunter, breit in derselben Reihe). Unter 744 px ist die Liste die Vorgabe,
+darüber sind es die Karten. Eine Zeile trägt Nummer (Mono 13), Titel (15 px,
+500) und darunter leise, was den Punkt unterscheidet: Ergebnis, Antragsteller,
+Kosten, Änderungsanträge, vertagt. Wichtige Punkte zeigen ihr rundes Zeichen aus
+dem Kurs und den Titel in 600. Ab 672 px Breite der Liste bekommt sie Spalten:
+Zeichen links, ein Satz unter dem Titel, die Angaben rechtsbündig. Punkte ohne
+eigene Seite klappen an Ort und Stelle auf. Die Etappen sind dort eine kleine
+Überschrift über einer Karte, kein Band.
+
 Gefüllt ist genau eine Aktion: vor der Sitzung „Kalender“, am Tag selbst
 „Mitlesen“, danach „Teilen“. Merken, Teilen, Protokoll und Ratsinfo stehen
-daneben, Externes gestrichelt. Alle mindestens 44 px hoch, sie brechen um. Die Rücknavigation liegt oberhalb
+daneben, Externes gestrichelt; mit dem Schalter `bescheid` auch „Bescheid“ in
+derselben Form. Alle mindestens 44 px hoch, sie brechen um. Die Rücknavigation liegt oberhalb
 der Tafel. Ohne Schalter gilt die bisherige Karte: leiser Kicker „Sitzung“,
 Kurzname, eine Informationszeile mit Termin und Ort, darunter die
 Aktionsleiste.
 
-### Sitzungsmappe: Bildschirm und Papier
+### Sitzungsvorbereitung: Sitzungen als aufklappbare Karten
 
-Ein Blatt je Punkt (Karte), darin Zeilen aus Beschriftung links (9,5 rem,
-Meta halbfett) und Inhalt rechts, auf dem Handy untereinander. Breit steht die
-Punktliste rechts und wandert mit. Belege sind eine Klammer hinter dem Satz
-(`[1, S. 9]`, Mono 11 px), nicht ein Knopf je Satz. Rot-orange Beschriftungen
-gibt es nur für „Warum wichtig“ und „Noch offen“.
+Eine Karte je Sitzung: Tageskachel, Gremium, Amt, Zeit und Ort, die Zahl der
+Punkte. Die nächste ist offen. Eine geschlossene nennt mit Stern bis zu drei
+wichtige Punkte, sonst nichts. Offen folgen die Zeilen der Tagesordnungsliste
+ohne Etappen-Überschriften, darunter eine Fußzeile mit dem, was fehlt, und
+„Ganze Tagesordnung“. Termine ohne Tagesordnung stehen als schmale Liste
+rechts, auf dem Handy darunter.
 
-**Im Druck fallen Karte, Schatten, Farbflächen und Knöpfe weg**, die Schrift
-wird kleiner (`zoom: 0.76`), jeder Punkt beginnt mit einer kräftigen Linie.
-Übersichtszeilen und Zeilen eines Blatts brechen nie in sich um. Formalien
-stehen in einer Zeile nebeneinander, damit die Tagesordnung auf eine Seite
-passt. Eigene Druckregeln einer Seite stehen als Stilblock in ihrer
-Komponente, nicht in `globals.css` (12/2026).
+**Inhalte einer Sitzung stehen an einem Ort.** Ein Werkzeug sammelt Wege
+dorthin und wiederholt nichts; es gibt auch keine Druck- oder PDF-Fassung
+(Tim, 27.12.2026).
 
 ### Allgemeine Aktionen
 
@@ -1339,6 +1593,118 @@ Komponente, nicht in `globals.css` (12/2026).
   ohne Datenverlust („Frage steht wieder im Eingabefeld").
 - Ehrliche Mengen: nie „viele", immer Zahl + Zeitraum.
 
+### Lupe und ⌘K: Springen oder suchen (seit 12/2026)
+
+Die Palette (`components/command-palette.tsx`) ist Suche und Befehlsliste in
+einem. Oben steht immer das, was Enter tut:
+
+- **Name einer Seite oder eines Befehls** (ganz oder Wortanfang, auch der
+  geläufige Zweitname: „Karte“, „Notizen“, „Einstellungen“) → diese Zeile
+  zuerst. Der ganze Name schlägt den Wortanfang, und ein Name, der in der Zeile
+  steht, schlägt einen, der nicht dort steht: „fra“ ist „Frag den Rat“, nicht
+  „Parteien“ über „Fraktionen“. Ein Fund mitten im Wort zählt nicht, er steht
+  unten.
+- **Eine ganze Frage** → „Frag den Rat“ zuerst.
+- **Alles andere** → „Alle Ergebnisse für „…““ zuerst, danach Themenseiten,
+  Personen, Beschlüsse, Frag den Rat und zuletzt entfernte Treffer unter
+  Navigation und Aktionen.
+
+Die erste Zeile hängt nur an der Eingabe, nie an einer Antwort des Servers:
+Wer tippt und sofort Enter drückt, landet dort, wo er mit Warten landet. Eine
+mit den Pfeilen gewählte Zeile bleibt gewählt, wenn darüber Treffer eintreffen.
+Zeilen sind 44 px hoch, Titel haben bis zu zwei Zeilen, die Unterzeile eine.
+Solange die Antwort zur aktuellen Eingabe fehlt, dreht sich das Zeichen der
+Ergebnis-Zeile, und die Beschlüsse der vorigen Eingabe bleiben blass stehen —
+kein eigener Lade-Satz und keine Lücke, die die Liste verschieben.
+
+### Bescheid: ein Knopf für jede Meldung (seit 12/2026, Schalter `bescheid`)
+
+„Sag mir, wie das weitergeht“ heißt überall **Bescheid** und sieht überall
+gleich aus (`components/bescheid/`). Kein Knopf heißt mehr Verfolgen,
+Abonnieren oder Benachrichtigen. **Merken bleibt daneben:** Das Lesezeichen ist
+zum Wiederfinden, die Glocke für die Meldung.
+
+- **Die Pille:** Glocke und „Bescheid“, 36 px hoch, Tippfläche 44 px. Ist etwas
+  an, steht „Bescheid an“ in Primär auf getönter Fläche, die Glocke klingelt.
+  **„Bescheid an“ ist ein Versprechen:** Sind Meldungen dieser Art im Konto aus
+  oder Mail und Push abgestellt, bleibt es bei „Bescheid“.
+  In engen Köpfen bleibt die Glocke allein (`compact`); in einer Reihe gleicher
+  Knöpfe nimmt sie deren Form (`look="action"`).
+- **Der erste Tipp schaltet das Naheliegende ein** und zeigt darunter, worüber
+  es Bescheid gibt: je Zeile Titel, kurzer Zusatz, Schalter. War die Art der
+  Meldung im Konto aus, geht sie mit an; meldet dadurch noch anderes, sagt das
+  ein Toast mit „Rückgängig“. Danach klappt die
+  Pille nur noch auf und zu; aus geht es am Schalter.
+- **Reihenfolge der Zeilen:** Ergebnis des Punkts · Vorgang · Thema · Gremium,
+  das Engste zuerst. Eine Zeile gibt es nur, wenn es die Sache gibt: ein Thema
+  nur mit eigenem Namen (Themenakte, Ort, Projekt), nie aus einem Allerweltswort
+  und nie der Absender eines Antrags. Ohne Themenakte nennt ihn das Backend
+  (`title_topic`); steht keiner im Titel, fehlt die Zeile. Der Vorgang heißt
+  überall „Dieser Vorgang“.
+- **Wo es aufklappt:** auf dem Handy im Fluss in voller Breite, ab `sm` als
+  Feld am Knopf (360 px, nicht modal; Esc und ein Klick daneben schließen).
+- **Die letzte Zeile sagt, wie es ankommt** („Per Mail und Push · Ändern“), und
+  wenn nichts ankommt, sagt sie das und schaltet es mit einem Tipp ein.
+- **Gäste sehen dieselbe Pille.** Sie klappt auf, was ohne Konto geht (Feld für
+  die E-Mail-Adresse), sonst den Weg zum kostenlosen Konto. Danach steht die
+  Auswahl offen; eingeschaltet wird nichts von selbst.
+- **Ein Zustand für alle Orte** (`useSwitchState`): Die Glocke, „Bescheid zu
+  diesem Vorgang“ am Weg der Vorlage und die Schalter in „Was du verfolgst“
+  zeigen immer dasselbe.
+
+### Was du verfolgst: eine Seite, vier Reiter (seit 12/2026, Schalter `bescheid`)
+
+**Themen · Gremien · Vorgänge · Gemerkt**, je mit Zahl (`components/following/`,
+Liste in `lib/following.ts`). Die Adressen sind die alten (`/topics`, `/abos`,
+`/bookmarks`, dazu `/topics/vorgaenge`).
+
+- **Der Rahmen bleibt stehen.** Überschrift, die Zeile zum Zustellweg, „Neues
+  Thema“ und die Reiterleiste gehören dem Layout der Gruppe; beim Wechsel
+  tauscht nur der Inhalt darunter. Deshalb ist der Kopf auf allen vier Reitern
+  gleich, auch der Knopf. Die Daten der Nachbarn sind schon da.
+- **Am Schreibtisch** steht statt der Reiterleiste das Untermenü der
+  Seitenleiste, dort mit den Zahlen; über dem Inhalt der Name des Reiters.
+- **Je Eintrag ein Schalter**, kein Knopf mit wechselnder Aufschrift. Was man
+  ausschaltet, bleibt bis zum Verlassen der Seite an seinem Platz: Derselbe
+  Schalter ist der Weg zurück, und nichts springt unter dem Finger weg.
+- **Themen:** eigene zuerst, Vorschläge und Große Themen darunter. Ein Vorgang
+  ist eine Zeile, auch wenn Ausschuss und Rat ihn hatten („24.02.2025 · Rat und
+  Jugendhilfe“); der Titel hat zwei Zeilen, das Ergebnis steht breit rechts,
+  schmal neben Datum und Gremium.
+- **Vorgänge:** Tabelle mit „Zuletzt“ und „Als Nächstes“, auf dem Handy
+  untereinander. Der Titel führt zur letzten Station in Ratslotse.
+- **Gemerkt:** bis acht Einträge liegen offen, mit dem Schalter „Bescheid beim
+  Ergebnis“ an der Karte; darüber hinaus nach Sitzung gebündelt. Die Liste heißt
+  auch in Meldungen und Beschriftungen „Gemerkt“, nicht mehr „Merkliste“.
+- **⌘K** nennt die vier wie das Menü („Was ich verfolge · Gremien“) und findet
+  sie weiter unter ihren alten Namen.
+- **Solange der Schalterstand lädt,** steht da, was dieser Browser zuletzt
+  kannte (`useKnownFeature`): Menü und Rahmen tauschen sich nicht aus.
+
+### „Mein Konto“: vier Reiter (seit 12/2026)
+
+**Profil · Benachrichtigungen · Anmeldung · Daten** (`lib/account-sections.ts`). Vorher
+standen zehn Karten in zwei Spalten, am Telefon sechs Bildschirme lang.
+
+- **Ein Reiter, eine Frage:** wie Ratslotse mich anspricht und auf diesem Gerät
+  aussieht · was es mir meldet · womit ich hineinkomme · was es über mich
+  speichert. Eine neue Einstellung kommt in einen der vier, kein fünfter: Vier
+  passen bei 390 px nebeneinander.
+- **Der Reiter steht in der Adresse** (`?bereich=daten`), `?zeig=…` aus den
+  Mails öffnet immer „Benachrichtigungen“. Links von außen über `accountHref`.
+- **Eine Zeile je Einstellung** (`SettingRow`): links Name und höchstens ein
+  Satz, rechts Schalter oder Knopf. An heißt immer: Es ist da. Kein „… ausblenden“
+  als Schalter.
+- **Benachrichtigungen zeigen, nicht erklären.** Die Zeile sagt nur, wann etwas
+  kommt; wie es aussieht, zeigt eine echte Nachricht (`NOTIFY_SAMPLE` in
+  `kern/notify.py`): breit neben der Liste, schmal aufgeklappt unter der Zeile.
+  Die erste steht von Anfang an da.
+- **Formulare klappen auf** („Ändern“), offen stehen sie nicht. Nur das Feld vor
+  „Konto löschen“ bleibt sichtbar, es ist die Hürde.
+- **Kein Schalter, der sich nie bewegen lässt.** Push steht im Web nur da, wenn es
+  an ist und man es abschalten kann.
+- **Karten-Überschriften ohne Zeichen davor.**
+
 ### Seitenleiste: Untermenü eines Bereichs (seit 11/2026)
 
 Ein Bereich mit Unterseiten zeigt sie **in der Seitenleiste**, eingerückt unter
@@ -1366,6 +1732,9 @@ seinem Punkt — die Analyse ihre Auswertungen, der Haushalt seine vier Etappen
 - **Kein Auffahren.** Die Zeilen stehen sofort da, die gleitende Markierung
   fährt den Weg. Ein animiertes Aufklappen ließ sie springen und hängen
   (gemessen 22.11.2026, Begründung an `NavSection`).
+- **Zahlen nur, wo sie sonst fehlten:** Trägt die Reiterleiste eines Bereichs
+  Zahlen, stehen sie rechts an den Unterzeilen (`SubItem.count`, 12 px, nicht
+  fett) — am Schreibtisch gibt es die Leiste ja nicht.
 - **Höchstens eine Handvoll Zeilen.** Der Haushalt zeigt deshalb die vier
   Etappen und nicht die zwölf Schritte — die stehen im Schritt-Pfad der Seite.
   Ein Untermenü mit EINER Zeile gibt es nicht (Werkzeuge: erst ab dem zweiten).
@@ -1724,7 +2093,6 @@ Datumsspalte ist 3,5 rem breit, mit 0,75 rem Abstand zu den Sitzungsinhalten.
 Mobil bilden Datum und Gremium eine Kopfzeile, die Punkte nutzen darunter
 die volle Breite. Nur horizontale Sitzungstrenner, keine seitliche Linie
 oder dekorativen Aufzählungspunkte.
-Der breite Rückblick kann zwei Sitzungen als direkte Vorschau zeigen.
 „Mein Viertel“ zeigt pro gewähltem Viertel die jüngste belegte Entwicklung:
 Vorhaben, kurze Erklärung, Stand und ausdrücklich, **was** zuletzt im Rat
 war — Datum, Gremium und der Kernsatz des jüngsten Beschlusses (vom Server
@@ -1765,6 +2133,41 @@ es nicht. Nur der allererste Bericht stellt sich vor: ein Kasten über der
 Überschrift in der Farbe, die „Neu“ in der App schon hat (Signal-Tint und
 -Rahmen wie das neu errungene Abzeichen), darin die Marke „NEU“ (Bricolage
 15/800, Signal-Fläche), eine Überschrift und ein Satz. Er geht mit der Karte.
+
+**Anordnung mit Schalter `heute-neu`** (12/2026): Im Kopf steht statt des
+Signal-Knopfs ein Eingabefeld (48 px hoch, Funken vorn, Senden in Signal), am
+Telefon über die volle Breite, sonst neben der Begrüßung. Der Rückblick ist
+breit, seine Listen haben dort zwei Spalten; dann Bericht und Woche, „Große
+Themen“ als Bildkacheln ohne Kasten, danach „Zahl der Woche“ und Fundstück als
+gleich hohes Paar. Neben einer Karte, die aufklappt, steht keine kurze: Dort
+entstünde ein Loch. Ab `ultra` stehen zwei Spalten: links das Eigene (Rückblick,
+Bericht, Viertel, zuletzt angesehen), rechts die Stadt, auch ohne Woche. „Neu bei Ratslotse“ ist ab dem zweiten Besuch eine Zeile
+(Vorschaubild 64 × 48, Titel, „Ansehen“, ×), beim ersten immer groß.
+
+**Der Rückblick mit Schalter `heute-neu`** (`components/today/review.tsx`,
+27.12.2026): Vorher standen drei getönte Kästen mit großer Zahl, Pfeil und einem
+Haken je Zeile da („man weiß nicht, wo man hingucken soll“, Tim). Jetzt gilt:
+
+- Links „Zu deinen Themen“, rechts „Neu aus den Sitzungen“ (1,2 : 1, Lücke
+  36 px), ab 42 rem eigener Breite nebeneinander, darunter untereinander. Keine
+  Kästen, keine Zahlen in den Köpfen, keine Pfeile. Der Zeitraum steht im Kopf
+  der Karte, am Telefon unter dem Titel (`metaBelow`).
+- Jede Zeile beginnt mit einer Fläche von 58 px: beim Beschluss das Bild seines
+  Themas, sonst das seines Themenfelds (`public/gremien`), bei der Sitzung die
+  blaue Datumskachel (`DateTile tinted`). Daneben Titel 16/600 in höchstens zwei
+  Zeilen, darunter eine Zeile 13. Bei sehr großer Schrift steht beides untereinander.
+- Dieselbe Sache aus Ausschuss und Rat ist **eine** Zeile. Der Titel ist die
+  Kurzfassung (`seo_title`), wo es eine gibt.
+- Der Ergebnisstreifen hat einen Strich je Beschluss: grün, orange, rot. Der
+  Satz darunter nennt jede dieser Farben; alles andere ist grau.
+- Drei Zeilen je Seite, der Rest hinter „n weitere …“. Steht nur eine Seite da,
+  nimmt sie beide Spalten und zeigt vier. Eine Zeile mehr steht gleich da.
+  Aufklappen hängt nur an: Die Zeilen darüber bleiben stehen, nur die neuen
+  blenden ein (Tim, 27.12.2026).
+- Weg kommt alles auf einmal, mit „Alles gesehen“; „Wieder einblenden“ holt es
+  zurück. Haken an einzelnen Zeilen gibt es nicht mehr.
+
+Die folgenden Absätze zu Kästen, Arten und Gremien gelten nur noch ohne den Schalter.
 
 „Seit deinem letzten Besuch“ ersetzt die frühere Themen-Karte auf Heute.
 Der Rückblick zeigt allgemeine Ergänzungen, unabhängig von Abos: neue und

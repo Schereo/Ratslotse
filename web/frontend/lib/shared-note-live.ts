@@ -21,6 +21,13 @@
      next connection to this note (23.12.2026: switching to one's own note
      while offline used to throw it away).
 
+   - A line can be dead without the browser noticing (Wi-Fi in a crowded
+     council chamber): the socket stays open and nothing comes back. Whatever
+     asks for an answer therefore waits only so long (`answerMs`), then the
+     connection counts as gone and is built anew. Every `heartbeatMs` it asks
+     by itself, so that somebody who only reads does not sit in front of an
+     old text marked „Live" either (29.12.2026).
+
    The socket and the ticket are injected, so the tests run two clients and a
    relay in memory. */
 
@@ -63,11 +70,18 @@ export interface LiveOptions {
   keepMs?: number;
   /** After closing the field, wait this long for the last confirmation. */
   lingerMs?: number;
+  /** No answer for this long: the line is dead. Doubles with every miss in a
+   *  row — on a slow line a large change simply takes its time. */
+  answerMs?: number;
+  /** Ask for news this often even when nothing is typed. */
+  heartbeatMs?: number;
 }
 
 /** Herkunft entfernter Änderungen — sie gehen nicht noch einmal hinaus. */
 export const REMOTE = Symbol("remote");
 
+/** Without a connection the copy on the device follows this soon. */
+const OFFLINE_KEEP_MS = 120;
 /** Copies being sealed right now, by note: whoever reopens the field at once waits for them. */
 const sealing = new Map<string, Promise<void>>();
 
@@ -114,6 +128,11 @@ export class SharedNoteLive {
   private readonly retryMs: number[];
   private readonly keepMs: number;
   private readonly lingerMs: number;
+  private readonly answerMs: number;
+  private readonly heartbeatMs: number;
+  private answerTimer: ReturnType<typeof setTimeout> | null = null;
+  private beatTimer: ReturnType<typeof setTimeout> | null = null;
+  private misses = 0;
 
   constructor(private readonly o: LiveOptions) {
     this.compactAfter = o.compactAfter ?? 200;
@@ -121,19 +140,28 @@ export class SharedNoteLive {
     this.retryMs = o.retryMs ?? [1000, 2000, 5000, 10000];
     this.keepMs = o.keepMs ?? 1000;
     this.lingerMs = o.lingerMs ?? 3000;
+    this.answerMs = o.answerMs ?? 8000;
+    this.heartbeatMs = o.heartbeatMs ?? 30_000;
     this.keepPrefix = `shared:${o.owner}:${o.noteId}:`;
     // One place per connection: a field that is still closing must not clear
     // the copy of the one just opened.
     this.keepKey = this.keepPrefix + Math.random().toString(36).slice(2, 10);
     o.doc.on("update", this.onDoc);
     o.awareness.on("update", this.onAwareness);
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", this.onHidden);
     void this.takeOver().catch(() => {}).then(() => this.connect());
   }
+
+  /** The tab goes to the back or closes: what is not confirmed goes into the copy now. */
+  private onHidden = () => {
+    if (document.visibilityState === "hidden") void this.keep().catch(() => {});
+  };
 
   destroy(): void {
     if (this.stopped && this.status !== "removed") return;
     this.o.doc.off("update", this.onDoc);
     this.o.awareness.off("update", this.onAwareness);
+    if (typeof document !== "undefined") document.removeEventListener("visibilitychange", this.onHidden);
     if (this.flushTimer) clearTimeout(this.flushTimer);
     if (this.awTimer) clearTimeout(this.awTimer);
     if (this.status !== "removed" && this.unsent().length) {
@@ -152,8 +180,65 @@ export class SharedNoteLive {
     if (this.leaving) clearTimeout(this.leaving);
     if (this.keepTimer) clearTimeout(this.keepTimer);
     this.leaving = null;
+    this.quiet();
     this.ws?.close(1000);
     this.ws = null;
+  }
+
+  /** Something is on its way that the server answers. */
+  private expectAnswer() {
+    this.answerTimer ??= setTimeout(() => {
+      this.answerTimer = null;
+      this.misses += 1;
+      this.lost();
+    }, this.patience());
+  }
+
+  private quiet() {
+    if (this.answerTimer) clearTimeout(this.answerTimer);
+    if (this.beatTimer) clearTimeout(this.beatTimer);
+    this.answerTimer = null;
+    this.beatTimer = null;
+  }
+
+  private patience(): number {
+    return Math.min(this.answerMs * 2 ** this.misses, 60_000);
+  }
+
+  /** A request on a dead line can hang for minutes; the next try must not wait for it. */
+  private inTime<T>(p: Promise<T>): Promise<T> {
+    let t: ReturnType<typeof setTimeout>;
+    return Promise.race([p, new Promise<never>((_, no) => { t = setTimeout(() => no(new Error("no answer")), this.patience()); })])
+      .finally(() => clearTimeout(t));
+  }
+
+  /** The server answered US (what others write does not count: it says
+   *  nothing about our side). Start waiting anew for what is still open. */
+  private answered() {
+    this.quiet();
+    if (this.stopped || !this.ws) return;
+    if (this.unacked.size) this.expectAnswer();
+    this.beatTimer = setTimeout(() => {
+      this.beatTimer = null;
+      if (!this.ws || !this.synced) return;
+      this.send({ t: "sync", since: this.lastSeq });
+      this.expectAnswer();
+    }, this.heartbeatMs);
+  }
+
+  /** The socket still claims to be open, but nothing comes back. */
+  private lost() {
+    const ws = this.ws;
+    if (!ws) return;
+    this.ws = null;
+    this.quiet();
+    this.synced = false;
+    this.compacting = false;
+    ws.close(1000);
+    if (this.leaving) { this.hangUp(); return; }
+    if (this.stopped) return;
+    this.setStatus("offline");
+    this.later();
   }
 
   /** Changes the server has not confirmed, oldest first. */
@@ -213,7 +298,7 @@ export class SharedNoteLive {
     this.setStatus(this.retry ? "offline" : "connecting");
     let ticket: string;
     try {
-      ticket = await this.o.ticket();
+      ticket = await this.inTime(this.o.ticket());
     } catch (e) {
       if (e instanceof TicketRefused) {
         this.removed();
@@ -225,6 +310,7 @@ export class SharedNoteLive {
     if (this.stopped) return;
     const ws = (this.o.socket ?? defaultSocket)((this.o.url ?? liveUrl)(this.o.noteId, ticket));
     this.ws = ws;
+    this.expectAnswer();
     ws.onopen = () => ws.send(JSON.stringify({ t: "sync", since: this.lastSeq }));
     ws.onmessage = (ev) => {
       this.inbox = this.inbox.then(() => this.handle(String(ev.data))).catch(() => {});
@@ -232,6 +318,7 @@ export class SharedNoteLive {
     ws.onclose = (ev) => {
       if (this.ws !== ws) return;
       this.ws = null;
+      this.quiet();
       this.synced = false;
       this.compacting = false;
       if (this.leaving) { this.hangUp(); return; }
@@ -314,6 +401,10 @@ export class SharedNoteLive {
           this.unacked.clear();
         }
         this.flush();
+        // Only if nothing is open: a large change that never gets through in
+        // time must be given longer, not start over after every sync.
+        if (!this.unsent().length) this.misses = 0;
+        this.answered();
         this.announce([...this.o.awareness.getStates().keys()].filter((c) => c === this.o.doc.clientID));
         this.maybeCompact();
         break;
@@ -325,6 +416,8 @@ export class SharedNoteLive {
         break;
       case "ack":
         this.unacked.delete(m.c as number);
+        this.misses = 0;
+        this.answered();
         this.mark(m.seq as number);
         this.confirmed();
         if (!this.stopped) this.maybeCompact();
@@ -337,12 +430,14 @@ export class SharedNoteLive {
           this.pending.unshift(u);
         }
         this.maybeCompact(true);
+        this.answered();
         break;
       }
       case "snapshot":
         this.compacting = false;
         if (m.ok) this.snapshotSeq = Math.max(this.snapshotSeq, m.upto as number);
         this.flush();
+        this.answered();
         break;
       case "awareness": {
         const u = await openBlob(this.o.nk, this.o.noteId, "awareness", m as unknown as Sealed);
@@ -361,7 +456,9 @@ export class SharedNoteLive {
   private onDoc = (update: Uint8Array, origin: unknown) => {
     if (origin === REMOTE) return;
     this.pending.push(update);
-    this.keepTimer ??= setTimeout(() => void this.keep(), this.keepMs);
+    // Without a line nothing but this copy holds what is typed: soon, then.
+    const wait = this.ws && this.synced ? this.keepMs : Math.min(this.keepMs, OFFLINE_KEEP_MS);
+    this.keepTimer ??= setTimeout(() => void this.keep(), wait);
     if (this.flushTimer) return;
     this.flushTimer = setTimeout(() => {
       this.flushTimer = null;
@@ -378,6 +475,7 @@ export class SharedNoteLive {
     this.outbox = this.outbox.then(async () => {
       const s = await sealBlob(this.o.nk, this.o.noteId, "update", merged);
       this.send({ t: "update", ...s, c });
+      this.expectAnswer();
     }).catch(() => {});
   }
 

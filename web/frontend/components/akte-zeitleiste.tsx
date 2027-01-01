@@ -17,6 +17,7 @@ import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
 import { OUTCOME_META } from "@/components/decision-ui";
+import { localTodayISO } from "@/lib/live";
 import { decisionHref } from "@/lib/routes";
 import type { DecisionOutcome } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -209,7 +210,7 @@ export function AkteZeitleiste({ daten, idToNum, onJump, sichtbar = SICHTBAR }: 
                 {istStand && (
                   <p className="font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-primary">Aktueller Stand</p>
                 )}
-                {s.kind === "announced" && (
+                {s.kind === "announced" && s.date >= localTodayISO() && (
                   <p className="font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-primary">Angekündigt</p>
                 )}
                 <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5">

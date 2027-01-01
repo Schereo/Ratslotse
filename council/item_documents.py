@@ -30,7 +30,7 @@ from itertools import zip_longest
 from typing import TYPE_CHECKING, Any
 
 from council.kontaktdaten import maskieren, masked_with_marks
-from council.year_columns import with_years
+from council.year_columns import with_grant_columns, with_years
 
 if TYPE_CHECKING:
     import numpy as np
@@ -239,7 +239,7 @@ def for_item(store: Any, ksinr: int, item_number: str, question: str, terms: str
         # that no pattern knows.
         raw, offsets = masked_with_marks(raw, (profiles.get(d["document_id"]) or {}).get("page_offsets") or [])
         # Before the cut as well: a place without its heading keeps the years.
-        raw, offsets = with_years(raw, offsets)
+        raw, offsets = with_years(*with_grant_columns(raw, offsets))
         docs.append({
             "nr": len(docs) + 1, "document_id": d["document_id"], "label": d["label"], "url": d["url"],
             "is_template": d["doc_type"] == "template", "doc_type": d["doc_type"],
@@ -323,5 +323,8 @@ def rule(docs: list[dict]) -> str:
         "gefunden.\n"
         "TABELLEN: Steht die gefragte Angabe in einer Zeile, nenne sie, auch wenn die Überschriften der Spalten "
         "verrutscht sind; steht vor den Werten das Jahr, nimm den Wert des gefragten Jahres. ABSTIMMUNGEN: "
-        "Nenne Gegenstimmen und Enthaltungen, beide, und nenne ein Ergebnis nicht knapp oder deutlich, wenn die "
-        "Ja-Stimmen nicht dastehen.")
+        "Nenne Gegenstimmen und Enthaltungen, beide, und nenne ein mehrheitliches Ergebnis nicht knapp oder "
+        "deutlich, wenn die Ja-Stimmen nicht dastehen. ERST DIE TATSACHE, DANN DAS URTEIL: Fragt jemand, ob es "
+        "knapp war oder ob jemand bekommt, was er beantragt hat, beginne nicht mit „Ja“ oder „Nein“, sondern mit dem "
+        "Ergebnis oder den Beträgen, und zieh daraus den Schluss: „Der Rat beschloss das einstimmig, knapp war es "
+        "also nicht.“")

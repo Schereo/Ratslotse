@@ -52,6 +52,8 @@ export function startDate(date: string, time?: string | null): string {
 type SessionLike = {
   ksinr: number; committee: string; session_date: string;
   session_time?: string | null; location?: string | null;
+  /** Public items as the page counts them, without headings. */
+  n_items?: number | null;
   agenda_items?: { is_public?: number | boolean | null }[] | null;
 };
 
@@ -94,7 +96,7 @@ function physicalPlace(location?: string | null): string | null {
 }
 
 function publicItemCount(s: SessionLike): number {
-  return (s.agenda_items ?? []).filter((i) => Boolean(i.is_public)).length;
+  return s.n_items ?? (s.agenda_items ?? []).filter((i) => Boolean(i.is_public)).length;
 }
 
 function germanDate(isoDate: string): string {

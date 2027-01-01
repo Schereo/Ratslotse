@@ -81,21 +81,23 @@ def build(vorlage: dict | None, vorlage_anlagen: list[dict], punkt_anlagen: list
         if schluessel in gesehen or is_reply(a.get("label")) or not ist_antrag(a.get("label"), a.get("raw_text")):
             continue
         gesehen.add(schluessel)
-        from council.parties import parties_in_text  # noqa: PLC0415
+        from council import motions  # noqa: PLC0415
         antraege.append({"label": a.get("label") or "Antrag",
-                         "applicants": parties_in_text(a.get("label")) or parties_in_text((a.get("raw_text") or "")[:4000]),
+                         "applicants": motions.applicants(a.get("label"), a.get("raw_text")),
                          "url": a.get("url")})
     if not vorlage and not antraege:
         return None
     v = vorlage or {}
-    fin = (v.get("financial_impact") or "").strip() or None
-    kli = (v.get("climate_impact") or "").strip() or None
+    # Quoted, but without the hyphens the PDF left at its line ends
+    # ("Familienbe- ratungsstelle") — the decision page mends them too.
+    proposed, fin, kli = (ernte.join_hyphenated((v.get(k) or "").strip()) or None
+                          for k in ("proposed_decision", "financial_impact", "climate_impact"))
     status = cost_status(fin)
     return {
         "template_number": v.get("template_number"),
         "document_url": v.get("document_url"),
         "office": v.get("office"),
-        "proposed_decision": v.get("proposed_decision"),
+        "proposed_decision": proposed,
         "cost": {"text": fin, "status": status} if fin and status else None,
         "climate": {"text": kli, "relevant": ernte.klima_relevant(kli)} if kli else None,
         "motions": antraege,

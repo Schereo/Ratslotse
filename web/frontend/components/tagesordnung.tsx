@@ -38,6 +38,7 @@ import { cn } from "@/lib/utils";
 import { ohneRisErgebnis } from "@/lib/ris-titel";
 import { risSitzung } from "@/lib/ris";
 import { ergebnisseJeTop, topKey, videoKey } from "@/lib/ergebnisse";
+import { Highlight } from "@/components/highlight";
 
 // Hier zu Hause, bis sie nach `lib/ergebnisse.ts` zogen — die Aufrufer
 // importieren sie weiter von hier.
@@ -72,43 +73,6 @@ export function itemMatches(it: AgendaRowItem, query: string): boolean {
   return it.title.toLowerCase().includes(q) || (it.template_number?.toLowerCase().includes(q) ?? false);
 }
 
-/* Design 28a/R1: JEDES Wort der Eingabe, an JEDER Fundstelle markieren.
-   Vorher wurde nur das erste, wörtliche Vorkommen der GANZEN Eingabe getroffen —
-   bei „radwege innenstadt" also nie eines, weil die beiden Wörter nirgends
-   zusammenhängend stehen. Die Karte war der Treffer, sah aber aus wie keiner,
-   und genau daran entstand der Eindruck, die Suche funktioniere nicht.
-   Ein-Zeichen-Wörter bleiben außen vor: Die markierten sonst halbe Sätze. */
-function highlightRegex(query: string): RegExp | null {
-  const words = query
-    .trim()
-    .split(/\s+/)
-    .filter((w) => w.length >= 2)
-    .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
-    .sort((a, b) => b.length - a.length); // längere zuerst → keine Teiltreffer
-  if (words.length === 0) return null;
-  return new RegExp(`(${words.join("|")})`, "gi");
-}
-
-export function Highlight({ text, query }: { text: string; query: string }) {
-  const re = query.trim() && text ? highlightRegex(query) : null;
-  if (!re || !text) return <>{text}</>;
-  const parts = text.split(re);
-  if (parts.length === 1) return <>{text}</>;
-  return (
-    <>
-      {parts.map((part, i) =>
-        // split() mit Capture-Group liefert die Treffer an ungeraden Positionen.
-        i % 2 === 1 ? (
-          <mark key={i} className="rounded bg-amber-200 px-0.5 text-foreground dark:bg-amber-700/60">
-            {part}
-          </mark>
-        ) : (
-          part
-        ),
-      )}
-    </>
-  );
-}
 /* Design 28a/S1: Ein TOP, zu dem es einen Beschluss gibt, führt auf dessen Seite.
    Vorher zeigte die Zeile das Ergebnis an (grüner/roter Punkt) und war trotzdem
    toter Text — man musste zurück in die Suche, um den Beschluss zu finden, der
@@ -534,7 +498,7 @@ export function AttendanceSection({ detail }: { detail: SessionDetail }) {
   return (
     <div className="mt-4 border-t border-border pt-3">
       <p className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-        <Users className="h-4 w-4" /> Anwesenheit ({att.length})
+        <Users className="h-4 w-4" /> Anwesenheit ({Object.values(byParty).reduce((sum, n) => sum + n, 0)})
       </p>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {Object.entries(byParty).sort((a, b) => b[1] - a[1]).map(([p, n]) => (
@@ -767,20 +731,22 @@ export function LiveChip() {
 }
 
 
-/** Monats/Tages-Kachel 50 px (RL-801, Design 6a-Sitzungen). */
-export function DateTile({ iso }: { iso: string }) {
+/** Monats/Tages-Kachel 50 px (RL-801, Design 6a-Sitzungen). `tinted`: 58 px in
+ *  Blau, so groß wie die Themenbilder daneben (Rückblick auf „Heute“). */
+export function DateTile({ iso, tinted = false }: { iso: string; tinted?: boolean }) {
   const d = new Date(iso + "T12:00:00");
   return (
     <span
       // Das Jahr steht am Trenner über der Gruppe, nicht in jeder Kachel —
       // hier bleibt es als Titel erreichbar, ohne die Kachel dreizeilig zu machen.
       title={d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
-      className="w-[50px] shrink-0 rounded-lg border border-border bg-muted/40 py-1 text-center"
+      className={cn("shrink-0 text-center", tinted ? "flex h-[58px] w-[58px] flex-col justify-center rounded-[14px] bg-primary/[0.07]"
+        : "w-[50px] rounded-lg border border-border bg-muted/40 py-1")}
     >
-      <span className="block font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+      <span className={cn("block font-mono text-[10px] font-medium uppercase tracking-wider", tinted ? "text-primary" : "text-muted-foreground")}>
         {d.toLocaleDateString("de-DE", { month: "short" }).replace(".", "")}
       </span>
-      <span className="block font-display text-lg font-bold leading-tight text-foreground">{d.getDate()}</span>
+      <span className={cn("block font-display text-lg font-bold leading-tight", tinted ? "text-primary" : "text-foreground")}>{d.getDate()}</span>
     </span>
   );
 }

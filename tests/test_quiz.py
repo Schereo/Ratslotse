@@ -152,7 +152,7 @@ def test_quiz_backfill_overorders_but_saves_only_the_gap(tmp_path, monkeypatch):
     monkeypatch.setattr(generate_quiz.quiz, "council_facts", lambda *args, **kwargs: "")
     requested = []
 
-    def fake_gen(_area, _facts, n, _verify, _existing=None):
+    def fake_gen(_area, _facts, n, _verify, _existing=None, _subjects=None):
         requested.append(n)
         rows = [{**_row("Testort", f"Ganz neue Kandidatin {k}?"), "appeal": k % 5 + 1}
                 for k in range(n)]

@@ -129,9 +129,9 @@ export function VorberichtZahlen({ reihen, titel, kicker, genau = false, childre
         ))}
       </ZahlenTabelle>
       <p className="max-w-[76ch] text-[11.5px] leading-relaxed text-muted-foreground">
-        Aus dem Vorbericht, den die Verwaltung mit dem Entwurf einbringt: „Plan“ ist der Ansatz des
-        laufenden Jahres, „Prognose“ die Erwartung der Kämmerei zum Zeitpunkt des Entwurfs,
-        „Entwurf“ das kommende Jahr, wie die Verwaltung es einbringt — der Rat ändert es noch —,
+        Aus dem Vorbericht, den die Verwaltung mit dem Entwurf einbringt: „Plan“ ist der Ansatz für
+        {" "}{plan.plan_budget_year - 1}, „Prognose“ die Erwartung der Kämmerei zum Zeitpunkt des Entwurfs,
+        „Entwurf“ das Jahr {plan.plan_budget_year}, wie die Verwaltung es einbringt — der Rat ändert es noch —,
         „Finanzplanung“ die Jahre danach. „Ist“ ist der Stand bei Drucklegung und kann vom
         späteren Jahresabschluss um einige Hunderttausend Euro abweichen. {genau ? "" : "Die Diagramme des Vorberichts runden auf 0,1 Mio. €."}
       </p>

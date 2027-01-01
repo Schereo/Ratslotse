@@ -145,7 +145,7 @@ _BILD_FREIBAD = DossierImage(
     file="floetenteich-freibad-2010",
     credit="Foto: Bin im Garten, CC BY-SA 3.0, Ausschnitt",
     credit_url="https://commons.wikimedia.org/wiki/File:Oldenburg_Luftaufnahme_PD_019.JPG",
-    caption="Freibad 2010")
+    caption="2010")
 
 #: The pool grounds, drawn by hand on the outline of the open map.
 _LAGE = (

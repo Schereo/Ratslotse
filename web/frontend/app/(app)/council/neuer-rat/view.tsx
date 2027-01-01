@@ -12,6 +12,7 @@ import { useMemo, useState } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 
+import { AbrufFehler } from "@/components/abruf-fehler";
 import { Punkt } from "@/components/wahlabend/bausteine";
 import {
   MANDAT, StandHinweis, langesDatum, steckbrief, useGewaehlt,
@@ -70,7 +71,7 @@ function PersonKarte({ g }: { g: Gewaehlt }) {
 }
 
 export default function View() {
-  const { an, data, laedt } = useGewaehlt<GewaehlterRat>();
+  const { an, data, laedt, error, refetch } = useGewaehlt<GewaehlterRat>();
   const [filter, setFilter] = useState<Filter>("all");
   const wahlen = useFeature("wahlabend");
 
@@ -91,6 +92,10 @@ export default function View() {
   usePrefetchRoute(data?.members[0] ? personHref(data.members[0].slug) : null);
 
   if (laedt) return <DetailSkeleton />;
+  // Only a real 404 is "not found"; a deploy or a dead spot gets a retry.
+  if (an && !data && error && (error as { status?: number }).status !== 404) {
+    return <AbrufFehler error={error} onRetry={() => void refetch()} was="Der neue Rat" />;
+  }
   if (!an || !data) notFound();
 
   const zahl_ = (st: Gewaehlt["council_status"]) => data.members.filter((m) => m.council_status === st).length;

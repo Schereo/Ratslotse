@@ -94,6 +94,25 @@ struct NotesCryptoTests {
         #expect(NotesCrypto.decrypt(iv: Self.iv, ciphertext: Self.ciphertext, dk: dk, aad: fremd) == nil)
     }
 
+    /// Same case as on the web: an item may move in its agenda, a note never to
+    /// another session or decision.
+    @Test func theServerMovesANoteWithinItsSessionOnly() throws {
+        func open(_ key: String, _ kind: String = "agenda_item", asked: (kind: String, key: String)? = nil,
+                  sealed: String? = #","sealed_key":"4654|Ö 11.1""#) throws -> String? {
+            let json = #"{"target_kind":"\#(kind)","target_key":"\#(key)"\#(sealed ?? ""),"kind":"note","iv":"\#(Self.iv)","#
+                + #""ciphertext":"\#(Self.ciphertext)","key_version":1,"version":1,"updated_at":"2026-12-24"}"#
+            return try JSONDecoder().decode(NoteEntry.self, from: Data(json.utf8))
+                .document(dk: Self.fill(32, 0x11), asked: asked)?.text
+        }
+        #expect(try open("4654|Ö 12.1") == "Nachfragen: Kosten 2027?")
+        #expect(try open("4715|Ö 11.1") == nil)
+        #expect(try open("4654", "decision") == nil)
+        // The app asked for another session: the answer does not decide.
+        #expect(try open("4654|Ö 12.1", asked: ("agenda_item", "4715|Ö 12.1")) == nil)
+        // A server from before 12/2026.
+        #expect(try open("4654|Ö 11.1", sealed: nil) == "Nachfragen: Kosten 2027?")
+    }
+
     @Test func codeHinUndZurueck() {
         let roh = NotesCrypto.random(20)
         let code = NotesCrypto.encodeRecovery(roh)

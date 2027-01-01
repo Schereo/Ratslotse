@@ -112,24 +112,24 @@ _BILD_EICHE = DossierImage(
     file="baumschutz-schlossgarten-2025",
     credit="Foto: JoachimKohler-HB, CC BY-SA 4.0",
     credit_url="https://commons.wikimedia.org/wiki/File:B%C3%A4ume_im_Schlossgarten_Oldenburg_i._O._(2025).jpg",
-    caption="Schlossgarten")
+    caption="Eiche")
 _BILD_STUEMPFE = DossierImage(
     _D_STRATEGIE, 12, "Stümpfe mehrerer gefällter Eichen auf einer Wiese neben einer Halle",
     clip=(0.2333, 0.149, 0.7667, 0.4314),
     credit="Foto: Stadt Oldenburg, aus der Strategie von 2025",
-    caption="Gefällte Eichen")
+    caption="Stümpfe")
 _BILD_EVERSTEN = DossierImage(
     0, 0, "Ein Weg mit Herbstlaub zwischen hohen Bäumen im Eversten Holz",
     file="baumschutz-eversten-holz-2024",
     credit="Foto: Bernd Blaseio, CC0, Ausschnitt",
     credit_url="https://commons.wikimedia.org/wiki/File:Eversten_Holz_im_November_2024.jpeg",
-    caption="Eversten Holz")
+    caption="Wald")
 _BILD_MAMMUTBAUM = DossierImage(
     0, 0, "Blick am Stamm eines Mammutbaums hinauf in die Krone",
     file="baumschutz-mammutbaum-2017",
     credit="Foto: Firetrucker79, CC BY-SA 4.0",
     credit_url="https://commons.wikimedia.org/wiki/File:Mammutbaum_Oldenburg.jpg",
-    caption="Mammutbaum")
+    caption="Krone")
 
 _KAPITEL = (
     Chapter(
@@ -653,6 +653,7 @@ THEMENAKTE = Themenakte(
         "Baumschutzsatzung in Oldenburg: welche Bäume geschützt sind, wie eine Fällung genehmigt "
         "wird und wie der Bürgerentscheid ausging."
     ),
+    search_terms=("Baumschutz",),
     public_lead="Regeln für große Bäume in der ganzen Stadt, auch in privaten Gärten.",
     public_summary=(
         "Seit Juli 2025 sind in Oldenburg große Laubbäume sowie Eiben, Lärchen und Kiefern "

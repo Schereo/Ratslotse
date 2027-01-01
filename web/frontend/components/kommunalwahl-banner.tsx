@@ -35,7 +35,7 @@ export function KommunalwahlBanner() {
           </h2>
           <p className="mt-1.5 max-w-[62ch] text-sm leading-relaxed text-primary-foreground/85">
             Wer steht wofür? Alle Programme gelesen, 44 Thesen, jede Aussage mit Beleg im Original —
-            ohne Empfehlung. Öffentlich, ganz ohne Konto.
+            ohne Empfehlung.
           </p>
         </div>
         <span className="inline-flex flex-none items-center gap-1.5 rounded-xl bg-card px-5 py-2.5 text-sm font-semibold text-foreground transition-transform duration-200 ease-out-strong sm:ml-auto [@media(hover:hover)]:group-hover:-translate-y-0.5">

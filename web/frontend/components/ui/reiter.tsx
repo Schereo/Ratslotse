@@ -26,18 +26,25 @@
 // liegt im Tab-Fokus (`tabIndex`), sonst hangelt man sich mit Tab durch alle.
 
 import { useEffect, useRef } from "react";
+import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** `count`: eine Zahl hinter der Beschriftung (Punkt-Seite: „Unterlagen 30"). */
-export type Reiter<T extends string> = { id: T; label: string; count?: number };
+/** `count`: eine Zahl hinter der Beschriftung (Punkt-Seite: „Unterlagen 30").
+ *  `icon`: ein Zeichen davor — für alle Reiter einer Leiste oder für keinen. */
+export type Reiter<T extends string> = { id: T; label: string; count?: number; icon?: LucideIcon };
 
-export function ReiterLeiste<T extends string>({ reiter, aktiv, onChange, label, className }: {
+export function ReiterLeiste<T extends string>({ reiter, aktiv, onChange, label, className, knopf, zeichen }: {
   reiter: Reiter<T>[];
   aktiv: T;
   onChange: (id: T) => void;
   /** Was die Leiste umschaltet — für Screenreader (`aria-label`). */
   label: string;
   className?: string;
+  /** Klassen für jeden Reiter, etwa `min-h-11` auf einer Seite fürs Telefon. */
+  knopf?: string;
+  /** Klassen für die Zeichen (`icon`), etwa um sie erst ab einer Breite zu
+   *  zeigen: Je Reiter kosten sie 21 px. */
+  zeichen?: string;
 }) {
   const leiste = useRef<HTMLDivElement>(null);
   // Der aktive Reiter gehört ins Bild: Auf 375 px passen fünf Reiter (die
@@ -85,6 +92,7 @@ export function ReiterLeiste<T extends string>({ reiter, aktiv, onChange, label,
       >
         {reiter.map((r, i) => {
           const an = r.id === aktiv;
+          const Icon = r.icon;
           return (
             <button
               key={r.id}
@@ -101,8 +109,10 @@ export function ReiterLeiste<T extends string>({ reiter, aktiv, onChange, label,
                 an
                   ? "border-primary font-semibold text-primary"
                   : "border-transparent text-foreground/70 hover:text-foreground",
+                knopf,
               )}
             >
+              {Icon && <Icon aria-hidden className={cn("mr-1.5 inline-block h-[15px] w-[15px] align-[-2.5px]", !an && "text-muted-foreground", zeichen)} />}
               {r.label}
               {r.count != null && <span className="ml-1 text-xs font-normal text-muted-foreground">{r.count}</span>}
             </button>
@@ -115,20 +125,23 @@ export function ReiterLeiste<T extends string>({ reiter, aktiv, onChange, label,
 
 /** Die zugehörige Tafel. `tabIndex={0}`, weil ihr Inhalt scrollbar sein kann
  *  und sonst mit der Tastatur nicht erreichbar wäre. */
-export function ReiterTafel({ id, aktiv, children, className }: {
+export function ReiterTafel({ id, aktiv, children, className, bleibt = false }: {
   id: string;
   aktiv: string;
   children: React.ReactNode;
   className?: string;
+  /** Auch geschlossen im Dokument: für Suchmaschinen, Sprungziele und den
+   *  Druck. Ohne das zeichnet die Tafel nur ihren offenen Inhalt. */
+  bleibt?: boolean;
 }) {
-  if (id !== aktiv) return null;
+  if (id !== aktiv && !bleibt) return null;
   return (
     <div
       role="tabpanel"
       id={`tafel-${id}`}
       aria-labelledby={`reiter-${id}`}
       tabIndex={0}
-      className={cn("rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}
+      className={cn("rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring", className, id !== aktiv && "hidden print:block")}
     >
       {children}
     </div>

@@ -12,6 +12,7 @@
 
 import { useEffect, useRef } from "react";
 import type { Layer, Map as LeafletMap } from "leaflet";
+import { loadLeaflet } from "@/lib/leaflet";
 import "leaflet/dist/leaflet.css";
 import { basemapUrl } from "@/lib/basemap";
 import { AREA_DASH } from "@/components/plans/plan-areas";
@@ -92,8 +93,7 @@ export default function PlanMap({ places, groups = [], focus, onPick }: {
       else map.setView([53.1435, 8.2146], 12);
       for (const layer of pending) layer.addTo(map);
     };
-    void import("leaflet").then((mod) => {
-      const L = mod.default ?? mod;
+    void loadLeaflet().then((L) => {
       if (done) return;
       // In einem eben erst aufgeklappten oder versteckten Bereich ist der Kasten 0 breit —
       // Leaflet rechnete den Zoom dann auf NaN. Erst starten, wenn Breite da ist.

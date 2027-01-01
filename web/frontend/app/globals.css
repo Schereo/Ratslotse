@@ -189,6 +189,62 @@
   body {
     @apply bg-background text-foreground antialiased;
   }
+  /* The scrollbar has its place on every page, also where nothing scrolls:
+     otherwise the whole page, navigation included, jumps to the left as soon
+     as a tab or an answer makes it longer than the window (Tim, 28.12.2026).
+     Where the scrollbar floats above the content (phones, a Mac without a
+     mouse), this reserves nothing. */
+  @supports (scrollbar-gutter: stable) {
+    @media screen {
+      html {
+        scrollbar-gutter: stable;
+      }
+      /* The map fills the window and never scrolls as a page: an empty strip
+         beside its own scrollbar would only look like a mistake. */
+      html:has(.to-the-edge) {
+        scrollbar-gutter: auto;
+      }
+      /* An open dialog locks the page and adds the width of the vanished
+         scrollbar as a margin (react-remove-scroll-bar). The place stays
+         here, so that margin would push the page a second time. */
+      html body[data-scroll-locked] {
+        margin-right: 0 !important;
+      }
+      /* What lies over the whole page ends before that place. Without this a
+         bright strip stays beside a darkened page: so the colour behind the
+         strip darkens, too, and the page itself keeps its own (the gradient).
+         The body lets the ground through, for the snow in December. */
+      html:has(body[data-scroll-locked], body[style*="overflow: hidden"], .scrim) {
+        --beside: color-mix(in srgb, hsl(var(--background)) 50%, #000);
+        background: linear-gradient(hsl(var(--background)), hsl(var(--background))) 0 0 / 100% max(100%, 100vh) no-repeat var(--beside);
+      }
+      html:has(body[data-scroll-locked], body[style*="overflow: hidden"], .scrim) body {
+        background: transparent;
+      }
+      html:has(body[data-scroll-locked] .cinema) {
+        --beside: hsl(213 50% 7%);
+      }
+    }
+  }
+  /* Wie viel Platz Lotti unten rechts gerade nimmt, für das, was neben ihr
+     steht (components/back-to-top.tsx). `data-lotti` setzt ihr Knopf; ohne ihn
+     ist hier nichts. Groß: 56 px + 8 px Luft. Klein: 44 px ab Fensterrand +
+     8 px, abzüglich der 16 px, mit denen beide am Rand beginnen; die 14 px
+     holen den Nachbarn auf ihre tiefere Mitte. Klein gibt es nur mit
+     Tab-Leiste (components/assistentin/knopf.tsx). */
+  :root {
+    --rl-lotti-x: 0px;
+    --rl-lotti-y: 0px;
+  }
+  :root[data-lotti] {
+    --rl-lotti-x: 4rem;
+  }
+  @media not ((pointer: fine) and (min-width: 1024px)) {
+    :root[data-lotti="klein"] {
+      --rl-lotti-x: 2.25rem;
+      --rl-lotti-y: 0.875rem;
+    }
+  }
   /* Fokus nicht verdeckt (WCAG 2.4.11). Mit Tab scrollt der Browser das
      nächste Element gerade so weit herein, dass es an der Unterkante steht —
      und dort liegt auf Telefon und Tablet die feste Tab-Leiste. Gemessen

@@ -196,8 +196,10 @@ export function SeitenbuehneLaedt({ kicker }: { kicker: string }) {
         <p className="font-mono text-[9.5px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
           {kicker}
         </p>
-        <span className="mt-1 h-[27px] w-[min(340px,80%)] animate-pulse rounded-md bg-[color:var(--sb-blass)] @lg:h-[32px]" />
-        <span className="h-[15px] w-[min(220px,55%)] animate-pulse rounded-md bg-[color:var(--sb-blass)] opacity-60" />
+        <span className="mt-1 h-[56px] w-[min(340px,80%)] animate-pulse rounded-md bg-[color:var(--sb-blass)] @lg:h-[32px]" />
+        <span className="h-[34px] w-[min(220px,55%)] animate-pulse rounded-md bg-[color:var(--sb-blass)] opacity-60 @lg:h-[18px]" />
+        {/* Narrow, the small picture stands below the number. */}
+        <span className="mt-2.5 h-[66px] animate-pulse rounded-md bg-[color:var(--sb-blass)] opacity-40 @lg:hidden" />
       </div>
     </div>
   );

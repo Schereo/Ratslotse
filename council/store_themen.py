@@ -90,6 +90,12 @@ class ThemenMixin(StoreBasis):
             row["report_text"] = maskieren(excerpt(doc.get("raw_text") or "", 1600))
         return rows
 
+    def search_titles(self, ids: list[int]) -> dict[int, str]:
+        """{decision: its short title}, where the classification wrote one."""
+        return {r["id"]: r["seo_title"] for r in self._conn.execute(
+            "SELECT id, seo_title FROM council_decisions WHERE seo_title IS NOT NULL "
+            f"AND id IN ({','.join('?' * len(ids))})", ids)}
+
     def save_search_metadata(self, results: dict) -> int:
         """Archive pass: leave existing classifications and complete pairs alone."""
         rows = [(r["seo_title"], r["seo_description"], did) for did, r in results.items()

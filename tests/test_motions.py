@@ -88,6 +88,20 @@ def test_applicants_are_the_senders_not_whoever_the_motion_mentions():
     assert motions.applicants("Antrag Winterquartier", joint) == ["SPD", "Die Linke"]
 
 
+def test_other_documents_name_a_sender_only_on_its_own_paper():
+    body = "Die Kreuzung ist übersichtlich. " * 12 + "Die CDU sieht das anders als die SPD. " + "Danke. " * 80
+    # A request: letterhead or signature. The BUND asks too and mentions a party.
+    group = "Gruppe Zukunft Oldenburg im Rat der Stadt Oldenburg\nHolger Muster (Piraten)\n" + body
+    assert motions.inquirers("Anfrage Stadion Kosten", group) == ["Zukunft Oldenburg"]
+    assert motions.inquirers("Anfrage", body + "Mit freundlichen Grüßen\nSprecher der Grünen Ratsfraktion") == ["Grüne"]
+    assert motions.inquirers("BUND Anfrage", "BUND Kreisgruppe\n" + body + "Mit freundlichen Grüßen\nBUND") == []
+    # Everything else: label or letterhead, never a list of members or a letter to the factions.
+    assert motions.sender("Aktualisierung Sanierungsplan", "R a t s f r a k t i o n\nBÜNDNIS 90/DIE GRÜNEN\n" + body) == ["Grüne"]
+    assert motions.sender("Besetzung Ausschuss", "Fraktion/Gruppe\n1 Muster Bündnis 90/Die Grünen\n2 Muster SPD") == []
+    assert motions.sender("Antwort", "Stadt Oldenburg (Oldb)\nDer Oberbürgermeister\nFDP-Fraktion\n" + body) == []
+    assert motions.sender("Wohnungsbauförderungsprogramm für Oldenburg 2025", body) == []
+
+
 def test_wording_has_every_point_and_stops_at_the_reasoning():
     text = ("SPD-Fraktion\nBeschlussantrag für die Sitzung am 21.12.2026\nBeschlussvorschlag:\n"
             "1. Die Verwaltung legt eine Kosten-\naufstellung vor.\n2.\nDer Rat entscheidet danach.\n"

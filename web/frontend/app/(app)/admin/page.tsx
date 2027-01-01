@@ -553,7 +553,7 @@ function FeedbackTab() {
                     </Button>
                   )}
                 </div>
-                <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-foreground [overflow-wrap:anywhere]">
                   {f.message}
                 </p>
               </Card>

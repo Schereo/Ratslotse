@@ -38,6 +38,7 @@
 // Ein geänderter Rechenweg allein reicht nicht — er muss auch zu anderen
 // Werten geführt haben. Von drei Wechseln im Bestand ist genau einer echt.
 
+import { AbschnittFehler, AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import { useMemo, useState } from "react";
 import { FileText } from "lucide-react";
 import { useFetch } from "@/lib/use-fetch";
@@ -276,7 +277,7 @@ function Korrekturen({ daten }: { daten: NonNullable<Daten["indicators"]> }) {
 }
 
 export function KennzahlenAbschnitt() {
-  const { data } = useFetch<Daten>(haushaltUrl([...FELDER]));
+  const { data, loading, error, refetch } = useFetch<Daten>(haushaltUrl([...FELDER]));
   const [gewaehlt, setGewaehlt] = useState("eigenkapitalquote_1");
 
   const daten = data?.indicators ?? null;
@@ -286,6 +287,8 @@ export function KennzahlenAbschnitt() {
     [daten],
   );
 
+  if (loading) return <AbschnittLaedt>Kennzahlen werden geladen …</AbschnittLaedt>;
+  if (gescheitert(data, error)) return <AbschnittFehler onRetry={refetch} />;
   if (!daten || year == null || !daten.series.length) {
     return (
       <div className="flex flex-col gap-4">

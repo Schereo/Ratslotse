@@ -115,13 +115,15 @@ export type TafelJahr = {
   thh?: Teilhaushalte | null;
 };
 
-export function Tafel({ jahre, year, aktion, children }: {
+export function Tafel({ jahre, year, kurz = false, children }: {
   jahre: TafelJahr[];
   /** Das gezeigte Jahr. */
   year: number;
-  /** Umschalter o. Ä., sitzt im Fuß der Tafel. */
-  aktion?: ReactNode;
-  /** Das Kern-Visual (Gegenbalken bzw. 100-Euro-Ansicht). */
+  /** On a phone only what the numbers do not say already — the board then
+   *  leaves room for the ways below it on the first screen
+   *  (`overview-top.tsx`). From 640 px on nothing changes. */
+  kurz?: boolean;
+  /** Das Kern-Visual samt Umschalter (`board-chart.tsx`). */
   children?: ReactNode;
 }) {
   const anker = useErklaerAnker("tafel", "Die Anzeigetafel");
@@ -138,13 +140,9 @@ export function Tafel({ jahre, year, aktion, children }: {
     <div {...anker} className="hh-tafel rounded-2xl p-4 sm:p-6">
       <Gleichhoch aktiv={year} varianten={jahre
         .filter((j) => mio(summe(j.zeilen)?.expenses) != null)
-        .map((j) => ({ key: j.year, inhalt: <TafelKopf j={j} geist={j.year !== year} /> }))} />
+        .map((j) => ({ key: j.year, inhalt: <TafelKopf j={j} geist={j.year !== year} kurz={kurz} /> }))} />
 
       {children && <div className="mt-5">{children}</div>}
-
-      {aktion && (
-        <div className="mt-5 flex justify-end border-t border-border pt-4">{aktion}</div>
-      )}
     </div>
   );
 }
@@ -152,7 +150,7 @@ export function Tafel({ jahre, year, aktion, children }: {
 /** Kopf und Fußnote der Tafel für ein Jahr. `geist`: unsichtbarer Zwilling,
  *  der nur Höhe hält — statt Beleg-Chips stehen dort Platzhalter derselben
  *  Größe (`BelegPlatz`). */
-function TafelKopf({ j, geist }: { j: TafelJahr; geist: boolean }) {
+function TafelKopf({ j, geist, kurz }: { j: TafelJahr; geist: boolean; kurz: boolean }) {
   const { year, zeilen, aktuell, entwurf, beschlossenAm, ist } = j;
   const gesamt = summe(zeilen);
   const einMio = mio(gesamt?.revenues);
@@ -177,11 +175,18 @@ function TafelKopf({ j, geist }: { j: TafelJahr; geist: boolean }) {
   // dieselbe Trennregel wie h1 in globals.css — sonst umbräche er anders und
   // hielte eine falsche Höhe (gemessen: 6 px auf dem Handy).
   const Titel = geist ? "p" : "h1";
+  // Steht schon in den Summen darunter: am Handy weg, wenn die Tafel kurz ist.
+  const doppelt = kurz ? "hidden sm:inline" : undefined;
   const trennen = geist ? " [hyphens:auto] [hyphenate-limit-chars:14_6_5]" : "";
 
   return (
     <>
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+      {/* Neben die Überschrift passen die drei Summen erst ab rund 900 px
+          Tafel: Auf dem Tablet wurde sie sonst zu einer Säule aus fünf Zeilen
+          mit einem Loch daneben. */}
+      <div className={kurz
+        ? "flex flex-col gap-5 [@media(min-width:1200px)]:flex-row [@media(min-width:1200px)]:items-start [@media(min-width:1200px)]:justify-between [@media(min-width:1200px)]:gap-8"
+        : "flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between sm:gap-8"}>
         <div className="min-w-0">
           <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-primary sm:text-[10.5px]">
             {entwurf
@@ -212,8 +217,10 @@ function TafelKopf({ j, geist }: { j: TafelJahr; geist: boolean }) {
           )}
           {!abgeschlossen && fehlt != null && (
             <p className="mt-3 max-w-[52ch] text-[13.5px] leading-relaxed text-muted-foreground sm:text-[15px]">
-              Den geplanten Einnahmen fehlen {deMio(fehlt)} Millionen Euro, um diese
-              Ausgaben vollständig zu decken.{" "}
+              <span className={doppelt}>
+                Den geplanten Einnahmen fehlen {deMio(fehlt)} Millionen Euro, um diese
+                Ausgaben vollständig zu decken.{" "}
+              </span>
               {entwurf
                 ? beschlossenAm
                   ? `Der Rat hat den Haushalt am ${deDatum(beschlossenAm)} beschlossen. Hier stehen noch die Zahlen des Entwurfs.`
@@ -223,8 +230,11 @@ function TafelKopf({ j, geist }: { j: TafelJahr; geist: boolean }) {
           )}
           {!abgeschlossen && ueber != null && (
             <p className="mt-3 max-w-[52ch] text-[13.5px] leading-relaxed text-muted-foreground sm:text-[15px]">
-              {aktuell ? "Geplant sind" : "Geplant waren"} {deMio(ueber)} Millionen Euro mehr
-              Einnahmen als Ausgaben. Was am Jahresende wirklich herauskam, steht
+              <span className={doppelt}>
+                {aktuell ? "Geplant sind" : "Geplant waren"} {deMio(ueber)} Millionen Euro mehr
+                Einnahmen als Ausgaben.{" "}
+              </span>
+              Was am Jahresende wirklich herauskam, steht
               erst im Jahresabschluss.
             </p>
           )}
@@ -257,7 +267,7 @@ function TafelKopf({ j, geist }: { j: TafelJahr; geist: boolean }) {
           steht hinter dem ⓘ (Tim: Hinweise „hinter Tooltips verstecken, damit
           sie nicht dauerhaft so viel Platz einnehmen"). */}
       <p className="mt-3.5 max-w-[86ch] text-[11.5px] leading-relaxed text-muted-foreground">
-        Gezeigt wird der{" "}
+        <span className={doppelt}>Gezeigt wird der{" "}</span>
         <strong className="font-semibold text-foreground/90">Ergebnishaushalt</strong>
         {beleg(entwurf ? "income_budget" : "plan")}
         {abgeschlossen && <>, tatsächlich laut Jahresabschluss{beleg("jahresabschluss")}</>}

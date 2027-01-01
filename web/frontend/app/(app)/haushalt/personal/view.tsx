@@ -31,6 +31,8 @@
 // steuert Waffel, Jahrgangs-Paare und die Detail-Liste zugleich. Der
 // Jahr-Umschalter darunter betrifft nur die Detail-Liste.
 
+import { AbrufFehler } from "@/components/abruf-fehler";
+import { AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, FileText } from "lucide-react";
@@ -114,10 +116,11 @@ export default function PersonalPage() {
       .filter((z) => z.part === part)
       .flatMap((z) => [z.positions_planned, z.filled])), [daten, part]);
 
+  if (gescheitert(jahrgaenge.data, jahrgaenge.error)) return <AbrufFehler error={jahrgaenge.error} onRetry={jahrgaenge.refetch} />;
   if (jahrgaenge.loading) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">
+    return <AbschnittLaedt>
       Der Stellenplan wird geladen …
-    </div>;
+    </AbschnittLaedt>;
   }
   if (!daten || !daten.totals.length || !aktJahr) {
     return (
@@ -164,13 +167,13 @@ export default function PersonalPage() {
             Schritt-Zeichen über dem Quelle-Knopf — die Spalte ist so hoch wie
             der Text, eine Unterkanten-Ausrichtung hätte nichts mehr zu tun. */}
         <div className="flex items-start justify-between gap-5">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <SchrittKicker href="/haushalt/personal" />
             <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-[27px]">
               Personal und Stellenplan
             </h1>
           </div>
-          <div className="flex flex-none flex-col items-end gap-2.5">
+          <div className="hidden flex-none flex-col items-end gap-2.5 sm:flex">
             <SchrittPfad href="/haushalt/personal" />
             {quelleUrl && (
               <a href={quelleUrl} target="_blank" rel="noopener noreferrer"

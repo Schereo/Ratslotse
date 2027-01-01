@@ -188,8 +188,11 @@ python scripts/merge_wenn_gruen.py --pr <number>   # waits, checks against the h
 It checks what a hand-written loop misses: that every check really is
 `completed` (`gh pr checks` shows the old state for minutes after a force
 push), that any checks ran at all (a PR with a conflict gets none — zero
-checks would otherwise look like "all green"), and that the local state is
-the PR's. Squash merge, then the branch is deleted. `--trocken` only checks.
+checks would otherwise look like "all green"), that the workflow runs behind
+them are finished too (after `gh run rerun` the restarted check is missing
+from the list for a moment, which is how #2415 was merged without a finished
+app build), and that the local state is the PR's. Squash merge, then the
+branch is deleted. `--trocken` only checks.
 
 This is written down as a command because the rule as text was not enough:
 on 02.09.2026, #1000 was merged while the test check was still running.

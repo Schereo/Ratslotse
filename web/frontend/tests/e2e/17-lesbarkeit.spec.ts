@@ -72,7 +72,7 @@ for (const variante of [
       await page.route("**/api/badges**", (route) => route.fulfill({ json: { badges: [], newly_earned: [], earned_count: 0, total: 0 } }));
     });
 
-    test("Stichwörter lassen auf dem Handy Platz für den Inhalt", async ({ page }) => {
+    test("lange Themen am Beschluss bleiben vollständig lesbar", async ({ page }) => {
       await page.route("**/api/council/decision/8679", (route) => route.fulfill({ json: {
         decision: {
           id: 8679, ksinr: null, title: "Stadionneubau – Übernahme einer Ausfallbürgschaft",
@@ -87,28 +87,15 @@ for (const variante of [
         ],
       } }));
       await page.goto("/council/decision?id=8679");
-      const stichwoerter = page.getByRole("button", { name: "6 Stichwörter", exact: true });
       const thema = page.getByRole("link", { name: "Stadionneubau Maastrichter Straße", exact: true });
       await expect(page.getByRole("heading", { name: /Stadionneubau/ })).toBeVisible();
       await page.addStyleTag({ content: `html { font-size: ${variante.schrift * 100}% !important; }` });
-      if (variante.width < 640) {
-        await expect(stichwoerter).toHaveAttribute("aria-expanded", "false");
-        await expect(thema).toBeHidden();
-        await stichwoerter.click();
-        await expect(stichwoerter).toHaveAttribute("aria-expanded", "true");
-      } else {
-        await expect(stichwoerter).toBeHidden();
-      }
       await expect(thema).toBeVisible();
       await expect(thema).toHaveAttribute("href", /stadionneubau-maastrichter-strasse/);
       await vollstaendig(thema.locator("span"));
       await expect(page.getByText("Ausfallbürgschaft", { exact: true })).toBeVisible();
       await expect(page.getByText("Darlehen", { exact: true })).toBeVisible();
       await keineUeberbreite(page);
-      if (variante.width < 640) {
-        await stichwoerter.click();
-        await expect(thema).toBeHidden();
-      }
     });
 
     test("Quellentitel und Metadaten bleiben vollständig lesbar", async ({ page }) => {

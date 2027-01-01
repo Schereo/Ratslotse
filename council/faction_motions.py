@@ -62,6 +62,12 @@ _AMENDMENT = re.compile(r"\s*(?:Gemeinsamer?\s+|Modifizierter\s+|Übrige Bestand
 _PART = re.compile(r":\s*Punkt\s+\d+\b.*$", re.IGNORECASE)
 
 
+#: A faction swaps its own people in a committee. The council always follows, so
+#: these say nothing about whose motions get through.
+_OWN_SEATS = re.compile(r"\b(?:ausschuss)?(?:um|neu)besetzung(?:en)?\b|\bneuentsendung\b|\bgrundmandat",
+                        re.IGNORECASE)
+
+
 @dataclass(frozen=True)
 class Mover:
     """What a title says about the motion: subject, movers, day."""
@@ -205,12 +211,29 @@ def add_outcomes(motions: list[Motion], recorded: Iterable[dict[str, Any]],
     for m in motions:
         for s in m.stations:
             at = (s.ksinr, top_nummer(s.item_number))
+            if s.outcome and minutes.get(at) == "no_decision":
+                continue  # The minutes hold no vote; the agenda says it was heard or put off.
             if minutes.get(at):
                 s.outcome = minutes[at]
             elif s.outcome is None and video.get(at):
                 # The agenda has one word for both: "zurückgestellt/abgesetzt".
                 s.outcome = "postponed" if video[at] == "removed" else video[at]
                 s.preliminary = True
+
+
+def result_of(motion: Motion) -> str | None:
+    """How a motion ended: ``accepted``, ``rejected``, ``noted`` or ``open`` —
+    ``None`` for a faction's own seats, which are no contest.
+
+    What the council decided stands, also when a committee hears a report on it
+    later. Otherwise the last station counts: a motion the committee accepted and
+    the council then adjourned is open. ``noted`` is mostly what was asked for: a
+    motion for a report is done once the report has been given."""
+    if _OWN_SEATS.search(motion.title):
+        return None
+    decided = [s.outcome for s in motion.stations if s.committee == "Rat" and s.outcome in ("accepted", "rejected")]
+    last = decided[-1] if decided else motion.stations[-1].outcome
+    return last if last in ("accepted", "rejected", "noted") else "open"
 
 
 def amendment_record(votes: Iterable[dict[str, Any]],

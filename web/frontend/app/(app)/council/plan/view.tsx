@@ -32,7 +32,7 @@ import { AbrufFehler } from "@/components/abruf-fehler";
 import { ShareButton } from "@/components/share-button";
 import { useFetch } from "@/lib/use-fetch";
 import { istNichtGefunden } from "@/lib/api";
-import { useAppConfig, featureAktiv } from "@/lib/features";
+import { featureAktiv, useAppConfig, useConfigPending } from "@/lib/features";
 import { planHref, plaeneHref } from "@/lib/routes";
 import { useZurueck } from "@/lib/zurueck";
 import type { PlanDetail } from "@/lib/plans";
@@ -42,6 +42,7 @@ function PlanInner() {
   const key = useSearchParams().get("key");
   const { zeigen: showBack, zurueck: goBack } = useZurueck();
   const config = useAppConfig();
+  const configPending = useConfigPending();
   const enabled = featureAktiv(config.data, "plaene");
   const { data, loading, error, refetch } = useFetch<PlanDetail>(
     key && enabled ? `/council/plan/${encodeURIComponent(key)}` : null, { quiet: true });
@@ -55,7 +56,7 @@ function PlanInner() {
   // noch nicht gesehen und meldet kein Laden — ein `notFound()` dort trifft
   // jede Seite beim ersten Aufruf.
   if (!key) notFound();
-  if (config.isPending || (enabled && (loading || (!data && !error)))) return <DetailSkeleton />;
+  if (configPending || (enabled && (loading || (!data && !error)))) return <DetailSkeleton />;
   if (!enabled) notFound();
   if (!data) {
     if (error && !istNichtGefunden(error)) return <AbrufFehler error={error} onRetry={refetch} was="Dieser Plan" />;

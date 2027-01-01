@@ -7,6 +7,7 @@ import { ChevronDown, ShieldAlert } from "lucide-react";
 import { Aufklapp } from "@/components/aufklapp";
 import { EuFlagge } from "@/components/eu-flagge";
 import { Mascot } from "@/components/mascot";
+import { accountHref } from "@/lib/account-sections";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -116,11 +117,12 @@ export function GespraecheEinwilligung({ onEntschieden, kompakt = false, classNa
               </p>
               <p>
                 Gemerkte Gespräche stehen oben unter „Gespräche&#8220;. Ohne Merken wird ein Gespräch
-                gelöscht, sobald du es schließt — auch das, was du Lotti im Fenster fragst.
+                gelöscht, sobald du es schließt — auch das, was du Lotti im Fenster fragst. Nur damit
+                du eine Antwort teilen kannst, bewahren wir sie samt Frage noch höchstens zwei Tage auf.
               </p>
               <p>
                 Deine Wahl kannst du jederzeit unter{" "}
-                <Link href="/account" className="textlink">Konto</Link> ändern.
+                <Link href={accountHref("daten")} className="textlink">Konto</Link> ändern.
                 Mehr in der{" "}
                 <Link href="/datenschutz" className="textlink">Datenschutzerklärung</Link>.
               </p>

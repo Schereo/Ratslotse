@@ -122,6 +122,11 @@ is compiled in at BUILD time, so flipping a flag would need a rebuild and a
 deploy, which is exactly what the flag is meant to avoid (the same trap as
 with the CARTO key, see below).
 
+**A new flag is off on prod until Tim releases it by name** (24.12.2026). A
+release alone does not switch anything on: big features go on together with
+their card, clips and mail ([`RECIPES.md`](../../RECIPES.md), "Cutting a
+release", steps 3 and 6).
+
 **A flag is not a permission check.** It says whether something is *ready*,
 not *who* may see it — that is what permissions are for, and the backend
 enforces them. **And a flag is a debt:** every entry names under
@@ -219,7 +224,8 @@ cut removes the names it ships. Why and how:
 frontmatter. The cut leaves such a fragment in place until a version releases
 the flag (`changelog_schnitt.py x.y.z --freigeben <key>,…`), and the
 changelog page hides it outside dev. Otherwise the public changelog would
-describe something that is off on prod.
+describe something that is off on prod. An entry that is only about the native
+app carries `schalter: app-oeffentlich` until the app is in the App Store.
 
 **No heading in a fragment.** The text is merged into *one* list item; a
 `### …` in it ends up mid-sentence. `--pruefen` has rejected that since
@@ -265,8 +271,9 @@ and the list is a history. The title is a **name after the main feature**
 **short clip** that shows the feature in use — from a script in
 `web/frontend/release-clips/<version>.mjs`, recorded and cut by
 `scripts/release_clips.py` and, since 3.0.0, framed with Remotion
-(`web/clips/`: intro with the way to the feature, subtitles per step, a
-magnifier instead of zoom; stored in
+(`web/clips/`: intro with the way to the feature, a short note per step beside the
+place where something happens, up long enough to be read, a magnifier instead of zoom; since 4.0.0 with music and effects from
+`scripts/clip_sound.py`; stored in
 `web/frontend/public/neuigkeiten/<version>/`, always light; 16:9 in the
 browser, the whole phone in the app) — the card is a stage to flip through,
 not a bullet list. Sending is manual, in the admin panel under *Neuigkeiten*,

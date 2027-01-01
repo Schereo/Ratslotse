@@ -8,7 +8,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowRight, Pause, Play } from "lucide-react";
 import { FragDenRatChat } from "@/components/frag-den-rat-chat";
 import { DateTile } from "@/components/tagesordnung";
-import { fragenHref } from "@/lib/routes";
+import { fragenHref, themaHref } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { bildSrc, mal, Verweis, type Bild, type Themenakte } from "./bausteine";
 
@@ -208,7 +208,7 @@ function Buehnenbild({ akte, bilder, ruht, onKaputt }: { akte: Themenakte; bilde
                   b.nr === bild.nr ? "cursor-default border-primary bg-primary text-primary-foreground" : "border-card bg-card text-foreground hover:border-primary/60")}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={bildSrc(akte, b, 640)} alt="" loading="lazy" onError={() => onKaputt(b.nr)} className="h-10 w-full bg-white object-cover @4xl/thema:h-[3.625rem]" />
-                {b.kurz && <span className="block truncate px-1 py-0.5 text-center text-xs font-semibold @4xl/thema:py-1 @4xl/thema:text-[0.8125rem]">{b.kurz}</span>}
+                {b.kurz && <span className="block truncate px-0.5 py-0.5 text-center text-xs font-semibold @4xl/thema:px-1 @4xl/thema:py-1 @4xl/thema:text-[0.8125rem]">{b.kurz}</span>}
                 {lauf.an && b.nr === bild.nr && (
                   <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-primary-foreground/30">
                     <span key={balkenKey} {...balken} className="block h-full w-full origin-left bg-primary-foreground" />
@@ -236,7 +236,7 @@ function Frage({ akte, onFokus }: { akte: Themenakte; onFokus: (da: boolean) => 
       <FragDenRatChat gross rollen seite={{ route: "/council/thema", refs: { slug: akte.page_slug } }}
         vorschlaege={(akte.beispielfragen ?? []).map((frage, i) => ({ frage, label: kurz[i] || frage }))}
         platzhalter={akte.frage_zu ? `Frag den Rat ${akte.frage_zu}` : "Frag den Rat zu diesem Thema"}
-        fallbackHref={(q) => `${fragenHref({ q })}&chip=1`}
+        fallbackHref={(q) => `${fragenHref({ q })}&chip=1`} zurueck={themaHref(akte.page_slug)}
         // The block answers from this dossier only; everything else has its own page.
         fuss={(
           <Link href={fragenHref()} prefetch={false}

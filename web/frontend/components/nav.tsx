@@ -7,9 +7,11 @@ import {
   Home, Tags, Search, Settings, LogOut, UserCircle, ChevronRight,
   CalendarDays, BarChart3, Trophy, Sparkles, Command,
   MoreHorizontal, MessageCircle, Bookmark, Euro, Bell, MapPinned, LifeBuoy, Wrench, NotebookPen,
+  Landmark, Route,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { UNREAD_HITS } from "@/lib/unread-hits";
 import { vertrag } from "@/lib/vertrag";
 import { useAuth } from "@/lib/auth";
 import { useFeature } from "@/lib/features";
@@ -27,11 +29,14 @@ import { karteHref } from "@/lib/routes";
 import { abmeldenMerken } from "@/lib/abmelden";
 import type { Topic } from "@/lib/types";
 import { TABLEISTE_HOEHE } from "@/lib/tableiste";
+import { useModalFocus } from "@/lib/use-modal-focus";
 import { activeAnalysisSection, analysisSections } from "@/lib/analysis-nav";
 import { ANALYSIS_ICONS } from "@/components/analyse-icons";
-import { featureAktiv, useAppConfig } from "@/lib/features";
+import { featureAktiv, useAppConfig, useKnownFeature } from "@/lib/features";
 import { COUNCIL_TOOLS, type CouncilTool } from "@/lib/werkzeuge";
 import type { BudgetStage } from "@/components/haushalt/nav-stages";
+import { useFollowingCounts } from "@/components/following/counts";
+import { FOLLOWING_SECTIONS, followingSection, type FollowingKey } from "@/lib/following";
 
 /** Wohin „Mein Viertel" führt: auf den eigenen Stadtteil, wenn einer gewählt
  *  ist (Tims Entscheidung 5, STADTKARTE-PLAN.md), sonst auf die Stadt-Stufe.
@@ -67,12 +72,7 @@ export { TABLEISTE_HOEHE, KOPFLEISTE_HOEHE } from "@/lib/tableiste";
 /** RL-903: Zahl ungesehener Themen-Treffer — der Orange-Zähler an
  *  „Meine Themen". Ruhig gepollt (60 s), 0 blendet aus. */
 function useUnreadTopicHits(): number {
-  const { data } = useQuery({
-    queryKey: ["topics-unread"],
-    queryFn: () => vertrag.get("/topics/unread-count"),
-    refetchInterval: 60_000,
-    staleTime: 30_000,
-  });
+  const { data } = useQuery(UNREAD_HITS);
   return data?.total ?? 0;
 }
 
@@ -173,6 +173,12 @@ const PERSONAL: Item = { href: "/topics", label: "Meine Themen", icon: Tags, tou
 // war neben „Meine Themen" nicht zu unterscheiden (beides sind Abos).
 const ABOS: Item = { href: "/abos", label: "Ausschuss-Abos", icon: Bell };
 const BOOKMARKS: Item = { href: "/bookmarks", label: "Merkliste", icon: Bookmark };
+// Schalter `bescheid`: aus den drei Zeilen darüber wird eine, mit den vier
+// Reitern von „Was du verfolgst" als Untermenü (`lib/following.ts`).
+const FOLLOWING: Item = { href: "/topics", label: "Was ich verfolge", icon: Bell, tour: "nav-themen" };
+const FOLLOWING_ICONS: Record<FollowingKey, typeof Home> = {
+  topics: Tags, committees: Landmark, matters: Route, saved: Bookmark,
+};
 // Seit 12/2026: alle Notizen an einem Ort (Schalter `notizen`) — vorher
 // standen sie nur an ihrem Punkt oder Beschluss.
 const NOTIZEN: Item = { href: "/notizen", label: "Meine Notizen", icon: NotebookPen };
@@ -193,6 +199,10 @@ const TABS: (Item & { aktiv: (pathname: string, tab: string | null) => boolean }
   { href: "/topics", label: "Themen", icon: Tags, tour: "nav-themen",
     aktiv: (p) => p === "/topics" || p.startsWith("/topics/") },
 ];
+/** Mit `bescheid` führt der letzte Reiter zu allem, was man verfolgt. */
+const FOLLOWING_TAB: (typeof TABS)[number] = {
+  ...FOLLOWING, label: "Verfolgt", aktiv: (p) => followingSection(p) !== null,
+};
 /** Sitzung, Mitlesen und die Seite eines Tagesordnungspunkts. */
 function istSitzungsseite(p: string): boolean {
   return p.startsWith("/council/sitzung") || p.startsWith("/council/punkt");
@@ -264,7 +274,12 @@ function NavItem({ item, active, marked = active, badge = 0, badgeLabel, onNavig
 
 /* ------------------- Untermenüs der Seitenleiste (11/2026) ------------------- */
 
-type SubItem = { key: string; label: string; href: string; icon?: typeof Home };
+type SubItem = {
+  key: string; label: string; href: string; icon?: typeof Home;
+  /** Wie viele es hier gibt — für Bereiche, deren Reiterleiste am Schreibtisch
+   *  entfällt und die ihre Zahlen sonst verlöre. */
+  count?: number;
+};
 
 /** Ein Navigationspunkt samt seinem Untermenü.
  *
@@ -295,12 +310,13 @@ type SubItem = { key: string; label: string; href: string; icon?: typeof Home };
  *    Telefon und iPad führen weiter die Reiterleiste der Analyse und der
  *    Wegweiser des Haushalts.
  */
-function NavSection({ item, active, sub, activeKey, onNavigate }: {
+function NavSection({ item, active, sub, activeKey, badge, onNavigate }: {
   item: Item;
   active: boolean;
   /** Leer = der Bereich hat (noch) kein Untermenü. */
   sub: SubItem[];
   activeKey: string | null;
+  badge?: number;
   onNavigate?: () => void;
 }) {
   const open = active && sub.length > 0;
@@ -308,7 +324,7 @@ function NavSection({ item, active, sub, activeKey, onNavigate }: {
     // Hauptpunkt und Untermenü sind EIN Platz im Stapel der Liste: Die Fuge
     // zwischen beiden ist kleiner als die zwischen zwei Hauptpunkten.
     <div>
-      <NavItem item={item} active={active} marked={active && !(open && activeKey)} onNavigate={onNavigate} />
+      <NavItem item={item} active={active} marked={active && !(open && activeKey)} badge={badge} onNavigate={onNavigate} />
       {open && (
         // Die Führungslinie steht unter der Mitte des Zeichens am Hauptpunkt
         // (12 px Rand + 8 px) und bindet die Unterzeilen sichtbar an ihn —
@@ -366,6 +382,9 @@ function NavSection({ item, active, sub, activeKey, onNavigate }: {
                   />
                 )}
                 {z.label}
+                {z.count !== undefined && (
+                  <span className={cn("ml-auto text-xs leading-[inherit] tabular-nums", current ? "text-primary" : "text-muted-foreground")}>{z.count}</span>
+                )}
               </Link>
             );
           })}
@@ -445,6 +464,10 @@ function NavLinksInner({ activeTab, tab, sub, onNavigate }: {
   const stageKey = stages?.find((e) => e.steps.includes(pathname))?.key ?? null;
   const tools = toolItems(useAppConfig().data?.features);
   const toolKey = tools.find((w) => isActive(w.href))?.key ?? null;
+  const following = useKnownFeature("bescheid") ?? false;
+  const followingKey = following ? followingSection(pathname) : null;
+  const counts = useFollowingCounts(followingKey !== null && !!user);
+  const followingItems: SubItem[] = FOLLOWING_SECTIONS.map((z) => ({ ...z, icon: FOLLOWING_ICONS[z.key], count: counts[z.key] }));
 
   // Der Marker muss neu messen, sobald sich das aktive Ziel ändern KANN — das
   // ist der Pfad plus der ?tab=-Wert (fünf der Punkte zeigen auf /council und
@@ -462,7 +485,7 @@ function NavLinksInner({ activeTab, tab, sub, onNavigate }: {
     // … und alles, was die Fläche auf eine UNTERZEILE setzt: der Unterreiter
     // der Analyse und die Etappe des Haushalts (die erst nach dem Nachladen
     // feststeht — bis dahin trägt der Hauptpunkt die Fläche).
-    + `|${analysisKey ?? ""}|${stageKey ?? ""}|${toolKey ?? ""}`, "seitenleiste");
+    + `|${analysisKey ?? ""}|${stageKey ?? ""}|${toolKey ?? ""}|${following ? "b" : ""}${followingKey ?? ""}`, "seitenleiste");
 
   return (
     <div ref={gruppeRef} className="gleit-gruppe relative flex-1">
@@ -503,9 +526,15 @@ function NavLinksInner({ activeTab, tab, sub, onNavigate }: {
         )}
 
         <SectionHeader schmuck>Persönlich</SectionHeader>
-        <NavItem item={PERSONAL} active={isActive("/topics")} badge={unread} onNavigate={onNavigate} />
-        <NavItem item={ABOS} active={isActive("/abos")} onNavigate={onNavigate} />
-        <NavItem item={BOOKMARKS} active={isActive("/bookmarks")} onNavigate={onNavigate} />
+        {following ? (
+          <NavSection item={FOLLOWING} active={followingKey !== null} sub={followingItems} activeKey={followingKey} badge={unread} onNavigate={onNavigate} />
+        ) : (
+          <>
+            <NavItem item={PERSONAL} active={isActive("/topics")} badge={unread} onNavigate={onNavigate} />
+            <NavItem item={ABOS} active={isActive("/abos")} onNavigate={onNavigate} />
+            <NavItem item={BOOKMARKS} active={isActive("/bookmarks")} onNavigate={onNavigate} />
+          </>
+        )}
         {notizen && user && <NavItem item={NOTIZEN} active={isActive("/notizen")} onNavigate={onNavigate} />}
         <NavItem item={QUIZ} active={isActive("/quiz")} onNavigate={onNavigate} />
         {darfAdmin(user) && (
@@ -593,7 +622,7 @@ function UserFooter({ onNavigate, showTheme = false }: { onNavigate?: () => void
               abgeschnittene E-Mail-Adresse stand. */}
           <UserCircle className="h-4 w-4 shrink-0" />
           <span className="min-w-0">
-            <span className="block truncate text-[13px] font-medium text-foreground">Konto &amp; Einstellungen</span>
+            <span className="block truncate text-[13px] font-medium text-foreground">Mein Konto</span>
             <span className="block truncate">{user?.email}</span>
           </span>
         </Link>
@@ -721,8 +750,10 @@ function BottomNavInner({ tab }: { tab: string | null }) {
   // Optik hängt am „auf", nicht am „offen": Sobald geschlossen wird, fährt die
   // Markierung zum echten Tab zurück, während das Blatt hinausgleitet — beides
   // gehört zur selben Handlung und soll gemeinsam laufen.
-  const mehrAktiv = mehr === "auf" || MEHR_AKTIV(pathname, tab);
-  const { gruppeRef, markerRef } = useGleitMarker(`${pathname}|${tab ?? ""}|${mehr}`, "tableiste");
+  const following = useKnownFeature("bescheid") ?? false;
+  const tabs = following ? [...TABS.slice(0, -1), FOLLOWING_TAB] : TABS;
+  const mehrAktiv = mehr === "auf" || (MEHR_AKTIV(pathname, tab) && !(following && followingSection(pathname)));
+  const { gruppeRef, markerRef } = useGleitMarker(`${pathname}|${tab ?? ""}|${mehr}|${following ? "b" : ""}`, "tableiste");
   return (
     <>
       {mehrOffen && (
@@ -773,8 +804,8 @@ function BottomNavInner({ tab }: { tab: string | null }) {
               ist das die sichtbarste Bewegung der ganzen App, weil hier jeder
               Wechsel stattfindet. Rund wie die Pillen, hinter denen sie liegt. */}
           <GleitMarker markerRef={markerRef} radius="9999px" />
-          {TABS.map((l) => (
-            <BottomNavItem key={l.label} item={l} active={mehr !== "auf" && l.aktiv(pathname, tab)} />
+          {tabs.map((l) => (
+            <BottomNavItem key={l.href} item={l} active={mehr !== "auf" && l.aktiv(pathname, tab)} />
           ))}
           {/* „Mehr" ist ein Schalter, kein Link: öffnet/schließt das Sheet. */}
           <button
@@ -785,13 +816,13 @@ function BottomNavInner({ tab }: { tab: string | null }) {
             className={cn(
               // Größere Symbole/Schrift auf dem iPad, dafür weniger Polsterung:
               // Die Leiste bleibt gleich hoch, das Ziel darin wird größer.
-              "flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition-[color,transform] duration-150 active:scale-95 md:py-1 md:text-[12.5px]",
+              "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition-[color,transform] duration-150 active:scale-95 md:py-1 md:text-[12.5px]",
               mehrAktiv ? "text-primary" : "text-muted-foreground hover:text-foreground",
             )}
           >
             <span
               data-aktiv={mehrAktiv ? "true" : undefined}
-              className={cn("relative rounded-full px-3.5 py-1 transition-colors", mehrAktiv && "bg-primary/10")}
+              className={cn("relative rounded-full px-[min(0.875rem,14px)] py-1 transition-colors", mehrAktiv && "bg-primary/10")}
             >
               {/* Die drei Punkte drehen sich beim Öffnen eine Vierteldrehung —
                   aus „hier ist mehr" wird sichtbar „das Blatt ist offen". */}
@@ -823,13 +854,13 @@ function BottomNavItem({ item, active }: { item: Item; active: boolean }) {
       data-tour={item.tour}
       className={cn(
         // active:scale-95 = spürbares Touch-Feedback beim Antippen.
-        "flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition-[color,transform] duration-150 active:scale-95 md:py-1 md:text-[12.5px]",
+        "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition-[color,transform] duration-150 active:scale-95 md:py-1 md:text-[12.5px]",
         active ? "text-primary" : "text-muted-foreground hover:text-foreground",
       )}
     >
       <span
         data-aktiv={active ? "true" : undefined}
-        className={cn("relative rounded-full px-3.5 py-1 transition-colors", active && "bg-primary/10")}
+        className={cn("relative rounded-full px-[min(0.875rem,14px)] py-1 transition-colors", active && "bg-primary/10")}
       >
         <Icon className={cn("h-5 w-5 transition-transform duration-weg ease-out-strong md:h-6 md:w-6", active && "scale-110")} />
         {showDot && <span className="absolute right-1.5 top-0 h-2 w-2 rounded-full bg-signal ring-2 ring-card" aria-hidden />}
@@ -879,6 +910,7 @@ function MehrSheet({ abgang, onClose, onFertig }: { abgang: boolean; onClose: ()
   const openFeedbackUnread = useUnreadFeedback(darfAdmin(user));
   const viertel = useFeature("mein-viertel");
   const notizen = useFeature("notizen");
+  const following = useKnownFeature("bescheid") ?? false;
   const viertelZiel = useViertelZiel(viertel && !!user);
   // Hintergrund einfrieren, solange das Sheet offen ist.
   useEffect(() => {
@@ -907,6 +939,8 @@ function MehrSheet({ abgang, onClose, onFertig }: { abgang: boolean; onClose: ()
     router.replace("/login");
   };
   const initialen = (user?.email ?? "?").slice(0, 2).toUpperCase();
+  const box = useRef<HTMLDivElement>(null);
+  useModalFocus(box, onClose);
   return (
     // z-[46]: über dem schwebenden Lotti-Knopf (z-45, components/assistentin/
     // knopf.tsx) — das Blatt ist modal, und der Knopf lag auf seinen Fußlinks.
@@ -914,13 +948,15 @@ function MehrSheet({ abgang, onClose, onFertig }: { abgang: boolean; onClose: ()
       <button type="button" aria-label="Menü schließen" onClick={onClose}
         className={cn("scrim absolute inset-0", abgang ? "animate-scrim-zu" : "animate-scrim-auf")} />
       <div
+        ref={box}
+        tabIndex={-1}
         className={cn(
           // Höher als der Schirm wird das Blatt leicht (Admin-Zeile, drei
           // Gruppen, Safaris Werkzeugleiste): Ohne Deckel und eigenen Scroll
           // war oben die Konto-Zeile abgeschnitten, und weil der Hintergrund
           // eingefroren ist, ließ sich gar nichts mehr scrollen (Tims Befund
           // 21.10.2026). `overscroll-contain` hält den Schwung im Blatt.
-          "absolute inset-x-0 bottom-0 overflow-y-auto overscroll-contain rounded-t-[20px] bg-card px-4 pt-2 shadow-[0_-18px_50px_-12px_rgba(2,32,71,0.45)]",
+          "absolute inset-x-0 bottom-0 overflow-y-auto overscroll-contain rounded-t-[20px] bg-card outline-none px-4 pt-2 shadow-[0_-18px_50px_-12px_rgba(2,32,71,0.45)]",
           abgang ? "animate-sheet-zu" : "animate-sheet-auf",
         )}
         onAnimationEnd={(e) => {
@@ -983,9 +1019,14 @@ function MehrSheet({ abgang, onClose, onFertig }: { abgang: boolean; onClose: ()
           <MehrKicker>Für dich</MehrKicker>
           {/* Direkt hinter „Themen" in der Tab-Leiste gedacht: Die Abos sind
               die zweite Art, dem Rat zu folgen, und hatten seit dem Split vom
-              28.08.2026 keinen eigenen Weg mehr auf dem Telefon. */}
-          <MehrZeile href="/abos" icon={Bell} label="Ausschuss-Abos" onClose={onClose} />
-          <MehrZeile href="/bookmarks" icon={Bookmark} label="Merkliste" onClose={onClose} />
+              28.08.2026 keinen eigenen Weg mehr auf dem Telefon. Mit
+              `bescheid` sind beide Reiter hinter „Verfolgt" in der Leiste. */}
+          {!following && (
+            <>
+              <MehrZeile href="/abos" icon={Bell} label="Ausschuss-Abos" onClose={onClose} />
+              <MehrZeile href="/bookmarks" icon={Bookmark} label="Merkliste" onClose={onClose} />
+            </>
+          )}
           {notizen && user && <MehrZeile href="/notizen" icon={NotebookPen} label="Meine Notizen" onClose={onClose} />}
           <MehrZeile href="/quiz" icon={Trophy} label="Quiz" onClose={onClose} />
           {darfAdmin(user) && (

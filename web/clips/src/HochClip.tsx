@@ -7,15 +7,20 @@
 // er zeigt. Gilt für den Browser am Telefon (`ort: "browser"`) und die App.
 //
 // Ohne Lupe: Der Inhalt ist hier schon so groß wie im Original. Was gemeint
-// ist, hebt das Spotlight hervor; der Untertitel steht oben oder unten, je
-// nachdem, wo im Schritt getippt wird — nie über dem, worum es geht.
+// ist, hebt das Spotlight hervor; der Hinweis steht über oder unter der
+// Stelle, an der etwas passiert (Hinweis.tsx).
 import React from "react";
 import {
-  AbsoluteFill, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig,
+  AbsoluteFill, Freeze, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig,
 } from "remotion";
 import { C, INTER } from "./theme";
-import { Hintergrund, Intro, Outro, Untertitel, ease, huelle } from "./Bausteine";
-import type { Beat, ClipProps } from "./typen";
+import {
+  Hintergrund, Intro, Outro, ease, huelle, openerExit, openerFocus, openerFrames, openerSeconds,
+} from "./Bausteine";
+import { Hinweis } from "./Hinweis";
+import { Klicks } from "./Klick";
+import { Raffer } from "./Raffer";
+import type { Beat, Box, ClipProps, Ort } from "./typen";
 
 export const INTRO_HOCH = 2.4;
 export const OUTRO_HOCH = 2.6;
@@ -35,7 +40,7 @@ function Aufnahme({ props, t }: { props: ClipProps; t: number }) {
   let fokus = { x: W / 2, y: H / 2 };
   for (const b of beats) {
     if (b.tap || b.lupe) continue;
-    const w = huelle(t, b.t, 0.6, 1.6, 0.8);
+    const w = huelle(t, b.t - (b.halt ?? 0), 0.6, (b.halt ?? 0) + 1.6, 0.8);
     if (w > gewicht) { gewicht = w; fokus = { x: b.x, y: b.y }; }
   }
   const zoom = 1 + 0.08 * gewicht;
@@ -47,7 +52,8 @@ function Aufnahme({ props, t }: { props: ClipProps; t: number }) {
     const w = b.lupe ? huelle(t, b.t, 0.3, b.lupe - 0.2, 0.3)
       // Beim Tipp mit dem Tipp aus: Gleich danach lädt die neue Seite, und
       // ein Rahmen über einer leeren Fläche sah aus wie ein Fehler.
-      : b.tap ? huelle(t, b.t, 0.5, 0.0, 0.12) : huelle(t, b.t, 0.5, 1.6, 0.5);
+      : b.tap ? huelle(t, b.t - (b.halt ?? 0), 0.7, (b.halt ?? 0) + 0.08, 0.2)
+      : huelle(t, b.t - (b.halt ?? 0), 0.5, (b.halt ?? 0) + 1.6, 0.5);
     if (w > spot) { spot = w; aktiv = b; }
   }
   const box = aktiv?.box ?? null;
@@ -55,7 +61,6 @@ function Aufnahme({ props, t }: { props: ClipProps; t: number }) {
   // der Simulator echte (1206) — Welle und Rahmen wachsen mit.
   const k = W / 390;
   const pad = 5 * k;
-  const wellen = beats.filter((b) => b.tap && t >= b.t && t < b.t + 0.9);
 
   return (
     <div style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
@@ -71,16 +76,34 @@ function Aufnahme({ props, t }: { props: ClipProps; t: number }) {
             outline: `${2 * k}px solid ${C.signal}`, opacity: spot,
           }} />
         )}
-        {wellen.map((b, i) => {
-          const p = (t - b.t) / 0.9;
-          const r = 22 * k * (0.45 + p);
-          return (
-            <div key={i} style={{
-              position: "absolute", left: b.x - r, top: b.y - r, width: 2 * r, height: 2 * r, borderRadius: "50%",
-              border: `${3 * k}px solid ${C.signal}`, background: "rgba(255,255,255,.22)", opacity: 1 - p,
-            }} />
-          );
-        })}
+        <Klicks beats={beats} t={t} k={k} finger />
+      </div>
+    </div>
+  );
+}
+
+/** The strongest picture first (see `Opener` in WebClip.tsx); it leaves
+ *  downwards, as the recording does at the end. */
+function Opener({ props }: { props: ClipProps }) {
+  const { fps, height: HOEHE } = useVideoConfig();
+  const t = useCurrentFrame() / fps;
+  const { width: W, height: H, opener } = props.timeline;
+  if (!opener) return null;
+  const { weg } = openerExit(t);
+  const s = BREITE_HOCH / W;
+  return (
+    <div style={{
+      position: "absolute", left: 0, top: 0, width: BREITE_HOCH, height: HOEHE, overflow: "hidden", borderRadius: 64 * Math.min(1, weg * 4),
+      transform: `translateY(${weg * HOEHE * 1.05}px) scale(${1 - 0.12 * weg})`,
+      boxShadow: "0 50px 100px -40px rgba(2,32,64,.6)",
+    }}>
+      <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, transform: `scale(${s})`, transformOrigin: "0 0" }}>
+        <div style={{
+          position: "absolute", width: W, height: H, transformOrigin: openerFocus(props.timeline, 1.06),
+          transform: `scale(${1 + 0.05 * t})`,
+        }}>
+          <OffthreadVideo src={staticFile(props.video)} trimBefore={Math.round(opener.t * fps)} style={{ width: W, height: H }} muted />
+        </div>
       </div>
     </div>
   );
@@ -90,44 +113,41 @@ export const HochClip: React.FC<ClipProps> = (props) => {
   const frame = useCurrentFrame();
   const { fps, height: HOEHE } = useVideoConfig();
   const t = frame / fps;
-  const { width: W, height: H, duration, beats, steps } = props.timeline;
+  const { width: W, height: H, duration } = props.timeline;
   const s = BREITE_HOCH / W;
-  const tv = t - INTRO_HOCH;
-  const ende = INTRO_HOCH + duration;
+  const intro = INTRO_HOCH + openerSeconds(props.timeline);
+  const { dauer: openerDauer, titelAb } = openerFrames(fps);
+  const mitOpener = Boolean(props.timeline.opener);
+  const tv = t - intro;
+  const ende = intro + duration;
   // Die Aufnahme läuft in ganzen Bildern, und das Schlussbild übernimmt im
   // ersten Bild danach. Bis 11/2026 kam es erst ab `t >= ende`: Bei krummer
   // Länge lag ein Bild dazwischen, in dem keins von beiden stand — ein
   // leeres Fenster, Tims „Flackern“ (08.11.2026).
-  const aufnahmeVon = Math.round(INTRO_HOCH * fps);
+  const aufnahmeVon = Math.round(intro * fps);
   const aufnahmeBilder = Math.round(duration * fps);
   const schlussbild = frame >= aufnahmeVon + aufnahmeBilder;
   const opt = { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease } as const;
-  const rein = interpolate(t, [INTRO_HOCH - 0.5, INTRO_HOCH + 0.15], [0, 1], opt);
+  const rein = interpolate(t, [intro - 0.5, intro + 0.15], [0, 1], opt);
   const raus = interpolate(t, [ende, ende + 0.7], [0, 1], opt);
-  const introWeg = interpolate(t, [INTRO_HOCH - 0.5, INTRO_HOCH], [1, 0], opt);
+  const introWeg = interpolate(t, [intro - 0.5, intro], [1, 0], opt) * (mitOpener ? openerExit(t).titel : 1);
 
-  // Untertitel je Schritt oben oder unten: unten, sobald im Schritt etwas
-  // im oberen Drittel angetippt oder angesehen wird — sonst oben (unten
-  // stehen am Telefon Tab-Leiste und Lotti, und die sind oft das Ziel).
-  const oben = (i: number) => {
-    const von = steps[i]?.t ?? 0;
-    const bis = steps[i + 1]?.t ?? Infinity;
-    const imSchritt = beats.filter((b) => b.t >= von - 0.2 && b.t < bis);
-    const obenGetippt = imSchritt.some((b) => (b.box ? b.box.y + b.box.h / 2 : b.y) < H * 0.34);
-    return obenGetippt ? null : 70;
-  };
+  const lage = (o: Ort): Box => ({ x: o.box.x * s, y: o.box.y * s, w: o.box.w * s, h: o.box.h * s });
 
   // Im Outro schrumpft das letzte Bild nach unten, der Weg steht darüber.
   const kleinS = 1 - 0.5 * raus;
   const kleinY = raus * HOEHE * 0.2;
-  const p = spring({ frame: frame - Math.round((INTRO_HOCH - 0.5) * fps), fps, config: { damping: 18 } });
+  const p = spring({ frame: frame - Math.round((intro - 0.5) * fps), fps, config: { damping: 18 } });
 
   return (
     <AbsoluteFill style={{ fontFamily: INTER }}>
       <Hintergrund />
-      {t < INTRO_HOCH + 0.1 && <Intro meta={props} deckkraft={introWeg} hoch />}
+      {t < intro + 0.1 && (
+        <Sequence from={mitOpener ? titelAb : 0} layout="none"><Intro meta={props} deckkraft={introWeg} hoch /></Sequence>
+      )}
+      {mitOpener && <Sequence durationInFrames={openerDauer} layout="none"><Opener props={props} /></Sequence>}
 
-      {t >= INTRO_HOCH - 0.6 && (
+      {t >= intro - 0.6 && (
         <div style={{
           position: "absolute", left: 0, top: 0, width: BREITE_HOCH, height: HOEHE, overflow: "hidden",
           opacity: rein, borderRadius: 64 * (1 - p) + 54 * raus,
@@ -135,6 +155,9 @@ export const HochClip: React.FC<ClipProps> = (props) => {
           boxShadow: raus > 0 ? "0 50px 100px -40px rgba(2,32,64,.6)" : undefined,
         }}>
           <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, transform: `scale(${s})`, transformOrigin: "0 0" }}>
+            {frame < aufnahmeVon && (
+              <Freeze frame={0}><OffthreadVideo src={staticFile(props.video)} style={{ width: W, height: H }} muted /></Freeze>
+            )}
             <Sequence from={aufnahmeVon} durationInFrames={aufnahmeBilder} layout="none">
               <Aufnahme props={props} t={tv} />
             </Sequence>
@@ -144,7 +167,11 @@ export const HochClip: React.FC<ClipProps> = (props) => {
       )}
 
       {tv >= 0 && tv < duration && (
-        <Untertitel steps={steps} t={tv} farbeName={props.farbe} unten={170} oben={oben} breite={1020} schrift={46} />
+        <Raffer raffer={props.timeline.raffer} t={tv} breite={BREITE_HOCH} schrift={38} rand={36} tief={0.37} lage={(box) => lage({ box })} />
+      )}
+      {tv >= 0 && tv < duration && (
+        <Hinweis notizen={props.timeline.hinweise} t={tv} farbeName={props.farbe} lage={lage} ruhe={150}
+          masse={{ breite: BREITE_HOCH, hoehe: HOEHE, schrift: 48, zeile: 760, rand: 36 }} />
       )}
       {t >= ende && <Outro meta={props} ab={Math.round((ende + 0.3) * fps)} deckkraft={raus} hoch />}
     </AbsoluteFill>

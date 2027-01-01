@@ -8,17 +8,47 @@ export type Beat = {
   t: number; x: number; y: number; tap: boolean; box: Box | null;
   /** Lupe: so viele Sekunden steht das Ziel vergrößert daneben. */
   lupe?: number;
+  /** The picture stood still for so many seconds before `t`, so that the note
+   *  could be read: camera and spotlight have been there since then. */
+  halt?: number;
 };
+
+export type Seite = "rechts" | "links" | "oben" | "unten";
+
+/** A place where something happens: `box` in pixels of the recording. */
+export type Ort = {
+  box: Box; seite?: Seite;
+  /** The place is the magnified card, not the original. */
+  lupe?: boolean;
+  /** `bei()`: the camera is not on it. */
+  fest?: boolean;
+};
+
+/** The note of a step (`place_notes` in scripts/release_clips.py): from the
+ *  arrival at its place until the click, never shorter than it takes to read. */
+export type Notiz = {
+  nr: number; text: string; von: number; bis: number;
+  ort?: Ort;
+  /** Other places of the same step on the same page: keep them free. */
+  frei?: Ort[];
+};
+
+/** A wait that runs as a time lapse (`raffe()`); the badge stands at `box`. */
+export type Raffung = { von: number; bis: number; box?: Box };
 
 export type Zeitachse = {
   width: number;
   height: number;
   duration: number;
   beats: Beat[];
-  /** `say()` des Drehbuchs: ab `t` steht dieser Schritt als Untertitel. */
+  /** `say()` des Drehbuchs: ab `t` steht dieser Schritt im Bild. */
   steps: { t: number; text: string }[];
+  hinweise: Notiz[];
+  raffer: Raffung[];
   navigations: { t: number; url: string }[];
   startUrl: string;
+  /** The moment that also opens the clip, and what the camera looks at (`opener()`). */
+  opener?: { t: number; box: Box | null } | null;
   /** Die Bahn des Zeigers: Stützpunkte, dazwischen die Kurve `ruck`
    *  (Zeiger.tsx). Fehlt in App-Clips — der Simulator hat keinen Zeiger. */
   pointer?: { t: number; x: number; y: number }[];

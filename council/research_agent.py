@@ -450,7 +450,7 @@ class Tools:
                 + " · ".join(_one_line(p.get("title"), 60) for p in rows[:2]))
 
     def read_session(self, session: str = "", **_: Any) -> tuple[str, str]:
-        from council import qa, vorlagen as vorlagen_mod
+        from council import course, qa, vorlagen as vorlagen_mod
         sitzungen = qa.finde_sitzungen(self.store, session)[:2]
         if not sitzungen:
             return (f"Keine Sitzung gefunden zu „{session}“. Nenne Gremium und Datum.",
@@ -492,7 +492,7 @@ class Tools:
                         zeilen.append(rest)
                     teile.append(
                         f"{kopf}: noch keine Beschlüsse (Protokoll steht aus), "
-                        f"aber {len(agenda)} öffentliche Tagesordnungspunkte"
+                        f"aber {course.item_counts(agenda)[0]} öffentliche Tagesordnungspunkte"
                         + (" (→ = vorläufiges Ergebnis aus der Ratsübertragung, so benennen)" if video else "")
                         + ":\n" + "\n".join(zeilen))
                 else:

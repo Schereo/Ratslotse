@@ -24,7 +24,7 @@ import { Loader2 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AuthShell } from "@/components/auth-shell";
 import { NotizSchloss, type Offen } from "@/components/notiz/notiz-schloss";
-import { OFFEN_KEY } from "@/components/notiz/meine-notiz";
+import { openNoteNext } from "@/lib/notizen";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useAppConfig, featureAktiv } from "@/lib/features";
@@ -36,18 +36,18 @@ import type { ApiAntwort } from "@/lib/vertrag";
 
 type Info = ApiAntwort<"/note-invites/{invite_id}">;
 
+/** Gleich in den Reiter „Meine Notiz“ (`useDetailTabs`). */
 const zielHref = (i: Pick<Info, "target_kind" | "target_key">) => {
-  if (i.target_kind === "decision") return decisionHref(Number(i.target_key));
+  if (i.target_kind === "decision") return `${decisionHref(Number(i.target_key))}#notiz`;
   const [ksinr, nr] = i.target_key.split("|");
-  return punktHref(Number(ksinr), nr);
+  return `${punktHref(Number(ksinr), nr)}#notiz`;
 };
 
-/** Nach dem Beitreten: im Punkt gleich den Notiz-Reiter zeigen — und den
- *  Einrichtungs-Assistenten eines neuen Kontos erst beim nächsten Besuch
- *  (`components/onboarding-gate.tsx`): Wer eingeladen wurde, will zuerst die Notiz. */
+/** Nach dem Beitreten: der Einrichtungs-Assistent eines neuen Kontos erst beim
+ *  nächsten Besuch (`components/onboarding-gate.tsx`): Wer eingeladen wurde,
+ *  will zuerst die Notiz. */
 function merken() {
   try {
-    sessionStorage.setItem("ratslotse:punkt-reiter", "note");
     sessionStorage.setItem(EINRICHTUNG_SPAETER, "1");
   } catch { /* privat */ }
 }
@@ -107,13 +107,13 @@ function AdressEinladung({ id }: { id: string }) {
   if (info === null) {
     return (
       <AuthShell title="Gemeinsame Notiz">
-        <p className="text-sm text-foreground">{fehler ?? "Diese Einladung gilt nicht mehr."}</p>
+        <p className="text-sm text-foreground">{fehler ?? "Diese Einladung gilt nicht mehr oder ging an ein anderes Konto."}</p>
       </AuthShell>
     );
   }
   const worum = info.target_title ? `„${info.target_title}“` : "einem Tagesordnungspunkt";
   const oeffnen = (noteId: string) => {
-    try { sessionStorage.setItem(OFFEN_KEY, noteId); } catch { /* privat */ }
+    openNoteNext(noteId);
     merken();
     router.push(zielHref(info));
   };
@@ -261,7 +261,7 @@ function LinkEinladung({ id }: { id: string }) {
         return;
       }
       geheimnisVergessen(id);
-      try { sessionStorage.setItem(OFFEN_KEY, info.note_id); } catch { /* privat */ }
+      openNoteNext(info.note_id);
       merken();
       router.push(zielHref(info));
     } catch (e) {
@@ -292,7 +292,7 @@ function LinkEinladung({ id }: { id: string }) {
   if (info === null) {
     return (
       <AuthShell title="Gemeinsame Notiz">
-        <p className="text-sm text-foreground">{fehler ?? "Diese Einladung gilt nicht mehr."}</p>
+        <p className="text-sm text-foreground">{fehler ?? "Diese Einladung gilt nicht mehr oder ging an ein anderes Konto."}</p>
       </AuthShell>
     );
   }
@@ -304,7 +304,7 @@ function LinkEinladung({ id }: { id: string }) {
       </p>
       {info.already_member ? (
         <p className="mt-4">
-          <Link href={zielHref(info)} onClick={() => { try { sessionStorage.setItem(OFFEN_KEY, info.note_id); } catch { /* privat */ } merken(); }}
+          <Link href={zielHref(info)} onClick={() => { openNoteNext(info.note_id); merken(); }}
             className="inline-flex h-11 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">
             Du bist schon dabei — zur Notiz
           </Link>

@@ -11,7 +11,9 @@ Pure functions on the text and a date, no database:
 
 - :func:`periods_in` — the date ranges a question may mean, best first;
 - :func:`first_session_since` — the start of the council term when the
-  question asks for its first session.
+  question asks for its first session;
+- :func:`year_in_review` — the year when the question asks for everything the
+  council decided in it.
 """
 from __future__ import annotations
 
@@ -124,3 +126,51 @@ def first_session_since(question: str, today: date) -> str | None:
             return None
         start = date(year, 11, 1)
     return start.isoformat()
+
+
+#: The words of "Was hat der Rat dieses Jahr beschlossen?" in all its wordings.
+#: One word that is not here may be a subject ("Welche Bebauungspläne hat der
+#: Rat 2026 beschlossen?"), another verb ("abgelehnt") or a count ("wie
+#: viele"), and the question keeps its usual way.
+_REVIEW_WORDS = frozenset("""
+    was welche hat haben hatte wurde wurden worden sind waren gab es
+    der die das den des dem rat rats rates stadtrat stadtrats stadtrates
+    stadt oldenburg oldenburger in im vom von
+    beschluesse beschlossen ratsbeschluesse
+    entschieden entscheidungen gefasst getroffen verabschiedet
+    jahr jahres dieses diesem laufenden letztes letzten vergangenes vergangenen voriges vorigen
+    alles so denn eigentlich bisher schon bereits insgesamt wichtige wichtigen wichtigste wichtigsten
+""".split())
+#: "Wurde das 2026 schon beschlossen?" means one thing the reader has in mind,
+#: and "Ja, der Rat hat 2026 …" would be the wrong answer: only an open question
+#: or a heading in the plural asks for the whole year.
+_OPEN = re.compile(r"\b(?:was|welche|(?:rats)?beschluesse|entscheidungen)\b")
+_ONE_THING = re.compile(r"^(?:wurden?|worden|hat|haben|hatte|sind|waren)\b|\bdas\b(?! wichtigste\b)")
+_COUNCIL = re.compile(r"\b(?:(?:stadt)?rat(?:e?s)?\b|ratsbeschl)")
+_DECIDED = re.compile(r"\b(?:rats)?(?:beschl|entsch|verabschiedet)")
+_THIS_YEAR = re.compile(r"\b(?:dieses|diesem|laufenden) jahr(?:es)?\b")
+_LAST_YEAR = re.compile(r"\b(?:letzt|vergangen|vorig)e[sn] jahr(?:es)?\b")
+
+
+def year_in_review(question: str, today: date) -> int | None:
+    """This year or the last one, when the question asks for the council's
+    decisions of that year and names no subject; else ``None``.
+
+    Older years keep the similarity search: it is no better there, but nobody
+    is misled about what is still missing."""
+    words = falte(question).split()
+    text = " ".join(words)
+    years = {int(w) for w in words if _YEAR.fullmatch(w)}
+    if (not _DECIDED.search(text) or not _OPEN.search(text) or _ONE_THING.search(text)
+            or any(w not in _REVIEW_WORDS and not _YEAR.fullmatch(w) for w in words)):
+        return None
+    if not years:
+        years = ({today.year} if _THIS_YEAR.search(text) else set()) | (
+            {today.year - 1} if _LAST_YEAR.search(text) else set())
+    year = years.pop() if len(years) == 1 else None
+    return year if year in (today.year, today.year - 1) else None
+
+
+def names_council(question: str) -> bool:
+    """Whether the question names the council ("der Rat", "Ratsbeschlüsse")."""
+    return bool(_COUNCIL.search(falte(question)))

@@ -1352,6 +1352,11 @@ class CitiesStore:
         Eine Abfrage statt zwölf: Die Seite zeigt alle Felder nebeneinander,
         und zwölf Rundreisen für zwölf Kacheln wären genau die Sorte
         Frontend-Logik, die nicht ins Frontend gehört.
+
+        **Die Zahlen je Stand zählt die Liste selbst** (``_IDEEN_JE_STATUS``):
+        nur Vorschläge, je Stadt und Idee einer. Bis 12/2026 zählte diese
+        Abfrage jede beurteilte Vorlage, und „Verkehr: 2034 fehlen" öffnete
+        eine Liste mit 1228.
         """
         c_ann, c_ver = self.IDEEN_CLASSIFY
         f_ann, f_ver = self.IDEEN_FIT
@@ -1360,14 +1365,7 @@ class CitiesStore:
         # ALLE Felder; mit dem Index gruppierte der Planer über ihn und wurde
         # langsamer (gemessen 11/2026: 103 → 135 bis 172 ms, mit `+` 91 ms).
         rows = self._conn.execute(
-            "SELECT +json_extract(c.payload, '$.field') AS field, COUNT(*) AS total, "
-            "  SUM(json_extract(f.payload,'$.status')='missing') AS missing, "
-            "  SUM(json_extract(f.payload,'$.status')='partial') AS partial, "
-            "  SUM(json_extract(f.payload,'$.status')='present') AS present, "
-            # Ohne diese Zeile ginge die Rechnung nicht mehr auf: `total`
-            # zählt alle, `missing + partial + present` nur noch einen Teil.
-            # Eine Summe, die nicht stimmt, ist schlimmer als eine fehlende.
-            "  SUM(json_extract(f.payload,'$.status')='not_applicable') AS not_applicable, "
+            "SELECT +json_extract(c.payload, '$.field') AS field, "
             # Wie viele Ideen dieses Feldes liegen in mindestens ZWEI anderen
             # Städten und fehlen Oldenburg? Das ist die Zahl, nach der ein
             # Themenfeld interessant ist — vorher stand hier „lohnt sich",
@@ -1390,9 +1388,19 @@ class CitiesStore:
             "JOIN annotations c ON c.object_kind='paper' AND c.object_id=p.id "
             "  AND c.annotator=? AND c.version=? "
             "WHERE p.body_id != 'oldenburg' AND +field IS NOT NULL "
-            "GROUP BY 1 ORDER BY multi_city DESC, missing DESC, total DESC",
-            (f_ann, f_ver, c_ann, c_ver))
-        return [dict(r) for r in rows]
+            "GROUP BY 1",
+            (f_ann, f_ver, c_ann, c_ver)).fetchall()
+        out = []
+        for r in rows:
+            zahl = {z["status"]: int(z["n"]) for z in self._conn.execute(
+                self._IDEEN_JE_STATUS, self._ideen_args(r["field"], (), None))}
+            if not zahl:
+                continue  # Nur Antworten und Berichte: Die Liste wäre leer.
+            out.append({"field": r["field"], "total": sum(zahl.values()),
+                        # `not_applicable` gehört dazu, sonst ginge die Summe nicht auf.
+                        **{s: zahl.get(s, 0) for s in ("missing", "partial", "present", "not_applicable")},
+                        "multi_city": r["multi_city"]})
+        return sorted(out, key=lambda z: (-z["multi_city"], -z["missing"], -z["total"]))
 
     def annotations_missing(self, object_kind: str, annotator: str, version: str,
                             body_id: str | None = None, limit: int | None = None,
@@ -2011,13 +2019,15 @@ class CitiesStore:
         return (row[0], row[1]) if row else (None, None)
 
     def idea_group_counts(self, model: str, version: str, min_cities: int,
-                          oldenburg: Sequence[str] = ()) -> dict[str, int]:
-        """Themenfeld → Zahl der Bewegungen — für die Kacheln der Übersicht.
+                          oldenburg: Sequence[str] = (), q: str = "") -> dict[str, int]:
+        """Themenfeld → Zahl der Bewegungen — für die Feld-Chips.
 
-        Mit ``oldenburg`` nur die mit diesem Urteil — dieselbe Vorgabe wie die
-        Liste, sonst verspräche die Kachel mehr, als die Liste dann zeigt.
+        Mit ``oldenburg`` und ``q`` unter denselben Filtern wie die Liste,
+        sonst verspräche der Chip mehr, als die Liste dann zeigt.
         """
         f_ann, f_ver = self.IDEEN_IDEA_FIT
+        q = (q or "").strip()
+        treffer = self._bewegungen_treffer(model, version, q) if q else []
         status = ("," + ",".join(oldenburg) + ",") if oldenburg else ""
         return {r[0]: int(r[1]) for r in self._conn.execute(
             "SELECT g.field, COUNT(*) FROM idea_groups g "
@@ -2027,8 +2037,11 @@ class CitiesStore:
             "WHERE g.model=? AND g.version=? AND g.stable=1 AND g.cities >= ? "
             "  AND g.field IS NOT NULL "
             "  AND (? = '' OR instr(?, ',' || json_extract(j.payload, '$.status') || ',') > 0) "
+            "  AND (? = 0 OR g.cluster_id IN (SELECT value FROM json_each(?)) "
+            "       OR lower(g.label) LIKE ?) "
             "GROUP BY g.field",
-            (f_ann, f_ver, model, version, min_cities, status, status))}
+            (f_ann, f_ver, model, version, min_cities, status, status,
+             1 if q else 0, json.dumps(treffer), "%" + q.lower() + "%" if q else ""))}
 
     def idea_group_verdict_counts(self, model: str, version: str, *,
                                   field: str | None = None, min_cities: int = 2,

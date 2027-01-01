@@ -12,7 +12,10 @@ export const Titelbild: React.FC<TitelbildProps> = (p) => {
   // Ausschnitt: die obere linke Ecke der Aufnahme, so breit, dass das Fenster
   // 920 px misst — man erkennt die Seite, ohne Kleingedrucktes zu brauchen.
   const fensterB = 920;
-  const fensterH = 690;
+  const bildH = (p.hoehe / p.breite) * fensterB;
+  // Never taller than the picture inside: a fixed 690 left a white strip
+  // below every 16:10 recording.
+  const fensterH = Math.min(690, 40 + bildH);
   return (
     <AbsoluteFill style={{
       background: `radial-gradient(900px 700px at 30% 15%, color-mix(in srgb, ${f} 55%, white) 0%, ${f} 70%)`,
@@ -32,11 +35,11 @@ export const Titelbild: React.FC<TitelbildProps> = (p) => {
           {["#ff5f57", "#febc2e", "#28c840"].map((c) => <div key={c} style={{ width: 12, height: 12, borderRadius: 6, background: c }} />)}
         </div>
         <Img src={staticFile(p.bild)} style={{
-          width: fensterB, height: (p.hoehe / p.breite) * fensterB, display: "block",
+          width: fensterB, height: bildH, display: "block",
         }} />
       </div>
       {p.lotti && (
-        <Img src={staticFile(p.lotti)} style={{ position: "absolute", right: 40, top: 560, width: 300 }} />
+        <Img src={staticFile(p.lotti)} style={{ position: "absolute", right: 40, top: fensterH - 130, width: 300 }} />
       )}
     </AbsoluteFill>
   );

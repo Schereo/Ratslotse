@@ -53,8 +53,8 @@ AREAS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("district", "Mein Viertel", ("/viertel",)),
     ("ideas", "Ideen anderer Städte", ("/council/ideen", "/council/ideen/bewegung")),
     ("budget", "Haushalt", tuple(r for r in sorted(seitenaufrufe.ROUTEN) if r.startswith("/haushalt"))),
-    ("tools", "Werkzeuge", ("/werkzeuge", "/werkzeuge/mehrheiten", "/werkzeuge/mappe")),
-    ("topics", "Themen", ("/topics",)),
+    ("tools", "Werkzeuge", ("/werkzeuge", "/werkzeuge/mehrheiten", "/werkzeuge/sitzungsvorbereitung")),
+    ("topics", "Themen", ("/topics", "/topics/vorgaenge")),
     ("subscriptions", "Abos", ("/abos",)),
     ("bookmarks", "Merkliste", ("/bookmarks",)),
     ("notes", "Notizen", ("/notizen", "/notiz-einladung")),
@@ -74,8 +74,8 @@ AREAS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
 NO_AREA: frozenset[str] = frozenset({
     "/", "/login", "/register", "/forgot-password", "/reset-password", "/verify-email", "/abmelden", "/folgen",
     "/impressum", "/datenschutz", "/barrierefreiheit", "/oauth/freigeben", "/g",
-    # The link in the Instagram profile.
-    "/insta",
+    # For guests: signed-in readers of /analyse land on the analysis.
+    "/analyse", "/insta",
     seitenaufrufe.ANDERE,
 })
 

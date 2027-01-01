@@ -2,7 +2,7 @@ import { Fragment, Schema, Slice, type Node } from "@tiptap/pm/model";
 import { EditorState, TextSelection } from "@tiptap/pm/state";
 import { history, undo } from "@tiptap/pm/history";
 import { describe, expect, it } from "vitest";
-import { NOTE_LIMIT, NoteLimit } from "./note-limit";
+import { NOTE_LIMIT, NoteLimit, cutPaste } from "./note-limit";
 
 /* The limit once deleted what others had written (23.12.2026). What counts
    here: whatever is refused or cut, the text from before stays complete. */
@@ -66,5 +66,16 @@ describe("Höchstlänge einer Notiz", () => {
     expect(f.text).toBe("");
     f.zurueck();
     expect(f.text).toBe(lang);
+  });
+
+  it("kürzt schon vor dem Einfügen, über Absätze hinweg und nicht mitten im Emoji", () => {
+    const d = doc("erste", "zweite 🌳 Zeile", "dritte");
+    const ganz = d.slice(1, d.content.size - 1);
+    const text = (s: Slice) => s.content.textBetween(0, s.content.size, "|");
+    expect(cutPaste(ganz, 100)).toBe(ganz);
+    expect(text(cutPaste(ganz, 11))).toBe("erste|zweite");
+    expect(text(cutPaste(ganz, 13))).toBe("erste|zweite ");
+    expect(text(cutPaste(ganz, 14))).toBe("erste|zweite 🌳");
+    expect(cutPaste(ganz, 0)).toBe(Slice.empty);
   });
 });

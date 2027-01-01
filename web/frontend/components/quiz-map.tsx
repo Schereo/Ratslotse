@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { Map as LeafletMap, GeoJSON as LGeoJSON, Path } from "leaflet";
+import { loadLeaflet } from "@/lib/leaflet";
 import "leaflet/dist/leaflet.css";
 import { loadOrtsbereiche } from "@/lib/districts";
 import { cn } from "@/lib/utils";
@@ -79,7 +80,7 @@ export function QuizMap({ picked, solution, disabled, onPick, progress, classNam
     let resize: ResizeObserver | null = null;
     void (async () => {
       try {
-        const L = (await import("leaflet")).default;
+        const L = await loadLeaflet();
         if (cancelled || !ref.current || !ref.current.isConnected || mapRef.current) return;
         const el = ref.current;
         el.innerHTML = "";

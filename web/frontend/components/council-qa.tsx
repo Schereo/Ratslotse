@@ -35,10 +35,11 @@ import type { QaOrtPin } from "@/components/qa-orte-karte";
 // das Bild scrollt dabei auf ihre Unterkante.
 const QaOrteKarte = dynamic(() => import("@/components/qa-orte-karte"),
   { ssr: false, loading: () => <div className="h-44" aria-hidden /> });
-import { limitArt } from "@/lib/frage-limit";
+import { FRAGE_MAX, frageZaehler, limitArt } from "@/lib/frage-limit";
 import { tabellenAlsSaetze } from "@/lib/antwort-tabelle";
 import { QaSource } from "@/lib/types";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { FrageZaehler } from "@/components/frage-zaehler";
 import { chipEinloesen } from "@/lib/chip-frage";
 import { api, apiUrl } from "@/lib/api";
 import { sendAndForget } from "@/lib/send-and-forget";
@@ -670,7 +671,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
   const { user: konto } = useAuth();
   const [q, setQ] = useState("");
   /** Eine Chip-Frage, die auf die Einwilligung wartet (s. den ?q=-Effekt). */
-  const chipFrageRef = useRef<{ text: string; bezug?: Bezug } | null>(null);
+  const chipFrageRef = useRef<{ text: string; bezug?: Bezug; typed?: boolean } | null>(null);
   const einwilligungRef = useRef<HTMLDivElement | null>(null);
   /** Der Tagesordnungspunkt, von dessen Seite die Frage kam (`?ksinr=&top=`,
    *  Plan Sitzungsseite 3.10). Er reist als `screen.refs` mit, bis man ihn
@@ -716,9 +717,9 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
       // (lokal gemessen: leerer Composer unter der Einwilligungs-Karte).
       // Also vorbelegen und merken; sobald die Einwilligung steht, geht
       // sie von selbst raus (Effekt weiter unten).
-      chipFrageRef.current = { text: urlQ, bezug: neuerBezug ?? undefined };
+      chipFrageRef.current = { text: urlQ, bezug: neuerBezug ?? undefined, typed: ausChip === "typed" };
       setQ(urlQ);
-    } else void ask(urlQ, true, neuerBezug);
+    } else void ask(urlQ, ausChip === "tapped", neuerBezug);
     const params = new URLSearchParams(sp.toString());
     params.delete("q");
     params.delete("chip");
@@ -1013,7 +1014,12 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
     abortRef.current = null;
     ctrl.abort();
     setStep(null);
-    if (laufKey !== null) patchTurn(laufKey, { abgebrochen: true });
+    if (laufKey !== null) {
+      patchTurn(laufKey, { abgebrochen: true });
+      // Without a word of an answer the question goes back into the field.
+      const lauf = turns.find((t) => t.key === laufKey);
+      if (lauf && !lauf.answer.trim()) setQ((q) => q || lauf.question);
+    }
     setLaufKey(null);
   };
 
@@ -1430,17 +1436,17 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
    *  jeweils genau einen Weg. */
   /** Ein Klick auf einen Vorschlag — im Unterschied zum Tippen ins Feld. */
   /** Eine angetippte Frage stellen. `einmal`: ein Bezug nur für diese Frage. */
-  const frageStellen = (text: string, einmal?: Bezug) => {
+  const frageStellen = (text: string, einmal?: Bezug, typed = false) => {
     if (einstellung === null || einstellung === undefined) {
       // Die Einwilligung steht noch aus. `ask` schwiege, und der Tipp bliebe
       // ohne jede Wirkung (gemessen 21.12.2026: 0 Anfragen). Also ins Feld
       // damit, zur offenen Wahl blättern und nach ihr stellen (Effekt unten).
-      chipFrageRef.current = { text, bezug: einmal };
+      chipFrageRef.current = { text, bezug: einmal, typed };
       setQ(text);
       einwilligungRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    void (rechercheModus ? askDeep(text) : ask(text, true, einmal));
+    void (rechercheModus ? askDeep(text) : ask(text, !typed, einmal));
   };
 
   const neuesGespraech = () => {
@@ -1480,7 +1486,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
     const wartend = chipFrageRef.current;
     chipFrageRef.current = null;
     // Wer sie im Feld inzwischen umgeschrieben hat, schickt sie selbst ab.
-    if (q.trim() === wartend.text.trim()) frageStellen(wartend.text, wartend.bezug);
+    if (q.trim() === wartend.text.trim()) frageStellen(wartend.text, wartend.bezug, wartend.typed);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [einstellung]);
   const [gespraeche, setGespraeche] = useState<GespraechEintrag[]>([]);
@@ -2365,6 +2371,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
                 className="h-11 rounded-2xl border-0 bg-transparent px-3.5 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
                 placeholder={rechercheModus ? "Gründlich recherchieren …"
                   : turns.length > 0 ? "Anschlussfrage stellen …" : "Deine Frage …"}
+                maxLength={FRAGE_MAX} aria-describedby={frageZaehler(q) ? "qa-zaehler" : undefined}
                 value={q} onChange={(e) => setQ(e.target.value)} />
               <div className="flex items-center gap-2 px-2 pb-2">
                 <RechercheToggle aktiv={rechercheModus} frei={deepFrei} onToggle={toggleRecherche} />
@@ -2374,6 +2381,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
                   </span>
                 )}
                 <span className="flex-1" />
+                <FrageZaehler id="qa-zaehler" frage={q} />
                 {loading ? (
                   <Button type="button" variant="secondary" className="h-10 rounded-xl" onClick={stopAsking} aria-label="Antwort abbrechen">
                     <Square className="fill-current" /> Stopp
@@ -2777,6 +2785,14 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
         </div>
       )}
 
+      {/* Stopped before the first word: the block with the answer, and the
+          same note in it, is not there yet. */}
+      {turn.abgebrochen && !hatAntwort && !turn.research && (
+        <p role="status" className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <CircleSlash className="h-3.5 w-3.5 shrink-0" aria-hidden /> Abgebrochen, bevor eine Antwort da war.
+        </p>
+      )}
+
       {/* Laufender Schritt, solange noch kein Text streamt (RG ②). */}
       {loading && !hatAntwort && !turn.fehler && (
         <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border-2 border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
@@ -2829,7 +2845,7 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
               ankerPrefix={`qa-section-${turnIdx}`} />
           ) : (
           /* div statt p: die Antwort darf Listen (ul) enthalten. */
-          <div className="whitespace-pre-wrap text-lese text-foreground">
+          <div className="whitespace-pre-wrap break-words text-lese text-foreground">
             {/* 5a/I-01: Der Chip öffnet erst das Peek — nicht sofort wegspringen. */}
             <StromText text={turn.answer} live={Boolean(turn.live)}
               laeuft={Boolean(loading || deepLaeuft)}

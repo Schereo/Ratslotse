@@ -21,6 +21,7 @@ import {
   type Anker, type Bildschirm, type NaechsteSeite,
 } from "@/lib/assistentin";
 import { useAuth } from "@/lib/auth";
+import { FrageZaehler } from "@/components/frage-zaehler";
 import { GespraecheEinwilligung } from "@/components/gespraeche-einwilligung";
 import { decisionHref, fragenHref } from "@/lib/routes";
 import type { ElementFrage } from "./index";
@@ -1090,7 +1091,7 @@ export function LottiPanel({
                        `overflow-hidden` schneidet ihn der Rand ab, sobald das
                        Wort rechts steht (Tim, 22.09.2026). Der Bereich steht
                        um EINE Antwort: ein zweites Wort ersetzt das erste. */
-                    <GlossarAufklappBereich className="text-[13.5px] leading-relaxed text-foreground/90">
+                    <GlossarAufklappBereich className="break-words text-[13.5px] leading-relaxed text-foreground/90">
                       <LottiStrom t={t} laeuft={laden && i === turns.length - 1}
                         onSchreibt={meldeSchreibt} />
                     </GlossarAufklappBereich>
@@ -1271,17 +1272,9 @@ export function LottiPanel({
           placeholder="Frag mich zu dieser Seite …"
           aria-label="Frage an Lotti"
           aria-describedby={zaehler ? "lotti-zaehler" : undefined}
-          className="min-w-0 flex-1 bg-transparent text-[13.5px] text-foreground outline-none placeholder:text-muted-foreground"
+          className="min-w-0 flex-1 bg-transparent text-base maus:text-[13.5px] text-foreground outline-none placeholder:text-muted-foreground"
         />
-        {/* Erst nahe der Grenze, und dann ruhig: Mono, gedämpft — am Ende
-            in der Signalfarbe, weil dort jedes weitere Zeichen wegfällt. */}
-        {zaehler && (
-          <span id="lotti-zaehler" aria-live="polite"
-                className={cn("flex-none font-mono text-[10.5px] tabular-nums",
-                              [...frage].length >= FRAGE_MAX ? "text-signal-ink" : "text-muted-foreground")}>
-            {zaehler}
-          </span>
-        )}
+        <FrageZaehler id="lotti-zaehler" frage={frage} />
         {laden ? (
           <button
             type="button"

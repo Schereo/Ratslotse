@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
     : `Wie geht die ${name} aus? Tippe die Prozente der Kandidaturen und die Wahlbeteiligung. `;
   return {
     title: `Tippspiel — ${name} | Ratslotse`,
-    description: beschreibung + "Ohne Konto mitmachen und am Wahlabend die Rangliste verfolgen.",
+    description: beschreibung + "Mach mit und verfolge am Wahlabend die Rangliste.",
     openGraph: {
       type: "website",
       images: [VORSCHAUBILD],
@@ -29,8 +29,8 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: "Ratslotse",
       title: `Tippspiel — ${name}`,
       description: sitzwahl
-        ? `Wie geht die ${name} aus? Verteile die Sitze auf die Wahllisten und mach ohne Konto mit.`
-        : `Wie geht die ${name} aus? Tippe die Prozente und die Wahlbeteiligung — ohne Konto.`,
+        ? `Wie geht die ${name} aus? Verteile die Sitze auf die Wahllisten und mach mit.`
+        : `Wie geht die ${name} aus? Tippe die Prozente und die Wahlbeteiligung.`,
     },
   };
 }

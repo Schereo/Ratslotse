@@ -297,6 +297,37 @@ def test_recorder_does_not_repeat_existing_livestream_results():
     record.assert_not_called()
 
 
+def test_long_wait_is_not_a_python_process():
+    """Stunden vor der Sitzung darf kein Python-Prozess warten: Die
+    Deploy-Vorprüfung zählt ihn als laufenden Cron und bricht ab (21.12.2026:
+    vier Prod-Deploys, danach von Hand beendet — Sitzung ohne Mitschnitt)."""
+    jetzt = record_council_livestream.datetime.now(record_council_livestream.TZ)
+    spaeter = jetzt + record_council_livestream.timedelta(hours=3)
+    if spaeter.date() != jetzt.date():
+        pytest.skip("kurz vor Mitternacht gibt es heute keine spätere Sitzung")
+    store = mock.Mock()
+    store.sessions_needing_video_check.return_value = [{
+        "ksinr": 4702,
+        "session_date": jetzt.date().isoformat(),
+        "session_time": spaeter.strftime("%H:%M"),
+    }]
+    store.get_video_results.return_value = []
+
+    with mock.patch.object(record_council_livestream, "CouncilStore",
+                           return_value=store), \
+         mock.patch.object(record_council_livestream.os, "execv",
+                           side_effect=SystemExit) as execv, \
+         mock.patch.object(record_council_livestream.time, "sleep") as sleep, \
+         pytest.raises(SystemExit):
+        record_council_livestream.main()
+
+    sleep.assert_not_called()
+    programm, argv = execv.call_args.args
+    assert "python" not in Path(programm).name
+    assert "python" not in argv[0]
+    assert argv[-1].endswith("scripts/record_council_livestream.py")
+
+
 
 # ------------------------------------------------- Verzeichnis einer neuen Wahlperiode
 

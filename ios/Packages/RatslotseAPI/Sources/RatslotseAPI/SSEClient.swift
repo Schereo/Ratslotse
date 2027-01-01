@@ -18,6 +18,10 @@ public struct SSEEvent: Codable, Sendable, Equatable {
     /// The result line of a search-trail entry (`step` frame, see `SearchTrail`).
     public var detail: String? { fields["detail"]?.string }
     public var conversationID: Int? { fields["conversation_id"]?.int }
+    /// The frame names the conversation and says there is none: the server
+    /// could not store the round, usually because the conversation has been
+    /// deleted. A frame WITHOUT the key says nothing — then the open one stays.
+    public var conversationIsGone: Bool { fields["conversation_id"] == JSONValue.null }
     /// Die Kennung der Server-Kopie einer Antwort (done-Ereignis von `/ask`).
     /// Teilen geht nur über sie.
     public var answerID: String? { fields["answer_id"]?.string }

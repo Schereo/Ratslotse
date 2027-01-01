@@ -44,6 +44,8 @@
 //    zeigen (s. o.). Der Umschalter steht bewusst außerhalb der Grafik: Er
 //    wechselt die DATEN, nicht die Darstellung.
 
+import { AbrufFehler } from "@/components/abruf-fehler";
+import { AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, FileText } from "lucide-react";
@@ -551,7 +553,7 @@ function RahmenBlock({ row, herkunft, beschlossen, herkunftBeschlossen }: {
 
 export default function SchuldenPage() {
   // Geteilt mit `SchuldenLautPlan` weiter unten — eine Anfrage statt zwei.
-  const { data, loading } = useFetch<SchuldenDaten>(DEBT_URL, { shared: true });
+  const { data, loading, error, refetch } = useFetch<SchuldenDaten>(DEBT_URL, { shared: true });
   usePreload([BALANCE_SHEET_URL]);
   const planJahr = useDebtPlanYear();
   const { data: krediteDaten } = useFetch<KrediteDaten>("/council/budget/loans");
@@ -599,10 +601,11 @@ export default function SchuldenPage() {
       : undefined),
     [data, ansicht]);
 
+  if (gescheitert(data, error)) return <AbrufFehler error={error} onRetry={refetch} />;
   if (loading) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">
+    return <AbschnittLaedt>
       Schuldenzahlen werden geladen …
-    </div>;
+    </AbschnittLaedt>;
   }
   // Ohne eingelesene Zeitreihe gibt es diese Seite nicht — lieber ein
   // ehrlicher Hinweis als eine Seite voller Striche.
@@ -649,13 +652,13 @@ export default function SchuldenPage() {
             Schritt-Zeichen über dem Quelle-Knopf — die Spalte ist so hoch wie
             der Text, eine Unterkanten-Ausrichtung hätte nichts mehr zu tun. */}
         <div className="flex items-start justify-between gap-5">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <SchrittKicker href="/haushalt/schulden" />
             <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-[27px]">
               Schulden der Stadt
             </h1>
           </div>
-          <div className="flex flex-none flex-col items-end gap-2.5">
+          <div className="hidden flex-none flex-col items-end gap-2.5 sm:flex">
             <SchrittPfad href="/haushalt/schulden" />
             {quelleUrl && (
               <a href={quelleUrl} target="_blank" rel="noopener noreferrer"
@@ -687,7 +690,7 @@ export default function SchuldenPage() {
           return (
             <Seitenbuehne
               kicker={`Drei Zählweisen, eine Stadt · Stand 31.12.${st.year}`}
-              zahl={<><ZaehlZahl value={st.total / 1e6} nachkomma={1} />&#8239;Mio.&nbsp;€
+              zahl={<><span className="whitespace-nowrap"><ZaehlZahl value={st.total / 1e6} nachkomma={1} />&#8239;Mio.&nbsp;€</span>{" "}
                 im weitesten Begriff</>}
               sub={<>
                 {stufen.map((x, i) => (

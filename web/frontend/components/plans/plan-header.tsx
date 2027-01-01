@@ -279,7 +279,7 @@ export function PlanHeader({ plan, onStation, onPoint }: {
             )}
           </> : <>
             <span className="block font-medium text-foreground">{plan.report_state.label}</span>
-            {latest && <span className="block">zuletzt {formatDate(latest.date)}</span>}
+            {latest && plan.report_state.state !== "no_report_found" && <span className="block">zuletzt {formatDate(latest.date)}</span>}
             {plan.oral_report_count > 0 && <span className="block">davon {plan.oral_report_count} mündlich, ohne Text</span>}
           </>,
         },

@@ -15,6 +15,11 @@
  *   **Wischen nach unten schließt**, seitwärts wischen blättert;
  * - „<Feature> ausprobieren →" führt zum Feature und schließt den Spieler.
  *
+ * **Sound** (since 4.0.0): a clip with `media.sound` plays with music and
+ * effects, because someone clicked on play. The button next to × (or `m`)
+ * switches it off, and the device remembers that. A browser that refuses
+ * sound gets the clip muted; the button then says so and one click turns it on.
+ *
  * **Am Ende eines Clips steht erst ein Zwischenbild** (seit 10/2026): „Das
  * war …", „<Feature> ausprobieren →", „Als Nächstes: …" mit einem Balken, der
  * acht Sekunden läuft, dann kommt der nächste. Vorher begann er im selben
@@ -36,12 +41,12 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, X } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
 import {
-  kachelFarbe, nachDemEnde, seitenVerhaeltnis, ZWISCHENBILD_SEKUNDEN, type Highlight,
+  clipSoundWanted, kachelFarbe, nachDemEnde, rememberClipSound, seitenVerhaeltnis, ZWISCHENBILD_SEKUNDEN, type Highlight,
 } from "@/lib/neuigkeiten";
 import { cn } from "@/lib/utils";
-import { useTelefonBreite } from "@/lib/use-ultra";
+import { useFlachesFenster, useTelefonBreite } from "@/lib/use-ultra";
 
 /** Läuft die Person mit abgeschalteter Bewegung? Dann steht das Standbild
  *  statt des Clips, und am Ende schaltet nichts weiter. */
@@ -83,6 +88,12 @@ export function NeuigkeitenSpieler({ offen, folge, start, nebenbei, onGesehen, o
   // leert — Radix fragt erst NACH dem Ausblenden, wohin der Fokus soll.
   const ziel = useRef<HTMLElement | null>(null);
   useEffect(() => { if (rueckkehr) ziel.current = rueckkehr; }, [rueckkehr]);
+  // The keys hang on the dialog itself: focus leaves the content whenever a
+  // focused button goes away (the play button once the clip runs, the board
+  // between two clips), and Radix then parks it on the dialog. On an element
+  // inside it, the arrow keys and the space bar were dead from there on.
+  const flaeche = useRef<HTMLDivElement>(null);
+  const tasten = useRef<((e: React.KeyboardEvent) => void) | null>(null);
   return (
     <DialogPrimitive.Root open={offen} onOpenChange={(o) => { if (!o) onSchliessen(); }}>
       <DialogPrimitive.Portal>
@@ -90,9 +101,15 @@ export function NeuigkeitenSpieler({ offen, folge, start, nebenbei, onGesehen, o
             (der Entwurf hatte 92 %) schimmerte die Startseite als graue
             Schrift durch — neben einem Clip, der selbst Schrift zeigt. */}
         <DialogPrimitive.Overlay
-          className="fixed inset-0 z-[var(--level-dialog)] bg-[hsl(213_50%_7%)] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-buehne data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-abgang"
+          className="cinema fixed inset-0 z-[var(--level-dialog)] bg-[hsl(213_50%_7%)] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-buehne data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-abgang"
         />
         <DialogPrimitive.Content
+          ref={flaeche}
+          onKeyDown={(e) => tasten.current?.(e)}
+          // Not on the first button, which is „Schließen“: the space bar
+          // belongs to a focused button and would close the player instead of
+          // pausing the clip.
+          onOpenAutoFocus={(e) => { e.preventDefault(); flaeche.current?.focus({ preventScroll: true }); }}
           onCloseAutoFocus={(e) => {
             const el = ziel.current;
             if (!el?.isConnected) return;
@@ -105,7 +122,7 @@ export function NeuigkeitenSpieler({ offen, folge, start, nebenbei, onGesehen, o
             <Inhalt
               key={`${start}-${nebenbei}-${folge.length}`}
               folge={folge} start={start} nebenbei={nebenbei}
-              onGesehen={onGesehen} onSchliessen={onSchliessen}
+              onGesehen={onGesehen} onSchliessen={onSchliessen} tastenRef={tasten}
             />
           )}
         </DialogPrimitive.Content>
@@ -114,7 +131,9 @@ export function NeuigkeitenSpieler({ offen, folge, start, nebenbei, onGesehen, o
   );
 }
 
-function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen }: Omit<Props, "offen" | "rueckkehr">) {
+function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen, tastenRef }: Omit<Props, "offen" | "rueckkehr"> & {
+  tastenRef: React.RefObject<((e: React.KeyboardEvent) => void) | null>;
+}) {
   const ruhig = useRuhigeBewegung();
   const [i, setI] = useState(() => Math.max(0, Math.min(start, folge.length - 1)));
   const [spielt, setSpielt] = useState(false);
@@ -132,9 +151,13 @@ function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen }: Omit<Props,
   // (07.10.2026). Hochkant füllt er die Breite, und der Fuß wird schmal —
   // Titel und Text sagt der Clip selbst (Intro, Untertitel je Schritt).
   const telefon = useTelefonBreite();
-  const media = telefon && h.media_narrow ? h.media_narrow : h.media;
+  // Held sideways, a phone has no height to give away: the wide clip, and the
+  // same narrow foot as upright. With title and text below it the clip was
+  // 118 px high on 390 px, less than a third of the window.
+  const flach = useFlachesFenster();
+  const media = telefon && !flach && h.media_narrow ? h.media_narrow : h.media;
   const ratio = seitenVerhaeltnis(media?.aspect);
-  const hochkant = ratio < 1;
+  const hochkant = ratio < 1 || flach;
   const kurzerKnopf = hochkant && h.action.length > 16;
 
   // Aufgeschlagen = angesehen (s. lib/neuigkeiten.ts).
@@ -145,10 +168,32 @@ function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen }: Omit<Props,
   // Auch beim Wechsel der Fassung: Die Telefonbreite steht erst nach dem
   // ersten Rendern fest, dann tauscht das Video seine Quelle.
   const quelle = media?.src;
+  // `soundWanted` is the person's choice, `soundBlocked` the browser's: it can
+  // refuse a clip with sound that no click started. Only the first is kept.
+  const [soundWanted, setSoundWanted] = useState(clipSoundWanted);
+  const [soundBlocked, setSoundBlocked] = useState(false);
+  const soundOn = soundWanted && !soundBlocked;
+  const play = useCallback(() => {
+    const v = video.current;
+    if (!v) return;
+    void v.play().catch((e: unknown) => {
+      if (v.muted || !(e instanceof DOMException) || e.name !== "NotAllowedError") return; // der Knopf bleibt da
+      v.muted = true;
+      setSoundBlocked(true);
+      void v.play().catch(() => { /* verweigert: der Knopf bleibt da */ });
+    });
+  }, []);
+  const toggleSound = useCallback(() => {
+    const on = !soundOn;
+    // On the element at once: Safari grants sound only inside the click.
+    if (video.current) video.current.muted = !on;
+    setSoundWanted(on);
+    setSoundBlocked(false);
+    rememberClipSound(on);
+  }, [soundOn]);
   useEffect(() => {
-    if (ruhig) return;
-    void video.current?.play().catch(() => { /* verweigert: der Knopf bleibt da */ });
-  }, [i, ruhig, quelle]);
+    if (!ruhig) play();
+  }, [i, ruhig, quelle, play]);
 
   const zeige = useCallback((ziel: number) => {
     if (ziel < 0 || ziel >= n) return;
@@ -167,11 +212,11 @@ function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen }: Omit<Props,
       if (v.ended) v.currentTime = 0;
       setZuEnde(false);
       setZwischen(false);
-      void v.play().catch(() => { /* Autoplay verweigert: der Knopf bleibt da */ });
+      play();
     } else {
       v.pause();
     }
-  }, []);
+  }, [play]);
 
   // Der Balken läuft mit der Videozeit. Direkt am Element statt über den
   // Zustand: sechzig Neuzeichnungen des ganzen Spielers je Sekunde für einen
@@ -201,11 +246,16 @@ function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen }: Omit<Props,
   const tasten = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowRight") { e.preventDefault(); if (i < n - 1) zeige(i + 1); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); zurueck(); }
+    else if (e.key === "m" && !e.metaKey && !e.ctrlKey && !e.altKey && media?.sound) { e.preventDefault(); toggleSound(); }
     else if (e.key === " " && !(e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement)) {
       e.preventDefault();
       umschalten();
     }
   };
+  useEffect(() => {
+    tastenRef.current = tasten;
+    return () => { tastenRef.current = null; };
+  });
 
   // Finger: Tipp links/rechts blättert, Mitte hält an; nach unten wischen
   // schließt, seitwärts wischen blättert. Die Maus klickt nur an und aus —
@@ -250,7 +300,7 @@ function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen }: Omit<Props,
   const letzte = i >= n - 1;
 
   return (
-    <div onKeyDown={tasten} className="flex h-full flex-col px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-8 breit:px-14">
+    <div className="flex h-full flex-col px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-8 breit:px-14">
       {/* Kopf: Balken je Clip, darunter „2 von 3 · Mein Viertel" und ×. */}
       <div className="mx-auto w-full max-w-[1480px]">
         <div aria-hidden className="flex gap-1.5">
@@ -268,12 +318,16 @@ function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen }: Omit<Props,
           <DialogPrimitive.Title className="min-w-0 pt-1.5 text-[15px] font-semibold leading-snug sm:text-[17px]">
             {kennung}
           </DialogPrimitive.Title>
-          <DialogPrimitive.Close
-            aria-label="Schließen"
-            className="-mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-white transition-colors duration-tipp maus:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-          >
-            <X className="h-6 w-6" />
-          </DialogPrimitive.Close>
+          <div className="-mr-2 flex shrink-0 gap-1">
+            {media?.sound && (
+              <button type="button" onClick={toggleSound} aria-label={soundOn ? "Ton ausschalten" : "Ton einschalten"} className={HEAD_BUTTON}>
+                {soundOn ? <Volume2 className="h-6 w-6" /> : <VolumeX className="h-6 w-6" />}
+              </button>
+            )}
+            <DialogPrimitive.Close aria-label="Schließen" className={HEAD_BUTTON}>
+              <X className="h-6 w-6" />
+            </DialogPrimitive.Close>
+          </div>
         </div>
       </div>
 
@@ -298,12 +352,13 @@ function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen }: Omit<Props,
           }}
         >
           {media?.kind === "video" ? (
+            // One element for all clips, no `key`: Safari allows sound per
+            // element, and a new one would start the second clip muted.
             <video
-              key={`${i}:${media.src}`}
               ref={video}
               src={media.src}
               poster={media.poster ?? undefined}
-              muted
+              muted={!soundOn}
               playsInline
               preload="auto"
               onPlay={() => { setSpielt(true); setZuEnde(false); }}
@@ -321,7 +376,7 @@ function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen }: Omit<Props,
             <>
               {zwischen && i < n - 1 && (
                 <Zwischenbild
-                  gesehen={h} naechstes={folge[i + 1]} farbe={farbe} schmal={hochkant || telefon}
+                  gesehen={h} naechstes={folge[i + 1]} farbe={farbe} schmal={hochkant || telefon} flach={flach}
                   onWeiter={() => zeige(i + 1)} onNochmal={umschalten} onAusprobieren={onSchliessen}
                 />
               )}
@@ -361,14 +416,14 @@ function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen }: Omit<Props,
         {/* Schmal steht der Weg zum Feature allein in der ersten Zeile, Zurück
             und Weiter teilen sich die zweite: Drei Knöpfe nebeneinander
             brachen „Mein Viertel ausprobieren" auf 375 px in zwei Zeilen. */}
-        <div className={cn("flex items-center justify-center gap-2.5 sm:mt-4 sm:flex-nowrap sm:gap-3.5", hochkant ? "flex-nowrap" : "mt-3 flex-wrap")}>
+        <div className={cn("flex items-center justify-center gap-2.5 sm:mt-4 sm:flex-nowrap sm:gap-3.5", hochkant ? "flex-nowrap sm:mt-0" : "mt-3 flex-wrap")}>
           {!nebenbei && (
             <button
               type="button"
               onClick={zurueck}
               disabled={i === 0}
               aria-label={hochkant ? "Zurück" : undefined}
-              className={cn(KNOPF_LEISE, hochkant ? "w-12 px-0" : "order-2 flex-1 sm:order-none sm:flex-none")}
+              className={cn(KNOPF_LEISE, hochkant ? "w-12 px-0 sm:px-0" : "order-2 flex-1 sm:order-none sm:flex-none")}
             >
               <ChevronLeft aria-hidden className="h-5 w-5" />
               {!hochkant && "Zurück"}
@@ -392,7 +447,7 @@ function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen }: Omit<Props,
             type="button"
             onClick={weiter}
             aria-label={hochkant && !letzte ? "Weiter" : undefined}
-            className={cn(KNOPF_LEISE, hochkant ? (letzte ? "px-4" : "w-12 px-0") : "order-3 flex-1 sm:order-none sm:flex-none")}
+            className={cn(KNOPF_LEISE, hochkant ? (letzte ? "px-4" : "w-12 px-0 sm:px-0") : "order-3 flex-1 sm:order-none sm:flex-none")}
           >
             {(!hochkant || letzte) && (letzte ? "Fertig" : "Weiter")}
             {!letzte && <ChevronRight aria-hidden className="h-5 w-5" />}
@@ -413,8 +468,10 @@ function Inhalt({ folge, start, nebenbei, onGesehen, onSchliessen }: Omit<Props,
  *  unter dem Zeiger wechseln. Bewusst nicht die ganze Tafel: Die Maus ruht
  *  am Schreibtisch oft dort, wo man auf „Abspielen" geklickt hat, und der
  *  Balken stünde dann für immer still. */
-function Zwischenbild({ gesehen, naechstes, farbe, schmal, onWeiter, onNochmal, onAusprobieren }: {
+function Zwischenbild({ gesehen, naechstes, farbe, schmal, flach, onWeiter, onNochmal, onAusprobieren }: {
   gesehen: Highlight; naechstes: Highlight; farbe: string; schmal: boolean;
+  /** Little height: the two ways on side by side, without the title above. */
+  flach: boolean;
   onWeiter: () => void; onNochmal: () => void; onAusprobieren: () => void;
 }) {
   const [halt, setHalt] = useState(false);
@@ -425,7 +482,12 @@ function Zwischenbild({ gesehen, naechstes, farbe, schmal, onWeiter, onNochmal, 
   const anhalten = {
     onFocus: () => setHalt(true),
     onBlur: () => setHalt(false),
-    onPointerEnter: (e: React.PointerEvent) => { if (e.pointerType === "mouse") setHalt(true); },
+    // Only a mouse that moves holds the bar. The board appears under a resting
+    // one — on 1280 px the play button of the first tile lies exactly where
+    // „Ausprobieren“ comes up — and the browser reports that as entering.
+    onPointerMove: (e: React.PointerEvent) => {
+      if (e.pointerType === "mouse" && (e.movementX !== 0 || e.movementY !== 0)) setHalt(true);
+    },
     onPointerLeave: (e: React.PointerEvent) => { if (e.pointerType === "mouse") setHalt(false); },
   };
   return (
@@ -437,16 +499,16 @@ function Zwischenbild({ gesehen, naechstes, farbe, schmal, onWeiter, onNochmal, 
       // helle Seite, und darauf trügen die weißen Knöpfe nicht.
       style={{ backgroundColor: "hsl(213 50% 7% / 0.86)" }}
     >
-      <div className="max-w-md">
+      <div className={cn("max-w-md", flach && "sr-only")}>
         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-white/70">Das war</p>
         <p className="mt-1 font-display text-[19px] font-bold leading-snug text-white sm:text-[22px]">{gesehen.title}</p>
       </div>
-      <div className={cn("flex w-full max-w-md flex-col items-stretch gap-2.5", !schmal && "sm:max-w-lg")}>
+      <div className={cn("w-full max-w-md items-stretch gap-2.5", flach ? "grid grid-cols-2" : "flex flex-col", !schmal && "sm:max-w-lg")}>
         <Link
           href={gesehen.url}
           onClick={onAusprobieren}
           {...anhalten}
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-[16px] font-bold text-white transition-[filter] duration-tipp maus:hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[28px] px-5 text-[16px] font-bold leading-tight text-white transition-[filter] duration-tipp maus:hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
           style={{ backgroundColor: farbe }}
         >
           {gesehen.action}
@@ -457,7 +519,7 @@ function Zwischenbild({ gesehen, naechstes, farbe, schmal, onWeiter, onNochmal, 
           type="button"
           onClick={onWeiter}
           aria-label={`Als Nächstes: ${naechstes.title}`}
-          className="relative inline-flex min-h-14 items-center justify-center gap-2 overflow-hidden rounded-[28px] bg-white/[0.14] px-6 py-2 text-white transition-colors duration-tipp maus:hover:bg-white/[0.22] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          className="relative inline-flex min-h-14 items-center justify-center gap-2 overflow-hidden rounded-[28px] bg-white/[0.14] px-5 py-2 text-white transition-colors duration-tipp maus:hover:bg-white/[0.22] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
           {/* Der Balken: läuft einmal durch und löst dann den Wechsel aus. */}
           <span
@@ -481,7 +543,7 @@ function Zwischenbild({ gesehen, naechstes, farbe, schmal, onWeiter, onNochmal, 
           type="button"
           onClick={onNochmal}
           {...anhalten}
-          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-[14px] font-medium text-white/80 transition-colors duration-tipp maus:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          className={cn("inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-[14px] font-medium text-white/80 transition-colors duration-tipp maus:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white", flach && "col-span-2")}
         >
           <RotateCcw aria-hidden className="h-4 w-4" /> Nochmal ansehen
         </button>
@@ -489,6 +551,9 @@ function Zwischenbild({ gesehen, naechstes, farbe, schmal, onWeiter, onNochmal, 
     </div>
   );
 }
+
+const HEAD_BUTTON =
+  "grid h-11 w-11 shrink-0 place-items-center rounded-full text-white transition-colors duration-tipp maus:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white";
 
 const KNOPF_LEISE =
   "inline-flex min-h-12 shrink-0 items-center justify-center gap-1 rounded-full bg-white/[0.14] px-4 text-[15px] font-semibold text-white transition-colors duration-tipp maus:hover:bg-white/[0.22] disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:px-6 sm:text-[17px]";

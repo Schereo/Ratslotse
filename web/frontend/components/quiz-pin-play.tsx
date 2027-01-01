@@ -3,11 +3,12 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { Crosshair, ArrowRight, RotateCcw } from "lucide-react";
-import { Card, Button } from "@/components/ui";
+import { Card, Button, toast } from "@/components/ui";
 import { Mascot } from "@/components/mascot";
 import { ConfettiBurst } from "@/components/confetti";
 import { LottiReaction } from "@/components/quiz-play";
 import { api } from "@/lib/api";
+import { ANSWER_LOST } from "@/lib/quiz-answer";
 
 const PinMap = dynamic(() => import("@/components/quiz-pin-map").then((m) => m.PinMap), {
   ssr: false,
@@ -37,6 +38,8 @@ export function QuizPinPlay({ questions, onExit }: { questions: PinQuestion[]; o
       setResult(r);
       setPoints((p) => p + r.points);
       if (r.points >= 2) setHits((h) => h + 1);
+    } catch {
+      toast.error(ANSWER_LOST, { id: "quiz-answer" });
     } finally {
       setSending(false);
     }

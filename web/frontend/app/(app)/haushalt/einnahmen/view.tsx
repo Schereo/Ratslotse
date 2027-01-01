@@ -13,6 +13,8 @@
 // Beträge sind IST-Werte des jüngsten Jahres (Open-Data), keine Planwerte —
 // das steht auch so auf der Seite.
 
+import { AbrufFehler } from "@/components/abruf-fehler";
+import { AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { useFetch, usePreload } from "@/lib/use-fetch";
@@ -22,7 +24,7 @@ import {
 } from "@/lib/haushalt";
 import { ZeitreiheMini } from "@/components/grafik/zeitreihe";
 import { LueckenFeld } from "@/components/grafik/luecken-field";
-import { SPIELRAUM_LABEL, STEUERARTEN, Spielraum } from "@/lib/haushalt-taxes";
+import { SPIELRAUM_LABEL, STEUERARTEN, Spielraum, taxSeries, type SteuerArt } from "@/lib/haushalt-taxes";
 import { Beleg, Quellenkontext, Quellenverzeichnis } from "@/components/haushalt/source";
 import type { QuellenSchluessel } from "@/lib/haushalt-quellen";
 import { LottiErklaert } from "@/components/haushalt/lotti-erklaert";
@@ -92,19 +94,18 @@ export default function EinnahmenPage() {
   // Nur die Kernverwaltung der Ergebnisrechnung: Die Seite liest sie allein
   // (`entgeltJahr`, `sub_budget_no === null`) und reicht sie nicht weiter.
   // Die Teilhaushalts-Ebene waren 1.554 von 1.762 Zeilen, 720 von 1.037 KB.
-  const { data, loading } = useFetch<HaushaltAuswahl<typeof FELDER[number]>>(haushaltUrl(FELDER, "keine"));
+  const { data, loading, error, refetch } = useFetch<HaushaltAuswahl<typeof FELDER[number]>>(haushaltUrl(FELDER, "keine"));
   // Die Fördermittel-Karte steht unter den Hauptdaten, braucht sie aber nicht.
   usePreload([GRANTS_RECEIVED_URL]);
 
+  if (gescheitert(data, error)) return <AbrufFehler error={error} onRetry={refetch} />;
   if (loading || !data) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">Einnahmen werden geladen …</div>;
+    return <AbschnittLaedt>Einnahmen werden geladen …</AbschnittLaedt>;
   }
 
   const year = Math.max(...data.taxes.map((s) => s.year), 0);
-  const betragFuer = (art: string | null) => {
-    if (!art) return null;
-    return data.taxes.find((s) => s.year === year && s.kind === art)?.amount ?? null;
-  };
+  const betragFuer = (art: SteuerArt) =>
+    taxSeries(data.taxes, art).find((s) => s.year === year)?.amount ?? null;
   const zuweisungJahr = data.tax_capacity.filter((k) => k.allocations != null).at(-1);
   // Der vollständige Ausgleich aus den Tabellen des Landes (Tausend Euro).
   // Optional: Ohne einen Lauf von scripts/ingest_staedtevergleich.py ist das
@@ -130,7 +131,7 @@ export default function EinnahmenPage() {
       art: a,
       amount: a.slug === "schluesselzuweisungen"
         ? zuweisungJahr?.allocations ?? null
-        : entgelt ? entgelt.result : betragFuer(a.datenArt),
+        : entgelt ? entgelt.result : betragFuer(a),
       year: a.slug === "schluesselzuweisungen"
         ? zuweisungJahr?.year ?? year
         : entgelt ? entgelt.year : year,
@@ -534,11 +535,13 @@ export default function EinnahmenPage() {
             </div>
             {spendenLauf && (
               <div>
-                <dt className="text-[12.5px] font-semibold">{spendenLauf.year} läuft noch</dt>
+                <dt className="text-[12.5px] font-semibold">{spendenLauf.year} {spendenLauf.year === new Date().getFullYear() ? "läuft noch" : "ist noch nicht vollständig"}</dt>
                 <dd className="mt-0.5 max-w-[80ch] text-[12.5px] leading-relaxed text-muted-foreground">
                   Bis jetzt {Math.round(spendenLauf.amount).toLocaleString("de-DE")} €
-                  aus {spendenLauf.vorlagen} Beschlüssen. Das Jahr steht deshalb nicht
-                  in der Kurve: Es wäre ein Rückgang zu sehen, den es nicht gibt.
+                  aus {spendenLauf.vorlagen} Beschlüssen{spendenLauf.year === new Date().getFullYear()
+                    ? "" : "; die Protokolle der letzten Sitzungen fehlen noch"}. Das Jahr steht deshalb nicht
+                  in der Kurve{spendenLetztes && spendenLauf.amount < spendenLetztes.amount
+                    ? ": Es wäre ein Rückgang zu sehen, den es nicht gibt." : "."}
                 </dd>
               </div>
             )}

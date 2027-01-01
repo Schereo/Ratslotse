@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { GeoJSON as LGeoJSON, Layer, Map as LeafletMap, Path } from "leaflet";
+import { loadLeaflet } from "@/lib/leaflet";
 import "leaflet/dist/leaflet.css";
 
 import { basemapUrl } from "@/lib/basemap";
@@ -86,7 +87,7 @@ export function StadtteilKarteGrund({ gewaehlt, auswaehlbar, onWaehlen, classNam
     let groesse: ResizeObserver | null = null;
     void (async () => {
       try {
-        const L = (await import("leaflet")).default;
+        const L = await loadLeaflet();
         const el = ref.current;
         if (abgebrochen || !el || !el.isConnected || mapRef.current) return;
         el.innerHTML = "";

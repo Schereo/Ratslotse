@@ -1,0 +1,84 @@
+{
+ "duration": 48.767,
+ "opener": 1.2,
+ "intro": 3.6,
+ "outro": 46.181,
+ "steps": [
+  3.6,
+  10.23,
+  16.406,
+  22.322,
+  27.782,
+  32.141,
+  39.156
+ ],
+ "taps": [
+  7.212,
+  9.312,
+  14.094,
+  19.712,
+  23.983,
+  33.794,
+  38.736,
+  43.363
+ ],
+ "lupen": [
+  28.622
+ ],
+ "pages": [
+  9.729,
+  24.44,
+  34.199,
+  39.143,
+  39.156,
+  43.773,
+  43.795
+ ],
+ "keys": [
+  18.483,
+  18.559,
+  18.628,
+  18.696,
+  18.764,
+  18.832,
+  18.9
+ ],
+ "finger": true,
+ "hinweise": [
+  {
+   "von": 4.745,
+   "bis": 7.312,
+   "text": "Unten \u201eMehr\u201c, dann \u201eAnalyse\u201c"
+  },
+  {
+   "von": 11.761,
+   "bis": 14.194,
+   "text": "Was gerade \u00f6fter Thema ist"
+  },
+  {
+   "von": 17.245,
+   "bis": 19.812,
+   "text": "Oder ein eigenes Wort suchen"
+  },
+  {
+   "von": 25.549,
+   "bis": 27.782,
+   "text": "Wer wie viele Sitze hat"
+  },
+  {
+   "von": 28.972,
+   "bis": 32.139,
+   "text": "Programme im Vergleich"
+  },
+  {
+   "von": 36.536,
+   "bis": 38.836,
+   "text": "Ratsmitglieder sortieren"
+  },
+  {
+   "von": 41.296,
+   "bis": 43.463,
+   "text": "Wer im Ausschuss sitzt"
+  }
+ ]
+}

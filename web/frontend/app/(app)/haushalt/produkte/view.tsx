@@ -20,8 +20,12 @@ import { Abschnitte, ANKER_KLASSE } from "@/components/haushalt/abschnitte";
 import { SchrittKicker, SchrittWeiter } from "@/components/haushalt/schritt-weiter";
 import { SchrittPfad } from "@/components/haushalt/schritt-pfad";
 import { Seitenbuehne, SeitenbuehneLaedt, ZaehlZahl } from "@/components/haushalt/seitenbuehne";
-import { BereicheAbschnitt } from "@/components/haushalt/section-bereiche";
-import { PRODUKTE_URL, ProdukteAbschnitt, produkteBestand } from "@/components/haushalt/section-produkte";
+import { AreaNames } from "@/components/haushalt/area-names";
+import { BEREICHE_URL, BereicheAbschnitt, type BereicheDaten } from "@/components/haushalt/section-bereiche";
+import { KLARTEXT, PRODUKTE_URL, ProdukteAbschnitt, produkteBestand } from "@/components/haushalt/section-produkte";
+import { TaskSearch, TaskSearchLoading } from "@/components/haushalt/task-search";
+import { jahreSortiert } from "@/lib/haushalt";
+import { useKompakt } from "@/lib/haushalt-kompakt";
 import { useFetch } from "@/lib/use-fetch";
 import type { ProdukteAntwort } from "@/lib/haushalt";
 
@@ -33,27 +37,88 @@ const QUELLEN: QuellenSchluessel[] = [
   "plan", "taxes", "tax_capacity", "teilhaushalt",
 ];
 
-/** Produktnamen, die nach etwas anderem klingen, als sie enthalten:
- *  „Rechnungswesen" ist die Kämmerei-Buchung von Steuern, Zinsen und Umlagen
- *  — in der Bühne stand der Name kommentarlos als größter Zuschussposten
- *  (Durchsicht 02.09.2026). Der amtliche Name bleibt, der Zusatz sagt, was
- *  darin verbucht wird. */
-const KLARTEXT: Record<string, string> = {
-  Rechnungswesen: "Rechnungswesen · Steuern, Zinsen, Umlagen",
-};
-
 const MARKEN = [
   { id: "bereiche", title: "Was die Namen heißen" },
   { id: "produkte", title: "Was einzelne Aufgaben kosten" },
 ];
 
-function ProdukteSeiteInner() {
+/** Search first, explanations after (switch `haushalt-kompakt`). */
+function SearchFirst() {
+  const areas = useFetch<BereicheDaten>(BEREICHE_URL, { shared: true, quiet: true });
+  const decided = areas.data ? jahreSortiert(areas.data) : [];
+  return (
+    <>
+      <TaskSearch decidedYear={decided[decided.length - 1] ?? null} />
+      <AreaNames />
+    </>
+  );
+}
+
+/** Names first, tasks after — the page as it was until the switch is on. */
+function NamesFirst() {
   // Die eine Zahl der Bühne: dieselbe Antwort, die unten den Satz „Hier
   // stehen N davon …" trägt, mit der Funktion des Abschnitts gerechnet —
   // geteilter Abruf, schon im Server-HTML. `undefined` = lädt (Platzhalter
   // hält die Höhe), `null` = entschieden nichts (keine Bühne).
   const produkte = useFetch<ProdukteAntwort>(PRODUKTE_URL, { shared: true });
   const balance = produkte.loading ? undefined : produkteBestand(produkte.data);
+  return (
+    <>
+      {/* Die Bühne (H5-02/H5-09). Minibild: der Produktbaum — ein
+          Teilhaushalt, darunter eingerückt seine Aufgaben — klickt zur
+          Suche. Bis die Antwort des Abschnitts da ist, hält der
+          Platzhalter die Höhe, damit die Seite nicht springt. */}
+      {balance ? (
+        <Seitenbuehne
+          kicker={`Produktebene · Haushaltsjahr ${balance.year}`}
+          zahl={<><ZaehlZahl value={balance.count} /> einzelne Aufgaben, vom Stadtarchiv
+            bis zum Schwimmbad</>}
+          sub="jede mit Kosten, zuständigem Amt und Auftragsgrundlage"
+          minibild={{
+            href: "#produkte",
+            label: "die drei größten nach Zuschussbedarf — klickt zur Suche",
+            skizze: (() => {
+              // Echte Namen statt Baum-Skizze (Tim, 26.08.: „übersichtlicher
+              // umbauen") — dieselben Zeilen, die die Trefferliste oben
+              // trägt, verkleinert.
+              const max = Math.max(...balance.beispiele.map((b) => b.value), 1);
+              return balance.beispiele.map((b) => (
+                <span key={b.name} className="flex flex-col gap-[3px]">
+                  <span className="truncate text-[9.5px] leading-none text-muted-foreground">
+                    {KLARTEXT[b.name] ?? b.name}
+                  </span>
+                  <span className="block h-3 rounded-[4px]" style={{
+                    width: `${Math.max((b.value / max) * 100, 4)}%`,
+                    background: "var(--sb-voll)",
+                  }} />
+                </span>
+              ));
+            })(),
+          }}
+        />
+      ) : balance === undefined ? (
+        <SeitenbuehneLaedt kicker="Produktebene" />
+      ) : null}
+
+      {/* BEWUSST kein Einstiegstext mehr zwischen Bühne und Abschnitten
+          (Tim, 26.08.): Der Bereichs-Abschnitt beginnt mit fast demselben
+          Satz („Der Haushalt ist in Teilhaushalte geteilt …") — der
+          Kopf-Absatz war seine Dublette. */}
+      <Abschnitte marken={MARKEN} />
+
+      <section id="bereiche" className={ANKER_KLASSE}>
+        <BereicheAbschnitt />
+      </section>
+
+      <section id="produkte" className={`${ANKER_KLASSE} border-t border-border pt-4`}>
+        <ProdukteAbschnitt />
+      </section>
+    </>
+  );
+}
+
+function ProdukteSeiteInner() {
+  const kompakt = useKompakt();
   return (
     // KEIN gemeinsames `year`: Die Bereichs-Übersicht zeigt den jüngsten
     // Ansatz, die Produktebene den jüngsten Jahrgang MIT Produktdaten — und
@@ -69,7 +134,7 @@ function ProdukteSeiteInner() {
         </div>
 
         <div className="flex items-start justify-between gap-5">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <SchrittKicker href="/haushalt/produkte" />
             <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-[27px]">
               Kosten einzelner Aufgaben
@@ -78,55 +143,7 @@ function ProdukteSeiteInner() {
           <SchrittPfad href="/haushalt/produkte" />
         </div>
 
-        {/* Die Bühne (H5-02/H5-09). Minibild: der Produktbaum — ein
-            Teilhaushalt, darunter eingerückt seine Aufgaben — klickt zur
-            Suche. Bis die Antwort des Abschnitts da ist, hält der
-            Platzhalter die Höhe, damit die Seite nicht springt. */}
-        {balance ? (
-          <Seitenbuehne
-            kicker={`Produktebene · Haushaltsjahr ${balance.year}`}
-            zahl={<><ZaehlZahl value={balance.count} /> einzelne Aufgaben, vom Stadtarchiv
-              bis zum Schwimmbad</>}
-            sub="jede mit Kosten, zuständigem Amt und Auftragsgrundlage"
-            minibild={{
-              href: "#produkte",
-              label: "die drei größten nach Zuschussbedarf — klickt zur Suche",
-              skizze: (() => {
-                // Echte Namen statt Baum-Skizze (Tim, 26.08.: „übersichtlicher
-                // umbauen") — dieselben Zeilen, die die Trefferliste oben
-                // trägt, verkleinert.
-                const max = Math.max(...balance.beispiele.map((b) => b.value), 1);
-                return balance.beispiele.map((b) => (
-                  <span key={b.name} className="flex flex-col gap-[3px]">
-                    <span className="truncate text-[9.5px] leading-none text-muted-foreground">
-                      {KLARTEXT[b.name] ?? b.name}
-                    </span>
-                    <span className="block h-3 rounded-[4px]" style={{
-                      width: `${Math.max((b.value / max) * 100, 4)}%`,
-                      background: "var(--sb-voll)",
-                    }} />
-                  </span>
-                ));
-              })(),
-            }}
-          />
-        ) : balance === undefined ? (
-          <SeitenbuehneLaedt kicker="Produktebene" />
-        ) : null}
-
-        {/* BEWUSST kein Einstiegstext mehr zwischen Bühne und Abschnitten
-            (Tim, 26.08.): Der Bereichs-Abschnitt beginnt mit fast demselben
-            Satz („Der Haushalt ist in Teilhaushalte geteilt …") — der
-            Kopf-Absatz war seine Dublette. */}
-        <Abschnitte marken={MARKEN} />
-
-        <section id="bereiche" className={ANKER_KLASSE}>
-          <BereicheAbschnitt />
-        </section>
-
-        <section id="produkte" className={`${ANKER_KLASSE} border-t border-border pt-4`}>
-          <ProdukteAbschnitt />
-        </section>
+        {kompakt === "on" ? <SearchFirst /> : kompakt === "off" ? <NamesFirst /> : <TaskSearchLoading />}
 
         <SchrittWeiter href="/haushalt/produkte" />
 

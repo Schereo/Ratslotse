@@ -298,7 +298,7 @@ def test_die_punkt_abschrift_kennt_jedes_feld():
     d = json.loads((FIXTURES / "punkt-4654-11-1.json").read_text())
     # ohne Schalter; ``terms`` steht nur, wenn die Texte ein Fachwort tragen (Abzug davor),
     # ``video_result`` nur ohne Protokoll und mit erkanntem Ergebnis
-    assert set(d) == set(get_type_hints(SessionItemDetail)) - {"arguments", "amendments", "dossier", "terms", "budget_context", "surroundings", "program_stances", "budget_findings", "video_result", "cited_templates", "themenakte"}
+    assert set(d) == set(get_type_hints(SessionItemDetail)) - {"arguments", "amendments", "dossier", "terms", "budget_context", "surroundings", "program_stances", "budget_findings", "video_result", "report", "cited_templates", "themenakte"}
 
 
 def test_die_argumente_abschrift_kennt_jedes_feld():
@@ -315,7 +315,7 @@ def test_die_argumente_abschrift_kennt_jedes_feld():
 
     d = json.loads((FIXTURES / "punkt-4702-8-1.json").read_text())
     # ohne Anträge und Dossier; ``terms`` kam nach dem Abzug dazu
-    assert set(d) == set(get_type_hints(SessionItemDetail)) - {"amendments", "dossier", "terms", "budget_context", "surroundings", "program_stances", "budget_findings", "video_result", "cited_templates", "themenakte"}
+    assert set(d) == set(get_type_hints(SessionItemDetail)) - {"amendments", "dossier", "terms", "budget_context", "surroundings", "program_stances", "budget_findings", "video_result", "report", "cited_templates", "themenakte"}
     a = d["arguments"]
     assert set(a) == set(get_type_hints(ItemArguments))
     aussagen = [*a["further"]["pro"], *a["further"]["contra"]]

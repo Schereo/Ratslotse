@@ -63,11 +63,12 @@ import time
 from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from typing import Annotated
 
 from html import escape
 
 from cryptography.hazmat.primitives.asymmetric import ec
-from fastapi import (APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response, WebSocket,
+from fastapi import (APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, Response, WebSocket,
                      WebSocketDisconnect, status)
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
@@ -79,7 +80,7 @@ from kern.store import Store
 from ..antworten import (LiveTicket, NoteIdentityState, NoteInvitation, NoteInviteInfo, Ok, SharedNote,
                          SharedNoteInvite, SharedNoteInvites, SharedNoteList)
 from ..config import get_settings
-from ..notiz_ziel import ziel
+from ..notiz_ziel import place, ziel
 from ..deps import get_council_store, get_store, ist_aktiv, require_active
 from ..ratelimit import RateLimiter
 from .notes import TargetKind, _ziel
@@ -134,6 +135,8 @@ class SharedNoteIn(BaseModel):
     key_version: int = Field(ge=1)
     snapshot_iv: str | None = Field(default=None, max_length=32)
     snapshot: str | None = Field(default=None, max_length=SNAPSHOT_MAX * 2)
+    #: The title above the field, as in ``PUT /api/notes``.
+    title: str | None = Field(default=None, max_length=2_000)
 
 
 class InviteIn(BaseModel):
@@ -229,16 +232,19 @@ def _eine(store: Store, note_id: str, user_id: int) -> SharedNote:
 
 @router.get("")
 def list_shared(target_kind: TargetKind | None = None, target_key: str | None = None,
+                title: Annotated[str | None, Query(max_length=2_000)] = None,
                 user: dict = Depends(require_active), store: Store = Depends(get_store),
                 council: CouncilStore = Depends(get_council_store)) -> SharedNoteList:
     _an()
     if target_key and target_kind:
         _ziel(target_kind, target_key)
-    notes = [_note_out(n, store) for n in store.shared_notes_for(user["id"], target_kind, target_key)]
+        target_key, _ = place(store, council, target_kind, target_key, title)
+    rows = store.shared_notes_for(user["id"], target_kind, target_key)
+    notes = [_note_out(n, store) for n in rows]
     if not target_key:
         # Die Übersicht aller Notizen nennt den Gegenstand; an einem Ziel ist er bekannt.
-        for n in notes:
-            n["target"] = ziel(council, n["target_kind"], n["target_key"])
+        for n, r in zip(notes, rows, strict=True):
+            n["target"] = ziel(council, n["target_kind"], n["target_key"], r["title"])
     return {"notes": notes,
             "invitations": [_invitation_out(a, store, council)
                             for a in store.address_invites_for(user["id"], target_kind, target_key)]}
@@ -280,7 +286,8 @@ def put_identity(body: IdentityIn, request: Request, user: dict = Depends(requir
 
 @router.post("")
 def create_shared(body: SharedNoteIn, request: Request, user: dict = Depends(require_active),
-                  store: Store = Depends(get_store)) -> SharedNote:
+                  store: Store = Depends(get_store),
+                  council: CouncilStore = Depends(get_council_store)) -> SharedNote:
     _an()
     shared_write_limiter.check(request, subject=user["id"])
     _ziel(body.target_kind, body.target_key)
@@ -292,7 +299,8 @@ def create_shared(body: SharedNoteIn, request: Request, user: dict = Depends(req
         _b64(body.snapshot_iv, "snapshot_iv", laenge=12)
         _b64(body.snapshot, "snapshot", hoechstens=SNAPSHOT_MAX)
     _schluessel_gilt(store, user["id"], body.key_version)
-    note_id = store.create_shared_note(user["id"], body.target_kind, body.target_key, key_iv=body.key_iv,
+    where, item = place(store, council, body.target_kind, body.target_key, body.title)
+    note_id = store.create_shared_note(user["id"], body.target_kind, where, item=item, key_iv=body.key_iv,
                                        key_ct=body.key_ct, key_version=body.key_version,
                                        snapshot_iv=body.snapshot_iv, snapshot=body.snapshot)
     if not note_id:
@@ -329,6 +337,8 @@ async def remove_member(note_id: str, member_id: int, request: Request, user: di
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Nicht Mitglied.")
     store.leave_shared_note(note_id, member_id)
     await live.kick(note_id, member_id)
+    # „Look again“: the name stayed in the others' list until they reloaded.
+    await live.verteilen(note_id, {"t": "pending"})
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

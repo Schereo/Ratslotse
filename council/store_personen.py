@@ -304,8 +304,32 @@ class PersonenMixin(StoreBasis):
         for m in person["memberships"]:
             if term_end and not m["valid_until"] and (m["valid_from"] or "") <= term_end:
                 m["valid_until"] = term_end
-        person["memberships"] = self._without_left_over(person["name"], person["memberships"])
+        person["memberships"] = self._with_council_chair(
+            person["name"], self._without_left_over(person["name"], person["memberships"]))
         return person
+
+    @staticmethod
+    def _with_council_chair(name: str, memberships: list[dict]) -> list[dict]:
+        """The chair of the council itself and the deputies: the council
+        information system lists them as plain members
+        (``committee_rules.COUNCIL_CHAIR``)."""
+        rule = committee_rules.COUNCIL_CHAIR
+        role = ("Ratsvorsitzende/r" if name == rule.name
+                else "Stellv. Ratsvorsitzende/r" if name in rule.deputies else None)
+        if not role:
+            return memberships
+        start = committee_rules.TERM_START
+        end = (date.fromisoformat(start) - timedelta(days=1)).isoformat()
+        out: list[dict] = []
+        for m in memberships:
+            if m["committee"] != "Rat" or m["valid_until"]:
+                out.append(m)
+                continue
+            earlier = (m["valid_from"] or "") < start
+            out.append({**m, "role": role, "valid_from": start if earlier else m["valid_from"]})
+            if earlier:
+                out.append({**m, "valid_until": end})
+        return sorted(out, key=lambda m: m["valid_until"] is not None)
 
     @staticmethod
     def _without_left_over(name: str, memberships: list[dict]) -> list[dict]:
@@ -838,6 +862,9 @@ class PersonenMixin(StoreBasis):
         toks = name.split()
         while toks and toks[0].lower().rstrip(".") in PersonenMixin._ANREDEN_ANZEIGE:
             toks.pop(0)
+        # „Anne Seggern, von" → „Anne von Seggern"
+        if len(toks) > 2 and toks[-2].endswith(",") and toks[-1].lower() in ("von", "van", "zu", "de"):
+            toks = [*toks[:-2], toks[-1], toks[-2].rstrip(",")]
         return " ".join(toks) or name
 
     # A few thousand spellings, folded again for every person: 1.1 of the 2.6
@@ -947,8 +974,44 @@ class PersonenMixin(StoreBasis):
                     if a is None or b is None:
                         continue
                     terms |= {t for t in self.TERM_STARTS if a <= t <= b}
+            if mandates:
+                mandates += self._before_mandates(
+                    {d for n in hit_forms for d in plenum.get(n, ())}, min(a for a, _ in mandates))
             out.append({"slug": next(iter(slugs), None), "terms": sorted(terms),
                         "years": self._council_years(terms, mandates, cap)})
+        return out
+
+    #: After this many days without a council session attended, somebody was
+    #: out of the council in between. It meets about ten times a year.
+    _COUNCIL_GAP = 400
+
+    @classmethod
+    def _before_mandates(cls, attended: Iterable[str], first: str) -> list[tuple[str, str]]:
+        """The times in the council before ``first``, the start of the first
+        mandate on record, read from the sessions attended.
+
+        The council information system keeps only the later mandates of some
+        members: three pages started in 2016, 2019 and 2021, with 144, 120 and
+        89 council sessions attended since 2006 and 2011 (29.12.2026). Fewer
+        than three sessions are no time in office but a slip in a list."""
+        runs: list[list[str]] = []
+        for day in sorted({d[:10] for d in attended if d[:10] < first}):
+            if runs and (date.fromisoformat(day) - date.fromisoformat(runs[-1][-1])).days <= cls._COUNCIL_GAP:
+                runs[-1].append(day)
+            else:
+                runs.append([day])
+        out: list[tuple[str, str]] = []
+        for run in runs:
+            if len(run) < 3:
+                continue
+            a, b = run[0], run[-1]
+            # Up to 120 days after the start of a term, and up to 200 before
+            # its end or before the next mandate, the council just did not meet.
+            starts = [f"{t}-11-01" for t in cls.TERM_STARTS]
+            a = next((s for s in starts if 0 <= (date.fromisoformat(a) - date.fromisoformat(s)).days <= 120), a)
+            b = next(((date.fromisoformat(s) - timedelta(days=1)).isoformat() for s in sorted([*starts, first])
+                      if 0 < (date.fromisoformat(s) - date.fromisoformat(b)).days <= 200), b)
+            out.append((a, b))
         return out
 
     @staticmethod
@@ -1377,6 +1440,15 @@ class PersonenMixin(StoreBasis):
                 f"SELECT name FROM council_attendance WHERE name IN ({ph}) AND role IN ('member','chair')",
                 matched)), slug)
         ris = self.person_stammdaten_for_names(matched)
+        council = [m for m in (ris or {}).get("memberships", []) if m["committee"] == self.PLENUM and m["valid_from"]]
+        if ris and council:
+            days = [r[0] for r in self._conn.execute(
+                f"""SELECT cs.session_date FROM council_attendance a JOIN council_sessions cs ON cs.ksinr = a.ksinr
+                    WHERE a.name IN ({ph}) AND a.role IN ('member','chair') AND cs.committee = ?""",
+                (*matched, self.PLENUM))]
+            ris["memberships"] += [
+                {"kgrnr": council[0]["kgrnr"], "committee": self.PLENUM, "role": None, "valid_from": a, "valid_until": b}
+                for a, b in self._before_mandates(days, min(m["valid_from"][:10] for m in council))]
         chairs = self._chaired_committees(slug, matched, ris)
         committees = self._conn.execute(
             f"""SELECT cs.committee, COUNT(DISTINCT a.ksinr) n,

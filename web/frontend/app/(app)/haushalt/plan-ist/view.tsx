@@ -40,6 +40,8 @@
 // Gekürzt wird nichts: Der Einordnungssatz gehört zur Hantel und wird nie
 // abgeschnitten (H4-07, components/grafik/einordnung.tsx).
 
+import { AbrufFehler } from "@/components/abruf-fehler";
+import { AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -169,7 +171,7 @@ type Bereich = {
 
 function PlanIstInner() {
   const gewaehltesJahr = Number(useSearchParams().get("year")) || null;
-  const { data, loading } = useFetch<HaushaltAuswahl<typeof FELDER[number]>>(
+  const { data, loading, error, refetch } = useFetch<HaushaltAuswahl<typeof FELDER[number]>>(
     haushaltUrl(FELDER, TEILHAUSHALT_POSTEN));
   // Prüfungs-Hinweis und Vorbericht-Karte hängen nicht an den Hauptdaten.
   usePreload([AUDIT_REPEATED_URL, prefaceFiguresUrl(RESULT_SERIES.map((r) => r.key))]);
@@ -249,8 +251,10 @@ function PlanIstInner() {
     };
   }, [data, year, massstab]);
 
-  if (loading || !data) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">Wird geladen …</div>;
+  if (gescheitert(data, error)) return <AbrufFehler error={error} onRetry={refetch} />;
+  // The running year stands above the closed ones and pushed them out of view.
+  if (loading || vollzugKopf.loading || (vollzugWahl === null && vollzug.loading) || !data) {
+    return <AbschnittLaedt />;
   }
   if (!year || !gesamt) {
     return (
@@ -360,7 +364,7 @@ function PlanIstInner() {
       </div>
 
       <div className="flex items-start justify-between gap-5">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <SchrittKicker href="/haushalt/plan-ist" />
           <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-[25px]">
             Plan und tatsächliches Ergebnis
@@ -670,7 +674,7 @@ function PlanIstInner() {
             </ScrollZeile>
             <p className="text-[11.5px] leading-relaxed text-muted-foreground">
               {massstab === "percent"
-                ? "Gemessen am eigenen Plan — so lässt sich ein Bereich von 231 Mio. € mit einem von 6 Mio. € vergleichen. Vorn steht, wessen Plan am weitesten danebenlag."
+                ? "Gemessen am eigenen Plan — so lassen sich große und kleine Bereiche vergleichen. Vorn steht, wessen Plan am weitesten danebenlag."
                 : "Gemessen in Euro — vorn steht, wo am meisten Geld anders floss als geplant. Kleine Bereiche verschwinden dabei fast."}
             </p>
           </div>

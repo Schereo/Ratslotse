@@ -33,7 +33,7 @@
 //   * `reserves` — Bilanzreihe plus Bestätigung im späteren Vorbericht;
 //   * `vergleich_2018` — eine einzelne Ratsvorlage, die nie einen zweiten
 //     Jahrgang bekommt;
-//   * `ratsbeschluss` — „seit Januar 2018", nach oben offen und deshalb
+//   * `ratsbeschluss` — „seit 2006", nach oben offen und deshalb
 //     nicht veraltbar;
 //   * die `lsn_*`-Quellen — deren Angabe nennt die AUSGABE der Landestabelle
 //     („endgültig, Stand 26.03.2026"), nicht die Spanne ihrer Daten.
@@ -640,7 +640,7 @@ export const QUELLEN: Record<QuellenSchluessel, Quelle> = {
       "jede Station auf ihren Eintrag dort. Was das System nicht kennt — etwa die " +
       "Tagesordnung künftiger Sitzungen —, steht auch bei uns nicht.",
     herausgeber: "Stadt Oldenburg, Ratsinformationssystem",
-    as_of: "Sitzungen seit Januar 2018",
+    as_of: "Sitzungen seit 2006",
     art: "web",
     url: RIS_BASE,
   },

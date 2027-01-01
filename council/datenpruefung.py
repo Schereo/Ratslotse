@@ -294,7 +294,7 @@ def pruefen(store: Any, seit: str, jetzt: datetime | None = None) -> dict:
                 + _ids(ohne_bild) + ". Nachziehen in <code>web/frontend/lib/committees.ts</code> "
                 "(SHORT, EXPLAINS, RANK, ICONS, BILDER) und in der App "
                 "(<code>Committees.swift</code>, <code>OnboardingViews.swift</code>); das Bild "
-                "mit <code>scripts/themen_grafiken.py --satz gremien --erzeugen</code>, danach "
+                "als Szene in ratslotse-social (<code>studio/blender/zeichen_gremien.py</code>), danach "
                 "<code>scripts/ios_themenbilder.py</code>.")
 
     k["befunde"] = len(befunde)

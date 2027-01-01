@@ -93,6 +93,9 @@ class KeyFigure:
     #: ``matter_key`` is a report of the administration, which the council
     #: takes note of and never decides: the figure stands with its agenda item.
     from_report: bool = False
+    #: The day (YYYY-MM-DD) of the decision that is meant, when ``matter_key``
+    #: was decided more than once: without it the latest one stands for it.
+    decided_on: str = ""
 
 
 @dataclass(frozen=True)
@@ -153,7 +156,9 @@ class ChapterSource:
     name the page (``[[verkehr:41]]``). ``title`` says what the document is
     when the title of the decision does not. With ``ksinr`` alone the source
     is the minutes of that session — for what was said there and stands in no
-    decision; a marker names the page here too (``[[wsa2015:6]]``)."""
+    decision; a marker names the page here too (``[[wsa2015:6]]``).
+    ``decided_on`` (YYYY-MM-DD) picks one decision of a base file that was
+    decided more than once: without it the latest one stands for the file."""
 
     ref: str
     matter_key: str = ""
@@ -162,6 +167,7 @@ class ChapterSource:
     title: str = ""
     document_id: int = 0
     ksinr: int = 0
+    decided_on: str = ""
 
 
 #: A source marker in a chapter text: ``[[ref]]`` or ``[[ref, ref]]``.
@@ -249,8 +255,9 @@ class DossierImage:
     #: from, which carries the licence text. Empty: the dossier's credit.
     credit: str = ""
     credit_url: str = ""
-    #: One or two words under the small view at the head of the page: the year
-    #: of a photo ("1939"), or what it is ("Entwurf").
+    #: One word under the small view at the head of the page: the year of a
+    #: photo ("1939"), or what it is ("Entwurf"). With four pictures there is
+    #: room for nine letters on a phone.
     caption: str = ""
 
 
@@ -393,6 +400,11 @@ class Themenakte:
     #: One sober sentence for the public topic page. ``description`` is the
     #: curator's scope note (it names the exclusions) and only goes to prompts.
     public_description: str = ""
+    #: What people type when they mean this page, besides the title and the
+    #: ``aliases``: short forms, plan numbers (``themenakten.page_for_search``).
+    #: "Stadion" finds "Stadionneubau" too — a term matches the beginning of a
+    #: word. Nothing here that also means something else in Oldenburg.
+    search_terms: tuple[str, ...] = ()
     #: Curated background for the topic page, one paragraph per entry: what
     #: the project is and what the council decided — only what stays true
     #: between sessions. What is current comes from the data (upcoming agenda,

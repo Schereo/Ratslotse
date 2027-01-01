@@ -259,6 +259,19 @@ def lead_and_condition(summary: str) -> tuple[str, str | None]:
     return lead, None
 
 
+#: What a sentence can consist of without saying what it is about.
+_FILLER = frozenset(
+    "der die das den dem des ein eine einen er sie es und in zu zum für über hat haben wird soll sollen ist "
+    "rat stadtrat stadt oldenburg ausschuss verwaltung stadtverwaltung beauftragt beauftragte beschlossen beschloss "
+    "entschieden zugestimmt geben machen erstellen erarbeiten prüfen "
+    "plan konzept gutachten wissenschaftliches auftrag antrag vorschlag bericht".split())
+
+
+def says_nothing(sentence: str) -> bool:
+    """"Die Stadtverwaltung soll einen Plan machen": a plan for what?"""
+    return all(w in _FILLER for w in re.findall(r"\w+", sentence.lower()))
+
+
 def topic_labels(d: dict[str, Any]) -> set[str]:
     return {t.label for t in topics_of(d["title"])}
 
@@ -342,9 +355,10 @@ def _stem(word: str, original: str) -> str:
 class Word:
     """A searched word and what counts as its occurrence."""
     text: str
-    #: For ``LIKE``: finds at least every occurrence, vowels that may carry an
-    #: umlaut as ``_`` (SQLite folds only ASCII).
+    #: For ``LIKE`` and ``GLOB`` together: find at least every occurrence. The
+    #: first is quick and coarse, the second reads only what it leaves.
     like: str
+    glob: str
     folded: str
     stem: str
     phrase: re.Pattern[str] | None
@@ -355,24 +369,45 @@ class Word:
             return [m.group() for m in self.phrase.finditer(text.translate(_FOLD))]
         return [t for t in _TOKEN.findall(text) if self._counts(t)]
 
+    def _whole(self) -> bool:
+        """Up to three letters only count as a word of their own."""
+        return not self.phrase and len(self.folded) <= 3 and self.folded not in _FALSE_FRIENDS
+
     def _counts(self, token: str) -> bool:
         low = fold(token)
         parts = low.split("-")
         noun = token[0].isupper()
-        if len(self.folded) <= 3 and not (noun and self.folded in _FALSE_FRIENDS):
+        if self._whole():
+            # With its umlaut: "Öl" is not the "OL" on a number plate.
+            return self.text.lower() in token.lower().split("-")
+        if len(self.folded) <= 3 and not noun:
             return self.folded in parts
         if any(p.startswith(self.stem) for p in parts):
             wrong = _FALSE_FRIENDS.get(self.stem, ())
             return (len(self.stem) > 4 or noun) and not any(p.startswith(w) for p in parts for w in wrong)
         # Inside a compound only in nouns: "Stadthafen", not "anregen" for "Regen".
+        # A word with a hyphen starts where a part starts: "Shuttle-Bus" is no "E-Bus".
+        within, edge = (f"-{low}", "-") if "-" in self.folded else (low, "")
         return noun and len(self.folded) > 4 and (
-            self.folded in low or (len(self.stem) > 4 and self.stem in low))
+            edge + self.folded in within or (len(self.stem) > 4 and edge + self.stem in within))
 
 
 def _like(text: str) -> str:
-    # Up to three letters are looked up as typed: "%b_s%" is half the archive.
-    escaped = re.sub(r"([\\%_])", r"\\\1", text)
-    return re.sub(r"[aou]", "_", escaped) if len(text) > 3 else escaped
+    """Vowels that may carry an umlaut as ``_`` (SQLite folds only ASCII)."""
+    return re.sub(r"[aou]", "_", re.sub(r"([\\%_])", r"\\\1", text))
+
+
+#: Around a short word: "Öl" stands alone, not in "völlig".
+_EDGE = "[^0-9A-Za-zÄÖÜäöüß]"
+
+
+def _glob(text: str) -> str:
+    """The folded letters as a pattern that names every way to write them:
+    "auto" is ``[aAäÄ][uUüÜ][tT][oOöÖ]``. The ``LIKE`` alone ("%__t_%") fits
+    every title; until 12/2026 "Auto" and "Sauna" were turned away as words
+    that stand everywhere."""
+    with_umlaut = {"a": "aAäÄ", "o": "oOöÖ", "u": "uUüÜ"}
+    return "".join("[" + with_umlaut.get(c, c + (c.upper() if len(c.upper()) == 1 else "")) + "]" for c in text)
 
 
 def parse_word(raw: str) -> Word | None:
@@ -385,10 +420,13 @@ def parse_word(raw: str) -> Word | None:
     if len(words) == 1:
         folded = fold(text)
         stem = _stem(folded, text)
-        return Word(text, f"%{_like(stem)}%", folded, stem, None)
+        letters = _glob(stem)
+        if len(folded) <= 3 and folded not in _FALSE_FRIENDS:
+            letters = f"{_EDGE}{letters}{_EDGE}"
+        return Word(text, f"%{_like(stem)}%", f"*{letters}*", folded, stem, None)
     parts = [_stem(fold(w), w) for w in words]
     pattern = r"[\s-]+".join(re.escape(p) + ("" if p[-1].isdigit() else r"\w*") for p in parts)
-    return Word(text, "%" + "%".join(_like(p) for p in parts) + "%", fold(text), " ".join(parts),
+    return Word(text, "%" + "%".join(_like(p) for p in parts) + "%", "*" + "*".join(_glob(p) for p in parts) + "*", fold(text), " ".join(parts),
                 re.compile(rf"(?<!\w){pattern}(?!\d)", re.IGNORECASE))
 
 
@@ -413,7 +451,7 @@ def field_of(word: str) -> str | None:
 
 
 #: Start points of the word search.
-SUGGESTIONS = ("Flüchtlinge", "Klimaschutz", "Corona", "Stadion", "Hafen")
+SUGGESTIONS = ("Innenstadt", "Klimaschutz", "Corona", "Stadion", "Hafen")
 
 #: One word per year that was never said in the council before, read by hand
 #: from the words new in the minutes of each year (22.12.2026; every one
@@ -433,6 +471,113 @@ NEW_WORDS: tuple[tuple[int, str, str], ...] = (
     (2024, "Bezahlkarte", "migration_integration"),
     (2025, "Bau-Turbo", "bauen_wohnen"),
     (2026, "Wanderwald", "klima_umwelt"),
+)
+
+
+# --- One word takes the place of another ----------------------------------------
+
+@dataclass(frozen=True)
+class Spelling:
+    """A word as the page writes it, and how to find it in a text. `sure` is in
+    every hit: looking for plain letters first is ten times faster than the pattern."""
+    text: str
+    sure: str
+    pattern: re.Pattern[str]
+
+    def stands_in(self, text: str) -> bool:
+        return self.sure in text and bool(self.pattern.search(text))
+
+
+def _spelling(text: str, sure: str, pattern: str) -> Spelling:
+    return Spelling(text, sure, re.compile(rf"\b{pattern}"))
+
+
+#: Two words for much the same thing, the second of which took over. Read by
+#: hand (27.12.2026) from the original text of the minutes. Not taken: "Bürger"
+#: and "Einwohner" (how questions are recorded, not how people speak),
+#: "Radfahrer" and "Radfahrende" (it turned back), "Energiewende" and
+#: "Wärmewende" (a handful of minutes a year).
+WORD_CHANGES: tuple[tuple[Spelling, Spelling], ...] = (
+    (_spelling("behindertengerecht", "ehindertengerecht", "[bB]ehindertengerecht"),
+     _spelling("barrierefrei", "arrierefrei", "[bB]arrierefrei")),
+    (_spelling("Hauptschule", "Hauptschul", "Hauptschul"), _spelling("Oberschule", "Oberschul", "Oberschul")),
+    (_spelling("Internet", "Internet", "Internet"), _spelling("digital", "igital", "[dD]igital")),
+    (_spelling("Lehrer", "Lehrer", r"Lehrer(?:n|s|in|innen)?\b"), _spelling("Lehrkräfte", "Lehrkr", "Lehrkr[aä]ft")),
+    (_spelling("Studenten", "Student", r"Student(?:en|in|innen)?\b"),
+     _spelling("Studierende", "Studierende", "Studierende")),
+    (_spelling("Mitarbeiter", "Mitarbeiter", r"Mitarbeiter(?:n|s|in|innen)?\b"),
+     _spelling("Mitarbeitende", "Mitarbeitende", "Mitarbeitende")),
+)
+_BROKEN_WORD = re.compile(r"-\s?\n(?=[a-zäöü])")
+
+
+def count_changes(minutes: Iterable[tuple[int, str]], years: Sequence[int]) -> list[tuple[list[int], list[int]]]:
+    """Per pair of :data:`WORD_CHANGES` in how many minutes of each year the
+    two words stand. Minutes, not mentions: "Mitarbeiterinnen und Mitarbeiter"
+    says it twice, and one long debate would make a year."""
+    seen: Counter[tuple[str, int]] = Counter()
+    for year, text in minutes:
+        whole = _BROKEN_WORD.sub("", text)
+        seen.update((word.text, year) for pair in WORD_CHANGES for word in pair if word.stands_in(whole))
+    return [([seen[before.text, y] for y in years], [seen[after.text, y] for y in years]) for before, after in WORD_CHANGES]
+
+
+def ahead_since(before: Sequence[int], after: Sequence[int]) -> int | None:
+    """Index of the year from which on the new word was never behind again,
+    ``None`` while it still is."""
+    since = None
+    for i in range(len(after) - 1, -1, -1):
+        if after[i] < before[i]:
+            break
+        if after[i] > before[i]:
+            since = i
+    return since
+
+
+# --- Council and committee ------------------------------------------------------
+
+def council_and_committee(decisions: Iterable[dict[str, Any]]) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+    """Per template the last word of a committee before the council's, and the
+    council's own, oldest first. ``decisions`` carry ``template``, ``committee``,
+    ``day`` and ``id``; templates that only one of the two voted on are left out."""
+    by_template: dict[str, list[dict[str, Any]]] = {}
+    for d in decisions:
+        by_template.setdefault(d["template"], []).append(d)
+
+    def when(d: dict[str, Any]) -> tuple[str, int]:
+        return d["day"], d["id"]
+    out: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    for rows in by_template.values():
+        council = max((d for d in rows if d["committee"] == "Rat"), key=when, default=None)
+        committee = council and max((d for d in rows if d["committee"] != "Rat" and d["day"] <= council["day"]),
+                                    key=when, default=None)
+        if council and committee:
+            out.append((committee, council))
+    return sorted(out, key=lambda pair: when(pair[1]))
+
+
+@dataclass(frozen=True)
+class SecondTry:
+    """A matter the council rejected and later adopted. Both decisions as
+    ``(session, item number)``: their ids change when minutes are read again."""
+    title: str
+    note: str
+    rejected: tuple[int, str]
+    accepted: tuple[int, str]
+
+
+#: Read by hand from all 95 rejections of the council (27.12.2026), the newest first.
+SECOND_TRIES: tuple[SecondTry, ...] = (
+    SecondTry("Öffentliche Toiletten", "Beschlossen ist ein Konzept für die Stadtteile, für Spielplätze eine Prüfung.",
+              (4299, "12.3"), (4695, "14.11")),
+    SecondTry("Satzung gegen Zweckentfremdung von Wohnungen", "Beide Male ging es um den Auftrag für einen Entwurf.",
+              (3179, "11.2"), (4513, "17.6")),
+    SecondTry("Pflegeeinrichtung an der Schinkelstraße", "Der erste Plan sah auch Wohnungen und Gewerbe vor.",
+              (2737, "7.1"), (3180, "14.1")),
+    SecondTry("Straßenausbaubeiträge abschaffen", "Seitdem zahlen Anlieger nicht mehr für den Ausbau ihrer Straße.",
+              (2277, "12.3"), (3175, "7.1")),
+    SecondTry("Bettensteuer aufheben", "Im November 2012 kam sie neu, im April 2013 fiel sie endgültig.",
+              (1756, "6.3"), (1757, "9.9")),
 )
 
 

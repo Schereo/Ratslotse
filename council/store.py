@@ -16,7 +16,7 @@ from council.kontaktdaten import maskieren
 from kern.dbfehler import tabelle_fehlt
 from kern.maintenance import require_database_available
 from kern.einrichtung import einmal_einrichten
-from council.decision_search import resolve_search_where, text_filter
+from council.decision_search import text_filter
 from council.store_helfer import _dedup_keys, _int_or_none
 from council.store_fundstuecke import FundstueckeMixin
 from council.store_bplan import BplanMixin
@@ -43,7 +43,9 @@ from council.store_schema import (  # noqa: F401
     TABELLEN_UMBENANNT,
     SchemaMixin,
 )
+from council.store_search import SearchMixin
 from council.store_sitemap import SitemapMixin
+from council.store_simple_summary import SimpleSummaryMixin
 from council.store_sitzungen import SitzungenMixin
 from council.store_akten import AktenMixin
 from council.store_themen import ThemenMixin
@@ -177,7 +179,8 @@ def _produkt_stufe(begriffe: list[str]) -> str | None:
 # arbeitet. Der Stern ist Absicht — wer eine Facette baut, fasst diese
 # Datei nicht an.
 class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, OrteMixin, OutlookMixin, PersonenMixin,
-                   PlaeneMixin, PresseMixin, PruefungMixin, QuizMixin, SchemaMixin, SchulenMixin, SitemapMixin, SitzungenMixin,
+                   PlaeneMixin, PresseMixin, PruefungMixin, QuizMixin, SchemaMixin, SchulenMixin, SearchMixin,
+                   SimpleSummaryMixin, SitemapMixin, SitzungenMixin,
                    RueckmeldungenMixin, ThemenMixin, TrendsMixin, UnterlagenMixin, ViertelMixin, WortbeitraegeMixin,
                    *_geld.MIXINS):
     def __init__(self, path: str | Path, ratslotse_db_path: str | Path | None = None,
@@ -792,16 +795,9 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
             # RL-U15: Unterhaltungs-Sortierung — Gesprächswert statt Priorität.
             "interest": "d.interest IS NULL, d.interest DESC, cs.session_date DESC",
         }.get(sort, "cs.session_date DESC, d.position")
-        party_ids = self.decision_ids_for_party(party) if party else None
-
-        def where_for(q_text: str, relaxed: bool):
-            return self._decision_where(q_text, committee, outcome, faction,
-                                        date_from, date_to, kind, category, field, party_ids,
-                                        include_subvotes=include_subvotes, only_ids=only_ids,
-                                        district=district, location_slug=location_slug,
-                                        relaxed=relaxed)
-
-        where, params, _total, _corrected = resolve_search_where(self._conn, where_for, query)
+        where, params, _total, _corrected = self._resolve_search(
+            query, committee, outcome, faction, date_from, date_to, kind, category, field, party,
+            include_subvotes, only_ids, district, location_slug)
         rows = self._conn.execute(
             f"""SELECT d.*, cs.committee, cs.session_date, p.document_url AS protocol_url
                 FROM council_decisions d
@@ -858,43 +854,9 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         kind="", category="", field="", party="", include_subvotes=False,
         only_ids: list[int] | None = None, district: str = "", location_slug: str = "",
     ) -> int:
-        party_ids = self.decision_ids_for_party(party) if party else None
-
-        def where_for(q_text: str, relaxed: bool):
-            return self._decision_where(q_text, committee, outcome, faction,
-                                        date_from, date_to, kind, category, field, party_ids,
-                                        include_subvotes=include_subvotes, only_ids=only_ids,
-                                        district=district, location_slug=location_slug,
-                                        relaxed=relaxed)
-
-        _w, _p, n, _corrected = resolve_search_where(self._conn, where_for, query)
-        return n
-
-    def decisions_needing_simple_summary(self, limit: int | None = None) -> list[dict]:
-        """Decisions without a short version that have something to tell, the
-        newest first: a wording of substance, or a template that carries the
-        content („zur Kenntnis genommen" says nothing about the report)."""
-        sql = """SELECT d.id, d.title, d.official_text, d.summary, d.outcome, d.raw_result,
-                        cs.committee, cs.session_date, t.raw_text AS template_text
-                 FROM council_decisions d
-                 JOIN council_sessions cs ON cs.ksinr = d.ksinr
-                 LEFT JOIN council_templates t ON t.kvonr = d.kvonr AND t.kind NOT LIKE 'Personal%'
-                 WHERE d.kind = 'decision' AND d.simple_summary IS NULL
-                   AND (length(d.official_text) >= 200 OR length(t.raw_text) >= 1200)
-                   AND d.title NOT LIKE 'Beratung von nichtöffentlichen%'
-                 ORDER BY cs.session_date DESC, d.id"""
-        args: tuple = ()
-        if limit is not None:
-            sql += " LIMIT ?"
-            args = (limit,)
-        return [dict(r) for r in self._conn.execute(sql, args).fetchall()]
-
-    def save_simple_summary(self, decision_id: int, text: str) -> None:
-        with self._conn:
-            self._conn.execute(
-                "UPDATE council_decisions SET simple_summary = ? WHERE id = ?",
-                (text, decision_id),
-            )
+        return self._resolve_search(
+            query, committee, outcome, faction, date_from, date_to, kind, category, field, party,
+            include_subvotes, only_ids, district, location_slug)[2]
 
     # ---- Interessantheit + Fundstück (RL-U11) --------------------------------
 
@@ -2894,7 +2856,9 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
             "SELECT decision_id FROM council_goal_links WHERE goal = ?", (goal,))}
 
     def goal_summary(self) -> dict:
-        """Per goal: counts of relevant decisions by stance."""
+        """Per goal: counts of relevant decisions by stance — of those that
+        still exist. Minutes read anew give their decisions new ids; the links
+        of the old ones stay behind and made 643 of 355 (23.12.2026)."""
         agg: dict[str, dict] = {}
         for goal, stance, c in self._conn.execute(
             "SELECT gl.goal, gl.stance, COUNT(*) FROM council_goal_links gl JOIN council_decisions d "

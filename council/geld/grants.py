@@ -53,8 +53,12 @@ _ZAHLT_DIE_STADT = re.compile(
 
 
 def _vergangen(text: str) -> bool:
-    """Nennt die Frage ein abgeschlossenes Jahr? Die Übersicht führt Pläne."""
-    return any(int(j) < date.today().year for j in re.findall(r"\b20\d{2}\b", text))
+    """Nennt die Frage ein abgeschlossenes Jahr? Die Übersicht führt Pläne.
+
+    Closed means: there are annual accounts, two years behind like
+    ``execution._abschlussjahr``. Until 01/2027 last year counted as closed on
+    New Year's Day, and its plan figure dropped out of the answer."""
+    return any(int(j) <= date.today().year - 2 for j in re.findall(r"\b20\d{2}\b", text))
 
 
 #: Fördermittel VON AUSSEN (EU, Bund) sind die andere Richtung — die gehören

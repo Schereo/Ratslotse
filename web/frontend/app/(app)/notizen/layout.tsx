@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-/** Nur, um der Seite einen Namen zu geben (s. `app/(app)/bookmarks/layout.tsx`). */
+/** Nur, um der Seite einen Namen zu geben (s. `app/(app)/dashboard/layout.tsx`). */
 export const metadata: Metadata = {
   title: "Meine Notizen",
   description: "Alle eigenen und gemeinsamen Notizen zu Punkten und Beschlüssen.",

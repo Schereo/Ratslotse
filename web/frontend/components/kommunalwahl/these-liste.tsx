@@ -25,7 +25,7 @@ export function ThesenListe({ thesen }: { thesen: ProfilThese[] }) {
 
   return (
     <div className="rounded-2xl border border-border bg-card px-4 py-2 sm:px-5">
-      <div className={`sm:grid sm:grid-cols-2 sm:gap-x-10 ${alleMobil ? "" : "max-sm:max-h-[420px] max-sm:overflow-hidden"}`}>
+      <div className={`sm:grid sm:grid-cols-2 sm:gap-x-10 ${alleMobil ? "" : "max-h-[420px] overflow-hidden sm:max-h-none sm:overflow-visible"}`}>
         {gezeigt.map((t) => (
           <button
             key={t.id}

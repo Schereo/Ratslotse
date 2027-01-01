@@ -286,7 +286,7 @@ prüft, ob jeder Job in der Tabelle steht.
 | `social_kartentexte.py` | täglich `45 7 * * *` | Ein erklärender Satz je inhaltlichem Tagesordnungspunkt der nächsten drei Wochen (LLM, schreibt nie zweimal dasselbe). |
 | `zahl_der_woche.py` | täglich `30 11 * * *` | Zahl der Woche für „Heute“: wählt aus Beschluss-Beträgen, Haushaltsentwurf (mit Schalter) und Zahl der Beschlüsse eine Zahl und schreibt sie in Alltagssprache (LLM nur bei neuem Kandidaten). |
 | `render_plaene.py` | sonntags `30 4 * * 0` | Neue Bauleitplan-Anlagen (Planzeichnung, Lageplan) als Bilder für die Beschluss-Seite. |
-| `speicherfristen.py` | täglich `40 4 * * *` | Löscht Recherchen von Konten ohne Einwilligung ins Speichern sieben Tage nach ihrem letzten Stand (dieselbe Frist greift zusätzlich bei jedem Start des Backends). |
+| `speicherfristen.py` | täglich `40 4 * * *` | Löscht Recherchen von Konten ohne Einwilligung ins Speichern sieben Tage nach ihrem letzten Stand. Löscht Kopien gelieferter Antworten, die in keinem gespeicherten Gespräch stehen, nach 24 Stunden, alle übrigen nach 90 Tagen. Beide Fristen greifen zusätzlich bei jedem Start des Backends. |
 | `check_wahltermine.py` | täglich `15 6 * * *` | Vergleicht den Terminkalender des Votemanagers mit `kommunalwahl/wahlen/` — meldet eine unbekannte Wahl und eine Wahl-Id, die endlich da ist oder kurz vor dem Wahltag noch fehlt. Legt nichts an. |
 | `check_herzschlag.py` | täglich `30 6 * * *` | Meldet Jobs, die gegen ihren Takt aus `kern/jobs.py` schweigen, einen vollen Datenträger, auffällige Registrierungen, Verstöße gegen die Datenregeln und ein Ratsinformationssystem, das nicht wie erwartet antwortet. Zieht außerdem wöchentlich die Wegwerf-Liste nach. |
 | `check_cities.py` | werktags `15 10 * * 1-6` mit `--nur-oldenburg`, sonntags `0 5 * * 0` | Städte-Speicher: werktags nur Oldenburg übernehmen und einbetten (ohne Netz und Modell — daraus entsteht „Anderswo" unter neuen Beschlüssen), sonntags zusätzlich die Vergleichsstädte, Einordnung, Ideen-Gruppen und Urteile. Kostengrenze je Lauf `CITIES_MAX_USD` (Vorgabe 2 $), Frist `CITIES_MAX_SECONDS`. |
@@ -1258,6 +1258,7 @@ Nur für Eval-Läufe und Werkzeuge von Hand; kein Dienst liest sie.
 | `RATSLOTSE_TRANSKRIPTE` | Ordner der Referenz-Transkripte für die Transkriptions-Eval | unter `data/` |
 | `VIERTEL_POC_MODEL` | Modell des Probe-Skripts `scripts/viertel_poc.py` | `openai/gpt-5.6-luna` |
 | `LOTTI_STUDIO` | Checkout des Grafik-Studios, nur zum Rendern der Mail-Bilder (`scripts/mail_helden/bauen.py`) | im Heimatordner |
+| `BLENDER_PATH` | Blender-Programm, mit dem dasselbe Skript rendert | `build/werkzeuge/` im Grafik-Studio |
 | `RATSLOTSE_SOCIAL` | Checkout von `ratslotse-social`, aus dem `scripts/brand_icons.py` App-Icon, Favicons, Mail-Logo und Vorschaubilder setzt (auch `ios/scripts/make_splash.py`) | neben diesem Repo |
 
 :::tip

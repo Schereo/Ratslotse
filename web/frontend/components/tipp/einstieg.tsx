@@ -28,7 +28,7 @@ export function NamensHinweis() {
   return (
     <p className="mt-2 text-[11.5px] leading-relaxed text-muted-foreground">
       Bitte deinen richtigen Namen — so erkennen die anderen in der Rangliste, wer du bist.
-      Er ist für alle sichtbar; ein Konto brauchst du nicht.
+      Er ist für alle sichtbar.
     </p>
   );
 }

@@ -100,7 +100,7 @@ _ANTWORTEN = ris.file_url(_D_ANTWORTEN)
 
 # Sources several chapters cite.
 _Q_NEUBAU = ChapterSource("neubau", _M_NEUBAU)
-_Q_BUERGSCHAFT = ChapterSource("buergschaft", _M_BUERGSCHAFT)
+_Q_BUERGSCHAFT = ChapterSource("buergschaft", _M_BUERGSCHAFT, decided_on="2022-06-27")
 _Q_ANTWORTEN = ChapterSource("antworten", _M_FINANZLAGE, document_id=_D_ANTWORTEN,
                              title="Antworten des Klinikums und der Stadt zur Finanzlage, Dezember 2026")
 _Q_BILANZ = ChapterSource("bilanz", url=_PM_BILANZ, label="Stadt Oldenburg · 22.10.2026",
@@ -120,7 +120,7 @@ _BILD_BAUSTELLE = DossierImage(
     file="klinikum-baustelle-2026",
     credit="Foto: Sipalius, CC BY-SA 4.0",
     credit_url="https://commons.wikimedia.org/wiki/File:KlinikumOldenburg_-_BaustelleSudenKran001.jpg",
-    caption="Baustelle 2026")
+    caption="Baustelle")
 _BILD_LUFTBILD = DossierImage(
     _D_VORTRAG, 11, "Luftbild vom Klinikum: Gebäude aus rotem Klinker und graue Neubauten zwischen Bäumen, dahinter ein Teich",
     clip=(0.1433, 0.2225, 0.6300, 0.8530),
@@ -128,7 +128,7 @@ _BILD_LUFTBILD = DossierImage(
 _BILD_EINGANG = DossierImage(
     _D_VORTRAG, 1, "Der Haupteingang des Klinikums, ein geschwungener Klinkerbau, davor ein Rettungswagen",
     clip=(0.5842, 0.0809, 0.8778, 0.4300),
-    credit="Foto aus einem Vortrag des Klinikums, 2016", caption="Haupteingang")
+    credit="Foto aus einem Vortrag des Klinikums, 2016", caption="Eingang")
 _BILD_MEDITECH = DossierImage(
     _D_MEDITECH, 1, "Das Gelände MediTech von oben: alte Kasernen aus rotem Klinker um eine freie Fläche",
     clip=(0.1183, 0.3600, 0.8798, 0.6415),
@@ -269,9 +269,9 @@ _KAPITEL = (
             ChapterPart("Was in den nächsten Jahren geplant ist", (
                 "Für 2027 stehen 35 Mio. € im Entwurf für den Haushalt der Stadt.[[antworten:2]] Der Rat "
                 "entscheidet Anfang 2027 darüber.[[entwurf2027]] Die Gruppe Zukunft Oldenburg beantragte im Dezember 2026 "
-                "einen Bericht bis Ende März 2027 und ein Urteil von unabhängigen Fachleuten.[[zukunft]] Der Rat gab "
-                "den Antrag am 21.12.2026 in den Finanzausschuss, dort geht es im Februar 2027 weiter; das Protokoll "
-                "steht noch aus. Die Tabelle zeigt, womit das Klinikum selbst rechnet: Ende 2026 war es für jedes "
+                "einen Bericht bis Ende März 2027 und ein Urteil von unabhängigen Fachleuten.[[zukunft]] Der "
+                "Antrag wurde am 21.12.2026 in den Finanzausschuss verwiesen, dort geht es im Februar 2027 weiter; das "
+                "Protokoll steht noch aus. Die Tabelle zeigt, womit das Klinikum selbst rechnet: Ende 2026 war es für jedes "
                 "Jahr mehr als Ende 2025.[[antworten:2]]"
             ), rows=(
                 ("2027", "34,2 statt 27,8 Mio. €", "antworten:2"),
@@ -635,6 +635,7 @@ THEMENAKTE = Themenakte(
         "Klinikum Oldenburg: wann der Neubau fertig ist, was die Stadt jedes Jahr zuschießt und wann das "
         "Krankenhaus Universitätsklinikum wird."
     ),
+    search_terms=("Uniklinikum",),
     public_lead="Das Krankenhaus der Stadt in Kreyenbrück, für rund 2 Millionen Menschen im Nordwesten.",
     public_summary=(
         "Das Klinikum behandelt auch sehr schwere und seltene Fälle und bildet zusammen mit der Universität "
@@ -680,7 +681,7 @@ THEMENAKTE = Themenakte(
         Fact("Medizinstudium", "seit 2012", _M_UNI, source_label="Vorlage 25/0421"),
     ),
     chapters=_KAPITEL,
-    chapters_checked="2026-12-22",
+    chapters_checked="2026-12-24",
     party_questions=_FRAGEN,
     shifts=_VERSCHIEBUNGEN,
     stances=_HALTUNGEN,
@@ -698,7 +699,7 @@ THEMENAKTE = Themenakte(
         KeyFigure(
             value="346", unit="Mio. €",
             label="sind für den Neubau eingeplant, mit Preissteigerungen und Puffer",
-            matter_key=_M_BUERGSCHAFT, from_report=True, kind="shares",
+            matter_key=_M_BUERGSCHAFT, decided_on="2022-06-27", from_report=True, kind="shares",
             source_note="Finanzierung des Neubaus, Juni 2022",
             parts=(
                 FigurePart("Baukosten", 249, "249 Mio. €"),

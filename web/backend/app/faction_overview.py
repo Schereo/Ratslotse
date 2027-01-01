@@ -1,11 +1,13 @@
 """The page "Parteien": the council of today, faction by faction.
 
-Three questions, each with its own source:
+Four questions, each with its own source:
 
 - **Who has moved what?** The motions named in the agendas
   (``council/faction_motions.py``), since the council took office.
 - **Where do they disagree?** The election programmes, question by question,
   read by hand (``council/wahlprogramme.py: disputes``).
+- **What became of the motions?** The last term, from the same agendas and
+  minutes (``faction_motions.result_of``).
 - **Whose amendments did the council accept?** The council's votes on
   amendments in the last term; the new council has not voted on enough yet.
 
@@ -24,14 +26,14 @@ from itertools import groupby
 from typing import cast
 
 from council.faction_motions import (Motion, add_outcomes, amendment_record, collect,
-                                     faction_lookup)
+                                     faction_lookup, result_of)
 from council.parties import normalize_party, parties_for_faction
 from council.topics import POLICY_FIELDS
 from council.store import CouncilStore
 from council.wahlprogramme import disputes
 
 from .antworten import (FactionDispute, FactionMember, FactionMotion, FactionOverview, FactionRow,
-                        FactionSeats, FactionStation, PreviousFaction, PreviousTerm)
+                        FactionSeats, FactionStation, MotionResults, PreviousFaction, PreviousTerm)
 from .majorities import (calculate, colors, faction_for, short_committee)
 
 #: The term began on 1 November 2026, the council constituted itself on the 2nd.
@@ -120,13 +122,18 @@ def _previous_motions(store: CouncilStore) -> dict[str, list[tuple[Motion, list[
         movers = list(dict.fromkeys(p for x in m.movers for p in (parties_for_faction(x) or [normalize_party(x) or x])))
         for p in movers:
             out.setdefault(p, []).append((m, movers))
+    _with_outcomes(store, motions)
     return out
+
+
+def _results(moved: Iterable[tuple[Motion, list[str]]]) -> MotionResults:
+    n = Counter(result_of(m) for m, _ in moved)
+    return {"accepted": n["accepted"], "noted": n["noted"], "open": n["open"], "rejected": n["rejected"]}
 
 
 def previous_motions(store: CouncilStore) -> dict[str, list[FactionMotion]]:
     """Faction key -> the motions the table of the last term counts, newest first."""
     by_party = _previous_motions(store)
-    _with_outcomes(store, list({id(m): m for rows in by_party.values() for m, _ in rows}.values()))
     return {faction_for(party).key: [_motion(m, faction_for(party).key, movers) for m, movers in rows]
             for party, rows in by_party.items()}
 
@@ -153,7 +160,7 @@ def _previous(store: CouncilStore) -> PreviousTerm:
         accepted, decided = amendments.get(party, (0, 0))
         rows.append({
             "key": f.key, "short": f.short, "label": f.label, "color": color, "color_dark": color_dark,
-            "motions": count[party],
+            "motions": count[party], "results": _results(by_party.get(party, [])),
             "amendments_accepted": accepted, "amendments_decided": decided,
             "topics": [{"field": k, "label": POLICY_FIELDS[k][0], "count": n}
                        for k, n in topics.get(party, Counter()).most_common(3)],

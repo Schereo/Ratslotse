@@ -9,6 +9,7 @@
  */
 import { BEREICHE, type Bereich } from "./haushalt-bereiche";
 import { bereichSlug } from "./haushalt";
+import { ENTWURF_URL } from "./haushalt-entwurf";
 
 export const notesUrl = (subBudget: number) => `/council/budget/notes?sub_budget=${subBudget}`;
 export const grantsUrl = (subBudget: number) => `/council/budget/grants?sub_budget=${subBudget}`;
@@ -51,5 +52,5 @@ export function bereichSeiten(): string[] {
 /** The area-specific addresses of `/haushalt/bereich?name=<slug>`. */
 export function bereichUrls(slug: string): string[] {
   const sb = subBudgetFromSlug(slug);
-  return sb == null ? [] : [notesUrl(sb), measuresUrl(sb), productsUrl(sb)];
+  return sb == null ? [] : [notesUrl(sb), measuresUrl(sb), productsUrl(sb), ENTWURF_URL];
 }

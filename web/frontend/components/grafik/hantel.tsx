@@ -321,10 +321,10 @@ export function Hantel({
         {/* Der Nullpunkt-Text bleibt IN der Zeile: Bei einem Nullpunkt am
             linken Rand ragte „wie geplant" halb aus der Karte (Durchsicht
             02.09.2026, /steuer mobil). Sein Mittelpunkt hält 2,5 rem Abstand
-            zu beiden Enden; steht dort schon das linke Skalenende, rutscht das
-            in eine zweite Zeile. */}
+            zu beiden Enden; steht dort schon ein Skalenende, rutscht das in
+            eine zweite Zeile. */}
         <div className={cn("relative text-[10px] tabular-nums text-muted-foreground",
-          min < 0 && nullPos < 16 ? "h-8" : "h-4")}>
+          (min < 0 && nullPos < 16) || (max > 0 && nullPos > 84) ? "h-8" : "h-4")}>
           {min < 0 && (
             <span className={cn("absolute left-0 whitespace-nowrap", nullPos < 16 ? "top-4" : "top-0")}>
               {skalenEnde(min)}
@@ -334,7 +334,7 @@ export function Hantel({
             style={{ left: `clamp(2.5rem, ${nullPos}%, calc(100% - 2.5rem))` }}>
             wie geplant
           </span>
-          {max > 0 && <span className="absolute right-0 top-0 whitespace-nowrap">{skalenEnde(max)}</span>}
+          {max > 0 && <span className={cn("absolute right-0 whitespace-nowrap", nullPos > 84 ? "top-4" : "top-0")}>{skalenEnde(max)}</span>}
         </div>
         {!schmal && <span />}
       </div>
@@ -363,7 +363,7 @@ export function Hantel({
         {beleg && <span>{beleg}</span>}
         <span className="basis-full text-[11px] leading-relaxed">
           {massstab === "percent"
-            ? `Die Strecke misst, um wie viel Prozent ${wovon} vom Plan abwich — so ist eine Zeile von 231 Mio. € mit einer von 6 Mio. € vergleichbar. Der Betrag steht rechts daneben.`
+            ? `Die Strecke misst, um wie viel Prozent ${wovon} vom Plan abwich — so sind große und kleine Zeilen vergleichbar. Der Betrag steht rechts daneben.`
             : `Die Strecke misst den Betrag der Abweichung. Große Zeilen dominieren dabei; wie genau ${wovon} beim Plan lag, zeigt die Prozent-Ansicht besser.`}{" "}
           {keineWertung}
         </span>

@@ -5,11 +5,13 @@ import Link from "next/link";
 import { Search, Map as MapIcon } from "lucide-react";
 import { Entity } from "@/lib/types";
 import { Card, Input, TableSkeleton, EmptyState } from "@/components/ui";
+import { AbrufFehler } from "@/components/abruf-fehler";
 import { useFetch } from "@/lib/use-fetch";
 import { usePrefetchRoute } from "@/lib/route-prefetch";
 import { cn } from "@/lib/utils";
 import { ENTITY_KIND } from "@/lib/entity-kind";
 import { themaHref, karteHref } from "@/lib/routes";
+import { GrosseThemen } from "@/components/grosse-themen";
 import { KIND_COLOR } from "@/components/council-map";
 import { ebenenZuUrl, VORGABE } from "@/lib/karten-ebenen";
 
@@ -77,7 +79,7 @@ function TopEntityCard({ e, maxRecent }: { e: Entity; maxRecent: number }) {
 type KindFilter = "" | "place" | "organisation" | "project";
 
 export function EntitiesTab() {
-  const { data, loading } = useFetch<{ entities: Entity[] }>("/council/entities");
+  const { data, loading, error, refetch } = useFetch<{ entities: Entity[] }>("/council/entities");
   const [q, setQ] = useState("");
   const [kind, setKind] = useState<KindFilter>("");
 
@@ -95,6 +97,7 @@ export function EntitiesTab() {
   // nur die Klasse desselben <div> — mit `py-4` rutschte die Kiste dabei um
   // 16 px nach unten (gemessen als Layout-Shift, seit der Reiter nachlädt).
   if (loading) return <div className="mt-4"><TableSkeleton rows={8} cols={3} /></div>;
+  if (error && !data) return <AbrufFehler error={error} onRetry={refetch} was="Die Themenliste" />;
   if (all.length === 0) {
     return <EmptyState mascot="sleep" title="Noch keine Themen" hint="Hier gibt es noch keine Themen aus den Beschlüssen." />;
   }
@@ -163,13 +166,14 @@ export function EntitiesTab() {
       </div>
 
       {filtered.length === 0 ? (
-        <EmptyState mascot="confused" title="Nichts gefunden" hint="Anderen Suchbegriff probieren oder Filter zurücksetzen." />
+        <EmptyState mascot="search" title="Nichts gefunden" hint="Anderen Suchbegriff probieren oder Filter zurücksetzen." />
       ) : (
         <>
+          {!needle && !kind && <GrosseThemen />}
           {top.length > 0 && (
             <>
               <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Gerade aktiv</p>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {top.map((e) => <TopEntityCard key={e.slug} e={e} maxRecent={maxRecent} />)}
               </div>
             </>
@@ -181,7 +185,7 @@ export function EntitiesTab() {
                   Alle weiteren Themen (nach Gesamtzahl) — klicken für sämtliche Beschlüsse dazu.
                 </p>
               )}
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {rest.map((e) => <EntityChip key={e.slug} e={e} />)}
               </div>
             </>

@@ -7,26 +7,30 @@ import { heuteBerlin } from "@/components/archiv";
 import { RechtlicherFuss } from "@/components/auth-shell";
 import { BrandMark } from "@/components/brand";
 import { Harbour } from "@/components/insta/harbour";
+import { WordRide } from "@/components/insta/word-ride";
 import { ClosingCTA } from "@/components/landing-cta";
 import { Mascot } from "@/components/mascot";
 import { currentSession } from "@/lib/council-session";
-import { loadArchiveSessions } from "@/lib/page-data";
+import { loadArchiveSessions, loadTrendWord } from "@/lib/page-data";
 import { formatDate } from "@/lib/utils";
 
 /**
  * `/insta` — where the link in our Instagram profile leads: the harbour of our
- * films, and one card per film with what it shows. A new film gets a card (and
- * a short address in next.config.mjs, if it says one). 4.0.0 brings the word
- * search along, here and as `/analyse`.
+ * films, and one card per film with what it shows. The word can be tried right
+ * here. A new film gets a card (and a short address in next.config.mjs, if it
+ * says one).
  *
  * The pictures (`public/insta/`) are frames of the films, rendered from the
  * Blender scene; the bridge is a model after the old Cäcilienbrücke.
  */
 export const metadata: Metadata = {
   title: "Neu bei Ratslotse",
-  description: "Was unsere Videos zeigen, zum Ausprobieren: Cäcilienbrücke und Ratssitzung.",
+  description: "Was unsere Videos zeigen, zum Ausprobieren: Cäcilienbrücke, Wortsuche und Ratssitzung.",
   robots: { index: false, follow: true },
 };
+
+/** The words above the field, first the one of the film. */
+const WORDS = ["Fahrrad", "Hund", "Hafen", "Grünkohl"];
 
 /** One film: its picture, what the page behind it answers. Plain links: the
  *  two short addresses are redirects. */
@@ -64,9 +68,9 @@ function MoreRow({ href, icon: Icon, title }: { href: string; icon: LucideIcon; 
 
 export default async function Page() {
   // Not at build time: without an answer there, the first visitor after a
-  // release got the page without the date. The answer itself is cached.
+  // release got the page without the word search. The answers themselves are cached.
   await connection();
-  const archive = await loadArchiveSessions("Rat", null);
+  const [archive, first] = await Promise.all([loadArchiveSessions("Rat", null), loadTrendWord(WORDS[0])]);
   const session = currentSession(archive?.sessions ?? [], heuteBerlin());
   return (
     <div className="min-h-screen bg-background lg:grid lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)]">
@@ -88,9 +92,10 @@ export default async function Page() {
       </header>
       <div className="px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-2 lg:px-10 lg:py-10">
         <main className="mx-auto max-w-xl space-y-4 lg:space-y-6">
-          <FilmCard href="/bruecke" picture="/insta/bridge.webp" title="Die Cäcilienbrücke im Rat" text="Alle Beschlüsse und Vorgänge" />
+          <FilmCard href="/bruecke" picture="/insta/bridge.webp" title="Wann ist die Cäcilienbrücke fertig?" text="Der Plan von heute und was seit 2013 geschah" />
+          {first && <WordRide first={first} words={WORDS} />}
           <FilmCard href="/sitzung" picture="/insta/session.webp" title="Die Ratssitzung, kurz erklärt"
-            text={session ? `Rat am ${formatDate(session.session_date)}` : "Jeder Punkt in wenigen Sätzen"} />
+            text={session ? `Rat am ${formatDate(session.session_date)} mit ${session.items} Punkten` : "Jeder Punkt in wenigen Sätzen"} />
           <section className="hh-tafel flex items-center gap-3 rounded-2xl border border-border bg-background p-4 sm:p-5">
             <Mascot regung="nickt" decorative className="-my-2 -ml-2 h-24 w-24 flex-none winzig:h-20 winzig:w-20" />
             <div className="min-w-0">

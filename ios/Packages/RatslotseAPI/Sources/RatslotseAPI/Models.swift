@@ -2006,6 +2006,9 @@ public struct AgendaItem: Codable, Sendable, Hashable, Identifiable {
     public let templateNumber: String?
     public let isPublic: Int
     public let summary: String?
+    /// What the report of the evening says about the item — only until the
+    /// minutes are there. `summary` knows the template alone.
+    public let reportText: String?
     public let attachments: [AgendaAttachment]
     /// Dringlichkeitsantrag — nachgereicht, nicht in der ursprünglichen
     /// Tagesordnung. Das Web markiert ihn an der Zeile; die App tat es nicht.
@@ -2016,6 +2019,7 @@ public struct AgendaItem: Codable, Sendable, Hashable, Identifiable {
         case itemNumber = "item_number"
         case templateNumber = "template_number"
         case isPublic = "is_public"
+        case reportText = "report_text"
         // Der Server nennt das Feld `anlagen`. Die App las bis 09/2026
         // `attachments` — ein Name, den es auf der Leitung nie gab, also
         // immer eine leere Liste und nie eine Fehlermeldung. Genau der Fall,
@@ -2033,6 +2037,7 @@ public struct AgendaItem: Codable, Sendable, Hashable, Identifiable {
         templateNumber = try values.decodeIfPresent(String.self, forKey: .templateNumber)
         isPublic = try values.decodeIfPresent(Int.self, forKey: .isPublic) ?? 1
         summary = try values.decodeIfPresent(String.self, forKey: .summary)
+        reportText = try values.decodeIfPresent(String.self, forKey: .reportText)
         attachments = try values.decodeIfPresent([AgendaAttachment].self, forKey: .attachments) ?? []
         isUrgent = try values.decodeIfPresent(Bool.self, forKey: .isUrgent) ?? false
     }
@@ -2107,9 +2112,17 @@ public struct SessionDetail: Codable, Sendable {
     /// Live state from the broadcast (see `LiveState`) — the agenda marks
     /// the running item with it; absent for every other session.
     public let liveState: LiveState?
+    /// End of the live window, only on the day itself (see `CouncilSession`).
+    public let liveUntil: String?
+    /// Stages, signs and what matters (`SessionCourse`) — absent without an agenda.
+    public let course: SessionCourse?
+    /// Provisional results until the minutes are there.
+    public let videoResults: [SessionVideoResult]?
 
     enum CodingKeys: String, CodingKey {
-        case ksinr, committee, location, decisions, url
+        case ksinr, committee, location, decisions, url, course
+        case liveUntil = "live_until"
+        case videoResults = "video_results"
         case sessionDate = "session_date"
         case sessionTime = "session_time"
         case agendaItems = "agenda_items"
@@ -2317,9 +2330,16 @@ public struct AskRound: Codable, Sendable {
     public let question: String
     public let answer: String
 
+    /// Cut here, for every caller: the server accepts 300 and 600 characters
+    /// of an earlier round (`AskTurn`) and rejects the whole new question
+    /// otherwise. It counts code points, a Swift `prefix` counts graphemes.
     public init(question: String, answer: String) {
-        self.question = question
-        self.answer = answer
+        self.question = Self.cut(question, to: 300)
+        self.answer = Self.cut(answer, to: 600)
+    }
+
+    private static func cut(_ text: String, to limit: Int) -> String {
+        String(String.UnicodeScalarView(text.unicodeScalars.prefix(limit)))
     }
 }
 
@@ -2514,17 +2534,20 @@ public struct ReleaseNews: Codable, Sendable {
     /// Eine Zeile unter dem Titel („Drei neue Wege durch den Rat — je ein
     /// kurzes Video."); seit 3.0.0, bei älteren Ausgaben nil.
     public let teaser: String?
+    /// The release's own round picture (PNG, path on the server); nil = Lotti.
+    public let logo: String?
     public let highlights: [ReleaseHighlight]
 
     enum CodingKeys: String, CodingKey {
-        case version, date, title, teaser, highlights
+        case version, date, title, teaser, logo, highlights
     }
 
-    public init(version: String, date: String, title: String, teaser: String? = nil, highlights: [ReleaseHighlight]) {
+    public init(version: String, date: String, title: String, teaser: String? = nil, logo: String? = nil, highlights: [ReleaseHighlight]) {
         self.version = version
         self.date = date
         self.title = title
         self.teaser = teaser
+        self.logo = logo
         self.highlights = highlights
     }
 
@@ -2534,6 +2557,7 @@ public struct ReleaseNews: Codable, Sendable {
         date = try values.decode(String.self, forKey: .date)
         title = try values.decode(String.self, forKey: .title)
         teaser = try values.decodeIfPresent(String.self, forKey: .teaser)
+        logo = try values.decodeIfPresent(String.self, forKey: .logo)
         highlights = try values.decode([ReleaseHighlight].self, forKey: .highlights)
     }
 }
@@ -2613,14 +2637,17 @@ public struct ReleaseMedia: Codable, Sendable, Equatable {
     public let cover: String?
     /// Länge des Clips in Sekunden („▶ 0:24" auf der Kachel).
     public let duration: Double?
+    /// Has the clip a sound track? Only then the player shows a sound button.
+    /// Since 4.0.0; an older server does not send it.
+    public let sound: Bool?
 
     enum CodingKeys: String, CodingKey {
-        case kind, src, alt, aspect, poster, cover, duration
+        case kind, src, alt, aspect, poster, cover, duration, sound
     }
 
     public init(
         kind: String, src: String, alt: String, aspect: String, poster: String?,
-        cover: String? = nil, duration: Double? = nil
+        cover: String? = nil, duration: Double? = nil, sound: Bool? = nil
     ) {
         self.kind = kind
         self.src = src
@@ -2629,6 +2656,7 @@ public struct ReleaseMedia: Codable, Sendable, Equatable {
         self.poster = poster
         self.cover = cover
         self.duration = duration
+        self.sound = sound
     }
 
     public init(from decoder: Decoder) throws {
@@ -2640,6 +2668,7 @@ public struct ReleaseMedia: Codable, Sendable, Equatable {
         poster = try values.decodeIfPresent(String.self, forKey: .poster)
         cover = try values.decodeIfPresent(String.self, forKey: .cover)
         duration = try values.decodeIfPresent(Double.self, forKey: .duration)
+        sound = try values.decodeIfPresent(Bool.self, forKey: .sound)
     }
 }
 

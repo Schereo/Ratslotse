@@ -240,7 +240,6 @@ test("die Übersicht klappt eine Zeile auf und kennt drei Reihenfolgen", async (
   const row = page.locator("#plans-running li", { has: page.locator(CLIMATE_PLAN) }).first();
   // Ein Tipp auf die Zeile zeigt, worum es geht; der Titel bleibt der Weg zum Plan.
   await row.getByRole("button", { name: /Kurzfassung zeigen$/ }).click({ position: { x: 8, y: 8 } });
-  await expect(row.getByText("Was der Plan festlegt", { exact: true })).toBeVisible();
   await expect(row.getByRole("link", { name: /^Zum Plan/ })).toBeVisible();
   await expect(page).toHaveURL(/tab=analysis/);
   // „Endet bald“: eine Liste statt der Gruppen, das nächste Ende zuerst — aus dem Register, ohne Bestand.

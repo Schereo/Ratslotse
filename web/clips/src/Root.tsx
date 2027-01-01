@@ -6,6 +6,7 @@ import { Composition, Still } from "remotion";
 import { INTRO, OUTRO, WebClip } from "./WebClip";
 import { Titelbild } from "./Titelbild";
 import { BREITE_HOCH, HochClip, INTRO_HOCH, OUTRO_HOCH, hoeheHoch } from "./HochClip";
+import { openerSeconds } from "./Bausteine";
 import type { ClipProps, TitelbildProps } from "./typen";
 
 const FPS = 30;
@@ -16,7 +17,7 @@ const meta = {
 };
 const beispiel: ClipProps = {
   ...meta, video: "roh.mp4", letztesBild: "letztes-bild.png",
-  timeline: { width: 1280, height: 800, duration: 10, beats: [], steps: [], navigations: [], startUrl: "http://localhost/dashboard" },
+  timeline: { width: 1280, height: 800, duration: 10, beats: [], steps: [], hinweise: [], raffer: [], navigations: [], startUrl: "http://localhost/dashboard" },
 };
 
 export const Root: React.FC = () => (
@@ -30,7 +31,7 @@ export const Root: React.FC = () => (
       durationInFrames={Math.round((INTRO + beispiel.timeline.duration + OUTRO) * FPS)}
       defaultProps={beispiel}
       calculateMetadata={({ props }) => ({
-        durationInFrames: Math.round((INTRO + props.timeline.duration + OUTRO) * FPS),
+        durationInFrames: Math.round((openerSeconds(props.timeline) + INTRO + props.timeline.duration + OUTRO) * FPS),
       })}
     />
     <Composition
@@ -42,7 +43,7 @@ export const Root: React.FC = () => (
       durationInFrames={Math.round((INTRO_HOCH + beispiel.timeline.duration + OUTRO_HOCH) * FPS)}
       defaultProps={{ ...beispiel, ort: "browser" as const, timeline: { ...beispiel.timeline, width: 390, height: 844 } }}
       calculateMetadata={({ props }) => ({
-        durationInFrames: Math.round((INTRO_HOCH + props.timeline.duration + OUTRO_HOCH) * FPS),
+        durationInFrames: Math.round((openerSeconds(props.timeline) + INTRO_HOCH + props.timeline.duration + OUTRO_HOCH) * FPS),
         height: hoeheHoch(props.timeline.width, props.timeline.height),
       })}
     />

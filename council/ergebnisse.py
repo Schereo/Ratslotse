@@ -231,6 +231,7 @@ def _reihe(d: dict, titel: dict[int, str], *, wo: bool, erst: bool) -> str:
 
 def gruppen_html(gruppen: list[dict], titel: dict[int, str] | None = None, *, wo: bool) -> str:
     """Decisions under the reader's topics; the weightiest leads each group.
+    ``alle``: everything the group has, when ``beschluesse`` is only part of it.
 
     ``wo``: committee and date at every entry. Only a mail about a single
     session goes without, because its opening sentence names both.
@@ -242,7 +243,7 @@ def gruppen_html(gruppen: list[dict], titel: dict[int, str] | None = None, *, wo
             continue
         n = len(liste)
         if g.get("name"):
-            teile.append(digest_email.gruppenkopf(g["name"], anzahl(liste)))
+            teile.append(digest_email.gruppenkopf(g["name"], anzahl(g.get("alle") or liste)))
         teile.append(_voran(liste[0], titel, wo=wo))
         if n > 1:
             teile.append("<div style='margin-top:14px'>" + "".join(
@@ -316,6 +317,15 @@ def _push_zeile(gruppen: list[dict], n: int, protokolle: int | None) -> str:
     return push if len(push) <= 180 else push[:179] + "…"
 
 
+def _uebersicht(gruppen: list[dict]) -> str:
+    """The page that lists the results of a letter with more than one: the
+    watch list when most of them come from bookmarked items, otherwise the
+    topics. Until 12/2026 it was always the topics, where a bookmarked item
+    does not appear at all."""
+    gemerkt = sum(len(g["beschluesse"]) for g in gruppen if g.get("gemerkt"))
+    return "/bookmarks" if 2 * gemerkt > sum(len(g["beschluesse"]) for g in gruppen) else "/topics"
+
+
 #: Woher ein Brief kommt — bestimmt Einleitung, Betreff und ob er an der
 #: Tagesgrenze vorbeidarf.
 ANLASS_PROTOKOLL = "protokoll"
@@ -381,7 +391,7 @@ def schubbrief(gruppen: list[dict], protokolle: list[tuple[str, str]],
     elif n:
         kopf = " und ".join(namen[:2]) + (" u. a." if len(namen) > 2 else "")
         betreff = f"{'Entschieden' if any(_entschieden(d) for d in alle) else 'Behandelt'}: {kopf} — {n} Ergebnisse"
-        ziel = "/topics"
+        ziel = _uebersicht(gruppen)
         push = _push_zeile(gruppen, n, len(protokolle))
     else:
         # Nur gemerkte Punkte ohne erkannten Beschluss.
@@ -413,7 +423,7 @@ def schubbrief(gruppen: list[dict], protokolle: list[tuple[str, str]],
     if abgleich:
         teile_html.append(digest_email.knopf("/topics", "Alle Treffer ansehen"))
     elif n > 1:
-        teile_html.append(digest_email.knopf("/topics", "Alle Ergebnisse ansehen"))
+        teile_html.append(digest_email.knopf(ziel, "Alle Ergebnisse ansehen"))
     elif n == 1:
         teile_html.append(digest_email.knopf(ziel, "Zum Beschluss" if _entschieden(alle[0]) else "Zum Ergebnis"))
     # Ohne Zeilenumbrüche: die Hülle rendert mit white-space:pre-wrap.

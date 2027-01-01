@@ -112,7 +112,16 @@ def test_die_uebersicht_zaehlt_je_themenfeld(client):
     assert felder["klima_umwelt"]["present"] == 1
     assert "multi_city" in felder["klima_umwelt"], (
         "die Übersicht zählt Tatsachen, nicht ein Werturteil")
-    assert felder["verkehr"]["total"] == 1
+    # `os:p:9` is no proposal: the list of the field is empty, so it gets no tile.
+    assert "verkehr" not in felder
+
+
+def test_die_uebersicht_zaehlt_was_die_liste_zeigt(client, cities_db):
+    """Up to 12/2026 the overview counted every judged paper, the list one per
+    city and idea: "2034 fehlen" opened a list of 1228."""
+    for f in client.get("/api/council/cities/ideas/fields").json()["fields"]:
+        listed = client.get("/api/council/cities/ideas", params={"field": f["field"]}).json()["total"]
+        assert f["missing"] + f["partial"] == listed
 
 
 def test_die_uebersicht_stellt_das_ergiebigste_feld_nach_vorn(client):

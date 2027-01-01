@@ -92,8 +92,8 @@ ROUTEN: frozenset[str] = frozenset({
     "/", "/login", "/register", "/forgot-password", "/reset-password",
     "/verify-email", "/hilfe", "/impressum", "/datenschutz", "/oauth/freigeben", "/notiz-einladung", "/abmelden", "/folgen",
     "/barrierefreiheit", "/changelog", "/g",
-    # The link in the Instagram profile.
-    "/insta",
+    # The word search without an account, and the link in the Instagram profile.
+    "/analyse", "/insta",
     "/kommunalwahl", "/kommunalwahl/check", "/kommunalwahl/methodik",
     "/kommunalwahl/naehe", f"/kommunalwahl/liste/{PLATZHALTER}",
     f"/kommunalwahl/thema/{PLATZHALTER}",
@@ -107,7 +107,7 @@ ROUTEN: frozenset[str] = frozenset({
     # „Suche", „Sitzungen", „Themen" und „Analyse" sind KEINE eigenen Seiten —
     # sie sind /council mit einem ?tab=, siehe COUNCIL_TABS.
     "/dashboard", "/fragen", "/karte", "/viertel",
-    "/topics", "/abos", "/bookmarks", "/notizen", "/quiz", "/quiz/stats",
+    "/topics", "/topics/vorgaenge", "/abos", "/bookmarks", "/notizen", "/quiz", "/quiz/stats",
     "/account", "/admin", "/admin/faktencheck", "/tipp/admin",
     # Haushalt
     "/haushalt", "/haushalt/bereich", "/haushalt/einnahmen",
@@ -116,7 +116,7 @@ ROUTEN: frozenset[str] = frozenset({
     "/haushalt/plan-ist", "/haushalt/produkte", "/haushalt/pruefung",
     "/haushalt/schulden", "/haushalt/steuer", "/haushalt/vergleich",
     # Werkzeuge (Recht council_tools)
-    "/werkzeuge", "/werkzeuge/mehrheiten", "/werkzeuge/mappe",
+    "/werkzeuge", "/werkzeuge/mehrheiten", "/werkzeuge/sitzungsvorbereitung",
     ANDERE,
 } | {f"/council?tab={t}" for t in ("decisions", "sessions", "themen", "analysis")})
 

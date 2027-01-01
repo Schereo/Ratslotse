@@ -70,10 +70,13 @@ def main() -> dict:
 
     # ── Sprite-Bündel: Zielordner ist vollständig abgeleitet, also erst leeren —
     #    eine im Studio entfernte Regung soll hier kein Standbild zurücklassen.
+    #    `momente/` (Szenen der Leerzustände, lotti-moment.tsx) steht nicht im
+    #    Bündel und bleibt liegen.
     ziel = FRONTEND / "public" / "lotti"
-    if ziel.exists():
-        shutil.rmtree(ziel)
-    shutil.copytree(buendel, ziel)
+    for alt in ziel.iterdir() if ziel.exists() else ():
+        if alt.name != "momente":
+            shutil.rmtree(alt) if alt.is_dir() else alt.unlink()
+    shutil.copytree(buendel, ziel, dirs_exist_ok=True)
     with Image.open(ziel / "standbild-ruht.png") as still:
         kopf = still.convert("RGBA").crop(KOPF).resize((KOPF_PX, KOPF_PX), Image.Resampling.LANCZOS)
     kopf.save(ziel / "kopf.png", optimize=True)

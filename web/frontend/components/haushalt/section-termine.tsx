@@ -68,6 +68,7 @@
 // `/council/budget/documents`), kein Termin. Ohne diese Messgrundlage
 // entfällt die Station — geraten wird nicht.
 
+import { AbschnittFehler, AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, ExternalLink } from "lucide-react";
@@ -136,8 +137,8 @@ export function termineBestand(data: WegDaten | null, heute: Date): {
     ...ph,
     erledigt: erledigt[i],
     // Läuft alles schon: die letzte Phase (das Haushaltsjahr) ist die,
-    // in der wir gerade stecken.
-    aktuell: laufend === -1 ? i === roh.length - 1 : i === laufend,
+    // in der wir gerade stecken — bis das Jahr vorbei ist.
+    aktuell: laufend === -1 ? i === roh.length - 1 && r.year >= heute.getFullYear() : i === laufend,
   }));
   return {
     naechster: kommend[0]
@@ -148,7 +149,7 @@ export function termineBestand(data: WegDaten | null, heute: Date): {
 }
 
 export function TermineAbschnitt() {
-  const { data, loading } = useFetch<WegDaten>(WEG_URL, { shared: true });
+  const { data, loading, error, refetch } = useFetch<WegDaten>(WEG_URL, { shared: true });
   // Nur der Jahresabschluss: Der Strahl misst daran, wann ein Abschluss
   // vorlag (seit 12/2026 ein eigener kleiner Ausschnitt statt der ganzen Liste).
   const { data: dokumente } = useFetch<DokumenteAntwort>(ABSCHLUSS_DOKUMENTE, { shared: true });
@@ -168,8 +169,9 @@ export function TermineAbschnitt() {
   }, []);
 
 
+  if (gescheitert(data, error)) return <AbschnittFehler onRetry={refetch} />;
   if (loading) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">Wird geladen …</div>;
+    return <AbschnittLaedt />;
   }
   const runden = data?.rounds ?? [];
   if (!runden.length) {

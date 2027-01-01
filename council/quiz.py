@@ -26,7 +26,8 @@ from bs4 import BeautifulSoup
 
 from kern import llm
 from council import geo, places
-from council.store_quiz import MIN_APPEAL
+from council.store_quiz import MIN_APPEAL, same_subject
+from council.store_quiz import RECENT_AREA as RECENT_AREA  # for scripts.generate_quiz
 
 MODEL = os.environ.get("COUNCIL_QUIZ_MODEL", "deepseek/deepseek-v4-pro")
 VERIFY_MODEL = os.environ.get("COUNCIL_QUIZ_VERIFY_MODEL", "openai/gpt-4o-mini")
@@ -197,8 +198,7 @@ def council_facts(store, *, stadtteil: str | None = None, place_id: str | None =
     return _clip("\n".join(lines), 4000)
 
 
-#: Gebiet der Fragen zu den jüngsten Sitzungen (Plan Q10).
-RECENT_AREA = ("topic", "aktuell")
+# Fragen zu den jüngsten Sitzungen (Plan Q10), Gebiet ``RECENT_AREA``.
 RECENT_SESSIONS = 5
 RECENT_MIN_INTEREST = 55
 #: So alt darf eine „aktuelle" Frage werden, dann mustert der Lauf sie aus.
@@ -757,11 +757,13 @@ def generate_for_area(area_type: str, area_key: str, area_label: str, sources: s
                       *, n: int = 8, source_type: str, source_ref: str,
                       verify: bool = True, enrich: bool = True, judge: bool = True,
                       existing: list[str] | None = None,
+                      subjects: list[str | None] | None = None,
                       council_share: float = MAX_COUNCIL_SHARE) -> list[dict]:
     """Fragen für ein Gebiet generieren, validieren, (optional) verifizieren,
     auf Reiz prüfen (``judge``) und (optional) mit Bild/Karte anreichern.
     ``existing`` sind die Fragetexte, die das Gebiet schon hat — was fast
-    wörtlich dasselbe fragt, fliegt raus. Gibt speicherfertige Dict-Zeilen
+    wörtlich dasselbe fragt, fliegt raus. With ``subjects`` (the topics asked
+    already) every subject comes up once. Gibt speicherfertige Dict-Zeilen
     zurück (mit content_hash)."""
     if len((sources or "").strip()) < 200:
         return []  # zu wenig Quellstoff für seriöse Fragen
@@ -785,6 +787,8 @@ def generate_for_area(area_type: str, area_key: str, area_label: str, sources: s
         h = _content_hash(area_type, area_key, q["question"])
         if h in seen or is_near_duplicate(q["question"], known):
             continue
+        if subjects is not None and same_subject(q.get("topic"), subjects):
+            continue
         if q["category"] == "council_politics" and n_council >= council_cap:
             continue
         if verify and not verify_question(sources, q):
@@ -794,6 +798,8 @@ def generate_for_area(area_type: str, area_key: str, area_label: str, sources: s
             continue
         seen.add(h)
         known.append(q["question"])
+        if subjects is not None:
+            subjects.append(q.get("topic"))
         if q["category"] == "council_politics":
             n_council += 1
         row = {

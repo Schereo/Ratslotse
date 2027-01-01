@@ -441,6 +441,7 @@ class ViertelMixin(StoreBasis):
             if not tabelle_fehlt(fehler):
                 raise
             return []
+        minutes = self.minutes_until()
         out = []
         for r in rows:
             hidden = bool(r["hidden"])
@@ -480,7 +481,7 @@ class ViertelMixin(StoreBasis):
                               for d in decisions],
                 "latest_update": latest_update,
                 "locations": locations,
-                **schedule_state(r["stage"], r["when_text"], r["last_date"]),
+                **schedule_state(r["stage"], r["when_text"], r["last_date"], minutes_until=minutes),
             })
         return out
 
@@ -739,8 +740,9 @@ class ViertelMixin(StoreBasis):
             if not tabelle_fehlt(fehler):
                 raise
             return []
+        minutes = self.minutes_until()
         rows = [r for r in rows
-                if schedule_state(r["stage"], r["when_text"], r["last_date"], today)["schedule"] is None]
+                if schedule_state(r["stage"], r["when_text"], r["last_date"], today, minutes)["schedule"] is None]
         # Stabil sortiert in drei Schritten — die letzte Sortierung ist die wichtigste.
         rows.sort(key=lambda r: r["id"])
         rows.sort(key=lambda r: r["last_date"] or "", reverse=True)
@@ -773,23 +775,33 @@ class ViertelMixin(StoreBasis):
         bekommt das, in dem ihr größtes Stück liegt. Ein Anfang gewinnt vor
         einem Treffer mittendrin, Kürzeres vor Längerem — „Haupt" soll die
         Hauptstraße zeigen, nicht „Hauptstraße 12–14".
+
+        Compared is the spelling-independent form (``_street_folded``):
+        „Nadorster Strasse", „Nadorster Str." and „Nadorsterstraße" are the
+        same street, and a house number nobody decided on is left out.
         """
         q = (q or "").strip()
         if len(q) < 2:
             return []
-        like = q.replace("%", "").replace("_", "")
         try:
             rows = self._conn.execute(
                 "SELECT l.slug, l.name, l.kind, ld.place_id, MAX(ld.share) AS share "
                 "FROM council_locations l JOIN council_location_districts ld ON ld.location_slug = l.slug "
                 "WHERE l.kind IN ('street', 'square') AND ld.place_id IS NOT NULL AND ld.share >= ? "
-                "AND l.name LIKE ? ESCAPE '\\' "
-                "GROUP BY l.slug ORDER BY (l.name LIKE ? ESCAPE '\\') DESC, LENGTH(l.name), l.name LIMIT ?",
-                (CANDIDATE_MIN_SHARE, f"%{like}%", f"{like}%", limit * 3)).fetchall()
+                "GROUP BY l.slug ORDER BY LENGTH(l.name), l.name",
+                (CANDIDATE_MIN_SHARE,)).fetchall()
         except sqlite3.OperationalError as fehler:
             if not tabelle_fehlt(fehler):
                 raise
             return []
+        folded = [(_street_folded(r["name"]), r) for r in rows]
+        # With the house number, without it, and as typed so far („Am Str…").
+        needles = [n for n in dict.fromkeys((
+            _street_folded(q), _street_folded(re.sub(r"\s+\d.*$", "", q)),
+            _street_folded(q, expand=False))) if n]
+        rows = [r for n in needles for name, r in folded if name.startswith(n)]
+        rows += [r for n in needles for name, r in folded if n in name and not name.startswith(n)]
+        rows = rows[:limit * 6]
         # „Ziegelhofstr", „Ziegelhofstraße" und „Ziegelhofstr. 125-127" sind
         # derselbe Ort; Abkürzung und Hausnummer sind nur die Schreibweise
         # einer Vorlage. Je Schlüssel bleibt die ausgeschriebene Form ohne
@@ -1086,6 +1098,18 @@ def _street_key(name: str) -> str:
     „straße"/„str."/„str" gleich."""
     base = re.sub(r"[\s.,]*\d.*$", "", name).lower().strip()
     return re.sub(r"stra(ß|ss)e\b|str\.?\b", "str", base)
+
+
+def _street_folded(name: str, *, expand: bool = True) -> str:
+    """A street name for searching: „Nadorster Straße", „Nadorster Strasse",
+    „Nadorster Str." and „Nadorsterstraße" fold to the same string, umlauts
+    match their two-letter spelling."""
+    base = name.lower()
+    for umlaut, plain in (("ß", "ss"), ("ä", "ae"), ("ö", "oe"), ("ü", "ue")):
+        base = base.replace(umlaut, plain)
+    if expand:
+        base = re.sub(r"str(\.|\b)", "strasse", base)
+    return re.sub(r"[\s.\-]+", "", base)
 
 
 def _street_rank(name: str) -> int:

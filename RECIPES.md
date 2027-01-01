@@ -202,8 +202,12 @@ The things people forget:
    `git log origin/main..origin/dev --merges --first-parent` or the squash
    commits with their PR number; open each PR once and work through the
    runbook **after** the deploy. What is written there is written nowhere else.
-3. **Flags on prod.** Whatever should become visible with this release goes
-   into `FEATURE_FLAGS` of the prod `.env` (comma-separated, see
+3. **Flags on prod: new ones stay off.** A release ships the code, not the
+   announcement. A new flag goes on only after Tim has named it, and for a
+   major version only once its clips and the mail are ready (24.12.2026: 3.9.0
+   went out with nine new flags on, before the card for them existed; they were
+   switched off again the same day). What Tim has released goes into
+   `FEATURE_FLAGS` of the prod `.env` (comma-separated, see
    `kern/features.py`) — then `cd ~/app && python3 scripts/blaugruen.py neustart`
    (restarts the live colour, `deploy/blaugruen/README.md`): the list is
    read at startup, not per request. Without a restart the flag stays off
@@ -218,7 +222,12 @@ The things people forget:
 5. **The merge back into `dev` runs by itself** (`sync-main-to-dev.yml`). Only
    if it turns red (conflict), do it by hand — the command is in
    [`docs/rules/deployment-and-releases.md`](docs/rules/deployment-and-releases.md).
-6. **Only for a major version (x.0.0): the "Neu bei Ratslotse" card** — a
+6. **Ask before every cut: is this a major version?** If the release carries
+   something big behind new flags, Tim decides between x.0.0 with card, clips
+   and mail, and a smaller version with these flags off. Their changelog
+   entries then stay out as well (`--freigeben` names only what goes on).
+
+   **Only for a major version (x.0.0): the "Neu bei Ratslotse" card** — a
    `Release(…)` in [`kern/releases.py`](kern/releases.py), in the same commit
    as the version cut (Tim's decision 21.09.2026; until then it applied to
    every minor version and was skipped five times in a row). A draft from the
@@ -229,7 +238,8 @@ The things people forget:
    `test_releases.py` holds 40 characters). Sending happens later by hand in
    the admin panel under *Neuigkeiten*; minor and patch versions get no entry
    at all. **Name `schalter=(…)`** for what the card announces: until all of
-   those are on in prod, it stays invisible there.
+   those are on in prod, it stays invisible there. If the app shows fewer
+   highlights than the web (`only`), it gets its own line: `teaser_native`.
 
    **One clip per highlight in which you see the feature being used** — the
    pointer moves there, the click is marked, the picture zooms in on the spot
@@ -243,6 +253,15 @@ The things people forget:
    python scripts/release_clips.py web 2.3.0        # records, cuts, stores MP4 + WebP
    python scripts/release_clips.py check 2.3.0      # registry ↔ scripts, both directions; no video flickers
    ```
+
+   **Sound comes by itself** (since 4.0.0): `web` and `ios` write the times of
+   clicks, page changes and typing to `release-clips/<version>/<name>.json`
+   and lay music and effects from `scripts/clip_sound.py` under the picture.
+   Set `sound=True` on the `Media`, otherwise the player shows no button to
+   switch it off; `check` holds both against each other. After a change to
+   `clip_sound.py` run `python scripts/release_clips.py ton <version>`: it
+   replaces the sound without a new recording. The effects are recordings in
+   `scripts/clip_sounds/` (sources and licences in its `QUELLEN.md`).
 
    Prerequisite: frontend and backend run locally with real data. A script is a
    short scene on the `stage` (`web/frontend/scripts/release-clip.mjs`): setup —
@@ -263,12 +282,24 @@ The things people forget:
    get there in the first place. If a script carries `titel`, `weg` and `app`,
    the result is: an intro with the way there ("So kommst du hin"), the
    recording in a browser window with address bar and sidebar (1280×800, zoom
-   at most 1.25×), a subtitle per `say("…")`, a **magnifier** (`lupe(ziel)`)
+   at most 1.25×), **one short note per `say("…")`** (about 30
+   characters at most) right next to the place of the next click, field or
+   magnifier (`bei(ziel)` puts it somewhere else, `{stumm: true}` leaves out a
+   click on the way), a **magnifier** (`lupe(ziel)`)
    instead of zooming in for whatever should be read, and an outro with the way
-   in the browser **and** in the app. `ohne(async () => …)` cuts out loading
-   time, `vorwaermen` calls the pages once before recording (otherwise the dev
+   in the browser (the way in the app joins it once `APP_IN_STORE` in
+   `scripts/release_clips.py` is on: nobody should look for an app that is not
+   out yet). `ohne(async () => …)` cuts out loading
+   time until no grey placeholder is left; where the waiting belongs to the
+   story, an answer being written, `raffe(async () => …, {auf, an})` keeps it as
+   a time lapse with the badge „Vorgespult“, otherwise it looks as if nobody
+   ever had to wait. `vorwaermen` calls the pages once before recording (otherwise the dev
    server compiles in the middle of the clip). Each clip also gets a title
-   image without text (`<name>-titel.webp`) for the card's tile. **First think
+   image without text (`<name>-titel.webp`) for the card's tile. A note pops up
+   when pointer and camera have arrived, and the click waits until it has been
+   read: `place_notes` lets the picture stand still for that (0.7 s plus 15
+   characters a second, never under 1.8 s), `check` holds the finished clips
+   against it. **First think
    about what should be understood, then shoot:** the 3.0.0 script writes the
    benefit and the aha moment per feature at the top.
 
@@ -279,6 +310,25 @@ The things people forget:
    (`HochClip`) — without a phone frame, which would have halved the content
    again. The player takes it below 640 px and turns its footer into the
    button row.
+
+   **Clicks are seen before they happen (since 27.12.2026).** `click()` shows the
+   press 0.4 s before the real one (`VORLAUF`, in the app clips `REACTION`):
+   spotlight, pointer or fingertip, ring (`web/clips/src/Klick.tsx`) and the
+   click sound are over when the page changes. Before, the ring lay on the new
+   page, over something nobody had clicked. The subtitle moves to the top when
+   a target would lie under it; better scroll so that it does not have to.
+
+   **The strongest picture comes first (since 27.12.2026).** `opener(target)`
+   marks the moment in the script; its next 1.2 s also stand at the very
+   beginning, before the title (`OPENER` in `web/clips/src/Bausteine.tsx` and in
+   `release_clips.py`; for the app `ios … --opener SECOND`). Before, a clip
+   showed a line of text and then the start page, and what it is about came
+   after ten to twenty seconds. The page must stand still for that long. The
+   still (`<name>.webp`) is then the opener's first picture, so that nothing
+   flashes when the player starts. `cover()` marks the moment for the tile's
+   picture; `titelbild: <second>` still works, but is wrong after the next
+   recording. `slide(row, …)` lets a sideways row glide, for „nine topics“ of
+   which only five fit.
 
    **Recording and pointer (since 11/2026).** Tim's finding on 3.0.0: the clips
    „zucken, flackern manchmal, und die Maus bewegt sich hakelig“. Three causes,
@@ -354,6 +404,7 @@ The things people forget:
    python scripts/release_clips.py ios 2.3.0 teilen --segment blaettern.mov \
      --segment teilen.mov:1068:1203 --segment erinnerungen.mov:204:1956 --segment haken.mov:1092:330
    # without X:Y = a piece without a tap (scrolling); --focus X:Y = closing look without a tap
+   # --ort 6+2.3:172:517:883:831 = the note of piece 6 stands there 2.3 s in, not at its tap
    ```
 
    It finds the first frame change in every recording (the reaction to the

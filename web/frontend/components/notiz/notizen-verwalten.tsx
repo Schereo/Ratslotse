@@ -23,12 +23,12 @@ import { schlossMeldung } from "@/components/notiz/notiz-schloss";
 import { notizVerpackungMitKontoPasskey } from "@/lib/passkey";
 import { useFeature } from "@/lib/features";
 import {
-  addPasskey, deletePasskey, fetchKeys, lock, MIN_PASSPHRASE, OUTCOME_LABEL, resetNotes, rewrapKeys, sessionKey, setRecovery,
+  addPasskey, deletePasskey, fetchKeys, lock, MIN_PASSPHRASE, noteAad, OUTCOME_LABEL, rememberedKey, resetNotes, rewrapKeys, setRecovery,
   type NoteKeysState, type TranscriptDoc,
 } from "@/lib/notizen";
 import type { ApiAntwort } from "@/lib/vertrag";
 
-const FELD = "min-h-11 w-full rounded-xl border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const FELD = "min-h-11 w-full rounded-xl border border-input bg-background px-3 text-base maus:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const KNOPF = "inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-card px-4 text-sm font-medium text-foreground hover:bg-accent disabled:opacity-60";
 const TITEL = "text-sm font-semibold text-foreground";
 
@@ -196,13 +196,14 @@ export function NotizenVerwalten() {
 
           <div className="flex flex-wrap gap-2">
             <button type="button" className={KNOPF} disabled={arbeit} onClick={() => schritt(async () => {
-              const dk = sessionKey(owner, k.key_version) ?? await exportierbar();
+              const dk = await rememberedKey(owner, k.key_version).catch(() => null) ?? await exportierbar();
               if (!dk) return;
               const { notes } = await api.get<ApiAntwort<"/notes">>("/notes");
               const klar = await Promise.all(notes.map(async (n) => {
-                const doc = await krypto.decryptNote<Partial<TranscriptDoc>>(dk, krypto.aad(n.target_kind, n.target_key, n.kind), n.iv, n.ciphertext);
+                const doc = await krypto.decryptNote<Partial<TranscriptDoc>>(dk, noteAad(n), n.iv, n.ciphertext);
                 return {
                   ziel: n.target_kind === "decision" ? `Beschluss ${n.target_key}` : `Punkt ${n.target_key.replace("|", " · ")}`,
+                  ...(n.target ? { titel: n.target.title, gremium: n.target.committee, sitzung: n.target.session_date } : {}),
                   art: n.kind === "transcript" ? "Mitschrieb" : "Notiz",
                   geaendert: n.updated_at,
                   text: doc?.text ?? null,

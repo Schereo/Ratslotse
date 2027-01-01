@@ -84,18 +84,20 @@ export function FeedbackDialog() {
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <div>
-            <label className="mb-1 block text-sm font-medium text-foreground">Art</label>
-            <Select value={kind} onChange={(e) => setKind(e.target.value)}>
+            <label htmlFor="feedback-kind" className="mb-1 block text-sm font-medium text-foreground">Art</label>
+            <Select id="feedback-kind" value={kind} onChange={(e) => setKind(e.target.value)}>
               {KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
             </Select>
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-foreground">Dein Feedback</label>
+            <label htmlFor="feedback-message" className="mb-1 block text-sm font-medium text-foreground">Dein Feedback</label>
             <Textarea
+              id="feedback-message"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               rows={5}
               required
+              maxLength={4000}
               placeholder="Was fehlt, was nervt, was wäre cool? Feature-Wünsche oder Fehler — alles willkommen."
             />
           </div>

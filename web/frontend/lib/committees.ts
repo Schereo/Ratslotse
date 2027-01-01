@@ -167,9 +167,9 @@ const ICONS: Record<string, LucideIcon> = {
   "Verkehr": Bus,
 };
 
-// Das Bild je Gremium: Lotti mit einem Requisit aus dem Sachbereich, flach
-// gezeichnet (`public/gremien/<key>.webp`, erzeugt von
-// `scripts/themen_grafiken.py --satz gremien`). Das ist Tims alter Wunsch „eine
+// Das Bild je Gremium: Lotti mit einem Requisit aus dem Sachbereich, matt in 3D
+// gerendert (`public/gremien/<key>.webp`; Szenen in ratslotse-social,
+// `studio/blender/zeichen_gremien.py`). Das ist Tims alter Wunsch „eine
 // Lotti je Ausschuss" — das Zeichen oben bleibt der Fallback für Gremien ohne Bild
 // und für alle Stellen, an denen ein Bild zu viel wäre (Filter, Chips, Listen).
 const BILDER: Record<string, string> = {

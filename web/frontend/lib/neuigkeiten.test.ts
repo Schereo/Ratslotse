@@ -16,7 +16,7 @@ const laden = () => import("./neuigkeiten");
 function hl(title: string, extra: Partial<Highlight> = {}): Highlight {
   return {
     title, text: "…", url: `/${title.toLowerCase()}`,
-    media: { kind: "video", src: "/c.mp4", alt: "x", aspect: "16/9", poster: "/c.webp", cover: "/c.webp", duration: 20 },
+    media: { kind: "video", src: "/c.mp4", alt: "x", aspect: "16/9", poster: "/c.webp", cover: "/c.webp", duration: 20, sound: false },
     media_narrow: null,
     color: "primary", aside: false, tagline: null, action: "Ausprobieren",
     ...extra,
@@ -24,7 +24,7 @@ function hl(title: string, extra: Partial<Highlight> = {}): Highlight {
 }
 
 function rel(highlights: Highlight[]): Release {
-  return { version: "3.0.0", date: "2026-10-06", title: "Das Erklär-Update", teaser: null, highlights };
+  return { version: "3.0.0", date: "2026-10-06", title: "Das Erklär-Update", teaser: null, logo: null, highlights };
 }
 
 describe("Kachelfarbe", () => {

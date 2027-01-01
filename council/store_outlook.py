@@ -27,19 +27,12 @@ import sqlite3
 from datetime import date
 
 from council import course, report_facts
-from council.matters import vorlagen_basen
+from council.matters import SERIES_RE, vorlagen_basen
 from council.store_basis import StoreBasis
 from kern.dbfehler import tabelle_fehlt
 
 #: The administrative committee meets in private; its stop has no page.
 _PRIVATE_BODY = "verwaltungsausschuss"
-
-#: Monthly reports that share one number for a year (26/0019, /1 … /14): a
-#: series, not one matter. Told by their title, because the number of versions
-#: does not tell them apart — in February there are two of them, and the school
-#: „Grundschule Wechloy“ (24/0264) came back three times as one and the same
-#: matter. These two are all there are since 2009.
-_SERIES_RE = re.compile(r"Beratung von nichtöffentlichen Tagesordnungspunkten|^Liquiditäts(?:stand|kredite)\b", re.IGNORECASE)
 
 #: How the minutes write that an item was taken off the agenda or withdrawn
 #: while its result reads „no decision“ or „settled“.
@@ -251,7 +244,7 @@ class OutlookMixin(StoreBasis):
         """Stations of the other versions of a template: „26/0681/1“ finds „26/0681“."""
         basis = {nr: basen[0] for nr, r in items.items()
                  if len(basen := vorlagen_basen(r.get("template_number"))) == 1
-                 and not _SERIES_RE.search(r.get("title") or "")}
+                 and not SERIES_RE.search(r.get("title") or "")}
         if not basis:
             return {}
         gesucht = sorted(set(basis.values()))

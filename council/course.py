@@ -23,9 +23,11 @@ Rubriken: „Anträge der Fraktionen …", die Ausschuss-Abschnitte im Rat und
 from __future__ import annotations
 
 import re
+from difflib import SequenceMatcher
 from typing import Any
 
 from .citizen_questions import QUESTION_TIME_RE
+from .dringlichkeit import ist_dringlichkeitsantrag
 
 #: „Ö 11.3" → Präfix „Ö", Nummer „11.3" (dieselbe Form wie im Store).
 NUMBER_RE = re.compile(r"^\s*([A-Za-zÖÄÜöäü]+)\s+([\d.]+?)\.?\s*$")
@@ -329,6 +331,50 @@ def strip_result(title: str | None) -> str:
     return (t[:m.start()] if m else t).strip()
 
 
+def renumbered(before: dict[str, dict], after: dict[str, dict]) -> dict[str, str | None]:
+    """Where each item of an agenda stands in a later version of it: its number
+    there, or ``None``. Items are ``number → {"title", "template_number"}``.
+
+    The same number counts first. Then the template, then the title — each only
+    where it names ONE item on both sides: „gesperrte Information" says nothing,
+    and one template can stand on an agenda twice. What is left keeps its number
+    if the title was only reworded. „26/0846/1" is the revised „26/0846": the
+    same matter."""
+    def matter(number: str) -> str:
+        return "/".join(number.split("/")[:2])
+
+    before, after = ({nr: {"title": p["title"], "template_number": matter(p["template_number"])}
+                      for nr, p in agenda.items()} for agenda in (before, after))
+
+    def same(a: dict, b: dict) -> bool:
+        if a["template_number"] and b["template_number"]:
+            return a["template_number"] == b["template_number"]
+        return a["title"] == b["title"]
+
+    where: dict[str, str | None] = {nr: nr if nr in after and same(p, after[nr]) else None
+                                    for nr, p in before.items()}
+    for key in (("template_number", "title"), ("template_number",), ("title",)):
+        free = [nr for nr in after if nr not in where.values()]
+        lost = [nr for nr, new in where.items() if new is None]
+        old_by, new_by = ({}, {})
+        for numbers, items, by in ((lost, before, old_by), (free, after, new_by)):
+            for nr in numbers:
+                value = tuple(items[nr][k] for k in key)
+                if all(value):
+                    by.setdefault(value, []).append(nr)
+        for value, numbers in old_by.items():
+            if len(numbers) == 1 and len(new_by.get(value, [])) == 1 and same(before[numbers[0]], after[new_by[value][0]]):
+                where[numbers[0]] = new_by[value][0]
+    taken = set(where.values())
+    for nr, new in where.items():
+        if new is None and nr in after and nr not in taken:
+            a, b = before[nr], after[nr]
+            if not (a["template_number"] and b["template_number"]) and SequenceMatcher(
+                    None, a["title"].lower(), b["title"].lower()).ratio() >= 0.7:
+                where[nr] = nr
+    return where
+
+
 def _applicant_match(title: str) -> re.Match[str] | None:
     """Die Klammer mit dem Absender: mit Datum („… vom 22.05.2026") oder mit
     einem, der Anträge stellen kann („(beratendes Mitglied Herr Lucks)").
@@ -582,8 +628,9 @@ def build_stages(rows: list[dict], project_headings: set[str], urgent: set[str])
 
     out = [_fertig(e) for e in etappen if e["rows"]]
     if geschlossen:
-        # Gezählt wird jeder nichtöffentliche Punkt; der Bereich nennt den
-        # Block am Ende. Ein einzelner gesperrter Unterpunkt unter einer
+        # Gezählt wird jeder nichtöffentliche Punkt, Überschriften nicht (wie im
+        # öffentlichen Teil); der Bereich nennt den Block am Ende. Ein einzelner
+        # gesperrter Unterpunkt unter einer
         # öffentlichen Rubrik („Ö 17 Anträge …" → „N 17.1", Finanzausschuss
         # 02.09.2026) steht mitten in der Tagesordnung und gehört nicht hinein.
         block = [r["item_number"] for r in geschlossen if not _unter_oeffentlichem(r, oeff_nr)]
@@ -591,10 +638,24 @@ def build_stages(rows: list[dict], project_headings: set[str], urgent: set[str])
         out.append({
             "kind": "closed", "name": "Nichtöffentlicher Teil", "name_medium": "Nichtöffentlich",
             "name_short": None, "subtitle": None,
-            "range": _range(nummern), "count": len(geschlossen),
+            "range": _range(nummern), "count": sum(1 for r in geschlossen if not kopf(r)),
             "cells": [{"label": _compact_range(nummern), "title": None, "items": []}],
         })
     return out
+
+
+def item_counts(rows: list[dict]) -> tuple[int, int]:
+    """(public, closed): the items a reader finds in this agenda.
+
+    A heading without content of its own („Ö 8 Ausschuss für Finanzen …" above
+    „Ö 8.1") is not one. Counted from the stages, so that no list can arrive at
+    another number than the session page and „Punkt 7 von 36".
+    ``rows`` as for ``build_stages``.
+    """
+    stages = build_stages(rows, set(), {r["item_number"] for r in rows
+                                        if ist_dringlichkeitsantrag(r["item_number"])})
+    closed = sum(s["count"] for s in stages if s["kind"] == "closed")
+    return sum(s["count"] for s in stages) - closed, closed
 
 
 def _unter_oeffentlichem(r: dict, oeff_nr: set[tuple]) -> bool:
@@ -740,13 +801,34 @@ def _fertig(e: dict) -> dict:
 # ---------------------------------------------------------------------------
 # Vertagt
 
+_REFERRED_RE = re.compile(r"verw[ie]+s", re.IGNORECASE)
+_PUT_OFF_RE = re.compile(r"vertag|zurückgestell|abgesetzt|verschoben", re.IGNORECASE)
+
+
+def only_referred(*minutes: str | None) -> bool:
+    """Do the minutes only send the item to another committee?
+
+    The outcome ``postponed`` covers that too (``council/protocols.py``), but
+    nobody calls it „vertagt": the council sent the sustainability report to
+    two committees on 17.03.2025 and had it back on 30.06. as planned. A
+    committee that does both (referred and taken off) has postponed it."""
+    text = " ".join(m for m in minutes if m)
+    return bool(_REFERRED_RE.search(text)) and not _PUT_OFF_RE.search(text)
+
+
 def postponed_counts(current: list[dict], earlier: list[dict], postponed_decisions: set[tuple]) -> dict[str, int]:
     """Wie oft stand ein Punkt schon in diesem Gremium und wurde vertagt?
 
     ``current``: die Zeilen der Sitzung (``item_number``, ``title``,
     ``template_number``). ``earlier``: frühere Zeilen DESSELBEN Gremiums
     (dazu ``ksinr``). ``postponed_decisions``: (ksinr, Nummer ohne Präfix) der
-    Beschlüsse mit Ergebnis „vertagt".
+    Beschlüsse mit Ergebnis „vertagt", ohne reine Verweisungen
+    (``only_referred``).
+
+    Another committee's postponement does not count, and every label says
+    „hier". Of the 18 council items since 2025 whose committee had just
+    postponed them, 17 were taken off the council's own agenda as well; the
+    earlier stations name the committee and its result.
 
     Zwei Belege, die sich am Bestand gegenseitig bestätigen: der Zusatz
     „Beschluss: zurückgestellt/abgesetzt" im Titel des früheren Punkts (ohne
@@ -857,6 +939,10 @@ def _zusammensetzung(punkte: list[dict]) -> str | None:
 
 #: Ends the sentence of a session that is over but has no minutes yet.
 NO_MINUTES_YET = "Das Protokoll liegt noch nicht vor."
+#: After that long nobody has to wait any more: 189 sessions of 2006 to 2025
+#: never got minutes in the council information system. Same number in
+#: ``web/frontend/lib/session-page.ts``.
+MINUTES_WAIT_DAYS = 365
 
 
 def summary_sentence(items: dict[str, dict], outcomes: dict[str, str | None],

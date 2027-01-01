@@ -90,6 +90,10 @@ class StoreBasis:
             """Changes to the agenda during the session (``store_wortbeitraege``)."""
             ...
 
+        def minutes_until(self) -> str | None:
+            """Up to which day there are minutes (``store_trends``)."""
+            ...
+
         def protocol_raw_text(self, ksinr: int) -> str | None:
             """The text of a session's minutes (``store_wortbeitraege``)."""
             ...
@@ -104,6 +108,14 @@ class StoreBasis:
 
         def amendment_summary(self, ksinr: int, item_number: str) -> tuple[int, list[str]]:
             """Zahl und Antragsteller der Änderungsanträge eines Punkts (``store_unterlagen``)."""
+            ...
+
+        def _amendments_of_later_sessions(self, ksinr: int, item_number: str, docs: list[dict]) -> set[int]:
+            """Amendments that only came in for a later session (``store_unterlagen``)."""
+            ...
+
+        def _public_items_by_session(self, ksinrs: list[int]) -> dict[int, int]:
+            """Public items per session, as the session page counts them (``store_sitzungen``)."""
             ...
 
         def dossier_cost_label(self, template_number: str | None) -> str | None:

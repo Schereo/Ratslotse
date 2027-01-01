@@ -119,13 +119,18 @@ export function pastSentence(data: MemberDetail | null): string {
   return year(from) === year(to) ? `${year(from)} im ${COUNCIL}.` : `Von ${year(from)} bis ${year(to)} im ${COUNCIL}.`;
 }
 
-/** "Vorsitz in den Ausschüssen Schule und Kultur. Stellvertretender Vorsitz
- *  im Ausschuss Sport." — empty for everybody without one. */
+/** "Vorsitz im Rat und im Ausschuss Kultur. Stellvertretender Vorsitz in den
+ *  Ausschüssen Schule und Sport." — empty for everybody without one. */
 export function chairSentence(ris: MemberDetail["ris"]): string {
   const open = (ris?.memberships ?? []).filter((m) => !m.valid_until);
   const of = (r: Role, title: string) => {
-    const names = open.filter((m) => role(m.role) === r).map((m) => shortCommittee(m.committee));
-    return names.length ? `${title} ${names.length > 1 ? "in den Ausschüssen" : "im Ausschuss"} ${und(names)}.` : "";
+    const held = open.filter((m) => role(m.role) === r).map((m) => m.committee);
+    const names = held.filter((c) => c !== "Rat").map(shortCommittee);
+    const where = [
+      held.includes("Rat") ? "im Rat" : null,
+      names.length ? `${names.length > 1 ? "in den Ausschüssen" : "im Ausschuss"} ${und(names)}` : null,
+    ].filter(Boolean);
+    return where.length ? `${title} ${where.join(names.length > 1 ? " sowie " : " und ")}.` : "";
   };
   return [of("chair", "Vorsitz"), of("deputy", "Stellvertretender Vorsitz")].filter(Boolean).join(" ");
 }

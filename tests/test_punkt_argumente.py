@@ -176,6 +176,24 @@ def test_fraktion_aus_der_anwesenheitsliste(redner, erwartet):
     assert arguments.faction_from_roster(redner, LISTE) == erwartet
 
 
+@pytest.mark.parametrize("speaker, party, expected", [
+    ("Wenzel", None, "Michael Wenzel"),
+    ("Dr. Baak", "CDU", "Christoph Baak"),
+    ("Denckmann", None, "Holger Denckmann"),            # the administration has pages too
+    ("Stadtrat Denckmann", None, "Holger Denckmann"),
+    ("Stadtrat Ellberg", None, None),                   # the office says it is not the council member
+    ("Behrens", None, None),                            # two in the room
+    ("Erika Baak", "CDU", None),                        # another first name, another person
+    ("Baak", "SPD", None),                              # the list says CDU
+    ("Christoph Baak, Paul Behrens", None, None),       # two people in one entry
+    ("Kramer", None, None),
+    (None, None, None),
+])
+def test_name_for_the_profile_link(speaker, party, expected):
+    """A wrong link puts words into somebody's mouth — rather none."""
+    assert arguments.name_from_roster(speaker, party, LISTE) == expected
+
+
 def test_ergaenzt_nur_was_das_protokoll_offen_laesst():
     """Was das Protokoll angibt, bleibt — auch ein Verband. Gesucht wird nur in
     der Liste der EIGENEN Sitzung: Sie trägt die Fraktion zum Datum des

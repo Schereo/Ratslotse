@@ -19,6 +19,7 @@ from council import ris
 from council.scraper import CouncilSession
 from council.store_basis import StoreBasis
 from council.store_wortbeitraege import WortbeitraegeMixin
+from kern import features
 
 if TYPE_CHECKING:
     from council.vorlage_felder import TemplateFields
@@ -101,14 +102,14 @@ class SitzungenMixin(StoreBasis):
     _UPCOMING_FROM = """
         FROM (
             SELECT cs.ksinr, cs.committee, cs.session_date, cs.session_time, cs.location,
-                   COUNT(ci.id) AS n_items, COUNT(CASE WHEN ci.is_public THEN 1 END) AS n_public
+                   COUNT(ci.id) AS n_items
             FROM council_sessions cs
             LEFT JOIN council_agenda_items ci ON ci.ksinr = cs.ksinr
             WHERE cs.session_date >= ?
             GROUP BY cs.ksinr
             UNION ALL
             SELECT NULL AS ksinr, ss.committee, ss.session_date, ss.session_time, ss.location,
-                   0 AS n_items, 0 AS n_public
+                   0 AS n_items
             FROM council_scheduled_sessions ss
             WHERE ss.session_date >= ?
               AND NOT EXISTS (
@@ -330,14 +331,18 @@ class SitzungenMixin(StoreBasis):
                 "SELECT id, item_number, template_number, title FROM council_agenda_items WHERE ksinr = ?",
                 (session.ksinr,))}
 
+            def same(old, i) -> bool:
+                return (old[2] == i.template_number if old[2] and i.template_number
+                        else strip_result(old[3]) == strip_result(i.title))
+
             def same_id(i) -> int | None:
                 old = stored.get(i.item_number)
-                if old is None:
-                    return None
-                same = (old[2] == i.template_number if old[2] and i.template_number
-                        else strip_result(old[3]) == strip_result(i.title))
-                return old[0] if same else None
+                return old[0] if old is not None and same(old, i) else None
 
+            self._texts_follow_items(session.ksinr, {
+                nr: {"title": strip_result(r[3]), "template_number": r[2] or ""} for nr, r in stored.items()
+            }, {i.item_number: {"title": strip_result(i.title), "template_number": i.template_number or ""}
+                for i in session.agenda_items})
             self._conn.execute(
                 "DELETE FROM council_agenda_items WHERE ksinr = ?", (session.ksinr,)
             )
@@ -375,6 +380,52 @@ class SitzungenMixin(StoreBasis):
                     if a.get("url")
                 ],
             )
+
+    #: Texts written per agenda item. They cost a model call and survive
+    #: ``save_session``, which replaces the items themselves.
+    ITEM_TEXT_TABLES = ("agenda_item_summaries", "agenda_item_impact", "agenda_item_social")
+
+    def _texts_follow_items(self, ksinr: int, before: dict[str, dict], after: dict[str, dict]) -> dict[str, int]:
+        """An item that got another number takes its texts along; a number that
+        now belongs to another item loses them.
+
+        An urgent motion added on the day moves everything below it by one. The
+        texts hang on the number, and nobody writes new ones for a session that
+        is over: on 28.09.2026 the council's donations carried the sentence on
+        the building department's statutes, and „wichtig" sat on the wrong items
+        (47 texts in six sessions until 24.12.2026).
+
+        ``before`` and ``after``: number → ``title`` (without the result) and
+        ``template_number``. Runs inside the caller's transaction. A moved text
+        is dated to now, or ``scripts/realign_item_texts.py`` would take it for
+        one of the old numbering and move it again."""
+        from council.course import renumbered  # noqa: PLC0415
+        where = renumbered(before, after)
+        moved = {old: new for old, new in where.items() if new and new != old}
+        # An agenda that lost most of its items is more likely a page read
+        # halfway than a changed agenda: then only what is certainly wrong goes.
+        complete = sum(1 for new in where.values() if new) * 2 >= len(before)
+        gone = [old for old, new in where.items() if new is None and (complete or old in after)]
+        count = {"moved": 0, "dropped": 0}
+        if not moved and not gone:
+            return count
+        now = datetime.utcnow().isoformat(timespec="seconds")
+        for table in self.ITEM_TEXT_TABLES:
+            for old in gone:
+                count["dropped"] += self._conn.execute(
+                    f"DELETE FROM {table} WHERE ksinr = ? AND item_number = ?", (ksinr, old)).rowcount
+            # Two steps: „Ö 7.1" → „Ö 8.1" while „Ö 8.1" → „Ö 9.1".
+            for old, new in moved.items():
+                count["moved"] += self._conn.execute(
+                    f"UPDATE {table} SET item_number = ? WHERE ksinr = ? AND item_number = ?",
+                    (f"→{new}", ksinr, old)).rowcount
+            for new in moved.values():
+                # Whatever still sits there belongs to neither agenda.
+                self._conn.execute(f"DELETE FROM {table} WHERE ksinr = ? AND item_number = ?", (ksinr, new))
+                self._conn.execute(
+                    f"UPDATE {table} SET item_number = ?, created_at = ? WHERE ksinr = ? AND item_number = ?",
+                    (new, now, ksinr, f"→{new}"))
+        return count
 
     # ---- Anträge und Vorlagen-PDFs nachziehen (docs/plan-vorlagen-aufbereiten.md, PR 2) ----
 
@@ -496,6 +547,23 @@ class SitzungenMixin(StoreBasis):
         ).fetchone()
         return str(row["d"]) if row and row["d"] else None
 
+    def council_sessions_without_minutes(self, after: str, today: date | None = None) -> list[str]:
+        """Dates of the council meetings after ``after``, up to today, no decision
+        of which is in yet — the minutes take weeks. What was decided there is
+        missing from every answer of ``qa``. Only the ones since the last council
+        meeting with decisions: an older one without any (29.08.2022) has its
+        minutes, there was nothing to decide."""
+        rows = self._conn.execute(
+            "SELECT s.session_date AS d FROM council_sessions s "
+            "WHERE s.committee = 'Rat' AND s.session_date > ? AND s.session_date <= ? "
+            "  AND s.session_date > COALESCE((SELECT MAX(r.session_date) FROM council_sessions r "
+            "    WHERE r.committee = 'Rat' "
+            "      AND EXISTS (SELECT 1 FROM council_decisions c WHERE c.ksinr = r.ksinr)), '') "
+            "ORDER BY s.session_date",
+            (after, (today or date.today()).isoformat()),
+        ).fetchall()
+        return [str(r["d"]) for r in rows]
+
     def upcoming_sessions(self, limit: int = 20, offset: int = 0, today: date | None = None) -> list[dict]:
         """Kommende Sitzungen: echte (mit ksinr/Tagesordnung) plus terminierte
         aus dem Kalender (ksinr NULL), solange keine echte Sitzung desselben
@@ -511,7 +579,7 @@ class SitzungenMixin(StoreBasis):
                 LIMIT ? OFFSET ?""",
             (stichtag, stichtag, limit, offset),
         ).fetchall()
-        return [dict(r) for r in rows]
+        return self._with_item_counts([dict(r) for r in rows])
 
     def kommende_punkte(self, schluessel: list[tuple[int, str]],
                         today: date | None = None) -> list[dict]:
@@ -916,14 +984,14 @@ class SitzungenMixin(StoreBasis):
 
         heute = date.today()
         bis = (heute + timedelta(days=tage)).isoformat()
-        return [dict(r) for r in self._conn.execute(
+        return self._with_item_counts([dict(r) for r in self._conn.execute(
             "SELECT cs.ksinr, cs.committee, cs.session_date, cs.session_time, "
             "       cs.location, COUNT(ci.id) AS n_items "
             "FROM council_sessions cs "
             "LEFT JOIN council_agenda_items ci ON ci.ksinr = cs.ksinr AND ci.is_public = 1 "
             "WHERE cs.session_date >= ? AND cs.session_date <= ? "
             "GROUP BY cs.ksinr ORDER BY cs.session_date, cs.session_time",
-            (heute.isoformat(), bis))]
+            (heute.isoformat(), bis))])
 
     def _bewertete_punkte(self, sitzungen: list[dict],
                           meine: dict[int, list[dict]] | None = None) -> list[dict]:
@@ -1326,7 +1394,7 @@ class SitzungenMixin(StoreBasis):
         before = (today or date.today()).isoformat()
         rows = self._conn.execute(
             """SELECT cs.ksinr, cs.committee, cs.session_date, cs.session_time, cs.location,
-                      COUNT(ci.id) AS n_items, COUNT(CASE WHEN ci.is_public THEN 1 END) AS n_public
+                      COUNT(ci.id) AS n_items
                FROM council_sessions cs
                LEFT JOIN council_agenda_items ci ON ci.ksinr = cs.ksinr
                WHERE cs.session_date < ?
@@ -1335,7 +1403,7 @@ class SitzungenMixin(StoreBasis):
                LIMIT ? OFFSET ?""",
             (before, limit, offset),
         ).fetchall()
-        return [dict(r) for r in rows]
+        return self._with_item_counts([dict(r) for r in rows])
 
     def count_recent_sessions(self) -> int:
         from datetime import date
@@ -1493,12 +1561,19 @@ class SitzungenMixin(StoreBasis):
         echte = [r for r in roh if not self._FORMALIE_RE.search(r["title"] or "")]
         return echte[:limit] if limit is not None else echte
 
+    #: As far back as ``check_protocols`` looks for minutes (``SEARCH_DAYS``).
+    #: Older ones only arrive when the archive is filled up: on 03.12.2026 that
+    #: put 1195 minutes from 2006 on into „Seit deinem letzten Besuch".
+    ARCHIVE_DAYS = 365
+
     def updates_since(self, since: str, until: str, offset: int = 0, limit: int | None = 3,
                       kind: str | None = None, committee: str | None = None,
                       today: str | None = None, seen: dict[str, str] | None = None) -> dict:
         """Öffentliche Ergänzungen nach Eingang, niemals nach Sitzungstag.
 
         Ein Protokoll erscheint einmal, Wiederverarbeitung zählt nicht erneut.
+        War seine Sitzung beim Eingang länger als ``ARCHIVE_DAYS`` her, haben
+        wir es fürs Archiv nachgetragen: Das ist nichts Neues aus dem Rat.
         Tagesordnungen stammen aus unveränderlichen Snapshots/Änderungen, nicht
         aus fetched_at (das jeder Abruf überschreibt). Änderungen derselben
         Sitzung bündeln wir; eine gerade erst neue Agenda zählt nicht doppelt.
@@ -1508,6 +1583,10 @@ class SitzungenMixin(StoreBasis):
         fallen heraus, solange ihr Eingang nicht jünger ist; ``hidden`` zählt
         sie. Gefiltert wird hier und nicht im SQL, weil die Marken in der
         Konten-Datenbank liegen. ``limit=None`` liefert alle Einträge.
+
+        ``items`` name the results first. With more than two of them, the next
+        new agenda stands third: at the end of forty results nobody would see
+        that one is out.
         """
         from zoneinfo import ZoneInfo
 
@@ -1536,7 +1615,8 @@ class SitzungenMixin(StoreBasis):
                 FROM events e JOIN council_sessions s ON s.ksinr = e.ksinr
                 WHERE julianday(e.arrived) > julianday(:since)
                   AND julianday(e.arrived) <= julianday(:until)
-                  AND (e.kind = 'protocol' OR s.session_date >= :today)
+                  AND s.session_date >= CASE WHEN e.kind = 'protocol'
+                      THEN date(e.arrived, :archive) ELSE :today END
                   AND (:kind IS NULL OR e.kind = :kind)
                   AND (:committee IS NULL OR s.committee = :committee)
             )
@@ -1545,6 +1625,7 @@ class SitzungenMixin(StoreBasis):
                 CASE WHEN kind != 'protocol' THEN session_date END ASC, ksinr DESC
         """
         rows = self._conn.execute(query, {"since": since, "until": until, "today": today,
+                                         "archive": f"-{self.ARCHIVE_DAYS} days",
                                          "kind": kind, "committee": committee}).fetchall()
         marks = seen or {}
 
@@ -1570,10 +1651,47 @@ class SitzungenMixin(StoreBasis):
             group["count"] += 1
             group["first_session_date"] = min(group["first_session_date"], row["session_date"])
             group["last_session_date"] = max(group["last_session_date"], row["session_date"])
-        page = rows[offset:] if limit is None else rows[offset:offset + limit]
+        results = [row for row in rows if row["kind"] == "protocol"]
+        ahead = [row for row in rows if row["kind"] != "protocol"]
+        ordered = results[:2] + ahead[:1] + results[2:] + ahead[1:]
+        page = ordered[offset:] if limit is None else ordered[offset:offset + limit]
+        outcomes = self._outcomes_by_session([row["ksinr"] for row in page if row["kind"] == "protocol"])
+        points = self._public_items_by_session([row["ksinr"] for row in page if row["kind"] != "protocol"])
         return {"counts": counts, "groups": list(groups.values()), "total": sum(counts.values()),
                 "hidden": hidden, "items": [
-                    {**dict(row), "id": f"{row['kind']}:{row['ksinr']}"} for row in page]}
+                    {**dict(row), "id": f"{row['kind']}:{row['ksinr']}",
+                     "outcomes": outcomes.get(row["ksinr"], {}) if row["kind"] == "protocol" else {},
+                     "item_count": points.get(row["ksinr"], 0)} for row in page]}
+
+    def _outcomes_by_session(self, ksinrs: list[int]) -> dict[int, dict[str, int]]:
+        """{session: {outcome: decisions}}; adds up to ``decision_count``."""
+        out: dict[int, dict[str, int]] = {}
+        for row in self._conn.execute(
+                "SELECT ksinr, COALESCE(outcome, 'no_decision') outcome, COUNT(*) n FROM council_decisions "
+                f"WHERE kind = 'decision' AND ksinr IN ({','.join('?' * len(ksinrs))}) GROUP BY 1, 2", ksinrs):
+            out.setdefault(row["ksinr"], {})[row["outcome"]] = row["n"]
+        return out
+
+    def _public_items_by_session(self, ksinrs: list[int]) -> dict[int, int]:
+        """{session: public items}, without mere headings (``course.item_counts``)."""
+        from council import course  # noqa: PLC0415
+
+        agendas: dict[int, list[dict]] = {}
+        for row in self._conn.execute(
+                "SELECT ksinr, item_number, title, template_number, is_public FROM council_agenda_items "
+                f"WHERE ksinr IN ({','.join('?' * len(ksinrs))}) ORDER BY id", ksinrs):
+            agendas.setdefault(row["ksinr"], []).append(dict(row))
+        return {ksinr: course.item_counts(rows)[0] for ksinr, rows in agendas.items()}
+
+    def _with_item_counts(self, sessions: list[dict]) -> list[dict]:
+        """Sets ``n_items`` to the number the session page shows as public. The
+        queries count agenda rows, and those hold the headings and the closed
+        part as well: the council session of 21.12.2026 had 55 in the list, 46
+        in the weekly preview and 36 on the page of an item."""
+        counts = self._public_items_by_session([s["ksinr"] for s in sessions if s["ksinr"]])
+        for s in sessions:
+            s["n_items"] = counts.get(s["ksinr"], 0)
+        return sessions
 
     def save_agenda_snapshot(self, ksinr: int, agenda_hash: str, items: list[dict]) -> None:
         """Öffentliche Tagesordnungspunkte zu diesem Hash einfrieren — die
@@ -2029,7 +2147,12 @@ class SitzungenMixin(StoreBasis):
 
         wichtig: dict[str, str | None] = {}
         protokoll = self.has_protocol(ksinr)
-        if protokoll and beschluesse:
+        # Minutes that never came: the results the council information system
+        # shows are all there will be, and nobody is told to wait.
+        overdue = not protokoll and bool(datum) and (
+            date.today() - date.fromisoformat(datum[:10])).days > course.MINUTES_WAIT_DAYS
+        final = protokoll or overdue
+        if final and beschluesse:
             kandidaten = sorted(
                 ((nr, d) for nr, d in beschluesse.items()
                  if (d["importance"] or 0) >= self.WICHTIG_MINDEST),
@@ -2062,6 +2185,10 @@ class SitzungenMixin(StoreBasis):
         nach_nr = {r["item_number"]: r for r in rows}
 
         items: dict[str, dict] = {}
+        # Empty while the flag is off: the app drew both labels without asking
+        # for it, and 4715 Ö 12.1 stood there with the cost of a proposal the
+        # council had replaced (24.12.2026).
+        with_costs, with_amendments = features.an("aus-den-unterlagen"), features.an("aenderungsantraege")
         for nr in in_zellen:
             r = nach_nr[nr]
             titel = course.strip_result(r["title"])
@@ -2091,11 +2218,11 @@ class SitzungenMixin(StoreBasis):
                 "amendments_label": None,
                 "amendment_parties": [],
                 "cost_label": self.dossier_cost_label((nach_nr[nr].get("template_number") or "").strip() or None)
-                if typ not in course.FRAME_TYPES else None,
+                if with_costs and typ not in course.FRAME_TYPES else None,
             }
             # Änderungsanträge am Punkt (docs/plan-vorlagen-aufbereiten.md § 6.2):
             # „2 Änderungsanträge · CDU, Volt" — die Beschriftung setzt das Backend.
-            if typ not in course.FRAME_TYPES:
+            if with_amendments and typ not in course.FRAME_TYPES:
                 zahl, parteien = self.amendment_summary(int(ksinr), nr)
                 if zahl:
                     items[nr]["amendments_label"] = (
@@ -2131,17 +2258,17 @@ class SitzungenMixin(StoreBasis):
                 if rest := [st for st in folge if st["ksinr"] is None or st["ksinr"] != schon]:
                     items[nr]["next_stops"] = rest
 
-        geschlossen = sum(1 for r in rows if not r["is_public"])
         inhaltlich = sum(1 for it in items.values() if it["type"] not in course.FRAME_TYPES)
         # Der Satz zählt nur, was das Protokoll sagt — dieselbe Grundlage wie
         # die Farben im Kurs. Der Titel-Zusatz hilft nur beim Wiederfinden.
         ergebnisse = {nr: (beschluesse.get((nummer(nr) or [""])[0]) or {}).get("outcome")
-                      for nr in items} if protokoll else {}
+                      for nr in items} if final else {}
+        ergebnisse = ergebnisse if any(ergebnisse.values()) or protokoll else {}
         satz = course.summary_sentence(
             items, ergebnisse,
             {nr: (beschluesse.get((nummer(nr) or [""])[0]) or {}).get("vote") for nr in items},
             rat=(sitzung["committee"] or "").strip().startswith("Rat"),
-            vorbei=bool(datum) and datum < date.today().isoformat())
+            vorbei=bool(datum) and datum < date.today().isoformat() and not overdue)
         satz_quelle = "rule"
         # Hat das Modell den Satz zum selben Stand geschrieben, steht er statt
         # des gerechneten da; kam das Protokoll erst danach, gilt bis zum
@@ -2151,14 +2278,14 @@ class SitzungenMixin(StoreBasis):
             satz, satz_quelle = gespeichert["sentence"], "model"
             # Der Modell-Satz ist zeitlos („Auf der Tagesordnung stehen …") und
             # entsteht vor der Sitzung; danach fehlt ihm, was die Regel sagt.
-            if not protokoll and datum and datum < date.today().isoformat():
+            if not final and datum and datum < date.today().isoformat():
                 satz = f"{satz} {course.NO_MINUTES_YET}"
         naechste = self._naechste_sitzung_des_gremiums(sitzung["committee"], datum)
         terminiert = self.next_meeting(sitzung["committee"], datum) if outlook and datum else None
         termin = terminiert or naechste
         # Wann das Protokoll kommt — nur, solange es fehlt (council/protokoll_erwartung.py).
         erwartung = None
-        if not protokoll and datum:
+        if not final and datum:
             from council.protokoll_erwartung import protocol_estimate  # noqa: PLC0415
             tage = [date.fromisoformat(r[0][:10]) for r in self._conn.execute(
                 "SELECT DISTINCT session_date FROM council_sessions WHERE committee = ? AND session_date <= ?",
@@ -2169,8 +2296,8 @@ class SitzungenMixin(StoreBasis):
         return {
             **({"next_scheduled": terminiert} if terminiert else {}),
             "start": (sitzung["session_time"] or "").strip() or None,
-            "public_count": len(oeffentlich),
-            "closed_count": geschlossen,
+            "public_count": len(in_zellen),
+            "closed_count": sum(s["count"] for s in stages if s["kind"] == "closed"),
             "substantive_count": inhaltlich,
             "summary": satz,
             "summary_source": satz_quelle,
@@ -2248,8 +2375,6 @@ class SitzungenMixin(StoreBasis):
         für Zurück und Weiter. ``None``, wenn es Sitzung oder Punkt nicht gibt
         oder der Punkt nichtöffentlich ist. ``kurs``: the finished
         ``session_course`` for callers that go through a whole session."""
-        from council import course  # noqa: PLC0415
-
         sitzung = self.get_session(int(ksinr))
         if not sitzung:
             return None
@@ -2268,15 +2393,7 @@ class SitzungenMixin(StoreBasis):
             return {"item_number": n, "short_title": kurs["items"][n]["short_title"],
                     "type_label": kurs["items"][n]["type_label"]}
 
-        def blank(n: str | None) -> str:
-            return re.sub(r"^\D+", "", n or "").strip()
-
-        beschluss = self._conn.execute(
-            "SELECT id, title FROM council_decisions WHERE ksinr = ? AND kind = 'decision' "
-            "AND (item_number = ? OR item_number = ?) ORDER BY position LIMIT 1",
-            (int(ksinr), blank(nr), nr)).fetchone()
-        if beschluss and not course.decision_fits(punkt.get("title"), beschluss["title"]):
-            beschluss = None
+        beschluss = self.decision_of_item(int(ksinr), nr, punkt.get("title"))
         return {
             "ksinr": int(ksinr),
             "committee": sitzung["committee"],
@@ -2286,6 +2403,8 @@ class SitzungenMixin(StoreBasis):
             "item": {**punkt, "item_number": nr},
             "course_item": kurs["items"][nr],
             "decision_id": beschluss["id"] if beschluss else None,
+            "decision_outcome": beschluss["outcome"] if beschluss else None,
+            "decision_vote": beschluss["vote"] if beschluss else None,
             "history": self._punkt_vorgeschichte(sitzung, punkt, kurs["items"][nr]),
             "documents": self._punkt_unterlagen(punkt, kurs["items"][nr], int(ksinr)),
             "template_fields": self._punkt_vorlage_felder(punkt, int(ksinr), nr),
@@ -2416,6 +2535,8 @@ class SitzungenMixin(StoreBasis):
                 f"SELECT ksinr, name, party, role FROM council_attendance WHERE ksinr IN ({ph})", ksinrs):
             rosters.setdefault(a["ksinr"], []).append(dict(a))
         arguments.fill_factions(speeches, rosters)
+        for s in speeches:
+            s["full_name"] = arguments.name_from_roster(s["speaker"], s["party"], rosters.get(s["ksinr"], []))
 
         template = None
         if tn:
@@ -2446,9 +2567,13 @@ class SitzungenMixin(StoreBasis):
             "JOIN council_sessions s ON s.ksinr = a.ksinr "
             "WHERE s.session_date >= ? AND a.is_public ORDER BY s.session_date DESC, a.id", (since,))]
 
-    def item_arguments_view(self, ksinr: int, item_number: str) -> dict | None:
+    def item_arguments_view(self, ksinr: int, item_number: str,
+                            pages: dict[str, str] | None = None) -> dict | None:
         """Argumente und Fraktionen für die Punkt-Seite — oder ``None``, wenn
-        keiner der beiden Reiter genug zu zeigen hat."""
+        keiner der beiden Reiter genug zu zeigen hat.
+
+        ``pages``: slug → name of everybody who has a person page; without it
+        no statement carries a ``person``."""
         from council import arguments  # noqa: PLC0415
 
         m = self.item_argument_material(ksinr, item_number)
@@ -2461,7 +2586,12 @@ class SitzungenMixin(StoreBasis):
             urls = {r["ksinr"]: r["document_url"] for r in self._conn.execute(
                 f"SELECT ksinr, document_url FROM council_protocols WHERE ksinr IN ({ph}) "
                 f"AND status = 'ok' AND document_url IS NOT NULL", ksinrs)}
-        return arguments.view(m, self.item_arguments(m["subject_key"]), urls)
+        people: dict[int, dict] = {}
+        for s in m["speeches"]:
+            slug = self.person_slug(s["full_name"]) if pages and s["full_name"] else ""
+            if pages and slug in pages:
+                people[s["id"]] = {"slug": slug, "name": pages[slug]}
+        return arguments.view(m, self.item_arguments(m["subject_key"]), urls, people)
 
     def page_questions(self, page_key: str) -> dict | None:
         """Gespeicherte Vorschlagsfragen einer Detailseite (``council/vorschlagsfragen.py``)."""
@@ -2522,7 +2652,9 @@ class SitzungenMixin(StoreBasis):
             "SELECT session_date FROM council_sessions WHERE ksinr = ?", (ksinr,)).fetchone()
         tag = sitzungstag["session_date"] if sitzungstag else None
         out: list[dict] = []
-        for n, d in enumerate(self.item_documents(ksinr, punkt["item_number"]), 1):
+        docs = self.item_documents(ksinr, punkt["item_number"])
+        later = self._amendments_of_later_sessions(ksinr, punkt["item_number"], docs)
+        for n, d in enumerate(docs, 1):
             if not d.get("url"):
                 continue
             out.append({
@@ -2531,7 +2663,10 @@ class SitzungenMixin(StoreBasis):
                 "document_id": d["document_id"], "list_no": n, "doc_type": d["doc_type"],
                 "applicants": d["applicants"], "pages": d["n_pages"], "is_scan": d["is_scan"],
                 # Erst nach dieser Sitzung an einem Punkt aufgetaucht (spätere Station).
-                "after_session": bool(tag and d.get("first_seen") and d["first_seen"] > tag),
+                # Ein Änderungsantrag, der bei dieser Sitzung mitzählt, lag ihr vor,
+                # auch wenn das Ratsinfo ihn erst an der nächsten angehängt hat.
+                "after_session": (d["document_id"] in later if d["doc_type"] == "amendment" else
+                                  bool(tag and d.get("first_seen") and d["first_seen"] > tag)),
             })
         if not out and punkt.get("kvonr"):
             # Ohne eingelesene Vorlage bleibt der Weg ins Ratsinfo.
@@ -2560,13 +2695,48 @@ class SitzungenMixin(StoreBasis):
             "WHERE a.ksinr = ? AND a.item_number = ?", (int(ksinr), (item_number or "").strip())).fetchone()
         if not r or not r["is_public"]:
             return None
-        d = self._conn.execute(
-            "SELECT id FROM council_decisions WHERE ksinr = ? AND kind = 'decision' AND item_number = ?",
-            (int(ksinr), re.sub(r"^\D+", "", r["item_number"]).strip())).fetchone()
+        d = self.decision_of_item(int(ksinr), r["item_number"], r["title"])
         return {"item_number": r["item_number"], "title": r["title"],
                 "template_number": (r["template_number"] or "").strip() or None,
                 "committee": r["committee"], "session_date": r["session_date"],
                 "decision_id": d["id"] if d else None}
+
+    def decision_of_item(self, ksinr: int, item_number: str, title: str | None) -> dict | None:
+        """The decision the minutes carry for an agenda item: by its number,
+        joint votes ("10.2/10.3") included, and never one that only shares the
+        number with a procedural item (``course.decision_fits``). The page and
+        the questions asked on it have to mean the same one."""
+        from council import course  # noqa: PLC0415
+
+        wanted = _punkt_nummer(item_number)
+        rows = [dict(r) for r in self._conn.execute(
+            "SELECT id, ksinr, item_number, title, outcome, vote, no_votes, abstentions, summary, official_text "
+            "FROM council_decisions WHERE ksinr = ? AND kind = 'decision' ORDER BY position", (int(ksinr),))]
+        for match in (lambda d: _punkt_nummer(d["item_number"]) == wanted,
+                      lambda d: bool(set(wanted) & set(_punkt_nummer(d["item_number"])))):
+            for d in rows:
+                if wanted and match(d) and course.decision_fits(title, d["title"]):
+                    return d
+        return None
+
+    def template_stations_after(self, base: str, ksinr: int) -> list[dict]:
+        """The public agenda items after the session ``ksinr`` that carry the
+        template ``base`` or a revision of it ("26/0891" → "26/0891/1"), one
+        per session, in the order of the sessions. Within a day the hour
+        decides: a committee sits at 16:00, the council at 18:00."""
+        rows = [dict(r) for r in self._conn.execute(
+            "SELECT a.item_number, a.title, a.template_number, s.ksinr, s.committee, s.session_date "
+            "FROM council_agenda_items a JOIN council_sessions s ON s.ksinr = a.ksinr "
+            "WHERE a.is_public = 1 AND (a.template_number = ? OR a.template_number LIKE ? || '/%') "
+            "ORDER BY s.session_date, s.session_time, s.committee = 'Rat', a.id", (base, base))]
+        own = next((i for i, r in enumerate(rows) if r["ksinr"] == int(ksinr)), None)
+        if own is None:
+            return []
+        out: dict[int, dict] = {}
+        for r in rows[own + 1:]:
+            if r["ksinr"] != int(ksinr):
+                out.setdefault(r["ksinr"], r)
+        return list(out.values())
 
     def public_item_number(self, ksinr: int | None, item_number: str | None) -> str | None:
         """The number of an item as the agenda writes it ("Ö 6.1") for the one
@@ -2679,7 +2849,8 @@ class SitzungenMixin(StoreBasis):
                               punkte: list[dict]) -> tuple[list[dict], set[tuple]]:
         """Frühere Zeilen desselben Gremiums, die zu ``punkte`` passen könnten
         (gleiche Vorlage oder gleicher Titelanfang), und die vertagten
-        Beschlüsse dieser Sitzungen — das Futter für ``course.postponed_counts``."""
+        Beschlüsse dieser Sitzungen, ohne reine Verweisungen — das Futter für
+        ``course.postponed_counts``."""
         from council import course  # noqa: PLC0415
 
         vorlagen = sorted({(r["template_number"] or "").strip() for r in punkte
@@ -2706,8 +2877,10 @@ class SitzungenMixin(StoreBasis):
         if ksinrs:
             ph = ",".join("?" * len(ksinrs))
             for d in self._conn.execute(
-                    f"SELECT ksinr, item_number FROM council_decisions "
+                    f"SELECT ksinr, item_number, raw_result, official_text FROM council_decisions "
                     f"WHERE ksinr IN ({ph}) AND kind = 'decision' AND outcome = 'postponed'", ksinrs):
+                if course.only_referred(d["raw_result"], d["official_text"]):
+                    continue
                 for n in (d["item_number"] or "").split("/"):
                     vertagt.add((d["ksinr"], re.sub(r"^\D+", "", n).strip()))
         return frueher, vertagt
@@ -2873,7 +3046,7 @@ class SitzungenMixin(StoreBasis):
                GROUP BY cs.ksinr""",
             (ksinr,),
         ).fetchone()
-        return dict(row) if row else None
+        return self._with_item_counts([dict(row)])[0] if row else None
 
     @staticmethod
     def _session_where(query: str, committee: str, date_from: str, date_to: str) -> tuple[str, list]:
@@ -2933,7 +3106,7 @@ class SitzungenMixin(StoreBasis):
                 LIMIT ? OFFSET ?""",
             params,
         ).fetchall()
-        sessions = [dict(r) for r in rows]
+        sessions = self._with_item_counts([dict(r) for r in rows])
         # When searching by text, attach the agenda items that match the query so
         # the UI can show them inline (and highlight them) without a second fetch.
         if query and sessions:

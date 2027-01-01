@@ -65,6 +65,15 @@ den ähnlichsten Beschlüssen bleiben dann nur frühere Stationen der Vorlagen, 
 auf der Tagesordnung stehen. Nennt die Frage neben Gremium und Monat ein Thema,
 gilt sie als Themenfrage.
 
+„Was hat der Rat dieses Jahr beschlossen?“ nennt nur ein Jahr und keinen
+Gegenstand. Für das laufende und das vorige Jahr wählt dann `qa.council_year`
+die gewichtigsten Ratsbeschlüsse des Jahres aus, ohne Ähnlichkeitssuche, und der
+Prompt nennt den Stand: bis zu welcher Ratssitzung die Protokolle ausgewertet
+sind, wann der Rat danach noch tagte und welche vorläufigen Ergebnisse es dazu
+gibt. Hat das laufende Jahr noch keine ausgewertete Ratssitzung, sagt die Antwort
+das und blickt auf das vorige Jahr zurück. Ein Wort, das ein Gegenstand sein
+könnte, genügt für den üblichen Weg (`session_periods.year_in_review`).
+
 Nennt die Frage einen Ort aus dem Katalog, beschränkt die Suche die
 Treffer auf diesen Ort. Vektor- und Volltextsuche holen dann die besten
 Treffer **im** Ort, nicht die besten der ganzen Stadt, die zufällig auch dort

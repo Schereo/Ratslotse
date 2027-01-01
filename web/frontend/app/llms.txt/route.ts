@@ -47,6 +47,7 @@ export async function GET(): Promise<Response> {
     "## Suchen und Stöbern",
     "",
     `- [Stichwortsuche](${SITE}/suche?q=Radweg): alle Beschlüsse zu einem Stichwort, neueste zuerst — Adresse ${SITE}/suche?q=<Stichwort>, deutsche Stichwörter, 20 Treffer je Seite, weiter mit &seite=2`,
+    `- [Wortsuche](${SITE}/analyse): in wie vielen Sitzungen je Jahr ein Wort seit 2007 auf der Tagesordnung stand`,
     `- [Ratsarchiv](${SITE}/council/archiv): alle Gremien und Jahre mit ihren Sitzungen — ein Gremium unter ?gremium=<Name> (Mitglieder, Vorsitz, Beschlüsse, Sitzungen), ein Jahr unter ?jahr=<Jahr>`,
     `- [Rat der Stadt Oldenburg](${SITE}/council/archiv?gremium=Rat): wer im Rat sitzt, nach Fraktion, und seine Sitzungen seit 2006`,
     `- [Neue Beschlüsse als Atom-Feed](${SITE}/feed.xml): die 50 neuesten Beschlüsse mit Ergebnis und Kurzfassung; je Gremium ${SITE}/feed.xml?gremium=<Name, wie im Ratsarchiv>`,
@@ -55,7 +56,7 @@ export async function GET(): Promise<Response> {
     "## Einzelne Seiten",
     "",
     `- [Beschlüsse](${SITE}/sitemap.xml): je Beschluss ${SITE}/council/decision?id=<Nummer> — Wortlaut, Ergebnis, Abstimmung, Vorlage, Beratungsfolge`,
-    `- [Sitzungen dieses Jahres](${SITE}/council/archiv?jahr=${new Date().getFullYear()}): je Sitzung ${SITE}/council/sitzung?ksinr=<Sitzungsnummer des Ratsinfos> — Tagesordnung und Beschlüsse`,
+    `- [Sitzungen nach Jahr](${SITE}/council/archiv): je Sitzung ${SITE}/council/sitzung?ksinr=<Sitzungsnummer des Ratsinfos> — Tagesordnung und Beschlüsse`,
     ...(on("punkt-seite")
       ? [`- [Tagesordnungspunkte](${SITE}/council/archiv): je Punkt ${SITE}/council/punkt?ksinr=<Sitzungsnummer>&top=<Punkt, z. B. Ö 6>`]
       : []),

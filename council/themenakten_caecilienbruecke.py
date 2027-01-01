@@ -631,6 +631,7 @@ THEMENAKTE = Themenakte(
         "Neubau der Cäcilienbrücke über den Küstenkanal: Abriss der alten Hubbrücke, "
         "Behelfsbrücke, Entwurf, Auftrag, Zeitplan und Kosten."
     ),
+    search_terms=("Hubbrücke",),
     public_lead="Eine neue Hubbrücke über den Küstenkanal, zwischen Damm und Bremer Straße.",
     public_summary=(
         "Die Cäcilienbrücke von 1927 verband die Innenstadt mit Osternburg. Seit April 2020 "

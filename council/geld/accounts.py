@@ -213,6 +213,12 @@ class Store(StoreBasis):
             "WHERE account_no = ? ORDER BY plan_year", (account_no,))]
         if not rows:
             return None
+        for r in rows:
+            # The plans 2012 and 2013 print revenue with a minus sign (every
+            # figure of these two volumes); without this the chart of an answer
+            # showed "-2,69 Mio. €" parking fees for 2010.
+            if r["plan_year"] in (2012, 2013) and r["kind"].endswith("revenue") and r["amount"]:
+                r["amount"] = -r["amount"]
         juengster = max(r["plan_year"] for r in rows)
         # Je (Plan, Spalte, Jahr) die Summe über die Teilhaushalte.
         summe: dict[tuple, float] = {}

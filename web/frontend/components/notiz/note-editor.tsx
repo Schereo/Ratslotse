@@ -125,6 +125,10 @@ export default function NoteEditor({ id, label, value, onChange, onBlur, disable
   // Was das Feld zuletzt gemeldet hat: Kommt genau das als `value` zurück,
   // ist es das eigene Echo und kein neuer Stand (Laden, „übernehmen").
   const last = useRef(value);
+  // Reported, but not yet back as `value`. On a slow device the echo of one
+  // letter arrives after the next one is typed; taken for a new text it put the
+  // field back and swallowed that letter („Schifffart“, seen in Firefox).
+  const underway = useRef<string[]>([]);
   const onChangeRef = useRef(onChange);
   const onBlurRef = useRef(onBlur);
   useEffect(() => { onChangeRef.current = onChange; onBlurRef.current = onBlur; });
@@ -163,22 +167,36 @@ export default function NoteEditor({ id, label, value, onChange, onBlur, disable
     editorProps: {
       attributes: {
         id, role: "textbox", "aria-multiline": "true", "aria-label": label,
-        class: "notiz-editor min-h-[var(--zeilen)] max-h-[70vh] overflow-y-auto px-3 py-2 text-sm leading-relaxed focus-visible:outline-none",
+        class: cn("notiz-editor min-h-[var(--zeilen)] max-h-[70vh] overflow-y-auto px-3 pb-2 text-base leading-relaxed maus:text-sm focus-visible:outline-none",
+          // Together: room for the name above the other person's cursor in the first line.
+          collab ? "pt-4" : "pt-2"),
         style: `--zeilen: calc(${rows} * 1.625em + 1rem)`,
       },
+      // A pasted table loses its cells (no table in the format); without a
+      // space their contents grew together („Kosten12.000 €“). A line break is
+      // not in the format either, a line is a paragraph: the address out of a
+      // mail became one line. `output` is a block to ProseMirror's parser and,
+      // unlike `div`, does not close the surrounding `p` in the browser's.
+      // The space is for a break inside bold text, where the parser does not split.
+      transformPastedHTML: (html) => html.replace(/<\/t[dh]>/gi, " $&").replace(/<br\b[^>]*>\s*/gi, " <output></output>"),
     },
     onUpdate: ({ editor: e }) => {
       setFull(false);
       if (collab) return;
       const text = serializeNote(e.getJSON() as NoteNode);
       last.current = text;
+      underway.current = [...underway.current.slice(-99), text];
       onChangeRef.current(text);
     },
     onBlur: () => onBlurRef.current?.(),
   }, [collab?.doc]);
 
   useEffect(() => {
-    if (collab || !editor || value === last.current) return;
+    if (collab || !editor) return;
+    const echo = underway.current.indexOf(value);
+    if (echo >= 0) { underway.current = underway.current.slice(echo + 1); return; }
+    if (value === last.current) return;
+    underway.current = [];
     last.current = value;
     showLoaded(editor, value);
   }, [editor, value, collab]);

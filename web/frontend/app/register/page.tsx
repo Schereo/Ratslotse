@@ -7,24 +7,33 @@ import { useWeiterSuffix, zielNachAnmeldung } from "@/lib/public-routes";
 import { useAuth } from "@/lib/auth";
 import { Button, Input, PasswordInput } from "@/components/ui";
 import { AuthShell } from "@/components/auth-shell";
+import { MitgebrachteFrage, useMitgebrachteFrage } from "@/components/landing/carried-question";
 import { AppleSignInButton } from "@/components/apple-sign-in-button";
-import { OderTrenner, PasskeyKnopf, passkeyMeldung, usePasskeyAnmeldung } from "@/components/passkey-knopf";
+import { useEarlyInput } from "@/lib/use-early-input";
+import { cn } from "@/lib/utils";
+import {
+  OderTrenner, PasskeyHinweis, PasskeyKnopf, passkeyMeldung, usePasskeySignupPlace, type PasskeyNote,
+} from "@/components/passkey-knopf";
 
 export default function RegisterPage() {
   const { register, registerWithPasskey } = useAuth();
-  const mitPasskey = usePasskeyAnmeldung();
+  const passkeyPlace = usePasskeySignupPlace();
   const [passkeyBusy, setPasskeyBusy] = useState(false);
+  const [passkeyNote, setPasskeyNote] = useState<PasskeyNote | null>(null);
   const router = useRouter();
   const weiter = useWeiterSuffix();
+  const frage = useMitgebrachteFrage();
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const ready = useEarlyInput({ "display-name": setDisplayName, email: setEmail, password: setPassword });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setPasskeyNote(null);
     if (!displayName.trim()) {
       setError("Bitte trage deinen Namen ein.");
       return;
@@ -50,11 +59,12 @@ export default function RegisterPage() {
   // eigener Knopf statt des Formular-Absendens.
   const mitPasskeyRegistrieren = async (e: React.MouseEvent<HTMLButtonElement>) => {
     setError("");
+    setPasskeyNote(null);
     const form = e.currentTarget.closest("form");
     const felder = form ? [form.querySelector<HTMLInputElement>("#display-name"), form.querySelector<HTMLInputElement>("#email")] : [];
     for (const f of felder) if (f && !f.reportValidity()) return;
     if (!displayName.trim()) {
-      setError("Bitte trage deinen Namen ein.");
+      setPasskeyNote({ text: "Bitte trage deinen Namen ein." });
       return;
     }
     setPasskeyBusy(true);
@@ -62,17 +72,28 @@ export default function RegisterPage() {
       await registerWithPasskey(email, displayName.trim());
       router.replace(zielNachAnmeldung());
     } catch (err) {
-      setError(passkeyMeldung(err) ?? "");
+      const text = passkeyMeldung(err);
+      setPasskeyNote(text ? { text } : { muted: true, text: "Abgebrochen. Versuch es noch einmal oder nimm ein Passwort." });
     } finally {
       setPasskeyBusy(false);
     }
   };
+
+  const passkeyKnopf = passkeyPlace && (
+    <div>
+      <PasskeyKnopf label="Mit Passkey registrieren" variant={passkeyPlace === "first" ? "signal" : "secondary"}
+        busy={passkeyBusy} onClick={mitPasskeyRegistrieren} />
+      {passkeyNote ? <PasskeyHinweis note={passkeyNote} />
+        : <p className="mt-2 text-center text-xs text-muted-foreground">Face ID, Touch ID oder Gerätesperre statt Passwort</p>}
+    </div>
+  );
 
   return (
     <AuthShell title="Leinen los!" pose="celebrate" breit>
         <p className="mt-3 text-sm text-muted-foreground">
           Erstelle dein kostenloses Konto — Lotti lotst dich danach durch die ersten Schritte.
         </p>
+        <MitgebrachteFrage frage={frage} />
         <div className="mt-5">
           {/* RL-1001: Apple steht immer an erster Stelle (nur in der App sichtbar). */}
           <AppleSignInButton label="Mit Apple registrieren" />
@@ -106,12 +127,11 @@ export default function RegisterPage() {
               <Input id="email" type="email" className="h-11" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
             </div>
           </div>
-          {mitPasskey && (
+          {/* Der empfohlene Weg (Tim 11.11.2026), wo das Gerät den Passkey
+              selbst aufbewahrt. Darunter, abgesetzt, das Passwort. */}
+          {passkeyPlace === "first" && (
             <>
-              {/* Der empfohlene Weg (Tim 11.11.2026): kein Passwort, Face ID
-                  oder Touch ID genügen. Darunter, abgesetzt, das Passwort. */}
-              <PasskeyKnopf label="Mit Passkey registrieren" variant="signal" busy={passkeyBusy}
-                onClick={mitPasskeyRegistrieren} />
+              {passkeyKnopf}
               <OderTrenner text="oder mit Passwort" />
             </>
           )}
@@ -127,9 +147,15 @@ export default function RegisterPage() {
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
           {/* RL-1001: Registrieren ist DIE Signal-Handlung dieses Screens. */}
-          <Button type="submit" variant={mitPasskey ? "secondary" : "signal"} disabled={busy} className="h-11 w-full">
+          <Button type="submit" variant={passkeyPlace === "first" ? "secondary" : "signal"} disabled={busy || !ready} className={cn("h-11 w-full", !ready && "disabled:opacity-100")}>
             {busy ? "Erstellen…" : "Konto erstellen"}
           </Button>
+          {passkeyPlace === "second" && (
+            <>
+              <OderTrenner text="oder" />
+              {passkeyKnopf}
+            </>
+          )}
           {/* RL-F01: DSGVO-Transparenz direkt an der Handlung (App-Review-relevant). */}
           <p className="text-center text-xs leading-relaxed text-muted-foreground">
             Mit der Registrierung akzeptierst du unsere{" "}

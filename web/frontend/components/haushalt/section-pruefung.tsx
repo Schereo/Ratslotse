@@ -60,6 +60,7 @@
 // Nichts davon rührt an den Wortlaut oder an den Deeplink je Feststellung —
 // Textziffer und Seite sind der halbe Wert dieser Seite.
 
+import { AbschnittFehler, AbschnittLaedt, gescheitert } from "@/components/haushalt/abschnitt-laedt";
 import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -220,7 +221,7 @@ export function pruefungBestand(data: PruefberichtDaten | null): {
 
 export function PruefungAbschnitt() {
   const gewaehltesJahr = Number(useSearchParams().get("year")) || null;
-  const { data, loading } = useFetch<PruefberichtDaten>(PRUEFBERICHT_URL, { shared: true });
+  const { data, loading, error, refetch } = useFetch<PruefberichtDaten>(PRUEFBERICHT_URL, { shared: true });
   // Der Filter des Jahresberichts. Zustand statt URL-Parameter: Ein geteilter
   // Link soll den Bericht zeigen, wie er ist — vollständig.
   const [nurSchwer, setNurSchwer] = useState(false);
@@ -244,8 +245,9 @@ export function PruefungAbschnitt() {
     ? nachAbschnitt(nurSchwer ? imJahr.filter((f) => SCHWER.has(f.mark)) : imJahr, year)
     : []), [imJahr, year, nurSchwer]);
 
+  if (gescheitert(data, error)) return <AbschnittFehler onRetry={refetch} />;
   if (loading || !data) {
-    return <div className="py-16 text-center text-sm text-muted-foreground">Wird geladen …</div>;
+    return <AbschnittLaedt />;
   }
   if (!year || !alle.length) {
     return (

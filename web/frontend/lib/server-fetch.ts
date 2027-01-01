@@ -24,7 +24,9 @@ type Options = {
   timeoutMs?: number;
 };
 
-/** GET a public endpoint. `null` for 404; throws {@link BackendUnavailable}
+/** GET a public endpoint. `null` for what does not exist: 404, and 422 for a
+ *  value from the address no record can have (a year 1900, a session number
+ *  with twenty digits) — that is no outage. Throws {@link BackendUnavailable}
  *  for everything else that is not a 200. The answer type comes from the
  *  contract at the call site: `fetchPublic<ApiAntwort<"/council/sitemap">>(…)`. */
 export async function fetchPublic<T>(
@@ -40,7 +42,7 @@ export async function fetchPublic<T>(
   } catch (e) {
     throw new BackendUnavailable(`${path}: ${e instanceof Error ? e.message : String(e)}`);
   }
-  if (res.status === 404) return null;
+  if (res.status === 404 || res.status === 422) return null;
   if (!res.ok) throw new BackendUnavailable(`${path}: HTTP ${res.status}`);
   return (await res.json()) as T;
 }

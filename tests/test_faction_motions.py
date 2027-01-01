@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from council.faction_motions import (add_outcomes, amendment_record, collect, faction_lookup,
-                                     read_title)
+from council.faction_motions import (Motion, Station, add_outcomes, amendment_record, collect,
+                                     faction_lookup, read_title, result_of)
 from council.parties import parties_for_faction
 
 
@@ -68,6 +68,31 @@ def test_one_motion_through_three_sessions_counts_once():
                   {"ksinr": 3, "item_number": "15.1", "outcome": "removed"}])
     assert [(s.outcome, s.preliminary) for s in motions[0].stations] == [
         ("postponed", False), (None, False), ("postponed", True)]
+
+
+@pytest.mark.parametrize("title, stations, result", [
+    # The council's word stands; a report heard later does not undo it.
+    ("Vorkaufsrecht", [("Rat", "accepted"), ("Finanzausschuss", "postponed")], "accepted"),
+    # Accepted in the committee, adjourned in the council: not decided yet.
+    ("Ringbus", [("Verkehrsausschuss", "accepted"), ("Rat", "postponed")], "open"),
+    ("Schwimmbäder", [("Sportausschuss", "rejected"), ("Rat", "no_decision")], "open"),
+    ("Marschweg", [("Verkehrsausschuss", "noted")], "noted"),
+    ("Ohne Protokoll", [("Verkehrsausschuss", None)], "open"),
+    ("Umbesetzung von Ausschüssen und Gremien", [("Rat", "accepted")], None),
+    ("Ausschussumbesetzungen", [("Rat", "accepted")], None),
+    ("Verfahren der Stellenbesetzung beschleunigen", [("Hauptausschuss", "noted")], "noted"),
+])
+def test_what_became_of_a_motion(title, stations, result):
+    motion = Motion(title, ("SPD",), "2024-01-01", None,
+                    [Station(i, body, f"2024-02-0{i + 1}", "1", outcome) for i, (body, outcome) in enumerate(stations)])
+    assert result_of(motion) == result
+
+
+def test_the_agenda_speaks_where_the_minutes_hold_no_vote():
+    title = "Bezahlkarte (SPD-Fraktion vom 11.06.2025) - Berichtsantrag Beschluss: zur Kenntnis genommen"
+    motions = collect([_item(1, "Hauptausschuss", "2025-06-25", "Ö 9.1", 7, title)], day_from="2025-01-01", day_to="2025-12-31")
+    add_outcomes(motions, [{"ksinr": 1, "item_number": "9.1", "outcome": "no_decision"}], [])
+    assert motions[0].stations[0].outcome == "noted"
 
 
 def _vote(title, outcome, *factions, ksinr=1, item="9.1"):

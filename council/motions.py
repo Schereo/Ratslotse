@@ -28,6 +28,7 @@ import json
 import logging
 import os
 import re
+from datetime import date
 
 from council import evidence, kontaktdaten
 from council.parties import parties_in_text
@@ -214,10 +215,48 @@ def applicants(label: str | None, text: str | None, item_title: str | None = Non
         if head and not _JOINT_RE.search(f"{label or ''} {flat[:600]}"):
             signed = head | set(_named(flat[-500:]))
             found = [p for p in found if p in signed]
+    return _as_groups(found)
+
+
+def _as_groups(found: list[str]) -> list[str]:
     for group, members in _GROUP_MEMBERS.items():
         if group in found:
             found = [p for p in found if p not in members]
     return found
+
+
+_GREETING_RE = re.compile(r"\bMit\s+(?:freundlich|best)\w*\s+Gr(?:ü|ue)(?:ß|ss)\w*", re.IGNORECASE)
+
+
+def inquirers(label: str | None, text: str | None) -> list[str]:
+    """Who asks for a report. Associations ask as well (BUND, Fossil Free) and
+    mention a party on the way — so only the label, the letterhead or the
+    signature counts, never the text between them."""
+    flat = evidence.squash(evidence.zusammenziehen(text or ""))
+    signature = _GREETING_RE.split(flat)[1:]
+    return _as_groups(_named(label or "") or _named(flat[:300]) or _named(signature[0][:400] if signature else ""))
+
+
+#: „FDP-Fraktion im Rat …", „Ratsfraktion BÜNDNIS 90/DIE GRÜNEN", „Gruppe
+#: Zukunft Oldenburg im Rat …" — also with every letter spaced out.
+_LETTERHEAD_RE = re.compile(r"(?:Rats)?fraktion\b|\bGruppe\b.{0,40}\bim\s+Rat\b", re.IGNORECASE)
+
+_CITY_LETTER_RE = re.compile(r"\W*(?:Stadt\s+Oldenburg|Der\s+Oberbürgermeister)\b", re.IGNORECASE)
+
+
+def sender(label: str | None, text: str | None) -> list[str]:
+    """Whose document it is, for everything that is neither motion nor
+    request: named in the label, otherwise the faction on whose paper it is
+    written. Any other party in the text says nothing — a list of members or
+    a letter of the mayor names several, or the one it is addressed to."""
+    found = _as_groups(_named(label or ""))
+    if found:
+        return found
+    head = evidence.squash(evidence.zusammenziehen(text or ""))[:300]
+    if not _LETTERHEAD_RE.search(head) or _CITY_LETTER_RE.match(head):
+        return []
+    found = _as_groups(_named(head))
+    return found if len(found) == 1 else []
 
 
 #: The heading alone on its line, or with a colon — „Beschlussantrag für die
@@ -508,3 +547,75 @@ def match_subvote(motion: dict, subvotes: list[dict]) -> int | None:
     if wertung[0][0] >= 2 and (len(wertung) == 1 or wertung[0][0] >= wertung[1][0] + 2):
         return wertung[0][1]
     return None
+
+
+_MONTHS = ("januar", "februar", "märz", "april", "mai", "juni", "juli", "august",
+           "september", "oktober", "november", "dezember")
+#: The day on the letterhead: "Oldenburg, den 24.09.2025", "Datum: 2025-08-25"
+#: or a line that holds nothing else.
+_WRITTEN_RE = re.compile(
+    r"(?:\bOldenburg\s*,?\s*(?:den\s+)?|\bDatum\s*:?\s*|^[^\S\n]*)"
+    r"(?:(\d{4})-(\d\d)-(\d\d)|(\d{1,2})\.\s?(?:(\d{1,2})\.\s?|(" + "|".join(_MONTHS) + r")\s+)(\d{4}))[^\S\n]*$",
+    re.IGNORECASE | re.MULTILINE)
+#: A letterhead with a day, in whatever spelling ("Oldenburg, 12. Dez. 26").
+_LETTERHEAD_DAY_RE = re.compile(r"\bOldenburg\s*,\s*(?:den\s+)?\d{1,2}\.", re.IGNORECASE)
+#: "… des Rates am⏎31.08.2026": a session the line break cut off, no letterhead.
+_MID_SENTENCE_RE = re.compile(r"(?:\b(?:am|vom|zum|und|bis)|,)\s*$", re.IGNORECASE)
+
+
+def written_on(text: str | None) -> str | None:
+    """The day a motion was written (ISO), by its letterhead. With several days
+    the earliest; ``None`` if it carries none, or one this cannot read — the
+    next day in the text would be that of a session."""
+    days = []
+    found = list(_WRITTEN_RE.finditer(text or ""))
+    if {m.start() for m in _LETTERHEAD_DAY_RE.finditer(text or "")} - {m.start() for m in found}:
+        return None
+    for m in found:
+        if m.group(0)[:1] not in "ODod" and _MID_SENTENCE_RE.search((text or "")[max(0, m.start() - 20):m.start()]):
+            continue
+        y, mo, d = (m[1], m[2], m[3]) if m[1] else (m[7], m[5] or _MONTHS.index(m[6].lower()) + 1, m[4])
+        try:
+            days.append(date(int(y), int(mo), int(d)).isoformat())
+        except ValueError:
+            continue
+    return min(days, default=None)
+
+
+def _names_session(text: str, day: str) -> bool:
+    """Whether a motion names the session of ``day`` as its own. Looking back at
+    it does not count: "in der Sitzung des AFB am 27.05.26 … ergänzt wurde"."""
+    _, mo, d = (int(x) for x in day.split("-"))
+    named = re.compile(rf"(?<!\d)0?{d}\.\s*(?:0?{mo}\.|{_MONTHS[mo - 1]})", re.IGNORECASE)
+    return any(not re.search(r"\bin\s+(?:der|ihrer|seiner)\s+(?:letzten\s+)?\w*sitzung\b[^.]*$",
+                             text[max(0, m.start() - 120):m.start()], re.IGNORECASE)
+               for m in named.finditer(text))
+
+
+def _may_have_been_voted_on(applicants: list[str], subvotes: list[dict]) -> bool:
+    """Whether one of the votes on an item can have been about a motion of these
+    applicants. Wider than ``match_subvote``, which has to name the one vote: a
+    title without a party ("Änderungsantrag von Ratsherr …") can be theirs."""
+    from council.parties import normalize_party as normalize  # noqa: PLC0415
+
+    own = {normalize(p) for p in applicants}
+    for sv in subvotes:
+        title = sv.get("title") or ""
+        if _VERFAHREN_RE.search(title):
+            continue
+        named = {normalize(p) for p in parties_in_text(title)}
+        if not own or not named or own & (named | {normalize(p) for p in sv.get("factions") or []}):
+            return True
+    return False
+
+
+def came_later(text: str | None, applicants: list[str], day: str, attached: str, subvotes: list[dict]) -> bool:
+    """Whether a motion first attached to the session of ``attached`` cannot have
+    been before the earlier one of ``day``: written after it, not meant for it,
+    and no vote there can have been about it. The attachment alone proves
+    nothing: of the 13 amendments of 2025/26 attached only to a later session,
+    seven had been before an earlier one, six of them voted on. In doubt
+    ``False`` — the earlier session keeps it."""
+    written = written_on(text)
+    return bool(written and day < written <= attached and not _names_session(text or "", day)
+                and not _may_have_been_voted_on(applicants, subvotes))

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+import sqlite3
 
 from council.store_basis import StoreBasis
 
@@ -150,6 +151,15 @@ class AktenMixin(StoreBasis):
         return {r[0]: r[1] for r in self._conn.execute(
             f"SELECT item_id, matter_id FROM council_matter_items WHERE item_type = 'decision' "
             f"AND item_id IN ({','.join('?' * len(decision_ids))})", decision_ids)}
+
+    def decision_group_rows(self) -> list[sqlite3.Row]:
+        """What ``decision_groups.build`` needs of every decision."""
+        return self._conn.execute(
+            "SELECT d.id, d.ksinr, d.kind, d.title, d.template_number, d.item_number, d.position, d.outcome, "
+            "d.importance, d.interest, d.factions, s.committee, s.session_date, m.key AS matter_key "
+            "FROM council_decisions d JOIN council_sessions s ON s.ksinr = d.ksinr "
+            "LEFT JOIN council_matter_items i ON i.item_type = 'decision' AND i.item_id = d.id "
+            "LEFT JOIN council_matters m ON m.id = i.matter_id").fetchall()
 
     def entities_of_matters(self, matter_ids: list[int]) -> list[dict]:
         """slug, name, kind, n der Entitäten an diesen Grundakten."""

@@ -52,19 +52,22 @@ export function isDocumentRequest(req: NextRequest): boolean {
   return (req.headers.get("accept") ?? "").includes("text/html");
 }
 
-export async function redirectSignedIn(req: NextRequest, sessionValid: SessionCheck): Promise<NextResponse> {
-  if (req.nextUrl.searchParams.has(LANDING_PARAM)) {
+/** `to`: where signed-in readers go. "/" leads to the dashboard, `/analyse`
+ *  (the word search for guests) to the analysis with everything in it. */
+export async function redirectSignedIn(req: NextRequest, sessionValid: SessionCheck, to = "/dashboard"): Promise<NextResponse> {
+  const landing = req.nextUrl.pathname === "/";
+  if (landing && req.nextUrl.searchParams.has(LANDING_PARAM)) {
     const res = NextResponse.next();
     res.cookies.set(LANDING_WANTED_COOKIE, "1", { path: "/", sameSite: "lax", httpOnly: true });
     return res;
   }
   if (req.method !== "GET" || !isDocumentRequest(req)) return NextResponse.next();
   const token = req.cookies.get(SESSION_COOKIE)?.value;
-  if (!token || req.cookies.has(LANDING_WANTED_COOKIE)) return NextResponse.next();
+  if (!token || (landing && req.cookies.has(LANDING_WANTED_COOKIE))) return NextResponse.next();
   if (!(await sessionValid(token))) return NextResponse.next();
   // Relativ zur Adresse, die Next selbst kennt — der Router macht daraus ein
   // `Location: /dashboard`, das hinter dem Reverse-Proxy stimmt.
-  const res = NextResponse.redirect(new URL("/dashboard", req.url), 307);
+  const res = NextResponse.redirect(new URL(to, req.url), 307);
   // Persönlich: Kein Zwischenspeicher darf diese Antwort für andere halten.
   res.headers.set("Cache-Control", "private, no-store");
   return res;

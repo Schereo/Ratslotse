@@ -29,6 +29,10 @@ export const OEFFENTLICHE_PFADE = [
   // `/api/council/public-search`.
   "/council/archiv",
   "/suche",
+  // The word search of the page "Trends" on its own (Tim, 28.12.2026): the
+  // rest of the analysis stays behind the account. Open endpoints:
+  // `/api/council/trends/word…`. Signed in, the proxy leads to the page itself.
+  "/analyse",
   // Die Wahlen (seit 10/2026 in der App-Hülle, vorher eigene Vollbild-Seiten):
   // öffentliche Zahlen, ohne Konto lesbar wie vorher. Die Endpunkte dahinter
   // sind offen (`/api/wahlen`, `/api/wahlabend…`).

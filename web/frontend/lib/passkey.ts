@@ -94,8 +94,16 @@ function prfVon(c: PublicKeyCredential): Uint8Array | null {
   return prfBytes(prfRoh(c));
 }
 
-function fehlerUebersetzen(e: unknown, schritt: string): never {
+/** Nobody dismisses a dialog this fast: the browser refused without showing
+ *  one. Silence would look broken. */
+const REFUSED_MS = 250;
+
+function fehlerUebersetzen(e: unknown, schritt: "Passkey anlegen" | "Passkey abfragen", dauerMs = Infinity): never {
   const name = (e as { name?: string })?.name;
+  if (name === "NotAllowedError" && dauerMs < REFUSED_MS) {
+    throw new PasskeyFehler("nicht-unterstuetzt", schritt === "Passkey anlegen"
+      ? "Dieser Browser kann hier keinen Passkey anlegen." : "Dieser Browser hat hier keinen Passkey gefunden.");
+  }
   if (name === "NotAllowedError" || name === "AbortError") throw new PasskeyFehler("abgebrochen", "Abgebrochen.");
   if (name === "InvalidStateError") throw new PasskeyFehler("schon-da", "Auf diesem Gerät gibt es schon einen Passkey für dein Konto.");
   if (name === "NotSupportedError" || name === "SecurityError") {
@@ -129,25 +137,27 @@ export function passkeyFehlerMelden(err: unknown, schritt = "ohne Angabe"): void
 }
 
 async function anlegen(optionen: Json): Promise<PublicKeyCredential> {
+  const start = performance.now();
   try {
     const c = await navigator.credentials.create({ publicKey: erstellOptionen(optionen) }) as PublicKeyCredential | null;
     if (!c) throw new PasskeyFehler("abgebrochen", "Abgebrochen.");
     return c;
   } catch (e) {
     if (e instanceof PasskeyFehler) throw e;
-    fehlerUebersetzen(e, "Passkey anlegen");
+    fehlerUebersetzen(e, "Passkey anlegen", performance.now() - start);
   }
 }
 
 async function abfragen(optionen: Json, mitPrf: boolean, signal?: AbortSignal,
   mediation?: CredentialMediationRequirement): Promise<PublicKeyCredential> {
+  const start = performance.now();
   try {
     const c = await navigator.credentials.get({ publicKey: abfrageOptionen(optionen, mitPrf), signal, mediation }) as PublicKeyCredential | null;
     if (!c) throw new PasskeyFehler("abgebrochen", "Abgebrochen.");
     return c;
   } catch (e) {
     if (e instanceof PasskeyFehler) throw e;
-    fehlerUebersetzen(e, "Passkey abfragen");
+    fehlerUebersetzen(e, "Passkey abfragen", mediation === "conditional" ? undefined : performance.now() - start);
   }
 }
 
@@ -164,11 +174,19 @@ export async function mitPasskeyRegistrieren(email: string, name: string): Promi
   return { user, treffer: { credentialId: b64(c.rawId), prf: prfVon(c) } };
 }
 
-/** Anmelden. `mediation: "conditional"` für das Ausfüllen im Adressfeld. */
-export async function mitPasskeyAnmelden(opts: { signal?: AbortSignal; mediation?: CredentialMediationRequirement } = {}):
-  Promise<{ user: User; treffer: PrfTreffer }> {
+export interface PasskeyLoginOptions {
+  signal?: AbortSignal;
+  /** `"conditional"`: offer passkeys in the e-mail field (`lib/use-passkey-autofill.ts`). */
+  mediation?: CredentialMediationRequirement;
+  /** The device confirmed; only the server's answer is missing. */
+  onPicked?: () => void;
+}
+
+/** Anmelden. */
+export async function mitPasskeyAnmelden(opts: PasskeyLoginOptions = {}): Promise<{ user: User; treffer: PrfTreffer }> {
   const { public_key } = await api.post<ApiAntwort<"/auth/passkey/login/options", "post">>("/auth/passkey/login/options");
   const c = await abfragen(public_key, true, opts.signal, opts.mediation);
+  opts.onPicked?.();
   const user = await api.post<User>("/auth/passkey/login", { credential: bestaetigungAlsJson(c) });
   return { user, treffer: { credentialId: b64(c.rawId), prf: prfVon(c) } };
 }

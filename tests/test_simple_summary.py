@@ -70,6 +70,20 @@ def test_reports_are_selected_by_their_template_and_an_empty_text_is_final(tmp_p
     store.close()
 
 
+def test_a_recommendation_is_written_as_one(tmp_path):
+    """„Damit ist die Planung jetzt verbindlich“ stood under a committee's vote,
+    four days before the council had its own (12/2026)."""
+    store = _store_with_decisions(tmp_path)
+    with store._conn:
+        store._conn.execute("UPDATE council_decisions SET kvonr = 9 WHERE title = 'Radweg'")
+        store._conn.execute("INSERT INTO council_deliberations (kvonr, date, committee, result, fetched_at) "
+                            "VALUES (9, '2026-06-29', 'Rat', 'Entscheidung', '2026-06-01')")
+    told = {d["title"]: simple_summary._prompt(d)[1] for d in store.decisions_needing_simple_summary()}
+    assert "EMPFEHLUNG" in told["Radweg"]
+    assert "EMPFEHLUNG" not in told["Museumskonzept"]
+    store.close()
+
+
 def _fake_resp(payload: dict):
     msg = SimpleNamespace(content=json.dumps(payload, ensure_ascii=False))
     return SimpleNamespace(choices=[SimpleNamespace(message=msg)])

@@ -218,7 +218,7 @@ def proposed_decision(vorlagen_text: str) -> str | None:
 def join_hyphenated(text: str) -> str:
     """"Olden- burg" → "Oldenburg": hyphens left over from the line breaks of
     the PDF. "Rad- und Fußweg" stays."""
-    return re.sub(r"([a-zäöüß])- (?!(?:und|oder|bzw|sowie|als|bis)\b)(?=[a-zäöüß])", r"\1", text)
+    return re.sub(r"([a-zäöüß])- (?!(?:und|oder|u|bzw|beziehungsweise|sowie|als|bis)\b)(?=[a-zäöüß])", r"\1", text)
 
 
 def _norm(s: str) -> str:

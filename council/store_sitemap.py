@@ -214,15 +214,13 @@ class SitemapMixin(StoreBasis):
             f"""SELECT s.ksinr AS ksinr, s.committee AS committee, s.session_date AS session_date,
                        (SELECT COUNT(*) FROM council_decisions d
                          WHERE d.ksinr = s.ksinr AND d.kind = 'decision') AS decisions,
-                       (SELECT COUNT(*) FROM council_agenda_items a
-                         WHERE a.ksinr = s.ksinr AND a.is_public = 1
-                           AND TRIM(COALESCE(a.item_number, '')) <> '') AS items,
                        EXISTS (SELECT 1 FROM council_protocols p
                                 WHERE p.ksinr = s.ksinr AND p.status = 'ok') AS has_protocol
                 FROM council_sessions s
                 WHERE {" AND ".join(filters)}
                 ORDER BY s.session_date DESC, s.ksinr DESC""", params).fetchall()
-        return [{**dict(r), "has_protocol": bool(r["has_protocol"])} for r in rows]
+        items = self._public_items_by_session([r["ksinr"] for r in rows])
+        return [{**dict(r), "items": items.get(r["ksinr"], 0), "has_protocol": bool(r["has_protocol"])} for r in rows]
 
     def committee_decisions(self, committees: list[str], *, since: str, limit: int = 40) -> list[dict]:
         """What these committees decided since ``since`` and what matters

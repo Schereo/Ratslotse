@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle, Check, Loader2, Sparkles, X } from "lucide-react";
-import { api } from "@/lib/api";
-import { entwurfMelden } from "@/lib/draft";
-import { Button, Skeleton } from "@/components/ui";
+import { api, ApiError } from "@/lib/api";
+import { entwurfAbholen, entwurfMelden } from "@/lib/draft";
+import { useModalFocus } from "@/lib/use-modal-focus";
+import { Button, Skeleton, toast } from "@/components/ui";
 
 /** Antwort von POST /topics/describe — Beschreibungs-Vorschlag plus die Belege,
  *  mit denen das Blatt „Passt gerade auf" und die Vagheits-Warnung füllt. */
@@ -50,7 +51,12 @@ export function TopicSheet({ topic, nameEditable = false, onClose, onSaved }: {
   const [description, setDescription] = useState(topic.description ?? "");
   // Design 29a (P8): Auch hier steckt getippte Arbeit drin — bei abgelaufener
   // Sitzung wird sie gesichert statt kassiert.
-  useEffect(() => entwurfMelden(`thema-${topic.id}`, () => description), [topic.id, description]);
+  useEffect(() => {
+    const saved = entwurfAbholen(`thema-${topic.id}`);
+    if (saved) setDescription(saved);
+  }, [topic.id]);
+  useEffect(() => entwurfMelden(`thema-${topic.id}`, () => (description === (topic.description ?? "") ? "" : description)),
+    [topic.id, topic.description, description]);
   const [check, setCheck] = useState<Described | null>(null);
   const [checking, setChecking] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -84,7 +90,8 @@ export function TopicSheet({ topic, nameEditable = false, onClose, onSaved }: {
     try {
       await api.put(`/topics/${topic.id}`, { name: name.trim(), description: description.trim() });
       onSaved();
-    } catch {
+    } catch (e) {
+      toast.error(e instanceof ApiError ? e.message : "Das Thema wurde nicht gespeichert. Versuch es bitte noch einmal.");
       setSaving(false);
     }
   };
@@ -99,16 +106,6 @@ export function TopicSheet({ topic, nameEditable = false, onClose, onSaved }: {
     return () => { document.body.style.overflow = prev; };
   }, []);
 
-  // Esc schließt — was `aria-modal` verspricht, muss die Tastatur auch halten:
-  // Wer keine Maus hat, kam sonst nur über die Tab-Reise bis zum Kreuz wieder
-  // heraus. Nur der oberste Dialog reagiert (das Blatt ist immer der oberste,
-  // es hängt als letztes Kind an <body>).
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
   // Direkt an <body> hängen. `position: fixed` bezieht sich sonst nicht auf das
   // Fenster, sondern auf den nächsten Vorfahren mit `transform` — und genau so
   // einer steht auf der Themen-Seite im Weg (`.animate-fade-up`). Das Blatt saß
@@ -117,6 +114,9 @@ export function TopicSheet({ topic, nameEditable = false, onClose, onSaved }: {
   // (272|32) statt 1280×720 an (0|0).
   const [amBody, setAmBody] = useState(false);
   useEffect(() => setAmBody(true), []);
+  // Was `aria-modal` verspricht, muss die Tastatur auch halten.
+  const box = useRef<HTMLDivElement>(null);
+  useModalFocus(box, onClose, amBody);
   if (!amBody) return null;
 
   return createPortal(
@@ -148,7 +148,7 @@ export function TopicSheet({ topic, nameEditable = false, onClose, onSaved }: {
           der ganze Inhalt samt „Speichern" weg, sodass man für die Knöpfe erst
           ans Ende wischen musste. Zusammen mit der höheren Textarea passt die
           Beschreibung jetzt meist ohne Scrollen hinein. */}
-      <div className="relative flex max-h-[92%] w-full flex-col rounded-t-[22px] bg-card pt-2.5 shadow-[0_-12px_40px_-14px_rgba(2,32,71,0.4)] sm:max-h-full sm:max-w-lg sm:rounded-[22px] sm:shadow-[0_24px_60px_-20px_rgba(2,32,71,0.45)]">
+      <div ref={box} tabIndex={-1} className="relative flex max-h-[92%] w-full flex-col rounded-t-[22px] bg-card outline-none pt-2.5 shadow-[0_-12px_40px_-14px_rgba(2,32,71,0.4)] sm:max-h-full sm:max-w-lg sm:rounded-[22px] sm:shadow-[0_24px_60px_-20px_rgba(2,32,71,0.45)]">
         <div className="shrink-0 px-[18px]">
           {/* Ziehgriff nur auf dem Telefon — auf dem Desktop ist es ein Dialog. */}
           <span aria-hidden className="mx-auto mb-3.5 block h-1 w-9 rounded-full bg-border sm:hidden" />

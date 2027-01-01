@@ -115,7 +115,7 @@ export function TippspielEinladung({ slug, phase, className }: {
           {gesperrt
             ? "Zu dieser Wahl läuft ein Tippspiel — dafür brauchst du ein kostenloses Konto."
             : offen
-              ? "Tippe die Prozente und die Wahlbeteiligung — ohne Konto, bis die Wahllokale schließen. Am Abend siehst du live, wie dein Tipp zum Stand passt."
+              ? "Tippe die Prozente und die Wahlbeteiligung, bis die Wahllokale schließen. Am Abend siehst du live, wie dein Tipp zum Stand passt."
               : "Im Tippspiel stehen die Tipps gegen den Auszählungsstand — mit Rangliste und Punkten."}
         </p>
       </div>

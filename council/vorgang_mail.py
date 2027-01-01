@@ -12,6 +12,7 @@ from typing import Any
 from council.mail_bausteine import datum, euro_format, gremium_kurz, titel_kurz
 from council.themen_mail import item_href
 from kern import digest_email
+from kern.notify import ALLE_VORGAENGE
 
 #: Stations before the first new one; older ones are only counted.
 _MAX_FRUEHER = 4
@@ -54,8 +55,10 @@ def _punkt(store: Any, kvonr: int, rows: list[dict]) -> tuple[str | None, str | 
 
 
 def vorgang(follow: dict, neu: list[str], rows: list[dict], store: Any,
-            heute: date | None = None) -> tuple[str, str]:
-    """``(title, HTML)``. ``neu``: the signatures (``kennung``) not reported yet."""
+            heute: date | None = None) -> tuple[str, str, str]:
+    """``(title, HTML, target)`` — the target for heading, button and push: the
+    item at its latest session. ``neu``: the signatures (``kennung``) not
+    reported yet."""
     tag = (heute or date.today()).isoformat()
     kopf, href = _punkt(store, int(follow["kvonr"]), rows)
     nummer = str(follow.get("template_number") or "")
@@ -77,6 +80,7 @@ def vorgang(follow: dict, neu: list[str], rows: list[dict], store: Any,
     betreff = f"{kurz}: " + (
         f"{gremium_kurz(kommend[0].get('committee'))} am {datum(kommend[0].get('date'))}"
         if len(kommend) == 1 and len(neue) == 1 else was[0].lower() + was[1:])
+    ziel = href or ALLE_VORGAENGE
     name = html.escape(titel)
     if href:
         name = (f"<a href='{html.escape(digest_email.absolut(href))}' "
@@ -88,4 +92,4 @@ def vorgang(follow: dict, neu: list[str], rows: list[dict], store: Any,
         + f"<div style='margin-top:8px;font-size:18px;font-weight:700;line-height:1.3'>{name}</div>"
         + (digest_email.meta(f"Vorlage {nummer}") if nummer else "")
         + digest_email.stationen(zeilen)
-        + digest_email.knopf("/topics", "Vorgang ansehen"))
+        + digest_email.knopf(ziel, "Vorgang ansehen")), ziel
