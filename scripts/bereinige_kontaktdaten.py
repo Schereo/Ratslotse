@@ -81,6 +81,7 @@ def main() -> dict:
     args = ap.parse_args()
 
     store = CouncilStore(Path(args.db))
+    store._conn.text_factory = str  # noqa: SLF001 — writes the texts back, so read them unchanged
     gesamt = {"iban": 0, "bic": 0, "anschrift": 0}
     n_reports: list[str] = []
     try:

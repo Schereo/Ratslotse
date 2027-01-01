@@ -24,6 +24,7 @@ from typing import Any
 
 from council.cities.model import Batch, Body
 from council.cities.schema import MIGRATIONS, SCHEMA, SCHEMA_VERSION
+from kern import person_lock
 
 #: Objektarten, die eine Annotation tragen können. Bewusst eine geschlossene
 #: Liste: Ein Tippfehler im ``object_kind`` wäre sonst eine Annotation, die
@@ -63,6 +64,8 @@ def _such_stufen(query: str) -> list[str]:
     Erst alle Wörter zusammen, dann das lose ODER. Ein roher Satz mit
     Bindestrichen oder Klammern ist für FTS5 Syntax und wirft.
     """
+    if person_lock.search_blocked(query):
+        return []
     roh = [w.strip('"„“()[],.;:?!').strip() for w in
            (query or "").replace("-", " ").replace("/", " ").split()]
     # Kurze Wörter fliegen raus — außer sie sind Großbuchstaben oder Zahlen.
@@ -78,6 +81,13 @@ def _such_stufen(query: str) -> list[str]:
     if len(woerter) > 1:
         stufen.append(" OR ".join(f'"{w}"' for w in woerter))
     return stufen
+
+
+def _searchable(query: str | None) -> str:
+    """The words of a search — or, for the name of a locked person, a character
+    no text contains: the filter stays on and finds nothing."""
+    words = (query or "").strip()
+    return "\ue000" if person_lock.search_blocked(words) else words
 
 
 def now() -> str:
@@ -116,6 +126,8 @@ class CitiesStore:
         self._conn.executescript(SCHEMA)
         self._migrate()
         self._sammelt = False
+        # Every text read comes without the names of locked people.
+        self._conn.text_factory = person_lock.text_factory()
 
     # ------------------------------------------------------------------ Basis
 
@@ -1955,7 +1967,7 @@ class CitiesStore:
         """
         f_ann, f_ver = self.IDEEN_IDEA_FIT
         status = ("," + ",".join(oldenburg) + ",") if oldenburg else ""
-        q = (q or "").strip()
+        q = _searchable(q)
         treffer = self._bewegungen_treffer(model, version, q) if q else []
         muster = "%" + q.lower() + "%" if q else ""
         filter_args = [f_ann, f_ver, model, version, min_cities,
@@ -2026,7 +2038,7 @@ class CitiesStore:
         sonst verspräche der Chip mehr, als die Liste dann zeigt.
         """
         f_ann, f_ver = self.IDEEN_IDEA_FIT
-        q = (q or "").strip()
+        q = _searchable(q)
         treffer = self._bewegungen_treffer(model, version, q) if q else []
         status = ("," + ",".join(oldenburg) + ",") if oldenburg else ""
         return {r[0]: int(r[1]) for r in self._conn.execute(
@@ -2052,7 +2064,7 @@ class CitiesStore:
         ``unjudged`` zählt, was noch kein Urteil hat.
         """
         f_ann, f_ver = self.IDEEN_IDEA_FIT
-        q = (q or "").strip()
+        q = _searchable(q)
         treffer = self._bewegungen_treffer(model, version, q) if q else []
         return {r[0]: int(r[1]) for r in self._conn.execute(
             "SELECT COALESCE(json_extract(j.payload, '$.status'), 'unjudged'), COUNT(*) "

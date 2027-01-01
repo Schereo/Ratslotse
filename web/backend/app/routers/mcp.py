@@ -39,7 +39,7 @@ from fastapi.responses import JSONResponse, Response
 
 from council import kontaktdaten, mcp_tools
 from council.store import CouncilStore
-from kern import features
+from kern import features, person_lock
 from kern import roles as rollen
 from kern.maintenance import WartungAktiv
 from kern.store import Store
@@ -403,6 +403,8 @@ def _argumente_pruefen(argumente: Any) -> str | None:
 
 
 def _suchtext(roh: str) -> str:
+    if person_lock.question_blocked(roh):
+        return ""
     gestutzt = roh.strip()
     if len(gestutzt) > _SUCHTEXT_VORLAUF:
         stueck = gestutzt[:_SUCHTEXT_VORLAUF]

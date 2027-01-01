@@ -53,7 +53,7 @@ from council import session_highlight, session_report
 from council import search_trail as trail
 from council import ernte
 from council import landing as landing_content
-from kern import features, knowledge, seitenaufrufe
+from kern import features, knowledge, person_lock, seitenaufrufe
 from kern import roles as rollen
 from council import committee_rules, importance
 from council import live as live_mod
@@ -68,7 +68,7 @@ from kern.traffic import is_automated
 
 from .. import deepresearch, response_cache
 from ..config import get_settings
-from ..antworten import (CommitteeProfile, PersonContacts, PersonStatementAnswer, SitemapPeople, DecisionFeed, FeedDecision, MemberDirectory, DirectoryPerson, DirectoryOfficial, ArchiveIndex, ArchiveSessions, LandingContent, PublicSearch, PublicSearchDecision, PublicSearchTopic, SearchTopicPage, DecisionStation, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, FactionOverview, PreviousMotions, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, Roster, RosterTopic, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
+from ..antworten import (CommitteeProfile, PersonContacts, PersonGone, PersonStatementAnswer, SitemapPeople, DecisionFeed, FeedDecision, MemberDirectory, DirectoryPerson, DirectoryOfficial, ArchiveIndex, ArchiveSessions, LandingContent, PublicSearch, PublicSearchDecision, PublicSearchTopic, SearchTopicPage, DecisionStation, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, FactionOverview, PreviousMotions, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, Roster, RosterTopic, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
                          BudgetBalanceSheet, BudgetComparison, BudgetDataState, BudgetDebt, BudgetLiquidity, BudgetLoans,
                          BudgetDispute, BudgetDocuments, BudgetExecution, BudgetGrants, GrantRow, GrantTotal, BudgetGrantsReceived, BudgetFederalComparison, BudgetDebtComparison, CityDebt, CityDebtYear, FederalCity, FederalGroup, FederalIndicator, FederalStats, FederalYear, GrantReceivedList, GrantReceivedRow, GrantReceivedTotal, GrantTemplate, BudgetSourceStats, Provenance,
                          BudgetNote, BudgetNotes, BudgetPrefaceFigures, PrefaceFigure, PrefacePlan, BudgetMeasure, BudgetMeasureReport, BudgetMeasures,
@@ -105,7 +105,7 @@ from ..antworten import (CommitteeProfile, PersonContacts, PersonStatementAnswer
 from ..clients import client_kind
 from ..election import answer_context as election_answer
 from ..election import elected as elected_mod
-from .. import committee_page, faction_overview, fehlersammler, person_preview, roster_page, trends_page
+from .. import committee_page, faction_overview, fehlersammler, person_gate, person_preview, roster_page, trends_page
 from ..deps import (get_cities_store, get_council_store, get_store, kein_fremder_aufruf,
                     optional_user, require_active)
 from ..ratelimit import (
@@ -2226,7 +2226,7 @@ def session_detail(
     session["agenda_items"] = store.agenda_items(ksinr)
     # Past sessions may have a parsed protocol → enrich with decisions + attendance.
     session["decisions"] = store.session_decisions(ksinr, session["agenda_items"])
-    session["attendance"] = store.get_attendance(ksinr)
+    session["attendance"] = store.public_attendance(store.get_attendance(ksinr))
     session["has_protocol"] = store.has_protocol(ksinr)
     # Vorläufige Ergebnisse aus der O1-Videoaufzeichnung (council/videos.py) —
     # die Brücke, bis das Protokoll kommt. Das Frontend zeigt sie nur, solange
@@ -3493,7 +3493,7 @@ def decision_detail(
     present.discard("parteilos")   # keine Fraktion, gehört nicht in die Reihe
     out: dict = {
         "decision": d,
-        "attendance": attendance,
+        "attendance": store.public_attendance(attendance),
         "present_parties": sorted((p for p in present if p), key=order_key),
         "ratsinfo_url": _ratsinfo_url(d["ksinr"]),
         "dissent_side": dissent.dissent_side(d, attendance),
@@ -3836,8 +3836,8 @@ def qa_feedback(
         if rec is not None:
             kopie = json.dumps({"answer": rec["answer"], "sources": rec["sources"]},
                                ensure_ascii=False)
-    store.save_qa_feedback(body.question, body.answer_excerpt, body.rating,
-                           body.reason, user_id=(user or {}).get("id"),
+    store.save_qa_feedback(person_lock.mask(body.question), person_lock.mask(body.answer_excerpt) or None,
+                           body.rating, person_lock.mask(body.reason) or None, user_id=(user or {}).get("id"),
                            source=body.source, reason_kind=body.reason_kind,
                            shared_answer=kopie)
     return {"ok": True}
@@ -3880,6 +3880,8 @@ def debatten_nachladen(
         # bündeln viele Geräte hinter einer Adresse, und ein Konto ist die
         # Einheit, an der die Kosten hängen — dieselbe Wahl wie bei /ask.
         debatten_limiter.check(request, subject=user["id"])
+    if person_gate.blocked(store, body.question):
+        return {"debates": []}
     from council import embeddings as emb
     rows: list[dict] = []
     try:
@@ -3987,6 +3989,8 @@ def partei_meinungen_endpoint(
     if not user.get("limits_unlocked"):
         # Je Konto, wie bei /ask — der Baustein kostet einen Modellaufruf.
         partei_meinungen_limiter.check(request, subject=user["id"])
+    if person_gate.blocked(store, body.question):
+        return {"parties": [], "without_speeches": []}
     try:
         from council import embeddings as emb
         # Fraktions-bewusst sammeln (je Fraktion bis 5 Beiträge) — das globale
@@ -4045,6 +4049,9 @@ def partei_meinungen_stream_endpoint(
         meinungen: list[dict] = []
         ohne: list[str] = []
         try:
+            if person_gate.blocked(store, body.question):
+                yield _sse({"type": "done", "parties": [], "without_speeches": []})
+                return
             from council import embeddings as emb
 
             yield _sse(trail.start("search", "Wortbeiträge nach Fraktionen durchsuchen"))
@@ -4144,7 +4151,7 @@ def partei_meinungen_stream_endpoint(
         yield _sse({"type": "done", "parties": meinungen, "without_speeches": ohne})
 
     return EventStreamResponse(
-        gen(),
+        person_gate.masked(gen(), body.question),
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
 
@@ -4566,10 +4573,21 @@ def _deep_research_anlegen(body: DeepResearchBody, request: Request, user: dict,
     #
     # Die Erkennung ist wörtlich die von `/ask` — Analyse, dann die drei
     # deterministischen Anker, die sie überstimmen.
-    verlauf = [r.model_dump() for r in body.history]
+    def not_about_people() -> ResearchStarted:
+        # Same shape as the query back below: no job, no quota.
+        return JSONResponse(  # pyright: ignore[reportReturnType] — wie /api/health
+            {"detail": person_lock.NEUTRAL_REPLY, "unclear": True, "questions": []},
+            status_code=status.HTTP_400_BAD_REQUEST)
+
+    runden = [r.model_dump() for r in body.history]
+    if person_gate.blocked(store, question, runden):
+        return not_about_people()
+    verlauf = person_lock.clean_history(runden)
     orte = qa.ortsliste(store) if qa.braucht_ortsliste(qa.finde_ort(question, store)) else None
     analyse = qa.analyse_query(question, verlauf=verlauf, orte=orte)
     q_suche = analyse.get("question") or question
+    if q_suche != question and person_gate.blocked(store, q_suche):
+        return not_about_people()
     person = qa.finde_person(store, q_suche)
     # Für die Rückfrage zählt auch ein gewählter Ort: Die Frage NENNT einen
     # Gegenstand, ob er nun wörtlich im Katalog steht oder nicht.
@@ -5036,7 +5054,7 @@ def trends_overview(request: Request, user: dict = Depends(require_active),
 
 
 def _trend_word(q: str, request: Request, user: dict | None) -> Word:
-    word = parse_word(q)
+    word = None if person_lock.search_blocked(q) else parse_word(q)
     if word is None:
         raise HTTPException(422, "Gib ein Wort ein, das für ein Thema steht, zum Beispiel „Stadion“.")
     if user:
@@ -5324,6 +5342,7 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
         }
 
     if kind == "person":
+        _not_gone(key)
         return _person_preview(store, key)
 
     if kind == "ort":
@@ -5422,6 +5441,8 @@ def sitemap_index(store: CouncilStore = Depends(get_council_store)) -> SitemapIn
 def _topics_by_name(store: CouncilStore, query: str, *, limit: int = 6, at_least: int = 1) -> list[dict]:
     """The topic pages a search shows above its hits; a curated page no entity
     stands for comes first — it covers what the single entities are part of."""
+    if person_lock.search_blocked(query):
+        return []
     from council import themenakten as _themenakten
     own = [{k: p[k] for k in ("slug", "name", "kind", "n")}
            for p in _themenakten.pages_without_entity(store, query)] if query.strip() else []
@@ -5992,10 +6013,25 @@ def elected_council(response: Response,
     return data
 
 
+def _not_gone(slug: str) -> None:
+    """410 for the page of a person who objected to it (``kern/person_lock.py``).
+    Neither the answer nor the log says more than that there is no page."""
+    if person_lock.slug_locked(slug):
+        raise HTTPException(status.HTTP_410_GONE, "Diese Seite gibt es nicht mehr.")
+
+
+@router.get("/person/{slug}/gone")
+def person_gone(slug: str) -> PersonGone:
+    """Is the page of this person gone for good? For the website's proxy, which
+    has to know before it renders: a page cannot set status 410 itself."""
+    return {"gone": person_lock.slug_locked(slug)}
+
+
 @router.get("/elected/{slug}")
 def elected_member(slug: str, store: CouncilStore = Depends(get_council_store)) -> ElectedMember:
     """Eine Person aus dem gewählten Rat — für die Personen-Seite, auch wenn
     es aus den Protokollen noch kein Profil gibt. Öffentlich wie ``/elected``."""
+    _not_gone(slug)
     kanon, nach_slug = _elected_lookup(store)
     hit = nach_slug.get(kanon.get(slug, slug))
     if hit is None:
@@ -6017,6 +6053,7 @@ def person(slug: str, store: CouncilStore = Depends(get_council_store)) -> Perso
     Protokolle — keine Privatperson wird hier auffindbar, die es nicht
     ohnehin schon ist.
     """
+    _not_gone(slug)
     # Je Slug einmal je Datenstand (app/response_cache.py): `member_detail`
     # kostet rund 30 ms, ein Verwaltungs-Steckbrief über das Lexikon 50 ms
     # mehr. Ein unbekannter Slug (404) wird nicht gespeichert.
@@ -6057,6 +6094,7 @@ def person_statement(slug: str, store: CouncilStore = Depends(get_council_store)
     elected who is in no protocol yet. An unknown slug gets ``None``, not 404
     — the page around it already says when there is nobody.
     """
+    _not_gone(slug)
     s = _person_statement(slug, store, accounts)
     if s is None:
         return {"statement": None}
@@ -6083,6 +6121,7 @@ def person_contact(slug: str, request: Request, response: Response,
     if is_automated(request.headers.get("user-agent")):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Kontaktdaten gibt es nur auf der Seite selbst.")
     person_contact_limiter.check(request)
+    _not_gone(slug)
     response.headers["Cache-Control"] = "no-store"
     response.headers["X-Robots-Tag"] = "noindex"
     s = _person_statement(slug, store, accounts)
@@ -6100,6 +6139,7 @@ def person_wortbeitraege(slug: str, committee: str | None = None,
     vollständig statt auf die jüngsten zehn gekürzt. Gilt für Ratsmitglieder
     UND Verwaltung mit Steckbrief.
     """
+    _not_gone(slug)
     name = store.member_name(slug) or store.verwaltung_name(slug)
     if not name:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Person nicht gefunden.")
@@ -6471,17 +6511,19 @@ def explain(body: ExplainBody, request: Request, user: dict = Depends(require_ac
     name = user.get("display_name")
     screen = lotti.Screen(
         route=route,
-        page_title=lotti.ohne_namen(body.page_title, name),
-        heading=lotti.ueberschrift_ohne_konto(body.heading, name),
+        page_title=person_lock.mask(lotti.ohne_namen(body.page_title, name)),
+        heading=person_lock.mask(lotti.ueberschrift_ohne_konto(body.heading, name)),
         element_key=(body.element.key if body.element else None),
-        element_title=(body.element.title if body.element else ""),
-        element_text=(body.element.text if body.element else ""),
-        selection=body.selection,
+        element_title=person_lock.mask(body.element.title if body.element else ""),
+        element_text=person_lock.mask(body.element.text if body.element else ""),
+        selection=person_lock.mask(body.selection),
         refs={k: v for k, v in body.refs.model_dump().items() if v is not None},
         anchors=tuple(body.anchors),
     )
     frage = body.question.strip()
-    verlauf = [r.model_dump() for r in body.history]
+    runden = [r.model_dump() for r in body.history]
+    about_person = person_gate.blocked(store, frage, runden, marked=body.selection)
+    verlauf = person_lock.clean_history(runden)
     #: Was die stille Stichprobe nach dem Strom prüft — leer, wenn nichts.
     nachlauf: dict = {}
     #: Fehlermeldungen an die Admins, die nach dem Strom rausgehen.
@@ -6491,6 +6533,10 @@ def explain(body: ExplainBody, request: Request, user: dict = Depends(require_ac
         try:
             t0 = time.perf_counter()
             zeiten: dict = {}
+            if about_person:
+                yield from person_gate.reply(mode="deterministic", kind="other", next=None,
+                                             next_page=None, evidence=[], glossary=[], timings={})
+                return
             # **Gehört die Frage ins Archiv, geht Lotti dorthin — sofort.**
             # Bis 22.09.2026 schrieb sie erst eine Erklärung („Wer wie
             # gestimmt hat, kann nur das Archiv sagen") und stellte darunter
@@ -6684,7 +6730,7 @@ def explain(body: ExplainBody, request: Request, user: dict = Depends(require_ac
             yield _sse({"type": "error", "message": "Erklärung fehlgeschlagen."})
 
     return StreamingResponse(
-        gen(), media_type="text/event-stream",
+        person_gate.masked(gen(), frage), media_type="text/event-stream",
         # `no-transform`: Ohne das komprimiert die Next-Weiterleitung den
         # Strom und hält kleine Antworten zurück, bis sie fertig sind —
         # Lotti „schrieb" dann nichts und alles kam auf einmal (FS-11).
@@ -7166,7 +7212,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
     q = body.question.strip()
     if len(q) < 4:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Bitte eine etwas längere Frage stellen.")
-    bildschirm = body.screen.model_dump() if body.screen else None
+    bildschirm = person_lock.mask_tree(body.screen.model_dump()) if body.screen else None
     pinned_dossier: str | None = None
     # The question block of a topic page ("Frag den Rat zu diesem Thema") — not
     # Lotti's window on that page, which answers anything. Only here a question
@@ -7283,11 +7329,14 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             if other_topic:
                 yield from anderes_thema()
                 return
+            runden = [r.model_dump() for r in body.history]
+            if person_gate.blocked(store, q, runden, marked=body.screen.selection if body.screen else None):
+                yield from person_gate.reply()
+                return
             # Eine Runde mit DERSELBEN Frage ist keine Vorgeschichte, sondern
             # eine Dublette — sie machte aus der Weiterreichung aus Lottis
             # Fenster eine leere Anschlussfrage (`qa.verlauf_ohne_dieselbe_frage`).
-            verlauf = qa.verlauf_ohne_dieselbe_frage(
-                [r.model_dump() for r in body.history], q)
+            verlauf = person_lock.clean_history(qa.verlauf_ohne_dieselbe_frage(runden, q))
             # Der Suchweg (council/search_trail.py): jeder Schritt mit Text, sein
             # Ergebnis als zweiter Rahmen. Ältere Clients lesen nur `step`.
             yield _sse(trail.start("expand", "Frage einordnen"))
@@ -7339,6 +7388,10 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # Frage — „Und was kostet das?" sucht sonst nach nichts.
             q_suche = analyse["question"]
             zeiten["expand_ms"] = round((time.perf_counter() - t0) * 1000)
+            # A follow-up only says whom it means once it is resolved.
+            if q_suche != q and person_gate.blocked(store, q_suche):
+                yield from person_gate.reply()
+                return
             # Re-check excluded queries against the resolved search question
             # (e.g. a follow-up that pivots to Marschwegstadion or LzO).
             active_dossier = pinned_dossier
@@ -9151,7 +9204,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             yield _sse({"type": "error", "message": "Frage fehlgeschlagen."})
 
     return StreamingResponse(
-        gen(), media_type="text/event-stream",
+        person_gate.masked(gen(), q), media_type="text/event-stream",
         # `no-transform`: Ohne das komprimiert die Next-Weiterleitung den
         # Strom und hält kleine Antworten zurück, bis sie fertig sind —
         # Lotti „schrieb" dann nichts und alles kam auf einmal (FS-11).

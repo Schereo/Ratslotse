@@ -49,7 +49,7 @@ from council import lotti_werkzeuge as lw
 from council import vorlagen
 from council.haushaltsdebatte import saeubern, top_abschnitt
 from council.kontaktdaten import maskieren
-from kern import foreign_text
+from kern import foreign_text, person_lock
 from kern.dbfehler import tabelle_fehlt
 
 logger = logging.getLogger("council.mcp_tools")
@@ -1430,8 +1430,11 @@ def ausfuehren(store, name: str, args: dict | None, base: str,
         raise KeyError(name)
     if args is not None and not isinstance(args, dict):
         raise ToolError("arguments muss ein Objekt sein.")
+    if any(person_lock.question_blocked(v) for v in (args or {}).values() if isinstance(v, str)):
+        return _json({"results": [], "total": 0, "hint": person_lock.NEUTRAL_REPLY})
     token = _aktives_konto.set(konto_id)
     try:
-        return tool.run(store, args or {}, base.rstrip("/"))
+        # The stores mask what they read; an attachment may come live from the city.
+        return person_lock.mask(tool.run(store, args or {}, base.rstrip("/")))
     finally:
         _aktives_konto.reset(token)

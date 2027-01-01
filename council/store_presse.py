@@ -15,6 +15,7 @@ import re
 import sqlite3
 from collections.abc import Iterator
 
+from kern import person_lock
 from kern.dbfehler import tabelle_fehlt
 from council.store_basis import StoreBasis
 
@@ -273,7 +274,7 @@ class PresseMixin(StoreBasis):
             self._conn.execute("DELETE FROM council_press_fts WHERE rowid = ?", (pid,))
             self._conn.execute(
                 "INSERT INTO council_press_fts(rowid, content) VALUES (?, REPLACE(?, 'ß', 'ss'))",
-                (pid, f"{title} {text[:8000]}"),
+                (pid, person_lock.mask(f"{title} {text[:8000]}")),
             )
         return pid
 

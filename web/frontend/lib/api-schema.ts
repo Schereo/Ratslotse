@@ -5197,6 +5197,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/person/{slug}/gone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Person Gone
+         * @description Is the page of this person gone for good? For the website's proxy, which
+         *     has to know before it renders: a page cannot set status 410 itself.
+         */
+        get: operations["person_gone_api_council_person__slug__gone_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/person/{slug}/speeches": {
         parameters: {
             query?: never;
@@ -22301,6 +22322,15 @@ export interface components {
              */
             type: "council";
         };
+        /**
+         * PersonGone
+         * @description Whether the page of a person is no longer offered. The website asks
+         *     before it renders, so that the page itself answers 410.
+         */
+        PersonGone: {
+            /** Gone */
+            gone: boolean;
+        };
         /** PersonSession */
         PersonSession: {
             /** Committee */
@@ -37426,6 +37456,37 @@ export interface operations {
             };
         };
     };
+    person_gone_api_council_person__slug__gone_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonGone"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     person_wortbeitraege_api_council_person__slug__speeches_get: {
         parameters: {
             query?: {
@@ -43498,4 +43559,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 4db59324eab1dab44fa4a2668476ee64972faf325f687280214e6d84a51f4f7c
+// vertrag-sha256: 33d8295f331ed939aa1243085e7c24ba1693c058e69a160b59e6547b0950f5b1

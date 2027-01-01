@@ -21,11 +21,13 @@ import re
 import sqlite3
 from collections.abc import Callable, Iterable
 from datetime import date, datetime, timedelta
+from contextlib import AbstractContextManager
 from functools import lru_cache
 from typing import Any, NamedTuple
 
+from kern import person_lock
 from kern.dbfehler import tabelle_fehlt
-from council import committee_rules
+from council import committee_rules, person_lock_apply
 from council.parties import classify_faction
 from council.store_basis import StoreBasis
 
@@ -171,7 +173,7 @@ class PersonenMixin(StoreBasis):
                ORDER BY party, name""",
             (quelle,),
         ).fetchall()
-        return [dict(r) for r in rows]
+        return [dict(r) for r in rows if not person_lock.is_placeholder(r["name"])]
 
     def salutations(self, names: list[str], minutes: int = 30) -> dict[str, tuple[str, str | None]]:
         """``name → ("Herr" | "Frau", office | None)`` as the attendance lists of
@@ -206,7 +208,8 @@ class PersonenMixin(StoreBasis):
         out: dict[int, list[dict]] = {k: [] for k in wanted}
         for r in self._conn.execute(
                 f"SELECT ksinr, name, party FROM council_attendance WHERE ksinr IN ({','.join('?' * len(wanted))})", wanted):
-            out[r["ksinr"]].append({"name": r["name"], "party": r["party"]})
+            if not person_lock.is_placeholder(r["name"]):
+                out[r["ksinr"]].append({"name": r["name"], "party": r["party"]})
         return out
 
     def get_attendance(self, ksinr: int) -> list[dict]:
@@ -215,7 +218,24 @@ class PersonenMixin(StoreBasis):
         ).fetchall()
         return [dict(r) for r in rows]
 
+    @staticmethod
+    def public_attendance(rows: list[dict]) -> list[dict]:
+        """An attendance list as it may leave the house: a locked person stays
+        as one anonymous entry, so that the total is right — without party,
+        office or note, which would name them again."""
+        return [{"name": person_lock.PLACEHOLDER, "party": None, "role": "member", "note": None}
+                if person_lock.is_placeholder(r["name"]) else r for r in rows]
+
+    def original_texts(self) -> AbstractContextManager[None]:
+        """Read stored texts unchanged, also the names of locked people.
+
+        Only for code that writes the text back or reads the city's document
+        again: everything else would put a name out that must not be seen."""
+        return person_lock_apply.plain_texts(self._conn)
+
     def save_person(self, kpenr: int, name: str, current_faction: str | None) -> None:
+        if person_lock_apply.is_final(name):
+            return
         now = datetime.utcnow().isoformat(timespec="seconds")
         with self._conn:
             self._conn.execute(
@@ -853,7 +873,9 @@ class PersonenMixin(StoreBasis):
 
     #: „Für RH Schramm, bis TOP 15" steht in der Anwesenheitsliste unter dem
     #: Namen der Vertretung. Der Rest „RH Schramm" ist keine Person im Saal.
-    _SUBSTITUTED = re.compile(r"(?i)^(?:für\s+)?r[hf]\.?\s")
+    #: The same goes for the row that stands for a locked person
+    #: (``kern/person_lock.py``): it is counted, but it is nobody.
+    _SUBSTITUTED = re.compile(r"(?i)^(?:für\s+)?(?:r[hf]\.?\s|ein(?:em|es)?\s+ratsmitglieds?\b)")
 
     @staticmethod
     def _person_anzeige(name: str) -> str:

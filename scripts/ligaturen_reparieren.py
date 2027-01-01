@@ -53,6 +53,7 @@ def main(argv: list[str] | None = None) -> dict:
     ap.add_argument("--schreiben", action="store_true", help="ohne: nur berichten")
     args = ap.parse_args(argv)
     store = CouncilStore(args.db)
+    store._conn.text_factory = str  # noqa: SLF001 — writes the texts back, so read them unchanged
     conn = store._conn  # noqa: SLF001 — Ops-Skript, liest den Bestand in einem Zug
     bericht = {"anlagen": 0, "punkt_anlagen": 0, "seiten_neu": 0, "zeichen": 0}
     try:

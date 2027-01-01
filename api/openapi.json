@@ -32829,6 +32829,20 @@
         "title": "PersonCouncil",
         "type": "object"
       },
+      "PersonGone": {
+        "description": "Whether the page of a person is no longer offered. The website asks\nbefore it renders, so that the page itself answers 410.",
+        "properties": {
+          "gone": {
+            "title": "Gone",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "gone"
+        ],
+        "title": "PersonGone",
+        "type": "object"
+      },
       "PersonSession": {
         "properties": {
           "committee": {
@@ -64232,6 +64246,49 @@
           }
         },
         "summary": "Person Contact",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/person/{slug}/gone": {
+      "get": {
+        "description": "Is the page of this person gone for good? For the website's proxy, which\nhas to know before it renders: a page cannot set status 410 itself.",
+        "operationId": "person_gone_api_council_person__slug__gone_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonGone"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Person Gone",
         "tags": [
           "council"
         ]

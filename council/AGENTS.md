@@ -117,6 +117,20 @@ The same holds across the language boundary: `qa.py` and
 numbers. If you change it here, change it there too — otherwise numbering and
 `cited` drift apart.
 
+## Locked people
+
+Every text read from the council and city database comes without the names of
+locked people (`kern/person_lock.py`, procedure in
+[`../docs/rules/objections.md`](../docs/rules/objections.md)). Two things stay
+your job:
+
+- **Writing a stored text back** or comparing it with the document: read it
+  inside `store.original_texts()`, otherwise the placeholder replaces the
+  name in the city's own text, for good.
+- **A new column or table with names or free text:** nothing to do if it is our
+  own row. A copy of a city document goes into `ORIGINALS`, pieces and vectors
+  of one into `_PIECES` / `_VECTORS_OF` (`person_lock_apply.py`).
+
 ## German words in regexes
 
 `\bwort\b` matches almost nothing in German, because compounds shift the

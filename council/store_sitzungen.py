@@ -19,7 +19,7 @@ from council import ris
 from council.scraper import CouncilSession
 from council.store_basis import StoreBasis
 from council.store_wortbeitraege import WortbeitraegeMixin
-from kern import features
+from kern import features, person_lock
 
 if TYPE_CHECKING:
     from council.vorlage_felder import TemplateFields
@@ -361,9 +361,11 @@ class SitzungenMixin(StoreBasis):
             # ohne diese Übernahme wäre ein Text, den der MCP-Server auf Zuruf
             # nachgeladen hat (``get_attachment``), am nächsten Morgen wieder
             # weg. ``""`` heißt „geladen, aber Scan“ und wird ebenso übernommen.
-            gelesen = {r[0]: r[1] for r in self._conn.execute(
-                "SELECT url, raw_text FROM council_agenda_attachments "
-                "WHERE ksinr = ? AND raw_text IS NOT NULL", (session.ksinr,))}
+            # Unchanged: this text is written back (``original_texts``).
+            with self.original_texts():
+                gelesen = {r[0]: r[1] for r in self._conn.execute(
+                    "SELECT url, raw_text FROM council_agenda_attachments "
+                    "WHERE ksinr = ? AND raw_text IS NOT NULL", (session.ksinr,))}
             self._conn.execute(
                 "DELETE FROM council_agenda_attachments WHERE ksinr = ?", (session.ksinr,)
             )
@@ -3030,7 +3032,7 @@ class SitzungenMixin(StoreBasis):
         """Filter der Sitzungssuche — eine Quelle für Liste UND Zählung. Liefen
         die auseinander, zeigte die Blätterleiste eine andere Menge an, als die
         Seiten hergeben (Muster wie _decision_where)."""
-        filters: list[str] = []
+        filters: list[str] = ["0"] if person_lock.search_blocked(query) else []
         params: list = []
         if query:
             filters.append(

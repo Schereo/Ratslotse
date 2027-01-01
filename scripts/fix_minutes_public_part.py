@@ -137,6 +137,7 @@ def main() -> None:
         if not Path(path).exists():
             raise SystemExit(f"{path} gibt es nicht.")
     store = CouncilStore(args.db)
+    store._conn.text_factory = str  # noqa: SLF001 — writes the texts back, so read them unchanged
     try:
         rows = affected(store._conn)  # noqa: SLF001
         print(f"{len(rows)} Protokolle, {sum(len(r['decisions']) for r in rows)} Beschlüsse, "

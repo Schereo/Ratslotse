@@ -13,9 +13,11 @@ from council import geld as _geld
 from .applicants import applicants_named
 from .parties import order_key, parties_for_faction
 from council.kontaktdaten import maskieren
+from kern import person_lock
 from kern.dbfehler import tabelle_fehlt
 from kern.maintenance import require_database_available
 from kern.einrichtung import einmal_einrichten
+from council import person_lock_apply
 from council.decision_search import text_filter
 from council.store_helfer import _dedup_keys, _int_or_none
 from council.store_fundstuecke import FundstueckeMixin
@@ -203,6 +205,7 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         # (`council/kontaktdaten.py`). Gespeichert wird weiterhin alles.
         self._conn.create_function("ohne_kontaktdaten", 1, maskieren,
                                    deterministic=True)
+        self._conn.create_function("ohne_personen", 1, person_lock.mask)
         # WAL + busy_timeout: scraper cron and the web API share this file.
         self._conn.execute("PRAGMA journal_mode=WAL")
         self._conn.execute("PRAGMA busy_timeout=5000")
@@ -228,6 +231,8 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         self._varianten_cache: dict[str, str] | None = None
         self._runtime_places_cache: tuple | None = None
         self._place_aliases_cache: dict[str, str] | None = None
+        # Last, so that migrations copy texts unchanged (``kern/person_lock.py``).
+        self._conn.text_factory = person_lock.text_factory()
 
     @contextlib.contextmanager
     def transaktion(self):
@@ -529,6 +534,8 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         """Persist a parsed protocol with its decisions + attendance (replacing any
         prior rows for this session). One transaction."""
         now = datetime.utcnow().isoformat(timespec="seconds")
+        decisions = person_lock_apply.for_storage(decisions)
+        attendance = person_lock_apply.attendance_for_storage(attendance)
         with self._conn:
             self._conn.execute(
                 "INSERT OR REPLACE INTO council_protocols "
@@ -2247,9 +2254,10 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
             self._conn.execute("DELETE FROM council_decisions_fts")
             self._conn.execute(
                 "INSERT INTO council_decisions_fts(rowid, content) "
-                "SELECT d.id, REPLACE(COALESCE(d.title,'') || ' ' || COALESCE(d.official_text,'') || ' ' "
+                "SELECT d.id, REPLACE(ohne_personen("
+                "COALESCE(d.title,'') || ' ' || COALESCE(d.official_text,'') || ' ' "
                 "|| COALESCE(d.summary,'') || ' ' || COALESCE(sv.stext,'') || ' ' "
-                "|| COALESCE(v.vtext,'') || ' ' || COALESCE(an.atext,''), "
+                "|| COALESCE(v.vtext,'') || ' ' || COALESCE(an.atext,'')), "
                 "'ß', 'ss') "  # unicode61 folds ä/ö/ü but not ß
                 "FROM council_decisions d "
                 "LEFT JOIN (SELECT template_number, ohne_kontaktdaten("
@@ -2284,6 +2292,8 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         Das FTS5-``snippet()`` liefert die FUNDSTELLE im indexierten Text — bei
         Treffern tief im Vorlagen-Volltext ist das der Kontext, den der Reranker
         sehen muss (der Textanfang verrät dort nichts über den Match)."""
+        if person_lock.search_blocked(query):
+            return []
         terms = [t for t in re.findall(r"[0-9a-zäöü]+", query.lower().replace("ß", "ss")) if len(t) >= 3][:12]
         if not terms:
             return []

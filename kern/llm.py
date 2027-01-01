@@ -25,6 +25,7 @@ from openai import (
     APITimeoutError,
 )
 import httpx
+from kern import person_lock
 from tenacity import (
     retry,
     retry_if_exception,
@@ -1263,6 +1264,10 @@ def chat_stream_events(**kwargs: Any) -> Generator[tuple[str, Any], None, None]:
     fragt noch einmal. EU-zuerst, Rückfall, Kostenzählung und Mitschnitt
     sind dieselben wie bei ``chat_stream`` — es ist derselbe Code.
     """
+    # Every streamed answer goes to a reader: no name of a locked person in the
+    # prompt, wherever the text came from (``kern/person_lock.py``).
+    if "messages" in kwargs:
+        kwargs["messages"] = person_lock.mask_tree(kwargs["messages"])
     feature = kwargs.pop("_feature", None)
     if feature:
         kwargs.setdefault("stream_options", {"include_usage": True})
