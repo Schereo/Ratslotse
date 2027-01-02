@@ -1012,11 +1012,11 @@ function TopicStep({ onNext }: { onNext: () => void }) {
         setWarn(d.reason || "Das sieht nicht nach einem Thema des Oldenburger Stadtrats aus.");
         return;
       }
-      const t = await api.post<TopicRow>("/topics", { name: clean, description: d.description });
+      const t = await api.post<TopicRow>("/topics", { name: d.name || clean, description: d.description });
       // Nur wenn der Abgleich wirklich lief (`matched`) und nichts fand. Lief
       // er nicht, steht an der Zeile „wird noch gezählt" statt einer 0.
       if (t.matched && t.decision_count === 0) {
-        setNote(`Über „${clean}" hat der Rat bisher nichts entschieden — Lotti meldet sich, sobald es so weit ist.`);
+        setNote(`Über „${t.name}" hat der Rat bisher nichts entschieden — Lotti meldet sich, sobald es so weit ist.`);
       }
       setName("");
       // Erst die Liste holen, dann die Vorschau-Zeile wegnehmen — sonst

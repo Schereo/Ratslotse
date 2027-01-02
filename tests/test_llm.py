@@ -315,7 +315,7 @@ def test_ersatz_fuer_kennt_luna_und_sonst_nichts():
 NUTZER_PFADE = ("qa_answer", "qa_simple", "qa_analysis", "qa_query_expansion",
                 "qa_topic_decision",
                 "deep_report", "deep_decomposition", "party_opinions",
-                "assistant_explain", "topic_auto_description", "vagueness_check",
+                "assistant_explain", "topic_auto_description", "topic_name_from_question", "vagueness_check",
                 "qa_nachrecherche")
 
 

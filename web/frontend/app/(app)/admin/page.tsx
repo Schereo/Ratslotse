@@ -191,6 +191,7 @@ const FEATURE_LABELS: Record<string, string> = {
   speeches: "Wortbeiträge",
   topic_auto_description: "Themen-Beschreibung (automatisch)",
   topic_classification: "Themenfeld-Klassifikation",
+  topic_name_from_question: "Themen-Name aus einer Frage",
   vagueness_check: "Themen-Vagheitsprüfung",
   video_results: "Abstimmungsergebnisse aus dem Video",
 };

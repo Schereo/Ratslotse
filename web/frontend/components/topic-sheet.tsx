@@ -11,6 +11,8 @@ import { Button, Skeleton, toast } from "@/components/ui";
 /** Antwort von POST /topics/describe — Beschreibungs-Vorschlag plus die Belege,
  *  mit denen das Blatt „Passt gerade auf" und die Vagheits-Warnung füllt. */
 export type Described = {
+  /** The name asked for — or, for a question, the name of its subject. */
+  name: string;
   description: string;
   matches: number;
   /** Die Zahl ist der Deckel, nicht das Ergebnis → „40+" (wie auf der Karte). */
