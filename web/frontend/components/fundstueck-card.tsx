@@ -9,7 +9,6 @@ import { OutcomeDot, voteLabel } from "@/components/decision-ui";
 import { ShareButton } from "@/components/share-button";
 import { decisionHref } from "@/lib/routes";
 import { HeuteWidget, type WidgetSize } from "@/components/heute-widget";
-import { cn } from "@/lib/utils";
 import type { DecisionOutcome } from "@/lib/types";
 
 type Fundstueck =
@@ -53,7 +52,7 @@ export function FundstueckCard({ size, className }: { size?: WidgetSize; classNa
       </div>}>
       {detail => <>
         <p className="text-meta text-muted-foreground">{data.kicker}</p>
-        <p className={cn("mt-2 max-w-3xl text-quelle font-semibold text-foreground", detail === "compact" && "line-clamp-3")}>{data.story}</p>
+        <p className="mt-2 max-w-3xl text-quelle font-semibold text-foreground">{data.story}</p>
         <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-meta text-muted-foreground">
           <OutcomeDot outcome={data.outcome} />
           <span>
