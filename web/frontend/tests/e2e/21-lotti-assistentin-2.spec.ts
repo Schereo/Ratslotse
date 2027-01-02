@@ -7,7 +7,7 @@
  * CI auf verschiedenen Läufern und brauchen deshalb jede ihr eigenes
  * `beforeEach`. Kein Test hier verlässt sich auf einen aus Teil 1.
  */
-import { expect, test } from "@playwright/test";
+import { expect, test, type Route } from "@playwright/test";
 
 import { zustandsDatei } from "./konten";
 import {
@@ -333,33 +333,32 @@ test.describe("Lotti-Knopf und -Fenster (Teil 2)", () => {
   });
 
   test("eine anderswo getroffene Einwilligung gilt auch hier", async ({ page }) => {
-    // Die Karte erschien ein zweites Mal, wenn man die Frage auf `/fragen`
-    // beantwortet hatte und danach Lotti öffnete: Das Fenster las den Stand
-    // des Kontos nur EINMAL, beim Einhängen.
-    let gefragt = false;
-    await page.route("**/api/auth/me", async (route) => {
+    // Answered on `/fragen`, asked again in Lotti's window (Tim, 02.01.2027).
+    // Without a reload in between: a reload fetches the account anyway, and
+    // that is how the earlier version of this test missed the fault.
+    // The choice is made up, the seeded account is shared.
+    let choice: number | null = null;
+    const withChoice = async (route: Route) => {
       try {
-        const antwort = await route.fetch();
-        const body = await antwort.json();
-        await route.fulfill({
-          json: { ...body, saves_conversations: gefragt ? 1 : null },
-        });
+        const body = await (await route.fetch()).json();
+        await route.fulfill({ json: { ...body, saves_conversations: choice } });
       } catch {
         await route.fallback().catch(() => { /* Test ist schon zu Ende */ });
       }
+    };
+    await page.route((u) => u.pathname === "/api/auth/me", withChoice);
+    await page.route((u) => u.pathname === "/api/council/conversations", withChoice);
+    await page.route((u) => u.pathname === "/api/council/conversations/setting", async (route) => {
+      choice = 1;
+      await route.fulfill({ json: { ok: true } });
     });
-    await page.goto("/dashboard");
-    await knopf(page).click();
-    await expect(fenster(page).getByText(/Soll ich mir deine Gespräche merken/)).toBeVisible();
+    await page.goto("/fragen");
+    await page.locator("main").getByRole("button", { name: "KI nutzen & merken" }).click();
+    await expect(page.locator("main").getByText(/Soll ich mir deine Gespräche merken/)).toBeHidden();
 
-    // Die Wahl fällt woanders — hier kommt sie nur als neuer Kontostand an.
-    gefragt = true;
-    await page.getByRole("button", { name: "Lotti schließen" }).click().catch(() => {});
-    await page.goto("/bookmarks");
     await knopf(page).click();
+    await expect(fenster(page).getByRole("button", { name: "Was sehe ich hier?" })).toBeEnabled();
     await expect(fenster(page).getByText(/Soll ich mir deine Gespräche merken/)).toBeHidden();
-    await expect(fenster(page).getByRole("button", { name: "Was sehe ich hier?" }))
-      .toBeEnabled();
   });
 
   test("ein Lotti-Gespräch öffnet sich in ihrem Fenster, nicht im Ratsgespräch",

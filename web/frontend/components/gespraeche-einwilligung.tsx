@@ -7,8 +7,10 @@ import { ChevronDown, ShieldAlert } from "lucide-react";
 import { Aufklapp } from "@/components/aufklapp";
 import { EuFlagge } from "@/components/eu-flagge";
 import { Mascot } from "@/components/mascot";
+import { toast } from "@/components/ui";
 import { accountHref } from "@/lib/account-sections";
 import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
 /**
@@ -23,7 +25,10 @@ import { cn } from "@/lib/utils";
  *
  * **Drei Zustände, und der mittlere ist der wichtige.** `null` heißt „noch nie
  * gefragt" — nur dann erscheint die Karte. `1` und `0` sind Entscheidungen und
- * werden respektiert, auch von der jeweils anderen Fläche.
+ * werden respektiert, auch von der jeweils anderen Fläche. Deshalb lädt die
+ * Karte nach der Wahl das Konto neu: Every surface reads the choice there.
+ * While only Lotti's window did so itself, whoever answered on `/fragen` was
+ * asked again in her window (Tim, 02.01.2027).
  *
  * **Kurz, weil sie sonst niemand liest** (Tim 08.11.2026). Bis dahin standen
  * zwölf Zeilen Fließtext vor der ersten Frage. Sichtbar bleibt, was man vor
@@ -38,6 +43,7 @@ export function GespraecheEinwilligung({ onEntschieden, kompakt = false, classNa
   kompakt?: boolean;
   className?: string;
 }) {
+  const { refresh } = useAuth();
   const [busy, setBusy] = useState(false);
   const [mehr, setMehr] = useState(false);
 
@@ -47,9 +53,11 @@ export function GespraecheEinwilligung({ onEntschieden, kompakt = false, classNa
     try {
       await api.post("/council/conversations/setting", { an: merken });
       onEntschieden(merken);
+      void refresh();
     } catch {
       // Ohne Antwort des Servers bleibt die Karte stehen — eine Einwilligung,
       // die nur im Browser gilt, wäre keine.
+      toast.error("Deine Wahl konnte nicht gespeichert werden — bitte nochmal.");
     } finally {
       setBusy(false);
     }

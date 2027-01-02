@@ -262,7 +262,7 @@ export function LottiPanel({
   // Dieselbe Einwilligung wie „Frag den Rat" — ein Schalter am Konto, eine
   // Tabelle. `null` heißt „noch nie gefragt" und ist der einzige Zustand, in
   // dem die Karte erscheint; eine getroffene Wahl gilt auf beiden Flächen.
-  const { user, refresh } = useAuth();
+  const { user } = useAuth();
   const [merken, setMerken] = useState<number | null | undefined>(
     () => (user ? user.saves_conversations ?? null : undefined));
   // **Und sie folgt ihm weiter.** Der Anfangswert allein reichte nicht: Wer
@@ -1023,7 +1023,7 @@ export function LottiPanel({
         {merken === null && (
           <GespraecheEinwilligung
             kompakt
-            onEntschieden={(ja) => { setMerken(ja ? 1 : 0); refresh(); }}
+            onEntschieden={(ja) => setMerken(ja ? 1 : 0)}
           />
         )}
         {turns.length === 0 && merken !== null && (

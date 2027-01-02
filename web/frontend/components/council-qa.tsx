@@ -1479,6 +1479,9 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
   const [einstellung, setEinstellung] = useState<number | null | undefined>(
     () => (konto ? konto.saves_conversations ?? null : undefined),
   );
+  // Answered in Lotti's window while this page is open: the card goes here, too.
+  const kontoWahl = konto?.saves_conversations ?? null;
+  useEffect(() => { if (kontoWahl !== null) setEinstellung((e) => e ?? kontoWahl); }, [kontoWahl]);
   const [gespraechId, setGespraechId] = useState<number | null>(null);
   useEffect(() => {
     // Die wartende Chip-Frage stellen, sobald die Einwilligung da ist.
@@ -1587,23 +1590,6 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
   const hatVerlauf = einstellung === 1 && gesamt > 0;
   const beispielAnzahl = hatVerlauf ? 2 : 3;
   useEffect(() => { void ladeGespraeche(); }, []);
-  const einwilligen = async (an: boolean) => {
-    setEinstellung(an ? 1 : 0);
-    try {
-      const r = await fetch(apiUrl("/council/conversations/setting"), {
-        method: "POST", credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ an }),
-      });
-      if (!r.ok) throw new Error();
-    } catch {
-      // Nicht so tun, als wäre die Wahl angekommen — der Server prüft beim
-      // Speichern autoritativ, die Sitzung liefe sonst still ungespeichert
-      // trotz sichtbarem „Ja" (Befund F12).
-      setEinstellung(null);
-      toast.error("Deine Wahl konnte nicht gespeichert werden — bitte nochmal.");
-    }
-  };
   /** `zurueck`: the page brings the conversation back by itself (see the restore
    *  effect below) — then it gives way to anything asked in the meantime. */
   const gespraechLaden = async (id: number, zurueck = false) => {
@@ -2047,7 +2033,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
                     liefen auseinander. Der Fehlerfall bleibt hier lauter
                     (Toast + Rücknahme), weil die Karte hier den Composer
                     blockiert (Befund F12). */}
-                <GespraecheEinwilligung onEntschieden={(merken) => void einwilligen(merken)} />
+                <GespraecheEinwilligung onEntschieden={(merken) => setEinstellung(merken ? 1 : 0)} />
               </div>
             )}
             {/* Design 15a: EIN Erklärsatz statt drei fast gleicher (Seiten-
