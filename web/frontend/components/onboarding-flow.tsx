@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Bell, CalendarDays, Check, ChevronDown, Gavel, Landmark, ListChecks, Loader2, Mail, MapPin, Moon, Plus, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import { ArrowLeft, Bell, Check, ChevronDown, Landmark, ListChecks, Loader2, Mail, MapPin, Plus, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { api } from "@/lib/api";
 import { vertrag } from "@/lib/vertrag";
 import { SETUP_QUERY_KEY, gemeldeterSetupSchritt, holeSetupStand, type SetupStand } from "@/lib/onboarding-setup";
@@ -1469,18 +1469,40 @@ function TopicZeile({ topic, istStadtteil, onEdit, onRemove }: {
 
 /* ---------------------------------------------------- Schritt 4: E-Mail --- */
 
-/** Wie viele eigene Themen und Ausschüsse der Schritt höchstens aufzählt. Mehr
- *  wäre eine Liste zum Lesen; hier soll man nur wiedererkennen, was man eben
- *  gewählt hat. Der Rest steht als Zahl dahinter. */
-const AUSWAHL_MAX = 6;
+/** How many of the chosen topics and committees the step shows as a picture and
+ *  by name. It is there to be recognised, not read; the rest is a number. */
+const SELECTION_PICTURES = 5;
+const SELECTION_NAMES = 3;
 
-/** „3 Themen und 2 Ausschüssen" — für den Satz neben Lotti. */
-function auswahlInWorten(themen: number, ausschuesse: number): string {
-  const teile = [
-    themen > 0 ? `${themen} ${themen === 1 ? "Thema" : "Themen"}` : "",
-    ausschuesse > 0 ? `${ausschuesse} ${ausschuesse === 1 ? "Ausschuss" : "Ausschüssen"}` : "",
-  ].filter(Boolean);
-  return teile.join(" und ");
+/** What was chosen in the steps before, as one picture and one sentence. Until
+ *  01/2027 these were up to six pills in a card of their own, above three more
+ *  cards (Tim, 02.01.2027: far too many elements). */
+function Selection({ items }: { items: { name: string; image: string | null; committee: boolean }[] }) {
+  // Pictures first: districts and own topics have none.
+  const sorted = [...items].sort((a, b) => Number(!!b.image) - Number(!!a.image));
+  const shown = sorted.slice(0, SELECTION_PICTURES);
+  // One left over gets its name, too: "und 1 weitere" saves nothing.
+  const names = sorted.slice(0, items.length === SELECTION_NAMES + 1 ? items.length : SELECTION_NAMES).map((i) => i.name);
+  const rest = items.length - names.length;
+  const last = rest > 0 ? `${rest} weitere` : names.length > 1 ? names.pop() : null;
+  return (
+    <div className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-card px-4 py-6 text-center lg:bg-background">
+      <div aria-hidden className="flex -space-x-2">
+        {shown.map((i) => (
+          <span key={`${i.committee}:${i.name}`}
+            className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border-[3px] border-card bg-muted text-primary lg:border-background">
+            {i.image
+              // eslint-disable-next-line @next/next/no-img-element
+              ? <img src={i.image} alt="" width={64} height={64} decoding="async" className="h-full w-full scale-[1.1] object-cover" />
+              : i.committee ? <Landmark className="h-6 w-6" /> : <MapPin className="h-6 w-6" />}
+          </span>
+        ))}
+      </div>
+      <p className="text-balance break-words text-[15px] font-semibold leading-snug text-foreground">
+        {names.join(", ")}{last && ` und ${last}`}
+      </p>
+    </div>
+  );
 }
 
 /** Im Browser gibt es keine Push-Erlaubnis — das Backend kennt nur APNs und
@@ -1508,9 +1530,13 @@ function auswahlInWorten(themen: number, ausschuesse: number): string {
  *    E-Mails?", sondern „soll das, was du eben ausgesucht hast, bei dir
  *    ankommen?". Ohne eigene Auswahl bleibt das Beispiel.
  *
+ *  **Seit 01/2027 nur noch das.** Die drei Anlass-Karten und zwei Fußzeilen
+ *  stehen jetzt in einem Satz oben und einer Zeile unten — „viel zu viele
+ *  Elemente und Text" (Tim, 02.01.2027).
+ *
  *  Geworben wird mit dem, was zutrifft, nicht mit Dringlichkeit: was konkret
- *  käme, und wie wenig es ist. Die Mengen stehen als Zahl da (aus
- *  `kern/notify.py`: höchstens zwei am Tag, zwischen 21 und 7 Uhr nichts) —
+ *  käme, und wie wenig es ist. Die Menge steht als Zahl da (aus
+ *  `kern/notify.py`: höchstens zwei am Tag) —
  *  „nur wenige E-Mails" wäre genau die Sorte Beteuerung, der niemand glaubt.
  *
  *  Gezählt wird gezeigt / ja / nein (`setup_mail_*`), aber nur, solange es
@@ -1533,11 +1559,13 @@ function MailStep({ onDone }: { onDone: () => void }) {
     queryKey: ["subscriptions"],
     queryFn: () => api.get<{ subscriptions: string[] }>("/subscriptions"),
   });
-  const themenNamen = (themen.data ?? []).map((t) => t.name);
-  const ausschuesse = abos.data?.subscriptions ?? [];
   const auswahl = [
-    ...themenNamen.map((name) => ({ name, kind: "topic" as const })),
-    ...ausschuesse.map((name) => ({ name: shortCommittee(name), kind: "committee" as const })),
+    ...(themen.data ?? []).map((t) => ({
+      name: t.name, image: t.image_key ? stadtthemaBild(t.image_key) : null, committee: false,
+    })),
+    ...(abos.data?.subscriptions ?? []).map((c) => ({
+      name: shortCommittee(c), image: committeeImage(c), committee: true,
+    })),
   ];
   const hatAuswahl = auswahl.length > 0;
 
@@ -1575,8 +1603,8 @@ function MailStep({ onDone }: { onDone: () => void }) {
     <StepShell
       title="Soll Lotti sich melden?"
       lead={hatAuswahl
-        ? `Bei ${auswahlInWorten(themenNamen.length, ausschuesse.length)} merkst du sonst nicht, wenn etwas auf einer Tagesordnung landet.`
-        : "Sonst merkst du nicht, wenn dein Thema auf einer Tagesordnung landet."}
+        ? "Lotti schreibt dir, wenn etwas davon auf einer Tagesordnung steht oder entschieden ist."
+        : "Lotti schreibt dir, wenn dein Thema auf einer Tagesordnung steht oder entschieden ist."}
       pose="wave"
       // Am Desktop nebeneinander in der Fußleiste, der Knopf rechts außen; am
       // Telefon untereinander, der Knopf oben. `flex-row-reverse`, damit der
@@ -1602,29 +1630,7 @@ function MailStep({ onDone }: { onDone: () => void }) {
       }
     >
       {hatAuswahl ? (
-        /* Was man eben gewählt hat — darum geht es bei der Frage. */
-        <div className="overflow-hidden rounded-xl border border-border bg-card">
-          <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-3.5 py-2">
-            <Mail className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-            <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
-              Darüber schreibt dir Lotti
-            </span>
-          </div>
-          <ul className="flex flex-wrap gap-1.5 p-3.5">
-            {auswahl.slice(0, AUSWAHL_MAX).map((a) => (
-              <li key={`${a.kind}:${a.name}`}
-                className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-2.5 py-1 text-[13px] font-medium text-foreground">
-                {a.kind === "committee" && <Landmark className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />}
-                <span className="min-w-0 break-words">{a.name}</span>
-              </li>
-            ))}
-            {auswahl.length > AUSWAHL_MAX && (
-              <li className="inline-flex items-center px-1.5 py-1 text-[13px] text-muted-foreground">
-                und {auswahl.length - AUSWAHL_MAX} weitere
-              </li>
-            )}
-          </ul>
-        </div>
+        <Selection items={auswahl} />
       ) : (
         /* Ohne eigene Auswahl: was konkret käme — als das, was es ist, eine Mail. */
         <div className="overflow-hidden rounded-xl border border-border bg-card">
@@ -1651,39 +1657,11 @@ function MailStep({ onDone }: { onDone: () => void }) {
         </div>
       )}
 
-      {/* Drei Anlässe, je ein Bild und ein paar Wörter. Bis 11/2026 stand
-          unter jedem ein Erklärsatz und darunter ein Kasten zu Höchstzahl,
-          Nachtruhe und Abbestellen — „so viel Text, dass es keiner lesen
-          würde" (Tim, 08.11.2026). Die Zahlen bleiben, als eine Zeile. */}
-      <ul className="mt-3 grid gap-2 sm:grid-cols-3">
-        {([
-          [CalendarDays, "Dein Thema kommt auf den Tisch"],
-          [Gavel, "Der Rat hat entschieden"],
-          [ListChecks, "Eine Tagesordnung erscheint"],
-        ] as const).map(([Icon, titel]) => (
-          <li key={titel} className="flex items-center gap-2.5 rounded-xl border border-border bg-card px-3 py-2.5">
-            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-primary/10 text-primary">
-              <Icon className="h-4 w-4" aria-hidden />
-            </span>
-            <span className="min-w-0 text-[13px] font-semibold leading-snug text-foreground">{titel}</span>
-          </li>
-        ))}
-      </ul>
-
-      {/* Die Gegenfrage, die jede:r stellt — mit Zahlen beantwortet
-          (`kern/notify.py`), in einer Zeile. */}
-      <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-        <Moon className="h-3.5 w-3.5 shrink-0" aria-hidden />
-        <span>Höchstens zwei am Tag, nachts keine · abbestellen mit einem Klick</span>
-      </p>
-
-      {/* Wohin es ginge — die eigene Adresse, damit „E-Mail" nichts Unbestimmtes ist. */}
+      {/* How much and where to: what everyone asks next, in one line. The same
+          one as in components/meldungen-nachfrage.tsx. */}
       {user?.email && (
-        <p className={cn("mt-2 flex items-center gap-2 text-xs", an ? "text-primary" : "text-muted-foreground")}>
-          {an ? <Check className="h-3.5 w-3.5 shrink-0" /> : <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden />}
-          <span className="min-w-0 break-words">
-            {an ? `Per E-Mail an ${user.email} — schon eingeschaltet.` : `An ${user.email}`}
-          </span>
+        <p className={cn("mt-3 break-words text-center text-xs", an ? "text-primary" : "text-muted-foreground")}>
+          {an ? `Schon eingeschaltet · an ${user.email}` : `Höchstens zwei am Tag · an ${user.email}`}
         </p>
       )}
       {fehler && (
