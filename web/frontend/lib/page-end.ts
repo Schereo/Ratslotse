@@ -1,6 +1,6 @@
 // How much room a page keeps below its last element.
 //
-// The Lotti button floats in the bottom right corner of every page, the "back
+// The Lotti button floats in the bottom right corner of (almost) every page, the "back
 // to top" button beside it. Up to 12/2026 the page ended 36 px above the tab
 // bar, the button is 56 px high — the last row of a page could never be
 // scrolled out from under it: at the end of the search "Nächste Seite" could

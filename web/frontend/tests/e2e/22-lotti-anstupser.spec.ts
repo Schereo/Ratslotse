@@ -3,8 +3,8 @@
  *
  * Die Grenzen selbst prüft `lib/anstupser.test.ts` (reine Funktion, jede
  * Zeile der Tabelle ein Fall). Hier steht, was man nur im Browser sieht:
- * dass die Uhr wirklich zählt, dass die Blase keinen Fokus stiehlt, dass ein
- * „Ja" das Fenster öffnet und dass sie auf `/fragen` nie erscheint.
+ * dass die Uhr wirklich zählt, dass die Blase keinen Fokus stiehlt und dass ein
+ * „Ja" das Fenster öffnet.
  *
  * Gearbeitet wird mit `page.clock` — 45 Sekunden echte Lesezeit je Test wären
  * eine Minute Suite je Fall.
@@ -101,11 +101,6 @@ test.describe("Lottis Anstupser", () => {
     await page.mouse.down();
     await page.mouse.up();
     await page.clock.runFor(6_000);
-    await expect(page.locator(BLASE)).toBeHidden();
-  });
-
-  test("auf der Fragen-Seite klopft sie nie an", async ({ page }) => {
-    await lesen(page, "/fragen");
     await expect(page.locator(BLASE)).toBeHidden();
   });
 

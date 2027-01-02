@@ -5,9 +5,9 @@
  * Sprachmodell (dafür gibt es `eval/run_assistant.py`). Vier Zusagen, die man
  * einer Komponente nicht ansieht und die alle schon einmal anders waren:
  *
- * 1. Der Knopf ist **überall** da, am Schreibtisch wie auf dem Handy — genau
+ * 1. Der Knopf ist **überall** da (außer auf `/fragen`, s. 2.), am Schreibtisch wie auf dem Handy — genau
  *    das war im ersten Entwurf nicht so (er lag mobil in der Kopfleiste).
- * 2. Auf `/fragen` schneidet er den Composer **nicht** an.
+ * 2. Auf `/fragen` tritt Lotti zurück: Die Seite ist selbst der Chat mit ihr.
  * 3. Der Verlauf **überlebt den Seitenwechsel**; das ist der Grund, warum das
  *    Fenster in der App-Hülle lebt und nicht in einer Seite.
  * 4. Ohne Schalter und auf den Konto-Seiten gibt es ihn **nicht**.
@@ -51,21 +51,6 @@ test.describe("Lotti-Knopf und -Fenster", () => {
       expect(box.x + box.width / 2).toBeGreaterThan(grosse.width / 2);
       expect(box.y + box.height / 2).toBeGreaterThan(grosse.height / 2);
     }
-  });
-
-  test("am Schreibtisch sitzt er auf /fragen wie überall — der Composer steht dort in der Bühne", async ({ page }) => {
-    // Tims Befund 08.11.2026: `--rl-composer` hob den Knopf auch am
-    // Schreibtisch um die Composer-Höhe an, obwohl der Composer dort nicht
-    // unten andockt — Lotti schwebte 118 px über ihrer Ecke.
-    await page.setViewportSize({ width: 1280, height: 800 });
-    const abstandUnten = async (pfad: string) => {
-      await page.goto(pfad);
-      await expect(knopf(page)).toBeVisible();
-      const box = (await knopf(page).boundingBox())!;
-      return 800 - (box.y + box.height);
-    };
-    const ueberall = await abstandUnten("/dashboard");
-    await expect.poll(() => abstandUnten("/fragen")).toBeCloseTo(ueberall, 0);
   });
 
   test("er öffnet das Fenster, wird zum Kreuz, und Esc schließt wieder", async ({ page }) => {

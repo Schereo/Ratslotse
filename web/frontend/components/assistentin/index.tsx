@@ -16,7 +16,7 @@ import { oeffnenGewuenscht, ohneOeffnen, routeAus } from "@/lib/assistentin";
 import { useAuth } from "@/lib/auth";
 import { chunkFehlerHeilen } from "@/lib/chunk-fehler";
 import { anstupserErlaubt } from "@/lib/anstupser-seiten";
-import { knopfVersteckt, LOTTI_SICHT_EVENT } from "@/lib/lotti-sichtbar";
+import { knopfVersteckt, LOTTI_SICHT_EVENT, pageShowsLotti } from "@/lib/lotti-sichtbar";
 import { useVollbild } from "@/lib/vollbild";
 
 /** Das Fenster selbst — mit Antwort-Bausteinen, Glossar und Diagrammen gut
@@ -99,6 +99,12 @@ function fensterVorladen(geladen: (f: Fenster) => void): () => void {
  * Knopf gar nicht erst erscheint; das Backend weist die Route zusätzlich ab.
  * Zwei Stellen, aber die vordere ist Höflichkeit und die hintere die Sperre —
  * dieselbe Aufteilung wie beim Rechte-Gate (web/frontend/CLAUDE.md).
+ *
+ * **Auf `/fragen` tritt sie zurück** (`pageShowsLotti`): kein Knopf, kein
+ * Knopf an der Markierung, und ein offenes Fenster schließt sich beim
+ * Ankommen. Die Seite ist selbst der Chat mit ihr. Eingehängt bleibt das
+ * Fenster trotzdem: Der Verlauf geht auf der nächsten Seite weiter, und ein
+ * gespeichertes Lotti-Gespräch aus der Liste „Gespräche" öffnet sich in ihm.
  *
  * **Und nicht, solange ein Vollbild-Ablauf läuft** — Einrichtungs-Assistent,
  * Tour-Einladung, geführte Tour. Das Signal kommt als `window`-Ereignis
@@ -186,6 +192,11 @@ function LottiInner() {
     if (vollbild) setOffen(false);
   }, [vollbild]);
 
+  const showsLotti = pageShowsLotti(pathname);
+  useEffect(() => {
+    if (!showsLotti) setOffen(false);
+  }, [showsLotti]);
+
   const schliessen = useCallback(() => setOffen(false), []);
 
   const [ladeGespraech, setLadeGespraech] = useState<number | null>(null);
@@ -233,7 +244,7 @@ function LottiInner() {
   // soll den Seitenwechsel überleben (s. o.).
   const [GeladenesFenster, setGeladenesFenster] = useState<Fenster | null>(() => geladenesFenster);
   const [fensterBereit, setFensterBereit] = useState(false);
-  const knopfDa = an && !gesperrt;
+  const knopfDa = an && !gesperrt && showsLotti;
   useEffect(
     () => (knopfDa && !GeladenesFenster ? fensterVorladen((f) => setGeladenesFenster(() => f)) : undefined),
     [knopfDa, GeladenesFenster],
@@ -272,7 +283,7 @@ function LottiInner() {
           die Tastatur, markiert man in einem Eingabefeld — das zählt ohnehin
           nicht. */}
       <MarkierKnopf
-        aktiv={!versteckt && tastatur === 0}
+        aktiv={!versteckt && showsLotti && tastatur === 0}
         anzeigename={anzeigename}
         onFragen={(f) => {
           setMarkiert(f);
@@ -284,7 +295,7 @@ function LottiInner() {
         onJa={() => setOffen(true)}
         onSichtbar={setKlopftAn}
       />
-      {(!versteckt || offen) && tastatur === 0 && (
+      {((!versteckt && showsLotti) || offen) && tastatur === 0 && (
         <LottiKnopf
           offen={offen}
           klopftAn={klopftAn}

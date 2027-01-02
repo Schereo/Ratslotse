@@ -14,6 +14,16 @@
  * dieser Einstellung: Wer Lotti aus dem Weg haben will, will auch keinen
  * Knopf an jeder Markierung.
  */
+/** Whether Lotti's button belongs on this page at all.
+ *
+ *  Not on `/fragen` (Tim, 02.01.2027): the page already is the chat with her,
+ *  a second one floating above it only raises the question which is which. The
+ *  iOS app has had the same rule since 04.12.2026 (`LottiPlacement.showsButton`).
+ *  Expects the normalised path (`pfad` in lib/utils.ts). */
+export function pageShowsLotti(path: string): boolean {
+  return path !== "/fragen";
+}
+
 const SCHLUESSEL = "ratslotse:lotti-knopf-aus";
 
 /** Wechselt die Sichtbarkeit — alle Hörer dieses Tabs ziehen nach. */
