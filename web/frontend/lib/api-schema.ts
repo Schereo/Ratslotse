@@ -8503,6 +8503,9 @@ export interface paths {
          *     bekommt einen Hinweis und darf trotzdem speichern. Der Endpunkt urteilt,
          *     er verbietet nicht.
          *
+         *     A question instead of a name is turned into the name of its subject; the
+         *     ``name`` in the answer is then another one than in the request.
+         *
          *     Mit ``description`` im Body wird zusätzlich die (bis 26a brachliegende)
          *     Vagheits-Prüfung auf den selbst getippten Text angewandt.
          *
@@ -30177,7 +30180,8 @@ export interface components {
          * TopicDescribeIn
          * @description RL-U17: Name reicht — die Beschreibung entsteht aus den Beschlüssen.
          *     ``description`` ist optional und nur dafür da, einen selbst getippten Text
-         *     zusätzlich auf Vagheit prüfen zu lassen.
+         *     zusätzlich auf Vagheit prüfen zu lassen. ``name`` may be a whole question
+         *     (as long as one may be in Frag den Rat); its subject becomes the name.
          */
         TopicDescribeIn: {
             /**
@@ -43625,4 +43629,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: df077f248877994e8e0d6ab8371f435ad1ca29d054bb8e4d5337e25f3a3ed3e9
+// vertrag-sha256: 4390c05b7f458be99e72634d838cd134eb9364d9eee10fa5f244a3394b80afc2

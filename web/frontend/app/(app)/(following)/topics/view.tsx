@@ -23,17 +23,14 @@ export function TopicsView() {
 
   const [editing, setEditing] = useState<Topic | null>(null);
   const form = useTopicForm();
-  const { formOffen, setFormOffen, setName, focusName, addMutation } = form;
+  const { formOffen, setFormOffen, focusName, addMutation } = form;
   const { topicsQuery, suggestionsQuery, deleteMutation, loeschFrage, setLoeschFrage, gelesenMelden, alleGelesen } = useTopicList();
 
   /* ?neu= aus der URL (KI-Frage ohne Treffer → „Als Thema anlegen"): Namen
      vorbefüllen UND das Formular aufklappen. */
   useEffect(() => {
     const neu = sp.get("neu");
-    if (neu) {
-      setName((prev) => prev || neu);
-      setFormOffen(true);
-    }
+    if (neu) form.startWith(neu);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

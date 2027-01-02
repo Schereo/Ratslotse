@@ -30,8 +30,8 @@ export function TopicsTab() {
   const wanted = params.get("neu");
   useEffect(() => {
     if (wanted === null) return;
-    if (wanted) form.setName((prev) => prev || wanted);
-    openForm();
+    form.startWith(wanted);
+    form.focusName();
     const url = new URL(window.location.href);
     url.searchParams.delete("neu");
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);

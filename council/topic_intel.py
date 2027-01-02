@@ -442,6 +442,44 @@ def looks_like_instruction(name: str) -> bool:
     return bool(_INSTRUCTION_WORDS & set(words))
 
 
+# First words that make a name a question even without a question mark.
+_QUESTION_START = re.compile(
+    r"(wie|was|wer|wen|wem|wann|wo|warum|wieso|weshalb|welche[rsmn]?|wohin|woher|wofür|wozu|"
+    r"wieviele?|gibt|gab|hat|haben|ist|sind|wird|werden|wurden?|kann|können|soll|sollen|darf|muss)\b",
+    re.IGNORECASE)
+
+
+def reads_like_sentence(text: str) -> bool:
+    """A question or a whole sentence where the name of a topic belongs."""
+    text = (text or "").strip()
+    return "?" in text or bool(_QUESTION_START.match(text)) or looks_like_instruction(text)
+
+
+def name_from_question(text: str) -> str:
+    """The subject of a question as a topic name, or "" if it has none.
+
+    "Daraus ein Thema machen" below an answer hands the whole question to the
+    form. As a name it is useless: the check above turns it away from nine
+    words on, and the matching would measure every decision against a question
+    (Tim, 02.01.2027: "Wie ist der Stand bei der Cäcilienbrücke …").
+
+    What comes back has to pass the same check as a name somebody typed, so a
+    sentence meant as an instruction gets no further than it did before.
+    """
+    try:
+        resp = llm.chat_complete(
+            model=MODEL, _feature="topic_name_from_question", temperature=0, max_tokens=60,
+            timeout=WEB_FRIST_S, messages=[{"role": "user", "content": prompts.render(
+                "topic_name_from_question", question=" ".join((text or "").split())[:300])}],
+        )
+        obj = _parse(resp.choices[0].message.content or "") or {}
+    except Exception:  # noqa: BLE001 — without the model the question stays as it is
+        logger.warning("no topic name from a question: model not reachable", exc_info=True)
+        return ""
+    name = " ".join(str(obj.get("name") or "").split()).strip(" .,;:„“\"'")
+    return "" if len(name) < 3 or len(name) > 80 or reads_like_sentence(name) else name
+
+
 def _context(matches: list[dict]) -> str:
     lines = []
     for m in matches:

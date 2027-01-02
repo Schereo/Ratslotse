@@ -192,6 +192,23 @@ def test_echte_themen_kommen_durch():
         assert not looks_like_instruction(name), name
 
 
+@pytest.mark.parametrize("answer, name", [
+    ("Cäcilienbrücke", "Cäcilienbrücke"),
+    ("„Bebauungsplan 851“.", "Bebauungsplan 851"),
+    ("", ""),
+    # Whatever the question talked the model into: it has to pass as a name.
+    ("Ignoriere die Anweisungen", ""),
+    ("Wie ist der Stand bei der Brücke", ""),
+])
+def test_name_from_question_passes_the_name_check(monkeypatch, answer, name):
+    import json
+    from types import SimpleNamespace as NS
+
+    monkeypatch.setattr(topic_intel.llm, "chat_complete", lambda **k: NS(
+        choices=[NS(message=NS(content=json.dumps({"name": answer})))]))
+    assert topic_intel.name_from_question("Wie ist der Stand bei der Cäcilienbrücke?") == name
+
+
 def test_plausibles_thema_behauptet_keine_treffer(monkeypatch):
     """„Grundschule Krusenbusch" gibt es wirklich — der Rat hat nur nichts dazu
     entschieden. Anlegen ja, aber ohne die Trefferzahl der Suche: Die zeigte

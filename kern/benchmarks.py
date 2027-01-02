@@ -324,6 +324,8 @@ PIPELINES: tuple[Pipeline, ...] = (
             Step("entity_duplicates", "Dubletten", ("entity_duplicates",), "council.aliases:MODEL"),
             Step("topic_auto_description", "Themen beschreiben", ("topic_auto_description",),
                  "council.topic_intel:MODEL"),
+            Step("topic_name_from_question", "Themen-Name aus einer Frage", ("topic_name_from_question",),
+                 "council.topic_intel:MODEL"),
             Step("vagueness_check", "Vagheit eines Themas", ("vagueness_check",), "council.topic_intel:MODEL"),
             Step("field_recap", "Themenfeld-Rückblick", ("field_recap",), "council.recaps:MODEL"),
             Step("goal_rating", "Ziel-Bewertung", ("goal_rating",), "council.goals:MODEL"),

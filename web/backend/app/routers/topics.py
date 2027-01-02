@@ -1006,6 +1006,9 @@ def describe_topic(
     bekommt einen Hinweis und darf trotzdem speichern. Der Endpunkt urteilt,
     er verbietet nicht.
 
+    A question instead of a name is turned into the name of its subject; the
+    ``name`` in the answer is then another one than in the request.
+
     Mit ``description`` im Body wird zusätzlich die (bis 26a brachliegende)
     Vagheits-Prüfung auf den selbst getippten Text angewandt.
 
@@ -1035,6 +1038,12 @@ def describe_topic(
 
     name = body.name.strip()
     own = (body.description or "").strip()
+    parts = topic_intel.aufteilbar(body.name)
+    # A question where the name belongs ("Daraus ein Thema machen" below an
+    # answer): name its subject first and describe that. The answer carries the
+    # new ``name``; without one the verdict below says what is wrong.
+    if not own and not parts and topic_intel.reads_like_sentence(name):
+        name = topic_intel.name_from_question(name) or name
     # Gezählt wird auf „Name. Beschreibung" — die eigene, sonst die gerade
     # erzeugte —, also auf genau den Text, den das Anlegen speichert und
     # ``_erstabgleich`` nachrechnet. Bis 11/2026 zählte das Anlegen auf den
@@ -1050,7 +1059,7 @@ def describe_topic(
         "matches_capped": result["matches_capped"],
         # Eine Liste in einem Feld ist ein Bedienfehler, den das Produkt
         # bisher stillschweigend annahm (s. topic_intel.aufteilbar).
-        "parts": topic_intel.aufteilbar(body.name),
+        "parts": parts,
         "examples": result["examples"],
         "verdict": result["verdict"],
         "is_council_topic": result["is_council_topic"],

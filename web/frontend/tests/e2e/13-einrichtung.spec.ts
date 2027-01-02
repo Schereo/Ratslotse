@@ -205,7 +205,7 @@ test.describe("Ein frisches Konto", () => {
     await page.route("**/api/topics/describe", async (r) => {
       await beschreibungDa;
       return r.fulfill({ json: {
-        name: "Entlastungsstraße", description: "Planungen zu einer Entlastungsstraße.", verdict: "plausibel",
+        name: r.request().postDataJSON().name, description: "Planungen zu einer Entlastungsstraße.", verdict: "plausibel",
         matches: 0, matches_capped: false, examples: [], is_council_topic: true, reason: "",
         vague: false, hint: "", suggestion: "", parts: [],
       } });

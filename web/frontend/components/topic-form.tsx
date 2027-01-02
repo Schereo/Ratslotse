@@ -25,6 +25,8 @@ export function useTopicForm() {
   /** The name as it stands now, for answers that arrive later. */
   const nameRef = useRef(name);
   nameRef.current = name;
+  const descriptionRef = useRef(description);
+  descriptionRef.current = description;
   // Signed out in the middle of it (lib/draft.ts): both fields come back.
   useEffect(() => {
     const saved = entwurfAbholen("neues-thema");
@@ -53,26 +55,58 @@ export function useTopicForm() {
      jeden neuen Beschluss misst — er lohnt die Mühe, und niemand muss ihn aus
      dem Nichts formulieren. Derselbe Endpunkt wie im Bearbeiten-Blatt. */
   const beschreibungMutation = useMutation({
-    mutationFn: (n: string) => api.post<Described>("/topics/describe", { name: n }),
-    onSuccess: (d, asked) => {
+    mutationFn: ({ asked }: { asked: string; before: string }) => api.post<Described>("/topics/describe", { name: asked }),
+    onSuccess: (d, { asked, before }) => {
       // The answer belongs to the name it was asked for. Cancelled, saved or
       // renamed in the meantime: neither its text nor its parts fit any more.
       if (asked !== nameRef.current.trim()) return;
-      if (d.description) setDescription(d.description);
       // Eine Liste in einem Feld: Das Produkt nahm sie bisher stillschweigend
       // an. Sieben Stadtteile in einem Thema ergaben elf Treffer mit durchweg
       // negativer Relevanz — als sieben Themen wäre es je Stadtteil eine
       // saubere Meldung gewesen.
       setTeile(d.parts ?? []);
+      if (d.verdict === "ungeeignet") {
+        setKiText(d.reason || "Das sieht nicht nach einem Thema des Oldenburger Stadtrats aus.");
+        return;
+      }
+      // Out of a question the server made the name of its subject.
+      if (d.name) setName(d.name);
+      // Written by hand while the suggestion was on its way: that one stays.
+      if (descriptionRef.current !== before) return;
+      if (d.description) setDescription(d.description);
       setKiText(d.verdict === "plausibel"
         ? "Zu diesem Thema hat der Rat bisher nichts entschieden — du bekommst Bescheid, sobald es so weit ist."
         : "Vorschlag — kurz prüfen und anpassen.");
     },
-    onError: (_err, asked) => {
+    onError: (_err, { asked }) => {
       if (asked !== nameRef.current.trim()) return;
       setKiText("Der Vorschlag konnte nicht erstellt werden. Schreib die Beschreibung selbst.");
     },
   });
+
+  const suggest = (n: string) => {
+    setKiText("");
+    beschreibungMutation.mutate({ asked: n.trim(), before: description });
+  };
+
+  /** Opened with a name, or with the question somebody just asked: fill it in
+   *  and write the description right away. */
+  const startWith = (text: string) => {
+    setFormOffen(true);
+    if (!text.trim() || name.trim()) return;
+    setName(text);
+    setOpenedWith(text);
+  };
+  // Not from `startWith` itself: callers run it while mounting, and a mutation
+  // started there loses its observer in StrictMode (two requests, the button
+  // busy for good).
+  const [openedWith, setOpenedWith] = useState("");
+  useEffect(() => {
+    if (!openedWith) return;
+    setOpenedWith("");
+    suggest(openedWith);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- being opened is the event
+  }, [openedWith]);
 
   const [aufteilenLaeuft, setAufteilenLaeuft] = useState(false);
 
@@ -115,7 +149,7 @@ export function useTopicForm() {
 
   return {
     formOffen, setFormOffen, name, setName, description, setDescription, kiText, setKiText, teile, setTeile,
-    nameInputRef, addMutation, beschreibungMutation, aufteilenLaeuft, aufteilen, anlegen,
+    nameInputRef, addMutation, beschreibungMutation, suggest, startWith, aufteilenLaeuft, aufteilen, anlegen,
     focusName: () => setTimeout(() => nameInputRef.current?.focus(), 60),
   };
 }
@@ -123,7 +157,7 @@ export function useTopicForm() {
 export function TopicFormCard({ form, className }: { form: ReturnType<typeof useTopicForm>; className?: string }) {
   const {
     setFormOffen, name, setName, description, setDescription, kiText, setKiText, teile, setTeile,
-    nameInputRef, addMutation, beschreibungMutation, aufteilenLaeuft, aufteilen, anlegen,
+    nameInputRef, addMutation, beschreibungMutation, suggest, aufteilenLaeuft, aufteilen, anlegen,
   } = form;
   return (
     <div className={cn("rounded-2xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]", className)}>
@@ -139,7 +173,7 @@ export function TopicFormCard({ form, className }: { form: ReturnType<typeof use
           <button
             type="button"
             disabled={beschreibungMutation.isPending || !name.trim()}
-            onClick={() => beschreibungMutation.mutate(name.trim())}
+            onClick={() => suggest(name)}
             className="inline-flex h-[30px] items-center gap-1.5 rounded-full border border-border bg-card px-3 text-[12.5px] font-medium text-foreground transition-colors hover:border-signal/50 hover:bg-signal/[0.04] disabled:opacity-50"
           >
             {beschreibungMutation.isPending

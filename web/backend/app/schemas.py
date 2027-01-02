@@ -382,9 +382,10 @@ class TopicCreateIn(BaseModel):
 class TopicDescribeIn(BaseModel):
     """RL-U17: Name reicht — die Beschreibung entsteht aus den Beschlüssen.
     ``description`` ist optional und nur dafür da, einen selbst getippten Text
-    zusätzlich auf Vagheit prüfen zu lassen."""
+    zusätzlich auf Vagheit prüfen zu lassen. ``name`` may be a whole question
+    (as long as one may be in Frag den Rat); its subject becomes the name."""
 
-    name: str = Field(min_length=1, max_length=120)
+    name: str = Field(min_length=1, max_length=300)
     description: str = Field(default="", max_length=2000)
 
 
