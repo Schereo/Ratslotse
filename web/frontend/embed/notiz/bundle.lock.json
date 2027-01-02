@@ -1,8 +1,8 @@
 {
   "output": "ios/Resources/shared-note.html",
-  "output_sha256": "f2fdda2d978042dc05ef508b8fba3d9707c5d90feadce34212eaa7de1837b548",
+  "output_sha256": "2f9c0352e8c757f84d4ee703e1707eb009b15ef810cacd9f3decaf1869d0d073",
   "inputs": {
-    "web/frontend/app/globals.css": "b168bd7239f49836d2f23289d4a75a96e1d68236409ee91642a46a6a96bb7e62",
+    "web/frontend/app/globals.css": "58bc8da7fe874df0ad9a47568f0cc4dbe1ace0b9dae982b3a34c08c0e907f7ec",
     "web/frontend/components/aufklapp.tsx": "f3203435544474fdfb10dd2ece05ad31d7f53afcd114aab6b1298921559e78c2",
     "web/frontend/components/gleit-marker.tsx": "aa0959649ffa7c0cd809bfcf2caf1e332680e195d61cbd4d50b46205bfbbbe56",
     "web/frontend/components/lotti-moment.tsx": "5acab4e108eaf79f1a98a93a55b675390ef8bef48eef82be3d1255c45416efbf",
