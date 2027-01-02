@@ -1106,9 +1106,6 @@ function TopicStep({ onNext }: { onNext: () => void }) {
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
         </Button>
       </form>
-      <p className="mt-1.5 text-xs text-muted-foreground">
-        Du brauchst keine Beschreibung zu schreiben — Lotti formuliert sie aus passenden Beschlüssen.
-      </p>
 
       {warn && (
         <p role="status" className="mt-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
