@@ -355,6 +355,27 @@ def affects_whole_city(title: str | None) -> bool:
     return bool(_CITYWIDE_RE.search(" ".join((title or "").split())))
 
 
+#: Straßenbenennungen und Widmungen sind für uns keine Nachricht (Tims
+#: Entscheidung 10.12.2026: „die sind echt nicht wichtig"). Sie stehen in
+#: fast jedem Verkehrsausschuss und trafen über ihren Ort jedes
+#: Stadtteil-Thema in der Nähe; eine Widmung ist nur die Formalie, mit der
+#: eine fertige Straße öffentlich wird. Bewusst eng: Umbenennungen bleiben
+#: (die der Mohrstraße war eine politische Debatte), ebenso Umwidmungen
+#: („Umwidmung der Gaststraße zur Fußgängerzone"), Widmungsänderungen,
+#: Entwidmungen und die Benennung von Ausschüssen und Mitgliedern.
+_STREET_FORMALITY_RE = re.compile(
+    r"^\s*(Stra(ß|ss)enbenennung"
+    r"|Benennung\s+(einer|von|eines|zweier)\s+(neuen\s+)?(Stra(ß|ss)en?\b|Platzes|Wege?s?\b)"
+    r"|Widmung(en)?\b)",
+    re.IGNORECASE)
+
+
+def is_street_formality(title: str | None) -> bool:
+    """Naming or dedicating a street: done with the resolution, nothing follows.
+    Neither a message to a topic (``watcher``) nor a project in „Mein Viertel"."""
+    return bool(_STREET_FORMALITY_RE.match(title or ""))
+
+
 def location_is_incidental(title: str | None, candidate: dict,
                           catalog_places=None) -> bool:
     """Ist dieser Ortsfund bloßes Beiwerk eines stadtweiten Vorgangs?
