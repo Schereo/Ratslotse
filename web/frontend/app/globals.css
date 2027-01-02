@@ -1860,7 +1860,19 @@ lotti-placeholder {
   padding: 3px 8px;
   box-shadow: 0 6px 18px -8px rgb(0 0 0 / 0.35);
 }
-.stadtteil-schild::before { display: none; }
+/* Touch: the name in its area (components/stadtteil-karte-grund.tsx). */
+.leaflet-container .stadtteil-name {
+  font: 600 10px/1.1 var(--font-inter, inherit);
+  color: hsl(var(--foreground));
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  text-shadow: 0 0 3px hsl(var(--card)), 0 0 3px hsl(var(--card)), 0 0 2px hsl(var(--card));
+}
+.stadtteil-schild::before, .stadtteil-name::before { display: none; }
+/* The map is a pointing surface, the list next to it takes the focus. */
+[data-district-map] .leaflet-interactive:focus { outline: none; }
 .stadtteil-tip::before { border-top-color: hsl(var(--card)); }
 /* Linien und Flächen sind anklickbar — der Zeiger soll es sagen. */
 .leaflet-container .leaflet-interactive { cursor: pointer; transition: stroke-width 120ms ease-out, fill-opacity 120ms ease-out, stroke-opacity 120ms ease-out; }

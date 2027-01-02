@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { GeoJSON as LGeoJSON, Layer, Map as LeafletMap, Path } from "leaflet";
+import type { GeoJSON as LGeoJSON, Layer, Map as LeafletMap, Path, Polygon } from "leaflet";
 import { loadLeaflet } from "@/lib/leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -40,6 +40,9 @@ const AN: Stil = { color: BLAU, weight: 2.5, opacity: 1, fillColor: BLAU, fillOp
 /** Ohne Beschlüsse: sichtbar, damit die Stadt vollständig aussieht, aber stumm. */
 const STUMM: Stil = { color: "#94a3b8", weight: 0.75, opacity: 0.5, fillColor: "#94a3b8", fillOpacity: 0.02 };
 
+/** Width of one character of `.stadtteil-name` (10 px, semibold), rounded up. */
+const NAME_CHAR_PX = 5.6;
+
 export function StadtteilKarteGrund({ gewaehlt, auswaehlbar, onWaehlen, className }: {
   /** Namen der gewählten Ortsbereiche (mehrere erlaubt). */
   gewaehlt: Set<string>;
@@ -51,6 +54,7 @@ export function StadtteilKarteGrund({ gewaehlt, auswaehlbar, onWaehlen, classNam
   const ref = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
   const layerRef = useRef<LGeoJSON | null>(null);
+  const touchRef = useRef(false);
   // Aktuelle Werte in Refs: Der Bau-Effekt läuft nur einmal und darf keine
   // veralteten Sets festhalten.
   const zustand = useRef({ gewaehlt, auswaehlbar, onWaehlen });
@@ -61,25 +65,55 @@ export function StadtteilKarteGrund({ gewaehlt, auswaehlbar, onWaehlen, classNam
     return g.has(name) ? AN : a.has(name) ? OFFEN : STUMM;
   }
 
-  /** Gewählt = festes Namensschild, sonst nur der Name beim Überfahren. */
-  function beschriften(layer: Layer, name: string) {
-    const an = zustand.current.gewaehlt.has(name);
-    const tip = layer.getTooltip();
-    const istFest = !!tip?.options.permanent;
-    if (tip && istFest === an) return;
+  /** Gewählt = festes Namensschild, sonst nur der Name beim Überfahren. On a
+   *  touch screen nothing hovers: there the name stands in the area as soon as
+   *  it fits (`showName`), so zooming in brings out the small ones. */
+  function beschriften(layer: Layer, name: string, showName: boolean) {
+    const art = zustand.current.gewaehlt.has(name) ? "stadtteil-schild"
+      : !touchRef.current ? "stadtteil-tip"
+        : showName ? "stadtteil-name" : null;
+    if ((layer.getTooltip()?.options.className ?? null) === art) return;
     layer.unbindTooltip();
-    layer.bindTooltip(name, an
-      ? { permanent: true, direction: "center", className: "stadtteil-schild" }
-      : { sticky: true, direction: "top", className: "stadtteil-tip" });
+    if (!art) return;
+    layer.bindTooltip(name, art === "stadtteil-tip"
+      ? { sticky: true, direction: "top", className: art }
+      : { permanent: true, direction: "center", className: art });
+  }
+
+  /** The names a touch map has room for: inside their own area and not over
+   *  another label. The chosen ones come first, they always stand. */
+  function fittingNames(areas: { name: string; layer: Polygon }[]): Set<string> {
+    const shown = new Set<string>();
+    const map = mapRef.current;
+    if (!map || !touchRef.current) return shown;
+    const { gewaehlt: g, auswaehlbar: a } = zustand.current;
+    const boxes: { x: number; y: number; half: number }[] = [];
+    const sorted = [...areas].sort((p, q) => Number(g.has(q.name)) - Number(g.has(p.name)));
+    for (const { name, layer } of sorted) {
+      const { x, y } = map.latLngToLayerPoint(layer.getCenter());
+      if (g.has(name)) { boxes.push({ x, y, half: (name.length * 7 + 18) / 2 }); continue; }
+      const b = layer.getBounds();
+      const room = map.latLngToLayerPoint(b.getNorthEast()).x - map.latLngToLayerPoint(b.getSouthWest()).x;
+      const half = (name.length * NAME_CHAR_PX) / 2;
+      if (!a.has(name) || room < half * 2) continue;
+      if (boxes.some((o) => Math.abs(o.x - x) < o.half + half && Math.abs(o.y - y) < 16)) continue;
+      boxes.push({ x, y, half });
+      shown.add(name);
+    }
+    return shown;
   }
 
   function umfaerben() {
+    const areas: { name: string; layer: Polygon }[] = [];
     layerRef.current?.eachLayer((l) => {
       const name = (l as unknown as { feature?: { properties?: { name?: string } } }).feature?.properties?.name;
-      if (!name) return;
-      (l as Path).setStyle(stilFuer(name));
-      beschriften(l, name);
+      if (name) areas.push({ name, layer: l as Polygon });
     });
+    const shown = fittingNames(areas);
+    for (const { name, layer } of areas) {
+      layer.setStyle(stilFuer(name));
+      beschriften(layer, name, shown.has(name));
+    }
   }
 
   useEffect(() => {
@@ -92,13 +126,32 @@ export function StadtteilKarteGrund({ gewaehlt, auswaehlbar, onWaehlen, classNam
         if (abgebrochen || !el || !el.isConnected || mapRef.current) return;
         el.innerHTML = "";
         delete (el as HTMLDivElement & { _leaflet_id?: number })._leaflet_id;
+        const touch = window.matchMedia("(pointer: coarse)").matches;
+        touchRef.current = touch;
         const map = L.map(el, {
           // Feine Zoomstufen: Mit 0,5 sprang `fitBounds` auf die nächste
           // halbe Stufe darunter, und rund um die Stadt blieb bis zu 40 %
           // Umland stehen.
-          scrollWheelZoom: false, keyboard: false, attributionControl: true, zoomSnap: 0.1,
+          scrollWheelZoom: false, keyboard: false, zoomControl: !touch,
+          // A double tap would also choose the area below it.
+          doubleClickZoom: !touch, attributionControl: true, zoomSnap: 0.1,
         });
         mapRef.current = map;
+        // Touch: one finger scrolls the page, two fingers zoom. Only a map
+        // that is zoomed in can be dragged, otherwise it would hold the page.
+        let fitted = 0;
+        const fit = (g: LGeoJSON) => {
+          map.fitBounds(g.getBounds(), { padding: [6, 6], animate: false });
+          fitted = map.getZoom();
+          if (touch) { map.dragging.disable(); umfaerben(); }
+        };
+        if (touch) {
+          map.dragging.disable();
+          map.on("zoomend", () => {
+            if (map.getZoom() > fitted + 0.05) map.dragging.enable(); else map.dragging.disable();
+            umfaerben();
+          });
+        }
         map.setView([53.1435, 8.2146], 11);
         // Dunkelmodus kommt per CSS-Filter auf die Kacheln (globals.css).
         L.tileLayer(basemapUrl("voyager"), {
@@ -118,6 +171,8 @@ export function StadtteilKarteGrund({ gewaehlt, auswaehlbar, onWaehlen, classNam
                 if (zustand.current.auswaehlbar.has(name)) zustand.current.onWaehlen(name);
               },
               mouseover: () => {
+                // After a tap the browser reports a hover that never ends.
+                if (touchRef.current) return;
                 const { gewaehlt: g, auswaehlbar: a } = zustand.current;
                 if (a.has(name) && !g.has(name)) (layer as Path).setStyle(HOVER);
               },
@@ -126,14 +181,14 @@ export function StadtteilKarteGrund({ gewaehlt, auswaehlbar, onWaehlen, classNam
           },
         }).addTo(map);
         layerRef.current = gj;
-        if (gj.getBounds().isValid()) map.fitBounds(gj.getBounds(), { padding: [6, 6], animate: false });
+        if (gj.getBounds().isValid()) fit(gj);
         umfaerben();
         groesse = new ResizeObserver(() => {
           const m = mapRef.current;
           const g = layerRef.current;
-          if (!m) return;
+          if (!m || el.clientHeight === 0) return;   // folded away on the phone
           m.invalidateSize();
-          if (g?.getBounds().isValid()) m.fitBounds(g.getBounds(), { padding: [6, 6], animate: false });
+          if (g?.getBounds().isValid()) fit(g);
         });
         groesse.observe(el);
       } catch (err) {
@@ -157,7 +212,7 @@ export function StadtteilKarteGrund({ gewaehlt, auswaehlbar, onWaehlen, classNam
 
   return (
     <div className={cn("relative overflow-hidden rounded-2xl border border-border bg-muted/30", className)}>
-      <div ref={ref} aria-hidden="true" className="h-full w-full" />
+      <div ref={ref} data-district-map aria-hidden="true" className="h-full w-full" />
     </div>
   );
 }
