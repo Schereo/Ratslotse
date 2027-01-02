@@ -32,7 +32,7 @@ import re
 from datetime import date
 
 from council.impact import vorlagen_kern
-from council.locations import affects_whole_city
+from council.locations import affects_whole_city, is_street_formality
 from council.store_viertel import PROJECT_MIN_CONFIDENCE
 from council import modell_json
 from kern import llm, prompts
@@ -232,7 +232,8 @@ def review_candidates(store, place, candidates: list[dict]) -> dict[int, dict]:
 
 
 def _hits(candidates: list[dict], reviews: dict[int, dict]) -> list[dict]:
-    """Die Viertel-Treffer: relation=district, nicht stadtweit per Regel, mit Urteil."""
+    """Die Viertel-Treffer: relation=district, nicht stadtweit und keine
+    bloße Straßenbenennung per Regel, mit Urteil."""
     out = []
     for k in candidates:
         if k.get("excluded"):
@@ -240,7 +241,9 @@ def _hits(candidates: list[dict], reviews: dict[int, dict]) -> list[dict]:
         u = reviews.get(k["id"])
         if not u or u["relation"] != "district":
             continue
-        if affects_whole_city(k.get("title")):
+        # Dropped here, not only by the prompt: what the bundling leaves out on
+        # purpose, ``verwaiste_vorhaben`` would bring back as forgotten.
+        if affects_whole_city(k.get("title")) or is_street_formality(k.get("title")):
             continue
         out.append({**k, "review": u})
     return out

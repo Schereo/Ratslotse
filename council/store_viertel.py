@@ -23,6 +23,7 @@ import sqlite3
 from datetime import date, datetime, UTC
 from typing import TYPE_CHECKING
 
+from council.locations import is_street_formality
 from council.store_basis import StoreBasis
 from council.viertel_zeitplan import schedule_state
 from kern.dbfehler import tabelle_fehlt
@@ -443,6 +444,8 @@ class ViertelMixin(StoreBasis):
             return []
         out = []
         for r in rows:
+            if is_street_formality(r["name"]):     # until the weekly run has rewritten the register
+                continue
             hidden = bool(r["hidden"])
             if hidden and not include_hidden:
                 continue
@@ -613,7 +616,7 @@ class ViertelMixin(StoreBasis):
             "SELECT p.id, p.place_id, p.name, p.what, p.stage, p.when_text, p.category, p.last_date, "
             f"p.updated_at, p.project_key, {_HIDDEN_SQL} AS hidden "
             "FROM council_district_projects p WHERE p.confidence >= ?", (min_confidence,)).fetchall()
-            if not r["hidden"]]
+            if not r["hidden"] and not is_street_formality(r["name"])]
 
     def district_projects_overview(self, *, min_confidence: int = PROJECT_MIN_CONFIDENCE) -> dict[str, dict]:
         """Je Ortsbereich: wie viele sichtbare Vorhaben, wann zuletzt etwas

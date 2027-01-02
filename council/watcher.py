@@ -9,6 +9,7 @@ import logging
 from kern import digest_email, llm, notify, prompts
 from . import item_place, ris, themen_mail
 from .ergebnisse import sitzung_href
+from .locations import is_street_formality
 from .scraper import CouncilScraper, CouncilSession
 from .store import CouncilStore
 
@@ -175,24 +176,10 @@ def _classify_agenda(session: CouncilSession, topics: list[dict],
 
 _ANGEFUEHRT = re.compile(r'[„"“]([^„"“”]+)[“"”]')
 
-#: Straßenbenennungen und Widmungen melden wir zu keinem Thema (Tims
-#: Entscheidung 10.12.2026: „die sind echt nicht wichtig"). Sie stehen in
-#: fast jedem Verkehrsausschuss und trafen über ihren Ort jedes
-#: Stadtteil-Thema in der Nähe; eine Widmung ist nur die Formalie, mit der
-#: eine fertige Straße öffentlich wird. Bewusst eng: Umbenennungen bleiben
-#: (die der Mohrstraße war eine politische Debatte), ebenso Umwidmungen
-#: („Umwidmung der Gaststraße zur Fußgängerzone"), Widmungsänderungen,
-#: Entwidmungen und die Benennung von Ausschüssen und Mitgliedern.
-_STRASSENBENENNUNG = re.compile(
-    r"^\s*(Stra(ß|ss)enbenennung"
-    r"|Benennung\s+(einer|von|eines|zweier)\s+(neuen\s+)?(Stra(ß|ss)en?\b|Platzes|Wege?s?\b)"
-    r"|Widmung(en)?\b)",
-    re.IGNORECASE)
-
 
 def _ohne_strassenbenennungen(session: CouncilSession, nums: list[str]) -> list[str]:
     titel = {i.item_number: i.title for i in session.agenda_items}
-    return [n for n in nums if not _STRASSENBENENNUNG.match(titel.get(n, ""))]
+    return [n for n in nums if not is_street_formality(titel.get(n))]
 
 
 def _ortsangaben(store, session: CouncilSession) -> dict[str, list[str]]:
