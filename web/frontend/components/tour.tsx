@@ -14,6 +14,7 @@ import { Mascot, type MascotPose } from "@/components/mascot";
 import { reportBadgeEvent } from "@/components/badges";
 import { useOnboarding, type StepId } from "@/components/onboarding";
 import { meldeTour } from "@/lib/tour-einladung";
+import { TABLEISTE_HOEHE } from "@/lib/tableiste";
 import { TOUR_STEP_KEY } from "@/lib/tour-state";
 import { cn } from "@/lib/utils";
 
@@ -51,8 +52,9 @@ type TourStep = {
   zoomZu?: string;
 };
 
-/** Was die Tour über das Konto weiß: das erste gewählte Viertel und die
- *  übrigen eigenen Themen — beides meist aus dem Einrichtungs-Assistenten. */
+/** Was die Tour über das Konto weiß: das erste gewählte Viertel und die Namen
+ *  aller eigenen Themen, die übrigen zuerst — beides meist aus dem
+ *  Einrichtungs-Assistenten. */
 type Persoenlich = { viertel: { id: string; name: string } | null; themen: string[] };
 
 /** Die Station auf das Konto zuschneiden (Tims Wunsch 08.11.2026): Wer im
@@ -65,22 +67,17 @@ function persoenlich(step: TourStep, p: Persoenlich): TourStep {
     return {
       ...step, blick: true, zoomZu: karteHref(p.viertel.id),
       title: `Dein Viertel: ${p.viertel.name}`,
-      text: `Das ist gerade in ${p.viertel.name} los — Vorhaben, Pläne und die Beschlüsse dazu, jedes mit seinem Stand. `
-        + "Zoom hinein, um Einzelnes anzusehen, und wieder heraus, um in ein anderes Viertel zu wechseln.",
+      text: `Das ist gerade in ${p.viertel.name} los: Vorhaben, Pläne und Beschlüsse. Zoom heraus für die anderen Viertel.`,
     };
   }
   if (step.id === "karte") return { ...step, blick: true };
-  if (step.id === "themen" && (p.themen.length > 0 || p.viertel)) {
-    const genannt = p.themen.length > 3
+  if (step.id === "themen" && p.themen.length > 0) {
+    const names = p.themen.length > 4
       ? `${p.themen.slice(0, 3).join(", ")} und ${p.themen.length - 3} weitere`
       : aufzaehlung(p.themen);
-    const was = p.themen.length === 0
-      ? `Hier liegt dein Viertel ${p.viertel!.name} — als Thema, wie alles, was du verfolgst.`
-      : `Hier liegen die Themen, die du eben eingerichtet hast: ${genannt}`
-        + (p.viertel ? ` — dazu dein Viertel ${p.viertel.name}.` : ".");
     return {
       ...step, route: "/topics", anchor: undefined, blick: true,
-      text: `${was} Bei neuen Beschlüssen dazu melde ich mich per E-Mail — und du kannst jederzeit weitere anlegen.`,
+      text: `Hier liegt, was du verfolgst: ${names}. Bei neuen Beschlüssen dazu melde ich mich.`,
     };
   }
   return step;
@@ -353,7 +350,8 @@ export function GuidedTour() {
     const viertelNamen = new Set(viertel.map((o) => o.name.toLowerCase()));
     return {
       viertel: viertel[0] ? { id: viertel[0].place_id, name: viertel[0].name } : null,
-      themen: themen.map((t) => t.name).filter((n) => !viertelNamen.has(n.toLowerCase())),
+      themen: [...themen.filter((t) => !viertelNamen.has(t.name.toLowerCase())),
+        ...themen.filter((t) => viertelNamen.has(t.name.toLowerCase()))].map((t) => t.name),
     };
   }, [themenAbfrage.data, orte.data]);
   const step = active ? persoenlich(STEPS[stepIndex], konto) : null;
@@ -543,7 +541,9 @@ export function GuidedTour() {
     const card = cardRef.current;
     if (!card) return;
     const vw = window.innerWidth;
-    const vh = window.innerHeight;
+    // Above the bottom bar: it says where one is, the card must not cover it.
+    const bar = document.querySelector<HTMLElement>("[data-tab-bar]");
+    const vh = bar?.offsetHeight ? bar.getBoundingClientRect().top : window.innerHeight;
     const cw = card.offsetWidth;
     const ch = card.offsetHeight;
     const below = rect.top + rect.height + 12;
@@ -581,7 +581,7 @@ export function GuidedTour() {
         className="pointer-events-none fixed rounded-xl transition-[top,left,width,height,box-shadow] duration-500 ease-in-out-strong motion-reduce:transition-none"
         style={{
           ...(rect ?? { top: window.innerHeight / 2, left: window.innerWidth / 2, width: 0, height: 0 }),
-          boxShadow: `0 0 0 9999px hsl(213 60% 5% / ${!rect && step.blick ? 0.18 : 0.62})`,
+          boxShadow: `0 0 0 9999px hsl(213 60% 5% / ${!rect && step.blick ? 0.3 : 0.62})`,
         }}
         aria-hidden
       />
@@ -603,21 +603,26 @@ export function GuidedTour() {
         tabIndex={-1}
         // Ankerlos (Finale): über ein Grid zentriert — bewusst ohne Transform,
         // damit kein Compositing-Versatz entsteht. Mit Anker: gemessene Position.
-        // `blick`: unten, damit die Mitte der Seite frei bleibt.
+        // `blick`: unten, damit die Mitte der Seite frei bleibt — am Telefon
+        // über der Tab-Leiste, denn dort leuchtet, wo man gerade ist.
         className={cn(
           rect ? "fixed w-[min(92vw,360px)] outline-none"
-            : step.blick ? "fixed inset-x-0 bottom-0 grid place-items-center p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] outline-none"
+            : step.blick ? "fixed inset-x-0 bottom-0 grid place-items-center p-4 pb-[calc(var(--tab-bar)+0.75rem)] outline-none desk:pb-4"
               : "fixed inset-0 grid place-items-center p-4 outline-none",
           // Aus- und Einblenden statt Springen: unsichtbar, solange der Schritt
           // noch lädt oder die Karte gerade geht.
           "transition-opacity duration-200 ease-out motion-reduce:transition-none",
           ready && !leaving ? "opacity-100" : "pointer-events-none opacity-0",
         )}
-        style={rect ? (cardPos ? { top: cardPos.top, left: cardPos.left } : { visibility: "hidden", top: 0, left: 0 }) : undefined}
+        style={rect ? (cardPos ? { top: cardPos.top, left: cardPos.left } : { visibility: "hidden", top: 0, left: 0 })
+          : { "--tab-bar": TABLEISTE_HOEHE } as React.CSSProperties}
       >
         <div className={rect ? "flex items-end gap-2" : "flex w-[min(92vw,360px)] items-end gap-2"}>
           <Mascot pose={step.pose} className="h-16 w-16 shrink-0 drop-shadow-lg" />
-          <div className="relative min-w-0 flex-1 rounded-2xl rounded-bl-sm border border-border bg-card p-4 shadow-lifted">
+          {/* In the dark the card colour is the colour of the page behind it, and
+              a shadow does not show (Tim, 02.01.2027): so one step lighter, with
+              an edge in the primary colour. */}
+          <div className="relative min-w-0 flex-1 rounded-2xl rounded-bl-sm border border-primary/40 bg-card p-4 shadow-[0_16px_48px_-8px_rgb(0_0_0/0.55)] dark:border-primary/60 dark:bg-[hsl(211_38%_22%)]">
             <button
               type="button"
               onClick={end}
@@ -627,7 +632,7 @@ export function GuidedTour() {
               <X className="h-4 w-4" />
             </button>
             <p className="pr-6 font-display text-base font-bold text-foreground">{step.title}</p>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground dark:text-foreground/85">{step.text}</p>
             {step.demo && <TourQaDemo key={step.id} />}
             <div className="mt-3.5 flex flex-wrap items-center justify-end gap-x-2 gap-y-2">
               <div className="mr-auto flex items-center gap-1" aria-label={`Schritt ${stepIndex + 1} von ${STEPS.length}`}>
