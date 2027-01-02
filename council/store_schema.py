@@ -572,7 +572,8 @@ CREATE TABLE IF NOT EXISTS council_daily_finds (
     decision_id INTEGER NOT NULL,
     kicker      TEXT NOT NULL,                  -- „Heute vor N Jahren" | „Aus dem Archiv"
     story       TEXT NOT NULL,                  -- der eine Satz
-    created_at  TEXT NOT NULL
+    created_at  TEXT NOT NULL,
+    story_version INTEGER NOT NULL DEFAULT 1    -- council/fundstueck.py STORY_VERSION
 );
 
 -- One row per attendee per session.
@@ -4750,6 +4751,7 @@ class SchemaMixin(StoreBasis):
         self._migrate_quiz_media()
         self._migrate_qa_feedback_source()
         self._migrate_session_report_instagram()
+        self._migrate_daily_find_version()
         self._migrate_quiz_hint()
         self._migrate_quiz_appeal()
         self._migrate_quiz_format()
@@ -5045,6 +5047,14 @@ class SchemaMixin(StoreBasis):
         if cols and "instagram" not in cols:
             with self._conn:
                 self._conn.execute("ALTER TABLE council_session_reports ADD COLUMN instagram TEXT")
+
+    def _migrate_daily_find_version(self) -> None:
+        """Which prompt wrote a card's text (01/2027); older ones are rewritten."""
+        cols = {r[1] for r in self._conn.execute("PRAGMA table_info(council_daily_finds)").fetchall()}
+        if cols and "story_version" not in cols:
+            with self._conn:
+                self._conn.execute(
+                    "ALTER TABLE council_daily_finds ADD COLUMN story_version INTEGER NOT NULL DEFAULT 1")
 
     def _migrate_quiz_hint(self) -> None:
         """„Tipp" (vor dem Auflösen) + „topic" (Such-Stichwort für „Beschlüsse

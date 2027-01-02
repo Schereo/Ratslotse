@@ -141,6 +141,37 @@ def test_fundstueck_persistence_and_lookup(tmp_path):
     store.close()
 
 
+def _model(monkeypatch, *answers: dict):
+    """The model's answers in order, story and check taking turns."""
+    left = list(answers)
+    monkeypatch.setattr(fundstueck.llm, "chat_complete", lambda **k: _fake_resp(left.pop(0)))
+
+
+def test_story_the_decision_does_not_carry_is_not_published(monkeypatch):
+    decision = {"title": "Biotonne", "official_text": TEXT, "committee": "Rat",
+                "session_date": "2006-04-03", "outcome": "accepted"}
+    invented, fine = {"story": "Damit sie nicht stinkt: …"}, {"story": "2006 kam die Biotonne …"}
+    objection, clear = {"fehler": ["Der Grund steht dort nicht."]}, {"fehler": []}
+
+    _model(monkeypatch, invented, objection, fine, clear)
+    assert fundstueck.write_story(decision) == fine["story"]
+    _model(monkeypatch, *[invented, objection] * fundstueck.ATTEMPTS)
+    assert fundstueck.write_story(decision) is None
+    _model(monkeypatch, fine, {"unlesbar": 1})      # no verdict is not a yes
+    assert fundstueck.write_story(decision) is None
+
+
+def test_cards_of_an_older_prompt_are_rewritten(tmp_path, monkeypatch):
+    store = _store(tmp_path)
+    did = {d["title"]: d["id"] for d in store.decisions_needing_interest()}["Museumskonzept"]
+    for day in ("2027-01-01", "2027-01-02", "2027-01-03"):
+        store.save_fundstueck(day, did, "Aus dem Archiv", "alt")
+    _model(monkeypatch, {"story": "neu"}, {"fehler": []}, {})     # the second card gets no text
+    assert fundstueck.rewrite_outdated(store, date(2027, 1, 2)) == (1, 2)
+    assert [store.get_fundstueck(f"2027-01-0{i}")["story"] for i in (1, 2, 3)] == ["alt", "neu", "alt"]
+    store.close()
+
+
 def _fake_resp(payload: dict):
     msg = SimpleNamespace(content=json.dumps(payload, ensure_ascii=False))
     return SimpleNamespace(choices=[SimpleNamespace(message=msg)])
@@ -165,11 +196,9 @@ def test_rate_batch_filters_hallucinated_ids(monkeypatch):
 def test_write_story_guards(monkeypatch):
     decision = {"id": 1, "title": "Grüne Wellen", "official_text": TEXT, "committee": "Rat",
                 "session_date": "2020-07-22", "outcome": "accepted", "interest_reason": ""}
-    monkeypatch.setattr(fundstueck.llm, "chat_complete",
-                        lambda **kw: _fake_resp({"story": "Der Rat beschloss 2020, grüne Wellen fürs Rad zu testen."}))
-    assert fundstueck.write_story(decision).startswith("Der Rat beschloss 2020")
-    monkeypatch.setattr(fundstueck.llm, "chat_complete",
-                        lambda **kw: _fake_resp({"story": "x" * 300}))
+    _model(monkeypatch, {"story": "Seit 2020 testet die Stadt grüne Wellen fürs Rad."}, {"fehler": []})
+    assert fundstueck.write_story(decision).startswith("Seit 2020")
+    _model(monkeypatch, *[{"story": "x" * 300}] * fundstueck.ATTEMPTS)
     assert fundstueck.write_story(decision) is None
 
 

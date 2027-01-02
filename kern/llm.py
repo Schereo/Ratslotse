@@ -346,7 +346,7 @@ OHNE_NUTZEREINGABE: frozenset[str] = frozenset({
     "simple_summary", "session_summary", "session_highlight", "session_highlight_verify",
     "session_highlight_select", "session_instagram", "session_instagram_verify",
     "committee_summary", "topic_classification", "field_recap",
-    "daily_find_story", "week_number", "quiz_generation", "quiz_verify", "quiz_appeal", "quiz_motion_context",
+    "daily_find_story", "daily_find_check", "week_number", "quiz_generation", "quiz_verify", "quiz_appeal", "quiz_motion_context",
     # Protokolle, Anlagen, Sitzungs-Mitschnitt
     "minutes_extraction", "attachment_ocr", "speeches", "video_results",
     "livestream_transcript", "live_top_tracker", "live_agenda_changes",

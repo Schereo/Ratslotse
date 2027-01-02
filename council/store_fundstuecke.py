@@ -127,16 +127,28 @@ class FundstueckeMixin(StoreBasis):
         ).fetchone()
         return dict(row) if row else None
 
-    def save_fundstueck(self, day: str, decision_id: int, kicker: str, story: str) -> None:
+    def save_fundstueck(self, day: str, decision_id: int, kicker: str, story: str,
+                        story_version: int = 1) -> None:
         with self._conn:
             self._conn.execute(
-                """INSERT INTO council_daily_finds (day, decision_id, kicker, story, created_at)
-                   VALUES (?, ?, ?, ?, ?)
+                """INSERT INTO council_daily_finds
+                     (day, decision_id, kicker, story, created_at, story_version)
+                   VALUES (?, ?, ?, ?, ?, ?)
                    ON CONFLICT(day) DO UPDATE SET
                      decision_id = excluded.decision_id, kicker = excluded.kicker,
-                     story = excluded.story, created_at = excluded.created_at""",
-                (day, decision_id, kicker, story, datetime.now().isoformat(timespec="seconds")),
+                     story = excluded.story, created_at = excluded.created_at,
+                     story_version = excluded.story_version""",
+                (day, decision_id, kicker, story, datetime.now().isoformat(timespec="seconds"),
+                 story_version),
             )
+
+    def outdated_daily_finds(self, from_day: str, version: int) -> list[dict]:
+        """Cards from ``from_day`` on whose text was written by an older prompt."""
+        rows = self._conn.execute(
+            """SELECT day, decision_id, kicker FROM council_daily_finds
+               WHERE day >= ? AND story_version < ? ORDER BY day""", (from_day, version),
+        ).fetchall()
+        return [dict(r) for r in rows]
 
     def fundstueck_days_present(self, days: list[str]) -> set[str]:
         if not days:

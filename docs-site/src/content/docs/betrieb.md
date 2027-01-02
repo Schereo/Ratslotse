@@ -362,7 +362,7 @@ neuer Wert sofort in die 50/50-Gewichtung eingeht
 21. **Quizfragen** — `generate_quiz.py`, füllt nur Gebiete unter der Ziel-Fragenzahl auf.
 22. **Quiz aus Daten** — `build_quiz_formats.py`, Fragen aus Anträgen und Haushaltsprodukten (ohne Modell).
 23. **Interessantheit** — `rate_interest.py --limit 500`, neueste zuerst.
-24. **Fundstücke** — `generate_fundstuecke.py --days 21`, legt fehlende Kalendertage 21 Tage im Voraus an.
+24. **Fundstücke** — `generate_fundstuecke.py --days 21`, legt fehlende Kalendertage 21 Tage im Voraus an und schreibt Texte einer älteren Fassung neu.
 25. **Argumente** — `punkt_argumente.py --schreiben --max-usd 1`, Dafür und Dagegen je Vorgang aus den Wortbeiträgen; nur Vorgänge der letzten zwölf Monate mit neuen Beiträgen, höchstens 1 $ je Lauf.
 
 Jeder Schritt läuft **fehlertolerant**: Ein Fehlschlag wird protokolliert und
@@ -1021,6 +1021,7 @@ Alle Variablen sind optional. Ohne Angabe gilt der Standardwert aus dem Code.
 | `COUNCIL_INTEREST_MODEL` | Gesprächswert-Score | `deepseek/deepseek-v4-pro` |
 | `COUNCIL_IMPACT_MODEL` | Tragweite-Score | `openai/gpt-6-luna` (Flex-Tarif) |
 | `COUNCIL_FUNDSTUECK_MODEL` | Story zum „Fundstück des Tages" | `deepseek/deepseek-v4-pro` |
+| `COUNCIL_FUNDSTUECK_CHECK_MODEL` | Gegenprüfung dieser Story am Beschluss | `openai/gpt-6-luna` |
 | `COUNCIL_RECAP_MODEL` | Themenfeld-Rückblicke | `deepseek/deepseek-v4-pro` |
 | `COUNCIL_QA_MODEL` | Antwort und vereinfachte Antwort von „Frag den Rat", Bericht der ausführlichen Recherche und Parteipositionen. Standardmäßig EU mit ZDR. Beim aktivierten Fallback außerhalb der EU entfällt die ZDR-Vorgabe (`llm.ZDR_VERZICHT`). | `openai/gpt-6-luna` (Denkaufwand: `low` für die Antwort, sonst Vorgabe des Anbieters; `llm.WEB_DENKAUFWAND`) |
 | `COUNCIL_QA_EXPAND_MODEL` | „Frag den Rat": Frage-Analyse vor der Suche (Azure EU, mit ZDR); auch die Städte-Suchbegriffe | `openai/gpt-5.6-luna` |

@@ -347,6 +347,7 @@ PIPELINES: tuple[Pipeline, ...] = (
         summary="Schreibt die Karten „Fundstück des Tages“ und „Zahl der Woche“.",
         steps=(
             Step("daily_find_story", "Fundstück des Tages", ("daily_find_story",), "council.fundstueck:MODEL"),
+            Step("daily_find_check", "Fundstück gegenprüfen", ("daily_find_check",), "council.fundstueck:CHECK_MODEL"),
             Step("week_number", "Zahl der Woche", ("week_number",), "council.week_number:MODEL"),
         ),
     ),
