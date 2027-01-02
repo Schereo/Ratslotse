@@ -5,12 +5,14 @@ import { useEffect, useState } from "react";
 import { SettingRow } from "@/components/account/setting-row";
 import { Button, Card, ConfirmDialog, Switch, toast } from "@/components/ui";
 import { apiUrl } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 
 /** Konto-Einstellung „Gespräche speichern" (Design 6a②): beidseitig änderbar
  *  zur Erstnutzungs-Frage im Ratsgespräch. Der Ausschalt-Dialog entscheidet
  *  getrennt, was mit bestehenden Gesprächen passiert — Schalter und Daten
  *  sind bewusst zwei Handlungen. */
 export function GespraecheCard() {
+  const { refresh } = useAuth();
   const [einstellung, setEinstellung] = useState<number | null | undefined>(undefined);
   const [count, setAnzahl] = useState(0);
   const [frageLoeschen, setFrageLoeschen] = useState(false);
@@ -41,6 +43,8 @@ export function GespraecheCard() {
         body: JSON.stringify({ an }),
       });
       if (!r.ok) throw new Error();
+      // „Frag den Rat“ and Lotti read the choice from the account.
+      void refresh();
     } catch {
       // Gerade bei diesem Datenschutz-Schalter darf die Anzeige nicht vom
       // Server abweichen — Zustand zurückrollen (Befund F13).
