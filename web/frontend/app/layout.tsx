@@ -5,6 +5,7 @@ import { Providers } from "./providers";
 import { EARLY_AUTH_SCRIPT } from "@/lib/early-auth";
 import { EARLY_DATA_SCRIPT } from "@/lib/early-data";
 import { EARLY_LANDING_SCRIPT } from "@/lib/landing-wanted";
+import { EARLY_THEME_SCRIPT } from "@/lib/theme";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 // Display-Schrift für Überschriften und Wortmarke — gibt der UI ihren Charakter.
@@ -47,6 +48,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="de" className={`${inter.variable} ${bricolage.variable}`} suppressHydrationWarning>
       <head>
+        {/* First of all: light or dark, before the first paint (lib/theme.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: EARLY_THEME_SCRIPT }} />
         {/* Wer ist da? Jede Seite fragt das als Erstes — hier startet der
             Abruf schon, während das JS noch lädt (lib/early-auth.ts; dort
             auch, warum kein <link rel="preload">). Auf dem Telefon spart das
